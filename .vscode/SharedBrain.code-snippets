@@ -1,0 +1,51 @@
+{
+    "Semantic Anchor": {
+        "prefix": "anchor",
+        "body": [
+            "<a id=\"${1|DEF,RULE,CONCEPT,PROC,SOP|}-${2|AGENT,GOV,ARCH,MEM,COMM,DOC|}-${3:NAME}\"></a>**${4:Term}**: $0"
+        ],
+        "description": "Create a Semantic Anchor (RFC Synapse Protocol)"
+    },
+    "Explicit Link": {
+        "prefix": "link",
+        "body": [
+            "[${1:Text}](${2:Path}#${3:ID}) (Ref: ${3:ID})"
+        ],
+        "description": "Create an Explicit Link with Ref ID (RFC Synapse Protocol)"
+    },
+    "Hive Message": {
+        "prefix": "msg",
+        "body": [
+            "## [MSG-${CURRENT_YEAR}${CURRENT_MONTH}${CURRENT_DATE}-${1:SEQ}] ${2|TASK_COMPLETE,STANDARD_REVISED,ACK,NOTIFICATION,HELP_NEEDED,TASK_ASSIGNED|}",
+            "",
+            "- **时间**: ${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE} ${CURRENT_HOUR}:${CURRENT_MINUTE}",
+            "- **发布者**: ${3:@Worker-Trae}",
+            "- **消息类型**: ${2}",
+            "- **内容**: ${4:Description}",
+            "- **状态**: ${5|PENDING,COMPLETED,APPROVED,REJECTED|}",
+            "",
+            "### 详细内容",
+            "",
+            "$0",
+            "",
+            "---"
+        ],
+        "description": "Create a standard Hive Bulletin/Inbox message"
+    },
+    "Document Metadata": {
+        "prefix": "meta",
+        "body": [
+            "**Status**: ${1|DRAFT,ACTIVE,DEPRECATED|}",
+            "**Version**: ${2:1.0}",
+            "**Participants**: ${3:@Worker-Trae}",
+            "**Created**: ${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE}",
+            "**Authority**: ${4:L2 宪法层治理协议}",
+            "**Enforced by**: ${5:@Keeper}",
+            "**Maintained by**: ${6:@Worker-Trae}",
+            "",
+            "---",
+            ""
+        ],
+        "description": "Standard document metadata block"
+    }
+}

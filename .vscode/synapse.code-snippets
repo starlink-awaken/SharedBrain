@@ -1,0 +1,23 @@
+{
+	"Synapse Anchor": {
+		"prefix": "anchor",
+		"body": [
+			"<a id=\"${1|DEF,RULE,PROC,CONCEPT,TOPO|}-${2:SUBJECT}-${3:NAME}\"></a>"
+		],
+		"description": "Insert a Synapse Protocol v1.1 Semantic Anchor"
+	},
+	"Synapse Link": {
+		"prefix": "synlink",
+		"body": [
+			"[${1:Description} ↗](${2:path}#${3:ANCHOR_ID})"
+		],
+		"description": "Insert a Synapse Protocol v1.1 Link"
+	},
+	"Synapse Link (Remote)": {
+		"prefix": "synlink-remote",
+		"body": [
+			"[${1:Description} ↗](${2:path}#${3:ANCHOR_ID} \"R-Link\")"
+		],
+		"description": "Insert a Synapse Protocol v1.1 Remote Link"
+	}
+}
