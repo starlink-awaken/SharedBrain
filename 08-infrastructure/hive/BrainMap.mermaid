@@ -1,0 +1,101 @@
+graph TD
+    classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
+    classDef island fill:#ffcccc,stroke:#ff0000,stroke-width:2px;
+    classDef hub fill:#ccffcc,stroke:#00ff00,stroke-width:2px;
+    README_md["README.md"]
+    CONTRIBUTING_md["CONTRIBUTING.md"]:::hub
+    Context_VISION_DigitalSpecies_md["VISION_DigitalSpecies.md"]
+    Context_RFC_Active_RFC_Committee_Structure_Standardization_20260212_md["RFC_Committee_Structure_Standardization_20260212.md"]:::island
+    Context_RFC_Active_RFC_Synapse_Protocol_v1_20260212_md["RFC_Synapse_Protocol_v1_20260212.md"]
+    Agents_Committee_Active_RFC_Synapse_20260212_RFC_Synapse_Antigravity_REVIEW_20260212_md["RFC_Synapse_Antigravity_REVIEW_20260212.md"]:::island
+    Agents_Committee_Active_RFC_Synapse_20260212_RFC_Synapse_OpenCode_REVIEW_20260212_md["RFC_Synapse_OpenCode_REVIEW_20260212.md"]:::island
+    Agents_Committee_Active_RFC_Three_Realms_Analysis_RFC_Three_Realms_Consistency_Analysis_20260213_md["RFC_Three_Realms_Consistency_Analysis_20260213.md"]
+    Constitution_README_md["README.md"]
+    Constitution_Charter_md["Charter.md"]
+    Constitution_GOVERNANCE_INDEX_md["GOVERNANCE_INDEX.md"]
+    Constitution_Amendments_md["Amendments.md"]
+    Report_20260212_Hyperlink_Architecture_Analysis_md["20260212_Hyperlink_Architecture_Analysis.md"]
+    Report_20260211_SharedBrain________md["20260211_SharedBrain_深度分析报告.md"]:::hub
+    Report_20260211_SharedBrain___________md["20260211_SharedBrain_愿景蓝图与实施策略.md"]:::hub
+    Report_20260211_SharedBrain___________md["20260211_SharedBrain_虚拟项目委员会章程.md"]:::hub
+    Iteration_README_md["README.md"]
+    Iteration_Sprint_1_Sprint_Report_md["Sprint-Report.md"]
+    Iteration_Sprint_1_Sprint_Daily_Day1_20260211_md["Day1-20260211.md"]:::hub
+    Iteration_Sprint_1_Sprint_Daily_Day2_20260211_md["Day2-20260211.md"]
+    Protocols_C_Hive_md["C-Hive.md"]
+    Protocols_README_md["README.md"]:::hub
+    Memories_Feedback_Worker_Trae_Phase0A_Retro_md["Worker-Trae_Phase0A_Retro.md"]:::island
+    Memories_Knowledge_research_help_20260211_132355_md["research_help_20260211-132355.md"]:::island
+    Memories_Knowledge_research_help_20260211_230129_md["research_help_20260211-230129.md"]:::island
+    Standards_SoulInterface_md["SoulInterface.md"]
+    Standards_DocumentStandard_md["DocumentStandard.md"]
+    README_md --> SOUL_md
+    README_md --> Memories_STATE_pre_genesis_state_md
+    README_md --> Context_RFC_Active_RFC_Architecture_v2_Genesis_20260211_md
+    README_md --> SOUL_md
+    README_md --> Memories_STATE_pre_genesis_state_md
+    README_md --> Context_RFC_Active_RFC_Architecture_v2_Genesis_20260211_md
+    README_md --> Standards_SoulInterface_md
+    README_md --> Agents_Implementation_Active_GLOBAL_TODO_md
+    README_md --> Context_VISION_DigitalSpecies_md
+    CONTRIBUTING_md --> SOUL_md
+    CONTRIBUTING_md --> _Users_xiamingxing_Library_Mobile_Documents_issues
+    CONTRIBUTING_md --> _Users_xiamingxing_Library_Mobile_Documents_discussions
+    Context_VISION_DigitalSpecies_md --> Context_RFC_Active_RFC_VISION_Enhancement_20260211_md
+    Context_VISION_DigitalSpecies_md --> Agents_Committee_Archive_RFC_VISION_20260211_RFC_VISION_Claude_REVIEW_20260211_md
+    Context_RFC_Active_RFC_Committee_Structure_Standardization_20260212_md --> Context_RFC_Active_INDEX_md
+    Context_RFC_Active_RFC_Committee_Structure_Standardization_20260212_md --> Context_RFC_Active_ABBREVIATIONS_md
+    Context_RFC_Active_RFC_Committee_Structure_Standardization_20260212_md --> Context_RFC_Active_Templates
+    Context_RFC_Active_RFC_Committee_Structure_Standardization_20260212_md --> Context_RFC_Active_Active_RFC_RRI_20260212
+    Context_RFC_Active_RFC_Committee_Structure_Standardization_20260212_md --> Context_RFC_Active_Active_RFC_ARCH_v2_20260211
+    Context_RFC_Active_RFC_Committee_Structure_Standardization_20260212_md --> Context_RFC_Active_Archive_RFC_VISION_20260211
+    Context_RFC_Active_RFC_Synapse_Protocol_v1_20260212_md ==>|CONCEPT-HIVE| Context_Protocols_C_Hive_md
+    Agents_Committee_Active_RFC_Synapse_20260212_RFC_Synapse_OpenCode_REVIEW_20260212_md --> Agents_Committee_Active_RFC_Synapse_20260212____
+    Constitution_README_md --> Constitution_GOVERNANCE_INDEX_md
+    Constitution_Charter_md --> Constitution_Drafts_Amendment_01_LawCommission_md
+    Constitution_Charter_md --> Constitution_Drafts_Amendment_02_ShadowInterrogator_md
+    Constitution_GOVERNANCE_INDEX_md --> SOUL_md
+    Constitution_Amendments_md --> Constitution_Drafts_PROCESS_md
+    Constitution_Amendments_md --> Constitution_Drafts_Amendment_01_LawCommission_md
+    Constitution_Amendments_md --> Constitution_Drafts_Amendment_02_ShadowInterrogator_md
+    Constitution_Amendments_md --> Constitution_Amendment_03_AgentGovernance_md
+    Report_20260212_Hyperlink_Architecture_Analysis_md ==>|CONCEPT-HIVE| Protocols_C_Hive_md
+    Report_20260211_SharedBrain________md --> Protocols_R_Research_md
+    Report_20260211_SharedBrain________md --> Protocols_A_DeepDive_md
+    Report_20260211_SharedBrain________md --> Protocols_B_Sprint_md
+    Report_20260211_SharedBrain________md --> Protocols_C_Review_md
+    Report_20260211_SharedBrain________md --> Protocols_D_Etch_md
+    Report_20260211_SharedBrain________md --> Protocols_H_Heartbeat_md
+    Report_20260211_SharedBrain________md --> Protocols_README_md
+    Report_20260211_SharedBrain________md --> Constitution_Charter_md
+    Report_20260211_SharedBrain________md --> Roles
+    Report_20260211_SharedBrain________md --> Tasks_Active_Sprint_md
+    Report_20260211_SharedBrain________md --> Tools_init_brain_sh
+    Report_20260211_SharedBrain___________md --> Report_20260211_SharedBrain________md
+    Iteration_README_md --> Iteration_Sprint_1_Sprint_Backlog_md
+    Iteration_README_md --> Iteration_Sprint_1_Sprint_Plan_md
+    Iteration_README_md --> Report_20260211_SharedBrain___________md
+    Iteration_README_md --> Report_20260211_SharedBrain___________md
+    Iteration_Sprint_1_Sprint_Report_md --> Iteration_Sprint_1_Integration_Test_Report_md
+    Protocols_README_md --> Protocols_Protocol_A_md
+    Protocols_README_md --> Protocols_Protocol_B_md
+    Protocols_README_md --> Protocols_Protocol_C_md
+    Protocols_README_md --> Protocols_R_Research_md
+    Protocols_README_md --> Protocols_D_Etch_md
+    Protocols_README_md --> Protocols_H_Heartbeat_md
+    Protocols_README_md --> Protocols_C_Hive_md
+    Protocols_README_md --> Protocols_R_Research_md
+    Protocols_README_md --> Protocols_D_Etch_md
+    Protocols_README_md --> Protocols_H_Heartbeat_md
+    Protocols_README_md --> Protocols_C_Hive_md
+    Memories_Feedback_Worker_Trae_Phase0A_Retro_md --> Memories_Report_20260212_Hyperlink_Architecture_Analysis_md
+    Memories_Feedback_Worker_Trae_Phase0A_Retro_md --> Memories_Context_RFC_Active_RFC_Synapse_Protocol_v1_20260212_md
+    Memories_Feedback_Worker_Trae_Phase0A_Retro_md --> Memories_Scripts_synapse_scan_py
+    Memories_Knowledge_research_help_20260211_132355_md --> Memories_Knowledge_URL
+    Memories_Knowledge_research_help_20260211_132355_md --> Memories_Knowledge_URL
+    Memories_Knowledge_research_help_20260211_230129_md --> Memories_Knowledge_URL
+    Memories_Knowledge_research_help_20260211_230129_md --> Memories_Knowledge_URL
+    Standards_DocumentStandard_md --> Context_RFC_Active_RFC_Synapse_Protocol_v1_20260212_md
+    Standards_DocumentStandard_md ==>|DEF-DOC-EXAMPLE| Standards__________md
+    Standards_DocumentStandard_md ==>|CONCEPT-HIVE| Protocols_C_Hive_md
+    Standards_DocumentStandard_md --> Standards_SoulInterface_md

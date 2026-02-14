@@ -1,0 +1,225 @@
+{
+  "main": {
+    "id": "ddbbfa2a09115178",
+    "type": "split",
+    "children": [
+      {
+        "id": "107b7894ce484753",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "bc72eab28cb9eb07",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Roles/Builder/PROFILE.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "PROFILE"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "c36a51fdd9112298",
+    "type": "split",
+    "children": [
+      {
+        "id": "cf2889475adbbf07",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "eb5e23e0970e1c42",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "d9c14a00c8e3f33b",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "0f3eddac9e35fbdb",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "f9806ae28f5cd9b3",
+    "type": "split",
+    "children": [
+      {
+        "id": "75d89721e6421815",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "5e4b8ebba0ddb405",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Roles/Builder/PROFILE.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "PROFILE 的反向链接列表"
+            }
+          },
+          {
+            "id": "0bc144cdb4f02d18",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Roles/Builder/PROFILE.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "PROFILE 的出链列表"
+            }
+          },
+          {
+            "id": "3bac3c5153db41ff",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "c7b6f548537a3b00",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "ff60960447f5fb26",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Roles/Builder/PROFILE.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "PROFILE 的大纲"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "bases:新建数据库": false
+    }
+  },
+  "active": "bc72eab28cb9eb07",
+  "lastOpenFiles": [
+    "Agents/Broadcast/Announcements/Deep_Review_Completion_20260211.md",
+    "Report/DEEP_REVIEW_AI_Engine_20260211.md",
+    "Agents/Broadcast/Announcements/AI_Agent_Engine_RFC_20260211.md",
+    "Context/RFC_Active/RFC_AI_Agent_Engine_v3_20260211.md",
+    "SharedBrain/ARCHITECTURE/MultiAgent_Compatibility_Report.md",
+    "SharedBrain/ARCHITECTURE",
+    "SharedBrain",
+    "Agents/Implementation/Active/Task_001_Prototype.md",
+    "Agents/Implementation/Active",
+    "Agents/Notification/Task_Assigned/Task_001_Prototype_Assigned.md",
+    "Agents/Notification/Key_Heart_Harvested_20260211.md",
+    "Agents/Notification/Task_Assigned",
+    "Agents/Notification/Sage_介入_Key_Heart_20260211.md",
+    "Memories/Ideas/Harvested/Seed_01_Anatomy_Key_and_Heart.md",
+    "Memories/Ideas/Harvested",
+    "Memories/Ideas/PROTOCOL.md",
+    "Memories/Ideas",
+    "Agents/Broadcast/Announcements/Sprint2_Execution_Phase_20260211.md",
+    "Context/RFC_Active/RFC_Structure_Refactoring_20260211.md",
+    "Agents/Committee/Discussion/RFC_VISION_MAP_Discussion_20260211.md",
+    "Agents/Broadcast/Announcements/AgentGovernance_Enactment_20260211.md",
+    "Constitution/Amendment_03_AgentGovernance.md",
+    "task.md",
+    "Agents/Archive/Ratified/RFC_Agent_Governance_Framework_20260211.md",
+    "Agents/Broadcast/Announcements/P002_AgentGovernance_Completion_20260211.md",
+    "Constitution/GOVERNANCE_INDEX.md",
+    "Constitution/Drafts/Amendment_03_AgentGovernance.md",
+    "Agents/Broadcast/Announcements/Review_Completion_Board_Notification_20260211.md",
+    "Report/20260211_SharedBrain_深度Review报告.md",
+    "Memories/startup.md",
+    "Agents/Broadcast/Announcements/RFC_Agent_Governance_Board_Review_20260211.md",
+    "Agents/Committee/RFC_Feedback/RFC_Formalizing_Agent_Governance_Feedback_20260211.md",
+    "Agents/Notification",
+    "Agents/Broadcast/Milestones",
+    "Agents/Broadcast/Status",
+    "Agents/Broadcast/Announcements"
+  ]
+}
