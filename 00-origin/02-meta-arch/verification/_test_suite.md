@@ -1,11 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 00-origin/INDEX.md
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # L-2 元元元框架测试套件
 ## Meta-Meta-Meta Framework Test Suite
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-14
-**Layer**: L-2 天外天外天 — 框架验证体系
-**Authority**: 形式化验证 + 跨领域共识
 
 ---
 

@@ -1,12 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 03-vision/INDEX.md
+Updated: '2026-02-14'
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # 🗺️ 路线图 (ROADMAP)
 
-**Status**: DRAFT
-**Version**: 2.0 (L-2 Meta Vision 迭代版)
-**Created**: 2026-02-14
-**Updated**: 2026-02-14
-**Layer**: L1 愿景层
-**Owner**: @Avatar
-**Authority**: L0 + Vision + Mission + Direction + Strategy + Meta-Vision (L-2)
 
 ---
 

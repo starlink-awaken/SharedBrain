@@ -1,12 +1,17 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Updated: '2026-02-14'
+Source: 借鉴 Agent 记忆技术 + MemSkill + Beads + memU
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # L0 记忆本体论 (Mnemosyne)
 
-**Status**: ACTIVE
-**Version**: 1.1
-**Created**: 2026-02-14
-**Updated**: 2026-02-14
-**Layer**: L0 — 天道层
-**Authority**: L-1 Philosophy 形式化验证
-**Source**: 借鉴 Agent 记忆技术 + MemSkill + Beads + memU
 
 ---
 

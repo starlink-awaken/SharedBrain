@@ -1,0 +1,140 @@
+# Synapse v2 检索 Profile
+# 维护频率: 极低 (仅在架构级变更时更新)
+# 最后更新: 2026-02-15
+# Authority: RFC Synapse Protocol v2
+
+version: "1.0"
+
+profiles:
+
+  # ─── 通用 Profile ───────────────────────────────────────
+  cold_start:
+    description: "Agent 首次冷启动"
+    trigger: "冷启动, cold start, 初始化, 启动"
+    must_read:
+      - SOUL.md
+    should_read:
+      - 02-heaven/03-constraint/meta-rules.md
+      - 07-memory/04-state/pre-genesis-state.md
+    context:
+      - .layermap.yaml
+    layer_focus: "L0"
+
+  system_status:
+    description: "查看系统当前状态"
+    trigger: "状态, dashboard, 系统状态, 进度, status"
+    must_read:
+      - 07-memory/04-state/pre-genesis-state.md
+    should_read:
+      - 05-actors/04-tasks/global-todo.md
+    context:
+      - 07-memory/04-state/dashboard.md
+    layer_focus: "L4"
+
+  # ─── 治理类 Profile ─────────────────────────────────────
+  write_standard:
+    description: "创建或修改治理标准"
+    trigger: "标准, standard, 规范, 规则"
+    must_read:
+      - 04-governance/02-standards/document-standard.md
+      - 04-governance/02-standards/soul-interface.md
+    should_read:
+      - 02-heaven/05-fabrication/architecture.md
+    context:
+      - 02-heaven/03-constraint/governance-law.md
+    layer_focus: "L2"
+
+  write_protocol:
+    description: "创建或修改协议"
+    trigger: "协议, protocol, 流程"
+    must_read:
+      - 04-governance/03-protocols/c-hive.md
+      - 04-governance/02-standards/document-standard.md
+    should_read:
+      - 04-governance/03-protocols/rfc.md
+    layer_focus: "L2"
+
+  submit_rfc:
+    description: "撰写或审查 RFC 提案"
+    trigger: "RFC, 提案, proposal, 审查"
+    must_read:
+      - 06-context/01-rfc/templates/rfc-template.md
+      - 04-governance/03-protocols/rfc.md
+    should_read:
+      - 06-context/01-rfc/active/README.md
+    layer_focus: "L3"
+
+  # ─── 角色类 Profile ─────────────────────────────────────
+  create_role:
+    description: "创建新角色或 Worker"
+    trigger: "角色, Worker, 新建角色, 孵化, incubate"
+    must_read:
+      - 04-governance/02-standards/soul-interface.md
+      - 02-heaven/04-dynamics/gene-pool.md
+    should_read:
+      - 02-heaven/04-dynamics/incubator.md
+    context:
+      - 02-heaven/03-constraint/ethics-law.md
+    layer_focus: "L3"
+
+  # ─── 哲学类 Profile ─────────────────────────────────────
+  philosophy_work:
+    description: "涉及 12 维度框架的修改"
+    trigger: "哲学, 维度, philosophy, dimension, 元规则"
+    must_read:
+      - 01-philosophy/01-constitution/philosophy-constitution.md
+      - 01-philosophy/02-dimensions/primitives.md
+    should_read:
+      - METAX.md
+    context:
+      - 02-heaven/05-fabrication/architecture.md
+    layer_focus: "L-1"
+
+  # ─── 记忆类 Profile ─────────────────────────────────────
+  memory_operation:
+    description: "涉及记忆或知识管理"
+    trigger: "记忆, memory, 知识, knowledge, 学习"
+    must_read:
+      - 02-heaven/06-mnemosyne/mnemosyne.md
+    should_read:
+      - 07-memory/04-state/pre-genesis-state.md
+    layer_focus: "L4"
+
+  # ─── 架构类 Profile ─────────────────────────────────────
+  architecture_review:
+    description: "架构审查或重构"
+    trigger: "架构, architecture, 重构, refactor, 层级"
+    must_read:
+      - 02-heaven/05-fabrication/architecture.md
+      - .layermap.yaml
+      - METAX.md
+    should_read:
+      - 02-heaven/01-being/cosmology.md
+    context:
+      - 01-philosophy/03-theory/03-architecture/agent-patterns.md
+    layer_focus: "L0"
+
+  # ─── 入口文件审计 Profile ──────────────────────────────
+  entry_point_audit:
+    description: "入口文件事实核查与路径验证"
+    trigger: "入口文件, SOUL, AGENTS, METAX, 路径检查, 断链"
+    must_read:
+      - SOUL.md
+      - AGENTS.md
+      - METAX.md
+      - CLAUDE.md
+      - CONTRIBUTING.md
+    should_read:
+      - .layermap.yaml
+    layer_focus: "L0"
+
+  # ─── 任务管理 Profile ──────────────────────────────────
+  task_management:
+    description: "任务分配、进度追踪、Sprint 管理"
+    trigger: "任务, task, todo, Sprint, 分配, 调度"
+    must_read:
+      - 05-actors/04-tasks/global-todo.md
+      - 02-heaven/05-fabrication/task-model.md
+    should_read:
+      - 07-memory/04-state/pre-genesis-state.md
+    layer_focus: "L3"

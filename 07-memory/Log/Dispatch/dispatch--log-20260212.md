@@ -1,7 +1,17 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 07-memory/INDEX.md
+Format: DISPATCH.md §10.3
+Created: 2026-02-15
+Layer: L4
+Constraint: REQUIRED
+---
+
 # 📋 调度决策日志 — 2026-02-12
 
 **Maintained by**: @Worker-Kiro (协调者)
-**Format**: DISPATCH.md §10.3
 
 ---
 

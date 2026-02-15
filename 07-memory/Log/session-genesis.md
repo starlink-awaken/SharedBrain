@@ -1,10 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 07-memory/INDEX.md
+Author: '@Worker-Kiro'
+Created: 2026-02-15
+Layer: L4
+Constraint: REQUIRED
+---
+
 # 📜 创世事件链记录 (Genesis Event Chain)
 
-**Status**: COMPLETE
-**Version**: 1.0
-**Created**: 2026-02-12
-**Author**: @Worker-Kiro
-**Authority**: Task 0-A-8 创世完成验证
 
 ---
 

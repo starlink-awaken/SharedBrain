@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Created: 2026-02-15
+Owner: @Worker-Antigravity
+Authority: .spec-workflow/INDEX.md
+Layer: L4
+Constraint: REQUIRED
+---
+
 # Tasks Document
 
 - [ ] 1. Create core interfaces in src/types/feature.ts

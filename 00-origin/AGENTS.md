@@ -1,8 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 00-origin/INDEX.md
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 00 ORIGIN LAYER (起源层)
 
-**Status**: ACTIVE
-**Version**: 2.0 (L-2 重构版)
-**Layer**: L-2 — 系统起源与元愿景
 
 ---
 
@@ -16,12 +23,13 @@
 
 ```
 00-origin/
-├── 01-meta/         # 元愿景：愿景的愿景，演化机制
-├── 02-manifesto/    # 愿景宣言：数字物种的核心承诺
-├── 03-identity/     # 身份定义：系统人格与边界
-├── 04-blueprint/    # 发展蓝图：北极星指标、目标体系
-├── 05-values/       # 价值锚：核心价值观
-└── 06-legacy/       # 传承机制：遗产与延续
+├── 01-meta-vision/  # 元愿景：愿景的愿景，演化机制 (MV-1~MV-6)
+├── 02-meta-arch/    # 元架构：形式化框架，五元基元，生成算子
+├── 03-manifesto/    # 愿景宣言：数字物种的核心承诺 (V1-V6)
+├── 04-identity/     # 身份定义：系统人格与边界 (I1-I6)
+├── 05-blueprint/    # 发展蓝图：北极星指标、目标体系 (B1-B6, G1-G6)
+├── 06-values/       # 价值锚：核心价值观
+└── 07-legacy/       # 传承机制：遗产与延续
 ```
 
 ---
@@ -30,11 +38,13 @@
 
 | 任务 | 位置 | 说明 |
 |:---|:---|:---|
-| **查元愿景** | 01-meta/meta-vision.md | 愿景的元规则 |
-| **查宣言** | 02-manifesto/vision-manifesto.md | 核心使命 |
-| **查身份** | 03-identity/identity-definition.md | 我是谁 |
-| **查方向** | 04-blueprint/ | 北极星与阶段目标 |
-| **查价值** | 05-values/value-anchors.md | 行为准则 |
+| **查元愿景** | 01-meta-vision/meta-vision.md | 愿景的元规则 (MV-1~MV-6) |
+| **查元架构** | 02-meta-arch/INDEX.md | 五元基元、生成算子 |
+| **查宣言** | 03-manifesto/vision-manifesto.md | 核心使命 (V1-V6) |
+| **查身份** | 04-identity/identity-definition.md | 我是谁 (I1-I6) |
+| **查方向** | 05-blueprint/ | 北极星与阶段目标 |
+| **查价值** | 06-values/value-anchors.md | 行为准则 |
+| **查传承** | 07-legacy/legacy-mechanism.md | 遗产与延续 |
 
 ---
 

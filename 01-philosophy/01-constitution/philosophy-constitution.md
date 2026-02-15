@@ -1,11 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Guardian: '@GM (形式校验) + 全体 Agent (内容守护)'
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # L-1 Philosophy 总纲 (Philosophy Constitution)
 
-**Status**: ACTIVE
-**Version**: 3.0
-**Created**: 2026-02-14
-**Layer**: L-1 天外天 — 哲学元元模型总纲
-**Authority**: 形式化验证 + 社区共识
-**Guardian**: @GM (形式校验) + 全体 Agent (内容守护)
 
 ---
 

@@ -1,0 +1,111 @@
+# Protocol-T 十柱覆盖验证配置 (Trinity Kernel v2)
+#
+# Protocol-T 确保重大架构输入覆盖所有相关层级。
+# Tier-1: 必须100%覆盖 | Tier-2: ≥66% | Tier-3: 可选
+#
+# 权重分配:
+#   Tier-1: 00-origin(20%), 02-heaven(20%), 03-vision(20%) → 必须100%
+#   Tier-2: 01-philosophy(10%), 04-governance(10%), 05-actors(10%) → ≥66%
+#   Tier-3: 06-context(2.5%), 07-memory(2.5%), 08-infra(2.5%), 09-output(2.5%), 10-support(2.5%) → 可选
+
+version: "2.0"
+layer: "L1"
+description: "Protocol-T 十柱覆盖验证 - 确保架构级输入覆盖所有相关层级"
+
+rules:
+  # ========== Tier-1 必检 ==========
+  - id: "PT001"
+    name: "Tier-1 必检覆盖"
+    description: "00-origin, 02-heaven, 03-vision 必须100%覆盖"
+    enabled: true
+    condition:
+      type: "coverage"
+      tier: 1
+      threshold: 1.0
+      required_layers:
+        - "00-origin"
+        - "02-heaven"
+        - "03-vision"
+      weight_each: 0.20
+    severity: "critical"
+    action:
+      message: "Tier-1 覆盖度未达标 (必须100%)"
+      block: true
+      suggestion: "检查输入是否涉及起源、天道、愿景三个核心层级"
+
+  # ========== Tier-2 必检 ==========
+  - id: "PT002"
+    name: "Tier-2 覆盖率"
+    description: "01-philosophy, 04-governance, 05-actors 覆盖率≥66%"
+    enabled: true
+    condition:
+      type: "coverage"
+      tier: 2
+      threshold: 0.66
+      required_layers:
+        - "01-philosophy"
+        - "04-governance"
+        - "05-actors"
+      weight_each: 0.10
+    severity: "high"
+    action:
+      message: "Tier-2 覆盖度不足 (需要≥66%)"
+      suggestion: "至少覆盖哲学、治理、角色中的两个层级"
+
+  # ========== 综合覆盖度 ==========
+  - id: "PT003"
+    name: "综合覆盖度"
+    description: "加权综合评分必须≥60%"
+    enabled: true
+    condition:
+      type: "coverage"
+      tier: "all"
+      threshold: 0.6
+      tiers:
+        tier1:
+          layers: ["00-origin", "02-heaven", "03-vision"]
+          weight: 0.60
+        tier2:
+          layers: ["01-philosophy", "04-governance", "05-actors"]
+          weight: 0.30
+        tier3:
+          layers: ["06-context", "07-memory", "08-infrastructure", "09-output", "10-support"]
+          weight: 0.10
+    severity: "high"
+    action:
+      message: "综合覆盖度不足 (需要≥60%)"
+
+  # ========== 豁免说明 ==========
+  - id: "PT004"
+    name: "豁免说明要求"
+    description: "未达标层级必须提供豁免说明"
+    enabled: true
+    condition:
+      type: "exemption"
+      required: true
+      format: "N/A: {reason}"
+    severity: "medium"
+    action:
+      message: "覆盖度未达标且无豁免说明"
+      suggestion: "使用 'N/A: {理由}' 格式说明跳过原因"
+
+  # ========== 输出格式验证 ==========
+  - id: "PT005"
+    name: "TPA报告格式"
+    description: "Protocol-T 分析报告必须包含标准字段"
+    enabled: true
+    condition:
+      type: "pattern"
+      pattern: ".*## .*(覆盖|Coverage|Tier).*"
+      required_sections:
+        - "Tier-1 分析"
+        - "Tier-2 分析"
+        - "综合评分"
+    severity: "medium"
+    action:
+      message: "TPA报告缺少必要章节"
+
+# 层级权重:
+# Tier-1: 00, 02, 03 (20% each, 必须100%)
+# Tier-2: 01, 04, 05 (10% each, 需要≥66%)
+# Tier-3: 06, 07, 08, 09, 10 (2.5% each, optional)

@@ -1,10 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # 意志论 (Will)
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-14
-**Authority**: L-1_Philosophy 约束论体系
-**Layer**: L-1 天外天 — 约束维度
 
 ---
 

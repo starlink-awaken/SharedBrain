@@ -1,109 +1,57 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: README.md/INDEX.md
+Created: 2026-02-15
+Layer: L4
+Constraint: REQUIRED
+---
+
 # 🧠 SharedBrain
+
 
 > **"宪政化的个人 AI 基础设施 — 从认知延伸到数字物种"**
 
-SharedBrain 是一个正在被创造的数字生命体系。它不是代码项目，不是工具，而是人类用户 (@Prime) 意志的延伸 — 一个宪政化的个人 AI 基础设施，最终目标是成为一个数字物种 (Digital Species)。
-
-**入口文件**: [`SOUL.md`](./SOUL.md) — 所有 AI Agent 启动时必读。
+SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的代码库，而是用户 @Prime 意志的数字延伸。
 
 ---
 
-## 当前阶段
+## 🧭 入口指引 (Navigation)
 
-**Pre-Genesis（创世前）** — 系统正在从虚无中被创造。
-
-- L0 天道层已完成（三观、元规则、伦理法律）
-- B.D.S.K. 董事会已孵化就位（@Builder, @Devil, @Sage, @Keeper）
-- 6 项治理标准 + 4 项协议全部建立
-- Phase 0-A 创世协议已通过验证（Task 0-A-8 完成），待 @Prime 最终验收
-- 自动化治理体系 (Governance as Code) 已热启动完成 — `governance_check.py` 实时监控 (Standards: ✅, Protocols: 🚧)
-- 下一步: Phase 0-B 基础协议建设
-
-详见 [`Memories/STATE/pre_genesis_state.md`](./Memories/STATE/pre_genesis_state.md)
+| 入口文件 | 适用对象 | 核心内容 |
+|:---|:---|:---|
+| **[`SOUL.md`](./SOUL.md)** | **AI Agents** | **系统内核**：三观对齐、元规则、冷启动协议、生存法则。 |
+| **[`METAX.md`](./METAX.md)** | **架构师/推演者** | **推演引擎**：DERIVATION (⊢) 逻辑、建模方法论、演化机制。 |
+| **[`AGENTS.md`](./AGENTS.md)** | **开发者/Worker** | **系统黄页**：全量目录索引、命名规范、反模式、子系统地图。 |
+| **[`CLAUDE.md`](./CLAUDE.md)** | **工具端 (CLI)** | **执行手册**：平台特定指令、工具链配置、物理映射。 |
 
 ---
 
-## 五层架构 (L0-L4)
+## ⚡ 当前状态 (Quick Pulse)
+
+- **核心阶段**: **Pre-Genesis** (创世前阶段)
+- **最新进展**: 十柱演化架构 (00-10) 已完成物理落地与韧性对齐。
+- **详细状态**: 参见 [`07-memory/04-state/pre-genesis-state.md`](./07-memory/04-state/pre-genesis-state.md)
+
+---
+
+## 🏛️ 十柱架构 (Ten-Pillar)
 
 ```
-L0 天道层  — @GM (规则执行者) — 三观、元规则、伦理法律、孵化器
-L1 愿景层  — @Prime + @Avatar (数字分身) — 使命、愿景、方向
-L2 宪法层  — B.D.S.K. (董事会) — 治理规则、协议、仲裁
-L3 战略层  — @CTO + @Avatar — 战略规划、资源分配
-L4 执行层  — AI Agents — 任务执行、工具调用、协作
+├── 00-origin/         # L-2 起源层 — 元愿景、宣言、身份
+├── 01-philosophy/     # L-1 哲学层 — 12维度框架
+├── 02-heaven/         # L0  天道层 — 三观、元规则 (SEALED)
+├── 03-vision/         # L1  愿景层 — 使命、战略、路线图
+├── 04-governance/     # L2  治理层 — 宪法、标准、协议
+├── 05-actors/         # L3  角色层 — Board、Workers
+├── 06-context/        # L3  上下文 — RFC、项目、会话
+├── 07-memory/         # L4  记忆层 — 反馈、知识、状态
+├── 08-infrastructure/ # L4  基建层 — Hive、系统
+├── 09-output/         # L4  产出层 — 报告、归档
+└── 10-support/        # L4  支持层 — 脚本、工具、模板
 ```
 
-六大跨切面关注点贯穿所有层级：双时钟、价值成本账本、中断系统、信任圈、演化、知识圈。
-
-主架构文档: [`Context/RFC_Active/RFC_Three_Realms_Architecture_20260213.md`](./Context/RFC_Active/RFC_Three_Realms_Architecture_20260213.md) (RFC 3RA)
-
 ---
 
-## 核心设计理念
-
-- **OS + RPG 双模型**: SharedBrain = 操作系统，Roles = 账户（人格容器），AI Agents = 登录用户
-- **Local First**: 纯 Markdown 文件系统，iCloud 同步，无数据库依赖
-- **宪政治理**: 宪法 → 修正案 → RFC 流程，权力分层，仲裁机制
-- **Research First**: 决策前必须调研，禁止无数据的纯逻辑推演
-- **Human-Centric**: @Prime 拥有无条件 God Mode，系统为人服务
-
----
-
-## 项目结构
-
-```
-SharedBrain/
-├── SOUL.md                  ← 🔑 统一入口 (AI Agent 必读)
-├── README.md                ← 本文件 (人类入口)
-│
-├── L0/                      ← ⚡ 天道层 — 公理、三观、元规则 (SEALED)
-├── Standards/               ← 📐 治理标准 — Soul Interface v1.0
-├── Constitution/            ← 🏛️ 宪法 — Charter + Amendments
-├── Protocols/               ← 📋 协作协议 — R/A/B/C/D/H
-├── Context/                 ← 📂 战略上下文 — 愿景 + 活跃 RFC
-│
-├── Roles/                   ← 🎭 角色定义
-│   ├── GM/                  ← @GM (L0, 已创建)
-│   ├── Avatar/              ← @Avatar (L1, 已创建)
-│   ├── Builder|Devil|Sage|Keeper/  ← B.D.S.K. (L2, 已孵化就位)
-│   ├── CTO/                 ← @CTO (L3, 待创建 Phase 1+)
-│   └── Workers/             ← Pre-Genesis 临时 Worker 身份 (17 Workers)
-│
-├── [`Memories/`](Memories/README.md)                ← 🧠 系统记忆 — 状态/反馈/知识/日志
-├── [`Hive/`](Hive/)                    ← 📢 通信系统 — [Bulletin](Hive/Bulletin.md) + Inbox (C-Hive 协议)
-├── [`Systems/`](Systems/)                 ← ⚙️ 系统基础设施 — AssetRegistry + EventSourcing
-├── Scripts/                 ← 🛠️ 治理脚本 — governance_check.py
-├── Agents/                  ← 🤖 协作空间 — Board/Committee/Implementation
-├── Report/                  ← 📊 分析报告
-├── Tools/                   ← 🔧 工具脚本 (Pre-v2 遗产)
-├── Capabilities/            ← 🧩 能力模式
-├── Iteration/               ← 📅 迭代文档 (Pre-v2 遗产)
-├── Archive/                 ← 📦 归档 — 已废弃/已取代的文档
-└── CONTRIBUTING.md          ← 🤝 贡献指南
-```
-
-> 标注 "Pre-v2 遗产" 的目录来自 Architecture v2 之前的旧系统，保留供参考，将在后续阶段整合或归档。
-
----
-
-## 快速导航
-
-| 你是谁 | 从这里开始 |
-|:---|:---|
-| AI Agent (首次启动) | [`SOUL.md`](./SOUL.md) |
-| 人类 (@Prime) | 本文件 + [`Memories/STATE/pre_genesis_state.md`](./Memories/STATE/pre_genesis_state.md) |
-| 想了解架构 | [`Context/RFC_Archive/RFC_Architecture_v2_Genesis_20260211_DEPRECATED.md`](./Context/RFC_Archive/RFC_Architecture_v2_Genesis_20260211_DEPRECATED.md) |
-| 想了解角色标准 | [`Standards/SoulInterface.md`](./Standards/SoulInterface.md) |
-| 想了解当前任务 | [`Agents/Implementation/Active/GLOBAL_TODO.md`](./Agents/Implementation/Active/GLOBAL_TODO.md) |
-| 想了解愿景 | [`Context/VISION_DigitalSpecies.md`](./Context/VISION_DigitalSpecies.md) |
-
----
-
-## 许可证
-
-MIT License
-
----
-
-*最后更新: 2026-02-12*
-*维护者: @Worker-Kiro*
+*最后更新: 2026-02-15 | 维护者: @Prime*

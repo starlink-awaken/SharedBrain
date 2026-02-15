@@ -1,8 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # L0 HEAVEN LAYER (天道层)
 
-**Status**: SEALED (🔴 MANDATORY)
-**Version**: 3.0 (L-2 + L-1 重构版)
-**Layer**: L0 — 系统公理与元规则
 
 ---
 

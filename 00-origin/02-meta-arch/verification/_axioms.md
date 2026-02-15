@@ -1,11 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 00-origin/INDEX.md
+Related: _index.md, _primitives.md, _patterns.md
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # L-2 约束公理系统 (Constraint Axioms)
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-14
-**Layer**: L-2 天外天外天 — 框架生成器
-**Authority**: L-2 Meta-Meta-Meta Framework
-**Related**: _index.md, _primitives.md, _patterns.md
 
 ---
 

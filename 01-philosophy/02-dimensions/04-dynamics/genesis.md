@@ -1,9 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # 生成论 (Genesis)
 
-**Status**: ACTIVE
-**Layer**: L-1 天外天 — 演化维度
-**Created**: 2026-02-14
-**Authority**: L-1_Philosophy 演化论体系
 
 ---
 

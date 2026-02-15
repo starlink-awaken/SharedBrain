@@ -1,10 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # 约束理论扩展 (Constraint Theory Extended)
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-14
-**Authority**: L-1_Philosophy 约束论体系
-**Layer**: L-1 天外天 — 约束维度扩展
 
 ---
 
@@ -12,14 +17,15 @@
 
 ```
 ConstraintTheory : Dimension
-内涵  ≝ {FileConstraint, ArchitectureConstraint, ModelConstraint}
+内涵  ≝ {FileConstraint, ArchitectureConstraint, ModelConstraint, CoverageConstraint}
 外延  ≝ {x | x ∈ Constraint ∧ meta(x)}
 公理  ≝
     (A1) ∀c ∈ FileConstraint: governs(naming) ∧ governs(format) ∧ governs(lifecycle)
     (A2) ∀c ∈ ArchitectureConstraint: governs(layer) ∧ governs(dependency) ∧ governs(evolution)
     (A3) ∀c ∈ ModelConstraint: governs(capability) ∧ governs(input) ∧ governs(output)
+    (A4) ∀c ∈ CoverageConstraint: governs(pillarCoverage) ∧ governs(completeness) ∧ governs(tier)
 依赖  ⊣ {Being}
-衍化  ⊢ {FileRule, ArchitectureRule, ModelRule}
+衍化  ⊢ {FileRule, ArchitectureRule, ModelRule, CoverageRule}
 ```
 
 ---
@@ -28,7 +34,7 @@ ConstraintTheory : Dimension
 
 > **本文件约束**: 🔴 MANDATORY — 完全不可违反
 >
-> 本文件定义三大扩展约束领域的理论基座。
+> 本文件定义四大扩展约束领域的理论基座。
 
 ---
 
@@ -239,24 +245,24 @@ ModelConstraint : MetaConstraint ⊂ Constraint
 ### 4.1 约束协同
 
 ```
-三大约束协同关系：
-┌─────────────────────────────────────────────────────┐
-│                    Constraint                        │
-│    ┌─────────────┬─────────────┬─────────────┐     │
-│    │   File      │ Architecture │   Model     │     │
-│    │ Constraint  │ Constraint  │ Constraint  │     │
-│    └──────┬──────┴──────┬──────┴──────┬──────┘     │
-│            │              │              │            │
-│            ▼              ▼              ▼            │
-│      文件治理        架构治理        模型治理        │
-└─────────────────────────────────────────────────────┘
+四大约束协同关系：
+┌───────────────────────────────────────────────────────────────────┐
+│                          Constraint                                │
+│    ┌─────────────┬─────────────┬─────────────┬─────────────┐     │
+│    │   File      │ Architecture │   Model     │  Coverage   │     │
+│    │ Constraint  │ Constraint  │ Constraint  │ Constraint  │     │
+│    └──────┬──────┴──────┬──────┴──────┬──────┴──────┬──────┘     │
+│            │              │              │              │           │
+│            ▼              ▼              ▼              ▼           │
+│      文件治理        架构治理        模型治理       覆盖治理      │
+└───────────────────────────────────────────────────────────────────┘
 ```
 
 ### 4.2 优先级
 
 ```
 约束优先级（从高到低）：
-1. ModelConstraint > ArchitectureConstraint > FileConstraint
+1. ModelConstraint > ArchitectureConstraint > CoverageConstraint > FileConstraint
 2. MANDATORY > STRICT > REQUIRED > FLEXIBLE
 3. Safety > Consistency > Efficiency
 ```
@@ -272,11 +278,81 @@ ModelConstraint : MetaConstraint ⊂ Constraint
 
 ---
 
+## 第四部分补充：覆盖约束 (CoverageConstraint)
+
+> **来源**: RFC-PROTOCOL-20260215-01 (Protocol-T 十柱覆盖协议)
+> **约束层级**: ⚠️ REQUIRED
+
+### CC.1 形式化定义 ≝
+
+```
+CoverageConstraint : MetaConstraint ⊂ Constraint
+内涵  ≝ {PillarCoverage, CompletenessRule, TierRule}
+外延  ≝ {c | c ∈ Constraint ∧ governs(c, ReasoningCompleteness)}
+公理：
+    (CC1) ∀input ∈ SignificantInput: hasCoverage(input, TenPillar)
+    (CC2) ∀coverage ∈ PillarCoverage: tier1Required(coverage)
+    (CC3) ∀output ∈ Output: traceable(output, coverageRecord)
+```
+
+### CC.2 覆盖治理维度
+
+| 维度 | 形式化表达 | 说明 |
+|:---|:---|:---|
+| 柱覆盖 | PillarCoverage | 十柱维度覆盖检查 |
+| 完整性 | CompletenessRule | 覆盖阈值与分级 |
+| 分层 | TierRule | 柱优先级分层 (Tier-1/2/3) |
+
+### CC.3 十柱分层定义
+
+```
+Tier-1 (🔴 必须): 00-origin, 02-heaven, 03-vision
+    → 缺失任一 = 阻断执行
+
+Tier-2 (🟠 应该): 01-philosophy, 04-governance, 05-actors
+    → 至少覆盖 2/3
+
+Tier-3 (⚠️ 推荐): 06-context, 07-memory, 08-infrastructure, 09-output, 10-support
+    → 按需覆盖
+```
+
+### CC.4 完整性规则
+
+```
+complete_analysis ≝
+    ∀pillar ∈ Tier1: covered(pillar)         [Tier-1 全覆盖: 必须]
+    ∧ |covered(Tier2)| ≥ 2                   [Tier-2 至少2/3: 应该]
+    ∧ |covered(Tier1∪Tier2∪Tier3)| / 11 ≥ 60% [总覆盖度 ≥ 60%]
+```
+
+### CC.5 L0 对应
+
+CoverageConstraint 遵守 L0 元规则：
+
+| 元规则 | 遵从方式 |
+|:---|:---|
+| Rule-R (资源守恒) | 分析深度与输入复杂度成正比；简单输入豁免 |
+| Rule-T (时间相对性) | 十柱分析应在 30 秒内完成 |
+| Rule-I (中断优先级) | INT-0/INT-1 可跳过覆盖分析 |
+
+### CC.6 衍化
+
+```
+CoverageConstraint 衍化至 L2：
+└── L2/Protocol-T (protocol-t-ten-pillar.md)
+    ├── 触发条件定义
+    ├── 覆盖矩阵执行
+    ├── 豁免机制
+    └── 验收标准
+```
+
+---
+
 ## 第五部分：L0对应规则
 
-> **状态**: 已实现 ✅
+> **状态**: 规划中 — L0 规则文件尚待衍化
 
-### 5.1 文件规则 → [FileRule.md](../../../L0/FileRule.md)
+### 5.1 文件规则 → `02-heaven/FileRule.md` (PLANNED)
 
 ```
 FileConstraint 衍化至 L0：
@@ -287,7 +363,7 @@ FileConstraint 衍化至 L0：
     └── 所有权定义
 ```
 
-### 5.2 架构规则 → [ArchitectureRule.md](../../../L0/ArchitectureRule.md)
+### 5.2 架构规则 → `02-heaven/ArchitectureRule.md` (PLANNED)
 
 ```
 ArchitectureConstraint 衍化至 L0：
@@ -298,7 +374,7 @@ ArchitectureConstraint 衍化至 L0：
     └── 接口标准规范
 ```
 
-### 5.3 模型规则 → [ModelRule.md](../../../L0/ModelRule.md)
+### 5.3 模型规则 → `02-heaven/ModelRule.md` (PLANNED)
 
 ```
 ModelConstraint 衍化至 L0：
@@ -324,6 +400,12 @@ ModelConstraint 衍化至 L0：
 □ 能力边界已声明？
 □ 输入输出已定义？
 □ 资源限制已明确？
+
+重大想法/需求输入检查 (CoverageConstraint)：
+□ Tier-1 全覆盖？(00-origin, 02-heaven, 03-vision)
+□ Tier-2 至少 2/3？(01-philosophy, 04-governance, 05-actors)
+□ 总覆盖度 ≥ 60%？
+□ 触发条件满足？(非豁免类输入)
 ```
 
 ---
@@ -331,3 +413,4 @@ ModelConstraint 衍化至 L0：
 *Constraint Theory Extended — 约束是系统的骨架，定义了可能性的边界。*
 
 _— @Worker-Kiro, 2026-02-14_
+_— CoverageConstraint 追加 by @Worker-OpenCode, 2026-02-15 (per RFC-PROTOCOL-20260215-01)_

@@ -1,10 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 任务执行模型 (Task Execution Model)
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-14
-**Authority**: L-1 Philosophy Framework - Fabrication维度L0映射
-**Layer**: L0 天道层 — 执行维度
 
 ---
 

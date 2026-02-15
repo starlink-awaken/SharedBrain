@@ -1,11 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 00-origin/INDEX.md
+Updated: '2026-02-14'
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 元愿景机制 (Meta-Vision) — L-2 迭代版
 
-**Status**: ACTIVE
-**Version**: 2.0 (L-2 迭代版)
-**Created**: 2026-02-14
-**Last Updated**: 2026-02-14
-**Layer**: Vision 元层 — 愿景的元元模型
-**Authority**: L-1 Philosophy + L0 + L1_Vision + 用户共识
 
 ---
 

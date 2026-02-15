@@ -1,12 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Updated: '2026-02-14'
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # L-1 命名规范 (Naming Convention)
 
-**Status**: ACTIVE
-**Version**: 2.0
-**Created**: 2026-02-14
-**Updated**: 2026-02-14
-**Layer**: L-1 Philosophy / infrastructure
-**Authority**: L-2 Framework Standards
-**Constraint**: 🔴 MANDATORY
 
 ---
 

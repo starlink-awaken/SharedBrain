@@ -1,21 +1,15 @@
 ---
-title: 核心原语符号系统
-status: ACTIVE
-version: 2.2
-created: 2026-02-14
-modified: 2026-02-14
-layer: L-1 Philosophy
-authority: RFC_Philosophy_Framework
-constraint: 🔴 MANDATORY
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
 ---
 
 # 核心原语符号系统
 
-**Status**: ACTIVE
-**Version**: 2.2
-**Created**: 2026-02-14
-**Layer**: L-1 天外天 — 哲学元元模型
-**Authority**: RFC_Philosophy_Framework v1.0
 
 ---
 

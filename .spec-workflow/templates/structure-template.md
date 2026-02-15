@@ -1,3 +1,19 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: .spec-workflow/INDEX.md
+Tests: '[e.g., `[filename]_test`, `[filename].test`, `[filename]Test`]'
+Constants: '[e.g., `UPPER_SNAKE_CASE`, `SCREAMING_CASE`, `PascalCase`]'
+Variables: '[e.g., `camelCase`, `snake_case`, `lowercase`]'
+Modularity: Code should be organized into reusable modules
+Testability: Structure code to be easily testable
+Consistency: Follow patterns established in the codebase
+Created: 2026-02-15
+Layer: L4
+Constraint: REQUIRED
+---
+
 # Project Structure
 
 ## Directory Organization

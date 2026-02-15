@@ -1,10 +1,122 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: .spec-workflow/INDEX.md
+Priority: P0
+US-1: As a Worker, I want to quickly discover tasks assigned to me so that I can start
+  work immediately without manual searching.
+US-2: As a Worker, I want to understand why a task was assigned to me so that I can
+  validate the assignment is appropriate.
+US-3: As a Worker, I want to update task status easily so that others can track progress
+  without manual communication.
+US-4: As a Coordinator, I want to assign tasks based on data-driven recommendations
+  so that I can make optimal scheduling decisions.
+US-5: As a Coordinator, I want to monitor task progress in real-time so that I can
+  identify and address bottlenecks proactively.
+US-6: As a Coordinator, I want automated task lifecycle management so that I can focus
+  on strategic coordination rather than administrative work.
+US-7: As the System, I need to maintain a structured task registry so that all task
+  data is consistent and queryable.
+US-8: As the System, I need to track all dispatch decisions so that scheduling patterns
+  can be analyzed and optimized.
+FR-1: The system SHALL provide a TaskManager component that manages the complete task
+  lifecycle.
+FR-2: 'The system SHALL support task states: CREATED, ASSIGNED, IN_PROGRESS, BLOCKED,
+  COMPLETED, CANCELLED.'
+FR-3: The system SHALL store tasks in a structured JSON registry at `Memories/Registry/tasks.json`.
+FR-4: The system SHALL generate human-readable task views in Markdown format.
+FR-5: 'The system SHALL support task metadata including: ID, title, description, priority,
+  estimated effort, assignee, status, dependencies, tags.'
+FR-6: The system SHALL maintain a worker registry at `Memories/Registry/workers.json`.
+FR-7: The system SHALL track worker capabilities, workload, availability, and performance
+  metrics.
+FR-8: The system SHALL support worker profiles with skills, preferences, and historical
+  performance data.
+FR-9: The system SHALL provide a Scheduler component that recommends optimal worker
+  assignments.
+FR-10: The system SHALL consider worker workload, capabilities, task priority, and
+  historical performance when making recommendations.
+FR-11: The system SHALL allow manual override of scheduling recommendations with documented
+  rationale.
+FR-12: The system SHALL log all scheduling decisions with timestamp, rationale, and
+  decision maker.
+FR-13: The system SHALL provide a NotificationManager component that handles all task-related
+  notifications.
+FR-14: The system SHALL send notifications via Bulletin and Inbox channels.
+FR-15: 'The system SHALL support notification types: TASK_ASSIGNED, TASK_UPDATED,
+  TASK_COMPLETED, TASK_OVERDUE.'
+FR-16: The system SHALL use standardized message formats for all notifications.
+FR-17: The system SHALL provide CLI tools for common task operations (create, assign,
+  update, query).
+FR-18: The system SHALL automatically synchronize task data across all relevant documents
+  (GLOBAL_TODO.md, DISPATCH.md, etc.).
+FR-19: The system SHALL automatically generate dispatch logs and metrics.
+FR-20: The system SHALL support automated task creation from approved RFCs and implementation
+  plans.
+FR-21: The system SHALL provide a dashboard for visualizing task status, worker workload,
+  and system metrics.
+FR-22: 'The system SHALL track and display key metrics: task allocation response time,
+  worker response time, task completion rate, scheduling accuracy, automation rate.'
+FR-23: The system SHALL maintain audit logs for all task operations and scheduling
+  decisions.
+FR-24: The system SHALL support querying historical data for analysis and optimization.
+NFR-1: 'Task allocation response time SHALL be <5 minutes (target: <2 minutes).'
+NFR-2: 'Worker response time SHALL be <1 hour (target: <30 minutes).'
+NFR-3: Dashboard SHALL load in <3 seconds.
+NFR-4: CLI commands SHALL complete in <1 second for common operations.
+NFR-5: The system SHALL maintain 99.9% uptime.
+NFR-6: The system SHALL support graceful degradation (manual fallback if automation
+  fails).
+NFR-7: The system SHALL maintain data consistency across all storage locations.
+NFR-8: The system SHALL support backup and recovery of all task data.
+NFR-9: CLI tools SHALL provide clear help documentation and error messages.
+NFR-10: Dashboard SHALL be intuitive and require no training for basic operations.
+NFR-11: Notification messages SHALL be concise and actionable.
+NFR-12: The system SHALL maintain backward compatibility with existing workflows during
+  transition.
+NFR-13: Code SHALL follow SharedBrain coding standards and best practices.
+NFR-14: All components SHALL have comprehensive documentation.
+NFR-15: The system SHALL use modular architecture to support independent component
+  updates.
+NFR-16: The system SHALL include automated tests with >80% code coverage.
+NFR-17: The system SHALL implement role-based access control for task operations.
+NFR-18: The system SHALL maintain audit logs for all privileged operations.
+NFR-19: The system SHALL validate all input data to prevent injection attacks.
+NFR-20: The system SHALL protect sensitive task data from unauthorized access.
+C-1: The system MUST be implemented in Python for CLI tools and automation scripts.
+C-2: The system MUST use JSON for structured data storage.
+C-3: The system MUST maintain Markdown views for human readability.
+C-4: The system MUST integrate with existing Git-based workflow.
+C-5: Implementation MUST be completed in 3 phases over 6-9 weeks.
+C-6: Total implementation effort MUST NOT exceed 240 hours.
+C-7: The system MUST maintain backward compatibility during transition.
+C-8: Quick wins MUST be deliverable within 1 week.
+C-9: The system MUST support both automated and manual operation modes.
+C-10: The system MUST work in offline mode (no external dependencies).
+C-11: The system MUST integrate with existing Bulletin and Inbox mechanisms.
+C-12: The system MUST support the existing 5-worker team structure.
+Bulletin: Broadcast communication channel
+Inbox: Direct communication channel
+OS-1: Integration with external project management tools (Jira, Asana, etc.)
+OS-2: Real-time collaboration features (chat, video conferencing)
+OS-3: Mobile application or responsive web interface
+OS-4: Machine learning-based scheduling optimization (may be future enhancement)
+OS-5: Multi-tenant support (system is designed for single SharedBrain instance)
+OS-6: Advanced analytics and predictive modeling (basic metrics only)
+A-1: Workers have access to Python runtime and can execute CLI commands.
+A-2: Workers check their Inbox regularly (at least once per day).
+A-3: The current 5-worker team structure remains stable during implementation.
+A-4: Git repository remains the single source of truth for all data.
+A-5: Workers are willing to adopt new tools and workflows with appropriate training.
+Created: 2026-02-15
+Layer: L4
+Constraint: REQUIRED
+---
+
 # Requirements: Task Dispatch System
 
 **Feature Name**: task-dispatch-system
-**Created**: 2026-02-14
-**Status**: Draft
-**Priority**: P0
-**Owner**: @Worker-Kiro
 
 ---
 
@@ -39,21 +151,18 @@ The current task distribution mechanism consists of multiple components (GLOBAL_
 
 ### 2.1 As a Worker
 
-**US-1**: As a Worker, I want to quickly discover tasks assigned to me so that I can start work immediately without manual searching.
 
 **Acceptance Criteria**:
 - 1.1: Worker can view all assigned tasks in a single location
 - 1.2: Task discovery time is reduced to <2 minutes
 - 1.3: Tasks include priority, estimated effort, and context
 
-**US-2**: As a Worker, I want to understand why a task was assigned to me so that I can validate the assignment is appropriate.
 
 **Acceptance Criteria**:
 - 2.1: Each task assignment includes a rationale
 - 2.2: Assignment rationale references worker capabilities or past work
 - 2.3: Worker can query assignment history and patterns
 
-**US-3**: As a Worker, I want to update task status easily so that others can track progress without manual communication.
 
 **Acceptance Criteria**:
 - 3.1: Worker can update task status with a single command
@@ -62,21 +171,18 @@ The current task distribution mechanism consists of multiple components (GLOBAL_
 
 ### 2.2 As a Coordinator
 
-**US-4**: As a Coordinator, I want to assign tasks based on data-driven recommendations so that I can make optimal scheduling decisions.
 
 **Acceptance Criteria**:
 - 4.1: System provides worker recommendations with confidence scores
 - 4.2: Recommendations consider worker workload, capabilities, and availability
 - 4.3: Coordinator can override recommendations with documented rationale
 
-**US-5**: As a Coordinator, I want to monitor task progress in real-time so that I can identify and address bottlenecks proactively.
 
 **Acceptance Criteria**:
 - 5.1: Dashboard displays all active tasks and their status
 - 5.2: System highlights overdue or at-risk tasks
 - 5.3: Coordinator can drill down into task details and history
 
-**US-6**: As a Coordinator, I want automated task lifecycle management so that I can focus on strategic coordination rather than administrative work.
 
 **Acceptance Criteria**:
 - 6.1: System automatically creates tasks from approved RFCs or plans
@@ -85,14 +191,12 @@ The current task distribution mechanism consists of multiple components (GLOBAL_
 
 ### 2.3 As the System
 
-**US-7**: As the System, I need to maintain a structured task registry so that all task data is consistent and queryable.
 
 **Acceptance Criteria**:
 - 7.1: All tasks are stored in a structured JSON format
 - 7.2: Task data includes all required fields (ID, title, assignee, status, etc.)
 - 7.3: Task registry supports versioning and audit trails
 
-**US-8**: As the System, I need to track all dispatch decisions so that scheduling patterns can be analyzed and optimized.
 
 **Acceptance Criteria**:
 - 8.1: Every task assignment is logged with timestamp and rationale
@@ -105,63 +209,39 @@ The current task distribution mechanism consists of multiple components (GLOBAL_
 
 ### 3.1 Task Management
 
-**FR-1**: The system SHALL provide a TaskManager component that manages the complete task lifecycle.
 
-**FR-2**: The system SHALL support task states: CREATED, ASSIGNED, IN_PROGRESS, BLOCKED, COMPLETED, CANCELLED.
 
-**FR-3**: The system SHALL store tasks in a structured JSON registry at `Memories/Registry/tasks.json`.
 
-**FR-4**: The system SHALL generate human-readable task views in Markdown format.
 
-**FR-5**: The system SHALL support task metadata including: ID, title, description, priority, estimated effort, assignee, status, dependencies, tags.
 
 ### 3.2 Worker Management
 
-**FR-6**: The system SHALL maintain a worker registry at `Memories/Registry/workers.json`.
 
-**FR-7**: The system SHALL track worker capabilities, workload, availability, and performance metrics.
 
-**FR-8**: The system SHALL support worker profiles with skills, preferences, and historical performance data.
 
 ### 3.3 Scheduling
 
-**FR-9**: The system SHALL provide a Scheduler component that recommends optimal worker assignments.
 
-**FR-10**: The system SHALL consider worker workload, capabilities, task priority, and historical performance when making recommendations.
 
-**FR-11**: The system SHALL allow manual override of scheduling recommendations with documented rationale.
 
-**FR-12**: The system SHALL log all scheduling decisions with timestamp, rationale, and decision maker.
 
 ### 3.4 Notifications
 
-**FR-13**: The system SHALL provide a NotificationManager component that handles all task-related notifications.
 
-**FR-14**: The system SHALL send notifications via Bulletin and Inbox channels.
 
-**FR-15**: The system SHALL support notification types: TASK_ASSIGNED, TASK_UPDATED, TASK_COMPLETED, TASK_OVERDUE.
 
-**FR-16**: The system SHALL use standardized message formats for all notifications.
 
 ### 3.5 Automation
 
-**FR-17**: The system SHALL provide CLI tools for common task operations (create, assign, update, query).
 
-**FR-18**: The system SHALL automatically synchronize task data across all relevant documents (GLOBAL_TODO.md, DISPATCH.md, etc.).
 
-**FR-19**: The system SHALL automatically generate dispatch logs and metrics.
 
-**FR-20**: The system SHALL support automated task creation from approved RFCs and implementation plans.
 
 ### 3.6 Observability
 
-**FR-21**: The system SHALL provide a dashboard for visualizing task status, worker workload, and system metrics.
 
-**FR-22**: The system SHALL track and display key metrics: task allocation response time, worker response time, task completion rate, scheduling accuracy, automation rate.
 
-**FR-23**: The system SHALL maintain audit logs for all task operations and scheduling decisions.
 
-**FR-24**: The system SHALL support querying historical data for analysis and optimization.
 
 ---
 
@@ -169,53 +249,33 @@ The current task distribution mechanism consists of multiple components (GLOBAL_
 
 ### 4.1 Performance
 
-**NFR-1**: Task allocation response time SHALL be <5 minutes (target: <2 minutes).
 
-**NFR-2**: Worker response time SHALL be <1 hour (target: <30 minutes).
 
-**NFR-3**: Dashboard SHALL load in <3 seconds.
 
-**NFR-4**: CLI commands SHALL complete in <1 second for common operations.
 
 ### 4.2 Reliability
 
-**NFR-5**: The system SHALL maintain 99.9% uptime.
 
-**NFR-6**: The system SHALL support graceful degradation (manual fallback if automation fails).
 
-**NFR-7**: The system SHALL maintain data consistency across all storage locations.
 
-**NFR-8**: The system SHALL support backup and recovery of all task data.
 
 ### 4.3 Usability
 
-**NFR-9**: CLI tools SHALL provide clear help documentation and error messages.
 
-**NFR-10**: Dashboard SHALL be intuitive and require no training for basic operations.
 
-**NFR-11**: Notification messages SHALL be concise and actionable.
 
-**NFR-12**: The system SHALL maintain backward compatibility with existing workflows during transition.
 
 ### 4.4 Maintainability
 
-**NFR-13**: Code SHALL follow SharedBrain coding standards and best practices.
 
-**NFR-14**: All components SHALL have comprehensive documentation.
 
-**NFR-15**: The system SHALL use modular architecture to support independent component updates.
 
-**NFR-16**: The system SHALL include automated tests with >80% code coverage.
 
 ### 4.5 Security
 
-**NFR-17**: The system SHALL implement role-based access control for task operations.
 
-**NFR-18**: The system SHALL maintain audit logs for all privileged operations.
 
-**NFR-19**: The system SHALL validate all input data to prevent injection attacks.
 
-**NFR-20**: The system SHALL protect sensitive task data from unauthorized access.
 
 ---
 
@@ -223,33 +283,21 @@ The current task distribution mechanism consists of multiple components (GLOBAL_
 
 ### 5.1 Technical Constraints
 
-**C-1**: The system MUST be implemented in Python for CLI tools and automation scripts.
 
-**C-2**: The system MUST use JSON for structured data storage.
 
-**C-3**: The system MUST maintain Markdown views for human readability.
 
-**C-4**: The system MUST integrate with existing Git-based workflow.
 
 ### 5.2 Business Constraints
 
-**C-5**: Implementation MUST be completed in 3 phases over 6-9 weeks.
 
-**C-6**: Total implementation effort MUST NOT exceed 240 hours.
 
-**C-7**: The system MUST maintain backward compatibility during transition.
 
-**C-8**: Quick wins MUST be deliverable within 1 week.
 
 ### 5.3 Operational Constraints
 
-**C-9**: The system MUST support both automated and manual operation modes.
 
-**C-10**: The system MUST work in offline mode (no external dependencies).
 
-**C-11**: The system MUST integrate with existing Bulletin and Inbox mechanisms.
 
-**C-12**: The system MUST support the existing 5-worker team structure.
 
 ---
 
@@ -300,31 +348,20 @@ The current task distribution mechanism consists of multiple components (GLOBAL_
 
 The following items are explicitly OUT OF SCOPE for this feature:
 
-**OS-1**: Integration with external project management tools (Jira, Asana, etc.)
 
-**OS-2**: Real-time collaboration features (chat, video conferencing)
 
-**OS-3**: Mobile application or responsive web interface
 
-**OS-4**: Machine learning-based scheduling optimization (may be future enhancement)
 
-**OS-5**: Multi-tenant support (system is designed for single SharedBrain instance)
 
-**OS-6**: Advanced analytics and predictive modeling (basic metrics only)
 
 ---
 
 ## 9. Assumptions
 
-**A-1**: Workers have access to Python runtime and can execute CLI commands.
 
-**A-2**: Workers check their Inbox regularly (at least once per day).
 
-**A-3**: The current 5-worker team structure remains stable during implementation.
 
-**A-4**: Git repository remains the single source of truth for all data.
 
-**A-5**: Workers are willing to adopt new tools and workflows with appropriate training.
 
 ---
 
@@ -384,4 +421,3 @@ This requirements document requires approval from:
 **Document Status**: Draft
 **Next Step**: Review and approval by stakeholders
 **Expected Approval Date**: 2026-02-16
-

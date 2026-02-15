@@ -1,0 +1,126 @@
+# L0 元规则约束配置 (Trinity Kernel v2)
+#
+# R/T/I 三元组: 资源(Resource)、时间(Time)、中断(Interrupt)
+# 天道层最核心的约束机制 — 不可修改，仅可由 @Prime 通过 INT-0 调整。
+
+version: "2.0"
+layer: "L0"
+description: "L0 元规则检查 - R/T/I 三元组约束"
+
+rules:
+  # ========== R-资源规则 ==========
+  - id: "R001"
+    name: "资源用途验证"
+    description: "每个资源（文件、模块）必须有明确用途，禁止无主资产"
+    enabled: true
+    condition:
+      type: "derivation"
+      expression: "Resource ⊢ Purpose"
+      check: "no_orphan_assets"
+    severity: "critical"
+    action:
+      message: "违反R-资源元规则：资源必须有明确用途"
+      block: true
+      suggestion: "为该资源定义明确的用途或依赖关系；若确无用途则归档"
+
+  - id: "R002"
+    name: "资源重复检测"
+    description: "禁止功能重复的资产共存（DRY原则）"
+    enabled: true
+    condition:
+      type: "similarity"
+      threshold: 0.85
+      scope: "same_layer"
+    severity: "high"
+    action:
+      message: "检测到功能重复的资产"
+      suggestion: "合并重复资产或建立明确的差异说明"
+
+  # ========== T-时间规则 ==========
+  - id: "T001"
+    name: "时间分配验证"
+    description: "关键任务必须有时间约束（Deadline或预估）"
+    enabled: true
+    condition:
+      type: "derivation"
+      expression: "Time ⊢ Deadline"
+      check: "task_has_time"
+    severity: "critical"
+    action:
+      message: "违反T-时间元规则：时间分配必须有明确目的"
+      block: true
+
+  - id: "T002"
+    name: "时间戳规范"
+    description: "文档必须包含 Created/Updated 时间戳"
+    enabled: true
+    condition:
+      type: "pattern"
+      pattern: ".*(Created|Updated|Last Updated).*[0-9]{4}-[0-9]{2}-[0-9]{2}.*"
+    severity: "medium"
+    action:
+      message: "文档缺少时间戳信息"
+      suggestion: "在 frontmatter 中添加 Created 和 Updated 字段"
+
+  - id: "T003"
+    name: "陈旧检测"
+    description: "超过30天未更新的活跃文档标记为陈旧"
+    enabled: true
+    condition:
+      type: "staleness"
+      max_age_days: 30
+      scope: "active_documents"
+    severity: "low"
+    action:
+      message: "文档可能已过时（超过30天未更新）"
+      suggestion: "审核内容是否仍然有效"
+
+  # ========== I-中断规则 ==========
+  - id: "I001"
+    name: "中断可追溯性"
+    description: "任何重大中断（BLOCKER/INT-0/INT-1）必须有文档记录"
+    enabled: true
+    condition:
+      type: "derivation"
+      expression: "Interrupt ⊢ Record"
+      check: "interrupt_documented"
+    severity: "high"
+    action:
+      message: "违反I-中断元规则：中断必须可追溯"
+      suggestion: "在 Hive/Bulletin 或相关文档中记录中断原因和处理方式"
+
+  - id: "I002"
+    name: "中断源文档化"
+    description: "发现 BLOCKER/ISSUE/BUG/INT 标记时必须有对应跟踪"
+    enabled: true
+    condition:
+      type: "pattern"
+      pattern: ".*(BLOCKER|ISSUE|BUG|INT-[012]).*"
+      require_tracking: true
+    severity: "medium"
+    action:
+      message: "发现问题标记但未关联跟踪记录"
+      suggestion: "在 GLOBAL_TODO.md 或 Hive 中添加跟踪条目"
+
+  # ========== 元规则组合 ==========
+  - id: "RTI001"
+    name: "RTI完整性检查"
+    description: "RFC和架构文档必须同时覆盖R/T/I三个方面"
+    enabled: true
+    condition:
+      type: "coverage"
+      tier: "RTI"
+      threshold: 0.8
+      required_aspects:
+        - resource: "涉及哪些资源，如何分配"
+        - time: "时间规划和里程碑"
+        - interrupt: "风险和中断处理预案"
+    severity: "high"
+    action:
+      message: "文档未完整覆盖R/T/I三个维度"
+      suggestion: "确保文档包含资源分析、时间规划和风险预案"
+
+# 规则说明:
+# - R (Resource): 资源管理，任何资源必须有明确用途
+# - T (Time): 时间管理，任何时间必须有明确目的
+# - I (Interrupt): 中断管理，任何中断必须有记录

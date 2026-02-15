@@ -1,9 +1,13 @@
-**Status**: ACTIVE
-**Version**: v1.0
-**Created**: 2026-02-13
-**Authority**: RFC_Three_Realms_Architecture v2.0
-**Layer**: L0 天道层 (The Dao)
-**Protected**: Ring 0 — 绝对核心
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Protected: Ring 0 — 绝对核心
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
 
 # L0 Directory Contract
 

@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 07-memory/INDEX.md
+Created: 2026-02-15
+Layer: L4
+Constraint: REQUIRED
+---
+
 # 警告记录模板 (WARNING Template)
 
 > **Status**: Template

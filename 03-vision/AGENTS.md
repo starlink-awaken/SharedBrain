@@ -1,8 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 03-vision/INDEX.md
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # 03 VISION LAYER (愿景层)
 
-**Status**: ACTIVE
-**Version**: 3.0 (L-2 + L-1 重构版)
-**Layer**: L1 — 战略愿景与路线图
 
 ---
 

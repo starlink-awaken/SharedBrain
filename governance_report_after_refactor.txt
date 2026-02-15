@@ -1,0 +1,829 @@
+🚀 SharedBrain Governance Check v2.0 (L-2 Compliant) 启动...
+📂 根目录: /Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain
+--------------------------------------------------
+  ⚠️  goals-system.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ goals-system.md (Basic Check)
+  ⚠️  north-star.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ north-star.md (Basic Check)
+  ⚠️  development-blueprint.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ development-blueprint.md (Basic Check)
+  ⚠️  vision-manifesto.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ vision-manifesto.md (Basic Check)
+  ⚠️  meta-vision.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ meta-vision.md (Basic Check)
+  ⚠️  legacy-mechanism.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ legacy-mechanism.md (Basic Check)
+  ⚠️  identity-definition.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ identity-definition.md (Basic Check)
+  ⚠️  value-anchors.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ value-anchors.md (Basic Check)
+  ⚠️  reasoning.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ reasoning.md (Basic Check)
+  ⚠️  memory-system.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ memory-system.md (Basic Check)
+  ⚠️  verification-suite.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ verification-suite.md (Basic Check)
+  ⚠️  derivation-logic.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ derivation-logic.md (Basic Check)
+  ⚠️  limitations.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ limitations.md (Basic Check)
+  ⚠️  self-derivation.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ self-derivation.md (Basic Check)
+  ✅ derivation.md (Basic Check)
+  ⚠️  relation-mechanism.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ relation-mechanism.md (Basic Check)
+  ⚠️  agent-patterns.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ agent-patterns.md (Basic Check)
+  ⚠️  uml-relation-mapping.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ uml-relation-mapping.md (Basic Check)
+  ⚠️  cloud-edge.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ cloud-edge.md (Basic Check)
+  ⚠️  relation-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ relation-analysis.md (Basic Check)
+  ⚠️  relation-network.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ relation-network.md (Basic Check)
+  ⚠️  rule.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rule.md (Basic Check)
+  ⚠️  object.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ object.md (Basic Check)
+  ⚠️  action.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ action.md (Basic Check)
+  ⚠️  naming-convention.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ naming-convention.md (Basic Check)
+  ⚠️  philosophy-constitution.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ philosophy-constitution.md (Basic Check)
+  ⚠️  format-standard.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ format-standard.md (Basic Check)
+  ⚠️  philosophy-charter.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ philosophy-charter.md (Basic Check)
+  ⚠️  hierarchy.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ hierarchy.md (Basic Check)
+  ⚠️  primitives.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ primitives.md (Basic Check)
+  ⚠️  ethics.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ethics.md (Basic Check)
+  ⚠️  extensions.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ extensions.md (Basic Check)
+  ⚠️  will.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ will.md (Basic Check)
+  ⚠️  fabrication.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ fabrication.md (Basic Check)
+  ⚠️  boundary.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ boundary.md (Basic Check)
+  ⚠️  ontology.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ontology.md (Basic Check)
+  ⚠️  dynamics.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ dynamics.md (Basic Check)
+  ⚠️  genesis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ genesis.md (Basic Check)
+  ⚠️  samsara.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ samsara.md (Basic Check)
+  ⚠️  semiosis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ semiosis.md (Basic Check)
+  ⚠️  perception.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ perception.md (Basic Check)
+  ⚠️  chronotope.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ chronotope.md (Basic Check)
+  ⚠️  mnemosyne.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ mnemosyne.md (Basic Check)
+  ⚠️  ethics-law.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ethics-law.md (Basic Check)
+  ⚠️  coverage-law.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ coverage-law.md (Basic Check)
+  ✅ meta-rules.md (Basic Check)
+  ⚠️  governance-law.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ governance-law.md (Basic Check)
+  ⚠️  cosmology.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ cosmology.md (Basic Check)
+  ✅ prime-axiom.md (Basic Check)
+  ⚠️  incubator.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ incubator.md (Basic Check)
+  ⚠️  auto-trigger.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ auto-trigger.md (Basic Check)
+  ⚠️  samsara-pool.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ samsara-pool.md (Basic Check)
+  ⚠️  gene-pool.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ gene-pool.md (Basic Check)
+  ⚠️  file-system.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ file-system.md (Basic Check)
+  ✅ file-rule.md (Basic Check)
+  ⚠️  rfc-restructure.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc-restructure.md (Basic Check)
+  ⚠️  task-model.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ task-model.md (Basic Check)
+  ⚠️  model-standard.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ model-standard.md (Basic Check)
+  ⚠️  architecture-rule.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ architecture-rule.md (Basic Check)
+  ⚠️  mnemosyne.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ mnemosyne.md (Basic Check)
+  ⚠️  terminology.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ terminology.md (Basic Check)
+  ⚠️  worldview.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ worldview.md (Basic Check)
+  ⚠️  core-strategy.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ core-strategy.md (Basic Check)
+  ⚠️  master-roadmap.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ master-roadmap.md (Basic Check)
+  ⚠️  vision-statement.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ vision-statement.md (Basic Check)
+  ⚠️  strategic-direction.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ strategic-direction.md (Basic Check)
+  ⚠️  mission-statement.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ mission-statement.md (Basic Check)
+  ⚠️  protocol-c.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ protocol-c.md (Basic Check)
+  ⚠️  multi-worker-framework.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ multi-worker-framework.md (Basic Check)
+  ⚠️  rfc-theory-20260215-01.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc-theory-20260215-01.md (Basic Check)
+  ⚠️  creation-protocol.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ creation-protocol.md (Basic Check)
+  ⚠️  rfc--ten-pillar--antigravity--review--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--ten-pillar--antigravity--review--20260215.md (Basic Check)
+  ⚠️  c-hive.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ c-hive.md (Basic Check)
+  ⚠️  r-research.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ r-research.md (Basic Check)
+  ⚠️  protocol-b.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ protocol-b.md (Basic Check)
+  ⚠️  d-etch.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ d-etch.md (Basic Check)
+  ⚠️  reasoning-protocol.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ reasoning-protocol.md (Basic Check)
+  ⚠️  rfc--ten-pillar-placement--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--ten-pillar-placement--20260215.md (Basic Check)
+  ⚠️  protocol-m-mnemosyne.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ protocol-m-mnemosyne.md (Basic Check)
+  ⚠️  h-heartbeat.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ h-heartbeat.md (Basic Check)
+  ⚠️  rfc-protocol-20260215-02.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc-protocol-20260215-02.md (Basic Check)
+  ⚠️  protocol-a.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ protocol-a.md (Basic Check)
+  ⚠️  rfc-protocol.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc-protocol.md (Basic Check)
+  ⚠️  soul-interface.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ soul-interface.md (Basic Check)
+  ✅ document-standard.md (Basic Check)
+  ⚠️  governance-ops.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ governance-ops.md (Basic Check)
+  ⚠️  meta-dictionary.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ meta-dictionary.md (Basic Check)
+  ✅ system-layering.md (Basic Check)
+  ⚠️  memory-management.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ memory-management.md (Basic Check)
+  ⚠️  session-continuity.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ session-continuity.md (Basic Check)
+  ⚠️  protocol-t-standard.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ protocol-t-standard.md (Basic Check)
+  ⚠️  retrospective.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ retrospective.md (Basic Check)
+  ⚠️  constraint.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ constraint.md (Basic Check)
+  ⚠️  charter.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ charter.md (Basic Check)
+  ⚠️  amendments.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ amendments.md (Basic Check)
+  ⚠️  amendment-03-agent-governance.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ amendment-03-agent-governance.md (Basic Check)
+  ⚠️  deferred-todo.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ deferred-todo.md (Basic Check)
+  ✅ v2--interrupt-system--task-plan.md (Basic Check)
+  ⚠️  global-todo.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ global-todo.md (Basic Check)
+  ⚠️  profile.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ profile.md (Basic Check)
+  ⚠️  profile.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ profile.md (Basic Check)
+  ⚠️  profile.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ profile.md (Basic Check)
+  ⚠️  profile.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ profile.md (Basic Check)
+  ⚠️  profile.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ profile.md (Basic Check)
+  ⚠️  profile.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ profile.md (Basic Check)
+  ⚠️  profile.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ profile.md (Basic Check)
+  ⚠️  @worker-glm.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-glm.md (Basic Check)
+  ⚠️  @worker-web-storm.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-web-storm.md (Basic Check)
+  ⚠️  @worker-gemini-cli.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-gemini-cli.md (Basic Check)
+  ⚠️  @worker-code-buddy.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-code-buddy.md (Basic Check)
+  ⚠️  @worker-antigravity.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-antigravity.md (Basic Check)
+  ⚠️  @worker-claude.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-claude.md (Basic Check)
+  ⚠️  @worker-deep-seek.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-deep-seek.md (Basic Check)
+  ⚠️  @worker-vs-code.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-vs-code.md (Basic Check)
+  ⚠️  @worker-trae.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-trae.md (Basic Check)
+  ⚠️  @worker-open-code.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-open-code.md (Basic Check)
+  ⚠️  @worker-codex.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-codex.md (Basic Check)
+  ⚠️  @worker-generic.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-generic.md (Basic Check)
+  ⚠️  @worker-crush.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-crush.md (Basic Check)
+  ⚠️  @worker-copilot.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-copilot.md (Basic Check)
+  ⚠️  @worker-trae-cn.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-trae-cn.md (Basic Check)
+  ⚠️  @worker-cursor.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-cursor.md (Basic Check)
+  ⚠️  @worker-qwen.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-qwen.md (Basic Check)
+  ⚠️  @worker-droid.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-droid.md (Basic Check)
+  ⚠️  @worker-kimi.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-kimi.md (Basic Check)
+  ⚠️  @worker-kiro.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ @worker-kiro.md (Basic Check)
+  ⚠️  rfc-vision--enhancement-20260211-deprecated.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc-vision--enhancement-20260211-deprecated.md (Basic Check)
+  ⚠️  rfc--3ra-v1-pre--20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--3ra-v1-pre--20260213.md (Basic Check)
+  ⚠️  rfc--archive-v2-genesis--20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--archive-v2-genesis--20260211.md (Basic Check)
+  ⚠️  rfc--structure-refactoring--20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--structure-refactoring--20260211.md (Basic Check)
+  ⚠️  rfc--formalize-agent-gov--20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--formalize-agent-gov--20260211.md (Basic Check)
+  ⚠️  rfc--synapse-v1--20260212.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--synapse-v1--20260212.md (Basic Check)
+  ⚠️  rfc--committee-structure--20260212.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--committee-structure--20260212.md (Basic Check)
+  ⚠️  rfc-template.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc-template.md (Basic Check)
+  ⚠️  review-template.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ review-template.md (Basic Check)
+  ⚠️  rfc--governance-sync--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--governance-sync--20260215.md (Basic Check)
+  ⚠️  rfc--personnel-gov--20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--personnel-gov--20260213.md (Basic Check)
+  ⚠️  rfc--unified-constraint-framework--claude--review--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--unified-constraint-framework--claude--review--20260215.md (Basic Check)
+  ⚠️  rfc--task-priority--20260212.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--task-priority--20260212.md (Basic Check)
+  ⚠️  rfc--governance-freeze--20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--governance-freeze--20260213.md (Basic Check)
+  ⚠️  rfc--governance-sync--antigravity--review--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--governance-sync--antigravity--review--20260215.md (Basic Check)
+  ✅ rfc--review-process--20260214.md (Basic Check)
+  ⚠️  rfc--layer-thinking-protocol-20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--layer-thinking-protocol-20260215.md (Basic Check)
+  ✅ prop--dispatch-opt--20260213.md (Basic Check)
+  ⚠️  rfc--layer-promotion-protocol--antigravity--review--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--layer-promotion-protocol--antigravity--review--20260215.md (Basic Check)
+  ❌ rfc--governance-sync--trae--review--20260215.md: Missing required keys: Version
+  ⚠️  rfc--constraint-engine-v1-20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--constraint-engine-v1-20260215.md (Basic Check)
+  ⚠️  rfc--daa-mechanism--20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--daa-mechanism--20260213.md (Basic Check)
+  ⚠️  rfc--role-runtime-infra--20260212.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--role-runtime-infra--20260212.md (Basic Check)
+  ⚠️  rfc--ai-agent-v3--20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--ai-agent-v3--20260211.md (Basic Check)
+  ✅ prop--link-repair--20260214.md (Basic Check)
+  ⚠️  feedback--antigravity--lpp-v2--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ feedback--antigravity--lpp-v2--20260215.md (Basic Check)
+  ✅ rfc--task-dispatch--20260214.md (Basic Check)
+  ⚠️  rfc--org-gov--20260214.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--org-gov--20260214.md (Basic Check)
+  ⚠️  rfc--3ra-arch--20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--3ra-arch--20260213.md (Basic Check)
+  ⚠️  rfc--report-gov--20260214.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--report-gov--20260214.md (Basic Check)
+  ⚠️  rfc--unified-constraint-framework--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--unified-constraint-framework--20260215.md (Basic Check)
+  ⚠️  rfc--layer-thinking-protocol--antigravity--review--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--layer-thinking-protocol--antigravity--review--20260215.md (Basic Check)
+  ⚠️  rfc--unified-metadata-standard--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--unified-metadata-standard--20260215.md (Basic Check)
+  ⚠️  rfc--layer-promotion--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--layer-promotion--20260215.md (Basic Check)
+  ⚠️  rfc--committee-structure--20260212.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--committee-structure--20260212.md (Basic Check)
+  ⚠️  rfc--synapse-v2--20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--synapse-v2--20260215.md (Basic Check)
+  ✅ feedback--trae-20260214.md (Basic Check)
+  ✅ rfc-ims--incentive--merit.md (Basic Check)
+  ✅ rfc-rms--resource--management.md (Basic Check)
+  ✅ rfc-cpb--checks--balances.md (Basic Check)
+  ✅ rfc-tds--task--dispatch.md (Basic Check)
+  ✅ rfc-okr--objectives--performance.md (Basic Check)
+  ✅ rfc-wce--worker--capability.md (Basic Check)
+  ✅ rfc-pgp--personnel--governance.md (Basic Check)
+  ⚠️  feedback--open-code-20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ feedback--open-code-20260213.md (Basic Check)
+  ✅ kiro--worker-20260213-001234.md (Basic Check)
+  ✅ kiro--worker-20220213-085900.md (Basic Check)
+  ✅ kiro--worker-20260112-223208.md (Basic Check)
+  ✅ research-help-20260211-132355.md (Basic Check)
+  ✅ research-help-20260211-230129.md (Basic Check)
+  ⚠️  ai--infrastructure--survey.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ai--infrastructure--survey.md (Basic Check)
+  ⚠️  startup--solo-evolution-logic--20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ startup--solo-evolution-logic--20260211.md (Basic Check)
+  ⚠️  role-capabilities-report.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ role-capabilities-report.md (Basic Check)
+  ✅ multi-agent--compatibility--report.md (Basic Check)
+  ⚠️  prime-capabilities-report.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ prime-capabilities-report.md (Basic Check)
+  ✅ worker--claude--phase0-a--retro.md (Basic Check)
+  ✅ feedback--kiro--task-si-7-1--20260213.md (Basic Check)
+  ✅ v2--worker-vs-code-delivery.md (Basic Check)
+  ✅ phase0-b--integration--review--worker--claude-20260214.md (Basic Check)
+  ⚠️  ten-pillar-layer-constraint-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ten-pillar-layer-constraint-analysis.md (Basic Check)
+  ✅ delivery--open-code-m7-3--consistency--mapping-20260214.md (Basic Check)
+  ✅ delivery--open-code-m7-4--agent--integration--design-20260214.md (Basic Check)
+  ✅ rfc-daa--worker--claude-review-20260213.md (Basic Check)
+  ⚠️  document-optimization-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ document-optimization-analysis.md (Basic Check)
+  ✅ pm--framework--worker--claude-review-20260214.md (Basic Check)
+  ✅ r-1-r-2--worker--claude-review-20260213.md (Basic Check)
+  ⚠️  feedback--copilot--role-runtime-delivery--20260214.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ feedback--copilot--role-runtime-delivery--20260214.md (Basic Check)
+  ⚠️  r-2--worker--open-code-delivery.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ r-2--worker--open-code-delivery.md (Basic Check)
+  ⚠️  ten-pillar-coverage-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ten-pillar-coverage-analysis.md (Basic Check)
+  ✅ delivery--kiro-l-1--philosophy--upgrade-20260214.md (Basic Check)
+  ⚠️  ten-pillar-placement-review.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ten-pillar-placement-review.md (Basic Check)
+  ✅ m5-m6-m7--acceptance--worker--claude-20260214.md (Basic Check)
+  ✅ worker--kiro--phase0-a--retro.md (Basic Check)
+  ✅ 0-a-5--worker--kiro-delivery.md (Basic Check)
+  ⚠️  delivery--open-code-oc4--integration--test-20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ delivery--open-code-oc4--integration--test-20260213.md (Basic Check)
+  ✅ r1--worker--kiro-review.md (Basic Check)
+  ✅ worker--trae--phase0-a--retro.md (Basic Check)
+  ✅ delivery--open-code-m7-5--event--sourcing-20260214.md (Basic Check)
+  ✅ inb--claude-011-acceptance--worker--kiro-20260214.md (Basic Check)
+  ✅ feedback--claude--report-gov-review--20260214.md (Basic Check)
+  ✅ 0-b-0--worker--claude-delivery.md (Basic Check)
+  ⚠️  rfc-theory-20260215-01-review.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc-theory-20260215-01-review.md (Basic Check)
+  ✅ inb--trae-cn-002-delivery-20260213.md (Basic Check)
+  ✅ delivery--open-code-m7-1-raci--matrix-20260214.md (Basic Check)
+  ✅ delivery--open-code-oc4--retest-20260213.md (Basic Check)
+  ✅ delivery--kiro-l0--philosophy-20260214.md (Basic Check)
+  ✅ 0-b-4--protocol--review--worker--claude.md (Basic Check)
+  ✅ feedback--trae--report-gov-exec--20260214.md (Basic Check)
+  ❌ delivery--open-code-oc3--boundary--markers-20260213.md: Missing required keys: Status, Version, Owner, Authority
+  ⚠️  delivery--open-code--protocol-abc--audit-20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ delivery--open-code--protocol-abc--audit-20260213.md (Basic Check)
+  ⚠️  rfc-2026-0215-review.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc-2026-0215-review.md (Basic Check)
+  ⚠️  delivery--open-code-m7-2-opa--rego--policy--engine-20260214.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ delivery--open-code-m7-2-opa--rego--policy--engine-20260214.md (Basic Check)
+  ✅ bulletin--optimization--worker--kiro-evaluation.md (Basic Check)
+  ⚠️  worker-vs-code--phase0-a--retro.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ worker-vs-code--phase0-a--retro.md (Basic Check)
+  ❌ delivery--open-code-oc2--standards--verification-20260213.md: Missing required keys: Status, Version, Owner, Authority
+  ⚠️  0-a-8--worker--open-code-delivery.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 0-a-8--worker--open-code-delivery.md (Basic Check)
+  ✅ qw-4-qw-5-qw-6--worker--qwen-delivery.md (Basic Check)
+  ✅ 0-a-4--worker--kiro-delivery.md (Basic Check)
+  ✅ delivery--kiro-l0--philosophy--upgrade-20260214.md (Basic Check)
+  ⚠️  worker--antigravity--phase0-a--retro.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ worker--antigravity--phase0-a--retro.md (Basic Check)
+  ✅ rfc-tds--worker--antigravity-review-20260214.md (Basic Check)
+  ✅ rfc-pgp--worker--antigravity-review-20260213.md (Basic Check)
+  ✅ qw-1-qw-2--worker--qwen-delivery.md (Basic Check)
+  ⚠️  delivery--open-code--retrospective-20260214.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ delivery--open-code--retrospective-20260214.md (Basic Check)
+  ⚠️  v2--worker--kiro-acceptance.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ v2--worker--kiro-acceptance.md (Basic Check)
+  ⚠️  v0--validation--worker--copilot-delivery-20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ v0--validation--worker--copilot-delivery-20260213.md (Basic Check)
+  ⚠️  feedback--open-code--task-0-a-8-obo-codex--20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ feedback--open-code--task-0-a-8-obo-codex--20260213.md (Basic Check)
+  ✅ k-1--worker--kiro-delivery.md (Basic Check)
+  ✅ inb--trae-cn-003-delivery-20260214.md (Basic Check)
+  ✅ 0-b-0--worker--claude--keeper-delivery.md (Basic Check)
+  ⚠️  rfc-governance-sync-20260215-review.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc-governance-sync-20260215-review.md (Basic Check)
+  ✅ feedback--kiro--task-0-a-7-obo-claude--20260213.md (Basic Check)
+  ✅ r-1--worker--open-code-delivery.md (Basic Check)
+  ✅ trae-cn--phase0-a--retro.md (Basic Check)
+  ⚠️  TPA_protocol-t-implementation_20260215.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ TPA_protocol-t-implementation_20260215.md (Basic Check)
+  ⚠️  delivery--open-code-daa-rfc-20260213.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ delivery--open-code-daa-rfc-20260213.md (Basic Check)
+  ⚠️  feedback--open-code--synapse-v1-delivery--20260212.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ feedback--open-code--synapse-v1-delivery--20260212.md (Basic Check)
+  ⚠️  cap-review-20260212--worker--claude.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ cap-review-20260212--worker--claude.md (Basic Check)
+  ✅ m8--worker-vs-code-delivery-20260214.md (Basic Check)
+  ✅ qw-7--worker--qwen-delivery.md (Basic Check)
+  ✅ phase0-b--closure--worker--claude-20260214.md (Basic Check)
+  ✅ feedback--kiro--task-v1-obo-open-code--20260213.md (Basic Check)
+  ✅ sprint--worker-vs-code-delivery-20260213.md (Basic Check)
+  ⚠️  digital-life-simulation-delivery.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ digital-life-simulation-delivery.md (Basic Check)
+  ⚠️  pre-genesis-state.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ pre-genesis-state.md (Basic Check)
+  ⚠️  dashboard.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ dashboard.md (Basic Check)
+  ⚠️  active-roles.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ active-roles.md (Basic Check)
+  ⚠️  system-state.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ system-state.md (Basic Check)
+  ⚠️  phase0-a--retro--patterns.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ phase0-a--retro--patterns.md (Basic Check)
+  ⚠️  review-20260211-124443.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ review-20260211-124443.md (Basic Check)
+  ⚠️  review-20260211-132301.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ review-20260211-132301.md (Basic Check)
+  ✅ rfc--review--multi-model--pattern-20260212.md (Basic Check)
+  ✅ session--log-20260210.md (Basic Check)
+  ✅ genesis-archive-lock-20260212.md (Basic Check)
+  ⚠️  session-genesis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ session-genesis.md (Basic Check)
+  ⚠️  dispatch--log-20260212.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ dispatch--log-20260212.md (Basic Check)
+  ✅ warning-template.md (Basic Check)
+  ✅ protocol--deviation-20260213--bulletin--archive.md (Basic Check)
+  ✅ violation--log-20260212.md (Basic Check)
+  ⚠️  seed-01--anatomy--key-and--heart.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ seed-01--anatomy--key-and--heart.md (Basic Check)
+  ⚠️  20260211--meta-cognition.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260211--meta-cognition.md (Basic Check)
+  ⚠️  20260211--implicit-knowledge.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260211--implicit-knowledge.md (Basic Check)
+  ⚠️  20260211--legacy.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260211--legacy.md (Basic Check)
+  ✅ bulletin.md (Basic Check)
+  ✅ worker--trae.md (Basic Check)
+  ✅ @-sage.md (Basic Check)
+  ⚠️  worker--gemini-cli.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ worker--gemini-cli.md (Basic Check)
+  ✅ worker-vs-code.md (Basic Check)
+  ✅ worker--claude.md (Basic Check)
+  ✅ @-keeper.md (Basic Check)
+  ✅ worker--droid.md (Basic Check)
+  ✅ worker--qwen.md (Basic Check)
+  ✅ worker--antigravity.md (Basic Check)
+  ⚠️  worker--kiro.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ worker--kiro.md (Basic Check)
+  ✅ @-builder.md (Basic Check)
+  ✅ @-devil.md (Basic Check)
+  ⚠️  worker--copilot.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ worker--copilot.md (Basic Check)
+  ✅ worker--open-code.md (Basic Check)
+  ✅ worker--trae-cn.md (Basic Check)
+  ⚠️  worker--codex.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ worker--codex.md (Basic Check)
+  ⚠️  bulletin-2026-02-12.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ bulletin-2026-02-12.md (Basic Check)
+  ✅ quick--reference-m5-m6-m7-cn.md (Basic Check)
+  ✅ readme-cn.md (Basic Check)
+  ✅ metrics-definitions.md (Basic Check)
+  ✅ readme-cn.md (Basic Check)
+  ✅ readme-dashboard.md (Basic Check)
+  ✅ consistency-mapping.md (Basic Check)
+  ✅ event-sourcing.md (Basic Check)
+  ✅ readme-cn.md (Basic Check)
+  ⚠️  raci--matrix.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ raci--matrix.md (Basic Check)
+  ✅ integration-design.md (Basic Check)
+  ⚠️  trust-circles.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ trust-circles.md (Basic Check)
+  ⚠️  interrupt-system.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ interrupt-system.md (Basic Check)
+  ⚠️  asset-registry.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ asset-registry.md (Basic Check)
+  ⚠️  ontology.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ontology.md (Basic Check)
+  ⚠️  dynamics.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ dynamics.md (Basic Check)
+  ⚠️  semiosis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ semiosis.md (Basic Check)
+  ⚠️  chronotope.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ chronotope.md (Basic Check)
+  ⚠️  mnemosyne.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ mnemosyne.md (Basic Check)
+  ⚠️  cognition.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ cognition.md (Basic Check)
+  ⚠️  memory-system.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ memory-system.md (Basic Check)
+  ⚠️  genesis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ genesis.md (Basic Check)
+  ⚠️  samsara.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ samsara.md (Basic Check)
+  ✅ red-team--attack--report.md (Basic Check)
+  ⚠️  ethics.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ethics.md (Basic Check)
+  ⚠️  will.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ will.md (Basic Check)
+  ⚠️  fabrication.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ fabrication.md (Basic Check)
+  ⚠️  constraint.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ constraint.md (Basic Check)
+  ⚠️  constraint-extended.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ constraint-extended.md (Basic Check)
+  ⚠️  task-execution-model.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ task-execution-model.md (Basic Check)
+  ⚠️  auto-trigger-mechanism.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ auto-trigger-mechanism.md (Basic Check)
+  ⚠️  samsara-pool.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ samsara-pool.md (Basic Check)
+  ⚠️  model-rule.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ model-rule.md (Basic Check)
+  ⚠️  prime-axiom.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ prime-axiom.md (Basic Check)
+  ⚠️  file-rule.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ file-rule.md (Basic Check)
+  ⚠️  gene-pool.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ gene-pool.md (Basic Check)
+  ⚠️  ethics-law.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ethics-law.md (Basic Check)
+  ⚠️  architecture-rule.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ architecture-rule.md (Basic Check)
+  ⚠️  meta-rules.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ meta-rules.md (Basic Check)
+  ⚠️  governance-law.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ governance-law.md (Basic Check)
+  ✅ context-map-v1.md (Basic Check)
+  ✅ sessions--snapshot-20260211.md (Basic Check)
+  ✅ context-goals-v1.md (Basic Check)
+  ✅ checklist-测试protocolb功能-20260211-122338.md (Basic Check)
+  ⚠️  tasks--active--sprint-v1.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ tasks--active--sprint-v1.md (Basic Check)
+  ✅ checklist-测试protocolb功能-20260211-132200.md (Basic Check)
+  ✅ context-principles-v1.md (Basic Check)
+  ✅ checklist-理解项目结构-20260211-230012.md (Basic Check)
+  ✅ context-mission-v1.md (Basic Check)
+  ⚠️  tasks--backlog-v1.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ tasks--backlog-v1.md (Basic Check)
+  ✅ life-os--map.md (Basic Check)
+  ⚠️  review--completion--board--notification-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ review--completion--board--notification-20260211.md (Basic Check)
+  ⚠️  rfc--architecture-v2--genesis-approved-20260212.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--architecture-v2--genesis-approved-20260212.md (Basic Check)
+  ⚠️  notification-to--gemini-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ notification-to--gemini-20260211.md (Basic Check)
+  ⚠️  shared-brain--governance--announcement-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ shared-brain--governance--announcement-20260211.md (Basic Check)
+  ⚠️  ai--agent--engine-rfc-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ai--agent--engine-rfc-20260211.md (Basic Check)
+  ⚠️  p002--agent-governance--completion-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ p002--agent-governance--completion-20260211.md (Basic Check)
+  ⚠️  rfc--agent--governance--board--review-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ rfc--agent--governance--board--review-20260211.md (Basic Check)
+  ⚠️  deep--review--completion-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ deep--review--completion-20260211.md (Basic Check)
+  ⚠️  sprint2--execution--phase-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ sprint2--execution--phase-20260211.md (Basic Check)
+  ⚠️  agent-governance--enactment-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ agent-governance--enactment-20260211.md (Basic Check)
+  ⚠️  task-001--prototype--assigned.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ task-001--prototype--assigned.md (Basic Check)
+  ⚠️  key--heart--harvested-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ key--heart--harvested-20260211.md (Basic Check)
+  ⚠️  sage-介入--key--heart-20260211.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ sage-介入--key--heart-20260211.md (Basic Check)
+  ⚠️  task-execution-model.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ task-execution-model.md (Basic Check)
+  ⚠️  auto-trigger-mechanism.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ auto-trigger-mechanism.md (Basic Check)
+  ⚠️  samsara-pool.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ samsara-pool.md (Basic Check)
+  ⚠️  model-rule.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ model-rule.md (Basic Check)
+  ⚠️  prime-axiom.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ prime-axiom.md (Basic Check)
+  ⚠️  file-rule.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ file-rule.md (Basic Check)
+  ⚠️  gene-pool.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ gene-pool.md (Basic Check)
+  ⚠️  ethics-law.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ethics-law.md (Basic Check)
+  ⚠️  architecture-rule.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ architecture-rule.md (Basic Check)
+  ⚠️  meta-rules.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ meta-rules.md (Basic Check)
+  ⚠️  governance-law.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ governance-law.md (Basic Check)
+  ⚠️  ontology.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ontology.md (Basic Check)
+  ⚠️  dynamics.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ dynamics.md (Basic Check)
+  ⚠️  semiosis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ semiosis.md (Basic Check)
+  ⚠️  chronotope.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ chronotope.md (Basic Check)
+  ⚠️  mnemosyne.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ mnemosyne.md (Basic Check)
+  ⚠️  cognition.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ cognition.md (Basic Check)
+  ⚠️  genesis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ genesis.md (Basic Check)
+  ⚠️  samsara.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ samsara.md (Basic Check)
+  ✅ red-team--attack--report.md (Basic Check)
+  ⚠️  ethics.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ethics.md (Basic Check)
+  ⚠️  will.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ will.md (Basic Check)
+  ⚠️  fabrication.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ fabrication.md (Basic Check)
+  ⚠️  constraint.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ constraint.md (Basic Check)
+  ⚠️  constraint-extended.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ constraint-extended.md (Basic Check)
+  ⚠️  20260214-consciousness-reconstruction-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-consciousness-reconstruction-analysis.md (Basic Check)
+  ⚠️  20260214-l2-metaframework-architecture-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l2-metaframework-architecture-analysis.md (Basic Check)
+  ⚠️  20260214-l2-self-analysis-comprehensive.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l2-self-analysis-comprehensive.md (Basic Check)
+  ⚠️  20260214-worker-comprehensive-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-worker-comprehensive-analysis.md (Basic Check)
+  ⚠️  20260214-digital-life-self-inspection-meta0.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-digital-life-self-inspection-meta0.md (Basic Check)
+  ⚠️  20260214-l0-l1-mapping-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l0-l1-mapping-analysis.md (Basic Check)
+  ⚠️  constraint-engine-feasibility-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ constraint-engine-feasibility-analysis.md (Basic Check)
+  ⚠️  20260214-l1-filesystem-analysis-reconstruction.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l1-filesystem-analysis-reconstruction.md (Basic Check)
+  ⚠️  20260214-worker-objective-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-worker-objective-analysis.md (Basic Check)
+  ⚠️  20260214-l2-pattern-verification.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l2-pattern-verification.md (Basic Check)
+  ⚠️  20260214-worker-profile-rebuild.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-worker-profile-rebuild.md (Basic Check)
+  ⚠️  20260214-structure-restructure-report.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-structure-restructure-report.md (Basic Check)
+  ⚠️  20260214-l2-limitations.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l2-limitations.md (Basic Check)
+  ⚠️  20260215-self-check-report.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260215-self-check-report.md (Basic Check)
+  ⚠️  20260214-l2-universal-metaframework-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l2-universal-metaframework-analysis.md (Basic Check)
+  ⚠️  20260214-digital-life-self-reconstruction-v2.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-digital-life-self-reconstruction-v2.md (Basic Check)
+  ⚠️  20260214-l1-logic-completeness-fix-plan.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l1-logic-completeness-fix-plan.md (Basic Check)
+  ⚠️  20260214-bootstrap-formal-verification.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-bootstrap-formal-verification.md (Basic Check)
+  ⚠️  20260214-l1-self-analysis-and-reconstruction.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l1-self-analysis-and-reconstruction.md (Basic Check)
+  ⚠️  20260214-l1-profile-restructure-spec.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l1-profile-restructure-spec.md (Basic Check)
+  ⚠️  20260214-phase1-week1-retrospective.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-phase1-week1-retrospective.md (Basic Check)
+  ⚠️  20260214-l2-self-analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l2-self-analysis.md (Basic Check)
+  ⚠️  20260214-l2-axiom-verification.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-l2-axiom-verification.md (Basic Check)
+  ⚠️  20260213-res--synapse--neural--network--deep--assessment.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-res--synapse--neural--network--deep--assessment.md (Basic Check)
+  ⚠️  20260213-res--software--ecosystem--deep--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-res--software--ecosystem--deep--analysis.md (Basic Check)
+  ⚠️  20260213-res--biological--nervous--system--architecture.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-res--biological--nervous--system--architecture.md (Basic Check)
+  ⚠️  20260213-res--strategic--gap--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-res--strategic--gap--analysis.md (Basic Check)
+  ⚠️  20260213-res--biological--nervous--system--architecture--formatted.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-res--biological--nervous--system--architecture--formatted.md (Basic Check)
+  ⚠️  20260214-res--first-principles--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-res--first-principles--analysis.md (Basic Check)
+  ⚠️  20260214-res--ralph--loop.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-res--ralph--loop.md (Basic Check)
+  ⚠️  20260214-res--ralph--loop-mcp--integration.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-res--ralph--loop-mcp--integration.md (Basic Check)
+  ⚠️  20260213-res--strategic--gap--analysis--formatted.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-res--strategic--gap--analysis--formatted.md (Basic Check)
+  ⚠️  20260213-ops--phase1--week1--completion--report--template.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--phase1--week1--completion--report--template.md (Basic Check)
+  ⚠️  20260213-ops--three-realms--review--revised--plan.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--three-realms--review--revised--plan.md (Basic Check)
+  ⚠️  20260211-ops--vision--blueprint--and--implementation--strategy.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260211-ops--vision--blueprint--and--implementation--strategy.md (Basic Check)
+  ⚠️  20260212-ops--task0-a8--system--consistency--check.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-ops--task0-a8--system--consistency--check.md (Basic Check)
+  ⚠️  20260212-ops--retro--phase0-a--summary.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-ops--retro--phase0-a--summary.md (Basic Check)
+  ⚠️  20260213-ops--shared-brain--conceptual--boundary--framework--revision.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--shared-brain--conceptual--boundary--framework--revision.md (Basic Check)
+  ⚠️  20260212-ops--task0-a8-gm--first--inspection--simulation.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-ops--task0-a8-gm--first--inspection--simulation.md (Basic Check)
+  ⚠️  20260213-ops--phase1--week1--task--assignment.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--phase1--week1--task--assignment.md (Basic Check)
+  ⚠️  20260212-ops--standards--framework--deep--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-ops--standards--framework--deep--analysis.md (Basic Check)
+  ⚠️  20260213-ops--phase1--week1--additional--tasks.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--phase1--week1--additional--tasks.md (Basic Check)
+  ⚠️  20260211-ops--virtual--project--committee--charter.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260211-ops--virtual--project--committee--charter.md (Basic Check)
+  ⚠️  20260213-ops--phase0-b--sprint--plan.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--phase0-b--sprint--plan.md (Basic Check)
+  ⚠️  20260214-ops--phase0-b--completion--report--template.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-ops--phase0-b--completion--report--template.md (Basic Check)
+  ⚠️  20260213-ops--phase1--week1--progress--dashboard.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--phase1--week1--progress--dashboard.md (Basic Check)
+  ⚠️  20260214-ops--worker--compatibility--assessment.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-ops--worker--compatibility--assessment.md (Basic Check)
+  ⚠️  20260213-ops--terminology--extract-r1-r2.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--terminology--extract-r1-r2.md (Basic Check)
+  ⚠️  20260211-ops--shared-brain--deep--review.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260211-ops--shared-brain--deep--review.md (Basic Check)
+  ⚠️  20260213-ops--governance--hot-start--handover.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--governance--hot-start--handover.md (Basic Check)
+  ⚠️  20260214-ops-rfc--standardized--review--process--retro.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-ops-rfc--standardized--review--process--retro.md (Basic Check)
+  ⚠️  20260213-ops-v1--session-continuity--test--report.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops-v1--session-continuity--test--report.md (Basic Check)
+  ⚠️  20260214-ops--phase1--week1--progress--snapshot.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-ops--phase1--week1--progress--snapshot.md (Basic Check)
+  ⚠️  20260212-ops-soul--deep-reload--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-ops-soul--deep-reload--analysis.md (Basic Check)
+  ⚠️  20260213-ops--divine--seat--meta--nature--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--divine--seat--meta--nature--analysis.md (Basic Check)
+  ⚠️  20260211-ops-ai--engine--deep--review.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260211-ops-ai--engine--deep--review.md (Basic Check)
+  ⚠️  20260213-ops--bulletin--optimization--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--bulletin--optimization--analysis.md (Basic Check)
+  ⚠️  20260211-ops--vision--architecture--alignment.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260211-ops--vision--architecture--alignment.md (Basic Check)
+  ⚠️  20260214-ops-rfc--process--simulation.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-ops-rfc--process--simulation.md (Basic Check)
+  ⚠️  20260213-ops--phase1--week1--task--assignment--formatted.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--phase1--week1--task--assignment--formatted.md (Basic Check)
+  ⚠️  20260212-ops--retro--phase0-a--genesis--protocol.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-ops--retro--phase0-a--genesis--protocol.md (Basic Check)
+  ⚠️  20260212-ops--governance--deep--review--process--visibility.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-ops--governance--deep--review--process--visibility.md (Basic Check)
+  ⚠️  20260213-ops--phase1--week1-faq-cn.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-ops--phase1--week1-faq-cn.md (Basic Check)
+  ⚠️  20260214-arc--hierarchical--project--management--framework.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-arc--hierarchical--project--management--framework.md (Basic Check)
+  ⚠️  20260212-arc--three-layer--separation--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-arc--three-layer--separation--analysis.md (Basic Check)
+  ⚠️  20260212-arc--shared-brain--conceptual--boundary--framework.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-arc--shared-brain--conceptual--boundary--framework.md (Basic Check)
+  ⚠️  20260211-arc--shared-brain--deep--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260211-arc--shared-brain--deep--analysis.md (Basic Check)
+  ⚠️  20260212-arc--three--realms--architecture--and--boundaries.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-arc--three--realms--architecture--and--boundaries.md (Basic Check)
+  ⚠️  20260212-arc--pantheon--architecture--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-arc--pantheon--architecture--analysis.md (Basic Check)
+  ⚠️  20260212-arc--agent--priority--and--punishment--mechanism.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-arc--agent--priority--and--punishment--mechanism.md (Basic Check)
+  ⚠️  20260213-arc--shared-brain--nervous--system--decomposition.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-arc--shared-brain--nervous--system--decomposition.md (Basic Check)
+  ⚠️  20260212-arc--hyperlink--architecture--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-arc--hyperlink--architecture--analysis.md (Basic Check)
+  ⚠️  20260212-arc--soul--gods--architecture--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-arc--soul--gods--architecture--analysis.md (Basic Check)
+  ⚠️  20260213-arc--architecture--summary-cn.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-arc--architecture--summary-cn.md (Basic Check)
+  ⚠️  20260214-arc--task--distribution--mechanism--improvement--proposal.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-arc--task--distribution--mechanism--improvement--proposal.md (Basic Check)
+  ⚠️  20260214-arc--scheduling--architecture--comparison.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-arc--scheduling--architecture--comparison.md (Basic Check)
+  ⚠️  20260212-arc--system--layering--deep--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-arc--system--layering--deep--analysis.md (Basic Check)
+  ⚠️  20260212-arc--three--world--model--architecture--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260212-arc--three--world--model--architecture--analysis.md (Basic Check)
+  ⚠️  20260214-arc--shared-brain--blueprint.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-arc--shared-brain--blueprint.md (Basic Check)
+  ⚠️  20260213-arc--five--view--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260213-arc--five--view--analysis.md (Basic Check)
+  ⚠️  20260214-arc--ralph--scheduling--deep--analysis.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-arc--ralph--scheduling--deep--analysis.md (Basic Check)
+  ⚠️  sprint--report.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ sprint--report.md (Basic Check)
+  ⚠️  sprint--plan.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ sprint--plan.md (Basic Check)
+  ⚠️  sprint--backlog.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ sprint--backlog.md (Basic Check)
+  ⚠️  integration--test--report.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ integration--test--report.md (Basic Check)
+  ⚠️  agent-pattern-guide.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ agent-pattern-guide.md (Basic Check)
+  ✅ sprint-checklist-template.md (Basic Check)
+  ⚠️  architecture-assessment-report-template.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ architecture-assessment-report-template.md (Basic Check)
+  ⚠️  ten-pillar-template.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ ten-pillar-template.md (Basic Check)
+  ⚠️  prompt-template.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ prompt-template.md (Basic Check)
+  ⚠️  extract-wisdom.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ extract-wisdom.md (Basic Check)
+  ⚠️  snapshot-session.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ snapshot-session.md (Basic Check)
+--------------------------------------------------
+📊 扫描完成: 检查了 467 个文件
+💥 发现 3 个违规文件！请立即修复。

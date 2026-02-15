@@ -1,0 +1,70 @@
+# 命名规范约束配置
+
+version: "1.0"
+layer: "L2"
+description: "命名规范约束 - 确保文档命名统一"
+
+rules:
+  # ========== RFC 命名规范 ==========
+  - id: "NC001"
+    name: "RFC命名规范"
+    description: "RFC文档必须遵循 rfc--xxx--yyyymmdd.md 格式"
+    enabled: true
+    condition:
+      type: "pattern"
+      pattern: "^rfc--[a-z0-9-]+--[0-9]{8}\\.md$"
+      path_filter: "**/rfc/**"
+    severity: "high"
+    action:
+      message: "RFC命名不符合规范"
+      suggestion: "使用 rfc--{slug}--{date}.md 格式"
+
+  # ========== Worker 命名规范 ==========
+  - id: "NC002"
+    name: "Worker命名规范"
+    description: "Worker文档必须遵循 @worker-xxx.md 格式"
+    enabled: true
+    condition:
+      type: "pattern"
+      pattern: "^@worker-[a-z-]+\\.md$"
+      path_filter: "**/workers/**"
+    severity: "high"
+    action:
+      message: "Worker命名不符合规范"
+
+  # ========== 目录层级命名 ==========
+  - id: "NC003"
+    name: "目录层级命名"
+    description: "层级目录必须使用数字前缀"
+    enabled: false  # 可选
+    condition:
+      type: "pattern"
+      pattern: "^[0-9]{2}-[a-z-]+/$"
+    severity: "medium"
+    action:
+      message: "目录命名不符合层级规范"
+
+  # ========== 文档标准头部 ==========
+  - id: "NC004"
+    name: "元数据头部"
+    description: "文档必须包含标准元数据头部"
+    enabled: false  # 可选
+    condition:
+      type: "pattern"
+      pattern: "^---\\nstatus:.*\\nversion:.*\\n"
+    severity: "medium"
+    action:
+      message: "缺少标准元数据头部"
+
+  # ========== Feedback 命名规范 ==========
+  - id: "NC005"
+    name: "Feedback命名规范"
+    description: "Feedback文档必须遵循 feedback--xxx.md 格式"
+    enabled: true
+    condition:
+      type: "pattern"
+      pattern: "^feedback--[a-z0-9-]+\\.md$"
+      path_filter: "**/feedback/**"
+    severity: "medium"
+    action:
+      message: "Feedback命名不符合规范"

@@ -1,10 +1,18 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Rule-R: 构建必须在资源预算内
+Rule-T: 构建节奏必须对齐人类时间
+Rule-I: 构建可被中断优先级打断
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # 构建论 (Fabrication)
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-14
-**Authority**: L-1_Philosophy 约束论体系
-**Layer**: L-1 天外天 — 约束维度
 
 ---
 

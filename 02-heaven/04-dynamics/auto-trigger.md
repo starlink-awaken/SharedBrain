@@ -1,10 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 自动触发机制 (Auto-Trigger Mechanism)
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-14
-**Authority**: L-1 Philosophy Framework - Bootstrap循环3实现
-**Layer**: L0 执行层
 
 ---
 

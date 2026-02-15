@@ -1,11 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Guardian: '@GM (形式校验) + 全体 Agent (内容守护)'
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # L-1 Philosophy — 哲学元元层 (Philosophy Meta-Meta Layer)
 
-**Status**: ACTIVE
-**Version**: 2.0
-**Created**: 2026-02-14
-**Layer**: L-1 天外天 — 哲学根基
-**Authority**: 形式化验证 + 社区共识
-**Guardian**: @GM (形式校验) + 全体 Agent (内容守护)
 
 ---
 
@@ -162,10 +167,10 @@ L-1 (Philosophy)  ──推导──▶  L0 (Axiom)
 
 | 文件 | 约束层级 | 描述 |
 |:---|:---|:---|
-| `_primitives.md` | 🔴 MANDATORY | 核心原语符号系统 |
-| `_hierarchy.md` | 🔴 MANDATORY | MOF 四层架构映射 |
-| `_relations.md` | 🟠 STRICT | 维度关系网络 |
-| `_syntax.md` | 🟠 STRICT | 形式化语法定义 |
+| `02-dimensions/primitives.md` | 🔴 MANDATORY | 核心原语符号系统 |
+| `02-dimensions/hierarchy.md` | 🔴 MANDATORY | MOF 四层架构映射 |
+| `03-theory/relation-network.md` | 🟠 STRICT | 维度关系网络 |
+| `01-constitution/format-standard.md` | 🟠 STRICT | 形式化格式定义 |
 
 ### 2.2 哲学维度文件
 
@@ -188,8 +193,8 @@ L-1 (Philosophy)  ──推导──▶  L0 (Axiom)
 
 | 文件 | 约束层级 | 描述 |
 |:---|:---|:---|
-| `_charter.md` | 🔴 MANDATORY | 元元模型法理总纲 |
-| `_constitution.md` | ⛔ ABSOLUTE | 根本法则 (仅 L0 有) |
+| `01-constitution/philosophy-charter.md` | 🔴 MANDATORY | 元元模型法理总纲 |
+| `01-constitution/philosophy-constitution.md` | ⛔ ABSOLUTE | 根本法则 (仅 L0 有) |
 
 ---
 
@@ -234,24 +239,28 @@ L-1 (Philosophy)  ──推导──▶  L0 (Axiom)
 
 ```
 快速查找:
-├── 需要理解层次结构 → _hierarchy.md
-├── 需要形式化符号 → _primitives.md
-├── 需要维度关系 → _relations.md
-├── 需要新增维度 → _charter.md
-└── 需要法理依据 → _charter.md
+├── 需要理解层次结构 → 02-dimensions/hierarchy.md
+├── 需要形式化符号 → 02-dimensions/primitives.md
+├── 需要维度关系 → 03-theory/relation-network.md
+├── 需要新增维度 → 01-constitution/philosophy-charter.md
+└── 需要法理依据 → 01-constitution/philosophy-charter.md
 ```
 
 ### 4.2 约束层级索引
 
 ```
 🔴 MANDATORY (强制):
-   _primitives.md, _hierarchy.md, ontology.md, dynamics.md
+   02-dimensions/primitives.md, 02-dimensions/hierarchy.md, 
+   02-dimensions/01-being/ontology.md, 02-dimensions/01-being/dynamics.md
 
 🟠 STRICT (严格):
-   _relations.md, samsara.md, ethics.md, will.md, fabrication.md
+   03-theory/relation-network.md, 
+   02-dimensions/04-dynamics/samsara.md, 
+   02-dimensions/03-constraint/ethics.md, will.md, fabrication.md
 
 ⚠️ REQUIRED (必须):
-   mnemosyne.md, semiosis.md, chronotope.md, charter.md
+   02-dimensions/02-cognition/mnemosyne.md, semiosis.md, chronotope.md, 
+   01-constitution/philosophy-charter.md
 
 🟢 FLEXIBLE (灵活):
    (所有文件中的推荐性内容)
@@ -271,19 +280,19 @@ L-1 (Philosophy)  ──推导──▶  L0 (Axiom)
 
 | 优先级 | 文件 | 约束 | 原因 |
 |:---|:---|:---|:---|
-| P0 | `_hierarchy.md` | 🔴 | 理解层级架构 |
-| P0 | `_primitives.md` | 🔴 | 理解形式化工具 |
-| P1 | `_charter.md` | 🔴 | 理解法理约束 |
-| P1 | `_relations.md` | 🟠 | 理解维度关系 |
+| P0 | `02-dimensions/hierarchy.md` | 🔴 | 理解层级架构 |
+| P0 | `02-dimensions/primitives.md` | 🔴 | 理解形式化工具 |
+| P1 | `01-constitution/philosophy-charter.md` | 🔴 | 理解法理约束 |
+| P1 | `03-theory/relation-network.md` | 🟠 | 理解维度关系 |
 
 ### 5.2 按需阅读文件
 
 | 场景 | 推荐文件 |
 |:---|:---|
-| 定义新概念 | `_primitives.md` + 相关维度文件 |
-| 检查一致性 | `_relations.md` |
-| 扩展维度 | `_charter.md` |
-| 形式化验证 | `_syntax.md` |
+| 定义新概念 | `02-dimensions/primitives.md` + 相关维度文件 |
+| 检查一致性 | `03-theory/relation-network.md` |
+| 扩展维度 | `01-constitution/philosophy-charter.md` |
+| 形式化验证 | `03-theory/derivation-logic.md` |
 
 ### 5.3 约束遵循检查
 

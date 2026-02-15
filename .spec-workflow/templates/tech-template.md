@@ -1,3 +1,21 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: .spec-workflow/INDEX.md
+Language: '[e.g., Python 3.11, Go 1.21, TypeScript, Rust, C++]'
+Caching: '[e.g., Redis, in-memory, disk cache]'
+APIs: '[External services you integrate with]'
+Protocols: '[e.g., HTTP/REST, gRPC, WebSocket, TCP/IP]'
+Authentication: '[e.g., OAuth, API keys, certificates]'
+Formatting: '[Code style enforcement tools]'
+Documentation: '[Documentation generation tools]'
+VCS: '[e.g., Git, Mercurial, SVN]'
+Created: 2026-02-15
+Layer: L4
+Constraint: REQUIRED
+---
+
 # Technology Stack
 
 ## Project Type

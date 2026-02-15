@@ -1,11 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # L-1 格式标准 (Format Standard)
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-14
-**Layer**: L-1 Philosophy
-**Authority**: L-2 Framework Standards
-**Constraint**: 🔴 MANDATORY
 
 ---
 
@@ -249,11 +253,6 @@ constraint: 🔴 MANDATORY
 ```markdown
 # {文件名}
 
-**Status**: ACTIVE
-**Version**: x.x
-**Created**: YYYY-MM-DD
-**Layer**: L-1
-**Authority**: ...
 
 ---
 
