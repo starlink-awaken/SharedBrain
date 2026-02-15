@@ -1,10 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 模型约束规则 (ModelRule)
 
-**Status**: DRAFT
-**Version**: 0.1
-**Created**: 2026-02-14
-**Layer**: L0 天道层
-**Authority**: L-1 Constraint理论
 **L-1约束**: ModelConstraint (constraint_extended.md)
 
 ---

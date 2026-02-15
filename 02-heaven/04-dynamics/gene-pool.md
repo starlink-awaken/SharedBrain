@@ -1,12 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Guardian: '@GM'
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 🧬 基因池 (Gene Pool)
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-12
-**Authority**: RFC Architecture v2 Genesis §8.2-8.3
-**Layer**: L0 天道层
-**Owner**: @GM
-**Guardian**: @GM
 
 ---
 

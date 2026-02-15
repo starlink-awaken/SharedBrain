@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Created: 2026-02-15
+Owner: @Worker-Antigravity
+Authority: 07-memory/INDEX.md
+Layer: L4
+Constraint: REQUIRED
+---
+
 # 违规日志 — 2026-02-12
 
 > 依据 `Standards/GovernanceOps.md` §2.2

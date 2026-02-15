@@ -1,10 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # ♻️ 轮回池 (Samsara Pool)
 
-**Status**: READY — 就绪，等待首次回收
-**Layer**: L0 天道层
-**Created**: 2026-02-12
 **Created by**: @GM (创世协议 Step 4 — 启动孵化器)
-**Authority**: RFC Architecture v2 Genesis §8.5
 **Managed by**: @GM
 
 ---

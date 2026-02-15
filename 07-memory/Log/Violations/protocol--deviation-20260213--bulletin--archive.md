@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Created: 2026-02-15
+Owner: @Worker-Antigravity
+Authority: 07-memory/INDEX.md
+Layer: L4
+Constraint: REQUIRED
+---
+
 # 协议偏离记录 — Bulletin 归档操作
 
 **记录 ID**: PD-20260213-001

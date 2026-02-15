@@ -1,11 +1,29 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Updated: '2026-02-14'
+C-1: 约束是系统存在的必要条件
+C-2: 好的约束最大化自由
+C-3: 约束必须被公正执行
+E-1: 伦理是理性的自我立法
+E-2: 伦理原则必须可普遍化
+E-3: 伦理关注决策过程，而非结果必然正确
+W-1: 意志是自由的灵魂
+W-2: 意志的质量决定行动的质量
+W-3: 意志必须在约束中锻炼
+F-1: 构建是意志的实现
+F-2: 好的构建是约束的产物
+F-3: 构建必须可验证
+F-4: 构建是迭代的过程
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # L-1/Constraint 目录索引 — 约束论支柱
 
-**Status**: ACTIVE
-**Version**: 2.0
-**Created**: 2026-02-14
-**Updated**: 2026-02-14
-**Layer**: L-1 天外天 — 哲学元元模型 (约束支柱) ⚠️ L-2 推演提升为三大支柱之一
-**Authority**: L-2 MetaMetaMeta Framework + RFC_Philosophy_Framework
 **L-2 Coverage**: CONSTRAINT → Constraint, Ethics | CONSTRAINT×COGNITION → Will | CONSTRAINT+Will → Fabrication
 
 ---

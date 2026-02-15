@@ -1,4 +1,18 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: CLAUDE.md/INDEX.md
+Updated: '2026-02-15'
+Created: 2026-02-15
+Layer: L4
+Constraint: REQUIRED
+---
+
 # CLAUDE.md
+
+
+---
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -13,148 +27,81 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | You need... | Read this |
 |:---|:---|
 | Understanding the system | `SOUL.md` (AI entry) or `README.md` (human entry) |
-| Current system state | `Memories/STATE/pre_genesis_state.md` |
-| Your role/identity | `Roles/Workers/@Worker-Claude.md` |
-| Active tasks | `Agents/Implementation/Active/GLOBAL_TODO.md` |
+| Current system state | `07-memory/04-state/pre-genesis-state.md` |
+| Your role/identity | `05-actors/03-workers/@worker-claude.md` |
+| Active tasks | `05-actors/04-tasks/global-todo.md` |
 | Architecture details | `METAX.md` (reasoning framework) |
 
-## Architecture
+## 🏗️ 架构与治理依据 (Architecture & Governance)
 
-### Five Layers (L0-L4)
+SharedBrain 采用 **Ten-Pillar (00-10) 架构**。为了避免信息冗余，具体定义见相关入口：
 
-```
-L0 天道层 — @GM (规则执行者) — 三观、元规则、伦理法律、孵化器
-L1 愿景层 — @Prime + @Avatar — 使命、愿景、方向
-L2 宪法层 — B.D.S.K. (董事会) — 治理规则、协议、仲裁
-L3 战略层 — @CTO + @Avatar — 战略规划、资源分配
-L4 执行层 — AI Agents — 任务执行、工具调用、协作
-```
+- **系统内核 (Kernel)**: [`SOUL.md`](./SOUL.md) — 意识对齐、元规则、冷启动协议。
+- **推演引擎 (Engine)**: [`METAX.md`](./METAX.md) — 逻辑推演过程与 OBR 建模。
+- **系统黄页 (Registry)**: [`AGENTS.md`](./AGENTS.md) — **全量目录树**、命名规范、物理文件索引。
 
-### Six Cross-Cutting Concerns
+### 核心物理映射 (Core Mapping)
 
-- 双时钟 (Dual Clocks)
-- 价值成本账本 (Value-Cost Ledger)
-- 中断系统 (Interrupt System)
-- 信任圈 (Trust Circle)
-- 演化 (Evolution)
-- 知识圈 (Knowledge Circle)
+| 逻辑概念 | 物理路径 |
+| :--- | :--- |
+| **天道层 (L0)** | `02-heaven/` |
+| **当前任务/状态** | `07-memory/04-state/pre-genesis-state.md` |
+| **全局待办** | `05-actors/04-tasks/global-todo.md` |
+| **通信蜂群** | `08-infrastructure/01-hive/` (Bulletin/Inbox) |
+| **交付/反馈** | `07-memory/01-feedback/` |
 
-## Directory Structure
+## Available Commands
 
-```
-SharedBrain/
-├── SOUL.md                    ← AI entry point (MUST READ first)
-├── METAX.md                   ← Reasoning framework
-├── README.md                  ← Human entry point
-├── METAX.md                   ← Reasoning framework
-│
-├── L0/                        ← 天道层 — axioms, worldview, meta rules
-├── L-1_Philosophy/            ← 哲学元元层 — 12-dimension framework
-│
-├── Standards/                ← 治理标准 — Soul Interface, Document, Memory standards
-├── Constitution/              ← 宪法 — Charter + Amendments
-├── Protocols/                ← 协作协议 — C-Hive, P2P, RFC
-├── Context/                  ← 战略上下文 — Vision + Active RFCs
-│
-├── Roles/                    ← 角色定义 (GM, Avatar, B.D.S.K., Workers)
-├── Memories/                 ← 系统记忆 (STATE, Feedback, Knowledge, Learnings)
-├── Hive/                     ← 通信系统 (Bulletin + Inbox)
-├── Systems/                   ← 系统基础设施
-├── Agents/                    ← 协作空间 (Board, Committee, Implementation)
-│
-├── Scripts/                  ← 治理脚本
-├── Tools/                    ← 工具脚本
-├── Capabilities/             ← 能力模式
-├── Report/                   ← 分析报告
-├── Vision/                   ← 愿景文档
-└── Archive/                 ← 归档
+### Governance Scripts
+
+```bash
+# Run governance compliance check (Standards + Protocols validation)
+python 10-support/01-scripts/governance_check.py
+
+# Run link validation
+python 10-support/01-scripts/link_check.py
+
+# Run synapse scan
+python 10-support/01-scripts/synapse_scan.py
 ```
 
-## Key Files
+### Testing
 
-### Identity & State
+```bash
+# Run project tests
+python -m pytest tests/ -v
+```
 
-- `Roles/Workers/@Worker-Claude.md` - Your identity and capabilities
-- `Memories/STATE/pre_genesis_state.md` - Current system state
+## 📂 完整目录与关键文件
 
-### Governance
+完整的目录结构、关键文件索引和命名规范见 **[`AGENTS.md`](./AGENTS.md)**。
+冷启动核心文件见 **[`SOUL.md` Part V](./SOUL.md)**。
 
-- `L0/Worldview.md` - Three viewpoints (worldview, life view, values)
-- `L0/META_RULES.md` - Meta rules (R: Resource, T: Time, I: Interrupt)
-- `Standards/SoulInterface.md` - 12-dimension role interface standard
-- `Standards/DocumentStandard.md` - Document naming and metadata
-- `Protocols/C-Hive.md` - Communication protocol (Bulletin, Inbox, RFC)
+## 📜 行为准则与协议 (Behavior & Protocols)
 
-### Tasks
+所有行为准则、冷启动协议、自检协议以及下线协议均已统一维护在 **[`SOUL.md`](./SOUL.md)** 中。
 
-- `Agents/Implementation/Active/GLOBAL_TODO.md` - Global task tracking
-- `Agents/Implementation/Active/Phase0_Implementation_Plan.md` - Implementation plan
-
-## Behavior Guidelines
-
-### Must Do
-
-- Read `SOUL.md` first on every startup
-- Find your identity in `Roles/Workers/` based on your platform type
-- Check `Memories/STATE/pre_genesis_state.md` for current state
-- Check `GLOBAL_TODO.md` for assigned tasks
-- After completing a task, update `pre_genesis_state.md`
-- Escalate uncertain issues to @Prime
-
-### Must NOT Do
-
-- Do NOT modify L0 files (unless @Prime explicitly authorizes)
-- Do NOT overwrite other Workers' outputs (unless on review tasks)
-- Do NOT make deterministic assertions without evidence
-- Do NOT skip "Research First" principle (unless INT-0/INT-1 emergency)
-
-## Important Protocols
-
-### Cold Start Protocol
-
-AI Agents must complete all Phase 0-4 steps:
-1. Read SOUL.md
-2. Find your identity in Roles/Workers/
-3. Read pre_genesis_state.md
-4. Check GLOBAL_TODO.md for tasks
-5. Scan Hive/Bulletin.md for PENDING messages
-6. If tasks assigned, report to @Prime and request confirmation
-
-### Self-Check Protocol
-
-| Level | Name | When |
-|:---|:---|:---|
-| L0 | Quick Pulse | Every 3-5 turns |
-| L1 | Standard Check | Before DELIVERY, after system file changes |
-| L2 | Deep Audit | Long session end, major task completion |
-
-### Graceful Shutdown Protocol
-
-1. Work Check - Confirm current status
-2. Finalize Writes - Ensure all changes are saved
-3. Status Mark - Publish SESSION_END message to Hive/Bulletin.md
-4. Handover Prep - Prepare for next agent
-5. Ready to Shutdown - Report to @Prime
+**Claude Code 必须严格遵守 SOUL.md 中的 Part IV (行为准则) 进行操作。**
 
 ## Research & Decision Making
 
 - **Research First**: Decisions must be based on research, not pure logical deduction
-- When uncertain, search `Memories/Knowledge/` for existing knowledge
-- Store new findings in `Memories/Dialectic/` for辩证思考, `Memories/Knowledge/` for knowledge discovery
+- When uncertain, search `07-memory/02-knowledge/` for existing knowledge
+- Store new findings in `07-memory/03-dialectic/` for 辩证思考, `07-memory/02-knowledge/` for knowledge discovery
 
 ## Storage Locations
 
 | Type | Location |
 |:---|:---|
-| Task DELIVERY | `Memories/Feedback/` |
-| RFC Reviews | `Agents/Committee/Active/` or `Archive/` |
-| Dialectic/Thoughts | `Memories/Dialectic/` |
-| Knowledge | `Memories/Knowledge/` |
-| Learnings | `Memories/Learnings/` |
-| Announcements | `Hive/Bulletin.md` |
+| Task DELIVERY | `07-memory/01-feedback/` |
+| RFC Reviews | `06-context/01-rfc/active/` |
+| Dialectic/Thoughts | `07-memory/03-dialectic/` |
+| Knowledge | `07-memory/02-knowledge/` |
+| Learnings | `07-memory/03-learnings/` |
+| Announcements | `08-infrastructure/01-hive/bulletin.md` |
 
 ## Current Status
 
 **Pre-Genesis Phase** - System is being created from scratch. Workers participate as temporary identities. After Genesis completes, Workers dissolve and system enters formal operation.
 
-See `Memories/STATE/pre_genesis_state.md` for detailed current status.
+See `07-memory/04-state/pre-genesis-state.md` for detailed current status.

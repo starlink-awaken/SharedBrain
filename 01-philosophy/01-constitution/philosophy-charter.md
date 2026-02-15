@@ -1,22 +1,16 @@
 ---
-title: 元元模型法理总纲
-status: ACTIVE
-version: 2.0
-created: 2026-02-14
-modified: 2026-02-14
-layer: L-1 Philosophy
-authority: L-1 Philosophy
-constraint: 🟠 STRICT
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Related: _primitives.md, _hierarchy.md, _relations.md
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
 ---
 
 # 元元模型法理总纲 (Metaphilosophy Charter)
 
-**Status**: ACTIVE
-**Version**: 2.0
-**Created**: 2026-02-14
-**Layer**: L-1 天外天 — 法则的法则
-**Authority**: L-1 Philosophy 元元模型体系
-**Related**: _primitives.md, _hierarchy.md, _relations.md
 
 ---
 

@@ -1,11 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Author: '@Worker-Antigravity'
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # RFC: L0 天道层推演与重构方案
 
-**Status**: DRAFT — 待 @Prime 审议
-**Version**: 1.0
-**Created**: 2026-02-15
-**Author**: @Worker-Antigravity
-**Authority**: L-2 + L-1 + L1-Vision 三层联合推演
-**Layer**: L0 天道层 (The Dao)
 
 ---
 

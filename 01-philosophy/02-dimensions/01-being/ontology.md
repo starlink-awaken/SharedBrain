@@ -1,10 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # 本体论 (Ontology)
 
-**Status**: ACTIVE
-**Version**: 2.0
-**Created**: 2026-02-14
-**Layer**: L-1 天外天 — 哲学维度
-**Authority**: RFC_Philosophy_Framework v1.0
 
 ---
 

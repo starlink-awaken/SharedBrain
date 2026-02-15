@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Created: 2026-02-15
+Owner: @Worker-Antigravity
+Authority: 07-memory/INDEX.md
+Layer: L4
+Constraint: REQUIRED
+---
+
 # 创世产物归档锁定清单（M3）
 
 **Archive ID**: GAL-20260212-001  

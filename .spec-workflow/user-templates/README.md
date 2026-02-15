@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Created: 2026-02-15
+Owner: @Worker-Antigravity
+Authority: .spec-workflow/INDEX.md
+Layer: L4
+Constraint: REQUIRED
+---
+
 # User Templates
 
 This directory allows you to create custom templates that override the default Spec Workflow templates.

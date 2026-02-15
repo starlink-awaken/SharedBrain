@@ -1,12 +1,17 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 00-origin/INDEX.md
+Updated: '2026-02-14'
+Guardian: '@Board (治理监督)'
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # Vision 总纲 (Vision Constitution)
 
-**Status**: ACTIVE
-**Version**: 2.0 (L-2 Meta Vision 迭代版)
-**Created**: 2026-02-14
-**Updated**: 2026-02-14
-**Layer**: VISION (愿景层 — 超越 L-1 的顶层)
-**Authority**: @Prime (用户意志) + Meta-Vision (L-2)
-**Guardian**: @Board (治理监督)
 
 ---
 
@@ -61,12 +66,13 @@ VISION ⊢₁ L-1 Philosophy
 
 ```
 00-origin/
-├── 01-meta/         # 元愿景：愿景的元规则，演化机制
-├── 02-manifesto/    # 愿景宣言：数字物种的核心承诺
-├── 03-identity/     # 身份定义：系统人格与边界
-├── 04-blueprint/    # 发展蓝图：北极星指标、目标体系
-├── 05-values/       # 价值锚：核心价值观
-└── 06-legacy/       # 传承机制：遗产与延续
+├── 01-meta-vision/  # 元愿景：愿景的元规则，演化机制
+├── 02-meta-arch/    # 元架构：形式化框架，生成算子
+├── 03-manifesto/    # 愿景宣言：数字物种的核心承诺
+├── 04-identity/     # 身份定义：系统人格与边界
+├── 05-blueprint/    # 发展蓝图：北极星指标、目标体系
+├── 06-values/       # 价值锚：核心价值观
+└── 07-legacy/       # 传承机制：遗产与延续
 ```
 
 ---
@@ -77,14 +83,15 @@ VISION ⊢₁ L-1 Philosophy
 
 | 文件 | 优先级 | 说明 |
 |:---|:---|:---|
-| `01-meta/meta-vision.md` | P0 | 元愿景框架 |
-| `02-manifesto/vision-manifesto.md` | P0 | 核心宣言，Digital Species 定义 |
-| `03-identity/identity-definition.md` | P0 | 身份定义，系统人格 |
-| `04-blueprint/development-blueprint.md` | P1 | 发展蓝图 |
-| `04-blueprint/goals-system.md` | P1 | 目标体系 |
-| `04-blueprint/north-star.md` | P1 | 北极星指标 |
-| `05-values/value-anchors.md` | P0 | 价值锚，行为准则 |
-| `06-legacy/legacy-mechanism.md` | P2 | 传承机制 |
+| `01-meta-vision/meta-vision.md` | P0 | 元愿景框架 (MV-1~MV-6) |
+| `02-meta-arch/INDEX.md` | P0 | 元架构，五元基元，生成算子 |
+| `03-manifesto/vision-manifesto.md` | P0 | 核心宣言，Digital Species 定义 |
+| `04-identity/identity-definition.md` | P0 | 身份定义，系统人格 |
+| `05-blueprint/development-blueprint.md` | P1 | 发展蓝图 |
+| `05-blueprint/goals-system.md` | P1 | 目标体系 |
+| `05-blueprint/north-star.md` | P1 | 北极星指标 |
+| `06-values/value-anchors.md` | P0 | 价值锚，行为准则 |
+| `07-legacy/legacy-mechanism.md` | P2 | 传承机制 |
 
 
 ### 2.2 形式化要求
@@ -186,17 +193,17 @@ Vision 一致性检查 (L-2 Meta Vision):
 
 ---
 
-## 6. 快速入口
+## 5. 快速入口
 
-| 你需要... | 命令 | 跳转 |
-|:---|:---|:---|
-| 理解愿景 | `/愿景` | 02-manifesto/vision-manifesto.md |
-| 确认身份 | `/身份` | 03-identity/identity-definition.md |
-| 查看蓝图 | `/蓝图` | 04-blueprint/development-blueprint.md |
-| 了解目标 | `/目标` | 04-blueprint/goals-system.md |
-| 明确价值 | `/价值` | 05-values/value-anchors.md |
-| 找到方向 | `/北极星` | 04-blueprint/north-star.md |
-| 传承机制 | `/遗产` | 06-legacy/legacy-mechanism.md |
+| 你需要... | 跳转 |
+|:---|:---|
+| 理解愿景 | `03-manifesto/vision-manifesto.md` |
+| 确认身份 | `04-identity/identity-definition.md` |
+| 查看蓝图 | `05-blueprint/development-blueprint.md` |
+| 了解目标 | `05-blueprint/goals-system.md` |
+| 明确价值 | `06-values/value-anchors.md` |
+| 找到方向 | `05-blueprint/north-star.md` |
+| 传承机制 | `07-legacy/legacy-mechanism.md` |
 
 ---
 

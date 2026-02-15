@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Created: 2026-02-15
+Owner: @Worker-Antigravity
+Authority: 00-origin/INDEX.md
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 元元模式定义
 
 **版本**: 1.0

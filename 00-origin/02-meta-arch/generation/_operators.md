@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Created: 2026-02-15
+Owner: @Worker-Antigravity
+Authority: 00-origin/INDEX.md
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 元生成算子 (Meta-Generation Operators)
 
 > **层级**: L-2 元元元层

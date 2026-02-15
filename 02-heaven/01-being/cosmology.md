@@ -1,13 +1,18 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Protected: M3 核心记忆 — 修改需 RFC 流程 + @Prime 批准
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 🌌 宇宙论 — 三界架构与功能系统 (Cosmology)
 
-**Status**: ACTIVE
-**Version**: v1.0
-**Created**: 2026-02-13
-**Authority**: RFC_Three_Realms_Architecture v2.0 (APPROVED, Conditional — V-0 验证)
-**Layer**: L0 天道层 (The Dao)
 **Defined by**: @Worker-Kiro (综合全体 Agent 调研 + @Prime 深度反馈)
 **Approved by**: @Prime (via GFP v2.0 全权批准)
-**Protected**: M3 核心记忆 — 修改需 RFC 流程 + @Prime 批准
 
 ---
 

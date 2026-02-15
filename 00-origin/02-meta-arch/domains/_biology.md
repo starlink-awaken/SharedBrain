@@ -1,10 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 00-origin/INDEX.md
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 生物科学框架 (Biology Framework)
 
-**Status**: ACTIVE
-**Version**: 1.0
-**Created**: 2026-02-14
-**Layer**: L-2 领域框架 — 生物科学
-**Authority**: L-2 元元元框架生成器
 
 ---
 

@@ -1,0 +1,467 @@
+🚀 SharedBrain Governance Check v2.0 (L-2 Compliant) 启动...
+📂 根目录: /Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain
+--------------------------------------------------
+  ❌ goals-system.md: Missing required keys: Owner
+  ❌ north-star.md: Missing required keys: Owner
+  ❌ development-blueprint.md: Missing required keys: Owner
+  ❌ vision-manifesto.md: Missing required keys: Owner
+  ❌ meta-vision.md: Missing required keys: Owner
+  ❌ legacy-mechanism.md: Missing required keys: Owner
+  ❌ identity-definition.md: Missing required keys: Owner
+  ❌ value-anchors.md: Missing required keys: Owner
+  ❌ reasoning.md: Missing required keys: Owner
+  ❌ memory-system.md: Missing required keys: Owner
+  ❌ verification-suite.md: Missing required keys: Owner
+  ❌ derivation-logic.md: Missing required keys: Owner
+  ❌ limitations.md: Missing required keys: Owner, Authority
+  ❌ self-derivation.md: Missing required keys: Owner
+  ❌ derivation.md: Missing required keys: Status, Owner, Authority
+  ❌ relation-mechanism.md: Missing required keys: Owner
+  ❌ agent-patterns.md: Missing required keys: Owner
+  ❌ uml-relation-mapping.md: Missing required keys: Owner, Authority
+  ❌ cloud-edge.md: Missing required keys: Owner
+  ❌ relation-analysis.md: Missing required keys: Owner, Authority
+  ❌ relation-network.md: Missing required keys: Owner
+  ❌ rule.md: Missing required keys: Owner
+  ❌ object.md: Missing required keys: Owner
+  ❌ action.md: Missing required keys: Owner
+  ❌ naming-convention.md: Missing required keys: Owner
+  ❌ philosophy-constitution.md: Missing required keys: Owner
+  ❌ format-standard.md: Missing required keys: Owner
+  ❌ philosophy-charter.md: Missing required keys: Owner
+  ❌ hierarchy.md: Missing required keys: Owner
+  ❌ primitives.md: Missing required keys: Owner
+  ❌ ethics.md: Missing required keys: Owner
+  ❌ extensions.md: Missing required keys: Owner
+  ❌ will.md: Missing required keys: Owner
+  ❌ fabrication.md: Missing required keys: Owner
+  ❌ boundary.md: Missing required keys: Owner
+  ❌ ontology.md: Missing required keys: Owner
+  ❌ dynamics.md: Missing required keys: Owner
+  ❌ genesis.md: Missing required keys: Version, Owner
+  ❌ samsara.md: Missing required keys: Version, Owner
+  ❌ semiosis.md: Missing required keys: Owner
+  ❌ perception.md: Missing required keys: Owner
+  ❌ chronotope.md: Missing required keys: Owner
+  ❌ mnemosyne.md: Missing required keys: Owner
+  ✅ ethics-law.md (Basic Check)
+  ❌ coverage-law.md: Missing required keys: Owner
+  ✅ meta-rules.md (Basic Check)
+  ✅ governance-law.md (Basic Check)
+  ❌ cosmology.md: Missing required keys: Owner
+  ✅ prime-axiom.md (Basic Check)
+  ✅ incubator.md (Basic Check)
+  ❌ auto-trigger.md: Missing required keys: Owner
+  ❌ samsara-pool.md: Missing required keys: Version, Owner
+  ✅ gene-pool.md (Basic Check)
+  ❌ file-system.md: Missing required keys: Owner
+  ❌ file-rule.md: Missing required keys: Owner
+  ❌ rfc-restructure.md: Missing required keys: Owner
+  ❌ task-model.md: Missing required keys: Owner
+  ❌ model-standard.md: Missing required keys: Owner
+  ❌ architecture-rule.md: Missing required keys: Owner
+  ❌ mnemosyne.md: Missing required keys: Owner
+  ❌ terminology.md: Missing required keys: Owner
+  ✅ worldview.md (Basic Check)
+  ✅ core-strategy.md (Basic Check)
+  ✅ master-roadmap.md (Basic Check)
+  ✅ vision-statement.md (Basic Check)
+  ✅ strategic-direction.md (Basic Check)
+  ✅ mission-statement.md (Basic Check)
+  ❌ protocol-c.md: Missing required keys: Owner
+  ❌ multi-worker-framework.md: Missing required keys: Owner
+  ❌ rfc-theory-20260215-01.md: Missing required keys: Owner, Authority
+  ❌ creation-protocol.md: Missing required keys: Owner
+  ❌ rfc--ten-pillar--antigravity--review--20260215.md: Missing required keys: Version, Status, Owner, Authority
+  ✅ c-hive.md (Basic Check)
+  ❌ r-research.md: Missing required keys: Owner, Authority
+  ❌ protocol-b.md: Missing required keys: Owner
+  ❌ d-etch.md: Missing required keys: Owner, Authority
+  ✅ reasoning-protocol.md (Basic Check)
+  ❌ rfc--ten-pillar-placement--20260215.md: Missing required keys: Owner
+  ❌ protocol-m-mnemosyne.md: Missing required keys: Owner
+  ❌ h-heartbeat.md: Missing required keys: Owner, Authority
+  ❌ rfc-protocol-20260215-02.md: Missing required keys: Owner, Authority
+  ❌ protocol-a.md: Missing required keys: Owner
+  ❌ rfc-protocol.md: Missing required keys: Owner
+  ✅ soul-interface.md (Basic Check)
+  ❌ document-standard.md: Missing required keys: Owner
+  ❌ governance-ops.md: Missing required keys: Owner
+  ❌ meta-dictionary.md: Missing required keys: Version, Owner
+  ❌ system-layering.md: Missing required keys: Owner
+  ❌ memory-management.md: Missing required keys: Owner
+  ❌ session-continuity.md: Missing required keys: Owner
+  ❌ protocol-t-standard.md: Missing required keys: Owner
+  ❌ retrospective.md: Missing required keys: Owner
+  ✅ charter.md (Basic Check)
+  ✅ amendments.md (Basic Check)
+  ❌ amendment-03-agent-governance.md: Missing required keys: Version, Owner, Authority
+  ❌ deferred-todo.md: Missing required keys: Version, Owner
+  ❌ v2--interrupt-system--task-plan.md: Missing required keys: Version, Status, Authority
+  ❌ global-todo.md: Missing required keys: Version, Status, Owner
+  ❌ profile.md: Missing required keys: Version, Owner, Authority
+  ❌ profile.md: Missing required keys: Version, Owner, Authority
+  ❌ profile.md: Missing required keys: Version, Owner, Authority
+  ❌ profile.md: Missing required keys: Version, Owner, Authority
+  ❌ profile.md: Missing required keys: Version, Owner, Authority
+  ❌ profile.md: Missing required keys: Version, Owner, Authority
+  ❌ profile.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-glm.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-web-storm.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-gemini-cli.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-code-buddy.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-antigravity.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-claude.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-deep-seek.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-vs-code.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-trae.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-open-code.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-codex.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-generic.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-crush.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-copilot.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-trae-cn.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-cursor.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-qwen.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-droid.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-kimi.md: Missing required keys: Version, Owner, Authority
+  ❌ @worker-kiro.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc-vision--enhancement-20260211-deprecated.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--3ra-v1-pre--20260213.md: Missing required keys: Owner, Authority
+  ❌ rfc--archive-v2-genesis--20260211.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--structure-refactoring--20260211.md: Missing required keys: Version, Owner, Authority
+  ✅ rfc-template.md (Basic Check)
+  ✅ review-template.md (Basic Check)
+  ❌ rfc--personnel-gov--20260213.md: Missing required keys: Owner
+  ❌ rfc--unified-constraint-framework--claude--review--20260215.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc--task-priority--20260212.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--governance-freeze--20260213.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--review-process--20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--layer-thinking-protocol-20260215.md: Missing required keys: Owner, Authority
+  ❌ prop--dispatch-opt--20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc--layer-promotion-protocol--antigravity--review--20260215.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc--constraint-engine-v1-20260215.md: Missing required keys: Owner, Authority
+  ❌ rfc--daa-mechanism--20260213.md: Missing required keys: Owner, Authority
+  ❌ rfc--formalize-agent-gov--20260211.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--role-runtime-infra--20260212.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--ai-agent-v3--20260211.md: Missing required keys: Version, Owner, Authority
+  ❌ prop--link-repair--20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--synapse-v1--20260212.md: Missing required keys: Owner
+  ❌ feedback--antigravity--lpp-v2--20260215.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc--task-dispatch--20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--org-gov--20260214.md: Missing required keys: Owner, Authority
+  ❌ rfc--3ra-arch--20260213.md: Missing required keys: Owner
+  ✅ rfc--report-gov--20260214.md (Basic Check)
+  ❌ rfc--unified-constraint-framework--20260215.md: Missing required keys: Owner, Authority
+  ❌ rfc--layer-thinking-protocol--antigravity--review--20260215.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc--layer-promotion--20260215.md: Missing required keys: Owner, Authority
+  ❌ rfc--committee-structure--20260212.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc--synapse-v2--20260215.md: Missing required keys: Owner, Authority
+  ❌ feedback--trae-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc-ims--incentive--merit.md: Missing required keys: Owner, Authority
+  ❌ rfc-rms--resource--management.md: Missing required keys: Owner, Authority
+  ❌ rfc-cpb--checks--balances.md: Missing required keys: Owner, Authority
+  ❌ rfc-tds--task--dispatch.md: Missing required keys: Owner, Authority
+  ❌ rfc-okr--objectives--performance.md: Missing required keys: Owner, Authority
+  ❌ rfc-wce--worker--capability.md: Missing required keys: Owner, Authority
+  ❌ rfc-pgp--personnel--governance.md: Missing required keys: Owner, Authority
+  ❌ feedback--open-code-20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ kiro--worker-20260213-001234.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ kiro--worker-20220213-085900.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ kiro--worker-20260112-223208.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ research-help-20260211-132355.md: Missing required keys: Version, Owner, Authority
+  ❌ research-help-20260211-230129.md: Missing required keys: Version, Owner, Authority
+  ❌ ai--infrastructure--survey.md: Missing required keys: Owner, Authority
+  ❌ startup--solo-evolution-logic--20260211.md: Missing required keys: Owner, Authority
+  ✅ role-capabilities-report.md (Basic Check)
+  ❌ multi-agent--compatibility--report.md: Missing required keys: Owner, Authority
+  ✅ prime-capabilities-report.md (Basic Check)
+  ❌ worker--claude--phase0-a--retro.md: Missing required keys: Version, Owner, Authority
+  ❌ feedback--kiro--task-si-7-1--20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ v2--worker-vs-code-delivery.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ phase0-b--integration--review--worker--claude-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ ten-pillar-layer-constraint-analysis.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ delivery--open-code-m7-3--consistency--mapping-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ delivery--open-code-m7-4--agent--integration--design-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc-daa--worker--claude-review-20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ document-optimization-analysis.md: Missing required keys: Version, Status, Owner
+  ❌ pm--framework--worker--claude-review-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ r-1-r-2--worker--claude-review-20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ feedback--copilot--role-runtime-delivery--20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ r-2--worker--open-code-delivery.md: Missing required keys: Owner, Authority
+  ❌ ten-pillar-coverage-analysis.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ delivery--kiro-l-1--philosophy--upgrade-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ ten-pillar-placement-review.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ m5-m6-m7--acceptance--worker--claude-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--kiro--phase0-a--retro.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ 0-a-5--worker--kiro-delivery.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ delivery--open-code-oc4--integration--test-20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ r1--worker--kiro-review.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--trae--phase0-a--retro.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ delivery--open-code-m7-5--event--sourcing-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ inb--claude-011-acceptance--worker--kiro-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ feedback--claude--report-gov-review--20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ 0-b-0--worker--claude-delivery.md: Missing required keys: Version, Authority
+  ❌ rfc-theory-20260215-01-review.md: Missing required keys: Version, Owner, Authority
+  ❌ inb--trae-cn-002-delivery-20260213.md: Missing required keys: Version, Owner, Authority
+  ❌ delivery--open-code-m7-1-raci--matrix-20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ delivery--open-code-oc4--retest-20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ delivery--kiro-l0--philosophy-20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ 0-b-4--protocol--review--worker--claude.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ feedback--trae--report-gov-exec--20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ delivery--open-code-oc3--boundary--markers-20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ delivery--open-code--protocol-abc--audit-20260213.md: Missing required keys: Version, Owner, Authority
+  ❌ rfc-2026-0215-review.md: Missing required keys: Version, Owner, Authority
+  ❌ delivery--open-code-m7-2-opa--rego--policy--engine-20260214.md: Missing required keys: Owner, Authority
+  ❌ bulletin--optimization--worker--kiro-evaluation.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker-vs-code--phase0-a--retro.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ delivery--open-code-oc2--standards--verification-20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ 0-a-8--worker--open-code-delivery.md: Missing required keys: Owner, Authority
+  ❌ qw-4-qw-5-qw-6--worker--qwen-delivery.md: Missing required keys: Version, Owner, Authority
+  ❌ 0-a-4--worker--kiro-delivery.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ delivery--kiro-l0--philosophy--upgrade-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--antigravity--phase0-a--retro.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc-tds--worker--antigravity-review-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc-pgp--worker--antigravity-review-20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ qw-1-qw-2--worker--qwen-delivery.md: Missing required keys: Version, Owner, Authority
+  ❌ delivery--open-code--retrospective-20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ v2--worker--kiro-acceptance.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ v0--validation--worker--copilot-delivery-20260213.md: Missing required keys: Version, Owner, Authority
+  ❌ feedback--open-code--task-0-a-8-obo-codex--20260213.md: Missing required keys: Owner, Authority
+  ❌ k-1--worker--kiro-delivery.md: Missing required keys: Version, Owner
+  ❌ inb--trae-cn-003-delivery-20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ 0-b-0--worker--claude--keeper-delivery.md: Missing required keys: Version, Owner, Authority
+  ❌ feedback--kiro--task-0-a-7-obo-claude--20260213.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ r-1--worker--open-code-delivery.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ trae-cn--phase0-a--retro.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ TPA_protocol-t-implementation_20260215.md: Missing required keys: Status, Owner, Authority
+  ❌ delivery--open-code-daa-rfc-20260213.md: Missing required keys: Version, Owner, Authority
+  ❌ feedback--open-code--synapse-v1-delivery--20260212.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ cap-review-20260212--worker--claude.md: Missing required keys: Version, Owner, Authority
+  ❌ m8--worker-vs-code-delivery-20260214.md: Missing required keys: Version, Owner, Authority
+  ❌ qw-7--worker--qwen-delivery.md: Missing required keys: Version, Owner, Authority
+  ❌ phase0-b--closure--worker--claude-20260214.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ feedback--kiro--task-v1-obo-open-code--20260213.md: Missing required keys: Version, Authority
+  ❌ sprint--worker-vs-code-delivery-20260213.md: Missing required keys: Version, Owner, Authority
+  ❌ digital-life-simulation-delivery.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ pre-genesis-state.md: Missing required keys: Version, Owner
+  ❌ dashboard.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ active-roles.md: Missing required keys: Owner
+  ❌ system-state.md: Missing required keys: Owner
+  ❌ phase0-a--retro--patterns.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ review-20260211-124443.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ review-20260211-132301.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc--review--multi-model--pattern-20260212.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ session--log-20260210.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ genesis-archive-lock-20260212.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ session-genesis.md: Missing required keys: Owner
+  ❌ dispatch--log-20260212.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ warning-template.md: Missing required keys: Owner
+  ❌ protocol--deviation-20260213--bulletin--archive.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ violation--log-20260212.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ seed-01--anatomy--key-and--heart.md: Missing required keys: Version, Authority
+  ❌ 20260211--meta-cognition.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ 20260211--implicit-knowledge.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ 20260211--legacy.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ bulletin.md: Missing required keys: Version, Owner, Authority
+  ❌ worker--trae.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ @-sage.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--gemini-cli.md: Missing required keys: Owner, Authority
+  ❌ worker-vs-code.md: Missing required keys: Version, Owner, Authority
+  ❌ worker--claude.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ @-keeper.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--droid.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--qwen.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--antigravity.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--kiro.md: Missing required keys: Owner, Authority
+  ❌ @-builder.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ @-devil.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--copilot.md: Missing required keys: Owner, Authority
+  ❌ worker--open-code.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--trae-cn.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ worker--codex.md: Missing required keys: Owner, Authority
+  ❌ bulletin-2026-02-12.md: Missing required keys: Owner, Authority
+  ❌ quick--reference-m5-m6-m7-cn.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ readme-cn.md: Missing required keys: Version, Owner, Authority
+  ❌ metrics-definitions.md: Missing required keys: Owner, Authority
+  ❌ readme-cn.md: Missing required keys: Version, Owner, Authority
+  ❌ readme-dashboard.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ consistency-mapping.md: Missing required keys: Owner, Authority
+  ❌ event-sourcing.md: Missing required keys: Owner, Authority
+  ❌ readme-cn.md: Missing required keys: Version, Owner, Authority
+  ❌ raci--matrix.md: Missing required keys: Authority
+  ❌ integration-design.md: Missing required keys: Owner, Authority
+  ❌ trust-circles.md: Missing required keys: Owner
+  ❌ interrupt-system.md: Missing required keys: Owner
+  ❌ asset-registry.md: Missing required keys: Owner
+  ❌ ontology.md: Missing required keys: Owner
+  ❌ dynamics.md: Missing required keys: Owner
+  ❌ semiosis.md: Missing required keys: Owner
+  ❌ chronotope.md: Missing required keys: Owner
+  ❌ mnemosyne.md: Missing required keys: Owner
+  ❌ cognition.md: Missing required keys: Owner
+  ❌ memory-system.md: Missing required keys: Owner
+  ❌ genesis.md: Missing required keys: Version, Owner
+  ❌ samsara.md: Missing required keys: Version, Owner
+  ❌ red-team--attack--report.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ ethics.md: Missing required keys: Owner
+  ❌ will.md: Missing required keys: Owner
+  ❌ fabrication.md: Missing required keys: Owner
+  ❌ constraint.md: Missing required keys: Owner
+  ❌ constraint-extended.md: Missing required keys: Owner
+  ❌ task-execution-model.md: Missing required keys: Owner
+  ❌ auto-trigger-mechanism.md: Missing required keys: Owner
+  ❌ samsara-pool.md: Missing required keys: Version, Owner
+  ❌ model-rule.md: Missing required keys: Owner
+  ✅ prime-axiom.md (Basic Check)
+  ❌ file-rule.md: Missing required keys: Owner
+  ✅ gene-pool.md (Basic Check)
+  ✅ ethics-law.md (Basic Check)
+  ❌ architecture-rule.md: Missing required keys: Owner
+  ✅ meta-rules.md (Basic Check)
+  ✅ governance-law.md (Basic Check)
+  ❌ context-map-v1.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ sessions--snapshot-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ context-goals-v1.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ checklist-测试protocolb功能-20260211-122338.md: Missing required keys: Version, Owner, Authority
+  ❌ tasks--active--sprint-v1.md: Missing required keys: Owner, Authority
+  ❌ checklist-测试protocolb功能-20260211-132200.md: Missing required keys: Version, Owner, Authority
+  ❌ context-principles-v1.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ checklist-理解项目结构-20260211-230012.md: Missing required keys: Version, Owner, Authority
+  ❌ context-mission-v1.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ tasks--backlog-v1.md: Missing required keys: Owner, Authority
+  ❌ life-os--map.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ review--completion--board--notification-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc--architecture-v2--genesis-approved-20260212.md: Missing required keys: Version, Status, Owner
+  ❌ notification-to--gemini-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ shared-brain--governance--announcement-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ ai--agent--engine-rfc-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ p002--agent-governance--completion-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ rfc--agent--governance--board--review-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ deep--review--completion-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ sprint2--execution--phase-20260211.md: Missing required keys: Version, Owner, Authority
+  ❌ agent-governance--enactment-20260211.md: Missing required keys: Version, Owner, Authority
+  ❌ task-001--prototype--assigned.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ key--heart--harvested-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ sage-介入--key--heart-20260211.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ task-execution-model.md: Missing required keys: Owner
+  ❌ auto-trigger-mechanism.md: Missing required keys: Owner
+  ❌ samsara-pool.md: Missing required keys: Version, Owner
+  ❌ model-rule.md: Missing required keys: Owner
+  ✅ prime-axiom.md (Basic Check)
+  ❌ file-rule.md: Missing required keys: Owner
+  ✅ gene-pool.md (Basic Check)
+  ✅ ethics-law.md (Basic Check)
+  ❌ architecture-rule.md: Missing required keys: Owner
+  ✅ meta-rules.md (Basic Check)
+  ✅ governance-law.md (Basic Check)
+  ❌ ontology.md: Missing required keys: Owner
+  ❌ dynamics.md: Missing required keys: Owner
+  ❌ semiosis.md: Missing required keys: Owner
+  ❌ chronotope.md: Missing required keys: Owner
+  ❌ mnemosyne.md: Missing required keys: Owner
+  ❌ cognition.md: Missing required keys: Owner
+  ❌ genesis.md: Missing required keys: Version, Owner
+  ❌ samsara.md: Missing required keys: Version, Owner
+  ❌ red-team--attack--report.md: Missing required keys: Version, Status, Owner, Authority
+  ❌ ethics.md: Missing required keys: Owner
+  ❌ will.md: Missing required keys: Owner
+  ❌ fabrication.md: Missing required keys: Owner
+  ❌ constraint.md: Missing required keys: Owner
+  ❌ constraint-extended.md: Missing required keys: Owner
+  ✅ 20260214-consciousness-reconstruction-analysis.md (Basic Check)
+  ✅ 20260214-l2-metaframework-architecture-analysis.md (Basic Check)
+  ✅ 20260214-l2-self-analysis-comprehensive.md (Basic Check)
+  ✅ 20260214-worker-comprehensive-analysis.md (Basic Check)
+  ✅ 20260214-digital-life-self-inspection-meta0.md (Basic Check)
+  ✅ 20260214-l0-l1-mapping-analysis.md (Basic Check)
+  ❌ constraint-engine-feasibility-analysis.md: Missing required keys: Owner, Authority
+  ✅ 20260214-l1-filesystem-analysis-reconstruction.md (Basic Check)
+  ✅ 20260214-worker-objective-analysis.md (Basic Check)
+  ✅ 20260214-l2-pattern-verification.md (Basic Check)
+  ✅ 20260214-worker-profile-rebuild.md (Basic Check)
+  ✅ 20260214-structure-restructure-report.md (Basic Check)
+  ✅ 20260214-l2-limitations.md (Basic Check)
+  ✅ 20260215-self-check-report.md (Basic Check)
+  ✅ 20260214-l2-universal-metaframework-analysis.md (Basic Check)
+  ✅ 20260214-digital-life-self-reconstruction-v2.md (Basic Check)
+  ✅ 20260214-l1-logic-completeness-fix-plan.md (Basic Check)
+  ✅ 20260214-bootstrap-formal-verification.md (Basic Check)
+  ✅ 20260214-l1-self-analysis-and-reconstruction.md (Basic Check)
+  ✅ 20260214-l1-profile-restructure-spec.md (Basic Check)
+  ✅ 20260214-phase1-week1-retrospective.md (Basic Check)
+  ✅ 20260214-l2-self-analysis.md (Basic Check)
+  ✅ 20260214-l2-axiom-verification.md (Basic Check)
+  ✅ 20260213-res--synapse--neural--network--deep--assessment.md (Basic Check)
+  ✅ 20260213-res--software--ecosystem--deep--analysis.md (Basic Check)
+  ✅ 20260213-res--biological--nervous--system--architecture.md (Basic Check)
+  ✅ 20260213-res--strategic--gap--analysis.md (Basic Check)
+  ✅ 20260213-res--biological--nervous--system--architecture--formatted.md (Basic Check)
+  ✅ 20260214-res--first-principles--analysis.md (Basic Check)
+  ✅ 20260214-res--ralph--loop.md (Basic Check)
+  ✅ 20260214-res--ralph--loop-mcp--integration.md (Basic Check)
+  ✅ 20260213-res--strategic--gap--analysis--formatted.md (Basic Check)
+  ✅ 20260213-ops--phase1--week1--completion--report--template.md (Basic Check)
+  ✅ 20260213-ops--three-realms--review--revised--plan.md (Basic Check)
+  ✅ 20260211-ops--vision--blueprint--and--implementation--strategy.md (Basic Check)
+  ✅ 20260212-ops--task0-a8--system--consistency--check.md (Basic Check)
+  ✅ 20260212-ops--retro--phase0-a--summary.md (Basic Check)
+  ✅ 20260213-ops--shared-brain--conceptual--boundary--framework--revision.md (Basic Check)
+  ✅ 20260212-ops--task0-a8-gm--first--inspection--simulation.md (Basic Check)
+  ✅ 20260213-ops--phase1--week1--task--assignment.md (Basic Check)
+  ✅ 20260212-ops--standards--framework--deep--analysis.md (Basic Check)
+  ✅ 20260213-ops--phase1--week1--additional--tasks.md (Basic Check)
+  ✅ 20260211-ops--virtual--project--committee--charter.md (Basic Check)
+  ✅ 20260213-ops--phase0-b--sprint--plan.md (Basic Check)
+  ✅ 20260214-ops--phase0-b--completion--report--template.md (Basic Check)
+  ✅ 20260213-ops--phase1--week1--progress--dashboard.md (Basic Check)
+  ✅ 20260214-ops--worker--compatibility--assessment.md (Basic Check)
+  ✅ 20260213-ops--terminology--extract-r1-r2.md (Basic Check)
+  ✅ 20260211-ops--shared-brain--deep--review.md (Basic Check)
+  ✅ 20260213-ops--governance--hot-start--handover.md (Basic Check)
+  ⚠️  20260214-ops-rfc--standardized--review--process--retro.md: Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value
+  ✅ 20260214-ops-rfc--standardized--review--process--retro.md (Basic Check)
+  ✅ 20260213-ops-v1--session-continuity--test--report.md (Basic Check)
+  ✅ 20260214-ops--phase1--week1--progress--snapshot.md (Basic Check)
+  ✅ 20260212-ops-soul--deep-reload--analysis.md (Basic Check)
+  ✅ 20260213-ops--divine--seat--meta--nature--analysis.md (Basic Check)
+  ✅ 20260211-ops-ai--engine--deep--review.md (Basic Check)
+  ✅ 20260213-ops--bulletin--optimization--analysis.md (Basic Check)
+  ✅ 20260211-ops--vision--architecture--alignment.md (Basic Check)
+  ✅ 20260214-ops-rfc--process--simulation.md (Basic Check)
+  ✅ 20260213-ops--phase1--week1--task--assignment--formatted.md (Basic Check)
+  ✅ 20260212-ops--retro--phase0-a--genesis--protocol.md (Basic Check)
+  ✅ 20260212-ops--governance--deep--review--process--visibility.md (Basic Check)
+  ✅ 20260213-ops--phase1--week1-faq-cn.md (Basic Check)
+  ✅ 20260214-arc--hierarchical--project--management--framework.md (Basic Check)
+  ✅ 20260212-arc--three-layer--separation--analysis.md (Basic Check)
+  ✅ 20260212-arc--shared-brain--conceptual--boundary--framework.md (Basic Check)
+  ✅ 20260211-arc--shared-brain--deep--analysis.md (Basic Check)
+  ✅ 20260212-arc--three--realms--architecture--and--boundaries.md (Basic Check)
+  ✅ 20260212-arc--pantheon--architecture--analysis.md (Basic Check)
+  ✅ 20260212-arc--agent--priority--and--punishment--mechanism.md (Basic Check)
+  ✅ 20260213-arc--shared-brain--nervous--system--decomposition.md (Basic Check)
+  ✅ 20260212-arc--hyperlink--architecture--analysis.md (Basic Check)
+  ❌ 20260212-arc--soul--gods--architecture--analysis.md: Missing required keys: Owner, Authority
+  ✅ 20260213-arc--architecture--summary-cn.md (Basic Check)
+  ✅ 20260214-arc--task--distribution--mechanism--improvement--proposal.md (Basic Check)
+  ✅ 20260214-arc--scheduling--architecture--comparison.md (Basic Check)
+  ✅ 20260212-arc--system--layering--deep--analysis.md (Basic Check)
+  ✅ 20260212-arc--three--world--model--architecture--analysis.md (Basic Check)
+  ❌ 20260214-arc--shared-brain--blueprint.md: Missing required keys: Owner, Authority
+  ✅ 20260213-arc--five--view--analysis.md (Basic Check)
+  ✅ 20260214-arc--ralph--scheduling--deep--analysis.md (Basic Check)
+  ✅ sprint--report.md (Basic Check)
+  ✅ sprint--plan.md (Basic Check)
+  ✅ sprint--backlog.md (Basic Check)
+  ✅ integration--test--report.md (Basic Check)
+  ❌ agent-pattern-guide.md: Missing required keys: Owner
+  ❌ sprint-checklist-template.md: Missing required keys: Owner
+  ❌ architecture-assessment-report-template.md: Missing required keys: Version, Owner, Authority
+  ❌ ten-pillar-template.md: Missing required keys: Status, Owner, Authority
+  ❌ prompt-template.md: Missing required keys: Owner, Authority
+  ❌ extract-wisdom.md: Missing required keys: Owner, Authority
+  ❌ snapshot-session.md: Missing required keys: Owner, Authority
+--------------------------------------------------
+📊 扫描完成: 检查了 460 个文件
+💥 发现 346 个违规文件！请立即修复。

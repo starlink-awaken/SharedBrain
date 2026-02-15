@@ -1,9 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Guardian: '@GM (巡检校验)'
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # ⚡ L0 — 天道层 (Axiom Layer)
 
-**Status**: SEALED — @Prime 签署，M3 保护
-**Authority**: @Prime (God Mode)
-**Guardian**: @GM (巡检校验)
-**Version**: 3.0 (L-2 + L-1 重构版)
 
 ---
 
@@ -29,6 +36,10 @@ L0 是 SharedBrain 架构的逻辑内核，存放不可违反的公理、三观�
 - **03-constraint/meta-rules.md**: 元规则 — 资源/时间/中断优先级。
 - **03-constraint/ethics-law.md**: 伦理法律体系 — 行为底线。
 - **03-constraint/governance-law.md**: 治理法则 — 组织公理。
+- **03-constraint/coverage-law.md**: 覆盖法 — 十柱解析公理法律 (P-T)。
+- **05-fabrication/architecture-rule.md**: 架构规则 — 十柱演化与依赖公理。
+- **05-fabrication/file-rule.md**: 文件规则 — 命名与格式元物理规则。
+
 
 ## 修改规则
 

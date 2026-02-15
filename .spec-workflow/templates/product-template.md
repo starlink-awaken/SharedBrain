@@ -1,3 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: .spec-workflow/INDEX.md
+Analytics: '[e.g., Historical trends, performance metrics]'
+Collaboration: '[e.g., Multi-user support, commenting]'
+Created: 2026-02-15
+Layer: L4
+Constraint: REQUIRED
+---
+
 # Product Overview
 
 ## Product Purpose

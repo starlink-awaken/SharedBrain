@@ -1,11 +1,16 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 01-philosophy/INDEX.md
+Updated: '2026-02-14'
+Created: 2026-02-15
+Layer: L1
+Constraint: STRICT
+---
+
 # L-1/Evolution 目录索引 — 生成与轮回
 
-**Status**: ACTIVE
-**Version**: 2.0
-**Created**: 2026-02-14
-**Updated**: 2026-02-14
-**Layer**: L-1 天外天 — 哲学元元模型 (演化维度)
-**Authority**: L-2 MetaMetaMeta Framework + RFC_Philosophy_Framework
 **L-2 Coverage**: EXISTENCE → Genesis | CYCLE → Samsara
 
 ---

@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Created: 2026-02-15
+Owner: @Worker-Antigravity
+Authority: .serena/INDEX.md
+Layer: L4
+Constraint: REQUIRED
+---
+
 # Claude Sonnet 4.5 能力边界评估报告
 
 ## 核心评级

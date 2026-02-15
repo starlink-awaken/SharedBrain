@@ -1,13 +1,17 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 02-heaven/INDEX.md
+Updated: '2026-02-14'
+Guardian: '@GM'
+Created: 2026-02-15
+Layer: L0
+Constraint: MANDATORY
+---
+
 # 📜 伦理法律体系 (Ethics & Law Framework) — L0 天道层
 
-**Status**: ACTIVE (🔴 SEALED)
-**Version**: 3.0 (L-2 + L-1 深度推演版)
-**Created**: 2026-02-12
-**Last Updated**: 2026-02-14
-**Authority**: L-2 Meta-Vision + L-1 Philosophy Constitution
-**Layer**: L0 天道层
-**Owner**: @Prime
-**Guardian**: @GM
 
 ---
 

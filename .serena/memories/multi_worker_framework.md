@@ -1,3 +1,13 @@
+---
+Status: ACTIVE
+Version: 1.0
+Created: 2026-02-15
+Owner: @Worker-Antigravity
+Authority: .serena/INDEX.md
+Layer: L4
+Constraint: REQUIRED
+---
+
 # 多Worker协作框架设计 (2026-02-14)
 
 ## 核心协议对比
