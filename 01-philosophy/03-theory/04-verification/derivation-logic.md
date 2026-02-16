@@ -1,14 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 01-philosophy/INDEX.md
-Method: "L-2 \u4E94\u6B65\u751F\u6210\u6CD5 (Five-Step Generation Protocol)"
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L-1
 Constraint: AXIOM-LOCKED
-Type: Knowledge
+Method: L-2 五步生成法 (Five-Step Generation Protocol)
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

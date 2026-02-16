@@ -8,3 +8,14 @@ search:
 memory:
   compression_threshold: 1000
   archiving_policy: "LRU"
+
+governance:
+  # Meta-mechanism enforcement date (YYYY-MM-DD)
+  # Documents created on or after this date must reference meta-mechanisms
+  meta_mechanism_enforcement_date: "2026-02-16"
+
+  required_metadata_keys:
+    - Status
+    - Version
+    - Owner
+    - Authority

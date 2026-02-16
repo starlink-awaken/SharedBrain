@@ -1,12 +1,13 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 02-heaven/INDEX.md
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L0
 Constraint: SEALED
-Type: Knowledge
 ---
 
 ## 0. 形式化摘要 ≝

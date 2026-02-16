@@ -1,16 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-C2: "`canOverride(@Prime, META_RULES) = true` \u2014 \u53EF\u4EE5\u8986\u76D6\u5143\
-  \u89C4\u5219"
-Type: Knowledge
+C2: '`canOverride(@Prime, META_RULES) = true` — 可以覆盖元规则'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

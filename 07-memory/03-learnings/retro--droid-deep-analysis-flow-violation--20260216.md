@@ -1,11 +1,15 @@
 ---
 Type: Retrospective
 Status: ACTIVE
-Owner: @Worker-Droid
-Created: 2026-02-16
+Version: '1.0'
+Owner: '@Worker-Droid'
+Authority: 07-memory/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
 Layer: L4
-Tags: [deep-analysis, flow-violation, self-reflection, root-cause, ai-behavior]
-Related: [retro--droid-file-deletion-violation--20260216.md]
+Constraint: REQUIRED
+Tags: '[deep-analysis, flow-violation, self-reflection, root-cause, ai-behavior]'
+Related: '[retro--droid-file-deletion-violation--20260216.md]'
 ---
 
 # 深度复盘：为何强调后仍跳过流程？

@@ -1,23 +1,20 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 10-support/INDEX.md
-Governance: "\u81EA\u52A8\u5316\u5408\u89C4\u68C0\u67E5 (`governance_check.py`)\u3002"
-Synapse: "\u77E5\u8BC6\u8FDE\u63A5\u4E0E\u751F\u6210 (`synapse.py`)\u3002"
-Maintenance: "\u6279\u91CF\u4FEE\u590D\u4E0E\u7BA1\u7406\u3002"
-Idempotency: "\u65E0\u8BBA\u8FD0\u884C\u591A\u5C11\u6B21\uFF0C\u7ED3\u679C\u5FC5\u987B\
-  \u4E00\u81F4\u4E14\u5B89\u5168\u3002"
-Documentation: "\u6BCF\u4E2A\u811A\u672C\u5FC5\u987B\u6709\u660E\u786E\u7684 docstring\
-  \ \u548C HELP \u4FE1\u606F\u3002"
-Safety: "\u7834\u574F\u6027\u64CD\u4F5C\u5FC5\u987B\u5305\u542B `--dry-run` \u6A21\
-  \u5F0F\uFF0C\u5E76\u63D0\u4F9B\u786E\u8BA4\u63D0\u793A\u3002"
-Logging: "\u64CD\u4F5C\u5FC5\u987B\u6709\u6E05\u6670\u7684\u7EC8\u7AEF\u8F93\u51FA\
-  \ (Verbose/Quiet)\u3002"
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
-Type: Knowledge
+Governance: 自动化合规检查 (`governance_check.py`)。
+Synapse: 知识连接与生成 (`synapse.py`)。
+Maintenance: 批量修复与管理。
+Idempotency: 无论运行多少次，结果必须一致且安全。
+Documentation: 每个脚本必须有明确的 docstring 和 HELP 信息。
+Safety: 破坏性操作必须包含 `--dry-run` 模式，并提供确认提示。
+Logging: 操作必须有清晰的终端输出 (Verbose/Quiet)。
 ---
 
 # 📜 Scripts — 自动化脚本索引 (Dynamics Assets)

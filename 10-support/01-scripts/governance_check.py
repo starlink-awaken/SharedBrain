@@ -1,13 +1,75 @@
 import os
 import re
 import sys
+import yaml
+import logging
+from pathlib import Path
+from datetime import datetime
+from typing import Dict, List, Optional, Tuple, Set, Any
+
+# Import unified configuration
+try:
+    from config import get_governance_config
+    GOVERNANCE_CONFIG = get_governance_config()
+except ImportError:
+    # Fallback for standalone execution
+    import yaml
+    CONFIG_FILE = Path(__file__).parent / "config.yaml"
+    try:
+        with open(CONFIG_FILE, 'r') as f:
+            GOVERNANCE_CONFIG = yaml.safe_load(f).get('governance', {})
+    except Exception:
+        GOVERNANCE_CONFIG = {}
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+# Extract meta-mechanism enforcement date from config
+META_MECHANISM_ENFORCEMENT_DATE_STR = GOVERNANCE_CONFIG.get(
+    'meta_mechanism_enforcement_date',
+    '2026-02-16'  # Default fallback
+)
+
+# Parse enforcement date
+try:
+    META_MECHANISM_ENFORCEMENT_DATE = tuple(
+        int(x) for x in META_MECHANISM_ENFORCEMENT_DATE_STR.split('-')
+    )
+except (ValueError, AttributeError):
+    logger.error(
+        f"Invalid date format in config: {META_MECHANISM_ENFORCEMENT_DATE_STR}. "
+        "Using default: 2026-02-16"
+    )
+    META_MECHANISM_ENFORCEMENT_DATE = (2026, 2, 16)
 
 
-def read_file_content(filepath):
+def read_file_content(filepath: str) -> Optional[str]:
+    """Read file content with proper error handling.
+    
+    Args:
+        filepath: Path to the file to read
+        
+    Returns:
+        str or None: File content, or None if read failed
+    """
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             return f.read()
+    except FileNotFoundError:
+        logger.warning(f"File not found: {filepath}")
+        return None
+    except PermissionError:
+        logger.error(f"Permission denied reading file: {filepath}")
+        return None
+    except UnicodeDecodeError as e:
+        logger.error(f"Encoding error in {filepath}: {e}")
+        return None
     except Exception as e:
+        logger.error(f"Unexpected error reading {filepath}: {e}")
         return None
 
 
@@ -36,8 +98,16 @@ KEY_NORMALIZATION = {
     "优先级": "Priority",
 }
 
-def parse_metadata(content):
-    metadata = {}
+def parse_metadata(content: str) -> Dict[str, str]:
+    """Parse metadata from document content.
+    
+    Args:
+        content: Document content string
+        
+    Returns:
+        Dictionary of metadata key-value pairs
+    """
+    metadata: Dict[str, str] = {}
     lines = content.split("\n")
     for line in lines[:20]:
         # Remove blockquote prefix if present
@@ -65,8 +135,16 @@ def parse_metadata(content):
     return metadata
 
 
-def parse_contract_rules(contract_path):
-    rules = []
+def parse_contract_rules(contract_path: str) -> List[Dict[str, Any]]:
+    """Parse contract rules from a contract file.
+    
+    Args:
+        contract_path: Path to the contract file
+        
+    Returns:
+        List of rule dictionaries
+    """
+    rules: List[Dict[str, Any]] = []
     content = read_file_content(contract_path)
     if not content:
         return rules
@@ -104,13 +182,21 @@ REQUIRED_KEYS = {
     "Authority"
 }
 
-META_MECHANISM_REFERENCES = [
+META_MECHANISM_REFERENCES: List[str] = [
     "06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
     "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md",
 ]
 
 
-def parse_date(value):
+def parse_date(value: Optional[str]) -> Optional[Tuple[int, int, int]]:
+    """Parse date string to tuple.
+    
+    Args:
+        value: Date string in format YYYY-MM-DD
+        
+    Returns:
+        Tuple of (year, month, day) or None if parsing fails
+    """
     if not value:
         return None
     match = re.match(r"(\d{4})-(\d{2})-(\d{2})", value.strip("'\" "))
@@ -119,7 +205,19 @@ def parse_date(value):
     return tuple(int(x) for x in match.groups())
 
 
-def requires_meta_mechanism(metadata, filepath):
+def requires_meta_mechanism(metadata: Dict[str, str], filepath: str) -> bool:
+    """Check if a document requires meta-mechanism reference.
+    
+    Documents of type RFC/Protocol/Governance/Standard created on or after
+    the enforcement date require meta-mechanism references.
+    
+    Args:
+        metadata: Document metadata dictionary
+        filepath: Path to the document
+        
+    Returns:
+        bool: True if meta-mechanism reference is required
+    """
     type_value = str(metadata.get("Type", "")).lower()
     if not type_value:
         return False
@@ -131,7 +229,7 @@ def requires_meta_mechanism(metadata, filepath):
     created = parse_date(metadata.get("Created"))
     if not created:
         return False
-    return created >= (2026, 2, 16)
+    return created >= META_MECHANISM_ENFORCEMENT_DATE
 
 
 def has_meta_mechanism_reference(content):

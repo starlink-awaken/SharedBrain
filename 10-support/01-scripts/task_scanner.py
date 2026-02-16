@@ -21,6 +21,7 @@ import re
 import sys
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
+from typing import List, Dict, Optional
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 TODO_FILE = ROOT_DIR / "05-actors/04-tasks/global-todo.md"
@@ -30,7 +31,7 @@ TABLE_ROW_REGEX = re.compile(
     r"^\s*\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|"
 )
 
-ACTIVE_STATUSES = {
+ACTIVE_STATUSES: Dict[str, str] = {
     "🔄": "IN_PROGRESS",
     "⏳": "PENDING",
     "▶▶": "IN_PROGRESS",
@@ -38,13 +39,18 @@ ACTIVE_STATUSES = {
 }
 
 
-def scan_tasks():
+def scan_tasks() -> List[Dict[str, str]]:
+    """Scan TODO file and extract active tasks.
+    
+    Returns:
+        List of task dictionaries with id, name, status, owner, section, type
+    """
     if not TODO_FILE.exists():
         print(f"Error: {TODO_FILE} not found.")
         return []
 
     content = TODO_FILE.read_text(encoding="utf-8")
-    tasks = []
+    tasks: List[Dict[str, str]] = []
     current_section = "Unknown"
 
     for line in content.split("\n"):
@@ -91,7 +97,15 @@ def scan_tasks():
     return tasks
 
 
-def generate_index(tasks):
+def generate_index(tasks: List[Dict[str, str]]) -> str:
+    """Generate markdown index from task list.
+    
+    Args:
+        tasks: List of task dictionaries
+        
+    Returns:
+        Formatted markdown string
+    """
     if not tasks:
         return "> *当前无活跃任务或待开始任务。*"
 

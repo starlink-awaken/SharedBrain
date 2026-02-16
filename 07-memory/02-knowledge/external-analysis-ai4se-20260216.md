@@ -1,12 +1,16 @@
 ---
 Type: Knowledge
 Status: DRAFT
-Version: 1.0
-Owner: @Worker-Antigravity
+Version: '1.0'
+Owner: '@Worker-Antigravity'
 Authority: 04-governance/02-standards/document-standard.md
-Created: 2026-02-16
-Tags: [AI4SE, Agent, Workflow, Knowledge]
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
+Tags: '[AI4SE, Agent, Workflow, Knowledge]'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

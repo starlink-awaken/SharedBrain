@@ -1,7 +1,16 @@
 ---
 Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Copilot-Delivery-20260213'
+Authority: 07-memory/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 Shard: Governance
-Tags: ['governance']
+Tags:
+- governance
 ---
 
 Distilled from v0--validation--worker--copilot-delivery-20260213.md on 2026-02-16 13:09:22.807542

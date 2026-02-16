@@ -1,15 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 02-heaven/INDEX.md
-Protected: "M3 \u6838\u5FC3\u8BB0\u5FC6 \u2014 \u4FEE\u6539\u9700 RFC \u6D41\u7A0B\
-  \ + @Prime \u6279\u51C6"
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L0
 Constraint: SEALED
-Type: Knowledge
+Protected: M3 核心记忆 — 修改需 RFC 流程 + @Prime 批准
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

@@ -1,12 +1,16 @@
 ---
 Type: Plan
 Status: DRAFT
-Version: 1.0
-Owner: @Worker-Antigravity
+Version: '1.0'
+Owner: '@Worker-Antigravity'
 Authority: 05-actors/04-tasks/global-todo.md
-Created: 2026-02-16
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
 Target: Sprint 4.0
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

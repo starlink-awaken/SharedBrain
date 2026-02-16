@@ -1,7 +1,16 @@
 ---
 Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Antigravity'
+Authority: 07-memory/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 Shard: Coding
-Tags: ['code']
+Tags:
+- code
 ---
 
 Distilled from delivery--open-code--protocol-abc--audit-20260213.md on 2026-02-16 13:09:22.801256

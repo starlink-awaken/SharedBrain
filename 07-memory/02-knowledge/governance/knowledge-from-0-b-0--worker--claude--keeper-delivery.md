@@ -1,7 +1,16 @@
 ---
 Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Claude--Keeper-Delivery'
+Authority: 07-memory/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 Shard: Governance
-Tags: ['governance']
+Tags:
+- governance
 ---
 
 Distilled from 0-b-0--worker--claude--keeper-delivery.md on 2026-02-16 13:09:22.809228

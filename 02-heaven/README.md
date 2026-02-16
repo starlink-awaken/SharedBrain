@@ -1,16 +1,15 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 02-heaven/INDEX.md
-Guardian: "@GM (\u5DE1\u68C0\u6821\u9A8C)"
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L0
 Constraint: SEALED
-Type: Knowledge
+Guardian: '@GM (巡检校验)'
 ---
-
-
 
 ---
 

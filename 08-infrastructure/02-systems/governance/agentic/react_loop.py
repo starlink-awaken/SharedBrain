@@ -17,27 +17,9 @@ from typing import Dict, List, Optional, Any, Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 
-# 尝试导入系统组件，如果失败则使用轻量级实现
-try:
-    from ..health_manager import SystemHealthManager
-except ImportError:
-
-    class SystemHealthManager:
-        def get_degradation_level(self, load: float) -> int:
-            if load > 0.9:
-                return 3
-            if load > 0.7:
-                return 2
-            if load > 0.5:
-                return 1
-            return 0
-
-        def handle_emergency(self) -> None:
-            pass
-
-
-try:
-    from ..interrupt_manager import InterruptManager, InterruptLevel
+from ..in_situ_governor import InSituGovernor, ActionIntent, ActionStatus, GovernanceViolation
+from ..health_manager import SystemHealthManager
+from ..interrupt_manager import InterruptManager, InterruptLevel
 except ImportError:
     from enum import IntEnum
 
@@ -212,8 +194,7 @@ class ReActLoop:
 
         self.health_manager = SystemHealthManager()
         self.interrupt_manager = InterruptManager()
-        self.governor = governor
-        self.actor_layer = actor_layer
+        self.governor = InSituGovernor()
 
         self.status = ExecutionStatus.IDLE
         self.current_iteration = 0

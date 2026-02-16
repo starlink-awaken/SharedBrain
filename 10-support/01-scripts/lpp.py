@@ -25,6 +25,7 @@ import argparse
 from pathlib import Path
 from collections import defaultdict
 from datetime import datetime
+from typing import Dict, List, DefaultDict, Any, Optional
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -37,7 +38,7 @@ KNOWLEDGE_DIR = MEMORY_DIR / "02-knowledge"
 ARCHIVE_DIR = ROOT_DIR / "09-output" / "02-archive" / "Promoted"
 
 # LPP Type definitions
-LPP_TYPES = {
+LPP_TYPES: Dict[str, Dict[str, Any]] = {
     "M-Extract": {
         "source_layer": "L4",
         "target_layer": "L3",
@@ -67,9 +68,13 @@ C_CYAN = "\033[96m"
 C_RESET = "\033[0m"
 
 
-def scan_feedback_for_pattern():
-    """扫描Feedback目录，找出可归纳的模式"""
-    patterns = defaultdict(list)
+def scan_feedback_for_pattern() -> DefaultDict[str, List[str]]:
+    """扫描Feedback目录，找出可归纳的模式
+    
+    Returns:
+        Dictionary mapping pattern names to lists of file paths
+    """
+    patterns: DefaultDict[str, List[str]] = defaultdict(list)
 
     if not FEEDBACK_DIR.exists():
         print(f"{C_YELLOW}⚠️  Feedback目录不存在: {FEEDBACK_DIR}{C_RESET}")
@@ -88,8 +93,16 @@ def scan_feedback_for_pattern():
     return patterns
 
 
-def check_trigger_conditions(lpp_type: str, pattern_files: list) -> dict:
-    """检查是否满足触发条件"""
+def check_trigger_conditions(lpp_type: str, pattern_files: List[str]) -> Dict[str, Any]:
+    """检查是否满足触发条件
+    
+    Args:
+        lpp_type: LPP type name
+        pattern_files: List of file paths
+        
+    Returns:
+        Dictionary with trigger status and details
+    """
     config = LPP_TYPES.get(lpp_type)
     if not config:
         return {"triggered": False, "reason": f"未知类型: {lpp_type}"}
