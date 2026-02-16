@@ -1,35 +1,46 @@
-from typing import List, Dict, Any
-import sys
 import os
-
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
-SYSTEMS_DIR = os.path.join(ROOT_DIR, "08-infrastructure/02-systems")
-if SYSTEMS_DIR not in sys.path:
-    sys.path.append(SYSTEMS_DIR)
-
-try:
-    from mnemosyne.mnemosyne import Mnemosyne
-except ImportError:
-    Mnemosyne = None
+import json
+from datetime import datetime
 
 
 class MemoryBridge:
     def __init__(self, root_dir: str = None):
-        self.root_dir = root_dir or ROOT_DIR
-        if Mnemosyne:
-            self.mnemosyne = Mnemosyne(self.root_dir)
-        else:
-            self.mnemosyne = None
-            print("[MemoryBridge] Warning: Mnemosyne not found. Using mock memory.")
+        self.root_dir = root_dir or os.getcwd()
+        # Correctly pointing to 07-memory
+        self.memory_path = os.path.join(self.root_dir, "07-memory/02-knowledge/sensor_data")
 
-    def retrieve(self, query: str, limit: int = 5) -> List[str]:
-        if self.mnemosyne:
-            return self.mnemosyne.retrieve(query, limit)
-        else:
-            return [f"Mock memory for: {query}"]
+        # Ensure memory directory exists
+        if not os.path.exists(self.memory_path):
+            try:
+                os.makedirs(self.memory_path, exist_ok=True)
+            except OSError:
+                print(f"[MemoryBridge] Warning: Could not create memory path: {self.memory_path}")
 
-    def store(self, content: str, metadata: Dict[str, Any] = None):
-        if self.mnemosyne:
-            self.mnemosyne.store(content, metadata)
-        else:
-            print(f"[MemoryBridge] Mock stored: {content[:50]}...")
+    def save_knowledge(self, source: str, content: str, metadata: dict = None) -> str:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        safe_source = source.replace("://", "_").replace("/", "_").replace(".", "_")
+        filename = f"knowledge_{timestamp}_{safe_source[:30]}.md"
+        file_path = os.path.join(self.memory_path, filename)
+
+        md_content = f"""---
+Type: Knowledge
+Source: {source}
+Created: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+Metadata: {json.dumps(metadata or {})}
+---
+
+# Knowledge from {source}
+
+{content}
+"""
+        try:
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.write(md_content)
+            print(f"[MemoryBridge] Saved knowledge to {file_path}")
+            return file_path
+        except Exception as e:
+            print(f"[MemoryBridge] Error saving knowledge: {e}")
+            return ""
+
+    def query(self, query: str) -> str:
+        return f"[MemoryBridge] Searching for: {query} (Not implemented)"

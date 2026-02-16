@@ -1,0 +1,53 @@
+# LLM Router配置文件示例
+# 复制此文件为 config.yaml 并填入你的API Keys
+
+providers:
+  # Cerebras配置
+  cerebras:
+    name: "cerebras"
+    base_url: "https://api.cerebras.ai/v1"
+    api_key: ""  # 填入你的Cerebras API Key
+    enabled: false  # 配置好API Key后改为true
+    daily_limit: 14400
+    token_limit: null
+    credits: null
+    timeout: 30
+
+  # Groq配置
+  groq:
+    name: "groq"
+    base_url: "https://api.groq.com/openai/v1"
+    api_key: ""  # 填入你的Groq API Key
+    enabled: false  # 配置好API Key后改为true
+    daily_limit: 1000
+    token_limit: null
+    credits: null
+    timeout: 30
+
+  # Cloudflare Workers AI配置
+  cloudflare:
+    name: "cloudflare"
+    base_url: "https://api.cloudflare.com/client/v4/accounts"
+    api_key: ""  # 填入你的Cloudflare API Token
+    account_id: ""  # 填入你的Cloudflare Account ID
+    enabled: false  # 配置好API Key后改为true
+    daily_limit: 10000
+    token_limit: null
+    credits: null
+    timeout: 30
+
+  # Baseten配置
+  baseten:
+    name: "baseten"
+    base_url: "https://api.baseten.co/v1"
+    api_key: ""  # 填入你的Baseten API Key
+    enabled: false  # 配置好API Key后改为true
+    daily_limit: null
+    token_limit: null
+    credits: 30
+    timeout: 30
+
+# 路由策略配置
+router:
+  # 可选值: cost(成本最优), performance(性能最优), availability(可用性最优), random(随机)
+  strategy: "cost"
