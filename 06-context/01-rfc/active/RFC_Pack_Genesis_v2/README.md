@@ -1,15 +1,16 @@
 ---
-Status: 'DRAFT'
-Version: 1.0
+Type: RFC
+Status: DRAFT
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '06-context/INDEX.md'
-Updated: '2026-02-15'
+Authority: 06-context/INDEX.md
 Created: '2026-02-15'
-Layer: 'L4'
-Constraint: 'REQUIRED'
-Target: 'SharedBrain v2.0 (Genesis)'
-Type: 'RFC'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+Target: SharedBrain v2.0 (Genesis)
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

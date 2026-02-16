@@ -1,18 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L2
 Constraint: REQUIRED
-Type: Knowledge
 ---
 
-
-
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -22,7 +20,6 @@ Doc ≝ {Intent, Structure, Constraints}
 ```
 
 ---
-
 
 # 📄 文档标准 (Document Standard)
 
@@ -39,6 +36,7 @@ Doc ≝ {Intent, Structure, Constraints}
 ## 0. 定义 (Definition) — 设计哲学
 
 SharedBrain 的文件系统是系统的"共享记忆"。文档命名和格式的一致性直接影响：
+
 - 可发现性 — Agent 能否快速找到需要的文件
 - 可解析性 — 自动化工具能否正确处理文件
 - 可追溯性 — 能否追踪文档的来源、版本和负责人
@@ -52,15 +50,15 @@ SharedBrain 的文件系统是系统的"共享记忆"。文档命名和格式的
 
 ### 1.1 通用规则
 
-| 规则     | 说明                                         | 示例                                       |
-| :------- | :------------------------------------------- | :----------------------------------------- |
+| 规则     | 说明                                         | 示例                                         |
+| :------- | :------------------------------------------- | :------------------------------------------- |
 | 语言     | 文件名使用英文（内容可中英双语）             | ✅ `Deep_Review.md` ❌ `深度分析.md`         |
 | 分隔符   | 使用下划线 `_` 连接词组                      | ✅ `Sprint_Plan.md` ❌ `Sprint-Plan.md`      |
 | 大小写   | PascalCase 或 UPPER_CASE 用于关键词          | ✅ `RFC_Architecture.md` ✅ `GLOBAL_TODO.md` |
-| 日期格式 | `YYYYMMDD`，放在文件名末尾（带日期的文件）   | ✅ `RFC_Vision_20260211.md`                 |
-| 版本号   | `v{N}` 或 `v{N.N}`，放在主题词之后、日期之前 | ✅ `RFC_Architecture_v2_20260211.md`        |
-| 扩展名   | 统一使用 `.md`                               | —                                          |
-| 长度     | 文件名不超过 60 字符（不含扩展名）           | —                                          |
+| 日期格式 | `YYYYMMDD`，放在文件名末尾（带日期的文件）   | ✅ `RFC_Vision_20260211.md`                  |
+| 版本号   | `v{N}` 或 `v{N.N}`，放在主题词之后、日期之前 | ✅ `RFC_Architecture_v2_20260211.md`         |
+| 扩展名   | 统一使用 `.md`                               | —                                            |
+| 长度     | 文件名不超过 60 字符（不含扩展名）           | —                                            |
 
 ### 1.2 按文档类型的命名模式
 
@@ -103,7 +101,7 @@ SharedBrain 的文件系统是系统的"共享记忆"。文档命名和格式的
 
 ### 2.3 引用与链接
 
-- 使用相对路径链接：`[Link Text](./Path/To/File.md)`。
+- 使用相对路径链接,格式: `[链接文本](相对路径)`
 - 引用其他标准时，使用 `Standard Name §Section` 格式 (如 `SoulInterface §3.1`)。
 
 ---
@@ -112,12 +110,12 @@ SharedBrain 的文件系统是系统的"共享记忆"。文档命名和格式的
 
 > 依据 `Standards/GovernanceOps.md` §1 运营保障清单
 
-| #    | 维度     | 声明                                  |
-| :--- | :------- | :------------------------------------ |
-| O-1  | 执行者   | @GM Patrol                            |
-| O-2  | 监督者   | @Keeper                               |
-| O-3  | 触发条件 | 文件创建/提交时                       |
-| O-4  | 违规后果 | V-1 提醒 -> V-2 拒绝合入              |
-| O-5  | 资源需求 | 自动化脚本检查                        |
-| O-6  | 权限需求 | 文件名扫描                            |
-| O-7  | 过渡方案 | Pre-Genesis: 依靠 governance_check.py |
+| #   | 维度     | 声明                                  |
+| :-- | :------- | :------------------------------------ |
+| O-1 | 执行者   | @GM Patrol                            |
+| O-2 | 监督者   | @Keeper                               |
+| O-3 | 触发条件 | 文件创建/提交时                       |
+| O-4 | 违规后果 | V-1 提醒 -> V-2 拒绝合入              |
+| O-5 | 资源需求 | 自动化脚本检查                        |
+| O-6 | 权限需求 | 文件名扫描                            |
+| O-7 | 过渡方案 | Pre-Genesis: 依靠 governance_check.py |

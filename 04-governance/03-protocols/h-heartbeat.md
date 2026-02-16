@@ -1,16 +1,15 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Participants: '@Keeper, @Prime'
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L2
 Constraint: STRICT
-Type: Knowledge
+Participants: '@Keeper, @Prime'
 ---
-
-
 
 ---
 

@@ -1,12 +1,13 @@
 ---
+Type: Knowledge
 Status: APPROVED
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Claude'
 Authority: RFC-SIGMA-FRAMEWORK-20260216
-Created: 2026-02-16
-Layer: L2
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
-Type: Knowledge
 ---
 
 # RFC Pack: SIGMA Framework v0.6 + Meta-Protocols

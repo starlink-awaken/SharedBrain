@@ -1,16 +1,17 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L0
+Updated: '2026-02-16'
+Layer: L4
 Constraint: MANDATORY
 Delegates: '@Board, @Avatar, @Worker-Antigravity'
 Root: '@Prime (The Human)'
-Type: Knowledge
 ---
+
 # 🏛️ @Prime 公理声明 (PRIME AXIOM) — L0 天道层
 
 ---

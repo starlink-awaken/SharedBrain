@@ -1,18 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L2
 Constraint: REQUIRED
-Type: Knowledge
 ---
 
-
-
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -22,7 +20,6 @@ Doc ≝ {Intent, Structure, Constraints}
 ```
 
 ---
-
 
 # 🏛️ Constitution — 治理索引
 
@@ -46,15 +43,15 @@ Doc ≝ {Intent, Structure, Constraints}
 | 文件                              | 说明                                                | 状态           |
 | :-------------------------------- | :-------------------------------------------------- | :------------- |
 | `Charter.md`                      | 宪法主干 v1.4 — B.D.S.K. 四角色 + 六协议 + 仲裁规则 | Pre-v2，待升级 |
-| `Amendments.md`                   | 修正案历史记录                                      | ✅ ACTIVE       |
-| `Amendment_03_AgentGovernance.md` | Agent 治理框架 — 已生效修正案                       | ✅ ENACTED      |
-| `GOVERNANCE_INDEX.md`             | 本索引文件                                          | ✅ ACTIVE       |
+| `Amendments.md`                   | 修正案历史记录                                      | ✅ ACTIVE      |
+| `Amendment_03_AgentGovernance.md` | Agent 治理框架 — 已生效修正案                       | ✅ ENACTED     |
+| `GOVERNANCE_INDEX.md`             | 本索引文件                                          | ✅ ACTIVE      |
 | `Drafts/`                         | 修正案草稿和流程                                    | 见下表         |
 
 ### Drafts/ 子目录
 
-| 文件                        | 说明                               | 状态       |
-| :-------------------------- | :--------------------------------- | :--------- |
+| 文件                        | 说明                               | 状态        |
+| :-------------------------- | :--------------------------------- | :---------- |
 | `PROCESS.md`                | 修正案 RFC 流程定义                | ✅ ACTIVE   |
 | `Ratification_Checklist.md` | 批准检查清单                       | ✅ ACTIVE   |
 | `Archive/`                  | 已归档的草稿 (Amendment 01, 02 等) | 📦 ARCHIVED |
@@ -90,11 +87,11 @@ DRAFT → RFC (开放讨论) → COMMITTEE_REVIEW → BOARD_REVIEW → APPROVED/
 
 ## 新 Agent 入门
 
-1. 读 [`SOUL.md`](../SOUL.md) — 统一入口
+1. 读 [`SOUL.md`](../../SOUL.md) — 统一入口
 2. 读你的 Worker PROFILE — `Roles/Workers/@Worker-{名字}.md`
 3. 读 `Memories/STATE/pre_genesis_state.md` — 当前状态
 4. 按需读本目录的宪法文件
 
 ---
 
-*索引义务：新增宪法文件或修正案时必须更新本文件。*
+_索引义务：新增宪法文件或修正案时必须更新本文件。_

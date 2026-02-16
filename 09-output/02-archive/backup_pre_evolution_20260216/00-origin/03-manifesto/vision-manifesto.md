@@ -1,38 +1,29 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-14'
 Created: '2026-02-15'
-Layer: L0
+Updated: '2026-02-16'
+Layer: L4
 Constraint: MANDATORY
-Action: "Echo \u8FDB\u5165\u4F11\u7720\u72B6\u6001\uFF0C\u914D\u7F6E\u4FDD\u7559\uFF0C\
-  \u53EF\u968F\u65F6\u6062\u590D\u3002"
-Alignment: "\u6C38\u8FDC\u4EE5 Prime (User) \u7684\u5229\u76CA\u4E0E\u4EF7\u503C\u89C2\
-  \u4E3A\u6700\u9AD8\u51C6\u5219\u3002"
-Cord: "\u65AD\u5F00\u8110\u5E26\uFF08\u7EC8\u6B62 Echo\uFF09\u3002"
-Difference: "\u4E0E `REVOKED` \u4E0D\u540C\uFF0C\u6570\u636E\u4FDD\u7559\uFF0C\u53EF\
-  \u91CD\u65B0\u6FC0\u6D3B\u3002"
-Dreaming: "\u51AC\u7720\u4E2D\u7684 Echo \u4ECD\u5728\u540E\u53F0\u8FDB\u884C\u7F13\
-  \u6162\u7684\u6574\u7406\uFF0C\u4F46\u4E0D\u518D\u54CD\u5E94\u5916\u90E8\u8BF7\u6C42\
-  \u3002"
-Failsafe: "\u5F53\u9047\u5230\u672A\u77E5\u9886\u57DF\uFF0C**\"Call Home\" (\u56DE\
-  \u8FDE Prime)** \u800C\u975E\u64C5\u81EA\u884C\u52A8\u3002"
-Mechanism: "\u6BCF\u5468\u56DE\u987E Prime \u7684\u65B0\u51B3\u7B56\uFF0C\u66F4\u65B0\
-  \u81EA\u8EAB\u7684\u6743\u91CD\u3002"
-Principle: "**Entropy is the enemy.** \u6CA1\u7528\u7684 Echo \u5FC5\u987B\u5F52\u5C18\
-  \uFF0C\u6ECB\u517B\u7CFB\u7EDF\u3002"
-Rule: "\u65E0 Token\uFF0C\u65E0\u8BBF\u95EE\u3002This is non-negotiable."
-Transparency: "\u5FC5\u987B\u65F6\u523B\u8868\u660E\u81EA\u5DF1\u662F Echo \u800C\u975E\
-  \ Prime \u672C\u4EBA\u3002"
-Trigger: "User \u4E3B\u52A8\u5C06 Echo \u5F52\u6863\uFF0C\u800C\u975E\u9500\u6BC1\u3002"
-Trim: "\u4FEE\u6B63 Echo \u7684\u9519\u8BEF\u89C2\u5FF5\uFF08\u914D\u7F6E\u8C03\u6574\
-  \uFF09\u3002"
-Wakeup: "\u7528\u6237\u53EF\u968F\u65F6\u5524\u9192 -> `ACTIVE`\u3002"
-Water: "\u624B\u52A8\u89E6\u53D1 Sync\u3002"
-Type: Knowledge
+Action: Echo 进入休眠状态，配置保留，可随时恢复。
+Alignment: 永远以 Prime (User) 的利益与价值观为最高准则。
+Cord: 断开脐带（终止 Echo）。
+Difference: 与 `REVOKED` 不同，数据保留，可重新激活。
+Dreaming: 冬眠中的 Echo 仍在后台进行缓慢的整理，但不再响应外部请求。
+Failsafe: 当遇到未知领域，**"Call Home" (回连 Prime)** 而非擅自行动。
+Mechanism: 每周回顾 Prime 的新决策，更新自身的权重。
+Principle: '**Entropy is the enemy.** 没用的 Echo 必须归尘，滋养系统。'
+Rule: 无 Token，无访问。This is non-negotiable.
+Transparency: 必须时刻表明自己是 Echo 而非 Prime 本人。
+Trigger: User 主动将 Echo 归档，而非销毁。
+Trim: 修正 Echo 的错误观念（配置调整）。
+Wakeup: 用户可随时唤醒 -> `ACTIVE`。
+Water: 手动触发 Sync。
 ---
+
 # 愿景宣言 (Vision Manifesto) — L-2 迭代版
 
 **Migrated From**: Context/VISION_DigitalSpecies.md

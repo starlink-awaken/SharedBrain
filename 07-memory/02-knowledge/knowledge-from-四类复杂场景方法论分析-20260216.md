@@ -1,3 +1,15 @@
+---
+Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Antigravity'
+Authority: 07-memory/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
+---
+
 # 知识沉淀：四类复杂场景方法论与SharedBrain项目结合点分析
 
 **来源**: ~/.claude/History/research/2026-02-15_complex-scenario-methodology/

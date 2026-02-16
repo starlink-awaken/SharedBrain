@@ -1,7 +1,16 @@
 ---
 Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Claude-Review-20260213'
+Authority: 07-memory/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 Shard: Coding
-Tags: ['code']
+Tags:
+- code
 ---
 
 Distilled from r-1-r-2--worker--claude-review-20260213.md on 2026-02-16 13:09:22.791063

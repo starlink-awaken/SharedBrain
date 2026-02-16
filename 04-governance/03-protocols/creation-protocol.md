@@ -1,9 +1,9 @@
 ---
 Status: ACTIVE
 Version: 1.0
-Owner: '@Worker-Antigravity'
+Owner: "@Worker-Antigravity"
 Authority: 04-governance/INDEX.md
-Updated: '2026-02-15'
+Updated: "2026-02-15"
 SSOT: "\u7981\u6B62\u5B58\u5728\u201C\u5B64\u513F\u6587\u4EF6\u201D\uFF08\u6CA1\u6709\
   \u4EFB\u4F55\u5176\u4ED6\u6587\u4EF6\u5F15\u7528\u5B83\uFF09\u3002"
 Created: 2026-02-15
@@ -11,22 +11,18 @@ Layer: L2
 Constraint: STRICT
 Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
 Creationprotocol ≝ { ... }
 ```
 
-
-
-
-
 ---
-
 
 # 🏗️ 资产创建协议 (Creation Protocol) — L2 治理层
 
-**L1 标准**: [04-governance/02-standards/document-standard.md](04-governance/02-standards/document-standard.md)
+**L1 标准**: [文档标准](../02-standards/document-standard.md)
 
 ---
 
@@ -57,21 +53,25 @@ CreationProtocol : Protocol ⊂ Fabrication
 ## 2. 工程化生命周期 (Creation Lifecycle)
 
 ### 阶段 1：初始化 (Bootstrap) 🟢
+
 - **操作**: 基于 `10-support/03-templates/` 下的模板创建 `.md` 文件。
 - **强制**: 必须填写 Frontmatter 中的 `Status: DRAFT`。
 
 ### 阶段 2：规范化校验 (Sanity Check) 🔴
+
 - **工具**: 运行 `synapse.py validate --file [path]`。
-- **标准**: 
-    - 命名符合 `kebab-case`。
-    - 包含 Layer 0 形式化摘要。
-    - 包含正确层级 (L-1 to L3) 的声明。
+- **标准**:
+  - 命名符合 `kebab-case`。
+  - 包含 Layer 0 形式化摘要。
+  - 包含正确层级 (L-1 to L3) 的声明。
 
 ### 阶段 3：索引注册 (Registration) 🟠
+
 - **操作**: 将新文件路径添加至所在目录的 `_index.md` 或 `INDEX.md` 中。
 - **SSOT**: 禁止存在“孤儿文件”（没有任何其他文件引用它）。
 
 ### 阶段 4：状态晋升 (Promotion) ⚠️
+
 - **转为 ACTIVE**: 逻辑验证完成，且通过 Protocol-T 覆盖度审计。
 - **转为 SEALED**: 仅限 L0 核心规则，需 @Prime 签署。
 
@@ -92,5 +92,5 @@ CreationProtocol : Protocol ⊂ Fabrication
 
 ---
 
-*Last Updated: 2026-02-15 by @Worker-Antigravity*
-*Deducted from L0 FileRule.*
+_Last Updated: 2026-02-15 by @Worker-Antigravity_
+_Deducted from L0 FileRule._

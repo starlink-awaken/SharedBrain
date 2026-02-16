@@ -1,16 +1,17 @@
 ---
-Status: 'APPROVED'
-Version: 1.0
+Type: Architecture (架构整合)
+Status: APPROVED
+Version: '1.0'
 Owner: '@Avatar'
-Authority: '06-context/INDEX.md'
-Updated: '2026-02-15'
+Authority: 06-context/INDEX.md
 Created: '2026-02-15'
-Layer: 'L4'
-Constraint: 'REQUIRED'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
 Author: '@Worker-GLM'
 Sponsor: '@Prime'
-Type: 'Architecture (架构整合)'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

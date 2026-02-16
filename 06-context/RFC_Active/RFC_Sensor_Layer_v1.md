@@ -1,12 +1,16 @@
 ---
 Type: RFC
 Status: DRAFT
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Created: 2026-02-16
-Updated: 2026-02-16
-Layer: L4
+Authority: 06-context/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
 Constraint: PROPOSAL
 ---
+
+> Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 
 # RFC: Argus - Autonomous Knowledge Acquisition Layer (Sensor Layer)
 

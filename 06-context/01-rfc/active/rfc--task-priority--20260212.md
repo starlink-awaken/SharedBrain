@@ -1,20 +1,21 @@
 ---
-Status: 'SUPERSEDED'
-Version: 1.0
+Type: Governance Enhancement (治理增强)
+Status: SUPERSEDED
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '06-context/INDEX.md'
-Updated: '2026-02-15'
+Authority: 06-context/INDEX.md
 Created: '2026-02-15'
-Layer: 'L4'
-Constraint: 'REQUIRED'
-Abbreviation: 'TPA'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+Abbreviation: TPA
 Author: '@Worker-Kiro'
 Date: '2026-02-12'
-Extends: 'GovernanceOps.md §2, SoulInterface.md §3/§10, C-Hive.md §2, DISPATCH.md'
-Priority: 'P1 (High)'
-Superseded By: 'RFC-INTEGRATION-EXECUTION'
-Type: 'Governance Enhancement (治理增强)'
+Extends: GovernanceOps.md §2, SoulInterface.md §3/§10, C-Hive.md §2, DISPATCH.md
+Priority: P1 (High)
+Superseded By: RFC-INTEGRATION-EXECUTION
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

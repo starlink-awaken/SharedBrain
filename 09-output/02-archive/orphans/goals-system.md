@@ -1,14 +1,15 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-14'
 Created: '2026-02-15'
-Layer: L0
+Updated: '2026-02-16'
+Layer: L4
 Constraint: MANDATORY
-Type: Knowledge
 ---
+
 # 目标体系 (Goals) — L-2 迭代版
 
 

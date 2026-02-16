@@ -1,16 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Do: "\u4EE3\u7801\u5B9E\u73B0\uFF0C\u6587\u6863\u64B0\u5199\uFF0C\u6570\u636E\u5904\
-  \u7406\u3002"
-Type: Knowledge
+Do: 代码实现，文档撰写，数据处理。
 ---
+
 # 👷 Worker 角色标准 (Worker Standard)
 
 

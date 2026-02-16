@@ -2,12 +2,21 @@
 import os
 import re
 import yaml
+import logging
+from typing import Dict, List, Optional, Any
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 # Required keys for the new metadata standard
-REQUIRED_KEYS = ["Status", "Version", "Owner", "Authority"]
+REQUIRED_KEYS: List[str] = ["Status", "Version", "Owner", "Authority"]
 
 # Default values if keys cannot be inferred
-DEFAULTS = {
+DEFAULTS: Dict[str, str] = {
     "Status": "ACTIVE",
     "Version": "1.0",
     "Owner": "@Avatar",
@@ -15,7 +24,7 @@ DEFAULTS = {
 }
 
 # Authority Inference Map based on directory
-AUTHORITY_MAP = {
+AUTHORITY_MAP: Dict[str, str] = {
     "01-philosophy": "@Prime",
     "02-heaven": "01-philosophy/01-constitution/philosophy-constitution.md",
     "03-vision": "02-heaven/INDEX.md",
@@ -28,8 +37,15 @@ AUTHORITY_MAP = {
     "10-support": "04-governance/INDEX.md",
 }
 
-def infer_owner(filepath):
-    """Infers owner based on path and filename."""
+def infer_owner(filepath: str) -> str:
+    """Infers owner based on path and filename.
+    
+    Args:
+        filepath: Path to the file
+        
+    Returns:
+        Inferred owner string (e.g., '@Prime', '@Board')
+    """
     if "@worker-" in filepath.lower():
         match = re.search(r'@worker-([a-z0-9-]+)', filepath.lower())
         if match:
@@ -40,16 +56,44 @@ def infer_owner(filepath):
         return "@Prime"
     return "@Avatar"
 
-def infer_authority(filepath):
-    """Infers authority based on path."""
+def infer_authority(filepath: str) -> str:
+    """Infers authority based on path.
+    
+    Args:
+        filepath: Path to the file
+        
+    Returns:
+        Inferred authority reference path
+    """
     for path_prefix, authority in AUTHORITY_MAP.items():
         if filepath.startswith(path_prefix):
             return authority
     return DEFAULTS["Authority"]
 
-def process_file(filepath):
-    with open(filepath, 'r', encoding='utf-8') as f:
-        content = f.read()
+def process_file(filepath: str) -> None:
+    """Process a file to fix metadata.
+    
+    Args:
+        filepath: Path to the file to process
+        
+    Returns:
+        None
+    """
+    try:
+        with open(filepath, 'r', encoding='utf-8') as f:
+            content = f.read()
+    except FileNotFoundError:
+        logger.error(f"File not found: {filepath}")
+        return
+    except PermissionError:
+        logger.error(f"Permission denied reading: {filepath}")
+        return
+    except UnicodeDecodeError as e:
+        logger.error(f"Encoding error in {filepath}: {e}")
+        return
+    except Exception as e:
+        logger.error(f"Unexpected error reading {filepath}: {e}")
+        return
 
     # 1. Extract existing Frontmatter
     frontmatter = {}
@@ -65,9 +109,9 @@ def process_file(filepath):
         fm_text_fixed = re.sub(r':\s*(@[a-zA-Z0-9-]+)\s*$', r': "\1"', fm_text, flags=re.MULTILINE)
         try:
             frontmatter = yaml.safe_load(fm_text_fixed) or {}
-        except Exception as e:
+        except yaml.YAMLError as e:
             # Fallback for very broken YAML: try regex extraction
-            print(f"  ⚠️ YAML parse failed for {filepath}, falling back to regex.")
+            logger.warning(f"YAML parse failed for {filepath}: {e}. Falling back to regex.")
             fallback_meta = {}
             for line in fm_text.split('\n'):
                 m = re.match(r'^\s*([a-zA-Z0-9_-]+)\s*:\s*(.*)', line)

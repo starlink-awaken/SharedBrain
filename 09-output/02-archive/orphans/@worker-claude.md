@@ -1,16 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Do: "\u67B6\u6784\u63A8\u6F14\uFF0CL-1/L-2 \u91CD\u6784\uFF0C\u590D\u6742\u903B\u8F91\
-  \u5206\u6790\u3002"
-Type: Knowledge
+Do: 架构推演，L-1/L-2 重构，复杂逻辑分析。
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

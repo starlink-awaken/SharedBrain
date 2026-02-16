@@ -1,16 +1,15 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 01-philosophy/INDEX.md
-Priority: "\u957F\u671F\u7814\u7A76"
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L-1
 Constraint: AXIOM-LOCKED
-Type: Knowledge
+Priority: 长期研究
 ---
-
-
 
 ---
 

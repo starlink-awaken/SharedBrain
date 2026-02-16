@@ -1,20 +1,21 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-Archiving: "\u5F52\u6863\u65E7\u8BB0\u5FC6\u3002"
-Metadata: "\u9644\u52A0\u65F6\u95F4\u6233\u3001\u6765\u6E90\u3001\u6807\u7B7E\u3002"
-Pruning: "\u6E05\u7406\u65E0\u6548\u8BB0\u5FC6\u3002"
-Summarization: "\u751F\u6210\u6458\u8981\u3002"
-w_bm25: "\u5173\u952E\u8BCD\u6743\u91CD (\u9ED8\u8BA4 0.3)"
-w_vec: "\u5411\u91CF\u6743\u91CD (\u9ED8\u8BA4 0.7)"
-Type: Knowledge
+Archiving: 归档旧记忆。
+Metadata: 附加时间戳、来源、标签。
+Pruning: 清理无效记忆。
+Summarization: 生成摘要。
+w_bm25: 关键词权重 (默认 0.3)
+w_vec: 向量权重 (默认 0.7)
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

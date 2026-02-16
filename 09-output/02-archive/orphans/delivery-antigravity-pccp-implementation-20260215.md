@@ -1,20 +1,21 @@
 ---
-Status: 'DELIVERED'
-Version: 1.0
+Type: Delivery
+Status: DELIVERED
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '09-output/INDEX.md'
-Updated: '2026-02-15'
+Authority: 09-output/INDEX.md
 Created: '2026-02-15'
-Layer: 'L3'
-Constraint: 'REQUIRED'
-Architecture: '明确了 "执行上下文" (Git Hooks / Agent Hooks)，移除了对常驻守护进程的依赖 (M-1 条件满足)。'
-Context: 'RFC-PCCP-20260215'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
+Architecture: 明确了 "执行上下文" (Git Hooks / Agent Hooks)，移除了对常驻守护进程的依赖 (M-1 条件满足)。
+Context: RFC-PCCP-20260215
 Date: '2026-02-15'
-Logic: '引入 `significance_threshold` 概念，避免微小变更触发流程。'
+Logic: 引入 `significance_threshold` 概念，避免微小变更触发流程。
 RFC: '`06-context/01-rfc/active/rfc--post-change-closure-protocol--20260215.md`'
-Task: 'Implement PCCP RFC (Phase 1-3)'
-Type: 'Delivery'
+Task: Implement PCCP RFC (Phase 1-3)
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

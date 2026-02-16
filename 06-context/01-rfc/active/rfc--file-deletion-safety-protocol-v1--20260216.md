@@ -1,34 +1,18 @@
 ---
 Type: RFC
 Status: REVISION
-Version: 1.1
-ID: RFC-20260216-DEL-SAFE
-Owner: @Worker-Droid
-Created: 2026-02-16
-Updated: 2026-02-16
-Layer: L2
-Constraint: REQUIRED
+Version: '1.1'
+Owner: '@Worker-Droid'
 Authority: 06-context/01-rfc/README.md
-Enforced by: @GM (Patrol), @Keeper (审批)
-Maintained by: @Worker-Droid (提案者)
-Related:
-  - retro--droid-file-deletion-violation--20260216.md
-  - rfc--file-protection-system--20260215.md
-  - rfc--pre-execution-checklist-protocol-v1--20260216.md
-Meta-Mechanisms:
-  - EGMP (Evolution Governance Meta-Protocol)
-  - SystemLayering (保护环模型)
-  - ArchitectureRule (层级依赖)
-  - SoulInterface (角色权限)
-  - DocumentStandard (文档规范)
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+ID: RFC-20260216-DEL-SAFE
+Related: ''
+Meta-Mechanisms: ''
 LTP-Check: PASSED
-Review:
-  - Reviewer: @Worker-Codex
-  - Score: 90/100
-  - Status: APPROVED WITH SUGGESTIONS
-  - Suggestions:
-    - Ring -1定义需明确
-    - ISC验收标准建议添加量化指标
+Review: ''
 ---
 
 # RFC: 文件删除安全协议 (File Deletion Safety Protocol)

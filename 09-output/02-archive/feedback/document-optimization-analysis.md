@@ -1,16 +1,17 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Updated: YYYY-MM-DD
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
 Agent: '@Worker-OpenCode'
 Date: '2026-02-15'
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

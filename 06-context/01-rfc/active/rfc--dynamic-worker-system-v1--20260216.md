@@ -1,15 +1,17 @@
 ---
-Status: APPROVED
-Version: 1.1
 Type: RFC
+Status: APPROVED
+Version: '1.1'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Approved: '2026-02-16'
-Layer: L2
+Layer: L3
 Constraint: STRATEGIC
+Approved: '2026-02-16'
 ---
+
+> Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 
 ## 版本历史
 

@@ -1,24 +1,23 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-14'
 Created: '2026-02-15'
-Layer: L1
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-Derivation: "`verification/_l2-derivation.md` \u2014 L-2 \u4E94\u6B65\u751F\u6210\u6CD5\
-  \u63A8\u6F14\u8BC1\u660E"
-FLEXIBLE: "\u53EF\u7075\u6D3B\u9009\u62E9"
-FORBIDDEN: "\u7EDD\u5BF9\u7981\u6B62"
-MANDATORY: "\u5B8C\u5168\u4E0D\u53EF\u8FDD\u53CD"
-OPTIONAL: "\u6309\u9700\u9009\u62E9"
-REQUIRED: "\u6309\u8981\u6C42\u6267\u884C"
-STRICT: "\u5FC5\u987B\u9075\u5B88\uFF0C\u53EF\u7533\u8BF7\u8C41\u514D"
-Structure: "\u4E09\u5143\u76EE\u5F55 = dimensions/ + infrastructure/ + verification/\
-  \ (\u6620\u5C04 L-2)"
-Type: Knowledge
+Derivation: '`verification/_l2-derivation.md` — L-2 五步生成法推演证明'
+FLEXIBLE: 可灵活选择
+FORBIDDEN: 绝对禁止
+MANDATORY: 完全不可违反
+OPTIONAL: 按需选择
+REQUIRED: 按要求执行
+STRICT: 必须遵守，可申请豁免
+Structure: 三元目录 = dimensions/ + infrastructure/ + verification/ (映射 L-2)
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

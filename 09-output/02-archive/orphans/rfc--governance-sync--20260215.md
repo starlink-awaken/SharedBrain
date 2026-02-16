@@ -1,18 +1,23 @@
 ---
-Status: 'SUPERSEDED'
-Version: 1.1
+Type: RFC
+Status: SUPERSEDED
+Version: '1.1'
 Owner: '@Worker-GLM'
-Authority: '09-output/INDEX.md'
-Updated: '2026-02-15'
+Authority: 09-output/INDEX.md
 Created: '2026-02-15'
-Layer: ['L2', 'L4']
-Constraint: 'REQUIRED'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 Author: '@Worker-GLM'
 Sponsor: '@Prime'
-Superseded By: 'RFC-INTEGRATION-GOVERNANCE'
-Tags: ['governance', 'sync', 'ucf', 'protocol-t']
-Type: 'RFC'
+Superseded By: RFC-INTEGRATION-GOVERNANCE
+Tags:
+- governance
+- sync
+- ucf
+- protocol-t
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

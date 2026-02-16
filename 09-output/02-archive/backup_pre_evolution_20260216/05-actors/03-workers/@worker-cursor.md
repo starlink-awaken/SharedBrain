@@ -1,16 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Do: "\u7F16\u5199\u4EE3\u7801\uFF0C\u5355\u5143\u6D4B\u8BD5\uFF0C\u91CD\u6784\u4F18\
-  \u5316\u3002"
-Type: Knowledge
+Do: 编写代码，单元测试，重构优化。
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

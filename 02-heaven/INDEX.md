@@ -2,13 +2,13 @@
 Type: Index
 Status: ACTIVE
 Version: 4.0 (Ten-Pillar Compliant)
-Created: 2026-02-14
-Updated: 2026-02-15
-Author: @Worker-Antigravity
-Owner: @Prime
+Owner: '@Prime'
 Authority: L-1 Philosophy Constitution v3.0
-Layer: L0 天道层 (Axiom Layer)
+Created: '2026-02-14'
+Updated: '2026-02-16'
+Layer: L0
 Constraint: 🔴 MANDATORY
+Author: '@Worker-Antigravity'
 ---
 
 # ⚡ L0 天道层索引 (Heaven Layer Index)

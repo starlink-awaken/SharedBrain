@@ -1,18 +1,19 @@
 ---
+Type: Knowledge
 Status: REVIEWED
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Codex'
 Authority: 06-context/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
 Date: '2026-02-15'
 Reviewer: '@Worker-Antigravity'
 Target: rfc--file-protection-system--20260215.md
 Verdict: APPROVED_WITH_SUGGESTIONS
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

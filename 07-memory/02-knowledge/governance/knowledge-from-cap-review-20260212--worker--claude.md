@@ -1,7 +1,16 @@
 ---
 Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Claude'
+Authority: 07-memory/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 Shard: Governance
-Tags: ['governance']
+Tags:
+- governance
 ---
 
 Distilled from cap-review-20260212--worker--claude.md on 2026-02-16 13:09:22.813501

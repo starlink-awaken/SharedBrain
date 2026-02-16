@@ -1,18 +1,19 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
 Date: '2026-02-15'
 RFC: '[rfc--ten-pillar-placement--20260215.md](./rfc--ten-pillar-placement--20260215.md)'
 Reviewer: '@Worker-Antigravity'
 Verdict: '**APPROVE_WITH_MANDATORY_CONDITIONS**'
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

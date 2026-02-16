@@ -1,18 +1,19 @@
 ---
+Type: Knowledge
 Status: REVIEWING
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Codex'
 Authority: 06-context/INDEX.md
-Updated: '2026-02-16'
 Created: '2026-02-16'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
 Date: '2026-02-16'
 Reviewer: '@Worker-Codex'
 Target: rfc--audit-framework--20260216.md
 Verdict: PENDING
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

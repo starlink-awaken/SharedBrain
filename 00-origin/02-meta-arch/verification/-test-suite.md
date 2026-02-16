@@ -1,13 +1,15 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 00-origin/INDEX.md
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L-2
 Constraint: GENESIS-LOCKED
-Type: Knowledge
 ---
+
 # L-2 元元元框架测试套件
 
 ## Meta-Meta-Meta Framework Test Suite

@@ -1,26 +1,20 @@
 ---
 Type: RFC
 Status: DRAFT
-Version: 1.0
-ID: RFC-20260216-EXEC-DASHBOARD
-Owner: @Worker-Droid
-Created: 2026-02-16
-Updated: 2026-02-16
+Version: '1.0'
+Owner: '@Worker-Droid'
+Authority: 06-context/01-rfc/README.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
-Authority: 06-context/01-rfc/README.md
-Enforced by: @GM (Patrol), @Keeper (审计)
-Maintained by: @Worker-Droid (提案者)
-Related:
-  - rfc--pre-execution-checklist-protocol-v1--20260216.md
-  - rfc--file-deletion-safety-protocol-v1--20260216.md
-  - rfc--audit-framework--20260216.md
-Meta-Mechanisms:
-  - SIGMA (M6 Observability)
-  - SystemLayering (保护环模型)
-  - SoulInterface (角色权限)
+ID: RFC-20260216-EXEC-DASHBOARD
+Related: ''
+Meta-Mechanisms: ''
 LTP-Check: PASSED (简化版)
 ---
+
+> Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 
 # RFC: 操作检查执行率仪表盘 (Pre-Execution Dashboard Protocol)
 

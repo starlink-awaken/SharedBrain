@@ -1,14 +1,23 @@
 ---
 Type: RFC
 Status: DRAFT
+Version: '1.0'
 Owner: '@Scribe'
-Created: 2026-02-16
-Updated: 2026-02-16
-Tags: [observability, monitoring, logging, L4-infrastructure, priority-P1]
 Authority: 04-governance/03-protocols/RFC.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
 Layer: L2
 Constraint: RECOMMENDED
+Tags:
+- observability
+- monitoring
+- logging
+- L4-infrastructure
+- priority-P1
 ---
+
+> Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -16,11 +25,9 @@ Rfcobservabilityv120260216 ≝ { ... }
 ```
 
 
-
 # RFC: System Observability & Monitoring Framework v1.0
 
-**Authors**: @Worker-Antigravity, @Scribe  
-**Status**: DRAFT (Awaiting Board Review)  
+
 **Target Layer**: L4 (基础设施层)  
 **Impact**: 🟠 MEDIUM  
 **Depends On**: RFC_AGENT_PROTOCOL_v1

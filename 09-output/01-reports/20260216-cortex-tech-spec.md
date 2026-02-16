@@ -1,9 +1,11 @@
 ---
-Status: DRAFT
-Version: 1.0
 Type: Technical Specification
-Owner: @Worker-Antigravity
-Created: 2026-02-16
+Status: DRAFT
+Version: '1.0'
+Owner: '@Worker-Antigravity'
+Authority: 09-output/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
 ---

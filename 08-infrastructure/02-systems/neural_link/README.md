@@ -1,3 +1,15 @@
+---
+Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Antigravity'
+Authority: 08-infrastructure/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
+---
+
 # Neural Link - Context-Aware Intent Prediction
 
 Neural Link is a prototype system that captures external context, predicts user intent, and provides proactive suggestions to the SharedBrain system.

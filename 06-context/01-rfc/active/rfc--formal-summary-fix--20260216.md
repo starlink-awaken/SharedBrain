@@ -1,24 +1,27 @@
 ---
 Type: RFC
 Status: DRAFT
+Version: '1.0'
 Owner: '@Worker-Kiro'
-Created: 2026-02-16
-Updated: 2026-02-16
-Tags: [formal-summary, audit, remediation, priority-P1]
 Authority: 04-governance/03-protocols/rfc-protocol.md
-Layer: L2
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
 Constraint: RECOMMENDED
+Tags:
+- formal-summary
+- audit
+- remediation
+- priority-P1
 ---
+
+> Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 
 # RFC: 形式化摘要规范化修复提案 v1.0
 
-**Authors**: @Worker-Kiro
-**Status**: DRAFT
-**Status**: P7-IMPLEMENTATION
-**Status**: COMPLETED
+
 **Target Layer**: L2 (治理层)
-**Impact**: 🟡 MEDIUM
-**Scope**: 00-origin ~ 10-support
+
 
 ---
 

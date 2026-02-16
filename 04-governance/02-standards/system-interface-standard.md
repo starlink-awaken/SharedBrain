@@ -1,13 +1,17 @@
 ---
-Status: DRAFT
-Version: 1.0
-Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/INDEX.md
-Created: 2026-02-16
-Layer: L1
-Constraint: STRATEGIC
 Type: Standard
+Status: DRAFT
+Version: '1.0'
+Owner: '@Worker-Antigravity'
+Authority: 04-governance/02-standards/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L2
+Constraint: STRATEGIC
 ---
+
+> Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+
 ## 0. 形式化摘要 ≝
 
 ```

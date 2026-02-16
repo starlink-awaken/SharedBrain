@@ -1,13 +1,15 @@
 ---
+Type: Knowledge
 Status: DRAFT
-Version: 0.1
+Version: '0.1'
 Owner: '@GM'
 Authority: 02-heaven/03-constraint/meta-rules.md
-Created: 2026-02-14
+Created: '2026-02-14'
+Updated: '2026-02-16'
 Layer: L0
 Constraint: SEALED
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

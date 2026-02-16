@@ -1,16 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-14'
 Created: '2026-02-15'
-Layer: L1
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-Source: "\u501F\u9274 Antonio Gulli 21\u79CD\u667A\u80FD\u4F53\u8BBE\u8BA1\u6A21\u5F0F\
-  \ + 5\u79CD\u7ECF\u5178\u67B6\u6784\u6A21\u5F0F + Google Cloud"
-Type: Knowledge
+Source: 借鉴 Antonio Gulli 21种智能体设计模式 + 5种经典架构模式 + Google Cloud
 ---
+
 # Theory/Pattern/agent.md
 # 智能体设计模式 (Agent Design Patterns)
 

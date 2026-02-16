@@ -1,15 +1,16 @@
 ---
+Type: Knowledge
 Status: SUPERSEDED
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
 Superseded By: RFC-INTEGRATION-GOVERNANCE
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

@@ -1,15 +1,16 @@
 ---
-Status: 'DRAFT'
-Version: 1.0
+Type: Analysis (系统分析)
+Status: DRAFT
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '09-output/INDEX.md'
-Updated: '2026-02-15'
+Authority: 09-output/INDEX.md
 Created: '2026-02-15'
-Layer: 'L3 (Context)'
-Constraint: 'REQUIRED'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 Author: '@Worker-Antigravity'
-Type: 'Analysis (系统分析)'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

@@ -1,16 +1,17 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-PARL: "\u5E76\u884C Agent \u5F3A\u5316\u5B66\u4E60\u6846\u67B6"
+PARL: 并行 Agent 强化学习框架
 Tier: 2
-Type: Knowledge
 ---
+
 ## 形式化摘要 ≝
 
 ```

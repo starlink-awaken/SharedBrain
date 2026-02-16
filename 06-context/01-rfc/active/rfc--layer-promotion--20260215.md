@@ -1,20 +1,23 @@
 ---
-Status: 'SUPERSEDED'
-Version: 1.0
+Type: RFC
+Status: SUPERSEDED
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '06-context/INDEX.md'
-Updated: '2026-02-15'
+Authority: 06-context/INDEX.md
 Created: '2026-02-15'
-Layer: 'L4'
-Constraint: 'REQUIRED'
-Promoted-From: 'synapse://07-memory/01-feedback/xxx.md'
-Promotion-Type: 'M-Extract | P-Promote | S-Promote | L-Promote'
-Protocol: 'LPP (Layer Promotion Protocol)'
-Rationale: [归纳理由]
-Source-Protection: [脱敏处理说明]
-Superseded By: 'RFC-INTEGRATION-EXECUTION'
-Type: 'RFC'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+Promoted-From: synapse://07-memory/01-feedback/xxx.md
+Promotion-Type: M-Extract | P-Promote | S-Promote | L-Promote
+Protocol: LPP (Layer Promotion Protocol)
+Rationale:
+- 归纳理由
+Source-Protection:
+- 脱敏处理说明
+Superseded By: RFC-INTEGRATION-EXECUTION
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

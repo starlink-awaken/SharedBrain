@@ -1,26 +1,26 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
-Archival: "*   \u79FB\u52A8\u81F3 `archive/` \u76EE\u5F55\u3002"
-Completion: "*   \u4EA4\u4ED8\u6240\u6709 Deliverables\u3002"
+Archival: '*   移动至 `archive/` 目录。'
+Completion: '*   交付所有 Deliverables。'
 Dependencies:
 - Link to other projects
-Execution: "*   Worker \u5728 Session \u4E2D\u5F15\u7528 Project Context\u3002"
-Initiation: "*   \u57FA\u4E8E RFC \u6216\u660E\u786E\u6307\u4EE4\u521B\u5EFA\u9879\
-  \u76EE\u76EE\u5F55\u3002"
+Execution: '*   Worker 在 Session 中引用 Project Context。'
+Initiation: '*   基于 RFC 或明确指令创建项目目录。'
 RFC: '[Link to RFC] (Optional)'
 Reference:
 - Link to relevant L0-L2 files
 Target:
 - YYYY-MM-DD
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

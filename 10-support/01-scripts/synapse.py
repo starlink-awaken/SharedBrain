@@ -20,11 +20,15 @@ import os
 import re
 import sys
 import json
+import yaml
 import hashlib
 import argparse
 from pathlib import Path
 from collections import defaultdict
 from datetime import datetime, timezone, timedelta
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from functools import lru_cache
+import logging
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -95,50 +99,64 @@ IGNORED_DIRS = {
 
 def parse_layermap():
     """Parse .layermap.yaml to build file-path → layer mapping.
-    Uses simple regex parsing to avoid PyYAML dependency."""
+    
+    Returns:
+        dict: Mapping from glob pattern to layer name (e.g., {"00-origin/**": "L-2"})
+    """
     layer_map = {}  # glob_pattern -> layer_name
     if not LAYERMAP_FILE.exists():
         return {}
 
-    content = LAYERMAP_FILE.read_text(encoding="utf-8")
+    try:
+        with open(LAYERMAP_FILE, 'r', encoding='utf-8') as f:
+            data = yaml.safe_load(f)
+        
+        if not data or 'layer_mapping' not in data:
+            return {}
+        
+        # Extract layer_mapping section
+        layer_mapping = data['layer_mapping']
+        
+        # Build the layer_map dictionary
+        for layer, patterns in layer_mapping.items():
+            if patterns:  # patterns should be a list
+                for pattern in patterns:
+                    layer_map[pattern] = layer
+        
+        return layer_map
+        
+    except yaml.YAMLError as e:
+        print(f"{C_RED}Error parsing .layermap.yaml: {e}{C_RESET}")
+        return {}
+    except Exception as e:
+        print(f"{C_RED}Unexpected error reading .layermap.yaml: {e}{C_RESET}")
+        return {}
 
-    current_layer = None
-    in_layer_mapping = False
-    in_exceptions = False
 
-    for line in content.split("\n"):
-        stripped = line.strip()
-
-        # Detect section
-        if stripped == "layer_mapping:":
-            in_layer_mapping = True
-            in_exceptions = False
-            continue
-        if stripped == "exceptions:":
-            in_layer_mapping = False
-            in_exceptions = True
-            continue
-
-        if not in_layer_mapping:
-            continue
-
-        # Detect layer key (e.g., "L-2":|L0:|L1:)
-        layer_match = re.match(r'^  "?(L-?\d+)"?\s*:', line)
-        if layer_match:
-            current_layer = layer_match.group(1)
-            continue
-
-        # Detect glob pattern (e.g., - "00-origin/**")
-        pattern_match = re.match(r'^\s+-\s+"([^"]+)"', line)
-        if pattern_match and current_layer:
-            pattern = pattern_match.group(1)
-            layer_map[pattern] = current_layer
-
-    return layer_map
+# Global cache for layer map tuple conversion
+_layer_map_tuple_cache = {}
 
 
 def resolve_layer(rel_path: str, layer_map: dict) -> str:
-    """Resolve a relative file path to its layer using the layer map."""
+    """Resolve a relative file path to its layer using the layer map.
+    
+    This function is wrapped with caching via _resolve_layer_cached for performance.
+    """
+    # Use object id as cache key (each layer_map dict has unique id)
+    layer_map_id = id(layer_map)
+    
+    if layer_map_id not in _layer_map_tuple_cache:
+        _layer_map_tuple_cache[layer_map_id] = tuple(sorted(layer_map.items()))
+    
+    layer_map_tuple = _layer_map_tuple_cache[layer_map_id]
+    return _resolve_layer_cached(rel_path, layer_map_tuple)
+
+
+@lru_cache(maxsize=2048)  # Increased from 512 to handle large file counts
+def _resolve_layer_cached(rel_path: str, layer_map_tuple: tuple) -> str:
+    """Cached implementation of layer resolution."""
+    layer_map = dict(layer_map_tuple)
+    
     # 1. Exact match
     if rel_path in layer_map:
         return layer_map[rel_path]
@@ -215,167 +233,166 @@ def classify_node_type(rel_path: str, layer: str) -> str:
     return "document"
 
 
-def scan_all_files(files: list, layer_map: dict) -> dict:
-    """Scan all files and build the complete graph data structure."""
-    nodes = {}
-    edges = []
-    anchors = {}  # anchor_id -> rel_path
-    broken_links = []
-    warnings = []
+def _process_single_file(filepath: Path, layer_map: dict) -> dict:
+    """Process a single file and extract its graph data.
+    
+    Returns:
+        dict with keys: node, edges, anchors_dict, broken_links, warnings
+    """
+    rel_path = str(filepath.relative_to(ROOT_DIR))
+    result = {
+        "node": None,
+        "edges": [],
+        "anchors_dict": {},
+        "broken_links": [],
+        "warnings": [],
+    }
 
-    for filepath in files:
-        rel_path = str(filepath.relative_to(ROOT_DIR))
+    try:
+        content = filepath.read_text(encoding="utf-8")
+    except Exception as e:
+        result["warnings"].append(f"Cannot read {rel_path}: {e}")
+        return result
 
-        try:
-            content = filepath.read_text(encoding="utf-8")
-        except Exception as e:
-            warnings.append(f"Cannot read {rel_path}: {e}")
+    # Strip code blocks to avoid false positives
+    content_clean = CODE_BLOCK_REGEX.sub("", content)
+
+    # Extract metadata
+    layer = resolve_layer(rel_path, layer_map)
+    title = extract_title(content)
+    node_type = classify_node_type(rel_path, layer)
+
+    # Find anchors
+    file_anchors = []
+    for match in ANCHOR_REGEX.finditer(content_clean):
+        anchor_id = match.group(1)
+        result["anchors_dict"][anchor_id] = rel_path
+        file_anchors.append(anchor_id)
+
+    # Find links
+    file_out_links = []
+    for match in LINK_REGEX.finditer(content_clean):
+        link_text = match.group(1)
+        link_target = match.group(2)
+
+        # Skip external links
+        if link_target.startswith(("http://", "https://", "mailto:")):
             continue
 
-        # Strip code blocks to avoid false positives
-        content_clean = CODE_BLOCK_REGEX.sub("", content)
+        # Skip template/example links (ending with ... or containing ellipsis)
+        if "..." in link_target or link_target.endswith("…"):
+            continue
 
-        # Extract metadata
-        layer = resolve_layer(rel_path, layer_map)
-        title = extract_title(content)
-        node_type = classify_node_type(rel_path, layer)
+        # Skip file:/// local links (should be fixed, but don't count as broken)
+        if link_target.startswith("file:///"):
+            continue
 
-        # Find anchors
-        file_anchors = []
-        for match in ANCHOR_REGEX.finditer(content_clean):
-            anchor_id = match.group(1)
-            if anchor_id in anchors:
-                warnings.append(
-                    f"Duplicate anchor '{anchor_id}' in {rel_path} "
-                    f"(first seen in {anchors[anchor_id]})"
-                )
-            anchors[anchor_id] = rel_path
-            file_anchors.append(anchor_id)
+        # Skip URL placeholder
+        if link_target == "URL":
+            continue
 
-        # Find links
-        file_out_links = []
-        for match in LINK_REGEX.finditer(content_clean):
-            link_text = match.group(1)
-            link_target = match.group(2)
+        # Parse target
+        if "#" in link_target:
+            path_part, anchor_part = link_target.split("#", 1)
+        else:
+            path_part, anchor_part = link_target, None
 
-            # Skip external links
-            if link_target.startswith(("http://", "https://", "mailto:")):
-                continue
+        # Skip pure anchors (same-file)
+        if not path_part:
+            continue
 
-            # Skip template/example links (ending with ... or containing ellipsis)
-            if "..." in link_target or link_target.endswith("…"):
-                continue
+        # Resolve path
+        if path_part.startswith("/"):
+            resolved = ROOT_DIR / path_part.lstrip("/")
+        else:
+            resolved = (filepath.parent / path_part).resolve()
 
-            # Skip file:/// local links (should be fixed, but don't count as broken)
-            if link_target.startswith("file:///"):
-                continue
+        try:
+            target_rel = str(resolved.relative_to(ROOT_DIR))
+        except ValueError:
+            target_rel = str(resolved)
 
-            # Skip URL placeholder
-            if link_target == "URL":
-                continue
+        # Normalize path separators
+        target_rel = target_rel.replace("\\", "/")
 
-            # Parse target
-            if "#" in link_target:
-                path_part, anchor_part = link_target.split("#", 1)
-            else:
-                path_part, anchor_part = link_target, None
-
-            # Skip pure anchors (same-file)
-            if not path_part:
-                continue
-
-            # Resolve path
-            if path_part.startswith("/"):
-                resolved = ROOT_DIR / path_part.lstrip("/")
-            else:
-                resolved = (filepath.parent / path_part).resolve()
-
-            try:
-                target_rel = str(resolved.relative_to(ROOT_DIR))
-            except ValueError:
-                target_rel = str(resolved)
-
-            # Normalize path separators
-            target_rel = target_rel.replace("\\", "/")
-
-            # Check existence
-            target_exists = resolved.exists()
-            if not target_exists:
-                broken_links.append(
-                    {
-                        "source": rel_path,
-                        "target": target_rel,
-                        "raw": link_target,
-                        "link_text": link_text,
-                    }
-                )
-                continue
-
-            # Determine edge type
-            target_layer = resolve_layer(target_rel, layer_map)
-            edge_type = classify_edge_type(layer, target_layer, link_text)
-
-            # Determine weight
-            weight = calculate_edge_weight(layer, target_layer, edge_type)
-
-            edges.append(
+        # Check existence
+        target_exists = resolved.exists()
+        if not target_exists:
+            result["broken_links"].append(
                 {
                     "source": rel_path,
                     "target": target_rel,
-                    "type": edge_type,
-                    "anchor": anchor_part,
-                    "weight": weight,
-                    "layer_flow": f"{layer}→{target_layer}",
-                    "link_text": link_text[:60],
+                    "raw": link_target,
+                    "link_text": link_text,
                 }
             )
-            file_out_links.append(target_rel)
+            continue
 
-        # Find backtick path references (implicit links)
-        # These are common in SharedBrain: `path/to/file.md`
-        seen_targets = set(file_out_links)  # Avoid duplicates with explicit links
-        for match in BACKTICK_PATH_REGEX.finditer(content_clean):
-            bt_path = match.group(2)  # Group 2 is path without ./
+        # Determine edge type
+        target_layer = resolve_layer(target_rel, layer_map)
+        edge_type = classify_edge_type(layer, target_layer, link_text)
 
-            # Resolve relative to root (backtick paths are typically root-relative)
-            resolved = ROOT_DIR / bt_path
-            if not resolved.exists():
-                # Try relative to file
-                resolved = (filepath.parent / bt_path).resolve()
+        # Determine weight
+        weight = calculate_edge_weight(layer, target_layer, edge_type)
 
-            if not resolved.exists():
-                continue  # Skip non-existent (don't count as broken - may be examples)
+        result["edges"].append(
+            {
+                "source": rel_path,
+                "target": target_rel,
+                "type": edge_type,
+                "anchor": anchor_part,
+                "weight": weight,
+                "layer_flow": f"{layer}→{target_layer}",
+                "link_text": link_text[:60],
+            }
+        )
+        file_out_links.append(target_rel)
 
-            try:
-                target_rel_bt = str(resolved.relative_to(ROOT_DIR))
-            except ValueError:
-                continue
+    # Find backtick path references (implicit links)
+    seen_targets = set(file_out_links)
+    for match in BACKTICK_PATH_REGEX.finditer(content_clean):
+        bt_path = match.group(2)
 
-            target_rel_bt = target_rel_bt.replace("\\", "/")
+        # Resolve relative to root
+        resolved = ROOT_DIR / bt_path
+        if not resolved.exists():
+            resolved = (filepath.parent / bt_path).resolve()
 
-            if target_rel_bt in seen_targets:
-                continue
-            seen_targets.add(target_rel_bt)
+        if not resolved.exists():
+            continue
 
-            target_layer = resolve_layer(target_rel_bt, layer_map)
-            edge_type = "implicit"  # Backtick references are implicit links
-            weight = calculate_edge_weight(layer, target_layer, edge_type)
+        try:
+            target_rel_bt = str(resolved.relative_to(ROOT_DIR))
+        except ValueError:
+            continue
 
-            edges.append(
-                {
-                    "source": rel_path,
-                    "target": target_rel_bt,
-                    "type": edge_type,
-                    "anchor": None,
-                    "weight": weight,
-                    "layer_flow": f"{layer}→{target_layer}",
-                    "link_text": f"`{bt_path}`",
-                }
-            )
-            file_out_links.append(target_rel_bt)
+        target_rel_bt = target_rel_bt.replace("\\", "/")
 
-        # Build node
-        nodes[rel_path] = {
+        if target_rel_bt in seen_targets:
+            continue
+        seen_targets.add(target_rel_bt)
+
+        target_layer = resolve_layer(target_rel_bt, layer_map)
+        edge_type = "implicit"
+        weight = calculate_edge_weight(layer, target_layer, edge_type)
+
+        result["edges"].append(
+            {
+                "source": rel_path,
+                "target": target_rel_bt,
+                "type": edge_type,
+                "anchor": None,
+                "weight": weight,
+                "layer_flow": f"{layer}→{target_layer}",
+                "link_text": f"`{bt_path}`",
+            }
+        )
+        file_out_links.append(target_rel_bt)
+
+    # Build node
+    result["node"] = {
+        "rel_path": rel_path,
+        "data": {
             "layer": layer,
             "type": node_type,
             "title": title,
@@ -383,6 +400,107 @@ def scan_all_files(files: list, layer_map: dict) -> dict:
             "anchors": file_anchors,
             "out_links": file_out_links,
         }
+    }
+
+    return result
+
+
+def scan_all_files(files: list, layer_map: dict, parallel: bool = False, max_workers: int = 4) -> dict:
+    """Scan all files and build the complete graph data structure.
+    
+    Args:
+        files: List of file paths to scan
+        layer_map: Layer mapping dictionary
+        parallel: Enable parallel processing (default: False - sequential faster for small workloads)
+        max_workers: Number of parallel workers (default: 4)
+    
+    Returns:
+        dict with keys: nodes, edges, anchors, broken_links, naming_violations, warnings
+    
+    Note:
+        Parallel processing has overhead. Only beneficial for very large workloads (>2000 files
+        or >100MB total size). For typical SharedBrain usage (~500-1000 files), sequential
+        processing is faster due to lower overhead.
+    """
+    nodes = {}
+    edges = []
+    anchors = {}
+    broken_links = []
+    warnings = []
+
+    # Calculate total workload for intelligent parallel decision
+    if parallel:
+        total_size_mb = sum(f.stat().st_size for f in files) / (1024 * 1024)
+        
+        # Auto-disable parallel if workload too small
+        if len(files) < 2000 and total_size_mb < 100:
+            warnings.append(
+                f"⚠️  Parallel processing disabled: workload too small "
+                f"({len(files)} files, {total_size_mb:.1f}MB). "
+                f"Sequential mode faster due to overhead."
+            )
+            parallel = False
+
+    if parallel:
+        # Parallel processing
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            # Submit all tasks
+            future_to_file = {
+                executor.submit(_process_single_file, filepath, layer_map): filepath
+                for filepath in files
+            }
+            
+            # Collect results as they complete
+            for future in as_completed(future_to_file):
+                try:
+                    result = future.result()
+                    
+                    # Merge node
+                    if result["node"]:
+                        rel_path = result["node"]["rel_path"]
+                        nodes[rel_path] = result["node"]["data"]
+                    
+                    # Merge edges
+                    edges.extend(result["edges"])
+                    
+                    # Merge anchors (check for duplicates)
+                    for anchor_id, anchor_path in result["anchors_dict"].items():
+                        if anchor_id in anchors:
+                            warnings.append(
+                                f"Duplicate anchor '{anchor_id}' in {anchor_path} "
+                                f"(first seen in {anchors[anchor_id]})"
+                            )
+                        anchors[anchor_id] = anchor_path
+                    
+                    # Merge broken links and warnings
+                    broken_links.extend(result["broken_links"])
+                    warnings.extend(result["warnings"])
+                    
+                except Exception as e:
+                    filepath = future_to_file[future]
+                    warnings.append(f"Error processing {filepath}: {e}")
+    else:
+        # Sequential processing (for small workloads or when parallel=False)
+        for filepath in files:
+            result = _process_single_file(filepath, layer_map)
+            
+            # Merge results
+            if result["node"]:
+                rel_path = result["node"]["rel_path"]
+                nodes[rel_path] = result["node"]["data"]
+            
+            edges.extend(result["edges"])
+            
+            for anchor_id, anchor_path in result["anchors_dict"].items():
+                if anchor_id in anchors:
+                    warnings.append(
+                        f"Duplicate anchor '{anchor_id}' in {anchor_path} "
+                        f"(first seen in {anchors[anchor_id]})"
+                    )
+                anchors[anchor_id] = anchor_path
+            
+            broken_links.extend(result["broken_links"])
+            warnings.extend(result["warnings"])
 
     # Calculate in-degree
     in_degree = defaultdict(int)

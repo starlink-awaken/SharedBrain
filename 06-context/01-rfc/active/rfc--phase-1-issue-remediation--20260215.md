@@ -1,18 +1,19 @@
 ---
-Status: 'DRAFT'
-Version: 1.0
+Type: Standard (标准制定)
+Status: DRAFT
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '06-context/INDEX.md'
-Updated: '2026-02-15'
+Authority: 06-context/INDEX.md
 Created: '2026-02-15'
-Layer: 'L2 (Governance) & L4 (Implementation)'
-Constraint: 'REQUIRED'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
 Author: '@Worker-Antigravity'
-Related_RFC: 'RFC-TRINITY-KERNEL-20260215'
-Related_Retro: 'retrospective--trinity-kernel--phase-0-c--20260215.md'
+Related_RFC: RFC-TRINITY-KERNEL-20260215
+Related_Retro: retrospective--trinity-kernel--phase-0-c--20260215.md
 Sponsor: '@Prime'
-Type: 'Standard (标准制定)'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

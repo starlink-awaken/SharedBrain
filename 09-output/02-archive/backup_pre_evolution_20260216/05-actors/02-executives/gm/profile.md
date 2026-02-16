@@ -1,16 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Do: "\u89C4\u5219\u6267\u884C\uFF0C\u4F26\u7406\u88C1\u51B3\uFF0C\u751F\u547D\u5468\
-  \u671F\u7BA1\u7406\u3002"
-Type: Knowledge
+Do: 规则执行，伦理裁决，生命周期管理。
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

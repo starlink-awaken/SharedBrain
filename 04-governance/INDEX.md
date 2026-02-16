@@ -1,13 +1,14 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 2.0 (Cortex-Ready)
-Created: 2026-02-16
-Updated: 2026-02-16
-Author: @Worker-Antigravity
-Owner: @Prime
+Owner: '@Prime'
 Authority: L-1 Philosophy Constitution v3.0
-Layer: L2 治理层 (Governance Layer)
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L2
 Constraint: 🔴 MANDATORY
+Author: '@Worker-Antigravity'
 ---
 
 # ⚖️ L2 治理层索引 (Governance Layer Index)

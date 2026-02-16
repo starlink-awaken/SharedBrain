@@ -1,14 +1,15 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L0
+Updated: '2026-02-16'
+Layer: L4
 Constraint: MANDATORY
-Type: Knowledge
 ---
+
 # 文件治理规则 (FileRule)
 
 **L-1约束**: FileConstraint (constraint_extended.md)

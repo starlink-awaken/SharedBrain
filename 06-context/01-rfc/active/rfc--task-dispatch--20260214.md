@@ -1,18 +1,19 @@
 ---
+Type: Knowledge
 Status: SUPERSEDED
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
-NotificationManager: "\u7EDF\u4E00\u901A\u77E5\u7BA1\u7406"
-Scheduler: "\u8C03\u5EA6\u51B3\u7B56\u5F15\u64CE"
+NotificationManager: 统一通知管理
+Scheduler: 调度决策引擎
 Superseded By: RFC-INTEGRATION-EXECUTION
-TaskManager: "\u4EFB\u52A1\u751F\u547D\u5468\u671F\u7BA1\u7406"
-Type: Knowledge
+TaskManager: 任务生命周期管理
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

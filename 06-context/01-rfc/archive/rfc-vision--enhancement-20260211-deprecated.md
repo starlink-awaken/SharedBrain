@@ -1,20 +1,21 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
 Author: '@Keeper (Project Committee Secretary)'
 Date: '2026-02-11'
-Enactment: "\u5B9E\u65BD\u5230 Constitution"
+Enactment: 实施到 Constitution
 Location: Context/RFC_Active/
 Origin: Committee Discussion (Architect, Algorithm, Engineer, Designer)
-Ratification: "User \u7B7E\u7F72\u6279\u51C6"
-Type: Knowledge
+Ratification: User 签署批准
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

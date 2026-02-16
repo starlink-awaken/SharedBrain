@@ -1,7 +1,16 @@
 ---
 Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Qwen-Delivery'
+Authority: 07-memory/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 Shard: Coding
-Tags: ['code']
+Tags:
+- code
 ---
 
 Distilled from qw-7--worker--qwen-delivery.md on 2026-02-16 13:09:22.814440

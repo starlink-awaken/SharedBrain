@@ -16,6 +16,7 @@ import json
 
 class PlatformType(str, Enum):
     """平台类型"""
+
     IDE = "IDE"
     CLI = "CLI"
     PLUGIN = "PLUGIN"
@@ -27,6 +28,7 @@ class PlatformType(str, Enum):
 
 class Layer(str, Enum):
     """层级"""
+
     L0 = "L0"
     L1 = "L1"
     L2 = "L2"
@@ -36,20 +38,18 @@ class Layer(str, Enum):
 
 class PermissionLevel(str, Enum):
     """权限级别"""
-    OWN = "OWN"      # 完全控制
-    GRD = "GRD"     # guard 保护
-    OPR = "OPR"     # 操作权限
-    CTR = "CTR"      # 控制权限
-    RDR = "RDR"     # 只读
+
+    OWN = "OWN"  # 完全控制
+    GRD = "GRD"  # guard 保护
+    OPR = "OPR"  # 操作权限
+    CTR = "CTR"  # 控制权限
+    RDR = "RDR"  # 只读
 
 
 class BaseWorkerProfile(BaseModel):
     """基础 Worker Profile - 所有 Worker 的父类"""
 
-    model_config = {
-        "use_enum_values": True,
-        "extra": "allow"
-    }
+    model_config = {"use_enum_values": True, "extra": "allow"}
 
     # ===== 元数据 =====
     worker_id: str = Field(description="Worker 唯一标识")
@@ -64,13 +64,9 @@ class BaseWorkerProfile(BaseModel):
     trust_score: int = Field(default=50, ge=0, le=100)
 
     # ===== 权限配置 =====
-    can_access: str = Field(
-        default="L3-L4/* (读写), L0-L2/* (只读)"
-    )
+    can_access: str = Field(default="L3-L4/* (读写), L0-L2/* (只读)")
     can_operate: List[str] = Field(default_factory=list)
-    cannot_do: str = Field(
-        default="修改 L0-L2, 战略决策"
-    )
+    cannot_do: str = Field(default="修改 L0-L2, 战略决策")
     max_parallel_tasks: int = Field(default=1, ge=1)
 
     # ===== 任务配置 =====
@@ -90,6 +86,11 @@ class BaseWorkerProfile(BaseModel):
     reports_to: Optional[str] = Field(default=None)
     capabilities: Optional[Dict[str, int]] = Field(default_factory=dict)
 
+    reasoning_interface: str = Field(default="HybridCortex", description="默认推理接口")
+    reasoning_config: Dict[str, Any] = Field(
+        default_factory=lambda: {"mode": "auto", "fallback": "direct_llm", "cortex_version": "v1.0"}
+    )
+
     def to_json(self) -> str:
         """序列化为 JSON"""
         return self.model_dump_json()
@@ -101,6 +102,7 @@ class BaseWorkerProfile(BaseModel):
 
 class ClaudeWorkerProfile(BaseWorkerProfile):
     """Claude Worker 专用 Profile"""
+
     worker_id: str = "@Worker-Claude"
     carrier: str = "Claude Code"
     trust_score: int = 60
@@ -112,7 +114,7 @@ class ClaudeWorkerProfile(BaseWorkerProfile):
             "架构设计": 5,
             "文档重构": 5,
             "代码生成": 4,
-            "多语言": 5
+            "多语言": 5,
         }
     )
 
@@ -122,17 +124,14 @@ class ClaudeWorkerProfile(BaseWorkerProfile):
 
 class KiroWorkerProfile(BaseWorkerProfile):
     """Kiro Worker 专用 Profile"""
+
     worker_id: str = "@Worker-Kiro"
     carrier: str = "Kiro IDE"
     trust_score: int = 60
     platform_type: PlatformType = PlatformType.IDE
 
     capabilities: Dict[str, int] = Field(
-        default_factory=lambda: {
-            "文档管理": 5,
-            "任务协调": 5,
-            "流程追踪": 4
-        }
+        default_factory=lambda: {"文档管理": 5, "任务协调": 5, "流程追踪": 4}
     )
 
     archetype: str = "协调者"
@@ -141,16 +140,13 @@ class KiroWorkerProfile(BaseWorkerProfile):
 
 class GenericWorkerProfile(BaseWorkerProfile):
     """通用兜底 Worker Profile"""
+
     worker_id: str = "@Worker-Generic"
     platform_type: PlatformType = PlatformType.ANY
     trust_score: int = 40
 
     capabilities: Dict[str, int] = Field(
-        default_factory=lambda: {
-            "通用任务": 3,
-            "简单文档": 3,
-            "简单代码": 2
-        }
+        default_factory=lambda: {"通用任务": 3, "简单文档": 3, "简单代码": 2}
     )
 
     archetype: str = "Fallback"

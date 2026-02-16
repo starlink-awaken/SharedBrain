@@ -1,18 +1,19 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-14'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-Draft: "\u63D0\u4EA4 RFC \u63D0\u6848"
-Enactment: "\u5199\u5165\u672C\u6587\u4EF6\u5E76\u751F\u6548"
-Ratification: "@Prime \u6279\u51C6"
-Review: "Board \u5BA1\u8BAE"
-Type: Knowledge
+Draft: 提交 RFC 提案
+Enactment: 写入本文件并生效
+Ratification: '@Prime 批准'
+Review: Board 审议
 ---
+
 # 📜 宪法修正案 (Constitutional Amendments) — L2 治理层
 
 

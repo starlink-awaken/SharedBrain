@@ -1,11 +1,12 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
 Alias:
 - Short Name
@@ -15,14 +16,13 @@ Author: '@Keeper (Project Committee Secretary)'
 Date:
 - Date
 Directives: 1. [Directive 1]
-Governance: "- Act as Project Committee Secretary (RFC \u4E3B\u6301\u3001\u51B3\u7B56\
-  \u8BB0\u5F55)"
+Governance: '- Act as Project Committee Secretary (RFC 主持、决策记录)'
 Process: Enforce Protocols
-RFC: "\u901A\u8FC7 RFC \u6D41\u7A0B\u5BA1\u8BAE"
+RFC: 通过 RFC 流程审议
 Record: Log decisions
 Update: Modify Constitution
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

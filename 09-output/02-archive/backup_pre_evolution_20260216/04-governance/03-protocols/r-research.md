@@ -1,16 +1,17 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-A: "\u53D6\u51B3\u4E8E\u51B3\u7B56\u6743\u91CD\uFF1A"
+A: 取决于决策权重：
 Participants: '@Worker-OpenCode (Researcher)'
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

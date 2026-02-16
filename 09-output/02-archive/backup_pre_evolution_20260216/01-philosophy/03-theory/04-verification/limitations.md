@@ -1,15 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L1
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-Priority: "\u957F\u671F\u7814\u7A76"
-Type: Knowledge
+Priority: 长期研究
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

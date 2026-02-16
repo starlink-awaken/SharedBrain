@@ -1,16 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L1
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-Source: "\u501F\u9274\u4EBA\u7C7B\u667A\u80FD\u7406\u8BBA\u3001\u56DB\u79CD\u63A8\u7406\
-  \u6A21\u5F0F"
-Type: Knowledge
+Source: 借鉴人类智能理论、四种推理模式
 ---
+
 # Theory/Cognition/reasoning.md
 # 推理模式论 (Reasoning Patterns)
 

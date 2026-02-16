@@ -1,16 +1,17 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Methodology: "Ten-Pillar Matrix Deduction ($\u22A2$)"
+Methodology: Ten-Pillar Matrix Deduction ($⊢$)
 Tier: 2 (Trusted Worker)
-Type: Knowledge
 ---
+
 ## 形式化摘要 ≝
 
 ```

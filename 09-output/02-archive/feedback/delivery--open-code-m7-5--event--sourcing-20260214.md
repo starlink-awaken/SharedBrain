@@ -1,31 +1,28 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Nipype: "Collection \u7EC4\u7EC7\u6279\u91CF\u8F93\u51FA\u5B9E\u4F53 (\u4F8B\u5982\
-  \u5DE5\u4F5C\u6D41\u7684\u6240\u6709\u8F93\u51FA\u6587\u4EF6)"
+Nipype: Collection 组织批量输出实体 (例如工作流的所有输出文件)
 PROV-CONSTRAINTS: https://www.w3.org/TR/prov-constraints/
-PyNIDM: "SPARQL \u67E5\u8BE2\u5B9E\u73B0\u6EAF\u6E90\u94FE\u8FFD\u8E2A (`SELECT ?entity\
-  \ WHERE { ?entity prov:wasDerivedFrom* ?root }`)"
-RDFLib: "\u9650\u5B9A\u6A21\u5F0F (Qualification Pattern) \u53EF\u4E3A\u5173\u7CFB\
-  \u6DFB\u52A0\u989D\u5916\u5C5E\u6027 (\u4F8B\u5982\u65F6\u95F4\u6233\u3001\u539F\
-  \u56E0)"
-T1: "\u8BB0\u5F55\u6587\u4EF6\u4FEE\u6539\u4E8B\u4EF6 (\u5141\u8BB8)"
-T2: "\u8BB0\u5F55\u6743\u9650\u62D2\u7EDD\u4E8B\u4EF6"
-T3: "\u67E5\u8BE2\u8D44\u6E90\u6EAF\u6E90\u94FE"
-T4: "\u67E5\u8BE2 Agent \u6D3B\u52A8"
-T5: "\u67E5\u8BE2\u62D2\u7EDD\u4E8B\u4EF6"
-T6: "JSON Lines \u2192 PROV JSON-LD \u8F6C\u6362"
-T7: "\u65F6\u95F4\u8303\u56F4\u67E5\u8BE2"
-T8: "PROV \u7EA6\u675F\u9A8C\u8BC1 (\u65F6\u95F4\u4E00\u81F4\u6027, \u5B9E\u4F53-\u6D3B\
-  \u52A8\u5173\u7CFB\u5B8C\u6574\u6027)"
-Type: Knowledge
+PyNIDM: SPARQL 查询实现溯源链追踪 (`SELECT ?entity WHERE { ?entity prov:wasDerivedFrom* ?root
+  }`)
+RDFLib: 限定模式 (Qualification Pattern) 可为关系添加额外属性 (例如时间戳、原因)
+T1: 记录文件修改事件 (允许)
+T2: 记录权限拒绝事件
+T3: 查询资源溯源链
+T4: 查询 Agent 活动
+T5: 查询拒绝事件
+T6: JSON Lines → PROV JSON-LD 转换
+T7: 时间范围查询
+T8: PROV 约束验证 (时间一致性, 实体-活动关系完整性)
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

@@ -1,17 +1,18 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Bash: "`check_permission.sh <agent> <operation> <resource>` \u2192 exit code 0/1"
-Python: "`check_permission(agent_name, operation, resource_path, activity) \u2192\
-  \ (allow, violation_message)`"
-Type: Knowledge
+Bash: '`check_permission.sh <agent> <operation> <resource>` → exit code 0/1'
+Python: '`check_permission(agent_name, operation, resource_path, activity) → (allow,
+  violation_message)`'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

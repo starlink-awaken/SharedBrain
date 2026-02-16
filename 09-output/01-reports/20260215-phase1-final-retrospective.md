@@ -1,14 +1,15 @@
 ---
-Status: 'APPROVED'
-Version: 1.0
+Type: Report
+Status: APPROVED
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '09-output/INDEX.md'
-Updated: '2026-02-15 18:00'
+Authority: 09-output/INDEX.md
 Created: '2026-02-15'
-Layer: 'L3'
-Constraint: 'REQUIRED'
-Type: 'Report'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

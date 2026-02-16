@@ -1,13 +1,15 @@
 ---
+Type: Knowledge
 Status: DRAFT
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Claude'
 Authority: RFC-SIGMA-FRAMEWORK-20260216
-Created: 2026-02-16
-Layer: L2
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

@@ -1,17 +1,18 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
 Date: '2026-02-15'
 Methodology: RedTeam + Council
 Reviewer: '@Worker-GLM (Self-Review)'
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

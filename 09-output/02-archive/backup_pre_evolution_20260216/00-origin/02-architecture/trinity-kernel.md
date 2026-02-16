@@ -1,14 +1,15 @@
 ---
-Status: 'ACTIVE'
-Version: 1.0
+Type: Architecture Definition
+Status: ACTIVE
+Version: '1.0'
 Owner: '@Prime'
-Authority: '09-output/INDEX.md'
-Updated: '2026-02-15'
+Authority: 09-output/INDEX.md
 Created: '2026-02-15'
-Layer: 'L-2'
-Constraint: 'SEALED'
-Type: 'Architecture Definition'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: SEALED
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

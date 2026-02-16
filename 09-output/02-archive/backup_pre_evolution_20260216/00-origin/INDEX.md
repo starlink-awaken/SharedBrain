@@ -1,15 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-14'
 Created: '2026-02-15'
-Layer: L0
+Updated: '2026-02-16'
+Layer: L4
 Constraint: MANDATORY
-Guardian: "@Board (\u6CBB\u7406\u76D1\u7763)"
-Type: Knowledge
+Guardian: '@Board (治理监督)'
 ---
+
 ## 形式化摘要 ≝
 
 ```

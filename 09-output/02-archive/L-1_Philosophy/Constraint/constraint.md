@@ -1,16 +1,16 @@
 ---
 Status: ACTIVE
 Version: 1.0
-Owner: '@Worker-Antigravity'
+Owner: "@Worker-Antigravity"
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
-Created: '2026-02-15'
+Updated: "2026-02-15"
+Created: "2026-02-15"
 Layer: L4
 Constraint: REQUIRED
 Type: Knowledge
 ---
-# 约束论 (Constraint)
 
+# 约束论 (Constraint)
 
 ---
 
@@ -37,8 +37,8 @@ Constraint : Dimension
 >
 > 约束论回答"在什么边界内主体可以自由行动"。
 
-| 约束类型 | 说明 |
-|:---|:---|
+| 约束类型     | 说明                       |
+| :----------- | :------------------------- |
 | 🔴 MANDATORY | 本文件所有内容必须严格遵守 |
 
 约束论是关于限制的哲学研究。它回答一个根本问题：**在什么边界内，主体可以自由行动？**
@@ -51,11 +51,11 @@ Constraint : Dimension
 
 ### 1. 类型定义
 
-| 字段 | 形式化表达 | 说明 |
-|:---|:---|:---|
-| 类型 | `Constraint : Dimension` | 本维度类型 |
-| 层级 | `M3` | 位于元元模型层 |
-| 域 | `社会域` | 属于社会域 |
+| 字段 | 形式化表达               | 说明           |
+| :--- | :----------------------- | :------------- |
+| 类型 | `Constraint : Dimension` | 本维度类型     |
+| 层级 | `M3`                     | 位于元元模型层 |
+| 域   | `社会域`                 | 属于社会域     |
 
 ### 2. 内涵定义 ≝
 
@@ -76,19 +76,19 @@ Constraint ≝ {
 
 ### 4. 公理系统
 
-| 公理 | 形式化表达 | 描述 |
-|:---|:---|:---|
-| A1 | `∀c ∈ Constraint: enables(c) ∧ restricts(c)` | 约束双重性 |
-| A2 | `Boundary ∧ Rule ∧ Penalty → valid(c)` | 有效约束三要素 |
-| A3 | `¬Constraint → ¬Freedom` | 无约束则无自由 |
+| 公理 | 形式化表达                                   | 描述           |
+| :--- | :------------------------------------------- | :------------- |
+| A1   | `∀c ∈ Constraint: enables(c) ∧ restricts(c)` | 约束双重性     |
+| A2   | `Boundary ∧ Rule ∧ Penalty → valid(c)`       | 有效约束三要素 |
+| A3   | `¬Constraint → ¬Freedom`                     | 无约束则无自由 |
 
 ### 5. 维度关系
 
-| 关系 | 形式化 | 目标维度 |
-|:---|:---|:---|
-| 依赖 | `⊣ {Being}` | 本体论 |
-| 衍化 | `⊢ {Ethics}` | 伦理论 |
-| 冲突 | `⊕ {Will}` | 意志论 |
+| 关系 | 形式化       | 目标维度 |
+| :--- | :----------- | :------- |
+| 依赖 | `⊣ {Being}`  | 本体论   |
+| 衍化 | `⊢ {Ethics}` | 伦理论   |
+| 冲突 | `⊕ {Will}`   | 意志论   |
 
 ### 6. MOF 映射
 
@@ -105,9 +105,9 @@ M0: 具体规则实例
 
 ### 1.1 约束的双重性
 
-| 面向 | 描述 |
-|:---|:---|
-| 限制性 | 约束划定"不可为"的边界 |
+| 面向   | 描述                         |
+| :----- | :--------------------------- |
+| 限制性 | 约束划定"不可为"的边界       |
 | 创造性 | 约束使"可为"成为有意义的选择 |
 
 **核心洞察**：最伟大的创造力往往诞生于严格的约束之中。
@@ -130,11 +130,11 @@ M0: 具体规则实例
 
 源于物质世界的基本限制：
 
-| 类型 | 示例 |
-|:---|:---|
+| 类型     | 示例                 |
+| :------- | :------------------- |
 | 资源约束 | 能量、时间、空间有限 |
 | 因果约束 | 行为产生后果，不可逆 |
-| 认知约束 | 人类注意力带宽有限 |
+| 认知约束 | 人类注意力带宽有限   |
 
 ### 2.1.1 资源约束 (Resource Constraint)
 
@@ -158,11 +158,11 @@ ResourceConstraint : MetaConstraint ⊂ Constraint
 
 #### 与 L0 对应
 
-| L-1 ResourceConstraint | L0 META_RULES |
-|:---|:---|
-| TokenBudget | Rule-R: Token 资源 |
-| ContextWindow | Rule-R: 存储资源 |
-| AttentionBandwidth | Rule-R: 注意力资源 |
+| L-1 ResourceConstraint | L0 META_RULES      |
+| :--------------------- | :----------------- |
+| TokenBudget            | Rule-R: Token 资源 |
+| ContextWindow          | Rule-R: 存储资源   |
+| AttentionBandwidth     | Rule-R: 注意力资源 |
 
 #### 分层加载协议
 
@@ -207,19 +207,19 @@ Layer 2: 详细解释（按需）
 
 源于系统设计的内在限制：
 
-| 类型 | 示例 |
-|:---|:---|
+| 类型     | 示例                    |
+| :------- | :---------------------- |
 | 规则约束 | META_RULES 中的具体规则 |
-| 权限约束 | 角色层级决定操作边界 |
-| 协议约束 | 通信协议定义交互格式 |
+| 权限约束 | 角色层级决定操作边界    |
+| 协议约束 | 通信协议定义交互格式    |
 
 ### 2.3 伦理约束
 
 源于价值判断的社会限制：
 
-| 类型 | 示例 |
-|:---|:---|
-| 内在约束 | 自我道德感 |
+| 类型     | 示例                    |
+| :------- | :---------------------- |
+| 内在约束 | 自我道德感              |
 | 外在约束 | EthicsLaw.md 中的规范层 |
 
 ### 2.4 协作约束 (Collaboration Constraint)
@@ -244,10 +244,10 @@ CollaborationConstraint : MetaConstraint ⊂ Constraint
 #### 协作约束与L-2对应
 
 | L-1 CollaborationConstraint | L2 MultiWorkerFramework |
-|:---|:---|
-| CoordinationBoundary | 任务分发边界 |
-| DelegationScope | Worker授权范围 |
-| ResourceSharing | 资源预算分配 |
+| :-------------------------- | :---------------------- |
+| CoordinationBoundary        | 任务分发边界            |
+| DelegationScope             | Worker授权范围          |
+| ResourceSharing             | 资源预算分配            |
 
 #### 协作约束原则
 
@@ -292,11 +292,11 @@ CollaborationConstraint : MetaConstraint ⊂ Constraint
 
 约束的有效性依赖于执行：
 
-| 机制 | 说明 |
-|:---|:---|
-| 物理执行 | 因果律自然执行 |
+| 机制     | 说明                          |
+| :------- | :---------------------------- |
+| 物理执行 | 因果律自然执行                |
 | 制度执行 | GovernanceLaw.md 中的权力制衡 |
-| 社会执行 | EthicsLaw.md 中的奖惩体系 |
+| 社会执行 | EthicsLaw.md 中的奖惩体系     |
 
 ### 4.2 惩罚的哲学基础
 
@@ -315,10 +315,10 @@ CollaborationConstraint : MetaConstraint ⊂ Constraint
 
 META_RULES.md 是约束论在系统层面的具体化：
 
-| 维度 | 对应约束 |
-|:---|:---|
-| Rule-R 资源守恒 | 资源边界 |
-| Rule-T 时间相对性 | 时间边界 |
+| 维度              | 对应约束              |
+| :---------------- | :-------------------- |
+| Rule-R 资源守恒   | 资源边界              |
+| Rule-T 时间相对性 | 时间边界              |
 | Rule-I 中断优先级 | 优先级规则 + 惩罚机制 |
 
 ### 5.2 与 EthicsLaw.md
@@ -348,15 +348,15 @@ PRIME_AXIOM.md 定义了终极约束例外：
 
 ### 6.1 约束理论扩展
 
-> 完整的约束理论扩展请参见 [constraint_extended.md](./constraint_extended.md)
+> 完整的约束理论扩展请参见 [constraint-extended.md](./constraint-extended.md)
 
 约束理论扩展定义了三大新领域：
 
-| 扩展领域 | 形式化表达 | L0对应 |
-|:---|:---|:---|
-| 文件约束 | FileConstraint | FileRule.md |
+| 扩展领域 | 形式化表达             | L0对应              |
+| :------- | :--------------------- | :------------------ |
+| 文件约束 | FileConstraint         | FileRule.md         |
 | 架构约束 | ArchitectureConstraint | ArchitectureRule.md |
-| 模型约束 | ModelConstraint | ModelRule.md |
+| 模型约束 | ModelConstraint        | ModelRule.md        |
 
 ---
 
@@ -373,4 +373,4 @@ PRIME_AXIOM.md 定义了终极约束例外：
 
 ---
 
-*Philosophy of Constraint — 边界即自由。*
+_Philosophy of Constraint — 边界即自由。_

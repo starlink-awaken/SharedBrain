@@ -1,16 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L1
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-Source: "\u501F\u9274\u667A\u80FD\u534F\u540C\u5F02\u6784\u7A7A\u5730\u65E0\u4EBA\u7CFB\
-  \u7EDF\u4E13\u5229 + \u5206\u5E03\u5F0F\u667A\u80FD\u7CFB\u7EDF"
-Type: Knowledge
+Source: 借鉴智能协同异构空地无人系统专利 + 分布式智能系统
 ---
+
 # Theory/Architecture/cloud-edge.md
 # 云边端协同架构 (Cloud-Edge-End Architecture)
 

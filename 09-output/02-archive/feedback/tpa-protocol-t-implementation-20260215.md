@@ -1,15 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Protocol: "Protocol-T (\u5341\u67F1\u8986\u76D6\u534F\u8BAE)"
-Type: Knowledge
+Protocol: Protocol-T (十柱覆盖协议)
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

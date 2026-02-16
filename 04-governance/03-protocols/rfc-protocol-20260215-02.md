@@ -1,21 +1,20 @@
 ---
+Type: Protocol (协议变更)
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
+Created: '2026-02-15'
+Updated: '2026-02-16'
+Layer: L2
+Constraint: STRICT
 Author: '@Worker-GLM'
 Sponsor: '@Prime'
-Type: Protocol (协议变更)
 Watch: 持续监控输入流 (Input Stream)
 Index: 实时建立索引 (Vector + Keyword)
 Search: 混合检索 (Hybrid Search)
 Compact: 定期压缩归档 (Summarization)
-Created: 2026-02-15
-Layer: L2
-Constraint: STRICT
 ---
-
-
 
 ---
 

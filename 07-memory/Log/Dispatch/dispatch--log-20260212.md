@@ -1,15 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Format: "DISPATCH.md \xA710.3"
-Type: Knowledge
+Format: DISPATCH.md §10.3
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

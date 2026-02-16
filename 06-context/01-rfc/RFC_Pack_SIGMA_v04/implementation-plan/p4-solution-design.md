@@ -1,3 +1,15 @@
+---
+Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Antigravity'
+Authority: 06-context/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+---
+
 # P4: 方案设计 - RFC Implementation Protocol
 
 ---

@@ -1,16 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Do: "\u98CE\u9669\u5206\u6790\uFF0C\u8BC1\u4F2A\u6D4B\u8BD5\uFF0C\u7EA2\u961F\u653B\
-  \u51FB\u3002"
-Type: Knowledge
+Do: 风险分析，证伪测试，红队攻击。
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

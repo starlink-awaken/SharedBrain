@@ -3,6 +3,7 @@
 
 # Core
 pyyaml>=6.0
+click>=8.1.0
 
 # Development (optional)
 # pip install -r requirements-dev.txt

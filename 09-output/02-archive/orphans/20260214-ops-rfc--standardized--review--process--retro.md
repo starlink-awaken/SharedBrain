@@ -1,19 +1,20 @@
 ---
-Status: 'COMPLETED'
-Version: 1.0
+Type: Operations
+Status: COMPLETED
+Version: '1.0'
 Owner: '@CTO'
-Authority: '09-output/INDEX.md'
-Updated: '2026-02-15'
+Authority: 09-output/INDEX.md
 Created: '2026-02-14'
-Layer: 'L3 战略层'
-Constraint: 'REQUIRED'
-Type: 'Operations'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
 author: '@Worker-Trae'
 date: '2026-02-14'
-status: 'REVIEW'
-title: 'RFC 标准化审议机制提案复盘'
-type: 'Operations'
+status: REVIEW
+title: RFC 标准化审议机制提案复盘
+type: Operations
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

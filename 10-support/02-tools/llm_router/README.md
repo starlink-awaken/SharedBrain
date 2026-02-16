@@ -1,3 +1,15 @@
+---
+Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Antigravity'
+Authority: 10-support/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
+---
+
 # LLM Router Tool
 
 一个简单、易用的LLM API路由器，支持多个免费LLM提供商的无缝切换。

@@ -1,16 +1,17 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L1
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
 Location: '`verification/_self-derivation.md`'
 Method: L-1 Bootstrap Self-Derivation (Post v4.0 Restructure)
-Type: Knowledge
 ---
+
 # L-1 自举推演 v2.0 — 框架用自身分析自身
 
 

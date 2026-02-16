@@ -1,18 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Created: 2026-02-15
+Created: '2026-02-15'
+Updated: '2026-02-16'
 Layer: L2
 Constraint: REQUIRED
-Type: Knowledge
 ---
 
-
-
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -22,7 +20,6 @@ Doc ≝ {Intent, Structure, Constraints}
 ```
 
 ---
-
 
 # 📋 SharedBrain Protocols 目录
 
@@ -42,16 +39,12 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ## 快速参考
 
-| 协议                                                | 用途                 | 触发条件          | 复杂度 | 参与角色           |
-| :-------------------------------------------------- | :------------------- | :---------------- | :----: | :----------------- |
-| **[MultiWorkerFramework](MultiWorkerFramework.md)** | 多Worker协作         | /演化等命令触发   |   高   | Worker集群         |
-| **[Protocol A](Protocol_A.md)**                     | 深度决策 (Deep-Dive) | 战略规划          |   高   | 全员               |
-| **[Protocol B](Protocol_B.md)**                     | 快速迭代 (Sprint)    | 具体功能          |   中   | Builder+Devil+Sage |
-| **[Protocol C](Protocol_C.md)**                     | 复盘 (Review)        | 周期结束          |   中   | Keeper+Devil+Sage  |
-| **[Protocol R](R-Research.md)**                     | 调研 (Research)      | A/B 前置          |   低   | 单人               |
-| **[D](D-Etch.md)**                                  | 知识沉淀             | 新发现            |   低   | Sage+Keeper        |
-| **[H](H-Heartbeat.md)**                             | 状态对齐             | 每3-5轮           |   低   | Keeper             |
-| **[C-Hive](C-Hive.md)**                             | 多 Agent 通信        | 任务/RFC/标准事件 |   中   | 所有 Agent         |
+| 协议                            | 用途                 | 触发条件 | 复杂度 | 参与角色           |
+| :------------------------------ | :------------------- | :------- | :----: | :----------------- |
+| **[Protocol A](protocol-a.md)** | 深度决策 (Deep-Dive) | 战略规划 |   高   | 全员               |
+| **[Protocol B](protocol-b.md)** | 快速迭代 (Sprint)    | 具体功能 |   中   | Builder+Devil+Sage |
+| **[Protocol C](protocol-c.md)** | 复盘 (Review)        | 周期结束 |   中   | Keeper+Devil+Sage  |
+| **[Protocol R](r-research.md)** | 调研 (Research)      | A/B 前置 |   低   | 单人               |
 
 ---
 
@@ -105,6 +98,7 @@ Doc ≝ {Intent, Structure, Constraints}
 | **深度选项** | shallow / medium / deep        |
 
 **边界区分**:
+
 - ✅ R 负责收集信息，不做决策建议
 - ❌ R 不产出 Action Items（那是 B 的事）
 
@@ -122,11 +116,13 @@ Doc ≝ {Intent, Structure, Constraints}
 | **适用场景** | 架构选型、人生方向、重大投资    |
 
 **流程阶段**:
+
 ```
 Proposal → Divergence(Builder/Devil对抗) → Clarification(Sage追问) → Convergence(Sage输出+Keeper归档)
 ```
 
 **边界区分**:
+
 - ✅ A 处理战略问题（Why/What）
 - ❌ A 不处理具体实现（How to code） → 转 Protocol B
 
@@ -144,11 +140,13 @@ Proposal → Divergence(Builder/Devil对抗) → Clarification(Sage追问) → C
 | **适用场景** | 功能开发、Bug修复、常规文档     |
 
 **流程阶段**:
+
 ```
 Analysis → Implementation → Verification → Delivery
 ```
 
 **边界区分**:
+
 - ✅ B 关注交付速度和质量
 - ❌ B 不重新讨论战略方向（那是 A 的事）
 
@@ -166,6 +164,7 @@ Analysis → Implementation → Verification → Delivery
 | **适用场景** | 阶段结束、故障复盘               |
 
 **边界区分**:
+
 - ✅ C 关注过程改进 (Process Improvement)
 - ❌ C 不做具体执行 → 产出 Action Items 进 Inbox
 
@@ -183,6 +182,7 @@ Analysis → Implementation → Verification → Delivery
 | **触发条件** | 发现新知识时                    |
 
 **边界区分**:
+
 - ✅ D 转化知识，不评估价值
 - ❌ D 不做决策建议（那是 A/B 的事）
 
@@ -200,6 +200,7 @@ Analysis → Implementation → Verification → Delivery
 | **触发条件** | 每 3-5 轮或议题切换 |
 
 **边界区分**:
+
 - ✅ H 确认状态，不改变方向
 - ❌ H 不产出任何实质性产出（那是其他协议的事）
 
@@ -263,15 +264,15 @@ C → A (没有决策复盘什么？)
 
 ## 协议文件索引
 
-| 协议   | 文件                             | 状态                                              |
-| :----- | :------------------------------- | :------------------------------------------------ |
-| R      | [R-Research.md](R-Research.md)   | ✅ 已实现                                          |
-| A      | [Protocol_A.md](Protocol_A.md)   | ✅ 已实现                                          |
-| B      | [Protocol_B.md](Protocol_B.md)   | ✅ 已实现                                          |
-| C      | [Protocol_C.md](Protocol_C.md)   | ✅ 已实现                                          |
-| D      | [D-Etch.md](D-Etch.md)           | ✅ 已实现                                          |
-| H      | [H-Heartbeat.md](H-Heartbeat.md) | ✅ 已实现                                          |
-| C-Hive | [C-Hive.md](C-Hive.md)           | ✅ 已实现 (v1.0 — 公告板/收件箱/影响传播/RFC 流转) |
+| 协议   | 文件                             | 状态                                               |
+| :----- | :------------------------------- | :------------------------------------------------- |
+| R      | [r-research.md](r-research.md)   | ✅ 已实现                                          |
+| A      | [protocol-a.md](protocol-a.md)   | ✅ 已实现                                          |
+| B      | [protocol-b.md](protocol-b.md)   | ✅ 已实现                                          |
+| C      | [protocol-c.md](protocol-c.md)   | ✅ 已实现                                          |
+| D      | [d-etch.md](d-etch.md)           | ✅ 已实现                                          |
+| H      | [h-heartbeat.md](h-heartbeat.md) | ✅ 已实现                                          |
+| C-Hive | [c-hive.md](c-hive.md)           | ✅ 已实现 (v1.0 — 公告板/收件箱/影响传播/RFC 流转) |
 
 ---
 
@@ -280,34 +281,40 @@ C → A (没有决策复盘什么？)
 在执行任何 Protocol 之前，确认以下条件：
 
 ### 启动 R
+
 - [ ] 议题已明确
 - [ ] 深度级别已确定
 
 ### 启动 A
+
 - [ ] R 协议已完成且数据充足
 - [ ] 议题属于战略级别
 - [ ] 有足够时间进行多轮讨论
 
 ### 启动 B
+
 - [ ] 议题已明确（可选 R）
 - [ ] 议题属于战术级别
 - [ ] 需要快速产出 CheckList
 
 ### 启动 C
+
 - [ ] 上一个周期已结束
 - [ ] 有足够的 Memories/产出可复盘
 
 ### 启动 D
+
 - [ ] 有新的非结构化知识
 - [ ] 知识尚未存入 Knowledge/
 
 ### 启动 H
+
 - [ ] 对话已达 3-5 轮
 - [ ] 或议题即将切换
 
 ---
 
-*最后更新: 2026-02-12*
-*维护者: @Worker-Kiro (Pre-Genesis)*
+_最后更新: 2026-02-12_
+_维护者: @Worker-Kiro (Pre-Genesis)_
 
-*索引义务：新增或修改协议文件时必须更新本文件。*
+_索引义务：新增或修改协议文件时必须更新本文件。_

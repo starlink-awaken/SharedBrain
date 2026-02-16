@@ -1,15 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L0
+Updated: '2026-02-16'
+Layer: L4
 Constraint: MANDATORY
-Protected: "Ring 0 \u2014 \u7EDD\u5BF9\u6838\u5FC3"
-Type: Knowledge
+Protected: Ring 0 — 绝对核心
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

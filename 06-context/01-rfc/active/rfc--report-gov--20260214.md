@@ -1,27 +1,28 @@
 ---
-Status: 'SUPERSEDED'
-Version: 1.0
+Type: Research | Architecture | Operations | Incident
+Status: SUPERSEDED
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '06-context/INDEX.md'
-Updated: '2026-02-15'
+Authority: 06-context/INDEX.md
 Created: '2026-02-15'
-Layer: 'L4'
-Constraint: 'REQUIRED'
-Action: '请评估分类逻辑是否合理，以及命名规范是否需要调整。'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+Action: 请评估分类逻辑是否合理，以及命名规范是否需要调整。
 Assignee: '@Worker-Claude'
 Author: '@Worker-Name'
 Context: '`02-heaven/05-fabrication/architecture.md` (3RA)'
-Create: '创建上述子目录。'
+Create: 创建上述子目录。
 Date: '2026-02-14'
-Move: '编写脚本或手动将现有文件移动到对应目录。'
-Rename: '将中文文件名批量重命名为英文 Slug。'
-Slug: '英文/拼音简述，使用下划线 `_` 分隔，**禁止中文文件名** (为了跨平台和 CLI 友好)。'
-Superseded By: 'RFC-INTEGRATION-GOVERNANCE'
+Move: 编写脚本或手动将现有文件移动到对应目录。
+Rename: 将中文文件名批量重命名为英文 Slug。
+Slug: 英文/拼音简述，使用下划线 `_` 分隔，**禁止中文文件名** (为了跨平台和 CLI 友好)。
+Superseded By: RFC-INTEGRATION-GOVERNANCE
 Tags: '#tag1 #tag2'
-Type: 'Research | Architecture | Operations | Incident'
-Verify: '确保所有链接（尤其是 RFC 引用）不失效（或建立重定向）。'
-YYYYMMDD: 'ISO 8601 日期 (e.g., `20260214`)'
+Verify: 确保所有链接（尤其是 RFC 引用）不失效（或建立重定向）。
+YYYYMMDD: ISO 8601 日期 (e.g., `20260214`)
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

@@ -1,28 +1,28 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-14'
 Created: '2026-02-15'
-Layer: L1
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-C-1: "\u7EA6\u675F\u662F\u7CFB\u7EDF\u5B58\u5728\u7684\u5FC5\u8981\u6761\u4EF6"
-C-2: "\u597D\u7684\u7EA6\u675F\u6700\u5927\u5316\u81EA\u7531"
-C-3: "\u7EA6\u675F\u5FC5\u987B\u88AB\u516C\u6B63\u6267\u884C"
-E-1: "\u4F26\u7406\u662F\u7406\u6027\u7684\u81EA\u6211\u7ACB\u6CD5"
-E-2: "\u4F26\u7406\u539F\u5219\u5FC5\u987B\u53EF\u666E\u904D\u5316"
-E-3: "\u4F26\u7406\u5173\u6CE8\u51B3\u7B56\u8FC7\u7A0B\uFF0C\u800C\u975E\u7ED3\u679C\
-  \u5FC5\u7136\u6B63\u786E"
-F-1: "\u6784\u5EFA\u662F\u610F\u5FD7\u7684\u5B9E\u73B0"
-F-2: "\u597D\u7684\u6784\u5EFA\u662F\u7EA6\u675F\u7684\u4EA7\u7269"
-F-3: "\u6784\u5EFA\u5FC5\u987B\u53EF\u9A8C\u8BC1"
-F-4: "\u6784\u5EFA\u662F\u8FED\u4EE3\u7684\u8FC7\u7A0B"
-W-1: "\u610F\u5FD7\u662F\u81EA\u7531\u7684\u7075\u9B42"
-W-2: "\u610F\u5FD7\u7684\u8D28\u91CF\u51B3\u5B9A\u884C\u52A8\u7684\u8D28\u91CF"
-W-3: "\u610F\u5FD7\u5FC5\u987B\u5728\u7EA6\u675F\u4E2D\u953B\u70BC"
-Type: Knowledge
+C-1: 约束是系统存在的必要条件
+C-2: 好的约束最大化自由
+C-3: 约束必须被公正执行
+E-1: 伦理是理性的自我立法
+E-2: 伦理原则必须可普遍化
+E-3: 伦理关注决策过程，而非结果必然正确
+F-1: 构建是意志的实现
+F-2: 好的构建是约束的产物
+F-3: 构建必须可验证
+F-4: 构建是迭代的过程
+W-1: 意志是自由的灵魂
+W-2: 意志的质量决定行动的质量
+W-3: 意志必须在约束中锻炼
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

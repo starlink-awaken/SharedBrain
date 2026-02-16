@@ -1,43 +1,19 @@
 ---
 Type: RFC
 Status: REVISION
-Version: 1.1
-ID: RFC-20260216-PRE-EXEC-CHECK
-Owner: @Worker-Droid
-Created: 2026-02-16
-Updated: 2026-02-16
-Layer: L2
-Constraint: REQUIRED
+Version: '1.1'
+Owner: '@Worker-Droid'
 Authority: 06-context/01-rfc/README.md
-Enforced by: @GM (Patrol), @Keeper (审计)
-Maintained by: @Worker-Droid (提案者)
-Related:
-  - retro--droid-file-deletion-violation--20260216.md
-  - retro--droid-deep-analysis-flow-violation--20260216.md
-  - rfc--file-deletion-safety-protocol-v1--20260216.md
-Meta-Mechanisms:
-  - EGMP (Evolution Governance Meta-Protocol)
-  - SystemLayering (保护环模型)
-  - ArchitectureRule (层级依赖)
-  - SoulInterface (角色权限)
-  - DocumentStandard (文档规范)
-  - LayerThinkingProtocol (LTP)
-  - EthicsLaw (伦理法律)
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+ID: RFC-20260216-PRE-EXEC-CHECK
+Related: ''
+Meta-Mechanisms: ''
 LTP-Check: PASSED
-LTP-Phases:
-  - Phase 1: 输入解析 ✅
-  - Phase 2: 层级诊断 ✅
-  - Phase 3: 逐层分析 ✅
-  - Phase 4: 提级判断 ✅
-  - Phase 5: 结论输出 ✅
-Review:
-  - Reviewer: @Worker-Codex
-  - Score: 90/100
-  - Status: APPROVED WITH SUGGESTIONS
-  - Suggestions:
-    - 形式化表述中部分符号语义可更精确
-    - ISC验收标准建议添加量化指标
-    - Ring -1定义在File Deletion中需明确
+LTP-Phases: ''
+Review: ''
 ---
 
 # RFC: 操作前强制检查协议 (Pre-Execution Checklist Protocol)

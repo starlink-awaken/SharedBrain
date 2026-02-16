@@ -1,18 +1,19 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
-Analyze: "\u6839\u672C\u539F\u56E0\u5206\u6790 (5 Whys)\u3002"
-Insight: "\u63D0\u70BC\u6D1E\u5BDF\u3002"
-Learnings: "\u5B66\u5230\u7684\u77E5\u8BC6 (P0)\u3002"
-Review: "\u56DE\u987E\u76EE\u6807\u4E0E\u7ED3\u679C\u3002"
-Type: Knowledge
+Analyze: 根本原因分析 (5 Whys)。
+Insight: 提炼洞察。
+Learnings: 学到的知识 (P0)。
+Review: 回顾目标与结果。
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

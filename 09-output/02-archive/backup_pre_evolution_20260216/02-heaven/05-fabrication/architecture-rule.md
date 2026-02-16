@@ -1,26 +1,26 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L0
+Updated: '2026-02-16'
+Layer: L4
 Constraint: MANDATORY
-00-origin: "\u7CFB\u7EDF\u8D77\u6E90\u4E0E\u5317\u6781\u661F\u6307\u6807\u3002"
-01-philosophy: "\u54F2\u5B66\u5143\u5143\u5C42\u3002"
-02-heaven: "\u5929\u9053\u5C42\uFF08\u516C\u7406/\u5143\u89C4\u5219\uFF09\u3002"
-03-vision: "\u613F\u666F\u5C42\u3002"
-04-governance: "\u6CBB\u7406\u4E0E\u534F\u8BAE\u5C42\u3002"
-05-actors: "\u5206\u914D\u4E0E\u89D2\u8272\u5C42\uFF08Worker \u914D\u7F6E\u6587\u4EF6\
-  \uFF09\u3002"
-06-context: "\u4E0A\u4E0B\u6587\u4E0E\u73AF\u5883\u3002"
-07-memory: "\u8BB0\u5FC6\u7CFB\u7EDF\uFF08M0-M4\uFF09\u3002"
-08-infrastructure: "\u57FA\u7840\u8BBE\u65BD\uFF08Hive/Inbox/Bulletin\uFF09\u3002"
-09-output: "\u4EA4\u4ED8\u7269\u4E0E\u4EA7\u54C1\u3002"
-10-support: "\u811A\u672C\u3001\u6A21\u677F\u4E0E\u5DE5\u5177\u3002"
-Type: Knowledge
+00-origin: 系统起源与北极星指标。
+01-philosophy: 哲学元元层。
+02-heaven: 天道层（公理/元规则）。
+03-vision: 愿景层。
+04-governance: 治理与协议层。
+05-actors: 分配与角色层（Worker 配置文件）。
+06-context: 上下文与环境。
+07-memory: 记忆系统（M0-M4）。
+08-infrastructure: 基础设施（Hive/Inbox/Bulletin）。
+09-output: 交付物与产品。
+10-support: 脚本、模板与工具。
 ---
+
 # 架构治理规则 (Architecture Rule) — L0 天道层
 
 **L-1 映射**: ArchitectureConstraint

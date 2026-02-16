@@ -11,11 +11,7 @@ Type: Knowledge
 ---
 # 架构约束规则 (ArchitectureRule)
 
-**Status**: DRAFT
-**Version**: 0.1
-**Created**: 2026-02-14
-**Layer**: L0 天道层
-**Authority**: L-1 Constraint理论
+
 **L-1约束**: ArchitectureConstraint (constraint_extended.md)
 
 ---

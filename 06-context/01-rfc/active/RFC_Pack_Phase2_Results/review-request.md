@@ -1,11 +1,14 @@
 ---
 Type: Review Request
 Status: APPROVED_WITH_CONDITIONS
-Version: 1.1
-Owner: @team-lead
+Version: '1.1'
+Owner: '@team-lead'
 Authority: 04-governance/03-protocols/RFC.md
-Created: 2026-02-16
-Revised: 2026-02-16
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+Revised: '2026-02-16'
 Target: RFC Pack Phase 2 Results
 ---
 

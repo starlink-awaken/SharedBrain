@@ -1,16 +1,17 @@
 ---
-Status: 'SUPERSEDED'
-Version: 1.0
+Type: RFC
+Status: SUPERSEDED
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '06-context/INDEX.md'
-Updated: '2026-02-15'
+Authority: 06-context/INDEX.md
 Created: '2026-02-15'
-Layer: 'L4'
-Constraint: 'REQUIRED'
-Protocol: 'CE (Constraint Engine)'
-Superseded By: 'RFC-INTEGRATION-GOVERNANCE'
-Type: 'RFC'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+Protocol: CE (Constraint Engine)
+Superseded By: RFC-INTEGRATION-GOVERNANCE
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

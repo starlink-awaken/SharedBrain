@@ -1,3 +1,15 @@
+---
+Type: Knowledge
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Worker-Antigravity'
+Authority: 08-infrastructure/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L4
+Constraint: REQUIRED
+---
+
 # Pre-Execution Dashboard
 
 根据 RFC-20260216-EXEC-DASHBOARD 实现的操作检查执行率仪表盘。

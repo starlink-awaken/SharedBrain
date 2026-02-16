@@ -1,30 +1,26 @@
 ---
 Status: ACTIVE
 Version: 1.0
-Owner: '@Worker-Antigravity'
+Owner: "@Worker-Antigravity"
 Authority: 04-governance/INDEX.md
-Updated: '2026-02-15'
+Updated: "2026-02-15"
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
 Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
 Rfcprotocol ≝ { ... }
 ```
 
-
-
-
-
 ---
-
 
 # 📜 RFC 协议 (Request for Comments Protocol) — L2 治理层
 
-**L1 标准**: [04-governance/02-standards/document-standard.md](04-governance/02-standards/document-standard.md)
+**L1 标准**: [文档标准](../02-standards/document-standard.md)
 
 ---
 
@@ -56,21 +52,27 @@ RFC_Protocol : Protocol ⊂ Dynamics
 ## 2. 核心工作流 (Standard Workflow)
 
 ### 阶段 0：前置思辨 (Pre-Check) ⛔
+
 在发起 RFC 之前，必须执行 **Protocol-T (十柱覆盖协议)**。
+
 - 若 Tier-1 (00, 02, 03) 无法闭环，禁止进入 Drafting 阶段。
 
 ### 阶段 1：草拟 (Drafting)
+
 - **命名**: 必须遵循 `rfc--[slug]--[yyyy-mm-dd].md`。
 - **存储**: 初步放置于 `06-context/01-rfc/active/`。
 - **内容**: 必须包含背景分析、具体的 `diff` 推演、以及对十柱矩阵的影响评估。
 
 ### 阶段 2：董事会审议 (Board Review)
+
 通过 `@Board` 触发多角色评审：
+
 - **@Builder**: 技术可行性与工程 ROI。
 - **@Devil**: 极端情况下的安全风险与逻辑漏洞。
 - **@Sage**: 架构对齐与哲学一致性。
 
 ### 阶段 3：共识与决策 (Decision)
+
 - **L0 (天道) / L1 (愿景) 变更**: 必须获得 @Prime 签署（🔴 SEALED）。
 - **L2 (治理) / L3 (实施) 变更**: 获得 Board 多数通过即可进入实施。
 
@@ -89,10 +91,11 @@ RFC_Protocol : Protocol ⊂ Dynamics
 ## 4. 冲突处理 (Conflict Resolution)
 
 若 RFC 内容与 L0 元规则（Rule-R/T/I）冲突：
+
 1. **INT-0 阻断**: 修改提案以符合元规则。
 2. **神圣豁免**: 若必须突破元规则，则该 RFC 必须标记为 `BREAKING_AXIOM`，且仅能由 @Prime 亲自执行。
 
 ---
 
-*Last Updated: 2026-02-15 by @Worker-Antigravity*
-*Deducted from L0 GovernanceLaw.*
+_Last Updated: 2026-02-15 by @Worker-Antigravity_
+_Deducted from L0 GovernanceLaw._

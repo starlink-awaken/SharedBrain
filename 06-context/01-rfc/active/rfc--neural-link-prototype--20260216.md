@@ -1,13 +1,19 @@
 ---
 Type: RFC
 Status: DRAFT
-Owner: @Worker-Antigravity
-Created: 2026-02-16
-Updated: 2026-02-16
-Tags: [neural-link, context-injection, intent-prediction, proactive-suggestion]
+Version: '1.0'
+Owner: '@Worker-Antigravity'
+Authority: 06-context/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
+Tags: '[neural-link, context-injection, intent-prediction, proactive-suggestion]'
 RFC_ID: RFC_NL_1
-Related: [02-heaven/06-mnemosyne/mnemosyne.md, 07-memory/README.md]
+Related: '[02-heaven/06-mnemosyne/mnemosyne.md, 07-memory/README.md]'
 ---
+
+> Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 
 # RFC: NL-1 Neural Link Prototype
 
@@ -15,7 +21,6 @@ Related: [02-heaven/06-mnemosyne/mnemosyne.md, 07-memory/README.md]
 
 Neural Link is a **context-aware intent prediction system** that proactively suggests actions based on injected context. This RFC defines the prototype architecture for monitoring external context sources, predicting user intent, and providing proactive suggestions to the SharedBrain system.
 
-**Vision**: Transform SharedBrain from reactive to proactive by understanding user context before explicit requests.
 
 ---
 

@@ -1,17 +1,18 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
 Date: '2026-02-15'
 RFC: '[rfc--layer-promotion-protocol-20260215.md](../../RFC_Pack_Genesis_v2/Module_C_Immune/rfc--layer-promotion--20260215.md)'
 Reviewer: '@Worker-Antigravity'
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

@@ -1,16 +1,17 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-R1: "\u63A8\u7406\u4F18\u5148\u6A21\u578B \u2014 \u6DF1\u5EA6\u601D\u8003\u80FD\u529B"
+R1: 推理优先模型 — 深度思考能力
 Tier: 2
-Type: Knowledge
 ---
+
 ## 形式化摘要 ≝
 
 ```

@@ -1,21 +1,23 @@
 ---
-Status: 'SUPERSEDED'
-Version: 1.0
+Type: Major Infrastructure Extension (重大基础设施扩展)
+Status: SUPERSEDED
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '06-context/INDEX.md'
-Updated: '2026-02-15'
+Authority: 06-context/INDEX.md
 Created: '2026-02-15'
-Layer: 'L4'
-Constraint: 'REQUIRED'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
 Approved: '2026-02-12 by @Prime (路径 A: 批准为方向性蓝图)'
 Author: '@Worker-Kiro'
 Date: '2026-02-12'
-Extends: 'RFC Architecture v2 Genesis (v2.3 APPROVED), Soul Interface v1.0'
-Requires: 'Phase 0-A 完成后实施'
-Reviews: '4 份 (Claude: APPROVE w/ revisions, Gemini: RECOMMEND APPROVAL, Copilot: APPROVE w/ suggestions, OpenCode: REVISE → 反馈已记录为 TODO)'
-Superseded By: 'RFC-INTEGRATION-EXECUTION'
-Type: 'Major Infrastructure Extension (重大基础设施扩展)'
+Extends: RFC Architecture v2 Genesis (v2.3 APPROVED), Soul Interface v1.0
+Requires: Phase 0-A 完成后实施
+Reviews: '4 份 (Claude: APPROVE w/ revisions, Gemini: RECOMMEND APPROVAL, Copilot:
+  APPROVE w/ suggestions, OpenCode: REVISE → 反馈已记录为 TODO)'
+Superseded By: RFC-INTEGRATION-EXECUTION
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

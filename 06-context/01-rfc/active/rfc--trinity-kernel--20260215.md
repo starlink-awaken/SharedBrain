@@ -1,16 +1,17 @@
 ---
-Status: 'APPROVED'
-Version: 1.0
+Type: Architecture (架构升级)
+Status: APPROVED
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: '06-context/INDEX.md'
-Updated: '2026-02-15'
+Authority: 06-context/INDEX.md
 Created: '2026-02-15'
-Layer: 'L0 (Architecture) & L4 (Runtime)'
-Constraint: 'REQUIRED'
+Updated: '2026-02-16'
+Layer: L3
+Constraint: REQUIRED
 Author: '@Worker-GLM'
 Sponsor: '@Prime'
-Type: 'Architecture (架构升级)'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

@@ -1,27 +1,27 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Method: "L2 \u6DF1\u5EA6\u5BA1\u8BA1 \u2014 \u5168\u7CFB\u7EDF\u4EA4\u53C9\u9A8C\u8BC1"
-P-C1: "\u4FEE\u590D SOUL.md \u4E24\u5904\u65AD\u94FE\u5F15\u7528 (~5min)"
-P-C2: "\u4FEE\u590D Protocols/README.md \u7D22\u5F15\u8868\u81EA\u76F8\u77DB\u76FE\
-  \ (~5min)"
-P-H1: "\u4FEE\u590D Protocol_C \u5F52\u6863\u8DEF\u5F84 (~2min)"
-P-H2: "\u4FEE\u590D Protocol_A Authority \u5B57\u6BB5 (~1min)"
-P-H3: "\u66F4\u65B0 GLOBAL_TODO M6 \u72B6\u6001 (~5min)"
-P-H4: "\u6E05\u7406 Inbox \u91CD\u590D\u6587\u4EF6 (~10min)"
-P-M1: "\u521B\u5EFA `Memories/Knowledge/Decisions/` \u76EE\u5F55 (~1min)"
-P-M2: "\u66F4\u65B0 Standards/README.md \u7D22\u5F15 (~5min)"
-P-M3: "\u66F4\u65B0 README.md \u9879\u76EE\u7ED3\u6784"
-P-M4: "\u4FEE\u590D Board \u6A21\u677F\u5F15\u7528"
-P-M5: "\u6F84\u6E05 Protocol C \u4E0E SI \xA710 \u7684\u5B58\u50A8\u533A\u5206"
-Type: Knowledge
+Method: L2 深度审计 — 全系统交叉验证
+P-C1: 修复 SOUL.md 两处断链引用 (~5min)
+P-C2: 修复 Protocols/README.md 索引表自相矛盾 (~5min)
+P-H1: 修复 Protocol_C 归档路径 (~2min)
+P-H2: 修复 Protocol_A Authority 字段 (~1min)
+P-H3: 更新 GLOBAL_TODO M6 状态 (~5min)
+P-H4: 清理 Inbox 重复文件 (~10min)
+P-M1: 创建 `Memories/Knowledge/Decisions/` 目录 (~1min)
+P-M2: 更新 Standards/README.md 索引 (~5min)
+P-M3: 更新 README.md 项目结构
+P-M4: 修复 Board 模板引用
+P-M5: 澄清 Protocol C 与 SI §10 的存储区分
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

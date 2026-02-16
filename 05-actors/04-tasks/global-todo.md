@@ -59,6 +59,20 @@ Module E (Immune)     ██
 Module F (Evol)           ██      ██
 ```
 
+### 研究阶段 (2026-02-16)
+
+| #     | 任务                                | 状态      | 主执行者            | 审查者       | 产出                                                                 | 优先级 |
+| :---- | :---------------------------------- | :-------- | :------------------ | :----------- | :------------------------------------------------------------------- | :----- |
+| **Phase 2: Autopoietic AI Research** |           |                     |              |                                                                      |        |
+| APR-1 | arXiv 论文研究 (Autopoietic/Memory) | ✅ 完成   | explore-arXiv       | @Worker-Claude | 20+ 2025-2026 论文综述 + 关键概念提取                                | P0     |
+| APR-2 | GitHub Trends 分析 (框架对比)       | ✅ 完成   | explore-GitHub      | @Worker-Claude | 30+ 开源项目对比 (LangGraph/AutoGen/CrewAI/MemOS)                   | P0     |
+| APR-3 | 中文社区研究 (国内项目)             | ✅ 完成   | explore-CN-Comm     | @Worker-Claude | MemOS/HaluMem/NevaMind-AI 等真实项目分析                            | P0     |
+| APR-4 | 模式对比报告 (4框架×8维度)          | ✅ 完成   | @Worker-Claude      | @Prime       | `09-output/20260216_pattern-comparison-report.md` (592行)           | P0     |
+| APR-5 | 创新机会点报告 (7概念+路线图)       | ✅ 完成   | @Worker-Claude      | @Prime       | `09-output/20260216_innovation-opportunities-report.md` (737行)     | P0     |
+| APR-6 | 风险警告报告 (HaluMem基准+缓解)     | ✅ 完成   | @Worker-Claude      | @Prime       | `09-output/20260216_risk-assessment-report.md` (1111行)             | P0     |
+| APR-7 | 质量检查报告 (8层检查)              | ✅ 完成   | @Worker-Claude      | @Prime       | `09-output/20260216_QUALITY_CHECK_REPORT.md` (341行) / 评分 9.8/10 | P1     |
+| APR-8 | 系统状态更新 & 交付文件             | ✅ 完成   | @Worker-Claude      | @Prime       | pre-genesis-state.md / global-todo.md / Board 公告                  | P1     |
+
 ### 任务明细
 
 | #     | 任务                                | 状态      | 主执行者            | 审查者       | 产出                                                                 | 优先级 |

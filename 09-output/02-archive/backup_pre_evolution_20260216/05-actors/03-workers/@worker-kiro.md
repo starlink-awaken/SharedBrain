@@ -1,15 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Do: "\u66F4\u65B0 INDEX.md\uFF0C\u7EF4\u62A4 GLOBAL_TODO\uFF0C\u6574\u7406 RFC\u3002"
-Type: Knowledge
+Do: 更新 INDEX.md，维护 GLOBAL_TODO，整理 RFC。
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

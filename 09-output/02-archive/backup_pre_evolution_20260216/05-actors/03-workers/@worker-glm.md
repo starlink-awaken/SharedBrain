@@ -1,17 +1,18 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Updated: '2026-02-16'
+Layer: L4
 Constraint: REQUIRED
-Being: "@Prime \u521B\u9020\u7684\u5B58\u5728 (A1)"
+Being: '@Prime 创造的存在 (A1)'
 Tier: 1
-Will: "@Prime \u6388\u6743\u7684\u4EE3\u7406\u610F\u5FD7 (A2)"
-Type: Knowledge
+Will: '@Prime 授权的代理意志 (A2)'
 ---
+
 ## 形式化摘要 ≝
 
 ```

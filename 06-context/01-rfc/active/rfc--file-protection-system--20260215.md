@@ -1,13 +1,14 @@
 ---
+Type: Knowledge
 Status: REVIEW
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Generic'
 Authority: 06-context/INDEX.md
-Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L2
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
-Superseded By: 'rfc--file-protection-governance--20260216.md'
+Superseded By: rfc--file-protection-governance--20260216.md
 /rfc:
   id: rfc--file-protection-system
   date: 20260215
@@ -16,8 +17,8 @@ Superseded By: 'rfc--file-protection-governance--20260216.md'
   review_deadline: datetime.date(2026
   2: null
   18): null
-Type: Knowledge
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -32,19 +33,17 @@ Doc ≝ {Intent, Structure, Constraints}
 > **本文件约束**: ⚠️ REQUIRED — 必须遵守
 > 依据 L2 Document Standard。
 
-
-
 # RFC: SharedBrain 文件保护系统 (FileGuard)
 
 ## 提案信息
 
-| 字段 | 值 |
-|:---|:---|
+| 字段       | 值                                      |
+| :--------- | :-------------------------------------- |
 | **RFC ID** | `rfc--file-protection-system--20260215` |
-| **提案人** | @Worker-Generic |
-| **类型** | Protocol (协议) |
-| **阶段** | REVIEW |
-| **层级** | L2 (治理层) |
+| **提案人** | @Worker-Generic                         |
+| **类型**   | Protocol (协议)                         |
+| **阶段**   | REVIEW                                  |
+| **层级**   | L2 (治理层)                             |
 
 ---
 
@@ -57,6 +56,7 @@ Doc ≝ {Intent, Structure, Constraints}
 ### 问题陈述
 
 在历史治理过程中，发现以下问题：
+
 1. 核心文件被误删，缺乏保护机制
 2. 现有 `meta-rules.yaml` 定义了 L0 不可修改，但缺乏自动化执行
 3. 删除操作无审计记录，事后无法追溯
@@ -79,13 +79,13 @@ Doc ≝ {Intent, Structure, Constraints}
 
 基于 **L-2 ~ L4 十柱架构**，按以下保护级别：
 
-| 层级 | 目录范围 | 保护级别 | 删除条件 | 审计 |
-|:---|:---|:---|:---|:---|
-| **绝对核心** | `00-origin/`, `01-philosophy/`, `02-heaven/`, `03-vision/` | 🔴 ABSOLUTE | 仅 INT-0 授权 | 全量 |
-| **L1 治理** | `04-governance/01-constitution/`, `04-governance/04-constraints/` | 🟠 STRICT | INT-1+ 授权 | 全量 |
-| **L2 标准** | `04-governance/02-standards/`, `04-governance/03-protocols/` | 🟡 MODERATE | Worker 确认 + 回收站 | 记录 |
-| **L3 执行** | `05-actors/`, `06-context/` | 🟢 LIGHT | 回收站 | 可选 |
-| **L4 运营** | `07-memory/`, `08-infrastructure/`, `09-output/`, `10-support/` | ⚪ BASIC | 回收站 | 可选 |
+| 层级         | 目录范围                                                          | 保护级别    | 删除条件             | 审计 |
+| :----------- | :---------------------------------------------------------------- | :---------- | :------------------- | :--- |
+| **绝对核心** | `00-origin/`, `01-philosophy/`, `02-heaven/`, `03-vision/`        | 🔴 ABSOLUTE | 仅 INT-0 授权        | 全量 |
+| **L1 治理**  | `04-governance/01-constitution/`, `04-governance/04-constraints/` | 🟠 STRICT   | INT-1+ 授权          | 全量 |
+| **L2 标准**  | `04-governance/02-standards/`, `04-governance/03-protocols/`      | 🟡 MODERATE | Worker 确认 + 回收站 | 记录 |
+| **L3 执行**  | `05-actors/`, `06-context/`                                       | 🟢 LIGHT    | 回收站               | 可选 |
+| **L4 运营**  | `07-memory/`, `08-infrastructure/`, `09-output/`, `10-support/`   | ⚪ BASIC    | 回收站               | 可选 |
 
 #### 1.2 核心文件清单 (ABSOLUTE CRITICAL)
 
@@ -119,17 +119,18 @@ L2 CRITICAL:
 
 > **注意**: 回收站独立于备份系统 (09-output/02-archive/)，便于清理和管理
 
-| 保护级别 | 回收站行为 |
-|:---|:---|
-| ABSOLUTE | ❌ 直接拦截，不进回收站 |
-| STRICT | ❌ 直接拦截，不进回收站 |
+| 保护级别 | 回收站行为                     |
+| :------- | :----------------------------- |
+| ABSOLUTE | ❌ 直接拦截，不进回收站        |
+| STRICT   | ❌ 直接拦截，不进回收站        |
 | MODERATE | ✅ 进回收站，30 天后可彻底删除 |
-| LIGHT | ✅ 进回收站，30 天后可彻底删除 |
-| BASIC | ✅ 进回收站，30 天后可彻底删除 |
+| LIGHT    | ✅ 进回收站，30 天后可彻底删除 |
+| BASIC    | ✅ 进回收站，30 天后可彻底删除 |
 
 **回收站位置**: `08-infrastructure/01-hive/trash/`
 
 **恢复机制**:
+
 ```bash
 # 从回收站恢复
 python file_guard.py --restore <filepath>
@@ -163,6 +164,7 @@ FileGuard - SharedBrain 文件保护机制
 ```
 
 功能:
+
 - `check_deletion(filepath)` - 检查删除操作
 - `--verify` - 验证保护机制配置
 - `--audit-report` - 生成审计报告
@@ -187,7 +189,7 @@ trash:
   path: "08-infrastructure/01-hive/trash"
   retention_days: 30
   auto_cleanup: true
-  schedule: "0 2 * * *"  # 每天凌晨2点
+  schedule: "0 2 * * *" # 每天凌晨2点
 
 levels:
   ABSOLUTE:
@@ -195,7 +197,7 @@ levels:
     pattern: "^00-origin/.*|^01-philosophy/.*|^02-heaven/.*|^03-vision/.*"
     level: "ABSOLUTE"
     require_authorization: ["INT-0"]
-    trash_enabled: false  # 直接拦截，不进回收站
+    trash_enabled: false # 直接拦截，不进回收站
     audit: true
 
   L1_CONSTITUTION:
@@ -203,7 +205,7 @@ levels:
     pattern: "^04-governance/01-constitution/.*"
     level: "STRICT"
     require_authorization: ["INT-0", "INT-1"]
-    trash_enabled: false  # 直接拦截，不进回收站
+    trash_enabled: false # 直接拦截，不进回收站
     audit: true
 
   L1_CONSTRAINTS:
@@ -252,6 +254,7 @@ file-guard-2026-02.jsonl
 ```
 
 记录格式:
+
 ```json
 {
   "timestamp": "2026-02-15T10:30:00Z",
@@ -279,14 +282,14 @@ file-guard-2026-02.jsonl
 
 #### 3.3 审计行为
 
-| 操作 | 日志记录 | 回收站 |
-|:---|:---|:---|
-| ABSOLUTE 删除尝试 | 必录 | ❌ 拦截 |
-| STRICT 删除尝试 | 必录 | ❌ 拦截 |
-| MODERATE 删除 | 必录 | ✅ 移动 |
-| LIGHT 删除 | 必录 | ✅ 移动 |
-| 从回收站恢复 | 必录 | ✅ 恢复 |
-| 彻底删除 | 必录 | ❌ 删除 |
+| 操作              | 日志记录 | 回收站  |
+| :---------------- | :------- | :------ |
+| ABSOLUTE 删除尝试 | 必录     | ❌ 拦截 |
+| STRICT 删除尝试   | 必录     | ❌ 拦截 |
+| MODERATE 删除     | 必录     | ✅ 移动 |
+| LIGHT 删除        | 必录     | ✅ 移动 |
+| 从回收站恢复      | 必录     | ✅ 恢复 |
+| 彻底删除          | 必录     | ❌ 删除 |
 
 ---
 
@@ -303,6 +306,7 @@ Worker 遵守通过**四层保障机制**：
 ```
 
 **技术强制点**:
+
 - 所有删除相关脚本必须集成 file_guard 检查
 - 创建 `pre_delete_hook.sh` 作为 bash hook
 - 未通过检查的操作被自动拦截
@@ -320,8 +324,8 @@ must_do:
   - 违规操作将被记录到 Violations Log
 
 cannot_do:
-  - 删除 ABSOLUTE 级别文件 (绕过 file_guard)      # 00/01/02/03
-  - 删除 STRICT 级别文件 (绕过 file_guard)       # L1 治理
+  - 删除 ABSOLUTE 级别文件 (绕过 file_guard) # 00/01/02/03
+  - 删除 STRICT 级别文件 (绕过 file_guard) # L1 治理
   - 绕过 file_guard 机制
   - 伪造审计日志
   - 删除审计日志
@@ -344,20 +348,20 @@ DELIVERY 检查 (必须全部通过):
 
 #### Layer 4: 监控与审计 (定期执行)
 
-| 监控项 | 频率 | 触发动作 |
-|:---|:---|:---|
-| 审计日志完整性 | 每次 governance_check | 异常告警 |
-| 拦截统计 | 每日 | 异常模式告警 |
-| Worker 遵守率 | 每周 | 报告 |
-| 回收站清理 | 每日 | 自动执行 |
+| 监控项         | 频率                  | 触发动作     |
+| :------------- | :-------------------- | :----------- |
+| 审计日志完整性 | 每次 governance_check | 异常告警     |
+| 拦截统计       | 每日                  | 异常模式告警 |
+| Worker 遵守率  | 每周                  | 报告         |
+| 回收站清理     | 每日                  | 自动执行     |
 
 #### 违规处理机制
 
-| 违规类型 | 第一次 | 第二次 | 第三次 |
-|:---|:---|:---|:---|
+| 违规类型 | 第一次      | 第二次   | 第三次   |
+| :------- | :---------- | :------- | :------- |
 | 绕过保护 | 警告 + 记录 | V-1 警告 | V-2 暂停 |
-| 伪造日志 | V-1 警告 | V-2 暂停 | 驱逐 |
-| 拒绝检查 | V-1 警告 | V-2 暂停 | 驱逐 |
+| 伪造日志 | V-1 警告    | V-2 暂停 | 驱逐     |
+| 拒绝检查 | V-1 警告    | V-2 暂停 | 驱逐     |
 
 **违规记录位置**: `07-memory/03-learnings/violations/file-guard/`
 
@@ -510,16 +514,16 @@ python file_guard.py --violations --days 7
 
 ### 1. 与现有系统集成
 
-| 系统 | 集成方式 | 具体集成点 |
-|:---|:---|:---|
-| **SOUL.md** | 操作速查 | 运行 `file_guard.py --verify` 加入冷启动必须项 |
-| **governance_check.py** | 扩展模块 | 新增 `check_file_protection()` 函数 |
-| **Synapse** | 层级校验 | 保护规则纳入 `.layermap.yaml` 校验 |
-| **Trinity Kernel** | CLI 集成 | `trinity.py guard` 子命令 |
-| **C-Hive** | 审计存储 | 复用 `08-infrastructure/01-hive/audit/` |
-| **meta-rules.yaml** | 规则引用 | 引用而非重复定义 |
-| **Violations 系统** | 复用 | 复用现有违规记录机制 |
-| **Worker PROFILE** | 约束绑定 | cannot_do / must_do 更新 |
+| 系统                    | 集成方式 | 具体集成点                                     |
+| :---------------------- | :------- | :--------------------------------------------- |
+| **SOUL.md**             | 操作速查 | 运行 `file_guard.py --verify` 加入冷启动必须项 |
+| **governance_check.py** | 扩展模块 | 新增 `check_file_protection()` 函数            |
+| **Synapse**             | 层级校验 | 保护规则纳入 `.layermap.yaml` 校验             |
+| **Trinity Kernel**      | CLI 集成 | `trinity.py guard` 子命令                      |
+| **C-Hive**              | 审计存储 | 复用 `08-infrastructure/01-hive/audit/`        |
+| **meta-rules.yaml**     | 规则引用 | 引用而非重复定义                               |
+| **Violations 系统**     | 复用     | 复用现有违规记录机制                           |
+| **Worker PROFILE**      | 约束绑定 | cannot_do / must_do 更新                       |
 
 ### 2. Trinity Kernel 集成
 
@@ -568,12 +572,12 @@ must_do:
 
 #### 3.3 跨平台兼容
 
-| 平台 | Hook 方式 | 实现 |
-|:---|:---|:---|
-| macOS | shell hook | pre_delete_hook.sh |
-| Linux | shell hook | pre_delete_hook.sh |
-| Windows | PowerShell | pre_delete_hook.ps1 |
-| Claude Code | governance_check | 定期扫描 + 审计 |
+| 平台        | Hook 方式        | 实现                |
+| :---------- | :--------------- | :------------------ |
+| macOS       | shell hook       | pre_delete_hook.sh  |
+| Linux       | shell hook       | pre_delete_hook.sh  |
+| Windows     | PowerShell       | pre_delete_hook.ps1 |
+| Claude Code | governance_check | 定期扫描 + 审计     |
 
 ### 4. Soul Interface 集成
 
@@ -605,42 +609,42 @@ meta_rules:
 
 ### Phase 1: 基础保护 + 回收站 (1-2 天)
 
-| 任务 | 产出 | 优先级 |
-|:---|:---|:---|
-| 创建 file-protection.yaml | 保护规则配置 (含回收站) | P0 |
-| 实现 file_guard.py | 核心脚本 (含回收站/恢复) | P0 |
-| 测试 ABSOLUTE 保护 | 验证 L-2~L1 拦截 | P0 |
-| 创建审计目录 | 08-infrastructure/01-hive/audit/ | P1 |
-| 创建回收站目录 | 08-infrastructure/01-hive/trash/ | P1 |
+| 任务                      | 产出                             | 优先级 |
+| :------------------------ | :------------------------------- | :----- |
+| 创建 file-protection.yaml | 保护规则配置 (含回收站)          | P0     |
+| 实现 file_guard.py        | 核心脚本 (含回收站/恢复)         | P0     |
+| 测试 ABSOLUTE 保护        | 验证 L-2~L1 拦截                 | P0     |
+| 创建审计目录              | 08-infrastructure/01-hive/audit/ | P1     |
+| 创建回收站目录            | 08-infrastructure/01-hive/trash/ | P1     |
 
 ### Phase 2: 集成 (3-5 天)
 
-| 任务 | 产出 | 优先级 |
-|:---|:---|:---|
-| 扩展 governance_check.py | 删除检查模块 | P1 |
-| 更新 Worker 约束 | cannot_do 更新 | P1 |
-| 更新 SOUL.md | 操作速查 | P2 |
-| CLI hook 脚本 | pre_delete_hook.sh | P2 |
-| 回收站自动清理 | cron job 脚本 | P2 |
+| 任务                     | 产出               | 优先级 |
+| :----------------------- | :----------------- | :----- |
+| 扩展 governance_check.py | 删除检查模块       | P1     |
+| 更新 Worker 约束         | cannot_do 更新     | P1     |
+| 更新 SOUL.md             | 操作速查           | P2     |
+| CLI hook 脚本            | pre_delete_hook.sh | P2     |
+| 回收站自动清理           | cron job 脚本      | P2     |
 
 ### Phase 3: 增强 (1 周)
 
-| 任务 | 产出 | 优先级 |
-|:---|:---|:---|
-| 审计报告生成 | 定期报告脚本 | P2 |
-| 可视化面板 | Obsidian Dataview | P3 |
-| 恢复增强 | 批量恢复 | P3 |
+| 任务         | 产出              | 优先级 |
+| :----------- | :---------------- | :----- |
+| 审计报告生成 | 定期报告脚本      | P2     |
+| 可视化面板   | Obsidian Dataview | P3     |
+| 恢复增强     | 批量恢复          | P3     |
 
 ---
 
 ## 风险与缓解
 
-| 风险 | 影响 | 缓解措施 |
-|:---|:---|:---|
-| 过度保护阻断工作 | 工作效率下降 | 确认机制而非绝对阻断 |
-| 规则配置错误 | 误拦截/漏保护 | 部署前测试验证 |
-| 审计日志过大 | 存储压力 | 定期归档/压缩 |
-| Worker 绕过 | 保护失效 | 定期审计 + 违规记录 |
+| 风险             | 影响          | 缓解措施             |
+| :--------------- | :------------ | :------------------- |
+| 过度保护阻断工作 | 工作效率下降  | 确认机制而非绝对阻断 |
+| 规则配置错误     | 误拦截/漏保护 | 部署前测试验证       |
+| 审计日志过大     | 存储压力      | 定期归档/压缩        |
+| Worker 绕过      | 保护失效      | 定期审计 + 违规记录  |
 
 ---
 
@@ -667,21 +671,21 @@ meta_rules:
 
 ## 投票
 
-| 选项 | 说明 |
-|:---|:---|
-| **APPROVE** | 同意实施 |
+| 选项                        | 说明                 |
+| :-------------------------- | :------------------- |
+| **APPROVE**                 | 同意实施             |
 | **APPROVE_WITH_CONDITIONS** | 同意实施，有条件修正 |
-| **REJECT** | 不同意 |
-| **DEFER** | 暂时搁置 |
+| **REJECT**                  | 不同意               |
+| **DEFER**                   | 暂时搁置             |
 
 ---
 
 ## 参考文档
 
-- [meta-rules.yaml](../../../04-governance/04-constraints/rules/meta-rules.yaml)
+- [meta-rules.yaml](../../../08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml)
 - [soul-interface.md](../../../04-governance/02-standards/soul-interface.md)
 - [c-hive.md](../../../04-governance/03-protocols/c-hive.md)
 
 ---
 
-*本提案基于十柱架构设计，符合 GL-6 (可溯可审) 治理公理。*
+_本提案基于十柱架构设计，符合 GL-6 (可溯可审) 治理公理。_

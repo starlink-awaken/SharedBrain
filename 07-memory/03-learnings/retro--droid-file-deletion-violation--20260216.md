@@ -1,10 +1,14 @@
 ---
 Type: Retrospective
 Status: ACTIVE
-Owner: @Worker-Droid
-Created: 2026-02-16
+Version: '1.0'
+Owner: '@Worker-Droid'
+Authority: 07-memory/INDEX.md
+Created: '2026-02-16'
+Updated: '2026-02-16'
 Layer: L4
-Tags: [violation, file-operation, protection-ring, lesson-learned]
+Constraint: REQUIRED
+Tags: '[violation, file-operation, protection-ring, lesson-learned]'
 ---
 
 # 复盘：文件删除违规事件

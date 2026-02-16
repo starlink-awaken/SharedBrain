@@ -1,12 +1,13 @@
 ---
+Type: Knowledge
 Status: REVIEW
-Version: 0.6
+Version: '0.6'
 Owner: '@Worker-Claude'
 Authority: .layermap.yaml + system-layering.md
-Created: 2026-02-16
-Layer: L2 (需推演至 L1 标准)
+Created: '2026-02-16'
+Updated: '2026-02-16'
+Layer: L3
 Constraint: REQUIRED
-Type: Knowledge
 ---
 
 ## 0. 形式化摘要 ≝

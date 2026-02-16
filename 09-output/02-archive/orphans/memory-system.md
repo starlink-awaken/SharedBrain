@@ -1,19 +1,19 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Updated: '2026-02-14'
 Created: '2026-02-15'
-Layer: L1
+Updated: '2026-02-16'
+Layer: L4
 Constraint: STRICT
 OpenClaw: https://github.com/0xRcusRS/OpenClaw
 OpenContext: https://github.com/0xranx/OpenContext
 Source: OpenClaw/memsearch/OpenContext analysis
-memsearch: "\u5FAE\u4FE1\u6587\u7AE0 - OpenClaw\u8BB0\u5FC6\u7CFB\u7EDF\u8F7B\u91CF\
-  \u5316\u590D\u523B"
-Type: Knowledge
+memsearch: 微信文章 - OpenClaw记忆系统轻量化复刻
 ---
+
 # 记忆系统理论 (Memory System Theory)
 
 **L-2 Mapping**: Object(Memory) × Process(Watch→Index→Search→Compact) × Pattern(记忆模式)

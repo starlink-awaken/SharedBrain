@@ -1,9 +1,10 @@
 from typing import Dict, Any, List
+from .synapse_processor import synapse_processor
 
 
 class ContextPipeline:
     def __init__(self):
-        self.context_processors = []
+        self.context_processors = [timestamp_processor, user_intent_processor, synapse_processor]
 
     def add_processor(self, processor):
         self.context_processors.append(processor)
