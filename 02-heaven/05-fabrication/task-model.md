@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 02-heaven/INDEX.md
 Created: 2026-02-15
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 Type: Knowledge
 ---
 
@@ -23,15 +23,16 @@ Type: Knowledge
 
 ```
 TaskExecutionModel : L0_Axiom
-内涵  ≝ {Concept, Design, Execution, Validation}
+内涵  ≝ {Concept, Design, Execution, Validation, NeuroFlow}
 外延  ≝ {t | isTask(t) ∧ hasPhase(t, C) ∧ hasPhase(t, D) ∧ hasPhase(t, E) ∧ hasPhase(t, V)}
-依赖  ⊣ {L-1.Fabrication, L0.META_RULES}
+依赖  ⊣ {L-1.Fabrication, L0.META_RULES, NeuroFlow}
 映射  ↦ L-1_Philosophy/Constraint/fabrication.md
 公理  ≝
     (T1) ∀t ∈ Task: ∃c ∈ Concept: defines(t, c)
     (T2) ∀c ∈ Concept: ∃d ∈ Design: elaborates(c, d)
     (T3) ∀d ∈ Design: ∃e ∈ Execution: implements(d, e)
     (T4) ∀e ∈ Execution: ∃v ∈ Validation: verifies(e, v)
+    (T5) ∀t ∈ StandardTask: ∃p ∈ Playbook: follows(t, p)
 ```
 
 ---
@@ -42,13 +43,13 @@ TaskExecutionModel : L0_Axiom
 
 | L-1维度     | L0实现 | 映射状态 |
 | :---------- | :----- | :------- |
-| Fabrication | 本文件 | ✅ v1.0   |
+| Fabrication | 本文件 | ✅ v1.1   |
 
-### 1.2 执行流程
+### 1.2 执行流程 (NeuroFlow Enhanced)
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                     任务执行模型                                  │
+│                     任务执行模型 (NeuroFlow)                      │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │   ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐     │
@@ -58,7 +59,8 @@ TaskExecutionModel : L0_Axiom
 │        │              │              │              │          │
 │        ▼              ▼              ▼              ▼          │
 │   ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐     │
-│   │需求分析  │    │计划制定  │    │工具调用  │    │结果检查  │     │
+│   │ Playbook│    │ Context │    │ Skills  │    │ Check   │     │
+│   │ Loading │    │Injection│    │ Loading │    │ Point   │     │
 │   └─────────┘    └─────────┘    └─────────┘    └─────────┘     │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘

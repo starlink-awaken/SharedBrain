@@ -27,30 +27,40 @@ class EGMPEngine:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.protocols: Dict[str, Protocol] = {}
-        # Default path for active protocols
-        self.rfc_path = self.root_dir / "06-context/01-rfc/active"
+        # Scan paths for protocols
+        self.scan_paths = [
+            self.root_dir / "06-context/01-rfc/active",
+            self.root_dir / "04-governance/03-protocols",
+            self.root_dir / "04-governance/02-standards",
+        ]
 
     def load_protocols(self):
         """
-        Scan active RFCs and load EGMP protocols.
+        Scan active RFCs and Governance docs for EGMP protocols.
         """
         print("[EGMP] Loading Protocols...")
 
-        if not self.rfc_path.exists():
-            print(f"[EGMP] Warning: RFC path {self.rfc_path} not found.")
-            return
-
         count = 0
-        for root, _, files in os.walk(self.rfc_path):
-            for file in files:
-                if not file.endswith(".md") or not file.startswith("rfc--"):
-                    continue
+        for scan_path in self.scan_paths:
+            if not scan_path.exists():
+                # print(f"[EGMP] Warning: Scan path {scan_path} not found.")
+                continue
 
-                path = Path(root) / file
-                protocol = self._parse_protocol(path)
-                if protocol:
-                    self.protocols[protocol.id] = protocol
-                    count += 1
+            for root, _, files in os.walk(scan_path):
+                for file in files:
+                    if not file.endswith(".md"):
+                        continue
+
+                    # Skip non-protocol files in RFC folder if they don't start with rfc--
+                    # But in governance folder, we want all .md files that look like protocols
+                    if "06-context" in str(scan_path) and not file.startswith("rfc--"):
+                        continue
+
+                    path = Path(root) / file
+                    protocol = self._parse_protocol(path)
+                    if protocol:
+                        self.protocols[protocol.id] = protocol
+                        count += 1
 
         print(f"[EGMP] Loaded {count} protocols.")
 
@@ -60,11 +70,20 @@ class EGMPEngine:
 
             # Extract Frontmatter
             match = re.match(r"^---\n(.*?)\n---", content, re.DOTALL)
-            if not match:
-                return None
+            frontmatter = {}
+            if match:
+                try:
+                    frontmatter = yaml.safe_load(match.group(1))
+                except:
+                    pass
 
-            frontmatter = yaml.safe_load(match.group(1))
-            pid = frontmatter.get("ID", path.stem)
+            # Fallback ID generation
+            pid = frontmatter.get("ID")
+            if not pid:
+                # Try to generate ID from filename (e.g. backup-restore -> BRP)
+                # For now, just use UPPERCASE filename stem
+                pid = path.stem.upper()
+
             status = frontmatter.get("Status", "UNKNOWN")
 
             # Extract Title
@@ -75,8 +94,9 @@ class EGMPEngine:
 
             # Extract Triggers (Section 2.1 or similar)
             # Heuristic: Look for "触发条件" or "Trigger"
+            # Improved regex to handle different section numbering
             trigger_section = re.search(
-                r"##\s+.*(?:触发条件|Trigger).*?\n((?:- .*?\n)+)",
+                r"##\s+(?:[\d\.]+\s*)?(?:触发条件|Trigger).*?\n((?:- .*?\n)+)",
                 content,
                 re.IGNORECASE | re.DOTALL,
             )
@@ -86,7 +106,9 @@ class EGMPEngine:
 
             # Extract Mechanisms (Section 2)
             mech_section = re.search(
-                r"##\s+.*(?:机制|Mechanism).*?\n((?:- .*?\n)+)", content, re.IGNORECASE | re.DOTALL
+                r"##\s+(?:[\d\.]+\s*)?(?:机制|Mechanism).*?\n((?:- .*?\n)+)",
+                content,
+                re.IGNORECASE | re.DOTALL,
             )
             if mech_section:
                 mechs = re.findall(r"-\s+(.*)", mech_section.group(1))
@@ -94,7 +116,9 @@ class EGMPEngine:
 
             # Extract Outputs (Section 2.2)
             out_section = re.search(
-                r"##\s+.*(?:产出物|Output).*?\n((?:- .*?\n)+)", content, re.IGNORECASE | re.DOTALL
+                r"##\s+(?:[\d\.]+\s*)?(?:产出物|Output).*?\n((?:- .*?\n)+)",
+                content,
+                re.IGNORECASE | re.DOTALL,
             )
             if out_section:
                 outs = re.findall(r"-\s+(.*)", out_section.group(1))

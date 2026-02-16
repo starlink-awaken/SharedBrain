@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L3
 Constraint: REQUIRED
 Date: '2026-02-10'
 Goal: Define "Super Individual" strategy and establish AI Board system.

@@ -7,7 +7,7 @@ Protected: "M3 \u6838\u5FC3\u8BB0\u5FC6 \u2014 \u4FEE\u6539\u9700 RFC \u6D41\u7A
   \ + @Prime \u6279\u51C6"
 Created: 2026-02-15
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝

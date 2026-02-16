@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L3
 Constraint: REQUIRED
 Generated: 2026-02-13 by @Worker-Kiro
 SYSTEM_VERSION: '`0.8.4`'

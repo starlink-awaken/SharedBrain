@@ -5,8 +5,8 @@ Owner: '@Worker-Antigravity'
 Authority: 01-philosophy/INDEX.md
 Updated: '2026-02-14'
 Created: 2026-02-15
-Layer: L1
-Constraint: STRICT
+Layer: L-1
+Constraint: AXIOM-LOCKED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝

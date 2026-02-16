@@ -6,14 +6,18 @@ Authority: 00-origin/INDEX.md
 Updated: '2026-02-14'
 Guardian: "@Board (\u6CBB\u7406\u76D1\u7763)"
 Created: 2026-02-15
-Layer: L0
-Constraint: MANDATORY
+Layer: L-2
+Constraint: GENESIS-LOCKED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝
 
 ```
-Index ≝ { ... }
+OriginLayer : Layer
+内涵  ≝ {MetaVision, MetaArch, Manifesto, Identity, Blueprint, Values, Legacy}
+外延  ≝ {l | l ∈ Layer ∧ l = L-2 ∧ defines(l, purpose) ∧ anchors(l, foundation)}
+前置  ⊣ {∅}
+衍化  ⊢ {L-1: Philosophy}
 ```
 
 
@@ -104,7 +108,7 @@ VISION ⊢₁ L-1 Philosophy
 | `05-blueprint/goals-system.md`          | P1     | 目标体系                       |
 | `05-blueprint/north-star.md`            | P1     | 北极星指标                     |
 | `06-values/value-anchors.md`            | P0     | 价值锚，行为准则               |
-| `07-legacy/legacy-mechanism.md`         | P2     | 传承机制                       |
+| `07-legacy/`                            | P2     | 传承机制目录                   |
 
 
 ### 2.2 形式化要求
@@ -216,7 +220,7 @@ Vision 一致性检查 (L-2 Meta Vision):
 | 了解目标  | `05-blueprint/goals-system.md`          |
 | 明确价值  | `06-values/value-anchors.md`            |
 | 找到方向  | `05-blueprint/north-star.md`            |
-| 传承机制  | `07-legacy/legacy-mechanism.md`         |
+| 传承机制  | `07-legacy/`                            |
 
 ---
 

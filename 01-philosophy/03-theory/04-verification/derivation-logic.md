@@ -5,8 +5,8 @@ Owner: '@Worker-Antigravity'
 Authority: 01-philosophy/INDEX.md
 Method: "L-2 \u4E94\u6B65\u751F\u6210\u6CD5 (Five-Step Generation Protocol)"
 Created: 2026-02-15
-Layer: L1
-Constraint: STRICT
+Layer: L-1
+Constraint: AXIOM-LOCKED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝

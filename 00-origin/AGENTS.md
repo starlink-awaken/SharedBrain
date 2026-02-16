@@ -4,8 +4,8 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 00-origin/INDEX.md
 Created: 2026-02-15
-Layer: L0
-Constraint: MANDATORY
+Layer: L-2
+Constraint: GENESIS-LOCKED
 Type: Knowledge
 ---
 
@@ -59,7 +59,7 @@ OriginLayer ≝ {MetaVision, MetaArch, Manifesto, Identity, Blueprint, Values, L
 | **查身份**   | 04-identity/identity-definition.md | 我是谁 (I1-I6)           |
 | **查方向**   | 05-blueprint/                      | 北极星与阶段目标         |
 | **查价值**   | 06-values/value-anchors.md         | 行为准则                 |
-| **查传承**   | 07-legacy/legacy-mechanism.md      | 遗产与延续               |
+| **查传承**   | 07-legacy/                         | 遗产与延续               |
 
 ---
 

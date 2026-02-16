@@ -33,6 +33,16 @@ try:
     from compliance_officer import ComplianceOfficer
     from triple_layer_bot import TripleLayerBot
     from egmp import EGMPEngine
+    from flow_engine import FlowEngine
+    from zeroclaw import ZeroClaw
+
+    # Mnemosyne 2.0 Integration
+    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../mnemosyne")))
+    from refinery import Refinery
+
+    # Pantheon Integration
+    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../pantheon")))
+    from pantheon import Pantheon
 except ImportError as e:
     print(f"[Cortex] Critical Error: Failed to import subsystems: {e}")
     sys.exit(1)
@@ -45,7 +55,20 @@ class Cortex:
         self.antibody = ComplianceOfficer(root_dir)
         self.triple_bot = TripleLayerBot(root_dir)
         self.egmp = EGMPEngine(Path(root_dir))
-        self.state = {"coherence": 0.0, "violations": [], "fractures": [], "protocols": []}
+        self.flow_engine = FlowEngine(root_dir)
+        self.zeroclaw = ZeroClaw(root_dir)
+        self.refinery = Refinery(root_dir)
+        self.pantheon = Pantheon(root_dir)
+
+        self.flow_engine.register_tool("zeroclaw", self.zeroclaw)
+
+        self.state = {
+            "coherence": 0.0,
+            "violations": [],
+            "fractures": [],
+            "protocols": [],
+            "playbooks": [],
+        }
 
     def run_loop(self):
         print("[Cortex] Awakening...")
@@ -66,11 +89,15 @@ class Cortex:
         # Load EGMP Protocols
         self.egmp.load_protocols()
 
+        # Load NeuroFlow Playbooks
+        self.flow_engine.load_playbooks()
+
         self.state["coherence"] = self.matrix.calculate_coherence()
         self.state["violations"] = [
             e for e in self.matrix.edges if isinstance(e, ComplianceEdge) and e.type == "violates"
         ]
         self.state["protocols"] = self.egmp.list_protocols()
+        self.state["playbooks"] = list(self.flow_engine.playbooks.keys())
 
         # Identify Fractures (Missing Concepts)
         self.state["fractures"] = [
@@ -88,10 +115,12 @@ class Cortex:
         v_count = len(self.state["violations"])
         f_count = len(self.state["fractures"])
         p_count = len(self.state["protocols"])
+        pb_count = len(self.state["playbooks"])
 
         print(f"  - Detected {v_count} Compliance Violations")
         print(f"  - Detected {f_count} Conceptual Fractures")
         print(f"  - Loaded {p_count} EGMP Protocols")
+        print(f"  - Loaded {pb_count} NeuroFlow Playbooks")
 
         if v_count > 0:
             print("  -> Decision: Trigger Antibody for immediate remediation.")
@@ -99,21 +128,35 @@ class Cortex:
         if f_count > 0:
             print("  -> Decision: Log fractures for future architectural review.")
 
+        if pb_count > 0:
+            print(
+                f"  -> Insight: {pb_count} Standard Operating Procedures available for execution."
+            )
+
     def act(self):
         print("[Cortex] ACTING...")
 
         if self.state["violations"]:
-            # Convert Matrix violations to Antibody issues format
-            # This is a bit of a hack since Antibody has its own scan,
-            # but for now we just trigger Antibody's own scan/fix cycle
-            # to ensure consistency.
-            # In the future, pass specific violations to Antibody.
-            print("  [Action] Dispatching Compliance Officer...")
-            issues = self.antibody.scan()
-            self.antibody.fix(issues, dry_run=False)
+            # ZeroClaw takes precedence for self-healing
+            print("  [Action] Dispatching ZeroClaw (Self-Healing) via FlowEngine...")
+            self.flow_engine.execute_playbook("self-healing")
 
-            print("  [Action] Dispatching Triple Layer Bot...")
-            self.triple_bot.scan_and_fix(dry_run=False)
+        # Mnemosyne Refinery Cycle
+        print("  [Action] Dispatching Mnemosyne Refinery...")
+        self.refinery.refine()
+
+        # Pantheon Governance Cycle (Simulation)
+        # In a real scenario, this would process a queue of tasks
+        print("  [Action] Checking Pantheon Governance...")
+        # self.pantheon.dispatch_task("System Health Check", ["Analyst"])
+
+        # Legacy bots (Antibody/TripleBot) can be phased out or used as fallback
+        # print("  [Action] Dispatching Compliance Officer...")
+        # issues = self.antibody.scan()
+        # self.antibody.fix(issues, dry_run=False)
+
+        # print("  [Action] Dispatching Triple Layer Bot...")
+        # self.triple_bot.scan_and_fix(dry_run=False)
 
 
 if __name__ == "__main__":

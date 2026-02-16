@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L3
 Constraint: REQUIRED
 Action: "\u8BF7\u6C42 User \u6279\u51C6\u8BD5\u8FD0\u884C **\"The Shadow Interrogator\"\
   **\u3002"

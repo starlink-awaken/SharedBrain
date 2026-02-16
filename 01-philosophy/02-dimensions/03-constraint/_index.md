@@ -19,8 +19,8 @@ F-2: "\u597D\u7684\u6784\u5EFA\u662F\u7EA6\u675F\u7684\u4EA7\u7269"
 F-3: "\u6784\u5EFA\u5FC5\u987B\u53EF\u9A8C\u8BC1"
 F-4: "\u6784\u5EFA\u662F\u8FED\u4EE3\u7684\u8FC7\u7A0B"
 Created: 2026-02-15
-Layer: L1
-Constraint: STRICT
+Layer: L-1
+Constraint: AXIOM-LOCKED
 Type: Knowledge
 ---
 

@@ -291,7 +291,15 @@ class MatrixEngine:
             if node.type == "Rule":
                 continue
 
-            path = os.path.join(self.root_dir, node_id)
+            if isinstance(node, ConceptNode):
+                # For ConceptNodes, use the definition path (which is the actual file path)
+                path = node.definition
+                # If path is relative, join with root_dir
+                if not os.path.isabs(path):
+                    path = os.path.join(self.root_dir, path)
+            else:
+                path = os.path.join(self.root_dir, node_id)
+
             if os.path.exists(path):
                 node.actual_state = 1.0
                 # Check for emptiness (Entropy)

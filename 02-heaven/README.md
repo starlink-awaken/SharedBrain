@@ -6,7 +6,7 @@ Authority: 02-heaven/INDEX.md
 Guardian: "@GM (\u5DE1\u68C0\u6821\u9A8C)"
 Created: 2026-02-15
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 Type: Knowledge
 ---
 

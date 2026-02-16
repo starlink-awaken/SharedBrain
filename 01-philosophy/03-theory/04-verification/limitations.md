@@ -5,8 +5,8 @@ Owner: '@Worker-Antigravity'
 Authority: 01-philosophy/INDEX.md
 Priority: "\u957F\u671F\u7814\u7A76"
 Created: 2026-02-15
-Layer: L1
-Constraint: STRICT
+Layer: L-1
+Constraint: AXIOM-LOCKED
 Type: Knowledge
 ---
 

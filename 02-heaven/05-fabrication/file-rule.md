@@ -5,7 +5,7 @@ Created: 2026-02-15
 Owner: @Worker-Antigravity
 Authority: 02-heaven/INDEX.md
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 ---
 
 # 文件治理规则 (File Rule) — L0 天道层

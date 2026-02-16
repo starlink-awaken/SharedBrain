@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L3
 Constraint: REQUIRED
 C2: "`canOverride(@Prime, META_RULES) = true` \u2014 \u53EF\u4EE5\u8986\u76D6\u5143\
   \u89C4\u5219"

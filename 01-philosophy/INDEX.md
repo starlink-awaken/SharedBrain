@@ -15,8 +15,8 @@ FLEXIBLE: "\u53EF\u7075\u6D3B\u9009\u62E9"
 OPTIONAL: "\u6309\u9700\u9009\u62E9"
 FORBIDDEN: "\u7EDD\u5BF9\u7981\u6B62"
 Created: 2026-02-15
-Layer: L1
-Constraint: STRICT
+Layer: L-1
+Constraint: AXIOM-LOCKED
 Type: Knowledge
 ---
 
