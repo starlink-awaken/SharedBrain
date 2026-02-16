@@ -1,6 +1,6 @@
 ---
-Type: Knowledge
-Status: REVIEW
+Type: RFC
+Status: SUPERSEDED
 Version: '1.0'
 Owner: '@Worker-Generic'
 Authority: 06-context/INDEX.md
@@ -9,14 +9,7 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
 Superseded By: rfc--file-protection-governance--20260216.md
-/rfc:
-  id: rfc--file-protection-system
-  date: 20260215
-  type: protocol
-  stage: review
-  review_deadline: datetime.date(2026
-  2: null
-  18): null
+Disposition: 'Use superseding RFC for implementation'
 ---
 
 ## 0. 形式化摘要 ≝

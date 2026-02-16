@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '07-memory/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Architecture: 'TELOS (Context) -> Pattern (Prompt) -> Stitch (Orchestration).'
 CoALA: 'The theoretical framework for cognitive agents (Working/Episodic/Procedural Memory).'

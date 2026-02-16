@@ -1,6 +1,6 @@
 ---
 Type: RFC Validation Request
-Status: REVIEW
+Status: BLOCKED
 Version: '1.0'
 Owner: '@Worker-Claude'
 Authority: 06-context/01-rfc/INDEX.md
@@ -9,6 +9,8 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: TACTICAL
 References: rfc--agentic-workflow-quality-v1--20260216
+Blocker: 'Validation pending: validator not assigned'
+Next_Action: 'Assign validator and record validation verdict'
 ---
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
@@ -60,4 +62,3 @@ References: rfc--agentic-workflow-quality-v1--20260216
 **验证状态**: PENDING
 **验证人**: 待定
 **截止日期**: 2026-02-17
-

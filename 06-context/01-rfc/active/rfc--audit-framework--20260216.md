@@ -5,7 +5,7 @@ Owner: '@Worker-Codex'
 Authority: '06-context/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: 'L3'
+Layer: L3
 Constraint: 'REQUIRED'
 Type: 'RFC'
 ID: 'RFC-20260216-AF-01'

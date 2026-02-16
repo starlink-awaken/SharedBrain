@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '07-memory/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Date: '2026-02-12'
 Over-Updating: 'My initial `SOUL.md` reload was too aggressive (changing Phase status before user confirmation), leading to a manual revert. *Lesson: Confirm state transitions with @Prime before committing to "system root" files.*'

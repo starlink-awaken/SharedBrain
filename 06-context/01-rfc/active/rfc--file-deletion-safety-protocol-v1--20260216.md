@@ -13,6 +13,7 @@ Related: ''
 Meta-Mechanisms: ''
 LTP-Check: PASSED
 Review: ''
+Next_Action: 'Complete acceptance checklist evidence and submit for REVIEW'
 ---
 
 # RFC: 文件删除安全协议 (File Deletion Safety Protocol)

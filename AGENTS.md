@@ -203,8 +203,10 @@ cat 05-actors/04-tasks/global-todo.md
 # 查看公告
 cat 08-infrastructure/01-hive/Bulletin.md
 
-# 发布SESSION_END消息
-# (手动添加到 Hive/Bulletin.md)
+# 交互指令 (Epoch Alpha)
+./brain 状态       # 查看生命体征
+./brain 提问 "..." # 下达皮层指令
+./brain 展示       # 生成意识流图谱
 ```
 
 ---

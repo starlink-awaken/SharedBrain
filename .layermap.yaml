@@ -172,6 +172,10 @@ exceptions:
     - ".DS_Store"                           # macOS 系统文件
     - "node_modules/**"                     # Node.js 依赖 (如有)
     - "__pycache__/**"                      # Python 缓存 (如有)
+    - "99-backup/**"                        # 备份目录 (历史数据，不受治理约束)
+    - ".venv/**"                            # Python 虚拟环境
+    - ".pytest_cache/**"                    # Pytest 缓存
+    - ".github/**"                          # GitHub 配置 (可选)
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # §3 推演链完整性 (Derivation Chain Integrity)

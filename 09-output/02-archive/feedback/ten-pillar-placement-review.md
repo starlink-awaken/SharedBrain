@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '07-memory/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Author: '@Worker-OpenCode'
 Date: '2026-02-15'

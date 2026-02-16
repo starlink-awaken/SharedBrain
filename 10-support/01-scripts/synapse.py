@@ -87,6 +87,7 @@ IGNORED_DIRS = {
     ".beads",
     ".agent",
     ".github",
+    ".venv",
     # Archive directories - not scanned for links or broken links
     "02-archive",
 }
@@ -99,7 +100,7 @@ IGNORED_DIRS = {
 
 def parse_layermap():
     """Parse .layermap.yaml to build file-path → layer mapping.
-    
+
     Returns:
         dict: Mapping from glob pattern to layer name (e.g., {"00-origin/**": "L-2"})
     """
@@ -108,23 +109,23 @@ def parse_layermap():
         return {}
 
     try:
-        with open(LAYERMAP_FILE, 'r', encoding='utf-8') as f:
+        with open(LAYERMAP_FILE, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
-        
-        if not data or 'layer_mapping' not in data:
+
+        if not data or "layer_mapping" not in data:
             return {}
-        
+
         # Extract layer_mapping section
-        layer_mapping = data['layer_mapping']
-        
+        layer_mapping = data["layer_mapping"]
+
         # Build the layer_map dictionary
         for layer, patterns in layer_mapping.items():
             if patterns:  # patterns should be a list
                 for pattern in patterns:
                     layer_map[pattern] = layer
-        
+
         return layer_map
-        
+
     except yaml.YAMLError as e:
         print(f"{C_RED}Error parsing .layermap.yaml: {e}{C_RESET}")
         return {}
@@ -139,15 +140,15 @@ _layer_map_tuple_cache = {}
 
 def resolve_layer(rel_path: str, layer_map: dict) -> str:
     """Resolve a relative file path to its layer using the layer map.
-    
+
     This function is wrapped with caching via _resolve_layer_cached for performance.
     """
     # Use object id as cache key (each layer_map dict has unique id)
     layer_map_id = id(layer_map)
-    
+
     if layer_map_id not in _layer_map_tuple_cache:
         _layer_map_tuple_cache[layer_map_id] = tuple(sorted(layer_map.items()))
-    
+
     layer_map_tuple = _layer_map_tuple_cache[layer_map_id]
     return _resolve_layer_cached(rel_path, layer_map_tuple)
 
@@ -156,7 +157,7 @@ def resolve_layer(rel_path: str, layer_map: dict) -> str:
 def _resolve_layer_cached(rel_path: str, layer_map_tuple: tuple) -> str:
     """Cached implementation of layer resolution."""
     layer_map = dict(layer_map_tuple)
-    
+
     # 1. Exact match
     if rel_path in layer_map:
         return layer_map[rel_path]
@@ -235,7 +236,7 @@ def classify_node_type(rel_path: str, layer: str) -> str:
 
 def _process_single_file(filepath: Path, layer_map: dict) -> dict:
     """Process a single file and extract its graph data.
-    
+
     Returns:
         dict with keys: node, edges, anchors_dict, broken_links, warnings
     """
@@ -399,24 +400,26 @@ def _process_single_file(filepath: Path, layer_map: dict) -> dict:
             "size_bytes": filepath.stat().st_size,
             "anchors": file_anchors,
             "out_links": file_out_links,
-        }
+        },
     }
 
     return result
 
 
-def scan_all_files(files: list, layer_map: dict, parallel: bool = False, max_workers: int = 4) -> dict:
+def scan_all_files(
+    files: list, layer_map: dict, parallel: bool = False, max_workers: int = 4
+) -> dict:
     """Scan all files and build the complete graph data structure.
-    
+
     Args:
         files: List of file paths to scan
         layer_map: Layer mapping dictionary
         parallel: Enable parallel processing (default: False - sequential faster for small workloads)
         max_workers: Number of parallel workers (default: 4)
-    
+
     Returns:
         dict with keys: nodes, edges, anchors, broken_links, naming_violations, warnings
-    
+
     Note:
         Parallel processing has overhead. Only beneficial for very large workloads (>2000 files
         or >100MB total size). For typical SharedBrain usage (~500-1000 files), sequential
@@ -431,7 +434,7 @@ def scan_all_files(files: list, layer_map: dict, parallel: bool = False, max_wor
     # Calculate total workload for intelligent parallel decision
     if parallel:
         total_size_mb = sum(f.stat().st_size for f in files) / (1024 * 1024)
-        
+
         # Auto-disable parallel if workload too small
         if len(files) < 2000 and total_size_mb < 100:
             warnings.append(
@@ -449,20 +452,20 @@ def scan_all_files(files: list, layer_map: dict, parallel: bool = False, max_wor
                 executor.submit(_process_single_file, filepath, layer_map): filepath
                 for filepath in files
             }
-            
+
             # Collect results as they complete
             for future in as_completed(future_to_file):
                 try:
                     result = future.result()
-                    
+
                     # Merge node
                     if result["node"]:
                         rel_path = result["node"]["rel_path"]
                         nodes[rel_path] = result["node"]["data"]
-                    
+
                     # Merge edges
                     edges.extend(result["edges"])
-                    
+
                     # Merge anchors (check for duplicates)
                     for anchor_id, anchor_path in result["anchors_dict"].items():
                         if anchor_id in anchors:
@@ -471,11 +474,11 @@ def scan_all_files(files: list, layer_map: dict, parallel: bool = False, max_wor
                                 f"(first seen in {anchors[anchor_id]})"
                             )
                         anchors[anchor_id] = anchor_path
-                    
+
                     # Merge broken links and warnings
                     broken_links.extend(result["broken_links"])
                     warnings.extend(result["warnings"])
-                    
+
                 except Exception as e:
                     filepath = future_to_file[future]
                     warnings.append(f"Error processing {filepath}: {e}")
@@ -483,14 +486,14 @@ def scan_all_files(files: list, layer_map: dict, parallel: bool = False, max_wor
         # Sequential processing (for small workloads or when parallel=False)
         for filepath in files:
             result = _process_single_file(filepath, layer_map)
-            
+
             # Merge results
             if result["node"]:
                 rel_path = result["node"]["rel_path"]
                 nodes[rel_path] = result["node"]["data"]
-            
+
             edges.extend(result["edges"])
-            
+
             for anchor_id, anchor_path in result["anchors_dict"].items():
                 if anchor_id in anchors:
                     warnings.append(
@@ -498,7 +501,7 @@ def scan_all_files(files: list, layer_map: dict, parallel: bool = False, max_wor
                         f"(first seen in {anchors[anchor_id]})"
                     )
                 anchors[anchor_id] = anchor_path
-            
+
             broken_links.extend(result["broken_links"])
             warnings.extend(result["warnings"])
 
@@ -529,9 +532,7 @@ def classify_edge_type(src_layer: str, tgt_layer: str, link_text: str) -> str:
 
     # Authoritative references (pointing to axioms/rules)
     if tgt_layer in ("L-2", "L-1", "L0"):
-        if any(
-            kw in text_lower for kw in ["规则", "rule", "公理", "axiom", "法则", "law"]
-        ):
+        if any(kw in text_lower for kw in ["规则", "rule", "公理", "axiom", "法则", "law"]):
             return "authoritative"
 
     # Template/example references
@@ -620,9 +621,7 @@ def check_naming_conventions(paths: list) -> list:
         # 2. Check specific semantic types (Double-Hyphen Semantics)
         if filename.startswith("rfc--"):
             if not NAMING_PATTERNS["rfc"].match(filename):
-                violations.append(
-                    (path, "Invalid RFC pattern (should be rfc--slug--YYYYMMDD.md)")
-                )
+                violations.append((path, "Invalid RFC pattern (should be rfc--slug--YYYYMMDD.md)"))
         elif filename.startswith("report--"):
             if not NAMING_PATTERNS["report"].match(filename):
                 violations.append(
@@ -794,9 +793,7 @@ def generate_health_md(data: dict) -> str:
     island_status = f"{len(islands)} ✅" if len(islands) == 0 else f"{len(islands)} ⚠️"
     lines.append(f"| 孤岛文件 | {island_status} |")
 
-    violation_status = (
-        f"{len(violations)} ✅" if len(violations) == 0 else f"{len(violations)} ⚠️"
-    )
+    violation_status = f"{len(violations)} ✅" if len(violations) == 0 else f"{len(violations)} ⚠️"
     lines.append(f"| 层级违规 | {violation_status} |")
 
     naming_violations = data.get("naming_violations", [])
@@ -810,9 +807,7 @@ def generate_health_md(data: dict) -> str:
     lines.append(f"| 警告 | {len(warnings)} |")
 
     # Coverage: (files with at least 1 in or out link) / total
-    connected = sum(
-        1 for n in nodes.values() if n["in_degree"] > 0 or n["out_degree"] > 0
-    )
+    connected = sum(1 for n in nodes.values() if n["in_degree"] > 0 or n["out_degree"] > 0)
     coverage = (connected / len(nodes) * 100) if nodes else 0
     lines.append(f"| 连通覆盖率 | {coverage:.1f}% |")
     lines.append("")
@@ -847,9 +842,7 @@ def generate_health_md(data: dict) -> str:
         lines.append("| 源文件 | 断链目标 | 链接文本 |")
         lines.append("| :--- | :--- | :--- |")
         for bl in broken[:30]:  # Cap at 30
-            lines.append(
-                f"| `{bl['source']}` | `{bl['raw']}` | {bl['link_text'][:40]} |"
-            )
+            lines.append(f"| `{bl['source']}` | `{bl['raw']}` | {bl['link_text'][:40]} |")
         if len(broken) > 30:
             lines.append(f"| ... | *共 {len(broken)} 条* | |")
         lines.append("")
@@ -973,24 +966,14 @@ def generate_mermaid(data: dict) -> str:
     lines.append("graph TD")
 
     # Style classes by layer
-    lines.append(
-        "    classDef origin fill:#ff6b6b,stroke:#c92a2a,stroke-width:2px,color:#fff;"
-    )
-    lines.append(
-        "    classDef philosophy fill:#cc5de8,stroke:#9c36b5,stroke-width:2px,color:#fff;"
-    )
-    lines.append(
-        "    classDef heaven fill:#ff922b,stroke:#e8590c,stroke-width:2px,color:#fff;"
-    )
+    lines.append("    classDef origin fill:#ff6b6b,stroke:#c92a2a,stroke-width:2px,color:#fff;")
+    lines.append("    classDef philosophy fill:#cc5de8,stroke:#9c36b5,stroke-width:2px,color:#fff;")
+    lines.append("    classDef heaven fill:#ff922b,stroke:#e8590c,stroke-width:2px,color:#fff;")
     lines.append("    classDef vision fill:#fcc419,stroke:#f08c00,stroke-width:1px;")
     lines.append("    classDef govern fill:#51cf66,stroke:#2b8a3e,stroke-width:1px;")
-    lines.append(
-        "    classDef execute fill:#339af0,stroke:#1864ab,stroke-width:1px,color:#fff;"
-    )
+    lines.append("    classDef execute fill:#339af0,stroke:#1864ab,stroke-width:1px,color:#fff;")
     lines.append("    classDef operate fill:#868e96,stroke:#495057,stroke-width:1px;")
-    lines.append(
-        "    classDef entry fill:#20c997,stroke:#099268,stroke-width:3px,color:#fff;"
-    )
+    lines.append("    classDef entry fill:#20c997,stroke:#099268,stroke-width:3px,color:#fff;")
 
     layer_class = {
         "L-2": "origin",
@@ -1019,9 +1002,7 @@ def generate_mermaid(data: dict) -> str:
             node_importance[path] = n["in_degree"] + n["out_degree"]
 
     # Take top 50 nodes
-    top_nodes = sorted(
-        node_importance.keys(), key=lambda p: node_importance[p], reverse=True
-    )[:50]
+    top_nodes = sorted(node_importance.keys(), key=lambda p: node_importance[p], reverse=True)[:50]
     top_set = set(top_nodes)
 
     # Add nodes
@@ -1152,13 +1133,9 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
     all_docs = {}
     for path, node in nodes.items():
         title_terms = [
-            t.lower()
-            for t in re.split(r"[\s/\-_.,;:!?]+", node.get("title", ""))
-            if len(t) > 1
+            t.lower() for t in re.split(r"[\s/\-_.,;:!?]+", node.get("title", "")) if len(t) > 1
         ]
-        path_terms = [
-            t.lower() for t in re.split(r"[\s/\-_.,;:!?]+", path) if len(t) > 1
-        ]
+        path_terms = [t.lower() for t in re.split(r"[\s/\-_.,;:!?]+", path) if len(t) > 1]
         doc_terms = title_terms + path_terms
         all_docs[path] = {
             "terms": doc_terms,
@@ -1203,10 +1180,7 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
                 1
                 for e in edges
                 if (e["source"] == path or e["target"] == path)
-                and any(
-                    p == e["source"] or p == e["target"]
-                    for p, _, _ in top_candidates[:top_k]
-                )
+                and any(p == e["source"] or p == e["target"] for p, _, _ in top_candidates[:top_k])
             )
             top_candidates[i] = (path, score * (1 + connected_in_top * 0.05), node)
         top_candidates.sort(key=lambda x: x[1], reverse=True)
@@ -1342,9 +1316,7 @@ def cmd_build(args):
     islands = find_islands(nodes)
     violations = find_layer_violations(edges)
 
-    print(
-        f"       {len(nodes)} nodes, {len(edges)} edges, {len(data['anchors'])} anchors"
-    )
+    print(f"       {len(nodes)} nodes, {len(edges)} edges, {len(data['anchors'])} anchors")
 
     # 3. Generate outputs
     print(f"{C_CYAN}[3/4] Generating artifacts...{C_RESET}")
@@ -1407,9 +1379,7 @@ def cmd_build(args):
     else:
         print(f"  {C_GREEN}✅ No naming violations{C_RESET}")
 
-    connected = sum(
-        1 for n in nodes.values() if n["in_degree"] > 0 or n["out_degree"] > 0
-    )
+    connected = sum(1 for n in nodes.values() if n["in_degree"] > 0 or n["out_degree"] > 0)
     coverage = (connected / len(nodes) * 100) if nodes else 0
     print(f"  📊 Coverage: {coverage:.1f}% ({connected}/{len(nodes)} connected)")
     print()
@@ -1524,10 +1494,7 @@ def cmd_retrieve(args):
     result = retrieve_for_task(task, profiles)
 
     print(f"\n{C_BOLD}📋 Task: {task}{C_RESET}")
-    print(
-        f"   Matched Profile: {C_CYAN}{result['profile']}{C_RESET} "
-        f"(score: {result['score']})"
-    )
+    print(f"   Matched Profile: {C_CYAN}{result['profile']}{C_RESET} (score: {result['score']})")
     print(f"   Description: {result.get('description', '')}")
 
     if result.get("layer_focus"):

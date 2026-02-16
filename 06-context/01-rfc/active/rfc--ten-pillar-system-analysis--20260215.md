@@ -1,15 +1,16 @@
 ---
-Status: "REVIEW"
+Status: "ARCHIVED"
 Version: "1.0"
 Owner: "@Worker-Antigravity"
 Authority: "06-context/INDEX.md"
 Updated: "2026-02-15"
 Created: "2026-02-15"
-Layer: "L3 (Context)"
+Layer: L3
 Constraint: "REQUIRED"
 Author: "@Worker-Antigravity"
-Type: "Analysis (系统分析)"
+Type: "Report"
 Sponsor: "@Prime"
+Disposition: "Analysis artifact; excluded from RFC decision pipeline"
 ---
 ## 0. 形式化摘要 ≝
 

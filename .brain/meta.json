@@ -1,9 +1,9 @@
 {
   "version": "2.0",
-  "compiled_at": "2026-02-16T20:25:17.743642+08:00",
-  "source_hash": "84bfaa2b26ca2142",
-  "file_count": 685,
-  "edge_count": 566,
-  "broken_count": 17,
-  "island_count": 371
+  "compiled_at": "2026-02-17T00:16:17.754196+08:00",
+  "source_hash": "a8dc3d71460fc71c",
+  "file_count": 1250,
+  "edge_count": 1026,
+  "broken_count": 34,
+  "island_count": 738
 }

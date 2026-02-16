@@ -1,6 +1,6 @@
 ---
 Type: RFC Decision Request
-Status: REVIEW
+Status: APPROVED
 Version: '1.1'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/INDEX.md
@@ -8,6 +8,8 @@ Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L3
 Constraint: STRATEGIC
+Decision: APPROVED
+Decision_Date: '2026-02-16'
 ---
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
@@ -143,5 +145,5 @@ Board 投票结果：**4/4 赞成**
 
 ---
 
-**RFC 状态**: REVIEW
+**RFC 状态**: APPROVED
 **决策请求**: 请 Board 成员在 24 小时内投票

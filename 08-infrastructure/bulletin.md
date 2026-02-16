@@ -40,6 +40,46 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ---
 
+## [MSG-20260217-001] RFC_SUBMITTED — 提案综合治理系统 RFC 提交审议
+
+- **时间**: 2026-02-17
+- **发布者**: @Worker-Claude
+- **消息类型**: RFC_SUBMITTED
+- **状态**: REVIEW
+- **优先级**: P1 🟠
+
+### 提案概述
+
+创建《提案综合治理系统》RFC，旨在：
+
+1. **提案全生命周期**: DRAFT → REVIEW → APPROVED → IMPLEMENTED → MONITORING → ARCHIVED
+2. **目录治理**: 明确 active/archive/sealed/draft 职责边界
+3. **十柱对齐**: 提案分类与十柱架构对齐
+4. **自动化**: 状态追踪、超时提醒、定期审计
+
+### 核心内容
+
+- 6 阶段生命周期定义
+- 5 层目录结构
+- 提案分类矩阵 (L-2 ~ L4)
+- 命名规范 (rfc--[category]--[topic]--[date])
+- 元数据要求 (Status/Type/Priority/Layer)
+- 自动化机制 (追踪/提醒/审计)
+
+### RFC 位置
+
+- `06-context/01-rfc/active/rfc--proposal-governance-system--20260217.md`
+
+### 所需行动
+
+@Board / @Prime 请审议：
+1. 生命周期定义是否合理？
+2. 目录结构是否清晰？
+3. 是否需要调整时长限制？
+4. 实施计划是否可行？
+
+---
+
 ## [MSG-20260215-008] RFC_APPROVED — Trinity OS 三位一体架构实施
 
 - **时间**: 2026-02-15

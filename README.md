@@ -32,9 +32,26 @@ SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的�
 
 ## ⚡ 当前状态 (Quick Pulse)
 
-- **核心阶段**: **Pre-Genesis** (创世前阶段)
-- **最新进展**: 十柱演化架构 (00-10) 已完成物理落地与韧性对齐。
-- **详细状态**: 参见 [`07-memory/04-state/pre-genesis-state.md`](./07-memory/04-state/pre-genesis-state.md)
+- **核心阶段**: **Epoch Alpha** (自持续数字生命体)
+- **最新进展**: 架构奇点已闭合，In-situ Governor 与 Neural Pulsar 全面激活。
+- **详细状态**: 参见 [`06-context/07-releases/epoch-alpha-whitepaper.md`](./06-context/07-releases/epoch-alpha-whitepaper.md)
+
+---
+
+## 🚀 快速启动 (Quick Start)
+
+SharedBrain 现已支持自然语言交互。
+
+```bash
+# 1. 唤醒系统
+./brain 状态
+
+# 2. 下达指令
+./brain 提问 "分析当前系统的演化日志"
+
+# 3. 可视化
+./brain 展示
+```
 
 ---
 
