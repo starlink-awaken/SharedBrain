@@ -25,11 +25,11 @@ if [ ! -d "$SCRIPT_DIR/hooks" ]; then
     exit 1
 fi
 
-# 复制 pre-commit hook
-echo "Installing pre-commit hook..."
-cp "$SCRIPT_DIR/hooks/pre-commit" "$HOOK_DIR/pre-commit"
+# 创建 pre-commit hook 符号链接
+echo "Installing pre-commit hook (symlink)..."
+ln -sf "$SCRIPT_DIR/hooks/pre-commit" "$HOOK_DIR/pre-commit"
 chmod +x "$HOOK_DIR/pre-commit"
-echo "✓ pre-commit hook installed."
+echo "✓ pre-commit hook installed (symlinked)."
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -53,12 +53,14 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo ""
 echo "🔍 Test the hook by modifying a file and committing:"
 echo ""
-echo "  # Test L0 protection (should be rejected for Workers)"
-echo "  git add SOUL.md"
+echo "  # Test Matrix Governance (should be rejected if metadata missing)"
+echo "  echo \"# Test\" > test-violation.md"
+echo "  git add test-violation.md"
 echo "  git commit -m \"test\""
 echo ""
-echo "  # Test L4 permission (should be allowed for Workers)"
-echo "  git add Workspace/draft.md"
+echo "  # Test Synapse Link Check (should warn if links broken)"
+echo "  echo \"[Broken Link](non-existent.md)\" > test-link.md"
+echo "  git add test-link.md"
 echo "  git commit -m \"test\""
 echo ""
 echo "To bypass the hook (use with caution):"
