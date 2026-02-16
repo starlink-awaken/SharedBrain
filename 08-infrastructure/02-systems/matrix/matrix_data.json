@@ -543,6 +543,14 @@
       "name": "In-situ Governor",
       "type": "INFRA",
       "status": "ACTIVE"
+    },
+    {
+      "id": "10-SharedBrainBridge",
+      "pillar": 10,
+      "layer": 2,
+      "name": "SharedBrain Bridge",
+      "type": "INFRA",
+      "status": "ACTIVE"
     }
   ],
   "relations": [
@@ -585,6 +593,12 @@
     {
       "source": "08-InSituGovernor",
       "target": "10-LocalLayerMaps",
+      "relation_type": "DEPENDS_ON",
+      "strength": 1.0
+    },
+    {
+      "source": "10-SharedBrainBridge",
+      "target": "08-InSituGovernor",
       "relation_type": "DEPENDS_ON",
       "strength": 1.0
     }

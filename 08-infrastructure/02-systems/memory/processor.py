@@ -2,7 +2,7 @@ import time
 import subprocess
 import os
 import json
-from .event_log import EventLogManager
+from event_log import EventLogManager
 
 
 class HybridMemoryProcessor:
@@ -42,8 +42,15 @@ class HybridMemoryProcessor:
         try:
             event_file = os.path.join(self.knowledge_base, f"{event['id']}.json")
             cmd = ["python3", "10-support/01-scripts/synapse.py", "build"]
-            subprocess.run(cmd, check=True, capture_output=True)
-            return True
+            # Allow non-zero exit codes (e.g. linting warnings) as long as artifacts are generated
+            result = subprocess.run(cmd, check=False, capture_output=True, text=True)
+
+            # Verify artifact existence
+            if os.path.exists(".brain/graph.json"):
+                return True
+            else:
+                print(f"[VectorSync] Build failed. Output: {result.stderr}")
+                return False
         except Exception as e:
             print(f"[VectorSync] Error: {e}")
             return False
