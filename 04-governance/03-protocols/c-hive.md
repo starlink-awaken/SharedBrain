@@ -7,7 +7,20 @@ Updated: '2026-02-14'
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Chive ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # 🐝 Hive 通信协议 (Hive Communication Protocol) — L2 治理层
 
@@ -55,10 +68,10 @@ HiveProtocol : Protocol
 
 ### 2.1 双频道架构
 
-| 频道 | 文件 | 类型 | 用途 |
-|:---|:---|:---|:---|
-| **Bulletin** | `Hive/Bulletin.md` | 广播 (1:N) | 全局通知，所有 Agent 必读 |
-| **Inbox** | `Hive/Inbox/{RoleID}.md` | 点对点 (1:1) | 定向通知，仅目标角色读取 |
+| 频道         | 文件                     | 类型         | 用途                      |
+| :----------- | :----------------------- | :----------- | :------------------------ |
+| **Bulletin** | `Hive/Bulletin.md`       | 广播 (1:N)   | 全局通知，所有 Agent 必读 |
+| **Inbox**    | `Hive/Inbox/{RoleID}.md` | 点对点 (1:1) | 定向通知，仅目标角色读取  |
 
 ### 2.2 频道选择
 
@@ -70,17 +83,17 @@ HiveProtocol : Protocol
 
 ## 3. 消息类型 (Message Types)
 
-| 类型 | 代码 | 频道 | 触发条件 |
-|:---|:---|:---|:---|
-| 任务完成 | `TASK_COMPLETED` | Bulletin | DELIVERY 提交 |
-| 任务分配 | `TASK_ASSIGNED` | Inbox | 任务分派 |
-| RFC 提交 | `RFC_SUBMITTED` | Bulletin | RFC 进入 DRAFT |
-| 审议请求 | `RFC_REVIEW_REQUEST` | Inbox | 需要审议 |
-| 状态变更 | `RFC_STATUS` | Bulletin | RFC 状态变化 |
-| 标准发布 | `STANDARD_PUBLISHED` | Bulletin | 新标准生效 |
-| 变更传播 | `CHANGE_PROPAGATION` | Inbox | 上游变更通知 |
-| 会话开始 | `SESSION_START` | Bulletin | Agent 上线 |
-| 会话结束 | `SESSION_END` | Bulletin | Agent 下线 |
+| 类型     | 代码                 | 频道     | 触发条件       |
+| :------- | :------------------- | :------- | :------------- |
+| 任务完成 | `TASK_COMPLETED`     | Bulletin | DELIVERY 提交  |
+| 任务分配 | `TASK_ASSIGNED`      | Inbox    | 任务分派       |
+| RFC 提交 | `RFC_SUBMITTED`      | Bulletin | RFC 进入 DRAFT |
+| 审议请求 | `RFC_REVIEW_REQUEST` | Inbox    | 需要审议       |
+| 状态变更 | `RFC_STATUS`         | Bulletin | RFC 状态变化   |
+| 标准发布 | `STANDARD_PUBLISHED` | Bulletin | 新标准生效     |
+| 变更传播 | `CHANGE_PROPAGATION` | Inbox    | 上游变更通知   |
+| 会话开始 | `SESSION_START`      | Bulletin | Agent 上线     |
+| 会话结束 | `SESSION_END`        | Bulletin | Agent 下线     |
 
 ---
 

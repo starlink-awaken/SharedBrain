@@ -3,17 +3,36 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Date: '2026-02-11'
-Author: '@Keeper (Project Committee Secretary)'
-Amendment: '`Constitution/Amendment_03_AgentGovernance.md`'
-Directives: '1. Record: Log decisions'
-Governance: '- Act as Project Committee Secretary (RFC 主持、决策记录)'
-RFC: 通过 RFC 流程审议
-Purpose: 新 Agent 入门入口，Board 了解 Agent 身份的窗口
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Amendment: '`Constitution/Amendment_03_AgentGovernance.md`'
+Author: '@Keeper (Project Committee Secretary)'
+Date: '2026-02-11'
+Directives: '1. Record: Log decisions'
+Governance: "- Act as Project Committee Secretary (RFC \u4E3B\u6301\u3001\u51B3\u7B56\
+  \u8BB0\u5F55)"
+Purpose: "\u65B0 Agent \u5165\u95E8\u5165\u53E3\uFF0CBoard \u4E86\u89E3 Agent \u8EAB\
+  \u4EFD\u7684\u7A97\u53E3"
+RFC: "\u901A\u8FC7 RFC \u6D41\u7A0B\u5BA1\u8BAE"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # RFC Discussion: Formalizing Agent Governance (ENACTED)
 **Enactment Date**: 2026-02-11

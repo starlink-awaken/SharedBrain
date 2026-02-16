@@ -3,13 +3,39 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Being: '@Prime 创造的存在 (A1)'
-Will: '@Prime 授权的代理意志 (A2)'
-Tier: '1'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+Being: "@Prime \u521B\u9020\u7684\u5B58\u5728 (A1)"
+Tier: 1
+Will: "@Prime \u6388\u6743\u7684\u4EE3\u7406\u610F\u5FD7 (A2)"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+@workerglm ≝ { ... }
+```
+
+
+## 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+∃c: Constraint(c) ∧ binds(c, d)
+□ complies(d, c) ∧ ◇ evolves(d)
+d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
 
 # 🤖 @Worker-GLM — Worker PROFILE (L-0 + L-1 Compliant)
 

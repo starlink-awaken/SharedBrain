@@ -7,7 +7,23 @@ Participants: '@Keeper, @Prime'
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # 💓 Protocol H: Heartbeat (状态对齐)
 **Protocol ID**: H
@@ -25,12 +41,12 @@ Protocol H (Heartbeat) 是 SharedBrain 的心跳协议，用于：
 
 ## 2. 触发条件 (Triggers)
 
-| 触发类型 | 条件 | 优先级 |
-|:---|:---|:---:|
-| 自动触发 | 每 3-5 轮对话 | P2 |
-| 手动触发 | 用户输入 `/heartbeat` 或 `状态对齐` | P1 |
-| 强制触发 | 系统状态异常 | P0 |
-| 季度会议 | 每季度首周 | P1 |
+| 触发类型 | 条件                                | 优先级 |
+| :------- | :---------------------------------- | :----: |
+| 自动触发 | 每 3-5 轮对话                       |   P2   |
+| 手动触发 | 用户输入 `/heartbeat` 或 `状态对齐` |   P1   |
+| 强制触发 | 系统状态异常                        |   P0   |
+| 季度会议 | 每季度首周                          |   P1   |
 
 ## 3. 执行流程 (Procedure)
 
@@ -83,11 +99,11 @@ Protocol H (Heartbeat) 是 SharedBrain 的心跳协议，用于：
 
 ## 4. 输出产物 (Outputs)
 
-| 类型 | 路径 | 说明 |
-|:---|:---|:---|
-| Pattern 捕获 | `Memories/Learnings/Patterns.md` | 新识别 Pattern |
-| 会议记录 | `Memories/Meeting_Notes/` | 季度会议记录 |
-| Constitution 更新 | `Charter.md` | 晋升的 Pattern |
+| 类型              | 路径                             | 说明           |
+| :---------------- | :------------------------------- | :------------- |
+| Pattern 捕获      | `Memories/Learnings/Patterns.md` | 新识别 Pattern |
+| 会议记录          | `Memories/Meeting_Notes/`        | 季度会议记录   |
+| Constitution 更新 | `Charter.md`                     | 晋升的 Pattern |
 
 ## 5. 检查清单 (Checklist)
 

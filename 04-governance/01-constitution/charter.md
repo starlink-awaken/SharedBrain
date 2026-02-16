@@ -4,20 +4,40 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
 Updated: '2026-02-14'
-Human-Centric: 系统为用户服务，而非用户为系统打工。
-Proposal: 用户提出议题。
-Divergence: '@Builder 提方案 vs @Devil 找漏洞 (需引用调研数据)。'
-Clarification: '@Sage 提炼核心冲突并追问用户。'
-Convergence: '@Sage 输出决策备忘录，@Keeper 归档。'
-Request: 用户提需求。
-Ping-Pong: '@Builder 与 @Devil 单轮交锋 (需引用数据)。'
-Action: '@Sage 将非结构化对话转化为结构化 Markdown -> @Keeper 存入 `07-memory/knowledge/`。'
-Trigger: 用户输入非结构化知识。
-Communication: 通过**修改主干文件**实现异步协作与任务委派。
+Human-Centric: "\u7CFB\u7EDF\u4E3A\u7528\u6237\u670D\u52A1\uFF0C\u800C\u975E\u7528\
+  \u6237\u4E3A\u7CFB\u7EDF\u6253\u5DE5\u3002"
+Proposal: "\u7528\u6237\u63D0\u51FA\u8BAE\u9898\u3002"
+Divergence: "@Builder \u63D0\u65B9\u6848 vs @Devil \u627E\u6F0F\u6D1E (\u9700\u5F15\
+  \u7528\u8C03\u7814\u6570\u636E)\u3002"
+Clarification: "@Sage \u63D0\u70BC\u6838\u5FC3\u51B2\u7A81\u5E76\u8FFD\u95EE\u7528\
+  \u6237\u3002"
+Convergence: "@Sage \u8F93\u51FA\u51B3\u7B56\u5907\u5FD8\u5F55\uFF0C@Keeper \u5F52\
+  \u6863\u3002"
+Request: "\u7528\u6237\u63D0\u9700\u6C42\u3002"
+Ping-Pong: "@Builder \u4E0E @Devil \u5355\u8F6E\u4EA4\u950B (\u9700\u5F15\u7528\u6570\
+  \u636E)\u3002"
+Action: "@Sage \u5C06\u975E\u7ED3\u6784\u5316\u5BF9\u8BDD\u8F6C\u5316\u4E3A\u7ED3\u6784\
+  \u5316 Markdown -> @Keeper \u5B58\u5165 `07-memory/knowledge/`\u3002"
+Trigger: "\u7528\u6237\u8F93\u5165\u975E\u7ED3\u6784\u5316\u77E5\u8BC6\u3002"
+Communication: "\u901A\u8FC7**\u4FEE\u6539\u4E3B\u5E72\u6587\u4EF6**\u5B9E\u73B0\u5F02\
+  \u6B65\u534F\u4F5C\u4E0E\u4EFB\u52A1\u59D4\u6D3E\u3002"
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Charter ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # 🏛️ 组织宪章 (Organization Charter) — L2 治理层
 
@@ -67,12 +87,12 @@ Charter : Constitution
 
 > 承接 L0/GovernanceLaw (GL-1 权力分立)
 
-| Role | Alias | Archetype | Core Function | L-1 维度 |
-| :--- | :--- | :--- | :--- | :--- |
-| **Partner** | @Builder | 建造者 | **Engineering & Action** <br> 关注可行性、MVP、技术实现。 | Fabrication |
-| **Critic** | @Devil | 批判者 | **Risk & ROI** <br> 关注风险、竞争壁垒、反脆弱。 | Constraint |
-| **Integrator** | @Sage | 贤者 | **System & Essence** <br> 关注系统动力学、哲学本质、长期主义。 | Cognition |
-| **Observer** | @Keeper | 守夜人 | **Control & Memory** <br> 关注流程、记录、规则迭代。 | Mnemosyne |
+| Role           | Alias    | Archetype | Core Function                                                  | L-1 维度    |
+| :------------- | :------- | :-------- | :------------------------------------------------------------- | :---------- |
+| **Partner**    | @Builder | 建造者    | **Engineering & Action** <br> 关注可行性、MVP、技术实现。      | Fabrication |
+| **Critic**     | @Devil   | 批判者    | **Risk & ROI** <br> 关注风险、竞争壁垒、反脆弱。               | Constraint  |
+| **Integrator** | @Sage    | 贤者      | **System & Essence** <br> 关注系统动力学、哲学本质、长期主义。 | Cognition   |
+| **Observer**   | @Keeper  | 守夜人    | **Control & Memory** <br> 关注流程、记录、规则迭代。           | Mnemosyne   |
 
 ### Guest System (客座系统)
 通过 `@Load Role="角色名"` 临时加载特定领域的专家。
@@ -149,11 +169,11 @@ Charter : Constitution
 
 ### 7.1 默认仲裁者: @Keeper
 
-| 优先级 | 仲裁者 | 适用场景 |
-|:---:|:---|:---|
-| **1** | @Keeper | 角色僵局、流程争议 |
-| **2** | @Sage | 战略方向争议 |
-| **3** | 用户 | 元决策争议 |
+| 优先级 | 仲裁者  | 适用场景           |
+| :----: | :------ | :----------------- |
+| **1**  | @Keeper | 角色僵局、流程争议 |
+| **2**  | @Sage   | 战略方向争议       |
+| **3**  | 用户    | 元决策争议         |
 
 ### 7.2 仲裁触发条件
 

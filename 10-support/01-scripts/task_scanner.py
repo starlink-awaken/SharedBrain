@@ -24,7 +24,7 @@ from datetime import datetime, timezone, timedelta
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 TODO_FILE = ROOT_DIR / "05-actors/04-tasks/global-todo.md"
-BULLETIN_FILE = ROOT_DIR / "08-infrastructure/01-hive/bulletin.md"
+BULLETIN_FILE = ROOT_DIR / "08-infrastructure/01-hive/Bulletin.md"
 
 TABLE_ROW_REGEX = re.compile(
     r"^\s*\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|"

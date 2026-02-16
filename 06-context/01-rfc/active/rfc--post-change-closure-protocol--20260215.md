@@ -1,8 +1,35 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Worker-Antigravity'
+Authority: 06-context/INDEX.md
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: L3
+Constraint: REQUIRED
+Type: Knowledge
+---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
+
 # RFC: 变更后闭环机制 — Post-Change Closure Protocol (PCCP)
 
 **Status**: SUPERSEDED
 **Superseded By**: RFC-INTEGRATION-EXECUTION
-**Review**: [Antigravity (Conditional Pass)](./rfc--post-change-closure-protocol--antigravity--review--20260215.md)
+**Review**: [Antigravity (Conditional Pass)](../../../09-output/02-archive/orphans/rfc--post-change-closure-protocol--antigravity--review--20260215.md)
 **Version**: 1.2 (Revised)
 **Created**: 2026-02-15
 **Type**: RFC

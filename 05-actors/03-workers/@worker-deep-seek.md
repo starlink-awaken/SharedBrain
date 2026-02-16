@@ -3,12 +3,38 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Tier: '2'
-R1: 推理优先模型 — 深度思考能力
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+R1: "\u63A8\u7406\u4F18\u5148\u6A21\u578B \u2014 \u6DF1\u5EA6\u601D\u8003\u80FD\u529B"
+Tier: 2
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+@workerdeepseek ≝ { ... }
+```
+
+
+## 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+∃c: Constraint(c) ∧ binds(c, d)
+□ complies(d, c) ∧ ◇ evolves(d)
+d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
 
 # 🤖 @Worker-DeepSeek — Worker PROFILE (L-1 Compliant)
 

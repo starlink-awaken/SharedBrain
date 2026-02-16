@@ -15,6 +15,21 @@ Layer: L2
 Constraint: STRICT
 ---
 
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+
 # RFC-PROTOCOL-20260215-02: L2 协议增强 — 记忆与模式落地
 
 

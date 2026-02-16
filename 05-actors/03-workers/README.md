@@ -3,12 +3,14 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Do: 代码实现，文档撰写，数据处理。
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+Do: "\u4EE3\u7801\u5B9E\u73B0\uFF0C\u6587\u6863\u64B0\u5199\uFF0C\u6570\u636E\u5904\
+  \u7406\u3002"
+Type: Knowledge
 ---
-
 # 👷 Worker 角色标准 (Worker Standard)
 
 
@@ -33,6 +35,12 @@ Worker : Role ⊂ Fabrication
 ```
 
 ---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
 
 ## Worker PROFILE 模板 (Lite v4.0)
 

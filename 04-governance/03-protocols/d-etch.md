@@ -7,7 +7,23 @@ Participants: '@Devil, @Sage'
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # ✍️ Protocol D: Etch (知识刻蚀)
 **Protocol ID**: D
@@ -25,12 +41,12 @@ Protocol D (Etch) 是 SharedBrain 的知识沉淀协议，用于：
 
 ## 2. 触发条件 (Triggers)
 
-| 触发类型 | 条件 | 优先级 |
-|:---|:---|:---:|
-| Shadow 触发 | 用户反馈 "逻辑不对", "太肤浅" | P1 |
-| 模式识别 | 同一问题出现 3 次以上 | P2 |
-| 手动触发 | 用户输入 `/etch` 或 "沉淀知识" | P1 |
-| Gap 补全 | 之前记录了 Unresolved Knowledge Gap | P1 |
+| 触发类型    | 条件                                | 优先级 |
+| :---------- | :---------------------------------- | :----: |
+| Shadow 触发 | 用户反馈 "逻辑不对", "太肤浅"       |   P1   |
+| 模式识别    | 同一问题出现 3 次以上               |   P2   |
+| 手动触发    | 用户输入 `/etch` 或 "沉淀知识"      |   P1   |
+| Gap 补全    | 之前记录了 Unresolved Knowledge Gap |   P1   |
 
 ## 3. 对抗式提取 (Adversarial Extraction)
 
@@ -115,11 +131,11 @@ Devil: "为什么你觉得这个假设不成立？有什么反例吗？"
 
 ## 5. 输出产物 (Outputs)
 
-| 类型 | 路径 | 说明 |
-|:---|:---|:---|
-| 知识文档 | `Memories/Knowledge/` | 刻蚀的知识 |
+| 类型         | 路径                             | 说明       |
+| :----------- | :------------------------------- | :--------- |
+| 知识文档     | `Memories/Knowledge/`            | 刻蚀的知识 |
 | Pattern 捕获 | `Memories/Learnings/Patterns.md` | 识别的模式 |
-| Gap 记录 | `Tasks/Active_Sprint.md` | 未解决问题 |
+| Gap 记录     | `Tasks/Active_Sprint.md`         | 未解决问题 |
 
 ## 6. 检查清单 (Checklist)
 

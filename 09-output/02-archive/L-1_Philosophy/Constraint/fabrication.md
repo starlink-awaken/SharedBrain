@@ -3,14 +3,15 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Rule-R: 构建必须在资源预算内
-Rule-T: 构建节奏必须对齐人类时间
-Rule-I: 构建可被中断优先级打断
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Rule-I: "\u6784\u5EFA\u53EF\u88AB\u4E2D\u65AD\u4F18\u5148\u7EA7\u6253\u65AD"
+Rule-R: "\u6784\u5EFA\u5FC5\u987B\u5728\u8D44\u6E90\u9884\u7B97\u5185"
+Rule-T: "\u6784\u5EFA\u8282\u594F\u5FC5\u987B\u5BF9\u9F50\u4EBA\u7C7B\u65F6\u95F4"
+Type: Knowledge
 ---
-
 # 构建论 (Fabrication)
 
 

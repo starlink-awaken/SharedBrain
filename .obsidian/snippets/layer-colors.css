@@ -1,0 +1,121 @@
+/*
+ * SharedBrain 层级颜色主题
+ * 与 Synapse v2 层级规范保持一致
+ * 位置: .obsidian/snippets/layer-colors.css
+ *
+ * 层级映射:
+ * L-1: 01-philosophy/ (哲学层)
+ * L0:  02-heaven/ (天道层)
+ * L1:  03-vision/ (愿景层)
+ * L2:  04-governance/ (治理层)
+ * L3:  05-actors/ - 07-memory/ (执行层)
+ * L4:  08-infrastructure/ - 10-support/ (运营层)
+ */
+
+/* ============================================
+   文件浏览器层级颜色
+   ============================================ */
+
+/* L-1 哲学层 - 红色 */
+.nav-folder[data-path*="01-philosophy"] .nav-folder-title,
+.file-tree-leaf[data-path*="01-philosophy"] {
+  color: #e53935 !important;
+}
+
+/* L0 天道层 - 橙色 */
+.nav-folder[data-path*="02-heaven"] .nav-folder-title,
+.file-tree-leaf[data-path*="02-heaven"] {
+  color: #fb8c00 !important;
+}
+
+/* L1 愿景层 - 黄色 */
+.nav-folder[data-path*="03-vision"] .nav-folder-title,
+.file-tree-leaf[data-path*="03-vision"] {
+  color: #fdd835 !important;
+}
+
+/* L2 治理层 - 绿色 */
+.nav-folder[data-path*="04-governance"] .nav-folder-title,
+.file-tree-leaf[data-path*="04-governance"] {
+  color: #43a047 !important;
+}
+
+/* L3 执行层 - 蓝色 */
+.nav-folder[data-path*="05-actors"] .nav-folder-title,
+.nav-folder[data-path*="06-context"] .nav-folder-title,
+.nav-folder[data-path*="07-memory"] .nav-folder-title,
+.file-tree-leaf[data-path*="05-actors"],
+.file-tree-leaf[data-path*="06-context"],
+.file-tree-leaf[data-path*="07-memory"] {
+  color: #1e88e5 !important;
+}
+
+/* L4 运营层 - 紫色 */
+.nav-folder[data-path*="08-infrastructure"] .nav-folder-title,
+.nav-folder[data-path*="09-output"] .nav-folder-title,
+.nav-folder[data-path*="10-support"] .nav-folder-title,
+.file-tree-leaf[data-path*="08-infrastructure"],
+.file-tree-leaf[data-path*="09-output"],
+.file-tree-leaf[data-path*="10-support"] {
+  color: #8e24aa !important;
+}
+
+/* ============================================
+   标签层级颜色
+   ============================================ */
+
+/* 系统核心标签 */
+.tag[href="#layer/l-1"],
+.tag[href="#L-1"] { background-color: #ffebee; color: #c62828; }
+
+.tag[href="#layer/l0"],
+.tag[href="#L0"] { background-color: #fff3e0; color: #ef6c00; }
+
+.tag[href="#layer/l1"],
+.tag[href="#L1"] { background-color: #fffde7; color: #f9a825; }
+
+.tag[href="#layer/l2"],
+.tag[href="#L2"] { background-color: #e8f5e9; color: #2e7d32; }
+
+.tag[href="#layer/l3"],
+.tag[href="#L3"] { background-color: #e3f2fd; color: #1565c0; }
+
+.tag[href="#layer/l4"],
+.tag[href="#L4"] { background-color: #f3e5f5; color: #6a1b9a; }
+
+/* ============================================
+   Graph View 节点颜色
+   ============================================ */
+
+/*
+ * Graph View 颜色需要在 graph.json 中配置
+ * 或通过 obsidian 的 graph settings 设置
+ *
+ * 推荐设置:
+ * - 01-philosophy: #e53935 (红)
+ * - 02-heaven: #fb8c00 (橙)
+ * - 03-vision: #fdd835 (黄)
+ * - 04-governance: #43a047 (绿)
+ * - 05-actors: #1e88e5 (蓝)
+ * - 06-context: #039be5 (浅蓝)
+ * - 07-memory: #0288d1 (中蓝)
+ * - 08-infrastructure: #8e24aa (紫)
+ * - 09-output: #7cb342 (浅绿)
+ * - 10-support: #5e35b1 (深紫)
+ */
+
+/* ============================================
+   状态指示器
+   ============================================ */
+
+/* RFC 状态颜色 */
+.status-active { color: #4caf50; }
+.status-review { color: #ff9800; }
+.status-draft { color: #9e9e9e; }
+.status-deprecated { color: #f44336; }
+
+/* 任务优先级 */
+.priority-p0 { color: #f44336; font-weight: bold; }
+.priority-p1 { color: #ff9800; }
+.priority-p2 { color: #2196f3; }
+.priority-p3 { color: #9e9e9e; }

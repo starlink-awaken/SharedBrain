@@ -1,19 +1,35 @@
 ---
-Status: SUPERSEDED
-Superseded By: RFC-INTEGRATION-EXECUTION
+Status: 'SUPERSEDED'
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: 06-context/INDEX.md
-Date: '2026-02-12'
+Authority: '06-context/INDEX.md'
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
+Abbreviation: 'TPA'
 Author: '@Worker-Kiro'
-Type: Governance Enhancement (治理增强)
-Priority: P1 (High)
-Extends: GovernanceOps.md §2, SoulInterface.md §3/§10, C-Hive.md §2, DISPATCH.md
-Abbreviation: TPA
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Date: '2026-02-12'
+Extends: 'GovernanceOps.md §2, SoulInterface.md §3/§10, C-Hive.md §2, DISPATCH.md'
+Priority: 'P1 (High)'
+Superseded By: 'RFC-INTEGRATION-EXECUTION'
+Type: 'Governance Enhancement (治理增强)'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # ⚡ RFC: 任务优先级与问责机制 (Task Priority & Accountability)
 

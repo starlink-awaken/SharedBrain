@@ -3,14 +3,30 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Review: 回顾目标与结果。
-Analyze: 根本原因分析 (5 Whys)。
-Insight: 提炼洞察。
-Learnings: 学到的知识 (P0)。
+Review: "\u56DE\u987E\u76EE\u6807\u4E0E\u7ED3\u679C\u3002"
+Analyze: "\u6839\u672C\u539F\u56E0\u5206\u6790 (5 Whys)\u3002"
+Insight: "\u63D0\u70BC\u6D1E\u5BDF\u3002"
+Learnings: "\u5B66\u5230\u7684\u77E5\u8BC6 (P0)\u3002"
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # 🔄 复盘标准 (Retrospective Standard)
 
@@ -37,12 +53,12 @@ Rule-I (中断优先级): 复盘不可被低级中断打断，但 INT-0/INT-1 �
 
 ### 与现有标准的关系
 
-| 标准 | 关系 |
-|:---|:---|
+| 标准              | 关系                                            |
+| :---------------- | :---------------------------------------------- |
 | SoulInterface §10 | 复盘是任务生命周期的最后一环 (DELIVERY → RETRO) |
-| MemoryManagement | 复盘产出写入 `Memories/Learnings/` |
-| GovernanceOps | 复盘标准本身遵循运营保障清单 |
-| C-Hive | 复盘完成后发布 RETRO_COMPLETE 公告 |
+| MemoryManagement  | 复盘产出写入 `Memories/Learnings/`              |
+| GovernanceOps     | 复盘标准本身遵循运营保障清单                    |
+| C-Hive            | 复盘完成后发布 RETRO_COMPLETE 公告              |
 
 ---
 
@@ -52,12 +68,12 @@ Rule-I (中断优先级): 复盘不可被低级中断打断，但 INT-0/INT-1 �
 
 以下场景必须执行复盘，不可跳过：
 
-| 触发事件 | 复盘规模 | 主持人 | 说明 |
-|:---|:---|:---|:---|
-| Phase 完成 | 全面复盘 (Full) | Phase 主要负责人 | Phase 0-A, 0-B, 1 等 |
-| 里程碑达成 (M-级) | 标准复盘 (Standard) | 里程碑负责人 | M2, M3, M4 等 |
-| 重大 RFC 实施完成 | 标准复盘 (Standard) | RFC 提案人 | 影响 Ring 0-1 的 RFC |
-| 严重事故处理完成 | 事故复盘 (Incident) | 事故处理负责人 | V-3/V-4 违规、系统故障 |
+| 触发事件          | 复盘规模            | 主持人           | 说明                   |
+| :---------------- | :------------------ | :--------------- | :--------------------- |
+| Phase 完成        | 全面复盘 (Full)     | Phase 主要负责人 | Phase 0-A, 0-B, 1 等   |
+| 里程碑达成 (M-级) | 标准复盘 (Standard) | 里程碑负责人     | M2, M3, M4 等          |
+| 重大 RFC 实施完成 | 标准复盘 (Standard) | RFC 提案人       | 影响 Ring 0-1 的 RFC   |
+| 严重事故处理完成  | 事故复盘 (Incident) | 事故处理负责人   | V-3/V-4 违规、系统故障 |
 
 ### 1.2 可选触发 (Optional)
 
@@ -95,12 +111,12 @@ Rule-I (中断优先级): 复盘不可被低级中断打断，但 INT-0/INT-1 �
 
 > 依据 `Standards/GovernanceOps.md` §1 运营保障清单
 
-| # | 维度 | 声明 |
-|:---|:---|:---|
-| O-1 | 执行者 | @GM Patrol |
-| O-2 | 监督者 | @Prime |
-| O-3 | 触发条件 | 任务结束时 |
-| O-4 | 违规后果 | V-3 降级 (未复盘视为任务未完成) |
-| O-5 | 资源需求 | 复盘会议时间 / Token |
-| O-6 | 权限需求 | 写入 Memories/Learnings |
-| O-7 | 过渡方案 | Pre-Genesis: 依靠任务负责人自觉 |
+| #    | 维度     | 声明                            |
+| :--- | :------- | :------------------------------ |
+| O-1  | 执行者   | @GM Patrol                      |
+| O-2  | 监督者   | @Prime                          |
+| O-3  | 触发条件 | 任务结束时                      |
+| O-4  | 违规后果 | V-3 降级 (未复盘视为任务未完成) |
+| O-5  | 资源需求 | 复盘会议时间 / Token            |
+| O-6  | 权限需求 | 写入 Memories/Learnings         |
+| O-7  | 过渡方案 | Pre-Genesis: 依靠任务负责人自觉 |

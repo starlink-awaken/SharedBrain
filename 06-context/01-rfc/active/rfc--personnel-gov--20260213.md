@@ -1,15 +1,32 @@
 ---
 Status: SUPERSEDED
-Superseded By: RFC-INTEGRATION-GOVERNANCE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Author: '@Worker-Antigravity (Red Team / Deep Review)'
-Revised: 2026-02-13 (基于 @Worker-Antigravity 自审反馈)
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Author: '@Worker-Antigravity (Red Team / Deep Review)'
+Revised: "2026-02-13 (\u57FA\u4E8E @Worker-Antigravity \u81EA\u5BA1\u53CD\u9988)"
+Superseded By: RFC-INTEGRATION-GOVERNANCE
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📋 RFC: Personnel Governance Protocol (人事治理协议)
 

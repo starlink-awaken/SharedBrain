@@ -6,10 +6,25 @@ Authority: 00-origin/INDEX.md
 Created: 2026-02-15
 Layer: L0
 Constraint: MANDATORY
+Type: Knowledge
 ---
+
+
+
+---
+
 
 # 00 ORIGIN LAYER (起源层)
 
+
+---
+
+## 0. 形式化摘要 ≝
+
+```
+OriginLayer ≝ {MetaVision, MetaArch, Manifesto, Identity, Blueprint, Values, Legacy}
+∀doc ∈ OriginLayer: derives(doc, L-1) ∧ anchors(doc, L0)
+```
 
 ---
 
@@ -36,15 +51,15 @@ Constraint: MANDATORY
 
 ## WHERE TO LOOK
 
-| 任务 | 位置 | 说明 |
-|:---|:---|:---|
-| **查元愿景** | 01-meta-vision/meta-vision.md | 愿景的元规则 (MV-1~MV-6) |
-| **查元架构** | 02-meta-arch/INDEX.md | 五元基元、生成算子 |
-| **查宣言** | 03-manifesto/vision-manifesto.md | 核心使命 (V1-V6) |
-| **查身份** | 04-identity/identity-definition.md | 我是谁 (I1-I6) |
-| **查方向** | 05-blueprint/ | 北极星与阶段目标 |
-| **查价值** | 06-values/value-anchors.md | 行为准则 |
-| **查传承** | 07-legacy/legacy-mechanism.md | 遗产与延续 |
+| 任务         | 位置                               | 说明                     |
+| :----------- | :--------------------------------- | :----------------------- |
+| **查元愿景** | 01-meta-vision/meta-vision.md      | 愿景的元规则 (MV-1~MV-6) |
+| **查元架构** | 02-meta-arch/INDEX.md              | 五元基元、生成算子       |
+| **查宣言**   | 03-manifesto/vision-manifesto.md   | 核心使命 (V1-V6)         |
+| **查身份**   | 04-identity/identity-definition.md | 我是谁 (I1-I6)           |
+| **查方向**   | 05-blueprint/                      | 北极星与阶段目标         |
+| **查价值**   | 06-values/value-anchors.md         | 行为准则                 |
+| **查传承**   | 07-legacy/legacy-mechanism.md      | 遗产与延续               |
 
 ---
 

@@ -3,15 +3,32 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Date: '2026-02-11'
-From: '@Keeper (Project Committee Secretary)'
-To: Board Members, All Agents
-Priority: HIGH
-Related: '`Context/RFC_Active/RFC_AI_Agent_Engine_v3_20260211.md`'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Date: '2026-02-11'
+From: '@Keeper (Project Committee Secretary)'
+Priority: HIGH
+Related: '`Context/RFC_Active/RFC_AI_Agent_Engine_v3_20260211.md`'
+To: Board Members, All Agents
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📢 Broadcast: AI Agent 运行引擎 v3.0 RFC 已创建
 

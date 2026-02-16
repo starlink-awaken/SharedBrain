@@ -3,18 +3,35 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Timestamp: 2026-02-11 - End of planning phase
-Duration: ~2 days of intense discussion.
-Portability: '''init_brain.sh'' for cross-device/cross-runtime setup.'
-IPC: File-based asynchronous communication via 'Hive/Messages'.
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: L4
+Constraint: REQUIRED
 Constitution: Fully defined B.D.S.K. roles, protocols (A, B, C, D, H, R), and core
   principles (Research First, Exhaustive Audit, Local First, Code Before Prompts,
   Minimalist Architecture, Human-Centric, Heartbeat Check).
+Duration: ~2 days of intense discussion.
+IPC: File-based asynchronous communication via 'Hive/Messages'.
+Portability: '''init_brain.sh'' for cross-device/cross-runtime setup.'
 TELOS: Initialized for Mission, Goals, Principles.
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Timestamp: 2026-02-11 - End of planning phase
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # Session Snapshot: SharedBrain v3.0 Deployment (2026-02-11)
 

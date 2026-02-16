@@ -3,13 +3,31 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Source: '`Report/20260212_Retro_Phase0A_创世协议.md` + `Report/20260212_Retro_Phase0A_全员复盘总结.md`'
-Date: '2026-02-12'
-Updated: 2026-02-12 (全员复盘汇总后补充模式 6-10)
-Created: 2026-02-15
+Updated: "2026-02-12 (\u5168\u5458\u590D\u76D8\u6C47\u603B\u540E\u8865\u5145\u6A21\
+  \u5F0F 6-10)"
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Date: '2026-02-12'
+Source: "`Report/20260212_Retro_Phase0A_\u521B\u4E16\u534F\u8BAE.md` + `Report/20260212_Retro_Phase0A_\u5168\
+  \u5458\u590D\u76D8\u603B\u7ED3.md`"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # Phase 0-A 复盘 — 可复用模式
 

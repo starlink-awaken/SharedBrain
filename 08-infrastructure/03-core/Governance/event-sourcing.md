@@ -3,12 +3,30 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 08-infrastructure/INDEX.md
-PROV-CONSTRAINTS: https://www.w3.org/TR/prov-constraints/ — 验证约束
-TimescaleDB: https://www.timescale.com/ — 时序数据库
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+PROV-CONSTRAINTS: "https://www.w3.org/TR/prov-constraints/ \u2014 \u9A8C\u8BC1\u7EA6\
+  \u675F"
+TimescaleDB: "https://www.timescale.com/ \u2014 \u65F6\u5E8F\u6570\u636E\u5E93"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 事件溯源基础设计文档（W3C PROV）
 

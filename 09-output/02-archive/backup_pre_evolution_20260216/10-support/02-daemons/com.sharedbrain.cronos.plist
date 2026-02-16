@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.sharedbrain.cronos</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/08-infrastructure/02-systems/cronos/cronos.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain</string>
+    <key>StandardOutPath</key>
+    <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/.sisyphus/logs/cronos.stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/.sisyphus/logs/cronos.stderr.log</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+</dict>
+</plist>

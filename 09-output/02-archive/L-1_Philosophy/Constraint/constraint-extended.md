@@ -3,11 +3,12 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
-
 # 约束理论扩展 (Constraint Theory Extended)
 
 
@@ -281,7 +282,7 @@ ModelConstraint : MetaConstraint ⊂ Constraint
 
 > **状态**: 已实现 ✅
 
-### 5.1 文件规则 → [FileRule.md](../../../02-heaven/FileRule.md)
+### 5.1 文件规则 → [FileRule.md](../../../02-heaven/05-fabrication/file-rule.md)
 
 ```
 FileConstraint 衍化至 L0：

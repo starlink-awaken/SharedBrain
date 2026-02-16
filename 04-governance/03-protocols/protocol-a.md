@@ -7,7 +7,23 @@ Participants: '@Prime, @Sage, @Builder, @Devil'
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # 🧠 深度决策协议 (Protocol A: Deep-Dive)
 
@@ -75,13 +91,13 @@ graph LR
 
 ## 2. 角色职责
 
-| 角色 | 职责 | 关键动作 |
-|:---|:---|:---|
-| **@Prime** | 最终仲裁 | 批准/否决/修改提案 |
-| **@Sage** | 流程引导与综合 | 综合各方观点，撰写决策备忘录 |
-| **@Builder** | 方案供给 | 提出"How to do"，关注可行性 |
-| **@Devil** | 风险控制 | 提出"Why not"，关注隐患 |
-| **@Keeper** | 记录与追踪 | 确保流程合规，归档决策结果 |
+| 角色         | 职责           | 关键动作                     |
+| :----------- | :------------- | :--------------------------- |
+| **@Prime**   | 最终仲裁       | 批准/否决/修改提案           |
+| **@Sage**    | 流程引导与综合 | 综合各方观点，撰写决策备忘录 |
+| **@Builder** | 方案供给       | 提出"How to do"，关注可行性  |
+| **@Devil**   | 风险控制       | 提出"Why not"，关注隐患      |
+| **@Keeper**  | 记录与追踪     | 确保流程合规，归档决策结果   |
 
 ---
 

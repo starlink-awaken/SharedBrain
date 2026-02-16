@@ -3,11 +3,29 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-C2: '`canOverride(@Prime, META_RULES) = true` — 可以覆盖元规则'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+C2: "`canOverride(@Prime, META_RULES) = true` \u2014 \u53EF\u4EE5\u8986\u76D6\u5143\
+  \u89C4\u5219"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # @Prime 能力清单与任务类型全解
 

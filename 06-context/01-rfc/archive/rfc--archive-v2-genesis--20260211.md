@@ -1,19 +1,34 @@
 ---
-Status: ACTIVE
+Status: 'ACTIVE'
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: 06-context/INDEX.md
-Date: '2026-02-11'
+Authority: '06-context/INDEX.md'
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
 Author: '@Sage + @Builder (Co-authored with @Prime)'
-Revision: v2.3 — 整合 Round 3 反馈 (antigravity_v3, codex_v3, pai_v3, claude_v3) + Pre-Merge
-  Fixes
-Type: Major Architecture Overhaul (重大架构重构)
-Supersedes: '`Context/MAP.md` (L1-L4 认知地图), `Constitution/GOVERNANCE_INDEX.md` (治理索引)'
+Date: '2026-02-11'
 Extends: '`Constitution/Charter.md`, `Context/VISION_DigitalSpecies.md`'
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Revision: 'v2.3 — 整合 Round 3 反馈 (antigravity_v3, codex_v3, pai_v3, claude_v3) + Pre-Merge Fixes'
+Supersedes: '`Context/MAP.md` (L1-L4 认知地图), `Constitution/GOVERNANCE_INDEX.md` (治理索引)'
+Type: 'Major Architecture Overhaul (重大架构重构)'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🏗️ RFC: SharedBrain Architecture v2 — Genesis (创世纪)
 

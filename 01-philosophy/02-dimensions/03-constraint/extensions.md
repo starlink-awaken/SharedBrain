@@ -6,7 +6,20 @@ Authority: 01-philosophy/INDEX.md
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Extensions ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # 约束理论扩展 (Constraint Theory Extended)
 
@@ -55,12 +68,12 @@ FileConstraint : MetaConstraint ⊂ Constraint
 
 ### 1.2 文件治理维度
 
-| 维度 | 形式化表达 | L0对应 |
-|:---|:---|:---|
-| 命名约束 | NamingRule | FileRule.md |
-| 格式约束 | FormatRule | FileRule.md |
+| 维度     | 形式化表达    | L0对应      |
+| :------- | :------------ | :---------- |
+| 命名约束 | NamingRule    | FileRule.md |
+| 格式约束 | FormatRule    | FileRule.md |
 | 生命周期 | LifecycleRule | FileRule.md |
-| 所有权 | OwnershipRule | FileRule.md |
+| 所有权   | OwnershipRule | FileRule.md |
 
 ### 1.3 命名规范 (Naming)
 
@@ -133,12 +146,12 @@ ArchitectureConstraint : MetaConstraint ⊂ Constraint
 
 ### 2.2 架构治理维度
 
-| 维度 | 形式化表达 | 说明 |
-|:---|:---|:---|
-| 层级约束 | LayerRule | 每层职责边界清晰 |
-| 依赖约束 | DependencyRule | 只能向下依赖 |
-| 演化约束 | EvolutionRule | 遵循⊢演化协议 |
-| 接口约束 | InterfaceRule | 标准化接口定义 |
+| 维度     | 形式化表达     | 说明             |
+| :------- | :------------- | :--------------- |
+| 层级约束 | LayerRule      | 每层职责边界清晰 |
+| 依赖约束 | DependencyRule | 只能向下依赖     |
+| 演化约束 | EvolutionRule  | 遵循⊢演化协议    |
+| 接口约束 | InterfaceRule  | 标准化接口定义   |
 
 ### 2.3 层级规则 (Layer Rule)
 
@@ -191,12 +204,12 @@ ModelConstraint : MetaConstraint ⊂ Constraint
 
 ### 3.2 模型治理维度
 
-| 维度 | 形式化表达 | 说明 |
-|:---|:---|:---|
-| 能力约束 | CapabilityRule | 模型能力边界 |
-| 输入约束 | InputRule | 输入格式/长度 |
-| 输出约束 | OutputRule | 输出格式/结构 |
-| 资源约束 | ResourceRule | Token/计算限制 |
+| 维度     | 形式化表达     | 说明           |
+| :------- | :------------- | :------------- |
+| 能力约束 | CapabilityRule | 模型能力边界   |
+| 输入约束 | InputRule      | 输入格式/长度  |
+| 输出约束 | OutputRule     | 输出格式/结构  |
+| 资源约束 | ResourceRule   | Token/计算限制 |
 
 ### 3.3 能力边界 (Capability)
 
@@ -297,11 +310,11 @@ CoverageConstraint : MetaConstraint ⊂ Constraint
 
 ### CC.2 覆盖治理维度
 
-| 维度 | 形式化表达 | 说明 |
-|:---|:---|:---|
-| 柱覆盖 | PillarCoverage | 十柱维度覆盖检查 |
-| 完整性 | CompletenessRule | 覆盖阈值与分级 |
-| 分层 | TierRule | 柱优先级分层 (Tier-1/2/3) |
+| 维度   | 形式化表达       | 说明                      |
+| :----- | :--------------- | :------------------------ |
+| 柱覆盖 | PillarCoverage   | 十柱维度覆盖检查          |
+| 完整性 | CompletenessRule | 覆盖阈值与分级            |
+| 分层   | TierRule         | 柱优先级分层 (Tier-1/2/3) |
 
 ### CC.3 十柱分层定义
 
@@ -329,11 +342,11 @@ complete_analysis ≝
 
 CoverageConstraint 遵守 L0 元规则：
 
-| 元规则 | 遵从方式 |
-|:---|:---|
-| Rule-R (资源守恒) | 分析深度与输入复杂度成正比；简单输入豁免 |
-| Rule-T (时间相对性) | 十柱分析应在 30 秒内完成 |
-| Rule-I (中断优先级) | INT-0/INT-1 可跳过覆盖分析 |
+| 元规则              | 遵从方式                                 |
+| :------------------ | :--------------------------------------- |
+| Rule-R (资源守恒)   | 分析深度与输入复杂度成正比；简单输入豁免 |
+| Rule-T (时间相对性) | 十柱分析应在 30 秒内完成                 |
+| Rule-I (中断优先级) | INT-0/INT-1 可跳过覆盖分析               |
 
 ### CC.6 衍化
 

@@ -3,16 +3,27 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-MANDATORY: 完全不可违反
-STRICT: 必须遵守，可申请豁免
-REQUIRED: 按要求执行
-FLEXIBLE: 可灵活选择
-OPTIONAL: 按需选择
-FORBIDDEN: 绝对禁止
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+FLEXIBLE: "\u53EF\u7075\u6D3B\u9009\u62E9"
+FORBIDDEN: "\u7EDD\u5BF9\u7981\u6B62"
+MANDATORY: "\u5B8C\u5168\u4E0D\u53EF\u8FDD\u53CD"
+OPTIONAL: "\u6309\u9700\u9009\u62E9"
+REQUIRED: "\u6309\u8981\u6C42\u6267\u884C"
+STRICT: "\u5FC5\u987B\u9075\u5B88\uFF0C\u53EF\u7533\u8BF7\u8C41\u514D"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # 🌌 L-1 Philosophy — 哲学元元层 (Philosophy Meta-Meta Layer)
 

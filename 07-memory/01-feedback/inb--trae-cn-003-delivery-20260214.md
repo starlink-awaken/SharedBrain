@@ -1,12 +1,29 @@
 ---
 Status: ACTIVE
 Version: 1.0
-Created: 2026-02-15
-Owner: @Worker-Antigravity
+Owner: '@Worker-Codex'
 Authority: 07-memory/INDEX.md
-Layer: L4
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: L3
 Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # DELIVERY — INB-TraeCN-003 文档优化与维护任务
 

@@ -6,7 +6,23 @@ Authority: 04-governance/INDEX.md
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # ⚡ 快速迭代协议 (Protocol B: Sprint)
 
@@ -81,12 +97,12 @@ graph LR
 
 ## 2. 角色职责
 
-| 角色 | 职责 | 关键动作 |
-|:---|:---|:---|
-| **@Builder** | 主导执行 | 编写代码，构建产品 |
-| **@Devil** | 质量把关 | 代码审查 (Code Review)，测试 |
-| **@Sage** | 辅助支持 | 提供上下文，解答疑问 |
-| **@Keeper** | 进度追踪 | 更新看板状态 |
+| 角色         | 职责     | 关键动作                     |
+| :----------- | :------- | :--------------------------- |
+| **@Builder** | 主导执行 | 编写代码，构建产品           |
+| **@Devil**   | 质量把关 | 代码审查 (Code Review)，测试 |
+| **@Sage**    | 辅助支持 | 提供上下文，解答疑问         |
+| **@Keeper**  | 进度追踪 | 更新看板状态                 |
 
 ---
 

@@ -3,18 +3,37 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Topic: Implicit Knowledge Harvesting (The Dark Matter)
-Date: '2026-02-11'
-Participants: '@Sage, @Devil, @Builder, @Keeper'
-Persona: 切换到 `@Devil` 或 `@Sage` (取决于话题是风险还是逻辑)。
-Style: Direct, Analytical, Non-apologetic.
-Prompt: '*"Stop. Don''t apologize. Identify the specific variable I missed. Is it
-  X or Y?"*'
-Action: 请求 User 批准试运行 **"The Shadow Interrogator"**。
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Action: "\u8BF7\u6C42 User \u6279\u51C6\u8BD5\u8FD0\u884C **\"The Shadow Interrogator\"\
+  **\u3002"
+Date: '2026-02-11'
+Participants: '@Sage, @Devil, @Builder, @Keeper'
+Persona: "\u5207\u6362\u5230 `@Devil` \u6216 `@Sage` (\u53D6\u51B3\u4E8E\u8BDD\u9898\
+  \u662F\u98CE\u9669\u8FD8\u662F\u903B\u8F91)\u3002"
+Prompt: '*"Stop. Don''t apologize. Identify the specific variable I missed. Is it
+  X or Y?"*'
+Style: Direct, Analytical, Non-apologetic.
+Topic: Implicit Knowledge Harvesting (The Dark Matter)
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🏛️ Board Debate: The Shadow Interrogator
 

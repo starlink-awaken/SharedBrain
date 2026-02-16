@@ -17,7 +17,15 @@ QA: Scenario 2 (Conflict Detection) passes via `git commit`
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Synapseprotocol ≝ { ... }
+```
+
+
 
 # Plan: Synapse Protocol Implementation
 

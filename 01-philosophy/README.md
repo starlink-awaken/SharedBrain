@@ -3,11 +3,28 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 01-philosophy/INDEX.md
-Guardian: '@GM (形式校验) + 全体 Agent (内容守护)'
+Guardian: "@GM (\u5F62\u5F0F\u6821\u9A8C) + \u5168\u4F53 Agent (\u5185\u5BB9\u5B88\
+  \u62A4)"
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+PhilosophyDoc ≝ {Principles, Dimensions, Relations}
+∀x ∈ PhilosophyDoc: consistent(x) ∧ derivable(x)
+```
+
+---
+
 
 # L-1 Philosophy — 哲学元元层 (Philosophy Meta-Meta Layer)
 
@@ -32,13 +49,13 @@ Constraint: STRICT
 
 ### 0.2 L-1 的独特地位
 
-| 特性 | L0 (天道层) | L-1 (天外天) |
-|:---|:---|:---|
-| **性质** | 不可违反的公理 | 逻辑的理论完备基础 |
-| **来源** | @Prime 签署 | 形式化验证 + 共识 |
-| **修改** | @Prime 授权 | RFC 流程 + 形式验证 |
-| **约束** | M3 保护 | 分层约束标签 |
-| **目的** | "必须做什么" | "为什么必须这样做" |
+| 特性     | L0 (天道层)    | L-1 (天外天)        |
+| :------- | :------------- | :------------------ |
+| **性质** | 不可违反的公理 | 逻辑的理论完备基础  |
+| **来源** | @Prime 签署    | 形式化验证 + 共识   |
+| **修改** | @Prime 授权    | RFC 流程 + 形式验证 |
+| **约束** | M3 保护        | 分层约束标签        |
+| **目的** | "必须做什么"   | "为什么必须这样做"  |
 
 ### 0.3 L-1 与 L0 的关系
 
@@ -58,15 +75,15 @@ L-1 (Philosophy)  ──推导──▶  L0 (Axiom)
 
 ### 1.1 标签定义
 
-| 标签 | 符号 | 层级 | 描述 | AI 行为 |
-|:---|:---|:---|:---|:---|
-| **MANDATORY** | 🔴 | L-1/L0 | 完全不可违反 | 100% 执行，无条件服从 |
-| **STRICT** | 🟠 | L-1/L0 | 严格遵守 | 必须遵守，可申请豁免 |
-| **REQUIRED** | ⚠️ | L-1 | 必须遵守 | 按要求执行 |
-| **FLEXIBLE** | 🟢 | L-1 | 灵活选择 | 可根据情况选择 |
-| **OPTIONAL** | 🔵 | L-1 | 按需遵守 | 可选择执行 |
-| **FORBIDDEN** | ⚫ | L-1 | 禁止这样做 | 绝对禁止 |
-| **ABSOLUTE** | ⛔ | L0 | 绝对禁止 | 不可违背 |
+| 标签          | 符号 | 层级   | 描述         | AI 行为               |
+| :------------ | :--- | :----- | :----------- | :-------------------- |
+| **MANDATORY** | 🔴    | L-1/L0 | 完全不可违反 | 100% 执行，无条件服从 |
+| **STRICT**    | 🟠    | L-1/L0 | 严格遵守     | 必须遵守，可申请豁免  |
+| **REQUIRED**  | ⚠️    | L-1    | 必须遵守     | 按要求执行            |
+| **FLEXIBLE**  | 🟢    | L-1    | 灵活选择     | 可根据情况选择        |
+| **OPTIONAL**  | 🔵    | L-1    | 按需遵守     | 可选择执行            |
+| **FORBIDDEN** | ⚫    | L-1    | 禁止这样做   | 绝对禁止              |
+| **ABSOLUTE**  | ⛔    | L0     | 绝对禁止     | 不可违背              |
 
 ### 1.2 约束层级详解
 
@@ -165,36 +182,36 @@ L-1 (Philosophy)  ──推导──▶  L0 (Axiom)
 
 ### 2.1 形式化基础文件
 
-| 文件 | 约束层级 | 描述 |
-|:---|:---|:---|
-| `02-dimensions/primitives.md` | 🔴 MANDATORY | 核心原语符号系统 |
-| `02-dimensions/hierarchy.md` | 🔴 MANDATORY | MOF 四层架构映射 |
-| `03-theory/relation-network.md` | 🟠 STRICT | 维度关系网络 |
-| `01-constitution/format-standard.md` | 🟠 STRICT | 形式化格式定义 |
+| 文件                                 | 约束层级    | 描述             |
+| :----------------------------------- | :---------- | :--------------- |
+| `02-dimensions/primitives.md`        | 🔴 MANDATORY | 核心原语符号系统 |
+| `02-dimensions/hierarchy.md`         | 🔴 MANDATORY | MOF 四层架构映射 |
+| `03-theory/relation-network.md`      | 🟠 STRICT    | 维度关系网络     |
+| `01-constitution/format-standard.md` | 🟠 STRICT    | 形式化格式定义   |
 
 ### 2.2 哲学维度文件
 
-| 文件 | 约束层级 | 描述 |
-|:---|:---|:---|
-| `Being/ontology.md` | 🔴 MANDATORY | 本体论 |
-| `Being/dynamics.md` | 🔴 MANDATORY | 演化论 |
-| `Cognition/cognition.md` | 🔴 MANDATORY | 认知论 |
-| `Cognition/mnemosyne.md` | ⚠️ REQUIRED | 记忆论 |
-| `Cognition/semiosis.md` | ⚠️ REQUIRED | 语言论 |
-| `Cognition/chronotope.md` | ⚠️ REQUIRED | 时空论 |
-| `Evolution/genesis.md` | 🔴 MANDATORY | 生成论 |
-| `Evolution/samsara.md` | 🟠 STRICT | 轮回论 |
-| `Constraint/constraint.md` | 🔴 MANDATORY | 约束论 |
-| `Constraint/ethics.md` | 🟠 STRICT | 伦理论 |
-| `Constraint/will.md` | 🟠 STRICT | 意志论 |
-| `Constraint/fabrication.md` | 🟠 STRICT | 构建论 |
+| 文件                        | 约束层级    | 描述   |
+| :-------------------------- | :---------- | :----- |
+| `Being/ontology.md`         | 🔴 MANDATORY | 本体论 |
+| `Being/dynamics.md`         | 🔴 MANDATORY | 演化论 |
+| `Cognition/cognition.md`    | 🔴 MANDATORY | 认知论 |
+| `Cognition/mnemosyne.md`    | ⚠️ REQUIRED  | 记忆论 |
+| `Cognition/semiosis.md`     | ⚠️ REQUIRED  | 语言论 |
+| `Cognition/chronotope.md`   | ⚠️ REQUIRED  | 时空论 |
+| `Evolution/genesis.md`      | 🔴 MANDATORY | 生成论 |
+| `Evolution/samsara.md`      | 🟠 STRICT    | 轮回论 |
+| `Constraint/constraint.md`  | 🔴 MANDATORY | 约束论 |
+| `Constraint/ethics.md`      | 🟠 STRICT    | 伦理论 |
+| `Constraint/will.md`        | 🟠 STRICT    | 意志论 |
+| `Constraint/fabrication.md` | 🟠 STRICT    | 构建论 |
 
 ### 2.3 法理总纲文件
 
-| 文件 | 约束层级 | 描述 |
-|:---|:---|:---|
-| `01-constitution/philosophy-charter.md` | 🔴 MANDATORY | 元元模型法理总纲 |
-| `01-constitution/philosophy-constitution.md` | ⛔ ABSOLUTE | 根本法则 (仅 L0 有) |
+| 文件                                         | 约束层级    | 描述                |
+| :------------------------------------------- | :---------- | :------------------ |
+| `01-constitution/philosophy-charter.md`      | 🔴 MANDATORY | 元元模型法理总纲    |
+| `01-constitution/philosophy-constitution.md` | ⛔ ABSOLUTE  | 根本法则 (仅 L0 有) |
 
 ---
 
@@ -208,10 +225,10 @@ L-1 (Philosophy)  ──推导──▶  L0 (Axiom)
 ---
 ## 约束层级
 
-| 标签 | 层级 | 说明 |
-|:---|:---|:---|
+| 标签        | 层级   | 说明         |
+| :---------- | :----- | :----------- |
 | 🔴 MANDATORY | L-1/L0 | 完全不可违反 |
-| 🟠 STRICT | L-1/L0 | 必须遵守 |
+| 🟠 STRICT    | L-1/L0 | 必须遵守     |
 ...
 ---
 ```
@@ -278,21 +295,21 @@ L-1 (Philosophy)  ──推导──▶  L0 (Axiom)
 
 ### 5.1 必读文件 (所有 AI 必须阅读)
 
-| 优先级 | 文件 | 约束 | 原因 |
-|:---|:---|:---|:---|
-| P0 | `02-dimensions/hierarchy.md` | 🔴 | 理解层级架构 |
-| P0 | `02-dimensions/primitives.md` | 🔴 | 理解形式化工具 |
-| P1 | `01-constitution/philosophy-charter.md` | 🔴 | 理解法理约束 |
-| P1 | `03-theory/relation-network.md` | 🟠 | 理解维度关系 |
+| 优先级 | 文件                                    | 约束 | 原因           |
+| :----- | :-------------------------------------- | :--- | :------------- |
+| P0     | `02-dimensions/hierarchy.md`            | 🔴    | 理解层级架构   |
+| P0     | `02-dimensions/primitives.md`           | 🔴    | 理解形式化工具 |
+| P1     | `01-constitution/philosophy-charter.md` | 🔴    | 理解法理约束   |
+| P1     | `03-theory/relation-network.md`         | 🟠    | 理解维度关系   |
 
 ### 5.2 按需阅读文件
 
-| 场景 | 推荐文件 |
-|:---|:---|
+| 场景       | 推荐文件                                     |
+| :--------- | :------------------------------------------- |
 | 定义新概念 | `02-dimensions/primitives.md` + 相关维度文件 |
-| 检查一致性 | `03-theory/relation-network.md` |
-| 扩展维度 | `01-constitution/philosophy-charter.md` |
-| 形式化验证 | `03-theory/derivation-logic.md` |
+| 检查一致性 | `03-theory/relation-network.md`              |
+| 扩展维度   | `01-constitution/philosophy-charter.md`      |
+| 形式化验证 | `03-theory/derivation-logic.md`              |
 
 ### 5.3 约束遵循检查
 
@@ -309,12 +326,12 @@ AI 在执行任务时应：
 
 ### 6.1 边界定义
 
-| 特性 | L-1 Philosophy | L0 Axiom |
-|:---|:---|:---|
-| **约束级别** | 🔴🟠⚠️🟢🔵⚫ | ⛔🔴 |
-| **修改难度** | RFC + 形式验证 | @Prime 授权 |
-| **理论/实践** | 理论根基 | 实践规则 |
-| **为什么/做什么** | 为什么 | 做什么 |
+| 特性              | L-1 Philosophy | L0 Axiom    |
+| :---------------- | :------------- | :---------- |
+| **约束级别**      | 🔴🟠⚠️🟢🔵⚫         | ⛔🔴          |
+| **修改难度**      | RFC + 形式验证 | @Prime 授权 |
+| **理论/实践**     | 理论根基       | 实践规则    |
+| **为什么/做什么** | 为什么         | 做什么      |
 
 ### 6.2 交互规则
 
@@ -326,13 +343,13 @@ AI 在执行任务时应：
 
 ## 7. 元数据
 
-| 字段 | 值 |
-|:---|:---|
-| Status | ACTIVE |
-| Version | 2.0 |
-| Layer | L-1 天外天 |
-| Files | 20+ |
-| Constraint Levels | 7 |
+| 字段              | 值         |
+| :---------------- | :--------- |
+| Status            | ACTIVE     |
+| Version           | 2.0        |
+| Layer             | L-1 天外天 |
+| Files             | 20+        |
+| Constraint Levels | 7          |
 
 ---
 

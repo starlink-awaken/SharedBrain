@@ -1,21 +1,36 @@
 ---
-Status: SUPERSEDED
-Superseded By: RFC-INTEGRATION-EXECUTION
+Status: 'SUPERSEDED'
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: 06-context/INDEX.md
-Date: '2026-02-12'
+Authority: '06-context/INDEX.md'
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
 Approved: '2026-02-12 by @Prime (路径 A: 批准为方向性蓝图)'
 Author: '@Worker-Kiro'
-Type: Major Infrastructure Extension (重大基础设施扩展)
-Reviews: '4 份 (Claude: APPROVE w/ revisions, Gemini: RECOMMEND APPROVAL, Copilot:
-  APPROVE w/ suggestions, OpenCode: REVISE → 反馈已记录为 TODO)'
-Extends: RFC Architecture v2 Genesis (v2.3 APPROVED), Soul Interface v1.0
-Requires: Phase 0-A 完成后实施
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Date: '2026-02-12'
+Extends: 'RFC Architecture v2 Genesis (v2.3 APPROVED), Soul Interface v1.0'
+Requires: 'Phase 0-A 完成后实施'
+Reviews: '4 份 (Claude: APPROVE w/ revisions, Gemini: RECOMMEND APPROVAL, Copilot: APPROVE w/ suggestions, OpenCode: REVISE → 反馈已记录为 TODO)'
+Superseded By: 'RFC-INTEGRATION-EXECUTION'
+Type: 'Major Infrastructure Extension (重大基础设施扩展)'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🏗️ RFC: 角色运行时基础设施 (Role Runtime Infrastructure)
 

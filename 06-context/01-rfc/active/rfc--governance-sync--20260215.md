@@ -1,23 +1,33 @@
 ---
-Status: SUPERSEDED
-Superseded By: RFC-INTEGRATION-GOVERNANCE
-Version: '1.1'
+Status: 'SUPERSEDED'
+Version: 1.1
 Owner: '@Worker-GLM'
-Authority: 04-governance/03-protocols/rfc-protocol.md
+Authority: '06-context/INDEX.md'
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: ['L2', 'L4']
+Constraint: 'REQUIRED'
 Author: '@Worker-GLM'
 Sponsor: '@Prime'
-Type: RFC
-Created: 2026-02-15
-Updated: 2026-02-15
-Layer:
-- L2
-- L4
-Tags:
-- governance
-- sync
-- ucf
-- protocol-t
+Superseded By: 'RFC-INTEGRATION-GOVERNANCE'
+Tags: ['governance', 'sync', 'ucf', 'protocol-t']
+Type: 'RFC'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # RFC-GOVERNANCE-SYNC-20260215: 治理同步系统 — 从"不知者无罪"到"知法守法"
 

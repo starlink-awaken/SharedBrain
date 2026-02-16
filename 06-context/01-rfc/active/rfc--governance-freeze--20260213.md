@@ -1,15 +1,32 @@
 ---
 Status: SUPERSEDED
-Superseded By: RFC_Pack_Integration_Trinity
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Date: '2026-02-13'
-Author: '@Worker-Kiro'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Author: '@Worker-Kiro'
+Date: '2026-02-13'
+Superseded By: RFC_Pack_Integration_Trinity
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🧊 RFC: 治理冻结与实践验证 (Governance Freeze & Praxis Validation)
 
@@ -127,7 +144,7 @@ Constraint: REQUIRED
 #### 1.4.4 版本爆炸 — 每个 RFC 都在快速迭代
 
 ```
-RFC_Architecture_v2_Genesis_20260211.md
+rfc--archive-v2-genesis--20260211.md
 RFC_Three_Realms_Architecture_20260213.md
                     ↑
               v2 → v3 仅2天！
@@ -524,7 +541,7 @@ Context/RFC_Active/ → Context/RFC_Archive/
 
 待移动：
 - RFC_AI_Agent_Engine_v3_20260211.md → 已被后续版本取代
-- RFC_Architecture_v2_Genesis_20260211.md → 被 3RA 取代
+- rfc--archive-v2-genesis--20260211.md → 被 3RA 取代
 - RFC_Committee_Structure_Standardization_20260212.md → 建议合并
 - RFC_Formalizing_Agent_Governance_20260211.md → 建议合并
 - RFC_Structure_Refactoring_20260211.md → 已过时

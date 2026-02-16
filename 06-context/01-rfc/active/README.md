@@ -3,10 +3,27 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📋 RFC 操作速查卡 (RFC Quick Reference Card)
 
@@ -35,7 +52,7 @@ Step 2: 撰写审议反馈
 Step 3: 反馈文件统一归档至 reviews/{rfc-slug}/ 子目录
          命名: {reviewer}--review(--vN可选)--{date}.md
          示例: reviews/governance-sync/trae--review--20260215.md
-Step 4: 更新 08-infrastructure/01-hive/bulletin.md (可选 — 如果是重大发现)
+Step 4: 更新 08-infrastructure/01-hive/Bulletin.md (可选 — 如果是重大发现)
 Step 5: 通知协调者反馈已提交
 ```
 
@@ -95,17 +112,17 @@ Step 5: 通知协调者反馈已提交
 
 | RFC | 状态 | 文件 |
 |:---|:---|:---|
-| Layer Promotion Protocol | APPROVED | [rfc--layer-promotion--20260215.md](./rfc--layer-promotion--20260215.md) |
-| Synapse Protocol v2 | APPROVED | [rfc--synapse-v2--20260215.md](./rfc--synapse-v2--20260215.md) |
-| Synapse Protocol v1 | APPROVED (v1.1) | [rfc--synapse-v1--20260212.md](./rfc--synapse-v1--20260212.md) |
+| Layer Promotion Protocol | SUPERSEDED | [RFC_Pack_Genesis_v2/Module_C_Immune/rfc--layer-promotion--20260215.md](./RFC_Pack_Genesis_v2/Module_C_Immune/rfc--layer-promotion--20260215.md) |
+| Synapse Protocol v2 | APPROVED | [RFC_Pack_Genesis_v2/Module_B_Mind/rfc--synapse-v2--20260215.md](./RFC_Pack_Genesis_v2/Module_B_Mind/rfc--synapse-v2--20260215.md) |
+| Synapse Protocol v1 | APPROVED (v1.1) | [rfc--synapse-v1--20260212.md](../../../09-output/02-archive/orphans/rfc--synapse-v1--20260212.md) |
 | Standardized Review Process | DRAFT | [rfc--review-process--20260214.md](./rfc--review-process--20260214.md) |
 | Three Realms Architecture | REVIEW | [rfc--3ra-arch--20260213.md](./rfc--3ra-arch--20260213.md) |
 | Task Dispatch System | DRAFT | [rfc--task-dispatch--20260214.md](./rfc--task-dispatch--20260214.md) |
 | Governance Freeze | PENDING_APPROVAL | [rfc--governance-freeze--20260213.md](./rfc--governance-freeze--20260213.md) |
 | Personnel Governance | DRAFT | [rfc--personnel-gov--20260213.md](./rfc--personnel-gov--20260213.md) |
 | Organizational Governance | DRAFT | [rfc--org-gov--20260214.md](./rfc--org-gov--20260214.md) |
-| Formalizing Agent Governance | ENACTED | [rfc--formalize-agent-gov--20260211.md](./rfc--formalize-agent-gov--20260211.md) |
-| Committee Structure | APPROVED | [rfc--committee-structure--20260212.md](./rfc--committee-structure--20260212.md) |
+| Formalizing Agent Governance | ENACTED | [../archive/rfc--formalize-agent-gov--20260211.md](../archive/rfc--formalize-agent-gov--20260211.md) |
+| Committee Structure | APPROVED | [../archive/rfc--committee-structure--20260212.md](../archive/rfc--committee-structure--20260212.md) |
 | Role Runtime Infrastructure | APPROVED (Blueprint) | [rfc--role-runtime-infra--20260212.md](./rfc--role-runtime-infra--20260212.md) |
 | Task Priority & Accountability | DRAFT | [rfc--task-priority--20260212.md](./rfc--task-priority--20260212.md) |
 | Report Governance | DRAFT | [rfc--report-gov--20260214.md](./rfc--report-gov--20260214.md) |
@@ -115,7 +132,7 @@ Step 5: 通知协调者反馈已提交
 | RFC | 状态 | 文件 |
 |:---|:---|:---|
 | Architecture v2 Genesis | DEPRECATED | [archive](../archive/rfc--archive-v2-genesis--20260211.md) |
-| VISION Enhancement | DEPRECATED | [archive](../archive/rfc--vision-enhancement--20260211.md) |
+| VISION Enhancement | DEPRECATED | [archive](../archive/rfc-vision--enhancement-20260211-deprecated.md) |
 | Structure Refactoring | DEPRECATED | [archive](../archive/rfc--structure-refactoring--20260211.md) |
 | Three Realms v1 (Pre) | SUPERSEDED | [archive](../archive/rfc--3ra-v1-pre--20260213.md) |
 

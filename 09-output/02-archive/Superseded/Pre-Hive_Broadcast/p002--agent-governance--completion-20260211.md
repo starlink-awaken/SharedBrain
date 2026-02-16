@@ -3,18 +3,36 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Date: '2026-02-11'
-From: '@Keeper (Project Committee Secretary)'
-To: Board Members, All Agents
-Priority: HIGH
-Related: RFC_Formalizing_Agent_Governance_20260211.md
-Directives: 1. Record, Process, Update, Pattern Harvesting, Law Commission Chair
-Governance: RFC 主持、决策记录、Agent 生命周期管理
-Arbitration: 一般争议默认仲裁 (Charter.md 6.1)
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Arbitration: "\u4E00\u822C\u4E89\u8BAE\u9ED8\u8BA4\u4EF2\u88C1 (Charter.md 6.1)"
+Date: '2026-02-11'
+Directives: 1. Record, Process, Update, Pattern Harvesting, Law Commission Chair
+From: '@Keeper (Project Committee Secretary)'
+Governance: "RFC \u4E3B\u6301\u3001\u51B3\u7B56\u8BB0\u5F55\u3001Agent \u751F\u547D\
+  \u5468\u671F\u7BA1\u7406"
+Priority: HIGH
+Related: RFC_Formalizing_Agent_Governance_20260211.md
+To: Board Members, All Agents
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📢 Broadcast: P002 Agent Governance Framework 已完成
 

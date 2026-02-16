@@ -3,11 +3,28 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Do: 架构设计，MVP 实现，技术选型。
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+Do: "\u67B6\u6784\u8BBE\u8BA1\uFF0CMVP \u5B9E\u73B0\uFF0C\u6280\u672F\u9009\u578B\u3002"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🔨 @Builder PROFILE — 构建者 / The Engineering Partner
 

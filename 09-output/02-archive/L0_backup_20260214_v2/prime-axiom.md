@@ -3,12 +3,13 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Guardian: '@GM'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Guardian: '@GM'
+Type: Knowledge
 ---
-
 # 🏛️ @Prime 公理声明 (PRIME AXIOM) — L0 天道层
 
 **Last Updated**: 2026-02-14

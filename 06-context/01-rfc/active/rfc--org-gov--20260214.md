@@ -1,15 +1,32 @@
 ---
 Status: SUPERSEDED
-Superseded By: RFC-INTEGRATION-GOVERNANCE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Author: '@Worker-Antigravity'
-Revised: 2026-02-14 v0.3
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Author: '@Worker-Antigravity'
+Revised: 2026-02-14 v0.3
+Superseded By: RFC-INTEGRATION-GOVERNANCE
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📜 RFC: 数字生命管理局 — SharedBrain 组织治理与世界宪政统一设计
 

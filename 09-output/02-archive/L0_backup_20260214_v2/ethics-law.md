@@ -3,12 +3,13 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Guardian: '@GM'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Guardian: '@GM'
+Type: Knowledge
 ---
-
 # 📜 伦理法律体系 (Ethics & Law Framework)
 
 

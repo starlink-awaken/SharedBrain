@@ -1,25 +1,41 @@
 ---
-Status: SUPERSEDED
-Superseded By: RFC-INTEGRATION-GOVERNANCE
-Version: 1.1 (Revised)
+Status: 'SUPERSEDED'
+Version: '1.1 (Revised)'
 Owner: '@Worker-Antigravity'
-Authority: 06-context/INDEX.md
-GovernanceOps-Lite: 针对 T3/T4 级任务，仅需提供 **Responsibility (责任人)** 和 **Audit Trail (日志/审计路径)**。
-Date: '2026-02-14'
+Authority: '06-context/INDEX.md'
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
+APPROVE: '无条件通过。'
+APPROVE_WITH_CONDITIONS: '附带强制条件通过 (需 Implementer 承诺)。'
 Author: '@Worker-Trae'
-Type: Governance
 Context: '`02-heaven/05-fabrication/architecture.md` (3RA), `04-governance/02-standards/governance-ops.md`'
-APPROVE: 无条件通过。
-APPROVE_WITH_CONDITIONS: 附带强制条件通过 (需 Implementer 承诺)。
-REJECT: 否决 (需给出理由)。
-Gatekeeping: 24h 内完成合规性检查。
-Review: 48h 内完成首轮反馈。
-Revision: 72h 内完成作者修订或给出拒绝理由。
-Decision: 24h 内完成 Approver 裁决。
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Date: '2026-02-14'
+Decision: '24h 内完成 Approver 裁决。'
+Gatekeeping: '24h 内完成合规性检查。'
+GovernanceOps-Lite: '针对 T3/T4 级任务，仅需提供 **Responsibility (责任人)** 和 **Audit Trail (日志/审计路径)**。'
+REJECT: '否决 (需给出理由)。'
+Review: '48h 内完成首轮反馈。'
+Revision: '72h 内完成作者修订或给出拒绝理由。'
+Superseded By: 'RFC-INTEGRATION-GOVERNANCE'
+Type: 'Governance'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # RFC: Standardized Review Process (标准化审议机制)
 

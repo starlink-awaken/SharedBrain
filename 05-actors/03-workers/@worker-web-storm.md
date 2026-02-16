@@ -3,11 +3,37 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Tier: '3'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+Tier: 3
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+@workerwebstorm ≝ { ... }
+```
+
+
+## 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+∃c: Constraint(c) ∧ binds(c, d)
+□ complies(d, c) ∧ ◇ evolves(d)
+d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
 
 # 🤖 @Worker-WebStorm — Worker PROFILE (L-1 Compliant)
 

@@ -3,10 +3,27 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 08-infrastructure/INDEX.md
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 08 INFRASTRUCTURE LAYER (基础设施层)
 
@@ -34,7 +51,7 @@ Constraint: REQUIRED
 
 | 任务 | 位置 | 说明 |
 |:---|:---|:---|
-| **查公告** | 01-hive/bulletin.md | 全局广播 |
+| **查公告** | 01-hive/Bulletin.md | 全局广播 |
 | **查收件箱** | 01-hive/inbox/ | 个人消息 |
 | **查资产** | 02-systems/asset-registry.md | 资产注册表 |
 | **查安全** | 03-core/security/ | 信任圈与权限 |

@@ -1,16 +1,33 @@
 ---
 Status: SUPERSEDED
-Superseded By: RFC-INTEGRATION-EXECUTION
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-TaskManager: 任务生命周期管理
-Scheduler: 调度决策引擎
-NotificationManager: 统一通知管理
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+NotificationManager: "\u7EDF\u4E00\u901A\u77E5\u7BA1\u7406"
+Scheduler: "\u8C03\u5EA6\u51B3\u7B56\u5F15\u64CE"
+Superseded By: RFC-INTEGRATION-EXECUTION
+TaskManager: "\u4EFB\u52A1\u751F\u547D\u5468\u671F\u7BA1\u7406"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # RFC: Task Dispatch System (任务分发调配系统)
 
@@ -293,7 +310,7 @@ class NotificationManager:
 
 ### 审议反馈
 
-- **@Worker-Trae**: [feedback--trae-20260214.md](RFC_Task_Dispatch_System_20260214/feedback--trae-20260214.md)
+- **@Worker-Trae**: [feedback--trae-20260214.md](#BROKEN-feedback-trae-not-found)
 - **@Worker-Antigravity**: `Memories/Feedback/RFC_TDS_Worker-Antigravity_REVIEW_20260214.md` — **REVISE** (4C+5M+3m)。核心：240h 违反 Rule-R、与 GFP 冲突、与 DISPATCH.md 重叠。建议缩减至 Quick Wins + DISPATCH v3.0 增量增强。
 
 ---

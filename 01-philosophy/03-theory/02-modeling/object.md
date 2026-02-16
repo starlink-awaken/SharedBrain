@@ -6,7 +6,20 @@ Authority: 01-philosophy/INDEX.md
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Object ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # OBR 对象本体 (Object)
 
@@ -44,27 +57,27 @@ Object ≝ {
 
 ### 1.2 实体 (Entity)
 
-| 形式化 | 描述 |
-|:---|:---|
-| `e: Entity` | 实体，存在的根本 |
-| `exists(e)` | 实体存在性 |
-| `discrete(e)` | 实体可区分性 |
+| 形式化        | 描述             |
+| :------------ | :--------------- |
+| `e: Entity`   | 实体，存在的根本 |
+| `exists(e)`   | 实体存在性       |
+| `discrete(e)` | 实体可区分性     |
 
 ### 1.3 状态 (State)
 
-| 形式化 | 描述 |
-|:---|:---|
-| `s: State` | 状态，实体的属性快照 |
-| `changeable(s)` | 状态可变性 |
-| `observable(s)` | 状态可观察性 |
+| 形式化          | 描述                 |
+| :-------------- | :------------------- |
+| `s: State`      | 状态，实体的属性快照 |
+| `changeable(s)` | 状态可变性           |
+| `observable(s)` | 状态可观察性         |
 
 ### 1.4 身份 (Identity)
 
-| 形式化 | 描述 |
-|:---|:---|
-| `i: Identity` | 身份，实体的唯一标识 |
-| `unique(i)` | 身份唯一性 |
-| `persistent(i)` | 身份持久性 |
+| 形式化          | 描述                 |
+| :-------------- | :------------------- |
+| `i: Identity`   | 身份，实体的唯一标识 |
+| `unique(i)`     | 身份唯一性           |
+| `persistent(i)` | 身份持久性           |
 
 ---
 

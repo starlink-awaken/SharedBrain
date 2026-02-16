@@ -6,7 +6,20 @@ Authority: 02-heaven/INDEX.md
 Created: 2026-02-15
 Layer: L0
 Constraint: MANDATORY
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Filesystem ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # 文件治理规则 (FileRule)
 
@@ -77,12 +90,12 @@ FileRule : Rule
 
 ### 1.3 命名示例
 
-| 正确 | 错误 |
-|:---|:---|
-| L-1_Philosophy_Being.md | L-1_本体论.md |
-| L0_META_RULES.md | L0_元规则.md |
-| Protocol_C-Hive.md | Protocol_C-Hive.md |
-| Vision_DigitalSpecies.md | 数字物种愿景.md |
+| 正确                     | 错误               |
+| :----------------------- | :----------------- |
+| L-1_Philosophy_Being.md  | L-1_本体论.md      |
+| L0_META_RULES.md         | L0_元规则.md       |
+| Protocol_C-Hive.md       | Protocol_C-Hive.md |
+| Vision_DigitalSpecies.md | 数字物种愿景.md    |
 
 ---
 
@@ -104,13 +117,13 @@ Layer: [层级标识]
 
 ### 2.2 层级格式要求
 
-| 层级 | Layer 0 | Layer 1 | Layer 2 |
-|:---|:---|:---|:---|
-| **L-1** | ✅ 必需 | ✅ 推荐 | 按需 |
-| **L0** | ✅ 必需 | 按需 | 按需 |
-| **L1** | ✅ 必需 | 按需 | - |
-| **L2** | 建议 | - | - |
-| **L3** | - | - | - |
+| 层级    | Layer 0 | Layer 1 | Layer 2 |
+| :------ | :------ | :------ | :------ |
+| **L-1** | ✅ 必需  | ✅ 推荐  | 按需    |
+| **L0**  | ✅ 必需  | 按需    | 按需    |
+| **L1**  | ✅ 必需  | 按需    | -       |
+| **L2**  | 建议    | -       | -       |
+| **L3**  | -       | -       | -       |
 
 ### 2.3 形式化符号使用
 
@@ -149,13 +162,13 @@ Layer 0 必须使用的符号（仅L-1层级）：
 
 ### 3.2 状态规则
 
-| 状态 | 权限 | 修改规则 |
-|:---|:---|:---|
-| **Draft** | 创建者 | 可任意修改 |
-| **Review** | 创建者+Guardian | 需审批 |
-| **Approved** | Guardian | 禁止修改 |
-| **Active** | Owner | 需走变更流程 |
-| **Deprecated** | Auditor | 仅供查阅 |
+| 状态           | 权限            | 修改规则     |
+| :------------- | :-------------- | :----------- |
+| **Draft**      | 创建者          | 可任意修改   |
+| **Review**     | 创建者+Guardian | 需审批       |
+| **Approved**   | Guardian        | 禁止修改     |
+| **Active**     | Owner           | 需走变更流程 |
+| **Deprecated** | Auditor         | 仅供查阅     |
 
 ### 3.3 变更流程
 

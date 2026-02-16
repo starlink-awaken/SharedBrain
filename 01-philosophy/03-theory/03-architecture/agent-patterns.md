@@ -4,11 +4,25 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 01-philosophy/INDEX.md
 Updated: '2026-02-14'
-Source: 借鉴 Antonio Gulli 21种智能体设计模式 + 5种经典架构模式 + Google Cloud
+Source: "\u501F\u9274 Antonio Gulli 21\u79CD\u667A\u80FD\u4F53\u8BBE\u8BA1\u6A21\u5F0F\
+  \ + 5\u79CD\u7ECF\u5178\u67B6\u6784\u6A21\u5F0F + Google Cloud"
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Agentpatterns ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # Theory/Pattern/agent.md
 # 智能体设计模式 (Agent Design Patterns)
@@ -109,10 +123,10 @@ chain = (
 )
 ```
 
-| 优点 | 缺点 |
-|:---|:---|
-| 提升可靠性 | 增加延迟 |
-| 增强可控性 | 错误传播 |
+| 优点       | 缺点       |
+| :--------- | :--------- |
+| 提升可靠性 | 增加延迟   |
+| 增强可控性 | 错误传播   |
 | 模块化调试 | 复杂性管理 |
 
 ### 2.2 路由 (Routing)
@@ -133,11 +147,11 @@ chain = (
 ```
 
 **实现类型:**
-| 类型 | 描述 |
-|:---|:---|
-| LLM分类 | 使用LLM判断输入类型 |
-| 规则匹配 | 正则/关键词匹配 |
-| 嵌入相似度 | 向量检索匹配 |
+| 类型       | 描述                |
+| :--------- | :------------------ |
+| LLM分类    | 使用LLM判断输入类型 |
+| 规则匹配   | 正则/关键词匹配     |
+| 嵌入相似度 | 向量检索匹配        |
 
 ### 2.3 并行化 (Parallelization)
 
@@ -323,8 +337,8 @@ for i in range(max_iterations):
 ```
 
 **介入时机:**
-| 时机 | 描述 |
-|:---|:---|
+| 时机 | 描述         |
+| :--- | :----------- |
 | 前置 | 执行前需确认 |
 | 中途 | 执行中需反馈 |
 | 后置 | 执行完需审核 |
@@ -548,18 +562,18 @@ for i in range(max_iterations):
 Google Cloud Agent Patterns:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-| 场景需求          | 推荐模式              | 关键特征              |
-|:---|:---|:---|
-| 简单任务          | Prompt Engineering    | 提示优化              |
-| 工具调用          | Function Calling      | 结构化API调用         |
-| 上下文扩展        | Context Extension     | RAG/记忆增强          |
-| 复杂推理          | Chain of Thought      | 思维链推理            |
-| 多步任务          | ReAct                 | 推理+行动循环         |
-| 外部交互          | Tool Use              | 搜索引擎/数据库       |
-| 多智能体          | Multi-Agent           | 协作/竞争/层级        |
-| 人工介入          | Human-in-Loop         | 审核/批准/反馈        |
-| 安全控制          | Guardrails            | 输入/输出过滤         |
-| 可观测性          | Observability         | 追踪/日志/监控        |
+| 场景需求   | 推荐模式           | 关键特征        |
+| :--------- | :----------------- | :-------------- |
+| 简单任务   | Prompt Engineering | 提示优化        |
+| 工具调用   | Function Calling   | 结构化API调用   |
+| 上下文扩展 | Context Extension  | RAG/记忆增强    |
+| 复杂推理   | Chain of Thought   | 思维链推理      |
+| 多步任务   | ReAct              | 推理+行动循环   |
+| 外部交互   | Tool Use           | 搜索引擎/数据库 |
+| 多智能体   | Multi-Agent        | 协作/竞争/层级  |
+| 人工介入   | Human-in-Loop      | 审核/批准/反馈  |
+| 安全控制   | Guardrails         | 输入/输出过滤   |
+| 可观测性   | Observability      | 追踪/日志/监控  |
 ```
 
 ### 6.2 场景-模式映射
@@ -607,16 +621,16 @@ Google Cloud Agent Patterns:
 模式选择 = f(任务复杂度, 时间要求, 质量要求):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-| 任务类型        | 推荐模式          | 原因                    |
-|:---|:---|:---|
-| 单步骤简单      | Reactive          | 低延迟                  |
-| 多步骤链式      | Prompt Chaining   | 可靠性                  |
-| 多类型输入      | Routing           | 分类处理                |
-| 可并行任务      | Parallelization   | 加速处理                |
-| 动态分解        | Orchestrator      | 灵活分配                |
-| 迭代优化        | Evaluator-Optimizer│ 质量保证               |
-| 先计划后执行    | Plan-and-Execute  | 目标导向                |
-| 边界情况        | Human-in-Loop     | 人工兜底                |
+| 任务类型     | 推荐模式                      | 原因     |
+| :----------- | :---------------------------- | :------- |
+| 单步骤简单   | Reactive                      | 低延迟   |
+| 多步骤链式   | Prompt Chaining               | 可靠性   |
+| 多类型输入   | Routing                       | 分类处理 |
+| 可并行任务   | Parallelization               | 加速处理 |
+| 动态分解     | Orchestrator                  | 灵活分配 |
+| 迭代优化     | Evaluator-Optimizer│ 质量保证 |
+| 先计划后执行 | Plan-and-Execute              | 目标导向 |
+| 边界情况     | Human-in-Loop                 | 人工兜底 |
 ```
 
 ### 7.2 复杂度权衡

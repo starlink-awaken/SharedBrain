@@ -1,23 +1,38 @@
 ---
-Status: ACTIVE
+Status: 'ACTIVE'
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: 06-context/INDEX.md
-Date: '2026-02-12'
+Authority: '06-context/INDEX.md'
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
 Author: '@Worker-Claude (PAI)'
-Reviewer: '@Worker-{Name}'
-Type: Governance Infrastructure (治理基础设施)
-Priority: P1 (High)
-Extends: Charter.md, GovernanceOps.md
-Purpose: 存储所有 RFC 的审议反馈，为 Board 决策提供依据。
-Pre-Genesis: '@Worker-Claude (创建) + @Worker-Kiro (维护)<br>**Post-Genesis**: @Keeper
-  (执行) + @GM Patrol (监督) |'
+Date: '2026-02-12'
+Extends: 'Charter.md, GovernanceOps.md'
+Pre-Genesis: '@Worker-Claude (创建) + @Worker-Kiro (维护)<br>**Post-Genesis**: @Keeper (执行) + @GM Patrol (监督) |'
+Priority: 'P1 (High)'
+Purpose: '存储所有 RFC 的审议反馈，为 Board 决策提供依据。'
 Ref: '`Context/RFC_Active/{RFC_File}.md`'
-Verdict: '[APPROVED / APPROVED with Minor Revisions / REJECT / NEED REVISION]'
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Reviewer: '@Worker-{Name}'
+Type: 'Governance Infrastructure (治理基础设施)'
+Verdict: [APPROVED / APPROVED with Minor Revisions / REJECT / NEED REVISION]
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🏛️ RFC: Committee 目录结构标准化
 
@@ -150,7 +165,7 @@ Agents/Committee/
 
 
 ## 快速导航
-- [INDEX.md](INDEX.md) — 按浏览所有 RFC 反馈
+- [INDEX.md](../../../02-heaven/INDEX.md) — 按浏览所有 RFC 反馈
 - [ABBREVIATIONS.md](ABBREVIATIONS.md) — RFC 缩写对照
 - [Templates/](10-support/03-templates/) — 反馈提交模板
 

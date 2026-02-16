@@ -3,13 +3,30 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-task_id: V-2 (0-B-2)
-agent_id: '@Worker-VSCode'
-delivery_time: '2026-02-13'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+agent_id: '@Worker-VSCode'
+delivery_time: '2026-02-13'
+task_id: V-2 (0-B-2)
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📦 DELIVERY — V-2 基础中断系统
 

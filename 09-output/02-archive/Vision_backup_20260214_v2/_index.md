@@ -3,11 +3,30 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Guardian: '@Board (治理监督)'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Guardian: "@Board (\u6CBB\u7406\u76D1\u7763)"
+Type: Knowledge
 ---
+## 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+∃c: Constraint(c) ∧ binds(c, d)
+□ complies(d, c) ∧ ◇ evolves(d)
+d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
 
 # Vision 总纲 (Vision Constitution)
 

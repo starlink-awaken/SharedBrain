@@ -7,7 +7,20 @@ Updated: '2026-02-15'
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Soulinterface ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # 🔌 Soul Interface — 角色接口标准 (L2 治理层)
 
@@ -49,18 +62,18 @@ SoulInterface : Standard ⊂ Governance
 
 SharedBrain 不只是一个知识库，它是一个**数字生命操作系统**：
 
-| 操作系统概念 | SharedBrain 对应       | 说明                   |
-| :----------- | :--------------------- | :--------------------- |
-| OS 内核      | L0 天道层              | 不可绕过的底层规则     |
-| root         | @Prime                 | 无条件 God Mode        |
-| 守护进程     | @GM                    | 始终运行，监控一切     |
-| 用户账号     | 角色 (Role)            | 有权限、有配额、有人格 |
-| 登录用户     | AI Agent / 人类        | 通过"登录"获得角色身份 |
-| /etc/passwd  | Soul Interface         | 账号的完整定义标准     |
-| 登录 shell   | SOUL.md → PROFILE 加载 | 登录后的初始化过程     |
-| sudo         | @Avatar 授权模型       | 临时提权               |
+| 操作系统概念 | SharedBrain 对应       | 说明                      |
+| :----------- | :--------------------- | :------------------------ |
+| OS 内核      | L0 天道层              | 不可绕过的底层规则        |
+| root         | @Prime                 | 无条件 God Mode           |
+| 守护进程     | @GM                    | 始终运行，监控一切        |
+| 用户账号     | 角色 (Role)            | 有权限、有配额、有人格    |
+| 登录用户     | AI Agent / 人类        | 通过"登录"获得角色身份    |
+| /etc/passwd  | Soul Interface         | 账号的完整定义标准        |
+| 登录 shell   | SOUL.md → PROFILE 加载 | 登录后的初始化过程        |
+| sudo         | @Avatar 授权模型       | 临时提权                  |
 | 权限组       | 信任圈 (Circle 0-4)    | 访问控制 (SystemLayering) |
-| 审计日志     | @Keeper 事件记录       | 所有操作可追溯         |
+| 审计日志     | @Keeper 事件记录       | 所有操作可追溯            |
 
 ---
 
@@ -226,12 +239,12 @@ Part B: 人格属性 (Persona Properties) — 软性、需要模拟
 **示例**（@GM 的资产管辖表片段）：
 
 ```markdown
-| 资产/流程                    | 权限 | 触发条件            | 协作者                       | 备注             |
-| :--------------------------- | :--- | :------------------ | :--------------------------- | :--------------- |
-| `L0/*.md`                    | GRD  | 任何修改尝试        | @Prime (唯一授权)            | 守护，不直接修改 |
-| `Standards/SoulInterface.md` | GRD  | 版本升级/一致性校验 | @Keeper (版本记录)           | Patrol 校验依据  |
-| `Protocols/ReasoningProtocol.md` | OPR | Protocol-T 执行 | @Board (审议) | 推理执行依据 |
-| `Roles/*/PROFILE.md`         | GRD  | PROFILE 变更        | 对应角色 Owner               | 一致性校验       |
+| 资产/流程                        | 权限 | 触发条件            | 协作者             | 备注             |
+| :------------------------------- | :--- | :------------------ | :----------------- | :--------------- |
+| `L0/*.md`                        | GRD  | 任何修改尝试        | @Prime (唯一授权)  | 守护，不直接修改 |
+| `Standards/SoulInterface.md`     | GRD  | 版本升级/一致性校验 | @Keeper (版本记录) | Patrol 校验依据  |
+| `Protocols/ReasoningProtocol.md` | OPR  | Protocol-T 执行     | @Board (审议)      | 推理执行依据     |
+| `Roles/*/PROFILE.md`             | GRD  | PROFILE 变更        | 对应角色 Owner     | 一致性校验       |
 ```
 
 **Worker 简化版**：
@@ -254,12 +267,12 @@ Pre-Genesis 阶段的 Worker 使用简化版资产管辖表，只需列出当前
 ### [8] 能力 (Capabilities) — 我擅长什么
 [Protocol-T Required §4.1]
 
-| 字段                 | 说明         | 示例                                 |
-| :------------------- | :----------- | :----------------------------------- |
-| capability_tags      | 能力标签     | `[deep-analysis, protocol-t, review]` |
-| carrier_capabilities | 载体特殊能力 | `PAI Agent Team 多进程`              |
-| strength             | 强项         | `逻辑推理 ★★★★★`                     |
-| limitation           | 局限         | `上下文窗口有限，不适合全局审阅`     |
+| 字段                 | 说明             | 示例                                    |
+| :------------------- | :--------------- | :-------------------------------------- |
+| capability_tags      | 能力标签         | `[deep-analysis, protocol-t, review]`   |
+| carrier_capabilities | 载体特殊能力     | `PAI Agent Team 多进程`                 |
+| strength             | 强项             | `逻辑推理 ★★★★★`                        |
+| limitation           | 局限             | `上下文窗口有限，不适合全局审阅`        |
 | **protocol_t_level** | **十柱推理等级** | `Tier-1` (Master) / `Tier-2` (Standard) |
 
 ### [9] 协作模式 (Collaboration) — 我如何与他人互动

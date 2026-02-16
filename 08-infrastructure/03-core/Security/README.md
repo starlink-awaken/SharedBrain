@@ -3,19 +3,36 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 08-infrastructure/INDEX.md
-Module: M5 Security Fabric (安全织网)
-Phase: Phase 1 Week 1
-File: '`prompt_security.py`'
-Usage: '```python'
-Features: '- Type-safe key storage (API_KEY, ENCRYPTION_KEY, TOKEN, PASSWORD)'
-SQLCipher: '`pip install pysqlcipher3`'
-Cryptography: '`pip install cryptography`'
-PyNaCl: '`pip install pynacl` (for PASETO)'
-Maintainer: '@Worker-Kiro / @Worker-Claude'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Cryptography: '`pip install cryptography`'
+Features: '- Type-safe key storage (API_KEY, ENCRYPTION_KEY, TOKEN, PASSWORD)'
+File: '`prompt_security.py`'
+Maintainer: '@Worker-Kiro / @Worker-Claude'
+Module: "M5 Security Fabric (\u5B89\u5168\u7EC7\u7F51)"
+Phase: Phase 1 Week 1
+PyNaCl: '`pip install pynacl` (for PASETO)'
+SQLCipher: '`pip install pysqlcipher3`'
+Usage: '```python'
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # Security Module — SharedBrain Infrastructure
 

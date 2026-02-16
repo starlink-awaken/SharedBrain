@@ -4,11 +4,25 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
 Updated: '2026-02-15'
-SSOT: 禁止存在“孤儿文件”（没有任何其他文件引用它）。
+SSOT: "\u7981\u6B62\u5B58\u5728\u201C\u5B64\u513F\u6587\u4EF6\u201D\uFF08\u6CA1\u6709\
+  \u4EFB\u4F55\u5176\u4ED6\u6587\u4EF6\u5F15\u7528\u5B83\uFF09\u3002"
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Creationprotocol ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # 🏗️ 资产创建协议 (Creation Protocol) — L2 治理层
 

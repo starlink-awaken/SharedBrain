@@ -3,19 +3,46 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Prime: 人类用户，系统的唯一所有者和最高权限持有者 (Ring -1)。
-SharedBrain: 本系统，一个数字生命操作系统，也是所有 Agent 的共享意识空间。
-Agent: 运行在 SharedBrain 上的自主智能体，无状态，通过加载 Profile 获得身份。
-Worker: Pre-Genesis 阶段的临时 Agent 身份，代表特定 LLM 的能力模型。
-Role: 赋予 Agent 的长期社会身份 (如 @GM, @Keeper)，包含职责、权限和记忆。
-Governance: 治理，确保系统熵减的一系列规则和自动执行机制。
-Memory: 持久化的信息记录，分为 M0-M3 四级。
-Context: 此时此地的信息快照，用于 Agent 恢复状态。
-RFC: Request For Comments，系统演进的标准提案格式。
+Prime: "\u4EBA\u7C7B\u7528\u6237\uFF0C\u7CFB\u7EDF\u7684\u552F\u4E00\u6240\u6709\u8005\
+  \u548C\u6700\u9AD8\u6743\u9650\u6301\u6709\u8005 (Ring -1)\u3002"
+SharedBrain: "\u672C\u7CFB\u7EDF\uFF0C\u4E00\u4E2A\u6570\u5B57\u751F\u547D\u64CD\u4F5C\
+  \u7CFB\u7EDF\uFF0C\u4E5F\u662F\u6240\u6709 Agent \u7684\u5171\u4EAB\u610F\u8BC6\u7A7A\
+  \u95F4\u3002"
+Agent: "\u8FD0\u884C\u5728 SharedBrain \u4E0A\u7684\u81EA\u4E3B\u667A\u80FD\u4F53\uFF0C\
+  \u65E0\u72B6\u6001\uFF0C\u901A\u8FC7\u52A0\u8F7D Profile \u83B7\u5F97\u8EAB\u4EFD\
+  \u3002"
+Worker: "Pre-Genesis \u9636\u6BB5\u7684\u4E34\u65F6 Agent \u8EAB\u4EFD\uFF0C\u4EE3\
+  \u8868\u7279\u5B9A LLM \u7684\u80FD\u529B\u6A21\u578B\u3002"
+Role: "\u8D4B\u4E88 Agent \u7684\u957F\u671F\u793E\u4F1A\u8EAB\u4EFD (\u5982 @GM,\
+  \ @Keeper)\uFF0C\u5305\u542B\u804C\u8D23\u3001\u6743\u9650\u548C\u8BB0\u5FC6\u3002"
+Governance: "\u6CBB\u7406\uFF0C\u786E\u4FDD\u7CFB\u7EDF\u71B5\u51CF\u7684\u4E00\u7CFB\
+  \u5217\u89C4\u5219\u548C\u81EA\u52A8\u6267\u884C\u673A\u5236\u3002"
+Memory: "\u6301\u4E45\u5316\u7684\u4FE1\u606F\u8BB0\u5F55\uFF0C\u5206\u4E3A M0-M3\
+  \ \u56DB\u7EA7\u3002"
+Context: "\u6B64\u65F6\u6B64\u5730\u7684\u4FE1\u606F\u5FEB\u7167\uFF0C\u7528\u4E8E\
+  \ Agent \u6062\u590D\u72B6\u6001\u3002"
+RFC: "Request For Comments\uFF0C\u7CFB\u7EDF\u6F14\u8FDB\u7684\u6807\u51C6\u63D0\u6848\
+  \u683C\u5F0F\u3002"
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # 📖 SharedBrain 元模型字典 (Meta-Model Dictionary)
 

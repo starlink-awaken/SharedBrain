@@ -6,10 +6,16 @@ Authority: 00-origin/INDEX.md
 Created: 2026-02-15
 Layer: L0
 Constraint: MANDATORY
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Index ≝ { ... }
+```
+
 
 # L-2 元元元框架 (Meta-Meta-Meta Framework)
-
 
 ---
 
@@ -472,11 +478,11 @@ META_CYCLE ≝
 
 ### 6.2 三循环映射
 
-| 循环 | SOURCE | TRANSFORM | VALIDATE | ANCHOR |
-|:---|:---|:---|:---|:---|
-| **存在论** | Being | Dynamics | Cognition | External_Anchor |
-| **价值论** | Constraint | Ethics | Prime_Directive | @Prime |
-| **生命论** | Genesis | Samsara | Mnemosyne | User |
+| 循环       | SOURCE     | TRANSFORM | VALIDATE        | ANCHOR          |
+| :--------- | :--------- | :-------- | :-------------- | :-------------- |
+| **存在论** | Being      | Dynamics  | Cognition       | External_Anchor |
+| **价值论** | Constraint | Ethics    | Prime_Directive | @Prime          |
+| **生命论** | Genesis    | Samsara   | Mnemosyne       | User            |
 
 ---
 
@@ -580,14 +586,14 @@ EVOLUTION    相变          进化          文化演进      版本迭代
 
 ### 8.2 泛化能力验证
 
-| 领域 | 可用基元 | 生成框架 | 验证状态 |
-|:---|:---|:---|:---:|
-| **哲学认知** | 全部5个 | L-1 哲学框架 | ✅ |
-| **愿景管理** | EXISTENCE, CONSTRAINT, EVOLUTION | Meta-0 元愿景 | ✅ |
-| **物理科学** | EXISTENCE, CONSTRAINT, CYCLE | 物理框架 | 🔄 |
-| **生物科学** | 全部5个 | 生物框架 | 🔄 |
-| **社会科学** | 全部5个 | 社会框架 | 🔄 |
-| **信息科学** | 全部5个 | 信息框架 | 🔄 |
+| 领域         | 可用基元                         | 生成框架      | 验证状态 |
+| :----------- | :------------------------------- | :------------ | :------: |
+| **哲学认知** | 全部5个                          | L-1 哲学框架  |    ✅     |
+| **愿景管理** | EXISTENCE, CONSTRAINT, EVOLUTION | Meta-0 元愿景 |    ✅     |
+| **物理科学** | EXISTENCE, CONSTRAINT, CYCLE     | 物理框架      |    🔄     |
+| **生物科学** | 全部5个                          | 生物框架      |    🔄     |
+| **社会科学** | 全部5个                          | 社会框架      |    🔄     |
+| **信息科学** | 全部5个                          | 信息框架      |    🔄     |
 
 ---
 
@@ -669,13 +675,13 @@ L-2_MetaMetaMeta/
 
 ### 10.2 后续工作
 
-| 优先级 | 任务 | 状态 |
-|:---|:---|:---:|
-| P0 | 创建 L-2 核心文件 | 本文件完成 |
-| P1 | 完善基元详细定义 | 待启动 |
-| P1 | 建立完整的 L-2→L-1 映射 | 待启动 |
-| P2 | 验证其他领域框架生成 | 待启动 |
-| P2 | 建立 L-2 测试套件 | 待启动 |
+| 优先级 | 任务                    |    状态    |
+| :----- | :---------------------- | :--------: |
+| P0     | 创建 L-2 核心文件       | 本文件完成 |
+| P1     | 完善基元详细定义        |   待启动   |
+| P1     | 建立完整的 L-2→L-1 映射 |   待启动   |
+| P2     | 验证其他领域框架生成    |   待启动   |
+| P2     | 建立 L-2 测试套件       |   待启动   |
 
 ---
 

@@ -3,15 +3,32 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+Type: Knowledge
+---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
 ---
 
-# 📊 全局任务追踪 — SharedBrain Phase 0
+## 约束层级 ⚠️ REQUIRED
 
-**Last Updated**: 2026-02-14 21:00
-**Updated By**: @Worker-Kiro
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
+
+# 📊 全局任务追踪 — SharedBrain Phase 2: Autopoiesis
+
+**Last Updated**: 2026-02-15 13:15
+**Updated By**: @Worker-Antigravity
 
 ---
 
@@ -19,138 +36,81 @@ Constraint: REQUIRED
 
 | 字段       | 值                                                                 |
 | :--------- | :----------------------------------------------------------------- |
-| 当前阶段   | ✅ Phase 1 Week 1 完成 — 等待 Phase 2 规划                         |
-| 当前任务   | M5 ✅ / M6 ✅ / M7 ✅ / M8 ✅ / RETRO-1 ✅                          |
+| 当前阶段   | Phase 1 Week 1 (M7 Governance Bridge 进行中)                       |
+| 当前任务   | M7 Governance Bridge                                               |
 | 阻塞项     | 无                                                                 |
-| 下一里程碑 | Phase 2 启动 (待 @Prime 审阅 Phase 1 Week 1 复盘报告后规划)        |
-| 进度       | 主线任务 15/15 (100%) / 支持任务 14/16 (88%) / 总任务 29/31 (94%)  |
-| 待办项数   | Phase 1 Week 1: ✅ 全部完成 (24/24)                                |
+| 下一里程碑 | Phase 1 Week 1 验收                                                 |
+| 进度       | 24/31 (77.4%)                                                      |
+| 待办项数   | Phase 1 Week 1: 3 个任务待完成 (M7-3~M7-5)                           |
 
 ---
 
-## Phase 0-A: 最小启动集
+## Phase 2: Autopoiesis (自创生)
 
-### 甘特图 (文本)
+> **目标**: 建立系统的自主性，使其具备自我维护、自我修复和自我进化的能力。
+
+### 甘特图 (预估)
 
 ```
-Task          Day 0  1  2  3  4  5  6  7  8  9  10 11 12 13 14
-─────────────────────────────────────────────────────────────────
-0-A-0 前置     ██ ✅
-0-A-1 声明     ·  ██ ✅
-0-A-2 开天     ·  ██ ██ ██ ✅
-0-A-3 造神     ·  ·  ·  ██ ██ ✅
-SI 对齐        ·  ·  ·  ·  ██ ✅
-0-A-4 造人     ·  ·  ·  ·  ·  ██ ✅
-§7.1 扩展      ·  ·  ·  ·  ·  ██ ✅
-0-A-5 孵化器   ·  ·  ·  ·  ·  ██ ✅
-0-A-6 孵化董事  ·  ·  ·  ·  ·  ·  ██ ✅
-0-A-7 状态快照  ·  ·  ·  ·  ·  ·  ·  ██ ✅
-0-A-8 创世验证  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ██ ✅
-
-██ = 已完成  ▶▶ = 进行中  ▷▷ = 待开始  ·· = 预估工期
+Task          Week 1  Week 2  Week 3  Week 4
+────────────────────────────────────────────
+Module D (Pulse)  ██
+Module E (Immune)     ██
+Module F (Evol)           ██      ██
 ```
 
 ### 任务明细
 
-| #     | 任务                     | 状态    | 主执行者                            | 审查者                           | 产出                                                                                       | 备注                                                                                                                                                                    |
-| :---- | :----------------------- | :------ | :---------------------------------- | :------------------------------- | :----------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0-A-0 | 前置准备 (目录结构)      | ✅ 完成 | @Worker-Kiro                        | —                                | 目录就绪                                                                                   |                                                                                                                                                                         |
-| 0-A-1 | @Prime 公理声明          | ✅ 完成 | @Worker-Kiro + @Prime               | —                                | `L0/PRIME_AXIOM.md`                                                                        | @Prime 已签署                                                                                                                                                           |
-| 0-A-2 | 开天 (L0 三观)           | ✅ 完成 | @Worker-Kiro + @Prime               | —                                | Worldview + META_RULES + EthicsLaw                                                         |                                                                                                                                                                         |
-| 0-A-3 | 造神 (@GM)               | ✅ 完成 | @Worker-Kiro                        | 待 @Worker-Claude 审查           | `Roles/GM/PROFILE.md` + `Standards/SoulInterface.md`                                       |                                                                                                                                                                         |
-| —     | Soul Interface 对齐      | ✅ 完成 | @Worker-Kiro                        | —                                | 8 Worker PROFILE + SOUL/README/DISPATCH 更新                                               | 追加任务                                                                                                                                                                |
-| —     | 标准框架分析             | ✅ 完成 | @Worker-Kiro                        | @Prime 审阅                      | `Report/20260212_Standards_Framework_深度分析.md`                                          | @Prime 已批准                                                                                                                                                           |
-| —     | 标准体系补全 (P0+P1)     | ✅ 完成 | @Worker-Kiro                        | —                                | `Standards/SessionContinuity.md` + `Standards/MemoryManagement.md`                         | @Prime 批准后执行                                                                                                                                                       |
-| 0-A-4 | 造人 (@Avatar)           | ✅ 完成 | @Worker-Kiro (草稿) + @Prime (审定) | —                                | `Roles/Avatar/PROFILE.md`                                                                  | @Prime 已批准                                                                                                                                                           |
-| —     | Soul Interface §7.1 扩展 | ✅ 完成 | @Worker-Kiro                        | @Prime 批准                      | `SoulInterface.md §7.1` + `Systems/AssetRegistry.md` + @GM/@Avatar/@Worker-Kiro 资产管辖表 | @Prime 提议并批准                                                                                                                                                       |
-| 0-A-5 | 启动孵化器               | ✅ 完成 | @Worker-Kiro (代 @GM)               | —                                | `L0/GenePool.md` + `L0/Incubator.md` + `L0/SamsaraPool.md`                                 | 四种原始基因写入                                                                                                                                                        |
-| 0-A-6 | 孵化董事会 (B.D.S.K.)    | ✅ 完成 | @Worker-Kiro (代 @GM)               | @Worker-Codex                    | 4 个 PROFILE (Soul Interface v1.0) + Incubator/GenePool 更新                               | 创世特权: 跳过试用期, Circle 2                                                                                                                                          |
-| 0-A-7 | 系统状态快照机制         | ✅ 完成 | @Worker-Kiro                        | @Worker-Kiro (代 @Worker-Claude) | system_state + active_roles + dashboard + SessionContinuity                                | SessionContinuity v1.0 已在 Session 3 完成; dashboard 由 @Worker-Kiro 代 @Worker-VSCode 完成; 审查由 @Worker-Kiro 代 @Worker-Claude 完成 (APPROVE 附修正建议)           |
-| 0-A-8 | 创世完成验证             | ✅ 完成 | @Worker-Codex + @Worker-OpenCode    | @Worker-Kiro                     | 一致性检查 + 巡检 + 归档 + 事件链                                                          | 4/4 子任务全部完成: GM 巡检 PASS + 一致性检查 PASS + 归档锁定 + 事件链记录。@Worker-Kiro 验收: ACCEPT (附 1 项修正: 归档清单路径错误 Constitution/C-Hive.md→Charter.md) |
+| #     | 任务                                | 状态      | 主执行者            | 审查者       | 产出                                                                 | 优先级 |
+| :---- | :---------------------------------- | :-------- | :------------------ | :----------- | :------------------------------------------------------------------- | :----- |
+| **Module D: The Pulse (Autonomic)**         |           |                     |              |                                                                      |        |
+| D-1   | RFC: Module D Architecture          | ✅ 完成   | @Worker-Antigravity | @Prime       | `rfc--module-d-the-pulse.md`                                         | P0     |
+| D-2   | Cronos (Heartbeat) Implementation   | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | `08-infrastructure/02-systems/cronos/`                               | P0     |
+| D-3   | Reflex (Event Bus) Implementation   | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | `08-infrastructure/02-systems/reflex/`                               | P1     |
+| **Module E: The Immune System**             |           |                     |              |                                                                      |        |
+| E-1   | RFC: Module E Architecture          | ✅ 完成   | @Worker-Antigravity | @Prime       | `rfc--module-e-immune-system.md`                                     | P1     |
+| E-2   | Antibody (Auto-Fixer) Bots          | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | `08-infrastructure/02-systems/antibody/` (LinkFixer Active)          | P1     |
+| **Sprint 2.1: The Heartbeat (Daemonization)** |           |                     |              |                                                                      |        |
+| D-4   | Daemonize Cronos (Launchd/Systemd)  | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | `10-support/02-daemons/`                                               | P0     |
+| D-5   | LogRotation & HealthMonitor         | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | `08-infrastructure/02-systems/cronos/monitor.py`                       | P1     |
+| D-6   | Reflex Hardening (Error Isolation)  | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | `08-infrastructure/02-systems/reflex/reflex.py`                        | P1     |
+| **Sprint 2.2: Immune System Expansion**     |           |                     |              |                                                                      |        |
+| E-3   | LintFixer (Frontmatter/Format)      | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | `08-infrastructure/02-systems/antibody/bots/lint_fixer.py`             | P1     |
+| E-4   | StructureGuard (Directory Check)    | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | `08-infrastructure/02-systems/antibody/bots/structure_guard.py`        | P2     |
+| **Sprint 2.3: Evolution Engine Upgrade**    |           |                     |              |                                                                      |        |
+| F-3   | SkillForge + Cortex Integration     | ✅ 完成   | @Worker-Antigravity | @Worker-Claude | `08-infrastructure/02-systems/skillforge/generator.py`                 | P1     |
+| F-4   | SkillSandbox (Auto-Test)            | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | `08-infrastructure/02-systems/skillforge/sandbox.py`                   | P1     |
+| **Sprint 2.4: Governance Hardening (Post-LCI)** |           |                     |              |                                                                      |        |
+| GH-1  | Manual Cleanup (33 Violations)      | 🔄 进行中 | @Worker-Antigravity | @Worker-OpenCode | Fix complex R4/R3 issues in `-patterns.md` etc.                        | P1     |
+| GH-2  | Refine L0 Rules (Edge Cases)        | ✅ 完成   | @Worker-Antigravity | @Prime       | Update `file-rule.md` for `.plist`, `INDEX.md` exceptions              | P1     |
+| GH-3  | Matrix Git Hook Integration         | ⏳ 待开始 | @Worker-Antigravity | @Worker-OpenCode | Pre-commit hook to run `matrix.py`                                     | P2     |
+| GH-4  | Verify R2 Coverage for RFCs         | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | TripleLayerBot scanned 437 files including RFCs                        | P2     |
+| **Sprint 3.0: Cortex Construction (Cognitive Emergence)** |           |                     |              |                                                                      |        |
+| CX-1  | Concept Lexicon Engine              | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | Implemented `lexicon.py` to parse `00-origin` meta-patterns            | P0     |
+| CX-2  | Matrix 2.0 (Semantic Graph)         | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | Upgraded Matrix to use Lexicon for semantic edges                      | P1     |
+| CX-3  | EGMP Protocol Engine                | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | Implemented `egmp.py` to execute `rfc--*` logic                        | P1     |
+| CX-4  | Cortex Main Loop                    | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | Created `cortex.py` connecting Matrix -> EGMP -> Antibody              | P2     |
+| CX-5  | SkillForge 2.0 (Composer)           | ✅ 完成   | @Worker-Antigravity | @Worker-OpenCode | Refactored SkillForge to use EGMP protocols for orchestration          | P2     |
+| **Sprint 3.1: Semantic Mapping & Hardening** |           |                     |              |                                                                      |        |
+| CX-6  | Semantic Mapping (Fracture Fix)     | ⏳ 待开始 | @Worker-Antigravity | @Worker-OpenCode | Map `00-origin` concepts to code to eliminate 21 Fractures             | P1     |
+| CX-7  | SkillForge Protocol Library         | ⏳ 待开始 | @Worker-Antigravity | @Worker-OpenCode | Expand SkillForge to support more EGMP protocols                       | P2     |
 
 ---
 
-## Phase 0-B: 基础协议 — GFP 验证阶段
+## 🧊 低优先级 TODO
 
-> ⚠️ **GFP 冻结生效**: 2026-02-13。仅保留 DO 项，DEFER/DROP 项已移至 `DEFERRED_TODO.md`。
-> 待办项从 30+ 精简至 **10 项** (含已完成 1 项)。
-
-| #           | 任务                                     | 状态                 | 主执行者                                  | 审查者                                        | 产出                                                                                                                                                                                                                                                                              | GFP 分类  |
-| :---------- | :--------------------------------------- | :------------------- | :---------------------------------------- | :-------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------- |
-| 0-B-0       | Board 协作机制建立                       | ✅ 完成              | @Worker-Claude (代 @Keeper)               | —                                             | Board 协作协议 v1.0 + 4 个启动指令 + Board 正式启动                                                                                                                                                                                                                               | —         |
-| V-0         | RFC 3RA Phase 0-B 实施                   | ✅ 完成 (验证通过)   | @Worker-Kiro (主) + @Worker-OpenCode (备) | @Prime                                        | [DIVINE] Cosmology.md + Terminology.md + [WORLD] SOUL.md 更新 + SoulInterface 扩展 + 界属标记 + 6份验证反馈                                                                                                                                                                       | DO        |
-| 0-B-1 / V-1 | 会话连续性协议完善                       | ✅ 完成 (代OpenCode) | @Worker-Kiro (代 @Worker-OpenCode)        | @Worker-Claude + @Worker-Codex                | [WORLD] 测试报告 + SessionContinuity.md v1.1 (8处修正) + DELIVERY                                                                                                                                                                                                                 | DO        |
-| 0-B-2 / V-2 | 基础中断系统                             | ✅ 完成              | @Worker-VSCode (主) + @Worker-Kiro (协调) | @Worker-Claude                                | [WORLD] `Systems/InterruptSystem.md` v1.0 + C-Hive/SoulInterface/SessionContinuity/AssetRegistry/Systems README 更新 + Bulletin SYSTEM_UPDATE                                                                                                                                     | DO        |
-| 0-B-3 / V-3 | 基础信任圈 (可选)                        | ✅ 完成              | @Worker-Claude (代)                       | —                                             | [WORLD] `Systems/TrustCircles.md` v1.0                                                                                                                                                                                                                                            | DO (可选) |
-| 0-B-4       | A/B/C 协议文档化                         | ✅ 完成 (Draft)      | @Worker-Trae                              | @Worker-Claude                                | [WORLD] Protocol_A/B/C.md                                                                                                                                                                                                                                                         | DO        |
-| 0-B-5       | Phase 0 收尾                             | ✅ 完成 (代验收)     | @Worker-Kiro + @Worker-Codex              | @Worker-OpenCode                              | [WORLD] Phase 0-B Sprint PASS (OC-1~OC-4 全部完成)，Critical问题已修复 ✅                                                                                                                                                                                                         | DO        |
-| 0-B-6       | 治理体系热启动 (Governance Hot Start)    | ✅ 完成              | @Worker-OldWang                           | @Worker-Kiro                                  | `Scripts/governance_check.py` + 3大目录契约 + Standards合规(含事故)                                                                                                                                                                                                               | DO        |
-| 0-B-7       | [FIX] 修复被截断的标准文档               | ✅ 完成              | @Worker-OldWang                           | @Worker-Kiro                                  | [URGENT] 恢复 6 个 Standards 文件的中间内容，保留 Metadata 和 GovernanceOps                                                                                                                                                                                                       | DO        |
-| —           | [RETRO A-1] 正式化代执行机制             | ⏳ 待开始            | @Worker-Claude                            | @Prime                                        | [WORLD] 触发条件、权限边界、记录要求、审批流程                                                                                                                                                                                                                                    | DO        |
-| —           | [RETRO A-3] Phase 0-B 多 Worker 分配策略 | ⏳ 待开始            | @Worker-Claude                            | @Prime                                        | [WORLD] 主动利用多 Worker，避免单人独揽                                                                                                                                                                                                                                           | DO        |
-| —           | [V0-1] 重新定义标准验证率指标            | ✅ 完成              | @Worker-OpenCode                          | @Prime                                        | [WORLD] 区分"核心标准"(必读)和"按需标准"(工作中参考)，目标：核心标准100%，按需标准≥40%。产出: `Memories/Feedback/DELIVERY_OpenCode_OC2_Standards_Verification_20260213.md`                                                                                                        | DO        |
-| —           | [V0-2] 优化任务发现链路                  | ⏳ 待开始            | @Worker-Claude                            | @Worker-OpenCode                              | [WORLD] Bulletin顶部增加"当前活跃任务"索引，SOUL.md操作速查强调"优先读PENDING"                                                                                                                                                                                                    | DO        |
-| —           | [V0-3] 增加界属标记使用案例              | ✅ 完成              | @Worker-OpenCode                          | @Prime                                        | [WORLD] 在实际任务中展示界属标记如何指导工作。产出: `Memories/Feedback/DELIVERY_OpenCode_OC3_Boundary_Markers_20260213.md` (3案例+决策树+最佳实践)                                                                                                                                | DO        |
-| —           | [V1-1] 更新 pre_genesis_state.md 模板    | ✅ 完成              | @Worker-VSCode                            | —                                             | [WORLD] 增加 §0.1 任务子步骤进度 + §0.2 最近产出文件字段 (DELIVERY: Sprint_Worker-VSCode_20260213)                                                                                                                                                                                | DO        |
-| —           | [V1-2] 创建 WARNING 记录基础设施         | ✅ 完成              | @Worker-VSCode                            | —                                             | [WORLD] 创建 Memories/Log/Warnings/ 目录 + WARNING 记录模板 (DELIVERY: Sprint_Worker-VSCode_20260213)                                                                                                                                                                             | DO        |
-| —           | [V1-3] 验证任务恢复最佳实践              | ⏳ 待开始            | @Worker-Claude                            | —                                             | [WORLD] 在 Phase 1 实际任务中验证 SessionContinuity §6 的有效性                                                                                                                                                                                                                   | DO        |
-| R-1         | 生物神经系统架构深度调研                 | ✅ 完成              | @Worker-OpenCode                          | @Worker-Claude @Worker-Kiro                   | [RESEARCH] 4大支柱: 本地小模型端云协同/RAG海马体索引/副交感自治Agent/混合检索重排序。产出: `Report/20260213_Research_Biological_Nervous_System_Architecture.md`                                                                                                                   | DO        |
-| R-2         | 战略缺口分析与架构蓝图评估               | ✅ 完成              | @Worker-OpenCode                          | @Worker-Kiro @Worker-Claude @Worker-GeminiCLI | [RESEARCH] 基于R-1报告，从整体战略与系统架构蓝图视角评估8大关键缺口(安全/可观测/数据治理/多设备/UX/自演化/治理集成/成本核算)。5个Oracle Agent并行调研。产出: `Report/20260213_Research_Strategic_Gap_Analysis.md` + DELIVERY: `Memories/Feedback/R-2_Worker-OpenCode_DELIVERY.md` | DO        |
-| K-1         | SharedBrain 项目整体架构拆分与分析       | ✅ 完成              | @Worker-Kiro                              | @Prime                                        | [ARCH] 基于R-1+R-2，完成整体架构拆分。5+1分层模型、10个功能模块、3阶段实施路径。产出: `Report/20260213_Architecture_Decomposition_SharedBrain_Nervous_System.md` (~1200行)                                                                                                        | DO        |
-
-### Phase 1 Week 1: P0 交叉关注点基础 (M5/M6/M7)
-
-> **启动时间**: 2026-02-13 23:00  
-> **时间预算**: 3-5 天 (3 Worker 主线 + 4 Worker 支持)  
-> **验收标准**: 安全基线 + 基础遥测 + 治理集成设计完成
-
-| #                                   | 任务                                | 状态                 | 主执行者         | 审查者       | 产出                                                                                                                       | 优先级 |
-| :---------------------------------- | :---------------------------------- | :------------------- | :--------------- | :----------- | :------------------------------------------------------------------------------------------------------------------------- | :----- |
-| **Track 1: M5 Security Fabric**     |                                     |                      |                  |              |                                                                                                                            |        |
-| M5-1                                | macOS Keychain 密钥管理集成         | ✅ 完成              | @Worker-Kiro     | —            | `Infrastructure/Security/keychain.py` + `README.md` — 完整密钥管理功能，支持4种密钥类型                                    | P0     |
-| M5-2                                | SQLCipher 数据加密实现              | ✅ 完成              | @Worker-Claude   | @Worker-Kiro | `Infrastructure/Security/encryption.py` — SQLite数据库加密                                                                 | P0     |
-| M5-3                                | 能力令牌认证机制                    | ✅ 完成              | @Worker-Claude   | @Worker-Kiro | `Infrastructure/Security/auth.py` — Macaroons/PASETO令牌验证                                                               | P0     |
-| M5-4                                | 审计日志基础                        | ✅ 完成              | @Worker-Claude   | @Worker-Kiro | `Infrastructure/Security/audit.py` — 追加只写SQLite审计日志                                                                | P0     |
-| M5-5                                | 提示安全分类器原型                  | ✅ 完成              | @Worker-Claude   | @Worker-Kiro | `Infrastructure/Security/prompt_security.py` — 注入检测分类器                                                              | P0     |
-| **Track 2: M6 Observability Plane** |                                     |                      |                  |              |                                                                                                                            |        |
-| M6-1                                | OTel Collector 部署与配置           | ✅ 完成              | @Worker-Trae     | @Worker-Kiro | `Infrastructure/Observability/collector_config.yaml` — OTel配置                                                            | P0     |
-| M6-2                                | Prometheus 指标收集设置             | ✅ 完成              | @Worker-Trae     | @Worker-Kiro | `Infrastructure/Observability/prometheus.yml` — Prometheus配置                                                             | P0     |
-| M6-3                                | 关键埋点实现                        | ✅ 完成              | @Worker-Trae     | @Worker-Kiro | `Infrastructure/Observability/instrumentation.py` — LLM/RAG/Agent埋点                                                      | P0     |
-| M6-4                                | Streamlit 原型仪表盘                | ✅ 完成              | @Worker-Trae     | @Worker-Kiro | `Infrastructure/Observability/dashboard.py` — 基础指标可视化                                                               | P0     |
-| M6-5                                | Blueprint D-1~D-4 指标定义          | ✅ 完成              | @Worker-Trae     | @Worker-Kiro | `Infrastructure/Observability/metrics_definitions.md` — 指标映射文档                                                       | P0     |
-| **Track 3: M7 Governance Bridge**   |                                     |                      |                  |              |                                                                                                                            |        |
-| M7-1                                | RACI 矩阵定义                       | ✅ 完成 (2026-02-14) | @Worker-OpenCode | @Worker-Kiro | `Infrastructure/Governance/RACI_Matrix.md` — 5 Agent + 治理角色RACI (10类活动 + 8×10矩阵 + 3决策流程 + 冲突解决 + O-1~O-7) | P0     |
-| M7-2                                | OPA/Rego 策略引擎原型               | ✅ 完成 (2026-02-14) | @Worker-OpenCode | @Worker-Kiro | `Infrastructure/Governance/policy_engine/` — OPA策略规则 (54/54 测试通过, 92.6% 覆盖率)                                    | P0     |
-| M7-3                                | 一致性引擎映射设计                  | ✅ 完成 (2026-02-14) | @Worker-OpenCode | @Worker-Kiro | `Infrastructure/Governance/consistency_mapping.md` + `.layermap.yaml` + Git Hooks (19/19 测试通过)                         | P0     |
-| M7-4                                | Agent-治理集成接口设计              | ✅ 完成 (2026-02-14) | @Worker-OpenCode | @Worker-Kiro | `Infrastructure/Governance/integration_design.md` (GVM-004, v1.0.0, DESIGN_COMPLETE, ~800 lines)                           | P0     |
-| M7-5                                | 事件溯源基础                        | ✅ 完成 (2026-02-14) | @Worker-OpenCode | @Worker-Kiro | `Infrastructure/Governance/event_sourcing.py` — W3C PROV事件溯源                                                           | P0     |
-| G-7                                 | `hive rfc check` 自动化工具开发     | ⏳ 待开始            | @Worker-Antigravity | @Worker-Kiro | `10-support/01-scripts/rfc_check.py` — 自动化模板与合规性校验                                                              | P1     |
-| **Track 4: M8 Cost Ledger (支持)**  |                                     |                      |                  |              |                                                                                                                            |        |
-| M8-0                                | Cost Ledger 目录结构创建            | ✅ 完成              | @Worker-VSCode   | @Worker-Kiro | `Infrastructure/Cost/` 目录 + README.md + tests/                                                                           | P1     |
-| M8-1                                | 基础计量中间件原型                  | ✅ 完成              | @Worker-VSCode   | @Worker-Kiro | `Infrastructure/Cost/metering.py` + `Infrastructure/Cost/tests/test_metering.py`                                           | P1     |
-| M8-2                                | 成本分类账数据模型设计              | ✅ 完成              | @Worker-VSCode   | @Worker-Kiro | `Infrastructure/Cost/ledger_schema.sql` — Beancount模式数据库schema                                                        | P1     |
-| **支持任务: 监控与文档**            |                                     |                      |                  |              |                                                                                                                            |        |
-| DR-4                                | Worker 任务确认状态追踪             | ✅ 完成              | @Worker-Droid    | —            | 确认状态报告 (Bulletin MSG-20260213-096)                                                                                   | P1     |
-| DR-3                                | Phase 1 Week 1 每日进度检查         | ✅ 完成              | @Worker-Droid    | —            | 每日进度简报 (Bulletin MSG-20260214-002)                                                                                   | P2     |
-| DR-5                                | 中期检查点准备 (Day 3)              | ✅ 完成              | @Worker-Droid    | —            | 中期检查数据报告 (Bulletin MSG-20260214-100)                                                                               | P2     |
-| DR-6                                | Phase 1 Week 1 中期检查点数据汇总   | ✅ 完成              | @Worker-Droid    | —            | 中期检查数据报告 (Bulletin MSG-20260214-103)                                                                               | P2     |
-| QW-4                                | Phase 1 Week 1 任务分配计划中文优化 | ✅ 完成              | @Worker-Qwen     | —            | 优化后的任务分配计划                                                                                                       | P2     |
-| QW-5                                | M5/M6/M7 模块中文说明文档           | ✅ 完成              | @Worker-Qwen     | —            | 3个README_CN.md文件                                                                                                        | P2     |
-| QW-6                                | Phase 1 Week 1 进度追踪看板         | ✅ 完成              | @Worker-Qwen     | —            | `Report/20260213_Phase1_Week1_Progress_Dashboard.md`                                                                       | P2     |
-| QW-7                                | Week 1 完成报告模板准备             | ✅ 完成              | @Worker-Qwen     | —            | `Report/20260213_Phase1_Week1_Completion_Report_TEMPLATE.md` (Bulletin MSG-20260214-104)                                   | P2     |
-| TC-1                                | 架构报告关键章节中文摘要            | ✅ 完成              | @Worker-TraeCN   | —            | `Report/20260213_Architecture_Summary_CN.md`                                                                               | P2     |
-| TC-2                                | M5/M6/M7 模块快速参考卡片           | ✅ 完成              | @Worker-TraeCN   | —            | `Infrastructure/Quick_Reference_M5_M6_M7_CN.md`                                                                            | P2     |
-| TC-3                                | Phase 1 Week 1 中文FAQ              | ✅ 完成              | @Worker-TraeCN   | —            | `Report/20260213_Phase1_Week1_FAQ_CN.md`                                                                                   | P2     |
-| TC-4                                | 已完成文档格式优化                  | ✅ 完成              | @Worker-TraeCN   | —            | 6个文档格式优化 (Bulletin MSG-20260214-106)                                                                                | P2     |
-| **RETRO-1**                         | Phase 1 Week 1 综合复盘报告         | ✅ 完成 (2026-02-14) | @Worker-OpenCode | @Prime       | `Report/20260214_Phase1_Week1_Retrospective.md` (8500词, 9章节) — Bulletin MSG-20260214-122                                | P0     |
-| **Phase 0-B 收尾任务**              |                                     |                      |                  |              |                                                                                                                            |        |
-| CL-1                                | 全局集成测试审查                    | ✅ 完成              | @Worker-Claude   | @Worker-Kiro | Phase 0-B 收尾审查 PASS (Bulletin MSG-20260214-102)                                                                        | P1     |
-| CL-2                                | M5/M6/M7 产出验收                   | ✅ 完成              | @Worker-Claude   | @Worker-Kiro | Phase 0-B 收尾审查 PASS (Bulletin MSG-20260214-102)                                                                        | P1     |
-| CL-3                                | 完成报告准备                        | ✅ 完成              | @Worker-Claude   | @Worker-Kiro | Phase 0-B 收尾审查 PASS (Bulletin MSG-20260214-102)                                                                        | P1     |
-
-> **裁剪结果**: DO = 13 项 (含 1 可选) | DEFER = 21 项 (见 `DEFERRED_TODO.md`) | DROP = 7 项 (见 `DEFERRED_TODO.md` DROP 记录)
+| #   | 任务                                        | 状态    | 主执行者      | 审查者              | 说明 | 优先级 |
+| :-- | :------------------------------------------ | :------ | :------------ | :------------------ | :--- | :----- |
+| LP-1 | 全库扫描并迁移残留 `Standards/`/`Protocols/` 旧路径引用 | ⏳ 待开始 | @Worker-Codex | @Worker-Antigravity | 仅做引用修复，不改历史归档 | P3 |
 
 ---
+
+## 🗄️ 已归档 (Phase 0 & Phase 1)
+
+> 详见 `09-output/02-archive/global-todo-phase1.md` (需创建归档文件)
+
+---
+
 
 ## 🤖 Worker 状态总览
 
@@ -159,12 +119,13 @@ SI 对齐        ·  ·  ·  ·  ██ ✅
 | Worker              | Tier | Group | 平台类型 | 状态         | 当前任务                                                                | 下一任务                 | 特殊能力           |
 | :------------------ | :--- | :---- | :------- | :----------- | :---------------------------------------------------------------------- | :----------------------- | :----------------- |
 | @Worker-Kiro        | T1   | A     | `IDE`    | 🟢 ACTIVE    | 协调 Phase 1 Week 1 (M5/M6 已验收，M7 进行中，Phase 0-B 已完成)         | 继续协调 M7 + 验收工作   | 架构、协调         |
-| @Worker-Claude      | T1   | A     | `CLI`    | 🔴 OFFLINE | ✅ M5 Security Fabric 完成 (5/5) + ✅ INB-Claude-011 完成 (CL-1~CL-3) | Report 文档治理 (INB-CLAUDE-001 待审) | 深度分析、并行     |
-| @Worker-OpenCode    | T1   | B     | `CLI`    | 🟢 ACTIVE    | 🔄 M7 Governance Bridge (M7-1 ✅ 完成, M7-2~M7-5 进行中)                | M7-2~M7-5                | 多模型审查         |
-| @Worker-Antigravity | T2   | B     | `CLI`    | 🟡 AVAILABLE | Phase 0-A 轻量复盘 (待提交)                                             | —                        | Red Team、对抗审查 |
-| @Worker-Codex       | T2   | B     | `ASYNC`  | 🔴 OFFLINE   | 0-A-8 子任务未响应（已由 @Worker-OpenCode 代执行）                      | 上线后 ACK 代执行交付    | 异步验证           |
+| @Worker-Claude      | T1   | A     | `CLI`    | 🟢 ACTIVE    | ✅ G-11 Genesis Cortex Injection 完成 (Bi-Cameral Mind)                 | Phase 2 规划             | 深度分析、并行     |
+| @Worker-OpenCode    | T1   | B     | `CLI`    | 🟢 ACTIVE    | 🔄 M7 Governance Bridge (M7-1/M7-2 ✅ 完成, M7-3~M7-5 进行中)                | M7-3~M7-5                | 多模型审查         |
+| @Worker-Antigravity | T2   | B     | `CLI`    | 🟡 AVAILABLE | ✅ 自我修复与复盘 (PROFILE 恢复) 完成                                   | Phase 2 待命             | Red Team、对抗审查 |
+
+| @Worker-Codex       | T2   | B     | `ASYNC`  | 🟡 AVAILABLE | ✅ G-7 完成 + M4 验收完成 + 系统修复                                   | 待分配                   | 异步验证           |
 | @Worker-Cursor      | T2   | C     | `IDE`    | 🔴 OFFLINE   | —                                                                       | 按需                     | Composer 多文件    |
-| @Worker-VSCode      | T2   | C     | `IDE`    | � OFFLINE    | ✅ M8 Cost Ledger 基础准备完成 (M8-0~M8-2) + 任务状态核对完成           | 按需                     | 快速迭代           |
+| @Worker-VSCode      | T2   | C     | `IDE`    | 🔴 OFFLINE   | ✅ M8 Cost Ledger 基础准备完成 (M8-0~M8-2) + 任务状态核对完成           | 按需                     | 快速迭代           |
 | @Worker-WebStorm    | T2   | C     | `IDE`    | 🔴 OFFLINE   | —                                                                       | 按需                     | JetBrains 工程化   |
 | @Worker-Copilot     | T2   | C     | `PLUGIN` | 🔴 OFFLINE   | —                                                                       | 待分配                   | GitHub 集成        |
 | @Worker-Trae        | T2   | C     | `IDE`    | 🟡 AVAILABLE | ✅ M6 Observability Plane 已完成 (5/5)                                  | 按需 / 等待下一任务      | AI 原生 IDE        |
@@ -187,9 +148,9 @@ SI 对齐        ·  ·  ·  ·  ██ ✅
 | M0: 目录结构就绪           | Day 0     | ✅ 完成   | @Worker-Kiro              |                                             |
 | M1: L0 三观 + META_RULES   | Day 3     | ✅ 完成   | @Prime                    |                                             |
 | M2: 创世协议 Step 0-5      | Day 8     | ✅ 完成   | @Prime + @Worker-Codex    | 0-A-8 全部子任务完成，@Worker-Kiro 验收通过 |
-| M3: Phase 0-A 验收         | Day 14    | 🔄 进行中 | @Prime + @Worker-OpenCode | 待 @Prime 最终确认                          |
-| M4: Phase 0-B 验收         | Day 21-28 | ⏳ 待开始 | @Prime + @Worker-Codex    |                                             |
-| M5: Phase 0 完成 → Phase 1 | Day 28    | ⏳ 待开始 | @Prime                    |                                             |
+| M3: Phase 0-A 验收         | Day 14    | ✅ 完成   | @Prime + @Worker-OpenCode | 已验收（见 Phase 0-A 归档）                 |
+| M4: Phase 0-B 验收         | Day 21-28 | ✅ 完成 | @Prime + @Worker-Codex    | 验收通过；见 `07-memory/01-feedback/m4--phase0-b--acceptance--worker--codex--20260215.md` |
+| M5: Phase 0 完成 → Phase 1 | Day 28    | ✅ 完成   | @Prime                    | Phase 1 Week 1 (M5-M8) 完成；Genesis Tasks 中 G-8 仍待完成 |
 
 ---
 

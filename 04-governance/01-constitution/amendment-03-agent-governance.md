@@ -9,14 +9,31 @@ Author: '@Keeper (Project Committee Secretary)'
 Directives: 1. [Directive 1]
 Process: Enforce Protocols
 Update: Modify Constitution
-Governance: '- Act as Project Committee Secretary (RFC 主持、决策记录)'
-RFC: 通过 RFC 流程审议
+Governance: "- Act as Project Committee Secretary (RFC \u4E3B\u6301\u3001\u51B3\u7B56\
+  \u8BB0\u5F55)"
+RFC: "\u901A\u8FC7 RFC \u6D41\u7A0B\u5BA1\u8BAE"
 Alias: '[Short Name]'
 Archetype: '[Core Identity]'
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # 📜 Amendment_03: Agent Governance Framework
 **Enactment Date**: 2026-02-11
@@ -40,27 +57,27 @@ Constraint: STRICT
 
 ### 2.1 核心 Agent (Core)
 
-| Agent | 定义 | Constitution 位置 | Status |
-|:---|:---|:---|:---|
-| **User (Prime)** | 原体，所有权的所有者 | 无需定义 | ✅ |
-| **@Keeper** | 观察者与记录者，治理执行者 | `Roles/Keeper/PROFILE.md` | ✅ |
-| **@Sage** | 战略顾问 | `Roles/Sage/PROFILE.md` | ✅ |
-| **@Devil** | 风险官 | `Roles/Devil/PROFILE.md` | ✅ |
-| **@Builder** | 执行者 | `Roles/Builder/PROFILE.md` | ✅ |
+| Agent            | 定义                       | Constitution 位置          | Status |
+| :--------------- | :------------------------- | :------------------------- | :----- |
+| **User (Prime)** | 原体，所有权的所有者       | 无需定义                   | ✅      |
+| **@Keeper**      | 观察者与记录者，治理执行者 | `Roles/Keeper/PROFILE.md`  | ✅      |
+| **@Sage**        | 战略顾问                   | `Roles/Sage/PROFILE.md`    | ✅      |
+| **@Devil**       | 风险官                     | `Roles/Devil/PROFILE.md`   | ✅      |
+| **@Builder**     | 执行者                     | `Roles/Builder/PROFILE.md` | ✅      |
 
 ### 2.2 治理 Agent (Governance)
 
-| Agent | 职责 | 说明 | Status |
-|:---|:---|:---|:---|
-| **@Keeper** | 默认仲裁者 (Charter.md 6.1) | 保留唯一仲裁权 | ✅ |
-| **@Keeper (Extended)** | Governance 职责扩展 | 见 Section 3 | ✅ |
+| Agent                  | 职责                        | 说明           | Status |
+| :--------------------- | :-------------------------- | :------------- | :----- |
+| **@Keeper**            | 默认仲裁者 (Charter.md 6.1) | 保留唯一仲裁权 | ✅      |
+| **@Keeper (Extended)** | Governance 职责扩展         | 见 Section 3   | ✅      |
 
 ### 2.3 临时 Agent (Temporary)
 
-| 类型 | 定义 | 生命周期 | Status |
-|:---|:---|:---|:---|
-| **Council** | 临时辩论组 | RFC 结束后解散 | ✅ |
-| **TaskForce** | 临时任务组 | 任务完成后解散 | ✅ |
+| 类型          | 定义       | 生命周期       | Status |
+| :------------ | :--------- | :------------- | :----- |
+| **Council**   | 临时辩论组 | RFC 结束后解散 | ✅      |
+| **TaskForce** | 临时任务组 | 任务完成后解散 | ✅      |
 
 ---
 
@@ -101,14 +118,14 @@ Constraint: STRICT
 
 ### 3.3 职责边界
 
-| 职责 | @Keeper | 其他 Agent | 升级路径 |
-|:---|:---|:---|:---|
-| RFC 状态管理 | ✅ 判定 | - | Board 确认 |
-| 文档归属 | ✅ 判定 | - | Board 仲裁 |
-| 一般争议 | ✅ 默认仲裁 | - | Board 裁决 |
-| Governance 争议 | ✅ 判定 | - | Board 裁决 |
-| 战略方向 | ❌ | @Sage | Board 裁决 |
-| 技术实现 | ❌ | @Builder | Architect 裁决 |
+| 职责            | @Keeper    | 其他 Agent | 升级路径       |
+| :-------------- | :--------- | :--------- | :------------- |
+| RFC 状态管理    | ✅ 判定     | -          | Board 确认     |
+| 文档归属        | ✅ 判定     | -          | Board 仲裁     |
+| 一般争议        | ✅ 默认仲裁 | -          | Board 裁决     |
+| Governance 争议 | ✅ 判定     | -          | Board 裁决     |
+| 战略方向        | ❌          | @Sage      | Board 裁决     |
+| 技术实现        | ❌          | @Builder   | Architect 裁决 |
 
 ---
 
@@ -116,10 +133,10 @@ Constraint: STRICT
 
 ### 4.1 Governance 版本管理
 
-| 版本 | 日期 | 变更 | Author |
-|:---|:---|:---|:---|
+| 版本 | 日期       | 变更     | Author  |
+| :--- | :--------- | :------- | :------ |
 | v1.0 | 2026-02-11 | 初始定义 | @Keeper |
-| v1.1 | - | - | - |
+| v1.1 | -          | -        | -       |
 
 **规则**：
 - 遵循 PROCESS.md 进行版本演进
@@ -176,35 +193,35 @@ Constraint: STRICT
 
 ### 5.1 RFC 流程
 
-| 阶段 | 说明 | 产出 |
-|:---|:---|:---|
-| DRAFT | 起草中 | RFC 草稿 |
-| OPEN | 开放讨论 | 评论收集 |
-| COMMITTEE_REVIEW | 委员会审议 | RFC_Feedback |
-| BOARD_REVIEW | Board 审议 | Decision |
-| APPROVED/REJECTED | 最终决定 | RFC 状态更新 |
+| 阶段              | 说明       | 产出         |
+| :---------------- | :--------- | :----------- |
+| DRAFT             | 起草中     | RFC 草稿     |
+| OPEN              | 开放讨论   | 评论收集     |
+| COMMITTEE_REVIEW  | 委员会审议 | RFC_Feedback |
+| BOARD_REVIEW      | Board 审议 | Decision     |
+| APPROVED/REJECTED | 最终决定   | RFC 状态更新 |
 
 ### 5.2 Broadcast 机制
 
 **用途**: 发布重要系统公告、状态变更、重大决定。
 
-| 场景 | Channel | 示例 |
-|:---|:---|:---|
+| 场景     | Channel       | 示例                            |
+| :------- | :------------ | :------------------------------ |
 | 系统变更 | Announcements | "New Governance Framework Live" |
-| 状态变更 | Status | "VISION.md moved to RFC" |
-| 里程碑 | Milestones | "Sprint-1 Completed" |
+| 状态变更 | Status        | "VISION.md moved to RFC"        |
+| 里程碑   | Milestones    | "Sprint-1 Completed"            |
 
 ### 5.3 Notification 机制
 
 **用途**: 任务分配、截止提醒、@提及。
 
-| 类型 | 触发 | 接收者 |
-|:---|:---|:---|
-| Task_Assigned | 新任务分配 | 被分配者 |
-| Task_Due | 截止日期临近 (24h) | 负责人 |
-| RFC_Updated | RFC 状态变更 | 相关委员 |
-| Decision_Made | Board 发布新决定 | 所有 Agent |
-| Mention | 被 @提及 | 被提及者 |
+| 类型          | 触发               | 接收者     |
+| :------------ | :----------------- | :--------- |
+| Task_Assigned | 新任务分配         | 被分配者   |
+| Task_Due      | 截止日期临近 (24h) | 负责人     |
+| RFC_Updated   | RFC 状态变更       | 相关委员   |
+| Decision_Made | Board 发布新决定   | 所有 Agent |
+| Mention       | 被 @提及           | 被提及者   |
 
 ### 5.4 Decision 机制
 
@@ -231,18 +248,18 @@ Constraint: STRICT
 
 ### 6.1 归属争议
 
-| 争议类型 | 仲裁者 | 升级路径 |
-|:---|:---|:---|
-| 轻量归属 | @Keeper | - |
-| 重量归属 | Board | @Keeper → Board |
+| 争议类型 | 仲裁者  | 升级路径        |
+| :------- | :------ | :-------------- |
+| 轻量归属 | @Keeper | -               |
+| 重量归属 | Board   | @Keeper → Board |
 
 ### 6.2 状态争议
 
-| 争议类型 | 仲裁者 | 说明 |
-|:---|:---|:---|
-| RFC 状态 | @Keeper | 根据 RFC 流程判定 |
-| Decision 状态 | Board | Board 确认 |
-| Archive 状态 | @Keeper | 30 天无活动自动标记 |
+| 争议类型      | 仲裁者  | 说明                |
+| :------------ | :------ | :------------------ |
+| RFC 状态      | @Keeper | 根据 RFC 流程判定   |
+| Decision 状态 | Board   | Board 确认          |
+| Archive 状态  | @Keeper | 30 天无活动自动标记 |
 
 ### 6.3 @Keeper 仲裁规则
 
@@ -304,25 +321,25 @@ Agents/                            ← 实践区域
 
 ### 8.1 Charter.md 兼容性
 
-| Charter 条款 | 本修正案影响 |
-|:---|:---|
+| Charter 条款                 | 本修正案影响                |
+| :--------------------------- | :-------------------------- |
 | Charter.md 6.1 (Arbitration) | ✅ 确认 @Keeper 为默认仲裁者 |
-| Charter.md 7 (Protocol R) | ✅ 兼容 RFC 流程 |
-| Charter.md 2 (Board Roles) | ✅ 补充 Agent Roles 定义 |
+| Charter.md 7 (Protocol R)    | ✅ 兼容 RFC 流程             |
+| Charter.md 2 (Board Roles)   | ✅ 补充 Agent Roles 定义     |
 
 ### 8.2 PROCESS.md 兼容性
 
-| PROCESS.md 条款 | 本修正案影响 |
-|:---|:---|
-| Stage 1-4 (Draft/RFC/Ratification/Enactment) | ✅ 完全兼容 |
-| Fast Track | ✅ 适用于本修正案的小版本更新 |
+| PROCESS.md 条款                              | 本修正案影响                 |
+| :------------------------------------------- | :--------------------------- |
+| Stage 1-4 (Draft/RFC/Ratification/Enactment) | ✅ 完全兼容                   |
+| Fast Track                                   | ✅ 适用于本修正案的小版本更新 |
 
 ### 8.3 Amendment 01/02 兼容性
 
-| Amendment | 兼容性 | 说明 |
-|:---|:---|:---|
-| Amendment_01 (Law Commission) | ✅ | @Keeper 继续担任 Law Commission Chair |
-| Amendment_02 (Shadow Interrogator) | ✅ | @Devil 继续担任 Shadow Interrogator |
+| Amendment                          | 兼容性 | 说明                                  |
+| :--------------------------------- | :----- | :------------------------------------ |
+| Amendment_01 (Law Commission)      | ✅      | @Keeper 继续担任 Law Commission Chair |
+| Amendment_02 (Shadow Interrogator) | ✅      | @Devil 继续担任 Shadow Interrogator   |
 
 ---
 
@@ -330,28 +347,28 @@ Agents/                            ← 实践区域
 
 ### 9.1 MVP 首期 (Sprint-2)
 
-| 项目 | 产出 | 负责人 | 工时 |
-|:---|:---|:---|:---|
-| 创建 Amendment_03_AgentGovernance.md | Constitution/Drafts/ | @Keeper | 4-6h |
-| 更新 Keeper PROFILE | Roles/Keeper/PROFILE.md | @Keeper | 1-2h |
-| 创建 GOVERNANCE_INDEX.md | Constitution/ | @Keeper | 2-3h |
-| 迁移 Agents/RFC_Agent_Governance_Framework.md | Agents/Archive/ | @Keeper | 1-2h |
-| **总计** | | | **8-13h** |
+| 项目                                          | 产出                    | 负责人  | 工时      |
+| :-------------------------------------------- | :---------------------- | :------ | :-------- |
+| 创建 Amendment_03_AgentGovernance.md          | Constitution/Drafts/    | @Keeper | 4-6h      |
+| 更新 Keeper PROFILE                           | Roles/Keeper/PROFILE.md | @Keeper | 1-2h      |
+| 创建 GOVERNANCE_INDEX.md                      | Constitution/           | @Keeper | 2-3h      |
+| 迁移 Agents/RFC_Agent_Governance_Framework.md | Agents/Archive/         | @Keeper | 1-2h      |
+| **总计**                                      |                         |         | **8-13h** |
 
 ### 9.2 后续迭代
 
-| 项目 | 说明 | 优先级 |
-|:---|:---|:---|
-| Agent Join/Exit 机制实现 | 流程自动化 | 中 |
-| Governance 版本管理 | 版本追踪系统 | 低 |
-| 文档迁移 | Agents/ 内容整理 | 中 |
+| 项目                     | 说明             | 优先级 |
+| :----------------------- | :--------------- | :----- |
+| Agent Join/Exit 机制实现 | 流程自动化       | 中     |
+| Governance 版本管理      | 版本追踪系统     | 低     |
+| 文档迁移                 | Agents/ 内容整理 | 中     |
 
 ---
 
 ## 10. 修订历史
 
-| 版本 | 日期 | 变更 | Author |
-|:---|:---|:---|:---|
+| 版本 | 日期       | 变更     | Author  |
+| :--- | :--------- | :------- | :------ |
 | v1.0 | 2026-02-11 | 初始草稿 | @Keeper |
 
 ---
@@ -360,27 +377,27 @@ Agents/                            ← 实践区域
 
 ### RFC Author
 
-| 角色 | 签名 | 日期 |
-|:---|:---|:---|
-| @Keeper | [待签署] | - |
+| 角色    | 签名     | 日期 |
+| :------ | :------- | :--- |
+| @Keeper | [待签署] | -    |
 
 ### Committee Review
 
-| 委员 | 状态 | 日期 |
-|:---|:---|:---|
-| @Architect | [待审阅] | - |
-| @Algorithm | [待审阅] | - |
-| @Engineer | [待审阅] | - |
-| @Designer | [待审阅] | - |
+| 委员       | 状态     | 日期 |
+| :--------- | :------- | :--- |
+| @Architect | [待审阅] | -    |
+| @Algorithm | [待审阅] | -    |
+| @Engineer  | [待审阅] | -    |
+| @Designer  | [待审阅] | -    |
 
 ### Board Ratification
 
-| 角色 | 状态 | 日期 |
-|:---|:---|:---|
-| @User | [待签署] | - |
-| @Sage | [待签署] | - |
-| @Devil | [待签署] | - |
-| @Builder | [待签署] | - |
+| 角色     | 状态     | 日期 |
+| :------- | :------- | :--- |
+| @User    | [待签署] | -    |
+| @Sage    | [待签署] | -    |
+| @Devil   | [待签署] | -    |
+| @Builder | [待签署] | -    |
 
 ---
 

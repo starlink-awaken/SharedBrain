@@ -1,26 +1,41 @@
 ---
-Status: SUPERSEDED
-Superseded By: RFC-INTEGRATION-COGNITION
+Status: 'SUPERSEDED'
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: 06-context/INDEX.md
+Authority: '06-context/INDEX.md'
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
 Author: '@Worker-Antigravity'
-Type: Architecture
-Tier: T1-Strategic
-Context: '[Synapse Protocol v1](./rfc--synapse-v1--20260212.md) (APPROVED), [Mnemosyne
-  本体论](../../../02-heaven/06-mnemosyne/mnemosyne.md)'
-Derivation: L-2 → L-1 → L0 → L1 → L2 完整推演
+Context: '[Synapse Protocol v1](../../../09-output/02-archive/orphans/rfc--synapse-v1--20260212.md) (APPROVED), [Mnemosyne 本体论](../../../02-heaven/06-mnemosyne/mnemosyne.md)'
+Derivation: 'L-2 → L-1 → L0 → L1 → L2 完整推演'
 M-1: '`synapse build` 完成编译，生成完整 graph.json (节点数 ≥ 100, 边数 ≥ 200)'
 M-2: '`synapse validate` 在断链率 = 0% 时返回成功，断链时返回失败'
 M-3: '`synapse health` 生成的 health.md 包含统计、孤岛、热点、层级违规四个维度'
 M-4: '`synapse retrieve --task "创建标准"` 返回 ≤ 10 个推荐文件，与人工判断的重合率 ≥ 80%'
-M-5: 编译耗时 < 3 秒 (150 文件规模)
-M-6: Git pre-commit hook 成功阻止含断链的提交
+M-5: '编译耗时 < 3 秒 (150 文件规模)'
+M-6: 'Git pre-commit hook 成功阻止含断链的提交'
 M-7: '`retrieval-profiles.yaml` 覆盖 ≥ 8 种常见任务类型'
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Superseded By: 'RFC-INTEGRATION-COGNITION'
+Tier: 'T1-Strategic'
+Type: 'Architecture'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📋 RFC: Synapse Protocol v2 — Knowledge Graph & Retrieval System
 

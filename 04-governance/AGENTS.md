@@ -6,7 +6,23 @@ Authority: 04-governance/INDEX.md
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # 04 GOVERNANCE LAYER (治理层)
 
@@ -32,14 +48,14 @@ Constraint: STRICT
 
 ## WHERE TO LOOK
 
-| 任务 | 位置 | 说明 |
-|:---|:---|:---|
-| **查宪法** | 01-constitution/charter.md | 组织根本大法 |
-| **查修正案** | 01-constitution/amendments.md | 宪法动态修正 |
-| **查角色标准** | 02-standards/soul-interface.md | 12维角色接口定义 |
-| **查文档标准** | 02-standards/document-standard.md | 文档格式规范 |
-| **查RFC协议** | 03-protocols/rfc.md | 提案审批流程 |
-| **查通信协议** | 03-protocols/c-hive.md | Agent 通信协议 |
+| 任务           | 位置                              | 说明             |
+| :------------- | :-------------------------------- | :--------------- |
+| **查宪法**     | 01-constitution/charter.md        | 组织根本大法     |
+| **查修正案**   | 01-constitution/amendments.md     | 宪法动态修正     |
+| **查角色标准** | 02-standards/soul-interface.md    | 12维角色接口定义 |
+| **查文档标准** | 02-standards/document-standard.md | 文档格式规范     |
+| **查RFC协议**  | 03-protocols/rfc.md               | 提案审批流程     |
+| **查通信协议** | 03-protocols/c-hive.md            | Agent 通信协议   |
 
 ---
 

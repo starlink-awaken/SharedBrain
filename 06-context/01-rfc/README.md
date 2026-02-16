@@ -3,16 +3,36 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-ID: 在文件 Frontmatter 中指定，通常为 `RFC-[YYYYMMDD]-[Seq]`
-Draft: '*   Worker 创建草稿，存放在 `drafts/` 或直接在 `active/` 标记为 `Status: DRAFT`。'
-Review: '*   提交给 Board 或相关 Worker 审议。'
-Approval: '*   获得批准后，状态更新为 `APPROVED`。'
-Implementation: '*   实施完成后，将 RFC 移动至 `archive/`。'
-Rejection: '*   若未通过，移动至 `archive/`。'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Approval: "*   \u83B7\u5F97\u6279\u51C6\u540E\uFF0C\u72B6\u6001\u66F4\u65B0\u4E3A\
+  \ `APPROVED`\u3002"
+Draft: "*   Worker \u521B\u5EFA\u8349\u7A3F\uFF0C\u5B58\u653E\u5728 `drafts/` \u6216\
+  \u76F4\u63A5\u5728 `active/` \u6807\u8BB0\u4E3A `Status: DRAFT`\u3002"
+ID: "\u5728\u6587\u4EF6 Frontmatter \u4E2D\u6307\u5B9A\uFF0C\u901A\u5E38\u4E3A `RFC-[YYYYMMDD]-[Seq]`"
+Implementation: "*   \u5B9E\u65BD\u5B8C\u6210\u540E\uFF0C\u5C06 RFC \u79FB\u52A8\u81F3\
+  \ `archive/`\u3002"
+Rejection: "*   \u82E5\u672A\u901A\u8FC7\uFF0C\u79FB\u52A8\u81F3 `archive/`\u3002"
+Review: "*   \u63D0\u4EA4\u7ED9 Board \u6216\u76F8\u5173 Worker \u5BA1\u8BAE\u3002"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📜 RFC — L3 提案上下文 (RFC Context)
 

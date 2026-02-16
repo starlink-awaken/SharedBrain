@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "107b7894ce484753",
+        "id": "bf86540533c405d0",
         "type": "tabs",
         "children": [
           {
-            "id": "bc72eab28cb9eb07",
+            "id": "139f1f7a94844d8d",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Roles/Builder/PROFILE.md",
+                "file": "00-origin/02-meta-arch/INDEX.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "PROFILE"
+              "title": "INDEX"
             }
           }
         ]
@@ -55,9 +55,9 @@
               "state": {
                 "query": "",
                 "matchingCase": false,
-                "explainSearch": false,
+                "explainSearch": true,
                 "collapseAll": false,
-                "extraContext": false,
+                "extraContext": true,
                 "sortOrder": "alphabetical"
               },
               "icon": "lucide-search",
@@ -94,7 +94,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Roles/Builder/PROFILE.md",
+                "file": "00-origin/02-meta-arch/INDEX.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -104,7 +104,7 @@
                 "unlinkedCollapsed": true
               },
               "icon": "links-coming-in",
-              "title": "PROFILE 的反向链接列表"
+              "title": "INDEX 的反向链接列表"
             }
           },
           {
@@ -169,8 +169,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -183,43 +182,43 @@
       "bases:新建数据库": false
     }
   },
-  "active": "bc72eab28cb9eb07",
+  "active": "139f1f7a94844d8d",
   "lastOpenFiles": [
-    "Agents/Broadcast/Announcements/Deep_Review_Completion_20260211.md",
-    "Report/DEEP_REVIEW_AI_Engine_20260211.md",
-    "Agents/Broadcast/Announcements/AI_Agent_Engine_RFC_20260211.md",
-    "Context/RFC_Active/RFC_AI_Agent_Engine_v3_20260211.md",
-    "SharedBrain/ARCHITECTURE/MultiAgent_Compatibility_Report.md",
-    "SharedBrain/ARCHITECTURE",
-    "SharedBrain",
-    "Agents/Implementation/Active/Task_001_Prototype.md",
-    "Agents/Implementation/Active",
-    "Agents/Notification/Task_Assigned/Task_001_Prototype_Assigned.md",
-    "Agents/Notification/Key_Heart_Harvested_20260211.md",
-    "Agents/Notification/Task_Assigned",
-    "Agents/Notification/Sage_介入_Key_Heart_20260211.md",
-    "Memories/Ideas/Harvested/Seed_01_Anatomy_Key_and_Heart.md",
-    "Memories/Ideas/Harvested",
-    "Memories/Ideas/PROTOCOL.md",
-    "Memories/Ideas",
-    "Agents/Broadcast/Announcements/Sprint2_Execution_Phase_20260211.md",
-    "Context/RFC_Active/RFC_Structure_Refactoring_20260211.md",
-    "Agents/Committee/Discussion/RFC_VISION_MAP_Discussion_20260211.md",
-    "Agents/Broadcast/Announcements/AgentGovernance_Enactment_20260211.md",
-    "Constitution/Amendment_03_AgentGovernance.md",
-    "task.md",
-    "Agents/Archive/Ratified/RFC_Agent_Governance_Framework_20260211.md",
-    "Agents/Broadcast/Announcements/P002_AgentGovernance_Completion_20260211.md",
-    "Constitution/GOVERNANCE_INDEX.md",
-    "Constitution/Drafts/Amendment_03_AgentGovernance.md",
-    "Agents/Broadcast/Announcements/Review_Completion_Board_Notification_20260211.md",
-    "Report/20260211_SharedBrain_深度Review报告.md",
-    "Memories/startup.md",
-    "Agents/Broadcast/Announcements/RFC_Agent_Governance_Board_Review_20260211.md",
-    "Agents/Committee/RFC_Feedback/RFC_Formalizing_Agent_Governance_Feedback_20260211.md",
-    "Agents/Notification",
-    "Agents/Broadcast/Milestones",
-    "Agents/Broadcast/Status",
-    "Agents/Broadcast/Announcements"
+    "06-context/01-rfc/active/reviews/egmp-meta-mechanisms/codex--review--20260216.md",
+    "09-output/01-reports/20260216-egmp-meta-mechanisms-panorama.md",
+    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--decision-transparency--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--knowledge-reuse--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--value-drift-detection--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--concept-lexicon--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--cognitive-alignment--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md",
+    "06-context/01-rfc/active/reviews/egmp-meta-mechanisms",
+    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols",
+    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216",
+    "06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
+    "06-context/01-rfc/active/reviews/egmp-protocol-suite/codex--review--20260216-subprotocols.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--freeze-sensitive-linkage--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--file-allowlist-blocklist--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--deletion-approval--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--access-control--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--audit-log-integrity--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--retention-trash--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--backup-restore--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--file-protection-governance--20260216.md",
+    "08-infrastructure/02-systems/antibody/bots/triple_layer_bot.py",
+    "08-infrastructure/02-systems/matrix/__pycache__/law_parser.cpython-314.pyc",
+    "06-context/01-rfc/active/reviews/egmp-protocol-suite/codex--review--20260216.md",
+    "06-context/01-rfc/active/reviews/egmp-protocol-suite",
+    "09-output/01-reports/20260216-egmp-suite-architecture.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--impact-propagation--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--value-weighting--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--evidence-quality--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--exception-handling--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--deprecation-migration--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--freeze-unfreeze--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols",
+    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216",
+    "10-support/01-scripts/HiveDaemon/start-worker.sh",
+    "10-support/01-scripts/__pycache__/lpp-promote.cpython-314.pyc"
   ]
 }

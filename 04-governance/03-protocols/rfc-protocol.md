@@ -7,7 +7,20 @@ Updated: '2026-02-15'
 Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Rfcprotocol ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # 📜 RFC 协议 (Request for Comments Protocol) — L2 治理层
 
@@ -65,11 +78,11 @@ RFC_Protocol : Protocol ⊂ Dynamics
 
 ## 3. 存储与归档规约
 
-| 状态 | 路径 | 备注 |
-|:---|:---|:---|
-| **Active** | `06-context/01-rfc/active/` | 正在实施或审议中 |
-| **Archive** | `06-context/01-rfc/archive/` | 已实施或已废弃 |
-| **Templates** | `06-context/01-rfc/templates/` | 基础模板 |
+| 状态          | 路径                           | 备注             |
+| :------------ | :----------------------------- | :--------------- |
+| **Active**    | `06-context/01-rfc/active/`    | 正在实施或审议中 |
+| **Archive**   | `06-context/01-rfc/archive/`   | 已实施或已废弃   |
+| **Templates** | `06-context/01-rfc/templates/` | 基础模板         |
 
 ---
 

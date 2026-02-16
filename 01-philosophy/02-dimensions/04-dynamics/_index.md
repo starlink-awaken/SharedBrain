@@ -7,7 +7,23 @@ Updated: '2026-02-14'
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+PhilosophyDoc ≝ {Principles, Dimensions, Relations}
+∀x ∈ PhilosophyDoc: consistent(x) ∧ derivable(x)
+```
+
+---
+
 
 # L-1/Evolution 目录索引 — 生成与轮回
 
@@ -36,10 +52,10 @@ Constraint: STRICT
 
 ## 1. 维度结构
 
-| 文件 | 主题 | 核心问题 |
-|:---|:---|:---|
-| [genesis.md](./genesis.md) | 生成论 | 变化如何从无到有？ |
-| [samsara.md](./samsara.md) | 轮回论 | 变化如何循环？ |
+| 文件                 | 主题   | 核心问题           |
+| :------------------- | :----- | :----------------- |
+| genesis.md (MISSING) | 生成论 | 变化如何从无到有？ |
+| samsara.md (MISSING) | 轮回论 | 变化如何循环？     |
 
 ---
 
@@ -69,30 +85,30 @@ Constraint: STRICT
 
 ## 3. 与其他 L0 哲学维度的关系
 
-| 维度 | 演化论的回答 |
-|:---|:---|
-| 本体论 (Being) | 存在如何生成？ |
-| 认识论 (Cognition) | 认知如何演化？ |
+| 维度                | 演化论的回答   |
+| :------------------ | :------------- |
+| 本体论 (Being)      | 存在如何生成？ |
+| 认识论 (Cognition)  | 认知如何演化？ |
 | 约束论 (Constraint) | 边界如何设定？ |
 
 ---
 
 ## 4. 与系统实现的关系
 
-| 哲学概念 | 系统实现 |
-|:---|:---|
-| 生成 | L0/Incubator.md — 孵化器 |
-| 变异 | 熵种子机制 — 受控随机性 |
-| 熵增 | 角色老化、信任衰减 |
-| 轮回 | L0/SamsaraPool.md — 轮回池 |
-| 基因 | L0/GenePool.md — 基因池 |
+| 哲学概念 | 系统实现                   |
+| :------- | :------------------------- |
+| 生成     | L0/Incubator.md — 孵化器   |
+| 变异     | 熵种子机制 — 受控随机性    |
+| 熵增     | 角色老化、信任衰减         |
+| 轮回     | L0/SamsaraPool.md — 轮回池 |
+| 基因     | L0/GenePool.md — 基因池    |
 
 ---
 
 ## 5. 阅读顺序建议
 
-1. **[genesis.md](./genesis.md)** — 从"生"开始，理解如何从无到有
-2. **[samsara.md](./samsara.md)** — 理解"死"与"轮回"
+1. **genesis.md** (MISSING) — 从"生"开始，理解如何从无到有
+2. **samsara.md** (MISSING) — 理解"死"与"轮回"
 3. 扩展阅读：
    - L0/GenePool.md — 基因的系统实现
    - L0/Incubator.md — 孵化的系统实现

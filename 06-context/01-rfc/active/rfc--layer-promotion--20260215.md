@@ -1,20 +1,35 @@
 ---
-Status: SUPERSEDED
-Superseded By: RFC-INTEGRATION-EXECUTION
+Status: 'SUPERSEDED'
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: 06-context/INDEX.md
+Authority: '06-context/INDEX.md'
 Updated: '2026-02-15'
-Type: RFC
-Protocol: LPP (Layer Promotion Protocol)
-Promoted-From: synapse://07-memory/01-feedback/xxx.md
-Promotion-Type: M-Extract | P-Promote | S-Promote | L-Promote
-Rationale: '[归纳理由]'
-Source-Protection: '[脱敏处理说明]'
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
+Promoted-From: 'synapse://07-memory/01-feedback/xxx.md'
+Promotion-Type: 'M-Extract | P-Promote | S-Promote | L-Promote'
+Protocol: 'LPP (Layer Promotion Protocol)'
+Rationale: [归纳理由]
+Source-Protection: [脱敏处理说明]
+Superseded By: 'RFC-INTEGRATION-EXECUTION'
+Type: 'RFC'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # RFC: 层级归纳协议 (Layer Promotion Protocol)
 
@@ -189,8 +204,8 @@ S-Promote:
 
 ## 8. 审议反馈 (Review Feedback)
 
-- **@Worker-Antigravity**: [APPROVED (2026-02-15)](./rfc--layer-promotion-protocol--antigravity--review--v2-20260215.md)
-- **@Worker-Antigravity**: [APPROVE_WITH_CONDITIONS (2026-02-15)](./rfc--layer-promotion-protocol--antigravity--review--20260215.md)
+- **@Worker-Antigravity**: [APPROVED (2026-02-15)](./reviews/layer-promotion/antigravity--review-v2--20260215.md)
+- **@Worker-Antigravity**: [APPROVE_WITH_CONDITIONS (2026-02-15)](./reviews/layer-promotion/antigravity--review--20260215.md)
 
 > **v0.2 修订内容**：
 > - ✅ 术语统一：Ring → L-N

@@ -113,7 +113,7 @@ SharedBrain/
 | `04-governance/03-protocols/` | `c-hive.md` | 跨角色通信协议 |
 | `05-actors/03-workers/` | `README.md` | Worker 身份与调度表 |
 | `05-actors/04-tasks/` | `global-todo.md` | 全局任务跟踪 |
-| `08-infrastructure/01-hive/` | `bulletin.md` | 全局公告板 |
+| `08-infrastructure/01-hive/` | `Bulletin.md` | 全局公告板 |
 
 ---
 
@@ -169,7 +169,7 @@ Tags: [tag1, tag2]
 
 ### Constitutionalized Governance
 
-- **RFC流程**: 所有重大变更需RFC审批 (Protocols/RFC.md)
+- **RFC流程**: 所有重大变更需RFC审批 (04-governance/03-protocols/RFC.md)
 - **董事会**: B.D.S.K. (Bridge-董事长, Diplomat-法务, Scribe-秘书, Keeper-财务)
 - **INT系统**: INT-0 (God Mode) → INT-1 (紧急) → INT-2 (重要) → INT-3 (常规)
 
@@ -192,7 +192,7 @@ Tags: [tag1, tag2]
 # 2. Find your identity in 05-actors/03-workers/@worker-{Platform}.md
 # 3. Read 07-memory/04-state/pre-genesis-state.md
 # 4. Check 05-actors/04-tasks/global-todo.md
-# 5. Scan 08-infrastructure/01-hive/bulletin.md for PENDING messages
+# 5. Scan 08-infrastructure/01-hive/Bulletin.md for PENDING messages
 
 # 查看当前状态
 cat 07-memory/04-state/pre-genesis-state.md
@@ -201,7 +201,7 @@ cat 07-memory/04-state/pre-genesis-state.md
 cat 05-actors/04-tasks/global-todo.md
 
 # 查看公告
-cat 08-infrastructure/01-hive/bulletin.md
+cat 08-infrastructure/01-hive/Bulletin.md
 
 # 发布SESSION_END消息
 # (手动添加到 Hive/Bulletin.md)

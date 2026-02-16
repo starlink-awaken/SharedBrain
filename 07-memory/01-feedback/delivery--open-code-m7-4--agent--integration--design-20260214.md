@@ -3,13 +3,30 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Python: '`check_permission(agent_name, operation, resource_path, activity) → (allow,
-  violation_message)`'
-Bash: '`check_permission.sh <agent> <operation> <resource>` → exit code 0/1'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Bash: "`check_permission.sh <agent> <operation> <resource>` \u2192 exit code 0/1"
+Python: "`check_permission(agent_name, operation, resource_path, activity) \u2192\
+  \ (allow, violation_message)`"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # DELIVERY — M7-4: Agent-治理集成接口设计
 

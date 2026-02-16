@@ -3,14 +3,31 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md
-Date: '2026-02-11'
-From: '@Keeper (Project Committee Secretary)'
-To: Board Members, All Agents
-Priority: HIGH
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Date: '2026-02-11'
+From: '@Keeper (Project Committee Secretary)'
+Priority: HIGH
+To: Board Members, All Agents
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📢 Broadcast: RFC_Agent_Governance 进入 Board Review
 
