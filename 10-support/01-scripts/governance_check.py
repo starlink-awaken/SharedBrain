@@ -104,6 +104,41 @@ REQUIRED_KEYS = {
     "Authority"
 }
 
+META_MECHANISM_REFERENCES = [
+    "06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
+    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md",
+]
+
+
+def parse_date(value):
+    if not value:
+        return None
+    match = re.match(r"(\d{4})-(\d{2})-(\d{2})", value.strip("'\" "))
+    if not match:
+        return None
+    return tuple(int(x) for x in match.groups())
+
+
+def requires_meta_mechanism(metadata, filepath):
+    type_value = str(metadata.get("Type", "")).lower()
+    if not type_value:
+        return False
+    is_target_type = any(
+        key in type_value for key in ["rfc", "protocol", "governance", "standard"]
+    )
+    if not is_target_type:
+        return False
+    created = parse_date(metadata.get("Created"))
+    if not created:
+        return False
+    return created >= (2026, 2, 16)
+
+
+def has_meta_mechanism_reference(content):
+    if "未适用元机制族" in content:
+        return True
+    return any(ref in content for ref in META_MECHANISM_REFERENCES)
+
 def check_file_compliance(filepath, rules):
     errors = []
     content = read_file_content(filepath)
@@ -136,6 +171,10 @@ def check_file_compliance(filepath, rules):
                 errors.append(
                     f"Missing required section: {keywords[0]} (or aliases: {', '.join(keywords[1:])})"
                 )
+
+    if metadata and requires_meta_mechanism(metadata, filepath):
+        if not has_meta_mechanism_reference(content):
+            errors.append("Missing meta-mechanism reference (DTPM or EGMP Meta-Mechanisms)")
 
     return errors
 
@@ -257,6 +296,11 @@ def check_directory(root_path):
                             print(f"  ❌ {filename}: Missing required keys: {', '.join(missing_keys)}")
                             total_errors += 1
                         else:
+                            if requires_meta_mechanism(metadata, filepath):
+                                if not has_meta_mechanism_reference(content):
+                                    print(f"  ❌ {filename}: Missing meta-mechanism reference (DTPM or EGMP Meta-Mechanisms)")
+                                    total_errors += 1
+                                    continue
                             print(f"  ✅ {filename} (Basic Check)")
 
     return total_errors, total_files

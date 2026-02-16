@@ -1,0 +1,526 @@
+{
+  "total_files": 744,
+  "broken_links": [
+    {
+      "source": "01-philosophy/02-dimensions/04-dynamics/_index.md",
+      "line": 41,
+      "text": "genesis.md",
+      "href": "./genesis.md",
+      "resolved": "01-philosophy/02-dimensions/04-dynamics/genesis.md",
+      "sealed": false
+    },
+    {
+      "source": "01-philosophy/02-dimensions/04-dynamics/_index.md",
+      "line": 42,
+      "text": "samsara.md",
+      "href": "./samsara.md",
+      "resolved": "01-philosophy/02-dimensions/04-dynamics/samsara.md",
+      "sealed": false
+    },
+    {
+      "source": "01-philosophy/02-dimensions/04-dynamics/_index.md",
+      "line": 94,
+      "text": "genesis.md",
+      "href": "./genesis.md",
+      "resolved": "01-philosophy/02-dimensions/04-dynamics/genesis.md",
+      "sealed": false
+    },
+    {
+      "source": "01-philosophy/02-dimensions/04-dynamics/_index.md",
+      "line": 95,
+      "text": "samsara.md",
+      "href": "./samsara.md",
+      "resolved": "01-philosophy/02-dimensions/04-dynamics/samsara.md",
+      "sealed": false
+    },
+    {
+      "source": "04-governance/02-standards/document-standard.md",
+      "line": 65,
+      "text": "Link Text",
+      "href": "01-philosophy/...",
+      "resolved": "04-governance/02-standards/01-philosophy/...",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/active/rfc--file-protection-system--20260215.md",
+      "line": 309,
+      "text": "meta-rules.yaml",
+      "href": "../04-constraints/rules/meta-rules.yaml",
+      "resolved": "06-context/01-rfc/04-constraints/rules/meta-rules.yaml",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/active/rfc--file-protection-system--20260215.md",
+      "line": 310,
+      "text": "soul-interface.md",
+      "href": "../02-standards/soul-interface.md",
+      "resolved": "06-context/01-rfc/02-standards/soul-interface.md",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/active/rfc--file-protection-system--20260215.md",
+      "line": 311,
+      "text": "c-hive.md",
+      "href": "../03-protocols/c-hive.md",
+      "resolved": "06-context/01-rfc/03-protocols/c-hive.md",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/active/rfc--layer-promotion--20260215.md",
+      "line": 192,
+      "text": "APPROVED (2026-02-15)",
+      "href": "./rfc--layer-promotion-protocol--antigravity--review--v2-20260215.md",
+      "resolved": "06-context/01-rfc/active/rfc--layer-promotion-protocol--antigravity--review--v2-20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/active/rfc--layer-promotion--20260215.md",
+      "line": 193,
+      "text": "APPROVE_WITH_CONDITIONS (2026-02-15)",
+      "href": "./rfc--layer-promotion-protocol--antigravity--review--20260215.md",
+      "resolved": "06-context/01-rfc/active/rfc--layer-promotion-protocol--antigravity--review--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/active/rfc--layer-thinking-protocol-20260215.md",
+      "line": 317,
+      "text": "APPROVE_WITH_CONDITIONS (2026-02-15)",
+      "href": "./rfc--layer-thinking-protocol--antigravity--review--20260215.md",
+      "resolved": "06-context/01-rfc/active/rfc--layer-thinking-protocol--antigravity--review--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/active/rfc--post-change-closure-protocol--20260215.md",
+      "line": 5,
+      "text": "Antigravity (Conditional Pass)",
+      "href": "./rfc--post-change-closure-protocol--antigravity--review--20260215.md",
+      "resolved": "06-context/01-rfc/active/rfc--post-change-closure-protocol--antigravity--review--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/active/rfc--synapse-v2--20260215.md",
+      "line": 10,
+      "text": "Synapse Protocol v1",
+      "href": "./rfc--synapse-v1--20260212.md",
+      "resolved": "06-context/01-rfc/active/rfc--synapse-v1--20260212.md",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/active/rfc--unified-constraint-framework--20260215.md",
+      "line": 7,
+      "text": "Self-Approved",
+      "href": "./rfc--unified-constraint-framework--claude--review--20260215.md",
+      "resolved": "06-context/01-rfc/active/rfc--unified-constraint-framework--claude--review--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/archive/rfc--committee-structure--20260212.md",
+      "line": 154,
+      "text": "ABBREVIATIONS.md",
+      "href": "ABBREVIATIONS.md",
+      "resolved": "06-context/01-rfc/archive/ABBREVIATIONS.md",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/archive/rfc--committee-structure--20260212.md",
+      "line": 155,
+      "text": "Templates/",
+      "href": "10-support/03-templates/",
+      "resolved": "06-context/01-rfc/archive/10-support/03-templates",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/archive/rfc--committee-structure--20260212.md",
+      "line": 178,
+      "text": "Active/RFC_RRI_20260212/",
+      "href": "Active/RFC_RRI_20260212/",
+      "resolved": "06-context/01-rfc/archive/Active/RFC_RRI_20260212",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/archive/rfc--committee-structure--20260212.md",
+      "line": 179,
+      "text": "Active/RFC_ARCH_v2_20260211/",
+      "href": "Active/RFC_ARCH_v2_20260211/",
+      "resolved": "06-context/01-rfc/archive/Active/RFC_ARCH_v2_20260211",
+      "sealed": false
+    },
+    {
+      "source": "06-context/01-rfc/archive/rfc--committee-structure--20260212.md",
+      "line": 185,
+      "text": "Archive/RFC_VISION_20260211/",
+      "href": "09-output/02-archive/RFC_VISION_20260211/",
+      "resolved": "06-context/01-rfc/archive/09-output/02-archive/RFC_VISION_20260211",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/L-1_Philosophy/Constraint/constraint-extended.md",
+      "line": 284,
+      "text": "FileRule.md",
+      "href": "../../../02-heaven/05-fabrication/file-rule.md",
+      "resolved": "09-output/02-heaven/05-fabrication/file-rule.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/L-1_Philosophy/Constraint/constraint-extended.md",
+      "line": 295,
+      "text": "ArchitectureRule.md",
+      "href": "../../../02-heaven/ArchitectureRule.md",
+      "resolved": "09-output/02-heaven/ArchitectureRule.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/L-1_Philosophy/Constraint/constraint-extended.md",
+      "line": 306,
+      "text": "ModelRule.md",
+      "href": "../../../02-heaven/ModelRule.md",
+      "resolved": "09-output/02-heaven/ModelRule.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/L-1_Philosophy/Constraint/constraint.md",
+      "line": 350,
+      "text": "constraint_extended.md",
+      "href": "./constraint_extended.md",
+      "resolved": "09-output/02-archive/L-1_Philosophy/Constraint/constraint_extended.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/L1_Backup_20260214_191620/L-1_Philosophy/Constraint/constraint-extended.md",
+      "line": 284,
+      "text": "FileRule.md",
+      "href": "../../../02-heaven/05-fabrication/file-rule.md",
+      "resolved": "09-output/02-archive/02-heaven/05-fabrication/file-rule.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/L1_Backup_20260214_191620/L-1_Philosophy/Constraint/constraint-extended.md",
+      "line": 295,
+      "text": "ArchitectureRule.md",
+      "href": "../../../02-heaven/ArchitectureRule.md",
+      "resolved": "09-output/02-archive/02-heaven/ArchitectureRule.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/L1_Backup_20260214_191620/L-1_Philosophy/Constraint/constraint-extended.md",
+      "line": 306,
+      "text": "ModelRule.md",
+      "href": "../../../02-heaven/ModelRule.md",
+      "resolved": "09-output/02-archive/02-heaven/ModelRule.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/L1_Backup_20260214_191620/L-1_Philosophy/Constraint/constraint.md",
+      "line": 350,
+      "text": "constraint_extended.md",
+      "href": "./constraint_extended.md",
+      "resolved": "09-output/02-archive/L1_Backup_20260214_191620/L-1_Philosophy/Constraint/constraint_extended.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/Superseded/Pre-Hive_Notification/key--heart--harvested-20260211.md",
+      "line": 10,
+      "text": "Sage_介入_Key_Heart_20260211.md",
+      "href": "./Sage_介入_Key_Heart_20260211.md",
+      "resolved": "09-output/02-archive/Superseded/Pre-Hive_Notification/Sage_介入_Key_Heart_20260211.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/Superseded/Pre-Hive_Notification/key--heart--harvested-20260211.md",
+      "line": 32,
+      "text": "Vision v2.1",
+      "href": "../06-context/VISION_DigitalSpecies.md",
+      "resolved": "09-output/02-archive/Superseded/06-context/VISION_DigitalSpecies.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/Superseded/Pre-Hive_Notification/task-001--prototype--assigned.md",
+      "line": 11,
+      "text": "Sprint2_Broadcast",
+      "href": "../05-actors/Broadcast/Announcements/Sprint2_Execution_Phase_20260211.md",
+      "resolved": "09-output/02-archive/Superseded/05-actors/Broadcast/Announcements/Sprint2_Execution_Phase_20260211.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/20260211-arc--shared-brain--deep--analysis.md",
+      "line": 592,
+      "text": "Roles/*/PROFILE.md",
+      "href": "../05-actors/",
+      "resolved": "09-output/02-archive/05-actors",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/20260211-arc--shared-brain--deep--analysis.md",
+      "line": 593,
+      "text": "Tasks/Active_Sprint.md",
+      "href": "../05-actors/04-tasks/Active_Sprint.md",
+      "resolved": "09-output/02-archive/05-actors/04-tasks/Active_Sprint.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/20260211-arc--shared-brain--deep--analysis.md",
+      "line": 594,
+      "text": "Tools/init_brain.sh",
+      "href": "../10-support/02-tools/init_brain.sh",
+      "resolved": "09-output/02-archive/10-support/02-tools/init_brain.sh",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/20260211-ops--vision--blueprint--and--implementation--strategy.md",
+      "line": 859,
+      "text": "RPT-20260211-001: SharedBrain 深度分析报告",
+      "href": "./20260211_SharedBrain_深度分析报告.md",
+      "resolved": "09-output/02-archive/orphans/20260211_SharedBrain_深度分析报告.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/20260214-arc--ralph--scheduling--deep--analysis.md",
+      "line": 26,
+      "text": "Ralph Loop 调研",
+      "href": "09-output/01-reports/Research/20260214-res--ralph--loop.md",
+      "resolved": "09-output/02-archive/orphans/09-output/01-reports/Research/20260214-res--ralph--loop.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/_index_1771143380.md",
+      "line": 41,
+      "text": "genesis.md",
+      "href": "../../../01-philosophy/02-dimensions/04-dynamics/genesis.md",
+      "resolved": "01-philosophy/02-dimensions/04-dynamics/genesis.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/_index_1771143380.md",
+      "line": 42,
+      "text": "samsara.md",
+      "href": "../../../01-philosophy/02-dimensions/04-dynamics/samsara.md",
+      "resolved": "01-philosophy/02-dimensions/04-dynamics/samsara.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/_index_1771143380.md",
+      "line": 94,
+      "text": "genesis.md",
+      "href": "../../../01-philosophy/02-dimensions/04-dynamics/genesis.md",
+      "resolved": "01-philosophy/02-dimensions/04-dynamics/genesis.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/_index_1771143380.md",
+      "line": 95,
+      "text": "samsara.md",
+      "href": "../../../01-philosophy/02-dimensions/04-dynamics/samsara.md",
+      "resolved": "01-philosophy/02-dimensions/04-dynamics/samsara.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/boundary.md",
+      "line": 350,
+      "text": "extensions.md",
+      "href": "../../../01-philosophy/02-dimensions/03-constraint/extensions.md",
+      "resolved": "01-philosophy/02-dimensions/03-constraint/extensions.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/bulletin.md",
+      "line": 218,
+      "text": "rfc--architecture-evolution-plan--20260215.md",
+      "href": "../../09-output/02-archive/orphans/rfc--architecture-evolution-plan--20260215.md",
+      "resolved": "09-output/09-output/02-archive/orphans/rfc--architecture-evolution-plan--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/bulletin.md",
+      "line": 259,
+      "text": "rfc--architecture-evolution-plan--20260215.md",
+      "href": "../../09-output/02-archive/orphans/rfc--architecture-evolution-plan--20260215.md",
+      "resolved": "09-output/09-output/02-archive/orphans/rfc--architecture-evolution-plan--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/claude--self-review--20260215.md",
+      "line": 6,
+      "text": "rfc--unified-constraint-framework--20260215.md",
+      "href": "../../09-output/02-archive/orphans/rfc--unified-constraint-framework--20260215.md",
+      "resolved": "09-output/09-output/02-archive/orphans/rfc--unified-constraint-framework--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/claude--self-review--20260215_1771143483.md",
+      "line": 3,
+      "text": "rfc--architecture-evolution-plan--20260215.md",
+      "href": "../../../../../09-output/02-archive/orphans/../../09-output/02-archive/orphans/rfc--architecture-evolution-plan--20260215.md",
+      "resolved": "../../09-output/09-output/02-archive/orphans/rfc--architecture-evolution-plan--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/pai--self-review--20260215.md",
+      "line": 6,
+      "text": "rfc--layer-thinking-protocol-20260215.md",
+      "href": "../../../../../09-output/02-archive/orphans/../../09-output/02-archive/orphans/rfc--layer-thinking--20260215.md",
+      "resolved": "../../09-output/09-output/02-archive/orphans/rfc--layer-thinking--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/rfc--architecture-evolution-plan--20260215.md",
+      "line": 11,
+      "text": "Self-Review",
+      "href": "../../../06-context/01-rfc/active/reviews/architecture-evolution/claude--self-review--20260215.md",
+      "resolved": "06-context/01-rfc/active/reviews/architecture-evolution/claude--self-review--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/rfc--architecture-evolution-plan--20260215.md",
+      "line": 12,
+      "text": "GLM (Approve)",
+      "href": "../../../06-context/01-rfc/active/reviews/architecture-evolution/glm--review--20260215.md",
+      "resolved": "06-context/01-rfc/active/reviews/architecture-evolution/glm--review--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/rfc--architecture-evolution-plan--20260215.md",
+      "line": 13,
+      "text": "Antigravity (Approve with Conditions)",
+      "href": "../../reviews/architecture-evolution/antigravity--review--20260215.md",
+      "resolved": "09-output/reviews/architecture-evolution/antigravity--review--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/rfc--layer-thinking-protocol-20260215.md",
+      "line": 317,
+      "text": "APPROVE_WITH_CONDITIONS (2026-02-15)",
+      "href": "../../../06-context/01-rfc/active/reviews/layer-thinking/pai--self-review--20260215.md",
+      "resolved": "06-context/01-rfc/active/reviews/layer-thinking/pai--self-review--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/rfc--post-change-closure-protocol--20260215.md",
+      "line": 5,
+      "text": "Antigravity (Conditional Pass)",
+      "href": "../../../06-context/01-rfc/active/rfc--post-change-closure-protocol--antigravity--review--20260215.md",
+      "resolved": "06-context/01-rfc/active/rfc--post-change-closure-protocol--antigravity--review--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/rfc--post-change-closure-protocol--antigravity--review--20260215.md",
+      "line": 23,
+      "text": "rfc--post-change-closure-protocol--20260215.md",
+      "href": "../../../09-output/02-archive/orphans/../../09-output/02-archive/orphans/rfc--post-change-closure-protocol--20260215.md",
+      "resolved": "09-output/09-output/02-archive/orphans/rfc--post-change-closure-protocol--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/rfc--post-change-closure-protocol--claude--review--20260215.md",
+      "line": 3,
+      "text": "rfc--post-change-closure-protocol--20260215.md",
+      "href": "../../09-output/02-archive/orphans/rfc--post-change-closure-protocol--20260215.md",
+      "resolved": "09-output/09-output/02-archive/orphans/rfc--post-change-closure-protocol--20260215.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/sprint--report.md",
+      "line": 92,
+      "text": "Integration-Test-Report.md",
+      "href": "./Integration-Test-Report.md",
+      "resolved": "09-output/02-archive/orphans/Integration-Test-Report.md",
+      "sealed": false
+    },
+    {
+      "source": "09-output/02-archive/orphans/trae--review--20260215.md",
+      "line": 67,
+      "text": "rfc--governance-sync--20260215.md",
+      "href": "../../09-output/02-archive/orphans/rfc--governance-sync--20260215.md",
+      "resolved": "09-output/09-output/02-archive/orphans/rfc--governance-sync--20260215.md",
+      "sealed": false
+    }
+  ],
+  "orphan_files": [
+    "00-origin/02-architecture/trinity-kernel.md",
+    "01-philosophy/02-dimensions/03-constraint/_index.md",
+    "01-philosophy/02-dimensions/04-dynamics/_index.md",
+    "04-governance/01-constitution/governance-index.md",
+    "04-governance/02-standards/memory-management.md",
+    "04-governance/02-standards/meta-dictionary.md",
+    "04-governance/02-standards/protocol-t-standard.md",
+    "04-governance/02-standards/retrospective.md",
+    "04-governance/02-standards/system-layering.md",
+    "04-governance/03-protocols/protocol-p-proxy.md",
+    "04-governance/03-protocols/worker-allocation-strategy.md",
+    "05-actors/01-board/builder/profile.md",
+    "05-actors/01-board/devil/profile.md",
+    "05-actors/01-board/keeper/profile.md",
+    "05-actors/01-board/sage/profile.md",
+    "05-actors/02-executives/avatar/profile.md",
+    "05-actors/02-executives/cto/profile.md",
+    "05-actors/02-executives/gm/profile.md",
+    "05-actors/03-workers/@worker-antigravity.md",
+    "05-actors/03-workers/@worker-claude.md",
+    "05-actors/03-workers/@worker-code-buddy.md",
+    "05-actors/03-workers/@worker-codex.md",
+    "05-actors/03-workers/@worker-copilot.md",
+    "05-actors/03-workers/@worker-crush.md",
+    "05-actors/03-workers/@worker-cursor.md",
+    "05-actors/03-workers/@worker-deep-seek.md",
+    "05-actors/03-workers/@worker-droid.md",
+    "05-actors/03-workers/@worker-gemini-cli.md",
+    "05-actors/03-workers/@worker-generic.md",
+    "05-actors/03-workers/@worker-glm.md",
+    "05-actors/03-workers/@worker-kimi.md",
+    "05-actors/03-workers/@worker-kiro.md",
+    "05-actors/03-workers/@worker-open-code.md",
+    "05-actors/03-workers/@worker-qwen.md",
+    "05-actors/03-workers/@worker-trae-cn.md",
+    "05-actors/03-workers/@worker-trae.md",
+    "05-actors/03-workers/@worker-vs-code.md",
+    "05-actors/03-workers/@worker-web-storm.md",
+    "05-actors/04-tasks/deferred-todo.md",
+    "05-actors/04-tasks/v2--interrupt-system--task-plan.md",
+    "06-context/01-rfc/active/RFC_Pack_Genesis_v2/Module_B_Mind/rfc--cortex-bridge-protocol--20260215.md",
+    "06-context/01-rfc/active/RFC_Pack_Genesis_v2/Module_D_Pulse/rfc--module-d-the-pulse--20260215.md",
+    "06-context/01-rfc/active/RFC_Pack_Genesis_v2/Module_E_Immune/rfc--module-e-immune-system--20260215.md",
+    "06-context/01-rfc/active/RFC_Pack_Genesis_v2/Module_F_Evolution/rfc--module-f-evolution-engine--20260215.md",
+    "06-context/01-rfc/active/RFC_Pack_Genesis_v2/Module_F_Evolution/rfc--theoretical-iteration-20260215.md",
+    "06-context/01-rfc/active/proposals/prop--system-hygiene-seq-fixes--20260215.md",
+    "06-context/01-rfc/active/rfc--constraint-engine-v1-20260215.md",
+    "06-context/01-rfc/active/rfc--file-protection-system--20260215.md",
+    "06-context/01-rfc/active/rfc--governance-sync--20260215.md",
+    "06-context/01-rfc/active/rfc--integration-cognition--20260215.md",
+    "06-context/01-rfc/active/rfc--integration-execution--20260215.md",
+    "06-context/01-rfc/active/rfc--integration-governance--20260215.md",
+    "06-context/01-rfc/active/rfc--layer-promotion--20260215.md",
+    "06-context/01-rfc/active/rfc--layer-thinking-protocol-20260215.md",
+    "06-context/01-rfc/active/rfc--phase-1-issue-remediation--20260215.md",
+    "06-context/01-rfc/active/rfc--post-change-closure-protocol--20260215.md",
+    "06-context/01-rfc/active/rfc--synapse-v2--20260215.md",
+    "06-context/01-rfc/active/rfc--trinity-kernel--20260215.md",
+    "06-context/01-rfc/active/rfc--unified-constraint-framework--20260215.md",
+    "06-context/01-rfc/active/rfc--unified-metadata-standard--20260215.md",
+    "06-context/02-projects/active/project-genesis-phase2-execution-plan.md",
+    "06-context/02-projects/active/project-genesis-phase2-plan.md",
+    "06-context/02-projects/active/project-genesis-phase2.md",
+    "07-memory/01-feedback/g-7--hive-rfc-check--worker--codex--20260215.md",
+    "07-memory/01-feedback/restoration--worker-antigravity--20260215.md",
+    "07-memory/01-feedback/retro--g7-hive-rfc-check--worker-codex--20260215.md",
+    "07-memory/01-feedback/retro--phase1-final--worker-claude--20260215.md",
+    "07-memory/01-feedback/retro--phase1-final--worker-glm--20260215.md",
+    "07-memory/01-feedback/retro--phase1-final--worker-opencode--20260215.md",
+    "07-memory/01-feedback/retrospective--trinity-kernel--phase-0-c--20260215.md",
+    "07-memory/02-knowledge/retro-issue-resolution-status.md",
+    "07-memory/02-knowledge/sharedbrain-knowledge-system.md",
+    "07-memory/03-learnings/phase1-patterns.md",
+    "07-memory/03-learnings/rfc--review--multi-model--pattern-20260212.md",
+    "08-infrastructure/01-hive/Inbox/worker--antigravity.md",
+    "08-infrastructure/01-hive/bulletin.md",
+    "08-infrastructure/02-systems/obsidian-gateway.md",
+    "08-infrastructure/03-core/Security/readme-cn.md",
+    "09-output/01-reports/20260215-agent-toolkit-analysis.md",
+    "09-output/01-reports/20260215-genesis-cortex-integration-guide.md",
+    "09-output/01-reports/20260215-phase1-final-retrospective.md",
+    "09-output/01-reports/20260215-project-genesis-comprehensive-report.md",
+    "09-output/01-reports/20260215-task-recovery-validation.md",
+    "09-output/01-reports/20260215-workflow-hub-analysis.md"
+  ],
+  "mode": "dry_run",
+  "fix_actions": [],
+  "archive_actions": []
+}

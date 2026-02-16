@@ -6,10 +6,25 @@ Authority: 03-vision/INDEX.md
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
 
 # 03 VISION LAYER (愿景层)
 
+
+---
+
+## 0. 形式化摘要 ≝
+
+```
+VisionLayer ≝ {Mission, Strategy, Roadmap}
+∀v ∈ VisionLayer: aligned(v, L0) ∧ actionable(v)
+```
 
 ---
 
@@ -32,13 +47,13 @@ Constraint: STRICT
 
 ## WHERE TO LOOK
 
-| 任务 | 位置 | 说明 |
-|:---|:---|:---|
-| **查使命** | 01-mission/mission-statement.md | 核心存在意义 |
-| **查愿景** | 01-mission/vision-statement.md | 终极目标 |
-| **查方向** | 01-mission/strategic-direction.md | 发展指引 |
-| **查战略** | 02-strategy/core-strategy.md | 实现路径 |
-| **查路线** | 03-roadmap/master-roadmap.md | 时间规划 |
+| 任务       | 位置                              | 说明         |
+| :--------- | :-------------------------------- | :----------- |
+| **查使命** | 01-mission/mission-statement.md   | 核心存在意义 |
+| **查愿景** | 01-mission/vision-statement.md    | 终极目标     |
+| **查方向** | 01-mission/strategic-direction.md | 发展指引     |
+| **查战略** | 02-strategy/core-strategy.md      | 实现路径     |
+| **查路线** | 03-roadmap/master-roadmap.md      | 时间规划     |
 
 ---
 

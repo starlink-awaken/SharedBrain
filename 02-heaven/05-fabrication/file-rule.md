@@ -40,8 +40,32 @@ FileRule : Rule ⊂ Constraint
 
 ## 1. 命名公理 (Naming Axioms) ⛔
 
+```yaml rule
+id: R1
+name: Naming Convention
+level: ERROR
+scope: "**/*"
+ignore: 
+  - "README.md"
+  - "LICENSE"
+  - "Makefile"
+  - "CLAUDE.md"
+  - "AGENTS.md"
+  - "SOUL.md"
+  - "METAX.md"
+  - "INDEX.md"
+  - "_index.md"
+  - "*.py"
+  - "*.plist"
+  - ".spec-workflow/**/*"
+constraint:
+  type: regex
+  pattern: "^[@a-z0-9-]+$"
+message: "Files must be kebab-case (lowercase, numbers, hyphens, @ for roles)."
+```
+
 ### 1.1 核心风格 (Kebab-Case)
-文件名必须全小写，使用短横线 `-` 分隔。严禁使用空格、下画线（Index 除外）或中文字符。
+文件名必须全小写，使用短横线 `-` 分隔。严禁使用空格、下画线（Index 除外）或中文字符。允许使用 `@` 前缀标识角色文件。
 
 ### 1.2 语义双横线 (Semantic Double-Hyphen)
 用于标识动态实例（L3/L4）。
@@ -51,12 +75,38 @@ FileRule : Rule ⊂ Constraint
 
 ## 2. 结构公理 (Structure Axioms) 🔴
 
+```yaml rule
+id: R2
+name: Triple-Layer Loading
+level: WARNING
+scope: "**/*.md"
+ignore:
+  - ".spec-workflow/**/*"
+constraint:
+  type: content_regex
+  pattern: "## 0. 形式化摘要 ≝"
+message: "Formal documents must include a 'Formal Summary' section."
+```
+
 强制执行 **三层加载协议 (Triple-Layer Loading Protocol)**：
 1.  **Layer 0**: 形式化摘要（必须包含符号 `≝ ∀ ∃ □ ◇`）。
 2.  **Layer 1**: 形式化接口（必须定义 `⊣ ⊢ ⊕ ⟲`）。
 3.  **Layer 2**: 自然语言说明（人类可读描述）。
 
 ## 3. 层级一致性公理 (Hierarchical Consistency) ⛔
+
+```yaml rule
+id: R3
+name: Hierarchy Check
+level: ERROR
+scope: "**/*"
+ignore:
+  - ".spec-workflow/**/*"
+constraint:
+  type: custom
+  function: check_hierarchy
+message: "File must reside in a valid Ten-Pillar directory."
+```
 
 文件目录编号必须与逻辑层级严格对齐：
 
@@ -72,6 +122,17 @@ FileRule : Rule ⊂ Constraint
 | **09, 10** | **L4 Output/Support**| Ring 3 | 工具脚本、模板、归档产出 |
 
 ## 4. 元数据强制性 (Metadata Enforcement) 🔴
+
+```yaml rule
+id: R4
+name: Metadata Check
+level: ERROR
+scope: "**/*.md"
+constraint:
+  type: frontmatter
+  required: ["Type", "Status", "Owner"]
+message: "Markdown files must have valid YAML frontmatter with Type, Status, and Owner."
+```
 
 所有正式文档必须包含完整的 YAML Frontmatter，且 `Owner` 必须指向有效角色。缺失元数据的文件将触发 `governance_check.py` 的 P0 级严重警报。
 

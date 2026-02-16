@@ -6,7 +6,15 @@ Authority: 01-philosophy/INDEX.md
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Boundary ≝ { ... }
+```
+
+
 
 # 约束论 (Constraint)
 

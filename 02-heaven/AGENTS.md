@@ -6,7 +6,13 @@ Authority: 02-heaven/INDEX.md
 Created: 2026-02-15
 Layer: L0
 Constraint: MANDATORY
+Type: Knowledge
 ---
+
+
+
+---
+
 
 # L0 HEAVEN LAYER (天道层)
 
@@ -35,24 +41,24 @@ L0 天道层是 SharedBrain 的逻辑内核，定义了系统存在的公理、�
 
 ## WHERE TO LOOK
 
-| 任务 | 位置 | 说明 |
-|:---|:---|:---|
-| **查最高公理** | 01-being/prime-axiom.md | 系统存在的终极起点 |
-| **查物理约束** | 03-constraint/meta-rules.md | R-资源, T-时间, I-中断 |
-| **查行为底线** | 03-constraint/ethics-law.md | 伦理红线与法律惩罚 |
-| **查组织规则** | 03-constraint/governance-law.md | 权力分立与正当程序 |
-| **查系统三观** | 02-cognition/worldview.md | 世界观/人生观/价值观 |
-| **查生命周期** | 04-dynamics/ | 孵化、演化与轮回机制 |
+| 任务           | 位置                            | 说明                   |
+| :------------- | :------------------------------ | :--------------------- |
+| **查最高公理** | 01-being/prime-axiom.md         | 系统存在的终极起点     |
+| **查物理约束** | 03-constraint/meta-rules.md     | R-资源, T-时间, I-中断 |
+| **查行为底线** | 03-constraint/ethics-law.md     | 伦理红线与法律惩罚     |
+| **查组织规则** | 03-constraint/governance-law.md | 权力分立与正当程序     |
+| **查系统三观** | 02-cognition/worldview.md       | 世界观/人生观/价值观   |
+| **查生命周期** | 04-dynamics/                    | 孵化、演化与轮回机制   |
 
 ---
 
 ## ANTI-PATTERNS (⚫ FORBIDDEN)
 
-| 禁止行为 | 原因 | 例外 |
-|:---|:---|:---|
-| **修改 L0 任何文件** | SEALED - 天道层不可变 | @Prime God Mode (INT-0) |
-| **绕过元规则执行** | 元规则优先级最高 | 无例外 |
-| **无据解释规则** | 规则解释需遵循 L-1 逻辑 | 仅允许 @Prime 终裁 |
+| 禁止行为             | 原因                    | 例外                    |
+| :------------------- | :---------------------- | :---------------------- |
+| **修改 L0 任何文件** | SEALED - 天道层不可变   | @Prime God Mode (INT-0) |
+| **绕过元规则执行**   | 元规则优先级最高        | 无例外                  |
+| **无据解释规则**     | 规则解释需遵循 L-1 逻辑 | 仅允许 @Prime 终裁      |
 
 ---
 

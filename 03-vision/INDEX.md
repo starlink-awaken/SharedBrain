@@ -2,11 +2,17 @@
 Status: ACTIVE
 Version: 1.0
 Created: 2026-02-15
-Owner: @Worker-Antigravity
+Owner: '@Worker-Antigravity'
 Authority: 03-vision/INDEX.md
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
 
 # 🎯 L1 愿景层索引 (L1 Vision Index)
 
@@ -16,7 +22,7 @@ Version: 4.0 (Ten-Pillar Compliant)
 Created: 2026-02-14
 Updated: 2026-02-15
 Author: @Worker-Antigravity
-Owner: @Prime + @Avatar
+Owner: "@Prime + @Avatar"
 Authority: L0 Heaven Axioms v4.0
 Layer: L1 愿景层 (Vision Layer)
 Constraint: 🟠 STRICT
@@ -42,13 +48,13 @@ L1_Vision : Layer ⊂ Will
 
 L1 将 L0 的静态公理转化为动态的系统意图：
 
-| L-1 支柱/维度 | L1 组件 | 物理路径 | 核心目标 |
-|:---|:---|:---|:---|
-| **Being (本体)** | Mission | `01-mission/mission-statement.md` | 声明"我们为何存在" |
-| **Cognition (认知)**| Direction | `01-mission/strategic-direction.md` | 决定"我们如何看世界" |
-| **Will (意志)** | Vision | `01-mission/vision-statement.md` | 描绘"我们要去哪里" |
-| **Dynamics (演化)** | Strategy | `02-strategy/core-strategy.md` | 规划"我们如何到达" |
-| **Fabrication (构建)**| Roadmap | `03-roadmap/master-roadmap.md` | 拆解"我们要产出什么" |
+| L-1 支柱/维度          | L1 组件   | 物理路径                            | 核心目标             |
+| :--------------------- | :-------- | :---------------------------------- | :------------------- |
+| **Being (本体)**       | Mission   | `01-mission/mission-statement.md`   | 声明"我们为何存在"   |
+| **Cognition (认知)**   | Direction | `01-mission/strategic-direction.md` | 决定"我们如何看世界" |
+| **Will (意志)**        | Vision    | `01-mission/vision-statement.md`    | 描绘"我们要去哪里"   |
+| **Dynamics (演化)**    | Strategy  | `02-strategy/core-strategy.md`      | 规划"我们如何到达"   |
+| **Fabrication (构建)** | Roadmap   | `03-roadmap/master-roadmap.md`      | 拆解"我们要产出什么" |
 
 ## 2. 形式化接口 (Layer 1 Interface)
 
@@ -58,11 +64,11 @@ L1 将 L0 的静态公理转化为动态的系统意图：
 *   **M-3 (Co-Evolution)**: 衡量系统与用户共同进化的速率。
 
 ### 2.2 战略约束矩阵 (Strategic Constraints)
-| 维度 | 基准 | 行为准则 |
-|:---|:---|:---|
-| **Resource** | 80% Buffer | 预留 20% 算力用于 L-1 深度推演 |
-| **Time** | 24h Cycles | 反馈周期不超过 24 小时人类物理时间 |
-| **Ethics** | Zero Harm | 严禁任何违反 L0 Ethics-Law 的愿景设计 |
+| 维度         | 基准       | 行为准则                              |
+| :----------- | :--------- | :------------------------------------ |
+| **Resource** | 80% Buffer | 预留 20% 算力用于 L-1 深度推演        |
+| **Time**     | 24h Cycles | 反馈周期不超过 24 小时人类物理时间    |
+| **Ethics**   | Zero Harm  | 严禁任何违反 L0 Ethics-Law 的愿景设计 |
 
 ## 3. 愿景演化机制 (Evolution Mechanism)
 

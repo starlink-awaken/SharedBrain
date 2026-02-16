@@ -7,7 +7,15 @@ Updated: '2026-02-15'
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Contributing ≝ { ... }
+```
+
+
 
 # 🤝 贡献指南 (CONTRIBUTING)
 

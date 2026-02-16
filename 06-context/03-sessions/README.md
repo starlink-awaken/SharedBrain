@@ -3,16 +3,33 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
-Worker: '[@Worker-Name]'
-Project: '[Link to Project] (Optional)'
-Protocol-T: '[Tier-1 | Tier-2 | Tier-3]'
-Start: '*   Worker 初始化 Session。'
-Execution: '*   执行任务，遵循 Protocol-T。'
-End: '*   总结产出。'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+End: "*   \u603B\u7ED3\u4EA7\u51FA\u3002"
+Execution: "*   \u6267\u884C\u4EFB\u52A1\uFF0C\u9075\u5FAA Protocol-T\u3002"
+Project: '[Link to Project] (Optional)'
+Protocol-T: '[Tier-1 | Tier-2 | Tier-3]'
+Start: "*   Worker \u521D\u59CB\u5316 Session\u3002"
+Worker: '[@Worker-Name]'
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📝 Sessions — L3 会话上下文 (Session Context)
 

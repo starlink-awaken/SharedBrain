@@ -6,7 +6,23 @@ Authority: 01-philosophy/INDEX.md
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+PhilosophyDoc ≝ {Principles, Dimensions, Relations}
+∀x ∈ PhilosophyDoc: consistent(x) ∧ derivable(x)
+```
+
+---
+
 
 # MOF 四层架构映射
 
@@ -19,8 +35,8 @@ Constraint: STRICT
 >
 > 本文件定义了 SharedBrain 的 MOF 四层架构映射，是理解层次结构的基础。
 
-| 约束类型 | 说明 |
-|:---|:---|
+| 约束类型    | 说明                       |
+| :---------- | :------------------------- |
 | 🔴 MANDATORY | 本文件所有内容必须严格遵守 |
 
 ---
@@ -91,12 +107,12 @@ Constraint: STRICT
 
 ### 1.2 层次关系定义
 
-| 层次 | 名称 | 抽象级别 | 描述 | 示例 |
-|:---|:---|:---|:---|:---|
-| M3 | 元元模型层 | 最高 | 哲学维度抽象 | Being、Dynamics、Cognition 等 12 个维度 |
-| M2 | 元模型层 | 高 | 领域框架 | 生命域、智能域、社会域框架 |
-| M1 | 模型层 | 中 | 概念模型 | 角色模型、任务模型、记忆模型 |
-| M0 | 实例层 | 低 | 具体实例 | @Builder 角色、某个具体任务 |
+| 层次 | 名称       | 抽象级别 | 描述         | 示例                                    |
+| :--- | :--------- | :------- | :----------- | :-------------------------------------- |
+| M3   | 元元模型层 | 最高     | 哲学维度抽象 | Being、Dynamics、Cognition 等 12 个维度 |
+| M2   | 元模型层   | 高       | 领域框架     | 生命域、智能域、社会域框架              |
+| M1   | 模型层     | 中       | 概念模型     | 角色模型、任务模型、记忆模型            |
+| M0   | 实例层     | 低       | 具体实例     | @Builder 角色、某个具体任务             |
 
 ---
 
@@ -106,25 +122,25 @@ Constraint: STRICT
 
 **基础维度**（其他维度依赖它们）：
 
-| 维度 | 符号 | 依赖方 | 核心概念 |
-|:---|:---|:---|:---|
-| 本体论 | `Being` | 所有维度 | 实体、关系、属性 |
+| 维度   | 符号        | 依赖方              | 核心概念         |
+| :----- | :---------- | :------------------ | :--------------- |
+| 本体论 | `Being`     | 所有维度            | 实体、关系、属性 |
 | 认知论 | `Cognition` | Mnemosyne、Semiosis | 已知/未知/不可知 |
 
 **衍生维度**（依赖其他维度）：
 
-| 维度 | 依赖 | 核心概念 |
-|:---|:---|:---|
-| 演化论 | Being | 生成律、变异律、熵增律 |
-| 记忆论 | Cognition | M0/M1/M2/M3 |
-| 语言论 | Cognition | 术语、语义、语法 |
-| 时空论 | Being | 系统时钟、人类时钟 |
-| 生成论 | Being | 能量聚合、形态显现 |
-| 轮回论 | Genesis | 孵化、成长、退役 |
-| 约束论 | Being | 边界、规则、惩罚 |
-| 伦理论 | Constraint | 价值观、原则、责任 |
-| 意志论 | Cognition | 意图、决策、坚持 |
-| 构建论 | Will | 概念、设计、执行 |
+| 维度   | 依赖       | 核心概念               |
+| :----- | :--------- | :--------------------- |
+| 演化论 | Being      | 生成律、变异律、熵增律 |
+| 记忆论 | Cognition  | M0/M1/M2/M3            |
+| 语言论 | Cognition  | 术语、语义、语法       |
+| 时空论 | Being      | 系统时钟、人类时钟     |
+| 生成论 | Being      | 能量聚合、形态显现     |
+| 轮回论 | Genesis    | 孵化、成长、退役       |
+| 约束论 | Being      | 边界、规则、惩罚       |
+| 伦理论 | Constraint | 价值观、原则、责任     |
+| 意志论 | Cognition  | 意图、决策、坚持       |
+| 构建论 | Will       | 概念、设计、执行       |
 
 ### 2.2 维度形式化表示
 
@@ -155,11 +171,11 @@ M2 = 生命域 ∪ 智能域 ∪ 社会域
 
 ### 3.2 生命域框架
 
-| 组件 | 对应维度 | 描述 |
-|:---|:---|:---|
-| Genesis | 生成论 | 能量聚合、形态显现 |
-| Samsara | 轮回论 | 孵化、成长、退役循环 |
-| Mnemosyne | 记忆论 | 生命周期的记忆存储 |
+| 组件      | 对应维度 | 描述                 |
+| :-------- | :------- | :------------------- |
+| Genesis   | 生成论   | 能量聚合、形态显现   |
+| Samsara   | 轮回论   | 孵化、成长、退役循环 |
+| Mnemosyne | 记忆论   | 生命周期的记忆存储   |
 
 **生命域 M2 模型示例**：
 
@@ -175,11 +191,11 @@ LifeDomain ::=
 
 ### 3.3 智能域框架
 
-| 组件 | 对应维度 | 描述 |
-|:---|:---|:---|
-| Cognition | 认知论 | 已知/未知/不可知 |
-| Will | 意志论 | 意图、决策、坚持 |
-| Semiosis | 语言论 | 术语、语义、语法 |
+| 组件      | 对应维度 | 描述             |
+| :-------- | :------- | :--------------- |
+| Cognition | 认知论   | 已知/未知/不可知 |
+| Will      | 意志论   | 意图、决策、坚持 |
+| Semiosis  | 语言论   | 术语、语义、语法 |
 
 **智能域 M2 模型示例**：
 
@@ -194,11 +210,11 @@ IntelligenceDomain ::=
 
 ### 3.4 社会域框架
 
-| 组件 | 对应维度 | 描述 |
-|:---|:---|:---|
-| Ethics | 伦理论 | 价值观、原则、责任 |
-| Constraint | 约束论 | 边界、规则、惩罚 |
-| Fabrication | 构建论 | 概念、设计、执行、验证 |
+| 组件        | 对应维度 | 描述                   |
+| :---------- | :------- | :--------------------- |
+| Ethics      | 伦理论   | 价值观、原则、责任     |
+| Constraint  | 约束论   | 边界、规则、惩罚       |
+| Fabrication | 构建论   | 概念、设计、执行、验证 |
 
 **社会域 M2 模型示例**：
 
@@ -312,12 +328,12 @@ InteractionModel ::=
 
 ### 5.1 实例类型
 
-| M1 模型 | M0 实例示例 | 存储位置 |
-|:---|:---|:---|
-| RoleModel | @Builder、@Devil、@Avatar | L0/Agents/ |
-| TaskModel | 具体的需求、代码提交 | L0/Tasks/ |
-| MemoryModel | M0-M3 级记忆 | Memories/ |
-| InteractionModel | 对话记录、事件日志 | Sessions/ |
+| M1 模型          | M0 实例示例               | 存储位置   |
+| :--------------- | :------------------------ | :--------- |
+| RoleModel        | @Builder、@Devil、@Avatar | L0/Agents/ |
+| TaskModel        | 具体的需求、代码提交      | L0/Tasks/  |
+| MemoryModel      | M0-M3 级记忆              | Memories/  |
+| InteractionModel | 对话记录、事件日志        | Sessions/  |
 
 ### 5.2 实例化规则
 
@@ -403,20 +419,20 @@ trace(instance) → origin
 
 ### 7.1 维度跨层分布矩阵
 
-| 维度 | M3 | M2 | M1 | M0 |
-|:---|:---:|:---:|:---:|:---:|
-| Being | ★ | 生命域 | 角色模型 | @角色实例 |
-| Dynamics | ★ | 跨域 | 状态机 | 状态实例 |
-| Cognition | ★ | 智能域 | 知识模型 | 认知实例 |
-| Mnemosyne | ★ | 生命域 | 记忆模型 | 记忆实例 |
-| Semiosis | ★ | 智能域 | 术语库 | 术语实例 |
-| Chronotope | ★ | 跨域 | 时间模型 | 时间戳 |
-| Genesis | ★ | 生命域 | 生命周期 | 孵化记录 |
-| Samsara | ★ | 生命域 | 轮回模型 | 退役记录 |
-| Constraint | ★ | 社会域 | 规则库 | 规则实例 |
-| Ethics | ★ | 社会域 | 价值观 | 原则实例 |
-| Will | ★ | 智能域 | 决策模型 | 决策实例 |
-| Fabrication | ★ | 社会域 | 构建模型 | 任务实例 |
+| 维度        |  M3   |   M2   |    M1    |    M0     |
+| :---------- | :---: | :----: | :------: | :-------: |
+| Being       |   ★   | 生命域 | 角色模型 | @角色实例 |
+| Dynamics    |   ★   |  跨域  |  状态机  | 状态实例  |
+| Cognition   |   ★   | 智能域 | 知识模型 | 认知实例  |
+| Mnemosyne   |   ★   | 生命域 | 记忆模型 | 记忆实例  |
+| Semiosis    |   ★   | 智能域 |  术语库  | 术语实例  |
+| Chronotope  |   ★   |  跨域  | 时间模型 |  时间戳   |
+| Genesis     |   ★   | 生命域 | 生命周期 | 孵化记录  |
+| Samsara     |   ★   | 生命域 | 轮回模型 | 退役记录  |
+| Constraint  |   ★   | 社会域 |  规则库  | 规则实例  |
+| Ethics      |   ★   | 社会域 |  价值观  | 原则实例  |
+| Will        |   ★   | 智能域 | 决策模型 | 决策实例  |
+| Fabrication |   ★   | 社会域 | 构建模型 | 任务实例  |
 
 ### 7.2 核心映射关系
 
@@ -451,35 +467,35 @@ Mnemosyne:
 
 ### 8.1 L0 文件映射
 
-| L0 文件 | MOF 层次 | 对应维度 | 描述 |
-|:---|:---|:---|:---|
-| L0/Cosmology.md | M2 | Being | 三界（神界/世界/凡间） |
-| L0/Terminology.md | M1/M2 | Semiosis | 术语体系 |
-| L0/META_RULES.md | M2 | Constraint | 元规则 |
-| L0/EthicsLaw.md | M2 | Ethics | 伦理法律 |
-| L0/GovernanceLaw.md | M2 | Constraint + Ethics | 治理法律 |
-| L0/PRIME_AXIOM.md | M3 | Will | 上帝模式 |
-| L0/GenePool.md | M2 | Genesis | 基因池 |
-| L0/Incubator.md | M2 | Genesis + Samsara | 孵化器 |
-| L0/SamsaraPool.md | M2 | Samsara | 轮回池 |
-| L0/Worldview.md | M2 | 多个维度 | 世界观 |
+| L0 文件             | MOF 层次 | 对应维度            | 描述                   |
+| :------------------ | :------- | :------------------ | :--------------------- |
+| L0/Cosmology.md     | M2       | Being               | 三界（神界/世界/凡间） |
+| L0/Terminology.md   | M1/M2    | Semiosis            | 术语体系               |
+| L0/META_RULES.md    | M2       | Constraint          | 元规则                 |
+| L0/EthicsLaw.md     | M2       | Ethics              | 伦理法律               |
+| L0/GovernanceLaw.md | M2       | Constraint + Ethics | 治理法律               |
+| L0/PRIME_AXIOM.md   | M3       | Will                | 上帝模式               |
+| L0/GenePool.md      | M2       | Genesis             | 基因池                 |
+| L0/Incubator.md     | M2       | Genesis + Samsara   | 孵化器                 |
+| L0/SamsaraPool.md   | M2       | Samsara             | 轮回池                 |
+| L0/Worldview.md     | M2       | 多个维度            | 世界观                 |
 
 ### 8.2 维度文件映射
 
-| 维度文件 | MOF 层次 | 描述 |
-|:---|:---|:---|
-| Being/ontology.md | M3 | 本体论 |
-| Being/dynamics.md | M3 | 演化论 |
-| Cognition/cognition.md | M3 | 认知论 |
-| Cognition/mnemosyne.md | M3 | 记忆论 |
-| Cognition/semiosis.md | M3 | 语言论 |
-| Cognition/chronotope.md | M3 | 时空论 |
-| Evolution/samsara.md | M3 | 轮回论 |
-| Evolution/genesis.md | M3 | 生成论 |
-| Constraint/constraint.md | M3 | 约束论 |
-| Constraint/ethics.md | M3 | 伦理论 |
-| Constraint/will.md | M3 | 意志论 |
-| Constraint/fabrication.md | M3 | 构建论 |
+| 维度文件                  | MOF 层次 | 描述   |
+| :------------------------ | :------- | :----- |
+| Being/ontology.md         | M3       | 本体论 |
+| Being/dynamics.md         | M3       | 演化论 |
+| Cognition/cognition.md    | M3       | 认知论 |
+| Cognition/mnemosyne.md    | M3       | 记忆论 |
+| Cognition/semiosis.md     | M3       | 语言论 |
+| Cognition/chronotope.md   | M3       | 时空论 |
+| Evolution/samsara.md      | M3       | 轮回论 |
+| Evolution/genesis.md      | M3       | 生成论 |
+| Constraint/constraint.md  | M3       | 约束论 |
+| Constraint/ethics.md      | M3       | 伦理论 |
+| Constraint/will.md        | M3       | 意志论 |
+| Constraint/fabrication.md | M3       | 构建论 |
 
 ---
 
@@ -541,13 +557,13 @@ M3 ≍ M2 ≍ M1 ≍ M0: 双向同步保持一致性
 
 ### 10.3 L-1 与 L0 的关系映射
 
-| L-1 元素 | L0 实现 | 关系 | MOF 层次 |
-|:---|:---|:---|:---|
-| Being | Cosmology | ⊢ 衍化 | M3 → M2 |
-| Constraint | META_RULES | ⊢ 衍化 | M3 → M2 |
-| 维度变更 | L0 文件 | ↝ 触发 | M3 → M0 |
-| L0 实践 | L0 文件 | ⤺ 反馈 | M0 → M3 |
-| 跨层一致性 | 约束检查 | ≍ 同步 | 全层次 |
+| L-1 元素   | L0 实现    | 关系   | MOF 层次 |
+| :--------- | :--------- | :----- | :------- |
+| Being      | Cosmology  | ⊢ 衍化 | M3 → M2  |
+| Constraint | META_RULES | ⊢ 衍化 | M3 → M2  |
+| 维度变更   | L0 文件    | ↝ 触发 | M3 → M0  |
+| L0 实践    | L0 文件    | ⤺ 反馈 | M0 → M3  |
+| 跨层一致性 | 约束检查   | ≍ 同步 | 全层次   |
 
 ### 10.4 扩散机制核心原则
 
@@ -560,14 +576,14 @@ M3 ≍ M2 ≍ M1 ≍ M0: 双向同步保持一致性
 
 ## 11. 元数据
 
-| 字段 | 值 |
-|:---|:---|
-| Status | ACTIVE |
-| Version | 2.1 |
-| Created | 2026-02-14 |
-| Layer | L0 天道层 — 哲学元元模型 |
-| Dependencies | _primitives.md, _relations.md |
-| Related Files | L0_Philosophy/_index.md |
+| 字段          | 值                            |
+| :------------ | :---------------------------- |
+| Status        | ACTIVE                        |
+| Version       | 2.1                           |
+| Created       | 2026-02-14                    |
+| Layer         | L0 天道层 — 哲学元元模型      |
+| Dependencies  | _primitives.md, _relations.md |
+| Related Files | L0_Philosophy/_index.md       |
 
 ---
 

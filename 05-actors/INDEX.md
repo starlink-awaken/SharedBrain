@@ -4,10 +4,17 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
 Updated: '2026-02-14'
-Created: 2026-02-15
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Index ≝ { ... }
+```
+
 
 # 🎯 L3 角色层索引 (L3 Actors Index)
 

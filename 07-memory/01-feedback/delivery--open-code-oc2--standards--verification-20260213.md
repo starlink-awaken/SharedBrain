@@ -1,30 +1,29 @@
 ---
 Status: ACTIVE
 Version: 1.0
-Owner: @Avatar
-Authority: 04-governance/INDEX.md
-SoulInterface: "任务生命周期三阶段是什么？上下文优先级 P0-P5 分别是什么？"
-SystemLayering: "当前 Ring1 版本号是多少？LEVEL-1 重载触发条件是什么？"
-SessionContinuity: "Phase 0-4 的五个阶段分别是什么？Phase 2 的目标是什么？"
-GovernanceOps: "七项必答的前三项是什么？V-3 违规的定义是什么？"
-MemoryManagement: "M0、M1、M2、M3 分别是什么？知识如何上行？"
-Meta_Dictionary: "Ring 和 Layer 的区别？Phase 和 Stage 的区别？"
-DocumentStandard: "何时需要查阅？Frontmatter 必须包含哪些字段？"
-Retrospective: "何时强制触发复盘？四阶段流程是什么？"
-type: DELIVERY
-task_id: OC-2
-task_title: 重新定义标准验证率指标
-author: @Worker-OpenCode
-date: 2026-02-13
-sprint: Phase 0-B
-priority: P1
-estimated_effort: 2h
-actual_effort: 1.5h
-status: COMPLETED
-related_tasks: ['OC-1', 'OC-3', 'OC-4']
-related_files: ['Standards/SoulInterface.md', 'Standards/SystemLayering.md', 'Standards/SessionContinuity.md', 'Standards/GovernanceOps.md', 'Standards/MemoryManagement.md', 'Standards/Meta_Dictionary.md', 'Standards/DocumentStandard.md', 'Standards/Retrospective.md']
-version: 1.0
+Owner: '@Worker-Codex'
+Authority: 07-memory/INDEX.md
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: L3
+Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # DELIVERY Report: OC-2 标准验证率指标重定义
 

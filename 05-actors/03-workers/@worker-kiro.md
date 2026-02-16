@@ -3,11 +3,28 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Do: 更新 INDEX.md，维护 GLOBAL_TODO，整理 RFC。
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+Do: "\u66F4\u65B0 INDEX.md\uFF0C\u7EF4\u62A4 GLOBAL_TODO\uFF0C\u6574\u7406 RFC\u3002"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🤖 @Worker-Kiro PROFILE — 协调与文档管理
 

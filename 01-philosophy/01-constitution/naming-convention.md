@@ -7,7 +7,13 @@ Updated: '2026-02-14'
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
 
 # L-1 命名规范 (Naming Convention)
 
@@ -141,32 +147,32 @@ L1-Naming-Convention : FileNamingStandard
 
 ### 3.1 必需文件
 
-| 类型 | 命名模式 | 示例 |
-|:---|:---|:---|
-| 主索引 | `_index.md` | _index.md |
-| 全局清单 | `_catalog.md` | _catalog.md |
-| 总纲 | `_CONSTITUTION.md` | _CONSTITUTION.md |
-| 原语 | `_primitives.md` | _primitives.md |
-| 层级 | `_hierarchy.md` | _hierarchy.md |
-| 关系 | `_relations.md` | _relations.md |
-| 宪章 | `_charter.md` | _charter.md |
-| 测试 | `_test_suite.md` | _test_suite.md |
+| 类型     | 命名模式           | 示例             |
+| :------- | :----------------- | :--------------- |
+| 主索引   | `_index.md`        | _index.md        |
+| 全局清单 | `_catalog.md`      | _catalog.md      |
+| 总纲     | `_CONSTITUTION.md` | _CONSTITUTION.md |
+| 原语     | `_primitives.md`   | _primitives.md   |
+| 层级     | `_hierarchy.md`    | _hierarchy.md    |
+| 关系     | `_relations.md`    | _relations.md    |
+| 宪章     | `_charter.md`      | _charter.md      |
+| 测试     | `_test_suite.md`   | _test_suite.md   |
 
 ### 3.2 维度文件
 
-| 类型 | 命名模式 | 示例 |
-|:---|:---|:---|
-| 索引 | `_index.md` | Being/_index.md |
-| 维度 | `{dimension}.md` | ontology.md |
+| 类型 | 命名模式               | 示例                    |
+| :--- | :--------------------- | :---------------------- |
+| 索引 | `_index.md`            | Being/_index.md         |
+| 维度 | `{dimension}.md`       | ontology.md             |
 | 扩展 | `{dimension}-{ext}.md` | constraint-extension.md |
 
 ### 3.3 状态文件
 
-| 类型 | 命名模式 | 示例 |
-|:---|:---|:---|
-| 待办 | `_TODO.md` | _FUNDAMENTAL_LIMITATIONS_TODO.md |
-| 笔记 | `_NOTES.md` | - |
-| 日志 | `_CHANGELOG.md` | - |
+| 类型 | 命名模式        | 示例                             |
+| :--- | :-------------- | :------------------------------- |
+| 待办 | `_TODO.md`      | _FUNDAMENTAL_LIMITATIONS_TODO.md |
+| 笔记 | `_NOTES.md`     | -                                |
+| 日志 | `_CHANGELOG.md` | -                                |
 
 ---
 
@@ -174,30 +180,30 @@ L1-Naming-Convention : FileNamingStandard
 
 ### 4.1 v2.0 重构完成的更名
 
-| 旧名称 | 新名称 | 原因 |
-|:---|:---|:---|
-| `_relation_mechanism.md` | `_relation-mechanism.md` | snake→kebab |
-| `_relation_analysis.md` | `_relation-analysis.md` | snake→kebab |
-| `_uml_relation_mapping.md` | `_uml-relation-mapping.md` | snake→kebab |
-| `_self_derivation.md` | `_self-derivation.md` | snake→kebab |
-| `_test_suite.md` | `_test-suite.md` | snake→kebab |
-| `_L2_derivation.md` | `_l2-derivation.md` | PascalCase+snake→kebab |
-| `_FUNDAMENTAL_LIMITATIONS_TODO.md` | `_limitations.md` | 极简化 |
-| `cognition.md` | `perception.md` | 消除目录-文件同名 |
-| `constraint.md` | `boundary.md` | 消除目录-文件同名 |
-| `constraint-extension.md` | `extensions.md` | 简化 |
-| `AGENTS.md` | (已删除) | 内容已废弃 |
+| 旧名称                             | 新名称                     | 原因                   |
+| :--------------------------------- | :------------------------- | :--------------------- |
+| `_relation_mechanism.md`           | `_relation-mechanism.md`   | snake→kebab            |
+| `_relation_analysis.md`            | `_relation-analysis.md`    | snake→kebab            |
+| `_uml_relation_mapping.md`         | `_uml-relation-mapping.md` | snake→kebab            |
+| `_self_derivation.md`              | `_self-derivation.md`      | snake→kebab            |
+| `_test_suite.md`                   | `_test-suite.md`           | snake→kebab            |
+| `_L2_derivation.md`                | `_l2-derivation.md`        | PascalCase+snake→kebab |
+| `_FUNDAMENTAL_LIMITATIONS_TODO.md` | `_limitations.md`          | 极简化                 |
+| `cognition.md`                     | `perception.md`            | 消除目录-文件同名      |
+| `constraint.md`                    | `boundary.md`              | 消除目录-文件同名      |
+| `constraint-extension.md`          | `extensions.md`            | 简化                   |
+| `AGENTS.md`                        | (已删除)                   | 内容已废弃             |
 
 ### 4.2 目录更名
 
-| 旧目录 | 新目录 | 原因 |
-|:---|:---|:---|
-| `Being/` | `dimensions/being/` | PascalCase→lowercase + 三元归类 |
-| `Cognition/` | `dimensions/cognition/` | 同上 |
-| `Constraint/` | `dimensions/constraint/` | 同上 |
-| `Evolution/` | `dimensions/evolution/` | 同上 |
-| `Report/` | (已删除) | 孤儿目录 |
-| `Theory/` | (已删除) | 空目录 |
+| 旧目录        | 新目录                   | 原因                            |
+| :------------ | :----------------------- | :------------------------------ |
+| `Being/`      | `dimensions/being/`      | PascalCase→lowercase + 三元归类 |
+| `Cognition/`  | `dimensions/cognition/`  | 同上                            |
+| `Constraint/` | `dimensions/constraint/` | 同上                            |
+| `Evolution/`  | `dimensions/evolution/`  | 同上                            |
+| `Report/`     | (已删除)                 | 孤儿目录                        |
+| `Theory/`     | (已删除)                 | 空目录                          |
 
 ---
 
@@ -219,11 +225,11 @@ done
 
 ## 6. 约束层级
 
-| 规则 | 约束 | 违反后果 |
-|:---|:---|:---|
+| 规则       | 约束        | 违反后果  |
+| :--------- | :---------- | :-------- |
 | kebab-case | 🔴 MANDATORY | 100% 执行 |
-| 前缀规则 | 🔴 MANDATORY | 100% 执行 |
-| 目录命名 | 🟠 STRICT | 严格遵守 |
+| 前缀规则   | 🔴 MANDATORY | 100% 执行 |
+| 目录命名   | 🟠 STRICT    | 严格遵守  |
 
 ---
 

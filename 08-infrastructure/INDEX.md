@@ -4,11 +4,27 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 08-infrastructure/INDEX.md
 Updated: '2026-02-15'
-Bulletin: '`08-infrastructure/01-hive/Bulletin.md`'
-Created: 2026-02-15
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Bulletin: '`08-infrastructure/01-hive/Bulletin.md`'
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🌐 08-infrastructure — 基础设施 (L4 Infrastructure Layer)
 
@@ -59,6 +75,12 @@ Constraint: ∀s ∈ Systems, available(s) ∧ secure(s)
 - **Hive Index**: `08-infrastructure/01-hive/README.md` (需创建)
 - **Core Index**: `08-infrastructure/03-core/README.md` (需创建)
 - **Bulletin**: `08-infrastructure/01-hive/Bulletin.md`
+
+## 4.1 路径策略 (Path Strategy)
+
+- **标准 (Standards)**: 统一以 `04-governance/02-standards/` 为权威路径
+- **协议 (Protocols)**: 统一以 `04-governance/03-protocols/` 为权威路径
+- **兼容入口**: `04-governance/03-protocols/README.md` 仅作为索引入口，避免多路径漂移
 
 ## 5. 维护与治理 (Governance)
 

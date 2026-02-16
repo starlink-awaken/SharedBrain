@@ -3,11 +3,29 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Do: 技术规划，资源调度，架构治理。
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+Do: "\u6280\u672F\u89C4\u5212\uFF0C\u8D44\u6E90\u8C03\u5EA6\uFF0C\u67B6\u6784\u6CBB\
+  \u7406\u3002"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 💼 @CTO PROFILE — 首席技术官 / Chief Technology Officer
 

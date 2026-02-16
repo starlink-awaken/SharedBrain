@@ -6,7 +6,23 @@ Authority: 01-philosophy/INDEX.md
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+PhilosophyDoc ≝ {Principles, Dimensions, Relations}
+∀x ∈ PhilosophyDoc: consistent(x) ∧ derivable(x)
+```
+
+---
+
 
 # 03 THEORY (应用理论)
 
@@ -33,13 +49,13 @@ Constraint: STRICT
 
 ## WHERE TO LOOK
 
-| 任务 | 位置 | 说明 |
-|:---|:---|:---|
-| **查记忆理论** | 01-cognition/memory-system.md | 记忆持久化机制 |
-| **查推理模式** | 01-cognition/reasoning.md | 四种推理模式 |
-| **查OBR建模** | 02-modeling/obr-index.md | Object-Behavior-Rule |
-| **查Agent模式** | 03-architecture/agent-patterns.md | 21种Agent模式 |
-| **查推演逻辑** | 04-verification/derivation-logic.md | L-2推演方法 |
+| 任务            | 位置                                | 说明                 |
+| :-------------- | :---------------------------------- | :------------------- |
+| **查记忆理论**  | 01-cognition/memory-system.md       | 记忆持久化机制       |
+| **查推理模式**  | 01-cognition/reasoning.md           | 四种推理模式         |
+| **查OBR建模**   | 02-modeling/obr-index.md            | Object-Behavior-Rule |
+| **查Agent模式** | 03-architecture/agent-patterns.md   | 21种Agent模式        |
+| **查推演逻辑**  | 04-verification/derivation-logic.md | L-2推演方法          |
 
 ---
 

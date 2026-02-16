@@ -1,16 +1,5 @@
 ---
-Status: ACTIVE
-Version: 1.0
-Created: 2026-02-15
-Owner: @Worker-Antigravity
-Authority: 02-heaven/INDEX.md
-Layer: L0
-Constraint: MANDATORY
----
-
-# ⚡ L0 天道层索引 (Heaven Layer Index)
-
----
+Type: Index
 Status: ACTIVE
 Version: 4.0 (Ten-Pillar Compliant)
 Created: 2026-02-14
@@ -21,6 +10,8 @@ Authority: L-1 Philosophy Constitution v3.0
 Layer: L0 天道层 (Axiom Layer)
 Constraint: 🔴 MANDATORY
 ---
+
+# ⚡ L0 天道层索引 (Heaven Layer Index)
 
 ## 0. 形式化摘要 ≝
 
@@ -42,14 +33,14 @@ L0_Heaven : Layer ⊂ Being
 
 根据 L-1 哲学总纲 §1.2，L0 结构必须映射至三大支柱及衍生维度：
 
-| L-1 支柱/维度 | 物理目录 | 核心内涵 |
-|:---|:---|:---|
-| **Being (本体)** | `01-being/` | 系统的存在定义、最高公理、宇宙观 |
-| **Cognition (认知)** | `02-cognition/` | 系统的认知边界、核心术语、三观 |
-| **Constraint (约束)** | `03-constraint/` | 系统的强制规则 (R/T/I)、伦理法、治理法 |
-| **Dynamics (演化)** | `04-dynamics/` | 系统的生命力、角色孵化、轮回机制 |
-| **Fabrication (构建)** | `05-fabrication/` | 系统的蓝图、结构规则、文件天道 |
-| **Mnemosyne (记忆)** | `06-mnemosyne/` | 系统的持久化公理 (R6) |
+| L-1 支柱/维度          | 物理目录          | 核心内涵                               |
+| :--------------------- | :---------------- | :------------------------------------- |
+| **Being (本体)**       | `01-being/`       | 系统的存在定义、最高公理、宇宙观       |
+| **Cognition (认知)**   | `02-cognition/`   | 系统的认知边界、核心术语、三观         |
+| **Constraint (约束)**  | `03-constraint/`  | 系统的强制规则 (R/T/I)、伦理法、治理法 |
+| **Dynamics (演化)**    | `04-dynamics/`    | 系统的生命力、角色孵化、轮回机制       |
+| **Fabrication (构建)** | `05-fabrication/` | 系统的蓝图、结构规则、文件天道         |
+| **Mnemosyne (记忆)**   | `06-mnemosyne/`   | 系统的持久化公理 (R6)                  |
 
 ## 2. 形式化接口 (Layer 1 Interface)
 
@@ -59,34 +50,35 @@ L0_Heaven : Layer ⊂ Being
 *   **A-3 (Immutable)**: 非经 @Prime 显式授权，L0 逻辑不可更改。
 
 ### 2.2 约束分发矩阵
-| 约束级别 | 指标 | 行为 |
-|:---|:---|:---|
-| **🔴 SEALED** | L0 所有文件 | 禁止任何未经授权的写入 |
-| **⛔ ABSOLUTE** | L0 Meta-Rules | 违反即判定为系统失效 |
+| 约束级别       | 指标          | 行为                   |
+| :------------- | :------------ | :--------------------- |
+| **🔴 SEALED**   | L0 所有文件   | 禁止任何未经授权的写入 |
+| **⛔ ABSOLUTE** | L0 Meta-Rules | 违反即判定为系统失效   |
 
 ## 3. 核心文件索引 (Key File Index)
 
 ### 3.1 本体与认知 (Being & Cognition)
-| 文件 | 约束 | 形式化逻辑 |
-|:---|:---|:---|
-| `01-being/prime-axiom.md` | 🔴 | `∀power ∈ System: derivesFrom(@Prime)` |
-| `01-being/cosmology.md` | 🔴 | `Separation(Soul, Tool) ⊢ Efficiency` |
-| `02-cognition/worldview.md` | 🔴 | `Cognition_Map ≝ {W, L, V}` |
+| 文件                        | 约束 | 形式化逻辑                             |
+| :-------------------------- | :--- | :------------------------------------- |
+| `01-being/prime-axiom.md`   | 🔴    | `∀power ∈ System: derivesFrom(@Prime)` |
+| `01-being/cosmology.md`     | 🔴    | `Separation(Soul, Tool) ⊢ Efficiency`  |
+| `02-cognition/worldview.md` | 🔴    | `Cognition_Map ≝ {W, L, V}`            |
 
 ### 3.2 约束与法则 (Constraint)
-| 文件 | 约束 | 形式化逻辑 |
-|:---|:---|:---|
-| `03-constraint/meta-rules.md` | 🔴 | `MetaRules ≝ {Rule-R, Rule-T, Rule-I}` |
-| `03-constraint/ethics-law.md` | 🔴 | `Ethics ≝ {RedLine, BottomLine}` |
-| `03-constraint/governance-law.md` | 🔴 | `Governance ≝ SeparationOfPowers` |
-| `03-constraint/coverage-law.md` | 🔴 | `∀Input: analyze(Input, Pillar_10)` |
+| 文件                              | 约束 | 形式化逻辑                             |
+| :-------------------------------- | :--- | :------------------------------------- |
+| `03-constraint/meta-rules.md`     | 🔴    | `MetaRules ≝ {Rule-R, Rule-T, Rule-I}` |
+| `03-constraint/ethics-law.md`     | 🔴    | `Ethics ≝ {RedLine, BottomLine}`       |
+| `03-constraint/governance-law.md` | 🔴    | `Governance ≝ SeparationOfPowers`      |
+| `03-constraint/coverage-law.md`   | 🔴    | `∀Input: analyze(Input, Pillar_10)`    |
 
 ### 3.3 演化与生产 (Dynamics & Fabrication)
-| 文件 | 约束 | 形式化逻辑 |
-|:---|:---|:---|
-| `04-dynamics/incubator.md` | 🟠 | `Genesis ⇸ ActiveWorker` |
-| `05-fabrication/architecture-rule.md`| 🟠 | `Struct ≝ TenPillarArchitecture` |
-| `05-fabrication/file-rule.md` | 🟠 | `NamingStandard ≝ kebab-case` |
+| 文件                                  | 约束 | 形式化逻辑                                    |
+| :------------------------------------ | :--- | :-------------------------------------------- |
+| `04-dynamics/incubator.md`            | 🟠    | `Genesis ⇸ ActiveWorker`                      |
+| `05-fabrication/architecture-rule.md` | 🟠    | `Struct ≝ TenPillarArchitecture`              |
+| `05-fabrication/trinity-kernel.md`    | 🔴    | `Kernel ≝ {Governance, Cognitive, Execution}` |
+| `05-fabrication/file-rule.md`         | 🟠    | `NamingStandard ≝ kebab-case`                 |
 
 ## 4. 详细解释 (Layer 2 Explanation)
 

@@ -1,0 +1,14 @@
+id: meta-rules
+name: L0 Meta-Rules
+layer: L0
+status: ACTIVE
+enforcement: MANDATORY
+description: "L0 层级文件不可修改 (SEALED by @Prime)"
+rules:
+  - id: l0-sealed
+    description: "Files in 02-heaven/ cannot be modified without INT-0 authorization"
+    path_pattern: "^02-heaven/.*"
+    severity: FATAL
+  - id: rule-r
+    description: "Resource Conservation: Do not create redundant files"
+    severity: WARNING

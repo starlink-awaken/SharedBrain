@@ -3,11 +3,27 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 02-heaven/INDEX.md
-Guardian: '@GM (巡检校验)'
+Guardian: "@GM (\u5DE1\u68C0\u6821\u9A8C)"
 Created: 2026-02-15
 Layer: L0
 Constraint: MANDATORY
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+HeavenLayer ≝ Axiom{Rules, Ethics, Constraints}
+∀r ∈ HeavenLayer: absolute(r) ∧ nonmutable(r)
+```
+
+---
+
 
 # ⚡ L0 — 天道层 (Axiom Layer)
 
@@ -20,14 +36,14 @@ L0 是 SharedBrain 架构的逻辑内核，存放不可违反的公理、三观�
 
 ## 目录索引 (L-1 映射)
 
-| 维度 | 目录 | 说明 | 保护等级 |
-|:---|:---|:---|:---|
-| **Being** | `01-being/` | 系统存在的终极公理与契约 | M3 |
-| **Cognition** | `02-cognition/` | 系统认知的底层框架与术语 | M3 |
-| **Constraint** | `03-constraint/` | 物理、伦理与治理的绝对约束 | M3 |
-| **Dynamics** | `04-dynamics/` | 生命周期的演化与触发机制 | M3 |
-| **Fabrication** | `05-fabrication/` | 生产、架构与蓝图的元规则 | M2 |
-| **Mnemosyne** | `06-mnemosyne/` | 记忆持久化与不灭性规则 | M3 |
+| 维度            | 目录              | 说明                       | 保护等级 |
+| :-------------- | :---------------- | :------------------------- | :------- |
+| **Being**       | `01-being/`       | 系统存在的终极公理与契约   | M3       |
+| **Cognition**   | `02-cognition/`   | 系统认知的底层框架与术语   | M3       |
+| **Constraint**  | `03-constraint/`  | 物理、伦理与治理的绝对约束 | M3       |
+| **Dynamics**    | `04-dynamics/`    | 生命周期的演化与触发机制   | M3       |
+| **Fabrication** | `05-fabrication/` | 生产、架构与蓝图的元规则   | M2       |
+| **Mnemosyne**   | `06-mnemosyne/`   | 记忆持久化与不灭性规则     | M3       |
 
 ## 核心文件
 

@@ -3,13 +3,30 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Worker: '@Worker-Copilot'
-Date: '2026-02-13'
-Quality: V-2 (质量优于效率)
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Date: '2026-02-13'
+Quality: "V-2 (\u8D28\u91CF\u4F18\u4E8E\u6548\u7387)"
+Worker: '@Worker-Copilot'
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # DELIVERY — V-0 验证任务
 

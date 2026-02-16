@@ -7,7 +7,20 @@ Updated: '2026-02-14'
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Index ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # 🎯 L-1 理论层索引 (Theory Index)
 
@@ -37,54 +50,54 @@ Theory : Application
 
 > Source: Cognition Dimension
 
-| 理论 | 文件 | 核心概念 |
-|:---|:---|:---|
+| 理论         | 文件                            | 核心概念                   |
+| :----------- | :------------------------------ | :------------------------- |
 | **记忆系统** | `01-cognition/memory-system.md` | Watch-Index-Search-Compact |
-| **推理模式** | `01-cognition/reasoning.md` | 演绎/归纳/溯因/类比 |
+| **推理模式** | `01-cognition/reasoning.md`     | 演绎/归纳/溯因/类比        |
 
 ### 2. 建模理论 (Modeling)
 
 > Source: Being + Constraint Dimensions
 
-| 理论 | 文件 | 核心概念 |
-|:---|:---|:---|
+| 理论         | 文件                       | 核心概念             |
+| :----------- | :------------------------- | :------------------- |
 | **OBR 模型** | `02-modeling/obr-index.md` | Object-Behavior-Rule |
-| **对象论** | `02-modeling/object.md` | 实体定义 |
-| **行为论** | `02-modeling/action.md` | 交互定义 |
-| **规则论** | `02-modeling/rule.md` | 约束定义 |
+| **对象论**   | `02-modeling/object.md`    | 实体定义             |
+| **行为论**   | `02-modeling/action.md`    | 交互定义             |
+| **规则论**   | `02-modeling/rule.md`      | 约束定义             |
 
 ### 3. 架构理论 (Architecture)
 
 > Source: Fabrication Dimension
 
-| 理论 | 文件 | 核心概念 |
-|:---|:---|:---|
-| **Agent 模式** | `03-architecture/agent-patterns.md` | 21种设计模式 |
-| **云边协同** | `03-architecture/cloud-edge.md` | 分布式架构 |
-| **关系网络** | `03-architecture/relation-network.md` | 维度关联 |
+| 理论           | 文件                                  | 核心概念     |
+| :------------- | :------------------------------------ | :----------- |
+| **Agent 模式** | `03-architecture/agent-patterns.md`   | 21种设计模式 |
+| **云边协同**   | `03-architecture/cloud-edge.md`       | 分布式架构   |
+| **关系网络**   | `03-architecture/relation-network.md` | 维度关联     |
 
 ### 4. 验证理论 (Verification)
 
 > Source: Ethics + Will Dimensions
 
-| 理论 | 文件 | 核心概念 |
-|:---|:---|:---|
-| **推演逻辑** | `04-verification/derivation-logic.md` | L-2 → L-1 推导 |
-| **验证套件** | `04-verification/verification-suite.md` | 一致性检查 |
-| **局限性** | `04-verification/limitations.md` | 理论边界 |
+| 理论         | 文件                                    | 核心概念       |
+| :----------- | :-------------------------------------- | :------------- |
+| **推演逻辑** | `04-verification/derivation-logic.md`   | L-2 → L-1 推导 |
+| **验证套件** | `04-verification/verification-suite.md` | 一致性检查     |
+| **局限性**   | `04-verification/limitations.md`        | 理论边界       |
 
 ---
 
 ## L-1 维度映射矩阵
 
-| L-1 维度 | 对应理论 | 应用场景 |
-|:---|:---|:---|
-| **Being** | OBR Modeling | 角色定义、实体建模 |
-| **Cognition** | Memory System | 知识库、记忆检索 |
-| **Constraint** | Rule Theory | L0 元规则、L2 宪法 |
-| **Dynamics** | Action Theory | 协议流程、生命周期 |
-| **Fabrication** | Architecture | 系统架构、蓝图设计 |
-| **Ethics** | Verification | 合规性检查、伦理审查 |
+| L-1 维度        | 对应理论      | 应用场景             |
+| :-------------- | :------------ | :------------------- |
+| **Being**       | OBR Modeling  | 角色定义、实体建模   |
+| **Cognition**   | Memory System | 知识库、记忆检索     |
+| **Constraint**  | Rule Theory   | L0 元规则、L2 宪法   |
+| **Dynamics**    | Action Theory | 协议流程、生命周期   |
+| **Fabrication** | Architecture  | 系统架构、蓝图设计   |
+| **Ethics**      | Verification  | 合规性检查、伦理审查 |
 
 ---
 

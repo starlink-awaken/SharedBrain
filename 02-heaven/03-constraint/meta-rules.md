@@ -8,6 +8,11 @@ Layer: L0
 Constraint: MANDATORY
 ---
 
+
+
+---
+
+
 # ⚖️ 元规则 (META_RULES) — L0 天道层
 
 ---
@@ -48,12 +53,12 @@ META_RULES : Rule ⊂ Constraint
 *   **⇸ (Check)**: `isExecutable(Task) ≝ estimate(Task) < remaining(Resource)`
 
 ### 1.2 中断优先级矩阵 (Priority Matrix)
-| 级 | 类型 | 行为 | 许可 |
-|:---|:---|:---|:---|
+| 级       | 类型          | 行为                         | 许可        |
+| :------- | :------------ | :--------------------------- | :---------- |
 | **INT0** | 系统崩溃/冲突 | 全局静默，进入 God Mode 复位 | 🔴 MANDATORY |
-| **INT1** | 伦理/资源预警 | 任务挂起，弹出警告界面 | 🟠 STRICT |
-| **INT2** | 用户直接指令 | 当前原子操作结束后立即响应 | ⚠️ REQUIRED |
-| **INT3** | 异步回调/日志 | 在下一个检查点处理 | 🟢 FLEXIBLE |
+| **INT1** | 伦理/资源预警 | 任务挂起，弹出警告界面       | 🟠 STRICT    |
+| **INT2** | 用户直接指令  | 当前原子操作结束后立即响应   | ⚠️ REQUIRED  |
+| **INT3** | 异步回调/日志 | 在下一个检查点处理           | 🟢 FLEXIBLE  |
 
 ## 2. 三大天道规则 (The Triple Meta-Laws) 🔴
 

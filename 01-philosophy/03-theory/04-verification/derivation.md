@@ -7,6 +7,18 @@ Authority: 01-philosophy/INDEX.md
 Layer: L1
 Constraint: STRICT
 ---
+## 0. 形式化摘要 ≝
+
+```
+Derivation ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # Theory L-2 推演记录 (Derivation from L-2)
 

@@ -1,23 +1,38 @@
 ---
-Status: ACTIVE
+Status: 'ACTIVE'
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: 08-infrastructure/INDEX.md
+Authority: '08-infrastructure/INDEX.md'
 Updated: '2026-02-15'
-Type: Worker
-Author: Trigger -> Draft -> Self-Check -> Submit -> Revise
-Coordinator: Gatekeeping -> Dispatch -> Monitor -> Finalize
-Reviewer: Read -> Check -> Score -> Feedback -> Submit
-Approver: Review -> Decide -> Authorize
-Implementer: Pickup -> Execute -> Self-Test -> Deliver
-Verifier: Verify -> Audit -> Close
-Observability: Metrics, Logging, Debugging。
-MVP: Phase 1 砍掉所有复杂组件，只做 `task-cli`。
-Compatibility: 必须兼容手动编辑 Markdown。
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
+Approver: 'Review -> Decide -> Authorize'
+Author: 'Trigger -> Draft -> Self-Check -> Submit -> Revise'
+Compatibility: '必须兼容手动编辑 Markdown。'
+Coordinator: 'Gatekeeping -> Dispatch -> Monitor -> Finalize'
+Implementer: 'Pickup -> Execute -> Self-Test -> Deliver'
+MVP: 'Phase 1 砍掉所有复杂组件，只做 `task-cli`。'
+Observability: 'Metrics, Logging, Debugging。'
+Reviewer: 'Read -> Check -> Score -> Feedback -> Submit'
+Type: 'Worker'
+Verifier: 'Verify -> Audit -> Close'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📬 Inbox — @Worker-Kiro
 

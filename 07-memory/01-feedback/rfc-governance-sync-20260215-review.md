@@ -3,12 +3,29 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
-Reviewer: '@Worker-GLM (Self-Review)'
-Date: '2026-02-15'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Date: '2026-02-15'
+Reviewer: '@Worker-GLM (Self-Review)'
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # RFC-GOVERNANCE-SYNC-20260215 自我审议报告
 

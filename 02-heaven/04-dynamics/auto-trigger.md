@@ -6,7 +6,13 @@ Authority: 02-heaven/INDEX.md
 Created: 2026-02-15
 Layer: L0
 Constraint: MANDATORY
+Type: Knowledge
 ---
+
+
+
+---
+
 
 # 自动触发机制 (Auto-Trigger Mechanism)
 
@@ -33,13 +39,13 @@ AutoTrigger : Mechanism
 
 ### 1.1 触发类型
 
-| 触发类型 | 描述 | 优先级 | 自动/手动 |
-|:---|:---|:---|:---|
-| Token阈值 | M0超过阈值(如10,000 tokens) | P0 | 自动 |
-| 决策点 | 检测到重要决策点 | P0 | 自动 |
-| 主动调用 | Agent主动调用consolidate() | P1 | 手动 |
-| 时间周期 | 定期触发(如每30分钟) | P2 | 自动 |
-| 会话结束 | session_end事件 | P2 | 外部 |
+| 触发类型  | 描述                        | 优先级 | 自动/手动 |
+| :-------- | :-------------------------- | :----- | :-------- |
+| Token阈值 | M0超过阈值(如10,000 tokens) | P0     | 自动      |
+| 决策点    | 检测到重要决策点            | P0     | 自动      |
+| 主动调用  | Agent主动调用consolidate()  | P1     | 手动      |
+| 时间周期  | 定期触发(如每30分钟)        | P2     | 自动      |
+| 会话结束  | session_end事件             | P2     | 外部      |
 
 ### 1.2 触发条件形式化
 
@@ -159,11 +165,11 @@ elif session_ending:
 ### 4.2 决策点识别
 
 | 决策类型 | 重要性 | 触发 |
-|:---|:---|:---|
-| 任务完成 | 0.9 | 是 |
-| 关键选择 | 0.8 | 是 |
-| 错误处理 | 0.7 | 是 |
-| 常规操作 | 0.3 | 否 |
+| :------- | :----- | :--- |
+| 任务完成 | 0.9    | 是   |
+| 关键选择 | 0.8    | 是   |
+| 错误处理 | 0.7    | 是   |
+| 常规操作 | 0.3    | 否   |
 
 ---
 
@@ -171,12 +177,12 @@ elif session_ending:
 
 ### 5.1 验证清单
 
-| 验证项 | 描述 | 通过条件 |
-|:---|:---|:---|
-| M0→M1完成 | 记忆已流转 | files_created |
-| 状态更新 | 系统状态已更新 | state_updated |
-| 循环记录 | 循环触发记录 | log_created |
-| 下轮准备 | 准备好下一轮 | ready_for_next |
+| 验证项    | 描述           | 通过条件       |
+| :-------- | :------------- | :------------- |
+| M0→M1完成 | 记忆已流转     | files_created  |
+| 状态更新  | 系统状态已更新 | state_updated  |
+| 循环记录  | 循环触发记录   | log_created    |
+| 下轮准备  | 准备好下一轮   | ready_for_next |
 
 ### 5.2 形式化验证
 
@@ -197,11 +203,11 @@ ISC3 ≝
 
 ### 6.1 与记忆系统集成
 
-| 组件 | 接口 | 说明 |
-|:---|:---|:---|
+| 组件             | 接口          | 说明     |
+| :--------------- | :------------ | :------- |
 | MemoryManagement | consolidate() | 流转方法 |
-| Mnemosyne | store() | 存储接口 |
-| M0 Context | extract() | 提取接口 |
+| Mnemosyne        | store()       | 存储接口 |
+| M0 Context       | extract()     | 提取接口 |
 
 ### 6.2 与Bootstrap循环集成
 
@@ -220,12 +226,12 @@ Cycle3 ≝
 
 ### 7.1 可配置参数
 
-| 参数 | 默认值 | 说明 |
-|:---|:---|:---|
-| token_threshold | 10000 | Token阈值 |
-| decision_threshold | 0.7 | 决策点阈值 |
-| time_interval | 1800 | 时间间隔(秒) |
-| enable_auto_trigger | true | 启用自动触发 |
+| 参数                | 默认值 | 说明         |
+| :------------------ | :----- | :----------- |
+| token_threshold     | 10000  | Token阈值    |
+| decision_threshold  | 0.7    | 决策点阈值   |
+| time_interval       | 1800   | 时间间隔(秒) |
+| enable_auto_trigger | true   | 启用自动触发 |
 
 ### 7.2 配置接口
 

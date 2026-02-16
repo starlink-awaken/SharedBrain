@@ -14,6 +14,7 @@ VCS: '[e.g., Git, Mercurial, SVN]'
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
 
 # Technology Stack

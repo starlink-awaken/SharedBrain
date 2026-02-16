@@ -9,7 +9,20 @@ Location: '`verification/_self-derivation.md`'
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Selfderivation ≝ { ... }
+```
+
+
+
+
+
+---
+
 
 # L-1 自举推演 v2.0 — 框架用自身分析自身
 

@@ -6,6 +6,7 @@ Authority: 01-philosophy/INDEX.md
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
 
 # L-1 格式标准 (Format Standard)

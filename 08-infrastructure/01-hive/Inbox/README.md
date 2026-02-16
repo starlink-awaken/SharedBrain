@@ -3,18 +3,37 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 08-infrastructure/INDEX.md
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📥 Inbox — 收件箱
 
 
 ---
 
-通知机制已迁移至 `Hive/Inbox/`（C-Hive 协议 §1.2 收件箱频道）。
-本目录保留供未来个人收件箱机制使用。
+通知机制已启用，收件箱文件位于本目录（C-Hive 协议 §1.2）。
+
+当前已创建：
+- `worker--antigravity.md`
 
 ---
 

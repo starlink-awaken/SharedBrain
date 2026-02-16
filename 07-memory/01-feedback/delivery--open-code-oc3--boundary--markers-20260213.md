@@ -1,21 +1,29 @@
 ---
 Status: ACTIVE
 Version: 1.0
-Owner: @Avatar
-Authority: 04-governance/INDEX.md
-type: DELIVERY
-task_id: OC-3
-task_title: 界属标记使用案例研究与文档产出
-author: @Worker-OpenCode
-date: 2026-02-13
-sprint: Phase 0-B
-priority: P1
-estimated_effort: 2h
-status: COMPLETED
-related_tasks: ['OC-1', 'OC-2', '0-B-4']
-related_files: ['Standards/SoulInterface.md', 'Standards/GovernanceOps.md', 'Memories/Feedback/DELIVERY_OpenCode_DAA_RFC_20260213.md', 'Memories/Feedback/DELIVERY_OpenCode_OC2_Standards_Verification_20260213.md', 'Memories/Feedback/0-B-4_Protocol_Review_Worker-Claude.md']
-version: 1.0
+Owner: '@Worker-Codex'
+Authority: 07-memory/INDEX.md
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: L3
+Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # DELIVERY Report: OC-3 界属标记使用案例研究
 

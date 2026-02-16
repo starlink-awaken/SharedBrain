@@ -3,11 +3,29 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Do: 规则执行，伦理裁决，生命周期管理。
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+Do: "\u89C4\u5219\u6267\u884C\uFF0C\u4F26\u7406\u88C1\u51B3\uFF0C\u751F\u547D\u5468\
+  \u671F\u7BA1\u7406\u3002"
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🎲 @GM PROFILE — Game Master / 天道
 

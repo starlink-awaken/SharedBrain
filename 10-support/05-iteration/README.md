@@ -3,10 +3,27 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 10-support/INDEX.md
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📅 Iteration — 迭代文档
 
@@ -100,14 +117,12 @@ Annual/
 
 ## 快速链接
 
-- [Sprint-1 Backlog](./Sprint-1/Sprint-Backlog.md)
-- [Sprint-1 Plan](./Sprint-1/Sprint-Plan.md)
-- [委员会章程](../09-output/01-reports/20260211_SharedBrain_虚拟项目委员会章程.md)
-- [愿景蓝图](../09-output/01-reports/20260211_SharedBrain_愿景蓝图与实施策略.md)
+> **注**: Sprint-1 历史记录已归档至 09-output/02-archive/orphans/
+> 历史文档参考: `sprint--report.md`, `20260211-ops--virtual--project--committee--charter.md`
 
 ---
 
-*最后更新: 2026-02-12*
+*最后更新: 2026-02-15*
 *维护者: @Worker-Kiro*
 
 *索引义务：新增迭代文档时必须更新本文件。*

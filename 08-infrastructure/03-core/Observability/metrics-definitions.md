@@ -3,16 +3,33 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 08-infrastructure/INDEX.md
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: L4
+Constraint: REQUIRED
 Author: '@Worker-Trae'
 Context: RFC 3RA / RFC Synapse Protocol
 D-1: Partially implemented (LLM errors tracked).
 D-2: Implemented (LLM Latency, Throughput).
 D-3: Implemented (Token usage).
 D-4: Pending Phase 2 (Feedback Loop).
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 📊 Blueprint D-1~D-4 Metrics Definition (M6-5)
 

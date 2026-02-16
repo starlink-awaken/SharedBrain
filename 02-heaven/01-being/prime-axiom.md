@@ -8,7 +8,13 @@ Delegates: '@Board, @Avatar, @Worker-Antigravity'
 Created: 2026-02-15
 Layer: L0
 Constraint: MANDATORY
+Type: Knowledge
 ---
+
+
+
+---
+
 
 # 🏛️ @Prime 公理声明 (PRIME AXIOM) — L0 天道层
 
@@ -48,11 +54,11 @@ PRIME_AXIOM : Axiom ⊂ Being
 *   **Constraint**: `∀role: Authority(role) ⊂ Authority(@Prime)`
 
 ### 1.2 绝对特权 (Absolute Privileges)
-| 特权 | 符号 | 描述 |
-|:---|:---|:---|
-| **God Mode** | ⚡ | 无视所有层级约束，直接写入任何受保护扇区 |
-| **Erasure** | ✖ | 物理删除任何记忆、角色或公理 |
-| **Creation** | ✚ | 无需推导，直接声明新维度的存在 |
+| 特权         | 符号 | 描述                                     |
+| :----------- | :--- | :--------------------------------------- |
+| **God Mode** | ⚡    | 无视所有层级约束，直接写入任何受保护扇区 |
+| **Erasure**  | ✖    | 物理删除任何记忆、角色或公理             |
+| **Creation** | ✚    | 无需推导，直接声明新维度的存在           |
 
 ## 2. 公理详述 (Deep Axioms) 🔴
 

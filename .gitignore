@@ -1,0 +1,55 @@
+# SharedBrain .gitignore
+
+# Synapse 编译输出 (由 Synapse 自动生成)
+.brain/
+
+# Obsidian 配置 (个人设置)
+.obsidian/workspace.json
+.obsidian/app.json
+.obsidian/graph.json
+.obsidian/graph-view/
+.obsidian/appearance.json
+.obsidian/core-plugins.json
+.obsidian/community-plugins.json
+.obsidian/community-plugins.json.bak
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.ruff_cache/
+
+# 测试
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 环境
+.env
+.venv
+env/
+venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 临时文件
+*.tmp
+*.log
+
+# Node.js (for genesis-cortex)
+08-infrastructure/02-systems/genesis-cortex/node_modules/
+08-infrastructure/02-systems/genesis-cortex/dist/
+
+# Serene
+.serena/

@@ -14,6 +14,7 @@ MITIGATION: Ensure the `filesystem` MCP server only has access to the `SharedBra
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
 
 # 🐝 Hive-Daemon Setup Guide

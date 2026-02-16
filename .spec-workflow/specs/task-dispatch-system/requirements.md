@@ -112,6 +112,7 @@ A-5: Workers are willing to adopt new tools and workflows with appropriate train
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
 
 # Requirements: Task Dispatch System

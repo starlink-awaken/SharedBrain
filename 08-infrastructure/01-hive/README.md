@@ -3,11 +3,28 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 08-infrastructure/INDEX.md
-Protocol: '`Protocols/C-Hive.md` v1.0'
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L4
 Constraint: REQUIRED
+Protocol: '`04-governance/03-protocols/C-Hive.md` v1.0'
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🐝 Hive — 多 Agent 通信中枢
 
@@ -44,7 +61,7 @@ Hive/
 - **任务完成时**: 写 `Bulletin.md` (TASK_COMPLETED)
 - **文档变更时**: 向依赖方 Inbox 发送 CHANGE_PROPAGATION
 
-详见 `Protocols/C-Hive.md`。
+详见 `04-governance/03-protocols/C-Hive.md`。
 
 ---
 

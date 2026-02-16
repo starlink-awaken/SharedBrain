@@ -7,6 +7,7 @@ Updated: '2026-02-15'
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
 
 # METAX — SharedBrain 推理框架入口
@@ -399,7 +400,7 @@ Step 4: Validation (验证阶段)
     ├── 验证交付物符合标准
     ├── 产出交付物至 07-memory/01-feedback/
     ├── 更新 07-memory/04-state/pre-genesis-state.md 和 05-actors/04-tasks/global-todo.md
-    └── 触发下游通知（08-infrastructure/01-hive/bulletin.md）
+    └── 触发下游通知（08-infrastructure/01-hive/Bulletin.md）
 ```
 
 ### 2.7 /分派 命令

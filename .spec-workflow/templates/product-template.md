@@ -8,6 +8,7 @@ Collaboration: '[e.g., Multi-user support, commenting]'
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
 
 # Product Overview

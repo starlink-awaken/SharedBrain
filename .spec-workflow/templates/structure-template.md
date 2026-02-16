@@ -12,6 +12,7 @@ Consistency: Follow patterns established in the codebase
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
 
 # Project Structure

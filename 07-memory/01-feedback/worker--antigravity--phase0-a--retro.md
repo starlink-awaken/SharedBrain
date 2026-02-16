@@ -1,19 +1,33 @@
 ---
-Status: ACTIVE
+Status: 'ACTIVE'
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: 07-memory/INDEX.md
+Authority: '07-memory/INDEX.md'
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
 Date: '2026-02-12'
+Over-Updating: 'My initial `SOUL.md` reload was too aggressive (changing Phase status before user confirmation), leading to a manual revert. *Lesson: Confirm state transitions with @Prime before committing to "system root" files.*'
 Participant: '@Worker-Antigravity'
-Scope: Phase 0-A Genesis Bootstrap
-Type: Light Retro (Keep/Stop/Start)
-Over-Updating: 'My initial `SOUL.md` reload was too aggressive (changing Phase status
-  before user confirmation), leading to a manual revert. *Lesson: Confirm state transitions
-  with @Prime before committing to "system root" files.*'
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Scope: 'Phase 0-A Genesis Bootstrap'
+Type: 'Light Retro (Keep/Stop/Start)'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
+
 
 # 🔄 Retrospective: Phase 0-A (Worker-Antigravity)
 

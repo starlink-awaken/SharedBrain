@@ -1,15 +1,25 @@
 ---
-Status: ACTIVE
+Status: 'ACTIVE'
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: 07-memory/INDEX.md
-Type: Architectural Analysis
-Date: '2026-02-15'
+Authority: '07-memory/INDEX.md'
+Updated: '2026-02-15'
+Created: '2026-02-15'
+Layer: 'L4'
+Constraint: 'REQUIRED'
 Author: '@Worker-OpenCode'
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
+Date: '2026-02-15'
+Type: 'Architectural Analysis'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+```
+
+---
+
 
 # 🔐 十柱覆盖的层级约束分析 — 从 L-2 到 L1
 

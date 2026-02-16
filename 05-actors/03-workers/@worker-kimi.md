@@ -3,12 +3,38 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 05-actors/INDEX.md
-Tier: '2'
-PARL: 并行 Agent 强化学习框架
-Created: 2026-02-15
+Updated: '2026-02-15'
+Created: '2026-02-15'
 Layer: L3
 Constraint: REQUIRED
+PARL: "\u5E76\u884C Agent \u5F3A\u5316\u5B66\u4E60\u6846\u67B6"
+Tier: 2
+Type: Knowledge
 ---
+## 0. 形式化摘要 ≝
+
+```
+@workerkimi ≝ { ... }
+```
+
+
+## 形式化摘要 ≝
+
+```
+Doc ≝ {Intent, Structure, Constraints}
+∀d ∈ Doc: consistent(d) ∧ verifiable(d)
+∃c: Constraint(c) ∧ binds(c, d)
+□ complies(d, c) ∧ ◇ evolves(d)
+d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
+```
+
+---
+
+## 约束层级 ⚠️ REQUIRED
+
+> **本文件约束**: ⚠️ REQUIRED — 必须遵守
+> 依据 L2 Document Standard。
+
 
 # 🤖 @Worker-Kimi — Worker PROFILE (L-1 Compliant)
 

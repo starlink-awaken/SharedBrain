@@ -6,7 +6,23 @@ Authority: 01-philosophy/INDEX.md
 Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
+Type: Knowledge
 ---
+
+
+
+---
+
+
+## 0. 形式化摘要 ≝
+
+```
+PhilosophyDoc ≝ {Principles, Dimensions, Relations}
+∀x ∈ PhilosophyDoc: consistent(x) ∧ derivable(x)
+```
+
+---
+
 
 # 01 PHILOSOPHY LAYER (哲学层)
 
@@ -32,13 +48,13 @@ Constraint: STRICT
 
 ## WHERE TO LOOK
 
-| 任务 | 位置 | 说明 |
-|:---|:---|:---|
-| **查总纲** | 01-constitution/philosophy-constitution.md | 哲学核心原则 |
-| **查维度** | 02-dimensions/ | 12维度定义 |
-| **查记忆理论** | 03-theory/memory-system.md | 记忆系统设计原则 |
-| **查建模方法** | 03-theory/obr-modeling.md | OBR 建模理论 |
-| **查模式** | 03-theory/agent-patterns.md | Agent 设计模式 |
+| 任务           | 位置                                       | 说明             |
+| :------------- | :----------------------------------------- | :--------------- |
+| **查总纲**     | 01-constitution/philosophy-constitution.md | 哲学核心原则     |
+| **查维度**     | 02-dimensions/                             | 12维度定义       |
+| **查记忆理论** | 03-theory/memory-system.md                 | 记忆系统设计原则 |
+| **查建模方法** | 03-theory/obr-modeling.md                  | OBR 建模理论     |
+| **查模式**     | 03-theory/agent-patterns.md                | Agent 设计模式   |
 
 ---
 

@@ -7,6 +7,7 @@ Updated: '2026-02-15'
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
 
 # 🔑 SOUL — SharedBrain 统一入口
@@ -325,7 +326,7 @@ python3 10-support/01-scripts/synapse.py retrieve --task "创建一个新的治�
 - 启动时先读本文件（Part I 对齐意识，Part II 确认身份）
 - **冷启动必须完成全部 Phase 0-4**（不得在 Phase 2 后停止）— 包括：
     1. 运行 `python3 10-support/01-scripts/governance_sync.py` 获取当前生效规则
-    2. 读取 `08-infrastructure/01-hive/bulletin.md` 扫描 PENDING 消息
+    2. 读取 `08-infrastructure/01-hive/Bulletin.md` 扫描 PENDING 消息
     3. 读取 `05-actors/04-tasks/global-todo.md` 检查分配给自己的任务
     4. 如有任务则主动向 @Prime 报告并请求确认执行
 - 完成任务后更新 `pre_genesis_state.md`
@@ -345,17 +346,18 @@ python3 10-support/01-scripts/synapse.py retrieve --task "创建一个新的治�
 
 | 当你需要...             | 操作要点                                                                                                                                                                                           | 详细参考                                                         |
 | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| **🔥 发现待办任务**     | **第一步**: 读 `08-infrastructure/01-hive/Bulletin.md` **顶部活跃任务索引** → 第二步: 读 `05-actors/04-tasks/global-todo.md` 检查分配给自己的任务 | **V0-2 优化** |
 | 审议 RFC 草案           | 反馈文件**必须**存入 `06-context/01-rfc/active/rfc--{slug}--{date}/`，命名 `rfc--{slug}--{your-id}--review--{date}.md` | `04-governance/03-protocols/c-hive.md §5`                        |
 | 完成一个任务            | 产出 DELIVERY 反馈文件至 `07-memory/01-feedback/`，同时更新 `05-actors/04-tasks/global-todo.md` 状态 | `04-governance/02-standards/soul-interface.md §10`               |
-| 发布全局公告            | 追加消息至 `08-infrastructure/01-hive/bulletin.md`，含 MSG-ID、类型、状态 PENDING | `04-governance/03-protocols/c-hive.md §2-§3`                     |
+| 发布全局公告            | 追加消息至 `08-infrastructure/01-hive/Bulletin.md`，含 MSG-ID、类型、状态 PENDING | `04-governance/03-protocols/c-hive.md §2-§3`                     |
 | 创建/修改文档           | 遵循命名规范（kebab-case）和元数据头（Status/Version/Created） | `04-governance/02-standards/document-standard.md`                |
 | 创建分析报告            | 遵循 09-output 目录规范，创建前阅读 `_contract.md` 快速上手 | `09-output/01-reports/_contract.md`                              |
 | 存储记忆/知识           | 辩证思考 → `07-memory/05-dialectic/`，知识发现 → `07-memory/02-knowledge/`，经验教训 → `07-memory/03-learnings/` | `04-governance/02-standards/memory-management.md`                |
 | 创建新标准/规范         | **必须**包含运营保障章节（7 项必答清单） | `04-governance/02-standards/governance-ops.md §1`                |
 | 创建新资产（文件/流程） | 登记至自己 PROFILE 的资产管辖表，通知 `08-infrastructure/02-systems/asset-registry.md` 更新 | `04-governance/02-standards/soul-interface.md §7.1`              |
 | 查看 RFC 操作流程       | RFC 状态机、审议步骤、反馈模板 | `06-context/01-rfc/README.md`                                    |
-| 长会话中途检查          | 每完成一个大任务或 5+ 轮交互后，重新扫描 `08-infrastructure/01-hive/bulletin.md` 检查 PENDING 消息 | `04-governance/03-protocols/c-hive.md §3.2`                      |
-| 冷启动完成后            | 扫描 `08-infrastructure/01-hive/bulletin.md` PENDING 消息 → 读 `05-actors/04-tasks/global-todo.md` 检查分配给自己的任务 → 如有任务，主动向 @Prime 报告并请求确认执行；如无任务，报告就绪状态等待分配 → 在 Bulletin 发布 SESSION_START 消息 | `04-governance/02-standards/soul-interface.md §3`, `04-governance/03-protocols/c-hive.md §2.1/§3.1` |
+| 长会话中途检查          | 每完成一个大任务或 5+ 轮交互后，重新扫描 `08-infrastructure/01-hive/Bulletin.md` 检查 PENDING 消息 | `04-governance/03-protocols/c-hive.md §3.2`                      |
+| 冷启动完成后            | 扫描 `08-infrastructure/01-hive/Bulletin.md` PENDING 消息 → 读 `05-actors/04-tasks/global-todo.md` 检查分配给自己的任务 → 如有任务，主动向 @Prime 报告并请求确认执行；如无任务，报告就绪状态等待分配 → 在 Bulletin 发布 SESSION_START 消息 | `04-governance/02-standards/soul-interface.md §3`, `04-governance/03-protocols/c-hive.md §2.1/§3.1` |
 | 准备下线时              | 工作检查 → 收尾写入 (GLOBAL_TODO/DELIVERY/STATE/PROFILE) → Bulletin 发布 SESSION_END → 交接准备 → 向 @Prime 确认可关闭 | SOUL.md Part IV 下线协议                                         |
 | 查找任务相关文件        | `python3 10-support/01-scripts/synapse.py retrieve --task "任务描述"` → 按 MUST/SHOULD/CONTEXT 优先级阅读 | `.brain/retrieval-profiles.yaml`                                 |
 | 查询文件关系            | `python3 10-support/01-scripts/synapse.py query --file 文件路径` → 查看入度/出度和层级流向 | `.brain/graph.json`                                              |
@@ -374,7 +376,7 @@ python3 10-support/01-scripts/synapse.py retrieve --task "创建一个新的治�
 | 级别 | 名称     | 何时触发                                                                 | 耗时      |
 | :--- | :------- | :----------------------------------------------------------------------- | :-------- |
 | L0   | 快速脉搏 | 每 3-5 轮交互，或完成一个子任务后                                        | ~30s 内省 |
-| L1   | 标准自检 | DELIVERY 前、修改系统文件后（Standards/Protocols/SOUL.md）、长会话检查点 | ~2min     |
+| L1   | 标准自检 | DELIVERY 前、修改系统文件后（04-governance/02-standards/04-governance/03-protocols/SOUL.md）、长会话检查点 | ~2min     |
 | L2   | 深度审计 | 大任务结束、会话即将结束、@Prime 明确要求                                | ~5min     |
 
 **L0 快速脉搏** — 不需要读文件，纯内省：
@@ -393,7 +395,7 @@ python3 10-support/01-scripts/synapse.py retrieve --task "创建一个新的治�
 □ 命名规范：新文件是否遵循 DocumentStandard？
 □ 交叉引用：我引用的文件路径是否正确存在？
 □ 状态同步：07-memory/04-state/pre-genesis-state.md 是否需要更新？
-□ 公告检查：08-infrastructure/01-hive/bulletin.md 是否有新的 PENDING 消息？
+□ 公告检查：08-infrastructure/01-hive/Bulletin.md 是否有新的 PENDING 消息？
 ```
 
 **L2 深度审计** — 全面检查，适合大任务收尾：
@@ -431,7 +433,7 @@ Step 2: 收尾写入 (Finalize Writes) — 确保所有变更落盘
     □ 更新自己的 PROFILE 工作记录（本次会话完成了什么）
 
 Step 3: 状态标记 (Status Mark) — 留下可追溯的下线记录
-    □ 在 08-infrastructure/01-hive/bulletin.md 发布 SESSION_END 消息:
+    □ 在 08-infrastructure/01-hive/Bulletin.md 发布 SESSION_END 消息:
         - 本次会话完成的工作摘要
         - 未完成的工作及其进度
         - 需要其他 Worker 接手的事项（如有）
@@ -439,7 +441,7 @@ Step 3: 状态标记 (Status Mark) — 留下可追溯的下线记录
 
 Step 4: 交接准备 (Handover Prep) — 为下一个接手者铺路
     □ 如有未完成任务需要交接 → 在对应 Worker 的 Inbox 留消息
-    □ 如有阻塞项需要 @Prime 决策 → 在 08-infrastructure/01-hive/bulletin.md 中明确标注
+    □ 如有阻塞项需要 @Prime 决策 → 在 08-infrastructure/01-hive/Bulletin.md 中明确标注
     □ 确认所有文件路径引用正确（下一个 Agent 能找到）
 
 Step 5: 确认就绪 (Ready to Shutdown)

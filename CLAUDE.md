@@ -7,6 +7,7 @@ Updated: '2026-02-15'
 Created: 2026-02-15
 Layer: L4
 Constraint: REQUIRED
+Type: Knowledge
 ---
 
 # CLAUDE.md
@@ -98,7 +99,7 @@ python -m pytest tests/ -v
 | Dialectic/Thoughts | `07-memory/03-dialectic/` |
 | Knowledge | `07-memory/02-knowledge/` |
 | Learnings | `07-memory/03-learnings/` |
-| Announcements | `08-infrastructure/01-hive/bulletin.md` |
+| Announcements | `08-infrastructure/01-hive/Bulletin.md` |
 
 ## Current Status
 
