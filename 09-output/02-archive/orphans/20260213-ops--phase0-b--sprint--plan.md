@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Author: '@Worker-Kiro (参谋长/指挥官)'
 Scope: 'Phase 0-B 剩余任务推进 + 下一阶段目标制定'

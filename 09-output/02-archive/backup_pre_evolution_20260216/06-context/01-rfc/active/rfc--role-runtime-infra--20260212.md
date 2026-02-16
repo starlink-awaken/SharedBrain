@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Approved: '2026-02-12 by @Prime (路径 A: 批准为方向性蓝图)'
 Author: '@Worker-Kiro'

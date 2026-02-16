@@ -23,8 +23,6 @@ Layer: L0 天道层 (Axiom Layer)
 Constraint: 🔴 MANDATORY
 ---
 
-## 0. 形式化摘要 ≝
-
 ## 约束层级 ⚠️ REQUIRED
 
 > **本文件约束**: ⚠️ REQUIRED — 必须遵守

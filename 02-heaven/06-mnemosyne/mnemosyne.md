@@ -7,7 +7,7 @@ Updated: '2026-02-14'
 Source: "\u501F\u9274 Agent \u8BB0\u5FC6\u6280\u672F + MemSkill + Beads + memU"
 Created: 2026-02-15
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝
@@ -73,7 +73,9 @@ Mnemosyne ≝ {
     M1: {s | s ∈ ShortTerm ∧ duration(s) < τ₁ ∧ capacity(s) < κ},
     M2: {s | s ∈ LongTerm ∧ duration(s) ≥ τ₁ ∧ indexed(s)},
     M3: {s | s ∈ Core ∧ persistent(s) ∧ invariant(s)},
-    M4: {s | s ∈ SelfEvolving ∧ skill_evolution(s) ∧ controller(s)}
+    M4: {s | s ∈ SelfEvolving ∧ skill_evolution(s) ∧ controller(s)},
+    Shards: {Coding, Governance, World, Personal},
+    Refinery: {Distillation, Synthesis, Graphing}
 }
 ```
 
@@ -86,29 +88,33 @@ Mnemosyne ≝ {
 | **M2** | `LongTerm`     | 长期知识记忆 | > 24h     | ∞          |
 | **M3** | `Core`         | 核心恒久记忆 | 永久      | ∞          |
 | **M4** | `SelfEvolving` | 自进化记忆   | 永久+迭代 | ∞          |
+| **Shard**| `Distributed`| 分布式记忆块 | 永久      | ∞          |
 
 ---
 
 ## 2. 记忆运作机制
 
-### 2.1 记忆流动
+### 2.1 记忆流动 (Mnemosyne 2.0)
 
 ```
 记忆流动模型:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-外部信息 → [感知编码] → M0(会话)
-                            ↓ [注意提取]
-                          M1(短期)
-                            ↓ [巩固强化]
-                          M2(长期)
-                            ↓ [抽象提炼]
-                          M3(核心)
-                            ↓ [技能进化]
-                          M4(自进化)
+外部信息 (Argus) → [感知编码] → M0(会话)
+                                    ↓ [注意提取]
+                                  M1(短期)
+                                    ↓ [巩固强化]
+                                  M2(长期) ← [Refinery提炼] ← M0/M1
+                                    ↓ [抽象提炼]
+                                  M3(核心)
+                                    ↓ [技能进化]
+                                  M4(自进化)
 
-反方向:
-M4(自进化) → M3(核心) → [检索激活] → M2(长期) → M1(短期) → M0(会话)
+分布式存储 (Shards):
+├── Coding Shard (代码/模式)
+├── Governance Shard (规则/协议)
+├── World Shard (外部知识)
+└── Personal Shard (用户偏好)
 ```
 
 ### 2.2 记忆操作

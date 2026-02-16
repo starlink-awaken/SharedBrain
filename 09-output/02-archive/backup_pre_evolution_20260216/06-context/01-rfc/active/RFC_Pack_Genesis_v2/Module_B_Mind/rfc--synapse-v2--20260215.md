@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Author: '@Worker-Antigravity'
 Context: '[Synapse Protocol v1](../../../../../09-output/02-archive/orphans/rfc--synapse-v1--20260212.md) (APPROVED), [Mnemosyne 本体论](../../../../../02-heaven/06-mnemosyne/mnemosyne.md)'

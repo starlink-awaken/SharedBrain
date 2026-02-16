@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Protocol: 'UCF (Unified Constraint Framework)'
 Review: 'Self-Approved (MISSING: review file)'

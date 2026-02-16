@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Action: '请评估分类逻辑是否合理，以及命名规范是否需要调整。'
 Assignee: '@Worker-Claude'

@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L2
 Constraint: REQUIRED
 NotificationManager: "\u7EDF\u4E00\u901A\u77E5\u7BA1\u7406"
 Scheduler: "\u8C03\u5EA6\u51B3\u7B56\u5F15\u64CE"

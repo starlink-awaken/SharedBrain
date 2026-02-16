@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Related_RFCs: ['RFC-TRINITY-KERNEL-20260215']
 Related_Tasks: ['G-8', 'G-9', 'G-10', 'G-11']

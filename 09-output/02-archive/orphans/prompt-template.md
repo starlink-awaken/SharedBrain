@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 ANALYZE: 'Look for the *first* task block marked with `[STATUS: PENDING]`.'
 Autonomy: 'Try to solve problems yourself. Only ask for help if you are stuck for more than 3 attempts.'

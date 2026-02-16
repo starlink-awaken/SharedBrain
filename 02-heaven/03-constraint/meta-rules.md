@@ -5,7 +5,7 @@ Created: 2026-02-15
 Owner: @Worker-Antigravity
 Authority: 02-heaven/INDEX.md
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 ---
 
 

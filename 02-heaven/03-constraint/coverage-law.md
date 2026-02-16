@@ -6,7 +6,7 @@ Authority: 02-heaven/INDEX.md
 Updated: '2026-02-15'
 Created: 2026-02-15
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝

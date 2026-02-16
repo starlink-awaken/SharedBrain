@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L3
 Constraint: REQUIRED
 Birth: "\u5BF9\u8BDD\u4E2D\u6D8C\u73B0\u7684\u7CBE\u5F69\u7247\u6BB5 -> \u88AB Keeper\
   \ \u6355\u6349 -> \u5B58\u5165 `Patterns.md`\u3002"

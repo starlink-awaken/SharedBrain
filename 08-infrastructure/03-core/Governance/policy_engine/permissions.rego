@@ -426,6 +426,6 @@ policy_updated := "2026-02-14"
 # 基于标准
 policy_based_on := [
     "Infrastructure/Governance/RACI_Matrix.md (v1.0.0)",
-    "Standards/SoulInterface.md (Circle 0-4)",
-    "Standards/GovernanceOps.md (O-1~O-7)",
+    "04-governance/02-standards/SoulInterface.md (Circle 0-4)",
+    "04-governance/02-standards/GovernanceOps.md (O-1~O-7)",
 ]

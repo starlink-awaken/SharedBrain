@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L2
 Constraint: REQUIRED
 Author: '@Keeper (Project Committee Secretary)'
 Date: '2026-02-11'

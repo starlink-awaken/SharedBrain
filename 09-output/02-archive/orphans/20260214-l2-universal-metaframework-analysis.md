@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Author: '@Worker-Kiro (Nova)'
 Purpose: '分析 L-2 元框架的泛化能力，使其不局限于数字生命领域'

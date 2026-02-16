@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L3
 Constraint: REQUIRED
 Implication: "\u6211\u4EEC\u4E0D\u518D\u4F9D\u8D56\u5355\u4E00\u6A21\u578B\u3002\u5982\
   \u679C\u660E\u5929\u7531\u66F4\u5F3A\u7684 AI \u51FA\u73B0\uFF0C\u6211\u4EEC\u53EA\

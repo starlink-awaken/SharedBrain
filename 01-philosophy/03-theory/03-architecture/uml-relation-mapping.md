@@ -5,8 +5,8 @@ Owner: '@Worker-Antigravity'
 Authority: 01-philosophy/INDEX.md
 Related: _primitives.md, _relations.md, _relation-mechanism.md, _relation-analysis.md
 Created: 2026-02-15
-Layer: L1
-Constraint: STRICT
+Layer: L-1
+Constraint: AXIOM-LOCKED
 Type: Knowledge
 ---
 

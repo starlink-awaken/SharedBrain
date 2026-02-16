@@ -26,31 +26,63 @@ class SkillGenerator:
             # TODO: Implement actual LLM call (e.g., OpenAI, Anthropic, Local)
             raise NotImplementedError(f"Provider {self.provider} not implemented")
 
-    def _mock_generation(self, pattern: Dict[str, Any]) -> Dict[str, str]:
-        """Mock generation for MVP/Testing."""
-        name = pattern.get("name", "AutoSkill")
-        timestamp = pattern.get("timestamp", "2026-02-15")
+    def generate_playbook(self, goal: str, requirements: list = None) -> Dict[str, str]:
+        print(f"[SkillGenerator] Generating playbook for goal: {goal}")
 
-        markdown = f"""---
-Type: Skill
-Status: DRAFT
-Owner: @SkillForge
-Created: {timestamp}
----
+        if self.provider == "mock":
+            return self._mock_playbook_generation(goal, requirements)
+        else:
+            raise NotImplementedError(f"Provider {self.provider} not implemented")
 
-# Skill: {name}
+    def _mock_playbook_generation(self, goal: str, requirements: list = None) -> Dict[str, str]:
+        name = goal.lower().replace(" ", "-")
 
-## Description
-Auto-generated skill based on observed pattern: {pattern.get("description", "N/A")}
+        steps = []
+        if "lint" in goal.lower() or "fix" in goal.lower():
+            steps.append(
+                {
+                    "name": "lint-fix",
+                    "tool": "antibody",
+                    "method": "fix_lint",
+                    "description": "Fix linting errors.",
+                }
+            )
 
-## Capabilities
-- [ ] Capability A
-- [ ] Capability B
+        if "test" in goal.lower():
+            steps.append(
+                {
+                    "name": "run-tests",
+                    "tool": "pytest",
+                    "method": "run",
+                    "description": "Run test suite.",
+                }
+            )
 
-## Usage
-Run this skill to...
+        if not steps:
+            steps.append(
+                {
+                    "name": "default-step",
+                    "description": f"Action for {goal}",
+                    "action": {"tool": "generic", "method": "execute"},
+                }
+            )
+
+        yaml_content = f"""name: {name}
+version: 1.0.0
+type: generated
+description: Auto-generated playbook for '{goal}'
+
+steps:
 """
-        return {"markdown": markdown, "filename": f"{name.lower().replace(' ', '_')}.md"}
+        for step in steps:
+            yaml_content += f"  - name: {step['name']}\n"
+            yaml_content += f"    description: {step['description']}\n"
+            if "tool" in step:
+                yaml_content += f"    action:\n"
+                yaml_content += f"      tool: {step['tool']}\n"
+                yaml_content += f"      method: {step['method']}\n"
+
+        return {"yaml": yaml_content, "filename": f"{name}.yaml"}
 
 
 if __name__ == "__main__":

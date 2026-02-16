@@ -1,0 +1,8 @@
+# Neural Link Dependencies
+# Minimal dependencies for v1 prototype
+
+# Future v2 dependencies:
+# watchdog>=3.0.0  # File watching
+# pyperclip>=1.8.0  # Clipboard monitoring
+# flask>=2.0.0  # API endpoint
+# anthropic>=0.18.0  # Claude API for LLM prediction

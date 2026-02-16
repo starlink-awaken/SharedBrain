@@ -10,8 +10,8 @@ memsearch: "\u5FAE\u4FE1\u6587\u7AE0 - OpenClaw\u8BB0\u5FC6\u7CFB\u7EDF\u8F7B\u9
   \u5316\u590D\u523B"
 OpenContext: https://github.com/0xranx/OpenContext
 Created: 2026-02-15
-Layer: L1
-Constraint: STRICT
+Layer: L-1
+Constraint: AXIOM-LOCKED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝

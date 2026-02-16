@@ -11,22 +11,6 @@ Type: Knowledge
 
 
 
----
-
-
-# 🎯 L1 愿景层索引 (L1 Vision Index)
-
----
-Status: ACTIVE
-Version: 4.0 (Ten-Pillar Compliant)
-Created: 2026-02-14
-Updated: 2026-02-15
-Author: @Worker-Antigravity
-Owner: "@Prime + @Avatar"
-Authority: L0 Heaven Axioms v4.0
-Layer: L1 愿景层 (Vision Layer)
-Constraint: 🟠 STRICT
----
 
 ## 0. 形式化摘要 ≝
 

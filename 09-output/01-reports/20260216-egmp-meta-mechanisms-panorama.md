@@ -5,7 +5,7 @@ Owner: '@Worker-Codex'
 Authority: '09-output/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Type: 'Report'
 ---

@@ -5,7 +5,7 @@ Owner: '@Worker-Codex'
 Authority: 06-context/INDEX.md
 Updated: '2026-02-16'
 Created: '2026-02-16'
-Layer: L3
+Layer: L2
 Constraint: REQUIRED
 Date: '2026-02-16'
 Reviewer: '@Worker-Codex'

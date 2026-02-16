@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Brain: 'Claude / Trae (通过 Stdin/Stdout 交互)'
 Driver: '`ralph-loop.sh` (极简 Bash 脚本)'

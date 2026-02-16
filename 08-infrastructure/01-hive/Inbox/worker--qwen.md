@@ -5,7 +5,7 @@ Owner: '@Worker-Codex'
 Authority: 08-infrastructure/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Layer: L4
 Constraint: REQUIRED
 Type: Knowledge
 ---

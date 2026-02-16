@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L2
 Constraint: REQUIRED
 Amendment: '`Constitution/Amendment_03_AgentGovernance.md`'
 Author: '@Keeper (Project Committee Secretary)'

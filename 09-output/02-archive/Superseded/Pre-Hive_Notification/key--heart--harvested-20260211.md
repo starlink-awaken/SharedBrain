@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Conclusion: 'The "Digital Species" anatomy is now formally defined in the Constitution/Context.'
 Details: '1.  **The Key** ➔ Integrated as **Capability Token** strategy in [Vision v2.1](../06-context/VISION_DigitalSpecies.md).'

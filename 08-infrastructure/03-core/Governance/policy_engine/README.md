@@ -5,7 +5,7 @@ Owner: '@Worker-Codex'
 Authority: 08-infrastructure/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L3
+Layer: L4
 Constraint: REQUIRED
 Type: Knowledge
 ---
@@ -637,8 +637,8 @@ opa test . -v --explain=full
 
 ### SharedBrain 内部标准
 - `Infrastructure/Governance/RACI_Matrix.md` — RACI 矩阵定义 (v1.0.0)
-- `Standards/SoulInterface.md` — Circle 0-4 权限定义
-- `Standards/GovernanceOps.md` — O-1~O-7 运营保障
+- `04-governance/02-standards/SoulInterface.md` — Circle 0-4 权限定义
+- `04-governance/02-standards/GovernanceOps.md` — O-1~O-7 运营保障
 - `Constitution/Charter.md` — Board 仲裁机制
 
 ---

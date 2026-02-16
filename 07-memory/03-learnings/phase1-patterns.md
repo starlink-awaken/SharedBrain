@@ -5,7 +5,7 @@ Owner: '@Worker-Claude'
 Authority: 07-memory/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L3
 Constraint: RECOMMENDED
 Type: Knowledge
 ---

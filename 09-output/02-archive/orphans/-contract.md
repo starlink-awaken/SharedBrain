@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Slug: '英文/拼音简述，使用下划线分隔'
 TYPE: '类型前缀 (RES/ARC/OPS/INC)'

@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L2
 Constraint: REQUIRED
 Archival: "*   \u79FB\u52A8\u81F3 `archive/` \u76EE\u5F55\u3002"
 Completion: "*   \u4EA4\u4ED8\u6240\u6709 Deliverables\u3002"

@@ -7,8 +7,8 @@ Updated: '2026-02-15'
 Method: L-1 Bootstrap Self-Derivation (Post v4.0 Restructure)
 Location: '`verification/_self-derivation.md`'
 Created: 2026-02-15
-Layer: L1
-Constraint: STRICT
+Layer: L-1
+Constraint: AXIOM-LOCKED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝

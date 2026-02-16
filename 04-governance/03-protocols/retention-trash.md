@@ -5,7 +5,7 @@ Owner: '@Worker-Codex'
 Authority: '06-context/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: 'L3'
+Layer: L2
 Constraint: 'REQUIRED'
 Type: Protocol
 ID: 'RFC-20260216-RTP-01'

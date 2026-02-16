@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Date: '2026-02-15'
 Hooks: '定义为 Git Pre-commit/Post-commit hooks (如果用户环境支持)。'

@@ -18,7 +18,7 @@ Updated: '2026-02-15'
 10-support: "\u811A\u672C\u3001\u6A21\u677F\u4E0E\u5DE5\u5177\u3002"
 Created: 2026-02-15
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝

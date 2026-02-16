@@ -5,8 +5,8 @@ Owner: '@Worker-Antigravity'
 Authority: 00-origin/INDEX.md
 Updated: '2026-02-14'
 Created: 2026-02-15
-Layer: L0
-Constraint: MANDATORY
+Layer: L-2
+Constraint: GENESIS-LOCKED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝

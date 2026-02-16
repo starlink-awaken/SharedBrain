@@ -7,7 +7,7 @@ Root: '@Prime (The Human)'
 Delegates: '@Board, @Avatar, @Worker-Antigravity'
 Created: 2026-02-15
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 Type: Knowledge
 ---
 

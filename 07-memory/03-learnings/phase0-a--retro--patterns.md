@@ -6,7 +6,7 @@ Authority: 07-memory/INDEX.md
 Updated: "2026-02-12 (\u5168\u5458\u590D\u76D8\u6C47\u603B\u540E\u8865\u5145\u6A21\
   \u5F0F 6-10)"
 Created: '2026-02-15'
-Layer: L4
+Layer: L3
 Constraint: REQUIRED
 Date: '2026-02-12'
 Source: "`Report/20260212_Retro_Phase0A_\u521B\u4E16\u534F\u8BAE.md` + `Report/20260212_Retro_Phase0A_\u5168\

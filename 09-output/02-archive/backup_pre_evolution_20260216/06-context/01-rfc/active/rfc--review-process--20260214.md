@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 APPROVE: '无条件通过。'
 APPROVE_WITH_CONDITIONS: '附带强制条件通过 (需 Implementer 承诺)。'

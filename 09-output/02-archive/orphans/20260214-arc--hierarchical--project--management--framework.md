@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 Author: '@Worker-Kiro (参谋长/指挥官)'
 Objective: '建立 SharedBrain P0 交叉关注点基础，为核心服务构建奠定地基'

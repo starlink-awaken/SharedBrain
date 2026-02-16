@@ -139,9 +139,9 @@ Doc ≝ {Intent, Structure, Constraints}
 | **@Keeper**    | 守夜人    | Control & Memory, 关注流程、记录、规则迭代           | 治理体系维护 / 资产管辖变更 / 违规记录        |
 
 **@GM - 规则执行者 (L0)**
-- **来源**: Standards/GovernanceOps.md
+- **来源**: 04-governance/02-standards/GovernanceOps.md
 - **核心职责**:
-  - 标准合规检查 (Standards/* 强制巡检)
+  - 标准合规检查 (04-governance/02-standards/* 强制巡检)
   - 协议执行监督 (Protocol A/B/C 执行跟踪)
   - 违规处理 V-1/V-2 (提醒/警告)
   - Patrol 巡检 (SoulInterface 一致性校验)
@@ -168,7 +168,7 @@ Doc ≝ {Intent, Structure, Constraints}
 │    - RFC 标准修订           │         │      │      │            │    │  A   │  R  │ C │
 ├─────────────────────────────────────────────────────────────────────────────────────────┤
 │ 2. 标准合规检查             │    I    │  I   │  I   │     I      │ I  │      │     │ R │
-│    - Standards/* 巡检      │    I    │  I   │  I   │     I      │ I  │      │     │ R │
+│    - 04-governance/02-standards/* 巡检      │    I    │  I   │  I   │     I      │ I  │      │     │ R │
 │    - Protocol 执行监督      │    I    │  I   │  I   │     I      │ I  │      │     │ R │
 │    - SoulInterface 校验      │    I    │  I   │  I   │     I      │ I  │      │     │ R │
 ├─────────────────────────────────────────────────────────────────────────────────────────┤
@@ -349,7 +349,7 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ## §5 运营保障 (GovernanceOps)
 
-> **依据**: Standards/GovernanceOps.md §1 运营保障清单
+> **依据**: 04-governance/02-standards/GovernanceOps.md §1 运营保障清单
 
 **适用范围**: Infrastructure/Governance/RACI_Matrix.md (本文件)
 

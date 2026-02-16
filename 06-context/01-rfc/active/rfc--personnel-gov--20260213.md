@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L2
 Constraint: REQUIRED
 Author: '@Worker-Antigravity (Red Team / Deep Review)'
 Revised: "2026-02-13 (\u57FA\u4E8E @Worker-Antigravity \u81EA\u5BA1\u53CD\u9988)"

@@ -6,7 +6,7 @@ Authority: 02-heaven/INDEX.md
 Protected: "Ring 0 \u2014 \u7EDD\u5BF9\u6838\u5FC3"
 Created: 2026-02-15
 Layer: L0
-Constraint: MANDATORY
+Constraint: SEALED
 Type: Knowledge
 ---
 

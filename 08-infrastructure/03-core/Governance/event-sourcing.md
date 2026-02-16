@@ -93,7 +93,7 @@ graph TB
 | SharedBrain 资源 | PROV 类型 | 命名空间 URI | 示例 |
 |------------------|----------|-------------|------|
 | L0 文件 (SOUL.md, IDENTITY.md) | `sb:GovernanceDocument` | `sb:resource-{hash}` | `sb:SOUL.md#v2` |
-| L1 文件 (标准、协议) | `sb:StandardDocument` | `sb:resource-{hash}` | `sb:Standards/SoulInterface.md#v1` |
+| L1 文件 (标准、协议) | `sb:StandardDocument` | `sb:resource-{hash}` | `sb:04-governance/02-standards/SoulInterface.md#v1` |
 | L2 文件 (治理配置) | `sb:GovernanceConfig` | `sb:resource-{hash}` | `sb:policy_engine/permissions.rego#v1.0.0` |
 | L3 文件 (上下文、RFC) | `sb:ContextDocument` | `sb:resource-{hash}` | `sb:Context/RFC_001.md#draft` |
 | L4 文件 (工作区) | `sb:WorkspaceFile` | `sb:resource-{hash}` | `sb:Workspace/draft.md#v1` |

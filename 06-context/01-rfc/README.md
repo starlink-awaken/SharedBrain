@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: L4
+Layer: L2
 Constraint: REQUIRED
 Approval: "*   \u83B7\u5F97\u6279\u51C6\u540E\uFF0C\u72B6\u6001\u66F4\u65B0\u4E3A\
   \ `APPROVED`\u3002"

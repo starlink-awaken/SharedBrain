@@ -5,7 +5,7 @@ Owner: '@Worker-Antigravity'
 Authority: '09-output/INDEX.md'
 Updated: '2026-02-15'
 Created: '2026-02-15'
-Layer: 'L4'
+Layer: L4
 Constraint: 'REQUIRED'
 00-origin: '这个想法的起源是什么？为什么现在出现？'
 01-philosophy: '这个想法符合什么哲学/原则？'

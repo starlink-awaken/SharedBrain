@@ -5,7 +5,7 @@ Owner: '@GM'
 Authority: 02-heaven/03-constraint/meta-rules.md
 Created: 2026-02-14
 Layer: L0
-Constraint: ABSOLUTE
+Constraint: SEALED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝
@@ -62,7 +62,7 @@ ArchitectureRule : Rule
 ### 1.1 层级定义
 
 ```
-SharedBrain 架构层级：
+SharedBrain 架构层级 (Cognitive Loop):
 ┌─────────────────────────────────────────────────────────────────────┐
 │                    L-1 Philosophy (哲学元元层)                        │
 │              12维度哲学框架 + 形式化推理工具                          │
@@ -90,6 +90,12 @@ SharedBrain 架构层级：
 │                 L3 Implementation (实施层)                            │
 │                    具体任务/Agent/角色                                │
 └─────────────────────────────────────────────────────────────────────┘
+
+大统一架构 (Grand Unification Architecture):
+1. Core (内核层): Matrix + Cortex + Mnemosyne 2.0 (L3 Infrastructure)
+2. Control (控制层): Decision Authorization + SIGMA + Pantheon (L2 Governance)
+3. Method (方法层): Meta-Methodology + NeuroFlow (L2 SOPs)
+4. Interface (接口层): Symbiosis + Argus (L3 Actors)
 ```
 
 ### 1.2 层级职责

@@ -11,8 +11,6 @@ Type: Knowledge
 ---
 # 📄 文档标准 (Document Standard) — L2 治理层
 
-## 0. 形式化摘要 ≝
-
 ## 约束层级 ⚠️ REQUIRED
 
 > **本文件约束**: ⚠️ REQUIRED — 必须遵守

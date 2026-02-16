@@ -7,8 +7,8 @@ Updated: '2026-02-14'
 Source: "\u501F\u9274 Antonio Gulli 21\u79CD\u667A\u80FD\u4F53\u8BBE\u8BA1\u6A21\u5F0F\
   \ + 5\u79CD\u7ECF\u5178\u67B6\u6784\u6A21\u5F0F + Google Cloud"
 Created: 2026-02-15
-Layer: L1
-Constraint: STRICT
+Layer: L-1
+Constraint: AXIOM-LOCKED
 Type: Knowledge
 ---
 ## 0. 形式化摘要 ≝
