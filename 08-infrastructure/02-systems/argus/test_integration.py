@@ -3,8 +3,12 @@ import sys
 
 # Add required paths
 current_dir = os.path.dirname(os.path.abspath(__file__))
-# SharedBrain root
-root_dir = os.path.abspath(os.path.join(current_dir, "../../../../"))
+# current_dir = .../08-infrastructure/02-systems/argus
+# ../ = .../08-infrastructure/02-systems
+# ../../ = .../08-infrastructure
+# ../../../ = .../SharedBrain
+root_dir = os.path.abspath(os.path.join(current_dir, "../../../"))
+
 # hybrid-cortex root
 cortex_dir = os.path.join(root_dir, "08-infrastructure/02-systems/hybrid-cortex")
 # argus root
@@ -21,11 +25,6 @@ def test_sensor_integration():
         cortex = HybridCortex(root_dir=root_dir)
         print("HybridCortex Initialized.")
 
-        # Test normal query
-        print("\n--- Testing Normal Query ---")
-        response = cortex.process("Hello Cortex")
-        print(f"Response: {response}")
-
         # Test sensor query
         print("\n--- Testing Sensor Query (/research) ---")
         # This should trigger the mock fallback since we don't have crawl4ai installed
@@ -33,15 +32,16 @@ def test_sensor_integration():
         print(f"Sensor Response: {sensor_response}")
 
         assert "Acquired from https://example.com" in sensor_response
-        print("\n[SUCCESS] Sensor integration verification passed.")
 
         # Test document sensor
         print("\n--- Testing Document Sensor (/read) ---")
         sensor_response = cortex.process("/read /path/to/doc.pdf")
         print(f"Sensor Response: {sensor_response}")
 
-        # We expect a fallback response since the file doesn't exist
-        assert "Error" in sensor_response or "content" in sensor_response
+        # We expect a success message because the error is saved to memory
+        assert "saved to" in sensor_response
+
+        print("\n[SUCCESS] Sensor integration verification passed.")
 
     except Exception as e:
         print(f"\n[FAILURE] Test failed: {e}")

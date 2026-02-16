@@ -28,6 +28,29 @@ class ReasoningEngine:
         else:
             self.flow_engine = None
 
+    def detect_gap(self, response: str) -> Optional[str]:
+        # Simple heuristic gap detection
+        # In a real system, this would use an LLM classifier
+        triggers = [
+            "I don't know",
+            "I don't have information",
+            "I cannot find",
+            "I am unable to access",
+            "my knowledge cutoff",
+            "I'm not sure about",
+        ]
+
+        lower_response = response.lower()
+        for trigger in triggers:
+            if trigger.lower() in lower_response:
+                return f"Detected uncertainty: '{trigger}'"
+        return None
+
+    def formulate_search(self, query: str, context: Dict[str, Any] = None) -> str:
+        # Simple query extraction
+        # Could be improved with LLM extraction
+        return query
+
     def think(self, query: str, context: Dict[str, Any] = None, mode: str = "intuition") -> str:
         print(f"[ReasoningEngine] Thinking about: {query} (Mode: {mode})")
 

@@ -136,13 +136,18 @@ d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
 | 代码生成 | ★★★☆☆ | 🟢 | 非主要职责 |
 
 ### [12] 交付标准 (Delivery) 🟠
+| **检查协议** | **必须执行 Pre-Execution Checklist (针对所有操作)** |
+| 协议 | **重大变更必须执行 Protocol-T 分析** |
+
+> ⚠️ **强制要求**: 根据 RFC-20260216-PRE-EXEC-CHECK，所有执行性操作前必须完成检查清单。
+> 口诀: "收到指令，停三秒：1.这是什么操作？2.什么规则适用？3.上次犯了什么错？"
+> 涉及文件删除时，额外执行 RFC-20260216-FILE-DEL-SAFETY 协议。
 
 | 标准 | 内容 |
 |:---|:---|
 | 质量等级 | V-2 (质量 > 效率) |
 | 格式 | Markdown |
 | 特色 | 多模型交叉验证 + 红蓝对抗视角 |
-| 协议 | **重大变更必须执行 Protocol-T 分析** |
 | 归档路径 | `Memories/Feedback/DELIVERY_OpenCode_*.md` |
 | 更新 | `GLOBAL_TODO.md` 状态更新 |
 | 通知 | @Worker-Kiro (通过状态文件) |

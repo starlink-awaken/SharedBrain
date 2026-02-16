@@ -100,6 +100,11 @@ Doc ≝ {Intent, Structure, Constraints}
 - 质量: 及时，准确
 - 格式: 结构化文档
 - 协议: 必须执行 Protocol-T 分析 (针对重大变更)
+- **检查协议**: 必须执行 Pre-Execution Checklist (针对所有操作)
+
+> ⚠️ **强制要求**: 根据 RFC-20260216-PRE-EXEC-CHECK，所有执行性操作前必须完成检查清单。
+> 口诀: "收到指令，停三秒：1.这是什么操作？2.什么规则适用？3.上次犯了什么错？"
+> 涉及文件删除时，额外执行 RFC-20260216-FILE-DEL-SAFETY 协议。
 
 ---
 
