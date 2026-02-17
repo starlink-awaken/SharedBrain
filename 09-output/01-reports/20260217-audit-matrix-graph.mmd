@@ -52,7 +52,13 @@ graph TD
     legacy_mechanism(legacy-mechanism)
     identity_definition(identity-definition)
     value_anchors(value-anchors)
+    SESSION_3_COMPLETION_REPORT_md(SESSION_3_COMPLETION_REPORT.md)
+    NEXT_STEPS_PLAN_md(NEXT_STEPS_PLAN.md)
+    CONFIGURATION_md(CONFIGURATION.md)
+    QUALITY_IMPROVEMENT_REPORT_v1_md(QUALITY_IMPROVEMENT_REPORT_v1.md)
+    LICENSE_2(LICENSE 2)
     OPERATOR_md(OPERATOR.md)
+    FINAL_DELIVERY_SUMMARY_md(FINAL_DELIVERY_SUMMARY.md)
     03_vision_INDEX_md(03-vision/INDEX.md)
     03_vision_total_unification_strategy_md(03-vision/total-unification-strategy.md)
     03_vision_01_mission_vision_mission_direction_md(03-vision/01-mission/vision-mission-direction.md)
@@ -61,7 +67,7 @@ graph TD
     _crush_crush_db(.crush/crush.db)
     _crush_logs_crush_log(.crush/logs/crush.log)
     08_infrastructure_INDEX_md(08-infrastructure/INDEX.md)
-    08_infrastructure_01_hive_Bulletin_md(08-infrastructure/01-hive/Bulletin.md)
+    08_infrastructure_02_systems_config_system_config_yaml(08-infrastructure/02-systems/config/system_config.yaml)
     08_infrastructure_02_systems_hybrid_cortex_prompts_system_autonomy_md(08-infrastructure/02-systems/hybrid-cortex/prompts/system-autonomy.md)
     08_infrastructure_02_systems_pao_context_templates_json(08-infrastructure/02-systems/pao/context_templates.json)
     08_infrastructure_02_systems_pao_neural_pulsar_spec_md(08-infrastructure/02-systems/pao/neural-pulsar-spec.md)
@@ -95,10 +101,14 @@ graph TD
     07_memory_02_knowledge_world_trends_trend_1771302157686_Hacker_News_json(07-memory/02-knowledge/world/trends/trend_1771302157686_Hacker_News.json)
     07_memory_02_knowledge_world_trends_trend_1771291874909_research_json(07-memory/02-knowledge/world/trends/trend_1771291874909_research.json)
     07_memory_02_knowledge_world_trends_trend_1771301300918_software_json(07-memory/02-knowledge/world/trends/trend_1771301300918_software.json)
+    07_memory_02_knowledge_world_trends_trend_1771316054581_Hacker_News_json(07-memory/02-knowledge/world/trends/trend_1771316054581_Hacker_News.json)
+    07_memory_02_knowledge_world_trends_trend_1771316841793_Hacker_News_json(07-memory/02-knowledge/world/trends/trend_1771316841793_Hacker_News.json)
     07_memory_02_knowledge_world_trends_trend_1771302157685_Hacker_News_json(07-memory/02-knowledge/world/trends/trend_1771302157685_Hacker_News.json)
     07_memory_02_knowledge_world_trends_2026_workflow_optimization_analysis_md(07-memory/02-knowledge/world/trends/2026-workflow-optimization-analysis.md)
     07_memory_02_knowledge_world_trends_trend_1771303461862_Hacker_News_json(07-memory/02-knowledge/world/trends/trend_1771303461862_Hacker_News.json)
     07_memory_02_knowledge_world_trends_trend_1771302157666_Hacker_News_json(07-memory/02-knowledge/world/trends/trend_1771302157666_Hacker_News.json)
+    07_memory_02_knowledge_world_trends_trend_1771316837216_Hacker_News_json(07-memory/02-knowledge/world/trends/trend_1771316837216_Hacker_News.json)
+    07_memory_02_knowledge_world_trends_trend_1771316054580_Hacker_News_json(07-memory/02-knowledge/world/trends/trend_1771316054580_Hacker_News.json)
     07_memory_02_knowledge_world_trends_trend_1771302154985_GitHub_Trends_json(07-memory/02-knowledge/world/trends/trend_1771302154985_GitHub_Trends.json)
     07_memory_02_knowledge_world_summaries_2026_02_17_daily_brief_md(07-memory/02-knowledge/world/summaries/2026-02-17-daily-brief.md)
     07_memory_02_knowledge_governance_p0_governance_remediation_plan_20260216_md(07-memory/02-knowledge/governance/p0-governance-remediation-plan-20260216.md)
@@ -4049,8 +4059,24 @@ graph TD
     00_origin --> legacy_mechanism
     00_origin --> identity_definition
     00_origin --> value_anchors
+    SESSION_3_COMPLETION_REPORT_md -.->|Violates| R1
+    SESSION_3_COMPLETION_REPORT_md -.->|Violates| R2
+    SESSION_3_COMPLETION_REPORT_md -.->|Violates| R4
+    NEXT_STEPS_PLAN_md -.->|Violates| R1
+    NEXT_STEPS_PLAN_md -.->|Violates| R2
+    NEXT_STEPS_PLAN_md -.->|Violates| R4
+    CONFIGURATION_md -.->|Violates| R1
+    CONFIGURATION_md -.->|Violates| R2
+    CONFIGURATION_md -.->|Violates| R4
+    QUALITY_IMPROVEMENT_REPORT_v1_md -.->|Violates| R1
+    QUALITY_IMPROVEMENT_REPORT_v1_md -.->|Violates| R2
+    QUALITY_IMPROVEMENT_REPORT_v1_md -.->|Violates| R4
+    LICENSE_2 -.->|Violates| R1
     OPERATOR_md -.->|Violates| R1
     OPERATOR_md -.->|Violates| R2
+    FINAL_DELIVERY_SUMMARY_md -.->|Violates| R1
+    FINAL_DELIVERY_SUMMARY_md -.->|Violates| R2
+    FINAL_DELIVERY_SUMMARY_md -.->|Violates| R4
     03_vision_INDEX_md -.->|Violates| R2
     03_vision_INDEX_md -.->|Violates| R4
     03_vision_total_unification_strategy_md -.->|Violates| R2
@@ -4061,8 +4087,7 @@ graph TD
     _crush_logs_crush_log -.->|Violates| R3
     08_infrastructure_INDEX_md -.->|Violates| R2
     08_infrastructure_INDEX_md -.->|Violates| R4
-    08_infrastructure_01_hive_Bulletin_md -.->|Violates| R1
-    08_infrastructure_01_hive_Bulletin_md -.->|Violates| R2
+    08_infrastructure_02_systems_config_system_config_yaml -.->|Violates| R1
     08_infrastructure_02_systems_hybrid_cortex_prompts_system_autonomy_md -.->|Violates| R2
     08_infrastructure_02_systems_pao_context_templates_json -.->|Violates| R1
     08_infrastructure_02_systems_pao_neural_pulsar_spec_md -.->|Violates| R2
@@ -4101,10 +4126,14 @@ graph TD
     07_memory_02_knowledge_world_trends_trend_1771302157686_Hacker_News_json -.->|Violates| R1
     07_memory_02_knowledge_world_trends_trend_1771291874909_research_json -.->|Violates| R1
     07_memory_02_knowledge_world_trends_trend_1771301300918_software_json -.->|Violates| R1
+    07_memory_02_knowledge_world_trends_trend_1771316054581_Hacker_News_json -.->|Violates| R1
+    07_memory_02_knowledge_world_trends_trend_1771316841793_Hacker_News_json -.->|Violates| R1
     07_memory_02_knowledge_world_trends_trend_1771302157685_Hacker_News_json -.->|Violates| R1
     07_memory_02_knowledge_world_trends_2026_workflow_optimization_analysis_md -.->|Violates| R2
     07_memory_02_knowledge_world_trends_trend_1771303461862_Hacker_News_json -.->|Violates| R1
     07_memory_02_knowledge_world_trends_trend_1771302157666_Hacker_News_json -.->|Violates| R1
+    07_memory_02_knowledge_world_trends_trend_1771316837216_Hacker_News_json -.->|Violates| R1
+    07_memory_02_knowledge_world_trends_trend_1771316054580_Hacker_News_json -.->|Violates| R1
     07_memory_02_knowledge_world_trends_trend_1771302154985_GitHub_Trends_json -.->|Violates| R1
     07_memory_02_knowledge_world_summaries_2026_02_17_daily_brief_md -.->|Violates| R2
     07_memory_02_knowledge_world_summaries_2026_02_17_daily_brief_md -.->|Violates| R4
