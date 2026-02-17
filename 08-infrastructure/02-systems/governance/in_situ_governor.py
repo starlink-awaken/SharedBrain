@@ -18,6 +18,7 @@ import yaml
 # 🎯 P0-2 Fix: Import fallback managers from system_loader
 try:
     import sys
+
     core_path = Path(__file__).resolve().parent.parent / "core"
     sys.path.insert(0, str(core_path))
     from system_loader import _StubHealthManager, _StubInterruptManager
@@ -27,10 +28,10 @@ except ImportError:
         def __init__(self):
             self.db_path = None
             self.archive_dir = None
-        
+
         def evaluate_system_health(self):
             return {"status": "ok", "load": 0.5, "fallback": True}
-        
+
         def get_degradation_level(self, load: float):
             if load > 0.95:
                 return 3
@@ -39,14 +40,14 @@ except ImportError:
             elif load > 0.75:
                 return 1
             return 0
-        
+
         def handle_emergency(self):
             logging.warning("[HealthManager Stub] Emergency handling (stub)")
-    
+
     class _StubInterruptManager:
         def __init__(self, queue_path=None):
             self.queue_path = queue_path
-        
+
         def check_for_preemption(self, level: int):
             return None
 
@@ -593,7 +594,20 @@ class InSituGovernor:
 
     def _load_health_manager(self):
         try:
-            module = importlib.import_module("health-manager")
+            # Try loading via SystemLoader first if available
+            try:
+                from system_loader import SystemLoader, ModuleLoaders
+
+                return ModuleLoaders.load_health_manager()
+            except ImportError:
+                pass
+
+            # Fallback to direct import (handling hyphen)
+            try:
+                module = importlib.import_module("health_manager")
+            except ImportError:
+                module = importlib.import_module("health-manager")
+
             manager = module.SystemHealthManager()
             manager.db_path = self.event_db_path
             manager.archive_dir = self._resolve_path("07-memory/05-archive")
@@ -609,7 +623,19 @@ class InSituGovernor:
 
     def _load_interrupt_manager(self):
         try:
-            module = importlib.import_module("interrupt-manager")
+            # Try loading via SystemLoader first if available
+            try:
+                from system_loader import SystemLoader, ModuleLoaders
+
+                return ModuleLoaders.load_interrupt_manager()
+            except ImportError:
+                pass
+
+            try:
+                module = importlib.import_module("interrupt_manager")
+            except ImportError:
+                module = importlib.import_module("interrupt-manager")
+
             queue_path = self._resolve_path("07-memory/04-state/interrupt_queue.json")
             return module.InterruptManager(queue_path=queue_path)
         except Exception as e:
