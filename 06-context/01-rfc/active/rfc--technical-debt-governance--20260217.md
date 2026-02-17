@@ -15,7 +15,7 @@ Deadline: 2026-02-24
 
 > **ID**: RFC-20260217-TDG
 > **Type**: Action (执行方案)
-> **Status**: DRAFT → REVIEW (多角色评审通过)
+> **Status**: APPROVED
 > **Author**: @Worker-Antigravity
 > **Priority**: P1
 > **Layer**: L1
