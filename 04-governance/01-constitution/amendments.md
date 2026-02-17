@@ -23,7 +23,7 @@ Doc ≝ {Intent, Structure, Constraints}
 
 # 📜 Constitution Amendments Log
 
-**Authority**: [ratification-checklist.md](./Drafts/ratification--checklist.md)
+**Authority**: [ratification-checklist.md](./Drafts/ratification-checklist.md)
 **Maintainer**: @Keeper
 
 This document logs all **ratified** and **enacted** amendments to the Constitution.

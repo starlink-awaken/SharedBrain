@@ -677,7 +677,7 @@ meta_rules:
 
 - [meta-rules.yaml](../../../08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml)
 - [soul-interface.md](../../../04-governance/02-standards/soul-interface.md)
-- [c-hive.md](../../../04-governance/03-protocols/c-hive.md)
+- [c-hive.md](../../../04-governance/03-protocols/hive-protocol.md)
 
 ---
 

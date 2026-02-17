@@ -3,7 +3,7 @@
 # SharedBrain CLI Wrapper
 # Usage: ./brain <command> [args...]
 
-PYTHON_SCRIPT="10-support/02-bridge/sharedbrain_interface.py"
+PYTHON_SCRIPT="10-support/02-bridge/sharedbrain-interface.py"
 
 if [ ! -f "$PYTHON_SCRIPT" ]; then
     echo "Error: SharedBrain interface not found at $PYTHON_SCRIPT"

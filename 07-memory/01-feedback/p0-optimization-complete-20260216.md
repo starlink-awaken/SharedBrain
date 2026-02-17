@@ -116,8 +116,8 @@ Tags:
 
 ✅ 07-memory/01-feedback/architecture-analysis-20260216.md
 
-- `[Synapse 健康报告](运行 `sharedbrain health`)` → 纯文本描述
-- `[治理检查报告](运行 `sharedbrain check governance`)` → 纯文本描述
+- `Synapse 健康报告：运行 sharedbrain health` → 纯文本描述
+- `治理检查报告：运行 sharedbrain check governance` → 纯文本描述
 ```
 
 ### 剩余断链 (1个)

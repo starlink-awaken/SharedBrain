@@ -9,7 +9,7 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
 Author: '@Worker-Antigravity'
-Context: '[Synapse Protocol v1](../../../09-output/02-archive/orphans/rfc--synapse-v1--20260212.md)
+Context: '[Synapse Protocol v1](../../../09-output/02-archive/orphans/rfc-synapse-v1-20260212.md)
   (APPROVED), [Mnemosyne 本体论](../../../02-heaven/06-mnemosyne/mnemosyne.md)'
 Derivation: L-2 → L-1 → L0 → L1 → L2 完整推演
 M-1: '`synapse build` 完成编译，生成完整 graph.json (节点数 ≥ 100, 边数 ≥ 200)'

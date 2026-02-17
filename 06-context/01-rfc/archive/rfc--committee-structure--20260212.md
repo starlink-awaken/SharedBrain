@@ -169,8 +169,8 @@ Agents/Committee/
 
 ## 快速导航
 - [INDEX.md](../../../02-heaven/INDEX.md) — 按浏览所有 RFC 反馈
-- [ABBREVIATIONS.md](ABBREVIATIONS.md) — RFC 缩写对照
-- [Templates/](10-support/03-templates/) — 反馈提交模板
+- ABBREVIATIONS.md（历史链接：`ABBREVIATIONS.md`） — RFC 缩写对照
+- Templates/（历史链接：`10-support/03-templates/`） — 反馈提交模板
 
 ## 目录说明
 - `Active/` — 活跃/审议中 RFC 的反馈
@@ -193,14 +193,14 @@ Agents/Committee/
 
 | RFC                         | 缩写 | 状态          | 反馈数量 | 最新日期   | 目录                                                         |
 | :-------------------------- | :--- | :------------ | :------- | :--------- | :----------------------------------------------------------- |
-| Role Runtime Infrastructure | RRI  | DRAFT         | 2        | 2026-02-12 | [Active/RFC_RRI_20260212/](Active/RFC_RRI_20260212/)         |
-| Architecture v2 Genesis     | ARCH | APPROVED v2.3 | 8        | 2026-02-11 | [Active/RFC_ARCH_v2_20260211/](Active/RFC_ARCH_v2_20260211/) |
+| Role Runtime Infrastructure | RRI  | DRAFT         | 2        | 2026-02-12 | Active/RFC_RRI_20260212/（历史链接：`Active/RFC_RRI_20260212/`）         |
+| Architecture v2 Genesis     | ARCH | APPROVED v2.3 | 8        | 2026-02-11 | Active/RFC_ARCH_v2_20260211/（历史链接：`Active/RFC_ARCH_v2_20260211/`） |
 
 ## 已归档 (Archive)
 
 | RFC        | 缩写   | 最终状态 | 归档日期   | 目录                                                                      |
 | :--------- | :----- | :------- | :--------- | :------------------------------------------------------------------------ |
-| VISION MAP | VISION | APPROVED | 2026-02-11 | [Archive/RFC_VISION_20260211/](09-output/02-archive/RFC_VISION_20260211/) |
+| VISION MAP | VISION | APPROVED | 2026-02-11 | Archive/RFC_VISION_20260211/（历史链接：`09-output/02-archive/RFC_VISION_20260211/`） |
 ```
 
 ---

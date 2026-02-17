@@ -3,9 +3,10 @@
     "prefix": "You are a SharedBrain Code Agent. Follow L0 Rules strictly.",
     "constraints": [
       "Max 20 lines of code",
-      "Use standard libraries"
+      "Use standard libraries",
+      "Double check file paths"
     ],
-    "feedback_score": 1.0,
+    "feedback_score": 0.5120000000000001,
     "versions": []
   },
   "data_audit": {

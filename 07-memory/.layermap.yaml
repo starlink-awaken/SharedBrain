@@ -1,3 +1,12 @@
 Layer: "L4"
 SemanticLayer: "07-memory"
-Description: "Memory Layer - Feedback, Knowledge and State"
+semantic_index:
+  purpose: "Memory Layer - Feedback, Knowledge and State"
+  description: "SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、长期知识库以及系统运行状态数据。"
+  maturity: 82
+  status: "ACTIVE"
+  child_dirs:
+    - "01-feedback"
+    - "02-knowledge"
+    - "03-long-term"
+    - "04-state"

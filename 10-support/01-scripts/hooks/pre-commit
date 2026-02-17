@@ -80,7 +80,13 @@ run_check "Constraint — Naming & Layer Rules" \
     "$HOOKS_DIR/constraint-pre-commit" \
     "false"
 
-# 检查 4: OPA Governance - 完整的权限检查（阻塞）
+# 检查 4: SSOT - 索引一致性检查（阻塞）
+echo -e "${CYAN}───────────────────────────────────────────────────────────${NC}"
+run_check "SSOT — Index Convergence" \
+    "$HOOKS_DIR/ssot-pre-commit" \
+    "true"
+
+# 检查 5: OPA Governance - 完整的权限检查（阻塞）
 # 如果存在完整的 pre-commit（使用 OPA），则运行它
 FULL_GOVERNANCE_HOOK="$HOOKS_DIR/pre-commit-full.bak"
 if [ -f "$FULL_GOVERNANCE_HOOK" ]; then

@@ -1,3 +1,21 @@
 Layer: "L2"
 SemanticLayer: "04-governance"
-Description: "Governance Layer - Standards, Protocols and RFCs"
+semantic_index:
+  purpose: "Governance Layer - Standards, Protocols and RFCs"
+  description: "SharedBrain 的治理中枢。包含宪法、命名规范、通信协议以及 RFC 提案流转机制。"
+  maturity: 90
+  status: "ACTIVE"
+  child_dirs:
+    - "01-constitution"
+    - "02-standards"
+    - "03-protocols"
+
+Assets:
+  usgs-specification:
+    Path: "04-governance/02-standards/usgs-specification.md"
+    Type: "StandardSpecification"
+    Constraint: "REQUIRED"
+  usgs-implementation-blueprint:
+    Path: "04-governance/02-standards/usgs-implementation-blueprint.md"
+    Type: "ImplementationBlueprint"
+    Constraint: "REQUIRED"

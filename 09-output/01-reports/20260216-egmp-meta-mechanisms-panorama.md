@@ -1,5 +1,5 @@
 ---
-Status: 'DRAFT'
+Status: DRAFT
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: '09-output/INDEX.md'

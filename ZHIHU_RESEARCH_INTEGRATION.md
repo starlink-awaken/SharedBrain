@@ -1,7 +1,9 @@
 ---
 Type: Strategic Analysis & Implementation Enhancement
 Status: ACTIVE
+Version: 1.0
 Owner: '@Prime'
+Authority: 04-governance/02-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4

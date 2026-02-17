@@ -40,6 +40,92 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ---
 
+## [MSG-20260217-003] RFC_IMPLEMENTED — 轻量级审计系统实施完成
+
+- **时间**: 2026-02-17
+- **发布者**: @Worker-Claude
+- **消息类型**: RFC_IMPLEMENTED
+- **状态**: COMPLETED
+- **优先级**: P1 🟠
+
+### 实施内容
+
+1. **Pre-commit Hook** (`10-support/01-scripts/hooks/pre-commit-audit.py`)
+   - 断链检查
+   - 命名规范检查
+   - 元数据检查
+
+2. **Pre-push Hook** (`10-support/01-scripts/hooks/pre-push-audit.py`)
+   - 层级违规检查
+   - 安全检查
+
+3. **Hook 安装脚本** (`10-support/01-scripts/hooks/install-hooks.py`)
+   - 一键安装/卸载
+   - 状态查看
+
+4. **审计配置** (`audit.yaml`)
+   - 审计范围配置
+   - 自动修复配置
+
+5. **审计状态存储** (`audit_state/`)
+   - history.json
+   - fix_log.json
+   - pending.json
+
+### 使用方法
+
+```bash
+# 安装 hooks
+python3 10-support/01-scripts/hooks/install-hooks.py
+
+# 查看状态
+python3 10-support/01-scripts/hooks/install-hooks.py --status
+
+# 卸载
+python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
+```
+
+### 交付物
+
+- RFC: `06-context/01-rfc/active/rfc-lightweight-audit-system-20260217.md`
+- Hooks: `10-support/01-scripts/hooks/`
+- 配置: `audit.yaml`
+- 状态: `audit_state/`
+
+---
+
+## [MSG-20260217-002] RFC_APPROVED — 提案综合治理系统 RFC 批准实施
+
+- **时间**: 2026-02-17
+- **发布者**: @Worker-Claude
+- **消息类型**: RFC_APPROVED
+- **状态**: IMPLEMENTING
+- **优先级**: P1 🟠
+
+### 实施内容
+
+1. **目录结构**
+   - ✅ active/proposals/ (普通提案)
+   - ✅ active/packs/ (提案包)
+   - ✅ active/reviews/ (审议记录)
+   - ✅ archive/implemented/ (已实施)
+   - ✅ archive/rejected/ (已拒绝)
+   - ✅ archive/superseded/ (已废弃)
+
+2. **模板更新**
+   - ✅ 新模板: templates/rfc-template.md
+
+3. **自动化工具**
+   - ✅ RFC 审计脚本: 10-support/01-scripts/rfc_audit.py
+
+### 交付物
+
+- RFC 提案: `06-context/01-rfc/active/rfc--proposal-governance-system--20260217.md`
+- 模板: `06-context/01-rfc/templates/rfc-template.md`
+- 工具: `10-support/01-scripts/rfc_audit.py`
+
+---
+
 ## [MSG-20260217-001] RFC_SUBMITTED — 提案综合治理系统 RFC 提交审议
 
 - **时间**: 2026-02-17

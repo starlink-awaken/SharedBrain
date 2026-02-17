@@ -207,8 +207,8 @@ S-Promote:
 
 ## 8. 审议反馈 (Review Feedback)
 
-- **@Worker-Antigravity**: [APPROVED (2026-02-15)](./reviews/layer-promotion/antigravity--review-v2--20260215.md)
-- **@Worker-Antigravity**: [APPROVE_WITH_CONDITIONS (2026-02-15)](./reviews/layer-promotion/antigravity--review--20260215.md)
+- **@Worker-Antigravity**: APPROVED (2026-02-15)（历史链接：`./reviews/layer-promotion/antigravity--review-v2--20260215.md`）
+- **@Worker-Antigravity**: APPROVE_WITH_CONDITIONS (2026-02-15)（历史链接：`./reviews/layer-promotion/antigravity--review--20260215.md`）
 
 > **v0.2 修订内容**：
 > - ✅ 术语统一：Ring → L-N

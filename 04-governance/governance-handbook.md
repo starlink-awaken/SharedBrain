@@ -106,11 +106,11 @@ Task_001.md               # 下划线
 ```markdown
 # ✅ 正确 - 同目录
 
-[文档标准](./document-standard.md)
+[文档标准](./02-standards/document-standard.md)
 
 # ✅ 正确 - 父目录
 
-[SOUL](../../SOUL.md)
+[SOUL](../SOUL.md)
 
 # ✅ 正确 - 子目录
 
@@ -118,18 +118,18 @@ Task_001.md               # 下划线
 
 # ❌ 错误 - 绝对路径
 
-[元规则](/Users/xxx/SharedBrain/02-heaven/03-constraint/meta-rules.md)
+元规则（绝对路径示例）: `/Users/xxx/SharedBrain/02-heaven/03-constraint/meta-rules.md`
 
 # ❌ 错误 - 从根路径
 
-[元规则](/02-heaven/03-constraint/meta-rules.md)
+元规则（根路径示例）: `/02-heaven/03-constraint/meta-rules.md`
 ```
 
 **链接格式**:
 
 ```markdown
 [链接文本](相对路径)
-[§章节引用](路径#章节锚点)
+章节引用示例: `路径#章节锚点`
 ```
 
 **最小连通要求**:
@@ -146,11 +146,11 @@ Task_001.md               # 下划线
 
 | 协议                                                | 用途          | 触发条件        | 复杂度 | 耗时  |
 | :-------------------------------------------------- | :------------ | :-------------- | :----: | :---: |
-| **[RFC](./03-protocols/rfc-protocol.md)**           | 重大变更提案  | 跨层修改/新功能 |   高   | 2-7天 |
+| **[RFC](../06-context/01-rfc/active/rfc-protocol.md)** | 重大变更提案  | 跨层修改/新功能 |   高   | 2-7天 |
 | **[LPP](./03-protocols/lpp-protocol.md)**           | 层级晋升      | 文档成熟度提升  |   中   | 1-3天 |
 | **[LTP](./03-protocols/ltp-protocol.md)**           | 层级类型变更  | 跨层级引用检查  |   中   |  1天  |
 | **[创建协议](./03-protocols/creation-protocol.md)** | 新建文件/目录 | 任何新增资产    |   低   | 即时  |
-| **[C-Hive](./03-protocols/c-hive.md)**              | Agent通信     | 任务/通知/RFC   |   低   | 即时  |
+| **[C-Hive](./03-protocols/hive-protocol.md)**       | Agent通信     | 任务/通知/RFC   |   低   | 即时  |
 
 ### 2.2 协议选择决策树
 
@@ -182,7 +182,7 @@ Task_001.md               # 下划线
 
 ### 2.3 RFC 流程
 
-**完整RFC流程**: [`03-protocols/rfc-protocol.md`](./03-protocols/rfc-protocol.md)
+**完整RFC流程**: [`06-context/01-rfc/active/rfc-protocol.md`](../06-context/01-rfc/active/rfc-protocol.md)
 
 #### 快速指南
 
@@ -245,7 +245,7 @@ Created: "YYYY-MM-DD"
 
 **发起人**: @Worker-Name  
 **日期**: YYYY-MM-DD  
-**链接**: [RFC](../../06-context/01-rfc/active/rfc--slug--YYYYMMDD.md)  
+**链接**: `../../06-context/01-rfc/active/rfc--slug--YYYYMMDD.md`（模板示例）  
 **状态**: 🟡 REVIEWING
 
 请 Board 审查。
@@ -350,7 +350,7 @@ C-Hive 是 SharedBrain 的异步通信系统。
 └── Messages/        # 消息归档
 ```
 
-**协议**: [`03-protocols/c-hive.md`](./03-protocols/c-hive.md)
+**协议**: [`03-protocols/hive-protocol.md`](./03-protocols/hive-protocol.md)
 
 ### 4.2 发送公告
 
@@ -457,7 +457,7 @@ grep -r "文件名" . --include="*.md"
 - [ ] 在 Bulletin.md 发布通知
 - [ ] 等待审批
 
-**模板**: [`03-protocols/rfc-protocol.md`](./03-protocols/rfc-protocol.md) §4
+**模板**: [`06-context/01-rfc/active/rfc-protocol.md`](../06-context/01-rfc/active/rfc-protocol.md) §4
 
 ### 5.4 完成任务反馈
 
@@ -610,9 +610,9 @@ black 10-support/01-scripts/
 
 | 协议         | 位置                                                                       | 说明         |
 | :----------- | :------------------------------------------------------------------------- | :----------- |
-| **RFC**      | [`03-protocols/rfc-protocol.md`](./03-protocols/rfc-protocol.md)           | 变更提案流程 |
+| **RFC**      | [`06-context/01-rfc/active/rfc-protocol.md`](../06-context/01-rfc/active/rfc-protocol.md) | 变更提案流程 |
 | **LPP**      | [`03-protocols/lpp-protocol.md`](./03-protocols/lpp-protocol.md)           | 层级晋升协议 |
-| **C-Hive**   | [`03-protocols/c-hive.md`](./03-protocols/c-hive.md)                       | 通信协议     |
+| **C-Hive**   | [`03-protocols/hive-protocol.md`](./03-protocols/hive-protocol.md)         | 通信协议     |
 | **创建协议** | [`03-protocols/creation-protocol.md`](./03-protocols/creation-protocol.md) | 新建资产流程 |
 
 ### 8.3 核心天道
