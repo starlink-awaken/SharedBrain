@@ -8,5 +8,25 @@
     "intent_id": "test-r-001",
     "priority": 2,
     "checksum": "none"
+  },
+  "backup_20260217_182807_nofile": {
+    "id": "backup_20260217_182807_nofile",
+    "timestamp": "2026-02-17T18:28:07.389386",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
+  },
+  "backup_20260217_183454_nofile": {
+    "id": "backup_20260217_183454_nofile",
+    "timestamp": "2026-02-17T18:34:54.082752",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
   }
 }

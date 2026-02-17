@@ -1,3 +1,8 @@
+# DEPRECATED - 已废弃
+# 此文件已被根目录 requirements.txt 整合
+# 请使用: pip install -r ../../../../../requirements.txt
+
+# 原有注释保留:
 # Neural Link Dependencies
 # Minimal dependencies for v1 prototype
 
