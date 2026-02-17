@@ -53,5 +53,9 @@ Thumbs.db
 
 # Serene
 .serena/
+.crush/
+.claude/
+.sisyphus/
+.vscode/
 
 node_modules/
