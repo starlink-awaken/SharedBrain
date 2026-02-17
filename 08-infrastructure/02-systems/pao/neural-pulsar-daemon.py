@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 import subprocess
@@ -8,6 +9,13 @@ import importlib
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+# Add core systems to path for exception imports
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "08-infrastructure/02-systems/core"))
+
+from exceptions import ModuleLoadError, PulseError
+
+logger = logging.getLogger(__name__)
 
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -195,13 +203,31 @@ class NeuralPulsarDaemon:
         try:
             full_path = Path(self.root_dir) / path
             if not full_path.exists():
+                logger.warning(f"Module file not found: {full_path}")
                 return None
+                
             spec = importlib.util.spec_from_file_location(name, full_path)
+            if spec is None:
+                logger.error(f"Failed to create module spec for {name}")
+                return None
+                
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
+            
+            if not hasattr(mod, class_name):
+                logger.error(f"Class {class_name} not found in module {name}")
+                return None
+                
             return getattr(mod, class_name)()
+            
+        except ImportError as e:
+            logger.error(f"Import error loading {name}: {e}")
+            return None
+        except AttributeError as e:
+            logger.error(f"Attribute error in {name}: {e}")
+            return None
         except Exception as e:
-            print(f"[Pulsar] Failed to load {name}: {e}")
+            logger.exception(f"Unexpected error loading {name}: {e}")
             return None
 
     def start(self) -> None:
@@ -578,7 +604,14 @@ class NeuralPulsarDaemon:
                 m = re.search(r"\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]", line)
                 if m:
                     return time.mktime(time.strptime(m.group(1), "%Y-%m-%d %H:%M:%S"))
-        except Exception:
+        except OSError as e:
+            logger.warning(f"Failed to read bulletin file: {e}")
+            return 0.0
+        except ValueError as e:
+            logger.warning(f"Failed to parse bulletin timestamp: {e}")
+            return 0.0
+        except Exception as e:
+            logger.exception("Unexpected error reading bulletin timestamp")
             return 0.0
         return 0.0
 
@@ -598,9 +631,9 @@ class NeuralPulsarDaemon:
                     "timestamp": datetime.now().isoformat(),
                 },
             )
-            print(f"[P5] Evolution: {json.dumps(metrics, ensure_ascii=False)}")
+            logger.info(f"[P5] Evolution: {json.dumps(metrics, ensure_ascii=False)}")
         except Exception as e:
-            print(f"[P5] Evolution failed: {e}")
+            logger.exception(f"[P5] Evolution failed")
 
     def _compute_metrics(
         self,
