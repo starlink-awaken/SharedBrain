@@ -23,6 +23,8 @@ import logging
 from pathlib import Path
 from typing import Any, Optional, List
 
+from exceptions import ModuleLoadError
+
 logger = logging.getLogger(__name__)
 
 
@@ -171,20 +173,29 @@ class SystemLoader:
                     cls._cache[cache_key] = result
                     logger.debug(f"✓ Loaded {symbol} from {actual_module_name}")
                     return result
+                else:
+                    logger.debug(f"✗ Module {actual_module_name} found but symbol {symbol} missing")
+                    last_error = AttributeError(f"Symbol '{symbol}' not found in module '{actual_module_name}'")
+                    
             except ImportError as e:
                 last_error = e
-                logger.debug(f"✗ Failed to load {module_name}: {e}")
+                logger.debug(f"✗ Failed to import {module_name}: {e}")
+                continue
+            except AttributeError as e:
+                last_error = e
+                logger.debug(f"✗ Symbol error in {module_name}: {e}")
                 continue
             except Exception as e:
-                logger.debug(f"✗ Unexpected error loading {module_name}: {e}")
+                logger.exception(f"✗ Unexpected error loading {module_name}")
                 last_error = e
                 continue
         
         # All candidates failed
         if required:
-            raise SystemLoaderError(
-                f"Cannot load required symbol '{symbol}' from {candidates}. "
-                f"Last error: {last_error}"
+            raise ModuleLoadError(
+                module_name=candidates[0],
+                symbol=symbol,
+                original_error=last_error
             )
         
         if fallback is not None:
