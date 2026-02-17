@@ -551,6 +551,126 @@
       "name": "SharedBrain Bridge",
       "type": "INFRA",
       "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-theory-20260215-01",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-theory-20260215-01",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-fine-grained-permission-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-fine-grained-permission-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-hot-loading-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-hot-loading-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--ten-pillar--antigravity--review--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--ten-pillar--antigravity--review--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--proposal-governance-system--20260217",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--proposal-governance-system--20260217",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-observability-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-observability-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--ten-pillar-placement--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--ten-pillar-placement--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--agentic-workflow-quality-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--agentic-workflow-quality-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-skillforge-marketplace-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-skillforge-marketplace-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--agentic-workflow-enhancement-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--agentic-workflow-enhancement-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-capability-system-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-capability-system-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-agent-protocol-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-agent-protocol-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-protocol-20260215-02",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-protocol-20260215-02",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-protocol-negotiation-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-protocol-negotiation-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-protocol",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-protocol",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
     }
   ],
   "relations": [
