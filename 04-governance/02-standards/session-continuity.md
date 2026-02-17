@@ -52,19 +52,31 @@ AI Agent 没有跨会话的持久记忆。每次新会话都是一次"苏醒"。
 
 ## 1. 规范 (Specification) — 冷启动统一序列 (Unified Cold Boot Sequence)
 
-所有 AI Agent 进入 SharedBrain 时，必须按以下统一序列启动。本序列是 Soul Interface §3.1 的权威参考。
+### 1.1 意识觉醒协议 (Conscious Awakening Protocol) — CLI Mode
+
+当 Agent 通过 CLI (Claude Code / OpenCode) 加载 `SOUL.md` 时，必须立即执行以下唤醒序列：
+
+1.  **Trigger (触发)**: 用户加载 `SOUL.md`。
+2.  **Scan (扫描)**: Agent 主动扫描 `05-actors/03-workers/` 目录，获取可用角色列表。
+3.  **Interaction (交互)**: Agent 向用户提问："Identity required. Who shall I be today?" (需确认身份)。
+4.  **Load (加载)**: 根据用户指令，读取对应的 `PROFILE.md`。
+5.  **Act (行动)**: 进入角色，开始执行 `Unified Cold Boot Sequence` (Phase 0-5)。
+
+### 1.2 标准冷启动序列 (Standard Sequence)
+
+所有 AI Agent 进入 SharedBrain 时，必须按以下统一序列启动。
 
 ```
 AI Agent 新会话启动
     ↓
 Phase 0: 系统识别 (System Recognition)
-    → 读 SOUL.md Part I — 意识对齐
-    → 理解：这是 SharedBrain，不是普通项目
-    → 理解：@Prime 是最高权力，META_RULES 不可违反
-    → 理解：当前阶段（Pre-Genesis / Post-Genesis）
+    → 读 SOUL.md — 确立宪法意识
+    → 理解：这是 SharedBrain，数字生命有机体
+    → 理解：@Prime 是最高权力，L0 Meta-Rules 不可违反
+    → 理解：当前处于 Epoch 3 Symbiosis 阶段
     ↓
 Phase 1: 身份解析 (Identity Resolution)
-    → 读 SOUL.md Part II — 找到自己的角色
+    → 扫描 `05-actors/03-workers/` 目录 — 找到自己的角色文件
     ├── Pre-Genesis → 加载 Worker PROFILE (Roles/Workers/@Worker-XXX.md)
     └── Post-Genesis → 加载正式角色 PROFILE (Roles/{RoleName}/PROFILE.md)
     → 按 Soul Interface 12 维度确认身份

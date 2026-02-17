@@ -53,6 +53,7 @@ graph TD
     identity_definition(identity-definition)
     value_anchors(value-anchors)
     WIKI_md(WIKI.md)
+    RunBook_md(RunBook.md)
     CONFIGURATION_md(CONFIGURATION.md)
     OPERATOR_md(OPERATOR.md)
     03_vision_INDEX_md(03-vision/INDEX.md)
@@ -188,14 +189,18 @@ graph TD
     06_context_01_rfc_active_rfc__system_health_recovery__20260217_md(06-context/01-rfc/active/rfc--system-health-recovery--20260217.md)
     06_context_01_rfc_active_rfc__epoch_3_symbiosis_kickoff__20260217_md(06-context/01-rfc/active/rfc--epoch-3-symbiosis-kickoff--20260217.md)
     06_context_01_rfc_active_rfc__rfc_governance_enhancement__20260217_md(06-context/01-rfc/active/rfc--rfc-governance-enhancement--20260217.md)
+    06_context_01_rfc_active_todo_scan_report_md(06-context/01-rfc/active/todo-scan-report.md)
     06_context_01_rfc_active_rfc_genesis_epoch_3_symbiosis_20260216_md(06-context/01-rfc/active/rfc-genesis-epoch-3-symbiosis-20260216.md)
     06_context_01_rfc_active_rfc__perception_system_upgrade__20260217_md(06-context/01-rfc/active/rfc--perception-system-upgrade--20260217.md)
     06_context_01_rfc_active_rfc__task_governance_system__20260217_md(06-context/01-rfc/active/rfc--task-governance-system--20260217.md)
     06_context_01_rfc_active_rfc_neural_link_prototype_20260216_md(06-context/01-rfc/active/rfc-neural-link-prototype-20260216.md)
     06_context_01_rfc_active_rfc_agentic_workflow_quality_v1_20260216_md(06-context/01-rfc/active/rfc-agentic-workflow-quality-v1-20260216.md)
     06_context_01_rfc_active_rfc__open_source_documentation_system__20260217_md(06-context/01-rfc/active/rfc--open-source-documentation-system--20260217.md)
+    06_context_01_rfc_active_todo_progress_md(06-context/01-rfc/active/todo-progress.md)
     06_context_01_rfc_active_rfc__technical_debt_governance__20260217_md(06-context/01-rfc/active/rfc--technical-debt-governance--20260217.md)
+    06_context_01_rfc_active_type_safety_review_md(06-context/01-rfc/active/type-safety-review.md)
     06_context_01_rfc_active_rfc_proposal_governance_system_20260217_md(06-context/01-rfc/active/rfc-proposal-governance-system-20260217.md)
+    06_context_01_rfc_active_test_status_md(06-context/01-rfc/active/test-status.md)
     06_context_01_rfc_active_packs_RFC_Pack_Droid_Protocols_reviews_codex_review_dashboard_20260216_md(06-context/01-rfc/active/packs/RFC_Pack_Droid_Protocols/reviews/codex-review-dashboard-20260216.md)
     06_context_01_rfc_active_packs_RFC_Pack_Droid_Protocols_reviews_codex_review_20260216_md(06-context/01-rfc/active/packs/RFC_Pack_Droid_Protocols/reviews/codex-review-20260216.md)
     06_context_01_rfc_active_packs_RFC_Pack_Phase2_Results_implementation_plan_md(06-context/01-rfc/active/packs/RFC_Pack_Phase2_Results/implementation-plan.md)
@@ -4465,6 +4470,8 @@ graph TD
     WIKI_md -.->|Violates| R1
     WIKI_md -.->|Violates| R2
     WIKI_md -.->|Violates| R4
+    RunBook_md -.->|Violates| R1
+    RunBook_md -.->|Violates| R2
     CONFIGURATION_md -.->|Violates| R1
     CONFIGURATION_md -.->|Violates| R2
     CONFIGURATION_md -.->|Violates| R4
@@ -4634,14 +4641,22 @@ graph TD
     06_context_01_rfc_active_rfc__system_health_recovery__20260217_md -.->|Violates| R2
     06_context_01_rfc_active_rfc__epoch_3_symbiosis_kickoff__20260217_md -.->|Violates| R2
     06_context_01_rfc_active_rfc__rfc_governance_enhancement__20260217_md -.->|Violates| R2
+    06_context_01_rfc_active_todo_scan_report_md -.->|Violates| R2
+    06_context_01_rfc_active_todo_scan_report_md -.->|Violates| R4
     06_context_01_rfc_active_rfc_genesis_epoch_3_symbiosis_20260216_md -.->|Violates| R2
     06_context_01_rfc_active_rfc__perception_system_upgrade__20260217_md -.->|Violates| R2
     06_context_01_rfc_active_rfc__task_governance_system__20260217_md -.->|Violates| R2
     06_context_01_rfc_active_rfc_neural_link_prototype_20260216_md -.->|Violates| R2
     06_context_01_rfc_active_rfc_agentic_workflow_quality_v1_20260216_md -.->|Violates| R2
     06_context_01_rfc_active_rfc__open_source_documentation_system__20260217_md -.->|Violates| R2
+    06_context_01_rfc_active_todo_progress_md -.->|Violates| R2
+    06_context_01_rfc_active_todo_progress_md -.->|Violates| R4
     06_context_01_rfc_active_rfc__technical_debt_governance__20260217_md -.->|Violates| R2
+    06_context_01_rfc_active_type_safety_review_md -.->|Violates| R2
+    06_context_01_rfc_active_type_safety_review_md -.->|Violates| R4
     06_context_01_rfc_active_rfc_proposal_governance_system_20260217_md -.->|Violates| R2
+    06_context_01_rfc_active_test_status_md -.->|Violates| R2
+    06_context_01_rfc_active_test_status_md -.->|Violates| R4
     06_context_01_rfc_active_packs_RFC_Pack_Droid_Protocols_reviews_codex_review_dashboard_20260216_md -.->|Violates| R2
     06_context_01_rfc_active_packs_RFC_Pack_Droid_Protocols_reviews_codex_review_20260216_md -.->|Violates| R2
     06_context_01_rfc_active_packs_RFC_Pack_Phase2_Results_implementation_plan_md -.->|Violates| R2
