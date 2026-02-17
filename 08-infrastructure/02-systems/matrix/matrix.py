@@ -6,27 +6,44 @@ from typing import Dict, List, Any, Optional
 from dataclasses import dataclass
 from pathlib import Path
 
+import importlib.util
+
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
-try:
-    from law_parser import LawParser
-    from judge import Judge
 
-    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../cortex")))
-    from lexicon import ConceptLexicon
-except ImportError:
-    # Fallback for when running from root
-    sys.path.append(os.path.dirname(__file__))
-    from law_parser import LawParser
+def load_kebab_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec and spec.loader:
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    return None
+
+
+try:
+    # Dynamic import for law-parser.py (kebab-case)
+    current_dir = os.path.dirname(__file__)
+    law_parser_mod = load_kebab_module("law_parser", os.path.join(current_dir, "law-parser.py"))
+    LawParser = law_parser_mod.LawParser
+
     from judge import Judge
 
     cortex_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../cortex"))
     if os.path.exists(cortex_path):
         sys.path.append(cortex_path)
-        from lexicon import ConceptLexicon
+        try:
+            from lexicon import ConceptLexicon
+        except ImportError:
+            ConceptLexicon = None
     else:
         ConceptLexicon = None
+
+except Exception as e:
+    print(f"[Matrix] Import Error: {e}")
+    LawParser = None
+    Judge = None
+    ConceptLexicon = None
 
 
 @dataclass

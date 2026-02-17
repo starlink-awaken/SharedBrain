@@ -1,3 +1,11 @@
 Layer: "L4"
 SemanticLayer: "10-support"
-Description: "Support Layer - Scripts, Tools and Templates"
+semantic_index:
+  purpose: "Support Layer - Scripts, Tools and Templates"
+  description: "提供系统运行所需的工具集、维护脚本以及各类文档/代码模板。"
+  maturity: 80
+  status: "ACTIVE"
+  child_dirs:
+    - "01-scripts"
+    - "02-bridge"
+    - "03-templates"

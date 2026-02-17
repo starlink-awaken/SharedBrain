@@ -1,0 +1,726 @@
+{
+  "nodes": [
+    {
+      "id": "00-origin",
+      "pillar": 0,
+      "layer": 0,
+      "name": "起源层",
+      "type": "VISION",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "01-philosophy",
+      "pillar": 1,
+      "layer": 0,
+      "name": "哲学层",
+      "type": "PHILOSOPHY",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "02-heaven",
+      "pillar": 2,
+      "layer": 0,
+      "name": "天道层",
+      "type": "RULE",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "03-vision",
+      "pillar": 3,
+      "layer": 0,
+      "name": "愿景层",
+      "type": "STRATEGY",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "04-governance",
+      "pillar": 4,
+      "layer": 0,
+      "name": "治理层",
+      "type": "GOVERNANCE",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "05-actors",
+      "pillar": 5,
+      "layer": 0,
+      "name": "角色层",
+      "type": "AGENT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "06-context",
+      "pillar": 6,
+      "layer": 0,
+      "name": "上下文层",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "07-memory",
+      "pillar": 7,
+      "layer": 0,
+      "name": "记忆层",
+      "type": "KNOWLEDGE",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "08-infrastructure",
+      "pillar": 8,
+      "layer": 0,
+      "name": "基础层",
+      "type": "INFRA",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "09-output",
+      "pillar": 9,
+      "layer": 0,
+      "name": "产出层",
+      "type": "OUTPUT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "03-Genesis",
+      "pillar": 3,
+      "layer": 0,
+      "name": "Genesis Protocol",
+      "type": "STRATEGY",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "08-CortexLink",
+      "pillar": 8,
+      "layer": 2,
+      "name": "Cortex Link",
+      "type": "INFRA",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "07-SynapticInfusion",
+      "pillar": 7,
+      "layer": 2,
+      "name": "Synaptic Infusion",
+      "type": "KNOWLEDGE",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "04-Guardrails",
+      "pillar": 4,
+      "layer": 2,
+      "name": "Constitutional Guardrails",
+      "type": "GOVERNANCE",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-mnemosyne-2.0-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-mnemosyne-2.0-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--governance-sync--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--governance-sync--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--post-change-closure-protocol--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--post-change-closure-protocol--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--argus-exploration-engine--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--argus-exploration-engine--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--meta-methodology-protocol--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--meta-methodology-protocol--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--personnel-gov--20260213",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--personnel-gov--20260213",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--task-priority--20260212",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--task-priority--20260212",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--governance-freeze--20260213",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--governance-freeze--20260213",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--sigma-framework--m5-m8-integration--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--sigma-framework--m5-m8-integration--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--dynamic-worker-system-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--dynamic-worker-system-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--ten-pillar-dynamic-matrix-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--ten-pillar-dynamic-matrix-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--audit-framework--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--audit-framework--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--ten-pillar-system-analysis--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--ten-pillar-system-analysis--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--review-process--20260214",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--review-process--20260214",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--layer-thinking-protocol-20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--layer-thinking-protocol-20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--neural-link-prototype--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--neural-link-prototype--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--phase-3-symbiosis--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--phase-3-symbiosis--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--hybrid-cortex-architecture--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--hybrid-cortex-architecture--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--audit-governance-protocol--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--audit-governance-protocol--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--phase-1-issue-remediation--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--phase-1-issue-remediation--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--review-process-upgrade--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--review-process-upgrade--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--egmp-meta-protocol--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--egmp-meta-protocol--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--implementation-closure--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--implementation-closure--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--constraint-engine-v1-20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--constraint-engine-v1-20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "README",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: README",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--neuroflow-sop-mechanism--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--neuroflow-sop-mechanism--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--evolution-loop-protocol--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--evolution-loop-protocol--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--discussion-to-protocol-mechanism--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--discussion-to-protocol-mechanism--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--execution-dashboard-protocol-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--execution-dashboard-protocol-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--pre-execution-checklist-protocol-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--pre-execution-checklist-protocol-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--decision-authorization-protocol--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--decision-authorization-protocol--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--role-runtime-infra--20260212",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--role-runtime-infra--20260212",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--rfc-implementation-protocol--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--rfc-implementation-protocol--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--integration-governance--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--integration-governance--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--trinity-kernel--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--trinity-kernel--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--dynamic-worker-system-v1--20260216--DECISION",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--dynamic-worker-system-v1--20260216--DECISION",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--task-dispatch--20260214",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--task-dispatch--20260214",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--org-gov--20260214",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--org-gov--20260214",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--grand-unification-protocol--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--grand-unification-protocol--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--3ra-arch--20260213",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--3ra-arch--20260213",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--report-gov--20260214",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--report-gov--20260214",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--formal-summary-fix--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--formal-summary-fix--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--proposal-incubation--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--proposal-incubation--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--unified-constraint-framework--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--unified-constraint-framework--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--genesis-protocol-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--genesis-protocol-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--integration-execution--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--integration-execution--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--file-deletion-safety-protocol-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--file-deletion-safety-protocol-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--file-protection-system--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--file-protection-system--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--unified-metadata-standard--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--unified-metadata-standard--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--integration-cognition--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--integration-cognition--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--layer-promotion--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--layer-promotion--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--synapse-v2--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--synapse-v2--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "10-LocalLayerMaps",
+      "pillar": 10,
+      "layer": 2,
+      "name": "Local LayerMaps",
+      "type": "GOVERNANCE",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "08-InSituGovernor",
+      "pillar": 8,
+      "layer": 2,
+      "name": "In-situ Governor",
+      "type": "INFRA",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "10-SharedBrainBridge",
+      "pillar": 10,
+      "layer": 2,
+      "name": "SharedBrain Bridge",
+      "type": "INFRA",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-theory-20260215-01",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-theory-20260215-01",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-fine-grained-permission-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-fine-grained-permission-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-hot-loading-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-hot-loading-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--ten-pillar--antigravity--review--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--ten-pillar--antigravity--review--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--proposal-governance-system--20260217",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--proposal-governance-system--20260217",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-observability-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-observability-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--ten-pillar-placement--20260215",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--ten-pillar-placement--20260215",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--agentic-workflow-quality-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--agentic-workflow-quality-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-skillforge-marketplace-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-skillforge-marketplace-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc--agentic-workflow-enhancement-v1--20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc--agentic-workflow-enhancement-v1--20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-capability-system-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-capability-system-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-agent-protocol-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-agent-protocol-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-protocol-20260215-02",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-protocol-20260215-02",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-protocol-negotiation-v1-20260216",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-protocol-negotiation-v1-20260216",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "rfc-protocol",
+      "pillar": 6,
+      "layer": 1,
+      "name": "RFC: rfc-protocol",
+      "type": "CONTEXT",
+      "status": "ACTIVE"
+    }
+  ],
+  "relations": [
+    {
+      "source": "03-Genesis",
+      "target": "08-CortexLink",
+      "relation_type": "DEFINES",
+      "strength": 1.0
+    },
+    {
+      "source": "03-Genesis",
+      "target": "07-SynapticInfusion",
+      "relation_type": "DEFINES",
+      "strength": 1.0
+    },
+    {
+      "source": "03-Genesis",
+      "target": "04-Guardrails",
+      "relation_type": "DEFINES",
+      "strength": 1.0
+    },
+    {
+      "source": "03-Genesis",
+      "target": "rfc--genesis-protocol-v1--20260216",
+      "relation_type": "COMPOSES",
+      "strength": 1.0
+    },
+    {
+      "source": "04-governance",
+      "target": "10-LocalLayerMaps",
+      "relation_type": "IMPLEMENTS",
+      "strength": 1.0
+    },
+    {
+      "source": "04-Guardrails",
+      "target": "08-InSituGovernor",
+      "relation_type": "IMPLEMENTS",
+      "strength": 1.0
+    },
+    {
+      "source": "08-InSituGovernor",
+      "target": "10-LocalLayerMaps",
+      "relation_type": "DEPENDS_ON",
+      "strength": 1.0
+    },
+    {
+      "source": "10-SharedBrainBridge",
+      "target": "08-InSituGovernor",
+      "relation_type": "DEPENDS_ON",
+      "strength": 1.0
+    }
+  ]
+}
