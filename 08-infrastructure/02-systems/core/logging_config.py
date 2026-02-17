@@ -1,11 +1,18 @@
 """
-🔍 Structured Logging Configuration for SharedBrain
-Provides consistent logging across all system components with JSON support for production.
+🔍 SharedBrain 结构化日志配置
 
-Usage:
-    from logging_config import get_logger
-    logger = get_logger(__name__)
-    logger.info("daemon_started", interval=300, component="neural_pulsar")
+为所有系统组件提供一致的日志输出，生产环境支持 JSON 格式。
+
+使用示例:
+    >>> from logging_config import get_logger
+    >>> logger = get_logger(__name__)
+    >>> logger.info("daemon_started", extra={"interval": 300, "component": "neural_pulsar"})
+
+Features:
+    - 中心化日志配置
+    - 支持多级别（DEBUG/INFO/WARNING/ERROR/CRITICAL）
+    - 日志文件自动轮转
+    - 组件特定 logger 辅助函数
 """
 
 import logging
@@ -17,18 +24,25 @@ from datetime import datetime
 
 def setup_logging(
     log_level: str = "INFO",
-    log_file: str = None,
+    log_file: Optional[str] = None,
     include_timestamp: bool = True
-):
+) -> None:
     """
-    Configure structured logging for the system.
-    
+    配置系统的结构化日志。
+
     Args:
-        log_level: DEBUG, INFO, WARNING, ERROR, CRITICAL
-        log_file: Optional path to log file (if None, logs to console only)
-        include_timestamp: Include timestamps in output
+        log_level: 日志级别 (DEBUG|INFO|WARNING|ERROR|CRITICAL)
+        log_file: 可选的日志文件路径（如果为 None 则只输出到控制台）
+        include_timestamp: 是否在输出中包含时间戳
+
+    Example:
+        >>> # 配置为 DEBUG 级别并输出到文件
+        >>> setup_logging(log_level="DEBUG", log_file="logs/system.log")
+        >>>
+        >>> # 只输出到控制台，不包含时间戳
+        >>> setup_logging(log_level="INFO", include_timestamp=False)
     """
-    
+
     # Formatters
     timestamp_fmt = "[%(asctime)s] " if include_timestamp else ""
     console_format = (

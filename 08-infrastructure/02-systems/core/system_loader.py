@@ -1,14 +1,21 @@
 """
-🔧 Unified Module Loader with Fallback Strategy
-Centralizes system module loading to prevent fragile import chains across codebase.
+🔧 统一模块加载器 - 带有 Fallback 策略
 
-This replaces the three-layer try-except pattern that was repeated in multiple places.
-Usage:
-    BrainClass = SystemLoader.load(
-        candidates=["neural_pulsar", "neural-pulsar"],
-        symbol="NeuralPulsarDaemon",
-        fallback=MockPulsar
-    )
+中心化系统模块加载，防止代码库中脆弱的导入链。
+替代了在多个地方重复的三层 try-except 模式。
+
+示例:
+    >>> BrainClass = SystemLoader.load(
+    ...     candidates=["neural_pulsar", "neural-pulsar"],
+    ...     symbol="NeuralPulsarDaemon",
+    ...     fallback=MockPulsar
+    ... )
+
+Features:
+    - 自动尝试多个模块名候选项
+    - 支持 fallback 实现
+    - 缓存已加载模块
+    - 处理 underscore 和 kebab-case 和的模块命名
 """
 
 import importlib
@@ -20,20 +27,40 @@ logger = logging.getLogger(__name__)
 
 
 class SystemLoaderError(Exception):
-    """Custom exception for loader failures."""
+    """系统加载器异常。
+
+    当必需的模块无法加载且未提供 fallback 时抛出。
+    """
     pass
 
 
 class _StubHealthManager:
-    """Fallback implementation of health manager interface."""
-    def __init__(self):
+    """健康管理器 Fallback 实现。
+
+    当真实的 SystemHealthManager 无法加载时使用。
+    提供基本的接口兼容性，确保系统不崩溃。
+    """
+    def __init__(self) -> None:
         self.db_path = None
         self.archive_dir = None
     
-    def evaluate_system_health(self):
+    def evaluate_system_health(self) -> dict:
+        """评估系统健康状态。
+
+        Returns:
+            包含 status, load 和 fallback 标志的字典
+        """
         return {"status": "ok", "load": 0.5, "fallback": True}
     
-    def get_degradation_level(self, load: float):
+    def get_degradation_level(self, load: float) -> int:
+        """根据负载计算降级等级。
+
+        Args:
+            load: 系统负载（0.0-1.0）
+
+        Returns:
+            降级等级 (0-3)
+        """
         if load > 0.95:
             return 3
         elif load > 0.90:
@@ -42,26 +69,57 @@ class _StubHealthManager:
             return 1
         return 0
     
-    def handle_emergency(self):
+    def handle_emergency(self) -> None:
+        """处理紧急情况（stub 实现）。"""
         logger.warning("[HealthManager Stub] Emergency handling (stub)")
 
 
 class _StubInterruptManager:
-    """Fallback implementation of interrupt manager interface."""
-    def __init__(self, queue_path=None):
+    """中断管理器 Fallback 实现。
+
+    当真实的 InterruptManager 无法加载时使用。
+    """
+    def __init__(self, queue_path: Optional[str] = None) -> None:
         self.queue_path = queue_path
     
-    def check_for_preemption(self, level: int):
+    def check_for_preemption(self, level: int) -> None:
+        """检查是否有中断抢占（stub 实现）。
+
+        Args:
+            level: 中断级别
+
+        Returns:
+            总是返回 None
+        """
         return None
 
 
 class SystemLoader:
     """
-    Central loader for system modules with automatic fallback handling.
-    Caches loaded modules to avoid redundant imports.
+    系统模块中心加载器，带有自动 fallback 处理。
+
+    缓存已加载的模块以避免重复导入。
+
+    Attributes:
+        _cache: 模块缓存字典
+
+    Example:
+        >>> # 加载必需模块
+        >>> Governor = SystemLoader.load(
+        ...     candidates=["in_situ_governor", "in-situ-governor"],
+        ...     symbol="InSituGovernor",
+        ...     required=True
+        ... )
+        >>>
+        >>> # 加载可选模块带 fallback
+        >>> Processor = SystemLoader.load(
+        ...     candidates=["processor"],
+        ...     symbol="HybridMemoryProcessor",
+        ...     fallback=StubProcessor
+        ... )
     """
-    
-    _cache = {}  # Module cache
+
+    _cache: dict = {}  # Module cache
     
     @classmethod
     def load(
@@ -72,19 +130,29 @@ class SystemLoader:
         required: bool = False
     ) -> Any:
         """
-        Load a symbol from one of the candidate modules.
-        
+        从一组候选模块中加载符号。
+
+        按顺序尝试候选模块，直到找到符号或全部失败。
+
         Args:
-            candidates: List of module names to try (in order)
-            symbol: Name of the class/function to load
-            fallback: Fallback object if module not found
-            required: If True, raise Exception when not found
-            
+            candidates: 要尝试的模块名列表（按顺序）
+            symbol: 要加载的类/函数名
+            fallback: 如果找不到模块时使用的 fallback 对象
+            required: 如果为 True，找不到时会抛出异常
+
         Returns:
-            The loaded symbol or fallback object
-            
+            加载的符号或 fallback 对象
+
         Raises:
-            SystemLoaderError if required=True and symbol not found
+            SystemLoaderError: 当 required=True 且找不到符号时
+
+        Example:
+            >>> # 尝试多个模块名称
+            >>> EventLog = SystemLoader.load(
+            ...     candidates=["event_log", "event-log", "eventlog"],
+            ...     symbol="EventLogManager",
+            ...     required=True
+            ... )
         """
         cache_key = f"{candidates[0]}:{symbol}"
         if cache_key in cls._cache:
