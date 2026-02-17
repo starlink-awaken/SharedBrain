@@ -27,7 +27,7 @@ VERSION = "2.0.0"
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 SCRIPTS_DIR = ROOT_DIR / "10-support" / "01-scripts"
 
-    C_CYAN = "\033[96m"
+C_CYAN = "\033[96m"
 C_GREEN = "\033[92m"
 C_YELLOW = "\033[93m"
 C_RED = "\033[91m"

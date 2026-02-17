@@ -17,9 +17,10 @@ from typing import Dict, List, Optional, Any, Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from ..in_situ_governor import InSituGovernor, ActionIntent, ActionStatus, GovernanceViolation
-from ..health_manager import SystemHealthManager
-from ..interrupt_manager import InterruptManager, InterruptLevel
+try:
+    from ..in_situ_governor import InSituGovernor, ActionIntent, ActionStatus, GovernanceViolation
+    from ..health_manager import SystemHealthManager
+    from ..interrupt_manager import InterruptManager, InterruptLevel
 except ImportError:
     from enum import IntEnum
 
@@ -33,15 +34,9 @@ except ImportError:
         def check_for_preemption(self, priority: int) -> None:
             return None
 
+    class SystemHealthManager:
+        pass
 
-try:
-    from ..in_situ_governor import (
-        InSituGovernor,
-        ActionIntent,
-        ActionStatus,
-        GovernanceViolation,
-    )
-except ImportError:
     InSituGovernor = None
     ActionIntent = None
     ActionStatus = None

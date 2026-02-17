@@ -1,0 +1,12 @@
+{
+  "backup_20260217_180750_nofile": {
+    "id": "backup_20260217_180750_nofile",
+    "timestamp": "2026-02-17T18:07:50.789077",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
+  }
+}
