@@ -102,7 +102,37 @@ import importlib.util
 
 
 class NeuralPulsarDaemon:
-    def __init__(self, interval: int = 300):
+    """神经脉冲守护进程 - SharedBrain 系统的自主心跳协调器。
+
+    负责以固定间隔执行 5 阶段脉冲循环，维持系统的自主运行和演化：
+    1. 感知（Sense）- 扫描环境和预测意图
+    2. 对齐（Align）- 与治理系统对齐检查
+    3. 行动（Act）- 执行内存同步和处理
+    4. 评估（Eval）- 记录上下文效率和反馈
+    5. 演化（Evolve）- 系统健康检查和优化建议
+
+    Attributes:
+        interval: 脉冲周期（秒），默认 300 秒
+        pulse_counter: 整数脉冲计数器，用于周期性任务触发
+        running: 守护进程运行状态标志
+        governor: 治理系统实例
+        memory: 事件日志管理器
+        health_manager: 系统健康管理器
+        interrupt_manager: 中断管理器
+
+    Example:
+        >>> daemon = NeuralPulsarDaemon(interval=300)
+        >>> daemon.start()  # 启动守护进程
+        >>> # ... 系统运行中 ...
+        >>> daemon.stop()   # 优雅停止
+    """
+
+    def __init__(self, interval: int = 300) -> None:
+        """初始化神经脉冲守护进程。
+
+        Args:
+            interval: 脉冲周期，单位为秒，默认 300 秒（5 分钟）
+        """
         self.root_dir = ROOT_DIR
         self.event_db_path = self._resolve_path("07-memory/04-state/event_log.db")
         self.interval = interval
@@ -134,8 +164,11 @@ class NeuralPulsarDaemon:
 
         self._load_subsystems()
 
-    def _load_subsystems(self):
-        """Dynamically load Epoch 3 subsystems to avoid hard dependencies."""
+    def _load_subsystems(self) -> None:
+        """动态加载 Epoch 3 子系统，避免硬依赖。
+
+        尝试加载辩论管理器和记忆整合器，失败时不会影响核心功能。
+        """
         self.debate_manager = self._load_module(
             "debate_manager", "05-actors/05-council/debate-manager.py", "DebateManager"
         )
@@ -145,7 +178,20 @@ class NeuralPulsarDaemon:
             "MemoryConsolidator",
         )
 
-    def _load_module(self, name, path, class_name):
+    def _load_module(self, name: str, path: str, class_name: str) -> Optional[Any]:
+        """动态加载模块并实例化指定类。
+
+        Args:
+            name: 模块名称，用于标识
+            path: 模块文件的相对路径
+            class_name: 要实例化的类名
+
+        Returns:
+            实例化的对象，如果加载失败则返回 None
+
+        Note:
+            使用 importlib 动态加载，失败时会打印错误信息但不抛出异常。
+        """
         try:
             full_path = Path(self.root_dir) / path
             if not full_path.exists():
@@ -158,7 +204,15 @@ class NeuralPulsarDaemon:
             print(f"[Pulsar] Failed to load {name}: {e}")
             return None
 
-    def start(self):
+    def start(self) -> None:
+        """启动神经脉冲守护进程。
+
+        进入主循环，每隔 interval 秒执行一次脉冲周期。
+        按 Ctrl+C 可以优雅停止守护进程。
+
+        Raises:
+            KeyboardInterrupt: 用户中断时优雅停止
+        """
         print(f"[Pulsar] Starting Neural Pulsar Daemon (Interval: {self.interval}s)...")
         self.running = True
         while self.running:
@@ -171,11 +225,29 @@ class NeuralPulsarDaemon:
 
             time.sleep(self.interval)
 
-    def stop(self):
+    def stop(self) -> None:
+        """停止神经脉冲守护进程。
+
+        设置运行标志为 False，主循环将在当前周期结束后退出。
+        """
         print("[Pulsar] Stopping Daemon...")
         self.running = False
 
-    def _pulse_cycle(self):
+    def _pulse_cycle(self) -> None:
+        """执行一次完整的 5 阶段脉冲周期。
+
+        脉冲周期包含以下阶段：
+        1. P1-Sense: 感知环境，扫描外部世界，预测下一个意图
+        2. P2-Align: 与治理系统对齐，检查 R/T/I 约束
+        3. P3-Act: 执行内存同步和处理
+        4. P4-Eval: 评估上下文效率，运行系统审计
+        5. P5-Evolve: 记忆整合，梦境状态，主动建议
+
+        Note:
+            - 使用 pulse_counter 而非 cycle_id 进行模运算（P0-1 修复）
+            - 治理系统可能会 PREEMPT 或 BLOCK 脉冲周期
+            - 降级模式下会跳过部分非关键操作
+        """
         # 🎯 P0-1 Fix: Increment pulse counter for modulo operations
         self.pulse_counter += 1
 
@@ -362,6 +434,16 @@ class NeuralPulsarDaemon:
         )
 
     def _sense_environment(self, drift_seconds: float) -> Dict[str, Any]:
+        """感知系统环境状态。
+
+        收集事件统计、矩阵状态、系统负载等犯境信息。
+
+        Args:
+            drift_seconds: 从上次周期开始到现在的漂移时间（秒）
+
+        Returns:
+            包含环境状态的字典，包括时间戳、上下文负载、资源状态等
+        """
         event_stats = self._event_stats()
         matrix_summary = self._matrix_summary()
         bulletin_ts = self._read_bulletin_timestamp()
@@ -383,6 +465,11 @@ class NeuralPulsarDaemon:
         }
 
     def _event_stats(self) -> Dict[str, Any]:
+        """获取事件日志统计信息。
+
+        Returns:
+            包含总事件数、待处理事件数、数据库大小等的字典
+        """
         events = self.memory.read_all_events()
         total = len(events)
         pending = sum(1 for ev in events if ev.get("status") in {"pending", "frozen"})
@@ -417,6 +504,13 @@ class NeuralPulsarDaemon:
         }
 
     def _matrix_summary(self) -> Dict[str, Any]:
+        """获取矩阵状态摘要。
+
+        分析矩阵中的节点和关系，识别低成熟度节点。
+
+        Returns:
+            包含节点总数、关系总数、低成熟度节点等信息的字典
+        """
         matrix = self._load_matrix()
         nodes = matrix.get("nodes", []) if isinstance(matrix, dict) else []
         relations = matrix.get("relations", []) if isinstance(matrix, dict) else []
@@ -444,6 +538,17 @@ class NeuralPulsarDaemon:
     def _compute_context_load(
         self, event_stats: Dict[str, Any], matrix_summary: Dict[str, Any]
     ) -> float:
+        """计算系统上下文负载。
+
+        基于待处理事件比例、数据库大小和低成熟度节点比例计算。
+
+        Args:
+            event_stats: 事件统计信息
+            matrix_summary: 矩阵摘要信息
+
+        Returns:
+            0.0 到 1.0 之间的上下文负载值
+        """
         total_events = max(int(event_stats.get("total_events", 0)), 1)
         pending_events = int(event_stats.get("pending_events", 0))
         pending_ratio = pending_events / total_events
@@ -456,6 +561,13 @@ class NeuralPulsarDaemon:
         return min(1.0, pending_ratio * 0.45 + db_size_ratio * 0.35 + low_ratio * 0.20)
 
     def _read_bulletin_timestamp(self) -> float:
+        """读取公告板最后活动时间戳。
+
+        从公告板文件中提取最后一条记录的时间戳。
+
+        Returns:
+            Unix 时间戳（浮点数），如果读取失败则返回 0.0
+        """
         if not os.path.exists(self.bulletin_path):
             return 0.0
 
@@ -524,6 +636,13 @@ class NeuralPulsarDaemon:
         }
 
     def _update_matrix(self, metrics: Dict[str, Any]) -> None:
+        """更新系统矩阵。
+
+        将当前周期的指标记录到矩阵文件中。
+
+        Args:
+            metrics: 包含各种系统指标的字典
+        """
         matrix = self._load_matrix()
         if not matrix:
             matrix = {"nodes": [], "relations": []}
@@ -597,6 +716,11 @@ class NeuralPulsarDaemon:
         print(f"[P5] Matrix updated (infra maturity: {avg_maturity}/100)")
 
     def _load_matrix(self) -> Dict[str, Any]:
+        """加载系统矩阵数据。
+
+        Returns:
+            矩阵数据字典，包含 nodes 和 relations
+        """
         if not os.path.exists(self.matrix_path):
             return {"nodes": [], "relations": []}
         try:
