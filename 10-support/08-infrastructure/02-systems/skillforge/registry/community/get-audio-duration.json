@@ -1,0 +1,11 @@
+{
+  "id": "get-audio-duration",
+  "name": "get-audio-duration",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/video/remotion/references/get-audio-duration.md",
+    "provides_capability": "external-skill"
+  }
+}

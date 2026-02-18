@@ -1,0 +1,11 @@
+{
+  "id": "shopify-advanced-troubleshooting",
+  "name": "shopify-advanced-troubleshooting",
+  "version": "1.0.0",
+  "description": "shopify-advanced-troubleshooting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/shopify/shopify-advanced-troubleshooting.md",
+    "provides_capability": "external-skill"
+  }
+}

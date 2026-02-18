@@ -1,0 +1,11 @@
+{
+  "id": "orchestration-pattern",
+  "name": "ORCHESTRATION-PATTERN",
+  "version": "1.0.0",
+  "description": "Subagent Orchestration Pattern for Claude Skills",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/workspace/lab/ORCHESTRATION-PATTERN.md",
+    "provides_capability": "external-skill"
+  }
+}

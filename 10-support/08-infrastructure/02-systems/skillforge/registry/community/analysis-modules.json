@@ -1,0 +1,11 @@
+{
+  "id": "analysis_modules",
+  "name": "analysis_modules",
+  "version": "1.0.0",
+  "description": "Pymatgen Analysis Modules Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pymatgen/references/analysis_modules.md",
+    "provides_capability": "external-skill"
+  }
+}

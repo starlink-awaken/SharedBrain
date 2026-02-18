@@ -1,0 +1,11 @@
+{
+  "id": "meeting_prep_template",
+  "name": "meeting_prep_template",
+  "version": "1.0.0",
+  "description": "Meeting Preparation Document",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/skill-enhancers/calendar-to-workflow/skills/skill-adapter/assets/meeting_prep_template.md",
+    "provides_capability": "external-skill"
+  }
+}

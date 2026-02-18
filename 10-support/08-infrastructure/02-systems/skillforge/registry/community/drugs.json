@@ -1,0 +1,11 @@
+{
+  "id": "drugs",
+  "name": "drugs",
+  "version": "1.0.0",
+  "description": "FDA Drug Databases",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/fda-database/references/drugs.md",
+    "provides_capability": "external-skill"
+  }
+}

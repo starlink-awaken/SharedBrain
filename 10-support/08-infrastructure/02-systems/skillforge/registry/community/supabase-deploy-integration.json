@@ -1,0 +1,11 @@
+{
+  "id": "supabase-deploy-integration",
+  "name": "supabase-deploy-integration",
+  "version": "1.0.0",
+  "description": "supabase-deploy-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/supabase/supabase-deploy-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "perplexity-team-management",
+  "name": "perplexity-team-management",
+  "version": "1.0.0",
+  "description": "perplexity-team-management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/perplexity/perplexity-team-management.md",
+    "provides_capability": "external-skill"
+  }
+}

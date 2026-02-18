@@ -1,0 +1,11 @@
+{
+  "id": "theme-customization",
+  "name": "theme-customization",
+  "version": "1.0.0",
+  "description": "MUI Theme Customization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/mui/resources/theme-customization.md",
+    "provides_capability": "external-skill"
+  }
+}

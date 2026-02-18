@@ -1,0 +1,11 @@
+{
+  "id": "apply-anthropic-skill-best-practices",
+  "name": "apply-anthropic-skill-best-practices",
+  "version": "1.0.0",
+  "description": "/customaize-agent:apply-anthropic-skill-best-practices - Skill Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/customaize-agent/apply-anthropic-skill-best-practices.md",
+    "provides_capability": "external-skill"
+  }
+}

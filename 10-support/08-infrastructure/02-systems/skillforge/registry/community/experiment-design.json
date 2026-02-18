@@ -1,0 +1,11 @@
+{
+  "id": "experiment-design",
+  "name": "experiment-design",
+  "version": "1.0.0",
+  "description": "Chaos Experiment Design",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/chaos-engineer/references/experiment-design.md",
+    "provides_capability": "external-skill"
+  }
+}

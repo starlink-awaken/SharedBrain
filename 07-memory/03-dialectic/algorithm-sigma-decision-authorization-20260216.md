@@ -10,6 +10,13 @@ Layer: L4
 Constraint: REQUIRED
 Target: SIGMA Decision Authorization
 ---
+## 0. 形式化摘要 ≝
+
+```
+Algorithm sigma decision authorization 20260216 ≝ { ... }
+```
+
+
 
 # Algorithm 3: SIGMA Multi-Role Decision Authorization Algorithm
 

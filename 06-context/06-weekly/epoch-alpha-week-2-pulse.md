@@ -9,6 +9,13 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+Epoch alpha week 2 pulse ≝ { ... }
+```
+
+
 
 # Epoch Alpha: 第二周“脉冲激活”协作矩阵 (Week 2 Pulse Activation Matrix)
 

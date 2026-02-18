@@ -1,0 +1,11 @@
+{
+  "id": "framework-guide",
+  "name": "framework-guide",
+  "version": "1.0.0",
+  "description": "Testing Framework Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/tdd-guide/references/framework-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

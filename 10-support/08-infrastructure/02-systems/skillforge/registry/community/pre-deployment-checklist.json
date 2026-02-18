@@ -1,0 +1,11 @@
+{
+  "id": "pre-deployment-checklist",
+  "name": "pre-deployment-checklist",
+  "version": "1.0.0",
+  "description": "Pre-Deployment Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-prod-checklist/references/pre-deployment-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

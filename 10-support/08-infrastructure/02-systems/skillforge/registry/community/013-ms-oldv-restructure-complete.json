@@ -1,0 +1,11 @@
+{
+  "id": "013-ms-oldv-restructure-complete",
+  "name": "013-MS-OLDV-restructure-complete",
+  "version": "1.0.0",
+  "description": "Repository Restructure Complete",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/013-MS-OLDV-restructure-complete.md",
+    "provides_capability": "external-skill"
+  }
+}

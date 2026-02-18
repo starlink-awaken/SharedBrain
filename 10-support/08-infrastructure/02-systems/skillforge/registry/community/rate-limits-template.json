@@ -1,0 +1,11 @@
+{
+  "id": "rate_limits_template",
+  "name": "RATE_LIMITS_TEMPLATE",
+  "version": "1.0.0",
+  "description": "Rate Limits & Resource Constraints Documentation Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/templates/rate-limits-documentation/RATE_LIMITS_TEMPLATE.md",
+    "provides_capability": "external-skill"
+  }
+}

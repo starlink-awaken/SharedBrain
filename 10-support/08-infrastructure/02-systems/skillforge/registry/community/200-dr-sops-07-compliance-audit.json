@@ -1,0 +1,11 @@
+{
+  "id": "200-dr-sops-07-compliance-audit",
+  "name": "200-DR-SOPS-07-compliance-audit",
+  "version": "1.0.0",
+  "description": "Compliance & Audit Guide: Security and Regulatory Compliance",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/200-DR-SOPS-07-compliance-audit.md",
+    "provides_capability": "external-skill"
+  }
+}

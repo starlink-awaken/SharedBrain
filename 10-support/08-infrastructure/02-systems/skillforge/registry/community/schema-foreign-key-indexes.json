@@ -1,0 +1,11 @@
+{
+  "id": "schema-foreign-key-indexes",
+  "name": "schema-foreign-key-indexes",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/supabase-agent-skills/skills/supabase-postgres-best-practices/references/schema-foreign-key-indexes.md",
+    "provides_capability": "external-skill"
+  }
+}

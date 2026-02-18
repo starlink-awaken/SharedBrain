@@ -1,0 +1,11 @@
+{
+  "id": "environment-configuration",
+  "name": "environment-configuration",
+  "version": "1.0.0",
+  "description": "Environment Configuration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-multi-env-setup/references/environment-configuration.md",
+    "provides_capability": "external-skill"
+  }
+}

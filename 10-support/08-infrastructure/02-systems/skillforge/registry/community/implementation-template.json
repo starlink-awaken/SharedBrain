@@ -1,0 +1,11 @@
+{
+  "id": "implementation-template",
+  "name": "implementation-template",
+  "version": "1.0.0",
+  "description": "Implementation Task Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/src/agents/templates/implementation-template.md",
+    "provides_capability": "external-skill"
+  }
+}

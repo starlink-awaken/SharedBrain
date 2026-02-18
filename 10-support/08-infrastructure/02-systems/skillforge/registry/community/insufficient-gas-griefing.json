@@ -1,0 +1,11 @@
+{
+  "id": "insufficient-gas-griefing",
+  "name": "insufficient-gas-griefing",
+  "version": "1.0.0",
+  "description": "Insufficient Gas Griefing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/insufficient-gas-griefing.md",
+    "provides_capability": "external-skill"
+  }
+}

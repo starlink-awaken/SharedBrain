@@ -1,0 +1,11 @@
+{
+  "id": "instructions",
+  "name": "INSTRUCTIONS",
+  "version": "1.0.0",
+  "description": "Everything Claude Code - OpenCode Instructions",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/.opencode/instructions/INSTRUCTIONS.md",
+    "provides_capability": "external-skill"
+  }
+}

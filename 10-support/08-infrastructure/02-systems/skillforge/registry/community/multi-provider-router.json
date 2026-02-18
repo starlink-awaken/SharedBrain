@@ -1,0 +1,11 @@
+{
+  "id": "multi-provider-router",
+  "name": "multi-provider-router",
+  "version": "1.0.0",
+  "description": "Multi-Provider Router",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-multi-provider/references/multi-provider-router.md",
+    "provides_capability": "external-skill"
+  }
+}

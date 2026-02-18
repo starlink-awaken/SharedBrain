@@ -1,0 +1,11 @@
+{
+  "id": "overflow-underflow",
+  "name": "overflow-underflow",
+  "version": "1.0.0",
+  "description": "Integer Overflow and Underflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/overflow-underflow.md",
+    "provides_capability": "external-skill"
+  }
+}

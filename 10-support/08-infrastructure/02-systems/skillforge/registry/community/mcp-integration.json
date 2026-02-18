@@ -1,0 +1,11 @@
+{
+  "id": "mcp-integration",
+  "name": "mcp-integration",
+  "version": "1.0.0",
+  "description": "MCP Integration Guidance",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/featbit-marketplace/.claude/skills/claude-skills-best-practices/references/mcp-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

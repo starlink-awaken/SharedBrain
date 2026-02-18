@@ -1,0 +1,11 @@
+{
+  "id": "go-cli",
+  "name": "go-cli",
+  "version": "1.0.0",
+  "description": "Go CLI Development",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/cli-developer/references/go-cli.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,5 +1,19 @@
-<!-- AUTO-GENERATED: DO NOT EDIT -->
-# 03-vision — Index
+---
+Type: Knowledge
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
+---
+
+# 🕸️ 03-vision — Index
+
+## 0. 形式化摘要 ≝
+
+```
+Vision ≝ Strategy ⊕ Mission ⊕ Roadmap
+Reality ⟲ Vision
+```
 
 ## OVERVIEW
 Vision Layer - Strategy, Roadmap and Mission
@@ -11,3 +25,9 @@ Vision Layer - Strategy, Roadmap and Mission
 - 02-strategy/
 - 03-roadmap/
 
+
+- [[roadmap-2026-2030]] (Auto-Anchored)
+
+- [[total-unification-strategy]] (Auto-Anchored)
+
+- [[AGENTS]] (Auto-Anchored)

@@ -1,0 +1,11 @@
+{
+  "id": "sdlc-phases",
+  "name": "sdlc-phases",
+  "version": "1.0.0",
+  "description": "SDLC Phases Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/references/sdlc-phases.md",
+    "provides_capability": "external-skill"
+  }
+}

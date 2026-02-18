@@ -1,0 +1,11 @@
+{
+  "id": "01-introductory",
+  "name": "01-introductory",
+  "version": "1.0.0",
+  "description": "I. Introductory",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/enterprise-communication/writing-clearly-and-concisely/elements-of-style/01-introductory.md",
+    "provides_capability": "external-skill"
+  }
+}

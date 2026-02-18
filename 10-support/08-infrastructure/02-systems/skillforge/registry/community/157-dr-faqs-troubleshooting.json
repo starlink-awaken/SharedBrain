@@ -1,0 +1,11 @@
+{
+  "id": "157-dr-faqs-troubleshooting",
+  "name": "157-DR-FAQS-troubleshooting",
+  "version": "1.0.0",
+  "description": "Troubleshooting Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/157-DR-FAQS-troubleshooting.md",
+    "provides_capability": "external-skill"
+  }
+}

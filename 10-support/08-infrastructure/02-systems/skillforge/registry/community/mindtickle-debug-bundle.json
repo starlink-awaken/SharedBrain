@@ -1,0 +1,11 @@
+{
+  "id": "mindtickle-debug-bundle",
+  "name": "mindtickle-debug-bundle",
+  "version": "1.0.0",
+  "description": "mindtickle-debug-bundle",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/mindtickle/mindtickle-debug-bundle.md",
+    "provides_capability": "external-skill"
+  }
+}

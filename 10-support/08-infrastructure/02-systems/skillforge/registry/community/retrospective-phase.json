@@ -1,0 +1,11 @@
+{
+  "id": "retrospective-phase",
+  "name": "retrospective-phase",
+  "version": "1.0.0",
+  "description": "Retrospective Phase",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/workflow/retrospective-phase.md",
+    "provides_capability": "external-skill"
+  }
+}

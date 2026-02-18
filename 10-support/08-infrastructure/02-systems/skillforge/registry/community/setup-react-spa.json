@@ -1,0 +1,11 @@
+{
+  "id": "setup-react-spa",
+  "name": "setup-react-spa",
+  "version": "1.0.0",
+  "description": "Neon Auth Setup - React SPA (Vite)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/database/using-neon/references/neon-auth/setup-react-spa.md",
+    "provides_capability": "external-skill"
+  }
+}

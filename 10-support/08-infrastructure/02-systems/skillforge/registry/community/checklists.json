@@ -1,0 +1,11 @@
+{
+  "id": "checklists",
+  "name": "checklists",
+  "version": "1.0.0",
+  "description": "Conference Paper Checklists",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/ml-paper-writing/references/checklists.md",
+    "provides_capability": "external-skill"
+  }
+}

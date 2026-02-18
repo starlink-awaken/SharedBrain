@@ -1,0 +1,11 @@
+{
+  "id": "category_implementation",
+  "name": "CATEGORY_IMPLEMENTATION",
+  "version": "1.0.0",
+  "description": "Category-Based Delegation Implementation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/CATEGORY_IMPLEMENTATION.md",
+    "provides_capability": "external-skill"
+  }
+}

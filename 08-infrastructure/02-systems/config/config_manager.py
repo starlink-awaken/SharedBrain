@@ -411,7 +411,7 @@ class ConfigManager:
         Example:
             # 配置中的相对路径自动转换
             >>> path = config.get_path('pulsar.paths.event_db')
-            PosixPath('/Users/xxx/SharedBrain/07-memory/04-state/event_log.db')
+            PosixPath('/Users/xxx/SharedBrain/07-memory/02-state/event_log.db')
             
             # 使用默认值
             >>> custom_path = config.get_path(
@@ -461,7 +461,7 @@ class ConfigManager:
                 'interval': 300,
                 'timeout': 60,
                 'paths': {
-                    'event_db': '07-memory/04-state/event_log.db',
+                    'event_db': '07-memory/02-state/event_log.db',
                     'matrix_data': '06-context/02-projects/matrix.json'
                 }
             }

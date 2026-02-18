@@ -1,0 +1,11 @@
+{
+  "id": "video-generation-script",
+  "name": "video-generation-script",
+  "version": "1.0.0",
+  "description": "Video Generation Script",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-ci-integration/references/video-generation-script.md",
+    "provides_capability": "external-skill"
+  }
+}

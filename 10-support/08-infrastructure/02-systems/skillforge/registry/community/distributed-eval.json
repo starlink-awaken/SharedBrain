@@ -1,0 +1,11 @@
+{
+  "id": "distributed-eval",
+  "name": "distributed-eval",
+  "version": "1.0.0",
+  "description": "Distributed Evaluation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/evaluation-lm-evaluation-harness/references/distributed-eval.md",
+    "provides_capability": "external-skill"
+  }
+}

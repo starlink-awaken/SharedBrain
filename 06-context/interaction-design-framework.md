@@ -10,6 +10,13 @@ Layer: L3
 Constraint: REQUIRED
 Tags: '[Visual Prism, Interaction Model, UX Flow, Immersion]'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Interaction design framework ≝ { ... }
+```
+
+
 
 # 交互性设计框架：用户"进入矩阵"的4层体验路径
 

@@ -1,0 +1,11 @@
+{
+  "id": "project-status",
+  "name": "project-status",
+  "version": "1.0.0",
+  "description": "Claude Code Skills Factory - Project Status",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/documentation/foundation/project-status.md",
+    "provides_capability": "external-skill"
+  }
+}

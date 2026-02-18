@@ -1,0 +1,11 @@
+{
+  "id": "core_concepts",
+  "name": "core_concepts",
+  "version": "1.0.0",
+  "description": "QuTiP Core Concepts",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/qutip/references/core_concepts.md",
+    "provides_capability": "external-skill"
+  }
+}

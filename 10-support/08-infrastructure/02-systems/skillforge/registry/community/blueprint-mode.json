@@ -1,0 +1,11 @@
+{
+  "id": "blueprint-mode",
+  "name": "blueprint-mode",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/data-ai/blueprint-mode.md",
+    "provides_capability": "external-skill"
+  }
+}

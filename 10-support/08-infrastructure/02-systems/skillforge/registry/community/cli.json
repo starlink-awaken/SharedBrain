@@ -1,0 +1,11 @@
+{
+  "id": "cli",
+  "name": "cli",
+  "version": "1.0.0",
+  "description": "Command-Line Interface",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/gtars/references/cli.md",
+    "provides_capability": "external-skill"
+  }
+}

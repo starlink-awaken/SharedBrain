@@ -1,0 +1,11 @@
+{
+  "id": "tracking",
+  "name": "tracking",
+  "version": "1.0.0",
+  "description": "Comprehensive Tracking Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/mlops-mlflow/references/tracking.md",
+    "provides_capability": "external-skill"
+  }
+}

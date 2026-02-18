@@ -1,0 +1,11 @@
+{
+  "id": "documentation-standards",
+  "name": "documentation-standards",
+  "version": "1.0.0",
+  "description": "Documentation Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/standards/documentation/documentation-standards.md",
+    "provides_capability": "external-skill"
+  }
+}

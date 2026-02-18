@@ -1,0 +1,11 @@
+{
+  "id": "hotwire-turbo",
+  "name": "hotwire-turbo",
+  "version": "1.0.0",
+  "description": "Hotwire & Turbo",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/rails-expert/references/hotwire-turbo.md",
+    "provides_capability": "external-skill"
+  }
+}

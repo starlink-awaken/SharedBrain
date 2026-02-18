@@ -1,0 +1,11 @@
+{
+  "id": "standard-plugin",
+  "name": "standard-plugin",
+  "version": "1.0.0",
+  "description": "Standard Plugin Example",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/plugin-structure/examples/standard-plugin.md",
+    "provides_capability": "external-skill"
+  }
+}

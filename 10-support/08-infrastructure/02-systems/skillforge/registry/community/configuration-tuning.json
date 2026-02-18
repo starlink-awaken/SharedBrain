@@ -1,0 +1,11 @@
+{
+  "id": "configuration-tuning",
+  "name": "configuration-tuning",
+  "version": "1.0.0",
+  "description": "Configuration Tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-performance-tuning/references/configuration-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

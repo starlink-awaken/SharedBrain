@@ -1,0 +1,11 @@
+{
+  "id": "dataset-formats",
+  "name": "dataset-formats",
+  "version": "1.0.0",
+  "description": "Axolotl - Dataset-Formats",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/fine-tuning-axolotl/references/dataset-formats.md",
+    "provides_capability": "external-skill"
+  }
+}

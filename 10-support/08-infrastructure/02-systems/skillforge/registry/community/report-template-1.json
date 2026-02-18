@@ -1,0 +1,11 @@
+{
+  "id": "report_template",
+  "name": "report_template",
+  "version": "1.0.0",
+  "description": "Exploratory Data Analysis Report: {FILENAME}",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/exploratory-data-analysis/assets/report_template.md",
+    "provides_capability": "external-skill"
+  }
+}

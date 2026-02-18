@@ -1,0 +1,11 @@
+{
+  "id": "workloads",
+  "name": "workloads",
+  "version": "1.0.0",
+  "description": "Kubernetes Workloads",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/kubernetes-specialist/references/workloads.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "query_engines",
+  "name": "query_engines",
+  "version": "1.0.0",
+  "description": "LlamaIndex Query Engines Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/agents-llamaindex/references/query_engines.md",
+    "provides_capability": "external-skill"
+  }
+}

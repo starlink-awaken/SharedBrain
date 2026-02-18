@@ -1,0 +1,11 @@
+{
+  "id": "color_codes",
+  "name": "color_codes",
+  "version": "1.0.0",
+  "description": "ANSI Color Codes Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/statusline-generator/references/color_codes.md",
+    "provides_capability": "external-skill"
+  }
+}

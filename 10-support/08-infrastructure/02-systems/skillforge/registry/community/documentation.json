@@ -1,0 +1,11 @@
+{
+  "id": "documentation",
+  "name": "documentation",
+  "version": "1.0.0",
+  "description": "API Documentation Principles",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/api-patterns/documentation.md",
+    "provides_capability": "external-skill"
+  }
+}

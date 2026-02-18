@@ -1,0 +1,11 @@
+{
+  "id": "palantir-upgrade-migration",
+  "name": "palantir-upgrade-migration",
+  "version": "1.0.0",
+  "description": "palantir-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/palantir/palantir-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "api-development",
+  "name": "api-development",
+  "version": "1.0.0",
+  "description": "API Development",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/rails-expert/references/api-development.md",
+    "provides_capability": "external-skill"
+  }
+}

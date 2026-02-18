@@ -1,0 +1,11 @@
+{
+  "id": "post-template",
+  "name": "post-template",
+  "version": "1.0.0",
+  "description": "\ud83c\udfaf [Title]: [Feature/Tool Name]",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/teams-channel-post-writer/assets/post-template.md",
+    "provides_capability": "external-skill"
+  }
+}

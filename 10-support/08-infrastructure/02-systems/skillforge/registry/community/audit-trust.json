@@ -1,0 +1,11 @@
+{
+  "id": "audit-trust",
+  "name": "audit-trust",
+  "version": "1.0.0",
+  "description": "Task: Audit Trust (Compute R_eff)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/plugins/fpf/tasks/audit-trust.md",
+    "provides_capability": "external-skill"
+  }
+}

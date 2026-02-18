@@ -1,0 +1,11 @@
+{
+  "id": "mempool-agent",
+  "name": "mempool-agent",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/crypto/mempool-analyzer/agents/mempool-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

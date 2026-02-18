@@ -1,0 +1,11 @@
+{
+  "id": "extensions",
+  "name": "extensions",
+  "version": "1.0.0",
+  "description": "Extensions Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/web-development/shopify-development/references/extensions.md",
+    "provides_capability": "external-skill"
+  }
+}

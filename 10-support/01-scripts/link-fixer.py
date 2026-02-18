@@ -120,7 +120,7 @@ def fix_content(content, file_path):
             changed = True
             return f"[{text}]({new_target})"
 
-        if "09-output/01-reports/Architecture" in str(file_path):
+        if "09-output/01-09-output/01-reports/Architecture" in str(file_path):
             if target.startswith("../04-governance"):
                 new_target = target.replace(
                     "../04-governance", "../../../04-governance"

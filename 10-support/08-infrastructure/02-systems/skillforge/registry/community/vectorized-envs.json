@@ -1,0 +1,11 @@
+{
+  "id": "vectorized_envs",
+  "name": "vectorized_envs",
+  "version": "1.0.0",
+  "description": "Vectorized Environments in Stable Baselines3",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/stable-baselines3/references/vectorized_envs.md",
+    "provides_capability": "external-skill"
+  }
+}

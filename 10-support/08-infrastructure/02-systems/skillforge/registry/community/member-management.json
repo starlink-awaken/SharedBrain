@@ -1,0 +1,11 @@
+{
+  "id": "member-management",
+  "name": "member-management",
+  "version": "1.0.0",
+  "description": "Member Management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-team-setup/references/member-management.md",
+    "provides_capability": "external-skill"
+  }
+}

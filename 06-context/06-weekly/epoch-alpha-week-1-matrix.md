@@ -9,6 +9,13 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+Epoch alpha week 1 matrix ≝ { ... }
+```
+
+
 
 # Epoch Alpha: 第一周协作矩阵 (Week 1 Collaboration Matrix)
 

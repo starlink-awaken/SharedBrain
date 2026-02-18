@@ -1,0 +1,11 @@
+{
+  "id": "architecture-overview",
+  "name": "architecture-overview",
+  "version": "1.0.0",
+  "description": "MineContext Architecture Overview",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/MineContext/src/architecture-overview.md",
+    "provides_capability": "external-skill"
+  }
+}

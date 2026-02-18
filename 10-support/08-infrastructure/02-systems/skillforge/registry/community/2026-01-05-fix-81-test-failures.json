@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-05-fix-81-test-failures",
+  "name": "2026-01-05-fix-81-test-failures",
+  "version": "1.0.0",
+  "description": "Plan: Fix 81 Test Failures from Incomplete Logger Mocks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/.claude/plans/2026-01-05-fix-81-test-failures.md",
+    "provides_capability": "external-skill"
+  }
+}

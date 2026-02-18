@@ -1,0 +1,11 @@
+{
+  "id": "javascript-typescript-vue-web-frontend-security",
+  "name": "javascript-typescript-vue-web-frontend-security",
+  "version": "1.0.0",
+  "description": "Vue.js Web Security Spec (Vue 3.x, TypeScript/JavaScript, common tooling: Vite)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-security-best-practices/skills/openai-security-best-practices/references/javascript-typescript-vue-web-frontend-security.md",
+    "provides_capability": "external-skill"
+  }
+}

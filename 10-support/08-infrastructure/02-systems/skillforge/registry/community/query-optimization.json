@@ -1,0 +1,11 @@
+{
+  "id": "query-optimization",
+  "name": "query-optimization",
+  "version": "1.0.0",
+  "description": "Query Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/database-optimizer/references/query-optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

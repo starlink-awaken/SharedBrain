@@ -1,0 +1,11 @@
+{
+  "id": "search_guide",
+  "name": "SEARCH_GUIDE",
+  "version": "1.0.0",
+  "description": "Node Discovery Tools Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-mcp-tools-expert/SEARCH_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

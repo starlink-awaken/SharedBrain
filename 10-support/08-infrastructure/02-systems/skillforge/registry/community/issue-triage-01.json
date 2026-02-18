@@ -1,0 +1,11 @@
+{
+  "id": "issue-triage-01",
+  "name": "ISSUE-TRIAGE-01",
+  "version": "1.0.0",
+  "description": "Phase 01: Close Junk/Spam Issues",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/Wizard-2026-02-07-2/2026-02-07-Issue-Triage/ISSUE-TRIAGE-01.md",
+    "provides_capability": "external-skill"
+  }
+}

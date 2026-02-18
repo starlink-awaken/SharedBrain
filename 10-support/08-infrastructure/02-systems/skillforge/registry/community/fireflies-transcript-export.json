@@ -1,0 +1,11 @@
+{
+  "id": "fireflies-transcript-export",
+  "name": "fireflies-transcript-export",
+  "version": "1.0.0",
+  "description": "fireflies-transcript-export",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fireflies/fireflies-transcript-export.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -27,7 +27,7 @@ def final_system_verification():
             else:
                 print(f"  ⚠️ Partial L0 integration ({passed}/{len(checks)} hooks found).")
 
-    db_path = "07-memory/04-state/event_log.db"
+    db_path = "07-memory/02-state/event_log.db"
     processor_path = "08-infrastructure/02-systems/memory/processor.py"
 
     mem_ok = os.path.exists(db_path)

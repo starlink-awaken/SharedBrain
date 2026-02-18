@@ -1,0 +1,11 @@
+{
+  "id": "exa-observability",
+  "name": "exa-observability",
+  "version": "1.0.0",
+  "description": "exa-observability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/exa/exa-observability.md",
+    "provides_capability": "external-skill"
+  }
+}

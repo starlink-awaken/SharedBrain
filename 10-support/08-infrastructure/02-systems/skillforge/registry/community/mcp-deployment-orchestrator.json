@@ -1,0 +1,11 @@
+{
+  "id": "mcp-deployment-orchestrator",
+  "name": "mcp-deployment-orchestrator",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/mcp-dev-team/mcp-deployment-orchestrator.md",
+    "provides_capability": "external-skill"
+  }
+}

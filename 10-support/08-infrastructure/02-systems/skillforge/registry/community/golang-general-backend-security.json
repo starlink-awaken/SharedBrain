@@ -1,0 +1,11 @@
+{
+  "id": "golang-general-backend-security",
+  "name": "golang-general-backend-security",
+  "version": "1.0.0",
+  "description": "Go (Golang) Security Spec (Go 1.25.x, Standard Library, net/http)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-security-best-practices/skills/openai-security-best-practices/references/golang-general-backend-security.md",
+    "provides_capability": "external-skill"
+  }
+}

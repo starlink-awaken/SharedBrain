@@ -104,3 +104,5 @@ Theory : Application
 *最后更新: 2026-02-14*
 *创建者: @Worker-Claude*
 *依据: L-1 Philosophy*
+
+- [[AGENTS]] (Auto-Anchored)

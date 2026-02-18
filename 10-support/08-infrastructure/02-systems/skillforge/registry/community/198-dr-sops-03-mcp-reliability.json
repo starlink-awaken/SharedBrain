@@ -1,0 +1,11 @@
+{
+  "id": "198-dr-sops-03-mcp-reliability",
+  "name": "198-DR-SOPS-03-mcp-reliability",
+  "version": "1.0.0",
+  "description": "MCP Server Reliability & Production Readiness",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/198-DR-SOPS-03-mcp-reliability.md",
+    "provides_capability": "external-skill"
+  }
+}

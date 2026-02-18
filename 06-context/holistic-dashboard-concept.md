@@ -10,6 +10,13 @@ Layer: L3
 Constraint: REQUIRED
 Tags: '[10-Pillar, Holistic Dashboard, Visual Architecture, Aesthetic System]'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Holistic dashboard concept ≝ { ... }
+```
+
+
 
 # 全景感知看板：十柱矩阵的可视化体现
 

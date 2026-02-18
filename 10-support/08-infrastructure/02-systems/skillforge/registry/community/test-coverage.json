@@ -1,0 +1,11 @@
+{
+  "id": "test-coverage",
+  "name": "test-coverage",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/.opencode/commands/test-coverage.md",
+    "provides_capability": "external-skill"
+  }
+}

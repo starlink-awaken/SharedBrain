@@ -1,5 +1,19 @@
-<!-- AUTO-GENERATED: DO NOT EDIT -->
-# 01-philosophy — Index
+---
+Type: Knowledge
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
+---
+
+# 🕸️ 01-philosophy — Index
+
+## 0. 形式化摘要 ≝
+
+```
+Philosophy ≝ { Ontology, Cognition, Evolution, Constraint }
+Constraint ⊢ System
+```
 
 ## OVERVIEW
 Philosophy Layer - Meta-Meta Model and Methodology
@@ -11,3 +25,7 @@ Philosophy Layer - Meta-Meta Model and Methodology
 - 02-dimensions/
 - 03-theory/
 
+
+- [[README]] (Auto-Anchored)
+
+- [[AGENTS]] (Auto-Anchored)

@@ -1,0 +1,11 @@
+{
+  "id": "repomix-format",
+  "name": "repomix-format",
+  "version": "1.0.0",
+  "description": "Repomix File Format Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/repomix-unmixer/references/repomix-format.md",
+    "provides_capability": "external-skill"
+  }
+}

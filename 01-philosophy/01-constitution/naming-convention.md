@@ -215,7 +215,7 @@ L1-Naming-Convention : FileNamingStandard
 # 检查所有md文件是否符合kebab-case
 find . -name "*.md" | while read f; do
     name=$(basename "$f")
-    if [[ "$name" =~ [A-Z] ]] && [[ "$name" != "README.md" ]]; then
+    if ~~[[ "$name" =~ [A-Z] ]]~~ (GHOST_LINK) && ~~[[ "$name" != "README.md" ]]~~ (GHOST_LINK); then
         echo "⚠️  $name 包含大写字母"
     fi
 done

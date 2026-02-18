@@ -1,0 +1,11 @@
+{
+  "id": "benchmark-guide",
+  "name": "benchmark-guide",
+  "version": "1.0.0",
+  "description": "Benchmark Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/evaluation-lm-evaluation-harness/references/benchmark-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

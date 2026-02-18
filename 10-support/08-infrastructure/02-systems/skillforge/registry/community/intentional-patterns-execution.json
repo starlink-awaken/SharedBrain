@@ -1,0 +1,11 @@
+{
+  "id": "intentional-patterns-execution",
+  "name": "intentional-patterns-execution",
+  "version": "1.0.0",
+  "description": "Execution Plan: Intentional Patterns Validation Actions",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/.claude/plans/intentional-patterns-execution.md",
+    "provides_capability": "external-skill"
+  }
+}

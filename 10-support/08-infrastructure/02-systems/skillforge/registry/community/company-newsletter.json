@@ -1,0 +1,11 @@
+{
+  "id": "company-newsletter",
+  "name": "company-newsletter",
+  "version": "1.0.0",
+  "description": "Instructions",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/enterprise-communication/internal-comms-anthropic/examples/company-newsletter.md",
+    "provides_capability": "external-skill"
+  }
+}

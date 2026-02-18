@@ -1,0 +1,11 @@
+{
+  "id": "bayesian_statistics",
+  "name": "bayesian_statistics",
+  "version": "1.0.0",
+  "description": "Bayesian Statistical Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/statistical-analysis/references/bayesian_statistics.md",
+    "provides_capability": "external-skill"
+  }
+}

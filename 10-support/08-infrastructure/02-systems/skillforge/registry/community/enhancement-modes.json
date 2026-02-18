@@ -1,0 +1,11 @@
+{
+  "id": "enhancement_modes",
+  "name": "ENHANCEMENT_MODES",
+  "version": "1.0.0",
+  "description": "Enhancement Modes Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/features/ENHANCEMENT_MODES.md",
+    "provides_capability": "external-skill"
+  }
+}

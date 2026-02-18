@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-04--logger-coverage-failures",
+  "name": "2026-01-04--logger-coverage-failures",
+  "version": "1.0.0",
+  "description": "Logger Coverage Test Failures Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-04--logger-coverage-failures.md",
+    "provides_capability": "external-skill"
+  }
+}

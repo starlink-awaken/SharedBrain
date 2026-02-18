@@ -1,0 +1,11 @@
+{
+  "id": "stackblitz-cost-tuning",
+  "name": "stackblitz-cost-tuning",
+  "version": "1.0.0",
+  "description": "stackblitz-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/stackblitz/stackblitz-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

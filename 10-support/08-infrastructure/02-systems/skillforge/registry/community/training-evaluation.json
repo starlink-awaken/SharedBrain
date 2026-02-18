@@ -1,0 +1,11 @@
+{
+  "id": "training_evaluation",
+  "name": "training_evaluation",
+  "version": "1.0.0",
+  "description": "PyHealth Training, Evaluation, and Interpretability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pyhealth/references/training_evaluation.md",
+    "provides_capability": "external-skill"
+  }
+}

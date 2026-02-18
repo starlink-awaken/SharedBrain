@@ -1,0 +1,11 @@
+{
+  "id": "fathom-sdk-patterns",
+  "name": "fathom-sdk-patterns",
+  "version": "1.0.0",
+  "description": "fathom-sdk-patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fathom/fathom-sdk-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

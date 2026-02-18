@@ -1,0 +1,11 @@
+{
+  "id": "feature_engineering_patterns",
+  "name": "feature_engineering_patterns",
+  "version": "1.0.0",
+  "description": "Feature Engineering Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-data-scientist/references/feature_engineering_patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "loading-and-error-states",
+  "name": "loading-and-error-states",
+  "version": "1.0.0",
+  "description": "Loading & Error States",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/frontend-dev-guidelines/resources/loading-and-error-states.md",
+    "provides_capability": "external-skill"
+  }
+}

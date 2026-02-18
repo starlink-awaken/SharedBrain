@@ -1,0 +1,11 @@
+{
+  "id": "best-practices-summary",
+  "name": "best-practices-summary",
+  "version": "1.0.0",
+  "description": "Best Practices Summary",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-performance-tuning/references/best-practices-summary.md",
+    "provides_capability": "external-skill"
+  }
+}

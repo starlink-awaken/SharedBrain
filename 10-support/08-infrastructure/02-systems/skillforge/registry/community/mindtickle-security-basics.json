@@ -1,0 +1,11 @@
+{
+  "id": "mindtickle-security-basics",
+  "name": "mindtickle-security-basics",
+  "version": "1.0.0",
+  "description": "mindtickle-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/mindtickle/mindtickle-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

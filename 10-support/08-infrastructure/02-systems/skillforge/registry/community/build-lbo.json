@@ -1,0 +1,11 @@
+{
+  "id": "build-lbo",
+  "name": "build-lbo",
+  "version": "1.0.0",
+  "description": "Build LBO Model",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/business-tools/excel-analyst-pro/slash-commands/build-lbo.md",
+    "provides_capability": "external-skill"
+  }
+}

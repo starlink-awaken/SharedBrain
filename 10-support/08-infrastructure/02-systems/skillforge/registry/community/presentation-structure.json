@@ -1,0 +1,11 @@
+{
+  "id": "presentation_structure",
+  "name": "presentation_structure",
+  "version": "1.0.0",
+  "description": "Presentation Structure Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-slides/references/presentation_structure.md",
+    "provides_capability": "external-skill"
+  }
+}

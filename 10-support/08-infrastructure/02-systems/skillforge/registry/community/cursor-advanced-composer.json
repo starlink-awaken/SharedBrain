@@ -1,0 +1,11 @@
+{
+  "id": "cursor-advanced-composer",
+  "name": "cursor-advanced-composer",
+  "version": "1.0.0",
+  "description": "cursor-advanced-composer",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/cursor/cursor-advanced-composer.md",
+    "provides_capability": "external-skill"
+  }
+}

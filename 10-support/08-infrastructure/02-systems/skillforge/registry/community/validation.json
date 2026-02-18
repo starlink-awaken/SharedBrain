@@ -1,0 +1,11 @@
+{
+  "id": "validation",
+  "name": "validation",
+  "version": "1.0.0",
+  "description": "Advanced Validation Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/prompt-engineering-instructor/references/validation.md",
+    "provides_capability": "external-skill"
+  }
+}

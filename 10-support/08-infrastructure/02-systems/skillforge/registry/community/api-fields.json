@@ -1,0 +1,11 @@
+{
+  "id": "api_fields",
+  "name": "api_fields",
+  "version": "1.0.0",
+  "description": "UniProt API Fields Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/uniprot-database/references/api_fields.md",
+    "provides_capability": "external-skill"
+  }
+}

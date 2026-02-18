@@ -1,0 +1,11 @@
+{
+  "id": "podium-performance-tuning",
+  "name": "podium-performance-tuning",
+  "version": "1.0.0",
+  "description": "podium-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/podium/podium-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "presentation_readme_template",
+  "name": "presentation_readme_template",
+  "version": "1.0.0",
+  "description": "{{PROJECT_NAME}} - Presentation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-150-presentation-creator/references/presentation_readme_template.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "clerk-local-dev-loop",
+  "name": "clerk-local-dev-loop",
+  "version": "1.0.0",
+  "description": "clerk-local-dev-loop",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clerk/clerk-local-dev-loop.md",
+    "provides_capability": "external-skill"
+  }
+}

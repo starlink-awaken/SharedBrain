@@ -1,0 +1,11 @@
+{
+  "id": "reduce-transaction-volume",
+  "name": "reduce-transaction-volume",
+  "version": "1.0.0",
+  "description": "Reduce Transaction Volume",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-cost-tuning/references/reduce-transaction-volume.md",
+    "provides_capability": "external-skill"
+  }
+}

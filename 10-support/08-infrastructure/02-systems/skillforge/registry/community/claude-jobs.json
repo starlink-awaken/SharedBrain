@@ -1,0 +1,11 @@
+{
+  "id": "claude-jobs",
+  "name": "claude-jobs",
+  "version": "1.0.0",
+  "description": "Claude Jobs Scraper",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/docs/guides/claude-jobs.md",
+    "provides_capability": "external-skill"
+  }
+}

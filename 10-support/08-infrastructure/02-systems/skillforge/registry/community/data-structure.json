@@ -1,0 +1,11 @@
+{
+  "id": "data_structure",
+  "name": "data_structure",
+  "version": "1.0.0",
+  "description": "AnnData Object Structure",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/anndata/references/data_structure.md",
+    "provides_capability": "external-skill"
+  }
+}

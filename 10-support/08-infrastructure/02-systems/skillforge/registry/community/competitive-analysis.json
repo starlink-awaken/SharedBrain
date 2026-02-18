@@ -1,0 +1,11 @@
+{
+  "id": "competitive-analysis",
+  "name": "COMPETITIVE-ANALYSIS",
+  "version": "1.0.0",
+  "description": "Loki Mode Competitive Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/docs/COMPETITIVE-ANALYSIS.md",
+    "provides_capability": "external-skill"
+  }
+}

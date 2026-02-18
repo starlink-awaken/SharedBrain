@@ -1,0 +1,11 @@
+{
+  "id": "evernote-performance-tuning",
+  "name": "evernote-performance-tuning",
+  "version": "1.0.0",
+  "description": "evernote-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/evernote/evernote-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

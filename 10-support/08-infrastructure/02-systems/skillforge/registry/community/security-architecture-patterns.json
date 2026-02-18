@@ -1,0 +1,11 @@
+{
+  "id": "security-architecture-patterns",
+  "name": "security-architecture-patterns",
+  "version": "1.0.0",
+  "description": "Security Architecture Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-security/references/security-architecture-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

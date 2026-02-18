@@ -1,0 +1,11 @@
+{
+  "id": "methodology-database",
+  "name": "methodology-database",
+  "version": "1.0.0",
+  "description": "Methodology Database",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/skill-from-masters/skill-from-masters/references/methodology-database.md",
+    "provides_capability": "external-skill"
+  }
+}

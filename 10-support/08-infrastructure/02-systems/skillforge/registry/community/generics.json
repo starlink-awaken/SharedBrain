@@ -1,0 +1,11 @@
+{
+  "id": "generics",
+  "name": "generics",
+  "version": "1.0.0",
+  "description": "Generics and Type Parameters",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/golang-pro/references/generics.md",
+    "provides_capability": "external-skill"
+  }
+}

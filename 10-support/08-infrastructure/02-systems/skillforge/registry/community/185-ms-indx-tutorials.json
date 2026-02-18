@@ -1,0 +1,11 @@
+{
+  "id": "185-ms-indx-tutorials",
+  "name": "185-MS-INDX-tutorials",
+  "version": "1.0.0",
+  "description": "Interactive Learning Lab",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/185-MS-INDX-tutorials.md",
+    "provides_capability": "external-skill"
+  }
+}

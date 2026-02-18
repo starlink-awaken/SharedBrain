@@ -1,0 +1,11 @@
+{
+  "id": "testing-sso",
+  "name": "testing-sso",
+  "version": "1.0.0",
+  "description": "Testing Sso",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-sso-integration/references/testing-sso.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "installation",
+  "name": "installation",
+  "version": "1.0.0",
+  "description": "Installation Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/planning-with-files/docs/installation.md",
+    "provides_capability": "external-skill"
+  }
+}

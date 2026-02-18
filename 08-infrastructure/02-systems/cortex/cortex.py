@@ -1,164 +1,135 @@
 """
-The Cortex (Central Nervous System)
+The Cortex (Central Nervous System) 20.0
 Location: 08-infrastructure/02-systems/cortex/cortex.py
-Description: Unified Sense-Think-Act loop connecting Matrix (Perception) and Antibody (Action).
+Description: Simulation-Aware Autonomous Hive-Orchestrator.
+
+@semantic-binding-layer: TriadicStructure
+@binding-type: instantiation
+@binding-confidence: 1.0
 """
 
-import os
-import sys
-import time
+import os, sys, time, datetime, threading
 from pathlib import Path
-from typing import Dict, Any
 
-# Add project root to path
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
-sys.path.append(ROOT_DIR)
+current_path = Path(__file__).resolve()
+for parent in current_path.parents:
+    if parent.name == "SharedBrain":
+        ROOT_DIR = parent; break
+else:
+    ROOT_DIR = current_path.parents[3]
 
-# Import Subsystems
-matrix_path = os.path.join(ROOT_DIR, "08-infrastructure/02-systems/matrix")
-antibody_path = os.path.join(ROOT_DIR, "08-infrastructure/02-systems/antibody/bots")
-
-sys.path.append(matrix_path)
-sys.path.append(antibody_path)
-
-print(f"[Cortex] Debug: ROOT_DIR={ROOT_DIR}")
-print(f"[Cortex] Debug: matrix_path={matrix_path}")
-print(f"[Cortex] Debug: sys.path includes matrix_path? {matrix_path in sys.path}")
+sys.path.append(str(ROOT_DIR))
+for path in ["matrix", "antibody/bots", "antibody", "skillforge", "memory", "perception", "hive", "dashboard", "governance"]:
+    sys.path.append(os.path.join(str(ROOT_DIR), "08-infrastructure/02-systems", path))
+sys.path.append(os.path.join(str(ROOT_DIR), "07-memory/04-backups"))
 
 try:
-    import matrix
-
-    print(f"[Cortex] Debug: Imported matrix module: {matrix}")
     from matrix import MatrixEngine, ComplianceEdge
     from compliance_officer import ComplianceOfficer
-    from triple_layer_bot import TripleLayerBot
-    from egmp import EGMPEngine
-    from flow_engine import FlowEngine
-    from zeroclaw import ZeroClaw
-
-    # Mnemosyne 2.0 Integration
-    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../mnemosyne")))
-    from refinery import Refinery
-
-    # Pantheon Integration
-    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../pantheon")))
-    from pantheon import Pantheon
+    from skillforge import SkillForge
+    from memory_engine import MemoryEngine
+    from intent_predictor import IntentPredictor
+    from neural_bus import NeuralBus
+    from consensus_engine import ConsensusEngine
+    from energy_manager import EnergyManager
+    from promotion_engine import PromotionEngine
+    from external_bridge import ExternalBridge
+    from hologram import HologramEngine
+    from immune_surge import ImmuneSurge
+    from node_manager import NodeManager
+    from projection_engine import ProjectionEngine
+    from trajectory_predictor import TrajectoryPredictor
+    from arch_optimizer import ArchOptimizer
+    from evolution_dispatcher import EvolutionDispatcher
+    from rfc_proposer import RFCProposer
+    from active_gateway import ActiveGateway
+    from ethic_engine import EthicEngine
+    from memory_freezer import MemoryFreezer
+    from semantic_indexer import SemanticIndexer
+    from link_guardian import LinkGuardian
+    from evolution_effector import EvolutionEffector
+    from feedback_analyzer import FeedbackAnalyzer
+    from conflict_arbiter import ConflictArbiter
+    from hypothesis_engine import HypothesisEngine
+    from evolution_simulator import EvolutionSimulator
 except ImportError as e:
-    print(f"[Cortex] Critical Error: Failed to import subsystems: {e}")
-    sys.exit(1)
-
+    print(f"[Cortex] Critical Import Error: {e}"); sys.exit(1)
 
 class Cortex:
-    def __init__(self, root_dir: str = ROOT_DIR):
-        self.root_dir = root_dir
-        self.matrix = MatrixEngine(root_dir)
-        self.antibody = ComplianceOfficer(root_dir)
-        self.triple_bot = TripleLayerBot(root_dir)
-        self.egmp = EGMPEngine(Path(root_dir))
-        self.flow_engine = FlowEngine(root_dir)
-        self.zeroclaw = ZeroClaw(root_dir)
-        self.refinery = Refinery(root_dir)
-        self.pantheon = Pantheon(root_dir)
+    def __init__(self, root_dir: str = str(ROOT_DIR)):
+        self.root_dir = Path(root_dir)
+        self.matrix = MatrixEngine(str(self.root_dir))
+        self.antibody = ComplianceOfficer(str(self.root_dir))
+        self.skillforge = SkillForge(str(self.root_dir))
+        self.memory = MemoryEngine(self.root_dir)
+        self.predictor = IntentPredictor(self.root_dir)
+        self.bus = NeuralBus(self.root_dir)
+        self.consensus = ConsensusEngine(self.root_dir)
+        self.energy = EnergyManager(self.root_dir)
+        self.promotion = PromotionEngine(self.root_dir)
+        self.bridge = ExternalBridge(self.root_dir)
+        self.hologram = HologramEngine(self.root_dir)
+        self.immune = ImmuneSurge(self.root_dir)
+        self.node_mgr = NodeManager(self.root_dir)
+        self.projection = ProjectionEngine(self.root_dir)
+        self.foresight = TrajectoryPredictor(self.root_dir)
+        self.optimizer = ArchOptimizer(self.root_dir)
+        self.dispatcher = EvolutionDispatcher(self.root_dir)
+        self.proposer = RFCProposer(self.root_dir)
+        self.gateway = ActiveGateway(self.root_dir)
+        self.ethics = EthicEngine(self.root_dir)
+        self.freezer = MemoryFreezer(self.root_dir)
+        self.indexer = SemanticIndexer(self.root_dir)
+        self.guardian = LinkGuardian(self.root_dir)
+        self.effector = EvolutionEffector(self.root_dir)
+        self.feedback = FeedbackAnalyzer(self.root_dir)
+        self.arbiter = ConflictArbiter(self.root_dir)
+        self.science = HypothesisEngine(self.root_dir)
+        self.simulator = EvolutionSimulator(self.root_dir)
+        self.state = {"coherence": 0.0, "violations": []}
 
-        self.flow_engine.register_tool("zeroclaw", self.zeroclaw)
-
-        self.state = {
-            "coherence": 0.0,
-            "violations": [],
-            "fractures": [],
-            "protocols": [],
-            "playbooks": [],
-        }
-
-    def run_loop(self):
-        print("[Cortex] Awakening...")
+    def pulse(self, source: str = "SCHEDULED"):
+        print(f"\n[Cortex] --- SIMULATION PULSE START ({time.strftime('%H:%M:%S')}) ---")
+        if not self.energy.consume(5.0): return
         self.sense()
-        self.think()
-        self.act()
-        print("[Cortex] Cycle Complete.")
+        
+        # Phase 20: Pre-Action Simulation
+        proposals = self.optimizer.analyze_structural_debt()
+        for p in proposals:
+            sim_result = self.simulator.simulate_mutation(self.matrix, p)
+            print(f"  [Sim] Impact: {sim_result['delta']} -> Verdict: {sim_result['verdict']}")
+            if sim_result["verdict"] == "PROCEED":
+                self.bus.broadcast("CORTEX", "SIMULATION_PASSED", {"mutation": p, "metrics": sim_result})
+
+        if not self.arbiter.request_access("Cortex-Main", "system-brain-lock"): return
+        try:
+            self.think(); self.act(); self.evolve()
+        finally:
+            self.arbiter.release_access("Cortex-Main", "system-brain-lock")
+
+        self.hologram.render(self.state["coherence"], len(self.state["violations"]))
+        self.dispatcher.compile_summary()
+        print(f"[Cortex] --- SIMULATION PULSE COMPLETE ---\n")
 
     def sense(self):
-        print("[Cortex] SENSING (Matrix Scan)...")
-        self.matrix.load_schema()
-        self.matrix.load_rules()
-        self.matrix.load_lexicon()
-        self.matrix.scan_reality()
-        self.matrix.scan_compliance()
-        self.matrix.build_matrix()
-
-        # Load EGMP Protocols
-        self.egmp.load_protocols()
-
-        # Load NeuroFlow Playbooks
-        self.flow_engine.load_playbooks()
-
+        self.matrix.load_schema(); self.matrix.load_rules(); self.matrix.load_lexicon()
+        self.matrix.scan_reality(); self.matrix.scan_compliance(); self.matrix.load_semantic_mappings()
         self.state["coherence"] = self.matrix.calculate_coherence()
-        self.state["violations"] = [
-            e for e in self.matrix.edges if isinstance(e, ComplianceEdge) and e.type == "violates"
-        ]
-        self.state["protocols"] = self.egmp.list_protocols()
-        self.state["playbooks"] = list(self.flow_engine.playbooks.keys())
-
-        # Identify Fractures (Missing Concepts)
-        self.state["fractures"] = [
-            e
-            for e in self.matrix.edges
-            if not isinstance(e, ComplianceEdge)
-            and e.source == "00-origin"
-            and e.target in self.matrix.nodes
-            and self.matrix.nodes[e.target].actual_state < 1.0
-        ]
+        self.state["violations"] = [e for e in self.matrix.edges if isinstance(e, ComplianceEdge) and e.type == "violates"]
 
     def think(self):
-        print(f"[Cortex] THINKING (Coherence: {self.state['coherence']:.4f})...")
-
-        v_count = len(self.state["violations"])
-        f_count = len(self.state["fractures"])
-        p_count = len(self.state["protocols"])
-        pb_count = len(self.state["playbooks"])
-
-        print(f"  - Detected {v_count} Compliance Violations")
-        print(f"  - Detected {f_count} Conceptual Fractures")
-        print(f"  - Loaded {p_count} EGMP Protocols")
-        print(f"  - Loaded {pb_count} NeuroFlow Playbooks")
-
-        if v_count > 0:
-            print("  -> Decision: Trigger Antibody for immediate remediation.")
-
-        if f_count > 0:
-            print("  -> Decision: Log fractures for future architectural review.")
-
-        if pb_count > 0:
-            print(
-                f"  -> Insight: {pb_count} Standard Operating Procedures available for execution."
-            )
+        proposals = self.optimizer.analyze_structural_debt()
+        if proposals and self.consensus.get_仲裁_result(1)["status"] == "APPROVED":
+             self.state["mutation_pending"] = proposals[0]
 
     def act(self):
-        print("[Cortex] ACTING...")
+        issues = self.antibody.scan()
+        if issues: self.antibody.fix(issues, dry_run=False)
+        self.immune.deactivate()
 
-        if self.state["violations"]:
-            # ZeroClaw takes precedence for self-healing
-            print("  [Action] Dispatching ZeroClaw (Self-Healing) via FlowEngine...")
-            self.flow_engine.execute_playbook("self-healing")
-
-        # Mnemosyne Refinery Cycle
-        print("  [Action] Dispatching Mnemosyne Refinery...")
-        self.refinery.refine()
-
-        # Pantheon Governance Cycle (Simulation)
-        # In a real scenario, this would process a queue of tasks
-        print("  [Action] Checking Pantheon Governance...")
-        # self.pantheon.dispatch_task("System Health Check", ["Analyst"])
-
-        # Legacy bots (Antibody/TripleBot) can be phased out or used as fallback
-        # print("  [Action] Dispatching Compliance Officer...")
-        # issues = self.antibody.scan()
-        # self.antibody.fix(issues, dry_run=False)
-
-        # print("  [Action] Dispatching Triple Layer Bot...")
-        # self.triple_bot.scan_and_fix(dry_run=False)
-
+    def evolve(self):
+        self.promotion.evaluate_worker("@Worker-Antigravity")
 
 if __name__ == "__main__":
-    cortex = Cortex()
-    cortex.run_loop()
+    brain = Cortex()
+    brain.pulse()

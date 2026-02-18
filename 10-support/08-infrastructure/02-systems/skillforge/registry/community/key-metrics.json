@@ -1,0 +1,11 @@
+{
+  "id": "key-metrics",
+  "name": "key-metrics",
+  "version": "1.0.0",
+  "description": "Key Metrics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-usage-analytics/references/key-metrics.md",
+    "provides_capability": "external-skill"
+  }
+}

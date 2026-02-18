@@ -1,0 +1,11 @@
+{
+  "id": "plugin-structure",
+  "name": "plugin-structure",
+  "version": "1.0.0",
+  "description": "Plugin Structure Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/plugin-forge/references/plugin-structure.md",
+    "provides_capability": "external-skill"
+  }
+}

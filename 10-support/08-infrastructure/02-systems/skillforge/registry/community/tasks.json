@@ -1,0 +1,11 @@
+{
+  "id": "tasks",
+  "name": "tasks",
+  "version": "1.0.0",
+  "description": "PyHealth Clinical Prediction Tasks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pyhealth/references/tasks.md",
+    "provides_capability": "external-skill"
+  }
+}

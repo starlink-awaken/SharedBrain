@@ -1,0 +1,11 @@
+{
+  "id": "c3_x_router_architecture",
+  "name": "C3_x_Router_Architecture",
+  "version": "1.0.0",
+  "description": "C3.x Router Architecture - Ultra-Detailed Technical Specification",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/reference/C3_x_Router_Architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

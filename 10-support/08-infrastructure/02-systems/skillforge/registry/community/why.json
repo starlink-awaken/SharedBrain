@@ -1,0 +1,11 @@
+{
+  "id": "why",
+  "name": "why",
+  "version": "1.0.0",
+  "description": "/kaizen:why - Five Whys Root Cause Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/kaizen/why.md",
+    "provides_capability": "external-skill"
+  }
+}

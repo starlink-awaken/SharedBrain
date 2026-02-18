@@ -1,0 +1,11 @@
+{
+  "id": "dashboard-export",
+  "name": "dashboard-export",
+  "version": "1.0.0",
+  "description": "Dashboard Export",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-usage-analytics/references/dashboard-export.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "clinical_significance",
+  "name": "clinical_significance",
+  "version": "1.0.0",
+  "description": "ClinVar Clinical Significance Interpretation Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinvar-database/references/clinical_significance.md",
+    "provides_capability": "external-skill"
+  }
+}

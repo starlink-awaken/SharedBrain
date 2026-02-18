@@ -1,0 +1,11 @@
+{
+  "id": "coverage",
+  "name": "coverage",
+  "version": "1.0.0",
+  "description": "Coverage Analysis with Uniwig",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/gtars/references/coverage.md",
+    "provides_capability": "external-skill"
+  }
+}

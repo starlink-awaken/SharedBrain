@@ -1,0 +1,11 @@
+{
+  "id": "shell-scripting-pro",
+  "name": "shell-scripting-pro",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/programming-languages/shell-scripting-pro.md",
+    "provides_capability": "external-skill"
+  }
+}

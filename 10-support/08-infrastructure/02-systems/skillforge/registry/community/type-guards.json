@@ -1,0 +1,11 @@
+{
+  "id": "type-guards",
+  "name": "type-guards",
+  "version": "1.0.0",
+  "description": "Type Guards and Narrowing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/typescript-pro/references/type-guards.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "yagni_violations",
+  "name": "yagni_violations",
+  "version": "1.0.0",
+  "description": "YAGNI Violations Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-501-code-quality-checker/references/yagni_violations.md",
+    "provides_capability": "external-skill"
+  }
+}

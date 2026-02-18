@@ -1,0 +1,11 @@
+{
+  "id": "reference",
+  "name": "reference",
+  "version": "1.0.0",
+  "description": "Reference: Manus Context Engineering Principles",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/planning-with-files/.cursor/skills/planning-with-files/reference.md",
+    "provides_capability": "external-skill"
+  }
+}

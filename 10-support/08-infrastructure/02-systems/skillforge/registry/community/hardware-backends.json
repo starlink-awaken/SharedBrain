@@ -1,0 +1,11 @@
+{
+  "id": "hardware-backends",
+  "name": "hardware-backends",
+  "version": "1.0.0",
+  "description": "Hardware Backends in PyLabRobot",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pylabrobot/references/hardware-backends.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "large-project-strategies",
+  "name": "large-project-strategies",
+  "version": "1.0.0",
+  "description": "Large Project Strategies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-performance-tuning/references/large-project-strategies.md",
+    "provides_capability": "external-skill"
+  }
+}

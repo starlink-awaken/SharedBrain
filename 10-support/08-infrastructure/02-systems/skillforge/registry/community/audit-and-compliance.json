@@ -1,0 +1,11 @@
+{
+  "id": "audit-and-compliance",
+  "name": "audit-and-compliance",
+  "version": "1.0.0",
+  "description": "Audit And Compliance",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-policy-guardrails/references/audit-and-compliance.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "time_series",
+  "name": "time_series",
+  "version": "1.0.0",
+  "description": "Time Series Analysis Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/statsmodels/references/time_series.md",
+    "provides_capability": "external-skill"
+  }
+}

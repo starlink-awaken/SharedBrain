@@ -1,0 +1,11 @@
+{
+  "id": "metabolomics",
+  "name": "metabolomics",
+  "version": "1.0.0",
+  "description": "Metabolomics Workflows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pyopenms/references/metabolomics.md",
+    "provides_capability": "external-skill"
+  }
+}

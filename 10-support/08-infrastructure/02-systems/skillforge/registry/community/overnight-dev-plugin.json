@@ -1,0 +1,11 @@
+{
+  "id": "overnight-dev-plugin",
+  "name": "overnight-dev-plugin",
+  "version": "1.0.0",
+  "description": "Intent Solutions Overnight Development Plugin",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-agency/overnight-dev-plugin.md",
+    "provides_capability": "external-skill"
+  }
+}

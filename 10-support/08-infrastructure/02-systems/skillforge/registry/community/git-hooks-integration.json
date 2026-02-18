@@ -1,0 +1,11 @@
+{
+  "id": "git-hooks-integration",
+  "name": "git-hooks-integration",
+  "version": "1.0.0",
+  "description": "Git Hooks Integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-git-integration/references/git-hooks-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

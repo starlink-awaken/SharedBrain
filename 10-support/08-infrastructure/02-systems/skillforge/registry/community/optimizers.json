@@ -1,0 +1,11 @@
+{
+  "id": "optimizers",
+  "name": "optimizers",
+  "version": "1.0.0",
+  "description": "DSPy Optimizers (Teleprompters)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/prompt-engineering-dspy/references/optimizers.md",
+    "provides_capability": "external-skill"
+  }
+}

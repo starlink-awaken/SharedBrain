@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-02--stuck-observations",
+  "name": "2026-01-02--stuck-observations",
+  "version": "1.0.0",
+  "description": "Investigation Report: Stuck Observations in Processing State",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-02--stuck-observations.md",
+    "provides_capability": "external-skill"
+  }
+}

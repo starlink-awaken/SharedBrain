@@ -1,0 +1,11 @@
+{
+  "id": "nextjs-diagnostics-agent",
+  "name": "nextjs-diagnostics-agent",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/sprint/agents/nextjs-diagnostics-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

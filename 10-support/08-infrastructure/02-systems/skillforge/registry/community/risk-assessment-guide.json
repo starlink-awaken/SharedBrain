@@ -1,0 +1,11 @@
+{
+  "id": "risk-assessment-guide",
+  "name": "risk-assessment-guide",
+  "version": "1.0.0",
+  "description": "Risk Assessment Methodology Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/information-security-manager-iso27001/references/risk-assessment-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

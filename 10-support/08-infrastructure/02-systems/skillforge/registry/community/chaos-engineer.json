@@ -1,0 +1,11 @@
+{
+  "id": "chaos-engineer",
+  "name": "chaos-engineer",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/testing/chaos-engineering-toolkit/agents/chaos-engineer.md",
+    "provides_capability": "external-skill"
+  }
+}

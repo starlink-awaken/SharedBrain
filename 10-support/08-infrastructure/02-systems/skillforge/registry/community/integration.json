@@ -1,0 +1,11 @@
+{
+  "id": "integration",
+  "name": "INTEGRATION",
+  "version": "1.0.0",
+  "description": "Claude-Mem \u2194 Cursor Integration Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/cursor-hooks/INTEGRATION.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "neon-drizzle",
+  "name": "neon-drizzle",
+  "version": "1.0.0",
+  "description": "Neon and Drizzle Integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/database/using-neon/references/neon-drizzle.md",
+    "provides_capability": "external-skill"
+  }
+}

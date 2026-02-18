@@ -1,0 +1,11 @@
+{
+  "id": "statistical_pitfalls",
+  "name": "statistical_pitfalls",
+  "version": "1.0.0",
+  "description": "Common Statistical Pitfalls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-critical-thinking/references/statistical_pitfalls.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "monorepo-architecture",
+  "name": "monorepo-architecture",
+  "version": "1.0.0",
+  "description": "Monorepo Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-reference-architecture/references/monorepo-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "networking",
+  "name": "networking",
+  "version": "1.0.0",
+  "description": "Tunnel Networking",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-cloudflare-deploy/skills/openai-cloudflare-deploy/references/tunnel/networking.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "procore-advanced-troubleshooting",
+  "name": "procore-advanced-troubleshooting",
+  "version": "1.0.0",
+  "description": "procore-advanced-troubleshooting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/procore/procore-advanced-troubleshooting.md",
+    "provides_capability": "external-skill"
+  }
+}

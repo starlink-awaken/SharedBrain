@@ -1,0 +1,11 @@
+{
+  "id": "coding_standards",
+  "name": "coding_standards",
+  "version": "1.0.0",
+  "description": "Coding Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/code-reviewer/references/coding_standards.md",
+    "provides_capability": "external-skill"
+  }
+}

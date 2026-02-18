@@ -1,13 +1,9 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
-Authority: 02-heaven/05-fabrication/architecture.md
-Created: 2026-02-15
-Updated: 2026-02-15
-Layer: L0
-Constraint: SEALED
-Type: Architecture Definition
+Created: 2026-02-18
 ---
 
 # Trinity Kernel — 三位一体内核架构

@@ -1,0 +1,11 @@
+{
+  "id": "issue-597-too-many-bugs",
+  "name": "issue-597-too-many-bugs",
+  "version": "1.0.0",
+  "description": "Issue 597: Too Many Bugs - Technical Analysis Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/issue-597-too-many-bugs.md",
+    "provides_capability": "external-skill"
+  }
+}

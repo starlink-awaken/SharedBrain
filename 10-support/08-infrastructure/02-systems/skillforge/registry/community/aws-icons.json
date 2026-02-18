@@ -1,0 +1,11 @@
+{
+  "id": "aws-icons",
+  "name": "aws-icons",
+  "version": "1.0.0",
+  "description": "AWS \u30a2\u30a4\u30b3\u30f3\u3068\u30b5\u30fc\u30d3\u30b9\u540d",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/draw-io/references/aws-icons.md",
+    "provides_capability": "external-skill"
+  }
+}

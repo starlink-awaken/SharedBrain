@@ -1,0 +1,11 @@
+{
+  "id": "build-dcf",
+  "name": "build-dcf",
+  "version": "1.0.0",
+  "description": "Build DCF Model",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/business-tools/excel-analyst-pro/slash-commands/build-dcf.md",
+    "provides_capability": "external-skill"
+  }
+}

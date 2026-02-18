@@ -1,0 +1,11 @@
+{
+  "id": "coderabbit-debug-bundle",
+  "name": "coderabbit-debug-bundle",
+  "version": "1.0.0",
+  "description": "coderabbit-debug-bundle",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/coderabbit/coderabbit-debug-bundle.md",
+    "provides_capability": "external-skill"
+  }
+}

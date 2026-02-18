@@ -1,0 +1,11 @@
+{
+  "id": "delegation-enforcer",
+  "name": "DELEGATION-ENFORCER",
+  "version": "1.0.0",
+  "description": "Delegation Enforcer",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/docs/DELEGATION-ENFORCER.md",
+    "provides_capability": "external-skill"
+  }
+}

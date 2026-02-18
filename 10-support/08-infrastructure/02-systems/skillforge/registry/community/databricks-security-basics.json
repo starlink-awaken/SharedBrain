@@ -1,0 +1,11 @@
+{
+  "id": "databricks-security-basics",
+  "name": "databricks-security-basics",
+  "version": "1.0.0",
+  "description": "databricks-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/databricks/databricks-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

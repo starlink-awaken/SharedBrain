@@ -1,0 +1,11 @@
+{
+  "id": "user-story-templates",
+  "name": "user-story-templates",
+  "version": "1.0.0",
+  "description": "User Story Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/product-team/agile-product-owner/references/user-story-templates.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "component-migrator",
+  "name": "component-migrator",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/.claude/agents/component-migrator.md",
+    "provides_capability": "external-skill"
+  }
+}

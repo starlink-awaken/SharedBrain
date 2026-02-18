@@ -1,0 +1,11 @@
+{
+  "id": "broader_impacts",
+  "name": "broader_impacts",
+  "version": "1.0.0",
+  "description": "Broader Impacts: Strategies and Best Practices",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/research-grants/references/broader_impacts.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -120,27 +120,12 @@ layer_mapping:
   # 约束级别: ⚪ OPEN — 开放
   # ───────────────────────────────────────────────────────────────────────────
   L4:
-    - "07-memory/**"                        # 记忆: feedback, knowledge, learnings, state, dialectic, ideas
-    #   07-memory/01-feedback/              #   用户反馈
-    #   07-memory/02-knowledge/             #   知识库
-    #   07-memory/03-learnings/             #   学习记录
-    #   07-memory/04-state/                 #   系统状态: pre-genesis-state, dashboard, active-roles
-    #   07-memory/05-dialectic/             #   辩证记录
-    #   07-memory/06-ideas/                 #   创意池
-    - "08-infrastructure/**"                # 基础设施: Hive, 系统, 核心
-    #   08-infrastructure/01-hive/          #   Hive 通信: bulletin, Inbox, Messages
-    #   08-infrastructure/02-systems/       #   系统: asset-registry, interrupt-system, trust-circles
-    #   08-infrastructure/03-core/          #   核心基础设施
-    - "09-output/**"                        # 产出: 报告、归档
-    #   09-output/01-reports/               #   报告
-    #   09-output/02-archive/               #   归档
-    - "10-support/**"                       # 支持: 脚本、工具、模板、能力库、迭代
-    #   10-support/01-scripts/              #   脚本: governance_check.py, link_check.py 等
-    #   10-support/02-tools/                #   工具
-    #   10-support/03-templates/            #   模板
-    #   10-support/04-capabilities/         #   能力库
-    #   10-support/05-iteration/            #   迭代记录
-    - "99-backup/**"                        # 备份 (历史迁移数据)
+    - "07-memory/**"
+    - "08-infrastructure/**"
+    - "09-output/**"
+    - "10-support/**"
+    - "_brain/**"
+    - "99-backup/**"
     - "tests/**"                            # 测试文件
     - "**/*.tmp"                            # 临时文件
     - "**/*.log"                            # 日志文件

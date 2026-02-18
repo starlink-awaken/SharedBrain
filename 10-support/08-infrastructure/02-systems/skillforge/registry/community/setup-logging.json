@@ -1,0 +1,11 @@
+{
+  "id": "setup-logging",
+  "name": "setup-logging",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/api-development/api-request-logger/commands/setup-logging.md",
+    "provides_capability": "external-skill"
+  }
+}

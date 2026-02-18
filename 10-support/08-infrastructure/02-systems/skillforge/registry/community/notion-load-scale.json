@@ -1,0 +1,11 @@
+{
+  "id": "notion-load-scale",
+  "name": "notion-load-scale",
+  "version": "1.0.0",
+  "description": "notion-load-scale",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/notion/notion-load-scale.md",
+    "provides_capability": "external-skill"
+  }
+}

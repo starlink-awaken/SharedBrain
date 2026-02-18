@@ -1,0 +1,11 @@
+{
+  "id": "svelte-storybook-troubleshoot",
+  "name": "svelte-storybook-troubleshoot",
+  "version": "1.0.0",
+  "description": "/svelte:storybook-troubleshoot",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/svelte/svelte-storybook-troubleshoot.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "kubernetes_api_reference",
+  "name": "kubernetes_api_reference",
+  "version": "1.0.0",
+  "description": "Kubernetes API Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/devops/kubernetes-deployment-creator/skills/creating-kubernetes-deployments/references/kubernetes_api_reference.md",
+    "provides_capability": "external-skill"
+  }
+}

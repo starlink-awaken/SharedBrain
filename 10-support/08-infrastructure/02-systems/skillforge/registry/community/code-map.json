@@ -1,0 +1,11 @@
+{
+  "id": "code-map",
+  "name": "code-map",
+  "version": "1.0.0",
+  "description": "Code Map Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-plugins-official/plugins/playground/skills/playground/templates/code-map.md",
+    "provides_capability": "external-skill"
+  }
+}

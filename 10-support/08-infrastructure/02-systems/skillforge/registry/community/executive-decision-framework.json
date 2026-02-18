@@ -1,0 +1,11 @@
+{
+  "id": "executive_decision_framework",
+  "name": "executive_decision_framework",
+  "version": "1.0.0",
+  "description": "Executive Decision Framework",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/c-level-advisor/ceo-advisor/references/executive_decision_framework.md",
+    "provides_capability": "external-skill"
+  }
+}

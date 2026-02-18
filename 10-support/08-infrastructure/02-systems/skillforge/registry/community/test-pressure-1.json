@@ -1,0 +1,11 @@
+{
+  "id": "test-pressure-1",
+  "name": "test-pressure-1",
+  "version": "1.0.0",
+  "description": "Pressure Test 1: Emergency Production Fix",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/systematic-debugging/test-pressure-1.md",
+    "provides_capability": "external-skill"
+  }
+}

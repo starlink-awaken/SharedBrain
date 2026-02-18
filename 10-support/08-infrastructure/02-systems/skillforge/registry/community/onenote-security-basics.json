@@ -1,0 +1,11 @@
+{
+  "id": "onenote-security-basics",
+  "name": "onenote-security-basics",
+  "version": "1.0.0",
+  "description": "onenote-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/onenote/onenote-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

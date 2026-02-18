@@ -1,0 +1,11 @@
+{
+  "id": "linear-task-to-issue",
+  "name": "linear-task-to-issue",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/sync/linear-task-to-issue.md",
+    "provides_capability": "external-skill"
+  }
+}

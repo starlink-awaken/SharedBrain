@@ -1,0 +1,11 @@
+{
+  "id": "mobile-testing",
+  "name": "mobile-testing",
+  "version": "1.0.0",
+  "description": "Mobile Testing Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/mobile-design/mobile-testing.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -9,6 +9,13 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+Execution checklist ≝ { ... }
+```
+
+
 
 # 治理修复执行检查清单
 
@@ -68,7 +75,7 @@ Constraint: REQUIRED
 - [ ] **备份高频文件**
   ```bash
   cp -r 06-context/01-rfc/active 99-backup/governance-remediation-20260216/phase1-batch-b/
-  cp -r 07-memory/04-state 99-backup/governance-remediation-20260216/phase1-batch-b/
+  cp -r 07-memory/02-state 99-backup/governance-remediation-20260216/phase1-batch-b/
   cp -r 08-infrastructure/01-hive 99-backup/governance-remediation-20260216/phase1-batch-b/
   cp -r 05-actors/03-workers 99-backup/governance-remediation-20260216/phase1-batch-b/
   cp -r 05-actors/04-tasks 99-backup/governance-remediation-20260216/phase1-batch-b/
@@ -76,7 +83,7 @@ Constraint: REQUIRED
 
 - [ ] **批量修复目录**
   - [ ] 06-context/01-rfc/active/** (约 20 个文件)
-  - [ ] 07-memory/04-state/** (约 5 个文件)
+  - [ ] 07-memory/02-state/** (约 5 个文件)
   - [ ] 08-infrastructure/01-hive/** (约 10 个文件)
   - [ ] 05-actors/03-workers/** (约 17 个文件)
   - [ ] 05-actors/04-tasks/** (约 3 个文件)
@@ -84,7 +91,7 @@ Constraint: REQUIRED
 - [ ] **验证修复**
   ```bash
   python3 10-support/01-scripts/governance_check.py --dir 06-context/01-rfc/active
-  python3 10-support/01-scripts/governance_check.py --dir 07-memory/04-state
+  python3 10-support/01-scripts/governance_check.py --dir 07-memory/02-state
   # ... 其他目录
   ```
 
@@ -136,7 +143,7 @@ Constraint: REQUIRED
 - [ ] **创建新目录结构**
   ```bash
   # 09-output 细分
-  mkdir -p 09-output/01-reports/{analysis,audit,research,retrospective}
+  mkdir -p 09-output/01-09-output/01-reports/{analysis,audit,research,retrospective}
   mkdir -p 09-output/02-archive/{rfc,reports,projects}
   
   # 07-memory 合并
@@ -144,11 +151,11 @@ Constraint: REQUIRED
   ```
 
 - [ ] **创建 README.md 导航**
-  - [ ] 09-output/01-reports/README.md
-  - [ ] 09-output/01-reports/analysis/README.md
-  - [ ] 09-output/01-reports/audit/README.md
-  - [ ] 09-output/01-reports/research/README.md
-  - [ ] 09-output/01-reports/retrospective/README.md
+  - [ ] 09-output/01-09-output/01-reports/README.md
+  - [ ] 09-output/01-09-output/01-reports/analysis/README.md
+  - [ ] 09-output/01-09-output/01-reports/audit/README.md
+  - [ ] 09-output/01-09-output/01-reports/research/README.md
+  - [ ] 09-output/01-09-output/01-reports/retrospective/README.md
   - [ ] 09-output/02-archive/README.md
   - [ ] 07-memory/05-working/README.md
 
@@ -192,7 +199,7 @@ Constraint: REQUIRED
 
 - [ ] **批量归档**
   - [ ] 迁移 RFC 到 09-output/02-archive/rfc/
-  - [ ] 迁移报告到 09-output/02-archive/reports/YYYY/
+  - [ ] 迁移报告到 09-output/02-archive/09-output/01-reports/YYYY/
   - [ ] 迁移项目到 09-output/02-archive/projects/
   - [ ] 更新 INDEX.md
 
@@ -304,7 +311,7 @@ Constraint: REQUIRED
   ```
 
 - [ ] **生成最终审计报告**
-  - 文件: `09-output/01-reports/audit/governance-remediation-final-audit-20260216.md`
+  - 文件: `09-output/01-09-output/01-reports/audit/governance-remediation-final-audit-20260216.md`
   - 内容:
     - Layer 不一致率: ___%
     - 元数据缺失率: ___%

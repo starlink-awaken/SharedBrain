@@ -1,0 +1,11 @@
+{
+  "id": "test-cases",
+  "name": "TEST-CASES",
+  "version": "1.0.0",
+  "description": "skill-from-notebook \u6d4b\u8bd5\u7528\u4f8b",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/skill-from-masters/skills/skill-from-notebook/TEST-CASES.md",
+    "provides_capability": "external-skill"
+  }
+}

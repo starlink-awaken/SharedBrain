@@ -1,0 +1,11 @@
+{
+  "id": "cloud_platforms",
+  "name": "cloud_platforms",
+  "version": "1.0.0",
+  "description": "Cloud Platforms: AWS, Azure, GCP",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/devops-iac-engineer/reference/cloud_platforms.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "procore-performance-tuning",
+  "name": "procore-performance-tuning",
+  "version": "1.0.0",
+  "description": "procore-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/procore/procore-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-10--anti-pattern-czar-generalization-analysis",
+  "name": "2026-01-10--anti-pattern-czar-generalization-analysis",
+  "version": "1.0.0",
+  "description": "Anti-Pattern Czar Generalization Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-10--anti-pattern-czar-generalization-analysis.md",
+    "provides_capability": "external-skill"
+  }
+}

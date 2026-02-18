@@ -10,6 +10,13 @@ Layer: L4
 Constraint: REQUIRED
 Target: NeuroFlow SOP Mechanism
 ---
+## 0. 形式化摘要 ≝
+
+```
+Algorithm neuroflow sop engine 20260216 ≝ { ... }
+```
+
+
 
 # Algorithm 2: NeuroFlow SOP Execution Engine
 

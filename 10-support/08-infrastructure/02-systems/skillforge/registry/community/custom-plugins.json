@@ -1,0 +1,11 @@
+{
+  "id": "custom-plugins",
+  "name": "custom-plugins",
+  "version": "1.0.0",
+  "description": "Custom Plugins for Accelerate",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/distributed-training-accelerate/references/custom-plugins.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "experiment_design_frameworks",
+  "name": "experiment_design_frameworks",
+  "version": "1.0.0",
+  "description": "Experiment Design Frameworks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-data-scientist/references/experiment_design_frameworks.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "cost-optimization-across-providers",
+  "name": "cost-optimization-across-providers",
+  "version": "1.0.0",
+  "description": "Cost Optimization Across Providers",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-multi-provider/references/cost-optimization-across-providers.md",
+    "provides_capability": "external-skill"
+  }
+}

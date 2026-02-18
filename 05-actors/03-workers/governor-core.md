@@ -10,6 +10,13 @@ Layer: L3
 Constraint: REQUIRED
 Tags: '[architecture, governance, in-situ, enforcement]'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Governor core ≝ { ... }
+```
+
+
 
 # In-Situ Governor: L0 Compliance Enforcement Pattern
 
@@ -186,7 +193,7 @@ INFO (Routine checkpoint pass):
 
 ## Metrics & Monitoring
 
-**Governor Health Dashboard** (`/07-memory/02-knowledge/metrics/governor.md`):
+**Governor Health Dashboard** (`/07-memory/05-knowledge/metrics/governor.md`):
 
 ```yaml
 Metrics:
@@ -248,7 +255,7 @@ Governor:
   Escalation:
     CriticalTarget: "@Prime"
     MajorTarget: "Hive/Bulletin"
-    MinorTarget: "/07-memory/02-knowledge/audit/"
+    MinorTarget: "/07-memory/05-knowledge/audit/"
     ReportingFrequency: "weekly"
 ```
 

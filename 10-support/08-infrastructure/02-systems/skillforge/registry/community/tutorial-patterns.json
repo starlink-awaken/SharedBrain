@@ -1,0 +1,11 @@
+{
+  "id": "tutorial-patterns",
+  "name": "tutorial-patterns",
+  "version": "1.0.0",
+  "description": "Tutorial Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-jupyter-notebook/skills/openai-jupyter-notebook/references/tutorial-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

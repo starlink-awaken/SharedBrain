@@ -1,0 +1,11 @@
+{
+  "id": "python_mcp_server",
+  "name": "python_mcp_server",
+  "version": "1.0.0",
+  "description": "Python MCP Server Implementation Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/mcp-builder/reference/python_mcp_server.md",
+    "provides_capability": "external-skill"
+  }
+}

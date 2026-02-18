@@ -1,0 +1,11 @@
+{
+  "id": "gamma-known-pitfalls",
+  "name": "gamma-known-pitfalls",
+  "version": "1.0.0",
+  "description": "gamma-known-pitfalls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/gamma/gamma-known-pitfalls.md",
+    "provides_capability": "external-skill"
+  }
+}

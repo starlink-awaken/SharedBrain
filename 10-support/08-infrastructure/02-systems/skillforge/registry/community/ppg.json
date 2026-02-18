@@ -1,0 +1,11 @@
+{
+  "id": "ppg",
+  "name": "ppg",
+  "version": "1.0.0",
+  "description": "Photoplethysmography (PPG) Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/neurokit2/references/ppg.md",
+    "provides_capability": "external-skill"
+  }
+}

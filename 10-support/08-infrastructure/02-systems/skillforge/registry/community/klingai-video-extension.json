@@ -1,0 +1,11 @@
+{
+  "id": "klingai-video-extension",
+  "name": "klingai-video-extension",
+  "version": "1.0.0",
+  "description": "klingai-video-extension",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/klingai/klingai-video-extension.md",
+    "provides_capability": "external-skill"
+  }
+}

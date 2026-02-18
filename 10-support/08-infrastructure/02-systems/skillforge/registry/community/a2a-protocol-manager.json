@@ -1,0 +1,11 @@
+{
+  "id": "a2a-protocol-manager",
+  "name": "a2a-protocol-manager",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-ml/jeremy-adk-orchestrator/agents/a2a-protocol-manager.md",
+    "provides_capability": "external-skill"
+  }
+}

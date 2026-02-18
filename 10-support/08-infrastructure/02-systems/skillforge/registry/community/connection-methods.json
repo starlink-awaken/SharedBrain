@@ -1,0 +1,11 @@
+{
+  "id": "connection-methods",
+  "name": "connection-methods",
+  "version": "1.0.0",
+  "description": "Connection Methods",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/database/using-neon/references/connection-methods.md",
+    "provides_capability": "external-skill"
+  }
+}

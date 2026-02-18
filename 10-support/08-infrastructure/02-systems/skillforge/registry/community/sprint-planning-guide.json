@@ -1,0 +1,11 @@
+{
+  "id": "sprint-planning-guide",
+  "name": "sprint-planning-guide",
+  "version": "1.0.0",
+  "description": "Sprint Planning Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/product-team/agile-product-owner/references/sprint-planning-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

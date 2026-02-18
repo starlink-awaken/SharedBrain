@@ -1,0 +1,11 @@
+{
+  "id": "paper2video",
+  "name": "paper2video",
+  "version": "1.0.0",
+  "description": "Paper2Video: Presentation Video Generation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/paper-2-web/references/paper2video.md",
+    "provides_capability": "external-skill"
+  }
+}

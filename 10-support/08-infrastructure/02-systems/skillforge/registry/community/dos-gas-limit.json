@@ -1,0 +1,11 @@
+{
+  "id": "dos-gas-limit",
+  "name": "dos-gas-limit",
+  "version": "1.0.0",
+  "description": "DoS with Block Gas Limit",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/dos-gas-limit.md",
+    "provides_capability": "external-skill"
+  }
+}

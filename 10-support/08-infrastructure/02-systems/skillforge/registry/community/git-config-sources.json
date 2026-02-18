@@ -1,0 +1,11 @@
+{
+  "id": "git_config_sources",
+  "name": "GIT_CONFIG_SOURCES",
+  "version": "1.0.0",
+  "description": "Git-Based Config Sources - Complete Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/reference/GIT_CONFIG_SOURCES.md",
+    "provides_capability": "external-skill"
+  }
+}

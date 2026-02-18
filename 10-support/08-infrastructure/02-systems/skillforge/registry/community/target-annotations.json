@@ -1,0 +1,11 @@
+{
+  "id": "target_annotations",
+  "name": "target_annotations",
+  "version": "1.0.0",
+  "description": "Target Annotations and Features",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/opentargets-database/references/target_annotations.md",
+    "provides_capability": "external-skill"
+  }
+}

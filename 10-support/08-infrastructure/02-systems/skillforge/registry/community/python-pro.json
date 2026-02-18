@@ -1,0 +1,11 @@
+{
+  "id": "python-pro",
+  "name": "python-pro",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/programming-languages/python-pro.md",
+    "provides_capability": "external-skill"
+  }
+}

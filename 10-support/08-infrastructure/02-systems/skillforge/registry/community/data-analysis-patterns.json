@@ -1,0 +1,11 @@
+{
+  "id": "data_analysis_patterns",
+  "name": "data_analysis_patterns",
+  "version": "1.0.0",
+  "description": "Data Analysis Patterns for Market Research",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/market-research-reports/references/data_analysis_patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

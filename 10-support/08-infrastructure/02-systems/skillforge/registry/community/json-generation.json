@@ -1,0 +1,11 @@
+{
+  "id": "json_generation",
+  "name": "json_generation",
+  "version": "1.0.0",
+  "description": "Comprehensive JSON Generation Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/prompt-engineering-outlines/references/json_generation.md",
+    "provides_capability": "external-skill"
+  }
+}

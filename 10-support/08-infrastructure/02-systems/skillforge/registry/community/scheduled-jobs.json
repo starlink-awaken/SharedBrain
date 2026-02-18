@@ -1,0 +1,11 @@
+{
+  "id": "scheduled-jobs",
+  "name": "scheduled-jobs",
+  "version": "1.0.0",
+  "description": "Scheduled Jobs and Cron",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/modal/references/scheduled-jobs.md",
+    "provides_capability": "external-skill"
+  }
+}

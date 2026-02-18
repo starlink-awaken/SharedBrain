@@ -1,0 +1,11 @@
+{
+  "id": "noise",
+  "name": "noise",
+  "version": "1.0.0",
+  "description": "Noise Modeling and Mitigation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/cirq/references/noise.md",
+    "provides_capability": "external-skill"
+  }
+}

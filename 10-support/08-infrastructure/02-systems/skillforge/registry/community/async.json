@@ -1,0 +1,11 @@
+{
+  "id": "async",
+  "name": "async",
+  "version": "1.0.0",
+  "description": "Async Programming in Rust",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/rust-engineer/references/async.md",
+    "provides_capability": "external-skill"
+  }
+}

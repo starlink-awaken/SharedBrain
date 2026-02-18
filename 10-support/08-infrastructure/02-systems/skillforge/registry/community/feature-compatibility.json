@@ -1,0 +1,11 @@
+{
+  "id": "feature-compatibility",
+  "name": "feature-compatibility",
+  "version": "1.0.0",
+  "description": "Feature Compatibility",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-openai-compat/references/feature-compatibility.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "vercel-deploy-integration",
+  "name": "vercel-deploy-integration",
+  "version": "1.0.0",
+  "description": "vercel-deploy-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/vercel/vercel-deploy-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

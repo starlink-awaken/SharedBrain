@@ -1,0 +1,11 @@
+{
+  "id": "management-review-guide",
+  "name": "management-review-guide",
+  "version": "1.0.0",
+  "description": "Management Review Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/quality-manager-qmr/references/management-review-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

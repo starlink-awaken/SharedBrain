@@ -1,0 +1,11 @@
+{
+  "id": "navan-local-dev-loop",
+  "name": "navan-local-dev-loop",
+  "version": "1.0.0",
+  "description": "navan-local-dev-loop",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/navan/navan-local-dev-loop.md",
+    "provides_capability": "external-skill"
+  }
+}

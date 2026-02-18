@@ -47,7 +47,7 @@ class IntentPredictor:
     - Observability (confidence scores, metadata)
     """
 
-    def __init__(self, db_path: str = "07-memory/04-state/event_log.db"):
+    def __init__(self, db_path: str = "07-memory/02-state/event_log.db"):
         self.db_path = db_path
         self._trajectory_cache: Dict[
             str, Dict[str, Tuple[float, int]]

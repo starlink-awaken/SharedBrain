@@ -1,0 +1,11 @@
+{
+  "id": "validation-report-format",
+  "name": "validation-report-format",
+  "version": "1.0.0",
+  "description": "Validation Report Format",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/examples/jeremy-plugin-tool/skills/plugin-validator/references/validation-report-format.md",
+    "provides_capability": "external-skill"
+  }
+}

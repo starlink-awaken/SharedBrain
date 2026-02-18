@@ -1,0 +1,11 @@
+{
+  "id": "stackblitz-upgrade-migration",
+  "name": "stackblitz-upgrade-migration",
+  "version": "1.0.0",
+  "description": "stackblitz-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/stackblitz/stackblitz-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

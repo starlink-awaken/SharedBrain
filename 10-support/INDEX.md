@@ -1,3 +1,17 @@
+---
+Type: Knowledge
+Status: DRAFT
+Owner: '@Worker-Antigravity'
+Created: 2026-02-17
+---
+## 0. 形式化摘要 ≝
+
+```
+Index ≝ { ... }
+```
+
+
+
 <!-- AUTO-GENERATED: DO NOT EDIT -->
 # 10-support — Index
 
@@ -11,3 +25,5 @@ Support Layer - Scripts, Tools and Templates
 - 02-bridge/
 - 03-templates/
 
+
+- [[AGENTS]] (Auto-Anchored)

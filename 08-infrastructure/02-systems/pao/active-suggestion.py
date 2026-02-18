@@ -39,7 +39,7 @@ class ActiveSuggestionSystem:
         self,
         bulletin_path: str = "08-infrastructure/01-hive/Bulletin.md",
         matrix_path: str = "08-infrastructure/02-systems/matrix/matrix_data.json",
-        event_log_db_path: str = "07-memory/04-state/event_log.db",
+        event_log_db_path: str = "07-memory/02-state/event_log.db",
         threshold_seconds: int = 1800,
     ):
         self.root_dir = Path(__file__).resolve().parents[3]
@@ -49,7 +49,7 @@ class ActiveSuggestionSystem:
         self.threshold = threshold_seconds
         self.interrupt_mgr = (
             InterruptManager(
-                queue_path=self._resolve_path("07-memory/04-state/interrupt_queue.json")
+                queue_path=self._resolve_path("07-memory/02-state/interrupt_queue.json")
             )
             if InterruptManager
             else None
@@ -57,7 +57,7 @@ class ActiveSuggestionSystem:
         self.health_mgr = SystemHealthManager() if SystemHealthManager else None
         if self.health_mgr:
             self.health_mgr.db_path = self.event_log_db_path
-            self.health_mgr.archive_dir = self._resolve_path("07-memory/05-archive")
+            self.health_mgr.archive_dir = self._resolve_path("07-memory/06-archive")
             os.makedirs(self.health_mgr.archive_dir, exist_ok=True)
 
     def check_for_stagnation(self):

@@ -1,0 +1,11 @@
+{
+  "id": "log-retention-&-archival",
+  "name": "log-retention-&-archival",
+  "version": "1.0.0",
+  "description": "Log Retention & Archival",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-audit-logging/references/log-retention-&-archival.md",
+    "provides_capability": "external-skill"
+  }
+}

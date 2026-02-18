@@ -1,0 +1,11 @@
+{
+  "id": "communication-standards",
+  "name": "communication-standards",
+  "version": "1.0.0",
+  "description": "Communication Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/standards/communication/communication-standards.md",
+    "provides_capability": "external-skill"
+  }
+}

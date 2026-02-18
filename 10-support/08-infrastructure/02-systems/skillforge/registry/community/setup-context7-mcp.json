@@ -1,0 +1,11 @@
+{
+  "id": "setup-context7-mcp",
+  "name": "setup-context7-mcp",
+  "version": "1.0.0",
+  "description": "/mcp:setup-context7-mcp - Documentation Access",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/mcp/setup-context7-mcp.md",
+    "provides_capability": "external-skill"
+  }
+}

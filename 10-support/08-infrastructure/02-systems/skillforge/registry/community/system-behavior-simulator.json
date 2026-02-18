@@ -1,0 +1,11 @@
+{
+  "id": "system-behavior-simulator",
+  "name": "system-behavior-simulator",
+  "version": "1.0.0",
+  "description": "System Behavior Simulator",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/performance/system-behavior-simulator.md",
+    "provides_capability": "external-skill"
+  }
+}

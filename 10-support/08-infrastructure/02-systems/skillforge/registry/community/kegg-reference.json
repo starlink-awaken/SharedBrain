@@ -1,0 +1,11 @@
+{
+  "id": "kegg_reference",
+  "name": "kegg_reference",
+  "version": "1.0.0",
+  "description": "KEGG Database Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/kegg-database/references/kegg_reference.md",
+    "provides_capability": "external-skill"
+  }
+}

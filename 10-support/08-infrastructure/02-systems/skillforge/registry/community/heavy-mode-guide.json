@@ -1,0 +1,11 @@
+{
+  "id": "heavy-mode-guide",
+  "name": "heavy-mode-guide",
+  "version": "1.0.0",
+  "description": "Heavy Mode Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/markdown-tools/references/heavy-mode-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

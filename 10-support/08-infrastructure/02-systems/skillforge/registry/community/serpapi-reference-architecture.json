@@ -1,0 +1,11 @@
+{
+  "id": "serpapi-reference-architecture",
+  "name": "serpapi-reference-architecture",
+  "version": "1.0.0",
+  "description": "serpapi-reference-architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/serpapi/serpapi-reference-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

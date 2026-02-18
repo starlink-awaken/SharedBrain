@@ -1,0 +1,11 @@
+{
+  "id": "local_skill_development",
+  "name": "local_skill_development",
+  "version": "1.0.0",
+  "description": "Local Skill Development Workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/local_skill_development.md",
+    "provides_capability": "external-skill"
+  }
+}

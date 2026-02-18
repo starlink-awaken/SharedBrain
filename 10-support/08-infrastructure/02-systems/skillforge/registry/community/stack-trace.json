@@ -1,0 +1,11 @@
+{
+  "id": "stack-trace",
+  "name": "stack-trace",
+  "version": "1.0.0",
+  "description": "Stack Trace Analysis Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/error-resolver/analysis/stack-trace.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,24 +1,13 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: .sisyphus/INDEX.md
-Deliverables: '> - `RFC_SYNAPSE_PROTOCOL_v1.md` (Protocol Definition)'
-Mechanism: Synapse Protocol (Source <-> Snapshot binding).
-Metadata: YAML Frontmatter `Synapse` field.
-Performance: '`time git commit` < 5s for 10 files'
-Safety: Never overwrite data without conflict check.
-Speed: Git hook must be invisible to user (<5s).
-Framework: '`pytest` (or standard `unittest` if no deps allowed)'
-Category: '`writing`'
-Skills: '[`git-master`, `bash`]'
-TDD: '`python3 -m unittest tests/test_synapse.py` passes (Create tests first!)'
-QA: Scenario 2 (Conflict Detection) passes via `git commit`
 Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
-Type: Knowledge
+Updated: "2026-02-17"
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

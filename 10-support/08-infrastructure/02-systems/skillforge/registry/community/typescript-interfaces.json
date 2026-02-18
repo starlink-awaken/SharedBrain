@@ -1,0 +1,11 @@
+{
+  "id": "typescript-interfaces",
+  "name": "typescript-interfaces",
+  "version": "1.0.0",
+  "description": "Typescript Interfaces",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/sprint/skills/api-contract/references/typescript-interfaces.md",
+    "provides_capability": "external-skill"
+  }
+}

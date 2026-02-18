@@ -1,0 +1,11 @@
+{
+  "id": "styling_guide",
+  "name": "styling_guide",
+  "version": "1.0.0",
+  "description": "Matplotlib Styling Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/matplotlib/references/styling_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

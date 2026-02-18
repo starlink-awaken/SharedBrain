@@ -1,0 +1,11 @@
+{
+  "id": "guidewire-primary-workflow",
+  "name": "guidewire-primary-workflow",
+  "version": "1.0.0",
+  "description": "guidewire-primary-workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/guidewire/guidewire-primary-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

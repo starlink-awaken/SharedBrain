@@ -1,0 +1,11 @@
+{
+  "id": "deployment_strategies",
+  "name": "deployment_strategies",
+  "version": "1.0.0",
+  "description": "Deployment Strategies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-devops/references/deployment_strategies.md",
+    "provides_capability": "external-skill"
+  }
+}

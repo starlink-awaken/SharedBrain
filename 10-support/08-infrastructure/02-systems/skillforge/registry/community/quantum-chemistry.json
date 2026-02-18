@@ -1,0 +1,11 @@
+{
+  "id": "quantum_chemistry",
+  "name": "quantum_chemistry",
+  "version": "1.0.0",
+  "description": "Quantum Chemistry with PennyLane",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pennylane/references/quantum_chemistry.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "assets",
+  "name": "assets",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/video/remotion/references/assets.md",
+    "provides_capability": "external-skill"
+  }
+}

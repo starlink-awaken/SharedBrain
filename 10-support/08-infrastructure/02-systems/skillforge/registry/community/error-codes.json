@@ -1,0 +1,11 @@
+{
+  "id": "error-codes",
+  "name": "error-codes",
+  "version": "1.0.0",
+  "description": "Kling AI Error Codes Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-common-errors/references/error-codes.md",
+    "provides_capability": "external-skill"
+  }
+}

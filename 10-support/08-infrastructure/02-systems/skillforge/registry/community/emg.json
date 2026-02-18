@@ -1,0 +1,11 @@
+{
+  "id": "emg",
+  "name": "emg",
+  "version": "1.0.0",
+  "description": "Electromyography (EMG) Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/neurokit2/references/emg.md",
+    "provides_capability": "external-skill"
+  }
+}

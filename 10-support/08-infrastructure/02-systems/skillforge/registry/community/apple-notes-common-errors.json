@@ -1,0 +1,11 @@
+{
+  "id": "apple-notes-common-errors",
+  "name": "apple-notes-common-errors",
+  "version": "1.0.0",
+  "description": "apple-notes-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/apple-notes/apple-notes-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

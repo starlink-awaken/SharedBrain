@@ -1,0 +1,11 @@
+{
+  "id": "framer-local-dev-loop",
+  "name": "framer-local-dev-loop",
+  "version": "1.0.0",
+  "description": "framer-local-dev-loop",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/framer/framer-local-dev-loop.md",
+    "provides_capability": "external-skill"
+  }
+}

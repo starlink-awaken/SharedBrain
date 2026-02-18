@@ -1,0 +1,11 @@
+{
+  "id": "advanced-event-handler-refs",
+  "name": "advanced-event-handler-refs",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/react-best-practices/rules/advanced-event-handler-refs.md",
+    "provides_capability": "external-skill"
+  }
+}

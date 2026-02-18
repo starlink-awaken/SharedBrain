@@ -1,3 +1,10 @@
+---
+Type: Knowledge
+Status: DRAFT
+Owner: @Worker-Antigravity
+Created: 2026-02-17
+---
+
 # 🏛️ The Council (Multi-Agent Debate System)
 
 > **Epoch 3: Symbiosis** Core Component

@@ -1,0 +1,11 @@
+{
+  "id": "openai_integration",
+  "name": "OPENAI_INTEGRATION",
+  "version": "1.0.0",
+  "description": "OpenAI ChatGPT Integration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/integrations/OPENAI_INTEGRATION.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "evernote-hello-world",
+  "name": "evernote-hello-world",
+  "version": "1.0.0",
+  "description": "evernote-hello-world",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/evernote/evernote-hello-world.md",
+    "provides_capability": "external-skill"
+  }
+}

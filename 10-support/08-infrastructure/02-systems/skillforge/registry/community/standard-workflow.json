@@ -1,0 +1,11 @@
+{
+  "id": "standard_workflow",
+  "name": "standard_workflow",
+  "version": "1.0.0",
+  "description": "Standard Neuropixels Analysis Workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/neuropixels-analysis/references/standard_workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

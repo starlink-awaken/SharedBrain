@@ -1,0 +1,11 @@
+{
+  "id": "backends",
+  "name": "backends",
+  "version": "1.0.0",
+  "description": "Backend Configuration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/prompt-engineering-guidance/references/backends.md",
+    "provides_capability": "external-skill"
+  }
+}

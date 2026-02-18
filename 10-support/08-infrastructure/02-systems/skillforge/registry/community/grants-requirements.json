@@ -1,0 +1,11 @@
+{
+  "id": "grants_requirements",
+  "name": "grants_requirements",
+  "version": "1.0.0",
+  "description": "Grant Proposal Requirements",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/venue-templates/references/grants_requirements.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "add-user-hypothesis",
+  "name": "add-user-hypothesis",
+  "version": "1.0.0",
+  "description": "Task: Add User Hypothesis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/plugins/fpf/tasks/add-user-hypothesis.md",
+    "provides_capability": "external-skill"
+  }
+}

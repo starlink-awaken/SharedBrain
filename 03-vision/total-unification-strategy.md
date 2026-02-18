@@ -1,15 +1,18 @@
 ---
-Type: Strategic Plan
+Type: Knowledge
 Status: ACTIVE
-Version: '1.0'
+Version: 1.0
 Owner: '@Prime'
-Authority: 03-vision/INDEX.md
-Created: '2026-02-16'
-Updated: '2026-02-16'
-Layer: L1
-Constraint: STRICT
-Tags: '[architecture, autonomy, unification, epoch-transition]'
+Created: 2026-02-18
 ---
+
+## 0. 形式化摘要 ≝
+
+```
+Total unification strategy ≝ { ... }
+```
+
+
 
 # Total Unification Strategy: SharedBrain Architecture Singularity
 
@@ -151,7 +154,7 @@ EXPRESSION   → Feedback/Adaptation (04-governance, 00-origin)
 - Automated hourly audits verify each pillar's compliance chain
 - Drift detected → automatic alert to In-situ Governor
 - Governor determines: auto-correct or escalate to @Prime
-- All corrections logged in `/07-memory/02-knowledge/audit-trail/`
+- All corrections logged in `/07-memory/05-knowledge/audit-trail/`
 
 ---
 
@@ -209,7 +212,7 @@ EXPRESSION   → Feedback/Adaptation (04-governance, 00-origin)
 ```yaml
 PropertyChecks:
   Faithfulness:
-    - Rule: Output must cite sources from 07-memory/02-knowledge/
+    - Rule: Output must cite sources from 07-memory/05-knowledge/
     - Check: No hallucinated references
     - Action: Reject if citation unverifiable
   
@@ -497,32 +500,32 @@ MetricsCollected:
   TaskSuccessRate:
     Target: >= 98%
     Trigger: Falls below → investigate
-    Tracking: /07-memory/02-knowledge/metrics/daily.md
+    Tracking: /07-memory/05-knowledge/metrics/daily.md
   
   HallucinationRate:
     Target: < 0.5%
     Trigger: Exceeds → active-zero recalibration
-    Tracking: /07-memory/02-knowledge/metrics/hallucinations.md
+    Tracking: /07-memory/05-knowledge/metrics/hallucinations.md
   
   MemoryDriftRate:
     Target: < 0.1% per day
     Trigger: Exceeds → state compression refresh
-    Tracking: /07-memory/02-knowledge/metrics/drift.md
+    Tracking: /07-memory/05-knowledge/metrics/drift.md
   
   DecisionLatency:
     Target: < 50ms per cycle
     Trigger: Exceeds → resource scaling alert
-    Tracking: /07-memory/02-knowledge/metrics/latency.md
+    Tracking: /07-memory/05-knowledge/metrics/latency.md
   
   L0ComplianceScore:
     Target: 100%
     Trigger: Falls below → Governor escalation
-    Tracking: /07-memory/02-knowledge/metrics/compliance.md
+    Tracking: /07-memory/05-knowledge/metrics/compliance.md
   
   SelfHealingAttempts:
     Target: Log all
     Trigger: > 3 fails for same issue → escalate
-    Tracking: /07-memory/02-knowledge/metrics/self-healing.md
+    Tracking: /07-memory/05-knowledge/metrics/self-healing.md
 
   # Recovery Metrics
   MeanTimeToDetect (MTTD):
@@ -668,7 +671,7 @@ LARProtocol:
 ### 5.3 LAR Integration Points
 
 **Automated Triggers:**
-- Daily audit report → `/07-memory/02-knowledge/audit/daily-lar.md`
+- Daily audit report → `/07-memory/05-knowledge/audit/daily-lar.md`
 - Drift detected → Governor review → correction or escalation
 - RFC approval → includes LAR impact assessment
 - Quarterly review → comprehensive realignment if needed
@@ -908,7 +911,7 @@ Risk: PAO engine makes catastrophic decisions
 2. **LayerMap Remediation System**
    - File: `04-governance/02-standards/lar-protocol.md` (spec)
    - File: `08-infrastructure/02-systems/lar-engine.py` (implementation)
-   - Audit schedule: Hourly, logged to `/07-memory/02-knowledge/audit/`
+   - Audit schedule: Hourly, logged to `/07-memory/05-knowledge/audit/`
    - Validation: First audit run successfully
 
 3. **Active-Zero Memory System**
@@ -933,7 +936,7 @@ Risk: PAO engine makes catastrophic decisions
 
 6. **AWQA System**
    - File: `04-governance/02-standards/awqa-protocol.md`
-   - Metrics dashboard: `/07-memory/02-knowledge/metrics/`
+   - Metrics dashboard: `/07-memory/05-knowledge/metrics/`
    - Alert system: Integrate with Governor escalation
    - Validation: Self-healing workflow restored after failure
 
@@ -947,7 +950,7 @@ Risk: PAO engine makes catastrophic decisions
 
 - Update: `SOUL.md` with Epoch Alpha protocols
 - Update: `AGENTS.md` with new autonomous structures
-- Create: `/07-memory/02-knowledge/playbooks/` for common scenarios
+- Create: `/07-memory/05-knowledge/playbooks/` for common scenarios
 - Create: Troubleshooting guides for escalation paths
 
 ---
@@ -956,7 +959,7 @@ Risk: PAO engine makes catastrophic decisions
 
 ### 8.1 Weekly Dashboard (Real-Time Monitoring)
 
-**Location:** `/07-memory/02-knowledge/dashboards/weekly-scorecard.md`
+**Location:** `/07-memory/05-knowledge/dashboards/weekly-scorecard.md`
 
 ```markdown
 ---
@@ -1001,7 +1004,7 @@ Trend: ↗️ +8 points this week (steady improvement)
 
 ### 8.2 Monthly Executive Report
 
-**Location:** `/09-output/reports/epoch-alpha-progress-YYYYMM.md`
+**Location:** `/09-output/01-09-output/01-reports/epoch-alpha-progress-YYYYMM.md`
 
 Includes:
 - Phase completion status
@@ -1072,7 +1075,7 @@ Recovery Time: <10 min
 
 ### 10.2 Post-Incident Learning
 
-All incidents logged to `/07-memory/02-knowledge/incidents/` with:
+All incidents logged to `/07-memory/05-knowledge/incidents/` with:
 - Timeline & root cause
 - Detection method & response time
 - Recovery procedure
@@ -1184,7 +1187,7 @@ SharedBrain/
 │       └── awqa-monitor.py
 │
 └── 09-output/
-    └── reports/
+    └── 09-output/01-09-output/01-reports/
         └── epoch-alpha-progress-YYYYMM.md
 ```
 
@@ -1208,4 +1211,3 @@ SharedBrain/
 **Document Status:** ✅ APPROVED FOR EPOCH TRANSITION PLANNING
 
 **Next Step:** Implement Week 1 foundation; schedule @Prime review at Week 2 checkpoint.
-

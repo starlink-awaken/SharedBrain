@@ -1,0 +1,11 @@
+{
+  "id": "intros",
+  "name": "intros",
+  "version": "1.0.0",
+  "description": "Introductions Tracker",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Agent-Skills-for-Context-Engineering/examples/digital-brain-skill/network/intros.md",
+    "provides_capability": "external-skill"
+  }
+}

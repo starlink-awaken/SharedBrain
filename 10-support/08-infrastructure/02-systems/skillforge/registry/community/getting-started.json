@@ -1,0 +1,11 @@
+{
+  "id": "getting-started",
+  "name": "getting-started",
+  "version": "1.0.0",
+  "description": "Getting Started with Neon",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/database/using-neon/references/getting-started.md",
+    "provides_capability": "external-skill"
+  }
+}

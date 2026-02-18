@@ -1,0 +1,11 @@
+{
+  "id": "jargon-simplification",
+  "name": "jargon-simplification",
+  "version": "1.0.0",
+  "description": "Technical Jargon Simplification Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/enterprise-communication/professional-communication/references/jargon-simplification.md",
+    "provides_capability": "external-skill"
+  }
+}

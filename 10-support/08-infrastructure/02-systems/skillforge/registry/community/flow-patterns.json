@@ -1,0 +1,11 @@
+{
+  "id": "flow_patterns",
+  "name": "flow_patterns",
+  "version": "1.0.0",
+  "description": "CocoIndex Flow Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/cocoindex/references/flow_patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

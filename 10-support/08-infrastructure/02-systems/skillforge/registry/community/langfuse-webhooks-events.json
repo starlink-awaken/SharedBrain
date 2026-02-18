@@ -1,0 +1,11 @@
+{
+  "id": "langfuse-webhooks-events",
+  "name": "langfuse-webhooks-events",
+  "version": "1.0.0",
+  "description": "langfuse-webhooks-events",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/langfuse/langfuse-webhooks-events.md",
+    "provides_capability": "external-skill"
+  }
+}

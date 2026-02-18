@@ -1,0 +1,11 @@
+{
+  "id": "code_metrics",
+  "name": "code_metrics",
+  "version": "1.0.0",
+  "description": "Code Metrics Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-501-code-quality-checker/references/code_metrics.md",
+    "provides_capability": "external-skill"
+  }
+}

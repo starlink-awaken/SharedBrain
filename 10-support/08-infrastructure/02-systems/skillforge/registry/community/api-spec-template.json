@@ -1,0 +1,11 @@
+{
+  "id": "api_spec_template",
+  "name": "api_spec_template",
+  "version": "1.0.0",
+  "description": "API Specification: {{PROJECT_NAME}}",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-113-backend-docs-creator/references/templates/api_spec_template.md",
+    "provides_capability": "external-skill"
+  }
+}

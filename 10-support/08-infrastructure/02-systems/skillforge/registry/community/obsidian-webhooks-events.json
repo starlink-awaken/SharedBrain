@@ -1,0 +1,11 @@
+{
+  "id": "obsidian-webhooks-events",
+  "name": "obsidian-webhooks-events",
+  "version": "1.0.0",
+  "description": "obsidian-webhooks-events",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/obsidian/obsidian-webhooks-events.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "derivatives-agent",
+  "name": "derivatives-agent",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/crypto/crypto-derivatives-tracker/agents/derivatives-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

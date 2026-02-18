@@ -1,0 +1,11 @@
+{
+  "id": "architecture_decision_records",
+  "name": "architecture_decision_records",
+  "version": "1.0.0",
+  "description": "Architecture Decision Records (ADR) Framework",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/c-level-advisor/cto-advisor/references/architecture_decision_records.md",
+    "provides_capability": "external-skill"
+  }
+}

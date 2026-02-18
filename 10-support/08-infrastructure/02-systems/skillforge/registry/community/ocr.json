@@ -1,0 +1,11 @@
+{
+  "id": "ocr",
+  "name": "OCR",
+  "version": "1.0.0",
+  "description": "PDF OCR Processing Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/document-processing/pdf-processing-pro/OCR.md",
+    "provides_capability": "external-skill"
+  }
+}

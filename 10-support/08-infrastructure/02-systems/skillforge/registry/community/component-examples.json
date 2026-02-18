@@ -1,0 +1,11 @@
+{
+  "id": "component-examples",
+  "name": "component-examples",
+  "version": "1.0.0",
+  "description": "Design System Component Examples",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/design-system-starter/references/component-examples.md",
+    "provides_capability": "external-skill"
+  }
+}

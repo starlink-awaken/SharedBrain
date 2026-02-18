@@ -32,7 +32,7 @@ class TestConfigManager:
                 "interval": 300,
                 "timeout": 60,
                 "paths": {
-                    "event_db": "07-memory/04-state/event_log.db",
+                    "event_db": "07-memory/02-state/event_log.db",
                     "matrix_data": "08-infrastructure/matrix.json"
                 }
             },

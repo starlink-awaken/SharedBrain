@@ -1,0 +1,11 @@
+{
+  "id": "k8s-helm-chart",
+  "name": "k8s-helm-chart",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/packages/devops-automation-pack/plugins/04-kubernetes/commands/k8s-helm-chart.md",
+    "provides_capability": "external-skill"
+  }
+}

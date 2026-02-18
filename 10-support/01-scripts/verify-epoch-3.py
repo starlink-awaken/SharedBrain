@@ -47,7 +47,7 @@ def verify_epoch_3():
     suggester = ActiveSuggestionSystem(threshold_seconds=1)
     suggester.check_for_stagnation()
     # Check if INT2 was raised
-    with open("07-memory/04-state/interrupt_queue.json", "r") as f:
+    with open("07-memory/02-state/interrupt_queue.json", "r") as f:
         queue = json.load(f)
         if any(i["level"] == 2 and i["source"] == "ActiveSuggestionSystem" for i in queue):
             print("  ✅ Active Suggestion (INT2) triggered correctly.")

@@ -1,0 +1,11 @@
+{
+  "id": "typescript-sdk",
+  "name": "typescript-sdk",
+  "version": "1.0.0",
+  "description": "TypeScript SDK Implementation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/mcp-developer/references/typescript-sdk.md",
+    "provides_capability": "external-skill"
+  }
+}

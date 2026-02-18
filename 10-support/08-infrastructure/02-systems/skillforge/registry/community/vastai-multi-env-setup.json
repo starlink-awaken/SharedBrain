@@ -1,0 +1,11 @@
+{
+  "id": "vastai-multi-env-setup",
+  "name": "vastai-multi-env-setup",
+  "version": "1.0.0",
+  "description": "vastai-multi-env-setup",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/vastai/vastai-multi-env-setup.md",
+    "provides_capability": "external-skill"
+  }
+}

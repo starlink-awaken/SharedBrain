@@ -1,0 +1,11 @@
+{
+  "id": "glean-reliability-patterns",
+  "name": "glean-reliability-patterns",
+  "version": "1.0.0",
+  "description": "glean-reliability-patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/glean/glean-reliability-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

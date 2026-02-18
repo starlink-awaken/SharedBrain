@@ -1,0 +1,11 @@
+{
+  "id": "job-execution",
+  "name": "job-execution",
+  "version": "1.0.0",
+  "description": "DNAnexus Job Execution and Workflows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/dnanexus-integration/references/job-execution.md",
+    "provides_capability": "external-skill"
+  }
+}

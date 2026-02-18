@@ -1,0 +1,11 @@
+{
+  "id": "contributing",
+  "name": "CONTRIBUTING",
+  "version": "1.0.0",
+  "description": "Contributing to FeatBit Claude Skills",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/featbit-marketplace/docs/CONTRIBUTING.md",
+    "provides_capability": "external-skill"
+  }
+}

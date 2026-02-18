@@ -1,0 +1,11 @@
+{
+  "id": "node-cli",
+  "name": "node-cli",
+  "version": "1.0.0",
+  "description": "Node.js CLI Development",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/cli-developer/references/node-cli.md",
+    "provides_capability": "external-skill"
+  }
+}

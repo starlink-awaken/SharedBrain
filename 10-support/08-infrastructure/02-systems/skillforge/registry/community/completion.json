@@ -1,0 +1,11 @@
+{
+  "id": "completion",
+  "name": "COMPLETION",
+  "version": "1.0.0",
+  "description": "\u2705 SDK Skills Conversion - COMPLETED",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/featbit-marketplace/docs/COMPLETION.md",
+    "provides_capability": "external-skill"
+  }
+}

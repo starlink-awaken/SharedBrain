@@ -1,0 +1,11 @@
+{
+  "id": "advanced-attacks",
+  "name": "advanced-attacks",
+  "version": "1.0.0",
+  "description": "Advanced Active Directory Attacks Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/security/active-directory-attacks/references/advanced-attacks.md",
+    "provides_capability": "external-skill"
+  }
+}

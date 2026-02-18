@@ -1,0 +1,11 @@
+{
+  "id": "lab-research-patterns",
+  "name": "lab-research-patterns",
+  "version": "1.0.0",
+  "description": "Lab Research Patterns Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/references/lab-research-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

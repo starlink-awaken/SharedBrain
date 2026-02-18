@@ -1,0 +1,11 @@
+{
+  "id": "parity",
+  "name": "PARITY",
+  "version": "1.0.0",
+  "description": "Feature Parity: Claude-Mem Hooks vs Cursor Hooks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/cursor-hooks/PARITY.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "maintainx-sdk-patterns",
+  "name": "maintainx-sdk-patterns",
+  "version": "1.0.0",
+  "description": "maintainx-sdk-patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/maintainx/maintainx-sdk-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -10,8 +10,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
-TRENDS_DIR = ROOT_DIR / "07-memory/02-knowledge/world/trends"
-SUMMARIES_DIR = ROOT_DIR / "07-memory/02-knowledge/world/summaries"
+TRENDS_DIR = ROOT_DIR / "07-memory/05-knowledge/world/trends"
+SUMMARIES_DIR = ROOT_DIR / "07-memory/05-knowledge/world/summaries"
 
 
 class MemoryConsolidator:

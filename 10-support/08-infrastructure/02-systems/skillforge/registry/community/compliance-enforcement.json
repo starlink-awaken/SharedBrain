@@ -1,0 +1,11 @@
+{
+  "id": "compliance-enforcement",
+  "name": "compliance-enforcement",
+  "version": "1.0.0",
+  "description": "Compliance Enforcement",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-policy-guardrails/references/compliance-enforcement.md",
+    "provides_capability": "external-skill"
+  }
+}

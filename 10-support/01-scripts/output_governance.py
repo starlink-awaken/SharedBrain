@@ -35,9 +35,9 @@ def migrate_root_files():
         if file.name in ["INDEX.md", "AGENTS.md"]:
             continue
 
-        target_dir = OUTPUT_DIR / "01-reports/active"
+        target_dir = OUTPUT_DIR / "01-09-output/01-reports/active"
         if "audit" in file.name.lower() or "review" in file.name.lower():
-            target_dir = OUTPUT_DIR / "01-reports/audit"
+            target_dir = OUTPUT_DIR / "01-09-output/01-reports/audit"
 
         print(f"Moving {file.name} -> {target_dir.relative_to(OUTPUT_DIR)}")
         shutil.move(str(file), str(target_dir / file.name))
@@ -71,7 +71,7 @@ def migrate_legacy_folders():
 
     if (OUTPUT_DIR / "03-drafts").exists():
         for item in (OUTPUT_DIR / "03-drafts").iterdir():
-            shutil.move(str(item), str(OUTPUT_DIR / "01-reports/active" / item.name))
+            shutil.move(str(item), str(OUTPUT_DIR / "01-09-output/01-reports/active" / item.name))
         (OUTPUT_DIR / "03-drafts").rmdir()
 
 

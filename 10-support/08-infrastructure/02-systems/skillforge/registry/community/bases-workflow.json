@@ -1,0 +1,11 @@
+{
+  "id": "bases-workflow",
+  "name": "bases-workflow",
+  "version": "1.0.0",
+  "description": "Working with Obsidian Bases",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/productivity/obsidian-clipper-template-creator/references/bases-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

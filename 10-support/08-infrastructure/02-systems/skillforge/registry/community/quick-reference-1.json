@@ -1,0 +1,11 @@
+{
+  "id": "quick_reference",
+  "name": "QUICK_REFERENCE",
+  "version": "1.0.0",
+  "description": "Quick Reference - Skill Seekers Cheat Sheet",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/QUICK_REFERENCE.md",
+    "provides_capability": "external-skill"
+  }
+}

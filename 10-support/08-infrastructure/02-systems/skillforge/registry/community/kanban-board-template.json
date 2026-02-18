@@ -1,0 +1,11 @@
+{
+  "id": "kanban_board_template",
+  "name": "kanban_board_template",
+  "version": "1.0.0",
+  "description": "Task Navigation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-130-tasks-docs-creator/references/kanban_board_template.md",
+    "provides_capability": "external-skill"
+  }
+}

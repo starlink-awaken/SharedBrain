@@ -1,0 +1,11 @@
+{
+  "id": "code-generation-printing",
+  "name": "code-generation-printing",
+  "version": "1.0.0",
+  "description": "SymPy Code Generation and Printing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/sympy/references/code-generation-printing.md",
+    "provides_capability": "external-skill"
+  }
+}

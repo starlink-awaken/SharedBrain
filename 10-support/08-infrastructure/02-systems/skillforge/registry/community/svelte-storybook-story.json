@@ -1,0 +1,11 @@
+{
+  "id": "svelte-storybook-story",
+  "name": "svelte-storybook-story",
+  "version": "1.0.0",
+  "description": "/svelte:storybook-story",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/svelte/svelte-storybook-story.md",
+    "provides_capability": "external-skill"
+  }
+}

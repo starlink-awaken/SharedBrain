@@ -1,0 +1,11 @@
+{
+  "id": "v0.5.0-plan",
+  "name": "v0.5.0-plan",
+  "version": "1.0.0",
+  "description": "v0.5.0 Plan: Workflow Overhaul",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/v0.5.0-plan.md",
+    "provides_capability": "external-skill"
+  }
+}

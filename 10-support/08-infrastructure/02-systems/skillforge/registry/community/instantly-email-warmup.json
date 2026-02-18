@@ -1,0 +1,11 @@
+{
+  "id": "instantly-email-warmup",
+  "name": "instantly-email-warmup",
+  "version": "1.0.0",
+  "description": "instantly-email-warmup",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/instantly/instantly-email-warmup.md",
+    "provides_capability": "external-skill"
+  }
+}

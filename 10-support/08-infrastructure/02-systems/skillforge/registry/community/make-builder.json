@@ -1,0 +1,11 @@
+{
+  "id": "make-builder",
+  "name": "make-builder",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-agency/make-scenario-builder/commands/make-builder.md",
+    "provides_capability": "external-skill"
+  }
+}

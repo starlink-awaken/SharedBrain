@@ -1,0 +1,11 @@
+{
+  "id": "model",
+  "name": "model",
+  "version": "1.0.0",
+  "description": "Ruby Model Generator",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/templates/ruby/.claude/commands/model.md",
+    "provides_capability": "external-skill"
+  }
+}

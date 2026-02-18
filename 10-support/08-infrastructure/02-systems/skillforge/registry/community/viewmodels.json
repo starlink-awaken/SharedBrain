@@ -1,0 +1,11 @@
+{
+  "id": "viewmodels",
+  "name": "viewmodels",
+  "version": "1.0.0",
+  "description": "ViewModels & Commands",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/avalonia-viewmodels-zafiro/viewmodels.md",
+    "provides_capability": "external-skill"
+  }
+}

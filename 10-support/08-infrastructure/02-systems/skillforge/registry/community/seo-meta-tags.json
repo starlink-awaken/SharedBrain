@@ -1,0 +1,11 @@
+{
+  "id": "seo_meta_tags",
+  "name": "SEO_META_TAGS",
+  "version": "1.0.0",
+  "description": "SEO Meta Tags for Web to GitHub Issue Plugin",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/skill-enhancers/web-to-github-issue/SEO_META_TAGS.md",
+    "provides_capability": "external-skill"
+  }
+}

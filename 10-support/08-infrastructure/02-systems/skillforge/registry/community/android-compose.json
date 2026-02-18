@@ -1,0 +1,11 @@
+{
+  "id": "android-compose",
+  "name": "android-compose",
+  "version": "1.0.0",
+  "description": "Android & Jetpack Compose",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/kotlin-specialist/references/android-compose.md",
+    "provides_capability": "external-skill"
+  }
+}

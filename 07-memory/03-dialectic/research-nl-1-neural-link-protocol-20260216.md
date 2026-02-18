@@ -6,14 +6,14 @@ Owner: '@Architect-Kiro'
 Authority: 02-heaven/05-fabrication/architecture.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L4
-Constraint: REQUIRED
-References:
-- 08-infrastructure/02-systems/neural_link/README.md
-- 08-infrastructure/02-systems/neural_link/injector.py
-- 08-infrastructure/02-systems/neural_link/predictor.py
-- 06-context/01-rfc/active/rfc--synapse-v2--20260215.md
 ---
+## 0. 形式化摘要 ≝
+
+```
+Research nl 1 neural link protocol 20260216 ≝ { ... }
+```
+
+
 
 # Pre-research: NL-1 Neural Link Protocol for Device Synchronization
 

@@ -1,0 +1,11 @@
+{
+  "id": "string_reference",
+  "name": "string_reference",
+  "version": "1.0.0",
+  "description": "STRING Database API Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/string-database/references/string_reference.md",
+    "provides_capability": "external-skill"
+  }
+}

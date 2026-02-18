@@ -1,0 +1,11 @@
+{
+  "id": "instantly-cost-tuning",
+  "name": "instantly-cost-tuning",
+  "version": "1.0.0",
+  "description": "instantly-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/instantly/instantly-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

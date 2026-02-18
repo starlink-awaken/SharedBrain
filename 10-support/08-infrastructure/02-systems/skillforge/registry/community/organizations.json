@@ -1,0 +1,11 @@
+{
+  "id": "organizations",
+  "name": "organizations",
+  "version": "1.0.0",
+  "description": "Overview",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/database/using-neon/references/neon-rest-api/organizations.md",
+    "provides_capability": "external-skill"
+  }
+}

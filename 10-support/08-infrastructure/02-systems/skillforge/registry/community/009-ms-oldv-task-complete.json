@@ -1,0 +1,11 @@
+{
+  "id": "009-ms-oldv-task-complete",
+  "name": "009-MS-OLDV-task-complete",
+  "version": "1.0.0",
+  "description": "Task Complete: Marketplace JSON Generation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/009-MS-OLDV-task-complete.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "tech_stack_template",
+  "name": "tech_stack_template",
+  "version": "1.0.0",
+  "description": "Technology Stack: {{PROJECT_NAME}}",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-112-project-core-creator/references/templates/tech_stack_template.md",
+    "provides_capability": "external-skill"
+  }
+}

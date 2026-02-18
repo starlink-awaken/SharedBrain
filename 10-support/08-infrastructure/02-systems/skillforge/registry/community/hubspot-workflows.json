@@ -1,0 +1,11 @@
+{
+  "id": "hubspot-workflows",
+  "name": "hubspot-workflows",
+  "version": "1.0.0",
+  "description": "HubSpot Workflow Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/marketing-demand-acquisition/references/hubspot-workflows.md",
+    "provides_capability": "external-skill"
+  }
+}

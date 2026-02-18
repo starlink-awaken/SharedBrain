@@ -1,0 +1,11 @@
+{
+  "id": "skills_guide",
+  "name": "SKILLS_GUIDE",
+  "version": "1.0.0",
+  "description": "Skills Quick Reference Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/SKILLS_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

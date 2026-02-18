@@ -1,0 +1,11 @@
+{
+  "id": "6767-b-spec-dr-stnd-claude-skills-standard",
+  "name": "6767-b-SPEC-DR-STND-claude-skills-standard",
+  "version": "1.0.0",
+  "description": "Global Master Standard \u2013 Claude Skills Specification",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/6767-b-SPEC-DR-STND-claude-skills-standard.md",
+    "provides_capability": "external-skill"
+  }
+}

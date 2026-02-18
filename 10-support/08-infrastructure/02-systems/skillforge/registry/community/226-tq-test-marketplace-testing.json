@@ -1,0 +1,11 @@
+{
+  "id": "226-tq-test-marketplace-testing",
+  "name": "226-TQ-TEST-marketplace-testing",
+  "version": "1.0.0",
+  "description": "Marketplace Testing Documentation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/226-TQ-TEST-marketplace-testing.md",
+    "provides_capability": "external-skill"
+  }
+}

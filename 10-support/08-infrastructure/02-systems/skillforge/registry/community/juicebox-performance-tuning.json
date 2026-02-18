@@ -1,0 +1,11 @@
+{
+  "id": "juicebox-performance-tuning",
+  "name": "juicebox-performance-tuning",
+  "version": "1.0.0",
+  "description": "juicebox-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/juicebox/juicebox-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

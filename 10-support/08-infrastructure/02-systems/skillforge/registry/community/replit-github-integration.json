@@ -1,0 +1,11 @@
+{
+  "id": "replit-github-integration",
+  "name": "replit-github-integration",
+  "version": "1.0.0",
+  "description": "replit-github-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/replit/replit-github-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

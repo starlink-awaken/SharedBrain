@@ -1,0 +1,11 @@
+{
+  "id": "provider-specific-features",
+  "name": "provider-specific-features",
+  "version": "1.0.0",
+  "description": "Provider-Specific Features",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-multi-provider/references/provider-specific-features.md",
+    "provides_capability": "external-skill"
+  }
+}

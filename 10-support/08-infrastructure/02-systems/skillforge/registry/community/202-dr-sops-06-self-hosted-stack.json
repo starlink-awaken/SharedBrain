@@ -1,0 +1,11 @@
+{
+  "id": "202-dr-sops-06-self-hosted-stack",
+  "name": "202-DR-SOPS-06-self-hosted-stack",
+  "version": "1.0.0",
+  "description": "Self-Hosted Stack Setup: Complete Infrastructure Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/202-DR-SOPS-06-self-hosted-stack.md",
+    "provides_capability": "external-skill"
+  }
+}

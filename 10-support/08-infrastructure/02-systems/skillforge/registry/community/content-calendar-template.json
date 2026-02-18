@@ -1,0 +1,11 @@
+{
+  "id": "content_calendar_template",
+  "name": "content_calendar_template",
+  "version": "1.0.0",
+  "description": "Content Calendar Template - [Month Year]",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/content-creator/assets/content_calendar_template.md",
+    "provides_capability": "external-skill"
+  }
+}

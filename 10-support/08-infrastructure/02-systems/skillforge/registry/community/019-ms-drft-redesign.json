@@ -1,0 +1,11 @@
+{
+  "id": "019-ms-drft-redesign",
+  "name": "019-MS-DRFT-redesign",
+  "version": "1.0.0",
+  "description": "Claude Code Plugins Marketplace - Complete Redesign Summary",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/019-MS-DRFT-redesign.md",
+    "provides_capability": "external-skill"
+  }
+}

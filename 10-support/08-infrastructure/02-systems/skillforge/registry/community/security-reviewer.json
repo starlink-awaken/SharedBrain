@@ -1,0 +1,11 @@
+{
+  "id": "security-reviewer",
+  "name": "security-reviewer",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/docs/zh-CN/agents/security-reviewer.md",
+    "provides_capability": "external-skill"
+  }
+}

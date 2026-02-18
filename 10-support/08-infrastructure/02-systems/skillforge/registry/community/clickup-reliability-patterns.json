@@ -1,0 +1,11 @@
+{
+  "id": "clickup-reliability-patterns",
+  "name": "clickup-reliability-patterns",
+  "version": "1.0.0",
+  "description": "clickup-reliability-patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clickup/clickup-reliability-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

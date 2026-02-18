@@ -1,0 +1,11 @@
+{
+  "id": "module_reference",
+  "name": "module_reference",
+  "version": "1.0.0",
+  "description": "gget Module Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/gget/references/module_reference.md",
+    "provides_capability": "external-skill"
+  }
+}

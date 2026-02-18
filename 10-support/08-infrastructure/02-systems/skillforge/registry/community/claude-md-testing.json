@@ -1,0 +1,11 @@
+{
+  "id": "claude_md_testing",
+  "name": "CLAUDE_MD_TESTING",
+  "version": "1.0.0",
+  "description": "Testing CLAUDE.md Skills Documentation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/writing-skills/examples/CLAUDE_MD_TESTING.md",
+    "provides_capability": "external-skill"
+  }
+}

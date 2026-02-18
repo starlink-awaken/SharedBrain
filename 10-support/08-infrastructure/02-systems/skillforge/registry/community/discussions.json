@@ -1,0 +1,11 @@
+{
+  "id": "discussions",
+  "name": "discussions",
+  "version": "1.0.0",
+  "description": "Discussions API",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/protocolsio-integration/references/discussions.md",
+    "provides_capability": "external-skill"
+  }
+}

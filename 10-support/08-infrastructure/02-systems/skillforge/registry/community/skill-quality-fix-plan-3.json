@@ -1,0 +1,11 @@
+{
+  "id": "skill_quality_fix_plan",
+  "name": "SKILL_QUALITY_FIX_PLAN",
+  "version": "1.0.0",
+  "description": "Skill Quality Fix Plan",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/archive/historical/SKILL_QUALITY_FIX_PLAN.md",
+    "provides_capability": "external-skill"
+  }
+}

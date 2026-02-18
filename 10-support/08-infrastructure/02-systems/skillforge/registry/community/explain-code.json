@@ -1,0 +1,11 @@
+{
+  "id": "explain-code",
+  "name": "explain-code",
+  "version": "1.0.0",
+  "description": "Analyze and Explain Code Functionality",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/utilities/explain-code.md",
+    "provides_capability": "external-skill"
+  }
+}

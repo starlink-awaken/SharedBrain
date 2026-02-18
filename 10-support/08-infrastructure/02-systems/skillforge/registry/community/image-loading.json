@@ -1,0 +1,11 @@
+{
+  "id": "image_loading",
+  "name": "image_loading",
+  "version": "1.0.0",
+  "description": "Image Loading & Formats",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pathml/references/image_loading.md",
+    "provides_capability": "external-skill"
+  }
+}

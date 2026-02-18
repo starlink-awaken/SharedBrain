@@ -1,0 +1,11 @@
+{
+  "id": "ms-sql-dba",
+  "name": "ms-sql-dba",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/data-ai/ms-sql-dba.md",
+    "provides_capability": "external-skill"
+  }
+}

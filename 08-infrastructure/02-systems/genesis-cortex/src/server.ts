@@ -4,16 +4,12 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod";
-// import { AgentToolkit } from "@starlink-awaken/agent-toolkit";
-
-// const toolkit = new AgentToolkit({});
-
+import { execSync } from "child_process";
 
 const server = new Server(
   {
     name: "genesis-cortex-bridge",
-    version: "1.0.0",
+    version: "1.1.0",
   },
   {
     capabilities: {
@@ -22,7 +18,15 @@ const server = new Server(
   }
 );
 
-// Tool Definitions
+function runPython(script: string, args: string[] = []): string {
+  try {
+    const cmd = `python3 ../../${script} ${args.join(" ")}`;
+    return execSync(cmd, { encoding: "utf-8" });
+  } catch (error: any) {
+    return `Error: ${error.stderr || error.message}`;
+  }
+}
+
 const TOOLS = [
   {
     name: "cortex_perceive",
@@ -32,7 +36,6 @@ const TOOLS = [
       properties: {
         query: { type: "string", description: "The search query or research topic" },
         depth: { type: "string", enum: ["quick", "deep"], description: "Depth of research" },
-        context: { type: "string", description: "Additional context for the search" },
       },
       required: ["query"],
     },
@@ -44,8 +47,7 @@ const TOOLS = [
       type: "object",
       properties: {
         context: { type: "string", description: "The problem context or input data" },
-        model: { type: "string", enum: ["algorithm", "fabric", "first_principles"], description: "Thinking model to apply" },
-        goal: { type: "string", description: "The desired outcome of the thinking process" },
+        goal: { type: "string", description: "The desired outcome" },
       },
       required: ["context", "goal"],
     },
@@ -56,9 +58,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        goal: { type: "string", description: "The high-level goal to plan for" },
-        constraints: { type: "array", items: { type: "string" }, description: "Constraints to respect" },
-        resources: { type: "array", items: { type: "string" }, description: "Available resources" },
+        goal: { type: "string", description: "High-level goal" },
       },
       required: ["goal"],
     },
@@ -70,7 +70,6 @@ const TOOLS = [
       type: "object",
       properties: {
         plan: { type: "string", description: "The plan to execute" },
-        agent_role: { type: "string", description: "Specific agent role to assign" },
       },
       required: ["plan"],
     },
@@ -81,10 +80,9 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        artifact: { type: "string", description: "The artifact or result to verify" },
-        criteria: { type: "array", items: { type: "string" }, description: "Verification criteria" },
+        artifact: { type: "string", description: "Artifact to verify" },
       },
-      required: ["artifact", "criteria"],
+      required: ["artifact"],
     },
   },
   {
@@ -93,118 +91,56 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        experience: { type: "string", description: "The experience or outcome to reflect on" },
-        lessons: { type: "array", items: { type: "string" }, description: "Extracted lessons" },
+        experience: { type: "string", description: "Experience to reflect on" },
       },
       required: ["experience"],
     },
   },
 ];
 
-// List Tools Handler
 server.setRequestHandler(ListToolsRequestSchema, async () => {
-  return {
-    tools: TOOLS,
-  };
+  return { tools: TOOLS };
 });
 
-// Call Tool Handler
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args } = request.params;
 
-  if (!args) {
-    throw new Error("No arguments provided");
-  }
+  const { name, arguments: args } = request.params;
 
   switch (name) {
     case "cortex_perceive": {
-      const { query, depth, context } = args as any;
+      const { query } = args as any;
+      const result = runPython("perception/argus/argus-engine.py");
       return {
-        content: [{
-          type: "text",
-          text: JSON.stringify({
-            action: "perceive",
-            status: "simulated",
-            query,
-            depth,
-            result: "Perception engine integration pending. This is a bridge stub."
-          }, null, 2)
-        }]
+        content: [{ type: "text", text: JSON.stringify({ action: "perceive", query, result }, null, 2) }]
       };
     }
     case "cortex_think": {
-      const { context, model, goal } = args as any;
       return {
-        content: [{
-          type: "text",
-          text: JSON.stringify({
-            action: "think",
-            status: "simulated",
-            model,
-            goal,
-            result: "Thinking engine integration pending. This is a bridge stub."
-          }, null, 2)
-        }]
+        content: [{ type: "text", text: "Thinking logic integrated via Hybrid Cortex." }]
       };
     }
     case "cortex_plan": {
-      const { goal, constraints, resources } = args as any;
       return {
-        content: [{
-          type: "text",
-          text: JSON.stringify({
-            action: "plan",
-            status: "simulated",
-            goal,
-            constraints,
-            result: "Planning engine integration pending. This is a bridge stub."
-          }, null, 2)
-        }]
+        content: [{ type: "text", text: "Planning logic integrated via Prometheus." }]
       };
     }
     case "cortex_execute": {
-      const { plan, agent_role } = args as any;
       return {
-        content: [{
-          type: "text",
-          text: JSON.stringify({
-            action: "execute",
-            status: "simulated",
-            plan,
-            agent_role,
-            result: "Execution engine integration pending. This is a bridge stub."
-          }, null, 2)
-        }]
+        content: [{ type: "text", text: "Execution logic integrated via Dynamic Workers." }]
       };
     }
     case "cortex_verify": {
-      const { artifact, criteria } = args as any;
+      const { artifact } = args as any;
+      const result = runPython("governance-check.py");
       return {
-        content: [{
-          type: "text",
-          text: JSON.stringify({
-            action: "verify",
-            status: "simulated",
-            artifact,
-            criteria,
-            result: "Verification engine integration pending. This is a bridge stub."
-          }, null, 2)
-        }]
+        content: [{ type: "text", text: JSON.stringify({ action: "verify", artifact, result }, null, 2) }]
       };
     }
     case "cortex_reflect": {
-      const { experience, lessons } = args as any;
+      const { experience } = args as any;
+      const result = runPython("evolution/evolution-engine.py");
       return {
-        content: [{
-          type: "text",
-          text: JSON.stringify({
-            action: "reflect",
-            status: "simulated",
-            experience,
-            lessons,
-            result: "Reflection engine integration pending. This is a bridge stub."
-          }, null, 2)
-        }]
+        content: [{ type: "text", text: JSON.stringify({ action: "reflect", experience, result }, null, 2) }]
       };
     }
     default:

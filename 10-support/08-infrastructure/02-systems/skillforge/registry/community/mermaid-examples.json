@@ -1,0 +1,11 @@
+{
+  "id": "mermaid-examples",
+  "name": "mermaid-examples",
+  "version": "1.0.0",
+  "description": "Mermaid \u56fe\u793a\u4f8b\uff08\u9700\u6c42\u4fa7\uff09",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/prd-doc-writer/references/mermaid-examples.md",
+    "provides_capability": "external-skill"
+  }
+}

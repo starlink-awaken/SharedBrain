@@ -1,0 +1,11 @@
+{
+  "id": "git-workflow",
+  "name": "git-workflow",
+  "version": "1.0.0",
+  "description": "Git \u5de5\u4f5c\u6d41\u7a0b",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/docs/zh-CN/rules/git-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

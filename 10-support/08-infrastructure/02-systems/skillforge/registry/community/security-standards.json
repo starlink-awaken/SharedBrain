@@ -1,0 +1,11 @@
+{
+  "id": "security-standards",
+  "name": "security-standards",
+  "version": "1.0.0",
+  "description": "Security Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/standards/security/security-standards.md",
+    "provides_capability": "external-skill"
+  }
+}

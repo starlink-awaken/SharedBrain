@@ -1,0 +1,11 @@
+{
+  "id": "example-personas",
+  "name": "example-personas",
+  "version": "1.0.0",
+  "description": "Example Personas",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/product-team/ux-researcher-designer/references/example-personas.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "http_api_integration",
+  "name": "http_api_integration",
+  "version": "1.0.0",
+  "description": "HTTP API Integration Pattern",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-workflow-patterns/http_api_integration.md",
+    "provides_capability": "external-skill"
+  }
+}

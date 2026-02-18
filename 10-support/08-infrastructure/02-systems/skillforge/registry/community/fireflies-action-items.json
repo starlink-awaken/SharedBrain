@@ -1,0 +1,11 @@
+{
+  "id": "fireflies-action-items",
+  "name": "fireflies-action-items",
+  "version": "1.0.0",
+  "description": "fireflies-action-items",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fireflies/fireflies-action-items.md",
+    "provides_capability": "external-skill"
+  }
+}

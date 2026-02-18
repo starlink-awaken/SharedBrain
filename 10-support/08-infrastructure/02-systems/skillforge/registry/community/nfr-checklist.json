@@ -1,0 +1,11 @@
+{
+  "id": "nfr-checklist",
+  "name": "nfr-checklist",
+  "version": "1.0.0",
+  "description": "Non-Functional Requirements Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/architecture-designer/references/nfr-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

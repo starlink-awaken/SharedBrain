@@ -1,0 +1,11 @@
+{
+  "id": "data-flow-documentation",
+  "name": "data-flow-documentation",
+  "version": "1.0.0",
+  "description": "Data Flow Documentation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-compliance-review/references/data-flow-documentation.md",
+    "provides_capability": "external-skill"
+  }
+}

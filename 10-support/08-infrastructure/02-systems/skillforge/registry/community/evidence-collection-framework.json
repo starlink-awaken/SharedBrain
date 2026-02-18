@@ -1,0 +1,11 @@
+{
+  "id": "evidence-collection-framework",
+  "name": "evidence-collection-framework",
+  "version": "1.0.0",
+  "description": "Evidence Collection Framework",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/supabase-pack/skills/supabase-advanced-troubleshooting/references/evidence-collection-framework.md",
+    "provides_capability": "external-skill"
+  }
+}

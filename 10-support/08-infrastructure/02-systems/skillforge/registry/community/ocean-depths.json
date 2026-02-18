@@ -1,0 +1,11 @@
+{
+  "id": "ocean-depths",
+  "name": "ocean-depths",
+  "version": "1.0.0",
+  "description": "Ocean Depths",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/theme-factory/themes/ocean-depths.md",
+    "provides_capability": "external-skill"
+  }
+}

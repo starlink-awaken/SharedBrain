@@ -1,0 +1,11 @@
+{
+  "id": "common_queries",
+  "name": "common_queries",
+  "version": "1.0.0",
+  "description": "Common OpenAlex Query Examples",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/openalex-database/references/common_queries.md",
+    "provides_capability": "external-skill"
+  }
+}

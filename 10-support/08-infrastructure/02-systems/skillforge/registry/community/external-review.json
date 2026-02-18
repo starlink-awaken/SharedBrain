@@ -1,0 +1,11 @@
+{
+  "id": "external-review",
+  "name": "external-review",
+  "version": "1.0.0",
+  "description": "External Review Protocol",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/gepetto/references/external-review.md",
+    "provides_capability": "external-skill"
+  }
+}

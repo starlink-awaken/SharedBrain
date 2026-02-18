@@ -1,0 +1,11 @@
+{
+  "id": "project-structure-options",
+  "name": "project-structure-options",
+  "version": "1.0.0",
+  "description": "Project Structure Options",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-multi-env-setup/references/project-structure-options.md",
+    "provides_capability": "external-skill"
+  }
+}

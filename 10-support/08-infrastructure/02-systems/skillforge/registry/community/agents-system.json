@@ -1,0 +1,11 @@
+{
+  "id": "agents-system",
+  "name": "AGENTS-SYSTEM",
+  "version": "1.0.0",
+  "description": "AGENTS MODULE",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Local-Skills/SocialGuessSkills/docs/architecture/AGENTS-SYSTEM.md",
+    "provides_capability": "external-skill"
+  }
+}

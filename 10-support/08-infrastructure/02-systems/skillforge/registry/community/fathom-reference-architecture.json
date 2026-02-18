@@ -1,0 +1,11 @@
+{
+  "id": "fathom-reference-architecture",
+  "name": "fathom-reference-architecture",
+  "version": "1.0.0",
+  "description": "fathom-reference-architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fathom/fathom-reference-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

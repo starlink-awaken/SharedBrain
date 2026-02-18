@@ -1,0 +1,11 @@
+{
+  "id": "eval-model",
+  "name": "eval-model",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-ml/model-evaluation-suite/commands/eval-model.md",
+    "provides_capability": "external-skill"
+  }
+}

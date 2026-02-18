@@ -1,0 +1,11 @@
+{
+  "id": "gemini_integration",
+  "name": "GEMINI_INTEGRATION",
+  "version": "1.0.0",
+  "description": "Google Gemini Integration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/integrations/GEMINI_INTEGRATION.md",
+    "provides_capability": "external-skill"
+  }
+}

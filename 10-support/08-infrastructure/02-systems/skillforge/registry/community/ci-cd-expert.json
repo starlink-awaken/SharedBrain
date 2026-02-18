@@ -1,0 +1,11 @@
+{
+  "id": "ci-cd-expert",
+  "name": "ci-cd-expert",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/packages/devops-automation-pack/plugins/02-ci-cd/agents/ci-cd-expert.md",
+    "provides_capability": "external-skill"
+  }
+}

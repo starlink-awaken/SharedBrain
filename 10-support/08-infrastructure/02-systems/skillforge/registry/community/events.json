@@ -1,0 +1,11 @@
+{
+  "id": "events",
+  "name": "events",
+  "version": "1.0.0",
+  "description": "SimPy Events System",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/simpy/references/events.md",
+    "provides_capability": "external-skill"
+  }
+}

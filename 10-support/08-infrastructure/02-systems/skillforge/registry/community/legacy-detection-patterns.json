@@ -1,0 +1,11 @@
+{
+  "id": "legacy_detection_patterns",
+  "name": "legacy_detection_patterns",
+  "version": "1.0.0",
+  "description": "Legacy Documentation Detection Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-100-documents-pipeline/references/legacy_detection_patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

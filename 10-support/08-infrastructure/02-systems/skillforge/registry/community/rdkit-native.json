@@ -1,0 +1,11 @@
+{
+  "id": "rdkit_native",
+  "name": "rdkit_native",
+  "version": "1.0.0",
+  "description": "Rowan RDKit-Native API Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-scientific-skills/scientific-skills/rowan/references/rdkit_native.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "research",
+  "name": "research",
+  "version": "1.0.0",
+  "description": "\u7814\u7a76\u80cc\u666f",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/docs/zh-CN/contexts/research.md",
+    "provides_capability": "external-skill"
+  }
+}

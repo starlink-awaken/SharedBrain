@@ -1,0 +1,11 @@
+{
+  "id": "error-budget-policy",
+  "name": "error-budget-policy",
+  "version": "1.0.0",
+  "description": "Error Budget Policy",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/sre-engineer/references/error-budget-policy.md",
+    "provides_capability": "external-skill"
+  }
+}

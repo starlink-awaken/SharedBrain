@@ -1,0 +1,11 @@
+{
+  "id": "storefront-api",
+  "name": "storefront-api",
+  "version": "1.0.0",
+  "description": "Storefront API",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/shopify-expert/references/storefront-api.md",
+    "provides_capability": "external-skill"
+  }
+}

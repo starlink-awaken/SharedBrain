@@ -7,7 +7,7 @@ class MemoryBridge:
     def __init__(self, root_dir: str = None):
         self.root_dir = root_dir or os.getcwd()
         # Correctly pointing to 07-memory
-        self.memory_path = os.path.join(self.root_dir, "07-memory/02-knowledge/sensor_data")
+        self.memory_path = os.path.join(self.root_dir, "07-memory/05-knowledge/sensor_data")
 
         # Ensure memory directory exists
         if not os.path.exists(self.memory_path):

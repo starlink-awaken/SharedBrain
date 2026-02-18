@@ -1,0 +1,11 @@
+{
+  "id": "linktree-cost-tuning",
+  "name": "linktree-cost-tuning",
+  "version": "1.0.0",
+  "description": "linktree-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/linktree/linktree-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

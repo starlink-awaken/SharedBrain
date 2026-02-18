@@ -1,0 +1,11 @@
+{
+  "id": "personal",
+  "name": "personal",
+  "version": "1.0.0",
+  "description": "Personal Project README Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/productivity/crafting-effective-readmes/templates/personal.md",
+    "provides_capability": "external-skill"
+  }
+}

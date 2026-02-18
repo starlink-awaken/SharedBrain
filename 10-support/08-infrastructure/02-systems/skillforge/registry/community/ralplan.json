@@ -1,0 +1,11 @@
+{
+  "id": "ralplan",
+  "name": "ralplan",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/commands/ralplan.md",
+    "provides_capability": "external-skill"
+  }
+}

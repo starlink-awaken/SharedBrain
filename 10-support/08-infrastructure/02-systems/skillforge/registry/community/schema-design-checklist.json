@@ -1,0 +1,11 @@
+{
+  "id": "schema-design-checklist",
+  "name": "schema-design-checklist",
+  "version": "1.0.0",
+  "description": "Database Schema Design Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/database-schema-designer/references/schema-design-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

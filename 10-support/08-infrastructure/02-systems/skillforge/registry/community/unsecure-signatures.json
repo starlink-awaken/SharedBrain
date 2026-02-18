@@ -1,0 +1,11 @@
+{
+  "id": "unsecure-signatures",
+  "name": "unsecure-signatures",
+  "version": "1.0.0",
+  "description": "Unsecure Signatures",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/unsecure-signatures.md",
+    "provides_capability": "external-skill"
+  }
+}

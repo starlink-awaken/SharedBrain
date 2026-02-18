@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-04--test-suite-report",
+  "name": "2026-01-04--test-suite-report",
+  "version": "1.0.0",
+  "description": "Test Suite Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-04--test-suite-report.md",
+    "provides_capability": "external-skill"
+  }
+}

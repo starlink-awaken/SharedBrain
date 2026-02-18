@@ -1,0 +1,11 @@
+{
+  "id": "exponential-backoff",
+  "name": "exponential-backoff",
+  "version": "1.0.0",
+  "description": "Exponential Backoff",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-rate-limits/references/exponential-backoff.md",
+    "provides_capability": "external-skill"
+  }
+}

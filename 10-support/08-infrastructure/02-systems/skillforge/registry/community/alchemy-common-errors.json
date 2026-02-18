@@ -1,0 +1,11 @@
+{
+  "id": "alchemy-common-errors",
+  "name": "alchemy-common-errors",
+  "version": "1.0.0",
+  "description": "alchemy-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/alchemy/alchemy-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

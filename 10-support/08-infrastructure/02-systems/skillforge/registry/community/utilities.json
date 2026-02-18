@@ -1,0 +1,11 @@
+{
+  "id": "utilities",
+  "name": "utilities",
+  "version": "1.0.0",
+  "description": "Geniml Utilities and Additional Tools",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/geniml/references/utilities.md",
+    "provides_capability": "external-skill"
+  }
+}

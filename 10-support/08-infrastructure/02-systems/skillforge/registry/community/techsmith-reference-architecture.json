@@ -1,0 +1,11 @@
+{
+  "id": "techsmith-reference-architecture",
+  "name": "techsmith-reference-architecture",
+  "version": "1.0.0",
+  "description": "techsmith-reference-architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/techsmith/techsmith-reference-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "tinker-format",
+  "name": "tinker-format",
+  "version": "1.0.0",
+  "description": "Tinker Format Specification",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Agent-Skills-for-Context-Engineering/examples/book-sft-pipeline/references/tinker-format.md",
+    "provides_capability": "external-skill"
+  }
+}

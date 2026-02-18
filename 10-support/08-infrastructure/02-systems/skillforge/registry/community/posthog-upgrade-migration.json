@@ -1,0 +1,11 @@
+{
+  "id": "posthog-upgrade-migration",
+  "name": "posthog-upgrade-migration",
+  "version": "1.0.0",
+  "description": "posthog-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/posthog/posthog-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

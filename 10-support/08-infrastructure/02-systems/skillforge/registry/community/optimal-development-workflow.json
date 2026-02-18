@@ -1,0 +1,11 @@
+{
+  "id": "optimal-development-workflow",
+  "name": "optimal-development-workflow",
+  "version": "1.0.0",
+  "description": "Optimal Development Workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-local-dev-loop/references/optimal-development-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

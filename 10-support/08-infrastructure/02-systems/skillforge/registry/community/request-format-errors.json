@@ -1,0 +1,11 @@
+{
+  "id": "request-format-errors",
+  "name": "request-format-errors",
+  "version": "1.0.0",
+  "description": "Request Format Errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-known-pitfalls/references/request-format-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

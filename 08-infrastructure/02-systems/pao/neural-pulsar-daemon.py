@@ -142,7 +142,9 @@ class NeuralPulsarDaemon:
         >>> daemon.stop()   # 优雅停止
     """
 
-    def __init__(self, interval: Optional[int] = None, config: Optional[ConfigManager] = None) -> None:
+    def __init__(
+        self, interval: Optional[int] = None, config: Optional[ConfigManager] = None
+    ) -> None:
         """初始化神经脉冲守护进程。
 
         Args:
@@ -150,7 +152,7 @@ class NeuralPulsarDaemon:
             config: 配置管理器实例。如果为 None，使用默认配置
         """
         self.root_dir = ROOT_DIR
-        
+
         # 加载配置
         if config is None and ConfigManager is not None:
             try:
@@ -161,68 +163,76 @@ class NeuralPulsarDaemon:
                 self.config = None
         else:
             self.config = config
-        
+
         # 使用配置或默认值
         if interval is not None:
             self.interval = interval
         elif self.config is not None:
-            self.interval = self.config.get('pulsar.interval', default=300)
+            self.interval = self.config.get("pulsar.interval", default=300)
         else:
             self.interval = 300
-        
+
         # 路径配置
         if self.config is not None:
             try:
-                self.event_db_path = str(self.config.get_path('pulsar.paths.event_db'))
+                self.event_db_path = str(self.config.get_path("pulsar.paths.event_db"))
             except Exception:
-                self.event_db_path = self._resolve_path("07-memory/04-state/event_log.db")
+                self.event_db_path = self._resolve_path("07-memory/02-state/event_log.db")
         else:
-            self.event_db_path = self._resolve_path("07-memory/04-state/event_log.db")
+            self.event_db_path = self._resolve_path("07-memory/02-state/event_log.db")
         self.governor = InSituGovernor()
         self.memory = EventLogManager(db_path=self.event_db_path)
         self.processor = (
             HybridMemoryProcessor(self.memory) if HybridMemoryProcessor else _NoopProcessor()
         )
         self.context_eng = ContextEngineer() if ContextEngineer else _NoopContextEngineer()
-        self.intent_predictor = IntentPredictor() if IntentPredictor else _NoopPredictor()
+        # Explicitly load IntentPredictor to avoid dynamic loading issues
+        try:
+            sys.path.append(str(self.root_dir / "08-infrastructure/02-systems/neural-link"))
+            from predictor import IntentPredictor as RealPredictor
+
+            self.intent_predictor = RealPredictor()
+        except Exception as e:
+            logger.warning(f"[Pulsar] Failed to load real IntentPredictor: {e}")
+            self.intent_predictor = _NoopPredictor()
         self.argus = ArgusPerception() if ArgusPerception else _NoopArgus()
         self.dreamer = DreamingMode() if DreamingMode else _NoopDreaming()
         self.notifier = PulseNotifier() if PulseNotifier else _NoopNotifier()
         self.suggester = ActiveSuggestionSystem() if ActiveSuggestionSystem else _NoopSuggestion()
         self.health_manager = SystemHealthManager()
         self.health_manager.db_path = self.event_db_path
-        self.health_manager.archive_dir = self._resolve_path("07-memory/05-archive")
+        self.health_manager.archive_dir = self._resolve_path("07-memory/06-archive")
         os.makedirs(self.health_manager.archive_dir, exist_ok=True)
         self.interrupt_manager = InterruptManager(
-            queue_path=self._resolve_path("07-memory/04-state/interrupt_queue.json")
+            queue_path=self._resolve_path("07-memory/02-state/interrupt_queue.json")
         )
         self.running = False
         self.pulse_counter = 0  # 🔧 FIX P0-1: Track pulse cycles as integer
-        
+
         # 使用配置或默认路径
         if self.config is not None:
             try:
-                self.matrix_path = str(self.config.get_path('pulsar.paths.matrix_data'))
-                self.bulletin_path = str(self.config.get_path('pulsar.paths.bulletin'))
-                archive_dir = str(self.config.get_path('pulsar.paths.archive_dir'))
-                interrupt_queue = str(self.config.get_path('pulsar.paths.interrupt_queue'))
+                self.matrix_path = str(self.config.get_path("pulsar.paths.matrix_data"))
+                self.bulletin_path = str(self.config.get_path("pulsar.paths.bulletin"))
+                archive_dir = str(self.config.get_path("pulsar.paths.archive_dir"))
+                interrupt_queue = str(self.config.get_path("pulsar.paths.interrupt_queue"))
             except Exception as e:
                 logger.warning(f"Failed to get paths from config: {e}. Using defaults.")
-                self.matrix_path = self._resolve_path("08-infrastructure/02-systems/matrix/matrix_data.json")
+                self.matrix_path = self._resolve_path(
+                    "08-infrastructure/02-systems/matrix/matrix_data.json"
+                )
                 self.bulletin_path = self._resolve_path("08-infrastructure/01-hive/Bulletin.md")
         else:
-            self.matrix_path = self._resolve_path("08-infrastructure/02-systems/matrix/matrix_data.json")
+            self.matrix_path = self._resolve_path(
+                "08-infrastructure/02-systems/matrix/matrix_data.json"
+            )
             self.bulletin_path = self._resolve_path("08-infrastructure/01-hive/Bulletin.md")
-        
+
         self.last_cycle_started: Optional[float] = None
 
         self._load_subsystems()
 
     def _load_subsystems(self) -> None:
-        """动态加载 Epoch 3 子系统，避免硬依赖。
-
-        尝试加载辩论管理器和记忆整合器，失败时不会影响核心功能。
-        """
         self.debate_manager = self._load_module(
             "debate_manager", "05-actors/05-council/debate-manager.py", "DebateManager"
         )
@@ -230,6 +240,46 @@ class NeuralPulsarDaemon:
             "consolidator",
             "08-infrastructure/02-systems/memory/consolidator.py",
             "MemoryConsolidator",
+        )
+        self.zeroclaw = self._load_module(
+            "zeroclaw", "08-infrastructure/03-core/zeroclaw.py", "ZeroClaw"
+        )
+        self.ui_generator = self._load_module(
+            "ui_generator",
+            "08-infrastructure/02-systems/dashboard/ui_1_generator.py",
+            "UI1Generator",
+        )
+
+        self.consolidator = self._load_module(
+            "consolidator",
+            "08-infrastructure/02-systems/memory/consolidator.py",
+            "MemoryConsolidator",
+        )
+        self.zeroclaw = self._load_module(
+            "zeroclaw", "08-infrastructure/03-core/zeroclaw.py", "ZeroClaw"
+        )
+        self.ui_generator = self._load_module(
+            "ui_generator",
+            "08-infrastructure/02-systems/dashboard/ui_1_generator.py",
+            "UI1Generator",
+        )
+
+        self.consolidator = self._load_module(
+            "consolidator",
+            "08-infrastructure/02-systems/memory/consolidator.py",
+            "MemoryConsolidator",
+        )
+        self.zeroclaw = self._load_module(
+            "zeroclaw", "08-infrastructure/03-core/zeroclaw.py", "ZeroClaw"
+        )
+
+        self.consolidator = self._load_module(
+            "consolidator",
+            "08-infrastructure/02-systems/memory/consolidator.py",
+            "MemoryConsolidator",
+        )
+        self.zeroclaw = self._load_module(
+            "zeroclaw", "08-infrastructure/03-core/zeroclaw.py", "ZeroClaw"
         )
 
     def _load_module(self, name: str, path: str, class_name: str) -> Optional[Any]:
@@ -251,21 +301,21 @@ class NeuralPulsarDaemon:
             if not full_path.exists():
                 logger.warning(f"Module file not found: {full_path}")
                 return None
-                
+
             spec = importlib.util.spec_from_file_location(name, full_path)
             if spec is None:
                 logger.error(f"Failed to create module spec for {name}")
                 return None
-                
+
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
-            
+
             if not hasattr(mod, class_name):
                 logger.error(f"Class {class_name} not found in module {name}")
                 return None
-                
+
             return getattr(mod, class_name)()
-            
+
         except ImportError as e:
             logger.error(f"Import error loading {name}: {e}")
             return None
@@ -393,13 +443,15 @@ class NeuralPulsarDaemon:
 
         prediction = None
         try:
-            prediction = self.intent_predictor.predict_next_intent()
+            if self.intent_predictor and not isinstance(self.intent_predictor, _NoopPredictor):
+                prediction = self.intent_predictor.predict({"content": "system_pulse"})
         except Exception as e:
             logger.error(f"[P1] Intent prediction failed: {e}")
 
-        if prediction:
+        if prediction and isinstance(prediction, dict) and prediction.get("confidence", 0) > 0.5:
+            cmd = prediction.get("command", prediction.get("intent", "unknown"))
             logger.info(
-                f"[P1] Intent Predicted: '{prediction.command}' (confidence: {prediction.confidence:.2f})"
+                f"[P1] Intent Predicted: '{cmd}' (confidence: {prediction['confidence']:.2f})"
             )
             self.memory.append_event(
                 "intent_prediction",
@@ -476,13 +528,26 @@ class NeuralPulsarDaemon:
             except Exception as e:
                 logger.error(f"[Pulsar] Task Scanner failed: {e}")
 
-        # Epoch 3: Memory Consolidation
         if self.consolidator:
             logger.debug("[P4] Consolidating memory...")
             try:
                 self.consolidator.consolidate_daily()
             except Exception as e:
                 logger.error(f"[Pulsar] Consolidation failed: {e}")
+
+        if self.zeroclaw:
+            logger.debug("[P4] Running ZeroClaw self-healing...")
+            try:
+                self.zeroclaw.scan_and_heal()
+            except Exception as e:
+                logger.error(f"[P4] ZeroClaw failed: {e}")
+
+        if self.ui_generator:
+            logger.debug("[P4] Generating UI-1 Dashboard...")
+            try:
+                self.ui_generator.generate()
+            except Exception as e:
+                logger.error(f"[P4] UI-1 failed: {e}")
 
         logger.debug("[P5] Evolution engine...")
         self._evolve_system(sensed_state, external_findings, prediction)
@@ -562,7 +627,7 @@ class NeuralPulsarDaemon:
             gaps = [timestamps[i] - timestamps[i - 1] for i in range(1, len(timestamps))]
             avg_interval = sum(gaps) / len(gaps)
 
-        db_path = getattr(self.memory, "db_path", "07-memory/04-state/event_log.db")
+        db_path = getattr(self.memory, "db_path", "07-memory/02-state/event_log.db")
         db_size_bytes = os.path.getsize(db_path) if os.path.exists(db_path) else 0
 
         return {

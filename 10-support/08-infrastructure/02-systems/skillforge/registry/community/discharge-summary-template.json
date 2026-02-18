@@ -1,0 +1,11 @@
+{
+  "id": "discharge_summary_template",
+  "name": "discharge_summary_template",
+  "version": "1.0.0",
+  "description": "Discharge Summary Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-reports/assets/discharge_summary_template.md",
+    "provides_capability": "external-skill"
+  }
+}

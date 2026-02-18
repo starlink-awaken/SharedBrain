@@ -1,0 +1,11 @@
+{
+  "id": "getting_started",
+  "name": "getting_started",
+  "version": "1.0.0",
+  "description": "Llama-Factory - Getting Started",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/fine-tuning-llama-factory/references/getting_started.md",
+    "provides_capability": "external-skill"
+  }
+}

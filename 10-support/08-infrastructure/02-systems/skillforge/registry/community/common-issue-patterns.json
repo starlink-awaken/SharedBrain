@@ -1,0 +1,11 @@
+{
+  "id": "common-issue-patterns",
+  "name": "common-issue-patterns",
+  "version": "1.0.0",
+  "description": "Common Issue Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-incident-runbook/references/common-issue-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "neurips_introduction_example",
+  "name": "neurips_introduction_example",
+  "version": "1.0.0",
+  "description": "NeurIPS/ICML Introduction Example",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-scientific-skills/scientific-skills/venue-templates/assets/examples/neurips_introduction_example.md",
+    "provides_capability": "external-skill"
+  }
+}

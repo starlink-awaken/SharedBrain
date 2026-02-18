@@ -1,0 +1,11 @@
+{
+  "id": "algolia-cost-tuning",
+  "name": "algolia-cost-tuning",
+  "version": "1.0.0",
+  "description": "algolia-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/algolia/algolia-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

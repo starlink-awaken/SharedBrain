@@ -1,0 +1,11 @@
+{
+  "id": "snowflake-policy-guardrails",
+  "name": "snowflake-policy-guardrails",
+  "version": "1.0.0",
+  "description": "snowflake-policy-guardrails",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/snowflake/snowflake-policy-guardrails.md",
+    "provides_capability": "external-skill"
+  }
+}

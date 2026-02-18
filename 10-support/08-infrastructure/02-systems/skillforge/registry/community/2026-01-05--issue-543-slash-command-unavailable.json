@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-05--issue-543-slash-command-unavailable",
+  "name": "2026-01-05--issue-543-slash-command-unavailable",
+  "version": "1.0.0",
+  "description": "Issue 543 Analysis: /claude-mem Slash Command Not Available Despite Installation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-05--issue-543-slash-command-unavailable.md",
+    "provides_capability": "external-skill"
+  }
+}

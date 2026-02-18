@@ -1,0 +1,11 @@
+{
+  "id": "guidewire-common-errors",
+  "name": "guidewire-common-errors",
+  "version": "1.0.0",
+  "description": "guidewire-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/guidewire/guidewire-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

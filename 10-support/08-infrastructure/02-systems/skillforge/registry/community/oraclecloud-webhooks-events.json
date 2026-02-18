@@ -1,0 +1,11 @@
+{
+  "id": "oraclecloud-webhooks-events",
+  "name": "oraclecloud-webhooks-events",
+  "version": "1.0.0",
+  "description": "oraclecloud-webhooks-events",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/oraclecloud/oraclecloud-webhooks-events.md",
+    "provides_capability": "external-skill"
+  }
+}

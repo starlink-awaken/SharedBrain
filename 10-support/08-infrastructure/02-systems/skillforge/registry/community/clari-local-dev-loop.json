@@ -1,0 +1,11 @@
+{
+  "id": "clari-local-dev-loop",
+  "name": "clari-local-dev-loop",
+  "version": "1.0.0",
+  "description": "clari-local-dev-loop",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clari/clari-local-dev-loop.md",
+    "provides_capability": "external-skill"
+  }
+}

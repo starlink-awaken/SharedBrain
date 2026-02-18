@@ -1,0 +1,11 @@
+{
+  "id": "expert-research-analyst",
+  "name": "expert-research-analyst",
+  "version": "1.0.0",
+  "description": "Example 4: Research Analyst with Meta-Prompting & Self-Consistency (Expert)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/generated-prompts/expert-research-analyst.md",
+    "provides_capability": "external-skill"
+  }
+}

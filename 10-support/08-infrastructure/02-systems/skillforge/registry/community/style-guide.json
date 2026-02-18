@@ -1,0 +1,11 @@
+{
+  "id": "style-guide",
+  "name": "style-guide",
+  "version": "1.0.0",
+  "description": "README Style Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/productivity/crafting-effective-readmes/style-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

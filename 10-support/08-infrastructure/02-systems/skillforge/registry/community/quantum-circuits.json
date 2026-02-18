@@ -1,0 +1,11 @@
+{
+  "id": "quantum_circuits",
+  "name": "quantum_circuits",
+  "version": "1.0.0",
+  "description": "Quantum Circuits in PennyLane",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pennylane/references/quantum_circuits.md",
+    "provides_capability": "external-skill"
+  }
+}

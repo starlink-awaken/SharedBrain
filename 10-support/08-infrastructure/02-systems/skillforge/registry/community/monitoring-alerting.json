@@ -1,0 +1,11 @@
+{
+  "id": "monitoring-alerting",
+  "name": "monitoring-alerting",
+  "version": "1.0.0",
+  "description": "Monitoring and Alerting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/sre-engineer/references/monitoring-alerting.md",
+    "provides_capability": "external-skill"
+  }
+}

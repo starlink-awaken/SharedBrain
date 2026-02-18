@@ -1,0 +1,11 @@
+{
+  "id": "responsive-calculations",
+  "name": "responsive-calculations",
+  "version": "1.0.0",
+  "description": "Responsive Design Calculations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/product-team/ui-design-system/references/responsive-calculations.md",
+    "provides_capability": "external-skill"
+  }
+}

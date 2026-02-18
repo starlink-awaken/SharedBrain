@@ -1,0 +1,11 @@
+{
+  "id": "verification_checklist",
+  "name": "verification_checklist",
+  "version": "1.0.0",
+  "description": "Verification Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-740-quality-setup/references/verification_checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "multiplatform-kmp",
+  "name": "multiplatform-kmp",
+  "version": "1.0.0",
+  "description": "Kotlin Multiplatform (KMP)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/kotlin-specialist/references/multiplatform-kmp.md",
+    "provides_capability": "external-skill"
+  }
+}

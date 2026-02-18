@@ -1,0 +1,11 @@
+{
+  "id": "request-queue",
+  "name": "request-queue",
+  "version": "1.0.0",
+  "description": "Request Queue",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-rate-limits/references/request-queue.md",
+    "provides_capability": "external-skill"
+  }
+}

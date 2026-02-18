@@ -1,0 +1,11 @@
+{
+  "id": "custom-rewards",
+  "name": "custom-rewards",
+  "version": "1.0.0",
+  "description": "Custom Reward Functions",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/post-training-openrlhf/references/custom-rewards.md",
+    "provides_capability": "external-skill"
+  }
+}

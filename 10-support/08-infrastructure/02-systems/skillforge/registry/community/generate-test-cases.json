@@ -1,0 +1,11 @@
+{
+  "id": "generate-test-cases",
+  "name": "generate-test-cases",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/testing/generate-test-cases.md",
+    "provides_capability": "external-skill"
+  }
+}

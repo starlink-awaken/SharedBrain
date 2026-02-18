@@ -1,0 +1,11 @@
+{
+  "id": "parsing-techniques",
+  "name": "parsing-techniques",
+  "version": "1.0.0",
+  "description": "Settings File Parsing Techniques",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/plugin-settings/references/parsing-techniques.md",
+    "provides_capability": "external-skill"
+  }
+}

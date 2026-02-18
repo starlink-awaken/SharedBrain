@@ -1,0 +1,11 @@
+{
+  "id": "demo-4-planning",
+  "name": "demo-4-planning",
+  "version": "1.0.0",
+  "description": "Demo 4: Planning Interview",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/seminar/demos/demo-4-planning.md",
+    "provides_capability": "external-skill"
+  }
+}

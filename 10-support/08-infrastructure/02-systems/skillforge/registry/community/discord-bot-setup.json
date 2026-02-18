@@ -1,0 +1,11 @@
+{
+  "id": "discord-bot-setup",
+  "name": "discord-bot-setup",
+  "version": "1.0.0",
+  "description": "Discord Bot Setup - Vercel Serverless",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/docs/guides/discord-bot-setup.md",
+    "provides_capability": "external-skill"
+  }
+}

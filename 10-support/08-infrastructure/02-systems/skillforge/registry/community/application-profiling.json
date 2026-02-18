@@ -1,0 +1,11 @@
+{
+  "id": "application-profiling",
+  "name": "application-profiling",
+  "version": "1.0.0",
+  "description": "Application Profiling",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/monitoring-expert/references/application-profiling.md",
+    "provides_capability": "external-skill"
+  }
+}

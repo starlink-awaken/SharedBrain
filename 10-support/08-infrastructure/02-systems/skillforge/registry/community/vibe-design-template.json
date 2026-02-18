@@ -1,0 +1,11 @@
+{
+  "id": "vibe-design-template",
+  "name": "vibe-design-template",
+  "version": "1.0.0",
+  "description": "<goal>",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/ui-designer/assets/vibe-design-template.md",
+    "provides_capability": "external-skill"
+  }
+}

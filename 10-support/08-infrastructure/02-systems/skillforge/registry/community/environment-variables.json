@@ -1,0 +1,11 @@
+{
+  "id": "environment-variables",
+  "name": "environment-variables",
+  "version": "1.0.0",
+  "description": "Environment Variables Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/featbit-marketplace/skills/featbit-deployment-docker/references/environment-variables.md",
+    "provides_capability": "external-skill"
+  }
+}

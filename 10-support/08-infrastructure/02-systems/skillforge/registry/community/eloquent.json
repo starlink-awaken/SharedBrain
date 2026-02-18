@@ -1,0 +1,11 @@
+{
+  "id": "eloquent",
+  "name": "eloquent",
+  "version": "1.0.0",
+  "description": "Eloquent ORM",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/laravel-specialist/references/eloquent.md",
+    "provides_capability": "external-skill"
+  }
+}

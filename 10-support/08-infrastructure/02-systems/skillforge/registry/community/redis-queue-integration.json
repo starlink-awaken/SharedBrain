@@ -1,0 +1,11 @@
+{
+  "id": "redis-queue-integration",
+  "name": "redis-queue-integration",
+  "version": "1.0.0",
+  "description": "Redis Queue Integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-async-workflows/references/redis-queue-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

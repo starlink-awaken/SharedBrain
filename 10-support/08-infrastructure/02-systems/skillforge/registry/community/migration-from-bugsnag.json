@@ -1,0 +1,11 @@
+{
+  "id": "migration-from-bugsnag",
+  "name": "migration-from-bugsnag",
+  "version": "1.0.0",
+  "description": "Migration From Bugsnag",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-migration-deep-dive/references/migration-from-bugsnag.md",
+    "provides_capability": "external-skill"
+  }
+}

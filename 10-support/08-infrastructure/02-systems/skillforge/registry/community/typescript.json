@@ -1,0 +1,11 @@
+{
+  "id": "typescript",
+  "name": "typescript",
+  "version": "1.0.0",
+  "description": "TypeScript with Vue 3",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/vue-expert/references/typescript.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "klingai-storage-integration",
+  "name": "klingai-storage-integration",
+  "version": "1.0.0",
+  "description": "klingai-storage-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/klingai/klingai-storage-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

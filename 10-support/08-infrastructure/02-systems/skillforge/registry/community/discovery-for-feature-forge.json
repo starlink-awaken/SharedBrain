@@ -1,0 +1,11 @@
+{
+  "id": "discovery-for-feature-forge",
+  "name": "discovery-for-feature-forge",
+  "version": "1.0.0",
+  "description": "Multi-Agent Discovery Prompt for Feature Forge",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/prompts/discovery-for-feature-forge.md",
+    "provides_capability": "external-skill"
+  }
+}

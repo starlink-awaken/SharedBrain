@@ -1,0 +1,11 @@
+{
+  "id": "javascript-jquery-web-frontend-security",
+  "name": "javascript-jquery-web-frontend-security",
+  "version": "1.0.0",
+  "description": "jQuery Frontend Security Spec (jQuery 4.0.x, modern browsers)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-security-best-practices/skills/openai-security-best-practices/references/javascript-jquery-web-frontend-security.md",
+    "provides_capability": "external-skill"
+  }
+}

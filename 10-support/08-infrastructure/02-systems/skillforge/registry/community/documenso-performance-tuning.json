@@ -1,0 +1,11 @@
+{
+  "id": "documenso-performance-tuning",
+  "name": "documenso-performance-tuning",
+  "version": "1.0.0",
+  "description": "documenso-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/documenso/documenso-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

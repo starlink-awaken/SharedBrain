@@ -1,0 +1,11 @@
+{
+  "id": "simple-todo-app",
+  "name": "simple-todo-app",
+  "version": "1.0.0",
+  "description": "PRD: Simple Todo App",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/examples/simple-todo-app.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "export-to-csv",
+  "name": "export-to-csv",
+  "version": "1.0.0",
+  "description": "Export To Csv",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-usage-analytics/references/export-to-csv.md",
+    "provides_capability": "external-skill"
+  }
+}

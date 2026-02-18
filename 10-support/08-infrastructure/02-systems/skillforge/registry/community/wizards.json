@@ -1,0 +1,11 @@
+{
+  "id": "wizards",
+  "name": "wizards",
+  "version": "1.0.0",
+  "description": "Wizards & Flows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/avalonia-viewmodels-zafiro/wizards.md",
+    "provides_capability": "external-skill"
+  }
+}

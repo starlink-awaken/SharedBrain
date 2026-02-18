@@ -1,0 +1,11 @@
+{
+  "id": "analytics",
+  "name": "analytics",
+  "version": "1.0.0",
+  "description": "Marketing Analytics & Measurement",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/executing-marketing-campaigns/reference/analytics.md",
+    "provides_capability": "external-skill"
+  }
+}

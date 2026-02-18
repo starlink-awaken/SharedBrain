@@ -1,0 +1,11 @@
+{
+  "id": "mcp-patterns",
+  "name": "mcp-patterns",
+  "version": "1.0.0",
+  "description": "MCP Tool Orchestration Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/zapier-workflows/references/mcp-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

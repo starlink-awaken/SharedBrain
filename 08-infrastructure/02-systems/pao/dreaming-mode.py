@@ -28,8 +28,8 @@ class DreamingMode:
 
     def __init__(
         self,
-        db_path: str = "07-memory/04-state/event_log.db",
-        knowledge_dir: str = "07-memory/02-knowledge",
+        db_path: str = "07-memory/02-state/event_log.db",
+        knowledge_dir: str = "07-memory/05-knowledge",
         matrix_path: str = "08-infrastructure/02-systems/matrix/matrix_data.json",
     ):
         self.db_path = db_path

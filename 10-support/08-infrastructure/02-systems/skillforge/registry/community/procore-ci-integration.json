@@ -1,0 +1,11 @@
+{
+  "id": "procore-ci-integration",
+  "name": "procore-ci-integration",
+  "version": "1.0.0",
+  "description": "procore-ci-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/procore/procore-ci-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

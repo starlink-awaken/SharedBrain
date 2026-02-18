@@ -1,0 +1,11 @@
+{
+  "id": "anti-pattern-cleanup-plan",
+  "name": "anti-pattern-cleanup-plan",
+  "version": "1.0.0",
+  "description": "Error Handling Anti-Pattern Cleanup Plan",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/anti-pattern-cleanup-plan.md",
+    "provides_capability": "external-skill"
+  }
+}

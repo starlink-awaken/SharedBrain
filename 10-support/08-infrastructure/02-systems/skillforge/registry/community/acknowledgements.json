@@ -1,0 +1,11 @@
+{
+  "id": "acknowledgements",
+  "name": "ACKNOWLEDGEMENTS",
+  "version": "1.0.0",
+  "description": "Acknowledgements",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/ACKNOWLEDGEMENTS.md",
+    "provides_capability": "external-skill"
+  }
+}

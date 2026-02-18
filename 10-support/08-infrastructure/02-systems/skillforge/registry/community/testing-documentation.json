@@ -1,0 +1,11 @@
+{
+  "id": "testing_documentation",
+  "name": "TESTING_DOCUMENTATION",
+  "version": "1.0.0",
+  "description": "Task 018: E2E Testing Documentation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/examples/todo-app-generated/TESTING_DOCUMENTATION.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "knowledge_graphs",
+  "name": "knowledge_graphs",
+  "version": "1.0.0",
+  "description": "Knowledge Graph Reasoning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/torchdrug/references/knowledge_graphs.md",
+    "provides_capability": "external-skill"
+  }
+}

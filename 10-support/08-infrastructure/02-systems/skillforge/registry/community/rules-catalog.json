@@ -1,0 +1,11 @@
+{
+  "id": "rules_catalog",
+  "name": "rules_catalog",
+  "version": "1.0.0",
+  "description": "Medchem Rules and Filters Catalog",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/medchem/references/rules_catalog.md",
+    "provides_capability": "external-skill"
+  }
+}

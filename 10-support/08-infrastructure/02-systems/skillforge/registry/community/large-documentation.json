@@ -1,0 +1,11 @@
+{
+  "id": "large_documentation",
+  "name": "LARGE_DOCUMENTATION",
+  "version": "1.0.0",
+  "description": "Handling Large Documentation Sites (10K+ Pages)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/reference/LARGE_DOCUMENTATION.md",
+    "provides_capability": "external-skill"
+  }
+}

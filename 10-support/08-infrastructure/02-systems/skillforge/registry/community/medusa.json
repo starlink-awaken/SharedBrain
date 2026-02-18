@@ -1,0 +1,11 @@
+{
+  "id": "medusa",
+  "name": "medusa",
+  "version": "1.0.0",
+  "description": "Medusa: Multiple Decoding Heads",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/emerging-techniques-speculative-decoding/references/medusa.md",
+    "provides_capability": "external-skill"
+  }
+}

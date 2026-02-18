@@ -1,0 +1,11 @@
+{
+  "id": "dataframe-operations",
+  "name": "dataframe-operations",
+  "version": "1.0.0",
+  "description": "DataFrame Operations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/pandas-pro/references/dataframe-operations.md",
+    "provides_capability": "external-skill"
+  }
+}

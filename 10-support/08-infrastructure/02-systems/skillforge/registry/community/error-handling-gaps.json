@@ -1,0 +1,11 @@
+{
+  "id": "error-handling-gaps",
+  "name": "error-handling-gaps",
+  "version": "1.0.0",
+  "description": "Error Handling Gaps",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-known-pitfalls/references/error-handling-gaps.md",
+    "provides_capability": "external-skill"
+  }
+}

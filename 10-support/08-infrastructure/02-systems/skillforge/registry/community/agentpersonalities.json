@@ -1,0 +1,11 @@
+{
+  "id": "agentpersonalities",
+  "name": "AgentPersonalities",
+  "version": "1.0.0",
+  "description": "Agent Personalities",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Local-Skills/Personal_AI_Infrastructure/Releases/v2.4/.claude/skills/Agents/AgentPersonalities.md",
+    "provides_capability": "external-skill"
+  }
+}

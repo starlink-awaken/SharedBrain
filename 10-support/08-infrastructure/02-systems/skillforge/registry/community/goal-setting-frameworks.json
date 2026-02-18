@@ -1,0 +1,11 @@
+{
+  "id": "goal_setting_frameworks",
+  "name": "goal_setting_frameworks",
+  "version": "1.0.0",
+  "description": "Goal Setting Frameworks for Treatment Plans",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/treatment-plans/references/goal_setting_frameworks.md",
+    "provides_capability": "external-skill"
+  }
+}

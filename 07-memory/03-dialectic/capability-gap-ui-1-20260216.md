@@ -9,6 +9,13 @@ Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+Capability gap ui 1 20260216 ≝ { ... }
+```
+
+
 
 # 能力差距分析报告: UI-1 (Universal Interface)
 

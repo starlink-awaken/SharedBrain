@@ -1,0 +1,11 @@
+{
+  "id": "unified-storage-interface",
+  "name": "unified-storage-interface",
+  "version": "1.0.0",
+  "description": "Unified Storage Interface",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-storage-integration/references/unified-storage-interface.md",
+    "provides_capability": "external-skill"
+  }
+}

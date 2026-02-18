@@ -1,0 +1,11 @@
+{
+  "id": "debug-information-gathering",
+  "name": "debug-information-gathering",
+  "version": "1.0.0",
+  "description": "Debug Information Gathering",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-debug-bundle/references/debug-information-gathering.md",
+    "provides_capability": "external-skill"
+  }
+}

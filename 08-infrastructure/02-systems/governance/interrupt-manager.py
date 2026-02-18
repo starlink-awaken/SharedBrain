@@ -13,7 +13,7 @@ class InterruptLevel(IntEnum):
 
 
 class InterruptManager:
-    def __init__(self, queue_path: str = "07-memory/04-state/interrupt_queue.json"):
+    def __init__(self, queue_path: str = "07-memory/02-state/interrupt_queue.json"):
         self.queue_path = queue_path
         self._ensure_queue_exists()
 

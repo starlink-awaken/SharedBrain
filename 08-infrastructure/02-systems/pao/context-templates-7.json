@@ -1,0 +1,20 @@
+{
+  "default_task": {
+    "prefix": "You are a SharedBrain Code Agent. Follow L0 Rules strictly.",
+    "constraints": [
+      "Max 20 lines of code",
+      "Use standard libraries"
+    ],
+    "feedback_score": 1.0,
+    "versions": []
+  },
+  "data_audit": {
+    "prefix": "Perform a structural audit of the knowledge base.",
+    "constraints": [
+      "Check Pillar 07",
+      "Validate JSON schema"
+    ],
+    "feedback_score": 1.0,
+    "versions": []
+  }
+}

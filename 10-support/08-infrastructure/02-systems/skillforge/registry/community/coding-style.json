@@ -1,0 +1,11 @@
+{
+  "id": "coding-style",
+  "name": "coding-style",
+  "version": "1.0.0",
+  "description": "\u7f16\u7801\u98ce\u683c",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/docs/zh-CN/rules/coding-style.md",
+    "provides_capability": "external-skill"
+  }
+}

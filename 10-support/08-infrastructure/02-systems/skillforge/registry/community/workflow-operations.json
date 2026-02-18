@@ -1,0 +1,11 @@
+{
+  "id": "workflow_operations",
+  "name": "workflow_operations",
+  "version": "1.0.0",
+  "description": "Workflow Operations Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/github-ops/references/workflow_operations.md",
+    "provides_capability": "external-skill"
+  }
+}

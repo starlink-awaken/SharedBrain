@@ -1,0 +1,11 @@
+{
+  "id": "sanitization_checklist",
+  "name": "sanitization_checklist",
+  "version": "1.0.0",
+  "description": "Skill Sanitization Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/skill-creator/references/sanitization_checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

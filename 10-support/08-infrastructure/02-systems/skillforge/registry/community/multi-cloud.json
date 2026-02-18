@@ -1,0 +1,11 @@
+{
+  "id": "multi-cloud",
+  "name": "multi-cloud",
+  "version": "1.0.0",
+  "description": "Multi-Cloud Architecture Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/cloud-architect/references/multi-cloud.md",
+    "provides_capability": "external-skill"
+  }
+}

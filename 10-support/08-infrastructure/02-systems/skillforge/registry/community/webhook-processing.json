@@ -1,0 +1,11 @@
+{
+  "id": "webhook_processing",
+  "name": "webhook_processing",
+  "version": "1.0.0",
+  "description": "Webhook Processing Pattern",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-workflow-patterns/webhook_processing.md",
+    "provides_capability": "external-skill"
+  }
+}

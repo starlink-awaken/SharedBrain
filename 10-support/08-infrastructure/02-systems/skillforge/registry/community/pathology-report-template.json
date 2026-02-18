@@ -1,0 +1,11 @@
+{
+  "id": "pathology_report_template",
+  "name": "pathology_report_template",
+  "version": "1.0.0",
+  "description": "Surgical Pathology Report Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-reports/assets/pathology_report_template.md",
+    "provides_capability": "external-skill"
+  }
+}

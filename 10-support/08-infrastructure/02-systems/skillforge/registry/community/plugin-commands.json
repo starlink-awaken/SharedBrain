@@ -1,0 +1,11 @@
+{
+  "id": "plugin-commands",
+  "name": "plugin-commands",
+  "version": "1.0.0",
+  "description": "Plugin Command Examples",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/command-development/examples/plugin-commands.md",
+    "provides_capability": "external-skill"
+  }
+}

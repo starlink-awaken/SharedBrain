@@ -1,0 +1,11 @@
+{
+  "id": "error-handling-in-streams",
+  "name": "error-handling-in-streams",
+  "version": "1.0.0",
+  "description": "Error Handling In Streams",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-streaming-setup/references/error-handling-in-streams.md",
+    "provides_capability": "external-skill"
+  }
+}

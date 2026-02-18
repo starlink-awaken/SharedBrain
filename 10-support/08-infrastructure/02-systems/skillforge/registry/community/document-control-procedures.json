@@ -1,0 +1,11 @@
+{
+  "id": "document-control-procedures",
+  "name": "document-control-procedures",
+  "version": "1.0.0",
+  "description": "Document Control Procedures",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/quality-documentation-manager/references/document-control-procedures.md",
+    "provides_capability": "external-skill"
+  }
+}
