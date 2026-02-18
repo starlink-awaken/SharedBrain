@@ -1,0 +1,11 @@
+{
+  "id": "analytics-system",
+  "name": "ANALYTICS-SYSTEM",
+  "version": "1.0.0",
+  "description": "OMC Analytics System",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/docs/ANALYTICS-SYSTEM.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "experiment-patterns",
+  "name": "experiment-patterns",
+  "version": "1.0.0",
+  "description": "Experiment Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-jupyter-notebook/skills/openai-jupyter-notebook/references/experiment-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

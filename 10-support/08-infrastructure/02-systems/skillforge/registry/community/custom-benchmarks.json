@@ -1,0 +1,11 @@
+{
+  "id": "custom-benchmarks",
+  "name": "custom-benchmarks",
+  "version": "1.0.0",
+  "description": "Custom Benchmark Integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/evaluation-nemo-evaluator/references/custom-benchmarks.md",
+    "provides_capability": "external-skill"
+  }
+}

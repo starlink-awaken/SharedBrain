@@ -1,0 +1,11 @@
+{
+  "id": "bootstrap_skill_technical",
+  "name": "BOOTSTRAP_SKILL_TECHNICAL",
+  "version": "1.0.0",
+  "description": "Bootstrap Skill - Technical Deep Dive",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/features/BOOTSTRAP_SKILL_TECHNICAL.md",
+    "provides_capability": "external-skill"
+  }
+}

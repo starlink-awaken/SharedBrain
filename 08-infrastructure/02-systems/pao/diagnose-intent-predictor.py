@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 def run_diagnostics():
     """Run full diagnostics on real event_log.db."""
 
-    db_path = Path(__file__).parent.parent.parent.parent / "07-memory/04-state/event_log.db"
+    db_path = Path(__file__).parent.parent.parent.parent / "07-memory/02-state/event_log.db"
 
     logger.info(f"🔍 IntentPredictor Diagnostics")
     logger.info(f"================================")

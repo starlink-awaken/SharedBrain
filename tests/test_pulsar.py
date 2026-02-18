@@ -82,7 +82,7 @@ class TestNeuralPulsarDaemon:
 
     def test_path_resolution(self, pulsar):
         """Test path resolution in pulsar."""
-        resolved = pulsar._resolve_path("07-memory/04-state/event_log.db")
+        resolved = pulsar._resolve_path("07-memory/02-state/event_log.db")
         assert "event_log.db" in resolved
         assert not resolved.startswith("~/")
         print(f"✅ Path resolved: {resolved[:50]}...")
@@ -178,7 +178,7 @@ class TestPulsarPathOperations:
 
     def test_resolve_relative_path(self, pulsar):
         """测试相对路径解析。"""
-        relative = "07-memory/04-state/events.db"
+        relative = "07-memory/02-state/events.db"
         resolved = pulsar._resolve_path(relative)
 
         assert Path(resolved).is_absolute()

@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-07--open-issues-summary",
+  "name": "2026-01-07--open-issues-summary",
+  "version": "1.0.0",
+  "description": "Open Issues Summary - January 7, 2026",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-07--open-issues-summary.md",
+    "provides_capability": "external-skill"
+  }
+}

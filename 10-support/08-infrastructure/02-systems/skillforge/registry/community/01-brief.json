@@ -1,0 +1,11 @@
+{
+  "id": "01-brief",
+  "name": "01-brief",
+  "version": "1.0.0",
+  "description": "\u9636\u6bb51\uff1a\u9700\u6c42\u6f84\u6e05",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/image-assistant/stages/01-brief.md",
+    "provides_capability": "external-skill"
+  }
+}

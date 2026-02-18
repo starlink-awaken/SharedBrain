@@ -1,0 +1,11 @@
+{
+  "id": "delegate-to-agent",
+  "name": "delegate-to-agent",
+  "version": "1.0.0",
+  "description": "Delegate to Agent Tool",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Agent-Skills-for-Context-Engineering/examples/llm-as-judge-skills/tools/orchestration/delegate-to-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

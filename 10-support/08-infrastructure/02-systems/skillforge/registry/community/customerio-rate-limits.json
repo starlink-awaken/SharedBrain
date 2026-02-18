@@ -1,0 +1,11 @@
+{
+  "id": "customerio-rate-limits",
+  "name": "customerio-rate-limits",
+  "version": "1.0.0",
+  "description": "customerio-rate-limits",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/customerio/customerio-rate-limits.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -10,6 +10,13 @@ Layer: L3
 Constraint: REQUIRED
 Tags: '[Visual Prism, Agent Expression, AIGC, Aesthetic Design]'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Visual prism creative proposal ≝ { ... }
+```
+
+
 
 # Visual Prism: 3 个超越传统图表的 Agent 表达模式
 

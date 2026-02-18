@@ -6,16 +6,6 @@ Owner: '@Worker-Codex'
 Authority: 04-governance/03-protocols/rfc-protocol.md + /Users/xiamingxing/SharedBrain/.layermap.yaml
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-ID: RFC-20260216-LARM-01
-Title: LayerMap 对齐与治理修复提案
-Authors:
-- '@Worker-Codex'
-Reviewers:
-- '@Board'
-- '@GM'
-- '@Prime'
 ---
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
@@ -142,7 +132,7 @@ LARM_Proposal ≝ {
 1. `00~09` Markdown：Layer 不一致清零（允许显式豁免）。
 2. Frontmatter 缺失率降为 0（允许 `exceptions.ignored` 路径）。
 3. `governance_check.py` 新增规则通过。
-4. 发布一份复盘报告到 `09-output/01-reports/`。
+4. 发布一份复盘报告到 `09-output/01-09-output/01-reports/`。
 
 ## 10. 自审结论（提案者先审）
 

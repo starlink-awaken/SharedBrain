@@ -112,9 +112,9 @@ L2tol4audit ≝ { ... }
 | 文件 | 当前Layer | 应为 |
 |:---|:---|:---|
 | `07-memory/01-feedback/...` | L4 | L3 |
-| `07-memory/02-knowledge/...` | L4 | L3 |
-| `07-memory/03-learnings/...` | L3 | L3 (正确) |
-| `07-memory/04-state/...` | L4 | L3 |
+| `07-memory/05-knowledge/...` | L4 | L3 |
+| `07-memory/04-learnings/...` | L3 | L3 (正确) |
+| `07-memory/02-state/...` | L4 | L3 |
 
 ---
 

@@ -1,0 +1,11 @@
+{
+  "id": "remote-async-communication",
+  "name": "remote-async-communication",
+  "version": "1.0.0",
+  "description": "Remote and Async Communication",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/enterprise-communication/professional-communication/references/remote-async-communication.md",
+    "provides_capability": "external-skill"
+  }
+}

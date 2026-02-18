@@ -1,0 +1,11 @@
+{
+  "id": "server-components",
+  "name": "server-components",
+  "version": "1.0.0",
+  "description": "Server Components and Server Actions",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/react-dev/examples/server-components.md",
+    "provides_capability": "external-skill"
+  }
+}

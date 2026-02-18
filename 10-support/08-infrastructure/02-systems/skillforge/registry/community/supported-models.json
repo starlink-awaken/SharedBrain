@@ -1,0 +1,11 @@
+{
+  "id": "supported-models",
+  "name": "supported-models",
+  "version": "1.0.0",
+  "description": "Supported Models",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/model-architecture-litgpt/references/supported-models.md",
+    "provides_capability": "external-skill"
+  }
+}

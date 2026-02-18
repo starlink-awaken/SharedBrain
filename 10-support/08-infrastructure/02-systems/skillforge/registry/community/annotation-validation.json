@@ -1,0 +1,11 @@
+{
+  "id": "annotation-validation",
+  "name": "annotation-validation",
+  "version": "1.0.0",
+  "description": "LaminDB Annotation & Validation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/lamindb/references/annotation-validation.md",
+    "provides_capability": "external-skill"
+  }
+}

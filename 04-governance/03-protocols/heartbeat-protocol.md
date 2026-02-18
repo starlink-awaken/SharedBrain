@@ -6,9 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L2
-Constraint: STRICT
-Participants: '@Keeper, @Prime'
 ---
 
 ---

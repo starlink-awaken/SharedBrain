@@ -1,0 +1,11 @@
+{
+  "id": "common-indexing-issues",
+  "name": "common-indexing-issues",
+  "version": "1.0.0",
+  "description": "Common Indexing Issues",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-indexing-issues/references/common-indexing-issues.md",
+    "provides_capability": "external-skill"
+  }
+}

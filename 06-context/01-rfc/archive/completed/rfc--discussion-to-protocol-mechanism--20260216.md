@@ -1,17 +1,13 @@
 ---
+Type: 'RFC'
 Status: 'DRAFT'
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: '06-context/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: 'REQUIRED'
-Type: 'RFC'
-ID: 'RFC-20260216-DTPM-01'
-Parent: 'rfc--egmp-meta-protocol--20260216.md'
-Tags: ['discussion', 'synthesis', 'protocol', 'governance']
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -66,4 +62,3 @@ DTPM 属于 Evidence + Value 轴，是“讨论 → 协议”的收敛入口机�
 ## 元机制族引用
 
 - 元机制族引用：`06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
-

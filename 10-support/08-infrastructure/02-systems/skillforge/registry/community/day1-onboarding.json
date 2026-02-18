@@ -1,0 +1,11 @@
+{
+  "id": "day1_onboarding",
+  "name": "day1_onboarding",
+  "version": "1.0.0",
+  "description": "Day 1 Onboarding Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/qa-expert/references/day1_onboarding.md",
+    "provides_capability": "external-skill"
+  }
+}

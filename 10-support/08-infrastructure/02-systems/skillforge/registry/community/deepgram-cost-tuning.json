@@ -1,0 +1,11 @@
+{
+  "id": "deepgram-cost-tuning",
+  "name": "deepgram-cost-tuning",
+  "version": "1.0.0",
+  "description": "deepgram-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/deepgram/deepgram-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

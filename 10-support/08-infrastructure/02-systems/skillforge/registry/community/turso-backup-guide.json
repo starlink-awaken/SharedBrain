@@ -1,0 +1,11 @@
+{
+  "id": "turso-backup-guide",
+  "name": "TURSO-BACKUP-GUIDE",
+  "version": "1.0.0",
+  "description": "Turso Backup System - Quick Start Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/scripts/TURSO-BACKUP-GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "insights-template",
+  "name": "insights-template",
+  "version": "1.0.0",
+  "description": "{\u4e3b\u9898} \u6d1e\u5bdf\u8bb0\u5f55",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/thought-mining/templates/insights-template.md",
+    "provides_capability": "external-skill"
+  }
+}

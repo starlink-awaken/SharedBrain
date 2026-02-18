@@ -1,0 +1,11 @@
+{
+  "id": "cost-quality-optimization",
+  "name": "cost-quality-optimization",
+  "version": "1.0.0",
+  "description": "Cost-Quality Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-model-routing/references/cost-quality-optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

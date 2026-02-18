@@ -1,0 +1,11 @@
+{
+  "id": "ecg_cardiac",
+  "name": "ecg_cardiac",
+  "version": "1.0.0",
+  "description": "ECG and Cardiac Signal Processing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/neurokit2/references/ecg_cardiac.md",
+    "provides_capability": "external-skill"
+  }
+}

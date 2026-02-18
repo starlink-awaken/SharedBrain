@@ -9,6 +9,13 @@ Layer: L1
 Constraint: STRICT
 Type: VisionMissionDirection
 ---
+## 0. 形式化摘要 ≝
+
+```
+Vision mission direction ≝ { ... }
+```
+
+
 
 # 🌅 愿景、使命与方向 (Vision, Mission & Direction)
 

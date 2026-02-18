@@ -45,3 +45,9 @@ Constraint: REQUIRED
 
 1. P1：对齐 `hygiene-check.py` 与 `.layermap.yaml` 的 `ignored` 规则
 2. P2：active/archive/backups 分层断链治理与状态标准化
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(20260217-self-check-hardening-report) ⊢ History_Log
+```

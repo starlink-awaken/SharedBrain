@@ -1,0 +1,11 @@
+{
+  "id": "opentelemetry",
+  "name": "opentelemetry",
+  "version": "1.0.0",
+  "description": "OpenTelemetry Tracing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/monitoring-expert/references/opentelemetry.md",
+    "provides_capability": "external-skill"
+  }
+}

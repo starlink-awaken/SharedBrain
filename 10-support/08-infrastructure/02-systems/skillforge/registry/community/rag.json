@@ -1,0 +1,11 @@
+{
+  "id": "rag",
+  "name": "rag",
+  "version": "1.0.0",
+  "description": "LangChain RAG Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/agents-langchain/references/rag.md",
+    "provides_capability": "external-skill"
+  }
+}

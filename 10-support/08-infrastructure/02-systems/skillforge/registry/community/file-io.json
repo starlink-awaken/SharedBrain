@@ -1,0 +1,11 @@
+{
+  "id": "file_io",
+  "name": "file_io",
+  "version": "1.0.0",
+  "description": "File I/O and Data Formats",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pyopenms/references/file_io.md",
+    "provides_capability": "external-skill"
+  }
+}

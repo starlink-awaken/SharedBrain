@@ -6,15 +6,6 @@ Owner: '@Worker-Droid'
 Authority: 06-context/01-rfc/README.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-ID: RFC-20260216-PRE-EXEC-CHECK
-Related: ''
-Meta-Mechanisms: ''
-LTP-Check: PASSED
-LTP-Phases: ''
-Review: ''
-Next_Action: 'Complete acceptance checklist evidence and submit for REVIEW'
 ---
 
 # RFC: 操作前强制检查协议 (Pre-Execution Checklist Protocol)
@@ -400,7 +391,7 @@ PreExecutionChecklistProtocol : Protocol
 - [ ] 所有 Worker PROFILE 已更新
 - [ ] SOUL.md 操作速查表已更新
 - [ ] 至少 1 个 Worker 执行了完整检查流程
-- [ ] 复盘文档归档至 `07-memory/03-learnings/`
+- [ ] 复盘文档归档至 `07-memory/04-learnings/`
 
 ### 7.1 量化验收指标 (Codex Review v1.1)
 
@@ -465,8 +456,8 @@ PreExecutionChecklistProtocol : Protocol
 
 ### 10.1 相关文件
 
-- `07-memory/03-learnings/retro--droid-file-deletion-violation--20260216.md` — 删除文件违规复盘
-- `07-memory/03-learnings/retro--droid-deep-analysis-flow-violation--20260216.md` — 深度分析复盘
+- `07-memory/04-learnings/retro--droid-file-deletion-violation--20260216.md` — 删除文件违规复盘
+- `07-memory/04-learnings/retro--droid-deep-analysis-flow-violation--20260216.md` — 深度分析复盘
 - `06-context/01-rfc/active/rfc--file-deletion-safety-protocol-v1--20260216.md` — 文件删除安全协议
 - `06-context/01-rfc/active/rfc--layer-thinking-protocol-20260215.md` — LTP 协议
 - `04-governance/02-standards/system-layering.md` — 保护环定义

@@ -1,0 +1,11 @@
+{
+  "id": "marketplace-e2e-architecture",
+  "name": "MARKETPLACE-E2E-ARCHITECTURE",
+  "version": "1.0.0",
+  "description": "Marketplace E2E Test Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/tests/e2e/MARKETPLACE-E2E-ARCHITECTURE.md",
+    "provides_capability": "external-skill"
+  }
+}

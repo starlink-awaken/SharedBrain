@@ -1,0 +1,11 @@
+{
+  "id": "nih_specific_aims_template",
+  "name": "nih_specific_aims_template",
+  "version": "1.0.0",
+  "description": "NIH Specific Aims Page Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/research-grants/assets/nih_specific_aims_template.md",
+    "provides_capability": "external-skill"
+  }
+}

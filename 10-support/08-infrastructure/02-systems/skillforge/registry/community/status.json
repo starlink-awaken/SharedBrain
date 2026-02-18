@@ -1,0 +1,11 @@
+{
+  "id": "status",
+  "name": "status",
+  "version": "1.0.0",
+  "description": "Task Status Command",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/orchestration/status.md",
+    "provides_capability": "external-skill"
+  }
+}

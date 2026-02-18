@@ -6,14 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Abbreviation: TPA
-Author: '@Worker-Kiro'
-Date: '2026-02-12'
-Extends: GovernanceOps.md §2, SoulInterface.md §3/§10, C-Hive.md §2, DISPATCH.md
-Priority: P1 (High)
-Superseded By: RFC-INTEGRATION-EXECUTION
 ---
 
 ## 0. 形式化摘要 ≝

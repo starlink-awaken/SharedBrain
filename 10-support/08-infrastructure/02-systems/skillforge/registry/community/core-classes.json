@@ -1,0 +1,11 @@
+{
+  "id": "core_classes",
+  "name": "core_classes",
+  "version": "1.0.0",
+  "description": "Pymatgen Core Classes Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pymatgen/references/core_classes.md",
+    "provides_capability": "external-skill"
+  }
+}

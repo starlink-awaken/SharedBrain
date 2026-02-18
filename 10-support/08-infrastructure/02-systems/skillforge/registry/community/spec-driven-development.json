@@ -1,0 +1,11 @@
+{
+  "id": "spec-driven-development",
+  "name": "spec-driven-development",
+  "version": "1.0.0",
+  "description": "Reliable Engineering through Spec-Driven Development (SDD)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/guides/spec-driven-development.md",
+    "provides_capability": "external-skill"
+  }
+}

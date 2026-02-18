@@ -1,0 +1,11 @@
+{
+  "id": "setup-ci-cd-pipeline",
+  "name": "setup-ci-cd-pipeline",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/setup/setup-ci-cd-pipeline.md",
+    "provides_capability": "external-skill"
+  }
+}

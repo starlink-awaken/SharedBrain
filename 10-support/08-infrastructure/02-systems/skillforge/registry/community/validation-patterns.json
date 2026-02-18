@@ -1,0 +1,11 @@
+{
+  "id": "validation-patterns",
+  "name": "validation-patterns",
+  "version": "1.0.0",
+  "description": "Validation Patterns - Input Validation with Zod",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/backend-dev-guidelines/resources/validation-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

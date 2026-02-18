@@ -1,15 +1,21 @@
 ---
+Type: RFC
 Status: DRAFT
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: SOUL.md (L0) + Governance Protocol
 Created: '2026-02-17'
-Layer: L1
-Constraint: REQUIRED
-Type: RFC
-Priority: P1
-Deadline: 2026-02-24
+Updated: "2026-02-17"
+# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 ---
+
+## 0. 形式化摘要 ≝
+
+```
+Rfc  technical debt governance  20260217 ≝ { ... }
+```
+
+
 
 # RFC: 技术债务治理提案 (Technical Debt Governance)
 

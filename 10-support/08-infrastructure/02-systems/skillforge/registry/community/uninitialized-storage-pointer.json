@@ -1,0 +1,11 @@
+{
+  "id": "uninitialized-storage-pointer",
+  "name": "uninitialized-storage-pointer",
+  "version": "1.0.0",
+  "description": "Uninitialized Storage Pointer",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/uninitialized-storage-pointer.md",
+    "provides_capability": "external-skill"
+  }
+}

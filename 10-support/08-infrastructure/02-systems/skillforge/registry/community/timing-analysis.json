@@ -1,0 +1,11 @@
+{
+  "id": "timing-analysis",
+  "name": "timing-analysis",
+  "version": "1.0.0",
+  "description": "Timing Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/supabase-pack/skills/supabase-advanced-troubleshooting/references/timing-analysis.md",
+    "provides_capability": "external-skill"
+  }
+}

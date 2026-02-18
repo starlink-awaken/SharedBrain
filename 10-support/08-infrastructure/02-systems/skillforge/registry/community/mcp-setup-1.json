@@ -1,0 +1,11 @@
+{
+  "id": "mcp_setup",
+  "name": "MCP_SETUP",
+  "version": "1.0.0",
+  "description": "Complete MCP Setup Guide - MCP 2025 (v2.7.0)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/guides/MCP_SETUP.md",
+    "provides_capability": "external-skill"
+  }
+}

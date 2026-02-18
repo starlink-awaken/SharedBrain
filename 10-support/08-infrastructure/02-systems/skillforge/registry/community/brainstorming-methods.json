@@ -1,0 +1,11 @@
+{
+  "id": "brainstorming_methods",
+  "name": "brainstorming_methods",
+  "version": "1.0.0",
+  "description": "Advanced Brainstorming Methodologies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-brainstorming/references/brainstorming_methods.md",
+    "provides_capability": "external-skill"
+  }
+}

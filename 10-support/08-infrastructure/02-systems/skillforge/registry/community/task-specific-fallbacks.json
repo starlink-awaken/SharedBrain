@@ -1,0 +1,11 @@
+{
+  "id": "task-specific-fallbacks",
+  "name": "task-specific-fallbacks",
+  "version": "1.0.0",
+  "description": "Task-Specific Fallbacks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-fallback-config/references/task-specific-fallbacks.md",
+    "provides_capability": "external-skill"
+  }
+}

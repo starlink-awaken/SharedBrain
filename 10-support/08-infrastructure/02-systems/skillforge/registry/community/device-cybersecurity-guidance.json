@@ -1,0 +1,11 @@
+{
+  "id": "device_cybersecurity_guidance",
+  "name": "device_cybersecurity_guidance",
+  "version": "1.0.0",
+  "description": "Medical Device Cybersecurity Guidance",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/fda-consultant-specialist/references/device_cybersecurity_guidance.md",
+    "provides_capability": "external-skill"
+  }
+}

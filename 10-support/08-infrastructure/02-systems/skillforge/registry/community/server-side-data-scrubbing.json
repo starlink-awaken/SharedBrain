@@ -1,0 +1,11 @@
+{
+  "id": "server-side-data-scrubbing",
+  "name": "server-side-data-scrubbing",
+  "version": "1.0.0",
+  "description": "Server-Side Data Scrubbing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-data-handling/references/server-side-data-scrubbing.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "social_media",
+  "name": "social_media",
+  "version": "1.0.0",
+  "description": "Social Media Strategy",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/executing-marketing-campaigns/reference/social_media.md",
+    "provides_capability": "external-skill"
+  }
+}

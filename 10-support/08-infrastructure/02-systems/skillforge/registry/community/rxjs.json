@@ -1,0 +1,11 @@
+{
+  "id": "rxjs",
+  "name": "rxjs",
+  "version": "1.0.0",
+  "description": "RxJS Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/angular-architect/references/rxjs.md",
+    "provides_capability": "external-skill"
+  }
+}

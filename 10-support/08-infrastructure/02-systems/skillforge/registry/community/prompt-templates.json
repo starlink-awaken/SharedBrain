@@ -1,0 +1,11 @@
+{
+  "id": "prompt-templates",
+  "name": "prompt-templates",
+  "version": "1.0.0",
+  "description": "Prompt Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-custom-prompts/references/prompt-templates.md",
+    "provides_capability": "external-skill"
+  }
+}

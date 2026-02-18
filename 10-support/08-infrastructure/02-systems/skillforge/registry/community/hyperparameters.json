@@ -1,0 +1,11 @@
+{
+  "id": "hyperparameters",
+  "name": "hyperparameters",
+  "version": "1.0.0",
+  "description": "Hyperparameters",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/post-training-simpo/references/hyperparameters.md",
+    "provides_capability": "external-skill"
+  }
+}

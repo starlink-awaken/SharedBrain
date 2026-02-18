@@ -10,6 +10,13 @@ Layer: L2
 Constraint: REQUIRED
 Title: "USGS v2.0 — Unified Security & Governance Singularity (Immune & Law System)"
 ---
+## 0. 形式化摘要 ≝
+
+```
+Usgs specification ≝ { ... }
+```
+
+
 
 # USGS v2.0: Unified Security & Governance Singularity
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
@@ -75,8 +82,8 @@ ILS is modeled as three internal domains under one facade:
 | Governance S1-S5 | In-situ Governor checks + standards | `04-governance/02-standards/`, `08-infrastructure/02-systems/governance/` | `LAW.apply_governance()` |
 | Risk Control | `SystemHealthManager` | `08-infrastructure/02-systems/governance/health-manager.py` | `LAW.assess_risk()` |
 | Logging | `EventLogManager` | `08-infrastructure/02-systems/memory/event-log.py` | `WITNESS.log_event()` |
-| Event Sourcing | Event table + replay semantics | `07-memory/04-state/event_log.db` | `WITNESS.source_event()/replay_events()` |
-| Audit | SQLite + Git commit history | `07-memory/04-state/`, `.git/` | `WITNESS.audit_trail()` |
+| Event Sourcing | Event table + replay semantics | `07-memory/02-state/event_log.db` | `WITNESS.source_event()/replay_events()` |
+| Audit | SQLite + Git commit history | `07-memory/02-state/`, `.git/` | `WITNESS.audit_trail()` |
 | 3PC Sync | `HybridMemoryProcessor.process_pending()` | `08-infrastructure/02-systems/memory/processor.py` | `WITNESS.sync_3pc()` |
 | Security Posture | scattered checks + standards | `04-governance/02-standards/`, `08-infrastructure/03-core/` | `LAW.verify_security_posture()` |
 | Encryption/Decryption | fragmented / placeholder logic | multiple modules | `SHIELD.encrypt()/decrypt()` |

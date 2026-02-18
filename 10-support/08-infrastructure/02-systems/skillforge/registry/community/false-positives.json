@@ -1,0 +1,11 @@
+{
+  "id": "false_positives",
+  "name": "FALSE_POSITIVES",
+  "version": "1.0.0",
+  "description": "False Positives Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-validation-expert/FALSE_POSITIVES.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "basic-code-reviewer",
+  "name": "basic-code-reviewer",
+  "version": "1.0.0",
+  "description": "Example 1: Basic Code Reviewer (Easy)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/generated-prompts/basic-code-reviewer.md",
+    "provides_capability": "external-skill"
+  }
+}

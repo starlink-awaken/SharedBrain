@@ -1,14 +1,11 @@
 ---
+Type: RFC
 Status: REVIEW
 Version: 1.1
 Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Constraint: REQUIRED
-Type: RFC
-Priority: P0
 ---
 
 # RFC: 全面自检加固与修复包 (Self-Check Hardening Package)
@@ -72,7 +69,7 @@ acceptance ≝ (P0=0) ∧ (governance-check=pass) ∧ (entry-links=pass)
 
 ### 3.3 产出物
 
-1. 修复记录：`09-output/01-reports/20260217-self-check-hardening-report.md`
+1. 修复记录：`09-output/01-09-output/01-reports/20260217-self-check-hardening-report.md`
 2. 审计脚本对齐说明：`10-support/01-scripts/` 对应变更注记
 3. 公告：`08-infrastructure/01-hive/bulletin.md` 一条闭环通知
 

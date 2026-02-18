@@ -697,7 +697,7 @@ This audit employed:
 - SOUL.md, METAX.md, README.md
 - `02-heaven/03-constraint/meta-rules.md`
 - `04-governance/02-standards/soul-interface.md`
-- `07-memory/04-state/pre-genesis-state.md`
+- `07-memory/02-state/pre-genesis-state.md`
 
 **Implementation** (99 Python files):
 - 08-infrastructure/02-systems/governance/* (InterruptManager, EvolutionEngine, ReActLoop)
@@ -730,3 +730,9 @@ This audit employed:
 ---
 
 *This report represents an independent, evidence-based assessment of SharedBrain's Genesis Epoch 3 readiness. Findings are based on direct code inspection, runtime validation, and architectural review. All conclusions are supported by specific evidence and verifiable observations.*
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(20260216-genesis-audit-comprehensive) ⊢ History_Log
+```

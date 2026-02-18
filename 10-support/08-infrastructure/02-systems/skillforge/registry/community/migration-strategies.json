@@ -1,0 +1,11 @@
+{
+  "id": "migration-strategies",
+  "name": "migration-strategies",
+  "version": "1.0.0",
+  "description": "Migration Strategies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/legacy-modernizer/references/migration-strategies.md",
+    "provides_capability": "external-skill"
+  }
+}

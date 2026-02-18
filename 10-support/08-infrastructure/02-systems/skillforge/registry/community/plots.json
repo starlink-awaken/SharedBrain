@@ -1,0 +1,11 @@
+{
+  "id": "plots",
+  "name": "plots",
+  "version": "1.0.0",
+  "description": "SHAP Visualization Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/shap/references/plots.md",
+    "provides_capability": "external-skill"
+  }
+}

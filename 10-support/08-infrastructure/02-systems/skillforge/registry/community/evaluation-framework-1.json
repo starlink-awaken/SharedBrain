@@ -1,0 +1,11 @@
+{
+  "id": "evaluation_framework",
+  "name": "evaluation_framework",
+  "version": "1.0.0",
+  "description": "ScholarEval Evaluation Framework",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scholar-evaluation/references/evaluation_framework.md",
+    "provides_capability": "external-skill"
+  }
+}

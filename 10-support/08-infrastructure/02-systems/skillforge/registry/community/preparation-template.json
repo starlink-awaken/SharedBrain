@@ -1,0 +1,11 @@
+{
+  "id": "preparation-template",
+  "name": "preparation-template",
+  "version": "1.0.0",
+  "description": "Difficult Conversation Preparation Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/enterprise-communication/difficult-workplace-conversations/references/preparation-template.md",
+    "provides_capability": "external-skill"
+  }
+}

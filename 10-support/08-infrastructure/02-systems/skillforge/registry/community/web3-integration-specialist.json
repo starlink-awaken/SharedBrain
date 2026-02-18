@@ -1,0 +1,11 @@
+{
+  "id": "web3-integration-specialist",
+  "name": "web3-integration-specialist",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/blockchain-web3/web3-integration-specialist.md",
+    "provides_capability": "external-skill"
+  }
+}

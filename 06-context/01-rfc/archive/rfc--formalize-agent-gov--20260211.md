@@ -6,15 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Amendment: '`Constitution/Amendment_03_AgentGovernance.md`'
-Author: '@Keeper (Project Committee Secretary)'
-Date: '2026-02-11'
-Directives: '1. Record: Log decisions'
-Governance: '- Act as Project Committee Secretary (RFC 主持、决策记录)'
-Purpose: 新 Agent 入门入口，Board 了解 Agent 身份的窗口
-RFC: 通过 RFC 流程审议
 ---
 
 ## 0. 形式化摘要 ≝

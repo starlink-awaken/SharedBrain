@@ -1,0 +1,11 @@
+{
+  "id": "touch-psychology",
+  "name": "touch-psychology",
+  "version": "1.0.0",
+  "description": "Touch Psychology Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/mobile-design/touch-psychology.md",
+    "provides_capability": "external-skill"
+  }
+}

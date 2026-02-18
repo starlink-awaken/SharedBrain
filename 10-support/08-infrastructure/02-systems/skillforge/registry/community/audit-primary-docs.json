@@ -1,0 +1,11 @@
+{
+  "id": "audit-primary-docs",
+  "name": "audit-primary-docs",
+  "version": "1.0.0",
+  "description": "Documentation Audit: Primary User-Facing Files",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/ideas/audit-primary-docs.md",
+    "provides_capability": "external-skill"
+  }
+}

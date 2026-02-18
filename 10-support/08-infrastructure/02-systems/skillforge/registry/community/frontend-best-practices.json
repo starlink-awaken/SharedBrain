@@ -1,0 +1,11 @@
+{
+  "id": "frontend_best_practices",
+  "name": "frontend_best_practices",
+  "version": "1.0.0",
+  "description": "Frontend Best Practices",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-frontend/references/frontend_best_practices.md",
+    "provides_capability": "external-skill"
+  }
+}

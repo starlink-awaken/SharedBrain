@@ -1,0 +1,11 @@
+{
+  "id": "salesforce-security-basics",
+  "name": "salesforce-security-basics",
+  "version": "1.0.0",
+  "description": "salesforce-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/salesforce/salesforce-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

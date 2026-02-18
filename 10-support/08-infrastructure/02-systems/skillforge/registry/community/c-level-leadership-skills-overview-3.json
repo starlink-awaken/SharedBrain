@@ -1,0 +1,11 @@
+{
+  "id": "c_level_leadership_skills_overview",
+  "name": "c_level_leadership_skills_overview",
+  "version": "1.0.0",
+  "description": "C-Level Leadership Skills Suite",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/c-level-advisor/c_level_leadership_skills_overview.md",
+    "provides_capability": "external-skill"
+  }
+}

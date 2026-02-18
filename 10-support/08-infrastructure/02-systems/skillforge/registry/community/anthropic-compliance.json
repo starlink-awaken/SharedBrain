@@ -1,0 +1,11 @@
+{
+  "id": "anthropic_compliance",
+  "name": "ANTHROPIC_COMPLIANCE",
+  "version": "1.0.0",
+  "description": "Anthropic Agent Skills Spec v1.0 Compliance Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/productivity/000-jeremy-content-consistency-validator/ANTHROPIC_COMPLIANCE.md",
+    "provides_capability": "external-skill"
+  }
+}

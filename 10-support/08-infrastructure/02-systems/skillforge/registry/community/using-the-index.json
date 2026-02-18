@@ -1,0 +1,11 @@
+{
+  "id": "using-the-index",
+  "name": "using-the-index",
+  "version": "1.0.0",
+  "description": "Using The Index",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-codebase-indexing/references/using-the-index.md",
+    "provides_capability": "external-skill"
+  }
+}

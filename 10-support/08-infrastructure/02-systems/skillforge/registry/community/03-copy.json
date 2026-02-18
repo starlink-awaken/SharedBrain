@@ -1,0 +1,11 @@
+{
+  "id": "03-copy",
+  "name": "03-copy",
+  "version": "1.0.0",
+  "description": "\u9636\u6bb53\uff1a\u6587\u6848\u5b9a\u7a3f\uff08Copy Spec\uff1a\u552f\u4e00\u771f\u503c\uff09",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/image-assistant/stages/03-copy.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "pubmed_search",
+  "name": "pubmed_search",
+  "version": "1.0.0",
+  "description": "PubMed Search Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/citation-management/references/pubmed_search.md",
+    "provides_capability": "external-skill"
+  }
+}

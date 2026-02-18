@@ -1,0 +1,11 @@
+{
+  "id": "optimize-gas",
+  "name": "optimize-gas",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/crypto/gas-fee-optimizer/commands/optimize-gas.md",
+    "provides_capability": "external-skill"
+  }
+}

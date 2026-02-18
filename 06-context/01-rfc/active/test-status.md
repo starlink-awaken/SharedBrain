@@ -1,7 +1,23 @@
+---
+Type: Knowledge
+Status: DRAFT
+Version: "1.0"
+Owner: '@Worker-Antigravity'
+Authority: 04-governance/INDEX.md
+Created: 2026-02-17
+---
+## 0. 形式化摘要 ≝
+
+```
+Test status ≝ { ... }
+```
+
+
+
 # 测试覆盖与状态报告
 
 **生成时间**: 2026-02-17
-**RFC**: RFC-20260217-TDG
+RFC: RFC-20260217-TDG
 
 ---
 

@@ -1,0 +1,11 @@
+{
+  "id": "speak-webhooks-events",
+  "name": "speak-webhooks-events",
+  "version": "1.0.0",
+  "description": "speak-webhooks-events",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/speak/speak-webhooks-events.md",
+    "provides_capability": "external-skill"
+  }
+}

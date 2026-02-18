@@ -1,0 +1,11 @@
+{
+  "id": "geo_reference",
+  "name": "geo_reference",
+  "version": "1.0.0",
+  "description": "GEO Database Reference Documentation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/geo-database/references/geo_reference.md",
+    "provides_capability": "external-skill"
+  }
+}

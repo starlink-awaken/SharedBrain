@@ -20,7 +20,7 @@ except ImportError:
 class HybridMemoryProcessor:
     def __init__(self, log_manager: EventLogManager):
         self.log_manager = log_manager
-        self.knowledge_base = "07-memory/02-knowledge/events"
+        self.knowledge_base = "07-memory/05-knowledge/events"
         self.crypt = crypt_engine() if crypt_engine else None
         os.makedirs(self.knowledge_base, exist_ok=True)
 

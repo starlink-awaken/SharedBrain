@@ -1,0 +1,11 @@
+{
+  "id": "batch-generation-from-file",
+  "name": "batch-generation-from-file",
+  "version": "1.0.0",
+  "description": "Batch Generation From File",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-ci-integration/references/batch-generation-from-file.md",
+    "provides_capability": "external-skill"
+  }
+}

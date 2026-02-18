@@ -1,0 +1,11 @@
+{
+  "id": "recommendation_strength_guide",
+  "name": "recommendation_strength_guide",
+  "version": "1.0.0",
+  "description": "Recommendation Strength Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-decision-support/assets/recommendation_strength_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

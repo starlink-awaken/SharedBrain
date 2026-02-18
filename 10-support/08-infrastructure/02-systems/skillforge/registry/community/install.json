@@ -1,0 +1,11 @@
+{
+  "id": "install",
+  "name": "INSTALL",
+  "version": "1.0.0",
+  "description": "Installation Guide - Codex CLI Bridge Skill",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/generated-skills/codex-cli-bridge/INSTALL.md",
+    "provides_capability": "external-skill"
+  }
+}

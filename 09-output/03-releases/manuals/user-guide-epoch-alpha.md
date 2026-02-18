@@ -1,14 +1,16 @@
 ---
-Type: Guide
+Type: Knowledge
 Status: ACTIVE
-Version: '1.0'
-Owner: '@Worker-Antigravity'
-Authority: 09-output/INDEX.md
-Created: '2026-02-16'
-Updated: '2026-02-16'
-Layer: L4
-Constraint: REQUIRED
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
 ---
+
+## 0. 形式化摘要 ≝
+
+```
+Document(user-guide-epoch-alpha) ⊢ Integrated
+```
 
 # SharedBrain Epoch Alpha: User Operations Manual
 
@@ -97,7 +99,7 @@ If the system behaves erratically or you need absolute control:
 1.  **Trigger Interrupt**:
     ```bash
     # Create an INT0 interrupt file
-    echo '{"level": 0, "action": "HALT"}' > 07-memory/04-state/interrupt_queue.json
+    echo '{"level": 0, "action": "HALT"}' > 07-memory/02-state/interrupt_queue.json
     ```
 2.  **Result**: The Neural Pulsar will detect this within <1s, suspend all operations, and await manual input.
 

@@ -1,0 +1,11 @@
+{
+  "id": "query-patterns",
+  "name": "query-patterns",
+  "version": "1.0.0",
+  "description": "Query Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/sql-pro/references/query-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

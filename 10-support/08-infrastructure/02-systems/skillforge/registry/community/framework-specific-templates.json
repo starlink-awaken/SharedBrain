@@ -1,0 +1,11 @@
+{
+  "id": "framework-specific-templates",
+  "name": "framework-specific-templates",
+  "version": "1.0.0",
+  "description": "Framework-Specific Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-rules-config/references/framework-specific-templates.md",
+    "provides_capability": "external-skill"
+  }
+}

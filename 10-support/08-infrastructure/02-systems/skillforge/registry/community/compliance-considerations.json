@@ -1,0 +1,11 @@
+{
+  "id": "compliance-considerations",
+  "name": "compliance-considerations",
+  "version": "1.0.0",
+  "description": "Compliance Considerations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-data-privacy/references/compliance-considerations.md",
+    "provides_capability": "external-skill"
+  }
+}

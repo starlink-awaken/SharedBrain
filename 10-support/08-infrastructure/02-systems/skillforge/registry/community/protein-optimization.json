@@ -1,0 +1,11 @@
+{
+  "id": "protein_optimization",
+  "name": "protein_optimization",
+  "version": "1.0.0",
+  "description": "Protein Sequence Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/adaptyv/reference/protein_optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

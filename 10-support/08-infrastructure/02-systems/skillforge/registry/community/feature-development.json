@@ -1,0 +1,11 @@
+{
+  "id": "feature-development",
+  "name": "feature-development",
+  "version": "1.0.0",
+  "description": "Feature Development with Quality Gates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/guides/feature-development.md",
+    "provides_capability": "external-skill"
+  }
+}

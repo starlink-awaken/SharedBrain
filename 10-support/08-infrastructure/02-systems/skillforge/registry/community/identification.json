@@ -1,0 +1,11 @@
+{
+  "id": "identification",
+  "name": "identification",
+  "version": "1.0.0",
+  "description": "Peptide and Protein Identification",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pyopenms/references/identification.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "update-dependencies",
+  "name": "update-dependencies",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/setup/update-dependencies.md",
+    "provides_capability": "external-skill"
+  }
+}

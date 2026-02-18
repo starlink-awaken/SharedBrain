@@ -1,0 +1,11 @@
+{
+  "id": "project-detection",
+  "name": "project-detection",
+  "version": "1.0.0",
+  "description": "Project Type Detection",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/business-marketing/app-builder/project-detection.md",
+    "provides_capability": "external-skill"
+  }
+}

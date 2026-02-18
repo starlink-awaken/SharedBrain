@@ -1,0 +1,11 @@
+{
+  "id": "docker-security-scan",
+  "name": "docker-security-scan",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/packages/security-pro-pack/plugins/04-infrastructure-security/commands/docker-security-scan.md",
+    "provides_capability": "external-skill"
+  }
+}

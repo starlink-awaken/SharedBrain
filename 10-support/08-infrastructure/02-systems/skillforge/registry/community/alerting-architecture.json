@@ -1,0 +1,11 @@
+{
+  "id": "alerting-architecture",
+  "name": "alerting-architecture",
+  "version": "1.0.0",
+  "description": "Alerting Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-reference-architecture/references/alerting-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

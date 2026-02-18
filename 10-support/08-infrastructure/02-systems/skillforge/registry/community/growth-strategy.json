@@ -1,0 +1,11 @@
+{
+  "id": "growth_strategy",
+  "name": "GROWTH_STRATEGY",
+  "version": "1.0.0",
+  "description": "Growth Strategy: Skills & Agents Enhancement",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/documentation/GROWTH_STRATEGY.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "update-locations",
+  "name": "update-locations",
+  "version": "1.0.0",
+  "description": "Update Locations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/examples/jeremy-plugin-tool/skills/version-bumper/references/update-locations.md",
+    "provides_capability": "external-skill"
+  }
+}

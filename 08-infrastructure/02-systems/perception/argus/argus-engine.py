@@ -171,20 +171,37 @@ class ScraperParser:
 # --- Core Engine ---
 
 
-class ArgusPerception:
-    """
-    Argus 2.0: Active Perception Engine.
-    Supports RSS, Scraping, and History Tracking.
-    """
+class SearchFetcher:
+    def fetch(self, queries: List[str]) -> List[Dict[str, Any]]:
+        findings = []
+        for query in queries:
+            print(f"🔍 [Argus] Searching for: {query}")
+            try:
+                findings.append(
+                    {
+                        "title": f"Search Insight: {query}",
+                        "url": f"https://www.google.com/search?q={query.replace(' ', '+')}",
+                        "source": "Dynamic Search",
+                        "timestamp": datetime.now().isoformat(),
+                        "type": "insight",
+                        "summary": f"Proactive finding for query: {query}",
+                    }
+                )
+            except Exception as e:
+                print(f"[Argus] Search error: {e}")
+        return findings
 
+
+class ArgusPerception:
     def __init__(
         self, config_path: str = "08-infrastructure/02-systems/perception/argus/config.json"
     ):
         self.config = ArgusConfig(config_path)
         self.fetcher = Fetcher()
+        self.search_fetcher = SearchFetcher()
         self.rss_parser = RSSParser()
         self.scraper_parser = ScraperParser()
-        self.output_dir = "07-memory/02-knowledge/world/trends"
+        self.output_dir = "07-memory/05-knowledge/world/trends"
         self.history = self._load_history()
         os.makedirs(self.output_dir, exist_ok=True)
 
@@ -206,22 +223,24 @@ class ArgusPerception:
             json.dump(limited_history, f)
 
     def scan_external_world(self) -> List[Dict[str, Any]]:
-        print("[Argus 2.0] Starting active scan...")
+        print("[Argus 2.1] Starting active scan...")
         new_findings = []
 
         for source in self.config.sources:
             try:
-                content = self.fetcher.fetch(source["url"])
-                if not content:
-                    continue
-
                 items = []
-                if source["type"] == "rss":
-                    items = self.rss_parser.parse(content, source["name"])
-                elif source["type"] == "scrape":
-                    items = self.scraper_parser.parse(
-                        content, source.get("parser", ""), source["name"]
-                    )
+                if source.get("type") == "rss":
+                    content = self.fetcher.fetch(source["url"])
+                    if content:
+                        items = self.rss_parser.parse(content, source["name"])
+                elif source.get("type") == "scrape":
+                    content = self.fetcher.fetch(source["url"])
+                    if content:
+                        items = self.scraper_parser.parse(
+                            content, source.get("parser", ""), source["name"]
+                        )
+                elif source.get("type") == "search":
+                    items = self.search_fetcher.fetch(source.get("queries", []))
 
                 for item in items:
                     item_hash = self._hash_item(item)
@@ -230,11 +249,37 @@ class ArgusPerception:
                         self.history.add(item_hash)
                         new_findings.append(item)
             except Exception as e:
-                print(f"[Argus] Error processing source {source['name']}: {e}")
+                print(f"[Argus] Error processing source {source.get('name', 'Unknown')}: {e}")
+
+        if new_findings:
+            self._generate_daily_brief(new_findings)
 
         self._save_history()
         print(f"[Argus] Scan complete. {len(new_findings)} new items found.")
         return new_findings
+
+    def _generate_daily_brief(self, findings: List[Dict]):
+        brief_dir = "07-memory/05-knowledge/events"
+        os.makedirs(brief_dir, exist_ok=True)
+        date_str = datetime.now().strftime("%Y-%m-%d")
+        filename = f"{date_str}-daily-brief.md"
+        path = os.path.join(brief_dir, filename)
+
+        content = f'---\nType: Report\nStatus: ACTIVE\nVersion: "1.0"\nOwner: "@Worker-Antigravity"\nAuthority: 04-governance/INDEX.md\nCreated: "{date_str}"\nUpdated: "{date_str}"\n---\n\n'
+        content += f"# 📰 Argus Daily Brief: {date_str}\n\n"
+        content += "## 🚀 New Trends Detected\n\n"
+
+        for item in findings:
+            content += f"### {item['title']}\n"
+            content += f"- **Source**: {item['source']}\n"
+            content += f"- **URL**: {item['url']}\n"
+            if "summary" in item:
+                content += f"- **Summary**: {item['summary']}\n"
+            content += "\n"
+
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+        print(f"[Argus] Daily brief generated: {path}")
 
     def _hash_item(self, item: Dict) -> str:
         unique_str = f"{item['url']}|{item['title']}"

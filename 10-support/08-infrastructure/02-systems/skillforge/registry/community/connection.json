@@ -1,0 +1,11 @@
+{
+  "id": "connection",
+  "name": "connection",
+  "version": "1.0.0",
+  "description": "Connection & Session Management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/omero-integration/references/connection.md",
+    "provides_capability": "external-skill"
+  }
+}

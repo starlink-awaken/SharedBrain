@@ -9,8 +9,8 @@ from datetime import datetime
 class SystemHealthManager:
     def __init__(self, context_limit: float = 0.90):
         self.context_limit = context_limit
-        self.db_path = "07-memory/04-state/event_log.db"
-        self.archive_dir = "07-memory/05-archive"
+        self.db_path = "07-memory/02-state/event_log.db"
+        self.archive_dir = "07-memory/06-archive"
         os.makedirs(self.archive_dir, exist_ok=True)
 
     def get_degradation_level(self, current_load: float) -> int:
@@ -74,7 +74,7 @@ class SystemHealthManager:
     def _compress_context(self) -> bool:
         """Compress context by removing low-relevance entries."""
         try:
-            knowledge_base = "07-memory/02-knowledge/events"
+            knowledge_base = "07-memory/05-knowledge/events"
             if not os.path.exists(knowledge_base):
                 return True
             
@@ -140,7 +140,7 @@ class SystemHealthManager:
                 "status": "completed"
             }
             
-            checkpoint_dir = "07-memory/04-state/checkpoints"
+            checkpoint_dir = "07-memory/02-state/checkpoints"
             os.makedirs(checkpoint_dir, exist_ok=True)
             
             checkpoint_file = os.path.join(
@@ -171,7 +171,7 @@ class SystemHealthManager:
                 ]
             }
             
-            admin_log = "07-memory/04-state/admin_log.json"
+            admin_log = "07-memory/02-state/admin_log.json"
             logs = []
             if os.path.exists(admin_log):
                 with open(admin_log, 'r', encoding='utf-8') as f:

@@ -1,0 +1,11 @@
+{
+  "id": "blog_writing_guide",
+  "name": "BLOG_WRITING_GUIDE",
+  "version": "1.0.0",
+  "description": "Blog Writing Guide - Claude Code Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/docs_to_claude/BLOG_WRITING_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

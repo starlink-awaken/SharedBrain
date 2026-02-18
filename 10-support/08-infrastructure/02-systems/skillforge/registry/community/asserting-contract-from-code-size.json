@@ -1,0 +1,11 @@
+{
+  "id": "asserting-contract-from-code-size",
+  "name": "asserting-contract-from-code-size",
+  "version": "1.0.0",
+  "description": "Asserting Contract from Code Size",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/asserting-contract-from-code-size.md",
+    "provides_capability": "external-skill"
+  }
+}

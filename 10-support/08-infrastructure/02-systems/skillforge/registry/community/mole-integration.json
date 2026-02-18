@@ -1,0 +1,11 @@
+{
+  "id": "mole_integration",
+  "name": "mole_integration",
+  "version": "1.0.0",
+  "description": "Mole Integration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/macos-cleaner/references/mole_integration.md",
+    "provides_capability": "external-skill"
+  }
+}

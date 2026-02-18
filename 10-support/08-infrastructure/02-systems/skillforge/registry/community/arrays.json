@@ -1,0 +1,11 @@
+{
+  "id": "arrays",
+  "name": "arrays",
+  "version": "1.0.0",
+  "description": "Dask Arrays",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/dask/references/arrays.md",
+    "provides_capability": "external-skill"
+  }
+}

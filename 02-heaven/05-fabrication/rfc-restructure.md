@@ -6,9 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 02-heaven/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L0
-Constraint: SEALED
-Author: '@Worker-Antigravity'
 ---
 
 ## 0. 形式化摘要 ≝

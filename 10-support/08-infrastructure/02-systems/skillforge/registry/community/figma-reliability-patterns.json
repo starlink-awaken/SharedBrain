@@ -1,0 +1,11 @@
+{
+  "id": "figma-reliability-patterns",
+  "name": "figma-reliability-patterns",
+  "version": "1.0.0",
+  "description": "figma-reliability-patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/figma/figma-reliability-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

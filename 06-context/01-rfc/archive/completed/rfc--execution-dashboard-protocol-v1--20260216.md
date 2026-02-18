@@ -6,12 +6,6 @@ Owner: '@Worker-Droid'
 Authority: 06-context/01-rfc/README.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-ID: RFC-20260216-EXEC-DASHBOARD
-Related: ''
-Meta-Mechanisms: ''
-LTP-Check: PASSED (简化版)
 ---
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md

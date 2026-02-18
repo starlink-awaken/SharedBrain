@@ -1,0 +1,11 @@
+{
+  "id": "test_summary",
+  "name": "TEST_SUMMARY",
+  "version": "1.0.0",
+  "description": "Test Suite Implementation Summary",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/skill-enhancers/web-to-github-issue/TEST_SUMMARY.md",
+    "provides_capability": "external-skill"
+  }
+}

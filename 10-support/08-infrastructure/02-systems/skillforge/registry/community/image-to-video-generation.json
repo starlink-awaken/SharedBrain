@@ -1,0 +1,11 @@
+{
+  "id": "image-to-video-generation",
+  "name": "image-to-video-generation",
+  "version": "1.0.0",
+  "description": "Image-To-Video Generation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-image-to-video/references/image-to-video-generation.md",
+    "provides_capability": "external-skill"
+  }
+}

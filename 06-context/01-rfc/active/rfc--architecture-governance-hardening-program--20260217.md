@@ -1,15 +1,11 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 1.4
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Constraint: REQUIRED
-Type: RFC
-Priority: P0
-Requires: RFC-20260217-005
 ---
 
 ## 3.7 Matrix 融合与依赖声明
@@ -117,9 +113,9 @@ OpsConsistency ≝ governance_pass ∧ link_pass ∧ hygiene_high_signal=0
 
 ## 8. 交付物
 
-1. `09-output/01-reports/20260217-architecture-governance-hardening-report.md`
-2. `09-output/01-reports/20260217-ssot-coverage-report.md`
-3. `09-output/01-reports/20260217-rfc-state-convergence-report.md`
+1. `09-output/01-09-output/01-reports/20260217-architecture-governance-hardening-report.md`
+2. `09-output/01-09-output/01-reports/20260217-ssot-coverage-report.md`
+3. `09-output/01-09-output/01-reports/20260217-rfc-state-convergence-report.md`
 4. `08-infrastructure/01-hive/bulletin.md` 公告
 
 ## 9. 审查日志

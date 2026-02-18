@@ -1,0 +1,11 @@
+{
+  "id": "ontologies",
+  "name": "ontologies",
+  "version": "1.0.0",
+  "description": "LaminDB Ontology Management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/lamindb/references/ontologies.md",
+    "provides_capability": "external-skill"
+  }
+}

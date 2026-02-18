@@ -1,0 +1,11 @@
+{
+  "id": "cosmic_data_reference",
+  "name": "cosmic_data_reference",
+  "version": "1.0.0",
+  "description": "COSMIC Database Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/cosmic-database/references/cosmic_data_reference.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -59,7 +59,7 @@ def main():
                     report[rel_path] = issues
 
     # Output Report
-    with open(os.path.join(ROOT_DIR, "09-output/01-reports/20260216-audit-report.md"), "w") as f:
+    with open(os.path.join(ROOT_DIR, "09-output/01-09-output/01-reports/20260216-audit-report.md"), "w") as f:
         f.write("# System Audit Report (Pre-Evolution)\n\n")
         f.write(f"**Date**: 2026-02-16\n")
         f.write(f"**Total Issues**: {len(report)}\n\n")

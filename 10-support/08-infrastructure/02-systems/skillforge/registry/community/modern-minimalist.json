@@ -1,0 +1,11 @@
+{
+  "id": "modern-minimalist",
+  "name": "modern-minimalist",
+  "version": "1.0.0",
+  "description": "Modern Minimalist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/theme-factory/themes/modern-minimalist.md",
+    "provides_capability": "external-skill"
+  }
+}

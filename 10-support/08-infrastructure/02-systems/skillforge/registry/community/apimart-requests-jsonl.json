@@ -1,0 +1,11 @@
+{
+  "id": "apimart-requests-jsonl",
+  "name": "apimart-requests-jsonl",
+  "version": "1.0.0",
+  "description": "\u6279\u91cf\u8bf7\u6c42\u5305\uff08JSONL\uff09\u6a21\u677f",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/image-assistant/templates/apimart-requests-jsonl.md",
+    "provides_capability": "external-skill"
+  }
+}

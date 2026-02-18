@@ -1,0 +1,11 @@
+{
+  "id": "mobjects",
+  "name": "mobjects",
+  "version": "1.0.0",
+  "description": "Mobjects in Manim",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/video/manim/references/mobjects.md",
+    "provides_capability": "external-skill"
+  }
+}

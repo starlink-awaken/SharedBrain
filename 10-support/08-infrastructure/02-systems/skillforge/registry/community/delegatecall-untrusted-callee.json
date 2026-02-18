@@ -1,0 +1,11 @@
+{
+  "id": "delegatecall-untrusted-callee",
+  "name": "delegatecall-untrusted-callee",
+  "version": "1.0.0",
+  "description": "Delegatecall to Untrusted Callee",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/delegatecall-untrusted-callee.md",
+    "provides_capability": "external-skill"
+  }
+}

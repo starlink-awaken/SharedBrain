@@ -1,0 +1,11 @@
+{
+  "id": "notion-known-pitfalls",
+  "name": "notion-known-pitfalls",
+  "version": "1.0.0",
+  "description": "notion-known-pitfalls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/notion/notion-known-pitfalls.md",
+    "provides_capability": "external-skill"
+  }
+}

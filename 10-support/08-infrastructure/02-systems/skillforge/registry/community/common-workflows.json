@@ -1,0 +1,11 @@
+{
+  "id": "common-workflows",
+  "name": "common-workflows",
+  "version": "1.0.0",
+  "description": "Common Workflows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/atlassian-mcp/references/common-workflows.md",
+    "provides_capability": "external-skill"
+  }
+}

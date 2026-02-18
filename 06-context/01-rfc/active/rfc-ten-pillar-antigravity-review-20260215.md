@@ -6,12 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L2
-Constraint: STRICT
-RFC: '[rfc-ten-pillar-placement-20260215.md](./rfc-ten-pillar-placement-20260215.md)'
-Reviewer: '@Worker-Antigravity'
-Date: '2026-02-15'
-Verdict: '**APPROVE_WITH_MANDATORY_CONDITIONS**'
 ---
 
 ---

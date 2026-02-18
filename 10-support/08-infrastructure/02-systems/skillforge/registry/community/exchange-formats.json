@@ -1,0 +1,11 @@
+{
+  "id": "exchange_formats",
+  "name": "exchange_formats",
+  "version": "1.0.0",
+  "description": "Exchange CSV Format Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/crypto/crypto-tax-calculator/skills/calculating-crypto-taxes/references/exchange_formats.md",
+    "provides_capability": "external-skill"
+  }
+}

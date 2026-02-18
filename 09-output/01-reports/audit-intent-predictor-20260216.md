@@ -16,12 +16,11 @@ Layer: L4
 
 ## 📋 Executive Summary
 
-**Finding**: The `IntentPredictor` implementation is **PLACEHOLDER CODE**, not production-ready.
+Finding: The `IntentPredictor` implementation is **PLACEHOLDER CODE**, not production-ready.
 
 **Current State**: Lines 28-39 contain placeholder comments masquerading as functional logic. The "2026 Optimization: Multi-step trajectory" is a fiction—the code still implements a simple 1-step Markov chain.
 
-**Impact**: 
-- ❌ No semantic similarity matching (Intent Clusters undefined)
+Impact: - ❌ No semantic similarity matching (Intent Clusters undefined)
 - ❌ No trajectory prediction (multi-step look-ahead missing)
 - ❌ No cold-start handling (crashes on empty command history)
 - ❌ No integration with Synapse/Vector DB
@@ -48,7 +47,7 @@ Should predict not just the NEXT command, but a **sequence** of future intents:
 # Line 39: return predicted  # Returns ONE command, not trajectory
 ```
 
-**Gap**: 0% → Placeholder only, no trajectory logic.
+Gap: 0% → Placeholder only, no trajectory logic.
 
 ---
 
@@ -67,7 +66,7 @@ Should group semantically similar commands:
 - No semantic grouping, no keyword/vector similarity
 - Intent clusters are hardcoded strings, not semantic vectors
 
-**Gap**: Synapse integration = 0%. Using string equality only.
+Gap: Synapse integration = 0%. Using string equality only.
 
 ---
 
@@ -84,7 +83,7 @@ if len(commands) < 2:
     return None  # ← Fails silently, no fallback
 ```
 
-**Gap**: Returns `None` (silent failure). No fallback to:
+Gap: Returns `None` (silent failure). No fallback to:
 - Default intents
 - Most common commands overall
 - Semantic similarity ranking
@@ -251,11 +250,11 @@ We should:
 
 ## 6. VERDICT
 
-**Status**: 🔴 **CRITICAL - PLACEHOLDER CODE, NOT PRODUCTION**
+Status: 🔴 **CRITICAL - PLACEHOLDER CODE, NOT PRODUCTION**
 
-**Recommendation**: Implement hardened version immediately.
+Recommendation: Implement hardened version immediately.
 
-**Effort**: **Medium (2-3 hours)**
+Effort: **Medium (2-3 hours)**
 - Core logic: 80 lines (trajectory engine)
 - Cold-start handling: 40 lines
 - Tests: 60 lines
@@ -270,3 +269,9 @@ We should:
 ---
 
 **Next Action**: Proceed to Phase 1 implementation. See `intent_predictor_hardened.py` for complete solution.
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(audit-intent-predictor-20260216) ⊢ History_Log
+```

@@ -1,0 +1,11 @@
+{
+  "id": "perplexity-load-testing",
+  "name": "perplexity-load-testing",
+  "version": "1.0.0",
+  "description": "perplexity-load-testing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/perplexity/perplexity-load-testing.md",
+    "provides_capability": "external-skill"
+  }
+}

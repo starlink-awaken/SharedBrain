@@ -1,0 +1,11 @@
+{
+  "id": "platform-requirements",
+  "name": "platform-requirements",
+  "version": "1.0.0",
+  "description": "Platform Requirements Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/app-store-optimization/references/platform-requirements.md",
+    "provides_capability": "external-skill"
+  }
+}

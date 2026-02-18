@@ -1,0 +1,11 @@
+{
+  "id": "change-brief-template",
+  "name": "change-brief-template",
+  "version": "1.0.0",
+  "description": "Change Brief (\u9700\u6c42\u53d8\u66f4\u7b80\u62a5\u6a21\u677f)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/req-change-workflow/references/change-brief-template.md",
+    "provides_capability": "external-skill"
+  }
+}

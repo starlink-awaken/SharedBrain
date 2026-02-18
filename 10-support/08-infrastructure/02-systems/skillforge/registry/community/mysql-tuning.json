@@ -1,0 +1,11 @@
+{
+  "id": "mysql-tuning",
+  "name": "mysql-tuning",
+  "version": "1.0.0",
+  "description": "MySQL Tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/database-optimizer/references/mysql-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

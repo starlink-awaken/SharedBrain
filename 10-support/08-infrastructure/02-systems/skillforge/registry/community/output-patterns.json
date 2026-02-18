@@ -1,0 +1,11 @@
+{
+  "id": "output-patterns",
+  "name": "output-patterns",
+  "version": "1.0.0",
+  "description": "Output Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/skill-creation-guide/references/output-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

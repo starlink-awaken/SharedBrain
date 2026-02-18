@@ -1,0 +1,11 @@
+{
+  "id": "quality_metrics",
+  "name": "QUALITY_METRICS",
+  "version": "1.0.0",
+  "description": "Quality Metrics Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/neuropixels-analysis/QUALITY_METRICS.md",
+    "provides_capability": "external-skill"
+  }
+}

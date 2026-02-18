@@ -18,7 +18,7 @@ Layer: L4
 
 **Phase 2 (Hardened Implementation)** changed the `IntentPredictor.predict_next_intent()` return type from `Optional[str]` to `Prediction` dataclass. This guide documents the breaking change and migration path for API consumers.
 
-**Status**: ✅ All consumers have been updated and tested (Phase 4).
+Status: ✅ All consumers have been updated and tested (Phase 4).
 
 ---
 
@@ -259,11 +259,17 @@ All Synapse metrics are captured in the `Prediction` object for observability an
 
 ## References
 
-- **Implementation**: `08-infrastructure/02-systems/pao/intent_predictor.py` (Lines 1-100: Prediction dataclass)
-- **Tests**: `08-infrastructure/02-systems/pao/test_intent_predictor.py` (34 comprehensive tests)
+- Implementation: `08-infrastructure/02-systems/pao/intent_predictor.py` (Lines 1-100: Prediction dataclass)
+- Tests: `08-infrastructure/02-systems/pao/test_intent_predictor.py` (34 comprehensive tests)
 - **Synapse Protocol**: `06-context/01-rfc/active/rfc--synapse-v2--20260215.md`
-- **Audit Report**: `09-output/01-reports/audit--intent-predictor--20260216.md`
+- **Audit Report**: `09-output/01-09-output/01-reports/audit--intent-predictor--20260216.md`
 
 ---
 
 **Phase 4 Status**: ✅ **DOCUMENTATION COMPLETE**
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(migration-guide-intent-predictor-phase4) ⊢ History_Log
+```

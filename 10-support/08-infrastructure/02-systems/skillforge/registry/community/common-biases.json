@@ -1,0 +1,11 @@
+{
+  "id": "common_biases",
+  "name": "common_biases",
+  "version": "1.0.0",
+  "description": "Common Biases in Scientific Research",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-critical-thinking/references/common_biases.md",
+    "provides_capability": "external-skill"
+  }
+}

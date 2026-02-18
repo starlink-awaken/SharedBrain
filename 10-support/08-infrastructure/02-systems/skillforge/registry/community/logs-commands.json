@@ -1,0 +1,11 @@
+{
+  "id": "logs-commands",
+  "name": "logs-commands",
+  "version": "1.0.0",
+  "description": "Log Commands Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/datadog-cli/references/logs-commands.md",
+    "provides_capability": "external-skill"
+  }
+}

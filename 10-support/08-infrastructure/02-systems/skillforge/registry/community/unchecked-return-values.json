@@ -1,0 +1,11 @@
+{
+  "id": "unchecked-return-values",
+  "name": "unchecked-return-values",
+  "version": "1.0.0",
+  "description": "Unchecked Return Values",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/unchecked-return-values.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,21 +1,25 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L3
-Type: RFC
-Constraint: REQUIRED
-Priority: P1
-Integrates-With: Neural-Pulsar-Daemon
+# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 ---
+## 0. 形式化摘要 ≝
+
+```
+Rfc  perception system upgrade  20260217 ≝ { ... }
+```
+
+
 
 # RFC: 感知系统升级 (Perception System Upgrade - Argus 2.0)
 
-> **ID**: RFC-20260217-PERC
-> **Goal**: 将 Argus 引擎从 "单次脚本" 升级为 "持续监测服务"。
+> ID: RFC-20260217-PERC
+> Goal: 将 Argus 引擎从 "单次脚本" 升级为 "持续监测服务"。
 
 ## 1. 背景
 
@@ -27,7 +31,7 @@ Integrates-With: Neural-Pulsar-Daemon
 1.  **Source Manager**: 管理数据源配置 (config.json)。
 2.  **Fetcher Engine**: 多策略抓取 (Direct HTML, RSS, API)。
 3.  **Parser Pipeline**: 针对不同源的解析器 (GitHub Trending, ArXiv, TechCrunch etc.)。
-4.  **Ingestion Sink**: 将清洗后的数据存入 `07-memory/02-knowledge/world/`。
+4.  **Ingestion Sink**: 将清洗后的数据存入 `07-memory/05-knowledge/world/`。
 
 ### 2.2 新增能力
 - **RSS 支持**: 原生支持 RSS/Atom 订阅。

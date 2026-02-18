@@ -1,0 +1,11 @@
+{
+  "id": "search-agent",
+  "name": "search-agent",
+  "version": "1.0.0",
+  "description": "Conversation Search Agent",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/superpowers-skills/skills/collaboration/remembering-conversations/tool/prompts/search-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

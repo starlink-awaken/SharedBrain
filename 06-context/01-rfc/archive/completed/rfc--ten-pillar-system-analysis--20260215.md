@@ -1,17 +1,13 @@
 ---
+Type: "Report"
 Status: "ARCHIVED"
 Version: "1.0"
-Owner: "@Worker-Antigravity"
+Owner: '@Worker-Antigravity'
 Authority: "06-context/INDEX.md"
-Updated: "2026-02-15"
 Created: "2026-02-15"
-Layer: L3
-Constraint: "REQUIRED"
-Author: "@Worker-Antigravity"
-Type: "Report"
-Sponsor: "@Prime"
-Disposition: "Analysis artifact; excluded from RFC decision pipeline"
+Updated: "2026-02-15"
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -351,7 +347,7 @@ Related_RFC: "rfc--slug--YYYYMMDD.md (optional)"
 |:---|:---|:---|
 | ten_pillar_check.py | `10-support/01-scripts/ten_pillar_check.py` | 十柱验证自动化 |
 | rfc-template.md | `06-context/01-rfc/templates/rfc-template.md` | RFC 标准模板 |
-| system-metrics.md | `07-memory/02-knowledge/system-metrics.md` | 指标定义文档 |
+| system-metrics.md | `07-memory/05-knowledge/system-metrics.md` | 指标定义文档 |
 
 ---
 

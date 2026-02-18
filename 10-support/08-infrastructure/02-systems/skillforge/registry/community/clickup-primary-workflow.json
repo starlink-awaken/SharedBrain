@@ -1,0 +1,11 @@
+{
+  "id": "clickup-primary-workflow",
+  "name": "clickup-primary-workflow",
+  "version": "1.0.0",
+  "description": "clickup-primary-workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clickup/clickup-primary-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

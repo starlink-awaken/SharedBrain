@@ -105,7 +105,7 @@ GovernancePlan ≝ {
    优先级: P0-HIGH
    范围:
    - 06-context/01-rfc/active/**
-   - 07-memory/04-state/**
+   - 07-memory/02-state/**
    - 08-infrastructure/01-hive/**
    - 05-actors/03-workers/**
    - 05-actors/04-tasks/**
@@ -176,19 +176,19 @@ GovernancePlan ≝ {
 ```
 优化前:
 09-output/
-  ├── 01-reports/          # 各类报告混杂
+  ├── 01-09-output/01-reports/          # 各类报告混杂
   └── 02-archive/          # 归档混杂
 
 优化后:
 09-output/
-  ├── 01-reports/
+  ├── 01-09-output/01-reports/
   │   ├── analysis/        # 分析报告
   │   ├── audit/           # 审计报告
   │   ├── research/        # 研究报告
   │   └── retrospective/   # 复盘报告
   └── 02-archive/
       ├── rfc/             # RFC 归档
-      ├── reports/         # 报告归档
+      ├── 09-output/01-09-output/01-reports/         # 报告归档
       └── projects/        # 项目归档
 ```
 
@@ -245,7 +245,7 @@ GovernancePlan ≝ {
 2. 状态规则: Status = ARCHIVED 或 DEPRECATED
 3. 类型规则: 
    - 已完成的 RFC → 09-output/02-archive/rfc/
-   - 历史报告 → 09-output/02-archive/reports/YYYY/
+   - 历史报告 → 09-output/02-archive/09-output/01-reports/YYYY/
    - 已完成项目 → 09-output/02-archive/projects/
 ```
 
@@ -255,7 +255,7 @@ GovernancePlan ≝ {
    ```bash
    # 查找符合归档条件的文件
    - 06-context/01-rfc/active/ 中 Status=APPROVED 且 >3 个月
-   - 09-output/01-reports/ 中历史报告
+   - 09-output/01-09-output/01-reports/ 中历史报告
    - 06-context/02-projects/ 中已完成项目
    ```
 
@@ -331,7 +331,7 @@ GovernancePlan ≝ {
    ```bash
    # 10-support/01-scripts/periodic_audit.py
    - 每周运行一次全量检查
-   - 生成审计报告到 09-output/01-reports/audit/
+   - 生成审计报告到 09-output/01-09-output/01-reports/audit/
    - 发送通知到 Bulletin
    ```
 

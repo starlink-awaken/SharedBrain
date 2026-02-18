@@ -1,14 +1,12 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 1.1
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Type: RFC
-Constraint: REQUIRED
-Priority: P0
+# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 ---
 
 ## 0. 形式化摘要 ≝
@@ -26,14 +24,14 @@ Automation ≝ {output_governance.py}
 
 # RFC: 09-Output 目录深度治理与长期机制建设
 
-> **ID**: RFC-20260217-011
-> **Type**: Standard (标准制定)
-> **Status**: DRAFT
-> **Author**: @Worker-Claude
-> **Reviewer**: -
-> **Priority**: P0
-> **Layer**: L2
-> **Deadline**: 2026-02-24
+> ID: RFC-20260217-011
+> Type: Standard (标准制定)
+> Status: DRAFT
+> Author: @Worker-Claude
+> Reviewer: -
+> Priority: P0
+> Layer: L2
+> Deadline: 2026-02-24
 
 ---
 
@@ -97,7 +95,7 @@ Automation ≝ {output_governance.py}
 
 ```
 09-output/
-├── 01-reports/           # 审计报告、项目报告
+├── 01-09-output/01-reports/           # 审计报告、项目报告
 │   ├── active/          # 当前活跃报告
 │   ├── audit/           # 审计类报告
 │   ├── project/         # 项目类报告
@@ -126,8 +124,8 @@ Automation ≝ {output_governance.py}
 ┌─────────────────────────────────────────────────────────────────┐
 │ 源位置                      │ 目标位置                        │
 ├─────────────────────────────────────────────────────────────────┤
-│ 09-output/*.md (根目录)    │ 01-reports/active/              │
-│ 09-output/01-reports/feedback │ 01-reports/active/feedback    │
+│ 09-output/*.md (根目录)    │ 01-09-output/01-reports/active/              │
+│ 09-output/01-09-output/01-reports/feedback │ 01-09-output/01-reports/active/feedback    │
 │ 09-output/02-archive/L-*    │ 02-archives/by-year/           │
 │ 09-output/02-archive/backup_*│ 02-archives/backups/          │
 │ 09-output/02-archive/orphans │ 02-archives/superseded/       │
@@ -159,8 +157,8 @@ Automation ≝ {output_governance.py}
 | 状态 | 说明 | 存储位置 | 保留期限(可配置) |
 |:---|:---|:---|:---|
 | DRAFT | 草稿/编辑中 | 03-drafts/ | 直到PUBLISHED |
-| REVIEW | 审核中 | 01-reports/review/ | 7天(默认) |
-| PUBLISHED | 已发布/活跃 | 01-reports/active/ | 30天(默认) |
+| REVIEW | 审核中 | 01-09-output/01-reports/review/ | 7天(默认) |
+| PUBLISHED | 已发布/活跃 | 01-09-output/01-reports/active/ | 30天(默认) |
 | DEPRECATED | 已废弃 | 02-archives/superseded/ | 90天(默认) |
 | ARCHIVED | 已归档 | 02-archives/by-year/ | 永久 |
 
@@ -175,8 +173,8 @@ Automation ≝ {output_governance.py}
 ┌─────────────────────────────────────────────────────────────────┐
 │ 温度    │ 描述              │ 存储位置          │ 访问频率   │
 ├─────────┼───────────────────┼──────────────────┼────────────┤
-│ HOT     │ 活跃/近期(0-30天)  │ 01-reports/active│ 高频访问   │
-│ WARM    │ 近期待归档(31-90天)│ 01-reports/      │ 中频访问   │
+│ HOT     │ 活跃/近期(0-30天)  │ 01-09-output/01-reports/active│ 高频访问   │
+│ WARM    │ 近期待归档(31-90天)│ 01-09-output/01-reports/      │ 中频访问   │
 │ COLD    │ 历史归档(91-365天)│ 02-archives/     │ 低频访问   │
 │ FROZEN  │ 永久保留(>365天)  │ 02-archives/     │ 极少访问   │
 └─────────────────────────────────────────────────────────────────┘
@@ -267,7 +265,7 @@ RFC-007 整合:
 │           ▼                                                     │
 │  ┌─────────────────────────────────────────────────────────┐   │
 │  │  自动生成报告:                                           │   │
-│  │  1. 生成实施报告 → 01-reports/active/                   │   │
+│  │  1. 生成实施报告 → 01-09-output/01-reports/active/                   │   │
 │  │  2. 记录到索引                                           │   │
 │  │  3. 关联RFC元数据                                       │   │
 │  └─────────────────────────────────────────────────────────┘   │
@@ -295,7 +293,7 @@ RFC-007 整合:
 
 ```
 目录命名:
-├── 01-reports/     # 报告
+├── 01-09-output/01-reports/     # 报告
 ├── 02-archives/    # 归档
 ├── 03-releases/    # 发布
 └── 禁止: 03-drafts, 04-manuals, 05-visuals (与layermap不一致)
@@ -309,7 +307,7 @@ RFC-007 整合:
 │   ├── 2025/
 │   └── 2026/
 │
-├── 按类型索引 (01-reports/)
+├── 按类型索引 (01-09-output/01-reports/)
 │   ├── audit/
 │   ├── project/
 │   └── operational/

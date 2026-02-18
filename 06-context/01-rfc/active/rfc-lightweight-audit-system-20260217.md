@@ -1,13 +1,11 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 2.2
 Owner: '@Worker-Claude'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Type: RFC
-Constraint: REQUIRED
 ---
 
 ## 0. 形式化摘要 ≝

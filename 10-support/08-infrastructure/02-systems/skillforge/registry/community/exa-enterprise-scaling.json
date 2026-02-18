@@ -1,0 +1,11 @@
+{
+  "id": "exa-enterprise-scaling",
+  "name": "exa-enterprise-scaling",
+  "version": "1.0.0",
+  "description": "exa-enterprise-scaling",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/exa/exa-enterprise-scaling.md",
+    "provides_capability": "external-skill"
+  }
+}

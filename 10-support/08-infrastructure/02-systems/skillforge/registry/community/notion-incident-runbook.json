@@ -1,0 +1,11 @@
+{
+  "id": "notion-incident-runbook",
+  "name": "notion-incident-runbook",
+  "version": "1.0.0",
+  "description": "notion-incident-runbook",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/notion/notion-incident-runbook.md",
+    "provides_capability": "external-skill"
+  }
+}

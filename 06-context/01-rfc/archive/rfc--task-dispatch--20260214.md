@@ -6,12 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-NotificationManager: 统一通知管理
-Scheduler: 调度决策引擎
-Superseded By: RFC-INTEGRATION-EXECUTION
-TaskManager: 任务生命周期管理
 ---
 
 ## 0. 形式化摘要 ≝

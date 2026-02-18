@@ -1,0 +1,11 @@
+{
+  "id": "track-regression",
+  "name": "track-regression",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/testing/regression-test-tracker/commands/track-regression.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "materials_project_api",
+  "name": "materials_project_api",
+  "version": "1.0.0",
+  "description": "Materials Project API Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pymatgen/references/materials_project_api.md",
+    "provides_capability": "external-skill"
+  }
+}

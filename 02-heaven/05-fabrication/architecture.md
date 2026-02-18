@@ -2,7 +2,7 @@
 Type: Knowledge
 Status: DRAFT
 Version: '0.1'
-Owner: '@GM'
+Owner: '@GM-'
 Authority: 02-heaven/03-constraint/meta-rules.md
 Created: '2026-02-14'
 Updated: '2026-02-16'

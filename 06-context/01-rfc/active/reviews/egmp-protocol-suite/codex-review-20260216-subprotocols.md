@@ -6,12 +6,6 @@ Owner: '@Worker-Codex'
 Authority: 06-context/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Date: '2026-02-16'
-Reviewer: '@Worker-Codex'
-Target: pack--egmp-protocol-suite--20260216/subprotocols/*
-Verdict: APPROVED
 ---
 
 ## 0. 形式化摘要 ≝

@@ -1,0 +1,11 @@
+{
+  "id": "wanda",
+  "name": "wanda",
+  "version": "1.0.0",
+  "description": "Wanda: Pruning by Weights and Activations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/emerging-techniques-model-pruning/references/wanda.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "compliance-features",
+  "name": "compliance-features",
+  "version": "1.0.0",
+  "description": "Compliance Features",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-audit-logging/references/compliance-features.md",
+    "provides_capability": "external-skill"
+  }
+}

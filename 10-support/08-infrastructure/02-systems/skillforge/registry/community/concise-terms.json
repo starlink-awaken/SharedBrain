@@ -1,0 +1,11 @@
+{
+  "id": "concise_terms",
+  "name": "concise_terms",
+  "version": "1.0.0",
+  "description": "Concise Terms Dictionary",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/shared/concise_terms.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "detection_patterns",
+  "name": "detection_patterns",
+  "version": "1.0.0",
+  "description": "Secret Detection Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-761-secret-scanner/references/detection_patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

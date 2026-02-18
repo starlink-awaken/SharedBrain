@@ -1,0 +1,11 @@
+{
+  "id": "audit-event-types",
+  "name": "audit-event-types",
+  "version": "1.0.0",
+  "description": "Audit Event Types",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-audit-logging/references/audit-event-types.md",
+    "provides_capability": "external-skill"
+  }
+}

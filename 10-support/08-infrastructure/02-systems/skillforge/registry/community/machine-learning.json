@@ -1,0 +1,11 @@
+{
+  "id": "machine_learning",
+  "name": "machine_learning",
+  "version": "1.0.0",
+  "description": "Machine Learning Integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/vaex/references/machine_learning.md",
+    "provides_capability": "external-skill"
+  }
+}

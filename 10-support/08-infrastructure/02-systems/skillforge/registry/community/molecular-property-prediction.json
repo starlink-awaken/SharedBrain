@@ -1,0 +1,11 @@
+{
+  "id": "molecular_property_prediction",
+  "name": "molecular_property_prediction",
+  "version": "1.0.0",
+  "description": "Molecular Property Prediction",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/torchdrug/references/molecular_property_prediction.md",
+    "provides_capability": "external-skill"
+  }
+}

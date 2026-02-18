@@ -1,0 +1,11 @@
+{
+  "id": "condition-based-waiting",
+  "name": "condition-based-waiting",
+  "version": "1.0.0",
+  "description": "Condition-Based Waiting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/systematic-debugging/condition-based-waiting.md",
+    "provides_capability": "external-skill"
+  }
+}

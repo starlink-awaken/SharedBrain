@@ -1,0 +1,11 @@
+{
+  "id": "phase-04-merge-pr-657-cli-commands",
+  "name": "Phase-04-Merge-PR-657-CLI-Commands",
+  "version": "1.0.0",
+  "description": "Phase 04: Resolve Conflicts and Merge PR 657 - CLI Generate/Clean Commands",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/Initiation/Phase-04-Merge-PR-657-CLI-Commands.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "workflow_validation",
+  "name": "workflow_validation",
+  "version": "1.0.0",
+  "description": "Workflow Validation (Criteria 7-13)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-310-story-validator/references/workflow_validation.md",
+    "provides_capability": "external-skill"
+  }
+}

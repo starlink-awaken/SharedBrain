@@ -1,0 +1,11 @@
+{
+  "id": "migration-from-express",
+  "name": "migration-from-express",
+  "version": "1.0.0",
+  "description": "Express to NestJS Migration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/nestjs-expert/references/migration-from-express.md",
+    "provides_capability": "external-skill"
+  }
+}

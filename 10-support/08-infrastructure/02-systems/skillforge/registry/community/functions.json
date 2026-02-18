@@ -1,0 +1,11 @@
+{
+  "id": "functions",
+  "name": "functions",
+  "version": "1.0.0",
+  "description": "Modal Functions",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/modal/references/functions.md",
+    "provides_capability": "external-skill"
+  }
+}

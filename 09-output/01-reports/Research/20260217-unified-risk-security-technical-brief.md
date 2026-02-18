@@ -128,7 +128,7 @@ class ActionIntent:
     """What the agent wants to do, with full context."""
     actor: str               # "@Worker-Antigravity"
     action: str              # "write"
-    target: str              # "07-memory/02-knowledge/analysis.md"
+    target: str              # "07-memory/05-knowledge/analysis.md"
     purpose: str             # "Store security analysis findings"
     delegation_id: str       # Links to the delegation scope
     context: Dict[str, Any] = field(default_factory=dict)
@@ -1690,3 +1690,9 @@ _"In the Immune System of Systems, every action is judged, every byte is shielde
 ---
 
 **Status**: ACTIVE | **Next Review**: 2026-03-17 | **Owner**: @Worker-Antigravity
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(20260217-unified-risk-security-technical-brief) ⊢ History_Log
+```

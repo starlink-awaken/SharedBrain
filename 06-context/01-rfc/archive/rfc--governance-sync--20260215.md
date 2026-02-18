@@ -6,16 +6,6 @@ Owner: '@Worker-GLM'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Author: '@Worker-GLM'
-Sponsor: '@Prime'
-Superseded By: RFC-INTEGRATION-GOVERNANCE
-Tags:
-- governance
-- sync
-- ucf
-- protocol-t
 ---
 
 ## 0. 形式化摘要 ≝

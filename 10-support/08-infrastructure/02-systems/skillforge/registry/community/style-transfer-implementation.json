@@ -1,0 +1,11 @@
+{
+  "id": "style-transfer-implementation",
+  "name": "style-transfer-implementation",
+  "version": "1.0.0",
+  "description": "Style Transfer Implementation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-style-transfer/references/style-transfer-implementation.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -465,112 +465,112 @@
       "line": 233,
       "content": "",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 241,
       "content": "中自动生成的跟进任务。",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 355,
       "content": "/ Bulletin",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 566,
       "content": "已读取",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 690,
       "content": "(702行) + Bulletin (19+消息) + Infrastructure/ (34文件) + DELIVERY (8文档)",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 695,
       "content": "进度更新 (Phase 1 Week 1 完成, 29/31任务 94%)",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 714,
       "content": "/DELIVERY)",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 723,
       "content": "):",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 736,
       "content": ".md`                   | 29/31 (94%)          |",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 918,
       "content": "修正 (V1-1/V1-2 Owner 同步)     | ✅ 完成       |",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 1057,
       "content": "(`Agents/Implementation/Active/GLOBAL_TODO.md`)",
       "priority": "P1",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 1345,
       "content": "|",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 1346,
       "content": "|",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 1433,
       "content": "",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 1488,
       "content": "任务状态更新                    | ✅    |",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
       "line": 1516,
       "content": ")",
       "priority": "P2",
-      "file": "08-infrastructure/bulletin.md"
+      "file": "08-infrastructure/01-hive/bulletin.md"
     },
     {
       "type": "TODO",
@@ -2418,259 +2418,259 @@
       "line": 40,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/20260215-task-recovery-validation.md"
+      "file": "09-output/01-09-output/01-reports/20260215-task-recovery-validation.md"
     },
     {
       "type": "TODO",
       "line": 57,
       "content": "(任务发现)",
       "priority": "P2",
-      "file": "09-output/01-reports/20260215-task-recovery-validation.md"
+      "file": "09-output/01-09-output/01-reports/20260215-task-recovery-validation.md"
     },
     {
       "type": "TODO",
       "line": 77,
       "content": "中任务状态是\"进行中\"",
       "priority": "P2",
-      "file": "09-output/01-reports/20260215-task-recovery-validation.md"
+      "file": "09-output/01-09-output/01-reports/20260215-task-recovery-validation.md"
     },
     {
       "type": "TODO",
       "line": 100,
       "content": "备注列 |",
       "priority": "P2",
-      "file": "09-output/01-reports/20260215-task-recovery-validation.md"
+      "file": "09-output/01-09-output/01-reports/20260215-task-recovery-validation.md"
     },
     {
       "type": "TODO",
       "line": 136,
       "content": "检查分配给自己的任务",
       "priority": "P2",
-      "file": "09-output/01-reports/20260215-task-recovery-validation.md"
+      "file": "09-output/01-09-output/01-reports/20260215-task-recovery-validation.md"
     },
     {
       "type": "TODO",
       "line": 140,
       "content": "状态",
       "priority": "P2",
-      "file": "09-output/01-reports/20260215-task-recovery-validation.md"
+      "file": "09-output/01-09-output/01-reports/20260215-task-recovery-validation.md"
     },
     {
       "type": "TODO",
       "line": 179,
       "content": "V1-3 状态 | @Worker-Claude | ✅ |",
       "priority": "P2",
-      "file": "09-output/01-reports/20260215-task-recovery-validation.md"
+      "file": "09-output/01-09-output/01-reports/20260215-task-recovery-validation.md"
     },
     {
       "type": "TODO",
       "line": 58,
       "content": ".md` 的 Active RFC 列表与真实状态存在延迟（自动生成窗口问题）。",
       "priority": "P2",
-      "file": "09-output/01-reports/20260217-review-rfc-priority-queue.md"
+      "file": "09-output/01-09-output/01-reports/20260217-review-rfc-priority-queue.md"
     },
     {
       "type": "TODO",
       "line": 480,
       "content": ".md)",
       "priority": "P2",
-      "file": "09-output/01-reports/20260216-advanced-unification-synthesis.md"
+      "file": "09-output/01-09-output/01-reports/20260216-advanced-unification-synthesis.md"
     },
     {
       "type": "TODO",
       "line": 240,
       "content": ".md)",
       "priority": "P2",
-      "file": "09-output/01-reports/Archive/TOTAL_UNIFICATION_SYNTHESIS.md"
+      "file": "09-output/01-09-output/01-reports/Archive/TOTAL_UNIFICATION_SYNTHESIS.md"
     },
     {
       "type": "TODO",
       "line": 361,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 362,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 363,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 364,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 365,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 366,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 367,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 368,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 369,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 370,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 371,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 372,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 373,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 374,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 375,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 674,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 675,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 676,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 677,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 678,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 679,
       "content": "|",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/epoch-1-comprehensive-review-report-20260216.md"
     },
     {
       "type": "TODO",
       "line": 427,
       "content": "│",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
     },
     {
       "type": "TODO",
       "line": 428,
       "content": "│",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
     },
     {
       "type": "TODO",
       "line": 429,
       "content": "│",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
     },
     {
       "type": "TODO",
       "line": 430,
       "content": "│",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
     },
     {
       "type": "TODO",
       "line": 431,
       "content": "│",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
     },
     {
       "type": "TODO",
       "line": 432,
       "content": "│",
       "priority": "P2",
-      "file": "09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
+      "file": "09-output/01-09-output/01-reports/audit/documentation-integrity-audit-20260216.md"
     },
     {
       "type": "TODO",
@@ -2747,28 +2747,28 @@
       "line": 110,
       "content": ".md` + `DISPATCH.md` |",
       "priority": "P2",
-      "file": "07-memory/04-state/dashboard.md"
+      "file": "07-memory/02-state/dashboard.md"
     },
     {
       "type": "TODO",
       "line": 180,
       "content": ".md` | 引用 | §4 活跃任务从 GLOBAL_TODO 同步 |",
       "priority": "P2",
-      "file": "07-memory/04-state/system-state.md"
+      "file": "07-memory/02-state/system-state.md"
     },
     {
       "type": "TODO",
       "line": 37,
       "content": "推迟到下一 Phase。",
       "priority": "P2",
-      "file": "07-memory/03-learnings/phase0-a-retro-patterns.md"
+      "file": "07-memory/04-learnings/phase0-a-retro-patterns.md"
     },
     {
       "type": "TODO",
       "line": 98,
       "content": "）",
       "priority": "P2",
-      "file": "07-memory/03-learnings/retro-droid-file-deletion-violation-20260216.md"
+      "file": "07-memory/04-learnings/retro-droid-file-deletion-violation-20260216.md"
     },
     {
       "type": "TODO",
@@ -2796,91 +2796,91 @@
       "line": 978,
       "content": "+ 一行备注 |",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/personal/role-capabilities-report.md"
+      "file": "07-memory/05-knowledge/personal/role-capabilities-report.md"
     },
     {
       "type": "TODO",
       "line": 33,
       "content": ".md` (静态) | 缺乏自动化执行引擎 | **NeuroFlow (SOP as Code)** |",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/world/external-analysis-ai4se-20260216.md"
+      "file": "07-memory/05-knowledge/world/external-analysis-ai4se-20260216.md"
     },
     {
       "type": "TODO",
       "line": 72,
       "content": ".md |",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/world/sharedbrain-knowledge-system.md"
+      "file": "07-memory/05-knowledge/world/sharedbrain-knowledge-system.md"
     },
     {
       "type": "TODO",
       "line": 170,
       "content": "│",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/world/sharedbrain-knowledge-system.md"
+      "file": "07-memory/05-knowledge/world/sharedbrain-knowledge-system.md"
     },
     {
       "type": "TODO",
       "line": 277,
       "content": ".md |",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/world/sharedbrain-knowledge-system.md"
+      "file": "07-memory/05-knowledge/world/sharedbrain-knowledge-system.md"
     },
     {
       "type": "TODO",
       "line": 306,
       "content": "| ❌ 否 |",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/world/sharedbrain-knowledge-system.md"
+      "file": "07-memory/05-knowledge/world/sharedbrain-knowledge-system.md"
     },
     {
       "type": "TODO",
       "line": 324,
       "content": "任务",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/world/sharedbrain-knowledge-system.md"
+      "file": "07-memory/05-knowledge/world/sharedbrain-knowledge-system.md"
     },
     {
       "type": "TODO",
       "line": 357,
       "content": "检查)",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/world/sharedbrain-knowledge-system.md"
+      "file": "07-memory/05-knowledge/world/sharedbrain-knowledge-system.md"
     },
     {
       "type": "TODO",
       "line": 84,
       "content": "| P6 决策请求文件存在但无执行项清单 |",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/governance/governance-context-audit-20260216.md"
+      "file": "07-memory/05-knowledge/governance/governance-context-audit-20260216.md"
     },
     {
       "type": "TODO",
       "line": 60,
       "content": "检查)",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/governance/retro-issue-resolution-status.md"
+      "file": "07-memory/05-knowledge/governance/retro-issue-resolution-status.md"
     },
     {
       "type": "TODO",
       "line": 74,
       "content": "检查分配给自己的任务 (新增)",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/governance/retro-issue-resolution-status.md"
+      "file": "07-memory/05-knowledge/governance/retro-issue-resolution-status.md"
     },
     {
       "type": "TODO",
       "line": 124,
       "content": "状态实时同步",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/governance/retro-issue-resolution-status.md"
+      "file": "07-memory/05-knowledge/governance/retro-issue-resolution-status.md"
     },
     {
       "type": "TODO",
       "line": 130,
       "content": ".md",
       "priority": "P2",
-      "file": "07-memory/02-knowledge/governance/retro-issue-resolution-status.md"
+      "file": "07-memory/05-knowledge/governance/retro-issue-resolution-status.md"
     },
     {
       "type": "TODO",

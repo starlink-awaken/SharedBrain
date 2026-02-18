@@ -1,0 +1,11 @@
+{
+  "id": "validation-workflow",
+  "name": "validation-workflow",
+  "version": "1.0.0",
+  "description": "Validation Workflow for Unmixed Content",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/repomix-unmixer/references/validation-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

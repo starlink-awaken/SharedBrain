@@ -1,0 +1,11 @@
+{
+  "id": "evaluation-metrics",
+  "name": "evaluation-metrics",
+  "version": "1.0.0",
+  "description": "Evaluation Metrics for Survival Models",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scikit-survival/references/evaluation-metrics.md",
+    "provides_capability": "external-skill"
+  }
+}

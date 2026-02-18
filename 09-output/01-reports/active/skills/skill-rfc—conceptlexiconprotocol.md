@@ -1,13 +1,9 @@
 ---
 Type: Knowledge
-Status: DRAFT
-Version: '1.0'
-Owner: '@Worker-Antigravity'
-Authority: 09-output/INDEX.md
-Created: '2026-02-16'
-Updated: '2026-02-16'
-Layer: L4
-Constraint: REQUIRED
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
 ---
 
 # Skill_RFC—ConceptLexiconProtocol
@@ -24,3 +20,8 @@ Implements RFC-20260216-CLP-01: RFC — Concept Lexicon Protocol
 - 新概念引入
 - 术语歧义
 - 多协议引用冲突
+## 0. 形式化摘要 ≝
+
+```
+Archive(skill-rfc—conceptlexiconprotocol) ⊢ History_Log
+```

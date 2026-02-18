@@ -1,0 +1,11 @@
+{
+  "id": "02-elementary-rules-of-usage",
+  "name": "02-elementary-rules-of-usage",
+  "version": "1.0.0",
+  "description": "II. Elementary Rules Of Usage",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/enterprise-communication/writing-clearly-and-concisely/elements-of-style/02-elementary-rules-of-usage.md",
+    "provides_capability": "external-skill"
+  }
+}

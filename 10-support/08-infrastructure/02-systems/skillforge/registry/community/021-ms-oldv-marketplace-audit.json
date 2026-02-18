@@ -1,0 +1,11 @@
+{
+  "id": "021-ms-oldv-marketplace-audit",
+  "name": "021-MS-OLDV-marketplace-audit",
+  "version": "1.0.0",
+  "description": "Claude Code Plugins Marketplace - System Audit",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/021-MS-OLDV-marketplace-audit.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "cursor-hooks-reference",
+  "name": "cursor-hooks-reference",
+  "version": "1.0.0",
+  "description": "Hooks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/context/cursor-hooks-reference.md",
+    "provides_capability": "external-skill"
+  }
+}

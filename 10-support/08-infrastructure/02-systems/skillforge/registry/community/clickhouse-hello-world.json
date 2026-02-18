@@ -1,0 +1,11 @@
+{
+  "id": "clickhouse-hello-world",
+  "name": "clickhouse-hello-world",
+  "version": "1.0.0",
+  "description": "clickhouse-hello-world",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clickhouse/clickhouse-hello-world.md",
+    "provides_capability": "external-skill"
+  }
+}

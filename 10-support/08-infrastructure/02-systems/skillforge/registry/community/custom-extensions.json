@@ -1,0 +1,11 @@
+{
+  "id": "custom-extensions",
+  "name": "custom-extensions",
+  "version": "1.0.0",
+  "description": "Creating Custom Extensions",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/guides/custom-extensions.md",
+    "provides_capability": "external-skill"
+  }
+}

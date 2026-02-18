@@ -1,0 +1,11 @@
+{
+  "id": "persuasion-principles",
+  "name": "persuasion-principles",
+  "version": "1.0.0",
+  "description": "Persuasion Principles for Skill Design",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/writing-skills/persuasion-principles.md",
+    "provides_capability": "external-skill"
+  }
+}

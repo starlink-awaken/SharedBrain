@@ -1,0 +1,11 @@
+{
+  "id": "03-framework",
+  "name": "03-framework",
+  "version": "1.0.0",
+  "description": "\u9636\u6bb503\uff1a\u6846\u67b6\u8ba8\u8bba",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/writing-assistant/stages/03-framework.md",
+    "provides_capability": "external-skill"
+  }
+}

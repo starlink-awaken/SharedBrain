@@ -1,17 +1,13 @@
 ---
+Type: 'RFC'
 Status: 'DRAFT'
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: '06-context/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: 'REQUIRED'
-Type: 'RFC'
-ID: 'RFC-20260216-VDDP-01'
-Parent: 'rfc--egmp-meta-protocol--20260216.md'
-Tags: ['value', 'drift', 'meta']
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -56,4 +52,3 @@ VDDP 属于 Value + Authority 轴。
 ## 元机制族引用
 
 - 元机制族引用：`06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
-

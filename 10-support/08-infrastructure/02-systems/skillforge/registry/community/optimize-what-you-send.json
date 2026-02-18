@@ -1,0 +1,11 @@
+{
+  "id": "optimize-what-you-send",
+  "name": "optimize-what-you-send",
+  "version": "1.0.0",
+  "description": "Optimize What You Send",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-cost-tuning/references/optimize-what-you-send.md",
+    "provides_capability": "external-skill"
+  }
+}

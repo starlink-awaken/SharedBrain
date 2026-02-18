@@ -1,14 +1,11 @@
 ---
+Type: RFC
 Status: REVIEW
 Version: 1.1
 Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Constraint: REQUIRED
-Type: RFC
-Priority: P1
 ---
 
 # RFC: Self-Check Hardening P1/P2 执行提案
@@ -94,7 +91,7 @@ P0 已完成并通过：治理校验恢复、入口断链修复。当前残余�
 
 ## 6. 交付物
 
-1. 实施报告：`09-output/01-reports/20260217-self-check-hardening-p1-p2-report.md`
+1. 实施报告：`09-output/01-09-output/01-reports/20260217-self-check-hardening-p1-p2-report.md`
 2. 审计脚本修订记录
 3. 公告：`08-infrastructure/01-hive/bulletin.md`
 

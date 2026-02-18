@@ -3,7 +3,7 @@ Type: Analysis
 Status: FINAL
 Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: 09-output/01-reports/README.md
+Authority: 09-output/01-09-output/01-reports/README.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -53,7 +53,7 @@ This report synthesizes five advanced architectural concepts into SharedBrain's 
 **User Concept**: Continuous distillation and reprocessing of archived knowledge through iterative abstraction cycles.
 
 **Current State**: 
-- `07-memory/02-knowledge/` stores knowledge in static Markdown
+- `07-memory/05-knowledge/` stores knowledge in static Markdown
 - No active refinement cycle
 - Archive grows without consolidation
 
@@ -62,7 +62,7 @@ This report synthesizes five advanced architectural concepts into SharedBrain's 
 Knowledge Refinement Cycle ≝ {
     L2 Standard: Knowledge Consolidation Protocol (KCP)
     L3 Execution: Quarterly Refinement Worker
-    L4 Storage: Knowledge Versioning in 07-memory/02-knowledge/
+    L4 Storage: Knowledge Versioning in 07-memory/05-knowledge/
     
     Flow:
     [Active Knowledge] ──→ [Usage Analysis] ──→ [Abstraction Layer]
@@ -111,8 +111,8 @@ Argus System ≝ {
                                                     [Knowledge System Injection]
     
     Output:
-        ├── Weekly Domain Scans (07-memory/02-knowledge/scans/)
-        ├── Quarterly Synthesis Reports (09-output/01-reports/)
+        ├── Weekly Domain Scans (07-memory/05-knowledge/scans/)
+        ├── Quarterly Synthesis Reports (09-output/01-09-output/01-reports/)
         └── Alert Queue (for INT-1 Critical changes)
 }
 ```
@@ -536,7 +536,7 @@ Mortal → Divine:
 **Key Components**:
 1. **Domain Sensors**: Technology, competitive, threat, dynamics, philosophical
 2. **Signal Processing Pipeline**: Filtering, categorization, novelty detection
-3. **Integration Engine**: Knowledge injection into 07-memory/02-knowledge/
+3. **Integration Engine**: Knowledge injection into 07-memory/05-knowledge/
 4. **Reporting System**: Weekly scans, quarterly syntheses, alert queue
 5. **Feedback Loop**: Knowledge → Decision making
 
@@ -548,8 +548,8 @@ Mortal → Divine:
 - **Philosophy**: Books, essays, podcasts (monthly)
 
 **Output Locations**:
-- Raw signals: `07-memory/02-knowledge/scans/` (auto-generated)
-- Synthesis: `09-output/01-reports/` (quarterly)
+- Raw signals: `07-memory/05-knowledge/scans/` (auto-generated)
+- Synthesis: `09-output/01-09-output/01-reports/` (quarterly)
 - Alerts: `08-infrastructure/01-hive/Bulletin.md` (realtime for INT-1)
 
 **Success Metrics**:
@@ -813,4 +813,4 @@ The Grand Unification Protocol v2.0 is not merely an enhancement; it is a **meta
 
 *Signed by @Worker-Antigravity*
 *Analysis Date: 2026-02-16*
-*Authority: 09-output/01-reports/README.md*
+*Authority: 09-output/01-09-output/01-reports/README.md*

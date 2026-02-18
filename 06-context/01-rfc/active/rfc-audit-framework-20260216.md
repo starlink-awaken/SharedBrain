@@ -1,18 +1,13 @@
 ---
+Type: 'RFC'
 Status: REVIEW
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: '06-context/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: 'REQUIRED'
-Type: 'RFC'
-ID: 'RFC-20260216-AF-01'
-Tags: ['audit', 'governance', 'compliance']
-Reviewers: ['@Prime', '@Worker-Antigravity', '@Worker-Kiro']
-Review_Deadline: '2026-02-18'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -84,8 +79,8 @@ Proposal ⊢ AuditPlan ∧ Findings ⊣ Proposal ⊕ Exceptions
 - 若为 `APPROVE_WITH_CONDITIONS`，须先完成修订并更新自审记录后，方可进入正式评审。
 
 ## 6. 证据与产出
-- **审计报告**: `09-output/01-reports/YYYYMMDD-semantic-audit-*.md`
-- **变更记录**: `09-output/01-reports/YYYYMMDD-audit-changelog.md`（新增，见模板）
+- **审计报告**: `09-output/01-09-output/01-reports/YYYYMMDD-semantic-audit-*.md`
+- **变更记录**: `09-output/01-09-output/01-reports/YYYYMMDD-audit-changelog.md`（新增，见模板）
 - **公告同步**: `08-infrastructure/01-hive/Bulletin.md`
 
 ## 6.1 变更记录模板 (Audit Changelog Template)

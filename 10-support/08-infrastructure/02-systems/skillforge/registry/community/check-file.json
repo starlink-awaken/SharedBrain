@@ -1,0 +1,11 @@
+{
+  "id": "check-file",
+  "name": "check-file",
+  "version": "1.0.0",
+  "description": "File Analysis Tool",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/utilities/check-file.md",
+    "provides_capability": "external-skill"
+  }
+}

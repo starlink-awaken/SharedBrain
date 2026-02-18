@@ -1,0 +1,11 @@
+{
+  "id": "qa-tester",
+  "name": "qa-tester",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/agents/qa-tester.md",
+    "provides_capability": "external-skill"
+  }
+}

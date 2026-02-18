@@ -1,26 +1,31 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 1.1
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Constraint: REQUIRED
-Type: RFC
-Priority: P0
+# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 ---
+## 0. 形式化摘要 ≝
+
+```
+Rfc  system health recovery  20260217 ≝ { ... }
+```
+
+
 
 # RFC: 系统健康恢复综合治理方案 (System Health Recovery Program)
 
-> **ID**: RFC-20260217-SHR
+> ID: RFC-20260217-SHR
 
-> **Type**: Standard (标准制定) + Action (执行方案)
-> **Status**: REVIEW
-> **Author**: @Worker-Antigravity
-> **Priority**: P0 (SOUL.md S3 公理级偏离)
-> **Layer**: L2
-> **Deadline**: 2026-02-21
+> Type: Standard (标准制定) + Action (执行方案)
+> Status: REVIEW
+> Author: @Worker-Antigravity
+> Priority: P0 (SOUL.md S3 公理级偏离)
+> Layer: L2
+> Deadline: 2026-02-21
 
 ---
 
@@ -136,7 +141,7 @@ Rule-TTL:
 | A1 | system-state.md 时效 | ≤ 1 天 | 检查 `Last Updated` 字段 |
 | A2 | 活跃 RFC 总数 | ≤ 15 | `ls 06-context/01-rfc/active/*.md | wc -l` |
 | A3 | DRAFT 态 RFC 龄期 | 无 > 7 天 | 脚本扫描 Created 字段 |
-| A4 | Event Log 文件数 | = 1 | `ls 07-memory/04-state/event*` |
+| A4 | Event Log 文件数 | = 1 | `ls 07-memory/02-state/event*` |
 | A5 | Week 3 [T1] 启动 | 技术 Spec 已创建 | 文件存在性检查 |
 | A6 | 系统健康评分 | ≥ 85/100 | 下次 Neural Pulsar 执行 |
 

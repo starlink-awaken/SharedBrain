@@ -1,0 +1,11 @@
+{
+  "id": "git-workflow-standards",
+  "name": "git-workflow-standards",
+  "version": "1.0.0",
+  "description": "Git Workflow Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/standards/git/git-workflow-standards.md",
+    "provides_capability": "external-skill"
+  }
+}

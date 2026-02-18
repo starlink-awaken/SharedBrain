@@ -1,13 +1,12 @@
 ---
+Type: RFC
 Status: APPROVED
 Version: 1.2
 Owner: '@Worker-Claude'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Type: RFC
-Constraint: REQUIRED
+# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 ---
 
 ## 0. 形式化摘要 ≝
@@ -25,14 +24,14 @@ RoleSystem ⊆ 05-actors/
 
 # RFC: 角色治理体系 — 多层级权限模型与持续演进
 
-> **ID**: RFC-20260217-009
-> **Type**: Standard (标准制定)
-> **Status**: DRAFT
-> **Author**: @Worker-Claude
-> **Reviewer**: -
-> **Priority**: P0
-> **Layer**: L2
-> **Deadline**: 2026-02-24
+> ID: RFC-20260217-009
+> Type: Standard (标准制定)
+> Status: DRAFT
+> Author: @Worker-Claude
+> Reviewer: -
+> Priority: P0
+> Layer: L2
+> Deadline: 2026-02-24
 
 ---
 

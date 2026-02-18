@@ -12,7 +12,7 @@ from typing import List, Dict, Optional
 class MemoryShard:
     def __init__(self, name: str, root_dir: Path):
         self.name = name
-        self.path = root_dir / "07-memory/02-knowledge" / name.lower()
+        self.path = root_dir / "07-memory/05-knowledge" / name.lower()
         self._ensure_exists()
 
     def _ensure_exists(self):

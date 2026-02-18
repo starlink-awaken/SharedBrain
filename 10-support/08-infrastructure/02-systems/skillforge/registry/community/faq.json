@@ -1,0 +1,11 @@
+{
+  "id": "faq",
+  "name": "FAQ",
+  "version": "1.0.0",
+  "description": "Frequently Asked Questions (FAQ)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/FAQ.md",
+    "provides_capability": "external-skill"
+  }
+}

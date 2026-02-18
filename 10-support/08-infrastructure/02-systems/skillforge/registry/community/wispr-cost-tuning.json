@@ -1,0 +1,11 @@
+{
+  "id": "wispr-cost-tuning",
+  "name": "wispr-cost-tuning",
+  "version": "1.0.0",
+  "description": "wispr-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/wispr/wispr-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

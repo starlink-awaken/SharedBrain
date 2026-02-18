@@ -1,0 +1,11 @@
+{
+  "id": "multi-plan",
+  "name": "multi-plan",
+  "version": "1.0.0",
+  "description": "Plan - Multi-Model Collaborative Planning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/commands/multi-plan.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "agent-types",
+  "name": "agent-types",
+  "version": "1.0.0",
+  "description": "Agent Types Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/references/agent-types.md",
+    "provides_capability": "external-skill"
+  }
+}

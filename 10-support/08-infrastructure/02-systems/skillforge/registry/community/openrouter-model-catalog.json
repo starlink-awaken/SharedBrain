@@ -1,0 +1,11 @@
+{
+  "id": "openrouter-model-catalog",
+  "name": "openrouter-model-catalog",
+  "version": "1.0.0",
+  "description": "openrouter-model-catalog",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/openrouter/openrouter-model-catalog.md",
+    "provides_capability": "external-skill"
+  }
+}

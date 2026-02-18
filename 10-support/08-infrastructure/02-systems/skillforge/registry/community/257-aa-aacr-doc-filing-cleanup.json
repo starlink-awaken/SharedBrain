@@ -1,0 +1,11 @@
+{
+  "id": "257-aa-aacr-doc-filing-cleanup",
+  "name": "257-AA-AACR-doc-filing-cleanup",
+  "version": "1.0.0",
+  "description": "Doc Filing Cleanup AAR (v4.2)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/257-AA-AACR-doc-filing-cleanup.md",
+    "provides_capability": "external-skill"
+  }
+}

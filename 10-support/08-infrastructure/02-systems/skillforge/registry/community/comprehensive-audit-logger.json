@@ -1,0 +1,11 @@
+{
+  "id": "comprehensive-audit-logger",
+  "name": "comprehensive-audit-logger",
+  "version": "1.0.0",
+  "description": "Comprehensive Audit Logger",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-audit-logging/references/comprehensive-audit-logger.md",
+    "provides_capability": "external-skill"
+  }
+}

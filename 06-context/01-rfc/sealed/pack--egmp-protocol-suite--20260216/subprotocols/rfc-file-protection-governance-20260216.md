@@ -1,18 +1,13 @@
 ---
+Type: 'RFC'
 Status: 'DRAFT'
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: '06-context/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: 'REQUIRED'
-Type: 'RFC'
-ID: 'RFC-20260216-FPGP-01'
-Parent: 'rfc--egmp-meta-protocol--20260216.md'
-Supersedes: 'rfc--file-protection-system--20260215.md'
-Tags: ['file-protection', 'governance', 'boundary', 'evidence']
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -81,4 +76,3 @@ FPGP 属于 Authority + Evidence 轴的执行子协议。
 ## 元机制族引用
 
 - 元机制族引用：`06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
-

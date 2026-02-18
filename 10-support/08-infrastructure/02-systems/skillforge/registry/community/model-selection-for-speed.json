@@ -1,0 +1,11 @@
+{
+  "id": "model-selection-for-speed",
+  "name": "model-selection-for-speed",
+  "version": "1.0.0",
+  "description": "Model Selection For Speed",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-performance-tuning/references/model-selection-for-speed.md",
+    "provides_capability": "external-skill"
+  }
+}

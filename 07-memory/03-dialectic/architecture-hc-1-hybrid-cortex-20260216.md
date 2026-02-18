@@ -15,6 +15,13 @@ References:
 - 08-infrastructure/02-systems/mnemosyne/refinery.py
 - 06-context/01-rfc/active/rfc--synapse-v2--20260215.md
 ---
+## 0. 形式化摘要 ≝
+
+```
+Architecture hc 1 hybrid cortex 20260216 ≝ { ... }
+```
+
+
 
 # Architecture Design: HC-1 Hybrid Cortex Architecture
 

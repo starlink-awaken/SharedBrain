@@ -6,9 +6,14 @@ Owner: '@Worker-Claude'
 Authority: 06-context/01-rfc/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: TACTICAL
 ---
+## 0. 形式化摘要 ≝
+
+```
+Rfc agentic workflow quality v1 20260216 ≝ { ... }
+```
+
+
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 
@@ -223,4 +228,3 @@ Agentic Workflow
 **RFC 状态**: DRAFT
 **创建日期**: 2026-02-16
 **预计周期**: 4周
-

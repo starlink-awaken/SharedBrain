@@ -1,0 +1,11 @@
+{
+  "id": "database-admin",
+  "name": "database-admin",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/database/database-admin.md",
+    "provides_capability": "external-skill"
+  }
+}

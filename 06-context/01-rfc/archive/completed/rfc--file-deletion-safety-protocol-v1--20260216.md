@@ -6,14 +6,6 @@ Owner: '@Worker-Droid'
 Authority: 06-context/01-rfc/README.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-ID: RFC-20260216-DEL-SAFE
-Related: ''
-Meta-Mechanisms: ''
-LTP-Check: PASSED
-Review: ''
-Next_Action: 'Complete acceptance checklist evidence and submit for REVIEW'
 ---
 
 # RFC: 文件删除安全协议 (File Deletion Safety Protocol)
@@ -192,7 +184,7 @@ Step 4: 执行删除与后续处理 (Execute & Cleanup)
 - [ ] RFC 获得批准
 - [ ] `file-deletion-protocol.md` 创建完成
 - [ ] 至少 3 个 Worker PROFILE 更新了相关 SOP
-- [ ] 复盘文档归档至 `07-memory/03-learnings/`
+- [ ] 复盘文档归档至 `07-memory/04-learnings/`
 
 ### 6.1 量化验收指标 (Codex Review v1.1)
 
@@ -230,7 +222,7 @@ Step 4: 执行删除与后续处理 (Execute & Cleanup)
 - `04-governance/02-standards/system-layering.md` — 保护环定义
 - `02-heaven/05-fabrication/architecture.md` — 层级规则
 - `SOUL.md` Part IV — 自检协议
-- `07-memory/03-learnings/retro--droid-file-deletion-violation--20260216.md` — 本次事件复盘
+- `07-memory/04-learnings/retro--droid-file-deletion-violation--20260216.md` — 本次事件复盘
 
 ### 8.2 参考资料
 

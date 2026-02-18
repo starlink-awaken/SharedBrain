@@ -1,17 +1,13 @@
 ---
+Type: 'RFC'
 Status: DRAFT
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: '06-context/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: 'REQUIRED'
-Type: 'RFC'
-ID: 'RFC-20260216-RPU-01'
-Tags: ['review', 'governance', 'process', 'redteam']
-Parent: 'rfc--egmp-meta-protocol--20260216.md'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

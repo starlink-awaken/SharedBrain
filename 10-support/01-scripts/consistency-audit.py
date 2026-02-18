@@ -26,11 +26,11 @@ logger = logging.getLogger(__name__)
 
 # Paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-DB_PATH = ROOT_DIR / "07-memory/04-state/event_log.db"
-AUDIT_DB_PATH = ROOT_DIR / "07-memory/04-state/omniscient_chain.db"
+DB_PATH = ROOT_DIR / "07-memory/02-state/event_log.db"
+AUDIT_DB_PATH = ROOT_DIR / "07-memory/02-state/omniscient_chain.db"
 GIT_ROOT = str(ROOT_DIR)
 VECTOR_STATE = ROOT_DIR / ".brain/synapse_state.json"
-KB_PATH = ROOT_DIR / "07-memory/02-knowledge"
+KB_PATH = ROOT_DIR / "07-memory/05-knowledge"
 
 
 class ThreePhaseAudit:
@@ -165,7 +165,7 @@ class ThreePhaseAudit:
 
             # Check for untracked files in critical directories
             critical_dirs = [
-                "07-memory/04-state",
+                "07-memory/02-state",
                 "08-infrastructure/02-systems",
                 "10-support"
             ]

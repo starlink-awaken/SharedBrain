@@ -1,0 +1,11 @@
+{
+  "id": "feature-planning",
+  "name": "feature-planning",
+  "version": "1.0.0",
+  "description": "Feature Planning Workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/workflows/bmad/feature-planning.md",
+    "provides_capability": "external-skill"
+  }
+}

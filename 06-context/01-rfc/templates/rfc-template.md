@@ -1,13 +1,19 @@
 ---
+Type: RFC
 Status: DRAFT
 Version: 1.0
 Owner: '@Worker-xxx'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
-Layer: L2
-Type: RFC
-Priority: P1 | P2 | P3
+Updated: "2026-02-17"
 ---
+## 0. 形式化摘要 ≝
+
+```
+Rfc template ≝ { ... }
+```
+
+
 
 # RFC: [提案标题]
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md

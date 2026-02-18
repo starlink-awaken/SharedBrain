@@ -1,0 +1,11 @@
+{
+  "id": "authentication_guide",
+  "name": "authentication_guide",
+  "version": "1.0.0",
+  "description": "LabArchives Authentication Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/labarchive-integration/references/authentication_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

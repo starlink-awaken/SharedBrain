@@ -1,0 +1,11 @@
+{
+  "id": "svelte-a11y",
+  "name": "svelte-a11y",
+  "version": "1.0.0",
+  "description": "/svelte:a11y",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/svelte/svelte-a11y.md",
+    "provides_capability": "external-skill"
+  }
+}

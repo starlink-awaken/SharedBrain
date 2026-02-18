@@ -1,0 +1,11 @@
+{
+  "id": "remove-worker-start-calls",
+  "name": "remove-worker-start-calls",
+  "version": "1.0.0",
+  "description": "Plan: Remove Worker Start Calls - In-Process Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/.claude/plans/remove-worker-start-calls.md",
+    "provides_capability": "external-skill"
+  }
+}

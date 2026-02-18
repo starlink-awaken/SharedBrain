@@ -1,0 +1,11 @@
+{
+  "id": "sync-linear-to-issues",
+  "name": "sync-linear-to-issues",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/sync/sync-linear-to-issues.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "guide-03-debugging-tips",
+  "name": "GUIDE-03-DEBUGGING-TIPS",
+  "version": "1.0.0",
+  "description": "GUIDE 03: Debugging Tips - Common Issues and Solutions",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/workspace/lab/GUIDE-03-DEBUGGING-TIPS.md",
+    "provides_capability": "external-skill"
+  }
+}

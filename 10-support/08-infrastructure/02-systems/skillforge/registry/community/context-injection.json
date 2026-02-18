@@ -1,0 +1,11 @@
+{
+  "id": "context-injection",
+  "name": "CONTEXT-INJECTION",
+  "version": "1.0.0",
+  "description": "Context Injection in Cursor Hooks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/cursor-hooks/CONTEXT-INJECTION.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "io_operations",
+  "name": "io_operations",
+  "version": "1.0.0",
+  "description": "Input/Output Operations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/anndata/references/io_operations.md",
+    "provides_capability": "external-skill"
+  }
+}

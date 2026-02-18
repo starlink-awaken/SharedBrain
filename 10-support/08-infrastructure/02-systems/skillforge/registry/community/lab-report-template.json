@@ -1,0 +1,11 @@
+{
+  "id": "lab_report_template",
+  "name": "lab_report_template",
+  "version": "1.0.0",
+  "description": "Laboratory Report Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-reports/assets/lab_report_template.md",
+    "provides_capability": "external-skill"
+  }
+}

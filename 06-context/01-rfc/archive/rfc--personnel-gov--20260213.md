@@ -6,11 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Author: '@Worker-Antigravity (Red Team / Deep Review)'
-Revised: 2026-02-13 (基于 @Worker-Antigravity 自审反馈)
-Superseded By: RFC-INTEGRATION-GOVERNANCE
 ---
 
 ## 0. 形式化摘要 ≝

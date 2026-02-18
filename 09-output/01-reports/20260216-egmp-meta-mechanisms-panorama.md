@@ -63,3 +63,9 @@ Panorama ≝ {Upstream, Core, Downstream, Mapping}
 ## 6. 落地建议
 - 优先落地语义栈与治理栈
 - 分批推进执行与审计栈
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(20260216-egmp-meta-mechanisms-panorama) ⊢ History_Log
+```

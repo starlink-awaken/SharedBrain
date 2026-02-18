@@ -1,0 +1,11 @@
+{
+  "id": "autopilot",
+  "name": "autopilot",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/commands/autopilot.md",
+    "provides_capability": "external-skill"
+  }
+}

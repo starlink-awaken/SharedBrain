@@ -1,0 +1,11 @@
+{
+  "id": "bioinformatics_genomics_formats",
+  "name": "bioinformatics_genomics_formats",
+  "version": "1.0.0",
+  "description": "Bioinformatics and Genomics File Formats Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/exploratory-data-analysis/references/bioinformatics_genomics_formats.md",
+    "provides_capability": "external-skill"
+  }
+}

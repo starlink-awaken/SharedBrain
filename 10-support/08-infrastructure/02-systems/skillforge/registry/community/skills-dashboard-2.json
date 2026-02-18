@@ -1,0 +1,11 @@
+{
+  "id": "skills_dashboard",
+  "name": "SKILLS_DASHBOARD",
+  "version": "1.0.0",
+  "description": "\ud83c\udfaf Skills Dashboard - Modern Flow Visualization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/SKILLS_DASHBOARD.md",
+    "provides_capability": "external-skill"
+  }
+}

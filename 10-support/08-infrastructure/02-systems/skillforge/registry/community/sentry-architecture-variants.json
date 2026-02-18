@@ -1,0 +1,11 @@
+{
+  "id": "sentry-architecture-variants",
+  "name": "sentry-architecture-variants",
+  "version": "1.0.0",
+  "description": "sentry-architecture-variants",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/sentry/sentry-architecture-variants.md",
+    "provides_capability": "external-skill"
+  }
+}

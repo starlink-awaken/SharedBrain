@@ -1,0 +1,11 @@
+{
+  "id": "build-api-gateway",
+  "name": "build-api-gateway",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/api-development/api-gateway-builder/commands/build-api-gateway.md",
+    "provides_capability": "external-skill"
+  }
+}

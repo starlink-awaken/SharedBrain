@@ -1,0 +1,11 @@
+{
+  "id": "writing-guide",
+  "name": "writing-guide",
+  "version": "1.0.0",
+  "description": "ML Paper Writing Philosophy & Best Practices",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/ml-paper-writing/references/writing-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

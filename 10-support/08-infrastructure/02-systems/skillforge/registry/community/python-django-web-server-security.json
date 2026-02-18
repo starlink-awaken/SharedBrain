@@ -1,0 +1,11 @@
+{
+  "id": "python-django-web-server-security",
+  "name": "python-django-web-server-security",
+  "version": "1.0.0",
+  "description": "Django (Python) Web Security Spec (Django 6.0.x, Python 3.x)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-security-best-practices/skills/openai-security-best-practices/references/python-django-web-server-security.md",
+    "provides_capability": "external-skill"
+  }
+}

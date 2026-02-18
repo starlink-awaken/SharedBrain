@@ -9,6 +9,13 @@ Updated: '2026-02-17'
 Layer: L3
 Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+Global todo ≝ { ... }
+```
+
+
 
 # 📝 Global Todo List (Auto-Generated)
 > Updated: 2026-02-17 11:17:38

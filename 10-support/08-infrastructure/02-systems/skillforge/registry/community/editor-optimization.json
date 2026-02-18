@@ -1,0 +1,11 @@
+{
+  "id": "editor-optimization",
+  "name": "editor-optimization",
+  "version": "1.0.0",
+  "description": "Editor Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-performance-tuning/references/editor-optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

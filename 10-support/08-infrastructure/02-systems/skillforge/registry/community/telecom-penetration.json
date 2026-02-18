@@ -1,0 +1,11 @@
+{
+  "id": "telecom-penetration",
+  "name": "telecom-penetration",
+  "version": "1.0.0",
+  "description": "Telecom Carrier Penetration Testing Methodology",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/wooyun-legacy/skills/wooyun-legacy/references/telecom-penetration.md",
+    "provides_capability": "external-skill"
+  }
+}

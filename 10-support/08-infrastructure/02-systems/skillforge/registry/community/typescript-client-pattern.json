@@ -1,0 +1,11 @@
+{
+  "id": "typescript-client-pattern",
+  "name": "typescript-client-pattern",
+  "version": "1.0.0",
+  "description": "Typescript Client Pattern",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-sdk-patterns/references/typescript-client-pattern.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,10 +1,11 @@
 ---
-Title: "Code Review Remediation Guide - Implementation"
-Date: "2026-02-17"
-Status: "ACTIVE"
-Owner: "@Worker-Antigravity"
 Type: "Implementation Guide"
-Priority: "P0-P1"
+Status: "ACTIVE"
+Version: "1.0"
+Owner: '@Worker-Antigravity'
+Authority: 04-governance/INDEX.md
+Created: "2026-02-17"
+Updated: "2026-02-17"
 ---
 
 # 📋 代码审查修复指南 - 实施版
@@ -24,7 +25,7 @@ Priority: "P0-P1"
 class NeuralPulsarDaemon:
     def __init__(self, interval: int = 300):
         self.root_dir = ROOT_DIR
-        self.event_db_path = self._resolve_path("07-memory/04-state/event_log.db")
+        self.event_db_path = self._resolve_path("07-memory/02-state/event_log.db")
         self.interval = interval
         self.pulse_counter = 0  # ← 新增：脉冲计数器
         # ... 其他代码
@@ -115,7 +116,7 @@ def _load_interrupt_manager(self):
         import importlib
         module = importlib.import_module("interrupt_manager")
         if hasattr(module, "InterruptManager"):
-            queue_path = self._resolve_path("07-memory/04-state/interrupt_queue.json")
+            queue_path = self._resolve_path("07-memory/02-state/interrupt_queue.json")
             return module.InterruptManager(queue_path=queue_path)
     except ImportError:
         pass
@@ -484,11 +485,11 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-DB_PATH = "07-memory/04-state/event_log.db"
-AUDIT_DB_PATH = "07-memory/04-state/omniscient_chain.db"
+DB_PATH = "07-memory/02-state/event_log.db"
+AUDIT_DB_PATH = "07-memory/02-state/omniscient_chain.db"
 GIT_ROOT = "."
 VECTOR_STATE = ".brain/synapse_state.json"
-KB_PATH = "07-memory/02-knowledge/events"
+KB_PATH = "07-memory/05-knowledge/events"
 
 
 class ThreePhaseAudit:
@@ -584,7 +585,7 @@ class ThreePhaseAudit:
             uncommitted = result.stdout.strip().split("\n") if result.stdout.strip() else []
 
             # Check for untracked files in critical directories
-            critical_dirs = ["07-memory/04-state", "08-infrastructure", "10-support"]
+            critical_dirs = ["07-memory/02-state", "08-infrastructure", "10-support"]
             untracked_critical = [
                 f for f in uncommitted
                 if any(f.startswith(d) for d in critical_dirs)
@@ -841,7 +842,7 @@ class TestNeuralPulsarDaemon:
 
     def test_path_resolution(self, pulsar):
         """Test path resolution in pulsar."""
-        resolved = pulsar._resolve_path("07-memory/04-state/event_log.db")
+        resolved = pulsar._resolve_path("07-memory/02-state/event_log.db")
         assert "event_log.db" in resolved
         assert Path(resolved).is_absolute() or not resolved.startswith("/")
 ```
@@ -1002,3 +1003,8 @@ Overall: 4.3/5 ✅
 
 **预计完成时间**: 2-3 周  
 **下一次审查**: 2026-03-10
+## 0. 形式化摘要 ≝
+
+```
+Archive(code-review-remediation-guide-20260217) ⊢ History_Log
+```

@@ -1,13 +1,12 @@
 ---
+Type: RFC
 Status: DRAFT
 Version: 1.0
 Owner: '@Worker-Claude'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Type: RFC
-Constraint: REQUIRED
+# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 ---
 
 ## 0. 形式化摘要 ≝
@@ -26,14 +25,14 @@ MultiRoleReview ⊆ RFC-007
 
 # RFC: 多角色审议机制 — 根据提案类型动态配置审议角色
 
-> **ID**: RFC-20260217-010
-> **Type**: Standard (标准制定)
-> **Status**: DRAFT
-> **Author**: @Worker-Claude
-> **Reviewer**: -
-> **Priority**: P0
-> **Layer**: L2
-> **Deadline**: 2026-02-24
+> ID: RFC-20260217-010
+> Type: Standard (标准制定)
+> Status: DRAFT
+> Author: @Worker-Claude
+> Reviewer: -
+> Priority: P0
+> Layer: L2
+> Deadline: 2026-02-24
 
 ---
 

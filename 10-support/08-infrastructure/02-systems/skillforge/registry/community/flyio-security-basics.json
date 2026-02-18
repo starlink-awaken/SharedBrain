@@ -1,0 +1,11 @@
+{
+  "id": "flyio-security-basics",
+  "name": "flyio-security-basics",
+  "version": "1.0.0",
+  "description": "flyio-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/flyio/flyio-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

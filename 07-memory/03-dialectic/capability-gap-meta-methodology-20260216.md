@@ -64,7 +64,7 @@ MetaMethodologyGapAnalysis ≝ {
 
 | 资源名称 | 位置 | 状态 |
 |---------|------|------|
-| **四类复杂场景方法论分析** | `07-memory/02-knowledge/knowledge-from-四类复杂场景方法论分析-20260216.md` | ✅ 完成 |
+| **四类复杂场景方法论分析** | `07-memory/05-knowledge/knowledge-from-四类复杂场景方法论分析-20260216.md` | ✅ 完成 |
 | **CARE 框架** | 同上 | ✅ 完成 |
 
 ---

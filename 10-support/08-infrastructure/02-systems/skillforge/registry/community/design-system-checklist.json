@@ -1,0 +1,11 @@
+{
+  "id": "design-system-checklist",
+  "name": "design-system-checklist",
+  "version": "1.0.0",
+  "description": "Design System Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/design-system-starter/checklists/design-system-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

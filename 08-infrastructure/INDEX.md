@@ -1,3 +1,17 @@
+---
+Type: Knowledge
+Status: DRAFT
+Owner: '@Worker-Antigravity'
+Created: 2026-02-17
+---
+## 0. 形式化摘要 ≝
+
+```
+Index ≝ { ... }
+```
+
+
+
 <!-- AUTO-GENERATED: DO NOT EDIT -->
 # 08-infrastructure — Index
 
@@ -30,3 +44,6 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 
 ## RESOURCES
 - [AGENTS.md](./AGENTS.md): 本层级 Agents 定义
+
+- [[bulletin]] (Auto-Anchored)
+- [[AGENTS]] (Auto-Anchored)

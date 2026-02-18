@@ -1,0 +1,11 @@
+{
+  "id": "199-dr-sops-04-ollama-migration",
+  "name": "199-DR-SOPS-04-ollama-migration",
+  "version": "1.0.0",
+  "description": "Ollama Migration Guide: From Cloud APIs to Self-Hosted LLMs",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/199-DR-SOPS-04-ollama-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "exa-search-quality",
+  "name": "exa-search-quality",
+  "version": "1.0.0",
+  "description": "exa-search-quality",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/exa/exa-search-quality.md",
+    "provides_capability": "external-skill"
+  }
+}

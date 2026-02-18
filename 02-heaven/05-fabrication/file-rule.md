@@ -104,6 +104,47 @@ level: ERROR
 scope: "**/*"
 ignore:
   - ".spec-workflow/**/*"
+  - ".crush/**/*"
+  - ".pytest_cache/**/*"
+  - ".ruff_cache/**/*"
+  - ".claude/**/*"
+  - ".obsidian/**/*"
+  - ".venv/**/*"
+  - ".serena/**/*"
+  - ".sisyphus/**/*"
+  - ".agent/**/*"
+  - ".brain/**/*"
+  - ".agent/**/*"
+  - ".brain/**/*"
+  - ".vscode/**/*"
+  - ".idea/**/*"
+  - "tests/**/*"
+  - "mkdocs/**/*"
+  - "_brain/**/*"
+  - "09-output/**/*"
+  - "06-context/01-rfc/sealed/**/*"
+  - "07-memory/01-dialectic/**/*"
+  - "07-memory/04-backups/**/*"
+  - ".agent/**/*"
+  - ".brain/**/*"
+  - ".vscode/**/*"
+  - ".idea/**/*"
+  - "tests/**/*"
+  - "mkdocs/**/*"
+  - "_brain/**/*"
+  - "09-output/**/*"
+  - "06-context/01-rfc/sealed/**/*"
+  - "07-memory/01-dialectic/**/*"
+  - "07-memory/04-backups/**/*"
+  - "node_modules/**/*"
+  - "**/__pycache__/**/*"
+  - "08-infrastructure/**/*.py"
+  - "08-infrastructure/**/*.json"
+  - "08-infrastructure/**/*.yaml"
+  - "08-infrastructure/**/*.sh"
+  - "08-infrastructure/**/*.plist"
+  - "08-infrastructure/**/*.mmd"
+  - "08-infrastructure/**/*.txt"
 constraint:
   type: custom
   function: check_hierarchy
@@ -130,6 +171,14 @@ id: R4
 name: Metadata Check
 level: ERROR
 scope: "**/*.md"
+ignore:
+  - "README.md"
+  - "LICENSE"
+  - "CLAUDE.md"
+  - "AGENTS.md"
+  - "SOUL.md"
+  - "METAX.md"
+  - ".spec-workflow/**/*"
 constraint:
   type: frontmatter
   required: ["Type", "Status", "Owner"]

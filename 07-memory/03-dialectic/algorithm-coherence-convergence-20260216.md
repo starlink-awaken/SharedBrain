@@ -10,6 +10,13 @@ Layer: L4
 Constraint: REQUIRED
 Target: Coherence Optimization
 ---
+## 0. 形式化摘要 ≝
+
+```
+Algorithm coherence convergence 20260216 ≝ { ... }
+```
+
+
 
 # Algorithm 1: Coherence Convergence Algorithm
 
@@ -266,7 +273,7 @@ class CoherenceOptimizer:
 
 - Matrix 2.0: `/08-infrastructure/02-systems/matrix/matrix.py`
 - Coherence Calculation: Lines 332-377
-- Pre-Genesis State: `/07-memory/04-state/pre-genesis-state.md`
+- Pre-Genesis State: `/07-memory/02-state/pre-genesis-state.md`
 
 ---
 

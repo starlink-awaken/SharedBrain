@@ -1,22 +1,12 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Updated: '2026-02-15'
-Metadata: "\u9644\u52A0\u65F6\u95F4\u6233\u3001\u6765\u6E90\u3001\u6807\u7B7E\u3002"
-Summarization: "\u751F\u6210\u6458\u8981\u3002"
-Archiving: "\u5F52\u6863\u65E7\u8BB0\u5FC6\u3002"
-Pruning: "\u6E05\u7406\u65E0\u6548\u8BB0\u5FC6\u3002"
-w_vec: "\u5411\u91CF\u6743\u91CD (\u9ED8\u8BA4 0.7)"
-w_bm25: "\u5173\u952E\u8BCD\u6743\u91CD (\u9ED8\u8BA4 0.3)"
 Created: 2026-02-15
-Layer: L2
-Constraint: STRICT
-Type: Knowledge
+Updated: '2026-02-15'
 ---
-
-
 
 ---
 
@@ -118,7 +108,7 @@ Worker 可根据任务类型调整权重：
 | :----- | :---------------- | :------------------------ | :---------------- |
 | **M0** | Working Memory    | Context Window            | 当前会话上下文    |
 | **M1** | Episodic Memory   | `07-memory/01-feedback/`  | 具体的交互记录    |
-| **M2** | Semantic Memory   | `07-memory/02-knowledge/` | 抽象的知识沉淀    |
+| **M2** | Semantic Memory   | `07-memory/05-knowledge/` | 抽象的知识沉淀    |
 | **M3** | Procedural Memory | `10-support/01-scripts/`  | 可执行的技能/脚本 |
 
 ---

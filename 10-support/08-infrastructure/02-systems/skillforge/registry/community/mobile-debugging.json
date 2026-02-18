@@ -1,0 +1,11 @@
+{
+  "id": "mobile-debugging",
+  "name": "mobile-debugging",
+  "version": "1.0.0",
+  "description": "Mobile Debugging Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/mobile-design/mobile-debugging.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "circuit-breaker",
+  "name": "circuit-breaker",
+  "version": "1.0.0",
+  "description": "Circuit Breaker",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/supabase-pack/skills/supabase-reliability-patterns/references/circuit-breaker.md",
+    "provides_capability": "external-skill"
+  }
+}

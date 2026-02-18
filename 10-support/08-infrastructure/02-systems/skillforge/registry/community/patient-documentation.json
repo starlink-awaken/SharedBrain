@@ -1,0 +1,11 @@
+{
+  "id": "patient_documentation",
+  "name": "patient_documentation",
+  "version": "1.0.0",
+  "description": "Patient Documentation Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-reports/references/patient_documentation.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -10,6 +10,13 @@ Layer: L3
 Constraint: REQUIRED
 Target: Phase 3 Implementation
 ---
+## 0. 形式化摘要 ≝
+
+```
+Implementation plan ≝ { ... }
+```
+
+
 
 # Phase 3 实施计划
 

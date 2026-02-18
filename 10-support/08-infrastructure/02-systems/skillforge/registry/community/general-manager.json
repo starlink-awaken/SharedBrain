@@ -1,0 +1,11 @@
+{
+  "id": "general-manager",
+  "name": "general-manager",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/generated-skills/prompt-factory/templates/presets/executive/general-manager.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "production_vision_systems",
+  "name": "production_vision_systems",
+  "version": "1.0.0",
+  "description": "Production Vision Systems",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-computer-vision/references/production_vision_systems.md",
+    "provides_capability": "external-skill"
+  }
+}

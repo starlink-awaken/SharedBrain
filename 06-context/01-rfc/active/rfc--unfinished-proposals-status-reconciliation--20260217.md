@@ -1,14 +1,11 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 1.2
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Constraint: REQUIRED
-Type: RFC
-Priority: P1
 ---
 
 # RFC: 未完成提案状态核实与收敛方案
@@ -92,8 +89,8 @@ acceptance ≝ (drift=0) ∧ (unfinished_list_frozen) ∧ (board_reported)
 
 ## 6. 交付物
 
-1. `09-output/01-reports/20260217-unfinished-proposals-truth-report.md`
-2. `09-output/01-reports/20260217-status-drift-reconciliation-report.md`
+1. `09-output/01-09-output/01-reports/20260217-unfinished-proposals-truth-report.md`
+2. `09-output/01-09-output/01-reports/20260217-status-drift-reconciliation-report.md`
 3. `08-infrastructure/01-hive/bulletin.md` 公告
 
 ## 7. 提案内容（Proposal）

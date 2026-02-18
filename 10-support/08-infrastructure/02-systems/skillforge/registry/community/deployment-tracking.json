@@ -1,0 +1,11 @@
+{
+  "id": "deployment-tracking",
+  "name": "deployment-tracking",
+  "version": "1.0.0",
+  "description": "Deployment Tracking",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-deploy-integration/references/deployment-tracking.md",
+    "provides_capability": "external-skill"
+  }
+}

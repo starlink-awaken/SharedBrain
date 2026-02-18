@@ -1,0 +1,11 @@
+{
+  "id": "breaking-changes-by-version",
+  "name": "breaking-changes-by-version",
+  "version": "1.0.0",
+  "description": "Breaking Changes By Version",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-upgrade-migration/references/breaking-changes-by-version.md",
+    "provides_capability": "external-skill"
+  }
+}

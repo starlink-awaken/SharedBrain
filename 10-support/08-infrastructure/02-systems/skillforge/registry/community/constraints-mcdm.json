@@ -1,0 +1,11 @@
+{
+  "id": "constraints_mcdm",
+  "name": "constraints_mcdm",
+  "version": "1.0.0",
+  "description": "Pymoo Constraints and Decision Making Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pymoo/references/constraints_mcdm.md",
+    "provides_capability": "external-skill"
+  }
+}

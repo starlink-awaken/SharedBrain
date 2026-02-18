@@ -1,0 +1,11 @@
+{
+  "id": "file-upload",
+  "name": "file-upload",
+  "version": "1.0.0",
+  "description": "File Upload Vulnerability Analysis Methodology",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/wooyun-legacy/skills/wooyun-legacy/references/file-upload.md",
+    "provides_capability": "external-skill"
+  }
+}

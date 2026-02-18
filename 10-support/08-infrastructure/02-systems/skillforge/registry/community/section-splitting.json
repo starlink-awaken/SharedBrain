@@ -1,0 +1,11 @@
+{
+  "id": "section-splitting",
+  "name": "section-splitting",
+  "version": "1.0.0",
+  "description": "Section File Writing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/gepetto/references/section-splitting.md",
+    "provides_capability": "external-skill"
+  }
+}

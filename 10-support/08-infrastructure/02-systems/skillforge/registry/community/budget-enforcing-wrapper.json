@@ -1,0 +1,11 @@
+{
+  "id": "budget-enforcing-wrapper",
+  "name": "budget-enforcing-wrapper",
+  "version": "1.0.0",
+  "description": "Budget Enforcing Wrapper",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-cost-controls/references/budget-enforcing-wrapper.md",
+    "provides_capability": "external-skill"
+  }
+}

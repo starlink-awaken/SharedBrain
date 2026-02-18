@@ -1,0 +1,11 @@
+{
+  "id": "instantly-prod-checklist",
+  "name": "instantly-prod-checklist",
+  "version": "1.0.0",
+  "description": "instantly-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/instantly/instantly-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

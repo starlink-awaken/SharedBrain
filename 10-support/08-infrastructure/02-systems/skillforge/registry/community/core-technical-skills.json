@@ -1,0 +1,11 @@
+{
+  "id": "core-technical-skills",
+  "name": "core-technical-skills",
+  "version": "1.0.0",
+  "description": "Core Technical Skills & Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/avalonia-zafiro-development/core-technical-skills.md",
+    "provides_capability": "external-skill"
+  }
+}

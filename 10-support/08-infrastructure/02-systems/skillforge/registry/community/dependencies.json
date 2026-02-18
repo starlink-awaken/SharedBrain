@@ -1,0 +1,11 @@
+{
+  "id": "dependencies",
+  "name": "DEPENDENCIES",
+  "version": "1.0.0",
+  "description": "Property Dependencies Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-node-configuration/DEPENDENCIES.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "context-export",
+  "name": "CONTEXT-EXPORT",
+  "version": "1.0.0",
+  "description": "Loki Mode - Conversation Context Export",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/CONTEXT-EXPORT.md",
+    "provides_capability": "external-skill"
+  }
+}

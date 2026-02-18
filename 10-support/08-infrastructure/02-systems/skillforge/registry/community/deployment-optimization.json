@@ -1,0 +1,11 @@
+{
+  "id": "deployment-optimization",
+  "name": "deployment-optimization",
+  "version": "1.0.0",
+  "description": "Deployment and Optimization for Fine-Tuned Models",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/fine-tuning-expert/references/deployment-optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

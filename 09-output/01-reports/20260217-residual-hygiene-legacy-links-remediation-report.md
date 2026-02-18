@@ -51,3 +51,9 @@ Constraint: REQUIRED
 ## 5. 结论
 
 本轮完成“高信号清零 + other 清零 + 策略落地”，达到提案验收要求。
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(20260217-residual-hygiene-legacy-links-remediation-report) ⊢ History_Log
+```

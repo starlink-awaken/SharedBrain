@@ -1,0 +1,11 @@
+{
+  "id": "security_md_template",
+  "name": "security_md_template",
+  "version": "1.0.0",
+  "description": "SECURITY.md Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-760-security-setup/references/security_md_template.md",
+    "provides_capability": "external-skill"
+  }
+}

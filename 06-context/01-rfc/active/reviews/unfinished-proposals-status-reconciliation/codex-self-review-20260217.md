@@ -1,17 +1,16 @@
 ---
-Type: Review
-Status: REVIEW
+Type: Knowledge
+Status: ACTIVE
 Version: 1.0
-Owner: '@Worker-Codex'
-Authority: 06-context/01-rfc/active/rfc--unfinished-proposals-status-reconciliation--20260217.md
-Created: '2026-02-17'
-Updated: '2026-02-17'
-Layer: L3
-Constraint: REQUIRED
-Reviewer: '@Worker-Codex'
-Target: '06-context/01-rfc/active/rfc--unfinished-proposals-status-reconciliation--20260217.md'
-Verdict: APPROVED
+Owner: '@Prime'
+Created: 2026-02-18
 ---
+
+## 0. 形式化摘要 ≝
+
+```
+Document(codex-self-review-20260217) ⊢ Integrated
+```
 
 # 自审结论
 

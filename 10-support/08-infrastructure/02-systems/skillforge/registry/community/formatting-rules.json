@@ -1,0 +1,11 @@
+{
+  "id": "formatting_rules",
+  "name": "formatting_rules",
+  "version": "1.0.0",
+  "description": "Formatting Rules",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/deep-research/references/formatting_rules.md",
+    "provides_capability": "external-skill"
+  }
+}

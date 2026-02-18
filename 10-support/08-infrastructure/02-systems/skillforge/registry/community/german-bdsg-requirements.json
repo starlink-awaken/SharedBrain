@@ -1,0 +1,11 @@
+{
+  "id": "german_bdsg_requirements",
+  "name": "german_bdsg_requirements",
+  "version": "1.0.0",
+  "description": "German BDSG Requirements",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/gdpr-dsgvo-expert/references/german_bdsg_requirements.md",
+    "provides_capability": "external-skill"
+  }
+}

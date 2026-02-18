@@ -1,0 +1,11 @@
+{
+  "id": "threat_model_template",
+  "name": "threat_model_template",
+  "version": "1.0.0",
+  "description": "Threat Model Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/packages/security-pro-pack/skills/performing-security-audits/assets/threat_model_template.md",
+    "provides_capability": "external-skill"
+  }
+}

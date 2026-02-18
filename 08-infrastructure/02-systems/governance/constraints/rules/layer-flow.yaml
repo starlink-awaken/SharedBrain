@@ -52,7 +52,7 @@ rules:
       - source: "METAX.md"
       # Feedback 和 Reports 引用哲学层是合理的分析行为
       - source_pattern: "07-memory/01-feedback/*"
-      - source_pattern: "09-output/01-reports/*"
+      - source_pattern: "09-output/01-09-output/01-reports/*"
 
   - id: "LF002c"
     name: "禁止L4依赖L-2"
@@ -69,7 +69,7 @@ rules:
     exemptions:
       # Feedback 和 Reports 引用起源层是合理的分析行为
       - source_pattern: "07-memory/01-feedback/*"
-      - source_pattern: "09-output/01-reports/*"
+      - source_pattern: "09-output/01-09-output/01-reports/*"
 
   - id: "LF003"
     name: "禁止L3依赖L-1"

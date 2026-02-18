@@ -1,0 +1,11 @@
+{
+  "id": "snowflake-ci-integration",
+  "name": "snowflake-ci-integration",
+  "version": "1.0.0",
+  "description": "snowflake-ci-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/snowflake/snowflake-ci-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

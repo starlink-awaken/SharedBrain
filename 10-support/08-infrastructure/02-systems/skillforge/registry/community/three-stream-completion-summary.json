@@ -1,0 +1,11 @@
+{
+  "id": "three_stream_completion_summary",
+  "name": "THREE_STREAM_COMPLETION_SUMMARY",
+  "version": "1.0.0",
+  "description": "Three-Stream GitHub Architecture - Completion Summary",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/archive/historical/THREE_STREAM_COMPLETION_SUMMARY.md",
+    "provides_capability": "external-skill"
+  }
+}

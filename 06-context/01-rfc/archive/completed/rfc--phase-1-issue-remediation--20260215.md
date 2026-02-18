@@ -6,12 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Author: '@Worker-Antigravity'
-Related_RFC: RFC-TRINITY-KERNEL-20260215
-Related_Retro: retrospective--trinity-kernel--phase-0-c--20260215.md
-Sponsor: '@Prime'
 ---
 
 ## 0. 形式化摘要 ≝
@@ -218,7 +212,7 @@ mv 10-support/01-scripts/health_report.py \
    - 断链数: 链接目标不存在的数量
    ```
 
-2. 在 `07-memory/02-knowledge/system-metrics.md` 文档化算法:
+2. 在 `07-memory/05-knowledge/system-metrics.md` 文档化算法:
    ```markdown
    ## 连通性算法 v2 (Canonical)
    
@@ -719,7 +713,7 @@ python trinity.py lpp --scan
 | **04-governance** | ✅ 修改 | `04-governance/04-constraints/rules/protocol-t.yaml` | 新增 SOUL.md 白名单例外 (ACTION-2) |
 | **06-context** | ✅ 修改 | `06-context/01-rfc/active/` | 本 RFC + trinity-kernel RFC 迁移 |
 | **06-context** | ✅ 修改 | `06-context/01-rfc/templates/rfc-template.md` | 新增 Pillar Coverage 强制章节 (ACTION-6) |
-| **07-memory** | ✅ 修改 | `07-memory/02-knowledge/system-metrics.md` | 文档化连通性算法 v2 (ACTION-3) |
+| **07-memory** | ✅ 修改 | `07-memory/05-knowledge/system-metrics.md` | 文档化连通性算法 v2 (ACTION-3) |
 | **09-output** | ✅ 修改 | `09-output/02-archive/deprecated/health-tools/` | 归档旧健康检查工具 (ACTION-3) |
 | **10-support** | ✅ 修改 | `10-support/01-scripts/trinity.py` | 新增 `health` 子命令 (ACTION-4) |
 | **10-support** | ✅ 新增 | `10-support/01-scripts/ten_pillar_check.py` | Ten-Pillar 自动化验证 (ACTION-5) |
@@ -938,4 +932,3 @@ ACTION-7/8 (PCCP/LPP 增强) ← 独立,P2 优先级,可延后
 **撰写日期**: 2026-02-15  
 **复盘依据**: `retrospective--trinity-kernel--phase-0-c--20260215.md`  
 **待审批**: @Prime
-

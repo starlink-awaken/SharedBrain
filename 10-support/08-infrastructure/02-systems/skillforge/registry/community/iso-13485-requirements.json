@@ -1,0 +1,11 @@
+{
+  "id": "iso-13485-requirements",
+  "name": "iso-13485-requirements",
+  "version": "1.0.0",
+  "description": "ISO 13485:2016 Requirements Breakdown",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-scientific-skills/scientific-skills/iso-13485-certification/references/iso-13485-requirements.md",
+    "provides_capability": "external-skill"
+  }
+}

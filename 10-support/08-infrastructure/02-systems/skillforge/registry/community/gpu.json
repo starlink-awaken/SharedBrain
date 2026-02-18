@@ -1,0 +1,11 @@
+{
+  "id": "gpu",
+  "name": "gpu",
+  "version": "1.0.0",
+  "description": "GPU Acceleration on Modal",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/modal/references/gpu.md",
+    "provides_capability": "external-skill"
+  }
+}

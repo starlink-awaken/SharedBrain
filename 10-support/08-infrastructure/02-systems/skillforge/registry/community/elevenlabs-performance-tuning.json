@@ -1,0 +1,11 @@
+{
+  "id": "elevenlabs-performance-tuning",
+  "name": "elevenlabs-performance-tuning",
+  "version": "1.0.0",
+  "description": "elevenlabs-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/elevenlabs/elevenlabs-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

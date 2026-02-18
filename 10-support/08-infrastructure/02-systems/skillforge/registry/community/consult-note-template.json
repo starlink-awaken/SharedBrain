@@ -1,0 +1,11 @@
+{
+  "id": "consult_note_template",
+  "name": "consult_note_template",
+  "version": "1.0.0",
+  "description": "Consultation Note Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-reports/assets/consult_note_template.md",
+    "provides_capability": "external-skill"
+  }
+}

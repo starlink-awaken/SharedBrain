@@ -1,0 +1,11 @@
+{
+  "id": "variant-a-monolith-(simple)",
+  "name": "variant-a-monolith-(simple)",
+  "version": "1.0.0",
+  "description": "Variant A: Monolith (Simple)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/supabase-pack/skills/supabase-architecture-variants/references/variant-a-monolith-(simple).md",
+    "provides_capability": "external-skill"
+  }
+}

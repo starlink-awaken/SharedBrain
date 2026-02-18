@@ -1,0 +1,11 @@
+{
+  "id": "lokalise-performance-tuning",
+  "name": "lokalise-performance-tuning",
+  "version": "1.0.0",
+  "description": "lokalise-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/lokalise/lokalise-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

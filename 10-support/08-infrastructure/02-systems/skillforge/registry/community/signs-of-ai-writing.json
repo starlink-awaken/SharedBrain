@@ -1,0 +1,11 @@
+{
+  "id": "signs-of-ai-writing",
+  "name": "signs-of-ai-writing",
+  "version": "1.0.0",
+  "description": "Signs of AI Writing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/enterprise-communication/writing-clearly-and-concisely/signs-of-ai-writing.md",
+    "provides_capability": "external-skill"
+  }
+}

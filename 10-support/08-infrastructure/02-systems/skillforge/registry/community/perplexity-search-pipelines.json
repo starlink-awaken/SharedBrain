@@ -1,0 +1,11 @@
+{
+  "id": "perplexity-search-pipelines",
+  "name": "perplexity-search-pipelines",
+  "version": "1.0.0",
+  "description": "perplexity-search-pipelines",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/perplexity/perplexity-search-pipelines.md",
+    "provides_capability": "external-skill"
+  }
+}

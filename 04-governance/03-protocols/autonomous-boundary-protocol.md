@@ -6,9 +6,14 @@ Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L2
-Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+Autonomous boundary protocol ≝ { ... }
+```
+
+
 
 # Protocol: Autonomous Boundary Protocol (24/7 自主运行边界)
 

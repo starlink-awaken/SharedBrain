@@ -1,14 +1,16 @@
 ---
-Type: Guide
+Type: Knowledge
 Status: ACTIVE
-Version: '1.0'
-Owner: '@Worker-Antigravity'
-Authority: 09-output/INDEX.md
-Created: '2026-02-16'
-Updated: '2026-02-16'
-Layer: L4
-Constraint: REQUIRED
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
 ---
+
+## 0. 形式化摘要 ≝
+
+```
+Document(operator-integration-guide) ⊢ Integrated
+```
 
 # SharedBrain Operator Integration Guide: OpenCode & Claude Code
 
@@ -95,7 +97,7 @@ If you see `GovernanceViolation` logs or the system reverts your changes:
 | **Check Health** | `./brain status` |
 | **Issue Command** | `./brain ask "..."` |
 | **Force Sync** | `python3 10-support/01-scripts/consistency_audit.py` |
-| **Emergency Stop** | `echo '{"level": 0, "action": "HALT"}' > 07-memory/04-state/interrupt_queue.json` |
+| **Emergency Stop** | `echo '{"level": 0, "action": "HALT"}' > 07-memory/02-state/interrupt_queue.json` |
 
 ---
 

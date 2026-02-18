@@ -1,0 +1,11 @@
+{
+  "id": "do-competitively-analysis",
+  "name": "do-competitively-analysis",
+  "version": "1.0.0",
+  "description": "Analysis: Improving /do-competitively Command",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/.specs/reports/do-competitively-analysis.md",
+    "provides_capability": "external-skill"
+  }
+}

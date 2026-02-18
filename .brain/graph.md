@@ -1,3 +1,19 @@
+---
+Type: Knowledge
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
+---
+
+## 0. 形式化摘要 ≝
+
+```
+Graph ≝ { ... }
+```
+
+
+
 # 🗺️ SharedBrain 知识图谱
 > 此文件由 `synapse.py build` 自动生成
 
@@ -444,131 +460,131 @@
 | `07-memory/01-feedback/optimization-p2-complete-20260216.md` | document | 2 | 3 | 代码优化实施报告 - P2 中期优化完成 |
 | `07-memory/01-feedback/optimization-p3-complete-20260216.md` | document | 1 | 0 | P3 性能优化报告 - 缓存与并行化 |
 | `07-memory/01-feedback/p0-optimization-complete-20260216.md` | document | 0 | 4 | P0 架构优化执行报告 |
-| `07-memory/02-knowledge/archive/research-help-20260211-132355.md` | document | 0 | 0 | 🔬 调研报告: help |
-| `07-memory/02-knowledge/archive/research-help-20260211-230129.md` | document | 0 | 0 | 🔬 调研报告: help |
-| `07-memory/02-knowledge/coding/knowledge-from-0-a-4--worker--kiro-delivery.md` | document | 0 | 0 | DELIVERY — Task 0-A-4: 造人 (@Avatar PROFILE) |
-| `07-memory/02-knowledge/coding/knowledge-from-0-a-5--worker--kiro-delivery.md` | document | 0 | 0 | DELIVERY — Task 0-A-5: 启动孵化器 |
-| `07-memory/02-knowledge/coding/knowledge-from-0-a-8--worker--open-code-delivery.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-0-b-0--worker--claude-delivery.md` | document | 0 | 0 | Task 0-B-0 DELIVERY — Board 协作机制建立 |
-| `07-memory/02-knowledge/coding/knowledge-from-0-b-4--protocol--review--worker--claude.md` | document | 0 | 0 | 0-B-4 协议审查报告 — @Worker-Claude |
-| `07-memory/02-knowledge/coding/knowledge-from-agents.md` | document | 0 | 0 | FEEDBACK DELIVERY ARCHIVE |
-| `07-memory/02-knowledge/coding/knowledge-from-bulletin--optimization--worker--kiro-evaluation.md` | document | 0 | 0 | Bulletin 优化评估反馈 |
-| `07-memory/02-knowledge/coding/knowledge-from-cx-10_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-10 ZeroClaw Deployment |
-| `07-memory/02-knowledge/coding/knowledge-from-cx-6-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: CX-6 Semantic Mapping (Fracture Fix) |
-| `07-memory/02-knowledge/coding/knowledge-from-cx-8_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-8 Cortex Main Loop Optimization |
-| `07-memory/02-knowledge/coding/knowledge-from-da-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: DA-1 Decision Authorization Protocol |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--kiro-l-1--philosophy--upgrade-20260214.md` | document | 0 | 0 | DELIVERY — L-1 Philosophy 架构升级交付 |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--kiro-l0--philosophy--upgrade-20260214.md` | document | 0 | 0 | DELIVERY — L0_Philosophy 元元模型完善升级 |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--kiro-l0--philosophy-20260214.md` | document | 0 | 0 | 📦 DELIVERY — L0 哲学元元模型构建 |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code--protocol-abc--audit-20260213.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code--retrospective-20260214.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-daa-rfc-20260213.md` | rfc | 0 | 0 | 📬 DELIVERY — RFC DAA Mechanism 审议 |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-1-raci--matrix-20260214.md` | document | 0 | 0 | DELIVERY — M7-1 RACI 矩阵定义 |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-2-opa--rego--policy--engine-20260214.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-3--consistency--mapping-20260214.md` | document | 0 | 0 | DELIVERY — M7-3: 一致性引擎映射设计 |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-4--agent--integration--design-20260214.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-5--event--sourcing-20260214.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-oc2--standards--verification-20260213.md` | document | 0 | 0 | DELIVERY Report: OC-2 标准验证率指标重定义 |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-oc3--boundary--markers-20260213.md` | document | 0 | 0 | DELIVERY Report: OC-3 界属标记使用案例研究 |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-oc4--integration--test-20260213.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-oc4--retest-20260213.md` | document | 0 | 0 | Phase 0-B 集成测试复测报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-delivery-antigravity-pccp-implementation-20260215.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-dg-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: DG-1 Data Governance Standard |
-| `07-memory/02-knowledge/coding/knowledge-from-digital-life-simulation-delivery.md` | document | 0 | 0 | 数字生命模拟报告 — 完整冷启动流程体验 |
-| `07-memory/02-knowledge/coding/knowledge-from-document-optimization-analysis.md` | document | 0 | 0 | 文档优化分析报告 — 基于 L-2 至 L4 约束与单一事实原则 |
-| `07-memory/02-knowledge/coding/knowledge-from-epoch-1-review-worker-antigravity.md` | document | 0 | 0 | DELIVERY: Epoch 1 Comprehensive Review |
-| `07-memory/02-knowledge/coding/knowledge-from-feedback--claude--report-gov-review--20260214.md` | document | 0 | 0 | RFC 评审报告 — Report Governance Framework |
-| `07-memory/02-knowledge/coding/knowledge-from-feedback--kiro--task-0-a-7-obo-claude--20260213.md` | document | 0 | 0 | DELIVERY — Task 0-A-7 审查 (代 @Worker-Claude 执行) |
-| `07-memory/02-knowledge/coding/knowledge-from-feedback--kiro--task-si-7-1--20260213.md` | document | 0 | 0 | DELIVERY — Soul Interface §7.1 资产管辖表扩展 |
-| `07-memory/02-knowledge/coding/knowledge-from-feedback--kiro--task-v1-obo-open-code--20260213.md` | document | 0 | 0 | V-1 会话连续性协议完善 — DELIVERY |
-| `07-memory/02-knowledge/coding/knowledge-from-feedback--open-code--synapse-v1-delivery--20260212.md` | document | 0 | 0 | ... |
-| `07-memory/02-knowledge/coding/knowledge-from-feedback--open-code--task-0-a-8-obo-codex--20260213.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-feedback--trae--report-gov-exec--20260214.md` | document | 0 | 0 | RFC 审议报告 — Report Governance 执行完成 |
-| `07-memory/02-knowledge/coding/knowledge-from-g-7--hive-rfc-check--worker--codex--20260215.md` | rfc | 0 | 0 | DELIVERY — G-7 `hive rfc check` 自动化工具 |
-| `07-memory/02-knowledge/coding/knowledge-from-gh-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: GH-1 Manual Cleanup |
-| `07-memory/02-knowledge/coding/knowledge-from-inb--claude-011-acceptance--worker--kiro-20260214.md` | document | 0 | 0 | INB-Claude-011 Phase 0-B 收尾任务验收报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-inb--trae-cn-002-delivery-20260213.md` | document | 0 | 0 | DELIVERY — INB-TraeCN-002 文档翻译任务包 |
-| `07-memory/02-knowledge/coding/knowledge-from-inb--trae-cn-003-delivery-20260214.md` | document | 0 | 0 | DELIVERY — INB-TraeCN-003 文档优化与维护任务 |
-| `07-memory/02-knowledge/coding/knowledge-from-k-1--worker--kiro-delivery.md` | document | 0 | 0 | K-1 架构拆分分析 — DELIVERY |
-| `07-memory/02-knowledge/coding/knowledge-from-m5-m6-m7--acceptance--worker--claude-20260214.md` | document | 0 | 0 | M5/M6/M7 产出验收报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-m8--worker-vs-code-delivery-20260214.md` | document | 0 | 0 | DELIVERY — M8 Cost Ledger 基础准备 |
-| `07-memory/02-knowledge/coding/knowledge-from-mm-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: MM-1 Meta-Methodology Protocol |
-| `07-memory/02-knowledge/coding/knowledge-from-nf-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: NF-1 NeuroFlow Definition |
-| `07-memory/02-knowledge/coding/knowledge-from-phase0-b--closure--worker--claude-20260214.md` | document | 0 | 0 | Phase 0-B 收尾任务执行报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-phase0-b--integration--review--worker--claude-20260214.md` | document | 0 | 0 | Phase 0-B 集成测试审查报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-pm--framework--worker--claude-review-20260214.md` | document | 0 | 0 | 分层项目管理框架评审报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-qw-1-qw-2--worker--qwen-delivery.md` | document | 0 | 0 | QW-1/QW-2 任务交付报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-qw-4-qw-5-qw-6--worker--qwen-delivery.md` | document | 0 | 0 | QW-4/QW-5/QW-6 任务交付报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-qw-7--worker--qwen-delivery.md` | document | 0 | 0 | QW-7 任务交付报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-r-1--worker--open-code-delivery.md` | document | 0 | 0 | DELIVERY — R-1 生物神经系统架构深度调研 |
-| `07-memory/02-knowledge/coding/knowledge-from-r-1-r-2--worker--claude-review-20260213.md` | document | 0 | 0 | R-1 & R-2 研究报告评审报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-r-2--worker--open-code-delivery.md` | document | 0 | 0 | DELIVERY — R-2 战略缺口分析与架构蓝图评估 |
-| `07-memory/02-knowledge/coding/knowledge-from-r1--worker--kiro-review.md` | document | 0 | 0 | 评审反馈 — R-1 生物神经系统架构深度调研 |
-| `07-memory/02-knowledge/coding/knowledge-from-retro--g7-hive-rfc-check--worker-codex--20260215.md` | rfc | 0 | 0 | G-7 Retrospective — Hive RFC Check |
-| `07-memory/02-knowledge/coding/knowledge-from-retro--phase1-final--worker-claude--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Mind Lead Perspective |
-| `07-memory/02-knowledge/coding/knowledge-from-retro--phase1-final--worker-glm--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Scribe Perspective |
-| `07-memory/02-knowledge/coding/knowledge-from-retro--phase1-final--worker-opencode--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Kernel Lead Perspective |
-| `07-memory/02-knowledge/coding/knowledge-from-retrospective--trinity-kernel--phase-0-c--20260215.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-rfc-2026-0215-review.md` | rfc | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-rfc-daa--worker--claude-review-20260213.md` | rfc | 0 | 0 | RFC DAA Mechanism 评审报告 |
-| `07-memory/02-knowledge/coding/knowledge-from-rfc-pgp--worker--antigravity-review-20260213.md` | rfc | 0 | 0 | 🔴 RFC 审议报告 — RFC-PGP-20260213 人事治理协议 |
-| `07-memory/02-knowledge/coding/knowledge-from-rfc-tds--worker--antigravity-review-20260214.md` | rfc | 0 | 0 | 🔴 RFC 审议报告 — RFC-TDS-20260214 任务分发调配系统 |
-| `07-memory/02-knowledge/coding/knowledge-from-rp-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: RP-1 Resilience Protocol |
-| `07-memory/02-knowledge/coding/knowledge-from-sg-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: SG-1 SIGMA Framework Implementation |
-| `07-memory/02-knowledge/coding/knowledge-from-sprint--worker-vs-code-delivery-20260213.md` | document | 0 | 0 | DELIVERY — Phase 0-B Sprint 任务包 |
-| `07-memory/02-knowledge/coding/knowledge-from-ten-pillar-coverage-analysis.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-ten-pillar-layer-constraint-analysis.md` | document | 0 | 0 | 🔐 十柱覆盖的层级约束分析 — 从 L-2 到 L1 |
-| `07-memory/02-knowledge/coding/knowledge-from-ten-pillar-placement-review.md` | document | 0 | 0 | 🏛 架构审查报告：十柱覆盖约束的放置位置 |
-| `07-memory/02-knowledge/coding/knowledge-from-tpa-protocol-t-implementation-20260215.md` | document | 0 | 0 | 📐 十柱覆盖分析: Protocol-T 实施 |
-| `07-memory/02-knowledge/coding/knowledge-from-trae-cn--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A 轻量复盘 — @Worker-TraeCN |
-| `07-memory/02-knowledge/coding/knowledge-from-v2--worker--kiro-acceptance.md` | document | 0 | 0 | ✅ ACCEPTANCE — ... |
-| `07-memory/02-knowledge/coding/knowledge-from-v2--worker-vs-code-delivery.md` | document | 0 | 0 | 📦 DELIVERY — V-2 基础中断系统 |
-| `07-memory/02-knowledge/coding/knowledge-from-worker--antigravity--phase0-a--retro.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/coding/knowledge-from-worker--claude--phase0-a--retro.md` | document | 0 | 0 | Phase 0-A 轻量复盘 — @Worker-Claude |
-| `07-memory/02-knowledge/coding/knowledge-from-worker--kiro--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A 轻量复盘 — @Worker-Kiro |
-| `07-memory/02-knowledge/coding/knowledge-from-worker--trae--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A Light Retrospective — @Worker-Trae |
-| `07-memory/02-knowledge/coding/knowledge-from-worker-vs-code--phase0-a--retro.md` | document | 0 | 0 | (untitled) |
-| `07-memory/02-knowledge/governance/20260216-rfc-executive-summary.md` | rfc | 0 | 0 | SharedBrain 架构演化完整分析报告 |
-| `07-memory/02-knowledge/governance/governance-context-audit-20260216.md` | document | 0 | 1 | 治理层 & 上下文层审计报告 (L2 & L3 Governance Audit) |
-| `07-memory/02-knowledge/governance/knowledge-from-0-b-0--worker--claude--keeper-delivery.md` | document | 0 | 0 | 📦 Board 协作机制建立 — DELIVERY 报告 |
-| `07-memory/02-knowledge/governance/knowledge-from-20260216-compile-comprehensive-analysis-report-worker-antigravity-delivery.md` | document | 0 | 0 | ✅ DELIVERY: Comprehensive Analysis Report & 7 RFC  |
-| `07-memory/02-knowledge/governance/knowledge-from-assessment-trinity-os-implementation-20260215.md` | document | 0 | 0 | Trinity OS 实施效果评估报告 |
-| `07-memory/02-knowledge/governance/knowledge-from-cap-review-20260212--worker--claude.md` | document | 0 | 0 | @Worker-Claude 能力标签全面深度 Review 报告 |
-| `07-memory/02-knowledge/governance/knowledge-from-cx-7-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: CX-7 SkillForge Protocol Library |
-| `07-memory/02-knowledge/governance/knowledge-from-cx-9_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-9 SkillForge 3.0 |
-| `07-memory/02-knowledge/governance/knowledge-from-feedback--copilot--role-runtime-delivery--20260214.md` | document | 0 | 0 | 📨 DELIVERY: RFC Review - Role Runtime Infrastructu |
-| `07-memory/02-knowledge/governance/knowledge-from-restoration--worker-antigravity--20260215.md` | document | 0 | 0 | DELIVERY: Self-Repair & Readiness Review |
-| `07-memory/02-knowledge/governance/knowledge-from-rfc-governance-sync-20260215-review.md` | rfc | 0 | 0 | RFC-GOVERNANCE-SYNC-20260215 自我审议报告 |
-| `07-memory/02-knowledge/governance/knowledge-from-rfc-theory-20260215-01-review.md` | rfc | 0 | 0 | RFC-THEORY-20260215-01 自我审议报告 |
-| `07-memory/02-knowledge/governance/knowledge-from-v0--validation--worker--copilot-delivery-20260213.md` | document | 0 | 0 | DELIVERY — V-0 验证任务 |
-| `07-memory/02-knowledge/governance/p0-governance-remediation-plan-20260216.md` | document | 0 | 0 | P0 紧急修复计划 (Governance Audit Remediation Plan) |
-| `07-memory/02-knowledge/governance/retro-issue-resolution-status.md` | document | 0 | 0 | 复盘问题解决状态报告 |
-| `07-memory/02-knowledge/personal/prime-capabilities-report.md` | document | 0 | 6 | @Prime 能力清单与任务类型全解 |
-| `07-memory/02-knowledge/personal/role-capabilities-report.md` | document | 0 | 5 | SharedBrain 角色能力全解 — L-2 至 L4 规范 |
-| `07-memory/02-knowledge/sensor_data/knowledge_20260216_162445__path_to_doc_pdf.md` | document | 0 | 0 | Knowledge from /path/to/doc.pdf |
-| `07-memory/02-knowledge/sensor_data/knowledge_20260216_162445_https_example_com.md` | document | 0 | 0 | Knowledge from https://example.com |
-| `07-memory/02-knowledge/sensor_data/knowledge_20260216_162539__path_to_doc_pdf.md` | document | 0 | 0 | Knowledge from /path/to/doc.pdf |
-| `07-memory/02-knowledge/sensor_data/knowledge_20260216_162539_https_example_com.md` | document | 0 | 0 | Knowledge from https://example.com |
-| `07-memory/02-knowledge/sensor_data/knowledge_20260216_165523_What is the secret code?.md` | document | 0 | 0 | Knowledge from What is the secret code? |
-| `07-memory/02-knowledge/world/20260216-external-articles-analysis.md` | document | 0 | 0 | 外部文章深度分析报告 |
-| `07-memory/02-knowledge/world/20260216-total-unification-strategy.md` | document | 0 | 0 | Total Unification Strategy for SharedBrain |
-| `07-memory/02-knowledge/world/ai--infrastructure--survey.md` | document | 0 | 0 | 📚 AI Infrastructure Survey & Insights (2026-02-11) |
-| `07-memory/02-knowledge/world/ai-agent-design-patterns--20260216.md` | document | 0 | 0 | AI Agent 设计模式与架构 — 行业深度调研报告 |
-| `07-memory/02-knowledge/world/ai-framework-trends--20260216.md` | document | 0 | 0 | 行业深度调研：极简框架、知识管理、AI技能库 |
-| `07-memory/02-knowledge/world/external-analysis-ai4se-20260216.md` | document | 0 | 0 | External Analysis: AI4SE & Agent Collaboration |
-| `07-memory/02-knowledge/world/knowledge-from-ar-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: AR-1 Argus Prototype |
-| `07-memory/02-knowledge/world/knowledge-from-gh-3-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: GH-3 Matrix Git Hook Integration |
-| `07-memory/02-knowledge/world/knowledge-from-hc-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: HC-1 Hybrid Cortex Architecture |
-| `07-memory/02-knowledge/world/knowledge-from-mn-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: MN-1 Mnemosyne 2.0 Implementation |
-| `07-memory/02-knowledge/world/knowledge-from-nl-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: NL-1 Neural Link Prototype |
-| `07-memory/02-knowledge/world/knowledge-from-pa-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: PA-1 Pantheon Implementation |
-| `07-memory/02-knowledge/world/knowledge-from-si-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: SI-1 System Interface Standard |
-| `07-memory/02-knowledge/world/knowledge-from-四类复杂场景方法论分析-20260216.md` | document | 0 | 0 | 知识沉淀：四类复杂场景方法论与SharedBrain项目结合点分析 |
-| `07-memory/02-knowledge/world/llm-platforms-research--20260216.md` | document | 0 | 0 | 行业深度调研：LLM应用开发与多智能体平台 |
-| `07-memory/02-knowledge/world/multi-agent--compatibility--report.md` | document | 0 | 0 | 多 AI Agent 平台兼容性技术可行性报告 |
-| `07-memory/02-knowledge/world/sharedbrain-knowledge-system.md` | document | 0 | 3 | SharedBrain 知识体系 |
-| `07-memory/02-knowledge/world/startup--solo-evolution-logic--20260211.md` | document | 0 | 0 | 📜 奇点前夜的幸存者指南：从“螺丝钉”到“超级个体”的演进逻辑 |
-| `07-memory/02-knowledge/world/untitled-memory.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/archive/research-help-20260211-132355.md` | document | 0 | 0 | 🔬 调研报告: help |
+| `07-memory/05-knowledge/archive/research-help-20260211-230129.md` | document | 0 | 0 | 🔬 调研报告: help |
+| `07-memory/05-knowledge/coding/knowledge-from-0-a-4--worker--kiro-delivery.md` | document | 0 | 0 | DELIVERY — Task 0-A-4: 造人 (@Avatar PROFILE) |
+| `07-memory/05-knowledge/coding/knowledge-from-0-a-5--worker--kiro-delivery.md` | document | 0 | 0 | DELIVERY — Task 0-A-5: 启动孵化器 |
+| `07-memory/05-knowledge/coding/knowledge-from-0-a-8--worker--open-code-delivery.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-0-b-0--worker--claude-delivery.md` | document | 0 | 0 | Task 0-B-0 DELIVERY — Board 协作机制建立 |
+| `07-memory/05-knowledge/coding/knowledge-from-0-b-4--protocol--review--worker--claude.md` | document | 0 | 0 | 0-B-4 协议审查报告 — @Worker-Claude |
+| `07-memory/05-knowledge/coding/knowledge-from-agents.md` | document | 0 | 0 | FEEDBACK DELIVERY ARCHIVE |
+| `07-memory/05-knowledge/coding/knowledge-from-bulletin--optimization--worker--kiro-evaluation.md` | document | 0 | 0 | Bulletin 优化评估反馈 |
+| `07-memory/05-knowledge/coding/knowledge-from-cx-10_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-10 ZeroClaw Deployment |
+| `07-memory/05-knowledge/coding/knowledge-from-cx-6-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: CX-6 Semantic Mapping (Fracture Fix) |
+| `07-memory/05-knowledge/coding/knowledge-from-cx-8_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-8 Cortex Main Loop Optimization |
+| `07-memory/05-knowledge/coding/knowledge-from-da-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: DA-1 Decision Authorization Protocol |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--kiro-l-1--philosophy--upgrade-20260214.md` | document | 0 | 0 | DELIVERY — L-1 Philosophy 架构升级交付 |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--kiro-l0--philosophy--upgrade-20260214.md` | document | 0 | 0 | DELIVERY — L0_Philosophy 元元模型完善升级 |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--kiro-l0--philosophy-20260214.md` | document | 0 | 0 | 📦 DELIVERY — L0 哲学元元模型构建 |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code--protocol-abc--audit-20260213.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code--retrospective-20260214.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-daa-rfc-20260213.md` | rfc | 0 | 0 | 📬 DELIVERY — RFC DAA Mechanism 审议 |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-1-raci--matrix-20260214.md` | document | 0 | 0 | DELIVERY — M7-1 RACI 矩阵定义 |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-2-opa--rego--policy--engine-20260214.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-3--consistency--mapping-20260214.md` | document | 0 | 0 | DELIVERY — M7-3: 一致性引擎映射设计 |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-4--agent--integration--design-20260214.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-5--event--sourcing-20260214.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-oc2--standards--verification-20260213.md` | document | 0 | 0 | DELIVERY Report: OC-2 标准验证率指标重定义 |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-oc3--boundary--markers-20260213.md` | document | 0 | 0 | DELIVERY Report: OC-3 界属标记使用案例研究 |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-oc4--integration--test-20260213.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-oc4--retest-20260213.md` | document | 0 | 0 | Phase 0-B 集成测试复测报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-delivery-antigravity-pccp-implementation-20260215.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-dg-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: DG-1 Data Governance Standard |
+| `07-memory/05-knowledge/coding/knowledge-from-digital-life-simulation-delivery.md` | document | 0 | 0 | 数字生命模拟报告 — 完整冷启动流程体验 |
+| `07-memory/05-knowledge/coding/knowledge-from-document-optimization-analysis.md` | document | 0 | 0 | 文档优化分析报告 — 基于 L-2 至 L4 约束与单一事实原则 |
+| `07-memory/05-knowledge/coding/knowledge-from-epoch-1-review-worker-antigravity.md` | document | 0 | 0 | DELIVERY: Epoch 1 Comprehensive Review |
+| `07-memory/05-knowledge/coding/knowledge-from-feedback--claude--report-gov-review--20260214.md` | document | 0 | 0 | RFC 评审报告 — Report Governance Framework |
+| `07-memory/05-knowledge/coding/knowledge-from-feedback--kiro--task-0-a-7-obo-claude--20260213.md` | document | 0 | 0 | DELIVERY — Task 0-A-7 审查 (代 @Worker-Claude 执行) |
+| `07-memory/05-knowledge/coding/knowledge-from-feedback--kiro--task-si-7-1--20260213.md` | document | 0 | 0 | DELIVERY — Soul Interface §7.1 资产管辖表扩展 |
+| `07-memory/05-knowledge/coding/knowledge-from-feedback--kiro--task-v1-obo-open-code--20260213.md` | document | 0 | 0 | V-1 会话连续性协议完善 — DELIVERY |
+| `07-memory/05-knowledge/coding/knowledge-from-feedback--open-code--synapse-v1-delivery--20260212.md` | document | 0 | 0 | ... |
+| `07-memory/05-knowledge/coding/knowledge-from-feedback--open-code--task-0-a-8-obo-codex--20260213.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-feedback--trae--report-gov-exec--20260214.md` | document | 0 | 0 | RFC 审议报告 — Report Governance 执行完成 |
+| `07-memory/05-knowledge/coding/knowledge-from-g-7--hive-rfc-check--worker--codex--20260215.md` | rfc | 0 | 0 | DELIVERY — G-7 `hive rfc check` 自动化工具 |
+| `07-memory/05-knowledge/coding/knowledge-from-gh-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: GH-1 Manual Cleanup |
+| `07-memory/05-knowledge/coding/knowledge-from-inb--claude-011-acceptance--worker--kiro-20260214.md` | document | 0 | 0 | INB-Claude-011 Phase 0-B 收尾任务验收报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-inb--trae-cn-002-delivery-20260213.md` | document | 0 | 0 | DELIVERY — INB-TraeCN-002 文档翻译任务包 |
+| `07-memory/05-knowledge/coding/knowledge-from-inb--trae-cn-003-delivery-20260214.md` | document | 0 | 0 | DELIVERY — INB-TraeCN-003 文档优化与维护任务 |
+| `07-memory/05-knowledge/coding/knowledge-from-k-1--worker--kiro-delivery.md` | document | 0 | 0 | K-1 架构拆分分析 — DELIVERY |
+| `07-memory/05-knowledge/coding/knowledge-from-m5-m6-m7--acceptance--worker--claude-20260214.md` | document | 0 | 0 | M5/M6/M7 产出验收报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-m8--worker-vs-code-delivery-20260214.md` | document | 0 | 0 | DELIVERY — M8 Cost Ledger 基础准备 |
+| `07-memory/05-knowledge/coding/knowledge-from-mm-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: MM-1 Meta-Methodology Protocol |
+| `07-memory/05-knowledge/coding/knowledge-from-nf-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: NF-1 NeuroFlow Definition |
+| `07-memory/05-knowledge/coding/knowledge-from-phase0-b--closure--worker--claude-20260214.md` | document | 0 | 0 | Phase 0-B 收尾任务执行报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-phase0-b--integration--review--worker--claude-20260214.md` | document | 0 | 0 | Phase 0-B 集成测试审查报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-pm--framework--worker--claude-review-20260214.md` | document | 0 | 0 | 分层项目管理框架评审报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-qw-1-qw-2--worker--qwen-delivery.md` | document | 0 | 0 | QW-1/QW-2 任务交付报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-qw-4-qw-5-qw-6--worker--qwen-delivery.md` | document | 0 | 0 | QW-4/QW-5/QW-6 任务交付报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-qw-7--worker--qwen-delivery.md` | document | 0 | 0 | QW-7 任务交付报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-r-1--worker--open-code-delivery.md` | document | 0 | 0 | DELIVERY — R-1 生物神经系统架构深度调研 |
+| `07-memory/05-knowledge/coding/knowledge-from-r-1-r-2--worker--claude-review-20260213.md` | document | 0 | 0 | R-1 & R-2 研究报告评审报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-r-2--worker--open-code-delivery.md` | document | 0 | 0 | DELIVERY — R-2 战略缺口分析与架构蓝图评估 |
+| `07-memory/05-knowledge/coding/knowledge-from-r1--worker--kiro-review.md` | document | 0 | 0 | 评审反馈 — R-1 生物神经系统架构深度调研 |
+| `07-memory/05-knowledge/coding/knowledge-from-retro--g7-hive-rfc-check--worker-codex--20260215.md` | rfc | 0 | 0 | G-7 Retrospective — Hive RFC Check |
+| `07-memory/05-knowledge/coding/knowledge-from-retro--phase1-final--worker-claude--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Mind Lead Perspective |
+| `07-memory/05-knowledge/coding/knowledge-from-retro--phase1-final--worker-glm--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Scribe Perspective |
+| `07-memory/05-knowledge/coding/knowledge-from-retro--phase1-final--worker-opencode--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Kernel Lead Perspective |
+| `07-memory/05-knowledge/coding/knowledge-from-retrospective--trinity-kernel--phase-0-c--20260215.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-rfc-2026-0215-review.md` | rfc | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-rfc-daa--worker--claude-review-20260213.md` | rfc | 0 | 0 | RFC DAA Mechanism 评审报告 |
+| `07-memory/05-knowledge/coding/knowledge-from-rfc-pgp--worker--antigravity-review-20260213.md` | rfc | 0 | 0 | 🔴 RFC 审议报告 — RFC-PGP-20260213 人事治理协议 |
+| `07-memory/05-knowledge/coding/knowledge-from-rfc-tds--worker--antigravity-review-20260214.md` | rfc | 0 | 0 | 🔴 RFC 审议报告 — RFC-TDS-20260214 任务分发调配系统 |
+| `07-memory/05-knowledge/coding/knowledge-from-rp-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: RP-1 Resilience Protocol |
+| `07-memory/05-knowledge/coding/knowledge-from-sg-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: SG-1 SIGMA Framework Implementation |
+| `07-memory/05-knowledge/coding/knowledge-from-sprint--worker-vs-code-delivery-20260213.md` | document | 0 | 0 | DELIVERY — Phase 0-B Sprint 任务包 |
+| `07-memory/05-knowledge/coding/knowledge-from-ten-pillar-coverage-analysis.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-ten-pillar-layer-constraint-analysis.md` | document | 0 | 0 | 🔐 十柱覆盖的层级约束分析 — 从 L-2 到 L1 |
+| `07-memory/05-knowledge/coding/knowledge-from-ten-pillar-placement-review.md` | document | 0 | 0 | 🏛 架构审查报告：十柱覆盖约束的放置位置 |
+| `07-memory/05-knowledge/coding/knowledge-from-tpa-protocol-t-implementation-20260215.md` | document | 0 | 0 | 📐 十柱覆盖分析: Protocol-T 实施 |
+| `07-memory/05-knowledge/coding/knowledge-from-trae-cn--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A 轻量复盘 — @Worker-TraeCN |
+| `07-memory/05-knowledge/coding/knowledge-from-v2--worker--kiro-acceptance.md` | document | 0 | 0 | ✅ ACCEPTANCE — ... |
+| `07-memory/05-knowledge/coding/knowledge-from-v2--worker-vs-code-delivery.md` | document | 0 | 0 | 📦 DELIVERY — V-2 基础中断系统 |
+| `07-memory/05-knowledge/coding/knowledge-from-worker--antigravity--phase0-a--retro.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/coding/knowledge-from-worker--claude--phase0-a--retro.md` | document | 0 | 0 | Phase 0-A 轻量复盘 — @Worker-Claude |
+| `07-memory/05-knowledge/coding/knowledge-from-worker--kiro--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A 轻量复盘 — @Worker-Kiro |
+| `07-memory/05-knowledge/coding/knowledge-from-worker--trae--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A Light Retrospective — @Worker-Trae |
+| `07-memory/05-knowledge/coding/knowledge-from-worker-vs-code--phase0-a--retro.md` | document | 0 | 0 | (untitled) |
+| `07-memory/05-knowledge/governance/20260216-rfc-executive-summary.md` | rfc | 0 | 0 | SharedBrain 架构演化完整分析报告 |
+| `07-memory/05-knowledge/governance/governance-context-audit-20260216.md` | document | 0 | 1 | 治理层 & 上下文层审计报告 (L2 & L3 Governance Audit) |
+| `07-memory/05-knowledge/governance/knowledge-from-0-b-0--worker--claude--keeper-delivery.md` | document | 0 | 0 | 📦 Board 协作机制建立 — DELIVERY 报告 |
+| `07-memory/05-knowledge/governance/knowledge-from-20260216-compile-comprehensive-analysis-report-worker-antigravity-delivery.md` | document | 0 | 0 | ✅ DELIVERY: Comprehensive Analysis Report & 7 RFC  |
+| `07-memory/05-knowledge/governance/knowledge-from-assessment-trinity-os-implementation-20260215.md` | document | 0 | 0 | Trinity OS 实施效果评估报告 |
+| `07-memory/05-knowledge/governance/knowledge-from-cap-review-20260212--worker--claude.md` | document | 0 | 0 | @Worker-Claude 能力标签全面深度 Review 报告 |
+| `07-memory/05-knowledge/governance/knowledge-from-cx-7-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: CX-7 SkillForge Protocol Library |
+| `07-memory/05-knowledge/governance/knowledge-from-cx-9_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-9 SkillForge 3.0 |
+| `07-memory/05-knowledge/governance/knowledge-from-feedback--copilot--role-runtime-delivery--20260214.md` | document | 0 | 0 | 📨 DELIVERY: RFC Review - Role Runtime Infrastructu |
+| `07-memory/05-knowledge/governance/knowledge-from-restoration--worker-antigravity--20260215.md` | document | 0 | 0 | DELIVERY: Self-Repair & Readiness Review |
+| `07-memory/05-knowledge/governance/knowledge-from-rfc-governance-sync-20260215-review.md` | rfc | 0 | 0 | RFC-GOVERNANCE-SYNC-20260215 自我审议报告 |
+| `07-memory/05-knowledge/governance/knowledge-from-rfc-theory-20260215-01-review.md` | rfc | 0 | 0 | RFC-THEORY-20260215-01 自我审议报告 |
+| `07-memory/05-knowledge/governance/knowledge-from-v0--validation--worker--copilot-delivery-20260213.md` | document | 0 | 0 | DELIVERY — V-0 验证任务 |
+| `07-memory/05-knowledge/governance/p0-governance-remediation-plan-20260216.md` | document | 0 | 0 | P0 紧急修复计划 (Governance Audit Remediation Plan) |
+| `07-memory/05-knowledge/governance/retro-issue-resolution-status.md` | document | 0 | 0 | 复盘问题解决状态报告 |
+| `07-memory/05-knowledge/personal/prime-capabilities-report.md` | document | 0 | 6 | @Prime 能力清单与任务类型全解 |
+| `07-memory/05-knowledge/personal/role-capabilities-report.md` | document | 0 | 5 | SharedBrain 角色能力全解 — L-2 至 L4 规范 |
+| `07-memory/05-knowledge/sensor_data/knowledge_20260216_162445__path_to_doc_pdf.md` | document | 0 | 0 | Knowledge from /path/to/doc.pdf |
+| `07-memory/05-knowledge/sensor_data/knowledge_20260216_162445_https_example_com.md` | document | 0 | 0 | Knowledge from https://example.com |
+| `07-memory/05-knowledge/sensor_data/knowledge_20260216_162539__path_to_doc_pdf.md` | document | 0 | 0 | Knowledge from /path/to/doc.pdf |
+| `07-memory/05-knowledge/sensor_data/knowledge_20260216_162539_https_example_com.md` | document | 0 | 0 | Knowledge from https://example.com |
+| `07-memory/05-knowledge/sensor_data/knowledge_20260216_165523_What is the secret code?.md` | document | 0 | 0 | Knowledge from What is the secret code? |
+| `07-memory/05-knowledge/world/20260216-external-articles-analysis.md` | document | 0 | 0 | 外部文章深度分析报告 |
+| `07-memory/05-knowledge/world/20260216-total-unification-strategy.md` | document | 0 | 0 | Total Unification Strategy for SharedBrain |
+| `07-memory/05-knowledge/world/ai--infrastructure--survey.md` | document | 0 | 0 | 📚 AI Infrastructure Survey & Insights (2026-02-11) |
+| `07-memory/05-knowledge/world/ai-agent-design-patterns--20260216.md` | document | 0 | 0 | AI Agent 设计模式与架构 — 行业深度调研报告 |
+| `07-memory/05-knowledge/world/ai-framework-trends--20260216.md` | document | 0 | 0 | 行业深度调研：极简框架、知识管理、AI技能库 |
+| `07-memory/05-knowledge/world/external-analysis-ai4se-20260216.md` | document | 0 | 0 | External Analysis: AI4SE & Agent Collaboration |
+| `07-memory/05-knowledge/world/knowledge-from-ar-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: AR-1 Argus Prototype |
+| `07-memory/05-knowledge/world/knowledge-from-gh-3-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: GH-3 Matrix Git Hook Integration |
+| `07-memory/05-knowledge/world/knowledge-from-hc-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: HC-1 Hybrid Cortex Architecture |
+| `07-memory/05-knowledge/world/knowledge-from-mn-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: MN-1 Mnemosyne 2.0 Implementation |
+| `07-memory/05-knowledge/world/knowledge-from-nl-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: NL-1 Neural Link Prototype |
+| `07-memory/05-knowledge/world/knowledge-from-pa-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: PA-1 Pantheon Implementation |
+| `07-memory/05-knowledge/world/knowledge-from-si-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: SI-1 System Interface Standard |
+| `07-memory/05-knowledge/world/knowledge-from-四类复杂场景方法论分析-20260216.md` | document | 0 | 0 | 知识沉淀：四类复杂场景方法论与SharedBrain项目结合点分析 |
+| `07-memory/05-knowledge/world/llm-platforms-research--20260216.md` | document | 0 | 0 | 行业深度调研：LLM应用开发与多智能体平台 |
+| `07-memory/05-knowledge/world/multi-agent--compatibility--report.md` | document | 0 | 0 | 多 AI Agent 平台兼容性技术可行性报告 |
+| `07-memory/05-knowledge/world/sharedbrain-knowledge-system.md` | document | 0 | 3 | SharedBrain 知识体系 |
+| `07-memory/05-knowledge/world/startup--solo-evolution-logic--20260211.md` | document | 0 | 0 | 📜 奇点前夜的幸存者指南：从“螺丝钉”到“超级个体”的演进逻辑 |
+| `07-memory/05-knowledge/world/untitled-memory.md` | document | 0 | 0 | (untitled) |
 | `07-memory/03-dialectic/20260211--implicit-knowledge.md` | document | 0 | 0 | 🏛 Board Debate: The Shadow Interrogator |
 | `07-memory/03-dialectic/20260211--legacy.md` | document | 0 | 0 | 🗣 Board Debate: The Legacy Question |
 | `07-memory/03-dialectic/20260211--meta-cognition.md` | document | 0 | 0 | 🏛 Board Debate: The Mechanism of Evolution |
@@ -582,18 +598,18 @@
 | `07-memory/03-dialectic/capability-gap--ui-1--20260216.md` | document | 0 | 0 | 能力差距分析报告: UI-1 (Universal Interface) |
 | `07-memory/03-dialectic/knowledge-from-四类复杂场景方法论分析-20260216.md` | document | 0 | 0 | 知识沉淀：四类复杂场景方法论与SharedBrain项目结合点分析 |
 | `07-memory/03-dialectic/research--nl-1-neural-link-protocol--20260216.md` | document | 0 | 2 | Pre-research: NL-1 Neural Link Protocol for Device |
-| `07-memory/03-learnings/phase0-a--retro--patterns.md` | document | 2 | 0 | Phase 0-A 复盘 — 可复用模式 |
-| `07-memory/03-learnings/phase1-patterns.md` | document | 0 | 0 | 📚 Phase 1 经验模式沉淀 |
-| `07-memory/03-learnings/retro--droid-deep-analysis-flow-violation--20260216.md` | document | 2 | 2 | 深度复盘：为何强调后仍跳过流程？ |
-| `07-memory/03-learnings/retro--droid-file-deletion-violation--20260216.md` | document | 4 | 4 | 复盘：文件删除违规事件 |
-| `07-memory/03-learnings/retro--synapse-rfc-review--20260212.md` | rfc | 0 | 0 | 🔄 复盘: RFC Synapse Protocol 审议 — 多模型交叉验证 |
-| `07-memory/03-learnings/review-20260211-124443.md` | document | 0 | 0 | Sprint 复盘报告 |
-| `07-memory/03-learnings/review-20260211-132301.md` | document | 0 | 0 | Sprint 复盘报告 |
-| `07-memory/03-learnings/rfc--review--multi-model--pattern-20260212.md` | rfc | 0 | 0 | 🔄 复盘: RFC Synapse Protocol 审议 — 多模型交叉验证 |
-| `07-memory/04-state/active-roles.md` | document | 0 | 0 | 👥 活跃角色列表 (Active Roles Registry) |
-| `07-memory/04-state/dashboard.md` | document | 0 | 0 | SharedBrain Dashboard |
-| `07-memory/04-state/pre-genesis-state.md` | document | 6 | 0 | Pre-Genesis State (Real-time) |
-| `07-memory/04-state/system-state.md` | document | 0 | 0 | 📸 系统状态快照 (System State Snapshot) |
+| `07-memory/04-learnings/phase0-a--retro--patterns.md` | document | 2 | 0 | Phase 0-A 复盘 — 可复用模式 |
+| `07-memory/04-learnings/phase1-patterns.md` | document | 0 | 0 | 📚 Phase 1 经验模式沉淀 |
+| `07-memory/04-learnings/retro--droid-deep-analysis-flow-violation--20260216.md` | document | 2 | 2 | 深度复盘：为何强调后仍跳过流程？ |
+| `07-memory/04-learnings/retro--droid-file-deletion-violation--20260216.md` | document | 4 | 4 | 复盘：文件删除违规事件 |
+| `07-memory/04-learnings/retro--synapse-rfc-review--20260212.md` | rfc | 0 | 0 | 🔄 复盘: RFC Synapse Protocol 审议 — 多模型交叉验证 |
+| `07-memory/04-learnings/review-20260211-124443.md` | document | 0 | 0 | Sprint 复盘报告 |
+| `07-memory/04-learnings/review-20260211-132301.md` | document | 0 | 0 | Sprint 复盘报告 |
+| `07-memory/04-learnings/rfc--review--multi-model--pattern-20260212.md` | rfc | 0 | 0 | 🔄 复盘: RFC Synapse Protocol 审议 — 多模型交叉验证 |
+| `07-memory/02-state/active-roles.md` | document | 0 | 0 | 👥 活跃角色列表 (Active Roles Registry) |
+| `07-memory/02-state/dashboard.md` | document | 0 | 0 | SharedBrain Dashboard |
+| `07-memory/02-state/pre-genesis-state.md` | document | 6 | 0 | Pre-Genesis State (Real-time) |
+| `07-memory/02-state/system-state.md` | document | 0 | 0 | 📸 系统状态快照 (System State Snapshot) |
 | `07-memory/06-ideas/Harvested/seed-01--anatomy--key-and--heart.md` | document | 0 | 0 | 🫀 Anatomy of a Digital Species: The Key & The Hear |
 | `07-memory/Log/Dispatch/dispatch--log-20260212.md` | document | 0 | 0 | 调度决策日志 — 2026-02-12 |
 | `07-memory/Log/Violations/protocol--deviation-20260213--bulletin--archive.md` | document | 0 | 0 | 协议偏离记录 — Bulletin 归档操作 |
@@ -675,43 +691,43 @@
 | `08-infrastructure/Inbox/worker--trae.md` | worker_profile | 0 | 0 | 📬 Inbox — @Worker-Trae |
 | `08-infrastructure/Inbox/worker-vs-code.md` | worker_profile | 0 | 0 | 📬 Inbox — @Worker-VSCode |
 | `08-infrastructure/README.md` | index | 0 | 0 | 🐝 Hive — 多 Agent 通信中枢 |
-| `08-infrastructure/bulletin.md` | document | 0 | 6 | Hive/Bulletin.md |
-| `09-output/01-reports/20260215-agent-toolkit-analysis.md` | document | 0 | 0 | Analysis: @starlink-awaken/agent-toolkit (Mechanic |
-| `09-output/01-reports/20260215-audit-04-10.md` | document | 0 | 0 | Audit Report — 04-10 (Non-code Markdown) |
-| `09-output/01-reports/20260215-audit-l2-to-l2-full.md` | document | 0 | 0 | Audit Report — L-2 to L2 Constraints (Full, Non-co |
-| `09-output/01-reports/20260215-audit-matrix-status.md` | document | 0 | 5 | Matrix System Status Report |
-| `09-output/01-reports/20260215-deep-analysis-autopoiesis-vs-stability.md` | document | 0 | 0 | 深度综合分析：自创生与稳定性的辩证统一 (Autopoiesis vs. Stability) |
-| `09-output/01-reports/20260215-deep-learning-and-thinking-analysis.md` | document | 0 | 0 | 深度分析：Deep Learning & Thinking (System 2 for Shared |
-| `09-output/01-reports/20260215-genesis-cortex-integration-guide.md` | document | 0 | 0 | Genesis Cortex Bridge: Integration Guide |
-| `09-output/01-reports/20260215-phase1-final-retrospective.md` | document | 2 | 0 | Project Genesis: Phase 1 Final Retrospective |
-| `09-output/01-reports/20260215-project-genesis-comprehensive-report.md` | document | 0 | 0 | Project Genesis: Comprehensive Status Report (Phas |
-| `09-output/01-reports/20260215-semantic-audit-l2-to-l2.md` | document | 0 | 0 | Semantic Consistency Audit (L-2→L2) |
-| `09-output/01-reports/20260215-semantic-audit-l3-l4.md` | document | 0 | 0 | Semantic Consistency Audit (L3-L4) |
-| `09-output/01-reports/20260215-system-audit-00-10.md` | document | 0 | 0 | System Audit (00-10) — Issues List |
-| `09-output/01-reports/20260215-task-recovery-validation.md` | document | 0 | 0 | 任务恢复最佳实践验证报告 |
-| `09-output/01-reports/20260215-workflow-hub-analysis.md` | document | 0 | 0 | Analysis: Unified-Workflow-Hub (Strategy Layer) |
-| `09-output/01-reports/20260215-zeroclaw-analysis.md` | document | 0 | 0 | Analysis: ZeroClaw (The Reflex Engine) |
-| `09-output/01-reports/20260216-advanced-unification-synthesis.md` | document | 0 | 2 | Advanced Unification Synthesis Report |
-| `09-output/01-reports/20260216-audit-matrix-status.md` | document | 0 | 6 | Matrix System Status Report |
-| `09-output/01-reports/20260216-audit-post-hardening.md` | document | 0 | 1 | 🛡 SharedBrain Epoch Alpha: Post-Hardening Audit Re |
-| `09-output/01-reports/20260216-comprehensive-audit-report.md` | document | 0 | 0 | SharedBrain 综合审计报告 |
-| `09-output/01-reports/20260216-cortex-tech-spec.md` | document | 0 | 3 | Cortex System Technical Specification |
-| `09-output/01-reports/20260216-egmp-meta-mechanisms-panorama.md` | document | 0 | 0 | EGMP 元机制族全景推演与架构 |
-| `09-output/01-reports/20260216-egmp-suite-architecture.md` | document | 1 | 0 | EGMP 协议套件架构与推演评估 |
-| `09-output/01-reports/20260216-genesis-audit-comprehensive.md` | document | 0 | 7 | Genesis Epoch 3 Readiness Audit — Comprehensive As |
-| `09-output/01-reports/20260216-grand-unification-report.md` | document | 0 | 0 | Grand Unification Report: The Neuro-Symbolic Evolu |
-| `09-output/01-reports/20260216-phase-3-cortex-architecture.md` | document | 0 | 3 | Phase 3.0: Cortex Architecture Evolution Plan |
-| `09-output/01-reports/20260216-project-level-audit--worker-codex.md` | document | 0 | 3 | 项目层面全面审计报告（Codex） |
-| `09-output/01-reports/20260216-rfc-status-analysis.md` | rfc | 0 | 0 | 📜 SharedBrain RFC 提案状态分析报告 |
-| `09-output/01-reports/20260216_QUALITY_CHECK_REPORT.md` | document | 0 | 1 | 质量检查报告 — 三份研究报告 |
-| `09-output/01-reports/20260216_innovation-opportunities-report.md` | document | 0 | 0 | 报告 2: ShareBrain 架构升级的前沿创新机会点 |
-| `09-output/01-reports/20260216_pattern-comparison-report.md` | document | 0 | 0 | 报告 1: Agent 框架长程自演化能力对比分析 |
-| `09-output/01-reports/20260216_risk-assessment-report.md` | document | 0 | 0 | 报告 3: Agent 记忆幻觉风险与缓解策略 |
-| `09-output/01-reports/AGENTS.md` | entry_point | 0 | 0 | 01-reports 分析报告系统 |
-| `09-output/01-reports/Operations/AGENTS.md` | entry_point | 0 | 0 | OPERATIONS REPORTS |
-| `09-output/01-reports/README.md` | index | 1 | 0 | Reports — 系统报告索引 |
-| `09-output/01-reports/matrix-status.md` | document | 0 | 7 | Matrix System Status Report |
-| `09-output/01-reports/phase-2-completion-report.md` | document | 0 | 0 | Phase 2 Completion Report: Autopoiesis |
+| `08-infrastructure/01-hive/bulletin.md` | document | 0 | 6 | Hive/Bulletin.md |
+| `09-output/01-09-output/01-reports/20260215-agent-toolkit-analysis.md` | document | 0 | 0 | Analysis: @starlink-awaken/agent-toolkit (Mechanic |
+| `09-output/01-09-output/01-reports/20260215-audit-04-10.md` | document | 0 | 0 | Audit Report — 04-10 (Non-code Markdown) |
+| `09-output/01-09-output/01-reports/20260215-audit-l2-to-l2-full.md` | document | 0 | 0 | Audit Report — L-2 to L2 Constraints (Full, Non-co |
+| `09-output/01-09-output/01-reports/20260215-audit-matrix-status.md` | document | 0 | 5 | Matrix System Status Report |
+| `09-output/01-09-output/01-reports/20260215-deep-analysis-autopoiesis-vs-stability.md` | document | 0 | 0 | 深度综合分析：自创生与稳定性的辩证统一 (Autopoiesis vs. Stability) |
+| `09-output/01-09-output/01-reports/20260215-deep-learning-and-thinking-analysis.md` | document | 0 | 0 | 深度分析：Deep Learning & Thinking (System 2 for Shared |
+| `09-output/01-09-output/01-reports/20260215-genesis-cortex-integration-guide.md` | document | 0 | 0 | Genesis Cortex Bridge: Integration Guide |
+| `09-output/01-09-output/01-reports/20260215-phase1-final-retrospective.md` | document | 2 | 0 | Project Genesis: Phase 1 Final Retrospective |
+| `09-output/01-09-output/01-reports/20260215-project-genesis-comprehensive-report.md` | document | 0 | 0 | Project Genesis: Comprehensive Status Report (Phas |
+| `09-output/01-09-output/01-reports/20260215-semantic-audit-l2-to-l2.md` | document | 0 | 0 | Semantic Consistency Audit (L-2→L2) |
+| `09-output/01-09-output/01-reports/20260215-semantic-audit-l3-l4.md` | document | 0 | 0 | Semantic Consistency Audit (L3-L4) |
+| `09-output/01-09-output/01-reports/20260215-system-audit-00-10.md` | document | 0 | 0 | System Audit (00-10) — Issues List |
+| `09-output/01-09-output/01-reports/20260215-task-recovery-validation.md` | document | 0 | 0 | 任务恢复最佳实践验证报告 |
+| `09-output/01-09-output/01-reports/20260215-workflow-hub-analysis.md` | document | 0 | 0 | Analysis: Unified-Workflow-Hub (Strategy Layer) |
+| `09-output/01-09-output/01-reports/20260215-zeroclaw-analysis.md` | document | 0 | 0 | Analysis: ZeroClaw (The Reflex Engine) |
+| `09-output/01-09-output/01-reports/20260216-advanced-unification-synthesis.md` | document | 0 | 2 | Advanced Unification Synthesis Report |
+| `09-output/01-09-output/01-reports/20260216-audit-matrix-status.md` | document | 0 | 6 | Matrix System Status Report |
+| `09-output/01-09-output/01-reports/20260216-audit-post-hardening.md` | document | 0 | 1 | 🛡 SharedBrain Epoch Alpha: Post-Hardening Audit Re |
+| `09-output/01-09-output/01-reports/20260216-comprehensive-audit-report.md` | document | 0 | 0 | SharedBrain 综合审计报告 |
+| `09-output/01-09-output/01-reports/20260216-cortex-tech-spec.md` | document | 0 | 3 | Cortex System Technical Specification |
+| `09-output/01-09-output/01-reports/20260216-egmp-meta-mechanisms-panorama.md` | document | 0 | 0 | EGMP 元机制族全景推演与架构 |
+| `09-output/01-09-output/01-reports/20260216-egmp-suite-architecture.md` | document | 1 | 0 | EGMP 协议套件架构与推演评估 |
+| `09-output/01-09-output/01-reports/20260216-genesis-audit-comprehensive.md` | document | 0 | 7 | Genesis Epoch 3 Readiness Audit — Comprehensive As |
+| `09-output/01-09-output/01-reports/20260216-grand-unification-report.md` | document | 0 | 0 | Grand Unification Report: The Neuro-Symbolic Evolu |
+| `09-output/01-09-output/01-reports/20260216-phase-3-cortex-architecture.md` | document | 0 | 3 | Phase 3.0: Cortex Architecture Evolution Plan |
+| `09-output/01-09-output/01-reports/20260216-project-level-audit--worker-codex.md` | document | 0 | 3 | 项目层面全面审计报告（Codex） |
+| `09-output/01-09-output/01-reports/20260216-rfc-status-analysis.md` | rfc | 0 | 0 | 📜 SharedBrain RFC 提案状态分析报告 |
+| `09-output/01-09-output/01-reports/20260216_QUALITY_CHECK_REPORT.md` | document | 0 | 1 | 质量检查报告 — 三份研究报告 |
+| `09-output/01-09-output/01-reports/20260216_innovation-opportunities-report.md` | document | 0 | 0 | 报告 2: ShareBrain 架构升级的前沿创新机会点 |
+| `09-output/01-09-output/01-reports/20260216_pattern-comparison-report.md` | document | 0 | 0 | 报告 1: Agent 框架长程自演化能力对比分析 |
+| `09-output/01-09-output/01-reports/20260216_risk-assessment-report.md` | document | 0 | 0 | 报告 3: Agent 记忆幻觉风险与缓解策略 |
+| `09-output/01-09-output/01-reports/AGENTS.md` | entry_point | 0 | 0 | 01-reports 分析报告系统 |
+| `09-output/01-09-output/01-reports/Operations/AGENTS.md` | entry_point | 0 | 0 | OPERATIONS REPORTS |
+| `09-output/01-09-output/01-reports/README.md` | index | 1 | 0 | Reports — 系统报告索引 |
+| `09-output/01-09-output/01-reports/matrix-status.md` | document | 0 | 7 | Matrix System Status Report |
+| `09-output/01-09-output/01-reports/phase-2-completion-report.md` | document | 0 | 0 | Phase 2 Completion Report: Autopoiesis |
 | `09-output/03-drafts/skills/CompositeSkill_20260216130020.md` | document | 0 | 0 | CompositeSkill_20260216130020 |
 | `09-output/03-drafts/skills/skill-rfc—conceptlexiconprotocol.md` | rfc | 0 | 0 | Skill_RFC—ConceptLexiconProtocol |
 | `09-output/AGENTS.md` | entry_point | 0 | 0 | 09 OUTPUT LAYER (产出层) |
@@ -1005,128 +1021,128 @@
 | `99-backup/audit-remediation-20260216-223033/07-memory/01-feedback/optimization-p2-complete-20260216.md` | document | 2 | 1 | 代码优化实施报告 - P2 中期优化完成 |
 | `99-backup/audit-remediation-20260216-223033/07-memory/01-feedback/optimization-p3-complete-20260216.md` | document | 1 | 0 | P3 性能优化报告 - 缓存与并行化 |
 | `99-backup/audit-remediation-20260216-223033/07-memory/01-feedback/p0-optimization-complete-20260216.md` | document | 0 | 4 | P0 架构优化执行报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/20260216-external-articles-analysis.md` | document | 0 | 0 | 外部文章深度分析报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/20260216-rfc-executive-summary.md` | rfc | 0 | 0 | SharedBrain 架构演化完整分析报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/20260216-total-unification-strategy.md` | document | 0 | 0 | Total Unification Strategy for SharedBrain |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/README.md` | index | 0 | 5 | 📚 Knowledge Base |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/ai-agent-design-patterns--20260216.md` | document | 0 | 0 | AI Agent 设计模式与架构 — 行业深度调研报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/ai-framework-trends--20260216.md` | document | 0 | 0 | 行业深度调研：极简框架、知识管理、AI技能库 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-0-a-4--worker--kiro-delivery.md` | document | 0 | 0 | DELIVERY — Task 0-A-4: 造人 (@Avatar PROFILE) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-0-a-5--worker--kiro-delivery.md` | document | 0 | 0 | DELIVERY — Task 0-A-5: 启动孵化器 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-0-a-8--worker--open-code-delivery.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-0-b-0--worker--claude-delivery.md` | document | 0 | 0 | Task 0-B-0 DELIVERY — Board 协作机制建立 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-0-b-4--protocol--review--worker--claude.md` | document | 0 | 0 | 0-B-4 协议审查报告 — @Worker-Claude |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-agents.md` | document | 0 | 0 | FEEDBACK DELIVERY ARCHIVE |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-bulletin--optimization--worker--kiro-evaluation.md` | document | 0 | 0 | Bulletin 优化评估反馈 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-cx-10_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-10 ZeroClaw Deployment |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-cx-6-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: CX-6 Semantic Mapping (Fracture Fix) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-cx-8_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-8 Cortex Main Loop Optimization |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-da-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: DA-1 Decision Authorization Protocol |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--kiro-l-1--philosophy--upgrade-20260214.md` | document | 0 | 0 | DELIVERY — L-1 Philosophy 架构升级交付 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--kiro-l0--philosophy--upgrade-20260214.md` | document | 0 | 0 | DELIVERY — L0_Philosophy 元元模型完善升级 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--kiro-l0--philosophy-20260214.md` | document | 0 | 0 | 📦 DELIVERY — L0 哲学元元模型构建 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code--protocol-abc--audit-20260213.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code--retrospective-20260214.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-daa-rfc-20260213.md` | rfc | 0 | 0 | 📬 DELIVERY — RFC DAA Mechanism 审议 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-1-raci--matrix-20260214.md` | document | 0 | 0 | DELIVERY — M7-1 RACI 矩阵定义 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-2-opa--rego--policy--engine-20260214.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-3--consistency--mapping-20260214.md` | document | 0 | 0 | DELIVERY — M7-3: 一致性引擎映射设计 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-4--agent--integration--design-20260214.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-m7-5--event--sourcing-20260214.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-oc2--standards--verification-20260213.md` | document | 0 | 0 | DELIVERY Report: OC-2 标准验证率指标重定义 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-oc3--boundary--markers-20260213.md` | document | 0 | 0 | DELIVERY Report: OC-3 界属标记使用案例研究 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-oc4--integration--test-20260213.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery--open-code-oc4--retest-20260213.md` | document | 0 | 0 | Phase 0-B 集成测试复测报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-delivery-antigravity-pccp-implementation-20260215.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-dg-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: DG-1 Data Governance Standard |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-digital-life-simulation-delivery.md` | document | 0 | 0 | 数字生命模拟报告 — 完整冷启动流程体验 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-document-optimization-analysis.md` | document | 0 | 0 | 文档优化分析报告 — 基于 L-2 至 L4 约束与单一事实原则 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-epoch-1-review-worker-antigravity.md` | document | 0 | 0 | DELIVERY: Epoch 1 Comprehensive Review |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-feedback--claude--report-gov-review--20260214.md` | document | 0 | 0 | RFC 评审报告 — Report Governance Framework |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-feedback--kiro--task-0-a-7-obo-claude--20260213.md` | document | 0 | 0 | DELIVERY — Task 0-A-7 审查 (代 @Worker-Claude 执行) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-feedback--kiro--task-si-7-1--20260213.md` | document | 0 | 0 | DELIVERY — Soul Interface §7.1 资产管辖表扩展 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-feedback--kiro--task-v1-obo-open-code--20260213.md` | document | 0 | 0 | V-1 会话连续性协议完善 — DELIVERY |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-feedback--open-code--synapse-v1-delivery--20260212.md` | document | 0 | 0 | ... |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-feedback--open-code--task-0-a-8-obo-codex--20260213.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-feedback--trae--report-gov-exec--20260214.md` | document | 0 | 0 | RFC 审议报告 — Report Governance 执行完成 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-g-7--hive-rfc-check--worker--codex--20260215.md` | rfc | 0 | 0 | DELIVERY — G-7 `hive rfc check` 自动化工具 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-gh-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: GH-1 Manual Cleanup |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-inb--claude-011-acceptance--worker--kiro-20260214.md` | document | 0 | 0 | INB-Claude-011 Phase 0-B 收尾任务验收报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-inb--trae-cn-002-delivery-20260213.md` | document | 0 | 0 | DELIVERY — INB-TraeCN-002 文档翻译任务包 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-inb--trae-cn-003-delivery-20260214.md` | document | 0 | 0 | DELIVERY — INB-TraeCN-003 文档优化与维护任务 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-k-1--worker--kiro-delivery.md` | document | 0 | 0 | K-1 架构拆分分析 — DELIVERY |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-m5-m6-m7--acceptance--worker--claude-20260214.md` | document | 0 | 0 | M5/M6/M7 产出验收报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-m8--worker-vs-code-delivery-20260214.md` | document | 0 | 0 | DELIVERY — M8 Cost Ledger 基础准备 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-mm-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: MM-1 Meta-Methodology Protocol |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-nf-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: NF-1 NeuroFlow Definition |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-phase0-b--closure--worker--claude-20260214.md` | document | 0 | 0 | Phase 0-B 收尾任务执行报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-phase0-b--integration--review--worker--claude-20260214.md` | document | 0 | 0 | Phase 0-B 集成测试审查报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-pm--framework--worker--claude-review-20260214.md` | document | 0 | 0 | 分层项目管理框架评审报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-qw-1-qw-2--worker--qwen-delivery.md` | document | 0 | 0 | QW-1/QW-2 任务交付报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-qw-4-qw-5-qw-6--worker--qwen-delivery.md` | document | 0 | 0 | QW-4/QW-5/QW-6 任务交付报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-qw-7--worker--qwen-delivery.md` | document | 0 | 0 | QW-7 任务交付报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-r-1--worker--open-code-delivery.md` | document | 0 | 0 | DELIVERY — R-1 生物神经系统架构深度调研 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-r-1-r-2--worker--claude-review-20260213.md` | document | 0 | 0 | R-1 & R-2 研究报告评审报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-r-2--worker--open-code-delivery.md` | document | 0 | 0 | DELIVERY — R-2 战略缺口分析与架构蓝图评估 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-r1--worker--kiro-review.md` | document | 0 | 0 | 评审反馈 — R-1 生物神经系统架构深度调研 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-retro--g7-hive-rfc-check--worker-codex--20260215.md` | rfc | 0 | 0 | G-7 Retrospective — Hive RFC Check |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-retro--phase1-final--worker-claude--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Mind Lead Perspective |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-retro--phase1-final--worker-glm--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Scribe Perspective |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-retro--phase1-final--worker-opencode--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Kernel Lead Perspective |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-retrospective--trinity-kernel--phase-0-c--20260215.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-rfc-2026-0215-review.md` | rfc | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-rfc-daa--worker--claude-review-20260213.md` | rfc | 0 | 0 | RFC DAA Mechanism 评审报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-rfc-pgp--worker--antigravity-review-20260213.md` | rfc | 0 | 0 | 🔴 RFC 审议报告 — RFC-PGP-20260213 人事治理协议 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-rfc-tds--worker--antigravity-review-20260214.md` | rfc | 0 | 0 | 🔴 RFC 审议报告 — RFC-TDS-20260214 任务分发调配系统 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-rp-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: RP-1 Resilience Protocol |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-sg-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: SG-1 SIGMA Framework Implementation |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-sprint--worker-vs-code-delivery-20260213.md` | document | 0 | 0 | DELIVERY — Phase 0-B Sprint 任务包 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-ten-pillar-coverage-analysis.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-ten-pillar-layer-constraint-analysis.md` | document | 0 | 0 | 🔐 十柱覆盖的层级约束分析 — 从 L-2 到 L1 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-ten-pillar-placement-review.md` | document | 0 | 0 | 🏛 架构审查报告：十柱覆盖约束的放置位置 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-tpa-protocol-t-implementation-20260215.md` | document | 0 | 0 | 📐 十柱覆盖分析: Protocol-T 实施 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-trae-cn--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A 轻量复盘 — @Worker-TraeCN |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-v2--worker--kiro-acceptance.md` | document | 0 | 0 | ✅ ACCEPTANCE — ... |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-v2--worker-vs-code-delivery.md` | document | 0 | 0 | 📦 DELIVERY — V-2 基础中断系统 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-worker--antigravity--phase0-a--retro.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-worker--claude--phase0-a--retro.md` | document | 0 | 0 | Phase 0-A 轻量复盘 — @Worker-Claude |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-worker--kiro--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A 轻量复盘 — @Worker-Kiro |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-worker--trae--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A Light Retrospective — @Worker-Trae |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/coding/knowledge-from-worker-vs-code--phase0-a--retro.md` | document | 0 | 0 | (untitled) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/external-analysis-ai4se-20260216.md` | document | 0 | 0 | External Analysis: AI4SE & Agent Collaboration |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-0-b-0--worker--claude--keeper-delivery.md` | document | 0 | 0 | 📦 Board 协作机制建立 — DELIVERY 报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-20260216-compile-comprehensive-analysis-report-worker-antigravity-delivery.md` | document | 0 | 0 | ✅ DELIVERY: Comprehensive Analysis Report & 7 RFC  |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-assessment-trinity-os-implementation-20260215.md` | document | 0 | 0 | Trinity OS 实施效果评估报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-cap-review-20260212--worker--claude.md` | document | 0 | 0 | @Worker-Claude 能力标签全面深度 Review 报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-cx-7-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: CX-7 SkillForge Protocol Library |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-cx-9_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-9 SkillForge 3.0 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-feedback--copilot--role-runtime-delivery--20260214.md` | document | 0 | 0 | 📨 DELIVERY: RFC Review - Role Runtime Infrastructu |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-restoration--worker-antigravity--20260215.md` | document | 0 | 0 | DELIVERY: Self-Repair & Readiness Review |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-rfc-governance-sync-20260215-review.md` | rfc | 0 | 0 | RFC-GOVERNANCE-SYNC-20260215 自我审议报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-rfc-theory-20260215-01-review.md` | rfc | 0 | 0 | RFC-THEORY-20260215-01 自我审议报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/governance/knowledge-from-v0--validation--worker--copilot-delivery-20260213.md` | document | 0 | 0 | DELIVERY — V-0 验证任务 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/knowledge-from-四类复杂场景方法论分析-20260216.md` | document | 0 | 0 | 知识沉淀：四类复杂场景方法论与SharedBrain项目结合点分析 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/llm-platforms-research--20260216.md` | document | 0 | 0 | 行业深度调研：LLM应用开发与多智能体平台 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/multi-agent--compatibility--report.md` | document | 1 | 0 | 多 AI Agent 平台兼容性技术可行性报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/prime-capabilities-report.md` | document | 1 | 6 | @Prime 能力清单与任务类型全解 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/research-help-20260211-132355.md` | document | 1 | 0 | 🔬 调研报告: help |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/research-help-20260211-230129.md` | document | 1 | 0 | 🔬 调研报告: help |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/retro-issue-resolution-status.md` | document | 0 | 0 | 复盘问题解决状态报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/role-capabilities-report.md` | document | 1 | 5 | SharedBrain 角色能力全解 — L-2 至 L4 规范 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/sensor_data/knowledge_20260216_162445__path_to_doc_pdf.md` | document | 0 | 0 | Knowledge from /path/to/doc.pdf |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/sensor_data/knowledge_20260216_162445_https_example_com.md` | document | 0 | 0 | Knowledge from https://example.com |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/sensor_data/knowledge_20260216_162539__path_to_doc_pdf.md` | document | 0 | 0 | Knowledge from /path/to/doc.pdf |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/sensor_data/knowledge_20260216_162539_https_example_com.md` | document | 0 | 0 | Knowledge from https://example.com |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/sensor_data/knowledge_20260216_165523_What is the secret code?.md` | document | 0 | 0 | Knowledge from What is the secret code? |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/sharedbrain-knowledge-system.md` | document | 0 | 3 | SharedBrain 知识体系 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/world/knowledge-from-ar-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: AR-1 Argus Prototype |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/world/knowledge-from-gh-3-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: GH-3 Matrix Git Hook Integration |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/world/knowledge-from-hc-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: HC-1 Hybrid Cortex Architecture |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/world/knowledge-from-mn-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: MN-1 Mnemosyne 2.0 Implementation |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/world/knowledge-from-nl-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: NL-1 Neural Link Prototype |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/world/knowledge-from-pa-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: PA-1 Pantheon Implementation |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/world/knowledge-from-si-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: SI-1 System Interface Standard |
-| `99-backup/audit-remediation-20260216-223033/07-memory/02-knowledge/world/untitled-memory.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/20260216-external-articles-analysis.md` | document | 0 | 0 | 外部文章深度分析报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/20260216-rfc-executive-summary.md` | rfc | 0 | 0 | SharedBrain 架构演化完整分析报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/20260216-total-unification-strategy.md` | document | 0 | 0 | Total Unification Strategy for SharedBrain |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/README.md` | index | 0 | 5 | 📚 Knowledge Base |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/ai-agent-design-patterns--20260216.md` | document | 0 | 0 | AI Agent 设计模式与架构 — 行业深度调研报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/ai-framework-trends--20260216.md` | document | 0 | 0 | 行业深度调研：极简框架、知识管理、AI技能库 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-0-a-4--worker--kiro-delivery.md` | document | 0 | 0 | DELIVERY — Task 0-A-4: 造人 (@Avatar PROFILE) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-0-a-5--worker--kiro-delivery.md` | document | 0 | 0 | DELIVERY — Task 0-A-5: 启动孵化器 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-0-a-8--worker--open-code-delivery.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-0-b-0--worker--claude-delivery.md` | document | 0 | 0 | Task 0-B-0 DELIVERY — Board 协作机制建立 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-0-b-4--protocol--review--worker--claude.md` | document | 0 | 0 | 0-B-4 协议审查报告 — @Worker-Claude |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-agents.md` | document | 0 | 0 | FEEDBACK DELIVERY ARCHIVE |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-bulletin--optimization--worker--kiro-evaluation.md` | document | 0 | 0 | Bulletin 优化评估反馈 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-cx-10_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-10 ZeroClaw Deployment |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-cx-6-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: CX-6 Semantic Mapping (Fracture Fix) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-cx-8_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-8 Cortex Main Loop Optimization |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-da-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: DA-1 Decision Authorization Protocol |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--kiro-l-1--philosophy--upgrade-20260214.md` | document | 0 | 0 | DELIVERY — L-1 Philosophy 架构升级交付 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--kiro-l0--philosophy--upgrade-20260214.md` | document | 0 | 0 | DELIVERY — L0_Philosophy 元元模型完善升级 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--kiro-l0--philosophy-20260214.md` | document | 0 | 0 | 📦 DELIVERY — L0 哲学元元模型构建 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code--protocol-abc--audit-20260213.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code--retrospective-20260214.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-daa-rfc-20260213.md` | rfc | 0 | 0 | 📬 DELIVERY — RFC DAA Mechanism 审议 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-1-raci--matrix-20260214.md` | document | 0 | 0 | DELIVERY — M7-1 RACI 矩阵定义 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-2-opa--rego--policy--engine-20260214.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-3--consistency--mapping-20260214.md` | document | 0 | 0 | DELIVERY — M7-3: 一致性引擎映射设计 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-4--agent--integration--design-20260214.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-m7-5--event--sourcing-20260214.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-oc2--standards--verification-20260213.md` | document | 0 | 0 | DELIVERY Report: OC-2 标准验证率指标重定义 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-oc3--boundary--markers-20260213.md` | document | 0 | 0 | DELIVERY Report: OC-3 界属标记使用案例研究 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-oc4--integration--test-20260213.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery--open-code-oc4--retest-20260213.md` | document | 0 | 0 | Phase 0-B 集成测试复测报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-delivery-antigravity-pccp-implementation-20260215.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-dg-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: DG-1 Data Governance Standard |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-digital-life-simulation-delivery.md` | document | 0 | 0 | 数字生命模拟报告 — 完整冷启动流程体验 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-document-optimization-analysis.md` | document | 0 | 0 | 文档优化分析报告 — 基于 L-2 至 L4 约束与单一事实原则 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-epoch-1-review-worker-antigravity.md` | document | 0 | 0 | DELIVERY: Epoch 1 Comprehensive Review |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-feedback--claude--report-gov-review--20260214.md` | document | 0 | 0 | RFC 评审报告 — Report Governance Framework |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-feedback--kiro--task-0-a-7-obo-claude--20260213.md` | document | 0 | 0 | DELIVERY — Task 0-A-7 审查 (代 @Worker-Claude 执行) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-feedback--kiro--task-si-7-1--20260213.md` | document | 0 | 0 | DELIVERY — Soul Interface §7.1 资产管辖表扩展 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-feedback--kiro--task-v1-obo-open-code--20260213.md` | document | 0 | 0 | V-1 会话连续性协议完善 — DELIVERY |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-feedback--open-code--synapse-v1-delivery--20260212.md` | document | 0 | 0 | ... |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-feedback--open-code--task-0-a-8-obo-codex--20260213.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-feedback--trae--report-gov-exec--20260214.md` | document | 0 | 0 | RFC 审议报告 — Report Governance 执行完成 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-g-7--hive-rfc-check--worker--codex--20260215.md` | rfc | 0 | 0 | DELIVERY — G-7 `hive rfc check` 自动化工具 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-gh-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: GH-1 Manual Cleanup |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-inb--claude-011-acceptance--worker--kiro-20260214.md` | document | 0 | 0 | INB-Claude-011 Phase 0-B 收尾任务验收报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-inb--trae-cn-002-delivery-20260213.md` | document | 0 | 0 | DELIVERY — INB-TraeCN-002 文档翻译任务包 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-inb--trae-cn-003-delivery-20260214.md` | document | 0 | 0 | DELIVERY — INB-TraeCN-003 文档优化与维护任务 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-k-1--worker--kiro-delivery.md` | document | 0 | 0 | K-1 架构拆分分析 — DELIVERY |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-m5-m6-m7--acceptance--worker--claude-20260214.md` | document | 0 | 0 | M5/M6/M7 产出验收报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-m8--worker-vs-code-delivery-20260214.md` | document | 0 | 0 | DELIVERY — M8 Cost Ledger 基础准备 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-mm-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: MM-1 Meta-Methodology Protocol |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-nf-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: NF-1 NeuroFlow Definition |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-phase0-b--closure--worker--claude-20260214.md` | document | 0 | 0 | Phase 0-B 收尾任务执行报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-phase0-b--integration--review--worker--claude-20260214.md` | document | 0 | 0 | Phase 0-B 集成测试审查报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-pm--framework--worker--claude-review-20260214.md` | document | 0 | 0 | 分层项目管理框架评审报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-qw-1-qw-2--worker--qwen-delivery.md` | document | 0 | 0 | QW-1/QW-2 任务交付报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-qw-4-qw-5-qw-6--worker--qwen-delivery.md` | document | 0 | 0 | QW-4/QW-5/QW-6 任务交付报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-qw-7--worker--qwen-delivery.md` | document | 0 | 0 | QW-7 任务交付报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-r-1--worker--open-code-delivery.md` | document | 0 | 0 | DELIVERY — R-1 生物神经系统架构深度调研 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-r-1-r-2--worker--claude-review-20260213.md` | document | 0 | 0 | R-1 & R-2 研究报告评审报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-r-2--worker--open-code-delivery.md` | document | 0 | 0 | DELIVERY — R-2 战略缺口分析与架构蓝图评估 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-r1--worker--kiro-review.md` | document | 0 | 0 | 评审反馈 — R-1 生物神经系统架构深度调研 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-retro--g7-hive-rfc-check--worker-codex--20260215.md` | rfc | 0 | 0 | G-7 Retrospective — Hive RFC Check |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-retro--phase1-final--worker-claude--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Mind Lead Perspective |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-retro--phase1-final--worker-glm--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Scribe Perspective |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-retro--phase1-final--worker-opencode--20260215.md` | document | 0 | 0 | Phase 1 Retrospective: Kernel Lead Perspective |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-retrospective--trinity-kernel--phase-0-c--20260215.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-rfc-2026-0215-review.md` | rfc | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-rfc-daa--worker--claude-review-20260213.md` | rfc | 0 | 0 | RFC DAA Mechanism 评审报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-rfc-pgp--worker--antigravity-review-20260213.md` | rfc | 0 | 0 | 🔴 RFC 审议报告 — RFC-PGP-20260213 人事治理协议 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-rfc-tds--worker--antigravity-review-20260214.md` | rfc | 0 | 0 | 🔴 RFC 审议报告 — RFC-TDS-20260214 任务分发调配系统 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-rp-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: RP-1 Resilience Protocol |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-sg-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: SG-1 SIGMA Framework Implementation |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-sprint--worker-vs-code-delivery-20260213.md` | document | 0 | 0 | DELIVERY — Phase 0-B Sprint 任务包 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-ten-pillar-coverage-analysis.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-ten-pillar-layer-constraint-analysis.md` | document | 0 | 0 | 🔐 十柱覆盖的层级约束分析 — 从 L-2 到 L1 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-ten-pillar-placement-review.md` | document | 0 | 0 | 🏛 架构审查报告：十柱覆盖约束的放置位置 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-tpa-protocol-t-implementation-20260215.md` | document | 0 | 0 | 📐 十柱覆盖分析: Protocol-T 实施 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-trae-cn--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A 轻量复盘 — @Worker-TraeCN |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-v2--worker--kiro-acceptance.md` | document | 0 | 0 | ✅ ACCEPTANCE — ... |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-v2--worker-vs-code-delivery.md` | document | 0 | 0 | 📦 DELIVERY — V-2 基础中断系统 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-worker--antigravity--phase0-a--retro.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-worker--claude--phase0-a--retro.md` | document | 0 | 0 | Phase 0-A 轻量复盘 — @Worker-Claude |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-worker--kiro--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A 轻量复盘 — @Worker-Kiro |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-worker--trae--phase0-a--retro.md` | document | 0 | 0 | 🔄 Phase 0-A Light Retrospective — @Worker-Trae |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/coding/knowledge-from-worker-vs-code--phase0-a--retro.md` | document | 0 | 0 | (untitled) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/external-analysis-ai4se-20260216.md` | document | 0 | 0 | External Analysis: AI4SE & Agent Collaboration |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-0-b-0--worker--claude--keeper-delivery.md` | document | 0 | 0 | 📦 Board 协作机制建立 — DELIVERY 报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-20260216-compile-comprehensive-analysis-report-worker-antigravity-delivery.md` | document | 0 | 0 | ✅ DELIVERY: Comprehensive Analysis Report & 7 RFC  |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-assessment-trinity-os-implementation-20260215.md` | document | 0 | 0 | Trinity OS 实施效果评估报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-cap-review-20260212--worker--claude.md` | document | 0 | 0 | @Worker-Claude 能力标签全面深度 Review 报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-cx-7-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: CX-7 SkillForge Protocol Library |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-cx-9_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: CX-9 SkillForge 3.0 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-feedback--copilot--role-runtime-delivery--20260214.md` | document | 0 | 0 | 📨 DELIVERY: RFC Review - Role Runtime Infrastructu |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-restoration--worker-antigravity--20260215.md` | document | 0 | 0 | DELIVERY: Self-Repair & Readiness Review |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-rfc-governance-sync-20260215-review.md` | rfc | 0 | 0 | RFC-GOVERNANCE-SYNC-20260215 自我审议报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-rfc-theory-20260215-01-review.md` | rfc | 0 | 0 | RFC-THEORY-20260215-01 自我审议报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/governance/knowledge-from-v0--validation--worker--copilot-delivery-20260213.md` | document | 0 | 0 | DELIVERY — V-0 验证任务 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/knowledge-from-四类复杂场景方法论分析-20260216.md` | document | 0 | 0 | 知识沉淀：四类复杂场景方法论与SharedBrain项目结合点分析 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/llm-platforms-research--20260216.md` | document | 0 | 0 | 行业深度调研：LLM应用开发与多智能体平台 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/multi-agent--compatibility--report.md` | document | 1 | 0 | 多 AI Agent 平台兼容性技术可行性报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/prime-capabilities-report.md` | document | 1 | 6 | @Prime 能力清单与任务类型全解 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/research-help-20260211-132355.md` | document | 1 | 0 | 🔬 调研报告: help |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/research-help-20260211-230129.md` | document | 1 | 0 | 🔬 调研报告: help |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/retro-issue-resolution-status.md` | document | 0 | 0 | 复盘问题解决状态报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/role-capabilities-report.md` | document | 1 | 5 | SharedBrain 角色能力全解 — L-2 至 L4 规范 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/sensor_data/knowledge_20260216_162445__path_to_doc_pdf.md` | document | 0 | 0 | Knowledge from /path/to/doc.pdf |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/sensor_data/knowledge_20260216_162445_https_example_com.md` | document | 0 | 0 | Knowledge from https://example.com |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/sensor_data/knowledge_20260216_162539__path_to_doc_pdf.md` | document | 0 | 0 | Knowledge from /path/to/doc.pdf |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/sensor_data/knowledge_20260216_162539_https_example_com.md` | document | 0 | 0 | Knowledge from https://example.com |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/sensor_data/knowledge_20260216_165523_What is the secret code?.md` | document | 0 | 0 | Knowledge from What is the secret code? |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/sharedbrain-knowledge-system.md` | document | 0 | 3 | SharedBrain 知识体系 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/world/knowledge-from-ar-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: AR-1 Argus Prototype |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/world/knowledge-from-gh-3-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: GH-3 Matrix Git Hook Integration |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/world/knowledge-from-hc-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: HC-1 Hybrid Cortex Architecture |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/world/knowledge-from-mn-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: MN-1 Mnemosyne 2.0 Implementation |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/world/knowledge-from-nl-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: NL-1 Neural Link Prototype |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/world/knowledge-from-pa-1_worker-antigravity_delivery.md` | document | 0 | 1 | DELIVERY: PA-1 Pantheon Implementation |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/world/knowledge-from-si-1-worker-antigravity-delivery.md` | document | 0 | 0 | DELIVERY: SI-1 System Interface Standard |
+| `99-backup/audit-remediation-20260216-223033/07-memory/05-knowledge/world/untitled-memory.md` | document | 0 | 0 | (untitled) |
 | `99-backup/audit-remediation-20260216-223033/07-memory/03-dialectic/20260211--implicit-knowledge.md` | document | 1 | 0 | 🏛 Board Debate: The Shadow Interrogator |
 | `99-backup/audit-remediation-20260216-223033/07-memory/03-dialectic/20260211--legacy.md` | document | 1 | 0 | 🗣 Board Debate: The Legacy Question |
 | `99-backup/audit-remediation-20260216-223033/07-memory/03-dialectic/20260211--meta-cognition.md` | document | 1 | 0 | 🏛 Board Debate: The Mechanism of Evolution |
@@ -1141,19 +1157,19 @@
 | `99-backup/audit-remediation-20260216-223033/07-memory/03-dialectic/capability-gap--ui-1--20260216.md` | document | 0 | 0 | 能力差距分析报告: UI-1 (Universal Interface) |
 | `99-backup/audit-remediation-20260216-223033/07-memory/03-dialectic/knowledge-from-四类复杂场景方法论分析-20260216.md` | document | 0 | 0 | 知识沉淀：四类复杂场景方法论与SharedBrain项目结合点分析 |
 | `99-backup/audit-remediation-20260216-223033/07-memory/03-dialectic/research--nl-1-neural-link-protocol--20260216.md` | document | 0 | 2 | Pre-research: NL-1 Neural Link Protocol for Device |
-| `99-backup/audit-remediation-20260216-223033/07-memory/03-learnings/README.md` | index | 0 | 4 | Learnings & Patterns |
-| `99-backup/audit-remediation-20260216-223033/07-memory/03-learnings/phase0-a--retro--patterns.md` | document | 1 | 0 | Phase 0-A 复盘 — 可复用模式 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/03-learnings/phase1-patterns.md` | document | 0 | 0 | 📚 Phase 1 经验模式沉淀 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/03-learnings/retro--droid-deep-analysis-flow-violation--20260216.md` | document | 0 | 2 | 深度复盘：为何强调后仍跳过流程？ |
-| `99-backup/audit-remediation-20260216-223033/07-memory/03-learnings/retro--droid-file-deletion-violation--20260216.md` | document | 0 | 4 | 复盘：文件删除违规事件 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/03-learnings/retro--synapse-rfc-review--20260212.md` | rfc | 1 | 0 | 🔄 复盘: RFC Synapse Protocol 审议 — 多模型交叉验证 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/03-learnings/review-20260211-124443.md` | document | 1 | 0 | Sprint 复盘报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/03-learnings/review-20260211-132301.md` | document | 1 | 0 | Sprint 复盘报告 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/03-learnings/rfc--review--multi-model--pattern-20260212.md` | rfc | 0 | 0 | 🔄 复盘: RFC Synapse Protocol 审议 — 多模型交叉验证 |
-| `99-backup/audit-remediation-20260216-223033/07-memory/04-state/active-roles.md` | document | 0 | 0 | 👥 活跃角色列表 (Active Roles Registry) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/04-state/dashboard.md` | document | 0 | 0 | SharedBrain Dashboard |
-| `99-backup/audit-remediation-20260216-223033/07-memory/04-state/pre-genesis-state.md` | document | 1 | 0 | Pre-Genesis State (Real-time) |
-| `99-backup/audit-remediation-20260216-223033/07-memory/04-state/system-state.md` | document | 0 | 0 | 📸 系统状态快照 (System State Snapshot) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/04-learnings/README.md` | index | 0 | 4 | Learnings & Patterns |
+| `99-backup/audit-remediation-20260216-223033/07-memory/04-learnings/phase0-a--retro--patterns.md` | document | 1 | 0 | Phase 0-A 复盘 — 可复用模式 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/04-learnings/phase1-patterns.md` | document | 0 | 0 | 📚 Phase 1 经验模式沉淀 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/04-learnings/retro--droid-deep-analysis-flow-violation--20260216.md` | document | 0 | 2 | 深度复盘：为何强调后仍跳过流程？ |
+| `99-backup/audit-remediation-20260216-223033/07-memory/04-learnings/retro--droid-file-deletion-violation--20260216.md` | document | 0 | 4 | 复盘：文件删除违规事件 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/04-learnings/retro--synapse-rfc-review--20260212.md` | rfc | 1 | 0 | 🔄 复盘: RFC Synapse Protocol 审议 — 多模型交叉验证 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/04-learnings/review-20260211-124443.md` | document | 1 | 0 | Sprint 复盘报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/04-learnings/review-20260211-132301.md` | document | 1 | 0 | Sprint 复盘报告 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/04-learnings/rfc--review--multi-model--pattern-20260212.md` | rfc | 0 | 0 | 🔄 复盘: RFC Synapse Protocol 审议 — 多模型交叉验证 |
+| `99-backup/audit-remediation-20260216-223033/07-memory/02-state/active-roles.md` | document | 0 | 0 | 👥 活跃角色列表 (Active Roles Registry) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/02-state/dashboard.md` | document | 0 | 0 | SharedBrain Dashboard |
+| `99-backup/audit-remediation-20260216-223033/07-memory/02-state/pre-genesis-state.md` | document | 1 | 0 | Pre-Genesis State (Real-time) |
+| `99-backup/audit-remediation-20260216-223033/07-memory/02-state/system-state.md` | document | 0 | 0 | 📸 系统状态快照 (System State Snapshot) |
 | `99-backup/audit-remediation-20260216-223033/07-memory/06-ideas/Harvested/seed-01--anatomy--key-and--heart.md` | document | 1 | 0 | 🫀 Anatomy of a Digital Species: The Key & The Hear |
 | `99-backup/audit-remediation-20260216-223033/07-memory/06-ideas/README.md` | index | 0 | 1 | Ideas |
 | `99-backup/audit-remediation-20260216-223033/07-memory/AGENTS.md` | entry_point | 0 | 0 | 07 MEMORY LAYER (记忆层) |
@@ -1174,19 +1190,19 @@
 | `99-backup/audit-remediation-20260216-223033/08-infrastructure/02-systems/neural_link/README.md` | index | 0 | 1 | Neural Link - Context-Aware Intent Prediction |
 | `99-backup/audit-remediation-20260216-223033/08-infrastructure/02-systems/pao/neural-pulsar-spec.md` | document | 0 | 1 | Specification: Neural Pulsar (PAO Engine Core) |
 | `99-backup/audit-remediation-20260216-223033/08-infrastructure/02-systems/ui-1/README.md` | index | 0 | 0 | UI-1: Universal Interface |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260215-audit-matrix-status.md` | document | 0 | 5 | Matrix System Status Report |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260215-phase1-final-retrospective.md` | document | 0 | 0 | Project Genesis: Phase 1 Final Retrospective |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260216-advanced-unification-synthesis.md` | document | 0 | 2 | Advanced Unification Synthesis Report |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260216-audit-matrix-status.md` | document | 0 | 4 | Matrix System Status Report |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260216-cortex-tech-spec.md` | document | 0 | 3 | Cortex System Technical Specification |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260216-genesis-audit-comprehensive.md` | document | 0 | 7 | Genesis Epoch 3 Readiness Audit — Comprehensive As |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260216-phase-3-cortex-architecture.md` | document | 0 | 3 | Phase 3.0: Cortex Architecture Evolution Plan |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260216_QUALITY_CHECK_REPORT.md` | document | 0 | 1 | 质量检查报告 — 三份研究报告 |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260216_innovation-opportunities-report.md` | document | 0 | 0 | 报告 2: ShareBrain 架构升级的前沿创新机会点 |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260216_pattern-comparison-report.md` | document | 0 | 0 | 报告 1: Agent 框架长程自演化能力对比分析 |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/20260216_risk-assessment-report.md` | document | 0 | 0 | 报告 3: Agent 记忆幻觉风险与缓解策略 |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/matrix-status.md` | document | 0 | 7 | Matrix System Status Report |
-| `99-backup/audit-remediation-20260216-223033/09-output/01-reports/phase-2-completion-report.md` | document | 0 | 0 | Phase 2 Completion Report: Autopoiesis |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260215-audit-matrix-status.md` | document | 0 | 5 | Matrix System Status Report |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260215-phase1-final-retrospective.md` | document | 0 | 0 | Project Genesis: Phase 1 Final Retrospective |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260216-advanced-unification-synthesis.md` | document | 0 | 2 | Advanced Unification Synthesis Report |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260216-audit-matrix-status.md` | document | 0 | 4 | Matrix System Status Report |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260216-cortex-tech-spec.md` | document | 0 | 3 | Cortex System Technical Specification |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260216-genesis-audit-comprehensive.md` | document | 0 | 7 | Genesis Epoch 3 Readiness Audit — Comprehensive As |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260216-phase-3-cortex-architecture.md` | document | 0 | 3 | Phase 3.0: Cortex Architecture Evolution Plan |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260216_QUALITY_CHECK_REPORT.md` | document | 0 | 1 | 质量检查报告 — 三份研究报告 |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260216_innovation-opportunities-report.md` | document | 0 | 0 | 报告 2: ShareBrain 架构升级的前沿创新机会点 |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260216_pattern-comparison-report.md` | document | 0 | 0 | 报告 1: Agent 框架长程自演化能力对比分析 |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/20260216_risk-assessment-report.md` | document | 0 | 0 | 报告 3: Agent 记忆幻觉风险与缓解策略 |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/matrix-status.md` | document | 0 | 7 | Matrix System Status Report |
+| `99-backup/audit-remediation-20260216-223033/09-output/01-09-output/01-reports/phase-2-completion-report.md` | document | 0 | 0 | Phase 2 Completion Report: Autopoiesis |
 | `99-backup/audit-remediation-20260216-223033/09-output/03-drafts/skills/CompositeSkill_20260216130020.md` | document | 0 | 0 | CompositeSkill_20260216130020 |
 | `99-backup/audit-remediation-20260216-223033/09-output/03-drafts/skills/skill-rfc—conceptlexiconprotocol.md` | rfc | 0 | 0 | Skill_RFC—ConceptLexiconProtocol |
 | `99-backup/audit-remediation-20260216-223033/09-output/Genesis_Report_v1.0_20260216.md` | document | 0 | 0 | Genesis Report v1.0 — 创世系统完整性审计 |
@@ -1236,7 +1252,7 @@
 | `99-backup/audit-remediation-meta-ref-20260216-223853/06-context/01-rfc/draft/rfc--genesis-epoch-3-bridge--20260216.md` | rfc | 0 | 0 | RFC: Genesis Epoch 3 (Symbiosis) - Infrastructure  |
 | `99-backup/audit-remediation-meta-ref-20260216-223853/06-context/RFC_Active/RFC_Autonomy_Protocol_v1.md` | rfc | 0 | 0 | RFC: Autonomy Protocol - The "Curiosity Loop" (Cor |
 | `99-backup/audit-remediation-meta-ref-20260216-223853/06-context/RFC_Active/RFC_Sensor_Layer_v1.md` | rfc | 0 | 0 | RFC: Argus - Autonomous Knowledge Acquisition Laye |
-| `99-backup/audit-remediation-meta-ref-20260216-223853/07-memory/02-knowledge/p0-governance-remediation-plan-20260216.md` | document | 0 | 0 | P0 紧急修复计划 (Governance Audit Remediation Plan) |
+| `99-backup/audit-remediation-meta-ref-20260216-223853/07-memory/05-knowledge/p0-governance-remediation-plan-20260216.md` | document | 0 | 0 | P0 紧急修复计划 (Governance Audit Remediation Plan) |
 | `99-backup/audit-remediation-warning-clean-20260216-224438/04-governance/03-protocols/rfc-agent-protocol-v1-20260216.md` | rfc | 0 | 0 | RFC: Agent Communication Protocol v1.0 |
 | `99-backup/audit-remediation-warning-clean-20260216-224438/04-governance/03-protocols/rfc-capability-system-v1-20260216.md` | rfc | 0 | 0 | RFC: Agent Dynamic Capability System v1.0 |
 | `99-backup/audit-remediation-warning-clean-20260216-224438/04-governance/03-protocols/rfc-fine-grained-permission-v1-20260216.md` | rfc | 0 | 0 | RFC: Fine-Grained Permission Model v1.0 |
@@ -1247,9 +1263,9 @@
 | `99-backup/audit-remediation-warning-clean-20260216-224438/06-context/01-rfc/active/RFC_Pack_Droid_Protocols/reviews/codex--review--dashboard--20260216.md` | document | 0 | 0 | RFC 评审报告 |
 | `99-backup/audit-remediation-warning-clean-20260216-224438/06-context/01-rfc/active/rfc--formal-summary-fix--20260216.md` | rfc | 0 | 0 | RFC: 形式化摘要规范化修复提案 v1.0 |
 | `99-backup/audit-remediation-warning-clean-20260216-224438/06-context/01-rfc/active/rfc--neural-link-prototype--20260216.md` | rfc | 0 | 5 | RFC: NL-1 Neural Link Prototype |
-| `99-backup/audit-remediation-warning-clean-20260216-224438/07-memory/02-knowledge/20260216-total-unification-strategy.md` | document | 0 | 0 | Total Unification Strategy for SharedBrain |
-| `99-backup/audit-remediation-warning-clean-20260216-224438/09-output/01-reports/20260216-audit-matrix-status.md` | document | 0 | 4 | Matrix System Status Report |
-| `99-backup/audit-remediation-warning-clean-20260216-224438/09-output/01-reports/20260216-genesis-audit-comprehensive.md` | document | 0 | 7 | Genesis Epoch 3 Readiness Audit — Comprehensive As |
+| `99-backup/audit-remediation-warning-clean-20260216-224438/07-memory/05-knowledge/20260216-total-unification-strategy.md` | document | 0 | 0 | Total Unification Strategy for SharedBrain |
+| `99-backup/audit-remediation-warning-clean-20260216-224438/09-output/01-09-output/01-reports/20260216-audit-matrix-status.md` | document | 0 | 4 | Matrix System Status Report |
+| `99-backup/audit-remediation-warning-clean-20260216-224438/09-output/01-09-output/01-reports/20260216-genesis-audit-comprehensive.md` | document | 0 | 7 | Genesis Epoch 3 Readiness Audit — Comprehensive As |
 | `99-backup/audit-remediation-warning-clean-20260216-224438/09-output/EPOCH_ALPHA_AUDIT_20260216.md` | document | 0 | 0 | DEEP ARCHITECTURAL AUDIT: SharedBrain at Epoch Alp |
 | `AGENTS.md` | entry_point | 2 | 4 | 🕸 AGENTS — SharedBrain 十柱矩阵注册表 |
 | `CONTRIBUTING.md` | entry_point | 0 | 5 | 贡献指南 (CONTRIBUTING) |

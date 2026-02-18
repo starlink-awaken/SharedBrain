@@ -1,0 +1,11 @@
+{
+  "id": "aggregation-groupby",
+  "name": "aggregation-groupby",
+  "version": "1.0.0",
+  "description": "Aggregation and GroupBy",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/pandas-pro/references/aggregation-groupby.md",
+    "provides_capability": "external-skill"
+  }
+}

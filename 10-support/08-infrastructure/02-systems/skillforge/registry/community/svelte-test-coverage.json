@@ -1,0 +1,11 @@
+{
+  "id": "svelte-test-coverage",
+  "name": "svelte-test-coverage",
+  "version": "1.0.0",
+  "description": "/svelte:test-coverage",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/svelte/svelte-test-coverage.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "llms_txt_support",
+  "name": "LLMS_TXT_SUPPORT",
+  "version": "1.0.0",
+  "description": "llms.txt Support",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/reference/LLMS_TXT_SUPPORT.md",
+    "provides_capability": "external-skill"
+  }
+}

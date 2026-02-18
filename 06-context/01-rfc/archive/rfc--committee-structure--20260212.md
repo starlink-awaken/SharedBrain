@@ -6,19 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Author: '@Worker-Claude (PAI)'
-Date: '2026-02-12'
-Extends: Charter.md, GovernanceOps.md
-Pre-Genesis: '@Worker-Claude (创建) + @Worker-Kiro (维护)<br>**Post-Genesis**: @Keeper
-  (执行) + @GM Patrol (监督) |'
-Priority: P1 (High)
-Purpose: 存储所有 RFC 的审议反馈，为 Board 决策提供依据。
-Ref: '`Context/RFC_Active/{RFC_File}.md`'
-Reviewer: '@Worker-{Name}'
-Verdict:
-- APPROVED / APPROVED with Minor Revisions / REJECT / NEED REVISION
 ---
 
 ## 0. 形式化摘要 ≝

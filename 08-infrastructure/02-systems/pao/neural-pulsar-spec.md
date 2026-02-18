@@ -9,6 +9,13 @@ Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+Neural pulsar spec ≝ { ... }
+```
+
+
 
 # Specification: Neural Pulsar (PAO Engine Core)
 
@@ -47,7 +54,7 @@ Constraint: REQUIRED
 ## 4. 架构集成
 
 - **SSOT**: 每一跳的结果必须同步写入 `08-infrastructure/02-systems/matrix/matrix_data.json`。
-- **记忆**: 评估后的高质量路径自动存入 `07-memory/02-knowledge/patterns/`。
+- **记忆**: 评估后的高质量路径自动存入 `07-memory/05-knowledge/patterns/`。
 
 ## 5. 安全熔断 (Safety Cut-off)
 

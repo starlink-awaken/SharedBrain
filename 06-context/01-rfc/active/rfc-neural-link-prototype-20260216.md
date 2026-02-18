@@ -6,12 +6,14 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Tags: '[neural-link, context-injection, intent-prediction, proactive-suggestion]'
-RFC_ID: RFC_NL_1
-Related: '[02-heaven/06-mnemosyne/mnemosyne.md, 07-memory/README.md]'
 ---
+## 0. 形式化摘要 ≝
+
+```
+Rfc neural link prototype 20260216 ≝ { ... }
+```
+
+
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 
@@ -508,7 +510,7 @@ def test_inject_to_suggest():
 ### Data Handling
 
 **Context Data**:
-- Stored locally in `07-memory/04-state/neural_link/`
+- Stored locally in `07-memory/02-state/neural_link/`
 - Never transmitted to external services (unless LLM v2)
 - Retained for 7 days, then auto-purged
 

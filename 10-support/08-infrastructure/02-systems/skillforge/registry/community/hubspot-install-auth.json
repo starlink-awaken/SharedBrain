@@ -1,0 +1,11 @@
+{
+  "id": "hubspot-install-auth",
+  "name": "hubspot-install-auth",
+  "version": "1.0.0",
+  "description": "hubspot-install-auth",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/hubspot/hubspot-install-auth.md",
+    "provides_capability": "external-skill"
+  }
+}

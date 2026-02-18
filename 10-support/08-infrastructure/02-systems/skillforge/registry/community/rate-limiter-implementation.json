@@ -1,0 +1,11 @@
+{
+  "id": "rate-limiter-implementation",
+  "name": "rate-limiter-implementation",
+  "version": "1.0.0",
+  "description": "Rate Limiter Implementation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-rate-limits/references/rate-limiter-implementation.md",
+    "provides_capability": "external-skill"
+  }
+}

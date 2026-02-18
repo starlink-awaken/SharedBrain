@@ -1,0 +1,11 @@
+{
+  "id": "soc2-audit",
+  "name": "soc2-audit",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/security/soc2-audit-helper/commands/soc2-audit.md",
+    "provides_capability": "external-skill"
+  }
+}

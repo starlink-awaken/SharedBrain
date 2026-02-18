@@ -1,0 +1,11 @@
+{
+  "id": "m2-1",
+  "name": "m2-1",
+  "version": "1.0.0",
+  "description": "Compatible Anthropic API",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Agent-Skills-for-Context-Engineering/examples/interleaved_thinking/docs/m2-1.md",
+    "provides_capability": "external-skill"
+  }
+}

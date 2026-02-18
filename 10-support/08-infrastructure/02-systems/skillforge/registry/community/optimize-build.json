@@ -1,0 +1,11 @@
+{
+  "id": "optimize-build",
+  "name": "optimize-build",
+  "version": "1.0.0",
+  "description": "Optimize Build Command",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/performance/optimize-build.md",
+    "provides_capability": "external-skill"
+  }
+}

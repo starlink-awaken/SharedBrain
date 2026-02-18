@@ -1,0 +1,11 @@
+{
+  "id": "off-by-one",
+  "name": "off-by-one",
+  "version": "1.0.0",
+  "description": "Off-By-One Errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/off-by-one.md",
+    "provides_capability": "external-skill"
+  }
+}

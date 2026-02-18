@@ -1,0 +1,11 @@
+{
+  "id": "scientific-skills",
+  "name": "scientific-skills",
+  "version": "1.0.0",
+  "description": "Scientific Skills",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-scientific-skills/docs/scientific-skills.md",
+    "provides_capability": "external-skill"
+  }
+}

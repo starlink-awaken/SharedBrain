@@ -1,0 +1,11 @@
+{
+  "id": "training-pipelines",
+  "name": "training-pipelines",
+  "version": "1.0.0",
+  "description": "Training Pipelines",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/ml-pipeline/references/training-pipelines.md",
+    "provides_capability": "external-skill"
+  }
+}

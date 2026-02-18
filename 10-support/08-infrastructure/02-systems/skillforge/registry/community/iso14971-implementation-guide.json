@@ -1,0 +1,11 @@
+{
+  "id": "iso14971-implementation-guide",
+  "name": "iso14971-implementation-guide",
+  "version": "1.0.0",
+  "description": "ISO 14971:2019 Implementation Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/risk-management-specialist/references/iso14971-implementation-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

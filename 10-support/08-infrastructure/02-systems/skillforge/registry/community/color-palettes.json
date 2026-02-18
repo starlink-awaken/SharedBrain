@@ -1,0 +1,11 @@
+{
+  "id": "color_palettes",
+  "name": "color_palettes",
+  "version": "1.0.0",
+  "description": "Scientific Color Palettes and Guidelines",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-visualization/references/color_palettes.md",
+    "provides_capability": "external-skill"
+  }
+}

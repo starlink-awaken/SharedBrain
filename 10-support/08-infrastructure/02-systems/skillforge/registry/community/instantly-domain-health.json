@@ -1,0 +1,11 @@
+{
+  "id": "instantly-domain-health",
+  "name": "instantly-domain-health",
+  "version": "1.0.0",
+  "description": "instantly-domain-health",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/instantly/instantly-domain-health.md",
+    "provides_capability": "external-skill"
+  }
+}

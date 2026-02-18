@@ -1,0 +1,11 @@
+{
+  "id": "249-mc-memo-2025-12-26-all",
+  "name": "249-MC-MEMO-2025-12-26-all",
+  "version": "1.0.0",
+  "description": "All Plugins Now 100% Free",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/249-MC-MEMO-2025-12-26-all.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "langchain-load-scale",
+  "name": "langchain-load-scale",
+  "version": "1.0.0",
+  "description": "langchain-load-scale",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/langchain/langchain-load-scale.md",
+    "provides_capability": "external-skill"
+  }
+}

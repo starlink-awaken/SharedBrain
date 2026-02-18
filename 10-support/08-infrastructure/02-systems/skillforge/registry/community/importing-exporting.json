@@ -1,0 +1,11 @@
+{
+  "id": "importing_exporting",
+  "name": "importing_exporting",
+  "version": "1.0.0",
+  "description": "Matchms Importing and Exporting Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/matchms/references/importing_exporting.md",
+    "provides_capability": "external-skill"
+  }
+}

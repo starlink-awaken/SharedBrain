@@ -1,0 +1,11 @@
+{
+  "id": "compareprompts",
+  "name": "ComparePrompts",
+  "version": "1.0.0",
+  "description": "ComparePrompts Workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Local-Skills/Personal_AI_Infrastructure/Releases/v2.4/.claude/skills/Evals/Workflows/ComparePrompts.md",
+    "provides_capability": "external-skill"
+  }
+}

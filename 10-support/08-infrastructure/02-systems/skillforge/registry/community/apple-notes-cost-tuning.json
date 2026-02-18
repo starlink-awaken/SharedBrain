@@ -1,0 +1,11 @@
+{
+  "id": "apple-notes-cost-tuning",
+  "name": "apple-notes-cost-tuning",
+  "version": "1.0.0",
+  "description": "apple-notes-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/apple-notes/apple-notes-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

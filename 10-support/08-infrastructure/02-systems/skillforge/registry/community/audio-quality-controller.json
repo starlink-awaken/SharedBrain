@@ -1,0 +1,11 @@
+{
+  "id": "audio-quality-controller",
+  "name": "audio-quality-controller",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/ffmpeg-clip-team/audio-quality-controller.md",
+    "provides_capability": "external-skill"
+  }
+}

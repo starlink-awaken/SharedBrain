@@ -1,0 +1,11 @@
+{
+  "id": "shopify-local-dev-loop",
+  "name": "shopify-local-dev-loop",
+  "version": "1.0.0",
+  "description": "shopify-local-dev-loop",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/shopify/shopify-local-dev-loop.md",
+    "provides_capability": "external-skill"
+  }
+}

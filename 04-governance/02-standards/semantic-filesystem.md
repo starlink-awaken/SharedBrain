@@ -53,7 +53,7 @@ The **Memex** (Module F) will maintain a real-time index:
 
 ### 3.1 Operations
 - **Move**: When a file moves, Memex updates the path. The SID remains constant.
-- **Link**: Links should ideally use SIDs (e.g., `[[SID:L0-AXIOM-prime001]]`), resolved by a plugin or pre-processor.
+- **Link**: Links should ideally use SIDs (e.g., `~~[[SID:L0-AXIOM-prime001]]~~ (GHOST_LINK)`), resolved by a plugin or pre-processor.
 
 ## 4. Implementation
 - **Phase 1**: Add SIDs to all Sacred Files (00-04).

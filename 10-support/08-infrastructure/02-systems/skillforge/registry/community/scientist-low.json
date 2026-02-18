@@ -1,0 +1,11 @@
+{
+  "id": "scientist-low",
+  "name": "scientist-low",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/agents/scientist-low.md",
+    "provides_capability": "external-skill"
+  }
+}

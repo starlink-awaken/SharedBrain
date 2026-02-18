@@ -1,3 +1,19 @@
+---
+Type: Knowledge
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
+---
+
+## 0. 形式化摘要 ≝
+
+```
+Health ≝ { ... }
+```
+
+
+
 # 🧠 SharedBrain 健康报告
 > 编译时间: 2026-02-17 07:28:25 | 文件数: 1224
 
@@ -105,7 +121,7 @@
 | 12 | `01-philosophy/02-dimensions/primitives.md` | L-1 | 6 | 核心原语符号系统 |
 | 13 | `02-heaven/02-cognition/worldview.md` | L0 | 6 | 🌌 L0 三观 (Worldview) — L0 天道层 |
 | 14 | `04-governance/03-protocols/creation-protocol.md` | L2 | 6 | 资产创建协议 (Creation Protocol) — L2 治理层 |
-| 15 | `07-memory/04-state/pre-genesis-state.md` | L4 | 6 | Pre-Genesis State (Real-time) |
+| 15 | `07-memory/02-state/pre-genesis-state.md` | L4 | 6 | Pre-Genesis State (Real-time) |
 
 ## 💡 警告
 

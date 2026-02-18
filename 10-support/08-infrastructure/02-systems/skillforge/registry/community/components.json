@@ -1,0 +1,11 @@
+{
+  "id": "components",
+  "name": "components",
+  "version": "1.0.0",
+  "description": "Building Generic Components",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/avalonia-layout-zafiro/components.md",
+    "provides_capability": "external-skill"
+  }
+}

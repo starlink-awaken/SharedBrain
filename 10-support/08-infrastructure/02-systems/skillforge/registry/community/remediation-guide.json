@@ -1,0 +1,11 @@
+{
+  "id": "remediation_guide",
+  "name": "remediation_guide",
+  "version": "1.0.0",
+  "description": "Secret Remediation Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-761-secret-scanner/references/remediation_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

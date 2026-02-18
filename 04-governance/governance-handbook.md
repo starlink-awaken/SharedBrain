@@ -1,7 +1,7 @@
 ---
 Status: ACTIVE
 Version: 1.0
-Owner: "@Worker-Claude"
+Owner: '@Worker-Claude'
 Authority: 04-governance/INDEX.md
 Created: "2026-02-16"
 Updated: "2026-02-16"
@@ -9,6 +9,13 @@ Layer: L2
 Constraint: REQUIRED
 Type: Handbook
 ---
+## 0. 形式化摘要 ≝
+
+```
+Governance handbook ≝ { ... }
+```
+
+
 
 # 📖 治理手册 (Governance Handbook)
 
@@ -24,7 +31,7 @@ Type: Handbook
 
 1. **首次启动**: 阅读 [`SOUL.md`](../SOUL.md) - 完成冷启动协议 (0-4步)
 2. **理解架构**: 阅读 [`AGENTS.md`](../AGENTS.md) - 了解10柱架构
-3. **查看状态**: 阅读 [`07-memory/04-state/pre-genesis-state.md`](../07-memory/04-state/pre-genesis-state.md)
+3. **查看状态**: 阅读 [`07-memory/02-state/pre-genesis-state.md`](../07-memory/02-state/pre-genesis-state.md)
 4. **检查任务**: 阅读 [`05-actors/04-tasks/global-todo.md`](../05-actors/04-tasks/global-todo.md)
 5. **返回这里**: 查询具体规范
 
@@ -53,7 +60,7 @@ Type: Handbook
 ---
 Status: ACTIVE | DRAFT | ARCHIVED
 Version: 1.0
-Owner: "@Worker-Name"
+Owner: '@Worker-Name'
 Authority: 路径/到/父文档.md
 Created: "YYYY-MM-DD"
 Updated: "YYYY-MM-DD"
@@ -202,7 +209,7 @@ rfc--<简短描述>--YYYYMMDD.md
 ---
 Status: DRAFT
 Type: RFC
-Owner: "@Worker-Name"
+Owner: '@Worker-Name'
 Created: "YYYY-MM-DD"
 ---
 
@@ -653,9 +660,9 @@ black 10-support/01-scripts/
 ```
 文件类型?
 ├─ 任务反馈 → 07-memory/01-feedback/
-├─ 知识沉淀 → 07-memory/02-knowledge/
+├─ 知识沉淀 → 07-memory/05-knowledge/
 ├─ RFC → 06-context/01-rfc/active/
-├─ 报告 → 09-output/01-reports/
+├─ 报告 → 09-output/01-09-output/01-reports/
 ├─ 工具脚本 → 10-support/01-scripts/
 ├─ 测试文件 → tests/
 └─ 其他 → 咨询 @Prime 或参考类似文件
@@ -677,7 +684,7 @@ black 10-support/01-scripts/
 
 ```bash
 # 1. 查看系统状态
-cat 07-memory/04-state/pre-genesis-state.md
+cat 07-memory/02-state/pre-genesis-state.md
 
 # 2. 查看全局任务
 cat 05-actors/04-tasks/global-todo.md

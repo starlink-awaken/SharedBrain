@@ -1,7 +1,7 @@
 ---
 Status: ACTIVE
 Version: 1.0
-Owner: "@Worker-Antigravity"
+Owner: '@Worker-Antigravity'
 Authority: README.md/INDEX.md
 Created: 2026-02-15
 Layer: L4

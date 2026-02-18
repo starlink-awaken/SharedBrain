@@ -1,0 +1,11 @@
+{
+  "id": "204-dr-sops-01-multi-agent-rate",
+  "name": "204-DR-SOPS-01-multi-agent-rate",
+  "version": "1.0.0",
+  "description": "Multi-Agent Rate Limit Management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/204-DR-SOPS-01-multi-agent-rate.md",
+    "provides_capability": "external-skill"
+  }
+}

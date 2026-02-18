@@ -1,0 +1,11 @@
+{
+  "id": "issue-588-api-key-usage-warning",
+  "name": "issue-588-api-key-usage-warning",
+  "version": "1.0.0",
+  "description": "Issue 588: Unexpected API Charges from ANTHROPIC_API_KEY Discovery",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/issue-588-api-key-usage-warning.md",
+    "provides_capability": "external-skill"
+  }
+}

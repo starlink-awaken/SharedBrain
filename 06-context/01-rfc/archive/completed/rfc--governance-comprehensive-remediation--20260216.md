@@ -6,17 +6,6 @@ Owner: '@Worker-Kiro'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-ID: RFC-20260216-GCR-01
-Title: 全面治理修复提案 (Governance Comprehensive Remediation)
-Authors:
-- '@Worker-Kiro'
-Reviewers:
-- '@Prime'
-- '@Board'
-Dependencies:
-- RFC-20260216-LARM-01 (LayerMap 对齐)
 ---
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
@@ -154,14 +143,14 @@ Phase 1 (P0) → Phase 2 (P1) → Phase 3 (P2)
    优化方案:
    ```
    09-output/
-   ├── 01-reports/
+   ├── 01-09-output/01-reports/
    │   ├── analysis/        # 分析报告
    │   ├── audit/           # 审计报告
    │   ├── research/        # 研究报告
    │   └── retrospective/   # 复盘报告
    └── 02-archive/
        ├── rfc/             # RFC 归档
-       ├── reports/         # 报告归档 (按年份)
+       ├── 09-output/01-09-output/01-reports/         # 报告归档 (按年份)
        └── projects/        # 项目归档
    
    07-memory/

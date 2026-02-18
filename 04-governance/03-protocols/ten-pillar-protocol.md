@@ -1,16 +1,12 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Updated: '2026-02-15'
 Created: 2026-02-15
-Layer: L2
-Constraint: REQUIRED
-Type: Knowledge
+Updated: '2026-02-15'
 ---
-
-
 
 ---
 
@@ -188,7 +184,7 @@ complete_analysis ≝
    └── 不满足 → 补充 或 豁免 (§4)
 
 4. 记录分析结果
-   └── 归档至 07-memory/02-knowledge/ 或 RFC 附件
+   └── 归档至 07-memory/05-knowledge/ 或 RFC 附件
 ```
 
 ### 5.2 快速路径

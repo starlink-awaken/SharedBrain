@@ -1,0 +1,11 @@
+{
+  "id": "vercel-load-scale",
+  "name": "vercel-load-scale",
+  "version": "1.0.0",
+  "description": "vercel-load-scale",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/vercel/vercel-load-scale.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "brightdata-debug-bundle",
+  "name": "brightdata-debug-bundle",
+  "version": "1.0.0",
+  "description": "brightdata-debug-bundle",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/brightdata/brightdata-debug-bundle.md",
+    "provides_capability": "external-skill"
+  }
+}

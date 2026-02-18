@@ -1,0 +1,11 @@
+{
+  "id": "common_tags",
+  "name": "common_tags",
+  "version": "1.0.0",
+  "description": "Common DICOM Tags Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pydicom/references/common_tags.md",
+    "provides_capability": "external-skill"
+  }
+}

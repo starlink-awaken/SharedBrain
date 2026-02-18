@@ -1,0 +1,11 @@
+{
+  "id": "sync",
+  "name": "sync",
+  "version": "1.0.0",
+  "description": "Orchestration Sync Command",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/orchestration/sync.md",
+    "provides_capability": "external-skill"
+  }
+}

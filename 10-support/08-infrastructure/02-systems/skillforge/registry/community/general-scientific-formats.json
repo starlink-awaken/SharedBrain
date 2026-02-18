@@ -1,0 +1,11 @@
+{
+  "id": "general_scientific_formats",
+  "name": "general_scientific_formats",
+  "version": "1.0.0",
+  "description": "General Scientific Data Formats Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/exploratory-data-analysis/references/general_scientific_formats.md",
+    "provides_capability": "external-skill"
+  }
+}

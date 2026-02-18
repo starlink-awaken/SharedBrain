@@ -1,0 +1,11 @@
+{
+  "id": "attio-common-errors",
+  "name": "attio-common-errors",
+  "version": "1.0.0",
+  "description": "attio-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/attio/attio-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

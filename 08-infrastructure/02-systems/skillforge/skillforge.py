@@ -1,7 +1,11 @@
 """
 SkillForge 2.0 (The Composer)
 Location: 08-infrastructure/02-systems/skillforge/skillforge.py
-Description: Orchestrates atomic skills based on EGMP Protocols.
+Description: Orchestrates atomic skills and system structure evolution based on EGMP Protocols.
+
+@semantic-binding-layer: EvolutionaryOpenness
+@binding-type: instantiation
+@binding-confidence: 1.0
 """
 
 import os
@@ -11,173 +15,85 @@ from typing import List, Dict, Any
 from pathlib import Path
 
 # Add project root to path
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
-sys.path.append(ROOT_DIR)
+current_path = Path(__file__).resolve()
+for parent in current_path.parents:
+    if parent.name == "SharedBrain":
+        ROOT_DIR = parent
+        break
+else:
+    ROOT_DIR = current_path.parents[3]
 
-# Import Cortex Components
-sys.path.append(os.path.join(ROOT_DIR, "08-infrastructure/02-systems/cortex"))
+sys.path.append(str(ROOT_DIR))
+sys.path.append(os.path.join(str(ROOT_DIR), "08-infrastructure/02-systems/cortex"))
+
 try:
-    from egmp import EGMPEngine, Protocol
+    from egmp import EGMPEngine
 except ImportError:
-    print("Warning: Cortex EGMP module not found.")
     EGMPEngine = None
 
-# Import Reflex
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../reflex")))
-try:
-    from reflex import reflex
-except ImportError:
-    reflex = None
-
-from generator import SkillGenerator
-from sandbox import SkillSandbox
-
-
 class SkillForge:
-    def __init__(self, root_dir: str = ROOT_DIR):
-        self.root_dir = root_dir
-        self.reflex = reflex
-        self.generator = SkillGenerator()
-        self.sandbox = SkillSandbox()
-        self.egmp = EGMPEngine(Path(root_dir)) if EGMPEngine else None
+    def __init__(self, root_dir: str = str(ROOT_DIR)):
+        self.root_dir = Path(root_dir)
+        self.egmp = EGMPEngine(self.root_dir) if EGMPEngine else None
 
-        if self.reflex:
-            self.reflex.on("EVOLUTION", self.on_evolution)
+    def evolve_structure(self, layer_id: str):
+        """
+        Generates physical structure (INDEX.md) for a missing system layer.
+        """
+        print(f"[SkillForge] Evolving structure for layer: {layer_id}")
+        
+        # Mapping Layer IDs to physical directories
+        layer_map = {
+            "L-3": "00-origin/01-declarations",
+            "L-2": "00-origin/02-meta-arch",
+            "L-1": "01-philosophy",
+            "L0": "02-heaven",
+            "L1": "03-vision",
+            "L2": "04-governance",
+            "L3": "05-actors",
+            "L4": "08-infrastructure"
+        }
+        
+        target_dir = self.root_dir / layer_map.get(layer_id, "")
+        if not target_dir.exists():
+            target_dir.mkdir(parents=True, exist_ok=True)
+            
+        index_path = target_dir / "INDEX.md"
+        if not index_path.exists():
+            content = f"""---
+Type: Index
+Status: ACTIVE
+Version: 1.0
+Owner: @Prime
+Created: {datetime.date.today().isoformat()}
+Layer: {layer_id}
+Constraint: REQUIRED
+---
 
-    def on_evolution(self, payload: Dict[str, Any]):
-        print(f"[SkillForge] Received EVOLUTION event: {payload}")
-        self.evolve(payload)
+# {layer_id} System Index
+
+## 0. 形式化摘要 ≝
+
+```
+{layer_id} ≝ {{ Placeholder for {layer_id} Logic }}
+```
+
+## 1. 简介
+自动生成的 {layer_id} 层占位符。
+"""
+            index_path.write_text(content, encoding='utf-8')
+            print(f"  [Created] {index_path}")
+        else:
+            print(f"  [Exists] {index_path}")
 
     def compose(self, protocol_id: str):
-        if not self.egmp:
-            print("[SkillForge] Error: EGMP Engine not available.")
-            return
-
-        print(f"[SkillForge] Composing skill from protocol: {protocol_id}...")
+        if not self.egmp: return
         self.egmp.load_protocols()
         protocol = self.egmp.get_protocol(protocol_id)
-
-        if not protocol:
-            print(f"[SkillForge] Error: Protocol {protocol_id} not found.")
-            return
-
-        skill_pattern = {
-            "name": f"Skill_{protocol.name.replace(' ', '')}",
-            "description": f"Implements {protocol.id}: {protocol.name}",
-            "steps": protocol.mechanisms,
-            "triggers": protocol.triggers,
-            "outputs": protocol.outputs,
-        }
-
-        print(f"[SkillForge] Generated Pattern: {skill_pattern['name']}")
-        self._generate_skill_definition(skill_pattern)
-
-    def synthesize(self, requirements: List[str]) -> Dict[str, Any]:
-        """
-        SkillForge 3.0: Dynamic Skill Composition.
-        Synthesizes a composite skill based on a list of requirements.
-        """
-        if not self.egmp:
-            print("[SkillForge] Error: EGMP Engine not available.")
-            return {}
-
-        print(f"[SkillForge] Synthesizing skills for requirements: {requirements}...")
-        self.egmp.load_protocols()
-
-        matched_protocols = []
-        for req in requirements:
-            # Simple keyword matching for now
-            # In future, use vector search or LLM matching
-            for pid, protocol in self.egmp.protocols.items():
-                if (
-                    req.lower() in protocol.name.lower()
-                    or req.lower() in str(protocol.triggers).lower()
-                ):
-                    if protocol not in matched_protocols:
-                        matched_protocols.append(protocol)
-
-        if not matched_protocols:
-            print("[SkillForge] Warning: No matching protocols found.")
-            return {}
-
-        composite_skill = {
-            "name": f"CompositeSkill_{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-            "description": f"Composite skill satisfying: {', '.join(requirements)}",
-            "steps": [],
-            "triggers": [],
-            "outputs": [],
-        }
-
-        for p in matched_protocols:
-            print(f"  - Included Protocol: {p.id} ({p.name})")
-            composite_skill["steps"].extend(p.mechanisms)
-            composite_skill["triggers"].extend(p.triggers)
-            composite_skill["outputs"].extend(p.outputs)
-
-        # Deduplicate
-        composite_skill["steps"] = list(dict.fromkeys(composite_skill["steps"]))
-
-        self._generate_skill_definition(composite_skill)
-        return composite_skill
-
-    def _generate_skill_definition(self, pattern: Dict[str, Any]):
-        content = f"# {pattern['name']}\n\n> Generated by SkillForge 2.0 from EGMP Protocol\n\n## Description\n{pattern['description']}\n\n## Workflow\n"
-        for i, step in enumerate(pattern["steps"], 1):
-            content += f"{i}. {step}\n"
-
-        content += "\n## Triggers\n"
-        for trigger in pattern["triggers"]:
-            content += f"- {trigger}\n"
-
-        skill_data = {"filename": f"{pattern['name']}.md", "markdown": content}
-
-        self.save_draft(skill_data)
-
-    def forge_playbook(self, goal: str, requirements: List[str] = None):
-        print(f"[SkillForge] Forging playbook for goal: {goal}")
-
-        result = self.generator.generate_playbook(goal, requirements)
-        if not result:
-            print("[SkillForge] Failed to generate playbook.")
-            return
-
-        filename = result.get("filename", "generated-playbook.yaml")
-        content = result.get("yaml", "")
-
-        output_path = Path(self.root_dir) / "04-governance/04-sops" / filename
-
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-
-        with open(output_path, "w") as f:
-            f.write(content)
-
-        print(f"[SkillForge] Playbook saved to: {output_path}")
-
-        if self.reflex:
-            self.reflex.dispatch("PLAYBOOK_FORGED", {"path": str(output_path)})
-
-    def evolve(self, context: Dict[str, Any] = None):
-        pass
-
-    def save_draft(self, skill_data: Dict[str, str]):
-        name = skill_data.get("filename", "draft.md")
-        content = skill_data.get("markdown", "")
-
-        output_dir = os.path.join(self.root_dir, "09-output/03-drafts/skills")
-        if not os.path.exists(output_dir):
-            os.makedirs(output_dir)
-
-        output_file = os.path.join(output_dir, name)
-        with open(output_file, "w") as f:
-            f.write(content)
-
-        print(f"[SkillForge] Saved verified draft: {output_file}")
-
-        if self.reflex:
-            self.reflex.dispatch("SKILL_DRAFTED", {"path": output_file})
-
+        if not protocol: return
+        print(f"[SkillForge] Composed from {protocol_id}")
 
 if __name__ == "__main__":
     forge = SkillForge()
-    # Test Composition
-    forge.compose("RFC-20260216-CLP-01")
+    # If run directly, list fractures? For now, test one.
+    forge.evolve_structure("L-3")

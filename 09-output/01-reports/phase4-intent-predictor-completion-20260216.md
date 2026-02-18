@@ -75,7 +75,7 @@ if prediction.command == "Generate report":
 
 ### 2. API Migration Guide
 
-- **File**: `09-output/01-reports/migration-guide--intent-predictor--phase4.md`
+- **File**: `09-output/01-09-output/01-reports/migration-guide--intent-predictor--phase4.md`
 - **Contents**:
   - Breaking change summary (before/after code examples)
   - Consumer impact assessment table
@@ -128,7 +128,7 @@ Test Categories:
 - Status: Ready for production
 
 ### Real Data Validation ✅
-- Database: `/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/07-memory/04-state/event_log.db`
+- Database: `/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/07-memory/02-state/event_log.db`
 - Events: 7 user_command events
 - Prediction quality: Functional (fallback handling graceful)
 - Cold-start resilience: VERIFIED
@@ -208,7 +208,7 @@ NEW: Prediction = Prediction(command="Audit the system", confidence=0.57, ...)
 |------|--------|---------|
 | `08-infrastructure/02-systems/pao/neural_pulsar_daemon.py` | MODIFIED | Updated prediction handling (lines 69-73) |
 | `10-support/01-scripts/verify-epoch-3.py` | MODIFIED | Updated prediction handling (lines 28-36) |
-| `09-output/01-reports/migration-guide--intent-predictor--phase4.md` | CREATED | Comprehensive migration + API reference |
+| `09-output/01-09-output/01-reports/migration-guide--intent-predictor--phase4.md` | CREATED | Comprehensive migration + API reference |
 
 ---
 
@@ -300,8 +300,8 @@ self.memory.append_event("intent_prediction", {
 - Implementation: `08-infrastructure/02-systems/pao/intent_predictor.py` (340 lines)
 - Tests: `08-infrastructure/02-systems/pao/test_intent_predictor.py` (496 lines, 34 tests)
 - Diagnostics: `08-infrastructure/02-systems/pao/diagnose_intent_predictor.py` (83 lines)
-- Audit Report: `09-output/01-reports/audit--intent-predictor--20260216.md`
-- Migration Guide: `09-output/01-reports/migration-guide--intent-predictor--phase4.md` (NEW)
+- Audit Report: `09-output/01-09-output/01-reports/audit--intent-predictor--20260216.md`
+- Migration Guide: `09-output/01-09-output/01-reports/migration-guide--intent-predictor--phase4.md` (NEW)
 - RFC Synapse v2: `06-context/01-rfc/active/packs/RFC_Pack_Genesis_v2/Module_B_Mind/rfc--synapse-v2--20260215.md`
 
 ---
@@ -309,3 +309,9 @@ self.memory.append_event("intent_prediction", {
 **🎯 ALL PHASES COMPLETE: PHASES 1-4 DELIVERED** 
 
 **Next Session**: Monitor production metrics and gather feedback for Phase 5 (Advanced Features)
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(phase4-intent-predictor-completion-20260216) ⊢ History_Log
+```

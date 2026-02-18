@@ -1,0 +1,11 @@
+{
+  "id": "cs-cto-advisor",
+  "name": "cs-cto-advisor",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/agents/c-level/cs-cto-advisor.md",
+    "provides_capability": "external-skill"
+  }
+}

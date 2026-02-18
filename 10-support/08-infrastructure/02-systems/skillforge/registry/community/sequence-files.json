@@ -1,0 +1,11 @@
+{
+  "id": "sequence_files",
+  "name": "sequence_files",
+  "version": "1.0.0",
+  "description": "Working with Sequence Files (FASTA/FASTQ)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pysam/references/sequence_files.md",
+    "provides_capability": "external-skill"
+  }
+}

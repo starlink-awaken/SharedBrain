@@ -1,12 +1,16 @@
 ---
-Status: REVIEW
+Type: Knowledge
+Status: ACTIVE
 Version: 1.0
-Owner: '@Worker-Antigravity'
-Authority: RFC-20260217-010 (Multi-Role Review)
-Created: '2026-02-17'
-Layer: L2
-Type: Review Record
+Owner: '@Prime'
+Created: 2026-02-18
 ---
+
+## 0. 形式化摘要 ≝
+
+```
+Document(rfc--technical-debt-governance--multi-role-review--20260217) ⊢ Integrated
+```
 
 # 🔄 多角色审议记录 (Multi-Role Review)
 

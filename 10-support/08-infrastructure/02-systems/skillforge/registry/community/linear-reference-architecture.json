@@ -1,0 +1,11 @@
+{
+  "id": "linear-reference-architecture",
+  "name": "linear-reference-architecture",
+  "version": "1.0.0",
+  "description": "linear-reference-architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/linear/linear-reference-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

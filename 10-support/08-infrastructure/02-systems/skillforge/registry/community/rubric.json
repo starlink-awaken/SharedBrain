@@ -1,0 +1,11 @@
+{
+  "id": "rubric",
+  "name": "RUBRIC",
+  "version": "1.0.0",
+  "description": "PPT Quality Scoring Rubric",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/ppt-creator/references/RUBRIC.md",
+    "provides_capability": "external-skill"
+  }
+}

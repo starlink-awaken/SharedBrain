@@ -1,0 +1,11 @@
+{
+  "id": "research_report_template",
+  "name": "research_report_template",
+  "version": "1.0.0",
+  "description": "Research Report Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/deep-research/references/research_report_template.md",
+    "provides_capability": "external-skill"
+  }
+}

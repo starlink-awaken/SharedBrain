@@ -45,7 +45,7 @@ class Concept:
 **Key Algorithm**:
 *   Scan `00-origin/**/*.md`.
 *   Regex match `^#+ (.*)` for Concepts.
-*   Regex match `[[...]]` for Relations.
+*   Regex match `~~[[...]]~~ (GHOST_LINK)` for Relations.
 
 ### 2.2 Module B: Matrix 2.0 (The "Integration" Bridge)
 **Location**: `08-infrastructure/02-systems/matrix/matrix.py` (Upgrade)
@@ -94,3 +94,9 @@ class Concept:
 1.  `lexicon.py` successfully loads the "Worldview" from `00-origin`.
 2.  `cortex.py` runs a full cycle: Parse Origin -> Scan Reality -> Report Gaps.
 3.  The system identifies that `08-infrastructure` implements `HierarchyEmergence` (or fails to).
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(20260216-cortex-tech-spec) ⊢ History_Log
+```

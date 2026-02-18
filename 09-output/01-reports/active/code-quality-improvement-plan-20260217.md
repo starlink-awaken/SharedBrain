@@ -1,3 +1,11 @@
+---
+Type: Knowledge
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
+---
+
 # 代码评分提升计划 - 从 3.8/5.0 到 4.5+/5.0
 
 ## 📊 当前状态
@@ -211,8 +219,8 @@ governor:
   max_degradation_level: 4
 
 paths:
-  event_db: "07-memory/04-state/event_log.db"
-  archive_dir: "07-memory/05-archive"
+  event_db: "07-memory/02-state/event_log.db"
+  archive_dir: "07-memory/06-archive"
 ```
 
 **工作量**: 3-4 小时
@@ -364,3 +372,8 @@ mypy 08-infrastructure/02-systems/pao/neural-pulsar-daemon.py --ignore-missing-i
 3. **完整路径（2 天）**: 完成所有快速改进，达到 4.5/5.0
 
 **你想选择哪个路径？** 🚀
+## 0. 形式化摘要 ≝
+
+```
+Archive(code-quality-improvement-plan-20260217) ⊢ History_Log
+```

@@ -1,0 +1,11 @@
+{
+  "id": "modelclaude",
+  "name": "MODELCLAUDE",
+  "version": "1.0.0",
+  "description": "CLAUDE.md Template for Users",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/MODELCLAUDE.md",
+    "provides_capability": "external-skill"
+  }
+}

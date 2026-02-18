@@ -11,6 +11,13 @@ Constraint: REQUIRED
 Revised: '2026-02-16'
 Target: RFC Pack Phase 2 Results
 ---
+## 0. 形式化摘要 ≝
+
+```
+Review request ≝ { ... }
+```
+
+
 
 # RFC评审请求
 

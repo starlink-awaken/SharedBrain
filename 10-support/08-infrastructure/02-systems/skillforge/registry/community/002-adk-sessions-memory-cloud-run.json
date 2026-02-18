@@ -1,0 +1,11 @@
+{
+  "id": "002-adk-sessions-memory-cloud-run",
+  "name": "002-adk-sessions-memory-cloud-run",
+  "version": "1.0.0",
+  "description": "Get started with Sessions and Memory Bank for ADK agents in Cloud Run",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/jeremy-firebase/000-usermanuals/002-adk-sessions-memory-cloud-run.md",
+    "provides_capability": "external-skill"
+  }
+}

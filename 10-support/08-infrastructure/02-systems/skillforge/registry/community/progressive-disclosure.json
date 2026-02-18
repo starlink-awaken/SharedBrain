@@ -1,0 +1,11 @@
+{
+  "id": "progressive-disclosure",
+  "name": "progressive-disclosure",
+  "version": "1.0.0",
+  "description": "Progressive Disclosure Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/featbit-marketplace/.claude/skills/claude-skills-best-practices/references/progressive-disclosure.md",
+    "provides_capability": "external-skill"
+  }
+}

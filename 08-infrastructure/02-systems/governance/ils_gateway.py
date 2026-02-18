@@ -31,7 +31,7 @@ class verification_result:
 
 
 class ils_gateway:
-    def __init__(self, db_path: str = "07-memory/04-state/omniscient_chain.db"):
+    def __init__(self, db_path: str = "07-memory/02-state/omniscient_chain.db"):
         self.root_dir = Path(__file__).resolve().parents[3]
         self.db_path = self._resolve_path(db_path)
         self._init_omniscient_chain()
@@ -53,7 +53,7 @@ class ils_gateway:
         self.governor = self.governor_mod.InSituGovernor()
         self.health = self.health_mod.SystemHealthManager()
         self.autonomy = self.autonomy_mod.AutonomyManager()
-        self.health.db_path = self._resolve_path("07-memory/04-state/event_log.db")
+        self.health.db_path = self._resolve_path("07-memory/02-state/event_log.db")
 
     def _init_omniscient_chain(self):
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
@@ -263,7 +263,7 @@ class ils_gateway:
         return degree
 
     def _estimate_context_load(self) -> float:
-        db_path = getattr(self.health, "db_path", "07-memory/04-state/event_log.db")
+        db_path = getattr(self.health, "db_path", "07-memory/02-state/event_log.db")
         size_ratio = 0.0
         pending_ratio = 0.0
 
@@ -289,7 +289,7 @@ class ils_gateway:
         return min(1.0, size_ratio * 0.55 + pending_ratio * 0.45)
 
     def _highest_pending_interrupt_level(self) -> Optional[int]:
-        queue_path = self._resolve_path("07-memory/04-state/interrupt_queue.json")
+        queue_path = self._resolve_path("07-memory/02-state/interrupt_queue.json")
         if not os.path.exists(queue_path):
             return None
         try:

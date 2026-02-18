@@ -1,0 +1,11 @@
+{
+  "id": "type_mapping",
+  "name": "type_mapping",
+  "version": "1.0.0",
+  "description": "Type Mapping Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-723-mockdata-migrator/references/type_mapping.md",
+    "provides_capability": "external-skill"
+  }
+}

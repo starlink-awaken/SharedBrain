@@ -1,0 +1,11 @@
+{
+  "id": "hubspot-advanced-troubleshooting",
+  "name": "hubspot-advanced-troubleshooting",
+  "version": "1.0.0",
+  "description": "hubspot-advanced-troubleshooting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/hubspot/hubspot-advanced-troubleshooting.md",
+    "provides_capability": "external-skill"
+  }
+}

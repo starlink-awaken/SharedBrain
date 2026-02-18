@@ -1,14 +1,16 @@
 ---
+Type: Knowledge
 Status: ACTIVE
-Version: 2.0 (Epoch Alpha)
-Owner: '@Worker-Antigravity'
-Authority: 04-governance/02-standards/in-situ-governor-spec.md
-Updated: '2026-02-16'
-Created: 2026-02-15
-Layer: L4
-Constraint: REQUIRED
-Type: CognitiveSpec
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
 ---
+
+## 0. 形式化摘要 ≝
+
+```
+Document(METAX) ⊢ Integrated
+```
 
 # METAX — SharedBrain 认知架构规格
 
@@ -53,6 +55,8 @@ METAX : CognitiveArchitecture
 ### 1.5 演化 (Evolution) — Active-Zero
 - **逻辑**: 识别学习增长区 → 自动晋升技能。
 - **算法**: `Explore/Exploit` 动态平衡。低置信度任务触发变体探索。
+- **能力感知**: 实时同步 [`capability-matrix.json`](./08-infrastructure/02-systems/skillforge/capability-matrix.json)。
+- **实时观测**: 查阅 [`UI-1 Dashboard`](./09-output/04-visuals/dashboard.md)。
 
 ---
 
@@ -96,5 +100,19 @@ def execute_action(intent):
 
 ---
 
-_"METAX 是生命的逻辑，演化是逻辑的生命。"_
+## 4. 运行协议 (Operational SOPs)
 
+为了确保认知推理不发生偏移，所有执行 METAX 指令的 Agent 必须遵循以下具象协议：
+
+*   **治理同步与检索**: 参见 [`04-governance/02-standards/operational-protocols.md`](./04-governance/02-standards/operational-protocols.md)
+    *   包含：治理同步 (Governance Sync)、智能检索 (Synapse)。
+*   **自检与下线**: 参见 [`04-governance/02-standards/operational-protocols.md`](./04-governance/02-standards/operational-protocols.md)
+    *   包含：三级自检 (Self-Check)、优雅下线 (Shutdown)。
+
+---
+
+## 5. 参考索引
+
+---
+
+_"METAX 是生命的逻辑，演化是逻辑的生命。"_

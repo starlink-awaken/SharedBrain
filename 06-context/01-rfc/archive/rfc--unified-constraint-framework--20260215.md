@@ -6,11 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Protocol: UCF (Unified Constraint Framework)
-Review: 'Self-Approved (MISSING: review file)'
-Superseded By: RFC-INTEGRATION-GOVERNANCE
 ---
 
 ## 0. 形式化摘要 ≝
@@ -1054,7 +1049,7 @@ echo "✅ 约束检查通过"
 | graph.json | `.brain/graph.json` | 图谱数据 |
 | Protocol-T | `04-governance/03-protocols/protocol-t-ten-pillar.md` | 十柱协议 |
 | META_RULES | `02-heaven/03-constraint/meta-rules.md` | L0 元规则 |
-| 可行性分析 | `09-output/01-reports/constraint-engine-feasibility-analysis.md` | 前期分析 |
+| 可行性分析 | `09-output/01-09-output/01-reports/constraint-engine-feasibility-analysis.md` | 前期分析 |
 
 ---
 

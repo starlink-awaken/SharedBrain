@@ -1,0 +1,11 @@
+{
+  "id": "observability",
+  "name": "observability",
+  "version": "1.0.0",
+  "description": "Observability: Monitoring, Logging & Tracing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/devops-iac-engineer/reference/observability.md",
+    "provides_capability": "external-skill"
+  }
+}

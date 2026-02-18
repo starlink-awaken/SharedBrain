@@ -1,0 +1,11 @@
+{
+  "id": "built-system-summary",
+  "name": "BUILT-SYSTEM-SUMMARY",
+  "version": "1.0.0",
+  "description": "\u2705 Learning Lab: BUILT AND READY",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/workspace/lab/BUILT-SYSTEM-SUMMARY.md",
+    "provides_capability": "external-skill"
+  }
+}

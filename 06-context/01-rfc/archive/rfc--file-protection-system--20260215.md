@@ -6,10 +6,6 @@ Owner: '@Worker-Generic'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Superseded By: rfc--file-protection-governance--20260216.md
-Disposition: 'Use superseding RFC for implementation'
 ---
 
 ## 0. 形式化摘要 ≝
@@ -252,7 +248,7 @@ file-guard-2026-02.jsonl
 {
   "timestamp": "2026-02-15T10:30:00Z",
   "action": "DELETE_TO_TRASH",
-  "filepath": "07-memory/02-knowledge/temp-note.md",
+  "filepath": "07-memory/05-knowledge/temp-note.md",
   "worker_id": "@Worker-Claude",
   "protection_level": "BASIC",
   "result": "MOVED_TO_TRASH",
@@ -356,7 +352,7 @@ DELIVERY 检查 (必须全部通过):
 | 伪造日志 | V-1 警告    | V-2 暂停 | 驱逐     |
 | 拒绝检查 | V-1 警告    | V-2 暂停 | 驱逐     |
 
-**违规记录位置**: `07-memory/03-learnings/violations/file-guard/`
+**违规记录位置**: `07-memory/04-learnings/violations/file-guard/`
 
 #### 信任分数关联
 

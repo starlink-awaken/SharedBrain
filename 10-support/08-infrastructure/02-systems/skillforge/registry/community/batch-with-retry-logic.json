@@ -1,0 +1,11 @@
+{
+  "id": "batch-with-retry-logic",
+  "name": "batch-with-retry-logic",
+  "version": "1.0.0",
+  "description": "Batch With Retry Logic",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-batch-processing/references/batch-with-retry-logic.md",
+    "provides_capability": "external-skill"
+  }
+}

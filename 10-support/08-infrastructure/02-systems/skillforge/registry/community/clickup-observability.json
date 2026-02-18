@@ -1,0 +1,11 @@
+{
+  "id": "clickup-observability",
+  "name": "clickup-observability",
+  "version": "1.0.0",
+  "description": "clickup-observability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clickup/clickup-observability.md",
+    "provides_capability": "external-skill"
+  }
+}

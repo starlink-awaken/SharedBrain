@@ -1,0 +1,11 @@
+{
+  "id": "testing-configuration",
+  "name": "testing-configuration",
+  "version": "1.0.0",
+  "description": "Testing Configuration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/sprint/skills/spec-writing/references/testing-configuration.md",
+    "provides_capability": "external-skill"
+  }
+}

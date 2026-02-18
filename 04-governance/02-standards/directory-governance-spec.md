@@ -1,13 +1,18 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
-Authority: 04-governance/02-standards/document-standard.md
-Created: '2026-02-16'
-Layer: L2
-SemanticLayer: 04-governance
-Type: Knowledge
+Created: 2026-02-18
 ---
+
+## 0. 形式化摘要 ≝
+
+```
+Directory governance spec ≝ { ... }
+```
+
+
 
 # Specification: SharedBrain Directory Governance & Remediation
 
@@ -27,7 +32,7 @@ Layer: L2 (Governance)
     -   **RFCs**: `06-context/01-rfc/`
     -   **Protocols**: `04-governance/03-protocols/`
     -   **Standards**: `04-governance/02-standards/`
-    -   **Knowledge**: `07-memory/02-knowledge/`
+    -   **Knowledge**: `07-memory/05-knowledge/`
 4.  **Metadata Compliance**: 所有 Markdown 文件必须包含标准的 Frontmatter。
 
 ## 2. 治理动作定义 (Governance Actions)

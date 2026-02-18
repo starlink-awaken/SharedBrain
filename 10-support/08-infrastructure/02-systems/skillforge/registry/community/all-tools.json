@@ -1,0 +1,11 @@
+{
+  "id": "all-tools",
+  "name": "all-tools",
+  "version": "1.0.0",
+  "description": "Display All Available Development Tools",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/utilities/all-tools.md",
+    "provides_capability": "external-skill"
+  }
+}

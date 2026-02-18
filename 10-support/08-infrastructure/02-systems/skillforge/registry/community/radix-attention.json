@@ -1,0 +1,11 @@
+{
+  "id": "radix-attention",
+  "name": "radix-attention",
+  "version": "1.0.0",
+  "description": "RadixAttention Deep Dive",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/inference-serving-sglang/references/radix-attention.md",
+    "provides_capability": "external-skill"
+  }
+}

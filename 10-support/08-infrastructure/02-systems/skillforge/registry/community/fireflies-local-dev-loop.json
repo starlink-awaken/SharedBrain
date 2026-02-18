@@ -1,0 +1,11 @@
+{
+  "id": "fireflies-local-dev-loop",
+  "name": "fireflies-local-dev-loop",
+  "version": "1.0.0",
+  "description": "fireflies-local-dev-loop",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fireflies/fireflies-local-dev-loop.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,22 +1,13 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Updated: '2026-02-15'
-PASS: "Tier-1 \u5168\u90E8\u8986\u76D6 **\u4E14** \u7EFC\u5408\u8BC4\u5206 \u2265\
-  \ 60%\u3002"
-FAIL: "\u4EFB\u4F55 Tier-1 \u7F3A\u5931 **\u6216** \u7EFC\u5408\u8BC4\u5206 < 60%\u3002\
-  \u6B64\u65F6\u5FC5\u987B\u58F0\u660E\u201C\u8C41\u514D\u7406\u7531\u201D\u6216\u8FDB\
-  \u884C\u201C\u6DF1\u5EA6\u6C89\u601D\u201D\u3002"
-Tier-1: "[00, 02, 03] \u2705 (100%)"
-Tier-2: "[01, 05] \u2705 (66%)"
-Tier-3: "[08] (\u6309\u9700)"
 Created: 2026-02-15
-Layer: L2
-Constraint: STRICT
-Type: Knowledge
+Updated: '2026-02-15'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

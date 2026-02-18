@@ -1,0 +1,11 @@
+{
+  "id": "022-ms-oldv-first-mover",
+  "name": "022-MS-OLDV-first-mover",
+  "version": "1.0.0",
+  "description": "First Mover Report: Claude Code Plugin Marketplace",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/022-MS-OLDV-first-mover.md",
+    "provides_capability": "external-skill"
+  }
+}

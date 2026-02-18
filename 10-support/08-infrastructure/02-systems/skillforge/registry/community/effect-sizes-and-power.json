@@ -1,0 +1,11 @@
+{
+  "id": "effect_sizes_and_power",
+  "name": "effect_sizes_and_power",
+  "version": "1.0.0",
+  "description": "Effect Sizes and Power Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/statistical-analysis/references/effect_sizes_and_power.md",
+    "provides_capability": "external-skill"
+  }
+}

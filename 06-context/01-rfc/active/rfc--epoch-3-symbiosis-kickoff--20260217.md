@@ -1,20 +1,25 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Type: RFC
-Constraint: REQUIRED
-Priority: P0
+# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 ---
+## 0. 形式化摘要 ≝
+
+```
+Rfc  epoch 3 symbiosis kickoff  20260217 ≝ { ... }
+```
+
+
 
 # RFC: Epoch 3 (Symbiosis) 启动宣言
 
-> **ID**: RFC-20260217-E3
-> **Goal**: 正式启动 "Symbiosis" 纪元，将 SharedBrain 从 "被动执行架构" 升级为 "主动共生生命体"。
+> ID: RFC-20260217-E3
+> Goal: 正式启动 "Symbiosis" 纪元，将 SharedBrain 从 "被动执行架构" 升级为 "主动共生生命体"。
 
 ## 1. 愿景 (Vision)
 

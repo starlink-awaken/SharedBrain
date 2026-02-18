@@ -1,0 +1,11 @@
+{
+  "id": "troubleshooting_guide",
+  "name": "troubleshooting_guide",
+  "version": "1.0.0",
+  "description": "Kubernetes Troubleshooting Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/devops/kubernetes-deployment-creator/skills/creating-kubernetes-deployments/references/troubleshooting_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

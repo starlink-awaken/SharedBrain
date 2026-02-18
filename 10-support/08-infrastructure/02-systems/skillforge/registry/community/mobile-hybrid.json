@@ -1,0 +1,11 @@
+{
+  "id": "mobile-hybrid",
+  "name": "mobile-hybrid",
+  "version": "1.0.0",
+  "description": "Mobile & Hybrid Apps",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/vue-expert/references/mobile-hybrid.md",
+    "provides_capability": "external-skill"
+  }
+}

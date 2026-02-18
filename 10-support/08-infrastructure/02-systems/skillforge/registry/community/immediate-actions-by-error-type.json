@@ -1,0 +1,11 @@
+{
+  "id": "immediate-actions-by-error-type",
+  "name": "immediate-actions-by-error-type",
+  "version": "1.0.0",
+  "description": "Immediate Actions By Error Type",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/supabase-pack/skills/supabase-incident-runbook/references/immediate-actions-by-error-type.md",
+    "provides_capability": "external-skill"
+  }
+}

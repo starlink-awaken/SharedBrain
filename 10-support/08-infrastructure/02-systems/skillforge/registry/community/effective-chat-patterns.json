@@ -1,0 +1,11 @@
+{
+  "id": "effective-chat-patterns",
+  "name": "effective-chat-patterns",
+  "version": "1.0.0",
+  "description": "Effective Chat Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-ai-chat/references/effective-chat-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

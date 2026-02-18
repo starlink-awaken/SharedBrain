@@ -1,0 +1,11 @@
+{
+  "id": "memorize",
+  "name": "memorize",
+  "version": "1.0.0",
+  "description": "/reflexion:memorize - Memory Updates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/reflexion/memorize.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "basic-streaming",
+  "name": "basic-streaming",
+  "version": "1.0.0",
+  "description": "Basic Streaming",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-streaming-setup/references/basic-streaming.md",
+    "provides_capability": "external-skill"
+  }
+}

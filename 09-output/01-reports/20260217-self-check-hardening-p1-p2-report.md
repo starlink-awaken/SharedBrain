@@ -33,8 +33,8 @@ Constraint: REQUIRED
 4. 状态引号标准化：
    - `06-context/01-rfc/active/rfc-audit-framework-20260216.md`
    - `06-context/01-rfc/active/rfc-review-process-upgrade-20260216.md`
-   - `09-output/01-reports/20260216-egmp-meta-mechanisms-panorama.md`
-   - `09-output/01-reports/20260216-egmp-suite-architecture.md`
+   - `09-output/01-09-output/01-reports/20260216-egmp-meta-mechanisms-panorama.md`
+   - `09-output/01-09-output/01-reports/20260216-egmp-suite-architecture.md`
 
 ## 3. 校验结果
 
@@ -64,3 +64,9 @@ P1/P2 按提案完成核心目标：
 1. 审计噪音显著下降且可解释
 2. active 层断链清零
 3. 状态字段完成最小标准化并形成可追溯清单
+
+## 0. 形式化摘要 ≝
+
+```
+Archive(20260217-self-check-hardening-p1-p2-report) ⊢ History_Log
+```

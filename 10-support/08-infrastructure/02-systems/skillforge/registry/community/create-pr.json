@@ -1,0 +1,11 @@
+{
+  "id": "create-pr",
+  "name": "create-pr",
+  "version": "1.0.0",
+  "description": "Create Pull Request Command",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/git-workflow/create-pr.md",
+    "provides_capability": "external-skill"
+  }
+}

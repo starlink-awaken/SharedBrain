@@ -185,7 +185,7 @@
   "active": "139f1f7a94844d8d",
   "lastOpenFiles": [
     "06-context/01-rfc/active/reviews/egmp-meta-mechanisms/codex--review--20260216.md",
-    "09-output/01-reports/20260216-egmp-meta-mechanisms-panorama.md",
+    "09-output/01-09-output/01-reports/20260216-egmp-meta-mechanisms-panorama.md",
     "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--decision-transparency--20260216.md",
     "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--knowledge-reuse--20260216.md",
     "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--value-drift-detection--20260216.md",
@@ -209,7 +209,7 @@
     "08-infrastructure/02-systems/matrix/__pycache__/law_parser.cpython-314.pyc",
     "06-context/01-rfc/active/reviews/egmp-protocol-suite/codex--review--20260216.md",
     "06-context/01-rfc/active/reviews/egmp-protocol-suite",
-    "09-output/01-reports/20260216-egmp-suite-architecture.md",
+    "09-output/01-09-output/01-reports/20260216-egmp-suite-architecture.md",
     "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--impact-propagation--20260216.md",
     "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--value-weighting--20260216.md",
     "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--evidence-quality--20260216.md",

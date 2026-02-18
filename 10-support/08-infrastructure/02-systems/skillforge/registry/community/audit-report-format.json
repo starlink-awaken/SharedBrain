@@ -1,0 +1,11 @@
+{
+  "id": "audit-report-format",
+  "name": "audit-report-format",
+  "version": "1.0.0",
+  "description": "Audit Report Format",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/examples/jeremy-plugin-tool/skills/plugin-auditor/references/audit-report-format.md",
+    "provides_capability": "external-skill"
+  }
+}

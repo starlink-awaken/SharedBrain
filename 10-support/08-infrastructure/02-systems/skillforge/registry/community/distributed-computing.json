@@ -1,0 +1,11 @@
+{
+  "id": "distributed_computing",
+  "name": "distributed_computing",
+  "version": "1.0.0",
+  "description": "Distributed Computing with Arboreto",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/arboreto/references/distributed_computing.md",
+    "provides_capability": "external-skill"
+  }
+}

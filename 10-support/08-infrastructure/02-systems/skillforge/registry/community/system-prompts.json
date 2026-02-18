@@ -1,0 +1,11 @@
+{
+  "id": "system-prompts",
+  "name": "system-prompts",
+  "version": "1.0.0",
+  "description": "System Prompts",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/prompt-engineer/references/system-prompts.md",
+    "provides_capability": "external-skill"
+  }
+}

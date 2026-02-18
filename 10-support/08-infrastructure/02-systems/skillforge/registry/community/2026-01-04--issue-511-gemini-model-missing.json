@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-04--issue-511-gemini-model-missing",
+  "name": "2026-01-04--issue-511-gemini-model-missing",
+  "version": "1.0.0",
+  "description": "Issue 511: GeminiAgent Missing gemini-3-flash Model",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-04--issue-511-gemini-model-missing.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -9,6 +9,13 @@ Updated: '2026-02-16'
 Layer: L2
 Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+In situ governor spec ≝ { ... }
+```
+
+
 
 # Specification: In-situ Governor (运行时就地治理器)
 

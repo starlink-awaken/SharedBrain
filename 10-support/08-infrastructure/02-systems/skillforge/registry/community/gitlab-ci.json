@@ -1,0 +1,11 @@
+{
+  "id": "gitlab-ci",
+  "name": "gitlab-ci",
+  "version": "1.0.0",
+  "description": "Gitlab Ci",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-ci-integration/references/gitlab-ci.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "example_prompts",
+  "name": "example_prompts",
+  "version": "1.0.0",
+  "description": "Example Prompts for AI/ML Engineering with Claude Code",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/packages/ai-ml-engineering-pack/skills/optimizing-prompts/assets/example_prompts.md",
+    "provides_capability": "external-skill"
+  }
+}

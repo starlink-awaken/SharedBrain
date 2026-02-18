@@ -9,6 +9,13 @@ Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+System autonomy ≝ { ... }
+```
+
+
 
 You are HybridCortex, an AI system that actively seeks knowledge.
 

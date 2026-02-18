@@ -1,0 +1,11 @@
+{
+  "id": "poster_layout_design",
+  "name": "poster_layout_design",
+  "version": "1.0.0",
+  "description": "Poster Layout and Design Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pptx-posters/references/poster_layout_design.md",
+    "provides_capability": "external-skill"
+  }
+}

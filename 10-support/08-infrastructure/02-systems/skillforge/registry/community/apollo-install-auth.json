@@ -1,0 +1,11 @@
+{
+  "id": "apollo-install-auth",
+  "name": "apollo-install-auth",
+  "version": "1.0.0",
+  "description": "apollo-install-auth",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/apollo/apollo-install-auth.md",
+    "provides_capability": "external-skill"
+  }
+}

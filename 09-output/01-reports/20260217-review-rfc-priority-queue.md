@@ -6,8 +6,6 @@ Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L4
-Constraint: REQUIRED
 ---
 
 # REVIEW RFC 待审清单与优先级队列（2026-02-17）
@@ -57,3 +55,8 @@ Constraint: REQUIRED
 
 1. `global-todo.md` 的 Active RFC 列表与真实状态存在延迟（自动生成窗口问题）。
 2. 并行评审时，需固定批次 `snapshot_ts`，避免队列抖动。
+## 0. 形式化摘要 ≝
+
+```
+Archive(20260217-review-rfc-priority-queue) ⊢ History_Log
+```

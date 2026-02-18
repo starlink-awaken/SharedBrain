@@ -1,0 +1,11 @@
+{
+  "id": "model-specific-optimization",
+  "name": "model-specific-optimization",
+  "version": "1.0.0",
+  "description": "Model-Specific Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-context-optimization/references/model-specific-optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

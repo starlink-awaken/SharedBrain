@@ -1,0 +1,11 @@
+{
+  "id": "query-covering-indexes",
+  "name": "query-covering-indexes",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/supabase-agent-skills/skills/supabase-postgres-best-practices/references/query-covering-indexes.md",
+    "provides_capability": "external-skill"
+  }
+}

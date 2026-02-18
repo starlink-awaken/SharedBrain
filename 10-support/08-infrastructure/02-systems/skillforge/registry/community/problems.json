@@ -1,0 +1,11 @@
+{
+  "id": "problems",
+  "name": "problems",
+  "version": "1.0.0",
+  "description": "Pymoo Test Problems Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pymoo/references/problems.md",
+    "provides_capability": "external-skill"
+  }
+}

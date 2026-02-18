@@ -1,0 +1,11 @@
+{
+  "id": "manifest-reference",
+  "name": "manifest-reference",
+  "version": "1.0.0",
+  "description": "Plugin Manifest Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/plugin-structure/references/manifest-reference.md",
+    "provides_capability": "external-skill"
+  }
+}

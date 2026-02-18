@@ -1,0 +1,11 @@
+{
+  "id": "test_mcp_in_claude_code",
+  "name": "TEST_MCP_IN_CLAUDE_CODE",
+  "version": "1.0.0",
+  "description": "Testing MCP Server in Claude Code",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/archive/historical/TEST_MCP_IN_CLAUDE_CODE.md",
+    "provides_capability": "external-skill"
+  }
+}

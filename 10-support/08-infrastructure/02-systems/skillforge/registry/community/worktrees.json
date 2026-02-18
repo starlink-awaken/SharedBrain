@@ -1,0 +1,11 @@
+{
+  "id": "worktrees",
+  "name": "worktrees",
+  "version": "1.0.0",
+  "description": "worktrees - Parallel Branch Development",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/git/worktrees.md",
+    "provides_capability": "external-skill"
+  }
+}

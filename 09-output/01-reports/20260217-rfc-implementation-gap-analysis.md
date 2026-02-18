@@ -1,13 +1,11 @@
 ---
+Type: Report
 Status: APPROVED
 Version: 1.0
 Owner: '@Worker-Sisyphus'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L3
-Type: Report
-Constraint: REQUIRED
 ---
 
 # RFC 实施状态分析报告
@@ -101,14 +99,14 @@ nav:
 
 - Memory:
     - Feedback: 07-memory/01-feedback/INDEX.md
-    - Knowledge: 07-memory/02-knowledge/INDEX.md
+    - Knowledge: 07-memory/05-knowledge/INDEX.md
 
 - Infrastructure (补充):
     - Hive: 08-infrastructure/01-hive/INDEX.md
     - Systems: 08-infrastructure/02-systems/INDEX.md
 
 - Output:
-    - Reports: 09-output/01-reports/INDEX.md
+    - Reports: 09-output/01-09-output/01-reports/INDEX.md
     - Archives: 09-output/02-archives/INDEX.md
 
 - Support:
@@ -542,3 +540,8 @@ python3 -m pytest tests/ -v
 ---
 
 *报告生成时间: 2026-02-17 | 分析工具: Sisyphus-Junior*
+## 0. 形式化摘要 ≝
+
+```
+Archive(20260217-rfc-implementation-gap-analysis) ⊢ History_Log
+```

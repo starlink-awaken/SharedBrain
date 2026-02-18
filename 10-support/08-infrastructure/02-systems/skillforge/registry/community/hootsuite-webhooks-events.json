@@ -1,0 +1,11 @@
+{
+  "id": "hootsuite-webhooks-events",
+  "name": "hootsuite-webhooks-events",
+  "version": "1.0.0",
+  "description": "hootsuite-webhooks-events",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/hootsuite/hootsuite-webhooks-events.md",
+    "provides_capability": "external-skill"
+  }
+}

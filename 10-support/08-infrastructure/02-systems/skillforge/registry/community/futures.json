@@ -1,0 +1,11 @@
+{
+  "id": "futures",
+  "name": "futures",
+  "version": "1.0.0",
+  "description": "Dask Futures",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/dask/references/futures.md",
+    "provides_capability": "external-skill"
+  }
+}

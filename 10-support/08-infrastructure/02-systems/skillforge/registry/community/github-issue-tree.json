@@ -1,0 +1,11 @@
+{
+  "id": "github_issue_tree",
+  "name": "GITHUB_ISSUE_TREE",
+  "version": "1.0.0",
+  "description": "GitHub Issue Tree: Implementing Jira-like Hierarchies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/research/GITHUB_ISSUE_TREE.md",
+    "provides_capability": "external-skill"
+  }
+}

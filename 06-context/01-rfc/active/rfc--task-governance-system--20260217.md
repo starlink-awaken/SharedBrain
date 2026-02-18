@@ -1,15 +1,19 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 1.3
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Type: RFC
-Constraint: REQUIRED
-Integrates-With: Neural-Pulsar-Daemon
 ---
+## 0. 形式化摘要 ≝
+
+```
+Rfc  task governance system  20260217 ≝ { ... }
+```
+
+
 
 ## 2.9 脉冲集成与自驱更新
 

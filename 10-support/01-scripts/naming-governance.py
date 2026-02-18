@@ -5,7 +5,7 @@ from pathlib import Path
 
 # 配置根目录
 ROOT = Path(__file__).resolve().parent.parent.parent
-TARGET_DIRS = ["06-context/01-rfc/active", "07-memory/01-feedback", "07-memory/02-knowledge", "06-context/01-rfc/archive"]
+TARGET_DIRS = ["06-context/01-rfc/active", "07-memory/01-feedback", "07-memory/05-knowledge", "06-context/01-rfc/archive"]
 
 # 1. 定义重命名映射 (旧文件名 -> 新文件名)
 # 遵循 L2 双横杠规约: 类型--语义--日期.md

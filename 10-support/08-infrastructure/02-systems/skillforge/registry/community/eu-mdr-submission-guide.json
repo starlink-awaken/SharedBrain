@@ -1,0 +1,11 @@
+{
+  "id": "eu-mdr-submission-guide",
+  "name": "eu-mdr-submission-guide",
+  "version": "1.0.0",
+  "description": "EU MDR 2017/745 Submission Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/regulatory-affairs-head/references/eu-mdr-submission-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

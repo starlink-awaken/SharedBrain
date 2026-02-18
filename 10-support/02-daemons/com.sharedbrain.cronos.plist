@@ -7,17 +7,15 @@
     <key>ProgramArguments</key>
     <array>
         <string>/usr/bin/python3</string>
-        <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/08-infrastructure/02-systems/cronos/cronos.py</string>
+        <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/08-infrastructure/02-systems/cortex/cortex.py</string>
     </array>
+    <key>StartInterval</key>
+    <integer>300</integer>
     <key>WorkingDirectory</key>
     <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain</string>
-    <key>StandardOutPath</key>
-    <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/.sisyphus/logs/cronos.stdout.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/.sisyphus/logs/cronos.stderr.log</string>
-    <key>RunAtLoad</key>
-    <true/>
-    <key>KeepAlive</key>
-    <true/>
+    <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/09-output/cronos_error.log</string>
+    <key>StandardOutPath</key>
+    <string>/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/09-output/cronos_output.log</string>
 </dict>
 </plist>

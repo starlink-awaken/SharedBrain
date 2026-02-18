@@ -1,0 +1,11 @@
+{
+  "id": "lbo-formulas",
+  "name": "lbo-formulas",
+  "version": "1.0.0",
+  "description": "LBO Model Formula Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/business-tools/excel-analyst-pro/skills/excel-lbo-modeler/references/lbo-formulas.md",
+    "provides_capability": "external-skill"
+  }
+}

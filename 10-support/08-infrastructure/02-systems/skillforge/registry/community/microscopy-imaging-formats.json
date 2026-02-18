@@ -1,0 +1,11 @@
+{
+  "id": "microscopy_imaging_formats",
+  "name": "microscopy_imaging_formats",
+  "version": "1.0.0",
+  "description": "Microscopy and Imaging File Formats Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/exploratory-data-analysis/references/microscopy_imaging_formats.md",
+    "provides_capability": "external-skill"
+  }
+}

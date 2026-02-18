@@ -1,3 +1,19 @@
+---
+Type: Knowledge
+Status: DRAFT
+Version: "1.0"
+Owner: '@Worker-Antigravity'
+Authority: 04-governance/INDEX.md
+Created: 2026-02-17
+---
+## 0. 形式化摘要 ≝
+
+```
+Todo scan report ≝ { ... }
+```
+
+
+
 # TODO 扫描报告
 
 生成时间: 2026-02-17 18:24:01

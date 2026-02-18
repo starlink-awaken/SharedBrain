@@ -1,0 +1,11 @@
+{
+  "id": "databricks-policy-guardrails",
+  "name": "databricks-policy-guardrails",
+  "version": "1.0.0",
+  "description": "databricks-policy-guardrails",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/databricks/databricks-policy-guardrails.md",
+    "provides_capability": "external-skill"
+  }
+}

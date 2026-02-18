@@ -47,7 +47,7 @@ steps:
         include_tests: true
     outputs:
       artifacts:
-        - 04-governance/05-reports/refactor-analysis.json
+        - 04-governance/05-09-output/01-reports/refactor-analysis.json
       messages:
         - Code analysis complete, found N refactoring opportunities
     timeout: 600
@@ -112,7 +112,7 @@ steps:
         verbose: true
     outputs:
       artifacts:
-        - 04-governance/05-reports/test-results.json
+        - 04-governance/05-09-output/01-reports/test-results.json
       messages:
         - Test execution completed
     timeout: 300
@@ -194,7 +194,7 @@ steps:
         5. Update playbook if needed
     outputs:
       artifacts:
-        - 04-governance/05-reports/error-report.md
+        - 04-governance/05-09-output/01-reports/error-report.md
     timeout: 600
 
 quality_gates:

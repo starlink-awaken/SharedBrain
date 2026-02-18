@@ -6,20 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-APPROVE: 无条件通过。
-APPROVE_WITH_CONDITIONS: 附带强制条件通过 (需 Implementer 承诺)。
-Author: '@Worker-Trae'
-Context: '`02-heaven/05-fabrication/architecture.md` (3RA), `04-governance/02-standards/governance-ops.md`'
-Date: '2026-02-14'
-Decision: 24h 内完成 Approver 裁决。
-Gatekeeping: 24h 内完成合规性检查。
-GovernanceOps-Lite: 针对 T3/T4 级任务，仅需提供 **Responsibility (责任人)** 和 **Audit Trail (日志/审计路径)**。
-REJECT: 否决 (需给出理由)。
-Review: 48h 内完成首轮反馈。
-Revision: 72h 内完成作者修订或给出拒绝理由。
-Superseded By: RFC-INTEGRATION-GOVERNANCE
 ---
 
 ## 0. 形式化摘要 ≝
@@ -352,7 +338,7 @@ RFC 不是凭空产生的，必须源于以下合法触发点：
 
 本机制已通过全流程模拟验证，证明了其鲁棒性和可行性。
 
-> **模拟报告**: `09-output/01-reports/Operations/` (PLANNED)
+> **模拟报告**: `09-output/01-09-output/01-reports/Operations/` (PLANNED)
 
 ### 模拟结论
 1.  **有效性**: Checklist 成功拦截了潜在的 PII 泄露风险 (LogFmt 案例)。

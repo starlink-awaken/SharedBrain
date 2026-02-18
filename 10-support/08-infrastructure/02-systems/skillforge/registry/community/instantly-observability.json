@@ -1,0 +1,11 @@
+{
+  "id": "instantly-observability",
+  "name": "instantly-observability",
+  "version": "1.0.0",
+  "description": "instantly-observability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/instantly/instantly-observability.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -6,18 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Checklist: Completeness Checklist §5
-Completeness-Check: PASSED
-Escalation: Layer Escalation Decision Tree §4
-Escalation-Required: 'NO'
-Framework: L-2 → L4 Full Layer Coverage
-LTP-Status: COMPLETED
-Layer-Diagnosis: L2 (Governance)
-Mandatory: Layer Thinking Protocol (LTP)
-Protocol: LTP (Layer Thinking Protocol)
-Superseded By: RFC-INTEGRATION-COGNITION
 ---
 
 ## 0. 形式化摘要 ≝

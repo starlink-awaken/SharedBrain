@@ -1,0 +1,11 @@
+{
+  "id": "arctic-frost",
+  "name": "arctic-frost",
+  "version": "1.0.0",
+  "description": "Arctic Frost",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/theme-factory/themes/arctic-frost.md",
+    "provides_capability": "external-skill"
+  }
+}

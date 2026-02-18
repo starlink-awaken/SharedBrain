@@ -2,18 +2,10 @@
 Type: RFC
 Status: DRAFT
 Version: '1.0'
-Owner: '@Architect'
+Owner: '@Architect-'
 Authority: 04-governance/03-protocols/RFC.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L2
-Constraint: RECOMMENDED
-Tags:
-- hot-loading
-- zero-downtime
-- deployment
-- L4-infrastructure
-- priority-P0
 ---
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md

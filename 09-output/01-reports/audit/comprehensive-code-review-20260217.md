@@ -1,12 +1,11 @@
 ---
-Title: "Comprehensive Code Review: 08-infrastructure & 10-support"
-Date: "2026-02-17"
-Status: "ACTIVE"
-Owner: "@Worker-Antigravity"
-Authority: "ProjectHealthAudit SKILL"
-Layer: "L3"
 Type: "Audit Report"
-Severity: "CRITICAL - Multiple P0 Issues Found"
+Status: "ACTIVE"
+Version: "1.0"
+Owner: '@Worker-Antigravity'
+Authority: "ProjectHealthAudit SKILL"
+Created: "2026-02-17"
+Updated: "2026-02-17"
 ---
 
 # 🔍 全面代码审查报告
@@ -168,7 +167,7 @@ def _load_symbol(
 
 ```python
 # ❌ 硬编码
-self.event_db_path = self._resolve_path("07-memory/04-state/event_log.db")
+self.event_db_path = self._resolve_path("07-memory/02-state/event_log.db")
 
 # ✅ 应该
 from config import Config
@@ -466,7 +465,7 @@ logger = logging.getLogger("sharedbrain")
 ```python
 # 创建: 08-infrastructure/02-systems/core/config.py
 class Config:
-    EVENT_DB_PATH = os.getenv("SHAREDBRAIN_EVENT_DB", "07-memory/04-state/event_log.db")
+    EVENT_DB_PATH = os.getenv("SHAREDBRAIN_EVENT_DB", "07-memory/02-state/event_log.db")
     AUDIT_DB_PATH = os.getenv("SHAREDBRAIN_AUDIT_DB", "...")
 ```
 
@@ -622,3 +621,8 @@ Operations:
 **审查日期**: 2026-02-17  
 **预计修复时间**: 2-3 周  
 **下次审查**: 2026-03-10
+## 0. 形式化摘要 ≝
+
+```
+Archive(comprehensive-code-review-20260217) ⊢ History_Log
+```

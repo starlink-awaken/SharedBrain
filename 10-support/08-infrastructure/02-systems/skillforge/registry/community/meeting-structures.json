@@ -1,0 +1,11 @@
+{
+  "id": "meeting-structures",
+  "name": "meeting-structures",
+  "version": "1.0.0",
+  "description": "Meeting Structures for Developers",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/enterprise-communication/professional-communication/references/meeting-structures.md",
+    "provides_capability": "external-skill"
+  }
+}

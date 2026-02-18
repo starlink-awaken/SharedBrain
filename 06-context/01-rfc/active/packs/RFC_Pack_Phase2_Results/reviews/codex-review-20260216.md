@@ -11,6 +11,13 @@ Constraint: REQUIRED
 Reviewer: '@Codex'
 Target: RFC Pack Phase 2 Results
 ---
+## 0. 形式化摘要 ≝
+
+```
+Codex review 20260216 ≝ { ... }
+```
+
+
 
 # Codex 评审报告
 

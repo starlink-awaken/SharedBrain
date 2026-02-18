@@ -1,0 +1,11 @@
+{
+  "id": "oss",
+  "name": "oss",
+  "version": "1.0.0",
+  "description": "Open Source Project README Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/productivity/crafting-effective-readmes/templates/oss.md",
+    "provides_capability": "external-skill"
+  }
+}

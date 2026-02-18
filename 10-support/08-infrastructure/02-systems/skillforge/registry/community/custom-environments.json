@@ -1,0 +1,11 @@
+{
+  "id": "custom_environments",
+  "name": "custom_environments",
+  "version": "1.0.0",
+  "description": "Creating Custom Environments for Stable Baselines3",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/stable-baselines3/references/custom_environments.md",
+    "provides_capability": "external-skill"
+  }
+}

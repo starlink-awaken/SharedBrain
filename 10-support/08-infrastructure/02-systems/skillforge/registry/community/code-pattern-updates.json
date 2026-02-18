@@ -1,0 +1,11 @@
+{
+  "id": "code-pattern-updates",
+  "name": "code-pattern-updates",
+  "version": "1.0.0",
+  "description": "Code Pattern Updates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-upgrade-migration/references/code-pattern-updates.md",
+    "provides_capability": "external-skill"
+  }
+}

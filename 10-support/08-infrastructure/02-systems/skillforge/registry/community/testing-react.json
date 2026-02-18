@@ -1,0 +1,11 @@
+{
+  "id": "testing-react",
+  "name": "testing-react",
+  "version": "1.0.0",
+  "description": "Testing React",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/react-expert/references/testing-react.md",
+    "provides_capability": "external-skill"
+  }
+}

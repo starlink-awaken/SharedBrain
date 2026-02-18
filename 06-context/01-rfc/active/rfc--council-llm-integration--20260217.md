@@ -1,14 +1,12 @@
 ---
+Type: RFC
 Status: REVIEW
 Version: 1.0
 Owner: '@Worker-Claude'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Type: RFC
-Constraint: REQUIRED
-Priority: P1
+# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 ---
 
 ## 0. 形式化摘要 ≝
@@ -26,14 +24,14 @@ CouncilLLMIntegration ⊆ Epoch-3
 
 # RFC: Council多智能体辩论系统增强 — 真实LLM接入与感知源扩展
 
-> **ID**: RFC-20260217-012
-> **Type**: Enhancement (功能增强)
-> **Status**: DRAFT
-> **Author**: @Worker-Claude
-> **Reviewer**: -
-> **Priority**: P1
-> **Layer**: L2
-> **Deadline**: 2026-02-24
+> ID: RFC-20260217-012
+> Type: Enhancement (功能增强)
+> Status: DRAFT
+> Author: @Worker-Claude
+> Reviewer: -
+> Priority: P1
+> Layer: L2
+> Deadline: 2026-02-24
 
 ---
 

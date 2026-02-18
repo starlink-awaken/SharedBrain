@@ -1,0 +1,11 @@
+{
+  "id": "implementer-prompt",
+  "name": "implementer-prompt",
+  "version": "1.0.0",
+  "description": "Implementer Subagent Prompt Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/subagent-driven-development/implementer-prompt.md",
+    "provides_capability": "external-skill"
+  }
+}

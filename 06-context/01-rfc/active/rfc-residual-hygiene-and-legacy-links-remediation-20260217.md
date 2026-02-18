@@ -1,14 +1,11 @@
 ---
+Type: RFC
 Status: REVIEW
 Version: 1.1
 Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Constraint: REQUIRED
-Type: RFC
-Priority: P1
 ---
 
 # RFC: 剩余高信号与历史断链综合治理方案
@@ -93,7 +90,7 @@ acceptance ≝ (high_signal=0) ∧ (other_broken<=5) ∧ (archive_policy_applied
 1. 触发条件：`archive` 断链数 > 50 或单文件断链 > 5
 2. 强制产出：
    - `04-governance/03-protocols/archive-link-policy.md`
-   - `09-output/01-reports/archive-link-audit-YYYYMMDD.md`
+   - `09-output/01-09-output/01-reports/archive-link-audit-YYYYMMDD.md`
    - bulletin 公告 1 条（含风险说明）
 
 ## 4. 执行计划
@@ -124,7 +121,7 @@ acceptance ≝ (high_signal=0) ∧ (other_broken<=5) ∧ (archive_policy_applied
 
 ## 7. 交付物
 
-1. `09-output/01-reports/20260217-residual-hygiene-legacy-links-remediation-report.md`
+1. `09-output/01-09-output/01-reports/20260217-residual-hygiene-legacy-links-remediation-report.md`
 2. `04-governance/03-protocols/archive-link-policy.md`（若不存在则新增）
 3. `08-infrastructure/01-hive/bulletin.md` 公告
 

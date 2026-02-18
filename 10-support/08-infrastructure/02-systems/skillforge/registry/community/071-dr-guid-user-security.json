@@ -1,0 +1,11 @@
+{
+  "id": "071-dr-guid-user-security",
+  "name": "071-DR-GUID-user-security",
+  "version": "1.0.0",
+  "description": "User Security Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/071-DR-GUID-user-security.md",
+    "provides_capability": "external-skill"
+  }
+}

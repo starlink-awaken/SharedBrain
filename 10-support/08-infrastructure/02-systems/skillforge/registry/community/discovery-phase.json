@@ -1,0 +1,11 @@
+{
+  "id": "discovery-phase",
+  "name": "discovery-phase",
+  "version": "1.0.0",
+  "description": "Discovery Phase",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/workflow/discovery-phase.md",
+    "provides_capability": "external-skill"
+  }
+}

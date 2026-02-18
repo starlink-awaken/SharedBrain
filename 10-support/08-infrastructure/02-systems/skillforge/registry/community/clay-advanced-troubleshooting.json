@@ -1,0 +1,11 @@
+{
+  "id": "clay-advanced-troubleshooting",
+  "name": "clay-advanced-troubleshooting",
+  "version": "1.0.0",
+  "description": "clay-advanced-troubleshooting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clay/clay-advanced-troubleshooting.md",
+    "provides_capability": "external-skill"
+  }
+}

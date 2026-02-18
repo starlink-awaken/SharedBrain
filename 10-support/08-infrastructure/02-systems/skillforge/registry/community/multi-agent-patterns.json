@@ -1,0 +1,11 @@
+{
+  "id": "multi-agent-patterns",
+  "name": "multi-agent-patterns",
+  "version": "1.0.0",
+  "description": "multi-agent-patterns - Multi-Agent Analysis Orchestration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/sadd/multi-agent-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

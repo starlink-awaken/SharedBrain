@@ -1,0 +1,11 @@
+{
+  "id": "fireflies-observability",
+  "name": "fireflies-observability",
+  "version": "1.0.0",
+  "description": "fireflies-observability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fireflies/fireflies-observability.md",
+    "provides_capability": "external-skill"
+  }
+}

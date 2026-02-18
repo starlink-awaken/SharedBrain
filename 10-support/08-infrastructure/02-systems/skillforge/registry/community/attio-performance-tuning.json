@@ -1,0 +1,11 @@
+{
+  "id": "attio-performance-tuning",
+  "name": "attio-performance-tuning",
+  "version": "1.0.0",
+  "description": "attio-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/attio/attio-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

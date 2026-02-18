@@ -1,13 +1,19 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 1.2
 Owner: '@Worker-Claude'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
-Layer: L2
-Type: RFC
-Constraint: REQUIRED
+Updated: "2026-02-17"
 ---
+## 0. 形式化摘要 ≝
+
+```
+Rfc proposal governance system 20260217 ≝ { ... }
+```
+
+
 
 # RFC: 提案综合治理系统 (Proposal Governance System)
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md

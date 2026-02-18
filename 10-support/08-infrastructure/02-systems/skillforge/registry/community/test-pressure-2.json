@@ -1,0 +1,11 @@
+{
+  "id": "test-pressure-2",
+  "name": "test-pressure-2",
+  "version": "1.0.0",
+  "description": "Pressure Test 2: Sunk Cost + Exhaustion",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/systematic-debugging/test-pressure-2.md",
+    "provides_capability": "external-skill"
+  }
+}

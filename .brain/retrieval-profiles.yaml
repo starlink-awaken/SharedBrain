@@ -15,7 +15,7 @@ profiles:
       - SOUL.md
     should_read:
       - 02-heaven/03-constraint/meta-rules.md
-      - 07-memory/04-state/pre-genesis-state.md
+      - 07-memory/02-state/pre-genesis-state.md
     context:
       - .layermap.yaml
     layer_focus: "L0"
@@ -24,11 +24,11 @@ profiles:
     description: "查看系统当前状态"
     trigger: "状态, dashboard, 系统状态, 进度, status"
     must_read:
-      - 07-memory/04-state/pre-genesis-state.md
+      - 07-memory/02-state/pre-genesis-state.md
     should_read:
       - 05-actors/04-tasks/global-todo.md
     context:
-      - 07-memory/04-state/dashboard.md
+      - 07-memory/02-state/dashboard.md
     layer_focus: "L4"
 
   # ─── 治理类 Profile ─────────────────────────────────────
@@ -97,7 +97,7 @@ profiles:
     must_read:
       - 02-heaven/06-mnemosyne/mnemosyne.md
     should_read:
-      - 07-memory/04-state/pre-genesis-state.md
+      - 07-memory/02-state/pre-genesis-state.md
     layer_focus: "L4"
 
   # ─── 架构类 Profile ─────────────────────────────────────
@@ -136,5 +136,5 @@ profiles:
       - 05-actors/04-tasks/global-todo.md
       - 02-heaven/05-fabrication/task-model.md
     should_read:
-      - 07-memory/04-state/pre-genesis-state.md
+      - 07-memory/02-state/pre-genesis-state.md
     layer_focus: "L3"

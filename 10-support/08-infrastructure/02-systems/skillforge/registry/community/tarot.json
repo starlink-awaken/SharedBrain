@@ -1,0 +1,11 @@
+{
+  "id": "tarot",
+  "name": "tarot",
+  "version": "1.0.0",
+  "description": "Tarot-Inspired Skill Ideas",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/skill-ideas/tarot.md",
+    "provides_capability": "external-skill"
+  }
+}

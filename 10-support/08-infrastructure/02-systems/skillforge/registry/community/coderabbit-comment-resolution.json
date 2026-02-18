@@ -1,0 +1,11 @@
+{
+  "id": "coderabbit-comment-resolution",
+  "name": "coderabbit-comment-resolution",
+  "version": "1.0.0",
+  "description": "coderabbit-comment-resolution",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/coderabbit/coderabbit-comment-resolution.md",
+    "provides_capability": "external-skill"
+  }
+}

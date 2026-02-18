@@ -1,15 +1,16 @@
 ---
-Status: REVIEW
+Type: Knowledge
+Status: ACTIVE
 Version: 1.0
-Owner: '@Worker-Claude'
-Authority: 04-governance/03-protocols/rfc-protocol.md
-Created: '2026-02-17'
-Updated: '2026-02-17'
-Layer: L2
-Type: RFC-Review
-Constraint: REQUIRED
-Reviewer-Role: AIWorker-Perspective
+Owner: '@Prime'
+Created: 2026-02-18
 ---
+
+## 0. 形式化摘要 ≝
+
+```
+Document(rfc-009-aiworker-review--20260217) ⊢ Integrated
+```
 
 # RFC-009 角色治理体系 - AIWorker视角审议报告
 

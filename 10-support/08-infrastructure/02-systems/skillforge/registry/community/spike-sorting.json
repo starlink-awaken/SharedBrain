@@ -1,0 +1,11 @@
+{
+  "id": "spike_sorting",
+  "name": "SPIKE_SORTING",
+  "version": "1.0.0",
+  "description": "Spike Sorting Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/neuropixels-analysis/SPIKE_SORTING.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "reporting_standards",
+  "name": "reporting_standards",
+  "version": "1.0.0",
+  "description": "Statistical Reporting Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/statistical-analysis/references/reporting_standards.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -116,8 +116,8 @@ def main():
     files_to_fix = [
         "06-context/01-rfc/archive/rfc--three--realms--architecture-v1-20260213--pre.md",
         "08-infrastructure/01-hive/Archive/bulletin-2026-02-12.md",
-        "07-memory/02-knowledge/ai--infrastructure--survey.md",
-        "07-memory/02-knowledge/startup-超级个体演进逻辑.md",
+        "07-memory/05-knowledge/ai--infrastructure--survey.md",
+        "07-memory/05-knowledge/startup-超级个体演进逻辑.md",
         "07-memory/01-feedback/r-2--worker--open-code-delivery.md",
         "07-memory/01-feedback/0-a-8--worker--open-code-delivery-代-codex.md",
         "07-memory/01-feedback/0-a-8--worker--open-code-delivery.md",
@@ -128,8 +128,8 @@ def main():
         "08-infrastructure/01-hive/Bulletin/bulletin-2026-02-12.md",
         "09-output/02-archive/Superseded/tasks--active--sprint-v1.md",
         "09-output/02-archive/Superseded/tasks--backlog-v1.md",
-        "09-output/01-reports/Architecture/20260212-arc--soul--gods--architecture--analysis.md",
-        "09-output/01-reports/Architecture/20260214-arc--shared-brain--blueprint.md",
+        "09-output/01-09-output/01-reports/Architecture/20260212-arc--soul--gods--architecture--analysis.md",
+        "09-output/01-09-output/01-reports/Architecture/20260214-arc--shared-brain--blueprint.md",
     ]
 
     print(f"找到 {len(files_to_fix)} 个待修复文件")

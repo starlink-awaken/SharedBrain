@@ -6,14 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Author: '@Keeper (Project Committee Secretary)'
-Date: '2026-02-11'
-Enactment: 实施到 Constitution
-Location: Context/RFC_Active/
-Origin: Committee Discussion (Architect, Algorithm, Engineer, Designer)
-Ratification: User 签署批准
 ---
 
 ## 0. 形式化摘要 ≝

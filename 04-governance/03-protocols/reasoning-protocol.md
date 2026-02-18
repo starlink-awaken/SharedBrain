@@ -1,14 +1,13 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Updated: '2026-02-15'
 Created: 2026-02-15
-Layer: L2
-Constraint: STRICT
-Type: Knowledge
+Updated: '2026-02-15'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

@@ -1,0 +1,11 @@
+{
+  "id": "together-prod-checklist",
+  "name": "together-prod-checklist",
+  "version": "1.0.0",
+  "description": "together-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/together/together-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

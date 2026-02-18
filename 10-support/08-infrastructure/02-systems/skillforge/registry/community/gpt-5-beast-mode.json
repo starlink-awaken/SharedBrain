@@ -1,0 +1,11 @@
+{
+  "id": "gpt-5-beast-mode",
+  "name": "gpt-5-beast-mode",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/expert-advisors/gpt-5-beast-mode.md",
+    "provides_capability": "external-skill"
+  }
+}

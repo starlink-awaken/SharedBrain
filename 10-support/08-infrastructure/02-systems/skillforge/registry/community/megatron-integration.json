@@ -1,0 +1,11 @@
+{
+  "id": "megatron-integration",
+  "name": "megatron-integration",
+  "version": "1.0.0",
+  "description": "Megatron Integration with Accelerate",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/distributed-training-accelerate/references/megatron-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "mcp-server-setup",
+  "name": "mcp-server-setup",
+  "version": "1.0.0",
+  "description": "MCP Server Setup",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/atlassian-mcp/references/mcp-server-setup.md",
+    "provides_capability": "external-skill"
+  }
+}

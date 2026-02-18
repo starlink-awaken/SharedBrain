@@ -10,6 +10,13 @@ Layer: L2
 Constraint: REQUIRED
 Title: "USGS v2.0 Implementation Blueprint — From Fragmentation to Singularity"
 ---
+## 0. 形式化摘要 ≝
+
+```
+Usgs implementation blueprint ≝ { ... }
+```
+
+
 
 # USGS v2.0 Implementation Blueprint
 
@@ -32,7 +39,7 @@ This blueprint is implementation-first: explicit steps, adapters, migration gate
 - `08-infrastructure/02-systems/governance/evolution-engine.py`
 - `08-infrastructure/02-systems/memory/event-log.py`
 - `08-infrastructure/02-systems/memory/processor.py`
-- `07-memory/04-state/event_log.db`
+- `07-memory/02-state/event_log.db`
 
 ### 1.2 Baseline Risks
 

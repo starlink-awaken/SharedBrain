@@ -1,0 +1,11 @@
+{
+  "id": "art-of-readme",
+  "name": "art-of-readme",
+  "version": "1.0.0",
+  "description": "Art of README",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/productivity/crafting-effective-readmes/references/art-of-readme.md",
+    "provides_capability": "external-skill"
+  }
+}

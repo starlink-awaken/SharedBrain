@@ -1,0 +1,11 @@
+{
+  "id": "qlora-training",
+  "name": "qlora-training",
+  "version": "1.0.0",
+  "description": "QLoRA Training",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/optimization-bitsandbytes/references/qlora-training.md",
+    "provides_capability": "external-skill"
+  }
+}

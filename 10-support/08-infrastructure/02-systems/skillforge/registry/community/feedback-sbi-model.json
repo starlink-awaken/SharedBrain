@@ -1,0 +1,11 @@
+{
+  "id": "feedback-sbi-model",
+  "name": "feedback-sbi-model",
+  "version": "1.0.0",
+  "description": "SBI Feedback Model - Complete Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/enterprise-communication/feedback-mastery/references/feedback-sbi-model.md",
+    "provides_capability": "external-skill"
+  }
+}

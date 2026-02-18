@@ -1,0 +1,11 @@
+{
+  "id": "template_mappings",
+  "name": "template_mappings",
+  "version": "1.0.0",
+  "description": "Template Mappings Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-110-project-docs-coordinator/references/guides/template_mappings.md",
+    "provides_capability": "external-skill"
+  }
+}

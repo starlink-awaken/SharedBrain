@@ -1,3 +1,17 @@
+---
+Type: Knowledge
+Status: DRAFT
+Owner: '@Worker-Antigravity'
+Created: 2026-02-17
+---
+## 0. 形式化摘要 ≝
+
+```
+Index ≝ { ... }
+```
+
+
+
 <!-- AUTO-GENERATED: DO NOT EDIT -->
 # 07-memory — Index
 
@@ -12,3 +26,5 @@ SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、�
 - 03-long-term/
 - 04-state/
 
+
+- [[AGENTS]] (Auto-Anchored)

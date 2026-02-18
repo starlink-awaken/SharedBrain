@@ -1,0 +1,11 @@
+{
+  "id": "code-to-task",
+  "name": "code-to-task",
+  "version": "1.0.0",
+  "description": "Convert Code Analysis to Linear Tasks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/utilities/code-to-task.md",
+    "provides_capability": "external-skill"
+  }
+}

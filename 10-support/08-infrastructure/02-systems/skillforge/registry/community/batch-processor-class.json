@@ -1,0 +1,11 @@
+{
+  "id": "batch-processor-class",
+  "name": "batch-processor-class",
+  "version": "1.0.0",
+  "description": "Batch Processor Class",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-batch-processing/references/batch-processor-class.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,17 +1,13 @@
 ---
+Type: 'RFC'
 Status: 'DRAFT'
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: '06-context/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: 'REQUIRED'
-Type: 'RFC'
-ID: 'RFC-20260216-ELP-01'
-Parent: 'rfc--egmp-meta-protocol--20260216.md'
-Tags: ['evolution', 'loop', 'governance']
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -61,4 +57,3 @@ ELP 为 EGMP 的 Change Flow 子协议，必须遵循 EGMP 的证据链与权限
 ## 元机制族引用
 
 - 元机制族引用：`06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
-

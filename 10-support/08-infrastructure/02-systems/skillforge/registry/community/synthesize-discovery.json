@@ -1,0 +1,11 @@
+{
+  "id": "synthesize-discovery",
+  "name": "synthesize-discovery",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/commands/project/discovery/synthesize-discovery.md",
+    "provides_capability": "external-skill"
+  }
+}

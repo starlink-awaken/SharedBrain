@@ -1,0 +1,11 @@
+{
+  "id": "variant_files",
+  "name": "variant_files",
+  "version": "1.0.0",
+  "description": "Working with Variant Files (VCF/BCF)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pysam/references/variant_files.md",
+    "provides_capability": "external-skill"
+  }
+}

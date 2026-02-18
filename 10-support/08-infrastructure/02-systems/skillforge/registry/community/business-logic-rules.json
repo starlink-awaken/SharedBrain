@@ -1,0 +1,11 @@
+{
+  "id": "business_logic_rules",
+  "name": "business_logic_rules",
+  "version": "1.0.0",
+  "description": "Business Logic Focus Audit Rules",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-631-test-business-logic-auditor/references/business_logic_rules.md",
+    "provides_capability": "external-skill"
+  }
+}

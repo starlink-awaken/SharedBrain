@@ -1,0 +1,11 @@
+{
+  "id": "fairdb-incident-responder",
+  "name": "fairdb-incident-responder",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/fairdb-ops-manager/agents/fairdb-incident-responder.md",
+    "provides_capability": "external-skill"
+  }
+}

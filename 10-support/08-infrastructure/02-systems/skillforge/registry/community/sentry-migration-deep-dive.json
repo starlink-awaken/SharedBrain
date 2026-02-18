@@ -1,0 +1,11 @@
+{
+  "id": "sentry-migration-deep-dive",
+  "name": "sentry-migration-deep-dive",
+  "version": "1.0.0",
+  "description": "sentry-migration-deep-dive",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/sentry/sentry-migration-deep-dive.md",
+    "provides_capability": "external-skill"
+  }
+}

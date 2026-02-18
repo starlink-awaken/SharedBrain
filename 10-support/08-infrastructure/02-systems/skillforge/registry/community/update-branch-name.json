@@ -1,0 +1,11 @@
+{
+  "id": "update-branch-name",
+  "name": "update-branch-name",
+  "version": "1.0.0",
+  "description": "Update Branch Name",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/git-workflow/update-branch-name.md",
+    "provides_capability": "external-skill"
+  }
+}

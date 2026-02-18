@@ -1,0 +1,11 @@
+{
+  "id": "claude-agent-resources",
+  "name": "claude-agent-resources",
+  "version": "1.0.0",
+  "description": "Claude Code Agent Development Resources",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/.specs/research/claude-agent-resources.md",
+    "provides_capability": "external-skill"
+  }
+}

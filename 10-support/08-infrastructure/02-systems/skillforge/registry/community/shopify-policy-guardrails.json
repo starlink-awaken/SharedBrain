@@ -1,0 +1,11 @@
+{
+  "id": "shopify-policy-guardrails",
+  "name": "shopify-policy-guardrails",
+  "version": "1.0.0",
+  "description": "shopify-policy-guardrails",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/shopify/shopify-policy-guardrails.md",
+    "provides_capability": "external-skill"
+  }
+}

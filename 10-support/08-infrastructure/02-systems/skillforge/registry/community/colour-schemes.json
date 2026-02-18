@@ -1,0 +1,11 @@
+{
+  "id": "colour-schemes",
+  "name": "colour-schemes",
+  "version": "1.0.0",
+  "description": "D3.js Colour Schemes and Palette Recommendations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/claude-d3js-skill/references/colour-schemes.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "cost-estimation",
+  "name": "cost-estimation",
+  "version": "1.0.0",
+  "description": "Cost Estimation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/supabase-pack/skills/supabase-cost-tuning/references/cost-estimation.md",
+    "provides_capability": "external-skill"
+  }
+}

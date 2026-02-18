@@ -1,0 +1,11 @@
+{
+  "id": "plan-do-check-act",
+  "name": "plan-do-check-act",
+  "version": "1.0.0",
+  "description": "/kaizen:plan-do-check-act - PDCA Improvement Cycle",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/kaizen/plan-do-check-act.md",
+    "provides_capability": "external-skill"
+  }
+}

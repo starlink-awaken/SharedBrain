@@ -1,7 +1,23 @@
+---
+Type: Knowledge
+Status: DRAFT
+Version: "1.0"
+Owner: '@Worker-Antigravity'
+Authority: 04-governance/INDEX.md
+Created: 2026-02-17
+---
+## 0. 形式化摘要 ≝
+
+```
+Type safety review ≝ { ... }
+```
+
+
+
 # 类型安全改进计划
 
 **生成时间**: 2026-02-17
-**RFC**: RFC-20260217-TDG
+RFC: RFC-20260217-TDG
 
 ---
 
@@ -55,7 +71,7 @@
 
 1. **泛型包装**: 为配置系统创建 `ConfigValue[T]`
 2. **Protocol 定义**: 为 ReAct 组件定义 Protocol
-3. **TypedDict**: 为 API 响应定义 TypedDict
+3. TypedDict: 为 API 响应定义 TypedDict
 4. **基础类型**: 为传感器数据定义基类
 
 但这些改进优先级较低，不影响当前系统稳定性。

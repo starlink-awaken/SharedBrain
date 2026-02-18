@@ -1,0 +1,11 @@
+{
+  "id": "vercel-migration-deep-dive",
+  "name": "vercel-migration-deep-dive",
+  "version": "1.0.0",
+  "description": "vercel-migration-deep-dive",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/vercel/vercel-migration-deep-dive.md",
+    "provides_capability": "external-skill"
+  }
+}

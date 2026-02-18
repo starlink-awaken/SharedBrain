@@ -1,5 +1,19 @@
-<!-- AUTO-GENERATED: DO NOT EDIT -->
-# 00-origin — Index
+---
+Type: Knowledge
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-18
+---
+
+# 🕸️ 00-origin — Index
+
+## 0. 形式化摘要 ≝
+
+```
+Origin ≝ Vision ⊕ Architecture ⊕ Manifesto ⊕ Identity
+Reality ⊣ Origin
+```
 
 ## OVERVIEW
 Genesis Origin Layer - Declarations and Meta-Vision
@@ -15,3 +29,5 @@ Genesis Origin Layer - Declarations and Meta-Vision
 - 06-values/
 - 07-legacy/
 
+
+- [[AGENTS]] (Auto-Anchored)

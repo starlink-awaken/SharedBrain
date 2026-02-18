@@ -1,0 +1,11 @@
+{
+  "id": "clay-common-errors",
+  "name": "clay-common-errors",
+  "version": "1.0.0",
+  "description": "clay-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clay/clay-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

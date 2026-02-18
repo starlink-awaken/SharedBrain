@@ -1,0 +1,11 @@
+{
+  "id": "firecrawl-scrape-single",
+  "name": "firecrawl-scrape-single",
+  "version": "1.0.0",
+  "description": "firecrawl-scrape-single",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/firecrawl/firecrawl-scrape-single.md",
+    "provides_capability": "external-skill"
+  }
+}

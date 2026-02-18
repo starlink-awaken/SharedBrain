@@ -1,0 +1,11 @@
+{
+  "id": "licenses",
+  "name": "licenses",
+  "version": "1.0.0",
+  "description": "Name: yargs-parser",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/thedotmack/node_modules/meow/build/licenses.md",
+    "provides_capability": "external-skill"
+  }
+}

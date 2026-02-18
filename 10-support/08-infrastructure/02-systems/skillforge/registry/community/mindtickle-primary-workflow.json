@@ -1,0 +1,11 @@
+{
+  "id": "mindtickle-primary-workflow",
+  "name": "mindtickle-primary-workflow",
+  "version": "1.0.0",
+  "description": "mindtickle-primary-workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/mindtickle/mindtickle-primary-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

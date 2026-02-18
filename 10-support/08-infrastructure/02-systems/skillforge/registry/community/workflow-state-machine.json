@@ -1,0 +1,11 @@
+{
+  "id": "workflow-state-machine",
+  "name": "workflow-state-machine",
+  "version": "1.0.0",
+  "description": "Workflow State Machine",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-async-workflows/references/workflow-state-machine.md",
+    "provides_capability": "external-skill"
+  }
+}

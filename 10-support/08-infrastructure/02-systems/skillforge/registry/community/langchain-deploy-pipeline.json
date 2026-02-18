@@ -1,0 +1,11 @@
+{
+  "id": "langchain-deploy-pipeline",
+  "name": "langchain-deploy-pipeline",
+  "version": "1.0.0",
+  "description": "langchain-deploy-pipeline",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/langchain/langchain-deploy-pipeline.md",
+    "provides_capability": "external-skill"
+  }
+}

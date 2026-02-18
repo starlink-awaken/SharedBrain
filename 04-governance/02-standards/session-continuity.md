@@ -96,6 +96,7 @@ Phase 4: 工具检查 (Tool Check)
     ↓
 Phase 5: 就绪 (Ready)
     → 输出 "Worker {Name} online. Current phase: {Phase}. Ready for task {TaskID}."
+    → **Next Step**: 遵循 [`operational-protocols.md`](./operational-protocols.md) 执行智能检索与自检。
 ```
 
 ---

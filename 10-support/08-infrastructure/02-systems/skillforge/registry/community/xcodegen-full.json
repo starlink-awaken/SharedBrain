@@ -1,0 +1,11 @@
+{
+  "id": "xcodegen-full",
+  "name": "xcodegen-full",
+  "version": "1.0.0",
+  "description": "XcodeGen Complete Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/iOS-APP-developer/references/xcodegen-full.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "hubspot-incident-runbook",
+  "name": "hubspot-incident-runbook",
+  "version": "1.0.0",
+  "description": "hubspot-incident-runbook",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/hubspot/hubspot-incident-runbook.md",
+    "provides_capability": "external-skill"
+  }
+}

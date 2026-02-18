@@ -1,0 +1,11 @@
+{
+  "id": "skill_zh-cn",
+  "name": "SKILL_zh-CN",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/skills-zh/template/SKILL_zh-CN.md",
+    "provides_capability": "external-skill"
+  }
+}

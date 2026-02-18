@@ -1,16 +1,13 @@
 ---
+Type: Knowledge
 Status: IMPLEMENTED
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
-Author: '@Worker-OpenCode'
-Sponsor: '@Prime'
-Updated: '2026-02-15'
 Created: 2026-02-15
-Layer: L2
-Constraint: STRICT
-Type: Knowledge
+Updated: '2026-02-15'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -324,7 +321,7 @@ Protocol-T 作为 L2 协议，**从属于** L0 元规则：
 | 2. 评估 | 收集失败数据并分析原因                                       | @Builder         |
 | 3. 决策 | @Prime 裁定回滚或调整                                        | @Prime           |
 | 4. 执行 | 删除 `protocol-t-ten-pillar.md`；回滚 extensions.md 追加内容 | @Worker          |
-| 5. 记录 | 将回滚经验写入 `07-memory/03-learnings/`                     | @Keeper          |
+| 5. 记录 | 将回滚经验写入 `07-memory/04-learnings/`                     | @Keeper          |
 
 **回滚成本**: 低。L2 协议和 L-1 追加内容可安全移除，不影响任何上层约束。
 

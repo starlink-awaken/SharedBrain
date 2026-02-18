@@ -1,0 +1,11 @@
+{
+  "id": "leadership_organizational_culture",
+  "name": "leadership_organizational_culture",
+  "version": "1.0.0",
+  "description": "Leadership & Organizational Culture Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/c-level-advisor/ceo-advisor/references/leadership_organizational_culture.md",
+    "provides_capability": "external-skill"
+  }
+}

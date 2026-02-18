@@ -1,0 +1,11 @@
+{
+  "id": "models",
+  "name": "models",
+  "version": "1.0.0",
+  "description": "Sentence Transformers Models Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/rag-sentence-transformers/references/models.md",
+    "provides_capability": "external-skill"
+  }
+}

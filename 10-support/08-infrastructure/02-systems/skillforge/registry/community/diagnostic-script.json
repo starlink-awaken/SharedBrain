@@ -1,0 +1,11 @@
+{
+  "id": "diagnostic-script",
+  "name": "diagnostic-script",
+  "version": "1.0.0",
+  "description": "Diagnostic Script",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-advanced-troubleshooting/references/diagnostic-script.md",
+    "provides_capability": "external-skill"
+  }
+}

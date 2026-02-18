@@ -1,0 +1,11 @@
+{
+  "id": "fathom-deploy-pipeline",
+  "name": "fathom-deploy-pipeline",
+  "version": "1.0.0",
+  "description": "fathom-deploy-pipeline",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fathom/fathom-deploy-pipeline.md",
+    "provides_capability": "external-skill"
+  }
+}

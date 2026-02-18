@@ -1,0 +1,11 @@
+{
+  "id": "analysis-process",
+  "name": "analysis-process",
+  "version": "1.0.0",
+  "description": "Analysis Process",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/spec-miner/references/analysis-process.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -6,14 +6,6 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: REQUIRED
-Author: '@Sage + @Builder (Co-authored with @Prime)'
-Date: '2026-02-11'
-Extends: '`Constitution/Charter.md`, `Context/VISION_DigitalSpecies.md`'
-Revision: v2.3 — 整合 Round 3 反馈 (antigravity_v3, codex_v3, pai_v3, claude_v3) + Pre-Merge
-  Fixes
-Supersedes: '`Context/MAP.md` (L1-L4 认知地图), `Constitution/GOVERNANCE_INDEX.md` (治理索引)'
 ---
 
 ## 0. 形式化摘要 ≝

@@ -1,0 +1,11 @@
+{
+  "id": "signature-malleability",
+  "name": "signature-malleability",
+  "version": "1.0.0",
+  "description": "Signature Malleability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/signature-malleability.md",
+    "provides_capability": "external-skill"
+  }
+}

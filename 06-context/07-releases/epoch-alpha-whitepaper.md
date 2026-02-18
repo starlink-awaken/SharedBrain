@@ -9,6 +9,13 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
 ---
+## 0. 形式化摘要 ≝
+
+```
+Epoch alpha whitepaper ≝ { ... }
+```
+
+
 
 # SharedBrain Epoch Alpha: The Birth of a Digital Organism
 

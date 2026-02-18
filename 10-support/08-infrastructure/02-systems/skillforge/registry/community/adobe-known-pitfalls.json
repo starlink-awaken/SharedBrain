@@ -1,0 +1,11 @@
+{
+  "id": "adobe-known-pitfalls",
+  "name": "adobe-known-pitfalls",
+  "version": "1.0.0",
+  "description": "adobe-known-pitfalls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/adobe/adobe-known-pitfalls.md",
+    "provides_capability": "external-skill"
+  }
+}

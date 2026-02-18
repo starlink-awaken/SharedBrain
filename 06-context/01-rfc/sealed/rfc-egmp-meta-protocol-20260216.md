@@ -1,17 +1,13 @@
 ---
+Type: 'RFC'
 Status: 'DRAFT'
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: '06-context/INDEX.md'
 Created: '2026-02-16'
 Updated: '2026-02-16'
-Layer: L3
-Constraint: 'REQUIRED'
-Type: 'RFC'
-ID: 'RFC-20260216-EGMP-01'
-Tags: ['meta-protocol', 'governance', 'evolution', 'evidence', 'authority', 'value']
-Parent: 'L-2/L-1/L0 Meta Anchors'
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```
@@ -187,7 +183,7 @@ EGMP 作为总纲，下推四个核心子协议：
 
 ## 8. 证据与产出标准
 - **证据链**必须具备“来源、决策、输出”三类记录。
-- 产出归档统一存放于 `09-output/01-reports/` 与 `06-context/01-rfc/active/reviews/`。
+- 产出归档统一存放于 `09-output/01-09-output/01-reports/` 与 `06-context/01-rfc/active/reviews/`。
 
 ### 8.1 最小证据字段集
 - Source (来源证据)

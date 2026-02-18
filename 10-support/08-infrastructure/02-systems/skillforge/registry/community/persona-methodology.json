@@ -1,0 +1,11 @@
+{
+  "id": "persona-methodology",
+  "name": "persona-methodology",
+  "version": "1.0.0",
+  "description": "Persona Methodology Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/product-team/ux-researcher-designer/references/persona-methodology.md",
+    "provides_capability": "external-skill"
+  }
+}

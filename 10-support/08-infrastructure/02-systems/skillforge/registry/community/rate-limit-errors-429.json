@@ -1,0 +1,11 @@
+{
+  "id": "rate-limit-errors-(429)",
+  "name": "rate-limit-errors-(429)",
+  "version": "1.0.0",
+  "description": "Rate Limit Errors (429)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-common-errors/references/rate-limit-errors-(429).md",
+    "provides_capability": "external-skill"
+  }
+}

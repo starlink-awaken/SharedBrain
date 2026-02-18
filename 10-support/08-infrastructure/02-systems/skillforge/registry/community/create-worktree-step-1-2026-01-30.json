@@ -1,0 +1,11 @@
+{
+  "id": "create-worktree-step-1-2026-01-30",
+  "name": "create-worktree-step-1-2026-01-30",
+  "version": "1.0.0",
+  "description": "Verification Report: Create Worktree Command (Step 1/3)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/.specs/reports/create-worktree-step-1-2026-01-30.md",
+    "provides_capability": "external-skill"
+  }
+}

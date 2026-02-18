@@ -1,0 +1,11 @@
+{
+  "id": "azure-role-selector",
+  "name": "azure-role-selector",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/azure/azure-role-selector.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "mistral-sdk-patterns",
+  "name": "mistral-sdk-patterns",
+  "version": "1.0.0",
+  "description": "mistral-sdk-patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/mistral/mistral-sdk-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

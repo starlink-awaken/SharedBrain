@@ -1,0 +1,11 @@
+{
+  "id": "nsf_guidelines",
+  "name": "nsf_guidelines",
+  "version": "1.0.0",
+  "description": "NSF (National Science Foundation) Grant Writing Guidelines",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/research-grants/references/nsf_guidelines.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "plot_types",
+  "name": "plot_types",
+  "version": "1.0.0",
+  "description": "Matplotlib Plot Types Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/matplotlib/references/plot_types.md",
+    "provides_capability": "external-skill"
+  }
+}

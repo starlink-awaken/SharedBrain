@@ -9,6 +9,13 @@ Layer: L2
 Constraint: REQUIRED
 Type: Protocol
 ---
+## 0. 形式化摘要 ≝
+
+```
+Archive link policy ≝ { ... }
+```
+
+
 
 # Archive Link Policy
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
@@ -34,7 +41,7 @@ Type: Protocol
 
 触发专项清理时必须产出：
 
-1. 断链审计报告：`09-output/01-reports/archive-link-audit-YYYYMMDD.md`
+1. 断链审计报告：`09-output/01-09-output/01-reports/archive-link-audit-YYYYMMDD.md`
 2. 处理清单（修复/保留/忽略）
 3. bulletin 公告（含残余风险）
 

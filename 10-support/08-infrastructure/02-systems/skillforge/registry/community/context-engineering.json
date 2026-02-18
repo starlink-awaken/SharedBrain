@@ -1,0 +1,11 @@
+{
+  "id": "context-engineering",
+  "name": "context-engineering",
+  "version": "1.0.0",
+  "description": "context-engineering",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/customaize-agent/context-engineering.md",
+    "provides_capability": "external-skill"
+  }
+}

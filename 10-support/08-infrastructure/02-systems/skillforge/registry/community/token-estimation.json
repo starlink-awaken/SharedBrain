@@ -1,0 +1,11 @@
+{
+  "id": "token-estimation",
+  "name": "token-estimation",
+  "version": "1.0.0",
+  "description": "Token Estimation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-context-optimization/references/token-estimation.md",
+    "provides_capability": "external-skill"
+  }
+}

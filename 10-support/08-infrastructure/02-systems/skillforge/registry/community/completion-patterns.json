@@ -1,0 +1,11 @@
+{
+  "id": "completion-patterns",
+  "name": "completion-patterns",
+  "version": "1.0.0",
+  "description": "Completion Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-tab-completion/references/completion-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

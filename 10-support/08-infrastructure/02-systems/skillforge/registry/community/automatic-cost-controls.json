@@ -1,0 +1,11 @@
+{
+  "id": "automatic-cost-controls",
+  "name": "automatic-cost-controls",
+  "version": "1.0.0",
+  "description": "Automatic Cost Controls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-cost-controls/references/automatic-cost-controls.md",
+    "provides_capability": "external-skill"
+  }
+}

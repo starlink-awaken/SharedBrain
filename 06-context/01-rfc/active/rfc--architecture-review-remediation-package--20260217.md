@@ -1,14 +1,11 @@
 ---
+Type: RFC
 Status: IMPLEMENTED
 Version: 1.3
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L2
-Constraint: REQUIRED
-Type: RFC
-Priority: P0
 ---
 
 ## 2.3 路径整改与债项清理 (Post-Audit Addendum)
@@ -108,9 +105,9 @@ acceptance ≝ governance_pass ∧ link_pass ∧ tests_pass ∧ rollback_ready
 
 ## 6. 交付物
 
-1. `09-output/01-reports/20260217-architecture-review-remediation-report.md`
-2. `09-output/01-reports/20260217-ssot-coverage-report.md`
-3. `09-output/01-reports/20260217-rfc-status-convergence-report.md`
+1. `09-output/01-09-output/01-reports/20260217-architecture-review-remediation-report.md`
+2. `09-output/01-09-output/01-reports/20260217-ssot-coverage-report.md`
+3. `09-output/01-09-output/01-reports/20260217-rfc-status-convergence-report.md`
 4. `08-infrastructure/01-hive/bulletin.md` 公告
 
 ## 7. 审查日志
