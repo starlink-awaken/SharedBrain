@@ -8,6 +8,7 @@ class Node:
     type: str
     ideal_state: float = 1.0
     actual_state: float = 0.0
+    performance_score: Optional[float] = None # Added for Skill-Insight
 
 @dataclass
 class RuleNode(Node):

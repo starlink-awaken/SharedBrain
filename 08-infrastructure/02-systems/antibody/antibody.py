@@ -21,18 +21,11 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "bots"))
 try:
     from lint_fixer import LintFixer
     from structure_guard import StructureGuard
+    from compliance_officer import ComplianceOfficer
+    from red_teamer import RedTeamer
 except ImportError:
     print("Warning: Bots not found.")
-    LintFixer = None
-    StructureGuard = None
-
-# Import LinkFixer
-sys.path.append(os.path.join(ROOT_DIR, "10-support/01-scripts"))
-try:
-    import link_fixer
-except ImportError:
-    print("Warning: link_fixer module not found.")
-    link_fixer = None
+    LintFixer = StructureGuard = ComplianceOfficer = RedTeamer = None
 
 
 class Antibody:
@@ -45,6 +38,8 @@ class Antibody:
         self.reflex = reflex
         self.lint_fixer = LintFixer() if LintFixer else None
         self.structure_guard = StructureGuard() if StructureGuard else None
+        self.compliance_officer = ComplianceOfficer() if ComplianceOfficer else None
+        self.red_teamer = RedTeamer() if RedTeamer else None
 
         if self.reflex:
             self.reflex.on("MAINTENANCE", self.on_maintenance)
@@ -55,6 +50,42 @@ class Antibody:
         self.run_link_fixer()
         self.run_lint_fixer()
         self.run_structure_guard()
+        self.run_compliance_scan()
+        self.run_security_audit()
+        self.run_db_garbage_collection()
+
+    def run_db_garbage_collection(self):
+        print("[Antibody] Running DB Garbage Collection (Antibody 3.0)...")
+        import shutil
+        import re
+
+        db_dir = Path(ROOT_DIR) / "07-memory/03-sqlite"
+        backup_dir = Path(ROOT_DIR) / "99-backup/auto-gc"
+        backup_dir.mkdir(parents=True, exist_ok=True)
+
+        for db_file in db_dir.glob("*.db"):
+            if re.search(r"-\d+\.db$", db_file.name):
+                print(f"  [GC] Archiving redundant instance: {db_file.name}")
+                try:
+                    shutil.move(str(db_file), str(backup_dir / db_file.name))
+                except Exception as e:
+                    print(f"  [!] GC Failed for {db_file.name}: {e}")
+
+    def run_compliance_scan(self):
+        print("[Antibody] Deploying ComplianceOfficer...")
+        if self.compliance_officer:
+            issues = self.compliance_officer.scan()
+            self.compliance_officer.fix(issues, dry_run=False)
+
+    def run_security_audit(self):
+        print("[Antibody] Deploying Security Audit (Antibody 2.0)...")
+        if self.compliance_officer:
+            sec_issues = self.compliance_officer.heretic_scan()
+            for issue in sec_issues:
+                print(f"  [!] SECURITY VULNERABILITY: {issue['file']} -> {issue['detail']}")
+
+        if self.red_teamer:
+            self.red_teamer.stress_test()
 
     def run_link_fixer(self):
         print("[Antibody] Deploying LinkFixer bot...")
@@ -68,11 +99,15 @@ class Antibody:
 
         # Scan all markdown files
         for file_path in scan_path.rglob("*.md"):
-            # Skip archive by default
-            if "09-output/02-archive" in str(file_path):
+            # Skip archive, cache, and .agent by default
+            path_str = str(file_path)
+            if any(
+                p in path_str for p in ["09-output/02-archive", ".agent", "node_modules", ".git"]
+            ):
                 continue
 
             # Use link_fixer to process (dry run by default for safety in MVP)
+
             # To apply changes, we would pass apply=True
             # For now, let's just report what would be fixed
             if link_fixer.process_file(file_path, apply=False):
