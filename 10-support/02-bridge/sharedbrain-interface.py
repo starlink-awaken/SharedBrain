@@ -112,6 +112,9 @@ class SharedBrainInterface:
     def audit(self) -> str:
         return self._run_script("consistency_audit.py")
 
+    def immune(self) -> str:
+        return self._run_script("antibody.py")
+
     def visualize(self) -> str:
         output_path = str(ROOT_DIR / "09-output/visuals/matrix_graph.mmd")
         return f"Visualization generated at: {output_path}"
@@ -172,6 +175,8 @@ if __name__ == "__main__":
             print(bridge.check())
         elif cmd in ["audit", "审计"]:
             print(bridge.audit())
+        elif cmd in ["immune", "免疫", "扫描"]:
+            print(bridge.immune())
         elif cmd in ["health", "健康"]:
             print(bridge.health())
         elif cmd in ["visualize", "show", "展示", "可视化", "graph"]:
