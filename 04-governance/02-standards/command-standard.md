@@ -1,81 +1,244 @@
 ---
-Type: Standard
+Type: Governance
 Status: ACTIVE
-Version: "1.0"
-Owner: '@Worker-Antigravity'
-Authority: 04-governance/INDEX.md
-Created: "2026-02-18"
-Updated: "2026-02-18"
+Version: 1.0
+Owner: '@Prime'
+Created: 2026-02-19
 Layer: L2
 Constraint: REQUIRED
 ---
-## 0. 形式化摘要 ≝
+
+# 📋 Command Standard — Unified System Interface
+
+## 0. Formal Summary
 
 ```
-Command standard ≝ { ... }
+CommandStandard : Protocol
+内涵  ≝ {EntryPoint, CommandMatrix, Authorization, Execution}
+外延  ≝ {cmd | cmd ∈ SharedBrain ∧ cmd.route = ./brain}
+规则  ≝
+    (C1) ∀command ∈ System: executes_via(command, ./brain)
+    (C2) ∀command: authorized(command, capability-standard.md)
+    (C3) ∀command: governs(command, in-situ-governor)
+前置  ⊣ {SOUL.md § 4.2}
+状态  🟢 EPOCH ALPHA
 ```
 
+---
 
+## 1. 统一操作入口 (Unified Entry Point)
 
-# ⌨️ SharedBrain 命令矩阵 (Command Matrix)
+**The Single Source of Truth**: All system operations route through the `./brain` command.
 
-本标准定义了 SharedBrain 系统中所有可交互命令的分类、用途及调用规范。
+```bash
+# Standard invocation
+./brain [command] [options]
+
+# Examples
+./brain 状态              # System status
+./brain 提问 "query"      # Ask system
+./brain 展示              # Display dashboard
+./brain 执行 "action"     # Execute action
+```
+
+### 1.1 Entry Point Enforcement
+
+- **CLI Gateway**: `./brain` script is the ONLY permitted entry point for system operations
+- **No Direct Calls**: Never invoke internal systems directly (e.g., `python 08-infrastructure/...`)
+- **Authorization Check**: Every command passes through `in-situ-governor` before execution
+- **Audit Trail**: All commands logged to `07-memory/04-state/event_log.db`
 
 ---
 
-## 1. 统一入口：`./brain` (对外网关)
+## 2. 命令矩阵 (Command Matrix)
 
-面向 @Prime 和所有 Worker 的标准交互接口。
+### 2.1 Core Command Categories
 
-| 命令 | 别名 | 用途 | 适用角色 |
-| :--- | :--- | :--- | :--- |
-| `ask` | `提问` | 向系统下达意图，触发脉冲循环 | @Prime, All Workers |
-| `sync` | `同步` | 同步最新的治理规则与标准 | All Workers |
-| `find` | `检索` | 智能检索任务相关的上下文文件 | All Workers |
-| `check` | `自检` | 运行 L1 级治理合规性检查 | All Workers |
-| `audit` | `审计` | 运行 L2 级 SSOT 一致性审计 | High-Privilege Workers |
-| `status` | `状态` | 查看系统生命体征 (Pulse, Load, Epoch) | All |
-| `evolve` | `进化` | 触发层级晋升与架构演化逻辑 | High-Privilege Workers |
-| `visualize` | `展示` | 生成系统架构与关系图谱 | All |
-| `health` | `健康` | 运行全系统健康诊断 | High-Privilege Workers |
+| Category | Command | Purpose | Authorization | Reversible |
+| :--- | :--- | :--- | :--- | :--- |
+| **Status** | `状态` | System status check | PUBLIC | YES |
+| **Status** | `脉搏` | Neural pulsar heartbeat | PUBLIC | YES |
+| **Query** | `提问` | Ask system question | PUBLIC | YES |
+| **Visual** | `展示` | Show dashboard | PUBLIC | YES |
+| **Execution** | `执行` | Execute action | AGENT | YES |
+| **Governance** | `审议` | Review RFC proposal | BOARD | YES |
+| **Governance** | `发布` | Publish announcement | BOARD | NO |
+| **Admin** | `修复` | System repair/remediation | ADMIN | PARTIAL |
+| **Admin** | `重启` | System reboot | ADMIN | PARTIAL |
+| **Control** | `停止` | Graceful shutdown | GOD_MODE | NO |
+
+### 2.2 Authorization Levels
+
+```
+GOD_MODE (INT0)        ← @Prime only
+  ├─ ADMIN (INT1)      ← System operators
+  ├─ BOARD (INT2)      ← Governance board
+  ├─ AGENT (INT3)      ← External agents
+  └─ PUBLIC (INT4)     ← Anyone
+```
+
+### 2.3 Example Command Flows
+
+#### 2.3.1 Public Query
+```bash
+./brain 提问 "系统当前的一致性指标是多少？"
+# Authorization: PUBLIC
+# Governor Path: Axiom Check → Physical Audit → Reversibility → Layer Alignment
+# Response: Direct answer from Cortex
+```
+
+#### 2.3.2 Agent Execution
+```bash
+./brain 执行 "创建 RFC 草案" --rfc-id "RFC-20260219-001"
+# Authorization: AGENT (requires valid agent context)
+# Governor Path: Full 5-stage validation
+# Reversibility: Full audit trail created
+```
+
+#### 2.3.3 Board Governance
+```bash
+./brain 审议 --proposal "RFC-20260219-001"
+# Authorization: BOARD
+# Governor Path: Constitutional alignment check
+# Result: Approval/Rejection with quorum requirements
+```
 
 ---
 
-## 2. 系统网关：`_brain` (对内网关)
+## 3. 执行流程 (Execution Flow)
 
-面向系统内核与高级维护者的底层接口，涉及破坏性或高风险操作。
+### 3.1 5-Stage Validation (From SOUL.md § 2.1)
 
-| 命令 | 用途 | 约束 |
-| :--- | :--- | :--- |
-| `rbac` | 校验当前 Agent 的权限等级 | 自动调用 |
-| `audit-log` | 查看详细的系统审计流 | High-Privilege Only |
-| `purge-cache` | 清理系统缓存与临时文件 | Maintenance Mode |
-| `seal-l0` | 重新计算并加固 L0 文件的加密密封 | @Prime Only |
-| `reboot` | 强制重启 Neural Pulsar 守护进程 | @Prime Only |
+Every command must pass:
+
+1. **公理溯源** (Axiom Source): Intent aligns with vision? Check against `03-vision/01-mission/`
+2. **物理审计** (Physical Audit): Violates R/T/I rules? Check against Rule-R/T/I in `in_situ_governor.py`
+3. **可逆性评估** (Reversibility Assessment): Destructive actions controlled? Check `reversibility-matrix.md`
+4. **层级对齐** (Layer Alignment): No privilege escalation? Check `layer-hierarchy.md`
+5. **先例比对** (Precedent Comparison): Repeated known errors? Check `07-memory/03-knowledge/failure-cases.md`
+
+### 3.2 Execution State Machine
+
+```
+RECEIVED
+  ↓ [Authorization Check]
+AUTHORIZED
+  ↓ [5-Stage Validation]
+VALIDATED
+  ↓ [Reversibility Setup]
+SAFE
+  ↓ [Execution]
+EXECUTING
+  ↓ [Result Capture]
+COMPLETED / FAILED
+  ↓ [Audit Logging]
+LOGGED
+```
+
+---
+
+## 4. 命令语法 (Command Syntax)
+
+### 4.1 General Format
+```
+./brain <command> [<subcommand>] [--flag value] [positional-args...]
+```
+
+### 4.2 Common Patterns
+
+```bash
+# No arguments
+./brain 状态
+
+# With positional argument
+./brain 提问 "your question here"
+
+# With named flags
+./brain 执行 --action-type repair --severity high
+
+# With config override
+./brain 展示 --format json --output-file report.json
+```
+
+### 4.3 Error Handling
+
+```bash
+# Invalid command
+./brain 无效命令
+# → Error: Unknown command. See ./brain --help
+
+# Authorization denied
+./brain 停止  # (as non-GOD_MODE user)
+# → Error: Authorization denied (requires GOD_MODE)
+
+# Physical audit failed
+./brain 执行 "delete-all-memory"
+# → Error: Physical audit failed (violates Rule-I)
+```
 
 ---
 
-## 3. 开发接口：`Makefile`
+## 5. 命令扩展协议 (Command Extension Protocol)
 
-面向开发者和环境维护者的底层指令。
+### 5.1 Adding New Commands
 
-| 命令 | 用途 | 备注 |
-| :--- | :--- | :--- |
-| `make install` | 安装生产环境依赖 | |
-| `make test` | 运行全量自动化测试 | |
-| `make lint` | 运行代码风格检查 | |
-| `make clean` | 清理构建产物与缓存 | |
-| `make graph` | 生成物理目录结构图 | |
+All new commands must:
+
+1. Be registered in `04-governance/02-standards/command-registry.json`
+2. Have a corresponding authorization level
+3. Implement 5-stage validation
+4. Be documented in this standard
+5. Pass unit tests
+
+### 5.2 Command Registry Schema
+
+```json
+{
+  "command": "修复",
+  "authorization_level": "ADMIN",
+  "description": "System repair and remediation",
+  "reversible": "PARTIAL",
+  "stage_validation": [
+    "axiom_check",
+    "physical_audit",
+    "reversibility",
+    "layer_alignment",
+    "precedent_comparison"
+  ],
+  "audit_required": true,
+  "handler": "08-infrastructure/02-systems/commands/repair.py"
+}
+```
 
 ---
 
-## 4. 调用规范 (Invocation Standards)
+## 6. 生命周期 (Lifecycle)
 
-1.  **优先使用网关**: 严禁直接调用 `10-support/01-scripts/` 下的原始脚本，除非正在进行脚本开发。
-2.  **治理同步优先**: 在执行任何修改系统文件的任务前，必须先运行 `./brain sync`。
-3.  **自检闭环**: 任何任务交付 (DELIVERY) 前，必须通过 `./brain check` 验证。
-4.  **审计留痕**: 任何通过 `_brain` 执行的操作将自动触发强制审计记录。
+- **Status**: ACTIVE as of 2026-02-19
+- **Review Cycle**: Every 30 days or on major system change
+- **Supersedes**: Any informal command conventions
+- **Authority**: SOUL.md § 4.2
 
 ---
-*维护者: @Worker-Antigravity*
-# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+
+## Appendix A: Quick Reference
+
+```bash
+# Get all available commands
+./brain --help
+
+# Get command-specific help
+./brain <command> --help
+
+# List current authorization level
+./brain --whoami
+
+# Dump command execution log
+./brain --audit-log --last 100
+```
+
+---
+
+**Last Updated**: 2026-02-19  
+**Authority**: SOUL.md § 4.2 (Operational Protocols)  
+**Constraint**: NON-NEGOTIABLE (Constitutional requirement)
