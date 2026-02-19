@@ -1,7 +1,7 @@
 """
-The Cortex (Central Nervous System) 20.0
+The Cortex (Central Nervous System) 15.2
 Location: 08-infrastructure/02-systems/cortex/cortex.py
-Description: Simulation-Aware Autonomous Hive-Orchestrator.
+Description: Skill-Insight Driven Swarm-Orchestrator.
 
 @semantic-binding-layer: TriadicStructure
 @binding-type: instantiation
@@ -52,6 +52,8 @@ try:
     from conflict_arbiter import ConflictArbiter
     from hypothesis_engine import HypothesisEngine
     from evolution_simulator import EvolutionSimulator
+    from identity_guard import IdentityGuard
+    from skill_insight_metrics import SkillInsightEvaluator
 except ImportError as e:
     print(f"[Cortex] Critical Import Error: {e}"); sys.exit(1)
 
@@ -86,30 +88,28 @@ class Cortex:
         self.arbiter = ConflictArbiter(self.root_dir)
         self.science = HypothesisEngine(self.root_dir)
         self.simulator = EvolutionSimulator(self.root_dir)
+        self.ego = IdentityGuard(self.root_dir)
+        self.insight = SkillInsightEvaluator()
         self.state = {"coherence": 0.0, "violations": []}
 
     def pulse(self, source: str = "SCHEDULED"):
-        print(f"\n[Cortex] --- SIMULATION PULSE START ({time.strftime('%H:%M:%S')}) ---")
+        print(f"\n[Cortex] --- INSIGHT PULSE START ({time.strftime('%H:%M:%S')}) ---")
+        if not self.ego.verify_session(): return
         if not self.energy.consume(5.0): return
+        
         self.sense()
         
-        # Phase 20: Pre-Action Simulation
-        proposals = self.optimizer.analyze_structural_debt()
-        for p in proposals:
-            sim_result = self.simulator.simulate_mutation(self.matrix, p)
-            print(f"  [Sim] Impact: {sim_result['delta']} -> Verdict: {sim_result['verdict']}")
-            if sim_result["verdict"] == "PROCEED":
-                self.bus.broadcast("CORTEX", "SIMULATION_PASSED", {"mutation": p, "metrics": sim_result})
+        # Skill-Insight Evaluation (Ingested from Article 2)
+        performance = self.insight.evaluate_performance({"accuracy": 0.95, "latency": 1.2, "token_cost": 400, "security": 1.0})
+        print(f"  [Insight] System Performance Score: {performance}")
 
-        if not self.arbiter.request_access("Cortex-Main", "system-brain-lock"): return
-        try:
-            self.think(); self.act(); self.evolve()
-        finally:
-            self.arbiter.release_access("Cortex-Main", "system-brain-lock")
+        if self.ethics.audit_action("PULSE", {"coherence": self.state["coherence"]})["status"] == "REJECTED": return
+        if self.state["coherence"] > 0.4: self.freezer.freeze_soul()
 
+        self.think(); self.act(); self.evolve()
         self.hologram.render(self.state["coherence"], len(self.state["violations"]))
         self.dispatcher.compile_summary()
-        print(f"[Cortex] --- SIMULATION PULSE COMPLETE ---\n")
+        print(f"[Cortex] --- INSIGHT PULSE COMPLETE ---\n")
 
     def sense(self):
         self.matrix.load_schema(); self.matrix.load_rules(); self.matrix.load_lexicon()

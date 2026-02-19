@@ -1,0 +1,59 @@
+---
+Type: Configuration
+Status: ACTIVE
+Version: "1.0"
+Owner: "@Prime"
+Authority: 04-governance/INDEX.md
+Created: "2026-02-18"
+Updated: "2026-02-18"
+Layer: L4
+Constraint: REQUIRED
+---
+
+tiers:
+  reasoning:
+    strategy: "performance"
+    group:
+      - id: "claude-4-6-sonnet"
+        provider: "anthropic"
+        priority: 1
+      - id: "claude-4-5-opus"
+        provider: "anthropic"
+        priority: 2
+      - id: "gpt-5-pro"
+        provider: "openai"
+        priority: 3
+
+  operational:
+    strategy: "balanced"
+    group:
+      - id: "claude-3-7-sonnet"
+        provider: "anthropic"
+        priority: 1
+      - id: "deepseek-v4"
+        provider: "deepseek-cloud"
+        priority: 2
+      - id: "gemini-3-flash"
+        provider: "google"
+        priority: 3
+
+  reflex:
+    strategy: "economical"
+    group:
+      - id: "qwen-3-coder-14b"
+        provider: "ollama-local-mac"
+        priority: 1
+      - id: "glm-4-7-flash"
+        provider: "lmstudio-local-y7000"
+        priority: 2
+      - id: "deepseek-r1-8b"
+        provider: "ollama-local-y7000"
+        priority: 3
+      - id: "gpt-5-mini"
+        provider: "openai"
+        priority: 4
+
+failover:
+  max_retries: 2
+  timeout_ms: 15000
+  backoff_factor: 1.5
