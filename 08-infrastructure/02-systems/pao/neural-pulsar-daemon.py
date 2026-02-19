@@ -1,5 +1,4 @@
 import json
-import logging
 import os
 import re
 import subprocess
@@ -9,20 +8,6 @@ import importlib
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-
-# Add core systems to path for exception imports
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "08-infrastructure/02-systems/core"))
-
-from exceptions import ModuleLoadError, PulseError
-
-# Add config path
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "08-infrastructure/02-systems/config"))
-try:
-    from config_manager import ConfigManager
-except ImportError:
-    ConfigManager = None  # Graceful fallback if config module not available
-
-logger = logging.getLogger(__name__)
 
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -54,13 +39,25 @@ def _try_load_symbol(module_candidates: List[str], symbol: str):
         return None
 
 
-InSituGovernor = _load_symbol(["in_situ_governor", "in-situ-governor"], "InSituGovernor")
-ActionIntent = _load_symbol(["in_situ_governor", "in-situ-governor"], "ActionIntent")
-ActionStatus = _load_symbol(["in_situ_governor", "in-situ-governor"], "ActionStatus")
-EventLogManager = _load_symbol(["event_log", "event-log"], "EventLogManager")
-InterruptManager = _load_symbol(["interrupt_manager", "interrupt-manager"], "InterruptManager")
-InterruptLevel = _load_symbol(["interrupt_manager", "interrupt-manager"], "InterruptLevel")
-SystemHealthManager = _load_symbol(["health_manager", "health-manager"], "SystemHealthManager")
+# 🎯 P0-4 Fix: Use SystemLoader if available, otherwise direct import
+try:
+    from system_loader import SystemLoader, ModuleLoaders
+
+    InSituGovernor = ModuleLoaders.load_governor()
+    EventLogManager = ModuleLoaders.load_event_log()
+    # ActionIntent and ActionStatus are usually in in_situ_governor
+    InSituGovModule = importlib.import_module("in_situ_governor")
+    ActionIntent = getattr(InSituGovModule, "ActionIntent")
+    ActionStatus = getattr(InSituGovModule, "ActionStatus")
+    InterruptManager = ModuleLoaders.load_interrupt_manager()
+    SystemHealthManager = ModuleLoaders.load_health_manager()
+except ImportError:
+    InSituGovernor = _load_symbol(["in_situ_governor", "in-situ-governor"], "InSituGovernor")
+    ActionIntent = _load_symbol(["in_situ_governor", "in-situ-governor"], "ActionIntent")
+    ActionStatus = _load_symbol(["in_situ_governor", "in-situ-governor"], "ActionStatus")
+    EventLogManager = _load_symbol(["event_log", "event-log"], "EventLogManager")
+    InterruptManager = _load_symbol(["interrupt_manager", "interrupt-manager"], "InterruptManager")
+    SystemHealthManager = _load_symbol(["health_manager", "health-manager"], "SystemHealthManager")
 
 HybridMemoryProcessor = _try_load_symbol(["processor"], "HybridMemoryProcessor")
 ContextEngineer = _try_load_symbol(["context_engineer", "context-engineer"], "ContextEngineer")
@@ -105,7 +102,7 @@ class _NoopDreaming:
 
 class _NoopNotifier:
     def notify(self, payload: Dict[str, Any]):
-        logger.info(f"[Pulsar] Notification: {payload.get('msg', '')}")
+        print(f"[Pulsar] Notification: {payload.get('msg', '')}")
 
 
 class _NoopSuggestion:
@@ -117,122 +114,52 @@ import importlib.util
 
 
 class NeuralPulsarDaemon:
-    """神经脉冲守护进程 - SharedBrain 系统的自主心跳协调器。
-
-    负责以固定间隔执行 5 阶段脉冲循环，维持系统的自主运行和演化：
-    1. 感知（Sense）- 扫描环境和预测意图
-    2. 对齐（Align）- 与治理系统对齐检查
-    3. 行动（Act）- 执行内存同步和处理
-    4. 评估（Eval）- 记录上下文效率和反馈
-    5. 演化（Evolve）- 系统健康检查和优化建议
-
-    Attributes:
-        interval: 脉冲周期（秒），默认 300 秒
-        pulse_counter: 整数脉冲计数器，用于周期性任务触发
-        running: 守护进程运行状态标志
-        governor: 治理系统实例
-        memory: 事件日志管理器
-        health_manager: 系统健康管理器
-        interrupt_manager: 中断管理器
-
-    Example:
-        >>> daemon = NeuralPulsarDaemon(interval=300)
-        >>> daemon.start()  # 启动守护进程
-        >>> # ... 系统运行中 ...
-        >>> daemon.stop()   # 优雅停止
-    """
-
-    def __init__(
-        self, interval: Optional[int] = None, config: Optional[ConfigManager] = None
-    ) -> None:
-        """初始化神经脉冲守护进程。
-
-        Args:
-            interval: 脉冲周期，单位为秒。如果为 None，从配置文件读取
-            config: 配置管理器实例。如果为 None，使用默认配置
-        """
+    def __init__(self, interval: int = 300):
         self.root_dir = ROOT_DIR
-
-        # 加载配置
-        if config is None and ConfigManager is not None:
-            try:
-                self.config = ConfigManager(root_dir=self.root_dir)
-                logger.info("Configuration loaded successfully")
-            except Exception as e:
-                logger.warning(f"Failed to load configuration: {e}. Using defaults.")
-                self.config = None
-        else:
-            self.config = config
-
-        # 使用配置或默认值
-        if interval is not None:
-            self.interval = interval
-        elif self.config is not None:
-            self.interval = self.config.get("pulsar.interval", default=300)
-        else:
-            self.interval = 300
-
-        # 路径配置
-        if self.config is not None:
-            try:
-                self.event_db_path = str(self.config.get_path("pulsar.paths.event_db"))
-            except Exception:
-                self.event_db_path = self._resolve_path("07-memory/02-state/event_log.db")
-        else:
-            self.event_db_path = self._resolve_path("07-memory/02-state/event_log.db")
+        self.event_db_path = self._resolve_path("07-memory/04-state/event_log.db")
+        self.interval = interval
         self.governor = InSituGovernor()
         self.memory = EventLogManager(db_path=self.event_db_path)
         self.processor = (
             HybridMemoryProcessor(self.memory) if HybridMemoryProcessor else _NoopProcessor()
         )
         self.context_eng = ContextEngineer() if ContextEngineer else _NoopContextEngineer()
-        # Explicitly load IntentPredictor to avoid dynamic loading issues
-        try:
-            sys.path.append(str(self.root_dir / "08-infrastructure/02-systems/neural-link"))
-            from predictor import IntentPredictor as RealPredictor
-
-            self.intent_predictor = RealPredictor()
-        except Exception as e:
-            logger.warning(f"[Pulsar] Failed to load real IntentPredictor: {e}")
-            self.intent_predictor = _NoopPredictor()
+        self.intent_predictor = IntentPredictor() if IntentPredictor else _NoopPredictor()
         self.argus = ArgusPerception() if ArgusPerception else _NoopArgus()
         self.dreamer = DreamingMode() if DreamingMode else _NoopDreaming()
         self.notifier = PulseNotifier() if PulseNotifier else _NoopNotifier()
         self.suggester = ActiveSuggestionSystem() if ActiveSuggestionSystem else _NoopSuggestion()
-        self.health_manager = SystemHealthManager()
+
+        # Handle HealthManager instantiation (might be a class or instance from loader)
+        if isinstance(SystemHealthManager, type):
+            self.health_manager = SystemHealthManager()
+        else:
+            self.health_manager = SystemHealthManager
+
         self.health_manager.db_path = self.event_db_path
-        self.health_manager.archive_dir = self._resolve_path("07-memory/06-archive")
+        self.health_manager.archive_dir = self._resolve_path("07-memory/05-archive")
         os.makedirs(self.health_manager.archive_dir, exist_ok=True)
-        self.interrupt_manager = InterruptManager(
-            queue_path=self._resolve_path("07-memory/02-state/interrupt_queue.json")
-        )
+
+        # Handle InterruptManager instantiation
+        if isinstance(InterruptManager, type):
+            self.interrupt_manager = InterruptManager(
+                queue_path=self._resolve_path("07-memory/04-state/interrupt_queue.json")
+            )
+        else:
+            self.interrupt_manager = InterruptManager
+
         self.running = False
         self.pulse_counter = 0  # 🔧 FIX P0-1: Track pulse cycles as integer
-
-        # 使用配置或默认路径
-        if self.config is not None:
-            try:
-                self.matrix_path = str(self.config.get_path("pulsar.paths.matrix_data"))
-                self.bulletin_path = str(self.config.get_path("pulsar.paths.bulletin"))
-                archive_dir = str(self.config.get_path("pulsar.paths.archive_dir"))
-                interrupt_queue = str(self.config.get_path("pulsar.paths.interrupt_queue"))
-            except Exception as e:
-                logger.warning(f"Failed to get paths from config: {e}. Using defaults.")
-                self.matrix_path = self._resolve_path(
-                    "08-infrastructure/02-systems/matrix/matrix_data.json"
-                )
-                self.bulletin_path = self._resolve_path("08-infrastructure/01-hive/Bulletin.md")
-        else:
-            self.matrix_path = self._resolve_path(
-                "08-infrastructure/02-systems/matrix/matrix_data.json"
-            )
-            self.bulletin_path = self._resolve_path("08-infrastructure/01-hive/Bulletin.md")
-
+        self.matrix_path = self._resolve_path(
+            "08-infrastructure/02-systems/matrix/matrix_data.json"
+        )
+        self.bulletin_path = self._resolve_path("08-infrastructure/01-hive/Bulletin.md")
         self.last_cycle_started: Optional[float] = None
 
         self._load_subsystems()
 
-    def _load_subsystems(self) -> None:
+    def _load_subsystems(self):
+        """Dynamically load Epoch 3 subsystems to avoid hard dependencies."""
         self.debate_manager = self._load_module(
             "debate_manager", "05-actors/05-council/debate-manager.py", "DebateManager"
         )
@@ -241,101 +168,22 @@ class NeuralPulsarDaemon:
             "08-infrastructure/02-systems/memory/consolidator.py",
             "MemoryConsolidator",
         )
-        self.zeroclaw = self._load_module(
-            "zeroclaw", "08-infrastructure/03-core/zeroclaw.py", "ZeroClaw"
-        )
-        self.ui_generator = self._load_module(
-            "ui_generator",
-            "08-infrastructure/02-systems/dashboard/ui_1_generator.py",
-            "UI1Generator",
-        )
 
-        self.consolidator = self._load_module(
-            "consolidator",
-            "08-infrastructure/02-systems/memory/consolidator.py",
-            "MemoryConsolidator",
-        )
-        self.zeroclaw = self._load_module(
-            "zeroclaw", "08-infrastructure/03-core/zeroclaw.py", "ZeroClaw"
-        )
-        self.ui_generator = self._load_module(
-            "ui_generator",
-            "08-infrastructure/02-systems/dashboard/ui_1_generator.py",
-            "UI1Generator",
-        )
-
-        self.consolidator = self._load_module(
-            "consolidator",
-            "08-infrastructure/02-systems/memory/consolidator.py",
-            "MemoryConsolidator",
-        )
-        self.zeroclaw = self._load_module(
-            "zeroclaw", "08-infrastructure/03-core/zeroclaw.py", "ZeroClaw"
-        )
-
-        self.consolidator = self._load_module(
-            "consolidator",
-            "08-infrastructure/02-systems/memory/consolidator.py",
-            "MemoryConsolidator",
-        )
-        self.zeroclaw = self._load_module(
-            "zeroclaw", "08-infrastructure/03-core/zeroclaw.py", "ZeroClaw"
-        )
-
-    def _load_module(self, name: str, path: str, class_name: str) -> Optional[Any]:
-        """动态加载模块并实例化指定类。
-
-        Args:
-            name: 模块名称，用于标识
-            path: 模块文件的相对路径
-            class_name: 要实例化的类名
-
-        Returns:
-            实例化的对象，如果加载失败则返回 None
-
-        Note:
-            使用 importlib 动态加载，失败时会打印错误信息但不抛出异常。
-        """
+    def _load_module(self, name, path, class_name):
         try:
             full_path = Path(self.root_dir) / path
             if not full_path.exists():
-                logger.warning(f"Module file not found: {full_path}")
                 return None
-
             spec = importlib.util.spec_from_file_location(name, full_path)
-            if spec is None:
-                logger.error(f"Failed to create module spec for {name}")
-                return None
-
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
-
-            if not hasattr(mod, class_name):
-                logger.error(f"Class {class_name} not found in module {name}")
-                return None
-
             return getattr(mod, class_name)()
-
-        except ImportError as e:
-            logger.error(f"Import error loading {name}: {e}")
-            return None
-        except AttributeError as e:
-            logger.error(f"Attribute error in {name}: {e}")
-            return None
         except Exception as e:
-            logger.exception(f"Unexpected error loading {name}: {e}")
+            print(f"[Pulsar] Failed to load {name}: {e}")
             return None
 
-    def start(self) -> None:
-        """启动神经脉冲守护进程。
-
-        进入主循环，每隔 interval 秒执行一次脉冲周期。
-        按 Ctrl+C 可以优雅停止守护进程。
-
-        Raises:
-            KeyboardInterrupt: 用户中断时优雅停止
-        """
-        logger.info(f"[Pulsar] Starting Neural Pulsar Daemon (Interval: {self.interval}s)...")
+    def start(self):
+        print(f"[Pulsar] Starting Neural Pulsar Daemon (Interval: {self.interval}s)...")
         self.running = True
         while self.running:
             try:
@@ -343,33 +191,15 @@ class NeuralPulsarDaemon:
             except KeyboardInterrupt:
                 self.stop()
             except Exception as e:
-                logger.error(f"[Pulsar] Cycle Error: {e}")
+                print(f"[Pulsar] Cycle Error: {e}")
 
             time.sleep(self.interval)
 
-    def stop(self) -> None:
-        """停止神经脉冲守护进程。
-
-        设置运行标志为 False，主循环将在当前周期结束后退出。
-        """
-        logger.info("[Pulsar] Stopping Daemon...")
+    def stop(self):
+        print("[Pulsar] Stopping Daemon...")
         self.running = False
 
-    def _pulse_cycle(self) -> None:
-        """执行一次完整的 5 阶段脉冲周期。
-
-        脉冲周期包含以下阶段：
-        1. P1-Sense: 感知环境，扫描外部世界，预测下一个意图
-        2. P2-Align: 与治理系统对齐，检查 R/T/I 约束
-        3. P3-Act: 执行内存同步和处理
-        4. P4-Eval: 评估上下文效率，运行系统审计
-        5. P5-Evolve: 记忆整合，梦境状态，主动建议
-
-        Note:
-            - 使用 pulse_counter 而非 cycle_id 进行模运算（P0-1 修复）
-            - 治理系统可能会 PREEMPT 或 BLOCK 脉冲周期
-            - 降级模式下会跳过部分非关键操作
-        """
+    def _pulse_cycle(self):
         # 🎯 P0-1 Fix: Increment pulse counter for modulo operations
         self.pulse_counter += 1
 
@@ -381,15 +211,23 @@ class NeuralPulsarDaemon:
                 "interval_seconds": self.interval,
             },
         )
-        logger.debug(f"\n--- Pulse Cycle {cycle_id} (counter={self.pulse_counter}) ---")
+        print(f"\n--- Pulse Cycle {cycle_id} (counter={self.pulse_counter}) ---")
 
         drift_seconds = 0.0
         if self.last_cycle_started is not None:
             expected_next = self.last_cycle_started + self.interval
             drift_seconds = max(0.0, cycle_started - expected_next)
             if drift_seconds > 30:
+                # Handle InterruptLevel if not imported
+                try:
+                    from interrupt_manager import InterruptLevel
+
+                    level = InterruptLevel.INT1
+                except ImportError:
+                    level = 1
+
                 self.interrupt_manager.raise_interrupt(
-                    InterruptLevel.INT1,
+                    level,
                     "NeuralPulsarDaemon",
                     {
                         "msg": "Rule-T drift exceeded 30 seconds, calibration required",
@@ -398,13 +236,13 @@ class NeuralPulsarDaemon:
                 )
         self.last_cycle_started = cycle_started
 
-        logger.debug("[P1] Sensing environment...")
+        print("[P1] Sensing environment...")
         sensed_state = self._sense_environment(drift_seconds)
         self.memory.append_event("system_sense", sensed_state)
 
         preemption = self.interrupt_manager.check_for_preemption(3)
         if preemption and int(preemption.get("level", 3)) <= 1:
-            logger.warning(
+            print(
                 f"[P1] Preempted by INT{preemption.get('level')} from {preemption.get('source', 'unknown')}"
             )
             self.memory.append_event(
@@ -420,7 +258,7 @@ class NeuralPulsarDaemon:
         context_load = float(sensed_state.get("context_load", 0.0))
         degradation_level = self.health_manager.get_degradation_level(context_load)
         if degradation_level >= 3:
-            logger.warning("[P1] Rule-R RC3 detected, triggering emergency compact")
+            print("[P1] Rule-R RC3 detected, triggering emergency compact")
             self.health_manager.handle_emergency()
             self.memory.append_event(
                 "pulse_emergency_stop",
@@ -443,15 +281,13 @@ class NeuralPulsarDaemon:
 
         prediction = None
         try:
-            if self.intent_predictor and not isinstance(self.intent_predictor, _NoopPredictor):
-                prediction = self.intent_predictor.predict({"content": "system_pulse"})
+            prediction = self.intent_predictor.predict_next_intent()
         except Exception as e:
-            logger.error(f"[P1] Intent prediction failed: {e}")
+            print(f"[P1] Intent prediction failed: {e}")
 
-        if prediction and isinstance(prediction, dict) and prediction.get("confidence", 0) > 0.5:
-            cmd = prediction.get("command", prediction.get("intent", "unknown"))
-            logger.info(
-                f"[P1] Intent Predicted: '{cmd}' (confidence: {prediction['confidence']:.2f})"
+        if prediction:
+            print(
+                f"[P1] Intent Predicted: '{prediction.command}' (confidence: {prediction.confidence:.2f})"
             )
             self.memory.append_event(
                 "intent_prediction",
@@ -474,18 +310,18 @@ class NeuralPulsarDaemon:
         )
         status = self.governor.pre_action_intercept(intent, actor_layer=3)
         if status == ActionStatus.PREEMPTED:
-            logger.warning("[P2] Pulse preempted by Rule-I")
+            print("[P2] Pulse preempted by Rule-I")
             self.memory.append_event(
                 "pulse_preempted", {"cycle_id": cycle_id, "source": "governor"}
             )
             return
         if status == ActionStatus.BLOCKED:
-            logger.warning("[P2] Pulse blocked by governor")
+            print("[P2] Pulse blocked by governor")
             self.memory.append_event("pulse_blocked", {"cycle_id": cycle_id})
             return
         degraded_mode = degradation_level >= 2 or status == ActionStatus.DEGRADED
 
-        logger.debug("[P3] Executing memory sync...")
+        print("[P3] Executing memory sync...")
         if degraded_mode:
             self.memory.append_event(
                 "memory_sync_skipped",
@@ -497,14 +333,14 @@ class NeuralPulsarDaemon:
         else:
             self.processor.process_pending()
 
-        logger.debug("[P4] Evaluating context efficiency...")
+        print("[P4] Evaluating context efficiency...")
         self.context_eng.record_feedback(
             "default_task",
             not degraded_mode,
             f"Pulse context_load={context_load:.2f}, drift={drift_seconds:.2f}",
         )
 
-        logger.debug("[P4] Running system hygiene audit...")
+        print("[P4] Running system hygiene audit...")
         try:
             subprocess.run(
                 ["python3", self._resolve_path("10-support/01-scripts/hygiene-check.py")],
@@ -512,12 +348,12 @@ class NeuralPulsarDaemon:
                 capture_output=True,
             )
         except Exception as e:
-            logger.error(f"[Pulsar] Hygiene audit failed: {e}")
+            print(f"[Pulsar] Hygiene audit failed: {e}")
 
         if (
             self.pulse_counter % 5 == 0
         ):  # 🔧 FIX P0-1: Use pulse_counter instead of cycle_id (string)
-            logger.debug("[P4] Running Task Scanner (RFC-009)...")
+            print("[P4] Running Task Scanner (RFC-009)...")
             try:
                 subprocess.run(
                     ["python3", self._resolve_path("10-support/01-scripts/task-scanner.py")],
@@ -526,30 +362,17 @@ class NeuralPulsarDaemon:
                     timeout=30,  # 🔧 Prevent zombie processes
                 )
             except Exception as e:
-                logger.error(f"[Pulsar] Task Scanner failed: {e}")
+                print(f"[Pulsar] Task Scanner failed: {e}")
 
+        # Epoch 3: Memory Consolidation
         if self.consolidator:
-            logger.debug("[P4] Consolidating memory...")
+            print("[P4] Consolidating memory...")
             try:
                 self.consolidator.consolidate_daily()
             except Exception as e:
-                logger.error(f"[Pulsar] Consolidation failed: {e}")
+                print(f"[Pulsar] Consolidation failed: {e}")
 
-        if self.zeroclaw:
-            logger.debug("[P4] Running ZeroClaw self-healing...")
-            try:
-                self.zeroclaw.scan_and_heal()
-            except Exception as e:
-                logger.error(f"[P4] ZeroClaw failed: {e}")
-
-        if self.ui_generator:
-            logger.debug("[P4] Generating UI-1 Dashboard...")
-            try:
-                self.ui_generator.generate()
-            except Exception as e:
-                logger.error(f"[P4] UI-1 failed: {e}")
-
-        logger.debug("[P5] Evolution engine...")
+        print("[P5] Evolution engine...")
         self._evolve_system(sensed_state, external_findings, prediction)
 
         if not degraded_mode:
@@ -571,16 +394,6 @@ class NeuralPulsarDaemon:
         )
 
     def _sense_environment(self, drift_seconds: float) -> Dict[str, Any]:
-        """感知系统环境状态。
-
-        收集事件统计、矩阵状态、系统负载等犯境信息。
-
-        Args:
-            drift_seconds: 从上次周期开始到现在的漂移时间（秒）
-
-        Returns:
-            包含环境状态的字典，包括时间戳、上下文负载、资源状态等
-        """
         event_stats = self._event_stats()
         matrix_summary = self._matrix_summary()
         bulletin_ts = self._read_bulletin_timestamp()
@@ -602,11 +415,6 @@ class NeuralPulsarDaemon:
         }
 
     def _event_stats(self) -> Dict[str, Any]:
-        """获取事件日志统计信息。
-
-        Returns:
-            包含总事件数、待处理事件数、数据库大小等的字典
-        """
         events = self.memory.read_all_events()
         total = len(events)
         pending = sum(1 for ev in events if ev.get("status") in {"pending", "frozen"})
@@ -627,7 +435,7 @@ class NeuralPulsarDaemon:
             gaps = [timestamps[i] - timestamps[i - 1] for i in range(1, len(timestamps))]
             avg_interval = sum(gaps) / len(gaps)
 
-        db_path = getattr(self.memory, "db_path", "07-memory/02-state/event_log.db")
+        db_path = getattr(self.memory, "db_path", "07-memory/04-state/event_log.db")
         db_size_bytes = os.path.getsize(db_path) if os.path.exists(db_path) else 0
 
         return {
@@ -641,13 +449,6 @@ class NeuralPulsarDaemon:
         }
 
     def _matrix_summary(self) -> Dict[str, Any]:
-        """获取矩阵状态摘要。
-
-        分析矩阵中的节点和关系，识别低成熟度节点。
-
-        Returns:
-            包含节点总数、关系总数、低成熟度节点等信息的字典
-        """
         matrix = self._load_matrix()
         nodes = matrix.get("nodes", []) if isinstance(matrix, dict) else []
         relations = matrix.get("relations", []) if isinstance(matrix, dict) else []
@@ -675,17 +476,6 @@ class NeuralPulsarDaemon:
     def _compute_context_load(
         self, event_stats: Dict[str, Any], matrix_summary: Dict[str, Any]
     ) -> float:
-        """计算系统上下文负载。
-
-        基于待处理事件比例、数据库大小和低成熟度节点比例计算。
-
-        Args:
-            event_stats: 事件统计信息
-            matrix_summary: 矩阵摘要信息
-
-        Returns:
-            0.0 到 1.0 之间的上下文负载值
-        """
         total_events = max(int(event_stats.get("total_events", 0)), 1)
         pending_events = int(event_stats.get("pending_events", 0))
         pending_ratio = pending_events / total_events
@@ -698,13 +488,6 @@ class NeuralPulsarDaemon:
         return min(1.0, pending_ratio * 0.45 + db_size_ratio * 0.35 + low_ratio * 0.20)
 
     def _read_bulletin_timestamp(self) -> float:
-        """读取公告板最后活动时间戳。
-
-        从公告板文件中提取最后一条记录的时间戳。
-
-        Returns:
-            Unix 时间戳（浮点数），如果读取失败则返回 0.0
-        """
         if not os.path.exists(self.bulletin_path):
             return 0.0
 
@@ -715,14 +498,7 @@ class NeuralPulsarDaemon:
                 m = re.search(r"\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]", line)
                 if m:
                     return time.mktime(time.strptime(m.group(1), "%Y-%m-%d %H:%M:%S"))
-        except OSError as e:
-            logger.warning(f"Failed to read bulletin file: {e}")
-            return 0.0
-        except ValueError as e:
-            logger.warning(f"Failed to parse bulletin timestamp: {e}")
-            return 0.0
-        except Exception as e:
-            logger.exception("Unexpected error reading bulletin timestamp")
+        except Exception:
             return 0.0
         return 0.0
 
@@ -742,9 +518,9 @@ class NeuralPulsarDaemon:
                     "timestamp": datetime.now().isoformat(),
                 },
             )
-            logger.info(f"[P5] Evolution: {json.dumps(metrics, ensure_ascii=False)}")
+            print(f"[P5] Evolution: {json.dumps(metrics, ensure_ascii=False)}")
         except Exception as e:
-            logger.exception(f"[P5] Evolution failed")
+            print(f"[P5] Evolution failed: {e}")
 
     def _compute_metrics(
         self,
@@ -780,13 +556,6 @@ class NeuralPulsarDaemon:
         }
 
     def _update_matrix(self, metrics: Dict[str, Any]) -> None:
-        """更新系统矩阵。
-
-        将当前周期的指标记录到矩阵文件中。
-
-        Args:
-            metrics: 包含各种系统指标的字典
-        """
         matrix = self._load_matrix()
         if not matrix:
             matrix = {"nodes": [], "relations": []}
@@ -857,14 +626,9 @@ class NeuralPulsarDaemon:
             avg_maturity = int(
                 sum(int(node.get("maturity", 0)) for node in infra_nodes) / len(infra_nodes)
             )
-        logger.info(f"[P5] Matrix updated (infra maturity: {avg_maturity}/100)")
+        print(f"[P5] Matrix updated (infra maturity: {avg_maturity}/100)")
 
     def _load_matrix(self) -> Dict[str, Any]:
-        """加载系统矩阵数据。
-
-        Returns:
-            矩阵数据字典，包含 nodes 和 relations
-        """
         if not os.path.exists(self.matrix_path):
             return {"nodes": [], "relations": []}
         try:
@@ -902,4 +666,4 @@ class NeuralPulsarDaemon:
 if __name__ == "__main__":
     daemon = NeuralPulsarDaemon(interval=1)
     daemon._pulse_cycle()
-    logger.info("[Test] Single pulse complete.")
+    print("[Test] Single pulse complete.")
