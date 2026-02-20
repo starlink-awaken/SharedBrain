@@ -8,7 +8,7 @@ Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L2
 Constraint: REQUIRED
-Title: "USGS v2.0 — Unified Security & Governance Singularity (Immune & Law System)"
+Title: "USGS v2.0 \u2014 Unified Security & Governance Singularity (Immune & Law System)"
 ---
 ## 0. 形式化摘要 ≝
 

@@ -1,11 +1,12 @@
 ---
-Type: "Report"
-Status: "ARCHIVED"
-Version: "1.0"
+Type: Report
+Status: ARCHIVED
+Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: "06-context/INDEX.md"
-Created: "2026-02-15"
-Updated: "2026-02-15"
+Authority: 06-context/INDEX.md
+Created: '2026-02-15'
+Updated: '2026-02-15'
+Layer: L3
 ---
 
 ## 0. 形式化摘要 ≝

@@ -2,12 +2,12 @@
 Status: DRAFT
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: '09-output/INDEX.md'
+Authority: 09-output/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
-Constraint: 'REQUIRED'
-Type: 'Report'
+Constraint: REQUIRED
+Type: Report
 ---
 
 ## 形式化摘要 ≝

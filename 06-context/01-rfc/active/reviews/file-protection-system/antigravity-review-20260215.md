@@ -1,6 +1,6 @@
 ---
 Type: Knowledge
-Status: REVIEW
+Status: WIP
 Version: '1.0'
 Owner: '@Worker-Codex'
 Authority: 06-context/INDEX.md

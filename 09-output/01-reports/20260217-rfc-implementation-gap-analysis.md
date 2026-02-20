@@ -1,12 +1,14 @@
 ---
 Type: Report
-Status: APPROVED
+Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Sisyphus'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
+Layer: L4
 ---
+
 
 # RFC 实施状态分析报告
 ## RFC-006 (开源文档系统) & RFC-ARRP-01 (架构审查整改包)

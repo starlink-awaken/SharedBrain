@@ -1,11 +1,12 @@
 ---
-Type: Standard (标准制定)
+Type: "Standard (\u6807\u51C6\u5236\u5B9A)"
 Status: DRAFT
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
+Layer: L3
 ---
 
 ## 0. 形式化摘要 ≝

@@ -8,7 +8,8 @@ Created: '2026-02-15'
 Updated: '2026-02-16'
 Layer: L-1
 Constraint: AXIOM-LOCKED
-Guardian: '@GM (形式校验) + 全体 Agent (内容守护)'
+Guardian: "@GM (\u5F62\u5F0F\u6821\u9A8C) + \u5168\u4F53 Agent (\u5185\u5BB9\u5B88\
+  \u62A4)"
 ---
 
 ## 0. 形式化摘要 ≝

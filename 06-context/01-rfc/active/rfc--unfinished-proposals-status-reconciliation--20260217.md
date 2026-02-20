@@ -1,12 +1,14 @@
 ---
 Type: RFC
-Status: IMPLEMENTED
+Status: ACTIVE
 Version: 1.2
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
+Layer: L3
 ---
+
 
 # RFC: 未完成提案状态核实与收敛方案
 

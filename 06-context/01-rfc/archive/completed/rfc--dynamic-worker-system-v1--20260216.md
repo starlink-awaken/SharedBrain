@@ -1,11 +1,12 @@
 ---
 Type: RFC
-Status: APPROVED
+Status: ACTIVE
 Version: '1.1'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
@@ -436,7 +437,7 @@ class WorkerGenerator:
         content = "---\n"
         content += f"Status: ACTIVE\n"
         content += f"Version: 1.0\n"
-        content += f"Owner: '@Worker-Generated'\n"
+        content += f"Owner: '@Worker-Generated'
         content += f"Layer: L3\n"
         content += f"Constraint: REQUIRED\n"
         content += f"Created: '2026-02-16'\n"

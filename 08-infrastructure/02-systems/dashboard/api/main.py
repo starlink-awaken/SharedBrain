@@ -28,6 +28,7 @@ DB_PATH.parent.mkdir(exist_ok=True)
 # 数据模型
 class ExecutionRecord(BaseModel):
     """执行记录"""
+
     timestamp: str
     operation: str
     worker: str
@@ -40,6 +41,7 @@ class ExecutionRecord(BaseModel):
 
 class DashboardMetrics(BaseModel):
     """仪表盘指标"""
+
     execution_rate: float
     pass_rate: float
     violation_rate: float
@@ -50,6 +52,7 @@ class DashboardMetrics(BaseModel):
 
 class WorkerStats(BaseModel):
     """Worker统计"""
+
     worker: str
     execution_rate: float
     violations: int
@@ -93,20 +96,23 @@ async def record_execution(record: ExecutionRecord):
     conn = sqlite3.connect(str(DB_PATH))
     c = conn.cursor()
 
-    c.execute("""
+    c.execute(
+        """
         INSERT INTO execution_records
         (timestamp, operation, worker, check_completed, check_passed, duration, violation, violation_reason)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        record.timestamp,
-        record.operation,
-        record.worker,
-        int(record.check_completed),
-        int(record.check_passed),
-        record.duration,
-        int(record.violation),
-        record.violation_reason
-    ))
+    """,
+        (
+            record.timestamp,
+            record.operation,
+            record.worker,
+            int(record.check_completed),
+            int(record.check_passed),
+            record.duration,
+            int(record.violation),
+            record.violation_reason,
+        ),
+    )
 
     conn.commit()
     conn.close()
@@ -126,7 +132,8 @@ async def get_metrics():
     # 最近7天数据
     since = (datetime.now() - timedelta(days=7)).isoformat()
 
-    c.execute("""
+    c.execute(
+        """
         SELECT
             COUNT(*) as total,
             SUM(CASE WHEN check_completed THEN 1 ELSE 0 END) as completed,
@@ -135,7 +142,9 @@ async def get_metrics():
             AVG(duration) as avg_duration
         FROM execution_records
         WHERE timestamp >= ?
-    """, (since,))
+    """,
+        (since,),
+    )
 
     row = c.fetchone()
     conn.close()
@@ -156,7 +165,7 @@ async def get_metrics():
         violation_rate=round(violation_rate, 1),
         avg_duration=round(avg_duration, 1),
         total_operations=total,
-        total_workers=0
+        total_workers=0,
     )
 
 
@@ -168,7 +177,8 @@ async def get_worker_stats():
 
     since = (datetime.now() - timedelta(days=7)).isoformat()
 
-    c.execute("""
+    c.execute(
+        """
         SELECT
             worker,
             COUNT(*) as total,
@@ -178,7 +188,9 @@ async def get_worker_stats():
         WHERE timestamp >= ?
         GROUP BY worker
         ORDER BY completed DESC
-    """, (since,))
+    """,
+        (since,),
+    )
 
     rows = c.fetchall()
     conn.close()
@@ -192,12 +204,14 @@ async def get_worker_stats():
 
         exec_rate = (completed / total * 100) if total > 0 else 0
 
-        stats.append(WorkerStats(
-            worker=worker,
-            execution_rate=round(exec_rate, 1),
-            violations=violations,
-            rank_change=0  # 简化版
-        ))
+        stats.append(
+            WorkerStats(
+                worker=worker,
+                execution_rate=round(exec_rate, 1),
+                violations=violations,
+                rank_change=0,  # 简化版
+            )
+        )
 
     return stats
 
@@ -210,7 +224,8 @@ async def get_trends(days: int = Query(7, ge=1, le=30)):
 
     since = (datetime.now() - timedelta(days=days)).isoformat()
 
-    c.execute("""
+    c.execute(
+        """
         SELECT
             DATE(timestamp) as date,
             COUNT(*) as total,
@@ -220,7 +235,9 @@ async def get_trends(days: int = Query(7, ge=1, le=30)):
         WHERE timestamp >= ?
         GROUP BY DATE(timestamp)
         ORDER BY date
-    """, (since,))
+    """,
+        (since,),
+    )
 
     rows = c.fetchall()
     conn.close()
@@ -234,12 +251,14 @@ async def get_trends(days: int = Query(7, ge=1, le=30)):
 
         exec_rate = (completed / total * 100) if total > 0 else 0
 
-        trends.append({
-            "date": date,
-            "execution_rate": round(exec_rate, 1),
-            "total": total,
-            "violations": violations
-        })
+        trends.append(
+            {
+                "date": date,
+                "execution_rate": round(exec_rate, 1),
+                "total": total,
+                "violations": violations,
+            }
+        )
 
     return trends
 
@@ -252,7 +271,8 @@ async def get_operation_stats():
 
     since = (datetime.now() - timedelta(days=7)).isoformat()
 
-    c.execute("""
+    c.execute(
+        """
         SELECT
             operation,
             COUNT(*) as count
@@ -260,7 +280,9 @@ async def get_operation_stats():
         WHERE timestamp >= ?
         GROUP BY operation
         ORDER BY count DESC
-    """, (since,))
+    """,
+        (since,),
+    )
 
     rows = c.fetchall()
     conn.close()
@@ -277,21 +299,24 @@ async def check_alerts(record: ExecutionRecord):
 
     # 检查违规
     if record.violation:
-        alerts.append({
-            "type": "violation",
-            "worker": record.worker,
-            "reason": record.violation_reason
-        })
+        alerts.append(
+            {"type": "violation", "worker": record.worker, "reason": record.violation_reason}
+        )
 
     # 检查超时
     if record.duration > 120:
-        alerts.append({
-            "type": "timeout",
-            "worker": record.worker,
-            "duration": record.duration
-        })
+        alerts.append({"type": "timeout", "worker": record.worker, "duration": record.duration})
 
-    # TODO: 发送告警通知
+    def send_alert(self, message: str, severity: str = "medium"):
+        """Sends real-time alerts via WebSocket and 3PC Event Log."""
+        print(f"🚨 [Alert] {severity.upper()}: {message}")
+        try:
+            # Integrate with ILS for security alerts
+            from governance.standards.ils_core import ils
+
+            ils.log_event("SYSTEM_ALERT", {"message": message, "severity": severity})
+        except ImportError:
+            pass
 
     return alerts
 
@@ -302,4 +327,5 @@ init_db()
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8000)

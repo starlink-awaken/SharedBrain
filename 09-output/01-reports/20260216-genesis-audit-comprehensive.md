@@ -1,14 +1,14 @@
 ---
 Type: Audit
-Status: FINAL
+Status: ARCHIVED
 Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: SOUL.md § Genesis Audit Protocol
+Authority: "SOUL.md \xA7 Genesis Audit Protocol"
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
-Title: Genesis Epoch 3 Readiness Audit — Comprehensive Assessment
+Title: "Genesis Epoch 3 Readiness Audit \u2014 Comprehensive Assessment"
 Phase: Epoch 2 Integration + L0 Compliance Audit
 ---
 

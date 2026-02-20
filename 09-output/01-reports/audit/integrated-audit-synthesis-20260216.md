@@ -8,7 +8,12 @@ Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
-Tags: ['integrated', 'synthesis', 'critical-findings', 'remediation-roadmap', 'executive-dashboard']
+Tags:
+- integrated
+- synthesis
+- critical-findings
+- remediation-roadmap
+- executive-dashboard
 ---
 
 # 📊 INTEGRATED AUDIT SYNTHESIS REPORT

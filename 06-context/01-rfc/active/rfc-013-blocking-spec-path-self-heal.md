@@ -1,12 +1,14 @@
 ---
 Type: Technical Specification
-Status: REQUIRED FOR RFC-013 APPROVAL
-Version: "1.0"
+Status: WIP
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
 Created: 2026-02-17
-Updated: "2026-02-17"
+Updated: '2026-02-17'
+Layer: L3
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

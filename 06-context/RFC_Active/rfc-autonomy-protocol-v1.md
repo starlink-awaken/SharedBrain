@@ -6,7 +6,9 @@ Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

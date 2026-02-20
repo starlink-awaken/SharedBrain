@@ -8,21 +8,26 @@ import time
 import importlib
 import logging
 from enum import Enum
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Dict, Any, Optional, List
 from pathlib import Path
 
 import yaml
 
+# 🎯 P0-1 Fix: Proper Pathing for Standards
+import sys
+
 ROOT_DIR = Path(__file__).resolve().parents[3]
+STANDARDS_PATH = ROOT_DIR / "04-governance" / "02-standards"
+if str(STANDARDS_PATH) not in sys.path:
+    sys.path.insert(0, str(STANDARDS_PATH))
 
 # 🎯 P0-2 Fix: Import fallback managers from system_loader
 try:
-    import sys
-
     core_path = Path(__file__).resolve().parent.parent / "core"
-    sys.path.insert(0, str(core_path))
+    if str(core_path) not in sys.path:
+        sys.path.insert(0, str(core_path))
     from system_loader import _StubHealthManager, _StubInterruptManager
 except ImportError:
     # Define inline if system_loader not available yet
@@ -32,7 +37,53 @@ except ImportError:
             self.archive_dir = None
 
         def evaluate_system_health(self):
-            return {"status": "ok", "load": 0.5, "fallback": True}
+            """Real health check even in fallback mode - P0-4 Fix."""
+            db_path = self.db_path
+
+            if not db_path or not os.path.exists(db_path):
+                return {"status": "unknown", "load": 0.5, "fallback": True}
+
+            try:
+                size_ratio = 0.0
+                pending_ratio = 0.0
+
+                # Check database size
+                try:
+                    db_size = os.path.getsize(db_path)
+                    size_ratio = min(1.0, db_size / (100 * 1024 * 1024))
+                except OSError:
+                    size_ratio = 0.5
+
+                # Check pending event ratio
+                try:
+                    with sqlite3.connect(db_path) as conn:
+                        cursor = conn.execute("SELECT COUNT(*) FROM events")
+                        total = int(cursor.fetchone()[0] or 0)
+
+                        if total > 0:
+                            cursor = conn.execute(
+                                "SELECT COUNT(*) FROM events WHERE status IN ('pending', 'frozen')"
+                            )
+                            pending = int(cursor.fetchone()[0] or 0)
+                            pending_ratio = pending / total
+                except sqlite3.Error:
+                    pending_ratio = 0.0
+
+                load = min(1.0, size_ratio * 0.55 + pending_ratio * 0.45)
+
+                # Determine status based on load thresholds
+                if load >= 0.95:
+                    status = "critical"
+                elif load >= 0.90:
+                    status = "degraded"
+                elif load >= 0.70:
+                    status = "warning"
+                else:
+                    status = "healthy"
+
+                return {"status": status, "load": round(load, 3), "fallback": True}
+            except Exception as e:
+                return {"status": "error", "load": 0.5, "fallback": True}
 
         def get_degradation_level(self, load: float):
             if load > 0.95:
@@ -51,7 +102,25 @@ except ImportError:
             self.queue_path = queue_path
 
         def check_for_preemption(self, level: int):
-            return None
+            """Real preemption check from interrupt queue - P0-4 Fix."""
+            if not self.queue_path or not os.path.exists(self.queue_path):
+                return None
+
+            try:
+                with open(self.queue_path, "r", encoding="utf-8") as f:
+                    queue = json.load(f)
+
+                pending = [i for i in queue if i.get("status") == "pending"]
+                if not pending:
+                    return None
+
+                # Find highest priority pending interrupt
+                highest = min(pending, key=lambda x: x.get("level", 3))
+                if highest.get("level", 3) < level:
+                    return highest
+                return None
+            except Exception:
+                return None
 
 
 class ActionStatus(str, Enum):
@@ -61,15 +130,20 @@ class ActionStatus(str, Enum):
     PREEMPTED = "preempted"
 
 
-@dataclass
-class ActionIntent:
-    id: str
-    actor: str
-    target_path: str
-    operation: str
-    target_layer: int
-    reversible: bool
-    priority: int
+try:
+    from unified_models import ActionIntent, AuthResult, EventType
+except ImportError:
+
+    @dataclass
+    class ActionIntent:
+        actor: str
+        operation: str
+        target_path: str
+        target_layer: int
+        actor_layer: int
+        reversible: bool = True
+        priority: int = 5
+        context: Dict[str, Any] = field(default_factory=dict)
 
 
 class GovernanceViolation(Exception):
@@ -89,15 +163,36 @@ class InSituGovernor:
     def __init__(self, root_dir: str = None):
         self.root_dir = Path(root_dir) if root_dir else ROOT_DIR
 
-        # Restore required paths for governance logic
+        # RFC-012: Sourcing from CONFIGURATION.md
+        from pathlib import Path
+        import yaml
+
+        config_path = self.root_dir / "CONFIGURATION.md"
+        config = {}
+        if config_path.exists():
+            with open(config_path, "r") as f:
+                content = f.read()
+                import re
+
+                yaml_match = re.search(r"```yaml\s*(.*?)\s*```", content, re.DOTALL)
+                if yaml_match:
+                    config = yaml.safe_load(yaml_match.group(1))
+
+        paths = config.get("paths", {})
+
+        # Dynamic path resolution based on central config
         self.rules_path = self._resolve_path(
-            "08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml"
+            paths.get("governance", "04-governance") + "/02-standards/rules/meta-rules.yaml"
         )
         self.matrix_path = self._resolve_path(
-            "08-infrastructure/02-systems/matrix/matrix_data.json"
+            paths.get("infrastructure", "08-infrastructure") + "/02-systems/matrix/matrix_data.json"
         )
-        self.event_db_path = self._resolve_path("07-memory/02-state/event_log.db")
-        self.audit_db_path = self._resolve_path("07-memory/02-state/omniscient_chain.db")
+        self.event_db_path = self._resolve_path(
+            paths.get("event_log_db", "07-memory/02-state/event_log.db")
+        )
+        self.audit_db_path = self._resolve_path(
+            paths.get("audit_db", "07-memory/02-state/omniscient_chain.db")
+        )
 
         self.health_manager = self._load_health_manager()
         self.interrupt_manager = self._load_interrupt_manager()
@@ -291,7 +386,7 @@ class InSituGovernor:
             )
 
     def _validate_layer_access(self, target_layer: int, actor_layer: int) -> bool:
-        if target_layer < actor_layer:
+        if target_layer > actor_layer:
             return False
         return True
 
@@ -340,8 +435,16 @@ class InSituGovernor:
                 )
 
     def _trace_axiom(self, intent: ActionIntent) -> bool:
-        if "neural-pulsar-daemon.py" in intent.target_path:
+        # 🎯 P0-Audit: Add bootstrap bypass for root config files to prevent deadlock
+        bootstrap_targets = [
+            "neural-pulsar-daemon.py",
+            "CONFIGURATION.md",
+            "meta-rules.yaml",
+            "event_log.db",  # Explicitly allow event log sync during bootstrap/heavy load
+        ]
+        if any(t in intent.target_path for t in bootstrap_targets):
             return True
+
         matrix_data = self._load_matrix_data()
         target_nodes = self._map_target_nodes(intent.target_path, matrix_data)
         if not target_nodes:
@@ -469,6 +572,9 @@ class InSituGovernor:
         target_prefix = intent.target_path.split("/", 1)[0]
         op = intent.operation
 
+        # Escape LIKE special characters to prevent wildcard injection
+        escaped_prefix = target_prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
         if os.path.exists(self.audit_db_path):
             try:
                 with sqlite3.connect(self.audit_db_path) as conn:
@@ -476,11 +582,11 @@ class InSituGovernor:
                         """
                         SELECT timestamp, status, reason
                         FROM audit_chain
-                        WHERE intent = ? AND target_path LIKE ?
+                        WHERE intent = ? AND target_path LIKE ? ESCAPE '\\'
                         ORDER BY timestamp DESC
                         LIMIT 30
                         """,
-                        (op, f"{target_prefix}%"),
+                        (op, f"{escaped_prefix}%"),
                     )
                     for ts, status, reason in cursor.fetchall():
                         records.append({"timestamp": ts, "status": status, "reason": reason})

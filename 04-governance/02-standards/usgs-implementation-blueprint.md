@@ -8,7 +8,7 @@ Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L2
 Constraint: REQUIRED
-Title: "USGS v2.0 Implementation Blueprint — From Fragmentation to Singularity"
+Title: "USGS v2.0 Implementation Blueprint \u2014 From Fragmentation to Singularity"
 ---
 ## 0. 形式化摘要 ≝
 

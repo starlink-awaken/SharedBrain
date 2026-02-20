@@ -8,7 +8,7 @@ Created: '2026-02-15'
 Updated: '2026-02-16'
 Layer: L-1
 Constraint: AXIOM-LOCKED
-Priority: 长期研究
+Priority: "\u957F\u671F\u7814\u7A76"
 ---
 
 ---

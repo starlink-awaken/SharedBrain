@@ -1,6 +1,6 @@
 ---
 Type: Quality Assurance Report
-Status: COMPLETED
+Status: ARCHIVED
 Version: '1.0'
 Owner: '@Worker-Claude'
 Authority: 09-output/INDEX.md

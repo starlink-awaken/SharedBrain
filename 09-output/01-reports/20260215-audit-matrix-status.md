@@ -1,6 +1,6 @@
 ---
 Type: Report
-Status: FINAL
+Status: ARCHIVED
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 09-output/INDEX.md

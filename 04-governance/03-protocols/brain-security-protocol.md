@@ -1,13 +1,14 @@
 ---
 Type: Protocol
 Status: DRAFT
-Version: "1.0"
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+Layer: L2
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

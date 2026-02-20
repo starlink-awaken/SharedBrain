@@ -1,12 +1,14 @@
 ---
-Type: 'RFC'
-Status: REVIEW
+Type: RFC
+Status: WIP
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: '06-context/INDEX.md'
+Authority: 06-context/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
+
 
 ## 0. 形式化摘要 ≝
 

@@ -8,8 +8,15 @@ Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L4
 Constraint: INFORMATIONAL
-Title: "Unified Risk & Security for Agentic Systems — Implementation Patterns Technical Brief"
-Tags: [zero-trust, encryption, risk-scoring, agentic-security, ILS, USGS]
+Title: "Unified Risk & Security for Agentic Systems \u2014 Implementation Patterns\
+  \ Technical Brief"
+Tags:
+- zero-trust
+- encryption
+- risk-scoring
+- agentic-security
+- ILS
+- USGS
 ---
 
 # 🛡️ Unified Risk & Security for Agentic Systems

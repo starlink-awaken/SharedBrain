@@ -4,7 +4,9 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
 Created: 2026-02-18
+Layer: L4
 ---
+
 
 Distilled from g-7--hive-rfc-check--worker--codex--20260215.md on 2026-02-16 13:09:22.787095
 

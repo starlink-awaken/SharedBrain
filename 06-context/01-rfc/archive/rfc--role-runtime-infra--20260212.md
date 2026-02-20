@@ -1,11 +1,13 @@
 ---
-Type: Major Infrastructure Extension (重大基础设施扩展)
+Type: "Major Infrastructure Extension (\u91CD\u5927\u57FA\u7840\u8BBE\u65BD\u6269\u5C55\
+  )"
 Status: SUPERSEDED
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
+Layer: L3
 ---
 
 ## 0. 形式化摘要 ≝

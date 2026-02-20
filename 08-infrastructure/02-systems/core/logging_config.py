@@ -23,9 +23,7 @@ from datetime import datetime
 
 
 def setup_logging(
-    log_level: str = "INFO",
-    log_file: Optional[str] = None,
-    include_timestamp: bool = True
+    log_level: str = "INFO", log_file: Optional[str] = None, include_timestamp: bool = True
 ) -> None:
     """
     配置系统的结构化日志。
@@ -45,15 +43,12 @@ def setup_logging(
 
     # Formatters
     timestamp_fmt = "[%(asctime)s] " if include_timestamp else ""
-    console_format = (
-        timestamp_fmt +
-        "[%(name)s:%(levelname)s] %(message)s"
-    )
+    console_format = timestamp_fmt + "[%(name)s:%(levelname)s] [Intent:%(intent_id)s] %(message)s"
     file_format = (
-        timestamp_fmt +
-        "[%(name)s:%(levelname)s:%(funcName)s:%(lineno)d] %(message)s"
+        timestamp_fmt
+        + "[%(name)s:%(levelname)s:%(funcName)s:%(lineno)d] [Intent:%(intent_id)s] [Danger:%(danger_level)s] %(message)s"
     )
-    
+
     # Handlers configuration
     handlers = {
         "console": {
@@ -63,7 +58,7 @@ def setup_logging(
             "stream": "ext://sys.stdout",
         }
     }
-    
+
     # Add file handler if specified
     if log_file:
         log_path = Path(log_file)
@@ -76,7 +71,7 @@ def setup_logging(
             "maxBytes": 10485760,  # 10MB
             "backupCount": 5,
         }
-    
+
     config = {
         "version": 1,
         "disable_existing_loggers": False,
@@ -116,32 +111,34 @@ def setup_logging(
         "root": {
             "level": log_level,
             "handlers": list(handlers.keys()),
-        }
+        },
     }
-    
+
     logging.config.dictConfig(config)
 
 
 def get_logger(name: str) -> logging.Logger:
     """
     Get a configured logger instance.
-    
-    Args:
-        name: Logger name (typically __name__)
-        
-    Returns:
-        Configured logger instance
-        
-    Example:
-        logger = get_logger(__name__)
-        logger.info("Event occurred", event_type="sync", duration_ms=123)
     """
     logger = logging.getLogger(name)
-    
+
     # Ensure logging is configured
     if not logger.handlers:
         setup_logging()
-    
+
+    # Add Filter to ensure intent_id and danger_level are always present
+    class ContextFilter(logging.Filter):
+        def filter(self, record):
+            if not hasattr(record, "intent_id"):
+                record.intent_id = "none"
+            if not hasattr(record, "danger_level"):
+                record.danger_level = "0"
+            return True
+
+    if not any(isinstance(f, ContextFilter) for f in logger.filters):
+        logger.addFilter(ContextFilter())
+
     return logger
 
 
@@ -164,12 +161,12 @@ def get_loader_logger() -> logging.Logger:
 if __name__ == "__main__":
     # Test logging setup
     setup_logging(log_level="DEBUG")
-    
+
     logger = get_logger(__name__)
     logger.debug("Debug message")
     logger.info("Info message with context", user="test", action="login")
     logger.warning("Warning message")
     logger.error("Error message")
     logger.critical("Critical message")
-    
+
     print("✅ Logging system configured successfully")

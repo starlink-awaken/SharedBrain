@@ -2,7 +2,14 @@
 owner: '@Worker-Antigravity'
 status: DRAFT
 created: 2026-02-18
+Status: DRAFT
+Version: 1.0
+Owner: TBD
+Created: 2026-02-20
+Layer: L3
+Type: Documentation
 ---
+
 
 # Compound Engineering Plugin: Reverse Modeling Analysis
 

@@ -4,6 +4,7 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
 Created: 2026-02-18
+Layer: Unknown
 ---
 
 ## 0. 形式化摘要 ≝

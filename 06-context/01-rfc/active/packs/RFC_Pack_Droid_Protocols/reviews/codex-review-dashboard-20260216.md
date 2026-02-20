@@ -1,6 +1,6 @@
 ---
 Type: Review
-Status: IMPLEMENTED
+Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

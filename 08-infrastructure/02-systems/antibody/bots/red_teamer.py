@@ -1,3 +1,6 @@
+"""
+Red Teamer Bot 1.0 (Antibody 2.0)
+Implements PentestGPT-style Reasoning Loop for automated stress testing.
 ---
 Type: Infrastructure
 Status: ACTIVE
@@ -6,6 +9,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 Layer: L8
 ---
+"""
 
 import os
 import sys

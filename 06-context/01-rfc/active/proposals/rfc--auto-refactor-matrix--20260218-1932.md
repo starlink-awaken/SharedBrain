@@ -1,13 +1,15 @@
 ---
 Type: Proposal
 Status: DRAFT
-Version: "1.0"
+Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
 Created: 2026-02-18
-Updated: "2026-02-18"
+Updated: '2026-02-18'
 ID: RFC-20260218-1932
+Layer: L3
 ---
+
 
 # 📜 RFC: 自主演化重构提议 - 08-infrastructure/02-systems/matrix
 

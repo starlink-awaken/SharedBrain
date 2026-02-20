@@ -2,15 +2,18 @@
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: '06-context/INDEX.md'
+Authority: 06-context/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L2
-Constraint: 'REQUIRED'
+Constraint: REQUIRED
 Type: Protocol
-ID: 'RFC-20260216-ACP-01'
-Parent: 'rfc--egmp-meta-protocol--20260216.md'
-Tags: ['access', 'control', 'authority']
+ID: RFC-20260216-ACP-01
+Parent: rfc--egmp-meta-protocol--20260216.md
+Tags:
+- access
+- control
+- authority
 ---
 ## 0. 形式化摘要 ≝
 

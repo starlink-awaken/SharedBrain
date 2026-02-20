@@ -22,25 +22,41 @@ try:
     from ..health_manager import SystemHealthManager
     from ..interrupt_manager import InterruptManager, InterruptLevel
 except ImportError:
-    from enum import IntEnum
+    import sys
+    from pathlib import Path
 
-    class InterruptLevel(IntEnum):
-        CRITICAL = 1
-        HIGH = 2
-        NORMAL = 3
-        LOW = 4
+    ROOT_DIR = Path(__file__).resolve().parents[4]
+    sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
+    sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/core"))
 
-    class InterruptManager:
-        def check_for_preemption(self, priority: int) -> None:
-            return None
+    try:
+        from in_situ_governor import InSituGovernor, ActionIntent, ActionStatus, GovernanceViolation
+        from health_manager import SystemHealthManager
+        from interrupt_manager import InterruptManager, InterruptLevel
+    except ImportError:
+        from enum import IntEnum
 
-    class SystemHealthManager:
-        pass
+        class InterruptLevel(IntEnum):
+            CRITICAL = 1
+            HIGH = 2
+            NORMAL = 3
+            LOW = 4
 
-    InSituGovernor = None
-    ActionIntent = None
-    ActionStatus = None
-    GovernanceViolation = None
+        class InterruptManager:
+            def check_for_preemption(self, priority: int) -> None:
+                return None
+
+        class SystemHealthManager:
+            def get_degradation_level(self, load: float) -> int:
+                return 0
+
+            def handle_emergency(self) -> None:
+                pass
+
+        InSituGovernor = None
+        ActionIntent = None
+        ActionStatus = None
+        GovernanceViolation = None
 
 
 class ExecutionStatus(str, Enum):
@@ -189,7 +205,8 @@ class ReActLoop:
 
         self.health_manager = SystemHealthManager()
         self.interrupt_manager = InterruptManager()
-        self.governor = InSituGovernor()
+        self.governor = InSituGovernor() if InSituGovernor else None
+        self.actor_layer = actor_layer
 
         self.status = ExecutionStatus.IDLE
         self.current_iteration = 0

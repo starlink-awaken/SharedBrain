@@ -1,12 +1,14 @@
 ---
-Type: Protocol (协议变更)
-Status: IMPLEMENTED
+Type: "Protocol (\u534F\u8BAE\u53D8\u66F4)"
+Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
+Layer: L3
 ---
+
 
 ---
 

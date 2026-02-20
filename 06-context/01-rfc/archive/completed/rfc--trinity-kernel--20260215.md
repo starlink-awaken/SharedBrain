@@ -1,11 +1,12 @@
 ---
-Type: Architecture (架构升级)
-Status: APPROVED
+Type: "Architecture (\u67B6\u6784\u5347\u7EA7)"
+Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
+Layer: L3
 ---
 
 ## 0. 形式化摘要 ≝

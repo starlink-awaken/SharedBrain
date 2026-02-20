@@ -1,6 +1,6 @@
 ---
 Type: Review Request
-Status: APPROVED
+Status: ACTIVE
 Version: '1.1'
 Owner: '@team-lead'
 Authority: 04-governance/03-protocols/RFC.md

@@ -1,12 +1,14 @@
 ---
 Type: RFC
-Status: REVIEW
+Status: WIP
 Version: 1.1
 Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
+Layer: L3
 ---
+
 
 # RFC: Self-Check Hardening P1/P2 执行提案
 

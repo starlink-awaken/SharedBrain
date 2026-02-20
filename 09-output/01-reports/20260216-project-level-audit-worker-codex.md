@@ -3,7 +3,8 @@ Type: Report
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: '/Users/xiamingxing/SharedBrain/.layermap.yaml + /Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/04-governance/03-protocols/rfc-protocol.md'
+Authority: /Users/xiamingxing/SharedBrain/.layermap.yaml + /Users/xiamingxing/Library/Mobile
+  Documents/com~apple~CloudDocs/SharedBrain/04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4

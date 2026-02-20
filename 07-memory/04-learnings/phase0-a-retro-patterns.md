@@ -9,7 +9,8 @@ Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
 Date: '2026-02-12'
-Source: '`Report/20260212_Retro_Phase0A_创世协议.md` + `Report/20260212_Retro_Phase0A_全员复盘总结.md`'
+Source: "`Report/20260212_Retro_Phase0A_\u521B\u4E16\u534F\u8BAE.md` + `Report/20260212_Retro_Phase0A_\u5168\
+  \u5458\u590D\u76D8\u603B\u7ED3.md`"
 ---
 
 ## 0. 形式化摘要 ≝

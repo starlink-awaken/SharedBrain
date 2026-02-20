@@ -2,15 +2,18 @@
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: '06-context/INDEX.md'
+Authority: 06-context/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L2
-Constraint: 'REQUIRED'
+Constraint: REQUIRED
 Type: Standard
-ID: 'RFC-20260216-VDDP-01'
-Parent: 'rfc--egmp-meta-protocol--20260216.md'
-Tags: ['value', 'drift', 'meta']
+ID: RFC-20260216-VDDP-01
+Parent: rfc--egmp-meta-protocol--20260216.md
+Tags:
+- value
+- drift
+- meta
 ---
 ## 0. 形式化摘要 ≝
 

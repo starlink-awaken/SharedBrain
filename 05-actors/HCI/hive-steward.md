@@ -1,3 +1,13 @@
+---
+Type: Documentation
+Status: DRAFT
+Version: 1.0
+Created: 2026-02-20
+Layer: L3
+Owner: TBD
+---
+
+
 # Manifest: Hive Steward
 
 ---

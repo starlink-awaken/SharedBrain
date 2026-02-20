@@ -6,7 +6,9 @@ Owner: '@Worker-Antigravity'
 Authority: 04-governance/03-protocols/RFC.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

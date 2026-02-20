@@ -4,7 +4,10 @@ Type: Proposal
 Status: DRAFT
 Owner: '@Worker-Antigravity'
 Created: 2026-02-18
+Version: 1.0
+Layer: L3
 ---
+
 
 # 📜 RFC: LinearRAG 语义检索集成 (LinearRAG Integration)
 

@@ -6,6 +6,7 @@ Owner: '@Worker-Droid'
 Authority: 06-context/01-rfc/README.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
 
 # RFC: 操作前强制检查协议 (Pre-Execution Checklist Protocol)

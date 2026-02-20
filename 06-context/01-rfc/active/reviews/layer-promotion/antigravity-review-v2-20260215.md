@@ -1,6 +1,6 @@
 ---
 Type: Knowledge
-Status: IMPLEMENTED
+Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
@@ -11,7 +11,7 @@ Constraint: REQUIRED
 Date: '2026-02-15'
 RFC: '[rfc-layer-promotion-20260215.md](../../packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md)'
 Reviewer: '@Worker-Antigravity'
-Verdict: ✅ **APPROVED**
+Verdict: "\u2705 **APPROVED**"
 ---
 
 ## 0. 形式化摘要 ≝
