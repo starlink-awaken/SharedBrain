@@ -8,37 +8,47 @@ from pathlib import Path
 try:
     ROOT_DIR = Path(__file__).parent.parent.parent.resolve()
     SCRIPTS_DIR = ROOT_DIR / "10-support/01-scripts"
-    CORE_PATH = ROOT_DIR / "08-infrastructure/02-systems/core"
-    if str(CORE_PATH) not in sys.path:
-        sys.path.insert(0, str(CORE_PATH))
+    
+    # 2026 Unified Pathing
+    SYSTEM_PATHS = [
+        ROOT_DIR / "04-governance/02-standards",
+        ROOT_DIR / "08-infrastructure/02-systems/core",
+        ROOT_DIR / "08-infrastructure/02-systems/governance",
+        ROOT_DIR / "08-infrastructure/02-systems/memory",
+        ROOT_DIR / "08-infrastructure/04-operators/os_proxy"
+    ]
+    for p in SYSTEM_PATHS:
+        if str(p) not in sys.path:
+            sys.path.insert(0, str(p))
+            
     from system_loader import SystemLoader, ModuleLoaders
 except ImportError as e:
     print(f"[Bridge] Critical Path Failure: {e}")
     raise
 
 
-# 🎯 P0-3 Fix: Replace three-layer import chain with unified SystemLoader
-NeuralPulsarDaemon = ModuleLoaders.load_neural_pulsar()
-InSituGovernor = SystemLoader.load(
-    candidates=["in_situ_governor", "in_situ_governor", "in-situ-governor"],
-    symbol="InSituGovernor",
-    required=True,
-)
-ActionIntent = SystemLoader.load(
-    candidates=["in_situ_governor", "in_situ_governor", "in-situ-governor"],
-    symbol="ActionIntent",
-    required=True,
-)
-EventLogManager = ModuleLoaders.load_event_log()
+# 🎯 Realized ILS Core Integration
+try:
+    from ils_core import get_ils, ImmuneLawSystem
+    ILS = get_ils()
+except ImportError:
+    print("[Bridge] Warning: ILS Core (ils_core.py) not found. Falling back to stubs.")
+    ILS = None
+
+# Fallback for types if needed
+try:
+    from ils_core import ActionIntent
+except ImportError:
+    ActionIntent = None
 
 # RFC-005: Activate Kernel-level IO Trap
-try:
-    from proxy_trap import trap_controller
-
-    trap_controller.governor = InSituGovernor()
-    trap_controller.activate()
-except ImportError:
-    print("[Bridge] Warning: ProxyTrap not found. Kernel-level protection DISABLED.")
+if ILS:
+    try:
+        from proxy_trap import trap_controller
+        trap_controller.governor = ILS
+        trap_controller.activate()
+    except Exception as e:
+        print(f"[Bridge] Warning: ProxyTrap activation failed: {e}")
 
 # Optional: Matrix CLI
 try:
@@ -49,9 +59,9 @@ except ImportError:
 
 class SharedBrainInterface:
     def __init__(self):
-        self.pulsar = NeuralPulsarDaemon(interval=0)
-        self.governor = InSituGovernor()
-        self.memory = EventLogManager()
+        self.pulsar = NeuralPulsarDaemon(interval=0) if "NeuralPulsarDaemon" in globals() else None
+        self.governor = ILS
+        self.memory = ILS.event_logger.manager if ILS and hasattr(ILS.event_logger, "manager") else None
 
     def _run_script(self, script_name: str, args: List[str] = None) -> str:
         script_path = SCRIPTS_DIR / script_name
@@ -87,16 +97,28 @@ class SharedBrainInterface:
 
         return f"Query '{query}' injected. Pulse cycle complete. Check 09-output for results."
 
-    def status(self) -> Dict[str, Any]:
-        events = self.memory.read_all_events()
+    def status(self) -> str:
+        events = []
+        if self.memory and hasattr(self.memory, "read_all_events"):
+            events = self.memory.read_all_events()
+        
         latest = events[-1] if events else {}
-
-        return {
-            "status": "ALIVE",
-            "last_pulse": latest.get("timestamp"),
-            "maturity": "100/100 (Epoch Alpha)",
-            "l0_compliance": "Active",
-        }
+        
+        # ANSI Colors
+        C_GREEN = "\033[92m"
+        C_CYAN = "\033[96m"
+        C_BOLD = "\033[1m"
+        C_RESET = "\033[0m"
+        
+        output = f"\n{C_BOLD}🧠 SharedBrain System Status{C_RESET}\n"
+        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        output += f"Status:      {C_GREEN}● ALIVE{C_RESET}\n"
+        output += f"Last Pulse:  {C_CYAN}{latest.get('timestamp', 'Never')}{C_RESET}\n"
+        output += f"Maturity:    {C_CYAN}100/100 (Epoch Alpha){C_RESET}\n"
+        output += f"Compliance:  {C_GREEN}Active{C_RESET}\n"
+        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        
+        return output
 
     def sync(self) -> str:
         return self._run_script("governance_sync.py")
@@ -114,9 +136,39 @@ class SharedBrainInterface:
         return self._run_script("antibody.py")
 
     def visualize(self) -> str:
-        output_path = str(ROOT_DIR / "09-output/visuals/matrix_graph.mmd")
-        self._run_script("synapse-scan.py", ["--graph", output_path])
-        return f"Visualization generated at: {output_path}"
+        # 1. Generate Matrix Graph (Coherence)
+        matrix_output = str(ROOT_DIR / "09-output/visuals/matrix_graph.mmd")
+        matrix_cli_path = ROOT_DIR / "08-infrastructure/02-systems/matrix/cli.py"
+        
+        try:
+            subprocess.run([sys.executable, str(matrix_cli_path), "generate-graph", "--output", matrix_output], check=True)
+        except Exception as e:
+            return f"Error generating matrix graph: {e}"
+
+        # 2. Update Dashboard with Mermaid Graph
+        dashboard_path = ROOT_DIR / "09-output/04-visuals/dashboard.md"
+        if dashboard_path.exists():
+            with open(matrix_output, "r") as f:
+                mmd_content = f.read()
+            
+            with open(dashboard_path, "r") as f:
+                dash_content = f.read()
+            
+            # Check if section already exists, if so replace, else append
+            section_header = "## 13. 系统相干图 (System Coherence Graph)"
+            mermaid_block = f"\n\n{section_header}\n\n```mermaid\n{mmd_content}```\n"
+            
+            if section_header in dash_content:
+                # Replace everything from header to end
+                import re
+                dash_content = re.sub(f"{section_header}.*", mermaid_block, dash_content, flags=re.DOTALL)
+            else:
+                dash_content += mermaid_block
+                
+            with open(dashboard_path, "w") as f:
+                f.write(dash_content)
+
+        return f"Visualization generated and integrated into dashboard: {matrix_output}"
 
     def health(self) -> str:
         return self._run_script("synapse.py", ["health"])

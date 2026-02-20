@@ -1,14 +1,26 @@
 """
 Hybrid Cortex: Model Adapter Interface.
 Location: 08-infrastructure/02-systems/cortex/hybrid/adapter.py
-Description: Abstract base class for model adapters.
+Description: Abstract base class for model adapters. Supports Local and Remote providers.
 """
 
 import requests
 import json
 import time
+import os
 from abc import ABC, abstractmethod
 from typing import Dict, Any, List, Optional
+
+# Remote API SDKs
+try:
+    import anthropic
+except ImportError:
+    anthropic = None
+
+try:
+    import google.generativeai as genai
+except ImportError:
+    genai = None
 
 
 class ModelAdapter(ABC):
@@ -19,6 +31,61 @@ class ModelAdapter(ABC):
     @abstractmethod
     def get_metadata(self) -> Dict[str, Any]:
         pass
+
+
+class AnthropicAdapter(ModelAdapter):
+    """Adapter for Anthropic Claude models."""
+    def __init__(self, model_name: str, api_key: Optional[str] = None):
+        self.model_name = model_name
+        self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
+        if not self.api_key:
+            print(f"⚠️ [Anthropic] API Key missing for {model_name}")
+        self.client = anthropic.Anthropic(api_key=self.api_key) if (anthropic and self.api_key) else None
+
+    def generate(self, prompt: str, **kwargs) -> str:
+        if not self.client:
+            raise RuntimeError("Anthropic client not initialized. Check API Key.")
+        
+        try:
+            message = self.client.messages.create(
+                model=self.model_name,
+                max_tokens=2048,
+                messages=[{"role": "user", "content": prompt}]
+            )
+            return message.content[0].text
+        except Exception as e:
+            raise RuntimeError(f"Anthropic API call failed: {e}")
+
+    def get_metadata(self) -> Dict[str, Any]:
+        return {"name": self.model_name, "type": "remote", "provider": "anthropic"}
+
+
+class GoogleGeminiAdapter(ModelAdapter):
+    """Adapter for Google Gemini models."""
+    def __init__(self, model_name: str, api_key: Optional[str] = None):
+        self.model_name = model_name
+        self.api_key = api_key or os.environ.get("GOOGLE_API_KEY")
+        if not self.api_key:
+            print(f"⚠️ [Google] API Key missing for {model_name}")
+        
+        if genai and self.api_key:
+            genai.configure(api_key=self.api_key)
+            self.model = genai.GenerativeModel(model_name)
+        else:
+            self.model = None
+
+    def generate(self, prompt: str, **kwargs) -> str:
+        if not self.model:
+            raise RuntimeError("Google Gemini model not initialized. Check API Key.")
+        
+        try:
+            response = self.model.generate_content(prompt)
+            return response.text
+        except Exception as e:
+            raise RuntimeError(f"Google Gemini API call failed: {e}")
+
+    def get_metadata(self) -> Dict[str, Any]:
+        return {"name": self.model_name, "type": "remote", "provider": "google"}
 
 
 class OllamaAdapter(ModelAdapter):
@@ -88,6 +155,8 @@ class GroupAdapter(ModelAdapter):
         for item in sorted(group, key=lambda x: x["priority"]):
             adapter = None
             provider = item["provider"]
+            
+            # 1. Local Providers
             if "ollama" in provider:
                 host = "localhost" if "mac" in provider else "192.168.1.100"
                 adapter = OllamaAdapter(item["id"], host=host)
@@ -95,6 +164,19 @@ class GroupAdapter(ModelAdapter):
                 host = "localhost" if "mac" in provider else "192.168.1.100"
                 port = item.get("port", 1234)
                 adapter = OpenAICompatibleAdapter(item["id"], base_url=f"http://{host}:{port}/v1")
+            
+            # 2. Remote Providers (Realized)
+            elif provider == "anthropic":
+                adapter = AnthropicAdapter(item["id"])
+            elif provider == "google":
+                adapter = GoogleGeminiAdapter(item["id"])
+            elif provider == "openai":
+                # Fallback to compatible adapter for real OpenAI too
+                api_key = os.environ.get("OPENAI_API_KEY")
+                adapter = OpenAICompatibleAdapter(item["id"], base_url="https://api.openai.com/v1", api_key=api_key)
+            elif provider == "deepseek-cloud":
+                api_key = os.environ.get("DEEPSEEK_API_KEY")
+                adapter = OpenAICompatibleAdapter(item["id"], base_url="https://api.deepseek.com/v1", api_key=api_key)
 
             if adapter:
                 adapters.append({"id": item["id"], "instance": adapter})
