@@ -441,3 +441,26 @@ DASHBOARD TRIGGERS ALERT
 **Last Updated**: 2026-02-19  
 **Authority**: AGENTS.md § Matrix, SOUL.md § 2.1  
 **Constraint**: REQUIRED (System visibility)
+
+
+## 13. 系统相干图 (System Coherence Graph)
+
+```mermaid
+graph TD
+    classDef pillar fill:#f9f,stroke:#333,stroke-width:2px;
+    00-origin["00-origin (UNKNOWN)"]
+    class 00-origin pillar;
+    02-heaven["02-heaven (UNKNOWN)"]
+    class 02-heaven pillar;
+    04-governance["04-governance (UNKNOWN)"]
+    08-infrastructure["08-infrastructure (UNKNOWN)"]
+    CONFIGURATION.md["CONFIGURATION.md (UNKNOWN)"]
+    meta-rules.yaml["meta-rules.yaml (UNKNOWN)"]
+    07-memory/02-state/event_log.db["07-memory/02-state/event_log.db (UNKNOWN)"]
+    09-output/04-visuals/metrics-v2.json["metrics-v2.json (UNKNOWN)"]
+    02-heaven -->|DEPENDS_ON| 04-governance
+    04-governance -->|DEPENDS_ON| 08-infrastructure
+    04-governance -->|DEPENDS_ON| CONFIGURATION.md
+    04-governance -->|DEPENDS_ON| meta-rules.yaml
+    08-infrastructure -->|DEPENDS_ON| 09-output/04-visuals/metrics-v2.json
+```

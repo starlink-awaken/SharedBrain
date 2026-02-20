@@ -9,6 +9,7 @@ semantic_index:
     - "01-constitution"
     - "02-standards"
     - "03-protocols"
+    - "04-sops"
 
 Assets:
   usgs-specification:

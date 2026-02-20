@@ -8,4 +8,5 @@ semantic_index:
   child_dirs:
     - "01-hive"
     - "02-systems"
-    - "03-matrix"
+    - "03-core"
+    - "04-operators"

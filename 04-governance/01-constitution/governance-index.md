@@ -42,10 +42,10 @@ Doc ≝ {Intent, Structure, Constraints}
 
 | 文件                              | 说明                                                | 状态           |
 | :-------------------------------- | :-------------------------------------------------- | :------------- |
-| `Charter.md`                      | 宪法主干 v1.4 — B.D.S.K. 四角色 + 六协议 + 仲裁规则 | Pre-v2，待升级 |
-| `Amendments.md`                   | 修正案历史记录                                      | ✅ ACTIVE      |
-| `Amendment_03_AgentGovernance.md` | Agent 治理框架 — 已生效修正案                       | ✅ ENACTED     |
-| `GOVERNANCE_INDEX.md`             | 本索引文件                                          | ✅ ACTIVE      |
+| `charter.md`                      | 宪法主干 v1.4 — B.D.S.K. 四角色 + 六协议 + 仲裁规则 | Pre-v2，待升级 |
+| `amendments.md`                   | 修正案历史记录                                      | ✅ ACTIVE      |
+| `amendment-03-agent-governance.md` | Agent 治理框架 — 已生效修正案                       | ✅ ENACTED     |
+| `governance-index.md`             | 本索引文件                                          | ✅ ACTIVE      |
 | `Drafts/`                         | 修正案草稿和流程                                    | 见下表         |
 
 ### Drafts/ 子目录
@@ -53,7 +53,7 @@ Doc ≝ {Intent, Structure, Constraints}
 | 文件                        | 说明                               | 状态        |
 | :-------------------------- | :--------------------------------- | :---------- |
 | `PROCESS.md`                | 修正案 RFC 流程定义                | ✅ ACTIVE   |
-| `Ratification_Checklist.md` | 批准检查清单                       | ✅ ACTIVE   |
+| `ratification-checklist.md` | 批准检查清单                       | ✅ ACTIVE   |
 | `Archive/`                  | 已归档的草稿 (Amendment 01, 02 等) | 📦 ARCHIVED |
 
 ---
@@ -70,8 +70,8 @@ Architecture v2 定义的五层治理：
 | L3 战略层 | @CTO + @Avatar   | 战略规划、资源分配            |
 | L4 执行层 | AI Agents        | 任务执行、协作                |
 
-角色接口标准: `Standards/SoulInterface.md`
-主架构文档: `Context/RFC_Archive/RFC_Architecture_v2_Genesis_20260211_DEPRECATED.md`
+角色接口标准: `04-governance/02-standards/soul-interface.md`
+主架构文档: `06-context/01-rfc/archive/completed/rfc--trinity-os-architecture--20260215.md`
 
 ---
 
@@ -88,8 +88,8 @@ DRAFT → RFC (开放讨论) → COMMITTEE_REVIEW → BOARD_REVIEW → APPROVED/
 ## 新 Agent 入门
 
 1. 读 [`SOUL.md`](../../SOUL.md) — 统一入口
-2. 读你的 Worker PROFILE — `Roles/Workers/@Worker-{名字}.md`
-3. 读 `Memories/STATE/pre_genesis_state.md` — 当前状态
+2. 读你的 Worker PROFILE — `05-actors/03-workers/@worker-{名字}.md`
+3. 读 `07-memory/02-state/system-state.md` — 当前状态
 4. 按需读本目录的宪法文件
 
 ---

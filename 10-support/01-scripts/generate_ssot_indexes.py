@@ -116,7 +116,12 @@ class SSOTGenerator:
         if "child_dirs" in si:
             content += "## STRUCTURE\n"
             for d in si["child_dirs"]:
-                content += f"- {d}/\n"
+                # Check if INDEX.md exists in child dir or just link to dir
+                child_idx = dir_path / d / "INDEX.md"
+                if child_idx.exists():
+                    content += f"- [**{d}/**](./{d}/INDEX.md)\n"
+                else:
+                    content += f"- [**{d}/**](./{d}/)\n"
             content += "\n"
 
         with open(idx_path, "w") as f:

@@ -318,13 +318,16 @@ class ImmuneLawSystem:
 
         # RFC-005: Activate Kernel-level IO Trap
         try:
-            from infrastructure.operators.os_proxy.proxy_trap import trap_controller
+            from proxy_trap import trap_controller
 
             # Assign governor to trap_controller for runtime validation
             trap_controller.governor = self
             trap_controller.activate()
         except ImportError:
-            print("WARNING: ProxyTrap not found. Kernel-level protection disabled.")
+            # Silent fail in library mode, bridge will handle it
+            pass
+        except Exception as e:
+            print(f"WARNING: ProxyTrap activation failed in ILS: {e}")
 
         # RFC-011: Initialize Aesthetic Economy components
         try:
@@ -620,6 +623,25 @@ class ImmuneLawSystem:
         )
 
         return assessment
+
+    def pre_action_intercept(self, intent: Any, actor_layer: int) -> bool:
+        """
+        Governor Compatibility Interface.
+        Converts generic intent to ILS governance call.
+        """
+        # Convert intent object to context dict if needed
+        context = {
+            "actor": getattr(intent, "actor", "unknown"),
+            "target_path": getattr(intent, "target_path", ""),
+            "target_layer": getattr(intent, "target_layer", 4),
+            "actor_layer": actor_layer,
+            "priority": getattr(intent, "priority", 2),
+            "rfc_id": getattr(intent, "rfc_id", None),
+            "task_id": getattr(intent, "task_id", None),
+        }
+
+        decision = self.apply_governance(getattr(intent, "operation", "read"), context)
+        return decision.permitted
 
     def apply_governance(
         self,

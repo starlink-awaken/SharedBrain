@@ -381,7 +381,10 @@ class RuleEvaluator:
                     continue
 
                 # 1. 基础类型权重
-                node_type = node.metadata.get("type", "default") if node.metadata else "default"
+                node_type = node.node_type
+                if node.metadata and "type" in node.metadata:
+                    node_type = node.metadata["type"]
+                
                 weight = weights.get(node_type, weights.get("default", 1.0))
 
                 # 2. 语义深度权重：更深层级的协议节点重要性更高

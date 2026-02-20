@@ -6,6 +6,6 @@ semantic_index:
   maturity: 85
   status: "ACTIVE"
   child_dirs:
-    - "01-core-vision"
+    - "01-mission"
     - "02-strategy"
     - "03-roadmap"
