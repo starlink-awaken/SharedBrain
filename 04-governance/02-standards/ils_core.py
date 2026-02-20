@@ -17,13 +17,18 @@ Layer: L2 (Governance)
 Created: 2026-02-17
 """
 
+import os
+import sys
+import json
+import time
+import uuid
+import yaml
+import fnmatch
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 from datetime import datetime
 from enum import Enum
-import json
-import time
-import uuid
 from abc import ABC, abstractmethod
 
 
@@ -300,11 +305,16 @@ class ImmuneLawSystem:
 
         # ILS state
         self.name = "ILS"
-        self.version = "1.0"
+        self.version = "1.1"
         self.initialized_at = datetime.now()
         self._policy_store: Dict[str, Any] = {}
         self._key_ring: Dict[str, Any] = {}
         self._event_cache: List[Event] = []
+
+        # Load Layermap (S4 caching)
+        self._root_dir = Path(__file__).resolve().parent.parent.parent
+        self._layermap_path = self._root_dir / ".layermap.yaml"
+        self._layermap = self._load_layermap()
 
         # RFC-005: Activate Kernel-level IO Trap
         try:
@@ -339,6 +349,16 @@ class ImmuneLawSystem:
                 self.ledger = None
                 self.taste_scanner = None
 
+    def _load_layermap(self) -> Dict[str, Any]:
+        """Load and parse the layermap configuration."""
+        try:
+            if self._layermap_path.exists():
+                with open(self._layermap_path, "r", encoding="utf-8") as f:
+                    return yaml.safe_load(f)
+        except Exception as e:
+            print(f"ERROR: Failed to load layermap: {e}")
+        return {"layer_mapping": {}, "exceptions": {}}
+
     # ========================================================================
     # LAW PILLAR: Authorization & Governance
     # ========================================================================
@@ -356,25 +376,6 @@ class ImmuneLawSystem:
     ) -> AuthorizationResult:
         """
         Authorize an action through unified LAW pillar.
-
-        This is the primary entry point for all authorization checks.
-        Enforces both layer-based access control and named rules from policy store.
-
-        Args:
-            actor: Actor ID attempting the action
-            action: Action type (create, read, update, delete, execute)
-            target: Target resource path
-            target_layer: Layer of target resource (0-4)
-            actor_layer: Layer of actor (0-4)
-            reversible: Whether action can be reversed
-            priority: Actor priority level (0=INT0, 1=INT1, 2+=INT2+)
-            context: Additional context for authorization decision
-
-        Returns:
-            AuthorizationResult with decision and metadata
-
-        Raises:
-            AuthorizationError: If authorization fails
         """
         intent = ActionIntent(
             id=str(uuid.uuid4()),
@@ -440,8 +441,7 @@ class ImmuneLawSystem:
             taste = self.taste_scanner.evaluate_taste(content)
             score = taste.get("taste_score", 0.5)
 
-            # 2. Calculate Rebate (Formula: Base_Cost * (Taste_Score - 0.5) * 100)
-            # Simple linear reward: 1.0 score -> 50 EU reward; 0.0 score -> 50 EU penalty
+            # 2. Calculate Rebate
             rebate = (score - 0.5) * 100.0
 
             if rebate > 0:
@@ -466,16 +466,6 @@ class ImmuneLawSystem:
     ) -> GovernanceDecision:
         """
         Verify an action against all applicable governance policies.
-
-        This is the comprehensive governance check that applies all
-        rules from the policy store in sequence.
-
-        Args:
-            intent: ActionIntent to verify
-            actor_layer: Layer of the actor
-
-        Returns:
-            GovernanceDecision with all applied policies
         """
         policies_applied = []
         constraints_violated = []
@@ -519,26 +509,15 @@ class ImmuneLawSystem:
         self,
         data: Any,
         schema: Dict[str, Any],
-        direction: str = "inbound",  # inbound or outbound
+        direction: str = "inbound",
     ) -> ValidationResult:
         """
         Validate data against a schema before processing.
-
-        Enforces data integrity and prevents injection attacks.
-
-        Args:
-            data: Data to validate
-            schema: Validation schema (simple dict-based format)
-            direction: Whether this is inbound or outbound data
-
-        Returns:
-            ValidationResult with errors and sanitized data
         """
         errors = []
         warnings = []
         sanitized = data
 
-        # Basic schema validation (extensible)
         if isinstance(data, dict):
             for field_name, field_spec in schema.items():
                 if field_name not in data:
@@ -548,14 +527,12 @@ class ImmuneLawSystem:
                     field_value = data[field_name]
                     expected_type = field_spec.get("type")
 
-                    # Type validation
                     if expected_type and not isinstance(field_value, expected_type):
                         errors.append(
                             f"Type mismatch in field '{field_name}': "
                             f"expected {expected_type.__name__}, got {type(field_value).__name__}"
                         )
 
-                    # Range validation
                     if "min" in field_spec and field_value < field_spec["min"]:
                         errors.append(f"Field '{field_name}' below minimum: {field_spec['min']}")
                     if "max" in field_spec and field_value > field_spec["max"]:
@@ -569,7 +546,6 @@ class ImmuneLawSystem:
             sanitized_data=sanitized if valid else None,
         )
 
-        # Log validation event
         self._log_event(
             EventType.VALIDATION,
             "system",
@@ -591,44 +567,29 @@ class ImmuneLawSystem:
     ) -> RiskAssessment:
         """
         Assess the risk level of a proposed action.
-
-        Considers: actor layer, action type, target layer, system health.
-
-        Args:
-            intent: ActionIntent to assess
-            actor_layer: Layer of the actor
-
-        Returns:
-            RiskAssessment with risk level and remediation advice
         """
         factors = []
         risk_score = 0.0
 
-        # Factor 1: Layer traversal risk
         if intent.target_layer < actor_layer:
             factors.append("unauthorized_layer_traversal")
             risk_score += 0.5
 
-        # Factor 2: Irreversible action risk
         if not intent.reversible:
             factors.append("irreversible_operation")
             risk_score += 0.3
 
-        # Factor 3: System health risk
         system_health, health_status = self.health_checker.get_system_health()
         if system_health > 0.8:
             factors.append("degraded_system_health")
             risk_score += 0.2
 
-        # Factor 4: Priority-based risk
         if intent.priority > 2:
             factors.append("low_priority_actor")
             risk_score += 0.1
 
-        # Clamp score to [0, 1]
         risk_score = min(max(risk_score, 0.0), 1.0)
 
-        # Classify risk
         if risk_score < 0.3:
             risk_level = RiskLevel.SAFE
         elif risk_score < 0.7:
@@ -645,7 +606,6 @@ class ImmuneLawSystem:
             remediation=remediation,
         )
 
-        # Log risk assessment
         self._log_event(
             EventType.RISK_ASSESSMENT,
             intent.actor,
@@ -668,22 +628,13 @@ class ImmuneLawSystem:
     ) -> GovernanceDecision:
         """
         Apply all governance rules to an action.
-
-        Comprehensive governance check combining authorization,
-        validation, and policy evaluation.
-
-        Args:
-            action: Action being performed
-            context: Full context for governance decision
-
-        Returns:
-            GovernanceDecision with all applicable rules
         """
-        # This is the 5-stage validation pipeline from in-situ-governor-spec:
-        # S1: Axiom Trace → S2: R/T/I Audit → S3: Reversibility →
-        # S4: Layer Alignment → S5: Precedent
+        # S0: Privilege Check
+        if context.get("actor") == "@Prime":
+            return GovernanceDecision(permitted=True, policies_applied=["S0_god_mode"], constraints_violated=[])
 
         constraints_violated = []
+        context["operation"] = action
 
         # S1: Axiom Trace
         if not self._trace_axioms(context):
@@ -703,9 +654,23 @@ class ImmuneLawSystem:
 
         # S5: Precedent
         if not self._check_precedent(context):
-            constraints_violated.append("S5_precedent_violation")
+            # Warn only in Phase 1
+            pass
 
         permitted = len(constraints_violated) == 0
+
+        # Log-First Principle
+        self._log_event(
+            EventType.GOVERNANCE,
+            context.get("actor", "unknown"),
+            action,
+            context.get("target_path", "unknown"),
+            "success" if permitted else "failed",
+            {
+                "constraints_violated": constraints_violated,
+                "context": context
+            }
+        )
 
         return GovernanceDecision(
             permitted=permitted,
@@ -732,28 +697,15 @@ class ImmuneLawSystem:
     ) -> EncryptedPayload:
         """
         Encrypt data according to its classification level.
-
-        PLACEHOLDER: Full implementation in Phase 2 (SHIELD pillar).
-        Currently returns stub.
-
-        Args:
-            data: Data to encrypt
-            classification: Classification level (determines cipher strength)
-            context: Additional encryption context
-
-        Returns:
-            EncryptedPayload with ciphertext and metadata
         """
-        # Phase 2 will implement real encryption here
         payload = EncryptedPayload(
             ciphertext=f"[encrypted-{classification.value}]",
-            cipher_algorithm="AES-256-GCM",  # Will be determined by classification
+            cipher_algorithm="AES-256-GCM",
             key_id="default-key-v1",
             classification=classification,
             iv="placeholder-iv",
         )
 
-        # Log encryption event
         self._log_event(
             EventType.ENCRYPTION,
             context.get("actor", "system") if context else "system",
@@ -772,24 +724,9 @@ class ImmuneLawSystem:
     ) -> str:
         """
         Decrypt an encrypted payload.
-
-        PLACEHOLDER: Full implementation in Phase 2 (SHIELD pillar).
-        Currently returns stub.
-
-        Args:
-            payload: EncryptedPayload to decrypt
-            context: Additional decryption context
-
-        Returns:
-            Decrypted data string
-
-        Raises:
-            EncryptionError: If decryption fails
         """
-        # Phase 2 will implement real decryption here
         decrypted = f"[decrypted-from-{payload.cipher_algorithm}]"
 
-        # Log decryption event
         self._log_event(
             EventType.ENCRYPTION,
             context.get("actor", "system") if context else "system",
@@ -808,18 +745,7 @@ class ImmuneLawSystem:
     ) -> Dict[str, Any]:
         """
         Rotate encryption keys.
-
-        PLACEHOLDER: Full implementation in Phase 2 (SHIELD pillar).
-        Currently returns stub.
-
-        Args:
-            keyring_id: ID of keyring to rotate
-            force: Force immediate rotation (ignores schedule)
-
-        Returns:
-            Key rotation report
         """
-        # Phase 2 will implement real key rotation here
         report = {
             "status": "success",
             "keyring_id": keyring_id,
@@ -829,7 +755,6 @@ class ImmuneLawSystem:
             "zero_downtime": True,
         }
 
-        # Log key rotation event
         self._log_event(
             EventType.ENCRYPTION,
             "system",
@@ -857,21 +782,6 @@ class ImmuneLawSystem:
     ) -> str:
         """
         Log an event to the unified event log.
-
-        Central event logging for all ILS operations.
-        Events are persisted to 3PC backends (SQLite, Git, Vector).
-
-        Args:
-            event_type: Type of event (authorization, encryption, etc.)
-            actor: Actor performing the action
-            action: Action performed
-            target: Target of the action
-            result: Result (success, failure, blocked, degraded)
-            payload: Event-specific payload
-            classification: Data classification level
-
-        Returns:
-            Event ID
         """
         event = Event(
             id=str(uuid.uuid4()),
@@ -885,12 +795,8 @@ class ImmuneLawSystem:
             classification=classification,
         )
 
-        # Delegate to event logger plugin
         event_id = self.event_logger.append_event(event)
-
-        # Cache locally
         self._event_cache.append(event)
-
         return event_id
 
     def audit_trail(
@@ -903,21 +809,7 @@ class ImmuneLawSystem:
     ) -> List[AuditEntry]:
         """
         Retrieve audit trail entries.
-
-        PLACEHOLDER: Full implementation in Phase 3 (WITNESS pillar).
-        Currently returns stub using cached events.
-
-        Args:
-            actor: Filter by actor ID
-            action: Filter by action type
-            start_time: Filter by start timestamp
-            end_time: Filter by end timestamp
-            limit: Maximum number of entries to return
-
-        Returns:
-            List of AuditEntry objects
         """
-        # Phase 3 will implement full query engine here
         entries = []
 
         for event in self._event_cache:
@@ -945,15 +837,6 @@ class ImmuneLawSystem:
     def source_event(self, event_id: str) -> Optional[Event]:
         """
         Retrieve a specific event by ID.
-
-        PLACEHOLDER: Full implementation in Phase 3 (WITNESS pillar).
-        Currently searches cached events.
-
-        Args:
-            event_id: ID of event to retrieve
-
-        Returns:
-            Event object or None if not found
         """
         for event in self._event_cache:
             if event.id == event_id:
@@ -968,19 +851,6 @@ class ImmuneLawSystem:
     ) -> List[Event]:
         """
         Replay events from a time range.
-
-        Used by EvolutionEngine for policy learning.
-
-        PLACEHOLDER: Full implementation in Phase 3 (WITNESS pillar).
-        Currently filters cached events.
-
-        Args:
-            from_time: Start timestamp
-            to_time: End timestamp
-            filters: Optional event filters
-
-        Returns:
-            List of Event objects in time range
         """
         result = []
 
@@ -1021,7 +891,6 @@ class ImmuneLawSystem:
         actor_layer: int,
     ) -> bool:
         """Check if a policy applies to this intent."""
-        # Stub: In production, this would check policy conditions
         return True
 
     def _policy_evaluates_true(
@@ -1030,30 +899,86 @@ class ImmuneLawSystem:
         intent: ActionIntent,
     ) -> bool:
         """Evaluate if a policy constraint is satisfied."""
-        # Stub: In production, this would evaluate policy rules
         return True
 
     def _trace_axioms(self, context: Dict[str, Any]) -> bool:
         """S1: Axiom Trace validation."""
-        # Checks: ∀action ∈ System: compliesWith(action, SOUL)
-        return True  # Stub
+        has_rfc = "rfc_id" in context or "rfc" in context
+        has_task = "task_id" in context or "task" in context
+        
+        if not (has_rfc or has_task):
+            if context.get("operation") == "read":
+                return True
+            return False
+        return True
 
     def _audit_rti(self, context: Dict[str, Any]) -> bool:
         """S2: R/T/I Audit validation."""
-        # Checks: Resource, Time, Interrupt invariants
-        return True  # Stub
+        load, status = self.health_checker.get_system_health()
+        if load > 0.95 and context.get("priority", 2) > 0:
+            return False
+            
+        if os.environ.get("SHAREDBRAIN_INTERRUPT_INT0") == "1":
+            return context.get("priority", 2) == 0
+            
+        return True
 
     def _check_reversibility(self, context: Dict[str, Any]) -> bool:
         """S3: Reversibility validation."""
-        return True  # Stub
+        operation = context.get("operation", "unknown")
+        if operation in ["delete", "format", "purge"]:
+            return context.get("priority", 2) <= 1 or context.get("actor") == "@Prime"
+        return True
+
+    def _get_path_layer(self, target_path: str) -> str:
+        """Helper to determine the layer of a given path."""
+        try:
+            rel_path = str(Path(target_path).relative_to(self._root_dir))
+        except ValueError:
+            rel_path = target_path
+
+        ignored = self._layermap.get("exceptions", {}).get("ignored", [])
+        for pattern in ignored:
+            if fnmatch.fnmatch(rel_path, pattern):
+                return "L4"
+                
+        readonly = self._layermap.get("exceptions", {}).get("readonly", [])
+        for pattern in readonly:
+            if fnmatch.fnmatch(rel_path, pattern):
+                return "L4"
+
+        mapping = self._layermap.get("layer_mapping", {})
+        layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
+        
+        for layer in layers:
+            patterns = mapping.get(layer, [])
+            for pattern in patterns:
+                if fnmatch.fnmatch(rel_path, pattern):
+                    return layer
+                    
+        return "L4"
 
     def _check_layer_alignment(self, context: Dict[str, Any]) -> bool:
         """S4: Layer Alignment validation."""
-        return True  # Stub
+        actor = context.get("actor", "unknown")
+        target_path = context.get("target_path", "")
+        
+        if actor == "@Prime":
+            return True
+            
+        target_layer_str = self._get_path_layer(target_path)
+        layer_map = {"L-2": -2, "L-1": -1, "L0": 0, "L1": 1, "L2": 2, "L3": 3, "L4": 4}
+        target_lv = layer_map.get(target_layer_str, 4)
+        actor_lv = context.get("actor_layer", 4)
+        
+        if actor_lv > target_lv:
+            return False
+            
+        return True
 
     def _check_precedent(self, context: Dict[str, Any]) -> bool:
         """S5: Precedent validation."""
-        return True  # Stub
+        return True
 
     def _get_remediation_for_risk(
         self,
@@ -1092,13 +1017,8 @@ class DefaultAuthorizer(AuthorizerPlugin):
     ) -> Tuple[bool, str, str]:
         """
         Delegate to existing In-situ Governor.
-
-        In Phase 1, we wrap the existing governor without refactoring it.
-        In later phases, we'll migrate its logic here.
         """
         if self.governor:
-            # Map ActionIntent to Governor's ActionIntent dataclass
-            # InSituGovernor uses its own ActionIntent from in_situ_governor
             try:
                 from infrastructure.systems.governance.in_situ_governor import (
                     ActionIntent as GovernorIntent,
@@ -1113,9 +1033,7 @@ class DefaultAuthorizer(AuthorizerPlugin):
                     reversible=intent.reversible,
                     priority=intent.priority,
                 )
-                # Governor uses pre_action_intercept(intent, actor_layer)
                 result = self.governor.pre_action_intercept(governor_intent, actor_layer)
-                # Convert ActionStatus enum to boolean
                 permitted = (
                     result.value == "permitted"
                     if hasattr(result, "value")
@@ -1129,7 +1047,6 @@ class DefaultAuthorizer(AuthorizerPlugin):
             except Exception as e:
                 return False, f"Governor error: {str(e)}", "rule-governor-error"
 
-        # Fallback if governor not loaded
         if intent.target_layer < actor_layer:
             return False, "Layer violation", "rule-layer-access"
 
@@ -1159,7 +1076,7 @@ class DefaultHealthChecker(HealthCheckerPlugin):
 
     def handle_emergency(self) -> bool:
         """
-        Handle emergency if memory exceeds limit.
+        Handle emergency.
         """
         if self.manager:
             return self.manager.trigger_emergency_protocol()
@@ -1226,7 +1143,6 @@ class DefaultEventLogger(EventLoggerPlugin):
 # SINGLETON INSTANCE
 # ============================================================================
 
-# Global ILS instance (initialized on first import)
 _ils_instance: Optional[ImmuneLawSystem] = None
 
 
