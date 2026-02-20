@@ -4,13 +4,15 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
 Authority: 04-governance/INDEX.md
-Created: "2026-02-18"
-Updated: "2026-02-18"
+Created: '2026-02-18'
+Updated: '2026-02-18'
 ID: '@Architect'
 Archetype: Systems-Thinker
 Level: SENIOR
 Layer: L-2
-Can_Access: ["00-origin", "08-infrastructure/02-systems/matrix"]
+Can_Access:
+- 00-origin
+- 08-infrastructure/02-systems/matrix
 ---
 
 # 🏗️ Worker: @Architect

@@ -1,3 +1,13 @@
+---
+Type: Documentation
+Status: DRAFT
+Version: 1.0
+Created: 2026-02-20
+Layer: L3
+Owner: TBD
+---
+
+
 # LCI Validation Report: mass-ingestion-20260218
 
 **Date**: 2026-02-19  

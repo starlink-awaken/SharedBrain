@@ -1,9 +1,12 @@
 ---
 Type: Knowledge
 Status: DRAFT
-Owner: @Worker-Antigravity
+Owner: '@Worker-Antigravity'
 Created: 2026-02-17
+Version: 1.0
+Layer: L3
 ---
+
 
 # 🏛️ The Council (Multi-Agent Debate System)
 

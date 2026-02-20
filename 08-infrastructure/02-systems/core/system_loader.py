@@ -20,8 +20,49 @@ Features:
 
 import importlib
 import logging
+import sys
+import os
 from pathlib import Path
 from typing import Any, Optional, List
+
+
+# 🎯 Path Resolution Strategy: Find SharedBrain Root
+def _resolve_system_root() -> Path:
+    """Find the SharedBrain root directory robustly."""
+    current = Path(__file__).resolve()
+    # Ensure we go high enough to reach the real workspace root
+    # Search for the directory that contains both '00-origin' and '08-infrastructure'
+    for parent in current.parents:
+        if (parent / "00-origin").exists() and (parent / "08-infrastructure").exists():
+            return parent
+    return current.parents[3]
+
+
+SYSTEM_ROOT = _resolve_system_root()
+
+
+# 🎯 Auto-Pathing: Ensure core system directories are in sys.path
+_CORE_PATHS = [
+    SYSTEM_ROOT,
+    SYSTEM_ROOT / "04-governance" / "02-standards",
+    SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "core",
+    SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "governance",
+    SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "pao",
+    SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "memory",
+    SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "matrix",
+    SYSTEM_ROOT / "08-infrastructure" / "04-operators" / "os_proxy",
+]
+
+# 🎯 Force absolute imports for critical operators
+os_proxy_path = str(SYSTEM_ROOT / "08-infrastructure" / "04-operators" / "os_proxy")
+if os_proxy_path not in sys.path:
+    sys.path.insert(0, os_proxy_path)
+
+for p in _CORE_PATHS:
+    if p.exists():
+        path_str = str(p)
+        if path_str not in sys.path:
+            sys.path.insert(0, path_str)
 
 from exceptions import ModuleLoadError
 
@@ -38,10 +79,10 @@ class SystemLoaderError(Exception):
 
 
 class _StubHealthManager:
-    """健康管理器 Fallback 实现。
+    """健康管理器 Fallback 实现 - P0-4 Fix: Real security checks.
 
     当真实的 SystemHealthManager 无法加载时使用。
-    提供基本的接口兼容性，确保系统不崩溃。
+    提供真实的健康检查，而不是无条件返回 ok。
     """
 
     def __init__(self) -> None:
@@ -49,12 +90,61 @@ class _StubHealthManager:
         self.archive_dir = None
 
     def evaluate_system_health(self) -> dict:
-        """评估系统健康状态。
+        """评估系统健康状态 - 真实检查实现。
+
+        检查数据库大小和待处理事件比率，返回真实的健康状态。
 
         Returns:
             包含 status, load 和 fallback 标志的字典
         """
-        return {"status": "ok", "load": 0.5, "fallback": True}
+        import os
+        import sqlite3
+
+        db_path = self.db_path
+        if not db_path or not os.path.exists(db_path):
+            return {"status": "unknown", "load": 0.5, "fallback": True}
+
+        try:
+            size_ratio = 0.0
+            pending_ratio = 0.0
+
+            # Check database size
+            try:
+                db_size = os.path.getsize(db_path)
+                size_ratio = min(1.0, db_size / (100 * 1024 * 1024))  # 100MB threshold
+            except OSError:
+                size_ratio = 0.5
+
+            # Check pending event ratio
+            try:
+                with sqlite3.connect(db_path) as conn:
+                    cursor = conn.execute("SELECT COUNT(*) FROM events")
+                    total = int(cursor.fetchone()[0] or 0)
+
+                    if total > 0:
+                        cursor = conn.execute(
+                            "SELECT COUNT(*) FROM events WHERE status IN ('pending', 'frozen')"
+                        )
+                        pending = int(cursor.fetchone()[0] or 0)
+                        pending_ratio = pending / total
+            except sqlite3.Error:
+                pending_ratio = 0.0
+
+            load = min(1.0, size_ratio * 0.55 + pending_ratio * 0.45)
+
+            # Determine status based on load thresholds
+            if load >= 0.95:
+                status = "critical"
+            elif load >= 0.90:
+                status = "degraded"
+            elif load >= 0.70:
+                status = "warning"
+            else:
+                status = "healthy"
+
+            return {"status": status, "load": round(load, 3), "fallback": True}
+        except Exception as e:
+            return {"status": "error", "load": 0.5, "fallback": True}
 
     def get_degradation_level(self, load: float) -> int:
         """根据负载计算降级等级。
@@ -79,24 +169,58 @@ class _StubHealthManager:
 
 
 class _StubInterruptManager:
-    """中断管理器 Fallback 实现。
+    """中断管理器 Fallback 实现 - P0-4 Fix: Real preemption checks.
 
     当真实的 InterruptManager 无法加载时使用。
+    执行真实的中断队列检查。
     """
 
     def __init__(self, queue_path: Optional[str] = None) -> None:
         self.queue_path = queue_path
 
-    def check_for_preemption(self, level: int) -> None:
-        """检查是否有中断抢占（stub 实现）。
+    def check_for_preemption(self, level: int):
+        """检查是否有中断抢占 - 真实实现。
 
         Args:
             level: 中断级别
 
         Returns:
-            总是返回 None
+            抢占中断信息或 None
         """
-        return None
+        import os
+        import json
+
+        if not self.queue_path or not os.path.exists(self.queue_path):
+            return None
+
+        try:
+            with open(self.queue_path, "r", encoding="utf-8") as f:
+                queue = json.load(f)
+
+            pending = [i for i in queue if i.get("status") == "pending"]
+            if not pending:
+                return None
+
+            # Find highest priority pending interrupt
+            highest = min(pending, key=lambda x: x.get("level", 3))
+            if highest.get("level", 3) < level:
+                return highest
+            return None
+        except Exception:
+            return None
+
+
+class _NoopConsensus:
+    """ConsensusEngine Fallback 实现 - RFC-010."""
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def initiate_vote(self, *args, **kwargs):
+        logger.warning("[Consensus Stub] initiate_vote skipped")
+
+    def get_status(self, *args, **kwargs):
+        return "STUB"
 
 
 class SystemLoader:
@@ -131,35 +255,17 @@ class SystemLoader:
         cls,
         candidates: List[str],
         symbol: str,
-        fallback: Optional[Any] = None,
+        fallback: Any = None,
         required: bool = False,
     ) -> Any:
         """
-        从一组候选模块中加载符号。
-
-        按顺序尝试候选模块，直到找到符号或全部失败。
-
-        Args:
-            candidates: 要尝试的模块名列表（按顺序）
-            symbol: 要加载的类/函数名
-            fallback: 如果找不到模块时使用的 fallback 对象
-            required: 如果为 True，找不到时会抛出异常
-
-        Returns:
-            加载的符号或 fallback 对象
-
-        Raises:
-            SystemLoaderError: 当 required=True 且找不到符号时
-
-        Example:
-            >>> # 尝试多个模块名称
-            >>> EventLog = SystemLoader.load(
-            ...     candidates=["event_log", "event-log", "eventlog"],
-            ...     symbol="EventLogManager",
-            ...     required=True
-            ... )
+        Dynamically load a symbol from a list of candidate module names.
         """
-        cache_key = f"{candidates[0]}:{symbol}"
+        import importlib
+
+        importlib.invalidate_caches()  # Ensure new paths are recognized
+
+        cache_key = f"{','.join(candidates)}::{symbol}"
         if cache_key in cls._cache:
             return cls._cache[cache_key]
 
@@ -281,6 +387,38 @@ class ModuleLoaders:
             fallback=_StubHealthManager,
             required=False,
         )
+
+    @classmethod
+    def load_health_radar(cls):
+        """Load SystemHealthRadar - Observability module."""
+        return SystemLoader.load(
+            candidates=["system_health_radar", "system-health-radar"],
+            symbol="SystemHealthRadar",
+            required=False,
+        )
+
+    @classmethod
+    def load_consensus_engine(cls):
+        """Load ConsensusEngine with fallback."""
+        return SystemLoader.load(
+            candidates=["consensus_engine", "consensus-engine"],
+            symbol="ConsensusEngine",
+            fallback=_NoopConsensus,
+            required=False,
+        )
+
+    @classmethod
+    def load_proxy_trap(cls):
+        """Load and activate ProxyTrap."""
+        trap_class = SystemLoader.load(
+            candidates=["proxy_trap", "proxy-trap"], symbol="ProxyTrap", required=False
+        )
+        if trap_class:
+            # We also need the controller instance if available
+            module = importlib.import_module(trap_class.__module__)
+            controller = getattr(module, "trap_controller", None)
+            return trap_class, controller
+        return None, None
 
 
 if __name__ == "__main__":

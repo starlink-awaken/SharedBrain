@@ -3,7 +3,10 @@ Type: Knowledge
 Status: DRAFT
 Owner: '@Worker-Antigravity'
 Created: 2026-02-17
+Version: 1.0
+Layer: L3
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

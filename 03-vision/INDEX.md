@@ -4,7 +4,9 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
 Created: 2026-02-18
+Layer: L1
 ---
+
 
 # 🕸️ 03-vision — Index
 

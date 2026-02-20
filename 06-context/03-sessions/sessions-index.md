@@ -1,7 +1,7 @@
 ---
 Type: Index
 Layer: L3
-Authority: AGENTS.md § 05 (Actors Layer), SOUL.md § 4.2 (Operational Protocols)
+Authority: "AGENTS.md \xA7 05 (Actors Layer), SOUL.md \xA7 4.2 (Operational Protocols)"
 Version: 1.0
 Created: 2026-02-19
 Last-Updated: 2026-02-19

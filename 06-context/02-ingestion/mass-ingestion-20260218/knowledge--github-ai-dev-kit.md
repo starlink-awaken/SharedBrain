@@ -1,12 +1,19 @@
 ---
-owner: "@Worker-Antigravity"
-status: "DRAFT"
-created: "2026-02-19"
-integration_target: "SharedBrain Sensor/Actuator Network"
-genomic_role: "BRIDGE"
-repository: "databricks-solutions/ai-dev-kit"
-version: "main"
+owner: '@Worker-Antigravity'
+status: DRAFT
+created: '2026-02-19'
+integration_target: SharedBrain Sensor/Actuator Network
+genomic_role: BRIDGE
+repository: databricks-solutions/ai-dev-kit
+version: main
+Status: DRAFT
+Version: 1.0
+Owner: TBD
+Created: 2026-02-20
+Layer: L3
+Type: Documentation
 ---
+
 
 # ai-dev-kit: Databricks Development Bridge
 
