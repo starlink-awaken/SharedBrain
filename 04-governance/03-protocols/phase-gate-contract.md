@@ -93,6 +93,15 @@ This contract governs gate definitions (G0-G4), approval workflows, evidence col
 ### Gate State Machine
 `pending -> evaluating -> passed -> failed -> waived`
 
+| From State | To State | Trigger | Condition |
+| --- | --- | --- | --- |
+| pending | evaluating | gate_evaluate | Gate evaluation is triggered and prerequisite artifacts are present. |
+| evaluating | passed | evidence_check | All evidence thresholds are met. |
+| evaluating | failed | evidence_check | Any evidence threshold is not met. |
+| pending | waived | board_waiver | Board approves waiver with explicit justification. |
+| failed | evaluating | re_evaluate | Fix is applied and re-evaluation is requested. |
+| failed | waived | board_waiver | Board approves waiver despite prior failure, with justification. |
+
 The state model follows Control Plane definitions, with `passed`, `failed`, and `waived` treated as terminal outcomes.
 
 ### Self-Review Protocol

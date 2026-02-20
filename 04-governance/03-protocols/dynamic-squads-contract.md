@@ -116,17 +116,18 @@ squad:
 - Dynamic Squads 在 Gate 评估中提供 machine-verifiable 证据，不接受口头声明。
 - G2 (Runtime Ready):
 
-| G2 Evidence | Metric | Operator | Threshold | Source | Owner | TTL |
-|---|---|---|---|---|---|---|
-| test_coverage | test_coverage.value | >= | 0.80 | ci_test_report_parser | worker | 3600s |
-| dependency_check | dependency_check.pass | >= | 0.95 | dependency_lock_audit | architect | 3600s |
+| G2 Evidence | Metric | Type | Operator | Threshold | Source | Owner | TTL |
+|---|---|---|---|---|---|---|---|
+| test_coverage | test_coverage.value | float (0.0-1.0) | >= | 0.80 | ci_test_report_parser | worker | 3600s |
+| dependency_check | dependency_check.pass | float (0.0-1.0, pass score) | >= | 0.95 | dependency_lock_audit | architect | 3600s |
 
 - G3 (Cross-Layer Ready):
 
-| G3 Evidence | Metric | Operator | Threshold | Source | Owner | TTL |
-|---|---|---|---|---|---|---|
-| layer_matrix_coverage | layer_matrix_coverage.value | == | 1.00 | ten_layer_mapping_validation | architect | 3600s |
-| integration_check | integration_check.pass | >= | 0.95 | cross_layer_integration_test | squad_lead | 3600s |
+| G3 Evidence | Metric | Type | Operator | Threshold | Source | Owner | TTL |
+|---|---|---|---|---|---|---|---|
+| layer_matrix_coverage | layer_matrix_coverage.value | float (0.0-1.0) | == | 1.00 | ten_layer_mapping_validation | architect | 3600s |
+| integration_check | integration_check.pass | float (0.0-1.0, pass score) | >= | 0.95 | cross_layer_integration_test | squad_lead | 3600s |
+- Metric suffix `.pass` in these evidence tables is a numeric pass score in the range `0.0-1.0`, not a boolean flag.
 - Gate 失败默认闭锁（fail-closed），仅可按 Control Plane waiver 规则经 Board 批准例外。
 
 ## KPI Metrics
