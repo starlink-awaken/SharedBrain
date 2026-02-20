@@ -5,10 +5,14 @@ import json
 import sys
 import hashlib
 import re
+import logging
 from typing import Dict, Any, List
 from datetime import datetime
 from pathlib import Path
 from event_log import EventLogManager
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 SEC_PATH = Path(__file__).parent.parent.resolve() / "security"
 sys.path.append(str(SEC_PATH))
@@ -110,8 +114,18 @@ class HybridMemoryProcessor:
                 return False
 
             # Check for suspicious type/source mismatches
-            valid_sources = ["system", "agent", "external", "user", "governance", "memory", "perception"]
-            if source.lower() not in valid_sources and not any(s in source.lower() for s in valid_sources):
+            valid_sources = [
+                "system",
+                "agent",
+                "external",
+                "user",
+                "governance",
+                "memory",
+                "perception",
+            ]
+            if source.lower() not in valid_sources and not any(
+                s in source.lower() for s in valid_sources
+            ):
                 # Allow unknown sources but log warning
                 logger.info(f"Unknown source type: {source}")
 
@@ -176,7 +190,13 @@ class HybridMemoryProcessor:
 
             # If consensus already reached, verify it
             if consensus_status:
-                valid_statuses = ["PENDING", "APPROVED", "REJECTED", "CONSENSUS_REACHED", "CONSENSUS_FAILED"]
+                valid_statuses = [
+                    "PENDING",
+                    "APPROVED",
+                    "REJECTED",
+                    "CONSENSUS_REACHED",
+                    "CONSENSUS_FAILED",
+                ]
                 if consensus_status not in valid_statuses:
                     logger.warning(f"Invalid consensus status: {consensus_status}")
                     return False
@@ -215,7 +235,7 @@ class HybridMemoryProcessor:
         try:
             event_id = event["id"]
             # 只允许安全的字符（字母、数字、连字符、下划线），防止路径遍历和命令注入
-            safe_event_id = re.sub(r'[^a-zA-Z0-9\-_]', '', event_id)
+            safe_event_id = re.sub(r"[^a-zA-Z0-9\-_]", "", event_id)
             event_file = os.path.join(self.knowledge_base, f"{safe_event_id}.json")
 
             payload_str = json.dumps(event, indent=2, ensure_ascii=False)
@@ -242,12 +262,39 @@ class HybridMemoryProcessor:
 
     def _sync_to_vector(self, event) -> bool:
         try:
-            cmd = ["python3", "10-support/01-scripts/synapse-scan.py", "build"]
-            result = subprocess.run(cmd, check=False, capture_output=True, text=True)
+            index_path = ".brain/vector_index.json"
+            os.makedirs(".brain", exist_ok=True)
+
+            index_data = {}
+            if os.path.exists(index_path):
+                try:
+                    with open(index_path, "r", encoding="utf-8") as f:
+                        index_data = json.load(f)
+                except json.JSONDecodeError:
+                    pass
+
+            event_id = event.get("id", str(time.time()))
+            index_data[event_id] = {
+                "type": event.get("type", "unknown"),
+                "timestamp": event.get("timestamp", time.time()),
+                "payload_summary": str(event.get("payload", ""))[:200],
+            }
+
+            with open(index_path, "w", encoding="utf-8") as f:
+                json.dump(index_data, f, indent=2, ensure_ascii=False)
+
+            cmd = [
+                "python3",
+                "10-support/01-scripts/synapse-scan.py",
+                "--json",
+                ".brain/graph.json",
+            ]
+            subprocess.run(cmd, check=False, capture_output=True, text=True)
             return os.path.exists(".brain/graph.json")
         except Exception as e:
             print(f"[VectorSync] Error: {e}")
             return False
+
 
 if __name__ == "__main__":
     mgr = EventLogManager()

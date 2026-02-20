@@ -115,6 +115,7 @@ class SharedBrainInterface:
 
     def visualize(self) -> str:
         output_path = str(ROOT_DIR / "09-output/visuals/matrix_graph.mmd")
+        self._run_script("synapse-scan.py", ["--graph", output_path])
         return f"Visualization generated at: {output_path}"
 
     def health(self) -> str:
