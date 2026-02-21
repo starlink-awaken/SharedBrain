@@ -168,3 +168,97 @@ class TestECUEarning:
         assert earned == 7, f"Expected 7, got {earned}"
         result = ecu_manager.record_earn("sprint-0", "agent-c", "earn-003", earned * 1000)
         assert result is not None
+
+
+# ============================================================================
+# Helper Functions: Spending & Recovery
+# ============================================================================
+
+
+def compute_spend_amount(operation: str) -> int:
+    """Compute spend amount in milli-ECU from catalog.
+
+    Args:
+        operation: Operation key from SPEND_CATALOG (e.g., "tool_simple")
+
+    Returns:
+        Amount in milli-ECU
+    """
+    return SPEND_CATALOG[operation]
+
+
+def compute_clawback(spend_amount_milli: int, clawback_rate: float) -> int:
+    """Compute clawback (recovery) amount in milli-ECU.
+
+    Args:
+        spend_amount_milli: Original spend amount in milli-ECU
+        clawback_rate: Recovery rate (0.8 for fail, 1.0 for abandon)
+
+    Returns:
+        Clawback amount in milli-ECU (using floor)
+    """
+    return math.floor(spend_amount_milli * clawback_rate)
+
+
+# ============================================================================
+# Test Class: ECU Spending Scenarios (ECU-SPEND-001/002)
+# ============================================================================
+
+
+class TestECUSpending:
+    """Validate Operation Catalog mapping for spending."""
+
+    def test_spend_001_simple_tool_operation(self, ecu_manager):
+        """ECU-SPEND-001: Simple tool operation → 1 ECU from catalog."""
+        amount_milli = compute_spend_amount("tool_simple")
+        assert amount_milli == 1000, f"Expected 1000 milli-ECU, got {amount_milli}"
+        result = ecu_manager.record_spend("sprint-0", "agent-a", "spend-001", amount_milli)
+        assert result is not None
+        assert result["type"] == "SPEND"
+        assert result["amount"] == 1000
+
+    def test_spend_002_complex_operation_catalog(self, ecu_manager):
+        """ECU-SPEND-002: Multiple operations from catalog mapping."""
+        ops = ["agent_instantiation", "tool_complex", "file_create"]
+        total_milli = sum(compute_spend_amount(op) for op in ops)
+        assert total_milli == 10000, f"Expected 10000 milli-ECU, got {total_milli}"
+        for i, op in enumerate(ops):
+            result = ecu_manager.record_spend(
+                "sprint-0", "agent-b", f"spend-002-{i}", compute_spend_amount(op)
+            )
+            assert result is not None
+        total_spend = ecu_manager.get_total_spend("sprint-0")
+        assert total_spend == 10000, f"Expected 10000, got {total_spend}"
+
+
+# ============================================================================
+# Test Class: ECU Recovery Scenarios (ECU-REC-001/002)
+# ============================================================================
+
+
+class TestECURecovery:
+    """Validate clawback rates: 80% on fail, 100% on abandon."""
+
+    def test_rec_001_clawback_80_percent_on_fail(self, ecu_manager):
+        """ECU-REC-001: Task fail → 80% clawback of spent ECU."""
+        spend_amount = compute_spend_amount("review")
+        ecu_manager.record_spend("sprint-0", "agent-c", "rec-001-spend", spend_amount)
+        clawback_rate = 0.8
+        clawback_amount = compute_clawback(spend_amount, clawback_rate)
+        assert clawback_amount == 8000, f"Expected 8000 milli-ECU clawback, got {clawback_amount}"
+        result = ecu_manager.record_earn("sprint-0", "agent-c", "rec-001-clawback", clawback_amount)
+        assert result is not None
+        assert result["type"] == "EARN"
+        assert result["amount"] == 8000
+
+    def test_rec_002_clawback_100_percent_on_abandon(self, ecu_manager):
+        """ECU-REC-002: Task abandon → 100% clawback of spent ECU."""
+        spend_amount = compute_spend_amount("sprint_planning")
+        ecu_manager.record_spend("sprint-0", "agent-d", "rec-002-spend", spend_amount)
+        clawback_rate = 1.0
+        clawback_amount = compute_clawback(spend_amount, clawback_rate)
+        assert clawback_amount == 15000, f"Expected 15000 milli-ECU clawback, got {clawback_amount}"
+        result = ecu_manager.record_earn("sprint-0", "agent-d", "rec-002-clawback", clawback_amount)
+        assert result is not None
+        assert result["type"] == "EARN"
+        assert result["amount"] == 15000
