@@ -1187,3 +1187,330 @@ class TestSODCrossCuttingInvariants:
         # Different special char IDs = allowed
         result = enforce_sod("agent@org.com", "agent@org.net")
         assert result["allowed"] is True
+
+
+# ============================================================================
+# Timeout Control Constants (re-exported from Auto-Approval)
+# ============================================================================
+
+# Re-export timeout constants for clarity
+TIMEOUT_ELEVATED_HOURS = ELEVATED_TIMEOUT_HOURS  # 48
+TIMEOUT_STRATEGIC_HOURS = STRATEGIC_TIMEOUT_HOURS  # 72
+TIMEOUT_EMERGENCY_HOURS = EMERGENCY_RETRO_HOURS  # 24
+
+# Timeout actions
+TIMEOUT_ACTION_AUTO_REJECT = "auto_reject"
+TIMEOUT_ACTION_PENDING = "pending"
+TIMEOUT_ACTION_APPROVED = "approved"
+
+
+# ============================================================================
+# Helper Functions: Timeout Control
+# ============================================================================
+
+
+def check_timeout(proposal_created_at: str, current_time: str, timeout_hours: int) -> bool:
+    """Check if proposal has timed out.
+
+    Args:
+        proposal_created_at: ISO 8601 timestamp when proposal was created
+        current_time: ISO 8601 timestamp of current time
+        timeout_hours: Maximum hours before timeout
+
+    Returns:
+        True if timeout has occurred (should auto-reject)
+    """
+    from datetime import datetime
+
+    created = datetime.fromisoformat(proposal_created_at.replace("Z", "+00:00"))
+    now = datetime.fromisoformat(current_time.replace("Z", "+00:00"))
+
+    elapsed_hours = (now - created).total_seconds() / 3600
+    return elapsed_hours >= timeout_hours
+
+
+def process_timeout(proposal_class: str, created_at: str, current_time: str) -> dict:
+    """Process timeout for a proposal based on its class.
+
+    Args:
+        proposal_class: One of "elevated", "strategic", "emergency"
+        created_at: ISO 8601 timestamp when proposal was created
+        current_time: ISO 8601 timestamp of current time
+
+    Returns:
+        dict with:
+        - action: "auto_reject", "pending", or "approved"
+        - timed_out: bool (True if timeout triggered)
+        - timeout_hours: int (the applicable timeout)
+    """
+    timeout_map = {
+        "elevated": TIMEOUT_ELEVATED_HOURS,
+        "strategic": TIMEOUT_STRATEGIC_HOURS,
+        "emergency": TIMEOUT_EMERGENCY_HOURS,
+    }
+
+    timeout_hours = timeout_map.get(proposal_class)
+    if timeout_hours is None:
+        return {
+            "action": TIMEOUT_ACTION_PENDING,
+            "timed_out": False,
+            "timeout_hours": None,
+        }
+
+    is_timed_out = check_timeout(created_at, current_time, timeout_hours)
+
+    if is_timed_out:
+        return {
+            "action": TIMEOUT_ACTION_AUTO_REJECT,
+            "timed_out": True,
+            "timeout_hours": timeout_hours,
+        }
+
+    return {
+        "action": TIMEOUT_ACTION_PENDING,
+        "timed_out": False,
+        "timeout_hours": timeout_hours,
+    }
+
+
+# ============================================================================
+# Test Class: TIMEOUT-001 (48h Elevated Timeout → Auto-Reject)
+# ============================================================================
+
+
+class TestTimeout001Elevated:
+    """TIMEOUT-001: Elevated proposals (48h timeout) → auto-reject after timeout."""
+
+    def test_timeout_001_within_timeout(self):
+        """TIMEOUT-001: Elevated proposal within 48h → pending (not rejected)."""
+        from freezegun import freeze_time
+
+        with freeze_time("2026-02-21T10:00:00Z"):
+            created_at = "2026-02-21T10:00:00Z"
+            current_time = "2026-02-23T09:00:00Z"  # 47 hours later
+
+            result = process_timeout("elevated", created_at, current_time)
+
+            assert result["action"] == TIMEOUT_ACTION_PENDING
+            assert result["timed_out"] is False
+            assert result["timeout_hours"] == TIMEOUT_ELEVATED_HOURS
+
+    def test_timeout_001_exact_boundary(self):
+        """TIMEOUT-001: Elevated proposal at exactly 48h → auto-reject."""
+        from freezegun import freeze_time
+
+        with freeze_time("2026-02-21T10:00:00Z"):
+            created_at = "2026-02-21T10:00:00Z"
+            current_time = "2026-02-23T10:00:00Z"  # Exactly 48 hours
+
+            result = process_timeout("elevated", created_at, current_time)
+
+            assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT
+            assert result["timed_out"] is True
+            assert result["timeout_hours"] == TIMEOUT_ELEVATED_HOURS
+
+    def test_timeout_001_past_timeout(self):
+        """TIMEOUT-001: Elevated proposal past 48h → auto-reject."""
+        from freezegun import freeze_time
+
+        with freeze_time("2026-02-21T10:00:00Z"):
+            created_at = "2026-02-21T10:00:00Z"
+            current_time = "2026-02-23T15:00:00Z"  # 53 hours later
+
+            result = process_timeout("elevated", created_at, current_time)
+
+            assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT
+            assert result["timed_out"] is True
+
+    def test_timeout_001_freezegun_simulation(self):
+        """TIMEOUT-001: Use freezegun to simulate real time passage."""
+        from freezegun import freeze_time
+
+        created_at = "2026-02-21T00:00:00Z"
+
+        with freeze_time("2026-02-21T00:00:00Z"):
+            result = process_timeout("elevated", created_at, "2026-02-21T00:00:00Z")
+            assert result["timed_out"] is False
+
+        with freeze_time("2026-02-23T00:00:00Z"):
+            result = process_timeout("elevated", created_at, "2026-02-23T00:00:00Z")
+            assert result["timed_out"] is True
+            assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT
+
+
+# ============================================================================
+# Test Class: TIMEOUT-002 (72h Strategic Timeout → Auto-Reject)
+# ============================================================================
+
+
+class TestTimeout002Strategic:
+    """TIMEOUT-002: Strategic proposals (72h timeout) → auto-reject after timeout."""
+
+    def test_timeout_002_within_timeout(self):
+        """TIMEOUT-002: Strategic proposal within 72h → pending (not rejected)."""
+        from freezegun import freeze_time
+
+        with freeze_time("2026-02-21T10:00:00Z"):
+            created_at = "2026-02-21T10:00:00Z"
+            current_time = "2026-02-24T09:00:00Z"  # 71 hours later
+
+            result = process_timeout("strategic", created_at, current_time)
+
+            assert result["action"] == TIMEOUT_ACTION_PENDING
+            assert result["timed_out"] is False
+            assert result["timeout_hours"] == TIMEOUT_STRATEGIC_HOURS
+
+    def test_timeout_002_exact_boundary(self):
+        """TIMEOUT-002: Strategic proposal at exactly 72h → auto-reject."""
+        from freezegun import freeze_time
+
+        with freeze_time("2026-02-21T10:00:00Z"):
+            created_at = "2026-02-21T10:00:00Z"
+            current_time = "2026-02-24T10:00:00Z"  # Exactly 72 hours
+
+            result = process_timeout("strategic", created_at, current_time)
+
+            assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT
+            assert result["timed_out"] is True
+            assert result["timeout_hours"] == TIMEOUT_STRATEGIC_HOURS
+
+    def test_timeout_002_past_timeout(self):
+        """TIMEOUT-002: Strategic proposal past 72h → auto-reject."""
+        from freezegun import freeze_time
+
+        with freeze_time("2026-02-21T10:00:00Z"):
+            created_at = "2026-02-21T10:00:00Z"
+            current_time = "2026-02-25T10:00:00Z"  # 96 hours later
+
+            result = process_timeout("strategic", created_at, current_time)
+
+            assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT
+            assert result["timed_out"] is True
+
+    def test_timeout_002_freezegun_simulation(self):
+        """TIMEOUT-002: Use freezegun to simulate strategic timeout."""
+        from freezegun import freeze_time
+
+        created_at = "2026-02-18T00:00:00Z"
+
+        with freeze_time("2026-02-20T22:00:00Z"):
+            result = process_timeout("strategic", created_at, "2026-02-20T22:00:00Z")
+            assert result["timed_out"] is False
+
+        with freeze_time("2026-02-21T00:00:00Z"):
+            result = process_timeout("strategic", created_at, "2026-02-21T00:00:00Z")
+            assert result["timed_out"] is True
+            assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT
+
+
+# ============================================================================
+# Test Class: TIMEOUT-003 (24h Emergency Retro Timeout → Auto-Reject)
+# ============================================================================
+
+
+class TestTimeout003Emergency:
+    """TIMEOUT-003: Emergency proposals (24h retro timeout) → auto-reject after timeout."""
+
+    def test_timeout_003_within_timeout(self):
+        """TIMEOUT-003: Emergency proposal within 24h → pending (not rejected)."""
+        from freezegun import freeze_time
+
+        with freeze_time("2026-02-21T10:00:00Z"):
+            created_at = "2026-02-21T10:00:00Z"
+            current_time = "2026-02-22T09:00:00Z"  # 23 hours later
+
+            result = process_timeout("emergency", created_at, current_time)
+
+            assert result["action"] == TIMEOUT_ACTION_PENDING
+            assert result["timed_out"] is False
+            assert result["timeout_hours"] == TIMEOUT_EMERGENCY_HOURS
+
+    def test_timeout_003_exact_boundary(self):
+        """TIMEOUT-003: Emergency proposal at exactly 24h → auto-reject."""
+        from freezegun import freeze_time
+
+        with freeze_time("2026-02-21T10:00:00Z"):
+            created_at = "2026-02-21T10:00:00Z"
+            current_time = "2026-02-22T10:00:00Z"  # Exactly 24 hours
+
+            result = process_timeout("emergency", created_at, current_time)
+
+            assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT
+            assert result["timed_out"] is True
+            assert result["timeout_hours"] == TIMEOUT_EMERGENCY_HOURS
+
+    def test_timeout_003_past_timeout(self):
+        """TIMEOUT-003: Emergency proposal past 24h → auto-reject."""
+        from freezegun import freeze_time
+
+        with freeze_time("2026-02-21T10:00:00Z"):
+            created_at = "2026-02-21T10:00:00Z"
+            current_time = "2026-02-23T10:00:00Z"  # 48 hours later
+
+            result = process_timeout("emergency", created_at, current_time)
+
+            assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT
+            assert result["timed_out"] is True
+
+    def test_timeout_003_freezegun_simulation(self):
+        """TIMEOUT-003: Use freezegun to simulate emergency retro timeout."""
+        from freezegun import freeze_time
+
+        created_at = "2026-02-21T08:00:00Z"
+
+        with freeze_time("2026-02-22T07:00:00Z"):
+            result = process_timeout("emergency", created_at, "2026-02-22T07:00:00Z")
+            assert result["timed_out"] is False
+
+        with freeze_time("2026-02-22T08:00:00Z"):
+            result = process_timeout("emergency", created_at, "2026-02-22T08:00:00Z")
+            assert result["timed_out"] is True
+            assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT
+
+
+# ============================================================================
+# Test Class: TIMEOUT Cross-Cutting Invariants
+# ============================================================================
+
+
+class TestTimeoutCrossCuttingInvariants:
+    """Cross-cutting: Timeout behavior across all proposal classes."""
+
+    def test_timeout_standard_no_timeout(self):
+        """Standard proposals have no timeout (auto-approve immediately)."""
+        # Standard class has no timeout - it auto-approves
+        created_at = "2026-02-01T00:00:00Z"
+        current_time = "2026-02-28T00:00:00Z"  # 27 days later
+
+        result = process_timeout("standard", created_at, current_time)
+
+        # Standard doesn't have a timeout, should return pending with None hours
+        assert result["timeout_hours"] is None
+        assert result["timed_out"] is False
+
+    def test_timeout_different_durations(self):
+        """Verify each class has correct timeout duration."""
+        assert TIMEOUT_EMERGENCY_HOURS == 24, "Emergency timeout should be 24h"
+        assert TIMEOUT_ELEVATED_HOURS == 48, "Elevated timeout should be 48h"
+        assert TIMEOUT_STRATEGIC_HOURS == 72, "Strategic timeout should be 72h"
+
+    def test_timeout_priority_ordering(self):
+        """Emergency has shortest timeout (most urgent), Strategic longest."""
+        assert TIMEOUT_EMERGENCY_HOURS < TIMEOUT_ELEVATED_HOURS
+        assert TIMEOUT_ELEVATED_HOURS < TIMEOUT_STRATEGIC_HOURS
+
+    def test_timeout_all_classes_reject_after_timeout(self):
+        """All non-standard classes auto-reject after their respective timeout."""
+        from freezegun import freeze_time
+
+        created_at = "2026-02-21T00:00:00Z"
+
+        # After 100 hours, all should be timed out
+        with freeze_time("2026-02-25T04:00:00Z"):  # 100 hours later
+            current_time = "2026-02-25T04:00:00Z"
+
+            for proposal_class in ("elevated", "strategic", "emergency"):
+                result = process_timeout(proposal_class, created_at, current_time)
+                assert result["action"] == TIMEOUT_ACTION_AUTO_REJECT, (
+                    f"{proposal_class} should auto-reject after timeout"
+                )
