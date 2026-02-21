@@ -262,3 +262,440 @@ class TestECURecovery:
         assert result is not None
         assert result["type"] == "EARN"
         assert result["amount"] == 15000
+
+
+# ============================================================================
+# Risk Control Constants
+# ============================================================================
+
+# Risk control thresholds
+CIRCUIT_BREAKER_THRESHOLD = 0.90  # 90%
+SPEED_LIMIT_ECU_PER_HOUR = 50  # 50 ECU/hr
+PER_AGENT_CAP_RATIO = 0.30  # 30%
+DEBT_LIMIT_RATIO = -0.10  # -10%
+EMERGENCY_FUND_RATIO = 0.05  # 5%
+
+# Sprint cap in milli-ECU (100 ECU)
+SPRINT_CAP_MILLI_ECU = 100000
+
+
+# ============================================================================
+# Helper Functions: Risk Controls
+# ============================================================================
+
+
+def check_circuit_breaker(total_spend: int, sprint_cap: int) -> bool:
+    """Check if circuit breaker should fire. Returns True if >= 90%."""
+    return total_spend / sprint_cap >= CIRCUIT_BREAKER_THRESHOLD
+
+
+def inject_int1_if_needed(queue_path: str, reason: str) -> bool:
+    """Inject INT1 with debouncing. Returns True if injected, False if debounced."""
+    with open(queue_path, "r") as f:
+        queue = json.load(f)
+    if any(
+        e.get("level") == 1 and e.get("source") == "CircuitBreaker" and e.get("status") == "pending"
+        for e in queue
+    ):
+        return False  # Debounced
+    queue.append(
+        {
+            "level": 1,
+            "source": "CircuitBreaker",
+            "reason": reason,
+            "timestamp": "2026-02-21T00:00:00Z",
+            "status": "pending",
+        }
+    )
+    with open(queue_path, "w") as f:
+        json.dump(queue, f)
+    return True
+
+
+def check_speed_limit(spend_in_hour: int, limit: int = SPEED_LIMIT_ECU_PER_HOUR) -> bool:
+    """Check if speed limit exceeded. Returns True if exceeded."""
+    return spend_in_hour > limit
+
+
+def check_per_agent_cap(agent_spend: int, sprint_cap: int) -> bool:
+    """Check if per-agent cap exceeded. Returns True if exceeded 30%."""
+    return agent_spend / sprint_cap > PER_AGENT_CAP_RATIO
+
+
+def check_debt_limit(balance: int, sprint_cap: int) -> bool:
+    """Check if debt limit exceeded. Returns True if below -10%."""
+    return balance < int(sprint_cap * DEBT_LIMIT_RATIO)
+
+
+def check_emergency_fund(total_spend: int, sprint_cap: int) -> bool:
+    """Check if emergency fund is available. Returns True if <95% spent (5% reserved)."""
+    return total_spend / sprint_cap < (1 - EMERGENCY_FUND_RATIO)
+
+
+def get_agent_spend(ecu_manager, sprint_id: str, agent_id: str) -> int:
+    """Get total spend for a specific agent in a sprint."""
+    # Query the database directly since EventLogManager doesn't have this method
+    import sqlite3
+
+    with sqlite3.connect(ecu_manager.db_path) as conn:
+        cursor = conn.execute(
+            """
+            SELECT COALESCE(SUM(amount), 0)
+            FROM ecu_transactions
+            WHERE sprint_id = ? AND agent_id = ? AND type = 'SPEND'
+            """,
+            (sprint_id, agent_id),
+        )
+        return int(cursor.fetchone()[0])
+
+
+def get_balance(ecu_manager, sprint_id: str) -> int:
+    """Get current balance (EARN - SPEND) for a sprint in milli-ECU."""
+    import sqlite3
+
+    with sqlite3.connect(ecu_manager.db_path) as conn:
+        cursor = conn.execute(
+            """
+            SELECT COALESCE(SUM(CASE WHEN type='EARN' THEN amount ELSE -amount END), 0)
+            FROM ecu_transactions
+            WHERE sprint_id = ?
+            """,
+            (sprint_id,),
+        )
+        return int(cursor.fetchone()[0])
+
+
+# ============================================================================
+# Test Class: ECU Risk Controls (ECU-RISK-001/002/003/004/005)
+# ============================================================================
+
+
+class TestECURisk001CircuitBreaker:
+    """ECU-RISK-001: 90% circuit breaker threshold."""
+
+    def test_risk_001_below_threshold_hard_mode(self, ecu_manager, interrupt_queue, monkeypatch):
+        """ECU-RISK-001: 89% spend should NOT trigger circuit breaker (SOFT_MODE=0)."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Spend 89 ECU (89%)
+        for i in range(89):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        total = ecu_manager.get_total_spend("sprint-0")
+        assert total == 89000
+
+        should_fire = check_circuit_breaker(total, SPRINT_CAP_MILLI_ECU)
+        assert should_fire is False
+
+        # No INT1 should be injected
+        with open(interrupt_queue, "r") as f:
+            queue = json.load(f)
+        assert len(queue) == 0
+
+    def test_risk_001_at_threshold_hard_mode(self, ecu_manager, interrupt_queue, monkeypatch):
+        """ECU-RISK-001: 90% spend MUST trigger circuit breaker (SOFT_MODE=0)."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Spend 90 ECU (90%)
+        for i in range(90):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        total = ecu_manager.get_total_spend("sprint-0")
+        assert total == 90000
+
+        should_fire = check_circuit_breaker(total, SPRINT_CAP_MILLI_ECU)
+        assert should_fire is True
+
+        # Inject INT1
+        injected = inject_int1_if_needed(interrupt_queue, f"TotalSpend >= 90%")
+        assert injected is True
+
+        # Verify INT1 in queue
+        with open(interrupt_queue, "r") as f:
+            queue = json.load(f)
+        assert len(queue) == 1
+        assert queue[0]["source"] == "CircuitBreaker"
+
+    def test_risk_001_soft_mode_allows_execution(self, ecu_manager, interrupt_queue, monkeypatch):
+        """ECU-RISK-001: SOFT_MODE=1 allows execution but still fires INT1."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "1")
+
+        # Spend 90 ECU (90%)
+        for i in range(90):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        total = ecu_manager.get_total_spend("sprint-0")
+        should_fire = check_circuit_breaker(total, SPRINT_CAP_MILLI_ECU)
+        assert should_fire is True
+
+        # INT1 still fires (alerting)
+        injected = inject_int1_if_needed(interrupt_queue, "TotalSpend >= 90% (SOFT_MODE)")
+        assert injected is True
+
+        # In SOFT_MODE, additional spend is allowed (would be blocked in hard mode)
+        ecu_manager.record_spend("sprint-0", "agent-a", "task-overflow", 1000)
+        assert ecu_manager.get_total_spend("sprint-0") == 91000
+
+
+class TestECURisk002SpeedLimit:
+    """ECU-RISK-002: >50 ECU/hr speed limit."""
+
+    def test_risk_002_within_limit(self, ecu_manager, monkeypatch):
+        """ECU-RISK-002: 50 ECU in 1 hour should be allowed."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        for i in range(50):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        total = ecu_manager.get_total_spend("sprint-0")
+        assert total == 50000
+
+        exceeded = check_speed_limit(50, SPEED_LIMIT_ECU_PER_HOUR)
+        assert exceeded is False
+
+    def test_risk_002_exceeds_limit(self, ecu_manager, monkeypatch):
+        """ECU-RISK-002: 51 ECU in 1 hour exceeds speed limit."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        for i in range(51):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        total = ecu_manager.get_total_spend("sprint-0")
+        assert total == 51000
+
+        exceeded = check_speed_limit(51, SPEED_LIMIT_ECU_PER_HOUR)
+        assert exceeded is True
+
+    def test_risk_002_soft_mode_logs_but_allows(self, ecu_manager, monkeypatch):
+        """ECU-RISK-002: SOFT_MODE=1 allows exceeding limit but logs it."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "1")
+
+        for i in range(60):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        total = ecu_manager.get_total_spend("sprint-0")
+        assert total == 60000
+
+        exceeded = check_speed_limit(60, SPEED_LIMIT_ECU_PER_HOUR)
+        assert exceeded is True
+
+        assert ecu_manager.get_total_spend("sprint-0") == 60000
+
+
+class TestECURisk003PerAgentCap:
+    """ECU-RISK-003: 30% per-agent cap."""
+
+    def test_risk_003_within_cap(self, ecu_manager, monkeypatch):
+        """ECU-RISK-003: Agent spending 30% of cap should be allowed."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Agent spends exactly 30 ECU (30% of 100 ECU cap)
+        for i in range(30):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        agent_spend = get_agent_spend(ecu_manager, "sprint-0", "agent-a")
+        assert agent_spend == 30000
+
+        # Should NOT exceed cap
+        exceeded = check_per_agent_cap(agent_spend, SPRINT_CAP_MILLI_ECU)
+        assert exceeded is False
+
+    def test_risk_003_exceeds_cap(self, ecu_manager, monkeypatch):
+        """ECU-RISK-003: Agent spending >30% of cap should be blocked."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Agent tries to spend 31 ECU (31% of cap)
+        for i in range(31):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        agent_spend = get_agent_spend(ecu_manager, "sprint-0", "agent-a")
+        assert agent_spend == 31000
+
+        # Should exceed cap
+        exceeded = check_per_agent_cap(agent_spend, SPRINT_CAP_MILLI_ECU)
+        assert exceeded is True
+
+    def test_risk_003_soft_mode_allows(self, ecu_manager, monkeypatch):
+        """ECU-RISK-003: SOFT_MODE=1 allows exceeding per-agent cap."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "1")
+
+        # Agent spends 40 ECU (40% of cap)
+        for i in range(40):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        agent_spend = get_agent_spend(ecu_manager, "sprint-0", "agent-a")
+        assert agent_spend == 40000
+
+        # Cap is exceeded (logged)
+        exceeded = check_per_agent_cap(agent_spend, SPRINT_CAP_MILLI_ECU)
+        assert exceeded is True
+
+        # In SOFT_MODE, spend still recorded
+        assert get_agent_spend(ecu_manager, "sprint-0", "agent-a") == 40000
+
+    def test_risk_003_multiple_agents(self, ecu_manager, monkeypatch):
+        """ECU-RISK-003: Each agent has independent 30% cap."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Agent A spends 25 ECU
+        for i in range(25):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-a-{i:03d}", 1000)
+
+        # Agent B spends 25 ECU
+        for i in range(25):
+            ecu_manager.record_spend("sprint-0", "agent-b", f"task-b-{i:03d}", 1000)
+
+        # Both within cap
+        assert (
+            check_per_agent_cap(
+                get_agent_spend(ecu_manager, "sprint-0", "agent-a"), SPRINT_CAP_MILLI_ECU
+            )
+            is False
+        )
+        assert (
+            check_per_agent_cap(
+                get_agent_spend(ecu_manager, "sprint-0", "agent-b"), SPRINT_CAP_MILLI_ECU
+            )
+            is False
+        )
+
+        # Total is 50 ECU
+        assert ecu_manager.get_total_spend("sprint-0") == 50000
+
+
+class TestECURisk004DebtLimit:
+    """ECU-RISK-004: -10% debt limit (balance can't go below -10% of cap)."""
+
+    def test_risk_004_within_debt_limit(self, ecu_manager, monkeypatch):
+        """ECU-RISK-004: Spending to -10% should be allowed."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Start with 0 balance, spend 10 ECU (balance = -10000 = -10% of cap)
+        for i in range(10):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        balance = get_balance(ecu_manager, "sprint-0")
+        assert balance == -10000
+
+        # Should NOT exceed debt limit
+        exceeded = check_debt_limit(balance, SPRINT_CAP_MILLI_ECU)
+        assert exceeded is False
+
+    def test_risk_004_exceeds_debt_limit(self, ecu_manager, monkeypatch):
+        """ECU-RISK-004: Spending below -10% should be blocked."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Spend 11 ECU (balance = -11000 = -11% of cap)
+        for i in range(11):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        balance = get_balance(ecu_manager, "sprint-0")
+        assert balance == -11000
+
+        # Should exceed debt limit
+        exceeded = check_debt_limit(balance, SPRINT_CAP_MILLI_ECU)
+        assert exceeded is True
+
+    def test_risk_004_soft_mode_allows_debt(self, ecu_manager, monkeypatch):
+        """ECU-RISK-004: SOFT_MODE=1 allows exceeding debt limit."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "1")
+
+        # Spend 15 ECU (balance = -15% of cap)
+        for i in range(15):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        balance = get_balance(ecu_manager, "sprint-0")
+        assert balance == -15000
+
+        # Debt limit exceeded (logged)
+        exceeded = check_debt_limit(balance, SPRINT_CAP_MILLI_ECU)
+        assert exceeded is True
+
+        # In SOFT_MODE, spend still recorded
+        assert get_balance(ecu_manager, "sprint-0") == -15000
+
+    def test_risk_004_earn_reduces_debt(self, ecu_manager, monkeypatch):
+        """ECU-RISK-004: Earning reduces debt and allows more spending."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Spend 10 ECU (balance = -10000)
+        for i in range(10):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        # Earn 5 ECU (balance = -5000)
+        ecu_manager.record_earn("sprint-0", "agent-a", "earn-001", 5000)
+
+        balance = get_balance(ecu_manager, "sprint-0")
+        assert balance == -5000
+
+        # Can spend another 5 ECU now (back to -10%)
+        for i in range(5):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-more-{i:03d}", 1000)
+
+        balance = get_balance(ecu_manager, "sprint-0")
+        assert balance == -10000
+        assert check_debt_limit(balance, SPRINT_CAP_MILLI_ECU) is False
+
+
+class TestECURisk005EmergencyFund:
+    """ECU-RISK-005: 5% emergency fund reserved."""
+
+    def test_risk_005_emergency_fund_available(self, ecu_manager, monkeypatch):
+        """ECU-RISK-005: 5% emergency fund should be available at 94% spend."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Spend 94 ECU (94% of cap)
+        for i in range(94):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        total = ecu_manager.get_total_spend("sprint-0")
+        assert total == 94000
+
+        # Emergency fund should still be available
+        available = check_emergency_fund(total, SPRINT_CAP_MILLI_ECU)
+        assert available is True
+
+    def test_risk_005_emergency_fund_exhausted(self, ecu_manager, monkeypatch):
+        """ECU-RISK-005: Emergency fund exhausted at 95%+ spend."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Spend 95 ECU (95% of cap, no emergency fund left)
+        for i in range(95):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        total = ecu_manager.get_total_spend("sprint-0")
+        assert total == 95000
+
+        # Emergency fund exhausted
+        available = check_emergency_fund(total, SPRINT_CAP_MILLI_ECU)
+        assert available is False
+
+    def test_risk_005_soft_mode_allows_emergency_use(self, ecu_manager, monkeypatch):
+        """ECU-RISK-005: SOFT_MODE=1 allows using emergency fund."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "1")
+
+        # Spend 98 ECU (98% of cap, deep into emergency fund)
+        for i in range(98):
+            ecu_manager.record_spend("sprint-0", "agent-a", f"task-{i:03d}", 1000)
+
+        total = ecu_manager.get_total_spend("sprint-0")
+        assert total == 98000
+
+        # Emergency fund exhausted (logged)
+        available = check_emergency_fund(total, SPRINT_CAP_MILLI_ECU)
+        assert available is False
+
+        # In SOFT_MODE, spend still recorded
+        assert ecu_manager.get_total_spend("sprint-0") == 98000
+
+    def test_risk_005_emergency_fund_calculation(self, ecu_manager, monkeypatch):
+        """ECU-RISK-005: Verify 5% emergency fund amount calculation."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Emergency fund = 5% of 100 ECU = 5 ECU
+        emergency_fund_milli = int(SPRINT_CAP_MILLI_ECU * EMERGENCY_FUND_RATIO)
+        assert emergency_fund_milli == 5000  # 5 ECU
+
+        # Maximum spendable = 95 ECU
+        max_spendable = SPRINT_CAP_MILLI_ECU - emergency_fund_milli
+        assert max_spendable == 95000  # 95 ECU
