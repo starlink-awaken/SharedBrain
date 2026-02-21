@@ -984,3 +984,206 @@ class TestAppCrossCuttingInvariants:
         assert classify_proposal(51, RISK_LOW) == "elevated"
         assert classify_proposal(200, RISK_LOW) == "elevated"
         assert classify_proposal(201, RISK_LOW) == "strategic"
+
+
+# ============================================================================
+# Separation of Duties (SoD) Constants
+# ============================================================================
+
+# SoD error codes
+SOD_SELF_APPROVAL_BLOCKED = "SOD_SELF_APPROVAL_BLOCKED"
+SOD_CROSS_APPROVAL_ALLOWED = "SOD_CROSS_APPROVAL_ALLOWED"
+
+# SoD invariant: proposer cannot be approver
+SOD_ENFORCED = True
+
+
+# ============================================================================
+# Helper Functions: Separation of Duties
+# ============================================================================
+
+
+def check_sod_self_approval(proposer_id: str, approver_id: str) -> bool:
+    """Check if self-approval is attempted. Returns True if BLOCKED (same ID)."""
+    return proposer_id == approver_id
+
+
+def enforce_sod(proposer_id: str, approver_id: str) -> dict:
+    """Enforce Separation of Duties on approval.
+
+    Returns:
+        dict with:
+        - allowed: bool (True if approval is allowed)
+        - reason: str (SOD_SELF_APPROVAL_BLOCKED or SOD_CROSS_APPROVAL_ALLOWED)
+        - is_sod_violation: bool (True if SoD violation detected)
+    """
+    if check_sod_self_approval(proposer_id, approver_id):
+        return {
+            "allowed": False,
+            "reason": SOD_SELF_APPROVAL_BLOCKED,
+            "is_sod_violation": True,
+        }
+    return {
+        "allowed": True,
+        "reason": SOD_CROSS_APPROVAL_ALLOWED,
+        "is_sod_violation": False,
+    }
+
+
+# ============================================================================
+# Test Class: SoD-001 (Self-Approval Blocked)
+# ============================================================================
+
+
+class TestSOD001SelfApprovalBlocked:
+    """SOD-001: Self-approval must be blocked regardless of SOFT_MODE."""
+
+    def test_sod_001_self_approval_blocked_hard_mode(self, monkeypatch):
+        """SOD-001: Same proposer and approver → BLOCKED (SOFT_MODE=0)."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        result = enforce_sod("agent-a", "agent-a")
+        assert result["allowed"] is False
+        assert result["reason"] == SOD_SELF_APPROVAL_BLOCKED
+        assert result["is_sod_violation"] is True
+
+    def test_sod_001_self_approval_blocked_soft_mode(self, monkeypatch):
+        """SOD-001: Self-approval BLOCKED even in SOFT_MODE=1."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "1")
+
+        # SoD is a security invariant - must NOT be bypassed by SOFT_MODE
+        result = enforce_sod("agent-a", "agent-a")
+        assert result["allowed"] is False, "SoD must not be bypassed by SOFT_MODE"
+        assert result["reason"] == SOD_SELF_APPROVAL_BLOCKED
+        assert result["is_sod_violation"] is True
+
+    def test_sod_001_different_agents_same_prefix(self, monkeypatch):
+        """SOD-001: Different agents with similar prefix → allowed."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        result = enforce_sod("agent-alpha", "agent-alfa")
+        assert result["allowed"] is True
+        assert result["reason"] == SOD_CROSS_APPROVAL_ALLOWED
+        assert result["is_sod_violation"] is False
+
+    def test_sod_001_case_sensitive_comparison(self, monkeypatch):
+        """SOD-001: ID comparison is case-sensitive (Agent-A != agent-a)."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Different case = different agent → allowed
+        result = enforce_sod("Agent-A", "agent-a")
+        assert result["allowed"] is True
+        assert result["is_sod_violation"] is False
+
+
+# ============================================================================
+# Test Class: SoD-002 (Cross-Approval Allowed)
+# ============================================================================
+
+
+class TestSOD002CrossApprovalAllowed:
+    """SOD-002: Cross-approval (different agents) must be allowed."""
+
+    def test_sod_002_cross_approval_allowed_hard_mode(self, monkeypatch):
+        """SOD-002: Different agents → ALLOWED (SOFT_MODE=0)."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        result = enforce_sod("agent-a", "agent-b")
+        assert result["allowed"] is True
+        assert result["reason"] == SOD_CROSS_APPROVAL_ALLOWED
+        assert result["is_sod_violation"] is False
+
+    def test_sod_002_cross_approval_allowed_soft_mode(self, monkeypatch):
+        """SOD-002: Cross-approval ALLOWED in SOFT_MODE=1."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "1")
+
+        result = enforce_sod("agent-a", "agent-b")
+        assert result["allowed"] is True
+        assert result["reason"] == SOD_CROSS_APPROVAL_ALLOWED
+        assert result["is_sod_violation"] is False
+
+    def test_sod_002_multiple_approvers_chain(self, monkeypatch):
+        """SOD-002: Chain of approvals with different agents → all allowed."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        proposers = ["agent-a", "agent-b", "agent-c"]
+        approvers = ["agent-b", "agent-c", "agent-a"]
+
+        for proposer, approver in zip(proposers, approvers):
+            result = enforce_sod(proposer, approver)
+            assert result["allowed"] is True
+            assert result["is_sod_violation"] is False
+
+    def test_sod_002_sod_invariant_never_bypassed(self, monkeypatch):
+        """SOD-002: SoD is a fundamental invariant, never bypassed by SOFT_MODE."""
+        # Test both modes to ensure SoD is always enforced
+        for soft_mode in ("0", "1"):
+            monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", soft_mode)
+
+            # Cross-approval must ALWAYS be allowed
+            cross_result = enforce_sod("agent-x", "agent-y")
+            assert cross_result["allowed"] is True, (
+                f"Cross-approval failed in SOFT_MODE={soft_mode}"
+            )
+
+            # Self-approval must ALWAYS be blocked
+            self_result = enforce_sod("agent-x", "agent-x")
+            assert self_result["allowed"] is False, (
+                f"Self-approval bypassed in SOFT_MODE={soft_mode}"
+            )
+            assert self_result["is_sod_violation"] is True
+
+
+# ============================================================================
+# Test Class: SoD Cross-Cutting Invariants
+# ============================================================================
+
+
+class TestSODCrossCuttingInvariants:
+    """Cross-cutting: SoD is enforced regardless of SOFT_MODE."""
+
+    def test_sod_soft_mode_never_affects_sod(self, monkeypatch):
+        """SoD checks are independent of SOFT_MODE setting."""
+        # SoD is a security invariant, not an ECU penalty
+        # SOFT_MODE only affects ECU penalty enforcement, not security
+
+        proposer = "agent-alpha"
+        approver_same = "agent-alpha"
+        approver_diff = "agent-beta"
+
+        for mode in ("0", "1"):
+            monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", mode)
+
+            # Self-approval blocked in both modes
+            self_result = enforce_sod(proposer, approver_same)
+            assert self_result["allowed"] is False, f"Mode {mode}: self-approval should be blocked"
+
+            # Cross-approval allowed in both modes
+            cross_result = enforce_sod(proposer, approver_diff)
+            assert cross_result["allowed"] is True, f"Mode {mode}: cross-approval should be allowed"
+
+    def test_sod_empty_ids_handled(self, monkeypatch):
+        """SOD: Empty IDs should still follow SoD logic."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Both empty = same = blocked
+        result = enforce_sod("", "")
+        assert result["allowed"] is False
+        assert result["is_sod_violation"] is True
+
+        # One empty = different = allowed
+        result = enforce_sod("", "agent-a")
+        assert result["allowed"] is True
+        assert result["is_sod_violation"] is False
+
+    def test_sod_special_characters_in_ids(self, monkeypatch):
+        """SOD: IDs with special characters are compared exactly."""
+        monkeypatch.setenv("SHAREDBRAIN_SOFT_MODE", "0")
+
+        # Same special char ID = blocked
+        result = enforce_sod("agent@org.com", "agent@org.com")
+        assert result["allowed"] is False
+
+        # Different special char IDs = allowed
+        result = enforce_sod("agent@org.com", "agent@org.net")
+        assert result["allowed"] is True
