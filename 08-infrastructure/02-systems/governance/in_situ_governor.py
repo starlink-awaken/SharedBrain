@@ -19,6 +19,7 @@ import yaml
 import sys
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
+DEFAULT_SPRINT_CAP_MILLI_ECU = 100000
 STANDARDS_PATH = ROOT_DIR / "04-governance" / "02-standards"
 if str(STANDARDS_PATH) not in sys.path:
     sys.path.insert(0, str(STANDARDS_PATH))
@@ -190,9 +191,11 @@ class InSituGovernor:
         self.event_db_path = self._resolve_path(
             paths.get("event_log_db", "07-memory/02-state/event_log.db")
         )
+        self.interrupt_queue_path = self._resolve_path("07-memory/02-state/interrupt_queue.json")
         self.audit_db_path = self._resolve_path(
             paths.get("audit_db", "07-memory/02-state/omniscient_chain.db")
         )
+        self._event_log_manager = None
 
         self.health_manager = self._load_health_manager()
         self.interrupt_manager = self._load_interrupt_manager()
@@ -518,6 +521,29 @@ class InSituGovernor:
                         "reason": "Rule-I detected INT2, entering degraded mode",
                     }
 
+        # --- Rule-S: ECU Spend Circuit Breaker ---
+        rule_s = rules.get("Rule-S", {})
+        raw_rule_s_threshold = rule_s.get("threshold", 0.90)
+        try:
+            spend_threshold = float(raw_rule_s_threshold)
+        except (TypeError, ValueError):
+            spend_threshold = 0.90
+
+        sprint_id = os.environ.get("SHAREDBRAIN_SPRINT_ID", "sprint-0")
+        spend_ratio = self._compute_spend_ratio(sprint_id)
+        if spend_ratio >= spend_threshold:
+            self._inject_circuit_breaker_int1()
+            soft_mode = os.environ.get("SHAREDBRAIN_SOFT_MODE", "0") == "1"
+            if soft_mode:
+                return {
+                    "status": ActionStatus.APPROVED,
+                    "reason": f"Rule-S: SOFT_MODE — ECU spend ratio {spend_ratio:.2%} >= {spend_threshold:.0%} threshold (logged, not blocked)",
+                }
+            return {
+                "status": ActionStatus.BLOCKED,
+                "reason": f"Rule-S: ECU spend ratio {spend_ratio:.2%} >= {spend_threshold:.0%} threshold",
+            }
+
         threshold = rules.get("rule-r-context", {}).get("condition", {}).get("threshold", 0.90)
         try:
             threshold = float(threshold)
@@ -701,7 +727,7 @@ class InSituGovernor:
         return False
 
     def _pending_interrupt_levels(self) -> List[int]:
-        queue_path = self._resolve_path("07-memory/02-state/interrupt_queue.json")
+        queue_path = self.interrupt_queue_path
         if not os.path.exists(queue_path):
             return []
         try:
@@ -717,6 +743,71 @@ class InSituGovernor:
             return levels
         except Exception:
             return []
+
+    def _compute_spend_ratio(self, sprint_id: str) -> float:
+        try:
+            if self._event_log_manager is None:
+                try:
+                    from memory.event_log import EventLogManager
+                except ImportError:
+                    memory_path = Path(__file__).resolve().parent.parent / "memory"
+                    if str(memory_path) not in sys.path:
+                        sys.path.insert(0, str(memory_path))
+                    from event_log import EventLogManager
+
+                self._event_log_manager = EventLogManager(db_path=self.event_db_path)
+
+            total_spend = int(self._event_log_manager.get_total_spend(sprint_id))
+        except Exception:
+            return 0.0
+
+        sprint_cap_raw = os.environ.get(
+            "SHAREDBRAIN_SPRINT_CAP_MILLI_ECU", str(DEFAULT_SPRINT_CAP_MILLI_ECU)
+        )
+        try:
+            sprint_cap = int(sprint_cap_raw)
+        except (TypeError, ValueError):
+            sprint_cap = DEFAULT_SPRINT_CAP_MILLI_ECU
+
+        if sprint_cap == 0:
+            return 1.0
+
+        return total_spend / float(sprint_cap)
+
+    def _inject_circuit_breaker_int1(self):
+        queue_path = Path(self.interrupt_queue_path)
+        queue_path.parent.mkdir(parents=True, exist_ok=True)
+
+        queue: List[Dict[str, Any]] = []
+        if queue_path.exists():
+            try:
+                with open(queue_path, "r", encoding="utf-8") as f:
+                    loaded = json.load(f)
+                if isinstance(loaded, list):
+                    queue = loaded
+            except Exception:
+                queue = []
+
+        exists = any(
+            item.get("level") == 1 and item.get("source") == "CircuitBreaker"
+            for item in queue
+            if isinstance(item, dict)
+        )
+        if exists:
+            return
+
+        queue.append(
+            {
+                "level": 1,
+                "source": "CircuitBreaker",
+                "reason": "TotalSpend/SprintCap >= 0.90",
+                "timestamp": datetime.now().isoformat(),
+                "status": "pending",
+            }
+        )
+
+        with open(queue_path, "w", encoding="utf-8") as f:
+            json.dump(queue, f, ensure_ascii=False, indent=2)
 
     def _estimate_context_load(self) -> float:
         if not self.health_manager:
