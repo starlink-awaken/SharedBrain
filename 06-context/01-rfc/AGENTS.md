@@ -3,8 +3,8 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 06-context/01-rfc/INDEX.md
-Created: '2026-02-21'
-Updated: '2026-02-21'
+Created: '2026-02-22'
+Updated: '2026-02-22'
 Layer: L2
 Constraint: REQUIRED
 Type: Knowledge

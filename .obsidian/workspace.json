@@ -84,7 +84,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 396.5
   },
   "right": {
     "id": "f9806ae28f5cd9b3",
@@ -161,12 +161,13 @@
             "state": {
               "type": "outline",
               "state": {
+                "file": "07-memory/04-backups/vaults/soul-snapshot-20260218--2332/00-origin/05-blueprint/north-star.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "大纲"
+              "title": "north-star 的大纲"
             }
           },
           {
@@ -245,6 +246,14 @@
   },
   "active": "e7a7b303c61786dc",
   "lastOpenFiles": [
+    "07-memory/04-backups/vaults/soul-snapshot-20260218--2332/00-origin/05-blueprint/north-star.md",
+    "generate_ppt.py",
+    "08-infrastructure/02-systems/ui-1/web/node_modules/eslint-plugin-react/README.md",
+    "未命名看板.md",
+    "CONTRIBUTING.md",
+    "CONFIGURATION.md",
+    "AGENTS.md",
+    "06-context/01-rfc/archive/rfc--org-gov--20260214.md",
     "07-memory/03-dialectic/mind-snapshot-auto-test.json",
     "04-governance/sudo_test.tmp",
     "07-memory/02-state/elevations.json",
@@ -263,8 +272,6 @@
     "07-memory/03-dialectic/mind-snapshot-test-task.json",
     "07-memory/04-learnings/learning-possession-test-20260221.md",
     "07-memory/04-state/snapshots/20260221_215122_94bf4f98c21f.bak",
-    "02-heaven/security_test.tmp",
-    "07-memory/02-state/event_log.db-journal",
     "04-governance/02-standards/meta-dictionary.md",
     "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/02-meta-arch/generation/-generation.md",
     "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/07-legacy/legacy-mechanism.md",
@@ -274,12 +281,6 @@
     "Plans/wild-gathering-squirrel-agent-ad2119d.md",
     "Plans/wild-gathering-squirrel-agent-a4a644b.md",
     "session-ses-39c2.md",
-    "08-infrastructure/02-systems/ui-1/web/node_modules/eslint-plugin-react/README.md",
-    "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/cross-spawn/README.md",
-    "06-context/01-rfc/archive/completed/rfc-ten-pillar-placement-20260215.md",
-    "08-infrastructure/02-systems/ui-1/VISUALIZATION_PLAN.md",
-    "06-context/01-rfc/rfc-operations-pillar-index.md",
-    "06-context/01-rfc/rfc-operations-pillar-digital-biology.md",
-    "Plans/wild-gathering-squirrel-agent-a73975a.md"
+    "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/cross-spawn/README.md"
   ]
 }

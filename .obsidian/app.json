@@ -8,5 +8,7 @@
   "foldHeading": false,
   "foldIndent": false,
   "showUnsupportedFiles": false,
-  "showInlineTitle": true
+  "showInlineTitle": true,
+  "promptDelete": false,
+  "alwaysUpdateLinks": true
 }
