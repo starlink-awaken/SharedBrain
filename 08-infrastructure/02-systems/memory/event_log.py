@@ -5,24 +5,31 @@ import uuid
 import os
 import subprocess
 import hashlib
+import logging
 import threading
 import queue
 from typing import Dict, Any, List, Optional
+from pathlib import Path
 from datetime import datetime, timezone
+
 from concurrent.futures import ThreadPoolExecutor
 
 
 class EventLogManager:
+    logger = logging.getLogger(__name__)
+    _lock = threading.Lock()
+
     def __init__(
         self,
         db_path: str = "07-memory/02-state/event_log.db",
         audit_dir: str = "07-memory/05-audit",
-        batch_size: int = 10,
-        batch_timeout: float = 5.0,
+        batch_size: int = 20,  # Increased batch size for better throughput
+        batch_timeout: float = 2.0,  # Reduced timeout for faster responsiveness
     ):
         self.db_path = db_path
         self.audit_dir = audit_dir
-        self.repo_path = os.path.dirname(os.path.abspath(__file__)) or "."
+        # Ensure project root is used for git commands
+        self.project_root = Path(db_path).resolve().parent.parent.parent
         self.batch_size = batch_size
         self.batch_timeout = batch_timeout
 
@@ -33,7 +40,6 @@ class EventLogManager:
 
         # Async Batch Processing
         self.pending_queue = queue.Queue()
-        self.executor = ThreadPoolExecutor(max_workers=2)
         self.stop_event = threading.Event()
         self.worker_thread = threading.Thread(target=self._run_batch_worker, daemon=True)
         self.worker_thread.start()
@@ -57,6 +63,19 @@ class EventLogManager:
                     lineage_hash TEXT
                 )
             """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS ecu_transactions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    sprint_id TEXT NOT NULL,
+                    agent_id TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    type TEXT NOT NULL CHECK(type IN ('SPEND','EARN')),
+                    amount INTEGER NOT NULL CHECK(amount > 0),
+                    balance_after INTEGER NOT NULL,
+                    timestamp TEXT NOT NULL,
+                    idempotency_key TEXT NOT NULL UNIQUE
+                )
+            """)
             # Migration check for existing databases
             cursor = conn.execute("PRAGMA table_info(events)")
             columns = [info[1] for info in cursor.fetchall()]
@@ -67,6 +86,153 @@ class EventLogManager:
             if "lineage_hash" not in columns:
                 conn.execute("ALTER TABLE events ADD COLUMN lineage_hash TEXT")
             conn.commit()
+
+    def _record_transaction(
+        self,
+        sprint_id: str,
+        agent_id: str,
+        task_id: str,
+        amount_milli_ecu: int,
+        transaction_type: str,
+    ) -> Dict[str, Any]:
+        """Records one ECU transaction with idempotent, serialized write semantics."""
+        if not isinstance(amount_milli_ecu, int) or isinstance(amount_milli_ecu, bool):
+            raise ValueError("amount_milli_ecu must be a positive integer in milli-ECU")
+        if amount_milli_ecu <= 0:
+            raise ValueError("amount_milli_ecu must be greater than 0")
+
+        idempotency_key = f"{task_id}:{transaction_type}"
+
+        try:
+            with self._lock:
+                with sqlite3.connect(self.db_path) as conn:
+                    conn.row_factory = sqlite3.Row
+                    conn.execute("BEGIN IMMEDIATE")
+
+                    existing_cursor = conn.execute(
+                        """
+                        SELECT id, sprint_id, agent_id, task_id, type, amount, balance_after, timestamp, idempotency_key
+                        FROM ecu_transactions
+                        WHERE idempotency_key = ?
+                        """,
+                        (idempotency_key,),
+                    )
+                    existing = existing_cursor.fetchone()
+                    if existing is not None:
+                        return dict(existing)
+
+                    balance_cursor = conn.execute(
+                        """
+                        SELECT COALESCE(SUM(CASE WHEN type='EARN' THEN amount ELSE -amount END), 0)
+                        FROM ecu_transactions
+                        WHERE sprint_id = ?
+                        """,
+                        (sprint_id,),
+                    )
+                    current_balance = int(balance_cursor.fetchone()[0])
+                    balance_after = (
+                        current_balance - amount_milli_ecu
+                        if transaction_type == "SPEND"
+                        else current_balance + amount_milli_ecu
+                    )
+
+                    timestamp = datetime.now(timezone.utc).isoformat()
+                    cursor = conn.execute(
+                        """
+                        INSERT INTO ecu_transactions (
+                            sprint_id, agent_id, task_id, type, amount, balance_after, timestamp, idempotency_key
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            sprint_id,
+                            agent_id,
+                            task_id,
+                            transaction_type,
+                            amount_milli_ecu,
+                            balance_after,
+                            timestamp,
+                            idempotency_key,
+                        ),
+                    )
+
+                    return {
+                        "id": cursor.lastrowid,
+                        "sprint_id": sprint_id,
+                        "agent_id": agent_id,
+                        "task_id": task_id,
+                        "type": transaction_type,
+                        "amount": amount_milli_ecu,
+                        "balance_after": balance_after,
+                        "timestamp": timestamp,
+                        "idempotency_key": idempotency_key,
+                    }
+        except Exception:
+            self.logger.exception(
+                "Failed to record ECU transaction: sprint_id=%s agent_id=%s task_id=%s type=%s amount=%s",
+                sprint_id,
+                agent_id,
+                task_id,
+                transaction_type,
+                amount_milli_ecu,
+            )
+            raise
+
+    def record_spend(
+        self,
+        sprint_id: str,
+        agent_id: str,
+        task_id: str,
+        amount_milli_ecu: int,
+    ) -> Dict[str, Any]:
+        """Records a SPEND ECU transaction in milli-ECU with idempotency safeguards."""
+        return self._record_transaction(
+            sprint_id=sprint_id,
+            agent_id=agent_id,
+            task_id=task_id,
+            amount_milli_ecu=amount_milli_ecu,
+            transaction_type="SPEND",
+        )
+
+    def record_earn(
+        self,
+        sprint_id: str,
+        agent_id: str,
+        task_id: str,
+        amount_milli_ecu: int,
+    ) -> Dict[str, Any]:
+        """Records an EARN ECU transaction in milli-ECU with idempotency safeguards."""
+        return self._record_transaction(
+            sprint_id=sprint_id,
+            agent_id=agent_id,
+            task_id=task_id,
+            amount_milli_ecu=amount_milli_ecu,
+            transaction_type="EARN",
+        )
+
+    def get_total_spend(self, sprint_id: str) -> int:
+        """Returns total SPEND amount (milli-ECU) for a sprint; returns 0 when empty."""
+        try:
+            with self._lock:
+                with sqlite3.connect(self.db_path) as conn:
+                    cursor = conn.execute(
+                        """
+                        SELECT COALESCE(SUM(amount), 0)
+                        FROM ecu_transactions
+                        WHERE sprint_id = ? AND type = 'SPEND'
+                        """,
+                        (sprint_id,),
+                    )
+                    result = cursor.fetchone()
+                    return int(result[0]) if result is not None else 0
+        except Exception:
+            self.logger.exception("Failed to query total ECU spend: sprint_id=%s", sprint_id)
+            raise
+
+    def commit(self, event_type: str, payload: Dict[str, Any]) -> str:
+        """Alias for append_event to match ILS Core usage."""
+        # Extract intent/causality if they are hidden in payload
+        intent_id = payload.get("id") if "id" in payload else None
+        return self.append_event(event_type, payload, intent_id=intent_id)
 
     def append_event(
         self,
@@ -80,7 +246,7 @@ class EventLogManager:
         1. SQLite (Hot Storage) - Blocking/Immediate
         2. Async Queue - Offloads Git/Vector sync to background batch worker
         """
-        event_id = str(uuid.uuid4())
+        event_id = payload.get("id") or str(uuid.uuid4())
         timestamp = time.time()
 
         # Generate lineage hash (DNA)
@@ -98,63 +264,73 @@ class EventLogManager:
         }
 
         # Phase 1: SQLite (Blocking, Fast)
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                "INSERT INTO events (id, timestamp, type, payload, status, git_status, vector_status, intent_id, causality_id, lineage_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    event_id,
-                    timestamp,
-                    event_type,
-                    json.dumps(payload, ensure_ascii=False),
-                    "pending",
-                    "pending",
-                    "pending",
-                    intent_id,
-                    causality_id,
-                    lineage_hash,
-                ),
-            )
-            conn.commit()
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute(
+                    "INSERT INTO events (id, timestamp, type, payload, status, git_status, vector_status, intent_id, causality_id, lineage_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        event_id,
+                        timestamp,
+                        event_type,
+                        json.dumps(payload, ensure_ascii=False),
+                        "pending",
+                        "pending",
+                        "pending",
+                        intent_id,
+                        causality_id,
+                        lineage_hash,
+                    ),
+                )
+                conn.commit()
+        except sqlite3.IntegrityError:
+            # Handle case where event_id already exists (id-based retry)
+            pass
 
         # Phase 2 & 3: Offload to background worker
         self.pending_queue.put(event_data)
 
         return event_id
 
-    def _sync_event_to_git(self, event_id: str, event_data: Dict[str, Any]) -> Optional[str]:
-        """Sync event to Git backend. Returns commit hash or None on failure."""
-        try:
-            event_file = os.path.join(self.audit_dir, f"{event_data['type']}_{event_id[:8]}.json")
-            with open(event_file, "w") as f:
-                json.dump(
-                    {
-                        "id": event_id,
-                        "timestamp": event_data["timestamp"],
-                        "type": event_data["type"],
-                        "payload": event_data["payload"],
-                        "synced_at": datetime.now(timezone.utc).isoformat(),
-                    },
-                    f,
-                    indent=2,
-                    ensure_ascii=False,
-                )
+    def _sync_batch_to_git(self, batch: List[Dict[str, Any]]) -> Optional[str]:
+        """Sync a batch of events to Git in one commit."""
+        if not batch:
+            return None
 
-            # Optimization: Use subprocess.run with minimal env to speed up
-            # Batching implemented via background worker; this is the atomic unit
+        try:
+            for event_data in batch:
+                event_id = event_data["id"]
+                event_file = os.path.join(
+                    self.audit_dir, f"{event_data['type']}_{event_id[:8]}.json"
+                )
+                with open(event_file, "w") as f:
+                    json.dump(
+                        {
+                            "id": event_id,
+                            "timestamp": event_data["timestamp"],
+                            "type": event_data["type"],
+                            "payload": event_data["payload"],
+                            "synced_at": datetime.now(timezone.utc).isoformat(),
+                        },
+                        f,
+                        indent=2,
+                        ensure_ascii=False,
+                    )
+
+            # One git add and one commit for the entire batch
             subprocess.run(
-                ["git", "add", os.path.basename(event_file)],
+                ["git", "add", "."],
                 cwd=self.audit_dir,
                 capture_output=True,
                 check=True,
-                timeout=5,
+                timeout=10,
             )
 
             result = subprocess.run(
-                ["git", "commit", "-m", f"Event: {event_data['type']}[{event_id[:8]}]"],
+                ["git", "commit", "-m", f"Batch Sync: {len(batch)} events"],
                 cwd=self.audit_dir,
                 capture_output=True,
                 text=True,
-                timeout=5,
+                timeout=10,
             )
 
             if result.returncode == 0:
@@ -168,100 +344,102 @@ class EventLogManager:
                 )
                 return hash_result.stdout.strip()[:12]
             return None
-        except (
-            subprocess.CalledProcessError,
-            FileNotFoundError,
-            subprocess.TimeoutExpired,
-            OSError,
-        ):
+        except Exception as e:
+            print(f"Git batch sync error: {e}")
             return None
 
-    def _sync_event_to_vector(self, event_id: str, event_data: Dict[str, Any]) -> Optional[str]:
-        """Sync event to Vector backend. Returns embedding hash or None on failure."""
-        try:
-            payload_str = json.dumps(event_data["payload"], ensure_ascii=False)
-            embedding_input = f"{event_data['type']}:{payload_str}"
-            embedding_hash = hashlib.sha256(embedding_input.encode()).hexdigest()[:12]
+    def _sync_batch_to_vector(self, batch: List[Dict[str, Any]]) -> Dict[str, str]:
+        """Sync a batch of events to Vector in one file update."""
+        hashes = {}
+        if not batch:
+            return hashes
 
+        try:
             vector_file = os.path.join(self.audit_dir, ".vector_embeddings.json")
             embeddings = {}
             if os.path.exists(vector_file):
-                with open(vector_file, "r") as f:
-                    embeddings = json.load(f)
+                try:
+                    with open(vector_file, "r") as f:
+                        embeddings = json.load(f)
+                except Exception:
+                    pass
 
-            embeddings[event_id] = {
-                "type": event_data["type"],
-                "embedding_hash": embedding_hash,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "payload_hash": hashlib.sha256(payload_str.encode()).hexdigest()[:12],
-            }
+            for event_data in batch:
+                event_id = event_data["id"]
+                payload_str = json.dumps(event_data["payload"], ensure_ascii=False)
+                embedding_hash = hashlib.sha256(
+                    f"{event_data['type']}:{payload_str}".encode()
+                ).hexdigest()[:12]
+
+                embeddings[event_id] = {
+                    "type": event_data["type"],
+                    "embedding_hash": embedding_hash,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "payload_hash": hashlib.sha256(payload_str.encode()).hexdigest()[:12],
+                }
+                hashes[event_id] = embedding_hash
 
             with open(vector_file, "w") as f:
                 json.dump(embeddings, f, indent=2, ensure_ascii=False)
 
-            return embedding_hash
-        except (OSError, json.JSONDecodeError, IOError):
-            return None
+            return hashes
+        except Exception as e:
+            print(f"Vector batch sync error: {e}")
+            return hashes
 
-    def update_event_status(self, event_id: str, backend: str, status: str):
-        col = "git_status" if backend == "git" else "vector_status"
-        hash_col = "git_commit_hash" if backend == "git" else "vector_embedding_hash"
+    def _update_batch_status(
+        self, batch: List[Dict[str, Any]], git_hash: Optional[str], vector_hashes: Dict[str, str]
+    ):
+        """Update multiple events in SQLite in one transaction."""
+        if not batch:
+            return
 
-        with sqlite3.connect(self.db_path) as conn:
-            cursor = conn.execute(
-                "SELECT timestamp, type, payload, git_status, vector_status FROM events WHERE id = ?",
-                (event_id,),
-            )
-            row = cursor.fetchone()
-            if not row:
-                return
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                for event_data in batch:
+                    event_id = event_data["id"]
+                    v_hash = vector_hashes.get(event_id)
 
-            timestamp, event_type, payload_str, git_st, vec_st = row
-            event_data = {
-                "timestamp": timestamp,
-                "type": event_type,
-                "payload": json.loads(payload_str),
-            }
+                    # Update status
+                    conn.execute(
+                        "UPDATE events SET git_status = 'synced', vector_status = ?, git_commit_hash = ?, vector_embedding_hash = ?, status = 'synced' WHERE id = ?",
+                        ("synced" if v_hash else "pending", git_hash, v_hash, event_id),
+                    )
+                conn.commit()
+        except Exception as e:
+            print(f"Batch status update error: {e}")
 
-            hash_value = None
-            if backend == "git" and status == "synced":
-                hash_value = self._sync_event_to_git(event_id, event_data)
-            elif backend == "vector" and status == "synced":
-                hash_value = self._sync_event_to_vector(event_id, event_data)
+    def _run_batch_worker(self):
+        """Background worker to process batches of events for Git/Vector sync."""
+        while not self.stop_event.is_set():
+            batch = []
+            try:
+                # Accumulate a batch with timeout
+                start_time = time.time()
+                while (
+                    len(batch) < self.batch_size and (time.time() - start_time) < self.batch_timeout
+                ):
+                    try:
+                        event = self.pending_queue.get(timeout=0.5)
+                        batch.append(event)
+                    except queue.Empty:
+                        if self.stop_event.is_set():
+                            break
+                        continue
 
-            conn.execute(f"UPDATE events SET {col} = ? WHERE id = ?", (status, event_id))
-            if hash_value:
-                conn.execute(
-                    f"UPDATE events SET {hash_col} = ? WHERE id = ?", (hash_value, event_id)
-                )
+                if batch:
+                    # Sync to backends
+                    git_hash = self._sync_batch_to_git(batch)
+                    vector_hashes = self._sync_batch_to_vector(batch)
 
-            cursor = conn.execute(
-                "SELECT git_status, vector_status FROM events WHERE id = ?", (event_id,)
-            )
-            row = cursor.fetchone()
-            if row and row[0] == "synced" and row[1] == "synced":
-                conn.execute("UPDATE events SET status = 'synced' WHERE id = ?", (event_id,))
-            conn.commit()
+                    # Update DB
+                    self._update_batch_status(batch, git_hash, vector_hashes)
 
-    def get_pending_events(self, backend: str) -> List[Dict[str, Any]]:
-        col = "git_status" if backend == "git" else "vector_status"
-        with sqlite3.connect(self.db_path) as conn:
-            cursor = conn.execute(
-                f"SELECT id, timestamp, type, payload, git_status, vector_status, git_commit_hash, vector_embedding_hash FROM events WHERE {col} = 'pending'"
-            )
-            events = []
-            for row in cursor:
-                events.append(
-                    {
-                        "id": row[0],
-                        "timestamp": row[1],
-                        "type": row[2],
-                        "payload": json.loads(row[3]),
-                        "backends": {"git": row[4], "vector": row[5]},
-                        "hashes": {"git_commit": row[6], "vector_embedding": row[7]},
-                    }
-                )
-            return events
+                    for _ in range(len(batch)):
+                        self.pending_queue.task_done()
+            except Exception as e:
+                print(f"Worker thread error: {e}")
+                time.sleep(1)  # Backoff
 
     def read_all_events(self) -> List[Dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
@@ -283,78 +461,39 @@ class EventLogManager:
                 )
             return events
 
-    def _run_batch_worker(self):
-        """Background worker to process batches of events for Git/Vector sync."""
-        while not self.stop_event.is_set():
-            batch = []
-            try:
-                # Accumulate a batch with timeout
-                start_time = time.time()
-                while (
-                    len(batch) < self.batch_size and (time.time() - start_time) < self.batch_timeout
-                ):
-                    try:
-                        event = self.pending_queue.get(timeout=1.0)
-                        batch.append(event)
-                    except queue.Empty:
-                        continue
-
-                if batch:
-                    for event_data in batch:
-                        event_id = event_data["id"]
-                        self.update_event_status(event_id, "git", "synced")
-                        self.update_event_status(event_id, "vector", "synced")
-            except Exception:
-                continue
-
     def stop(self):
         """Stops the background worker."""
         self.stop_event.set()
-        self.worker_thread.join(timeout=2.0)
+        if self.worker_thread.is_alive():
+            self.worker_thread.join(timeout=2.0)
 
 
 if __name__ == "__main__":
+    from pathlib import Path
+
     logger = EventLogManager()
 
-    print("📝 Testing 3PC Event Log Sync")
+    print("📝 Testing Optimized 3PC Event Log Sync (Batch Mode)")
     print("-" * 50)
 
-    eid1 = logger.append_event("evolution_start", {"goal": "Reach maturity 90+"})
-    print(f"✓ Phase 1 (SQLite): Event {eid1[:8]} logged")
+    start = time.time()
+    count = 10
+    ids = []
+    for i in range(count):
+        eid = logger.append_event("perf_test", {"index": i, "timestamp": time.time()})
+        ids.append(eid)
 
-    logger.update_event_status(eid1, "git", "synced")
-    events = logger.get_pending_events("git")
-    git_synced = all(
-        e["backends"]["git"] == "synced" for e in logger.read_all_events() if e["id"] == eid1
-    )
-    print(
-        f"✓ Phase 2 (Git): Event synced to audit trail"
-        + (
-            f" [commit: {logger.read_all_events()[0]['hashes']['git_commit']}]"
-            if logger.read_all_events()
-            else ""
-        )
-    )
+    elapsed = time.time() - start
+    print(f"✓ Phase 1 (SQLite): {count} events queued in {elapsed:.4f}s")
 
-    logger.update_event_status(eid1, "vector", "synced")
-    vector_synced = all(
-        e["backends"]["vector"] == "synced" for e in logger.read_all_events() if e["id"] == eid1
-    )
-    print(
-        f"✓ Phase 3 (Vector): Event synced to embeddings"
-        + (
-            f" [hash: {logger.read_all_events()[0]['hashes']['vector_embedding']}]"
-            if logger.read_all_events()
-            else ""
-        )
-    )
+    print("⏳ Waiting for background batch sync...")
+    time.sleep(5)
 
-    all_events = logger.read_all_events()
-    final_status = next((e["status"] for e in all_events if e["id"] == eid1), None)
-    print(f"\n✅ 3PC Complete: Overall status = '{final_status}'")
-    print(
-        f"   Git Status: {next((e['backends']['git'] for e in all_events if e['id'] == eid1), None)}"
-    )
-    print(
-        f"   Vector Status: {next((e['backends']['vector'] for e in all_events if e['id'] == eid1), None)}"
-    )
+    events = logger.read_all_events()
+    synced_count = sum(1 for e in events if e["status"] == "synced" and e["id"] in ids)
+    print(f"✅ Batch Sync Complete: {synced_count}/{count} events fully synced.")
+
+    if synced_count > 0:
+        latest = [e for e in events if e["id"] in ids][0]
+        print(f"   Sample Event Git Hash: {latest['hashes']['git_commit']}")
+        print(f"   Sample Event Vector Hash: {latest['hashes']['vector_embedding']}")

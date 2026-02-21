@@ -1,4 +1,3 @@
-#!/usr══════════════════════════════════════════════════════════════════════════════
 #!/usr/bin/env python3
 """
 Consistency Audit — SharedBrain 系统一致性审计模块
@@ -106,60 +105,65 @@ class AuditResult:
 # Helper Functions
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-def load_layermap() -> Dict[str, str]:
-    """Load layer mapping from .layermap.yaml"""
+def load_layermap() -> Dict[str, Any]:
+    """Load the full layermap configuration"""
     layermap_path = ROOT_DIR / ".layermap.yaml"
     if not layermap_path.exists():
         return {}
 
     try:
         with open(layermap_path, "r", encoding="utf-8") as f:
-            data = yaml.safe_load(f)
-
-        layer_map = {}
-        if data and "layer_mapping" in data:
-            for layer, patterns in data["layer_mapping"].items():
-                if patterns:
-                    for pattern in patterns:
-                        layer_map[pattern] = layer
-        return layer_map
+            return yaml.safe_load(f)
     except Exception:
         return {}
 
 
-def resolve_layer(rel_path: str, layer_map: Dict[str, str]) -> str:
-    """Resolve a file path to its layer"""
-    # 1. Exact match
-    if rel_path in layer_map:
-        return layer_map[rel_path]
+def resolve_layer(rel_path: str, layer_map_config: Dict[str, Any]) -> str:
+    """Resolve a file path to its layer using full config"""
+    import fnmatch
+    
+    if not layer_map_config:
+        return "L4"
 
-    # 2. Glob match
-    for pattern, layer in layer_map.items():
-        if pattern.endswith("/**"):
-            prefix = pattern[:-3]
-            if rel_path.startswith(prefix + "/") or rel_path == prefix:
-                return layer
+    # 1. Check Exceptions
+    ignored = layer_map_config.get("exceptions", {}).get("ignored", [])
+    for pattern in ignored:
+        if fnmatch.fnmatch(rel_path, pattern):
+            return "L4"
+            
+    readonly = layer_map_config.get("exceptions", {}).get("readonly", [])
+    for pattern in readonly:
+        if fnmatch.fnmatch(rel_path, pattern):
+            return "L4"
+
+    # 2. Check Layer Mapping
+    mapping = layer_map_config.get("layer_mapping", {})
+    layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
+    
+    for layer in layers:
+        patterns = mapping.get(layer, [])
+        if patterns:
+            for pattern in patterns:
+                if fnmatch.fnmatch(rel_path, pattern):
+                    return layer
 
     # 3. Default based on directory
     first_dir = rel_path.split("/")[0]
-    if first_dir in PILLARS:
-        # Map directory to layer
-        layer_mapping = {
-            "00-origin": "L-2",
-            "01-philosophy": "L-1",
-            "02-heaven": "L0",
-            "03-vision": "L1",
-            "04-governance": "L2",
-            "05-actors": "L3",
-            "06-context": "L3",
-            "07-memory": "L3",
-            "08-infrastructure": "L3",
-            "09-output": "L4",
-            "10-support": "L4",
-        }
-        return layer_mapping.get(first_dir, "L4")
-
-    return "L4"
+    directory_map = {
+        "00-origin": "L-2",
+        "01-philosophy": "L-1",
+        "02-heaven": "L0",
+        "03-vision": "L1",
+        "04-governance": "L2",
+        "05-actors": "L3",
+        "06-context": "L3",
+        "07-memory": "L4",
+        "08-infrastructure": "L4",
+        "09-output": "L4",
+        "10-support": "L4",
+    }
+    
+    return directory_map.get(first_dir, "L4")
 
 
 def get_pillar(rel_path: str) -> str:
@@ -235,8 +239,8 @@ def audit_file_layers(result: AuditResult) -> None:
     layer_counts = defaultdict(int)
 
     for root, dirs, files in os.walk(ROOT_DIR):
-        # Skip hidden and backup directories
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d != "99-backup"]
+        # Skip hidden, backup, and environment directories
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ["99-backup", "node_modules", ".venv", "backups", "Archive"]]
 
         root_path = Path(root)
         for filename in files:
@@ -296,8 +300,8 @@ def audit_cross_layer_links(result: AuditResult) -> None:
     violations = 0
 
     for root, dirs, files in os.walk(ROOT_DIR):
-        # Skip hidden and backup directories
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d != "99-backup"]
+        # Skip hidden, backup, and environment directories
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ["99-backup", "node_modules", ".venv", "backups", "Archive"]]
 
         root_path = Path(root)
         for filename in files:

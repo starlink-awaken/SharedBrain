@@ -1,21 +1,17 @@
 ---
-Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: 1.0.0
 Owner: '@Prime'
-Created: 2026-02-18
-Layer: L1
+Authority: README.md
+Created: '2026-02-21'
+Updated: '2026-02-21'
+Layer: L4
+Constraint: REQUIRED
+Type: Knowledge
 ---
 
-
-# 🕸️ 03-vision — Index
-
-## 0. 形式化摘要 ≝
-
-```
-Vision ≝ Strategy ⊕ Mission ⊕ Roadmap
-Reality ⟲ Vision
-```
+<!-- AUTO-GENERATED: DO NOT EDIT -->
+# 03-vision — Index
 
 ## OVERVIEW
 Vision Layer - Strategy, Roadmap and Mission
@@ -23,13 +19,7 @@ Vision Layer - Strategy, Roadmap and Mission
 定义 SharedBrain 的长期愿景、核心使命以及分阶段的发展路线图。
 
 ## STRUCTURE
-- 01-core-vision/
-- 02-strategy/
-- 03-roadmap/
+- [**01-mission/**](./01-mission/)
+- [**02-strategy/**](./02-strategy/)
+- [**03-roadmap/**](./03-roadmap/INDEX.md)
 
-
-- [[roadmap-2026-2030]] (Auto-Anchored)
-
-- [[total-unification-strategy]] (Auto-Anchored)
-
-- [[AGENTS]] (Auto-Anchored)

@@ -106,3 +106,21 @@ Theory : Application
 *依据: L-1 Philosophy*
 
 - [[AGENTS]] (Auto-Anchored)
+
+## RELATED
+- [**AGENTS.md**](./AGENTS.md)
+
+## RELATED
+- [**self-derivation.md**](./04-verification/self-derivation.md)
+
+## RELATED
+- [**derivation.md**](./04-verification/derivation.md)
+
+## RELATED
+- [**relation-mechanism.md**](./03-architecture/relation-mechanism.md)
+
+## RELATED
+- [**uml-relation-mapping.md**](./03-architecture/uml-relation-mapping.md)
+
+## RELATED
+- [**relation-analysis.md**](./03-architecture/relation-analysis.md)

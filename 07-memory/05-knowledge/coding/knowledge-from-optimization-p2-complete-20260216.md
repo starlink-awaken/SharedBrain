@@ -46,7 +46,7 @@ Tags:
 
 **执行日期**: 2026-02-16  
 **执行者**: @Worker-Claude  
-**前置任务**: [P0 & P1 优化](./optimization-p0-p1-complete-20260216.md)  
+**前置任务**: [P0 & P1 优化](./knowledge-from-optimization-p0-p1-complete-20260216.md)  
 **完成度**: ✅ 100% (3/3 任务完成)
 
 ---

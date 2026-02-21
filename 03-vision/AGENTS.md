@@ -1,18 +1,14 @@
 ---
-Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: 1.0.0
 Owner: '@Prime'
-Created: 2026-02-18
-Layer: L1
+Authority: 03-vision/INDEX.md
+Created: '2026-02-21'
+Updated: '2026-02-21'
+Layer: L4
+Constraint: REQUIRED
+Type: Knowledge
 ---
-
-
-## 0. 形式化摘要 ≝
-
-```
-Document(AGENTS) ⊢ Integrated
-```
 
 <!-- AUTO-GENERATED: DO NOT EDIT -->
 # 🕸️ 03-vision

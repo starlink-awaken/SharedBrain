@@ -45,8 +45,15 @@ SharedBrain 现已支持自然语言交互。
 # 1. 唤醒系统
 ./brain 状态
 
-# 2. 下达指令
+# 2. 身份确认 (Agent Handshake)
+./brain 身份
+
+# 3. 语境剪枝 (Token Efficiency)
+./brain 语境 path/to/file
+
+# 4. 下达指令
 ./brain 提问 "分析当前系统的演化日志"
+
 
 # 3. 可视化
 ./brain 展示

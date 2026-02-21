@@ -44,7 +44,7 @@ Tags:
 
 **执行日期**: 2026-02-16  
 **执行者**: @Worker-Claude  
-**依据**: [architecture-analysis-20260216.md](./architecture-analysis-20260216.md)
+**依据**: [architecture-analysis-20260216.md](./knowledge-from-architecture-analysis-20260216.md)
 
 ---
 

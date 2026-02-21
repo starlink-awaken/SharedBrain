@@ -1,19 +1,14 @@
 ---
-Type: Knowledge
-Status: DRAFT
-Owner: '@Worker-Antigravity'
-Created: 2026-02-17
-Version: 1.0
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: README.md
+Created: '2026-02-21'
+Updated: '2026-02-21'
 Layer: L4
+Constraint: REQUIRED
+Type: Knowledge
 ---
-
-## 0. 形式化摘要 ≝
-
-```
-Index ≝ { ... }
-```
-
-
 
 <!-- AUTO-GENERATED: DO NOT EDIT -->
 # 07-memory — Index
@@ -24,10 +19,10 @@ Memory Layer - Feedback, Knowledge and State
 SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、长期知识库以及系统运行状态数据。
 
 ## STRUCTURE
-- 01-feedback/
-- 02-knowledge/
-- 03-long-term/
-- 04-state/
+- [**01-feedback/**](./01-feedback/)
+- [**02-state/**](./02-state/)
+- [**03-sqlite/**](./03-sqlite/)
+- [**04-learnings/**](./04-learnings/)
+- [**05-knowledge/**](./05-knowledge/)
+- [**05-audit/**](./05-audit/)
 
-
-- [[AGENTS]] (Auto-Anchored)

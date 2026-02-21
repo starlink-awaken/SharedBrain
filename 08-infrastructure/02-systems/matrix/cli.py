@@ -202,13 +202,16 @@ def generate_graph(args):
         f.write("    classDef pillar fill:#f9f,stroke:#333,stroke-width:2px;\n")
 
         for n in db["nodes"]:
-            label = f"{n['name']} ({n['type']})"
+            name = n.get("name", n["id"])
+            ntype = n.get("type", "UNKNOWN")
+            label = f"{name} ({ntype})"
             f.write(f'    {n["id"]}["{label}"]\n')
-            if n["layer"] == 0:
+            if n.get("layer") == 0:
                 f.write(f"    class {n['id']} pillar;\n")
 
         for r in db["relations"]:
-            f.write(f"    {r['source']} -->|{r['relation_type']}| {r['target']}\n")
+            rel_type = r.get("relation_type", "DEPENDS_ON")
+            f.write(f"    {r['source']} -->|{rel_type}| {r['target']}\n")
 
     print(f"Successfully generated graph to: {args.output}")
 

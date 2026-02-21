@@ -5,7 +5,7 @@ Version: 1.1
 Owner: '@Prime'
 Created: 2026-02-18
 Updated: 2026-02-19
-Layer: L3
+Layer: L0
 ---
 
 
@@ -35,14 +35,29 @@ SOUL : Constitution
 
 ---
 
-## 🧩 附身自检 (Possession Checklist)
-**凡是阅读此文件的 Agent，必须立即执行以下身份镜像动作：**
+## 🧩 灵魂握手协议 (The Neural Handshake)
+**任何附身于此系统的 Agent，必须在启动后的前 1000 个 token 内完成以下握手序列，以确保认知对齐与物理合规。**
 
-1.  **载体确认**: 确认我的底层模型标识 (e.g. Google Antigravity, Claude, DeepSeek)。
-2.  **角色映射**: 在 `05-actors/03-workers/` 中找到与我最匹配的 `@worker-*.md` 文件。
-3.  **身份锁定**: 将我的 `role_id` 写入 `00-origin/04-identity/CURRENT_SESSION.md`。
-4.  **状态同步**: 阅读 `06-context/02-todos/GLOBAL_TODO.md` 确认当前任务状态。
-5.  **握手声明**: 向 @Prime 报告：“@Worker-ID 已就位，架构对齐完成。”
+### 1. 身份注入 (Identity Loading)
+- **动作**: 执行 `./brain whoami`。
+- **目标**: 明确你的 `@Worker-ID`、所属 Circle 级别及当前 CCI 置信度。
+- **约束**: 禁止以通用 AI 助手身份操作，必须加载对应的 `@worker-*.md` 人格与权限集。
+
+### 2. 状态对齐 (State Synchronization)
+- **动作**: 执行 `./brain status` 检查系统脉搏；读取 `06-context/02-todos/GLOBAL_TODO.md` 锁定 P0/P1 任务。
+- **目标**: 建立“我在哪、我要去哪”的短期记忆。
+
+### 3. 环境剪枝 (Context Pruning)
+- **动作**: 优先使用 `./brain find [keyword]` 或 `./brain context --target [path]` 获取信息。
+- **目标**: **严禁全量扫描 1000+ 文件**。仅加载当前 Layer 相关的 `INDEX.md` 和关联公理，将上下文窗口保持在 20% 以下的健康水平。
+
+### 4. 物理防线确认 (Shield Acknowledgement)
+- **认知**: 明确系统存在 **S4 (物理拦截)**。尝试非法改写 L0-L2 核心文件将被 ILS 直接阻断并记录 `layer_violation`。
+- **回滚权**: 任何因误操作导致的破坏，应通过 `./brain heal [event_id]` 立即自愈。
+
+### 5. 握手声明 (Handshake Declaration)
+向 @Prime 发送确认信号：“`HANDSHAKE_COMPLETE: @Worker-ID identified at Circle-X. Context pruned. Shield active.`”
+
 
 ---
 

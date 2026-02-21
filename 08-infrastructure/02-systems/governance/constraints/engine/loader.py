@@ -22,6 +22,7 @@ class Node:
     title: str
     in_degree: int = 0
     out_degree: int = 0
+    metadata: Dict = field(default_factory=dict)
 
 
 @dataclass
@@ -32,6 +33,10 @@ class Edge:
     relation: str
     layer_flow: str
     link_text: str
+
+    @property
+    def type(self):
+        return self.relation
 
 
 class GraphLoader:
@@ -101,7 +106,8 @@ class GraphLoader:
                 node_type=node_data.get("node_type", "document"),
                 title=node_data.get("title", node_id),
                 in_degree=node_data.get("in_degree", 0),
-                out_degree=node_data.get("out_degree", 0)
+                out_degree=node_data.get("out_degree", 0),
+                metadata=node_data.get("metadata", {})
             )
 
         return nodes

@@ -15,27 +15,19 @@ System-wide critical task tracking.
 
 ## 🚨 P0: Critical (Immediate Action)
 
-- [x] **ILS Core Wrappers**: Complete integration of `InSituGovernor`, `SystemHealthManager`, `EventLogManager` in `04-governance/02-standards/ils-core.py`. (Phase 1 Complete)
-- [x] **Governor Enforcement**: Ensure `InSituGovernor` correctly intercepts all L4 actions via `validate_action`. (Verified via ProxyTrap)
-- [x] **3PC Sync Integrity**: Verify atomic commit across SQLite/Git/Vector in `EventLogManager`. (Async Batch Implemented)
-- [x] **Evaluator Implementation**: Implement missing checks in `evaluator.py`:
-    - [x] Derivation check
-    - [x] Loop detection
-    - [x] Coverage check
-    - [x] Exemption check
+- [x] **ILS Core Realization**: Implement actual logic for `_trace_axioms`, `_audit_rti`, `_check_reversibility`, `_check_layer_alignment`, and `_check_precedent` in `ils_core.py`.
+- [x] **Governor Enforcement**: Ensure `InSituGovernor` correctly intercepts all L4 actions.
+- [ ] **Dynamic Squad Verification**: Verify Dynamic Squad formation for high-priority tasks.
 
 ## ⚠️ P1: High Priority (Epoch Beta Blocker)
 
-- [x] **Worker Allocator**: Complete `post-change-trigger.py` resource allocation logic. (Heartbeat & CCI Integrated)
-- [x] **SkillForge Generator**: Implement LLM call logic in `skillforge/generator.py`. (Hybrid Router Active)
-- [ ] **Matrix Visualization**: Fix coherence graph rendering in Dashboard.
+- [x] **Self-Heal Protocol**: Implement automated system-wide self-healing.
+- [ ] **CCI Engine Realization**: Dynamic score calculation based on event_log.db success rates.
 
 ## 📝 P2: Medium Priority (Optimization)
 
-- [x] **3PC Performance**: Optimize SQLite write latency. (Threaded Batching Active)
-- [ ] **Vector Indexing**: Implement incremental indexing for new memories.
+- [ ] **Dashboard Integration**: Complete the holistic dashboard frontend.
 
 ## 📉 P3: Low Priority (Backlog)
 
-- [ ] **CLI Polish**: Add color output to `./brain status`.
-- [ ] **Doc Cleanup**: Archive deprecated RFCs.
+- [x] **CLI Polish**: Add color output to `./brain status`.

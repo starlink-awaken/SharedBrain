@@ -9,7 +9,7 @@ Updated: '2026-02-18'
 ID: '@Architect'
 Archetype: Systems-Thinker
 Level: SENIOR
-Layer: L-2
+Layer: L3
 Can_Access:
 - 00-origin
 - 08-infrastructure/02-systems/matrix
