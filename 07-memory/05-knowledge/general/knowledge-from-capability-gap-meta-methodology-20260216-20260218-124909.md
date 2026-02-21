@@ -10,8 +10,8 @@ Layer: L4
 Constraint: REQUIRED
 Shard: Consolidation
 Tags:
-  - consolidated
-  - from-dialectic
+- consolidated
+- from-dialectic
 ---
 ## 0. 形式化摘要 ≝
 

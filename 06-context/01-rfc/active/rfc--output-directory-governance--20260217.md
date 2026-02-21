@@ -1,13 +1,14 @@
 ---
 Type: RFC
-Status: IMPLEMENTED
+Status: ACTIVE
 Version: 1.1
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/03-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-# Meta-Mechanism: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+Layer: L3
 ---
+
 
 ## 0. 形式化摘要 ≝
 

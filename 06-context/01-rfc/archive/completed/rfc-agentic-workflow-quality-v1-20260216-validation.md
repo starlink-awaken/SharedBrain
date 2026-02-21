@@ -6,6 +6,7 @@ Owner: '@Worker-Claude'
 Authority: 06-context/01-rfc/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
 ## 0. 形式化摘要 ≝
 

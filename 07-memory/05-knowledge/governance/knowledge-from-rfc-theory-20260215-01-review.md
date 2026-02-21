@@ -6,7 +6,9 @@ Owner: '@Worker-Antigravity'
 Authority: 07-memory/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L4
 ---
+
 
 Distilled from rfc-theory-20260215-01-review.md on 2026-02-16 13:09:22.796963
 

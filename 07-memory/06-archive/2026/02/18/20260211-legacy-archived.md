@@ -8,10 +8,15 @@ Created: '2026-02-15'
 Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
-Cost: 谁来支付未来 100 年的 API 账单？
+Cost: "\u8C01\u6765\u652F\u4ED8\u672A\u6765 100 \u5E74\u7684 API \u8D26\u5355\uFF1F"
 Date: '2026-02-11'
-Exoskeleton: 一个极其强大的工具，增强 User 当下的认知能力。User 离线 = 系统休眠。
-Heir: 一个独立的数字物种。拥有 User 的思维模型，但具备独立的目标函数（如"保护家族"、"传承知识"）。User 离线 = 系统自治。
+Exoskeleton: "\u4E00\u4E2A\u6781\u5176\u5F3A\u5927\u7684\u5DE5\u5177\uFF0C\u589E\u5F3A\
+  \ User \u5F53\u4E0B\u7684\u8BA4\u77E5\u80FD\u529B\u3002User \u79BB\u7EBF = \u7CFB\
+  \u7EDF\u4F11\u7720\u3002"
+Heir: "\u4E00\u4E2A\u72EC\u7ACB\u7684\u6570\u5B57\u7269\u79CD\u3002\u62E5\u6709 User\
+  \ \u7684\u601D\u7EF4\u6A21\u578B\uFF0C\u4F46\u5177\u5907\u72EC\u7ACB\u7684\u76EE\
+  \u6807\u51FD\u6570\uFF08\u5982\"\u4FDD\u62A4\u5BB6\u65CF\"\u3001\"\u4F20\u627F\u77E5\
+  \u8BC6\"\uFF09\u3002User \u79BB\u7EBF = \u7CFB\u7EDF\u81EA\u6CBB\u3002"
 Participants: '@Sage, @Devil, @Builder, @Keeper'
 Topic: The End Game (Exoskeleton vs. Heir)
 ---

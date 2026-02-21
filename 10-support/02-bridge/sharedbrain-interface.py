@@ -1,27 +1,21 @@
 import sys
 import os
-import json
-import time
+import sys
 import subprocess
 from pathlib import Path
-from typing import Dict, Any, List
 
-# Add system paths
-ROOT_DIR = Path(__file__).parent.parent.parent.resolve()
-SCRIPTS_DIR = ROOT_DIR / "10-support/01-scripts"
-
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/pao"))
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/core"))
-
-# Import SystemLoader for unified module management
+# 🎯 Trigger SystemLoader Auto-Pathing FIRST
 try:
+    ROOT_DIR = Path(__file__).parent.parent.parent.resolve()
+    SCRIPTS_DIR = ROOT_DIR / "10-support/01-scripts"
+    CORE_PATH = ROOT_DIR / "08-infrastructure/02-systems/core"
+    if str(CORE_PATH) not in sys.path:
+        sys.path.insert(0, str(CORE_PATH))
     from system_loader import SystemLoader, ModuleLoaders
 except ImportError as e:
-    print(f"[Bridge] ERROR: Cannot load SystemLoader: {e}")
+    print(f"[Bridge] Critical Path Failure: {e}")
     raise
+
 
 # 🎯 P0-3 Fix: Replace three-layer import chain with unified SystemLoader
 NeuralPulsarDaemon = ModuleLoaders.load_neural_pulsar()
@@ -35,12 +29,16 @@ ActionIntent = SystemLoader.load(
     symbol="ActionIntent",
     required=True,
 )
-ActionStatus = SystemLoader.load(
-    candidates=["in_situ_governor", "in_situ_governor", "in-situ-governor"],
-    symbol="ActionStatus",
-    required=True,
-)
 EventLogManager = ModuleLoaders.load_event_log()
+
+# RFC-005: Activate Kernel-level IO Trap
+try:
+    from proxy_trap import trap_controller
+
+    trap_controller.governor = InSituGovernor()
+    trap_controller.activate()
+except ImportError:
+    print("[Bridge] Warning: ProxyTrap not found. Kernel-level protection DISABLED.")
 
 # Optional: Matrix CLI
 try:
@@ -117,6 +115,7 @@ class SharedBrainInterface:
 
     def visualize(self) -> str:
         output_path = str(ROOT_DIR / "09-output/visuals/matrix_graph.mmd")
+        self._run_script("synapse-scan.py", ["--graph", output_path])
         return f"Visualization generated at: {output_path}"
 
     def health(self) -> str:

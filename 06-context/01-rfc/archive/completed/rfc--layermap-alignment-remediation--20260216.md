@@ -1,11 +1,12 @@
 ---
 Type: RFC
-Status: REVIEW
+Status: WIP
 Version: '1.0'
 Owner: '@Worker-Codex'
 Authority: 04-governance/03-protocols/rfc-protocol.md + /Users/xiamingxing/SharedBrain/.layermap.yaml
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
 
 > Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md

@@ -1,142 +1,78 @@
 {
-  "evolution-engine": {
-    "name": "Evolution Engine",
-    "layer": "L3",
-    "status": "ACTIVE",
-    "rfc": "rfc-module-f-evolution-engine-20260215",
-    "description": "Autonomous self-improvement and strategy iteration."
-  },
-  "dreaming-mode": {
-    "name": "Dreaming Mode",
-    "layer": "L3",
-    "status": "ACTIVE",
-    "rfc": "rfc-dreaming-mode-v1",
-    "description": "Offline consolidation and simulation for knowledge synthesis."
-  },
-  "skillforge-marketplace": {
-    "name": "SkillForge Marketplace",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-skillforge-marketplace-v1",
-    "description": "Dynamic skill sharing and acquisition framework."
-  },
-  "neural-link": {
-    "name": "Neural Link",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-neural-link-prototype-20260216",
-    "description": "Cross-device state synchronization and neural bridging."
-  },
-  "active-perception-v2": {
-    "name": "Active Perception v2",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-argus-exploration-engine-20260216",
-    "description": "Proactive environmental sensing and trend detection."
-  },
-  "neuroflow-sop": {
-    "name": "NeuroFlow SOP Engine",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-neuroflow-sop-mechanism",
-    "description": "SOP as Code execution and multi-agent orchestration."
-  },
-  "zeroclaw-healing": {
-    "name": "ZeroClaw Self-Healing",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-013-physical-architecture-governance",
-    "description": "Automated structural repair and metadata alignment."
-  },
-  "shadow-interrogator": {
-    "name": "Shadow Interrogator",
-    "layer": "L2",
-    "status": "ACTIVE",
-    "rfc": "amendment-02--shadow-interrogator",
-    "description": "Adversarial knowledge harvesting and logic challenging."
-  },
-  "community-marketplace": {
-    "name": "Community Skills Marketplace",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-skillforge-marketplace-v1",
-    "description": "Integrated external skills from ~/Workspace/Skills-Marketplace and Local-Skills."
-  },
-  "cedar-risk-scoring": {
-    "name": "Cedar Risk Scoring",
-    "layer": "L2",
-    "status": "ACTIVE",
-    "rfc": "rfc-013-physical-architecture-governance",
-    "description": "Quantitative risk assessment for system actions."
-  },
-  "sigma-runtime": {
-    "name": "SIGMA Decision Authorization",
-    "layer": "L2",
-    "status": "ACTIVE",
-    "rfc": "rfc-decision-authorization-protocol-20260216",
-    "description": "Runtime enforcement of decision authorization and escalation paths."
-  },
-  "checkpoint-manager": {
-    "name": "NeuroFlow Checkpoint Manager",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-neuroflow-sop-mechanism",
-    "description": "State serialization and resume capability for long-running workflows."
-  },
-  "hybrid-indexing": {
-    "name": "Vector+BM25 Hybrid Indexing",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-mnemosyne-2.0-20260216",
-    "description": "Advanced semantic and keyword search for the memory layer."
-  },
-  "unified-thinking-protocol": {
-    "name": "Unified Thinking Protocol (UTP)",
-    "layer": "L1",
-    "status": "ACTIVE",
-    "rfc": "rfc-meta-methodology-protocol-20260216",
-    "description": "Standardized cognitive patterns for complex problem solving."
-  },
-  "file-rule-engine": {
-    "name": "FileRule Engine",
-    "layer": "L0",
-    "status": "ACTIVE",
-    "rfc": "rfc--constraint-engine-v1-20260215",
-    "description": "Granular file-level access and integrity constraints."
-  },
-  "architecture-rule-engine": {
-    "name": "ArchitectureRule Engine",
-    "layer": "L0",
-    "status": "ACTIVE",
-    "rfc": "rfc--constraint-engine-v1-20260215",
-    "description": "Structural integrity and layer dependency enforcement."
-  },
-  "model-rule-engine": {
-    "name": "ModelRule Engine",
-    "layer": "L0",
-    "status": "ACTIVE",
-    "rfc": "rfc--constraint-engine-v1-20260215",
-    "description": "LLM-specific safety and alignment constraints."
-  },
-  "universal-web-ui": {
-    "name": "UI-1 Web Dashboard",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-observability-v1-20260216",
-    "description": "Next.js based visual interface for system monitoring and task management."
-  },
-  "agent-toolkit-integration": {
-    "name": "Agent Toolkit Integration",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-genesis-cortex-integration-guide",
-    "description": "Deep integration with external @starlink-awaken/agent-toolkit."
-  },
-  "unified-workflow-hub": {
-    "name": "Unified Workflow Hub",
-    "layer": "L4",
-    "status": "ACTIVE",
-    "rfc": "rfc-agentic-workflow-enhancement-v1",
-    "description": "Centralized repository for cross-worker dynamic workflows."
-  }
+  "version": "2.0",
+  "epoch": "DELTA",
+  "capabilities": [
+    {
+      "id": "CAP-001",
+      "name": "Evolution Engine",
+      "maturity": "L3",
+      "layers": ["L3", "L4"],
+      "mechanisms": ["GRPO", "Monte-Carlo Simulation"],
+      "files": ["cortex/evolution/", "cortex/evolution_simulator.py"],
+      "standards": ["rfc-007-grand-unification.md"]
+    },
+    {
+      "id": "CAP-005",
+      "name": "Active Perception v2",
+      "maturity": "L4",
+      "layers": ["L4"],
+      "mechanisms": ["AST Parsing", "Logic Signatures"],
+      "files": ["matrix/matrix.py", "matrix/signature_manager.py"],
+      "standards": ["rfc-006-semantic-signatures.md"]
+    },
+    {
+      "id": "CAP-015",
+      "name": "FileRule Engine",
+      "maturity": "L5",
+      "layers": ["L0", "L4"],
+      "mechanisms": ["Monkey Patching", "ILS Trap"],
+      "files": ["governance/file_rule.py", "operators/os_proxy/proxy_trap.py"],
+      "standards": ["rfc-005-kernel-trap.md", "SOUL.md"]
+    },
+    {
+      "id": "CAP-021",
+      "name": "Symbolic RAG",
+      "maturity": "L4",
+      "layers": ["L4"],
+      "mechanisms": ["LSP Sourcing", "AST Extraction"],
+      "files": ["matrix/symbol_rag.py"],
+      "standards": ["rfc-009-wisdom-driven.md"]
+    },
+    {
+      "id": "CAP-025",
+      "name": "Economic Guard",
+      "maturity": "L4",
+      "layers": ["L2", "L4"],
+      "mechanisms": ["ROI Bidding", "EU Ledger"],
+      "files": ["core/Cost/energy_ledger.py", "governance/ethic_engine.py"],
+      "standards": ["rfc-008-resource-market.md"]
+    },
+    {
+      "id": "CAP-026",
+      "name": "Aesthetic Economy",
+      "maturity": "L4",
+      "layers": ["L2", "L4"],
+      "mechanisms": ["Taste Scoring", "Energy Rebate"],
+      "files": ["matrix/taste_scanner.py", "governance/standards/ils-core.py"],
+      "standards": ["rfc-011-aesthetic-economy.md"]
+    },
+    {
+      "id": "CAP-027",
+      "name": "Consensus Council",
+      "maturity": "L4",
+      "layers": ["L2", "L3"],
+      "mechanisms": ["Multi-Agent Voting", "Quorum Enforcement"],
+      "files": ["cortex/consensus_engine.py", "pao/neural-pulsar-daemon.py"],
+      "standards": ["rfc-010-hologram-consensus.md"]
+    },
+    {
+      "id": "CAP-028",
+      "name": "Closed-Loop Execution",
+      "maturity": "L4",
+      "layers": ["L2", "L3", "L4"],
+      "mechanisms": ["Meta-Review", "7-Stage Lifecycle"],
+      "files": ["governance/04-hive-org/closed_loop.py"],
+      "standards": ["rfc-014-closed-loop-protocol.md"]
+    }
+  ]
 }

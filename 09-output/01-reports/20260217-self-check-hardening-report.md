@@ -1,6 +1,6 @@
 ---
 Type: Report
-Status: FINAL
+Status: ARCHIVED
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/active/rfc-self-check-hardening-package-20260217.md

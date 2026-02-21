@@ -6,7 +6,9 @@ Owner: '@Worker-Codex'
 Authority: 07-memory/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
+Layer: L4
 ---
+
 
 ## 0. 形式化摘要 ≝
 

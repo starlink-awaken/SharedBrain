@@ -1,18 +1,19 @@
 ---
-Status: 'ACTIVE'
+Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: '07-memory/INDEX.md'
+Authority: 07-memory/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
 Layer: L4
-Constraint: 'REQUIRED'
-Architecture: 'TELOS (Context) -> Pattern (Prompt) -> Stitch (Orchestration).'
-CoALA: 'The theoretical framework for cognitive agents (Working/Episodic/Procedural Memory).'
-LangGraph: 'Best for stateful, cyclic complex agents.'
-Minimalism: 'File-system as database. No heavy servers.'
-OpenClaw: 'Best for local system control.'
-Type: 'Survey'
+Constraint: REQUIRED
+Architecture: TELOS (Context) -> Pattern (Prompt) -> Stitch (Orchestration).
+CoALA: The theoretical framework for cognitive agents (Working/Episodic/Procedural
+  Memory).
+LangGraph: Best for stateful, cyclic complex agents.
+Minimalism: File-system as database. No heavy servers.
+OpenClaw: Best for local system control.
+Type: Survey
 ---
 ## 0. 形式化摘要 ≝
 

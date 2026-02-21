@@ -1,6 +1,6 @@
 ---
 Type: Review
-Status: REVIEW
+Status: WIP
 Version: '1.0'
 Owner: '@Worker-Codex'
 Authority: 04-governance/03-protocols/rfc-protocol.md

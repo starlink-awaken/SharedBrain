@@ -1,12 +1,14 @@
 ---
 Type: Knowledge
-Status: APPROVED
+Status: ACTIVE
 Version: '0.6'
 Owner: '@Worker-Claude'
 Authority: .layermap.yaml + system-layering.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
+
 
 ## 0. 形式化摘要 ≝
 

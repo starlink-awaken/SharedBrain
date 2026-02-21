@@ -1,12 +1,14 @@
 ---
 Type: RFC
-Status: REVIEW
+Status: WIP
 Version: 1.1
 Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
+Layer: L3
 ---
+
 
 # RFC: 剩余高信号与历史断链综合治理方案
 

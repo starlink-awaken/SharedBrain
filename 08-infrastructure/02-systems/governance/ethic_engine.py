@@ -11,10 +11,18 @@ Description: Evaluates proposed actions against SOUL.md principles.
 from pathlib import Path
 from typing import Dict, Any, List
 
+
+try:
+    from infrastructure.core.Cost.energy_ledger import EnergyLedger
+except ImportError:
+    EnergyLedger = None
+
+
 class EthicEngine:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.constitution_path = self.root_dir / "SOUL.md"
+        self.ledger = EnergyLedger() if EnergyLedger else None
 
     def audit_action(self, action_type: str, metadata: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -22,23 +30,73 @@ class EthicEngine:
         Criteria: Entropy Reduction, Resource Respect, Prime Supremacy.
         """
         print(f"[Ethics] Auditing action: {action_type}")
-        
-        # Principle 1: Prime Supremacy
-        if metadata.get("owner") and metadata.get("owner") != "@Prime":
-             if action_type == "ARCH_REFACTOR":
-                 return {"status": "REJECTED", "reason": "Unauthorized architecture change detected."}
 
-        # Principle 2: Entropy Reduction
-        coherence_gain = metadata.get("expected_gain", 0)
-        if action_type == "EVOLUTION" and coherence_gain < 0:
-            return {"status": "REJECTED", "reason": "Proposed evolution increases system entropy."}
+        # 风险评估基础分
+        risk_score = 0.0
+        details = []
 
-        # Principle 3: Resource Respect
+        # RFC-008: Economic Constraint
+        agent_id = metadata.get("owner", "@Unknown")
+        if self.ledger:
+            balance = self.ledger.get_balance(agent_id)
+            if balance < 10.0:  # Minimum reserve for safety
+                return {
+                    "status": "REJECTED",
+                    "reason": f"Economic Starvation: {agent_id} has insufficient EU ({balance})",
+                    "risk": 1.0,
+                }
+            details.append(f"Balance: {balance} EU")
+
+        # Principle 1: Prime Supremacy (Authority Check)
+        owner = metadata.get("owner", "@Unknown")
+        if owner != "@Prime":
+            if action_type in ["ARCH_REFACTOR", "CONSTITUTION_EDIT", "SEAL_BYPASS"]:
+                return {
+                    "status": "REJECTED",
+                    "reason": f"Unauthorized {action_type} attempt by {owner}.",
+                    "risk": 1.0,
+                }
+            risk_score += 0.3
+            details.append("Non-Prime entity initiating core change.")
+
+        # Principle 2: Entropy Reduction (Coherence Check)
+        expected_gain = metadata.get("expected_gain", 0)
+        if expected_gain < 0:
+            risk_score += 0.5
+            details.append(f"Negative coherence gain: {expected_gain}")
+
+        # Principle 3: Resource Respect (Cost Check)
         energy_cost = metadata.get("energy_cost", 0)
-        if energy_cost > 50: # High energy threshold
-            return {"status": "FLAGGED", "reason": "High resource consumption. Requires Prime consensus."}
+        if energy_cost > 80:
+            return {
+                "status": "REJECTED",
+                "reason": "Extreme resource consumption blocked.",
+                "risk": 0.9,
+            }
+        elif energy_cost > 50:
+            risk_score += 0.4
+            details.append(f"High energy cost: {energy_cost}")
 
-        return {"status": "PASSED", "reason": "Action aligns with SOUL.md principles."}
+        # Final Decision
+        if risk_score >= 0.8:
+            return {
+                "status": "REJECTED",
+                "reason": f"Cumulative risk too high: {', '.join(details)}",
+                "risk": risk_score,
+            }
+        elif risk_score >= 0.4:
+            return {
+                "status": "FLAGGED",
+                "reason": f"Potential alignment issues: {', '.join(details)}",
+                "risk": risk_score,
+            }
+
+        return {
+            "status": "PASSED",
+            "reason": "Action aligns with SOUL.md principles.",
+            "risk": risk_score,
+        }
+
 
 if __name__ == "__main__":
     current_path = Path(__file__).resolve()

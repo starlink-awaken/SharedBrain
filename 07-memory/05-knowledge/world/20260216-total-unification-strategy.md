@@ -8,7 +8,7 @@ Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
 Constraint: MANDATORY - Board Review Required
-Phase: Epoch 2 → Epoch Alpha (Genesis Transition)
+Phase: "Epoch 2 \u2192 Epoch Alpha (Genesis Transition)"
 Tags: '[unification, architecture-singularity, autonomous-ops, l0-compliance, epoch-alpha]'
 ---
 ## 0. 形式化摘要 ≝

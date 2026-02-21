@@ -1,11 +1,12 @@
 ---
-Type: Integration (整合提案)
-Status: APPROVED
+Type: "Integration (\u6574\u5408\u63D0\u6848)"
+Status: ACTIVE
 Version: '1.0'
 Owner: '@Avatar-'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
+Layer: L3
 ---
 
 ## 0. 形式化摘要 ≝

@@ -8,14 +8,18 @@ Created: '2026-02-15'
 Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
-Birth: 对话中涌现的精彩片段 -> 被 Keeper 捕捉 -> 存入 `Patterns.md`。
+Birth: "\u5BF9\u8BDD\u4E2D\u6D8C\u73B0\u7684\u7CBE\u5F69\u7247\u6BB5 -> \u88AB Keeper\
+  \ \u6355\u6349 -> \u5B58\u5165 `Patterns.md`\u3002"
 Date: '2026-02-11'
-Human-in-the-loop: '*   User 是 **"Supreme Court" (最高法院)**。'
+Human-in-the-loop: "*   User \u662F **\"Supreme Court\" (\u6700\u9AD8\u6CD5\u9662\
+  )**\u3002"
 Moderator: User (Simulated Presence)
 Participants: '@Sage, @Devil, @Builder, @Keeper'
-Runtime: 每次 Session 只加载 `Constitution` + `Top 5 Relevant Patterns`。
+Runtime: "\u6BCF\u6B21 Session \u53EA\u52A0\u8F7D `Constitution` + `Top 5 Relevant\
+  \ Patterns`\u3002"
 Topic: Meta-Cognition & System Convergence
-Validation: 在后续对话中被 RAG 调用。如果 User 给予正向反馈 -> `Confidence Score ++`。
+Validation: "\u5728\u540E\u7EED\u5BF9\u8BDD\u4E2D\u88AB RAG \u8C03\u7528\u3002\u5982\
+  \u679C User \u7ED9\u4E88\u6B63\u5411\u53CD\u9988 -> `Confidence Score ++`\u3002"
 ---
 
 ## 0. 形式化摘要 ≝

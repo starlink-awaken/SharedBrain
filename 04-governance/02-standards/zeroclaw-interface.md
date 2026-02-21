@@ -4,7 +4,9 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
 Created: 2026-02-18
+Layer: L2
 ---
+
 
 # 🦀 ZeroClaw 硬件接口规范 (ZeroClaw Interface Spec)
 

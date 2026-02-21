@@ -1,12 +1,19 @@
 ---
-owner: "@Worker-Antigravity"
-status: "DRAFT"
-created: "2026-02-19"
-integration_target: "SharedBrain Sensor/Actuator Network"
-genomic_role: "ACTUATOR"
-repository: "AstrBotDevs/AstrBot"
-version: "master"
+owner: '@Worker-Antigravity'
+status: DRAFT
+created: '2026-02-19'
+integration_target: SharedBrain Sensor/Actuator Network
+genomic_role: ACTUATOR
+repository: AstrBotDevs/AstrBot
+version: master
+Status: DRAFT
+Version: 1.0
+Owner: TBD
+Created: 2026-02-20
+Layer: L3
+Type: Documentation
 ---
+
 
 # AstrBot: Multi-Platform Chat Actuator
 

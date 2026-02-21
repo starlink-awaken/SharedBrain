@@ -1,10 +1,16 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
 from routers import status, tasks, cortex
+import os
 
 app = FastAPI(
     title="UI-1 API Gateway", description="Universal Interface API for SharedBrain", version="1.0.0"
 )
+
+# Setup templates
+templates = Jinja2Templates(directory="templates")
 
 app.add_middleware(
     CORSMiddleware,
@@ -20,8 +26,13 @@ app.include_router(cortex.router)
 
 
 @app.get("/")
-async def root():
-    return {"message": "Welcome to UI-1 API Gateway"}
+async def root(request: Request):
+    return templates.TemplateResponse("index.html", {"request": request})
+
+
+@app.get("/dashboard")
+async def dashboard(request: Request):
+    return templates.TemplateResponse("dashboard.html", {"request": request})
 
 
 @app.get("/health")

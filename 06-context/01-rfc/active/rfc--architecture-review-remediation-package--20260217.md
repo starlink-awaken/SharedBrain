@@ -1,12 +1,14 @@
 ---
 Type: RFC
-Status: IMPLEMENTED
+Status: ACTIVE
 Version: 1.3
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
+Layer: L3
 ---
+
 
 ## 2.3 路径整改与债项清理 (Post-Audit Addendum)
 

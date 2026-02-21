@@ -1,11 +1,12 @@
 ---
-Type: Governance Enhancement (治理增强)
+Type: "Governance Enhancement (\u6CBB\u7406\u589E\u5F3A)"
 Status: SUPERSEDED
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
+Layer: L3
 ---
 
 ## 0. 形式化摘要 ≝

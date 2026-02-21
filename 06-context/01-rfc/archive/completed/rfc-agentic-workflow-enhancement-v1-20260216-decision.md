@@ -1,11 +1,12 @@
 ---
 Type: RFC Decision Request
-Status: APPROVED
+Status: ACTIVE
 Version: '1.1'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/01-rfc/INDEX.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
 ## 0. 形式化摘要 ≝
 

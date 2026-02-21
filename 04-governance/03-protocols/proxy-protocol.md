@@ -6,7 +6,9 @@ Owner: '@Worker-Claude'
 Authority: 04-governance/03-protocols/README.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
+Layer: L2
 ---
+
 
 ---
 

@@ -3,78 +3,23 @@ import os
 import re
 import subprocess
 import sys
+import os
 import time
-import importlib
-from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Dict, Any, List, Optional
+import importlib
 
-
+# 🎯 Trigger SystemLoader Auto-Pathing FIRST
 ROOT_DIR = Path(__file__).resolve().parents[3]
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/pao"))
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/perception"))
-sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems"))
+CORE_PATH = ROOT_DIR / "08-infrastructure/02-systems/core"
+if str(CORE_PATH) not in sys.path:
+    sys.path.insert(0, str(CORE_PATH))
 
-
-def _load_symbol(module_candidates: List[str], symbol: str):
-    last_error: Optional[Exception] = None
-    for module_name in module_candidates:
-        try:
-            module = importlib.import_module(module_name)
-            if hasattr(module, symbol):
-                return getattr(module, symbol)
-        except Exception as exc:
-            last_error = exc
-    if last_error:
-        raise ImportError(f"Cannot import {symbol}: {last_error}")
-    raise ImportError(f"Cannot import {symbol}")
-
-
-def _try_load_symbol(module_candidates: List[str], symbol: str):
-    try:
-        return _load_symbol(module_candidates, symbol)
-    except Exception:
-        return None
-
-
-# 🎯 P0-4 Fix: Use SystemLoader if available, otherwise direct import
 try:
     from system_loader import SystemLoader, ModuleLoaders
-
-    InSituGovernor = ModuleLoaders.load_governor()
-    EventLogManager = ModuleLoaders.load_event_log()
-    # ActionIntent and ActionStatus are usually in in_situ_governor
-    InSituGovModule = importlib.import_module("in_situ_governor")
-    ActionIntent = getattr(InSituGovModule, "ActionIntent")
-    ActionStatus = getattr(InSituGovModule, "ActionStatus")
-    InterruptManager = ModuleLoaders.load_interrupt_manager()
-    SystemHealthManager = ModuleLoaders.load_health_manager()
 except ImportError:
-    InSituGovernor = _load_symbol(["in_situ_governor", "in-situ-governor"], "InSituGovernor")
-    ActionIntent = _load_symbol(["in_situ_governor", "in-situ-governor"], "ActionIntent")
-    ActionStatus = _load_symbol(["in_situ_governor", "in-situ-governor"], "ActionStatus")
-    EventLogManager = _load_symbol(["event_log", "event-log"], "EventLogManager")
-    InterruptManager = _load_symbol(["interrupt_manager", "interrupt-manager"], "InterruptManager")
-    SystemHealthManager = _load_symbol(["health_manager", "health-manager"], "SystemHealthManager")
-
-HybridMemoryProcessor = _try_load_symbol(["processor"], "HybridMemoryProcessor")
-ContextEngineer = _try_load_symbol(["context_engineer", "context-engineer"], "ContextEngineer")
-IntentPredictor = _try_load_symbol(["intent_predictor", "intent-predictor"], "IntentPredictor")
-ArgusPerception = _try_load_symbol(
-    ["perception.argus.argus_engine", "perception.argus.argus-engine"], "ArgusPerception"
-)
-DreamingMode = _try_load_symbol(["dreaming_mode", "dreaming-mode"], "DreamingMode")
-PulseNotifier = _try_load_symbol(["pulse_notifier", "pulse-notifier"], "PulseNotifier")
-ActiveSuggestionSystem = _try_load_symbol(
-    ["active_suggestion", "active-suggestion"], "ActiveSuggestionSystem"
-)
-
-
-class _NoopProcessor:
-    def __init__(self, *_args, **_kwargs):
-        pass
+    # Manual fallback for path resolution
+    pass
 
     def process_pending(self):
         return None
@@ -115,38 +60,33 @@ import importlib.util
 
 class NeuralPulsarDaemon:
     def __init__(self, interval: int = 300):
-        self.root_dir = ROOT_DIR
-        self.event_db_path = self._resolve_path("07-memory/04-state/event_log.db")
         self.interval = interval
-        self.governor = InSituGovernor()
-        self.memory = EventLogManager(db_path=self.event_db_path)
-        self.processor = (
-            HybridMemoryProcessor(self.memory) if HybridMemoryProcessor else _NoopProcessor()
-        )
-        self.context_eng = ContextEngineer() if ContextEngineer else _NoopContextEngineer()
-        self.intent_predictor = IntentPredictor() if IntentPredictor else _NoopPredictor()
-        self.argus = ArgusPerception() if ArgusPerception else _NoopArgus()
-        self.dreamer = DreamingMode() if DreamingMode else _NoopDreaming()
-        self.notifier = PulseNotifier() if PulseNotifier else _NoopNotifier()
-        self.suggester = ActiveSuggestionSystem() if ActiveSuggestionSystem else _NoopSuggestion()
+        self.is_running = False
+        self.root_dir = ROOT_DIR
 
-        # Handle HealthManager instantiation (might be a class or instance from loader)
-        if isinstance(SystemHealthManager, type):
-            self.health_manager = SystemHealthManager()
-        else:
-            self.health_manager = SystemHealthManager
+        # Load core governance and memory managers via unified loaders
+        InSituGovernorClass = ModuleLoaders.load_governor()
+        self.governor = InSituGovernorClass() if InSituGovernorClass else None
 
+        self.log_manager = ModuleLoaders.load_event_log()()
+        self.health_manager = ModuleLoaders.load_health_manager()()
+        self.interrupt_manager = ModuleLoaders.load_interrupt_manager()()
+
+        self.event_db_path = self._resolve_path("07-memory/02-state/event_log.db")
         self.health_manager.db_path = self.event_db_path
         self.health_manager.archive_dir = self._resolve_path("07-memory/05-archive")
         os.makedirs(self.health_manager.archive_dir, exist_ok=True)
 
         # Handle InterruptManager instantiation
-        if isinstance(InterruptManager, type):
+        try:
+            from interrupt_manager import InterruptManager
+
             self.interrupt_manager = InterruptManager(
-                queue_path=self._resolve_path("07-memory/04-state/interrupt_queue.json")
+                queue_path=self._resolve_path("07-memory/02-state/interrupt_queue.json")
             )
-        else:
-            self.interrupt_manager = InterruptManager
+        except ImportError:
+            # Fallback if manual import fails
+            pass
 
         self.running = False
         self.pulse_counter = 0  # 🔧 FIX P0-1: Track pulse cycles as integer
@@ -157,6 +97,29 @@ class NeuralPulsarDaemon:
         self.last_cycle_started: Optional[float] = None
 
         self._load_subsystems()
+
+        # RFC-010: Initialize Hologram Bridge and Consensus Engine
+        try:
+            sys.path.append(str(ROOT_DIR / "08-infrastructure/03-core/Observability"))
+            from hologram_bridge import hologram_bridge
+
+            self.hologram = hologram_bridge
+            ConsensusEngineClass = ModuleLoaders.load_consensus_engine()
+            self.consensus = ConsensusEngineClass()  # Council module
+        except Exception as e:
+            print(f"[Pulsar] RFC-010 components failed to load: {e}")
+            self.hologram = None
+            self.consensus = None
+
+        # Initialize missing attribute fallbacks (used in pulse_cycle)
+        self.memory = self.log_manager  # Line 160: memory for append_event
+        self.argus = _NoopArgus()  # Line 235: argus for scan_external_world
+        self.context_eng = _NoopContextEngineer()  # Line 314: context_eng for record_feedback
+        self.dreamer = _NoopDreaming()  # Line 371: dreamer for enter_dream_state
+        self.suggester = _NoopSuggestion()  # Line 373: suggester for check_for_stagnation
+        self.notifier = _NoopNotifier()  # Line 218, 377: notifier for notify
+        self.intent_predictor = _NoopPredictor()  # intent_predictor for predict_next_intent
+        self.processor = None  # Line 311: processor for process_pending
 
     def _load_subsystems(self):
         """Dynamically load Epoch 3 subsystems to avoid hard dependencies."""
@@ -240,6 +203,16 @@ class NeuralPulsarDaemon:
         sensed_state = self._sense_environment(drift_seconds)
         self.memory.append_event("system_sense", sensed_state)
 
+        # RFC-010: Stream state to Hologram
+        if self.hologram:
+            import asyncio
+
+            try:
+                # Basic non-blocking bridge update
+                asyncio.run(self.hologram.stream_state(sensed_state.get("matrix", {}), "ACTIVE"))
+            except Exception as e:
+                print(f"[P1] Hologram stream failed: {e}")
+
         preemption = self.interrupt_manager.check_for_preemption(3)
         if preemption and int(preemption.get("level", 3)) <= 1:
             print(
@@ -281,7 +254,21 @@ class NeuralPulsarDaemon:
 
         prediction = None
         try:
-            prediction = self.intent_predictor.predict_next_intent()
+            if hasattr(self.intent_predictor, "predict_next_intent"):
+                prediction = self.intent_predictor.predict_next_intent()
+            elif hasattr(self.intent_predictor, "predict_evolution_intent"):
+                prediction_data = self.intent_predictor.predict_evolution_intent()
+                from collections import namedtuple
+
+                Prediction = namedtuple(
+                    "Prediction", ["command", "confidence", "source", "trajectory"]
+                )
+                prediction = Prediction(
+                    command=prediction_data.get("intent", "stabilize"),
+                    confidence=1.0 if prediction_data.get("intent") != "debug" else 0.0,
+                    source="IntentPredictor",
+                    trajectory=[prediction_data.get("target", "system")],
+                )
         except Exception as e:
             print(f"[P1] Intent prediction failed: {e}")
 
@@ -349,6 +336,21 @@ class NeuralPulsarDaemon:
             )
         except Exception as e:
             print(f"[Pulsar] Hygiene audit failed: {e}")
+
+        # RFC-010: Trigger Active Hunting (Red-Blue Team Simulation)
+        try:
+            from probes.security_probe import SecurityProbe
+
+            print("[P4] 🛡️ Active Hunting engaged: Stressing Governor...")
+            probe = SecurityProbe(self.governor)
+            # Simulate a bypass attempt to verify ProxyTrap/Governor
+            result = probe.run_attack_vector("BYPASS_ILS_DIRECT_OPEN")
+            print(f"[P4] 🛡️ Probe Result: {result}")
+            self.memory.append_event(
+                "security_probe", {"result": result, "vector": "BYPASS_ILS_DIRECT_OPEN"}
+            )
+        except Exception as e:
+            print(f"[P4] Active Hunting skipped/failed: {e}")
 
         if (
             self.pulse_counter % 5 == 0
@@ -435,7 +437,7 @@ class NeuralPulsarDaemon:
             gaps = [timestamps[i] - timestamps[i - 1] for i in range(1, len(timestamps))]
             avg_interval = sum(gaps) / len(gaps)
 
-        db_path = getattr(self.memory, "db_path", "07-memory/04-state/event_log.db")
+        db_path = getattr(self.memory, "db_path", "07-memory/02-state/event_log.db")
         db_size_bytes = os.path.getsize(db_path) if os.path.exists(db_path) else 0
 
         return {
@@ -664,6 +666,6 @@ class NeuralPulsarDaemon:
 
 
 if __name__ == "__main__":
-    daemon = NeuralPulsarDaemon(interval=1)
-    daemon._pulse_cycle()
-    print("[Test] Single pulse complete.")
+    # 5-minute (300 seconds) autonomous heartbeat interval
+    daemon = NeuralPulsarDaemon(interval=300)
+    daemon.start()

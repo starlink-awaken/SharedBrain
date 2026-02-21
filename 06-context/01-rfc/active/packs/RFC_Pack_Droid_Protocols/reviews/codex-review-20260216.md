@@ -1,6 +1,6 @@
 ---
 Type: Code Review
-Status: IMPLEMENTED
+Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/README.md

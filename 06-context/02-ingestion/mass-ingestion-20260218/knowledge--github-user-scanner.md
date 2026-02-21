@@ -1,12 +1,19 @@
 ---
-owner: "@Worker-Antigravity"
-status: "DRAFT"
-created: "2026-02-19"
-integration_target: "SharedBrain Sensor/Actuator Network"
-genomic_role: "SENSOR"
-repository: "kaifcodec/user-scanner"
-version: "1.3.0"
+owner: '@Worker-Antigravity'
+status: DRAFT
+created: '2026-02-19'
+integration_target: SharedBrain Sensor/Actuator Network
+genomic_role: SENSOR
+repository: kaifcodec/user-scanner
+version: 1.3.0
+Status: DRAFT
+Version: 1.0
+Owner: TBD
+Created: 2026-02-20
+Layer: L3
+Type: Documentation
 ---
+
 
 # user-scanner: OSINT Email/Username Sensor
 

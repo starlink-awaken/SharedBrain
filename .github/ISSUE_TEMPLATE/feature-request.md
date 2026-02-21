@@ -8,7 +8,10 @@ Type: Knowledge
 Status: DRAFT
 Owner: '@Worker-Antigravity'
 Created: '2026-02-15'
+Version: 1.0
+Layer: L3
 ---
+
 
 ## Is your feature request related to a problem?
 <!-- A clear and concise description of what the problem is. -->

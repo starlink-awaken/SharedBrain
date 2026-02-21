@@ -1,12 +1,14 @@
 ---
 Type: Technical Specification
-Status: REQUIRED VALIDATION
-Version: "1.0"
+Status: WIP
+Version: '1.0'
 Owner: '@Keeper-'
 Authority: 02-heaven/06-mnemosyne/, 09-output/02-archives/
 Created: 2026-02-17
-Updated: "2026-02-17"
+Updated: '2026-02-17'
+Layer: L3
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

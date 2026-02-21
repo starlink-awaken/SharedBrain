@@ -1,6 +1,6 @@
 ---
 Type: Report
-Status: FINAL
+Status: ARCHIVED
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/active/rfc-residual-hygiene-and-legacy-links-remediation-20260217.md

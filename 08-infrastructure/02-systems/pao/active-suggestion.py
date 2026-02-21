@@ -222,7 +222,7 @@ class ActiveSuggestionSystem:
 
         if self.interrupt_mgr:
             self.interrupt_mgr.raise_interrupt(
-                InterruptLevel.INT2, "ActiveSuggestionSystem", payload
+                InterruptLevel.INT2, "ActiveSuggestionSystem", payload, caller="ActiveSuggestionSystem"
             )
             print("  ✅ INT2 Suggestion raised with dynamic suggestions.")
         else:

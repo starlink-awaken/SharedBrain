@@ -74,18 +74,22 @@ class ClassificationLevel(str, Enum):
 # ============================================================================
 
 
-@dataclass
-class ActionIntent:
-    """Represents an action to be authorized."""
+try:
+    from governance.standards.unified_models import ActionIntent, AuthResult, EventType
+except ImportError:
 
-    id: str
-    actor: str
-    target_path: str
-    operation: str  # create, read, update, delete, execute
-    target_layer: int
-    reversible: bool
-    priority: int  # 0 = INT0 (highest), 1 = INT1, 2 = INT2+ (lowest)
-    context: Dict[str, Any] = field(default_factory=dict)
+    @dataclass
+    class ActionIntent:
+        """Represents an action to be authorized."""
+
+        id: str
+        actor: str
+        target_path: str
+        operation: str  # create, read, update, delete, execute
+        target_layer: int
+        reversible: bool
+        priority: int  # 0 = INT0 (highest), 1 = INT1, 2 = INT2+ (lowest)
+        context: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -302,6 +306,39 @@ class ImmuneLawSystem:
         self._key_ring: Dict[str, Any] = {}
         self._event_cache: List[Event] = []
 
+        # RFC-005: Activate Kernel-level IO Trap
+        try:
+            from infrastructure.operators.os_proxy.proxy_trap import trap_controller
+
+            # Assign governor to trap_controller for runtime validation
+            trap_controller.governor = self
+            trap_controller.activate()
+        except ImportError:
+            print("WARNING: ProxyTrap not found. Kernel-level protection disabled.")
+
+        # RFC-011: Initialize Aesthetic Economy components
+        try:
+            from energy_ledger import EnergyLedger
+            from taste_scanner import TasteScanner
+
+            self.ledger = EnergyLedger()
+            self.taste_scanner = TasteScanner()
+        except ImportError:
+            try:
+                # Absolute fallback
+                import sys
+                import os
+
+                # Add systems to path if needed, but ilscore.py should handle it
+                from infrastructure.core.Cost.energy_ledger import EnergyLedger
+                from infrastructure.systems.matrix.taste_scanner import TasteScanner
+
+                self.ledger = EnergyLedger()
+                self.taste_scanner = TasteScanner()
+            except ImportError:
+                self.ledger = None
+                self.taste_scanner = None
+
     # ========================================================================
     # LAW PILLAR: Authorization & Governance
     # ========================================================================
@@ -393,6 +430,34 @@ class ImmuneLawSystem:
                 {"error": str(e)},
             )
             raise
+
+    def finalize_action(self, actor: str, target: str, result: str, content: Optional[str] = None):
+        """
+        RFC-011: Post-action hook to apply Aesthetic Economy rebates.
+        """
+        if result == "success" and self.ledger and self.taste_scanner and content:
+            # 1. Scan for Taste
+            taste = self.taste_scanner.evaluate_taste(content)
+            score = taste.get("taste_score", 0.5)
+
+            # 2. Calculate Rebate (Formula: Base_Cost * (Taste_Score - 0.5) * 100)
+            # Simple linear reward: 1.0 score -> 50 EU reward; 0.0 score -> 50 EU penalty
+            rebate = (score - 0.5) * 100.0
+
+            if rebate > 0:
+                self.ledger.apply_rebate(actor, rebate, f"High Taste Score: {score}")
+            elif rebate < 0:
+                self.ledger.charge(actor, abs(rebate), f"Low Taste Penalty: {score}")
+
+            # 3. Log the aesthetic event
+            self._log_event(
+                EventType.GOVERNANCE,
+                actor,
+                "finalize",
+                target,
+                "success",
+                {"taste_score": score, "rebate": rebate},
+            )
 
     def verify_action(
         self,
@@ -1012,6 +1077,14 @@ class ImmuneLawSystem:
 class DefaultAuthorizer(AuthorizerPlugin):
     """Default authorizer wrapping In-situ Governor."""
 
+    def __init__(self):
+        try:
+            from infrastructure.systems.governance.in_situ_governor import InSituGovernor
+
+            self.governor = InSituGovernor()
+        except ImportError:
+            self.governor = None
+
     def authorize(
         self,
         intent: ActionIntent,
@@ -1023,36 +1096,74 @@ class DefaultAuthorizer(AuthorizerPlugin):
         In Phase 1, we wrap the existing governor without refactoring it.
         In later phases, we'll migrate its logic here.
         """
-        # TODO: Import and wrap real InSituGovernor in Phase 1
-        # from ...infrastructure.systems.governance.in_situ_governor import InSituGovernor
-        # governor = InSituGovernor()
-        # status = governor.pre_action_intercept(intent, actor_layer)
+        if self.governor:
+            # Map ActionIntent to Governor's ActionIntent dataclass
+            # InSituGovernor uses its own ActionIntent from in_situ_governor
+            try:
+                from infrastructure.systems.governance.in_situ_governor import (
+                    ActionIntent as GovernorIntent,
+                )
 
-        # For now, stub implementation
+                governor_intent = GovernorIntent(
+                    id=str(uuid.uuid4()),
+                    actor=intent.actor,
+                    target_path=intent.target_path,
+                    operation=intent.operation,
+                    target_layer=intent.target_layer,
+                    reversible=intent.reversible,
+                    priority=intent.priority,
+                )
+                # Governor uses pre_action_intercept(intent, actor_layer)
+                result = self.governor.pre_action_intercept(governor_intent, actor_layer)
+                # Convert ActionStatus enum to boolean
+                permitted = (
+                    result.value == "permitted"
+                    if hasattr(result, "value")
+                    else str(result) == "permitted"
+                )
+                return (
+                    permitted,
+                    f"Governor decision: {result.value if hasattr(result, 'value') else result}",
+                    "rule-governor-delegate",
+                )
+            except Exception as e:
+                return False, f"Governor error: {str(e)}", "rule-governor-error"
+
+        # Fallback if governor not loaded
         if intent.target_layer < actor_layer:
             return False, "Layer violation", "rule-layer-access"
 
-        return True, "Authorized", "rule-default-permit"
+        return True, "Authorized (Fallback)", "rule-default-permit"
 
 
 class DefaultHealthChecker(HealthCheckerPlugin):
     """Default health checker wrapping System Health Manager."""
 
+    def __init__(self):
+        try:
+            from infrastructure.systems.governance.health_manager import SystemHealthManager
+
+            self.manager = SystemHealthManager()
+        except ImportError:
+            self.manager = None
+
     def get_system_health(self) -> Tuple[float, str]:
         """
         Get current system health status.
-
-        TODO: Wrap real SystemHealthManager in Phase 1
         """
-        # For now, return healthy status
+        if self.manager:
+            status = self.manager.get_status()
+            return status.get("load", 0.0), status.get("status", "unknown")
+
         return 0.5, "healthy"
 
     def handle_emergency(self) -> bool:
         """
         Handle emergency if memory exceeds limit.
-
-        TODO: Wrap real SystemHealthManager emergency protocol
         """
+        if self.manager:
+            return self.manager.trigger_emergency_protocol()
+
         return True
 
 
@@ -1060,14 +1171,31 @@ class DefaultEventLogger(EventLoggerPlugin):
     """Default event logger wrapping Event Log."""
 
     def __init__(self):
+        try:
+            from infrastructure.systems.memory.event_log import EventLogManager
+
+            self.manager = EventLogManager()
+        except ImportError:
+            self.manager = None
         self._events: List[Event] = []
 
     def append_event(self, event: Event) -> str:
         """
         Log an event.
-
-        TODO: Wrap real EventLogManager in Phase 1
         """
+        if self.manager:
+            self.manager.commit(
+                event.type.value,
+                {
+                    "id": event.id,
+                    "actor": event.actor,
+                    "action": event.action,
+                    "target": event.target,
+                    "result": event.result,
+                    "payload": event.payload,
+                },
+            )
+
         self._events.append(event)
         return event.id
 

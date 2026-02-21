@@ -1,6 +1,6 @@
 ---
 Type: Whitepaper
-Status: RELEASED
+Status: ACTIVE
 Version: 1.0 (Epoch Alpha)
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

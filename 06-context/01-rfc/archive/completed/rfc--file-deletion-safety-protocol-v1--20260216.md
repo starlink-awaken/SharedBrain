@@ -6,6 +6,7 @@ Owner: '@Worker-Droid'
 Authority: 06-context/01-rfc/README.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L3
 ---
 
 # RFC: 文件删除安全协议 (File Deletion Safety Protocol)

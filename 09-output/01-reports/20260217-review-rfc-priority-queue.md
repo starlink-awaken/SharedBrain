@@ -6,7 +6,9 @@ Owner: '@Worker-Codex'
 Authority: 06-context/01-rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
+Layer: L4
 ---
+
 
 # REVIEW RFC 待审清单与优先级队列（2026-02-17）
 

@@ -8,7 +8,7 @@ Created: '2026-02-15'
 Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
-Format: DISPATCH.md §10.3
+Format: "DISPATCH.md \xA710.3"
 ---
 
 ## 0. 形式化摘要 ≝

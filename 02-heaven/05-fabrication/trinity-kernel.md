@@ -4,7 +4,9 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
 Created: 2026-02-18
+Layer: L0
 ---
+
 
 # Trinity Kernel — 三位一体内核架构
 

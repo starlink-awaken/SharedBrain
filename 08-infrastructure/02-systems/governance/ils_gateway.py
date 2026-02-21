@@ -42,17 +42,47 @@ class ils_gateway:
             "08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml"
         )
 
+
+try:
+    from in_situ_governor import InSituGovernor, ActionStatus
+except ImportError:
+    from system_loader import SystemLoader
+
+    InSituGovernor = SystemLoader.load(
+        candidates=["in_situ_governor", "in-situ-governor"], symbol="InSituGovernor", required=True
+    )
+    ActionStatus = SystemLoader.load(
+        candidates=["in_situ_governor", "in-situ-governor"], symbol="ActionStatus", required=True
+    )
+
+
+class ils_gateway:
+    def __init__(self, db_path: str = "07-memory/02-state/omniscient_chain.db"):
+        self.root_dir = Path(__file__).resolve().parents[3]
+        self.db_path = self._resolve_path(db_path)
+        self._init_omniscient_chain()
+        self.matrix_path = self._resolve_path(
+            "08-infrastructure/02-systems/matrix/matrix_data.json"
+        )
+        self.rules_path = self._resolve_path(
+            "08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml"
+        )
+
         current_dir = str(Path(__file__).parent.resolve())
         if current_dir not in sys.path:
             sys.path.insert(0, current_dir)
 
-        self.governor_mod = importlib.import_module("in-situ-governor")
-        self.health_mod = importlib.import_module("health-manager")
-        self.autonomy_mod = importlib.import_module("autonomy-manager")
+        # Add core for system_loader
+        core_path = str(self.root_dir / "08-infrastructure/02-systems/core")
+        if core_path not in sys.path:
+            sys.path.append(core_path)
 
-        self.governor = self.governor_mod.InSituGovernor()
-        self.health = self.health_mod.SystemHealthManager()
-        self.autonomy = self.autonomy_mod.AutonomyManager()
+        from health_manager import SystemHealthManager
+        from autonomy_manager import AutonomyManager
+
+        self.governor = InSituGovernor()
+        self.health = SystemHealthManager()
+        self.autonomy = AutonomyManager()
         self.health.db_path = self._resolve_path("07-memory/02-state/event_log.db")
 
     def _init_omniscient_chain(self):
@@ -78,7 +108,6 @@ class ils_gateway:
         context_load = self._estimate_context_load()
 
         try:
-            ActionStatus = self.governor_mod.ActionStatus
             gov_status = self.governor.pre_action_intercept(intent, actor_layer=3)
 
             if gov_status == ActionStatus.BLOCKED:
