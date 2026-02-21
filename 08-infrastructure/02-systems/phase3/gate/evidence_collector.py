@@ -114,6 +114,8 @@ class EvidenceCollector:
                 started_at=started_at,
             )
 
+        assert definition is not None
+
         required_remaining = set(definition.required_evidence_types)
         validated_items: list[Evidence] = []
 
@@ -173,18 +175,68 @@ class EvidenceCollector:
         gate_id: str,
         intent_id: str,
         raw_evidence: Sequence[dict[str, object]],
-        **kwargs: object,
+        collector: str = "auto",
+        metadata: dict[str, object] | None = None,
     ) -> CollectionResult:
-        return self.collect_for_gate(gate_id, GateLevel.G0, intent_id, raw_evidence, **kwargs)
+        return self.collect_for_gate(
+            gate_id=gate_id,
+            gate_level=GateLevel.G0,
+            intent_id=intent_id,
+            raw_evidence=raw_evidence,
+            collector=collector,
+            metadata=metadata,
+        )
 
     def collect_g1(
         self,
         gate_id: str,
         intent_id: str,
         raw_evidence: Sequence[dict[str, object]],
-        **kwargs: object,
+        collector: str = "auto",
+        metadata: dict[str, object] | None = None,
     ) -> CollectionResult:
-        return self.collect_for_gate(gate_id, GateLevel.G1, intent_id, raw_evidence, **kwargs)
+        return self.collect_for_gate(
+            gate_id=gate_id,
+            gate_level=GateLevel.G1,
+            intent_id=intent_id,
+            raw_evidence=raw_evidence,
+            collector=collector,
+            metadata=metadata,
+        )
+
+    def collect_g2(
+        self,
+        gate_id: str,
+        intent_id: str,
+        raw_evidence: Sequence[dict[str, object]],
+        collector: str = "auto",
+        metadata: dict[str, object] | None = None,
+    ) -> CollectionResult:
+        return self.collect_for_gate(
+            gate_id=gate_id,
+            gate_level=GateLevel.G2,
+            intent_id=intent_id,
+            raw_evidence=raw_evidence,
+            collector=collector,
+            metadata=metadata,
+        )
+
+    def collect_g3(
+        self,
+        gate_id: str,
+        intent_id: str,
+        raw_evidence: Sequence[dict[str, object]],
+        collector: str = "auto",
+        metadata: dict[str, object] | None = None,
+    ) -> CollectionResult:
+        return self.collect_for_gate(
+            gate_id=gate_id,
+            gate_level=GateLevel.G3,
+            intent_id=intent_id,
+            raw_evidence=raw_evidence,
+            collector=collector,
+            metadata=metadata,
+        )
 
     def validate_bundle(self, bundle: EvidenceBundle) -> tuple[bool, list[str]]:
         try:
@@ -262,6 +314,17 @@ class EvidenceCollector:
         if isinstance(provided_type, str) and provided_type.strip() != "":
             if provided_type not in EVIDENCE_TYPES:
                 return "", f"Unknown evidence_type '{provided_type}'."
+            evidence_definition = EVIDENCE_TYPES[provided_type]
+            if (
+                evidence_definition.ttl_seconds != evidence.ttl_seconds
+                or evidence_definition.quality_threshold != evidence.quality_threshold
+            ):
+                return (
+                    "",
+                    "Evidence contract does not match evidence_type "
+                    f"'{provided_type}': ttl={evidence.ttl_seconds}, "
+                    f"threshold={evidence.quality_threshold}.",
+                )
             return provided_type, None
 
         contract_match = [

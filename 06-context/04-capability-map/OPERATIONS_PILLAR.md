@@ -4,7 +4,7 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: 2026-02-20
-Layer: L4
+Layer: L3
 ---
 
 # Capability: Operations Pillar (Immune System & CI/CD)

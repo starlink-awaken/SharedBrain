@@ -46,9 +46,9 @@ class WaiverResult:
 
 _ROLE_PERMISSIONS: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType(
     {
-        "prime": ("override_any", "approve_constitutional"),
+        "prime": ("override_any", "approve_constitutional", "waive"),
         "governor": ("enforce_laws", "validate_constitutional"),
-        "board": ("approve_rfc", "approve_waiver", "vote_escalation"),
+        "board": ("approve_rfc", "approve_waiver", "vote_escalation", "waive"),
         "architect": ("design_system", "approve_technical"),
         "squad_lead": ("coordinate_squad", "assign_task", "report_status"),
         "worker": ("execute_task", "submit_evidence", "request_help"),

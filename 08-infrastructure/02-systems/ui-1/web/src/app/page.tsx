@@ -14,7 +14,10 @@ import { AuditLog } from '@/components/AuditLog';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { SystemOverview } from '@/components/SystemOverview';
 import { CapabilityMap } from '@/components/CapabilityMap';
-import { fetchDashboardMetrics, fetchMatrixData, fetchMemorySync, fetchSkills, fetchGovernanceCompliance } from '@/lib/api';
+import { WorkerGrid } from '@/components/WorkerGrid';
+import { ImmuneSystemLog } from '@/components/ImmuneSystemLog';
+import { NeuralPulsarStatus } from '@/components/NeuralPulsarStatus';
+import { fetchDashboardMetrics, fetchMatrixData, fetchMemorySync, fetchSkills, fetchGovernanceCompliance, fetchSystemOverview } from '@/lib/api';
 
 export default function DashboardPage() {
   const [mounted, setMounted] = useState(false);
@@ -24,75 +27,65 @@ export default function DashboardPage() {
   const [memorySyncData, setMemorySyncData] = useState<any>(null);
   const [skillsData, setSkillsData] = useState<any>(null);
   const [governanceData, setGovernanceData] = useState<any>(null);
+  const [systemOverview, setSystemOverview] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeNav, setActiveNav] = useState('overview');
 
   useEffect(() => {
-    // 确保只在客户端执行
     setMounted(true);
-    console.log('[Dashboard] useEffect triggered, starting to load data...');
     async function loadData() {
-      try {
-        console.log('[Dashboard] Fetching dashboard metrics...');
-        const dashboard = await fetchDashboardMetrics();
-        console.log('[Dashboard] Dashboard metrics received:', dashboard);
+      console.log('🚀 Initializing Neural Link...');
+      
+      const safeFetch = async (fetcher: () => Promise<any>, label: string, defaultValue: any = null) => {
+        try {
+          const start = performance.now();
+          const data = await fetcher();
+          console.log(`✅ [${label}] Loaded in ${Math.round(performance.now() - start)}ms`);
+          return data;
+        } catch (err) {
+          console.error(`❌ [${label}] Failed to load:`, err);
+          return defaultValue;
+        }
+      };
 
-        console.log('[Dashboard] Fetching matrix data...');
-        const matrix = await fetchMatrixData();
-        console.log('[Dashboard] Matrix data received:', matrix);
+      // Concurrent fetch but with individual safety
+      const [dashboard, matrix, memorySync, skills, governance, overview] = await Promise.all([
+        safeFetch(fetchDashboardMetrics, 'Dashboard'),
+        safeFetch(fetchMatrixData, 'Matrix', { nodes: [], relations: [] }),
+        safeFetch(fetchMemorySync, 'MemorySync'),
+        safeFetch(fetchSkills, 'Skills'),
+        safeFetch(fetchGovernanceCompliance, 'Governance'),
+        safeFetch(fetchSystemOverview, 'Overview')
+      ]);
 
-        console.log('[Dashboard] Fetching memory sync data...');
-        const memorySync = await fetchMemorySync();
-        console.log('[Dashboard] Memory sync data received:', memorySync);
-
-        console.log('[Dashboard] Fetching skills data...');
-        const skills = await fetchSkills();
-        console.log('[Dashboard] Skills data received:', skills);
-
-        console.log('[Dashboard] Fetching governance data...');
-        const governance = await fetchGovernanceCompliance();
-        console.log('[Dashboard] Governance data received:', governance);
-
-        setDashboardMetrics(dashboard);
-        setMatrixData(matrix);
-        setMemorySyncData(memorySync);
-        setSkillsData(skills);
-        setGovernanceData(governance);
-      } catch (err) {
-        console.error('[Dashboard] Error loading data:', err);
-        setError(err instanceof Error ? err.message : '加载失败');
-      } finally {
-        setLoading(false);
-      }
+      if (dashboard) setDashboardMetrics(dashboard);
+      if (matrix) setMatrixData(matrix);
+      if (memorySync) setMemorySyncData(memorySync);
+      if (skills) setSkillsData(skills);
+      if (governance) setGovernanceData(governance);
+      if (overview) setSystemOverview(overview);
+      
+      setLoading(false);
     }
     loadData();
   }, []);
 
   // Skip SSR to avoid hydration mismatch
-  if (!mounted) {
+  if (!mounted || loading) {
     return (
       <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: 'linear-gradient(135deg, #0a0a0f 0%, #12121a 100%)' }}
+        className="min-h-screen flex items-center justify-center bg-[#0a0a0f]"
       >
         <div className="text-center">
-          <div className="relative">
-            <div
-              className="w-16 h-16 rounded-full animate-spin"
-              style={{ border: '4px solid rgba(0, 245, 212, 0.2)', borderTopColor: '#00f5d4' }}
-            ></div>
-            <div
-              className="absolute inset-0 w-16 h-16 rounded-full animate-spin"
-              style={{
-                border: '4px solid transparent',
-                borderTopColor: '#00b8a9',
-                animationDirection: 'reverse',
-                animationDuration: '1.5s',
-              }}
-            ></div>
+          <div className="relative w-24 h-24 mx-auto">
+            <div className="absolute inset-0 rounded-full border-2 border-cyan-500/20 animate-pulse-ring"></div>
+            <div className="absolute inset-4 rounded-full border-2 border-purple-500/20 animate-pulse-ring" style={{ animationDelay: '1s' }}></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-4xl animate-pulse">🧠</span>
+            </div>
           </div>
-          <p className="mt-6 text-cyan-400 font-medium">加载中...</p>
-          <p className="mt-2 text-sm text-gray-500">正在获取系统数据</p>
+          <p className="mt-8 text-cyan-400 font-black tracking-[0.2em] uppercase text-sm animate-pulse">Initializing Genesis Link...</p>
+          <p className="mt-2 text-[10px] text-gray-600 font-mono">Synchronizing Neural Matrix</p>
         </div>
       </div>
     );
@@ -239,153 +232,82 @@ export default function DashboardPage() {
       case 'overview':
       default:
         return (
-          <>
-            {/* 第一行：健康度评分（通栏） */}
-            <section>
-              <div className="flex items-center gap-2 mb-4">
-                <span
-                  className="h-6 rounded-full"
-                  style={{
-                    width: '4px',
-                    background: 'linear-gradient(180deg, #00f5d4 0%, #00b8a9 100%)',
-                  }}
-                ></span>
-                <h2 className="text-lg font-bold text-white">系统健康度</h2>
-              </div>
+          <div className="space-y-8 pb-12">
+            {/* Top Row: System Heartbeat & Health */}
+            <div className="grid gap-6 lg:grid-cols-3">
               <HealthScoreCard
+                className="lg:col-span-2"
                 score={dashboardMetrics?.overall_health_score || 0}
                 status={dashboardMetrics?.overall_status || 'critical'}
               />
+              <NeuralPulsarStatus data={components.neural_pulsar || {}} />
+            </div>
+
+            {/* Neural Mirror: Matrix & Governance */}
+            <div className="grid gap-6 lg:grid-cols-2">
+               <section>
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="h-4 w-1 bg-cyan-500 rounded-full"></span>
+                    <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Coherence Matrix</h2>
+                  </div>
+                  <div className="neural-card rounded-2xl p-6 h-[400px] overflow-hidden relative">
+                    <CoherenceGraph data={matrixData} />
+                  </div>
+               </section>
+               <ImmuneSystemLog intercepts={dashboardMetrics?.recent_intercepts || []} />
+            </div>
+
+            {/* Worker Hive: Cognitive Load */}
+            <section>
+              <div className="flex items-center gap-2 mb-4">
+                <span className="h-4 w-1 bg-purple-500 rounded-full"></span>
+                <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Worker Hive & Cognitive Load</h2>
+              </div>
+              <WorkerGrid 
+                workers={systemOverview?.workers || []} 
+                loads={dashboardMetrics?.worker_load || {}} 
+              />
             </section>
 
-            {/* 第二行：4 个组件状态卡片 */}
-            <section className="mt-8">
+            {/* Pillar Status */}
+            <section>
               <div className="flex items-center gap-2 mb-4">
-                <span
-                  className="h-6 rounded-full"
-                  style={{
-                    width: '4px',
-                    background: 'linear-gradient(180deg, #00f5d4 0%, #00b8a9 100%)',
-                  }}
-                ></span>
-                <h2 className="text-lg font-bold text-white">组件状态</h2>
+                <span className="h-4 w-1 bg-blue-500 rounded-full"></span>
+                <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Subsystem Integrity</h2>
               </div>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {components.neural_pulsar && <ComponentCard name="Neural Pulsar" status={components.neural_pulsar} />}
-                {components.matrix && <ComponentCard name="Matrix" status={components.matrix} />}
-                {components['3pc_sync'] && <ComponentCard name="3PC Sync" status={components['3pc_sync']} />}
-                {components.governance && <ComponentCard name="Governance" status={components.governance} />}
+                {components.neural_pulsar && <ComponentCard name="Pulsar Daemon" status={components.neural_pulsar} />}
+                {components.matrix && <ComponentCard name="Matrix Engine" status={components.matrix} />}
+                {components['3pc_sync'] && <ComponentCard name="Memory Sync" status={components['3pc_sync']} />}
+                {components.governance && <ComponentCard name="Immune Core" status={components.governance} />}
               </div>
             </section>
 
-            {/* 第三行：3 个图表卡片 */}
-            <section className="mt-8">
-        <div className="flex items-center gap-2 mb-4">
-          <span
-            className="h-6 rounded-full"
-            style={{
-              width: '4px',
-              background: 'linear-gradient(180deg, #00f5d4 0%, #00b8a9 100%)',
-            }}
-          ></span>
-          <h2 className="text-lg font-bold text-white">数据分析</h2>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <ChartCard
-            title="事件类型分布"
-            type="pie"
-            data={Object.entries(components.neural_pulsar?.data?.event_types || {}).map(([name, value]) => ({ name, value: value as number }))}
-          />
-          <ChartCard
-            title="同步率"
-            type="bar"
-            data={[
-              { name: '同步率', value: components['3pc_sync']?.sync_rate || 0 },
-            ]}
-          />
-          <ChartCard
-            title="事件统计"
-            type="bar"
-            data={[
-              { name: '总事件', value: components['3pc_sync']?.total_events || 0 },
-              { name: '已同步', value: components['3pc_sync']?.synced || 0 },
-              { name: '待处理', value: components['3pc_sync']?.pending || 0 },
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* 第四行：Coherence Graph（通栏） */}
-      <section className="mt-8">
-        <div className="flex items-center gap-2 mb-4">
-          <span
-            className="h-6 rounded-full"
-            style={{
-              width: '4px',
-              background: 'linear-gradient(180deg, #00f5d4 0%, #00b8a9 100%)',
-            }}
-          ></span>
-          <h2 className="text-lg font-bold text-white">Coherence Graph</h2>
-        </div>
-        <div
-          className="rounded-2xl p-6 overflow-hidden"
-          style={{
-            background: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(0, 245, 212, 0.1)',
-          }}
-        >
-          <CoherenceGraph data={matrixData} />
-        </div>
-      </section>
-
-      {/* 第五行：事件流监控（通栏） */}
-      <section className="mt-8">
-        <EventStream syncData={components['3pc_sync']} />
-      </section>
-
-      {/* 第六行：记忆同步状态（通栏） */}
-      <section className="mt-8">
-        <div className="flex items-center gap-2 mb-4">
-          <span
-            className="h-6 rounded-full"
-            style={{
-              width: '4px',
-              background: 'linear-gradient(180deg, #00f5d4 0%, #00b8a9 100%)',
-            }}
-          ></span>
-          <h2 className="text-lg font-bold text-white">记忆同步</h2>
-        </div>
-        <div
-          className="rounded-2xl p-6 overflow-hidden"
-          style={{
-            background: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(0, 245, 212, 0.1)',
-          }}
-        >
-          <MemorySync data={memorySyncData} />
-        </div>
-      </section>
-
-      {/* 第七行：Phase3质量门禁 */}
-      <section className="mt-8">
-        <Phase3Gates className="rounded-2xl p-6" />
-      </section>
-
-      {/* 第八行：技能矩阵 */}
-      <section className="mt-8">
-        <SkillMatrix />
-      </section>
-
-      {/* 第九行：治理合规 */}
-      <section className="mt-8">
-        <GovernancePanel className="rounded-2xl p-6" />
-      </section>
-
-      {/* 第十行：审计日志 */}
-      <section className="mt-8 mb-8">
-        <AuditLog />
-      </section>
-          </>
+            {/* Latest Brain Reports (Knowledge Distillation) */}
+            {dashboardMetrics?.latest_reports && dashboardMetrics.latest_reports.length > 0 && (
+              <section>
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="h-4 w-1 bg-emerald-500 rounded-full"></span>
+                  <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Latest Brain Evolutions</h2>
+                </div>
+                <div className="grid gap-4 md:grid-cols-3">
+                  {dashboardMetrics.latest_reports.map((report: any, idx: number) => (
+                    <div key={idx} className="neural-card p-4 rounded-xl group cursor-pointer">
+                      <div className="flex justify-between items-start mb-2">
+                        <span className="text-[10px] text-emerald-500 font-bold uppercase">Distilled Knowledge</span>
+                        <span className="text-[10px] text-gray-600">{new Date(report.created_at).toLocaleDateString()}</span>
+                      </div>
+                      <h4 className="text-sm font-bold text-gray-200 group-hover:text-cyan-400 transition-colors truncate">{report.title}</h4>
+                      <div className="mt-4 flex items-center gap-2 text-[10px] text-gray-500">
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        {report.filename}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
         );
     }
   };

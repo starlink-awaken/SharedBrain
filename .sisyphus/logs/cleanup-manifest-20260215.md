@@ -5,7 +5,7 @@ Owner: '@Worker-Claude'
 Created: 2026-02-15
 Target: G-9 Cleanup Manifest
 Version: 1.0
-Layer: L3
+Layer: L4
 ---
 
 ## 0. 形式化摘要 ≝

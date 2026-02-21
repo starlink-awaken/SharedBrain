@@ -1,7 +1,7 @@
-"""G0/G1 gate evaluation engine.
+"""G0-G3 gate evaluation engine.
 
 Orchestrates: collect -> quality check -> evaluate -> record.
-300s timeout, fail-closed, deterministic GateResult output.
+Fail-closed, deterministic GateResult output.
 """
 
 from __future__ import annotations
@@ -27,7 +27,13 @@ from phase3.gate.evidence_collector import (
     EvidenceCollector,
     get_evidence_collector,
 )
-from phase3.gate.models import GateRegistry, GateResult, create_gate_id, get_gate_registry
+from phase3.gate.models import (
+    GateDefinition,
+    GateRegistry,
+    GateResult,
+    create_gate_id,
+    get_gate_registry,
+)
 from phase3.gate.quality_guard import QualityGuard, QualityReport, get_quality_guard
 
 
@@ -61,8 +67,10 @@ class EvaluationRequest:
         except InvalidIdError as exc:
             raise ValueError(str(exc)) from exc
 
-        if self.gate_level not in (GateLevel.G0, GateLevel.G1):
-            raise ValueError("gate_level must be GateLevel.G0 or GateLevel.G1.")
+        if self.gate_level not in (GateLevel.G0, GateLevel.G1, GateLevel.G2, GateLevel.G3):
+            raise ValueError(
+                "gate_level must be GateLevel.G0, GateLevel.G1, GateLevel.G2, or GateLevel.G3."
+            )
         if not isinstance(self.evaluator, str) or self.evaluator.strip() == "":
             raise ValueError("evaluator must be non-empty")
         if not isinstance(self.raw_evidence, tuple):
@@ -89,13 +97,20 @@ class EvaluationContext:
 
 
 class GateEngine:
-    """Orchestrates G0/G1 gate evaluation.
+    """Orchestrates G0-G3 gate evaluation.
 
     Thread-safe. Fail-closed: any error -> GateResult(passed=False).
-    Timeout: 300s (from canonical gate definitions).
+    Timeout: definition-driven (300s for G0/G1, 600s for G2/G3).
     """
 
     TIMEOUT_SECONDS = 300
+
+    _PREVIOUS_LEVEL_BY_LEVEL: Mapping[GateLevel, GateLevel] = MappingProxyType(
+        {
+            GateLevel.G2: GateLevel.G1,
+            GateLevel.G3: GateLevel.G2,
+        }
+    )
 
     def __init__(
         self,
@@ -127,16 +142,33 @@ class GateEngine:
         self._store_context(context)
 
         try:
-            self._raise_if_timed_out(started_at)
+            timeout_seconds = self._definition_timeout(request.gate_level)
 
-            auth_result = self._authorize_request(request)
-            if not auth_result.authorized:
-                reason = f"Authorization failed: {auth_result.reason}"
+            self._raise_if_timed_out(started_at, timeout_seconds)
+
+            prerequisite_error = self._check_sequential_prerequisite(request)
+            if prerequisite_error is not None:
+                threshold, threshold_metadata = self._resolve_thresholds(request.gate_level)
                 return self._finalize_result(
                     context=context,
                     passed=False,
                     score=0.0,
-                    threshold=self._definition_threshold(request.gate_level),
+                    threshold=threshold,
+                    threshold_metadata=threshold_metadata,
+                    evidence_count=0,
+                    reason=prerequisite_error,
+                )
+
+            auth_result = self._authorize_request(request)
+            if not auth_result.authorized:
+                reason = f"Authorization failed: {auth_result.reason}"
+                threshold, threshold_metadata = self._resolve_thresholds(request.gate_level)
+                return self._finalize_result(
+                    context=context,
+                    passed=False,
+                    score=0.0,
+                    threshold=threshold,
+                    threshold_metadata=threshold_metadata,
                     evidence_count=0,
                     reason=reason,
                 )
@@ -150,7 +182,7 @@ class GateEngine:
             evaluating_machine = instance.state_machine.transition("evaluating")
             self._registry.update_instance(gate_id, state_machine=evaluating_machine)
 
-            self._raise_if_timed_out(started_at)
+            self._raise_if_timed_out(started_at, timeout_seconds)
             collection_result = self._collector.collect_for_gate(
                 gate_id=gate_id,
                 gate_level=request.gate_level,
@@ -161,28 +193,31 @@ class GateEngine:
             )
             context = self._update_context(context, collection_result=collection_result)
 
-            self._raise_if_timed_out(started_at)
+            self._raise_if_timed_out(started_at, timeout_seconds)
             if not collection_result.success or collection_result.bundle is None:
                 reason = self._build_reason(
                     quality_report=None,
                     collection_result=collection_result,
                     passed=False,
                 )
+                threshold, threshold_metadata = self._resolve_thresholds(request.gate_level)
                 return self._finalize_result(
                     context=context,
                     passed=False,
                     score=0.0,
-                    threshold=instance.definition.threshold,
+                    threshold=threshold,
+                    threshold_metadata=threshold_metadata,
                     evidence_count=0,
                     reason=reason,
                 )
 
             quality_report = self._guard.check_bundle(collection_result.bundle)
             context = self._update_context(context, quality_report=quality_report)
-            self._raise_if_timed_out(started_at)
+            self._raise_if_timed_out(started_at, timeout_seconds)
 
             score = self._compute_score(quality_report)
-            threshold = instance.definition.threshold
+            threshold = self._resolve_pass_threshold(instance.definition)
+            threshold_metadata = self._build_threshold_metadata(instance.definition, threshold)
             passed = bool(quality_report.passed and score >= threshold)
             reason = self._build_reason(
                 quality_report=quality_report,
@@ -195,25 +230,30 @@ class GateEngine:
                 passed=passed,
                 score=score,
                 threshold=threshold,
+                threshold_metadata=threshold_metadata,
                 evidence_count=len(collection_result.bundle.evidence_items),
                 reason=reason,
             )
         except TimeoutError:
+            threshold, threshold_metadata = self._resolve_thresholds(request.gate_level)
             return self._finalize_result(
                 context=context,
                 passed=False,
                 score=0.0,
-                threshold=self._definition_threshold(request.gate_level),
+                threshold=threshold,
+                threshold_metadata=threshold_metadata,
                 evidence_count=0,
                 reason="Evaluation timeout",
                 error="Evaluation timeout",
             )
         except Exception as exc:
+            threshold, threshold_metadata = self._resolve_thresholds(request.gate_level)
             return self._finalize_result(
                 context=context,
                 passed=False,
                 score=0.0,
-                threshold=self._definition_threshold(request.gate_level),
+                threshold=threshold,
+                threshold_metadata=threshold_metadata,
                 evidence_count=0,
                 reason=f"Evaluation failed closed: {exc}",
                 error=str(exc),
@@ -247,13 +287,57 @@ class GateEngine:
         except TypeError:
             return self._enforcer.authorize(role=role, action=fallback_action)
 
-    def _definition_threshold(self, gate_level: GateLevel) -> float:
-        return self._registry.get_definition(gate_level).threshold
+    def _resolve_thresholds(self, gate_level: GateLevel) -> tuple[float, Mapping[str, float]]:
+        definition = self._registry.get_definition(gate_level)
+        threshold = self._resolve_pass_threshold(definition)
+        return threshold, self._build_threshold_metadata(definition, threshold)
 
     @staticmethod
-    def _raise_if_timed_out(started_at: float) -> None:
-        if time.time() - started_at > GateEngine.TIMEOUT_SECONDS:
+    def _resolve_pass_threshold(definition: GateDefinition) -> float:
+        if definition.pass_score is not None:
+            return definition.pass_score
+        return definition.threshold
+
+    @staticmethod
+    def _build_threshold_metadata(
+        definition: GateDefinition,
+        applied_threshold: float,
+    ) -> Mapping[str, float]:
+        metadata: dict[str, float] = {
+            "definition_threshold": float(definition.threshold),
+            "applied_threshold": float(applied_threshold),
+        }
+        if definition.pass_score is not None:
+            metadata["pass_score_threshold"] = float(definition.pass_score)
+        return MappingProxyType(metadata)
+
+    def _definition_timeout(self, gate_level: GateLevel) -> int:
+        definition = self._registry.get_definition(gate_level)
+        return int(definition.timeout_seconds)
+
+    @classmethod
+    def _raise_if_timed_out(cls, started_at: float, timeout_seconds: int) -> None:
+        effective_timeout = timeout_seconds if timeout_seconds > 0 else cls.TIMEOUT_SECONDS
+        if time.time() - started_at > effective_timeout:
             raise TimeoutError("Evaluation timeout")
+
+    def _check_sequential_prerequisite(self, request: EvaluationRequest) -> str | None:
+        previous_level = self._PREVIOUS_LEVEL_BY_LEVEL.get(request.gate_level)
+        if previous_level is None:
+            return None
+
+        passed_instances = self._registry.list_instances(level=previous_level, state="passed")
+        matched = [
+            instance for instance in passed_instances if instance.intent_id == request.intent_id
+        ]
+        if matched:
+            return None
+
+        return (
+            "Sequential gate order violated: "
+            f"{request.gate_level.value} requires prior {previous_level.value} pass "
+            f"for intent {request.intent_id}."
+        )
 
     def _finalize_result(
         self,
@@ -262,6 +346,7 @@ class GateEngine:
         passed: bool,
         score: float,
         threshold: float,
+        threshold_metadata: Mapping[str, float] | None,
         evidence_count: int,
         reason: str,
         error: str | None = None,
@@ -272,6 +357,7 @@ class GateEngine:
             passed=passed,
             score=score,
             threshold=threshold,
+            threshold_metadata=threshold_metadata,
             evidence_count=evidence_count,
             evaluator=context.request.evaluator,
             evaluated_at=time.time(),
@@ -313,13 +399,11 @@ class GateEngine:
         return updated
 
     def _compute_score(self, quality_report: QualityReport) -> float:
-        """Compute gate score from quality report.
-
-        Score = fraction of checks that passed.
-        If no checks: 0.0 (fail-closed).
-        """
+        """Compute gate score from quality report."""
         if not quality_report.checks:
             return 0.0
+        if quality_report.gate_level in {GateLevel.G2, GateLevel.G3}:
+            return quality_report.overall_pass_score
         passed = sum(1 for check in quality_report.checks if check.passed)
         return passed / len(quality_report.checks)
 

@@ -210,7 +210,7 @@ def test_check_bundle_empty_evidence_items_failed_false() -> None:
 def test_check_bundle_unsupported_gate_level_failed_false() -> None:
     guard = QualityGuard()
     evidence = _make_evidence(ttl_seconds=3600, quality_threshold=0.80, value=0.90, age_seconds=10)
-    bundle = _make_bundle("G2-runtime-124", GateLevel.G2, "INT-20260220-124", (evidence,))
+    bundle = _make_bundle("G4-runtime-124", GateLevel.G4, "INT-20260220-124", (evidence,))
     report = guard.check_bundle(bundle)
     assert report.passed is False
     assert "Unsupported gate level" in report.summary

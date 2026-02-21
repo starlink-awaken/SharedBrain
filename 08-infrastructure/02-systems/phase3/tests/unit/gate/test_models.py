@@ -130,9 +130,9 @@ def test_gate_result_creation_and_invalid_evaluator() -> None:
         )
 
 
-def test_load_gate_definitions_returns_g0_g1_contract() -> None:
+def test_load_gate_definitions_returns_all_implemented_gates() -> None:
     definitions = load_gate_definitions()
-    assert set(definitions) == {GateLevel.G0, GateLevel.G1}
+    assert set(definitions) == {GateLevel.G0, GateLevel.G1, GateLevel.G2, GateLevel.G3}
     assert definitions[GateLevel.G0].threshold == 0.8
     assert definitions[GateLevel.G0].timeout_seconds == 300
     assert definitions[GateLevel.G0].required_evidence_types == frozenset(

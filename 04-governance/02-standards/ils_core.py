@@ -999,8 +999,42 @@ class ImmuneLawSystem:
         return True
 
     def _check_precedent(self, context: Dict[str, Any]) -> bool:
-        """S5: Precedent validation."""
-        return True
+        """S5: Precedent validation.
+        Scans 07-memory/04-learnings for past violation patterns.
+        """
+        operation = context.get("operation", "read")
+        target_path = context.get("target_path", "")
+        learnings_dir = self._root_dir / "07-memory/04-learnings"
+        
+        if not learnings_dir.exists():
+            return True
+            
+        # Common violation patterns
+        patterns = {
+            "delete": ["deletion", "removal", "purge", "rm"],
+            "write": ["overwrite", "unauthorized-modification", "layer-flow"],
+            "execute": ["unauthorized-execution", "script-injection"]
+        }
+        
+        relevant_patterns = patterns.get(operation, [])
+        found_precedent = False
+        warnings = context.get("warnings", [])
+        
+        try:
+            for file in learnings_dir.glob("*.md"):
+                content = file.read_text(encoding="utf-8").lower()
+                for pattern in relevant_patterns:
+                    if pattern in file.name.lower() or f"tags: {pattern}" in content:
+                        warnings.append(f"PRECEDENT_WARNING: Past violation involving '{pattern}' found in {file.name}")
+                        found_precedent = True
+                        break
+        except Exception:
+            pass
+            
+        if found_precedent:
+            context["warnings"] = warnings
+            
+        return True # Warning only for now
 
     def _get_remediation_for_risk(
         self,

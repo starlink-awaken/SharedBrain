@@ -6,7 +6,7 @@ Authority: 02-heaven/INDEX.md
 Updated: '2026-02-14'
 Guardian: '@GM'
 Created: 2026-02-15
-Layer: L0
+Layer: L4
 Constraint: SEALED
 Type: Knowledge
 ---

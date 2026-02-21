@@ -388,7 +388,7 @@ If issues arise:
 
 ---
 
-_For details on individual P0 fixes, see: [code-review-remediation-guide-20260217.md](code-review-remediation-guide-20260217.md)_
+_For details on individual P0 fixes, see: [code-review-remediation-guide-20260217.md](../audit/code-review-remediation-guide-20260217.md)_
 ## 0. 形式化摘要 ≝
 
 ```

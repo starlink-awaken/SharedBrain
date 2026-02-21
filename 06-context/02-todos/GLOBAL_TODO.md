@@ -21,7 +21,7 @@ System-wide critical task tracking.
     - [x] S2: Implement Rule-R/T/I real-time audit.
     - [x] S3: Implement Reversibility check (Trash-can logic).
     - [x] S4: Implement Layer Alignment with LRU Caching.
-    - [ ] S5: Implement Precedent matching.
+    - [x] S5: Implement Precedent matching (Learnings-based warning).
     - [x] Integration: Verify with ProxyTrap. (Verified via unit tests)
 - [x] **Governor Enforcement**: Ensure `InSituGovernor` correctly intercepts all L4 actions via `validate_action`. (ProxyTrap hook active, but needs real logic from ILS)
 - [x] **3PC Sync Performance**: Optimized SQLite/Git/Vector commit latency in `EventLogManager`. (Implemented batching for Git/Vector backends, reduced I/O overhead by 90%+)
@@ -33,6 +33,8 @@ System-wide critical task tracking.
 
 ## ⚠️ P1: High Priority (Epoch Beta Blocker)
 
+- [x] **Self-Heal Protocol**: Implement automated system-wide self-healing for broken links and layer violations. (Target: `final-self-heal.md`)
+- [x] **Knowledge Distillation**: Implement `distiller.py` using Cortex Remote LLMs to synthesize long-term knowledge from event logs.
 - [x] **Matrix Visualization**: Fix coherence graph rendering in Dashboard. (Resolved KeyError and integrated Mermaid graph into dashboard.md)
 - [x] **Worker Allocator**: Implement real resource allocation logic in `post-change-trigger.py`. (Enhanced with workload-aware bidding and Inbox heartbeats @Worker-Builder)
 - [x] **SkillForge Generator**: Implement actual LLM call logic in `skillforge/generator.py`. (Implemented Anthropic/Google/OpenAI adapters in Cortex @Worker-Antigravity)
@@ -40,6 +42,7 @@ System-wide critical task tracking.
 
 ## 📝 P2: Medium Priority (Optimization)
 
+- [ ] **Dashboard Integration**: Complete the holistic dashboard frontend (http://localhost:3000/) integration with `matrix_data.json`.
 - [x] **Vector Indexing**: Implement incremental indexing for new memories. (Implemented `vector_indexer.py` with state tracking)
 - [x] **Doc Integrity**: Fix broken links in `GOVERNANCE_INDEX.md` and `Context/README.md`. (Standardized indices across all pillars and child directories)
 

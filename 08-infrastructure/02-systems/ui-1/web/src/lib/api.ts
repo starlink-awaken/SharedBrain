@@ -14,6 +14,18 @@ export interface DashboardMetrics {
     '3pc_sync': ComponentStatus;
     governance: ComponentStatus;
   };
+  worker_load: Record<string, number>;
+  recent_intercepts: Array<{
+    type: string;
+    payload: any;
+    timestamp: string;
+    permitted: boolean;
+  }>;
+  latest_reports: Array<{
+    filename: string;
+    created_at: string;
+    title: string;
+  }>;
 }
 
 export interface ComponentStatus {

@@ -390,7 +390,7 @@ Protocol-T 作为 L2 协议，**从属于** L0 元规则：
 
 ### 8.2 Antigravity 审议记录
 
-- **@Worker-Antigravity**: [APPROVE_WITH_MANDATORY_CONDITIONS (2026-02-15)](./rfc-ten-pillar-antigravity-review-20260215.md)
+- **@Worker-Antigravity**: [APPROVE_WITH_MANDATORY_CONDITIONS (2026-02-15)](../../active/rfc-ten-pillar-antigravity-review-20260215.md)
 
 ### 8.3 Board 审议
 

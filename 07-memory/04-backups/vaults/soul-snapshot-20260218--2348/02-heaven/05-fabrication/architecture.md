@@ -6,7 +6,7 @@ Owner: '@GM-'
 Authority: 02-heaven/03-constraint/meta-rules.md
 Created: '2026-02-14'
 Updated: '2026-02-16'
-Layer: L0
+Layer: L4
 Constraint: SEALED
 ---
 

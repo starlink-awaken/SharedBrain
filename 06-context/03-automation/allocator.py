@@ -125,10 +125,10 @@ class WorkerAllocator:
         if pool:
             weights = []
             for w in pool:
-                # Formula: Final_Score = CCI / (1 + Load * 0.5)
+                # Formula: Final_Score = CCI / (1.0 + Load * 0.5)
                 # Load 0 -> Score = CCI
                 # Load 2 -> Score = CCI / 2.0
-                adjusted_score = w["cci"] / (1.0 + w["load"] * 0.5)
+                adjusted_score = float(w["cci"]) / (1.0 + int(w["load"]) * 0.5)
                 weights.append(adjusted_score)
             
             total_weight = sum(weights)

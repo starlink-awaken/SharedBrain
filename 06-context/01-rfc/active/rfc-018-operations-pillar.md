@@ -5,7 +5,7 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: 2026-02-20
 ID: RFC-018
-Layer: L2
+Layer: L3
 ---
 
 # RFC-018: Operations Pillar — Digital Immune System & Autonomous CI/CD

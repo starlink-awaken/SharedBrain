@@ -6,7 +6,7 @@ Owner: '@Worker-Antigravity'
 Authority: 02-heaven/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L0
+Layer: L4
 Constraint: SEALED
 Protected: M3 核心记忆 — 修改需 RFC 流程 + @Prime 批准
 ---

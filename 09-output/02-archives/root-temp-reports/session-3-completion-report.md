@@ -27,7 +27,7 @@ Document(session-3-completion-report) ⊢ Integrated
 
 ### 1.1 创建综合配置指南 (CONFIGURATION.md)
 
-**文件**: [CONFIGURATION.md](./CONFIGURATION.md)  
+**文件**: [CONFIGURATION.md](../../../CONFIGURATION.md)  
 **规模**: 500+ 行，完整的配置文档
 
 **内容覆盖**:

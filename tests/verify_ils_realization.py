@@ -45,6 +45,22 @@ def test_ils_realization():
     print(f"Violations: {decision.constraints_violated}")
     assert "S1_axiom_violation" in decision.constraints_violated
 
+    # 4. S5 Precedent Warning (Deletion Pattern)
+    print("\n[Test 4] S5 Precedent Warning")
+    context = {
+        "actor": "@worker-gemini", 
+        "actor_layer": 4, 
+        "target_path": str(root_dir / "10-support/temp.log"),
+        "rfc_id": "RFC-DELETE-TEST",
+        "warnings": []
+    }
+    decision = ils.apply_governance("delete", context)
+    print(f"Result: {'PASS (Warned)' if context.get('warnings') else 'FAIL (No Warning)'}")
+    if context.get("warnings"):
+        for w in context["warnings"]:
+            print(f"  Warning: {w}")
+    assert any("PRECEDENT_WARNING" in w for w in context.get("warnings", []))
+
     print("\nAll realization tests completed successfully.")
 
 if __name__ == "__main__":

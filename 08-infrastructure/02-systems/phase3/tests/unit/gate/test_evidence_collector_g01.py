@@ -445,8 +445,8 @@ def test_collect_for_gate_accepts_collected_at_iso_string() -> None:
 def test_collect_for_gate_with_unsupported_level_fails_closed() -> None:
     collector = EvidenceCollector()
     result = collector.collect_for_gate(
-        gate_id="G2-runtime-054",
-        gate_level=GateLevel.G2,
+        gate_id="G4-runtime-054",
+        gate_level=GateLevel.G4,
         intent_id="INT-20260220-054",
         raw_evidence=[_make_raw_evidence(evidence_type="constitutional_alignment")],
     )

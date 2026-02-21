@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from types import MappingProxyType
 from typing import Mapping, cast
 
-from phase3.core.constants import GATE_DEFINITIONS, GateLevel
+from phase3.core.constants import GATE_DEFINITIONS, GateDefinition as CoreGateDefinition, GateLevel
 from phase3.core.id_validator import IdValidator
 from phase3.core.state_machines import StateMachine, create_gate_machine
 
@@ -21,6 +21,8 @@ _AUTO_APPROVE_BY_LEVEL: Mapping[GateLevel, bool] = MappingProxyType(
     {
         GateLevel.G0: True,
         GateLevel.G1: False,
+        GateLevel.G2: False,
+        GateLevel.G3: False,
     }
 )
 
@@ -28,6 +30,15 @@ _DESCRIPTION_BY_LEVEL: Mapping[GateLevel, str] = MappingProxyType(
     {
         GateLevel.G0: "Validate constitutional alignment before contract checks.",
         GateLevel.G1: "Validate contract schema and cross-reference integrity.",
+        GateLevel.G2: "Validate runtime readiness using checks and pass-score quality.",
+        GateLevel.G3: "Validate cross-layer readiness with strict checks and pass-score quality.",
+    }
+)
+
+_PASS_SCORE_BY_LEVEL: Mapping[GateLevel, float] = MappingProxyType(
+    {
+        GateLevel.G2: 0.95,
+        GateLevel.G3: 0.95,
     }
 )
 
@@ -43,6 +54,7 @@ class GateDefinition:
     required_evidence_types: frozenset[str]
     auto_approve: bool
     description: str
+    pass_score: float | None = None
 
     def __post_init__(self) -> None:
         if self.name.strip() == "":
@@ -57,7 +69,11 @@ class GateDefinition:
             raise ValueError("required_evidence_types must contain non-empty strings only.")
         if self.description.strip() == "":
             raise ValueError("description must be a non-empty string.")
+        if self.pass_score is not None and not 0.0 <= float(self.pass_score) <= 1.0:
+            raise ValueError("pass_score must be in [0.0, 1.0] when provided.")
         object.__setattr__(self, "threshold", float(self.threshold))
+        if self.pass_score is not None:
+            object.__setattr__(self, "pass_score", float(self.pass_score))
 
 
 @dataclass(frozen=True)
@@ -115,6 +131,7 @@ class GateResult:
     evaluator: str
     evaluated_at: float
     reason: str
+    threshold_metadata: Mapping[str, float] | None = None
 
     def __post_init__(self) -> None:
         if not IdValidator.validate(self.gate_id, "gate_id"):
@@ -131,6 +148,22 @@ class GateResult:
             raise ValueError("evaluated_at must be a positive timestamp.")
         if self.reason.strip() == "":
             raise ValueError("reason must be a non-empty string.")
+        if self.threshold_metadata is not None:
+            if not isinstance(self.threshold_metadata, Mapping):
+                raise ValueError("threshold_metadata must be a mapping when provided.")
+            normalized_threshold_metadata: dict[str, float] = {}
+            for key, value in self.threshold_metadata.items():
+                if not isinstance(key, str) or key.strip() == "":
+                    raise ValueError("threshold_metadata keys must be non-empty strings.")
+                numeric_value = float(value)
+                if not 0.0 <= numeric_value <= 1.0:
+                    raise ValueError("threshold_metadata values must be in [0.0, 1.0].")
+                normalized_threshold_metadata[key] = numeric_value
+            object.__setattr__(
+                self,
+                "threshold_metadata",
+                MappingProxyType(normalized_threshold_metadata),
+            )
         object.__setattr__(self, "score", float(self.score))
         object.__setattr__(self, "threshold", float(self.threshold))
         object.__setattr__(self, "evaluated_at", float(self.evaluated_at))
@@ -230,8 +263,8 @@ def create_gate_id(level: GateLevel) -> str:
 
 
 def load_gate_definitions() -> dict[GateLevel, GateDefinition]:
-    """Load GateDefinition values for G0 and G1 only."""
-    allowed_levels = (GateLevel.G0, GateLevel.G1)
+    """Load GateDefinition values for G0-G3 from canonical constants."""
+    allowed_levels = (GateLevel.G0, GateLevel.G1, GateLevel.G2, GateLevel.G3)
     definitions: dict[GateLevel, GateDefinition] = {}
 
     for level in allowed_levels:
@@ -241,10 +274,11 @@ def load_gate_definitions() -> dict[GateLevel, GateDefinition]:
         if not source_definition.checks:
             raise ValueError(f"Gate {level.value} has no checks.")
 
-        threshold = min(check.threshold for check in source_definition.checks)
+        threshold = _resolve_definition_threshold(source_definition)
         required_evidence = frozenset(item.name for item in source_definition.evidence_required)
         auto_approve = _AUTO_APPROVE_BY_LEVEL[level]
         description = _DESCRIPTION_BY_LEVEL[level]
+        pass_score = _PASS_SCORE_BY_LEVEL.get(level)
 
         definitions[level] = GateDefinition(
             level=level,
@@ -254,9 +288,18 @@ def load_gate_definitions() -> dict[GateLevel, GateDefinition]:
             required_evidence_types=required_evidence,
             auto_approve=auto_approve,
             description=description,
+            pass_score=pass_score,
         )
 
     return definitions
+
+
+def _resolve_definition_threshold(source_definition: CoreGateDefinition) -> float:
+    checks = source_definition.checks
+    equality_thresholds = [float(check.threshold) for check in checks if check.operator == "=="]
+    if equality_thresholds:
+        return max(equality_thresholds)
+    return min(float(check.threshold) for check in checks)
 
 
 _registry: GateRegistry | None = None

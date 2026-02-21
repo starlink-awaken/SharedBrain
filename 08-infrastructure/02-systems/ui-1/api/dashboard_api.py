@@ -506,6 +506,9 @@ def get_dashboard_metrics() -> dict[str, Any]:
     matrix_consistency = _load_matrix_consistency()
     event_log_status = _load_event_log_status()
     pulsar_status = _load_pulsar_status()
+    worker_load = _load_worker_load()
+    intercepts = _load_ils_intercepts(5)
+    reports = _load_distilled_reports(3)
 
     # Calculate overall health score
     health_score = 0.0
@@ -535,7 +538,10 @@ def get_dashboard_metrics() -> dict[str, Any]:
             "matrix": matrix_consistency,
             "3pc_sync": event_log_status,
             "governance": governance_health
-        }
+        },
+        "worker_load": worker_load,
+        "recent_intercepts": intercepts,
+        "latest_reports": reports
     }
 
 
@@ -549,6 +555,75 @@ def get_matrix_data() -> dict[str, Any]:
     except Exception as e:
         return {"error": str(e)}
     return {"nodes": [], "edges": []}
+
+
+def _load_worker_load() -> dict[str, int]:
+    """Count active tasks per worker from GLOBAL_TODO.md."""
+    load = {}
+    todo_path = "/Volumes/Model/Workspace/SharedBrain/06-context/02-todos/GLOBAL_TODO.md"
+    if not os.path.exists(todo_path):
+        return load
+    try:
+        import re
+        with open(todo_path, "r", encoding="utf-8") as f:
+            content = f.read()
+            lines = content.split("\n")
+            for line in lines:
+                if "- [ ]" in line:
+                    match = re.search(r"@Worker-([\w-]+)", line, re.IGNORECASE)
+                    if match:
+                        name = match.group(1).lower()
+                        load[name] = load.get(name, 0) + 1
+    except Exception:
+        pass
+    return load
+
+
+def _load_ils_intercepts(limit: int = 20) -> list[dict[str, Any]]:
+    """Fetch recent ILS governance/audit events."""
+    db_path = "/Volumes/Model/Workspace/SharedBrain/07-memory/02-state/event_log.db"
+    intercepts = []
+    if not os.path.exists(db_path):
+        return intercepts
+    try:
+        with sqlite3.connect(db_path) as conn:
+            cursor = conn.execute(
+                "SELECT type, payload, timestamp FROM events "
+                "WHERE type IN ('governance', 'authorization', 'audit_access') "
+                "ORDER BY timestamp DESC LIMIT ?",
+                (limit,)
+            )
+            for r_type, payload_str, ts in cursor:
+                payload = json.loads(payload_str)
+                intercepts.append({
+                    "type": r_type,
+                    "payload": payload,
+                    "timestamp": datetime.fromtimestamp(ts).isoformat(),
+                    "permitted": payload.get("permitted", True) in [True, "permitted"]
+                })
+    except Exception:
+        pass
+    return intercepts
+
+
+def _load_distilled_reports(limit: int = 5) -> list[dict[str, Any]]:
+    """List latest distilled reports."""
+    distilled_dir = "/Volumes/Model/Workspace/SharedBrain/07-memory/05-knowledge/distilled"
+    reports = []
+    if not os.path.exists(distilled_dir):
+        return reports
+    try:
+        for f in sorted(os.listdir(distilled_dir), reverse=True):
+            if f.endswith(".md") and len(reports) < limit:
+                path = os.path.join(distilled_dir, f)
+                reports.append({
+                    "filename": f,
+                    "created_at": datetime.fromtimestamp(os.path.getmtime(path)).isoformat(),
+                    "title": f.replace(".md", "").replace("-", " ").title()
+                })
+    except Exception:
+        pass
+    return reports
 
 
 def _load_system_overview() -> dict[str, Any]:
@@ -702,6 +777,16 @@ try:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.get("/api/governance/intercepts")
+    async def governance_intercepts(limit: int = 20):
+        """Get recent ILS intercepts."""
+        return _load_ils_intercepts(limit)
+
+    @app.get("/api/knowledge/reports")
+    async def knowledge_reports(limit: int = 10):
+        """Get distilled knowledge reports."""
+        return _load_distilled_reports(limit)
 
     @app.get("/api/system/overview")
     async def system_overview():

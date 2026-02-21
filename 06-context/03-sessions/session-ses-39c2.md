@@ -3,7 +3,7 @@ Type: Documentation
 Status: DRAFT
 Version: 1.0
 Created: 2026-02-20
-Layer: L4
+Layer: L3
 Owner: TBD
 ---
 
@@ -4324,7 +4324,7 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: README.md/INDEX.md
 Created: 2026-02-15
-Layer: L4
+Layer: L3
 Constraint: REQUIRED
 Type: Knowledge
 ---
@@ -4341,11 +4341,11 @@ SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的�
 
 | 入口文件                                                    | 适用对象          | 核心内容                                                   |
 | :---------------------------------------------------------- | :---------------- | :--------------------------------------------------------- |
-| **[`SOUL.md`](./SOUL.md)**                                  | **AI Agents**     | **系统内核**：三观对齐、元规则、冷启动协议、生存法则。     |
-| **[`METAX.md`](./METAX.md)**                                | **架构师/推演者** | **推演引擎**：DERIVATION (⊢) 逻辑、建模方法论、演化机制。  |
-| **[`AGENTS.md`](./AGENTS.md)**                              | **开发者/Worker** | **系统黄页**：全量目录索引、命名规范、反模式、子系统地图。 |
-| **[`GLOBAL_TODO.md`](./05-actors/04-tasks/global-todo.md)** | **执行者/PM**     | **任务看板**：全局任务追踪、里程碑、依赖关系。             |
-| **[`OPERATOR.md`](./OPERATOR.md)**                          | **工具端 (CLI)**  | **执行手册**：平台特定指令、工具链配置、物理映射。         |
+| **[`SOUL.md`](../../SOUL.md)**                                  | **AI Agents**     | **系统内核**：三观对齐、元规则、冷启动协议、生存法则。     |
+| **[`METAX.md`](../../METAX.md)**                                | **架构师/推演者** | **推演引擎**：DERIVATION (⊢) 逻辑、建模方法论、演化机制。  |
+| **[`AGENTS.md`](../../AGENTS.md)**                              | **开发者/Worker** | **系统黄页**：全量目录索引、命名规范、反模式、子系统地图。 |
+| **[`GLOBAL_TODO.md`](../../05-actors/04-tasks/global-todo.md)** | **执行者/PM**     | **任务看板**：全局任务追踪、里程碑、依赖关系。             |
+| **[`OPERATOR.md`](../../OPERATOR.md)**                          | **工具端 (CLI)**  | **执行手册**：平台特定指令、工具链配置、物理映射。         |
 
 ---
 
@@ -4353,7 +4353,7 @@ SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的�
 
 - **核心阶段**: **Epoch Alpha** (自持续数字生命体)
 - **最新进展**: 架构奇点已闭合，In-situ Governor 与 Neural Pulsar 全面激活。
-- **详细状态**: 参见 [`06-context/07-releases/epoch-alpha-whitepaper.md`](./06-context/07-releases/epoch-alpha-whitepaper.md)
+- **详细状态**: 参见 [`06-context/07-releases/epoch-alpha-whitepaper.md`](../07-releases/epoch-alpha-whitepaper.md)
 
 ---
 
@@ -4417,7 +4417,7 @@ export SHAREDBRAIN_LOGGING_LEVEL=DEBUG
 
 ### 📖 详细文档
 
-完整的配置说明请参考 [**CONFIGURATION.md**](./CONFIGURATION.md)：
+完整的配置说明请参考 [**CONFIGURATION.md**](../../CONFIGURATION.md)：
 
 - 7 个配置区域详细参考
 - 所有环境变量命名规范
@@ -4428,14 +4428,14 @@ export SHAREDBRAIN_LOGGING_LEVEL=DEBUG
 
 ## 🚀 开源文档体系 (Open Source Doc System)
 
-> Meta-Reference: [RFC-20260217-006](./06-context/01-rfc/active/rfc--open-source-documentation-system--20260217.md)
+> Meta-Reference: [RFC-20260217-006](../01-rfc/active/rfc--open-source-documentation-system--20260217.md)
 
 SharedBrain 现已支持标准开源风格文档：
 
 - **README**: 本文件，系统门户。
-- **CONTRIBUTING**: [协作指南](./CONTRIBUTING.md)，定义 RFC 和提交规范。
+- **CONTRIBUTING**: [协作指南](../../CONTRIBUTING.md)，定义 RFC 和提交规范。
 - **LICENSE**: [MIT 协议](./LICENSE)，定义权利边界。
-- **Wiki**: [全景百科](./WIKI.md)，项目全景地图与核心索引。
+- **Wiki**: [全景百科](../../WIKI.md)，项目全景地图与核心索引。
 - **Wiki (MkDocs)**: 运行 `mkdocs serve` 预览本地可视化文档。
 
 ---

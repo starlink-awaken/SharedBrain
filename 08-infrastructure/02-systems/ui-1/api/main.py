@@ -1,16 +1,29 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.templating import Jinja2Templates
-from fastapi.staticfiles import StaticFiles
-from routers import status, tasks, cortex
-import os
+from dashboard_api import (
+    get_dashboard_metrics, 
+    get_matrix_data, 
+    _load_phase3_gates_status,
+    _load_skills_matrix,
+    _load_memory_sync_status,
+    _load_governance_compliance,
+    _load_system_overview,
+    _load_capability_map,
+    _load_ils_intercepts,
+    _load_distilled_reports
+)
+from datetime import datetime
+import logging
+
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("api-gateway")
 
 app = FastAPI(
-    title="UI-1 API Gateway", description="Universal Interface API for SharedBrain", version="1.0.0"
+    title="SharedBrain Neural API Gateway",
+    description="Unified API for system observability",
+    version="2.1.0"
 )
-
-# Setup templates
-templates = Jinja2Templates(directory="templates")
 
 app.add_middleware(
     CORSMiddleware,
@@ -20,27 +33,52 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(status.router)
-app.include_router(tasks.router)
-app.include_router(cortex.router)
+@app.get("/api/health")
+async def health():
+    return {"status": "healthy", "timestamp": datetime.now().isoformat()}
 
+@app.get("/api/dashboard")
+async def dashboard():
+    logger.info("Serving dashboard metrics")
+    return get_dashboard_metrics()
 
-@app.get("/")
-async def root(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+@app.get("/api/matrix")
+async def matrix():
+    return get_matrix_data()
 
+@app.get("/api/system/overview")
+async def overview():
+    return _load_system_overview()
 
-@app.get("/dashboard")
-async def dashboard(request: Request):
-    return templates.TemplateResponse("dashboard.html", {"request": request})
+@app.get("/api/system/capabilities")
+async def capabilities():
+    return _load_capability_map()
 
+@app.get("/api/skills")
+async def skills():
+    return _load_skills_matrix()
 
-@app.get("/health")
-async def health_check():
-    return {"status": "healthy"}
+@app.get("/api/memory/sync")
+async def memory_sync():
+    return _load_memory_sync_status()
 
+@app.get("/api/governance/compliance")
+async def governance():
+    return _load_governance_compliance()
+
+@app.get("/api/governance/intercepts")
+async def intercepts(limit: int = 20):
+    return _load_ils_intercepts(limit)
+
+@app.get("/api/knowledge/reports")
+async def reports(limit: int = 10):
+    return _load_distilled_reports(limit)
+
+@app.get("/api/phase3/gates")
+async def phase3():
+    return _load_phase3_gates_status()
 
 if __name__ == "__main__":
     import uvicorn
-
+    logger.info("Starting Neural API Gateway on port 8000...")
     uvicorn.run(app, host="0.0.0.0", port=8000)

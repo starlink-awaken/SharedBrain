@@ -11,89 +11,65 @@ interface ComponentCardProps {
 }
 
 export function ComponentCard({ name, status, className }: ComponentCardProps) {
-  const getStatusColor = (s: string) => {
-    switch (s) {
-      case 'healthy': return 'text-emerald-600';
-      case 'active': return 'text-emerald-600';
-      case 'degraded': return 'text-amber-600';
-      case 'critical': return 'text-rose-600';
-      case 'error': return 'text-rose-600';
-      default: return 'text-slate-500';
-    }
-  };
-
-  const getStatusBg = (s: string) => {
-    switch (s) {
-      case 'healthy': return 'bg-emerald-500';
-      case 'active': return 'bg-emerald-500';
-      case 'degraded': return 'bg-amber-500';
-      case 'critical': return 'bg-rose-500';
-      case 'error': return 'bg-rose-500';
-      default: return 'bg-slate-500';
-    }
-  };
-
-  const getStatusBorder = (s: string) => {
-    switch (s) {
-      case 'healthy': return 'border-emerald-200';
-      case 'active': return 'border-emerald-200';
-      case 'degraded': return 'border-amber-200';
-      case 'critical': return 'border-rose-200';
-      case 'error': return 'border-rose-200';
-      default: return 'border-slate-200';
-    }
-  };
-
-  const getIconBg = (s: string) => {
-    switch (s) {
-      case 'healthy': return 'bg-gradient-to-br from-emerald-400 to-emerald-600';
-      case 'active': return 'bg-gradient-to-br from-emerald-400 to-emerald-600';
-      case 'degraded': return 'bg-gradient-to-br from-amber-400 to-amber-600';
-      case 'critical': return 'bg-gradient-to-br from-rose-400 to-rose-600';
-      case 'error': return 'bg-gradient-to-br from-rose-400 to-rose-600';
-      default: return 'bg-gradient-to-br from-slate-400 to-slate-600';
-    }
-  };
+  const isHealthy = status.status === 'healthy' || status.status === 'active' || status.status === 'compliant';
+  const isWarning = status.status === 'warning' || status.status === 'degraded';
 
   return (
-    <Card className={cn('w-full border-2 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 overflow-hidden', getStatusBorder(status.status), className)}>
-      <CardHeader className="pb-3">
+    <Card className={cn('neural-card border-0 group relative overflow-hidden', className)}>
+      <CardHeader className="pb-2 relative z-10">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-semibold text-slate-700">{name}</CardTitle>
-          <div className={cn('w-3 h-3 rounded-full animate-pulse', getStatusBg(status.status))}></div>
+          <CardTitle className="text-[10px] uppercase tracking-[0.2em] text-gray-500 font-bold group-hover:text-cyan-400 transition-colors">
+            {name}
+          </CardTitle>
+          <div className={cn(
+            "w-1.5 h-1.5 rounded-full",
+            isHealthy ? "bg-cyan-500 shadow-[0_0_8px_#00f5d4]" : isWarning ? "bg-amber-500 shadow-[0_0_8px_#fee440]" : "bg-rose-500 shadow-[0_0_8px_#ff006e]"
+          )} />
         </div>
-        <div className="flex items-center gap-2 mt-2">
-          <span className={cn('text-xs font-medium px-2.5 py-1 rounded-md capitalize flex items-center gap-1.5', getIconBg(status.status), 'text-white')}>
+      </CardHeader>
+      <CardContent className="relative z-10">
+        <div className="flex items-baseline justify-between">
+          <span className="text-xl font-black text-gray-200 capitalize tracking-tight">
             {status.status}
           </span>
           {status.sync_rate !== undefined && (
-            <span className="text-xs text-slate-500">
-              同步率 {status.sync_rate.toFixed(1)}%
+            <span className="text-[10px] font-mono text-cyan-500/70">
+              {status.sync_rate.toFixed(1)}%
             </span>
           )}
         </div>
-      </CardHeader>
-      <CardContent>
+        
         {status.total_events !== undefined && (
-          <div className="grid grid-cols-3 gap-3 p-3 rounded-lg bg-slate-50">
-            <div className="text-center">
-              <div className="text-xs text-slate-500 mb-1">总事件</div>
-              <div className="text-lg font-bold text-slate-700">{status.total_events.toLocaleString()}</div>
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            <div className="bg-white/5 p-2 rounded border border-white/5">
+              <p className="text-[8px] uppercase text-gray-500">Events</p>
+              <p className="text-xs font-bold text-gray-300">{status.total_events.toLocaleString()}</p>
             </div>
-            <div className="text-center">
-              <div className="text-xs text-slate-500 mb-1">已同步</div>
-              <div className="text-lg font-bold text-emerald-600">{status.synced?.toLocaleString() || 0}</div>
-            </div>
-            <div className="text-center">
-              <div className="text-xs text-slate-500 mb-1">待处理</div>
-              <div className="text-lg font-bold text-amber-600">{status.pending?.toLocaleString() || 0}</div>
+            <div className="bg-white/5 p-2 rounded border border-white/5">
+              <p className="text-[8px] uppercase text-gray-500">Pending</p>
+              <p className="text-xs font-bold text-amber-500">{status.pending?.toLocaleString() || 0}</p>
             </div>
           </div>
         )}
+
         {status.reason && (
-          <div className="mt-3 text-xs text-slate-500 italic bg-slate-50 p-2 rounded">{status.reason}</div>
+          <p className="mt-3 text-[9px] text-gray-500 italic truncate" title={status.reason}>
+            {status.reason}
+          </p>
         )}
+        
+        <div className="mt-4 w-full h-[2px] bg-white/5 rounded-full overflow-hidden">
+          <div 
+            className={cn(
+              "h-full transition-all duration-1000",
+              isHealthy ? "bg-cyan-500" : isWarning ? "bg-amber-500" : "bg-rose-500"
+            )}
+            style={{ width: isHealthy ? '100%' : isWarning ? '60%' : '30%' }}
+          />
+        </div>
       </CardContent>
+      <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-white/5 rounded-full blur-xl group-hover:bg-cyan-500/10 transition-colors"></div>
     </Card>
   );
 }
+

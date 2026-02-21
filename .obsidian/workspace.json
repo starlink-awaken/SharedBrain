@@ -1,24 +1,20 @@
 {
   "main": {
-    "id": "ddbbfa2a09115178",
+    "id": "5324373015726ba8",
     "type": "split",
     "children": [
       {
-        "id": "bf86540533c405d0",
+        "id": "78b814ee76090706",
         "type": "tabs",
         "children": [
           {
-            "id": "139f1f7a94844d8d",
+            "id": "fe19a2db8a8e9aa6",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "00-origin/02-meta-arch/INDEX.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "INDEX"
+              "title": "新标签页"
             }
           }
         ]
@@ -73,6 +69,16 @@
               "icon": "lucide-bookmark",
               "title": "书签"
             }
+          },
+          {
+            "id": "de5f5f5dd312e0d7",
+            "type": "leaf",
+            "state": {
+              "type": "recent-files",
+              "state": {},
+              "icon": "clock",
+              "title": "Recent Files"
+            }
           }
         ]
       }
@@ -94,7 +100,6 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "00-origin/02-meta-arch/INDEX.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -104,7 +109,7 @@
                 "unlinkedCollapsed": true
               },
               "icon": "links-coming-in",
-              "title": "INDEX 的反向链接列表"
+              "title": "反向链接"
             }
           },
           {
@@ -164,8 +169,51 @@
               "icon": "lucide-list",
               "title": "PROFILE 的大纲"
             }
+          },
+          {
+            "id": "19195dfe72b09947",
+            "type": "leaf",
+            "state": {
+              "type": "footnotes",
+              "state": {
+                "file": "SOUL.md"
+              },
+              "icon": "lucide-file-signature",
+              "title": "脚注"
+            }
+          },
+          {
+            "id": "60c24e203c1763fc",
+            "type": "leaf",
+            "state": {
+              "type": "planner-timeline",
+              "state": {},
+              "icon": "calendar-with-checkmark",
+              "title": "Timeline"
+            }
+          },
+          {
+            "id": "53c690b536c07ac2",
+            "type": "leaf",
+            "state": {
+              "type": "calendar",
+              "state": {},
+              "icon": "calendar-with-checkmark",
+              "title": "Calendar"
+            }
+          },
+          {
+            "id": "2dcad1655f2e152a",
+            "type": "leaf",
+            "state": {
+              "type": "smart-lookup-view",
+              "state": {},
+              "icon": "smart-lookup",
+              "title": "Lookup"
+            }
           }
-        ]
+        ],
+        "currentTab": 8
       }
     ],
     "direction": "horizontal",
@@ -179,46 +227,60 @@
       "daily-notes:打开/创建今天的日记": false,
       "templates:插入模板": false,
       "command-palette:打开命令面板": false,
-      "bases:新建数据库": false
+      "bases:新建数据库": false,
+      "workspaces:管理工作区布局": false,
+      "random-note:开始漫游笔记": false,
+      "zk-prefixer:创建时间戳笔记": false,
+      "markdown-importer:打开 Markdown 格式转换器": false,
+      "templater-obsidian:Templater": false,
+      "obsidian-git:Open Git source control": false,
+      "omnisearch:Omnisearch": false,
+      "obsidian-day-planner:Open Timeline": false,
+      "obsidian-day-planner:Open Multi-Day View": false,
+      "smart-connections:Smart Connections: Open connections view": false,
+      "smart-connections:Smart Lookup: Open lookup view": false,
+      "smart-connections:Smart Connections: Open random connection": false,
+      "obsidian-kanban:创建新看板": false,
+      "homepage:Open homepage": false
     }
   },
-  "active": "139f1f7a94844d8d",
+  "active": "fe19a2db8a8e9aa6",
   "lastOpenFiles": [
-    "06-context/01-rfc/active/reviews/egmp-meta-mechanisms/codex--review--20260216.md",
-    "09-output/01-09-output/01-reports/20260216-egmp-meta-mechanisms-panorama.md",
-    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--decision-transparency--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--knowledge-reuse--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--value-drift-detection--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--concept-lexicon--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--cognitive-alignment--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md",
-    "06-context/01-rfc/active/reviews/egmp-meta-mechanisms",
-    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols",
-    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216",
-    "06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
-    "06-context/01-rfc/active/reviews/egmp-protocol-suite/codex--review--20260216-subprotocols.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--freeze-sensitive-linkage--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--file-allowlist-blocklist--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--deletion-approval--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--access-control--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--audit-log-integrity--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--retention-trash--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--backup-restore--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--file-protection-governance--20260216.md",
-    "08-infrastructure/02-systems/antibody/bots/triple_layer_bot.py",
-    "08-infrastructure/02-systems/matrix/__pycache__/law_parser.cpython-314.pyc",
-    "06-context/01-rfc/active/reviews/egmp-protocol-suite/codex--review--20260216.md",
-    "06-context/01-rfc/active/reviews/egmp-protocol-suite",
-    "09-output/01-09-output/01-reports/20260216-egmp-suite-architecture.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--impact-propagation--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--value-weighting--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--evidence-quality--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--exception-handling--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--deprecation-migration--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--freeze-unfreeze--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols",
-    "06-context/01-rfc/active/pack--egmp-protocol-suite--20260216",
-    "10-support/01-scripts/HiveDaemon/start-worker.sh",
-    "10-support/01-scripts/__pycache__/lpp-promote.cpython-314.pyc"
+    "04-governance/02-standards/meta-dictionary.md",
+    "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/02-meta-arch/generation/-generation.md",
+    "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/07-legacy/legacy-mechanism.md",
+    "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/@vitest/mocker/README.md",
+    "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/esquery/README.md",
+    "SOUL.md",
+    "08-infrastructure/02-systems/ui-1/web/src/components/SkillMatrix.tsx",
+    "06-context/03-sessions/session-ses-39c2.md",
+    "08-infrastructure/02-systems/ui-1/web/src/components/Phase3Gates.tsx",
+    "10-support/01-scripts/__pycache__/consistency_audit.cpython-314.pyc",
+    "10-support/01-scripts/__pycache__",
+    "README.md",
+    "OPERATOR.md",
+    "METAX.md",
+    "LINKS.md",
+    "Plans/wild-gathering-squirrel-agent-ad2119d.md",
+    "Plans/wild-gathering-squirrel-agent-a4a644b.md",
+    "session-ses-39c2.md",
+    "08-infrastructure/02-systems/ui-1/web/node_modules/eslint-plugin-react/README.md",
+    "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/cross-spawn/README.md",
+    "08-infrastructure/02-systems/ui-1/web/src/components/DashboardLayout.tsx",
+    "08-infrastructure/02-systems/ui-1/web/src/components/Sidebar.tsx",
+    "08-infrastructure/02-systems/phase3/tests/unit/kpi/test_trend.py",
+    "09-output/audit_graph.json",
+    "08-infrastructure/02-systems/ui-1/api/__pycache__/dashboard_api.cpython-314.pyc",
+    "08-infrastructure/02-systems/phase3/kpi/trend/__pycache__/__init__.cpython-314.pyc",
+    "06-context/01-rfc/archive/completed/rfc-ten-pillar-placement-20260215.md",
+    "08-infrastructure/02-systems/ui-1/VISUALIZATION_PLAN.md",
+    "06-context/01-rfc/rfc-operations-pillar-index.md",
+    "06-context/01-rfc/rfc-operations-pillar-digital-biology.md",
+    "Plans/wild-gathering-squirrel-agent-a73975a.md",
+    "Plans/wild-gathering-squirrel-agent-a773e4e.md",
+    "CONTRIBUTING.md",
+    "08-infrastructure/02-systems/AGENTS.md",
+    "08-infrastructure/02-systems/INDEX.md",
+    "08-infrastructure/04-operators/AGENTS.md"
   ]
 }

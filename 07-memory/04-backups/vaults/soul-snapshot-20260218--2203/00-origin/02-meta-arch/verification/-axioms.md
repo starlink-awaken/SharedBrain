@@ -6,7 +6,7 @@ Owner: '@Worker-Antigravity'
 Authority: 00-origin/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L-2
+Layer: L4
 Constraint: GENESIS-LOCKED
 Related: _index.md, _primitives.md, _patterns.md
 ---
