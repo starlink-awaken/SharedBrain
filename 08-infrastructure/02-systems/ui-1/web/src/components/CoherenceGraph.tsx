@@ -6,6 +6,7 @@ import ReactFlow, {
   Edge,
   Controls,
   Background,
+  BackgroundVariant,
   useNodesState,
   useEdgesState,
   NodeTypes,
@@ -122,7 +123,7 @@ export function CoherenceGraph({ data, className }: CoherenceGraphProps) {
         attributionPosition="bottom-right"
       >
         <Controls />
-        <Background variant="dots" gap={12} size={1} />
+        <Background variant={BackgroundVariant.Dots} gap={12} size={1} color="#00f5d4" />
       </ReactFlow>
     </div>
   );
