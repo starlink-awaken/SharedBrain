@@ -1,6 +1,6 @@
 ---
 Type: Capability Gap Analysis
-Status: COMPLETED
+Status: ARCHIVED
 Version: '1.0'
 Owner: '@team-lead'
 Authority: 07-memory/INDEX.md

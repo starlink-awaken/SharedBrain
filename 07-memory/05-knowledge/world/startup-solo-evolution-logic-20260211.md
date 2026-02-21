@@ -1,13 +1,13 @@
 ---
-Status: 'ACTIVE'
+Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: '07-memory/INDEX.md'
+Authority: 07-memory/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
 Layer: L4
-Constraint: 'REQUIRED'
-Type: 'Startup'
+Constraint: REQUIRED
+Type: Startup
 ---
 ## 0. 形式化摘要 ≝
 

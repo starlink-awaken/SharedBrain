@@ -1,9 +1,12 @@
 ---
 Type: Knowledge
 Status: DRAFT
-Owner: @Worker-Antigravity
+Owner: "@Worker-Antigravity"
 Created: 2026-02-15
+Version: 1.0
+Layer: L3
 ---
+
 
 ## Description
 <!-- Provide a brief description of the changes -->

@@ -1,13 +1,13 @@
 ---
-Status: 'ACTIVE'
+Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: '08-infrastructure/INDEX.md'
+Authority: 08-infrastructure/INDEX.md
 Updated: '2026-02-15'
 Created: '2026-02-15'
 Layer: L4
-Constraint: 'REQUIRED'
-Type: 'Worker'
+Constraint: REQUIRED
+Type: Worker
 ---
 ## 0. 形式化摘要 ≝
 

@@ -2,11 +2,18 @@
 owner: '@Worker-Antigravity'
 status: DRAFT
 created: '2026-02-18'
-integration_target: 'SharedBrain Sensor/Antibody Network'
-genomic_role: 'ANTIBODY-SENSOR'
-repository: 'https://github.com/p-e-w/heretic'
+integration_target: SharedBrain Sensor/Antibody Network
+genomic_role: ANTIBODY-SENSOR
+repository: https://github.com/p-e-w/heretic
 version: '1.0'
+Status: DRAFT
+Version: 1.0
+Owner: TBD
+Created: 2026-02-20
+Layer: L3
+Type: Documentation
 ---
+
 
 # Knowledge: GitHub - Heretic
 

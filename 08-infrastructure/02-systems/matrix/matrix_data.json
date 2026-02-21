@@ -1,0 +1,78 @@
+{
+  "nodes": [
+    {
+      "id": "00-origin",
+      "pillar": 0,
+      "layer": 0,
+      "status": "active",
+      "coherence": 1.0,
+      "last_sync": "2026-02-20T12:00:00Z"
+    },
+    {
+      "id": "02-heaven",
+      "pillar": 2,
+      "layer": 0,
+      "status": "active",
+      "coherence": 0.95,
+      "last_sync": "2026-02-20T12:00:00Z"
+    },
+    {
+      "id": "04-governance",
+      "pillar": 4,
+      "layer": 2,
+      "status": "active",
+      "coherence": 0.85,
+      "last_sync": "2026-02-20T12:00:00Z"
+    },
+    {
+      "id": "08-infrastructure",
+      "pillar": 8,
+      "layer": 4,
+      "status": "active",
+      "coherence": 0.75,
+      "last_sync": "2026-02-20T12:00:00Z"
+    },
+    {
+      "id": "CONFIGURATION.md",
+      "pillar": null,
+      "name": "CONFIGURATION.md",
+      "layer": 2,
+      "status": "active",
+      "coherence": 1.0,
+      "last_sync": "2026-02-20T12:00:00Z"
+    },
+    {
+      "id": "meta-rules.yaml",
+      "pillar": null,
+      "name": "meta-rules.yaml",
+      "layer": 2,
+      "status": "active",
+      "coherence": 1.0,
+      "last_sync": "2026-02-20T12:00:00Z"
+    },
+    {
+      "id": "07-memory/02-state/event_log.db",
+      "pillar": 7,
+      "layer": 4,
+      "status": "active",
+      "coherence": 1.0,
+      "last_sync": "2026-02-20T12:00:00Z"
+    },
+    {
+      "id": "09-output/04-visuals/metrics-v2.json",
+      "pillar": 9,
+      "name": "metrics-v2.json",
+      "layer": 4,
+      "status": "active",
+      "coherence": 1.0,
+      "last_sync": "2026-02-20T12:00:00Z"
+    }
+  ],
+  "relations": [
+    { "source": "02-heaven", "target": "04-governance", "strength": 0.9 },
+    { "source": "04-governance", "target": "08-infrastructure", "strength": 0.8 },
+    { "source": "04-governance", "target": "CONFIGURATION.md", "strength": 1.0 },
+    { "source": "04-governance", "target": "meta-rules.yaml", "strength": 1.0 },
+    { "source": "08-infrastructure", "target": "09-output/04-visuals/metrics-v2.json", "strength": 1.0 }
+  ]
+}

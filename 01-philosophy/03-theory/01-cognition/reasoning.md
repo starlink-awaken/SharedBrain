@@ -8,7 +8,8 @@ Created: '2026-02-15'
 Updated: '2026-02-16'
 Layer: L-1
 Constraint: AXIOM-LOCKED
-Source: 借鉴人类智能理论、四种推理模式
+Source: "\u501F\u9274\u4EBA\u7C7B\u667A\u80FD\u7406\u8BBA\u3001\u56DB\u79CD\u63A8\u7406\
+  \u6A21\u5F0F"
 ---
 
 ## 0. 形式化摘要 ≝

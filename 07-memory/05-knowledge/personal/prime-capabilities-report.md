@@ -8,7 +8,8 @@ Created: '2026-02-15'
 Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
-C2: '`canOverride(@Prime, META_RULES) = true` — 可以覆盖元规则'
+C2: "`canOverride(@Prime, META_RULES) = true` \u2014 \u53EF\u4EE5\u8986\u76D6\u5143\
+  \u89C4\u5219"
 ---
 
 ## 0. 形式化摘要 ≝

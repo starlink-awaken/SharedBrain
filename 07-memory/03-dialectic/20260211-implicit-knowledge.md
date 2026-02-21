@@ -8,10 +8,12 @@ Created: '2026-02-15'
 Updated: '2026-02-16'
 Layer: L4
 Constraint: REQUIRED
-Action: 请求 User 批准试运行 **"The Shadow Interrogator"**。
+Action: "\u8BF7\u6C42 User \u6279\u51C6\u8BD5\u8FD0\u884C **\"The Shadow Interrogator\"\
+  **\u3002"
 Date: '2026-02-11'
 Participants: '@Sage, @Devil, @Builder, @Keeper'
-Persona: 切换到 `@Devil` 或 `@Sage` (取决于话题是风险还是逻辑)。
+Persona: "\u5207\u6362\u5230 `@Devil` \u6216 `@Sage` (\u53D6\u51B3\u4E8E\u8BDD\u9898\
+  \u662F\u98CE\u9669\u8FD8\u662F\u903B\u8F91)\u3002"
 Prompt: '*"Stop. Don''t apologize. Identify the specific variable I missed. Is it
   X or Y?"*'
 Style: Direct, Analytical, Non-apologetic.

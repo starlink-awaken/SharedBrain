@@ -1,12 +1,14 @@
 ---
 Type: Technology Pre-research
-Status: RESEARCH
+Status: WIP
 Version: '0.1'
 Owner: '@Architect-Kiro'
 Authority: 02-heaven/05-fabrication/architecture.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
+Layer: L4
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```

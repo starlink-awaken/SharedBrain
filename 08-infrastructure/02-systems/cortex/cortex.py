@@ -58,6 +58,23 @@ except ImportError as e:
     print(f"[Cortex] Critical Import Error: {e}"); sys.exit(1)
 
 class Cortex:
+    # Cognitive Phase Constants (Transparency Layer)
+    PHASE_SENSE = "SENSE"
+    PHASE_ALIGN = "ALIGN"
+    PHASE_ACT = "ACT"
+    PHASE_EVAL = "EVAL"
+    PHASE_EVOLVE = "EVOLVE"
+    PHASE_IDLE = "IDLE"
+
+    PHASE_DESCRIPTIONS = {
+        "SENSE": "Perceiving environment and loading semantic mappings",
+        "ALIGN": "Analyzing structural debt and optimizing architecture",
+        "ACT": "Executing fixes and deactivating immune responses",
+        "EVAL": "Evaluating worker performance and coherence",
+        "EVOLVE": "Promoting capabilities and evolving system",
+        "IDLE": "System idle - waiting for pulse trigger"
+    }
+
     def __init__(self, root_dir: str = str(ROOT_DIR)):
         self.root_dir = Path(root_dir)
         self.matrix = MatrixEngine(str(self.root_dir))
@@ -90,15 +107,45 @@ class Cortex:
         self.simulator = EvolutionSimulator(self.root_dir)
         self.ego = IdentityGuard(self.root_dir)
         self.insight = SkillInsightEvaluator()
-        self.state = {"coherence": 0.0, "violations": []}
+        self.state = {
+            "coherence": 0.0,
+            "violations": [],
+            "current_phase": self.PHASE_IDLE,
+            "phase_description": self.PHASE_DESCRIPTIONS["IDLE"],
+            "phase_history": [],
+            "pulse_count": 0
+        }
+
+    def get_status(self):
+        """External API: Get current cognitive engine status"""
+        return {
+            "phase": self.state["current_phase"],
+            "description": self.state["phase_description"],
+            "coherence": self.state["coherence"],
+            "violations_count": len(self.state["violations"]),
+            "pulse_count": self.state["pulse_count"],
+            "phase_history": self.state["phase_history"][-5:]  # Last 5 phases
+        }
+
+    def _set_phase(self, phase: str):
+        """Internal: Set current phase with description"""
+        self.state["current_phase"] = phase
+        self.state["phase_description"] = self.PHASE_DESCRIPTIONS.get(phase, "Unknown phase")
+        self.state["phase_history"].append({
+            "phase": phase,
+            "timestamp": time.time(),
+            "coherence": self.state["coherence"]
+        })
 
     def pulse(self, source: str = "SCHEDULED"):
         print(f"\n[Cortex] --- INSIGHT PULSE START ({time.strftime('%H:%M:%S')}) ---")
         if not self.ego.verify_session(): return
         if not self.energy.consume(5.0): return
-        
+
+        self.state["pulse_count"] += 1
+        self._set_phase(self.PHASE_SENSE)
         self.sense()
-        
+
         # Skill-Insight Evaluation (Ingested from Article 2)
         performance = self.insight.evaluate_performance({"accuracy": 0.95, "latency": 1.2, "token_cost": 400, "security": 1.0})
         print(f"  [Insight] System Performance Score: {performance}")
@@ -106,10 +153,21 @@ class Cortex:
         if self.ethics.audit_action("PULSE", {"coherence": self.state["coherence"]})["status"] == "REJECTED": return
         if self.state["coherence"] > 0.4: self.freezer.freeze_soul()
 
-        self.think(); self.act(); self.evolve()
+        self._set_phase(self.PHASE_ALIGN)
+        self.think()
+        self._set_phase(self.PHASE_ACT)
+        self.act()
+        self._set_phase(self.PHASE_EVAL)
+        # Eval is implicit in act results
+        self._set_phase(self.PHASE_EVOLVE)
+        self.evolve()
+
+        # Reset to idle after pulse completes
+        self._set_phase(self.PHASE_IDLE)
         self.hologram.render(self.state["coherence"], len(self.state["violations"]))
         self.dispatcher.compile_summary()
         print(f"[Cortex] --- INSIGHT PULSE COMPLETE ---\n")
+        print(f"  [Status] Phase: {self.state['current_phase']} | Coherence: {self.state['coherence']:.2f}")
 
     def sense(self):
         self.matrix.load_schema(); self.matrix.load_rules(); self.matrix.load_lexicon()

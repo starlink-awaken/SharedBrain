@@ -4,13 +4,15 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
 Authority: 04-governance/INDEX.md
-Created: "2026-02-18"
-Updated: "2026-02-18"
+Created: '2026-02-18'
+Updated: '2026-02-18'
 ID: '@Gardener'
 Archetype: Knowledge-Manager
 Level: JUNIOR
 Layer: L4
-Can_Access: ["07-memory", "09-output"]
+Can_Access:
+- 07-memory
+- 09-output
 ---
 
 # 🌿 Worker: @Gardener
