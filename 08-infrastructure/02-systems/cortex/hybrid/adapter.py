@@ -44,7 +44,7 @@ class AnthropicAdapter(ModelAdapter):
 
     def generate(self, prompt: str, **kwargs) -> str:
         if not self.client:
-            raise RuntimeError("Anthropic client not initialized. Check API Key.")
+            raise RuntimeError(f"Anthropic client not initialized for {self.model_name}. Check API Key.")
         
         try:
             message = self.client.messages.create(
@@ -54,7 +54,7 @@ class AnthropicAdapter(ModelAdapter):
             )
             return message.content[0].text
         except Exception as e:
-            raise RuntimeError(f"Anthropic API call failed: {e}")
+            raise RuntimeError(f"Anthropic API call for {self.model_name} failed: {e}")
 
     def get_metadata(self) -> Dict[str, Any]:
         return {"name": self.model_name, "type": "remote", "provider": "anthropic"}
@@ -76,13 +76,13 @@ class GoogleGeminiAdapter(ModelAdapter):
 
     def generate(self, prompt: str, **kwargs) -> str:
         if not self.model:
-            raise RuntimeError("Google Gemini model not initialized. Check API Key.")
+            raise RuntimeError(f"Google Gemini model not initialized for {self.model_name}. Check API Key.")
         
         try:
             response = self.model.generate_content(prompt)
             return response.text
         except Exception as e:
-            raise RuntimeError(f"Google Gemini API call failed: {e}")
+            raise RuntimeError(f"Google Gemini API call for {self.model_name} failed: {e}")
 
     def get_metadata(self) -> Dict[str, Any]:
         return {"name": self.model_name, "type": "remote", "provider": "google"}
@@ -147,7 +147,8 @@ class GroupAdapter(ModelAdapter):
         import yaml
 
         with open(path, "r", encoding="utf-8") as f:
-            return yaml.safe_load(f)
+            docs = list(yaml.safe_load_all(f))
+            return docs[-1] if docs else {}
 
     def _init_adapters(self) -> List[Dict]:
         group = self.config["tiers"][self.tier_name]["group"]

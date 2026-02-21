@@ -6,7 +6,7 @@ Owner: '@Worker-Codex'
 Authority: 07-memory/README.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
-Layer: L3
+Layer: L4
 Constraint: REQUIRED
 ---
 ## 0. 形式化摘要 ≝

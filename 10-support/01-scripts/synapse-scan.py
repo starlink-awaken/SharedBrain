@@ -7,7 +7,7 @@ from pathlib import Path
 from collections import defaultdict
 
 # Configuration
-ROOT_DIR = Path(__file__).parent.parent.absolute()
+ROOT_DIR = Path(__file__).parent.parent.parent.absolute()
 IGNORE_DIRS = {".git", ".obsidian", ".claude", "node_modules", ".trash", "Archive", "Superseded"}
 IGNORE_FILES = {".DS_Store", ".gitignore"}
 

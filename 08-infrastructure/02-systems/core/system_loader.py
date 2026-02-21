@@ -45,6 +45,7 @@ SYSTEM_ROOT = _resolve_system_root()
 _CORE_PATHS = [
     SYSTEM_ROOT,
     SYSTEM_ROOT / "04-governance" / "02-standards",
+    SYSTEM_ROOT / "08-infrastructure" / "02-systems",
     SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "core",
     SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "governance",
     SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "pao",

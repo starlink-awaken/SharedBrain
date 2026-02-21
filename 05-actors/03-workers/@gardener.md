@@ -9,7 +9,7 @@ Updated: '2026-02-18'
 ID: '@Gardener'
 Archetype: Knowledge-Manager
 Level: JUNIOR
-Layer: L4
+Layer: L3
 Can_Access:
 - 07-memory
 - 09-output
