@@ -31,9 +31,16 @@ class SSOTGenerator:
         self._update_mkdocs_nav(system_data)
         print("SSOT Convergence complete.")
 
-    def _get_frontmatter(self, title: str, layer: str, owner: str = "@Prime", authority: str = "README.md", type_str: str = "Knowledge") -> str:
+    def _get_frontmatter(
+        self,
+        title: str,
+        layer: str,
+        owner: str = "@Prime",
+        authority: str = "README.md",
+        type_str: str = "Knowledge",
+    ) -> str:
         """Standard YAML frontmatter generator."""
-        now = datetime.now().strftime('%Y-%m-%d')
+        now = datetime.now().strftime("%Y-%m-%d")
         return f"""---
 Status: ACTIVE
 Version: 1.0.0
@@ -87,13 +94,13 @@ Type: {type_str}
 
     def _generate_total_agents_md(self, system_data):
         total_ag_path = self.root_dir / "AGENTS.md"
-        
+
         frontmatter = self._get_frontmatter(
             title="SharedBrain Matrix Overview",
             layer="L4",
-            authority="02-heaven/05-fabrication/architecture.md"
+            authority="02-heaven/05-fabrication/architecture.md",
         )
-        
+
         content = frontmatter
         content += f"{self.marker}\n# 🕸️ SharedBrain Matrix Overview\n\n"
         content += "## System Pillars\n\n"
@@ -102,7 +109,8 @@ Type: {type_str}
 
         sorted_data = sorted(system_data, key=lambda x: x["pillar"])
         for node in sorted_data:
-            content += f"| {node['pillar']:02d} | L{node['layer']} | {node['maturity']}% | {node['status']} | {node['name']} |\n"
+            link = f"[{node['name']}](./{node['rel_path']}/INDEX.md)"
+            content += f"| {node['pillar']:02d} | L{node['layer']} | {node['maturity']}% | {node['status']} | {link} |\n"
 
         content += "\n## Pillar Roles\n"
         content += "- **00-02 (Foundation)**: Intent, Reason, and Law.\n"
@@ -130,14 +138,16 @@ Type: {type_str}
         layer_val = config.get("layer", "L3")
         layer_num = 3
         if isinstance(layer_val, str) and "L" in layer_val:
-            match = re.search(r'L([-0-9]+)', layer_val)
+            match = re.search(r"L([-0-9]+)", layer_val)
             if match:
                 layer_num = int(match.group(1))
 
         return {
             "id": config.get("semantic_layer", dir_path.name),
             "rel_path": str(dir_path.relative_to(self.root_dir)),
-            "pillar": int(dir_path.name.split("-")[0]) if "-" in dir_path.name and dir_path.name.split("-")[0].isdigit() else 0,
+            "pillar": int(dir_path.name.split("-")[0])
+            if "-" in dir_path.name and dir_path.name.split("-")[0].isdigit()
+            else 0,
             "layer": layer_num,
             "name": config.get("semantic_index", {}).get("purpose", dir_path.name),
             "maturity": config.get("semantic_index", {}).get("maturity", 0),
@@ -147,12 +157,12 @@ Type: {type_str}
     def _generate_index(self, dir_path: Path, config: Dict):
         idx_path = dir_path / "INDEX.md"
         si = config.get("semantic_index", {})
-        
+
         rel_to_root = dir_path.relative_to(self.root_dir)
         authority = "README.md"
         if len(rel_to_root.parts) > 0:
             parent_dir = rel_to_root.parent
-            if parent_dir == Path('.'):
+            if parent_dir == Path("."):
                 authority = "README.md"
             else:
                 authority = f"{parent_dir}/INDEX.md"
@@ -160,7 +170,7 @@ Type: {type_str}
         frontmatter = self._get_frontmatter(
             title=f"{config.get('semantic_layer', dir_path.name)} — Index",
             layer=config.get("layer", "L4"),
-            authority=authority
+            authority=authority,
         )
 
         content = frontmatter
@@ -186,14 +196,14 @@ Type: {type_str}
     def _generate_agents(self, dir_path: Path, config: Dict):
         ag_path = dir_path / "AGENTS.md"
         si = config.get("semantic_index", {})
-        
+
         rel_to_root = dir_path.relative_to(self.root_dir)
         authority = f"{rel_to_root}/INDEX.md"
 
         frontmatter = self._get_frontmatter(
             title=f"🕸️ {config.get('semantic_layer', dir_path.name)}",
             layer=config.get("layer", "L4"),
-            authority=authority
+            authority=authority,
         )
 
         content = frontmatter
@@ -217,7 +227,7 @@ Type: {type_str}
             # Create a clean version for matrix without internal rel_path
             matrix_node = node_data.copy()
             rel_path = matrix_node.pop("rel_path", None)
-            
+
             if matrix_node["id"] in existing_ids:
                 for n in matrix["nodes"]:
                     if n["id"] == matrix_node["id"]:

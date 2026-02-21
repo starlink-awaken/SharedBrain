@@ -536,7 +536,7 @@ class InSituGovernor:
             soft_mode = os.environ.get("SHAREDBRAIN_SOFT_MODE", "0") == "1"
             if soft_mode:
                 return {
-                    "status": ActionStatus.APPROVED,
+                    "status": ActionStatus.PERMITTED,
                     "reason": f"Rule-S: SOFT_MODE — ECU spend ratio {spend_ratio:.2%} >= {spend_threshold:.0%} threshold (logged, not blocked)",
                 }
             return {
