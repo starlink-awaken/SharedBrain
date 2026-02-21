@@ -1,3 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: README.md
+Created: '2026-02-21'
+Updated: '2026-02-21'
+Layer: L4
+Constraint: REQUIRED
+Type: Knowledge
+---
+
 <!-- AUTO-GENERATED: DO NOT EDIT -->
 # 08-infrastructure — Index
 
@@ -7,8 +19,8 @@ Infrastructure Layer - Systems, Hive and Core
 SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理以及底层的矩阵元数据。
 
 ## STRUCTURE
-- [**01-hive/**](./01-hive/)
-- [**02-systems/**](./02-systems/)
-- [**03-core/**](./03-core/)
-- [**04-operators/**](./04-operators/)
+- [**01-hive/**](./01-hive/INDEX.md)
+- [**02-systems/**](./02-systems/INDEX.md)
+- [**03-core/**](./03-core/INDEX.md)
+- [**04-operators/**](./04-operators/INDEX.md)
 

@@ -382,6 +382,9 @@ class NeuralPulsarDaemon:
 
         self.suggester.check_for_stagnation()
 
+        # [P6] Cognitive Persistence (Auto Mind-Sync)
+        self._persist_thoughts()
+
         pending_interrupts = self.interrupt_manager.check_for_preemption(3)
         if pending_interrupts and int(pending_interrupts.get("level", 3)) == 2:
             self.notifier.notify(pending_interrupts.get("payload", {}))
@@ -394,6 +397,52 @@ class NeuralPulsarDaemon:
                 "duration_seconds": round(time.time() - cycle_started, 3),
             },
         )
+
+    def _persist_thoughts(self):
+        """RFC-009: Automated logic snapshotting during pulsar cycle."""
+        buffer_path = Path(self._resolve_path("07-memory/02-state/thought_buffer.json"))
+        if not buffer_path.exists():
+            return
+
+        try:
+            with open(buffer_path, "r", encoding="utf-8") as f:
+                thoughts = json.load(f)
+            
+            if not thoughts:
+                return
+
+            # Group thoughts by active intent (heuristic: latest intent in log)
+            events = self.memory.read_all_events()
+            latest_intent_id = "unknown"
+            for ev in reversed(events):
+                if ev.get("type") in ["user_command", "intent_prediction"]:
+                    latest_intent_id = ev.get("id", "unknown")
+                    break
+            
+            snapshot_dir = Path(self._resolve_path("07-memory/03-dialectic"))
+            snapshot_dir.mkdir(parents=True, exist_ok=True)
+            target = snapshot_dir / f"mind-snapshot-auto-{latest_intent_id[:8]}.json"
+            
+            snapshot = {
+                "task_id": f"auto-{latest_intent_id[:8]}",
+                "timestamp": datetime.now().isoformat(),
+                "actor": "@Pulsar-Auto",
+                "mind_map": {
+                    "thoughts": thoughts,
+                    "event_summary": [f"{ev['type']}: {ev['status']}" for ev in events[-10:]]
+                }
+            }
+            
+            with open(target, "w", encoding="utf-8") as f:
+                json.dump(snapshot, f, indent=2, ensure_ascii=False)
+            
+            # Clear buffer
+            with open(buffer_path, "w", encoding="utf-8") as f:
+                json.dump([], f)
+                
+            print(f"[P6] Logic snapshot auto-persisted: {target.name}")
+        except Exception as e:
+            print(f"[P6] Auto-persist failed: {e}")
 
     def _sense_environment(self, drift_seconds: float) -> Dict[str, Any]:
         event_stats = self._event_stats()

@@ -1,3 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: 02-heaven/05-fabrication/architecture.md
+Created: '2026-02-21'
+Updated: '2026-02-21'
+Layer: L4
+Constraint: REQUIRED
+Type: Knowledge
+---
+
 <!-- AUTO-GENERATED: DO NOT EDIT -->
 # 🕸️ SharedBrain Matrix Overview
 
@@ -36,3 +48,9 @@
 | 08 | L3 | 95% | ACTIVE | Infrastructure Layer - Systems, Hive and Core |
 | 09 | L3 | 75% | ACTIVE | Output Layer - Reports and Archives |
 | 10 | L3 | 80% | ACTIVE | Support Layer - Scripts, Tools and Templates |
+
+## Pillar Roles
+- **00-02 (Foundation)**: Intent, Reason, and Law.
+- **03-04 (Control)**: Strategy and Governance.
+- **05-06 (Action)**: Actors and Active Context.
+- **07-10 (Persistence)**: Memory, Systems, Output, and Support.

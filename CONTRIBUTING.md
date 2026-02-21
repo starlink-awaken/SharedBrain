@@ -1,3 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Board'
+Authority: 04-governance/INDEX.md
+Created: '2026-02-20'
+Updated: '2026-02-21'
+Layer: L2
+Constraint: REQUIRED
+Type: Standard
+---
+
 # Contributing to SharedBrain
 
 > **"How to evolve the Digital Species"**
@@ -25,4 +37,4 @@ Any architectural, strategic, or high-level protocol change **must** be proposed
 - [**Layer Promotion Protocol (LPP)**](./04-governance/03-protocols/lpp-protocol.md)
 
 ---
-_Last Updated: 2026-02-20_
+*SharedBrain enforces strict adherence to these protocols to maintain structural integrity.*

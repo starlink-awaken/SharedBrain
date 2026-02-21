@@ -1,3 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: README.md
+Created: '2026-02-20'
+Updated: '2026-02-21'
+Layer: L4
+Constraint: RECOMMENDED
+Type: Knowledge
+---
+
 # SharedBrain Wiki
 
 > **"The Collective Knowledge of the System"**
@@ -31,4 +43,4 @@ Welcome to the SharedBrain Wiki. This is the central hub for all conceptual, arc
 - [Active RFCs](./06-context/01-rfc/active/)
 
 ---
-_Last Updated: 2026-02-20_
+*Note: This Wiki is part of the Neural Mirror observability suite.*

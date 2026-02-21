@@ -5,20 +5,26 @@ import uuid
 import os
 import subprocess
 import hashlib
+import logging
 import threading
 import queue
 from typing import Dict, Any, List, Optional
+from pathlib import Path
 from datetime import datetime, timezone
+
 from concurrent.futures import ThreadPoolExecutor
 
 
 class EventLogManager:
+    logger = logging.getLogger(__name__)
+    _lock = threading.Lock()
+
     def __init__(
         self,
         db_path: str = "07-memory/02-state/event_log.db",
         audit_dir: str = "07-memory/05-audit",
-        batch_size: int = 20, # Increased batch size for better throughput
-        batch_timeout: float = 2.0, # Reduced timeout for faster responsiveness
+        batch_size: int = 20,  # Increased batch size for better throughput
+        batch_timeout: float = 2.0,  # Reduced timeout for faster responsiveness
     ):
         self.db_path = db_path
         self.audit_dir = audit_dir
@@ -57,6 +63,19 @@ class EventLogManager:
                     lineage_hash TEXT
                 )
             """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS ecu_transactions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    sprint_id TEXT NOT NULL,
+                    agent_id TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    type TEXT NOT NULL CHECK(type IN ('SPEND','EARN')),
+                    amount INTEGER NOT NULL CHECK(amount > 0),
+                    balance_after INTEGER NOT NULL,
+                    timestamp TEXT NOT NULL,
+                    idempotency_key TEXT NOT NULL UNIQUE
+                )
+            """)
             # Migration check for existing databases
             cursor = conn.execute("PRAGMA table_info(events)")
             columns = [info[1] for info in cursor.fetchall()]
@@ -67,6 +86,147 @@ class EventLogManager:
             if "lineage_hash" not in columns:
                 conn.execute("ALTER TABLE events ADD COLUMN lineage_hash TEXT")
             conn.commit()
+
+    def _record_transaction(
+        self,
+        sprint_id: str,
+        agent_id: str,
+        task_id: str,
+        amount_milli_ecu: int,
+        transaction_type: str,
+    ) -> Dict[str, Any]:
+        """Records one ECU transaction with idempotent, serialized write semantics."""
+        if not isinstance(amount_milli_ecu, int) or isinstance(amount_milli_ecu, bool):
+            raise ValueError("amount_milli_ecu must be a positive integer in milli-ECU")
+        if amount_milli_ecu <= 0:
+            raise ValueError("amount_milli_ecu must be greater than 0")
+
+        idempotency_key = f"{task_id}:{transaction_type}"
+
+        try:
+            with self._lock:
+                with sqlite3.connect(self.db_path) as conn:
+                    conn.row_factory = sqlite3.Row
+                    conn.execute("BEGIN IMMEDIATE")
+
+                    existing_cursor = conn.execute(
+                        """
+                        SELECT id, sprint_id, agent_id, task_id, type, amount, balance_after, timestamp, idempotency_key
+                        FROM ecu_transactions
+                        WHERE idempotency_key = ?
+                        """,
+                        (idempotency_key,),
+                    )
+                    existing = existing_cursor.fetchone()
+                    if existing is not None:
+                        return dict(existing)
+
+                    balance_cursor = conn.execute(
+                        """
+                        SELECT COALESCE(SUM(CASE WHEN type='EARN' THEN amount ELSE -amount END), 0)
+                        FROM ecu_transactions
+                        WHERE sprint_id = ?
+                        """,
+                        (sprint_id,),
+                    )
+                    current_balance = int(balance_cursor.fetchone()[0])
+                    balance_after = (
+                        current_balance - amount_milli_ecu
+                        if transaction_type == "SPEND"
+                        else current_balance + amount_milli_ecu
+                    )
+
+                    timestamp = datetime.now(timezone.utc).isoformat()
+                    cursor = conn.execute(
+                        """
+                        INSERT INTO ecu_transactions (
+                            sprint_id, agent_id, task_id, type, amount, balance_after, timestamp, idempotency_key
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            sprint_id,
+                            agent_id,
+                            task_id,
+                            transaction_type,
+                            amount_milli_ecu,
+                            balance_after,
+                            timestamp,
+                            idempotency_key,
+                        ),
+                    )
+
+                    return {
+                        "id": cursor.lastrowid,
+                        "sprint_id": sprint_id,
+                        "agent_id": agent_id,
+                        "task_id": task_id,
+                        "type": transaction_type,
+                        "amount": amount_milli_ecu,
+                        "balance_after": balance_after,
+                        "timestamp": timestamp,
+                        "idempotency_key": idempotency_key,
+                    }
+        except Exception:
+            self.logger.exception(
+                "Failed to record ECU transaction: sprint_id=%s agent_id=%s task_id=%s type=%s amount=%s",
+                sprint_id,
+                agent_id,
+                task_id,
+                transaction_type,
+                amount_milli_ecu,
+            )
+            raise
+
+    def record_spend(
+        self,
+        sprint_id: str,
+        agent_id: str,
+        task_id: str,
+        amount_milli_ecu: int,
+    ) -> Dict[str, Any]:
+        """Records a SPEND ECU transaction in milli-ECU with idempotency safeguards."""
+        return self._record_transaction(
+            sprint_id=sprint_id,
+            agent_id=agent_id,
+            task_id=task_id,
+            amount_milli_ecu=amount_milli_ecu,
+            transaction_type="SPEND",
+        )
+
+    def record_earn(
+        self,
+        sprint_id: str,
+        agent_id: str,
+        task_id: str,
+        amount_milli_ecu: int,
+    ) -> Dict[str, Any]:
+        """Records an EARN ECU transaction in milli-ECU with idempotency safeguards."""
+        return self._record_transaction(
+            sprint_id=sprint_id,
+            agent_id=agent_id,
+            task_id=task_id,
+            amount_milli_ecu=amount_milli_ecu,
+            transaction_type="EARN",
+        )
+
+    def get_total_spend(self, sprint_id: str) -> int:
+        """Returns total SPEND amount (milli-ECU) for a sprint; returns 0 when empty."""
+        try:
+            with self._lock:
+                with sqlite3.connect(self.db_path) as conn:
+                    cursor = conn.execute(
+                        """
+                        SELECT COALESCE(SUM(amount), 0)
+                        FROM ecu_transactions
+                        WHERE sprint_id = ? AND type = 'SPEND'
+                        """,
+                        (sprint_id,),
+                    )
+                    result = cursor.fetchone()
+                    return int(result[0]) if result is not None else 0
+        except Exception:
+            self.logger.exception("Failed to query total ECU spend: sprint_id=%s", sprint_id)
+            raise
 
     def commit(self, event_type: str, payload: Dict[str, Any]) -> str:
         """Alias for append_event to match ILS Core usage."""
@@ -135,11 +295,13 @@ class EventLogManager:
         """Sync a batch of events to Git in one commit."""
         if not batch:
             return None
-            
+
         try:
             for event_data in batch:
                 event_id = event_data["id"]
-                event_file = os.path.join(self.audit_dir, f"{event_data['type']}_{event_id[:8]}.json")
+                event_file = os.path.join(
+                    self.audit_dir, f"{event_data['type']}_{event_id[:8]}.json"
+                )
                 with open(event_file, "w") as f:
                     json.dump(
                         {
@@ -191,7 +353,7 @@ class EventLogManager:
         hashes = {}
         if not batch:
             return hashes
-            
+
         try:
             vector_file = os.path.join(self.audit_dir, ".vector_embeddings.json")
             embeddings = {}
@@ -205,8 +367,10 @@ class EventLogManager:
             for event_data in batch:
                 event_id = event_data["id"]
                 payload_str = json.dumps(event_data["payload"], ensure_ascii=False)
-                embedding_hash = hashlib.sha256(f"{event_data['type']}:{payload_str}".encode()).hexdigest()[:12]
-                
+                embedding_hash = hashlib.sha256(
+                    f"{event_data['type']}:{payload_str}".encode()
+                ).hexdigest()[:12]
+
                 embeddings[event_id] = {
                     "type": event_data["type"],
                     "embedding_hash": embedding_hash,
@@ -223,21 +387,23 @@ class EventLogManager:
             print(f"Vector batch sync error: {e}")
             return hashes
 
-    def _update_batch_status(self, batch: List[Dict[str, Any]], git_hash: Optional[str], vector_hashes: Dict[str, str]):
+    def _update_batch_status(
+        self, batch: List[Dict[str, Any]], git_hash: Optional[str], vector_hashes: Dict[str, str]
+    ):
         """Update multiple events in SQLite in one transaction."""
         if not batch:
             return
-            
+
         try:
             with sqlite3.connect(self.db_path) as conn:
                 for event_data in batch:
                     event_id = event_data["id"]
                     v_hash = vector_hashes.get(event_id)
-                    
+
                     # Update status
                     conn.execute(
                         "UPDATE events SET git_status = 'synced', vector_status = ?, git_commit_hash = ?, vector_embedding_hash = ?, status = 'synced' WHERE id = ?",
-                        ("synced" if v_hash else "pending", git_hash, v_hash, event_id)
+                        ("synced" if v_hash else "pending", git_hash, v_hash, event_id),
                     )
                 conn.commit()
         except Exception as e:
@@ -257,22 +423,23 @@ class EventLogManager:
                         event = self.pending_queue.get(timeout=0.5)
                         batch.append(event)
                     except queue.Empty:
-                        if self.stop_event.is_set(): break
+                        if self.stop_event.is_set():
+                            break
                         continue
 
                 if batch:
                     # Sync to backends
                     git_hash = self._sync_batch_to_git(batch)
                     vector_hashes = self._sync_batch_to_vector(batch)
-                    
+
                     # Update DB
                     self._update_batch_status(batch, git_hash, vector_hashes)
-                    
+
                     for _ in range(len(batch)):
                         self.pending_queue.task_done()
             except Exception as e:
                 print(f"Worker thread error: {e}")
-                time.sleep(1) # Backoff
+                time.sleep(1)  # Backoff
 
     def read_all_events(self) -> List[Dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
@@ -303,6 +470,7 @@ class EventLogManager:
 
 if __name__ == "__main__":
     from pathlib import Path
+
     logger = EventLogManager()
 
     print("📝 Testing Optimized 3PC Event Log Sync (Batch Mode)")
@@ -314,17 +482,17 @@ if __name__ == "__main__":
     for i in range(count):
         eid = logger.append_event("perf_test", {"index": i, "timestamp": time.time()})
         ids.append(eid)
-    
+
     elapsed = time.time() - start
     print(f"✓ Phase 1 (SQLite): {count} events queued in {elapsed:.4f}s")
-    
+
     print("⏳ Waiting for background batch sync...")
     time.sleep(5)
-    
+
     events = logger.read_all_events()
     synced_count = sum(1 for e in events if e["status"] == "synced" and e["id"] in ids)
     print(f"✅ Batch Sync Complete: {synced_count}/{count} events fully synced.")
-    
+
     if synced_count > 0:
         latest = [e for e in events if e["id"] in ids][0]
         print(f"   Sample Event Git Hash: {latest['hashes']['git_commit']}")

@@ -19,3 +19,5 @@ Intelligence ⊢ Memory
 
 ## 1. 简介
 个人知识图谱与联想记忆核心。
+## RELATED
+- [**INDEX.md**](./INDEX.md)

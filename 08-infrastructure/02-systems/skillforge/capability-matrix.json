@@ -1,78 +1,230 @@
 {
-  "version": "2.0",
-  "epoch": "DELTA",
+  "version": "3.1",
+  "epoch": "EPOCH_ALPHA",
   "capabilities": [
     {
-      "id": "CAP-001",
+      "id": "CAP-L-2-genesis_origin-000",
+      "name": "Genesis Origin Verification",
+      "layer": "L-2",
+      "status": "REALIZED",
+      "cci": 1.0,
+      "desc": "Aligns all system goals with Prime Vision and the initial Declarations.",
+      "derivation": {
+        "axiom": "00-origin/01-meta-vision/purpose.md",
+        "impl": "00-origin/INDEX.md"
+      }
+    },
+    {
+      "id": "CAP-L-1-twelve_dim_cognition-000",
+      "name": "12-Dimension Cognition",
+      "layer": "L-1",
+      "status": "REALIZED",
+      "cci": 1.0,
+      "desc": "Holistic reasoning framework for high-level decision making across dimensions.",
+      "derivation": {
+        "axiom": "01-philosophy/02-dimensions/_index.md",
+        "impl": "_brain/cedar.py"
+      }
+    },
+    {
+      "id": "CAP-L0-constitutional_guard-025",
+      "name": "Constitutional Guard",
+      "layer": "L0",
+      "status": "REALIZED",
+      "cci": 1.0,
+      "desc": "SEALED law enforcement preventing unauthorized modification of core axioms.",
+      "derivation": {
+        "axiom": "02-heaven/03-constraint/meta-rules.md",
+        "impl": "08-infrastructure/04-operators/os_proxy/proxy_trap.py"
+      }
+    },
+    {
+      "id": "CAP-L0-hard_isolation-S4",
+      "name": "S4: Hard Layer Isolation",
+      "layer": "L0",
+      "status": "REALIZED",
+      "cci": 1.0,
+      "desc": "Physical IO interception blocking lower layers from writing to higher layers.",
+      "derivation": {
+        "axiom": "02-heaven/03-constraint/meta-rules.md",
+        "impl": "08-infrastructure/04-operators/os_proxy/proxy_trap.py"
+      }
+    },
+    {
+      "id": "CAP-L1-strategy_alignment-015",
+      "name": "Strategy Alignment",
+      "layer": "L1",
+      "status": "REALIZED",
+      "cci": 0.95,
+      "desc": "Ensures task execution remains within the strategic roadmap and mission.",
+      "derivation": {
+        "axiom": "03-vision/02-strategy/roadmap.md",
+        "impl": "03-vision/INDEX.md"
+      }
+    },
+    {
+      "id": "CAP-L1-precedent_intelligence-S5",
+      "name": "S5: Precedent Warning",
+      "layer": "L1",
+      "status": "REALIZED",
+      "cci": 0.92,
+      "desc": "Dynamic risk escalation based on historical violation patterns in event log.",
+      "derivation": {
+        "axiom": "01-philosophy/03-theory/01-cognition/reasoning.md",
+        "impl": "_brain/cedar.py"
+      }
+    },
+    {
+      "id": "CAP-L2-gate_policy_engine-021",
+      "name": "Gate Policy Engine",
+      "layer": "L2",
+      "status": "REALIZED",
+      "cci": 0.9,
+      "desc": "G0-G4 quality gates for cross-layer data and logic flow validation.",
+      "derivation": {
+        "axiom": "04-governance/03-protocols/rfc-protocol.md",
+        "impl": "08-infrastructure/02-systems/phase3/tests/integration/test_gate_pipeline.py"
+      }
+    },
+    {
+      "id": "CAP-L2-messaging_schema-001",
+      "name": "Unified Messaging Schema",
+      "layer": "L2",
+      "status": "REALIZED",
+      "cci": 0.85,
+      "desc": "Standardized data contracts for inter-agent communication and 3PC sync.",
+      "derivation": {
+        "axiom": "04-governance/02-standards/system-interface-standard.md",
+        "impl": "04-governance/02-standards/unified_models.py"
+      }
+    },
+    {
+      "id": "CAP-L2-evidence_contracting-022",
+      "name": "Evidence Contracting",
+      "layer": "L2",
+      "status": "PLANNED",
+      "cci": 0.0,
+      "desc": "Formal contracts between layers requiring cryptographic proof of validation.",
+      "derivation": {
+        "axiom": "04-governance/02-standards/contract.md"
+      }
+    },
+    {
+      "id": "CAP-L3-lifecycle_orchestration-013",
+      "name": "Lifecycle Orchestration",
+      "layer": "L3",
+      "status": "REALIZED",
+      "cci": 0.8,
+      "desc": "Dynamic management of multi-agent squads and task execution state.",
+      "derivation": {
+        "axiom": "04-governance/03-protocols/dynamic-squads-contract.md",
+        "impl": "05-actors/04-tasks/global-todo.md"
+      }
+    },
+    {
+      "id": "CAP-L3-evolution_engine-001",
       "name": "Evolution Engine",
-      "maturity": "L3",
-      "layers": ["L3", "L4"],
-      "mechanisms": ["GRPO", "Monte-Carlo Simulation"],
-      "files": ["cortex/evolution/", "cortex/evolution_simulator.py"],
-      "standards": ["rfc-007-grand-unification.md"]
+      "layer": "L3",
+      "status": "REALIZED",
+      "cci": 0.85,
+      "desc": "Autonomous refinement of system patterns and logic based on success feedback.",
+      "derivation": {
+        "axiom": "02-heaven/04-dynamics/gene-pool.md",
+        "impl": "08-infrastructure/02-systems/evolution/"
+      }
     },
     {
-      "id": "CAP-005",
-      "name": "Active Perception v2",
-      "maturity": "L4",
-      "layers": ["L4"],
-      "mechanisms": ["AST Parsing", "Logic Signatures"],
-      "files": ["matrix/matrix.py", "matrix/signature_manager.py"],
-      "standards": ["rfc-006-semantic-signatures.md"]
+      "id": "CAP-L3-redteam_validation-023",
+      "name": "Red-Team Validation",
+      "layer": "L3",
+      "status": "PLANNED",
+      "cci": 0.0,
+      "desc": "Automated adversarial testing of new capabilities before layer promotion.",
+      "derivation": {
+        "axiom": "04-governance/02-standards/security-governance-mechanism.md"
+      }
     },
     {
-      "id": "CAP-015",
-      "name": "FileRule Engine",
-      "maturity": "L5",
-      "layers": ["L0", "L4"],
-      "mechanisms": ["Monkey Patching", "ILS Trap"],
-      "files": ["governance/file_rule.py", "operators/os_proxy/proxy_trap.py"],
-      "standards": ["rfc-005-kernel-trap.md", "SOUL.md"]
+      "id": "CAP-L4-eventlog_3pc-005",
+      "name": "Atomic 3PC EventLog",
+      "layer": "L4",
+      "status": "REALIZED",
+      "cci": 1.0,
+      "desc": "Synchronized persistence across SQLite, Git, and Vector backends.",
+      "derivation": {
+        "axiom": "02-heaven/06-mnemosyne/memory-ontology.md",
+        "impl": "08-infrastructure/02-systems/memory/event_log.py"
+      }
     },
     {
-      "id": "CAP-021",
-      "name": "Symbolic RAG",
-      "maturity": "L4",
-      "layers": ["L4"],
-      "mechanisms": ["LSP Sourcing", "AST Extraction"],
-      "files": ["matrix/symbol_rag.py"],
-      "standards": ["rfc-009-wisdom-driven.md"]
+      "id": "CAP-L4-reversibility-S3",
+      "name": "S3: Real-time Reversibility",
+      "layer": "L4",
+      "status": "REALIZED",
+      "cci": 0.98,
+      "desc": "Automatic Ghost Snapshots enabling one-click rollback of destructive operations.",
+      "derivation": {
+        "axiom": "04-governance/02-standards/security-governance-mechanism.md",
+        "impl": "04-governance/02-standards/ils_core.py"
+      }
     },
     {
-      "id": "CAP-025",
-      "name": "Economic Guard",
-      "maturity": "L4",
-      "layers": ["L2", "L4"],
-      "mechanisms": ["ROI Bidding", "EU Ledger"],
-      "files": ["core/Cost/energy_ledger.py", "governance/ethic_engine.py"],
-      "standards": ["rfc-008-resource-market.md"]
-    },
-    {
-      "id": "CAP-026",
+      "id": "CAP-L4-aesthetic_economy-026",
       "name": "Aesthetic Economy",
-      "maturity": "L4",
-      "layers": ["L2", "L4"],
-      "mechanisms": ["Taste Scoring", "Energy Rebate"],
-      "files": ["matrix/taste_scanner.py", "governance/standards/ils-core.py"],
-      "standards": ["rfc-011-aesthetic-economy.md"]
+      "layer": "L4",
+      "status": "REALIZED",
+      "cci": 0.88,
+      "desc": "Energy rebates and penalties based on the aesthetic quality of system outputs.",
+      "derivation": {
+        "axiom": "rfc-011-aesthetic-economy.md",
+        "impl": "08-infrastructure/03-core/Cost/energy_ledger.py"
+      }
     },
     {
-      "id": "CAP-027",
-      "name": "Consensus Council",
-      "maturity": "L4",
-      "layers": ["L2", "L3"],
-      "mechanisms": ["Multi-Agent Voting", "Quorum Enforcement"],
-      "files": ["cortex/consensus_engine.py", "pao/neural-pulsar-daemon.py"],
-      "standards": ["rfc-010-hologram-consensus.md"]
+      "id": "CAP-L4-symbolic_rag-021",
+      "name": "Symbolic RAG",
+      "layer": "L4",
+      "status": "REALIZED",
+      "cci": 0.82,
+      "desc": "Context-aware retrieval using LSP and AST structural analysis.",
+      "derivation": {
+        "axiom": "02-heaven/02-cognition/worldview.md",
+        "impl": "08-infrastructure/02-systems/matrix/symbol_rag.py"
+      }
     },
     {
-      "id": "CAP-028",
-      "name": "Closed-Loop Execution",
-      "maturity": "L4",
-      "layers": ["L2", "L3", "L4"],
-      "mechanisms": ["Meta-Review", "7-Stage Lifecycle"],
-      "files": ["governance/04-hive-org/closed_loop.py"],
-      "standards": ["rfc-014-closed-loop-protocol.md"]
+      "id": "CAP-L4-active_perception-005",
+      "name": "Active Perception v2",
+      "layer": "L4",
+      "status": "REALIZED",
+      "cci": 0.9,
+      "desc": "Real-time monitoring of system state and cognitive alignment.",
+      "derivation": {
+        "axiom": "02-heaven/02-cognition/terminology.md",
+        "impl": "08-infrastructure/02-systems/matrix/matrix.py"
+      }
+    },
+    {
+      "id": "CAP-L4-telemetry_pipeline-004",
+      "name": "Telemetry Pipeline",
+      "layer": "L4",
+      "status": "PLANNED",
+      "cci": 0.0,
+      "desc": "High-throughput stream of system events for real-time observability dashboards.",
+      "derivation": {
+        "axiom": "04-governance/02-standards/observability-mechanism.md"
+      }
+    },
+    {
+      "id": "CAP-L4-scheduler_preemption-014",
+      "name": "Scheduler Preemption",
+      "layer": "L4",
+      "status": "PLANNED",
+      "cci": 0.0,
+      "desc": "Real-time task preemption based on INT0-INT4 interrupt hierarchy.",
+      "derivation": {
+        "axiom": "04-governance/02-standards/capability-standard.md"
+      }
     }
   ]
 }

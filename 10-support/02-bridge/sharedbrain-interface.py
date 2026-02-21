@@ -1,7 +1,10 @@
 import sys
 import os
-import sys
+import json
 import subprocess
+import time
+import re
+from datetime import datetime
 from pathlib import Path
 
 # 🎯 Trigger SystemLoader Auto-Pathing FIRST
@@ -207,6 +210,216 @@ class SharedBrainInterface:
             return self._run_script("lpp.py", [script_path])
         return self._run_script("evolution/evolution-engine.py")
 
+    def bus(self, msg_type: str, payload: str = "{}") -> str:
+        """Inject a manual message into the Context Bus."""
+        import json
+        import socket
+        try:
+            msg = {
+                "type": msg_type,
+                "source": "@Bridge-CLI",
+                "payload": json.loads(payload)
+            }
+            with socket.create_connection(('localhost', 8001), timeout=1) as sock:
+                sock.sendall(json.dumps(msg).encode() + b'\n')
+            return f"✅ Message [{msg_type}] injected into Context Bus."
+        except Exception as e:
+            return f"❌ Bus injection failed: {e}"
+
+    def whoami(self) -> str:
+        """Identify the current agent carrier and its system context."""
+        role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown-Carrier")
+        circle = os.environ.get("SHAREDBRAIN_USER_CIRCLE", "4")
+        
+        output = f"\n[IDENTITY_TRACE]\n"
+        output += f"Carrier ID: {role}\n"
+        output += f"Circle:     {circle}\n"
+        output += f"Maturity:   Alpha\n"
+        output += f"Rules:      ILS-S4 (Active), S3 (Snapshot-Ready)\n"
+        
+        # Try to find corresponding profile
+        profile_path = ROOT_DIR / f"05-actors/03-workers/{role.lower()}.md"
+        if profile_path.exists():
+            output += f"Profile:    {profile_path.relative_to(ROOT_DIR)}\n"
+        
+        return output
+
+    def context(self, target: str) -> str:
+        """Provide a token-efficient sketch of a target file."""
+        path = Path(target)
+        if not path.is_absolute():
+            path = ROOT_DIR / path
+            
+        if not path.exists():
+            return f"Error: Path {target} not found."
+            
+        try:
+            content = path.read_text(encoding='utf-8')
+            # Extract frontmatter
+            header = ""
+            if content.startswith("---"):
+                parts = content.split("---", 2)
+                if len(parts) >= 3:
+                    header = "---\n" + parts[1].strip() + "\n---\n"
+            
+            # Extract main headers
+            structure = "\n".join(re.findall(r"^#+ .*", content, re.M))
+            
+            # Brief snippet
+            snippet = content[:500] + "..." if len(content) > 500 else content
+            
+            return f"\n[DOCUMENT_SKETCH: {target}]\n{header}\n## STRUCTURE\n{structure}\n\n## PREVIEW\n{snippet}"
+        except Exception as e:
+            return f"Error reading context: {e}"
+
+    def heal(self, event_id: str) -> str:
+        """Manually trigger S3 rollback for an event."""
+        if not self.governor:
+            return "Error: Governor (ILS) not initialized."
+        
+        success = self.governor.rollback(event_id)
+        return "✅ Healing complete." if success else "❌ Healing failed."
+
+    def recall(self, query: str) -> str:
+        """Semantic-ish recall from knowledge base and indexed metadata."""
+        store_path = ROOT_DIR / "07-memory/02-vector/metadata.json"
+        if not store_path.exists():
+            return "Error: Memory index not found. Run './brain sync' first."
+            
+        try:
+            with open(store_path, 'r') as f:
+                store = json.load(f)
+            
+            results = []
+            query_parts = query.lower().split()
+            for path, meta in store.items():
+                score = sum(1 for part in query_parts if part in path.lower() or part in meta.get("summary", "").lower())
+                if score > 0:
+                    results.append((score, path, meta))
+            
+            results.sort(key=lambda x: x[0], reverse=True)
+            
+            output = f"\n[MEMORY_RECALL: '{query}']\n"
+            for _, path, meta in results[:5]:
+                output += f"- {path} (Ref: {meta['id']})\n"
+            
+            return output if results else "No relevant memories found."
+        except Exception as e:
+            return f"Recall failed: {e}"
+
+    def learn(self, topic: str, content: str) -> str:
+        """Persist a new learning into the long-term memory."""
+        now = datetime.now()
+        filename = f"learning-{topic.lower().replace(' ', '-')}-{now.strftime('%Y%m%d')}.md"
+        target = ROOT_DIR / "07-memory/04-learnings" / filename
+        
+        fm = f"""---
+Type: Learning
+Status: ACTIVE
+Owner: '{os.environ.get('SHAREDBRAIN_USER_ROLE', '@Agent')}'
+Created: '{now.strftime('%Y-%m-%d')}'
+Layer: L4
+---
+
+# Learning: {topic}
+
+{content}
+"""
+        try:
+            target.write_text(fm, encoding='utf-8')
+            return f"✅ Learning persisted: {target.relative_to(ROOT_DIR)}"
+        except Exception as e:
+            return f"Failed to persist learning: {e}"
+
+    def recap(self, limit: int = 10) -> str:
+        """Summarize the last N events to restore situational awareness."""
+        if not self.memory:
+            return "Error: Memory system not available."
+            
+        try:
+            events = self.memory.read_all_events()
+            recent = events[-limit:]
+            
+            output = f"\n[SITUATIONAL_RECAP: Last {len(recent)} events]\n"
+            for ev in recent:
+                ts = datetime.fromtimestamp(ev['timestamp']).strftime('%H:%M:%S')
+                payload = ev.get('payload', {})
+                actor = payload.get('actor', 'system')
+                target = payload.get('target', 'N/A')
+                output += f"[{ts}] {actor} performed {ev['type']} on {target} -> {ev['status']}\n"
+            
+            return output
+        except Exception as e:
+            return f"Recap failed: {e}"
+
+    def think(self, thought: str) -> str:
+        """Append a volatile thought to the buffer for auto-persistence by Pulsar."""
+        buffer_path = ROOT_DIR / "07-memory/02-state/thought_buffer.json"
+        try:
+            thoughts = []
+            if buffer_path.exists():
+                thoughts = json.loads(buffer_path.read_text(encoding='utf-8'))
+            
+            thoughts.append({
+                "timestamp": time.time(),
+                "actor": os.environ.get("SHAREDBRAIN_USER_ROLE", "@Agent"),
+                "thought": thought
+            })
+            buffer_path.write_text(json.dumps(thoughts, indent=2, ensure_ascii=False))
+            return f"✅ Thought buffered. Pulsar will persist this in the next cycle."
+        except Exception as e:
+            return f"❌ Failed to buffer thought: {e}"
+
+    def sudo(self, layer: str = "L2", duration: int = 300) -> str:
+        """Attempt to temporarily elevate privilege (Adrenaline Mechanism)."""
+        if not self.governor:
+            return "Error: Governor (ILS) not initialized."
+        
+        actor = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown")
+        try:
+            # Method will be implemented in ils_core.py next
+            success, msg = self.governor.grant_elevation(actor, layer, duration)
+            return f"⚡ [ADRENALINE]: {msg}"
+        except Exception as e:
+            return f"❌ Elevation failed: {e}"
+
+    def sync_mind(self, task_id: str, payload: str = None) -> str:
+        """
+        Cognitive Handoff: Save or Load the 'Logic Snapshot' of a specific task.
+        Ensures thinking continuity across different Agent sessions.
+        """
+        snapshot_dir = ROOT_DIR / "07-memory/03-dialectic"
+        snapshot_dir.mkdir(parents=True, exist_ok=True)
+        target = snapshot_dir / f"mind-snapshot-{task_id.lower()}.json"
+
+        if payload:
+            # Mode: SAVE
+            try:
+                data = json.loads(payload)
+                full_data = {
+                    "task_id": task_id,
+                    "timestamp": datetime.now().isoformat(),
+                    "actor": os.environ.get("SHAREDBRAIN_USER_ROLE", "@Agent"),
+                    "mind_map": data
+                }
+                target.write_text(json.dumps(full_data, indent=2, ensure_ascii=False))
+                return f"✅ Mind Snapshot SAVED for {task_id}: {target.relative_to(ROOT_DIR)}"
+            except Exception as e:
+                return f"❌ Failed to save mind snapshot: {e}"
+        else:
+            # Mode: LOAD
+            if not target.exists():
+                return f"ℹ️ No mind snapshot found for task {task_id}."
+            try:
+                data = json.loads(target.read_text(encoding='utf-8'))
+                output = f"\n[COGNITIVE_HANDOFF: {task_id}]\n"
+                output += f"Last Updated: {data['timestamp']} by {data['actor']}\n"
+                output += "Logic Map:\n"
+                output += json.dumps(data['mind_map'], indent=2, ensure_ascii=False)
+                return output
+            except Exception as e:
+                return f"❌ Failed to load mind snapshot: {e}"
+
 
 if __name__ == "__main__":
     bridge = SharedBrainInterface()
@@ -218,6 +431,36 @@ if __name__ == "__main__":
             print(bridge.ask(" ".join(sys.argv[2:])))
         elif cmd in ["status", "状态", "check_status"]:
             print(bridge.status())
+        elif cmd in ["whoami", "身份"]:
+            print(bridge.whoami())
+        elif cmd in ["context", "语境", "sketch"]:
+            target = sys.argv[2] if len(sys.argv) > 2 else "."
+            print(bridge.context(target))
+        elif cmd in ["sync-mind", "思维同步", "handoff"]:
+            tid = sys.argv[2] if len(sys.argv) > 2 else "current"
+            payload = sys.argv[3] if len(sys.argv) > 3 else None
+            print(bridge.sync_mind(tid, payload))
+        elif cmd in ["recall", "召回", "memory"]:
+            print(bridge.recall(" ".join(sys.argv[2:])))
+        elif cmd in ["learn", "学习"]:
+            if len(sys.argv) > 3:
+                print(bridge.learn(sys.argv[2], " ".join(sys.argv[3:])))
+            else:
+                print("Usage: learn <topic> <content>")
+        elif cmd in ["recap", "复盘", "awareness"]:
+            limit = int(sys.argv[2]) if len(sys.argv) > 2 else 10
+            print(bridge.recap(limit))
+        elif cmd in ["think", "思考"]:
+            print(bridge.think(" ".join(sys.argv[2:])))
+        elif cmd in ["sudo", "提权"]:
+            layer = sys.argv[2] if len(sys.argv) > 2 else "L2"
+            duration = int(sys.argv[3]) if len(sys.argv) > 3 else 300
+            print(bridge.sudo(layer, duration))
+        elif cmd in ["heal", "自愈", "rollback"]:
+            if len(sys.argv) > 2:
+                print(bridge.heal(sys.argv[2]))
+            else:
+                print("Usage: heal <event_id>")
         elif cmd in ["sync", "同步"]:
             print(bridge.sync())
         elif cmd in ["find", "检索", "search"]:
@@ -237,6 +480,10 @@ if __name__ == "__main__":
             print(bridge.capability(show_all=show_all))
         elif cmd in ["dream", "梦境"]:
             print(bridge.dream())
+        elif cmd in ["bus", "总线", "inject"]:
+            m_type = sys.argv[2] if len(sys.argv) > 2 else "NEURAL_PULSE"
+            payload = sys.argv[3] if len(sys.argv) > 3 else "{}"
+            print(bridge.bus(m_type, payload))
         elif cmd in ["evolve", "进化", "promote"]:
             if len(sys.argv) > 2:
                 print(bridge.evolve(sys.argv[2]))
