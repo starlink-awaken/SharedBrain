@@ -1,0 +1,9 @@
+{
+  "show-checkboxes": false,
+  "move-tags": true,
+  "move-dates": true,
+  "link-date-to-daily-note": true,
+  "archive-with-date": true,
+  "append-archive-date": true,
+  "move-task-metadata": true
+}

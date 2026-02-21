@@ -1,20 +1,21 @@
 import os
 import yaml
 import json
+import re
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Any
 
 
 class SSOTGenerator:
-    def __init__(self, root_dir: str = "."):
+    def __init__(self, root_dir: str = "/Volumes/Model/Workspace/SharedBrain"):
         self.root_dir = Path(root_dir)
         self.marker = "<!-- AUTO-GENERATED: DO NOT EDIT -->"
         self.matrix_path = self.root_dir / "08-infrastructure/02-systems/matrix/matrix_data.json"
 
     def run(self):
         all_layermaps = [p for p in self.root_dir.rglob(".layermap.yaml")]
-
+        # Sort by depth to process parents before children if needed
         all_layermaps.sort(key=lambda x: len(x.parts))
 
         print(f"Found {len(all_layermaps)} layermap files.")
@@ -29,6 +30,23 @@ class SSOTGenerator:
         self._generate_total_agents_md(system_data)
         self._update_mkdocs_nav(system_data)
         print("SSOT Convergence complete.")
+
+    def _get_frontmatter(self, title: str, layer: str, owner: str = "@Prime", authority: str = "README.md", type_str: str = "Knowledge") -> str:
+        """Standard YAML frontmatter generator."""
+        now = datetime.now().strftime('%Y-%m-%d')
+        return f"""---
+Status: ACTIVE
+Version: 1.0.0
+Owner: '{owner}'
+Authority: {authority}
+Created: '{now}'
+Updated: '{now}'
+Layer: {layer}
+Constraint: REQUIRED
+Type: {type_str}
+---
+
+"""
 
     def _update_mkdocs_nav(self, system_data):
         mkdocs_path = self.root_dir / "mkdocs.yml"
@@ -56,8 +74,7 @@ class SSOTGenerator:
                         continue
                     seen_pillars.add(p["pillar"])
 
-                    pillar_prefix = f"{p['pillar']:02d}"
-                    rel_path = f"{p['id']}/INDEX.md"
+                    rel_path = f"{p['rel_path']}/INDEX.md"
                     new_lines.append(f"    - {p['id'].replace('-', ' ').title()}: {rel_path}\n")
                 in_nav = False
                 new_lines.append(line)
@@ -70,7 +87,15 @@ class SSOTGenerator:
 
     def _generate_total_agents_md(self, system_data):
         total_ag_path = self.root_dir / "AGENTS.md"
-        content = f"{self.marker}\n# 🕸️ SharedBrain Matrix Overview\n\n"
+        
+        frontmatter = self._get_frontmatter(
+            title="SharedBrain Matrix Overview",
+            layer="L4",
+            authority="02-heaven/05-fabrication/architecture.md"
+        )
+        
+        content = frontmatter
+        content += f"{self.marker}\n# 🕸️ SharedBrain Matrix Overview\n\n"
         content += "## System Pillars\n\n"
         content += "| Pillar | Layer | Maturity | Status | Purpose |\n"
         content += "| :--- | :--- | :--- | :--- | :--- |\n"
@@ -78,6 +103,12 @@ class SSOTGenerator:
         sorted_data = sorted(system_data, key=lambda x: x["pillar"])
         for node in sorted_data:
             content += f"| {node['pillar']:02d} | L{node['layer']} | {node['maturity']}% | {node['status']} | {node['name']} |\n"
+
+        content += "\n## Pillar Roles\n"
+        content += "- **00-02 (Foundation)**: Intent, Reason, and Law.\n"
+        content += "- **03-04 (Control)**: Strategy and Governance.\n"
+        content += "- **05-06 (Action)**: Actors and Active Context.\n"
+        content += "- **07-10 (Persistence)**: Memory, Systems, Output, and Support.\n"
 
         with open(total_ag_path, "w") as f:
             f.write(content)
@@ -96,10 +127,18 @@ class SSOTGenerator:
         self._generate_index(dir_path, config)
         self._generate_agents(dir_path, config)
 
+        layer_val = config.get("layer", "L3")
+        layer_num = 3
+        if isinstance(layer_val, str) and "L" in layer_val:
+            match = re.search(r'L([-0-9]+)', layer_val)
+            if match:
+                layer_num = int(match.group(1))
+
         return {
             "id": config.get("semantic_layer", dir_path.name),
-            "pillar": int(dir_path.name.split("-")[0]) if "-" in dir_path.name else 0,
-            "layer": int(config.get("layer", "L3")[-1]) if "L" in config.get("layer", "") else 3,
+            "rel_path": str(dir_path.relative_to(self.root_dir)),
+            "pillar": int(dir_path.name.split("-")[0]) if "-" in dir_path.name and dir_path.name.split("-")[0].isdigit() else 0,
+            "layer": layer_num,
             "name": config.get("semantic_index", {}).get("purpose", dir_path.name),
             "maturity": config.get("semantic_index", {}).get("maturity", 0),
             "status": config.get("semantic_index", {}).get("status", "ACTIVE"),
@@ -108,15 +147,37 @@ class SSOTGenerator:
     def _generate_index(self, dir_path: Path, config: Dict):
         idx_path = dir_path / "INDEX.md"
         si = config.get("semantic_index", {})
+        
+        rel_to_root = dir_path.relative_to(self.root_dir)
+        authority = "README.md"
+        if len(rel_to_root.parts) > 0:
+            parent_dir = rel_to_root.parent
+            if parent_dir == Path('.'):
+                authority = "README.md"
+            else:
+                authority = f"{parent_dir}/INDEX.md"
 
-        content = f"{self.marker}\n# {config.get('semantic_layer', dir_path.name)} — Index\n\n"
+        frontmatter = self._get_frontmatter(
+            title=f"{config.get('semantic_layer', dir_path.name)} — Index",
+            layer=config.get("layer", "L4"),
+            authority=authority
+        )
+
+        content = frontmatter
+        content += f"{self.marker}\n# {config.get('semantic_layer', dir_path.name)} — Index\n\n"
         content += f"## OVERVIEW\n{si.get('purpose', 'N/A')}\n\n"
         content += f"{si.get('description', '')}\n\n"
 
         if "child_dirs" in si:
             content += "## STRUCTURE\n"
             for d in si["child_dirs"]:
-                content += f"- {d}/\n"
+                # Kebab-case naming for links
+                link_name = d.lower().replace("_", "-")
+                child_idx = dir_path / d / "INDEX.md"
+                if child_idx.exists():
+                    content += f"- [**{d}/**](./{link_name}/INDEX.md)\n"
+                else:
+                    content += f"- [**{d}/**](./{link_name}/)\n"
             content += "\n"
 
         with open(idx_path, "w") as f:
@@ -125,8 +186,18 @@ class SSOTGenerator:
     def _generate_agents(self, dir_path: Path, config: Dict):
         ag_path = dir_path / "AGENTS.md"
         si = config.get("semantic_index", {})
+        
+        rel_to_root = dir_path.relative_to(self.root_dir)
+        authority = f"{rel_to_root}/INDEX.md"
 
-        content = f"{self.marker}\n# 🕸️ {config.get('semantic_layer', dir_path.name)}\n\n"
+        frontmatter = self._get_frontmatter(
+            title=f"🕸️ {config.get('semantic_layer', dir_path.name)}",
+            layer=config.get("layer", "L4"),
+            authority=authority
+        )
+
+        content = frontmatter
+        content += f"{self.marker}\n# 🕸️ {config.get('semantic_layer', dir_path.name)}\n\n"
         content += f"| Layer | {config.get('layer', 'N/A')} |\n"
         content += f"| Maturity | {si.get('maturity', 0)}% |\n\n"
         content += f"**Purpose**: {si.get('purpose', 'N/A')}\n"
@@ -143,12 +214,16 @@ class SSOTGenerator:
 
         existing_ids = {n["id"] for n in matrix["nodes"]}
         for node_data in system_data:
-            if node_data["id"] in existing_ids:
+            # Create a clean version for matrix without internal rel_path
+            matrix_node = node_data.copy()
+            rel_path = matrix_node.pop("rel_path", None)
+            
+            if matrix_node["id"] in existing_ids:
                 for n in matrix["nodes"]:
-                    if n["id"] == node_data["id"]:
-                        n.update(node_data)
+                    if n["id"] == matrix_node["id"]:
+                        n.update(matrix_node)
             else:
-                matrix["nodes"].append(node_data)
+                matrix["nodes"].append(matrix_node)
 
         with open(self.matrix_path, "w") as f:
             json.dump(matrix, f, indent=2)

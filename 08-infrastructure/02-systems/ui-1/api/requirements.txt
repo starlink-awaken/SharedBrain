@@ -1,10 +1,11 @@
-# DEPRECATED - 已废弃
-# 此文件已被根目录 requirements.txt 整合
-# 请使用: pip install -r ../../../../../../requirements.txt
+# SharedBrain Dashboard API Dependencies
 
-fastapi
-uvicorn
-pydantic
-python-multipart
-requests
-httpx
+# FastAPI framework
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+
+# CORS support
+python-multipart>=0.0.6
+
+# For dashboard_api.py (uses existing modules)
+# No additional dependencies required - uses standard library

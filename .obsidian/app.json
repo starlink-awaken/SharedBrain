@@ -3,5 +3,10 @@
   "darkTheme": "obsidian",
   "cssSnippet": [
     "layer-colors"
-  ]
+  ],
+  "defaultViewMode": "preview",
+  "foldHeading": false,
+  "foldIndent": false,
+  "showUnsupportedFiles": false,
+  "showInlineTitle": true
 }

@@ -17,7 +17,7 @@ Updated: '2026-02-15'
 09-output: "\u4EA4\u4ED8\u7269\u4E0E\u4EA7\u54C1\u3002"
 10-support: "\u811A\u672C\u3001\u6A21\u677F\u4E0E\u5DE5\u5177\u3002"
 Created: 2026-02-15
-Layer: L0
+Layer: L4
 Constraint: SEALED
 Type: Knowledge
 ---

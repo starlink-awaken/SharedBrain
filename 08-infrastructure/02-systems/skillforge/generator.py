@@ -71,6 +71,15 @@ class SkillGenerator:
         # Final Fallback
         return self._mock_generation(pattern)
 
+    def _mock_generation(self, pattern: Dict[str, Any]) -> Dict[str, str]:
+        """Fallback mock generation."""
+        name = pattern.get("name", "UnknownSkill")
+        return {
+            "markdown": f"# {name}\n\nGenerated via Mock (Real logic implemented, but provider failed).",
+            "code": f"def {name.lower()}():\n    print('Hello from {name}')\n",
+            "name": name
+        }
+
     def generate_playbook(self, goal: str, requirements: list = None) -> Dict[str, str]:
         """
         Generate a playbook (YAML) for a given goal.

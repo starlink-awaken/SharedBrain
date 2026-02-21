@@ -6,7 +6,7 @@ Owner: '@Worker-Antigravity'
 Authority: 00-origin/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
-Layer: L-2
+Layer: L4
 Constraint: GENESIS-LOCKED
 ---
 
@@ -721,3 +721,30 @@ L-2 元元元框架核心：
 *L-2 Meta-Meta-Meta Framework — 框架之元，系统之本。*
 
 _— Designed by Architect + Algorithm + Intern, 2026-02-14_
+
+## RELATED
+- [**-physics.md**](./domains/-physics.md)
+
+## RELATED
+- [**-biology.md**](./domains/-biology.md)
+
+## RELATED
+- [**-patterns.md**](./core/-patterns.md)
+
+## RELATED
+- [**-primitives.md**](./core/-primitives.md)
+
+## RELATED
+- [**-test-suite.md**](./verification/-test-suite.md)
+
+## RELATED
+- [**-axioms.md**](./verification/-axioms.md)
+
+## RELATED
+- [**-external-anchor.md**](./verification/-external-anchor.md)
+
+## RELATED
+- [**-generation.md**](./generation/-generation.md)
+
+## RELATED
+- [**-operators.md**](./generation/-operators.md)

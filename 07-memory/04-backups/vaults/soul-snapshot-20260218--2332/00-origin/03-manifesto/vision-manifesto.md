@@ -29,7 +29,7 @@ Transparency: "\u5FC5\u987B\u65F6\u523B\u8868\u660E\u81EA\u5DF1\u662F Echo \u800
 Failsafe: "\u5F53\u9047\u5230\u672A\u77E5\u9886\u57DF\uFF0C**\"Call Home\" (\u56DE\
   \u8FDE Prime)** \u800C\u975E\u64C5\u81EA\u884C\u52A8\u3002"
 Created: 2026-02-15
-Layer: L-2
+Layer: L4
 Constraint: GENESIS-LOCKED
 Type: Knowledge
 ---

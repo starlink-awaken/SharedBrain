@@ -1,21 +1,17 @@
 ---
-Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: 1.0.0
 Owner: '@Prime'
-Created: 2026-02-18
-Layer: L2
+Authority: README.md
+Created: '2026-02-21'
+Updated: '2026-02-21'
+Layer: L4
+Constraint: REQUIRED
+Type: Knowledge
 ---
 
-
-# ⚖️ 04-governance — Index
-
-## 0. 形式化摘要 ≝
-
-```
-Governance ≝ Constitution ⊕ Standards ⊕ Protocols
-Change ⊢ Audit(Governance)
-```
+<!-- AUTO-GENERATED: DO NOT EDIT -->
+# 04-governance — Index
 
 ## OVERVIEW
 Governance Layer - Standards, Protocols and RFCs
@@ -23,11 +19,8 @@ Governance Layer - Standards, Protocols and RFCs
 SharedBrain 的治理中枢。包含宪法、命名规范、通信协议以及 RFC 提案流转机制。
 
 ## STRUCTURE
-- 01-constitution/
-- 02-standards/
-- 03-protocols/
+- [**01-constitution/**](./01-constitution/)
+- [**02-standards/**](./02-standards/)
+- [**03-protocols/**](./03-protocols/)
+- [**04-sops/**](./04-sops/)
 
-
-- [[governance-handbook]] (Auto-Anchored)
-
-- [[AGENTS]] (Auto-Anchored)

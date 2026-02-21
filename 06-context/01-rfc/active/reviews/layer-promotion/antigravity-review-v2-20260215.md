@@ -9,7 +9,7 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
 Date: '2026-02-15'
-RFC: '[rfc-layer-promotion-20260215.md](../../packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md)'
+RFC: '[rfc-layer-promotion-20260215.md](../../../archive/rfc-layer-promotion-20260215.md)'
 Reviewer: '@Worker-Antigravity'
 Verdict: "\u2705 **APPROVED**"
 ---

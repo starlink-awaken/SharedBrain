@@ -1,5 +1,10 @@
 {
-  "theme": "obsidian",
-  "translucency": false,
-  "accentColor": "#1e88e5"
+  "theme": "system",
+  "translucency": true,
+  "accentColor": "#e5aeb6",
+  "cssTheme": "Things",
+  "enabledCssSnippets": [
+    "layer-colors",
+    "custom-admonitions.9a08d9"
+  ]
 }

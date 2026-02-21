@@ -6,7 +6,7 @@ Authority: 02-heaven/INDEX.md
 Updated: '2026-02-14'
 Source: "\u501F\u9274 Agent \u8BB0\u5FC6\u6280\u672F + MemSkill + Beads + memU"
 Created: 2026-02-15
-Layer: L0
+Layer: L4
 Constraint: SEALED
 Type: Knowledge
 ---

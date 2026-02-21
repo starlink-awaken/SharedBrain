@@ -4,7 +4,7 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: '2026-02-20'
-Layer: L2
+Layer: L3
 ---
 
 # RFC-016: L4 Health Metrics Connector

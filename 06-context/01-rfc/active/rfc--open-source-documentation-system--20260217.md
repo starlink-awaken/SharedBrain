@@ -190,7 +190,7 @@ pip install {package_name}
 - [架构文档](./docs/architecture/)
 - [概念指南](./docs/concepts/)
 - [API参考](./docs/api/)
-- [贡献指南](./CONTRIBUTING.md)
+- [贡献指南](../../../CONTRIBUTING.md)
 
 ## 项目结构
 

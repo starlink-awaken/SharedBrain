@@ -7,6 +7,8 @@ semantic_index:
   status: "ACTIVE"
   child_dirs:
     - "01-feedback"
-    - "02-knowledge"
-    - "03-long-term"
-    - "04-state"
+    - "02-state"
+    - "03-sqlite"
+    - "04-learnings"
+    - "05-knowledge"
+    - "05-audit"

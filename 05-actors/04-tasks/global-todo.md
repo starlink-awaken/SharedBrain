@@ -144,7 +144,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--role-governance-system--20260217.md](06-context/01-rfc/active/rfc--role-governance-system--20260217.md) |
+| **RFC** | [rfc--role-governance-system--20260217.md](../../06-context/01-rfc/active/rfc--role-governance-system--20260217.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Claude |
 | **Created** | 2026-02-17 |
@@ -167,7 +167,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--meta-methodology-protocol--20260216.md](06-context/01-rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md) |
+| **RFC** | [rfc--meta-methodology-protocol--20260216.md](../../06-context/01-rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Claude |
 | **Created** | 2026-02-16 |
@@ -190,7 +190,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--dynamic-worker-system-v1--20260216.md](06-context/01-rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md) |
+| **RFC** | [rfc--dynamic-worker-system-v1--20260216.md](../../06-context/01-rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Antigravity |
 | **Created** | 2026-02-16 |
@@ -213,7 +213,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--integration-governance--20260215.md](06-context/01-rfc/archive/completed/rfc--integration-governance--20260215.md) |
+| **RFC** | [rfc--integration-governance--20260215.md](../../06-context/01-rfc/archive/completed/rfc--integration-governance--20260215.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Avatar- |
 | **Created** | 2026-02-15 |
@@ -236,7 +236,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--trinity-kernel--20260215.md](06-context/01-rfc/archive/completed/rfc--trinity-kernel--20260215.md) |
+| **RFC** | [rfc--trinity-kernel--20260215.md](../../06-context/01-rfc/archive/completed/rfc--trinity-kernel--20260215.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Antigravity |
 | **Created** | 2026-02-15 |
@@ -259,7 +259,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc-dynamic-worker-system-v1-20260216-decision.md](06-context/01-rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216-decision.md) |
+| **RFC** | [rfc-dynamic-worker-system-v1-20260216-decision.md](../../06-context/01-rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216-decision.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Antigravity |
 | **Created** | 2026-02-16 |
@@ -282,7 +282,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--integration-execution--20260215.md](06-context/01-rfc/archive/completed/rfc--integration-execution--20260215.md) |
+| **RFC** | [rfc--integration-execution--20260215.md](../../06-context/01-rfc/archive/completed/rfc--integration-execution--20260215.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Avatar- |
 | **Created** | 2026-02-15 |
@@ -305,7 +305,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--integration-cognition--20260215.md](06-context/01-rfc/archive/completed/rfc--integration-cognition--20260215.md) |
+| **RFC** | [rfc--integration-cognition--20260215.md](../../06-context/01-rfc/archive/completed/rfc--integration-cognition--20260215.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Avatar- |
 | **Created** | 2026-02-15 |
@@ -328,7 +328,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc-agentic-workflow-enhancement-v1-20260216-decision.md](06-context/01-rfc/archive/completed/rfc-agentic-workflow-enhancement-v1-20260216-decision.md) |
+| **RFC** | [rfc-agentic-workflow-enhancement-v1-20260216-decision.md](../../06-context/01-rfc/archive/completed/rfc-agentic-workflow-enhancement-v1-20260216-decision.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Antigravity |
 | **Created** | 2026-02-16 |
