@@ -84,7 +84,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 396.5
   },
   "right": {
     "id": "f9806ae28f5cd9b3",
@@ -161,12 +161,13 @@
             "state": {
               "type": "outline",
               "state": {
+                "file": "07-memory/04-backups/vaults/soul-snapshot-20260218--2332/00-origin/05-blueprint/north-star.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "大纲"
+              "title": "north-star 的大纲"
             }
           },
           {
@@ -243,43 +244,43 @@
       "homepage:Open homepage": false
     }
   },
-  "active": "e7a7b303c61786dc",
+  "active": "eb5e23e0970e1c42",
   "lastOpenFiles": [
-    "07-memory/03-dialectic/mind-snapshot-auto-test.json",
-    "04-governance/sudo_test.tmp",
-    "07-memory/02-state/elevations.json",
-    "WIKI.md",
-    "SOUL.md",
-    "07-memory/02-state/thought_buffer.json",
-    "README.md",
-    "OPERATOR.md",
-    "METAX.md",
-    "LINKS.md",
-    "08-infrastructure/02-systems/ui-1/web/src/components/CognitiveHandoff.tsx",
-    "08-infrastructure/02-systems/ui-1/web/src/components/PossessionStatus.tsx",
-    "07-memory/04-learnings/learning-governance-meta-rule-20260221.md",
-    "04-governance/03-protocols/accidental_target.md",
-    "07-memory/03-dialectic/mind-snapshot-arch-refactor.json",
-    "07-memory/03-dialectic/mind-snapshot-test-task.json",
+    "08-infrastructure/03-core/ARCHITECTURE-3PC-PULSAR.md",
+    "07-memory/05-knowledge/world/trends/trend_1771520620546_GitHub_Trends.json",
+    "07-memory/05-knowledge/world/trends/trend_1771520545708_Hacker_News.json",
+    "07-memory/05-knowledge/world/trends/trend_1771520542284_GitHub_Trends.json",
+    "07-memory/05-knowledge/world/trends/trend_1771520479583_Hacker_News.json",
+    "07-memory/05-knowledge/world/trends/trend_1771520473544_GitHub_Trends.json",
+    "07-memory/05-knowledge/world/trends/trend_1771520445078_GitHub_Trends.json",
+    "07-memory/05-knowledge/world/trends/trend_1771520409047_Hacker_News.json",
+    "07-memory/05-knowledge/world/trends/trend_1771520405889_GitHub_Trends.json",
+    "07-memory/05-knowledge/world/trends/trend_1771520382516_Hacker_News.json",
+    "07-memory/05-knowledge/world/trends/trend_1771520369798_Hacker_News.json",
+    "07-memory/05-knowledge/world/summaries/2026-02-19-daily-brief.md",
+    "07-memory/05-knowledge/events/2026-02-20-daily-brief.md",
+    "07-memory/05-knowledge/events/2026-02-19-daily-brief.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-world-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-summaries-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-sensor_data-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-research-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-personal-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-knowledge-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-governance-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-general-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-events-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-coding-20260221.md",
+    "07-memory/05-knowledge/distilled/system-whitepaper-architecture-20260221.md",
+    "07-memory/05-knowledge/distilled/distilled-report-20260221-084314.md",
+    "07-memory/05-knowledge/distilled/distilled-report-20260221-083713.md",
+    "07-memory/05-knowledge/distilled/distilled-report-20260221-083659.md",
+    "07-memory/05-knowledge/distilled/distilled-report-20260221-083639.md",
     "07-memory/04-learnings/learning-possession-test-20260221.md",
-    "07-memory/04-state/snapshots/20260221_215122_94bf4f98c21f.bak",
-    "02-heaven/security_test.tmp",
-    "07-memory/02-state/event_log.db-journal",
-    "04-governance/02-standards/meta-dictionary.md",
-    "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/02-meta-arch/generation/-generation.md",
-    "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/07-legacy/legacy-mechanism.md",
-    "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/@vitest/mocker/README.md",
-    "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/esquery/README.md",
+    "07-memory/04-learnings/learning-governance-meta-rule-20260221.md",
+    "06-context/04-projects/plan-003-multi-agent-ops.md",
+    "06-context/04-capability-map/OPERATIONS_PILLAR.md",
+    "06-context/04-capability-map/CAPABILITY_MASTER.md",
     "06-context/03-sessions/session-ses-39c2.md",
-    "Plans/wild-gathering-squirrel-agent-ad2119d.md",
-    "Plans/wild-gathering-squirrel-agent-a4a644b.md",
-    "session-ses-39c2.md",
-    "08-infrastructure/02-systems/ui-1/web/node_modules/eslint-plugin-react/README.md",
-    "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/cross-spawn/README.md",
-    "06-context/01-rfc/archive/completed/rfc-ten-pillar-placement-20260215.md",
-    "08-infrastructure/02-systems/ui-1/VISUALIZATION_PLAN.md",
-    "06-context/01-rfc/rfc-operations-pillar-index.md",
-    "06-context/01-rfc/rfc-operations-pillar-digital-biology.md",
-    "Plans/wild-gathering-squirrel-agent-a73975a.md"
+    "06-context/02-todos/P0-P1-FIX-PLAN.md"
   ]
 }
