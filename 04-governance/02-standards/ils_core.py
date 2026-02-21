@@ -63,6 +63,10 @@ class EventType(str, Enum):
     SYSTEM = "system"
     GOVERNANCE = "governance"
     RISK_ASSESSMENT = "risk_assessment"
+    LAYER_VIOLATION = "layer_violation"
+    S3_ROLLBACK = "s3_rollback"
+
+
 
 
 class ClassificationLevel(str, Enum):
@@ -92,8 +96,10 @@ except ImportError:
         target_path: str
         operation: str  # create, read, update, delete, execute
         target_layer: int
+        actor_layer: int
         reversible: bool
         priority: int  # 0 = INT0 (highest), 1 = INT1, 2 = INT2+ (lowest)
+
         context: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -304,6 +310,7 @@ class ImmuneLawSystem:
         self.event_logger = event_logger or DefaultEventLogger()
 
         # ILS state
+        self._root_dir = Path(__file__).resolve().parent.parent.parent
         self.name = "ILS"
         self.version = "1.1"
         self.initialized_at = datetime.now()
@@ -311,12 +318,44 @@ class ImmuneLawSystem:
         self._key_ring: Dict[str, Any] = {}
         self._event_cache: List[Event] = []
 
+        # Load S5 Risk Engine
+        try:
+            from cedar import CedarEngine
+            self.cedar = CedarEngine(db_path=str(self._root_dir / "07-memory/02-state/event_log.db"))
+        except ImportError:
+            self.cedar = None
+
         # Load Layermap (S4 caching)
-        self._root_dir = Path(__file__).resolve().parent.parent.parent
         self._layermap_path = self._root_dir / ".layermap.yaml"
         self._layermap = self._load_layermap()
 
+
+        # S3 Snapshot Path
+        self._snapshot_dir = self._root_dir / "07-memory/04-state/snapshots"
+        self._snapshot_dir.mkdir(parents=True, exist_ok=True)
+
+        # S2 Evidence Path
+        self._evidence_dir = self._root_dir / "07-memory/05-evidence"
+        self._evidence_dir.mkdir(parents=True, exist_ok=True)
+
+        # Temporary Elevation (Circle Adrenaline)
+        self._elevation_path = self._root_dir / "07-memory/02-state/elevations.json"
+
+    def _load_elevations(self) -> Dict[str, Any]:
+        if not self._elevation_path.exists(): return {}
+        try:
+            with open(self._elevation_path, 'r') as f:
+                return json.load(f)
+        except: return {}
+
+    def _save_elevations(self, data: Dict[str, Any]):
+        try:
+            with open(self._elevation_path, 'w') as f:
+                json.dump(data, f, indent=2)
+        except: pass
+
         # RFC-005: Activate Kernel-level IO Trap
+
         try:
             from proxy_trap import trap_controller
 
@@ -569,33 +608,45 @@ class ImmuneLawSystem:
         actor_layer: int,
     ) -> RiskAssessment:
         """
-        Assess the risk level of a proposed action.
+        Assess the risk level of a proposed action using static factors + S5 Precedent Intelligence.
         """
         factors = []
         risk_score = 0.0
 
+        # 1. Static Factor: Layer Traversal
         if intent.target_layer < actor_layer:
             factors.append("unauthorized_layer_traversal")
-            risk_score += 0.5
+            risk_score += 0.4
 
+        # 2. Static Factor: Reversibility
         if not intent.reversible:
             factors.append("irreversible_operation")
-            risk_score += 0.3
+            risk_score += 0.2
 
+        # 3. Dynamic Factor: S5 Precedent (Cedar)
+        cedar_report = None
+        if self.cedar:
+            cedar_report = self.cedar.assess(intent.actor, intent.operation, intent.target_path)
+            risk_score += cedar_report.get("precedent_score", 0.0)
+            if cedar_report.get("precedent_score", 0) > 0:
+                factors.append("historical_violations_detected")
+            
+            # Inherit warnings
+            for w in cedar_report.get("warnings", []):
+                factors.append(f"cedar:{w}")
+
+        # 4. System Health Context
         system_health, health_status = self.health_checker.get_system_health()
         if system_health > 0.8:
             factors.append("degraded_system_health")
             risk_score += 0.2
 
-        if intent.priority > 2:
-            factors.append("low_priority_actor")
-            risk_score += 0.1
-
         risk_score = min(max(risk_score, 0.0), 1.0)
 
+        # Level determination
         if risk_score < 0.3:
             risk_level = RiskLevel.SAFE
-        elif risk_score < 0.7:
+        elif risk_score < 0.75:
             risk_level = RiskLevel.RISKY
         else:
             risk_level = RiskLevel.CRITICAL
@@ -618,11 +669,13 @@ class ImmuneLawSystem:
             {
                 "score": risk_score,
                 "factors": factors,
+                "cedar_raw": cedar_report,
                 "remediation": remediation,
             },
         )
 
         return assessment
+
 
     def pre_action_intercept(self, intent: Any, actor_layer: int) -> bool:
         """
@@ -803,7 +856,7 @@ class ImmuneLawSystem:
         classification: ClassificationLevel = ClassificationLevel.INTERNAL,
     ) -> str:
         """
-        Log an event to the unified event log.
+        Log an event to the unified event log and broadcast to Context Bus.
         """
         event = Event(
             id=str(uuid.uuid4()),
@@ -819,7 +872,32 @@ class ImmuneLawSystem:
 
         event_id = self.event_logger.append_event(event)
         self._event_cache.append(event)
+        
+        # S3 Real-time Broadcast: Emit to Context Bus
+        self._emit_to_bus(event)
+        
         return event_id
+
+    def _emit_to_bus(self, event: Event):
+        """
+        Non-blocking emission to Context Bus (Port 8001).
+        """
+        import socket
+        import json
+        try:
+            msg = {
+                "event_id": event.id,
+                "type": event.type.value if hasattr(event.type, "value") else str(event.type),
+                "source": event.actor,
+                "target": event.target,
+                "payload": event.payload
+            }
+            # Use short timeout to avoid blocking main execution
+            with socket.create_connection(('localhost', 8001), timeout=0.05) as sock:
+                sock.sendall(json.dumps(msg).encode() + b'\n')
+        except:
+            # Silent fail if bus is offline to preserve system stability
+            pass
 
     def audit_trail(
         self,
@@ -949,8 +1027,199 @@ class ImmuneLawSystem:
         """S3: Reversibility validation."""
         operation = context.get("operation", "unknown")
         if operation in ["delete", "format", "purge"]:
+            # Relax check for Layer 4 (Operational data)
+            target_path = context.get("target_path", "")
+            if self.get_layer_numeric(target_path) >= 4:
+                return True
             return context.get("priority", 2) <= 1 or context.get("actor") == "@Prime"
         return True
+
+
+    def grant_elevation(self, actor: str, layer: str, duration_sec: int = 300) -> Tuple[bool, str]:
+        """Grant temporary privilege elevation if CCI > 0.95."""
+        if self.cedar:
+            cci = self.cedar.get_success_rate(actor)
+            if cci < 0.95:
+                return False, f"CCI {cci:.2f} insufficient for adrenaline elevation (min 0.95)."
+        
+        elevations = self._load_elevations()
+        expires_at = time.time() + duration_sec
+        elevations[actor] = {
+            "target_layer": layer,
+            "expires_at": expires_at
+        }
+        self._save_elevations(elevations)
+        
+        self.log_event(
+            EventType.GOVERNANCE,
+            actor,
+            "sudo",
+            layer,
+            "success",
+            {"duration": duration_sec, "expires_at": expires_at}
+        )
+        return True, f"Elevation to {layer} GRANTED for {duration_sec}s."
+
+    def get_actor_level(self, actor: str) -> int:
+        """Resolves numeric level, checking for persistent adrenaline leases."""
+        # 1. Base identity checks
+        if actor in ["@Prime", "@System-S3", "@ILS-Core"]:
+            return -2
+        
+        # 2. Check Adrenaline Leases
+        elevations = self._load_elevations()
+        if actor in elevations:
+            lease = elevations[actor]
+            if time.time() < lease["expires_at"]:
+                target_layer = lease["target_layer"]
+                layer_map = {"L-2": -2, "L-1": -1, "L0": 0, "L1": 1, "L2": 2, "L3": 3, "L4": 4}
+                return layer_map.get(target_layer, 4)
+            else:
+                del elevations[actor]
+                self._save_elevations(elevations)
+
+        # 3. Environment Fallback
+        env_circle = os.environ.get("SHAREDBRAIN_USER_CIRCLE")
+        if env_circle:
+            try:
+                return int(env_circle)
+            except ValueError:
+                pass
+            
+        return 4
+
+    def get_layer_numeric(self, target_path: str) -> int:
+        """
+        Public SSOT: Resolves a path to its numeric layer level (-2 to 4).
+        Priority: Ignored/Readonly -> Layer Mapping -> Default L4.
+        """
+        layer_str = self._get_path_layer(target_path)
+        layer_map = {"L-2": -2, "L-1": -1, "L0": 0, "L1": 1, "L2": 2, "L3": 3, "L4": 4}
+        return layer_map.get(layer_str, 4)
+
+    def capture_snapshot(self, target_path: str) -> Dict[str, Any]:
+        """
+        S3: Capture a ghost snapshot of a target file before modification.
+        Used for real-time reversibility.
+        """
+        path_obj = Path(target_path)
+        if not path_obj.is_absolute():
+            path_obj = self._root_dir / path_obj
+
+        if not path_obj.exists():
+            return {"type": "delete", "target": str(path_obj)}
+
+        import shutil
+        import hashlib
+
+        # Generate unique snapshot name
+        rel_path = str(path_obj.relative_to(self._root_dir)) if path_obj.is_relative_to(self._root_dir) else str(path_obj)
+        path_hash = hashlib.sha256(rel_path.encode()).hexdigest()[:12]
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        backup_name = f"{timestamp}_{path_hash}.bak"
+        backup_path = self._snapshot_dir / backup_name
+
+        try:
+            shutil.copy2(path_obj, backup_path)
+            return {
+                "type": "restore",
+                "target": str(path_obj),
+                "backup": str(backup_path),
+                "original_hash": hashlib.sha256(path_obj.read_bytes()).hexdigest()[:12]
+            }
+        except Exception as e:
+            return {"type": "error", "reason": str(e)}
+
+    def rollback(self, event_id: str) -> bool:
+        """
+        S3: Perform a physical rollback of an operation by its event ID.
+        """
+        event = self.source_event(event_id)
+        if not event:
+            # Fallback: Search in backend directly if cache is cold
+            try:
+                events = self.event_logger.retrieve_events(limit=1000)
+                event = next((e for e in events if e.id == event_id), None)
+            except: pass
+
+        if not event:
+            print(f"ERROR: Event {event_id} not found for rollback.")
+            return False
+
+        revert_info = event.payload.get("revert_info")
+        if not revert_info:
+            print(f"ERROR: No S3 revert metadata found in event {event_id}.")
+            return False
+
+        rev_type = revert_info.get("type")
+        target = revert_info.get("target")
+        
+        try:
+            if rev_type == "restore":
+                backup = revert_info.get("backup")
+                if backup and os.path.exists(backup):
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    # Use direct write to avoid shutil complexity in trapped state
+                    with open(backup, 'rb') as f_in:
+                        backup_content = f_in.read()
+                    with open(target, 'wb') as f_out:
+                        f_out.write(backup_content)
+                    
+                    # Verify restoration
+                    with open(target, 'rb') as f_verify:
+                        if (f_out_content := f_verify.read()) == backup_content:
+                            result_msg = f"Restored {target} from {backup} (Verified)"
+                        else:
+                            return False
+
+
+                else:
+                    return False
+
+
+            elif rev_type == "delete":
+                if os.path.exists(target):
+                    if os.path.isdir(target):
+                        import shutil
+                        shutil.rmtree(target)
+                    else:
+                        os.remove(target)
+                    result_msg = f"Deleted {target} (reverting creation)"
+                else:
+                    result_msg = f"Target {target} already gone (idempotent)"
+            else:
+                return False
+
+            # Log Rollback Success
+            self.log_event(
+                event_type=EventType.S3_ROLLBACK,
+                actor="@System-S3",
+                action="rollback",
+                target=target,
+                result="success",
+                payload={"original_event_id": event_id, "detail": result_msg}
+            )
+            print(f"✅ S3 ROLLBACK SUCCESS: {result_msg}")
+            return True
+
+        except Exception as e:
+            print(f"❌ S3 ROLLBACK FAILED: {e}")
+            return False
+
+    def get_capability_evidence(self, capability_id: str) -> Optional[Dict[str, Any]]:
+        """
+        S2: Retrieve the latest verifiable evidence bundle for a capability.
+        """
+        evidence_file = self._evidence_dir / f"evidence-{capability_id}.json"
+        if not evidence_file.exists():
+            return None
+        
+        try:
+            with open(evidence_file, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception as e:
+            logger.error(f"Failed to load evidence for {capability_id}: {e}")
+            return None
 
     def _get_path_layer(self, target_path: str) -> str:
         """Helper to determine the layer of a given path."""
@@ -981,11 +1250,19 @@ class ImmuneLawSystem:
         return "L4"
 
     def _check_layer_alignment(self, context: Dict[str, Any]) -> bool:
-        """S4: Layer Alignment validation."""
+        """S4: Layer Alignment validation.
+        Strictly enforces that lower layers cannot write to higher layers.
+        Reading is generally permitted for cross-layer observability.
+        """
         actor = context.get("actor", "unknown")
+        operation = context.get("operation", "read")
         target_path = context.get("target_path", "")
         
         if actor == "@Prime":
+            return True
+            
+        # If it's just a read, we allow it for system-wide observability
+        if operation == "read":
             return True
             
         target_layer_str = self._get_path_layer(target_path)
@@ -1060,7 +1337,7 @@ class DefaultAuthorizer(AuthorizerPlugin):
 
     def __init__(self):
         try:
-            from infrastructure.systems.governance.in_situ_governor import InSituGovernor
+            from in_situ_governor import InSituGovernor
 
             self.governor = InSituGovernor()
         except ImportError:
@@ -1076,9 +1353,10 @@ class DefaultAuthorizer(AuthorizerPlugin):
         """
         if self.governor:
             try:
-                from infrastructure.systems.governance.in_situ_governor import (
+                from in_situ_governor import (
                     ActionIntent as GovernorIntent,
                 )
+
 
                 governor_intent = GovernorIntent(
                     id=str(uuid.uuid4()),
@@ -1114,21 +1392,23 @@ class DefaultHealthChecker(HealthCheckerPlugin):
 
     def __init__(self):
         try:
-            from infrastructure.systems.governance.health_manager import SystemHealthManager
+            from health_manager import SystemHealthManager
 
             self.manager = SystemHealthManager()
         except ImportError:
             self.manager = None
+
 
     def get_system_health(self) -> Tuple[float, str]:
         """
         Get current system health status.
         """
         if self.manager:
-            status = self.manager.get_status()
+            status = self.manager.evaluate_system_health()
             return status.get("load", 0.0), status.get("status", "unknown")
 
         return 0.5, "healthy"
+
 
     def handle_emergency(self) -> bool:
         """
@@ -1145,11 +1425,12 @@ class DefaultEventLogger(EventLoggerPlugin):
 
     def __init__(self):
         try:
-            from infrastructure.systems.memory.event_log import EventLogManager
+            from event_log import EventLogManager
 
             self.manager = EventLogManager()
         except ImportError:
             self.manager = None
+
         self._events: List[Event] = []
 
     def append_event(self, event: Event) -> str:
@@ -1179,20 +1460,45 @@ class DefaultEventLogger(EventLoggerPlugin):
         end_time: Optional[float] = None,
         limit: int = 100,
     ) -> List[Event]:
-        """Retrieve events matching criteria."""
-        result = []
+        """Retrieve events matching criteria from memory and DB."""
+        # 1. Start with memory cache
+        result = [e for e in self._events]
+        
+        # 2. If we need more or have a manager, pull from DB
+        if self.manager and hasattr(self.manager, "read_all_events"):
+            try:
+                db_events = self.manager.read_all_events()
+                for de in db_events:
+                    # Map correctly from the nested structure
+                    outer_payload = de.get('payload', {})
+                    inner_payload = outer_payload.get('payload', {})
+                    e = Event(
+                        id=de['id'],
+                        type=EventType(de['type']) if de['type'] in [t.value for t in EventType] else EventType.SYSTEM,
+                        timestamp=de['timestamp'],
+                        actor=outer_payload.get('actor', 'system'),
+                        action=outer_payload.get('action', 'unknown'),
+                        target=outer_payload.get('target', 'unknown'),
+                        result=de['status'],
+                        payload=inner_payload # This is where 'revert_info' lives
+                    )
 
-        for event in self._events:
-            if actor and event.actor != actor:
-                continue
-            if start_time and event.timestamp < start_time:
-                continue
-            if end_time and event.timestamp > end_time:
-                continue
+                    # Deduplicate by ID
+                    if not any(x.id == e.id for x in result):
+                        result.append(e)
+            except Exception: pass
 
-            result.append(event)
-
+        # 3. Apply filters
+        if actor:
+            result = [e for e in result if e.actor == actor]
+        if start_time:
+            result = [e for e in result if e.timestamp >= start_time]
+        if end_time:
+            result = [e for e in result if e.timestamp <= end_time]
+            
+        result.sort(key=lambda x: x.timestamp, reverse=True)
         return result[:limit]
+
 
 
 # ============================================================================

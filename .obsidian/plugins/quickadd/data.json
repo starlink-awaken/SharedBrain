@@ -1,6 +1,6 @@
 {
   "choices": [],
-  "inputPrompt": "single-line",
+  "inputPrompt": "multi-line",
   "persistInputPromptDrafts": true,
   "useSelectionAsCaptureValue": true,
   "devMode": false,
@@ -8,7 +8,7 @@
   "announceUpdates": "major",
   "version": "2.11.0",
   "globalVariables": {},
-  "onePageInputEnabled": false,
+  "onePageInputEnabled": true,
   "disableOnlineFeatures": true,
   "enableRibbonIcon": false,
   "showCaptureNotification": true,

@@ -1,24 +1,8 @@
 {
   "recentFiles": [
     {
-      "basename": "meta-dictionary",
-      "path": "04-governance/02-standards/meta-dictionary.md"
-    },
-    {
-      "basename": "-generation",
-      "path": "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/02-meta-arch/generation/-generation.md"
-    },
-    {
-      "basename": "legacy-mechanism",
-      "path": "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/07-legacy/legacy-mechanism.md"
-    },
-    {
-      "basename": "README",
-      "path": "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/@vitest/mocker/README.md"
-    },
-    {
-      "basename": "README",
-      "path": "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/esquery/README.md"
+      "basename": "WIKI",
+      "path": "WIKI.md"
     },
     {
       "basename": "SOUL",
@@ -41,6 +25,26 @@
       "path": "LINKS.md"
     },
     {
+      "basename": "meta-dictionary",
+      "path": "04-governance/02-standards/meta-dictionary.md"
+    },
+    {
+      "basename": "-generation",
+      "path": "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/02-meta-arch/generation/-generation.md"
+    },
+    {
+      "basename": "legacy-mechanism",
+      "path": "07-memory/04-backups/vaults/soul-snapshot-20260218--2212/00-origin/07-legacy/legacy-mechanism.md"
+    },
+    {
+      "basename": "README",
+      "path": "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/@vitest/mocker/README.md"
+    },
+    {
+      "basename": "README",
+      "path": "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/esquery/README.md"
+    },
+    {
       "basename": "wild-gathering-squirrel-agent-ad2119d",
       "path": "Plans/wild-gathering-squirrel-agent-ad2119d.md"
     },
@@ -52,5 +56,5 @@
   "omittedPaths": [],
   "omittedTags": [],
   "updateOn": "file-open",
-  "omitBookmarks": false
+  "omitBookmarks": true
 }

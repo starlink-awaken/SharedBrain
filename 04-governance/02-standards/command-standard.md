@@ -1,9 +1,10 @@
 ---
 Type: Governance
 Status: ACTIVE
-Version: 1.0
+Version: 1.1
 Owner: '@Prime'
 Created: 2026-02-19
+Updated: 2026-02-21
 Layer: L2
 Constraint: REQUIRED
 ---
@@ -37,8 +38,8 @@ CommandStandard : Protocol
 # Examples
 ./brain 状态              # System status
 ./brain 提问 "query"      # Ask system
-./brain 展示              # Display dashboard
-./brain 执行 "action"     # Execute action
+./brain 身份              # Agent identity trace (whoami)
+./brain 语境 <path>       # Token-efficient file sketch (context)
 ```
 
 ### 1.1 Entry Point Enforcement
@@ -58,9 +59,17 @@ CommandStandard : Protocol
 | :--- | :--- | :--- | :--- | :--- |
 | **Status** | `状态` | System status check | PUBLIC | YES |
 | **Status** | `脉搏` | Neural pulsar heartbeat | PUBLIC | YES |
+| **Identity** | `身份` | Load Worker identity (whoami) | AGENT | YES |
 | **Query** | `提问` | Ask system question | PUBLIC | YES |
+| **Context** | `语境` | Token-efficient file sketch | AGENT | YES |
+| **Memory** | `召回` | Semantic recall from knowledge | AGENT | YES |
+| **Memory** | `复盘` | Last N events recap | AGENT | YES |
+| **Cognition**| `思考` | Buffer volatile thoughts (think) | AGENT | YES |
+| **Cognition**| `思维同步`| Save/Load task logic snapshots | AGENT | YES |
 | **Visual** | `展示` | Show dashboard | PUBLIC | YES |
 | **Execution** | `执行` | Execute action | AGENT | YES |
+| **Authority** | `提权` | Temporary L2/L1 elevation (sudo) | AGENT (CCI>0.95)| YES |
+| **Recovery** | `自愈` | Physical S3 rollback (heal) | AGENT | YES |
 | **Governance** | `审议` | Review RFC proposal | BOARD | YES |
 | **Governance** | `发布` | Publish announcement | BOARD | NO |
 | **Admin** | `修复` | System repair/remediation | ADMIN | PARTIAL |

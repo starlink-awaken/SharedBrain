@@ -4,6 +4,7 @@
   "accentColor": "#e5aeb6",
   "cssTheme": "Things",
   "enabledCssSnippets": [
-    "layer-colors"
+    "layer-colors",
+    "custom-admonitions.9a08d9"
   ]
 }

@@ -1,5 +1,5 @@
 /**
- * SharedBrain Dashboard API Client
+ * SharedBrain Dashboard API Client - v2.7.0
  */
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -15,17 +15,22 @@ export interface DashboardMetrics {
     governance: ComponentStatus;
   };
   worker_load: Record<string, number>;
-  recent_intercepts: Array<{
-    type: string;
-    payload: any;
-    timestamp: string;
-    permitted: boolean;
-  }>;
+  recent_intercepts: Array<Intercept>;
   latest_reports: Array<{
     filename: string;
     created_at: string;
     title: string;
   }>;
+}
+
+export interface Intercept {
+  id: string;
+  type: string;
+  payload: any;
+  target: string;
+  timestamp: string;
+  permitted: boolean;
+  can_heal?: boolean;
 }
 
 export interface ComponentStatus {
@@ -143,6 +148,17 @@ export async function fetchGovernanceCompliance(): Promise<GovernanceCompliance>
   return response.json();
 }
 
+export async function healSystem(eventId: string): Promise<{status: string, message: string}> {
+  const response = await fetch(`${API_BASE_URL}/api/governance/heal/${eventId}`, {
+    method: 'POST',
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.detail || 'Heal operation failed');
+  }
+  return response.json();
+}
+
 // Audit Log Types
 export interface AuditLogEntry {
   id: string;
@@ -172,11 +188,27 @@ export async function fetchAuditLogs(
   if (resultFilter !== 'all') params.set('result', resultFilter);
   params.set('limit', limit.toString());
 
-  const response = await fetch(`/api/audit?${params.toString()}`);
+  const response = await fetch(`${API_BASE_URL}/api/governance/intercepts?limit=${limit}`);
   if (!response.ok) {
     throw new Error(`Audit API error: ${response.statusText}`);
   }
-  return response.json();
+  // Mapping intercepts to logs for compatibility if needed
+  const data = await response.json();
+  return {
+    status: 'ok',
+    total: data.length,
+    logs: data.map((i: any) => ({
+      id: i.id,
+      timestamp: i.timestamp,
+      type: i.type,
+      actor: i.payload.actor,
+      path: i.target,
+      mode: i.payload.operation || 'unknown',
+      permitted: i.permitted ? 'permitted' : 'blocked',
+      layer: i.payload.target_level || 4,
+      result: i.permitted ? 'success' : 'failed'
+    }))
+  };
 }
 
 // System Overview Types
@@ -228,16 +260,20 @@ export interface Capability {
   id: string;
   name: string;
   type: string;
+  layer: string;
+  cci: number;
+  desc?: string;
+  derivation?: {
+    axiom?: string;
+    impl?: string;
+    owner?: string;
+  };
 }
 
 export interface CapabilityMap {
   status: string;
-  capabilities: {
-    core: Capability[];
-    agents: Capability[];
-    infrastructure: Capability[];
-    governance: Capability[];
-  };
+  capabilities: Record<string, Capability[]>;
+  total_count: number;
 }
 
 export async function fetchCapabilityMap(): Promise<CapabilityMap> {

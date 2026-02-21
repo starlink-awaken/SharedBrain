@@ -1,3 +1,15 @@
+---
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Worker-Antigravity'
+Authority: 08-infrastructure/04-operators/INDEX.md
+Created: '2026-02-20'
+Updated: '2026-02-21'
+Layer: L4
+Constraint: REQUIRED
+Type: Knowledge
+---
+
 # Operator Manual
 
 > **"How to interact with SharedBrain physically"**
@@ -25,4 +37,4 @@ The primary interface for SharedBrain is the `./brain` wrapper.
 - [**Operator Manual (Full)**](./04-governance/02-standards/operator-manual.md)
 
 ---
-_Last Updated: 2026-02-20_
+*Operational continuity is maintained through strict adherence to the protocols listed above.*

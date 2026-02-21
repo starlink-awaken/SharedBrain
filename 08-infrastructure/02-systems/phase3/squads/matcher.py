@@ -257,7 +257,8 @@ class SquadMatcher:
         definition: SquadDefinition | None = None,
     ) -> float:
         if definition is None or not definition.gate_requirements:
-            return 0.0
+            return 1.0
+
 
         required_levels = {item.gate_level.value for item in definition.gate_requirements}
         if not required_levels:

@@ -17,7 +17,14 @@ import { CapabilityMap } from '@/components/CapabilityMap';
 import { WorkerGrid } from '@/components/WorkerGrid';
 import { ImmuneSystemLog } from '@/components/ImmuneSystemLog';
 import { NeuralPulsarStatus } from '@/components/NeuralPulsarStatus';
+import { ContextBusStream } from '@/components/ContextBusStream';
+import { ActiveSquads } from '@/components/ActiveSquads';
+import PossessionStatus from '@/components/PossessionStatus';
+import CognitiveHandoff from '@/components/CognitiveHandoff';
+
+
 import { fetchDashboardMetrics, fetchMatrixData, fetchMemorySync, fetchSkills, fetchGovernanceCompliance, fetchSystemOverview } from '@/lib/api';
+
 
 export default function DashboardPage() {
   const [mounted, setMounted] = useState(false);
@@ -243,7 +250,16 @@ export default function DashboardPage() {
               <NeuralPulsarStatus data={components.neural_pulsar || {}} />
             </div>
 
-            {/* Neural Mirror: Matrix & Governance */}
+            {/* Soul Context: Who is possessing and what are they thinking */}
+            <div className="grid gap-6 lg:grid-cols-3">
+               <PossessionStatus />
+               <div className="lg:col-span-2">
+                  <CognitiveHandoff />
+               </div>
+            </div>
+
+            {/* Neural Mirror: Matrix, Governance & Bus */}
+
             <div className="grid gap-6 lg:grid-cols-2">
                <section>
                   <div className="flex items-center gap-2 mb-4">
@@ -254,20 +270,29 @@ export default function DashboardPage() {
                     <CoherenceGraph data={matrixData} />
                   </div>
                </section>
+               <ContextBusStream />
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-1">
                <ImmuneSystemLog intercepts={dashboardMetrics?.recent_intercepts || []} />
             </div>
 
-            {/* Worker Hive: Cognitive Load */}
-            <section>
-              <div className="flex items-center gap-2 mb-4">
-                <span className="h-4 w-1 bg-purple-500 rounded-full"></span>
-                <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Worker Hive & Cognitive Load</h2>
-              </div>
-              <WorkerGrid 
-                workers={systemOverview?.workers || []} 
-                loads={dashboardMetrics?.worker_load || {}} 
-              />
-            </section>
+
+            {/* Worker Hive & Dynamic Squads */}
+            <div className="grid gap-6 lg:grid-cols-3">
+               <section className="lg:col-span-2">
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="h-4 w-1 bg-purple-500 rounded-full"></span>
+                    <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Worker Hive & Cognitive Load</h2>
+                  </div>
+                  <WorkerGrid 
+                    workers={systemOverview?.workers || []} 
+                    loads={dashboardMetrics?.worker_load || {}} 
+                  />
+               </section>
+               <ActiveSquads />
+            </div>
+
 
             {/* Pillar Status */}
             <section>

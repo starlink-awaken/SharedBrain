@@ -379,9 +379,14 @@ Phase 5: 优雅下线 (Graceful Shutdown) 【由 @Prime 触发，非自动执行
     → @Prime 发出下线指令时触发（如"准备下线"、"收尾"、"shutdown"）
     → Step 1: 工作检查 — 当前任务完成否？未完成则记录进度/下一步/阻塞项
     → Step 2: 收尾写入 — 更新 GLOBAL_TODO + DELIVERY + pre_genesis_state + PROFILE 工作记录
-    → Step 3: 状态标记 — Bulletin 发布 SESSION_END 消息（工作摘要/未完成项/交接事项）
-    → Step 4: 交接准备 — 未完成任务留 Inbox 给接手者，阻塞项标注给 @Prime
-    → Step 5: 确认就绪 — 向 @Prime 报告"收尾完成，可以关闭"
+    → Step 3: Synapse Check（必须）— 执行 `python3 10-support/01-scripts/synapse_tool.py --check` 确认所有快照与源文件同步
+        → 如有 DRIFT → 立即执行 `synapse_tool.py --sync` 更新失效快照，再进入 Step 4
+        → 如有 CONFLICT → 标注冲突文件至 Inbox/@Prime，等待人工解决，不得强制下线
+        → 全部 CLEAN → 正常进入 Step 4
+        ⚠️ 快照未同步即下线 = 向下一个 Agent 传递污染上下文，违反 Synapse Protocol
+    → Step 4: 状态标记 — Bulletin 发布 SESSION_END 消息（工作摘要/未完成项/交接事项）
+    → Step 5: 交接准备 — 未完成任务留 Inbox 给接手者，阻塞项标注给 @Prime
+    → Step 6: 确认就绪 — 向 @Prime 报告"收尾完成，可以关闭"
     → 详见 SOUL.md Part IV 优雅下线协议
 ```
 

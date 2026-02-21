@@ -141,7 +141,35 @@ class CCIEngine:
         self._lock = threading.Lock()
         self._cache: dict[str, CCIResult] = {}
 
+    def evaluate_agent(self, agent_id: str, definition: SquadDefinition) -> CCIResult:
+        """Fetch worker capabilities from registry and evaluate against definition."""
+        from squads.worker_registry import WorkerRegistry
+        registry = WorkerRegistry()
+        all_workers = registry.discover_workers()
+        
+        worker_data = all_workers.get(agent_id)
+        if not worker_data:
+            raise ValueError(f"Agent {agent_id} not found in registry.")
+            
+        # Map skill names to CAP IDs for evaluation
+        from squads.orchestrator import SKILL_MAP
+        proficiency = {}
+        for skill_name, score in worker_data.get("capabilities", {}).items():
+            cap_id = SKILL_MAP.get(skill_name)
+            if cap_id:
+                proficiency[cap_id] = score
+        
+        agent_profile = AgentCapabilities(
+            agent_id=agent_id,
+            capabilities=frozenset(proficiency.keys()),
+            proficiency=proficiency,
+            last_updated=time.time()
+        )
+        
+        return self.evaluate(agent_profile, definition)
+
     def evaluate(self, agent: AgentCapabilities, definition: SquadDefinition) -> CCIResult:
+
         """Compute CCI score for agent against squad definition."""
         capability_scores: list[CCIScore] = []
         missing_required: set[str] = set()
