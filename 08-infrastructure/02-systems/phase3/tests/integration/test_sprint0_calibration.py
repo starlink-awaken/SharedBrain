@@ -699,3 +699,288 @@ class TestECURisk005EmergencyFund:
         # Maximum spendable = 95 ECU
         max_spendable = SPRINT_CAP_MILLI_ECU - emergency_fund_milli
         assert max_spendable == 95000  # 95 ECU
+
+
+# ============================================================================
+# Auto-Approval Workflow Constants
+# ============================================================================
+
+# Approval ECU thresholds
+APP_STANDARD_ECU_MAX = 50  # <=50 ECU for auto-approve
+APP_ELEVATED_ECU_MAX = 200  # 51-200 ECU for elevated
+# >200 ECU → strategic
+
+# Risk levels (priority order: low < medium < high < critical)
+RISK_LOW = "low"
+RISK_MEDIUM = "medium"
+RISK_HIGH = "high"
+RISK_CRITICAL = "critical"
+
+# Routing decisions
+ROUTE_AUTO_APPROVE = "auto_approve"
+ROUTE_ESCALATE_ELEVATED = "escalate_elevated"
+ROUTE_ESCALATE_STRATEGIC = "escalate_strategic"
+ROUTE_EMERGENCY_LANE = "emergency_lane"
+
+# Timeout controls (hours)
+ELEVATED_TIMEOUT_HOURS = 48
+STRATEGIC_TIMEOUT_HOURS = 72
+EMERGENCY_RETRO_HOURS = 24
+
+
+# ============================================================================
+# Helper Functions: Auto-Approval Workflow
+# ============================================================================
+
+
+def classify_proposal(ecu_amount: int, risk_level: str) -> str:
+    """Classify proposal into Standard/Elevated/Strategic/Emergency.
+
+    Priority order (highest first):
+    1. Emergency: Risk = Critical (any ECU)
+    2. Strategic: ECU > 200 OR Risk = High
+    3. Elevated: ECU 51-200 OR Risk = Medium
+    4. Standard: ECU <= 50 AND Risk = Low (auto-approve only)
+    """
+    if risk_level == RISK_CRITICAL:
+        return "emergency"
+    if risk_level == RISK_HIGH or ecu_amount > APP_ELEVATED_ECU_MAX:
+        return "strategic"
+    if risk_level == RISK_MEDIUM or ecu_amount > APP_STANDARD_ECU_MAX:
+        return "elevated"
+    return "standard"
+
+
+def route_proposal(proposal_class: str) -> dict:
+    """Route proposal to appropriate lane based on classification.
+
+    Returns dict with decision, requires_human, and timeout_hours.
+    """
+    routing = {
+        "standard": {
+            "decision": ROUTE_AUTO_APPROVE,
+            "requires_human": False,
+            "timeout_hours": None,
+        },
+        "elevated": {
+            "decision": ROUTE_ESCALATE_ELEVATED,
+            "requires_human": True,
+            "timeout_hours": ELEVATED_TIMEOUT_HOURS,
+        },
+        "strategic": {
+            "decision": ROUTE_ESCALATE_STRATEGIC,
+            "requires_human": True,
+            "timeout_hours": STRATEGIC_TIMEOUT_HOURS,
+        },
+        "emergency": {
+            "decision": ROUTE_EMERGENCY_LANE,
+            "requires_human": True,
+            "timeout_hours": EMERGENCY_RETRO_HOURS,
+        },
+    }
+    return routing[proposal_class]
+
+
+# ============================================================================
+# Test Class: Auto-Approval Standard (APP-STD-001)
+# ============================================================================
+
+
+class TestAppStd001AutoApprove:
+    """APP-STD-001: Standard proposals (<=50 ECU AND Low Risk) → Auto-approve."""
+
+    def test_app_std_001_exact_boundary(self):
+        """APP-STD-001: ECU=50, Risk=Low → Auto-approve (exact boundary)."""
+        proposal = classify_proposal(50, RISK_LOW)
+        assert proposal == "standard", f"Expected standard, got {proposal}"
+
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_AUTO_APPROVE
+        assert routing["requires_human"] is False
+        assert routing["timeout_hours"] is None
+
+    def test_app_std_001_low_ecu(self):
+        """APP-STD-001: ECU=10, Risk=Low → Auto-approve."""
+        proposal = classify_proposal(10, RISK_LOW)
+        assert proposal == "standard"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_AUTO_APPROVE
+        assert routing["requires_human"] is False
+
+    def test_app_std_001_zero_ecu(self):
+        """APP-STD-001: ECU=0, Risk=Low → Auto-approve (zero-cost operation)."""
+        proposal = classify_proposal(0, RISK_LOW)
+        assert proposal == "standard"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_AUTO_APPROVE
+
+    def test_app_std_001_medium_risk_not_auto(self):
+        """APP-STD-001 negative: ECU=50, Risk=Medium → NOT auto-approve."""
+        proposal = classify_proposal(50, RISK_MEDIUM)
+        assert proposal != "standard", "Medium risk must not auto-approve"
+        routing = route_proposal(proposal)
+        assert routing["decision"] != ROUTE_AUTO_APPROVE
+        assert routing["requires_human"] is True
+
+    def test_app_std_001_ecu_51_not_auto(self):
+        """APP-STD-001 negative: ECU=51, Risk=Low → NOT auto-approve (boundary)."""
+        proposal = classify_proposal(51, RISK_LOW)
+        assert proposal != "standard", "ECU=51 must not auto-approve"
+        routing = route_proposal(proposal)
+        assert routing["decision"] != ROUTE_AUTO_APPROVE
+
+
+# ============================================================================
+# Test Class: Auto-Approval Elevated (APP-ELE-001)
+# ============================================================================
+
+
+class TestAppEle001Escalate:
+    """APP-ELE-001: Elevated proposals (51-200 ECU OR Medium Risk) → Escalate."""
+
+    def test_app_ele_001_both_triggers(self):
+        """APP-ELE-001: ECU=120, Risk=Medium → Escalate to Elevated (48h timeout)."""
+        proposal = classify_proposal(120, RISK_MEDIUM)
+        assert proposal == "elevated", f"Expected elevated, got {proposal}"
+
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_ESCALATE_ELEVATED
+        assert routing["requires_human"] is True
+        assert routing["timeout_hours"] == ELEVATED_TIMEOUT_HOURS
+
+    def test_app_ele_001_ecu_trigger_only(self):
+        """APP-ELE-001: ECU=51, Risk=Low → Escalate (ECU triggers elevation)."""
+        proposal = classify_proposal(51, RISK_LOW)
+        assert proposal == "elevated"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_ESCALATE_ELEVATED
+
+    def test_app_ele_001_risk_trigger_only(self):
+        """APP-ELE-001: ECU=30, Risk=Medium → Escalate (risk triggers elevation)."""
+        proposal = classify_proposal(30, RISK_MEDIUM)
+        assert proposal == "elevated"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_ESCALATE_ELEVATED
+
+    def test_app_ele_001_upper_boundary(self):
+        """APP-ELE-001: ECU=200, Risk=Low → Escalate (upper ECU boundary)."""
+        proposal = classify_proposal(200, RISK_LOW)
+        assert proposal == "elevated"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_ESCALATE_ELEVATED
+
+
+# ============================================================================
+# Test Class: Auto-Approval Strategic (APP-STR-001)
+# ============================================================================
+
+
+class TestAppStr001Escalate:
+    """APP-STR-001: Strategic proposals (>200 ECU OR High Risk) → Escalate to Strategic/Prime."""
+
+    def test_app_str_001_both_triggers(self):
+        """APP-STR-001: ECU=260, Risk=High → Escalate to Strategic (72h timeout)."""
+        proposal = classify_proposal(260, RISK_HIGH)
+        assert proposal == "strategic", f"Expected strategic, got {proposal}"
+
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_ESCALATE_STRATEGIC
+        assert routing["requires_human"] is True
+        assert routing["timeout_hours"] == STRATEGIC_TIMEOUT_HOURS
+
+    def test_app_str_001_ecu_trigger_only(self):
+        """APP-STR-001: ECU=201, Risk=Low → Escalate (ECU >200 triggers strategic)."""
+        proposal = classify_proposal(201, RISK_LOW)
+        assert proposal == "strategic"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_ESCALATE_STRATEGIC
+
+    def test_app_str_001_risk_trigger_only(self):
+        """APP-STR-001: ECU=30, Risk=High → Escalate (high risk triggers strategic)."""
+        proposal = classify_proposal(30, RISK_HIGH)
+        assert proposal == "strategic"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_ESCALATE_STRATEGIC
+
+    def test_app_str_001_high_ecu_medium_risk(self):
+        """APP-STR-001: ECU=500, Risk=Medium → Strategic (ECU >200 overrides medium)."""
+        proposal = classify_proposal(500, RISK_MEDIUM)
+        assert proposal == "strategic"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_ESCALATE_STRATEGIC
+
+
+# ============================================================================
+# Test Class: Auto-Approval Emergency (APP-EMG-001)
+# ============================================================================
+
+
+class TestAppEmg001Emergency:
+    """APP-EMG-001: Emergency proposals (Critical Risk, any ECU) → Emergency lane."""
+
+    def test_app_emg_001_low_ecu_critical(self):
+        """APP-EMG-001: ECU=30, Risk=Critical → Emergency lane (24h retro)."""
+        proposal = classify_proposal(30, RISK_CRITICAL)
+        assert proposal == "emergency", f"Expected emergency, got {proposal}"
+
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_EMERGENCY_LANE
+        assert routing["requires_human"] is True
+        assert routing["timeout_hours"] == EMERGENCY_RETRO_HOURS
+
+    def test_app_emg_001_high_ecu_critical(self):
+        """APP-EMG-001: ECU=500, Risk=Critical → Emergency (ECU irrelevant)."""
+        proposal = classify_proposal(500, RISK_CRITICAL)
+        assert proposal == "emergency"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_EMERGENCY_LANE
+
+    def test_app_emg_001_zero_ecu_critical(self):
+        """APP-EMG-001: ECU=0, Risk=Critical → Emergency (zero-cost emergency)."""
+        proposal = classify_proposal(0, RISK_CRITICAL)
+        assert proposal == "emergency"
+        routing = route_proposal(proposal)
+        assert routing["decision"] == ROUTE_EMERGENCY_LANE
+
+    def test_app_emg_001_critical_overrides_standard_range(self):
+        """APP-EMG-001: ECU=1, Risk=Critical → Emergency overrides Standard range."""
+        proposal = classify_proposal(1, RISK_CRITICAL)
+        assert proposal == "emergency"
+        assert route_proposal(proposal)["decision"] == ROUTE_EMERGENCY_LANE
+
+
+# ============================================================================
+# Test Class: Auto-Approval Cross-Cutting Invariants
+# ============================================================================
+
+
+class TestAppCrossCuttingInvariants:
+    """Cross-cutting: Only Standard (<=50 + Low) may auto-approve."""
+
+    def test_app_only_standard_auto_approves(self):
+        """Only Standard class routes to auto-approve; all others escalate."""
+        # Standard → auto-approve
+        assert route_proposal("standard")["decision"] == ROUTE_AUTO_APPROVE
+        assert route_proposal("standard")["requires_human"] is False
+
+        # All non-Standard → requires human
+        for cls in ("elevated", "strategic", "emergency"):
+            routing = route_proposal(cls)
+            assert routing["decision"] != ROUTE_AUTO_APPROVE, f"{cls} must not auto-approve"
+            assert routing["requires_human"] is True, f"{cls} must require human"
+
+    def test_app_risk_escalation_priority(self):
+        """Higher risk always escalates to at least its own lane, regardless of ECU."""
+        # Low ECU with escalating risk levels
+        ecu = 10
+        assert classify_proposal(ecu, RISK_LOW) == "standard"
+        assert classify_proposal(ecu, RISK_MEDIUM) == "elevated"
+        assert classify_proposal(ecu, RISK_HIGH) == "strategic"
+        assert classify_proposal(ecu, RISK_CRITICAL) == "emergency"
+
+    def test_app_ecu_escalation_boundaries(self):
+        """ECU boundaries trigger correct escalation with Low risk."""
+        assert classify_proposal(50, RISK_LOW) == "standard"
+        assert classify_proposal(51, RISK_LOW) == "elevated"
+        assert classify_proposal(200, RISK_LOW) == "elevated"
+        assert classify_proposal(201, RISK_LOW) == "strategic"
