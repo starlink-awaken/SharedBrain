@@ -246,6 +246,9 @@
   },
   "active": "eb5e23e0970e1c42",
   "lastOpenFiles": [
+    "generate_ppt.py",
+    "HUMAN_3.0_Report.pptx",
+    "06-context/04-capability-map/SYSTEM_FEATURES.md",
     "08-infrastructure/03-core/ARCHITECTURE-3PC-PULSAR.md",
     "07-memory/05-knowledge/world/trends/trend_1771520620546_GitHub_Trends.json",
     "07-memory/05-knowledge/world/trends/trend_1771520545708_Hacker_News.json",
@@ -256,7 +259,6 @@
     "07-memory/05-knowledge/world/trends/trend_1771520409047_Hacker_News.json",
     "07-memory/05-knowledge/world/trends/trend_1771520405889_GitHub_Trends.json",
     "07-memory/05-knowledge/world/trends/trend_1771520382516_Hacker_News.json",
-    "07-memory/05-knowledge/world/trends/trend_1771520369798_Hacker_News.json",
     "07-memory/05-knowledge/world/summaries/2026-02-19-daily-brief.md",
     "07-memory/05-knowledge/events/2026-02-20-daily-brief.md",
     "07-memory/05-knowledge/events/2026-02-19-daily-brief.md",
@@ -279,8 +281,6 @@
     "07-memory/04-learnings/learning-governance-meta-rule-20260221.md",
     "06-context/04-projects/plan-003-multi-agent-ops.md",
     "06-context/04-capability-map/OPERATIONS_PILLAR.md",
-    "06-context/04-capability-map/CAPABILITY_MASTER.md",
-    "06-context/03-sessions/session-ses-39c2.md",
-    "06-context/02-todos/P0-P1-FIX-PLAN.md"
+    "06-context/04-capability-map/CAPABILITY_MASTER.md"
   ]
 }

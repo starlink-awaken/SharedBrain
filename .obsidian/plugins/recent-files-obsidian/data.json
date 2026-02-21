@@ -1,6 +1,30 @@
 {
   "recentFiles": [
     {
+      "basename": "north-star",
+      "path": "07-memory/04-backups/vaults/soul-snapshot-20260218--2332/00-origin/05-blueprint/north-star.md"
+    },
+    {
+      "basename": "README",
+      "path": "08-infrastructure/02-systems/ui-1/web/node_modules/eslint-plugin-react/README.md"
+    },
+    {
+      "basename": "CONTRIBUTING",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "basename": "CONFIGURATION",
+      "path": "CONFIGURATION.md"
+    },
+    {
+      "basename": "AGENTS",
+      "path": "AGENTS.md"
+    },
+    {
+      "basename": "rfc--org-gov--20260214",
+      "path": "06-context/01-rfc/archive/rfc--org-gov--20260214.md"
+    },
+    {
       "basename": "WIKI",
       "path": "WIKI.md"
     },
