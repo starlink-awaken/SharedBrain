@@ -15,9 +15,40 @@ export default function ChatInterface() {
   const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Load chat history from LocalStorage on mount
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const savedHistory = localStorage.getItem('chat_history');
+    if (savedHistory) {
+      try {
+        setMessages(JSON.parse(savedHistory));
+      } catch (e) {
+        console.error('Failed to parse chat history:', e);
+      }
+    }
+  }, []);
+
+  // Save chat history to LocalStorage whenever messages change
+  useEffect(() => {
+    if (messages.length > 0) {
+      localStorage.setItem('chat_history', JSON.stringify(messages));
+    }
   }, [messages]);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const clearHistory = () => {
+    if (window.confirm('Are you sure you want to clear the chat history?')) {
+      setMessages([]);
+      localStorage.removeItem('chat_history');
+      setError(null);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,8 +135,17 @@ export default function ChatInterface() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-4rem)] max-w-4xl mx-auto bg-[#1a1a2e] text-gray-100 rounded-xl shadow-2xl overflow-hidden border border-gray-800">
-      <div className="p-4 border-b border-gray-800 bg-[#16213e]">
+      <div className="p-4 border-b border-gray-800 bg-[#16213e] flex justify-between items-center">
         <h2 className="text-xl font-semibold text-white">SharedBrain Chat</h2>
+        {messages.length > 0 && (
+          <button
+            onClick={clearHistory}
+            disabled={isLoading}
+            className="text-sm text-gray-400 hover:text-red-400 transition-colors disabled:opacity-50"
+          >
+            Clear History
+          </button>
+        )}
       </div>
       
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
