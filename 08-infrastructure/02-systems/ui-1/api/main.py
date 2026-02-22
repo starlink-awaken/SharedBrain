@@ -12,18 +12,21 @@ import asyncio
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, Request, HTTPException
+from pydantic import BaseModel
 from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 
 # Pathing for ILS and Memory
 ROOT_DIR = Path('/Volumes/Model/Workspace/SharedBrain')
-sys.path.insert(0, str(ROOT_DIR / "04-governance/02-standards"))
+sys.path.insert(0, str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/04-operators/os_proxy"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 sys.path.insert(0, str(ROOT_DIR / "_brain"))
+sys.path.insert(0, str(ROOT_DIR / "10-support/01-scripts"))
 
 from ils_core import get_ils, EventType
+from synapse import search_knowledge
 
 # Setup logging
 import logging
@@ -183,7 +186,7 @@ def _load_ils_intercepts(limit=20):
 
 def _load_capability_master():
     """Parses CAPABILITY_MASTER.md to extract the living state of system capabilities."""
-    master_path = _resolve_path("06-context/04-capability-map/CAPABILITY_MASTER.md")
+    master_path = _resolve_path("06-context/05-capability-map/CAPABILITY_MASTER.md")
     capabilities = []
     if not os.path.exists(master_path): return capabilities
 
@@ -230,7 +233,7 @@ def _load_capability_map():
                                 "id": skill_id, "name": sdata.get("name", f[:-5].replace("-", " ").title()), 
                                 "layer": "L4", "status": "REALIZED", "type": "skill", "cci": 0.85, 
                                 "desc": sdata.get("description", "Automated system skill."),
-                                "derivation": {"axiom": "04-governance/02-standards/capability-standard.md", "impl": f"08-infrastructure/02-systems/skillforge/registry/public/{f}"}
+                                "derivation": {"axiom": "04-governance/03-standards/capability-standard.md", "impl": f"08-infrastructure/02-systems/skillforge/registry/public/{f}"}
                             })
                 except: pass
     layers = ['L-2', 'L-1', 'L0', 'L1', 'L2', 'L3', 'L4']
@@ -239,7 +242,7 @@ def _load_capability_map():
 
 def _load_possession():
     """Extract current agent possession status from identity docs."""
-    session_path = _resolve_path("00-origin/04-identity/current-session.md")
+    session_path = _resolve_path("00-origin/05-identity/current-session.md")
     try:
         content = Path(session_path).read_text(encoding='utf-8')
         import re
@@ -255,7 +258,7 @@ def _load_possession():
 
 def _load_mind_snapshots():
     """List logic snapshots from the dialectic memory."""
-    dialectic_dir = _resolve_path("07-memory/03-dialectic")
+    dialectic_dir = _resolve_path("07-memory/08-dialectic")
     snapshots = []
     if os.path.exists(dialectic_dir):
         for f in os.listdir(dialectic_dir):
@@ -328,6 +331,40 @@ async def bus_inject(request: Request):
     except Exception as e:
         logger.error(f"Bus injection failed: {e}")
         raise HTTPException(status_code=503, detail="Bus Daemon Offline")
+
+# ----------------------------------------------------------------------------
+# CHAT SSE ENDPOINT
+# ----------------------------------------------------------------------------
+
+class ChatRequest(BaseModel):
+    message: str
+
+
+@app.post("/api/chat")
+async def chat(payload: ChatRequest):
+    """
+    SSE Chat endpoint: streams a response word-by-word.
+    Accepts {"message": "user query"} and returns text/event-stream.
+    """
+    async def generate():
+        words = payload.message.strip().split()
+        if not words:
+            yield f"data: {json.dumps({'type': 'error', 'content': 'Empty message'})}\n\n"
+            return
+
+        # Opening event
+        yield f"data: {json.dumps({'type': 'start', 'content': ''})}\n\n"
+
+        # Simulate streaming response: echo back word-by-word
+        response_text = f"Echo: {payload.message}"
+        for word in response_text.split():
+            await asyncio.sleep(0.05)
+            yield f"data: {json.dumps({'type': 'token', 'content': word + ' '})}\n\n"
+
+        # Done event
+        yield f"data: {json.dumps({'type': 'done', 'content': ''})}\n\n"
+
+    return StreamingResponse(generate(), media_type="text/event-stream")
 
 def _load_distilled_reports(limit=6):
     """Load the latest distilled whitepapers and reports."""
@@ -418,6 +455,19 @@ async def system_possession(): return _load_possession()
 
 @app.get("/api/system/mind-snapshots")
 async def mind_snapshots(): return _load_mind_snapshots()
+
+@app.get("/api/knowledge")
+async def knowledge(query: str = ""):
+    """Knowledge graph search endpoint. Uses synapse.py hybrid retrieval."""
+    if not query:
+        raise HTTPException(status_code=400, detail="Query parameter is required")
+    try:
+        result = search_knowledge(query)
+        return {"results": result.get("results", []), "query": result.get("query", query)}
+    except Exception as e:
+        logger.error(f"Knowledge search failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Knowledge search error: {str(e)}")
+
 
 @app.get("/api/health")
 async def health(): return {"status": "healthy"}
