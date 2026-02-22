@@ -3,12 +3,12 @@ import subprocess
 
 # Reverse order to avoid collisions
 renames = [
-    ("06-context/10-releases", "06-context/10-releases"),
-    ("06-context/09-weekly", "06-context/09-weekly"),
-    ("06-context/08-automation", "06-context/08-automation"),
-    ("06-context/07-ingestion", "06-context/07-ingestion"),
-    ("06-context/06-capability-map", "06-context/06-capability-map"),
-    ("06-context/05-plans", "06-context/05-plans"),
+    ("06-context/90-archives/releases", "06-context/90-archives/releases"),
+    ("06-context/90-archives/weekly", "06-context/90-archives/weekly"),
+    ("06-context/30-areas/automation", "06-context/30-areas/automation"),
+    ("06-context/10-inbox", "06-context/10-inbox"),
+    ("06-context/30-areas/capabilities", "06-context/30-areas/capabilities"),
+    ("06-context/20-projects", "06-context/20-projects"),
     ("10-support/06-iteration", "10-support/07-iteration"),
     ("10-support/06-templates", "10-support/06-templates"),
 ]

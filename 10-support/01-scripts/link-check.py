@@ -50,7 +50,7 @@ def should_ignore(rel_path: Path, ignored_patterns: list[str]) -> bool:
 
 def classify(rel_path: Path) -> str:
     rel = rel_path.as_posix()
-    if rel.startswith("06-context/01-rfc/active/"):
+    if rel.startswith("06-context/30-areas/rfc/active/"):
         return "active"
     if "/archive/" in rel or rel.startswith("09-output/02-archive/"):
         return "archive"

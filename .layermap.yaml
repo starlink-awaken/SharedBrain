@@ -110,7 +110,7 @@ layer_mapping:
     #   05-actors/03-workers/               #   Workers: @worker-*.md (~20 个 Worker Profile)
     #   05-actors/04-tasks/                 #   任务: global-todo, deferred-todo, Active_Sprint/
     - "06-context/**"                       # 上下文: 活跃 RFC、项目、会话
-    #   06-context/01-rfc/                  #   RFC: active/, archive/, templates/
+    #   06-context/30-areas/rfc/                  #   RFC: active/, archive/, templates/
     #   06-context/02-projects/             #   项目
     #   06-context/03-sessions/             #   会话
 

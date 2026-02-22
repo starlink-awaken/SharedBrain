@@ -7,7 +7,7 @@ Usage:
 
 Examples:
     python hive.py rfc check --active
-    python hive.py rfc check 06-context/01-rfc/active/rfc--example--20260215.md
+    python hive.py rfc check 06-context/30-areas/rfc/active/rfc--example--20260215.md
 
 Authority: 04-governance/03-standards/document-standard.md
 Version: 1.0.0

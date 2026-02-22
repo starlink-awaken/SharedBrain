@@ -64,7 +64,7 @@ def test_get_layer_from_path():
         ("03-vision/01-mission/mission.md", 1),
         ("04-governance/03-standards/protocol.md", 2),
         ("05-actors/01-board/board.md", 3),
-        ("06-context/01-rfc/active/test.md", 3),
+        ("06-context/30-areas/rfc/active/test.md", 3),
         ("07-memory/01-state/db.json", 4),  # Default L4
         ("08-infrastructure/01-hive/config.yaml", 4),  # Default L4
         ("09-output/01-reports/report.md", 4),  # Default L4

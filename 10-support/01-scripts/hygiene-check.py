@@ -92,9 +92,9 @@ def is_high_signal(violation: str, rel_path: Path) -> bool:
     rel = rel_path.as_posix()
     if "/archive/" in rel or rel.startswith("09-output/02-archive/") or rel.startswith("99-backup/"):
         return False
-    if rel.startswith("06-context/01-rfc/active/packs/") and violation.startswith("[Naming]"):
+    if rel.startswith("06-context/30-areas/rfc/active/packs/") and violation.startswith("[Naming]"):
         return False
-    if rel.startswith("06-context/01-rfc/active/"):
+    if rel.startswith("06-context/30-areas/rfc/active/"):
         return True
     if rel in {"README.md", "CONTRIBUTING.md", "SOUL.md", "METAX.md", "AGENTS.md", "OPERATOR.md"}:
         return True

@@ -105,7 +105,7 @@ class TestGovernorEnforcement(unittest.TestCase):
         context = {
             "actor": "worker-agent",
             "action": "write",
-            "target": "06-context/04-sessions/session-1.md",
+            "target": "06-context/10-inbox/session-1.md",
             "layer": 4,
             "reversible": True,
         }
@@ -114,7 +114,7 @@ class TestGovernorEnforcement(unittest.TestCase):
             result = ils.authorize(
                 actor="worker-agent",
                 action="write",
-                target="06-context/04-sessions/session-1.md",
+                target="06-context/10-inbox/session-1.md",
                 target_layer=4,
                 actor_layer=3,
                 reversible=True,

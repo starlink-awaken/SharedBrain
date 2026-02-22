@@ -114,7 +114,7 @@ def main():
 
     # 需要修复的文件列表
     files_to_fix = [
-        "06-context/01-rfc/archive/rfc--three--realms--architecture-v1-20260213--pre.md",
+        "06-context/30-areas/rfc/archive/rfc--three--realms--architecture-v1-20260213--pre.md",
         "08-infrastructure/01-hive/Archive/bulletin-2026-02-12.md",
         "07-memory/05-knowledge/ai--infrastructure--survey.md",
         "07-memory/05-knowledge/startup-超级个体演进逻辑.md",

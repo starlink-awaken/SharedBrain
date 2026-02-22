@@ -30,7 +30,7 @@ IGNORE_DIRS = {
     "node_modules",
     "__pycache__",
     ".DS_Store",
-    "06-context/01-rfc/active/reviews",
+    "06-context/30-areas/rfc/active/reviews",
     "09-output",
 }
 IGNORE_FILES = {

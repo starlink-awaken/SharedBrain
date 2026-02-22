@@ -18,7 +18,7 @@ from datetime import datetime
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 TODO_OUTPUT = ROOT_DIR / "05-actors/04-tasks/global-todo.md"
-RFC_DIR = ROOT_DIR / "06-context/01-rfc/active"
+RFC_DIR = ROOT_DIR / "06-context/30-areas/rfc/active"
 
 # Regex patterns
 TODO_PATTERN = re.compile(r"TODO:\s*(.*)")

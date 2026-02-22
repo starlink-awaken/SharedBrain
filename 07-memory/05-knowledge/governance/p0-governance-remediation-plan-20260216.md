@@ -39,7 +39,7 @@ P0 governance remediation plan 20260216 ≝ { ... }
 
 ## Task 1: RFC Matrix 看板 (⏱️ 2h)
 
-**文件**: `06-context/01-rfc/RFC-MATRIX.md`
+**文件**: `06-context/30-areas/rfc/RFC-MATRIX.md`
 
 **输出内容**:
 
@@ -567,7 +567,7 @@ Task Execution
 
 ## Task 4: EGMP 实现时间表 (⏱️ 2h)
 
-**文件**: `06-context/01-rfc/RFC_Pack_EGMP_Meta/implementation-roadmap.md`
+**文件**: `06-context/30-areas/rfc/RFC_Pack_EGMP_Meta/implementation-roadmap.md`
 
 **内容**:
 

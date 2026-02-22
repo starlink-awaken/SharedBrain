@@ -13,7 +13,7 @@ References:
 - 08-infrastructure/02-systems/cortex/hybrid/router.py
 - 08-infrastructure/02-systems/cortex/hybrid/adapter.py
 - 08-infrastructure/02-systems/mnemosyne/refinery.py
-- 06-context/01-rfc/active/rfc--synapse-v2--20260215.md
+- 06-context/30-areas/rfc/active/rfc--synapse-v2--20260215.md
 ---
 ## 0. 形式化摘要 ≝
 

@@ -506,7 +506,7 @@ HC-1 (推理) + NL-1 (同步) = 分布式认知系统
 
 - `08-infrastructure/02-systems/neural_link/injector.py`
 - `08-infrastructure/02-systems/neural_link/predictor.py`
-- `06-context/01-rfc/active/rfc--synapse-v2--20260215.md`
+- `06-context/30-areas/rfc/active/rfc--synapse-v2--20260215.md`
 
 ---
 

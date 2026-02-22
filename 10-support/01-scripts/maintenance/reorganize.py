@@ -18,14 +18,14 @@ moves = [
     ("04-governance/02-protocols", "04-governance/02-protocols"),
 
     # 06-context
-    ("06-context/10-releases", "06-context/10-releases"),
-    ("06-context/09-weekly", "06-context/09-weekly"),
-    ("06-context/08-automation", "06-context/08-automation"),
-    ("06-context/07-ingestion", "06-context/07-ingestion"),
-    ("06-context/06-capability-map", "06-context/06-capability-map"),
-    ("06-context/04-sessions", "06-context/04-sessions"),
-    ("06-context/03-projects", "06-context/03-projects"),
-    ("06-context/03-projects", "06-context/03-projects"),
+    ("06-context/90-archives/releases", "06-context/90-archives/releases"),
+    ("06-context/90-archives/weekly", "06-context/90-archives/weekly"),
+    ("06-context/30-areas/automation", "06-context/30-areas/automation"),
+    ("06-context/10-inbox", "06-context/10-inbox"),
+    ("06-context/30-areas/capabilities", "06-context/30-areas/capabilities"),
+    ("06-context/10-inbox", "06-context/10-inbox"),
+    ("06-context/20-projects", "06-context/20-projects"),
+    ("06-context/20-projects", "06-context/20-projects"),
 
     # 07-memory
     ("07-memory/12-archive", "07-memory/12-archive"),

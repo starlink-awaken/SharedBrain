@@ -10,7 +10,7 @@ ROOT_DIR = Path(__file__).resolve().parents[4]
 
 def purify_archives():
     print("[Purifier] Purifying 09-output/01-reports and other archives...")
-    target_dirs = [ROOT_DIR / "09-output/01-reports", ROOT_DIR / "06-context/01-rfc/sealed"]
+    target_dirs = [ROOT_DIR / "09-output/01-reports", ROOT_DIR / "06-context/30-areas/rfc/sealed"]
     count = 0
     for tdir in target_dirs:
         if not tdir.exists(): continue

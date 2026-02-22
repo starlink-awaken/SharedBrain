@@ -12,7 +12,7 @@ import importlib.util
 
 # Load Allocator
 alloc_spec = importlib.util.spec_from_file_location(
-    "allocator", os.path.join(ROOT_DIR, "06-context/08-automation/allocator.py")
+    "allocator", os.path.join(ROOT_DIR, "06-context/30-areas/automation/allocator.py")
 )
 allocator_module = importlib.util.module_from_spec(alloc_spec)
 alloc_spec.loader.exec_module(allocator_module)

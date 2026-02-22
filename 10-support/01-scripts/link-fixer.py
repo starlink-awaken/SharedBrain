@@ -116,7 +116,7 @@ def fix_content(content, file_path):
             and "rfc--" in target
             and target.startswith("./")
         ):
-            new_target = target.replace("./", "../../../06-context/01-rfc/active/")
+            new_target = target.replace("./", "../../../06-context/30-areas/rfc/active/")
             changed = True
             return f"[{text}]({new_target})"
 

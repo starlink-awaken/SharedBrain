@@ -166,7 +166,7 @@ python 10-support/01-scripts/hive.py rfc check --active
 
 ### RFC 提案
 
-**文件**: `06-context/01-rfc/active/rfc--file-protection-system--20260215.md`
+**文件**: `06-context/30-areas/rfc/active/rfc--file-protection-system--20260215.md`
 
 **核心内容**:
 - 分层文件保护机制 (ABSOLUTE/STRICT/MODERATE/LIGHT/BASIC)

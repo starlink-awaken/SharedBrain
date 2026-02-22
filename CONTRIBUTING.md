@@ -20,8 +20,8 @@ SharedBrain is a constitutional system. All changes must follow the established 
 
 Any architectural, strategic, or high-level protocol change **must** be proposed via an RFC.
 
-1.  **Draft**: Use the [RFC Template](./06-context/01-rfc/templates/rfc-template.md).
-2.  **Review**: Submit to the [Active RFCs](./06-context/01-rfc/active/) directory.
+1.  **Draft**: Use the [RFC Template](./06-context/30-areas/rfc/templates/rfc-template.md).
+2.  **Review**: Submit to the [Active RFCs](./06-context/30-areas/rfc/active/) directory.
 3.  **Approve**: Requires B.D.S.K. board consensus.
 
 ## 🛠️ Developer Workflow
@@ -33,7 +33,7 @@ Any architectural, strategic, or high-level protocol change **must** be proposed
 ## 🔗 Key Protocols
 
 - [**Creation Protocol**](./04-governance/02-protocols/creation-protocol.md)
-- [**RFC Protocol**](./06-context/01-rfc/active/rfc-protocol.md)
+- [**RFC Protocol**](./06-context/30-areas/rfc/active/rfc-protocol.md)
 - [**Layer Promotion Protocol (LPP)**](./04-governance/02-protocols/lpp-protocol.md)
 
 ---

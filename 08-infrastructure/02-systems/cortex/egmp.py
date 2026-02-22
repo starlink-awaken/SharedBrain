@@ -34,7 +34,7 @@ class EGMPEngine:
         self.root_dir = root_dir
         self.protocols: Dict[str, Protocol] = {}
         # Default path for active protocols
-        self.rfc_path = self.root_dir / "06-context/01-rfc/active"
+        self.rfc_path = self.root_dir / "06-context/30-areas/rfc/active"
 
     def load_protocols(self):
         """

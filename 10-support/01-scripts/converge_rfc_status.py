@@ -29,7 +29,7 @@ VALID_TRANSITIONS = {
     "ARCHIVED": [],  # End state
 }
 
-ARCHIVE_DIR = "06-context/01-rfc/archive"
+ARCHIVE_DIR = "06-context/30-areas/rfc/archive"
 
 
 def converge_rfc_status(root_dir):
@@ -103,4 +103,4 @@ def process_rfc_file(filepath, pattern, archive_path):
 
 
 if __name__ == "__main__":
-    converge_rfc_status("06-context/01-rfc/active")
+    converge_rfc_status("06-context/30-areas/rfc/active")

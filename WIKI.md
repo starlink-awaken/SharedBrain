@@ -40,7 +40,7 @@ Welcome to the SharedBrain Wiki. This is the central hub for all conceptual, arc
 
 - [Glossary](./04-governance/03-standards/concept-lexicon.md)
 - [Project Roadmap](./03-vision/03-roadmap/INDEX.md)
-- [Active RFCs](./06-context/01-rfc/active/)
+- [Active RFCs](./06-context/30-areas/rfc/active/)
 
 ---
 *Note: This Wiki is part of the Neural Mirror observability suite.*

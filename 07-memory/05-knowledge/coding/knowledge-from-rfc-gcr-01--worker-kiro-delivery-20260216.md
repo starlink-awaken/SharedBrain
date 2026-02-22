@@ -46,6 +46,6 @@ Task_Type: RFC_PROPOSAL
 
 | # | 文档 | 位置 | 状态 |
 |:---|:---|:---|:---|
-| 1 | **RFC 正文** | `06-context/01-rfc/active/rfc--governance-compre...
+| 1 | **RFC 正文** | `06-context/30-areas/rfc/active/rfc--governance-compre...
 
 (See archive for full details)
