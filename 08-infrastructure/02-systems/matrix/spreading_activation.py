@@ -6,11 +6,12 @@ except ImportError:
     from graph_db import MatrixGraphDB
 
 class SpreadingActivation:
-    def __init__(self, db: MatrixGraphDB, decay_factor: float = 0.7, threshold: float = 0.15, max_hops: int = 3):
+    def __init__(self, db: MatrixGraphDB, decay_factor: float = 0.7, threshold: float = 0.15, max_hops: int = 3, max_nodes: int = 20):
         self.db = db
         self.decay_factor = decay_factor
         self.threshold = threshold
         self.max_hops = max_hops
+        self.max_nodes = max_nodes
 
     def activate(self, seed_nodes: List[Tuple[str, float]]) -> List[Dict]:
         """
@@ -28,6 +29,10 @@ class SpreadingActivation:
             queue.append((node_id, energy, 0))
 
         while queue:
+            # Lateral Inhibition: Stop spreading if we've already activated too many nodes
+            if len(active_nodes) >= self.max_nodes:
+                break
+
             node_id, energy, hop = queue.popleft()
 
             if hop >= self.max_hops:

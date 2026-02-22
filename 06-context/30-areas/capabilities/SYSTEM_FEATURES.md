@@ -51,6 +51,8 @@ Layer: L3
 | `bus` | 手动向 Context Bus 注入消息。 | `./brain bus --msg "Hello"` | `08-infrastructure/02-systems/matrix` |
 | `evolve` | 运行进化引擎或提升脚本。 | `./brain evolve` | `08-infrastructure/02-systems/evolution` |
 | `flow` | 运行神经流 (Neuroflow) 标准操作程序 (SOP)。 | `./brain flow --sop start` | `08-infrastructure/02-systems/phase3` |
+| `graph` | 操作 Matrix 图谱（添加节点、边或分析因果）。 | `./brain graph recall --seed ID` | `08-infrastructure/02-systems/matrix` |
+| `code` | 以 Code Mode 执行精密 Python 脚本。 | `./brain code --script "..."` | `10-support/03-bridge` |
 
 ---
 
@@ -58,8 +60,10 @@ Layer: L3
 
 系统由多个高度解耦的子系统构成，位于 `08-infrastructure/02-systems/`。
 
-*   **Cortex (皮层引擎)**: 包含 `genesis-cortex` 和 `hybrid-cortex`，负责核心推理和决策。
-*   **Memory / Memex / Mnemosyne (记忆系统)**: 负责向量存储、事件日志记录和长期记忆管理。
+*   **Cortex (皮层引擎)**: 包含 `genesis-cortex` 和 `hybrid-cortex`，负责核心推理和决策。支持 **Cache-Aware Prompting** 以优化性能。
+*   **Memory / Matrix-Graph (记忆图谱)**: 负责关系型记忆存储与扩散激活检索。
+*   **SkillForge (演化熔炉)**: 实现执行轨迹的自动化蒸馏，生成可遗传的策略基因 (`Gene`)。
+*   **PARA Gardener (认知卫生)**: 自动化管理 `06-context/` 的 PARA 状态流转与认知冗余清理。
 *   **Immune / Antibody (免疫系统)**: 扫描系统状态，防止恶意或不合规的修改。支持 S3 级别实时回滚。
 *   **EventSourcing (事件溯源)**: 记录所有系统变更，支持原子级的 3PC（三阶段提交）事件日志。
 *   **Evolution (进化引擎)**: 自主优化和完善系统模式。

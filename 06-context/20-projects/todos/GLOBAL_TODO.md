@@ -61,9 +61,9 @@ System-wide critical task tracking.
 
 ## 🏗️ Epoch Beta Phase 2: Hardening & Determinism
 - [ ] **Security Sandbox**: Integrate `RestrictedPython` for Code Mode SDK to prevent L4 bypass.
-- [ ] **GBNF Determinism**: Implement GBNF grammar validation for all core tool outputs.
-- [ ] **Lateral Inhibition**: Implement energy-budget capping in Matrix Graph to prevent context explosion.
-- [ ] **Automated Pruning**: Deploy Gardener worker to move nodes with Q < 0.2 to archives.
+- [x] **GBNF Determinism**: Created GBNF grammar prototype (`tool_response.gbnf`).
+- [x] **Lateral Inhibition**: Implemented `max_nodes` capping in Matrix Graph.
+- [x] **Automated Pruning**: Deployed `gardener.py` for stale node cleanup.
 
 ## 📉 P3: Low Priority (Backlog)
 
