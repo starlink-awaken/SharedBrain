@@ -3,7 +3,7 @@ Type: Report
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Codex'
-Authority: 06-context/01-rfc/active/rfc-protocol.md
+Authority: 06-context/30-areas/rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L4
@@ -14,7 +14,7 @@ Layer: L4
 
 ## 0. 范围与方法
 
-1. 范围：`06-context/01-rfc/active/*.md`
+1. 范围：`06-context/30-areas/rfc/active/*.md`
 2. 过滤条件：`Type=RFC` 且 `Status=REVIEW`
 3. 排序规则：`Priority(P0>P1>P2>P3) -> 更新时间(旧优先) -> 文件名`
 
@@ -22,13 +22,13 @@ Layer: L4
 
 共 7 项：
 
-1. `06-context/01-rfc/active/rfc-self-check-hardening-package-20260217.md`（P0）
-2. `06-context/01-rfc/active/rfc-comprehensive-audit-system-20260217.md`（P1）
-3. `06-context/01-rfc/active/rfc-residual-hygiene-and-legacy-links-remediation-20260217.md`（P1）
-4. `06-context/01-rfc/active/rfc-self-check-hardening-p1-p2-20260217.md`（P1）
-5. `06-context/01-rfc/active/rfc-audit-framework-20260216.md`（P2）
-6. `06-context/01-rfc/active/rfc--index-ssot-convergence--20260217.md`（P2）
-7. `06-context/01-rfc/active/rfc--role-governance-system--20260217.md`（P2）
+1. `06-context/30-areas/rfc/active/rfc-self-check-hardening-package-20260217.md`（P0）
+2. `06-context/30-areas/rfc/active/rfc-comprehensive-audit-system-20260217.md`（P1）
+3. `06-context/30-areas/rfc/active/rfc-residual-hygiene-and-legacy-links-remediation-20260217.md`（P1）
+4. `06-context/30-areas/rfc/active/rfc-self-check-hardening-p1-p2-20260217.md`（P1）
+5. `06-context/30-areas/rfc/active/rfc-audit-framework-20260216.md`（P2）
+6. `06-context/30-areas/rfc/active/rfc--index-ssot-convergence--20260217.md`（P2）
+7. `06-context/30-areas/rfc/active/rfc--role-governance-system--20260217.md`（P2）
 
 ## 2. 建议评审队列（执行顺序）
 

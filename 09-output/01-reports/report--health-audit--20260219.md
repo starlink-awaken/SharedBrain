@@ -144,7 +144,7 @@ python3 08-infrastructure/02-systems/pao/neural-pulsar-daemon.py > /tmp/pulsar.l
 ---
 
 ### 5. 📋 INDEX ACTIVE SESSIONS (P1 | 1 hour)
-**Action**: Create `06-context/04-sessions/sessions-index.md`:
+**Action**: Create `06-context/10-inbox/sessions-index.md`:
 - List all active RFC packs
 - Track session state (in-progress, completed, blocked)
 - Link to worker assignments

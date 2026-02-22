@@ -58,3 +58,5 @@ htmlcov/
 .obsidian/community-plugins.json
 .obsidian/community-plugins.json.bak
 .smart-env/
+
+/08-infrastructure/02-systems/ui-user/node_modules/

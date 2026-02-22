@@ -4,7 +4,7 @@ import subprocess
 
 
 def import_rfcs():
-    rfc_dir = "06-context/01-rfc/active"
+    rfc_dir = "06-context/30-areas/rfc/active"
     if not os.path.exists(rfc_dir):
         print("No active RFCs found.")
         return

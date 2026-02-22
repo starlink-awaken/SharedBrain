@@ -16,7 +16,7 @@ Layer: L4
 Implements RFC-20260216-CLP-01: RFC — Concept Lexicon Protocol
 
 ## Workflow
-1. 元机制族引用：`06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
+1. 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
 
 ## Triggers
 - 新概念引入

@@ -166,7 +166,7 @@ def find_orphan_files(all_files: set) -> set:
         "03-vision/",
         "04-governance/",
         "05-actors/",
-        "06-context/01-rfc/active/",
+        "06-context/30-areas/rfc/active/",
         "08-infrastructure/01-hive/",
     ]
     # Filename patterns that are never orphans regardless of location

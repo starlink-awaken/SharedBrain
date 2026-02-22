@@ -45,7 +45,7 @@ class SquadOrchestrator:
         self.matcher = get_squad_matcher()
         self.worker_registry = WorkerRegistry()
         self.ils = get_ils()
-        self.todo_path = ROOT_DIR / "06-context/02-todos/GLOBAL_TODO.md"
+        self.todo_path = ROOT_DIR / "06-context/20-projects/todos/GLOBAL_TODO.md"
 
     def run_cycle(self):
         """Main orchestration cycle: Scan -> Match -> Form."""

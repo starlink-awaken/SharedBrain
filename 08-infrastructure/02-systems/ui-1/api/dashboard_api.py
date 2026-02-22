@@ -560,7 +560,7 @@ def get_matrix_data() -> dict[str, Any]:
 def _load_worker_load() -> dict[str, int]:
     """Count active tasks per worker from GLOBAL_TODO.md."""
     load = {}
-    todo_path = "/Volumes/Model/Workspace/SharedBrain/06-context/02-todos/GLOBAL_TODO.md"
+    todo_path = "/Volumes/Model/Workspace/SharedBrain/06-context/20-projects/todos/GLOBAL_TODO.md"
     if not os.path.exists(todo_path):
         return load
     try:
@@ -671,7 +671,7 @@ def _load_system_overview() -> dict[str, Any]:
 
         # Load OKR from GLOBAL_TODO
         okr = {"p0": [], "p1": [], "p2": [], "p3": []}
-        todo_path = os.path.join(root, "06-context/02-todos/GLOBAL_TODO.md")
+        todo_path = os.path.join(root, "06-context/20-projects/todos/GLOBAL_TODO.md")
         if os.path.exists(todo_path):
             with open(todo_path, 'r') as f:
                 content = f.read()

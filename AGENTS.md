@@ -26,7 +26,7 @@ Type: Knowledge
 | 00 | L3 | 100% | ACTIVE | [Genesis Origin Layer - Declarations and Meta-Vision](./07-memory/11-backups/vaults/soul-snapshot-20260218--2348/00-origin/INDEX.md) |
 | 00 | L3 | 100% | ACTIVE | [Genesis Origin Layer - Declarations and Meta-Vision](./07-memory/11-backups/vaults/soul-snapshot-20260218--2203/00-origin/INDEX.md) |
 | 01 | L3 | 100% | ACTIVE | [Philosophy Layer - Meta-Meta Model and Methodology](./01-philosophy/INDEX.md) |
-| 01 | L2 | 95% | ACTIVE | [Requests for Comments (RFC) and Decision Records](./06-context/01-rfc/INDEX.md) |
+| 01 | L2 | 95% | ACTIVE | [Requests for Comments (RFC) and Decision Records](./06-context/30-areas/rfc/INDEX.md) |
 | 01 | L4 | 90% | ACTIVE | [Communication and Notification Hub](./08-infrastructure/01-hive/INDEX.md) |
 | 02 | L3 | 100% | ACTIVE | [Heaven Layer - Universal Meta-Rules and Laws](./02-heaven/INDEX.md) |
 | 02 | L4 | 85% | ACTIVE | [Core Subsystems and Engines](./08-infrastructure/02-systems/INDEX.md) |

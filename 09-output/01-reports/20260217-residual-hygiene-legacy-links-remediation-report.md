@@ -3,7 +3,7 @@ Type: Report
 Status: ARCHIVED
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: 06-context/01-rfc/active/rfc-residual-hygiene-and-legacy-links-remediation-20260217.md
+Authority: 06-context/30-areas/rfc/active/rfc-residual-hygiene-and-legacy-links-remediation-20260217.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L4

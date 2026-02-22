@@ -255,7 +255,7 @@ DRAFT → REVIEW → DISCUSSION → VALIDATION → DECISION → IMPLEMENTATION �
 ### 6.2 RFC 目录结构
 
 ```
-06-context/01-rfc/
+06-context/30-areas/rfc/
 ├── active/        # 活跃提案 (100+)
 ├── archive/       # 已完成/已拒绝
 ├── sealed/        # 密封提案

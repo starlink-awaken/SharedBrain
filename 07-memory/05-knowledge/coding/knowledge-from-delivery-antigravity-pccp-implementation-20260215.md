@@ -35,7 +35,7 @@ Architecture: '明确了 "执行上下文" (Git Hooks / Agent Hooks)，移除了
 Context: 'RFC-PCCP-20260215'
 Date: '2026-02-15'
 Logic: '引入 `significance_threshold` 概念，避免微小变更触发流程。'
-RFC: '`06-context/01-rfc/active/rfc--post-change-closure-protocol--20260215.md`'
+RFC: '`06-context/30-areas/rfc/active/rfc--post-change-closure-protocol--20260215.md`'
 Task: 'Implement PCCP RFC (Phase 1-3)'
 Type: 'Delivery'
 ---

@@ -1,12 +1,12 @@
 {
   "recentFiles": [
     {
-      "basename": "north-star",
-      "path": "07-memory/04-backups/vaults/soul-snapshot-20260218--2332/00-origin/05-blueprint/north-star.md"
-    },
-    {
       "basename": "README",
       "path": "08-infrastructure/02-systems/ui-1/web/node_modules/eslint-plugin-react/README.md"
+    },
+    {
+      "basename": "north-star",
+      "path": "07-memory/04-backups/vaults/soul-snapshot-20260218--2332/00-origin/05-blueprint/north-star.md"
     },
     {
       "basename": "CONTRIBUTING",
@@ -22,7 +22,7 @@
     },
     {
       "basename": "rfc--org-gov--20260214",
-      "path": "06-context/01-rfc/archive/rfc--org-gov--20260214.md"
+      "path": "06-context/30-areas/rfc/archive/rfc--org-gov--20260214.md"
     },
     {
       "basename": "WIKI",
@@ -62,11 +62,11 @@
     },
     {
       "basename": "README",
-      "path": "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/@vitest/mocker/README.md"
+      "path": "08-infrastructure/02-systems/genesis-cortex/.node_modules/@starlink-awaken/agent-toolkit/node_modules/@vitest/mocker/README.md"
     },
     {
       "basename": "README",
-      "path": "08-infrastructure/02-systems/genesis-cortex/node_modules/@starlink-awaken/agent-toolkit/node_modules/esquery/README.md"
+      "path": "08-infrastructure/02-systems/genesis-cortex/.node_modules/@starlink-awaken/agent-toolkit/node_modules/esquery/README.md"
     },
     {
       "basename": "wild-gathering-squirrel-agent-ad2119d",

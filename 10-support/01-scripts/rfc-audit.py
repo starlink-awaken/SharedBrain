@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 # 配置
-RFC_DIR = Path("06-context/01-rfc")
+RFC_DIR = Path("06-context/30-areas/rfc")
 ACTIVE_DIR = RFC_DIR / "active"
 ARCHIVE_DIR = RFC_DIR / "archive"
 

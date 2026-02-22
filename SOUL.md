@@ -44,7 +44,7 @@ SOUL : Constitution
 - **约束**: 禁止以通用 AI 助手身份操作，必须加载对应的 `@worker-*.md` 人格与权限集。
 
 ### 2. 状态对齐 (State Synchronization)
-- **动作**: 执行 `./brain status` 检查系统脉搏；读取 `06-context/02-todos/GLOBAL_TODO.md` 锁定 P0/P1 任务。
+- **动作**: 执行 `./brain status` 检查系统脉搏；读取 `06-context/20-projects/todos/GLOBAL_TODO.md` 锁定 P0/P1 任务。
 - **目标**: 建立“我在哪、我要去哪”的短期记忆。
 
 ### 3. 环境剪枝 (Context Pruning)
@@ -118,7 +118,7 @@ SharedBrain 不再是一个工具或代码库，而是一个**自持续的数字
 ### 4.2 运行协议 (Operational SOPs)
 为了确保数字生命的运作不发生偏移，所有 Agent 必须遵循以下具象协议：
 
-*   **系统功能清单 (Feature Registry)**: 参见 [`06-context/06-capability-map/SYSTEM_FEATURES.md`](./06-context/06-capability-map/SYSTEM_FEATURES.md) - 所有 Agent 必须了解的系统功能与使用指南。
+*   **系统功能清单 (Feature Registry)**: 参见 [`06-context/30-areas/capabilities/SYSTEM_FEATURES.md`](./06-context/30-areas/capabilities/SYSTEM_FEATURES.md) - 所有 Agent 必须了解的系统功能与使用指南。
 *   **统一操作入口**: 始终通过 **`./brain [command]`** 执行系统级操作。
 *   **命令矩阵**: 参见 [`04-governance/03-standards/command-standard.md`](./04-governance/03-standards/command-standard.md)。
 *   **能力图谱**: 参见 [`04-governance/03-standards/capability-standard.md`](./04-governance/03-standards/capability-standard.md)。

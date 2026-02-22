@@ -2,7 +2,7 @@
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: 06-context/01-rfc/active/rfc-residual-hygiene-and-legacy-links-remediation-20260217.md
+Authority: 06-context/30-areas/rfc/active/rfc-residual-hygiene-and-legacy-links-remediation-20260217.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L2
@@ -18,7 +18,7 @@ Archive link policy ≝ { ... }
 
 
 # Archive Link Policy
-> Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 
 ## 1. 目标
 
@@ -26,7 +26,7 @@ Archive link policy ≝ { ... }
 
 ## 2. 范围
 
-1. `06-context/01-rfc/archive/**`
+1. `06-context/30-areas/rfc/archive/**`
 2. `09-output/02-archive/**`
 3. 其他路径中包含 `/archive/` 的文档
 

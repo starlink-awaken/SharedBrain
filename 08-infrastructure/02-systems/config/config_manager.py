@@ -462,7 +462,7 @@ class ConfigManager:
                 'timeout': 60,
                 'paths': {
                     'event_db': '07-memory/02-state/event_log.db',
-                    'matrix_data': '06-context/03-projects/matrix.json'
+                    'matrix_data': '06-context/20-projects/matrix.json'
                 }
             }
             

@@ -18,7 +18,7 @@
         "./10-support/INDEX.md",
         "./04-governance/02-standards/concept-lexicon.md",
         "./03-vision/03-roadmap/INDEX.md",
-        "./06-context/01-rfc/active/"
+        "./06-context/30-areas/rfc/active/"
       ]
     },
     "README.md": {
@@ -33,7 +33,7 @@
         "./OPERATOR.md",
         "./06-context/07-releases/epoch-alpha-whitepaper.md",
         "./CONFIGURATION.md",
-        "./06-context/01-rfc/active/rfc--open-source-documentation-system--20260217.md",
+        "./06-context/30-areas/rfc/active/rfc--open-source-documentation-system--20260217.md",
         "./CONTRIBUTING.md",
         "./LICENSE",
         "./WIKI.md"
@@ -44,11 +44,11 @@
       "out": 6,
       "anchors": [],
       "links": [
-        "./06-context/01-rfc/templates/rfc-template.md",
-        "./06-context/01-rfc/active/",
+        "./06-context/30-areas/rfc/templates/rfc-template.md",
+        "./06-context/30-areas/rfc/active/",
         "./04-governance/02-standards/document-standard.md",
         "./04-governance/03-protocols/creation-protocol.md",
-        "./06-context/01-rfc/active/rfc-protocol.md",
+        "./06-context/30-areas/rfc/active/rfc-protocol.md",
         "./04-governance/03-protocols/lpp-protocol.md"
       ]
     },
@@ -557,21 +557,21 @@
         "#4-通信系统",
         "./02-standards/document-standard.md",
         "./02-standards/document-standard.md",
-        "../06-context/01-rfc/active/rfc-protocol.md",
+        "../06-context/30-areas/rfc/active/rfc-protocol.md",
         "./03-protocols/lpp-protocol.md",
         "./03-protocols/ltp-protocol.md",
         "./03-protocols/creation-protocol.md",
         "./03-protocols/hive-protocol.md",
-        "../06-context/01-rfc/active/rfc-protocol.md",
+        "../06-context/30-areas/rfc/active/rfc-protocol.md",
         "../.layermap.yaml",
         "./03-protocols/hive-protocol.md",
-        "../06-context/01-rfc/active/rfc-protocol.md",
+        "../06-context/30-areas/rfc/active/rfc-protocol.md",
         "./02-standards/soul-interface.md",
         "./02-standards/document-standard.md",
         "./02-standards/soul-interface.md",
         "./02-standards/system-layering.md",
         "./02-standards/memory-management.md",
-        "../06-context/01-rfc/active/rfc-protocol.md",
+        "../06-context/30-areas/rfc/active/rfc-protocol.md",
         "./03-protocols/lpp-protocol.md",
         "./03-protocols/hive-protocol.md",
         "./03-protocols/creation-protocol.md",
@@ -679,7 +679,7 @@
         "./03-sessions/"
       ]
     },
-    "06-context/01-rfc/INDEX.md": {
+    "06-context/30-areas/rfc/INDEX.md": {
       "in": 1,
       "out": 3,
       "anchors": [],
@@ -689,7 +689,7 @@
         "./templates/"
       ]
     },
-    "06-context/01-rfc/archive/rfc--task-dispatch--20260214.md": {
+    "06-context/30-areas/rfc/archive/rfc--task-dispatch--20260214.md": {
       "in": 1,
       "out": 1,
       "anchors": [],
@@ -697,7 +697,7 @@
         "#BROKEN-feedback-trae-not-found"
       ]
     },
-    "06-context/01-rfc/archive/rfc--file-protection-system--20260215.md": {
+    "06-context/30-areas/rfc/archive/rfc--file-protection-system--20260215.md": {
       "in": 0,
       "out": 3,
       "anchors": [],
@@ -707,7 +707,7 @@
         "../../../04-governance/03-protocols/hive-protocol.md"
       ]
     },
-    "06-context/01-rfc/archive/rfc-layer-promotion-20260215.md": {
+    "06-context/30-areas/rfc/archive/rfc-layer-promotion-20260215.md": {
       "in": 0,
       "out": 0,
       "anchors": [],
@@ -716,7 +716,7 @@
         "../../../reviews/layer-promotion/antigravity-review-20260215.md"
       ]
     },
-    "06-context/01-rfc/archive/completed/rfc-ten-pillar-placement-20260215.md": {
+    "06-context/30-areas/rfc/archive/completed/rfc-ten-pillar-placement-20260215.md": {
       "in": 0,
       "out": 0,
       "anchors": [],
@@ -724,7 +724,7 @@
         "./rfc-ten-pillar-antigravity-review-20260215.md"
       ]
     },
-    "06-context/01-rfc/active/rfc--dynamic-divide-and-conquer-index-system--20260217.md": {
+    "06-context/30-areas/rfc/active/rfc--dynamic-divide-and-conquer-index-system--20260217.md": {
       "in": 0,
       "out": 1,
       "anchors": [],
@@ -732,7 +732,7 @@
         "./rfc--index-ssot-convergence--20260217.md"
       ]
     },
-    "06-context/01-rfc/active/rfc-protocol.md": {
+    "06-context/30-areas/rfc/active/rfc-protocol.md": {
       "in": 5,
       "out": 1,
       "anchors": [],
@@ -740,7 +740,7 @@
         "../../../04-governance/02-standards/document-standard.md"
       ]
     },
-    "06-context/01-rfc/active/reviews/layer-promotion/antigravity-review-v2-20260215.md": {
+    "06-context/30-areas/rfc/active/reviews/layer-promotion/antigravity-review-v2-20260215.md": {
       "in": 0,
       "out": 0,
       "anchors": [],
@@ -748,7 +748,7 @@
         "../../packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md"
       ]
     },
-    "06-context/01-rfc/active/reviews/layer-promotion/antigravity-review-20260215.md": {
+    "06-context/30-areas/rfc/active/reviews/layer-promotion/antigravity-review-20260215.md": {
       "in": 0,
       "out": 0,
       "anchors": [],
@@ -772,15 +772,15 @@
       "out": 0,
       "anchors": [],
       "links": [
-        "06-context/01-rfc/active/rfc--role-governance-system--20260217.md",
-        "06-context/01-rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md",
-        "06-context/01-rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md",
-        "06-context/01-rfc/archive/completed/rfc--integration-governance--20260215.md",
-        "06-context/01-rfc/archive/completed/rfc--trinity-kernel--20260215.md",
-        "06-context/01-rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216-decision.md",
-        "06-context/01-rfc/archive/completed/rfc--integration-execution--20260215.md",
-        "06-context/01-rfc/archive/completed/rfc--integration-cognition--20260215.md",
-        "06-context/01-rfc/archive/completed/rfc-agentic-workflow-enhancement-v1-20260216-decision.md"
+        "06-context/30-areas/rfc/active/rfc--role-governance-system--20260217.md",
+        "06-context/30-areas/rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md",
+        "06-context/30-areas/rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md",
+        "06-context/30-areas/rfc/archive/completed/rfc--integration-governance--20260215.md",
+        "06-context/30-areas/rfc/archive/completed/rfc--trinity-kernel--20260215.md",
+        "06-context/30-areas/rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216-decision.md",
+        "06-context/30-areas/rfc/archive/completed/rfc--integration-execution--20260215.md",
+        "06-context/30-areas/rfc/archive/completed/rfc--integration-cognition--20260215.md",
+        "06-context/30-areas/rfc/archive/completed/rfc-agentic-workflow-enhancement-v1-20260216-decision.md"
       ]
     },
     "10-support/INDEX.md": {
@@ -1097,9 +1097,9 @@
     },
     {
       "source": "WIKI.md",
-      "target_file": "06-context/01-rfc/active",
+      "target_file": "06-context/30-areas/rfc/active",
       "target_id": null,
-      "raw": "./06-context/01-rfc/active/"
+      "raw": "./06-context/30-areas/rfc/active/"
     },
     {
       "source": "README.md",
@@ -1145,9 +1145,9 @@
     },
     {
       "source": "README.md",
-      "target_file": "06-context/01-rfc/active/rfc--open-source-documentation-system--20260217.md",
+      "target_file": "06-context/30-areas/rfc/active/rfc--open-source-documentation-system--20260217.md",
       "target_id": null,
-      "raw": "./06-context/01-rfc/active/rfc--open-source-documentation-system--20260217.md"
+      "raw": "./06-context/30-areas/rfc/active/rfc--open-source-documentation-system--20260217.md"
     },
     {
       "source": "README.md",
@@ -1169,15 +1169,15 @@
     },
     {
       "source": "CONTRIBUTING.md",
-      "target_file": "06-context/01-rfc/templates/rfc-template.md",
+      "target_file": "06-context/30-areas/rfc/templates/rfc-template.md",
       "target_id": null,
-      "raw": "./06-context/01-rfc/templates/rfc-template.md"
+      "raw": "./06-context/30-areas/rfc/templates/rfc-template.md"
     },
     {
       "source": "CONTRIBUTING.md",
-      "target_file": "06-context/01-rfc/active",
+      "target_file": "06-context/30-areas/rfc/active",
       "target_id": null,
-      "raw": "./06-context/01-rfc/active/"
+      "raw": "./06-context/30-areas/rfc/active/"
     },
     {
       "source": "CONTRIBUTING.md",
@@ -1193,9 +1193,9 @@
     },
     {
       "source": "CONTRIBUTING.md",
-      "target_file": "06-context/01-rfc/active/rfc-protocol.md",
+      "target_file": "06-context/30-areas/rfc/active/rfc-protocol.md",
       "target_id": null,
-      "raw": "./06-context/01-rfc/active/rfc-protocol.md"
+      "raw": "./06-context/30-areas/rfc/active/rfc-protocol.md"
     },
     {
       "source": "CONTRIBUTING.md",
@@ -2357,9 +2357,9 @@
     },
     {
       "source": "04-governance/governance-handbook.md",
-      "target_file": "06-context/01-rfc/active/rfc-protocol.md",
+      "target_file": "06-context/30-areas/rfc/active/rfc-protocol.md",
       "target_id": null,
-      "raw": "../06-context/01-rfc/active/rfc-protocol.md"
+      "raw": "../06-context/30-areas/rfc/active/rfc-protocol.md"
     },
     {
       "source": "04-governance/governance-handbook.md",
@@ -2387,9 +2387,9 @@
     },
     {
       "source": "04-governance/governance-handbook.md",
-      "target_file": "06-context/01-rfc/active/rfc-protocol.md",
+      "target_file": "06-context/30-areas/rfc/active/rfc-protocol.md",
       "target_id": null,
-      "raw": "../06-context/01-rfc/active/rfc-protocol.md"
+      "raw": "../06-context/30-areas/rfc/active/rfc-protocol.md"
     },
     {
       "source": "04-governance/governance-handbook.md",
@@ -2405,9 +2405,9 @@
     },
     {
       "source": "04-governance/governance-handbook.md",
-      "target_file": "06-context/01-rfc/active/rfc-protocol.md",
+      "target_file": "06-context/30-areas/rfc/active/rfc-protocol.md",
       "target_id": null,
-      "raw": "../06-context/01-rfc/active/rfc-protocol.md"
+      "raw": "../06-context/30-areas/rfc/active/rfc-protocol.md"
     },
     {
       "source": "04-governance/governance-handbook.md",
@@ -2441,9 +2441,9 @@
     },
     {
       "source": "04-governance/governance-handbook.md",
-      "target_file": "06-context/01-rfc/active/rfc-protocol.md",
+      "target_file": "06-context/30-areas/rfc/active/rfc-protocol.md",
       "target_id": null,
-      "raw": "../06-context/01-rfc/active/rfc-protocol.md"
+      "raw": "../06-context/30-areas/rfc/active/rfc-protocol.md"
     },
     {
       "source": "04-governance/governance-handbook.md",
@@ -2567,7 +2567,7 @@
     },
     {
       "source": "06-context/INDEX.md",
-      "target_file": "06-context/01-rfc/INDEX.md",
+      "target_file": "06-context/30-areas/rfc/INDEX.md",
       "target_id": null,
       "raw": "./01-rfc/INDEX.md"
     },
@@ -2584,86 +2584,86 @@
       "raw": "./03-sessions/"
     },
     {
-      "source": "06-context/01-rfc/INDEX.md",
-      "target_file": "06-context/01-rfc/active",
+      "source": "06-context/30-areas/rfc/INDEX.md",
+      "target_file": "06-context/30-areas/rfc/active",
       "target_id": null,
       "raw": "./active/"
     },
     {
-      "source": "06-context/01-rfc/INDEX.md",
-      "target_file": "06-context/01-rfc/archive",
+      "source": "06-context/30-areas/rfc/INDEX.md",
+      "target_file": "06-context/30-areas/rfc/archive",
       "target_id": null,
       "raw": "./archive/"
     },
     {
-      "source": "06-context/01-rfc/INDEX.md",
-      "target_file": "06-context/01-rfc/templates",
+      "source": "06-context/30-areas/rfc/INDEX.md",
+      "target_file": "06-context/30-areas/rfc/templates",
       "target_id": null,
       "raw": "./templates/"
     },
     {
-      "source": "06-context/01-rfc/archive/rfc--task-dispatch--20260214.md",
-      "target_file": "06-context/01-rfc/archive/rfc--task-dispatch--20260214.md",
+      "source": "06-context/30-areas/rfc/archive/rfc--task-dispatch--20260214.md",
+      "target_file": "06-context/30-areas/rfc/archive/rfc--task-dispatch--20260214.md",
       "target_id": "BROKEN-feedback-trae-not-found",
       "raw": "#BROKEN-feedback-trae-not-found"
     },
     {
-      "source": "06-context/01-rfc/archive/rfc--file-protection-system--20260215.md",
+      "source": "06-context/30-areas/rfc/archive/rfc--file-protection-system--20260215.md",
       "target_file": "08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml",
       "target_id": null,
       "raw": "../../../08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml"
     },
     {
-      "source": "06-context/01-rfc/archive/rfc--file-protection-system--20260215.md",
+      "source": "06-context/30-areas/rfc/archive/rfc--file-protection-system--20260215.md",
       "target_file": "04-governance/02-standards/soul-interface.md",
       "target_id": null,
       "raw": "../../../04-governance/02-standards/soul-interface.md"
     },
     {
-      "source": "06-context/01-rfc/archive/rfc--file-protection-system--20260215.md",
+      "source": "06-context/30-areas/rfc/archive/rfc--file-protection-system--20260215.md",
       "target_file": "04-governance/03-protocols/hive-protocol.md",
       "target_id": null,
       "raw": "../../../04-governance/03-protocols/hive-protocol.md"
     },
     {
-      "source": "06-context/01-rfc/archive/rfc-layer-promotion-20260215.md",
+      "source": "06-context/30-areas/rfc/archive/rfc-layer-promotion-20260215.md",
       "target_file": "reviews/layer-promotion/antigravity-review-v2-20260215.md",
       "target_id": null,
       "raw": "../../../reviews/layer-promotion/antigravity-review-v2-20260215.md"
     },
     {
-      "source": "06-context/01-rfc/archive/rfc-layer-promotion-20260215.md",
+      "source": "06-context/30-areas/rfc/archive/rfc-layer-promotion-20260215.md",
       "target_file": "reviews/layer-promotion/antigravity-review-20260215.md",
       "target_id": null,
       "raw": "../../../reviews/layer-promotion/antigravity-review-20260215.md"
     },
     {
-      "source": "06-context/01-rfc/archive/completed/rfc-ten-pillar-placement-20260215.md",
-      "target_file": "06-context/01-rfc/archive/completed/rfc-ten-pillar-antigravity-review-20260215.md",
+      "source": "06-context/30-areas/rfc/archive/completed/rfc-ten-pillar-placement-20260215.md",
+      "target_file": "06-context/30-areas/rfc/archive/completed/rfc-ten-pillar-antigravity-review-20260215.md",
       "target_id": null,
       "raw": "./rfc-ten-pillar-antigravity-review-20260215.md"
     },
     {
-      "source": "06-context/01-rfc/active/rfc--dynamic-divide-and-conquer-index-system--20260217.md",
-      "target_file": "06-context/01-rfc/active/rfc--index-ssot-convergence--20260217.md",
+      "source": "06-context/30-areas/rfc/active/rfc--dynamic-divide-and-conquer-index-system--20260217.md",
+      "target_file": "06-context/30-areas/rfc/active/rfc--index-ssot-convergence--20260217.md",
       "target_id": null,
       "raw": "./rfc--index-ssot-convergence--20260217.md"
     },
     {
-      "source": "06-context/01-rfc/active/rfc-protocol.md",
+      "source": "06-context/30-areas/rfc/active/rfc-protocol.md",
       "target_file": "04-governance/02-standards/document-standard.md",
       "target_id": null,
       "raw": "../../../04-governance/02-standards/document-standard.md"
     },
     {
-      "source": "06-context/01-rfc/active/reviews/layer-promotion/antigravity-review-v2-20260215.md",
-      "target_file": "06-context/01-rfc/active/packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md",
+      "source": "06-context/30-areas/rfc/active/reviews/layer-promotion/antigravity-review-v2-20260215.md",
+      "target_file": "06-context/30-areas/rfc/active/packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md",
       "target_id": null,
       "raw": "../../packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md"
     },
     {
-      "source": "06-context/01-rfc/active/reviews/layer-promotion/antigravity-review-20260215.md",
-      "target_file": "06-context/01-rfc/active/packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md",
+      "source": "06-context/30-areas/rfc/active/reviews/layer-promotion/antigravity-review-20260215.md",
+      "target_file": "06-context/30-areas/rfc/active/packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md",
       "target_id": null,
       "raw": "../../packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md"
     },
@@ -2693,57 +2693,57 @@
     },
     {
       "source": "05-actors/04-tasks/global-todo.md",
-      "target_file": "05-actors/04-tasks/06-context/01-rfc/active/rfc--role-governance-system--20260217.md",
+      "target_file": "05-actors/04-tasks/06-context/30-areas/rfc/active/rfc--role-governance-system--20260217.md",
       "target_id": null,
-      "raw": "06-context/01-rfc/active/rfc--role-governance-system--20260217.md"
+      "raw": "06-context/30-areas/rfc/active/rfc--role-governance-system--20260217.md"
     },
     {
       "source": "05-actors/04-tasks/global-todo.md",
-      "target_file": "05-actors/04-tasks/06-context/01-rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md",
+      "target_file": "05-actors/04-tasks/06-context/30-areas/rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md",
       "target_id": null,
-      "raw": "06-context/01-rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md"
+      "raw": "06-context/30-areas/rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md"
     },
     {
       "source": "05-actors/04-tasks/global-todo.md",
-      "target_file": "05-actors/04-tasks/06-context/01-rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md",
+      "target_file": "05-actors/04-tasks/06-context/30-areas/rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md",
       "target_id": null,
-      "raw": "06-context/01-rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md"
+      "raw": "06-context/30-areas/rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md"
     },
     {
       "source": "05-actors/04-tasks/global-todo.md",
-      "target_file": "05-actors/04-tasks/06-context/01-rfc/archive/completed/rfc--integration-governance--20260215.md",
+      "target_file": "05-actors/04-tasks/06-context/30-areas/rfc/archive/completed/rfc--integration-governance--20260215.md",
       "target_id": null,
-      "raw": "06-context/01-rfc/archive/completed/rfc--integration-governance--20260215.md"
+      "raw": "06-context/30-areas/rfc/archive/completed/rfc--integration-governance--20260215.md"
     },
     {
       "source": "05-actors/04-tasks/global-todo.md",
-      "target_file": "05-actors/04-tasks/06-context/01-rfc/archive/completed/rfc--trinity-kernel--20260215.md",
+      "target_file": "05-actors/04-tasks/06-context/30-areas/rfc/archive/completed/rfc--trinity-kernel--20260215.md",
       "target_id": null,
-      "raw": "06-context/01-rfc/archive/completed/rfc--trinity-kernel--20260215.md"
+      "raw": "06-context/30-areas/rfc/archive/completed/rfc--trinity-kernel--20260215.md"
     },
     {
       "source": "05-actors/04-tasks/global-todo.md",
-      "target_file": "05-actors/04-tasks/06-context/01-rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216-decision.md",
+      "target_file": "05-actors/04-tasks/06-context/30-areas/rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216-decision.md",
       "target_id": null,
-      "raw": "06-context/01-rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216-decision.md"
+      "raw": "06-context/30-areas/rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216-decision.md"
     },
     {
       "source": "05-actors/04-tasks/global-todo.md",
-      "target_file": "05-actors/04-tasks/06-context/01-rfc/archive/completed/rfc--integration-execution--20260215.md",
+      "target_file": "05-actors/04-tasks/06-context/30-areas/rfc/archive/completed/rfc--integration-execution--20260215.md",
       "target_id": null,
-      "raw": "06-context/01-rfc/archive/completed/rfc--integration-execution--20260215.md"
+      "raw": "06-context/30-areas/rfc/archive/completed/rfc--integration-execution--20260215.md"
     },
     {
       "source": "05-actors/04-tasks/global-todo.md",
-      "target_file": "05-actors/04-tasks/06-context/01-rfc/archive/completed/rfc--integration-cognition--20260215.md",
+      "target_file": "05-actors/04-tasks/06-context/30-areas/rfc/archive/completed/rfc--integration-cognition--20260215.md",
       "target_id": null,
-      "raw": "06-context/01-rfc/archive/completed/rfc--integration-cognition--20260215.md"
+      "raw": "06-context/30-areas/rfc/archive/completed/rfc--integration-cognition--20260215.md"
     },
     {
       "source": "05-actors/04-tasks/global-todo.md",
-      "target_file": "05-actors/04-tasks/06-context/01-rfc/archive/completed/rfc-agentic-workflow-enhancement-v1-20260216-decision.md",
+      "target_file": "05-actors/04-tasks/06-context/30-areas/rfc/archive/completed/rfc-agentic-workflow-enhancement-v1-20260216-decision.md",
       "target_id": null,
-      "raw": "06-context/01-rfc/archive/completed/rfc-agentic-workflow-enhancement-v1-20260216-decision.md"
+      "raw": "06-context/30-areas/rfc/archive/completed/rfc-agentic-workflow-enhancement-v1-20260216-decision.md"
     },
     {
       "source": "10-support/INDEX.md",

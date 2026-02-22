@@ -12,7 +12,7 @@ class EvolutionSimulator:
 
     def __init__(self, matrix_engine=None):
         self.matrix = matrix_engine
-        self.sandbox_path = "06-context/04-sessions/sandbox/"
+        self.sandbox_path = "06-context/10-inbox/sandbox/"
         os.makedirs(self.sandbox_path, exist_ok=True)
 
     def simulate_rfc(self, rfc_id: str, proposed_changes: List[Dict[str, str]]) -> Dict[str, Any]:
@@ -28,7 +28,7 @@ class EvolutionSimulator:
         prediction = self._predict_impact(proposed_changes)
 
         # 2. Virtual Execution (Sandbox implemented)
-        # Sandbox path is 06-context/04-sessions/sandbox/
+        # Sandbox path is 06-context/10-inbox/sandbox/
         simulated_gain = 0.05 if prediction["risk"] < 0.3 else -0.1
 
         final_coherence = initial_coherence + simulated_gain

@@ -118,7 +118,7 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 
 ### 交付物
 
-- RFC: `06-context/01-rfc/active/rfc-lightweight-audit-system-20260217.md`
+- RFC: `06-context/30-areas/rfc/active/rfc-lightweight-audit-system-20260217.md`
 - Hooks: `10-support/01-scripts/hooks/`
 - 配置: `audit.yaml`
 - 状态: `audit_state/`
@@ -151,8 +151,8 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 
 ### 交付物
 
-- RFC 提案: `06-context/01-rfc/active/rfc--proposal-governance-system--20260217.md`
-- 模板: `06-context/01-rfc/templates/rfc-template.md`
+- RFC 提案: `06-context/30-areas/rfc/active/rfc--proposal-governance-system--20260217.md`
+- 模板: `06-context/30-areas/rfc/templates/rfc-template.md`
 - 工具: `10-support/01-scripts/rfc_audit.py`
 
 ---
@@ -185,7 +185,7 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 
 ### RFC 位置
 
-- `06-context/01-rfc/active/rfc--proposal-governance-system--20260217.md`
+- `06-context/30-areas/rfc/active/rfc--proposal-governance-system--20260217.md`
 
 ### 所需行动
 
@@ -259,7 +259,7 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 
 引入了 **闭环触发器 (Closing Loop Trigger)**，解决 "变更后无人跟进" 的问题。
 
-1.  **触发器脚本**: `06-context/08-automation/post_change_trigger.py`
+1.  **触发器脚本**: `06-context/30-areas/automation/post_change_trigger.py`
     *   **何时运行**: Agent 下线前 / 代码提交前 / 任务完成后
     *   **做什么**: 自动扫描变更文件 -> 生成效果评估/扩散审查任务 -> 写入 GLOBAL_TODO
 2.  **触发规则**:
@@ -274,7 +274,7 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 
 ### 文档
 
-*   RFC: `06-context/01-rfc/active/rfc--post-change-closure-protocol--20260215.md`
+*   RFC: `06-context/30-areas/rfc/active/rfc--post-change-closure-protocol--20260215.md`
 *   DELIVERY: `07-memory/01-feedback/DELIVERY_Antigravity_PCCP_Implementation_20260215.md`
 
 ## [MSG-20260215-006] RFC_APPROVED — Governance Sync 治理同步系统实施完成
@@ -494,8 +494,8 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 
 ### 相关文件
 
-- `06-context/01-rfc/active/rfc--layer-promotion-protocol-20260215.md`
-- `06-context/01-rfc/active/rfc--layer-thinking-protocol-20260215.md`
+- `06-context/30-areas/rfc/active/rfc--layer-promotion-protocol-20260215.md`
+- `06-context/30-areas/rfc/active/rfc--layer-thinking-protocol-20260215.md`
 - `10-support/01-scripts/lpp.py`
 - `10-support/01-scripts/ltp_check.py`
 

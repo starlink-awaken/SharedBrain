@@ -44,7 +44,7 @@ Status: UNSTABLE
 ### R4: Metadata Check (214 files)
 - `TOTAL_UNIFICATION_SYNTHESIS.md`
 - `ZHIHU_RESEARCH_INTEGRATION.md`
-- `06-context/03-projects/governance-remediation-2026/governance-master-plan.md`
+- `06-context/20-projects/governance-remediation-2026/governance-master-plan.md`
 - `.venv/lib/python3.14/site-packages/docstring_parser-0.17.0.dist-info/licenses/LICENSE.md`
 - `.venv/lib/python3.14/site-packages/pyparsing/ai/best_practices.md`
 - ... and 209 more

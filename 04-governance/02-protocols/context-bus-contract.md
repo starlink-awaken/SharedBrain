@@ -23,7 +23,7 @@ Define the Context Bus as Phase 3 Symbiosis's unified messaging backbone for the
 ### Normative References
 - Control Plane SSOT: `.sisyphus/plans/phase3-control-plane.yaml`
 - Existing message protocol baseline: `04-governance/02-protocols/hive-protocol.md`
-- Existing RFC process and state baseline: `06-context/01-rfc/active/rfc-protocol.md`
+- Existing RFC process and state baseline: `06-context/30-areas/rfc/active/rfc-protocol.md`
 
 ### Contract Positioning
 This contract is governance-level protocol text only. Runtime implementations must conform to this document and to the fail-closed constraints defined in `.sisyphus/plans/phase3-control-plane.yaml`.
@@ -164,5 +164,5 @@ message:
 
 - Unified IDs and state machines: `.sisyphus/plans/phase3-control-plane.yaml`
 - Message type and Bulletin/Inbox baseline: `04-governance/02-protocols/hive-protocol.md`
-- RFC lifecycle baseline and states: `06-context/01-rfc/active/rfc-protocol.md`
+- RFC lifecycle baseline and states: `06-context/30-areas/rfc/active/rfc-protocol.md`
 - Gate DSL references: `G0` Constitutional Fit, `G1` Contract Ready (as defined in control-plane schema)

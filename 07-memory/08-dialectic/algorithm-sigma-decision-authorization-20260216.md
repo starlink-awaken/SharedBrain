@@ -354,7 +354,7 @@ class DecisionExecutor:
 
 - RFC: Decision Authorization Protocol
 - Pantheon Protocol: `/04-governance/02-protocols/pantheon-protocol.md`
-- SIGMA Framework: `/06-context/01-rfc/active/rfc--sigma-framework--m5-m8-integration--20260216.md`
+- SIGMA Framework: `/06-context/30-areas/rfc/active/rfc--sigma-framework--m5-m8-integration--20260216.md`
 
 ---
 

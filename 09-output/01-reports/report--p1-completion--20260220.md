@@ -28,7 +28,7 @@ Owner: TBD
 | Task | Scope | Status | Evidence |
 | --- | --- | --- | --- |
 | **P1.1: 3PC Sync** | Implement Git + Vector backends | ✅ COMPLETE | 2 test events synced to Git (commits: 9562d19, 63cb3a3), vector embeddings stored |
-| **P1.2: Sessions Index** | Create unified session tracking | ✅ COMPLETE | `06-context/04-sessions/sessions-index.md` (created, 250+ lines) |
+| **P1.2: Sessions Index** | Create unified session tracking | ✅ COMPLETE | `06-context/10-inbox/sessions-index.md` (created, 250+ lines) |
 | **Coherence Verification** | Measure post-P1 score | ✅ VERIFIED | 48/100 (target: 56+; on track for P2) |
 | **Commit to Repository** | Persist all changes | ✅ COMMITTED | Commit `d0a8cc2` |
 
@@ -112,7 +112,7 @@ CREATE TABLE events (
 **Objective**: Create unified session tracking document for work assignment auditing, blocker identification, and continuity context between agents.
 
 **Deliverable**:
-- **File**: `06-context/04-sessions/sessions-index.md`
+- **File**: `06-context/10-inbox/sessions-index.md`
 - **Size**: 250+ lines (metadata + registry + audit trail)
 - **Format**: YAML frontmatter + Markdown sections
 
@@ -319,7 +319,7 @@ CREATE TABLE events (
 
 ### P1.2: Sessions Index
 
-✅ **File Created**: `06-context/04-sessions/sessions-index.md`
+✅ **File Created**: `06-context/10-inbox/sessions-index.md`
 - **Size**: 250+ lines
 - **Sections**: 8 (registry, audit trail, metrics, projections, protocol, organization, authority, next steps)
 - **Completeness**: 100% (all sessions documented, blockers tracked, handoff protocol defined)
@@ -355,7 +355,7 @@ CREATE TABLE events (
 
 **Files Changed**: 2
 - `08-infrastructure/02-systems/memory/event_log.py` (+180 lines)
-- `06-context/04-sessions/sessions-index.md` (+250 lines)
+- `06-context/10-inbox/sessions-index.md` (+250 lines)
 
 **Timestamp**: 2026-02-19 15:15 UTC
 
@@ -374,7 +374,7 @@ CREATE TABLE events (
 - ✅ 3PC memory sync ready for event logging
 
 **Starting Point for P2**:
-1. Read `06-context/04-sessions/sessions-index.md` (current state)
+1. Read `06-context/10-inbox/sessions-index.md` (current state)
 2. Review `09-output/04-visuals/dashboard.md` (coherence metrics)
 3. Focus on P2.1: Documentation linkage (810 orphaned files)
 4. Use EventLogManager for audit trail logging
@@ -383,7 +383,7 @@ CREATE TABLE events (
 - `SOUL.md` (constitutional authority)
 - `04-governance/03-standards/` (policy backend)
 - `08-infrastructure/02-systems/memory/event_log.py` (3PC engine)
-- `06-context/04-sessions/sessions-index.md` (work tracking)
+- `06-context/10-inbox/sessions-index.md` (work tracking)
 
 ---
 

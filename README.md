@@ -33,7 +33,7 @@ SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的�
 
 - **核心阶段**: **Epoch Alpha** (自持续数字生命体)
 - **最新进展**: 架构奇点已闭合，In-situ Governor 与 Neural Pulsar 全面激活。
-- **详细状态**: 参见 [`06-context/10-releases/epoch-alpha-whitepaper.md`](./06-context/10-releases/epoch-alpha-whitepaper.md)
+- **详细状态**: 参见 [`06-context/90-archives/releases/epoch-alpha-whitepaper.md`](./06-context/90-archives/releases/epoch-alpha-whitepaper.md)
 
 ---
 
@@ -115,7 +115,7 @@ export SHAREDBRAIN_LOGGING_LEVEL=DEBUG
 
 ## 🚀 开源文档体系 (Open Source Doc System)
 
-> Meta-Reference: [RFC-20260217-006](./06-context/01-rfc/active/rfc--open-source-documentation-system--20260217.md)
+> Meta-Reference: [RFC-20260217-006](./06-context/30-areas/rfc/active/rfc--open-source-documentation-system--20260217.md)
 
 SharedBrain 现已支持标准开源风格文档：
 

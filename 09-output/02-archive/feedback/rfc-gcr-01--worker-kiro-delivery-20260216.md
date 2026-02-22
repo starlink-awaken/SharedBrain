@@ -28,12 +28,12 @@ Document(rfc-gcr-01--worker-kiro-delivery-20260216) ⊢ Integrated
 
 | # | 文档 | 位置 | 状态 |
 |:---|:---|:---|:---|
-| 1 | **RFC 正文** | `06-context/01-rfc/active/rfc--governance-comprehensive-remediation--20260216.md` | ✅ 完成 |
-| 2 | **自审报告** | `06-context/01-rfc/active/reviews/governance-comprehensive-remediation/kiro--self-review--20260216.md` | ✅ 完成 |
-| 3 | **审议目录** | `06-context/01-rfc/active/reviews/governance-comprehensive-remediation/README.md` | ✅ 完成 |
-| 4 | **项目总体方案** | `06-context/03-projects/governance-remediation-2026/governance-master-plan.md` | ✅ 完成 |
-| 5 | **执行检查清单** | `06-context/03-projects/governance-remediation-2026/execution-checklist.md` | ✅ 完成 |
-| 6 | **项目 README** | `06-context/03-projects/governance-remediation-2026/README.md` | ✅ 完成 |
+| 1 | **RFC 正文** | `06-context/30-areas/rfc/active/rfc--governance-comprehensive-remediation--20260216.md` | ✅ 完成 |
+| 2 | **自审报告** | `06-context/30-areas/rfc/active/reviews/governance-comprehensive-remediation/kiro--self-review--20260216.md` | ✅ 完成 |
+| 3 | **审议目录** | `06-context/30-areas/rfc/active/reviews/governance-comprehensive-remediation/README.md` | ✅ 完成 |
+| 4 | **项目总体方案** | `06-context/20-projects/governance-remediation-2026/governance-master-plan.md` | ✅ 完成 |
+| 5 | **执行检查清单** | `06-context/20-projects/governance-remediation-2026/execution-checklist.md` | ✅ 完成 |
+| 6 | **项目 README** | `06-context/20-projects/governance-remediation-2026/README.md` | ✅ 完成 |
 
 **总计**: 6 个文档，约 5000+ 行
 

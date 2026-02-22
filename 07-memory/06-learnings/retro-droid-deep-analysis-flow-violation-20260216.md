@@ -158,7 +158,7 @@ Retro droid deep analysis flow violation 20260216 ≝ { ... }
 
 ### 4.3 规则太分散，难以实时调用
 
-- LTP 在 `06-context/01-rfc/active/rfc--layer-thinking-protocol--20260215.md`
+- LTP 在 `06-context/30-areas/rfc/active/rfc--layer-thinking-protocol--20260215.md`
 - 文档标准在 `04-governance/03-standards/document-standard.md`
 - 保护环在 `04-governance/03-standards/system-layering.md`
 - 这些规则分散在多个文件中，执行任务时难以全部记住

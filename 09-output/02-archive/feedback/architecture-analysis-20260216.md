@@ -286,7 +286,7 @@ sharedbrain lpp scan     # LPP 扫描
 ```yaml
 流程: DRAFT → REVIEWING → APPROVED → ACTIVE
 权限: 根据层级自动判断审批权限
-追踪: 06-context/01-rfc/active/ 集中管理
+追踪: 06-context/30-areas/rfc/active/ 集中管理
 ```
 
 **3.3 自动化检查**

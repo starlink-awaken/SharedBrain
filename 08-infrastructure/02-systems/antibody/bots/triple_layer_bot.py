@@ -20,7 +20,7 @@ else:
 
 IGNORE_DIRS = {
     ".git", ".obsidian", ".trash", "node_modules", "__pycache__", ".DS_Store",
-    "06-context/01-rfc/active/reviews", "09-output", ".spec-workflow",
+    "06-context/30-areas/rfc/active/reviews", "09-output", ".spec-workflow",
     ".ruff_cache", ".claude", ".github", ".vscode", ".idea", ".venv", "99-backup"
 }
 

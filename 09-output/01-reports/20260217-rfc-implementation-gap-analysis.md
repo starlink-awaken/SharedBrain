@@ -3,7 +3,7 @@ Type: Report
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Sisyphus'
-Authority: 06-context/01-rfc/active/rfc-protocol.md
+Authority: 06-context/30-areas/rfc/active/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L4
@@ -47,7 +47,7 @@ nav:
       - Constitution: 04-governance/01-constitution/INDEX.md
       - Protocols: 04-governance/02-protocols/INDEX.md
   - RFCs:
-      - Active: 06-context/01-rfc/active/INDEX.md
+      - Active: 06-context/30-areas/rfc/active/INDEX.md
   - Systems:
       - Infrastructure: 08-infrastructure/INDEX.md
       - PAO: 08-infrastructure/02-systems/pao/INDEX.md
@@ -89,15 +89,15 @@ nav:
 
 - Governance (补充):
     - Standards: 04-governance/03-standards/INDEX.md
-    - RFCs (补充): 06-context/01-rfc/active/INDEX.md
+    - RFCs (补充): 06-context/30-areas/rfc/active/INDEX.md
 
 - Actors:
     - Board: 05-actors/01-board/INDEX.md
     - Workers: 05-actors/02-workers/INDEX.md
 
 - Context (补充):
-    - Projects: 06-context/03-projects/INDEX.md
-    - Sessions: 06-context/04-sessions/INDEX.md
+    - Projects: 06-context/20-projects/INDEX.md
+    - Sessions: 06-context/10-inbox/INDEX.md
 
 - Memory:
     - Feedback: 07-memory/01-feedback/INDEX.md
@@ -352,7 +352,7 @@ import os
 import re
 from pathlib import Path
 
-rfc_dir = Path("06-context/01-rfc/active")
+rfc_dir = Path("06-context/30-areas/rfc/active")
 
 # 需要改为 REVIEW 的 RFC
 to_review = [
@@ -482,8 +482,8 @@ def assess_risk(self, intent: ActionIntent, actor_layer: int) -> RiskAssessment:
 ```bash
 # 1. 更新 RFC 状态 (5 分钟)
 sed -i '' 's/Status: APPROVED/Status: REVIEW/g' \
-  06-context/01-rfc/active/rfc--open-source-documentation-system--20260217.md \
-  06-context/01-rfc/active/rfc--architecture-review-remediation-package--20260217.md
+  06-context/30-areas/rfc/active/rfc--open-source-documentation-system--20260217.md \
+  06-context/30-areas/rfc/active/rfc--architecture-review-remediation-package--20260217.md
 
 # 2. 补充 mkdocs.yml 导航 (30 分钟)
 # 参考上述完整导航项

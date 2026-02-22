@@ -84,7 +84,7 @@ SystemDashboard : Monitor
 🟡 P1 HIGH (Operational Degradation)
 ├─ Session indexing missing
 │   └─ Impact: Cannot track active agent work
-│   └─ Remediation: Create 06-context/04-sessions/sessions-index.md
+│   └─ Remediation: Create 06-context/10-inbox/sessions-index.md
 ├─ Worker registry missing
 │   └─ Impact: Cannot audit agent assignments
 │   └─ Remediation: Create 05-actors/02-workers/worker-registry.md

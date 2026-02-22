@@ -212,7 +212,7 @@ print(f"Then: {prediction.trajectory[1] if len(prediction.trajectory) > 1 else '
 
 ## Synapse Protocol v2 Alignment
 
-The `Prediction` dataclass fully implements **Synapse Protocol v2** as defined in `06-context/01-rfc/active/rfc--synapse-v2--20260215.md`:
+The `Prediction` dataclass fully implements **Synapse Protocol v2** as defined in `06-context/30-areas/rfc/active/rfc--synapse-v2--20260215.md`:
 
 | Synapse Component | Implementation | Status |
 |------------------|-----------------|--------|
@@ -261,7 +261,7 @@ All Synapse metrics are captured in the `Prediction` object for observability an
 
 - Implementation: `08-infrastructure/02-systems/pao/intent_predictor.py` (Lines 1-100: Prediction dataclass)
 - Tests: `08-infrastructure/02-systems/pao/test_intent_predictor.py` (34 comprehensive tests)
-- **Synapse Protocol**: `06-context/01-rfc/active/rfc--synapse-v2--20260215.md`
+- **Synapse Protocol**: `06-context/30-areas/rfc/active/rfc--synapse-v2--20260215.md`
 - **Audit Report**: `09-output/01-09-output/01-reports/audit--intent-predictor--20260216.md`
 
 ---

@@ -302,7 +302,7 @@ self.memory.append_event("intent_prediction", {
 - Diagnostics: `08-infrastructure/02-systems/pao/diagnose_intent_predictor.py` (83 lines)
 - Audit Report: `09-output/01-09-output/01-reports/audit--intent-predictor--20260216.md`
 - Migration Guide: `09-output/01-09-output/01-reports/migration-guide--intent-predictor--phase4.md` (NEW)
-- RFC Synapse v2: `06-context/01-rfc/active/packs/RFC_Pack_Genesis_v2/Module_B_Mind/rfc--synapse-v2--20260215.md`
+- RFC Synapse v2: `06-context/30-areas/rfc/active/packs/RFC_Pack_Genesis_v2/Module_B_Mind/rfc--synapse-v2--20260215.md`
 
 ---
 

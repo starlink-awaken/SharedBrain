@@ -48,9 +48,9 @@ MetaMethodologyGapAnalysis ≝ {
 
 | 资源名称 | 位置 | 状态 |
 |---------|------|------|
-| **Meta-Methodology Protocol** | `06-context/01-rfc/active/rfc--meta-methodology-protocol--20260216.md` | ✅ APPROVED |
-| **Decision Authorization Protocol** | `06-context/01-rfc/active/rfc--decision-authorization-protocol--20260216.md` | ✅ APPROVED |
-| **SIGMA Framework** | `06-context/01-rfc/RFC_Pack_SIGMA_v04/` | ✅ 部分完成 |
+| **Meta-Methodology Protocol** | `06-context/30-areas/rfc/active/rfc--meta-methodology-protocol--20260216.md` | ✅ APPROVED |
+| **Decision Authorization Protocol** | `06-context/30-areas/rfc/active/rfc--decision-authorization-protocol--20260216.md` | ✅ APPROVED |
+| **SIGMA Framework** | `06-context/30-areas/rfc/RFC_Pack_SIGMA_v04/` | ✅ 部分完成 |
 
 ### 2.2 标准层资源
 

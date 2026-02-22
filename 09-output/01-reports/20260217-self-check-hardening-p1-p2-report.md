@@ -3,7 +3,7 @@ Type: Report
 Status: ARCHIVED
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: 06-context/01-rfc/active/rfc-self-check-hardening-p1-p2-20260217.md
+Authority: 06-context/30-areas/rfc/active/rfc-self-check-hardening-p1-p2-20260217.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L4
@@ -23,16 +23,16 @@ Constraint: REQUIRED
 1. `10-support/01-scripts/hygiene-check.py`
 2. `10-support/01-scripts/link-check.py`
 3. active 层断链修复：
-   - `06-context/01-rfc/active/rfc-ten-pillar-placement-20260215.md`
-   - `06-context/01-rfc/active/rfc-ten-pillar-antigravity-review-20260215.md`
-   - `06-context/01-rfc/active/rfc-protocol.md`
-   - `06-context/01-rfc/active/reviews/layer-promotion/antigravity-review-20260215.md`
-   - `06-context/01-rfc/active/reviews/layer-promotion/antigravity-review-v2-20260215.md`
-   - `06-context/01-rfc/active/packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md`
-   - `06-context/01-rfc/active/packs/RFC_Pack_Genesis_v2/Module_B_Mind/rfc-synapse-v2-20260215.md`
+   - `06-context/30-areas/rfc/active/rfc-ten-pillar-placement-20260215.md`
+   - `06-context/30-areas/rfc/active/rfc-ten-pillar-antigravity-review-20260215.md`
+   - `06-context/30-areas/rfc/active/rfc-protocol.md`
+   - `06-context/30-areas/rfc/active/reviews/layer-promotion/antigravity-review-20260215.md`
+   - `06-context/30-areas/rfc/active/reviews/layer-promotion/antigravity-review-v2-20260215.md`
+   - `06-context/30-areas/rfc/active/packs/RFC_Pack_Genesis_v2/Module_C_Immune/rfc-layer-promotion-20260215.md`
+   - `06-context/30-areas/rfc/active/packs/RFC_Pack_Genesis_v2/Module_B_Mind/rfc-synapse-v2-20260215.md`
 4. 状态引号标准化：
-   - `06-context/01-rfc/active/rfc-audit-framework-20260216.md`
-   - `06-context/01-rfc/active/rfc-review-process-upgrade-20260216.md`
+   - `06-context/30-areas/rfc/active/rfc-audit-framework-20260216.md`
+   - `06-context/30-areas/rfc/active/rfc-review-process-upgrade-20260216.md`
    - `09-output/01-09-output/01-reports/20260216-egmp-meta-mechanisms-panorama.md`
    - `09-output/01-09-output/01-reports/20260216-egmp-suite-architecture.md`
 

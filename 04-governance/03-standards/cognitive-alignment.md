@@ -57,5 +57,5 @@ CAP ⊣ EGMP
 CAP 属于 Evidence + Authority 轴（上游语义对齐）。
 ## 元机制族引用
 
-- 元机制族引用：`06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
 

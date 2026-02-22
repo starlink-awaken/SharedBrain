@@ -31,7 +31,7 @@ Layer: L2 (Governance)
 1.  **SSOT (Single Source of Truth)**: 根目录的 `AGENTS.md` 是全系统资产的唯一真相来源。各支柱目录下的 `AGENTS.md` 和 `INDEX.md` 除非具备特定子系统索引功能，否则应予清理。
 2.  **Kebab-case**: 所有文件名必须全小写，使用中划线 `-` 分隔。严禁使用下划线 `_` 或空格。
 3.  **Semantic Placement**: 文件必须根据其语义属性存放在正确的支柱中。
-    -   **RFCs**: `06-context/01-rfc/`
+    -   **RFCs**: `06-context/30-areas/rfc/`
     -   **Protocols**: `04-governance/02-protocols/`
     -   **Standards**: `04-governance/03-standards/`
     -   **Knowledge**: `07-memory/05-knowledge/`
@@ -54,7 +54,7 @@ Layer: L2 (Governance)
 -   清理 `AGENTS.md` 和 `INDEX.md`。
 
 ### 04-governance (治理层)
--   将 `03-protocols/` 中所有以 `rfc-` 开头的文件迁移至 `06-context/01-rfc/active/`。
+-   将 `03-protocols/` 中所有以 `rfc-` 开头的文件迁移至 `06-context/30-areas/rfc/active/`。
 -   重命名 `protocol-a.md`, `protocol-b.md` 等为描述性名称。
 -   统一 `c-hive.md` 和 `c--hive.md`。
 

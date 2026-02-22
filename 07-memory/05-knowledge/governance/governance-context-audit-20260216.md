@@ -87,13 +87,13 @@ Governance context audit 20260216 ≝ { ... }
 
 | 问题 | 级别 | 证据 | 影响 |
 |:---|:---|:---|:---|
-| **缺少 RFC Matrix** | 🔴 HIGH | `06-context/01-rfc/` 无 README 汇总全部 RFC | 无法进行全局追踪，新人入职无法快速理解历史 |
+| **缺少 RFC Matrix** | 🔴 HIGH | `06-context/30-areas/rfc/` 无 README 汇总全部 RFC | 无法进行全局追踪，新人入职无法快速理解历史 |
 | **缺少实现检查清单** | 🔴 HIGH | SIGMA_v04 P6-P8 阶段无具体 TODO | P6 决策请求文件存在但无执行项清单 |
 | **缺少关键路径图** | 🟠 MEDIUM | 多个 RFC 相互依赖但无依赖关系文档 | 难以判断优先级，可能导致资源冲突 |
 | **缺少变更影响分析** | 🟠 MEDIUM | RFC 通过后无"影响范围"分析 | 实施时发现隐藏依赖，导致延期 |
 
 **建议**:
-1. 创建 `06-context/01-rfc/RFC-MATRIX.md` 汇总全部 RFC 的生命周期
+1. 创建 `06-context/30-areas/rfc/RFC-MATRIX.md` 汇总全部 RFC 的生命周期
 2. 在 SIGMA_v04/P6 阶段添加"实现检查清单 (Implementation Checklist)"
 3. 为 EGMP 包创建"依赖树 (Dependency Tree)" 和"推进计划 (Roadmap)"
 
@@ -327,8 +327,8 @@ Protocol H (Heartbeat):
 
 | # | 缺口 | 位置 | 影响 | 优先级 |
 |:---|:---|:---|:---|:---|
-| 1 | **RFC Matrix 缺失** | `06-context/01-rfc/` | 无法全局追踪 RFC 进度 | P0 |
-| 2 | **EGMP 包实现计划缺失** | `06-context/01-rfc/sealed/` | 2 个 DRAFT RFC 卡在 P2-P3 | P0 |
+| 1 | **RFC Matrix 缺失** | `06-context/30-areas/rfc/` | 无法全局追踪 RFC 进度 | P0 |
+| 2 | **EGMP 包实现计划缺失** | `06-context/30-areas/rfc/sealed/` | 2 个 DRAFT RFC 卡在 P2-P3 | P0 |
 | 3 | **LayerMap 执行协议缺失** | `04-governance/02-protocols/` | Governor 无法自动执行权限映射 | P0 |
 | 4 | **记忆→知识→输出 生命周期混乱** | `07-memory/` vs `09-output/` | 产出组织混乱，难以复用 | P0 |
 | 5 | **协议分类混乱** | `02-standards/` vs `03-protocols/` | 4 个应是 Protocol 的文件在 Standards | P1 |
@@ -339,7 +339,7 @@ Protocol H (Heartbeat):
 |:---|:---|:---|:---|:---|
 | 6 | **c-hive 双份文件** | `03-protocols/` | 维护成本高，易不同步 | P1 |
 | 7 | **Protocol D/H 权限 600** | `03-protocols/` | 隐藏的公开文档，应 644 | P1 |
-| 8 | **RFC_Active 无元数据** | `06-context/RFC_Active/` | 2 个 RFC 无法追踪状态 | P1 |
+| 8 | **RFC_Active 无元数据** | `06-context/20-projects/rfc_active/` | 2 个 RFC 无法追踪状态 | P1 |
 | 9 | **知识库命名规范混乱** | `07-memory/05-knowledge/` | 难以搜索和维护 | P2 |
 | 10 | **缺乏反馈层更新** | `07-memory/01-feedback/` | 任务追踪不完整 | P2 |
 
@@ -349,7 +349,7 @@ Protocol H (Heartbeat):
 |:---|:---|:---|:---|:---|
 | 11 | **Log/ 和 Trials/ 未规范** | `07-memory/` | 目录结构文档不完整 | P3 |
 | 12 | **知识标签体系缺失** | `07-memory/05-knowledge/` | 难以分类和查询 | P3 |
-| 13 | **RFC 依赖树缺失** | `06-context/01-rfc/` | 难以判断优先级 | P3 |
+| 13 | **RFC 依赖树缺失** | `06-context/30-areas/rfc/` | 难以判断优先级 | P3 |
 
 ---
 
@@ -359,7 +359,7 @@ Protocol H (Heartbeat):
 
 **任务 1: 创建 RFC Matrix 看板**
 ```
-文件: 06-context/01-rfc/RFC-MATRIX.md
+文件: 06-context/30-areas/rfc/RFC-MATRIX.md
 内容:
   - 全部 RFC 列表 (Active/Draft/Archive)
   - 生命周期阶段矩阵 (P1-P8)

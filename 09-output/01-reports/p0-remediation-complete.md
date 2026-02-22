@@ -162,7 +162,7 @@ Expected Improvement: Coherence +5% (to 46%)
 Timeline: This week
 ```
 
-**Deliverable**: `06-context/04-sessions/sessions-index.md`
+**Deliverable**: `06-context/10-inbox/sessions-index.md`
 - Track active agent sessions
 - Audit assignments
 - Monitor blockers

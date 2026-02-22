@@ -13,7 +13,7 @@ Depends-On:
   - 03-vision/phase3-symbiosis-blueprint.md
 ---
 
-> Meta-Mechanism Reference: 06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
 
 ## 0. Formal Abstract ≝
 

@@ -33,11 +33,11 @@ Status: ⚠️ UNSTABLE
 - ... and 8 more
 
 ### R2: Triple-Layer Loading (8 files)
-- `06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md`
-- `06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--audit-log-integrity--20260216.md`
-- `06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--freeze-sensitive-linkage--20260216.md`
-- `06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--deletion-approval--20260216.md`
-- `06-context/01-rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--access-control--20260216.md`
+- `06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md`
+- `06-context/30-areas/rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--audit-log-integrity--20260216.md`
+- `06-context/30-areas/rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--freeze-sensitive-linkage--20260216.md`
+- `06-context/30-areas/rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--deletion-approval--20260216.md`
+- `06-context/30-areas/rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--access-control--20260216.md`
 - ... and 3 more
 
 ### R3: Hierarchy Check (22 files)

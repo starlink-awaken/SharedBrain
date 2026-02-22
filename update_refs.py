@@ -1,39 +1,42 @@
 import os
+import re
 
-renames = [
-    ("06-context/10-releases", "06-context/10-releases"),
-    ("06-context/09-weekly", "06-context/09-weekly"),
-    ("06-context/08-automation", "06-context/08-automation"),
-    ("06-context/07-ingestion", "06-context/07-ingestion"),
-    ("06-context/06-capability-map", "06-context/06-capability-map"),
-    ("06-context/05-plans", "06-context/05-plans"),
-    ("10-support/06-templates", "10-support/06-templates"),
-    ("09-output/01-reports", "09-output/01-reports"),
-]
-
-def update_references():
-    for root, dirs, files in os.walk("."):
-        if ".git" in root or "node_modules" in root or "__pycache__" in root:
+def update_references(root_dir="."):
+    mapping = {
+        "06-context/20-projects": "06-context/20-projects",
+        "06-context/20-projects": "06-context/20-projects",
+        "06-context/10-inbox": "06-context/10-inbox",
+        "06-context/10-inbox": "06-context/10-inbox",
+        "06-context/30-areas/rfc": "06-context/30-areas/rfc",
+        "06-context/20-projects/todos": "06-context/20-projects/todos",
+        "06-context/30-areas/capabilities": "06-context/30-areas/capabilities",
+        "06-context/30-areas/automation": "06-context/30-areas/automation",
+        "06-context/90-archives/weekly": "06-context/90-archives/weekly",
+        "06-context/90-archives/releases": "06-context/90-archives/releases",
+        "06-context/20-projects/rfc_active": "06-context/20-projects/rfc_active"
+    }
+    
+    for dirpath, dirnames, filenames in os.walk(root_dir):
+        if ".git" in dirpath or ".venv" in dirpath or "__pycache__" in dirpath:
             continue
-        for file in files:
-            if file.endswith((".py", ".pyc", ".db", ".bak", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg", ".woff", ".woff2", ".ttf", ".eot")):
-                if not file.endswith(".py"):
-                    continue
             
-            filepath = os.path.join(root, file)
-            try:
-                with open(filepath, "r", encoding="utf-8") as f:
-                    content = f.read()
-                
-                new_content = content
-                for old, new in renames:
-                    new_content = new_content.replace(old, new)
-                
-                if new_content != content:
-                    with open(filepath, "w", encoding="utf-8") as f:
-                        f.write(new_content)
-                    print(f"Updated references in {filepath}")
-            except Exception as e:
-                pass
+        for filename in filenames:
+            if filename.endswith((".md", ".py", ".yaml", ".json", ".txt")):
+                path = os.path.join(dirpath, filename)
+                try:
+                    with open(path, "r", encoding="utf-8") as f:
+                        content = f.read()
+                    
+                    new_content = content
+                    for old, new in mapping.items():
+                        new_content = new_content.replace(old, new)
+                    
+                    if new_content != content:
+                        with open(path, "w", encoding="utf-8") as f:
+                            f.write(new_content)
+                        print(f"Updated references in {path}")
+                except Exception as e:
+                    print(f"Error processing {path}: {e}")
 
-update_references()
+if __name__ == "__main__":
+    update_references()

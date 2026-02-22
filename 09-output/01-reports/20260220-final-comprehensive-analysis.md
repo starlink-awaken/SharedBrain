@@ -56,7 +56,7 @@ Layer: L4
 
 **风险:**
 - 跨层依赖复杂
-- 06-context/01-rfc 与 04-governance 职责重叠
+- 06-context/30-areas/rfc 与 04-governance 职责重叠
 
 ### 2.2 METAX 认知引擎评分: 78/100
 

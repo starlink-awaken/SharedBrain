@@ -183,8 +183,8 @@ REQUIRED_KEYS = {
 }
 
 META_MECHANISM_REFERENCES: List[str] = [
-    "06-context/01-rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
-    "06-context/01-rfc/active/pack--egmp-meta-mechanisms--20260216/README.md",
+    "06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
+    "06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md",
 ]
 
 

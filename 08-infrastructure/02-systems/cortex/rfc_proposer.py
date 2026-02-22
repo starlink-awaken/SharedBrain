@@ -12,7 +12,7 @@ from typing import Dict, Any, List
 class RFCProposer:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.proposal_dir = self.root_dir / "06-context/01-rfc/active/proposals"
+        self.proposal_dir = self.root_dir / "06-context/30-areas/rfc/active/proposals"
 
     def propose_from_optimization(self, proposal_data: Dict[str, Any]):
         """Translates an Optimizer proposal into a formal RFC document."""

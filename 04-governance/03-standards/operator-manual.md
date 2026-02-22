@@ -62,7 +62,7 @@ ARCHIVED (Historical reference)
 
 ```bash
 # Read RFC file
-cat 06-context/01-rfc/review/RFC-20260219-001.md
+cat 06-context/30-areas/rfc/review/RFC-20260219-001.md
 
 # Key sections to review:
 # 1. Title & Summary (1 paragraph max)
@@ -154,7 +154,7 @@ Review against **Governance Validation Framework**:
 ./brain create-rfc --title "Implement feature X"
 
 # 2. Edit the file
-# 06-context/01-rfc/draft/RFC-20260219-001.md
+# 06-context/30-areas/rfc/draft/RFC-20260219-001.md
 # (Fill in all required sections)
 
 # 3. Self-check against framework
@@ -318,7 +318,7 @@ Feature X has been approved by the governance board.
 **Expected Completion**: 2026-03-15
 **Lead**: @Prime
 
-Questions? See RFC-001 in 06-context/01-rfc/active/
+Questions? See RFC-001 in 06-context/30-areas/rfc/active/
 EOF
 
 # 2. Publish (requires ADMIN or BOARD)
@@ -363,7 +363,7 @@ When an agent completes a task:
 ./brain 提问 "RFC-001 完成了吗？"
 
 # 2. Review deliverables
-ls -la 06-context/01-rfc/active/RFC-20260219-001-implementation/
+ls -la 06-context/30-areas/rfc/active/RFC-20260219-001-implementation/
 
 # 3. Verify against success criteria
 # (Check RFC § Success Criteria)

@@ -153,7 +153,7 @@ Task_001.md               # 下划线
 
 | 协议                                                | 用途          | 触发条件        | 复杂度 | 耗时  |
 | :-------------------------------------------------- | :------------ | :-------------- | :----: | :---: |
-| **[RFC](../06-context/01-rfc/active/rfc-protocol.md)** | 重大变更提案  | 跨层修改/新功能 |   高   | 2-7天 |
+| **[RFC](../06-context/30-areas/rfc/active/rfc-protocol.md)** | 重大变更提案  | 跨层修改/新功能 |   高   | 2-7天 |
 | **[LPP](./02-protocols/lpp-protocol.md)**           | 层级晋升      | 文档成熟度提升  |   中   | 1-3天 |
 | **[LTP](./02-protocols/ltp-protocol.md)**           | 层级类型变更  | 跨层级引用检查  |   中   |  1天  |
 | **[创建协议](./02-protocols/creation-protocol.md)** | 新建文件/目录 | 任何新增资产    |   低   | 即时  |
@@ -189,7 +189,7 @@ Task_001.md               # 下划线
 
 ### 2.3 RFC 流程
 
-**完整RFC流程**: [`06-context/01-rfc/active/rfc-protocol.md`](../06-context/01-rfc/active/rfc-protocol.md)
+**完整RFC流程**: [`06-context/30-areas/rfc/active/rfc-protocol.md`](../06-context/30-areas/rfc/active/rfc-protocol.md)
 
 #### 快速指南
 
@@ -200,7 +200,7 @@ Task_001.md               # 下划线
 rfc--<简短描述>--YYYYMMDD.md
 
 # 位置
-06-context/01-rfc/active/
+06-context/30-areas/rfc/active/
 ```
 
 **步骤 2: RFC模板**
@@ -252,7 +252,7 @@ Created: "YYYY-MM-DD"
 
 **发起人**: @Worker-Name  
 **日期**: YYYY-MM-DD  
-**链接**: `../../06-context/01-rfc/active/rfc--slug--YYYYMMDD.md`（模板示例）  
+**链接**: `../../06-context/30-areas/rfc/active/rfc--slug--YYYYMMDD.md`（模板示例）  
 **状态**: 🟡 REVIEWING
 
 请 Board 审查。
@@ -460,11 +460,11 @@ grep -r "文件名" . --include="*.md"
 - [ ] 影响分析清晰
 - [ ] 实施计划可行
 - [ ] 文件命名正确 (`rfc--slug--YYYYMMDD.md`)
-- [ ] 放置在 `06-context/01-rfc/active/`
+- [ ] 放置在 `06-context/30-areas/rfc/active/`
 - [ ] 在 Bulletin.md 发布通知
 - [ ] 等待审批
 
-**模板**: [`06-context/01-rfc/active/rfc-protocol.md`](../06-context/01-rfc/active/rfc-protocol.md) §4
+**模板**: [`06-context/30-areas/rfc/active/rfc-protocol.md`](../06-context/30-areas/rfc/active/rfc-protocol.md) §4
 
 ### 5.4 完成任务反馈
 
@@ -617,7 +617,7 @@ black 10-support/01-scripts/
 
 | 协议         | 位置                                                                       | 说明         |
 | :----------- | :------------------------------------------------------------------------- | :----------- |
-| **RFC**      | [`06-context/01-rfc/active/rfc-protocol.md`](../06-context/01-rfc/active/rfc-protocol.md) | 变更提案流程 |
+| **RFC**      | [`06-context/30-areas/rfc/active/rfc-protocol.md`](../06-context/30-areas/rfc/active/rfc-protocol.md) | 变更提案流程 |
 | **LPP**      | [`02-protocols/lpp-protocol.md`](./02-protocols/lpp-protocol.md)           | 层级晋升协议 |
 | **C-Hive**   | [`02-protocols/hive-protocol.md`](./02-protocols/hive-protocol.md)         | 通信协议     |
 | **创建协议** | [`02-protocols/creation-protocol.md`](./02-protocols/creation-protocol.md) | 新建资产流程 |
@@ -661,7 +661,7 @@ black 10-support/01-scripts/
 文件类型?
 ├─ 任务反馈 → 07-memory/01-feedback/
 ├─ 知识沉淀 → 07-memory/05-knowledge/
-├─ RFC → 06-context/01-rfc/active/
+├─ RFC → 06-context/30-areas/rfc/active/
 ├─ 报告 → 09-output/01-09-output/01-reports/
 ├─ 工具脚本 → 10-support/01-scripts/
 ├─ 测试文件 → tests/
