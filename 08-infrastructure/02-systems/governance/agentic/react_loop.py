@@ -6,10 +6,16 @@ ReAct Loop Controller — Skeleton Implementation
 完整执行逻辑将在后续任务中填充。
 
 Phase 1: 定义 ExecutionStatus 枚举和 ReActLoop 类骨架。
+Phase 3: 实现 _act 方法的工具调用执行逻辑。
 """
 
+from __future__ import annotations
+
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
+if TYPE_CHECKING:
+    from .tools import ToolRegistry
 
 
 class ExecutionStatus(Enum):
@@ -56,6 +62,7 @@ class ReActLoop:
         max_iterations:       最大迭代次数
         timeout:              执行超时时间（秒）
         confidence_threshold: 置信度阈值，达到即认为任务完成
+        tool_registry:        工具注册中心（用于工具调用）
         status:               当前执行状态
         current_iteration:    当前迭代轮次
         history:              各阶段执行历史记录
@@ -66,6 +73,7 @@ class ReActLoop:
         max_iterations: int = 10,
         timeout: float = 300.0,
         confidence_threshold: float = 0.8,
+        tool_registry: Optional[ToolRegistry] = None,
     ) -> None:
         """
         初始化 ReAct 循环控制器。
@@ -74,6 +82,7 @@ class ReActLoop:
             max_iterations:       最大迭代次数，防止无限循环。默认 10。
             timeout:              超时时间（秒），超过后强制终止。默认 300.0。
             confidence_threshold: 置信度阈值 [0.0, 1.0]，达到即视为成功完成。默认 0.8。
+            tool_registry:        工具注册中心，用于 _act 阶段执行工具调用。
 
         Raises:
             ValueError: 参数不在合法范围内时抛出。
@@ -88,6 +97,7 @@ class ReActLoop:
         self.max_iterations: int = max_iterations
         self.timeout: float = timeout
         self.confidence_threshold: float = confidence_threshold
+        self.tool_registry: Optional[ToolRegistry] = tool_registry
 
         self.status: ExecutionStatus = ExecutionStatus.PENDING
         self.current_iteration: int = 0
@@ -129,13 +139,72 @@ class ReActLoop:
         调用工具、修改状态或执行外部操作。
         在有治理拦截器时，行动前需通过权限检查。
 
+        Phase 3 实现：检查 plan 中的 tool_call 并通过 tool_registry 执行。
+
         Args:
             plan: 推理阶段产生的行动计划。
 
         Returns:
             行动结果字典，包含操作类型、执行结果和成功标志。
         """
-        raise NotImplementedError("_act() will be implemented in Task 2")
+        tool_call = plan.get("tool_call")
+
+        if not tool_call:
+            # No tool to execute, return empty success
+            return {
+                "action_type": "none",
+                "success": True,
+                "result": None,
+                "message": "No tool_call in plan, skipping action.",
+            }
+
+        if not self.tool_registry:
+            return {
+                "action_type": "tool_call",
+                "success": False,
+                "error": "ToolRegistry not configured. Cannot execute tool_call.",
+                "tool_call": tool_call,
+            }
+
+        tool_name = tool_call.get("tool")
+        tool_args = tool_call.get("args", {})
+
+        if not tool_name:
+            return {
+                "action_type": "tool_call",
+                "success": False,
+                "error": "tool_call must contain 'tool' key specifying tool name.",
+                "tool_call": tool_call,
+            }
+
+        tool = self.tool_registry.get_tool(tool_name)
+        if not tool:
+            return {
+                "action_type": "tool_call",
+                "success": False,
+                "error": f"Tool '{tool_name}' not found in registry.",
+                "available_tools": self.tool_registry.list_tools(),
+            }
+
+        try:
+            result = await tool.execute(**tool_args)
+            return {
+                "action_type": "tool_call",
+                "success": result.get("success", False),
+                "result": result.get("result"),
+                "error": result.get("error"),
+                "metadata": result.get("metadata"),
+                "tool_name": tool_name,
+                "tool_args": tool_args,
+            }
+        except Exception as e:
+            return {
+                "action_type": "tool_call",
+                "success": False,
+                "error": f"Tool execution error: {e}",
+                "tool_name": tool_name,
+                "tool_args": tool_args,
+            }
 
     async def _observe(self, action_result: Dict[str, Any]) -> Dict[str, Any]:
         """
