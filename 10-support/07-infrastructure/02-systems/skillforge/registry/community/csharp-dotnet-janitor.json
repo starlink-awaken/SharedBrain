@@ -1,0 +1,11 @@
+{
+  "id": "csharp-dotnet-janitor",
+  "name": "csharp-dotnet-janitor",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/programming-languages/csharp-dotnet-janitor.md",
+    "provides_capability": "external-skill"
+  }
+}

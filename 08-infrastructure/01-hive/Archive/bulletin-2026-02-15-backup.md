@@ -133,7 +133,7 @@ python 10-support/01-scripts/hive.py rfc check --active
 ### 更新内容
 
 - Inbox 最小结构恢复：`08-infrastructure/01-hive/Inbox/worker--antigravity.md`
-- 标准文件恢复到权威路径：`04-governance/02-standards/` (memory-management/meta-dictionary/protocol-t/retrospective/system-layering)
+- 标准文件恢复到权威路径：`04-governance/03-standards/` (memory-management/meta-dictionary/protocol-t/retrospective/system-layering)
 - Bulletin 路径统一为 `08-infrastructure/01-hive/Bulletin.md`，相关引用已修正
 - DocumentStandard 清理重复 frontmatter
 - 路径策略写入 `08-infrastructure/INDEX.md`（Standards/Protocols 权威路径）

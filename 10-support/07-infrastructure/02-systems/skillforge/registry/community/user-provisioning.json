@@ -1,0 +1,11 @@
+{
+  "id": "user-provisioning",
+  "name": "user-provisioning",
+  "version": "1.0.0",
+  "description": "User Provisioning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-sso-integration/references/user-provisioning.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "fondo-performance-tuning",
+  "name": "fondo-performance-tuning",
+  "version": "1.0.0",
+  "description": "fondo-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fondo/fondo-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

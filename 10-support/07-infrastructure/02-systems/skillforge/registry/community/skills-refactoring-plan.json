@@ -1,0 +1,11 @@
+{
+  "id": "skills_refactoring_plan",
+  "name": "SKILLS_REFACTORING_PLAN",
+  "version": "1.0.0",
+  "description": "Claude Skills Systematic Refactoring Plan",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/documentation/implementation/SKILLS_REFACTORING_PLAN.md",
+    "provides_capability": "external-skill"
+  }
+}

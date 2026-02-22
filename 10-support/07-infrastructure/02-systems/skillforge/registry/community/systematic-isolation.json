@@ -1,0 +1,11 @@
+{
+  "id": "systematic-isolation",
+  "name": "systematic-isolation",
+  "version": "1.0.0",
+  "description": "Systematic Isolation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/supabase-pack/skills/supabase-advanced-troubleshooting/references/systematic-isolation.md",
+    "provides_capability": "external-skill"
+  }
+}

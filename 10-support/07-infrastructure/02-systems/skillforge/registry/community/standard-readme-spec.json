@@ -1,0 +1,11 @@
+{
+  "id": "standard-readme-spec",
+  "name": "standard-readme-spec",
+  "version": "1.0.0",
+  "description": "Standard README Specification",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/productivity/crafting-effective-readmes/references/standard-readme-spec.md",
+    "provides_capability": "external-skill"
+  }
+}

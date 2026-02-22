@@ -1,0 +1,11 @@
+{
+  "id": "d3-patterns",
+  "name": "d3-patterns",
+  "version": "1.0.0",
+  "description": "D3.js Visualisation Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/claude-d3js-skill/references/d3-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

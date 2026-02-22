@@ -1,0 +1,11 @@
+{
+  "id": "anthropic-prod-checklist",
+  "name": "anthropic-prod-checklist",
+  "version": "1.0.0",
+  "description": "anthropic-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/anthropic/anthropic-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

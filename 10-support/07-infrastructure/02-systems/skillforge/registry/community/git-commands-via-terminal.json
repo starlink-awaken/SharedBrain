@@ -1,0 +1,11 @@
+{
+  "id": "git-commands-via-terminal",
+  "name": "git-commands-via-terminal",
+  "version": "1.0.0",
+  "description": "Git Commands Via Terminal",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-git-integration/references/git-commands-via-terminal.md",
+    "provides_capability": "external-skill"
+  }
+}

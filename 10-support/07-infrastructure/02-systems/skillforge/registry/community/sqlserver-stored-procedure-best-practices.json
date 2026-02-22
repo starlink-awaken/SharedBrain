@@ -1,0 +1,11 @@
+{
+  "id": "sqlserver_stored_procedure_best_practices",
+  "name": "sqlserver_stored_procedure_best_practices",
+  "version": "1.0.0",
+  "description": "SQL Server Stored Procedure Best Practices",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/database/stored-procedure-generator/skills/generating-stored-procedures/references/sqlserver_stored_procedure_best_practices.md",
+    "provides_capability": "external-skill"
+  }
+}

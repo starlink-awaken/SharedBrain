@@ -1,0 +1,11 @@
+{
+  "id": "planning-impl-plan",
+  "name": "planning-impl-plan",
+  "version": "1.0.0",
+  "description": "planning:impl-plan",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/workflow/planning-impl-plan.md",
+    "provides_capability": "external-skill"
+  }
+}

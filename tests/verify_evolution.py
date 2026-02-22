@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/core"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/cortex"))
-sys.path.append(str(ROOT_DIR / "04-governance/04-hive-org"))
+sys.path.append(str(ROOT_DIR / "04-governance/06-hive-org"))
 
 from system_loader import SystemLoader
 from consensus_engine import ConsensusEngine

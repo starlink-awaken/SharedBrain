@@ -1,0 +1,11 @@
+{
+  "id": "pre-migration-assessment",
+  "name": "pre-migration-assessment",
+  "version": "1.0.0",
+  "description": "Pre-Migration Assessment",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/supabase-pack/skills/supabase-migration-deep-dive/references/pre-migration-assessment.md",
+    "provides_capability": "external-skill"
+  }
+}

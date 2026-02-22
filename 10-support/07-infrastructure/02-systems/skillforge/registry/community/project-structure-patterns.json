@@ -1,0 +1,11 @@
+{
+  "id": "project-structure-patterns",
+  "name": "project-structure-patterns",
+  "version": "1.0.0",
+  "description": "Project Structure Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-reference-architecture/references/project-structure-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

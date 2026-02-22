@@ -1,0 +1,11 @@
+{
+  "id": "how_to_use",
+  "name": "HOW_TO_USE",
+  "version": "1.0.0",
+  "description": "How to Use the TDD Guide Skill",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/tdd-guide/HOW_TO_USE.md",
+    "provides_capability": "external-skill"
+  }
+}

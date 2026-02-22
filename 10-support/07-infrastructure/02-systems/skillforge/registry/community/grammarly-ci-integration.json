@@ -1,0 +1,11 @@
+{
+  "id": "grammarly-ci-integration",
+  "name": "grammarly-ci-integration",
+  "version": "1.0.0",
+  "description": "grammarly-ci-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/grammarly/grammarly-ci-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

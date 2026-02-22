@@ -1,0 +1,11 @@
+{
+  "id": "openrouter_integration",
+  "name": "OPENROUTER_INTEGRATION",
+  "version": "1.0.0",
+  "description": "OpenRouter Integration for MarkItDown",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/markitdown/OPENROUTER_INTEGRATION.md",
+    "provides_capability": "external-skill"
+  }
+}

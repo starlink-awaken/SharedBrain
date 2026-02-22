@@ -1,0 +1,11 @@
+{
+  "id": "geepers_orchestrator_product",
+  "name": "geepers_orchestrator_product",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/geepers-agents/product/geepers_orchestrator_product.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "sentry-release-management",
+  "name": "sentry-release-management",
+  "version": "1.0.0",
+  "description": "sentry-release-management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/sentry/sentry-release-management.md",
+    "provides_capability": "external-skill"
+  }
+}

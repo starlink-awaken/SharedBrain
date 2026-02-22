@@ -1,0 +1,11 @@
+{
+  "id": "quickstart.zh-cn",
+  "name": "QUICKSTART.zh-CN",
+  "version": "1.0.0",
+  "description": "\u5feb\u901f\u5165\u95e8\u6307\u5357",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/QUICKSTART.zh-CN.md",
+    "provides_capability": "external-skill"
+  }
+}

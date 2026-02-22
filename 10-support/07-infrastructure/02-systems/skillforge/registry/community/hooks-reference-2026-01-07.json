@@ -1,0 +1,11 @@
+{
+  "id": "hooks-reference-2026-01-07",
+  "name": "hooks-reference-2026-01-07",
+  "version": "1.0.0",
+  "description": "Get started with Claude Code hooks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/context/hooks-reference-2026-01-07.md",
+    "provides_capability": "external-skill"
+  }
+}

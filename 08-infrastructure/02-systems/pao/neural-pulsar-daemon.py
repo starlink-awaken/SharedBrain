@@ -74,7 +74,7 @@ class NeuralPulsarDaemon:
 
         self.event_db_path = self._resolve_path("07-memory/02-state/event_log.db")
         self.health_manager.db_path = self.event_db_path
-        self.health_manager.archive_dir = self._resolve_path("07-memory/05-archive")
+        self.health_manager.archive_dir = self._resolve_path("07-memory/12-archive")
         os.makedirs(self.health_manager.archive_dir, exist_ok=True)
 
         # Handle InterruptManager instantiation
@@ -419,7 +419,7 @@ class NeuralPulsarDaemon:
                     latest_intent_id = ev.get("id", "unknown")
                     break
             
-            snapshot_dir = Path(self._resolve_path("07-memory/03-dialectic"))
+            snapshot_dir = Path(self._resolve_path("07-memory/08-dialectic"))
             snapshot_dir.mkdir(parents=True, exist_ok=True)
             target = snapshot_dir / f"mind-snapshot-auto-{latest_intent_id[:8]}.json"
             

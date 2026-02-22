@@ -1,0 +1,11 @@
+{
+  "id": "first-contact",
+  "name": "first-contact",
+  "version": "1.0.0",
+  "description": "First Contact",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/gastown/skills/gastown/references/first-contact.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "apify-common-errors",
+  "name": "apify-common-errors",
+  "version": "1.0.0",
+  "description": "apify-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/apify/apify-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

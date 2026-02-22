@@ -1,0 +1,11 @@
+{
+  "id": "default-changelog",
+  "name": "default-changelog",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/automation/mattyp-changelog/skills/changelog-orchestrator/assets/default-changelog.md",
+    "provides_capability": "external-skill"
+  }
+}

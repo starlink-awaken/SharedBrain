@@ -1,0 +1,11 @@
+{
+  "id": "historical-context-reviewer",
+  "name": "historical-context-reviewer",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/plugins/code-review/agents/historical-context-reviewer.md",
+    "provides_capability": "external-skill"
+  }
+}

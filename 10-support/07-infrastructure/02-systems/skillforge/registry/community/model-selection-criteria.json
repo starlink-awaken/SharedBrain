@@ -1,0 +1,11 @@
+{
+  "id": "model-selection-criteria",
+  "name": "model-selection-criteria",
+  "version": "1.0.0",
+  "description": "Model Selection Criteria",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-model-catalog/references/model-selection-criteria.md",
+    "provides_capability": "external-skill"
+  }
+}

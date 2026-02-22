@@ -1,0 +1,11 @@
+{
+  "id": "scaling-considerations",
+  "name": "scaling-considerations",
+  "version": "1.0.0",
+  "description": "Scaling Considerations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-prod-checklist/references/scaling-considerations.md",
+    "provides_capability": "external-skill"
+  }
+}

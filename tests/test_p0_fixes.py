@@ -109,7 +109,7 @@ class TestP0Fixes:
     def test_p0_3_sharedbrain_interface_updated(self):
         """P0-3: Verify sharedbrain_interface.py uses SystemLoader."""
         root = Path(__file__).parent.parent
-        interface_path = root / "10-support/02-bridge/sharedbrain-interface.py"
+        interface_path = root / "10-support/03-bridge/sharedbrain-interface.py"
         
         content = interface_path.read_text()
         # Verify SystemLoader is imported
@@ -132,7 +132,7 @@ class TestP0Fixes:
             "08-infrastructure/02-systems/pao/neural-pulsar-daemon.py",
             "08-infrastructure/02-systems/governance/in-situ-governor.py",
             "08-infrastructure/02-systems/core/system_loader.py",
-            "10-support/02-bridge/sharedbrain-interface.py",
+            "10-support/03-bridge/sharedbrain-interface.py",
         ]
         
         for file_rel in files_to_check:

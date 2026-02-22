@@ -19,8 +19,8 @@ Actors Layer - Roles, Agents and Workers
 定义系统中不同角色的职责、行为逻辑以及 Agent 之间的协作关系。
 
 ## STRUCTURE
-- [**01-roles/**](./01-roles/)
-- [**02-agents/**](./02-agents/)
+- [**01-board/**](./01-board/)
+- [**02-executives/**](./02-executives/)
 - [**03-workers/**](./03-workers/)
 - [**04-tasks/**](./04-tasks/)
 

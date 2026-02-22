@@ -46,7 +46,7 @@ class ProxyTrap:
                     return f"@Worker-{os.path.basename(filename).replace('.py', '')}"
 
             # Fallback to CURRENT_SESSION.md if stack trace is ambiguous
-            session_path = "/Volumes/Model/Workspace/SharedBrain/00-origin/04-identity/CURRENT_SESSION.md"
+            session_path = "/Volumes/Model/Workspace/SharedBrain/00-origin/05-identity/CURRENT_SESSION.md"
             if os.path.exists(session_path):
                 with self._original_open(session_path, "r") as f:
                     content = f.read()

@@ -1,0 +1,11 @@
+{
+  "id": "markdown-memes-guide",
+  "name": "markdown-memes-guide",
+  "version": "1.0.0",
+  "description": "The Complete Practical Guide to Memes in Markdown Blog Posts",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/meme-factory/references/markdown-memes-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

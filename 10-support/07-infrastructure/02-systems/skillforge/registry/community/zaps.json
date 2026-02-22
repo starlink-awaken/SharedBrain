@@ -1,0 +1,11 @@
+{
+  "id": "zaps",
+  "name": "zaps",
+  "version": "1.0.0",
+  "description": "Zapier Workflows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/zapier-workflows/references/zaps.md",
+    "provides_capability": "external-skill"
+  }
+}

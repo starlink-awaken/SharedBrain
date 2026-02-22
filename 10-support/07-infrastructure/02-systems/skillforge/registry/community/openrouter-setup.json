@@ -1,0 +1,11 @@
+{
+  "id": "openrouter_setup",
+  "name": "openrouter_setup",
+  "version": "1.0.0",
+  "description": "OpenRouter Setup Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/perplexity-search/references/openrouter_setup.md",
+    "provides_capability": "external-skill"
+  }
+}

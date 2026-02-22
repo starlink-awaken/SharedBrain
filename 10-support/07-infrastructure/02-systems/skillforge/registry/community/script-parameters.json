@@ -1,0 +1,11 @@
+{
+  "id": "script_parameters",
+  "name": "script_parameters",
+  "version": "1.0.0",
+  "description": "Script Parameters Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/transcript-fixer/references/script_parameters.md",
+    "provides_capability": "external-skill"
+  }
+}

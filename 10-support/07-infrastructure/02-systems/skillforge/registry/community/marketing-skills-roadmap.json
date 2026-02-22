@@ -1,0 +1,11 @@
+{
+  "id": "marketing_skills_roadmap",
+  "name": "marketing_skills_roadmap",
+  "version": "1.0.0",
+  "description": "Marketing Team Skills Suite - Implementation Roadmap",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/marketing_skills_roadmap.md",
+    "provides_capability": "external-skill"
+  }
+}

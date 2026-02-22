@@ -1,0 +1,11 @@
+{
+  "id": "2025-10-24-active-skills-phase1",
+  "name": "2025-10-24-active-skills-phase1",
+  "version": "1.0.0",
+  "description": "Active Skills Phase 1: Foundation Implementation Plan",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/archive/plans/2025-10-24-active-skills-phase1.md",
+    "provides_capability": "external-skill"
+  }
+}

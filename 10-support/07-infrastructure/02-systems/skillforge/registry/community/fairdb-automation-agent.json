@@ -1,0 +1,11 @@
+{
+  "id": "fairdb-automation-agent",
+  "name": "fairdb-automation-agent",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/devops/fairdb-operations-kit/agents/fairdb-automation-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

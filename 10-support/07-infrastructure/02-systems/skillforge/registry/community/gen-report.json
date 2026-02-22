@@ -1,0 +1,11 @@
+{
+  "id": "gen-report",
+  "name": "gen-report",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/testing/test-report-generator/commands/gen-report.md",
+    "provides_capability": "external-skill"
+  }
+}

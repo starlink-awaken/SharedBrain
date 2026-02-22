@@ -1,0 +1,11 @@
+{
+  "id": "decision-log-template",
+  "name": "decision-log-template",
+  "version": "1.0.0",
+  "description": "Decision Log (\u8f7b\u91cf\u51b3\u7b56\u8bb0\u5f55\u6a21\u677f)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/req-change-workflow/references/decision-log-template.md",
+    "provides_capability": "external-skill"
+  }
+}

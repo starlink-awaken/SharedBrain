@@ -1,0 +1,11 @@
+{
+  "id": "clinical-evidence-requirements",
+  "name": "clinical-evidence-requirements",
+  "version": "1.0.0",
+  "description": "Clinical Evidence Requirements",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/mdr-745-specialist/references/clinical-evidence-requirements.md",
+    "provides_capability": "external-skill"
+  }
+}

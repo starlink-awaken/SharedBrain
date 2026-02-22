@@ -1,0 +1,11 @@
+{
+  "id": "models-orm",
+  "name": "models-orm",
+  "version": "1.0.0",
+  "description": "Models & ORM",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/django-expert/references/models-orm.md",
+    "provides_capability": "external-skill"
+  }
+}

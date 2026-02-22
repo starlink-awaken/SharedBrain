@@ -1,0 +1,11 @@
+{
+  "id": "memory-performance",
+  "name": "memory-performance",
+  "version": "1.0.0",
+  "description": "Memory & Performance",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/swift-expert/references/memory-performance.md",
+    "provides_capability": "external-skill"
+  }
+}

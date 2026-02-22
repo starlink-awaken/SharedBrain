@@ -1,0 +1,11 @@
+{
+  "id": "readiness_scoring",
+  "name": "readiness_scoring",
+  "version": "1.0.0",
+  "description": "Readiness Scoring Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-310-story-validator/references/readiness_scoring.md",
+    "provides_capability": "external-skill"
+  }
+}

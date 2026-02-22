@@ -1,0 +1,11 @@
+{
+  "id": "caching-strategies",
+  "name": "caching-strategies",
+  "version": "1.0.0",
+  "description": "Caching Strategies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-performance-tuning/references/caching-strategies.md",
+    "provides_capability": "external-skill"
+  }
+}

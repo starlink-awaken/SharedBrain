@@ -1,0 +1,11 @@
+{
+  "id": "best-practices-applied",
+  "name": "best-practices-applied",
+  "version": "1.0.0",
+  "description": "Best Practices Applied",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-ml/jeremy-gcp-starter-examples/skills/gcp-examples-expert/references/best-practices-applied.md",
+    "provides_capability": "external-skill"
+  }
+}

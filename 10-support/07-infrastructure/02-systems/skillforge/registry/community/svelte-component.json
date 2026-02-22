@@ -1,0 +1,11 @@
+{
+  "id": "svelte-component",
+  "name": "svelte-component",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/svelte/svelte-component.md",
+    "provides_capability": "external-skill"
+  }
+}

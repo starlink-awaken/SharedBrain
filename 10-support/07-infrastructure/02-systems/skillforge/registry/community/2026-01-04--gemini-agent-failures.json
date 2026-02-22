@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-04--gemini-agent-failures",
+  "name": "2026-01-04--gemini-agent-failures",
+  "version": "1.0.0",
+  "description": "GeminiAgent Test Failures Analysis Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-04--gemini-agent-failures.md",
+    "provides_capability": "external-skill"
+  }
+}

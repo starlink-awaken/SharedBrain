@@ -1,0 +1,11 @@
+{
+  "id": "vital-health-content-agent",
+  "name": "vital-health-content-agent",
+  "version": "1.0.0",
+  "description": "Vital Health Global \u2013 Content Growth Agent",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/business-marketing/cli-tool/components/agents/business-marketing/cli-tool/components/agents/business-marketing/vital-health-content-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

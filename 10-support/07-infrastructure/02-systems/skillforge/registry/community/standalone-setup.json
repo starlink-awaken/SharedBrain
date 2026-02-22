@@ -1,0 +1,11 @@
+{
+  "id": "standalone-setup",
+  "name": "STANDALONE-SETUP",
+  "version": "1.0.0",
+  "description": "Claude-Mem for Cursor (No Claude Code Required)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/cursor-hooks/STANDALONE-SETUP.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "changelog-validate",
+  "name": "changelog-validate",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/automation/mattyp-changelog/commands/changelog-validate.md",
+    "provides_capability": "external-skill"
+  }
+}

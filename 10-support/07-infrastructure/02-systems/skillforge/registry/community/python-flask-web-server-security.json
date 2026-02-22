@@ -1,0 +1,11 @@
+{
+  "id": "python-flask-web-server-security",
+  "name": "python-flask-web-server-security",
+  "version": "1.0.0",
+  "description": "Flask (Python) Web Security Spec (Flask 3.1.x, Python 3.x)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-security-best-practices/skills/openai-security-best-practices/references/python-flask-web-server-security.md",
+    "provides_capability": "external-skill"
+  }
+}

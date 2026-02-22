@@ -1,0 +1,11 @@
+{
+  "id": "security-controls-and-assets",
+  "name": "security-controls-and-assets",
+  "version": "1.0.0",
+  "description": "Security Controls and Asset Categories",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-security-threat-model/skills/openai-security-threat-model/references/security-controls-and-assets.md",
+    "provides_capability": "external-skill"
+  }
+}

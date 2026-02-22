@@ -1,0 +1,11 @@
+{
+  "id": "license",
+  "name": "LICENSE",
+  "version": "1.0.0",
+  "description": "n8n Skills License",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/LICENSE.md",
+    "provides_capability": "external-skill"
+  }
+}

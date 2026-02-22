@@ -1,0 +1,11 @@
+{
+  "id": "meeting_minutes_template",
+  "name": "meeting_minutes_template",
+  "version": "1.0.0",
+  "description": "Meeting Minutes Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/meeting-minutes-taker/references/meeting_minutes_template.md",
+    "provides_capability": "external-skill"
+  }
+}

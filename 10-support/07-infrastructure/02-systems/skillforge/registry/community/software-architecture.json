@@ -1,0 +1,11 @@
+{
+  "id": "software-architecture",
+  "name": "software-architecture",
+  "version": "1.0.0",
+  "description": "software-architecture - Quality-Focused Development Guidance",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/ddd/software-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

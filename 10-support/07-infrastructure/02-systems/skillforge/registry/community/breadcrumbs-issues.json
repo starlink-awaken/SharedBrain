@@ -1,0 +1,11 @@
+{
+  "id": "breadcrumbs-issues",
+  "name": "breadcrumbs-issues",
+  "version": "1.0.0",
+  "description": "Breadcrumbs Issues",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-advanced-troubleshooting/references/breadcrumbs-issues.md",
+    "provides_capability": "external-skill"
+  }
+}

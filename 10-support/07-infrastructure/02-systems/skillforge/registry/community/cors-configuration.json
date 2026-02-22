@@ -1,0 +1,11 @@
+{
+  "id": "cors_configuration",
+  "name": "cors_configuration",
+  "version": "1.0.0",
+  "description": "CORS Configuration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-770-crosscutting-setup/references/cors_configuration.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "services-di",
+  "name": "services-di",
+  "version": "1.0.0",
+  "description": "Services & Dependency Injection",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/nestjs-expert/references/services-di.md",
+    "provides_capability": "external-skill"
+  }
+}

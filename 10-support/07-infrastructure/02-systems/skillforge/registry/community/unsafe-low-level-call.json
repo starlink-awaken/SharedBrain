@@ -1,0 +1,11 @@
+{
+  "id": "unsafe-low-level-call",
+  "name": "unsafe-low-level-call",
+  "version": "1.0.0",
+  "description": "Unsafe Low-Level Call",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/unsafe-low-level-call.md",
+    "provides_capability": "external-skill"
+  }
+}

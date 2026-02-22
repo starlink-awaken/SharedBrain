@@ -1,0 +1,11 @@
+{
+  "id": "retrieval-optimization",
+  "name": "retrieval-optimization",
+  "version": "1.0.0",
+  "description": "Retrieval Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/rag-architect/references/retrieval-optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

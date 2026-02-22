@@ -1,0 +1,11 @@
+{
+  "id": "advanced-usage",
+  "name": "advanced-usage",
+  "version": "1.0.0",
+  "description": "Lambda Labs Advanced Usage Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/infrastructure-lambda-labs/references/advanced-usage.md",
+    "provides_capability": "external-skill"
+  }
+}

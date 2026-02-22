@@ -1,0 +1,11 @@
+{
+  "id": "197-dr-sops-08-team-presets",
+  "name": "197-DR-SOPS-08-team-presets",
+  "version": "1.0.0",
+  "description": "Team Presets & Workflows: Standardized Team Configurations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/197-DR-SOPS-08-team-presets.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "context-optimization-strategies",
+  "name": "context-optimization-strategies",
+  "version": "1.0.0",
+  "description": "Context Optimization Strategies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-context-management/references/context-optimization-strategies.md",
+    "provides_capability": "external-skill"
+  }
+}

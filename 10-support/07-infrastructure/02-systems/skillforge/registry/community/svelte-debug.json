@@ -1,0 +1,11 @@
+{
+  "id": "svelte-debug",
+  "name": "svelte-debug",
+  "version": "1.0.0",
+  "description": "/svelte:debug",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/svelte/svelte-debug.md",
+    "provides_capability": "external-skill"
+  }
+}

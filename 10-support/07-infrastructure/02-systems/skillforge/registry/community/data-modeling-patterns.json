@@ -1,0 +1,11 @@
+{
+  "id": "data_modeling_patterns",
+  "name": "data_modeling_patterns",
+  "version": "1.0.0",
+  "description": "Data Modeling Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-data-engineer/references/data_modeling_patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

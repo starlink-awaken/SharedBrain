@@ -1,0 +1,11 @@
+{
+  "id": "home",
+  "name": "Home",
+  "version": "1.0.0",
+  "description": "\ud83c\udfed Claude Code Skills & Agents Factory",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/documentation/wiki/Home.md",
+    "provides_capability": "external-skill"
+  }
+}

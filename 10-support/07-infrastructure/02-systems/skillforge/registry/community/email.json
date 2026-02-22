@@ -1,0 +1,11 @@
+{
+  "id": "email",
+  "name": "email",
+  "version": "1.0.0",
+  "description": "Email Marketing Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/executing-marketing-campaigns/reference/email.md",
+    "provides_capability": "external-skill"
+  }
+}

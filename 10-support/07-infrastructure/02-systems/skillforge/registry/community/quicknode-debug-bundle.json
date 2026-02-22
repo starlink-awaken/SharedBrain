@@ -1,0 +1,11 @@
+{
+  "id": "quicknode-debug-bundle",
+  "name": "quicknode-debug-bundle",
+  "version": "1.0.0",
+  "description": "quicknode-debug-bundle",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/quicknode/quicknode-debug-bundle.md",
+    "provides_capability": "external-skill"
+  }
+}

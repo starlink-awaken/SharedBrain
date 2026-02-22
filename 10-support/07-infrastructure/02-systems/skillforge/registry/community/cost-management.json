@@ -1,0 +1,11 @@
+{
+  "id": "cost-management",
+  "name": "cost-management",
+  "version": "1.0.0",
+  "description": "Cost Management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-api-key-management/references/cost-management.md",
+    "provides_capability": "external-skill"
+  }
+}

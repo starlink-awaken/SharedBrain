@@ -1,0 +1,11 @@
+{
+  "id": "region2vec",
+  "name": "region2vec",
+  "version": "1.0.0",
+  "description": "Region2Vec: Genomic Region Embeddings",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/geniml/references/region2vec.md",
+    "provides_capability": "external-skill"
+  }
+}

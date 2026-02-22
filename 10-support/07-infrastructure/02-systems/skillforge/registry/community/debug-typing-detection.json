@@ -1,0 +1,11 @@
+{
+  "id": "debug_typing_detection",
+  "name": "DEBUG_TYPING_DETECTION",
+  "version": "1.0.0",
+  "description": "Debug: \"User typing...\" Detection",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/docs_to_claude/DEBUG_TYPING_DETECTION.md",
+    "provides_capability": "external-skill"
+  }
+}

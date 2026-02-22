@@ -1,0 +1,11 @@
+{
+  "id": "api-mocking",
+  "name": "api-mocking",
+  "version": "1.0.0",
+  "description": "API Mocking",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/playwright-expert/references/api-mocking.md",
+    "provides_capability": "external-skill"
+  }
+}

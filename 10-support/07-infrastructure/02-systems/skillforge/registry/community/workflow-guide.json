@@ -1,0 +1,11 @@
+{
+  "id": "workflow-guide",
+  "name": "workflow-guide",
+  "version": "1.0.0",
+  "description": "Workflow Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/task-execution-engine/references/workflow-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

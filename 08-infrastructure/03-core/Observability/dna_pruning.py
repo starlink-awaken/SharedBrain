@@ -23,7 +23,7 @@ def prune_dna():
     Uses TasteScanner to archive low-quality primitives in 10-support.
     """
     support_dir = ROOT_DIR / "10-support"
-    archive_dir = ROOT_DIR / "09-output/02-archives/pruned_dna"
+    archive_dir = ROOT_DIR / "09-output/02-archive/pruned_dna"
     os.makedirs(archive_dir, exist_ok=True)
 
     scripts = list(support_dir.glob("**/*.py"))

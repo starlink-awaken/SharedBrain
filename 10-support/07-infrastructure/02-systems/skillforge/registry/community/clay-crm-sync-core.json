@@ -1,0 +1,11 @@
+{
+  "id": "clay-crm-sync-core",
+  "name": "clay-crm-sync-core",
+  "version": "1.0.0",
+  "description": "clay-crm-sync-core",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clay/clay-crm-sync-core.md",
+    "provides_capability": "external-skill"
+  }
+}

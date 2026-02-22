@@ -1,0 +1,11 @@
+{
+  "id": "qa_best_practices",
+  "name": "qa_best_practices",
+  "version": "1.0.0",
+  "description": "QA Best Practices for React and Next.js",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-qa/references/qa_best_practices.md",
+    "provides_capability": "external-skill"
+  }
+}

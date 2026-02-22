@@ -1,0 +1,11 @@
+{
+  "id": "api_operations",
+  "name": "api_operations",
+  "version": "1.0.0",
+  "description": "API Operations Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/cocoindex/references/api_operations.md",
+    "provides_capability": "external-skill"
+  }
+}

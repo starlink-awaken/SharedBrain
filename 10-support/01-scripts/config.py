@@ -5,7 +5,7 @@ Unified Configuration Management System for SharedBrain Scripts
 This module provides centralized configuration loading and access
 for all SharedBrain Python scripts.
 
-Authority: 04-governance/02-standards/coding-standard.md
+Authority: 04-governance/03-standards/coding-standard.md
 Version: 1.0.0
 """
 

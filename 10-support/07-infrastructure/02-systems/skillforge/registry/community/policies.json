@@ -1,0 +1,11 @@
+{
+  "id": "policies",
+  "name": "policies",
+  "version": "1.0.0",
+  "description": "PufferLib Policies Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pufferlib/references/policies.md",
+    "provides_capability": "external-skill"
+  }
+}

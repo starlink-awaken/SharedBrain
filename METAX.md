@@ -106,9 +106,9 @@ def execute_action(intent):
 
 为了确保认知推理不发生偏移，所有执行 METAX 指令的 Agent 必须遵循以下具象协议：
 
-*   **治理同步与检索**: 参见 [`04-governance/02-standards/operational-protocols.md`](./04-governance/02-standards/operational-protocols.md)
+*   **治理同步与检索**: 参见 [`04-governance/03-standards/operational-protocols.md`](./04-governance/03-standards/operational-protocols.md)
     *   包含：治理同步 (Governance Sync)、智能检索 (Synapse)。
-*   **自检与下线**: 参见 [`04-governance/02-standards/operational-protocols.md`](./04-governance/02-standards/operational-protocols.md)
+*   **自检与下线**: 参见 [`04-governance/03-standards/operational-protocols.md`](./04-governance/03-standards/operational-protocols.md)
     *   包含：三级自检 (Self-Check)、优雅下线 (Shutdown)。
 
 ---

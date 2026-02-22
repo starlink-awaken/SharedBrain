@@ -1,0 +1,11 @@
+{
+  "id": "linear-cost-tuning",
+  "name": "linear-cost-tuning",
+  "version": "1.0.0",
+  "description": "linear-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/linear/linear-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

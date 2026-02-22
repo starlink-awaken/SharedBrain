@@ -1,0 +1,11 @@
+{
+  "id": "project-naming-standards",
+  "name": "project-naming-standards",
+  "version": "1.0.0",
+  "description": "Project Naming Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-policy-guardrails/references/project-naming-standards.md",
+    "provides_capability": "external-skill"
+  }
+}

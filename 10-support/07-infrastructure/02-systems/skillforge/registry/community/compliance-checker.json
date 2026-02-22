@@ -1,0 +1,11 @@
+{
+  "id": "compliance-checker",
+  "name": "compliance-checker",
+  "version": "1.0.0",
+  "description": "Compliance Checker",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-compliance-review/references/compliance-checker.md",
+    "provides_capability": "external-skill"
+  }
+}

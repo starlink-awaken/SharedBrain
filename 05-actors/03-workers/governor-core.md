@@ -226,7 +226,7 @@ Metrics:
 
 ## Configuration
 
-**Governor Config** (`04-governance/02-standards/governor-config.yaml`):
+**Governor Config** (`04-governance/03-standards/governor-config.yaml`):
 
 ```yaml
 Governor:

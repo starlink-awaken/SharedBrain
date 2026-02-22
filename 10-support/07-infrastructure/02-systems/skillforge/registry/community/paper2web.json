@@ -1,0 +1,11 @@
+{
+  "id": "paper2web",
+  "name": "paper2web",
+  "version": "1.0.0",
+  "description": "Paper2Web: Academic Homepage Generation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/paper-2-web/references/paper2web.md",
+    "provides_capability": "external-skill"
+  }
+}

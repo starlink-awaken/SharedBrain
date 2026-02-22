@@ -1,0 +1,11 @@
+{
+  "id": "directory-structure",
+  "name": "directory-structure",
+  "version": "1.0.0",
+  "description": "Directory Structure",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/windsurf/skills/windsurf-theme-customization/references/directory-structure.md",
+    "provides_capability": "external-skill"
+  }
+}

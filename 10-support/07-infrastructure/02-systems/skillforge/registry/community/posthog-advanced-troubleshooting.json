@@ -1,0 +1,11 @@
+{
+  "id": "posthog-advanced-troubleshooting",
+  "name": "posthog-advanced-troubleshooting",
+  "version": "1.0.0",
+  "description": "posthog-advanced-troubleshooting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/posthog/posthog-advanced-troubleshooting.md",
+    "provides_capability": "external-skill"
+  }
+}

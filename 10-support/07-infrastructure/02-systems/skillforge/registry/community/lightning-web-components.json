@@ -1,0 +1,11 @@
+{
+  "id": "lightning-web-components",
+  "name": "lightning-web-components",
+  "version": "1.0.0",
+  "description": "Lightning Web Components",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/salesforce-developer/references/lightning-web-components.md",
+    "provides_capability": "external-skill"
+  }
+}

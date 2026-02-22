@@ -1,0 +1,11 @@
+{
+  "id": "ethnicity-agent",
+  "name": "ethnicity-agent",
+  "version": "1.0.0",
+  "description": "Ethnicity Agent - \u7cfb\u7edf\u63d0\u793a\u8bcd",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Local-Skills/SocialGuessSkills/src/agents/prompts/ethnicity-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

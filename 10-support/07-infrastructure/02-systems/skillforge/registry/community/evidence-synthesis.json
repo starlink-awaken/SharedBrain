@@ -1,0 +1,11 @@
+{
+  "id": "evidence_synthesis",
+  "name": "evidence_synthesis",
+  "version": "1.0.0",
+  "description": "Evidence Synthesis and Guideline Integration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-decision-support/references/evidence_synthesis.md",
+    "provides_capability": "external-skill"
+  }
+}

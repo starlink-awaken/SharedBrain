@@ -1,0 +1,11 @@
+{
+  "id": "common-use-cases",
+  "name": "common-use-cases",
+  "version": "1.0.0",
+  "description": "Common Use Cases",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-composer-workflows/references/common-use-cases.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "228-ra-rept-proof-gate-evidence",
+  "name": "228-RA-REPT-proof-gate-evidence",
+  "version": "1.0.0",
+  "description": "EPIC B Proof Gate Evidence",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/228-RA-REPT-proof-gate-evidence.md",
+    "provides_capability": "external-skill"
+  }
+}

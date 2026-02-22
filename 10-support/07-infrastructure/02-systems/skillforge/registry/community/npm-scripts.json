@@ -1,0 +1,11 @@
+{
+  "id": "npm-scripts",
+  "name": "npm-scripts",
+  "version": "1.0.0",
+  "description": "NPM Scripts Assistant",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/templates/javascript-typescript/.claude/commands/npm-scripts.md",
+    "provides_capability": "external-skill"
+  }
+}

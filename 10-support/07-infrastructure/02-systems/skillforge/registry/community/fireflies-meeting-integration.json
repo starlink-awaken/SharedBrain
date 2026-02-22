@@ -1,0 +1,11 @@
+{
+  "id": "fireflies-meeting-integration",
+  "name": "fireflies-meeting-integration",
+  "version": "1.0.0",
+  "description": "fireflies-meeting-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fireflies/fireflies-meeting-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

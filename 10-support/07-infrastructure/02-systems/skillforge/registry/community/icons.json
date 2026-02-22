@@ -1,0 +1,11 @@
+{
+  "id": "icons",
+  "name": "icons",
+  "version": "1.0.0",
+  "description": "Icon Usage",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/avalonia-layout-zafiro/icons.md",
+    "provides_capability": "external-skill"
+  }
+}

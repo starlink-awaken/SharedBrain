@@ -1,0 +1,11 @@
+{
+  "id": "business-scenario-explorer",
+  "name": "business-scenario-explorer",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/simulation/business-scenario-explorer.md",
+    "provides_capability": "external-skill"
+  }
+}

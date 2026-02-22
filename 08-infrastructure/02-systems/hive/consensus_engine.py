@@ -16,7 +16,7 @@ from typing import Dict, List, Any
 class ConsensusEngine:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.db_path = self.root_dir / "07-memory/03-sqlite/consensus.db"
+        self.db_path = self.root_dir / "07-memory/04-sqlite/consensus.db"
         self._init_db()
 
     def _init_db(self):

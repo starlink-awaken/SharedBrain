@@ -1,0 +1,11 @@
+{
+  "id": "cursor-composer-workflows",
+  "name": "cursor-composer-workflows",
+  "version": "1.0.0",
+  "description": "cursor-composer-workflows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/cursor/cursor-composer-workflows.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -6,7 +6,7 @@ semantic_index:
   maturity: 92
   status: "ACTIVE"
   child_dirs:
-    - "01-roles"
-    - "02-agents"
+    - "01-board"
+    - "02-executives"
     - "03-workers"
     - "04-tasks"

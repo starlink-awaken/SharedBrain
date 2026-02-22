@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-05--issue-555-windows-hooks-ipc-false",
+  "name": "2026-01-05--issue-555-windows-hooks-ipc-false",
+  "version": "1.0.0",
+  "description": "Issue 555 Analysis: Windows Hooks Not Executing - hasIpc Always False",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-05--issue-555-windows-hooks-ipc-false.md",
+    "provides_capability": "external-skill"
+  }
+}

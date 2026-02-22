@@ -1,0 +1,11 @@
+{
+  "id": "security-policies",
+  "name": "security-policies",
+  "version": "1.0.0",
+  "description": "Security Policies Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/ms365-tenant-manager/references/security-policies.md",
+    "provides_capability": "external-skill"
+  }
+}

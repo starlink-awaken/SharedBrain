@@ -1,0 +1,11 @@
+{
+  "id": "distributed_training",
+  "name": "distributed_training",
+  "version": "1.0.0",
+  "description": "Distributed Training - Comprehensive Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pytorch-lightning/references/distributed_training.md",
+    "provides_capability": "external-skill"
+  }
+}

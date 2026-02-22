@@ -1,0 +1,11 @@
+{
+  "id": "competitivy-generation",
+  "name": "competitivy-generation",
+  "version": "1.0.0",
+  "description": "Competitive Multi-Agent Code Generation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/guides/competitivy-generation.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "metrics-collection",
+  "name": "metrics-collection",
+  "version": "1.0.0",
+  "description": "Metrics Collection",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/supabase-pack/skills/supabase-observability/references/metrics-collection.md",
+    "provides_capability": "external-skill"
+  }
+}

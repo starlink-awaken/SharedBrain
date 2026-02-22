@@ -1,0 +1,11 @@
+{
+  "id": "async-and-errors",
+  "name": "async-and-errors",
+  "version": "1.0.0",
+  "description": "Async Patterns and Error Handling",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/backend-dev-guidelines/resources/async-and-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

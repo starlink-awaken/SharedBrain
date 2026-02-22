@@ -1,0 +1,11 @@
+{
+  "id": "model-selection-logic",
+  "name": "model-selection-logic",
+  "version": "1.0.0",
+  "description": "Model Selection Logic",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-model-catalog/references/model-selection-logic.md",
+    "provides_capability": "external-skill"
+  }
+}

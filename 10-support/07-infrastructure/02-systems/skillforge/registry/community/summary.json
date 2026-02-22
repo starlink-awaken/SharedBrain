@@ -1,0 +1,11 @@
+{
+  "id": "summary",
+  "name": "SUMMARY",
+  "version": "1.0.0",
+  "description": "Loki Mode Benchmark Results",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/benchmarks/results/2026-01-05-10-37-54/SUMMARY.md",
+    "provides_capability": "external-skill"
+  }
+}

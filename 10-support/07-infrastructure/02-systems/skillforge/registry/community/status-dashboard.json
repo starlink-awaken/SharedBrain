@@ -1,0 +1,11 @@
+{
+  "id": "status-dashboard",
+  "name": "status-dashboard",
+  "version": "1.0.0",
+  "description": "Status Dashboard",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-model-availability/references/status-dashboard.md",
+    "provides_capability": "external-skill"
+  }
+}

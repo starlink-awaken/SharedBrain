@@ -1,0 +1,11 @@
+{
+  "id": "brightdata-upgrade-migration",
+  "name": "brightdata-upgrade-migration",
+  "version": "1.0.0",
+  "description": "brightdata-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/brightdata/brightdata-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

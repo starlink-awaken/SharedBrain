@@ -1,0 +1,11 @@
+{
+  "id": "source_quality_rubric",
+  "name": "source_quality_rubric",
+  "version": "1.0.0",
+  "description": "Source Quality Rubric",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/deep-research/references/source_quality_rubric.md",
+    "provides_capability": "external-skill"
+  }
+}

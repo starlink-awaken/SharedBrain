@@ -1,0 +1,11 @@
+{
+  "id": "log",
+  "name": "log",
+  "version": "1.0.0",
+  "description": "Orchestration Log Command",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/orchestration/log.md",
+    "provides_capability": "external-skill"
+  }
+}

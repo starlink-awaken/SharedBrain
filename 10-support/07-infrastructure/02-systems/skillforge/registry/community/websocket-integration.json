@@ -1,0 +1,11 @@
+{
+  "id": "websocket-integration",
+  "name": "WEBSOCKET-INTEGRATION",
+  "version": "1.0.0",
+  "description": "WebSocket Integration Layer",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/packages/analytics-dashboard/WEBSOCKET-INTEGRATION.md",
+    "provides_capability": "external-skill"
+  }
+}

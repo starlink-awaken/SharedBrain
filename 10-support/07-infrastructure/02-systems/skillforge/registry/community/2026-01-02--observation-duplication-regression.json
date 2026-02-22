@@ -1,0 +1,11 @@
+{
+  "id": "2026-01-02--observation-duplication-regression",
+  "name": "2026-01-02--observation-duplication-regression",
+  "version": "1.0.0",
+  "description": "Observation Duplication Regression - 2026-01-02",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/2026-01-02--observation-duplication-regression.md",
+    "provides_capability": "external-skill"
+  }
+}

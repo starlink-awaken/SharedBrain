@@ -1,0 +1,11 @@
+{
+  "id": "004-gemini-supervised-fine-tuning-predictive-maintenance",
+  "name": "004-gemini-supervised-fine-tuning-predictive-maintenance",
+  "version": "1.0.0",
+  "description": "Supervised Fine-tuning Gemini 2.5 Flash for Predictive Maintenance",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/jeremy-firebase/000-usermanuals/004-gemini-supervised-fine-tuning-predictive-maintenance.md",
+    "provides_capability": "external-skill"
+  }
+}

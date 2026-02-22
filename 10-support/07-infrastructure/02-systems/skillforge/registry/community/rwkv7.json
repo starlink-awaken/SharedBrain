@@ -1,0 +1,11 @@
+{
+  "id": "rwkv7",
+  "name": "rwkv7",
+  "version": "1.0.0",
+  "description": "RWKV-7: Latest Improvements (March 2025)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/model-architecture-rwkv/references/rwkv7.md",
+    "provides_capability": "external-skill"
+  }
+}

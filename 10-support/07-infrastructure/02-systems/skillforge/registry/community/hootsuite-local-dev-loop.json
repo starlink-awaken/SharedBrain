@@ -1,0 +1,11 @@
+{
+  "id": "hootsuite-local-dev-loop",
+  "name": "hootsuite-local-dev-loop",
+  "version": "1.0.0",
+  "description": "hootsuite-local-dev-loop",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/hootsuite/hootsuite-local-dev-loop.md",
+    "provides_capability": "external-skill"
+  }
+}

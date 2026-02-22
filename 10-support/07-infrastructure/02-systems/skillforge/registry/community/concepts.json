@@ -1,0 +1,11 @@
+{
+  "id": "concepts",
+  "name": "concepts",
+  "version": "1.0.0",
+  "description": "Concepts",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/concepts.md",
+    "provides_capability": "external-skill"
+  }
+}

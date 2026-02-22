@@ -1,0 +1,11 @@
+{
+  "id": "cli_operations",
+  "name": "cli_operations",
+  "version": "1.0.0",
+  "description": "CLI Operations Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/cocoindex/references/cli_operations.md",
+    "provides_capability": "external-skill"
+  }
+}

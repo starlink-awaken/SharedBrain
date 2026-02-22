@@ -1,0 +1,11 @@
+{
+  "id": "questions_devops",
+  "name": "questions_devops",
+  "version": "1.0.0",
+  "description": "DevOps Documentation Questions (Q46-Q51)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-115-devops-docs-creator/references/questions_devops.md",
+    "provides_capability": "external-skill"
+  }
+}

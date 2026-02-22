@@ -1,0 +1,11 @@
+{
+  "id": "supabase-advanced-troubleshooting",
+  "name": "supabase-advanced-troubleshooting",
+  "version": "1.0.0",
+  "description": "supabase-advanced-troubleshooting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/supabase/supabase-advanced-troubleshooting.md",
+    "provides_capability": "external-skill"
+  }
+}

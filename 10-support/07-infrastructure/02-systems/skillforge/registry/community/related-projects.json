@@ -1,0 +1,11 @@
+{
+  "id": "related-projects",
+  "name": "related-projects",
+  "version": "1.0.0",
+  "description": "Related Projects",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/resources/related-projects.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "nstc_guidelines",
+  "name": "nstc_guidelines",
+  "version": "1.0.0",
+  "description": "Taiwan NSTC (National Science and Technology Council) Proposal Guidelines",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-scientific-skills/scientific-skills/research-grants/references/nstc_guidelines.md",
+    "provides_capability": "external-skill"
+  }
+}

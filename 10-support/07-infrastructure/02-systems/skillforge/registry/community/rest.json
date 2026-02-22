@@ -1,0 +1,11 @@
+{
+  "id": "rest",
+  "name": "rest",
+  "version": "1.0.0",
+  "description": "REST Principles",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/api-patterns/rest.md",
+    "provides_capability": "external-skill"
+  }
+}

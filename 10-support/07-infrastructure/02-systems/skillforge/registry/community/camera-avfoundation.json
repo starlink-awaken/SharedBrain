@@ -1,0 +1,11 @@
+{
+  "id": "camera-avfoundation",
+  "name": "camera-avfoundation",
+  "version": "1.0.0",
+  "description": "Camera / AVFoundation Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/iOS-APP-developer/references/camera-avfoundation.md",
+    "provides_capability": "external-skill"
+  }
+}

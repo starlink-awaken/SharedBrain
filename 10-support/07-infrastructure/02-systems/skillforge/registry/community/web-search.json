@@ -1,0 +1,11 @@
+{
+  "id": "web-search",
+  "name": "web-search",
+  "version": "1.0.0",
+  "description": "Web Search Tool",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Agent-Skills-for-Context-Engineering/examples/llm-as-judge-skills/tools/research/web-search.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "sync-agents-md",
+  "name": "sync-agents-md",
+  "version": "1.0.0",
+  "description": "/sync-agents-md - Regenerate AGENTS.md from CLAUDE.md",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/.claude/commands/sync-agents-md.md",
+    "provides_capability": "external-skill"
+  }
+}

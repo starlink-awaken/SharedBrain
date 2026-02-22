@@ -1,0 +1,11 @@
+{
+  "id": "evaluator-agent",
+  "name": "evaluator-agent",
+  "version": "1.0.0",
+  "description": "Evaluator Agent",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Agent-Skills-for-Context-Engineering/examples/llm-as-judge-skills/agents/evaluator-agent/evaluator-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

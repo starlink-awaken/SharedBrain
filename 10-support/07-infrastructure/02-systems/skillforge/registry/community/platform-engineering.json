@@ -1,0 +1,11 @@
+{
+  "id": "platform-engineering",
+  "name": "platform-engineering",
+  "version": "1.0.0",
+  "description": "Platform Engineering",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/devops-engineer/references/platform-engineering.md",
+    "provides_capability": "external-skill"
+  }
+}

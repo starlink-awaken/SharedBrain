@@ -1,0 +1,11 @@
+{
+  "id": "c4-syntax",
+  "name": "c4-syntax",
+  "version": "1.0.0",
+  "description": "C4 Mermaid Diagram Syntax Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/c4-architecture/references/c4-syntax.md",
+    "provides_capability": "external-skill"
+  }
+}

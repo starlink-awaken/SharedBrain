@@ -1,0 +1,11 @@
+{
+  "id": "snowflake-cost-tuning",
+  "name": "snowflake-cost-tuning",
+  "version": "1.0.0",
+  "description": "snowflake-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/snowflake/snowflake-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

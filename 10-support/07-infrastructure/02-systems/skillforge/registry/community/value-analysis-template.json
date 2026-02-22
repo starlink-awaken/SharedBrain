@@ -1,0 +1,11 @@
+{
+  "id": "value_analysis_template",
+  "name": "value_analysis_template",
+  "version": "1.0.0",
+  "description": "Value Analysis Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/docs-cleaner/references/value_analysis_template.md",
+    "provides_capability": "external-skill"
+  }
+}

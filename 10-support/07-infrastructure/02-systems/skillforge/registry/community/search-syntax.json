@@ -1,0 +1,11 @@
+{
+  "id": "search_syntax",
+  "name": "search_syntax",
+  "version": "1.0.0",
+  "description": "PubMed Search Syntax and Field Tags",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pubmed-database/references/search_syntax.md",
+    "provides_capability": "external-skill"
+  }
+}

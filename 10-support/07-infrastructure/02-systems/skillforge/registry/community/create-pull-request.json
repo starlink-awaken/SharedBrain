@@ -1,0 +1,11 @@
+{
+  "id": "create-pull-request",
+  "name": "create-pull-request",
+  "version": "1.0.0",
+  "description": "How to Create a Pull Request Using GitHub CLI",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/git-workflow/create-pull-request.md",
+    "provides_capability": "external-skill"
+  }
+}

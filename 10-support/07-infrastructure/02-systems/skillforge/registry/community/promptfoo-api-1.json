@@ -1,0 +1,11 @@
+{
+  "id": "promptfoo_api",
+  "name": "promptfoo_api",
+  "version": "1.0.0",
+  "description": "Promptfoo API Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/promptfoo-evaluation/references/promptfoo_api.md",
+    "provides_capability": "external-skill"
+  }
+}

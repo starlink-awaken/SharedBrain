@@ -1,0 +1,11 @@
+{
+  "id": "advanced-workflows",
+  "name": "advanced-workflows",
+  "version": "1.0.0",
+  "description": "Advanced Workflow Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/command-development/references/advanced-workflows.md",
+    "provides_capability": "external-skill"
+  }
+}

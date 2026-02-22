@@ -1,0 +1,11 @@
+{
+  "id": "anthropic-incident-runbook",
+  "name": "anthropic-incident-runbook",
+  "version": "1.0.0",
+  "description": "anthropic-incident-runbook",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/anthropic/anthropic-incident-runbook.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "clean",
+  "name": "clean",
+  "version": "1.0.0",
+  "description": "Fix all black, isort, flake8 and mypy issues in the entire codebase",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/utilities/clean.md",
+    "provides_capability": "external-skill"
+  }
+}

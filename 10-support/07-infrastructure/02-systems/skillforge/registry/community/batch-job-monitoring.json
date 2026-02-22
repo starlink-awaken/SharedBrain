@@ -1,0 +1,11 @@
+{
+  "id": "batch-job-monitoring",
+  "name": "batch-job-monitoring",
+  "version": "1.0.0",
+  "description": "Batch Job Monitoring",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-job-monitoring/references/batch-job-monitoring.md",
+    "provides_capability": "external-skill"
+  }
+}

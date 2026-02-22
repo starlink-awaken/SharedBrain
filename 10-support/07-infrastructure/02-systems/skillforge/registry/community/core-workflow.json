@@ -1,0 +1,11 @@
+{
+  "id": "core-workflow",
+  "name": "core-workflow",
+  "version": "1.0.0",
+  "description": "Core Workflow Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/references/core-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

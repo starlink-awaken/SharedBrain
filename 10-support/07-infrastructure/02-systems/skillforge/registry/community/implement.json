@@ -1,0 +1,11 @@
+{
+  "id": "implement",
+  "name": "implement",
+  "version": "1.0.0",
+  "description": "/sdd:implement - Task Implementation with Verification",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/sdd/implement.md",
+    "provides_capability": "external-skill"
+  }
+}

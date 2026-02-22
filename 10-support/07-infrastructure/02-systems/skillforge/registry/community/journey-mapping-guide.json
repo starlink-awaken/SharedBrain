@@ -1,0 +1,11 @@
+{
+  "id": "journey-mapping-guide",
+  "name": "journey-mapping-guide",
+  "version": "1.0.0",
+  "description": "Journey Mapping Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/product-team/ux-researcher-designer/references/journey-mapping-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

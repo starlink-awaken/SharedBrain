@@ -1,0 +1,11 @@
+{
+  "id": "budget-alerts",
+  "name": "budget-alerts",
+  "version": "1.0.0",
+  "description": "Budget Alerts",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-cost-controls/references/budget-alerts.md",
+    "provides_capability": "external-skill"
+  }
+}

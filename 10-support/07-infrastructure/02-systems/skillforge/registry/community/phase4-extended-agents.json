@@ -1,0 +1,11 @@
+{
+  "id": "phase4-extended-agents",
+  "name": "phase4-extended-agents",
+  "version": "1.0.0",
+  "description": "Phase 4 \u6267\u884c\u8ba1\u5212:\u6269\u5c55 Agent \u7cfb\u7edf (76-96 \u5c0f\u65f6)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Local-Skills/SocialGuessSkills/.sisyphus/plans/phase4-extended-agents.md",
+    "provides_capability": "external-skill"
+  }
+}

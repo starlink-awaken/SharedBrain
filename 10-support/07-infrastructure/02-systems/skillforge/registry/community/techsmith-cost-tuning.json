@@ -1,0 +1,11 @@
+{
+  "id": "techsmith-cost-tuning",
+  "name": "techsmith-cost-tuning",
+  "version": "1.0.0",
+  "description": "techsmith-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/techsmith/techsmith-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

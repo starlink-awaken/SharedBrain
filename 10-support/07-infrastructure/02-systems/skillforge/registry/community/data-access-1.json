@@ -1,0 +1,11 @@
+{
+  "id": "data_access",
+  "name": "DATA_ACCESS",
+  "version": "1.0.0",
+  "description": "Data Access Patterns - Python Code Node",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-code-python/DATA_ACCESS.md",
+    "provides_capability": "external-skill"
+  }
+}

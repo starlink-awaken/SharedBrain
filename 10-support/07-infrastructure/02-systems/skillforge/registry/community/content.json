@@ -1,0 +1,11 @@
+{
+  "id": "content",
+  "name": "content",
+  "version": "1.0.0",
+  "description": "Content Creation Guidelines",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/executing-marketing-campaigns/reference/content.md",
+    "provides_capability": "external-skill"
+  }
+}

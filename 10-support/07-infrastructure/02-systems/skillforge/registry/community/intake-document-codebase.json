@@ -1,0 +1,11 @@
+{
+  "id": "intake-document-codebase",
+  "name": "intake-document-codebase",
+  "version": "1.0.0",
+  "description": "intake:document-codebase",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/workflow/intake-document-codebase.md",
+    "provides_capability": "external-skill"
+  }
+}

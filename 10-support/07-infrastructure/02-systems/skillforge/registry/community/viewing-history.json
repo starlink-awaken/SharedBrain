@@ -1,0 +1,11 @@
+{
+  "id": "viewing-history",
+  "name": "viewing-history",
+  "version": "1.0.0",
+  "description": "Viewing History",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-git-integration/references/viewing-history.md",
+    "provides_capability": "external-skill"
+  }
+}

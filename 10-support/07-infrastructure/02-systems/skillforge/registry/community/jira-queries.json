@@ -1,0 +1,11 @@
+{
+  "id": "jira-queries",
+  "name": "jira-queries",
+  "version": "1.0.0",
+  "description": "Jira Queries and Operations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/atlassian-mcp/references/jira-queries.md",
+    "provides_capability": "external-skill"
+  }
+}

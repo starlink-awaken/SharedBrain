@@ -1,0 +1,11 @@
+{
+  "id": "resource-optimization",
+  "name": "resource-optimization",
+  "version": "1.0.0",
+  "description": "Resource Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-load-scale/references/resource-optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

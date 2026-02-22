@@ -1,0 +1,11 @@
+{
+  "id": "workflow_adaptation_plan",
+  "name": "WORKFLOW_ADAPTATION_PLAN",
+  "version": "1.0.0",
+  "description": "GitHub Workflow Adaptation Plan",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/WORKFLOW_ADAPTATION_PLAN.md",
+    "provides_capability": "external-skill"
+  }
+}

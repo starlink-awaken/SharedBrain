@@ -1,0 +1,11 @@
+{
+  "id": "customerio-performance-tuning",
+  "name": "customerio-performance-tuning",
+  "version": "1.0.0",
+  "description": "customerio-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/customerio/customerio-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

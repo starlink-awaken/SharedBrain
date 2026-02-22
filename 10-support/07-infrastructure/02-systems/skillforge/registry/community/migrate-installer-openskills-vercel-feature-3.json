@@ -1,0 +1,11 @@
+{
+  "id": "migrate-installer-openskills-vercel.feature",
+  "name": "migrate-installer-openskills-vercel.feature",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/.specs/tasks/draft/migrate-installer-openskills-vercel.feature.md",
+    "provides_capability": "external-skill"
+  }
+}

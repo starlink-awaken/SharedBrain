@@ -1,0 +1,11 @@
+{
+  "id": "quality-kpi-framework",
+  "name": "quality-kpi-framework",
+  "version": "1.0.0",
+  "description": "Quality KPI Framework",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/quality-manager-qmr/references/quality-kpi-framework.md",
+    "provides_capability": "external-skill"
+  }
+}

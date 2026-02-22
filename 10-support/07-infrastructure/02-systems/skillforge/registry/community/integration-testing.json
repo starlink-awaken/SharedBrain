@@ -1,0 +1,11 @@
+{
+  "id": "integration-testing",
+  "name": "integration-testing",
+  "version": "1.0.0",
+  "description": "Integration Testing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/test-master/references/integration-testing.md",
+    "provides_capability": "external-skill"
+  }
+}

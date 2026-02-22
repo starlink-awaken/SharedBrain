@@ -1,0 +1,11 @@
+{
+  "id": "framer-webhooks-events",
+  "name": "framer-webhooks-events",
+  "version": "1.0.0",
+  "description": "framer-webhooks-events",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/framer/framer-webhooks-events.md",
+    "provides_capability": "external-skill"
+  }
+}

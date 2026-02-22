@@ -31,13 +31,13 @@ PROTECTION_RINGS = {
         "requires": "RFC + @Prime批准"
     },
     "1": {
-        "dirs": ["04-governance/02-standards"],
+        "dirs": ["04-governance/03-standards"],
         "name": "Ring 1",
         "desc": "标准文件",
         "requires": "RFC + Board审批"
     },
     "2": {
-        "dirs": ["04-governance/03-protocols", "08-infrastructure/02-systems"],
+        "dirs": ["04-governance/02-protocols", "08-infrastructure/02-systems"],
         "name": "Ring 2",
         "desc": "协议和系统文件",
         "requires": "@Keeper审批"

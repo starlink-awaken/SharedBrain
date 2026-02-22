@@ -21,7 +21,7 @@ else:
 sys.path.append(str(ROOT_DIR))
 for path in ["matrix", "antibody/bots", "antibody", "skillforge", "memory", "perception", "hive", "dashboard", "governance"]:
     sys.path.append(os.path.join(str(ROOT_DIR), "08-infrastructure/02-systems", path))
-sys.path.append(os.path.join(str(ROOT_DIR), "07-memory/04-backups"))
+sys.path.append(os.path.join(str(ROOT_DIR), "07-memory/11-backups"))
 
 try:
     from matrix import MatrixEngine, ComplianceEdge

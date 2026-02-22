@@ -1,0 +1,11 @@
+{
+  "id": "replan_workflow",
+  "name": "replan_workflow",
+  "version": "1.0.0",
+  "description": "Epic Replan Workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-210-epic-coordinator/references/replan_workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

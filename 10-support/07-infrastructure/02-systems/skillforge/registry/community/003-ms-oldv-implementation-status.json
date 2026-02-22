@@ -1,0 +1,11 @@
+{
+  "id": "003-ms-oldv-implementation-status",
+  "name": "003-MS-OLDV-implementation-status",
+  "version": "1.0.0",
+  "description": "Implementation Status Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/003-MS-OLDV-implementation-status.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "analytics_state_detection",
+  "name": "ANALYTICS_STATE_DETECTION",
+  "version": "1.0.0",
+  "description": "Analytics State Detection System",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/docs_to_claude/ANALYTICS_STATE_DETECTION.md",
+    "provides_capability": "external-skill"
+  }
+}

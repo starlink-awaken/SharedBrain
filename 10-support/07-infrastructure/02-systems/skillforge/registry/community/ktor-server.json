@@ -1,0 +1,11 @@
+{
+  "id": "ktor-server",
+  "name": "ktor-server",
+  "version": "1.0.0",
+  "description": "Ktor Server",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/kotlin-specialist/references/ktor-server.md",
+    "provides_capability": "external-skill"
+  }
+}

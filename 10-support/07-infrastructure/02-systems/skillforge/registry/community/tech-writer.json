@@ -1,0 +1,11 @@
+{
+  "id": "tech-writer",
+  "name": "tech-writer",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/plugins/sdd/agents/tech-writer.md",
+    "provides_capability": "external-skill"
+  }
+}

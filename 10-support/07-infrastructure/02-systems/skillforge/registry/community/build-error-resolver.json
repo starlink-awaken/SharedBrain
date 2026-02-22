@@ -1,0 +1,11 @@
+{
+  "id": "build-error-resolver",
+  "name": "build-error-resolver",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/docs/zh-CN/agents/build-error-resolver.md",
+    "provides_capability": "external-skill"
+  }
+}

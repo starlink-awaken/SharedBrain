@@ -1,0 +1,11 @@
+{
+  "id": "coderabbit-common-errors",
+  "name": "coderabbit-common-errors",
+  "version": "1.0.0",
+  "description": "coderabbit-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/coderabbit/coderabbit-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

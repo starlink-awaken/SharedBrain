@@ -1,0 +1,11 @@
+{
+  "id": "composables-patterns",
+  "name": "composables-patterns",
+  "version": "1.0.0",
+  "description": "Composables Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/vue-expert-js/references/composables-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

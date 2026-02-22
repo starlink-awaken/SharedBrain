@@ -1,0 +1,11 @@
+{
+  "id": "brand_voice_analysis_example",
+  "name": "brand_voice_analysis_example",
+  "version": "1.0.0",
+  "description": "Brand Voice Analysis Example",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/content-creator/examples/brand_voice_analysis_example.md",
+    "provides_capability": "external-skill"
+  }
+}

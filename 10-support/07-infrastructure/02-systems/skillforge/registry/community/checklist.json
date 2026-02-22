@@ -1,0 +1,11 @@
+{
+  "id": "checklist",
+  "name": "CHECKLIST",
+  "version": "1.0.0",
+  "description": "Pre-Flight Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/ppt-creator/references/CHECKLIST.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "node-essentials",
+  "name": "node-essentials",
+  "version": "1.0.0",
+  "description": "Node.js Essentials",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/javascript-pro/references/node-essentials.md",
+    "provides_capability": "external-skill"
+  }
+}

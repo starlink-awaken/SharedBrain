@@ -1,0 +1,11 @@
+{
+  "id": "salesloft-sdk-patterns",
+  "name": "salesloft-sdk-patterns",
+  "version": "1.0.0",
+  "description": "salesloft-sdk-patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/salesloft/salesloft-sdk-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

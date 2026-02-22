@@ -1,0 +1,11 @@
+{
+  "id": "react_folder_structure",
+  "name": "react_folder_structure",
+  "version": "1.0.0",
+  "description": "React Folder Structure Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-721-frontend-restructure/references/react_folder_structure.md",
+    "provides_capability": "external-skill"
+  }
+}

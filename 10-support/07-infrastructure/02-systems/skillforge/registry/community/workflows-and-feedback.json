@@ -1,0 +1,11 @@
+{
+  "id": "workflows-and-feedback",
+  "name": "workflows-and-feedback",
+  "version": "1.0.0",
+  "description": "Workflows and Feedback Loops",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/featbit-marketplace/.claude/skills/claude-skills-best-practices/references/workflows-and-feedback.md",
+    "provides_capability": "external-skill"
+  }
+}

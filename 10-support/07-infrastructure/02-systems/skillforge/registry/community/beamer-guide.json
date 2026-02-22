@@ -1,0 +1,11 @@
+{
+  "id": "beamer_guide",
+  "name": "beamer_guide",
+  "version": "1.0.0",
+  "description": "LaTeX Beamer Guide for Scientific Presentations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-slides/references/beamer_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "procore-prod-checklist",
+  "name": "procore-prod-checklist",
+  "version": "1.0.0",
+  "description": "procore-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/procore/procore-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

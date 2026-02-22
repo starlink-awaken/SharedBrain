@@ -17,7 +17,7 @@ from typing import List, Dict, Any
 class ProjectionEngine:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.sync_manifest = self.root_dir / "04-governance/02-standards/sync-manifest.json"
+        self.sync_manifest = self.root_dir / "04-governance/03-standards/sync-manifest.json"
         self._init_manifest()
 
     def _init_manifest(self):

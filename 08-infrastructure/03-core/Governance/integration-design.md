@@ -669,7 +669,7 @@ class AgentRuntime:
 | T3 | @Builder (Circle 2) | approve | RFC-001.md | ✅ ALLOWED | N/A |
 | T4 | @Builder (Circle 2) | modify | SOUL.md (L0) | ❌ DENIED | LAYER_VIOLATION |
 | T5 | @GM (Circle 1) | modify | Vision.md (L1) | ✅ ALLOWED | N/A |
-| T6 | Guest (Circle 4) | read | 04-governance/02-standards/SoulInterface.md (L2) | ✅ ALLOWED | N/A |
+| T6 | Guest (Circle 4) | read | 04-governance/03-standards/SoulInterface.md (L2) | ✅ ALLOWED | N/A |
 | T7 | Guest (Circle 4) | modify | Workspace/draft.md (L4) | ❌ DENIED | PERMISSION_DENIED |
 | T8 | @Prime (Circle 0) | modify | SOUL.md (L0) | ✅ ALLOWED | N/A |
 
@@ -734,7 +734,7 @@ test_permission "T2" "@Worker-OpenCode" "modify" "Workspace/draft.md" "ALLOW"
 test_permission "T3" "@Builder" "approve" "Context/RFC_Active/RFC-001.md" "ALLOW"
 test_permission "T4" "@Builder" "modify" "SOUL.md" "DENY"
 test_permission "T5" "@GM" "modify" "Vision.md" "ALLOW"
-test_permission "T6" "Guest" "read" "04-governance/02-standards/SoulInterface.md" "ALLOW"
+test_permission "T6" "Guest" "read" "04-governance/03-standards/SoulInterface.md" "ALLOW"
 test_permission "T7" "Guest" "modify" "Workspace/draft.md" "DENY"
 test_permission "T8" "@Prime" "modify" "SOUL.md" "ALLOW"
 
@@ -839,7 +839,7 @@ Roles/
 ├── Builder/PROFILE.md                   # Board 成员 Profile 示例
 └── GM/PROFILE.md                        # 正式角色 Profile 示例
 
-04-governance/02-standards/
+04-governance/03-standards/
 ├── SoulInterface.md                     # Profile 标准 (12 维度)
 └── TrustCircles.md                      # 信任圈协议
 ```

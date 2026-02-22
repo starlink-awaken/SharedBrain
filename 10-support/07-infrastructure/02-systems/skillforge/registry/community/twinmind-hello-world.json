@@ -1,0 +1,11 @@
+{
+  "id": "twinmind-hello-world",
+  "name": "twinmind-hello-world",
+  "version": "1.0.0",
+  "description": "twinmind-hello-world",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/twinmind/twinmind-hello-world.md",
+    "provides_capability": "external-skill"
+  }
+}

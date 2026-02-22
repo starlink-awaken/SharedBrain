@@ -1,0 +1,11 @@
+{
+  "id": "query-syntax",
+  "name": "query-syntax",
+  "version": "1.0.0",
+  "description": "Datadog Query Syntax",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/datadog-cli/references/query-syntax.md",
+    "provides_capability": "external-skill"
+  }
+}

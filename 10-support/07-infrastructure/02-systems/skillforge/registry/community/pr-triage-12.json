@@ -1,0 +1,11 @@
+{
+  "id": "pr-triage-12",
+  "name": "PR-Triage-12",
+  "version": "1.0.0",
+  "description": "Phase 12: Feature PRs \u2014 Evaluation & Decision",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/PR-Triage/PR-Triage-12.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "test-driven-development",
+  "name": "test-driven-development",
+  "version": "1.0.0",
+  "description": "test-driven-development - TDD Methodology Skill",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/tdd/test-driven-development.md",
+    "provides_capability": "external-skill"
+  }
+}

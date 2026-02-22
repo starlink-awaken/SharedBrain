@@ -20,6 +20,6 @@ SharedBrain 的运行上下文层。存储动态提案 (RFC)、项目进度以�
 
 ## STRUCTURE
 - [**01-rfc/**](./01-rfc/INDEX.md)
-- [**02-projects/**](./02-projects/)
-- [**03-sessions/**](./03-sessions/)
+- [**03-projects/**](./03-projects/)
+- [**04-sessions/**](./04-sessions/)
 

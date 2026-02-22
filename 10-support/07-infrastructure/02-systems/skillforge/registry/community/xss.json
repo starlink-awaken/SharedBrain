@@ -1,0 +1,11 @@
+{
+  "id": "xss",
+  "name": "xss",
+  "version": "1.0.0",
+  "description": "XSS Vulnerability Analysis Methodology",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/wooyun-legacy/skills/wooyun-legacy/references/xss.md",
+    "provides_capability": "external-skill"
+  }
+}

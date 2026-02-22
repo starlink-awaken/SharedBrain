@@ -1,0 +1,11 @@
+{
+  "id": "cursor-upgrade-migration",
+  "name": "cursor-upgrade-migration",
+  "version": "1.0.0",
+  "description": "cursor-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/cursor/cursor-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "example-5-content-calendar",
+  "name": "example-5-content-calendar",
+  "version": "1.0.0",
+  "description": "Example 5: Content Strategist - 90-Day Editorial Calendar",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/generated-skills/prompt-factory/examples/example-5-content-calendar.md",
+    "provides_capability": "external-skill"
+  }
+}

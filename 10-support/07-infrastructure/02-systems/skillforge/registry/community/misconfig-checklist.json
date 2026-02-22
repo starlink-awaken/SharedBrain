@@ -1,0 +1,11 @@
+{
+  "id": "misconfig-checklist",
+  "name": "misconfig-checklist",
+  "version": "1.0.0",
+  "description": "Misconfiguration Testing Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/wooyun-legacy/skills/wooyun-legacy/references/checklists/misconfig-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "subagents_guide",
+  "name": "SUBAGENTS_GUIDE",
+  "version": "1.0.0",
+  "description": "Complete Guide to Creating Claude Code Agents",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/docs_to_claude/SUBAGENTS_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

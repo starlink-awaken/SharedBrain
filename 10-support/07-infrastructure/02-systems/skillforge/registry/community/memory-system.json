@@ -1,0 +1,11 @@
+{
+  "id": "memory-system",
+  "name": "memory-system",
+  "version": "1.0.0",
+  "description": "Memory System Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/references/memory-system.md",
+    "provides_capability": "external-skill"
+  }
+}

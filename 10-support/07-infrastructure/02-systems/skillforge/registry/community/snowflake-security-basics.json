@@ -1,0 +1,11 @@
+{
+  "id": "snowflake-security-basics",
+  "name": "snowflake-security-basics",
+  "version": "1.0.0",
+  "description": "snowflake-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/snowflake/snowflake-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

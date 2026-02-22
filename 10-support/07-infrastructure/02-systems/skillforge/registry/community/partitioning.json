@@ -1,0 +1,11 @@
+{
+  "id": "partitioning",
+  "name": "partitioning",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/database/database-partition-manager/commands/partitioning.md",
+    "provides_capability": "external-skill"
+  }
+}

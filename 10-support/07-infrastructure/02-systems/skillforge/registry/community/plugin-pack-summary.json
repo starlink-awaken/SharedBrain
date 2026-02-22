@@ -1,0 +1,11 @@
+{
+  "id": "plugin_pack_summary",
+  "name": "PLUGIN_PACK_SUMMARY",
+  "version": "1.0.0",
+  "description": "DevOps Infrastructure Plugin Pack - Summary",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/devops/PLUGIN_PACK_SUMMARY.md",
+    "provides_capability": "external-skill"
+  }
+}

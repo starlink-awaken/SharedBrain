@@ -1,0 +1,11 @@
+{
+  "id": "inference",
+  "name": "inference",
+  "version": "1.0.0",
+  "description": "MoE Inference Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/emerging-techniques-moe-training/references/inference.md",
+    "provides_capability": "external-skill"
+  }
+}

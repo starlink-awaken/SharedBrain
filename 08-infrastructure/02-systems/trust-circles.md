@@ -46,8 +46,8 @@ TrustCircles (信任圈) 是 SharedBrain 的**运行时信任评估机制**。�
 |:---|:---|:---|
 | Ring -1 | @Prime 绝对权威 | Circle 0 |
 | Ring 0 | L0 内核不可变 | Circle 0 |
-| Ring 1 | 04-governance/02-standards/Constitution | Circle 1 |
-| Ring 2 | 04-governance/03-protocols/Systems | Circle 1-2 |
+| Ring 1 | 04-governance/03-standards/Constitution | Circle 1 |
+| Ring 2 | 04-governance/02-protocols/Systems | Circle 1-2 |
 | Ring 3 | Roles/Agents | Circle 2-3 |
 | Ring 4 | Memories/Data | Circle 3 |
 
@@ -73,7 +73,7 @@ TrustCircles (信任圈) 是 SharedBrain 的**运行时信任评估机制**。�
 **准入条件**:
 - @GM (治理者)
 - @Avatar (用户化身)
-- 04-governance/02-standards/Constitution 层级文件
+- 04-governance/03-standards/Constitution 层级文件
 
 **初始信任分**: 90-95
 
@@ -89,12 +89,12 @@ TrustCircles (信任圈) 是 SharedBrain 的**运行时信任评估机制**。�
 
 **准入条件**:
 - @Builder, @Devil, @Sage, @Keeper (L2 执行角色)
-- 04-governance/03-protocols/Systems 层级文件
+- 04-governance/02-protocols/Systems 层级文件
 
 **初始信任分**: 75
 
 **特权**:
-- 可修改 04-governance/03-protocols/Systems
+- 可修改 04-governance/02-protocols/Systems
 - 可提交 RFC 提案
 - 可执行分配的任务
 
@@ -208,7 +208,7 @@ Bulletin 发布 TRUST_UPDATE
 
 ## 4. 运营保障
 
-> 依据 `04-governance/02-standards/GovernanceOps.md` §1 运营保障清单
+> 依据 `04-governance/03-standards/GovernanceOps.md` §1 运营保障清单
 
 | # | 维度 | 声明 |
 |:---|:---|:---|

@@ -1,0 +1,11 @@
+{
+  "id": "migrations",
+  "name": "migrations",
+  "version": "1.0.0",
+  "description": "Migration Principles",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/database-design/migrations.md",
+    "provides_capability": "external-skill"
+  }
+}

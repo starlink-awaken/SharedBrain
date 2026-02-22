@@ -15,7 +15,7 @@ from typing import List, Dict, Any, Optional
 
 # Paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-EVIDENCE_DIR = ROOT_DIR / "07-memory/05-evidence"
+EVIDENCE_DIR = ROOT_DIR / "07-memory/10-evidence"
 
 def generate_evidence(
     capability_id: str,

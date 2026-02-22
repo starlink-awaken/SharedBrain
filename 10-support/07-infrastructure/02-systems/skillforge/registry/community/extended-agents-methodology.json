@@ -1,0 +1,11 @@
+{
+  "id": "extended-agents-methodology",
+  "name": "extended-agents-methodology",
+  "version": "1.0.0",
+  "description": "\u6269\u5c55 Agent \u65b9\u6cd5\u8bba",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Local-Skills/SocialGuessSkills/docs/extended-agents-methodology.md",
+    "provides_capability": "external-skill"
+  }
+}

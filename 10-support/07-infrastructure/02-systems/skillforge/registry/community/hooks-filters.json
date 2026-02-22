@@ -1,0 +1,11 @@
+{
+  "id": "hooks-filters",
+  "name": "hooks-filters",
+  "version": "1.0.0",
+  "description": "Hooks & Filters",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/wordpress-pro/references/hooks-filters.md",
+    "provides_capability": "external-skill"
+  }
+}

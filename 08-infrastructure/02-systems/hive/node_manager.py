@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict, List, Any
 
 # ABSOLUTE TRUTH PATH
-TRUE_DB_PATH = "/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/07-memory/03-sqlite/hive_nodes.db"
+TRUE_DB_PATH = "/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/07-memory/04-sqlite/hive_nodes.db"
 
 class NodeManager:
     def __init__(self, root_dir: Path):

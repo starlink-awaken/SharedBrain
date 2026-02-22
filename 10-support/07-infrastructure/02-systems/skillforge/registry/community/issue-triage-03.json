@@ -1,0 +1,11 @@
+{
+  "id": "issue-triage-03",
+  "name": "ISSUE-TRIAGE-03",
+  "version": "1.0.0",
+  "description": "Phase 03: Close Already-Fixed Issues",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/Wizard-2026-02-07-2/2026-02-07-Issue-Triage/ISSUE-TRIAGE-03.md",
+    "provides_capability": "external-skill"
+  }
+}

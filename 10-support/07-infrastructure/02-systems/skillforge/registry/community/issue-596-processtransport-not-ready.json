@@ -1,0 +1,11 @@
+{
+  "id": "issue-596-processtransport-not-ready",
+  "name": "issue-596-processtransport-not-ready",
+  "version": "1.0.0",
+  "description": "Issue 596: ProcessTransport is not ready for writing - Generator aborted on every observation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/issue-596-processtransport-not-ready.md",
+    "provides_capability": "external-skill"
+  }
+}

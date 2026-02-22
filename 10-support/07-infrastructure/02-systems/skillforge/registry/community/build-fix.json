@@ -1,0 +1,11 @@
+{
+  "id": "build-fix",
+  "name": "build-fix",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/.opencode/commands/build-fix.md",
+    "provides_capability": "external-skill"
+  }
+}

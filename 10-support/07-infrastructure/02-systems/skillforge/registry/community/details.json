@@ -1,0 +1,11 @@
+{
+  "id": "details",
+  "name": "details",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/productivity/vibe-guide/commands/details.md",
+    "provides_capability": "external-skill"
+  }
+}

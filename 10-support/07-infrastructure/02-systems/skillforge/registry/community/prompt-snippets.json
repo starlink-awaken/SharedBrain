@@ -1,0 +1,11 @@
+{
+  "id": "prompt-snippets",
+  "name": "prompt-snippets",
+  "version": "1.0.0",
+  "description": "Prompt Snippets for Opus 4.5",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/claude-opus-4-5-migration/references/prompt-snippets.md",
+    "provides_capability": "external-skill"
+  }
+}

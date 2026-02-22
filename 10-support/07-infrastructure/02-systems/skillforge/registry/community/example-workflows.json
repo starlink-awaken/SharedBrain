@@ -1,0 +1,11 @@
+{
+  "id": "example-workflows",
+  "name": "example-workflows",
+  "version": "1.0.0",
+  "description": "Example Workflows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/examples/pi-pathfinder/skills/skill-adapter/references/example-workflows.md",
+    "provides_capability": "external-skill"
+  }
+}

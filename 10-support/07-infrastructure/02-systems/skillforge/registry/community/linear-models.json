@@ -1,0 +1,11 @@
+{
+  "id": "linear_models",
+  "name": "linear_models",
+  "version": "1.0.0",
+  "description": "Linear Regression Models Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/statsmodels/references/linear_models.md",
+    "provides_capability": "external-skill"
+  }
+}

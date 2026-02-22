@@ -1,0 +1,11 @@
+{
+  "id": "vibe-kanban",
+  "name": "vibe-kanban",
+  "version": "1.0.0",
+  "description": "Vibe Kanban Integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/loki-mode/integrations/vibe-kanban.md",
+    "provides_capability": "external-skill"
+  }
+}

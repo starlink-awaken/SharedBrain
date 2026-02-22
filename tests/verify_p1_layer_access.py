@@ -62,7 +62,7 @@ def test_get_layer_from_path():
         ("01-philosophy/02-dimensions/index.md", -1),
         ("02-heaven/03-constraint/rules.md", 0),
         ("03-vision/01-mission/mission.md", 1),
-        ("04-governance/02-standards/protocol.md", 2),
+        ("04-governance/03-standards/protocol.md", 2),
         ("05-actors/01-board/board.md", 3),
         ("06-context/01-rfc/active/test.md", 3),
         ("07-memory/01-state/db.json", 4),  # Default L4
@@ -93,12 +93,12 @@ def test_validate_access_downward():
         # L0 can access all lower layers
         (0, "02-heaven/01-constitution/soul.md", True),
         (0, "03-vision/01-mission/mission.md", True),
-        (0, "04-governance/02-standards/test.md", True),
+        (0, "04-governance/03-standards/test.md", True),
         (0, "05-actors/01-board/board.md", True),
         (0, "07-memory/01-state/data.json", True),
 
         # L1 can access L2-L4
-        (1, "04-governance/02-standards/test.md", True),
+        (1, "04-governance/03-standards/test.md", True),
         (1, "05-actors/01-board/board.md", True),
         (1, "07-memory/01-state/data.json", True),
 
@@ -133,13 +133,13 @@ def test_validate_access_upward():
         # L4 cannot access L0-L3
         (4, "02-heaven/01-constitution/soul.md", False),
         (4, "03-vision/01-mission/mission.md", False),
-        (4, "04-governance/02-standards/test.md", False),
+        (4, "04-governance/03-standards/test.md", False),
         (4, "05-actors/01-board/board.md", False),
 
         # L3 cannot access L0-L2
         (3, "02-heaven/01-constitution/soul.md", False),
         (3, "03-vision/01-mission/mission.md", False),
-        (3, "04-governance/02-standards/test.md", False),
+        (3, "04-governance/03-standards/test.md", False),
 
         # L2 cannot access L0-L1
         (2, "02-heaven/01-constitution/soul.md", False),

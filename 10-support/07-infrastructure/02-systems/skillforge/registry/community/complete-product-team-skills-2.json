@@ -1,0 +1,11 @@
+{
+  "id": "complete_product_team_skills",
+  "name": "complete_product_team_skills",
+  "version": "1.0.0",
+  "description": "\ud83c\udfaf Complete Product Team Skills Suite - All 5 Roles",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/product-team/complete_product_team_skills.md",
+    "provides_capability": "external-skill"
+  }
+}

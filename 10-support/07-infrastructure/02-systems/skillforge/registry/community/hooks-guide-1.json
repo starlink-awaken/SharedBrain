@@ -1,0 +1,11 @@
+{
+  "id": "hooks_guide",
+  "name": "hooks_guide",
+  "version": "1.0.0",
+  "description": "Git Hooks Configuration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-742-precommit-setup/references/hooks_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

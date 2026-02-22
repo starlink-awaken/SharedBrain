@@ -1,0 +1,11 @@
+{
+  "id": "lookahead",
+  "name": "lookahead",
+  "version": "1.0.0",
+  "description": "Lookahead Decoding: Jacobi Iteration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/emerging-techniques-speculative-decoding/references/lookahead.md",
+    "provides_capability": "external-skill"
+  }
+}

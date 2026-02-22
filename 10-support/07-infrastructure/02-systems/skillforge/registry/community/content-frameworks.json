@@ -1,0 +1,11 @@
+{
+  "id": "content_frameworks",
+  "name": "content_frameworks",
+  "version": "1.0.0",
+  "description": "Content Creation Frameworks & Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/content-creator/references/content_frameworks.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "mode-hierarchy",
+  "name": "mode-hierarchy",
+  "version": "1.0.0",
+  "description": "Execution Mode Hierarchy",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/docs/partials/mode-hierarchy.md",
+    "provides_capability": "external-skill"
+  }
+}

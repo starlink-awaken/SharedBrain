@@ -1,0 +1,11 @@
+{
+  "id": "postgresql_backup_restore",
+  "name": "postgresql_backup_restore",
+  "version": "1.0.0",
+  "description": "PostgreSQL Backup and Restore Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/database/database-backup-automator/skills/automating-database-backups/references/postgresql_backup_restore.md",
+    "provides_capability": "external-skill"
+  }
+}

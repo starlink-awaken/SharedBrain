@@ -11,7 +11,7 @@ from typing import Dict, List, Any
 class ArchOptimizer:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.db_memory = self.root_dir / "07-memory/03-sqlite/memory.db"
+        self.db_memory = self.root_dir / "07-memory/04-sqlite/memory.db"
 
     def analyze_structural_debt(self) -> List[Dict[str, Any]]:
         """Identifies modules with repeated violations over time."""

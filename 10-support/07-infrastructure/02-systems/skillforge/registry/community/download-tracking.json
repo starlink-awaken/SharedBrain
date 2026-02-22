@@ -1,0 +1,11 @@
+{
+  "id": "download_tracking",
+  "name": "DOWNLOAD_TRACKING",
+  "version": "1.0.0",
+  "description": "Download Tracking System",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/docs_to_claude/DOWNLOAD_TRACKING.md",
+    "provides_capability": "external-skill"
+  }
+}

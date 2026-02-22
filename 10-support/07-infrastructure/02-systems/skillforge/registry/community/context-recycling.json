@@ -1,0 +1,11 @@
+{
+  "id": "context-recycling",
+  "name": "context-recycling",
+  "version": "1.0.0",
+  "description": "Context Recycling",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-context-optimization/references/context-recycling.md",
+    "provides_capability": "external-skill"
+  }
+}

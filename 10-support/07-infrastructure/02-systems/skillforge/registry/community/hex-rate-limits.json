@@ -1,0 +1,11 @@
+{
+  "id": "hex-rate-limits",
+  "name": "hex-rate-limits",
+  "version": "1.0.0",
+  "description": "hex-rate-limits",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/hex/hex-rate-limits.md",
+    "provides_capability": "external-skill"
+  }
+}

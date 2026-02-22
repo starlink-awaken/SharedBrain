@@ -1,0 +1,11 @@
+{
+  "id": "track-versions",
+  "name": "track-versions",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-ml/model-versioning-tracker/commands/track-versions.md",
+    "provides_capability": "external-skill"
+  }
+}

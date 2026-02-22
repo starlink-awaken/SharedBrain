@@ -1,0 +1,11 @@
+{
+  "id": "treatment_recommendations",
+  "name": "treatment_recommendations",
+  "version": "1.0.0",
+  "description": "Treatment Recommendations Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-decision-support/references/treatment_recommendations.md",
+    "provides_capability": "external-skill"
+  }
+}

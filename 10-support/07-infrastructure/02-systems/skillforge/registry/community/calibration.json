@@ -1,0 +1,11 @@
+{
+  "id": "calibration",
+  "name": "calibration",
+  "version": "1.0.0",
+  "description": "GPTQ Calibration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/optimization-gptq/references/calibration.md",
+    "provides_capability": "external-skill"
+  }
+}

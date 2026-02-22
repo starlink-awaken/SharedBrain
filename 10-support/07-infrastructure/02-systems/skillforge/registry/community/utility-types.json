@@ -1,0 +1,11 @@
+{
+  "id": "utility-types",
+  "name": "utility-types",
+  "version": "1.0.0",
+  "description": "Utility Types",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/typescript-pro/references/utility-types.md",
+    "provides_capability": "external-skill"
+  }
+}

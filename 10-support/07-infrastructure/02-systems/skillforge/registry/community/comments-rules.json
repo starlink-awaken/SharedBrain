@@ -1,0 +1,11 @@
+{
+  "id": "comments_rules",
+  "name": "comments_rules",
+  "version": "1.0.0",
+  "description": "Code Comments Rules",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-610-code-comments-auditor/references/comments_rules.md",
+    "provides_capability": "external-skill"
+  }
+}

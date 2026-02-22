@@ -1,0 +1,11 @@
+{
+  "id": "session_file_format",
+  "name": "session_file_format",
+  "version": "1.0.0",
+  "description": "Claude Code Session File Format",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/claude-code-history-files-finder/references/session_file_format.md",
+    "provides_capability": "external-skill"
+  }
+}

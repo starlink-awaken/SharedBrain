@@ -1,0 +1,11 @@
+{
+  "id": "cleanup-worker-service-nonsense-logic",
+  "name": "cleanup-worker-service-nonsense-logic",
+  "version": "1.0.0",
+  "description": "Plan: Cleanup worker-service.ts Unjustified Logic",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/.claude/plans/cleanup-worker-service-nonsense-logic.md",
+    "provides_capability": "external-skill"
+  }
+}

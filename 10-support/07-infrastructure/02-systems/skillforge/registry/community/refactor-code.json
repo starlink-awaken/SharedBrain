@@ -1,0 +1,11 @@
+{
+  "id": "refactor-code",
+  "name": "refactor-code",
+  "version": "1.0.0",
+  "description": "Intelligently Refactor and Improve Code Quality",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/utilities/refactor-code.md",
+    "provides_capability": "external-skill"
+  }
+}

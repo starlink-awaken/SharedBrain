@@ -59,7 +59,7 @@ class Antibody:
         import shutil
         import re
 
-        db_dir = Path(ROOT_DIR) / "07-memory/03-sqlite"
+        db_dir = Path(ROOT_DIR) / "07-memory/04-sqlite"
         backup_dir = Path(ROOT_DIR) / "99-backup/auto-gc"
         backup_dir.mkdir(parents=True, exist_ok=True)
 

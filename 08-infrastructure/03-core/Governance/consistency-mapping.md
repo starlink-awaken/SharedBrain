@@ -74,7 +74,7 @@ Doc ≝ {Intent, Structure, Constraints}
 |-------|---------|---------|------|
 | **L0** | 宪法级文档 | Circle 0 (God Mode) | `SOUL.md`, `.layermap.yaml` |
 | **L1** | 愿景与组织架构 | Circle 0-1 (Prime + Board) | `Vision.md`, `Constitution.md` |
-| **L2** | 标准与治理规则 | Circle 0-1 (Prime + Board) | `04-governance/02-standards/*.md`, `Infrastructure/Governance/*.md` |
+| **L2** | 标准与治理规则 | Circle 0-1 (Prime + Board) | `04-governance/03-standards/*.md`, `Infrastructure/Governance/*.md` |
 | **L3** | 基础设施与项目 | Circle 0-2 (Prime + Board + Strategy) | `Infrastructure/`, `Projects/`, `Agents/Implementation/` |
 | **L4** | 工作空间与产出 | Circle 0-3 (Prime + Board + Strategy + Execution) | `Workspace/`, `Memories/`, `Hive/` |
 
@@ -96,7 +96,7 @@ layer_mapping:
     - "Organization/**"                  # 组织架构（如果存在）
   
   L2:
-    - "04-governance/02-standards/**/*.md"                # 标准文档
+    - "04-governance/03-standards/**/*.md"                # 标准文档
     - "Infrastructure/Governance/**"     # 治理规则
     - "Agents/Profiles/**/*.md"          # Agent 身份定义
   
@@ -134,7 +134,7 @@ exceptions:
 **匹配逻辑** (从高到低):
 
 1. **精确匹配** — `SOUL.md` 直接匹配 L0
-2. **目录前缀** — `04-governance/02-standards/SoulInterface.md` 匹配 `04-governance/02-standards/**` (L2)
+2. **目录前缀** — `04-governance/03-standards/SoulInterface.md` 匹配 `04-governance/03-standards/**` (L2)
 3. **通配符** — `Workspace/draft.txt` 匹配 `Workspace/**` (L4)
 4. **默认规则** — 未匹配的文件默认为 **L4** (最低权限要求)
 
@@ -428,7 +428,7 @@ if [ ! -f "$LAYERMAP_FILE" ]; then
                 echo "L0" ;;
             Vision.md|Constitution.md|Organization/*)
                 echo "L1" ;;
-            04-governance/02-standards/*|Infrastructure/Governance/*)
+            04-governance/03-standards/*|Infrastructure/Governance/*)
                 echo "L2" ;;
             Infrastructure/*|Projects/*|Agents/Implementation/*|Report/*)
                 echo "L3" ;;
@@ -608,7 +608,7 @@ layer_mapping:
     - "Organization/**"
   
   L2:
-    - "04-governance/02-standards/**/*.md"
+    - "04-governance/03-standards/**/*.md"
     - "Infrastructure/Governance/**"
     - "Agents/Profiles/**/*.md"
   
@@ -654,7 +654,7 @@ exceptions:
 | 测试场景 | 操作 | 预期结果 |
 |---------|------|---------|
 | **L0 文件保护** | Worker 修改 `SOUL.md` | ❌ 拒绝提交，输出 `LAYER_VIOLATION: Worker (Circle 3) cannot modify layer L0` |
-| **L2 权限检查** | Worker 修改 `04-governance/02-standards/SoulInterface.md` | ❌ 拒绝提交 |
+| **L2 权限检查** | Worker 修改 `04-governance/03-standards/SoulInterface.md` | ❌ 拒绝提交 |
 | **L4 正常操作** | Worker 修改 `Workspace/draft.md` | ✅ 允许提交 |
 | **God Mode 绕过** | Prime (Circle 0) 修改任何文件 | ✅ 允许提交 |
 | **Board 权限** | Board (Circle 1) 修改 `Vision.md` | ✅ 允许提交 |
@@ -799,7 +799,7 @@ Infrastructure/Governance/
     ├── permissions.rego                # M7-2 产出
     └── permissions_test.rego           # M7-2 产出
 
-04-governance/02-standards/
+04-governance/03-standards/
 └── SoulInterface.md                    # Layer 定义参考
 ```
 

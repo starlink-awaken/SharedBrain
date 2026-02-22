@@ -1015,17 +1015,17 @@ Workers 是 L4 层的临时执行代理，按 Soul Interface 简化版定义。
 
 | 文档 | 位置 | 关键内容 |
 |:---|:---|:---|
-| Soul Interface | `04-governance/02-standards/soul-interface.md` | 12 维度接口标准 |
+| Soul Interface | `04-governance/03-standards/soul-interface.md` | 12 维度接口标准 |
 | Prime Axiom | `02-heaven/01-being/prime-axiom.md` | @Prime 六大公理 |
 | Meta Rules | `02-heaven/03-constraint/meta-rules.md` | 元规则与中断系统 |
 | Governance Law | `02-heaven/03-constraint/governance-law.md` | GL-1~GL-6 治理法则 |
 | Charter | `04-governance/01-constitution/charter.md` | Board、Protocols、仲裁规则 |
-| RFC Protocol | `04-governance/03-protocols/rfc.md` | 提案审批流程 |
-| Protocol A | `04-governance/03-protocols/protocol-a.md` | 深度决策模式 |
-| Protocol B | `04-governance/03-protocols/protocol-b.md` | 快速迭代模式 |
-| Protocol C | `04-governance/03-protocols/protocol-c.md` | 复盘模式 |
-| Protocol D | `04-governance/03-protocols/protocol-d.md` | 刻蚀/内化模式 |
-| Protocol R | `04-governance/03-protocols/r-research.md` | 调研协议 |
+| RFC Protocol | `04-governance/02-protocols/rfc.md` | 提案审批流程 |
+| Protocol A | `04-governance/02-protocols/protocol-a.md` | 深度决策模式 |
+| Protocol B | `04-governance/02-protocols/protocol-b.md` | 快速迭代模式 |
+| Protocol C | `04-governance/02-protocols/protocol-c.md` | 复盘模式 |
+| Protocol D | `04-governance/02-protocols/protocol-d.md` | 刻蚀/内化模式 |
+| Protocol R | `04-governance/02-protocols/r-research.md` | 调研协议 |
 
 ---
 

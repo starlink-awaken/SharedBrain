@@ -1,0 +1,11 @@
+{
+  "id": "command-execution",
+  "name": "command-execution",
+  "version": "1.0.0",
+  "description": "Command Execution Vulnerability Analysis Methodology",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/wooyun-legacy/skills/wooyun-legacy/references/command-execution.md",
+    "provides_capability": "external-skill"
+  }
+}

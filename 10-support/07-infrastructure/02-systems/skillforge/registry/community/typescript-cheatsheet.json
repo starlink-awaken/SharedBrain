@@ -1,0 +1,11 @@
+{
+  "id": "typescript-cheatsheet",
+  "name": "typescript-cheatsheet",
+  "version": "1.0.0",
+  "description": "TypeScript Cheatsheet",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/typescript-expert/references/typescript-cheatsheet.md",
+    "provides_capability": "external-skill"
+  }
+}

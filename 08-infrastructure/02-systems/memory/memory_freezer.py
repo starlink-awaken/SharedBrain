@@ -13,7 +13,7 @@ class MemoryFreezer:
 
     def __init__(self, db_path: str = "07-memory/02-state/event_log.db"):
         self.db_path = db_path
-        self.cold_storage_dir = "07-memory/04-state/cold_storage/"
+        self.cold_storage_dir = "07-memory/02-state/cold_storage/"
         os.makedirs(self.cold_storage_dir, exist_ok=True)
 
     def freeze_inactive_events(self, threshold_days: int = 7) -> int:

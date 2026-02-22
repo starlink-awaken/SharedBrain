@@ -1,0 +1,11 @@
+{
+  "id": "ngrx",
+  "name": "ngrx",
+  "version": "1.0.0",
+  "description": "NgRx State Management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/angular-architect/references/ngrx.md",
+    "provides_capability": "external-skill"
+  }
+}

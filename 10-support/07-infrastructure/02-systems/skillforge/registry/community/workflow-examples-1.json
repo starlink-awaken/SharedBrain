@@ -1,0 +1,11 @@
+{
+  "id": "workflow_examples",
+  "name": "workflow_examples",
+  "version": "1.0.0",
+  "description": "Workflow Examples",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/claude-code-history-files-finder/references/workflow_examples.md",
+    "provides_capability": "external-skill"
+  }
+}

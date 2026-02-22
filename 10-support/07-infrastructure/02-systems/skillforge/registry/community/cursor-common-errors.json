@@ -1,0 +1,11 @@
+{
+  "id": "cursor-common-errors",
+  "name": "cursor-common-errors",
+  "version": "1.0.0",
+  "description": "cursor-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/cursor/cursor-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

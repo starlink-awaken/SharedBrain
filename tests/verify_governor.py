@@ -7,7 +7,7 @@ from typing import Dict, Any
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 # Add governance standards path explicitly
 sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../04-governance/02-standards"))
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../04-governance/03-standards"))
 )
 
 try:
@@ -32,7 +32,7 @@ except ImportError:
         spec = importlib.util.spec_from_file_location(
             "ils_core",
             os.path.abspath(
-                os.path.join(os.path.dirname(__file__), "../04-governance/02-standards/ils-core.py")
+                os.path.join(os.path.dirname(__file__), "../04-governance/03-standards/ils-core.py")
             ),
         )
         if spec and spec.loader:
@@ -105,7 +105,7 @@ class TestGovernorEnforcement(unittest.TestCase):
         context = {
             "actor": "worker-agent",
             "action": "write",
-            "target": "06-context/03-sessions/session-1.md",
+            "target": "06-context/04-sessions/session-1.md",
             "layer": 4,
             "reversible": True,
         }
@@ -114,7 +114,7 @@ class TestGovernorEnforcement(unittest.TestCase):
             result = ils.authorize(
                 actor="worker-agent",
                 action="write",
-                target="06-context/03-sessions/session-1.md",
+                target="06-context/04-sessions/session-1.md",
                 target_layer=4,
                 actor_layer=3,
                 reversible=True,

@@ -1,0 +1,11 @@
+{
+  "id": "advanced-cloud-scripts",
+  "name": "advanced-cloud-scripts",
+  "version": "1.0.0",
+  "description": "Advanced Cloud Pentesting Scripts",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/security/cloud-penetration-testing/references/advanced-cloud-scripts.md",
+    "provides_capability": "external-skill"
+  }
+}

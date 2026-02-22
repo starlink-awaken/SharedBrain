@@ -1,0 +1,11 @@
+{
+  "id": "ui-wireframe-examples",
+  "name": "ui-wireframe-examples",
+  "version": "1.0.0",
+  "description": "ASCII \u7ebf\u6846\u56fe\uff1a\u80fd\u529b\u6807\u51c6\u4e0e\u9ad8\u7ea7\u793a\u4f8b",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/prd-doc-writer/references/ui-wireframe-examples.md",
+    "provides_capability": "external-skill"
+  }
+}

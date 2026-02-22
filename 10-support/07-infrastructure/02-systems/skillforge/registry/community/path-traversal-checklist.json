@@ -1,0 +1,11 @@
+{
+  "id": "path-traversal-checklist",
+  "name": "path-traversal-checklist",
+  "version": "1.0.0",
+  "description": "Path Traversal Testing Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/wooyun-legacy/skills/wooyun-legacy/references/checklists/path-traversal-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

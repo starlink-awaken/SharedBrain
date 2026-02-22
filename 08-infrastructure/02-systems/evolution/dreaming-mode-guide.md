@@ -213,7 +213,7 @@ Tags:
 ### M4 Archive Structure
 
 ```
-07-memory/06-archive/
+07-memory/12-archive/
 └── 2026/
     └── 02/
         └── 18/

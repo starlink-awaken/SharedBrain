@@ -1,0 +1,11 @@
+{
+  "id": "find",
+  "name": "find",
+  "version": "1.0.0",
+  "description": "Task Find Command",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/orchestration/find.md",
+    "provides_capability": "external-skill"
+  }
+}

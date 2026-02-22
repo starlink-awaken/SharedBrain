@@ -1,0 +1,11 @@
+{
+  "id": "document-control-procedure-template",
+  "name": "document-control-procedure-template",
+  "version": "1.0.0",
+  "description": "Document Control Procedure Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-scientific-skills/scientific-skills/iso-13485-certification/assets/templates/procedures/document-control-procedure-template.md",
+    "provides_capability": "external-skill"
+  }
+}

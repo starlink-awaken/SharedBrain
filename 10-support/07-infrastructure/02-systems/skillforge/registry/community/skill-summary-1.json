@@ -1,0 +1,11 @@
+{
+  "id": "skill_summary",
+  "name": "SKILL_SUMMARY",
+  "version": "1.0.0",
+  "description": "MarkItDown Skill - Creation Summary",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/markitdown/SKILL_SUMMARY.md",
+    "provides_capability": "external-skill"
+  }
+}

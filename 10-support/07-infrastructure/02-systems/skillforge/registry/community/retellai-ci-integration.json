@@ -1,0 +1,11 @@
+{
+  "id": "retellai-ci-integration",
+  "name": "retellai-ci-integration",
+  "version": "1.0.0",
+  "description": "retellai-ci-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/retellai/retellai-ci-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

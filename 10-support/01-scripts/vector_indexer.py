@@ -13,8 +13,8 @@ from pathlib import Path
 from datetime import datetime
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-VECTOR_STORE_PATH = ROOT_DIR / "07-memory/02-vector/metadata.json"
-INDEX_STATE_PATH = ROOT_DIR / "07-memory/02-vector/index_state.json"
+VECTOR_STORE_PATH = ROOT_DIR / "07-memory/03-vector/metadata.json"
+INDEX_STATE_PATH = ROOT_DIR / "07-memory/03-vector/index_state.json"
 TARGET_DIRS = [
     "07-memory/05-knowledge",
     "01-philosophy/03-theory",

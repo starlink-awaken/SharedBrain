@@ -1,0 +1,11 @@
+{
+  "id": "optimization-for-large-projects",
+  "name": "optimization-for-large-projects",
+  "version": "1.0.0",
+  "description": "Optimization For Large Projects",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-codebase-indexing/references/optimization-for-large-projects.md",
+    "provides_capability": "external-skill"
+  }
+}

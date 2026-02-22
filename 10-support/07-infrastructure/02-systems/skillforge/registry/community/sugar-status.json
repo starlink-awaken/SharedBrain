@@ -1,0 +1,11 @@
+{
+  "id": "sugar-status",
+  "name": "sugar-status",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/devops/sugar/commands/sugar-status.md",
+    "provides_capability": "external-skill"
+  }
+}

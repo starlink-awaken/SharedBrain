@@ -1,0 +1,11 @@
+{
+  "id": "golden-hour",
+  "name": "golden-hour",
+  "version": "1.0.0",
+  "description": "Golden Hour",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/theme-factory/themes/golden-hour.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "memory-optimization",
+  "name": "memory-optimization",
+  "version": "1.0.0",
+  "description": "Memory Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/optimization-bitsandbytes/references/memory-optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "positioning-frameworks",
+  "name": "positioning-frameworks",
+  "version": "1.0.0",
+  "description": "Positioning Frameworks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/marketing-strategy-pmm/references/positioning-frameworks.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "optimize-staking",
+  "name": "optimize-staking",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/crypto/staking-rewards-optimizer/commands/optimize-staking.md",
+    "provides_capability": "external-skill"
+  }
+}

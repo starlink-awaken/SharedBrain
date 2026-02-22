@@ -1,0 +1,11 @@
+{
+  "id": "sample-rate-optimization",
+  "name": "sample-rate-optimization",
+  "version": "1.0.0",
+  "description": "Sample Rate Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-performance-tuning/references/sample-rate-optimization.md",
+    "provides_capability": "external-skill"
+  }
+}

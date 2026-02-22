@@ -1,0 +1,11 @@
+{
+  "id": "apify-security-basics",
+  "name": "apify-security-basics",
+  "version": "1.0.0",
+  "description": "apify-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/apify/apify-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

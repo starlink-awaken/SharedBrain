@@ -1,0 +1,11 @@
+{
+  "id": "console-log-warning.local",
+  "name": "console-log-warning.local",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-plugins-official/plugins/hookify/examples/console-log-warning.local.md",
+    "provides_capability": "external-skill"
+  }
+}

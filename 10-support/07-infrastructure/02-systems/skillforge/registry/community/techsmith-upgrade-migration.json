@@ -1,0 +1,11 @@
+{
+  "id": "techsmith-upgrade-migration",
+  "name": "techsmith-upgrade-migration",
+  "version": "1.0.0",
+  "description": "techsmith-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/techsmith/techsmith-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -6,9 +6,9 @@ Owner: @Board
 Created: 2026-02-20
 Layer: L1
 Depends-On:
-  - 04-governance/03-protocols/context-bus-contract.md
-  - 04-governance/03-protocols/dynamic-squads-contract.md
-  - 04-governance/03-protocols/phase-gate-contract.md
+  - 04-governance/02-protocols/context-bus-contract.md
+  - 04-governance/02-protocols/dynamic-squads-contract.md
+  - 04-governance/02-protocols/phase-gate-contract.md
   - .sisyphus/plans/phase3-control-plane.yaml
 ---
 
@@ -79,15 +79,15 @@ Control plane schema authority: `.sisyphus/plans/phase3-control-plane.yaml`.
 
 ## 6. Action A: Context Bus
 
-Action A establishes a unified messaging backbone with 15 canonical message types, dual-channel semantics inherited from Hive (broadcast bulletin and directed inbox), and RACI-aligned pub/sub accountability. The contract standardizes envelope schema, lifecycle states, ACK behavior, and auditable 3PC logging so cross-layer context flow is deterministic and traceable. Contract reference: `04-governance/03-protocols/context-bus-contract.md`. Gate dependencies: G0 (constitutional) and G1 (schema/cross-reference).
+Action A establishes a unified messaging backbone with 15 canonical message types, dual-channel semantics inherited from Hive (broadcast bulletin and directed inbox), and RACI-aligned pub/sub accountability. The contract standardizes envelope schema, lifecycle states, ACK behavior, and auditable 3PC logging so cross-layer context flow is deterministic and traceable. Contract reference: `04-governance/02-protocols/context-bus-contract.md`. Gate dependencies: G0 (constitutional) and G1 (schema/cross-reference).
 
 ## 7. Action B: Dynamic Squads
 
-Action B defines intent-driven squad formation, CCI-based capability matching, and strict lifecycle control from forming to dissolved, including cross-squad coordination through bus channels. It formalizes how squads are composed, governed, and paused/escalated under fail-closed rules when evidence, approvals, or capability thresholds are missing. Contract reference: `04-governance/03-protocols/dynamic-squads-contract.md`. Gate dependencies: G2 (runtime readiness) and G3 (cross-layer readiness).
+Action B defines intent-driven squad formation, CCI-based capability matching, and strict lifecycle control from forming to dissolved, including cross-squad coordination through bus channels. It formalizes how squads are composed, governed, and paused/escalated under fail-closed rules when evidence, approvals, or capability thresholds are missing. Contract reference: `04-governance/02-protocols/dynamic-squads-contract.md`. Gate dependencies: G2 (runtime readiness) and G3 (cross-layer readiness).
 
 ## 8. Action C: Phase-Gate & KPI
 
-Action C introduces the evidence-first governance loop across five fail-closed gates (G0-G4), binding every decision to script-verifiable evidence and North Star KPIs. It codifies approval workflows, waiver constraints, alerting thresholds, and KPI dashboard operations so progression quality is measurable and auditable end to end. Contract reference: `04-governance/03-protocols/phase-gate-contract.md`. Gate dependency emphasis: G4 (KPI Stable) is the final quality gate.
+Action C introduces the evidence-first governance loop across five fail-closed gates (G0-G4), binding every decision to script-verifiable evidence and North Star KPIs. It codifies approval workflows, waiver constraints, alerting thresholds, and KPI dashboard operations so progression quality is measurable and auditable end to end. Contract reference: `04-governance/02-protocols/phase-gate-contract.md`. Gate dependency emphasis: G4 (KPI Stable) is the final quality gate.
 
 ## 9. Roadmap
 
@@ -111,7 +111,7 @@ Action C introduces the evidence-first governance loop across five fail-closed g
 
 | Document | References | Purpose |
 | --- | --- | --- |
-| `03-vision/phase3-symbiosis-blueprint.md` | `.sisyphus/plans/phase3-control-plane.yaml` (frontmatter `Depends-On`, `## 5`), `04-governance/03-protocols/context-bus-contract.md` (`## 6`), `04-governance/03-protocols/dynamic-squads-contract.md` (`## 7`), `04-governance/03-protocols/phase-gate-contract.md` (`## 8`) | Phase 3 strategic synthesis that binds Action A/B/C to the Control Plane and gate flow. |
-| `04-governance/03-protocols/context-bus-contract.md` | `.sisyphus/plans/phase3-control-plane.yaml` (`## Preamble` Normative References), `04-governance/03-protocols/hive-protocol.md` (`## Preamble` Normative References), `06-context/01-rfc/active/rfc-protocol.md` (`## Preamble` Normative References) | Context Bus governance contract for deterministic routing, message lifecycle, and G0/G1 evidence output. |
-| `04-governance/03-protocols/dynamic-squads-contract.md` | `.sisyphus/plans/phase3-control-plane.yaml` (`## Preamble` Control Plane Reference), `05-actors/` (`## Preamble` Actor Hierarchy Reference), `04-governance/03-protocols/hive-protocol.md` (`## L3` Cross-Squad Coordination) | Dynamic Squad governance contract for CCI-based formation, lifecycle control, and G2/G3 evidence production. |
-| `04-governance/03-protocols/phase-gate-contract.md` | `.sisyphus/plans/phase3-control-plane.yaml` (`## Preamble` Source of Truth References), `00-origin/05-blueprint/north-star.md` (`## Preamble` Source of Truth References), `02-heaven/` (`## L2` G0 constitutional checks) | Gate and KPI governance contract for fail-closed approvals, evidence thresholds, and North Star KPI enforcement. |
+| `03-vision/phase3-symbiosis-blueprint.md` | `.sisyphus/plans/phase3-control-plane.yaml` (frontmatter `Depends-On`, `## 5`), `04-governance/02-protocols/context-bus-contract.md` (`## 6`), `04-governance/02-protocols/dynamic-squads-contract.md` (`## 7`), `04-governance/02-protocols/phase-gate-contract.md` (`## 8`) | Phase 3 strategic synthesis that binds Action A/B/C to the Control Plane and gate flow. |
+| `04-governance/02-protocols/context-bus-contract.md` | `.sisyphus/plans/phase3-control-plane.yaml` (`## Preamble` Normative References), `04-governance/02-protocols/hive-protocol.md` (`## Preamble` Normative References), `06-context/01-rfc/active/rfc-protocol.md` (`## Preamble` Normative References) | Context Bus governance contract for deterministic routing, message lifecycle, and G0/G1 evidence output. |
+| `04-governance/02-protocols/dynamic-squads-contract.md` | `.sisyphus/plans/phase3-control-plane.yaml` (`## Preamble` Control Plane Reference), `05-actors/` (`## Preamble` Actor Hierarchy Reference), `04-governance/02-protocols/hive-protocol.md` (`## L3` Cross-Squad Coordination) | Dynamic Squad governance contract for CCI-based formation, lifecycle control, and G2/G3 evidence production. |
+| `04-governance/02-protocols/phase-gate-contract.md` | `.sisyphus/plans/phase3-control-plane.yaml` (`## Preamble` Source of Truth References), `00-origin/06-blueprint/north-star.md` (`## Preamble` Source of Truth References), `02-heaven/` (`## L2` G0 constitutional checks) | Gate and KPI governance contract for fail-closed approvals, evidence thresholds, and North Star KPI enforcement. |

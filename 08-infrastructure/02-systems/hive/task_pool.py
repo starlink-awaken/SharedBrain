@@ -7,7 +7,7 @@ from typing import Dict, Any, List, Optional
 class TaskPool:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.db_path = self.root_dir / "07-memory/03-sqlite/task_pool.db"
+        self.db_path = self.root_dir / "07-memory/04-sqlite/task_pool.db"
         self._ensure_table()
 
     def _ensure_table(self):

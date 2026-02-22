@@ -1,0 +1,11 @@
+{
+  "id": "flyio-sdk-patterns",
+  "name": "flyio-sdk-patterns",
+  "version": "1.0.0",
+  "description": "flyio-sdk-patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/flyio/flyio-sdk-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

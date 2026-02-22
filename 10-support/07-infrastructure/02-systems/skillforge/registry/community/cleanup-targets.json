@@ -1,0 +1,11 @@
+{
+  "id": "cleanup_targets",
+  "name": "cleanup_targets",
+  "version": "1.0.0",
+  "description": "macOS Cleanup Targets Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/macos-cleaner/references/cleanup_targets.md",
+    "provides_capability": "external-skill"
+  }
+}

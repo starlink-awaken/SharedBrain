@@ -1,0 +1,11 @@
+{
+  "id": "resolve",
+  "name": "resolve",
+  "version": "1.0.0",
+  "description": "Resolve Endpoint - Entity Identification",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/datacommons-client/references/resolve.md",
+    "provides_capability": "external-skill"
+  }
+}

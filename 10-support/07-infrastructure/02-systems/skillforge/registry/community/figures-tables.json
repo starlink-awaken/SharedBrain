@@ -1,0 +1,11 @@
+{
+  "id": "figures_tables",
+  "name": "figures_tables",
+  "version": "1.0.0",
+  "description": "Figures and Tables Best Practices",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-writing/references/figures_tables.md",
+    "provides_capability": "external-skill"
+  }
+}

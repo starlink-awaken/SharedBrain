@@ -1,0 +1,11 @@
+{
+  "id": "optimization-strategies",
+  "name": "optimization-strategies",
+  "version": "1.0.0",
+  "description": "Optimization Strategies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-performance-tuning/references/optimization-strategies.md",
+    "provides_capability": "external-skill"
+  }
+}

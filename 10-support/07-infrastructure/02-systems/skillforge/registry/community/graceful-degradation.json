@@ -1,0 +1,11 @@
+{
+  "id": "graceful-degradation",
+  "name": "graceful-degradation",
+  "version": "1.0.0",
+  "description": "Graceful Degradation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-reliability-patterns/references/graceful-degradation.md",
+    "provides_capability": "external-skill"
+  }
+}

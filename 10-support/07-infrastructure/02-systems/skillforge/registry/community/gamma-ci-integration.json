@@ -1,0 +1,11 @@
+{
+  "id": "gamma-ci-integration",
+  "name": "gamma-ci-integration",
+  "version": "1.0.0",
+  "description": "gamma-ci-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/gamma/gamma-ci-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

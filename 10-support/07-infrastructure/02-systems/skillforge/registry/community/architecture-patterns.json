@@ -1,0 +1,11 @@
+{
+  "id": "architecture-patterns",
+  "name": "architecture-patterns",
+  "version": "1.0.0",
+  "description": "Architecture Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/architecture-designer/references/architecture-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

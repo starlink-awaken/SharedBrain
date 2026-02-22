@@ -1,0 +1,11 @@
+{
+  "id": "sequence_io",
+  "name": "sequence_io",
+  "version": "1.0.0",
+  "description": "Sequence Handling with Bio.Seq and Bio.SeqIO",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/biopython/references/sequence_io.md",
+    "provides_capability": "external-skill"
+  }
+}

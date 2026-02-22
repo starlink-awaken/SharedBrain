@@ -1,0 +1,11 @@
+{
+  "id": "migration_guide",
+  "name": "MIGRATION_GUIDE",
+  "version": "1.0.0",
+  "description": "Migration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/guides/MIGRATION_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

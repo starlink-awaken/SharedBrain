@@ -1,0 +1,11 @@
+{
+  "id": "lora-peft",
+  "name": "lora-peft",
+  "version": "1.0.0",
+  "description": "LoRA and Parameter-Efficient Fine-Tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/fine-tuning-expert/references/lora-peft.md",
+    "provides_capability": "external-skill"
+  }
+}

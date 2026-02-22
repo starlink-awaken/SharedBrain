@@ -1,0 +1,11 @@
+{
+  "id": "requirements",
+  "name": "requirements",
+  "version": "1.0.0",
+  "description": "Project Requirements Document",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/skill-enhancers/file-to-code/skills/skill-adapter/assets/examples/requirements.md",
+    "provides_capability": "external-skill"
+  }
+}

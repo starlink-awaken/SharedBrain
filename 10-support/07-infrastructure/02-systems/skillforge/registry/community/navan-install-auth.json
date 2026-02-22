@@ -1,0 +1,11 @@
+{
+  "id": "navan-install-auth",
+  "name": "navan-install-auth",
+  "version": "1.0.0",
+  "description": "navan-install-auth",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/navan/navan-install-auth.md",
+    "provides_capability": "external-skill"
+  }
+}

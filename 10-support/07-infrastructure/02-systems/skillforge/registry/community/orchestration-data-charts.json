@@ -1,0 +1,11 @@
+{
+  "id": "orchestration_data_charts",
+  "name": "ORCHESTRATION_DATA_CHARTS",
+  "version": "1.0.0",
+  "description": "ORCHESTRATION_DATA_CHARTS.md",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/ppt-creator/references/ORCHESTRATION_DATA_CHARTS.md",
+    "provides_capability": "external-skill"
+  }
+}

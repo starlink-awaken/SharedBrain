@@ -1,0 +1,11 @@
+{
+  "id": "test_example_extraction",
+  "name": "TEST_EXAMPLE_EXTRACTION",
+  "version": "1.0.0",
+  "description": "Test Example Extraction (C3.2)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/features/TEST_EXAMPLE_EXTRACTION.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "python-api-claude",
+  "name": "python-api-CLAUDE",
+  "version": "1.0.0",
+  "description": "CLAUDE.md",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/generated-skills/claude-md-enhancer/examples/python-api-CLAUDE.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "classification",
+  "name": "classification",
+  "version": "1.0.0",
+  "description": "Time Series Classification",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/aeon/references/classification.md",
+    "provides_capability": "external-skill"
+  }
+}

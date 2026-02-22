@@ -1,0 +1,11 @@
+{
+  "id": "rca-methodologies",
+  "name": "rca-methodologies",
+  "version": "1.0.0",
+  "description": "Root Cause Analysis Methodologies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/capa-officer/references/rca-methodologies.md",
+    "provides_capability": "external-skill"
+  }
+}

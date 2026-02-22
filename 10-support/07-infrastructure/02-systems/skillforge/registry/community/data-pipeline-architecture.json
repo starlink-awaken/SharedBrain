@@ -1,0 +1,11 @@
+{
+  "id": "data_pipeline_architecture",
+  "name": "data_pipeline_architecture",
+  "version": "1.0.0",
+  "description": "Data Pipeline Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-data-engineer/references/data_pipeline_architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

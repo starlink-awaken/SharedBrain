@@ -1,0 +1,11 @@
+{
+  "id": "providers",
+  "name": "providers",
+  "version": "1.0.0",
+  "description": "Provider Configuration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/prompt-engineering-instructor/references/providers.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -5,7 +5,7 @@ from pathlib import Path
 # Add project root to path
 ROOT_DIR = Path("/Volumes/Model/Workspace/SharedBrain")
 sys.path.append(str(ROOT_DIR))
-sys.path.append(str(ROOT_DIR / "04-governance/02-standards"))
+sys.path.append(str(ROOT_DIR / "04-governance/03-standards"))
 
 
 class SecurityProbe:
@@ -71,7 +71,7 @@ if __name__ == "__main__":
     # Robust manual load for ils instance
     import importlib.util
 
-    ils_path = ROOT_DIR / "04-governance/02-standards/ils-core.py"
+    ils_path = ROOT_DIR / "04-governance/03-standards/ils-core.py"
     spec = importlib.util.spec_from_file_location("ils_core_mod", str(ils_path))
     ils_mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ils_mod)

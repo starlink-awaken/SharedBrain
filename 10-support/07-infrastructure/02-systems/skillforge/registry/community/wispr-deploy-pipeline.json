@@ -1,0 +1,11 @@
+{
+  "id": "wispr-deploy-pipeline",
+  "name": "wispr-deploy-pipeline",
+  "version": "1.0.0",
+  "description": "wispr-deploy-pipeline",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/wispr/wispr-deploy-pipeline.md",
+    "provides_capability": "external-skill"
+  }
+}

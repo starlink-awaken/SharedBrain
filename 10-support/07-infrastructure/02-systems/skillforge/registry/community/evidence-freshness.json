@@ -1,0 +1,11 @@
+{
+  "id": "evidence-freshness",
+  "name": "evidence-freshness",
+  "version": "1.0.0",
+  "description": "Evidence Freshness",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/fpf/evidence-freshness.md",
+    "provides_capability": "external-skill"
+  }
+}

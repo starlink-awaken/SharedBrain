@@ -1,0 +1,11 @@
+{
+  "id": "cursor-ai-chat",
+  "name": "cursor-ai-chat",
+  "version": "1.0.0",
+  "description": "cursor-ai-chat",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/cursor/cursor-ai-chat.md",
+    "provides_capability": "external-skill"
+  }
+}

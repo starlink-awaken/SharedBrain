@@ -1,0 +1,11 @@
+{
+  "id": "revise-claude-md",
+  "name": "revise-claude-md",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-plugins-official/plugins/claude-md-management/commands/revise-claude-md.md",
+    "provides_capability": "external-skill"
+  }
+}

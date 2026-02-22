@@ -1,0 +1,11 @@
+{
+  "id": "02-plan",
+  "name": "02-plan",
+  "version": "1.0.0",
+  "description": "\u9636\u6bb52\uff1a\u914d\u56fe\u89c4\u5212\uff08\u8981\u51e0\u5f20\u56fe\uff1f\u6bcf\u5f20\u8bb2\u4ec0\u4e48\uff1f\uff09",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/image-assistant/stages/02-plan.md",
+    "provides_capability": "external-skill"
+  }
+}

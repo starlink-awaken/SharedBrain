@@ -1,0 +1,11 @@
+{
+  "id": "openrouter-load-balancing",
+  "name": "openrouter-load-balancing",
+  "version": "1.0.0",
+  "description": "openrouter-load-balancing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/openrouter/openrouter-load-balancing.md",
+    "provides_capability": "external-skill"
+  }
+}

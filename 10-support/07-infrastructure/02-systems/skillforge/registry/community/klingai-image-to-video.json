@@ -1,0 +1,11 @@
+{
+  "id": "klingai-image-to-video",
+  "name": "klingai-image-to-video",
+  "version": "1.0.0",
+  "description": "klingai-image-to-video",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/klingai/klingai-image-to-video.md",
+    "provides_capability": "external-skill"
+  }
+}

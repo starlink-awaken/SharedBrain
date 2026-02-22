@@ -1,0 +1,11 @@
+{
+  "id": "create-adk-agent",
+  "name": "create-adk-agent",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/jeremy-google-adk/slash-commands/create-adk-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

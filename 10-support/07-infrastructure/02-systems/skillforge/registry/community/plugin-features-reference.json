@@ -1,0 +1,11 @@
+{
+  "id": "plugin-features-reference",
+  "name": "plugin-features-reference",
+  "version": "1.0.0",
+  "description": "Plugin-Specific Command Features Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/command-development/references/plugin-features-reference.md",
+    "provides_capability": "external-skill"
+  }
+}

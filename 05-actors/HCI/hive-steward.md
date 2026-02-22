@@ -27,10 +27,10 @@ The Hive Steward is the operational orchestrator of the SharedBrain Hive. It man
 - **Resource Management**: Monitors token usage and DB sprawl.
 
 ## 3. Memory & Context
-- **Private Memory**: `07-memory/03-sqlite/steward-private.db`
-- **Shared Memory**: `07-memory/03-sqlite/shared-brain-core.db`
+- **Private Memory**: `07-memory/04-sqlite/steward-private.db`
+- **Shared Memory**: `07-memory/04-sqlite/shared-brain-core.db`
 - **Context Isolation**: Cannot access private decision logs of Avatars unless a security breach is detected.
 
 ## 4. Governance
-- Must adhere to `04-governance/01-protocols/critical-objectivity.md`.
+- Must adhere to `04-governance/02-protocols/critical-objectivity.md`.
 - Reports directly to the Mother (Antigravity).

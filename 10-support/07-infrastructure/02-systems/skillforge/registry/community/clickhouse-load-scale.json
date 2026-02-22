@@ -1,0 +1,11 @@
+{
+  "id": "clickhouse-load-scale",
+  "name": "clickhouse-load-scale",
+  "version": "1.0.0",
+  "description": "clickhouse-load-scale",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clickhouse/clickhouse-load-scale.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "go-test",
+  "name": "go-test",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/.opencode/commands/go-test.md",
+    "provides_capability": "external-skill"
+  }
+}

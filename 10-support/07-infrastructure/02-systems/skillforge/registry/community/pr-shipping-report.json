@@ -1,0 +1,11 @@
+{
+  "id": "pr-shipping-report",
+  "name": "PR-SHIPPING-REPORT",
+  "version": "1.0.0",
+  "description": "Claude-Mem PR Shipping Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/PR-SHIPPING-REPORT.md",
+    "provides_capability": "external-skill"
+  }
+}

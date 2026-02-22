@@ -1,0 +1,11 @@
+{
+  "id": "cicd",
+  "name": "cicd",
+  "version": "1.0.0",
+  "description": "CI/CD Pipelines & GitOps",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/devops-iac-engineer/reference/cicd.md",
+    "provides_capability": "external-skill"
+  }
+}

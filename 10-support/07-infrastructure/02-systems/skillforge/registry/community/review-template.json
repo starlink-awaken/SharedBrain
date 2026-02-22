@@ -1,0 +1,11 @@
+{
+  "id": "review_template",
+  "name": "review_template",
+  "version": "1.0.0",
+  "description": "[Literature Review Title]",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/literature-review/assets/review_template.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "fda_capa_requirements",
+  "name": "fda_capa_requirements",
+  "version": "1.0.0",
+  "description": "FDA CAPA Requirements",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/fda-consultant-specialist/references/fda_capa_requirements.md",
+    "provides_capability": "external-skill"
+  }
+}

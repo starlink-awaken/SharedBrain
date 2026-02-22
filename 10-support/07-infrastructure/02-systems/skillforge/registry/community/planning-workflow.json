@@ -1,0 +1,11 @@
+{
+  "id": "planning-workflow",
+  "name": "planning-workflow",
+  "version": "1.0.0",
+  "description": "Planning with Files Workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/planning-with-files/.kiro/steering/planning-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

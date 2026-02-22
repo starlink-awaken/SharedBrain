@@ -1,0 +1,11 @@
+{
+  "id": "artifacts",
+  "name": "artifacts",
+  "version": "1.0.0",
+  "description": "Artifacts & Model Registry Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/mlops-weights-and-biases/references/artifacts.md",
+    "provides_capability": "external-skill"
+  }
+}

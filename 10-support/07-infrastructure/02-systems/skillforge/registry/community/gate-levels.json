@@ -1,0 +1,11 @@
+{
+  "id": "gate_levels",
+  "name": "gate_levels",
+  "version": "1.0.0",
+  "description": "Gate Levels Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-500-story-quality-gate/references/gate_levels.md",
+    "provides_capability": "external-skill"
+  }
+}

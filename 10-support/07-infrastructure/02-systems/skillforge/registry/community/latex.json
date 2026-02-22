@@ -1,0 +1,11 @@
+{
+  "id": "latex",
+  "name": "latex",
+  "version": "1.0.0",
+  "description": "LaTeX in Manim",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/video/manim/references/latex.md",
+    "provides_capability": "external-skill"
+  }
+}

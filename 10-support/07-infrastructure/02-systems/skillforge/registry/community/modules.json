@@ -1,0 +1,11 @@
+{
+  "id": "modules",
+  "name": "modules",
+  "version": "1.0.0",
+  "description": "DSPy Modules",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/prompt-engineering-dspy/references/modules.md",
+    "provides_capability": "external-skill"
+  }
+}

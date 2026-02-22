@@ -1,0 +1,11 @@
+{
+  "id": "query_syntax",
+  "name": "query_syntax",
+  "version": "1.0.0",
+  "description": "UniProt Query Syntax Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/uniprot-database/references/query_syntax.md",
+    "provides_capability": "external-skill"
+  }
+}

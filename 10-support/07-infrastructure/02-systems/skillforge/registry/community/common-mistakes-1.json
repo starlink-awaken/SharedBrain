@@ -1,0 +1,11 @@
+{
+  "id": "common_mistakes",
+  "name": "COMMON_MISTAKES",
+  "version": "1.0.0",
+  "description": "Common n8n Expression Mistakes",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-expression-syntax/COMMON_MISTAKES.md",
+    "provides_capability": "external-skill"
+  }
+}

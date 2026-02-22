@@ -1,0 +1,11 @@
+{
+  "id": "data_processing",
+  "name": "data_processing",
+  "version": "1.0.0",
+  "description": "Data Processing and Manipulation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/vaex/references/data_processing.md",
+    "provides_capability": "external-skill"
+  }
+}

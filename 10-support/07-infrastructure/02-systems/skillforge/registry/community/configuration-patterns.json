@@ -1,0 +1,11 @@
+{
+  "id": "configuration-patterns",
+  "name": "configuration-patterns",
+  "version": "1.0.0",
+  "description": "Configuration Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-reference-architecture/references/configuration-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

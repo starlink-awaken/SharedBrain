@@ -1,0 +1,11 @@
+{
+  "id": "salesforce-multi-env-setup",
+  "name": "salesforce-multi-env-setup",
+  "version": "1.0.0",
+  "description": "salesforce-multi-env-setup",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/salesforce/salesforce-multi-env-setup.md",
+    "provides_capability": "external-skill"
+  }
+}

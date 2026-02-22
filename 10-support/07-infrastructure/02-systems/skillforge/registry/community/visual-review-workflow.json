@@ -1,0 +1,11 @@
+{
+  "id": "visual_review_workflow",
+  "name": "visual_review_workflow",
+  "version": "1.0.0",
+  "description": "Visual Review Workflow for Presentations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-slides/references/visual_review_workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "model-errors-(400)",
+  "name": "model-errors-(400)",
+  "version": "1.0.0",
+  "description": "Model Errors (400)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-common-errors/references/model-errors-(400).md",
+    "provides_capability": "external-skill"
+  }
+}

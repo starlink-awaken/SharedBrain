@@ -1,0 +1,11 @@
+{
+  "id": "phase-01-merge-pr-856-zombie-observer-fix",
+  "name": "Phase-01-Merge-PR-856-Zombie-Observer-Fix",
+  "version": "1.0.0",
+  "description": "Phase 01: Test and Merge PR 856 - Zombie Observer Fix",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/Initiation/Phase-01-Merge-PR-856-Zombie-Observer-Fix.md",
+    "provides_capability": "external-skill"
+  }
+}

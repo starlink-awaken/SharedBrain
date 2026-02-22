@@ -1,0 +1,11 @@
+{
+  "id": "phase-02-merge-pr-722-in-process-worker",
+  "name": "Phase-02-Merge-PR-722-In-Process-Worker",
+  "version": "1.0.0",
+  "description": "Phase 02: Resolve Conflicts and Merge PR 722 - In-Process Worker Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/Initiation/Phase-02-Merge-PR-722-In-Process-Worker.md",
+    "provides_capability": "external-skill"
+  }
+}

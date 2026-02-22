@@ -1,0 +1,11 @@
+{
+  "id": "gdpr_compliance_guide",
+  "name": "gdpr_compliance_guide",
+  "version": "1.0.0",
+  "description": "GDPR Compliance Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/gdpr-dsgvo-expert/references/gdpr_compliance_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

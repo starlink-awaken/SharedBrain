@@ -1,0 +1,11 @@
+{
+  "id": "common_workflows",
+  "name": "common_workflows",
+  "version": "1.0.0",
+  "description": "Common Gene Database Workflows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/gene-database/references/common_workflows.md",
+    "provides_capability": "external-skill"
+  }
+}

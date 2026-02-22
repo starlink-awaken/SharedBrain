@@ -1,0 +1,11 @@
+{
+  "id": "logical_fallacies",
+  "name": "logical_fallacies",
+  "version": "1.0.0",
+  "description": "Logical Fallacies in Scientific Discourse",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-critical-thinking/references/logical_fallacies.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "app-router",
+  "name": "app-router",
+  "version": "1.0.0",
+  "description": "App Router Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/nextjs-developer/references/app-router.md",
+    "provides_capability": "external-skill"
+  }
+}

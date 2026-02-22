@@ -1,0 +1,11 @@
+{
+  "id": "track-resources",
+  "name": "track-resources",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/performance/resource-usage-tracker/commands/track-resources.md",
+    "provides_capability": "external-skill"
+  }
+}

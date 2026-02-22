@@ -1,0 +1,11 @@
+{
+  "id": "notion-primary-workflow",
+  "name": "notion-primary-workflow",
+  "version": "1.0.0",
+  "description": "notion-primary-workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/notion/notion-primary-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

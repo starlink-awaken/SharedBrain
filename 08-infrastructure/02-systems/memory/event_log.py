@@ -22,7 +22,7 @@ class EventLogManager:
     def __init__(
         self,
         db_path: str = "07-memory/02-state/event_log.db",
-        audit_dir: str = "07-memory/05-audit",
+        audit_dir: str = "07-memory/09-audit",
         batch_size: int = 20,  # Increased batch size for better throughput
         batch_timeout: float = 2.0,  # Reduced timeout for faster responsiveness
     ):

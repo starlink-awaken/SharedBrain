@@ -1,0 +1,11 @@
+{
+  "id": "graph-objects",
+  "name": "graph-objects",
+  "version": "1.0.0",
+  "description": "Graph Objects - Low-Level API",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/plotly/reference/graph-objects.md",
+    "provides_capability": "external-skill"
+  }
+}

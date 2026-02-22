@@ -1,0 +1,11 @@
+{
+  "id": "optimize-yield",
+  "name": "optimize-yield",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/crypto/defi-yield-optimizer/commands/optimize-yield.md",
+    "provides_capability": "external-skill"
+  }
+}

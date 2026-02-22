@@ -1,0 +1,11 @@
+{
+  "id": "swiftui-compatibility",
+  "name": "swiftui-compatibility",
+  "version": "1.0.0",
+  "description": "SwiftUI iOS Version Compatibility",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/iOS-APP-developer/references/swiftui-compatibility.md",
+    "provides_capability": "external-skill"
+  }
+}

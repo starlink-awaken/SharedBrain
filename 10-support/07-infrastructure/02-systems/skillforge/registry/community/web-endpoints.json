@@ -1,0 +1,11 @@
+{
+  "id": "web-endpoints",
+  "name": "web-endpoints",
+  "version": "1.0.0",
+  "description": "Web Endpoints",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/modal/references/web-endpoints.md",
+    "provides_capability": "external-skill"
+  }
+}

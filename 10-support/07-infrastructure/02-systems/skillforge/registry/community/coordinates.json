@@ -1,0 +1,11 @@
+{
+  "id": "coordinates",
+  "name": "coordinates",
+  "version": "1.0.0",
+  "description": "Astronomical Coordinates (astropy.coordinates)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/astropy/references/coordinates.md",
+    "provides_capability": "external-skill"
+  }
+}

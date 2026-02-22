@@ -1,0 +1,11 @@
+{
+  "id": "canva-known-pitfalls",
+  "name": "canva-known-pitfalls",
+  "version": "1.0.0",
+  "description": "canva-known-pitfalls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/canva/canva-known-pitfalls.md",
+    "provides_capability": "external-skill"
+  }
+}

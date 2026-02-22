@@ -19,7 +19,7 @@ Exit Codes:
     1 - One or more checks failed
     2 - Invalid arguments
 
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Version: 2.0.0
 Author: @Worker-Antigravity
 Created: 2026-02-15

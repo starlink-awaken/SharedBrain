@@ -1,0 +1,11 @@
+{
+  "id": "speak-hello-world",
+  "name": "speak-hello-world",
+  "version": "1.0.0",
+  "description": "speak-hello-world",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/speak/speak-hello-world.md",
+    "provides_capability": "external-skill"
+  }
+}

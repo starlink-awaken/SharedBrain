@@ -1,0 +1,11 @@
+{
+  "id": "hardware",
+  "name": "hardware",
+  "version": "1.0.0",
+  "description": "Hardware Integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/cirq/references/hardware.md",
+    "provides_capability": "external-skill"
+  }
+}

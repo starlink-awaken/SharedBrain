@@ -1,0 +1,11 @@
+{
+  "id": "claude-skills-case",
+  "name": "claude-skills-case",
+  "version": "1.0.0",
+  "description": "\u6848\u4f8b\uff1aClaude Skills \u6587\u7ae0\u5199\u4f5c\u8fc7\u7a0b",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/thought-mining/examples/claude-skills-case.md",
+    "provides_capability": "external-skill"
+  }
+}

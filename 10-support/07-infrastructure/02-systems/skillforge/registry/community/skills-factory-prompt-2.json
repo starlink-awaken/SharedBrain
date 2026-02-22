@@ -1,0 +1,11 @@
+{
+  "id": "skills_factory_prompt",
+  "name": "SKILLS_FACTORY_PROMPT",
+  "version": "1.0.0",
+  "description": "Claude Skills Factory - Prompt Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/documentation/templates/SKILLS_FACTORY_PROMPT.md",
+    "provides_capability": "external-skill"
+  }
+}

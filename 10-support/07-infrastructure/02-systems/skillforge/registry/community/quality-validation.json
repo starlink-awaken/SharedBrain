@@ -1,0 +1,11 @@
+{
+  "id": "quality_validation",
+  "name": "quality_validation",
+  "version": "1.0.0",
+  "description": "Quality Validation (Criteria 14-15)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-310-story-validator/references/quality_validation.md",
+    "provides_capability": "external-skill"
+  }
+}

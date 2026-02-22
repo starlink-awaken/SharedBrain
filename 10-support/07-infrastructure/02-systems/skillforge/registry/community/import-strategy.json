@@ -1,0 +1,11 @@
+{
+  "id": "import_strategy",
+  "name": "import_strategy",
+  "version": "1.0.0",
+  "description": "Import Update Strategy",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-721-frontend-restructure/references/import_strategy.md",
+    "provides_capability": "external-skill"
+  }
+}

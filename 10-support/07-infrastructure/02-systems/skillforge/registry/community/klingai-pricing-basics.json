@@ -1,0 +1,11 @@
+{
+  "id": "klingai-pricing-basics",
+  "name": "klingai-pricing-basics",
+  "version": "1.0.0",
+  "description": "klingai-pricing-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/klingai/klingai-pricing-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -436,7 +436,7 @@ InSituGovernor:
 ```
 05-actors/03-workers/governor-core.md
 08-infrastructure/02-systems/governor-orchestrator.py
-04-governance/02-standards/governor-config.yaml
+04-governance/03-standards/governor-config.yaml
 ```
 
 **Governor Triggers (Every Layer):**
@@ -911,7 +911,7 @@ Risk: PAO engine makes catastrophic decisions
    - Validation: 100% property checks passing
 
 2. **LayerMap Remediation System**
-   - File: `04-governance/02-standards/lar-protocol.md` (spec)
+   - File: `04-governance/03-standards/lar-protocol.md` (spec)
    - File: `08-infrastructure/02-systems/lar-engine.py` (implementation)
    - Audit schedule: Hourly, logged to `/07-memory/05-knowledge/audit/`
    - Validation: First audit run successfully
@@ -923,7 +923,7 @@ Risk: PAO engine makes catastrophic decisions
    - Validation: Hallucination detection working
 
 4. **Rowboat Evaluation Framework**
-   - File: `04-governance/02-standards/rowboat-pattern.md`
+   - File: `04-governance/03-standards/rowboat-pattern.md`
    - File: `08-infrastructure/02-systems/rowboat-judge.py`
    - Property checks: Implement 5 core checks (faithfulness, formula, format, constraint, trace)
    - Validation: 95%+ pass rate on known-good outputs
@@ -937,7 +937,7 @@ Risk: PAO engine makes catastrophic decisions
    - Validation: 24h continuous operation without human intervention
 
 6. **AWQA System**
-   - File: `04-governance/02-standards/awqa-protocol.md`
+   - File: `04-governance/03-standards/awqa-protocol.md`
    - Metrics dashboard: `/07-memory/05-knowledge/metrics/`
    - Alert system: Integrate with Governor escalation
    - Validation: Self-healing workflow restored after failure

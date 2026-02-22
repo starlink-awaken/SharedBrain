@@ -1,0 +1,11 @@
+{
+  "id": "directory_structure",
+  "name": "DIRECTORY_STRUCTURE",
+  "version": "1.0.0",
+  "description": "Marketing Skill - Directory Structure & Quick Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/executing-marketing-campaigns/DIRECTORY_STRUCTURE.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "markdown-syntax-formatter",
+  "name": "markdown-syntax-formatter",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/ocr-extraction-team/markdown-syntax-formatter.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -57,7 +57,7 @@ class ActiveSuggestionSystem:
         self.health_mgr = SystemHealthManager() if SystemHealthManager else None
         if self.health_mgr:
             self.health_mgr.db_path = self.event_log_db_path
-            self.health_mgr.archive_dir = self._resolve_path("07-memory/06-archive")
+            self.health_mgr.archive_dir = self._resolve_path("07-memory/12-archive")
             os.makedirs(self.health_mgr.archive_dir, exist_ok=True)
 
     def check_for_stagnation(self):

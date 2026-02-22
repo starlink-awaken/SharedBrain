@@ -1,0 +1,11 @@
+{
+  "id": "api-style",
+  "name": "api-style",
+  "version": "1.0.0",
+  "description": "API Style Selection (2025)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/api-patterns/api-style.md",
+    "provides_capability": "external-skill"
+  }
+}

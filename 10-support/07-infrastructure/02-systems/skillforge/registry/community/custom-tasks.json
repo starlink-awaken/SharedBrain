@@ -1,0 +1,11 @@
+{
+  "id": "custom-tasks",
+  "name": "custom-tasks",
+  "version": "1.0.0",
+  "description": "Creating Custom Tasks in BigCode Evaluation Harness",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/evaluation-bigcode-evaluation-harness/references/custom-tasks.md",
+    "provides_capability": "external-skill"
+  }
+}

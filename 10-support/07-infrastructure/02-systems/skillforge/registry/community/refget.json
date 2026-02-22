@@ -1,0 +1,11 @@
+{
+  "id": "refget",
+  "name": "refget",
+  "version": "1.0.0",
+  "description": "Reference Sequence Management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/gtars/references/refget.md",
+    "provides_capability": "external-skill"
+  }
+}

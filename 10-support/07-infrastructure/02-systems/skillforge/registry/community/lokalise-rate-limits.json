@@ -1,0 +1,11 @@
+{
+  "id": "lokalise-rate-limits",
+  "name": "lokalise-rate-limits",
+  "version": "1.0.0",
+  "description": "lokalise-rate-limits",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/lokalise/lokalise-rate-limits.md",
+    "provides_capability": "external-skill"
+  }
+}

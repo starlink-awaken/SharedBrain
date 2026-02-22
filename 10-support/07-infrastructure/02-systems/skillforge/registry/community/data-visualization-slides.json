@@ -1,0 +1,11 @@
+{
+  "id": "data_visualization_slides",
+  "name": "data_visualization_slides",
+  "version": "1.0.0",
+  "description": "Data Visualization for Slides",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-slides/references/data_visualization_slides.md",
+    "provides_capability": "external-skill"
+  }
+}

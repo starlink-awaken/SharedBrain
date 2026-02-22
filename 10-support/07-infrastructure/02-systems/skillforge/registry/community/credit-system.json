@@ -1,0 +1,11 @@
+{
+  "id": "credit-system",
+  "name": "credit-system",
+  "version": "1.0.0",
+  "description": "Credit System",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-pricing-basics/references/credit-system.md",
+    "provides_capability": "external-skill"
+  }
+}

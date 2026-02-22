@@ -1,0 +1,11 @@
+{
+  "id": "analysis-workflow",
+  "name": "analysis-workflow",
+  "version": "1.0.0",
+  "description": "Analysis Workflow: Validating Variables",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/productivity/obsidian-clipper-template-creator/references/analysis-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

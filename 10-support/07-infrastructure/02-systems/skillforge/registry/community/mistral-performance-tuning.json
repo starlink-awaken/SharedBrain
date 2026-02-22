@@ -1,0 +1,11 @@
+{
+  "id": "mistral-performance-tuning",
+  "name": "mistral-performance-tuning",
+  "version": "1.0.0",
+  "description": "mistral-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/mistral/mistral-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

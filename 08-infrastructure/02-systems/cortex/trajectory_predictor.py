@@ -12,7 +12,7 @@ from typing import Dict, List, Any
 class TrajectoryPredictor:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.db_memory = self.root_dir / "07-memory/03-sqlite/memory.db"
+        self.db_memory = self.root_dir / "07-memory/04-sqlite/memory.db"
 
     def predict_entropy_trend(self) -> Dict[str, Any]:
         """Calculates the velocity of coherence change."""

@@ -1,0 +1,11 @@
+{
+  "id": "growth-kit-pr",
+  "name": "growth-kit-pr",
+  "version": "1.0.0",
+  "description": "Growth Kit - Content Marketing Automation Commands",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/docs/guides/growth-kit-pr.md",
+    "provides_capability": "external-skill"
+  }
+}

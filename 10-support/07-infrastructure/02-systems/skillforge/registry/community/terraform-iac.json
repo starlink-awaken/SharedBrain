@@ -1,0 +1,11 @@
+{
+  "id": "terraform-iac",
+  "name": "terraform-iac",
+  "version": "1.0.0",
+  "description": "Terraform Infrastructure as Code",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/devops-engineer/references/terraform-iac.md",
+    "provides_capability": "external-skill"
+  }
+}

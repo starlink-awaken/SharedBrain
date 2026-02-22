@@ -1,0 +1,11 @@
+{
+  "id": "data-import-export",
+  "name": "data-import-export",
+  "version": "1.0.0",
+  "description": "Data Import and Export Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-scientific-skills/scientific-skills/matlab/references/data-import-export.md",
+    "provides_capability": "external-skill"
+  }
+}

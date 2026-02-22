@@ -1,0 +1,11 @@
+{
+  "id": "feature-building",
+  "name": "feature-building",
+  "version": "1.0.0",
+  "description": "Feature Building",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/business-marketing/app-builder/feature-building.md",
+    "provides_capability": "external-skill"
+  }
+}

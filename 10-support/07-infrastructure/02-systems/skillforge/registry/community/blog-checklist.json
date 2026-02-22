@@ -1,0 +1,11 @@
+{
+  "id": "blog-checklist",
+  "name": "blog-checklist",
+  "version": "1.0.0",
+  "description": "Blog Post Distribution Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/packages/creator-studio-pack/templates/distribution-checklists/blog-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

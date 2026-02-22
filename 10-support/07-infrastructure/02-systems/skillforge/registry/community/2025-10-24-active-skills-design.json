@@ -1,0 +1,11 @@
+{
+  "id": "2025-10-24-active-skills-design",
+  "name": "2025-10-24-active-skills-design",
+  "version": "1.0.0",
+  "description": "Active Skills Design - Demand-Driven Documentation Loading",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/archive/plans/2025-10-24-active-skills-design.md",
+    "provides_capability": "external-skill"
+  }
+}

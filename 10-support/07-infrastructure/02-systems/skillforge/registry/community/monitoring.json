@@ -1,0 +1,11 @@
+{
+  "id": "monitoring",
+  "name": "monitoring",
+  "version": "1.0.0",
+  "description": "Monitoring and Observability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/it-operations/reference/monitoring.md",
+    "provides_capability": "external-skill"
+  }
+}

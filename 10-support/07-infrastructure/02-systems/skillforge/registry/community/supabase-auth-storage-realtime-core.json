@@ -1,0 +1,11 @@
+{
+  "id": "supabase-auth-storage-realtime-core",
+  "name": "supabase-auth-storage-realtime-core",
+  "version": "1.0.0",
+  "description": "supabase-auth-storage-realtime-core",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/supabase/supabase-auth-storage-realtime-core.md",
+    "provides_capability": "external-skill"
+  }
+}

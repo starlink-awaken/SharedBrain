@@ -1,0 +1,11 @@
+{
+  "id": "apex-development",
+  "name": "apex-development",
+  "version": "1.0.0",
+  "description": "Apex Development",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/salesforce-developer/references/apex-development.md",
+    "provides_capability": "external-skill"
+  }
+}

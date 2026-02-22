@@ -1,0 +1,11 @@
+{
+  "id": "filters",
+  "name": "filters",
+  "version": "1.0.0",
+  "description": "Obsidian Web Clipper Filters",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/productivity/obsidian-clipper-template-creator/references/filters.md",
+    "provides_capability": "external-skill"
+  }
+}

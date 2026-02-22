@@ -21,8 +21,8 @@ SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、�
 ## STRUCTURE
 - [**01-feedback/**](./01-feedback/)
 - [**02-state/**](./02-state/)
-- [**03-sqlite/**](./03-sqlite/)
-- [**04-learnings/**](./04-learnings/)
+- [**04-sqlite/**](./04-sqlite/)
+- [**06-learnings/**](./06-learnings/)
 - [**05-knowledge/**](./05-knowledge/)
-- [**05-audit/**](./05-audit/)
+- [**09-audit/**](./09-audit/)
 

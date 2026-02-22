@@ -12,7 +12,7 @@ class VikingVFS:
     L2: Detail (Raw Data/Payloads)
     """
 
-    def __init__(self, storage_root: str = "07-memory/04-state/viking"):
+    def __init__(self, storage_root: str = "07-memory/02-state/viking"):
         self.root = storage_root
         os.makedirs(self.root, exist_ok=True)
         for layer in ["L0", "L1", "L2"]:

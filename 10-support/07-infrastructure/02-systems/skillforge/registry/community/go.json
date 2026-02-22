@@ -1,0 +1,11 @@
+{
+  "id": "go",
+  "name": "go",
+  "version": "1.0.0",
+  "description": "Go Error Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/error-resolver/patterns/go.md",
+    "provides_capability": "external-skill"
+  }
+}

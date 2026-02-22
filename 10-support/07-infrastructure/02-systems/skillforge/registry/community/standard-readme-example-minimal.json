@@ -1,0 +1,11 @@
+{
+  "id": "standard-readme-example-minimal",
+  "name": "standard-readme-example-minimal",
+  "version": "1.0.0",
+  "description": "Title",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/productivity/crafting-effective-readmes/references/standard-readme-example-minimal.md",
+    "provides_capability": "external-skill"
+  }
+}

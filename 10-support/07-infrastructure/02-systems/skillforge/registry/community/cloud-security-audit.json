@@ -1,0 +1,11 @@
+{
+  "id": "cloud-security-audit",
+  "name": "cloud-security-audit",
+  "version": "1.0.0",
+  "description": "Cloud Security Audit Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/isms-audit-expert/references/cloud-security-audit.md",
+    "provides_capability": "external-skill"
+  }
+}

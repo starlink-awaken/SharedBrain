@@ -1,0 +1,11 @@
+{
+  "id": "fix-github-issue",
+  "name": "fix-github-issue",
+  "version": "1.0.0",
+  "description": "Please analyze and fix the GitHub issue: $ARGUMENTS.",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/git-workflow/fix-github-issue.md",
+    "provides_capability": "external-skill"
+  }
+}

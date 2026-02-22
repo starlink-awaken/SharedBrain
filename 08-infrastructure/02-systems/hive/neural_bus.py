@@ -8,7 +8,7 @@ from typing import Dict, Any, List, Optional
 class NeuralBus:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.bus_path = self.root_dir / "07-memory/03-sqlite/neural_bus.db"
+        self.bus_path = self.root_dir / "07-memory/04-sqlite/neural_bus.db"
         self.bus_path.parent.mkdir(parents=True, exist_ok=True)
         self._ensure_table()
 

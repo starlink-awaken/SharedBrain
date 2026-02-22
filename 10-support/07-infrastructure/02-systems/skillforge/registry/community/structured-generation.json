@@ -1,0 +1,11 @@
+{
+  "id": "structured-generation",
+  "name": "structured-generation",
+  "version": "1.0.0",
+  "description": "Structured Generation Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/inference-serving-sglang/references/structured-generation.md",
+    "provides_capability": "external-skill"
+  }
+}

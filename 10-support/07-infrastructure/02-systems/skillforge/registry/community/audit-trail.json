@@ -1,0 +1,11 @@
+{
+  "id": "audit-trail",
+  "name": "audit-trail",
+  "version": "1.0.0",
+  "description": "Audit Trail",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-data-privacy/references/audit-trail.md",
+    "provides_capability": "external-skill"
+  }
+}

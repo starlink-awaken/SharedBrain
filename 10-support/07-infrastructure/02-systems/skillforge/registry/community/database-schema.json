@@ -1,0 +1,11 @@
+{
+  "id": "database_schema",
+  "name": "database_schema",
+  "version": "1.0.0",
+  "description": "Database Schema Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/transcript-fixer/references/database_schema.md",
+    "provides_capability": "external-skill"
+  }
+}

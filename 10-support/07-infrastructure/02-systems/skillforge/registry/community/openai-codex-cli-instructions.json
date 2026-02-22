@@ -1,0 +1,11 @@
+{
+  "id": "openai-codex-cli-instructions",
+  "name": "openai-codex-cli-instructions",
+  "version": "1.0.0",
+  "description": "OpenAI Codex CLI Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/documentation/references/openai-codex-cli-instructions.md",
+    "provides_capability": "external-skill"
+  }
+}

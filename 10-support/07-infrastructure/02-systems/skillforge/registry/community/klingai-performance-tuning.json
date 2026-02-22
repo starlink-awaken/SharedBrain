@@ -1,0 +1,11 @@
+{
+  "id": "klingai-performance-tuning",
+  "name": "klingai-performance-tuning",
+  "version": "1.0.0",
+  "description": "klingai-performance-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/klingai/klingai-performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

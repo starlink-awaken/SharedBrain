@@ -1,0 +1,11 @@
+{
+  "id": "tips-for-effective-rules",
+  "name": "tips-for-effective-rules",
+  "version": "1.0.0",
+  "description": "Tips For Effective Rules",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-rules-config/references/tips-for-effective-rules.md",
+    "provides_capability": "external-skill"
+  }
+}

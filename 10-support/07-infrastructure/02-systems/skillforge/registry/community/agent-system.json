@@ -1,0 +1,11 @@
+{
+  "id": "agent-system",
+  "name": "agent-system",
+  "version": "1.0.0",
+  "description": "AI Agent \u7cfb\u7edf\u8bbe\u8ba1",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Local-Skills/meta-6a/examples/ai-agent/agent-system.md",
+    "provides_capability": "external-skill"
+  }
+}

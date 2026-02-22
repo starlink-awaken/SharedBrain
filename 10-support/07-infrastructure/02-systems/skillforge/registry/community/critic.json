@@ -1,0 +1,11 @@
+{
+  "id": "critic",
+  "name": "critic",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/agents/critic.md",
+    "provides_capability": "external-skill"
+  }
+}

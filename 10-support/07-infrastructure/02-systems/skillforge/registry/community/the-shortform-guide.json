@@ -1,0 +1,11 @@
+{
+  "id": "the-shortform-guide",
+  "name": "the-shortform-guide",
+  "version": "1.0.0",
+  "description": "The Shorthand Guide to Everything Claude Code",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/the-shortform-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

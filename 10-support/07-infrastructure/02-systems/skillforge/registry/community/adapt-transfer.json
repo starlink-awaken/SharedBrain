@@ -1,0 +1,11 @@
+{
+  "id": "adapt-transfer",
+  "name": "adapt-transfer",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-ml/transfer-learning-adapter/commands/adapt-transfer.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -856,7 +856,7 @@ class InSituGovernor:
 
             manager = module.SystemHealthManager()
             manager.db_path = self.event_db_path
-            manager.archive_dir = self._resolve_path("07-memory/06-archive")
+            manager.archive_dir = self._resolve_path("07-memory/12-archive")
             os.makedirs(manager.archive_dir, exist_ok=True)
             return manager
         except Exception as e:
@@ -864,7 +864,7 @@ class InSituGovernor:
             logging.warning(f"[Governor] Health manager load failed: {e}, using fallback")
             manager = _StubHealthManager()
             manager.db_path = self.event_db_path
-            manager.archive_dir = self._resolve_path("07-memory/06-archive")
+            manager.archive_dir = self._resolve_path("07-memory/12-archive")
             return manager
 
     def _load_interrupt_manager(self):

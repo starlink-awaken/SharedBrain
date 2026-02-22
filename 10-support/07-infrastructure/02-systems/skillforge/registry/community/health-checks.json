@@ -1,0 +1,11 @@
+{
+  "id": "health-checks",
+  "name": "health-checks",
+  "version": "1.0.0",
+  "description": "Health Checks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-reliability-patterns/references/health-checks.md",
+    "provides_capability": "external-skill"
+  }
+}

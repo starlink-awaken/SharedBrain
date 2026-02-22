@@ -1,0 +1,11 @@
+{
+  "id": "rag_system_architecture",
+  "name": "rag_system_architecture",
+  "version": "1.0.0",
+  "description": "RAG System Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-ml-engineer/references/rag_system_architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

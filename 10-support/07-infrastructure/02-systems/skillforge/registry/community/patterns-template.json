@@ -1,0 +1,11 @@
+{
+  "id": "patterns_template",
+  "name": "patterns_template",
+  "version": "1.0.0",
+  "description": "Patterns Catalog",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/shared/templates/patterns_template.md",
+    "provides_capability": "external-skill"
+  }
+}

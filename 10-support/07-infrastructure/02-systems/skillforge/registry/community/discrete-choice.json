@@ -1,0 +1,11 @@
+{
+  "id": "discrete_choice",
+  "name": "discrete_choice",
+  "version": "1.0.0",
+  "description": "Discrete Choice Models Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/statsmodels/references/discrete_choice.md",
+    "provides_capability": "external-skill"
+  }
+}

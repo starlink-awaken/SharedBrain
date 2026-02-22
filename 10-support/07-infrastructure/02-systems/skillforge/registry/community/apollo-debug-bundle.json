@@ -1,0 +1,11 @@
+{
+  "id": "apollo-debug-bundle",
+  "name": "apollo-debug-bundle",
+  "version": "1.0.0",
+  "description": "apollo-debug-bundle",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/apollo/apollo-debug-bundle.md",
+    "provides_capability": "external-skill"
+  }
+}

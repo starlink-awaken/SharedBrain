@@ -1,0 +1,11 @@
+{
+  "id": "granola-ci-integration",
+  "name": "granola-ci-integration",
+  "version": "1.0.0",
+  "description": "granola-ci-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/granola/granola-ci-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

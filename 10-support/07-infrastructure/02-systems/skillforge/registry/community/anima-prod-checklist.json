@@ -1,0 +1,11 @@
+{
+  "id": "anima-prod-checklist",
+  "name": "anima-prod-checklist",
+  "version": "1.0.0",
+  "description": "anima-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/anima/anima-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

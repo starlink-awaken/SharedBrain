@@ -1,0 +1,11 @@
+{
+  "id": "do-in-parallel-2026-01-01.2",
+  "name": "do-in-parallel-2026-01-01.2",
+  "version": "1.0.0",
+  "description": "Evaluation Report: do-in-parallel Command Implementations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/.specs/reports/do-in-parallel-2026-01-01.2.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "claude_integration",
+  "name": "CLAUDE_INTEGRATION",
+  "version": "1.0.0",
+  "description": "CLAUDE.md",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/reference/CLAUDE_INTEGRATION.md",
+    "provides_capability": "external-skill"
+  }
+}

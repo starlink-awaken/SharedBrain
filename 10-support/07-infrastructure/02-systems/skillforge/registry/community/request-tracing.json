@@ -1,0 +1,11 @@
+{
+  "id": "request-tracing",
+  "name": "request-tracing",
+  "version": "1.0.0",
+  "description": "Request Tracing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-debug-bundle/references/request-tracing.md",
+    "provides_capability": "external-skill"
+  }
+}

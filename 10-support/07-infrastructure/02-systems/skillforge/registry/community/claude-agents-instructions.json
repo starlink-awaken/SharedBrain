@@ -1,0 +1,11 @@
+{
+  "id": "claude-agents-instructions",
+  "name": "claude-agents-instructions",
+  "version": "1.0.0",
+  "description": "Claude Code Agents Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/documentation/references/claude-agents-instructions.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "js-length-check-first",
+  "name": "js-length-check-first",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/react-best-practices/rules/js-length-check-first.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "inadherence-to-standards",
+  "name": "inadherence-to-standards",
+  "version": "1.0.0",
+  "description": "Inadherence to Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/inadherence-to-standards.md",
+    "provides_capability": "external-skill"
+  }
+}
