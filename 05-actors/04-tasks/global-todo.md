@@ -116,6 +116,28 @@ Owner: TBD
 | ⏳ | [INBOX-005] @Worker-Codex Stale Protocol Warning Cleanup — INB-Codex-001 PROTOCOL_WARNING UNREAD 10+ days, obsolete, clear during inbox cleanup (Very Low, @Worker-Codex) | `08-infrastructure/01-hive/Inbox/worker-codex.md` [INB-Codex-001] |
 
 
+## 🧹 Architecture Cleanup
+> Source: `09-output/01-reports/architecture-audit-20260222.md`
+> Phase 1 (P1) should be completed before Phase 2 (P2)
+
+| ID | Task | Priority | Status | Assignee |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phase 1 — P1 Fixes (Structural Corrections)** |||||
+| AC-01 | Rename PascalCase directories: `05-actors/HCI/` → `06-hci/`, `07-memory/Log/` → `13-log/`, `07-memory/Trials/` → `14-trials/`, `08-infrastructure/Archive/` → `05-archive/`, `08-infrastructure/Messages/` → `06-messages/` | P1 | ⏳ | @Unassigned |
+| AC-02 | Resolve `04-governance` numbering gap (create `05-*` or renumber `06-hive-org` to `05-hive-org`) | P1 | ⏳ | @Unassigned |
+| AC-03 | Remove duplicate `09-output/visuals/` — migrate content to `09-output/04-visuals/` | P1 | ⏳ | @Unassigned |
+| AC-04 | Move loose files from `03-vision/` root to appropriate subdirectories (`01-mission/`, `02-strategy/`, `03-roadmap/`) | P1 | ⏳ | @Unassigned |
+| AC-05 | Partition `07-memory/09-audit/` (5,900 entries) — implement year/month subdirectory rotation | P1 | ⏳ | @Unassigned |
+| **Phase 2 — P2 Cleanup (Consistency Improvements)** |||||
+| AC-06 | Remove `.tmp` files and add `*.tmp` to `.gitignore` | P2 | ⏳ | @Unassigned |
+| AC-07 | Rename unnumbered subdirectories: `04-governance/policies/` → `05-policies/`, `03-vision/archive/` → `04-archive/`, `09-output/gateways/` → `05-gateways/` | P2 | ⏳ | @Unassigned |
+| AC-08 | Relocate `_brain/` to `08-infrastructure/03-core/` or `10-support/01-scripts/` | P2 | ⏳ | @Unassigned |
+| AC-09 | Fix `tests/` inconsistencies: rename `Plans/` to `plans/`, standardize test file prefix to `test_*` | P2 | ⏳ | @Unassigned |
+| AC-10 | Resolve `README.md` inconsistency (remove orphan READMEs or add to all pillars) | P2 | ⏳ | @Unassigned |
+| AC-11 | Remove orphaned `.venv_ppt` and add `.venv*/` to `.gitignore` | P2 | ⏳ | @Unassigned |
+| AC-12 | Rename `09-output/audit_graph.json` → `09-output/audit-graph.json` | P2 | ⏳ | @Unassigned |
+
+
 ## RFC Execution Task
 
 | Field | Value |
