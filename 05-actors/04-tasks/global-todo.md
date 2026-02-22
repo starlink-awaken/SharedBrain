@@ -109,6 +109,11 @@ Owner: TBD
 | ✅ | Context Window Management - Smart truncation strategies for small local models (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
 | ✅ | Cost Tracking & Optimization - Token usage logging with dashboard visualization (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
 | ✅ | Dynamic Model Discovery - Auto-detect local Ollama models at runtime (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
+| ⏳ | [INBOX-001] Stale Path References in Governance Files — verify if restructured pillar files still contain broken RFC path refs (Medium, @Unassigned) | `08-infrastructure/01-hive/Inbox/worker-kiro.md` [INB-Kiro-012] |
+| ⏳ | [INBOX-002] RFC DAA (Deep Architecture Assessment) v2.0 Revision — locate original, determine if dropped or lost, assign revision if needed (Low, @Worker-Trae) | `08-infrastructure/01-hive/Inbox/worker-open-code.md` [INB-OpenCode-004] |
+| ⏳ | [INBOX-003] RFC Review Process Upgrade — active DRAFT in `06-context/01-rfc/active/` needs reviewer assigned and review cycle initiated (Medium, @Worker-Trae) | `08-infrastructure/01-hive/Inbox/worker-trae.md` [INB-TRAE-100/101] |
+| ⏳ | [INBOX-004] @Worker-Trae Unread Inbox Messages — INB-TRAE-100 (RFC_FEEDBACK) and INB-TRAE-101 (RFC_APPROVED) remain UNREAD, process or mark as READ (Low, @Worker-Trae) | `08-infrastructure/01-hive/Inbox/worker-trae.md` |
+| ⏳ | [INBOX-005] @Worker-Codex Stale Protocol Warning Cleanup — INB-Codex-001 PROTOCOL_WARNING UNREAD 10+ days, obsolete, clear during inbox cleanup (Very Low, @Worker-Codex) | `08-infrastructure/01-hive/Inbox/worker-codex.md` [INB-Codex-001] |
 
 
 ## RFC Execution Task
