@@ -3,6 +3,14 @@ SharedBrain Unified API Gateway - v2.9.0 (Real-time Telemetry)
 Implementing SSE proxy for the Context Bus.
 """
 
+# Load environment variables from .env file (before other imports)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # python-dotenv not installed, rely on system env vars
+
+
 import os
 import sys
 import asyncio

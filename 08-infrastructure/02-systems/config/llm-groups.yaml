@@ -14,44 +14,56 @@ tiers:
   reasoning:
     strategy: "performance"
     group:
-      - id: "claude-4-6-sonnet"
-        provider: "anthropic"
+      - id: "deepseek-reasoner"
+        provider: "openai-compatible"
+        base_url: "https://api.deepseek.com/v1"
         priority: 1
-      - id: "claude-4-5-opus"
-        provider: "anthropic"
+      - id: "qwen-max"
+        provider: "openai-compatible"
+        base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
         priority: 2
-      - id: "gpt-5-pro"
-        provider: "openai"
+      - id: "glm-4-0520"
+        provider: "openai-compatible"
+        base_url: "https://open.bigmodel.cn/api/paas/v4"
         priority: 3
+      - id: "gemini-1.5-pro"
+        provider: "vertex-ai"
+        priority: 4
 
   operational:
     strategy: "balanced"
     group:
-      - id: "claude-3-7-sonnet"
-        provider: "anthropic"
+      - id: "deepseek-chat"
+        provider: "openai-compatible"
+        base_url: "https://api.deepseek.com/v1"
         priority: 1
-      - id: "deepseek-v4"
-        provider: "deepseek-cloud"
+      - id: "Qwen/Qwen2.5-Coder-32B-Instruct"
+        provider: "openai-compatible"
+        base_url: "https://api.siliconflow.cn/v1"
         priority: 2
-      - id: "gemini-3-flash"
-        provider: "google"
+      - id: "ep-doubao-pro-32k"
+        provider: "openai-compatible"
+        base_url: "https://ark.cn-beijing.volces.com/api/v3"
         priority: 3
+      - id: "gemini-1.5-flash"
+        provider: "vertex-ai"
+        priority: 4
 
   reflex:
     strategy: "economical"
     group:
-      - id: "qwen-3-coder-14b"
-        provider: "ollama-local-mac"
+      - id: "glm-4-flash"
+        provider: "openai-compatible"
+        base_url: "https://open.bigmodel.cn/api/paas/v4"
         priority: 1
-      - id: "glm-4-7-flash"
-        provider: "lmstudio-local-y7000"
+      - id: "ep-doubao-lite-32k"
+        provider: "openai-compatible"
+        base_url: "https://ark.cn-beijing.volces.com/api/v3"
         priority: 2
-      - id: "deepseek-r1-8b"
-        provider: "ollama-local-y7000"
+      - id: "abab6.5s-chat"
+        provider: "openai-compatible"
+        base_url: "https://api.minimax.chat/v1"
         priority: 3
-      - id: "gpt-5-mini"
-        provider: "openai"
-        priority: 4
 
 failover:
   max_retries: 2
