@@ -77,25 +77,12 @@ Owner: TBD
 | ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-trae-cn.md:197` |
 | ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-droid.md:155` |
 | ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-droid.md:218` |
-| ⏳ | In future, we should batch commits | `08-infrastructure/02-systems/memory/event_log.py:135` |
-| ⏳ | 发送告警通知 | `08-infrastructure/02-systems/dashboard/api/main.py:294` |
+| ✅ | In future, we should batch commits | `08-infrastructure/02-systems/memory/event_log.py:135` |
+| ✅ | 发送告警通知 | `08-infrastructure/02-systems/dashboard/api/main.py:294` |
 | ⏳ | Implement source code analysis, pattern matching, etc. | `08-infrastructure/02-systems/matrix/semantic-mapping-layer-spec.md:463` |
 | ⏳ | Implement AST analysis, pattern matching | `08-infrastructure/02-systems/matrix/semantic-mapping-layer-spec.md:576` |
 | ⏳ | Implement runtime tracing | `08-infrastructure/02-systems/matrix/semantic-mapping-layer-spec.md:586` |
 | ⏳ |  | `04-governance/03-standards/operational-protocols.md:267` |
-| ⏳ | Consider using an actual parser in lieu of a more expensive regex. | `.obsidian/plugins/dataview/main.js:9696` |
-| ⏳ | See why those tests fail and use a better solution. | `.obsidian/plugins/dataview/main.js:11415` |
-| ⏳ | Find out if this resets the AUTO_INCREMENT number. | `.obsidian/plugins/dataview/main.js:11772` |
-| ⏳ | Don't change ID on `setItem()`. | `.obsidian/plugins/dataview/main.js:11823` |
-| ⏳ | Make this a specific error/event. | `.obsidian/plugins/dataview/main.js:12234` |
-| ⏳ | CSV parsing should be done by a worker thread asynchronously to avoid frontend stalls. | `.obsidian/plugins/dataview/main.js:12917` |
-| ⏳ | Use an actual index so this isn't a fullscan. | `.obsidian/plugins/dataview/main.js:13413` |
-| ⏳ | This is obviously very inefficient. Can be improved by complicating the | `.obsidian/plugins/dataview/main.js:13450` |
-| ⏳ | We shouldn't be doing path normalization here relative to an origin file, | `.obsidian/plugins/dataview/main.js:13465` |
-| ⏳ | Consider not using a universal comparison function. | `.obsidian/plugins/dataview/main.js:14436` |
-| ⏳ | Will move this out to an 'primitives' module and add more content to it. | `.obsidian/plugins/dataview/main.js:14587` |
-| ⏳ | WITHOUT ID probably shouldn't exist, or should be moved to the engine itself. | `.obsidian/plugins/dataview/main.js:19474` |
-| ⏳ | Replace this with a dom-to-dom diff to reduce the actual amount of updates. | `.obsidian/plugins/dataview/main.js:19765` |
 | ⏳ | RFC 效果评估 | `06-context/01-rfc/archive/completed/rfc--post-change-closure-protocol--20260215.md:215` |
 | ⏳ | 图谱扩散审查 | `06-context/01-rfc/archive/completed/rfc--post-change-closure-protocol--20260215.md:241` |
 | ⏳ | 修复回归验证 | `06-context/01-rfc/archive/completed/rfc--post-change-closure-protocol--20260215.md:266` |
@@ -111,7 +98,7 @@ Owner: TBD
 | ⏳ | 实现闭环检测` | Bootstrap 闭环检测 | | `06-context/01-rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:181` |
 | ⏳ | 实现 Protocol-T 覆盖度检查` | 覆盖度验证 | | `06-context/01-rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:182` |
 | ⏳ | 实现豁免检查` | 豁免说明验证 | | `06-context/01-rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:183` |
-| ⏳ | [P0]`) 时，Pulsar 必须能够主动唤醒 `Sisyphus` 代理进行处理。 | `06-context/01-rfc/active/rfc--task-governance-system--20260217.md:22` |
+| ✅ | [P0]`) 时，Pulsar 必须能够主动唤醒 `Sisyphus` 代理进行处理。 | `06-context/01-rfc/active/rfc--task-governance-system--20260217.md:22` |
 | ⏳ | Implement allocator | `06-context/01-rfc/active/todo-progress.md:49` |
 | ⏳ | Implement actual LLM call (e.g., OpenAI, Anthropic, Local) | `06-context/01-rfc/active/todo-progress.md:58` |
 | ⏳ | Review change in {file_path} (No template for {template_key})" | `06-context/08-automation/post-change-trigger.py:136` |
@@ -119,28 +106,9 @@ Owner: TBD
 | ⏳ | ...) | `10-support/01-scripts/task-scanner.py:6` |
 | ⏳ | " in line: | `10-support/01-scripts/task-scanner.py:46` |
 | ⏳ | " in content: | `10-support/01-scripts/governance_check.py:374` |
-| ⏳ | handle space after '\'. | `.venv/lib/python3.14/site-packages/pip_requirements_parser.py:1560` |
-| ⏳ | Use inspect.VALUE here, and make the annotations lazily evaluated | `.venv/lib/python3.14/site-packages/typing_extensions.py:3319` |
-| ⏳ | make base page type vars covariant | `.venv/lib/python3.14/site-packages/anthropic/_base_client.py:98` |
-| ⏳ | do we have to preprocess params here? | `.venv/lib/python3.14/site-packages/anthropic/_base_client.py:201` |
-| ⏳ | report this error to httpx | `.venv/lib/python3.14/site-packages/anthropic/_base_client.py:580` |
-| ⏳ | type ignore is required as stringify_items is well typed but we can't be | `.venv/lib/python3.14/site-packages/anthropic/_base_client.py:596` |
-| ⏳ | untested | `.venv/lib/python3.14/site-packages/anthropic/_base_client.py:2241` |
-| ⏳ | untested | `.venv/lib/python3.14/site-packages/anthropic/_base_client.py:2248` |
-| ⏳ | error if unknown format | `.venv/lib/python3.14/site-packages/anthropic/_qs.py:81` |
-| ⏳ | condition is weird | `.venv/lib/python3.14/site-packages/anthropic/_models.py:802` |
-| ⏳ | provide an error message here? | `.venv/lib/python3.14/site-packages/anthropic/_compat.py:73` |
-| ⏳ | this needs to take Dict but variance issues..... | `.venv/lib/python3.14/site-packages/anthropic/_utils/_utils.py:38` |
-| ⏳ | this error message is not deterministic | `.venv/lib/python3.14/site-packages/anthropic/_utils/_utils.py:275` |
-| ⏳ | support for drilling globals() and locals() | `.venv/lib/python3.14/site-packages/anthropic/_utils/_transform.py:37` |
-| ⏳ | ensure works correctly with forward references in all cases | `.venv/lib/python3.14/site-packages/anthropic/_utils/_transform.py:38` |
-| ⏳ | there may be edge cases where the same normalized field name will transform to two different names | `.venv/lib/python3.14/site-packages/anthropic/_utils/_transform.py:214` |
-| ⏳ | there may be edge cases where the same normalized field name will transform to two different names | `.venv/lib/python3.14/site-packages/anthropic/_utils/_transform.py:380` |
-| ⏳ | check index | `.venv/lib/python3.14/site-packages/anthropic/lib/streaming/_messages.py:457` |
-| ⏳ | check index | `.venv/lib/python3.14/site-packages/anthropic/lib/streaming/_beta_messages.py:477` |
-| 🔮 | Context Window Management - Smart truncation strategies for small local models (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
-| 🔮 | Cost Tracking & Optimization - Token usage logging with dashboard visualization (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
-| 🔮 | Dynamic Model Discovery - Auto-detect local Ollama models at runtime (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
+| ✅ | Context Window Management - Smart truncation strategies for small local models (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
+| ✅ | Cost Tracking & Optimization - Token usage logging with dashboard visualization (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
+| ✅ | Dynamic Model Discovery - Auto-detect local Ollama models at runtime (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
 
 
 ## RFC Execution Task
