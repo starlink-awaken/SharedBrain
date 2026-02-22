@@ -9,7 +9,7 @@ import json
 import time
 import os
 from abc import ABC, abstractmethod
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Iterator
 
 # Remote API SDKs
 try:
@@ -26,6 +26,11 @@ except ImportError:
 class ModelAdapter(ABC):
     @abstractmethod
     def generate(self, prompt: str, **kwargs) -> str:
+        pass
+
+    @abstractmethod
+    def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
+        """Stream text generation, yielding chunks as they arrive."""
         pass
 
     @abstractmethod
@@ -56,6 +61,23 @@ class AnthropicAdapter(ModelAdapter):
         except Exception as e:
             raise RuntimeError(f"Anthropic API call for {self.model_name} failed: {e}")
 
+
+    def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
+        """Stream text generation from Anthropic Claude models."""
+        if not self.client:
+            raise RuntimeError(f"Anthropic client not initialized for {self.model_name}. Check API Key.")
+
+        try:
+            with self.client.messages.stream(
+                model=self.model_name,
+                max_tokens=kwargs.get("max_tokens", 2048),
+                messages=[{"role": "user", "content": prompt}]
+            ) as stream:
+                for text in stream.text_stream:
+                    yield text
+        except Exception as e:
+            raise RuntimeError(f"Anthropic streaming for {self.model_name} failed: {e}")
+
     def get_metadata(self) -> Dict[str, Any]:
         return {"name": self.model_name, "type": "remote", "provider": "anthropic"}
 
@@ -84,6 +106,20 @@ class GoogleGeminiAdapter(ModelAdapter):
         except Exception as e:
             raise RuntimeError(f"Google Gemini API call for {self.model_name} failed: {e}")
 
+
+    def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
+        """Stream text generation from Google Gemini models."""
+        if not self.model:
+            raise RuntimeError(f"Google Gemini model not initialized for {self.model_name}. Check API Key.")
+
+        try:
+            response = self.model.generate_content(prompt, stream=True)
+            for chunk in response:
+                if chunk.text:
+                    yield chunk.text
+        except Exception as e:
+            raise RuntimeError(f"Google Gemini streaming for {self.model_name} failed: {e}")
+
     def get_metadata(self) -> Dict[str, Any]:
         return {"name": self.model_name, "type": "remote", "provider": "google"}
 
@@ -106,6 +142,27 @@ class OllamaAdapter(ModelAdapter):
             return response.json().get("response", "")
         except Exception as e:
             raise RuntimeError(f"Ollama call failed: {e}")
+
+
+    def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
+        """Stream text generation from Ollama local models."""
+        payload = {
+            "model": self.model_name,
+            "prompt": prompt,
+            "stream": True,
+            "options": kwargs.get("options", {}),
+        }
+        try:
+            response = requests.post(self.base_url, json=payload, stream=True, timeout=60)
+            response.raise_for_status()
+            for line in response.iter_lines():
+                if line:
+                    data = json.loads(line)
+                    chunk = data.get("response", "")
+                    if chunk:
+                        yield chunk
+        except Exception as e:
+            raise RuntimeError(f"Ollama streaming failed: {e}")
 
     def get_metadata(self) -> Dict[str, Any]:
         return {"name": self.model_name, "type": "local", "provider": "ollama"}
@@ -132,6 +189,35 @@ class OpenAICompatibleAdapter(ModelAdapter):
             return response.json()["choices"][0]["message"]["content"]
         except Exception as e:
             raise RuntimeError(f"OpenAI-compatible call failed: {e}")
+
+
+    def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
+        """Stream text generation from OpenAI-compatible endpoints."""
+        payload = {
+            "model": self.model_name,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": kwargs.get("temperature", 0.7),
+            "stream": True,
+        }
+        headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
+        try:
+            response = requests.post(
+                f"{self.base_url}/chat/completions", json=payload, headers=headers, stream=True, timeout=120
+            )
+            response.raise_for_status()
+            for line in response.iter_lines():
+                if line:
+                    line_str = line.decode("utf-8") if isinstance(line, bytes) else line
+                    if line_str.startswith("data: "):
+                        data_str = line_str[6:]
+                        if data_str.strip() == "[DONE]":
+                            break
+                        data = json.loads(data_str)
+                        content = data["choices"][0]["delta"].get("content", "")
+                        if content:
+                            yield content
+        except Exception as e:
+            raise RuntimeError(f"OpenAI-compatible streaming failed: {e}")
 
     def get_metadata(self) -> Dict[str, Any]:
         return {"name": self.model_name, "type": "compatible", "url": self.base_url}
@@ -192,6 +278,19 @@ class GroupAdapter(ModelAdapter):
                 errors.append(f"{entry['id']}: {e}")
                 continue
         raise RuntimeError(f"All models in tier {self.tier_name} failed: {errors}")
+
+
+    def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
+        """Stream text generation with failover across tier adapters."""
+        errors = []
+        for entry in self.adapters:
+            try:
+                yield from entry["instance"].generate_stream(prompt, **kwargs)
+                return
+            except Exception as e:
+                errors.append(f"{entry['id']}: {e}")
+                continue
+        raise RuntimeError(f"All models in tier {self.tier_name} failed streaming: {errors}")
 
     def get_metadata(self) -> Dict[str, Any]:
         return {"tier": self.tier_name, "active_models": [a["id"] for a in self.adapters]}
