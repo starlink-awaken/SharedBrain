@@ -1,6 +1,6 @@
 ---
 Type: RFC
-Status: DRAFT
+Status: IMPLEMENTED
 Version: '1.1'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/30-areas/rfc/INDEX.md
@@ -910,11 +910,11 @@ class MCPToolRegistry:
 
 ### 4.2 里程碑
 
-- [ ] M1: ReAct Loop Controller 可用
-- [ ] M2: Memory Manager 支持三层记忆
-- [ ] M3: MCP Registry 支持工具注册和调用
-- [ ] M4: Coordinator 支持 6 种协作模式
-- [ ] M5: 完整集成测试通过
+- [x] M1: ReAct Loop Controller 可用
+- [x] M2: Memory Manager 支持三层记忆
+- [x] M3: MCP Registry 支持工具注册和调用
+- [x] M4: Coordinator 支持 6 种协作模式
+- [x] M5: 完整集成测试通过
 
 ---
 
