@@ -60,7 +60,7 @@ System-wide critical task tracking.
 - [ ] Add Local-First (Offline) execution profiles.
 
 ## 🏗️ Epoch Beta Phase 2: Hardening & Determinism
-- [ ] **Security Sandbox**: Integrate `RestrictedPython` for Code Mode SDK to prevent L4 bypass.
+- [x] **Security Sandbox**: Implemented `SecureSandbox` with AST validation and `CodeModeSDK` with L4 Governor integration.
 - [x] **GBNF Determinism**: Created GBNF grammar prototype (`tool_response.gbnf`).
 - [x] **Lateral Inhibition**: Implemented `max_nodes` capping in Matrix Graph.
 - [x] **Automated Pruning**: Deployed `gardener.py` for stale node cleanup.
