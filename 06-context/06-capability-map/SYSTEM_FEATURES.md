@@ -70,7 +70,7 @@ Layer: L3
 *   **Phase3 (集成管道)**: 负责集成测试和门控管道 (Gate Pipeline)。
 *   **Dashboard (仪表盘)**: 生成 UI 和可视化报告。包含两个独立应用：
     *   **Ops Dashboard (`ui-1`)**: 负责系统监控、状态可视化和内部运维管理。
-    *   **End-User WebUI (`ui-user`)**: 面向最终用户的交互界面，提供基于 SSE 的实时对话 (Conversational Chat) 和基于 RAG 的知识库检索 (Knowledge Base Retrieval) 能力。
+    *   **End-User WebUI (`ui-user`)**: 面向最终用户的交互界面，提供基于 SSE 的实时对话 (Conversational Chat) 和基于 RAG 的知识库检索 (Knowledge Base Retrieval) 能力。支持本地会话持久化 (Local Session Persistence)。
 *   **Skillforge (技能熔炉)**: 管理和锻造 Agent 的能力矩阵。
 
 ---

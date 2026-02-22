@@ -106,7 +106,8 @@ Type: CapabilityMap
 | `CAP-L4-scheduler_preemption-014` | [ ] | **Scheduler Preemption** | 0.00 | 04-governance/03-standards/capability-standard.md | - |
 | `CAP-L4-kpi_dashboard_ops-024` | [x] | **KPI Dashboard Ops** | 0.90 | 03-vision/phase3-symbiosis-blueprint.md | ui-1/web/ |
 | `CAP-L4-cci_dynamics-001` | [x] | **CCI Dynamics Engine** | 1.00 | 03-vision/phase3-symbiosis-blueprint.md | cci-dynamic-engine.py |
-| `CAP-L4-end_user_webui-001` | [x] | **End-User WebUI** | 1.00 | 03-vision/phase3-symbiosis-blueprint.md | ui-user/ |
+| `CAP-L4-end_user_webui-001` | [x] | **End-User WebUI** | 0.95 | 03-vision/phase3-symbiosis-blueprint.md | ui-user/ |
+| `CAP-L4-session_persistence-001` | [x] | **Local Session Persistence** | 1.00 | 06-context/01-rfc/rfc-016-system-stability-optimization.md | ui-user/src/components/ChatInterface.tsx |
 | `CAP-L4-conversational_chat-001` | [x] | **SSE Conversational Chat** | 1.00 | 03-vision/phase3-symbiosis-blueprint.md | ui-user/src/app/chat/ |
 | `CAP-L4-knowledge_retrieval-001` | [x] | **Knowledge Base RAG** | 1.00 | 03-vision/phase3-symbiosis-blueprint.md | ui-user/src/app/knowledge/ |
 
