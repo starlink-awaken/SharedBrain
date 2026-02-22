@@ -83,6 +83,17 @@ class SharedBrainInterface:
 
     def ask(self, query: str) -> str:
         print(f"🧠 [Bridge] Injecting Query: '{query}'")
+        
+        # 0. Cache-Aware Prompt Assembly (v2)
+        try:
+            from prompt_assembler import PromptAssembler
+            assembler = PromptAssembler(root_dir=str(ROOT_DIR))
+            # History would be fetched from memory in a real flow
+            full_prompt = assembler.assemble([], query)
+            # Log assembled prompt length for observability
+            print(f"   [Cortex] Assembled Prompt: {len(full_prompt)} chars")
+        except Exception as e:
+            print(f"   [Bridge] Warning: PromptAssembler failed: {e}")
 
         # 1. Log to Hive
         bulletin_path = ROOT_DIR / "08-infrastructure/01-hive/Bulletin.md"
@@ -117,7 +128,7 @@ class SharedBrainInterface:
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         output += f"Status:      {C_GREEN}● ALIVE{C_RESET}\n"
         output += f"Last Pulse:  {C_CYAN}{latest.get('timestamp', 'Never')}{C_RESET}\n"
-        output += f"Maturity:    {C_CYAN}100/100 (Epoch Alpha){C_RESET}\n"
+        output += f"Maturity:    {C_CYAN}100/100 (Epoch Beta){C_RESET}\n"
         output += f"Compliance:  {C_GREEN}Active{C_RESET}\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         
@@ -176,8 +187,38 @@ class SharedBrainInterface:
     def health(self) -> str:
         return self._run_script("synapse.py", ["health"])
 
-    def graph(self) -> str:
-        return self._run_script("synapse.py", ["query", "--file", "."])
+    def graph(self, seed_id: str = None) -> str:
+        """Query or analyze the Matrix Graph."""
+        if not seed_id:
+            return self._run_script("synapse.py", ["query", "--file", "."])
+        
+        try:
+            # Import logic-signatures style or new matrix style
+            from graph_db import MatrixGraphDB
+            from spreading_activation import SpreadingActivation
+            db = MatrixGraphDB()
+            engine = SpreadingActivation(db)
+            results = engine.activate([(seed_id, 1.0)])
+            
+            output = f"\n[MATRIX_GRAPH_RECALL: {seed_id}]\n"
+            for r in results[:10]:
+                output += f"- [{r['type']}] {r['content']} (Energy: {r['energy']:.2f})\n"
+            return output
+        except Exception as e:
+            return f"Error in graph recall: {e}"
+
+    def code(self, script_content: str) -> str:
+        """Execute a精密 Python 脚本 in Secure Mode."""
+        try:
+            from code_mode_sdk import execute_plan
+            actor = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Bridge-Worker")
+            result = execute_plan(script_content, actor=actor)
+            if result["ok"]:
+                return f"✅ Code Execution Successful:\n{result['vars']}"
+            else:
+                return f"❌ Code Execution Blocked: {result['error']}"
+        except Exception as e:
+            return f"Execution Error: {e}"
 
     def flow(self, sop_name: str) -> str:
         return self._run_script("utility/neuroflow.py", [sop_name])
@@ -489,6 +530,11 @@ if __name__ == "__main__":
                 print(bridge.evolve(sys.argv[2]))
             else:
                 print(bridge.evolve())
+        elif cmd in ["code", "代码"]:
+            if len(sys.argv) > 2:
+                print(bridge.code(" ".join(sys.argv[2:])))
+            else:
+                print("Usage: code <script_content>")
         elif cmd in ["flow", "流程"]:
             if len(sys.argv) > 2:
                 print(bridge.flow(sys.argv[2]))
