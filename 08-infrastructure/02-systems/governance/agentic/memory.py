@@ -8,6 +8,7 @@ Memory Manager - 三层记忆系统
 - 长期记忆: 跨会话知识积累
 """
 
+import os
 import json
 import time
 from pathlib import Path
@@ -99,7 +100,7 @@ class MemoryManager:
             raise ValueError("Key cannot be empty")
 
         # 检查路径遍历攻击
-        import os
+        # (os is imported at module level)
         normalized = os.path.normpath(key)
         if ".." in normalized or os.path.isabs(key):
             raise ValueError(f"Invalid key: path traversal detected: {key}")
@@ -672,6 +673,87 @@ class MemoryManager:
 
         return result
 
+
+
+    # ===== RFC 兼容别名 (Compatibility Aliases) =====
+    # 以下方法为 RFC-20260216-AGENTIC-WORKFLOW 规定的标准接口名称
+
+    def add_short_term(self, key: str, value: Any, ttl: Optional[int] = None, tags: Optional[List[str]] = None) -> bool:
+        """
+        添加短期记忆条目。
+
+        store_context 的标准别名，遵循 RFC 定义的接口规范。
+
+        Args:
+            key: 记忆键名
+            value: 记忆值（任意可序列化对象）
+            ttl: 过期时间（秒），None 则使用默认值
+            tags: 可选标签列表
+
+        Returns:
+            是否成功存储
+        """
+        return self.store_context(key=key, value=value, ttl=ttl, tags=tags)
+
+    def get_short_term(self, key: str) -> Optional[Any]:
+        """
+        获取短期记忆条目。
+
+        get_context 的标准别名，遵循 RFC 定义的接口规范。
+
+        Args:
+            key: 记忆键名
+
+        Returns:
+            记忆值，不存在或过期返回 None
+        """
+        return self.get_context(key=key)
+
+    def update_working_state(self, task_id: str, state: Dict) -> bool:
+        """
+        更新工作记忆中的任务状态。
+
+        update_task_state 的标准别名，遵循 RFC 定义的接口规范。
+
+        Args:
+            task_id: 任务唯一标识
+            state: 任务状态字典
+
+        Returns:
+            是否成功更新
+        """
+        return self.update_task_state(task_id=task_id, state=state)
+
+    def get_working_state(self, task_id: str) -> Optional[Dict]:
+        """
+        获取工作记忆中的任务状态。
+
+        get_task_state 的标准别名，遵循 RFC 定义的接口规范。
+
+        Args:
+            task_id: 任务唯一标识
+
+        Returns:
+            任务状态字典，不存在返回 None
+        """
+        return self.get_task_state(task_id=task_id)
+
+    def save_long_term(self, topic: str, content: str, tags: Optional[List[str]] = None, importance: float = 0.5) -> bool:
+        """
+        保存长期知识条目。
+
+        store_knowledge 的标准别名，遵循 RFC 定义的接口规范。
+
+        Args:
+            topic: 知识主题
+            content: 知识内容
+            tags: 可选标签列表
+            importance: 重要性评分 (0.0-1.0)
+
+        Returns:
+            是否成功保存
+        """
+        return self.store_knowledge(topic=topic, content=content, tags=tags, importance=importance)
 
 # ===== 便捷函数 =====
 
