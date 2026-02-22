@@ -1,6 +1,6 @@
 ---
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: '@Prime'
 Authority: README.md
 Created: '2026-02-22'
@@ -14,12 +14,12 @@ Type: Knowledge
 # 06-context — Index
 
 ## OVERVIEW
-Context Layer - RFCs, Projects and Sessions
+Context Layer - RFCs, Projects and Sessions (PARA Implementation)
 
-SharedBrain 的运行上下文层。存储动态提案 (RFC)、项目进度以及所有 Agent 的会话历史。
+SharedBrain 的运行上下文层。遵循 PARA 方法论组织：10-Inbox, 20-Projects, 30-Areas, 90-Archives。
 
 ## STRUCTURE
-- [**01-rfc/**](./01-rfc/INDEX.md)
-- [**03-projects/**](./03-projects/)
-- [**04-sessions/**](./04-sessions/)
-
+- [**10-inbox/**](./10-inbox/) — 待处理会话与捕捉。
+- [**20-projects/**](./20-projects/) — 活跃项目与 TODO。
+- [**30-areas/**](./30-areas/) — 持续维护的领域（RFC、能力图谱）。
+- [**90-archives/**](./90-archives/) — 已归档资产。
