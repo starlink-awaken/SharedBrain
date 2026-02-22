@@ -138,6 +138,9 @@ Owner: TBD
 | ⏳ | there may be edge cases where the same normalized field name will transform to two different names | `.venv/lib/python3.14/site-packages/anthropic/_utils/_transform.py:380` |
 | ⏳ | check index | `.venv/lib/python3.14/site-packages/anthropic/lib/streaming/_messages.py:457` |
 | ⏳ | check index | `.venv/lib/python3.14/site-packages/anthropic/lib/streaming/_beta_messages.py:477` |
+| 🔮 | Context Window Management - Smart truncation strategies for small local models (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
+| 🔮 | Cost Tracking & Optimization - Token usage logging with dashboard visualization (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
+| 🔮 | Dynamic Model Discovery - Auto-detect local Ollama models at runtime (Hybrid Cortex Future Work) | `RFC: rfc--hybrid-cortex-architecture--20260216` |
 
 
 ## RFC Execution Task

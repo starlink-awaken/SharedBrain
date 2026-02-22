@@ -8,7 +8,7 @@ import os
 import json
 import re
 from pathlib import Path
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional, List, Iterator
 from .adapter import GroupAdapter
 
 ROOT_DIR = Path(__file__).resolve().parents[4]
@@ -51,6 +51,19 @@ class ModelRouter:
 
         return adapter.generate(prompt, options={"strategy_model": model_override})
 
+    def route_stream(self, prompt: str, layer: str = "L4", sensitive: bool = False) -> Iterator[str]:
+        """Route prompt to appropriate tier and return streaming response."""
+        tier_name = self._determine_tier(prompt, layer, sensitive)
+        print(f"🚦 [Router] Routing stream task to {tier_name} (Layer: {layer}, Sensitive: {sensitive})")
+
+        model_override = self._get_strategy_override(tier_name)
+
+        adapter = self.tiers.get(tier_name)
+        if not adapter:
+            raise ValueError(f"Invalid tier: {tier_name}")
+
+        return adapter.generate_stream(prompt, options={"strategy_model": model_override})
+
     def _get_strategy_override(self, tier: str) -> Optional[str]:
         if not self.current_strategy:
             return None
@@ -76,16 +89,19 @@ class ModelRouter:
 
 if __name__ == "__main__":
     router = ModelRouter()
-    print(router.route("Refactor the core axiom logic", layer="L0"))
 
-
-if __name__ == "__main__":
-    router = ModelRouter()
-
+    # Test route()
     p1 = "Summarize this private meeting note."
-    model1 = router.route(p1)
-    print(f"Prompt: '{p1}' -> {model1.get_metadata()['type']}")
+    result1 = router.route(p1)
+    print(f"Prompt: '{p1}' -> {result1}")
 
     p2 = "Design a distributed system architecture."
-    model2 = router.route(p2)
-    print(f"Prompt: '{p2}' -> {model2.get_metadata()['type']}")
+    result2 = router.route(p2)
+    print(f"Prompt: '{p2}' -> {result2}")
+
+    # Test route_stream()
+    p3 = "Refactor the core axiom logic"
+    print(f"\nStreaming prompt: '{p3}'")
+    for chunk in router.route_stream(p3, layer="L0"):
+        print(chunk, end="", flush=True)
+    print("\n--- Stream complete ---")
