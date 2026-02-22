@@ -1,0 +1,11 @@
+{
+  "id": "use_cases",
+  "name": "use_cases",
+  "version": "1.0.0",
+  "description": "Biomni Use Cases and Examples",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/biomni/references/use_cases.md",
+    "provides_capability": "external-skill"
+  }
+}

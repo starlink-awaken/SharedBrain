@@ -1,0 +1,11 @@
+{
+  "id": "skills-reference-manual",
+  "name": "SKILLS-REFERENCE-MANUAL",
+  "version": "1.0.0",
+  "description": "Claude Code Skills Reference Manual",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/planned-skills/SKILLS-REFERENCE-MANUAL.md",
+    "provides_capability": "external-skill"
+  }
+}

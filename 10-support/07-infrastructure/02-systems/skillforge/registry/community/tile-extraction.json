@@ -1,0 +1,11 @@
+{
+  "id": "tile_extraction",
+  "name": "tile_extraction",
+  "version": "1.0.0",
+  "description": "Tile Extraction",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/histolab/references/tile_extraction.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -27,7 +27,7 @@ System-wide critical task tracking.
 ## 📝 P2: Medium Priority (Optimization)
 
 - [x] **Dashboard Integration**: Complete the holistic dashboard frontend.
-- [ ] **Feature Registry Maintenance**: Continuously update `06-context/04-capability-map/SYSTEM_FEATURES.md` whenever new features, CLI commands, or subsystems are added to the project.
+- [ ] **Feature Registry Maintenance**: Continuously update `06-context/05-capability-map/SYSTEM_FEATURES.md` whenever new features, CLI commands, or subsystems are added to the project.
 
 ## 📉 P3: Low Priority (Backlog)
 

@@ -1,0 +1,11 @@
+{
+  "id": "verification_checklist_template",
+  "name": "verification_checklist_template",
+  "version": "1.0.0",
+  "description": "Story Verification Checklist (Template)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-310-story-validator/references/verification_checklist_template.md",
+    "provides_capability": "external-skill"
+  }
+}

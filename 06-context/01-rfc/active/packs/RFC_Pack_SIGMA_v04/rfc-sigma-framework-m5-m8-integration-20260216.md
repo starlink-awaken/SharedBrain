@@ -340,8 +340,8 @@ L-2 Origin (愿景)          [GENESIS-LOCKED]
 L-2     │   —   │ Origin 愿景       │ 00-origin/*
 L-1     │  ⊢₁   │ 12维度框架       │ 01-philosophy/*
 L0      │  ⊢₂   │ 元规则           │ 02-heaven/*
-L1      │  ⊢₃   │ 机制标准         │ 04-governance/02-standards/*
-L2      │  ⊢₄   │ 模式协议         │ 04-governance/03-protocols/*
+L1      │  ⊢₃   │ 机制标准         │ 04-governance/03-standards/*
+L2      │  ⊢₄   │ 模式协议         │ 04-governance/02-protocols/*
          │        │ 派生协议         │
 L3      │  ⊢₅   │ 执行层           │ 05-actors/*, 06-context/*
 L4      │  ⊢₆   │ 运营层           │ 08-infrastructure/*

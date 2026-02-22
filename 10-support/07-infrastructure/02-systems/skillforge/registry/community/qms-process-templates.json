@@ -1,0 +1,11 @@
+{
+  "id": "qms-process-templates",
+  "name": "qms-process-templates",
+  "version": "1.0.0",
+  "description": "QMS Process Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/quality-manager-qms-iso13485/references/qms-process-templates.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "peds_api",
+  "name": "peds_api",
+  "version": "1.0.0",
+  "description": "Patent Examination Data System (PEDS) API Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/uspto-database/references/peds_api.md",
+    "provides_capability": "external-skill"
+  }
+}

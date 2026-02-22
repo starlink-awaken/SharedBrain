@@ -1,0 +1,11 @@
+{
+  "id": "onenote-rate-limits",
+  "name": "onenote-rate-limits",
+  "version": "1.0.0",
+  "description": "onenote-rate-limits",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/onenote/onenote-rate-limits.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "arbitrary-storage-location",
+  "name": "arbitrary-storage-location",
+  "version": "1.0.0",
+  "description": "Write to Arbitrary Storage Location",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/arbitrary-storage-location.md",
+    "provides_capability": "external-skill"
+  }
+}

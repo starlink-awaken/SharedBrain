@@ -1,0 +1,11 @@
+{
+  "id": "setup_quick_reference",
+  "name": "SETUP_QUICK_REFERENCE",
+  "version": "1.0.0",
+  "description": "Setup Quick Reference Card",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/guides/SETUP_QUICK_REFERENCE.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -76,10 +76,10 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ### 3.2 必须遵守的标准
 
-- `04-governance/02-standards/DocumentStandard.md` — 文件命名、元数据头、内容结构
-- `04-governance/02-standards/GovernanceOps.md` — 必须包含运营保障章节（7 项必答）
-- `04-governance/02-standards/SoulInterface.md` — 与冷启动协议 Phase 2 集成
-- `04-governance/03-protocols/C-Hive.md` — 中断通知通过 Bulletin 发布
+- `04-governance/03-standards/DocumentStandard.md` — 文件命名、元数据头、内容结构
+- `04-governance/03-standards/GovernanceOps.md` — 必须包含运营保障章节（7 项必答）
+- `04-governance/03-standards/SoulInterface.md` — 与冷启动协议 Phase 2 集成
+- `04-governance/02-protocols/C-Hive.md` — 中断通知通过 Bulletin 发布
 
 ---
 
@@ -143,7 +143,7 @@ pending_interrupts: [
 
 ### 5.2 C-Hive 新增消息类型
 
-在 `04-governance/03-protocols/C-Hive.md` §2.1 新增第 15 种消息类型：
+在 `04-governance/02-protocols/C-Hive.md` §2.1 新增第 15 种消息类型：
 
 ```markdown
 | INTERRUPT | 中断通知 | interrupt_id, level, trigger, assigned_to | 发布中断事件，要求立即处理 |
@@ -151,7 +151,7 @@ pending_interrupts: [
 
 ### 5.3 SoulInterface Phase 2 扩展
 
-在 `04-governance/02-standards/SoulInterface.md` §3 Phase 2 新增检查项：
+在 `04-governance/03-standards/SoulInterface.md` §3 Phase 2 新增检查项：
 
 ```markdown
 → 【必须】检查 pending_interrupts（如有未完成的 INT-0/INT-1 → 立即处理）
@@ -187,9 +187,9 @@ pending_interrupts: [
 
 ### 6.4 影响传播（必须全部完成）
 
-- [ ] 更新 `04-governance/03-protocols/C-Hive.md` §2.1 新增 INTERRUPT 消息类型
-- [ ] 更新 `04-governance/02-standards/SoulInterface.md` §3 Phase 2 新增中断检查
-- [ ] 更新 `04-governance/02-standards/SessionContinuity.md` §3.1 状态快照新增 pending_interrupts 字段
+- [ ] 更新 `04-governance/02-protocols/C-Hive.md` §2.1 新增 INTERRUPT 消息类型
+- [ ] 更新 `04-governance/03-standards/SoulInterface.md` §3 Phase 2 新增中断检查
+- [ ] 更新 `04-governance/03-standards/SessionContinuity.md` §3.1 状态快照新增 pending_interrupts 字段
 - [ ] 更新 `Systems/AssetRegistry.md` 登记 InterruptSystem.md
 - [ ] 更新 `Systems/README.md` 索引新增 InterruptSystem.md
 - [ ] 发布 Bulletin SYSTEM_UPDATE 消息（MSG-059）
@@ -207,9 +207,9 @@ pending_interrupts: [
 ### Step 1: 研究阶段（~1h）
 
 1. 读 `L0/META_RULES.md` Rule-I（四级中断定义）
-2. 读 `04-governance/02-standards/SessionContinuity.md` §3（状态快照格式）
-3. 读 `04-governance/03-protocols/C-Hive.md` §2（消息类型格式）
-4. 读 `04-governance/02-standards/GovernanceOps.md` §1（运营保障清单）
+2. 读 `04-governance/03-standards/SessionContinuity.md` §3（状态快照格式）
+3. 读 `04-governance/02-protocols/C-Hive.md` §2（消息类型格式）
+4. 读 `04-governance/03-standards/GovernanceOps.md` §1（运营保障清单）
 
 ### Step 2: 设计阶段（~2h）
 
@@ -266,9 +266,9 @@ pending_interrupts: [
 
 ### 9.2 影响传播文件
 
-- [ ] `04-governance/03-protocols/C-Hive.md` (新增 INTERRUPT 消息类型)
-- [ ] `04-governance/02-standards/SoulInterface.md` (Phase 2 新增中断检查)
-- [ ] `04-governance/02-standards/SessionContinuity.md` (状态快照新增字段)
+- [ ] `04-governance/02-protocols/C-Hive.md` (新增 INTERRUPT 消息类型)
+- [ ] `04-governance/03-standards/SoulInterface.md` (Phase 2 新增中断检查)
+- [ ] `04-governance/03-standards/SessionContinuity.md` (状态快照新增字段)
 - [ ] `Systems/AssetRegistry.md` (资产登记)
 - [ ] `Systems/README.md` (索引更新)
 

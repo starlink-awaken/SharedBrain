@@ -9,7 +9,7 @@ Examples:
     python hive.py rfc check --active
     python hive.py rfc check 06-context/01-rfc/active/rfc--example--20260215.md
 
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Version: 1.0.0
 Author: @Worker-Codex
 Created: 2026-02-15

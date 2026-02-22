@@ -745,7 +745,7 @@ Type: Architecture Analysis
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -829,7 +829,7 @@ Type: Review
 Status: ARCHIVED
 Version: 1.0
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-17'
 Layer: L4
@@ -863,7 +863,7 @@ Type: Code Review
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -909,7 +909,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: CX-10
 ---
@@ -936,7 +936,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: CX-6
 ---
@@ -977,7 +977,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: CX-8
 ---
@@ -1004,7 +1004,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: DA-1
 ---
@@ -1617,7 +1617,7 @@ Type: Delivery Summary
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -1664,7 +1664,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: DG-1
 ---
@@ -1775,7 +1775,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: Epoch 1 Review
 ---
@@ -2112,7 +2112,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: GH-1
 ---
@@ -2424,7 +2424,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: MM-1
 ---
@@ -2458,7 +2458,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: NF-1
 ---
@@ -2500,7 +2500,7 @@ Type: Summary Report
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -2546,7 +2546,7 @@ Type: Comprehensive Summary
 Status: ACTIVE
 Version: '2.0'
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -2593,7 +2593,7 @@ Type: Optimization Report
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -2639,7 +2639,7 @@ Type: Optimization Report
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -2685,7 +2685,7 @@ Type: Optimization Report
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -3574,7 +3574,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: RP-1
 ---
@@ -3607,7 +3607,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: SG-1
 ---

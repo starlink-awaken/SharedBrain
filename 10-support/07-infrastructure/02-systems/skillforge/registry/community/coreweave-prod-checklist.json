@@ -1,0 +1,11 @@
+{
+  "id": "coreweave-prod-checklist",
+  "name": "coreweave-prod-checklist",
+  "version": "1.0.0",
+  "description": "coreweave-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/coreweave/coreweave-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "markdown-page",
+  "name": "markdown-page",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/docu/src/pages/markdown-page.md",
+    "provides_capability": "external-skill"
+  }
+}

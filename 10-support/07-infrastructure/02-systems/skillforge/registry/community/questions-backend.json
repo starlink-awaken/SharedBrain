@@ -1,0 +1,11 @@
+{
+  "id": "questions_backend",
+  "name": "questions_backend",
+  "version": "1.0.0",
+  "description": "Backend Documentation Questions (Q39-Q42)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-113-backend-docs-creator/references/questions_backend.md",
+    "provides_capability": "external-skill"
+  }
+}

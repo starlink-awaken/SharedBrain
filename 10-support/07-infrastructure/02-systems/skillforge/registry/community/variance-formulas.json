@@ -1,0 +1,11 @@
+{
+  "id": "variance-formulas",
+  "name": "variance-formulas",
+  "version": "1.0.0",
+  "description": "Variance Analysis Formula Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/business-tools/excel-analyst-pro/skills/excel-variance-analyzer/references/variance-formulas.md",
+    "provides_capability": "external-skill"
+  }
+}

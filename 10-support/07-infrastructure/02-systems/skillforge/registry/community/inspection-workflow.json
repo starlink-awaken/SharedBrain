@@ -1,0 +1,11 @@
+{
+  "id": "inspection-workflow",
+  "name": "inspection-workflow",
+  "version": "1.0.0",
+  "description": "Inspection Workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-ml/jeremy-vertex-engine/skills/vertex-engine-inspector/references/inspection-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

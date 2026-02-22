@@ -1,0 +1,11 @@
+{
+  "id": "fsdp",
+  "name": "fsdp",
+  "version": "1.0.0",
+  "description": "FSDP2 in TorchTitan",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/model-architecture-torchtitan/references/fsdp.md",
+    "provides_capability": "external-skill"
+  }
+}

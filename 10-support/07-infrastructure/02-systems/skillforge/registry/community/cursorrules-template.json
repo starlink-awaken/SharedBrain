@@ -1,0 +1,11 @@
+{
+  "id": "cursorrules-template",
+  "name": "cursorrules-template",
+  "version": "1.0.0",
+  "description": "Claude-Mem Rules for Cursor",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/cursor-hooks/cursorrules-template.md",
+    "provides_capability": "external-skill"
+  }
+}

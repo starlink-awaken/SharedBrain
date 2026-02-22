@@ -1,0 +1,11 @@
+{
+  "id": "klaviyo-cost-tuning",
+  "name": "klaviyo-cost-tuning",
+  "version": "1.0.0",
+  "description": "klaviyo-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/klaviyo/klaviyo-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

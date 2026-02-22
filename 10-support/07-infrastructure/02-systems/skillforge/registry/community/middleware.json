@@ -1,0 +1,11 @@
+{
+  "id": "middleware",
+  "name": "middleware",
+  "version": "1.0.0",
+  "description": "Express Middleware",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/templates/javascript-typescript/examples/node-api/.claude/commands/middleware.md",
+    "provides_capability": "external-skill"
+  }
+}

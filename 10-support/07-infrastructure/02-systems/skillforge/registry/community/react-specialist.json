@@ -1,0 +1,11 @@
+{
+  "id": "react-specialist",
+  "name": "react-specialist",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/packages/fullstack-starter-pack/plugins/01-frontend/agents/react-specialist.md",
+    "provides_capability": "external-skill"
+  }
+}

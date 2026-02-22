@@ -1,0 +1,11 @@
+{
+  "id": "response",
+  "name": "response",
+  "version": "1.0.0",
+  "description": "Response Format Principles",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/api-patterns/response.md",
+    "provides_capability": "external-skill"
+  }
+}

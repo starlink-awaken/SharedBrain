@@ -70,7 +70,7 @@ Type: Knowledge | RFC | Report | Feedback | Standard | Protocol
 ---
 ```
 
-**详细规范**: [`02-standards/document-standard.md`](./02-standards/document-standard.md)
+**详细规范**: [`03-standards/document-standard.md`](./03-standards/document-standard.md)
 
 **常见错误**:
 
@@ -104,7 +104,7 @@ Task_001.md               # 下划线
 | **反馈** | `<task-id>--<agent>--<type>.md`        | `0-a-1--claude--delivery.md`          |
 | **一般** | `<descriptive-name>.md`                | `meta-rules.md`                       |
 
-**详细规范**: [`02-standards/document-standard.md`](./02-standards/document-standard.md) §2.1
+**详细规范**: [`03-standards/document-standard.md`](./03-standards/document-standard.md) §2.1
 
 ### 1.3 链接规范
 
@@ -113,7 +113,7 @@ Task_001.md               # 下划线
 ```markdown
 # ✅ 正确 - 同目录
 
-[文档标准](./02-standards/document-standard.md)
+[文档标准](./03-standards/document-standard.md)
 
 # ✅ 正确 - 父目录
 
@@ -154,10 +154,10 @@ Task_001.md               # 下划线
 | 协议                                                | 用途          | 触发条件        | 复杂度 | 耗时  |
 | :-------------------------------------------------- | :------------ | :-------------- | :----: | :---: |
 | **[RFC](../06-context/01-rfc/active/rfc-protocol.md)** | 重大变更提案  | 跨层修改/新功能 |   高   | 2-7天 |
-| **[LPP](./03-protocols/lpp-protocol.md)**           | 层级晋升      | 文档成熟度提升  |   中   | 1-3天 |
-| **[LTP](./03-protocols/ltp-protocol.md)**           | 层级类型变更  | 跨层级引用检查  |   中   |  1天  |
-| **[创建协议](./03-protocols/creation-protocol.md)** | 新建文件/目录 | 任何新增资产    |   低   | 即时  |
-| **[C-Hive](./03-protocols/hive-protocol.md)**       | Agent通信     | 任务/通知/RFC   |   低   | 即时  |
+| **[LPP](./02-protocols/lpp-protocol.md)**           | 层级晋升      | 文档成熟度提升  |   中   | 1-3天 |
+| **[LTP](./02-protocols/ltp-protocol.md)**           | 层级类型变更  | 跨层级引用检查  |   中   |  1天  |
+| **[创建协议](./02-protocols/creation-protocol.md)** | 新建文件/目录 | 任何新增资产    |   低   | 即时  |
+| **[C-Hive](./02-protocols/hive-protocol.md)**       | Agent通信     | 任务/通知/RFC   |   低   | 即时  |
 
 ### 2.2 协议选择决策树
 
@@ -325,7 +325,7 @@ def can_i_edit(file_path, my_role):
 # ❌ Worker 不能直接修改
 
 02-heaven/03-constraint/meta-rules.md (L0)
-04-governance/02-standards/document-standard.md (L2)
+04-governance/03-standards/document-standard.md (L2)
 
 # ✅ Worker 可以直接修改
 
@@ -357,7 +357,7 @@ C-Hive 是 SharedBrain 的异步通信系统。
 └── Messages/        # 消息归档
 ```
 
-**协议**: [`03-protocols/hive-protocol.md`](./03-protocols/hive-protocol.md)
+**协议**: [`02-protocols/hive-protocol.md`](./02-protocols/hive-protocol.md)
 
 ### 4.2 发送公告
 
@@ -477,7 +477,7 @@ grep -r "文件名" . --include="*.md"
 - [ ] 更新 `pre-genesis-state.md` 系统状态
 - [ ] 在 Bulletin.md 通知完成
 
-**模板**: [`02-standards/soul-interface.md`](./02-standards/soul-interface.md) §10
+**模板**: [`03-standards/soul-interface.md`](./03-standards/soul-interface.md) §10
 
 ---
 
@@ -608,19 +608,19 @@ black 10-support/01-scripts/
 
 | 标准               | 位置                                                                       | 说明                   |
 | :----------------- | :------------------------------------------------------------------------- | :--------------------- |
-| **文档标准**       | [`02-standards/document-standard.md`](./02-standards/document-standard.md) | 文档格式、元数据、命名 |
-| **Soul Interface** | [`02-standards/soul-interface.md`](./02-standards/soul-interface.md)       | 角色接口标准 (12维度)  |
-| **系统分层**       | [`02-standards/system-layering.md`](./02-standards/system-layering.md)     | 层级定义与推演链       |
-| **记忆管理**       | [`02-standards/memory-management.md`](./02-standards/memory-management.md) | 记忆系统规范           |
+| **文档标准**       | [`03-standards/document-standard.md`](./03-standards/document-standard.md) | 文档格式、元数据、命名 |
+| **Soul Interface** | [`03-standards/soul-interface.md`](./03-standards/soul-interface.md)       | 角色接口标准 (12维度)  |
+| **系统分层**       | [`03-standards/system-layering.md`](./03-standards/system-layering.md)     | 层级定义与推演链       |
+| **记忆管理**       | [`03-standards/memory-management.md`](./03-standards/memory-management.md) | 记忆系统规范           |
 
 ### 8.2 核心协议
 
 | 协议         | 位置                                                                       | 说明         |
 | :----------- | :------------------------------------------------------------------------- | :----------- |
 | **RFC**      | [`06-context/01-rfc/active/rfc-protocol.md`](../06-context/01-rfc/active/rfc-protocol.md) | 变更提案流程 |
-| **LPP**      | [`03-protocols/lpp-protocol.md`](./03-protocols/lpp-protocol.md)           | 层级晋升协议 |
-| **C-Hive**   | [`03-protocols/hive-protocol.md`](./03-protocols/hive-protocol.md)         | 通信协议     |
-| **创建协议** | [`03-protocols/creation-protocol.md`](./03-protocols/creation-protocol.md) | 新建资产流程 |
+| **LPP**      | [`02-protocols/lpp-protocol.md`](./02-protocols/lpp-protocol.md)           | 层级晋升协议 |
+| **C-Hive**   | [`02-protocols/hive-protocol.md`](./02-protocols/hive-protocol.md)         | 通信协议     |
+| **创建协议** | [`02-protocols/creation-protocol.md`](./02-protocols/creation-protocol.md) | 新建资产流程 |
 
 ### 8.3 核心天道
 

@@ -1,0 +1,11 @@
+{
+  "id": "migration-between-machines",
+  "name": "migration-between-machines",
+  "version": "1.0.0",
+  "description": "Migration Between Machines",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-upgrade-migration/references/migration-between-machines.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -22,7 +22,7 @@ class ConsensusEngine:
 
     def _load_role_weights(self) -> Dict[str, float]:
         """Load weights (CCI scores) from role_okrs.json."""
-        okr_path = self.root_dir / "04-governance/04-hive-org/role_okrs.json"
+        okr_path = self.root_dir / "04-governance/06-hive-org/role_okrs.json"
         try:
             with open(okr_path, "r") as f:
                 data = json.load(f)

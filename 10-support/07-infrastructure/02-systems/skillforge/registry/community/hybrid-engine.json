@@ -1,0 +1,11 @@
+{
+  "id": "hybrid-engine",
+  "name": "hybrid-engine",
+  "version": "1.0.0",
+  "description": "Hybrid Engine Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/post-training-openrlhf/references/hybrid-engine.md",
+    "provides_capability": "external-skill"
+  }
+}

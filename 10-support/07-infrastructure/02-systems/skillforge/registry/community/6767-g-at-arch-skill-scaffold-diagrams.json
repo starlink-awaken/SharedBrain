@@ -1,0 +1,11 @@
+{
+  "id": "6767-g-at-arch-skill-scaffold-diagrams",
+  "name": "6767-g-AT-ARCH-skill-scaffold-diagrams",
+  "version": "1.0.0",
+  "description": "6767-g-AT-ARCH-skill-scaffold-diagrams.md",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/6767-g-AT-ARCH-skill-scaffold-diagrams.md",
+    "provides_capability": "external-skill"
+  }
+}

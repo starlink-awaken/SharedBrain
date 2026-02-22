@@ -1,0 +1,11 @@
+{
+  "id": "custom-models",
+  "name": "custom-models",
+  "version": "1.0.0",
+  "description": "Custom Models",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/model-architecture-litgpt/references/custom-models.md",
+    "provides_capability": "external-skill"
+  }
+}

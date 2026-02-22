@@ -45,7 +45,7 @@ nav:
   - Matrix Overview: AGENTS.md
   - Governance:
       - Constitution: 04-governance/01-constitution/INDEX.md
-      - Protocols: 04-governance/03-protocols/INDEX.md
+      - Protocols: 04-governance/02-protocols/INDEX.md
   - RFCs:
       - Active: 06-context/01-rfc/active/INDEX.md
   - Systems:
@@ -88,7 +88,7 @@ nav:
     - Roadmap: 03-vision/03-roadmap/INDEX.md
 
 - Governance (补充):
-    - Standards: 04-governance/02-standards/INDEX.md
+    - Standards: 04-governance/03-standards/INDEX.md
     - RFCs (补充): 06-context/01-rfc/active/INDEX.md
 
 - Actors:
@@ -96,8 +96,8 @@ nav:
     - Workers: 05-actors/02-workers/INDEX.md
 
 - Context (补充):
-    - Projects: 06-context/02-projects/INDEX.md
-    - Sessions: 06-context/03-sessions/INDEX.md
+    - Projects: 06-context/03-projects/INDEX.md
+    - Sessions: 06-context/04-sessions/INDEX.md
 
 - Memory:
     - Feedback: 07-memory/01-feedback/INDEX.md
@@ -109,7 +109,7 @@ nav:
 
 - Output:
     - Reports: 09-output/01-09-output/01-reports/INDEX.md
-    - Archives: 09-output/02-archives/INDEX.md
+    - Archives: 09-output/02-archive/INDEX.md
 
 - Support:
     - Scripts: 10-support/01-scripts/INDEX.md
@@ -184,12 +184,12 @@ Layermap locations:
   08-infrastructure
   09-output
   10-support
-  10-support/02-bridge (嵌套)
+  10-support/03-bridge (嵌套)
 ```
 
 **评估**:
 - ✅ `rglob()` 正确处理递归目录
-- ✅ 嵌套目录 (10-support/02-bridge) 被正确发现
+- ✅ 嵌套目录 (10-support/03-bridge) 被正确发现
 - ✅ 所有 13 个 layermap 被收集
 
 ### 2.3 SSOT 数据覆盖率
@@ -207,7 +207,7 @@ Coverage: 53.8% (7/13)
 ❌ 07-memory/.layermap.yaml
 ❌ 09-output/.layermap.yaml
 ❌ 10-support/.layermap.yaml
-❌ 10-support/02-bridge/.layermap.yaml
+❌ 10-support/03-bridge/.layermap.yaml
 ❌ (其他 1 个)
 ```
 
@@ -384,7 +384,7 @@ COMPAT_MAP = {
     "governance_check": "10-support/01-scripts/governance-check.py",
     "metadata_fixer": "10-support/01-scripts/metadata-fixer.py",
     "task_scanner": "10-support/01-scripts/task-scanner.py",
-    "ils_core": "04-governance/02-standards/ils-core.py",
+    "ils_core": "04-governance/03-standards/ils-core.py",
 }
 
 for mod_name, file_path in COMPAT_MAP.items():
@@ -447,7 +447,7 @@ tests/unit/test_ils_core.py ⚠️ 2 FAILED, 63 PASSED
 
 ```python
 # 修复 ILS 风险评估逻辑
-# 位置: 04-governance/02-standards/ils-core.py
+# 位置: 04-governance/03-standards/ils-core.py
 
 def assess_risk(self, intent: ActionIntent, actor_layer: int) -> RiskAssessment:
     """

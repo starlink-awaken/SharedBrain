@@ -1,0 +1,11 @@
+{
+  "id": "hud",
+  "name": "hud",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/commands/hud.md",
+    "provides_capability": "external-skill"
+  }
+}

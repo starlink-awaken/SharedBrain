@@ -1,0 +1,11 @@
+{
+  "id": "interview-protocol",
+  "name": "interview-protocol",
+  "version": "1.0.0",
+  "description": "Interview Protocol",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/gepetto/references/interview-protocol.md",
+    "provides_capability": "external-skill"
+  }
+}

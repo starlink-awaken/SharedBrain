@@ -1,0 +1,11 @@
+{
+  "id": "debug-error",
+  "name": "debug-error",
+  "version": "1.0.0",
+  "description": "Systematically Debug and Fix Errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/utilities/debug-error.md",
+    "provides_capability": "external-skill"
+  }
+}

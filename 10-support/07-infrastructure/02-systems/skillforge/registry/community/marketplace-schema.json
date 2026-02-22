@@ -1,0 +1,11 @@
+{
+  "id": "marketplace-schema",
+  "name": "marketplace-schema",
+  "version": "1.0.0",
+  "description": "Marketplace Schema Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/plugin-forge/references/marketplace-schema.md",
+    "provides_capability": "external-skill"
+  }
+}

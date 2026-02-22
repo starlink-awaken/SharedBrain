@@ -117,7 +117,7 @@ Type: Knowledge
 ### 问题
 
 1. **目录重复**: 存在重复的目录结构
-   - `07-memory/03-dialectic` 和 `07-memory/05-dialectic` 同时存在
+   - `07-memory/08-dialectic` 和 `07-memory/05-dialectic` 同时存在
    - `07-memory/01-feedback` 和 `07-memory/Feedback` 同时存在
 2. **命名不一致**: 记忆系统目录命名不规范
 

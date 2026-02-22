@@ -1,0 +1,11 @@
+{
+  "id": "migration-class-to-modern",
+  "name": "migration-class-to-modern",
+  "version": "1.0.0",
+  "description": "Class to Modern React Migration Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/react-expert/references/migration-class-to-modern.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -17,7 +17,7 @@ from typing import Dict, Any
 class ImmuneSurge:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.db_memory = self.root_dir / "07-memory/03-sqlite/memory.db"
+        self.db_memory = self.root_dir / "07-memory/04-sqlite/memory.db"
         self.lock_file = self.root_dir / ".system_locked"
 
     def check_surge_trigger(self, current_coherence: float) -> bool:

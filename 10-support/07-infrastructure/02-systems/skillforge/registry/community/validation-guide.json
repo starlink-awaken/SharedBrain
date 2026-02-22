@@ -1,0 +1,11 @@
+{
+  "id": "validation_guide",
+  "name": "VALIDATION_GUIDE",
+  "version": "1.0.0",
+  "description": "Configuration Validation Tools Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-mcp-tools-expert/VALIDATION_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

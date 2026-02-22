@@ -1,0 +1,11 @@
+{
+  "id": "vercel-policy-guardrails",
+  "name": "vercel-policy-guardrails",
+  "version": "1.0.0",
+  "description": "vercel-policy-guardrails",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/vercel/vercel-policy-guardrails.md",
+    "provides_capability": "external-skill"
+  }
+}

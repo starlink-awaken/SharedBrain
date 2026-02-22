@@ -415,7 +415,7 @@ EPOCH 2.0:
 
 **Deliverable**: 
 ```
-04-governance/03-protocols/data-governance-protocol.md
+04-governance/02-protocols/data-governance-protocol.md
 ├── Data Classification Matrix
 ├── Ownership & Stewardship Rules
 ├── Lifecycle Workflow (create → use → archive → delete)
@@ -443,7 +443,7 @@ EPOCH 2.0:
 
 **Deliverable**:
 ```
-04-governance/03-protocols/incident-response-protocol.md
+04-governance/02-protocols/incident-response-protocol.md
 ├── Severity Matrix (P1/P2/P3/P4 definitions)
 ├── Detection Rules (tie to Telemetry-First alerts)
 ├── Response Playbooks (by severity)
@@ -499,7 +499,7 @@ EPOCH 2.0:
 
 **Deliverable**:
 ```
-04-governance/03-protocols/system-recovery-protocol.md
+04-governance/02-protocols/system-recovery-protocol.md
 ├── Criticality Matrix (RTO/RPO by component)
 ├── Backup Strategy & Frequency
 ├── Restore Procedures (with validation)
@@ -586,7 +586,7 @@ RESULT:
 **Root Cause**: Zero Trust (L2 protocol) was drafted before integration with DAP (L2 protocol); cross-reference missing.
 
 **Resolution**:
-1. Update `04-governance/03-protocols/zero-trust-protocol.md` §4 to include Agent verification logic
+1. Update `04-governance/02-protocols/zero-trust-protocol.md` §4 to include Agent verification logic
 2. Add check: "Agent role in request matches DAP-authorized role for action"
 3. Add logging requirement: "All Agent actions audited to Telemetry-First"
 4. Create test case: "Rogue Agent cannot escalate beyond role" (ties to Scenario #1)
@@ -631,7 +631,7 @@ RESULT:
 **Root Cause**: PaC protocol drafted independently from DAP; no integration rule defined.
 
 **Resolution**:
-1. Update `04-governance/03-protocols/policy-as-code-protocol.md` §3 "Workflow" to add authorization gate:
+1. Update `04-governance/02-protocols/policy-as-code-protocol.md` §3 "Workflow" to add authorization gate:
    ```
    Before Deploy step:
    2.5: Authorize — Verify policy change approved by appropriate DAP role

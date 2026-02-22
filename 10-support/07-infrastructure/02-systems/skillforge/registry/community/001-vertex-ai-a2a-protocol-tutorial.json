@@ -1,0 +1,11 @@
+{
+  "id": "001-vertex-ai-a2a-protocol-tutorial",
+  "name": "001-vertex-ai-a2a-protocol-tutorial",
+  "version": "1.0.0",
+  "description": "Vertex AI Agent Engine: A2A Protocol Tutorial",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/jeremy-firebase/000-usermanuals/001-vertex-ai-a2a-protocol-tutorial.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "launch-checklists",
+  "name": "launch-checklists",
+  "version": "1.0.0",
+  "description": "Launch Checklists",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/marketing-strategy-pmm/references/launch-checklists.md",
+    "provides_capability": "external-skill"
+  }
+}

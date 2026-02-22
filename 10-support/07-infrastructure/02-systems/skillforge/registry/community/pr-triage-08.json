@@ -1,0 +1,11 @@
+{
+  "id": "pr-triage-08",
+  "name": "PR-Triage-08",
+  "version": "1.0.0",
+  "description": "Phase 08: Session Management & Message Processing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/PR-Triage/PR-Triage-08.md",
+    "provides_capability": "external-skill"
+  }
+}

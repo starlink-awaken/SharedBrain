@@ -1,0 +1,11 @@
+{
+  "id": "architecture_template",
+  "name": "architecture_template",
+  "version": "1.0.0",
+  "description": "Software Architecture Document: {{PROJECT_NAME}}",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-112-project-core-creator/references/templates/architecture_template.md",
+    "provides_capability": "external-skill"
+  }
+}

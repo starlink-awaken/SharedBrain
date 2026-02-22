@@ -1,0 +1,11 @@
+{
+  "id": "clean-architecture",
+  "name": "clean-architecture",
+  "version": "1.0.0",
+  "description": "Clean Architecture with CQRS",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/dotnet-core-expert/references/clean-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

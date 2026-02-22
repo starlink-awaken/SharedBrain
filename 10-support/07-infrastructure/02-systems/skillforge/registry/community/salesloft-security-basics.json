@@ -1,0 +1,11 @@
+{
+  "id": "salesloft-security-basics",
+  "name": "salesloft-security-basics",
+  "version": "1.0.0",
+  "description": "salesloft-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/salesloft/salesloft-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

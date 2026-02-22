@@ -1,0 +1,11 @@
+{
+  "id": "openrouter-data-privacy",
+  "name": "openrouter-data-privacy",
+  "version": "1.0.0",
+  "description": "openrouter-data-privacy",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/openrouter/openrouter-data-privacy.md",
+    "provides_capability": "external-skill"
+  }
+}

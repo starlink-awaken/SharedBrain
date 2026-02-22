@@ -1,0 +1,11 @@
+{
+  "id": "monorepo",
+  "name": "monorepo",
+  "version": "1.0.0",
+  "description": "Monorepo Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/railway/new/references/monorepo.md",
+    "provides_capability": "external-skill"
+  }
+}

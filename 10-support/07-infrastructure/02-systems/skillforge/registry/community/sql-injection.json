@@ -1,0 +1,11 @@
+{
+  "id": "sql-injection",
+  "name": "sql-injection",
+  "version": "1.0.0",
+  "description": "SQL Injection Vulnerability Analysis Methodology",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/wooyun-legacy/skills/wooyun-legacy/references/sql-injection.md",
+    "provides_capability": "external-skill"
+  }
+}

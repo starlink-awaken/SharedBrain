@@ -1,0 +1,11 @@
+{
+  "id": "coreweave-local-dev-loop",
+  "name": "coreweave-local-dev-loop",
+  "version": "1.0.0",
+  "description": "coreweave-local-dev-loop",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/coreweave/coreweave-local-dev-loop.md",
+    "provides_capability": "external-skill"
+  }
+}

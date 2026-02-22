@@ -1,0 +1,11 @@
+{
+  "id": "common_patterns",
+  "name": "common_patterns",
+  "version": "1.0.0",
+  "description": "Common Architectural Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-640-pattern-evolution-auditor/references/common_patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

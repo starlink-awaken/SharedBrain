@@ -1,0 +1,11 @@
+{
+  "id": "anti-patterns",
+  "name": "anti-patterns",
+  "version": "1.0.0",
+  "description": "useEffect Anti-Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/react-useeffect/anti-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

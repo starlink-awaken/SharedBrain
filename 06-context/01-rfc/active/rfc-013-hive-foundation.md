@@ -34,7 +34,7 @@ SharedBrain 目前处于功能成熟期，但组织治理仍偏向“中心化�
 - **Pruning Mechanism**: 长期 CCI 低于阈值的 Worker 或技能将被自动“冷冻”或“注销”。
 
 ## 4. 实施路径
-1. **[T1]**: 建立 `04-governance/04-hive-org/` 组织元数据中心。
+1. **[T1]**: 建立 `04-governance/06-hive-org/` 组织元数据中心。
 2. **[T2]**: 升级 `allocator.py` 为 `hive_orchestrator.py`。
 3. **[T3]**: 将 OKR 评分逻辑集成至 `pulsar.py` 的 P5 (Evolution) 阶段。
 

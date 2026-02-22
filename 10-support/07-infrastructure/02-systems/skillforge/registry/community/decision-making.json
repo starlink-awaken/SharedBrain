@@ -1,0 +1,11 @@
+{
+  "id": "decision-making",
+  "name": "decision-making",
+  "version": "1.0.0",
+  "description": "Decision Making with FPF",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/guides/decision-making.md",
+    "provides_capability": "external-skill"
+  }
+}

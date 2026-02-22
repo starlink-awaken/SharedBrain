@@ -228,5 +228,5 @@ EvidenceChain := {
 - L-2: `00-origin/INDEX.md`
 - L-1: `01-philosophy/INDEX.md`
 - L0: `02-heaven/03-constraint/meta-rules.md`
-- L2: `04-governance/02-standards/document-standard.md`
-- RFC Protocol: `04-governance/03-protocols/rfc-protocol.md`
+- L2: `04-governance/03-standards/document-standard.md`
+- RFC Protocol: `04-governance/02-protocols/rfc-protocol.md`

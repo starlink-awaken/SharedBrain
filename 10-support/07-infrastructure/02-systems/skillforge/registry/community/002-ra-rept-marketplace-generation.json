@@ -1,0 +1,11 @@
+{
+  "id": "002-ra-rept-marketplace-generation",
+  "name": "002-RA-REPT-marketplace-generation",
+  "version": "1.0.0",
+  "description": "Marketplace JSON Generation Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/002-RA-REPT-marketplace-generation.md",
+    "provides_capability": "external-skill"
+  }
+}

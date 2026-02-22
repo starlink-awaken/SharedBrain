@@ -1,0 +1,11 @@
+{
+  "id": "index-strategies",
+  "name": "index-strategies",
+  "version": "1.0.0",
+  "description": "Index Strategies",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/database-optimizer/references/index-strategies.md",
+    "provides_capability": "external-skill"
+  }
+}

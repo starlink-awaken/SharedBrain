@@ -1,0 +1,11 @@
+{
+  "id": "techsmith-prod-checklist",
+  "name": "techsmith-prod-checklist",
+  "version": "1.0.0",
+  "description": "techsmith-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/techsmith/techsmith-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

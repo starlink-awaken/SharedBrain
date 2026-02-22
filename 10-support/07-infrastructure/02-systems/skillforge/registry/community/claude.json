@@ -1,0 +1,11 @@
+{
+  "id": "claude",
+  "name": "CLAUDE",
+  "version": "1.0.0",
+  "description": "supabase-postgres-best-practices",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/supabase-agent-skills/skills/supabase-postgres-best-practices/CLAUDE.md",
+    "provides_capability": "external-skill"
+  }
+}

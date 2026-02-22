@@ -1,0 +1,11 @@
+{
+  "id": "claude_data_structure",
+  "name": "CLAUDE_DATA_STRUCTURE",
+  "version": "1.0.0",
+  "description": "Claude Code Data Structure Documentation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/docs_to_claude/CLAUDE_DATA_STRUCTURE.md",
+    "provides_capability": "external-skill"
+  }
+}

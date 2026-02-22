@@ -1,0 +1,11 @@
+{
+  "id": "forecasting",
+  "name": "forecasting",
+  "version": "1.0.0",
+  "description": "Time Series Forecasting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/aeon/references/forecasting.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -292,7 +292,7 @@ pip install -r requirements.txt
 
 **2. Run database migration:**
 ```bash
-python 10-support/02-bridge/migrate_biological_ops.py
+python 10-support/03-bridge/migrate_biological_ops.py
 ```
 
 **3. Run tests:**

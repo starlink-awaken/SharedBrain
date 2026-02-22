@@ -1,0 +1,11 @@
+{
+  "id": "usefull-prompts",
+  "name": "usefull-prompts",
+  "version": "1.0.0",
+  "description": "Collection of useful prompts from other marketplaces",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/.specs/usefull-prompts.md",
+    "provides_capability": "external-skill"
+  }
+}

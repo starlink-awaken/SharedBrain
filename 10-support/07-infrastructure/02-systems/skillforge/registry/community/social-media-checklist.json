@@ -1,0 +1,11 @@
+{
+  "id": "social-media-checklist",
+  "name": "social-media-checklist",
+  "version": "1.0.0",
+  "description": "Social Media Distribution Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/packages/creator-studio-pack/templates/distribution-checklists/social-media-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

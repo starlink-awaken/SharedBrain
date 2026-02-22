@@ -1,0 +1,11 @@
+{
+  "id": "distributed-tracing-architecture",
+  "name": "distributed-tracing-architecture",
+  "version": "1.0.0",
+  "description": "Distributed Tracing Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-reference-architecture/references/distributed-tracing-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

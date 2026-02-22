@@ -532,9 +532,9 @@ Use this checklist to independently verify findings:
 |:---|:---|:---|:---|
 | InSituGovernor | `08-infrastructure/02-systems/governance/in_situ_governor.py` | 54 | Reviewed ✅ |
 | Neural Pulsar | `08-infrastructure/02-systems/pao/neural_pulsar_daemon.py` | 82 | Reviewed ✅ |
-| Boundary Protocol | `04-governance/03-protocols/autonomous-boundary-protocol.md` | 58 | Reviewed ✅ |
+| Boundary Protocol | `04-governance/02-protocols/autonomous-boundary-protocol.md` | 58 | Reviewed ✅ |
 | Matrix Registry | `08-infrastructure/02-systems/matrix/matrix_data.json` | 592 | Reviewed ✅ |
-| Whitepaper | `06-context/07-releases/epoch-alpha-whitepaper.md` | 92 | Reviewed ✅ |
+| Whitepaper | `06-context/09-releases/epoch-alpha-whitepaper.md` | 92 | Reviewed ✅ |
 
 ---
 

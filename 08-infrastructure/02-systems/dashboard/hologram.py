@@ -14,8 +14,8 @@ class HologramEngine:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.output_path = self.root_dir / "09-output/01-reports/system_hologram.md"
-        self.db_memory = self.root_dir / "07-memory/03-sqlite/memory.db"
-        self.db_energy = self.root_dir / "07-memory/03-sqlite/system_state.db"
+        self.db_memory = self.root_dir / "07-memory/04-sqlite/memory.db"
+        self.db_energy = self.root_dir / "07-memory/04-sqlite/system_state.db"
         self.phys_state = self.root_dir / "09-output/zeroclaw_physical_state.json"
 
     def render(self, coherence: float, violations: int):

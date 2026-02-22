@@ -1,0 +1,11 @@
+{
+  "id": "sentry-enterprise-rbac",
+  "name": "sentry-enterprise-rbac",
+  "version": "1.0.0",
+  "description": "sentry-enterprise-rbac",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/sentry/sentry-enterprise-rbac.md",
+    "provides_capability": "external-skill"
+  }
+}

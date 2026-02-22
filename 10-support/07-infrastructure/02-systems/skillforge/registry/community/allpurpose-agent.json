@@ -1,0 +1,11 @@
+{
+  "id": "allpurpose-agent",
+  "name": "allpurpose-agent",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/sprint/agents/allpurpose-agent.md",
+    "provides_capability": "external-skill"
+  }
+}

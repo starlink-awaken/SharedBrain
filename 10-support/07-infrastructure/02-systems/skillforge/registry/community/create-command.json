@@ -1,0 +1,11 @@
+{
+  "id": "create-command",
+  "name": "create-command",
+  "version": "1.0.0",
+  "description": "/customaize-agent:create-command - Command Creation Assistant",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/customaize-agent/create-command.md",
+    "provides_capability": "external-skill"
+  }
+}

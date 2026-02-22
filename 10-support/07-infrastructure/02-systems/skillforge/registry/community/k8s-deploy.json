@@ -1,0 +1,11 @@
+{
+  "id": "k8s-deploy",
+  "name": "k8s-deploy",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/devops/kubernetes-deployment-creator/commands/k8s-deploy.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -38,7 +38,7 @@ SharedBrain 随着 Epoch Alpha 的推进，系统复杂度呈指数级增长。�
     - `b_cell.py`: 补丁生成与 PLC 对接。
 
 ### 3.3. 运维标准 (Governance)
-- **Location**: `04-governance/03-operations/`
+- **Location**: `04-governance/05-operations/`
 - **Protocol**: 定义 `Restorative_Action_Protocol.md`，规定自愈补丁的审核边界。
 
 ## 4. 协作计划 (Multi-Agent Roadmap)

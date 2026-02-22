@@ -1,0 +1,11 @@
+{
+  "id": "scaffolding",
+  "name": "scaffolding",
+  "version": "1.0.0",
+  "description": "Project Scaffolding",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/business-marketing/app-builder/scaffolding.md",
+    "provides_capability": "external-skill"
+  }
+}

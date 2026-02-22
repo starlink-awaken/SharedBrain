@@ -1,0 +1,11 @@
+{
+  "id": "team_structure_guide",
+  "name": "TEAM_STRUCTURE_GUIDE",
+  "version": "1.0.0",
+  "description": "\ud83d\ude80 World-Class Engineering & AI/ML/Data Team Skills",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/TEAM_STRUCTURE_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

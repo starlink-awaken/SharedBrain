@@ -1,0 +1,11 @@
+{
+  "id": "tech_stack_guide",
+  "name": "tech_stack_guide",
+  "version": "1.0.0",
+  "description": "Fullstack Tech Stack Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-fullstack/references/tech_stack_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

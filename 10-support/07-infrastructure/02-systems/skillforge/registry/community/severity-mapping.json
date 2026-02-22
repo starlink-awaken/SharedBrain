@@ -1,0 +1,11 @@
+{
+  "id": "severity_mapping",
+  "name": "severity_mapping",
+  "version": "1.0.0",
+  "description": "Severity Mapping Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-762-dependency-audit/references/severity_mapping.md",
+    "provides_capability": "external-skill"
+  }
+}

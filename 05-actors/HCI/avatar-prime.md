@@ -27,9 +27,9 @@ The Digital Avatar (Prime) is the primary digital proxy for the user. It holds t
 - **Authority**: Can override Hive Steward's scheduling for high-priority personal tasks.
 
 ## 3. Memory & Context
-- **Private Memory**: `07-memory/03-sqlite/avatar-prime-private.db`
+- **Private Memory**: `07-memory/04-sqlite/avatar-prime-private.db`
 - **Domain Access**: Read/Write access to all `domain-*.db` instances.
-- **Shared Memory**: `07-memory/03-sqlite/shared-brain-core.db`
+- **Shared Memory**: `07-memory/04-sqlite/shared-brain-core.db`
 
 ## 4. Governance
 - Operates as the highest-level sub-agent.

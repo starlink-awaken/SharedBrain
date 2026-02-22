@@ -1,0 +1,11 @@
+{
+  "id": "error_handling_patterns",
+  "name": "error_handling_patterns",
+  "version": "1.0.0",
+  "description": "Error Handling Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-770-crosscutting-setup/references/error_handling_patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

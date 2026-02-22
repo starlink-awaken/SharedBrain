@@ -1,0 +1,11 @@
+{
+  "id": "pattern_detection",
+  "name": "PATTERN_DETECTION",
+  "version": "1.0.0",
+  "description": "Design Pattern Detection Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/features/PATTERN_DETECTION.md",
+    "provides_capability": "external-skill"
+  }
+}

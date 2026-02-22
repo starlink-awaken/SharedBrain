@@ -1,0 +1,11 @@
+{
+  "id": "sensitive-file-exclusion",
+  "name": "sensitive-file-exclusion",
+  "version": "1.0.0",
+  "description": "Sensitive File Exclusion",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-privacy-settings/references/sensitive-file-exclusion.md",
+    "provides_capability": "external-skill"
+  }
+}

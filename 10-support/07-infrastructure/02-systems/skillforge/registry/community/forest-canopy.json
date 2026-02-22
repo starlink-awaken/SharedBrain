@@ -1,0 +1,11 @@
+{
+  "id": "forest-canopy",
+  "name": "forest-canopy",
+  "version": "1.0.0",
+  "description": "Forest Canopy",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/theme-factory/themes/forest-canopy.md",
+    "provides_capability": "external-skill"
+  }
+}

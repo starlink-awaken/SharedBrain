@@ -1,0 +1,11 @@
+{
+  "id": "enhancement",
+  "name": "ENHANCEMENT",
+  "version": "1.0.0",
+  "description": "AI-Powered SKILL.md Enhancement",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/features/ENHANCEMENT.md",
+    "provides_capability": "external-skill"
+  }
+}

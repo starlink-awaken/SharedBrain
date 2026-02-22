@@ -62,8 +62,8 @@ FileDeletionSafetyProtocol : Protocol
 |:---|:---|:---|
 | **Ring -1** | 系统核心文件 (`SOUL.md`, `AGENTS.md` 等) | 仅 @Prime God Mode 可执行 |
 | **Ring 0** | `00-origin/`, `02-heaven/` | 必须通过 RFC + @Prime 批准 |
-| **Ring 1** | `04-governance/02-standards/` | 必须通过 RFC + Board 审批 |
-| **Ring 2** | `04-governance/03-protocols/`, `08-infrastructure/02-systems/` | 需要 @Keeper 审批 |
+| **Ring 1** | `04-governance/03-standards/` | 必须通过 RFC + Board 审批 |
+| **Ring 2** | `04-governance/02-protocols/`, `08-infrastructure/02-systems/` | 需要 @Keeper 审批 |
 | **Ring 3** | `05-actors/`, `06-context/` | 角色权限内自主 + 引用检查 |
 | **Ring 4** | `07-memory/`, `09-output/` | 角色权限内自主 + 引用检查 |
 
@@ -119,7 +119,7 @@ Step 4: 执行删除与后续处理 (Execute & Cleanup)
 
 | # | 改进项 | 负责者 | 预计工时 |
 |:---|:---|:---|:---:|
-| DEL-SAFE-1 | 创建 `04-governance/03-protocols/file-deletion-protocol.md` | @Worker-Codex | 2h |
+| DEL-SAFE-1 | 创建 `04-governance/02-protocols/file-deletion-protocol.md` | @Worker-Codex | 2h |
 | DEL-SAFE-2 | 在 Matrix pre-commit hook 中添加删除前引用检查 | @Worker-Antigravity | 4h |
 | DEL-SAFE-3 | 为保护环目录添加 `.protected` 标记文件 | @Worker-Kiro | 1h |
 
@@ -185,7 +185,7 @@ Step 4: 执行删除与后续处理 (Execute & Cleanup)
 - [ ] RFC 获得批准
 - [ ] `file-deletion-protocol.md` 创建完成
 - [ ] 至少 3 个 Worker PROFILE 更新了相关 SOP
-- [ ] 复盘文档归档至 `07-memory/04-learnings/`
+- [ ] 复盘文档归档至 `07-memory/06-learnings/`
 
 ### 6.1 量化验收指标 (Codex Review v1.1)
 
@@ -220,10 +220,10 @@ Step 4: 执行删除与后续处理 (Execute & Cleanup)
 
 ### 8.1 相关文件
 
-- `04-governance/02-standards/system-layering.md` — 保护环定义
+- `04-governance/03-standards/system-layering.md` — 保护环定义
 - `02-heaven/05-fabrication/architecture.md` — 层级规则
 - `SOUL.md` Part IV — 自检协议
-- `07-memory/04-learnings/retro--droid-file-deletion-violation--20260216.md` — 本次事件复盘
+- `07-memory/06-learnings/retro--droid-file-deletion-violation--20260216.md` — 本次事件复盘
 
 ### 8.2 参考资料
 

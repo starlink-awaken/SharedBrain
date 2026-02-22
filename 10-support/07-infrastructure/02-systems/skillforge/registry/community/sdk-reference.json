@@ -1,0 +1,11 @@
+{
+  "id": "sdk_reference",
+  "name": "sdk_reference",
+  "version": "1.0.0",
+  "description": "Benchling Python SDK Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/benchling-integration/references/sdk_reference.md",
+    "provides_capability": "external-skill"
+  }
+}

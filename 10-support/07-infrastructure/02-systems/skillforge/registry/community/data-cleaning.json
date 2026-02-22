@@ -1,0 +1,11 @@
+{
+  "id": "data-cleaning",
+  "name": "data-cleaning",
+  "version": "1.0.0",
+  "description": "Data Cleaning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/pandas-pro/references/data-cleaning.md",
+    "provides_capability": "external-skill"
+  }
+}

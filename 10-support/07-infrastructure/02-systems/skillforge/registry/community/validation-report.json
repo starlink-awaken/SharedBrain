@@ -1,0 +1,11 @@
+{
+  "id": "validation_report",
+  "name": "VALIDATION_REPORT",
+  "version": "1.0.0",
+  "description": "Security Plugin Pack - Validation Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/security/VALIDATION_REPORT.md",
+    "provides_capability": "external-skill"
+  }
+}

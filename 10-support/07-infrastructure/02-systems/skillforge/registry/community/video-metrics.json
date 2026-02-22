@@ -1,0 +1,11 @@
+{
+  "id": "video_metrics",
+  "name": "video_metrics",
+  "version": "1.0.0",
+  "description": "Video Quality Metrics Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/video-comparer/references/video_metrics.md",
+    "provides_capability": "external-skill"
+  }
+}

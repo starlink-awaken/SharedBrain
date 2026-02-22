@@ -1,0 +1,11 @@
+{
+  "id": "terminology",
+  "name": "TERMINOLOGY",
+  "version": "1.0.0",
+  "description": "\u8853\u8a9e\u5c0d\u7167\u8868 (Terminology Glossary)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/docs/zh-TW/TERMINOLOGY.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "techsmith-local-dev-loop",
+  "name": "techsmith-local-dev-loop",
+  "version": "1.0.0",
+  "description": "techsmith-local-dev-loop",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/techsmith/techsmith-local-dev-loop.md",
+    "provides_capability": "external-skill"
+  }
+}

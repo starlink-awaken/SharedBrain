@@ -1,0 +1,11 @@
+{
+  "id": "model_evaluation",
+  "name": "model_evaluation",
+  "version": "1.0.0",
+  "description": "Model Selection and Evaluation Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scikit-learn/references/model_evaluation.md",
+    "provides_capability": "external-skill"
+  }
+}

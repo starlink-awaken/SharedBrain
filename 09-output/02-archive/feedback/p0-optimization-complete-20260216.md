@@ -68,7 +68,7 @@ Document(p0-optimization-complete-20260216) ⊢ Integrated
 #### 2. 协议文档链接错误 (9个)
 
 ```markdown
-✅ 04-governance/03-protocols/README.md
+✅ 04-governance/02-protocols/README.md
 
 - MultiWorkerFramework.md → 删除(已废弃)
 - Protocol_A.md → protocol-a.md (3处)
@@ -79,11 +79,11 @@ Document(p0-optimization-complete-20260216) ⊢ Integrated
 - H-Heartbeat.md → h-heartbeat.md
 - C-Hive.md → c-hive.md
 
-✅ 04-governance/03-protocols/creation-protocol.md
+✅ 04-governance/02-protocols/creation-protocol.md
 
 - ../../02-standards/document-standard.md (路径修正)
 
-✅ 04-governance/03-protocols/rfc-protocol.md
+✅ 04-governance/02-protocols/rfc-protocol.md
 
 - ../../02-standards/document-standard.md → ../02-standards/document-standard.md
 ```
@@ -108,7 +108,7 @@ Document(p0-optimization-complete-20260216) ⊢ Integrated
 #### 5. 示例链接误识别 (2个)
 
 ```markdown
-✅ 04-governance/02-standards/document-standard.md
+✅ 04-governance/03-standards/document-standard.md
 
 - `[Link Text](./Path/To/File.md)` → `[链接文本](相对路径)` (避免误识别)
 
@@ -121,7 +121,7 @@ Document(p0-optimization-complete-20260216) ⊢ Integrated
 ### 剩余断链 (1个)
 
 ```
-04-governance/02-standards/document-standard.md → `相对路径`
+04-governance/03-standards/document-standard.md → `相对路径`
 原因: 示例链接,synapse解析器问题
 影响: 无实际影响(仅为文档示例)
 优先级: P3 (优化synapse解析器)
@@ -174,8 +174,8 @@ Document(p0-optimization-complete-20260216) ⊢ Integrated
 00-origin/02-meta-arch/verification/-external-anchor.md
 00-origin/02-meta-arch/verification/-test-suite.md
 02-heaven/01-being/-contract.md
-04-governance/02-standards/-contract.md
-04-governance/03-protocols/-contract.md
+04-governance/03-standards/-contract.md
+04-governance/02-protocols/-contract.md
 
 建议: P1阶段确认`-`前缀含义后统一处理
 ```
@@ -236,7 +236,7 @@ Document(p0-optimization-complete-20260216) ⊢ Integrated
 **操作**:
 
 ```bash
-cp -r 07-memory/05-dialectic/* 07-memory/03-dialectic/
+cp -r 07-memory/05-dialectic/* 07-memory/08-dialectic/
 rm -rf 07-memory/05-dialectic/
 ```
 

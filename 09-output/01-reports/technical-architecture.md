@@ -135,7 +135,7 @@ cd /path/to/SharedBrain
 python3 08-infrastructure/02-systems/pao/neural-pulsar-daemon.py
 
 # 方式2: 使用 launchd (需配置)
-launchctl load 10-support/02-daemons/com.sharedbrain.cronos.plist
+launchctl load 10-support/04-daemons/com.sharedbrain.cronos.plist
 ```
 
 ### 3.2 IntentPredictor (意图预测)

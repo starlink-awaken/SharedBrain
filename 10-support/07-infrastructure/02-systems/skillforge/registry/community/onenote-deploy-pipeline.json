@@ -1,0 +1,11 @@
+{
+  "id": "onenote-deploy-pipeline",
+  "name": "onenote-deploy-pipeline",
+  "version": "1.0.0",
+  "description": "onenote-deploy-pipeline",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/onenote/onenote-deploy-pipeline.md",
+    "provides_capability": "external-skill"
+  }
+}

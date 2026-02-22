@@ -20,6 +20,10 @@ Support Layer - Scripts, Tools and Templates
 
 ## STRUCTURE
 - [**01-scripts/**](./01-scripts/)
-- [**02-bridge/**](./02-bridge/)
-- [**03-templates/**](./03-templates/)
+- [**03-bridge/**](./03-bridge/)
+- [**02-tools/**](./02-tools/)
+- [**04-daemons/**](./04-daemons/)
+- [**05-capabilities/**](./05-capabilities/)
+- [**06-iteration/**](./06-iteration/)
+- [**07-infrastructure/**](./07-infrastructure/)
 

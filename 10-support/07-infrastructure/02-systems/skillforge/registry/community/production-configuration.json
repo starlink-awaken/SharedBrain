@@ -1,0 +1,11 @@
+{
+  "id": "production-configuration",
+  "name": "production-configuration",
+  "version": "1.0.0",
+  "description": "Production Configuration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-prod-checklist/references/production-configuration.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "performance-monitoring",
+  "name": "PERFORMANCE-MONITORING",
+  "version": "1.0.0",
+  "description": "Performance Monitoring Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/docs/PERFORMANCE-MONITORING.md",
+    "provides_capability": "external-skill"
+  }
+}

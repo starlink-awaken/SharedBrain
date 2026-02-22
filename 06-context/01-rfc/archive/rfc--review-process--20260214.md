@@ -31,7 +31,7 @@ Doc ≝ {Intent, Structure, Constraints}
 > **Date**: 2026-02-14
 > **Author**: @Worker-Trae
 > **Type**: Governance
-> **Context**: `02-heaven/05-fabrication/architecture.md` (3RA), `04-governance/02-standards/governance-ops.md`
+> **Context**: `02-heaven/05-fabrication/architecture.md` (3RA), `04-governance/03-standards/governance-ops.md`
 
 ---
 

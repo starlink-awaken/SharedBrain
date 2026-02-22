@@ -1,0 +1,11 @@
+{
+  "id": "event_types",
+  "name": "EVENT_TYPES",
+  "version": "1.0.0",
+  "description": "Analytics Event Types Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/packages/analytics-daemon/EVENT_TYPES.md",
+    "provides_capability": "external-skill"
+  }
+}

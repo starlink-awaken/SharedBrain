@@ -1,0 +1,11 @@
+{
+  "id": "rust",
+  "name": "rust",
+  "version": "1.0.0",
+  "description": "Rust Error Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/error-resolver/patterns/rust.md",
+    "provides_capability": "external-skill"
+  }
+}

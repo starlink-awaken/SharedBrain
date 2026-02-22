@@ -1,0 +1,11 @@
+{
+  "id": "palantir-hello-world",
+  "name": "palantir-hello-world",
+  "version": "1.0.0",
+  "description": "palantir-hello-world",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/palantir/palantir-hello-world.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "kubernetes-deployment",
+  "name": "kubernetes-deployment",
+  "version": "1.0.0",
+  "description": "Kubernetes Deployment",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-reference-architecture/references/kubernetes-deployment.md",
+    "provides_capability": "external-skill"
+  }
+}

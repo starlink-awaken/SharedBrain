@@ -13,7 +13,7 @@ from typing import Dict, Any, List
 class PromotionEngine:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.db_path = self.root_dir / "07-memory/03-sqlite/memory.db"
+        self.db_path = self.root_dir / "07-memory/04-sqlite/memory.db"
         self.workers_dir = self.root_dir / "05-actors/03-workers"
 
     def evaluate_worker(self, worker_id: str) -> bool:

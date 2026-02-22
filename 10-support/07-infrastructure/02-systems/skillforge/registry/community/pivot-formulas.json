@@ -1,0 +1,11 @@
+{
+  "id": "pivot-formulas",
+  "name": "pivot-formulas",
+  "version": "1.0.0",
+  "description": "Pivot Table Formula Templates",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/business-tools/excel-analyst-pro/skills/excel-pivot-wizard/references/pivot-formulas.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -8,7 +8,7 @@ The Dreaming Mode implements the system's sleep cycle where:
 3. Consolidated insights are archived for long-term wisdom
 
 Architecture:
-  M1 (07-memory/03-dialectic/) → Distill → M2 (07-memory/05-knowledge/)
+  M1 (07-memory/08-dialectic/) → Distill → M2 (07-memory/05-knowledge/)
                                     ↓
                               Simulate (vs L0)
                                     ↓
@@ -34,10 +34,10 @@ class MemoryHierarchyManager:
 
     def __init__(self, base_path: str):
         self.base_path = Path(base_path)
-        self.m1_dialectic = self.base_path / "07-memory/03-dialectic"
+        self.m1_dialectic = self.base_path / "07-memory/08-dialectic"
         self.m2_knowledge = self.base_path / "07-memory/05-knowledge"
-        self.m3_learnings = self.base_path / "07-memory/04-learnings"
-        self.m4_archive = self.base_path / "07-memory/06-archive"
+        self.m3_learnings = self.base_path / "07-memory/06-learnings"
+        self.m4_archive = self.base_path / "07-memory/12-archive"
         self.heaven_rules = self.base_path / "02-heaven"
 
         self._validate_hierarchy()
@@ -330,7 +330,7 @@ class ArchivalSystem:
 
     def __init__(self, base_path: Path):
         self.base_path = base_path
-        self.archive_path = base_path / "07-memory/06-archive"
+        self.archive_path = base_path / "07-memory/12-archive"
         self.archive_path.mkdir(parents=True, exist_ok=True)
 
     def archive(self, source_file: Path, metadata: Dict[str, Any]) -> Path:

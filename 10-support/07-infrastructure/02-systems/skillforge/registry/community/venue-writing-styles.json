@@ -1,0 +1,11 @@
+{
+  "id": "venue_writing_styles",
+  "name": "venue_writing_styles",
+  "version": "1.0.0",
+  "description": "Venue Writing Styles: Master Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-scientific-skills/scientific-skills/venue-templates/references/venue_writing_styles.md",
+    "provides_capability": "external-skill"
+  }
+}

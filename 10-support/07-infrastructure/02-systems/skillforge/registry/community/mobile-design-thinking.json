@@ -1,0 +1,11 @@
+{
+  "id": "mobile-design-thinking",
+  "name": "mobile-design-thinking",
+  "version": "1.0.0",
+  "description": "Mobile Design Thinking",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/mobile-design/mobile-design-thinking.md",
+    "provides_capability": "external-skill"
+  }
+}

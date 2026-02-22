@@ -7,7 +7,7 @@
 - 批量访问性能
 - 路径解析性能
 
-Authority: 04-governance/02-standards/performance-benchmarks.md
+Authority: 04-governance/03-standards/performance-benchmarks.md
 """
 
 import time

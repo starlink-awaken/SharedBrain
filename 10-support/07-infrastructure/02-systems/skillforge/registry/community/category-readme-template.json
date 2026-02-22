@@ -1,0 +1,11 @@
+{
+  "id": "category-readme-template",
+  "name": "category-readme-template",
+  "version": "1.0.0",
+  "description": "{{CATEGORY_NAME}}",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/planned-skills/templates/category-readme-template.md",
+    "provides_capability": "external-skill"
+  }
+}

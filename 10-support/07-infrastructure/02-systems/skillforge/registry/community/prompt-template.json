@@ -1,0 +1,11 @@
+{
+  "id": "prompt-template",
+  "name": "prompt-template",
+  "version": "1.0.0",
+  "description": "Threat Modeling Prompt Template for LLMs",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-security-threat-model/skills/openai-security-threat-model/references/prompt-template.md",
+    "provides_capability": "external-skill"
+  }
+}

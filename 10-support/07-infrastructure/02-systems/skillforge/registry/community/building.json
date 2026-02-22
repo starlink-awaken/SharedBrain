@@ -1,0 +1,11 @@
+{
+  "id": "building",
+  "name": "building",
+  "version": "1.0.0",
+  "description": "Building Quantum Circuits",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/cirq/references/building.md",
+    "provides_capability": "external-skill"
+  }
+}

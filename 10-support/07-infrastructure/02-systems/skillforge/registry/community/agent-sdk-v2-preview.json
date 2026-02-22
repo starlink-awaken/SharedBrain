@@ -1,0 +1,11 @@
+{
+  "id": "agent-sdk-v2-preview",
+  "name": "agent-sdk-v2-preview",
+  "version": "1.0.0",
+  "description": "TypeScript SDK V2 interface (preview)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/context/agent-sdk-v2-preview.md",
+    "provides_capability": "external-skill"
+  }
+}

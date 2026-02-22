@@ -1,0 +1,11 @@
+{
+  "id": "orm-selection",
+  "name": "orm-selection",
+  "version": "1.0.0",
+  "description": "ORM Selection (2025)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/database-design/orm-selection.md",
+    "provides_capability": "external-skill"
+  }
+}

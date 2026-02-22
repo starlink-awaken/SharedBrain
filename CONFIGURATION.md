@@ -32,9 +32,9 @@ paths:
   audit_db: "07-memory/02-state/omniscient_chain.db"
   
   # Archival/Backup Layer
-  archive_dir: "07-memory/05-audit"
-  viking_root: "07-memory/04-state/viking"
-  cold_storage: "07-memory/04-state/cold_storage"
+  archive_dir: "07-memory/09-audit"
+  viking_root: "07-memory/02-state/viking"
+  cold_storage: "07-memory/02-state/cold_storage"
 
 ## 2. 系统参数 (System Parameters)
 pulsar:

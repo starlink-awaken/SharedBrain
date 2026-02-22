@@ -1,0 +1,11 @@
+{
+  "id": "system-prompt",
+  "name": "system-prompt",
+  "version": "1.0.0",
+  "description": "ADK Orchestrator System Prompt",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-ml/jeremy-adk-orchestrator/agent/system-prompt.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -140,4 +140,4 @@ Doc ≝ {Intent, Structure, Constraints}
 1. 记录参会者
 2. 记录核心议题
 3. 记录决策结果
-4. 归档至 `06-context/03-sessions/`
+4. 归档至 `06-context/04-sessions/`

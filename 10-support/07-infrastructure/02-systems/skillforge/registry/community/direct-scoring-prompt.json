@@ -1,0 +1,11 @@
+{
+  "id": "direct-scoring-prompt",
+  "name": "direct-scoring-prompt",
+  "version": "1.0.0",
+  "description": "Direct Scoring Prompt",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Agent-Skills-for-Context-Engineering/examples/llm-as-judge-skills/prompts/evaluation/direct-scoring-prompt.md",
+    "provides_capability": "external-skill"
+  }
+}

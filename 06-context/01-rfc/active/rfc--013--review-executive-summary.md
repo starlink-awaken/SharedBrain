@@ -157,6 +157,6 @@ Rfc  013  review executive summary ≝ { ... }
 
 ---
 
-**Decision Authority**: 04-governance/03-protocols/rfc-flow.md
+**Decision Authority**: 04-governance/02-protocols/rfc-flow.md
 **Review Date**: 2026-02-17
 **Follow-up**: 2026-02-24 (status), 2026-03-01 (final verdict)

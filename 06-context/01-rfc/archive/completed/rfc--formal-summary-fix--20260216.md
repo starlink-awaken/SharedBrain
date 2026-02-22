@@ -3,7 +3,7 @@ Type: RFC
 Status: DRAFT
 Version: '1.0'
 Owner: '@Worker-Kiro'
-Authority: 04-governance/03-protocols/rfc-protocol.md
+Authority: 04-governance/02-protocols/rfc-protocol.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L3
@@ -194,8 +194,8 @@ Phase 3 (P2): 评估 L2+ 豁免
 **空摘要 (4个)** - 需删除空章节:
 ```
 09-output/02-archive/backup_pre_evolution_20260216/02-heaven/INDEX.md
-09-output/02-archive/backup_pre_evolution_20260216/04-governance/02-standards/document-standard.md
-09-output/02-archive/backup_pre_evolution_20260216/04-governance/02-standards/system-layering.md
+09-output/02-archive/backup_pre_evolution_20260216/04-governance/03-standards/document-standard.md
+09-output/02-archive/backup_pre_evolution_20260216/04-governance/03-standards/system-layering.md
 09-output/02-archive/orphans/system-layering.md
 ```
 

@@ -1,0 +1,11 @@
+{
+  "id": "api_overview",
+  "name": "api_overview",
+  "version": "1.0.0",
+  "description": "Cloudflare API Overview",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/cloudflare-troubleshooting/references/api_overview.md",
+    "provides_capability": "external-skill"
+  }
+}

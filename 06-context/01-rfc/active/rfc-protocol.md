@@ -20,7 +20,7 @@ Rfcprotocol ≝ { ... }
 
 # 📜 RFC 协议 (Request for Comments Protocol) — L2 治理层
 
-**L1 标准**: [文档标准](../../../04-governance/02-standards/document-standard.md)
+**L1 标准**: [文档标准](../../../04-governance/03-standards/document-standard.md)
 
 ---
 
@@ -35,7 +35,7 @@ RFC_Protocol : Protocol ⊂ Dynamics
     (P2) ∀rfc ∈ RFC: naming(rfc) == ^rfc--[a-z-]+--[0-9]{8}.md$
     (P3) ∀decision ∈ L0_L1: mustApprovedBy(@Prime) ∧ BoardConsensus(Majority)
     (P4) □(transparency ∧ traceability ∧ atomicity)
-前置  ⊣ {04-governance/02-standards/protocol-t-standard.md}
+前置  ⊣ {04-governance/03-standards/protocol-t-standard.md}
 衍化  ⊢ {L3: Strategy, L4: Execution}
 ```
 

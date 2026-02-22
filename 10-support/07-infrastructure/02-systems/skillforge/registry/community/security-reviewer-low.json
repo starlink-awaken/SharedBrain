@@ -1,0 +1,11 @@
+{
+  "id": "security-reviewer-low",
+  "name": "security-reviewer-low",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/agents/security-reviewer-low.md",
+    "provides_capability": "external-skill"
+  }
+}

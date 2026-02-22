@@ -1,0 +1,11 @@
+{
+  "id": "issue-600-documentation-audit-features-not-implemented",
+  "name": "issue-600-documentation-audit-features-not-implemented",
+  "version": "1.0.0",
+  "description": "Issue 600: Documentation Audit - Features Documented But Not Implemented",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/issue-600-documentation-audit-features-not-implemented.md",
+    "provides_capability": "external-skill"
+  }
+}

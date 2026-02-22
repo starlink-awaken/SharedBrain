@@ -1,0 +1,11 @@
+{
+  "id": "setup-arxiv-mcp",
+  "name": "setup-arxiv-mcp",
+  "version": "1.0.0",
+  "description": "/mcp:setup-arxiv-mcp - Academic Paper Search",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/mcp/setup-arxiv-mcp.md",
+    "provides_capability": "external-skill"
+  }
+}

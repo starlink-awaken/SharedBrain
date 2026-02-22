@@ -1,0 +1,11 @@
+{
+  "id": "pipeline-patterns",
+  "name": "pipeline-patterns",
+  "version": "1.0.0",
+  "description": "Pipeline Patterns for LLM Projects",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Agent-Skills-for-Context-Engineering/skills/project-development/references/pipeline-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

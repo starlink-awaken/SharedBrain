@@ -1,0 +1,11 @@
+{
+  "id": "application-security",
+  "name": "application-security",
+  "version": "1.0.0",
+  "description": "Application Security & Secure SDLC",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/security-compliance/reference/application-security.md",
+    "provides_capability": "external-skill"
+  }
+}

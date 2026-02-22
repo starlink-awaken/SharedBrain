@@ -1,0 +1,11 @@
+{
+  "id": "jsonb",
+  "name": "jsonb",
+  "version": "1.0.0",
+  "description": "JSONB Operations",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/postgres-pro/references/jsonb.md",
+    "provides_capability": "external-skill"
+  }
+}

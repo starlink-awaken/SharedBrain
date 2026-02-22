@@ -1,0 +1,11 @@
+{
+  "id": "plugin_schema_notes",
+  "name": "PLUGIN_SCHEMA_NOTES",
+  "version": "1.0.0",
+  "description": "Plugin Manifest Schema Notes",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/.claude-plugin/PLUGIN_SCHEMA_NOTES.md",
+    "provides_capability": "external-skill"
+  }
+}

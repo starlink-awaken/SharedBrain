@@ -1,0 +1,11 @@
+{
+  "id": "advanced-patterns",
+  "name": "advanced-patterns",
+  "version": "1.0.0",
+  "description": "Advanced C4 Architecture Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/c4-architecture/references/advanced-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -40,7 +40,7 @@ SharedBrain 目前在 20 项核心能力矩阵上存在明显的“执行偏科�
 
 ### 3.4. 记忆层级化 (Memory Tiering - L4)
 - **位置**: `08-infrastructure/02-systems/memory/memory_freezer.py`
-- **机制**: 引入 LZ4 压缩。将非活跃事件（>10,000 条）自动迁移至 `07-memory/04-state/cold_storage/`，仅保留索引摘要在内存。
+- **机制**: 引入 LZ4 压缩。将非活跃事件（>10,000 条）自动迁移至 `07-memory/02-state/cold_storage/`，仅保留索引摘要在内存。
 
 ## 4. 实施路径 (Execution Path)
 1. **[T0]**: 统一各个 Stub 的接口规范。

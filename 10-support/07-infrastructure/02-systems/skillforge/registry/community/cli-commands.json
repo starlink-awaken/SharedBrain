@@ -1,0 +1,11 @@
+{
+  "id": "cli-commands",
+  "name": "cli-commands",
+  "version": "1.0.0",
+  "description": "Netlify CLI Commands Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-netlify-deploy/skills/openai-netlify-deploy/references/cli-commands.md",
+    "provides_capability": "external-skill"
+  }
+}

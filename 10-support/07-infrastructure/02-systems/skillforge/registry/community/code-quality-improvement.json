@@ -1,0 +1,11 @@
+{
+  "id": "code-quality-improvement",
+  "name": "code-quality-improvement",
+  "version": "1.0.0",
+  "description": "Code Quality Improvement",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/guides/code-quality-improvement.md",
+    "provides_capability": "external-skill"
+  }
+}

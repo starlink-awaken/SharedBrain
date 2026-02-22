@@ -1,0 +1,11 @@
+{
+  "id": "rest-patterns",
+  "name": "rest-patterns",
+  "version": "1.0.0",
+  "description": "REST Design Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/api-designer/references/rest-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

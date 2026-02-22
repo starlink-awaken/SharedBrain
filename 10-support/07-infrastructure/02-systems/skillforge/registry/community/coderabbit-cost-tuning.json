@@ -1,0 +1,11 @@
+{
+  "id": "coderabbit-cost-tuning",
+  "name": "coderabbit-cost-tuning",
+  "version": "1.0.0",
+  "description": "coderabbit-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/coderabbit/coderabbit-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

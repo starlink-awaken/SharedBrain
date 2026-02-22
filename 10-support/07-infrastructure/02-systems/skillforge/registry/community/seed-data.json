@@ -1,0 +1,11 @@
+{
+  "id": "seed-data",
+  "name": "seed-data",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/database/data-seeder-generator/commands/seed-data.md",
+    "provides_capability": "external-skill"
+  }
+}

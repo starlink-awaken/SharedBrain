@@ -1,0 +1,11 @@
+{
+  "id": "perplexity-research-workflows",
+  "name": "perplexity-research-workflows",
+  "version": "1.0.0",
+  "description": "perplexity-research-workflows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/perplexity/perplexity-research-workflows.md",
+    "provides_capability": "external-skill"
+  }
+}

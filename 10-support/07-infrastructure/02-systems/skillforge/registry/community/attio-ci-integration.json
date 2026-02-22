@@ -1,0 +1,11 @@
+{
+  "id": "attio-ci-integration",
+  "name": "attio-ci-integration",
+  "version": "1.0.0",
+  "description": "attio-ci-integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/attio/attio-ci-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

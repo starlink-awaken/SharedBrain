@@ -1,0 +1,11 @@
+{
+  "id": "real_world_scenario",
+  "name": "REAL_WORLD_SCENARIO",
+  "version": "1.0.0",
+  "description": "\ud83c\udfac REAL-WORLD USAGE SCENARIO",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/project-management/REAL_WORLD_SCENARIO.md",
+    "provides_capability": "external-skill"
+  }
+}

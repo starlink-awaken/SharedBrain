@@ -109,8 +109,8 @@ Proposal ⊢ AuditPlan ∧ Findings ⊣ Proposal ⊕ Exceptions
 - **成本**: 增加一次性规范梳理与维护成本。
 
 ## 10. 附录
-- 关联标准：`04-governance/02-standards/document-standard.md`
-- 相关协议：`04-governance/03-protocols/rfc-protocol.md`
+- 关联标准：`04-governance/03-standards/document-standard.md`
+- 相关协议：`04-governance/02-protocols/rfc-protocol.md`
 - 命名参考：`06-context/01-rfc/README.md`
   - 本 RFC 命名采用 `RFC-YYYYMMDD-AF-##` 规范。
 

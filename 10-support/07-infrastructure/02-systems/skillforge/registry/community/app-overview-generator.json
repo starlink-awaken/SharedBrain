@@ -1,0 +1,11 @@
+{
+  "id": "app-overview-generator",
+  "name": "app-overview-generator",
+  "version": "1.0.0",
+  "description": "<goal>",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/ui-designer/assets/app-overview-generator.md",
+    "provides_capability": "external-skill"
+  }
+}

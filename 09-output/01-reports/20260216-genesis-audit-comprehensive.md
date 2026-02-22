@@ -353,7 +353,7 @@ def synapse_processor(context: Dict[str, Any]) -> Dict[str, Any]:
 **Finding**: Soul Interface (12 dimensions, three-realm extensions) is defined but compliance not automated.
 
 **Evidence**:
-- ✅ Definition exists: `04-governance/02-standards/soul-interface.md`
+- ✅ Definition exists: `04-governance/03-standards/soul-interface.md`
 - ✅ 12 dimensions documented (Identity, Purpose, Authority, etc.)
 - ❌ **No compliance checker**: No tool verifies all roles implement all dimensions
 - ❌ **No audit trail**: No record of which roles satisfy which dimensions
@@ -696,7 +696,7 @@ This audit employed:
 **Core Documentation**:
 - SOUL.md, METAX.md, README.md
 - `02-heaven/03-constraint/meta-rules.md`
-- `04-governance/02-standards/soul-interface.md`
+- `04-governance/03-standards/soul-interface.md`
 - `07-memory/02-state/pre-genesis-state.md`
 
 **Implementation** (99 Python files):

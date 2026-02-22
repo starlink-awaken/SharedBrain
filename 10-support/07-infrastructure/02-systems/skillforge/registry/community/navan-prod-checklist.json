@@ -1,0 +1,11 @@
+{
+  "id": "navan-prod-checklist",
+  "name": "navan-prod-checklist",
+  "version": "1.0.0",
+  "description": "navan-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/navan/navan-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

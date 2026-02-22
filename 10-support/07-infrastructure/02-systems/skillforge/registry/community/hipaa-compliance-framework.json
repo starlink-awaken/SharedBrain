@@ -1,0 +1,11 @@
+{
+  "id": "hipaa_compliance_framework",
+  "name": "hipaa_compliance_framework",
+  "version": "1.0.0",
+  "description": "HIPAA Compliance Framework for Medical Devices",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/fda-consultant-specialist/references/hipaa_compliance_framework.md",
+    "provides_capability": "external-skill"
+  }
+}

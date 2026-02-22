@@ -1,0 +1,11 @@
+{
+  "id": "vastai-cost-tuning",
+  "name": "vastai-cost-tuning",
+  "version": "1.0.0",
+  "description": "vastai-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/vastai/vastai-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "intake-create-system-description",
+  "name": "intake-create-system-description",
+  "version": "1.0.0",
+  "description": "intake:create-system-description",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/workflow/intake-create-system-description.md",
+    "provides_capability": "external-skill"
+  }
+}

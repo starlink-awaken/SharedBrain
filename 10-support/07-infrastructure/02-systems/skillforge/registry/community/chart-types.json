@@ -1,0 +1,11 @@
+{
+  "id": "chart-types",
+  "name": "chart-types",
+  "version": "1.0.0",
+  "description": "Plotly Chart Types",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/plotly/reference/chart-types.md",
+    "provides_capability": "external-skill"
+  }
+}

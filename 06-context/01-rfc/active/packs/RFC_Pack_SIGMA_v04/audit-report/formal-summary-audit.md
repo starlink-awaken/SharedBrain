@@ -51,8 +51,8 @@ Constraint: REQUIRED
 | 文件 | 问题 |
 |:---|:---|
 | `09-output/02-archive/backup_pre_evolution_20260216/02-heaven/INDEX.md` | 形式化摘要为空 |
-| `09-output/02-archive/backup_pre_evolution_20260216/04-governance/02-standards/document-standard.md` | 形式化摘要为空 |
-| `09-output/02-archive/backup_pre_evolution_20260216/04-governance/02-standards/system-layering.md` | 形式化摘要为空 |
+| `09-output/02-archive/backup_pre_evolution_20260216/04-governance/03-standards/document-standard.md` | 形式化摘要为空 |
+| `09-output/02-archive/backup_pre_evolution_20260216/04-governance/03-standards/system-layering.md` | 形式化摘要为空 |
 | `09-output/02-archive/orphans/system-layering.md` | 形式化摘要为空 |
 
 **修复方案**: 补充内容或删除空的摘要章节

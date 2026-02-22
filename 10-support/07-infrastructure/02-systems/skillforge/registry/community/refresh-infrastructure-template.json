@@ -1,0 +1,11 @@
+{
+  "id": "refresh_infrastructure_template",
+  "name": "refresh_infrastructure_template",
+  "version": "1.0.0",
+  "description": "refresh_infrastructure.md Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-751-command-templates/references/refresh_infrastructure_template.md",
+    "provides_capability": "external-skill"
+  }
+}

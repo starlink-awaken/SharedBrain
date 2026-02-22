@@ -1,0 +1,11 @@
+{
+  "id": "outcome_analysis",
+  "name": "outcome_analysis",
+  "version": "1.0.0",
+  "description": "Outcome Analysis and Statistical Methods Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-decision-support/references/outcome_analysis.md",
+    "provides_capability": "external-skill"
+  }
+}

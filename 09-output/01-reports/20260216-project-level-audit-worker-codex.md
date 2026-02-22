@@ -4,7 +4,7 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: /Users/xiamingxing/SharedBrain/.layermap.yaml + /Users/xiamingxing/Library/Mobile
-  Documents/com~apple~CloudDocs/SharedBrain/04-governance/03-protocols/rfc-protocol.md
+  Documents/com~apple~CloudDocs/SharedBrain/04-governance/02-protocols/rfc-protocol.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -68,7 +68,7 @@ ProjectAudit20260216 ≝ {
    - 集中在：
      - `/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/07-memory/05-dialectic/`
    - 同时存在未跟踪的新目录：
-     - `/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/07-memory/03-dialectic/`
+     - `/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/07-memory/08-dialectic/`
    - 风险：目录重构未完成前，容易造成历史链路断裂。
 
 ## 5. 中优先级问题（P1）
@@ -95,7 +95,7 @@ ProjectAudit20260216 ≝ {
 
 1. **先止血（P0）**
    - 冻结大规模重构提交，先做备份。
-   - 确认 `07-memory/05-dialectic` -> `07-memory/03-dialectic` 是否为正式迁移并补迁移索引。
+   - 确认 `07-memory/05-dialectic` -> `07-memory/08-dialectic` 是否为正式迁移并补迁移索引。
 
 2. **统一规则（P0/P1）**
    - 以 `/Users/xiamingxing/SharedBrain/.layermap.yaml` 作为 `Layer` 唯一真值源。
@@ -120,12 +120,12 @@ ProjectAudit20260216 ≝ {
    - 变更文件：`824`
    - 备份位置：`99-backup/audit-remediation-20260216-223033/`
 2. 处理删除风险：
-   - 将 `07-memory/03-dialectic/*.md` 复制回 `07-memory/05-dialectic/` 以恢复兼容路径（14 文件）。
+   - 将 `07-memory/08-dialectic/*.md` 复制回 `07-memory/05-dialectic/` 以恢复兼容路径（14 文件）。
    - 恢复 `07-memory/Feedback/.gitkeep`。
    - 恢复 `debug_gov.py`（从 HEAD 快照）。
 3. 补齐缺失协议文档（修复治理手册断链）：
-   - `04-governance/03-protocols/lpp-protocol.md`
-   - `04-governance/03-protocols/ltp-protocol.md`
+   - `04-governance/02-protocols/lpp-protocol.md`
+   - `04-governance/02-protocols/ltp-protocol.md`
 
 ### 9.2 修复前后对比
 

@@ -3,7 +3,7 @@ Type: TechnicalBrief
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: 04-governance/02-standards/usgs-specification.md
+Authority: 04-governance/03-standards/usgs-specification.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L4
@@ -24,7 +24,7 @@ Tags:
 
 > **Purpose**: Provide concrete Python/System patterns for the SharedBrain USGS/ILS implementation.  
 > **Audience**: Oracle unified architecture design, @Worker-Antigravity implementation team.  
-> **Feeds Into**: `04-governance/02-standards/usgs-specification.md` → ILS Phase 1-4 implementation.
+> **Feeds Into**: `04-governance/03-standards/usgs-specification.md` → ILS Phase 1-4 implementation.
 
 ---
 
@@ -1531,7 +1531,7 @@ class ILS:
     No sidecar checks. No distributed authorization. One source of truth.
     """
     
-    def __init__(self, config_path: str = "04-governance/02-standards/"):
+    def __init__(self, config_path: str = "04-governance/03-standards/"):
         # Part I: Authorization
         self.authorizer = ILSAuthorizer(
             cedar_engine=CedarPolicyEngine(

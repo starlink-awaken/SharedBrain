@@ -1,0 +1,11 @@
+{
+  "id": "system-prompt-design",
+  "name": "system-prompt-design",
+  "version": "1.0.0",
+  "description": "System Prompt Design Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/agent-development/references/system-prompt-design.md",
+    "provides_capability": "external-skill"
+  }
+}

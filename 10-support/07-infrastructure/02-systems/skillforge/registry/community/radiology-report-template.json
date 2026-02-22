@@ -1,0 +1,11 @@
+{
+  "id": "radiology_report_template",
+  "name": "radiology_report_template",
+  "version": "1.0.0",
+  "description": "Radiology Report Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-reports/assets/radiology_report_template.md",
+    "provides_capability": "external-skill"
+  }
+}

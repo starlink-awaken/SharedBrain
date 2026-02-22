@@ -1,0 +1,11 @@
+{
+  "id": "readiness-by-trust-service-category",
+  "name": "readiness-by-trust-service-category",
+  "version": "1.0.0",
+  "description": "Readiness By Trust Service Category",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/security/soc2-audit-helper/skills/assisting-with-soc2-audit-preparation/references/readiness-by-trust-service-category.md",
+    "provides_capability": "external-skill"
+  }
+}

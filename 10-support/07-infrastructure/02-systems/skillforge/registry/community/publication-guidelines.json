@@ -1,0 +1,11 @@
+{
+  "id": "publication_guidelines",
+  "name": "publication_guidelines",
+  "version": "1.0.0",
+  "description": "Publication-Ready Figure Guidelines",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scientific-visualization/references/publication_guidelines.md",
+    "provides_capability": "external-skill"
+  }
+}

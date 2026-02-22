@@ -15,7 +15,7 @@ class NeuralBusV2:
     def __init__(self, node_id: str = None):
         self.node_id = node_id or f"node_{uuid.uuid4().hex[:8]}"
         self.peers: List[str] = []
-        self.sync_dir = "07-memory/04-state/bus_sync"
+        self.sync_dir = "07-memory/02-state/bus_sync"
         os.makedirs(self.sync_dir, exist_ok=True)
         print(f"📡 [NeuralBusV2] Node {self.node_id} online.")
 

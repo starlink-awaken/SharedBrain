@@ -1,0 +1,11 @@
+{
+  "id": "canva-incident-runbook",
+  "name": "canva-incident-runbook",
+  "version": "1.0.0",
+  "description": "canva-incident-runbook",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/canva/canva-incident-runbook.md",
+    "provides_capability": "external-skill"
+  }
+}

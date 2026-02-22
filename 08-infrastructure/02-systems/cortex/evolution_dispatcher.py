@@ -13,8 +13,8 @@ from typing import Dict, List, Any
 class EvolutionDispatcher:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.db_memory = self.root_dir / "07-memory/03-sqlite/memory.db"
-        self.log_path = self.root_dir / "09-output/02-archives/evolution_weekly_report.md"
+        self.db_memory = self.root_dir / "07-memory/04-sqlite/memory.db"
+        self.log_path = self.root_dir / "09-output/02-archive/evolution_weekly_report.md"
 
     def compile_summary(self):
         """Aggregates pulse outcomes into a structured weekly log."""

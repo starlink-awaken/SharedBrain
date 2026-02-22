@@ -578,7 +578,7 @@ with open(filepath, "r", encoding="utf-8") as f:
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/)
 - [PEP 484 – Type Hints](https://peps.python.org/pep-0484/)
 - [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html)
-- [SharedBrain Document Standard](../../../04-governance/02-standards/document-standard.md)
+- [SharedBrain Document Standard](../../../04-governance/03-standards/document-standard.md)
 
 ---
 

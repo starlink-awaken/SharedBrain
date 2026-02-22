@@ -1,0 +1,11 @@
+{
+  "id": "remember",
+  "name": "remember",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/claude-never-forgets/commands/remember.md",
+    "provides_capability": "external-skill"
+  }
+}

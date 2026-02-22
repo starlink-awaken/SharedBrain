@@ -1,0 +1,11 @@
+{
+  "id": "sentry-multi-env-setup",
+  "name": "sentry-multi-env-setup",
+  "version": "1.0.0",
+  "description": "sentry-multi-env-setup",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/sentry/sentry-multi-env-setup.md",
+    "provides_capability": "external-skill"
+  }
+}

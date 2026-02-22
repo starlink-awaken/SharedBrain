@@ -1,0 +1,11 @@
+{
+  "id": "example-settings",
+  "name": "example-settings",
+  "version": "1.0.0",
+  "description": "Example Plugin Settings File",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/plugin-settings/examples/example-settings.md",
+    "provides_capability": "external-skill"
+  }
+}

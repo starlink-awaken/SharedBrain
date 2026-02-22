@@ -139,7 +139,7 @@ Tags: '[quality-check, validation, research-reports]'
 ✅ 报告 3: Type/Status/Owner/Created/Updated/Tags
 ```
 
-**符合标准**: ✅ 所有报告均符合 `04-governance/02-standards/document-standard.md`
+**符合标准**: ✅ 所有报告均符合 `04-governance/03-standards/document-standard.md`
 
 #### 4.2 标题结构
 

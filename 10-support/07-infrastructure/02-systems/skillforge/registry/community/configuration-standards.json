@@ -1,0 +1,11 @@
+{
+  "id": "configuration-standards",
+  "name": "configuration-standards",
+  "version": "1.0.0",
+  "description": "Configuration Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-policy-guardrails/references/configuration-standards.md",
+    "provides_capability": "external-skill"
+  }
+}

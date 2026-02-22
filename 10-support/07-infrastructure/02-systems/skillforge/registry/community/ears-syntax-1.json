@@ -1,0 +1,11 @@
+{
+  "id": "ears_syntax",
+  "name": "ears_syntax",
+  "version": "1.0.0",
+  "description": "EARS (Easy Approach to Requirements Syntax)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/prompt-optimizer/references/ears_syntax.md",
+    "provides_capability": "external-skill"
+  }
+}

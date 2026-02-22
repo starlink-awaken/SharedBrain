@@ -1,0 +1,11 @@
+{
+  "id": "juicebox-known-pitfalls",
+  "name": "juicebox-known-pitfalls",
+  "version": "1.0.0",
+  "description": "juicebox-known-pitfalls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/juicebox/juicebox-known-pitfalls.md",
+    "provides_capability": "external-skill"
+  }
+}

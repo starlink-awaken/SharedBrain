@@ -7,5 +7,5 @@ semantic_index:
   status: "ACTIVE"
   child_dirs:
     - "01-reports"
-    - "02-archives"
+    - "02-archive"
     - "03-releases"

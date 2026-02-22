@@ -30,7 +30,7 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ## 1. 摘要 (Abstract)
 
-本提案旨在通过 L2 协议 (`04-governance/03-protocols`) 和 L4 最佳实践 (`10-support/03-templates`)，将 L-1 理论层 (`01-philosophy/03-theory`) 的关键概念落地，避免直接修改 L0 天道层 (`02-heaven`)。
+本提案旨在通过 L2 协议 (`04-governance/02-protocols`) 和 L4 最佳实践 (`10-support/03-templates`)，将 L-1 理论层 (`01-philosophy/03-theory`) 的关键概念落地，避免直接修改 L0 天道层 (`02-heaven`)。
 
 ## 2. 背景 (Context)
 
@@ -45,7 +45,7 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ### 3.1 Protocol-M (Mnemosyne Protocol)
 
-**目标文件**: `04-governance/03-protocols/protocol-m-mnemosyne.md` (新增)
+**目标文件**: `04-governance/02-protocols/protocol-m-mnemosyne.md` (新增)
 
 **内容**:
 1.  **OpenClaw 操作流程**:
@@ -91,7 +91,7 @@ search:
 
 ## 5. 实施计划 (Implementation)
 
-1.  **Phase 1**: 创建 `04-governance/03-protocols/protocol-m-mnemosyne.md`。
+1.  **Phase 1**: 创建 `04-governance/02-protocols/protocol-m-mnemosyne.md`。
 2.  **Phase 2**: 创建 `10-support/03-templates/agent-pattern-guide.md`。
 3.  **Phase 3**: 更新 `10-support/01-scripts/config.yaml`。
 

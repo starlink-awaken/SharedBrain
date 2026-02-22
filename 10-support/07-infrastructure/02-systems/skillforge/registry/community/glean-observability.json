@@ -1,0 +1,11 @@
+{
+  "id": "glean-observability",
+  "name": "glean-observability",
+  "version": "1.0.0",
+  "description": "glean-observability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/glean/glean-observability.md",
+    "provides_capability": "external-skill"
+  }
+}

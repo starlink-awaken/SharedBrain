@@ -1,0 +1,11 @@
+{
+  "id": "multi-tenant-architecture",
+  "name": "multi-tenant-architecture",
+  "version": "1.0.0",
+  "description": "Multi-Tenant Architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-architecture-variants/references/multi-tenant-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "assemblyai-security-basics",
+  "name": "assemblyai-security-basics",
+  "version": "1.0.0",
+  "description": "assemblyai-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/assemblyai/assemblyai-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

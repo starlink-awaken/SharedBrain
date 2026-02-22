@@ -1,0 +1,11 @@
+{
+  "id": "standard-library",
+  "name": "standard-library",
+  "version": "1.0.0",
+  "description": "Standard Library Mastery",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/python-pro/references/standard-library.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -143,7 +143,7 @@ Timeline: This week
 
 **Tasks**:
 1. Implement Git backend in EventLogManager
-   - Auto-commit events to 07-memory/05-audit/
+   - Auto-commit events to 07-memory/09-audit/
    - Verify 3-way consistency
 
 2. Implement Vector backend in EventLogManager
@@ -162,7 +162,7 @@ Expected Improvement: Coherence +5% (to 46%)
 Timeline: This week
 ```
 
-**Deliverable**: `06-context/03-sessions/sessions-index.md`
+**Deliverable**: `06-context/04-sessions/sessions-index.md`
 - Track active agent sessions
 - Audit assignments
 - Monitor blockers

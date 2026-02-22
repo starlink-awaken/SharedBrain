@@ -1,0 +1,11 @@
+{
+  "id": "latex_poster_packages",
+  "name": "latex_poster_packages",
+  "version": "1.0.0",
+  "description": "LaTeX Poster Packages: Comprehensive Comparison",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/latex-posters/references/latex_poster_packages.md",
+    "provides_capability": "external-skill"
+  }
+}

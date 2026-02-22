@@ -1,0 +1,11 @@
+{
+  "id": "hooks-patterns",
+  "name": "hooks-patterns",
+  "version": "1.0.0",
+  "description": "Hooks Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/react-expert/references/hooks-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

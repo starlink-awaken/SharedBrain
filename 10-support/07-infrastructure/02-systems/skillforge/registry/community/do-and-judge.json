@@ -1,0 +1,11 @@
+{
+  "id": "do-and-judge",
+  "name": "do-and-judge",
+  "version": "1.0.0",
+  "description": "/do-and-judge",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/sadd/do-and-judge.md",
+    "provides_capability": "external-skill"
+  }
+}

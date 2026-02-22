@@ -1,0 +1,11 @@
+{
+  "id": "lindy-load-scale",
+  "name": "lindy-load-scale",
+  "version": "1.0.0",
+  "description": "lindy-load-scale",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/lindy/lindy-load-scale.md",
+    "provides_capability": "external-skill"
+  }
+}

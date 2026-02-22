@@ -84,7 +84,7 @@ SystemDashboard : Monitor
 🟡 P1 HIGH (Operational Degradation)
 ├─ Session indexing missing
 │   └─ Impact: Cannot track active agent work
-│   └─ Remediation: Create 06-context/03-sessions/sessions-index.md
+│   └─ Remediation: Create 06-context/04-sessions/sessions-index.md
 ├─ Worker registry missing
 │   └─ Impact: Cannot audit agent assignments
 │   └─ Remediation: Create 05-actors/02-workers/worker-registry.md
@@ -185,7 +185,7 @@ That's too pessimistic. Use weighted average instead:
 ✅ operator-manual.md (ACTIVE)
 
 ⚠️ Governor enforcement: Requires policy files to be read and loaded
-⚠️ Next step: ./brain load-standards --from 04-governance/02-standards/
+⚠️ Next step: ./brain load-standards --from 04-governance/03-standards/
 ```
 
 ---
@@ -201,13 +201,13 @@ That's too pessimistic. Use weighted average instead:
 │                                                             │
 │ Phase 1: SQLite (Hot Log)                                  │
 │   Status: ✅ ACTIVE                                        │
-│   Location: 07-memory/04-state/event_log.db               │
+│   Location: 07-memory/02-state/event_log.db               │
 │   Last Sync: 2026-02-19 12:00:00                          │
 │   Events: 2,847                                           │
 │                                                            │
 │ Phase 2: Git (Audit Trail)                                │
 │   Status: ❌ NOT IMPLEMENTED                              │
-│   Expected: Commits to 07-memory/05-audit/               │
+│   Expected: Commits to 07-memory/09-audit/               │
 │   Issue: No git-sync module in EventLogManager            │
 │   Action: Implement git-backend in event_log.py          │
 │                                                            │

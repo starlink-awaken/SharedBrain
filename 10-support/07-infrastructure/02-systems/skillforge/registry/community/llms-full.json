@@ -1,0 +1,11 @@
+{
+  "id": "llms-full",
+  "name": "llms-full",
+  "version": "1.0.0",
+  "description": "Unsloth Docs",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/fine-tuning-unsloth/references/llms-full.md",
+    "provides_capability": "external-skill"
+  }
+}

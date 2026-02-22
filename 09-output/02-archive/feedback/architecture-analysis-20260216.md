@@ -323,8 +323,8 @@ synapse.py validate  # 知识图谱验证
 ```
 问题: 标准文档分散在多个目录
   - 02-heaven/ (元规则)
-  - 04-governance/02-standards/ (标准)
-  - 04-governance/03-protocols/ (协议)
+  - 04-governance/03-standards/ (标准)
+  - 04-governance/02-protocols/ (协议)
 
 影响: Worker 难以找到完整的规范要求
 
@@ -431,7 +431,7 @@ synapse.py validate  # 知识图谱验证
 ├── Inbox/           # 收件箱 (异步消息)
 └── Messages/        # 消息归档
 
-协议: 04-governance/03-protocols/c-hive.md
+协议: 04-governance/02-protocols/c-hive.md
 ```
 
 **5.2 资产注册系统**
@@ -620,7 +620,7 @@ cp -r 07-memory 99-backup/memory-$(date +%Y%m%d)
 
 # 2. 迁移
 mv 07-memory/Feedback/* 07-memory/01-feedback/
-mv 07-memory/05-dialectic/* 07-memory/03-dialectic/
+mv 07-memory/05-dialectic/* 07-memory/08-dialectic/
 
 # 3. 清理
 rm -rf 07-memory/Feedback 07-memory/05-dialectic
@@ -645,7 +645,7 @@ python 10-support/01-scripts/link_fixer.py --update-refs
 1. **强制入链规则**
 
 ```yaml
-# 新增规则: 04-governance/02-standards/document-standard.md
+# 新增规则: 04-governance/03-standards/document-standard.md
 
 最小连通要求:
   - 每个文件至少 1 个入链 (被引用)
@@ -977,7 +977,7 @@ jobs:
 **方案**: 定期备份到多个位置
 
 ```bash
-# 10-support/02-daemons/backup_daemon.sh
+# 10-support/04-daemons/backup_daemon.sh
 #!/bin/bash
 
 DATE=$(date +%Y%m%d_%H%M%S)
@@ -1005,7 +1005,7 @@ echo "$(date): Backup completed - $BACKUP_DIR.tar.gz" >> 99-backup/backup.log
 
 ```cron
 # 每天凌晨 3 点备份
-0 3 * * * cd /path/to/SharedBrain && ./10-support/02-daemons/backup_daemon.sh
+0 3 * * * cd /path/to/SharedBrain && ./10-support/04-daemons/backup_daemon.sh
 ```
 
 **工时**: 2-3h  

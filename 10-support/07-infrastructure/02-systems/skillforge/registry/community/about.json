@@ -1,0 +1,11 @@
+{
+  "id": "about",
+  "name": "ABOUT",
+  "version": "1.0.0",
+  "description": "Architecture Skills - Attribution",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/superpowers-skills/skills/architecture/ABOUT.md",
+    "provides_capability": "external-skill"
+  }
+}

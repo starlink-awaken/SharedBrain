@@ -1,0 +1,11 @@
+{
+  "id": "007-dr-guid-contributing",
+  "name": "007-DR-GUID-contributing",
+  "version": "1.0.0",
+  "description": "Contributing to Claude Code Plugins",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/007-DR-GUID-contributing.md",
+    "provides_capability": "external-skill"
+  }
+}

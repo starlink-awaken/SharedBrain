@@ -1,0 +1,11 @@
+{
+  "id": "react",
+  "name": "react",
+  "version": "1.0.0",
+  "description": "React Error Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/error-resolver/patterns/react.md",
+    "provides_capability": "external-skill"
+  }
+}

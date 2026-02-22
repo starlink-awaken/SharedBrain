@@ -33,8 +33,8 @@ The primary interface for SharedBrain is the `./brain` wrapper.
 ## 📖 Detailed Manuals
 
 - [**Standard Operating Procedures (SOPs)**](./04-governance/04-sops/)
-- [**Operational Protocols**](./04-governance/02-standards/operational-protocols.md)
-- [**Operator Manual (Full)**](./04-governance/02-standards/operator-manual.md)
+- [**Operational Protocols**](./04-governance/03-standards/operational-protocols.md)
+- [**Operator Manual (Full)**](./04-governance/03-standards/operator-manual.md)
 
 ---
 *Operational continuity is maintained through strict adherence to the protocols listed above.*

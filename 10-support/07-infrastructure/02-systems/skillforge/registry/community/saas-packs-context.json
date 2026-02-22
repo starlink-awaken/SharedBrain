@@ -1,0 +1,11 @@
+{
+  "id": "saas-packs-context",
+  "name": "SAAS-PACKS-CONTEXT",
+  "version": "1.0.0",
+  "description": "50-Vendor SaaS Skill Packs - Post-Compaction Recovery",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/SAAS-PACKS-CONTEXT.md",
+    "provides_capability": "external-skill"
+  }
+}

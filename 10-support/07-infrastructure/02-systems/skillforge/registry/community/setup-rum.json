@@ -1,0 +1,11 @@
+{
+  "id": "setup-rum",
+  "name": "setup-rum",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/performance/real-user-monitoring/commands/setup-rum.md",
+    "provides_capability": "external-skill"
+  }
+}

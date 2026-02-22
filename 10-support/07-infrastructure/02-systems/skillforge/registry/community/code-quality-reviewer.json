@@ -1,0 +1,11 @@
+{
+  "id": "code-quality-reviewer",
+  "name": "code-quality-reviewer",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/plugins/code-review/agents/code-quality-reviewer.md",
+    "provides_capability": "external-skill"
+  }
+}

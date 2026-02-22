@@ -1,0 +1,11 @@
+{
+  "id": "model-registry",
+  "name": "model-registry",
+  "version": "1.0.0",
+  "description": "Model Registry Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/mlops-mlflow/references/model-registry.md",
+    "provides_capability": "external-skill"
+  }
+}

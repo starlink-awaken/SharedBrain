@@ -1,0 +1,11 @@
+{
+  "id": "automation",
+  "name": "automation",
+  "version": "1.0.0",
+  "description": "Automation and Orchestration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/it-operations/reference/automation.md",
+    "provides_capability": "external-skill"
+  }
+}

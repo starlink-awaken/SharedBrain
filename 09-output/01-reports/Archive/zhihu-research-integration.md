@@ -215,7 +215,7 @@ Self-Evolution Architecture:
 **Files to Create**:
 - `02-heaven/05-fabrication/self-evolution-laws.md` (Three Safety Laws — formal spec)
 - `05-actors/03-workers/autonomous-evolver.md` (Agent definition for auto-update)
-- `04-governance/03-protocols/auto-update.md` (Execution protocol + rollback)
+- `04-governance/02-protocols/auto-update.md` (Execution protocol + rollback)
 
 
 ---
@@ -282,7 +282,7 @@ Error Pattern (e.g., "API_timeout_on_fetch")
 ```
 
 **Files to Create**:
-- `04-governance/02-standards/feedback-four-component-model.md` (Formal spec)
+- `04-governance/03-standards/feedback-four-component-model.md` (Formal spec)
 - Update `07-memory/01-feedback/` naming convention to include component type
 
 
@@ -380,7 +380,7 @@ Gate Implementation:
 ```
 
 **Files to Create**:
-- `04-governance/02-standards/06-quality-gates.md` (Gate specifications)
+- `04-governance/03-standards/06-quality-gates.md` (Gate specifications)
 - `05-actors/03-workers/gate-validator.md` (Agent for automated gate checking)
 
 
@@ -504,7 +504,7 @@ Extended Frontier Learning System:
 
 **Files to Create**:
 - `05-actors/03-workers/domain-specialists.md` (All four specialist agent specs)
-- `04-governance/02-standards/curriculum-by-domain.md` (Detailed curriculum for each)
+- `04-governance/03-standards/curriculum-by-domain.md` (Detailed curriculum for each)
 - `05-actors/04-tasks/CAPABILITY_FRONTIER_BY_DOMAIN.md` (Weekly per-domain tracking)
 
 

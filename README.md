@@ -33,7 +33,7 @@ SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的�
 
 - **核心阶段**: **Epoch Alpha** (自持续数字生命体)
 - **最新进展**: 架构奇点已闭合，In-situ Governor 与 Neural Pulsar 全面激活。
-- **详细状态**: 参见 [`06-context/07-releases/epoch-alpha-whitepaper.md`](./06-context/07-releases/epoch-alpha-whitepaper.md)
+- **详细状态**: 参见 [`06-context/09-releases/epoch-alpha-whitepaper.md`](./06-context/09-releases/epoch-alpha-whitepaper.md)
 
 ---
 

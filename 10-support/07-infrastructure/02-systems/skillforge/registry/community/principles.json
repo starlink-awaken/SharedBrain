@@ -1,0 +1,11 @@
+{
+  "id": "principles",
+  "name": "principles",
+  "version": "1.0.0",
+  "description": "Context Engineering Principles",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/planning-with-files/skills/planning-with-files/references/principles.md",
+    "provides_capability": "external-skill"
+  }
+}

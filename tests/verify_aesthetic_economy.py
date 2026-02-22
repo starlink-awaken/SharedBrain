@@ -6,7 +6,7 @@ from pathlib import Path
 # Add project root and core system paths
 ROOT_DIR = Path("/Volumes/Model/Workspace/SharedBrain")
 sys.path.append(str(ROOT_DIR))
-sys.path.append(str(ROOT_DIR / "04-governance/02-standards"))
+sys.path.append(str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/03-core/Cost"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
 
@@ -21,7 +21,7 @@ def load_mod(name, path):
     return mod
 
 
-ils_mod = load_mod("ils_core", ROOT_DIR / "04-governance/02-standards/ils-core.py")
+ils_mod = load_mod("ils_core", ROOT_DIR / "04-governance/03-standards/ils-core.py")
 ils = ils_mod.get_ils()
 
 

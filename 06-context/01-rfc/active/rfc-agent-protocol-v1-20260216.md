@@ -3,7 +3,7 @@ Type: RFC
 Status: DRAFT
 Version: '1.0'
 Owner: '@Bridge-'
-Authority: 04-governance/03-protocols/RFC.md
+Authority: 04-governance/02-protocols/RFC.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L3
@@ -58,8 +58,8 @@ L0:  02-heaven/02-cognition/worldview.md (三观)
 L1:  01-philosophy/02-dimensions/ (12维框架)
      METAX.md (推演链)
      
-L2:  04-governance/02-standards/soul-interface.md (Agent 12维合约)
-     04-governance/03-protocols/c-hive.md (Hive 通信基础)
+L2:  04-governance/03-standards/soul-interface.md (Agent 12维合约)
+     04-governance/02-protocols/c-hive.md (Hive 通信基础)
 ```
 
 ---

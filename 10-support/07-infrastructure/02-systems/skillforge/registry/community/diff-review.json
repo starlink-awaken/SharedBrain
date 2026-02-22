@@ -1,0 +1,11 @@
+{
+  "id": "diff-review",
+  "name": "diff-review",
+  "version": "1.0.0",
+  "description": "Diff Review Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-plugins-official/plugins/playground/skills/playground/templates/diff-review.md",
+    "provides_capability": "external-skill"
+  }
+}

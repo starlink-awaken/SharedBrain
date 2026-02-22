@@ -1,0 +1,11 @@
+{
+  "id": "model-name-mistakes",
+  "name": "model-name-mistakes",
+  "version": "1.0.0",
+  "description": "Model Name Mistakes",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-known-pitfalls/references/model-name-mistakes.md",
+    "provides_capability": "external-skill"
+  }
+}

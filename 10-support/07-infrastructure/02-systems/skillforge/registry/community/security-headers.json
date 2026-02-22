@@ -1,0 +1,11 @@
+{
+  "id": "security-headers",
+  "name": "security-headers",
+  "version": "1.0.0",
+  "description": "Security Headers",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/secure-code-guardian/references/security-headers.md",
+    "provides_capability": "external-skill"
+  }
+}

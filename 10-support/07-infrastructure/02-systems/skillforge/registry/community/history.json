@@ -1,0 +1,11 @@
+{
+  "id": "history",
+  "name": "HISTORY",
+  "version": "1.0.0",
+  "description": "1.52.0 / 2022-02-21",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/thedotmack/node_modules/type-is/node_modules/mime-types/node_modules/mime-db/HISTORY.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -26,7 +26,7 @@ class SystemHealthManager:
     def __init__(self, context_limit: float = 0.90):
         self.context_limit = context_limit
         self.db_path = "07-memory/02-state/event_log.db"
-        self.archive_dir = "07-memory/06-archive"
+        self.archive_dir = "07-memory/12-archive"
         self.matrix_path = "08-infrastructure/02-systems/matrix/matrix_data.json"
         self.pulse_threshold_seconds = 600  # 10 minutes
         os.makedirs(self.archive_dir, exist_ok=True)

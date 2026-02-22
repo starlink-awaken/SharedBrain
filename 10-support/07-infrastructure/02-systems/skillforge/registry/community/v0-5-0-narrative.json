@@ -1,0 +1,11 @@
+{
+  "id": "v0.5.0-narrative",
+  "name": "v0.5.0-narrative",
+  "version": "1.0.0",
+  "description": "v0.5.0 Workflow Narrative",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/v0.5.0-narrative.md",
+    "provides_capability": "external-skill"
+  }
+}

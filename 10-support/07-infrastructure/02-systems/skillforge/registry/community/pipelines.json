@@ -1,0 +1,11 @@
+{
+  "id": "pipelines",
+  "name": "pipelines",
+  "version": "1.0.0",
+  "description": "Pipeline API Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/transformers/references/pipelines.md",
+    "provides_capability": "external-skill"
+  }
+}

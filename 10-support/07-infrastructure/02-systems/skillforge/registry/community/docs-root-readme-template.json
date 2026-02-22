@@ -1,0 +1,11 @@
+{
+  "id": "docs_root_readme_template",
+  "name": "docs_root_readme_template",
+  "version": "1.0.0",
+  "description": "\ufeff Documentation System",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-111-root-docs-creator/references/templates/docs_root_readme_template.md",
+    "provides_capability": "external-skill"
+  }
+}

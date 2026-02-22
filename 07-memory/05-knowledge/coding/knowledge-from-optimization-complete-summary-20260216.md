@@ -27,7 +27,7 @@ Type: Summary Report
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Claude'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4

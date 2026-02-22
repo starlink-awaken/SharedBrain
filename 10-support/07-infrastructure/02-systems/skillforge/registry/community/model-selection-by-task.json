@@ -1,0 +1,11 @@
+{
+  "id": "model-selection-by-task",
+  "name": "model-selection-by-task",
+  "version": "1.0.0",
+  "description": "Model Selection By Task",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-model-selection/references/model-selection-by-task.md",
+    "provides_capability": "external-skill"
+  }
+}

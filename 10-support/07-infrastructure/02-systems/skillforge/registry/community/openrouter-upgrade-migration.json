@@ -1,0 +1,11 @@
+{
+  "id": "openrouter-upgrade-migration",
+  "name": "openrouter-upgrade-migration",
+  "version": "1.0.0",
+  "description": "openrouter-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/openrouter/openrouter-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

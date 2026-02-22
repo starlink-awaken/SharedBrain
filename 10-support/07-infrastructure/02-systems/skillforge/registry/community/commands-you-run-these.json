@@ -1,0 +1,11 @@
+{
+  "id": "commands-(you-run-these)",
+  "name": "commands-(you-run-these)",
+  "version": "1.0.0",
+  "description": "Commands (You Run These)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/gastown/skills/gastown/references/commands-(you-run-these).md",
+    "provides_capability": "external-skill"
+  }
+}

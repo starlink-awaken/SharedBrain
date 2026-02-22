@@ -1,0 +1,11 @@
+{
+  "id": "intermediate-data-analyst",
+  "name": "intermediate-data-analyst",
+  "version": "1.0.0",
+  "description": "Example 2: Data Analyst with Few-Shot Learning (Intermediate)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/generated-prompts/intermediate-data-analyst.md",
+    "provides_capability": "external-skill"
+  }
+}

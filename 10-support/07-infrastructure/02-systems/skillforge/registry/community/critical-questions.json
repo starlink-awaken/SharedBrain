@@ -1,0 +1,11 @@
+{
+  "id": "critical_questions",
+  "name": "critical_questions",
+  "version": "1.0.0",
+  "description": "Technical Questions for Project Documentation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-110-project-docs-coordinator/references/guides/critical_questions.md",
+    "provides_capability": "external-skill"
+  }
+}

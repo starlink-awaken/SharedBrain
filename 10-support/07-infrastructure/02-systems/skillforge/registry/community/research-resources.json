@@ -1,0 +1,11 @@
+{
+  "id": "research-resources",
+  "name": "research-resources",
+  "version": "1.0.0",
+  "description": "Research Resources",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/.specs/research/research-resources.md",
+    "provides_capability": "external-skill"
+  }
+}

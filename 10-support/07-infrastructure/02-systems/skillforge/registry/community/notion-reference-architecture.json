@@ -1,0 +1,11 @@
+{
+  "id": "notion-reference-architecture",
+  "name": "notion-reference-architecture",
+  "version": "1.0.0",
+  "description": "notion-reference-architecture",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/notion/notion-reference-architecture.md",
+    "provides_capability": "external-skill"
+  }
+}

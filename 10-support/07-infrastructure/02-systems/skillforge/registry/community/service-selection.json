@@ -1,0 +1,11 @@
+{
+  "id": "service_selection",
+  "name": "service_selection",
+  "version": "1.0.0",
+  "description": "AWS Service Selection Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/aws-solution-architect/references/service_selection.md",
+    "provides_capability": "external-skill"
+  }
+}

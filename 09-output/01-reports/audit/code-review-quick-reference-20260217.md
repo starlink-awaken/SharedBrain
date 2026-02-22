@@ -197,7 +197,7 @@ size: 705 行
 ### sharedbrain-interface.py
 
 ```
-位置: 10-support/02-bridge/sharedbrain-interface.py
+位置: 10-support/03-bridge/sharedbrain-interface.py
 size: ~100 行
 主要问题:
   - 第 8-50 行: 三层导入重试

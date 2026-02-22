@@ -53,7 +53,7 @@ Session completion summary ≝ { ... }
 ### ✅ Task 5: Create Archival System for M1→M4 Consolidation
 - **Status**: COMPLETED
 - **Component**: `ArchivalSystem` class
-- **Result**: 13 files archived to `07-memory/06-archive/2026/02/18/`
+- **Result**: 13 files archived to `07-memory/12-archive/2026/02/18/`
 - **Constraint**: ✅ NO M1 FILES DELETED (full audit trail preserved)
 - **Records**: Consolidation metadata appended to each archive
 
@@ -84,7 +84,7 @@ Session completion summary ≝ { ... }
 | Documentation | `08-infrastructure/02-systems/evolution/DREAMING_MODE_GUIDE.md` | ✅ | Complete |
 | Verification Report | `./VERIFICATION_REPORT.md` | ✅ | Comprehensive |
 | M2 Knowledge Shards | `07-memory/05-knowledge/{category}/` | ✅ | 13 shards |
-| M4 Archive Records | `07-memory/06-archive/2026/02/18/` | ✅ | 13 archived |
+| M4 Archive Records | `07-memory/12-archive/2026/02/18/` | ✅ | 13 archived |
 
 ---
 

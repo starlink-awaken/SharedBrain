@@ -1,0 +1,11 @@
+{
+  "id": "breaking_changes_patterns",
+  "name": "breaking_changes_patterns",
+  "version": "1.0.0",
+  "description": "Breaking Changes Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-710-dependency-upgrader/references/breaking_changes_patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

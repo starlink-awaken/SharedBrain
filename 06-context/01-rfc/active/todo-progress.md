@@ -47,7 +47,7 @@ RFC: RFC-20260217-TDG
 
 ### 1. post-change-trigger.py:127
 ```
-文件: 06-context/03-automation/post-change-trigger.py
+文件: 06-context/07-automation/post-change-trigger.py
 内容: # TODO: Implement allocator
 状态: 待实现
 优先级: P1

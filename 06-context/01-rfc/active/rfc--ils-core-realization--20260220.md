@@ -3,7 +3,7 @@ Type: RFC
 Status: DRAFT
 Version: 1.0
 Owner: '@Worker-GeminiCLI'
-Authority: 04-governance/03-protocols/rfc-protocol.md
+Authority: 04-governance/02-protocols/rfc-protocol.md
 Created: '2026-02-20'
 Updated: '2026-02-20'
 Layer: L3
@@ -32,7 +32,7 @@ ILS_Realization ⊢ {S1, S2, S3, S4, S5}
 
 ### 1.1 问题陈述
 
-当前 `04-governance/02-standards/ils-core.py` 虽然建立了三柱（LAW, SHIELD, WITNESS）的类结构和插件接口，但核心拦截逻辑（S1-S5）全部为 `return True` 的 Stub 实现。这导致系统处于“法治真空中”，虽然 ProxyTrap 已激活，但任何操作都能轻易通过校验。
+当前 `04-governance/03-standards/ils-core.py` 虽然建立了三柱（LAW, SHIELD, WITNESS）的类结构和插件接口，但核心拦截逻辑（S1-S5）全部为 `return True` 的 Stub 实现。这导致系统处于“法治真空中”，虽然 ProxyTrap 已激活，但任何操作都能轻易通过校验。
 
 ### 1.2 目标
 
@@ -77,7 +77,7 @@ SharedBrain 已经完成了 Phase 1 Week 1 的架构布局，但在向 Epoch Bet
 - **性能**：使用 LRU 缓存，查询开销 < 5ms。
 
 #### S5: 先例比对 (Precedent)
-- **逻辑**：查询 `07-memory/04-learnings`。
+- **逻辑**：查询 `07-memory/06-learnings`。
 - **警告**：返回 `(Result, WarningMessage)`。
 
 ---

@@ -3,7 +3,7 @@ Type: Technical Specification
 Status: WIP
 Version: '1.0'
 Owner: '@Keeper-'
-Authority: 02-heaven/06-mnemosyne/, 09-output/02-archives/
+Authority: 02-heaven/06-mnemosyne/, 09-output/02-archive/
 Created: 2026-02-17
 Updated: '2026-02-17'
 Layer: L3
@@ -57,14 +57,14 @@ M1 (Short-term Memory)
 ├─ Session transcripts
 ├─ In-progress analysis
 └─ TTL: Days → Weeks
-   → Stored: 07-memory/03-dialectic/
+   → Stored: 07-memory/08-dialectic/
 
 M2 (Long-term Memory)
 ├─ Learnings extracted from M1 (refined insights)
 ├─ Structured knowledge base (ontology, patterns)
 ├─ Worker experience records
 └─ TTL: Permanent (unless explicitly archived)
-   → Stored: 07-memory/04-learnings/, 07-memory/05-knowledge/
+   → Stored: 07-memory/06-learnings/, 07-memory/05-knowledge/
 
 M3 (???)
 └─ UNDEFINED ❌
@@ -74,7 +74,7 @@ M4 (Archive / Cold Storage)
 ├─ Versioned backups
 ├─ Cold-frozen memory (read-only)
 └─ TTL: Permanent + retention policy
-   → Stored: 07-memory/06-archive/, 09-output/02-archives/
+   → Stored: 07-memory/12-archive/, 09-output/02-archive/
 ```
 
 ### 2.2 The M3 Gap
@@ -106,7 +106,7 @@ Question: What is M3?
 
 ```
 Before Phase 1:
-09-output/02-archives/
+09-output/02-archive/
 ├── backup-2025-q1.tar.gz
 ├── backup-2025-q2.tar.gz
 ├── system-snapshot-epoch-alpha.tar.gz
@@ -115,7 +115,7 @@ Before Phase 1:
 Phase 1 Cleanup Mistake:
 - Script identifies old backup dir structure
 - Executes aggressive: rm -rf 09-output/old-archives/
-- ❌ Accidentally deletes 09-output/02-archives/ (typo or pattern match)
+- ❌ Accidentally deletes 09-output/02-archive/ (typo or pattern match)
 ```
 
 Impact: 🔴 **CRITICAL** — Historical backups lost, no recovery possible
@@ -128,8 +128,8 @@ Impact: 🔴 **CRITICAL** — Historical backups lost, no recovery possible
 #!/bin/bash
 # Pre-migration archival validation script
 
-# 1. Audit all archives in 09-output/02-archives/
-find 09-output/02-archives -type f > /tmp/archive_manifest.txt
+# 1. Audit all archives in 09-output/02-archive/
+find 09-output/02-archive -type f > /tmp/archive_manifest.txt
 
 # 2. Create checksums for each archive
 for file in $(cat /tmp/archive_manifest.txt); do
@@ -137,7 +137,7 @@ for file in $(cat /tmp/archive_manifest.txt); do
 done
 
 # 3. Identify oldest backup (test restoration)
-oldest_backup=$(ls -t 09-output/02-archives/*.tar.gz | tail -1)
+oldest_backup=$(ls -t 09-output/02-archive/*.tar.gz | tail -1)
 echo "Oldest backup: $oldest_backup"
 
 # 4. Attempt test restoration (don't extract, just validate tar)
@@ -164,9 +164,9 @@ Deliverable: Checksummed manifest stored in git (immutable)
 
 phase_1_protection:
   protected_paths:
-    - "09-output/02-archives/**"  # Do NOT delete
-    - "07-memory/06-archive/**"   # Do NOT delete
-    - "09-output/02-archives/*.tar.gz"  # Extra protection for backups
+    - "09-output/02-archive/**"  # Do NOT delete
+    - "07-memory/12-archive/**"   # Do NOT delete
+    - "09-output/02-archive/*.tar.gz"  # Extra protection for backups
   
   cleanup_scope:
     allowed_deletions:
@@ -183,7 +183,7 @@ phase_1_protection:
   
   phase_1_validation:
     - name: "Verify no archive deletion"
-      check: "find 09-output/02-archives -type f | wc -l"
+      check: "find 09-output/02-archive -type f | wc -l"
       before: 50  # Assume ~50 archive files
       after: 50   # Must be unchanged
       action: "FAIL if not equal"
@@ -197,7 +197,7 @@ Scenario: Backup files contain embedded path references that become outdated.
 
 ```
 Example: system-snapshot-epoch-alpha.tar.gz
-├── manifest.json (contains old paths like "07-memory/04-learnings/...")
+├── manifest.json (contains old paths like "07-memory/06-learnings/...")
 ├── config/system.yaml (references "10-support/03-templates/...")
 └── data/...
 
@@ -218,7 +218,7 @@ After migration:
 #!/bin/bash
 # Detect embedded paths in backup files
 
-for backup in 09-output/02-archives/*.tar.gz; do
+for backup in 09-output/02-archive/*.tar.gz; do
     echo "Auditing: $backup"
     
     # Extract paths referenced inside backup
@@ -229,7 +229,7 @@ for backup in 09-output/02-archives/*.tar.gz; do
         head -5 /tmp/backup_paths.txt
         
         # Check if any old paths will be invalidated
-        grep "07-memory/04-learnings\|10-support/03-templates" /tmp/backup_paths.txt
+        grep "07-memory/06-learnings\|10-support/03-templates" /tmp/backup_paths.txt
         if [ $? -eq 0 ]; then
             echo "⚠️  WARNING: This backup contains paths that WILL CHANGE"
             echo "   Backup will need post-migration verification!"
@@ -248,19 +248,19 @@ Scenario: After path_self_heal.py updates references in git-tracked files, git h
 Example: 06-context/project-001.md
 
 Before migration (git history):
-  commit abc123: "Add reference to 07-memory/04-learnings/session.md"
-  reference: "See [session log](07-memory/04-learnings/session.md)"
+  commit abc123: "Add reference to 07-memory/06-learnings/session.md"
+  reference: "See [session log](07-memory/06-learnings/session.md)"
 
 After migration (with path_self_heal.py):
-  HEAD: file references "07-memory/04-learnings/session.md"
-  git history: "See [session log](07-memory/04-learnings/session.md)"  ← old path!
+  HEAD: file references "07-memory/06-learnings/session.md"
+  git history: "See [session log](07-memory/06-learnings/session.md)"  ← old path!
 
 Checking history:
-  git log -- 07-memory/04-learnings/session.md
+  git log -- 07-memory/06-learnings/session.md
   → Shows history, but file no longer exists at that path
   
   git blame 06-context/project-001.md
-  → Shows: "abc123: See [session log](07-memory/04-learnings/session.md)"
+  → Shows: "abc123: See [session log](07-memory/06-learnings/session.md)"
   → But clicking the link is now broken!
 ```
 
@@ -326,7 +326,7 @@ memory_system:
         - "Session transcripts of agent conversations"
         - "In-progress analysis & hypothesis testing"
         - "Debugging traces"
-      storage: "07-memory/03-dialectic/"
+      storage: "07-memory/08-dialectic/"
       persistence: "Temporary (can be archived after extraction)"
       backup_strategy: "Automatic archival to M4 after TTL expires"
       lifecycle: "M1 → Extract learnings → M2"
@@ -348,7 +348,7 @@ memory_system:
             - "Reference: Worker capabilities, system limits"
             - "Catalog: Available templates, patterns, best practices"
       
-      storage: "07-memory/04-learnings/ (insights), 07-memory/05-knowledge/ (facts)"
+      storage: "07-memory/06-learnings/ (insights), 07-memory/05-knowledge/ (facts)"
       persistence: "Permanent (versioned)"
       backup_strategy: "Continuous replication + versioning"
       lifecycle: "M2 is the \"living knowledge base\""
@@ -376,7 +376,7 @@ memory_system:
         - "Epoch transitions (recordings of major state changes)"
         - "Frozen M1/M2 versions (read-only)"
         - "Incident records with full context"
-      storage: "07-memory/06-archive/, 09-output/02-archives/"
+      storage: "07-memory/12-archive/, 09-output/02-archive/"
       persistence: "Permanent + checksummed"
       backup_strategy: "Immutable (write-once, read-many; replicated)"
       lifecycle: "M1/M2 entries marked for archival → cold-stored in M4"
@@ -409,13 +409,13 @@ storage_allocation:
     examples: "pulse.json, active_workers.yaml, dashboard.json"
   
   M1_short_term:
-    location: "07-memory/03-dialectic/"
+    location: "07-memory/08-dialectic/"
     capacity: "10-20 GB"
     retention: "90 days (auto-archive to M4 after)"
     examples: "session-logs/, reasoning-traces/, hypothesis-tests/"
   
   M2a_learnings:
-    location: "07-memory/04-learnings/"
+    location: "07-memory/06-learnings/"
     capacity: "5-10 GB"
     retention: "Permanent (versioned)"
     examples: "patterns/, lessons/, heuristics/"
@@ -433,7 +433,7 @@ storage_allocation:
     examples: "summaries/, forecasts/, recommendations/"
   
   M4_archive:
-    location: "07-memory/07-archive/, 09-output/02-archives/"
+    location: "07-memory/07-archive/, 09-output/02-archive/"
     capacity: "50-100 GB"
     retention: "Permanent + incremental backups"
     examples: "snapshots-by-epoch/, incident-records/, frozen-states/"
@@ -491,13 +491,13 @@ class SynthesisEngine:
 ```
 PRE-RFC-013-PHASE-1 ARCHIVAL VALIDATION
 
-[ ] 1. Audit all archives in 09-output/02-archives/
-      - Command: find 09-output/02-archives -type f | wc -l
+[ ] 1. Audit all archives in 09-output/02-archive/
+      - Command: find 09-output/02-archive -type f | wc -l
       - Record count: ________
       - Oldest backup: ________
 
 [ ] 2. Create checksummed manifest
-      - Command: sha256sum 09-output/02-archives/* > archive_checksums.sha256
+      - Command: sha256sum 09-output/02-archive/* > archive_checksums.sha256
       - Commit to git: git add archive_checksums.sha256; git commit -m "..."
 
 [ ] 3. Validate oldest backup integrity
@@ -505,7 +505,7 @@ PRE-RFC-013-PHASE-1 ARCHIVAL VALIDATION
       - Status: [ ] PASSED [ ] FAILED (if failed, STOP and restore backup)
 
 [ ] 4. Audit embedded paths in backups
-      - Command: for f in $(find 09-output/02-archives -name "*.tar.gz"); do tar -tzf $f | grep "07-memory\|10-support"; done
+      - Command: for f in $(find 09-output/02-archive -name "*.tar.gz"); do tar -tzf $f | grep "07-memory\|10-support"; done
       - Found paths: ________ (list any that will change)
       - Action: Mark affected backups for post-migration testing
 
@@ -541,7 +541,7 @@ POST-RFC-013-PHASE-2 ARCHIVAL VALIDATION
 
 [ ] 10. Verify post-migration path consistency
        - Check: Do restored files reference correct new paths?
-       - Example: Check if 07-memory/04-learnings paths are ONLY in git history
+       - Example: Check if 07-memory/06-learnings paths are ONLY in git history
        - Action: Document any path inconsistencies
 
 [ ] 11. Sign off on archival integrity
@@ -562,7 +562,7 @@ post_migration_archival_checks:
   check_1_path_consistency:
     goal: "Ensure old paths no longer exist in active code"
     commands:
-      - "grep -r '07-memory/04-learnings' 04-governance 05-actors 06-context"
+      - "grep -r '07-memory/06-learnings' 04-governance 05-actors 06-context"
       - "grep -r '10-support/03-templates' 04-governance 05-actors 06-context"
     expected_result: "No matches in active code (only in git history)"
     action_if_failed: "ALERT: path_self_heal.py missed some references"
@@ -572,8 +572,8 @@ post_migration_archival_checks:
     steps:
       - "Extract oldest backup to /tmp/test/"
       - "Check extracted files: are paths now invalid?"
-      - "Example: Backup contains '07-memory/04-learnings/session.md' (old path)"
-      - "New location is: '07-memory/04-learnings/session.md'"
+      - "Example: Backup contains '07-memory/06-learnings/session.md' (old path)"
+      - "New location is: '07-memory/06-learnings/session.md'"
       - "Decision: Backups restore to old paths (acceptable artifact)"
     expected_result: "Restoration succeeds; document path differences"
     action_if_failed: "ALERT: Backup restoration broken"
@@ -592,7 +592,7 @@ post_migration_archival_checks:
     queries:
       - "git log -- 06-context/project-001.md (should show migration commit)"
       - "git blame 06-context/project-001.md (should show old paths in history)"
-      - "git log -- 07-memory/04-learnings/session.md (should show 'file moved' message)"
+      - "git log -- 07-memory/06-learnings/session.md (should show 'file moved' message)"
     expected_result: "All git operations work; history shows artifacts of migration"
     action_if_failed: "ALERT: Git history corrupted"
 ```

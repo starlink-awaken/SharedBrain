@@ -1,0 +1,11 @@
+{
+  "id": "redis-caching",
+  "name": "redis-caching",
+  "version": "1.0.0",
+  "description": "Redis Caching",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-caching-strategy/references/redis-caching.md",
+    "provides_capability": "external-skill"
+  }
+}

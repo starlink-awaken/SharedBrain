@@ -1,0 +1,11 @@
+{
+  "id": "bootstrap_skill",
+  "name": "BOOTSTRAP_SKILL",
+  "version": "1.0.0",
+  "description": "Bootstrap Skill - Self-Hosting (v2.7.0)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/features/BOOTSTRAP_SKILL.md",
+    "provides_capability": "external-skill"
+  }
+}

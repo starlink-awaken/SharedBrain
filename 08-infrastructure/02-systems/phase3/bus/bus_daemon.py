@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 # Add project paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_DIR / "04-governance/02-standards"))
+sys.path.insert(0, str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/phase3"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 

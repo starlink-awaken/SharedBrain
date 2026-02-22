@@ -1,0 +1,11 @@
+{
+  "id": "async-concurrency",
+  "name": "async-concurrency",
+  "version": "1.0.0",
+  "description": "Async/Await Concurrency",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/swift-expert/references/async-concurrency.md",
+    "provides_capability": "external-skill"
+  }
+}

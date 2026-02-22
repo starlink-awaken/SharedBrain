@@ -51,7 +51,7 @@ Old Path                           New Path
 ──────────────────────────────────────────────────────────
 04-governance/templates → 08-infrastructure/03-core/templates
 10-support/03-templates → 08-infrastructure/04-assets/...
-07-memory/04-learnings → 07-memory/04-learnings
+07-memory/06-learnings → 07-memory/06-learnings
 ...and 900+ more
 ```
 
@@ -202,8 +202,8 @@ migration_map:
       applies_to: ["*.md", "*.yaml", "*.json"]
       description: "Templates relocated to assets"
     
-    - old: "07-memory/04-learnings"
-      new: "07-memory/04-learnings"
+    - old: "07-memory/06-learnings"
+      new: "07-memory/06-learnings"
       applies_to: ["*.md", "*.py"]
       description: "Learnings renumbered"
     
@@ -231,7 +231,7 @@ file_rules:
   "*.md":
     patterns:
       - type: "path_in_text"
-        regex: '\[\s*(?P<path>07-memory/04-learnings/[^\]]+)\s*\]'
+        regex: '\[\s*(?P<path>07-memory/06-learnings/[^\]]+)\s*\]'
         replacement_template: "[{new_path}]"
       
       - type: "markdown_link"
@@ -344,7 +344,7 @@ validation_report:
       
       - file: "06-context/projects/plan.md"
         line: 350
-        new_path: "07-memory/04-learnings/session-log.md"
+        new_path: "07-memory/06-learnings/session-log.md"
         reason: "File not found (may have been archived)"
         action: "ALERT: Check if file should be restored"
   
@@ -355,8 +355,8 @@ validation_report:
     
     dangling_references:
       - file: "05-actors/workers/worker-x.md"
-        old_ref: "links to 07-memory/04-learnings/worker-journal.md"
-        new_ref: "links to 07-memory/04-learnings/worker-journal.md"
+        old_ref: "links to 07-memory/06-learnings/worker-journal.md"
+        new_ref: "links to 07-memory/06-learnings/worker-journal.md"
         target_status: "NOT FOUND at new location"
         action: "ALERT: File may need manual migration"
   

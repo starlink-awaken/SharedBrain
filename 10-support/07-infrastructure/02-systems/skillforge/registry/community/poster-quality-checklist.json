@@ -1,0 +1,11 @@
+{
+  "id": "poster_quality_checklist",
+  "name": "poster_quality_checklist",
+  "version": "1.0.0",
+  "description": "Research Poster Quality Checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pptx-posters/assets/poster_quality_checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

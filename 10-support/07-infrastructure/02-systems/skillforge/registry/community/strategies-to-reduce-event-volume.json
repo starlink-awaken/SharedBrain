@@ -1,0 +1,11 @@
+{
+  "id": "strategies-to-reduce-event-volume",
+  "name": "strategies-to-reduce-event-volume",
+  "version": "1.0.0",
+  "description": "Strategies To Reduce Event Volume",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-rate-limits/references/strategies-to-reduce-event-volume.md",
+    "provides_capability": "external-skill"
+  }
+}

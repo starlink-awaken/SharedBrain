@@ -1,0 +1,11 @@
+{
+  "id": "view-queue",
+  "name": "view-queue",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/claude-reflect/commands/view-queue.md",
+    "provides_capability": "external-skill"
+  }
+}

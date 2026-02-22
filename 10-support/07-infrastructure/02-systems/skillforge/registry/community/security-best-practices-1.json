@@ -1,0 +1,11 @@
+{
+  "id": "security_best_practices",
+  "name": "security_best_practices",
+  "version": "1.0.0",
+  "description": "Kubernetes Security Best Practices",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/devops/kubernetes-deployment-creator/skills/creating-kubernetes-deployments/references/security_best_practices.md",
+    "provides_capability": "external-skill"
+  }
+}

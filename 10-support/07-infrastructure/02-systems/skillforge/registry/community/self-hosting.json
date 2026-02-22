@@ -1,0 +1,11 @@
+{
+  "id": "self-hosting",
+  "name": "SELF-HOSTING",
+  "version": "1.0.0",
+  "description": "Self-Hosting Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/awesome-chatgpt-prompts/SELF-HOSTING.md",
+    "provides_capability": "external-skill"
+  }
+}

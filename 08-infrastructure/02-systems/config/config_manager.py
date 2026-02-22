@@ -33,7 +33,7 @@ Configuration Priority (从高到低):
     2. YAML 配置文件
     3. 方法参数中的默认值
 
-Authority: 04-governance/02-standards/configuration-management.md
+Authority: 04-governance/03-standards/configuration-management.md
 Documentation: CONFIGURATION.md
 """
 
@@ -462,7 +462,7 @@ class ConfigManager:
                 'timeout': 60,
                 'paths': {
                     'event_db': '07-memory/02-state/event_log.db',
-                    'matrix_data': '06-context/02-projects/matrix.json'
+                    'matrix_data': '06-context/03-projects/matrix.json'
                 }
             }
             

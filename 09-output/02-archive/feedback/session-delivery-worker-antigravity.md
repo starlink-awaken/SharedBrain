@@ -38,7 +38,7 @@ This session focused on Phase 3.1 Infrastructure hardening and integration. Key 
 - **Mock Generator**: Added mock logic to generate valid YAML playbooks for common tasks (linting, testing).
 
 ### Legacy Path Cleanup (LP-1)
-- **Migration**: Scanned and migrated 900+ references of `Standards/` and `Protocols/` to new paths (`04-governance/02-standards/`, `04-governance/03-protocols/`) in active files.
+- **Migration**: Scanned and migrated 900+ references of `Standards/` and `Protocols/` to new paths (`04-governance/03-standards/`, `04-governance/02-protocols/`) in active files.
 - **Scope**: Covered `05-actors/`, `08-infrastructure/` (active configs), and `global-todo.md`.
 
 ## 3. System State

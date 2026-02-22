@@ -199,7 +199,7 @@ Related: RFC-20260220-OPS-001
 └─ Healthy segment extracted
 
 [2026-02-20 14:30:18 UTC] 🌱 PERFORMING GRAFT
-├─ Backup current thread → 07-memory/05-audit/graft_backup_b4e8c7a3.json
+├─ Backup current thread → 07-memory/09-audit/graft_backup_b4e8c7a3.json
 ├─ Transplanting segment...
 │   ├─ Replacing L2-Governance: ✓
 │   ├─ Replacing L3-Actors: ✓
@@ -827,7 +827,7 @@ class AuraMonitor:
 ### 5.1 Database Migration Script
 
 ```python
-# 10-support/02-bridge/migrate_to_biological_ops.py
+# 10-support/03-bridge/migrate_to_biological_ops.py
 
 import sqlite3
 import json

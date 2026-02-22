@@ -74,7 +74,7 @@ Doc ≝ {Intent, Structure, Constraints}
 Agent 收到任务："为 SharedBrain 添加一个新的治理标准"
 → 读 SOUL.md (25KB, ~450行)
 → 读 AGENTS.md (8KB)
-→ 猜测应该看 04-governance/02-standards/
+→ 猜测应该看 04-governance/03-standards/
 → 逐个翻看文件
 → 5 分钟后才开始实际工作
 ```
@@ -343,8 +343,8 @@ profiles:
     description: "创建/修改治理标准"
     trigger: "标准, standard, 规范"
     must_read:
-      - 04-governance/02-standards/document-standard.md
-      - 04-governance/02-standards/soul-interface.md
+      - 04-governance/03-standards/document-standard.md
+      - 04-governance/03-standards/soul-interface.md
     should_read:
       - 02-heaven/05-fabrication/architecture.md
     context:
@@ -355,10 +355,10 @@ profiles:
     description: "创建/修改协议"
     trigger: "协议, protocol, 流程"
     must_read:
-      - 04-governance/03-protocols/c-hive.md
-      - 04-governance/02-standards/document-standard.md
+      - 04-governance/02-protocols/c-hive.md
+      - 04-governance/03-standards/document-standard.md
     should_read:
-      - 04-governance/03-protocols/rfc.md
+      - 04-governance/02-protocols/rfc.md
     layer_focus: "L2"
 
   submit_rfc:
@@ -366,7 +366,7 @@ profiles:
     trigger: "RFC, 提案, proposal"
     must_read:
       - 06-context/01-rfc/templates/rfc-template.md
-      - 04-governance/03-protocols/rfc.md
+      - 04-governance/02-protocols/rfc.md
     should_read:
       - 06-context/01-rfc/active/README.md
     layer_focus: "L3"
@@ -376,7 +376,7 @@ profiles:
     description: "创建新角色/Worker"
     trigger: "角色, Worker, 新建角色"
     must_read:
-      - 04-governance/02-standards/soul-interface.md
+      - 04-governance/03-standards/soul-interface.md
       - 02-heaven/04-dynamics/gene-pool.md
     should_read:
       - 02-heaven/04-dynamics/incubator.md
@@ -525,7 +525,7 @@ python synapse.py query --file "SOUL.md" [--depth 2]
 
 ## 5. 运营保障 (GovernanceOps)
 
-> 依据 `04-governance/02-standards/governance-ops.md` §1。
+> 依据 `04-governance/03-standards/governance-ops.md` §1。
 
 | # | 维度 | 声明 |
 | :--- | :--- | :--- |

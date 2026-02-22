@@ -1,0 +1,11 @@
+{
+  "id": "audit-tools",
+  "name": "audit-tools",
+  "version": "1.0.0",
+  "description": "Audit Tools",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-compliance-audit/references/audit-tools.md",
+    "provides_capability": "external-skill"
+  }
+}

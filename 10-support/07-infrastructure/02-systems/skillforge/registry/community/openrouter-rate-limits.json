@@ -1,0 +1,11 @@
+{
+  "id": "openrouter-rate-limits",
+  "name": "openrouter-rate-limits",
+  "version": "1.0.0",
+  "description": "openrouter-rate-limits",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/openrouter/openrouter-rate-limits.md",
+    "provides_capability": "external-skill"
+  }
+}

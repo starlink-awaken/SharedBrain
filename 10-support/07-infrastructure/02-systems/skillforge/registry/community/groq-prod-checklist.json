@@ -1,0 +1,11 @@
+{
+  "id": "groq-prod-checklist",
+  "name": "groq-prod-checklist",
+  "version": "1.0.0",
+  "description": "groq-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/groq/groq-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

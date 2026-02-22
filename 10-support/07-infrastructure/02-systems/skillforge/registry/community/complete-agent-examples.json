@@ -1,0 +1,11 @@
+{
+  "id": "complete-agent-examples",
+  "name": "complete-agent-examples",
+  "version": "1.0.0",
+  "description": "Complete Agent Examples",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/agent-development/examples/complete-agent-examples.md",
+    "provides_capability": "external-skill"
+  }
+}

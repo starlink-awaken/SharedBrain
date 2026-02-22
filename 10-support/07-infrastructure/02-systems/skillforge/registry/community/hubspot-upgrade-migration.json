@@ -1,0 +1,11 @@
+{
+  "id": "hubspot-upgrade-migration",
+  "name": "hubspot-upgrade-migration",
+  "version": "1.0.0",
+  "description": "hubspot-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/hubspot/hubspot-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

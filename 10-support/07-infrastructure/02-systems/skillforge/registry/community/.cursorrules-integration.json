@@ -1,0 +1,11 @@
+{
+  "id": ".cursorrules-integration",
+  "name": ".cursorrules-integration",
+  "version": "1.0.0",
+  "description": ".Cursorrules Integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-custom-prompts/references/.cursorrules-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

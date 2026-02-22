@@ -1,0 +1,11 @@
+{
+  "id": "setup-development-environment",
+  "name": "setup-development-environment",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/commands/setup/setup-development-environment.md",
+    "provides_capability": "external-skill"
+  }
+}

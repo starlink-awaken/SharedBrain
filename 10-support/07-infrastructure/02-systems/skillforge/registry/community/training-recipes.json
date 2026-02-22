@@ -1,0 +1,11 @@
+{
+  "id": "training-recipes",
+  "name": "training-recipes",
+  "version": "1.0.0",
+  "description": "Training Recipes",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/distributed-training-megatron-core/references/training-recipes.md",
+    "provides_capability": "external-skill"
+  }
+}

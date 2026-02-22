@@ -1,0 +1,11 @@
+{
+  "id": "security-pitfalls",
+  "name": "security-pitfalls",
+  "version": "1.0.0",
+  "description": "Security Pitfalls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-known-pitfalls/references/security-pitfalls.md",
+    "provides_capability": "external-skill"
+  }
+}

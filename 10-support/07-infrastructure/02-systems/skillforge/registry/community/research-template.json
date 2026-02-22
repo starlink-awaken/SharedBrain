@@ -1,0 +1,11 @@
+{
+  "id": "research_template",
+  "name": "research_template",
+  "version": "1.0.0",
+  "description": "RSH-{{NUMBER}}: {{QUESTION}}",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/shared/templates/research_template.md",
+    "provides_capability": "external-skill"
+  }
+}

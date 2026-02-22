@@ -1,0 +1,11 @@
+{
+  "id": "models-multimodal",
+  "name": "models-multimodal",
+  "version": "1.0.0",
+  "description": "Multimodal and Multi-omics Integration Models",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/scvi-tools/references/models-multimodal.md",
+    "provides_capability": "external-skill"
+  }
+}

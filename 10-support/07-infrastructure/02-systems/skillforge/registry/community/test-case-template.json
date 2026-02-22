@@ -1,0 +1,11 @@
+{
+  "id": "test-case-template",
+  "name": "TEST-CASE-TEMPLATE",
+  "version": "1.0.0",
+  "description": "Test Case Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/qa-expert/assets/templates/TEST-CASE-TEMPLATE.md",
+    "provides_capability": "external-skill"
+  }
+}

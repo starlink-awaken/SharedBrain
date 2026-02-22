@@ -6,7 +6,7 @@ Automatically updates the Capability Master based on historical performance in e
 Logic:
 1. Scan event_log.db for recent outcomes (Last 7 days).
 2. Calculate success rate per capability domain using domain-specific success criteria.
-3. Update 06-context/04-capability-map/CAPABILITY_MASTER.md.
+3. Update 06-context/05-capability-map/CAPABILITY_MASTER.md.
 """
 
 import sqlite3
@@ -21,7 +21,7 @@ from typing import Dict, List, Set
 # Paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 DB_PATH = ROOT_DIR / "07-memory/02-state/event_log.db"
-MASTER_PATH = ROOT_DIR / "06-context/04-capability-map/CAPABILITY_MASTER.md"
+MASTER_PATH = ROOT_DIR / "06-context/05-capability-map/CAPABILITY_MASTER.md"
 
 # Mapping: Capability ID -> Configuration
 CAP_CONFIG = {

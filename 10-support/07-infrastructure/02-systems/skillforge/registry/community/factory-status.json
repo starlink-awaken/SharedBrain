@@ -1,0 +1,11 @@
+{
+  "id": "factory-status",
+  "name": "factory-status",
+  "version": "1.0.0",
+  "description": "/factory-status - Check Factory Build Progress",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/.claude/commands/factory-status.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "builtin_functions",
+  "name": "BUILTIN_FUNCTIONS",
+  "version": "1.0.0",
+  "description": "Built-in Functions - JavaScript Code Node",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-code-javascript/BUILTIN_FUNCTIONS.md",
+    "provides_capability": "external-skill"
+  }
+}

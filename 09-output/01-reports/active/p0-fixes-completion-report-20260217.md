@@ -243,7 +243,7 @@ EventLogManager = ModuleLoaders.load_event_log()
   - `SystemLoader` class with caching
   - `ModuleLoaders` convenience layer
   - Fallback stub classes for health and interrupt managers
-- **UPDATED**: `10-support/02-bridge/sharedbrain-interface.py`
+- **UPDATED**: `10-support/03-bridge/sharedbrain-interface.py`
   - Before: 56 lines with 3 nested try-except blocks
   - After: 45 lines using unified SystemLoader
   - Reduction: 11 lines (20%), 60% fewer exception handlers

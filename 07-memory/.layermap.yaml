@@ -8,7 +8,7 @@ semantic_index:
   child_dirs:
     - "01-feedback"
     - "02-state"
-    - "03-sqlite"
-    - "04-learnings"
+    - "04-sqlite"
+    - "06-learnings"
     - "05-knowledge"
-    - "05-audit"
+    - "09-audit"

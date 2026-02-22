@@ -1,0 +1,11 @@
+{
+  "id": "dx-optimizer",
+  "name": "dx-optimizer",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/agents/development-tools/dx-optimizer.md",
+    "provides_capability": "external-skill"
+  }
+}

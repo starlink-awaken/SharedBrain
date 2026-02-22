@@ -1,0 +1,11 @@
+{
+  "id": "what-is-neon",
+  "name": "what-is-neon",
+  "version": "1.0.0",
+  "description": "What is Neon",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/database/using-neon/references/what-is-neon.md",
+    "provides_capability": "external-skill"
+  }
+}

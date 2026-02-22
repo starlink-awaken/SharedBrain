@@ -1,0 +1,11 @@
+{
+  "id": "gorouter-navigation",
+  "name": "gorouter-navigation",
+  "version": "1.0.0",
+  "description": "GoRouter Navigation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/flutter-expert/references/gorouter-navigation.md",
+    "provides_capability": "external-skill"
+  }
+}

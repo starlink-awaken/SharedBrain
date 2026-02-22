@@ -1,0 +1,11 @@
+{
+  "id": "data_generation",
+  "name": "data_generation",
+  "version": "1.0.0",
+  "description": "Data Generation Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-723-mockdata-migrator/references/data_generation.md",
+    "provides_capability": "external-skill"
+  }
+}

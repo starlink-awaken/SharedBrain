@@ -1,0 +1,11 @@
+{
+  "id": "channel_analysis",
+  "name": "channel_analysis",
+  "version": "1.0.0",
+  "description": "Traffic Channel Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-201-opportunity-discoverer/references/channel_analysis.md",
+    "provides_capability": "external-skill"
+  }
+}

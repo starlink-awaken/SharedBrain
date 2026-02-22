@@ -1,0 +1,11 @@
+{
+  "id": "metrics",
+  "name": "metrics",
+  "version": "1.0.0",
+  "description": "Technology Evaluation Metrics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/tech-stack-evaluator/references/metrics.md",
+    "provides_capability": "external-skill"
+  }
+}

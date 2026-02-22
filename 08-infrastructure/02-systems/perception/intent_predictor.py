@@ -17,7 +17,7 @@ from typing import Dict, List, Any, Optional
 class IntentPredictor:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.db_path = self.root_dir / "07-memory/03-sqlite/memory.db"
+        self.db_path = self.root_dir / "07-memory/04-sqlite/memory.db"
 
     def predict_evolution_intent(self) -> Dict[str, Any]:
         """

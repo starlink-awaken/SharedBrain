@@ -82,7 +82,7 @@ Owner: TBD
 | ⏳ | Implement source code analysis, pattern matching, etc. | `08-infrastructure/02-systems/matrix/semantic-mapping-layer-spec.md:463` |
 | ⏳ | Implement AST analysis, pattern matching | `08-infrastructure/02-systems/matrix/semantic-mapping-layer-spec.md:576` |
 | ⏳ | Implement runtime tracing | `08-infrastructure/02-systems/matrix/semantic-mapping-layer-spec.md:586` |
-| ⏳ |  | `04-governance/02-standards/operational-protocols.md:267` |
+| ⏳ |  | `04-governance/03-standards/operational-protocols.md:267` |
 | ⏳ | Consider using an actual parser in lieu of a more expensive regex. | `.obsidian/plugins/dataview/main.js:9696` |
 | ⏳ | See why those tests fail and use a better solution. | `.obsidian/plugins/dataview/main.js:11415` |
 | ⏳ | Find out if this resets the AUTO_INCREMENT number. | `.obsidian/plugins/dataview/main.js:11772` |
@@ -114,8 +114,8 @@ Owner: TBD
 | ⏳ | [P0]`) 时，Pulsar 必须能够主动唤醒 `Sisyphus` 代理进行处理。 | `06-context/01-rfc/active/rfc--task-governance-system--20260217.md:22` |
 | ⏳ | Implement allocator | `06-context/01-rfc/active/todo-progress.md:49` |
 | ⏳ | Implement actual LLM call (e.g., OpenAI, Anthropic, Local) | `06-context/01-rfc/active/todo-progress.md:58` |
-| ⏳ | Review change in {file_path} (No template for {template_key})" | `06-context/03-automation/post-change-trigger.py:136` |
-| ⏳ | \n{todo_content}") | `06-context/03-automation/post-change-trigger.py:201` |
+| ⏳ | Review change in {file_path} (No template for {template_key})" | `06-context/07-automation/post-change-trigger.py:136` |
+| ⏳ | \n{todo_content}") | `06-context/07-automation/post-change-trigger.py:201` |
 | ⏳ | ...) | `10-support/01-scripts/task-scanner.py:6` |
 | ⏳ | " in line: | `10-support/01-scripts/task-scanner.py:46` |
 | ⏳ | " in content: | `10-support/01-scripts/governance_check.py:374` |

@@ -1,0 +1,11 @@
+{
+  "id": "procore-sdk-patterns",
+  "name": "procore-sdk-patterns",
+  "version": "1.0.0",
+  "description": "procore-sdk-patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/procore/procore-sdk-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

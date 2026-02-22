@@ -1,0 +1,11 @@
+{
+  "id": "slash-commands-ultrathink-example",
+  "name": "slash-commands-ultrathink-example",
+  "version": "1.0.0",
+  "description": "Usage",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/documentation/references/slash-commands-ultrathink-example.md",
+    "provides_capability": "external-skill"
+  }
+}

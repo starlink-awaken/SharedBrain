@@ -1,0 +1,11 @@
+{
+  "id": "fix-claudemd-worktree-bug",
+  "name": "fix-claudemd-worktree-bug",
+  "version": "1.0.0",
+  "description": "Fix CLAUDE.md Worktree Bug - Implementation Plan",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/.claude/plans/fix-claudemd-worktree-bug.md",
+    "provides_capability": "external-skill"
+  }
+}

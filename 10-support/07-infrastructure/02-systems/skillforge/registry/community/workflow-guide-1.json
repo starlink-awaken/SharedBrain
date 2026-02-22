@@ -1,0 +1,11 @@
+{
+  "id": "workflow_guide",
+  "name": "WORKFLOW_GUIDE",
+  "version": "1.0.0",
+  "description": "Workflow Management Tools Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-mcp-tools-expert/WORKFLOW_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

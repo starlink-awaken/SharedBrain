@@ -1,0 +1,11 @@
+{
+  "id": "installation_guide",
+  "name": "INSTALLATION_GUIDE",
+  "version": "1.0.0",
+  "description": "MarkItDown Installation Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/markitdown/INSTALLATION_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

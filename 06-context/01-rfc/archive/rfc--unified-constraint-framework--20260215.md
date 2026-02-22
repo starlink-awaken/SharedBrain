@@ -1048,7 +1048,7 @@ echo "✅ 约束检查通过"
 | RFC: Constraint Engine v1.0 | `06-context/01-rfc/active/rfc--constraint-engine-v1-20260215.md` | CE 原始提案 |
 | primitives.md | `01-philosophy/02-dimensions/primitives.md` | 形式化符号 |
 | graph.json | `.brain/graph.json` | 图谱数据 |
-| Protocol-T | `04-governance/03-protocols/protocol-t-ten-pillar.md` | 十柱协议 |
+| Protocol-T | `04-governance/02-protocols/protocol-t-ten-pillar.md` | 十柱协议 |
 | META_RULES | `02-heaven/03-constraint/meta-rules.md` | L0 元规则 |
 | 可行性分析 | `09-output/01-09-output/01-reports/constraint-engine-feasibility-analysis.md` | 前期分析 |
 

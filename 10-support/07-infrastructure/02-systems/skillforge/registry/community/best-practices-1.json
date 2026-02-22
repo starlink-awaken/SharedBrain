@@ -1,0 +1,11 @@
+{
+  "id": "best_practices",
+  "name": "BEST_PRACTICES",
+  "version": "1.0.0",
+  "description": "Claude Skills Best Practices - Applied",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/featbit-marketplace/docs/BEST_PRACTICES.md",
+    "provides_capability": "external-skill"
+  }
+}

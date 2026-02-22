@@ -1,0 +1,11 @@
+{
+  "id": "statusline_guide",
+  "name": "STATUSLINE_GUIDE",
+  "version": "1.0.0",
+  "description": "Complete Guide to Creating Claude Code Status Lines",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/docs_to_claude/STATUSLINE_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

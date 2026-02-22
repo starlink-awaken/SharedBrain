@@ -1,0 +1,11 @@
+{
+  "id": "python_tools_audit",
+  "name": "PYTHON_TOOLS_AUDIT",
+  "version": "1.0.0",
+  "description": "Python Tools Audit Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/documentation/PYTHON_TOOLS_AUDIT.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -350,7 +350,7 @@ Implication: Post-migration, governance documents must be re-reviewed for consis
   ├── Log/                ❌ UPPERCASE (violates kebab-case mandate)
   └── Trials/             ❌ UPPERCASE (violates kebab-case mandate)
 
-10-support/02-bridge/
+10-support/03-bridge/
   ├── sharedbrain-interface.py  ✅ kebab-case
   ├── __pycache__/              ❌ DOUBLE UNDERSCORE (build artifact, OK for cleanup)
 ```
@@ -416,8 +416,8 @@ Proposed Mapping:
    
    Example issue:
    ```
-   Old: 06-context/projects/project-001.md references "07-memory/04-learnings/session-log-001.md"
-   After migration: File moves to "07-memory/04-learnings/session-log-001.md"
+   Old: 06-context/projects/project-001.md references "07-memory/06-learnings/session-log-001.md"
+   After migration: File moves to "07-memory/06-learnings/session-log-001.md"
    → Reference breaks without path_self_heal.py correction
    ```
 
@@ -425,16 +425,16 @@ Proposed Mapping:
    
    Risk: If deletion is too aggressive, historical data is lost.
    
-   Mitigation: - ✅ Pre-Phase 1: Identify all files in 05-archive and 09-output/02-archives
+   Mitigation: - ✅ Pre-Phase 1: Identify all files in 05-archive and 09-output/02-archive
    - ✅ Validate each file has a backup before deletion
    - ✅ Create checksummed manifest of pre-migration archives
 
 ### 4.2 Memory Taxonomy Coherence (CRITICAL)
 
 **Current M1/M2/M4 Model:**
-- **M1** (short-term): 07-memory/03-dialectic — rapid iteration logs
-- **M2** (long-term): 07-memory/04-learnings + 05-knowledge — structured knowledge
-- **M4** (archive): 07-memory/06-archive — cold storage
+- **M1** (short-term): 07-memory/08-dialectic — rapid iteration logs
+- **M2** (long-term): 07-memory/06-learnings + 05-knowledge — structured knowledge
+- **M4** (archive): 07-memory/12-archive — cold storage
 
 **Missing: M3** (intermediate-term? derived knowledge? verification cache?)
 
@@ -461,7 +461,7 @@ Concern: Are backups tied to old structure?
 - ❓ Do backup headers/metadata need updating?
 
 **Required Pre-Migration Validation:**
-- ✅ Audit 09-output/02-archives/ for embedded path references
+- ✅ Audit 09-output/02-archive/ for embedded path references
 - ✅ Test restore from oldest backup → verify paths still resolve
 - ✅ If restoration fails, update backup format or metadata
 
@@ -568,7 +568,7 @@ Concern: What memory must be preserved in Possession Mode?
    - [ ] Schedule Board approval for post-migration governance validation
 
 7. **Archival Integrity Preservation**
-   - [ ] Pre-migration snapshot: audit 09-output/02-archives/ for embedded paths
+   - [ ] Pre-migration snapshot: audit 09-output/02-archive/ for embedded paths
    - [ ] Test restoration from oldest backup → verify paths work
    - [ ] Create checksummed manifest of all pre-migration files
 

@@ -1,0 +1,11 @@
+{
+  "id": "usage_examples",
+  "name": "usage_examples",
+  "version": "1.0.0",
+  "description": "Usage Examples and Workflows",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/paper-2-web/references/usage_examples.md",
+    "provides_capability": "external-skill"
+  }
+}

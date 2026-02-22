@@ -3213,7 +3213,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: AR-1
 ---
@@ -3241,7 +3241,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: GH-3
 ---
@@ -3318,7 +3318,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: HC-1
 ---
@@ -3353,7 +3353,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: MN-1
 ---
@@ -3388,7 +3388,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: NL-1
 ---
@@ -3424,7 +3424,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: PA-1
 ---
@@ -3451,7 +3451,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: SI-1
 ---
@@ -4717,9 +4717,9 @@ review-synapse-20260212.md              # ❌ 缺少 retro--
 | 标准规范 | 本文档 §5 |
 | 反模式 | 本文档 §6 |
 | Phase 1 复盘 | `09-output/01-09-output/01-reports/20260215-phase1-final-retrospective.md` |
-| Phase 0-A 模式 | `07-memory/04-learnings/phase0-a--retro--patterns.md` |
-| 代执行协议 | `04-governance/03-protocols/protocol-p-proxy.md` |
-| 分配策略 | `04-governance/03-protocols/worker-allocation-strategy.md` |
+| Phase 0-A 模式 | `07-memory/06-learnings/phase0-a--retro--patterns.md` |
+| 代执行协议 | `04-governance/02-protocols/protocol-p-proxy.md` |
+| 分配策略 | `04-governance/02-protocols/worker-allocation-strategy.md` |
 
 ---
 

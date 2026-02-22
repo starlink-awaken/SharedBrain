@@ -1,0 +1,11 @@
+{
+  "id": "audit-categories",
+  "name": "audit-categories",
+  "version": "1.0.0",
+  "description": "Audit Categories",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/examples/jeremy-plugin-tool/skills/plugin-auditor/references/audit-categories.md",
+    "provides_capability": "external-skill"
+  }
+}

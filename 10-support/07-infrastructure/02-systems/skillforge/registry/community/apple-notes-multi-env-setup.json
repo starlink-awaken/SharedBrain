@@ -1,0 +1,11 @@
+{
+  "id": "apple-notes-multi-env-setup",
+  "name": "apple-notes-multi-env-setup",
+  "version": "1.0.0",
+  "description": "apple-notes-multi-env-setup",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/apple-notes/apple-notes-multi-env-setup.md",
+    "provides_capability": "external-skill"
+  }
+}

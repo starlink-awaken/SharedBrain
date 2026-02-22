@@ -1,0 +1,11 @@
+{
+  "id": "response-analysis",
+  "name": "response-analysis",
+  "version": "1.0.0",
+  "description": "Response Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-debug-bundle/references/response-analysis.md",
+    "provides_capability": "external-skill"
+  }
+}

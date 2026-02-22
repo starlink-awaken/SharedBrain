@@ -1,0 +1,11 @@
+{
+  "id": "composition-api",
+  "name": "composition-api",
+  "version": "1.0.0",
+  "description": "Composition API",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/vue-expert/references/composition-api.md",
+    "provides_capability": "external-skill"
+  }
+}

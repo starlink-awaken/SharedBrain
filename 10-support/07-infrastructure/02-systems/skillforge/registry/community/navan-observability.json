@@ -1,0 +1,11 @@
+{
+  "id": "navan-observability",
+  "name": "navan-observability",
+  "version": "1.0.0",
+  "description": "navan-observability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/navan/navan-observability.md",
+    "provides_capability": "external-skill"
+  }
+}

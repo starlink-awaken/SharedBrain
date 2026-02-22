@@ -1,0 +1,11 @@
+{
+  "id": "clinical_trial_csr_template",
+  "name": "clinical_trial_csr_template",
+  "version": "1.0.0",
+  "description": "Clinical Study Report (CSR) Template",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-reports/assets/clinical_trial_csr_template.md",
+    "provides_capability": "external-skill"
+  }
+}

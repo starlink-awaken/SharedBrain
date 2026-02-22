@@ -1,0 +1,11 @@
+{
+  "id": "analytics-api",
+  "name": "analytics-api",
+  "version": "1.0.0",
+  "description": "Analytics Api",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-usage-analytics/references/analytics-api.md",
+    "provides_capability": "external-skill"
+  }
+}

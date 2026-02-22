@@ -1,0 +1,11 @@
+{
+  "id": "build_rules",
+  "name": "build_rules",
+  "version": "1.0.0",
+  "description": "Build Health Audit Rules",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/levnikolaevich-skills-marketplace/ln-622-build-auditor/references/build_rules.md",
+    "provides_capability": "external-skill"
+  }
+}

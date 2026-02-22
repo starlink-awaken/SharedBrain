@@ -3,7 +3,7 @@ Type: RFC
 Status: WIP
 Version: '1.0'
 Owner: '@Worker-Codex'
-Authority: 04-governance/03-protocols/rfc-protocol.md + /Users/xiamingxing/SharedBrain/.layermap.yaml
+Authority: 04-governance/02-protocols/rfc-protocol.md + /Users/xiamingxing/SharedBrain/.layermap.yaml
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L3
@@ -34,7 +34,7 @@ LARM_Proposal ≝ {
 
 ## 2. 评估方法（Pre-Check）
 
-依据 `04-governance/03-protocols/rfc-protocol.md` 阶段 0：
+依据 `04-governance/02-protocols/rfc-protocol.md` 阶段 0：
 
 1. 读取并解析 `.layermap.yaml` 的 `layer_mapping` 与 `exceptions`。
 2. 扫描 `00-origin` 到 `09-output` 全部 Markdown 文件。

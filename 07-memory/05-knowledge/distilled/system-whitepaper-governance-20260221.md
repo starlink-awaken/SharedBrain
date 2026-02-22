@@ -373,7 +373,7 @@ Automated merge of knowledge fragments.
 
 ### RFC文件位置
 ```
-/04-governance/03-protocols/
+/04-governance/02-protocols/
 ├── RFC_AGENT_PROTOCOL_v1_20260216.md
 ├── RFC_CAPABILITY_SYSTEM_v1_20260216.md
 ├── RFC_FINE_GRAINED_PERMISSION_v1_20260216.md
@@ -392,7 +392,7 @@ Automated merge of knowledge fragments.
 
 ### 治理规范
 ```
-/04-governance/02-standards/
+/04-governance/03-standards/
 ├── soul-interface.md (Agent 12维合约)
 ├── document-standard.md (文档规范)
 └── memory-management.md (内存管理规范)
@@ -479,7 +479,7 @@ Begin Q1 Implementation (W1 2026)
 ---
 
 *Author: @Worker-Antigravity*  
-*Authority: 04-governance/03-protocols/RFC.md*  
+*Authority: 04-governance/02-protocols/RFC.md*  
 *Constraint Level: RECOMMENDED (🟠 Board decision required)*
 
 ## Source: governance-context-audit-20260216.md
@@ -576,7 +576,7 @@ Governance context audit 20260216 ≝ { ... }
 
 ### 1. 协议库存 📚
 
-**预期协议** (按 04-governance/03-protocols/README.md):
+**预期协议** (按 04-governance/02-protocols/README.md):
 
 | 协议 | 文件 | 状态 | 版本 | 最后更新 |
 |:---|:---|:---|:---|:---|
@@ -654,7 +654,7 @@ Governance context audit 20260216 ≝ { ... }
 | **执行协议** | ❌ **缺失** | `layermap-execution-protocol.md` | Governor 如何强制执行规则 |
 | **冲突处理** | ❌ **缺失** | `layermap-conflict-resolution.md` | 当多个规则冲突时的优先级和处理流程 |
 
-**建议**: 创建 `04-governance/03-protocols/layermap-execution-protocol.md`，记录:
+**建议**: 创建 `04-governance/02-protocols/layermap-execution-protocol.md`，记录:
 1. LayerMap 校验的执行流程
 2. 优先级规则 (精确匹配 > 目录前缀 > 通配符 > 默认)
 3. 冲突解决方案
@@ -670,21 +670,21 @@ Governance context audit 20260216 ≝ { ... }
 同一个概念多处定义:
 
 c-hive 协议:
-  ├── 04-governance/03-protocols/c-hive.md      (3.6 KB, v1.0)
-  └── 04-governance/03-protocols/c--hive.md     (30 KB, v?? — "原始版本?")
+  ├── 04-governance/02-protocols/c-hive.md      (3.6 KB, v1.0)
+  └── 04-governance/02-protocols/c--hive.md     (30 KB, v?? — "原始版本?")
   
 问题: 哪个是权威? 双份维护成本高，易不同步
 建议: 删除 c--hive.md，保留 c-hive.md 并标注版本历史
 
 Protocol D (Etch):
-  ├── 04-governance/03-protocols/d-etch.md      (权限 600 — 隐藏?)
+  ├── 04-governance/02-protocols/d-etch.md      (权限 600 — 隐藏?)
   └── 提及但无法访问内容
   
 问题: 权限限制 600 为何? 应该是公开文档
 建议: 改为 644，补充内容验证
 
 Protocol H (Heartbeat):
-  ├── 04-governance/03-protocols/h-heartbeat.md (权限 600 — 隐藏?)
+  ├── 04-governance/02-protocols/h-heartbeat.md (权限 600 — 隐藏?)
   └── 提及但无法访问内容
   
 问题: 同上
@@ -802,7 +802,7 @@ Protocol H (Heartbeat):
 |:---|:---|:---|:---|:---|
 | 1 | **RFC Matrix 缺失** | `06-context/01-rfc/` | 无法全局追踪 RFC 进度 | P0 |
 | 2 | **EGMP 包实现计划缺失** | `06-context/01-rfc/sealed/` | 2 个 DRAFT RFC 卡在 P2-P3 | P0 |
-| 3 | **LayerMap 执行协议缺失** | `04-governance/03-protocols/` | Governor 无法自动执行权限映射 | P0 |
+| 3 | **LayerMap 执行协议缺失** | `04-governance/02-protocols/` | Governor 无法自动执行权限映射 | P0 |
 | 4 | **记忆→知识→输出 生命周期混乱** | `07-memory/` vs `09-output/` | 产出组织混乱，难以复用 | P0 |
 | 5 | **协议分类混乱** | `02-standards/` vs `03-protocols/` | 4 个应是 Protocol 的文件在 Standards | P1 |
 
@@ -852,7 +852,7 @@ Protocol H (Heartbeat):
 
 **任务 3: 创建 LayerMap 执行协议**
 ```
-文件: 04-governance/03-protocols/layermap-execution-protocol.md
+文件: 04-governance/02-protocols/layermap-execution-protocol.md
 内容:
   - Governor 校验流程
   - 优先级规则
@@ -924,7 +924,7 @@ Protocol H (Heartbeat):
 | `06-context/INDEX.md` | ✅ v1.0 | 需添加 RFC Matrix 链接 |
 | `07-memory/INDEX.md` | ⚠️ 需更新 | 添加反馈层写入规则 |
 | `.layermap.yaml` | ✅ v4.0 完整 | 需补充执行协议 |
-| `04-governance/03-protocols/README.md` | ⚠️ Pre-v2 | 需更新以反映新协议 |
+| `04-governance/02-protocols/README.md` | ⚠️ Pre-v2 | 需更新以反映新协议 |
 
 ---
 
@@ -1111,7 +1111,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: CX-7
 ---
@@ -1153,7 +1153,7 @@ Type: Feedback
 Status: FINAL
 Version: 1.0
 Owner: @Worker-Antigravity
-Authority: 04-governance/02-standards/soul-interface.md
+Authority: 04-governance/03-standards/soul-interface.md
 Created: 2026-02-16
 Target: CX-9
 ---
@@ -1227,7 +1227,7 @@ Type: Feedback
 Status: COMPLETED
 Version: 1.0
 Owner: '@Worker-Kiro'
-Authority: 04-governance/02-standards/document-standard.md
+Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -1594,7 +1594,7 @@ EGMP-Meta + EGMP-Suite:
 
 ## Task 2: LayerMap 执行协议 (⏱️ 2.5h)
 
-**文件**: `04-governance/03-protocols/layermap-execution-protocol.md`
+**文件**: `04-governance/02-protocols/layermap-execution-protocol.md`
 
 **输出结构**:
 
@@ -1745,7 +1745,7 @@ LayerMap 执行由 In-situ Governor 负责:
 ```
 Governor.check_permission(
   user_circle = 2,
-  file_path = "04-governance/02-standards/charter.md",
+  file_path = "04-governance/03-standards/charter.md",
   operation = "write"
 )
 → DENY (需 Circle 0)
@@ -1871,7 +1871,7 @@ ignored:
 
 ## Task 3: 产出流程定义 (⏱️ 1.5h)
 
-**文件**: `04-governance/02-standards/output-lifecycle-standard.md`
+**文件**: `04-governance/03-standards/output-lifecycle-standard.md`
 
 **核心内容**:
 
@@ -2134,28 +2134,28 @@ EGMP-Suite 可以启动 (将使用 EGMP-Meta 的结果)
 
 ```
 操作 1: 移动文件
-  从: 04-governance/02-standards/cognitive-alignment.md
-  至: 04-governance/03-protocols/cognitive-alignment-protocol.md
+  从: 04-governance/03-standards/cognitive-alignment.md
+  至: 04-governance/02-protocols/cognitive-alignment-protocol.md
   原因: 这是一个"执行规范"，不是"静态标准"
 
 操作 2: 移动文件
-  从: 04-governance/02-standards/knowledge-reuse.md
-  至: 04-governance/03-protocols/knowledge-reuse-protocol.md
+  从: 04-governance/03-standards/knowledge-reuse.md
+  至: 04-governance/02-protocols/knowledge-reuse-protocol.md
   原因: 定义了知识复用的"执行流程"
 
 操作 3: 移动文件
-  从: 04-governance/02-standards/decision-transparency.md
-  至: 04-governance/03-protocols/decision-transparency-protocol.md
+  从: 04-governance/03-standards/decision-transparency.md
+  至: 04-governance/02-protocols/decision-transparency-protocol.md
   原因: 这是"透明度保证的执行机制"
 
 操作 4: 移动文件
-  从: 04-governance/02-standards/value-drift-detection.md
-  至: 04-governance/03-protocols/value-drift-detection-protocol.md
+  从: 04-governance/03-standards/value-drift-detection.md
+  至: 04-governance/02-protocols/value-drift-detection-protocol.md
   原因: 定义了"检测和响应的动态流程"
 
 操作 5: 更新索引
-  更新: 04-governance/02-standards/README.md
-  更新: 04-governance/03-protocols/README.md
+  更新: 04-governance/03-standards/README.md
+  更新: 04-governance/02-protocols/README.md
   说明: 反映新的分类
 ```
 

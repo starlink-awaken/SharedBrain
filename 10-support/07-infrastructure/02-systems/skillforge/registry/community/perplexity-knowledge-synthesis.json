@@ -1,0 +1,11 @@
+{
+  "id": "perplexity-knowledge-synthesis",
+  "name": "perplexity-knowledge-synthesis",
+  "version": "1.0.0",
+  "description": "perplexity-knowledge-synthesis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/perplexity/perplexity-knowledge-synthesis.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "anti-pattern-czar",
+  "name": "anti-pattern-czar",
+  "version": "1.0.0",
+  "description": "Anti-Pattern Czar",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/.claude/commands/anti-pattern-czar.md",
+    "provides_capability": "external-skill"
+  }
+}

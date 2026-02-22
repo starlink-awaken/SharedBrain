@@ -1,0 +1,11 @@
+{
+  "id": "documentation-site",
+  "name": "documentation-site",
+  "version": "1.0.0",
+  "description": "Documentation Site",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/docs/ideas/documentation-site.md",
+    "provides_capability": "external-skill"
+  }
+}

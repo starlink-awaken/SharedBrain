@@ -1,0 +1,11 @@
+{
+  "id": "advanced-system-architect",
+  "name": "advanced-system-architect",
+  "version": "1.0.0",
+  "description": "Example 3: System Architect with Tree of Thoughts (Advanced)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skill-factory/generated-prompts/advanced-system-architect.md",
+    "provides_capability": "external-skill"
+  }
+}

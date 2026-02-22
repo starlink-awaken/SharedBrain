@@ -1,0 +1,11 @@
+{
+  "id": "build-logger",
+  "name": "build-logger",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/packages/creator-studio-pack/plugins/project-documentation/build-logger-agent/agents/build-logger.md",
+    "provides_capability": "external-skill"
+  }
+}

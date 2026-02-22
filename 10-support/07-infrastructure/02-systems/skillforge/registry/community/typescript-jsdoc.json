@@ -1,0 +1,11 @@
+{
+  "id": "typescript-jsdoc",
+  "name": "typescript-jsdoc",
+  "version": "1.0.0",
+  "description": "TypeScript JSDoc",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/code-documenter/references/typescript-jsdoc.md",
+    "provides_capability": "external-skill"
+  }
+}

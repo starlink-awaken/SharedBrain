@@ -392,7 +392,7 @@ PreExecutionChecklistProtocol : Protocol
 - [ ] 所有 Worker PROFILE 已更新
 - [ ] SOUL.md 操作速查表已更新
 - [ ] 至少 1 个 Worker 执行了完整检查流程
-- [ ] 复盘文档归档至 `07-memory/04-learnings/`
+- [ ] 复盘文档归档至 `07-memory/06-learnings/`
 
 ### 7.1 量化验收指标 (Codex Review v1.1)
 
@@ -439,7 +439,7 @@ PreExecutionChecklistProtocol : Protocol
 
 ## 9. 运营保障 (Operational Assurance)
 
-> 依据 `04-governance/02-standards/governance-ops.md` §1 七项必答清单
+> 依据 `04-governance/03-standards/governance-ops.md` §1 七项必答清单
 
 | # | 维度 | 声明 |
 |:---|:---|:---|
@@ -457,13 +457,13 @@ PreExecutionChecklistProtocol : Protocol
 
 ### 10.1 相关文件
 
-- `07-memory/04-learnings/retro--droid-file-deletion-violation--20260216.md` — 删除文件违规复盘
-- `07-memory/04-learnings/retro--droid-deep-analysis-flow-violation--20260216.md` — 深度分析复盘
+- `07-memory/06-learnings/retro--droid-file-deletion-violation--20260216.md` — 删除文件违规复盘
+- `07-memory/06-learnings/retro--droid-deep-analysis-flow-violation--20260216.md` — 深度分析复盘
 - `06-context/01-rfc/active/rfc--file-deletion-safety-protocol-v1--20260216.md` — 文件删除安全协议
 - `06-context/01-rfc/active/rfc--layer-thinking-protocol-20260215.md` — LTP 协议
-- `04-governance/02-standards/system-layering.md` — 保护环定义
-- `04-governance/02-standards/document-standard.md` — 文档标准
-- `04-governance/02-standards/soul-interface.md` — 角色接口标准
+- `04-governance/03-standards/system-layering.md` — 保护环定义
+- `04-governance/03-standards/document-standard.md` — 文档标准
+- `04-governance/03-standards/soul-interface.md` — 角色接口标准
 
 ### 10.2 参考资料
 

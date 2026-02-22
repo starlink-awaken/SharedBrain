@@ -1,0 +1,11 @@
+{
+  "id": "salesloft-upgrade-migration",
+  "name": "salesloft-upgrade-migration",
+  "version": "1.0.0",
+  "description": "salesloft-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/salesloft/salesloft-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

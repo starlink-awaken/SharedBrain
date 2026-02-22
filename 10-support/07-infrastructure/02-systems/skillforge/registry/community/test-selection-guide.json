@@ -1,0 +1,11 @@
+{
+  "id": "test_selection_guide",
+  "name": "test_selection_guide",
+  "version": "1.0.0",
+  "description": "Statistical Test Selection Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/statistical-analysis/references/test_selection_guide.md",
+    "provides_capability": "external-skill"
+  }
+}

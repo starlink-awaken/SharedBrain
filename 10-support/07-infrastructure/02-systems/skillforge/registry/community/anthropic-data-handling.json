@@ -1,0 +1,11 @@
+{
+  "id": "anthropic-data-handling",
+  "name": "anthropic-data-handling",
+  "version": "1.0.0",
+  "description": "anthropic-data-handling",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/anthropic/anthropic-data-handling.md",
+    "provides_capability": "external-skill"
+  }
+}

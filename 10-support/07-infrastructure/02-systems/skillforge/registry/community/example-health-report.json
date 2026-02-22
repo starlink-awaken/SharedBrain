@@ -1,0 +1,11 @@
+{
+  "id": "example_health_report",
+  "name": "example_health_report",
+  "version": "1.0.0",
+  "description": "Project Health Audit Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/mcp/project-health-auditor/skills/skill-adapter/assets/example_health_report.md",
+    "provides_capability": "external-skill"
+  }
+}

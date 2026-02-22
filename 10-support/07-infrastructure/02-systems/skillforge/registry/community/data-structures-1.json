@@ -1,0 +1,11 @@
+{
+  "id": "data_structures",
+  "name": "data_structures",
+  "version": "1.0.0",
+  "description": "Core Data Structures",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pyopenms/references/data_structures.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "example_gbm_cohort",
+  "name": "example_gbm_cohort",
+  "version": "1.0.0",
+  "description": "Example: GBM Molecular Subtype Cohort Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/clinical-decision-support/assets/example_gbm_cohort.md",
+    "provides_capability": "external-skill"
+  }
+}

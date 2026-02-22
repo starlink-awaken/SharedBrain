@@ -1,7 +1,7 @@
 """
 pytest configuration and fixtures for SharedBrain tests.
 
-Authority: 04-governance/02-standards/testing-standard.md
+Authority: 04-governance/03-standards/testing-standard.md
 """
 
 import sys

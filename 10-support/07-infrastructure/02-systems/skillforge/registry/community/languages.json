@@ -1,0 +1,11 @@
+{
+  "id": "languages",
+  "name": "languages",
+  "version": "1.0.0",
+  "description": "Whisper Language Support Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/multimodal-whisper/references/languages.md",
+    "provides_capability": "external-skill"
+  }
+}

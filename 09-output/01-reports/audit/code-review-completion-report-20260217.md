@@ -420,7 +420,7 @@ Phase 3: 1-2 工程师 × 2-3 天 = 2-6 人天
 
 - Neural Pulsar: `08-infrastructure/02-systems/pao/neural-pulsar-daemon.py:288`
 - Governor: `08-infrastructure/02-systems/governance/in-situ-governor.py:650+`
-- Interface: `10-support/02-bridge/sharedbrain-interface.py:8-50`
+- Interface: `10-support/03-bridge/sharedbrain-interface.py:8-50`
 
 ### 相关文档
 

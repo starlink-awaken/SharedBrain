@@ -1,0 +1,11 @@
+{
+  "id": "explainers",
+  "name": "explainers",
+  "version": "1.0.0",
+  "description": "SHAP Explainers Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/shap/references/explainers.md",
+    "provides_capability": "external-skill"
+  }
+}

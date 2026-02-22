@@ -71,7 +71,7 @@ ACTIONS:
   - Update backlinks to related errors
   - Trigger notification if high-confidence novel failure
 OUTPUT: Enriched feedback graph
-GOVERNANCE: 04-governance/03-protocols/feedback-classification.md
+GOVERNANCE: 04-governance/02-protocols/feedback-classification.md
 ```
 
 #### Phase 3: Feedback Query API
@@ -639,7 +639,7 @@ Monitoring:
 ### Summary: Five Standards (Files to Create)
 
 ```
-04-governance/02-standards/
+04-governance/03-standards/
 ├── 01-task-success.md          (Behavioral metrics for goal achievement)
 ├── 02-tool-use.md              (Correctness + safety rules)
 ├── 03-efficiency.md            (Step count, latency, token budgets)
@@ -668,7 +668,7 @@ Together, these standards make workflows **governable, observable, auditable, an
 └─────────────────────────────────────────────────────────────────┘
 
 EXECUTION LAYER (Tasks Run)
-├─ Governed by: 04-governance/02-standards/ (5 standards)
+├─ Governed by: 04-governance/03-standards/ (5 standards)
 ├─ Logged to: 07-memory/02-state/ (execution traces)
 └─ Feedback: 07-memory/01-feedback/
 
@@ -771,7 +771,7 @@ New Rules Deploy → Workers execute improved workflows
 ### Deliverables by End of Week 8
 
 **Rowboat System** (Automated Feedback):
-- `04-governance/02-standards/feedback-graph-standard.md`
+- `04-governance/03-standards/feedback-graph-standard.md`
 - Feedback Classifier Agent (autonomous)
 - Graph Update Agent (autonomous)
 - Feedback Query API (for EvolutionEngine)
@@ -785,11 +785,11 @@ New Rules Deploy → Workers execute improved workflows
 - Regression Suite (prevents decay)
 
 **Governance System** (Quality Standards):
-- `04-governance/02-standards/01-task-success.md`
-- `04-governance/02-standards/02-tool-use.md`
-- `04-governance/02-standards/03-efficiency.md`
-- `04-governance/02-standards/04-observability.md`
-- `04-governance/02-standards/05-human-loop.md`
+- `04-governance/03-standards/01-task-success.md`
+- `04-governance/03-standards/02-tool-use.md`
+- `04-governance/03-standards/03-efficiency.md`
+- `04-governance/03-standards/04-observability.md`
+- `04-governance/03-standards/05-human-loop.md`
 - Monitoring Dashboards (daily + weekly + monthly)
 - Compliance Reporting (for B.D.S.K. board)
 

@@ -871,8 +871,8 @@ ACTION-7/8 (PCCP/LPP 增强) ← 独立,P2 优先级,可延后
 **关联文档**:
 - 复盘报告: `07-memory/01-feedback/retrospective--trinity-kernel--phase-0-c--20260215.md`
 - Trinity Kernel RFC: `06-context/01-rfc/active/rfc--trinity-kernel--20260215.md`
-- Protocol-T: `04-governance/03-protocols/protocol-t.md`
-- Soul Interface: `04-governance/02-standards/soul-interface.md`
+- Protocol-T: `04-governance/02-protocols/protocol-t.md`
+- Soul Interface: `04-governance/03-standards/soul-interface.md`
 
 **外部概念**:
 - Protocol-T (Ten-Pillar Coverage Protocol): 十柱系统覆盖验证协议

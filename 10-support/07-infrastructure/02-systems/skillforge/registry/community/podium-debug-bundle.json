@@ -1,0 +1,11 @@
+{
+  "id": "podium-debug-bundle",
+  "name": "podium-debug-bundle",
+  "version": "1.0.0",
+  "description": "podium-debug-bundle",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/podium/podium-debug-bundle.md",
+    "provides_capability": "external-skill"
+  }
+}

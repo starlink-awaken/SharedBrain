@@ -18,7 +18,7 @@ context:
     - code-review
     - git-master
   required_context:
-    - 04-governance/02-standards/quality-standards.md
+    - 04-governance/03-standards/quality-standards.md
     - 05-actors/03-workers/README.md
   prerequisites:
     - Git repository initialized

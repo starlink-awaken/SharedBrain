@@ -1,0 +1,11 @@
+{
+  "id": "webflow-load-scale",
+  "name": "webflow-load-scale",
+  "version": "1.0.0",
+  "description": "webflow-load-scale",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/webflow/webflow-load-scale.md",
+    "provides_capability": "external-skill"
+  }
+}

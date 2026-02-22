@@ -1,0 +1,11 @@
+{
+  "id": "kaizen",
+  "name": "kaizen",
+  "version": "1.0.0",
+  "description": "kaizen - Continuous Improvement Skill",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/kaizen/kaizen.md",
+    "provides_capability": "external-skill"
+  }
+}

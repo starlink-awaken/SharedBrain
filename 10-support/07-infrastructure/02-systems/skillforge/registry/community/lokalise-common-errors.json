@@ -1,0 +1,11 @@
+{
+  "id": "lokalise-common-errors",
+  "name": "lokalise-common-errors",
+  "version": "1.0.0",
+  "description": "lokalise-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/lokalise/lokalise-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -3,7 +3,7 @@ Type: RFC
 Status: WIP
 Version: 1.2
 Owner: '@Worker-Claude'
-Authority: 04-governance/03-protocols/rfc-protocol.md
+Authority: 04-governance/02-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L3
@@ -179,10 +179,10 @@ AuditReport:
 
 ### 3.7 权限链说明
 
-本 RFC 的 Authority 为 `04-governance/03-protocols/rfc-protocol.md`，权限链路：
+本 RFC 的 Authority 为 `04-governance/02-protocols/rfc-protocol.md`，权限链路：
 
 ```
-04-governance/03-protocols/rfc-protocol.md ⊣ 04-governance/INDEX.md ⊣ 02-heaven/03-constraint/meta-rules.md
+04-governance/02-protocols/rfc-protocol.md ⊣ 04-governance/INDEX.md ⊣ 02-heaven/03-constraint/meta-rules.md
 ```
 
 **审计权限说明**：

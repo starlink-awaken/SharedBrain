@@ -1,0 +1,11 @@
+{
+  "id": "pdf_extractor_poc",
+  "name": "PDF_EXTRACTOR_POC",
+  "version": "1.0.0",
+  "description": "PDF Extractor - Proof of Concept (Task B1.2)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/archive/research/PDF_EXTRACTOR_POC.md",
+    "provides_capability": "external-skill"
+  }
+}

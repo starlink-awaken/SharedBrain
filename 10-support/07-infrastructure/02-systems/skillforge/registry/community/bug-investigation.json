@@ -1,0 +1,11 @@
+{
+  "id": "bug-investigation",
+  "name": "bug-investigation",
+  "version": "1.0.0",
+  "description": "Bug Investigation and Fix",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/guides/bug-investigation.md",
+    "provides_capability": "external-skill"
+  }
+}

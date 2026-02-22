@@ -77,7 +77,7 @@ Audit(P1_TODO) ⊢ {
 
 ### 3.1 TODO-P1-001: 实现 Worker 分配器
 
-**文件**: `/Volumes/Model/Workspace/SharedBrain/06-context/03-automation/post-change-trigger.py`  
+**文件**: `/Volumes/Model/Workspace/SharedBrain/06-context/07-automation/post-change-trigger.py`  
 **行号**: 127  
 **内容**: `# TODO: Implement allocator`  
 **优先级**: P1  
@@ -96,7 +96,7 @@ Audit(P1_TODO) ⊢ {
 - 分配算法
 
 **建议处理方式**:
-1. 设计 Worker 分配算法（参考 `04-governance/03-protocols/worker-allocation-strategy.md`）
+1. 设计 Worker 分配算法（参考 `04-governance/02-protocols/worker-allocation-strategy.md`）
 2. 实现 `WorkerAllocator` 类
 3. 集成到 PCCP 触发器
 4. 添加单元测试
@@ -142,7 +142,7 @@ def generate_skill(self, pattern: Dict[str, Any]) -> Dict[str, str]:
 
 ### 4.1 TODO-P0-001 ~ TODO-P0-004: 治理层包装
 
-**文件**: `/Volumes/Model/Workspace/SharedBrain/04-governance/02-standards/ils-core.py`  
+**文件**: `/Volumes/Model/Workspace/SharedBrain/04-governance/03-standards/ils-core.py`  
 **行号**: 1026, 1045, 1054, 1069  
 **优先级**: P0  
 **状态**: ⏳ 未开始  
@@ -372,12 +372,12 @@ TODO_PATTERN = re.compile(r'^\s*#\s*TODO[:：]?\s*(.*)', re.MULTILINE)
 ### A.1 所有真 TODO（6 个）
 
 ```
-1. 06-context/03-automation/post-change-trigger.py:127 - Implement allocator [P1]
+1. 06-context/07-automation/post-change-trigger.py:127 - Implement allocator [P1]
 2. 08-infrastructure/02-systems/skillforge/generator.py:26 - Implement actual LLM call [P1]
-3. 04-governance/02-standards/ils-core.py:1026 - Import and wrap real InSituGovernor [P0]
-4. 04-governance/02-standards/ils-core.py:1045 - Wrap real SystemHealthManager [P0]
-5. 04-governance/02-standards/ils-core.py:1054 - Wrap real SystemHealthManager emergency protocol [P0]
-6. 04-governance/02-standards/ils-core.py:1069 - Wrap real EventLogManager [P0]
+3. 04-governance/03-standards/ils-core.py:1026 - Import and wrap real InSituGovernor [P0]
+4. 04-governance/03-standards/ils-core.py:1045 - Wrap real SystemHealthManager [P0]
+5. 04-governance/03-standards/ils-core.py:1054 - Wrap real SystemHealthManager emergency protocol [P0]
+6. 04-governance/03-standards/ils-core.py:1069 - Wrap real EventLogManager [P0]
 ```
 
 ### A.2 评估器中的 TODO（4 个）

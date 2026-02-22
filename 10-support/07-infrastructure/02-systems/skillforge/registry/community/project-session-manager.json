@@ -1,0 +1,11 @@
+{
+  "id": "project-session-manager",
+  "name": "project-session-manager",
+  "version": "1.0.0",
+  "description": "Project Session Manager (PSM) - Design Document",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/docs/design/project-session-manager.md",
+    "provides_capability": "external-skill"
+  }
+}

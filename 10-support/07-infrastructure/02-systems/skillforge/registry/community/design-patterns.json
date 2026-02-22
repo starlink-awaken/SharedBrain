@@ -1,0 +1,11 @@
+{
+  "id": "design-patterns",
+  "name": "design-patterns",
+  "version": "1.0.0",
+  "description": "CLI Design Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/cli-developer/references/design-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

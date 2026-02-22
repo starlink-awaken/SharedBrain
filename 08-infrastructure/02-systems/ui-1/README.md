@@ -54,7 +54,7 @@ python3 dashboard_api.py
 
 ## Documentation
 
-See [DASHBOARD_IMPLEMENTATION_REPORT.md](./DASHBOARD_IMPLEMENTATION_REPORT.md) for full details.
+See [DASHBOARD_IMPLEMENTATION_REPORT.md](./dashboard-implementation-report.md) for full details.
 
 ## Tech Stack
 

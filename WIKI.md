@@ -38,7 +38,7 @@ Welcome to the SharedBrain Wiki. This is the central hub for all conceptual, arc
 
 ## 📚 Resources
 
-- [Glossary](./04-governance/02-standards/concept-lexicon.md)
+- [Glossary](./04-governance/03-standards/concept-lexicon.md)
 - [Project Roadmap](./03-vision/03-roadmap/INDEX.md)
 - [Active RFCs](./06-context/01-rfc/active/)
 

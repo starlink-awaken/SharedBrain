@@ -1,0 +1,11 @@
+{
+  "id": "pairwise-compare",
+  "name": "pairwise-compare",
+  "version": "1.0.0",
+  "description": "Pairwise Compare Tool",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Agent-Skills-for-Context-Engineering/examples/llm-as-judge-skills/tools/evaluation/pairwise-compare.md",
+    "provides_capability": "external-skill"
+  }
+}

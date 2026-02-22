@@ -179,8 +179,8 @@ def compute_genetic_code(thread_data: CausalThread) -> str:
 5. WITHER (Optional)
    ↓
    Thread naturally decays or is pruned
-   ├─ Archived: 07-memory/05-audit/
-   └─ Withers: 07-memory/05-archive/
+   ├─ Archived: 07-memory/09-audit/
+   └─ Withers: 07-memory/12-archive/
    ↓
    WITHER_TIMESTAMP: {now}
    LINEAGE_PRESERVED: true

@@ -1,0 +1,11 @@
+{
+  "id": "testing",
+  "name": "testing",
+  "version": "1.0.0",
+  "description": "\u6d4b\u8bd5\u8981\u6c42",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/docs/zh-CN/rules/testing.md",
+    "provides_capability": "external-skill"
+  }
+}

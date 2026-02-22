@@ -3,7 +3,7 @@ Type: RFC
 Status: DRAFT
 Version: '1.0'
 Owner: '@Scribe-'
-Authority: 04-governance/03-protocols/RFC.md
+Authority: 04-governance/02-protocols/RFC.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L3

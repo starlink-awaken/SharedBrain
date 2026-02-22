@@ -1,0 +1,11 @@
+{
+  "id": "issue-598-conversation-history-pollution",
+  "name": "issue-598-conversation-history-pollution",
+  "version": "1.0.0",
+  "description": "Issue 598: Conversation History Pollution - Technical Analysis Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/docs/reports/issue-598-conversation-history-pollution.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "verify-logic",
+  "name": "verify-logic",
+  "version": "1.0.0",
+  "description": "Task: Verify Logic (L0 -> L1 Promotion)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/plugins/fpf/tasks/verify-logic.md",
+    "provides_capability": "external-skill"
+  }
+}

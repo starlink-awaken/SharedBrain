@@ -1,0 +1,11 @@
+{
+  "id": "performance-tuning",
+  "name": "performance-tuning",
+  "version": "1.0.0",
+  "description": "Performance Tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/spark-engineer/references/performance-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "known_issues",
+  "name": "known_issues",
+  "version": "1.0.0",
+  "description": "Known Claude Code Plugin Issues",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/claude-skills-troubleshooting/references/known_issues.md",
+    "provides_capability": "external-skill"
+  }
+}

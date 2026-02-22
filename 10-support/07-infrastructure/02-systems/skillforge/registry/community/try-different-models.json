@@ -1,0 +1,11 @@
+{
+  "id": "try-different-models",
+  "name": "try-different-models",
+  "version": "1.0.0",
+  "description": "Try Different Models",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-hello-world/references/try-different-models.md",
+    "provides_capability": "external-skill"
+  }
+}

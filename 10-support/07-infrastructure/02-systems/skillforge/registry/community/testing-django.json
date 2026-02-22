@@ -1,0 +1,11 @@
+{
+  "id": "testing-django",
+  "name": "testing-django",
+  "version": "1.0.0",
+  "description": "Testing Django",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/django-expert/references/testing-django.md",
+    "provides_capability": "external-skill"
+  }
+}

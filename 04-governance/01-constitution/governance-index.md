@@ -70,7 +70,7 @@ Architecture v2 定义的五层治理：
 | L3 战略层 | @CTO + @Avatar   | 战略规划、资源分配            |
 | L4 执行层 | AI Agents        | 任务执行、协作                |
 
-角色接口标准: `04-governance/02-standards/soul-interface.md`
+角色接口标准: `04-governance/03-standards/soul-interface.md`
 主架构文档: `06-context/01-rfc/archive/completed/rfc--trinity-os-architecture--20260215.md`
 
 ---

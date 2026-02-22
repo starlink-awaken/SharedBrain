@@ -1,0 +1,11 @@
+{
+  "id": "production-best-practices-applied",
+  "name": "production-best-practices-applied",
+  "version": "1.0.0",
+  "description": "Production Best Practices Applied",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/ai-ml/jeremy-genkit-pro/skills/genkit-production-expert/references/production-best-practices-applied.md",
+    "provides_capability": "external-skill"
+  }
+}

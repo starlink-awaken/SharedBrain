@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/core"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
-sys.path.append(str(ROOT_DIR / "04-governance/02-standards"))
+sys.path.append(str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
 from sync_manager import SyncManager

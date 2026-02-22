@@ -1,0 +1,11 @@
+{
+  "id": "performance-security",
+  "name": "performance-security",
+  "version": "1.0.0",
+  "description": "Performance & Security",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/wordpress-pro/references/performance-security.md",
+    "provides_capability": "external-skill"
+  }
+}

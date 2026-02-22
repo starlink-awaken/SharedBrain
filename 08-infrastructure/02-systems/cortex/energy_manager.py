@@ -12,7 +12,7 @@ from typing import Dict, Any
 class EnergyManager:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.db_path = self.root_dir / "07-memory/03-sqlite/system_state.db"
+        self.db_path = self.root_dir / "07-memory/04-sqlite/system_state.db"
         self._init_db()
         self.max_energy = 100.0
         self.recovery_rate = 5.0  # Units per hour

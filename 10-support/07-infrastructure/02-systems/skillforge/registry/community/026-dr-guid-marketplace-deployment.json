@@ -1,0 +1,11 @@
+{
+  "id": "026-dr-guid-marketplace-deployment",
+  "name": "026-DR-GUID-marketplace-deployment",
+  "version": "1.0.0",
+  "description": "Quick Deploy Guide - claudecodeplugins.io",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/026-DR-GUID-marketplace-deployment.md",
+    "provides_capability": "external-skill"
+  }
+}

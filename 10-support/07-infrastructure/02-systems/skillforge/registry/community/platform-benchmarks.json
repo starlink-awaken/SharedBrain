@@ -1,0 +1,11 @@
+{
+  "id": "platform-benchmarks",
+  "name": "platform-benchmarks",
+  "version": "1.0.0",
+  "description": "Social Media Platform Benchmarks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/social-media-analyzer/references/platform-benchmarks.md",
+    "provides_capability": "external-skill"
+  }
+}

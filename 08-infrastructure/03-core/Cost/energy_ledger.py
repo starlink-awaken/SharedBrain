@@ -10,7 +10,7 @@ class EnergyLedger:
     Manages Energy Units (EU) for Agents to ensure economic sustainability.
     """
 
-    def __init__(self, db_path: str = "07-memory/04-state/energy_ledger.db"):
+    def __init__(self, db_path: str = "07-memory/02-state/energy_ledger.db"):
         self.db_path = db_path
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()

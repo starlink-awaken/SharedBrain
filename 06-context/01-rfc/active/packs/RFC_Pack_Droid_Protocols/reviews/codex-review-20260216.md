@@ -261,8 +261,8 @@ Codex review 20260216 ≝ { ... }
 
 ### 6.2 参考文件
 
-- `04-governance/02-standards/system-layering.md`
-- `04-governance/02-standards/soul-interface.md`
+- `04-governance/03-standards/system-layering.md`
+- `04-governance/03-standards/soul-interface.md`
 - `06-context/01-rfc/active/rfc--layer-thinking-protocol-20260215.md`
 - `06-context/01-rfc/active/rfc--file-protection-system--20260215.md`
 

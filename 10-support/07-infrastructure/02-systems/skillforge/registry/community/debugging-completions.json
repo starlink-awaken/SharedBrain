@@ -1,0 +1,11 @@
+{
+  "id": "debugging-completions",
+  "name": "debugging-completions",
+  "version": "1.0.0",
+  "description": "Debugging Completions",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-debug-bundle/references/debugging-completions.md",
+    "provides_capability": "external-skill"
+  }
+}

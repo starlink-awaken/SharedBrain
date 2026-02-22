@@ -1,0 +1,11 @@
+{
+  "id": "pr-triage-02",
+  "name": "PR-Triage-02",
+  "version": "1.0.0",
+  "description": "Phase 02: Close Junk/Suspicious PRs & Duplicate PRs",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/PR-Triage/PR-Triage-02.md",
+    "provides_capability": "external-skill"
+  }
+}

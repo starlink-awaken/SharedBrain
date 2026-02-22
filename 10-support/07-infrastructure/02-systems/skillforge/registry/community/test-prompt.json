@@ -1,0 +1,11 @@
+{
+  "id": "test-prompt",
+  "name": "test-prompt",
+  "version": "1.0.0",
+  "description": "/customaize-agent:test-prompt - Prompt Testing with Subagents",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/customaize-agent/test-prompt.md",
+    "provides_capability": "external-skill"
+  }
+}

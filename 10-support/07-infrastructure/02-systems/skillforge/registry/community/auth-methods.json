@@ -1,0 +1,11 @@
+{
+  "id": "auth-methods",
+  "name": "auth-methods",
+  "version": "1.0.0",
+  "description": "Neon Auth - Auth Methods Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/database/using-neon/references/neon-auth/auth-methods.md",
+    "provides_capability": "external-skill"
+  }
+}

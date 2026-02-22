@@ -1,6 +1,6 @@
 # SharedBrain 系统配置文件
 # 集中管理系统参数，避免硬编码
-# Authority: 04-governance/02-standards/configuration-management.md
+# Authority: 04-governance/03-standards/configuration-management.md
 
 # ========================================
 # 神经脉冲守护进程配置
@@ -17,7 +17,7 @@ pulsar:
     event_db: "07-memory/02-state/event_log.db"
     matrix_data: "08-infrastructure/02-systems/matrix/matrix_data.json"
     bulletin: "08-infrastructure/01-hive/Bulletin.md"
-    archive_dir: "07-memory/06-archive"
+    archive_dir: "07-memory/12-archive"
     interrupt_queue: "07-memory/02-state/interrupt_queue.json"
 
   # 任务扫描器触发频率（每 N 个周期）
@@ -58,7 +58,7 @@ governor:
   # 备份配置
   backup:
     enabled: true
-    backup_dir: "07-memory/06-archive/backups"
+    backup_dir: "07-memory/12-archive/backups"
     max_backup_age_days: 30
 
 # ========================================
@@ -69,7 +69,7 @@ health:
   db_path: "07-memory/02-state/event_log.db"
 
   # 归档目录
-  archive_dir: "07-memory/06-archive"
+  archive_dir: "07-memory/12-archive"
 
   # 数据库大小阈值（MB）
   db_size_threshold_mb: 100

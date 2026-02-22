@@ -1,0 +1,11 @@
+{
+  "id": "transformers-integration",
+  "name": "transformers-integration",
+  "version": "1.0.0",
+  "description": "HuggingFace Transformers Integration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/optimization-flash-attention/references/transformers-integration.md",
+    "provides_capability": "external-skill"
+  }
+}

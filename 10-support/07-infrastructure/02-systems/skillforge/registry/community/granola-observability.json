@@ -1,0 +1,11 @@
+{
+  "id": "granola-observability",
+  "name": "granola-observability",
+  "version": "1.0.0",
+  "description": "granola-observability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/granola/granola-observability.md",
+    "provides_capability": "external-skill"
+  }
+}

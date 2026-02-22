@@ -1,0 +1,11 @@
+{
+  "id": "superpowers",
+  "name": "superpowers",
+  "version": "1.0.0",
+  "description": "Superpowers: A Research Document on obra/superpowers",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/research/superpowers.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -3,7 +3,7 @@ Type: RFC
 Status: ACTIVE
 Version: 1.2
 Owner: '@Worker-Claude'
-Authority: 04-governance/03-protocols/rfc-protocol.md
+Authority: 04-governance/02-protocols/rfc-protocol.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L3
@@ -70,13 +70,13 @@ Rfc proposal governance system 20260217 ≝ { ... }
 
 提案治理需要整合以下已有机制：
 
-1. **RFC Protocol** (`04-governance/03-protocols/rfc-protocol.md`)
-2. **C-Hive** (`04-governance/03-protocols/c-hive.md`)
+1. **RFC Protocol** (`04-governance/02-protocols/rfc-protocol.md`)
+2. **C-Hive** (`04-governance/02-protocols/c-hive.md`)
 3. **LTP (Layer Thinking Protocol)**
 4. **LPP (Layer Promotion Protocol)**
 5. **十柱架构** (00-10)
-6. **System Layering** (`04-governance/02-standards/system-layering.md`)
-7. **Document Standard** (`04-governance/02-standards/document-standard.md`)
+6. **System Layering** (`04-governance/03-standards/system-layering.md`)
+7. **Document Standard** (`04-governance/03-standards/document-standard.md`)
 
 ---
 

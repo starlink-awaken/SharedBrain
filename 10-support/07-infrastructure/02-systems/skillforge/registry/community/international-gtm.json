@@ -1,0 +1,11 @@
+{
+  "id": "international-gtm",
+  "name": "international-gtm",
+  "version": "1.0.0",
+  "description": "International GTM Playbooks",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/marketing-strategy-pmm/references/international-gtm.md",
+    "provides_capability": "external-skill"
+  }
+}

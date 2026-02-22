@@ -1,0 +1,11 @@
+{
+  "id": "api-reference",
+  "name": "api-reference",
+  "version": "1.0.0",
+  "description": "miles API Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/post-training-miles/references/api-reference.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "batch-image-processing",
+  "name": "batch-image-processing",
+  "version": "1.0.0",
+  "description": "Batch Image Processing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-image-to-video/references/batch-image-processing.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "naming-standards",
+  "name": "naming-standards",
+  "version": "1.0.0",
+  "description": "Naming & Coding Standards",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/avalonia-zafiro-development/naming-standards.md",
+    "provides_capability": "external-skill"
+  }
+}

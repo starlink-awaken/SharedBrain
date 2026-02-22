@@ -210,7 +210,7 @@ S-Promote:
 ---
 
 *参考:*
-- `04-governance/02-standards/system-layering.md` — 系统分层标准
-- `04-governance/02-standards/retrospective.md` — 复盘标准
-- `04-governance/02-standards/soul-interface.md` — 灵魂接口标准
-- `10-support/04-capabilities/Patterns/extract-wisdom.md` — 智慧提取模式
+- `04-governance/03-standards/system-layering.md` — 系统分层标准
+- `04-governance/03-standards/retrospective.md` — 复盘标准
+- `04-governance/03-standards/soul-interface.md` — 灵魂接口标准
+- `10-support/05-capabilities/Patterns/extract-wisdom.md` — 智慧提取模式

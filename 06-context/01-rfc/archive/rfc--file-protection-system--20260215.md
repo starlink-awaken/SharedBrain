@@ -73,7 +73,7 @@ Doc ≝ {Intent, Structure, Constraints}
 | :----------- | :---------------------------------------------------------------- | :---------- | :------------------- | :--- |
 | **绝对核心** | `00-origin/`, `01-philosophy/`, `02-heaven/`, `03-vision/`        | 🔴 ABSOLUTE | 仅 INT-0 授权        | 全量 |
 | **L1 治理**  | `04-governance/01-constitution/`, `04-governance/04-constraints/` | 🟠 STRICT   | INT-1+ 授权          | 全量 |
-| **L2 标准**  | `04-governance/02-standards/`, `04-governance/03-protocols/`      | 🟡 MODERATE | Worker 确认 + 回收站 | 记录 |
+| **L2 标准**  | `04-governance/03-standards/`, `04-governance/02-protocols/`      | 🟡 MODERATE | Worker 确认 + 回收站 | 记录 |
 | **L3 执行**  | `05-actors/`, `06-context/`                                       | 🟢 LIGHT    | 回收站               | 可选 |
 | **L4 运营**  | `07-memory/`, `08-infrastructure/`, `09-output/`, `10-support/`   | ⚪ BASIC    | 回收站               | 可选 |
 
@@ -88,7 +88,7 @@ ABSOLUTE (绝对核心 - L-2~L1):
 
 L1 CRITICAL:
 - 04-governance/01-constitution/charter.md (宪章)
-- 04-governance/03-protocols/c-hive.md (通信协议)
+- 04-governance/02-protocols/c-hive.md (通信协议)
 - 04-governance/04-constraints/rules/meta-rules.md (元规则)
 
 L2 CRITICAL:
@@ -353,7 +353,7 @@ DELIVERY 检查 (必须全部通过):
 | 伪造日志 | V-1 警告    | V-2 暂停 | 驱逐     |
 | 拒绝检查 | V-1 警告    | V-2 暂停 | 驱逐     |
 
-**违规记录位置**: `07-memory/04-learnings/violations/file-guard/`
+**违规记录位置**: `07-memory/06-learnings/violations/file-guard/`
 
 #### 信任分数关联
 
@@ -673,8 +673,8 @@ meta_rules:
 ## 参考文档
 
 - [meta-rules.yaml](../../../08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml)
-- [soul-interface.md](../../../04-governance/02-standards/soul-interface.md)
-- [c-hive.md](../../../04-governance/03-protocols/hive-protocol.md)
+- [soul-interface.md](../../../04-governance/03-standards/soul-interface.md)
+- [c-hive.md](../../../04-governance/02-protocols/hive-protocol.md)
 
 ---
 

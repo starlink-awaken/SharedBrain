@@ -1,0 +1,11 @@
+{
+  "id": "openrouter-data-handling",
+  "name": "openrouter-data-handling",
+  "version": "1.0.0",
+  "description": "Openrouter Data Handling",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-data-privacy/references/openrouter-data-handling.md",
+    "provides_capability": "external-skill"
+  }
+}

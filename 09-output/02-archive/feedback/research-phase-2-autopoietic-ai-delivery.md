@@ -263,7 +263,7 @@ Document(research-phase-2-autopoietic-ai-delivery) ⊢ Integrated
 ## 备注
 
 本任务的所有交付物均：
-- ✅ 遵循 ShareBrain 文档标准 (04-governance/02-standards/)
+- ✅ 遵循 ShareBrain 文档标准 (04-governance/03-standards/)
 - ✅ 符合十柱架构 (L0-L10)
 - ✅ 与 Genesis Protocol 兼容
 - ✅ 基于 2025-2026 最新研究

@@ -1,0 +1,11 @@
+{
+  "id": "python-example",
+  "name": "python-example",
+  "version": "1.0.0",
+  "description": "Python Example",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-hello-world/references/python-example.md",
+    "provides_capability": "external-skill"
+  }
+}

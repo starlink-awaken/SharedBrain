@@ -1,0 +1,11 @@
+{
+  "id": "fondo-prod-checklist",
+  "name": "fondo-prod-checklist",
+  "version": "1.0.0",
+  "description": "fondo-prod-checklist",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fondo/fondo-prod-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

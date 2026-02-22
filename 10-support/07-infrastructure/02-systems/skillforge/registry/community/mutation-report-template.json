@@ -1,0 +1,11 @@
+{
+  "id": "mutation_report_template",
+  "name": "mutation_report_template",
+  "version": "1.0.0",
+  "description": "Mutation Test Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/testing/mutation-test-runner/skills/running-mutation-tests/assets/mutation_report_template.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "unsupported-opcodes",
+  "name": "unsupported-opcodes",
+  "version": "1.0.0",
+  "description": "Unsupported Opcodes on EVM-Compatible Chains",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/unsupported-opcodes.md",
+    "provides_capability": "external-skill"
+  }
+}

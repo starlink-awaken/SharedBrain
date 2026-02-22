@@ -1,0 +1,11 @@
+{
+  "id": "model-validation",
+  "name": "model-validation",
+  "version": "1.0.0",
+  "description": "Model Validation",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/ml-pipeline/references/model-validation.md",
+    "provides_capability": "external-skill"
+  }
+}

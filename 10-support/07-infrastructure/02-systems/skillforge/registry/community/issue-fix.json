@@ -1,0 +1,11 @@
+{
+  "id": "issue-fix",
+  "name": "issue-fix",
+  "version": "1.0.0",
+  "description": "Issue Fix Context",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/oh-my-claudecode/skills/project-session-manager/templates/issue-fix.md",
+    "provides_capability": "external-skill"
+  }
+}

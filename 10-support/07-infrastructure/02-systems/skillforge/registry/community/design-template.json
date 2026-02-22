@@ -1,0 +1,11 @@
+{
+  "id": "design-template",
+  "name": "design-template",
+  "version": "1.0.0",
+  "description": "Three-Perspective Design",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/fullstack-guardian/references/design-template.md",
+    "provides_capability": "external-skill"
+  }
+}

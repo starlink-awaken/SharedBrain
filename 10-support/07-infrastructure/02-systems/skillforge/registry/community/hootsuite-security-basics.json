@@ -1,0 +1,11 @@
+{
+  "id": "hootsuite-security-basics",
+  "name": "hootsuite-security-basics",
+  "version": "1.0.0",
+  "description": "hootsuite-security-basics",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/hootsuite/hootsuite-security-basics.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -3,7 +3,7 @@ Type: Review Request
 Status: ACTIVE
 Version: '1.1'
 Owner: '@team-lead'
-Authority: 04-governance/03-protocols/RFC.md
+Authority: 04-governance/02-protocols/RFC.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L3

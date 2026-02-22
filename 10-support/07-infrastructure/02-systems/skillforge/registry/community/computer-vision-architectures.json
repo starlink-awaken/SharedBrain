@@ -1,0 +1,11 @@
+{
+  "id": "computer_vision_architectures",
+  "name": "computer_vision_architectures",
+  "version": "1.0.0",
+  "description": "Computer Vision Architectures",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-computer-vision/references/computer_vision_architectures.md",
+    "provides_capability": "external-skill"
+  }
+}

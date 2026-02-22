@@ -26,15 +26,15 @@ Any architectural, strategic, or high-level protocol change **must** be proposed
 
 ## 🛠️ Developer Workflow
 
-- **Coding Standard**: Follow [Document Standard](./04-governance/02-standards/document-standard.md).
+- **Coding Standard**: Follow [Document Standard](./04-governance/03-standards/document-standard.md).
 - **Testing**: Ensure all changes pass existing `tests/`.
 - **Governance**: Run `./brain check` before committing.
 
 ## 🔗 Key Protocols
 
-- [**Creation Protocol**](./04-governance/03-protocols/creation-protocol.md)
+- [**Creation Protocol**](./04-governance/02-protocols/creation-protocol.md)
 - [**RFC Protocol**](./06-context/01-rfc/active/rfc-protocol.md)
-- [**Layer Promotion Protocol (LPP)**](./04-governance/03-protocols/lpp-protocol.md)
+- [**Layer Promotion Protocol (LPP)**](./04-governance/02-protocols/lpp-protocol.md)
 
 ---
 *SharedBrain enforces strict adherence to these protocols to maintain structural integrity.*

@@ -1,0 +1,11 @@
+{
+  "id": "transpilation",
+  "name": "transpilation",
+  "version": "1.0.0",
+  "description": "Circuit Transpilation and Optimization",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/qiskit/references/transpilation.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "compliance_requirements",
+  "name": "compliance_requirements",
+  "version": "1.0.0",
+  "description": "Compliance Requirements Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/senior-secops/references/compliance_requirements.md",
+    "provides_capability": "external-skill"
+  }
+}

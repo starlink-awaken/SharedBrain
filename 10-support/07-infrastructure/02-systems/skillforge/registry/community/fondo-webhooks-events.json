@@ -1,0 +1,11 @@
+{
+  "id": "fondo-webhooks-events",
+  "name": "fondo-webhooks-events",
+  "version": "1.0.0",
+  "description": "fondo-webhooks-events",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/fondo/fondo-webhooks-events.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "pr-triage-06",
+  "name": "PR-Triage-06",
+  "version": "1.0.0",
+  "description": "Phase 06: Process/Zombie Management",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/PR-Triage/PR-Triage-06.md",
+    "provides_capability": "external-skill"
+  }
+}

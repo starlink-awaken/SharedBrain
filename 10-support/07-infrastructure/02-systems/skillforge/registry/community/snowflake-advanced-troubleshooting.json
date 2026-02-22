@@ -1,0 +1,11 @@
+{
+  "id": "snowflake-advanced-troubleshooting",
+  "name": "snowflake-advanced-troubleshooting",
+  "version": "1.0.0",
+  "description": "snowflake-advanced-troubleshooting",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/snowflake/snowflake-advanced-troubleshooting.md",
+    "provides_capability": "external-skill"
+  }
+}

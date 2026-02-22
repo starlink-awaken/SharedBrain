@@ -8,9 +8,9 @@ Created: "2026-02-21"
 Updated: "2026-02-21"
 Layer: L1
 Depends-On:
-  - 04-governance/03-protocols/ecu-whitepaper-v0.md
-  - 04-governance/03-protocols/delegated-autonomy-raci.md
-  - 04-governance/03-protocols/decision-authorization-protocol.md
+  - 04-governance/02-protocols/ecu-whitepaper-v0.md
+  - 04-governance/02-protocols/delegated-autonomy-raci.md
+  - 04-governance/02-protocols/decision-authorization-protocol.md
   - 03-vision/phase3-symbiosis-blueprint.md
 ---
 
@@ -20,9 +20,9 @@ Depends-On:
 This document defines Phase 1 success criteria for the Autonomous Digital Enterprise using two metric classes: P0 hard gates (sprint-blocking) and P1 optimization metrics (non-blocking, improvement-oriented). P0 metrics enforce fail-closed governance and financial safety; P1 metrics drive throughput, quality, and process efficiency. Economic and governance controls are normatively anchored to the ECU Whitepaper and Delegated Autonomy RACI protocol.
 
 ## 1. Scope and Normative References
-- ECU economics baseline: `04-governance/03-protocols/ecu-whitepaper-v0.md`
-- Governance/RACI baseline: `04-governance/03-protocols/delegated-autonomy-raci.md`
-- Authority/escalation hierarchy: `04-governance/03-protocols/decision-authorization-protocol.md`
+- ECU economics baseline: `04-governance/02-protocols/ecu-whitepaper-v0.md`
+- Governance/RACI baseline: `04-governance/02-protocols/delegated-autonomy-raci.md`
+- Authority/escalation hierarchy: `04-governance/02-protocols/decision-authorization-protocol.md`
 - OKR and evidence-gate alignment: `03-vision/phase3-symbiosis-blueprint.md`
 
 ## 2. Metric Summary Table (Single View)

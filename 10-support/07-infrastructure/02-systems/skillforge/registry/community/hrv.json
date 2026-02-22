@@ -1,0 +1,11 @@
+{
+  "id": "hrv",
+  "name": "hrv",
+  "version": "1.0.0",
+  "description": "Heart Rate Variability (HRV) Analysis",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/neurokit2/references/hrv.md",
+    "provides_capability": "external-skill"
+  }
+}

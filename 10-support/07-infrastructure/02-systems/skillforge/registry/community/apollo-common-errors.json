@@ -1,0 +1,11 @@
+{
+  "id": "apollo-common-errors",
+  "name": "apollo-common-errors",
+  "version": "1.0.0",
+  "description": "apollo-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/apollo/apollo-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

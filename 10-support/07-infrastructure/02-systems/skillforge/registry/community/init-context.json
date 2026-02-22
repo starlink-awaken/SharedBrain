@@ -1,0 +1,11 @@
+{
+  "id": "init-context",
+  "name": "init-context",
+  "version": "1.0.0",
+  "description": "Task: Initialize Context",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/plugins/fpf/tasks/init-context.md",
+    "provides_capability": "external-skill"
+  }
+}

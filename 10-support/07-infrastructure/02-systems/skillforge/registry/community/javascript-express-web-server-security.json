@@ -1,0 +1,11 @@
+{
+  "id": "javascript-express-web-server-security",
+  "name": "javascript-express-web-server-security",
+  "version": "1.0.0",
+  "description": "Express (Node.js) Web Security Spec (Express 5.x / 4.19.2+, Node.js LTS)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/openai-security-best-practices/skills/openai-security-best-practices/references/javascript-express-web-server-security.md",
+    "provides_capability": "external-skill"
+  }
+}

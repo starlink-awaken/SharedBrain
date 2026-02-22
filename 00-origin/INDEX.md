@@ -22,8 +22,8 @@ Genesis Origin Layer - Declarations and Meta-Vision
 - [**01-meta-vision/**](./01-meta-vision/)
 - [**02-meta-arch/**](./02-meta-arch/INDEX.md)
 - [**03-manifesto/**](./03-manifesto/)
-- [**04-identity/**](./04-identity/)
-- [**05-blueprint/**](./05-blueprint/)
-- [**06-values/**](./06-values/)
-- [**07-legacy/**](./07-legacy/)
+- [**05-identity/**](./05-identity/)
+- [**06-blueprint/**](./06-blueprint/)
+- [**07-values/**](./07-values/)
+- [**08-legacy/**](./08-legacy/)
 

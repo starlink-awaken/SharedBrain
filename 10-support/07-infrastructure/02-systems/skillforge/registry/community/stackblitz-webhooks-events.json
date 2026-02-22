@@ -1,0 +1,11 @@
+{
+  "id": "stackblitz-webhooks-events",
+  "name": "stackblitz-webhooks-events",
+  "version": "1.0.0",
+  "description": "stackblitz-webhooks-events",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/stackblitz/stackblitz-webhooks-events.md",
+    "provides_capability": "external-skill"
+  }
+}

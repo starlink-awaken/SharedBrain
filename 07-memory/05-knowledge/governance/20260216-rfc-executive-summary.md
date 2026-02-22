@@ -3,7 +3,7 @@ Type: Report
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: 04-governance/03-protocols/RFC.md
+Authority: 04-governance/02-protocols/RFC.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L4
@@ -367,7 +367,7 @@ Layer: L4
 
 ### RFC文件位置
 ```
-/04-governance/03-protocols/
+/04-governance/02-protocols/
 ├── RFC_AGENT_PROTOCOL_v1_20260216.md
 ├── RFC_CAPABILITY_SYSTEM_v1_20260216.md
 ├── RFC_FINE_GRAINED_PERMISSION_v1_20260216.md
@@ -386,7 +386,7 @@ Layer: L4
 
 ### 治理规范
 ```
-/04-governance/02-standards/
+/04-governance/03-standards/
 ├── soul-interface.md (Agent 12维合约)
 ├── document-standard.md (文档规范)
 └── memory-management.md (内存管理规范)
@@ -473,5 +473,5 @@ Begin Q1 Implementation (W1 2026)
 ---
 
 *Author: @Worker-Antigravity*  
-*Authority: 04-governance/03-protocols/RFC.md*  
+*Authority: 04-governance/02-protocols/RFC.md*  
 *Constraint Level: RECOMMENDED (🟠 Board decision required)*

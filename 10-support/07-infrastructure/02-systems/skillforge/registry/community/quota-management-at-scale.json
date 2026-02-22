@@ -1,0 +1,11 @@
+{
+  "id": "quota-management-at-scale",
+  "name": "quota-management-at-scale",
+  "version": "1.0.0",
+  "description": "Quota Management At Scale",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-load-scale/references/quota-management-at-scale.md",
+    "provides_capability": "external-skill"
+  }
+}

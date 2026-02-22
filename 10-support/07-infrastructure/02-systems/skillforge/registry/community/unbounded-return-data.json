@@ -1,0 +1,11 @@
+{
+  "id": "unbounded-return-data",
+  "name": "unbounded-return-data",
+  "version": "1.0.0",
+  "description": "Unbounded Return Data",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/trailofbits-skills-curated/plugins/scv-scan/skills/scv-scan/references/unbounded-return-data.md",
+    "provides_capability": "external-skill"
+  }
+}

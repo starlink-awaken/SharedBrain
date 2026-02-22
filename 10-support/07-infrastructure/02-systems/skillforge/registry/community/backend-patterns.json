@@ -1,0 +1,11 @@
+{
+  "id": "backend-patterns",
+  "name": "backend-patterns",
+  "version": "1.0.0",
+  "description": "Backend Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/fullstack-guardian/references/backend-patterns.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "standard_library",
+  "name": "STANDARD_LIBRARY",
+  "version": "1.0.0",
+  "description": "Standard Library Reference - Python Code Node",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/workflow-automation/n8n/n8n-code-python/STANDARD_LIBRARY.md",
+    "provides_capability": "external-skill"
+  }
+}

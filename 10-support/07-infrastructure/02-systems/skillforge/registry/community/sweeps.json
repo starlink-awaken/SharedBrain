@@ -1,0 +1,11 @@
+{
+  "id": "sweeps",
+  "name": "sweeps",
+  "version": "1.0.0",
+  "description": "Comprehensive Hyperparameter Sweeps Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/mlops-weights-and-biases/references/sweeps.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "perplexity-common-errors",
+  "name": "perplexity-common-errors",
+  "version": "1.0.0",
+  "description": "perplexity-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/perplexity/perplexity-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

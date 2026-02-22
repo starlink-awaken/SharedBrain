@@ -1,0 +1,11 @@
+{
+  "id": "python-client-pattern",
+  "name": "python-client-pattern",
+  "version": "1.0.0",
+  "description": "Python Client Pattern",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-sdk-patterns/references/python-client-pattern.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -3,7 +3,7 @@ Type: RFC
 Status: DRAFT
 Version: '1.0'
 Owner: '@Worker-Kiro'
-Authority: 04-governance/03-protocols/rfc-protocol.md
+Authority: 04-governance/02-protocols/rfc-protocol.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L3
@@ -332,10 +332,10 @@ Week 2:
 ## 8. 相关文档
 
 - RFC-20260216-LARM-01: LayerMap 对齐与治理修复提案
-- 04-governance/02-standards/document-standard.md: 文档标准
+- 04-governance/03-standards/document-standard.md: 文档标准
 - .layermap.yaml: Layer 映射配置
-- 04-governance/03-protocols/rfc-protocol.md: RFC 协议
-- 06-context/02-projects/governance-remediation-2026/: 项目详细文档
+- 04-governance/02-protocols/rfc-protocol.md: RFC 协议
+- 06-context/03-projects/governance-remediation-2026/: 项目详细文档
 
 ## 9. 自审结论
 

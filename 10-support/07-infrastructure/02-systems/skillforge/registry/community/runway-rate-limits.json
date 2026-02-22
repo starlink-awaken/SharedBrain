@@ -1,0 +1,11 @@
+{
+  "id": "runway-rate-limits",
+  "name": "runway-rate-limits",
+  "version": "1.0.0",
+  "description": "runway-rate-limits",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/runway/runway-rate-limits.md",
+    "provides_capability": "external-skill"
+  }
+}

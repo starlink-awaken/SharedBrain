@@ -1,0 +1,11 @@
+{
+  "id": "network-security",
+  "name": "network-security",
+  "version": "1.0.0",
+  "description": "Network Security",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-privacy-settings/references/network-security.md",
+    "provides_capability": "external-skill"
+  }
+}

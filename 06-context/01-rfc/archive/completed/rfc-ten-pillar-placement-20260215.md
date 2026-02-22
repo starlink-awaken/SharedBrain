@@ -58,7 +58,7 @@ RFC_ProtocolT : RFC
 - ✅ 修复所有 RFC 格式合规性问题
 
 **核心变更**:
-1. 新增文件: `04-governance/03-protocols/protocol-t-ten-pillar.md` (L2 协议)
+1. 新增文件: `04-governance/02-protocols/protocol-t-ten-pillar.md` (L2 协议)
 2. 追加内容: `01-philosophy/02-dimensions/03-constraint/extensions.md` (L-1 第四约束子类)
 3. 新增文件: `10-support/03-templates/ten-pillar-template.md` (L4 工具)
 
@@ -162,7 +162,7 @@ ModelConstraint > ArchitectureConstraint > CoverageConstraint > FileConstraint
 
 ### 3.3 L2 协议: Protocol-T — 十柱覆盖协议
 
-**新增文件**: `04-governance/03-protocols/protocol-t-ten-pillar.md`
+**新增文件**: `04-governance/02-protocols/protocol-t-ten-pillar.md`
 
 **协议内容**:
 
@@ -323,7 +323,7 @@ Protocol-T 作为 L2 协议，**从属于** L0 元规则：
 | 2. 评估 | 收集失败数据并分析原因                                       | @Builder         |
 | 3. 决策 | @Prime 裁定回滚或调整                                        | @Prime           |
 | 4. 执行 | 删除 `protocol-t-ten-pillar.md`；回滚 extensions.md 追加内容 | @Worker          |
-| 5. 记录 | 将回滚经验写入 `07-memory/04-learnings/`                     | @Keeper          |
+| 5. 记录 | 将回滚经验写入 `07-memory/06-learnings/`                     | @Keeper          |
 
 **回滚成本**: 低。L2 协议和 L-1 追加内容可安全移除，不影响任何上层约束。
 
@@ -411,7 +411,7 @@ Protocol-T 作为 L2 协议，**从属于** L0 元规则：
 
 | 文档               | 位置                                                            | 关联              |
 | :----------------- | :-------------------------------------------------------------- | :---------------- |
-| RFC 协议           | `04-governance/03-protocols/rfc.md`                             | 本提案格式标准    |
+| RFC 协议           | `04-governance/02-protocols/rfc.md`                             | 本提案格式标准    |
 | 约束论扩展         | `01-philosophy/02-dimensions/03-constraint/extensions.md`       | L-1 扩展目标      |
 | Meta-Rules         | `02-heaven/03-constraint/meta-rules.md`                         | L0 约束（不修改） |
 | Philosophy INDEX   | `01-philosophy/INDEX.md`                                        | L-1 维度体系      |

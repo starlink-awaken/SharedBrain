@@ -1,0 +1,11 @@
+{
+  "id": "secure-configuration",
+  "name": "secure-configuration",
+  "version": "1.0.0",
+  "description": "Secure Configuration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-security-basics/references/secure-configuration.md",
+    "provides_capability": "external-skill"
+  }
+}

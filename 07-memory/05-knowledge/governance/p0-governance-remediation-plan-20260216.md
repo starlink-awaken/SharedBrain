@@ -133,7 +133,7 @@ EGMP-Meta + EGMP-Suite:
 
 ## Task 2: LayerMap 执行协议 (⏱️ 2.5h)
 
-**文件**: `04-governance/03-protocols/layermap-execution-protocol.md`
+**文件**: `04-governance/02-protocols/layermap-execution-protocol.md`
 
 **输出结构**:
 
@@ -284,7 +284,7 @@ LayerMap 执行由 In-situ Governor 负责:
 ```
 Governor.check_permission(
   user_circle = 2,
-  file_path = "04-governance/02-standards/charter.md",
+  file_path = "04-governance/03-standards/charter.md",
   operation = "write"
 )
 → DENY (需 Circle 0)
@@ -410,7 +410,7 @@ ignored:
 
 ## Task 3: 产出流程定义 (⏱️ 1.5h)
 
-**文件**: `04-governance/02-standards/output-lifecycle-standard.md`
+**文件**: `04-governance/03-standards/output-lifecycle-standard.md`
 
 **核心内容**:
 
@@ -673,28 +673,28 @@ EGMP-Suite 可以启动 (将使用 EGMP-Meta 的结果)
 
 ```
 操作 1: 移动文件
-  从: 04-governance/02-standards/cognitive-alignment.md
-  至: 04-governance/03-protocols/cognitive-alignment-protocol.md
+  从: 04-governance/03-standards/cognitive-alignment.md
+  至: 04-governance/02-protocols/cognitive-alignment-protocol.md
   原因: 这是一个"执行规范"，不是"静态标准"
 
 操作 2: 移动文件
-  从: 04-governance/02-standards/knowledge-reuse.md
-  至: 04-governance/03-protocols/knowledge-reuse-protocol.md
+  从: 04-governance/03-standards/knowledge-reuse.md
+  至: 04-governance/02-protocols/knowledge-reuse-protocol.md
   原因: 定义了知识复用的"执行流程"
 
 操作 3: 移动文件
-  从: 04-governance/02-standards/decision-transparency.md
-  至: 04-governance/03-protocols/decision-transparency-protocol.md
+  从: 04-governance/03-standards/decision-transparency.md
+  至: 04-governance/02-protocols/decision-transparency-protocol.md
   原因: 这是"透明度保证的执行机制"
 
 操作 4: 移动文件
-  从: 04-governance/02-standards/value-drift-detection.md
-  至: 04-governance/03-protocols/value-drift-detection-protocol.md
+  从: 04-governance/03-standards/value-drift-detection.md
+  至: 04-governance/02-protocols/value-drift-detection-protocol.md
   原因: 定义了"检测和响应的动态流程"
 
 操作 5: 更新索引
-  更新: 04-governance/02-standards/README.md
-  更新: 04-governance/03-protocols/README.md
+  更新: 04-governance/03-standards/README.md
+  更新: 04-governance/02-protocols/README.md
   说明: 反映新的分类
 ```
 

@@ -1,0 +1,11 @@
+{
+  "id": "completion-report",
+  "name": "COMPLETION-REPORT",
+  "version": "1.0.0",
+  "description": "WebSocket Integration - Completion Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/packages/analytics-dashboard/COMPLETION-REPORT.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "03-validation",
+  "name": "03-validation",
+  "version": "1.0.0",
+  "description": "\u7b2c\u4e09\u9636\u6bb5\uff1a\u89c2\u70b9\u9a8c\u8bc1",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/thought-mining/stages/03-validation.md",
+    "provides_capability": "external-skill"
+  }
+}

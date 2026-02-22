@@ -1,0 +1,11 @@
+{
+  "id": "env-config",
+  "name": "env-config",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/devops/environment-config-manager/commands/env-config.md",
+    "provides_capability": "external-skill"
+  }
+}

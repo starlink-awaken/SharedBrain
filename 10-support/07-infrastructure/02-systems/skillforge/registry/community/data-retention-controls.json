@@ -1,0 +1,11 @@
+{
+  "id": "data-retention-controls",
+  "name": "data-retention-controls",
+  "version": "1.0.0",
+  "description": "Data Retention Controls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-data-privacy/references/data-retention-controls.md",
+    "provides_capability": "external-skill"
+  }
+}

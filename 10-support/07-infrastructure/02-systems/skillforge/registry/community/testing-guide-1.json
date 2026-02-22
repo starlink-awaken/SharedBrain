@@ -1,0 +1,11 @@
+{
+  "id": "testing_guide",
+  "name": "TESTING_GUIDE",
+  "version": "1.0.0",
+  "description": "Testing Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/Skill_Seekers/docs/guides/TESTING_GUIDE.md",
+    "provides_capability": "external-skill"
+  }
+}

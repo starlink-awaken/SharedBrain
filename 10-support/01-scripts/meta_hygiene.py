@@ -23,7 +23,7 @@ def run_hygiene():
     print("[MetaHygiene] Starting system-wide metadata healing...")
     count = 0
     for root, _, files in os.walk(ROOT_DIR):
-        if any(x in root for x in [".git", "node_modules", "99-backup", "07-memory/04-backups"]):
+        if any(x in root for x in [".git", "node_modules", "99-backup", "07-memory/11-backups"]):
             continue
         for file in files:
             if not file.endswith(".md"):

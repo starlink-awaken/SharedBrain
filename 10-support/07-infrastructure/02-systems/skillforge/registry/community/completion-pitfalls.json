@@ -1,0 +1,11 @@
+{
+  "id": "completion-pitfalls",
+  "name": "completion-pitfalls",
+  "version": "1.0.0",
+  "description": "Completion Pitfalls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/cursor-pack/skills/cursor-known-pitfalls/references/completion-pitfalls.md",
+    "provides_capability": "external-skill"
+  }
+}

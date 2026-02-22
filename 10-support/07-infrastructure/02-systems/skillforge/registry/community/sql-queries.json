@@ -1,0 +1,11 @@
+{
+  "id": "sql_queries",
+  "name": "sql_queries",
+  "version": "1.0.0",
+  "description": "SQL Query Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/transcript-fixer/references/sql_queries.md",
+    "provides_capability": "external-skill"
+  }
+}

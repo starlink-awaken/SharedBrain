@@ -1,0 +1,11 @@
+{
+  "id": "192-dr-guid-marketplace-seo",
+  "name": "192-DR-GUID-marketplace-seo",
+  "version": "1.0.0",
+  "description": "SEO Setup Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/192-DR-GUID-marketplace-seo.md",
+    "provides_capability": "external-skill"
+  }
+}

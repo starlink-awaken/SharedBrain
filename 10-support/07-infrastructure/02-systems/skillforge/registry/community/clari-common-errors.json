@@ -1,0 +1,11 @@
+{
+  "id": "clari-common-errors",
+  "name": "clari-common-errors",
+  "version": "1.0.0",
+  "description": "clari-common-errors",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/clari/clari-common-errors.md",
+    "provides_capability": "external-skill"
+  }
+}

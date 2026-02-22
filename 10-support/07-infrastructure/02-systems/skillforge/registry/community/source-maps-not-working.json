@@ -1,0 +1,11 @@
+{
+  "id": "source-maps-not-working",
+  "name": "source-maps-not-working",
+  "version": "1.0.0",
+  "description": "Source Maps Not Working",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-advanced-troubleshooting/references/source-maps-not-working.md",
+    "provides_capability": "external-skill"
+  }
+}

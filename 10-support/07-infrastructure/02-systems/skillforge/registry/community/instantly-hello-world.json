@@ -1,0 +1,11 @@
+{
+  "id": "instantly-hello-world",
+  "name": "instantly-hello-world",
+  "version": "1.0.0",
+  "description": "instantly-hello-world",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/instantly/instantly-hello-world.md",
+    "provides_capability": "external-skill"
+  }
+}

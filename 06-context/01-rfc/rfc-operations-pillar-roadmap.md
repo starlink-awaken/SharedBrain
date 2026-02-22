@@ -39,7 +39,7 @@ class BiologicalEventLogManager(EventLogManager):
         # ... (schema from RFC)
 ```
 
-**Migration script: `10-support/02-bridge/migrate_biological_ops.py`** (already designed)
+**Migration script: `10-support/03-bridge/migrate_biological_ops.py`** (already designed)
 
 **Testing: `tests/test_biological_event_log.py`**
 

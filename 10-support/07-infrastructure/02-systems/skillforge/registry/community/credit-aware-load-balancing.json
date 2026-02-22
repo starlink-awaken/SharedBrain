@@ -1,0 +1,11 @@
+{
+  "id": "credit-aware-load-balancing",
+  "name": "credit-aware-load-balancing",
+  "version": "1.0.0",
+  "description": "Credit-Aware Load Balancing",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-load-balancing/references/credit-aware-load-balancing.md",
+    "provides_capability": "external-skill"
+  }
+}

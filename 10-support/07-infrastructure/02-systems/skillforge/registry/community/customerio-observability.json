@@ -1,0 +1,11 @@
+{
+  "id": "customerio-observability",
+  "name": "customerio-observability",
+  "version": "1.0.0",
+  "description": "customerio-observability",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/customerio/customerio-observability.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "tree-of-thoughts",
+  "name": "tree-of-thoughts",
+  "version": "1.0.0",
+  "description": "/tree-of-thoughts - Tree of Thoughts with Adaptive Strategy",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/context-engineering-kit/docs/plugins/sadd/tree-of-thoughts.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "authentication-errors-(401)",
+  "name": "authentication-errors-(401)",
+  "version": "1.0.0",
+  "description": "Authentication Errors (401)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/openrouter-pack/skills/openrouter-common-errors/references/authentication-errors-(401).md",
+    "provides_capability": "external-skill"
+  }
+}

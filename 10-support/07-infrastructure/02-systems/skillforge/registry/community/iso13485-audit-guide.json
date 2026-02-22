@@ -1,0 +1,11 @@
+{
+  "id": "iso13485-audit-guide",
+  "name": "iso13485-audit-guide",
+  "version": "1.0.0",
+  "description": "ISO 13485 Audit Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/qms-audit-expert/references/iso13485-audit-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

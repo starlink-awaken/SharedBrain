@@ -1,0 +1,11 @@
+{
+  "id": "dpia_methodology",
+  "name": "dpia_methodology",
+  "version": "1.0.0",
+  "description": "DPIA Methodology",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/ra-qm-team/gdpr-dsgvo-expert/references/dpia_methodology.md",
+    "provides_capability": "external-skill"
+  }
+}

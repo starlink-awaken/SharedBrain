@@ -58,7 +58,7 @@ Owner: TBD
 ### 🔴 P0: GOVERNANCE PROTOCOL VACUUM
 **Severity**: BLOCKS Epoch Alpha declaration
 **Evidence**:
-- `04-governance/02-standards/` directory exists but is **EMPTY** (only __pycache__)
+- `04-governance/03-standards/` directory exists but is **EMPTY** (only __pycache__)
 - SOUL.md references (lines 93-98):
   - `command-standard.md` ❌
   - `capability-standard.md` ❌
@@ -75,7 +75,7 @@ Owner: TBD
 **Severity**: Data integrity risk
 **Evidence**:
 - EventLogManager schema exists with `git_status`, `vector_status`, `status` fields
-- SQLite event log DB exists and is hot (`07-memory/04-state/event_log.db`)
+- SQLite event log DB exists and is hot (`07-memory/02-state/event_log.db`)
 - **BUT**: No Vector backend implementation found
 - **AND**: No Git sync implementation found
 - Only 1/3 of 3PC commit completed
@@ -99,7 +99,7 @@ Owner: TBD
 ## 4. TOP 5 HIGHEST-ROI IMPROVEMENTS
 
 ### 1. 🎯 RESTORE GOVERNANCE STANDARDS (P0 | 2-3 hours)
-**Action**: Regenerate the 4 missing governance files in `04-governance/02-standards/`:
+**Action**: Regenerate the 4 missing governance files in `04-governance/03-standards/`:
 ```
 command-standard.md        # Define ./brain command matrix
 capability-standard.md     # Define actor capability boundaries
@@ -144,7 +144,7 @@ python3 08-infrastructure/02-systems/pao/neural-pulsar-daemon.py > /tmp/pulsar.l
 ---
 
 ### 5. 📋 INDEX ACTIVE SESSIONS (P1 | 1 hour)
-**Action**: Create `06-context/03-sessions/sessions-index.md`:
+**Action**: Create `06-context/04-sessions/sessions-index.md`:
 - List all active RFC packs
 - Track session state (in-progress, completed, blocked)
 - Link to worker assignments

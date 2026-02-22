@@ -1,0 +1,11 @@
+{
+  "id": "tissues-for-issues-01",
+  "name": "TISSUES-FOR-ISSUES-01",
+  "version": "1.0.0",
+  "description": "Phase 01: Comprehensive Issue & PR Categorization Report",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/Auto Run Docs/Wizard-2026-02-07-4/2026-02-07-Tissues-For-Issues/TISSUES-FOR-ISSUES-01.md",
+    "provides_capability": "external-skill"
+  }
+}

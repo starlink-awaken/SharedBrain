@@ -1,0 +1,11 @@
+{
+  "id": "notion-install-auth",
+  "name": "notion-install-auth",
+  "version": "1.0.0",
+  "description": "notion-install-auth",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/notion/notion-install-auth.md",
+    "provides_capability": "external-skill"
+  }
+}

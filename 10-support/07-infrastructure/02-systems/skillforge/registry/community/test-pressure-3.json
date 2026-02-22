@@ -1,0 +1,11 @@
+{
+  "id": "test-pressure-3",
+  "name": "test-pressure-3",
+  "version": "1.0.0",
+  "description": "Pressure Test 3: Authority + Social Pressure",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/development/systematic-debugging/test-pressure-3.md",
+    "provides_capability": "external-skill"
+  }
+}

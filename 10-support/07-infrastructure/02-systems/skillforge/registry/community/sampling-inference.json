@@ -1,0 +1,11 @@
+{
+  "id": "sampling_inference",
+  "name": "sampling_inference",
+  "version": "1.0.0",
+  "description": "PyMC Sampling and Inference Methods",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/scientific/pymc/references/sampling_inference.md",
+    "provides_capability": "external-skill"
+  }
+}

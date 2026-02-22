@@ -1,0 +1,11 @@
+{
+  "id": "communication",
+  "name": "communication",
+  "version": "1.0.0",
+  "description": "Inter-Service Communication Patterns",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/microservices-architect/references/communication.md",
+    "provides_capability": "external-skill"
+  }
+}

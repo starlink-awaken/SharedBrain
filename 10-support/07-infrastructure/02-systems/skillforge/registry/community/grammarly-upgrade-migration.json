@@ -1,0 +1,11 @@
+{
+  "id": "grammarly-upgrade-migration",
+  "name": "grammarly-upgrade-migration",
+  "version": "1.0.0",
+  "description": "grammarly-upgrade-migration",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/grammarly/grammarly-upgrade-migration.md",
+    "provides_capability": "external-skill"
+  }
+}

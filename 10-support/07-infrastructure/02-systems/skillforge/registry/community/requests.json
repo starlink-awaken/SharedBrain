@@ -1,0 +1,11 @@
+{
+  "id": "requests",
+  "name": "REQUESTS",
+  "version": "1.0.0",
+  "description": "Skill Requests",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/superpowers-skills/skills/REQUESTS.md",
+    "provides_capability": "external-skill"
+  }
+}

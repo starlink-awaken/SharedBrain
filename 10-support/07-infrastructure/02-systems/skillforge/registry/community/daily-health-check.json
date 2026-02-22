@@ -1,0 +1,11 @@
+{
+  "id": "daily-health-check",
+  "name": "daily-health-check",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/community/fairdb-ops-manager/commands/daily-health-check.md",
+    "provides_capability": "external-skill"
+  }
+}

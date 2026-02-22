@@ -1,0 +1,11 @@
+{
+  "id": "pr-610-review-fixes",
+  "name": "pr-610-review-fixes",
+  "version": "1.0.0",
+  "description": "Plan: Address PR 610 Review Issues",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-mem/.claude/plans/pr-610-review-fixes.md",
+    "provides_capability": "external-skill"
+  }
+}

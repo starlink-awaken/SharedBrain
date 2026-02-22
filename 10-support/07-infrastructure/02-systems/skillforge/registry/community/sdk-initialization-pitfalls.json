@@ -1,0 +1,11 @@
+{
+  "id": "sdk-initialization-pitfalls",
+  "name": "sdk-initialization-pitfalls",
+  "version": "1.0.0",
+  "description": "Sdk Initialization Pitfalls",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/sentry-pack/skills/sentry-known-pitfalls/references/sdk-initialization-pitfalls.md",
+    "provides_capability": "external-skill"
+  }
+}

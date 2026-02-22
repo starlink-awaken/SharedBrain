@@ -1,0 +1,11 @@
+{
+  "id": "keyword-research-guide",
+  "name": "keyword-research-guide",
+  "version": "1.0.0",
+  "description": "Keyword Research Guide",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/marketing-skill/app-store-optimization/references/keyword-research-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

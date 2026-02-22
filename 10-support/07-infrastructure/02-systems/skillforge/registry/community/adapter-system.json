@@ -1,0 +1,11 @@
+{
+  "id": "adapter-system",
+  "name": "adapter-system",
+  "version": "1.0.0",
+  "description": "Adapter and Interceptor System",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/ai-research/evaluation-nemo-evaluator/references/adapter-system.md",
+    "provides_capability": "external-skill"
+  }
+}

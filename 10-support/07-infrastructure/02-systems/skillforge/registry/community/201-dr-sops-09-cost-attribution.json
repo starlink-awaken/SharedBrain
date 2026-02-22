@@ -1,0 +1,11 @@
+{
+  "id": "201-dr-sops-09-cost-attribution",
+  "name": "201-DR-SOPS-09-cost-attribution",
+  "version": "1.0.0",
+  "description": "Cost Attribution System: Track and Optimize AI Spending",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/000-docs/201-DR-SOPS-09-cost-attribution.md",
+    "provides_capability": "external-skill"
+  }
+}

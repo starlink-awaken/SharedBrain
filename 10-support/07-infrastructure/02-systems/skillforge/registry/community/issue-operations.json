@@ -1,0 +1,11 @@
+{
+  "id": "issue_operations",
+  "name": "issue_operations",
+  "version": "1.0.0",
+  "description": "Issue Operations Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/daymade-skills/github-ops/references/issue_operations.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "maintenance",
+  "name": "maintenance",
+  "version": "1.0.0",
+  "description": "Database Maintenance",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-skills/skills/postgres-pro/references/maintenance.md",
+    "provides_capability": "external-skill"
+  }
+}

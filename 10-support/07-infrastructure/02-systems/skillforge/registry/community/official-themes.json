@@ -1,0 +1,11 @@
+{
+  "id": "official-themes",
+  "name": "official-themes",
+  "version": "1.0.0",
+  "description": "Marp Official Themes Reference",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/creative-design/marp-slide/references/official-themes.md",
+    "provides_capability": "external-skill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "iac-generate",
+  "name": "iac-generate",
+  "version": "1.0.0",
+  "description": "---",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/devops/infrastructure-as-code-generator/commands/iac-generate.md",
+    "provides_capability": "external-skill"
+  }
+}

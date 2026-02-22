@@ -1,0 +1,11 @@
+{
+  "id": "agent-coordination",
+  "name": "agent-coordination",
+  "version": "1.0.0",
+  "description": "Agent Coordination",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-templates/cli-tool/components/skills/business-marketing/app-builder/agent-coordination.md",
+    "provides_capability": "external-skill"
+  }
+}

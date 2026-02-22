@@ -1,0 +1,11 @@
+{
+  "id": "regression-checklist",
+  "name": "regression-checklist",
+  "version": "1.0.0",
+  "description": "Regression Checklist (Chrome Extension / promptV2.0)",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/yunshu-skillshub/req-change-workflow/references/regression-checklist.md",
+    "provides_capability": "external-skill"
+  }
+}

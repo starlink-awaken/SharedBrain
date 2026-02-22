@@ -7,5 +7,5 @@ semantic_index:
   status: "ACTIVE"
   child_dirs:
     - "01-rfc"
-    - "02-projects"
-    - "03-sessions"
+    - "03-projects"
+    - "04-sessions"

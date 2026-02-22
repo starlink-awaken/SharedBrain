@@ -1,0 +1,11 @@
+{
+  "id": "github-actions-workflow",
+  "name": "github-actions-workflow",
+  "version": "1.0.0",
+  "description": "Github Actions Workflow",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/klingai-pack/skills/klingai-ci-integration/references/github-actions-workflow.md",
+    "provides_capability": "external-skill"
+  }
+}

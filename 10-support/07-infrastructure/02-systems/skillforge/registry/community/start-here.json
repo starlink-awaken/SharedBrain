@@ -1,0 +1,11 @@
+{
+  "id": "start_here",
+  "name": "START_HERE",
+  "version": "1.0.0",
+  "description": "\ud83c\udfaf **START HERE: World-Class Team Skills**",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-skills/engineering-team/START_HERE.md",
+    "provides_capability": "external-skill"
+  }
+}

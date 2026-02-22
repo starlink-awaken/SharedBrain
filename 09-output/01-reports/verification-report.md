@@ -129,14 +129,14 @@ Phase 4: Archival
 ```
 ✅ Original M1 files preserved
 ✅ Consolidation records written to M4
-✅ Archive directory: 07-memory/06-archive/2026/02/18/
+✅ Archive directory: 07-memory/12-archive/2026/02/18/
 ✅ 13 files archived with metadata
 ```
 
 **Constraint 3: M1-M4 hierarchy preserved**
 ```
 ✅ M2 output: 07-memory/05-knowledge/{category}/
-✅ M4 archive: 07-memory/06-archive/{YYYY}/{MM}/{DD}/
+✅ M4 archive: 07-memory/12-archive/{YYYY}/{MM}/{DD}/
 ✅ No invalid layer claims detected
 ```
 

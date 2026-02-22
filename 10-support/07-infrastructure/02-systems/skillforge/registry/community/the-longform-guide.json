@@ -1,0 +1,11 @@
+{
+  "id": "the-longform-guide",
+  "name": "the-longform-guide",
+  "version": "1.0.0",
+  "description": "The Longform Guide to Everything Claude Code",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/everything-claude-code/the-longform-guide.md",
+    "provides_capability": "external-skill"
+  }
+}

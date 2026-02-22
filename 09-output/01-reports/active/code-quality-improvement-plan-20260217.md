@@ -222,7 +222,7 @@ governor:
 
 paths:
   event_db: "07-memory/02-state/event_log.db"
-  archive_dir: "07-memory/06-archive"
+  archive_dir: "07-memory/12-archive"
 ```
 
 **工作量**: 3-4 小时

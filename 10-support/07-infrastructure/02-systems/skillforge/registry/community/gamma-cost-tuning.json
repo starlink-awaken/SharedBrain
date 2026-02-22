@@ -1,0 +1,11 @@
+{
+  "id": "gamma-cost-tuning",
+  "name": "gamma-cost-tuning",
+  "version": "1.0.0",
+  "description": "gamma-cost-tuning",
+  "spec": {
+    "runtime": "Markdown/Skill",
+    "path": "/Users/xiamingxing/Workspace/Skills-Marketplace/claude-code-plugins-plus-skills/plugins/saas-packs/skill-databases/gamma/gamma-cost-tuning.md",
+    "provides_capability": "external-skill"
+  }
+}
