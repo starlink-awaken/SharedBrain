@@ -77,7 +77,7 @@ Audit(P1_TODO) ⊢ {
 
 ### 3.1 TODO-P1-001: 实现 Worker 分配器
 
-**文件**: `/Volumes/Model/Workspace/SharedBrain/06-context/07-automation/post-change-trigger.py`  
+**文件**: `/Volumes/Model/Workspace/SharedBrain/06-context/08-automation/post-change-trigger.py`  
 **行号**: 127  
 **内容**: `# TODO: Implement allocator`  
 **优先级**: P1  
@@ -372,7 +372,7 @@ TODO_PATTERN = re.compile(r'^\s*#\s*TODO[:：]?\s*(.*)', re.MULTILINE)
 ### A.1 所有真 TODO（6 个）
 
 ```
-1. 06-context/07-automation/post-change-trigger.py:127 - Implement allocator [P1]
+1. 06-context/08-automation/post-change-trigger.py:127 - Implement allocator [P1]
 2. 08-infrastructure/02-systems/skillforge/generator.py:26 - Implement actual LLM call [P1]
 3. 04-governance/03-standards/ils-core.py:1026 - Import and wrap real InSituGovernor [P0]
 4. 04-governance/03-standards/ils-core.py:1045 - Wrap real SystemHealthManager [P0]

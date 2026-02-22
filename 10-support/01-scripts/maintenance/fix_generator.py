@@ -8,7 +8,7 @@ replacements = [
     ('"rel_path": "04-governance/04-hive-org"', '"rel_path": "04-governance/06-hive-org"'),
     ('"rel_path": "06-context/02-projects"', '"rel_path": "06-context/03-projects"'),
     ('"rel_path": "06-context/03-sessions"', '"rel_path": "06-context/04-sessions"'),
-    ('"rel_path": "06-context/04-capability-map"', '"rel_path": "06-context/05-capability-map"'),
+    ('"rel_path": "06-context/04-capability-map"', '"rel_path": "06-context/06-capability-map"'),
     ('"rel_path": "07-memory/02-vector"', '"rel_path": "07-memory/03-vector"'),
     ('"rel_path": "07-memory/03-sqlite"', '"rel_path": "07-memory/04-sqlite"'),
     ('"rel_path": "07-memory/04-learnings"', '"rel_path": "07-memory/06-learnings"'),

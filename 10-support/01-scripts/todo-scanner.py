@@ -93,7 +93,7 @@ def scan_project():
     # 源码扫描核心目录 (剔除文档区)
     src_dirs = [
         '04-governance/03-standards', 
-        '06-context/07-automation',
+        '06-context/08-automation',
         '08-infrastructure/02-systems', 
         '08-infrastructure/03-core',
         '10-support/01-scripts',

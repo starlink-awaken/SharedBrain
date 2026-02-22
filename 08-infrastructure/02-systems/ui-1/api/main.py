@@ -186,7 +186,7 @@ def _load_ils_intercepts(limit=20):
 
 def _load_capability_master():
     """Parses CAPABILITY_MASTER.md to extract the living state of system capabilities."""
-    master_path = _resolve_path("06-context/05-capability-map/CAPABILITY_MASTER.md")
+    master_path = _resolve_path("06-context/06-capability-map/CAPABILITY_MASTER.md")
     capabilities = []
     if not os.path.exists(master_path): return capabilities
 

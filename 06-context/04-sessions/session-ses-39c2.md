@@ -3982,53 +3982,53 @@ drwxr-xr-x@  9 xiamingxing  staff  288 Feb 19 15:03 .git
  create mode 100644 06-context/01-rfc/sealed/rfc-rfc-implementation-protocol-20260216.md
  create mode 100644 06-context/01-rfc/sealed/rfc-sigma-framework-m5-m8-integration-20260216.md
  create mode 100644 06-context/01-rfc/templates/rfc-template.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/README.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/SYNTHESIS--phase-4-integration.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/VALIDATION--lci-compliance-20260219.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-ai-dev-kit.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-astrbot.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-compound-engineering.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-drawdb.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-free-llm-api-resources.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-hands-on-llm.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-heretic.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-hummingbot.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-pentestgpt.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-rag-anything.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-rowboat.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-unstract.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--github-user-scanner.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-agent-evolution.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-agentic-memory-arch.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-agentic-workflow-cognition.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-agentic-workflow.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-context-management.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-data-ingestion-defense.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-engineering-pins-v2.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-knowledge-graphs.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-llm-gateway-orchestration.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-mcp-agentic-tools.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-neural-symbolic.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-nodejs-2026.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-self-evolution.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-self-evolving-frameworks.md
- create mode 100644 06-context/06-ingestion/mass-ingestion-20260218/knowledge--pattern-system-2-reasoning.md
- create mode 100644 06-context/06-ingestion/zhi-hu-series-20260218/knowledge--agent-skills.md
- create mode 100644 06-context/06-ingestion/zhi-hu-series-20260218/knowledge--github-daily.md
- create mode 100644 06-context/06-ingestion/zhi-hu-series-20260218/knowledge--linear-rag.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/README.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/SYNTHESIS--phase-4-integration.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/VALIDATION--lci-compliance-20260219.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-ai-dev-kit.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-astrbot.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-compound-engineering.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-drawdb.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-free-llm-api-resources.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-hands-on-llm.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-heretic.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-hummingbot.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-pentestgpt.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-rag-anything.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-rowboat.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-unstract.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--github-user-scanner.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-agent-evolution.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-agentic-memory-arch.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-agentic-workflow-cognition.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-agentic-workflow.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-context-management.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-data-ingestion-defense.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-engineering-pins-v2.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-knowledge-graphs.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-llm-gateway-orchestration.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-mcp-agentic-tools.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-neural-symbolic.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-nodejs-2026.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-self-evolution.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-self-evolving-frameworks.md
+ create mode 100644 06-context/07-ingestion/mass-ingestion-20260218/knowledge--pattern-system-2-reasoning.md
+ create mode 100644 06-context/07-ingestion/zhi-hu-series-20260218/knowledge--agent-skills.md
+ create mode 100644 06-context/07-ingestion/zhi-hu-series-20260218/knowledge--github-daily.md
+ create mode 100644 06-context/07-ingestion/zhi-hu-series-20260218/knowledge--linear-rag.md
  create mode 100644 06-context/03-projects/active/project-genesis-phase2-execution-plan.md
  create mode 100644 06-context/03-projects/active/project-genesis-phase2-plan.md
  create mode 100644 06-context/03-projects/active/project-genesis-phase2.md
  create mode 100644 06-context/03-projects/archive/README.md
  create mode 100644 06-context/03-projects/governance-remediation-2026/execution-checklist.md
  create mode 100644 06-context/03-projects/governance-remediation-2026/governance-master-plan.md
- create mode 100644 06-context/07-automation/post-change-trigger.py
- create mode 100644 06-context/07-automation/templates/todo-templates.yaml
- create mode 100644 06-context/07-automation/templates/triggers.yaml
- create mode 100644 06-context/08-weekly/epoch-alpha-week-1-matrix.md
- create mode 100644 06-context/08-weekly/epoch-alpha-week-2-pulse.md
- create mode 100644 06-context/08-weekly/epoch-alpha-week-3-emergence.md
- create mode 100644 06-context/09-releases/epoch-alpha-whitepaper.md
+ create mode 100644 06-context/08-automation/post-change-trigger.py
+ create mode 100644 06-context/08-automation/templates/todo-templates.yaml
+ create mode 100644 06-context/08-automation/templates/triggers.yaml
+ create mode 100644 06-context/09-weekly/epoch-alpha-week-1-matrix.md
+ create mode 100644 06-context/09-weekly/epoch-alpha-week-2-pulse.md
+ create mode 100644 06-context/09-weekly/epoch-alpha-week-3-emergence.md
+ create mode 100644 06-context/10-releases/epoch-alpha-whitepaper.md
  create mode 100644 06-context/AGENTS.md
  create mode 100644 06-context/INDEX.md
  create mode 100644 06-context/RFC_Active/rfc-autonomy-protocol-v1.md
@@ -4353,7 +4353,7 @@ SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的�
 
 - **核心阶段**: **Epoch Alpha** (自持续数字生命体)
 - **最新进展**: 架构奇点已闭合，In-situ Governor 与 Neural Pulsar 全面激活。
-- **详细状态**: 参见 [`06-context/09-releases/epoch-alpha-whitepaper.md`](../07-releases/epoch-alpha-whitepaper.md)
+- **详细状态**: 参见 [`06-context/10-releases/epoch-alpha-whitepaper.md`](../07-releases/epoch-alpha-whitepaper.md)
 
 ---
 

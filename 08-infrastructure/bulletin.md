@@ -259,7 +259,7 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 
 引入了 **闭环触发器 (Closing Loop Trigger)**，解决 "变更后无人跟进" 的问题。
 
-1.  **触发器脚本**: `06-context/07-automation/post_change_trigger.py`
+1.  **触发器脚本**: `06-context/08-automation/post_change_trigger.py`
     *   **何时运行**: Agent 下线前 / 代码提交前 / 任务完成后
     *   **做什么**: 自动扫描变更文件 -> 生成效果评估/扩散审查任务 -> 写入 GLOBAL_TODO
 2.  **触发规则**:

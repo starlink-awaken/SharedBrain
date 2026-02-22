@@ -534,7 +534,7 @@ Use this checklist to independently verify findings:
 | Neural Pulsar | `08-infrastructure/02-systems/pao/neural_pulsar_daemon.py` | 82 | Reviewed ✅ |
 | Boundary Protocol | `04-governance/02-protocols/autonomous-boundary-protocol.md` | 58 | Reviewed ✅ |
 | Matrix Registry | `08-infrastructure/02-systems/matrix/matrix_data.json` | 592 | Reviewed ✅ |
-| Whitepaper | `06-context/09-releases/epoch-alpha-whitepaper.md` | 92 | Reviewed ✅ |
+| Whitepaper | `06-context/10-releases/epoch-alpha-whitepaper.md` | 92 | Reviewed ✅ |
 
 ---
 
