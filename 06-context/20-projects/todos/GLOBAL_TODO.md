@@ -12,7 +12,7 @@ Layer: L3
 
 System-wide critical task tracking.
 **SSOT**: This file is the Single Source of Truth for P0/P1 tasks.
-**Strategic Reference**: [Project Symbiosis: Epoch Beta Blueprint](./03-vision/epoch-beta-blueprint.md)
+**Strategic Reference**: [Project Symbiosis: Epoch Beta Blueprint](../../../03-vision/02-strategy/epoch-beta-blueprint.md)
 
 ## 🚨 P0: Critical (Immediate Action)
 

@@ -11,7 +11,7 @@ Depends-On:
   - 04-governance/02-protocols/ecu-whitepaper-v0.md
   - 04-governance/02-protocols/delegated-autonomy-raci.md
   - 04-governance/02-protocols/decision-authorization-protocol.md
-  - 03-vision/phase3-symbiosis-blueprint.md
+  - 03-vision/02-strategy/phase3-symbiosis-blueprint.md
 ---
 
 # Phase 1 Acceptance Metrics (v0.1)
@@ -23,7 +23,7 @@ This document defines Phase 1 success criteria for the Autonomous Digital Enterp
 - ECU economics baseline: `04-governance/02-protocols/ecu-whitepaper-v0.md`
 - Governance/RACI baseline: `04-governance/02-protocols/delegated-autonomy-raci.md`
 - Authority/escalation hierarchy: `04-governance/02-protocols/decision-authorization-protocol.md`
-- OKR and evidence-gate alignment: `03-vision/phase3-symbiosis-blueprint.md`
+- OKR and evidence-gate alignment: `03-vision/02-strategy/phase3-symbiosis-blueprint.md`
 
 ## 2. Metric Summary Table (Single View)
 

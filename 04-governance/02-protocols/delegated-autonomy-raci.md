@@ -29,7 +29,7 @@ This protocol defines responsibility matrix, approval workflow, and delegation a
 Normative context:
 - DAP authority levels and escalation baseline: `04-governance/02-protocols/decision-authorization-protocol.md`
 - Financial governance and budget discipline: `04-governance/02-protocols/finops-protocol.md`
-- Phase 3 operating model and fail-closed governance: `03-vision/phase3-symbiosis-blueprint.md`
+- Phase 3 operating model and fail-closed governance: `03-vision/02-strategy/phase3-symbiosis-blueprint.md`
 - Sprint execution flow and delivery rhythm: `04-governance/02-protocols/sprint-protocol.md`
 
 ## 2. Role Mapping (DAP-Aligned)

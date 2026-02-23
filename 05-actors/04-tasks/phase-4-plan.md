@@ -3,7 +3,7 @@ Type: Plan
 Status: ACTIVE
 Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: 03-vision/roadmap-2026-2030.md
+Authority: 03-vision/03-roadmap/roadmap-2026-2030.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L3

@@ -62,7 +62,7 @@ ProjectAudit20260216 ≝ {
    - 典型样例：
      - `/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/04-governance/INDEX.md`
      - `/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/02-heaven/INDEX.md`
-     - `/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/03-vision/roadmap-2026-2030.md`
+     - `/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/03-vision/03-roadmap/roadmap-2026-2030.md`
 
 3. **仓库存在批量删除风险（15 删除）**
    - 集中在：

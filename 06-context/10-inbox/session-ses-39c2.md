@@ -3645,8 +3645,8 @@ drwxr-xr-x@  9 xiamingxing  staff  288 Feb 19 15:03 .git
  create mode 100644 03-vision/archive/mission-statement.md
  create mode 100644 03-vision/archive/strategic-direction.md
  create mode 100644 03-vision/archive/vision-statement.md
- create mode 100644 03-vision/roadmap-2026-2030.md
- create mode 100644 03-vision/total-unification-strategy.md
+ create mode 100644 03-vision/03-roadmap/roadmap-2026-2030.md
+ create mode 100644 03-vision/02-strategy/total-unification-strategy.md
  create mode 100644 04-governance/.layermap.yaml
  create mode 100644 04-governance/01-constitution/Drafts/Archive/amendment-01--law-commission.md
  create mode 100644 04-governance/01-constitution/Drafts/Archive/amendment-02--shadow-interrogator.md

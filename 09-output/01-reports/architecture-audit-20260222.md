@@ -90,11 +90,11 @@ Two visuals directories coexist in `09-output`:
 
 Five content files are sitting directly at the `03-vision/` pillar root rather than inside an appropriate subdirectory:
 
-- `03-vision/epoch-beta-blueprint.md`
-- `03-vision/phase1-acceptance-metrics.md`
-- `03-vision/phase3-symbiosis-blueprint.md`
-- `03-vision/roadmap-2026-2030.md`
-- `03-vision/total-unification-strategy.md`
+- `03-vision/02-strategy/epoch-beta-blueprint.md`
+- `03-vision/02-strategy/phase1-acceptance-metrics.md`
+- `03-vision/02-strategy/phase3-symbiosis-blueprint.md`
+- `03-vision/03-roadmap/roadmap-2026-2030.md`
+- `03-vision/02-strategy/total-unification-strategy.md`
 
 **Action required:** Move these files into appropriate subdirectories. Suggested targets:
 - `01-mission/` for blueprint and strategy documents
@@ -133,11 +133,11 @@ Three subdirectories exist without the required `NN-` numeric prefix:
 | `03-vision/archive/` | `04-archive/` |
 | `09-output/gateways/` | `05-gateways/` |
 
-### P2-03 — `_brain/` Module Outside Pillar Structure
+### P2-03 — `10-support/01-scripts/_brain/` Module Outside Pillar Structure
 
 **Severity:** P2 (Minor)
 
-The `_brain/` directory sits at the repository root, outside the pillar structure. It contains core Python modules. This creates an ambiguity about ownership and discoverability.
+The `10-support/01-scripts/_brain/` directory sits at the repository root, outside the pillar structure. It contains core Python modules. This creates an ambiguity about ownership and discoverability.
 
 **Action required:** Move to `08-infrastructure/03-core/` or `10-support/01-scripts/` and update all imports accordingly.
 
@@ -221,7 +221,7 @@ The following steps are ordered by priority. P1 items should be completed before
    - `mv 03-vision/archive/ 03-vision/04-archive/`
    - `mv 09-output/gateways/ 09-output/05-gateways/`
 
-8. **Relocate `_brain/`** (P2-03)
+8. **Relocate `10-support/01-scripts/_brain/`** (P2-03)
    - Move to `08-infrastructure/03-core/` or `10-support/01-scripts/`.
    - Update Python import paths across the codebase.
 

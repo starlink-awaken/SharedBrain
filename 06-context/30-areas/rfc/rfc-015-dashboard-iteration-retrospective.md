@@ -2,7 +2,7 @@
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: 03-vision/phase3-symbiosis-blueprint.md
+Authority: 03-vision/02-strategy/phase3-symbiosis-blueprint.md
 Created: '2026-02-22'
 Updated: '2026-02-22'
 Layer: L3

@@ -10,7 +10,7 @@ Layer: L2
 Depends-On:
   - 04-governance/02-protocols/finops-protocol.md
   - 04-governance/02-protocols/decision-authorization-protocol.md
-  - 03-vision/phase3-symbiosis-blueprint.md
+  - 03-vision/02-strategy/phase3-symbiosis-blueprint.md
 ---
 
 > Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
@@ -35,7 +35,7 @@ The Execution Compute Unit (ECU) is an internal accounting unit for SharedBrain 
 ## 2. Governance Alignment (Normative References)
 - **FinOps baseline**: `04-governance/02-protocols/finops-protocol.md` (cost awareness, budgeting, rate limiting).
 - **Authority baseline**: `04-governance/02-protocols/decision-authorization-protocol.md` (role authority matrix and escalation chain).
-- **Phase context**: `03-vision/phase3-symbiosis-blueprint.md` (Phase 3 operating model, control plane, fail-closed governance).
+- **Phase context**: `03-vision/02-strategy/phase3-symbiosis-blueprint.md` (Phase 3 operating model, control plane, fail-closed governance).
 - **Separation of duties invariant**: approver != budget_owner != executor.
 
 ## 3. Issuance (SprintCap)
