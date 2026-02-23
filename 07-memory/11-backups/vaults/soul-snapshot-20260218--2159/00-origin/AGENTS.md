@@ -6,7 +6,7 @@ Owner: '@Prime'
 Authority: 07-memory/11-backups/vaults/soul-snapshot-20260218--2159/00-origin/INDEX.md
 Created: '2026-02-23'
 Updated: '2026-02-23'
-Layer: L-2
+Layer: L4
 Maturity: 100
 Constraint: REQUIRED
 ---

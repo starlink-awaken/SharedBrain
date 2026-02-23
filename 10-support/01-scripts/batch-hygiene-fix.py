@@ -58,7 +58,7 @@ Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
 Created: '2026-02-16'
-Layer: {meta["Layer"]}
+Layer: L4
 SemanticLayer: {meta["SemanticLayer"]}
 Type: Knowledge
 ---

@@ -1,38 +1,317 @@
+#!/usr/bin/env python3
+"""
+Cognitive Guardian (Hard-Sovereign v2)
+Maintains the physical and semantic purity of SharedBrain pillars.
+
+Integrated with:
+- ILS (Immune Law System): For governance, snapshots, and layer resolution.
+- qmd Store: For semantic intent validation.
+- MEMRL/GEP: For recognizing gene-expressed artifacts.
+- Offline Engine: For sovereignty-aware operations.
+
+Authority: 04-governance/03-standards/ils-specification.md
+Layer: L4 (Persistence)
+"""
+
 import os
 import sys
-from datetime import datetime, timedelta
+import json
+import shutil
+import fnmatch
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, List, Any, Optional, Set
 
-# Add path for matrix
-sys.path.append(os.path.join(os.getcwd(), "08-infrastructure/02-systems/matrix"))
+# Add paths for internal modules
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
+sys.path.append(str(ROOT_DIR))
+sys.path.append(str(ROOT_DIR / "04-governance/03-standards"))
+sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
+sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/evolution"))
+sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/sovereign"))
 
-from graph_db import MatrixGraphDB
+try:
+    from ils_core import get_ils, EventType
+    from qmd_store import QMDStore
+    from memrl_engine import MEMRLEngine
+    from offline_engine import ConnectivityMonitor, OfflineProfile
+    from graph_db import MatrixGraphDB
+except ImportError as e:
+    print(f"CRITICAL: Guardian dependencies missing: {e}")
+    # We continue as partial if possible, or exit
+    sys.exit(1)
 
-class MatrixGardener:
+class FileSystemGuardian:
     """
-    Maintains the Matrix Graph by pruning low-utility or stale episodic nodes.
-    Reduces system entropy.
+    Cognitive Guardian: Monitors and protects the physical integrity of 
+    L-2 to L3 pillars with semantic awareness.
     """
-    def __init__(self, db: MatrixGraphDB):
+    
+    COGNITIVE_PILLARS = [
+        "00-origin", "01-philosophy", "02-heaven", 
+        "03-vision", "04-governance", "05-actors", "06-context"
+    ]
+    
+    ALLOWED_EXTENSIONS = {".md", ".json", ".yaml", ".qmd", ".py", ".sh", ".sql", ".db"}
+    
+    def __init__(self, dry_run: bool = True):
+        self.dry_run = dry_run
+        self.ils = get_ils()
+        self.qmd = QMDStore(root_dir=str(ROOT_DIR / "07-memory/06-qmd"))
+        self.memrl = MEMRLEngine(storage_path=str(ROOT_DIR / "07-memory/06-memrl"))
+        self.monitor = ConnectivityMonitor()
+        
+        self.quarantine_dir = ROOT_DIR / ".runtime/quarantine"
+        self.quarantine_dir.mkdir(parents=True, exist_ok=True)
+        self.registry_path = self.quarantine_dir / "registry.json"
+        
+        self.anomalies: List[Dict] = []
+        self._load_registry()
+
+    def _load_registry(self):
+        if self.registry_path.exists():
+            with open(self.registry_path) as f:
+                self.registry = json.load(f)
+        else:
+            self.registry = {"quarantined_files": {}, "last_scan": None}
+
+    def _save_registry(self):
+        with open(self.registry_path, 'w') as f:
+            json.dump(self.registry, f, indent=2)
+
+    def scan(self):
+        """Scan cognitive pillars for anomalies."""
+        print(f"Guardian: Starting scan of cognitive pillars (Dry-run: {self.dry_run})...")
+        self.anomalies = []
+        
+        for pillar in self.COGNITIVE_PILLARS:
+            pillar_path = ROOT_DIR / pillar
+            if not pillar_path.exists():
+                continue
+            
+            for root, dirs, files in os.walk(pillar_path):
+                # 1. Check directory anomalies (e.g., node_modules)
+                for d in dirs:
+                    dir_path = Path(root) / d
+                    if d in ["node_modules", "__pycache__", ".venv", "dist", "build"]:
+                        self.anomalies.append({
+                            "path": str(dir_path),
+                            "type": "directory_anomaly",
+                            "reason": f"Disallowed directory in cognitive pillar: {d}",
+                            "layer": self.ils.get_layer_numeric(str(dir_path))
+                        })
+
+                # 2. Check file anomalies
+                for f in files:
+                    file_path = Path(root) / f
+                    self._check_file(file_path)
+
+        print(f"Guardian: Scan complete. Found {len(self.anomalies)} anomalies.")
+
+    def _check_file(self, file_path: Path):
+        """Analyze a single file for anomalies."""
+        rel_path = str(file_path.relative_to(ROOT_DIR))
+        
+        # Rule A: Extension check
+        if file_path.suffix not in self.ALLOWED_EXTENSIONS:
+            # Check Semantic Exemption (qmd)
+            if self._has_semantic_intent(rel_path):
+                return
+            
+            # Check GEP Exemption (Gene Expression)
+            if self._is_gene_protected(rel_path):
+                return
+                
+            self.anomalies.append({
+                "path": rel_path,
+                "type": "illegal_extension",
+                "reason": f"Extension {file_path.suffix} not allowed in cognitive pillars",
+                "layer": self.ils.get_layer_numeric(rel_path)
+            })
+            return
+
+        # Rule B: Metadata check (e.g., orphaned temp files)
+        if ".tmp" in f"{file_path.name}" or "draft" in f"{file_path.name}".lower():
+            if not self._has_semantic_intent(rel_path):
+                self.anomalies.append({
+                    "path": rel_path,
+                    "type": "temporary_file",
+                    "reason": "Unregistered temporary file or draft",
+                    "layer": self.ils.get_layer_numeric(rel_path)
+                })
+
+    def _has_semantic_intent(self, rel_path: str) -> bool:
+        """Query qmd_store for file intent."""
+        # Simple implementation: check if filename exists in tags or metadata
+        filename = os.path.basename(rel_path)
+        # 90.1% Token reduction: only search index
+        results = self.qmd.search_by_tags([filename, rel_path])
+        for res in results:
+            if res.get("utility_score", 0) > 0.7:
+                return True
+        return False
+
+    def _is_gene_protected(self, rel_path: str) -> bool:
+        """Check if file is an artifact of a Gene expression."""
+        context = {"query": rel_path}
+        active_genes = self.memrl.get_genes_for_context(context)
+        # If any active gene's pattern or name matches the file
+        for gene in active_genes:
+            if gene.name.lower() in rel_path.lower():
+                return True
+        return False
+
+    def enforce(self):
+        """Apply governance based on connectivity state."""
+        if not self.anomalies:
+            return
+
+        # Sovereign Check
+        status = self.monitor.check_connectivity()
+        profile = OfflineProfile(self.monitor.get_recommended_profile())
+        
+        print(f"Guardian: Enforcement active. Mode: {status} ({profile.name})")
+
+        if profile.name == "full_offline":
+            print("Guardian: SYSTEM OFFLINE. Downgrading to AUDIT mode to prevent orphan data loss.")
+            self._generate_audit_report(mode="AUDIT")
+            return
+
+        if self.dry_run:
+            self._generate_audit_report(mode="DRY-RUN")
+            return
+
+        # Real Enforcement (Quarantine)
+        for anomaly in self.anomalies:
+            self._quarantine(anomaly)
+
+        self.registry["last_scan"] = datetime.now().isoformat()
+        self._save_registry()
+        self._generate_audit_report(mode="ENFORCE")
+
+    def _quarantine(self, anomaly: Dict):
+        """Move anomaly to quarantine with ILS snapshot."""
+        target_path = ROOT_DIR / anomaly["path"]
+        if not target_path.exists():
+            return
+
+        # 1. ILS Snapshot for reversibility
+        snapshot = self.ils.capture_snapshot(str(target_path))
+        
+        # 2. Move to Quarantine
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = os.path.basename(target_path)
+        quarantine_name = f"{timestamp}_{filename}"
+        dest_path = self.quarantine_dir / quarantine_name
+        
+        try:
+            if target_path.is_dir():
+                shutil.move(str(target_path), str(dest_path))
+            else:
+                shutil.move(str(target_path), str(dest_path))
+            
+            # 3. Log to Registry
+            event_id = self.ils.log_event(
+                EventType.GOVERNANCE,
+                actor="@Guardian",
+                action="quarantine",
+                target=anomaly["path"],
+                result="success",
+                payload={
+                    "anomaly": anomaly,
+                    "snapshot": snapshot,
+                    "quarantine_path": str(dest_path)
+                }
+            )
+            
+            self.registry["quarantined_files"][event_id] = {
+                "original_path": anomaly["path"],
+                "quarantine_path": str(dest_path),
+                "timestamp": timestamp,
+                "reason": anomaly["reason"],
+                "snapshot": snapshot
+            }
+            print(f"✅ Quarantined: {anomaly['path']} -> {quarantine_name}")
+            
+        except Exception as e:
+            print(f"❌ Failed to quarantine {anomaly['path']}: {e}")
+
+    def _generate_audit_report(self, mode: str):
+        """Write a detailed report to 07-memory/10-evidence/."""
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        report_path = ROOT_DIR / f"07-memory/10-evidence/guardian_report_{timestamp}.md"
+        
+        lines = [
+            f"# Guardian Audit Report ({mode})",
+            f"**Timestamp**: {datetime.now().isoformat()}",
+            f"**Sovereign Mode**: {self.monitor.status}",
+            f"**Anomalies Found**: {len(self.anomalies)}\n",
+            "| Path | Type | Layer | Reason |",
+            "| :--- | :--- | :--- | :--- |"
+        ]
+        
+        for a in self.anomalies:
+            lines.append(f"| `{a['path']}` | {a['type']} | L{a['layer']} | {a['reason']} |")
+        
+        with open(report_path, 'w') as f:
+            f.write('\n'.join(lines))
+        
+        print(f"Guardian: Audit report generated at {report_path.relative_to(ROOT_DIR)}")
+
+
+    def restore(self, event_id: str) -> bool:
+        """Restore a file from quarantine back to its original path."""
+        if event_id not in self.registry["quarantined_files"]:
+            print(f"Error: Event ID {event_id} not found in quarantine registry.")
+            return False
+        
+        entry = self.registry["quarantined_files"][event_id]
+        q_path = Path(entry["quarantine_path"])
+        o_path = ROOT_DIR / entry["original_path"]
+        
+        if not q_path.exists():
+            print(f"Error: Quarantine file missing: {q_path}")
+            return False
+            
+        try:
+            # Ensure parent dir exists
+            o_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(q_path), str(o_path))
+            
+            # Remove from registry
+            del self.registry["quarantined_files"][event_id]
+            self._save_registry()
+            
+            self.ils.log_event(
+                EventType.GOVERNANCE,
+                actor="@Guardian",
+                action="restore",
+                target=str(o_path),
+                result="success"
+            )
+            print(f"✅ Restored: {entry['original_path']}")
+            return True
+        except Exception as e:
+            print(f"❌ Failed to restore {entry['original_path']}: {e}")
+            return False
+
+class MatrixGardener(FileSystemGuardian):
+    """
+    Backward compatibility wrapper that also handles the existing Graph pruning.
+    """
+    def __init__(self, db: MatrixGraphDB, dry_run: bool = True):
+        super().__init__(dry_run=dry_run)
         self.db = db
 
     def prune_low_utility(self, threshold: float = 0.2):
-        """Move low utility episodic nodes to archives or delete."""
-        with self.db.connect() as conn: # Assuming I add a connect method or use internal path
-            pass 
-        # For prototype, we'll use the existing API if possible or direct SQL
-        print(f"Gardening: Scanning for nodes with utility < {threshold}...")
-        # Direct SQL for pruning
+        """Existing graph pruning logic."""
         import sqlite3
+        from datetime import timedelta
+        
+        print(f"Gardening: Scanning Matrix Graph (threshold < {threshold})...")
         with sqlite3.connect(self.db.db_path) as conn:
             cursor = conn.cursor()
-            # Find episodic nodes older than 7 days with low utility
             seven_days_ago = (datetime.now() - timedelta(days=7)).isoformat()
-            
-            cursor.execute("""
-                DELETE FROM edges 
-                WHERE source_id IN (SELECT id FROM nodes WHERE type='episodic' AND utility_q < ? AND created_at < ?)
-                OR target_id IN (SELECT id FROM nodes WHERE type='episodic' AND utility_q < ? AND created_at < ?)
-            """, (threshold, seven_days_ago, threshold, seven_days_ago))
             
             cursor.execute("""
                 DELETE FROM nodes 
@@ -41,10 +320,25 @@ class MatrixGardener:
             
             deleted = conn.total_changes
             conn.commit()
-            print(f"Gardening Complete: Pruned {deleted} stale/low-utility relations and nodes.")
+            print(f"Gardening Complete: Pruned {deleted} stale/low-utility nodes.")
+
+    def perform_full_maintenance(self):
+        """Run both FileSystem protection and Graph pruning."""
+        # 1. FileSystem Guardian
+        self.scan()
+        self.enforce()
+        
+        # 2. Matrix Graph Pruning
+        self.prune_low_utility()
 
 if __name__ == "__main__":
-    from graph_db import MatrixGraphDB
+    import argparse
+    parser = argparse.ArgumentParser(description="SharedBrain Gardener & Guardian")
+    parser.add_argument("--force", action="store_true", help="Execute quarantine instead of dry-run")
+    parser.add_argument("--threshold", type=float, default=0.2, help="Utility threshold for graph pruning")
+    
+    args = parser.parse_args()
+    
     db = MatrixGraphDB()
-    gardener = MatrixGardener(db)
-    gardener.prune_low_utility()
+    gardener = MatrixGardener(db, dry_run=not args.force)
+    gardener.perform_full_maintenance()

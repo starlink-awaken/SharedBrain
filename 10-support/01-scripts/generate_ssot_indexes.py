@@ -67,7 +67,7 @@ Owner: '{owner}'
 Authority: {authority}
 Created: '{now}'
 Updated: '{now}'
-Layer: {layer}
+Layer: L4
 Maturity: {maturity}
 Constraint: REQUIRED
 ---

@@ -6,7 +6,7 @@ Owner: '@Prime'
 Authority: 04-governance/01-constitution/
 Created: '2026-02-22'
 Updated: '2026-02-23'
-Layer: L2
+Layer: L3
 Constraint: REQUIRED
 Source-Audit: 09-output/01-reports/architecture-audit-20260222.md
 ---

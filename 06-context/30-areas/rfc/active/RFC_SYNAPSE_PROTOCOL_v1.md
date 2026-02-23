@@ -5,7 +5,7 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: .sisyphus/INDEX.md
 Created: '2026-02-21'
-Layer: L4
+Layer: L3
 ---
 
 # RFC: Synapse Protocol v1 (SSOT & Holographic Entanglement)

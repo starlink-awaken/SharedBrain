@@ -1,13 +1,16 @@
 #!/bin/bash
 
-# SharedBrain CLI Wrapper
-# Usage: ./brain <command> [args...]
+# SharedBrain CLI Wrapper (Sovereign Bridge v2)
+# Prioritizes Bun/Deno for Zero-Footprint execution.
 
-PYTHON_SCRIPT="10-support/03-bridge/sharedbrain-interface.py"
+BRIDGE_TS="10-support/03-bridge/brain.ts"
 
-if [ ! -f "$PYTHON_SCRIPT" ]; then
-    echo "Error: SharedBrain interface not found at $PYTHON_SCRIPT"
-    exit 1
+if [ -f "$(which bun)" ]; then
+    bun "$BRIDGE_TS" "$@"
+elif [ -f "$(which deno)" ]; then
+    deno run --allow-all "$BRIDGE_TS" "$@"
+else
+    # Fallback to python directly if no JS runtime exists
+    PYTHON_SCRIPT="10-support/03-bridge/sharedbrain-interface.py"
+    python3 "$PYTHON_SCRIPT" "$@"
 fi
-
-python3 "$PYTHON_SCRIPT" "$@"

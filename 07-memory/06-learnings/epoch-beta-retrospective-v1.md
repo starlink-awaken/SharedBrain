@@ -4,7 +4,7 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Worker-Carrier'
 Created: '2026-02-22'
-Layer: L3
+Layer: L4
 ---
 
 # 🧠 Epoch Beta Evolution Retrospective (Phase 1)

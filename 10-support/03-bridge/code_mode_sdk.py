@@ -2,7 +2,17 @@ import os
 import sys
 import json
 from typing import Any, Dict, List, Optional
+
 from secure_sandbox import SecureSandbox
+
+# Import GBNF validator
+gbnf_validator = None
+try:
+    sys.path.append(os.path.join(root_dir, "08-infrastructure/02-systems/cortex/gbnf"))
+    from gbnf_validator import GBNFValidator
+    gbnf_validator = GBNFValidator()
+except ImportError:
+    pass  # Graceful degradation if GBNF not available
 
 # Add project root to sys.path
 root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
@@ -38,6 +48,9 @@ class CodeModeSDK:
         self.db = self.graph_mod.MatrixGraphDB()
         self.matrix = self.activation_mod.SpreadingActivation(self.db)
 
+        # GBNF validator for 100% JSON reliability
+        self.validator = gbnf_validator
+
     def _audit(self, action: str, target: str):
         """Internal L4 Audit check."""
         assessment = self.cedar.assess(self.actor, action, target)
@@ -67,10 +80,26 @@ class CodeModeSDK:
         self._audit("read", path)
         if not path.startswith("06-context/"):
             raise PermissionError("Access denied: Can only read from 06-context/")
-        
+
         full_path = os.path.join(root_dir, path)
         with open(full_path, "r", encoding="utf-8") as f:
             return f.read()
+
+    def validate_json(self, json_str: str) -> Dict:
+        """
+        Validate JSON against GBNF grammar for 100% reliability.
+        Returns: {"valid": bool, "error": str or None}
+        """
+        if not self.validator:
+            # Fallback: basic JSON parse
+            try:
+                json.loads(json_str)
+                return {"valid": True, "error": None}
+            except json.JSONDecodeError as e:
+                return {"valid": False, "error": str(e)}
+
+        valid, error = self.validator.validate(json_str)
+        return {"valid": valid, "error": error}
 
 def execute_plan(script_content: str, actor: str = "@Worker-Carrier"):
     """

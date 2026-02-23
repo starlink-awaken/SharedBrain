@@ -341,6 +341,36 @@ class ImmuneLawSystem:
         # Temporary Elevation (Circle Adrenaline)
         self._elevation_path = self._root_dir / "07-memory/02-state/elevations.json"
 
+        # RFC-005: Activate Kernel-level IO Trap
+        try:
+            from proxy_trap import trap_controller
+            trap_controller.governor = self
+            trap_controller.activate()
+        except ImportError:
+            pass
+        except Exception as e:
+            print(f"WARNING: ProxyTrap activation failed in ILS: {e}")
+
+        # RFC-011: Initialize Aesthetic Economy components
+        self.ledger = None
+        self.taste_scanner = None
+        try:
+            from energy_ledger import EnergyLedger
+            from taste_scanner import TasteScanner
+            self.ledger = EnergyLedger(db_path=str(self._root_dir / "07-memory/02-state/energy_ledger.db"))
+            self.taste_scanner = TasteScanner()
+        except ImportError:
+            try:
+                import sys
+                sys.path.append(str(self._root_dir / "08-infrastructure/03-core/Cost"))
+                sys.path.append(str(self._root_dir / "08-infrastructure/02-systems/matrix"))
+                from energy_ledger import EnergyLedger
+                from taste_scanner import TasteScanner
+                self.ledger = EnergyLedger(db_path=str(self._root_dir / "07-memory/02-state/energy_ledger.db"))
+                self.taste_scanner = TasteScanner()
+            except ImportError as e:
+                print(f"WARNING: Aesthetic Economy components not loaded: {e}")
+
     def _load_elevations(self) -> Dict[str, Any]:
         if not self._elevation_path.exists(): return {}
         try:
@@ -353,43 +383,6 @@ class ImmuneLawSystem:
             with open(self._elevation_path, 'w') as f:
                 json.dump(data, f, indent=2)
         except: pass
-
-        # RFC-005: Activate Kernel-level IO Trap
-
-        try:
-            from proxy_trap import trap_controller
-
-            # Assign governor to trap_controller for runtime validation
-            trap_controller.governor = self
-            trap_controller.activate()
-        except ImportError:
-            # Silent fail in library mode, bridge will handle it
-            pass
-        except Exception as e:
-            print(f"WARNING: ProxyTrap activation failed in ILS: {e}")
-
-        # RFC-011: Initialize Aesthetic Economy components
-        try:
-            from energy_ledger import EnergyLedger
-            from taste_scanner import TasteScanner
-
-            self.ledger = EnergyLedger()
-            self.taste_scanner = TasteScanner()
-        except ImportError:
-            try:
-                # Absolute fallback
-                import sys
-                import os
-
-                # Add systems to path if needed, but ilscore.py should handle it
-                from infrastructure.core.Cost.energy_ledger import EnergyLedger
-                from infrastructure.systems.matrix.taste_scanner import TasteScanner
-
-                self.ledger = EnergyLedger()
-                self.taste_scanner = TasteScanner()
-            except ImportError:
-                self.ledger = None
-                self.taste_scanner = None
 
     def _load_layermap(self) -> Dict[str, Any]:
         """Load and parse the layermap configuration."""
@@ -425,6 +418,7 @@ class ImmuneLawSystem:
             target_path=target,
             operation=action,
             target_layer=target_layer,
+            actor_layer=actor_layer,
             reversible=reversible,
             priority=priority,
             context=context or {},
@@ -480,26 +474,30 @@ class ImmuneLawSystem:
         """
         if result == "success" and self.ledger and self.taste_scanner and content:
             # 1. Scan for Taste
-            taste = self.taste_scanner.evaluate_taste(content)
-            score = taste.get("taste_score", 0.5)
+            try:
+                taste = self.taste_scanner.evaluate_taste(content)
+                score = taste.get("taste_score", 0.5)
 
-            # 2. Calculate Rebate
-            rebate = (score - 0.5) * 100.0
+                # 2. Calculate Rebate (Scale: 0.5 is baseline)
+                # Max rebate: 50 EU, Max penalty: 50 EU
+                rebate = (score - 0.5) * 100.0
 
-            if rebate > 0:
-                self.ledger.apply_rebate(actor, rebate, f"High Taste Score: {score}")
-            elif rebate < 0:
-                self.ledger.charge(actor, abs(rebate), f"Low Taste Penalty: {score}")
+                if rebate > 0:
+                    self.ledger.apply_rebate(actor, rebate, f"High Taste Score: {score} on {target}")
+                elif rebate < -5: # Only charge for significant low taste
+                    self.ledger.charge(actor, abs(rebate), f"Low Taste Penalty: {score} on {target}")
 
-            # 3. Log the aesthetic event
-            self._log_event(
-                EventType.GOVERNANCE,
-                actor,
-                "finalize",
-                target,
-                "success",
-                {"taste_score": score, "rebate": rebate},
-            )
+                # 3. Log the aesthetic event
+                self._log_event(
+                    EventType.GOVERNANCE,
+                    actor,
+                    "finalize_aesthetic",
+                    target,
+                    "success",
+                    {"taste_score": score, "rebate": rebate}
+                )
+            except Exception as e:
+                print(f"WARNING: Aesthetic Hook failed for {target}: {e}")
 
     def verify_action(
         self,
