@@ -9,7 +9,11 @@ class IslandConnector:
     """
     def __init__(self, root_dir: str = "/Volumes/Model/Workspace/SharedBrain"):
         self.root_dir = Path(root_dir)
-        self.ignored_dirs = {".git", ".venv", "node_modules", "__pycache__", ".brain", ".smart-env", ".claude", ".serena"}
+        self.ignored_dirs = {
+            ".git", ".venv", "venv", "node_modules", "__pycache__", ".brain", ".smart-env", 
+            ".claude", ".serena", ".idea", ".vscode", ".pytest_cache", ".ruff_cache",
+            "09-output", "99-backup", "Archive", "backups"
+        }
 
     def run(self):
         print(f"🏝️  Scanning for orphaned documents in {self.root_dir}...")

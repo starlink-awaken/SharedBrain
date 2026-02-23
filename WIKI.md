@@ -1,16 +1,16 @@
 ---
 Status: ACTIVE
-Version: 1.0.0
+Version: 4.0.0
 Owner: '@Prime'
 Authority: README.md
 Created: '2026-02-20'
-Updated: '2026-02-21'
+Updated: '2026-02-23'
 Layer: L4
 Constraint: RECOMMENDED
 Type: Knowledge
 ---
 
-# SharedBrain Wiki
+# SharedBrain Wiki (Epoch Beta)
 
 > **"The Collective Knowledge of the System"**
 

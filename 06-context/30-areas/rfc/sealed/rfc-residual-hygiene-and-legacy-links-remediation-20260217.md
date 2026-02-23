@@ -37,7 +37,7 @@ acceptance ≝ (high_signal=0) ∧ (other_broken<=5) ∧ (archive_policy_applied
 2. `ZHIHU_RESEARCH_INTEGRATION.md` 缺 frontmatter
 3. `08-infrastructure/01-hive/Inbox/readme.md` 深层冗余索引
 4. `08-infrastructure/01-hive/Archive/README.md` 深层冗余索引
-5. `08-infrastructure/Archive/README.md` 深层冗余索引
+5. `08-infrastructure/05-archive/README.md` 深层冗余索引
 6. `00-origin/02-meta-arch/INDEX.md` 深层冗余索引
 7. `01-philosophy/03-theory/INDEX.md` 深层冗余索引
 8. `01-philosophy/03-theory/AGENTS.md` 深层冗余索引

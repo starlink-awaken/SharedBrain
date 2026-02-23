@@ -12,9 +12,20 @@ class SSOTGenerator:
         self.root_dir = Path(root_dir)
         self.marker = "<!-- AUTO-GENERATED: DO NOT EDIT -->"
         self.matrix_path = self.root_dir / "08-infrastructure/02-systems/matrix/matrix_data.json"
+        self.ignored_dirs = {
+            "node_modules", ".venv", "venv", "__pycache__", ".git", ".idea", ".vscode",
+            ".pytest_cache", ".ruff_cache", ".agent", ".gemini", ".serena", ".sisyphus",
+            ".smart-env", ".synapse", "99-backup", "Archive", "backups", "11-backups", "02-archive"
+        }
 
     def run(self):
-        all_layermaps = [p for p in self.root_dir.rglob(".layermap.yaml")]
+        all_layermaps = []
+        for root, dirs, files in os.walk(self.root_dir):
+            # Prune ignored directories
+            dirs[:] = [d for d in dirs if d not in self.ignored_dirs and not d.startswith(".")]
+            if ".layermap.yaml" in files:
+                all_layermaps.append(Path(root) / ".layermap.yaml")
+
         # Sort by depth to process parents before children if needed
         all_layermaps.sort(key=lambda x: len(x.parts))
 
@@ -38,19 +49,27 @@ class SSOTGenerator:
         owner: str = "@Prime",
         authority: str = "README.md",
         type_str: str = "Knowledge",
+        status: str = "ACTIVE",
+        version: str = "1.0.0",
+        maturity: int = 0
     ) -> str:
         """Standard YAML frontmatter generator."""
         now = datetime.now().strftime("%Y-%m-%d")
+        # Normalize layer string (ensure L prefix)
+        if layer and not str(layer).startswith("L"):
+            layer = f"L{layer}"
+            
         return f"""---
-Status: ACTIVE
-Version: 1.0.0
+Type: {type_str}
+Status: {status}
+Version: {version}
 Owner: '{owner}'
 Authority: {authority}
 Created: '{now}'
 Updated: '{now}'
 Layer: {layer}
+Maturity: {maturity}
 Constraint: REQUIRED
-Type: {type_str}
 ---
 
 """
@@ -99,6 +118,8 @@ Type: {type_str}
             title="SharedBrain Matrix Overview",
             layer="L4",
             authority="02-heaven/05-fabrication/architecture.md",
+            type_str="Matrix",
+            maturity=100
         )
 
         content = frontmatter
@@ -107,7 +128,13 @@ Type: {type_str}
         content += "| Pillar | Layer | Maturity | Status | Purpose |\n"
         content += "| :--- | :--- | :--- | :--- | :--- |\n"
 
-        sorted_data = sorted(system_data, key=lambda x: x["pillar"])
+        # Only include top-level pillars (direct children of root)
+        top_level_pillars = [
+            d for d in system_data 
+            if Path(d["rel_path"]).parent == Path(".") and d["pillar"] >= 0
+        ]
+        
+        sorted_data = sorted(top_level_pillars, key=lambda x: x["pillar"])
         for node in sorted_data:
             link = f"[{node['name']}](./{node['rel_path']}/INDEX.md)"
             content += f"| {node['pillar']:02d} | L{node['layer']} | {node['maturity']}% | {node['status']} | {link} |\n"
@@ -135,15 +162,18 @@ Type: {type_str}
         self._generate_index(dir_path, config)
         self._generate_agents(dir_path, config)
 
-        layer_val = config.get("layer", "L3")
+        # Handle both 'Layer' and 'layer'
+        layer_val = config.get("Layer", config.get("layer", "L3"))
         layer_num = 3
         if isinstance(layer_val, str) and "L" in layer_val:
             match = re.search(r"L([-0-9]+)", layer_val)
             if match:
                 layer_num = int(match.group(1))
+        elif isinstance(layer_val, (int, float)):
+            layer_num = int(layer_val)
 
         return {
-            "id": config.get("semantic_layer", dir_path.name),
+            "id": config.get("SemanticLayer", config.get("semantic_layer", dir_path.name)),
             "rel_path": str(dir_path.relative_to(self.root_dir)),
             "pillar": int(dir_path.name.split("-")[0])
             if "-" in dir_path.name and dir_path.name.split("-")[0].isdigit()
@@ -165,23 +195,31 @@ Type: {type_str}
             if parent_dir == Path("."):
                 authority = "README.md"
             else:
-                authority = f"{parent_dir}/INDEX.md"
+                # Find nearest INDEX.md in parent chain
+                check_dir = dir_path.parent
+                while check_dir != self.root_dir:
+                    if (check_dir / "INDEX.md").exists():
+                        authority = str((check_dir / "INDEX.md").relative_to(self.root_dir))
+                        break
+                    check_dir = check_dir.parent
 
         frontmatter = self._get_frontmatter(
-            title=f"{config.get('semantic_layer', dir_path.name)} — Index",
-            layer=config.get("layer", "L4"),
+            title=f"{config.get('SemanticLayer', config.get('semantic_layer', dir_path.name))} — Index",
+            layer=config.get("Layer", config.get("layer", "L4")),
             authority=authority,
+            status=si.get("status", "ACTIVE"),
+            maturity=si.get("maturity", 0)
         )
 
         content = frontmatter
-        content += f"{self.marker}\n# {config.get('semantic_layer', dir_path.name)} — Index\n\n"
+        content += f"{self.marker}\n# {config.get('SemanticLayer', config.get('semantic_layer', dir_path.name))} — Index\n\n"
         content += f"## OVERVIEW\n{si.get('purpose', 'N/A')}\n\n"
         content += f"{si.get('description', '')}\n\n"
 
         if "child_dirs" in si:
             content += "## STRUCTURE\n"
             for d in si["child_dirs"]:
-                # Kebab-case naming for links
+                # Standardize link naming: kebab-case
                 link_name = d.lower().replace("_", "-")
                 child_idx = dir_path / d / "INDEX.md"
                 if child_idx.exists():
@@ -201,14 +239,17 @@ Type: {type_str}
         authority = f"{rel_to_root}/INDEX.md"
 
         frontmatter = self._get_frontmatter(
-            title=f"🕸️ {config.get('semantic_layer', dir_path.name)}",
-            layer=config.get("layer", "L4"),
+            title=f"🕸️ {config.get('SemanticLayer', config.get('semantic_layer', dir_path.name))}",
+            layer=config.get("Layer", config.get("layer", "L4")),
             authority=authority,
+            type_str="AgentMap",
+            status=si.get("status", "ACTIVE"),
+            maturity=si.get("maturity", 0)
         )
 
         content = frontmatter
-        content += f"{self.marker}\n# 🕸️ {config.get('semantic_layer', dir_path.name)}\n\n"
-        content += f"| Layer | {config.get('layer', 'N/A')} |\n"
+        content += f"{self.marker}\n# 🕸️ {config.get('SemanticLayer', config.get('semantic_layer', dir_path.name))}\n\n"
+        content += f"| Layer | {config.get('Layer', config.get('layer', 'N/A'))} |\n"
         content += f"| Maturity | {si.get('maturity', 0)}% |\n\n"
         content += f"**Purpose**: {si.get('purpose', 'N/A')}\n"
 

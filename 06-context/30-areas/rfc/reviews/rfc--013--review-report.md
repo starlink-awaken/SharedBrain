@@ -575,8 +575,8 @@ Concern: What memory must be preserved in Possession Mode?
 ### 🟡 NICE-TO-HAVE (Should Resolve Before Phase 1, But Can Defer)
 
 8. **Naming Violation Cleanup**
-   - [ ] Rename 07-memory/Log/ → 07-memory/log/
-   - [ ] Rename 07-memory/Trials/ → 07-memory/trials/
+   - [ ] Rename 07-memory/13-log/ → 07-memory/log/
+   - [ ] Rename 07-memory/14-trials/ → 07-memory/trials/
    - [ ] Add linter rule for case validation
 
 9. **Git History Archaeology**

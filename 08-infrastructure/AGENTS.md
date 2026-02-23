@@ -1,19 +1,20 @@
 ---
+Type: AgentMap
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 08-infrastructure/INDEX.md
-Created: '2026-02-22'
-Updated: '2026-02-22'
+Created: '2026-02-23'
+Updated: '2026-02-23'
 Layer: L4
+Maturity: 95
 Constraint: REQUIRED
-Type: Knowledge
 ---
 
 <!-- AUTO-GENERATED: DO NOT EDIT -->
 # 🕸️ 08-infrastructure
 
-| Layer | N/A |
+| Layer | L4 |
 | Maturity | 95% |
 
 **Purpose**: Infrastructure Layer - Systems, Hive and Core

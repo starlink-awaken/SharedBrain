@@ -27,7 +27,7 @@ LAYEMAP_PATH = ROOT / ".layermap.yaml"
 LEGACY_INDEX_EXCEPTIONS = {
     "08-infrastructure/01-hive/Inbox/readme.md",
     "08-infrastructure/01-hive/Archive/README.md",
-    "08-infrastructure/Archive/README.md",
+    "08-infrastructure/05-archive/README.md",
     "00-origin/02-meta-arch/INDEX.md",
     "01-philosophy/03-theory/INDEX.md",
     "01-philosophy/03-theory/AGENTS.md",

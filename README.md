@@ -1,9 +1,10 @@
 ---
 Status: ACTIVE
-Version: 1.0
+Version: 4.0.0
 Owner: '@Worker-Antigravity'
 Authority: README.md/INDEX.md
 Created: 2026-02-15
+Updated: 2026-02-23
 Layer: L4
 Constraint: REQUIRED
 Type: Knowledge
@@ -13,7 +14,7 @@ Type: Knowledge
 
 > **"宪政化的个人 AI 基础设施 — 从认知延伸到数字物种"**
 
-SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的代码库，而是用户 @Prime 意志的数字延伸。
+SharedBrain 是一个高度宪政化的数字生命系统。当前处于 **Epoch Beta (v4.0)** 阶段。
 
 ---
 
@@ -24,15 +25,15 @@ SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的�
 | **[`SOUL.md`](./SOUL.md)**                                  | **AI Agents**     | **系统内核**：三观对齐、元规则、冷启动协议、生存法则。     |
 | **[`METAX.md`](./METAX.md)**                                | **架构师/推演者** | **推演引擎**：DERIVATION (⊢) 逻辑、建模方法论、演化机制。  |
 | **[`AGENTS.md`](./AGENTS.md)**                              | **开发者/Worker** | **系统黄页**：全量目录索引、命名规范、反模式、子系统地图。 |
-| **[`GLOBAL_TODO.md`](./05-actors/04-tasks/global-todo.md)** | **执行者/PM**     | **任务看板**：全局任务追踪、里程碑、依赖关系。             |
+| **[`GLOBAL_TODO.md`](./06-context/20-projects/todos/GLOBAL_TODO.md)** | **执行者/PM**     | **任务看板**：全局任务追踪、里程碑、依赖关系。             |
 | **[`OPERATOR.md`](./OPERATOR.md)**                          | **工具端 (CLI)**  | **执行手册**：平台特定指令、工具链配置、物理映射。         |
 
 ---
 
 ## ⚡ 当前状态 (Quick Pulse)
 
-- **核心阶段**: **Epoch Alpha** (自持续数字生命体)
-- **最新进展**: 架构奇点已闭合，In-situ Governor 与 Neural Pulsar 全面激活。
+- **核心阶段**: **Epoch Beta** (架构加固与确定性演化)
+- **最新进展**: 10柱架构索引已通过 SSOT 聚合收敛，全量自动化文档治理已上线。
 - **详细状态**: 参见 [`06-context/90-archives/releases/epoch-alpha-whitepaper.md`](./06-context/90-archives/releases/epoch-alpha-whitepaper.md)
 
 ---
@@ -145,4 +146,4 @@ SharedBrain 现已支持标准开源风格文档：
 
 ---
 
-_最后更新: 2026-02-15 | 维护者: @Prime_
+_最后更新: 2026-02-23 | 维护者: @Prime / @Worker-Gemini_

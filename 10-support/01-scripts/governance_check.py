@@ -66,14 +66,26 @@ NAMING_PATTERNS = {
 IGNORED_DIRS = {
     ".git",
     ".venv",
+    "venv",
     "node_modules",
     "__pycache__",
     ".brain",
     ".claude",
     ".obsidian",
-    "99-backup",
+    ".vscode",
+    ".idea",
     ".pytest_cache",
     ".ruff_cache",
+    ".agent",
+    ".gemini",
+    ".serena",
+    ".sisyphus",
+    ".smart-env",
+    ".synapse",
+    "09-output",
+    "99-backup",
+    "Archive",
+    "backups",
 }
 
 

@@ -49,6 +49,7 @@ htmlcov/
 
 # SharedBrain Specific
 .brain/
+.runtime/
 .obsidian/workspace.json
 .obsidian/app.json
 .obsidian/graph.json

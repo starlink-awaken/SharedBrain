@@ -122,7 +122,7 @@ def main():
     p_add_rel.add_argument("--strength", type=float, default=1.0)
 
     p_gen = subparsers.add_parser("generate-graph")
-    p_gen.add_argument("--output", default="09-output/visuals/matrix_graph.mmd")
+    p_gen.add_argument("--output", default="09-output/04-visuals/matrix_graph.mmd")
 
     p_impact = subparsers.add_parser("analyze-impact")
     p_impact.add_argument("--id", required=True, help="Node ID to analyze impact for")

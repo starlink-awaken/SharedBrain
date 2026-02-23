@@ -65,6 +65,13 @@ C_RESET = "\033[0m"
 # Layer order for dependency checking
 LAYER_ORDER = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
 
+# Directories to ignore
+IGNORED_DIRS = {
+    "node_modules", ".venv", ".venv_ppt", "venv", "env", "__pycache__", ".pytest_cache", ".ruff_cache",
+    ".git", ".idea", ".vscode", ".serena", ".agent", ".gemini", ".claudecode",
+    "99-backup", "backups", "Archive", "09-output", ".runtime"
+}
+
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Data Structures
@@ -240,7 +247,7 @@ def audit_file_layers(result: AuditResult) -> None:
 
     for root, dirs, files in os.walk(ROOT_DIR):
         # Skip hidden, backup, and environment directories
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ["99-backup", "node_modules", ".venv", "backups", "Archive"]]
+        dirs[:] = [d for d in dirs if d not in IGNORED_DIRS and not d.startswith(".")]
 
         root_path = Path(root)
         for filename in files:
@@ -301,7 +308,7 @@ def audit_cross_layer_links(result: AuditResult) -> None:
 
     for root, dirs, files in os.walk(ROOT_DIR):
         # Skip hidden, backup, and environment directories
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ["99-backup", "node_modules", ".venv", "backups", "Archive"]]
+        dirs[:] = [d for d in dirs if d not in IGNORED_DIRS and not d.startswith(".")]
 
         root_path = Path(root)
         for filename in files:
@@ -466,7 +473,7 @@ def run_audit(
     # Count total files
     total_files = 0
     for root, dirs, files in os.walk(ROOT_DIR):
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d != "99-backup"]
+        dirs[:] = [d for d in dirs if d not in IGNORED_DIRS and not d.startswith(".")]
         total_files += sum(1 for f in files if f.endswith(".md"))
 
     result.total_files = total_files
