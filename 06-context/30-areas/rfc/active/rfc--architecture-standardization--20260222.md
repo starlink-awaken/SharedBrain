@@ -1,6 +1,6 @@
 ---
 Type: RFC
-Status: DRAFT
+Status: APPROVED
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 04-governance/01-constitution/
@@ -154,28 +154,32 @@ rfc--{slug}--{YYYYMMDD}.md
 | `09-output/gateways/` | `09-output/05-gateways/` |
 
 #### AC-08: 重定位 `_brain/` 目录
+`_brain/` 包含 SharedBrain 系统的核心维护脚本（如 `update_refs.py`、`synapse.py` 等），属于支持工具而非核心基建。应迁移至：
 
-`_brain/` 当前位于不合规的根层位置，应迁移至：
-- 首选：`08-infrastructure/03-core/_brain/`
-- 备选：`10-support/01-scripts/_brain/`
+**目标路径**：`10-support/01-scripts/_brain/`
 
-执行前确认 `_brain/` 的实际用途（核心脚本或支持工具）。
+此路径符合 `10-support/` 支柱的定位（脚本、工具、模板），且能与同层其他工具脚本保持统一管理。迁移时须更新所有引用 `_brain` 的脚本和 Markdown 内链。
 
 #### AC-09: 修复 `tests/` 内部不一致
 
 1. 将 `tests/Plans/` 重命名为 `tests/plans/`（大写 → 小写）。
 2. 将所有测试文件名标准化为 `test_*.py` 前缀（Python 标准）。
 
-#### AC-10: 统一 `README.md` 策略
+#### AC-10: 禁止手动 README，强制使用 INDEX.md（SSOT）
 
-**决策**：为每个支柱根目录（`00-origin/` 到 `10-support/`）添加最小化 `README.md`，内容包含：
-- 支柱用途（一句话）。
-- 核心子目录索引。
-- 维护者。
+**决策（修订）**：**明确禁止**在支柱根目录（`00-origin/` 到 `10-support/`）手动创建或维护 `README.md`。
+
+**理由**：`generate_ssot_indexes.py` 已负责自动生成并维护每个支柱的 `INDEX.md`，该文件即为 SSOT 入口文档。在支柱根目录额外维护手动 `README.md` 会造成 SSOT 裂变，引入信息不一致风险。
+
+**强制规则**：
+- 任何支柱根目录下**不得存在** `README.md`。
+- 所有导航、用途说明、子目录索引一律通过 `INDEX.md`（由 SSOT 工具生成）提供。
+- 若现有支柱已有 `README.md`，须在本 RFC Phase 2 执行期间删除。
 
 #### AC-11: 清理 `.venv_ppt/` 并更新 `.gitignore`
+**状态**：`[x]` 已通过 RFC-023（运行时隔离协议）完成逻辑隔离，仅需执行物理删除。
 
-1. 删除 `.venv_ppt/` 目录（孤立虚拟环境）。
+1. 删除 `.venv_ppt/` 目录（孤立虚拟环境，已从引用中抽除）。
 2. 在 `.gitignore` 中追加：`.venv*/`。
 
 #### AC-12: 修复 `audit_graph.json` 文件名
@@ -192,7 +196,7 @@ rfc--{slug}--{YYYYMMDD}.md
 | Python `import` 路径断裂 | High | 仅在 P1 前做完整回归测试后合并 |
 | `07-memory/09-audit/` 分区脚本错误分类文件 | Medium | 干跑（dry-run）模式先验证，再正式执行 |
 | `_brain/` 重定位影响现有调用脚本 | High | 彻底搜索所有引用 `_brain` 的脚本后再迁移 |
-| README 策略引入低质量占位文档 | Low | 使用统一的最小化模板，避免空文档 |
+| 支柱 README 策略冲突导致 SSOT 裂变 | High | AC-10 明确禁止手动 README，由 INDEX.md 统一提供 |
 
 ---
 
@@ -210,13 +214,16 @@ Phase 2 完成条件：
 - [ ] AC-07 三个无编号目录全部重命名完毕。
 - [ ] `_brain/` 已迁移至合规位置。
 - [ ] `tests/` 目录规范统一（小写，`test_*` 前缀）。
-- [ ] 每个支柱根目录均有 `README.md`。
+- [ ] 各支柱根目录均**无** `README.md`（由 INDEX.md 替代）。
 - [ ] `.venv_ppt/` 已删除，`.gitignore` 已更新。
 - [ ] `audit-graph.json` 命名已修正。
 
 全量验收：
 - [ ] 运行 `10-support/01-scripts/governance_check.py` 无错误输出。
 - [ ] 全局 Markdown 内链扫描无断链。
+- [ ] 每次目录/文件重命名后，须依次执行：
+  1. `python update_refs.py` — 自动更新全局 Markdown 内链引用。
+  2. `python synapse.py build` — 重建知识图谱，确认 0 断链。
 
 ---
 
