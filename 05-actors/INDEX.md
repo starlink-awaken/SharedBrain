@@ -24,4 +24,6 @@ Actors Layer - Roles, Agents and Workers
 - [**02-executives/**](./02-executives/)
 - [**03-workers/**](./03-workers/)
 - [**04-tasks/**](./04-tasks/)
+- [**05-council/**](./05-council/)
+- [**06-hci/**](./06-hci/)
 

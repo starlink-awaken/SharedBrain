@@ -24,4 +24,6 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [**02-systems/**](./02-systems/INDEX.md)
 - [**03-core/**](./03-core/INDEX.md)
 - [**04-operators/**](./04-operators/INDEX.md)
+- [**05-archive/**](./05-archive/)
+- [**06-messages/**](./06-messages/)
 

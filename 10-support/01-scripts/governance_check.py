@@ -86,6 +86,8 @@ IGNORED_DIRS = {
     "99-backup",
     "Archive",
     "backups",
+    ".runtime",
+    ".venv_ppt",
 }
 
 
