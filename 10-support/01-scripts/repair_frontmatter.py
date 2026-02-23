@@ -40,7 +40,7 @@ Status: DRAFT
 Version: 1.0
 Owner: TBD
 Created: 2026-02-20
-Layer: L3
+Layer: L4
 ---
 """
 
@@ -52,7 +52,7 @@ Status: ACTIVE
 Version: 1.0
 Owner: TBD
 Created: 2026-02-20
-Layer: L3
+Layer: L4
 ---
 """,
     "INDEX.md": """---
@@ -61,7 +61,7 @@ Status: ACTIVE
 Version: 1.0
 Owner: TBD
 Created: 2026-02-20
-Layer: L3
+Layer: L4
 ---
 """,
     "SOUL.md": """---
@@ -70,7 +70,7 @@ Status: ACTIVE
 Version: 1.0
 Owner: TBD
 Created: 2026-02-20
-Layer: L3
+Layer: L4
 ---
 """,
 }
@@ -163,7 +163,7 @@ Status: {status}
 Version: 1.0
 Owner: TBD
 Created: 2026-02-20
-Layer: {layer}
+Layer: L4
 ---
 """
 

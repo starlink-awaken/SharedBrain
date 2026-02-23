@@ -1,0 +1,92 @@
+#!/usr/bin/env bun
+/**
+ * SharedBrain: Sovereign Binary Bridge (Zero-Footprint - Bun Version)
+ * 
+ * Purpose: Provides a standalone, environment-isolated entry point for ./brain.
+ * 
+ * Authority: 04-governance/03-standards/ils-specification.md
+ */
+
+import { parseArgs } from "util";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+import { spawn } from "child_process";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = join(__dirname, "..", "..") === "." ? process.cwd() : join(__dirname, "..", "..");
+
+/**
+ * Connectivity Monitor (Bun Native)
+ */
+async function isOnline(): Promise<boolean> {
+  try {
+    const socket = await Bun.connect({
+      hostname: "8.8.8.8",
+      port: 53,
+      socket: {
+        data(socket, data) {},
+        open(socket) { socket.end(); },
+        error(socket, error) { },
+      },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function run() {
+  console.log("\x1b[36m%s\x1b[0m", "🧠 SharedBrain Sovereign Bridge (Bun-Powered)");
+  
+  const online = await isOnline();
+  if (!online) {
+    console.warn("\x1b[33m%s\x1b[0m", "⚠️ OFFLINE MODE ACTIVE. Switching to local-first cache.");
+  }
+
+  const { values, positionals } = parseArgs({
+    args: Bun.argv.slice(2),
+    strict: false,
+    allowPositionals: true
+  });
+
+  const command = positionals[0] || "status";
+  const extraArgs = positionals.slice(1);
+
+  // Special handling for relay command
+  if (command === "relay") {
+    const relayPath = join(ROOT_DIR, "08-infrastructure", "02-systems", "sovereign", "relay.py");
+    console.log("\x1b[35m%s\x1b[0m", `📡 Starting Sovereign Relay: ${extraArgs[0] || "start"}...`);
+    spawn("python3", [relayPath, ...extraArgs], {
+      env: { ...process.env, PYTHONPATH: ROOT_DIR },
+      stdio: "inherit"
+    });
+    return;
+  }
+
+  // Dispatch to Python Implementation
+  const pythonPath = process.env.PYTHONPATH || "";
+  const newPythonPath = `${ROOT_DIR}:${join(ROOT_DIR, "04-governance", "03-standards")}:${join(ROOT_DIR, "08-infrastructure", "02-systems", "matrix")}:${pythonPath}`;
+
+  const child = spawn("python3", [
+    join(ROOT_DIR, "10-support", "03-bridge", "sharedbrain-interface.py"),
+    command,
+    ...extraArgs
+  ], {
+    env: {
+      ...process.env,
+      PYTHONPATH: newPythonPath,
+      SHAREDBRAIN_ROOT: ROOT_DIR,
+      SHAREDBRAIN_OFFLINE: online ? "0" : "1"
+    },
+    stdio: "inherit"
+  });
+
+  child.on("exit", (code) => {
+    if (code !== 0) {
+      console.error(`\x1b[31m%s\x1b[0m`, `❌ Command failed with exit code ${code}`);
+      process.exit(code);
+    }
+  });
+}
+
+run();

@@ -5,7 +5,7 @@ Version: 1.0.0
 Owner: '@Prime'
 Authority: 04-governance/01-constitution/
 Created: '2026-02-23'
-Layer: L2
+Layer: L3
 Constraint: REQUIRED
 ---
 

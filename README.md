@@ -40,24 +40,23 @@ SharedBrain 是一个高度宪政化的数字生命系统。当前处于 **Epoch
 
 ## 🚀 快速启动 (Quick Start)
 
-SharedBrain 现已支持自然语言交互。
+SharedBrain 现已通过 **Bun-Powered Sovereign Bridge** 驱动，提供毫秒级响应。
 
 ```bash
-# 1. 唤醒系统
-./brain 状态
+# 1. 唤醒并检查主权状态
+./brain status
 
-# 2. 身份确认 (Agent Handshake)
-./brain 身份
+# 2. 物理纯净度扫描 (Cognitive Guardian)
+./brain guardian
 
-# 3. 语境剪枝 (Token Efficiency)
-./brain 语境 path/to/file
+# 3. 语义检索 (90% Token Reduction)
+./brain qmd search "architecture"
 
-# 4. 下达指令
-./brain 提问 "分析当前系统的演化日志"
+# 4. 执行精密脚本 (GBNF Validated)
+./brain code --script "print('Hello')"
 
-
-# 3. 可视化
-./brain 展示
+# 5. 启动主权中继
+./brain relay start
 ```
 
 ---

@@ -5,7 +5,7 @@ Owner: '@Board'
 Authority: 03-vision/02-strategy/phase3-symbiosis-blueprint.md
 Created: '2026-02-21'
 Updated: '2026-02-21'
-Layer: L1
+Layer: L3
 Type: CapabilityMap
 ---
 

@@ -5,7 +5,7 @@ Version: 1.0.0
 Owner: '@Worker-Gemini'
 Authority: 04-governance/01-constitution/
 Created: '2026-02-23'
-Layer: L3
+Layer: L4
 Constraint: RECOMMENDED
 ---
 

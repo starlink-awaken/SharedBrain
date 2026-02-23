@@ -6,7 +6,7 @@ Owner: '@Worker-Carrier'
 Authority: 04-governance/02-protocols/rfc-protocol.md
 Created: '2026-02-22'
 Updated: '2026-02-22'
-Layer: L2 (Persistence)
+Layer: L3
 ---
 
 # RFC-021: Bio-SkillForge (Autonomous Strategy Distillation)

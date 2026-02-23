@@ -14,17 +14,19 @@ class TasteScanner:
 
     def evaluate_taste(self, source_code: str) -> Dict[str, float]:
         """Calculates Architect's Taste score (0.0 - 1.0)."""
-        tree = ast.parse(source_code)
+        try:
+            tree = ast.parse(source_code)
+            # 1. Symmetry: Ratio of logic vs. boilerplate
+            classes = [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
+            methods = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
 
-        # 1. Symmetry: Ratio of logic vs. boilerplate
-        classes = [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
-        methods = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
-
-        if not classes and not methods:
-            # Script mode - lower symmetry score by default
-            symmetry_score = 0.3
-        else:
-            symmetry_score = 1.0 if len(classes) * 3 >= len(methods) else 0.5
+            if not classes and not methods:
+                symmetry_score = 0.3
+            else:
+                symmetry_score = 1.0 if len(classes) * 3 >= len(methods) else 0.5
+        except (SyntaxError, ValueError):
+            # Fallback for non-python content (Text, shell scripts, etc.)
+            symmetry_score = 0.4
 
         # 2. Minimalism: Inverse of file length/complexity
         line_count = len(source_code.splitlines())
