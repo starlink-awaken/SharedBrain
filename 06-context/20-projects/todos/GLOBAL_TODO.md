@@ -29,6 +29,9 @@ System-wide critical task tracking.
 
 - [x] **Dashboard Integration**: Complete the holistic dashboard frontend.
 - [ ] **Feature Registry Maintenance**: Continuously update `06-context/30-areas/capabilities/SYSTEM_FEATURES.md` whenever new features, CLI commands, or subsystems are added to the project.
+- [ ] **Python Runtime Isolation**: Apply the RFC-023 architecture to Python `.venv` and `__pycache__`, relocating them to `.runtime/python/` with symlinks.
+- [ ] **Runtime Guardian Bot**: Enhance `gardener.py` or create an Antibody bot to auto-scan and evict newly created `node_modules` inside cognitive pillars.
+- [ ] **Zero-Install Evaluator**: Evaluate migrating CLI operational scripts to Deno/Bun standalone binaries to achieve zero local dependency footprint.
 
 ## 🛤️ Evolution Tracks (Epoch Beta Roadmap)
 

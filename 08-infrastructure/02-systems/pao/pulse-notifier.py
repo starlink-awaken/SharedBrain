@@ -11,7 +11,7 @@ class PulseNotifier:
     Supports local desktop notifications and IM-style logging.
     """
 
-    def __init__(self, notification_log: str = "09-output/visuals/pulse_notifications.jsonl"):
+    def __init__(self, notification_log: str = "09-output/04-visuals/pulse_notifications.jsonl"):
         self.notification_log = notification_log
         os.makedirs(os.path.dirname(self.notification_log), exist_ok=True)
 

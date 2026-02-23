@@ -17,9 +17,9 @@ Source-Audit: 09-output/01-reports/architecture-audit-20260222.md
 
 2026-02-22 的架构审计（`09-output/01-reports/architecture-audit-20260222.md`）发现了12项不合规问题，涵盖：
 
-- **PascalCase 目录名**：违反全局 kebab-case 命名约定（如 `05-actors/HCI/`、`07-memory/Log/`）。
+- **PascalCase 目录名**：违反全局 kebab-case 命名约定（如 `05-actors/06-hci/`、`07-memory/13-log/`）。
 - **编号断层**：`04-governance/` 子目录缺少 `05-*` 条目，导致序号不连续。
-- **重复资产**：`09-output/visuals/` 与 `09-output/04-visuals/` 并存，造成 SSOT 裂变。
+- **重复资产**：`09-output/04-visuals/` 与 `09-output/04-visuals/` 并存，造成 SSOT 裂变。
 - **根目录散落文件**：`03-vision/` 根层有未归类文件，破坏分层原则。
 - **超大目录**：`07-memory/09-audit/` 含约 5,900 条目，缺少年月分区。
 - **一次性垃圾文件**：`.tmp` 文件、`.venv_ppt/` 虚拟环境目录残留于版本库。
@@ -83,11 +83,11 @@ rfc--{slug}--{YYYYMMDD}.md
 
 | 当前路径 | 目标路径 | 说明 |
 | :--- | :--- | :--- |
-| `05-actors/HCI/` | `05-actors/06-hci/` | PascalCase → kebab-case + 编号 |
-| `07-memory/Log/` | `07-memory/13-log/` | PascalCase → kebab-case + 编号 |
-| `07-memory/Trials/` | `07-memory/14-trials/` | PascalCase → kebab-case + 编号 |
-| `08-infrastructure/Archive/` | `08-infrastructure/05-archive/` | PascalCase → kebab-case + 编号 |
-| `08-infrastructure/Messages/` | `08-infrastructure/06-messages/` | PascalCase → kebab-case + 编号 |
+| `05-actors/06-hci/` | `05-actors/06-hci/` | PascalCase → kebab-case + 编号 |
+| `07-memory/13-log/` | `07-memory/13-log/` | PascalCase → kebab-case + 编号 |
+| `07-memory/14-trials/` | `07-memory/14-trials/` | PascalCase → kebab-case + 编号 |
+| `08-infrastructure/05-archive/` | `08-infrastructure/05-archive/` | PascalCase → kebab-case + 编号 |
+| `08-infrastructure/06-messages/` | `08-infrastructure/06-messages/` | PascalCase → kebab-case + 编号 |
 
 **注意事项**：执行前须全局搜索这些路径的引用，更新所有 Markdown 内链、Python `import` 和脚本路径。
 
@@ -101,11 +101,11 @@ rfc--{slug}--{YYYYMMDD}.md
 
 最终方案由架构师在执行前确认，优先选项 B（保留现有编号，新增必要目录）。
 
-#### AC-03: 消除 `09-output/visuals/` 重复
+#### AC-03: 消除 `09-output/04-visuals/` 重复
 
-`09-output/visuals/` 与 `09-output/04-visuals/` 并存。操作：
-1. 将 `09-output/visuals/` 中的全部内容迁移至 `09-output/04-visuals/`（去重合并）。
-2. 删除 `09-output/visuals/` 目录。
+`09-output/04-visuals/` 与 `09-output/04-visuals/` 并存。操作：
+1. 将 `09-output/04-visuals/` 中的全部内容迁移至 `09-output/04-visuals/`（去重合并）。
+2. 删除 `09-output/04-visuals/` 目录。
 3. 更新所有引用该路径的文件。
 
 #### AC-04: 归类 `03-vision/` 根目录散落文件
@@ -205,7 +205,7 @@ rfc--{slug}--{YYYYMMDD}.md
 Phase 1 完成条件：
 - [ ] 所有 PascalCase 目录已重命名，无引用断链。
 - [ ] `04-governance` 编号连续，无跳跃。
-- [ ] `09-output/visuals/` 已删除，内容完整迁入 `04-visuals/`。
+- [ ] `09-output/04-visuals/` 已删除，内容完整迁入 `04-visuals/`。
 - [ ] `03-vision/` 根层无散落 `.md` 文件。
 - [ ] `07-memory/09-audit/` 已按年月分区，原目录条目清零。
 

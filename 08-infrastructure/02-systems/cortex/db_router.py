@@ -8,7 +8,7 @@ class MultiDBRouter:
     Multi-DB Router for Hive-Cortex Implementation.
 
     Usage:
-        router = MultiDBRouter(manifest_path="05-actors/HCI/avatar-prime.md")
+        router = MultiDBRouter(manifest_path="05-actors/06-hci/avatar-prime.md")
         conn = router.get_connection("private")
         cursor = conn.cursor()
         cursor.execute("SELECT ...")

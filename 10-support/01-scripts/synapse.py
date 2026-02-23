@@ -108,6 +108,8 @@ IGNORED_DIRS = {
     ".claude",
     ".obsidian",
     ".vscode",
+    ".idea",
+    ".pytest_cache",
     ".serena",
     ".spec-workflow",
     ".ruff_cache",
@@ -119,8 +121,13 @@ IGNORED_DIRS = {
     ".agent",
     ".github",
     ".venv",
+    ".venv_ppt",
+    "venv",
+    "env",
     # Archive directories - not scanned for links or broken links
     "02-archive",
+    "09-output",
+    ".runtime",
 }
 
 

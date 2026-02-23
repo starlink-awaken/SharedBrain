@@ -1,19 +1,20 @@
 ---
+Type: AgentMap
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 02-heaven/INDEX.md
-Created: '2026-02-22'
-Updated: '2026-02-22'
-Layer: L4
+Created: '2026-02-23'
+Updated: '2026-02-23'
+Layer: L0
+Maturity: 100
 Constraint: REQUIRED
-Type: Knowledge
 ---
 
 <!-- AUTO-GENERATED: DO NOT EDIT -->
 # 🕸️ 02-heaven
 
-| Layer | N/A |
+| Layer | L0 |
 | Maturity | 100% |
 
 **Purpose**: Heaven Layer - Universal Meta-Rules and Laws

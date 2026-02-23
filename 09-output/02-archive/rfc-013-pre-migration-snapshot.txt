@@ -288,16 +288,16 @@ session-log-20260210.md
 Violations
 Warnings
 
-07-memory/Log/BoardMeetings:
+07-memory/13-log/BoardMeetings:
 
-07-memory/Log/Dispatch:
+07-memory/13-log/Dispatch:
 dispatch-log-20260212.md
 
-07-memory/Log/Violations:
+07-memory/13-log/Violations:
 protocol-deviation-20260213-bulletin-archive.md
 violation-log-20260212.md
 
-07-memory/Log/Warnings:
+07-memory/13-log/Warnings:
 warning-template.md
 
 07-memory/Trials:

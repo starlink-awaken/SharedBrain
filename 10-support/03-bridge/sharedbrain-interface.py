@@ -151,7 +151,7 @@ class SharedBrainInterface:
 
     def visualize(self) -> str:
         # 1. Generate Matrix Graph (Coherence)
-        matrix_output = str(ROOT_DIR / "09-output/visuals/matrix_graph.mmd")
+        matrix_output = str(ROOT_DIR / "09-output/04-visuals/matrix_graph.mmd")
         matrix_cli_path = ROOT_DIR / "08-infrastructure/02-systems/matrix/cli.py"
         
         try:

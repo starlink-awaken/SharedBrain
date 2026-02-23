@@ -99,7 +99,7 @@ Type: CapabilityMap
 | `CAP-L4-code_mode_sdk-001` | [x] | **Code Mode SDK** | 0.85 | RFC-020 | code_mode_sdk.py |
 | `CAP-L4-para_hygiene-001` | [x] | **PARA State Hygiene** | 1.00 | RFC-022 | para_refactor.py |
 | `CAP-L4-neural_pulsar-001` | [x] | **Neural Pulsar** | 0.98 | 02-heaven/04-dynamics/auto-trigger.md | pao/neural-pulsar-daemon.py |
-| `CAP-L4-closed_loop-028` | [x] | **Closed-Loop Execution** | 0.85 | rfc-014-closed-loop-protocol.md | 04-governance/06-hive-org/closed_loop.py |
+| `CAP-L4-closed_loop-028` | [x] | **Closed-Loop Execution** | 0.85 | rfc-014-closed-loop-protocol.md | 04-governance/05-hive-org/closed_loop.py |
 | `CAP-L4-telemetry_pipeline-004` | [x] | **Telemetry Pipeline** | 1.00 | 04-governance/03-standards/observability-mechanism.md | api/main.py (SSE) |
 | `CAP-L4-possession_monitor-001` | [x] | **Neural Possession Monitor** | 1.00 | SOUL.md | PossessionStatus.tsx |
 | `CAP-L4-mind_snapshot_viewer-001` | [x] | **Logic Snapshot Viewer** | 1.00 | 07-memory/08-dialectic/INDEX.md | CognitiveHandoff.tsx |

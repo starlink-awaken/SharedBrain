@@ -1,0 +1,11 @@
+{
+  "name": "sharedbrain-workspace",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "install:all": "pnpm install",
+    "clean:nodes": "find . -name 'node_modules' -type d -prune -exec rm -rf '{}' +"
+  }
+}

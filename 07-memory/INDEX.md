@@ -1,13 +1,14 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Authority: README.md
-Created: '2026-02-22'
-Updated: '2026-02-22'
+Created: '2026-02-23'
+Updated: '2026-02-23'
 Layer: L4
+Maturity: 82
 Constraint: REQUIRED
-Type: Knowledge
 ---
 
 <!-- AUTO-GENERATED: DO NOT EDIT -->

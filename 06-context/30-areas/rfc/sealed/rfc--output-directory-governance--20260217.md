@@ -130,7 +130,7 @@ Automation ≝ {output_governance.py}
 │ 09-output/02-archive/L-*    │ 02-archives/by-year/           │
 │ 09-output/02-archive/backup_*│ 02-archives/backups/          │
 │ 09-output/02-archive/orphans │ 02-archives/superseded/       │
-│ 09-output/visuals/          │ 02-archives/visuals/           │
+│ 09-output/04-visuals/          │ 02-archives/visuals/           │
 │ 09-output/manuals/          │ 03-releases/manuals/           │
 └─────────────────────────────────────────────────────────────────┘
 ```

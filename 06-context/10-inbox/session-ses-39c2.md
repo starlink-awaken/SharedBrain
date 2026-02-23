@@ -4033,10 +4033,10 @@ drwxr-xr-x@  9 xiamingxing  staff  288 Feb 19 15:03 .git
  create mode 100644 06-context/INDEX.md
  create mode 100644 06-context/20-projects/rfc_active/rfc-autonomy-protocol-v1.md
  create mode 100644 06-context/20-projects/rfc_active/rfc-sensor-layer-v1.md
- create mode 100644 06-context/aesthetic-alignment-guide.md
- create mode 100644 06-context/holistic-dashboard-concept.md
- create mode 100644 06-context/interaction-design-framework.md
- create mode 100644 06-context/visual-prism-creative-proposal.md
+ create mode 100644 06-context/30-areas/design/aesthetic-alignment-guide.md
+ create mode 100644 06-context/30-areas/design/holistic-dashboard-concept.md
+ create mode 100644 06-context/30-areas/design/interaction-design-framework.md
+ create mode 100644 06-context/30-areas/design/visual-prism-creative-proposal.md
  create mode 100644 07-memory/.layermap.yaml
  create mode 100644 07-memory/01-feedback/delivery-2026-02-18-session1.json
  create mode 100644 07-memory/01-feedback/delivery-2026-02-18-session2.json

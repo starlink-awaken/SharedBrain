@@ -10,7 +10,7 @@ class HiveMetrics:
     """
 
     def __init__(self, root_dir: str):
-        self.okr_path = os.path.join(root_dir, "04-governance/06-hive-org/role_okrs.json")
+        self.okr_path = os.path.join(root_dir, "04-governance/05-hive-org/role_okrs.json")
         self.ledger_path = os.path.join(root_dir, "07-memory/02-state/energy_ledger.db")
 
     def update_cci(

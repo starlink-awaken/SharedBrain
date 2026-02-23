@@ -3,7 +3,7 @@
     {
       "id": "00-origin",
       "pillar": 0,
-      "layer": 3,
+      "layer": -2,
       "status": "ACTIVE",
       "coherence": 1.0,
       "last_sync": "2026-02-20T12:00:00Z",
@@ -13,7 +13,7 @@
     {
       "id": "02-heaven",
       "pillar": 2,
-      "layer": 3,
+      "layer": 0,
       "status": "ACTIVE",
       "coherence": 0.95,
       "last_sync": "2026-02-20T12:00:00Z",
@@ -23,7 +23,7 @@
     {
       "id": "04-governance",
       "pillar": 4,
-      "layer": 3,
+      "layer": 2,
       "status": "ACTIVE",
       "coherence": 0.85,
       "last_sync": "2026-02-20T12:00:00Z",
@@ -33,7 +33,7 @@
     {
       "id": "08-infrastructure",
       "pillar": 8,
-      "layer": 3,
+      "layer": 4,
       "status": "ACTIVE",
       "coherence": 0.75,
       "last_sync": "2026-02-20T12:00:00Z",
@@ -78,7 +78,7 @@
     {
       "id": "03-vision",
       "pillar": 3,
-      "layer": 3,
+      "layer": 1,
       "name": "Vision Layer - Strategy, Roadmap and Mission",
       "maturity": 85,
       "status": "ACTIVE"
@@ -86,7 +86,7 @@
     {
       "id": "07-memory",
       "pillar": 7,
-      "layer": 3,
+      "layer": 4,
       "name": "Memory Layer - Feedback, Knowledge and State",
       "maturity": 82,
       "status": "ACTIVE"
@@ -94,7 +94,7 @@
     {
       "id": "09-output",
       "pillar": 9,
-      "layer": 3,
+      "layer": 4,
       "name": "Output Layer - Reports and Archives",
       "maturity": 75,
       "status": "ACTIVE"
@@ -102,7 +102,7 @@
     {
       "id": "01-philosophy",
       "pillar": 1,
-      "layer": 3,
+      "layer": -1,
       "name": "Philosophy Layer - Meta-Meta Model and Methodology",
       "maturity": 100,
       "status": "ACTIVE"
@@ -126,7 +126,7 @@
     {
       "id": "10-support",
       "pillar": 10,
-      "layer": 3,
+      "layer": 4,
       "name": "Support Layer - Scripts, Tools and Templates",
       "maturity": 80,
       "status": "ACTIVE"
@@ -141,7 +141,7 @@
     },
     {
       "id": "06-context/30-areas/rfc",
-      "pillar": 1,
+      "pillar": 0,
       "layer": 2,
       "name": "Requests for Comments (RFC) and Decision Records",
       "maturity": 95,

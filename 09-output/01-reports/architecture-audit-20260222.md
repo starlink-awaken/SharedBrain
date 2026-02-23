@@ -60,11 +60,11 @@ Five directories use PascalCase naming with no numeric prefix, directly violatin
 
 | Current Path | Correct Target |
 | :----------- | :------------- |
-| `05-actors/HCI/` | Rename to a numbered kebab-case directory (e.g., `06-hci/`) or merge into an existing subdirectory |
-| `07-memory/Log/` | Rename to `13-log/` or merge into an existing subdirectory |
-| `07-memory/Trials/` | Rename to `14-trials/` or merge into an existing subdirectory |
-| `08-infrastructure/Archive/` | Rename to `05-archive/` |
-| `08-infrastructure/Messages/` | Rename to `06-messages/` |
+| `05-actors/06-hci/` | Rename to a numbered kebab-case directory (e.g., `06-hci/`) or merge into an existing subdirectory |
+| `07-memory/13-log/` | Rename to `13-log/` or merge into an existing subdirectory |
+| `07-memory/14-trials/` | Rename to `14-trials/` or merge into an existing subdirectory |
+| `08-infrastructure/05-archive/` | Rename to `05-archive/` |
+| `08-infrastructure/06-messages/` | Rename to `06-messages/` |
 
 ### P1-02 — Numbering Gap in `04-governance`
 
@@ -80,9 +80,9 @@ The `04-governance` pillar's subdirectory numbering skips from `04-sops` directl
 
 Two visuals directories coexist in `09-output`:
 - `09-output/04-visuals/` (numbered, correct)
-- `09-output/visuals/` (unnumbered, duplicate)
+- `09-output/04-visuals/` (unnumbered, duplicate)
 
-**Action required:** Migrate all content from `09-output/visuals/` into `09-output/04-visuals/`, then delete the unnumbered directory.
+**Action required:** Migrate all content from `09-output/04-visuals/` into `09-output/04-visuals/`, then delete the unnumbered directory.
 
 ### P1-04 — Loose Content Files at `03-vision` Root
 
@@ -184,20 +184,20 @@ The following steps are ordered by priority. P1 items should be completed before
 ### Phase 1 — P1 Fixes (Structural Corrections)
 
 1. **Rename PascalCase directories** (P1-01)
-   - `mv 05-actors/HCI/ 05-actors/06-hci/`
-   - `mv 07-memory/Log/ 07-memory/13-log/`
-   - `mv 07-memory/Trials/ 07-memory/14-trials/`
-   - `mv 08-infrastructure/Archive/ 08-infrastructure/05-archive/`
-   - `mv 08-infrastructure/Messages/ 08-infrastructure/06-messages/`
+   - `mv 05-actors/06-hci/ 05-actors/06-hci/`
+   - `mv 07-memory/13-log/ 07-memory/13-log/`
+   - `mv 07-memory/14-trials/ 07-memory/14-trials/`
+   - `mv 08-infrastructure/05-archive/ 08-infrastructure/05-archive/`
+   - `mv 08-infrastructure/06-messages/ 08-infrastructure/06-messages/`
    - Update all internal cross-references after each rename.
 
 2. **Resolve `04-governance` numbering gap** (P1-02)
    - Decide: create `04-governance/05-*` or renumber `06-hive-org` to `05-hive-org`.
    - Update `04-governance/INDEX.md` and any files that reference the affected directory.
 
-3. **Remove duplicate `09-output/visuals/`** (P1-03)
-   - Migrate content: `cp -r 09-output/visuals/* 09-output/04-visuals/`
-   - Delete: `rm -rf 09-output/visuals/`
+3. **Remove duplicate `09-output/04-visuals/`** (P1-03)
+   - Migrate content: `cp -r 09-output/04-visuals/* 09-output/04-visuals/`
+   - Delete: `rm -rf 09-output/04-visuals/`
    - Update `09-output/INDEX.md`.
 
 4. **Move loose files from `03-vision/`** (P1-04)

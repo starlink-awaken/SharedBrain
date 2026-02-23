@@ -4046,7 +4046,7 @@
       "line": 74,
       "content": ".md`",
       "priority": "P2",
-      "file": "07-memory/Log/genesis-archive-lock-20260212.md"
+      "file": "07-memory/13-log/genesis-archive-lock-20260212.md"
     },
     {
       "type": "TODO",
@@ -4865,7 +4865,7 @@
       "line": 98,
       "content": "",
       "priority": "P2",
-      "file": "07-memory/Log/Warnings/warning-template.md"
+      "file": "07-memory/13-log/Warnings/warning-template.md"
     },
     {
       "type": "TODO",
@@ -5439,77 +5439,77 @@
       "line": 13,
       "content": "\\uFF09\\",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 76,
       "content": "）、任务优先级即时响应（24 小时内响应 P2+）、主动寻找工作（不再等 @Prime 点名）、能力标签校准（修正多进程并行评级）",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 118,
       "content": "迁移计划。详见 `Agents/Committee/Active/RFC_Role_Runtime_Infrastructure_20260212/REVIEW_FEEDBACK_RRI_20260212.md`。",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 211,
       "content": "。任务生命周期扩展为 PICKUP → PROGRESS → DELIVERY → RETRO。",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 272,
       "content": "Phase 1 TODO (自动化下线 Hook); (2) 代 @Worker-Copilot 执行下线收尾 + Inbox 警告 (INB-Copilot-001)",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 287,
       "content": "+ 读取 Inbox (INB-001/002)",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 313,
       "content": "，当前状态 AVAILABLE，待分配；(3) 已读取 Inbox (INB-Claude-001/002)，标记为 READ；(4) Task 0-A-7 审查已被 @Worker-Kiro 代完成，我已知悉。冷启动 Phase 3-4 现已完成。",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 336,
       "content": "。",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 358,
       "content": "任务发现); (2) SOUL.md Part IV \"操作速查\"新增\"冷启动完成后\"行; (3) SoulInterface §3 Phase 3 新增 3 个【必须】标记 (Bulletin/Inbox/GLOBAL_TODO) + Phase 4 重命名为\"任务发现与就绪宣告\"并标记【必须完成，不得跳过】; (4) SoulInterface §11.4 新增\"冷启动完成检查\"SOP; (5) 全部 16 个 Worker PROFILE Phase 4 统一更新为\"任务发现与就绪\"格式 (含【必须】读 GLOBAL_TODO + 主动报告 + 启动失败警告)。",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 359,
       "content": "，未发现分配给自己的任务。",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",
       "line": 403,
       "content": "，实施时逐项解决。",
       "priority": "P2",
-      "file": "08-infrastructure/Archive/bulletin-2026-02-12.md"
+      "file": "08-infrastructure/05-archive/bulletin-2026-02-12.md"
     },
     {
       "type": "TODO",

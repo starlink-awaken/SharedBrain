@@ -21,7 +21,7 @@ class WorkerAllocator:
         self.hive_path = hive_path
         self.inbox_path = os.path.join(hive_path, "Inbox")
         self.okr_path = os.path.join(
-            os.path.dirname(hive_path), "../../04-governance/06-hive-org/role_okrs.json"
+            os.path.dirname(hive_path), "../../04-governance/05-hive-org/role_okrs.json"
         )
         self.todo_path = os.path.join(
             os.path.dirname(hive_path), "../../06-context/20-projects/todos/GLOBAL_TODO.md"
