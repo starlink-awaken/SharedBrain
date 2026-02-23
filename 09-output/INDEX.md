@@ -23,4 +23,6 @@ SharedBrain 的输出归档层。存储自动生成的审计报告、项目快�
 - [**01-reports/**](./01-reports/)
 - [**02-archive/**](./02-archive/)
 - [**03-releases/**](./03-releases/)
+- [**04-visuals/**](./04-visuals/)
+- [**05-gateways/**](./05-gateways/)
 

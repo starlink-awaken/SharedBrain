@@ -10,3 +10,5 @@ semantic_index:
     - "02-systems"
     - "03-core"
     - "04-operators"
+    - "05-archive"
+    - "06-messages"

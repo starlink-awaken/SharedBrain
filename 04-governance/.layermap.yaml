@@ -7,9 +7,10 @@ semantic_index:
   status: "ACTIVE"
   child_dirs:
     - "01-constitution"
-    - "03-standards"
     - "02-protocols"
+    - "03-standards"
     - "04-sops"
+    - "05-policies"
 
 Assets:
   usgs-specification:

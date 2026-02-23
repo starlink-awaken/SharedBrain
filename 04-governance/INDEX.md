@@ -21,7 +21,8 @@ SharedBrain 的治理中枢。包含宪法、命名规范、通信协议以及 R
 
 ## STRUCTURE
 - [**01-constitution/**](./01-constitution/)
-- [**03-standards/**](./03-standards/)
 - [**02-protocols/**](./02-protocols/)
+- [**03-standards/**](./03-standards/)
 - [**04-sops/**](./04-sops/)
+- [**05-policies/**](./05-policies/)
 
