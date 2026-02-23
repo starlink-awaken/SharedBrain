@@ -42,6 +42,14 @@ System-wide critical task tracking.
 - [x] **Security Sandbox**: Secure AST validation + L4 Governor.
 - [x] **GBNF Determinism**: 100% JSON reliability via `tool_response.gbnf`.
 
+## 🏗️ Phase 3: The Hive Sovereignty (V5.3)
+
+- [ ] **Track 5 (Infrastructure)**: Implement **TraceID Event Bus** for cross-realm asynchronous message tracking & auditing.
+- [ ] **Track 6 (Semantic)**: Integrate **Local Embedding Models** (BGE-M3/Qwen) into Synapse for 100% offline semantic sovereignty.
+- [ ] **Track 7 (Sovereignty)**: Develop **ZK-PoA (Zero-Knowledge Proof of Alignment)** for trustless cross-hive handshake.
+- [ ] **Track 8 (Dynamics)**: Realize **CRG Resonance Budget** (Token Bucket) and **Staking/Slashing** EU economy.
+- [ ] **Track 9 (Aesthetics)**: Implement **Prompt Residual Extraction** (LoRA style) and **Gravitational Coherence Visuals**.
+
 ## 📉 P3: Low Priority (Backlog)
 
 - [ ] **EvoMap (GEP) Integration (Low Priority)**: Build `EvoMapConnector` for capability sharing/assimilation when external ecosystem matures.
