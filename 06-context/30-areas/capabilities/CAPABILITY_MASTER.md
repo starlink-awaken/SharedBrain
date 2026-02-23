@@ -2,7 +2,7 @@
 Status: ACTIVE
 Version: 1.6.0
 Owner: '@Board'
-Authority: 03-vision/phase3-symbiosis-blueprint.md
+Authority: 03-vision/02-strategy/phase3-symbiosis-blueprint.md
 Created: '2026-02-21'
 Updated: '2026-02-21'
 Layer: L1
@@ -35,7 +35,7 @@ Type: CapabilityMap
 ## 🧠 L-1: Philosophy Layer (12-Dimension Cognition)
 | ID | Status | Capability Name | CCI | Axiom Trace | Impl Trace |
 | :--- | :---: | :--- | :---: | :--- | :--- |
-| `CAP-L-1-twelve_dim_cognition-000` | [x] | **12-Dimension Cognition** | 1.0 | 01-philosophy/02-dimensions/_index.md | _brain/cedar.py |
+| `CAP-L-1-twelve_dim_cognition-000` | [x] | **12-Dimension Cognition** | 1.0 | 01-philosophy/02-dimensions/_index.md | 10-support/01-scripts/_brain/cedar.py |
 
 ---
 
@@ -50,8 +50,8 @@ Type: CapabilityMap
 ## 🔭 L1: Vision Layer (Strategy & Precedent Warning)
 | ID | Status | Capability Name | CCI | Axiom Trace | Impl Trace |
 | :--- | :---: | :--- | :---: | :--- | :--- |
-| `CAP-L1-strategy_alignment-015` | [x] | **Strategy Alignment** | 0.95 | 03-vision/02-strategy/roadmap.md | 03-vision/epoch-beta-blueprint.md |
-| `CAP-L1-precedent_intelligence-S5` | [x] | **S5: Precedent Warning** | 1.00 | 01-philosophy/03-theory/01-cognition/reasoning.md | _brain/cedar.py |
+| `CAP-L1-strategy_alignment-015` | [x] | **Strategy Alignment** | 0.95 | 03-vision/02-strategy/roadmap.md | 03-vision/02-strategy/epoch-beta-blueprint.md |
+| `CAP-L1-precedent_intelligence-S5` | [x] | **S5: Precedent Warning** | 1.00 | 01-philosophy/03-theory/01-cognition/reasoning.md | 10-support/01-scripts/_brain/cedar.py |
 
 ---
 
@@ -109,12 +109,12 @@ Type: CapabilityMap
 | `CAP-L4-semantic_recall-001` | [x] | **Long-term Retrieval** | 1.00 | 01-philosophy/03-theory/01-cognition/memory-system.md | ./brain recall |
 | `CAP-L4-explicit_learning-001` | [x] | **Wisdom Persistence** | 1.00 | 07-memory/06-learnings/INDEX.md | ./brain learn |
 | `CAP-L4-scheduler_preemption-014` | [ ] | **Scheduler Preemption** | 0.00 | 04-governance/03-standards/capability-standard.md | - |
-| `CAP-L4-kpi_dashboard_ops-024` | [x] | **KPI Dashboard Ops** | 0.90 | 03-vision/phase3-symbiosis-blueprint.md | ui-1/web/ |
-| `CAP-L4-cci_dynamics-001` | [x] | **CCI Dynamics Engine** | 1.00 | 03-vision/phase3-symbiosis-blueprint.md | cci-dynamic-engine.py |
-| `CAP-L4-end_user_webui-001` | [x] | **End-User WebUI** | 0.95 | 03-vision/phase3-symbiosis-blueprint.md | ui-user/ |
+| `CAP-L4-kpi_dashboard_ops-024` | [x] | **KPI Dashboard Ops** | 0.90 | 03-vision/02-strategy/phase3-symbiosis-blueprint.md | ui-1/web/ |
+| `CAP-L4-cci_dynamics-001` | [x] | **CCI Dynamics Engine** | 1.00 | 03-vision/02-strategy/phase3-symbiosis-blueprint.md | cci-dynamic-engine.py |
+| `CAP-L4-end_user_webui-001` | [x] | **End-User WebUI** | 0.95 | 03-vision/02-strategy/phase3-symbiosis-blueprint.md | ui-user/ |
 | `CAP-L4-session_persistence-001` | [x] | **Local Session Persistence** | 1.00 | 06-context/30-areas/rfc/rfc-016-system-stability-optimization.md | ui-user/src/components/ChatInterface.tsx |
-| `CAP-L4-conversational_chat-001` | [x] | **SSE Conversational Chat** | 1.00 | 03-vision/phase3-symbiosis-blueprint.md | ui-user/src/app/chat/ |
-| `CAP-L4-knowledge_retrieval-001` | [x] | **Knowledge Base RAG** | 1.00 | 03-vision/phase3-symbiosis-blueprint.md | ui-user/src/app/knowledge/ |
+| `CAP-L4-conversational_chat-001` | [x] | **SSE Conversational Chat** | 1.00 | 03-vision/02-strategy/phase3-symbiosis-blueprint.md | ui-user/src/app/chat/ |
+| `CAP-L4-knowledge_retrieval-001` | [x] | **Knowledge Base RAG** | 1.00 | 03-vision/02-strategy/phase3-symbiosis-blueprint.md | ui-user/src/app/knowledge/ |
 
 
 ---

@@ -153,8 +153,8 @@ rfc--{slug}--{YYYYMMDD}.md
 | `03-vision/archive/` | `03-vision/04-archive/` |
 | `09-output/gateways/` | `09-output/05-gateways/` |
 
-#### AC-08: 重定位 `_brain/` 目录
-`_brain/` 包含 SharedBrain 系统的核心维护脚本（如 `update_refs.py`、`synapse.py` 等），属于支持工具而非核心基建。应迁移至：
+#### AC-08: 重定位 `10-support/01-scripts/_brain/` 目录
+`10-support/01-scripts/_brain/` 包含 SharedBrain 系统的核心维护脚本（如 `update_refs.py`、`synapse.py` 等），属于支持工具而非核心基建。应迁移至：
 
 **目标路径**：`10-support/01-scripts/_brain/`
 
@@ -195,7 +195,7 @@ rfc--{slug}--{YYYYMMDD}.md
 | 目录重命名导致 Markdown 内链失效 | Medium | 执行前运行全局引用扫描（`task-scanner.py`） |
 | Python `import` 路径断裂 | High | 仅在 P1 前做完整回归测试后合并 |
 | `07-memory/09-audit/` 分区脚本错误分类文件 | Medium | 干跑（dry-run）模式先验证，再正式执行 |
-| `_brain/` 重定位影响现有调用脚本 | High | 彻底搜索所有引用 `_brain` 的脚本后再迁移 |
+| `10-support/01-scripts/_brain/` 重定位影响现有调用脚本 | High | 彻底搜索所有引用 `_brain` 的脚本后再迁移 |
 | 支柱 README 策略冲突导致 SSOT 裂变 | High | AC-10 明确禁止手动 README，由 INDEX.md 统一提供 |
 
 ---
@@ -212,7 +212,7 @@ Phase 1 完成条件：
 Phase 2 完成条件：
 - [ ] `.tmp` 文件已删除，`.gitignore` 已更新。
 - [ ] AC-07 三个无编号目录全部重命名完毕。
-- [ ] `_brain/` 已迁移至合规位置。
+- [ ] `10-support/01-scripts/_brain/` 已迁移至合规位置。
 - [ ] `tests/` 目录规范统一（小写，`test_*` 前缀）。
 - [ ] 各支柱根目录均**无** `README.md`（由 INDEX.md 替代）。
 - [ ] `.venv_ppt/` 已删除，`.gitignore` 已更新。
