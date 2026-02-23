@@ -6,7 +6,7 @@ Owner: '@Worker-Carrier'
 Authority: 04-governance/02-protocols/rfc-protocol.md
 Created: '2026-02-22'
 Updated: '2026-02-22'
-Layer: L3 (Cognitive)
+Layer: L3
 ---
 
 ## 0. 形式化摘要 ≝

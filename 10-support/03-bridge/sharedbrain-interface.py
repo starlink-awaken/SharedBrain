@@ -6,6 +6,7 @@ import time
 import re
 from datetime import datetime
 from pathlib import Path
+from typing import List, Optional
 
 # 🎯 Trigger SystemLoader Auto-Pathing FIRST
 try:
@@ -222,6 +223,271 @@ class SharedBrainInterface:
 
     def flow(self, sop_name: str) -> str:
         return self._run_script("utility/neuroflow.py", [sop_name])
+
+    def symbol(self, query: str) -> str:
+        """
+        Symbol-level search across codebase.
+        Returns relevant symbols (functions, classes, etc.) matching query.
+        """
+        try:
+            sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
+            from symbol_rag import SymbolRAG
+
+            rag = SymbolRAG(str(ROOT_DIR))
+
+            # Index relevant directories
+            for pattern in ["06-context", "07-memory", "08-infrastructure", "10-support"]:
+                dir_path = ROOT_DIR / pattern
+                if dir_path.exists():
+                    for f in dir_path.rglob("*.py"):
+                        rag.index_file(str(f))
+
+            results = rag.search_symbol(query)
+
+            if not results:
+                return f"🔍 No symbols found matching: {query}"
+
+            output = f"🔍 [Symbol Search: {query}]\n"
+            output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+
+            for r in results[:10]:  # Limit to top 10
+                lang_icon = {"python": "🐍", "typescript": "🔷", "go": "🐹", "rust": "🦀"}.get(
+                    r.get("language", "py"), "📄")
+                output += f"{lang_icon} {r['name']} ({r.get('type', 'Symbol')})\n"
+                output += f"   📁 {r['path']}\n"
+                if r.get('complexity'):
+                    output += f"   📊 Complexity: {r['complexity']}\n"
+                output += "\n"
+
+            return output
+        except Exception as e:
+            return f"Error: {e}"
+
+    def restore(self, event_id: str) -> str:
+        """Restore a quarantined file."""
+        from gardener import FileSystemGuardian
+        guardian = FileSystemGuardian(dry_run=False)
+        success = guardian.restore(event_id)
+        return "✅ Restore successful." if success else "❌ Restore failed."
+
+    def qmd(self, subcmd: str, args: List[str]) -> str:
+        """
+        qmd storage operations: add, get, search, index.
+        """
+        try:
+            sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
+            from qmd_store import QMDStore, QMDNode
+
+            store = QMDStore(str(ROOT_DIR / "07-memory/06-qmd"))
+
+            if subcmd == "help":
+                return """📚 [qmd Storage Commands]
+./brain qmd index - Show storage index stats
+./brain qmd get <id> [segment] - Get node (optionally specific section)
+./brain qmd search <tag> - Search by tags
+./brain qmd links <id> - Get linked nodes
+"""
+
+            elif subcmd == "index":
+                size = store.get_index_size()
+                return f"""📊 [qmd Index Stats]
+Nodes: {size['node_count']}
+Index size: {size['index_chars']} chars (~{size['index_tokens_approx']} tokens)
+"""
+
+            elif subcmd == "get":
+                if not args:
+                    return "Usage: qmd get <id> [segment]"
+                node_id = args[0]
+                segment = args[1] if len(args) > 1 else None
+
+                if segment:
+                    content = store.get_segment(node_id, segment)
+                    if content is None:
+                        return f"Node not found: {node_id}"
+                    return f"## {segment}\n\n{content}"
+                else:
+                    node = store.get_node(node_id, full_content=True)
+                    if node is None:
+                        return f"Node not found: {node_id}"
+                    return f"""📄 [Node: {node_id}]
+Type: {node.get('type')}
+Tags: {node.get('tags')}
+Links: {node.get('links')}
+Score: {node.get('utility_score')}
+
+---
+
+{node.get('content', '')[:500]}"""
+
+            elif subcmd == "search":
+                if not args:
+                    return "Usage: qmd search <tag>"
+                tag = args[0]
+                try:
+                    results = store.search_by_tags([tag])
+                    if not results:
+                        return f"No nodes found with tag: {tag}"
+                    output = f"🔍 [Search: tag={tag}]\n"
+                    for r in results:
+                        node_id = r.get('id') or r.get('path', '').split('/')[-1].replace('.qmd', '')
+                        output += f"• {node_id} - score: {r.get('utility_score')}\n"
+                    return output
+                except Exception as e:
+                    return f"Search error: {e}"
+
+            elif subcmd == "links":
+                if not args:
+                    return "Usage: qmd links <id>"
+                node_id = args[0]
+                try:
+                    results = store.search_by_links(node_id)
+                    if not results:
+                        return f"No linked nodes found for: {node_id}"
+                    output = f"🔗 [Links: {node_id}]\n"
+                    for r in results:
+                        node_id = r.get('id') or r.get('path', '').split('/')[-1].replace('.qmd', '')
+                        output += f"• {node_id}\n"
+                    return output
+                except Exception as e:
+                    return f"Links error: {e}"
+
+            else:
+                return f"Unknown subcommand: {subcmd}. Run './brain qmd help' for usage."
+
+        except Exception as e:
+            return f"Error: {e}"
+
+    def memrl(self, subcmd: str, args: List[str]) -> str:
+        """MEMRL Reward Engine operations."""
+        try:
+            sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/evolution"))
+            from memrl_engine import MEMRLEngine
+
+            engine = MEMRLEngine()
+
+            if subcmd == "help":
+                return """🧬 [MEMRL Engine Commands]
+./brain memrl stats - Show engine statistics
+./brain memrl intent <desc> <goal> - Capture intent
+./brain memrl exp <intent_id> <action> <result> <feedback> - Add experience
+./brain memrl gene <intent_id> - Distill gene from high-Q experiences
+./brain memrl utility <intent_id> - Get utility score
+"""
+
+            elif subcmd == "stats":
+                stats = engine.get_stats()
+                return f"""🧬 [MEMRL Engine Stats]
+Intents: {stats['intents']}
+Experiences: {stats['experiences']}
+Genes: {stats['genes']}
+Avg Utility: {stats['avg_utility']:.3f}
+"""
+
+            elif subcmd == "intent":
+                if len(args) < 2:
+                    return "Usage: memrl intent <description> <goal> [constraints]"
+                desc = args[0]
+                goal = args[1]
+                constraints = args[2:] if len(args) > 2 else []
+                intent_id = engine.capture_intent(desc, goal, constraints)
+                return f"✅ Intent captured: {intent_id}"
+
+            elif subcmd == "exp":
+                if len(args) < 4:
+                    return "Usage: memrl exp <intent_id> <action> <result> <feedback>"
+                intent_id = args[0]
+                action = args[1]
+                result = args[2]
+                feedback = float(args[3])
+                exp_id = engine.add_experience(intent_id, action, result, feedback)
+                return f"✅ Experience added: {exp_id}"
+
+            elif subcmd == "gene":
+                if not args:
+                    return "Usage: memrl gene <intent_id> [min_utility]"
+                intent_id = args[0]
+                min_utility = float(args[1]) if len(args) > 1 else 0.7
+                gene_id = engine.distill_gene(intent_id, min_utility)
+                if gene_id:
+                    return f"✅ Gene distilled: {gene_id}"
+                return "⚠️ No high-Q experiences found"
+
+            elif subcmd == "utility":
+                if not args:
+                    return "Usage: memrl utility <intent_id>"
+                intent_id = args[0]
+                utility = engine.get_utility(intent_id)
+                if utility is not None:
+                    return f"📊 Utility: {utility:.3f}"
+                return f"⚠️ Intent not found: {intent_id}"
+
+            else:
+                return f"Unknown subcommand: {subcmd}. Run './brain memrl help'"
+
+        except Exception as e:
+            return f"Error: {e}"
+
+    def offline(self, subcmd: str, args: List[str]) -> str:
+        """Offline Mode operations."""
+        try:
+            sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/sovereign"))
+            from offline_engine import OfflineEngine
+
+            engine = OfflineEngine()
+
+            if subcmd == "help":
+                return """📡 [Offline Mode Commands]
+./brain offline status - Show offline engine status
+./brain offline sync - Sync pending operations
+./brain offline cache get <key> - Get cache value
+./brain offline cache set <key> <value> - Set cache value
+./brain offline cleanup - Clear expired cache
+"""
+
+            elif subcmd == "status":
+                status = engine.get_status()
+                q = status['queue']
+                return f"""📡 [Offline Mode Status]
+Queue: {q['total']} total | {q['pending']} pending | {q['synced']} synced
+Cache: {status['cache_entries']} entries
+"""
+
+            elif subcmd == "sync":
+                result = engine.sync()
+                return f"✅ Synced: {result['synced']} | Remaining: {result['remaining']}"
+
+            elif subcmd == "cache":
+                if len(args) < 2:
+                    return "Usage: offline cache <get|set> <key> [value]"
+                action = args[0]
+                key = args[1]
+
+                if action == "get":
+                    value = engine.get_cache(key)
+                    if value:
+                        return f"📦 Cache: {json.dumps(value)}"
+                    return f"⚠️ Cache miss: {key}"
+
+                elif action == "set":
+                    if len(args) < 3:
+                        return "Usage: offline cache set <key> <value>"
+                    value = args[2]
+                    engine.set_cache(key, value)
+                    return f"✅ Cache set: {key} = {value}"
+
+                else:
+                    return "Usage: offline cache <get|set>"
+
+            elif subcmd == "cleanup":
+                count = engine.cleanup()
+                return f"✅ Cleared {count} expired cache entries"
+
+            else:
+                return f"Unknown subcommand: {subcmd}. Run './brain offline help'"
+
+        except Exception as e:
+            return f"Error: {e}"
 
     def capability(self, show_all: bool = False) -> str:
         matrix_path = ROOT_DIR / "08-infrastructure/02-systems/skillforge/capability-matrix.json"
@@ -540,6 +806,25 @@ if __name__ == "__main__":
                 print(bridge.flow(sys.argv[2]))
             else:
                 print("Usage: flow <sop_name>")
+        elif cmd in ["symbol", "符号", "symbols"]:
+            # Symbol-level search: ./brain symbol <query> [--lang python|ts|go|rust]
+            query = " ".join(sys.argv[2:]) if len(sys.argv) > 2 else ""
+            print(bridge.symbol(query))
+        elif cmd in ["qmd"]:
+            # qmd storage: ./brain qmd <add|get|search> [args]
+            subcmd = sys.argv[2] if len(sys.argv) > 2 else "help"
+            args = sys.argv[3:] if len(sys.argv) > 3 else []
+            print(bridge.qmd(subcmd, args))
+        elif cmd in ["memrl"]:
+            # MEMRL Engine: ./brain memrl <intent|experience|gene|stats>
+            subcmd = sys.argv[2] if len(sys.argv) > 2 else "help"
+            args = sys.argv[3:] if len(sys.argv) > 3 else []
+            print(bridge.memrl(subcmd, args))
+        elif cmd in ["offline"]:
+            # Offline Mode: ./brain offline <status|sync|cache>
+            subcmd = sys.argv[2] if len(sys.argv) > 2 else "help"
+            args = sys.argv[3:] if len(sys.argv) > 3 else []
+            print(bridge.offline(subcmd, args))
         else:
             print(f"Unknown command: {cmd}")
             print(

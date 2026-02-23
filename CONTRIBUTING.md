@@ -5,7 +5,7 @@ Owner: '@Board'
 Authority: 04-governance/INDEX.md
 Created: '2026-02-20'
 Updated: '2026-02-21'
-Layer: L2
+Layer: L4
 Constraint: REQUIRED
 Type: Standard
 ---
