@@ -23,3 +23,8 @@ To evolve SharedBrain from a text-heavy constitutional system into a multi-dimen
 
 ## Integration Strategy
 The visualization system is designed as a **System-wide Service**, abstracted from specific layers but with deep hooks into the Hive (L4) and the Pulsar (L3). This ensures that UI data is a direct projection of the system's actual state across all realms (God, System, and User).
+
+## Evolution (V5.1 Update)
+- **Realized 100% Offline Semantic Sovereignty**: Local BGE-M3 integration for privacy-first knowledge mapping.
+- **Systematic 3D Observability**: High-performance Three.js rendering of node relationships and system red-shift.
+- **Economic Transparency**: Real-time EU balance and Nectar flow tracking in the unified dashboard.
