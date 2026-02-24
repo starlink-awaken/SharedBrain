@@ -450,6 +450,11 @@ class NeuralPulsarDaemon:
         load_avg = os.getloadavg()[0] if hasattr(os, "getloadavg") else 0.0
 
         context_load = self._compute_context_load(event_stats, matrix_summary)
+        
+        # RFC-009: Auditor Sync
+        auditor_report = {}
+        if hasattr(self, "v5_auditor") and self.v5_auditor:
+            auditor_report = self.v5_auditor.get_health_report()
 
         return {
             "timestamp": time.time(),
@@ -462,6 +467,7 @@ class NeuralPulsarDaemon:
             "memory": event_stats,
             "matrix": matrix_summary,
             "bulletin_last_activity": bulletin_ts,
+            "auditor": auditor_report
         }
 
     def _event_stats(self) -> dict[str, Any]:
