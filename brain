@@ -3,7 +3,9 @@
 # SharedBrain CLI Wrapper (Sovereign Bridge v2)
 # Prioritizes Bun/Deno for Zero-Footprint execution.
 
-BRIDGE_TS="10-support/03-bridge/brain.ts"
+# Get the directory where this script is located (not cwd)
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+BRIDGE_TS="${SCRIPT_DIR}/10-support/03-bridge/brain.ts"
 
 if [ -f "$(which bun)" ]; then
     bun "$BRIDGE_TS" "$@"
@@ -11,6 +13,6 @@ elif [ -f "$(which deno)" ]; then
     deno run --allow-all "$BRIDGE_TS" "$@"
 else
     # Fallback to python directly if no JS runtime exists
-    PYTHON_SCRIPT="10-support/03-bridge/sharedbrain-interface.py"
+    PYTHON_SCRIPT="${SCRIPT_DIR}/10-support/03-bridge/sharedbrain-interface.py"
     python3 "$PYTHON_SCRIPT" "$@"
 fi

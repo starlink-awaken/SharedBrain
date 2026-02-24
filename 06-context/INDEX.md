@@ -20,7 +20,8 @@ Context Layer - RFCs, Projects and Sessions
 SharedBrain 的运行上下文层。存储动态提案 (RFC)、项目进度以及所有 Agent 的会话历史。
 
 ## STRUCTURE
-- [**01-rfc/**](./01-rfc/)
-- [**03-projects/**](./03-projects/)
-- [**04-sessions/**](./04-sessions/)
+- [**10-inbox/**](./10-inbox/) - 新会话和待处理任务
+- [**20-projects/**](./20-projects/) - 项目进度追踪
+- [**30-areas/**](./30-areas/) - RFC 和知识库
+- [**90-archives/**](./90-archives/) - 历史存档
 

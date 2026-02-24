@@ -13,7 +13,10 @@ import { fileURLToPath } from "url";
 import { spawn } from "child_process";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = join(__dirname, "..", "..") === "." ? process.cwd() : join(__dirname, "..", "..");
+// Robust: Derive ROOT_DIR from script location (not cwd)
+// This works regardless of where ./brain is called from
+const SCRIPT_DIR = join(__dirname);  // 10-support/03-bridge/
+const ROOT_DIR = join(SCRIPT_DIR, "..", "..");  // SharedBrain/
 
 /**
  * Connectivity Monitor (Bun Native)
