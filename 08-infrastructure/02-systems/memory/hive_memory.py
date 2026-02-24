@@ -249,6 +249,18 @@ class HiveMemory:
                 )
             """)
 
+            # RFC-010: Economy Logs for Hive Sovereignty
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS economy_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    agent_id TEXT,
+                    action TEXT,
+                    amount REAL,
+                    trace_id TEXT,
+                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+
             # Create indexes for performance
             cursor.execute("""
                 CREATE INDEX IF NOT EXISTS idx_transactions_agent

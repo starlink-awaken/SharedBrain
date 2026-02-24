@@ -95,10 +95,17 @@ class SharedBrainInterface:
             self.sovereign_verified = self.poa.verify_proof(self.alignment_proof)
 
             # RFC-004/005: Economy & Resonance
+            from economy import NectarLedger, ResonanceBucket, WelfareManager, UtilityScoringEngine
             self.ledger = NectarLedger(memory=self.v5_memory)
             self.resonance = ResonanceBucket(memory=self.v5_memory)
+            self.welfare = WelfareManager(ledger=self.ledger)
+            self.scoring = UtilityScoringEngine()
 
-            # RFC-007: Emotional Metabolism
+            # Register welfare with Pulsar if available
+            if self.pulsar:
+                self.pulsar.welfare = self.welfare
+
+            # Start the independent L0 Auditor thread
             self.metabolism = EmotionalMetabolism(memory=self.v5_memory, root_dir=ROOT_DIR)
 
             # Start the independent L0 Auditor thread
@@ -128,6 +135,29 @@ class SharedBrainInterface:
         filled = int((value / max_val) * width) if max_val > 0 else 0
         bar = "█" * filled + "░" * (width - filled)
         return f"{color}{bar}\033[0m"
+
+    def complete_task(self, task_id: str, feedback: str = "none", exec_time: float = 1.0, test_passed: bool = True) -> str:
+        """Closes the loop: calculates utility, refunds stake, and mints bonus."""
+        if not self.v5_enabled:
+            return "V5 Economy not active."
+        
+        role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown")
+        
+        # 1. Calculate Utility
+        utility = self.scoring.calculate_utility(feedback, exec_time, test_passed)
+        
+        # 2. Process Refund (Assuming 1.0 EU base stake for simplicity in this command)
+        # In a real flow, we'd look up the actual stake for this trace_id
+        base_stake = 1.0
+        self.ledger.process_refund(role, base_stake, task_id)
+        
+        # 3. Mint Reward
+        self.ledger.mint_reward(role, utility, task_id)
+        
+        # 4. Apply Feedback to Resonance
+        self.resonance.apply_feedback(role, feedback)
+        
+        return f"✅ Task {task_id} Completed.\n   Utility Score: {utility}\n   Status: Stake Refunded + Bonus Minted."
 
     def v5_status(self) -> str:
         if not self.v5_enabled:
@@ -999,6 +1029,10 @@ if __name__ == "__main__":
             print(bridge.offline(subcmd, args))
         elif cmd in ["metabolize", "代谢"]:
             print(bridge.metabolize())
+        elif cmd in ["complete", "完成"]:
+            tid = sys.argv[2] if len(sys.argv) > 2 else "latest"
+            fb = sys.argv[3] if len(sys.argv) > 3 else "accept"
+            print(bridge.complete_task(tid, fb))
         elif cmd == "v5_status":
             print(bridge.v5_status())
         else:
