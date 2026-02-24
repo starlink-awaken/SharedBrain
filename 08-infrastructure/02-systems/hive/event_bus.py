@@ -1,0 +1,55 @@
+import uuid
+import time
+from dataclasses import dataclass, field
+from typing import Dict, Any, Callable, List
+
+
+@dataclass
+class HiveEvent:
+    trace_id: str
+    sender: str
+    receiver: str
+    intent: str
+    payload: Dict[str, Any]
+    context_hash: str = ""
+    timestamp: float = field(default_factory=time.time)
+
+
+class EventBus:
+    """
+    TraceID Hive Event Bus (RFC-001).
+    Singleton pub/sub broker for cross-realm communication.
+    """
+
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super(EventBus, cls).__new__(cls)
+            cls._instance.subscribers = {}
+            cls._instance.dlq = []
+        return cls._instance
+
+    def subscribe(self, receiver: str, callback: Callable):
+        if receiver not in self.subscribers:
+            self.subscribers[receiver] = []
+        self.subscribers[receiver].append(callback)
+
+    def publish(self, event_dict: Dict[str, Any]):
+        if "trace_id" not in event_dict:
+            event_dict["trace_id"] = str(uuid.uuid4())
+
+        event = HiveEvent(**event_dict)
+
+        # Route to subscribers
+        receiver = event.receiver
+        if receiver in self.subscribers:
+            for callback in self.subscribers[receiver]:
+                try:
+                    callback(event)
+                except Exception as e:
+                    print(f"[EventBus] Error in subscriber {receiver}: {e}")
+                    self.dlq.append(event)
+        else:
+            # No subscriber, send to DLQ
+            self.dlq.append(event)
