@@ -1,0 +1,14 @@
+# Tech Stack - SharedBrain
+
+## Languages
+- **Python (>=3.10)**: Core system logic, ILS, evolution engine, and scripts.
+- **TypeScript/JavaScript (Node.js >=18, Bun)**: Sovereign Bridge execution and CLI wrapper.
+
+## Frameworks & Tools
+- **PyYAML**: Configuration and metadata management.
+- **MkDocs**: Local visualization and documentation wiki.
+- **Pytest**: Unit and integration testing.
+- **Ruff, Black, Mypy**: Code quality, formatting, and type checking.
+
+## Architecture
+- **Ten-Pillar Hierarchical Architecture**: Unified structure from Origin (L-2) to Support (L4).
