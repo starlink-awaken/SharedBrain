@@ -4,7 +4,6 @@ Tests for alert_manager module.
 
 import sys
 import tempfile
-from datetime import datetime, timedelta
 from pathlib import Path
 
 # Add the core system to path

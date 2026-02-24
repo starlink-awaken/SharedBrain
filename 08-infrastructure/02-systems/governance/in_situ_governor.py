@@ -132,7 +132,7 @@ class ActionStatus(str, Enum):
 
 
 try:
-    from unified_models import ActionIntent, AuthResult, EventType
+    from unified_models import ActionIntent
 except ImportError:
 
     @dataclass
@@ -841,7 +841,7 @@ class InSituGovernor:
         try:
             # Try loading via SystemLoader first if available
             try:
-                from system_loader import ModuleLoaders, SystemLoader
+                from system_loader import ModuleLoaders
 
                 return ModuleLoaders.load_health_manager()
             except ImportError:

@@ -18,7 +18,7 @@ sys.path.append(str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
 
 try:
-    from ils_core import EventType, get_ils
+    from ils_core import get_ils
     from qmd_store import QMDNode, QMDStore
 except ImportError:
     get_ils = None
