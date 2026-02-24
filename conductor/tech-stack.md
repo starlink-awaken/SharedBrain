@@ -12,3 +12,8 @@
 
 ## Architecture
 - **Ten-Pillar Hierarchical Architecture**: Unified structure from Origin (L-2) to Support (L4).
+
+## Visualization & UI
+- **Three.js / react-force-graph-3d**: High-performance 3D knowledge graph rendering.
+- **Next.js / TailwindCSS**: Unified web dashboard framework.
+- **FastAPI / SSE**: Real-time telemetry streaming from the Hive.
