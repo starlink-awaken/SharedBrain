@@ -1,5 +1,5 @@
 import time
-from typing import Dict, Any, List, Tuple
+from typing import Any
 
 
 class DeliberateThinking:
@@ -14,8 +14,8 @@ class DeliberateThinking:
         self.risk_threshold = 0.6
 
     def deliberate(
-        self, agent_id: str, action_type: str, context: Dict[str, Any]
-    ) -> Tuple[bool, str]:
+        self, agent_id: str, action_type: str, context: dict[str, Any]
+    ) -> tuple[bool, str]:
         """
         Executes System-2 deliberation loop.
         """
@@ -29,7 +29,7 @@ class DeliberateThinking:
 
         # 2. Forced Slow Down (Monte Carlo Simulation)
         if self.simulator:
-            print(f"⏳ [System-2] Triggering Dreaming Mode for deep verification...")
+            print("⏳ [System-2] Triggering Dreaming Mode for deep verification...")
             results = []
             for i in range(3):  # Minimized for implementation demo
                 sim_res = self.simulator.simulate_rfc(f"sim_{int(time.time())}_{i}", [context])

@@ -11,15 +11,16 @@ Tests for the Multi-Agent Collaboration Coordinator based on RFC-20260216-AGENTI
 import asyncio
 import sys
 from pathlib import Path
+from typing import Any
+from unittest.mock import patch
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
-from typing import Dict, Any, List
+
 agentic_dir = Path(__file__).parent
 if str(agentic_dir) not in sys.path:
     sys.path.insert(0, str(agentic_dir))
 
 from coordinator import AgentCoordinator, CollaborationMode
-
 
 # ===== Mock Agent =====
 
@@ -34,7 +35,7 @@ class MockAgent:
     def __init__(
         self,
         name: str,
-        return_value: Dict[str, Any] = None,
+        return_value: dict[str, Any] = None,
         should_fail: bool = False,
         delay: float = 0.0,
     ):
@@ -53,7 +54,7 @@ class MockAgent:
         self.call_count = 0
         self.last_task = None
 
-    async def execute(self, task: Dict[str, Any]) -> Dict[str, Any]:
+    async def execute(self, task: dict[str, Any]) -> dict[str, Any]:
         """Execute the mock agent's task.
 
         Args:
@@ -387,7 +388,7 @@ class TestHierarchicalMode:
             worker_agents = agents_list[1:]
 
             # Manager decomposes and delegates
-            decomposition = await manager_agent.execute({**task, "action": "decompose"})
+            await manager_agent.execute({**task, "action": "decompose"})
 
             # Workers execute subtasks
             worker_results = []

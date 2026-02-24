@@ -1,22 +1,22 @@
-import re
-import os
-import shutil
-import json
 import hashlib
-import sqlite3
-import time
 import importlib
+import json
 import logging
-from enum import Enum
-from dataclasses import dataclass, field
-from datetime import datetime
-from typing import Dict, Any, Optional, List
-from pathlib import Path
-
-import yaml
+import os
+import re
+import shutil
+import sqlite3
 
 # 🎯 P0-1 Fix: Proper Pathing for Standards
 import sys
+import time
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from pathlib import Path
+from typing import Any
+
+import yaml
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 DEFAULT_SPRINT_CAP_MILLI_ECU = 100000
@@ -83,7 +83,7 @@ except ImportError:
                     status = "healthy"
 
                 return {"status": status, "load": round(load, 3), "fallback": True}
-            except Exception as e:
+            except Exception:
                 return {"status": "error", "load": 0.5, "fallback": True}
 
         def get_degradation_level(self, load: float):
@@ -108,7 +108,7 @@ except ImportError:
                 return None
 
             try:
-                with open(self.queue_path, "r", encoding="utf-8") as f:
+                with open(self.queue_path, encoding="utf-8") as f:
                     queue = json.load(f)
 
                 pending = [i for i in queue if i.get("status") == "pending"]
@@ -132,7 +132,7 @@ class ActionStatus(str, Enum):
 
 
 try:
-    from unified_models import ActionIntent, AuthResult, EventType
+    from unified_models import ActionIntent
 except ImportError:
 
     @dataclass
@@ -144,7 +144,7 @@ except ImportError:
         actor_layer: int
         reversible: bool = True
         priority: int = 5
-        context: Dict[str, Any] = field(default_factory=dict)
+        context: dict[str, Any] = field(default_factory=dict)
 
 
 class GovernanceViolation(Exception):
@@ -165,13 +165,12 @@ class InSituGovernor:
         self.root_dir = Path(root_dir) if root_dir else ROOT_DIR
 
         # RFC-012: Sourcing from CONFIGURATION.md
-        from pathlib import Path
         import yaml
 
         config_path = self.root_dir / "CONFIGURATION.md"
         config = {}
         if config_path.exists():
-            with open(config_path, "r") as f:
+            with open(config_path) as f:
                 content = f.read()
                 import re
 
@@ -201,8 +200,8 @@ class InSituGovernor:
         self.interrupt_manager = self._load_interrupt_manager()
 
         try:
-            from constraints.file_rule import FileRuleEngine
             from constraints.arch_rule import ArchitectureRuleEngine
+            from constraints.file_rule import FileRuleEngine
             from constraints.model_rule import ModelRuleEngine
 
             self.file_rule = FileRuleEngine(str(self.root_dir))
@@ -303,10 +302,10 @@ class InSituGovernor:
                 # Get last recorded hash for this target
                 cursor = conn.execute(
                     """
-                    SELECT after_hash 
-                    FROM audit_chain 
-                    WHERE target_path = ? 
-                    ORDER BY timestamp DESC 
+                    SELECT after_hash
+                    FROM audit_chain
+                    WHERE target_path = ?
+                    ORDER BY timestamp DESC
                     LIMIT 1
                     """,
                     (intent.target_path,),
@@ -489,7 +488,7 @@ class InSituGovernor:
                 return True
         return False
 
-    def _audit_rti(self, intent: ActionIntent, actor_layer: int) -> Dict[str, Any]:
+    def _audit_rti(self, intent: ActionIntent, actor_layer: int) -> dict[str, Any]:
         rules = self._load_rule_map()
 
         level_pattern = (
@@ -592,8 +591,8 @@ class InSituGovernor:
             return ActionStatus.DEGRADED
         return ActionStatus.PERMITTED
 
-    def _read_recent_precedents(self, intent: ActionIntent) -> List[Dict[str, Any]]:
-        records: List[Dict[str, Any]] = []
+    def _read_recent_precedents(self, intent: ActionIntent) -> list[dict[str, Any]]:
+        records: list[dict[str, Any]] = []
 
         target_prefix = intent.target_path.split("/", 1)[0]
         op = intent.operation
@@ -648,11 +647,11 @@ class InSituGovernor:
         records.sort(key=lambda item: float(item.get("timestamp") or 0), reverse=True)
         return records[:30]
 
-    def _load_matrix_data(self) -> Dict[str, Any]:
+    def _load_matrix_data(self) -> dict[str, Any]:
         if not os.path.exists(self.matrix_path):
             return {"nodes": [], "relations": []}
         try:
-            with open(self.matrix_path, "r", encoding="utf-8") as f:
+            with open(self.matrix_path, encoding="utf-8") as f:
                 data = json.load(f)
             if isinstance(data, dict):
                 return data
@@ -660,23 +659,23 @@ class InSituGovernor:
             return {"nodes": [], "relations": []}
         return {"nodes": [], "relations": []}
 
-    def _load_rule_map(self) -> Dict[str, Dict[str, Any]]:
+    def _load_rule_map(self) -> dict[str, dict[str, Any]]:
         if not os.path.exists(self.rules_path):
             return {}
         try:
-            with open(self.rules_path, "r", encoding="utf-8") as f:
+            with open(self.rules_path, encoding="utf-8") as f:
                 raw = yaml.safe_load(f) or {}
         except Exception:
             return {}
 
-        mapping: Dict[str, Dict[str, Any]] = {}
+        mapping: dict[str, dict[str, Any]] = {}
         for rule in raw.get("rules", []):
             rule_id = str(rule.get("id", "")).strip()
             if rule_id:
                 mapping[rule_id] = rule
         return mapping
 
-    def _map_target_nodes(self, target_path: str, matrix_data: Dict[str, Any]) -> List[str]:
+    def _map_target_nodes(self, target_path: str, matrix_data: dict[str, Any]) -> list[str]:
         nodes = matrix_data.get("nodes", [])
         if not target_path or not isinstance(nodes, list):
             return []
@@ -684,7 +683,7 @@ class InSituGovernor:
         first = target_path.split("/", 1)[0]
         pillar = int(first[:2]) if len(first) >= 2 and first[:2].isdigit() else None
 
-        matched: List[str] = []
+        matched: list[str] = []
         lower_first = first.lower()
         lower_path = target_path.lower()
 
@@ -708,7 +707,7 @@ class InSituGovernor:
         self,
         start: str,
         targets: set,
-        adjacency: Dict[str, set],
+        adjacency: dict[str, set],
     ) -> bool:
         if start in targets:
             return True
@@ -726,14 +725,14 @@ class InSituGovernor:
                     queue.append(nxt)
         return False
 
-    def _pending_interrupt_levels(self) -> List[int]:
+    def _pending_interrupt_levels(self) -> list[int]:
         queue_path = self.interrupt_queue_path
         if not os.path.exists(queue_path):
             return []
         try:
-            with open(queue_path, "r", encoding="utf-8") as f:
+            with open(queue_path, encoding="utf-8") as f:
                 queue = json.load(f)
-            levels: List[int] = []
+            levels: list[int] = []
             for item in queue:
                 if item.get("status") != "pending":
                     continue
@@ -778,10 +777,10 @@ class InSituGovernor:
         queue_path = Path(self.interrupt_queue_path)
         queue_path.parent.mkdir(parents=True, exist_ok=True)
 
-        queue: List[Dict[str, Any]] = []
+        queue: list[dict[str, Any]] = []
         if queue_path.exists():
             try:
-                with open(queue_path, "r", encoding="utf-8") as f:
+                with open(queue_path, encoding="utf-8") as f:
                     loaded = json.load(f)
                 if isinstance(loaded, list):
                     queue = loaded
@@ -842,7 +841,7 @@ class InSituGovernor:
         try:
             # Try loading via SystemLoader first if available
             try:
-                from system_loader import SystemLoader, ModuleLoaders
+                from system_loader import ModuleLoaders
 
                 return ModuleLoaders.load_health_manager()
             except ImportError:
@@ -869,7 +868,7 @@ class InSituGovernor:
 
     def _load_interrupt_manager(self):
         try:
-            from system_loader import SystemLoader, ModuleLoaders
+            from system_loader import ModuleLoaders
 
             manager = ModuleLoaders.load_interrupt_manager()
             # If it returned a class, instantiate it
@@ -888,7 +887,7 @@ class InSituGovernor:
             return str(path)
         return str((self.root_dir / path).resolve())
 
-    def _create_backup(self, intent: ActionIntent) -> Optional[str]:
+    def _create_backup(self, intent: ActionIntent) -> str | None:
         """Create versioned backup of target before irreversible action."""
         try:
             backup_dir = Path("07-memory/02-state/backups")
@@ -913,7 +912,7 @@ class InSituGovernor:
 
     def _backup_file(
         self, intent: ActionIntent, target_path: Path, backup_dir: Path
-    ) -> Optional[str]:
+    ) -> str | None:
         """Backup a single file with versioning."""
         try:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -935,7 +934,7 @@ class InSituGovernor:
 
     def _backup_directory(
         self, intent: ActionIntent, target_path: Path, backup_dir: Path
-    ) -> Optional[str]:
+    ) -> str | None:
         """Backup an entire directory with versioning."""
         try:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -956,15 +955,15 @@ class InSituGovernor:
             return None
 
     def _create_backup_manifest(
-        self, intent: ActionIntent, backup_dir: Path, backup_id: Optional[str]
-    ) -> Optional[str]:
+        self, intent: ActionIntent, backup_dir: Path, backup_id: str | None
+    ) -> str | None:
         """Create manifest entry for backup with metadata."""
         try:
             manifest_path = backup_dir / "manifest.json"
 
             manifest = {}
             if manifest_path.exists():
-                with open(manifest_path, "r") as f:
+                with open(manifest_path) as f:
                     manifest = json.load(f)
 
             if not backup_id:

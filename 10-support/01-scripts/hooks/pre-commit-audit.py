@@ -13,7 +13,6 @@ Pre-commit Hook - 轻量级审计系统
 
 import subprocess
 import sys
-import os
 from pathlib import Path
 
 # 配置
@@ -91,7 +90,7 @@ def check_metadata():
     )
 
     if code != 0:
-        print(f"   ⚠️ 治理检查有警告")
+        print("   ⚠️ 治理检查有警告")
         return 0  # 不阻止提交
 
     print("   ✅ 元数据检查通过")

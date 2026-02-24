@@ -9,7 +9,8 @@ Description: Implements the four golden indicators from the Agent Skills knowled
 """
 
 from dataclasses import dataclass
-from typing import Dict, Any
+from typing import Any
+
 
 @dataclass
 class SkillMetrics:
@@ -26,10 +27,10 @@ class SkillInsightEvaluator:
             "security": 1.0
         }
 
-    def evaluate_performance(self, data: Dict[str, Any]) -> float:
+    def evaluate_performance(self, data: dict[str, Any]) -> float:
         """Calculates a unified performance score based on the 4 golden indicators."""
         # Weighted calculation
-        score = (data.get('accuracy', 0) * 0.4 + 
+        score = (data.get('accuracy', 0) * 0.4 +
                  (1.0 if data.get('latency', 10) < self.thresholds['latency'] else 0.5) * 0.2 +
                  (1.0 - min(1.0, data.get('token_cost', 0) / 10000)) * 0.1 +
                  data.get('security', 0) * 0.3)

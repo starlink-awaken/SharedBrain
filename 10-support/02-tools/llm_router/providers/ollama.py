@@ -2,9 +2,9 @@
 Ollama 提供商实现
 """
 import json
-import time
-from typing import Dict, Optional, Any, List
 import logging
+import time
+from typing import Any
 
 from .base import BaseProvider, ProviderError
 
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 class OllamaProvider(BaseProvider):
     """Ollama 提供商 (支持原生 API 及 OpenAI 兼容接口)"""
 
-    def __init__(self, config: Dict, rate_limiter):
+    def __init__(self, config: dict, rate_limiter):
         super().__init__(config, rate_limiter)
 
         # Ollama 默认地址
@@ -23,7 +23,7 @@ class OllamaProvider(BaseProvider):
             "Content-Type": "application/json",
         }
 
-    def get_available_models(self) -> List[str]:
+    def get_available_models(self) -> list[str]:
         """获取可用模型列表"""
         return [
             "deepseek-r1:8b",
@@ -33,15 +33,15 @@ class OllamaProvider(BaseProvider):
 
     def chat(
         self,
-        messages: List[Dict],
+        messages: list[dict],
         model: str,
         temperature: float = 0.7,
-        max_tokens: Optional[int] = None,
+        max_tokens: int | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """聊天接口"""
-        import urllib.request
         import urllib.error
+        import urllib.request
 
         start_time = time.time()
 

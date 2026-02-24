@@ -28,7 +28,7 @@ RENAME_MAP = {
     "rfc-ai--agent--engine-v3-20260211.md": "rfc--ai-agent-v3--20260211.md",
     "rfc-daa--mechanism-20260213.md": "rfc--daa-mechanism--20260213.md",
     "rfc--layer-promotion-protocol--antigravity--review--v2-20260215.md": "feedback--antigravity--lpp-v2--20260215.md",
-    
+
     # Feedbacks
     "0-a-7--worker--kiro-代-claude-delivery.md": "feedback--kiro--task-0-a-7-obo-claude--20260213.md",
     "0-a-8--worker--open-code-delivery-代-codex.md": "feedback--open-code--task-0-a-8-obo-codex--20260213.md",
@@ -39,7 +39,7 @@ RENAME_MAP = {
     "rfc--review--role-runtime--worker--copilot-delivery.md": "feedback--copilot--role-runtime-delivery--20260214.md",
     "rfc--synapse--open-code-delivery-20260212.md": "feedback--open-code--synapse-v1-delivery--20260212.md",
     "startup-超级个体演进逻辑.md": "startup--solo-evolution-logic--20260211.md",
-    
+
     # Props & Archive
     "prop--broken--link--repair--mechanism-20260214.md": "prop--link-repair--20260214.md",
     "prop--strategy-manager--dispatch--optimization-20260213.md": "prop--dispatch-opt--20260213.md",
@@ -50,9 +50,9 @@ RENAME_MAP = {
 
 def governance():
     all_md_files = list(ROOT.glob("**/*.md"))
-    
+
     # 1. 执行物理重命名
-    print(f"🚀 Starting Naming Governance...")
+    print("🚀 Starting Naming Governance...")
     renamed_count = 0
     actual_rename_map = {} # path -> path
 
@@ -77,22 +77,22 @@ def governance():
     fix_count = 0
     for md_file in all_md_files:
         if not md_file.exists(): continue
-        
+
         content = md_file.read_text()
         original_content = content
-        
+
         for old_name, new_name in actual_rename_map.items():
             # 匹配 markdown 链接 [text](old_name) 或 [text](./old_name)
             # 同时也匹配直接提及文件名的地方
             pattern = re.escape(old_name)
             content = re.sub(pattern, new_name, content)
-            
+
         if content != original_content:
             md_file.write_text(content)
             fix_count += 1
             print(f"  [Link Fixed] {md_file.relative_to(ROOT)}")
 
-    print(f"\n✅ Governance Complete!")
+    print("\n✅ Governance Complete!")
     print(f"  Files Renamed: {renamed_count}")
     print(f"  Files Updated: {fix_count}")
 

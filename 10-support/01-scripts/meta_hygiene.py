@@ -37,7 +37,7 @@ def run_hygiene():
                     path.write_text(new_content, encoding="utf-8")
                     print(f"  Fixed: {path.relative_to(ROOT_DIR)}")
                     count += 1
-            except Exception as e:
+            except Exception:
                 continue
     print(f"[MetaHygiene] Completed. Healed {count} files.")
 

@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 from ils_core import get_ils
 from proxy_trap import trap_controller
 
+
 class TestS3Reversibility(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -34,33 +35,33 @@ class TestS3Reversibility(unittest.TestCase):
         """Test Case: Modify existing L0 file -> Rollback -> Original restored."""
         os.environ["SHAREDBRAIN_USER_ROLE"] = "@Prime"
         os.environ["SHAREDBRAIN_USER_CIRCLE"] = "0"
-        
+
         target = ROOT_DIR / "02-heaven/s3_test_mod.md"
         original_content = "ORIGINAL_AXIOM"
-        
+
         # 1. Create original
         trap_controller.deactivate()
         with open(target, "w") as f: f.write(original_content)
         trap_controller.activate()
-        
+
         # 2. Modify (Should trigger snapshot)
         new_content = "MODIFIED_UNAUTHORIZED"
         with open(target, "w") as f: f.write(new_content)
-        
+
         # 3. Find Event ID
         events = self.ils.event_logger.retrieve_events(limit=50)
         event = next((e for e in reversed(events) if e.target == str(target) and e.payload.get("revert_info")), None)
-        
+
         self.assertIsNotNone(event, "Snapshot event not found in log")
-        
+
         # 4. Rollback
         success = self.ils.rollback(event.id)
         self.assertTrue(success)
-        
+
         # 5. Verify Content
         trap_controller.deactivate()
         try:
-            with open(target, "r") as f:
+            with open(target) as f:
                 restored_content = f.read()
             self.assertEqual(restored_content, original_content)
         finally:
@@ -71,26 +72,26 @@ class TestS3Reversibility(unittest.TestCase):
         """Test Case: Create new L0 file -> Rollback -> File deleted."""
         os.environ["SHAREDBRAIN_USER_ROLE"] = "@Prime"
         os.environ["SHAREDBRAIN_USER_CIRCLE"] = "0"
-        
+
         target = ROOT_DIR / "02-heaven/s3_test_creation.tmp"
-        if target.exists(): 
+        if target.exists():
             trap_controller.deactivate()
             os.remove(target)
             trap_controller.activate()
-        
+
         # 1. Create
         with open(target, "w") as f: f.write("new file")
-        
+
         # 2. Find Event ID
         events = self.ils.event_logger.retrieve_events(limit=50)
         event = next((e for e in reversed(events) if e.target == str(target) and e.payload.get("revert_info", {}).get("type") == "delete"), None)
-        
+
         self.assertIsNotNone(event, "Creation event not found")
-        
+
         # 3. Rollback
         success = self.ils.rollback(event.id)
         self.assertTrue(success)
-        
+
         # 4. Verify
         self.assertFalse(target.exists())
         print("   ✅ PASS: Creation reversed (file deleted).")
@@ -99,32 +100,32 @@ class TestS3Reversibility(unittest.TestCase):
         """Test Case: Delete L0 file -> Rollback -> File restored."""
         os.environ["SHAREDBRAIN_USER_ROLE"] = "@Prime"
         os.environ["SHAREDBRAIN_USER_CIRCLE"] = "0"
-        
+
         target = ROOT_DIR / "02-heaven/s3_test_deletion.md"
         content = "ESSENTIAL_DATA"
-        
+
         # 1. Create
         trap_controller.deactivate()
         with open(target, "w") as f: f.write(content)
         trap_controller.activate()
-        
+
         # 2. Delete
         os.remove(target)
-        
+
         # 3. Find Event
         events = self.ils.event_logger.retrieve_events(limit=50)
         event = next((e for e in reversed(events) if e.target == str(target) and e.payload.get("revert_info", {}).get("type") == "restore"), None)
         self.assertIsNotNone(event, "Deletion event not found")
-        
+
         # 4. Rollback
         success = self.ils.rollback(event.id)
         self.assertTrue(success)
-        
+
         # 5. Verify
         self.assertTrue(target.exists())
         trap_controller.deactivate()
         try:
-            with open(target, "r") as f:
+            with open(target) as f:
                 self.assertEqual(f.read(), content)
         finally:
             trap_controller.activate()
@@ -132,7 +133,7 @@ class TestS3Reversibility(unittest.TestCase):
 
 if __name__ == "__main__":
     result = unittest.TextTestRunner().run(unittest.TestLoader().loadTestsFromTestCase(TestS3Reversibility))
-    
+
     if result.wasSuccessful():
         print("\n🔄 All tests passed. Generating S2 Evidence...")
         try:

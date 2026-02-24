@@ -1,11 +1,10 @@
 """
 提供商基类模块
 """
-from abc import ABC, abstractmethod
-from typing import Dict, Optional, Any
-import time
 import logging
-
+import time
+from abc import ABC, abstractmethod
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +12,7 @@ logger = logging.getLogger(__name__)
 class BaseProvider(ABC):
     """提供商基类"""
 
-    def __init__(self, config: Dict, rate_limiter):
+    def __init__(self, config: dict, rate_limiter):
         """
         初始化提供商
 
@@ -40,9 +39,9 @@ class BaseProvider(ABC):
         messages: list,
         model: str,
         temperature: float = 0.7,
-        max_tokens: Optional[int] = None,
+        max_tokens: int | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         聊天接口
 
@@ -86,7 +85,7 @@ class BaseProvider(ABC):
             credit_used=credit_used,
         )
 
-    def get_usage_stats(self) -> Dict:
+    def get_usage_stats(self) -> dict:
         """获取使用统计"""
         return self.rate_limiter.get_usage_stats(self.name)
 

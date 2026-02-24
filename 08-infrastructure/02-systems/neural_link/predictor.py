@@ -11,7 +11,7 @@ import sys
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, Optional, List
+from typing import Any
 
 
 class IntentPrediction:
@@ -33,7 +33,7 @@ class IntentPrediction:
         self.suggestion = suggestion
         self.timestamp = datetime.utcnow().isoformat()
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
         return {
             "id": self.id,
@@ -174,7 +174,7 @@ class IntentPredictor:
         self.predictions_dir = self.base_dir / "predictions"
         self.predictions_dir.mkdir(exist_ok=True)
 
-    def load_context(self, context_id: str) -> Optional[Dict[str, Any]]:
+    def load_context(self, context_id: str) -> dict[str, Any] | None:
         """Load context from file by ID.
 
         Args:
@@ -191,10 +191,10 @@ class IntentPredictor:
         if len(contexts) > 1:
             print(f"Warning: Multiple contexts found for ID '{context_id}', using first")
 
-        with open(contexts[0], "r", encoding="utf-8") as f:
+        with open(contexts[0], encoding="utf-8") as f:
             return json.load(f)
 
-    def predict_debug(self, context: Dict[str, Any]) -> Optional[IntentPrediction]:
+    def predict_debug(self, context: dict[str, Any]) -> IntentPrediction | None:
         """Check if content is an error message requiring debugging.
 
         Args:
@@ -217,7 +217,7 @@ class IntentPredictor:
 
         return None
 
-    def predict_code_assist(self, context: Dict[str, Any]) -> Optional[IntentPrediction]:
+    def predict_code_assist(self, context: dict[str, Any]) -> IntentPrediction | None:
         """Check if content is code requiring assistance.
 
         Args:
@@ -239,8 +239,8 @@ class IntentPredictor:
 
     def predict_by_keywords(
         self,
-        context: Dict[str, Any],
-    ) -> Optional[IntentPrediction]:
+        context: dict[str, Any],
+    ) -> IntentPrediction | None:
         """Predict intent based on keyword matching.
 
         Args:
@@ -277,7 +277,7 @@ class IntentPredictor:
 
         return None
 
-    def predict(self, context: Dict[str, Any]) -> IntentPrediction:
+    def predict(self, context: dict[str, Any]) -> IntentPrediction:
         """Main prediction method using heuristic chain.
 
         Prediction order (highest confidence first):
@@ -327,7 +327,7 @@ class IntentPredictor:
 
     def predict_and_save(
         self,
-        context: Dict[str, Any],
+        context: dict[str, Any],
     ) -> tuple[IntentPrediction, str]:
         """Predict intent and save to file.
 
@@ -343,7 +343,7 @@ class IntentPredictor:
         return prediction, filepath
 
 
-def display_prediction(prediction: IntentPrediction, context: Optional[Dict[str, Any]] = None):
+def display_prediction(prediction: IntentPrediction, context: dict[str, Any] | None = None):
     """Display prediction in human-readable format.
 
     Args:
@@ -363,7 +363,7 @@ def display_prediction(prediction: IntentPrediction, context: Optional[Dict[str,
     print(f"   Context ID: {prediction.context_id[:8]}")
 
     if context:
-        print(f"\n   Context Preview:")
+        print("\n   Context Preview:")
         preview = context["content"][:150]
         if len(context["content"]) > 150:
             preview += "..."
@@ -385,7 +385,7 @@ def main():
     list_parser = subparsers.add_parser("list", help="List recent predictions")
     list_parser.add_argument("--limit", type=int, default=10, help="Max predictions to show")
 
-    intents_parser = subparsers.add_parser("intents", help="List all intent categories")
+    subparsers.add_parser("intents", help="List all intent categories")
 
     args = parser.parse_args()
 

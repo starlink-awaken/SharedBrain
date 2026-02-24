@@ -8,14 +8,13 @@ Memory Manager - 三层记忆系统
 - 长期记忆: 跨会话知识积累
 """
 
-import os
 import json
-import time
-from pathlib import Path
-from typing import Any, Dict, List, Optional
-from datetime import datetime
+import os
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import Enum
+from pathlib import Path
+from typing import Any
 
 
 class MemoryType(str, Enum):
@@ -33,8 +32,8 @@ class MemoryEntry:
     value: Any
     created_at: str = field(default_factory=lambda: datetime.now().isoformat())
     updated_at: str = field(default_factory=lambda: datetime.now().isoformat())
-    ttl: Optional[int] = None  # 仅短期记忆使用
-    tags: List[str] = field(default_factory=list)
+    ttl: int | None = None  # 仅短期记忆使用
+    tags: list[str] = field(default_factory=list)
     importance: float = 0.5
 
 
@@ -43,7 +42,7 @@ class KnowledgeEntry:
     """知识条目"""
     topic: str
     content: str
-    tags: List[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
     importance: float = 0.5
     created_at: str = field(default_factory=lambda: datetime.now().isoformat())
     updated_at: str = field(default_factory=lambda: datetime.now().isoformat())
@@ -62,7 +61,7 @@ class MemoryManager:
     def __init__(
         self,
         worker_id: str,
-        base_dir: Optional[Path] = None,
+        base_dir: Path | None = None,
         short_term_ttl: int = 3600,
         max_short_term_items: int = 100,
     ):
@@ -119,8 +118,8 @@ class MemoryManager:
         self,
         key: str,
         value: Any,
-        ttl: Optional[int] = None,
-        tags: Optional[List[str]] = None
+        ttl: int | None = None,
+        tags: list[str] | None = None
     ) -> bool:
         """
         存储短期上下文 (带TTL)
@@ -156,7 +155,7 @@ class MemoryManager:
             print(f"Error storing context: {e}")
             return False
 
-    def get_context(self, key: str) -> Optional[Any]:
+    def get_context(self, key: str) -> Any | None:
         """
         获取短期上下文
 
@@ -224,7 +223,7 @@ class MemoryManager:
                 if f.exists():
                     f.unlink()
 
-    def list_short_term_keys(self) -> List[str]:
+    def list_short_term_keys(self) -> list[str]:
         """列出所有短期记忆键"""
         memory_path = self.memory_dir / MemoryType.SHORT_TERM.value
         if not memory_path.exists():
@@ -245,7 +244,7 @@ class MemoryManager:
 
     # ===== 工作记忆 (Task State) =====
 
-    def update_task_state(self, task_id: str, state: Dict) -> bool:
+    def update_task_state(self, task_id: str, state: dict) -> bool:
         """
         更新任务状态
 
@@ -271,7 +270,7 @@ class MemoryManager:
             print(f"Error updating task state: {e}")
             return False
 
-    def get_task_state(self, task_id: str) -> Optional[Dict]:
+    def get_task_state(self, task_id: str) -> dict | None:
         """
         获取任务状态
 
@@ -310,7 +309,7 @@ class MemoryManager:
             print(f"Error deleting task state: {e}")
             return False
 
-    def list_active_tasks(self) -> List[Dict]:
+    def list_active_tasks(self) -> list[dict]:
         """
         列出活跃任务
 
@@ -333,7 +332,7 @@ class MemoryManager:
 
         return sorted(tasks, key=lambda t: t.get("updated_at", ""), reverse=True)
 
-    def list_all_tasks(self) -> List[Dict]:
+    def list_all_tasks(self) -> list[dict]:
         """
         列出所有任务
 
@@ -361,7 +360,7 @@ class MemoryManager:
         self,
         topic: str,
         content: str,
-        tags: Optional[List[str]] = None,
+        tags: list[str] | None = None,
         importance: float = 0.5
     ) -> bool:
         """
@@ -405,7 +404,7 @@ class MemoryManager:
             print(f"Error storing knowledge: {e}")
             return False
 
-    def get_knowledge(self, topic: str) -> Optional[Dict]:
+    def get_knowledge(self, topic: str) -> dict | None:
         """
         获取知识条目
 
@@ -457,9 +456,9 @@ class MemoryManager:
     def query_knowledge(
         self,
         query: str,
-        tags: Optional[List[str]] = None,
+        tags: list[str] | None = None,
         top_k: int = 5
-    ) -> List[Dict]:
+    ) -> list[dict]:
         """
         查询知识 (简单关键词匹配)
 
@@ -520,7 +519,7 @@ class MemoryManager:
         results.sort(key=lambda x: x["relevance"], reverse=True)
         return results[:top_k]
 
-    def _calculate_relevance(self, query: str, content: str, metadata: Dict) -> float:
+    def _calculate_relevance(self, query: str, content: str, metadata: dict) -> float:
         """计算查询相关性分数"""
         score = 0.0
         query_lower = query.lower()
@@ -546,7 +545,7 @@ class MemoryManager:
 
         return min(score, 1.0)
 
-    def list_knowledge_topics(self, tags: Optional[List[str]] = None) -> List[Dict]:
+    def list_knowledge_topics(self, tags: list[str] | None = None) -> list[dict]:
         """
         列出所有知识主题
 
@@ -611,7 +610,7 @@ class MemoryManager:
 
     # ===== 统计和清理 =====
 
-    def get_statistics(self) -> Dict:
+    def get_statistics(self) -> dict:
         """获取记忆统计"""
         stats = {
             "worker_id": self.worker_id,
@@ -631,7 +630,7 @@ class MemoryManager:
         }
         return stats
 
-    def cleanup(self, older_than_days: int = 30) -> Dict:
+    def cleanup(self, older_than_days: int = 30) -> dict:
         """
         清理过期数据
 
@@ -678,7 +677,7 @@ class MemoryManager:
     # ===== RFC 兼容别名 (Compatibility Aliases) =====
     # 以下方法为 RFC-20260216-AGENTIC-WORKFLOW 规定的标准接口名称
 
-    def add_short_term(self, key: str, value: Any, ttl: Optional[int] = None, tags: Optional[List[str]] = None) -> bool:
+    def add_short_term(self, key: str, value: Any, ttl: int | None = None, tags: list[str] | None = None) -> bool:
         """
         添加短期记忆条目。
 
@@ -695,7 +694,7 @@ class MemoryManager:
         """
         return self.store_context(key=key, value=value, ttl=ttl, tags=tags)
 
-    def get_short_term(self, key: str) -> Optional[Any]:
+    def get_short_term(self, key: str) -> Any | None:
         """
         获取短期记忆条目。
 
@@ -709,7 +708,7 @@ class MemoryManager:
         """
         return self.get_context(key=key)
 
-    def update_working_state(self, task_id: str, state: Dict) -> bool:
+    def update_working_state(self, task_id: str, state: dict) -> bool:
         """
         更新工作记忆中的任务状态。
 
@@ -724,7 +723,7 @@ class MemoryManager:
         """
         return self.update_task_state(task_id=task_id, state=state)
 
-    def get_working_state(self, task_id: str) -> Optional[Dict]:
+    def get_working_state(self, task_id: str) -> dict | None:
         """
         获取工作记忆中的任务状态。
 
@@ -738,7 +737,7 @@ class MemoryManager:
         """
         return self.get_task_state(task_id=task_id)
 
-    def save_long_term(self, topic: str, content: str, tags: Optional[List[str]] = None, importance: float = 0.5) -> bool:
+    def save_long_term(self, topic: str, content: str, tags: list[str] | None = None, importance: float = 0.5) -> bool:
         """
         保存长期知识条目。
 
@@ -759,7 +758,7 @@ class MemoryManager:
 
 def create_memory_manager(
     worker_id: str,
-    base_dir: Optional[Path] = None
+    base_dir: Path | None = None
 ) -> MemoryManager:
     """
     创建记忆管理器

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Deriver - 形式化推导器
 
@@ -6,9 +5,8 @@ Deriver - 形式化推导器
 支持 ⊢ 推导、⊕ 冲突检测、⟲ 闭环验证
 """
 
-from typing import Dict, List, Optional, Any, Set
-from dataclasses import dataclass
 from collections import defaultdict
+from dataclasses import dataclass
 
 
 @dataclass
@@ -17,9 +15,9 @@ class DerivationResult:
     result: bool
     operation: str
     input_expression: str
-    path: List[str]
-    details: Dict
-    error: Optional[str] = None
+    path: list[str]
+    details: dict
+    error: str | None = None
 
 
 class Deriver:
@@ -263,7 +261,7 @@ class Deriver:
             adjacency[edge.source].append(edge.target)
 
         # 检查每个维度是否有连接
-        connected: Set[str] = set()
+        connected: set[str] = set()
         for node in adjacency:
             connected.add(node)
             connected.update(adjacency[node])
@@ -328,7 +326,7 @@ class Deriver:
             details={"reason": "no validation found"}
         )
 
-    def _find_path(self, start: str, end: str, max_depth: int = 5) -> List[str]:
+    def _find_path(self, start: str, end: str, max_depth: int = 5) -> list[str]:
         """
         BFS 查找路径
 
@@ -370,7 +368,7 @@ class Deriver:
 
         return []
 
-    def _check_cycle(self, nodes: List[str], adjacency: Dict) -> bool:
+    def _check_cycle(self, nodes: list[str], adjacency: dict) -> bool:
         """
         简化环检测
 

@@ -2,12 +2,13 @@ import os
 import shutil
 from datetime import datetime
 
+
 class PARAGardener:
     """
     Automates the PARA refactor for 06-context.
     States: 10-inbox, 20-projects, 30-areas, 40-resources, 90-archives
     """
-    
+
     def __init__(self, root_dir: str = "06-context"):
         self.root = root_dir
         self.dirs = ["10-inbox", "20-projects", "30-areas", "40-resources", "90-archives"]
@@ -24,12 +25,12 @@ class PARAGardener:
         # This is a safe dry-run prototype
         projects_dir = os.path.join(self.root, "20-projects")
         if not os.path.exists(projects_dir): return
-        
+
         for item in os.listdir(projects_dir):
             path = os.path.join(projects_dir, item)
             mtime = os.path.getmtime(path)
             age = (datetime.now().timestamp() - mtime) / 86400
-            
+
             if age > days:
                 print(f"Dry-Run: Would move {item} to 90-archives (Age: {age:.1f} days)")
 
@@ -48,15 +49,15 @@ class PARAGardener:
             "10-releases": "90-archives/releases",
             "RFC_Active": "20-projects/rfc_active"
         }
-        
+
         for old, new in mapping.items():
             old_path = os.path.join(self.root, old)
             new_path = os.path.join(self.root, new)
-            
+
             if os.path.exists(old_path):
                 # Ensure parent exists
                 os.makedirs(os.path.dirname(new_path), exist_ok=True)
-                
+
                 # Check if new path already exists
                 if os.path.exists(new_path):
                     # Move contents instead

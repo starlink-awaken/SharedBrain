@@ -1,12 +1,10 @@
-import os
-import json
-import subprocess
-import sys
 import hashlib
+import json
+import os
 import re
-from typing import Dict, Any, List, Set, Tuple
+import sys
 from pathlib import Path
-from collections import defaultdict
+from typing import Any
 
 pao_path = Path("08-infrastructure/02-systems/pao").resolve()
 sys.path.append(str(pao_path))
@@ -47,7 +45,7 @@ class EvolutionEngine:
 
     def _promote_to_formal_skill(self, script_name: str):
         skill_name = script_name.replace(".py", "")
-        with open(self.rules_path, "r", encoding="utf-8") as f:
+        with open(self.rules_path, encoding="utf-8") as f:
             rules = json.load(f)
 
         if skill_name not in rules:
@@ -58,12 +56,12 @@ class EvolutionEngine:
                 json.dump(rules, f, indent=2)
             print(f"[Evolution] Promoted {script_name} to Formal Skill with keywords: {keywords}")
 
-    def _generate_skill_keywords(self, skill_name: str) -> List[str]:
+    def _generate_skill_keywords(self, skill_name: str) -> list[str]:
         if self.context_engineer:
             return [skill_name.split("_")[0], "evolved", "contextual"]
         return [skill_name.split("_")[0], "automated", "system"]
 
-    def verify_memory_integrity(self, memory_payload: Dict[str, Any]) -> bool:
+    def verify_memory_integrity(self, memory_payload: dict[str, Any]) -> bool:
         integrity_checks = [
             self._check_checksum(memory_payload),
             self._check_source_attribution(memory_payload),
@@ -74,7 +72,7 @@ class EvolutionEngine:
         ]
         return all(integrity_checks)
 
-    def active_zero_learning(self, task_context: Dict[str, Any]) -> Dict[str, Any]:
+    def active_zero_learning(self, task_context: dict[str, Any]) -> dict[str, Any]:
         confidence = task_context.get("confidence", 0.5)
 
         if confidence < 0.7:
@@ -82,7 +80,7 @@ class EvolutionEngine:
         else:
             return self._trigger_exploitation(task_context)
 
-    def _trigger_exploration(self, ctx: Dict[str, Any]) -> Dict[str, Any]:
+    def _trigger_exploration(self, ctx: dict[str, Any]) -> dict[str, Any]:
         """
         Generate variants for uncertain contexts.
         Uses confidence-weighted strategy selection.
@@ -114,7 +112,7 @@ class EvolutionEngine:
             "confidence_delta": best_score - confidence,
         }
 
-    def _trigger_exploitation(self, ctx: Dict[str, Any]) -> Dict[str, Any]:
+    def _trigger_exploitation(self, ctx: dict[str, Any]) -> dict[str, Any]:
         """
         Exploit known high-confidence patterns.
         Apply learning rate decay as confidence increases.
@@ -134,7 +132,7 @@ class EvolutionEngine:
             "confidence_multiplier": confidence,
         }
 
-    def _generate_variants(self, base_strategy: str) -> List[str]:
+    def _generate_variants(self, base_strategy: str) -> list[str]:
         """
         Generate exploration variants around base strategy.
         Returns: [conservative, balanced, aggressive]
@@ -145,7 +143,7 @@ class EvolutionEngine:
             f"{base_strategy}_aggressive",
         ]
 
-    def _evaluate_variant(self, variant: str, ctx: Dict[str, Any]) -> float:
+    def _evaluate_variant(self, variant: str, ctx: dict[str, Any]) -> float:
         """
         Evaluate variant quality based on context.
         Heuristic: combines confidence, cost, and feasibility.
@@ -170,7 +168,7 @@ class EvolutionEngine:
 
         return min(1.0, max(0.0, score))
 
-    def _check_checksum(self, payload: Dict[str, Any]) -> bool:
+    def _check_checksum(self, payload: dict[str, Any]) -> bool:
         """
         Verify payload integrity using SHA-256 checksum.
         If payload contains 'checksum' field, validate it.
@@ -187,7 +185,7 @@ class EvolutionEngine:
 
         return computed_checksum == stored_checksum
 
-    def _check_source_attribution(self, payload: Dict[str, Any]) -> bool:
+    def _check_source_attribution(self, payload: dict[str, Any]) -> bool:
         """
         Validate source attribution against known Worker IDs.
         Valid Worker ID pattern: @Worker-{Name}
@@ -207,7 +205,7 @@ class EvolutionEngine:
 
         return source in valid_workers
 
-    def _check_logical_consistency(self, payload: Dict[str, Any]) -> bool:
+    def _check_logical_consistency(self, payload: dict[str, Any]) -> bool:
         """
         Verify logical consistency of payload structure.
         Check for: required fields, type alignment, no circular references.
@@ -231,7 +229,7 @@ class EvolutionEngine:
 
         return True
 
-    def _check_semantic_drift(self, payload: Dict[str, Any]) -> bool:
+    def _check_semantic_drift(self, payload: dict[str, Any]) -> bool:
         """
         Detect semantic drift by comparing intent keywords.
         If 'intent' field exists, verify it aligns with payload content.
@@ -256,7 +254,7 @@ class EvolutionEngine:
 
         return similarity >= 0.5
 
-    def _check_identity_binding(self, payload: Dict[str, Any]) -> bool:
+    def _check_identity_binding(self, payload: dict[str, Any]) -> bool:
         """
         Verify identity binding: source Worker must own the mutation.
         Check that 'source' field is present and matches metadata.
@@ -273,7 +271,7 @@ class EvolutionEngine:
 
         return True
 
-    def _check_consensus(self, payload: Dict[str, Any]) -> bool:
+    def _check_consensus(self, payload: dict[str, Any]) -> bool:
         """
         Verify consensus presence: payload should have > 0 approvals if multi-agent.
         For single-agent, return True if source is valid.

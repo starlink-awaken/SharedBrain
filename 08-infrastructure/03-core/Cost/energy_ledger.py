@@ -1,7 +1,5 @@
-import sqlite3
 import os
-import time
-from typing import Dict, Any, Optional
+import sqlite3
 
 
 class EnergyLedger:

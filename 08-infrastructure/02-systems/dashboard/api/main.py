@@ -10,13 +10,12 @@ Pre-Execution Dashboard API
 - 趋势分析
 """
 
-from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel
-from typing import Optional, List, Dict
-from datetime import datetime, timedelta
 import sqlite3
-import json
+from datetime import datetime, timedelta
 from pathlib import Path
+
+from fastapi import FastAPI, Query
+from pydantic import BaseModel
 
 app = FastAPI(title="Pre-Execution Dashboard API")
 
@@ -36,7 +35,7 @@ class ExecutionRecord(BaseModel):
     check_passed: bool
     duration: float
     violation: bool = False
-    violation_reason: Optional[str] = None
+    violation_reason: str | None = None
 
 
 class DashboardMetrics(BaseModel):
@@ -169,7 +168,7 @@ async def get_metrics():
     )
 
 
-@app.get("/workers", response_model=List[WorkerStats])
+@app.get("/workers", response_model=list[WorkerStats])
 async def get_worker_stats():
     """获取Worker统计"""
     conn = sqlite3.connect(str(DB_PATH))
@@ -196,7 +195,7 @@ async def get_worker_stats():
     conn.close()
 
     stats = []
-    for i, row in enumerate(rows):
+    for _i, row in enumerate(rows):
         worker = row[0]
         total = row[1]
         completed = row[2]

@@ -1,14 +1,13 @@
-import os
-import sys
 import re
+import sys
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any
 
 ROOT_DIR = Path(__file__).parent.parent.parent.resolve()
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
 
 try:
-    from matrix import MatrixEngine, ComplianceEdge
+    from matrix import ComplianceEdge, MatrixEngine
 except ImportError:
     print("[ZeroClaw] Warning: Matrix Engine not found.")
     MatrixEngine = None
@@ -24,7 +23,7 @@ class ZeroClaw:
             "Fracture": self._heal_fracture,
         }
 
-    def scan(self) -> List[Any]:
+    def scan(self) -> list[Any]:
         print("[ZeroClaw] Scanning for injuries...")
         if not self.matrix:
             print("[ZeroClaw] Error: Matrix not available.")
@@ -48,7 +47,7 @@ class ZeroClaw:
             print(f"[ZeroClaw] Scan failed: {e}")
             return []
 
-    def heal(self, violations: List[Any] = None):
+    def heal(self, violations: list[Any] = None):
         if violations is None:
             violations = self.scan()
 

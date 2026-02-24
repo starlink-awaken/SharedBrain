@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
+import logging
 import os
 import re
+
 import yaml
-import logging
-from typing import Dict, List, Optional, Any
 
 # Configure logging
 logging.basicConfig(
@@ -13,10 +13,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Required keys for the new metadata standard
-REQUIRED_KEYS: List[str] = ["Status", "Version", "Owner", "Authority"]
+REQUIRED_KEYS: list[str] = ["Status", "Version", "Owner", "Authority"]
 
 # Default values if keys cannot be inferred
-DEFAULTS: Dict[str, str] = {
+DEFAULTS: dict[str, str] = {
     "Status": "ACTIVE",
     "Version": "1.0",
     "Owner": "@Avatar",
@@ -24,7 +24,7 @@ DEFAULTS: Dict[str, str] = {
 }
 
 # Authority Inference Map based on directory
-AUTHORITY_MAP: Dict[str, str] = {
+AUTHORITY_MAP: dict[str, str] = {
     "01-philosophy": "@Prime",
     "02-heaven": "01-philosophy/01-constitution/philosophy-constitution.md",
     "03-vision": "02-heaven/INDEX.md",
@@ -39,10 +39,10 @@ AUTHORITY_MAP: Dict[str, str] = {
 
 def infer_owner(filepath: str) -> str:
     """Infers owner based on path and filename.
-    
+
     Args:
         filepath: Path to the file
-        
+
     Returns:
         Inferred owner string (e.g., '@Prime', '@Board')
     """
@@ -58,10 +58,10 @@ def infer_owner(filepath: str) -> str:
 
 def infer_authority(filepath: str) -> str:
     """Infers authority based on path.
-    
+
     Args:
         filepath: Path to the file
-        
+
     Returns:
         Inferred authority reference path
     """
@@ -72,15 +72,15 @@ def infer_authority(filepath: str) -> str:
 
 def process_file(filepath: str) -> None:
     """Process a file to fix metadata.
-    
+
     Args:
         filepath: Path to the file to process
-        
+
     Returns:
         None
     """
     try:
-        with open(filepath, 'r', encoding='utf-8') as f:
+        with open(filepath, encoding='utf-8') as f:
             content = f.read()
     except FileNotFoundError:
         logger.error(f"File not found: {filepath}")
@@ -99,7 +99,7 @@ def process_file(filepath: str) -> None:
     frontmatter = {}
     frontmatter_raw = ""
     has_frontmatter = False
-    
+
     frontmatter_match = re.search(r'^---\s*\n(.*?)\n---', content, re.MULTILINE | re.DOTALL)
     if frontmatter_match:
         has_frontmatter = True
@@ -123,11 +123,11 @@ def process_file(filepath: str) -> None:
     content_without_fm = content
     if has_frontmatter:
         content_without_fm = content.replace(frontmatter_raw, "", 1).strip()
-    
+
     standard_metadata = {}
     standard_pattern = r'\*\*([a-zA-Z0-9_-]+)\*\*:\s*(.*)'
     matches = list(re.finditer(standard_pattern, content_without_fm))
-    
+
     for match in matches:
         key = match.group(1)
         value = match.group(2).strip()
@@ -136,10 +136,10 @@ def process_file(filepath: str) -> None:
             standard_metadata[key] = value
 
     # 3. Merge Metadata
-    # We want to keep information from both. 
+    # We want to keep information from both.
     # Frontmatter takes priority for duplicate keys, but we take all unique keys.
     merged_meta = {**standard_metadata, **frontmatter}
-    
+
     # 4. Fill Missing Keys
     changed = False
     if "Status" not in merged_meta:
@@ -169,7 +169,7 @@ def process_file(filepath: str) -> None:
     # Use yaml.safe_dump to ensure special characters like '@' are quoted correctly
     # Filter out empty or None values
     clean_meta = {k: v for k, v in merged_meta.items() if v is not None}
-    
+
     # We want to preserve the order of REQUIRED_KEYS
     ordered_meta = {}
     for key in REQUIRED_KEYS:
@@ -187,35 +187,33 @@ def process_file(filepath: str) -> None:
     new_content = content
     if has_frontmatter:
         new_content = new_content.replace(frontmatter_raw, "", 1).strip()
-    
+
     # Clean up standard metadata lines if they are at the top (typical for SharedBrain)
     # This is a bit risky, let's only do it if they appear before any major header or if they were matched
     lines = new_content.split('\n')
     cleaned_lines = []
-    removed_meta = False
     for line in lines:
         if re.match(standard_pattern, line):
             # If the key in the line is now in our FM, we can safely remove it from the body
             match = re.search(standard_pattern, line)
             key = match.group(1)
             if key in merged_meta:
-                removed_meta = True
                 continue
         cleaned_lines.append(line)
-    
+
     final_body = "\n".join(cleaned_lines).strip()
     final_content = new_fm_block + "\n" + final_body + "\n"
 
     with open(filepath, 'w', encoding='utf-8') as f:
         f.write(final_content)
-    
+
     return True
 
 def main():
     root_dir = "."
     fixed_count = 0
     total_count = 0
-    
+
     exclude_dirs = [".git", ".agent", "node_modules", ".beads", "tmp", "10-support/01-scripts"]
 
     for root, dirs, files in os.walk(root_dir):

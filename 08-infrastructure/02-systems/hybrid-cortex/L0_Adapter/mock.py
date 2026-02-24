@@ -1,5 +1,6 @@
-from .base import LLMAdapter
 import time
+
+from .base import LLMAdapter
 
 
 class MockAdapter(LLMAdapter):

@@ -6,9 +6,10 @@ Description: Extracts `yaml rule` blocks from Markdown files.
 """
 
 import re
-import yaml
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any
+
+import yaml
 
 
 class LawParser:
@@ -24,7 +25,7 @@ class LawParser:
         self.root_dir = root_dir
         self.rules = []
 
-    def parse_file(self, file_path: Path) -> List[Dict[str, Any]]:
+    def parse_file(self, file_path: Path) -> list[dict[str, Any]]:
         """Extracts YAML rule blocks from a single Markdown file."""
         try:
             content = file_path.read_text(encoding="utf-8")
@@ -47,7 +48,7 @@ class LawParser:
 
         return extracted_rules
 
-    def scan_laws(self) -> List[Dict[str, Any]]:
+    def scan_laws(self) -> list[dict[str, Any]]:
         """Scans the entire Heaven layer (L0) for rules."""
         heaven_dir = self.root_dir / "02-heaven"
         if not heaven_dir.exists():

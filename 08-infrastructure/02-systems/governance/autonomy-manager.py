@@ -1,6 +1,6 @@
 import json
 import os
-from typing import Dict, Any, List
+from typing import Any
 
 
 class AutonomyManager:
@@ -20,7 +20,7 @@ class AutonomyManager:
             if not os.path.exists(self.matrix_path):
                 return 0.5  # Default: minimum evolution
 
-            with open(self.matrix_path, "r", encoding="utf-8") as f:
+            with open(self.matrix_path, encoding="utf-8") as f:
                 matrix = json.load(f)
 
             # Look for 08-infrastructure node with metrics
@@ -38,7 +38,7 @@ class AutonomyManager:
             print(f"[AutonomyManager] Failed to read evolution level: {e}")
             return 0.5
 
-    def _compute_dynamic_matrix(self, trust_score: float, evolution_level: float) -> Dict[str, str]:
+    def _compute_dynamic_matrix(self, trust_score: float, evolution_level: float) -> dict[str, str]:
         """
         Dynamically compute decision matrix based on trust_score and evolution_level.
 
@@ -82,7 +82,7 @@ class AutonomyManager:
 
         return dynamic_matrix
 
-    def check_autonomy(self, action_type: str, worker_profile: Dict[str, Any]) -> bool:
+    def check_autonomy(self, action_type: str, worker_profile: dict[str, Any]) -> bool:
         """
         Check if action is authorized based on:
         1. Worker trust_score
@@ -114,7 +114,7 @@ class AutonomyManager:
             return is_admin and evolution_level >= 0.9
 
     def validate_permission(
-        self, skill_name: str, required_perms: List[str], worker_perms: List[str]
+        self, skill_name: str, required_perms: list[str], worker_perms: list[str]
     ) -> bool:
         """Standard permission validation (unchanged)."""
         for perm in required_perms:

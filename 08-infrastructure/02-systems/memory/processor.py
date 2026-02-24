@@ -1,14 +1,14 @@
-import time
-import subprocess
-import os
-import json
-import sys
 import hashlib
-import re
+import json
 import logging
-from typing import Dict, Any, List
-from datetime import datetime
+import os
+import re
+import subprocess
+import sys
+import time
 from pathlib import Path
+from typing import Any
+
 from event_log import EventLogManager
 
 logging.basicConfig(level=logging.INFO)
@@ -40,7 +40,7 @@ class HybridMemoryProcessor:
             if self._verify_integrity(event) and self._sync_to_vector(event):
                 self.log_manager.update_event_status(event["id"], "vector", "synced")
 
-    def _verify_integrity(self, event: Dict[str, Any]) -> bool:
+    def _verify_integrity(self, event: dict[str, Any]) -> bool:
         checks = [
             self._check_checksum(event),
             self._check_source_attribution(event),
@@ -51,7 +51,7 @@ class HybridMemoryProcessor:
         ]
         return all(checks)
 
-    def _check_checksum(self, e: Dict[str, Any]) -> bool:
+    def _check_checksum(self, e: dict[str, Any]) -> bool:
         try:
             if "payload" not in e or "checksum" not in e:
                 return True
@@ -61,10 +61,10 @@ class HybridMemoryProcessor:
         except:
             return True
 
-    def _check_source_attribution(self, e: Dict[str, Any]) -> bool:
+    def _check_source_attribution(self, e: dict[str, Any]) -> bool:
         return "payload" in e
 
-    def _check_logical_consistency(self, e: Dict[str, Any]) -> bool:
+    def _check_logical_consistency(self, e: dict[str, Any]) -> bool:
         """Check that event data is logically consistent."""
         try:
             # Check required core fields exist
@@ -89,7 +89,7 @@ class HybridMemoryProcessor:
 
             # Verify payload is a dict
             if not isinstance(e.get("payload"), dict):
-                logger.warning(f"Payload is not a dict")
+                logger.warning("Payload is not a dict")
                 return False
 
             return True
@@ -97,7 +97,7 @@ class HybridMemoryProcessor:
             logger.error(f"Error in logical consistency check: {e}")
             return True  # Fail open for backward compatibility
 
-    def _check_semantic_drift(self, e: Dict[str, Any]) -> bool:
+    def _check_semantic_drift(self, e: dict[str, Any]) -> bool:
         """Check that event hasn't drifted from its original semantic meaning."""
         try:
             event_type = e.get("type", "")
@@ -110,7 +110,7 @@ class HybridMemoryProcessor:
 
             # Check source exists and is valid
             if not source or not isinstance(source, str):
-                logger.warning(f"Missing or invalid source")
+                logger.warning("Missing or invalid source")
                 return False
 
             # Check for suspicious type/source mismatches
@@ -140,7 +140,7 @@ class HybridMemoryProcessor:
             logger.error(f"Error in semantic drift check: {e}")
             return True  # Fail open for backward compatibility
 
-    def _check_identity_binding(self, e: Dict[str, Any]) -> bool:
+    def _check_identity_binding(self, e: dict[str, Any]) -> bool:
         """Check that event's identity binding is valid."""
         try:
             # Check for agent/system identity
@@ -166,21 +166,21 @@ class HybridMemoryProcessor:
             if metadata:
                 origin = metadata.get("origin", "")
                 if origin and not isinstance(origin, str):
-                    logger.warning(f"Invalid origin type in metadata")
+                    logger.warning("Invalid origin type in metadata")
                     return False
 
             # Verify event has been signed or verified if required
             signature = e.get("signature", "")
             verified = e.get("verified", False)
             if signature and not verified:
-                logger.info(f"Event has signature but not verified")
+                logger.info("Event has signature but not verified")
 
             return True
         except Exception as e:
             logger.error(f"Error in identity binding check: {e}")
             return True  # Fail open for backward compatibility
 
-    def _check_consensus(self, e: Dict[str, Any]) -> bool:
+    def _check_consensus(self, e: dict[str, Any]) -> bool:
         """Check that event has reached consensus or quorum requirements."""
         try:
             # Check for consensus-related fields
@@ -205,7 +205,7 @@ class HybridMemoryProcessor:
             # If votes present, verify quorum
             if votes:
                 if not isinstance(votes, list):
-                    logger.warning(f"Votes is not a list")
+                    logger.warning("Votes is not a list")
                     return False
 
                 approve_count = sum(1 for v in votes if v.get("decision") is True)
@@ -225,7 +225,7 @@ class HybridMemoryProcessor:
                 return True
 
             # Log but allow processing if no consensus info
-            logger.info(f"No consensus information in event, allowing")
+            logger.info("No consensus information in event, allowing")
             return True
         except Exception as e:
             logger.error(f"Error in consensus check: {e}")
@@ -268,7 +268,7 @@ class HybridMemoryProcessor:
             index_data = {}
             if os.path.exists(index_path):
                 try:
-                    with open(index_path, "r", encoding="utf-8") as f:
+                    with open(index_path, encoding="utf-8") as f:
                         index_data = json.load(f)
                 except json.JSONDecodeError:
                     pass

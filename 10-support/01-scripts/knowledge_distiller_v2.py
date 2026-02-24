@@ -1,9 +1,8 @@
 import os
-import json
 import sys
-from pathlib import Path
 from datetime import datetime
-from typing import Dict, List, Any
+from pathlib import Path
+
 
 # 🎯 Path Resolution for SharedBrain
 def resolve_root() -> Path:
@@ -42,18 +41,18 @@ class KnowledgeDistillerV2:
 
     def run(self):
         print(f"🧠 [Distiller V2] Aggregating knowledge fragments from {KNOWLEDGE_DIR}...")
-        
+
         # Group by directory (topic)
         topics = {}
-        for root, dirs, files in os.walk(KNOWLEDGE_DIR):
+        for root, _dirs, files in os.walk(KNOWLEDGE_DIR):
             root_path = Path(root)
             if root_path == OUTPUT_DIR or "archive" in root_path.parts:
                 continue
-                
+
             topic = root_path.name
             if topic == "05-knowledge":
                 topic = "general"
-                
+
             md_files = [f for f in files if f.endswith(".md") and f != "INDEX.md"]
             if md_files:
                 if topic not in topics:
@@ -66,9 +65,9 @@ class KnowledgeDistillerV2:
                 continue
             self._distill_topic(topic, files)
 
-    def _distill_topic(self, topic: str, files: List[Path]):
+    def _distill_topic(self, topic: str, files: list[Path]):
         print(f"📝 Distilling topic: {topic} ({len(files)} files)...")
-        
+
         combined_content = ""
         for f in sorted(files):
             try:
@@ -78,7 +77,7 @@ class KnowledgeDistillerV2:
                     parts = content.split("---", 2)
                     if len(parts) >= 3:
                         content = parts[2]
-                
+
                 combined_content += f"\n\n## Source: {f.name}\n{content.strip()}"
             except Exception as e:
                 print(f"⚠️ Error reading {f}: {e}")
@@ -97,10 +96,10 @@ Synthesize the following collection of granular knowledge fragments into a singl
 Ensure the output is well-structured, removes redundancies, and highlights core architectural or conceptual insights.
 
 Knowledge Fragments:
-{combined_content[:15000]} 
+{combined_content[:15000]}
 
 Output in Markdown format with a professional tone. Include standard frontmatter (Type: Knowledge, Layer: L4)."""
-            
+
             try:
                 print(f"🚦 Routing {topic} to LLM...")
                 synthesis = self.router.route(prompt, layer="L3")
@@ -111,7 +110,7 @@ Output in Markdown format with a professional tone. Include standard frontmatter
         timestamp_str = datetime.now().strftime('%Y%m%d')
         filename = f"system-whitepaper-{topic.lower()}-{timestamp_str}.md"
         output_path = OUTPUT_DIR / filename
-        
+
         if not synthesis.startswith("---"):
             synthesis = f"""---
 Status: ACTIVE

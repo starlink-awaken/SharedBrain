@@ -29,7 +29,7 @@ except ImportError:
 def cli():
     """
     🧠 SharedBrain 统一命令行工具
-    
+
     宪政化的个人 AI 基础设施管理工具
     """
     pass
@@ -75,7 +75,7 @@ def naming():
     from importlib import import_module
     try:
         # naming-governance.py 使用短横线,需要特殊导入
-        spec = import_module('naming-governance')
+        import_module('naming-governance')
         sys.exit(0)
     except Exception as e:
         click.echo(f"❌ 命名检查失败: {e}", err=True)
@@ -257,15 +257,15 @@ def metadata(dry_run):
 def test(coverage, verbose):
     """运行测试套件"""
     import subprocess
-    
+
     cmd = ['pytest']
     if verbose:
         cmd.append('-v')
     if coverage:
         cmd.extend(['--cov=10-support/01-scripts', '--cov-report=term-missing'])
-    
+
     cmd.append('tests/')
-    
+
     try:
         result = subprocess.run(cmd, cwd=ROOT_DIR)
         sys.exit(result.returncode)
@@ -281,10 +281,9 @@ def test(coverage, verbose):
 @cli.command()
 def info():
     """显示系统信息"""
-    import yaml
-    
+
     click.echo("🧠 SharedBrain 系统信息\n")
-    
+
     # 读取 pyproject.toml
     try:
         with open(ROOT_DIR / 'pyproject.toml') as f:
@@ -293,21 +292,21 @@ def info():
             version = config.get('project', {}).get('version', 'Unknown')
     except:
         version = '0.4.2'
-    
+
     click.echo(f"版本: {version}")
     click.echo(f"根目录: {ROOT_DIR}")
     click.echo(f"Python: {sys.version.split()[0]}")
-    
+
     # 统计信息
     md_files = list(ROOT_DIR.glob('**/*.md'))
     py_files = list((ROOT_DIR / '10-support' / '01-scripts').glob('*.py'))
-    
-    click.echo(f"\n📊 文件统计:")
+
+    click.echo("\n📊 文件统计:")
     click.echo(f"  Markdown 文件: {len(md_files)}")
     click.echo(f"  Python 脚本: {len(py_files)}")
-    
+
     # 层级分布
-    click.echo(f"\n🏗️ 目录结构:")
+    click.echo("\n🏗️ 目录结构:")
     for d in sorted(ROOT_DIR.glob('[0-1][0-9]-*')):
         if d.is_dir():
             count = len(list(d.glob('**/*.md')))

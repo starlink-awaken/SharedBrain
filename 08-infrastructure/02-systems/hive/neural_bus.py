@@ -1,9 +1,9 @@
-import time
 import json
 import sqlite3
-import os
+import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any
+
 
 class NeuralBus:
     def __init__(self, root_dir: Path):
@@ -18,7 +18,7 @@ class NeuralBus:
         conn.commit()
         conn.close()
 
-    def broadcast(self, source: str, topic: str, payload: Dict[str, Any]):
+    def broadcast(self, source: str, topic: str, payload: dict[str, Any]):
         """Publish a signal to the bus."""
         # Always ensure table exists before insert
         self._ensure_table()
@@ -31,7 +31,7 @@ class NeuralBus:
         conn.close()
         print(f"[NeuralBus] Signal Broadcasted: {source} -> {topic}")
 
-    def listen(self, topic: Optional[str] = None, limit: int = 5) -> List[Dict[str, Any]]:
+    def listen(self, topic: str | None = None, limit: int = 5) -> list[dict[str, Any]]:
         """Fetch latest signals from the bus."""
         self._ensure_table()
         conn = sqlite3.connect(str(self.bus_path))

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import argparse
-import os
 import re
 from fnmatch import fnmatch
 from pathlib import Path

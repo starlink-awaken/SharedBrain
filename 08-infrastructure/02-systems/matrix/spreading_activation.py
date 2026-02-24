@@ -1,5 +1,5 @@
-from typing import List, Dict, Set, Tuple
 import collections
+
 try:
     from .graph_db import MatrixGraphDB
 except ImportError:
@@ -13,13 +13,13 @@ class SpreadingActivation:
         self.max_hops = max_hops
         self.max_nodes = max_nodes
 
-    def activate(self, seed_nodes: List[Tuple[str, float]]) -> List[Dict]:
+    def activate(self, seed_nodes: list[tuple[str, float]]) -> list[dict]:
         """
         seed_nodes: List of (node_id, initial_energy)
         Returns: List of nodes with their final energy levels, sorted by energy.
         """
         # Node ID -> Current Energy
-        active_nodes: Dict[str, float] = {}
+        active_nodes: dict[str, float] = {}
         # Queue for BFS: (node_id, current_energy, current_hop)
         queue = collections.deque()
 

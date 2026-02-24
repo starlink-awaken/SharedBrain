@@ -1,6 +1,6 @@
 import ast
-import sys
-from typing import Any, Dict, List, Set
+from typing import Any
+
 
 class SecurityViolation(Exception):
     """Raised when a security policy is violated in the sandbox."""
@@ -12,14 +12,14 @@ class SecureASTValidator(ast.NodeVisitor):
     """
     def __init__(self):
         # Allow basic arithmetic, assignments, function calls, and control flow
-        self.allowed_nodes: Set[type] = {
+        self.allowed_nodes: set[type] = {
             ast.Module, ast.Expr, ast.Call, ast.Attribute, ast.Constant,
             ast.Assign, ast.Name, ast.Load, ast.Store, ast.Dict, ast.List,
-            ast.BinOp, ast.UnaryOp, ast.Compare, ast.BoolOp, ast.If, 
+            ast.BinOp, ast.UnaryOp, ast.Compare, ast.BoolOp, ast.If,
             ast.Subscript, ast.keyword, ast.Tuple, ast.AugAssign, ast.Pass
         }
-        self.blocked_names: Set[str] = {
-            "exec", "eval", "getattr", "setattr", "delattr", 
+        self.blocked_names: set[str] = {
+            "exec", "eval", "getattr", "setattr", "delattr",
             "importlib", "open", "compile", "globals", "locals"
         }
 
@@ -50,31 +50,31 @@ class SecureSandbox:
     """
     Executes Python scripts in a restricted environment.
     """
-    def __init__(self, exposed_globals: Dict[str, Any]):
+    def __init__(self, exposed_globals: dict[str, Any]):
         self.exposed_globals = exposed_globals
         self.validator = SecureASTValidator()
 
-    def execute(self, script: str) -> Dict[str, Any]:
+    def execute(self, script: str) -> dict[str, Any]:
         try:
             tree = ast.parse(script)
             self.validator.visit(tree)
-            
+
             safe_builtins = {
                 "len": len, "range": range, "dict": dict, "list": list,
                 "int": int, "str": str, "float": float, "bool": bool,
                 "enumerate": enumerate, "sum": sum, "min": min, "max": max
             }
-            
+
             exec_context = {
                 "__builtins__": safe_builtins,
                 **self.exposed_globals
             }
-            
+
             local_vars = {}
             exec(compile(tree, filename="<agent_script>", mode="exec"), exec_context, local_vars)
-            
+
             return {"status": "success", "locals": local_vars}
-            
+
         except SecurityViolation as e:
             return {"status": "violation", "message": str(e)}
         except Exception as e:

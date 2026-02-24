@@ -8,10 +8,9 @@ Worker Profile Models
 - 配置验证和序列化
 """
 
-from pydantic import BaseModel, Field
-from typing import List, Optional, Dict
 from enum import Enum
-import json
+
+from pydantic import BaseModel, Field
 
 
 class PlatformType(str, Enum):
@@ -60,34 +59,34 @@ class BaseWorkerProfile(BaseModel):
 
     # ===== 身份属性 =====
     platform_type: PlatformType = Field(default=PlatformType.ANY)
-    carrier: Optional[str] = Field(default=None)
+    carrier: str | None = Field(default=None)
     trust_score: int = Field(default=50, ge=0, le=100)
 
     # ===== 权限配置 =====
     can_access: str = Field(default="L3-L4/* (读写), L0-L2/* (只读)")
-    can_operate: List[str] = Field(default_factory=list)
+    can_operate: list[str] = Field(default_factory=list)
     cannot_do: str = Field(default="修改 L0-L2, 战略决策")
     max_parallel_tasks: int = Field(default=1, ge=1)
 
     # ===== 任务配置 =====
-    task_scales: List[str] = Field(default_factory=lambda: ["S", "M"])
-    supported_tasks: List[str] = Field(default_factory=list)
+    task_scales: list[str] = Field(default_factory=lambda: ["S", "M"])
+    supported_tasks: list[str] = Field(default_factory=list)
 
     # ===== 交付标准 =====
     quality_level: str = Field(default="V-2")
     delivery_format: str = Field(default="Markdown")
 
     # ===== 约束引用 =====
-    meta_rules: List[str] = Field(default_factory=lambda: ["Rule-R", "Rule-T", "Rule-I"])
+    meta_rules: list[str] = Field(default_factory=lambda: ["Rule-R", "Rule-T", "Rule-I"])
     protocol_t_level: str = Field(default="Tier-2")
 
     # ===== 扩展字段 =====
-    archetype: Optional[str] = Field(default=None)
-    reports_to: Optional[str] = Field(default=None)
-    capabilities: Optional[Dict[str, int]] = Field(default_factory=dict)
+    archetype: str | None = Field(default=None)
+    reports_to: str | None = Field(default=None)
+    capabilities: dict[str, int] | None = Field(default_factory=dict)
 
     reasoning_interface: str = Field(default="HybridCortex", description="默认推理接口")
-    reasoning_config: Dict[str, Any] = Field(
+    reasoning_config: dict[str, Any] = Field(
         default_factory=lambda: {"mode": "auto", "fallback": "direct_llm", "cortex_version": "v1.0"}
     )
 
@@ -108,7 +107,7 @@ class ClaudeWorkerProfile(BaseWorkerProfile):
     trust_score: int = 60
     platform_type: PlatformType = PlatformType.CLI
 
-    capabilities: Dict[str, int] = Field(
+    capabilities: dict[str, int] = Field(
         default_factory=lambda: {
             "深度推理": 5,
             "架构设计": 5,
@@ -130,7 +129,7 @@ class KiroWorkerProfile(BaseWorkerProfile):
     trust_score: int = 60
     platform_type: PlatformType = PlatformType.IDE
 
-    capabilities: Dict[str, int] = Field(
+    capabilities: dict[str, int] = Field(
         default_factory=lambda: {"文档管理": 5, "任务协调": 5, "流程追踪": 4}
     )
 
@@ -145,24 +144,24 @@ class GenericWorkerProfile(BaseWorkerProfile):
     platform_type: PlatformType = PlatformType.ANY
     trust_score: int = 40
 
-    capabilities: Dict[str, int] = Field(
+    capabilities: dict[str, int] = Field(
         default_factory=lambda: {"通用任务": 3, "简单文档": 3, "简单代码": 2}
     )
 
     archetype: str = "Fallback"
-    task_scales: List[str] = Field(default_factory=lambda: ["S"])
+    task_scales: list[str] = Field(default_factory=lambda: ["S"])
     max_parallel_tasks: int = 1
 
 
 # ===== 注册表 =====
-WORKER_REGISTRY: Dict[str, type] = {
+WORKER_REGISTRY: dict[str, type] = {
     "@Worker-Claude": ClaudeWorkerProfile,
     "@Worker-Kiro": KiroWorkerProfile,
     "@Worker-Generic": GenericWorkerProfile,
 }
 
 
-def get_worker_profile(worker_id: str, overrides: Optional[Dict] = None) -> BaseWorkerProfile:
+def get_worker_profile(worker_id: str, overrides: dict | None = None) -> BaseWorkerProfile:
     """
     获取 Worker Profile，支持运行时覆盖
 

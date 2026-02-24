@@ -3,14 +3,15 @@ Test for EventLogManager
 Tests initialization, append_event, SQLite verification, and Git sync attempts.
 """
 
-import pytest
-import tempfile
-import sqlite3
 import json
 import os
-from pathlib import Path
+import sqlite3
 import sys
-from unittest.mock import patch, MagicMock
+import tempfile
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import pytest
 
 # Add system path
 sys.path.insert(0, str(Path(__file__).parent.parent / "08-infrastructure/02-systems/memory"))

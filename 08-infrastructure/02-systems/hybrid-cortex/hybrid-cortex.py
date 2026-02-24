@@ -1,7 +1,8 @@
-from typing import Dict, Any, Optional
+from typing import Any
+
+from adapters.sensor_adapter import SensorAdapter
 from L3_Reasoning import ReasoningEngine
 from L4_Context import ContextPipeline
-from adapters.sensor_adapter import SensorAdapter
 
 
 class HybridCortex:
@@ -14,7 +15,7 @@ class HybridCortex:
         # self.context_pipeline.add_processor(timestamp_processor)
         # self.context_pipeline.add_processor(user_intent_processor)
 
-    def process(self, query: str, context: Dict[str, Any] = None, mode: str = "auto") -> str:
+    def process(self, query: str, context: dict[str, Any] = None, mode: str = "auto") -> str:
         # Check for direct sensor commands (Priority 0)
         if query.startswith("/scan ") or query.startswith("/research "):
             target = query.split(" ", 1)[1]
@@ -39,7 +40,7 @@ class HybridCortex:
 
         if gap:
             print(f"[HybridCortex] Knowledge Gap Detected: {gap}")
-            print(f"[HybridCortex] Triggering Autonomous Research...")
+            print("[HybridCortex] Triggering Autonomous Research...")
 
             # Formulate a search query based on the gap
             # For now, we use the original query, but ideally we'd extract the missing entity
@@ -60,7 +61,7 @@ class HybridCortex:
             enriched_context["sensor_data"] = new_knowledge
             enriched_context["previous_thought"] = response
 
-            print(f"[HybridCortex] Re-thinking with new knowledge...")
+            print("[HybridCortex] Re-thinking with new knowledge...")
 
             # Re-Think (L3)
             # We force 'analysis' mode for the second pass to ensure careful integration

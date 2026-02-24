@@ -2,11 +2,11 @@
 硅基流动 (SiliconFlow) 提供商实现
 """
 import json
-import time
-from typing import Dict, Optional, Any, List
 import logging
+import time
+from typing import Any
 
-from .base import BaseProvider, RateLimitError, ProviderError
+from .base import BaseProvider, ProviderError, RateLimitError
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 class SiliconFlowProvider(BaseProvider):
     """硅基流动提供商 (OpenAI 兼容)"""
 
-    def __init__(self, config: Dict, rate_limiter):
+    def __init__(self, config: dict, rate_limiter):
         super().__init__(config, rate_limiter)
 
         # SiliconFlow Base URL
@@ -24,7 +24,7 @@ class SiliconFlowProvider(BaseProvider):
             "Content-Type": "application/json",
         }
 
-    def get_available_models(self) -> List[str]:
+    def get_available_models(self) -> list[str]:
         """
         获取常用模型列表
         完整列表见: https://siliconflow.cn/zh-cn/models
@@ -41,15 +41,15 @@ class SiliconFlowProvider(BaseProvider):
 
     def chat(
         self,
-        messages: List[Dict],
+        messages: list[dict],
         model: str,
         temperature: float = 0.7,
-        max_tokens: Optional[int] = None,
+        max_tokens: int | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """聊天接口"""
-        import urllib.request
         import urllib.error
+        import urllib.request
 
         start_time = time.time()
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+import datetime
 import os
 import re
-import datetime
+
 import yaml
 
 EXCLUDE_DIRS = ['02-heaven', '.git', 'node_modules', '__pycache__', 'venv', '.venv', '99-backup', '.brain', '.github']
@@ -73,11 +74,11 @@ def get_defaults_for_path(filepath):
     return {'Type': 'Document', 'Layer': 'Unknown', 'Owner': '@Worker'}
 
 def process_file(filepath, dry_run=True):
-    with open(filepath, 'r', encoding='utf-8') as f:
+    with open(filepath, encoding='utf-8') as f:
         content = f.read()
 
     match = re.match(r'^---\n(.*?)\n---\n(.*)', content, re.DOTALL)
-    
+
     if match:
         frontmatter_str = match.group(1)
         body = match.group(2)
@@ -119,7 +120,7 @@ def process_file(filepath, dry_run=True):
         if status_upper in STATUS_NORMALIZATION:
             data['Status'] = STATUS_NORMALIZATION[status_upper]
             modified = True
-            
+
     # Normalize Layer
     if 'Layer' in data and isinstance(data['Layer'], str):
         layer_strip = data['Layer'].strip()
@@ -133,21 +134,21 @@ def process_file(filepath, dry_run=True):
 
     if modified:
         new_content = f"---\n{new_frontmatter}---\n{body}"
-        
+
         if not dry_run:
             with open(filepath, 'w', encoding='utf-8') as f:
                 f.write(new_content)
         return True
-    
+
     return False
 
 def main(dry_run=True):
     modified_count = 0
     scanned_count = 0
-    
+
     for root, dirs, files in os.walk(ROOT_DIR):
         dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
-        
+
         for file in files:
             if file.endswith('.md'):
                 filepath = os.path.join(root, file)
@@ -158,7 +159,7 @@ def main(dry_run=True):
                         print(f"[DRY-RUN] Would modify: {os.path.relpath(filepath, ROOT_DIR)}")
                     else:
                         print(f"Modified: {os.path.relpath(filepath, ROOT_DIR)}")
-                        
+
     print(f"\nScanned {scanned_count} files.")
     print(f"{'Would modify' if dry_run else 'Modified'} {modified_count} files.")
 

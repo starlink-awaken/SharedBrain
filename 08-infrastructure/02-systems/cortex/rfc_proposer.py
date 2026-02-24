@@ -4,24 +4,24 @@ Location: 08-infrastructure/02-systems/cortex/rfc_proposer.py
 Description: Automatically generates RFC drafts based on ArchOptimizer findings.
 """
 
-import os
 import datetime
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any
+
 
 class RFCProposer:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.proposal_dir = self.root_dir / "06-context/30-areas/rfc/active/proposals"
 
-    def propose_from_optimization(self, proposal_data: Dict[str, Any]):
+    def propose_from_optimization(self, proposal_data: dict[str, Any]):
         """Translates an Optimizer proposal into a formal RFC document."""
         print(f"[Proposer] Generating formal RFC for: {proposal_data['target']}")
-        
+
         timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
         filename = f"rfc--auto-refactor-{proposal_data['target'].split('/')[-1]}--{timestamp}.md"
         target_path = self.proposal_dir / filename
-        
+
         content = f"""---
 ID: RFC-{timestamp}
 Type: Proposal

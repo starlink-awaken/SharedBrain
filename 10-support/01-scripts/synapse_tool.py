@@ -18,8 +18,6 @@ import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
-
 
 VALID_MODES = {"Strict", "Loose", "TwoWay"}
 
@@ -39,7 +37,7 @@ class FileHandler:
         path.write_text(content, encoding="utf-8")
 
     @staticmethod
-    def split_frontmatter(content: str) -> Tuple[Optional[str], str, bool]:
+    def split_frontmatter(content: str) -> tuple[str | None, str, bool]:
         lines = content.splitlines(keepends=True)
         if not lines:
             return None, "", False
@@ -64,7 +62,7 @@ class FileHandler:
 
     def _parse_synapse_block(
         self, frontmatter: str, required: bool = True
-    ) -> Optional[Dict[str, str]]:
+    ) -> dict[str, str] | None:
         lines = frontmatter.splitlines()
         synapse_start = None
 
@@ -78,7 +76,7 @@ class FileHandler:
                 raise SynapseError("missing Synapse block in frontmatter")
             return None
 
-        data: Dict[str, str] = {}
+        data: dict[str, str] = {}
         idx = synapse_start + 1
         while idx < len(lines):
             line = lines[idx]
@@ -104,7 +102,7 @@ class FileHandler:
             "hash": data["hash"],
         }
 
-    def extract_synapse(self, path: Path, required: bool = True) -> Optional[Dict[str, str]]:
+    def extract_synapse(self, path: Path, required: bool = True) -> dict[str, str] | None:
         content = self.read_text(path)
         frontmatter, _, has_frontmatter = self.split_frontmatter(content)
         if not has_frontmatter:
@@ -116,7 +114,7 @@ class FileHandler:
         return self._parse_synapse_block(frontmatter, required=required)
 
     @staticmethod
-    def build_synapse_block(metadata: Dict[str, str]) -> str:
+    def build_synapse_block(metadata: dict[str, str]) -> str:
         lines = [
             "Synapse:",
             f"  source: {json.dumps(metadata['source'])}",
@@ -139,7 +137,7 @@ class FileHandler:
     def write_snapshot(
         self,
         path: Path,
-        metadata: Dict[str, str],
+        metadata: dict[str, str],
         payload: str,
         allow_create: bool = False,
     ) -> None:
@@ -161,7 +159,7 @@ class ConflictDetector:
         current_source_hash: str,
         baseline_snapshot_hash: str,
         current_snapshot_hash: str,
-    ) -> Dict[str, object]:
+    ) -> dict[str, object]:
         changed_source = current_source_hash != baseline_source_hash
         changed_snapshot = current_snapshot_hash != baseline_snapshot_hash
 
@@ -180,7 +178,7 @@ class ConflictDetector:
 
 
 class SynapseManager:
-    def __init__(self, root_dir: Optional[Path] = None):
+    def __init__(self, root_dir: Path | None = None):
         if root_dir is None:
             root_dir = Path(__file__).resolve().parent.parent.parent
 
@@ -198,7 +196,7 @@ class SynapseManager:
     def _sha256(content: str) -> str:
         return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
-    def _load_index(self) -> Dict[str, object]:
+    def _load_index(self) -> dict[str, object]:
         if not self.index_path.exists():
             return {"version": 1, "bindings": {}}
 
@@ -241,7 +239,7 @@ class SynapseManager:
             raise SynapseError(f"invalid mode: {mode}")
         return mode
 
-    def _require_binding(self, snapshot_key: str) -> Dict[str, object]:
+    def _require_binding(self, snapshot_key: str) -> dict[str, object]:
         bindings = self.index.get("bindings", {})
         binding = bindings.get(snapshot_key)
         if binding is None:
@@ -257,7 +255,7 @@ class SynapseManager:
         source_hash: str,
         snapshot_hash: str,
         state: str,
-    ) -> Dict[str, object]:
+    ) -> dict[str, object]:
         existing = self.index["bindings"].get(snapshot_key, {})
         record = {
             "source": source_key,
@@ -273,7 +271,7 @@ class SynapseManager:
         self.index["bindings"][snapshot_key] = record
         return record
 
-    def bind(self, source: str, snapshot: str, mode: str = "Strict") -> Dict[str, object]:
+    def bind(self, source: str, snapshot: str, mode: str = "Strict") -> dict[str, object]:
         mode = self._validate_mode(mode)
 
         source_path = self._resolve_path(source)
@@ -311,7 +309,7 @@ class SynapseManager:
         self._save_index()
         return record
 
-    def check(self, snapshot: str) -> Dict[str, object]:
+    def check(self, snapshot: str) -> dict[str, object]:
         snapshot_path = self._resolve_path(snapshot)
         if not snapshot_path.exists() or not snapshot_path.is_file():
             raise SynapseError(f"snapshot file not found: {snapshot_path}")
@@ -382,7 +380,7 @@ class SynapseManager:
         self._save_index()
         return result
 
-    def pull(self, snapshot: str) -> Dict[str, object]:
+    def pull(self, snapshot: str) -> dict[str, object]:
         status = self.check(snapshot)
         if status["state"] == "CONFLICT":
             raise SynapseError("conflict detected (fail-closed): manual resolution required")
@@ -432,7 +430,7 @@ class SynapseManager:
             "last_sync": now,
         }
 
-    def push(self, snapshot: str) -> Dict[str, object]:
+    def push(self, snapshot: str) -> dict[str, object]:
         status = self.check(snapshot)
         if status["mode"] != "TwoWay":
             raise SynapseError("push is only allowed in TwoWay mode")
@@ -500,8 +498,8 @@ class SynapseManager:
             "last_sync": now,
         }
 
-    def status(self) -> List[Dict[str, object]]:
-        rows: List[Dict[str, object]] = []
+    def status(self) -> list[dict[str, object]]:
+        rows: list[dict[str, object]] = []
         bindings = self.index.get("bindings", {})
 
         for snapshot_key in sorted(bindings.keys()):
@@ -562,7 +560,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def run_cli(argv: Optional[List[str]] = None) -> int:
+def run_cli(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
@@ -614,7 +612,7 @@ def run_cli(argv: Optional[List[str]] = None) -> int:
     return 1
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     try:
         return run_cli(argv)
     except SynapseError as exc:

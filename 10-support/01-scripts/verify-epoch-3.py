@@ -1,5 +1,5 @@
-import sys
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -8,10 +8,10 @@ sys.path.append(str(Path("08-infrastructure/02-systems/pao").resolve()))
 sys.path.append(str(Path("08-infrastructure/02-systems/memory").resolve()))
 sys.path.append(str(Path("10-support/01-scripts").resolve()))
 
-from intent_predictor import IntentPredictor
 from active_suggestion import ActiveSuggestionSystem
-from processor import HybridMemoryProcessor
 from event_log import EventLogManager
+from intent_predictor import IntentPredictor
+from processor import HybridMemoryProcessor
 
 
 def verify_epoch_3():
@@ -47,7 +47,7 @@ def verify_epoch_3():
     suggester = ActiveSuggestionSystem(threshold_seconds=1)
     suggester.check_for_stagnation()
     # Check if INT2 was raised
-    with open("07-memory/02-state/interrupt_queue.json", "r") as f:
+    with open("07-memory/02-state/interrupt_queue.json") as f:
         queue = json.load(f)
         if any(i["level"] == 2 and i["source"] == "ActiveSuggestionSystem" for i in queue):
             print("  ✅ Active Suggestion (INT2) triggered correctly.")
@@ -73,7 +73,7 @@ def verify_epoch_3():
         print(f"  ✅ Symbiosis Dashboard generated at {path}")
         score += 25
 
-    print(f"\n" + "=" * 50)
+    print("\n" + "=" * 50)
     print(f"TOTAL EPOCH 3 SCORE: {score} / 100")
     print("=" * 50)
 

@@ -1,6 +1,5 @@
-import sqlite3
 import contextlib
-import os
+import sqlite3
 
 
 class HiveMemory:

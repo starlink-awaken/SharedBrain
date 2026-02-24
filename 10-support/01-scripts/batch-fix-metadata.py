@@ -2,9 +2,10 @@
 """
 批量为报告文件添加标准元数据头
 """
+import glob
 import os
 import re
-import glob
+
 
 def get_type_from_filename(filepath):
     """从文件名推断报告类型"""
@@ -28,7 +29,7 @@ def get_date_from_filename(filepath):
 
 def add_metadata_to_report(filepath):
     """为报告文件添加元数据"""
-    with open(filepath, 'r', encoding='utf-8') as f:
+    with open(filepath, encoding='utf-8') as f:
         content = f.read()
 
     lines = content.split('\n')
@@ -38,7 +39,7 @@ def add_metadata_to_report(filepath):
     for i, line in enumerate(lines):
         if line.strip().startswith('# '):
             title_line_idx = i
-            title = line.strip()[2:]  # 去掉 # 前缀
+            line.strip()[2:]  # 去掉 # 前缀
             break
 
     if title_line_idx == -1:

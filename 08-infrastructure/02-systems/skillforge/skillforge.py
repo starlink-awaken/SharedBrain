@@ -8,10 +8,9 @@ Description: Orchestrates atomic skills and system structure evolution based on 
 @binding-confidence: 1.0
 """
 
+import datetime
 import os
 import sys
-import datetime
-from typing import List, Dict, Any
 from pathlib import Path
 
 # Add project root to path
@@ -41,7 +40,7 @@ class SkillForge:
         Generates physical structure (INDEX.md) for a missing system layer.
         """
         print(f"[SkillForge] Evolving structure for layer: {layer_id}")
-        
+
         # Mapping Layer IDs to physical directories
         layer_map = {
             "L-3": "00-origin/01-declarations",
@@ -53,11 +52,11 @@ class SkillForge:
             "L3": "05-actors",
             "L4": "08-infrastructure"
         }
-        
+
         target_dir = self.root_dir / layer_map.get(layer_id, "")
         if not target_dir.exists():
             target_dir.mkdir(parents=True, exist_ok=True)
-            
+
         index_path = target_dir / "INDEX.md"
         if not index_path.exists():
             content = f"""---

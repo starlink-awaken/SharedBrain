@@ -3,21 +3,21 @@ Simplified unit tests for Semantic Mapping Layer (SML)
 Tests core functionality with actual engine data structures
 """
 
-import unittest
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
+from semantic_mapping_engine import SemanticMappingEngine
 from semantic_mapping_models import (
-    MetaPattern,
-    ImplementationNode,
-    SemanticBinding,
-    PatternState,
     BindingType,
+    ImplementationNode,
+    MetaPattern,
+    PatternState,
+    SemanticBinding,
     VerificationMethod,
 )
-from semantic_mapping_engine import SemanticMappingEngine
 from semantic_mapping_verifier import SemanticMappingVerifier
 
 

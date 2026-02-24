@@ -4,10 +4,11 @@ Location: 08-infrastructure/02-systems/hive/active_gateway.py
 Description: Manages inbound and outbound system signals.
 """
 
-import os
 import json
+import os
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any
+
 
 class ActiveGateway:
     def __init__(self, root_dir: Path):
@@ -17,7 +18,7 @@ class ActiveGateway:
         self.inbound_dir.mkdir(parents=True, exist_ok=True)
         self.outbound_dir.mkdir(parents=True, exist_ok=True)
 
-    def listen_for_signals(self) -> List[Dict[str, Any]]:
+    def listen_for_signals(self) -> list[dict[str, Any]]:
         """Scans the inbound directory for new signal files."""
         signals = []
         for file in self.inbound_dir.glob("*.json"):
@@ -31,7 +32,7 @@ class ActiveGateway:
                 continue
         return signals
 
-    def emit_signal(self, topic: str, data: Dict[str, Any]):
+    def emit_signal(self, topic: str, data: dict[str, Any]):
         """Emits a signal for external consumption (e.g., Cloud Sync)."""
         signal = {
             "topic": topic,

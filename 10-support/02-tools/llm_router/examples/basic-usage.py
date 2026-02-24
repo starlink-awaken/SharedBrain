@@ -3,13 +3,13 @@
 
 演示LLM Router的最简使用方式
 """
-import sys
 import os
+import sys
 
 # 添加父目录到路径，以便导入llm_router
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from llm_router import LLMClient, LLMRouter
+from llm_router import LLMClient
 
 
 def example_simple_chat():

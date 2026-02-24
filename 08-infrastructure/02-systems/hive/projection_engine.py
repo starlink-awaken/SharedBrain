@@ -8,11 +8,10 @@ Description: Synchronizes core configuration and state across distributed nodes.
 @binding-confidence: 1.0
 """
 
-import os
 import json
-import shutil
+import os
 from pathlib import Path
-from typing import List, Dict, Any
+
 
 class ProjectionEngine:
     def __init__(self, root_dir: Path):
@@ -37,20 +36,20 @@ class ProjectionEngine:
     def project_state(self, target_node_id: str):
         """Prepares a state package for another node."""
         print(f"[Projection] Preparing state projection for {target_node_id}...")
-        with open(self.sync_manifest, 'r') as f:
+        with open(self.sync_manifest) as f:
             manifest = json.load(f)
-        
+
         projection_bundle = {
             "node_id": target_node_id,
             "timestamp": os.popen("date").read().strip(),
             "payload": {}
         }
-        
+
         for path_str in manifest["critical_configs"] + manifest["state_exports"]:
             path = self.root_dir / path_str
             if path.exists():
                 projection_bundle["payload"][path_str] = path.read_text()
-        
+
         export_path = self.root_dir / f"09-output/projections/to_{target_node_id}.json"
         export_path.parent.mkdir(parents=True, exist_ok=True)
         export_path.write_text(json.dumps(projection_bundle, indent=2))

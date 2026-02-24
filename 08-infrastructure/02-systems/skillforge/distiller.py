@@ -1,7 +1,5 @@
 import json
 import os
-import time
-from typing import Dict, List, Any
 
 
 class SkillDistiller:
@@ -20,7 +18,7 @@ class SkillDistiller:
 
     def _load_stats(self):
         if os.path.exists(self.stats_file):
-            with open(self.stats_file, "r") as f:
+            with open(self.stats_file) as f:
                 self.stats = json.load(f)
         else:
             self.stats = {}

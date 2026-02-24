@@ -7,10 +7,11 @@ Description: Scans the SharedBrain for structural and semantic violations based 
 
 import os
 import re
-import yaml
 import sys
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any
+
+import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "matrix"))
 try:
@@ -52,7 +53,7 @@ IGNORE_FILES = {
 }
 
 
-def check_rule(path: Path, rule: Dict[str, Any]) -> List[str]:
+def check_rule(path: Path, rule: dict[str, Any]) -> list[str]:
     violations = []
 
     if not path.match(rule.get("scope", "*")):
@@ -106,7 +107,7 @@ def check_rule(path: Path, rule: Dict[str, Any]) -> List[str]:
     return violations
 
 
-def check_hierarchy(path: Path) -> List[str]:
+def check_hierarchy(path: Path) -> list[str]:
     violations = []
     relative_path = path.relative_to(ROOT_DIR)
     parts = relative_path.parts
@@ -172,7 +173,7 @@ def scan_brain():
     report_path = REPORT_DIR / "pillar-check.log"
 
     with open(report_path, "w") as f:
-        f.write(f"Ten-Pillar Check Report (Dynamic Mode)\n")
+        f.write("Ten-Pillar Check Report (Dynamic Mode)\n")
         f.write(f"Date: {os.popen('date').read().strip()}\n")
         f.write(f"Rules Loaded: {len(rules)}\n")
         f.write(f"Total Violations: {len(all_violations)}\n")
@@ -188,7 +189,7 @@ def scan_brain():
 
     if all_violations:
         print("\nTop 5 Violations:")
-        for i, (fpath, vlist) in enumerate(list(all_violations.items())[:5]):
+        for _i, (fpath, vlist) in enumerate(list(all_violations.items())[:5]):
             print(f"{fpath}: {vlist}")
 
 

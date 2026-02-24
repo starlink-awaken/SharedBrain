@@ -1,5 +1,3 @@
-import os
-import re
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).parent.parent.parent
@@ -23,7 +21,7 @@ def generate_index(dir_path, title, description):
 
     # Check if exists and has content
     if index_path.exists():
-        with open(index_path, "r") as f:
+        with open(index_path) as f:
             content = f.read()
             if len(content.strip()) > 50:  # Assume > 50 chars is valid content
                 print(f"Skipping existing {index_path}")

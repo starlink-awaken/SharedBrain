@@ -7,7 +7,7 @@ Description: Scans L4 codebases to discover L-2 architectural patterns.
 import os
 import re
 from pathlib import Path
-from typing import Dict, List, Set
+
 
 class OntologyExtractor:
     def __init__(self, root_dir: Path):
@@ -17,7 +17,7 @@ class OntologyExtractor:
             self.root_dir / "05-actors"
         ]
 
-    def extract_system_ontology(self) -> Dict[str, List[str]]:
+    def extract_system_ontology(self) -> dict[str, list[str]]:
         """
         Scans all code for semantic bindings.
         Returns: { 'PatternID': ['file_path_1', 'file_path_2'] }
@@ -36,7 +36,7 @@ class OntologyExtractor:
                             ontology[pattern].append(str(path.relative_to(self.root_dir)))
         return ontology
 
-    def _extract_from_file(self, file_path: Path) -> List[str]:
+    def _extract_from_file(self, file_path: Path) -> list[str]:
         try:
             content = file_path.read_text(encoding='utf-8')
             # Match @semantic-binding-layer: PatternName

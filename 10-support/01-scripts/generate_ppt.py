@@ -1,5 +1,4 @@
 from pptx import Presentation
-from pptx.util import Inches, Pt
 
 
 def create_presentation():

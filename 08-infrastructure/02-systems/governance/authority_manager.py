@@ -4,9 +4,8 @@ Location: 08-infrastructure/02-systems/governance/authority_manager.py
 Description: Validates agent authority for critical actions.
 """
 
-import yaml
 from pathlib import Path
-from typing import Dict, Any
+
 
 class AuthorityManager:
     def __init__(self, root_dir: Path):
@@ -17,7 +16,7 @@ class AuthorityManager:
         """Validates if a worker has the level to perform an action."""
         wid = worker_id if worker_id.startswith("@") else f"@{worker_id}"
         profile_path = self.workers_dir / f"{wid.lower()}.md"
-        
+
         if not profile_path.exists():
             return False
 
@@ -27,7 +26,7 @@ class AuthorityManager:
             import re
             match = re.search(r"level:\s*(\w+)", content)
             level = match.group(1) if match else "JUNIOR"
-            
+
             if action == "HARDWARE_CONTROL":
                 return level in ["SENIOR", "PRIME", "BOARD"]
             return True

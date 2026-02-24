@@ -12,7 +12,7 @@ Phase 3: 实现 _act 方法的工具调用执行逻辑。
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from .tools import ToolRegistry
@@ -73,7 +73,7 @@ class ReActLoop:
         max_iterations: int = 10,
         timeout: float = 300.0,
         confidence_threshold: float = 0.8,
-        tool_registry: Optional[ToolRegistry] = None,
+        tool_registry: ToolRegistry | None = None,
     ) -> None:
         """
         初始化 ReAct 循环控制器。
@@ -97,13 +97,13 @@ class ReActLoop:
         self.max_iterations: int = max_iterations
         self.timeout: float = timeout
         self.confidence_threshold: float = confidence_threshold
-        self.tool_registry: Optional[ToolRegistry] = tool_registry
+        self.tool_registry: ToolRegistry | None = tool_registry
 
         self.status: ExecutionStatus = ExecutionStatus.PENDING
         self.current_iteration: int = 0
-        self.history: List[Dict[str, Any]] = []
+        self.history: list[dict[str, Any]] = []
 
-    async def execute(self, task: Dict[str, Any]) -> Dict[str, Any]:
+    async def execute(self, task: dict[str, Any]) -> dict[str, Any]:
         """
         执行完整的 ReAct 循环。
 
@@ -118,7 +118,7 @@ class ReActLoop:
         """
         raise NotImplementedError("execute() will be implemented in Task 2")
 
-    async def _reason(self, task: Dict[str, Any]) -> Dict[str, Any]:
+    async def _reason(self, task: dict[str, Any]) -> dict[str, Any]:
         """
         推理阶段：分析当前状态和任务，制定行动计划。
 
@@ -132,7 +132,7 @@ class ReActLoop:
         """
         raise NotImplementedError("_reason() will be implemented in Task 2")
 
-    async def _act(self, plan: Dict[str, Any]) -> Dict[str, Any]:
+    async def _act(self, plan: dict[str, Any]) -> dict[str, Any]:
         """
         行动阶段：执行推理阶段产生的计划。
 
@@ -206,7 +206,7 @@ class ReActLoop:
                 "tool_args": tool_args,
             }
 
-    async def _observe(self, action_result: Dict[str, Any]) -> Dict[str, Any]:
+    async def _observe(self, action_result: dict[str, Any]) -> dict[str, Any]:
         """
         观察阶段：观测和记录行动产生的效果。
 
@@ -222,10 +222,10 @@ class ReActLoop:
 
     async def _reflect(
         self,
-        reasoning: Dict[str, Any],
-        action: Dict[str, Any],
-        observation: Dict[str, Any],
-    ) -> Dict[str, Any]:
+        reasoning: dict[str, Any],
+        action: dict[str, Any],
+        observation: dict[str, Any],
+    ) -> dict[str, Any]:
         """
         反思阶段：评估本轮循环的质量和进展。
 
@@ -244,9 +244,9 @@ class ReActLoop:
 
     async def _replan(
         self,
-        task: Dict[str, Any],
-        reflection: Dict[str, Any],
-    ) -> Dict[str, Any]:
+        task: dict[str, Any],
+        reflection: dict[str, Any],
+    ) -> dict[str, Any]:
         """
         重规划阶段：基于反思结果调整任务计划。
 
@@ -266,7 +266,7 @@ class ReActLoop:
         self,
         phase: str,
         error: Exception,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         统一错误处理：根据错误类型和发生阶段决定恢复策略。
 
@@ -283,9 +283,9 @@ class ReActLoop:
 
     def _calculate_confidence(
         self,
-        reasoning: Dict[str, Any],
-        action: Dict[str, Any],
-        observation: Dict[str, Any],
+        reasoning: dict[str, Any],
+        action: dict[str, Any],
+        observation: dict[str, Any],
     ) -> float:
         """
         计算当前循环的综合置信度。

@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
-from typing import Dict, List, Any, Optional
+from typing import Any
+
 
 @dataclass
 class Node:
@@ -8,17 +9,17 @@ class Node:
     type: str
     ideal_state: float = 1.0
     actual_state: float = 0.0
-    performance_score: Optional[float] = None # Added for Skill-Insight
+    performance_score: float | None = None # Added for Skill-Insight
 
 @dataclass
 class RuleNode(Node):
-    constraint: Dict[str, Any] = field(default_factory=dict)
+    constraint: dict[str, Any] = field(default_factory=dict)
     severity: str = "REQUIRED"
 
 @dataclass
 class ConceptNode(Node):
     definition: str = ""
-    relations: List[str] = field(default_factory=list)
+    relations: list[str] = field(default_factory=list)
 
 @dataclass
 class Edge:
@@ -29,4 +30,4 @@ class Edge:
 
 @dataclass
 class ComplianceEdge(Edge):
-    violation_details: Optional[str] = None
+    violation_details: str | None = None

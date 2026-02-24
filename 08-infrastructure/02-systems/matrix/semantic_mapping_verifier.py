@@ -1,12 +1,10 @@
-import logging
-from typing import Dict, List, Optional, Tuple
-from pathlib import Path
 import ast
+import logging
+from pathlib import Path
 
 from semantic_mapping_models import (
-    SemanticBinding,
-    PatternState,
     BindingEvidence,
+    SemanticBinding,
     VerificationMethod,
 )
 
@@ -67,7 +65,7 @@ class SemanticMappingVerifier:
                 logger.warning(f"Implementation file not found: {file_path}")
                 return False
 
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 content = f.read()
 
             tree = ast.parse(content)
@@ -103,7 +101,7 @@ class SemanticMappingVerifier:
             if not file_path.exists():
                 return False
 
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 content = f.read()
 
             if "@semantic-binding-layer" in content:
@@ -152,7 +150,7 @@ class SemanticMappingVerifier:
             if not file_path.exists():
                 return False
 
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 content = f.read()
 
             tree = ast.parse(content)
@@ -190,8 +188,8 @@ class SemanticMappingVerifier:
         return False
 
     def verify_all_bindings(
-        self, bindings: List[SemanticBinding], root_dir: str = "."
-    ) -> Dict[str, bool]:
+        self, bindings: list[SemanticBinding], root_dir: str = "."
+    ) -> dict[str, bool]:
         results = {}
         for binding in bindings:
             binding_key = f"{binding.meta_pattern_id}→{binding.impl_node_id}"
@@ -200,8 +198,8 @@ class SemanticMappingVerifier:
         return results
 
     def generate_verification_report(
-        self, bindings: List[SemanticBinding], root_dir: str = "."
-    ) -> Dict:
+        self, bindings: list[SemanticBinding], root_dir: str = "."
+    ) -> dict:
         results = self.verify_all_bindings(bindings, root_dir)
 
         verified_count = sum(1 for v in results.values() if v)
@@ -226,13 +224,13 @@ class SemanticMappingVerifier:
         }
 
     def get_weak_bindings(
-        self, bindings: List[SemanticBinding], threshold: float = 0.7
-    ) -> List[SemanticBinding]:
+        self, bindings: list[SemanticBinding], threshold: float = 0.7
+    ) -> list[SemanticBinding]:
         return [b for b in bindings if b.confidence < threshold]
 
     def get_unverified_bindings(
-        self, bindings: List[SemanticBinding], root_dir: str = "."
-    ) -> List[SemanticBinding]:
+        self, bindings: list[SemanticBinding], root_dir: str = "."
+    ) -> list[SemanticBinding]:
         results = self.verify_all_bindings(bindings, root_dir)
         unverified = []
 

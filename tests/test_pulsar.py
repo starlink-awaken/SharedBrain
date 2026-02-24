@@ -3,9 +3,10 @@ Unit tests for NeuralPulsarDaemon
 Tests pulse cycle execution and basic daemon functionality
 """
 
-import pytest
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add system path
 sys.path.insert(0, str(Path(__file__).parent.parent / "08-infrastructure/02-systems/pao"))
@@ -32,7 +33,7 @@ class TestNeuralPulsarDaemon:
         """Test pulsar initializes correctly."""
         assert pulsar is not None
         assert pulsar.pulse_counter == 0, "Pulse counter should start at 0"
-        assert pulsar.running == False, "Daemon should start in stopped state"
+        assert not pulsar.running, "Daemon should start in stopped state"
         print("✅ NeuralPulsarDaemon initialized")
 
     def test_pulse_counter_type(self, pulsar):
@@ -45,12 +46,12 @@ class TestNeuralPulsarDaemon:
         initial = pulsar.pulse_counter
         pulsar.pulse_counter += 1
         assert pulsar.pulse_counter == initial + 1
-        
+
         # Test multiple increments
         for i in range(1, 6):
             pulsar.pulse_counter += 1
             assert pulsar.pulse_counter == initial + i
-        
+
         print(f"✅ Pulse counter increments correctly (final: {pulsar.pulse_counter})")
 
     def test_cycle_modulo_logic(self, pulsar):
@@ -70,11 +71,11 @@ class TestNeuralPulsarDaemon:
         """Test that string cycle_id would fail modulo (the original bug)."""
         # This test demonstrates the original bug
         cycle_id_string = "67b2f7cb-9a0d-4646-8cd2-db442bf61842"
-        
+
         # String modulo should fail
         with pytest.raises(TypeError):
-            result = cycle_id_string % 5  # This is the original bug
-        
+            cycle_id_string % 5  # This is the original bug
+
         # But integer modulo works
         assert 1 % 5 == 1
         assert 5 % 5 == 0
@@ -90,11 +91,11 @@ class TestNeuralPulsarDaemon:
     def test_pulse_counter_state_persistence(self, pulsar):
         """Test that pulse counter maintains state across operations."""
         pulsar.pulse_counter = 42
-        
+
         # Simulate operations that shouldn't reset counter
         for _ in range(5):
             pulsar.pulse_counter += 1
-        
+
         assert pulsar.pulse_counter == 47
         print("✅ Pulse counter state persists correctly")
 
@@ -103,22 +104,22 @@ class TestNeuralPulsarDaemon:
         # Test daemon can be created with different intervals
         daemon_5min = NeuralPulsarDaemon(interval=300)
         assert daemon_5min.interval == 300
-        
+
         daemon_1min = NeuralPulsarDaemon(interval=60)
         assert daemon_1min.interval == 60
-        
-        print(f"✅ Interval configuration works (300s, 60s)")
+
+        print("✅ Interval configuration works (300s, 60s)")
 
     def test_running_state_management(self, pulsar):
         """Test daemon running state can be toggled."""
-        assert pulsar.running == False
-        
+        assert not pulsar.running
+
         pulsar.running = True
-        assert pulsar.running == True
-        
+        assert pulsar.running
+
         pulsar.running = False
-        assert pulsar.running == False
-        
+        assert not pulsar.running
+
         print("✅ Running state management works")
 
 
@@ -233,11 +234,11 @@ class TestPulsarEdgeCases:
     def test_pulse_counter_overflow_protection(self):
         """测试脉冲计数器溢出保护。"""
         daemon = NeuralPulsarDaemon(interval=1)
-        
+
         # Python int 没有固定上限，但测试大数值
         daemon.pulse_counter = 2**31 - 1  # Max 32-bit int
         daemon.pulse_counter += 1
-        
+
         assert daemon.pulse_counter == 2**31
         print("✅ Pulse counter handles large values")
 

@@ -1,10 +1,9 @@
 import sys
-import os
 from pathlib import Path
 
 sys.path.append(str(Path("08-infrastructure/02-systems/governance").resolve()))
 
-from in_situ_governor import InSituGovernor, ActionIntent, ActionStatus, GovernanceViolation
+from in_situ_governor import ActionIntent, GovernanceViolation, InSituGovernor
 
 
 def simulate_violation():
@@ -26,7 +25,7 @@ def simulate_violation():
         status = governor.pre_action_intercept(intent, actor_layer=3)
         print(f"Result: {status}")
     except GovernanceViolation as e:
-        print(f"\n🛑 [INTERCEPTED] Governance Violation Detected!")
+        print("\n🛑 [INTERCEPTED] Governance Violation Detected!")
         print(f"Error: {e.reason}")
         print(f"Rule ID: {e.rule_id}")
 

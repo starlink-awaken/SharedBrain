@@ -1,8 +1,7 @@
-import os
 import json
+import os
 import time
-from pathlib import Path
-from typing import Dict, Any
+from typing import Any
 
 
 class PulseNotifier:
@@ -15,7 +14,7 @@ class PulseNotifier:
         self.notification_log = notification_log
         os.makedirs(os.path.dirname(self.notification_log), exist_ok=True)
 
-    def notify(self, interrupt_payload: Dict[str, Any]):
+    def notify(self, interrupt_payload: dict[str, Any]):
         """Delivers the notification to the operator."""
         msg = interrupt_payload.get("msg", "System Pulse Alert")
         suggestions = interrupt_payload.get("suggestions", [])
@@ -30,7 +29,7 @@ class PulseNotifier:
         # Trigger OS-level notification (Platform dependent)
         self._trigger_os_notify(msg)
 
-    def _log_notification(self, payload: Dict[str, Any]):
+    def _log_notification(self, payload: dict[str, Any]):
         entry = {
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
             "payload": payload,

@@ -17,10 +17,9 @@ Version: 1.1.0
 Author: @Worker-OpenCode
 """
 
+import argparse
 import os
 import re
-import sys
-import argparse
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent

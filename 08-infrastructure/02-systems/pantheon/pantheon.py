@@ -7,7 +7,7 @@ Description: Manages the Three Realms (Divine, Human, Mortal) and orchestrates w
 import os
 import sys
 from pathlib import Path
-from typing import Dict, List, Any, Optional
+from typing import Any
 
 # Import Squad Manager (to be implemented)
 try:
@@ -30,7 +30,7 @@ class Pantheon:
             "Mortal": [],  # Dynamic workers
         }
 
-    def dispatch_task(self, task_description: str, required_roles: List[str]) -> Dict[str, Any]:
+    def dispatch_task(self, task_description: str, required_roles: list[str]) -> dict[str, Any]:
         """
         Dispatch a task to the appropriate realm or squad.
         """

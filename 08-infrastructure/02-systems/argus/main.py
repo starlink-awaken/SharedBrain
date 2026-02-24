@@ -1,7 +1,7 @@
+import json
 import os
 import sys
-import json
-from typing import Dict, Any, Optional
+from typing import Any
 
 # Add Argus path
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +13,7 @@ from sensors.base import SensorFactory
 
 
 class Argus:
-    def __init__(self, config: Dict[str, Any] = None):
+    def __init__(self, config: dict[str, Any] = None):
         self.config = config or {}
         self.sensors = {}
         self._init_sensors()
@@ -26,8 +26,8 @@ class Argus:
         )
 
     def observe(
-        self, target: str, sensor_type: str = "web", context: Optional[Dict[str, Any]] = None
-    ) -> Dict[str, Any]:
+        self, target: str, sensor_type: str = "web", context: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         if sensor_type not in self.sensors:
             raise ValueError(f"Sensor {sensor_type} not initialized.")
 

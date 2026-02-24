@@ -1,7 +1,7 @@
 import os
-import yaml
 import re
-from typing import List, Dict, Any
+
+import yaml
 
 
 class LintFixer:
@@ -14,11 +14,11 @@ class LintFixer:
 
     REQUIRED_FIELDS = ["Type", "Status", "Owner", "Authority", "Created", "Layer", "Constraint"]
 
-    def scan(self, root_dir: str) -> List[str]:
+    def scan(self, root_dir: str) -> list[str]:
         issues = []
         print(f"[LintFixer] Scanning {root_dir}...")
 
-        for root, dirs, files in os.walk(root_dir):
+        for root, _dirs, files in os.walk(root_dir):
             if "09-output/02-archive" in root:
                 continue
 
@@ -31,10 +31,10 @@ class LintFixer:
 
         return issues
 
-    def check_file(self, file_path: str) -> List[str]:
+    def check_file(self, file_path: str) -> list[str]:
         issues = []
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 content = f.read()
 
             # Check Frontmatter

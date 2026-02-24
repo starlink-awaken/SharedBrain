@@ -10,9 +10,9 @@ Description: Connects Cortex to 07-memory backends (SQLite, Vector, Markdown).
 
 import os
 import sqlite3
-import re
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import Any
+
 
 class MemoryEngine:
     def __init__(self, root_dir: Path):
@@ -20,7 +20,7 @@ class MemoryEngine:
         self.db_path = self.root_dir / "07-memory/04-sqlite/memory.db"
         self.knowledge_dir = self.root_dir / "07-memory/05-knowledge"
 
-    def recall(self, query: str, limit: int = 5) -> List[Dict[str, Any]]:
+    def recall(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
         """
         Recall knowledge from Markdown knowledge base using keyword search.
         In the future, this will use Vector search.
@@ -48,7 +48,7 @@ class MemoryEngine:
                     break
         return results
 
-    def record_experience(self, concept: str, event: str, outcome: str, metadata: Dict[str, Any] = None):
+    def record_experience(self, concept: str, event: str, outcome: str, metadata: dict[str, Any] = None):
         """Record a SENSE-ACT experience in SQLite."""
         conn = sqlite3.connect(str(self.db_path))
         cursor = conn.cursor()
@@ -69,9 +69,9 @@ if __name__ == "__main__":
             break
     else:
         root = Path.cwd()
-        
+
     engine = MemoryEngine(root)
-    print(f"Testing Recall for 'Matrix':")
+    print("Testing Recall for 'Matrix':")
     results = engine.recall("Matrix")
     for r in results:
         print(f"- {r['source']}")

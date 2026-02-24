@@ -11,16 +11,16 @@ ReAct Loop Controller
 
 import asyncio
 import time
-import os
-from enum import Enum
-from typing import Dict, List, Optional, Any, Callable
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import Enum
+from typing import Any
 
 try:
-    from ..in_situ_governor import InSituGovernor, ActionIntent, ActionStatus, GovernanceViolation
     from ..health_manager import SystemHealthManager
-    from ..interrupt_manager import InterruptManager, InterruptLevel
+    from ..in_situ_governor import ActionIntent, ActionStatus, GovernanceViolation, InSituGovernor
+    from ..interrupt_manager import InterruptLevel, InterruptManager
 except ImportError:
     import sys
     from pathlib import Path
@@ -30,9 +30,9 @@ except ImportError:
     sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/core"))
 
     try:
-        from in_situ_governor import InSituGovernor, ActionIntent, ActionStatus, GovernanceViolation
         from health_manager import SystemHealthManager
-        from interrupt_manager import InterruptManager, InterruptLevel
+        from in_situ_governor import ActionIntent, ActionStatus, GovernanceViolation, InSituGovernor
+        from interrupt_manager import InterruptLevel, InterruptManager
     except ImportError:
         from enum import IntEnum
 
@@ -86,11 +86,11 @@ class Phase(str, Enum):
 @dataclass
 class ReActContext:
     task_id: str
-    current_state: Dict[str, Any] = field(default_factory=dict)
-    available_tools: List[str] = field(default_factory=list)
-    constraints: List[str] = field(default_factory=list)
-    memory: Dict[str, Any] = field(default_factory=dict)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    current_state: dict[str, Any] = field(default_factory=dict)
+    available_tools: list[str] = field(default_factory=list)
+    constraints: list[str] = field(default_factory=list)
+    memory: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     context_load: float = 0.0
     interrupt_priority: int = 3
 
@@ -101,9 +101,9 @@ class ReasoningResult:
 
     phase: str = Phase.REASON.value
     analysis: str = ""
-    plan: List[Dict] = field(default_factory=list)
+    plan: list[dict] = field(default_factory=list)
     confidence: float = 0.0
-    needs_tools: List[str] = field(default_factory=list)
+    needs_tools: list[str] = field(default_factory=list)
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
 
 
@@ -113,7 +113,7 @@ class ActionResult:
 
     phase: str = Phase.ACT.value
     action_type: str = ""
-    action_params: Dict = field(default_factory=dict)
+    action_params: dict = field(default_factory=dict)
     execution_result: Any = None
     success: bool = False
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
@@ -125,9 +125,9 @@ class ObservationResult:
 
     phase: str = Phase.OBSERVE.value
     observation: str = ""
-    changes_detected: List[str] = field(default_factory=list)
-    success_indicators: List[str] = field(default_factory=list)
-    failure_indicators: List[str] = field(default_factory=list)
+    changes_detected: list[str] = field(default_factory=list)
+    success_indicators: list[str] = field(default_factory=list)
+    failure_indicators: list[str] = field(default_factory=list)
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
 
 
@@ -139,7 +139,7 @@ class ReflectionResult:
     confidence: float = 0.0
     needs_replan: bool = False
     reasoning_summary: str = ""
-    adjustment_suggestions: List[str] = field(default_factory=list)
+    adjustment_suggestions: list[str] = field(default_factory=list)
     quality_score: float = 0.0
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
 
@@ -158,11 +158,11 @@ class ReActLoop:
         timeout: float = 300.0,
         confidence_threshold: float = 0.8,
         min_confidence: float = 0.3,
-        reasoning_fn: Optional[Callable] = None,
-        action_fn: Optional[Callable] = None,
-        observe_fn: Optional[Callable] = None,
-        reflect_fn: Optional[Callable] = None,
-        governor: Optional[InSituGovernor] = None,
+        reasoning_fn: Callable | None = None,
+        action_fn: Callable | None = None,
+        observe_fn: Callable | None = None,
+        reflect_fn: Callable | None = None,
+        governor: InSituGovernor | None = None,
         actor_layer: int = 3,
     ):
         """
@@ -213,12 +213,12 @@ class ReActLoop:
         self.start_time: float = 0
 
         # 历史记录
-        self.reasoning_history: List[ReasoningResult] = []
-        self.action_history: List[ActionResult] = []
-        self.observation_history: List[ObservationResult] = []
-        self.reflection_history: List[ReflectionResult] = []
+        self.reasoning_history: list[ReasoningResult] = []
+        self.action_history: list[ActionResult] = []
+        self.observation_history: list[ObservationResult] = []
+        self.reflection_history: list[ReflectionResult] = []
 
-    async def execute(self, task: Dict[str, Any], context: ReActContext) -> Dict:
+    async def execute(self, task: dict[str, Any], context: ReActContext) -> dict:
         """
         执行 ReAct 循环
 
@@ -407,7 +407,7 @@ class ReActLoop:
                 "iteration": self.current_iteration,
             }
 
-    async def _replan(self, task: Dict, observation: Any, context: ReActContext) -> Dict:
+    async def _replan(self, task: dict, observation: Any, context: ReActContext) -> dict:
         """重规划任务"""
         # 简单实现：基于观察结果调整任务
         if isinstance(observation, dict):
@@ -416,7 +416,7 @@ class ReActLoop:
                 task["adjustments"] = adjustments
         return task
 
-    def _finalize(self, reflection: Any) -> Dict:
+    def _finalize(self, reflection: Any) -> dict:
         """完成执行，返回最终结果"""
         if isinstance(reflection, dict):
             confidence = reflection.get("confidence", 0.0)
@@ -436,8 +436,8 @@ class ReActLoop:
         }
 
     def _handle_error(
-        self, phase: str, error: Exception, task: Dict, context: ReActContext
-    ) -> Dict:
+        self, phase: str, error: Exception, task: dict, context: ReActContext
+    ) -> dict:
         """处理执行过程中的异常"""
         error_type = type(error).__name__
 
@@ -464,7 +464,7 @@ class ReActLoop:
             "iteration": self.current_iteration,
         }
 
-    def _get_history_summary(self) -> Dict:
+    def _get_history_summary(self) -> dict:
         """获取历史摘要"""
         return {
             "reasoning_count": len(self.reasoning_history),
@@ -475,7 +475,7 @@ class ReActLoop:
 
     # ===== 默认实现 =====
 
-    async def _default_reasoning(self, task: Dict, context: ReActContext) -> ReasoningResult:
+    async def _default_reasoning(self, task: dict, context: ReActContext) -> ReasoningResult:
         """默认推理实现"""
         # 实际使用时应接入 LLM
         await asyncio.sleep(0.01)  # 模拟推理时间

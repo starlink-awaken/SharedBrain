@@ -1,4 +1,3 @@
-import pytest
 from l0_auditor import L0Auditor
 
 

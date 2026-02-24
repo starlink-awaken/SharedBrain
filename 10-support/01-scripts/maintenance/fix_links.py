@@ -1,7 +1,7 @@
-import os, re
+import os
 
 # 1. Fix the brain script
-with open('brain', 'r') as f:
+with open('brain') as f:
     brain_content = f.read()
 brain_content = brain_content.replace('10-support/02-bridge', '10-support/03-bridge')
 with open('brain', 'w') as f:
@@ -28,7 +28,7 @@ index_fixes = {
 
 for filepath, fixes in index_fixes.items():
     if os.path.exists(filepath):
-        with open(filepath, 'r') as f:
+        with open(filepath) as f:
             content = f.read()
         for old, new in fixes:
             content = content.replace(old, new)

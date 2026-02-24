@@ -1,14 +1,14 @@
-import os
 import base64
 import hashlib
-from typing import Optional
+import os
+
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 
 class crypt_engine:
-    def __init__(self, secret_key: Optional[str] = None):
+    def __init__(self, secret_key: str | None = None):
         self.key = secret_key or self._derive_key_from_env()
         self.fernet = Fernet(self.key)
 

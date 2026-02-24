@@ -5,11 +5,10 @@ Provides lightweight token and resource measurements for cost accounting.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime, timezone
 import os
 import time
-from typing import Optional
+from dataclasses import dataclass
+from datetime import datetime, timezone
 
 DEFAULT_MODEL = "gpt-4o"
 DEFAULT_FALLBACK_ENCODING = "cl100k_base"

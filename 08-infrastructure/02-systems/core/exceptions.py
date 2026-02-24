@@ -4,7 +4,6 @@
 定义了系统各组件使用的异常层次结构，提供精确的错误处理和诊断。
 """
 
-from typing import Optional
 
 
 class SharedBrainError(Exception):
@@ -30,8 +29,8 @@ class ModuleLoadError(SharedBrainError):
     def __init__(
         self,
         module_name: str,
-        symbol: Optional[str] = None,
-        original_error: Optional[Exception] = None,
+        symbol: str | None = None,
+        original_error: Exception | None = None,
     ):
         self.module_name = module_name
         self.symbol = symbol
@@ -97,9 +96,9 @@ class PulseError(SharedBrainError):
     def __init__(
         self,
         message: str,
-        phase: Optional[str] = None,
-        cycle_id: Optional[str] = None,
-        original_error: Optional[Exception] = None,
+        phase: str | None = None,
+        cycle_id: str | None = None,
+        original_error: Exception | None = None,
     ):
         self.phase = phase
         self.cycle_id = cycle_id

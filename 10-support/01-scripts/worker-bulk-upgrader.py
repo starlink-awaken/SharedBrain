@@ -6,12 +6,12 @@ WORKERS_DIR = "05-actors/03-workers"
 EXCLUDE = ["@worker-claude.md", "@worker-kiro.md", "@worker-open-code.md", "@worker-antigravity.md"]
 
 def upgrade_worker(filepath):
-    with open(filepath, 'r', encoding='utf-8') as f:
+    with open(filepath, encoding='utf-8') as f:
         content = f.read()
 
     # 1. Update Soul Interface Version
     new_content = re.sub(r'\*\*Soul Interface Version\*\*:\s*.*', '**Soul Interface Version**: 4.0 (Lite)', content)
-    
+
     # 2. Add Protocol-T Level to Capabilities
     if "Protocol-T Level" not in new_content:
         # Try to find [8] 能力 or Capabilities section
@@ -51,7 +51,7 @@ def main():
             if upgrade_worker(os.path.join(WORKERS_DIR, filename)):
                 print(f"✅ Upgraded: {filename}")
                 upgraded += 1
-    
+
     print(f"Total upgraded: {upgraded}")
 
 if __name__ == "__main__":

@@ -1,5 +1,4 @@
 import ast
-from typing import Dict, Any
 
 
 class TasteScanner:
@@ -12,7 +11,7 @@ class TasteScanner:
     def __init__(self):
         self.metrics = {"minimalism": 1.0, "symmetry": 1.0, "redesign_entropy": 0.0}
 
-    def evaluate_taste(self, source_code: str) -> Dict[str, float]:
+    def evaluate_taste(self, source_code: str) -> dict[str, float]:
         """Calculates Architect's Taste score (0.0 - 1.0)."""
         try:
             tree = ast.parse(source_code)

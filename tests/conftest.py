@@ -5,8 +5,6 @@ Authority: 04-governance/03-standards/testing-standard.md
 """
 
 import sys
-import os
-import importlib.util
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).parent.parent

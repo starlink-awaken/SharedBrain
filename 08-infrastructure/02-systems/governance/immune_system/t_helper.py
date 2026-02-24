@@ -1,6 +1,7 @@
-import sqlite3
 import json
-from typing import Dict, Any, List, Optional
+import sqlite3
+from typing import Any
+
 from event_log import EventLogManager
 
 
@@ -14,7 +15,7 @@ class THelper:
         self.db_path = db_path
         self.event_log = EventLogManager()
 
-    def triage_danger_signal(self, signal_event_id: str) -> Dict[str, Any]:
+    def triage_danger_signal(self, signal_event_id: str) -> dict[str, Any]:
         """Traces the lineage of a danger signal to find the parent intent."""
         signal = self._get_event(signal_event_id)
         if not signal:
@@ -53,7 +54,7 @@ class THelper:
             row = cursor.fetchone()
             return row[0] if row else "unknown_intent"
 
-    def _get_event(self, event_id: str) -> Optional[Dict[str, Any]]:
+    def _get_event(self, event_id: str) -> dict[str, Any] | None:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute("SELECT * FROM events WHERE id = ?", (event_id,))

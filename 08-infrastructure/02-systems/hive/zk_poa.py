@@ -27,7 +27,7 @@ class ZKPoA:
     @staticmethod
     def generate_proof(nonce: str, directory_hash: str, secret_key: str) -> str:
         """Generate an HMAC-SHA256 proof using the directory hash and a nonce."""
-        message = f"{directory_hash}:{nonce}".encode("utf-8")
+        message = f"{directory_hash}:{nonce}".encode()
         key = secret_key.encode("utf-8")
         return hmac.new(key, message, hashlib.sha256).hexdigest()
 

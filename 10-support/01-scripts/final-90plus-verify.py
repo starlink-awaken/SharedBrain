@@ -1,8 +1,4 @@
 import os
-import sqlite3
-import json
-import subprocess
-from pathlib import Path
 
 
 def final_system_verification():
@@ -12,7 +8,7 @@ def final_system_verification():
 
     loop_path = "08-infrastructure/02-systems/governance/agentic/react_loop.py"
     if os.path.exists(loop_path):
-        with open(loop_path, "r") as f:
+        with open(loop_path) as f:
             code = f.read()
             checks = [
                 "health_manager",
@@ -33,7 +29,7 @@ def final_system_verification():
     mem_ok = os.path.exists(db_path)
     proc_ok = False
     if os.path.exists(processor_path):
-        with open(processor_path, "r") as f:
+        with open(processor_path) as f:
             proc_code = f.read()
             if "git" in proc_code and "synapse.py" in proc_code:
                 proc_ok = True
@@ -46,7 +42,7 @@ def final_system_verification():
 
     engine_path = "08-infrastructure/02-systems/governance/evolution_engine.py"
     if os.path.exists(engine_path):
-        with open(engine_path, "r") as f:
+        with open(engine_path) as f:
             if "verify_memory_integrity" in f.read():
                 score += 20
                 print("  ✅ Evolution Engine with 6-layer verification protocol verified. (+20)")
@@ -54,12 +50,12 @@ def final_system_verification():
     prism_path = "10-support/01-scripts/visual_prism.py"
     matrix_path = "08-infrastructure/02-systems/matrix/matrix_data.json"
     if os.path.exists(prism_path) and os.path.exists(matrix_path):
-        with open(prism_path, "r") as f:
+        with open(prism_path) as f:
             if "generate_consciousness_map" in f.read():
                 score += 20
                 print("  ✅ Neural Consciousness UI and Dynamic Matrix verified. (+20)")
 
-    print(f"\n" + "=" * 50)
+    print("\n" + "=" * 50)
     print(f"TOTAL MATURITY SCORE: {score} / 100")
     print("=" * 50)
 

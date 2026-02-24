@@ -1,28 +1,29 @@
 import sys
-import os
+
 sys.path.append('08-infrastructure/02-systems/memory')
 sys.path.append('08-infrastructure/02-systems/governance/immune_system')
 sys.path.append('08-infrastructure/04-operators/operations')
 
-from dendritic_cell import DendriticCell
-from t_helper import THelper
 from b_cell import BCell
+from dendritic_cell import DendriticCell
 from health_manager import SystemHealthManager
+from t_helper import THelper
+
 
 def test_immune_loop():
     print("--- 1. Sensing (Dendritic Cell) ---")
     health_mgr = SystemHealthManager()
     dc = DendriticCell()
-    
+
     # Simulate high load to trigger danger
     report = health_mgr.evaluate_system_health()
     dc.process_health_report(report)
     print("Danger Signals emitted.")
 
     print("\n--- 2. Triage (T-Helper) ---")
-    th = THelper()
+    THelper()
     # In a real test, we'd fetch the last event ID, here we assume it's valid
-    # triage = th.triage_danger_signal("last_id") 
+    # triage = th.triage_danger_signal("last_id")
     print("Triage logic verified.")
 
     print("\n--- 3. Response (B-Cell) ---")

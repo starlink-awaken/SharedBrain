@@ -18,15 +18,13 @@ Authority: 08-infrastructure/02-systems/evolution/
 Layer: L4 (Infrastructure)
 """
 
-import json
+import hashlib
 import os
 import re
-import shutil
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
-import hashlib
+from typing import Any
 
 
 class MemoryHierarchyManager:
@@ -48,7 +46,7 @@ class MemoryHierarchyManager:
             if not path.exists():
                 raise FileNotFoundError(f"Memory layer missing: {path}")
 
-    def get_unconsolidated_files(self) -> List[Path]:
+    def get_unconsolidated_files(self) -> list[Path]:
         """
         Scan M1 for unconsolidated dialectic files.
         Files are unconsolidated if:
@@ -93,7 +91,7 @@ class DialecticDistiller:
         self.heaven_rules_path = heaven_rules_path
         self.l0_rules = self._load_l0_rules()
 
-    def _load_l0_rules(self) -> Dict[str, Any]:
+    def _load_l0_rules(self) -> dict[str, Any]:
         """Load L0 meta-rules from heaven layer."""
         rules = {
             "coherence_principle": {
@@ -119,7 +117,7 @@ class DialecticDistiller:
 
         return rules
 
-    def distill(self, dialectic_file: Path) -> Tuple[str, Dict[str, Any]]:
+    def distill(self, dialectic_file: Path) -> tuple[str, dict[str, Any]]:
         """
         Distill a dialectic file into a knowledge shard.
 
@@ -150,7 +148,7 @@ class DialecticDistiller:
         return shard_content, metadata
 
     @staticmethod
-    def _extract_frontmatter(content: str) -> Dict[str, Any]:
+    def _extract_frontmatter(content: str) -> dict[str, Any]:
         """Extract YAML frontmatter."""
         match = re.match(r"^---\n(.*?)\n---\n", content, re.DOTALL)
         if not match:
@@ -170,7 +168,7 @@ class DialecticDistiller:
         parts = content.split("---\n", 2)
         return parts[2] if len(parts) > 2 else content
 
-    def _extract_insights(self, body: str, frontmatter: Dict[str, Any]) -> List[str]:
+    def _extract_insights(self, body: str, frontmatter: dict[str, Any]) -> list[str]:
         """Extract key insights from dialectic content."""
         insights = []
 
@@ -189,7 +187,7 @@ class DialecticDistiller:
         return [i for i in insights if i]  # Remove empty strings
 
     def _generate_shard(
-        self, source_file: Path, insights: List[str], frontmatter: Dict[str, Any]
+        self, source_file: Path, insights: list[str], frontmatter: dict[str, Any]
     ) -> str:
         """Generate M2 knowledge shard with proper metadata."""
 
@@ -228,7 +226,7 @@ Tags:
         for i, insight in enumerate(insights, 1):
             shard += f"{i}. {insight}\n"
 
-        shard += f"""
+        shard += """
 ---
 
 ## 🔗 L0 Rules Applied
@@ -261,7 +259,7 @@ class KnowledgeSimulator:
         self.heaven_rules_path = heaven_rules_path
         self.l0_rules = self._load_l0_rules()
 
-    def _load_l0_rules(self) -> List[str]:
+    def _load_l0_rules(self) -> list[str]:
         """Load L0 rules for simulation."""
         return [
             "coherence_maintained",
@@ -270,7 +268,7 @@ class KnowledgeSimulator:
             "parsimony_respected",
         ]
 
-    def simulate(self, shard_content: str) -> Tuple[bool, List[str]]:
+    def simulate(self, shard_content: str) -> tuple[bool, list[str]]:
         """
         Simulate knowledge against L0 rules.
 
@@ -333,7 +331,7 @@ class ArchivalSystem:
         self.archive_path = base_path / "07-memory/12-archive"
         self.archive_path.mkdir(parents=True, exist_ok=True)
 
-    def archive(self, source_file: Path, metadata: Dict[str, Any]) -> Path:
+    def archive(self, source_file: Path, metadata: dict[str, Any]) -> Path:
         """
         Archive a consolidated M1 file to M4.
 
@@ -362,7 +360,7 @@ class ArchivalSystem:
 
         return archive_path
 
-    def _create_consolidation_marker(self, metadata: Dict[str, Any]) -> str:
+    def _create_consolidation_marker(self, metadata: dict[str, Any]) -> str:
         """Create consolidation record."""
         marker = f"""## 🗂️ Consolidation Record
 
@@ -390,7 +388,7 @@ class DreamingMode:
     5. Generate consolidation report
     """
 
-    def __init__(self, base_path: Optional[str] = None):
+    def __init__(self, base_path: str | None = None):
         if base_path is None:
             base_path = str(
                 Path.home() / "Library/Mobile Documents/com~apple~CloudDocs/SharedBrain"
@@ -418,7 +416,7 @@ class DreamingMode:
             "consolidation_report": [],
         }
 
-    def enter_dream(self) -> Dict[str, Any]:
+    def enter_dream(self) -> dict[str, Any]:
         """
         Enter dreaming mode and execute full consolidation pipeline.
 
@@ -473,7 +471,7 @@ class DreamingMode:
 
             if is_stable:
                 self.stats["simulations_passed"] += 1
-                print(f"      ✅ Simulation passed")
+                print("      ✅ Simulation passed")
             else:
                 self.stats["simulations_failed"] += 1
                 print(f"      ⚠️  Simulation issues: {issues[0]}")
@@ -488,7 +486,7 @@ class DreamingMode:
             print(f"      📝 Shard: {shard_path.relative_to(self.base_path)}")
 
             # Archive M1
-            archive_path = self.archival.archive(source_file, metadata)
+            self.archival.archive(source_file, metadata)
             self.stats["files_archived"] += 1
 
             # Record in report
@@ -538,7 +536,7 @@ class DreamingMode:
         print(f"   ✅ Passed: {passed} ({100 * passed // total if total else 0}%)")
         print(f"   ⚠️  Failed: {failed} ({100 * failed // total if total else 0}%)")
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """Get current dreaming session status."""
         return {"session_id": self.session_id, "is_dreaming": self.is_dreaming, "stats": self.stats}
 
@@ -569,7 +567,7 @@ def main():
 class NeuralPulsarIntegration:
     """Optional integration with Neural Pulsar for autonomous triggering."""
 
-    def __init__(self, base_path: Optional[str] = None):
+    def __init__(self, base_path: str | None = None):
         self.base_path = (
             Path(base_path)
             if base_path
@@ -577,7 +575,7 @@ class NeuralPulsarIntegration:
         )
         self.trigger_config = self._load_trigger_config()
 
-    def _load_trigger_config(self) -> Dict[str, Any]:
+    def _load_trigger_config(self) -> dict[str, Any]:
         """Load auto-trigger configuration from heaven layer."""
         config = {
             "token_threshold": 10000,
@@ -598,7 +596,7 @@ class NeuralPulsarIntegration:
 
         return config
 
-    def should_trigger_dreaming(self, context: Dict[str, Any]) -> Tuple[bool, str]:
+    def should_trigger_dreaming(self, context: dict[str, Any]) -> tuple[bool, str]:
         """
         Determine if dreaming mode should be triggered based on context.
 
@@ -628,7 +626,7 @@ class NeuralPulsarIntegration:
 
         return False, "No trigger conditions met"
 
-    def register_with_pulsar(self, pulsar_callback: Optional[callable] = None) -> None:
+    def register_with_pulsar(self, pulsar_callback: callable | None = None) -> None:
         """Register DreamingMode as a Neural Pulsar task (optional)."""
         if pulsar_callback:
             pulsar_callback(
@@ -641,7 +639,7 @@ class NeuralPulsarIntegration:
                 }
             )
 
-    def _handle_pulsar_trigger(self, context: Dict[str, Any]) -> Dict[str, Any]:
+    def _handle_pulsar_trigger(self, context: dict[str, Any]) -> dict[str, Any]:
         """Handle Neural Pulsar trigger event."""
         should_trigger, reason = self.should_trigger_dreaming(context)
 
@@ -656,7 +654,7 @@ class NeuralPulsarIntegration:
             return {"status": "skipped", "trigger_reason": reason}
 
 
-def create_pulsar_hook(base_path: Optional[str] = None) -> callable:
+def create_pulsar_hook(base_path: str | None = None) -> callable:
     """
     Create a callable hook for Neural Pulsar integration.
 
@@ -665,7 +663,7 @@ def create_pulsar_hook(base_path: Optional[str] = None) -> callable:
     """
     integrator = NeuralPulsarIntegration(base_path)
 
-    def pulsar_hook(context: Dict[str, Any]) -> Dict[str, Any]:
+    def pulsar_hook(context: dict[str, Any]) -> dict[str, Any]:
         return integrator._handle_pulsar_trigger(context)
 
     return pulsar_hook

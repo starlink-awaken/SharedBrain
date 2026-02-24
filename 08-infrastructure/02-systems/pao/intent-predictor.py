@@ -1,12 +1,9 @@
-import sqlite3
 import json
 import logging
 import re
-import math
-from typing import List, Dict, Any, Optional, Tuple, Set
+import sqlite3
+from collections import Counter, defaultdict
 from dataclasses import dataclass
-from collections import defaultdict, Counter
-
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +26,7 @@ class Prediction:
 
     command: str
     confidence: float
-    trajectory: List[str]  # Multi-step look-ahead
+    trajectory: list[str]  # Multi-step look-ahead
     source: str  # "trajectory", "global_freq", "fallback", "semantic"
     is_cold_start: bool
     depth: int  # How many steps ahead
@@ -49,11 +46,11 @@ class IntentPredictor:
 
     def __init__(self, db_path: str = "07-memory/02-state/event_log.db"):
         self.db_path = db_path
-        self._trajectory_cache: Dict[
-            str, Dict[str, Tuple[float, int]]
+        self._trajectory_cache: dict[
+            str, dict[str, tuple[float, int]]
         ] = {}  # {cmd: {next: (conf, count)}}
-        self._global_stats: Dict[str, int] = {}  # {cmd: frequency}
-        self._intent_clusters: Dict[str, set] = {}  # {cluster_name: {cmd1, cmd2, ...}}
+        self._global_stats: dict[str, int] = {}  # {cmd: frequency}
+        self._intent_clusters: dict[str, set] = {}  # {cluster_name: {cmd1, cmd2, ...}}
         self._min_similarity_threshold = 0.6
         self._trajectory_depth = 2  # Default to 2-step prediction
 
@@ -102,7 +99,7 @@ class IntentPredictor:
             return self._fallback_to_global_frequency(last_cmd)
 
     def _predict_trajectory(
-        self, start_cmd: str, transitions: Dict[str, List[Tuple[str, float]]], depth: int = 2
+        self, start_cmd: str, transitions: dict[str, list[tuple[str, float]]], depth: int = 2
     ) -> Prediction:
         """
         Multi-step look-ahead using Markov chain with confidence scores.
@@ -125,7 +122,7 @@ class IntentPredictor:
         current = start_cmd
         total_confidence = 1.0
 
-        for step in range(depth):
+        for _step in range(depth):
             if current not in transitions or not transitions[current]:
                 break
 
@@ -147,8 +144,8 @@ class IntentPredictor:
         )
 
     def _build_semantic_transitions(
-        self, commands: List[str]
-    ) -> Dict[str, List[Tuple[str, float]]]:
+        self, commands: list[str]
+    ) -> dict[str, list[tuple[str, float]]]:
         """
         Build transition graph with semantic similarity scoring.
         Mimics Synapse's hybrid retrieval pattern (keyword overlap + BM25).
@@ -156,7 +153,7 @@ class IntentPredictor:
         Returns:
             {current_cmd: [(next_cmd, confidence), ...]} sorted by confidence
         """
-        transitions: Dict[str, List[Tuple[str, int]]] = defaultdict(lambda: defaultdict(int))
+        transitions: dict[str, list[tuple[str, int]]] = defaultdict(lambda: defaultdict(int))
 
         # Collect raw transitions
         for i in range(len(commands) - 1):
@@ -165,7 +162,7 @@ class IntentPredictor:
             transitions[current][next_cmd] += 1
 
         # Score with semantic similarity + frequency
-        scored_transitions: Dict[str, List[Tuple[str, float]]] = {}
+        scored_transitions: dict[str, list[tuple[str, float]]] = {}
 
         for current, nexts in transitions.items():
             total_count = sum(nexts.values())
@@ -189,7 +186,7 @@ class IntentPredictor:
 
         return scored_transitions
 
-    def _build_intent_clusters(self, commands: List[str]) -> None:
+    def _build_intent_clusters(self, commands: list[str]) -> None:
         """
         Cluster semantically similar commands into Intent Classes.
         Threshold: 0.6 similarity (from Synapse Protocol).
@@ -259,7 +256,7 @@ class IntentPredictor:
             return "OTHER"
 
     def _handle_cold_start(
-        self, is_empty: bool = False, is_sparse: bool = False, commands: List[str] = None
+        self, is_empty: bool = False, is_sparse: bool = False, commands: list[str] = None
     ) -> Prediction:
         """
         Handle cold-start scenarios gracefully.
@@ -310,7 +307,7 @@ class IntentPredictor:
             depth=0,
         )
 
-    def _get_recent_commands(self, limit: int) -> List[str]:
+    def _get_recent_commands(self, limit: int) -> list[str]:
         """Fetch recent command sequence from event log."""
         try:
             conn = sqlite3.connect(self.db_path)

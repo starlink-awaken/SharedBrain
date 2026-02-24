@@ -1,9 +1,9 @@
-import sqlite3
+import ast
 import hashlib
 import json
-import ast
 import os
-from typing import Dict, List, Any, Optional
+import sqlite3
+from typing import Any
 
 
 class SignatureManager:
@@ -33,7 +33,7 @@ class SignatureManager:
             """)
             conn.commit()
 
-    def extract_signature(self, source_code: str) -> Dict[str, Any]:
+    def extract_signature(self, source_code: str) -> dict[str, Any]:
         """Extracts a logic signature from source code using AST."""
         tree = ast.parse(source_code)
         side_effects = []
@@ -63,7 +63,7 @@ class SignatureManager:
             "semantic_intent": "mutation_op" if side_effects else "pure_logic",
         }
 
-    def register_signature(self, signature: Dict[str, Any], status: str = "pending"):
+    def register_signature(self, signature: dict[str, Any], status: str = "pending"):
         """Registers a new signature in the database."""
         sig_id = f"sig_{signature['source_hash'][:8]}"
         with sqlite3.connect(self.db_path) as conn:

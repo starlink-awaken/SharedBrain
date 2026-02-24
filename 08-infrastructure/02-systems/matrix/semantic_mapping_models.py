@@ -9,8 +9,8 @@ and implementation nodes in the codebase.
 """
 
 from dataclasses import dataclass, field
-from typing import List, Optional, Dict, Any
 from enum import Enum
+from typing import Any
 
 
 class BindingType(Enum):
@@ -57,7 +57,7 @@ class MetaPattern:
     created_at: str = ""
     """ISO 8601 timestamp."""
 
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     """Additional metadata."""
 
 
@@ -83,7 +83,7 @@ class ImplementationNode:
     node_type: str = "class"
     """Type of node: 'class', 'method', 'function', 'module', 'attribute'."""
 
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     """Additional metadata."""
 
 
@@ -111,7 +111,7 @@ class SemanticBinding:
     verification_method: VerificationMethod
     """How to verify this binding."""
 
-    evidence: List[str] = field(default_factory=list)
+    evidence: list[str] = field(default_factory=list)
     """List of evidence strings (code snippets, line numbers, etc.)."""
 
     description: str = ""
@@ -120,7 +120,7 @@ class SemanticBinding:
     created_at: str = ""
     """ISO 8601 timestamp."""
 
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     """Additional metadata."""
 
 
@@ -143,7 +143,7 @@ class BindingEvidence:
     description: str = ""
     """Human-readable description."""
 
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     """Additional metadata."""
 
 
@@ -167,16 +167,16 @@ class PatternState:
     average_confidence: float
     """Average confidence of all bindings."""
 
-    verification_results: Dict[str, bool] = field(default_factory=dict)
+    verification_results: dict[str, bool] = field(default_factory=dict)
     """Verification method → success/failure."""
 
     last_verified_at: str = ""
     """ISO 8601 timestamp of last verification."""
 
-    issues: List[str] = field(default_factory=list)
+    issues: list[str] = field(default_factory=list)
     """List of discovered inconsistencies/fractures."""
 
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     """Additional metadata."""
 
 
@@ -193,7 +193,7 @@ class SemanticMappingConfig:
     confidence_threshold: float = 0.5
     """Minimum confidence for bindings to be considered valid."""
 
-    verification_methods: List[str] = field(
+    verification_methods: list[str] = field(
         default_factory=lambda: ["code_analysis", "runtime_state", "consistency_check"]
     )
     """List of verification methods to use."""
@@ -201,5 +201,5 @@ class SemanticMappingConfig:
     auto_discover_bindings: bool = False
     """Whether to auto-discover bindings from docstring annotations."""
 
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     """Additional configuration."""

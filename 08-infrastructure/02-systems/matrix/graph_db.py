@@ -1,9 +1,8 @@
-import sqlite3
 import json
 import os
-from datetime import datetime
-from typing import List, Dict, Optional, Any
+import sqlite3
 import uuid
+
 
 class MatrixGraphDB:
     def __init__(self, db_path: str = None):
@@ -13,7 +12,7 @@ class MatrixGraphDB:
             self.db_path = os.path.join(base_dir, "db/matrix_graph.db")
         else:
             self.db_path = db_path
-        
+
         # Ensure directory exists
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
@@ -22,7 +21,7 @@ class MatrixGraphDB:
         """Initialize the SQLite database with nodes and edges tables."""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
-            
+
             # Nodes table
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS nodes (
@@ -35,7 +34,7 @@ class MatrixGraphDB:
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             """)
-            
+
             # Edges table
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS edges (
@@ -48,16 +47,16 @@ class MatrixGraphDB:
                     FOREIGN KEY (target_id) REFERENCES nodes(id)
                 )
             """)
-            
+
             # Indexing for performance
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_nodes_type ON nodes(type)")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_edges_source ON edges(source_id)")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_edges_target ON edges(target_id)")
-            
+
             conn.commit()
 
-    def add_node(self, node_type: str, content: str, embedding_id: Optional[str] = None, 
-                 utility_q: float = 0.5, metadata: Optional[Dict] = None) -> str:
+    def add_node(self, node_type: str, content: str, embedding_id: str | None = None,
+                 utility_q: float = 0.5, metadata: dict | None = None) -> str:
         node_id = str(uuid.uuid4())
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
@@ -77,7 +76,7 @@ class MatrixGraphDB:
             )
             conn.commit()
 
-    def get_node(self, node_id: str) -> Optional[Dict]:
+    def get_node(self, node_id: str) -> dict | None:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
@@ -89,13 +88,13 @@ class MatrixGraphDB:
                 return res
         return None
 
-    def get_neighbors(self, node_id: str) -> List[Dict]:
+    def get_neighbors(self, node_id: str) -> list[dict]:
         """Get all adjacent nodes and their edge properties."""
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
             cursor.execute("""
-                SELECT n.*, e.predicate, e.weight 
+                SELECT n.*, e.predicate, e.weight
                 FROM nodes n
                 JOIN edges e ON n.id = e.target_id
                 WHERE e.source_id = ?

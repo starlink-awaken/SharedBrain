@@ -1,7 +1,8 @@
-import uuid
 import time
+import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Dict, Any, Callable, List
+from typing import Any
 
 
 @dataclass
@@ -10,7 +11,7 @@ class HiveEvent:
     sender: str
     receiver: str
     intent: str
-    payload: Dict[str, Any]
+    payload: dict[str, Any]
     context_hash: str = ""
     timestamp: float = field(default_factory=time.time)
 
@@ -25,7 +26,7 @@ class EventBus:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(EventBus, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance.subscribers = {}
             cls._instance.dlq = []
         return cls._instance
@@ -35,7 +36,7 @@ class EventBus:
             self.subscribers[receiver] = []
         self.subscribers[receiver].append(callback)
 
-    def publish(self, event_dict: Dict[str, Any]):
+    def publish(self, event_dict: dict[str, Any]):
         if "trace_id" not in event_dict:
             event_dict["trace_id"] = str(uuid.uuid4())
 

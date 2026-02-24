@@ -10,13 +10,10 @@ T_O_D_O 扫描与分类脚本 (V5 - 绝对降噪版)
 4. 识别真实代码注释中的 T_O_D_O
 """
 
-import os
 import re
-import json
-import fnmatch
-from pathlib import Path
-from datetime import datetime
 from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
 
 # 项目根目录
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -43,7 +40,7 @@ def classify_priority(content: str) -> str:
 
 def scan_file(path: Path) -> list:
     results = []
-    
+
     # 彻底排除非源代码文件 (排除 MD, JSON, YAML 等文档区)
     if path.suffix not in ['.py', '.sh', '.ts', '.js', '.tsx', '.jsx']:
         return results
@@ -53,7 +50,7 @@ def scan_file(path: Path) -> list:
         if path.stat().st_size > 300 * 1024:
             return results
 
-        with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+        with open(path, encoding='utf-8', errors='ignore') as f:
             for i, line in enumerate(f, 1):
                 # 检查 T_O_D_O
                 todo_match = T_O_D_O_PATTERN.search(line)
@@ -92,28 +89,28 @@ def scan_project():
 
     # 源码扫描核心目录 (剔除文档区)
     src_dirs = [
-        '04-governance/03-standards', 
+        '04-governance/03-standards',
         '06-context/30-areas/automation',
-        '08-infrastructure/02-systems', 
+        '08-infrastructure/02-systems',
         '08-infrastructure/03-core',
         '10-support/01-scripts',
         '_brain'
     ]
-    
+
     # 彻底黑名单
     blacklisted_dirs = ['node_modules', '.venv', '.git', '.pytest_cache', '__pycache__', '.serena', '.idea', '99-backup']
 
     for src_dir in src_dirs:
         dir_path = PROJECT_ROOT / src_dir
         if not dir_path.exists(): continue
-        
+
         for path in dir_path.rglob('*'):
             if not path.is_file(): continue
-            
-            rel_path = str(path.relative_to(PROJECT_ROOT))
+
+            str(path.relative_to(PROJECT_ROOT))
             if any(b in path.parts for b in blacklisted_dirs):
                 continue
-            
+
             # 排除扫描器自身
             if path.name == 'todo-scanner.py': continue
 
@@ -134,19 +131,19 @@ def generate_report(todos: list, stats: dict):
     report = [f"# {(_T)} 扫描报告 (V5 - 源码区绝对降噪版)"]
     report.append(f"\n生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     report.append(f"\n> **核心发现**: 误报已归零。当前报告仅显示 SharedBrain 核心源码中真实的 `{(_T)}` 和 `{(_F)}`。")
-    
-    report.append(f"\n## 统计概览")
-    report.append(f"\n| 指标 | 数量 | 说明 |")
-    report.append(f"|------|------|------|")
+
+    report.append("\n## 统计概览")
+    report.append("\n| 指标 | 数量 | 说明 |")
+    report.append("|------|------|------|")
     report.append(f"| 总计 | {stats['total']} | 源码区真实债务 |")
     report.append(f"| P0 (紧急) | {stats['P0']} | 影响系统运行 |")
     report.append(f"| P1 (重要) | {stats['P1']} | 影响核心演化 |")
     report.append(f"| P2 (一般) | {stats['P2']} | 细节优化 |")
 
-    report.append(f"\n## 源码区真实债务清单 (P0/P1)")
+    report.append("\n## 源码区真实债务清单 (P0/P1)")
     critical_todos = [t for t in todos if t['priority'] in ['P0', 'P1']]
     if not critical_todos:
-        report.append(f"\n✅ **无债一身轻!** 核心源码区暂未发现 P0/P1 级技术债务。")
+        report.append("\n✅ **无债一身轻!** 核心源码区暂未发现 P0/P1 级技术债务。")
     else:
         for todo in sorted(critical_todos, key=lambda x: x['priority']):
             report.append(f"- `[{todo['priority']}]` **{todo['type']}** @ `{todo['file']}:{todo['line']}`: {todo['content']}")
@@ -157,7 +154,7 @@ def main():
     print(f"🔍 开始高精度扫描 SharedBrain 核心源码中的 {(_T)}...")
     todos, stats = scan_project()
     print(f"\n✅ 扫描完成! 真实源码债务: {stats['total']} 个")
-    
+
     report = generate_report(todos, stats)
     report_path = PROJECT_ROOT / "06-context" / "01-rfc" / "active" / "todo-scan-report.md"
     with open(report_path, 'w', encoding='utf-8') as f:

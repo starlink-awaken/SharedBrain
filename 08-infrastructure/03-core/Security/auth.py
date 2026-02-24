@@ -10,17 +10,16 @@ Task: M5-3 (Phase 1 Week 1)
 Date: 2026-02-13
 """
 
-import os
-import time
-import json
-import hashlib
 import base64
+import hashlib
+import json
+import os
 import secrets
-from typing import Optional, Dict, List, Any, Set
+import time
 from dataclasses import dataclass, field
 from enum import Enum
 from functools import wraps
-from urllib.parse import urlparse
+from typing import Any
 
 
 class AuthError(Exception):
@@ -64,10 +63,10 @@ class Capability(Enum):
 @dataclass
 class TokenScope:
     """Defines what a token can do"""
-    capabilities: Set[Capability]
-    resources: Set[str]  # e.g., "memory:read", "inference:execute"
-    max_requests: Optional[int] = None  # None = unlimited
-    expires_at: Optional[float] = None  # Unix timestamp
+    capabilities: set[Capability]
+    resources: set[str]  # e.g., "memory:read", "inference:execute"
+    max_requests: int | None = None  # None = unlimited
+    expires_at: float | None = None  # Unix timestamp
 
     def is_valid(self) -> bool:
         """Check if scope is still valid"""
@@ -98,9 +97,9 @@ class Token:
     secret: str
     scope: TokenScope
     created_at: float
-    last_used: Optional[float] = None
+    last_used: float | None = None
     request_count: int = 0
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     def is_expired(self) -> bool:
         """Check if token is expired"""
@@ -138,7 +137,7 @@ class Macaroon:
         token_id: str,
         secret: str,
         scope: TokenScope,
-        caveats: Optional[List[Dict]] = None
+        caveats: list[dict] | None = None
     ):
         self.token_id = token_id
         self.secret = secret
@@ -193,7 +192,7 @@ class Macaroon:
         except Exception as e:
             raise TokenInvalidError(f"Failed to deserialize token: {e}")
 
-    def add_caveat(self, caveat: Dict) -> "Macaroon":
+    def add_caveat(self, caveat: dict) -> "Macaroon":
         """
         Add a caveat (restriction) to the token.
 
@@ -268,7 +267,7 @@ class Macaroon:
 
         return True
 
-    def _check_caveat(self, caveat: Dict) -> bool:
+    def _check_caveat(self, caveat: dict) -> bool:
         """Check if caveat condition is satisfied"""
         condition = caveat.get("condition", "")
 
@@ -297,8 +296,8 @@ class TokenStore:
     In production, replace with secure storage (Keychain, encrypted file, etc.)
     """
 
-    def __init__(self, storage_path: Optional[str] = None):
-        self.tokens: Dict[str, Token] = {}
+    def __init__(self, storage_path: str | None = None):
+        self.tokens: dict[str, Token] = {}
         self.storage_path = storage_path
         if storage_path and os.path.exists(storage_path):
             self._load()
@@ -306,7 +305,7 @@ class TokenStore:
     def _load(self):
         """Load tokens from disk"""
         try:
-            with open(self.storage_path, "r") as f:
+            with open(self.storage_path) as f:
                 data = json.load(f)
                 for token_id, token_data in data.items():
                     scope = TokenScope(
@@ -350,11 +349,11 @@ class TokenStore:
 
     def create_token(
         self,
-        capabilities: List[Capability],
-        resources: List[str],
-        max_requests: Optional[int] = None,
-        expires_in: Optional[int] = None,  # seconds
-        metadata: Optional[Dict] = None
+        capabilities: list[Capability],
+        resources: list[str],
+        max_requests: int | None = None,
+        expires_in: int | None = None,  # seconds
+        metadata: dict | None = None
     ) -> tuple[str, str]:
         """
         Create a new token.
@@ -398,7 +397,7 @@ class TokenStore:
         macaroon = Macaroon(token_id, secret, scope)
         return token_id, macaroon.serialize()
 
-    def get_token(self, token_id: str) -> Optional[Token]:
+    def get_token(self, token_id: str) -> Token | None:
         """Get token by ID"""
         return self.tokens.get(token_id)
 
@@ -449,7 +448,7 @@ class TokenStore:
             return True
         return False
 
-    def list_tokens(self) -> List[Dict]:
+    def list_tokens(self) -> list[dict]:
         """List all tokens (without secrets)"""
         return [
             {
@@ -487,15 +486,15 @@ class TokenAuthenticator:
     def __init__(
         self,
         server_secret: str,
-        storage_path: Optional[str] = None
+        storage_path: str | None = None
     ):
         self.server_secret = server_secret
         self.store = TokenStore(storage_path)
 
     def create_token(
         self,
-        capabilities: List[Capability],
-        resources: List[str],
+        capabilities: list[Capability],
+        resources: list[str],
         **kwargs
     ) -> str:
         """
@@ -566,10 +565,10 @@ class TokenAuthenticator:
 
 
 # Default instance (in production, initialize with secure secret)
-_default_auth: Optional[TokenAuthenticator] = None
+_default_auth: TokenAuthenticator | None = None
 
 
-def get_authenticator(secret: Optional[str] = None) -> TokenAuthenticator:
+def get_authenticator(secret: str | None = None) -> TokenAuthenticator:
     """Get or create default authenticator"""
     global _default_auth
     if _default_auth is None:
@@ -584,8 +583,8 @@ def get_authenticator(secret: Optional[str] = None) -> TokenAuthenticator:
 # Convenience functions
 
 def create_token(
-    capabilities: List[str],
-    resources: List[str],
+    capabilities: list[str],
+    resources: list[str],
     **kwargs
 ) -> str:
     """Create a capability token"""

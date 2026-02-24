@@ -1,7 +1,7 @@
 import os
 import re
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+
 
 class IslandConnector:
     """
@@ -10,20 +10,20 @@ class IslandConnector:
     def __init__(self, root_dir: str = "/Volumes/Model/Workspace/SharedBrain"):
         self.root_dir = Path(root_dir)
         self.ignored_dirs = {
-            ".git", ".venv", "venv", "node_modules", "__pycache__", ".brain", ".smart-env", 
+            ".git", ".venv", "venv", "node_modules", "__pycache__", ".brain", ".smart-env",
             ".claude", ".serena", ".idea", ".vscode", ".pytest_cache", ".ruff_cache",
             "09-output", "99-backup", "Archive", "backups"
         }
 
     def run(self):
         print(f"🏝️  Scanning for orphaned documents in {self.root_dir}...")
-        
+
         all_md_files = self._get_all_md_files()
         print(f"   Found {len(all_md_files)} markdown files.")
-        
+
         # Build incoming links map
         in_links = {f: set() for f in all_md_files}
-        
+
         for f in all_md_files:
             links = self._extract_links(f)
             for link in links:
@@ -39,7 +39,7 @@ class IslandConnector:
 
         print("✨ Island connection complete.")
 
-    def _get_all_md_files(self) -> List[Path]:
+    def _get_all_md_files(self) -> list[Path]:
         md_files = []
         for root, dirs, files in os.walk(self.root_dir):
             dirs[:] = [d for d in dirs if d not in self.ignored_dirs]
@@ -49,7 +49,7 @@ class IslandConnector:
                     md_files.append((root_path / f).resolve())
         return md_files
 
-    def _extract_links(self, file_path: Path) -> Set[Path]:
+    def _extract_links(self, file_path: Path) -> set[Path]:
         links = set()
         try:
             content = file_path.read_text(encoding="utf-8")
@@ -59,7 +59,7 @@ class IslandConnector:
                 # Remove anchors and queries
                 clean_path = m.split("#")[0].split("?")[0]
                 if not clean_path: continue
-                
+
                 # Resolve relative path
                 try:
                     resolved = (file_path.parent / clean_path).resolve()
@@ -74,7 +74,7 @@ class IslandConnector:
         """Attempts to add a link to the orphan in its parent's INDEX.md."""
         parent_dir = orphan_path.parent
         index_file = parent_dir / "INDEX.md"
-        
+
         if not index_file.exists():
             # Try grandparent
             index_file = parent_dir.parent / "INDEX.md"
@@ -84,13 +84,13 @@ class IslandConnector:
         try:
             content = index_file.read_text(encoding="utf-8")
             rel_to_index = orphan_path.relative_to(index_file.parent)
-            
+
             # Check if already linked
             if str(rel_to_index) in content:
                 return
 
             print(f"🔗 Linking {orphan_path.name} in {index_file.relative_to(self.root_dir)}")
-            
+
             # Find STRUCTURE section or just append
             if "## STRUCTURE" in content:
                 parts = content.split("## STRUCTURE", 1)

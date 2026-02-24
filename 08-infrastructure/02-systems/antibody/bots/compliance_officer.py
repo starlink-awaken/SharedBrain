@@ -1,4 +1,7 @@
-import os, sys, re, yaml, json, datetime
+import datetime
+import os
+import re
+import sys
 from pathlib import Path
 
 # Path resolution
@@ -14,8 +17,8 @@ sys.path.append(str(ROOT_DIR))
 sys.path.append(os.path.join(str(ROOT_DIR), "08-infrastructure/02-systems/matrix"))
 
 try:
-    from law_parser import LawParser
     from judge import Judge
+    from law_parser import LawParser
 except ImportError:
     LawParser = Judge = None
 
@@ -86,7 +89,7 @@ class ComplianceOfficer:
         target_rule_ids = set(self.dispatch_table.keys())
         target_rules = [r for r in self.rules if r["id"] in target_rule_ids]
 
-        for root, dirs, files in os.walk(self.root_dir):
+        for root, _dirs, files in os.walk(self.root_dir):
             if any(
                 p in root
                 for p in [".git", "node_modules", "09-output", "__pycache__", "99-backup", ".agent"]

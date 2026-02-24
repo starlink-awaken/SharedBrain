@@ -1,4 +1,3 @@
-import os
 import sys
 from pathlib import Path
 
@@ -25,14 +24,14 @@ def scan_and_baseline():
     count = 0
     for script_path in scripts:
         try:
-            with open(script_path, "r") as f:
+            with open(script_path) as f:
                 content = f.read()
 
             # Extract signature via AST
             sig = mgr.extract_signature(content)
 
             # Register as 'approved' (Baseline)
-            sig_id = mgr.register_signature(sig, status="approved")
+            mgr.register_signature(sig, status="approved")
 
             count += 1
             if count % 10 == 0:

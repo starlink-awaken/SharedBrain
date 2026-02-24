@@ -4,10 +4,8 @@ Location: 08-infrastructure/02-systems/argus/reporter.py
 Description: Generates Daily Briefings from analyzed data.
 """
 
-import os
 import datetime
 from pathlib import Path
-from typing import List, Dict
 
 
 class Reporter:
@@ -20,7 +18,7 @@ class Reporter:
         if not self.output_dir.exists():
             self.output_dir.mkdir(parents=True, exist_ok=True)
 
-    def report(self, items: List[Dict]):
+    def report(self, items: list[dict]):
         """Generate and save the briefing."""
         if not items:
             print("[Reporter] No items to report.")
@@ -37,7 +35,7 @@ class Reporter:
 
         print(f"[Reporter] Briefing saved to: {filepath}")
 
-    def _generate_markdown(self, items: List[Dict], date_str: str) -> str:
+    def _generate_markdown(self, items: list[dict], date_str: str) -> str:
         md = f"""---
 Type: Feedback
 Status: FINAL

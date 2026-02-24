@@ -17,7 +17,7 @@ replacements = [
 
 for filepath in files_to_fix:
     if os.path.exists(filepath):
-        with open(filepath, 'r') as f:
+        with open(filepath) as f:
             content = f.read()
         for old, new in replacements:
             content = content.replace(old, new)

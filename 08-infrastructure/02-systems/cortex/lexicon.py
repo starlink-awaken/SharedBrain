@@ -6,9 +6,8 @@ Description: Parses 00-origin to build an in-memory graph of Concepts and Relati
 
 import os
 import re
-from pathlib import Path
 from dataclasses import dataclass, field
-from typing import Dict, List, Set
+from pathlib import Path
 
 
 @dataclass
@@ -16,13 +15,13 @@ class Concept:
     id: str
     layer: str
     path: str
-    relations: Set[str] = field(default_factory=set)
+    relations: set[str] = field(default_factory=set)
 
 
 class ConceptLexicon:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.concepts: Dict[str, Concept] = {}
+        self.concepts: dict[str, Concept] = {}
         self.origin_path = self.root_dir / "00-origin"
 
     def build(self):
@@ -96,7 +95,7 @@ class ConceptLexicon:
     def get_concept(self, concept_id: str) -> Concept:
         return self.concepts.get(concept_id)
 
-    def list_concepts(self) -> List[str]:
+    def list_concepts(self) -> list[str]:
         return list(self.concepts.keys())
 
 

@@ -14,9 +14,8 @@ Agent 协议:
     每个 agent 需实现 async def execute(self, task: Dict[str, Any]) -> Dict[str, Any]
 """
 
-import asyncio
 from enum import Enum
-from typing import Any, Dict, List
+from typing import Any
 
 
 class CollaborationMode(str, Enum):
@@ -72,14 +71,14 @@ class AgentCoordinator:
             timeout: 单个 Agent 执行的默认超时时间（秒），默认 60s
         """
         self.timeout = timeout
-        self.execution_history: List[Dict[str, Any]] = []
+        self.execution_history: list[dict[str, Any]] = []
 
     async def coordinate(
         self,
-        task: Dict[str, Any],
+        task: dict[str, Any],
         mode: CollaborationMode,
-        agents: List[Any],
-    ) -> Dict[str, Any]:
+        agents: list[Any],
+    ) -> dict[str, Any]:
         """根据指定模式协调多个 Agent 完成任务
 
         这是调度器的核心入口方法，根据 mode 路由到对应的 _run_* 方法。
@@ -125,7 +124,7 @@ class AgentCoordinator:
 
 
 
-    async def _run_sequential(self, task: Dict[str, Any], agents: List[Any]) -> Dict[str, Any]:
+    async def _run_sequential(self, task: dict[str, Any], agents: list[Any]) -> dict[str, Any]:
         """顺序交接模式
 
         Agent 依次执行，前一个 Agent 的输出作为下一个的输入。
@@ -140,7 +139,7 @@ class AgentCoordinator:
         """
         raise NotImplementedError("Sequential mode will be implemented in Task 2")
 
-    async def _run_parallel(self, task: Dict[str, Any], agents: List[Any]) -> Dict[str, Any]:
+    async def _run_parallel(self, task: dict[str, Any], agents: list[Any]) -> dict[str, Any]:
         """并行处理模式
 
         所有 Agent 同时执行同一任务，结果通过策略聚合。
@@ -154,7 +153,7 @@ class AgentCoordinator:
         """
         raise NotImplementedError("Parallel mode will be implemented in Task 2")
 
-    async def _run_hierarchical(self, task: Dict[str, Any], agents: List[Any]) -> Dict[str, Any]:
+    async def _run_hierarchical(self, task: dict[str, Any], agents: list[Any]) -> dict[str, Any]:
         """层级管理模式
 
         第一个 Agent 作为 Manager 分解任务，其余作为 Worker 执行子任务，
@@ -169,7 +168,7 @@ class AgentCoordinator:
         """
         raise NotImplementedError("Hierarchical mode will be implemented in Task 2")
 
-    async def _run_debate(self, task: Dict[str, Any], agents: List[Any]) -> Dict[str, Any]:
+    async def _run_debate(self, task: dict[str, Any], agents: list[Any]) -> dict[str, Any]:
         """辩论共识模式
 
         多轮讨论：每轮所有 Agent 给出观点，检查共识，
@@ -184,7 +183,7 @@ class AgentCoordinator:
         """
         raise NotImplementedError("Debate mode will be implemented in Task 2")
 
-    async def _run_expert_team(self, task: Dict[str, Any], agents: List[Any]) -> Dict[str, Any]:
+    async def _run_expert_team(self, task: dict[str, Any], agents: list[Any]) -> dict[str, Any]:
         """专家团队模式
 
         识别任务涉及的领域，匹配相应领域专家，
@@ -199,7 +198,7 @@ class AgentCoordinator:
         """
         raise NotImplementedError("Expert team mode will be implemented in Task 2")
 
-    async def _run_review(self, task: Dict[str, Any], agents: List[Any]) -> Dict[str, Any]:
+    async def _run_review(self, task: dict[str, Any], agents: list[Any]) -> dict[str, Any]:
         """批评审查模式
 
         Generator (agents[0]) 生成初稿 → Reviewer (agents[1:]) 逐一审查 →
