@@ -4,7 +4,7 @@ Status: ACTIVE
 Version: 1.4
 Owner: '@Prime'
 Created: 2026-02-19
-Updated: 2026-02-23
+Updated: 2026-02-25
 Layer: L3
 ---
 
@@ -54,10 +54,11 @@ System-wide critical task tracking.
 - [x] **Track 9 (Aesthetics)**: Implement **Prompt Residual Extraction** (LoRA style) and **Gravitational Coherence Visuals**. (Realized by @Worker-GeminiCLI via EmotionalMetabolism & DNA Incubation)
 
 ## 🏗️ Epoch Beta Phase 3: Hardening & Life-Cycle
+- [x] **Security Hardening V5.1**: Fix 5 critical vulnerabilities (ZK-PoA, Event Bus Auth, L0 Auditor, HiveMemory Concurrency, Docker Security). (Completed 2026-02-25 by @Marker)
 - [ ] **Unified Persistence**: Implement `HiveMemory` interface to bridge SQLite, Git, and Vector backends. (RFC-010)
 - [ ] **Production ZK-PoA**: Replace Mock with actual cryptographic library implementation.
 - [ ] **Visual Coherence UI**: Build React/Three.js frontend for the Gravitational Coherence Graph.
-- [ ] **L0 Audit Circuit**: Deploy independent auditor process monitoring the Event Bus. (RFC-009)
+- [x] **L0 Audit Circuit**: Deploy independent auditor process monitoring the Event Bus. (RFC-009 - Implemented 2026-02-25)
 
 - [ ] **EvoMap (GEP) Integration (Low Priority)**: Build `EvoMapConnector` for capability sharing/assimilation when external ecosystem matures.
 - [x] **CLI Polish**: Add color output to `./brain status`.
