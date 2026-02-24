@@ -283,3 +283,38 @@ export async function fetchCapabilityMap(): Promise<CapabilityMap> {
   }
   return response.json();
 }
+
+// V5 Sovereign Telemetry
+export interface V5Status {
+  timestamp: number;
+  realms: {
+    god: {
+      sovereignty: {
+        verified: boolean;
+        fingerprint: string;
+        timestamp: number;
+      };
+      compliance_score: number;
+    };
+    system: {
+      pulsar: any;
+      hive: any;
+    };
+    user: {
+      economy: {
+        agent_id: string;
+        eu_balance: number;
+        resonance_mode: string;
+        tokens: number;
+      };
+    };
+  };
+}
+
+export async function fetchV5Status(): Promise<V5Status> {
+  const response = await fetch(`${API_BASE_URL}/api/v5/status`);
+  if (!response.ok) {
+    throw new Error(`V5 API error: ${response.statusText}`);
+  }
+  return response.json();
+}

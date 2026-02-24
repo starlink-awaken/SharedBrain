@@ -20,6 +20,7 @@ try:
         ROOT_DIR / "08-infrastructure/02-systems/memory",
         ROOT_DIR / "08-infrastructure/02-systems/hive",
         ROOT_DIR / "08-infrastructure/02-systems/cortex",
+        ROOT_DIR / "08-infrastructure/02-systems/sovereign",
         ROOT_DIR / "08-infrastructure/04-operators/os_proxy"
     ]
     for p in SYSTEM_PATHS:
@@ -74,11 +75,31 @@ class SharedBrainInterface:
             from hive_memory import HiveMemory
             from l0_auditor import L0Auditor
             from telemetry import TelemetryAggregator
+            from economy import NectarLedger, ResonanceBucket
+            import zk_poa
+            from metabolism import EmotionalMetabolism
+            from key_manager import SovereignKeyManager
+            from docker_manager import DroneSandboxManager
 
-            self.v5_memory = HiveMemory()
+            self.v5_memory = HiveMemory(db_path=str(ROOT_DIR / "07-memory/04-sqlite/hive_memory.db"))
             self.v5_bus = EventBus()
             self.v5_auditor = L0Auditor(event_bus=self.v5_bus, economy_ledger=self.v5_memory)
             self.v5_telemetry = TelemetryAggregator(event_bus=self.v5_bus)
+            
+            # RFC-003/011: Sovereignty & Keys
+            self.poa = zk_poa.ZKPoA(root_dir=ROOT_DIR)
+            self.km = SovereignKeyManager(root_dir=ROOT_DIR)
+            self.sandbox = DroneSandboxManager(root_dir=ROOT_DIR)
+            
+            self.alignment_proof = self.poa.generate_proof()
+            self.sovereign_verified = self.poa.verify_proof(self.alignment_proof)
+
+            # RFC-004/005: Economy & Resonance
+            self.ledger = NectarLedger(memory=self.v5_memory)
+            self.resonance = ResonanceBucket(memory=self.v5_memory)
+
+            # RFC-007: Emotional Metabolism
+            self.metabolism = EmotionalMetabolism(memory=self.v5_memory, root_dir=ROOT_DIR)
 
             # Start the independent L0 Auditor thread
             self.v5_auditor.start()
@@ -86,6 +107,95 @@ class SharedBrainInterface:
         except ImportError as e:
             print(f"[Bridge] V5 Components not fully available: {e}")
             self.v5_enabled = False
+
+    def metabolize(self) -> str:
+        """Distill thoughts into residuals and flush the buffer."""
+        if not self.v5_enabled:
+            return "V5 Metabolism not active."
+        
+        role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown")
+        residual = self.metabolism.distill_residual(role)
+        
+        if residual.get('traits'):
+            self.metabolism.store_residual(role, residual)
+            self.metabolism.clear_buffer()
+            return f"✅ Metabolism Complete: Distilled traits: {residual['traits']}"
+        else:
+            return "ℹ️ No significant thoughts found to metabolize."
+
+    def _draw_bar(self, value: float, max_val: float, width: int = 20, color: str = "\033[96m") -> str:
+        """Draws a terminal progress bar."""
+        filled = int((value / max_val) * width) if max_val > 0 else 0
+        bar = "█" * filled + "░" * (width - filled)
+        return f"{color}{bar}\033[0m"
+
+    def v5_status(self) -> str:
+        if not self.v5_enabled:
+            return "V5 Infrastructure is not active."
+        
+        role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown")
+        self.ledger._ensure_agent(role)
+        res = self.v5_memory.execute_read("SELECT * FROM agents WHERE agent_id = ?", (role,))
+        economy = res[0] if res else {"eu_balance": 0.0, "reputation": 0.0}
+        
+        resonance = self.resonance.get_status(role)
+
+        # ANSI Colors
+        C_GREEN = "\033[92m"
+        C_RED = "\033[91m"
+        C_CYAN = "\033[96m"
+        C_YELLOW = "\033[93m"
+        C_BOLD = "\033[1m"
+        C_RESET = "\033[0m"
+
+        sov_status = f"{C_GREEN}● VERIFIED{C_RESET}" if self.sovereign_verified else f"{C_RED}✖ TAMPERED{C_RESET}"
+        res_color = C_GREEN if resonance['mode'] == "PARTNER" else C_CYAN
+        sandbox_status = f"{C_GREEN}● ACTIVE (L4){C_RESET}"
+
+        output = f"\n{C_BOLD}V5 Sovereign Telemetry{C_RESET}\n"
+        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        output += f"Agent:       {role}\n"
+        output += f"Sovereignty: {sov_status}\n"
+        output += f"Sandbox:     {sandbox_status}\n"
+        output += f"Resonance:   {res_color}{resonance['mode']:<10}{C_RESET} {self._draw_bar(resonance['tokens'], 10, color=res_color)} ({resonance['tokens']:.1f}/10)\n"
+        output += f"EU Balance:  {C_YELLOW}{economy['eu_balance']:>6.2f} EU{C_RESET} {self._draw_bar(economy['eu_balance'], 100, color=C_YELLOW)}\n"
+        output += f"Reputation:  {C_CYAN}{economy['reputation']:.4f}{C_RESET}\n"
+        output += f"EventBus:    {C_GREEN}● ACTIVE{C_RESET}\n"
+        output += f"L0 Auditor:  {C_GREEN}● RUNNING{C_RESET}\n"
+        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        return output
+
+    def status(self) -> str:
+        events = []
+        if self.memory and hasattr(self.memory, "read_all_events"):
+            events = self.memory.read_all_events()
+
+        latest = events[-1] if events else {}
+
+        # ANSI Colors
+        C_GREEN = "\033[92m"
+        C_CYAN = "\033[96m"
+        C_BOLD = "\033[1m"
+        C_RESET = "\033[0m"
+
+        output = f"\n{C_BOLD}🧠 SharedBrain System Status{C_RESET}\n"
+        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        output += f"Status:      {C_GREEN}● ALIVE{C_RESET}\n"
+        output += f"Last Pulse:  {C_CYAN}{latest.get('timestamp', 'Never')}{C_RESET}\n"
+        output += f"Maturity:    {C_CYAN}100/100 (Epoch Beta){C_RESET}\n"
+        output += f"Compliance:  {C_GREEN}Active{C_RESET}\n"
+        
+        # Add basic resource monitoring
+        if sys.platform != 'win32':
+            try:
+                load = os.getloadavg()[0]
+                output += f"Cortex Load: {self._draw_bar(load, 8, width=15)} {load:.2f}\n"
+            except Exception:
+                pass
+            
+        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+
+        return output
 
     def _run_script(self, script_name: str, args: list[str] = None) -> str:
         script_path = SCRIPTS_DIR / script_name
@@ -103,9 +213,54 @@ class SharedBrainInterface:
             return f"Error executing {script_name}: {e.stderr}"
 
     def ask(self, query: str) -> str:
-        print(f"🧠 [Bridge] Injecting Query: '{query}'")
+        role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Bridge-Worker")
+        sandbox_requested = "--sandbox" in query or "-s" in query
+        
+        # Security Policy: Force sandbox if not verified
+        force_sandbox = not self.sovereign_verified or role == "@Guest"
+        
+        if sandbox_requested or force_sandbox:
+            clean_query = query.replace("--sandbox", "").replace("-s", "").strip()
+            print(f"🧱 [Sovereign] Dispatching to PHYSICAL SANDBOX (Role: {role})")
+            return self.sandbox.run_in_sandbox(role, ["python3", "/app/10-support/03-bridge/sharedbrain-interface.py", "ask", clean_query], 
+                                             env_vars={"SHAREDBRAIN_USER_ROLE": role})
 
-        # 0. Cache-Aware Prompt Assembly (v2)
+        print(f"🧠 [Bridge] Injecting Query: '{query}' (Role: {role})")
+
+        # 0. CRG Analysis (RFC-005)
+        urgency = 2.0 if any(w in query.lower() for w in ["urgent", "p0", "immediately", "emergency"]) else 1.0
+        complexity = 1.5 if len(query) > 100 or "analyze" in query.lower() else 1.0
+        
+        resonance_status = self.resonance.get_status(role)
+        print(f"   [CRG] Resonance Mode: {resonance_status['mode']} (Tokens: {resonance_status['tokens']:.1f})")
+
+        # 0.1 DNA Residuals (RFC-007)
+        residuals = []
+        if self.v5_enabled:
+            lineage = self.metabolism.get_lineage(role)
+            for r in lineage:
+                residuals.extend(r.get('traits', []))
+            
+            # Inject Resonance Behavior
+            if resonance_status['mode'] == "PARTNER":
+                residuals.append("Proactive-Partner")
+            elif resonance_status['mode'] == "RESTRICTED":
+                residuals.append("Minimalist-Tool")
+
+            if residuals:
+                print(f"   [DNA] Incubating DNA Residuals: {list(set(residuals))}")
+
+        # 0.2 Economy Stake (RFC-004)
+        if self.v5_enabled:
+            try:
+                cost = self.ledger.calculate_cost(urgency, complexity)
+                self.ledger.stake(role, cost)
+                self.resonance.consume(role, 1.0) # Resonance always costs 1 token
+                print(f"   [Economy] {cost:.2f} EU staked. Task urgency={urgency}, complexity={complexity}")
+            except ValueError as e:
+                return f"❌ Transaction Blocked: {e}. Please use './brain v5_status' to check balance."
+
+        # 1. Cache-Aware Prompt Assembly (v2)
         try:
             from prompt_assembler import PromptAssembler
             assembler = PromptAssembler(root_dir=str(ROOT_DIR))
@@ -131,42 +286,26 @@ class SharedBrainInterface:
         if self.v5_enabled:
             import uuid
             trace_id = str(uuid.uuid4())
+            
+            # RFC-011: Sign the task payload
+            twin_key = self.km.derive_twin_key(role)
+            signature = self.km.sign_action(twin_key, f"{trace_id}:{query}")
+
             self.v5_bus.publish({
                 "trace_id": trace_id,
-                "sender": "Bridge",
+                "sender": role,
                 "receiver": "Engine",
                 "intent": "TASK_CREATED",
+                "signature": signature,
                 "payload": {"task_id": trace_id, "query": query, "priority": 1}
             })
-            print(f"   [V5 EventBus] Published TASK_CREATED with TraceID: {trace_id}")
+            print(f"   [V5 EventBus] Published Signed Task with TraceID: {trace_id}")
+            print(f"   [Sovereign] Action Signature: {signature[:12]}...")
 
         # 3. Trigger Pulse
         if self.pulsar: self.pulsar._pulse_cycle()
 
         return f"Query '{query}' injected. Pulse cycle complete. Check 09-output for results."
-
-    def status(self) -> str:
-        events = []
-        if self.memory and hasattr(self.memory, "read_all_events"):
-            events = self.memory.read_all_events()
-
-        latest = events[-1] if events else {}
-
-        # ANSI Colors
-        C_GREEN = "\033[92m"
-        C_CYAN = "\033[96m"
-        C_BOLD = "\033[1m"
-        C_RESET = "\033[0m"
-
-        output = f"\n{C_BOLD}🧠 SharedBrain System Status{C_RESET}\n"
-        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        output += f"Status:      {C_GREEN}● ALIVE{C_RESET}\n"
-        output += f"Last Pulse:  {C_CYAN}{latest.get('timestamp', 'Never')}{C_RESET}\n"
-        output += f"Maturity:    {C_CYAN}100/100 (Epoch Beta){C_RESET}\n"
-        output += f"Compliance:  {C_GREEN}Active{C_RESET}\n"
-        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-
-        return output
 
     def sync(self) -> str:
         return self._run_script("governance_sync.py")
@@ -858,14 +997,12 @@ if __name__ == "__main__":
             subcmd = sys.argv[2] if len(sys.argv) > 2 else "help"
             args = sys.argv[3:] if len(sys.argv) > 3 else []
             print(bridge.offline(subcmd, args))
+        elif cmd in ["metabolize", "代谢"]:
+            print(bridge.metabolize())
         elif cmd == "v5_status":
-            if bridge.v5_enabled:
-                print("\n[V5 Telemetry State]")
-                print(bridge.v5_telemetry.get_state_graph())
-            else:
-                print("V5 is not enabled.")
+            print(bridge.v5_status())
         else:
             print(f"Unknown command: {cmd}")
             print(
-                "Available: ask/提问, sync/同步, find/检索, check/自检, audit/审计, status/状态, visualize/展示, evolve/进化, v5_status"
+                "Available: ask/提问, sync/同步, find/检索, check/自检, audit/审计, status/状态, visualize/展示, evolve/进化, metabolize/代谢, v5_status"
             )

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { HealthScoreCard } from '@/components/HealthScoreCard';
 import { ComponentCard } from '@/components/ComponentCard';
 import { ChartCard } from '@/components/ChartCard';
-import { CoherenceGraph } from '@/components/CoherenceGraph';
+import { CoherenceGraph3D } from '@/components/3DCoherenceGraph';
 import { EventStream } from '@/components/EventStream';
 import { MemorySync } from '@/components/MemorySync';
 import { Phase3Gates } from '@/components/Phase3Gates';
@@ -17,6 +17,7 @@ import { CapabilityMap } from '@/components/CapabilityMap';
 import { WorkerGrid } from '@/components/WorkerGrid';
 import { ImmuneSystemLog } from '@/components/ImmuneSystemLog';
 import { NeuralPulsarStatus } from '@/components/NeuralPulsarStatus';
+import { V5SovereignPanel } from '@/components/V5SovereignPanel';
 import { ContextBusStream } from '@/components/ContextBusStream';
 import { ActiveSquads } from '@/components/ActiveSquads';
 import PossessionStatus from '@/components/PossessionStatus';
@@ -160,10 +161,10 @@ export default function DashboardPage() {
           <section>
             <div className="flex items-center gap-2 mb-6">
               <span className="h-6 rounded-full" style={{ width: '4px', background: 'linear-gradient(180deg, #9b5de5 0%, #7b68ee 100%)' }}></span>
-              <h2 className="text-lg font-bold text-white">Matrix 图谱</h2>
+              <h2 className="text-lg font-bold text-white">Matrix 图谱 (3D)</h2>
             </div>
             <div className="rounded-2xl p-6" style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(0, 245, 212, 0.1)' }}>
-              <CoherenceGraph data={matrixData} />
+              <CoherenceGraph3D data={matrixData} />
             </div>
           </section>
         );
@@ -250,6 +251,11 @@ export default function DashboardPage() {
               <NeuralPulsarStatus data={components.neural_pulsar || {}} />
             </div>
 
+            {/* V5 Sovereign Context */}
+            <div className="mt-2 mb-6">
+               <V5SovereignPanel />
+            </div>
+
             {/* Soul Context: Who is possessing and what are they thinking */}
             <div className="grid gap-6 lg:grid-cols-3">
                <PossessionStatus />
@@ -264,10 +270,10 @@ export default function DashboardPage() {
                <section>
                   <div className="flex items-center gap-2 mb-4">
                     <span className="h-4 w-1 bg-cyan-500 rounded-full"></span>
-                    <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Coherence Matrix</h2>
+                    <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Coherence Matrix (3D)</h2>
                   </div>
                   <div className="neural-card rounded-2xl p-6 h-[400px] overflow-hidden relative">
-                    <CoherenceGraph data={matrixData} />
+                    <CoherenceGraph3D data={matrixData} />
                   </div>
                </section>
                <ContextBusStream />

@@ -1090,6 +1090,13 @@ def generate_meta_json(data: dict, source_hash: str) -> dict:
 # Retrieval Engine
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+try:
+    sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/cortex"))
+    from semantic_engine import SemanticSovereigntyEngine
+    SEMANTIC_ENGINE = SemanticSovereigntyEngine()
+except ImportError:
+    SEMANTIC_ENGINE = None
+
 
 def load_search_config() -> dict:
     """Load hybrid search config from config.yaml."""
@@ -1159,7 +1166,7 @@ def keyword_overlap_score(query_terms: list, doc_terms: list) -> float:
 
 
 def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
-    """Protocol-M hybrid retrieval: combine BM25 + vector-like scoring."""
+    """Protocol-M hybrid retrieval: combine BM25 + true local vector scoring."""
     query_terms = [t.lower() for t in re.split(r"[\s/\-_.,;:!?]+", query) if len(t) > 1]
     if not query_terms:
         return []
@@ -1168,15 +1175,22 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
     bm25_weight = config["hybrid_ratio"]["bm25"]
     top_k = config.get("top_k", 10)
 
+    # Fetch query vector for true semantic search
+    query_vec = []
+    if SEMANTIC_ENGINE:
+        query_vec = SEMANTIC_ENGINE.get_embedding(query)
+
     all_docs = {}
     for path, node in nodes.items():
+        title = node.get("title", "")
         title_terms = [
-            t.lower() for t in re.split(r"[\s/\-_.,;:!?]+", node.get("title", "")) if len(t) > 1
+            t.lower() for t in re.split(r"[\s/\-_.,;:!?]+", title) if len(t) > 1
         ]
         path_terms = [t.lower() for t in re.split(r"[\s/\-_.,;:!?]+", path) if len(t) > 1]
         doc_terms = title_terms + path_terms
         all_docs[path] = {
             "terms": doc_terms,
+            "title": title,
             "node": node,
         }
 
@@ -1184,8 +1198,18 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
 
     scored = []
     for path, doc in all_docs.items():
+        # 1. BM25 Score
         bm25_s = bm25_score(query_terms, doc["terms"], avg_dl)
-        vector_s = keyword_overlap_score(query_terms, doc["terms"])
+        
+        # 2. Vector Score (True Semantic or Overlap Fallback)
+        if query_vec and SEMANTIC_ENGINE:
+            # Note: For real-time perf, we calculate title embedding only
+            # In a production flow, these would be pre-cached in .brain/vectors.json
+            doc_vec = SEMANTIC_ENGINE.get_embedding(doc["title"] + " " + path)
+            vector_s = SEMANTIC_ENGINE.cosine_similarity(query_vec, doc_vec)
+        else:
+            vector_s = keyword_overlap_score(query_terms, doc["terms"])
+            
         combined = bm25_weight * bm25_s + vector_weight * vector_s
 
         # Layer boost: higher layers get priority

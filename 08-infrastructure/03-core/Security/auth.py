@@ -147,7 +147,9 @@ class Macaroon:
 
     def _generate_signature(self) -> str:
         """Generate token signature"""
-        data = f"{self.token_id}:{self.secret}:{json.dumps(self.scope.capabilities)}"
+        # Convert set to sorted list for JSON serialization
+        caps_list = sorted([c.value for c in self.scope.capabilities])
+        data = f"{self.token_id}:{self.secret}:{json.dumps(caps_list)}"
         return hashlib.sha256(data.encode()).hexdigest()
 
     def serialize(self) -> str:
