@@ -14,5 +14,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 经济奖励闭环 (Nectar Reward Loop - RFC-010)**
+- [x] **Track: 经济奖励闭环 (Nectar Reward Loop - RFC-010)**
   *Link: [./tracks/nectar_loop_20260224/](./tracks/nectar_loop_20260224/)*

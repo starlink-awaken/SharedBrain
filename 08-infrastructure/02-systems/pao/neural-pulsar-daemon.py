@@ -384,6 +384,14 @@ class NeuralPulsarDaemon:
         # [P6] Cognitive Persistence (Auto Mind-Sync)
         self._persist_thoughts()
 
+        # RFC-010: Metabolic Welfare
+        if hasattr(self, "welfare") and self.welfare:
+            # Simple heuristic: Daily grant on first pulse of the hour or similar
+            # For MVP: Run every 10 pulses (~50 mins) to demonstrate
+            if self.pulse_counter % 10 == 0:
+                print("[P6] Processing metabolic welfare grants...")
+                self.welfare.process_daily_grants()
+
         pending_interrupts = self.interrupt_manager.check_for_preemption(3)
         if pending_interrupts and int(pending_interrupts.get("level", 3)) == 2:
             self.notifier.notify(pending_interrupts.get("payload", {}))
