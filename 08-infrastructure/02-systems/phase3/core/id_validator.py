@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from phase3.core.constants import ID_PATTERNS, MessageType, REVIEW_REQUEST
+from phase3.core.constants import ID_PATTERNS, REVIEW_REQUEST, MessageType
 
 
 class InvalidIdError(ValueError):

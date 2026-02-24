@@ -11,7 +11,6 @@ from phase3.core.constants import (
     GateLevel,
 )
 
-
 _REQUIRED_FIELDS: tuple[str, ...] = (
     "source",
     "owner",
@@ -127,7 +126,7 @@ class EvidenceContract:
             collected_at=collected_at,
             value=value,
         )
-        return EvidenceValidationResult(valid=True, errors=tuple(), evidence=evidence)
+        return EvidenceValidationResult(valid=True, errors=(), evidence=evidence)
 
     @staticmethod
     def is_stale(evidence: Evidence, now: datetime | None = None) -> bool:
@@ -158,7 +157,7 @@ class EvidenceContract:
 
         if errors:
             return EvidenceValidationResult(valid=False, errors=tuple(errors), evidence=evidence)
-        return EvidenceValidationResult(valid=True, errors=tuple(), evidence=evidence)
+        return EvidenceValidationResult(valid=True, errors=(), evidence=evidence)
 
     @classmethod
     def validate_for_gate(

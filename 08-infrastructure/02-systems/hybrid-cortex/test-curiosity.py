@@ -27,7 +27,6 @@ def test_curiosity_loop():
         # But wait, the engine in L3_Reasoning/engine.py calls an adapter.
 
         # Let's mock the engine's first response to trigger the loop.
-        original_think = cortex.engine.think
 
         call_count = 0
 

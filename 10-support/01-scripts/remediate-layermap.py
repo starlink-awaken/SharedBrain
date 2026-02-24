@@ -1,6 +1,6 @@
-import os
-import yaml
 from pathlib import Path
+
+import yaml
 
 # Define the 10 Pillars mapping
 PILLAR_MAP = {

@@ -5,6 +5,7 @@
 import os
 import re
 
+
 def detect_type(filepath):
     """从文件路径推断类型"""
     path = filepath.lower()
@@ -49,7 +50,7 @@ def get_date_from_filename(filepath):
 
 def add_metadata(filepath):
     """为文件添加元数据"""
-    with open(filepath, 'r', encoding='utf-8') as f:
+    with open(filepath, encoding='utf-8') as f:
         content = f.read()
 
     lines = content.split('\n')
@@ -111,7 +112,7 @@ def main():
         if f.endswith('.md'):
             filepath = os.path.join(base_path, f)
             # 跳过已有元数据的文件
-            with open(filepath, 'r', encoding='utf-8') as file:
+            with open(filepath, encoding='utf-8') as file:
                 content = file.read(500)
             if '**Status**:' not in content:
                 files_to_fix.append(filepath)

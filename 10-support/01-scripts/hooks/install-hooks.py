@@ -11,9 +11,8 @@ Git Hooks 安装脚本
     python3 install-hooks.py --uninstall
 """
 
-import os
-import sys
 import argparse
+import os
 from pathlib import Path
 
 HOOKS_DIR = Path(__file__).parent.absolute()
@@ -31,7 +30,7 @@ def install():
 
     # 确保 hooks 目录存在
     if not GIT_HOOKS_DIR.exists():
-        print(f"❌ .git/hooks 目录不存在")
+        print("❌ .git/hooks 目录不存在")
         return False
 
     for hook_name, script_name in HOOKS.items():

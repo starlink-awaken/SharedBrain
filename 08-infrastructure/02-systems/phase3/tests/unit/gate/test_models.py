@@ -94,7 +94,7 @@ def test_gate_instance_rejects_score_out_of_range() -> None:
             definition=_definition(),
             intent_id="INT-20260220-001",
             state_machine=models.create_gate_machine(),
-            evidence_refs=tuple(),
+            evidence_refs=(),
             score=2.0,
             evaluator=None,
             created_at=1.0,

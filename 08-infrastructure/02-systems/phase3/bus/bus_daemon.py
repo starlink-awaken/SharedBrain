@@ -5,14 +5,12 @@ Realizing millisecond-latency event routing and Pub/Sub communication.
 v1.1: Real-time Observers (Telemetry Pipeline)
 """
 
-import sys
-import os
-import json
-import time
 import asyncio
-import threading
-from pathlib import Path
+import json
+import sys
+import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 # Add project paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent
@@ -20,9 +18,10 @@ sys.path.insert(0, str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/phase3"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 
+from bus.models import BROADCAST_TARGET, MessageEnvelope
 from bus.router import _router as router
-from bus.models import MessageEnvelope, BROADCAST_TARGET
-from ils_core import get_ils, EventType
+from ils_core import EventType, get_ils
+
 
 class ContextBusDaemon:
     def __init__(self, host='0.0.0.0', port=8001):
@@ -37,17 +36,17 @@ class ContextBusDaemon:
         """Send event to all registered observers."""
         if not self.observers:
             return
-            
+
         data = json.dumps(envelope_dict).encode() + b'\n'
         disconnected = []
-        
+
         for writer in self.observers:
             try:
                 writer.write(data)
                 await writer.drain()
             except Exception:
                 disconnected.append(writer)
-        
+
         for d in disconnected:
             self.observers.remove(d)
 
@@ -55,15 +54,15 @@ class ContextBusDaemon:
         """Handle incoming socket connections (Agent link or Observer)."""
         addr = writer.get_extra_info('peername')
         # print(f"[BUS] Connection from {addr}")
-        
+
         try:
             while True:
                 data = await reader.read(4096)
                 if not data: break
-                
+
                 try:
                     raw_msg = json.loads(data.decode())
-                    
+
                     # Special Command: OBSERVE
                     if raw_msg.get("type") == "OBSERVE":
                         print(f"[BUS] Node {addr} promoted to OBSERVER.")
@@ -89,7 +88,7 @@ class ContextBusDaemon:
         while self.is_running:
             try:
                 raw_msg = await self.queue.get()
-                
+
                 # 1. Authorize via ILS
                 envelope = MessageEnvelope(
                     event_id=raw_msg.get("event_id", f"EVT-{int(time.time()*1000)}"),
@@ -100,14 +99,14 @@ class ContextBusDaemon:
                     payload=raw_msg.get("payload", {}),
                     ttl_seconds=60
                 )
-                
+
                 # ILS Pre-action intercept (S4)
                 permitted = self.ils.pre_action_intercept(envelope, actor_layer=4)
-                
+
                 if permitted:
                     # 2. Route to subscribers
                     receipts = router.route(envelope)
-                    
+
                     # 3. Broadcast to real-time observers (Telemetry Pipeline)
                     envelope_data = {
                         "id": envelope.event_id,
@@ -131,7 +130,7 @@ class ContextBusDaemon:
                     )
                 else:
                     print(f"[BUS] BLOCKED: {envelope.message_type} from {envelope.source}")
-                
+
                 self.queue.task_done()
             except Exception as e:
                 print(f"[BUS_ERROR] {e}")
@@ -139,7 +138,7 @@ class ContextBusDaemon:
     async def start(self):
         self.is_running = True
         server = await asyncio.start_server(self._handle_client, self.host, self.port)
-        
+
         async with server:
             print(f"📡 Context Bus Daemon v1.1 listening on {self.host}:{self.port}")
             # Run server and processor concurrently

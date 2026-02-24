@@ -11,7 +11,7 @@ import asyncio
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -22,7 +22,6 @@ if str(agentic_dir) not in sys.path:
 
 from coordinator import CollaborationMode
 from engine import AgenticWorkflowEngine
-
 
 # ===== Mock Agent for Multi-Agent Tests =====
 
@@ -36,7 +35,7 @@ class MockAgent:
     def __init__(
         self,
         name: str,
-        return_value: Dict[str, Any] = None,
+        return_value: dict[str, Any] = None,
         should_fail: bool = False,
         delay: float = 0.0,
     ):
@@ -55,7 +54,7 @@ class MockAgent:
         self.call_count = 0
         self.last_task = None
 
-    async def execute(self, task: Dict[str, Any]) -> Dict[str, Any]:
+    async def execute(self, task: dict[str, Any]) -> dict[str, Any]:
         """Execute the mock agent's task.
 
         Args:

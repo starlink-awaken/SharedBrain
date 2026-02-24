@@ -344,7 +344,7 @@ def test_bus_reset_with_confirm_calls_reset_apis() -> None:
 
 def test_bus_reset_fallback_clears_trackers_when_reset_missing() -> None:
     class LockStub:
-        def __enter__(self) -> "LockStub":
+        def __enter__(self) -> LockStub:
             return self
 
         def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:

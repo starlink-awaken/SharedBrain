@@ -1,7 +1,5 @@
 import os
 import shutil
-import subprocess
-from typing import Dict, Any
 
 
 class SkillSandbox:
@@ -15,7 +13,7 @@ class SkillSandbox:
             os.makedirs(self.sandbox_dir)
         print(f"[SkillSandbox] Initialized at {self.sandbox_dir}")
 
-    def test_skill(self, skill_data: Dict[str, str]) -> bool:
+    def test_skill(self, skill_data: dict[str, str]) -> bool:
         """
         Deploy skill to sandbox and run verification.
         """

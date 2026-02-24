@@ -1,6 +1,5 @@
 import json
 import os
-from typing import List, Dict, Any
 
 
 class SkillRouter:
@@ -22,11 +21,11 @@ class SkillRouter:
             with open(self.rules_path, "w", encoding="utf-8") as f:
                 json.dump(initial_rules, f, indent=2)
 
-    def _load_rules(self) -> Dict[str, List[str]]:
-        with open(self.rules_path, "r", encoding="utf-8") as f:
+    def _load_rules(self) -> dict[str, list[str]]:
+        with open(self.rules_path, encoding="utf-8") as f:
             return json.load(f)
 
-    def route(self, query: str) -> List[str]:
+    def route(self, query: str) -> list[str]:
         suggested_skills = []
         query_lower = query.lower()
 

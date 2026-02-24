@@ -11,18 +11,18 @@ Description: Audits and repairs WikiLinks integrity within 07-memory.
 import os
 import re
 from pathlib import Path
-from typing import List, Dict, Set
+
 
 class LinkGuardian:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.knowledge_dir = self.root_dir / "07-memory/05-knowledge"
 
-    def scan_broken_links(self) -> List[Dict[str, str]]:
+    def scan_broken_links(self) -> list[dict[str, str]]:
         """Finds WikiLinks [[Target]] where Target.md does not exist."""
         print("[LinkGuardian] Auditing WikiLink integrity...")
         broken = []
-        
+
         # 1. Map all valid markdown stems in knowledge base
         valid_stems = set()
         for root, _, files in os.walk(self.root_dir):
@@ -43,11 +43,11 @@ class LinkGuardian:
                         if link_clean not in valid_stems and not link_clean.startswith(("http", "mailto")):
                              broken.append({"file": str(path.relative_to(self.root_dir)), "target": link})
                 except: continue
-        
+
         print(f"[LinkGuardian] Found {len(broken)} broken links.")
         return broken
 
-    def repair_links(self, broken_links: List[Dict[str, str]], dry_run: bool = True):
+    def repair_links(self, broken_links: list[dict[str, str]], dry_run: bool = True):
         """Placeholder for fuzzy-matching repair logic."""
         if not broken_links: return
         print(f"[LinkGuardian] Repairing {len(broken_links)} links (Dry Run: {dry_run})...")

@@ -1,6 +1,7 @@
 import os
-import yaml
 import re
+
+import yaml
 
 # Configuration
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
@@ -10,7 +11,7 @@ REQUIRED_FIELDS = ["Type", "Status", "Owner", "Authority", "Created", "Layer", "
 def audit_file(file_path):
     issues = []
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, encoding="utf-8") as f:
             content = f.read()
 
         # Check Frontmatter
@@ -46,7 +47,7 @@ def main():
     print(f"Auditing {ROOT_DIR}...")
     report = {}
 
-    for root, dirs, files in os.walk(ROOT_DIR):
+    for root, _dirs, files in os.walk(ROOT_DIR):
         if "09-output/02-archive" in root or ".git" in root or "node_modules" in root:
             continue
 
@@ -61,7 +62,7 @@ def main():
     # Output Report
     with open(os.path.join(ROOT_DIR, "09-output/01-09-output/01-reports/20260216-audit-report.md"), "w") as f:
         f.write("# System Audit Report (Pre-Evolution)\n\n")
-        f.write(f"**Date**: 2026-02-16\n")
+        f.write("**Date**: 2026-02-16\n")
         f.write(f"**Total Issues**: {len(report)}\n\n")
 
         for path, issues in report.items():

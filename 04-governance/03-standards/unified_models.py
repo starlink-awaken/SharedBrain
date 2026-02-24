@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
-from typing import Dict, Any, Optional
 from enum import Enum
+from typing import Any
 
 
 class EventType(Enum):
@@ -23,7 +23,7 @@ class ActionIntent:
     actor_layer: int
     reversible: bool = True
     priority: int = 5
-    context: Dict[str, Any] = field(default_factory=dict)
+    context: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -34,4 +34,4 @@ class AuthResult:
     reason: str
     rule_id: str
     risk_score: float = 0.0
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)

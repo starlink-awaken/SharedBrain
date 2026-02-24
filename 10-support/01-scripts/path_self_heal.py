@@ -1,8 +1,6 @@
-import os
-import re
 import json
+import re
 from pathlib import Path
-from typing import Dict, List
 
 ROOT_DIR = Path(__file__).parent.parent.parent.resolve()
 

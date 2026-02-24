@@ -1,14 +1,13 @@
-import os
-import json
-import sqlite3
 import asyncio
-from datetime import datetime
-from typing import List
-from fastapi import APIRouter, Request, HTTPException
-from fastapi.responses import StreamingResponse
-from pathlib import Path
+import json
 import logging
+import os
+import sqlite3
+from datetime import datetime
+from pathlib import Path
 
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from ils_core import get_ils
 
 logger = logging.getLogger("neural-gateway")
@@ -21,7 +20,7 @@ def _resolve_path(relative_path: str) -> str:
     return str(ROOT_DIR / relative_path)
 
 
-sse_clients: List[asyncio.Queue] = []
+sse_clients: list[asyncio.Queue] = []
 
 
 async def bus_observer_task():
@@ -108,7 +107,7 @@ def _load_skills_matrix():
         for f in os.listdir(registry_dir):
             if f.endswith(".json"):
                 try:
-                    with open(os.path.join(registry_dir, f), "r") as sf:
+                    with open(os.path.join(registry_dir, f)) as sf:
                         sdata = json.load(sf)
                         skills.append(
                             {
@@ -229,7 +228,7 @@ def _load_capability_master():
         return capabilities
 
     try:
-        with open(master_path, "r", encoding="utf-8") as f:
+        with open(master_path, encoding="utf-8") as f:
             content = f.read()
         current_layer = "L4"
         import re
@@ -275,7 +274,7 @@ def _load_capability_map():
         for f in os.listdir(skill_registry):
             if f.endswith(".json"):
                 try:
-                    with open(os.path.join(skill_registry, f), "r") as sf:
+                    with open(os.path.join(skill_registry, f)) as sf:
                         sdata = json.load(sf)
                         skill_id = f"CAP-L4-SKL-{sdata.get('id', f[:8]).upper()}"
                         if not any(c.get("id") == skill_id for c in capabilities):
@@ -326,7 +325,7 @@ def _load_mind_snapshots():
         for f in os.listdir(dialectic_dir):
             if f.startswith("mind-snapshot-") and f.endswith(".json"):
                 try:
-                    with open(os.path.join(dialectic_dir, f), "r") as sf:
+                    with open(os.path.join(dialectic_dir, f)) as sf:
                         data = json.load(sf)
                         snapshots.append(
                             {
@@ -455,7 +454,7 @@ async def heal_system(event_id: str):
 async def matrix():
     path = _resolve_path("08-infrastructure/02-systems/matrix/matrix_data.json")
     try:
-        with open(path, "r") as f:
+        with open(path) as f:
             data = json.load(f)
             if "relations" in data:
                 data["edges"] = data["relations"]

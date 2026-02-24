@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 PrimitivesParser - 形式化符号解析器
 
@@ -6,8 +5,6 @@ PrimitivesParser - 形式化符号解析器
 支持 ⊢⊕⟲⇸→∈∀∃ 等符号的解析和规范化
 """
 
-import re
-from typing import Dict, List, Optional, Any
 from dataclasses import dataclass
 from enum import Enum
 
@@ -99,12 +96,12 @@ class ParsedSymbol:
 class ParsedExpression:
     """解析后的表达式"""
     raw: str
-    operation: Optional[str]
-    left: Optional[str]
-    right: Optional[str]
-    symbols: List[ParsedSymbol]
+    operation: str | None
+    left: str | None
+    right: str | None
+    symbols: list[ParsedSymbol]
     is_valid: bool = True
-    error: Optional[str] = None
+    error: str | None = None
 
 
 class PrimitivesParser:
@@ -177,7 +174,7 @@ class PrimitivesParser:
             is_valid=True
         )
 
-    def _extract_symbols(self, text: str) -> List[ParsedSymbol]:
+    def _extract_symbols(self, text: str) -> list[ParsedSymbol]:
         """提取文本中的所有符号"""
         results = []
         for char in text:
@@ -225,7 +222,7 @@ class PrimitivesParser:
         """检查是否是有效的层级"""
         return layer in LAYER_SYMBOLS
 
-    def get_layer_name(self, layer: str) -> Optional[str]:
+    def get_layer_name(self, layer: str) -> str | None:
         """获取层级名称"""
         return LAYER_SYMBOLS.get(layer)
 
@@ -285,14 +282,14 @@ def main():
             print(f"✗ Invalid: {error}")
     else:
         result = p.parse(args.expression)
-        print(f"=== Parsed Expression ===")
+        print("=== Parsed Expression ===")
         print(f"  Raw: {result.raw}")
         print(f"  Operation: {result.operation}")
         print(f"  Left: {result.left}")
         print(f"  Right: {result.right}")
         print(f"  Valid: {result.is_valid}")
         if result.symbols:
-            print(f"  Symbols:")
+            print("  Symbols:")
             for s in result.symbols:
                 print(f"    - {s.symbol} ({s.name}, {s.chinese})")
 

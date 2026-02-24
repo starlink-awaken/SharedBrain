@@ -1,10 +1,10 @@
-import os
-import yaml
-import sqlite3
-import time
 import json
+import os
+import time
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any
+
+import yaml
 
 
 class SystemHealthRadar:
@@ -18,11 +18,11 @@ class SystemHealthRadar:
         self.config_path = self.root_dir / "CONFIGURATION.md"
         self.config = self._load_config()
 
-    def _load_config(self) -> Dict[str, Any]:
+    def _load_config(self) -> dict[str, Any]:
         """Parses CONFIGURATION.md for parameters."""
         if not self.config_path.exists():
             return {}
-        with open(self.config_path, "r") as f:
+        with open(self.config_path) as f:
             content = f.read()
             # Simple YAML extraction from MD
             import re
@@ -36,7 +36,7 @@ class SystemHealthRadar:
             except:
                 return {}
 
-    def scan_all_dimensions(self) -> Dict[str, Any]:
+    def scan_all_dimensions(self) -> dict[str, Any]:
         """Performs a full 12-dimensional audit."""
         print("👁️ [Radar] Initiating Omni-Observable Matrix Scan...")
 
@@ -94,7 +94,7 @@ class SystemHealthRadar:
         log_path = self.root_dir / "08-infrastructure/02-systems/pao/logs/pulsar.log"
         if not log_path.exists():
             return 0.0
-        with open(log_path, "r") as f:
+        with open(log_path) as f:
             lines = f.readlines()
         successes = sum(1 for l in lines if "Pulse detected" in l)
         return min(successes / 100, 1.0)  # Normalized
@@ -112,7 +112,7 @@ class SystemHealthRadar:
         """Knowledge graph connectivity."""
         return 0.88
 
-    def _save_report(self, report: Dict[str, Any]):
+    def _save_report(self, report: dict[str, Any]):
         output_path = self.root_dir / "09-output/01-reports/health_radar_live.json"
         os.makedirs(output_path.parent, exist_ok=True)
         with open(output_path, "w") as f:

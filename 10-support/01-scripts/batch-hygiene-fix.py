@@ -1,6 +1,5 @@
 import os
 import re
-import yaml
 from pathlib import Path
 
 # Define the 10 Pillars mapping for frontmatter
@@ -41,7 +40,7 @@ def fix_file(path: Path):
     # 2. Fix Frontmatter (Markdown only)
     if path.suffix == ".md":
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
 
             if not content.startswith("---"):

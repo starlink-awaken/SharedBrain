@@ -5,7 +5,7 @@
 """
 import os
 import re
-import glob
+
 
 def detect_type(filepath):
     """从文件路径推断类型"""
@@ -24,7 +24,7 @@ def detect_type(filepath):
 def get_date_from_content(filepath):
     """尝试从文件内容提取日期"""
     try:
-        with open(filepath, 'r', encoding='utf-8') as f:
+        with open(filepath, encoding='utf-8') as f:
             content = f.read(2000)
 
         patterns = [
@@ -46,7 +46,7 @@ def get_date_from_content(filepath):
 
 def add_metadata(filepath):
     """为文件添加元数据"""
-    with open(filepath, 'r', encoding='utf-8') as f:
+    with open(filepath, encoding='utf-8') as f:
         content = f.read()
 
     lines = content.split('\n')
@@ -73,7 +73,7 @@ def add_metadata(filepath):
         print(f"  ⏭️  已存在: {filepath}")
         return False
 
-    file_type = detect_type(filepath)
+    detect_type(filepath)
     date = get_date_from_content(filepath)
 
     metadata = f"""**Status**: ACTIVE
@@ -103,7 +103,7 @@ def main():
 
     # 查找所有10-support下的md文件
     files_to_fix = []
-    for root, dirs, files in os.walk(f"{base_path}/10-support"):
+    for root, _dirs, files in os.walk(f"{base_path}/10-support"):
         for f in files:
             if f.endswith('.md'):
                 files_to_fix.append(os.path.join(root, f))

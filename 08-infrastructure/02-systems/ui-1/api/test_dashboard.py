@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Test script to verify dashboard API works correctly."""
 
-import os
-import sys
-import sqlite3
 import json
+import os
+import sqlite3
+import sys
 from datetime import datetime
 
 ROOT_DIR = '/Volumes/Model/Workspace/SharedBrain'
@@ -33,7 +33,7 @@ def _load_matrix_consistency():
     try:
         matrix_data_path = _resolve_path("08-infrastructure/02-systems/matrix/matrix_data.json")
         if os.path.exists(matrix_data_path):
-            with open(matrix_data_path, 'r') as f:
+            with open(matrix_data_path) as f:
                 data = json.load(f)
 
             # Calculate consistency from nodes

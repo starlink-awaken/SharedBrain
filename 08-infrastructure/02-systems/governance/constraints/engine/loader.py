@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 GraphLoader - 图谱加载器
 
@@ -6,10 +5,9 @@ GraphLoader - 图谱加载器
 支持节点查询、边查询、孤岛检测等核心功能
 """
 
-from pathlib import Path
-from typing import Dict, List, Optional, Set
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass
@@ -22,7 +20,7 @@ class Node:
     title: str
     in_degree: int = 0
     out_degree: int = 0
-    metadata: Dict = field(default_factory=dict)
+    metadata: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -66,7 +64,7 @@ class GraphLoader:
         if not self.graph_path.exists():
             raise FileNotFoundError(f"Graph file not found: {self.graph_path}")
 
-        with open(self.graph_path, 'r', encoding='utf-8') as f:
+        with open(self.graph_path, encoding='utf-8') as f:
             data = json.load(f)
             self._graph_cache = data
             return data
@@ -76,7 +74,7 @@ class GraphLoader:
         self._graph_cache = None
         return self.load()
 
-    def get_nodes(self, layer_filter: List[str] = None, node_type_filter: str = None) -> Dict[str, Node]:
+    def get_nodes(self, layer_filter: list[str] = None, node_type_filter: str = None) -> dict[str, Node]:
         """
         获取节点，支持过滤
 
@@ -112,7 +110,7 @@ class GraphLoader:
 
         return nodes
 
-    def get_edges(self, node: str = None, relation_filter: str = None) -> List[Edge]:
+    def get_edges(self, node: str = None, relation_filter: str = None) -> list[Edge]:
         """
         获取边
 
@@ -145,7 +143,7 @@ class GraphLoader:
 
         return edges
 
-    def find_islands(self) -> List[str]:
+    def find_islands(self) -> list[str]:
         """
         识别孤岛文件（无入度也无出度的节点）
 
@@ -156,7 +154,7 @@ class GraphLoader:
         edges = self.get_edges()
 
         # 收集所有有连接的节点
-        connected: Set[str] = set()
+        connected: set[str] = set()
         for edge in edges:
             connected.add(edge.source)
             connected.add(edge.target)
@@ -166,7 +164,7 @@ class GraphLoader:
 
         return islands
 
-    def find_hotspots(self, top_n: int = 10) -> List[tuple]:
+    def find_hotspots(self, top_n: int = 10) -> list[tuple]:
         """
         识别热点文件（连接数最多的节点）
 
@@ -188,7 +186,7 @@ class GraphLoader:
         degrees.sort(key=lambda x: x[1], reverse=True)
         return degrees[:top_n]
 
-    def get_layer_distribution(self) -> Dict[str, int]:
+    def get_layer_distribution(self) -> dict[str, int]:
         """
         获取层级分布统计
 
@@ -204,7 +202,7 @@ class GraphLoader:
 
         return distribution
 
-    def find_layer_violations(self) -> List[dict]:
+    def find_layer_violations(self) -> list[dict]:
         """
         查找层级流向违规
 
@@ -239,7 +237,7 @@ class GraphLoader:
 
         return violations
 
-    def get_node_by_path(self, path: str) -> Optional[Node]:
+    def get_node_by_path(self, path: str) -> Node | None:
         """根据路径获取节点"""
         nodes = self.get_nodes()
         for node in nodes.values():

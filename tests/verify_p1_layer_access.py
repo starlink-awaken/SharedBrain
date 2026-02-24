@@ -8,23 +8,22 @@ follows the correct principle:
 - Lower layer needs permission to access higher layer
 """
 
-import sys
 import os
+import sys
 
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
-from pathlib import Path
 
 # Import the FileRuleEngine
 try:
-    from governance.constraints.file_rule import FileRuleEngine, LAYER_MAP
+    from governance.constraints.file_rule import LAYER_MAP, FileRuleEngine
 except ImportError:
     # Try alternative import path
     sys.path.append(
         os.path.abspath(os.path.join(os.path.dirname(__file__), "../08-infrastructure/02-systems/governance/"))
     )
-    from constraints.file_rule import FileRuleEngine, LAYER_MAP
+    from constraints.file_rule import LAYER_MAP, FileRuleEngine
 
 
 def test_layer_mapping():

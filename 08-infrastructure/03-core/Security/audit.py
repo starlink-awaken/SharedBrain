@@ -10,17 +10,15 @@ Task: M5-4 (Phase 1 Week 1)
 Date: 2026-02-13
 """
 
+import hashlib
+import json
 import os
 import sqlite3
-import json
 import time
-import hashlib
-from typing import Optional, Dict, List, Any
-from dataclasses import dataclass, asdict
-from datetime import datetime
+from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from contextlib import contextmanager
+from typing import Any
 
 
 class AuditError(Exception):
@@ -78,12 +76,12 @@ class AuditEntry:
     action: ActionType
     resource: str
     result: str  # success, failure, partial
-    details: Optional[Dict[str, Any]] = None
-    ip_address: Optional[str] = None
-    user_agent: Optional[str] = None
-    session_id: Optional[str] = None
+    details: dict[str, Any] | None = None
+    ip_address: str | None = None
+    user_agent: str | None = None
+    session_id: str | None = None
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         """Convert to dictionary"""
         data = {
             "entry_id": self.entry_id,
@@ -113,7 +111,7 @@ class AuditLog:
     a chain that can detect any tampering.
     """
 
-    def __init__(self, db_path: str, chain_password: Optional[str] = None):
+    def __init__(self, db_path: str, chain_password: str | None = None):
         """
         Initialize audit log.
 
@@ -211,7 +209,7 @@ class AuditLog:
         data = f"{entry_data}:{prev_hash}:{self.chain_password}"
         return hashlib.sha256(data.encode()).hexdigest()
 
-    def _get_last_entry(self) -> Optional[Dict]:
+    def _get_last_entry(self) -> dict | None:
         """Get last entry in chain"""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
@@ -254,10 +252,10 @@ class AuditLog:
         action: ActionType,
         resource: str,
         result: str = "success",
-        details: Optional[Dict] = None,
-        ip_address: Optional[str] = None,
-        user_agent: Optional[str] = None,
-        session_id: Optional[str] = None
+        details: dict | None = None,
+        ip_address: str | None = None,
+        user_agent: str | None = None,
+        session_id: str | None = None
     ) -> int:
         """
         Log an audit entry.
@@ -330,7 +328,7 @@ class AuditLog:
 
         return entry_id
 
-    def verify_chain(self) -> tuple[bool, List[str]]:
+    def verify_chain(self) -> tuple[bool, list[str]]:
         """
         Verify the integrity of the audit chain.
 
@@ -396,15 +394,15 @@ class AuditLog:
 
     def query(
         self,
-        actor: Optional[str] = None,
-        action: Optional[ActionType] = None,
-        resource: Optional[str] = None,
-        result: Optional[str] = None,
-        start_time: Optional[float] = None,
-        end_time: Optional[float] = None,
+        actor: str | None = None,
+        action: ActionType | None = None,
+        resource: str | None = None,
+        result: str | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None,
         limit: int = 100,
         offset: int = 0
-    ) -> List[AuditEntry]:
+    ) -> list[AuditEntry]:
         """
         Query audit log entries.
 
@@ -482,7 +480,7 @@ class AuditLog:
         conn.close()
         return entries
 
-    def get_entry(self, entry_id: int) -> Optional[AuditEntry]:
+    def get_entry(self, entry_id: int) -> AuditEntry | None:
         """Get specific entry by ID"""
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
@@ -515,7 +513,7 @@ class AuditLog:
             session_id=row["session_id"],
         )
 
-    def get_statistics(self) -> Dict[str, Any]:
+    def get_statistics(self) -> dict[str, Any]:
         """Get audit log statistics"""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
@@ -569,7 +567,7 @@ class AuditLog:
         conn.close()
         return stats
 
-    def export(self, format: str = "json", filepath: Optional[str] = None) -> str:
+    def export(self, format: str = "json", filepath: str | None = None) -> str:
         """
         Export audit log.
 
@@ -606,10 +604,10 @@ class AuditLog:
 
 
 # Default instance
-_default_audit_log: Optional[AuditLog] = None
+_default_audit_log: AuditLog | None = None
 
 
-def get_audit_log(db_path: Optional[str] = None) -> AuditLog:
+def get_audit_log(db_path: str | None = None) -> AuditLog:
     """Get or create default audit log"""
     global _default_audit_log
     if _default_audit_log is None:
@@ -632,17 +630,17 @@ def log_action(
     return audit.log(actor, action, resource, **kwargs)
 
 
-def log_login(actor: str, ip: Optional[str] = None, **kwargs) -> int:
+def log_login(actor: str, ip: str | None = None, **kwargs) -> int:
     """Log a login event"""
     return log_action(actor, ActionType.LOGIN, "auth:session", ip_address=ip, **kwargs)
 
 
-def log_logout(actor: str, ip: Optional[str] = None, **kwargs) -> int:
+def log_logout(actor: str, ip: str | None = None, **kwargs) -> int:
     """Log a logout event"""
     return log_action(actor, ActionType.LOGOUT, "auth:session", ip_address=ip, **kwargs)
 
 
-def log_failed_login(actor: str, ip: Optional[str] = None, **kwargs) -> int:
+def log_failed_login(actor: str, ip: str | None = None, **kwargs) -> int:
     """Log a failed login"""
     return log_action(actor, ActionType.LOGIN_FAILED, "auth:session",
                       result="failure", ip_address=ip, **kwargs)
@@ -653,7 +651,7 @@ def log_data_access(actor: str, operation: ActionType, resource: str, **kwargs) 
     return log_action(actor, operation, resource, **kwargs)
 
 
-def log_security_event(actor: str, event_type: ActionType, details: Dict, **kwargs) -> int:
+def log_security_event(actor: str, event_type: ActionType, details: dict, **kwargs) -> int:
     """Log security event"""
     return log_action(actor, event_type, "security", result="failure", details=details, **kwargs)
 

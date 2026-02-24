@@ -136,7 +136,7 @@ class DeadLetterQueue:
             self._entries.clear()
 
     def get_stats(self) -> dict[str, int]:
-        stats = {reason: 0 for reason in sorted(VALID_DLQ_REASONS)}
+        stats = dict.fromkeys(sorted(VALID_DLQ_REASONS), 0)
         with self._lock:
             values = tuple(self._entries.values())
 

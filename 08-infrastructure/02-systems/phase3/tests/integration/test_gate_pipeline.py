@@ -1,15 +1,15 @@
 from __future__ import annotations
 
+import pathlib
 from collections.abc import Generator
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
-import pathlib
 from typing import Any, cast
 
 import pytest
-
 from memory import event_log as event_log_module
 from memory.event_log import EventLogManager
+
 from phase3.bus.ack_manager import _ack_manager
 from phase3.bus.models import MessageEnvelope, create_envelope
 from phase3.bus.router import _router
@@ -149,7 +149,7 @@ def _install_gate_pipeline(state: object) -> list[MessageEnvelope]:
         if operation == "evaluate":
             level = GateLevel[cast(str, payload["gate_level"]).upper()]
             evaluator = cast(str, payload.get("evaluator", "worker"))
-            raw_evidence = cast(tuple[dict[str, object], ...], payload.get("raw_evidence", tuple()))
+            raw_evidence = cast(tuple[dict[str, object], ...], payload.get("raw_evidence", ()))
 
             if level is GateLevel.G1:
                 prior_g0_pass = [

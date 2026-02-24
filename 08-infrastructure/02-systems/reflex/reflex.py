@@ -1,9 +1,9 @@
+import datetime
 import os
 import sys
-import json
-import datetime
 import threading
-from typing import Callable, Dict, List, Any
+from collections.abc import Callable
+from typing import Any
 
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
@@ -16,22 +16,22 @@ class Reflex:
     """
 
     _instance = None
-    _listeners: Dict[str, List[Callable]] = {}
+    _listeners: dict[str, list[Callable]] = {}
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(Reflex, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._listeners = {}
         return cls._instance
 
-    def on(self, event_type: str, callback: Callable[[Dict[str, Any]], None]):
+    def on(self, event_type: str, callback: Callable[[dict[str, Any]], None]):
         """Register a listener for an event type."""
         if event_type not in self._listeners:
             self._listeners[event_type] = []
         self._listeners[event_type].append(callback)
         print(f"[Reflex] Registered listener for: {event_type}")
 
-    def dispatch(self, event_type: str, payload: Dict[str, Any] = None):
+    def dispatch(self, event_type: str, payload: dict[str, Any] = None):
         """Dispatch an event to all registered listeners."""
         if payload is None:
             payload = {}

@@ -4,17 +4,12 @@
 Orchestrates the formation of dynamic squads based on task priority and worker CCI.
 """
 
-import sys
-import os
-import json
-import time
-import re
-import sqlite3
-import hashlib
 import random
+import re
+import sys
+import time
 from pathlib import Path
-from datetime import datetime, timezone
-from typing import List, Dict, Any
+from typing import Any
 
 # Add project paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent
@@ -23,11 +18,16 @@ sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/phase3"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 
-from phase3.squads.models import get_squad_registry, SquadDefinition, SquadMandate, CapabilityRequirement
-from phase3.squads.matcher import get_squad_matcher, AgentLoad
-from phase3.squads.cci_engine import AgentCapabilities
+from ils_core import EventType, get_ils
+
+from phase3.squads.matcher import AgentLoad, get_squad_matcher
+from phase3.squads.models import (
+    CapabilityRequirement,
+    SquadDefinition,
+    SquadMandate,
+    get_squad_registry,
+)
 from phase3.squads.worker_registry import WorkerRegistry
-from ils_core import get_ils, EventType
 
 # Manual Mapping: Profile Skill Name -> System Capability ID
 SKILL_MAP = {
@@ -50,13 +50,13 @@ class SquadOrchestrator:
     def run_cycle(self):
         """Main orchestration cycle: Scan -> Match -> Form."""
         print("🤝 [Orchestrator] Starting cycle...")
-        
+
         # 1. Discover Workers and their current capabilities
         raw_workers = self.worker_registry.discover_workers()
-        
+
         available_agents = []
-        for wid, data in raw_workers.items():
-            active_count = len([s for s in self.registry.list_instances(state="active") 
+        for wid, _data in raw_workers.items():
+            active_count = len([s for s in self.registry.list_instances(state="active")
                               if any(m.agent_id == wid for m in s.members)])
             available_agents.append(AgentLoad(
                 agent_id=wid,
@@ -68,13 +68,13 @@ class SquadOrchestrator:
         # 2. Parse GLOBAL_TODO for P0/P1 tasks needing squads
         tasks = self._parse_tasks()
         print(f"   Detected {len(tasks)} tasks needing squads.")
-        
+
         for task in tasks:
             if self._is_task_assigned(task['id']):
                 continue
-                
+
             print(f"   Processing Task: {task['name']} (Priority: {task['priority']})")
-            
+
             # 3. Match and Form
             definition = SquadDefinition(
                 squad_type="hacker_squad",
@@ -84,12 +84,12 @@ class SquadOrchestrator:
                     CapabilityRequirement("CAP-L3-evolution_engine-001", "Arch", True, 0.6),
                     CapabilityRequirement("CAP-L3-lifecycle_orchestration-013", "Code", True, 0.6),
                 ),
-                gate_requirements=tuple(),
+                gate_requirements=(),
                 max_concurrent=5
             )
-            
+
             result = self.matcher.find_candidates(definition, available_agents)
-            
+
             if result.success:
                 squad = self._form_squad(task, definition, result.selected_agents)
                 member_names = ", ".join([m.agent_id for m in squad.members])
@@ -97,27 +97,27 @@ class SquadOrchestrator:
             else:
                 print(f"   ⚠️ Match Failed for {task['id']}: {result.failure_reason}")
 
-    def _parse_tasks(self) -> List[Dict]:
+    def _parse_tasks(self) -> list[dict]:
         """Parses GLOBAL_TODO.md for P0/P1 items using robust regex."""
         tasks = []
         if not self.todo_path.exists(): return tasks
-        
+
         try:
             content = self.todo_path.read_text()
             # Find P0 and P1 sections
             p0_section = re.search(r"## .*?P0.*?\n(.*?)(##|$)", content, re.DOTALL)
             p1_section = re.search(r"## .*?P1.*?\n(.*?)(##|$)", content, re.DOTALL)
-            
+
             if p0_section:
                 for match in re.finditer(r"- \[ \] (.*)", p0_section.group(1)):
                     name = match.group(1).strip()
                     tasks.append({"id": f"INT-20260221-{random.randint(1000, 9999)}", "name": name, "priority": "p0"})
-            
+
             if p1_section:
                 for match in re.finditer(r"- \[ \] (.*)", p1_section.group(1)):
                     name = match.group(1).strip()
                     tasks.append({"id": f"INT-20260221-{random.randint(1000, 9999)}", "name": name, "priority": "p1"})
-                    
+
         except Exception as e:
             print(f"Error parsing TODO: {e}")
         return tasks
@@ -134,13 +134,13 @@ class SquadOrchestrator:
             constraints=("Follow ILS S1-S5",),
             max_duration_hours=24
         )
-        
+
         squad = self.registry.create_instance(
             definition=definition,
             mandate=mandate,
             metadata={"priority": task['priority']}
         )
-        
+
         # Add members
         from phase3.squads.models import SquadMember
         members = []
@@ -151,11 +151,11 @@ class SquadOrchestrator:
                 capabilities=frozenset(),
                 joined_at=time.time()
             ))
-        
+
         # Transition to active
         machine = squad.state_machine.transition("active")
         squad = self.registry.update_instance(squad.squad_id, members=tuple(members), state_machine=machine)
-        
+
         # Log to Bus
         self.ils.log_event(
             event_type=EventType.SYSTEM,
@@ -169,7 +169,7 @@ class SquadOrchestrator:
                 "priority": task['priority']
             }
         )
-        
+
         return squad
 
 if __name__ == "__main__":

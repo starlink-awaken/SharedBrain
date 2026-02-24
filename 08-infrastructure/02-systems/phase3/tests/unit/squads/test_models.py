@@ -10,7 +10,6 @@ from unittest.mock import patch
 import pytest
 
 from phase3.core.constants import GateLevel
-from phase3.squads import models
 from phase3.squads.models import (
     CapabilityRequirement,
     GateRequirement,

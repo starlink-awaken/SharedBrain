@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import FrozenInstanceError
-import threading
 
 import pytest
 
-from phase3.kpi.baseline import KPIBaseline, KPIValue, PRIMARY_KPIS, SECONDARY_KPIS, TERTIARY_KPIS
+from phase3.kpi.baseline import PRIMARY_KPIS, SECONDARY_KPIS, TERTIARY_KPIS, KPIBaseline, KPIValue
 from phase3.kpi.trend import KPITrend, KPITrendAnalyzer, TrendDirection, get_trend_analyzer
 
 _ALL_KPIS: tuple[str, ...] = PRIMARY_KPIS + SECONDARY_KPIS + TERTIARY_KPIS
@@ -63,7 +63,7 @@ def _baseline_from_values(values: dict[str, float], *, collected_at: float = 10.
 
 
 def _constant_baseline(value: float, *, collected_at: float = 10.0) -> KPIBaseline:
-    return _baseline_from_values({name: value for name in _ALL_KPIS}, collected_at=collected_at)
+    return _baseline_from_values(dict.fromkeys(_ALL_KPIS, value), collected_at=collected_at)
 
 
 def _find_trend(trends: tuple[KPITrend, ...], name: str) -> KPITrend:
@@ -110,8 +110,8 @@ def test_analyze_trend_returns_all_kpis_in_expected_order() -> None:
 
 def test_analyze_trend_returns_correct_trend_attributes() -> None:
     analyzer = KPITrendAnalyzer()
-    previous = _baseline_from_values({name: 1.0 for name in _ALL_KPIS}, collected_at=10.0)
-    current_values = {name: 1.0 for name in _ALL_KPIS}
+    previous = _baseline_from_values(dict.fromkeys(_ALL_KPIS, 1.0), collected_at=10.0)
+    current_values = dict.fromkeys(_ALL_KPIS, 1.0)
     current_values["throughput"] = 1.2
     current = _baseline_from_values(current_values, collected_at=11.0)
 
@@ -136,8 +136,8 @@ def test_analyze_trend_returns_correct_trend_attributes() -> None:
 
 def test_throughput_higher_is_improving() -> None:
     analyzer = KPITrendAnalyzer()
-    previous = _baseline_from_values({name: 1.0 for name in _ALL_KPIS}, collected_at=10.0)
-    current_values = {name: 1.0 for name in _ALL_KPIS}
+    previous = _baseline_from_values(dict.fromkeys(_ALL_KPIS, 1.0), collected_at=10.0)
+    current_values = dict.fromkeys(_ALL_KPIS, 1.0)
     current_values["throughput"] = 1.2
     current = _baseline_from_values(current_values, collected_at=11.0)
 
@@ -150,8 +150,8 @@ def test_throughput_higher_is_improving() -> None:
 
 def test_throughput_lower_is_degrading() -> None:
     analyzer = KPITrendAnalyzer()
-    previous = _baseline_from_values({name: 1.0 for name in _ALL_KPIS}, collected_at=10.0)
-    current_values = {name: 1.0 for name in _ALL_KPIS}
+    previous = _baseline_from_values(dict.fromkeys(_ALL_KPIS, 1.0), collected_at=10.0)
+    current_values = dict.fromkeys(_ALL_KPIS, 1.0)
     current_values["throughput"] = 0.9
     current = _baseline_from_values(current_values, collected_at=11.0)
 
@@ -162,7 +162,7 @@ def test_throughput_lower_is_degrading() -> None:
 
 def test_latency_lower_is_improving() -> None:
     analyzer = KPITrendAnalyzer()
-    previous_values = {name: 1.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 1.0)
     previous_values["latency"] = 200.0
     current_values = dict(previous_values)
     current_values["latency"] = 150.0
@@ -178,7 +178,7 @@ def test_latency_lower_is_improving() -> None:
 
 def test_latency_higher_is_degrading() -> None:
     analyzer = KPITrendAnalyzer()
-    previous_values = {name: 1.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 1.0)
     previous_values["latency"] = 200.0
     current_values = dict(previous_values)
     current_values["latency"] = 210.0
@@ -206,7 +206,7 @@ def test_no_change_is_stable() -> None:
 
 def test_error_rate_higher_is_degrading() -> None:
     analyzer = KPITrendAnalyzer()
-    previous_values = {name: 1.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 1.0)
     previous_values["error_rate"] = 0.05
     current_values = dict(previous_values)
     current_values["error_rate"] = 0.08
@@ -221,7 +221,7 @@ def test_error_rate_higher_is_degrading() -> None:
 
 def test_error_rate_lower_is_improving() -> None:
     analyzer = KPITrendAnalyzer()
-    previous_values = {name: 1.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 1.0)
     previous_values["error_rate"] = 0.08
     current_values = dict(previous_values)
     current_values["error_rate"] = 0.05
@@ -236,7 +236,7 @@ def test_error_rate_lower_is_improving() -> None:
 
 def test_exceeds_tolerance_when_degradation_exceeds_threshold() -> None:
     analyzer = KPITrendAnalyzer(degradation_tolerance=0.05)
-    previous_values = {name: 100.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 100.0)
     current_values = dict(previous_values)
     current_values["throughput"] = 90.0  # 10% degradation, exceeds 5% tolerance
 
@@ -250,7 +250,7 @@ def test_exceeds_tolerance_when_degradation_exceeds_threshold() -> None:
 
 def test_does_not_exceed_tolerance_when_degradation_within_threshold() -> None:
     analyzer = KPITrendAnalyzer(degradation_tolerance=0.05)
-    previous_values = {name: 100.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 100.0)
     current_values = dict(previous_values)
     current_values["throughput"] = 98.0  # 2% degradation, within 5% tolerance
 
@@ -263,7 +263,7 @@ def test_does_not_exceed_tolerance_when_degradation_within_threshold() -> None:
 
 def test_analyze_trend_with_override_tolerance() -> None:
     analyzer = KPITrendAnalyzer(degradation_tolerance=0.10)
-    previous_values = {name: 100.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 100.0)
     current_values = dict(previous_values)
     current_values["throughput"] = 90.0
 
@@ -285,7 +285,7 @@ def test_analyze_trend_raises_for_unit_mismatch() -> None:
     analyzer = KPITrendAnalyzer()
     previous = _constant_baseline(1.0, collected_at=10.0)
 
-    values = {name: 1.0 for name in _ALL_KPIS}
+    values = dict.fromkeys(_ALL_KPIS, 1.0)
     current = _baseline_from_values(values, collected_at=11.0)
     bad_current = KPIBaseline(
         baseline_id=current.baseline_id,
@@ -411,7 +411,7 @@ def test_get_stability_score_for_all_stable_is_one() -> None:
 
 def test_get_stability_score_for_all_improving_is_one() -> None:
     analyzer = KPITrendAnalyzer()
-    previous_values = {name: 1.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 1.0)
     current_values = {}
     for name in _ALL_KPIS:
         if _OPERATORS[name] == ">=":
@@ -429,7 +429,7 @@ def test_get_stability_score_for_all_improving_is_one() -> None:
 def test_get_stability_score_penalizes_significant_degradation_more_than_minor() -> None:
     analyzer = KPITrendAnalyzer()
 
-    base_values = {name: 100.0 for name in _ALL_KPIS}
+    base_values = dict.fromkeys(_ALL_KPIS, 100.0)
     minor_values = dict(base_values)
     minor_values["throughput"] = 97.0  # 3% degradation
 
@@ -454,7 +454,7 @@ def test_get_stability_score_penalizes_significant_degradation_more_than_minor()
 
 def test_get_stability_score_returns_zero_for_empty_input() -> None:
     analyzer = KPITrendAnalyzer()
-    assert analyzer.get_stability_score(tuple()) == pytest.approx(0.0)
+    assert analyzer.get_stability_score(()) == pytest.approx(0.0)
 
 
 def test_get_stability_score_raises_for_incomplete_trends() -> None:
@@ -487,7 +487,7 @@ def test_get_stability_score_raises_for_incomplete_trends() -> None:
 def test_get_stability_score_respects_tolerance_override() -> None:
     analyzer = KPITrendAnalyzer(degradation_tolerance=0.01)  # Very strict
 
-    base_values = {name: 100.0 for name in _ALL_KPIS}
+    base_values = dict.fromkeys(_ALL_KPIS, 100.0)
     degraded_values = dict(base_values)
     degraded_values["throughput"] = 95.0  # 5% degradation
 
@@ -507,7 +507,7 @@ def test_get_stability_score_respects_tolerance_override() -> None:
 def test_get_stability_score_buckets_weighted_correctly() -> None:
     analyzer = KPITrendAnalyzer(degradation_tolerance=0.10)
 
-    base_values = {name: 100.0 for name in _ALL_KPIS}
+    base_values = dict.fromkeys(_ALL_KPIS, 100.0)
 
     primary_degraded = dict(base_values)
     primary_degraded["throughput"] = 90.0
@@ -549,8 +549,8 @@ def test_get_trend_analyzer_is_thread_safe_singleton() -> None:
 
 def test_percentage_change_handles_zero_previous() -> None:
     analyzer = KPITrendAnalyzer()
-    previous_values = {name: 0.0 for name in _ALL_KPIS}
-    current_values = {name: 0.2 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 0.0)
+    current_values = dict.fromkeys(_ALL_KPIS, 0.2)
 
     previous = _baseline_from_values(previous_values, collected_at=10.0)
     current = _baseline_from_values(current_values, collected_at=11.0)
@@ -562,8 +562,8 @@ def test_percentage_change_handles_zero_previous() -> None:
 
 def test_percentage_change_handles_both_zero() -> None:
     analyzer = KPITrendAnalyzer()
-    previous_values = {name: 0.0 for name in _ALL_KPIS}
-    current_values = {name: 0.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 0.0)
+    current_values = dict.fromkeys(_ALL_KPIS, 0.0)
 
     previous = _baseline_from_values(previous_values, collected_at=10.0)
     current = _baseline_from_values(current_values, collected_at=11.0)
@@ -576,7 +576,7 @@ def test_percentage_change_handles_both_zero() -> None:
 
 def test_degradation_ratio_clamped_to_zero_for_improvement() -> None:
     analyzer = KPITrendAnalyzer()
-    previous_values = {name: 1.0 for name in _ALL_KPIS}
+    previous_values = dict.fromkeys(_ALL_KPIS, 1.0)
     current_values = {}
     for name in _ALL_KPIS:
         if _OPERATORS[name] == ">=":

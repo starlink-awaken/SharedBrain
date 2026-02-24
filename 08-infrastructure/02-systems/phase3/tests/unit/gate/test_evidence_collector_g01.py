@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import threading
+import time
 from dataclasses import FrozenInstanceError
 from datetime import datetime, timedelta
 from types import MappingProxyType
-import threading
-import time
 from unittest.mock import patch
 
 import pytest
@@ -84,7 +84,7 @@ def test_collection_result_creation_success_and_failure_cases() -> None:
     success = CollectionResult(
         bundle=bundle,
         success=True,
-        errors=tuple(),
+        errors=(),
         missing_types=frozenset(),
         collection_duration_seconds=0.01,
     )

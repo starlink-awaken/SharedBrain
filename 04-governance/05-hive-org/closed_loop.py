@@ -1,8 +1,7 @@
 import json
-import time
 import os
-from typing import Dict, Any, List, Tuple, Optional
 from pathlib import Path
+from typing import Any
 
 
 class MetaReviewer:
@@ -11,11 +10,11 @@ class MetaReviewer:
     Forces multi-perspective audit before and after any system action.
     """
 
-    def __init__(self, root_dir: Optional[Path] = None):
+    def __init__(self, root_dir: Path | None = None):
         self.root_dir = root_dir or Path(__file__).resolve().parents[3]
         self.alignment_threshold = 0.8
 
-    def evaluate_intent(self, intent: Dict[str, Any]) -> Tuple[bool, str]:
+    def evaluate_intent(self, intent: dict[str, Any]) -> tuple[bool, str]:
         """
         [PRE-ACTION] Evaluates if the task aligns with the system's Grand Blueprint.
         Evaluates from: Architect, Security, and Auditor perspectives.
@@ -43,7 +42,7 @@ class MetaReviewer:
 
     def analyze_impact(
         self, task_id: str, expected_gain: float, actual_gain: float
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         [POST-ACTION] Analyzes if the outcome delivered the promised value.
         If Actual < Expected, flags for mandatory review.
@@ -76,16 +75,16 @@ class ProjectLifeCycle:
         "EVOLUTION",
     ]
 
-    def __init__(self, root_dir: Optional[Path] = None):
+    def __init__(self, root_dir: Path | None = None):
         self.root_dir = root_dir or Path(__file__).resolve().parents[3]
         self.registry_path = self.root_dir / "07-memory/02-state/project_registry.json"
         self.active_projects = self._load_registry()
 
-    def _load_registry(self) -> Dict[str, str]:
+    def _load_registry(self) -> dict[str, str]:
         if not self.registry_path.exists():
             return {}
         try:
-            with open(self.registry_path, "r") as f:
+            with open(self.registry_path) as f:
                 return json.load(f)
         except Exception:
             return {}

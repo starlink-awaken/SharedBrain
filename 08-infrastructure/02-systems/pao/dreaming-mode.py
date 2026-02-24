@@ -1,13 +1,11 @@
-import os
-import json
-import time
-import sqlite3
-import re
 import hashlib
-from pathlib import Path
-from typing import List, Dict, Any, Set, Tuple
+import json
+import os
+import re
+import sqlite3
 from collections import defaultdict
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass
@@ -50,7 +48,7 @@ class DreamingMode:
             "strengthened_relations": strengthened,
         }
 
-    def _distill_recent_events(self) -> List[ConsolidatedFact]:
+    def _distill_recent_events(self) -> list[ConsolidatedFact]:
         """
         Aggregate recent SQLite events into high-density facts.
         Groups events by intent class, computes aggregate statistics.
@@ -62,7 +60,7 @@ class DreamingMode:
 
             cursor.execute(
                 """
-                SELECT payload, type FROM events 
+                SELECT payload, type FROM events
                 WHERE type IN ('user_command', 'system_event')
                 ORDER BY timestamp DESC LIMIT 50
             """
@@ -76,7 +74,7 @@ class DreamingMode:
 
             facts_by_intent = defaultdict(lambda: {"count": 0, "payloads": []})
 
-            for payload_str, event_type in rows:
+            for payload_str, _event_type in rows:
                 try:
                     payload = json.loads(payload_str)
                     query = payload.get("query", "")
@@ -129,11 +127,11 @@ class DreamingMode:
             documents = {}
             for file in files:
                 try:
-                    with open(os.path.join(self.knowledge_dir, file), "r") as f:
+                    with open(os.path.join(self.knowledge_dir, file)) as f:
                         doc = json.load(f)
                         content = str(doc.get("content", "")).lower()
                         documents[file] = self._extract_terms(content)
-                except (json.JSONDecodeError, IOError):
+                except (OSError, json.JSONDecodeError):
                     pass
 
             redundancy_count = 0
@@ -169,7 +167,7 @@ class DreamingMode:
                 print("  [Dreaming] Matrix file not found.")
                 return 0
 
-            with open(self.matrix_path, "r") as f:
+            with open(self.matrix_path) as f:
                 matrix_data = json.load(f)
 
             if "relations" not in matrix_data:
@@ -214,7 +212,7 @@ class DreamingMode:
         else:
             return "OTHER"
 
-    def _aggregate_payloads(self, payloads: List[Dict[str, Any]]) -> str:
+    def _aggregate_payloads(self, payloads: list[dict[str, Any]]) -> str:
         """Aggregate multiple payloads into single consolidated statement."""
         if not payloads:
             return ""
@@ -225,12 +223,12 @@ class DreamingMode:
 
         return json.dumps(payloads[0])
 
-    def _extract_terms(self, text: str) -> Set[str]:
+    def _extract_terms(self, text: str) -> set[str]:
         """Extract normalized terms from text."""
         terms = re.split(r"[\s_\-./]+", text)
         return {t for t in terms if len(t) > 2}
 
-    def _jaccard_similarity(self, set1: Set[str], set2: Set[str]) -> float:
+    def _jaccard_similarity(self, set1: set[str], set2: set[str]) -> float:
         """Compute Jaccard similarity between two sets."""
         if not set1 or not set2:
             return 1.0 if set1 == set2 else 0.0

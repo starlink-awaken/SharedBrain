@@ -1,6 +1,11 @@
-import pytest
 import os
+import sys
 import tempfile
+from pathlib import Path
+
+# Add the hive system to path
+sys.path.insert(0, str(Path(__file__).parent.parent / "08-infrastructure" / "02-systems" / "hive"))
+
 from zk_poa import ZKPoA
 
 

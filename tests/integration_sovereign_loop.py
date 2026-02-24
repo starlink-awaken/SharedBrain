@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import sys
-import os
 from pathlib import Path
 
 # Setup Paths
@@ -11,16 +10,17 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure" / "02-systems" / "matrix"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure" / "02-systems" / "evolution"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure" / "03-core" / "Cost"))
 
+from ils_core import get_ils
 from memrl_engine import MEMRLEngine
 from qmd_store import QMDStore
-from ils_core import get_ils
+
 
 def run_test():
     print("--- 1. Initializing Sovereign Loop ---")
     store = QMDStore()
     engine = MEMRLEngine(qmd_store=store)
     ils = get_ils()
-    
+
     # Ensure Test-Agent exists in ledger
     ils.ledger.apply_rebate("@Test-Agent", 0, "Init")
     initial_balance = ils.ledger.get_balance("@Test-Agent")
@@ -32,7 +32,7 @@ def run_test():
         goal="Refactor Memory",
         constraints=["Symmetry > 0.8", "Minimalism > 0.7"]
     )
-    
+
     print("\n--- 3. Simulating High-Taste Action ---")
     elegant_code = """
 class CognitiveModule:
@@ -50,21 +50,21 @@ class SemanticSymmetry:
         result="success",
         content=elegant_code
     )
-    
-    exp_id = engine.add_experience(
+
+    engine.add_experience(
         intent_id=intent_id,
         action="Created CognitiveModule with symmetry",
         result="Success: Code taste score was high.",
         feedback=1.0
     )
-    
+
     print("\n--- 4. Distilling & Solidifying Gene ---")
-    gene_id = engine.distill_gene(intent_id)
-    
+    engine.distill_gene(intent_id)
+
     print("\n--- 5. Verifying Results ---")
     final_balance = ils.ledger.get_balance("@Test-Agent")
     print(f"Final Balance: {final_balance} EU (Rebate: {final_balance - initial_balance})")
-    
+
     # Check by common gene tag
     results = store.search_by_tags(["gene"])
     if results:

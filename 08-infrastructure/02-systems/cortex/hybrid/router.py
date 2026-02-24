@@ -4,11 +4,11 @@ Location: 08-infrastructure/02-systems/cortex/hybrid/router.py
 Description: Routes prompts to appropriate model based on criteria.
 """
 
-import os
 import json
 import re
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Dict, Any, Optional, List, Iterator
+
 from .adapter import GroupAdapter
 
 ROOT_DIR = Path(__file__).resolve().parents[4]
@@ -25,7 +25,7 @@ class ModelRouter:
         }
         self.current_strategy = self._load_strategy(default_strategy)
 
-    def _load_strategy(self, name: str) -> Dict:
+    def _load_strategy(self, name: str) -> dict:
         path = STRATEGY_DIR / f"{name}.jsonc"
         if not path.exists():
             print(f"⚠️ [Router] Strategy {name} not found, using defaults.")
@@ -64,7 +64,7 @@ class ModelRouter:
 
         return adapter.generate_stream(prompt, options={"strategy_model": model_override})
 
-    def _get_strategy_override(self, tier: str) -> Optional[str]:
+    def _get_strategy_override(self, tier: str) -> str | None:
         if not self.current_strategy:
             return None
         mapping = {"reasoning": "ultrabrain", "operational": "unspecified-high", "reflex": "quick"}

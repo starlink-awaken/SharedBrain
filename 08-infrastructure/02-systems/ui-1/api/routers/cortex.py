@@ -1,6 +1,7 @@
-import sys
 import os
-from typing import Dict, Any, Optional
+import sys
+from typing import Any
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -45,8 +46,8 @@ def get_cortex():
 
 class CortexRequest(BaseModel):
     query: str
-    context: Optional[Dict[str, Any]] = {}
-    mode: Optional[str] = "auto"
+    context: dict[str, Any] | None = {}
+    mode: str | None = "auto"
 
 
 class CortexResponse(BaseModel):
@@ -72,5 +73,5 @@ async def status():
     """
     Check if Cortex is loaded and ready.
     """
-    cortex = get_cortex()
+    get_cortex()
     return {"status": "active", "engine": "HybridCortex", "layers": ["L0", "L1", "L2", "L3", "L4"]}

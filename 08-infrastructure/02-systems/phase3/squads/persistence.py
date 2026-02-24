@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import itertools
 import threading
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from types import MappingProxyType
-from typing import Mapping, cast
+from typing import cast
 
 __all__ = (
     "SquadPersistenceEvent",
@@ -144,8 +145,8 @@ class SquadPersistenceStore:
             reason=reason,
             state_before=state_before,
             state_after=state_after,
-            added_members=tuple(),
-            removed_members=tuple(),
+            added_members=(),
+            removed_members=(),
             parent_event_id=parent_event_id,
             metadata=metadata,
         )
@@ -177,7 +178,7 @@ class SquadPersistenceStore:
     def get_events(self, squad_id: str) -> tuple[SquadPersistenceEvent, ...]:
         resolved_squad_id = _require_non_empty(squad_id, "squad_id")
         with self._lock:
-            return self._events_by_squad.get(resolved_squad_id, tuple())
+            return self._events_by_squad.get(resolved_squad_id, ())
 
     def get_event(self, event_id: str) -> SquadPersistenceEvent | None:
         resolved_event_id = _require_non_empty(event_id, "event_id")
@@ -187,7 +188,7 @@ class SquadPersistenceStore:
     def replay(self, squad_id: str, *, up_to_event_id: str | None = None) -> SquadReplayProjection:
         resolved_squad_id = _require_non_empty(squad_id, "squad_id")
         with self._lock:
-            events = self._events_by_squad.get(resolved_squad_id, tuple())
+            events = self._events_by_squad.get(resolved_squad_id, ())
 
         if not events:
             raise KeyError(f"No persisted events for squad_id '{resolved_squad_id}'.")
@@ -241,7 +242,7 @@ class SquadPersistenceStore:
         resolved_reason = _require_non_empty(reason, "reason")
 
         with self._lock:
-            existing = self._events_by_squad.get(resolved_squad_id, tuple())
+            existing = self._events_by_squad.get(resolved_squad_id, ())
             parent = self._resolve_parent_event(
                 squad_id=resolved_squad_id,
                 existing=existing,
@@ -287,7 +288,7 @@ class SquadPersistenceStore:
 
     def _build_lineage(self, parent: SquadPersistenceEvent | None) -> tuple[str, ...]:
         if parent is None:
-            return tuple()
+            return ()
         return parent.lineage + (parent.event_id,)
 
     def _slice_events_for_replay(

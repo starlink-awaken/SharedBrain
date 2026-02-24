@@ -1,14 +1,14 @@
 from __future__ import annotations
 
-from collections.abc import Generator
 import json
 import pathlib
+from collections.abc import Generator
 from typing import cast
 
 import pytest
-
 from memory import event_log as event_log_module
 from memory.event_log import EventLogManager
+
 from phase3.bus.ack_manager import _ack_manager
 from phase3.bus.models import MessageEnvelope
 from phase3.bus.router import _router

@@ -1,9 +1,8 @@
-import sys
-import os
-import time
-import threading
 import json
-from contextlib import contextmanager
+import os
+import sys
+import threading
+import time
 
 # Adjust sys.path to include api directory
 current_dir = os.path.dirname(os.path.abspath(__file__))

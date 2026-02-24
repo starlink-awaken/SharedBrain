@@ -10,7 +10,6 @@ import yaml
 
 from phase3.core.constants import CANONICAL_MESSAGE_TYPES
 
-
 DEFAULT_CONTROL_PLANE_PATH = Path(".sisyphus/plans/phase3-control-plane.yaml")
 
 

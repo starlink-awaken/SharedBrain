@@ -17,20 +17,19 @@ Layer: L2 (Governance)
 Created: 2026-02-17
 """
 
-import os
-import sys
+import fnmatch
 import json
+import os
 import time
 import uuid
-import yaml
-import fnmatch
-from pathlib import Path
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
 from datetime import datetime
 from enum import Enum
-from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Any
 
+import yaml
 
 # ============================================================================
 # ENUMS & TYPES
@@ -84,7 +83,7 @@ class ClassificationLevel(str, Enum):
 
 
 try:
-    from governance.standards.unified_models import ActionIntent, AuthResult, EventType
+    from governance.standards.unified_models import ActionIntent, EventType
 except ImportError:
 
     @dataclass
@@ -100,7 +99,7 @@ except ImportError:
         reversible: bool
         priority: int  # 0 = INT0 (highest), 1 = INT1, 2 = INT2+ (lowest)
 
-        context: Dict[str, Any] = field(default_factory=dict)
+        context: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -110,7 +109,7 @@ class AuthorizationResult:
     decision: DecisionEnum
     reason: str
     rule_id: str
-    metadata: Dict[str, Any]
+    metadata: dict[str, Any]
     timestamp: datetime = field(default_factory=datetime.now)
 
 
@@ -120,8 +119,8 @@ class RiskAssessment:
 
     risk_level: RiskLevel
     score: float  # 0.0 to 1.0
-    factors: List[str]  # Contributing factors
-    remediation: Optional[str] = None
+    factors: list[str]  # Contributing factors
+    remediation: str | None = None
     timestamp: datetime = field(default_factory=datetime.now)
 
 
@@ -130,9 +129,9 @@ class ValidationResult:
     """Result of data validation."""
 
     valid: bool
-    errors: List[str] = field(default_factory=list)
-    warnings: List[str] = field(default_factory=list)
-    sanitized_data: Optional[Dict[str, Any]] = None
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    sanitized_data: dict[str, Any] | None = None
     timestamp: datetime = field(default_factory=datetime.now)
 
 
@@ -141,9 +140,9 @@ class GovernanceDecision:
     """Result of governance policy application."""
 
     permitted: bool
-    policies_applied: List[str]
-    constraints_violated: List[str]
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    policies_applied: list[str]
+    constraints_violated: list[str]
+    metadata: dict[str, Any] = field(default_factory=dict)
     timestamp: datetime = field(default_factory=datetime.now)
 
 
@@ -158,7 +157,7 @@ class Event:
     action: str
     target: str
     result: str  # success, failure, degraded, blocked
-    payload: Dict[str, Any] = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
     classification: ClassificationLevel = ClassificationLevel.INTERNAL
 
 
@@ -171,7 +170,7 @@ class AuditEntry:
     actor: str
     action: str
     result: str
-    reason: Optional[str] = None
+    reason: str | None = None
 
 
 @dataclass
@@ -230,7 +229,7 @@ class AuthorizerPlugin(ABC):
     """Interface for authorization plugins."""
 
     @abstractmethod
-    def authorize(self, intent: ActionIntent, actor_layer: int) -> Tuple[bool, str, str]:
+    def authorize(self, intent: ActionIntent, actor_layer: int) -> tuple[bool, str, str]:
         """
         Authorize an action.
         Returns: (permitted: bool, reason: str, rule_id: str)
@@ -242,7 +241,7 @@ class HealthCheckerPlugin(ABC):
     """Interface for health checking plugins."""
 
     @abstractmethod
-    def get_system_health(self) -> Tuple[float, str]:
+    def get_system_health(self) -> tuple[float, str]:
         """
         Get current system health.
         Returns: (load: float [0.0-1.0], status: str)
@@ -269,11 +268,11 @@ class EventLoggerPlugin(ABC):
     @abstractmethod
     def retrieve_events(
         self,
-        actor: Optional[str] = None,
-        start_time: Optional[float] = None,
-        end_time: Optional[float] = None,
+        actor: str | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None,
         limit: int = 100,
-    ) -> List[Event]:
+    ) -> list[Event]:
         """Retrieve events matching criteria."""
         pass
 
@@ -295,9 +294,9 @@ class ImmuneLawSystem:
 
     def __init__(
         self,
-        authorizer: Optional[AuthorizerPlugin] = None,
-        health_checker: Optional[HealthCheckerPlugin] = None,
-        event_logger: Optional[EventLoggerPlugin] = None,
+        authorizer: AuthorizerPlugin | None = None,
+        health_checker: HealthCheckerPlugin | None = None,
+        event_logger: EventLoggerPlugin | None = None,
     ):
         """
         Initialize ILS with optional custom plugins.
@@ -314,9 +313,9 @@ class ImmuneLawSystem:
         self.name = "ILS"
         self.version = "1.1"
         self.initialized_at = datetime.now()
-        self._policy_store: Dict[str, Any] = {}
-        self._key_ring: Dict[str, Any] = {}
-        self._event_cache: List[Event] = []
+        self._policy_store: dict[str, Any] = {}
+        self._key_ring: dict[str, Any] = {}
+        self._event_cache: list[Event] = []
 
         # Load S5 Risk Engine
         try:
@@ -371,24 +370,24 @@ class ImmuneLawSystem:
             except ImportError as e:
                 print(f"WARNING: Aesthetic Economy components not loaded: {e}")
 
-    def _load_elevations(self) -> Dict[str, Any]:
+    def _load_elevations(self) -> dict[str, Any]:
         if not self._elevation_path.exists(): return {}
         try:
-            with open(self._elevation_path, 'r') as f:
+            with open(self._elevation_path) as f:
                 return json.load(f)
         except: return {}
 
-    def _save_elevations(self, data: Dict[str, Any]):
+    def _save_elevations(self, data: dict[str, Any]):
         try:
             with open(self._elevation_path, 'w') as f:
                 json.dump(data, f, indent=2)
         except: pass
 
-    def _load_layermap(self) -> Dict[str, Any]:
+    def _load_layermap(self) -> dict[str, Any]:
         """Load and parse the layermap configuration."""
         try:
             if self._layermap_path.exists():
-                with open(self._layermap_path, "r", encoding="utf-8") as f:
+                with open(self._layermap_path, encoding="utf-8") as f:
                     return yaml.safe_load(f)
         except Exception as e:
             print(f"ERROR: Failed to load layermap: {e}")
@@ -407,7 +406,7 @@ class ImmuneLawSystem:
         actor_layer: int,
         reversible: bool = True,
         priority: int = 2,
-        context: Optional[Dict[str, Any]] = None,
+        context: dict[str, Any] | None = None,
     ) -> AuthorizationResult:
         """
         Authorize an action through unified LAW pillar.
@@ -468,7 +467,7 @@ class ImmuneLawSystem:
             )
             raise
 
-    def finalize_action(self, actor: str, target: str, result: str, content: Optional[str] = None):
+    def finalize_action(self, actor: str, target: str, result: str, content: str | None = None):
         """
         RFC-011: Post-action hook to apply Aesthetic Economy rebates.
         """
@@ -548,7 +547,7 @@ class ImmuneLawSystem:
     def validate(
         self,
         data: Any,
-        schema: Dict[str, Any],
+        schema: dict[str, Any],
         direction: str = "inbound",
     ) -> ValidationResult:
         """
@@ -628,7 +627,7 @@ class ImmuneLawSystem:
             risk_score += cedar_report.get("precedent_score", 0.0)
             if cedar_report.get("precedent_score", 0) > 0:
                 factors.append("historical_violations_detected")
-            
+
             # Inherit warnings
             for w in cedar_report.get("warnings", []):
                 factors.append(f"cedar:{w}")
@@ -697,7 +696,7 @@ class ImmuneLawSystem:
     def apply_governance(
         self,
         action: str,
-        context: Dict[str, Any],
+        context: dict[str, Any],
     ) -> GovernanceDecision:
         """
         Apply all governance rules to an action.
@@ -766,7 +765,7 @@ class ImmuneLawSystem:
         self,
         data: str,
         classification: ClassificationLevel,
-        context: Optional[Dict[str, Any]] = None,
+        context: dict[str, Any] | None = None,
     ) -> EncryptedPayload:
         """
         Encrypt data according to its classification level.
@@ -793,7 +792,7 @@ class ImmuneLawSystem:
     def decrypt(
         self,
         payload: EncryptedPayload,
-        context: Optional[Dict[str, Any]] = None,
+        context: dict[str, Any] | None = None,
     ) -> str:
         """
         Decrypt an encrypted payload.
@@ -815,7 +814,7 @@ class ImmuneLawSystem:
         self,
         keyring_id: str,
         force: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Rotate encryption keys.
         """
@@ -850,7 +849,7 @@ class ImmuneLawSystem:
         action: str,
         target: str,
         result: str,
-        payload: Optional[Dict[str, Any]] = None,
+        payload: dict[str, Any] | None = None,
         classification: ClassificationLevel = ClassificationLevel.INTERNAL,
     ) -> str:
         """
@@ -870,18 +869,18 @@ class ImmuneLawSystem:
 
         event_id = self.event_logger.append_event(event)
         self._event_cache.append(event)
-        
+
         # S3 Real-time Broadcast: Emit to Context Bus
         self._emit_to_bus(event)
-        
+
         return event_id
 
     def _emit_to_bus(self, event: Event):
         """
         Non-blocking emission to Context Bus (Port 8001).
         """
-        import socket
         import json
+        import socket
         try:
             msg = {
                 "event_id": event.id,
@@ -899,12 +898,12 @@ class ImmuneLawSystem:
 
     def audit_trail(
         self,
-        actor: Optional[str] = None,
-        action: Optional[str] = None,
-        start_time: Optional[float] = None,
-        end_time: Optional[float] = None,
+        actor: str | None = None,
+        action: str | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None,
         limit: int = 100,
-    ) -> List[AuditEntry]:
+    ) -> list[AuditEntry]:
         """
         Retrieve audit trail entries.
         """
@@ -932,7 +931,7 @@ class ImmuneLawSystem:
 
         return entries[:limit]
 
-    def source_event(self, event_id: str) -> Optional[Event]:
+    def source_event(self, event_id: str) -> Event | None:
         """
         Retrieve a specific event by ID.
         """
@@ -945,8 +944,8 @@ class ImmuneLawSystem:
         self,
         from_time: float,
         to_time: float,
-        filters: Optional[Dict[str, Any]] = None,
-    ) -> List[Event]:
+        filters: dict[str, Any] | None = None,
+    ) -> list[Event]:
         """
         Replay events from a time range.
         """
@@ -977,14 +976,14 @@ class ImmuneLawSystem:
         action: str,
         target: str,
         result: str,
-        payload: Optional[Dict[str, Any]] = None,
+        payload: dict[str, Any] | None = None,
     ) -> str:
         """Internal helper to log events."""
         return self.log_event(event_type, actor, action, target, result, payload)
 
     def _policy_matches(
         self,
-        policy: Dict[str, Any],
+        policy: dict[str, Any],
         intent: ActionIntent,
         actor_layer: int,
     ) -> bool:
@@ -993,35 +992,35 @@ class ImmuneLawSystem:
 
     def _policy_evaluates_true(
         self,
-        policy: Dict[str, Any],
+        policy: dict[str, Any],
         intent: ActionIntent,
     ) -> bool:
         """Evaluate if a policy constraint is satisfied."""
         return True
 
-    def _trace_axioms(self, context: Dict[str, Any]) -> bool:
+    def _trace_axioms(self, context: dict[str, Any]) -> bool:
         """S1: Axiom Trace validation."""
         has_rfc = "rfc_id" in context or "rfc" in context
         has_task = "task_id" in context or "task" in context
-        
+
         if not (has_rfc or has_task):
             if context.get("operation") == "read":
                 return True
             return False
         return True
 
-    def _audit_rti(self, context: Dict[str, Any]) -> bool:
+    def _audit_rti(self, context: dict[str, Any]) -> bool:
         """S2: R/T/I Audit validation."""
         load, status = self.health_checker.get_system_health()
         if load > 0.95 and context.get("priority", 2) > 0:
             return False
-            
+
         if os.environ.get("SHAREDBRAIN_INTERRUPT_INT0") == "1":
             return context.get("priority", 2) == 0
-            
+
         return True
 
-    def _check_reversibility(self, context: Dict[str, Any]) -> bool:
+    def _check_reversibility(self, context: dict[str, Any]) -> bool:
         """S3: Reversibility validation."""
         operation = context.get("operation", "unknown")
         if operation in ["delete", "format", "purge"]:
@@ -1033,13 +1032,13 @@ class ImmuneLawSystem:
         return True
 
 
-    def grant_elevation(self, actor: str, layer: str, duration_sec: int = 300) -> Tuple[bool, str]:
+    def grant_elevation(self, actor: str, layer: str, duration_sec: int = 300) -> tuple[bool, str]:
         """Grant temporary privilege elevation if CCI > 0.95."""
         if self.cedar:
             cci = self.cedar.get_success_rate(actor)
             if cci < 0.95:
                 return False, f"CCI {cci:.2f} insufficient for adrenaline elevation (min 0.95)."
-        
+
         elevations = self._load_elevations()
         expires_at = time.time() + duration_sec
         elevations[actor] = {
@@ -1047,7 +1046,7 @@ class ImmuneLawSystem:
             "expires_at": expires_at
         }
         self._save_elevations(elevations)
-        
+
         self.log_event(
             EventType.GOVERNANCE,
             actor,
@@ -1063,7 +1062,7 @@ class ImmuneLawSystem:
         # 1. Base identity checks
         if actor in ["@Prime", "@System-S3", "@ILS-Core"]:
             return -2
-        
+
         # 2. Check Adrenaline Leases
         elevations = self._load_elevations()
         if actor in elevations:
@@ -1083,7 +1082,7 @@ class ImmuneLawSystem:
                 return int(env_circle)
             except ValueError:
                 pass
-            
+
         return 4
 
     def get_layer_numeric(self, target_path: str) -> int:
@@ -1095,7 +1094,7 @@ class ImmuneLawSystem:
         layer_map = {"L-2": -2, "L-1": -1, "L0": 0, "L1": 1, "L2": 2, "L3": 3, "L4": 4}
         return layer_map.get(layer_str, 4)
 
-    def capture_snapshot(self, target_path: str) -> Dict[str, Any]:
+    def capture_snapshot(self, target_path: str) -> dict[str, Any]:
         """
         S3: Capture a ghost snapshot of a target file before modification.
         Used for real-time reversibility.
@@ -1107,8 +1106,8 @@ class ImmuneLawSystem:
         if not path_obj.exists():
             return {"type": "delete", "target": str(path_obj)}
 
-        import shutil
         import hashlib
+        import shutil
 
         # Generate unique snapshot name
         rel_path = str(path_obj.relative_to(self._root_dir)) if path_obj.is_relative_to(self._root_dir) else str(path_obj)
@@ -1151,7 +1150,7 @@ class ImmuneLawSystem:
 
         rev_type = revert_info.get("type")
         target = revert_info.get("target")
-        
+
         try:
             if rev_type == "restore":
                 backup = revert_info.get("backup")
@@ -1162,7 +1161,7 @@ class ImmuneLawSystem:
                         backup_content = f_in.read()
                     with open(target, 'wb') as f_out:
                         f_out.write(backup_content)
-                    
+
                     # Verify restoration
                     with open(target, 'rb') as f_verify:
                         if (f_out_content := f_verify.read()) == backup_content:
@@ -1204,16 +1203,16 @@ class ImmuneLawSystem:
             print(f"❌ S3 ROLLBACK FAILED: {e}")
             return False
 
-    def get_capability_evidence(self, capability_id: str) -> Optional[Dict[str, Any]]:
+    def get_capability_evidence(self, capability_id: str) -> dict[str, Any] | None:
         """
         S2: Retrieve the latest verifiable evidence bundle for a capability.
         """
         evidence_file = self._evidence_dir / f"evidence-{capability_id}.json"
         if not evidence_file.exists():
             return None
-        
+
         try:
-            with open(evidence_file, 'r', encoding='utf-8') as f:
+            with open(evidence_file, encoding='utf-8') as f:
                 return json.load(f)
         except Exception as e:
             logger.error(f"Failed to load evidence for {capability_id}: {e}")
@@ -1230,7 +1229,7 @@ class ImmuneLawSystem:
         for pattern in ignored:
             if fnmatch.fnmatch(rel_path, pattern):
                 return "L4"
-                
+
         readonly = self._layermap.get("exceptions", {}).get("readonly", [])
         for pattern in readonly:
             if fnmatch.fnmatch(rel_path, pattern):
@@ -1238,16 +1237,16 @@ class ImmuneLawSystem:
 
         mapping = self._layermap.get("layer_mapping", {})
         layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
-        
+
         for layer in layers:
             patterns = mapping.get(layer, [])
             for pattern in patterns:
                 if fnmatch.fnmatch(rel_path, pattern):
                     return layer
-                    
+
         return "L4"
 
-    def _check_layer_alignment(self, context: Dict[str, Any]) -> bool:
+    def _check_layer_alignment(self, context: dict[str, Any]) -> bool:
         """S4: Layer Alignment validation.
         Strictly enforces that lower layers cannot write to higher layers.
         Reading is generally permitted for cross-layer observability.
@@ -1255,46 +1254,46 @@ class ImmuneLawSystem:
         actor = context.get("actor", "unknown")
         operation = context.get("operation", "read")
         target_path = context.get("target_path", "")
-        
+
         if actor == "@Prime":
             return True
-            
+
         # If it's just a read, we allow it for system-wide observability
         if operation == "read":
             return True
-            
+
         target_layer_str = self._get_path_layer(target_path)
         layer_map = {"L-2": -2, "L-1": -1, "L0": 0, "L1": 1, "L2": 2, "L3": 3, "L4": 4}
         target_lv = layer_map.get(target_layer_str, 4)
         actor_lv = context.get("actor_layer", 4)
-        
+
         if actor_lv > target_lv:
             return False
-            
+
         return True
 
-    def _check_precedent(self, context: Dict[str, Any]) -> bool:
+    def _check_precedent(self, context: dict[str, Any]) -> bool:
         """S5: Precedent validation.
         Scans 07-memory/06-learnings for past violation patterns.
         """
         operation = context.get("operation", "read")
-        target_path = context.get("target_path", "")
+        context.get("target_path", "")
         learnings_dir = self._root_dir / "07-memory/06-learnings"
-        
+
         if not learnings_dir.exists():
             return True
-            
+
         # Common violation patterns
         patterns = {
             "delete": ["deletion", "removal", "purge", "rm"],
             "write": ["overwrite", "unauthorized-modification", "layer-flow"],
             "execute": ["unauthorized-execution", "script-injection"]
         }
-        
+
         relevant_patterns = patterns.get(operation, [])
         found_precedent = False
         warnings = context.get("warnings", [])
-        
+
         try:
             for file in learnings_dir.glob("*.md"):
                 content = file.read_text(encoding="utf-8").lower()
@@ -1305,16 +1304,16 @@ class ImmuneLawSystem:
                         break
         except Exception:
             pass
-            
+
         if found_precedent:
             context["warnings"] = warnings
-            
+
         return True # Warning only for now
 
     def _get_remediation_for_risk(
         self,
         risk_level: RiskLevel,
-        factors: List[str],
+        factors: list[str],
     ) -> str:
         """Generate remediation advice based on risk level."""
         if risk_level == RiskLevel.CRITICAL:
@@ -1345,7 +1344,7 @@ class DefaultAuthorizer(AuthorizerPlugin):
         self,
         intent: ActionIntent,
         actor_layer: int,
-    ) -> Tuple[bool, str, str]:
+    ) -> tuple[bool, str, str]:
         """
         Delegate to existing In-situ Governor.
         """
@@ -1397,7 +1396,7 @@ class DefaultHealthChecker(HealthCheckerPlugin):
             self.manager = None
 
 
-    def get_system_health(self) -> Tuple[float, str]:
+    def get_system_health(self) -> tuple[float, str]:
         """
         Get current system health status.
         """
@@ -1429,7 +1428,7 @@ class DefaultEventLogger(EventLoggerPlugin):
         except ImportError:
             self.manager = None
 
-        self._events: List[Event] = []
+        self._events: list[Event] = []
 
     def append_event(self, event: Event) -> str:
         """
@@ -1453,15 +1452,15 @@ class DefaultEventLogger(EventLoggerPlugin):
 
     def retrieve_events(
         self,
-        actor: Optional[str] = None,
-        start_time: Optional[float] = None,
-        end_time: Optional[float] = None,
+        actor: str | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None,
         limit: int = 100,
-    ) -> List[Event]:
+    ) -> list[Event]:
         """Retrieve events matching criteria from memory and DB."""
         # 1. Start with memory cache
-        result = [e for e in self._events]
-        
+        result = list(self._events)
+
         # 2. If we need more or have a manager, pull from DB
         if self.manager and hasattr(self.manager, "read_all_events"):
             try:
@@ -1493,7 +1492,7 @@ class DefaultEventLogger(EventLoggerPlugin):
             result = [e for e in result if e.timestamp >= start_time]
         if end_time:
             result = [e for e in result if e.timestamp <= end_time]
-            
+
         result.sort(key=lambda x: x.timestamp, reverse=True)
         return result[:limit]
 
@@ -1503,7 +1502,7 @@ class DefaultEventLogger(EventLoggerPlugin):
 # SINGLETON INSTANCE
 # ============================================================================
 
-_ils_instance: Optional[ImmuneLawSystem] = None
+_ils_instance: ImmuneLawSystem | None = None
 
 
 def get_ils() -> ImmuneLawSystem:

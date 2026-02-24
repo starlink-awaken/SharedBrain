@@ -2,11 +2,11 @@
 本地 LM Studio 提供商实现
 """
 import json
-import time
-from typing import Dict, Optional, Any, List
 import logging
+import time
+from typing import Any
 
-from .base import BaseProvider, RateLimitError, ProviderError
+from .base import BaseProvider, ProviderError
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 class LocalProvider(BaseProvider):
     """本地 LM Studio 提供商 (OpenAI 兼容)"""
 
-    def __init__(self, config: Dict, rate_limiter):
+    def __init__(self, config: dict, rate_limiter):
         super().__init__(config, rate_limiter)
 
         # 默认使用本地地址，如果配置中没提供
@@ -26,10 +26,10 @@ class LocalProvider(BaseProvider):
         if self.api_key:
             self.headers["Authorization"] = f"Bearer {self.api_key}"
 
-    def get_available_models(self) -> List[str]:
+    def get_available_models(self) -> list[str]:
         """
         获取可用模型列表
-        
+
         对于本地提供商，通常返回配置中指定的模型或用户提到的模型
         """
         return [
@@ -39,15 +39,15 @@ class LocalProvider(BaseProvider):
 
     def chat(
         self,
-        messages: List[Dict],
+        messages: list[dict],
         model: str,
         temperature: float = 0.7,
-        max_tokens: Optional[int] = None,
+        max_tokens: int | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """聊天接口"""
-        import urllib.request
         import urllib.error
+        import urllib.request
 
         start_time = time.time()
 

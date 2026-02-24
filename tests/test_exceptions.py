@@ -3,22 +3,23 @@
 测试 SharedBrain 异常层次结构和错误上下文保留
 """
 
-import pytest
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add system path
 sys.path.insert(0, str(Path(__file__).parent.parent / "08-infrastructure/02-systems/core"))
 
 try:
     from exceptions import (
-        SharedBrainError,
-        ModuleLoadError,
         ConfigurationError,
         GovernanceViolation,
-        StateCorruptionError,
-        ResourceExhaustedError,
+        ModuleLoadError,
         PulseError,
+        ResourceExhaustedError,
+        SharedBrainError,
+        StateCorruptionError,
     )
 except ImportError:
     pytest.skip("Exceptions module not available", allow_module_level=True)

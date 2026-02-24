@@ -1,7 +1,5 @@
-import json
 import os
-import subprocess
-from typing import Dict, Any, List
+from typing import Any
 
 
 class EvolutionSimulator:
@@ -15,7 +13,7 @@ class EvolutionSimulator:
         self.sandbox_path = "06-context/10-inbox/sandbox/"
         os.makedirs(self.sandbox_path, exist_ok=True)
 
-    def simulate_rfc(self, rfc_id: str, proposed_changes: List[Dict[str, str]]) -> Dict[str, Any]:
+    def simulate_rfc(self, rfc_id: str, proposed_changes: list[dict[str, str]]) -> dict[str, Any]:
         """
         Executes a 'Dream' - simulating code changes in a virtual branch.
         Uses a temporary git worktree for physical isolation in production.
@@ -43,7 +41,7 @@ class EvolutionSimulator:
             "recommendation": "Merge" if status == "APPROVED" else "Refactor",
         }
 
-    def _predict_impact(self, changes: List[Dict[str, str]]) -> Dict[str, Any]:
+    def _predict_impact(self, changes: list[dict[str, str]]) -> dict[str, Any]:
         """Heuristic risk assessment based on file target layers."""
         risk = 0.0
         for change in changes:

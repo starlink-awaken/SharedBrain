@@ -4,10 +4,9 @@ Output Governance Script — RFC-012 Implementation
 Standardizes 09-output directory structure and enforces archiving policies.
 """
 
-import os
 import shutil
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 OUTPUT_DIR = ROOT_DIR / "09-output"
@@ -29,7 +28,7 @@ def ensure_structure():
 
 
 def migrate_root_files():
-    current_year = datetime.now().year
+    datetime.now().year
 
     for file in OUTPUT_DIR.glob("*.md"):
         if file.name in ["INDEX.md", "AGENTS.md"]:

@@ -24,7 +24,7 @@ class ResidualExtractor:
         Extract exactly 3 behavioral or stylistic traits (e.g., tone, verbosity, preferred metaphors).
         Do NOT include any factual information or specific nouns from the task.
         Return ONLY a JSON array of 3 strings.
-        
+
         Transcript:
         {transcript}
         """

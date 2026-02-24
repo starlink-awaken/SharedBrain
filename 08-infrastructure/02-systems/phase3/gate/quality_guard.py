@@ -15,9 +15,9 @@ __all__ = (
 
 import threading
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Sequence
 
 from phase3.core.constants import EVIDENCE_TYPES, GateLevel
 from phase3.core.evidence_contract import Evidence, EvidenceContract

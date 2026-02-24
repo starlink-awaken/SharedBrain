@@ -17,7 +17,6 @@ from phase3.core.state_machines import (
     create_task_machine,
 )
 
-
 MACHINE_FIXTURES = (
     (create_task_machine, TASK_TRANSITIONS),
     (create_message_machine, MESSAGE_TRANSITIONS),

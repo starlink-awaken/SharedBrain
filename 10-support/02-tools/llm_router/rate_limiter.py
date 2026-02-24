@@ -1,28 +1,26 @@
 """
 限流器模块
 """
-import time
-from typing import Dict, Optional
-from datetime import datetime, timedelta
-from collections import defaultdict
 import threading
+from collections import defaultdict
+from datetime import datetime
 
 
 class RateLimiter:
     """基于内存的限流器"""
 
     def __init__(self):
-        self._locks: Dict[str, threading.Lock] = defaultdict(threading.Lock)
-        self._request_counts: Dict[str, list] = defaultdict(list)
-        self._token_counts: Dict[str, list] = defaultdict(list)
-        self._credit_usage: Dict[str, float] = {}
+        self._locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
+        self._request_counts: dict[str, list] = defaultdict(list)
+        self._token_counts: dict[str, list] = defaultdict(list)
+        self._credit_usage: dict[str, float] = {}
 
     def check_rate_limit(
         self,
         provider: str,
         daily_limit: int,
-        token_limit: Optional[int] = None,
-        credit_limit: Optional[float] = None,
+        token_limit: int | None = None,
+        credit_limit: float | None = None,
     ) -> tuple[bool, str]:
         """
         检查是否超过限流
@@ -104,7 +102,7 @@ class RateLimiter:
             t for t in self._token_counts[provider] if t.date() == today
         ]
 
-    def get_usage_stats(self, provider: str) -> Dict:
+    def get_usage_stats(self, provider: str) -> dict:
         """
         获取使用统计
 

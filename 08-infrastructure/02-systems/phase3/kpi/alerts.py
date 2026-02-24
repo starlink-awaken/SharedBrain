@@ -3,10 +3,11 @@ from __future__ import annotations
 import itertools
 import threading
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import Enum
 from types import MappingProxyType
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from phase3.bus.models import BROADCAST_TARGET, create_envelope
 from phase3.bus.router import MessageRouter, _router

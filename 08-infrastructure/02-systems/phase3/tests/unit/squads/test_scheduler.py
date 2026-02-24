@@ -7,12 +7,6 @@ from unittest.mock import patch
 import pytest
 
 from phase3.core.constants import GateLevel
-from phase3.squads.scheduler import (
-    ScheduleDecision,
-    ScheduleRequest,
-    SquadScheduler,
-    get_squad_scheduler,
-)
 from phase3.squads.models import (
     CapabilityRequirement,
     GateRequirement,
@@ -20,6 +14,12 @@ from phase3.squads.models import (
     SquadMandate,
     SquadMember,
     SquadRegistry,
+)
+from phase3.squads.scheduler import (
+    ScheduleDecision,
+    ScheduleRequest,
+    SquadScheduler,
+    get_squad_scheduler,
 )
 
 

@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import math
 import threading
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from types import MappingProxyType
-from typing import Mapping
 
-from phase3.kpi.baseline import KPIBaseline, KPIValue, PRIMARY_KPIS, SECONDARY_KPIS, TERTIARY_KPIS
+from phase3.kpi.baseline import PRIMARY_KPIS, SECONDARY_KPIS, TERTIARY_KPIS, KPIBaseline, KPIValue
 
 _EPSILON = 1e-12
 _DEFAULT_TOLERANCE = 0.05

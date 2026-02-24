@@ -22,11 +22,11 @@ def test_lifecycle_event_creation_and_frozen() -> None:
         occurred_at=1.0,
         changed_by="lead-001",
         reason="activate",
-        lineage=tuple(),
+        lineage=(),
         state_before="forming",
         state_after="active",
-        added_members=tuple(),
-        removed_members=tuple(),
+        added_members=(),
+        removed_members=(),
         metadata={},
     )
     assert event.state_after == "active"
@@ -60,7 +60,7 @@ def test_persist_lifecycle_and_composition_records_lineage_and_replays() -> None
     event2 = store.persist_composition_change(
         squad_id="SQD-20260220-001",
         added_members=("worker-001", "worker-002"),
-        removed_members=tuple(),
+        removed_members=(),
         changed_by="lead-001",
         reason="staffing",
     )
@@ -72,7 +72,7 @@ def test_persist_lifecycle_and_composition_records_lineage_and_replays() -> None
         reason="blocked",
     )
 
-    assert event1.lineage == tuple()
+    assert event1.lineage == ()
     assert event2.lineage == (event1.event_id,)
     assert event3.lineage == (event1.event_id, event2.event_id)
 
@@ -97,7 +97,7 @@ def test_persist_validates_parent_event_squad_consistency() -> None:
         store.persist_composition_change(
             squad_id="SQD-20260220-002",
             added_members=("worker-001",),
-            removed_members=tuple(),
+            removed_members=(),
             changed_by="lead-001",
             reason="invalid-parent",
             parent_event_id=parent.event_id,
@@ -117,7 +117,7 @@ def test_replay_supports_up_to_event_id() -> None:
     second = store.persist_composition_change(
         squad_id="SQD-20260220-001",
         added_members=("worker-001",),
-        removed_members=tuple(),
+        removed_members=(),
         changed_by="lead-001",
         reason="seed",
     )
@@ -148,7 +148,7 @@ def test_replay_rejects_branch_lineage_stream() -> None:
     store.persist_composition_change(
         squad_id="SQD-20260220-001",
         added_members=("worker-001",),
-        removed_members=tuple(),
+        removed_members=(),
         changed_by="lead-001",
         reason="seed",
     )

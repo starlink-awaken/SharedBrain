@@ -2,20 +2,19 @@ from __future__ import annotations
 
 import os
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from threading import Event, Lock
 from types import MappingProxyType
-from typing import Mapping
 
 from phase3.bus.ack_manager import AckManager, _ack_manager
-from phase3.bus.models import DeliveryReceipt, MessageEnvelope, VALID_PRIORITIES, create_envelope
+from phase3.bus.models import VALID_PRIORITIES, DeliveryReceipt, MessageEnvelope, create_envelope
 from phase3.bus.telemetry import get_bus_telemetry
 from phase3.core.constants import CANONICAL_MESSAGE_TYPES
 from phase3.core.id_validator import IdValidator, InvalidIdError
 from phase3.kpi.baseline import get_kpi_collector
 from phase3.kpi.trend import TrendDirection, get_trend_analyzer
-from phase3.runtime.bootstrap import Phase3RuntimeState, bootstrap_phase3
-
+from phase3.runtime.bootstrap import bootstrap_phase3
 
 DEFAULT_SPEND_MILLI_ECU = 1000
 DEFAULT_EARN_MILLI_ECU = 500
@@ -410,8 +409,8 @@ class Phase3Orchestrator:
                 waited=False,
                 completed=True,
                 timed_out=False,
-                acked_subscribers=tuple(),
-                pending_subscribers=tuple(),
+                acked_subscribers=(),
+                pending_subscribers=(),
                 wait_timeout_seconds=timeout_seconds,
             )
 
@@ -436,7 +435,7 @@ class Phase3Orchestrator:
         )
         completion_event = Event()
         deadline = time.monotonic() + timeout_seconds
-        acked: tuple[str, ...] = tuple()
+        acked: tuple[str, ...] = ()
         pending: tuple[str, ...] = tuple(item.subscriber_id for item in ack_required_receipts)
 
         while True:

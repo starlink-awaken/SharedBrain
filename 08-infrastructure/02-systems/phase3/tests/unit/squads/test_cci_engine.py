@@ -60,7 +60,7 @@ def _make_squad_definition(
         min_size=1,
         max_size=5,
         capability_requirements=requirements,
-        gate_requirements=tuple(),
+        gate_requirements=(),
         max_concurrent=3,
     )
 
@@ -106,7 +106,7 @@ def test_cci_result_creation_and_frozen() -> None:
         squad_type="implementation",
         overall_score=0.8,
         passed_threshold=True,
-        capability_scores=tuple(),
+        capability_scores=(),
         missing_required=frozenset(),
         evaluated_at=time.time(),
         summary="CCI PASS: 0.800 (threshold 0.6)",
@@ -301,7 +301,7 @@ def test_summary_is_human_readable() -> None:
 
 def test_evaluate_with_no_requirements_defaults_to_full_score() -> None:
     engine = CCIEngine(router=MagicMock())
-    definition = _make_squad_definition(capability_requirements=tuple())
+    definition = _make_squad_definition(capability_requirements=())
     result = engine.evaluate(_make_agent_capabilities(), definition)
     assert result.overall_score == 1.0
     assert result.passed_threshold is True

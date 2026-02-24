@@ -4,10 +4,11 @@ Location: 08-infrastructure/02-systems/cortex/energy_manager.py
 Description: Manages system energy budget and operational pacing.
 """
 
-import time
 import sqlite3
+import time
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any
+
 
 class EnergyManager:
     def __init__(self, root_dir: Path):
@@ -31,12 +32,12 @@ class EnergyManager:
         with sqlite3.connect(str(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row
             state = conn.execute("SELECT * FROM energy_state WHERE id=1").fetchone()
-            
+
             # Calculate recovery since last update
             elapsed = (time.time() - state['last_update']) / 3600
             recovered = elapsed * self.recovery_rate
             new_energy = min(self.max_energy, state['current_energy'] + recovered)
-            
+
             if new_energy >= amount:
                 new_energy -= amount
                 conn.execute("UPDATE energy_state SET current_energy=?, last_update=? WHERE id=1", (new_energy, time.time()))
@@ -47,7 +48,7 @@ class EnergyManager:
                 print(f"[Energy] Insufficient! Needed {amount}, Available {new_energy:.2f}. Entering HIBERNATION.")
                 return False
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         with sqlite3.connect(str(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row
             state = conn.execute("SELECT * FROM energy_state WHERE id=1").fetchone()

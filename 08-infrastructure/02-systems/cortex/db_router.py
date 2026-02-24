@@ -1,6 +1,5 @@
 import os
 import sqlite3
-from typing import Dict, Any, List
 
 
 class MultiDBRouter:
@@ -16,15 +15,15 @@ class MultiDBRouter:
 
     def __init__(self, manifest_path: str):
         self.manifest_path = manifest_path
-        self.connections: Dict[str, sqlite3.Connection] = {}
+        self.connections: dict[str, sqlite3.Connection] = {}
         self.db_mapping = self._parse_manifest()
 
-    def _parse_manifest(self) -> Dict[str, str]:
+    def _parse_manifest(self) -> dict[str, str]:
         """Parses the YAML frontmatter and Memory-Scope section of the manifest."""
         if not os.path.exists(self.manifest_path):
             raise FileNotFoundError(f"Manifest not found: {self.manifest_path}")
 
-        with open(self.manifest_path, "r") as f:
+        with open(self.manifest_path) as f:
             content = f.read()
 
         # Extract memory scope logic (simplified for prototype)

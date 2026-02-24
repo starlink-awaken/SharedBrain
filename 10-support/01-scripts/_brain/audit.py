@@ -1,8 +1,7 @@
-import os
 import json
 import time
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any
 
 ROOT_DIR = Path(__file__).parent.parent.resolve()
 

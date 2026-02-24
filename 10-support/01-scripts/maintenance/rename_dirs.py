@@ -30,31 +30,31 @@ for old, new in renames:
 
 # 3. Update references in all files
 def update_references():
-    for root, dirs, files in os.walk("."):
+    for root, _dirs, files in os.walk("."):
         if ".git" in root or "node_modules" in root or "__pycache__" in root:
             continue
         for file in files:
             if file.endswith((".py", ".pyc", ".db", ".bak", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg", ".woff", ".woff2", ".ttf", ".eot")):
                 if not file.endswith(".py"):
                     continue
-            
+
             filepath = os.path.join(root, file)
             try:
-                with open(filepath, "r", encoding="utf-8") as f:
+                with open(filepath, encoding="utf-8") as f:
                     content = f.read()
-                
+
                 new_content = content
                 # Also replace 09-output/01-reports with 09-output/01-reports
                 new_content = new_content.replace("09-output/01-reports", "09-output/01-reports")
-                
+
                 for old, new in renames:
                     new_content = new_content.replace(old, new)
-                
+
                 if new_content != content:
                     with open(filepath, "w", encoding="utf-8") as f:
                         f.write(new_content)
                     print(f"Updated references in {filepath}")
-            except Exception as e:
+            except Exception:
                 pass # Skip binary files or unreadable files
 
 update_references()

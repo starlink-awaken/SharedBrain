@@ -1,6 +1,4 @@
 import json
-from pathlib import Path
-from typing import Dict, Any
 
 
 class LegalLinkage:
@@ -33,7 +31,7 @@ class LegalLinkage:
     }
 
     @staticmethod
-    def get_ancestry(module_path: str) -> Dict[str, str]:
+    def get_ancestry(module_path: str) -> dict[str, str]:
         return LegalLinkage.MAP.get(
             module_path, {"axiom": "Unknown", "law": "Unknown", "mechanism": "Stub"}
         )

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
+import os
 import subprocess
 import sys
-import os
 import time
+
 
 # ANSI colors
 class Colors:
@@ -22,14 +23,14 @@ def print_header(msg):
 def run_script(script_name):
     script_path = os.path.join(os.path.dirname(__file__), script_name)
     print_header(f"Running {script_name}")
-    
+
     start_time = time.time()
     try:
         # Flush stdout to ensure order
         sys.stdout.flush()
         result = subprocess.run([sys.executable, script_path], check=False)
         duration = time.time() - start_time
-        
+
         if result.returncode == 0:
             print(f"\n{Colors.OKGREEN}✓ {script_name} passed in {duration:.2f}s{Colors.ENDC}")
             return True
@@ -43,14 +44,14 @@ def run_script(script_name):
 def main():
     print(f"{Colors.BOLD}Starting SharedBrain Patrol...{Colors.ENDC}")
     print(f"Time: {time.strftime('%Y-%m-%d %H:%M:%S')}")
-    
+
     scripts = ['lint.py', 'synapse_scan.py']
     failed_scripts = []
-    
+
     for script in scripts:
         if not run_script(script):
             failed_scripts.append(script)
-            
+
     print_header("Patrol Summary")
     if not failed_scripts:
         print(f"{Colors.OKGREEN}All systems operational. No issues detected.{Colors.ENDC}")

@@ -8,10 +8,11 @@ Description: Implements Majority Voting protocol for swarm decision making.
 @binding-confidence: 1.0
 """
 
-import time
 import sqlite3
+import time
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any
+
 
 class ConsensusEngine:
     def __init__(self, root_dir: Path):
@@ -23,10 +24,10 @@ class ConsensusEngine:
         with sqlite3.connect(str(self.db_path)) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS votes (
-                    id INTEGER PRIMARY KEY, 
-                    task_id INTEGER, 
-                    voter TEXT, 
-                    decision TEXT, 
+                    id INTEGER PRIMARY KEY,
+                    task_id INTEGER,
+                    voter TEXT,
+                    decision TEXT,
                     weight REAL,
                     timestamp REAL
                 )
@@ -43,15 +44,15 @@ class ConsensusEngine:
             conn.commit()
         print(f"[Consensus] Vote Cast: {voter} voted {decision} on Task #{task_id}")
 
-    def get_仲裁_result(self, task_id: int) -> Dict[str, Any]:
+    def get_仲裁_result(self, task_id: int) -> dict[str, Any]:
         """Calculates if the majority consensus is reached."""
         with sqlite3.connect(str(self.db_path)) as conn:
             cursor = conn.execute("SELECT decision, COUNT(*) as count FROM votes WHERE task_id=? GROUP BY decision", (task_id,))
             results = {row[0]: row[1] for row in cursor.fetchall()}
-            
+
         yes_votes = results.get("YES", 0)
         no_votes = results.get("NO", 0)
-        
+
         total = yes_votes + no_votes
         if total >= 2 and yes_votes > no_votes:
             return {"status": "APPROVED", "yes": yes_votes, "no": no_votes}

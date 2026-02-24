@@ -3,8 +3,8 @@
 
 验证LLM Router的基本功能是否正常工作
 """
-import sys
 import os
+import sys
 
 # 添加llm-router包的父目录到Python路径
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -13,9 +13,9 @@ if parent_dir not in sys.path:
     sys.path.insert(0, parent_dir)
 
 from llm_router.client import LLMClient
-from llm_router.router import LLMRouter
 from llm_router.config import get_config
 from llm_router.rate_limiter import get_rate_limiter
+from llm_router.router import LLMRouter
 
 
 def test_config():
@@ -23,7 +23,7 @@ def test_config():
     print("测试1: 配置加载...")
     try:
         config = get_config()
-        print(f"  ✅ 配置加载成功")
+        print("  ✅ 配置加载成功")
         print(f"  路由策略: {config.get('router', {}).get('strategy', 'default')}")
         print(f"  Provider数量: {len(config.get('providers', {}))}")
         return True
@@ -37,8 +37,8 @@ def test_rate_limiter():
     print("\n测试2: 限流器...")
     try:
         limiter = get_rate_limiter()
-        stats = limiter.get_usage_stats("test_provider")
-        print(f"  ✅ 限流器初始化成功")
+        limiter.get_usage_stats("test_provider")
+        print("  ✅ 限流器初始化成功")
         return True
     except Exception as e:
         print(f"  ❌ 限流器初始化失败: {e}")
@@ -51,7 +51,7 @@ def test_provider_creation():
     try:
         router = LLMRouter()
         providers = router.providers
-        print(f"  ✅ Router创建成功")
+        print("  ✅ Router创建成功")
         print(f"  已加载 {len(providers)} 个provider:")
         for name in providers.keys():
             print(f"    - {name}")
@@ -67,7 +67,7 @@ def test_get_models():
     try:
         client = LLMClient()
         models = client.get_available_models()
-        print(f"  ✅ 模型列表获取成功")
+        print("  ✅ 模型列表获取成功")
         for provider, model_list in models.items():
             print(f"  {provider}: {len(model_list)} 个模型")
         return True
@@ -82,7 +82,7 @@ def test_get_stats():
     try:
         client = LLMClient()
         stats = client.get_stats()
-        print(f"  ✅ 统计信息获取成功")
+        print("  ✅ 统计信息获取成功")
         for provider, stat in stats.items():
             print(f"  {provider}: {stat.get('request_count', 0)} 请求")
         return True
@@ -96,7 +96,7 @@ def test_chat_mock():
     print("\n测试6: Router初始化（不实际调用）...")
     try:
         router = LLMRouter()
-        print(f"  ✅ Router初始化成功")
+        print("  ✅ Router初始化成功")
         print(f"  可用providers: {list(router.providers.keys())}")
 
         # 检查是否能正确选择provider

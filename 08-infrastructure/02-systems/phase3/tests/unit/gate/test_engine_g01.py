@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import threading
+import time
 from dataclasses import FrozenInstanceError
 from datetime import datetime, timezone
 from types import SimpleNamespace
-import threading
-import time
 from unittest.mock import patch
 
 import pytest
@@ -21,7 +21,7 @@ def _make_request(
     intent_id: str = "INT-20260220-001",
     gate_level: GateLevel = GateLevel.G0,
     evaluator: str = "worker",
-    raw_evidence: tuple[dict, ...] = tuple(),
+    raw_evidence: tuple[dict, ...] = (),
     metadata: dict | None = None,
 ) -> EvaluationRequest:
     return EvaluationRequest(
@@ -147,7 +147,7 @@ def test_evaluate_g0_with_valid_evidence_returns_passed_true() -> None:
 
 def test_evaluate_g0_with_no_evidence_returns_passed_false() -> None:
     engine = _make_engine()
-    result = engine.evaluate(_make_request(raw_evidence=tuple()))
+    result = engine.evaluate(_make_request(raw_evidence=()))
     assert result.passed is False
     assert "Evidence collection failed" in result.reason
 
@@ -246,7 +246,7 @@ def test_compute_score_with_none_passed_returns_zero() -> None:
 
 def test_compute_score_with_empty_checks_returns_zero() -> None:
     engine = _make_engine()
-    score = engine._compute_score(_quality_report(tuple()))
+    score = engine._compute_score(_quality_report(()))
     assert score == 0.0
 
 

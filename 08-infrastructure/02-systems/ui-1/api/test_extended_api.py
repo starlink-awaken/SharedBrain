@@ -1,10 +1,9 @@
-import pytest
-from fastapi.testclient import TestClient
 import json
 import sys
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
+from fastapi.testclient import TestClient
 
 api_dir = Path(__file__).parent
 sys.path.insert(0, str(api_dir))

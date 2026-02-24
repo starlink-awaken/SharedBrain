@@ -139,7 +139,7 @@ def test_evaluate_waiver_valid_request_is_approved(enforcer: RaciEnforcer) -> No
     )
     result = enforcer.evaluate_waiver(waiver)
     assert result.approved is True
-    assert result.errors == tuple()
+    assert result.errors == ()
 
 
 def test_evaluate_waiver_missing_justification_is_rejected(enforcer: RaciEnforcer) -> None:
@@ -159,7 +159,7 @@ def test_evaluate_waiver_missing_evidence_ids_is_rejected(enforcer: RaciEnforcer
         requester="architect",
         gate_id="G3-runtime-001",
         justification="Emergency fix approved by board.",
-        evidence_ids=tuple(),
+        evidence_ids=(),
     )
     result = enforcer.evaluate_waiver(waiver)
     assert result.approved is False

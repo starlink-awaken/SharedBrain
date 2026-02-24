@@ -15,9 +15,9 @@ __all__ = (
 
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from types import MappingProxyType
-from typing import Mapping, Sequence
 
 from phase3.core.constants import GateLevel
 from phase3.core.id_validator import InvalidIdError
@@ -35,7 +35,6 @@ from phase3.gate.models import (
     get_gate_registry,
 )
 from phase3.gate.quality_guard import QualityGuard, QualityReport, get_quality_guard
-
 
 _RACI_FALLBACK_ACTION_BY_ROLE: Mapping[str, str] = MappingProxyType(
     {
@@ -386,7 +385,7 @@ class GateEngine:
     def _build_evidence_refs(context: EvaluationContext) -> tuple[str, ...]:
         bundle = context.collection_result.bundle if context.collection_result else None
         if bundle is None:
-            return tuple()
+            return ()
         return tuple(f"EVID-{index + 1:03d}" for index, _ in enumerate(bundle.evidence_items))
 
     def _store_context(self, context: EvaluationContext) -> None:

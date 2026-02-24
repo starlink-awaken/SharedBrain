@@ -9,14 +9,14 @@ Scenario:
 6. Verify INT1 debouncing (only one INT1 per source)
 """
 
+import json
 import os
 import sys
-import json
+
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "memory"))
 from event_log import EventLogManager
-
 
 SPRINT_CAP_MILLI_ECU = 100000
 
@@ -39,7 +39,7 @@ def interrupt_queue(tmp_path):
 
 def inject_int1_if_needed(queue_path: str, reason: str) -> bool:
     """Inject INT1 with debouncing. Returns True if injected, False if debounced."""
-    with open(queue_path, "r") as f:
+    with open(queue_path) as f:
         queue = json.load(f)
     if any(
         e.get("level") == 1 and e.get("source") == "CircuitBreaker" and e.get("status") == "pending"
@@ -67,7 +67,7 @@ def check_circuit_breaker(total_spend: int, sprint_cap: int) -> bool:
 
 def simulate_route_decision(queue_path: str) -> str:
     """Simulate routing decision: BLOCKED if pending INT1 exists, ALLOWED otherwise."""
-    with open(queue_path, "r") as f:
+    with open(queue_path) as f:
         queue = json.load(f)
     if any(
         e.get("level") == 1 and e.get("source") == "CircuitBreaker" and e.get("status") == "pending"
@@ -108,7 +108,7 @@ class TestE2EBreakerScenario:
         assert injected is True
 
         # Verify INT1 in queue
-        with open(interrupt_queue, "r") as f:
+        with open(interrupt_queue) as f:
             queue = json.load(f)
         assert len(queue) == 1
         assert queue[0]["source"] == "CircuitBreaker"
@@ -160,7 +160,7 @@ class TestE2EBreakerScenario:
         assert result3 is False  # Still debounced!
 
         # Verify only 1 INT1 exists
-        with open(interrupt_queue, "r") as f:
+        with open(interrupt_queue) as f:
             queue = json.load(f)
         cb_entries = [e for e in queue if e.get("source") == "CircuitBreaker"]
         assert len(cb_entries) == 1

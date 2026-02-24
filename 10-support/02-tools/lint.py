@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 import os
 import re
-import sys
 import subprocess
-from pathlib import Path
+import sys
 from datetime import datetime
+from pathlib import Path
 
 # Configuration
 ROOT_DIR = Path(__file__).parent.parent.absolute()
@@ -78,11 +78,11 @@ def check_markdown_standards():
                 md_files.append(os.path.join(root, file))
 
     all_passed = True
-    
+
     # Metadata Regex
     # We look for key-value pairs like **Key**: Value
     metadata_regex = re.compile(r'^\s*\*\*(?P<key>[a-zA-Z0-9_ ]+)\*\*:\s*(?P<value>.*)$')
-    
+
     # Required fields for "Formal" documents
     # We need a heuristic to decide if a document is formal.
     # For now, let's assume everything in 'Context/', 'Standards/', 'Agents/' is formal.
@@ -95,24 +95,24 @@ def check_markdown_standards():
     for md_file in md_files:
         rel_path = os.path.relpath(md_file, ROOT_DIR)
         path_parts = rel_path.split(os.sep)
-        
+
         # Determine if formal
         is_formal = any(part in formal_paths for part in path_parts)
         if not is_formal or 'README.md' in rel_path or 'TODO' in rel_path or 'Checklist' in rel_path:
             continue
-            
+
         files_checked += 1
         found_fields = set()
-        
+
         try:
-            with open(md_file, 'r', encoding='utf-8') as f:
+            with open(md_file, encoding='utf-8') as f:
                 # Read first 30 lines
                 for i, line in enumerate(f):
                     if i > 30: break
                     match = metadata_regex.match(line)
                     if match:
                         found_fields.add(match.group('key').strip())
-            
+
             missing = required_fields - found_fields
             if missing:
                 # We use warning for now as many files might be legacy
@@ -121,7 +121,7 @@ def check_markdown_standards():
             else:
                 # print_pass(rel_path) # Too verbose to print every pass
                 pass
-                
+
         except Exception as e:
             print_fail(f"{rel_path}: {str(e)}")
             all_passed = False
@@ -133,7 +133,7 @@ def main():
     print(f"{BLUE}🚀 Starting SharedBrain Lint Tool{RESET}")
     print(f"   Root: {ROOT_DIR}")
     print(f"   Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    
+
     sh_passed = check_shell_scripts()
     md_passed = check_markdown_standards()
 
@@ -143,7 +143,7 @@ def main():
     else:
         print(f"\n{YELLOW}⚠️  Completed with warnings or errors.{RESET}")
         # We exit 0 for now to not break builds unless we want strict mode
-        sys.exit(0) 
+        sys.exit(0)
 
 if __name__ == '__main__':
     main()

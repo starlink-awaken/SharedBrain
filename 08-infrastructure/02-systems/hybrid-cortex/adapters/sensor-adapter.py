@@ -1,6 +1,6 @@
 import os
 import sys
-from typing import Dict, Any, Optional
+from typing import Any
 
 # Add Argus path
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -35,7 +35,7 @@ except ImportError:
 
 
 class SensorAdapter:
-    def __init__(self, config: Dict[str, Any] = None):
+    def __init__(self, config: dict[str, Any] = None):
         self.config = config or {}
         self.argus = None
         self.memory_bridge = None

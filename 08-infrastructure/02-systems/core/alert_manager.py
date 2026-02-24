@@ -39,25 +39,25 @@ Alert Manager - SharedBrain 告警系统
 
 import json
 import logging
-import os
 import smtplib
+
+# Import system root resolution from system_loader
 import threading
 import time
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from enum import IntEnum
 from pathlib import Path
-from queue import Queue, Full
-from typing import Any, Dict, List, Optional, Callable
-from urllib.request import Request, urlopen
-from urllib.error import URLError
-
-# Import system root resolution from system_loader
-import sys
 from pathlib import Path as PathLib
+from queue import Full, Queue
+from typing import Any
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+
 
 def _resolve_system_root() -> PathLib:
     """Find the SharedBrain root directory robustly."""
@@ -97,10 +97,10 @@ class Alert:
     message: str
     source: str
     timestamp: datetime = field(default_factory=datetime.now)
-    tags: Dict[str, str] = field(default_factory=dict)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    tags: dict[str, str] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "id": self.id,
@@ -172,7 +172,7 @@ class ConsoleHandler(AlertChannelHandler):
 class LogFileHandler(AlertChannelHandler):
     """日志文件告警处理器"""
 
-    def __init__(self, log_file: Optional[str] = None):
+    def __init__(self, log_file: str | None = None):
         if log_file is None:
             log_file = str(SYSTEM_ROOT / "08-infrastructure" / "01-hive" / "alerts.log")
 
@@ -209,7 +209,7 @@ class EmailHandler(AlertChannelHandler):
         username: str = "",
         password: str = "",
         from_addr: str = "",
-        to_addrs: List[str] = None,
+        to_addrs: list[str] = None,
         use_tls: bool = True,
     ):
         self.smtp_host = smtp_host
@@ -287,7 +287,7 @@ Metadata:
 class WebhookHandler(AlertChannelHandler):
     """Webhook 告警处理器 (可选)"""
 
-    def __init__(self, webhook_url: str = "", headers: Dict[str, str] = None):
+    def __init__(self, webhook_url: str = "", headers: dict[str, str] = None):
         self.webhook_url = webhook_url
         self.headers = headers or {"Content-Type": "application/json"}
 
@@ -343,7 +343,7 @@ class AlertRule:
         self.title = title
         self.message_template = message_template
         self.cooldown_seconds = cooldown_seconds
-        self.last_triggered: Optional[datetime] = None
+        self.last_triggered: datetime | None = None
 
     def should_fire(self) -> bool:
         """检查是否应该触发告警"""
@@ -405,7 +405,7 @@ class AlertManager:
 
     def __init__(
         self,
-        enabled_channels: List[AlertChannel] = None,
+        enabled_channels: list[AlertChannel] = None,
         min_level: AlertLevel = AlertLevel.P3_LOW,
         async_send: bool = True,
         queue_size: int = 100,
@@ -424,15 +424,15 @@ class AlertManager:
             AlertChannel.LOG_FILE,
         ]
         self.min_level = min_level
-        self._handlers: Dict[AlertChannel, AlertChannelHandler] = {}
-        self._rules: Dict[str, AlertRule] = {}
-        self._alert_history: List[Alert] = []
+        self._handlers: dict[AlertChannel, AlertChannelHandler] = {}
+        self._rules: dict[str, AlertRule] = {}
+        self._alert_history: list[Alert] = []
         self._max_history = 1000
 
         # 异步发送
         self.async_send = async_send
-        self._queue: Optional[Queue] = None
-        self._worker_thread: Optional[threading.Thread] = None
+        self._queue: Queue | None = None
+        self._worker_thread: threading.Thread | None = None
 
         # 初始化默认处理器
         self._init_default_handlers()
@@ -470,7 +470,7 @@ class AlertManager:
         username: str = "",
         password: str = "",
         from_addr: str = "",
-        to_addrs: List[str] = None,
+        to_addrs: list[str] = None,
     ):
         """配置邮件告警"""
         handler = EmailHandler(
@@ -483,7 +483,7 @@ class AlertManager:
         )
         self.add_handler(AlertChannel.EMAIL, handler)
 
-    def configure_webhook(self, webhook_url: str, headers: Dict[str, str] = None):
+    def configure_webhook(self, webhook_url: str, headers: dict[str, str] = None):
         """配置 Webhook 告警"""
         handler = WebhookHandler(webhook_url=webhook_url, headers=headers)
         self.add_handler(AlertChannel.WEBHOOK, handler)
@@ -498,7 +498,7 @@ class AlertManager:
         if name in self._rules:
             del self._rules[name]
 
-    def check_rules(self) -> List[Alert]:
+    def check_rules(self) -> list[Alert]:
         """检查所有规则并返回触发的告警"""
         triggered = []
         for rule in self._rules.values():
@@ -529,9 +529,9 @@ class AlertManager:
         title: str,
         message: str,
         source: str = "system",
-        tags: Dict[str, str] = None,
-        metadata: Dict[str, Any] = None,
-    ) -> Optional[str]:
+        tags: dict[str, str] = None,
+        metadata: dict[str, Any] = None,
+    ) -> str | None:
         """
         发送告警
 
@@ -593,7 +593,7 @@ class AlertManager:
         source: str = None,
         since: datetime = None,
         limit: int = 100,
-    ) -> List[Alert]:
+    ) -> list[Alert]:
         """查询告警历史"""
         results = self._alert_history
 
@@ -608,7 +608,7 @@ class AlertManager:
 
         return results[-limit:]
 
-    def get_alert_stats(self) -> Dict[str, Any]:
+    def get_alert_stats(self) -> dict[str, Any]:
         """获取告警统计"""
         if not self._alert_history:
             return {"total": 0, "by_level": {}}
@@ -691,7 +691,7 @@ class AlertRules:
             condition=check,
             level=AlertLevel.P1_HIGH,
             title="系统负载过高",
-            message_template="系统负载超过 {:.0%}".format(load_threshold),
+            message_template=f"系统负载超过 {load_threshold:.0%}",
             cooldown_seconds=300,
         )
 
@@ -711,7 +711,7 @@ class AlertRules:
             condition=check,
             level=AlertLevel.P1_HIGH,
             title="磁盘空间不足",
-            message_template="磁盘使用率超过 {:.0%}".format(threshold),
+            message_template=f"磁盘使用率超过 {threshold:.0%}",
             cooldown_seconds=600,
         )
 
@@ -743,7 +743,7 @@ class AlertRules:
 
 # === 全局告警管理器实例 ===
 
-_default_manager: Optional[AlertManager] = None
+_default_manager: AlertManager | None = None
 
 
 def get_alert_manager() -> AlertManager:
@@ -767,7 +767,7 @@ def send_alert(
     message: str,
     source: str = "system",
     **kwargs,
-) -> Optional[str]:
+) -> str | None:
     """快捷告警发送函数"""
     return get_alert_manager().send_alert(
         level=level,

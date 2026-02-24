@@ -1,6 +1,6 @@
-import os
 import json
-from typing import Dict, List, Any, Optional
+import os
+from typing import Any
 
 
 class VikingVFS:
@@ -18,7 +18,7 @@ class VikingVFS:
         for layer in ["L0", "L1", "L2"]:
             os.makedirs(os.path.join(self.root, layer), exist_ok=True)
 
-    def store_event(self, event_id: str, data: Dict[str, Any]):
+    def store_event(self, event_id: str, data: dict[str, Any]):
         """Cascade storage into Viking layers."""
         # L0: Compact Meta
         l0_data = {"id": event_id, "type": data["type"], "timestamp": data["timestamp"]}
@@ -35,15 +35,15 @@ class VikingVFS:
         self._write_layer("L1", event_id, l1_data)
         self._write_layer("L2", event_id, l2_data)
 
-    def _write_layer(self, layer: str, event_id: str, payload: Dict[str, Any]):
+    def _write_layer(self, layer: str, event_id: str, payload: dict[str, Any]):
         path = os.path.join(self.root, layer, f"{event_id}.json")
         with open(path, "w") as f:
             json.dump(payload, f, indent=2)
 
-    def fetch_precise(self, event_id: str, layer: str = "L1") -> Optional[Dict[str, Any]]:
+    def fetch_precise(self, event_id: str, layer: str = "L1") -> dict[str, Any] | None:
         """Fetch memory at specific granularity."""
         path = os.path.join(self.root, layer, f"{event_id}.json")
         if os.path.exists(path):
-            with open(path, "r") as f:
+            with open(path) as f:
                 return json.load(f)
         return None

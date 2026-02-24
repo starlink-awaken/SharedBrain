@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import threading
 import time
+from collections.abc import Sequence
+from dataclasses import dataclass
 from types import SimpleNamespace
-from typing import Any, Mapping, Sequence, cast
+from typing import cast
 
 import pytest
 
@@ -50,7 +51,7 @@ class _FakeRouter:
         return self._route_fn(envelope)
 
     def list_subscriptions(self) -> tuple[object, ...]:
-        return tuple()
+        return ()
 
 
 def _make_runtime_state(

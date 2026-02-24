@@ -17,15 +17,13 @@ Usage:
 Authority: RFC rfc--layer-promotion-protocol-20260215.md
 """
 
-import os
+import argparse
 import re
 import sys
-import json
-import argparse
-from pathlib import Path
 from collections import defaultdict
 from datetime import datetime
-from typing import Dict, List, DefaultDict, Any, Optional
+from pathlib import Path
+from typing import Any
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -38,7 +36,7 @@ KNOWLEDGE_DIR = MEMORY_DIR / "02-knowledge"
 ARCHIVE_DIR = ROOT_DIR / "09-output" / "02-archive" / "Promoted"
 
 # LPP Type definitions
-LPP_TYPES: Dict[str, Dict[str, Any]] = {
+LPP_TYPES: dict[str, dict[str, Any]] = {
     "M-Extract": {
         "source_layer": "L4",
         "target_layer": "L3",
@@ -68,13 +66,13 @@ C_CYAN = "\033[96m"
 C_RESET = "\033[0m"
 
 
-def scan_feedback_for_pattern() -> DefaultDict[str, List[str]]:
+def scan_feedback_for_pattern() -> defaultdict[str, list[str]]:
     """扫描Feedback目录，找出可归纳的模式
-    
+
     Returns:
         Dictionary mapping pattern names to lists of file paths
     """
-    patterns: DefaultDict[str, List[str]] = defaultdict(list)
+    patterns: defaultdict[str, list[str]] = defaultdict(list)
 
     if not FEEDBACK_DIR.exists():
         print(f"{C_YELLOW}⚠️  Feedback目录不存在: {FEEDBACK_DIR}{C_RESET}")
@@ -93,13 +91,13 @@ def scan_feedback_for_pattern() -> DefaultDict[str, List[str]]:
     return patterns
 
 
-def check_trigger_conditions(lpp_type: str, pattern_files: List[str]) -> Dict[str, Any]:
+def check_trigger_conditions(lpp_type: str, pattern_files: list[str]) -> dict[str, Any]:
     """检查是否满足触发条件
-    
+
     Args:
         lpp_type: LPP type name
         pattern_files: List of file paths
-        
+
     Returns:
         Dictionary with trigger status and details
     """
@@ -169,7 +167,7 @@ def cmd_extract(args):
         return 1
 
     # 读取源文件
-    with open(source_file, 'r', encoding='utf-8') as f:
+    with open(source_file, encoding='utf-8') as f:
         content = f.read()
 
     # 提取标题

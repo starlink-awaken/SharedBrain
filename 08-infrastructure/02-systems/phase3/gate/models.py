@@ -3,12 +3,14 @@ from __future__ import annotations
 import itertools
 import logging
 import threading
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from types import MappingProxyType
-from typing import Mapping, cast
+from typing import cast
 
-from phase3.core.constants import GATE_DEFINITIONS, GateDefinition as CoreGateDefinition, GateLevel
+from phase3.core.constants import GATE_DEFINITIONS, GateLevel
+from phase3.core.constants import GateDefinition as CoreGateDefinition
 from phase3.core.id_validator import IdValidator
 from phase3.core.state_machines import StateMachine, create_gate_machine
 
@@ -199,7 +201,7 @@ class GateRegistry:
             definition=definition,
             intent_id=intent_id,
             state_machine=create_gate_machine(),
-            evidence_refs=tuple(),
+            evidence_refs=(),
             score=None,
             evaluator=None,
             created_at=datetime.now(timezone.utc).timestamp(),

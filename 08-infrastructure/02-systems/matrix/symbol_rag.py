@@ -1,6 +1,6 @@
 import ast
 import re
-from typing import Dict, List, Any
+from typing import Any
 
 
 class SymbolRAG:
@@ -14,7 +14,7 @@ class SymbolRAG:
 
     def __init__(self, root_dir: str):
         self.root_dir = root_dir
-        self.index: Dict[str, Dict[str, Any]] = {}
+        self.index: dict[str, dict[str, Any]] = {}
 
     def index_file(self, file_path: str):
         """Builds a symbol map for a specific file."""
@@ -32,7 +32,7 @@ class SymbolRAG:
     def _index_python(self, file_path: str):
         """Index Python files using AST."""
         try:
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 source = f.read()
 
             tree = ast.parse(source)
@@ -59,7 +59,7 @@ class SymbolRAG:
     def _index_typescript(self, file_path: str):
         """Index TypeScript/JavaScript files using regex patterns."""
         try:
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 source = f.read()
 
             file_symbols = {}
@@ -107,7 +107,7 @@ class SymbolRAG:
     def _index_go(self, file_path: str):
         """Index Go files using regex patterns."""
         try:
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 source = f.read()
 
             file_symbols = {}
@@ -142,7 +142,7 @@ class SymbolRAG:
     def _index_rust(self, file_path: str):
         """Index Rust files using regex patterns."""
         try:
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 source = f.read()
 
             file_symbols = {}
@@ -193,7 +193,7 @@ class SymbolRAG:
                 count += 1
         return count
 
-    def search_symbol(self, query: str) -> List[Dict[str, Any]]:
+    def search_symbol(self, query: str) -> list[dict[str, Any]]:
         """Returns relevant symbols across the indexed codebase."""
         results = []
         for path, symbols in self.index.items():

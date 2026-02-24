@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
+import argparse
 import json
 import os
-import sys
-import argparse
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "matrix_data.json")
 
@@ -10,7 +9,7 @@ DB_PATH = os.path.join(os.path.dirname(__file__), "matrix_data.json")
 def load_db():
     if not os.path.exists(DB_PATH):
         return {"nodes": [], "relations": []}
-    with open(DB_PATH, "r", encoding="utf-8") as f:
+    with open(DB_PATH, encoding="utf-8") as f:
         return json.load(f)
 
 

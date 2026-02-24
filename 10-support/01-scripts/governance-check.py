@@ -1,11 +1,11 @@
+import logging
 import os
 import re
 import sys
-import yaml
-import logging
 from pathlib import Path
-from datetime import datetime
-from typing import Dict, List, Optional, Tuple, Set, Any
+from typing import Any
+
+import yaml
 
 # Import unified configuration
 try:
@@ -16,7 +16,7 @@ except ImportError:
     import yaml
     CONFIG_FILE = Path(__file__).parent / "config.yaml"
     try:
-        with open(CONFIG_FILE, 'r') as f:
+        with open(CONFIG_FILE) as f:
             GOVERNANCE_CONFIG = yaml.safe_load(f).get('governance', {})
     except Exception:
         GOVERNANCE_CONFIG = {}
@@ -47,17 +47,17 @@ except (ValueError, AttributeError):
     META_MECHANISM_ENFORCEMENT_DATE = (2026, 2, 16)
 
 
-def read_file_content(filepath: str) -> Optional[str]:
+def read_file_content(filepath: str) -> str | None:
     """Read file content with proper error handling.
-    
+
     Args:
         filepath: Path to the file to read
-        
+
     Returns:
         str or None: File content, or None if read failed
     """
     try:
-        with open(filepath, "r", encoding="utf-8") as f:
+        with open(filepath, encoding="utf-8") as f:
             return f.read()
     except FileNotFoundError:
         logger.warning(f"File not found: {filepath}")
@@ -98,16 +98,16 @@ KEY_NORMALIZATION = {
     "优先级": "Priority",
 }
 
-def parse_metadata(content: str) -> Dict[str, str]:
+def parse_metadata(content: str) -> dict[str, str]:
     """Parse metadata from document content.
-    
+
     Args:
         content: Document content string
-        
+
     Returns:
         Dictionary of metadata key-value pairs
     """
-    metadata: Dict[str, str] = {}
+    metadata: dict[str, str] = {}
     lines = content.split("\n")
     for line in lines[:20]:
         # Remove blockquote prefix if present
@@ -135,16 +135,16 @@ def parse_metadata(content: str) -> Dict[str, str]:
     return metadata
 
 
-def parse_contract_rules(contract_path: str) -> List[Dict[str, Any]]:
+def parse_contract_rules(contract_path: str) -> list[dict[str, Any]]:
     """Parse contract rules from a contract file.
-    
+
     Args:
         contract_path: Path to the contract file
-        
+
     Returns:
         List of rule dictionaries
     """
-    rules: List[Dict[str, Any]] = []
+    rules: list[dict[str, Any]] = []
     content = read_file_content(contract_path)
     if not content:
         return rules
@@ -182,18 +182,18 @@ REQUIRED_KEYS = {
     "Authority"
 }
 
-META_MECHANISM_REFERENCES: List[str] = [
+META_MECHANISM_REFERENCES: list[str] = [
     "06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
     "06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md",
 ]
 
 
-def parse_date(value: Optional[str]) -> Optional[Tuple[int, int, int]]:
+def parse_date(value: str | None) -> tuple[int, int, int] | None:
     """Parse date string to tuple.
-    
+
     Args:
         value: Date string in format YYYY-MM-DD
-        
+
     Returns:
         Tuple of (year, month, day) or None if parsing fails
     """
@@ -205,16 +205,16 @@ def parse_date(value: Optional[str]) -> Optional[Tuple[int, int, int]]:
     return tuple(int(x) for x in match.groups())
 
 
-def requires_meta_mechanism(metadata: Dict[str, str], filepath: str) -> bool:
+def requires_meta_mechanism(metadata: dict[str, str], filepath: str) -> bool:
     """Check if a document requires meta-mechanism reference.
-    
+
     Documents of type RFC/Protocol/Governance/Standard created on or after
     the enforcement date require meta-mechanism references.
-    
+
     Args:
         metadata: Document metadata dictionary
         filepath: Path to the document
-        
+
     Returns:
         bool: True if meta-mechanism reference is required
     """
@@ -297,7 +297,7 @@ def check_frontmatter(filepath, content):
         for line in metadata_area:
             if re.match(r"\*\*[A-Za-z]+\*\*:", line):
                 errors.append(
-                    f"Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value"
+                    "Frontmatter混用: 同时使用frontmatter和标准格式 **Key**: Value"
                 )
                 break
 
@@ -332,7 +332,7 @@ def check_directory(root_path):
         if not os.path.exists(contract_path):
             pass
 
-        for root, dirs, files in os.walk(dir_path):
+        for root, _dirs, files in os.walk(dir_path):
             if any(part.startswith(".") for part in root.split(os.sep)):
                 continue
 

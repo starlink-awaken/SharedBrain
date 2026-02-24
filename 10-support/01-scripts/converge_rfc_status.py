@@ -51,7 +51,7 @@ def converge_rfc_status(root_dir):
 
 
 def process_rfc_file(filepath, pattern, archive_path):
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, encoding="utf-8") as f:
         content = f.read()
 
     current_status = "UNKNOWN"

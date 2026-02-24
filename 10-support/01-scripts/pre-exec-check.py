@@ -11,10 +11,9 @@ Pre-Execution Checklist Script
 
 import argparse
 import os
-import sys
 import subprocess
+import sys
 from pathlib import Path
-from typing import List, Tuple, Optional
 
 # 保护环定义
 PROTECTION_RINGS = {
@@ -86,7 +85,7 @@ class PreExecutionChecker:
         print(f"✅ 操作类型: {OPERATION_TYPES[op_type]} ({op_type})")
         return True
 
-    def get_protection_ring(self, file_path: str) -> Tuple[str, dict]:
+    def get_protection_ring(self, file_path: str) -> tuple[str, dict]:
         """获取文件保护环"""
         path = Path(file_path)
         rel_path = path.relative_to(self.root_dir) if path.is_absolute() else path
@@ -103,27 +102,27 @@ class PreExecutionChecker:
         """检查保护环"""
         ring_id, ring_info = self.get_protection_ring(file_path)
 
-        print(f"\n🔍 保护环校验:")
+        print("\n🔍 保护环校验:")
         print(f"   文件: {file_path}")
         print(f"   环: {ring_info['name']} - {ring_info['desc']}")
         print(f"   需要: {ring_info['requires']}")
 
         if ring_id in ["-1", "0", "1"]:
-            print(f"   ❌ 禁止自动操作 - 需要人工审批")
+            print("   ❌ 禁止自动操作 - 需要人工审批")
             self.checks_failed.append(f"保护环: {ring_info['name']}")
             return False
         elif ring_id == "2":
-            print(f"   ⚠️ 需要 @Keeper 审批")
+            print("   ⚠️ 需要 @Keeper 审批")
             self.warnings.append(f"保护环: {ring_info['name']} - 需要审批")
             return True
         else:
-            print(f"   ✅ 可以继续执行")
+            print("   ✅ 可以继续执行")
             self.checks_passed.append(f"保护环: {ring_info['name']}")
             return True
 
     def check_references(self, file_path: str) -> bool:
         """检查文件引用"""
-        print(f"\n🔍 引用影响分析:")
+        print("\n🔍 引用影响分析:")
 
         try:
             path = Path(file_path)
@@ -150,11 +149,11 @@ class PreExecutionChecker:
                     self.warnings.append(f"引用: {len(refs)} 个文件引用此文件")
                     return True  # 警告但继续
                 else:
-                    print(f"   ✅ 无引用")
+                    print("   ✅ 无引用")
                     self.checks_passed.append("引用检查: 无")
                     return True
             else:
-                print(f"   ✅ 无引用")
+                print("   ✅ 无引用")
                 self.checks_passed.append("引用检查: 无")
                 return True
 
@@ -172,10 +171,10 @@ class PreExecutionChecker:
         self.checks_passed.append("文件存在性检查")
         return True
 
-    def execute_check(self, op_type: str, file_path: Optional[str] = None) -> bool:
+    def execute_check(self, op_type: str, file_path: str | None = None) -> bool:
         """执行检查"""
         print(f"\n{'='*60}")
-        print(f"🛡️ Pre-Execution Checklist")
+        print("🛡️ Pre-Execution Checklist")
         print(f"{'='*60}")
 
         # Step 1: 检查操作类型
@@ -195,23 +194,23 @@ class PreExecutionChecker:
                 self.check_references(file_path)
 
         elif op_type == "RFC_CREATE":
-            print(f"\n✅ RFC创建检查:")
-            print(f"   - 遵循 RFC 流程")
-            print(f"   - LTP 自检已完成")
+            print("\n✅ RFC创建检查:")
+            print("   - 遵循 RFC 流程")
+            print("   - LTP 自检已完成")
             self.checks_passed.append("RFC创建检查")
 
         elif op_type == "CODE_MOD":
             if file_path:
                 if not self.check_file_exists(file_path):
                     return False
-                print(f"\n✅ 代码修改检查:")
-                print(f"   - 遵循代码规范")
-                print(f"   - 测试覆盖检查")
+                print("\n✅ 代码修改检查:")
+                print("   - 遵循代码规范")
+                print("   - 测试覆盖检查")
                 self.checks_passed.append("代码修改检查")
 
         # 输出结果
         print(f"\n{'='*60}")
-        print(f"📊 检查结果")
+        print("📊 检查结果")
         print(f"{'='*60}")
 
         if self.checks_passed:
@@ -228,10 +227,10 @@ class PreExecutionChecker:
             print(f"\n❌ 失败 ({len(self.checks_failed)}):")
             for fail in self.checks_failed:
                 print(f"   - {fail}")
-            print(f"\n🚫 检查未通过，禁止执行!")
+            print("\n🚫 检查未通过，禁止执行!")
             return False
 
-        print(f"\n✅ 检查通过，可以执行!")
+        print("\n✅ 检查通过，可以执行!")
         return True
 
 
@@ -270,12 +269,12 @@ def main():
 
     # 询问确认
     if not args.auto:
-        confirm = input(f"\n确认执行? (y/N): ")
+        confirm = input("\n确认执行? (y/N): ")
         if confirm.lower() != 'y':
             print("❌ 已取消")
             sys.exit(0)
 
-    print(f"\n✅ 执行确认")
+    print("\n✅ 执行确认")
 
 
 if __name__ == "__main__":

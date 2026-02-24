@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 import json
-from pathlib import Path
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 
@@ -12,7 +12,6 @@ from phase3.kpi.alerts import KPIAlert, KPIAlertSeverity
 from phase3.kpi.baseline import PRIMARY_KPIS, SECONDARY_KPIS, TERTIARY_KPIS
 from phase3.kpi.dashboard_export import KPIDashboardExporter, get_kpi_dashboard_exporter
 from phase3.kpi.trend import KPITrend, TrendDirection
-
 
 _ALL_KPIS: tuple[str, ...] = PRIMARY_KPIS + SECONDARY_KPIS + TERTIARY_KPIS
 
@@ -140,7 +139,7 @@ def test_export_state_uses_atomic_rename(tmp_path: Path, monkeypatch: pytest.Mon
 
     monkeypatch.setattr(dashboard_export.os, "replace", _spy_replace)
 
-    exporter.export_state(trends=tuple(_trend(name) for name in _ALL_KPIS), alerts=tuple())
+    exporter.export_state(trends=tuple(_trend(name) for name in _ALL_KPIS), alerts=())
 
     assert len(calls) == 1
     src, dst = calls[0]
@@ -153,10 +152,10 @@ def test_export_state_validates_input_types(tmp_path: Path) -> None:
     exporter = KPIDashboardExporter(output_path=tmp_path / "kpi_dashboard.json")
 
     with pytest.raises(ValueError, match="trends must be tuple"):
-        exporter.export_state(trends=[], alerts=tuple())  # type: ignore[arg-type]
+        exporter.export_state(trends=[], alerts=())  # type: ignore[arg-type]
 
     with pytest.raises(ValueError, match="alerts must be tuple"):
-        exporter.export_state(trends=tuple(), alerts=[])  # type: ignore[arg-type]
+        exporter.export_state(trends=(), alerts=[])  # type: ignore[arg-type]
 
 
 def test_get_kpi_dashboard_exporter_is_thread_safe_singleton() -> None:

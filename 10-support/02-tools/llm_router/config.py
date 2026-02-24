@@ -1,9 +1,9 @@
 """
 配置管理模块
 """
-from typing import Dict, Optional, Any
 import os
 from pathlib import Path
+from typing import Any
 
 
 class Config:
@@ -92,7 +92,7 @@ class Config:
         "log_level": "INFO",
     }
 
-    def __init__(self, config_path: Optional[str] = None):
+    def __init__(self, config_path: str | None = None):
         """
         初始化配置
 
@@ -137,12 +137,12 @@ class Config:
         # 支持多种格式
         if path.suffix == ".json":
             import json
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 file_config = json.load(f)
         elif path.suffix in [".yaml", ".yml"]:
             try:
                 import yaml
-                with open(path, "r", encoding="utf-8") as f:
+                with open(path, encoding="utf-8") as f:
                     file_config = yaml.safe_load(f)
             except ImportError:
                 raise ImportError("需要安装 PyYAML: pip install pyyaml")
@@ -161,13 +161,13 @@ class Config:
         if "router" in file_config:
             self.router_config.update(file_config["router"])
 
-    def get_provider_config(self, provider: str) -> Dict:
+    def get_provider_config(self, provider: str) -> dict:
         """获取提供商配置"""
         if provider not in self.config:
             raise ValueError(f"未知的提供商: {provider}")
         return self.config[provider]
 
-    def get_router_config(self) -> Dict:
+    def get_router_config(self) -> dict:
         """获取路由器配置"""
         return self.router_config
 
@@ -208,7 +208,7 @@ class Config:
 _global_config = None
 
 
-def get_config(config_path: Optional[str] = None) -> Config:
+def get_config(config_path: str | None = None) -> Config:
     """获取全局配置实例"""
     global _global_config
     if _global_config is None:

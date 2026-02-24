@@ -3,9 +3,9 @@ from __future__ import annotations
 import math
 import threading
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Callable, Mapping
 
 from phase3.bus.telemetry import BusTelemetry, ChannelMetrics, get_bus_telemetry
 from phase3.core.constants import KPI_MAPPING

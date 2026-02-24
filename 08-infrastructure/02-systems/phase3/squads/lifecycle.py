@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Mapping
 
 from phase3.squads.models import SquadInstance, SquadMember, SquadRegistry, get_squad_registry
 
@@ -170,7 +170,7 @@ class LifecycleManager:
             change = CompositionChange(
                 squad_id=squad_id,
                 added_members=to_add,
-                removed_members=tuple(),
+                removed_members=(),
                 reason=reason,
                 changed_at=time.time(),
                 changed_by=added_by,
@@ -210,7 +210,7 @@ class LifecycleManager:
 
             change = CompositionChange(
                 squad_id=squad_id,
-                added_members=tuple(),
+                added_members=(),
                 removed_members=removed,
                 reason=reason,
                 changed_at=time.time(),
@@ -279,7 +279,7 @@ class LifecycleManager:
     def get_change_history(self, squad_id: str) -> tuple[CompositionChange, ...]:
         _require_non_empty(squad_id, "squad_id")
         with self._lock:
-            return self._change_history.get(squad_id, tuple())
+            return self._change_history.get(squad_id, ())
 
     def _get_instance_or_raise(self, squad_id: str) -> SquadInstance:
         _require_non_empty(squad_id, "squad_id")
@@ -289,7 +289,7 @@ class LifecycleManager:
         return instance
 
     def _record_change(self, change: CompositionChange) -> None:
-        existing = self._change_history.get(change.squad_id, tuple())
+        existing = self._change_history.get(change.squad_id, ())
         self._change_history[change.squad_id] = existing + (change,)
 
     def _ensure_active(self, instance: SquadInstance) -> None:

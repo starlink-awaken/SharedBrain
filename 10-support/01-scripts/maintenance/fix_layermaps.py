@@ -1,4 +1,4 @@
-import os, glob, yaml
+import os
 
 moves = {
     "00-origin/.layermap.yaml": [
@@ -47,7 +47,7 @@ moves = {
 
 for filepath, replacements in moves.items():
     if os.path.exists(filepath):
-        with open(filepath, 'r') as f:
+        with open(filepath) as f:
             content = f.read()
         for old, new in replacements:
             content = content.replace(old, new)

@@ -14,12 +14,9 @@ Tool & Skill Registry — Core Abstractions for Agentic Tool Use
 
 import abc
 import asyncio
-import json
 import os
-import subprocess
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Type
-
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # Tool Abstract Base Class
@@ -54,7 +51,7 @@ class Tool(abc.ABC):
 
     @property
     @abc.abstractmethod
-    def parameters(self) -> Dict[str, Any]:
+    def parameters(self) -> dict[str, Any]:
         """
         工具参数的 JSON Schema 定义。
 
@@ -71,7 +68,7 @@ class Tool(abc.ABC):
         ...
 
     @abc.abstractmethod
-    async def execute(self, **kwargs: Any) -> Dict[str, Any]:
+    async def execute(self, **kwargs: Any) -> dict[str, Any]:
         """
         执行工具逻辑。
 
@@ -84,7 +81,7 @@ class Tool(abc.ABC):
         """
         ...
 
-    def get_schema(self) -> Dict[str, Any]:
+    def get_schema(self) -> dict[str, Any]:
         """
         返回工具的完整 schema，供 LLM function-calling 使用。
 
@@ -112,7 +109,7 @@ class ToolRegistry:
     """
 
     def __init__(self) -> None:
-        self._tools: Dict[str, Tool] = {}
+        self._tools: dict[str, Tool] = {}
 
     def register(self, tool: Tool) -> None:
         """
@@ -146,7 +143,7 @@ class ToolRegistry:
             return True
         return False
 
-    def get_tool(self, name: str) -> Optional[Tool]:
+    def get_tool(self, name: str) -> Tool | None:
         """
         按名称获取工具实例。
 
@@ -158,7 +155,7 @@ class ToolRegistry:
         """
         return self._tools.get(name)
 
-    def get_all_schemas(self) -> List[Dict[str, Any]]:
+    def get_all_schemas(self) -> list[dict[str, Any]]:
         """
         返回所有已注册工具的 schema 列表。
 
@@ -169,7 +166,7 @@ class ToolRegistry:
         """
         return [tool.get_schema() for tool in self._tools.values()]
 
-    def list_tools(self) -> List[str]:
+    def list_tools(self) -> list[str]:
         """返回所有已注册工具的名称列表。"""
         return list(self._tools.keys())
 
@@ -197,8 +194,8 @@ class SkillDefinition:
 
     name: str
     description: str
-    required_tools: List[str] = field(default_factory=list)
-    tags: List[str] = field(default_factory=list)
+    required_tools: list[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
     enabled: bool = True
 
 
@@ -212,7 +209,7 @@ class SkillRegistry:
     """
 
     def __init__(self) -> None:
-        self._skills: Dict[str, SkillDefinition] = {}
+        self._skills: dict[str, SkillDefinition] = {}
 
     def register(self, skill: SkillDefinition) -> None:
         """
@@ -235,11 +232,11 @@ class SkillRegistry:
             return True
         return False
 
-    def get_skill(self, name: str) -> Optional[SkillDefinition]:
+    def get_skill(self, name: str) -> SkillDefinition | None:
         """按名称获取技能定义。"""
         return self._skills.get(name)
 
-    def list_skills(self, enabled_only: bool = True) -> List[SkillDefinition]:
+    def list_skills(self, enabled_only: bool = True) -> list[SkillDefinition]:
         """
         列出已注册的技能。
 
@@ -254,7 +251,7 @@ class SkillRegistry:
             skills = [s for s in skills if s.enabled]
         return skills
 
-    def get_skill_names(self) -> List[str]:
+    def get_skill_names(self) -> list[str]:
         """返回所有已注册技能的名称。"""
         return list(self._skills.keys())
 
@@ -290,7 +287,7 @@ class FileReadTool(Tool):
         )
 
     @property
-    def parameters(self) -> Dict[str, Any]:
+    def parameters(self) -> dict[str, Any]:
         return {
             "type": "object",
             "properties": {
@@ -307,7 +304,7 @@ class FileReadTool(Tool):
             "required": ["path"],
         }
 
-    async def execute(self, **kwargs: Any) -> Dict[str, Any]:
+    async def execute(self, **kwargs: Any) -> dict[str, Any]:
         """读取文件内容。"""
         path: str = kwargs.get("path", "")
         max_lines: int = kwargs.get("max_lines", -1)
@@ -324,7 +321,7 @@ class FileReadTool(Tool):
             return {"success": False, "error": f"Not a file: {resolved}"}
 
         try:
-            with open(resolved, "r", encoding="utf-8") as f:
+            with open(resolved, encoding="utf-8") as f:
                 if max_lines > 0:
                     lines = []
                     for i, line in enumerate(f):
@@ -347,7 +344,7 @@ class FileReadTool(Tool):
         except UnicodeDecodeError:
             # Fallback to latin-1 for binary-ish text files
             try:
-                with open(resolved, "r", encoding="latin-1") as f:
+                with open(resolved, encoding="latin-1") as f:
                     content = f.read()
                 return {
                     "success": True,
@@ -387,7 +384,7 @@ class BashCommandTool(Tool):
         )
 
     @property
-    def parameters(self) -> Dict[str, Any]:
+    def parameters(self) -> dict[str, Any]:
         return {
             "type": "object",
             "properties": {
@@ -409,7 +406,7 @@ class BashCommandTool(Tool):
             "required": ["command"],
         }
 
-    async def execute(self, **kwargs: Any) -> Dict[str, Any]:
+    async def execute(self, **kwargs: Any) -> dict[str, Any]:
         """异步执行 Bash 命令。"""
         command: str = kwargs.get("command", "")
         timeout: int = kwargs.get("timeout", self.DEFAULT_TIMEOUT)

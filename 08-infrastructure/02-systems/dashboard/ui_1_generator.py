@@ -1,4 +1,3 @@
-import os
 import json
 import time
 from pathlib import Path
@@ -16,21 +15,21 @@ class UI1Generator:
     def generate(self):
         print("📊 [UI-1] Generating system dashboard...")
 
-        with open(self.capability_path, "r", encoding="utf-8") as f:
+        with open(self.capability_path, encoding="utf-8") as f:
             capabilities = json.load(f)
 
         active_count = sum(1 for c in capabilities.values() if c["status"] == "ACTIVE")
 
-        content = f"# 🖥️ SharedBrain UI-1 Dashboard\n\n"
+        content = "# 🖥️ SharedBrain UI-1 Dashboard\n\n"
         content += f"**Last Update**: {time.strftime('%Y-%m-%d %H:%M:%S')}\n"
-        content += f"**System Epoch**: 3 (Symbiosis)\n"
+        content += "**System Epoch**: 3 (Symbiosis)\n"
         content += f"**Active Capabilities**: {active_count}/{len(capabilities)}\n\n"
 
         content += "## 🧩 Capability Matrix\n"
         content += "| Feature | Layer | Status | Description |\n"
         content += "| :--- | :--- | :--- | :--- |\n"
 
-        for key, info in capabilities.items():
+        for _key, info in capabilities.items():
             status_icon = "🟢" if info["status"] == "ACTIVE" else "🟡"
             content += f"| {info['name']} | {info.get('layer', 'N/A')} | {status_icon} {info['status']} | {info['description']} |\n"
 

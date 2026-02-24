@@ -1,4 +1,5 @@
-from typing import Dict, Any
+from typing import Any
+
 from event_log import EventLogManager
 
 
@@ -11,7 +12,7 @@ class BCell:
     def __init__(self):
         self.event_log = EventLogManager()
 
-    def generate_antibody(self, triage_report: Dict[str, Any]) -> str:
+    def generate_antibody(self, triage_report: dict[str, Any]) -> str:
         """
         Creates a patch proposal based on the triage report.
         In Epoch Gamma, this would invoke a subagent to write code.

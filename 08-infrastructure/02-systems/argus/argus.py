@@ -10,9 +10,9 @@ import sys
 # Add path to sys.path to allow imports
 sys.path.append(os.path.dirname(__file__))
 
-from scout import Scout
 from analyst import Analyst
 from reporter import Reporter
+from scout import Scout
 
 
 class Argus:

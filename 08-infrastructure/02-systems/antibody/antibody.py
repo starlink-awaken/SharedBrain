@@ -1,8 +1,8 @@
 import os
-import sys
 import re
-from typing import List, Dict, Any
+import sys
 from pathlib import Path
+from typing import Any
 
 # Add project root to path
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
@@ -19,10 +19,10 @@ except ImportError:
 # Import Bots
 sys.path.append(os.path.join(os.path.dirname(__file__), "bots"))
 try:
-    from lint_fixer import LintFixer
-    from structure_guard import StructureGuard
     from compliance_officer import ComplianceOfficer
+    from lint_fixer import LintFixer
     from red_teamer import RedTeamer
+    from structure_guard import StructureGuard
 except ImportError:
     print("Warning: Bots not found.")
     LintFixer = StructureGuard = ComplianceOfficer = RedTeamer = None
@@ -45,7 +45,7 @@ class Antibody:
             self.reflex.on("MAINTENANCE", self.on_maintenance)
             print("[Antibody] Listening for MAINTENANCE events.")
 
-    def on_maintenance(self, payload: Dict[str, Any]):
+    def on_maintenance(self, payload: dict[str, Any]):
         print(f"[Antibody] Received MAINTENANCE event: {payload}")
         self.run_link_fixer()
         self.run_lint_fixer()
@@ -57,7 +57,6 @@ class Antibody:
     def run_db_garbage_collection(self):
         print("[Antibody] Running DB Garbage Collection (Antibody 3.0)...")
         import shutil
-        import re
 
         db_dir = Path(ROOT_DIR) / "07-memory/04-sqlite"
         backup_dir = Path(ROOT_DIR) / "99-backup/auto-gc"

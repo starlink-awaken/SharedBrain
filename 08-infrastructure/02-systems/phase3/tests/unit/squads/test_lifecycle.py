@@ -69,7 +69,7 @@ def test_composition_change_creation_and_frozen() -> None:
     change = CompositionChange(
         squad_id="SQD-20260220-001",
         added_members=("worker-001",),
-        removed_members=tuple(),
+        removed_members=(),
         reason="initial staffing",
         changed_at=time.time(),
         changed_by="lead-001",
@@ -283,12 +283,12 @@ def test_empty_member_change_is_allowed_for_add() -> None:
     _activate(manager, squad_id)
     updated, change = manager.add_members(
         squad_id,
-        member_ids=tuple(),
+        member_ids=(),
         reason="no-op sync",
         added_by="lead-016",
     )
-    assert updated.members == tuple()
-    assert change.added_members == tuple()
+    assert updated.members == ()
+    assert change.added_members == ()
     assert len(manager.get_change_history(squad_id)) == 1
 
 
@@ -304,12 +304,12 @@ def test_empty_member_change_is_allowed_for_remove() -> None:
     )
     updated, change = manager.remove_members(
         squad_id,
-        member_ids=tuple(),
+        member_ids=(),
         reason="no-op remove",
         removed_by="lead-017",
     )
     assert tuple(member.agent_id for member in updated.members) == ("worker-001",)
-    assert change.removed_members == tuple()
+    assert change.removed_members == ()
 
 
 def test_multiple_composition_changes_tracked() -> None:
@@ -367,7 +367,7 @@ def test_remove_members_non_existing_member_results_empty_removed_list() -> None
         removed_by="lead-021",
     )
     assert tuple(member.agent_id for member in updated.members) == ("worker-001",)
-    assert change.removed_members == tuple()
+    assert change.removed_members == ()
 
 
 def test_metadata_is_mapping_proxy_after_updates() -> None:
@@ -382,4 +382,4 @@ def test_metadata_is_mapping_proxy_after_updates() -> None:
 
 def test_change_history_unknown_squad_returns_empty_tuple() -> None:
     manager = LifecycleManager(registry=SquadRegistry())
-    assert manager.get_change_history("SQD-20260220-123") == tuple()
+    assert manager.get_change_history("SQD-20260220-123") == ()

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Final, Mapping
+from typing import Final
 
 from phase3.core.constants import (
     ESCALATION_MATRIX,
@@ -151,7 +152,7 @@ class RaciEnforcer:
 
             if errors:
                 return WaiverResult(approved=False, errors=tuple(errors))
-            return WaiverResult(approved=True, errors=tuple())
+            return WaiverResult(approved=True, errors=())
         except Exception as exc:
             return WaiverResult(approved=False, errors=(f"waiver evaluation failed closed: {exc}",))
 

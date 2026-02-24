@@ -9,7 +9,6 @@ from unittest.mock import patch
 import pytest
 
 from phase3.core.constants import GateLevel
-from phase3.squads import matcher
 from phase3.squads.matcher import (
     AgentLoad,
     CandidateRanking,
@@ -120,7 +119,7 @@ def test_candidate_ranking_with_invalid_score_raises() -> None:
 def test_match_result_creation_and_frozen() -> None:
     result = MatchResult(
         squad_definition=_make_definition(min_size=1),
-        candidates=tuple(),
+        candidates=(),
         selected_agents=("worker-001",),
         success=True,
         failure_reason=None,
@@ -270,7 +269,7 @@ def test_compute_gate_fitness_all_gates_passed_is_one() -> None:
 
 
 def test_compute_gate_fitness_no_gates_is_zero() -> None:
-    definition = _make_definition(min_size=1, gate_requirements=tuple())
+    definition = _make_definition(min_size=1, gate_requirements=())
     matcher_instance = SquadMatcher(cci_engine=FakeCCIEngine({}), registry=FakeRegistry())
     assert matcher_instance._compute_gate_fitness("worker-001", definition) == 0.0
 
@@ -288,7 +287,7 @@ def test_select_members_selects_top_by_score() -> None:
 def test_select_members_respects_min_size() -> None:
     matcher_instance = SquadMatcher(cci_engine=FakeCCIEngine({}), registry=FakeRegistry())
     rankings = [CandidateRanking("a", 0.8, 1.0, 1.0, 0.9, True, "ok")]
-    assert matcher_instance._select_members(rankings, min_size=2) == tuple()
+    assert matcher_instance._select_members(rankings, min_size=2) == ()
 
 
 def test_summary_is_human_readable() -> None:

@@ -1,10 +1,9 @@
 """SharedBrain Dashboard API - FastAPI implementation."""
 
-import os
-import sys
 import json
+import os
 import sqlite3
-import subprocess
+import sys
 import time
 from datetime import datetime
 from typing import Any
@@ -23,7 +22,7 @@ def _load_phase3_gates_status() -> dict[str, Any]:
     """Load Phase3 G0-G3 gate status from engine/registry."""
     try:
         sys.path.insert(0, _resolve_path("08-infrastructure/02-systems/phase3"))
-        from gate.models import get_gate_registry, GateLevel
+        from gate.models import GateLevel, get_gate_registry
 
         registry = get_gate_registry()
 
@@ -82,7 +81,7 @@ def _load_skills_matrix() -> dict[str, Any]:
         # Look for skill definitions in various files
         skill_files = []
         if os.path.exists(skillforge_dir):
-            for root, dirs, files in os.walk(skillforge_dir):
+            for root, _dirs, files in os.walk(skillforge_dir):
                 for f in files:
                     if f.endswith('.py'):
                         skill_files.append(os.path.join(root, f))
@@ -90,7 +89,7 @@ def _load_skills_matrix() -> dict[str, Any]:
         # Parse skill-related content from generator and distiller
         generator_path = os.path.join(skillforge_dir, "generator.py")
         if os.path.exists(generator_path):
-            with open(generator_path, 'r') as f:
+            with open(generator_path) as f:
                 content = f.read()
                 # Extract skill-related classes/functions
                 if "SkillGenerator" in content:
@@ -103,7 +102,7 @@ def _load_skills_matrix() -> dict[str, Any]:
 
         distiller_path = os.path.join(skillforge_dir, "distiller.py")
         if os.path.exists(distiller_path):
-            with open(distiller_path, 'r') as f:
+            with open(distiller_path) as f:
                 content = f.read()
                 if "SkillDistiller" in content:
                     skills.append({
@@ -115,7 +114,7 @@ def _load_skills_matrix() -> dict[str, Any]:
 
         sandbox_path = os.path.join(skillforge_dir, "sandbox.py")
         if os.path.exists(sandbox_path):
-            with open(sandbox_path, 'r') as f:
+            with open(sandbox_path) as f:
                 content = f.read()
                 if "SkillSandbox" in content:
                     skills.append({
@@ -128,7 +127,7 @@ def _load_skills_matrix() -> dict[str, Any]:
         # Also check governance for skill router
         router_path = _resolve_path("08-infrastructure/02-systems/governance/skill-router.py")
         if os.path.exists(router_path):
-            with open(router_path, 'r') as f:
+            with open(router_path) as f:
                 content = f.read()
                 if "SkillRouter" in content:
                     skills.append({
@@ -282,7 +281,7 @@ def _load_governance_compliance() -> dict[str, Any]:
 
         # Check constraints directory structure
         if os.path.exists(constraints_dir):
-            for root, dirs, files in os.walk(constraints_dir):
+            for _root, _dirs, files in os.walk(constraints_dir):
                 for f in files:
                     if f.endswith('.py'):
                         active_rules += 1
@@ -290,7 +289,7 @@ def _load_governance_compliance() -> dict[str, Any]:
         # Check for rule definitions in constitution
         constitution_path = _resolve_path("04-governance/01-constitution/governance-index.md")
         if os.path.exists(constitution_path):
-            with open(constitution_path, 'r') as f:
+            with open(constitution_path) as f:
                 content = f.read()
                 # Count rule references
                 if "rule" in content.lower():
@@ -299,7 +298,7 @@ def _load_governance_compliance() -> dict[str, Any]:
         # Check matrix data for governance rules
         matrix_path = _resolve_path("08-infrastructure/02-systems/matrix/matrix_data.json")
         if os.path.exists(matrix_path):
-            with open(matrix_path, 'r') as f:
+            with open(matrix_path) as f:
                 data = json.load(f)
                 nodes = data.get("nodes", [])
 
@@ -427,7 +426,7 @@ def _load_matrix_consistency() -> dict[str, Any]:
     try:
         matrix_data_path = _resolve_path("08-infrastructure/02-systems/matrix/matrix_data.json")
         if os.path.exists(matrix_data_path):
-            with open(matrix_data_path, 'r') as f:
+            with open(matrix_data_path) as f:
                 data = json.load(f)
 
             nodes = data.get("nodes", [])
@@ -550,7 +549,7 @@ def get_matrix_data() -> dict[str, Any]:
     try:
         matrix_data_path = _resolve_path("08-infrastructure/02-systems/matrix/matrix_data.json")
         if os.path.exists(matrix_data_path):
-            with open(matrix_data_path, 'r') as f:
+            with open(matrix_data_path) as f:
                 return json.load(f)
     except Exception as e:
         return {"error": str(e)}
@@ -565,7 +564,7 @@ def _load_worker_load() -> dict[str, int]:
         return load
     try:
         import re
-        with open(todo_path, "r", encoding="utf-8") as f:
+        with open(todo_path, encoding="utf-8") as f:
             content = f.read()
             lines = content.split("\n")
             for line in lines:
@@ -635,7 +634,7 @@ def _load_system_overview() -> dict[str, Any]:
         pillars = []
         matrix_path = os.path.join(root, "08-infrastructure/02-systems/matrix/matrix_data.json")
         if os.path.exists(matrix_path):
-            with open(matrix_path, 'r') as f:
+            with open(matrix_path) as f:
                 data = json.load(f)
                 nodes = data.get("nodes", [])
                 for node in nodes:
@@ -673,7 +672,7 @@ def _load_system_overview() -> dict[str, Any]:
         okr = {"p0": [], "p1": [], "p2": [], "p3": []}
         todo_path = os.path.join(root, "06-context/20-projects/todos/GLOBAL_TODO.md")
         if os.path.exists(todo_path):
-            with open(todo_path, 'r') as f:
+            with open(todo_path) as f:
                 content = f.read()
                 # Parse TODO sections
                 current_priority = None

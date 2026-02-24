@@ -4,9 +4,7 @@ Location: 08-infrastructure/02-systems/mnemosyne/shards.py
 Description: Manages distributed memory shards (Coding, Governance, World, Personal).
 """
 
-import os
 from pathlib import Path
-from typing import List, Dict, Optional
 
 
 class MemoryShard:
@@ -20,8 +18,10 @@ class MemoryShard:
             print(f"[Mnemosyne] Creating shard directory: {self.path}")
             self.path.mkdir(parents=True, exist_ok=True)
 
-    def store(self, title: str, content: str, tags: List[str] = []):
+    def store(self, title: str, content: str, tags: list[str] = None):
         """Store a memory item (Markdown file)."""
+        if tags is None:
+            tags = []
         filename = f"{title.lower().replace(' ', '-')}.md"
         filepath = self.path / filename
 
@@ -32,12 +32,12 @@ class MemoryShard:
             f.write(frontmatter + content)
         print(f"[Mnemosyne] Stored '{title}' in {self.name} Shard.")
 
-    def retrieve(self, query: str) -> List[str]:
+    def retrieve(self, query: str) -> list[str]:
         """Simple keyword retrieval."""
         results = []
         for file in self.path.glob("*.md"):
             try:
-                with open(file, "r") as f:
+                with open(file) as f:
                     content = f.read()
                     if query.lower() in content.lower():
                         results.append(file.name)
@@ -76,10 +76,12 @@ class ShardManager:
             "personal": PersonalShard(self.root_dir),
         }
 
-    def get_shard(self, name: str) -> Optional[MemoryShard]:
+    def get_shard(self, name: str) -> MemoryShard | None:
         return self.shards.get(name.lower())
 
-    def store(self, shard_name: str, title: str, content: str, tags: List[str] = []):
+    def store(self, shard_name: str, title: str, content: str, tags: list[str] = None):
+        if tags is None:
+            tags = []
         shard = self.get_shard(shard_name)
         if shard:
             shard.store(title, content, tags)

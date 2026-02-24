@@ -6,7 +6,7 @@ Description: Validates that every system action is signed by an authenticated Wo
 
 import os
 from pathlib import Path
-from typing import Optional
+
 
 class IdentityGuard:
     def __init__(self, root_dir: Path):
@@ -18,12 +18,12 @@ class IdentityGuard:
         if self.active_role == "@Unknown":
             print("[IdentityGuard] ❌ ERROR: Stateless session. No role anchored.")
             return False
-        
+
         profile_path = self.root_dir / f"05-actors/03-workers/{self.active_role.lower()}.md"
         if not profile_path.exists():
             print(f"[IdentityGuard] ❌ ERROR: Profile not found for {self.active_role}")
             return False
-            
+
         print(f"[IdentityGuard] ✅ Session Verified: Logged in as {self.active_role}")
         return True
 

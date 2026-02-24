@@ -8,7 +8,9 @@ Description: Skill-Insight Driven Swarm-Orchestrator.
 @binding-confidence: 1.0
 """
 
-import os, sys, time, datetime, threading
+import os
+import sys
+import time
 from pathlib import Path
 
 current_path = Path(__file__).resolve()
@@ -24,36 +26,36 @@ for path in ["matrix", "antibody/bots", "antibody", "skillforge", "memory", "per
 sys.path.append(os.path.join(str(ROOT_DIR), "07-memory/11-backups"))
 
 try:
-    from matrix import MatrixEngine, ComplianceEdge
+    from active_gateway import ActiveGateway
+    from arch_optimizer import ArchOptimizer
     from compliance_officer import ComplianceOfficer
-    from skillforge import SkillForge
-    from memory_engine import MemoryEngine
-    from intent_predictor import IntentPredictor
-    from neural_bus import NeuralBus
+    from conflict_arbiter import ConflictArbiter
     from consensus_engine import ConsensusEngine
     from energy_manager import EnergyManager
-    from promotion_engine import PromotionEngine
+    from ethic_engine import EthicEngine
+    from evolution_dispatcher import EvolutionDispatcher
+    from evolution_effector import EvolutionEffector
+    from evolution_simulator import EvolutionSimulator
     from external_bridge import ExternalBridge
+    from feedback_analyzer import FeedbackAnalyzer
     from hologram import HologramEngine
+    from hypothesis_engine import HypothesisEngine
+    from identity_guard import IdentityGuard
     from immune_surge import ImmuneSurge
+    from intent_predictor import IntentPredictor
+    from link_guardian import LinkGuardian
+    from matrix import ComplianceEdge, MatrixEngine
+    from memory_engine import MemoryEngine
+    from memory_freezer import MemoryFreezer
+    from neural_bus import NeuralBus
     from node_manager import NodeManager
     from projection_engine import ProjectionEngine
-    from trajectory_predictor import TrajectoryPredictor
-    from arch_optimizer import ArchOptimizer
-    from evolution_dispatcher import EvolutionDispatcher
+    from promotion_engine import PromotionEngine
     from rfc_proposer import RFCProposer
-    from active_gateway import ActiveGateway
-    from ethic_engine import EthicEngine
-    from memory_freezer import MemoryFreezer
     from semantic_indexer import SemanticIndexer
-    from link_guardian import LinkGuardian
-    from evolution_effector import EvolutionEffector
-    from feedback_analyzer import FeedbackAnalyzer
-    from conflict_arbiter import ConflictArbiter
-    from hypothesis_engine import HypothesisEngine
-    from evolution_simulator import EvolutionSimulator
-    from identity_guard import IdentityGuard
     from skill_insight_metrics import SkillInsightEvaluator
+    from skillforge import SkillForge
+    from trajectory_predictor import TrajectoryPredictor
 except ImportError as e:
     print(f"[Cortex] Critical Import Error: {e}"); sys.exit(1)
 
@@ -166,7 +168,7 @@ class Cortex:
         self._set_phase(self.PHASE_IDLE)
         self.hologram.render(self.state["coherence"], len(self.state["violations"]))
         self.dispatcher.compile_summary()
-        print(f"[Cortex] --- INSIGHT PULSE COMPLETE ---\n")
+        print("[Cortex] --- INSIGHT PULSE COMPLETE ---\n")
         print(f"  [Status] Phase: {self.state['current_phase']} | Coherence: {self.state['coherence']:.2f}")
 
     def sense(self):

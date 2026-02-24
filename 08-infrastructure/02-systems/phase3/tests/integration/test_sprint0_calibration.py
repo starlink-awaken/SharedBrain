@@ -6,16 +6,16 @@ risk controls), auto-approval workflow routing, and Separation of Duties invaria
 Uses SOFT_MODE switch and freezegun time simulation.
 """
 
-import os
-import sys
 import json
 import math
+import os
+import sys
+
 import pytest
 
 # Import EventLogManager from the memory module
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "memory"))
 from event_log import EventLogManager
-
 
 # ============================================================================
 # Shared Constants — Sprint 0 Calibration Catalog
@@ -291,7 +291,7 @@ def check_circuit_breaker(total_spend: int, sprint_cap: int) -> bool:
 
 def inject_int1_if_needed(queue_path: str, reason: str) -> bool:
     """Inject INT1 with debouncing. Returns True if injected, False if debounced."""
-    with open(queue_path, "r") as f:
+    with open(queue_path) as f:
         queue = json.load(f)
     if any(
         e.get("level") == 1 and e.get("source") == "CircuitBreaker" and e.get("status") == "pending"
@@ -388,7 +388,7 @@ class TestECURisk001CircuitBreaker:
         assert should_fire is False
 
         # No INT1 should be injected
-        with open(interrupt_queue, "r") as f:
+        with open(interrupt_queue) as f:
             queue = json.load(f)
         assert len(queue) == 0
 
@@ -407,11 +407,11 @@ class TestECURisk001CircuitBreaker:
         assert should_fire is True
 
         # Inject INT1
-        injected = inject_int1_if_needed(interrupt_queue, f"TotalSpend >= 90%")
+        injected = inject_int1_if_needed(interrupt_queue, "TotalSpend >= 90%")
         assert injected is True
 
         # Verify INT1 in queue
-        with open(interrupt_queue, "r") as f:
+        with open(interrupt_queue) as f:
             queue = json.load(f)
         assert len(queue) == 1
         assert queue[0]["source"] == "CircuitBreaker"
@@ -1109,7 +1109,7 @@ class TestSOD002CrossApprovalAllowed:
         proposers = ["agent-a", "agent-b", "agent-c"]
         approvers = ["agent-b", "agent-c", "agent-a"]
 
-        for proposer, approver in zip(proposers, approvers):
+        for proposer, approver in zip(proposers, approvers, strict=False):
             result = enforce_sod(proposer, approver)
             assert result["allowed"] is True
             assert result["is_sod_violation"] is False

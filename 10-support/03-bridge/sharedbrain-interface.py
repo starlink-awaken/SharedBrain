@@ -1,18 +1,17 @@
-import sys
-import os
 import json
-import subprocess
-import time
+import os
 import re
+import subprocess
+import sys
+import time
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
 
 # 🎯 Trigger SystemLoader Auto-Pathing FIRST
 try:
     ROOT_DIR = Path(__file__).parent.parent.parent.resolve()
     SCRIPTS_DIR = ROOT_DIR / "10-support/01-scripts"
-    
+
     # 2026 Unified Pathing
     SYSTEM_PATHS = [
         ROOT_DIR / "04-governance/03-standards",
@@ -26,8 +25,8 @@ try:
     for p in SYSTEM_PATHS:
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
-            
-    from system_loader import SystemLoader, ModuleLoaders
+
+    from system_loader import ModuleLoaders, SystemLoader
 except ImportError as e:
     print(f"[Bridge] Critical Path Failure: {e}")
     raise
@@ -35,7 +34,7 @@ except ImportError as e:
 
 # 🎯 Realized ILS Core Integration
 try:
-    from ils_core import get_ils, ImmuneLawSystem
+    from ils_core import ImmuneLawSystem, get_ils
     ILS = get_ils()
 except ImportError:
     print("[Bridge] Warning: ILS Core (ils_core.py) not found. Falling back to stubs.")
@@ -60,7 +59,7 @@ if ILS:
 try:
     import cli as matrix_cli
 except ImportError:
-    print(f"[Bridge] Warning: Matrix CLI import failed")
+    print("[Bridge] Warning: Matrix CLI import failed")
 
 
 class SharedBrainInterface:
@@ -68,19 +67,19 @@ class SharedBrainInterface:
         self.pulsar = NeuralPulsarDaemon(interval=0) if "NeuralPulsarDaemon" in globals() else None
         self.governor = ILS
         self.memory = ILS.event_logger.manager if ILS and hasattr(ILS.event_logger, "manager") else None
-        
+
         # V5 Initialization
         try:
             from event_bus import EventBus
+            from hive_memory import HiveMemory
             from l0_auditor import L0Auditor
             from telemetry import TelemetryAggregator
-            from hive_memory import HiveMemory
-            
+
             self.v5_memory = HiveMemory()
             self.v5_bus = EventBus()
             self.v5_auditor = L0Auditor(event_bus=self.v5_bus, economy_ledger=self.v5_memory)
             self.v5_telemetry = TelemetryAggregator(event_bus=self.v5_bus)
-            
+
             # Start the independent L0 Auditor thread
             self.v5_auditor.start()
             self.v5_enabled = True
@@ -88,7 +87,7 @@ class SharedBrainInterface:
             print(f"[Bridge] V5 Components not fully available: {e}")
             self.v5_enabled = False
 
-    def _run_script(self, script_name: str, args: List[str] = None) -> str:
+    def _run_script(self, script_name: str, args: list[str] = None) -> str:
         script_path = SCRIPTS_DIR / script_name
         if not script_path.exists():
             return f"Error: Script {script_name} not found at {script_path}"
@@ -105,7 +104,7 @@ class SharedBrainInterface:
 
     def ask(self, query: str) -> str:
         print(f"🧠 [Bridge] Injecting Query: '{query}'")
-        
+
         # 0. Cache-Aware Prompt Assembly (v2)
         try:
             from prompt_assembler import PromptAssembler
@@ -150,15 +149,15 @@ class SharedBrainInterface:
         events = []
         if self.memory and hasattr(self.memory, "read_all_events"):
             events = self.memory.read_all_events()
-        
+
         latest = events[-1] if events else {}
-        
+
         # ANSI Colors
         C_GREEN = "\033[92m"
         C_CYAN = "\033[96m"
         C_BOLD = "\033[1m"
         C_RESET = "\033[0m"
-        
+
         output = f"\n{C_BOLD}🧠 SharedBrain System Status{C_RESET}\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         output += f"Status:      {C_GREEN}● ALIVE{C_RESET}\n"
@@ -166,7 +165,7 @@ class SharedBrainInterface:
         output += f"Maturity:    {C_CYAN}100/100 (Epoch Beta){C_RESET}\n"
         output += f"Compliance:  {C_GREEN}Active{C_RESET}\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        
+
         return output
 
     def sync(self) -> str:
@@ -188,7 +187,7 @@ class SharedBrainInterface:
         # 1. Generate Matrix Graph (Coherence)
         matrix_output = str(ROOT_DIR / "09-output/04-visuals/matrix_graph.mmd")
         matrix_cli_path = ROOT_DIR / "08-infrastructure/02-systems/matrix/cli.py"
-        
+
         try:
             subprocess.run([sys.executable, str(matrix_cli_path), "generate-graph", "--output", matrix_output], check=True)
         except Exception as e:
@@ -197,23 +196,23 @@ class SharedBrainInterface:
         # 2. Update Dashboard with Mermaid Graph
         dashboard_path = ROOT_DIR / "09-output/04-visuals/dashboard.md"
         if dashboard_path.exists():
-            with open(matrix_output, "r") as f:
+            with open(matrix_output) as f:
                 mmd_content = f.read()
-            
-            with open(dashboard_path, "r") as f:
+
+            with open(dashboard_path) as f:
                 dash_content = f.read()
-            
+
             # Check if section already exists, if so replace, else append
             section_header = "## 13. 系统相干图 (System Coherence Graph)"
             mermaid_block = f"\n\n{section_header}\n\n```mermaid\n{mmd_content}```\n"
-            
+
             if section_header in dash_content:
                 # Replace everything from header to end
                 import re
                 dash_content = re.sub(f"{section_header}.*", mermaid_block, dash_content, flags=re.DOTALL)
             else:
                 dash_content += mermaid_block
-                
+
             with open(dashboard_path, "w") as f:
                 f.write(dash_content)
 
@@ -226,7 +225,7 @@ class SharedBrainInterface:
         """Query or analyze the Matrix Graph."""
         if not seed_id:
             return self._run_script("synapse.py", ["query", "--file", "."])
-        
+
         try:
             # Import logic-signatures style or new matrix style
             from graph_db import MatrixGraphDB
@@ -234,7 +233,7 @@ class SharedBrainInterface:
             db = MatrixGraphDB()
             engine = SpreadingActivation(db)
             results = engine.activate([(seed_id, 1.0)])
-            
+
             output = f"\n[MATRIX_GRAPH_RECALL: {seed_id}]\n"
             for r in results[:10]:
                 output += f"- [{r['type']}] {r['content']} (Energy: {r['energy']:.2f})\n"
@@ -304,13 +303,13 @@ class SharedBrainInterface:
         success = guardian.restore(event_id)
         return "✅ Restore successful." if success else "❌ Restore failed."
 
-    def qmd(self, subcmd: str, args: List[str]) -> str:
+    def qmd(self, subcmd: str, args: list[str]) -> str:
         """
         qmd storage operations: add, get, search, index.
         """
         try:
             sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
-            from qmd_store import QMDStore, QMDNode
+            from qmd_store import QMDStore
 
             store = QMDStore(str(ROOT_DIR / "07-memory/06-qmd"))
 
@@ -392,7 +391,7 @@ Score: {node.get('utility_score')}
         except Exception as e:
             return f"Error: {e}"
 
-    def memrl(self, subcmd: str, args: List[str]) -> str:
+    def memrl(self, subcmd: str, args: list[str]) -> str:
         """MEMRL Reward Engine operations."""
         try:
             sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/evolution"))
@@ -462,7 +461,7 @@ Avg Utility: {stats['avg_utility']:.3f}
         except Exception as e:
             return f"Error: {e}"
 
-    def offline(self, subcmd: str, args: List[str]) -> str:
+    def offline(self, subcmd: str, args: list[str]) -> str:
         """Offline Mode operations."""
         try:
             sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/sovereign"))
@@ -527,7 +526,7 @@ Cache: {status['cache_entries']} entries
         matrix_path = ROOT_DIR / "08-infrastructure/02-systems/skillforge/capability-matrix.json"
         if not matrix_path.exists():
             return "Error: Capability Matrix not found."
-        with open(matrix_path, "r", encoding="utf-8") as f:
+        with open(matrix_path, encoding="utf-8") as f:
             data = json.load(f)
 
         output = "🧩 [SharedBrain Capability Matrix]\n"
@@ -571,18 +570,18 @@ Cache: {status['cache_entries']} entries
         """Identify the current agent carrier and its system context."""
         role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown-Carrier")
         circle = os.environ.get("SHAREDBRAIN_USER_CIRCLE", "4")
-        
-        output = f"\n[IDENTITY_TRACE]\n"
+
+        output = "\n[IDENTITY_TRACE]\n"
         output += f"Carrier ID: {role}\n"
         output += f"Circle:     {circle}\n"
-        output += f"Maturity:   Alpha\n"
-        output += f"Rules:      ILS-S4 (Active), S3 (Snapshot-Ready)\n"
-        
+        output += "Maturity:   Alpha\n"
+        output += "Rules:      ILS-S4 (Active), S3 (Snapshot-Ready)\n"
+
         # Try to find corresponding profile
         profile_path = ROOT_DIR / f"05-actors/03-workers/{role.lower()}.md"
         if profile_path.exists():
             output += f"Profile:    {profile_path.relative_to(ROOT_DIR)}\n"
-        
+
         return output
 
     def context(self, target: str) -> str:
@@ -590,10 +589,10 @@ Cache: {status['cache_entries']} entries
         path = Path(target)
         if not path.is_absolute():
             path = ROOT_DIR / path
-            
+
         if not path.exists():
             return f"Error: Path {target} not found."
-            
+
         try:
             content = path.read_text(encoding='utf-8')
             # Extract frontmatter
@@ -602,13 +601,13 @@ Cache: {status['cache_entries']} entries
                 parts = content.split("---", 2)
                 if len(parts) >= 3:
                     header = "---\n" + parts[1].strip() + "\n---\n"
-            
+
             # Extract main headers
             structure = "\n".join(re.findall(r"^#+ .*", content, re.M))
-            
+
             # Brief snippet
             snippet = content[:500] + "..." if len(content) > 500 else content
-            
+
             return f"\n[DOCUMENT_SKETCH: {target}]\n{header}\n## STRUCTURE\n{structure}\n\n## PREVIEW\n{snippet}"
         except Exception as e:
             return f"Error reading context: {e}"
@@ -617,7 +616,7 @@ Cache: {status['cache_entries']} entries
         """Manually trigger S3 rollback for an event."""
         if not self.governor:
             return "Error: Governor (ILS) not initialized."
-        
+
         success = self.governor.rollback(event_id)
         return "✅ Healing complete." if success else "❌ Healing failed."
 
@@ -626,24 +625,24 @@ Cache: {status['cache_entries']} entries
         store_path = ROOT_DIR / "07-memory/03-vector/metadata.json"
         if not store_path.exists():
             return "Error: Memory index not found. Run './brain sync' first."
-            
+
         try:
-            with open(store_path, 'r') as f:
+            with open(store_path) as f:
                 store = json.load(f)
-            
+
             results = []
             query_parts = query.lower().split()
             for path, meta in store.items():
                 score = sum(1 for part in query_parts if part in path.lower() or part in meta.get("summary", "").lower())
                 if score > 0:
                     results.append((score, path, meta))
-            
+
             results.sort(key=lambda x: x[0], reverse=True)
-            
+
             output = f"\n[MEMORY_RECALL: '{query}']\n"
             for _, path, meta in results[:5]:
                 output += f"- {path} (Ref: {meta['id']})\n"
-            
+
             return output if results else "No relevant memories found."
         except Exception as e:
             return f"Recall failed: {e}"
@@ -653,7 +652,7 @@ Cache: {status['cache_entries']} entries
         now = datetime.now()
         filename = f"learning-{topic.lower().replace(' ', '-')}-{now.strftime('%Y%m%d')}.md"
         target = ROOT_DIR / "07-memory/06-learnings" / filename
-        
+
         fm = f"""---
 Type: Learning
 Status: ACTIVE
@@ -676,11 +675,11 @@ Layer: L4
         """Summarize the last N events to restore situational awareness."""
         if not self.memory:
             return "Error: Memory system not available."
-            
+
         try:
             events = self.memory.read_all_events()
             recent = events[-limit:]
-            
+
             output = f"\n[SITUATIONAL_RECAP: Last {len(recent)} events]\n"
             for ev in recent:
                 ts = datetime.fromtimestamp(ev['timestamp']).strftime('%H:%M:%S')
@@ -688,7 +687,7 @@ Layer: L4
                 actor = payload.get('actor', 'system')
                 target = payload.get('target', 'N/A')
                 output += f"[{ts}] {actor} performed {ev['type']} on {target} -> {ev['status']}\n"
-            
+
             return output
         except Exception as e:
             return f"Recap failed: {e}"
@@ -700,14 +699,14 @@ Layer: L4
             thoughts = []
             if buffer_path.exists():
                 thoughts = json.loads(buffer_path.read_text(encoding='utf-8'))
-            
+
             thoughts.append({
                 "timestamp": time.time(),
                 "actor": os.environ.get("SHAREDBRAIN_USER_ROLE", "@Agent"),
                 "thought": thought
             })
             buffer_path.write_text(json.dumps(thoughts, indent=2, ensure_ascii=False))
-            return f"✅ Thought buffered. Pulsar will persist this in the next cycle."
+            return "✅ Thought buffered. Pulsar will persist this in the next cycle."
         except Exception as e:
             return f"❌ Failed to buffer thought: {e}"
 
@@ -715,7 +714,7 @@ Layer: L4
         """Attempt to temporarily elevate privilege (Adrenaline Mechanism)."""
         if not self.governor:
             return "Error: Governor (ILS) not initialized."
-        
+
         actor = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown")
         try:
             # Method will be implemented in ils_core.py next

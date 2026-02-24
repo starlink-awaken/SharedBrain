@@ -1,11 +1,12 @@
-from fastapi import APIRouter, HTTPException
-import os
-import sys
-import sqlite3
 import json
-from pathlib import Path
-from typing import Dict, Any, List
+import os
+import sqlite3
+import sys
 from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter
 
 router = APIRouter(prefix="/status", tags=["status"])
 
@@ -17,7 +18,7 @@ def _resolve_path(relative_path: str) -> str:
     return os.path.join(ROOT_DIR, relative_path)
 
 
-def _load_governor_health() -> Dict[str, Any]:
+def _load_governor_health() -> dict[str, Any]:
     """Load governance health from health_manager."""
     try:
         sys.path.insert(0, _resolve_path("08-infrastructure/02-systems/core"))
@@ -32,12 +33,12 @@ def _load_governor_health() -> Dict[str, Any]:
     return {"status": "unknown"}
 
 
-def _load_matrix_consistency() -> Dict[str, Any]:
+def _load_matrix_consistency() -> dict[str, Any]:
     """Check Matrix consistency metrics."""
     try:
         matrix_data_path = _resolve_path("08-infrastructure/02-systems/matrix/matrix_data.json")
         if os.path.exists(matrix_data_path):
-            with open(matrix_data_path, 'r') as f:
+            with open(matrix_data_path) as f:
                 data = json.load(f)
 
             # Calculate consistency from nodes
@@ -57,7 +58,7 @@ def _load_matrix_consistency() -> Dict[str, Any]:
     return {"status": "no_data"}
 
 
-def _load_event_log_status() -> Dict[str, Any]:
+def _load_event_log_status() -> dict[str, Any]:
     """Check event log (3PC) status."""
     try:
         db_path = _resolve_path("07-memory/02-state/event_log.db")
@@ -98,7 +99,7 @@ def _load_event_log_status() -> Dict[str, Any]:
     return {"status": "no_data"}
 
 
-def _load_pulsar_status() -> Dict[str, Any]:
+def _load_pulsar_status() -> dict[str, Any]:
     """Check Neural Pulsar daemon status."""
     try:
         # Check if pulsar is running by checking process or state file

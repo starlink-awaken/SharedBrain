@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Callable, Mapping, cast
+from typing import cast
 
 from phase3.bus.models import create_envelope
 from phase3.bus.router import MessageRouter, _router

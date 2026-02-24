@@ -9,14 +9,12 @@ Logic:
 3. Update 06-context/30-areas/capabilities/CAPABILITY_MASTER.md.
 """
 
-import sqlite3
-import os
-import re
-import time
 import json
-from datetime import datetime, timedelta
+import re
+import sqlite3
+import time
+from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Set
 
 # Paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -39,7 +37,7 @@ CAP_CONFIG = {
     },
     "CAP-L4-neural_pulsar-001": {
         "events": ["pulse_start", "pulse_end", "heartbeat"],
-        "success_states": ["success", "active", "online"] 
+        "success_states": ["success", "active", "online"]
     },
     "CAP-L2-gate_policy_engine-021": {
         "events": ["governance", "authorization", "validation"],
@@ -51,7 +49,7 @@ CAP_CONFIG = {
     },
 }
 
-def get_dynamic_scores() -> Dict[str, float]:
+def get_dynamic_scores() -> dict[str, float]:
     """Calculate scores from DB."""
     scores = {}
     if not DB_PATH.exists():
@@ -60,60 +58,60 @@ def get_dynamic_scores() -> Dict[str, float]:
     try:
         with sqlite3.connect(str(DB_PATH)) as conn:
             cutoff = time.time() - (7 * 24 * 3600)
-            
+
             for cap_id, config in CAP_CONFIG.items():
                 event_types = config["events"]
                 success_states = config["success_states"]
-                
+
                 placeholders = ','.join(['?'] * len(event_types))
                 query = f"""
-                    SELECT payload 
-                    FROM events 
+                    SELECT payload
+                    FROM events
                     WHERE type IN ({placeholders}) AND timestamp > ?
                 """
                 cursor = conn.execute(query, (*event_types, cutoff))
                 rows = cursor.fetchall()
-                
+
                 total = 0
                 successes = 0
-                
+
                 for (payload_str,) in rows:
                     try:
                         payload = json.loads(payload_str)
                         # Check multiple possible result keys
                         res = str(payload.get("result") or payload.get("status") or payload.get("decision") or "").lower()
-                        
+
                         total += 1
                         if any(state in res for state in success_states) or res == "":
                             # If res is empty but event exists, we might count it as success if it's a heartbeat
                             successes += 1
-                    except: 
+                    except:
                         # If JSON fails, still count as an event entry but maybe not success
                         total += 1
                         continue
-                
+
                 if total > 0:
                     score = successes / total
                     # Add a small "stability bias" - don't let it drop to 0 too easily if it was 1.0
                     scores[cap_id] = round(score, 2)
-                
+
     except Exception as e:
         print(f"Error calculating scores: {e}")
-    
+
     return scores
 
-def update_master_document(scores: Dict[str, float]):
+def update_master_document(scores: dict[str, float]):
     """Update CCI column in CAPABILITY_MASTER.md."""
     if not MASTER_PATH.exists():
         print("Master file not found.")
         return
 
-    with open(MASTER_PATH, 'r', encoding='utf-8') as f:
+    with open(MASTER_PATH, encoding='utf-8') as f:
         lines = f.readlines()
 
     new_lines = []
     updated_count = 0
-    
+
     for line in lines:
         updated_line = line
         match = re.search(r'\| `(CAP-[^`]+)` \|', line)
@@ -128,7 +126,7 @@ def update_master_document(scores: Dict[str, float]):
                         parts[4] = new_score
                         updated_line = "| " + " | ".join(parts[1:-1]) + " |\n"
                         updated_count += 1
-        
+
         new_lines.append(updated_line)
 
     if updated_count > 0:

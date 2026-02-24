@@ -1,6 +1,6 @@
-from .base import LLMAdapter
 import os
 
+from .base import LLMAdapter
 
 try:
     import google.generativeai as genai

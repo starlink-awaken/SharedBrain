@@ -4,12 +4,12 @@ Location: 08-infrastructure/02-systems/argus/scout.py
 Description: Fetches content from external sources (RSS, etc.).
 """
 
+import ssl
 import urllib.request
 import xml.etree.ElementTree as ET
-import yaml
-import ssl
-from typing import List, Dict
 from pathlib import Path
+
+import yaml
 
 # Bypass SSL verification for prototype (simplicity)
 ssl._create_default_https_context = ssl._create_unverified_context
@@ -20,15 +20,15 @@ class Scout:
         self.config_path = Path(config_path)
         self.sources = self._load_config()
 
-    def _load_config(self) -> List[Dict]:
+    def _load_config(self) -> list[dict]:
         if not self.config_path.exists():
             print(f"[Scout] Config not found: {self.config_path}")
             return []
-        with open(self.config_path, "r") as f:
+        with open(self.config_path) as f:
             config = yaml.safe_load(f)
             return config.get("sources", [])
 
-    def fetch_all(self) -> List[Dict]:
+    def fetch_all(self) -> list[dict]:
         """Fetch items from all sources."""
         all_items = []
         for source in self.sources:
@@ -44,7 +44,7 @@ class Scout:
                 print(f"[Scout] Error fetching {source['name']}: {e}")
         return all_items
 
-    def _fetch_rss(self, url: str) -> List[Dict]:
+    def _fetch_rss(self, url: str) -> list[dict]:
         """Basic RSS/Atom fetcher using standard library."""
         items = []
         try:

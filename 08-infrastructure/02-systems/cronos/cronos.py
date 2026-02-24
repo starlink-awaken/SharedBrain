@@ -1,7 +1,7 @@
-import time
 import datetime
 import os
 import sys
+import time
 
 sys.path.append(
     os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../10-support/01-scripts"))

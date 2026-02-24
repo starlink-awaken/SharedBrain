@@ -4,7 +4,7 @@ GBNF Validator - Logit Masking enabled JSON validation
 Validates JSON responses against GBNF grammar for 100% reliability.
 """
 import json
-from typing import Any, Optional, Tuple
+from typing import Any
 
 
 class GBNFValidator:
@@ -13,14 +13,14 @@ class GBNFValidator:
     Supports logit masking for deterministic LLM output.
     """
 
-    def __init__(self, grammar_file: Optional[str] = None):
+    def __init__(self, grammar_file: str | None = None):
         self.grammar: dict = {}
         if grammar_file:
             self.load_grammar(grammar_file)
 
     def load_grammar(self, grammar_file: str):
         """Load GBNF grammar from file."""
-        with open(grammar_file, 'r') as f:
+        with open(grammar_file) as f:
             content = f.read()
         # Parse basic rules (simplified)
         for line in content.split('\n'):
@@ -29,7 +29,7 @@ class GBNFValidator:
                 name, rule = line.split('::=', 1)
                 self.grammar[name.strip()] = rule.strip()
 
-    def validate(self, json_str: str) -> Tuple[bool, Optional[str]]:
+    def validate(self, json_str: str) -> tuple[bool, str | None]:
         """
         Validate JSON string against grammar.
         Returns (is_valid, error_message).
@@ -40,7 +40,7 @@ class GBNFValidator:
         except json.JSONDecodeError as e:
             return False, f"JSON parse error: {e}"
 
-    def _validate_value(self, value: Any, rule_name: str) -> Tuple[bool, Optional[str]]:
+    def _validate_value(self, value: Any, rule_name: str) -> tuple[bool, str | None]:
         """Validate a value against a specific rule."""
         if rule_name == "root" or rule_name == "value":
             return self._validate_any(value)
@@ -69,7 +69,7 @@ class GBNFValidator:
 
         return True, None  # Unknown rule, assume valid
 
-    def _validate_any(self, value: Any) -> Tuple[bool, Optional[str]]:
+    def _validate_any(self, value: Any) -> tuple[bool, str | None]:
         """Validate against any allowed type."""
         if isinstance(value, dict):
             return self._validate_object(value)
@@ -85,52 +85,51 @@ class GBNFValidator:
             return self._validate_null(value)
         return False, f"Unsupported type: {type(value)}"
 
-    def _validate_object(self, value: Any) -> Tuple[bool, Optional[str]]:
+    def _validate_object(self, value: Any) -> tuple[bool, str | None]:
         """Validate JSON object."""
         if not isinstance(value, dict):
             return False, f"Expected object, got {type(value).__name__}"
         return True, None
 
-    def _validate_array(self, value: Any) -> Tuple[bool, Optional[str]]:
+    def _validate_array(self, value: Any) -> tuple[bool, str | None]:
         """Validate JSON array."""
         if not isinstance(value, list):
             return False, f"Expected array, got {type(value).__name__}"
         return True, None
 
-    def _validate_string(self, value: Any) -> Tuple[bool, Optional[str]]:
+    def _validate_string(self, value: Any) -> tuple[bool, str | None]:
         """Validate string against pattern."""
         if not isinstance(value, str):
             return False, f"Expected string, got {type(value).__name__}"
         # Allow all strings for now
         return True, None
 
-    def _validate_number(self, value: Any) -> Tuple[bool, Optional[str]]:
+    def _validate_number(self, value: Any) -> tuple[bool, str | None]:
         """Validate number."""
         if not isinstance(value, (int, float)):
             return False, f"Expected number, got {type(value).__name__}"
         return True, None
 
-    def _validate_boolean(self, value: Any) -> Tuple[bool, Optional[str]]:
+    def _validate_boolean(self, value: Any) -> tuple[bool, str | None]:
         """Validate boolean."""
         if not isinstance(value, bool):
             return False, f"Expected boolean, got {type(value).__name__}"
         return True, None
 
-    def _validate_null(self, value: Any) -> Tuple[bool, Optional[str]]:
+    def _validate_null(self, value: Any) -> tuple[bool, str | None]:
         """Validate null."""
         if value is not None:
             return False, f"Expected null, got {value}"
         return True, None
 
 
-def validate_json(json_str: str) -> Tuple[bool, Optional[str]]:
+def validate_json(json_str: str) -> tuple[bool, str | None]:
     """Quick validation function."""
     validator = GBNFValidator()
     return validator.validate(json_str)
 
 
 if __name__ == "__main__":
-    import sys
 
     test_cases = [
         '{"type": "tool", "name": "test", "result": {"status": "ok"}}',

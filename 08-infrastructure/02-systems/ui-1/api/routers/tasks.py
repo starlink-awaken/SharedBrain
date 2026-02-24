@@ -1,6 +1,7 @@
-from fastapi import APIRouter, HTTPException
 import os
 from pathlib import Path
+
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
@@ -13,7 +14,7 @@ async def get_tasks():
     if not TODO_FILE.exists():
         raise HTTPException(status_code=404, detail="Global todo file not found")
 
-    with open(TODO_FILE, "r") as f:
+    with open(TODO_FILE) as f:
         content = f.read()
 
     return {"content": content}

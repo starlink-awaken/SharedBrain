@@ -2,11 +2,11 @@
 OpenCode Zen 提供商实现
 """
 import json
-import time
-from typing import Dict, Optional, Any, List
 import logging
+import time
+from typing import Any
 
-from .base import BaseProvider, RateLimitError, ProviderError
+from .base import BaseProvider, ProviderError, RateLimitError
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 class OpenCodeProvider(BaseProvider):
     """OpenCode Zen 提供商 (OpenAI 兼容网关)"""
 
-    def __init__(self, config: Dict, rate_limiter):
+    def __init__(self, config: dict, rate_limiter):
         super().__init__(config, rate_limiter)
 
         # OpenCode Zen Base URL
@@ -25,7 +25,7 @@ class OpenCodeProvider(BaseProvider):
             "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         }
 
-    def get_available_models(self) -> List[str]:
+    def get_available_models(self) -> list[str]:
         """
         获取可用模型列表 (部分常用模型)
         实际列表可以通过 https://opencode.ai/zen/v1/models 获取
@@ -42,15 +42,15 @@ class OpenCodeProvider(BaseProvider):
 
     def chat(
         self,
-        messages: List[Dict],
+        messages: list[dict],
         model: str,
         temperature: float = 0.7,
-        max_tokens: Optional[int] = None,
+        max_tokens: int | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """聊天接口"""
-        import urllib.request
         import urllib.error
+        import urllib.request
 
         start_time = time.time()
 

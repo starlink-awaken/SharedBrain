@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Final, Generic, Literal, Mapping, TypeAlias, TypeVar
-
+from typing import Final, Generic, Literal, TypeAlias, TypeVar
 
 StateT = TypeVar("StateT")
 

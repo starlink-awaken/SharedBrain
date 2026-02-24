@@ -1,20 +1,20 @@
 from __future__ import annotations
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import FrozenInstanceError
 from types import MappingProxyType
-import threading
 
 import pytest
 
 from phase3.bus.telemetry import BusTelemetry, ChannelMetrics
 from phase3.kpi.baseline import (
-    KPIBaseline,
-    KPIBaselineCollector,
-    KPIValue,
     PRIMARY_KPIS,
     SECONDARY_KPIS,
     TERTIARY_KPIS,
+    KPIBaseline,
+    KPIBaselineCollector,
+    KPIValue,
     get_kpi_collector,
 )
 from phase3.squads.telemetry import SquadTelemetry
@@ -111,7 +111,7 @@ def test_kpi_value_rejects_empty_evidence_refs() -> None:
             name="throughput",
             value=1.0,
             unit="messages",
-            evidence_refs=tuple(),
+            evidence_refs=(),
             collected_at=1.0,
             threshold_operator=">=",
             threshold=0.9,
@@ -234,7 +234,7 @@ def test_collect_baseline_uses_real_telemetry_objects() -> None:
     collector = KPIBaselineCollector(bus_telemetry=bus, squad_telemetry=squad)
     baseline = collector.collect_baseline()
     assert isinstance(baseline, KPIBaseline)
-    assert set(item.name for item in baseline.primary) == set(PRIMARY_KPIS)
+    assert {item.name for item in baseline.primary} == set(PRIMARY_KPIS)
 
 
 def test_collect_baseline_merges_evidence_refs_unique_and_sorted() -> None:
@@ -273,7 +273,7 @@ def test_collector_reset_clears_history_and_resets_counter() -> None:
     collector.collect_baseline()
     collector.reset()
 
-    assert collector.get_snapshots() == tuple()
+    assert collector.get_snapshots() == ()
     fresh = collector.collect_baseline()
     assert fresh.baseline_id == "KPI-BASELINE-000001"
 

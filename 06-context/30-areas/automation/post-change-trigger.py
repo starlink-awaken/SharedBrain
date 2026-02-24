@@ -9,15 +9,13 @@ Usage:
     python3 post_change_trigger.py [--diff] [--scan] [--dry-run]
 """
 
-import os
-import sys
-import yaml
-import json
 import argparse
+import os
 import subprocess
-import glob
 from datetime import datetime, timedelta
-from typing import List, Dict, Any, Optional
+from typing import Any
+
+import yaml
 
 # Import Allocator
 try:
@@ -36,16 +34,16 @@ HIVE_DIR = os.path.join(BASE_DIR, "08-infrastructure/01-hive")
 allocator = WorkerAllocator(HIVE_DIR) if WorkerAllocator else None
 
 
-def load_yaml(path: str) -> Dict[str, Any]:
+def load_yaml(path: str) -> dict[str, Any]:
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             return yaml.safe_load(f)
     except Exception as e:
         print(f"Error loading YAML {path}: {e}")
         return {}
 
 
-def run_command(cmd: List[str]) -> str:
+def run_command(cmd: list[str]) -> str:
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, check=True)
         return result.stdout.strip()
@@ -54,7 +52,7 @@ def run_command(cmd: List[str]) -> str:
         return ""
 
 
-def get_git_diff_files() -> List[str]:
+def get_git_diff_files() -> list[str]:
     """Get list of changed files from git diff (staged + unstaged + last commit)."""
     files = set()
     # Staged
@@ -66,7 +64,7 @@ def get_git_diff_files() -> List[str]:
     return [f for f in files if f.strip()]
 
 
-def match_trigger(file_path: str, triggers: Dict[str, Any]) -> Optional[str]:
+def match_trigger(file_path: str, triggers: dict[str, Any]) -> str | None:
     """Check if a file path matches any trigger source pattern."""
     # Convert file_path to relative path from root if needed
     if os.path.isabs(file_path):
@@ -85,12 +83,12 @@ def match_trigger(file_path: str, triggers: Dict[str, Any]) -> Optional[str]:
     return None
 
 
-def check_condition(file_path: str, trigger_name: str, rules: Dict[str, Any]) -> bool:
+def check_condition(file_path: str, trigger_name: str, rules: dict[str, Any]) -> bool:
     """
     Check if the specific condition for the trigger is met.
     This is a simplified implementation. Real-world would parse AST or file content.
     """
-    condition = rules.get("condition", "")
+    rules.get("condition", "")
     full_path = os.path.join(BASE_DIR, file_path)
 
     if not os.path.exists(full_path):
@@ -99,7 +97,7 @@ def check_condition(file_path: str, trigger_name: str, rules: Dict[str, Any]) ->
     if trigger_name == "rfc_implemented":
         # Check if Status is IMPLEMENTED
         try:
-            with open(full_path, "r", encoding="utf-8") as f:
+            with open(full_path, encoding="utf-8") as f:
                 content = f.read()
                 if "Status: IMPLEMENTED" in content or "**Status**: IMPLEMENTED" in content:
                     return True
@@ -127,7 +125,7 @@ def check_condition(file_path: str, trigger_name: str, rules: Dict[str, Any]) ->
 
 
 def generate_todo_content(
-    trigger_name: str, rules: Dict[str, Any], file_path: str, templates: Dict[str, Any]
+    trigger_name: str, rules: dict[str, Any], file_path: str, templates: dict[str, Any]
 ) -> str:
     template_key = rules.get("type", "")
     template_data = templates.get("templates", {}).get(template_key)

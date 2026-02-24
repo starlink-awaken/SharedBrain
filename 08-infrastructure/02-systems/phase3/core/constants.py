@@ -8,10 +8,12 @@ contains only pure data definitions (no I/O, no side effects).
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
+from re import Pattern
 from types import MappingProxyType
-from typing import Final, Mapping, Pattern
+from typing import Final
 
 
 @dataclass(frozen=True)
@@ -30,7 +32,7 @@ class GateCheck:
 
 @dataclass(frozen=True)
 class GateDefinition:
-    level: "GateLevel"
+    level: GateLevel
     gate_id: str
     name: str
     timeout_seconds: int

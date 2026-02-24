@@ -1,7 +1,6 @@
-import sys
 import os
+import sys
 import unittest
-from typing import Dict, Any
 
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))

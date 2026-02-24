@@ -2,7 +2,7 @@ import re
 
 
 def check_frontmatter_debug(filepath):
-    with open(filepath, "r") as f:
+    with open(filepath) as f:
         content = f.read()
 
     lines = content.split("\n")

@@ -1,13 +1,12 @@
-import os
-import json
-import time
-import subprocess
 import hashlib
+import json
+import os
 import re
-from typing import List, Dict, Any, Optional
-from datetime import datetime
+import subprocess
+import time
 import xml.etree.ElementTree as ET
-from urllib.parse import urlparse
+from datetime import datetime
+from typing import Any
 
 # --- Configuration & Models ---
 
@@ -25,7 +24,7 @@ class ArgusConfig:
             self._create_default()
 
         try:
-            with open(self.config_path, "r", encoding="utf-8") as f:
+            with open(self.config_path, encoding="utf-8") as f:
                 data = json.load(f)
                 self.sources = data.get("sources", [])
                 self.scan_interval = data.get("scan_interval", 3600)
@@ -63,7 +62,7 @@ class ArgusConfig:
 
 
 class Fetcher:
-    def fetch(self, url: str) -> Optional[str]:
+    def fetch(self, url: str) -> str | None:
         try:
             cmd = [
                 "curl",
@@ -87,7 +86,7 @@ class Fetcher:
 
 
 class RSSParser:
-    def parse(self, content: str, source_name: str) -> List[Dict[str, Any]]:
+    def parse(self, content: str, source_name: str) -> list[dict[str, Any]]:
         findings = []
         try:
             root = ET.fromstring(content)
@@ -130,7 +129,7 @@ class RSSParser:
 
 
 class ScraperParser:
-    def parse(self, content: str, parser_type: str, source_name: str) -> List[Dict[str, Any]]:
+    def parse(self, content: str, parser_type: str, source_name: str) -> list[dict[str, Any]]:
         findings = []
         if parser_type == "github_trending":
             # Robust regex for GitHub trending
@@ -172,7 +171,7 @@ class ScraperParser:
 
 
 class SearchFetcher:
-    def fetch(self, queries: List[str]) -> List[Dict[str, Any]]:
+    def fetch(self, queries: list[str]) -> list[dict[str, Any]]:
         findings = []
         for query in queries:
             print(f"🔍 [Argus] Searching for: {query}")
@@ -209,7 +208,7 @@ class ArgusPerception:
         history_path = self.config.history_file
         if os.path.exists(history_path):
             try:
-                with open(history_path, "r") as f:
+                with open(history_path) as f:
                     return set(json.load(f))
             except:
                 return set()
@@ -222,7 +221,7 @@ class ArgusPerception:
         with open(history_path, "w") as f:
             json.dump(limited_history, f)
 
-    def scan_external_world(self) -> List[Dict[str, Any]]:
+    def scan_external_world(self) -> list[dict[str, Any]]:
         print("[Argus 2.1] Starting active scan...")
         new_findings = []
 
@@ -258,7 +257,7 @@ class ArgusPerception:
         print(f"[Argus] Scan complete. {len(new_findings)} new items found.")
         return new_findings
 
-    def _generate_daily_brief(self, findings: List[Dict]):
+    def _generate_daily_brief(self, findings: list[dict]):
         brief_dir = "07-memory/05-knowledge/events"
         os.makedirs(brief_dir, exist_ok=True)
         date_str = datetime.now().strftime("%Y-%m-%d")
@@ -281,11 +280,11 @@ class ArgusPerception:
             f.write(content)
         print(f"[Argus] Daily brief generated: {path}")
 
-    def _hash_item(self, item: Dict) -> str:
+    def _hash_item(self, item: dict) -> str:
         unique_str = f"{item['url']}|{item['title']}"
         return hashlib.md5(unique_str.encode()).hexdigest()
 
-    def _ingest(self, item: Dict):
+    def _ingest(self, item: dict):
         filename = f"trend_{int(time.time() * 1000)}_{item['source'].replace(' ', '_')}.json"
         path = os.path.join(self.output_dir, filename)
         with open(path, "w", encoding="utf-8") as f:

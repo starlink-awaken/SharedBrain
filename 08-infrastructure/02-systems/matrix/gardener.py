@@ -13,14 +13,12 @@ Authority: 04-governance/03-standards/ils-specification.md
 Layer: L4 (Persistence)
 """
 
-import os
-import sys
 import json
+import os
 import shutil
-import fnmatch
+import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Any, Optional, Set
 
 # Add paths for internal modules
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
@@ -31,11 +29,11 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/evolution"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/sovereign"))
 
 try:
-    from ils_core import get_ils, EventType
-    from qmd_store import QMDStore
+    from graph_db import MatrixGraphDB
+    from ils_core import EventType, get_ils
     from memrl_engine import MEMRLEngine
     from offline_engine import ConnectivityMonitor, OfflineProfile
-    from graph_db import MatrixGraphDB
+    from qmd_store import QMDStore
 except ImportError as e:
     print(f"CRITICAL: Guardian dependencies missing: {e}")
     # We continue as partial if possible, or exit
@@ -43,29 +41,29 @@ except ImportError as e:
 
 class FileSystemGuardian:
     """
-    Cognitive Guardian: Monitors and protects the physical integrity of 
+    Cognitive Guardian: Monitors and protects the physical integrity of
     L-2 to L3 pillars with semantic awareness.
     """
-    
+
     COGNITIVE_PILLARS = [
-        "00-origin", "01-philosophy", "02-heaven", 
+        "00-origin", "01-philosophy", "02-heaven",
         "03-vision", "04-governance", "05-actors", "06-context"
     ]
-    
+
     ALLOWED_EXTENSIONS = {".md", ".json", ".yaml", ".qmd", ".py", ".sh", ".sql", ".db"}
-    
+
     def __init__(self, dry_run: bool = True):
         self.dry_run = dry_run
         self.ils = get_ils()
         self.qmd = QMDStore(root_dir=str(ROOT_DIR / "07-memory/06-qmd"))
         self.memrl = MEMRLEngine(storage_path=str(ROOT_DIR / "07-memory/06-memrl"))
         self.monitor = ConnectivityMonitor()
-        
+
         self.quarantine_dir = ROOT_DIR / ".runtime/quarantine"
         self.quarantine_dir.mkdir(parents=True, exist_ok=True)
         self.registry_path = self.quarantine_dir / "registry.json"
-        
-        self.anomalies: List[Dict] = []
+
+        self.anomalies: list[dict] = []
         self._load_registry()
 
     def _load_registry(self):
@@ -83,12 +81,12 @@ class FileSystemGuardian:
         """Scan cognitive pillars for anomalies."""
         print(f"Guardian: Starting scan of cognitive pillars (Dry-run: {self.dry_run})...")
         self.anomalies = []
-        
+
         for pillar in self.COGNITIVE_PILLARS:
             pillar_path = ROOT_DIR / pillar
             if not pillar_path.exists():
                 continue
-            
+
             for root, dirs, files in os.walk(pillar_path):
                 # 1. Check directory anomalies (e.g., node_modules)
                 for d in dirs:
@@ -111,17 +109,17 @@ class FileSystemGuardian:
     def _check_file(self, file_path: Path):
         """Analyze a single file for anomalies."""
         rel_path = str(file_path.relative_to(ROOT_DIR))
-        
+
         # Rule A: Extension check
         if file_path.suffix not in self.ALLOWED_EXTENSIONS:
             # Check Semantic Exemption (qmd)
             if self._has_semantic_intent(rel_path):
                 return
-            
+
             # Check GEP Exemption (Gene Expression)
             if self._is_gene_protected(rel_path):
                 return
-                
+
             self.anomalies.append({
                 "path": rel_path,
                 "type": "illegal_extension",
@@ -169,7 +167,7 @@ class FileSystemGuardian:
         # Sovereign Check
         status = self.monitor.check_connectivity()
         profile = OfflineProfile(self.monitor.get_recommended_profile())
-        
+
         print(f"Guardian: Enforcement active. Mode: {status} ({profile.name})")
 
         if profile.name == "full_offline":
@@ -189,7 +187,7 @@ class FileSystemGuardian:
         self._save_registry()
         self._generate_audit_report(mode="ENFORCE")
 
-    def _quarantine(self, anomaly: Dict):
+    def _quarantine(self, anomaly: dict):
         """Move anomaly to quarantine with ILS snapshot."""
         target_path = ROOT_DIR / anomaly["path"]
         if not target_path.exists():
@@ -197,19 +195,19 @@ class FileSystemGuardian:
 
         # 1. ILS Snapshot for reversibility
         snapshot = self.ils.capture_snapshot(str(target_path))
-        
+
         # 2. Move to Quarantine
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = os.path.basename(target_path)
         quarantine_name = f"{timestamp}_{filename}"
         dest_path = self.quarantine_dir / quarantine_name
-        
+
         try:
             if target_path.is_dir():
                 shutil.move(str(target_path), str(dest_path))
             else:
                 shutil.move(str(target_path), str(dest_path))
-            
+
             # 3. Log to Registry
             event_id = self.ils.log_event(
                 EventType.GOVERNANCE,
@@ -223,7 +221,7 @@ class FileSystemGuardian:
                     "quarantine_path": str(dest_path)
                 }
             )
-            
+
             self.registry["quarantined_files"][event_id] = {
                 "original_path": anomaly["path"],
                 "quarantine_path": str(dest_path),
@@ -232,7 +230,7 @@ class FileSystemGuardian:
                 "snapshot": snapshot
             }
             print(f"✅ Quarantined: {anomaly['path']} -> {quarantine_name}")
-            
+
         except Exception as e:
             print(f"❌ Failed to quarantine {anomaly['path']}: {e}")
 
@@ -240,7 +238,7 @@ class FileSystemGuardian:
         """Write a detailed report to 07-memory/10-evidence/."""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         report_path = ROOT_DIR / f"07-memory/10-evidence/guardian_report_{timestamp}.md"
-        
+
         lines = [
             f"# Guardian Audit Report ({mode})",
             f"**Timestamp**: {datetime.now().isoformat()}",
@@ -249,13 +247,13 @@ class FileSystemGuardian:
             "| Path | Type | Layer | Reason |",
             "| :--- | :--- | :--- | :--- |"
         ]
-        
+
         for a in self.anomalies:
             lines.append(f"| `{a['path']}` | {a['type']} | L{a['layer']} | {a['reason']} |")
-        
+
         with open(report_path, 'w') as f:
             f.write('\n'.join(lines))
-        
+
         print(f"Guardian: Audit report generated at {report_path.relative_to(ROOT_DIR)}")
 
 
@@ -264,24 +262,24 @@ class FileSystemGuardian:
         if event_id not in self.registry["quarantined_files"]:
             print(f"Error: Event ID {event_id} not found in quarantine registry.")
             return False
-        
+
         entry = self.registry["quarantined_files"][event_id]
         q_path = Path(entry["quarantine_path"])
         o_path = ROOT_DIR / entry["original_path"]
-        
+
         if not q_path.exists():
             print(f"Error: Quarantine file missing: {q_path}")
             return False
-            
+
         try:
             # Ensure parent dir exists
             o_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(q_path), str(o_path))
-            
+
             # Remove from registry
             del self.registry["quarantined_files"][event_id]
             self._save_registry()
-            
+
             self.ils.log_event(
                 EventType.GOVERNANCE,
                 actor="@Guardian",
@@ -307,17 +305,17 @@ class MatrixGardener(FileSystemGuardian):
         """Existing graph pruning logic."""
         import sqlite3
         from datetime import timedelta
-        
+
         print(f"Gardening: Scanning Matrix Graph (threshold < {threshold})...")
         with sqlite3.connect(self.db.db_path) as conn:
             cursor = conn.cursor()
             seven_days_ago = (datetime.now() - timedelta(days=7)).isoformat()
-            
+
             cursor.execute("""
-                DELETE FROM nodes 
+                DELETE FROM nodes
                 WHERE type='episodic' AND utility_q < ? AND created_at < ?
             """, (threshold, seven_days_ago))
-            
+
             deleted = conn.total_changes
             conn.commit()
             print(f"Gardening Complete: Pruned {deleted} stale/low-utility nodes.")
@@ -327,7 +325,7 @@ class MatrixGardener(FileSystemGuardian):
         # 1. FileSystem Guardian
         self.scan()
         self.enforce()
-        
+
         # 2. Matrix Graph Pruning
         self.prune_low_utility()
 
@@ -336,9 +334,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="SharedBrain Gardener & Guardian")
     parser.add_argument("--force", action="store_true", help="Execute quarantine instead of dry-run")
     parser.add_argument("--threshold", type=float, default=0.2, help="Utility threshold for graph pruning")
-    
+
     args = parser.parse_args()
-    
+
     db = MatrixGraphDB()
     gardener = MatrixGardener(db, dry_run=not args.force)
     gardener.perform_full_maintenance()

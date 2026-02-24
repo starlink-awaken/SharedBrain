@@ -8,7 +8,6 @@ Tests verify:
 - ReActLoop._act tool execution integration
 """
 
-import asyncio
 import os
 import sys
 import tempfile
@@ -20,7 +19,7 @@ agentic_dir = Path(__file__).parent
 if str(agentic_dir) not in sys.path:
     sys.path.insert(0, str(agentic_dir))
 
-from react_loop import ExecutionStatus, ReActLoop
+from react_loop import ReActLoop
 from tools import (
     FileReadTool,
     SkillDefinition,

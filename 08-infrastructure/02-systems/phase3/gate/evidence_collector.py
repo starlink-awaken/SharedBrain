@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from types import MappingProxyType
-from typing import Mapping, Sequence
 
 from phase3.core.constants import EVIDENCE_TYPES, GateLevel
 from phase3.core.evidence_contract import Evidence, EvidenceContract, EvidenceValidationResult
@@ -109,7 +109,7 @@ class EvidenceCollector:
             return self._failed_result(
                 errors=errors,
                 missing_types=frozenset(
-                    (definition.required_evidence_types if definition else frozenset())
+                    definition.required_evidence_types if definition else frozenset()
                 ),
                 started_at=started_at,
             )
@@ -165,7 +165,7 @@ class EvidenceCollector:
         return CollectionResult(
             bundle=bundle,
             success=True,
-            errors=tuple(),
+            errors=(),
             missing_types=frozenset(),
             collection_duration_seconds=time.time() - started_at,
         )

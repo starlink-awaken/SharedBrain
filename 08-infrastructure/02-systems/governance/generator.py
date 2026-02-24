@@ -9,10 +9,9 @@ Worker 自动生成器 - 基于 RFC-20260216-DYNAMIC-WORKER
 """
 
 import argparse
-import json
-import yaml
 from pathlib import Path
-from typing import Dict, List, Optional
+
+import yaml
 
 
 class WorkerGenerator:
@@ -24,33 +23,33 @@ class WorkerGenerator:
         self.platforms = self._load_platforms()
         self.base_config = self._load_base()
 
-    def _load_base(self) -> Dict:
+    def _load_base(self) -> dict:
         """加载基础配置"""
         base_path = self.base_dir / "_base" / "base.yaml"
         if base_path.exists():
-            with open(base_path, 'r', encoding='utf-8') as f:
+            with open(base_path, encoding='utf-8') as f:
                 return yaml.safe_load(f) or {}
         return {}
 
-    def _load_platforms(self) -> Dict:
+    def _load_platforms(self) -> dict:
         """加载平台配置"""
         platforms = {}
         platforms_dir = self.base_dir / "_platforms"
 
         if platforms_dir.exists():
             for yaml_file in platforms_dir.glob("*.yaml"):
-                with open(yaml_file, 'r', encoding='utf-8') as f:
+                with open(yaml_file, encoding='utf-8') as f:
                     platform_name = yaml_file.stem
                     platforms[platform_name] = yaml.safe_load(f) or {}
 
         return platforms
 
-    def _load_templates(self) -> Dict:
+    def _load_templates(self) -> dict:
         """加载模板配置"""
         # 预留模板加载接口
         return {}
 
-    def _merge(self, base: Dict, override: Dict) -> Dict:
+    def _merge(self, base: dict, override: dict) -> dict:
         """深度合并配置 - override 覆盖 base"""
         result = base.copy()
         for key, value in override.items():
@@ -65,12 +64,12 @@ class WorkerGenerator:
         self,
         name: str,
         platform: str,
-        capabilities: List[str],
-        task_scales: Optional[List[str]] = None,
+        capabilities: list[str],
+        task_scales: list[str] | None = None,
         trust_score: int = 50,
         archetype: str = "通用角色",
         reports_to: str = "@CTO"
-    ) -> Dict:
+    ) -> dict:
         """生成 Worker 配置"""
 
         # 1. 加载基础配置
@@ -83,7 +82,7 @@ class WorkerGenerator:
         # 3. 设置独特配置
         config["worker_id"] = f"@Worker-{name}"
         config["carrier"] = platform
-        config["capabilities"] = {cap: 3 for cap in capabilities}
+        config["capabilities"] = dict.fromkeys(capabilities, 3)
         config["trust_score"] = trust_score
         config["archetype"] = archetype
         config["reports_to"] = reports_to
@@ -98,7 +97,7 @@ class WorkerGenerator:
         output_path: Path,
         name: str,
         platform: str,
-        capabilities: List[str],
+        capabilities: list[str],
         **kwargs
     ):
         """生成 Profile 文件"""
