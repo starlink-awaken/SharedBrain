@@ -73,17 +73,31 @@ class VisualDataAggregator:
             return {"error": "ECONOMY_UNAVAILABLE"}
 
     def collect_sovereignty_state(self) -> Dict[str, Any]:
-        """Calculates current ZK-PoA health."""
+        """Calculates current ZK-PoA health and Auditor alerts."""
         try:
             proof = self.poa.generate_proof()
             verified = self.poa.verify_proof(proof)
+            
+            # RFC-009: Get Auditor health
+            auditor_db = str(ROOT_DIR / "08-infrastructure/02-systems/governance/l0_audit.db")
+            alerts = []
+            if os.path.exists(auditor_db):
+                import sqlite3
+                conn = sqlite3.connect(auditor_db)
+                cursor = conn.cursor()
+                cursor.execute("SELECT violation_type, agent_id, timestamp FROM audit_logs ORDER BY timestamp DESC LIMIT 5")
+                alerts = [{"type": row[0], "agent": row[1], "at": row[2]} for row in cursor.fetchall()]
+                conn.close()
+
             return {
                 "verified": verified,
                 "fingerprint": self.poa.get_device_fingerprint()[:12],
+                "auditor_status": "ACTIVE",
+                "recent_alerts": alerts,
                 "timestamp": time.time()
             }
         except Exception:
-            return {"verified": False}
+            return {"verified": False, "auditor_status": "ERROR"}
 
     def aggregate_all(self) -> Dict[str, Any]:
         """Combines all streams into a unified visual state object."""
