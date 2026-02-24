@@ -12,6 +12,7 @@ class HiveEvent:
     receiver: str
     intent: str
     payload: dict[str, Any]
+    signature: str = ""
     context_hash: str = ""
     timestamp: float = field(default_factory=time.time)
 
