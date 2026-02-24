@@ -14,6 +14,12 @@ from .providers.cerebras import CerebrasProvider
 from .providers.groq import GroqProvider
 from .providers.cloudflare import CloudflareProvider
 from .providers.baseten import BasetenProvider
+from .providers.longcat import LongCatProvider
+from .providers.local import LocalProvider
+from .providers.ollama import OllamaProvider
+from .providers.opencode import OpenCodeProvider
+from .providers.nvidia import NvidiaProvider
+from .providers.siliconflow import SiliconFlowProvider
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +37,12 @@ class LLMRouter:
         "groq": GroqProvider,
         "cloudflare": CloudflareProvider,
         "baseten": BasetenProvider,
+        "longcat": LongCatProvider,
+        "local": LocalProvider,
+        "ollama": OllamaProvider,
+        "opencode": OpenCodeProvider,
+        "nvidia": NvidiaProvider,
+        "siliconflow": SiliconFlowProvider,
     }
 
     def __init__(self, config_path: Optional[str] = None):

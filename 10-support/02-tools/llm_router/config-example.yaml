@@ -1,53 +1,79 @@
-# LLM Router配置文件示例
-# 复制此文件为 config.yaml 并填入你的API Keys
+# LLM Router 配置文件示例
+# 使用说明：
+# 1. 复制此文件为 config.yaml
+# 2. 在对应的 provider 下填入 api_key 并将 enabled 设为 true
+# 3. 或者在 .env 文件中配置对应的环境变量（如 LONGCAT_API_KEY）
 
 providers:
-  # Cerebras配置
+  # 1. Cerebras (超大模型推理)
   cerebras:
-    name: "cerebras"
+    enabled: false
     base_url: "https://api.cerebras.ai/v1"
-    api_key: ""  # 填入你的Cerebras API Key
-    enabled: false  # 配置好API Key后改为true
+    api_key: ""
     daily_limit: 14400
-    token_limit: null
-    credits: null
     timeout: 30
 
-  # Groq配置
+  # 2. Groq (极速推理)
   groq:
-    name: "groq"
+    enabled: false
     base_url: "https://api.groq.com/openai/v1"
-    api_key: ""  # 填入你的Groq API Key
-    enabled: false  # 配置好API Key后改为true
-    daily_limit: 1000
-    token_limit: null
-    credits: null
+    api_key: ""
+    daily_limit: 14400
     timeout: 30
 
-  # Cloudflare Workers AI配置
+  # 3. Cloudflare Workers AI
   cloudflare:
-    name: "cloudflare"
+    enabled: false
     base_url: "https://api.cloudflare.com/client/v4/accounts"
-    api_key: ""  # 填入你的Cloudflare API Token
-    account_id: ""  # 填入你的Cloudflare Account ID
-    enabled: false  # 配置好API Key后改为true
+    account_id: ""
+    api_key: ""
     daily_limit: 10000
-    token_limit: null
-    credits: null
     timeout: 30
 
-  # Baseten配置
-  baseten:
-    name: "baseten"
-    base_url: "https://api.baseten.co/v1"
-    api_key: ""  # 填入你的Baseten API Key
-    enabled: false  # 配置好API Key后改为true
-    daily_limit: null
-    token_limit: null
-    credits: 30
-    timeout: 30
+  # 4. LongCat (龙猫 API - 兼容 OpenAI)
+  longcat:
+    enabled: true
+    base_url: "https://api.longcat.chat/openai"
+    api_key: ""  # 环境变量: LONGCAT_API_KEY
+    daily_limit: 10000
+    timeout: 60
+
+  # 5. Local (本地推理 - LM Studio)
+  local:
+    enabled: true
+    base_url: "http://192.168.31.128:1234/v1"
+    api_key: "not-needed"
+    daily_limit: 999999
+    timeout: 120
+
+  # 6. OpenCode Zen (高阶 AI 网关)
+  opencode:
+    enabled: true
+    base_url: "https://opencode.ai/zen/v1"
+    api_key: ""  # 环境变量: OPENCODE_API_KEY
+    daily_limit: 10000
+    timeout: 60
+
+  # 7. NVIDIA NIM (NVIDIA API Catalog)
+  nvidia:
+    enabled: true
+    base_url: "https://integrate.api.nvidia.com/v1"
+    api_key: ""  # 环境变量: NVIDIA_API_KEY
+    daily_limit: 1000
+    timeout: 60
+
+  # 8. SiliconFlow (硅基流动 - 国产推理加速)
+  siliconflow:
+    enabled: true
+    base_url: "https://api.siliconflow.cn/v1"
+    api_key: ""  # 环境变量: SILICONFLOW_API_KEY
+    daily_limit: 10000
+    timeout: 60
 
 # 路由策略配置
 router:
-  # 可选值: cost(成本最优), performance(性能最优), availability(可用性最优), random(随机)
+  # strategy 可选值: cost(成本优先), performance(性能优先), availability(可用性优先), random(随机)
   strategy: "cost"
+  max_retries: 3
+  fallback_enabled: true
+  log_level: "INFO"

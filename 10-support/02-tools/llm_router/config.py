@@ -1,7 +1,7 @@
 """
 配置管理模块
 """
-from typing import Dict, Optional
+from typing import Dict, Optional, Any
 import os
 from pathlib import Path
 
@@ -39,6 +39,48 @@ class Config:
             "credits": 30.0,
             "timeout": 30,
         },
+        "longcat": {
+            "enabled": True,
+            "api_key": None,
+            "base_url": "https://api.longcat.chat/openai",
+            "daily_limit": 10000,
+            "timeout": 60,
+        },
+        "local": {
+            "enabled": True,
+            "api_key": "not-needed",
+            "base_url": "http://192.168.31.128:1234/v1",
+            "daily_limit": 999999,
+            "timeout": 120,
+        },
+        "ollama": {
+            "enabled": True,
+            "api_key": "not-needed",
+            "base_url": "http://127.0.0.1:11434/v1",
+            "daily_limit": 999999,
+            "timeout": 300,
+        },
+        "opencode": {
+            "enabled": True,
+            "api_key": None,
+            "base_url": "https://opencode.ai/zen/v1",
+            "daily_limit": 10000,
+            "timeout": 60,
+        },
+        "nvidia": {
+            "enabled": True,
+            "api_key": None,
+            "base_url": "https://integrate.api.nvidia.com/v1",
+            "daily_limit": 1000,
+            "timeout": 60,
+        },
+        "siliconflow": {
+            "enabled": True,
+            "api_key": None,
+            "base_url": "https://api.siliconflow.cn/v1",
+            "daily_limit": 10000,
+            "timeout": 60,
+        },
     }
 
     # 路由策略配置
@@ -75,6 +117,10 @@ class Config:
             "CLOUDFLARE_API_KEY": ("cloudflare", "api_key"),
             "CLOUDFLARE_ACCOUNT_ID": ("cloudflare", "account_id"),
             "BASETEN_API_KEY": ("baseten", "api_key"),
+            "LONGCAT_API_KEY": ("longcat", "api_key"),
+            "OPENCODE_API_KEY": ("opencode", "api_key"),
+            "NVIDIA_API_KEY": ("nvidia", "api_key"),
+            "SILICONFLOW_API_KEY": ("siliconflow", "api_key"),
         }
 
         for env_key, (provider, config_key) in env_mapping.items():
@@ -124,6 +170,14 @@ class Config:
     def get_router_config(self) -> Dict:
         """获取路由器配置"""
         return self.router_config
+
+    def get(self, key: str, default: Any = None) -> Any:
+        """支持类似字典的 get 访问"""
+        if key == "providers":
+            return self.config
+        if key == "router":
+            return self.router_config
+        return getattr(self, key, default)
 
     def is_provider_enabled(self, provider: str) -> bool:
         """检查提供商是否启用"""
