@@ -9,5 +9,10 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 实现 L0 独立审计员 (Independent Auditor - RFC-009)**
+- [x] **Track: 实现 L0 独立审计员 (Independent Auditor - RFC-009)**
   *Link: [./tracks/l0_auditor_20260224/](./tracks/l0_auditor_20260224/)*
+
+---
+
+- [ ] **Track: 经济奖励闭环 (Nectar Reward Loop - RFC-010)**
+  *Link: [./tracks/nectar_loop_20260224/](./tracks/nectar_loop_20260224/)*

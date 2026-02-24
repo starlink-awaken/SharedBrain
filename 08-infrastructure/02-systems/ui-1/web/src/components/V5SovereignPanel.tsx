@@ -39,7 +39,25 @@ export function V5SovereignPanel() {
           </span>
         </div>
         <div className="text-2xl font-mono text-white mb-1">{realms.god.sovereignty.fingerprint}</div>
-        <p className="text-gray-500 text-xs italic">Hardware Fingerprint (ZK-PoA)</p>
+        <p className="text-gray-500 text-xs italic mb-4">Hardware Fingerprint (ZK-PoA)</p>
+        
+        {/* Auditor Alerts */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <div className={`w-1.5 h-1.5 rounded-full ${realms.god.sovereignty.auditor_status === 'ACTIVE' ? 'bg-green-500' : 'bg-red-500'}`} />
+            <span className="text-[10px] text-gray-400 uppercase font-bold">L0 Auditor: {realms.god.sovereignty.auditor_status}</span>
+          </div>
+          {realms.god.sovereignty.recent_alerts?.length > 0 && (
+            <div className="mt-2 p-2 bg-black/40 rounded border border-red-500/10">
+              {realms.god.sovereignty.recent_alerts.map((alert: any, i: number) => (
+                <div key={i} className="text-[9px] text-red-400 flex justify-between">
+                  <span>{alert.type} ({alert.agent})</span>
+                  <span className="text-gray-600">{new Date(alert.at).toLocaleTimeString()}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* System Realm: Resonance */}
