@@ -1,8 +1,8 @@
-import time
-import sqlite3
 import os
+import sqlite3
+import time
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any
 
 # ABSOLUTE TRUTH PATH
 TRUE_DB_PATH = "/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedBrain/07-memory/04-sqlite/hive_nodes.db"
@@ -23,7 +23,7 @@ class NodeManager:
 
     def register_node(self, node_id: str, address: str, coherence: float):
         conn = sqlite3.connect(self.db_path)
-        conn.execute("INSERT OR REPLACE INTO nodes (node_id, address, status, last_seen, coherence) VALUES (?, ?, ?, ?, ?)", 
+        conn.execute("INSERT OR REPLACE INTO nodes (node_id, address, status, last_seen, coherence) VALUES (?, ?, ?, ?, ?)",
                      (node_id, address, "ACTIVE", time.time(), coherence))
         conn.commit()
         conn.close()
@@ -33,7 +33,7 @@ class NodeManager:
         v_conn.close()
         print(f"[NodeManager] VERIFIED: {res[0]} nodes in {self.db_path}")
 
-    def get_active_nodes(self) -> List[Dict[str, Any]]:
+    def get_active_nodes(self) -> list[dict[str, Any]]:
         if not os.path.exists(self.db_path): return []
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row

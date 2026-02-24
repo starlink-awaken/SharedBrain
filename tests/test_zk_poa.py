@@ -1,6 +1,6 @@
-import pytest
 import os
 import tempfile
+
 from zk_poa import ZKPoA
 
 

@@ -10,11 +10,8 @@
 Authority: 04-governance/03-standards/performance-benchmarks.md
 """
 
-import time
-import pytest
 import os
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+import time
 
 from config_manager import ConfigManager, get_config, reset_config
 
@@ -25,31 +22,31 @@ class TestConfigurationLoadPerformance:
     def test_config_load_time(self, shared_brain_config):
         """测试配置文件加载时间"""
         start_time = time.perf_counter()
-        config = ConfigManager(str(shared_brain_config))
+        ConfigManager(str(shared_brain_config))
         load_time = time.perf_counter() - start_time
-        
+
         # 配置加载应该在 50ms 内完成
         assert load_time < 0.05, f"配置加载耗时 {load_time*1000:.2f}ms，超过 50ms 限制"
 
     def test_singleton_instantiation_fast(self):
         """测试单例获取性能"""
         reset_config()
-        
+
         start_time = time.perf_counter()
         config = get_config()  # 首次初始化
-        first_init_time = time.perf_counter() - start_time
-        
+        time.perf_counter() - start_time
+
         start_time = time.perf_counter()
         config2 = get_config()  # 第二次（应该立即返回）
         second_access_time = time.perf_counter() - start_time
-        
+
         # 单例获取应该非常快（<1ms）
         assert second_access_time < 0.001, \
             f"单例获取耗时 {second_access_time*1000:.2f}ms，超过 1ms 限制"
-        
+
         # 验证是同一实例
         assert config is config2
-        
+
         reset_config()
 
 
@@ -59,29 +56,29 @@ class TestCachePerformance:
     def test_cache_hit_performance(self, shared_brain_config):
         """测试缓存命中的性能"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         # 预热：第一次访问（缓存未命中）
         config.get('pulsar.interval')
-        
+
         # 测试缓存命中
         times_cached = []
         for _ in range(100):
             start = time.perf_counter()
-            value = config.get('pulsar.interval')
+            config.get('pulsar.interval')
             times_cached.append(time.perf_counter() - start)
-        
+
         avg_cached = sum(times_cached) / len(times_cached)
-        
+
         # 测试缓存未命中（新键）
         times_uncached = []
-        for i in range(100):
+        for _i in range(100):
             start = time.perf_counter()
             # 通过略微改变 default 参数来避免缓存
-            value = config.get(f'pulsar.timeout', default=None)
+            config.get('pulsar.timeout', default=None)
             times_uncached.append(time.perf_counter() - start)
-        
+
         avg_uncached = sum(times_uncached) / len(times_uncached)
-        
+
         # 缓存访问应该比未缓存访问快
         assert avg_cached < avg_uncached, \
             f"缓存命中 ({avg_cached*1e6:.2f}μs) 应该比未命中快 ({avg_uncached*1e6:.2f}μs)"
@@ -89,11 +86,11 @@ class TestCachePerformance:
     def test_cache_size_limits(self, shared_brain_config):
         """测试缓存大小限制管理"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         # 添加大量键到缓存
         for i in range(500):
             config._cache[f'test_key_{i}'] = f'value_{i}'
-        
+
         # 缓存大小应该被限制
         assert len(config._cache) <= config._max_cache_size, \
             f"缓存大小 {len(config._cache)} 超过限制 {config._max_cache_size}"
@@ -101,16 +98,16 @@ class TestCachePerformance:
     def test_cache_statistics(self, shared_brain_config):
         """测试缓存统计信息"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         # 执行一些访问
         for _ in range(10):
             config.get('pulsar.interval')  # 缓存命中
-        
+
         for _ in range(5):
             config.get('logging.level')  # 缓存未命中
-        
+
         stats = config.get_cache_stats()
-        
+
         assert stats['hits'] >= 10
         assert stats['misses'] >= 1
         assert stats['hit_rate'] > 0
@@ -119,30 +116,30 @@ class TestCachePerformance:
     def test_cache_clear(self, shared_brain_config):
         """测试缓存清除"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         # 预热缓存
         config.get('pulsar.interval')
         assert len(config._cache) > 0
-        
+
         # 清除缓存
         config.clear_cache()
         assert len(config._cache) == 0
-        
+
         stats = config.get_cache_stats()
         assert stats['size'] == 0
 
     def test_cache_invalidation_on_reload(self, shared_brain_config):
         """测试重加载时缓存失效"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         # 热身缓存
         config.get('pulsar.interval')
         cache_size_before = len(config._cache)
         assert cache_size_before > 0
-        
+
         # 重加载
         config.reload()
-        
+
         # 缓存应该被清空
         assert len(config._cache) == 0
 
@@ -160,13 +157,13 @@ class TestBatchAccessPerformance:
             'memory.sync_interval',
             'performance.max_concurrent_tasks'
         ]
-        
+
         start_time = time.perf_counter()
         for _ in range(100):
             for key in keys:
                 config.get(key)
         elapsed = time.perf_counter() - start_time
-        
+
         # 100 次循环 × 5 个键 = 500 次访问
         # 应该在 100ms 内完成
         assert elapsed < 0.1, \
@@ -175,21 +172,21 @@ class TestBatchAccessPerformance:
     def test_cached_vs_uncached_throughput(self, shared_brain_config):
         """对比缓存与非缓存的吞吐量"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         # 预热：获取单个键 100 次（缓存版本）
         start_cached = time.perf_counter()
         for _ in range(1000):
             config.get('pulsar.interval')
         time_cached = time.perf_counter() - start_cached
-        
+
         # 清除缓存，再试一次
         config.clear_cache()
-        
+
         start_uncached = time.perf_counter()
         for _ in range(100):  # 只做 100 次，因为未缓存更慢
             config.get(f'pulsar.interval_variant_{_}', default=300)
         time_uncached = time.perf_counter() - start_uncached
-        
+
         # 缓存版本应该快得多（计算相同数量操作的相对速度）
         # 1000 次缓存操作的时间 vs 100 次未缓存操作的时间×10 倍
         assert time_cached * 100 < time_uncached * 10, \
@@ -202,15 +199,15 @@ class TestPathResolutionPerformance:
     def test_path_resolution_time(self, shared_brain_config):
         """测试路径解析的性能"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         times = []
         for _ in range(100):
             start = time.perf_counter()
-            path = config.get_path('pulsar.paths.event_db')
+            config.get_path('pulsar.paths.event_db')
             times.append(time.perf_counter() - start)
-        
+
         avg_time = sum(times) / len(times)
-        
+
         # 路径解析应该在 1ms 内完成
         assert avg_time < 0.001, \
             f"路径解析平均耗时 {avg_time*1000:.2f}ms，超过 1ms 限制"
@@ -218,20 +215,20 @@ class TestPathResolutionPerformance:
     def test_multiple_path_access(self, shared_brain_config):
         """测试多路径访问性能"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         paths = [
             'pulsar.paths.event_db',
             'pulsar.paths.matrix_data',
             'health.db_path',
             'memory.event_db'
         ]
-        
+
         start_time = time.perf_counter()
         for _ in range(50):
             for path_key in paths:
                 config.get_path(path_key)
         elapsed = time.perf_counter() - start_time
-        
+
         # 50 次循环 × 4 个路径 = 200 次路径解析
         # 应该在 500ms 内完成
         assert elapsed < 0.5, \
@@ -244,14 +241,14 @@ class TestMemoryUsage:
     def test_cache_memory_bounds(self, shared_brain_config):
         """测试缓存内存占用有界"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         # 刻意向缓存添加大量不同的值
         for i in range(300):
             config._cache[f'key_{i}'] = f'value_{i}' * 100  # 相对较大的值
-        
+
         # 缓存大小应该被限制
         assert len(config._cache) <= config._max_cache_size
-        
+
         # 缓存中的每个值都应该是可管理的
         total_size = sum(len(str(v)) for v in config._cache.values())
         # 粗略估计：平均每个值小于 1KB
@@ -264,19 +261,19 @@ class TestEnvironmentVariableOverride:
     def test_env_override_performance(self, shared_brain_config):
         """测试环境变量覆盖的性能"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         # 设置环境变量覆盖
         os.environ['SHAREDBRAIN_PULSAR_INTERVAL'] = '600'
-        
+
         try:
             times = []
             for _ in range(100):
                 start = time.perf_counter()
-                value = config.get('pulsar.interval')
+                config.get('pulsar.interval')
                 times.append(time.perf_counter() - start)
-            
+
             avg_time = sum(times) / len(times)
-            
+
             # 环境变量检查应该很快（虽然没有缓存优势）
             assert avg_time < 0.001, \
                 f"环境变量查找平均耗时 {avg_time*1000:.2f}ms，超过 1ms 限制"
@@ -286,13 +283,13 @@ class TestEnvironmentVariableOverride:
     def test_env_override_bypasses_cache(self, shared_brain_config):
         """测试环境变量覆盖绕过缓存"""
         config = ConfigManager(str(shared_brain_config))
-        
+
         # 第一次访问将值缓存
         original = config.get('pulsar.interval')
-        
+
         # 设置环境变量
         os.environ['SHAREDBRAIN_PULSAR_INTERVAL'] = '999'
-        
+
         try:
             # 访问应该返回环境变量值，而不是缓存值
             value = config.get('pulsar.interval')
@@ -309,10 +306,10 @@ class TestEnvironmentVariableOverride:
 def test_benchmark_config_get(benchmark, shared_brain_config):
     """基准测试: 配置值获取"""
     config = ConfigManager(str(shared_brain_config))
-    
+
     def get_config_value():
         return config.get('pulsar.interval')
-    
+
     result = benchmark(get_config_value)
     assert result == 300
 
@@ -320,10 +317,10 @@ def test_benchmark_config_get(benchmark, shared_brain_config):
 def test_benchmark_nested_get(benchmark, shared_brain_config):
     """基准测试: 嵌套配置获取"""
     config = ConfigManager(str(shared_brain_config))
-    
+
     def get_nested():
         return config.get('pulsar.paths.event_db')
-    
+
     result = benchmark(get_nested)
     assert 'event' in str(result)
 
@@ -332,10 +329,10 @@ def test_benchmark_cache_hit(benchmark, shared_brain_config):
     """基准测试: 缓存命中速度"""
     config = ConfigManager(str(shared_brain_config))
     config.get('pulsar.interval')  # 预热缓存
-    
+
     def hot_access():
         return config.get('pulsar.interval')
-    
+
     result = benchmark(hot_access)
     assert result == 300
 
@@ -343,9 +340,9 @@ def test_benchmark_cache_hit(benchmark, shared_brain_config):
 def test_benchmark_section_get(benchmark, shared_brain_config):
     """基准测试: 整个配置段获取"""
     config = ConfigManager(str(shared_brain_config))
-    
+
     def get_section():
         return config.get_section('pulsar')
-    
+
     result = benchmark(get_section)
     assert 'interval' in result

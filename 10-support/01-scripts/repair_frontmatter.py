@@ -10,12 +10,10 @@ Usage:
     python repair_frontmatter.py --priority            # Fix priority files first
 """
 
+import argparse
 import os
 import sys
 from pathlib import Path
-from datetime import datetime, timezone
-from typing import Dict, List, Set, Tuple
-import argparse
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -151,7 +149,7 @@ def generate_frontmatter(filepath: Path, relative_path: str) -> str:
         file_type = "Proposal"
 
     # Determine Layer
-    layer = detect_layer(filepath)
+    detect_layer(filepath)
 
     # Determine Status
     status = "DRAFT"  # Default for new files
@@ -179,7 +177,7 @@ def needs_frontmatter(filepath: Path) -> bool:
         return False
 
 
-def check_required_fields(filepath: Path) -> Tuple[bool, List[str]]:
+def check_required_fields(filepath: Path) -> tuple[bool, list[str]]:
     """
     Check if frontmatter has all required fields
 
@@ -212,7 +210,7 @@ def check_required_fields(filepath: Path) -> Tuple[bool, List[str]]:
         return False, []
 
 
-def repair_file(filepath: Path, dry_run: bool = False) -> Tuple[bool, str]:
+def repair_file(filepath: Path, dry_run: bool = False) -> tuple[bool, str]:
     """
     Repair a single file by adding frontmatter
 
@@ -227,7 +225,7 @@ def repair_file(filepath: Path, dry_run: bool = False) -> Tuple[bool, str]:
         has_all_fields, missing_fields = check_required_fields(filepath)
 
         if has_frontmatter and has_all_fields:
-            return True, f"Already has valid frontmatter"
+            return True, "Already has valid frontmatter"
 
         original_content = filepath.read_text(encoding="utf-8")
 
@@ -235,7 +233,7 @@ def repair_file(filepath: Path, dry_run: bool = False) -> Tuple[bool, str]:
             # No frontmatter at all, add complete frontmatter
             frontmatter = generate_frontmatter(filepath, relative_path)
             if dry_run:
-                return True, f"Would add frontmatter"
+                return True, "Would add frontmatter"
             new_content = frontmatter + "\n" + original_content
         else:
             # Frontmatter exists but missing fields, parse and add missing ones
@@ -274,7 +272,7 @@ def repair_file(filepath: Path, dry_run: bool = False) -> Tuple[bool, str]:
             filepath.write_text(new_content, encoding="utf-8")
 
         if not has_frontmatter:
-            return True, f"Added frontmatter"
+            return True, "Added frontmatter"
         else:
             return True, f"Added fields: {', '.join(missing_fields)}"
 
@@ -282,7 +280,7 @@ def repair_file(filepath: Path, dry_run: bool = False) -> Tuple[bool, str]:
         return False, f"Error: {e}"
 
 
-def scan_markdown_files(target_dirs: List[str] = None) -> List[Path]:
+def scan_markdown_files(target_dirs: list[str] = None) -> list[Path]:
     """
     Scan for markdown files to repair
 
@@ -320,8 +318,8 @@ def scan_markdown_files(target_dirs: List[str] = None) -> List[Path]:
 
 
 def repair_files(
-    files: List[Path], dry_run: bool = False, priority_only: bool = False
-) -> Dict[str, List[str]]:
+    files: list[Path], dry_run: bool = False, priority_only: bool = False
+) -> dict[str, list[str]]:
     """
     Repair multiple files
 
@@ -349,7 +347,7 @@ def repair_files(
     return results
 
 
-def print_summary(results: Dict[str, List[str]], dry_run: bool = False) -> None:
+def print_summary(results: dict[str, list[str]], dry_run: bool = False) -> None:
     print()
     print(f"{'=' * 60}")
     print(f"{C_BOLD}Frontmatter Repair Summary{C_RESET}")

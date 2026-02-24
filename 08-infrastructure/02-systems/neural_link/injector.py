@@ -6,13 +6,11 @@ Captures context from various sources and normalizes it for prediction.
 
 import argparse
 import json
-import os
 import sys
-import time
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -25,7 +23,7 @@ class InjectedContext:
         source: str,
         content: str,
         context_type: str,
-        metadata: Optional[Dict[str, Any]] = None,
+        metadata: dict[str, Any] | None = None,
     ):
         self.id = str(uuid.uuid4())
         self.source = source
@@ -34,7 +32,7 @@ class InjectedContext:
         self.metadata = metadata or {}
         self.timestamp = datetime.utcnow().isoformat()
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
         return {
             "id": self.id,
@@ -52,7 +50,7 @@ class InjectedContext:
 class ContextInjector:
     """Main injector class for capturing context from various sources."""
 
-    def __init__(self, output_dir: Optional[str] = None):
+    def __init__(self, output_dir: str | None = None):
         """Initialize injector.
 
         Args:
@@ -75,7 +73,7 @@ class ContextInjector:
         if not path.exists():
             raise FileNotFoundError(f"File not found: {file_path}")
 
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             content = f.read()
 
         ext = path.suffix.lower()
@@ -235,7 +233,7 @@ def main():
     watch_parser.add_argument("directory", help="Directory to watch")
     watch_parser.add_argument("--pattern", default="*.md", help="File pattern (default: *.md)")
 
-    list_parser = subparsers.add_parser("list", help="List recent injected contexts")
+    subparsers.add_parser("list", help="List recent injected contexts")
 
     args = parser.parse_args()
 
@@ -262,7 +260,7 @@ def main():
             context, filepath = injector.inject_and_save(
                 "manual", content=args.content, type=args.type
             )
-            print(f"✓ Injected manual content")
+            print("✓ Injected manual content")
             print(f"  Type: {context.type}")
             print(f"  Size: {len(context.content)} chars")
             print(f"  Saved: {filepath}")
@@ -274,7 +272,7 @@ def main():
     elif args.command == "error":
         try:
             context, filepath = injector.inject_and_save("error", error_text=args.error_text)
-            print(f"✓ Injected error")
+            print("✓ Injected error")
             print(f"  Size: {len(context.content)} chars")
             print(f"  Saved: {filepath}")
             print(f"  ID: {context.id[:8]}")

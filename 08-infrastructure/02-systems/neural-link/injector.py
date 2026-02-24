@@ -1,8 +1,6 @@
-import os
-import time
 import json
+import time
 from pathlib import Path
-from typing import Dict, List
 
 ROOT_DIR = Path(__file__).parent.parent.parent.parent.resolve()
 
@@ -12,7 +10,7 @@ class ContextInjector:
         self.queue_dir = ROOT_DIR / "07-memory/02-state/neural-link/queue"
         self.queue_dir.mkdir(parents=True, exist_ok=True)
 
-    def inject(self, source: str, content_type: str, content: str, metadata: Dict = None):
+    def inject(self, source: str, content_type: str, content: str, metadata: dict = None):
         ctx_id = f"ctx_{int(time.time())}"
         payload = {
             "id": ctx_id,

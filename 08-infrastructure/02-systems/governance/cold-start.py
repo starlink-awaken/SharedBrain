@@ -8,8 +8,6 @@ Cold Start Handler
 - 动态生成建议
 """
 
-import json
-from typing import Dict, List, Optional
 from pathlib import Path
 
 
@@ -21,7 +19,7 @@ class ColdStartHandler:
         self.generic_worker = "@Worker-Generic"
         self.worker_index = self._build_index()
 
-    def _build_index(self) -> Dict:
+    def _build_index(self) -> dict:
         """构建 Worker 索引"""
         index = {
             "by_platform": {},
@@ -46,7 +44,7 @@ class ColdStartHandler:
 
         return index
 
-    def match_worker(self, request: Dict) -> Dict:
+    def match_worker(self, request: dict) -> dict:
         """
         匹配最佳 Worker
         返回: {
@@ -109,10 +107,10 @@ class ColdStartHandler:
             "reason": "无法精确匹配，使用通用兜底 Worker"
         }
 
-    def handle_unmatched(self, request: Dict) -> str:
+    def handle_unmatched(self, request: dict) -> str:
         """处理未匹配情况，返回用户提示"""
 
-        suggestion = self._generate_suggestion(request)
+        self._generate_suggestion(request)
 
         prompt = f"""
 ⚠️ 未找到完全匹配的 Worker
@@ -136,7 +134,7 @@ class ColdStartHandler:
 """
         return prompt
 
-    def _generate_suggestion(self, request: Dict) -> Dict:
+    def _generate_suggestion(self, request: dict) -> dict:
         """生成创建专属 Worker 的建议"""
         return {
             "suggested_name": request.get("preferred_name", "TempWorker"),
@@ -175,7 +173,7 @@ if __name__ == "__main__":
     result = handler.match_worker(request)
 
     print(f"\n{'='*50}")
-    print(f"🎯 匹配结果")
+    print("🎯 匹配结果")
     print(f"{'='*50}")
     print(f"Worker ID: @{result['worker_id'].replace('@Worker-', '')}")
     print(f"匹配类型: {result['match_type']}")

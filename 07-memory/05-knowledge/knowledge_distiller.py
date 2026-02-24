@@ -1,9 +1,10 @@
-import sqlite3
 import json
 import os
+import sqlite3
 import sys
-from pathlib import Path
 from datetime import datetime, timedelta
+from pathlib import Path
+
 
 # 🎯 Path Resolution for SharedBrain
 def resolve_root() -> Path:
@@ -42,13 +43,13 @@ class KnowledgeDistiller:
 
     def distill_recent_events(self, hours=24):
         print(f"🧠 [Distiller] Processing events from the last {hours} hours...")
-        
+
         if not os.path.exists(DB_PATH):
             print(f"❌ [Distiller] Event log database not found at {DB_PATH}")
             return
 
         since_ts = (datetime.now() - timedelta(hours=hours)).timestamp()
-        
+
         try:
             conn = sqlite3.connect(str(DB_PATH))
             cursor = conn.cursor()
@@ -67,7 +68,7 @@ class KnowledgeDistiller:
             return
 
         events_summary = []
-        for r_type, payload_str, ts in rows[-100:]: 
+        for r_type, payload_str, ts in rows[-100:]:
             try:
                 payload = json.loads(payload_str)
                 clean_payload = {k: v for k, v in payload.items() if k not in ['context', 'metadata']}
@@ -91,7 +92,7 @@ Events Stream:
 {json.dumps(events_summary, indent=2)}
 
 Output the report in Markdown format with frontmatter (Type: Knowledge, Layer: L4)."""
-            
+
             try:
                 print("🚦 [Distiller] Routing to LLM...")
                 summary = self.router.route(prompt, layer="L3")
@@ -102,7 +103,7 @@ Output the report in Markdown format with frontmatter (Type: Knowledge, Layer: L
         timestamp_str = datetime.now().strftime('%Y%m%d-%H%M%S')
         filename = f"distilled-report-{timestamp_str}.md"
         output_path = OUTPUT_DIR / filename
-        
+
         if not summary.startswith("---"):
             summary = f"""---
 Type: Knowledge

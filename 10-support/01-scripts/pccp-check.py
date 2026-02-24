@@ -16,9 +16,8 @@ Version: 0.1.0 (MVP)
 Author: @Worker-GLM
 """
 
-import sys
 import subprocess
-from pathlib import Path
+import sys
 
 
 def check_git_status():

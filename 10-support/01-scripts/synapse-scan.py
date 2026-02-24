@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
+import json
 import os
 import re
 import sys
-import json
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
 
 # Configuration
 ROOT_DIR = Path(__file__).parent.parent.parent.absolute()
@@ -53,7 +53,7 @@ def scan_anchors_and_links(files):
         rel_path = str(file_path.relative_to(ROOT_DIR))
 
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 content = f.read()
 
                 # Strip code blocks to avoid false positives in documentation
@@ -71,7 +71,7 @@ def scan_anchors_and_links(files):
 
                 # Find Links
                 for match in LINK_REGEX.finditer(content_no_code):
-                    link_text = match.group(1)
+                    match.group(1)
                     link_target = match.group(2)
 
                     # Ignore external links

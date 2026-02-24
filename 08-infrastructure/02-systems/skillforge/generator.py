@@ -1,8 +1,7 @@
-import os
 import json
 import sys
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Any
 
 # Add system path for cortex imports
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -25,7 +24,7 @@ class SkillGenerator:
         self.router = ModelRouter() if (ModelRouter and model_provider == "hybrid") else None
         print(f"[SkillGenerator] Initialized with provider: {model_provider}")
 
-    def generate_skill(self, pattern: Dict[str, Any]) -> Dict[str, str]:
+    def generate_skill(self, pattern: dict[str, Any]) -> dict[str, str]:
         """
         Generate a skill based on a detected pattern.
         Returns a dict with 'markdown' and 'code' (if applicable).
@@ -71,7 +70,7 @@ class SkillGenerator:
         # Final Fallback
         return self._mock_generation(pattern)
 
-    def _mock_generation(self, pattern: Dict[str, Any]) -> Dict[str, str]:
+    def _mock_generation(self, pattern: dict[str, Any]) -> dict[str, str]:
         """Fallback mock generation."""
         name = pattern.get("name", "UnknownSkill")
         return {
@@ -80,7 +79,7 @@ class SkillGenerator:
             "name": name
         }
 
-    def generate_playbook(self, goal: str, requirements: list = None) -> Dict[str, str]:
+    def generate_playbook(self, goal: str, requirements: list = None) -> dict[str, str]:
         """
         Generate a playbook (YAML) for a given goal.
         """
@@ -122,7 +121,7 @@ class SkillGenerator:
         # Final Fallback
         return self._mock_playbook_generation(goal, requirements)
 
-    def _mock_playbook_generation(self, goal: str, requirements: list = None) -> Dict[str, str]:
+    def _mock_playbook_generation(self, goal: str, requirements: list = None) -> dict[str, str]:
         name = goal.lower().replace(" ", "-")
 
         steps = []
@@ -166,7 +165,7 @@ steps:
             yaml_content += f"  - name: {step['name']}\n"
             yaml_content += f"    description: {step['description']}\n"
             if "tool" in step:
-                yaml_content += f"    action:\n"
+                yaml_content += "    action:\n"
                 yaml_content += f"      tool: {step['tool']}\n"
                 yaml_content += f"      method: {step['method']}\n"
 

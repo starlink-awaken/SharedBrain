@@ -18,16 +18,14 @@ Governance Check — SharedBrain 治理合规性检查模块
     python governance_check.py --layer L2   # 仅检查特定层级
 """
 
-import os
-import sys
-import re
-import json
 import argparse
-from pathlib import Path
-from datetime import datetime, timezone
-from typing import Dict, List, Tuple, Optional, Set
-from dataclasses import dataclass, field, asdict
+import os
+import re
+import sys
 from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -104,7 +102,7 @@ class CheckViolation:
     severity: str  # "error", "warning", "info"
     path: str
     message: str
-    field: Optional[str] = None
+    field: str | None = None
 
 
 @dataclass
@@ -113,9 +111,9 @@ class CheckResult:
 
     status: str  # "pass", "warning", "fail"
     total_files_checked: int
-    violations: List[CheckViolation] = field(default_factory=list)
-    warnings: List[str] = field(default_factory=list)
-    errors: List[str] = field(default_factory=list)
+    violations: list[CheckViolation] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
     timestamp: str = ""
 
     def add_violation(self, v: CheckViolation) -> None:
@@ -135,7 +133,7 @@ class CheckResult:
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
-def check_frontmatter(filepath: Path, rel_path: str) -> List[CheckViolation]:
+def check_frontmatter(filepath: Path, rel_path: str) -> list[CheckViolation]:
     """Check frontmatter validity"""
     violations = []
 
@@ -288,7 +286,7 @@ def check_frontmatter(filepath: Path, rel_path: str) -> List[CheckViolation]:
     return violations
 
 
-def check_naming(filepath: Path, rel_path: str) -> List[CheckViolation]:
+def check_naming(filepath: Path, rel_path: str) -> list[CheckViolation]:
     """Check naming conventions"""
     violations = []
 
@@ -391,7 +389,7 @@ def check_naming(filepath: Path, rel_path: str) -> List[CheckViolation]:
     return violations
 
 
-def check_structure(filepath: Path, rel_path: str) -> List[CheckViolation]:
+def check_structure(filepath: Path, rel_path: str) -> list[CheckViolation]:
     """Check structural integrity"""
     violations = []
 
@@ -412,7 +410,7 @@ def check_structure(filepath: Path, rel_path: str) -> List[CheckViolation]:
     return violations
 
 
-def check_content(filepath: Path, rel_path: str) -> List[CheckViolation]:
+def check_content(filepath: Path, rel_path: str) -> list[CheckViolation]:
     """Check content quality"""
     violations = []
 
@@ -466,10 +464,10 @@ def check_content(filepath: Path, rel_path: str) -> List[CheckViolation]:
 
 
 def run_check(
-    layer_filter: Optional[str] = None,
+    layer_filter: str | None = None,
     verbose: bool = False,
     fix: bool = False,
-    check_type: Optional[str] = None,
+    check_type: str | None = None,
 ) -> CheckResult:
     """
     Run governance compliance check

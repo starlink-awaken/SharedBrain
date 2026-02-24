@@ -4,12 +4,13 @@ Location: 08-infrastructure/02-systems/cortex/hybrid/adapter.py
 Description: Abstract base class for model adapters. Supports Local and Remote providers.
 """
 
-import requests
 import json
-import time
 import os
 from abc import ABC, abstractmethod
-from typing import Dict, Any, List, Optional, Iterator
+from collections.abc import Iterator
+from typing import Any
+
+import requests
 
 # Remote API SDKs
 try:
@@ -34,13 +35,13 @@ class ModelAdapter(ABC):
         pass
 
     @abstractmethod
-    def get_metadata(self) -> Dict[str, Any]:
+    def get_metadata(self) -> dict[str, Any]:
         pass
 
 
 class AnthropicAdapter(ModelAdapter):
     """Adapter for Anthropic Claude models."""
-    def __init__(self, model_name: str, api_key: Optional[str] = None):
+    def __init__(self, model_name: str, api_key: str | None = None):
         self.model_name = model_name
         self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
         if not self.api_key:
@@ -50,7 +51,7 @@ class AnthropicAdapter(ModelAdapter):
     def generate(self, prompt: str, **kwargs) -> str:
         if not self.client:
             raise RuntimeError(f"Anthropic client not initialized for {self.model_name}. Check API Key.")
-        
+
         try:
             message = self.client.messages.create(
                 model=self.model_name,
@@ -73,23 +74,22 @@ class AnthropicAdapter(ModelAdapter):
                 max_tokens=kwargs.get("max_tokens", 2048),
                 messages=[{"role": "user", "content": prompt}]
             ) as stream:
-                for text in stream.text_stream:
-                    yield text
+                yield from stream.text_stream
         except Exception as e:
             raise RuntimeError(f"Anthropic streaming for {self.model_name} failed: {e}")
 
-    def get_metadata(self) -> Dict[str, Any]:
+    def get_metadata(self) -> dict[str, Any]:
         return {"name": self.model_name, "type": "remote", "provider": "anthropic"}
 
 
 class GoogleGeminiAdapter(ModelAdapter):
     """Adapter for Google Gemini models."""
-    def __init__(self, model_name: str, api_key: Optional[str] = None):
+    def __init__(self, model_name: str, api_key: str | None = None):
         self.model_name = model_name
         self.api_key = api_key or os.environ.get("GOOGLE_API_KEY")
         if not self.api_key:
             print(f"⚠️ [Google] API Key missing for {model_name}")
-        
+
         if genai and self.api_key:
             genai.configure(api_key=self.api_key)
             self.model = genai.GenerativeModel(model_name)
@@ -99,7 +99,7 @@ class GoogleGeminiAdapter(ModelAdapter):
     def generate(self, prompt: str, **kwargs) -> str:
         if not self.model:
             raise RuntimeError(f"Google Gemini model not initialized for {self.model_name}. Check API Key.")
-        
+
         try:
             response = self.model.generate_content(prompt)
             return response.text
@@ -120,7 +120,7 @@ class GoogleGeminiAdapter(ModelAdapter):
         except Exception as e:
             raise RuntimeError(f"Google Gemini streaming for {self.model_name} failed: {e}")
 
-    def get_metadata(self) -> Dict[str, Any]:
+    def get_metadata(self) -> dict[str, Any]:
         return {"name": self.model_name, "type": "remote", "provider": "google"}
 
 
@@ -164,7 +164,7 @@ class OllamaAdapter(ModelAdapter):
         except Exception as e:
             raise RuntimeError(f"Ollama streaming failed: {e}")
 
-    def get_metadata(self) -> Dict[str, Any]:
+    def get_metadata(self) -> dict[str, Any]:
         return {"name": self.model_name, "type": "local", "provider": "ollama"}
 
 
@@ -219,7 +219,7 @@ class OpenAICompatibleAdapter(ModelAdapter):
         except Exception as e:
             raise RuntimeError(f"OpenAI-compatible streaming failed: {e}")
 
-    def get_metadata(self) -> Dict[str, Any]:
+    def get_metadata(self) -> dict[str, Any]:
         return {"name": self.model_name, "type": "compatible", "url": self.base_url}
 
 
@@ -229,20 +229,20 @@ class GroupAdapter(ModelAdapter):
         self.config = self._load_config(config_path)
         self.adapters = self._init_adapters()
 
-    def _load_config(self, path: str) -> Dict:
+    def _load_config(self, path: str) -> dict:
         import yaml
 
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             docs = list(yaml.safe_load_all(f))
             return docs[-1] if docs else {}
 
-    def _init_adapters(self) -> List[Dict]:
+    def _init_adapters(self) -> list[dict]:
         group = self.config["tiers"][self.tier_name]["group"]
         adapters = []
         for item in sorted(group, key=lambda x: x["priority"]):
             adapter = None
             provider = item["provider"]
-            
+
             # 1. Local Providers
             if "ollama" in provider:
                 host = "localhost" if "mac" in provider else "192.168.1.100"
@@ -251,7 +251,7 @@ class GroupAdapter(ModelAdapter):
                 host = "localhost" if "mac" in provider else "192.168.1.100"
                 port = item.get("port", 1234)
                 adapter = OpenAICompatibleAdapter(item["id"], base_url=f"http://{host}:{port}/v1")
-            
+
             # 2. Remote Providers (Realized)
             elif provider == "anthropic":
                 adapter = AnthropicAdapter(item["id"])
@@ -292,5 +292,5 @@ class GroupAdapter(ModelAdapter):
                 continue
         raise RuntimeError(f"All models in tier {self.tier_name} failed streaming: {errors}")
 
-    def get_metadata(self) -> Dict[str, Any]:
+    def get_metadata(self) -> dict[str, Any]:
         return {"tier": self.tier_name, "active_models": [a["id"] for a in self.adapters]}

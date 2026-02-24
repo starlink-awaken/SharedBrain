@@ -4,9 +4,10 @@ Location: 08-infrastructure/02-systems/hive/protocol.py
 Description: Standardizes signals for inter-agent communication.
 """
 
-from dataclasses import dataclass, asdict
 import json
-from typing import Dict, Any
+from dataclasses import asdict, dataclass
+from typing import Any
+
 
 @dataclass
 class HiveSignal:
@@ -14,13 +15,13 @@ class HiveSignal:
     topic: str
     action: str  # "REMEDIATE", "EVOLVE", "AUDIT", "NOTIFY"
     status: str  # "START", "SUCCESS", "FAILURE"
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
     def to_json(self):
         return json.dumps(asdict(self))
 
     @classmethod
-    def from_bus_record(cls, record: Dict[str, Any]):
+    def from_bus_record(cls, record: dict[str, Any]):
         p = record['payload']
         return cls(
             source=record['source'],

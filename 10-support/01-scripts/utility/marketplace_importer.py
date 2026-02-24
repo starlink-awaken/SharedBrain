@@ -1,8 +1,5 @@
-import os
 import json
-import shutil
 from pathlib import Path
-from typing import List, Dict
 
 ROOT_DIR = Path(__file__).parent.parent.parent.resolve()
 REGISTRY_DIR = ROOT_DIR / "08-infrastructure/02-systems/skillforge/registry/community"

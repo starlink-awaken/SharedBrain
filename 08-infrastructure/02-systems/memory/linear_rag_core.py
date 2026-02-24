@@ -10,7 +10,7 @@ Description: Implements Tri-Graph indexing and semantic propagation (Draft).
 
 import re
 from pathlib import Path
-from typing import Dict, List, Set, Any
+
 
 class LinearRAG:
     def __init__(self, root_dir: Path):
@@ -18,7 +18,7 @@ class LinearRAG:
         self.entity_map = {} # Entity -> Set[FilePaths]
         self.tri_graph = {}  # In-memory graph structure
 
-    def extract_entities(self, text: str) -> Set[str]:
+    def extract_entities(self, text: str) -> set[str]:
         """Lightweight entity extraction using pattern matching."""
         # Focus on capitalized terms or specific LCI patterns like [[...]]
         entities = set(re.findall(r"\[\[(.*?)(?:\|.*?)?\]\]", text))
@@ -34,7 +34,7 @@ class LinearRAG:
                 self.entity_map[ent] = set()
             self.entity_map[ent].add(file_path)
 
-    def spread_activation(self, seed_entities: Set[str], depth: int = 1) -> Set[str]:
+    def spread_activation(self, seed_entities: set[str], depth: int = 1) -> set[str]:
         """Simulates semantic propagation to find related entities."""
         activated = copy.deepcopy(seed_entities)
         # Propagation logic to be implemented in Phase 2

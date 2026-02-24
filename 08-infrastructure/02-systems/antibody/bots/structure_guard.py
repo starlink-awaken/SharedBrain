@@ -1,5 +1,4 @@
 import os
-from typing import List, Dict, Any
 
 
 class StructureGuard:
@@ -21,9 +20,9 @@ class StructureGuard:
         "10-support",
     ]
 
-    def scan(self, root_dir: str) -> List[str]:
+    def scan(self, root_dir: str) -> list[str]:
         issues = []
-        print(f"[StructureGuard] Scanning root structure...")
+        print("[StructureGuard] Scanning root structure...")
 
         existing_dirs = os.listdir(root_dir)
 

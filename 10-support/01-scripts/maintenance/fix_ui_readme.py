@@ -1,4 +1,4 @@
-with open('08-infrastructure/02-systems/ui-1/README.md', 'r') as f:
+with open('08-infrastructure/02-systems/ui-1/README.md') as f:
     content = f.read()
 
 content = content.replace('./DASHBOARD_IMPLEMENTATION_REPORT.md', './dashboard-implementation-report.md')

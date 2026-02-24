@@ -22,30 +22,26 @@ AgenticWorkflowEngine 作为整个智能体子系统的统一入口，
 from __future__ import annotations
 
 import os
-from pathlib import Path
-from typing import Any, Dict, List, Optional
-
-import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 # V5 Imports
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
 try:
     from cortex.gene_master import GeneMaster
     from cortex.residual_extractor import ResidualExtractor
-    from memory.hive_memory import HiveMemory
     from governance.economy import NectarLedger, ResonanceBucket
+    from memory.hive_memory import HiveMemory
     V5_ENABLED = True
 except ImportError as e:
     print(f"[Engine] V5 components not fully available: {e}")
     V5_ENABLED = False
 
-from .memory import MemoryManager
-from .tools import ToolRegistry, SkillRegistry, create_tool_registry
-from .react_loop import ReActLoop
 from .coordinator import AgentCoordinator, CollaborationMode
+from .memory import MemoryManager
+from .react_loop import ReActLoop
+from .tools import SkillRegistry, ToolRegistry, create_tool_registry
 
 
 class AgenticWorkflowEngine:
@@ -66,7 +62,7 @@ class AgenticWorkflowEngine:
 
     def __init__(
         self,
-        base_dir: Optional[Path] = None,
+        base_dir: Path | None = None,
         worker_id: str = "default",
         max_iterations: int = 10,
         timeout: float = 300.0,
@@ -103,7 +99,7 @@ class AgenticWorkflowEngine:
         self.coordinator: AgentCoordinator = AgentCoordinator(
             timeout=coordinator_timeout,
         )
-        
+
         # V5 Initialization
         if V5_ENABLED:
             self.v5_memory = HiveMemory()
@@ -114,10 +110,10 @@ class AgenticWorkflowEngine:
 
     async def run_task(
         self,
-        task: Dict[str, Any],
-        mode: Optional[CollaborationMode] = None,
-        agents: Optional[List[Any]] = None,
-    ) -> Dict[str, Any]:
+        task: dict[str, Any],
+        mode: CollaborationMode | None = None,
+        agents: list[Any] | None = None,
+    ) -> dict[str, Any]:
         """
         执行任务 — 引擎的统一入口。
 
@@ -142,14 +138,14 @@ class AgenticWorkflowEngine:
             ValueError: 当 mode 非 None 但 agents 为空时。
         """
         # V5 Pre-flight checks
-        trace_id = task.get("trace_id", "default-trace")
-        
+        task.get("trace_id", "default-trace")
+
         if V5_ENABLED:
             # 1. Hybrid Incubation (RFC-002)
             entropy_seed = self.gene_master.calculate_entropy_seed("device1", "epoch1", "core_values")
             hybrid_prompt = self.gene_master.construct_hybrid_prompt("Worker", "Follow Prime Axiom", "Be helpful", entropy_seed)
             task["_v5_hybrid_prompt"] = hybrid_prompt
-            
+
             # 2. Economy Staking (RFC-004)
             try:
                 self.nectar.stake(self.worker_id, 10.0)
@@ -175,7 +171,7 @@ class AgenticWorkflowEngine:
                 "worker_id": self.worker_id,
                 "execution_mode": "single",
             }
-            
+
             # V5 Post-flight
             if V5_ENABLED:
                 if result.get("status") == "success":
@@ -185,5 +181,5 @@ class AgenticWorkflowEngine:
                     result["_v5_residuals"] = traits
                 else:
                     self.nectar.slash(self.worker_id, 10.0)
-                    
+
             return result

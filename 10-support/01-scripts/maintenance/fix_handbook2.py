@@ -7,9 +7,9 @@ files_to_fix = [
 
 for filepath in files_to_fix:
     if os.path.exists(filepath):
-        with open(filepath, 'r') as f:
+        with open(filepath) as f:
             content = f.read()
-        
+
         if 'governance-handbook.md' in filepath:
             # It's in 04-governance/, so relative to itself is ./
             content = content.replace('../03-standards/', './03-standards/')
@@ -18,7 +18,7 @@ for filepath in files_to_fix:
             # It's in 04-governance/02-protocols/, so relative to 03-standards is ../03-standards/
             # This one might be correct, let's check
             pass
-            
+
         with open(filepath, 'w') as f:
             f.write(content)
         print(f"Fixed {filepath}")

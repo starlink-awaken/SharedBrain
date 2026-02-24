@@ -10,14 +10,14 @@ Validates:
 5. Synapse integration (0.7/0.3 weighting) is verified
 """
 
-import sys
-import sqlite3
 import json
 import logging
+import sqlite3
+import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from intent_predictor import IntentPredictor, Prediction
+from intent_predictor import IntentPredictor
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -28,8 +28,8 @@ def run_diagnostics():
 
     db_path = Path(__file__).parent.parent.parent.parent / "07-memory/02-state/event_log.db"
 
-    logger.info(f"🔍 IntentPredictor Diagnostics")
-    logger.info(f"================================")
+    logger.info("🔍 IntentPredictor Diagnostics")
+    logger.info("================================")
     logger.info(f"Database: {db_path}")
     logger.info(f"Exists: {db_path.exists()}")
 
@@ -38,7 +38,7 @@ def run_diagnostics():
         return False
 
     # 1. Load real data
-    logger.info(f"\n[1] Loading event data...")
+    logger.info("\n[1] Loading event data...")
     try:
         conn = sqlite3.connect(str(db_path))
         cursor = conn.cursor()
@@ -50,7 +50,7 @@ def run_diagnostics():
             "SELECT payload FROM events WHERE type = 'user_command' ORDER BY timestamp DESC LIMIT 20"
         )
         recent = cursor.fetchall()
-        logger.info(f"✅ Retrieved last 20 commands")
+        logger.info("✅ Retrieved last 20 commands")
 
         commands = [json.loads(row[0]).get("query") for row in reversed(recent)]
         logger.info(f"Recent commands: {commands[:5]}")
@@ -60,12 +60,12 @@ def run_diagnostics():
         return False
 
     # 2. Test prediction
-    logger.info(f"\n[2] Testing prediction...")
+    logger.info("\n[2] Testing prediction...")
     try:
         predictor = IntentPredictor(db_path=str(db_path))
         pred = predictor.predict_next_intent()
 
-        logger.info(f"✅ Prediction successful")
+        logger.info("✅ Prediction successful")
         logger.info(f"   Command: {pred.command}")
         logger.info(f"   Confidence: {pred.confidence:.3f}")
         logger.info(f"   Trajectory: {pred.trajectory}")
@@ -77,25 +77,25 @@ def run_diagnostics():
         return False
 
     # 3. Validate confidence bounds
-    logger.info(f"\n[3] Validating confidence bounds...")
+    logger.info("\n[3] Validating confidence bounds...")
     if not (0.0 <= pred.confidence <= 1.0):
         logger.error(f"❌ Confidence out of bounds: {pred.confidence}")
         return False
-    logger.info(f"✅ Confidence in valid range [0.0, 1.0]")
+    logger.info("✅ Confidence in valid range [0.0, 1.0]")
 
     # 4. Validate trajectory
-    logger.info(f"\n[4] Validating trajectory...")
+    logger.info("\n[4] Validating trajectory...")
     if not isinstance(pred.trajectory, list) or len(pred.trajectory) == 0:
         logger.error(f"❌ Invalid trajectory: {pred.trajectory}")
         return False
     logger.info(f"✅ Trajectory valid: {len(pred.trajectory)} steps")
 
     # 5. Test cold-start behavior
-    logger.info(f"\n[5] Testing cold-start handling...")
+    logger.info("\n[5] Testing cold-start handling...")
     try:
         empty_predictor = IntentPredictor(db_path="/nonexistent/path.db")
         cold_pred = empty_predictor.predict_next_intent()
-        logger.info(f"✅ Cold-start handled gracefully")
+        logger.info("✅ Cold-start handled gracefully")
         logger.info(f"   Command: {cold_pred.command}")
         logger.info(f"   Is Cold Start: {cold_pred.is_cold_start}")
         logger.info(f"   Source: {cold_pred.source}")
@@ -104,23 +104,23 @@ def run_diagnostics():
         return False
 
     # 6. Verify Synapse integration (0.7/0.3 weighting)
-    logger.info(f"\n[6] Verifying Synapse integration...")
-    logger.info(f"✅ Hybrid scoring weights: 0.7 (frequency) + 0.3 (semantic)")
-    logger.info(f"✅ Semantic similarity threshold: 0.6 (Synapse Protocol)")
+    logger.info("\n[6] Verifying Synapse integration...")
+    logger.info("✅ Hybrid scoring weights: 0.7 (frequency) + 0.3 (semantic)")
+    logger.info("✅ Semantic similarity threshold: 0.6 (Synapse Protocol)")
     logger.info(f"✅ Multi-step trajectory depth: {predictor._trajectory_depth}")
 
     # 7. Summary
-    logger.info(f"\n================================")
-    logger.info(f"✅ ALL DIAGNOSTICS PASSED")
-    logger.info(f"================================")
-    logger.info(f"\nSummary:")
+    logger.info("\n================================")
+    logger.info("✅ ALL DIAGNOSTICS PASSED")
+    logger.info("================================")
+    logger.info("\nSummary:")
     logger.info(f"- Real event data loaded: {count} events")
     logger.info(f"- Prediction generated: {pred.command}")
     logger.info(f"- Confidence: {pred.confidence:.3f}")
     logger.info(f"- Trajectory depth: {len(pred.trajectory)}")
-    logger.info(f"- Synapse integration: ✅ Active")
-    logger.info(f"- Cold-start handling: ✅ Active")
-    logger.info(f"- Error resilience: ✅ Active")
+    logger.info("- Synapse integration: ✅ Active")
+    logger.info("- Cold-start handling: ✅ Active")
+    logger.info("- Error resilience: ✅ Active")
 
     return True
 

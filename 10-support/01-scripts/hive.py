@@ -15,8 +15,8 @@ Author: @Worker-Codex
 Created: 2026-02-15
 """
 
-import sys
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent

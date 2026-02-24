@@ -1,7 +1,6 @@
-import sys
 import os
+import sys
 import unittest
-from unittest.mock import MagicMock
 
 # Add project root to path
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../"))

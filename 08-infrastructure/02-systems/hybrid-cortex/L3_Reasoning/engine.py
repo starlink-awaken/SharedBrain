@@ -1,6 +1,6 @@
-from typing import Dict, Any, Optional
-import sys
 import os
+import sys
+from typing import Any
 
 # Ensure systems dir is in path
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
@@ -28,7 +28,7 @@ class ReasoningEngine:
         else:
             self.flow_engine = None
 
-    def detect_gap(self, response: str) -> Optional[str]:
+    def detect_gap(self, response: str) -> str | None:
         # Simple heuristic gap detection
         # In a real system, this would use an LLM classifier
         triggers = [
@@ -46,12 +46,12 @@ class ReasoningEngine:
                 return f"Detected uncertainty: '{trigger}'"
         return None
 
-    def formulate_search(self, query: str, context: Dict[str, Any] = None) -> str:
+    def formulate_search(self, query: str, context: dict[str, Any] = None) -> str:
         # Simple query extraction
         # Could be improved with LLM extraction
         return query
 
-    def think(self, query: str, context: Dict[str, Any] = None, mode: str = "intuition") -> str:
+    def think(self, query: str, context: dict[str, Any] = None, mode: str = "intuition") -> str:
         print(f"[ReasoningEngine] Thinking about: {query} (Mode: {mode})")
 
         memories = self.memory.retrieve(query)

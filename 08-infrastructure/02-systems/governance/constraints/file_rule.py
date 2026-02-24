@@ -1,7 +1,4 @@
-import os
 from pathlib import Path
-from typing import Dict, Any, Optional
-
 
 # Layer index mapping: L-n has lower index, Ln has higher index
 # Access rule: actor_layer <= target_layer allows access
@@ -22,7 +19,7 @@ class FileRuleEngine:
     def __init__(self, root_dir: str):
         self.root_dir = Path(root_dir)
 
-    def _get_layer_from_path(self, filepath: str) -> Optional[int]:
+    def _get_layer_from_path(self, filepath: str) -> int | None:
         """
         Map filepath to layer index.
 

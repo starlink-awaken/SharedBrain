@@ -1,15 +1,16 @@
-import os, sys, re, yaml, json, time
+import os
+import sys
 from pathlib import Path
-from typing import Dict, List, Any, Optional
+from typing import Any
 
 current_file = Path(__file__).resolve()
 ROOT_DIR = str(current_file.parents[3])
 sys.path.append(ROOT_DIR)
 
 try:
-    from matrix_models import Node, RuleNode, ConceptNode, Edge, ComplianceEdge
-    from law_parser import LawParser
     from judge import Judge
+    from law_parser import LawParser
+    from matrix_models import ComplianceEdge, ConceptNode, Edge, Node, RuleNode
 
     cortex_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../cortex"))
     if os.path.exists(cortex_path):
@@ -17,10 +18,9 @@ try:
         from lexicon import ConceptLexicon
     else:
         ConceptLexicon = None
-    from semantic_mapping_engine import SemanticMappingEngine
-
     # AST Semantic Senser components
     from semantic_annotation_extractor import SemanticAnnotationExtractor
+    from semantic_mapping_engine import SemanticMappingEngine
     from semantic_mapping_verifier import SemanticMappingVerifier
 except ImportError as e:
     print(f"[Matrix-Core] Import Error: {e}")
@@ -40,16 +40,16 @@ class MatrixEngine:
 
     def __init__(self, root_dir: str):
         self.root_dir = root_dir
-        self.nodes: Dict[str, Node] = {}
-        self.edges: List[Edge] = []
-        self.rules: List[Dict[str, Any]] = []
+        self.nodes: dict[str, Node] = {}
+        self.edges: list[Edge] = []
+        self.rules: list[dict[str, Any]] = []
         # AST Analyzers
         self.annotation_extractor = (
             SemanticAnnotationExtractor() if SemanticAnnotationExtractor else None
         )
         self.mapping_verifier = SemanticMappingVerifier() if SemanticMappingVerifier else None
 
-    def scan_semantic_compliance(self, file_path: str) -> Dict[str, Any]:
+    def scan_semantic_compliance(self, file_path: str) -> dict[str, Any]:
         """
         Scans a file for deep semantic compliance using AST analysis.
         """
@@ -59,11 +59,11 @@ class MatrixEngine:
             return results
 
         try:
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 source = f.read()
 
             # 1. Extract intent from annotations
-            annotations = self.annotation_extractor.extract(source)
+            self.annotation_extractor.extract(source)
 
             # 2. Predict intent from AST structure
             import ast
@@ -188,7 +188,7 @@ class MatrixEngine:
     def scan_compliance(self):
         """@semantic-binding-layer: ConstraintPropagation"""
         judge = Judge(Path(self.root_dir))
-        for root, dirs, files in os.walk(self.root_dir):
+        for root, _dirs, files in os.walk(self.root_dir):
             if any(
                 p in root
                 for p in [

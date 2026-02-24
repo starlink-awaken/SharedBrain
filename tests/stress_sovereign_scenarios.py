@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import sys
-import os
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -11,10 +10,10 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure" / "02-systems" / "evolution")
 sys.path.append(str(ROOT_DIR / "08-infrastructure" / "02-systems" / "sovereign"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure" / "03-core" / "Cost"))
 
+from gardener import FileSystemGuardian
 from memrl_engine import MEMRLEngine
 from qmd_store import QMDStore
-from ils_core import get_ils
-from gardener import FileSystemGuardian
+
 
 def test_a():
     print(">>> Scenario A: Aesthetic Rejection")
@@ -30,20 +29,20 @@ def test_b():
     from offline_engine import ConnectivityMonitor
     monitor = ConnectivityMonitor()
     monitor.status = "offline" # Manually set status
-    
+
     guardian = FileSystemGuardian(dry_run=False)
     guardian.monitor = monitor
-    
+
     test_file = ROOT_DIR / "03-vision" / "offline_orphan.log"
     test_file.write_text("Offline data")
-    
+
     guardian.scan()
     guardian.enforce()
-    
-    if test_file.exists(): 
+
+    if test_file.exists():
         print("SUCCESS: Offline file protected.")
         test_file.unlink()
-    else: 
+    else:
         print("FAILURE: Offline file was quarantined. Checking registry...")
         # Check if it's in quarantine registry (which is also a form of success for functionality, but not for the 'sanctuary' policy)
 
@@ -55,10 +54,10 @@ def test_c():
     # We must ensure the gene name matches the file for the simple protection logic
     gene_id = engine.distill_gene(intent_id)
     gene = engine.genes[gene_id]
-    
+
     gep_file = ROOT_DIR / "06-context" / "system_pulse.log"
     gep_file.write_text("Heartbeat")
-    
+
     guardian = FileSystemGuardian(dry_run=True)
     # Force add the file name to the gene name for protection matching
     gene.name = "SystemPulseLog"

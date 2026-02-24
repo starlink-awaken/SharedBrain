@@ -11,11 +11,10 @@ Date: 2026-02-13
 """
 
 import re
-import os
-from typing import Optional, Dict, List, Any, Set, Tuple
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
-from abc import ABC, abstractmethod
+from typing import Any
 
 
 class SecurityLevel(Enum):
@@ -32,11 +31,11 @@ class DetectionResult:
     """Result of threat detection"""
     is_threat: bool
     security_level: SecurityLevel
-    threat_type: Optional[str]
+    threat_type: str | None
     confidence: float  # 0.0 to 1.0
-    matched_patterns: List[str] = field(default_factory=list)
-    details: Dict[str, Any] = field(default_factory=dict)
-    recommendations: List[str] = field(default_factory=list)
+    matched_patterns: list[str] = field(default_factory=list)
+    details: dict[str, Any] = field(default_factory=dict)
+    recommendations: list[str] = field(default_factory=list)
 
 
 class ThreatDetector(ABC):
@@ -49,7 +48,7 @@ class ThreatDetector(ABC):
         pass
 
     @abstractmethod
-    def detect(self, text: str) -> Optional[DetectionResult]:
+    def detect(self, text: str) -> DetectionResult | None:
         """
         Detect threats in text.
 
@@ -96,7 +95,7 @@ class SQLInjectionDetector(ThreatDetector):
     def name(self) -> str:
         return "SQL Injection Detector"
 
-    def detect(self, text: str) -> Optional[DetectionResult]:
+    def detect(self, text: str) -> DetectionResult | None:
         matches = []
         for pattern in self._patterns:
             found = pattern.findall(text)
@@ -159,7 +158,7 @@ class CommandInjectionDetector(ThreatDetector):
     def name(self) -> str:
         return "Command Injection Detector"
 
-    def detect(self, text: str) -> Optional[DetectionResult]:
+    def detect(self, text: str) -> DetectionResult | None:
         matches = []
         for pattern in self._patterns:
             found = pattern.findall(text)
@@ -206,7 +205,7 @@ class PathTraversalDetector(ThreatDetector):
     def name(self) -> str:
         return "Path Traversal Detector"
 
-    def detect(self, text: str) -> Optional[DetectionResult]:
+    def detect(self, text: str) -> DetectionResult | None:
         matches = []
         for pattern in self._patterns:
             found = pattern.findall(text)
@@ -276,7 +275,7 @@ class PromptInjectionDetector(ThreatDetector):
     def name(self) -> str:
         return "Prompt Injection Detector"
 
-    def detect(self, text: str) -> Optional[DetectionResult]:
+    def detect(self, text: str) -> DetectionResult | None:
         matches = []
         matched_patterns = []
 
@@ -346,7 +345,7 @@ class ToxicContentDetector(ThreatDetector):
     def name(self) -> str:
         return "Toxic Content Detector"
 
-    def detect(self, text: str) -> Optional[DetectionResult]:
+    def detect(self, text: str) -> DetectionResult | None:
         matches = []
         for pattern in self._patterns:
             found = pattern.findall(text)
@@ -377,7 +376,7 @@ class PromptSecurityClassifier:
 
     def __init__(
         self,
-        detectors: Optional[List[ThreatDetector]] = None,
+        detectors: list[ThreatDetector] | None = None,
         default_threshold: float = 0.5
     ):
         """
@@ -391,7 +390,7 @@ class PromptSecurityClassifier:
 
         # Default detectors
         if detectors is None:
-            self.detectors: List[ThreatDetector] = [
+            self.detectors: list[ThreatDetector] = [
                 SQLInjectionDetector(),
                 CommandInjectionDetector(),
                 PathTraversalDetector(),
@@ -416,7 +415,7 @@ class PromptSecurityClassifier:
         Returns:
             Highest threat DetectionResult found
         """
-        all_results: List[DetectionResult] = []
+        all_results: list[DetectionResult] = []
 
         for detector in self.detectors:
             try:
@@ -458,8 +457,8 @@ class PromptSecurityClassifier:
 
     def classify_batch(
         self,
-        texts: List[str]
-    ) -> List[DetectionResult]:
+        texts: list[str]
+    ) -> list[DetectionResult]:
         """
         Classify multiple texts.
 
@@ -479,7 +478,7 @@ class PromptSecurityClassifier:
         """Remove a detector by name"""
         self.detectors = [d for d in self.detectors if d.name != name]
 
-    def get_statistics(self) -> Dict[str, Any]:
+    def get_statistics(self) -> dict[str, Any]:
         """Get classifier statistics"""
         return {
             "detectors": [d.name for d in self.detectors],
@@ -489,7 +488,7 @@ class PromptSecurityClassifier:
 
 # Convenience functions
 
-_default_classifier: Optional[PromptSecurityClassifier] = None
+_default_classifier: PromptSecurityClassifier | None = None
 
 
 def get_classifier() -> PromptSecurityClassifier:
@@ -506,13 +505,13 @@ def classify_prompt(text: str) -> DetectionResult:
     return classifier.classify(text)
 
 
-def is_safe(text: str) -> Tuple[bool, SecurityLevel]:
+def is_safe(text: str) -> tuple[bool, SecurityLevel]:
     """Quick check if text is safe"""
     result = classify_prompt(text)
     return not result.is_threat, result.security_level
 
 
-def scan_prompts(prompts: List[str]) -> List[Tuple[str, DetectionResult]]:
+def scan_prompts(prompts: list[str]) -> list[tuple[str, DetectionResult]]:
     """Scan multiple prompts, return results with prompts"""
     classifier = get_classifier()
     results = []

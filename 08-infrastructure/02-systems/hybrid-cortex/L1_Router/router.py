@@ -1,11 +1,12 @@
-from typing import Dict, Any, Optional
-from L0_Adapter import LLMAdapter, MockAdapter, GeminiAdapter, OllamaAdapter, ClaudeAdapter
+from typing import Any
+
+from L0_Adapter import ClaudeAdapter, GeminiAdapter, LLMAdapter, MockAdapter, OllamaAdapter
 
 
 class Router:
-    def __init__(self, config: Dict[str, Any] = None):
+    def __init__(self, config: dict[str, Any] = None):
         self.config = config or {}
-        self.adapters: Dict[str, LLMAdapter] = {
+        self.adapters: dict[str, LLMAdapter] = {
             "mock": MockAdapter(),
             "gemini": GeminiAdapter(),
             "ollama": OllamaAdapter(),
@@ -13,7 +14,7 @@ class Router:
         }
         self.default_adapter = "mock"
 
-    def route(self, request: Dict[str, Any]) -> LLMAdapter:
+    def route(self, request: dict[str, Any]) -> LLMAdapter:
         privacy = request.get("privacy", "low")
         complexity = request.get("complexity", "low")
 

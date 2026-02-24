@@ -1,7 +1,6 @@
+import json
 import os
 import sys
-import json
-from typing import Any, Dict, List, Optional
 
 from secure_sandbox import SecureSandbox
 
@@ -24,10 +23,10 @@ class CodeModeSDK:
     The SDK exposed to Agents in Code Mode.
     Every method call is intercepted by the Cedar S5 Risk Engine.
     """
-    
+
     def __init__(self, actor: str = "@Unknown-Worker"):
         import importlib.util
-        
+
         def load_module(name, path):
             spec = importlib.util.spec_from_file_location(name, path)
             module = importlib.util.module_from_spec(spec)
@@ -37,14 +36,14 @@ class CodeModeSDK:
         self.actor = actor
         from _brain.cedar import CedarEngine
         self.cedar = CedarEngine()
-        
+
         # Load Matrix modules
         matrix_path = os.path.join(root_dir, "08-infrastructure/02-systems/matrix")
         if matrix_path not in sys.path:
             sys.path.append(matrix_path)
         self.graph_mod = load_module("graph_db", os.path.join(matrix_path, "graph_db.py"))
         self.activation_mod = load_module("spreading_activation", os.path.join(matrix_path, "spreading_activation.py"))
-        
+
         self.db = self.graph_mod.MatrixGraphDB()
         self.matrix = self.activation_mod.SpreadingActivation(self.db)
 
@@ -60,12 +59,12 @@ class CodeModeSDK:
             raise PermissionError(f"L4 Governor blocked {action} on {target}. Warnings: {assessment['warnings']}")
         print(f"[L4_PERMIT] {self.actor} -> {action} on {target} (Score: {assessment['score']})")
 
-    def recall(self, seed_id: str, depth: int = 2) -> List[Dict]:
+    def recall(self, seed_id: str, depth: int = 2) -> list[dict]:
         """Perform spreading activation search."""
         self._audit("read", f"matrix_graph/{seed_id}")
         return self.matrix.activate([(seed_id, 1.0)])
 
-    def log_event(self, event_type: str, content: str, metadata: Dict = None):
+    def log_event(self, event_type: str, content: str, metadata: dict = None):
         """Log a new event to the graph."""
         self._audit("write", f"event_log/{event_type}")
         return self.db.add_node("episodic", content, metadata=metadata)
@@ -82,10 +81,10 @@ class CodeModeSDK:
             raise PermissionError("Access denied: Can only read from 06-context/")
 
         full_path = os.path.join(root_dir, path)
-        with open(full_path, "r", encoding="utf-8") as f:
+        with open(full_path, encoding="utf-8") as f:
             return f.read()
 
-    def validate_json(self, json_str: str) -> Dict:
+    def validate_json(self, json_str: str) -> dict:
         """
         Validate JSON against GBNF grammar for 100% reliability.
         Returns: {"valid": bool, "error": str or None}
@@ -107,10 +106,10 @@ def execute_plan(script_content: str, actor: str = "@Worker-Carrier"):
     """
     sdk = CodeModeSDK(actor=actor)
     sandbox = SecureSandbox({"brain": sdk})
-    
+
     print(f"🚀 CodeMode: Executing plan for {actor}...")
     result = sandbox.execute(script_content)
-    
+
     if result["status"] == "success":
         # Process locals if needed or just return success
         return {"ok": True, "message": "Execution successful.", "vars": str(result["locals"])}
@@ -136,7 +135,7 @@ content = brain.read_context("SOUL.md")
     print("\n--- Testing Blocked Plan (Path Violation) ---")
     res = execute_plan(blocked_plan)
     print(json.dumps(res, indent=2))
-    
+
     # Test sandbox violation
     malicious_plan = """
 import os

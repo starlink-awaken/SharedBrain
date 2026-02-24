@@ -7,17 +7,17 @@ Usage:
     python3 10-support/01-scripts/consistency-audit.py [--repair]
 """
 
+import json
+import logging
+import os
 import sqlite3
 import subprocess
-import os
-import json
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Any
-import logging
+from typing import Any
 
-# Setup logging  
+# Setup logging
 logging.basicConfig(
     level=logging.INFO,
     format="[%(asctime)s] %(levelname)s - %(message)s"
@@ -41,7 +41,7 @@ class ThreePhaseAudit:
         self.repairs = []
         self.auto_repair = auto_repair
 
-    def audit_sqlite(self) -> Dict[str, Any]:
+    def audit_sqlite(self) -> dict[str, Any]:
         """Audit SQLite database integrity and consistency."""
         logger.info("🔍 Auditing SQLite consistency...")
 
@@ -70,8 +70,8 @@ class ThreePhaseAudit:
             # Check for orphaned records
             try:
                 cursor.execute("""
-                    SELECT COUNT(*) FROM events 
-                    WHERE parent_id IS NOT NULL 
+                    SELECT COUNT(*) FROM events
+                    WHERE parent_id IS NOT NULL
                     AND parent_id NOT IN (SELECT id FROM events)
                 """)
                 orphaned_count = cursor.fetchone()[0]
@@ -123,7 +123,7 @@ class ThreePhaseAudit:
                 })
                 logger.error(f"  ❌ Integrity check failed: {integrity_result}")
             else:
-                logger.info(f"  ✅ Integrity check: OK")
+                logger.info("  ✅ Integrity check: OK")
 
             return {
                 "status": "ok" if all([
@@ -143,7 +143,7 @@ class ThreePhaseAudit:
             self.issues.append(issue)
             return {"status": "error", "error": str(e)}
 
-    def audit_git(self) -> Dict[str, Any]:
+    def audit_git(self) -> dict[str, Any]:
         """Audit Git repository consistency."""
         logger.info("🔍 Auditing Git consistency...")
 
@@ -213,13 +213,13 @@ class ThreePhaseAudit:
             self.issues.append(issue)
             return {"status": "error", "error": str(e)}
 
-    def audit_vector_store(self) -> Dict[str, Any]:
+    def audit_vector_store(self) -> dict[str, Any]:
         """Audit Vector store consistency."""
         logger.info("🔍 Auditing Vector store consistency...")
 
         try:
             if not os.path.exists(VECTOR_STATE):
-                logger.info(f"  ℹ️  Vector state file not found (first time?)")
+                logger.info("  ℹ️  Vector state file not found (first time?)")
                 return {"status": "uninitialized", "reason": "First run"}
 
             with open(VECTOR_STATE) as f:
@@ -239,7 +239,7 @@ class ThreePhaseAudit:
             self.issues.append(issue)
             return {"status": "error", "error": str(e)}
 
-    def run_audit(self) -> Dict[str, Any]:
+    def run_audit(self) -> dict[str, Any]:
         """Run complete 3PC audit."""
         logger.info("=" * 60)
         logger.info("🚀 Starting Three-Phase Consistency Audit")

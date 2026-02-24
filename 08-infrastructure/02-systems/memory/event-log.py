@@ -1,9 +1,9 @@
-import sqlite3
 import json
+import os
+import sqlite3
 import time
 import uuid
-import os
-from typing import Dict, Any, List, Optional
+from typing import Any
 
 
 class EventLogManager:
@@ -27,7 +27,7 @@ class EventLogManager:
             """)
             conn.commit()
 
-    def append_event(self, event_type: str, payload: Dict[str, Any]) -> str:
+    def append_event(self, event_type: str, payload: dict[str, Any]) -> str:
         event_id = str(uuid.uuid4())
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
@@ -58,7 +58,7 @@ class EventLogManager:
                 conn.execute("UPDATE events SET status = 'synced' WHERE id = ?", (event_id,))
             conn.commit()
 
-    def get_pending_events(self, backend: str) -> List[Dict[str, Any]]:
+    def get_pending_events(self, backend: str) -> list[dict[str, Any]]:
         col = "git_status" if backend == "git" else "vector_status"
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute(
@@ -77,7 +77,7 @@ class EventLogManager:
                 )
             return events
 
-    def read_all_events(self) -> List[Dict[str, Any]]:
+    def read_all_events(self) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute(
                 "SELECT id, timestamp, type, payload, status, git_status, vector_status FROM events"

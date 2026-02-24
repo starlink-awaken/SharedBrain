@@ -8,7 +8,7 @@ import json
 import sqlite3
 import time
 from pathlib import Path
-from typing import Dict, Any
+
 
 class HologramEngine:
     def __init__(self, root_dir: Path):
@@ -20,7 +20,7 @@ class HologramEngine:
 
     def render(self, coherence: float, violations: int):
         print("[Hologram] Refreshing system perception...")
-        
+
         energy = 0.0
         try:
             with sqlite3.connect(str(self.db_energy)) as conn:
@@ -30,7 +30,7 @@ class HologramEngine:
 
         hw_state = {}
         try:
-            with open(self.phys_state, 'r') as f:
+            with open(self.phys_state) as f:
                 hw_state = json.load(f)
         except: hw_state = {"led": "OFFLINE"}
 
@@ -65,7 +65,7 @@ Coherence: {coherence:.4f}
         except: content += "- *无法调取记忆数据*\n"
 
         content += "\n\n---\n*Cortex v6.2 - Dimensional Mapping Layer*\n"
-        
+
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         self.output_path.write_text(content, encoding='utf-8')
         print(f"[Hologram] Dashboard refreshed: {self.output_path}")

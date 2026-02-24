@@ -10,13 +10,13 @@ Task: M5-2 (Phase 1 Week 1)
 Date: 2026-02-13
 """
 
-import os
 import hashlib
+import os
 import sqlite3
-from typing import Optional, Any, Dict, List
-from dataclasses import dataclass
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 # Try to import pysqlcipher3, fallback to pure Python implementation
 try:
@@ -82,7 +82,7 @@ class SQLCipherManager:
         self.keychain = KeychainManager()
         self.key_name = keychain_service
         self.key_account = keychain_account
-        self._current_key: Optional[str] = None
+        self._current_key: str | None = None
 
     def _derive_key(self, password: str) -> str:
         """
@@ -126,7 +126,7 @@ class SQLCipherManager:
 
         return key
 
-    def _get_connection_params(self, key: str) -> Dict[str, Any]:
+    def _get_connection_params(self, key: str) -> dict[str, Any]:
         """
         Build SQLCipher connection parameters.
 
@@ -146,7 +146,7 @@ class SQLCipherManager:
     def encrypt_database(
         self,
         db_path: str,
-        password: Optional[str] = None
+        password: str | None = None
     ) -> bool:
         """
         Encrypt an existing plaintext database.
@@ -230,7 +230,7 @@ class SQLCipherManager:
     def decrypt_database(
         self,
         db_path: str,
-        password: Optional[str] = None
+        password: str | None = None
     ) -> bool:
         """
         Decrypt an encrypted database (creates plaintext copy).
@@ -437,8 +437,8 @@ class SQLCipherManager:
     def change_password(
         self,
         db_path: str,
-        old_password: Optional[str] = None,
-        new_password: Optional[str] = None
+        old_password: str | None = None,
+        new_password: str | None = None
     ) -> bool:
         """
         Change database encryption password.
@@ -537,7 +537,7 @@ class EncryptedDatabase:
         with self.manager.connect(self.db_path) as conn:
             yield conn
 
-    def execute(self, sql: str, params: tuple = ()) -> List[tuple]:
+    def execute(self, sql: str, params: tuple = ()) -> list[tuple]:
         """
         Execute SQL query.
 
@@ -556,7 +556,7 @@ class EncryptedDatabase:
             conn.commit()
             return []
 
-    def execute_many(self, sql: str, params_list: List[tuple]) -> int:
+    def execute_many(self, sql: str, params_list: list[tuple]) -> int:
         """
         Execute SQL statement multiple times.
 
@@ -678,7 +678,7 @@ if __name__ == "__main__":
 
         # Test encryption
         manager = SQLCipherManager()
-        print(f"✅ Manager initialized")
+        print("✅ Manager initialized")
 
         # Create encrypted database
         db = EncryptedDatabase(test_db, auto_create=True)

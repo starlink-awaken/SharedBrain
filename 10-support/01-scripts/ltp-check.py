@@ -15,12 +15,10 @@ Usage:
 Authority: RFC rfc--layer-thinking-protocol-20260215.md
 """
 
-import os
+import argparse
 import re
 import sys
-import argparse
 from pathlib import Path
-from datetime import datetime
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -147,7 +145,7 @@ def cmd_check(args):
         print(f"{C_RED}❌ 文件不存在: {filepath}{C_RESET}")
         return 1
 
-    with open(filepath, 'r', encoding='utf-8') as f:
+    with open(filepath, encoding='utf-8') as f:
         content = f.read()
 
     # 提取LTP状态
@@ -166,10 +164,10 @@ def cmd_check(args):
     else:
         print(f"  {C_YELLOW}⚠️  未找到LTP声明{C_RESET}")
         print(f"  {C_YELLOW}建议添加：{C_RESET}")
-        print(f"    **LTP-Status**: COMPLETED")
-        print(f"    **Layer-Diagnosis**: L2")
-        print(f"    **Escalation-Required**: NO")
-        print(f"    **Completeness-Check**: PASSED")
+        print("    **LTP-Status**: COMPLETED")
+        print("    **Layer-Diagnosis**: L2")
+        print("    **Escalation-Required**: NO")
+        print("    **Completeness-Check**: PASSED")
 
     # 根据类型选择检查清单
     if args.type == "problem":

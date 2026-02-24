@@ -1,13 +1,12 @@
+import importlib
 import json
 import os
 import re
 import subprocess
 import sys
-import os
 import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional
-import importlib
+from typing import Any
 
 # 🎯 Trigger SystemLoader Auto-Pathing FIRST
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -16,7 +15,7 @@ if str(CORE_PATH) not in sys.path:
     sys.path.insert(0, str(CORE_PATH))
 
 try:
-    from system_loader import SystemLoader, ModuleLoaders
+    from system_loader import ModuleLoaders, SystemLoader
 except ImportError:
     # Manual fallback for path resolution
     pass
@@ -46,7 +45,7 @@ class _NoopDreaming:
 
 
 class _NoopNotifier:
-    def notify(self, payload: Dict[str, Any]):
+    def notify(self, payload: dict[str, Any]):
         print(f"[Pulsar] Notification: {payload.get('msg', '')}")
 
 
@@ -94,7 +93,7 @@ class NeuralPulsarDaemon:
             "08-infrastructure/02-systems/matrix/matrix_data.json"
         )
         self.bulletin_path = self._resolve_path("08-infrastructure/01-hive/Bulletin.md")
-        self.last_cycle_started: Optional[float] = None
+        self.last_cycle_started: float | None = None
 
         self._load_subsystems()
 
@@ -405,9 +404,9 @@ class NeuralPulsarDaemon:
             return
 
         try:
-            with open(buffer_path, "r", encoding="utf-8") as f:
+            with open(buffer_path, encoding="utf-8") as f:
                 thoughts = json.load(f)
-            
+
             if not thoughts:
                 return
 
@@ -418,11 +417,11 @@ class NeuralPulsarDaemon:
                 if ev.get("type") in ["user_command", "intent_prediction"]:
                     latest_intent_id = ev.get("id", "unknown")
                     break
-            
+
             snapshot_dir = Path(self._resolve_path("07-memory/08-dialectic"))
             snapshot_dir.mkdir(parents=True, exist_ok=True)
             target = snapshot_dir / f"mind-snapshot-auto-{latest_intent_id[:8]}.json"
-            
+
             snapshot = {
                 "task_id": f"auto-{latest_intent_id[:8]}",
                 "timestamp": datetime.now().isoformat(),
@@ -432,19 +431,19 @@ class NeuralPulsarDaemon:
                     "event_summary": [f"{ev['type']}: {ev['status']}" for ev in events[-10:]]
                 }
             }
-            
+
             with open(target, "w", encoding="utf-8") as f:
                 json.dump(snapshot, f, indent=2, ensure_ascii=False)
-            
+
             # Clear buffer
             with open(buffer_path, "w", encoding="utf-8") as f:
                 json.dump([], f)
-                
+
             print(f"[P6] Logic snapshot auto-persisted: {target.name}")
         except Exception as e:
             print(f"[P6] Auto-persist failed: {e}")
 
-    def _sense_environment(self, drift_seconds: float) -> Dict[str, Any]:
+    def _sense_environment(self, drift_seconds: float) -> dict[str, Any]:
         event_stats = self._event_stats()
         matrix_summary = self._matrix_summary()
         bulletin_ts = self._read_bulletin_timestamp()
@@ -465,14 +464,14 @@ class NeuralPulsarDaemon:
             "bulletin_last_activity": bulletin_ts,
         }
 
-    def _event_stats(self) -> Dict[str, Any]:
+    def _event_stats(self) -> dict[str, Any]:
         events = self.memory.read_all_events()
         total = len(events)
         pending = sum(1 for ev in events if ev.get("status") in {"pending", "frozen"})
         synced = sum(1 for ev in events if ev.get("status") == "synced")
 
-        event_types: Dict[str, int] = {}
-        timestamps: List[float] = []
+        event_types: dict[str, int] = {}
+        timestamps: list[float] = []
         for ev in events:
             ev_type = str(ev.get("type", "unknown"))
             event_types[ev_type] = event_types.get(ev_type, 0) + 1
@@ -499,12 +498,12 @@ class NeuralPulsarDaemon:
             "db_size_bytes": db_size_bytes,
         }
 
-    def _matrix_summary(self) -> Dict[str, Any]:
+    def _matrix_summary(self) -> dict[str, Any]:
         matrix = self._load_matrix()
         nodes = matrix.get("nodes", []) if isinstance(matrix, dict) else []
         relations = matrix.get("relations", []) if isinstance(matrix, dict) else []
 
-        low_nodes: List[Dict[str, Any]] = []
+        low_nodes: list[dict[str, Any]] = []
         for node in nodes:
             maturity = self._node_maturity(node, relations)
             if maturity < 70:
@@ -525,7 +524,7 @@ class NeuralPulsarDaemon:
         }
 
     def _compute_context_load(
-        self, event_stats: Dict[str, Any], matrix_summary: Dict[str, Any]
+        self, event_stats: dict[str, Any], matrix_summary: dict[str, Any]
     ) -> float:
         total_events = max(int(event_stats.get("total_events", 0)), 1)
         pending_events = int(event_stats.get("pending_events", 0))
@@ -543,7 +542,7 @@ class NeuralPulsarDaemon:
             return 0.0
 
         try:
-            with open(self.bulletin_path, "r", encoding="utf-8") as f:
+            with open(self.bulletin_path, encoding="utf-8") as f:
                 lines = f.readlines()
             for line in reversed(lines):
                 m = re.search(r"\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]", line)
@@ -555,9 +554,9 @@ class NeuralPulsarDaemon:
 
     def _evolve_system(
         self,
-        sensed_state: Dict[str, Any],
-        external_findings: List[Dict[str, Any]],
-        prediction: Optional[Any],
+        sensed_state: dict[str, Any],
+        external_findings: list[dict[str, Any]],
+        prediction: Any | None,
     ) -> None:
         try:
             metrics = self._compute_metrics(sensed_state, external_findings, prediction)
@@ -575,10 +574,10 @@ class NeuralPulsarDaemon:
 
     def _compute_metrics(
         self,
-        sensed_state: Dict[str, Any],
-        external_findings: List[Dict[str, Any]],
-        prediction: Optional[Any],
-    ) -> Dict[str, Any]:
+        sensed_state: dict[str, Any],
+        external_findings: list[dict[str, Any]],
+        prediction: Any | None,
+    ) -> dict[str, Any]:
         memory_state = sensed_state.get("memory", {})
         matrix_state = sensed_state.get("matrix", {})
 
@@ -606,7 +605,7 @@ class NeuralPulsarDaemon:
             "timestamp": time.time(),
         }
 
-    def _update_matrix(self, metrics: Dict[str, Any]) -> None:
+    def _update_matrix(self, metrics: dict[str, Any]) -> None:
         matrix = self._load_matrix()
         if not matrix:
             matrix = {"nodes": [], "relations": []}
@@ -614,7 +613,7 @@ class NeuralPulsarDaemon:
         nodes = matrix.get("nodes", [])
         relations = matrix.get("relations", [])
 
-        degree_map: Dict[str, int] = {}
+        degree_map: dict[str, int] = {}
         for relation in relations:
             source = str(relation.get("source", ""))
             target = str(relation.get("target", ""))
@@ -679,11 +678,11 @@ class NeuralPulsarDaemon:
             )
         print(f"[P5] Matrix updated (infra maturity: {avg_maturity}/100)")
 
-    def _load_matrix(self) -> Dict[str, Any]:
+    def _load_matrix(self) -> dict[str, Any]:
         if not os.path.exists(self.matrix_path):
             return {"nodes": [], "relations": []}
         try:
-            with open(self.matrix_path, "r", encoding="utf-8") as f:
+            with open(self.matrix_path, encoding="utf-8") as f:
                 data = json.load(f)
             if isinstance(data, dict):
                 return data
@@ -691,7 +690,7 @@ class NeuralPulsarDaemon:
             return {"nodes": [], "relations": []}
         return {"nodes": [], "relations": []}
 
-    def _node_maturity(self, node: Dict[str, Any], relations: List[Dict[str, Any]]) -> int:
+    def _node_maturity(self, node: dict[str, Any], relations: list[dict[str, Any]]) -> int:
         raw = node.get("maturity")
         if isinstance(raw, (int, float)):
             return int(max(0, min(100, raw)))

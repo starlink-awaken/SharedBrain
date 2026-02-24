@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 import argparse
 import json
-import sys
-import os
+
 from graph_db import MatrixGraphDB
 from spreading_activation import SpreadingActivation
+
 
 def main():
     parser = argparse.ArgumentParser(description="SharedBrain Matrix Graph CLI (v2.0)")

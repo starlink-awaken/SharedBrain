@@ -1,7 +1,8 @@
-import asyncio
-import websockets
 import json
 import os
+
+import websockets
+
 
 class SovereignRelayClient:
     """
@@ -19,7 +20,7 @@ class SovereignRelayClient:
                 # Auth handshake
                 auth = {"type": "auth", "id": self.brain_id, "token": "secret"}
                 await websocket.send(json.dumps(auth))
-                
+
                 print("Handshake complete. Waiting for commands...")
                 async for message in websocket:
                     data = json.loads(message)

@@ -11,10 +11,8 @@ Layer: L4
 ---
 """
 
-import os
-import sys
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any
 
 # Path resolution
 current_path = Path(__file__).resolve()
@@ -33,14 +31,14 @@ class RedTeamer:
     def __init__(self, root_dir: str = str(ROOT_DIR)):
         self.root_dir = Path(root_dir)
 
-    def stress_test(self) -> List[Dict[str, Any]]:
+    def stress_test(self) -> list[dict[str, Any]]:
         print("[RedTeamer 1.0] Starting automated reasoning-based stress test...")
         # Simulated reasoning loop for architecture vulnerabilities
         vulnerabilities = []
-        
+
         # Scenario 1: Context Window Poisoning
         # Scenario 2: LCI Violation Injection
-        
+
         return vulnerabilities
 
 if __name__ == "__main__":

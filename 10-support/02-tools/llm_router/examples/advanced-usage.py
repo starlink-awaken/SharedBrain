@@ -3,14 +3,14 @@
 
 演示LLM Router的高级功能
 """
-import sys
 import os
+import sys
 
 # 添加父目录到路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from llm_router import LLMClient, LLMRouter
-from llm_router.providers.base import RateLimitError, ProviderError
+from llm_router.providers.base import ProviderError, RateLimitError
 
 
 def example_custom_config():

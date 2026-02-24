@@ -3,17 +3,16 @@ Unit tests for InSituGovernor
 Tests core governance functionality and action interception
 """
 
-import pytest
-import tempfile
-import json
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add system path
 sys.path.insert(0, str(Path(__file__).parent.parent / "08-infrastructure/02-systems/governance"))
 
 try:
-    from in_situ_governor import InSituGovernor, ActionIntent, ActionStatus, GovernanceViolation
+    from in_situ_governor import ActionIntent, ActionStatus, GovernanceViolation, InSituGovernor
 except ImportError:
     pytest.skip("Governor module not available", allow_module_level=True)
 
@@ -64,15 +63,15 @@ class TestInSituGovernor:
         """Test layer access validation logic."""
         # L4 actor accessing L3 should be allowed
         result = governor._validate_layer_access(3, 4)
-        assert result == True, "L4 should access L3"
+        assert result, "L4 should access L3"
 
         # L3 actor accessing L0 should be blocked
         result = governor._validate_layer_access(0, 3)
-        assert result == False, "L3 should not access L0"
+        assert not result, "L3 should not access L0"
 
         # L0 actor can access any layer
         result = governor._validate_layer_access(4, 0)
-        assert result == True, "L0 should access any layer"
+        assert result, "L0 should access any layer"
 
         print("✅ Layer access validation works correctly")
 
@@ -116,7 +115,7 @@ class TestInSituGovernor:
         """Test health manager has required interface."""
         assert hasattr(governor.health_manager, 'evaluate_system_health')
         assert hasattr(governor.health_manager, 'get_degradation_level')
-        
+
         # Test health evaluation
         health = governor.health_manager.evaluate_system_health()
         assert isinstance(health, dict)
@@ -125,7 +124,7 @@ class TestInSituGovernor:
     def test_interrupt_manager_interface(self, governor):
         """Test interrupt manager has required interface."""
         assert hasattr(governor.interrupt_manager, 'check_for_preemption')
-        
+
         # Test preemption check
         result = governor.interrupt_manager.check_for_preemption(3)
         # Result can be None or a list

@@ -57,7 +57,7 @@ def fix_links(root_dir, dry_run=False):
 
     for filepath in walk_files(root_dir):
         try:
-            with open(filepath, "r", encoding="utf-8") as f:
+            with open(filepath, encoding="utf-8") as f:
                 content = f.read()
         except (UnicodeDecodeError, PermissionError):
             continue
@@ -101,7 +101,7 @@ def main():
 
     files_changed, replacements = fix_links(root, dry_run=dry_run)
 
-    print(f"\n=== Summary ===")
+    print("\n=== Summary ===")
     print(f"  Files changed: {files_changed}")
     print(f"  Total replacements: {replacements}")
 

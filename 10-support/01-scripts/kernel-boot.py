@@ -15,15 +15,17 @@ Version: 1.0.0
 Author: @Worker-GLM
 """
 
-import sys
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 SCRIPTS_DIR = ROOT_DIR / "10-support/01-scripts"
 
 
-def run_script(script_name, args=[]):
+def run_script(script_name, args=None):
+    if args is None:
+        args = []
     script_path = SCRIPTS_DIR / script_name
     if not script_path.exists():
         print(f"❌ Kernel Error: Script not found: {script_name}")

@@ -1,8 +1,9 @@
-import streamlit as st
-import pandas as pd
-import requests
 import time
 from datetime import datetime, timedelta
+
+import pandas as pd
+import requests
+import streamlit as st
 
 # Page Config
 st.set_page_config(page_title="SharedBrain Observability", page_icon="🔭", layout="wide")
@@ -31,7 +32,7 @@ def query_prometheus(query, start_time, end_time, step=15):
         )
         response.raise_for_status()
         data = response.json()
-        
+
         if data["status"] != "success":
             st.error(f"Prometheus Query Failed: {data.get('error')}")
             return pd.DataFrame()
@@ -43,14 +44,14 @@ def query_prometheus(query, start_time, end_time, step=15):
             label = ", ".join([f"{k}={v}" for k, v in metric.items() if k != "__name__"])
             if not label:
                 label = "value"
-            
+
             for value in result["values"]:
                 results.append({
                     "time": datetime.fromtimestamp(float(value[0])),
                     "value": float(value[1]),
                     "label": label
                 })
-        
+
         return pd.DataFrame(results)
 
     except Exception as e:
@@ -66,14 +67,14 @@ tab1, tab2, tab3 = st.tabs(["🤖 LLM Metrics", "📚 RAG Metrics", "🖥️ Sys
 
 with tab1:
     st.header("LLM Performance")
-    
+
     col1, col2 = st.columns(2)
-    
+
     with col1:
         st.subheader("LLM Request Rate (req/min)")
         # Query: Rate of requests per minute by model
         df_req = query_prometheus(
-            "sum(rate(llm_requests_total_total[1m])) by (model) * 60", 
+            "sum(rate(llm_requests_total_total[1m])) by (model) * 60",
             start_time, end_time
         )
         if not df_req.empty:
@@ -85,7 +86,7 @@ with tab1:
         st.subheader("LLM P95 Latency (ms)")
         # Query: P95 Latency
         df_lat = query_prometheus(
-            "histogram_quantile(0.95, sum(rate(llm_request_duration_bucket[5m])) by (le, model))", 
+            "histogram_quantile(0.95, sum(rate(llm_request_duration_bucket[5m])) by (le, model))",
             start_time, end_time
         )
         if not df_lat.empty:
@@ -96,7 +97,7 @@ with tab1:
     st.subheader("Token Usage (Total)")
     # Query: Total tokens used
     df_tokens = query_prometheus(
-        "sum(increase(llm_usage_total_tokens_total[1m])) by (model)", 
+        "sum(increase(llm_usage_total_tokens_total[1m])) by (model)",
         start_time, end_time
     )
     if not df_tokens.empty:
@@ -106,13 +107,13 @@ with tab1:
 
 with tab2:
     st.header("RAG Retrieval Performance")
-    
+
     col1, col2 = st.columns(2)
-    
+
     with col1:
         st.subheader("RAG Queries (req/min)")
         df_rag_q = query_prometheus(
-            "sum(rate(rag_query_total_total[1m])) by (kb) * 60", 
+            "sum(rate(rag_query_total_total[1m])) by (kb) * 60",
             start_time, end_time
         )
         if not df_rag_q.empty:
@@ -129,7 +130,7 @@ with tab2:
 with tab3:
     st.header("System Health")
     st.markdown("Metrics from OTel Collector Hostmetrics Receiver")
-    
+
     col1, col2 = st.columns(2)
     with col1:
         st.subheader("CPU Usage (%)")
@@ -139,7 +140,7 @@ with tab3:
         )
         if not df_cpu.empty:
             st.line_chart(df_cpu, x="time", y="value", color="label")
-    
+
     with col2:
         st.subheader("Memory Usage (Bytes)")
         df_mem = query_prometheus(

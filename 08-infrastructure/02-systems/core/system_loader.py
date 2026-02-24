@@ -20,10 +20,10 @@ Features:
 
 import importlib
 import logging
-import sys
 import os
+import sys
 from pathlib import Path
-from typing import Any, Optional, List
+from typing import Any
 
 
 # 🎯 Path Resolution Strategy: Find SharedBrain Root
@@ -98,7 +98,6 @@ class _StubHealthManager:
         Returns:
             包含 status, load 和 fallback 标志的字典
         """
-        import os
         import sqlite3
 
         db_path = self.db_path
@@ -144,7 +143,7 @@ class _StubHealthManager:
                 status = "healthy"
 
             return {"status": status, "load": round(load, 3), "fallback": True}
-        except Exception as e:
+        except Exception:
             return {"status": "error", "load": 0.5, "fallback": True}
 
     def get_degradation_level(self, load: float) -> int:
@@ -176,7 +175,7 @@ class _StubInterruptManager:
     执行真实的中断队列检查。
     """
 
-    def __init__(self, queue_path: Optional[str] = None) -> None:
+    def __init__(self, queue_path: str | None = None) -> None:
         self.queue_path = queue_path
 
     def check_for_preemption(self, level: int):
@@ -188,14 +187,13 @@ class _StubInterruptManager:
         Returns:
             抢占中断信息或 None
         """
-        import os
         import json
 
         if not self.queue_path or not os.path.exists(self.queue_path):
             return None
 
         try:
-            with open(self.queue_path, "r", encoding="utf-8") as f:
+            with open(self.queue_path, encoding="utf-8") as f:
                 queue = json.load(f)
 
             pending = [i for i in queue if i.get("status") == "pending"]
@@ -254,7 +252,7 @@ class SystemLoader:
     @classmethod
     def load(
         cls,
-        candidates: List[str],
+        candidates: list[str],
         symbol: str,
         fallback: Any = None,
         required: bool = False,

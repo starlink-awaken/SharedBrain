@@ -8,10 +8,10 @@ Description: Arbitrates concurrent modification requests from different agents.
 @binding-confidence: 1.0
 """
 
-import time
 import sqlite3
+import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+
 
 class ConflictArbiter:
     def __init__(self, root_dir: Path):
@@ -35,19 +35,19 @@ class ConflictArbiter:
         """Attempts to lock a resource for an agent."""
         print(f"[Arbiter] {agent_id} requesting access to {resource}...")
         now = time.time()
-        
+
         with sqlite3.connect(str(self.db_path)) as conn:
             cursor = conn.cursor()
             # 1. Check existing lock
             cursor.execute("SELECT owner_id, expires FROM lock_registry WHERE resource_id=?", (resource,))
             row = cursor.fetchone()
-            
+
             if row:
                 owner, expires = row
                 if now < expires and owner != agent_id:
                     print(f"  [Conflict] Resource {resource} locked by {owner} until {expires}")
                     return False
-            
+
             # 2. Grant or Renew lock
             cursor.execute(
                 "INSERT OR REPLACE INTO lock_registry (resource_id, owner_id, timestamp, expires) VALUES (?, ?, ?, ?)",

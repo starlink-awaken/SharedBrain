@@ -1,5 +1,5 @@
-import sys
 import os
+import sys
 from pathlib import Path
 
 # Add project root and governance directories to sys.path
@@ -10,35 +10,36 @@ sys.path.insert(0, str(root_dir / "04-governance" / "02-standards"))
 # Mock some infrastructure for testing
 os.environ["SHAREDBRAIN_INTERRUPT_INT0"] = "0"
 
-from ils_core import get_ils, EventType, DecisionEnum
+from ils_core import get_ils
+
 
 def test_ils_realization():
     ils = get_ils()
     print(f"ILS Version: {ils.version}")
-    
+
     # 1. God Mode Bypass
     print("\n[Test 1] God Mode Bypass")
     decision = ils.apply_governance("write", {"actor": "@Prime", "target_path": "SOUL.md"})
     print(f"Result: {'PASS' if decision.permitted else 'FAIL'}")
-    assert decision.permitted == True
-    
+    assert decision.permitted
+
     # 2. Layer Alignment Enforcement (Worker L3 -> L0 SOUL.md)
     print("\n[Test 2] Layer Alignment Enforcement")
     decision = ils.apply_governance("write", {
-        "actor": "@worker-gemini", 
-        "actor_layer": 3, 
+        "actor": "@worker-gemini",
+        "actor_layer": 3,
         "target_path": str(root_dir / "SOUL.md"),
         "rfc_id": "RFC-TEST-001"
     })
     print(f"Result: {'PASS (Blocked)' if not decision.permitted else 'FAIL (Allowed)'}")
     print(f"Violations: {decision.constraints_violated}")
     assert "S4_layer_violation" in decision.constraints_violated
-    
+
     # 3. Axiom Trace Enforcement (Missing RFC/Task ID)
     print("\n[Test 3] Axiom Trace Enforcement")
     decision = ils.apply_governance("write", {
-        "actor": "@worker-gemini", 
-        "actor_layer": 4, 
+        "actor": "@worker-gemini",
+        "actor_layer": 4,
         "target_path": str(root_dir / "10-support/temp.log")
     })
     print(f"Result: {'PASS (Blocked)' if not decision.permitted else 'FAIL (Allowed)'}")
@@ -48,8 +49,8 @@ def test_ils_realization():
     # 4. S5 Precedent Warning (Deletion Pattern)
     print("\n[Test 4] S5 Precedent Warning")
     context = {
-        "actor": "@worker-gemini", 
-        "actor_layer": 4, 
+        "actor": "@worker-gemini",
+        "actor_layer": 4,
         "target_path": str(root_dir / "10-support/temp.log"),
         "rfc_id": "RFC-DELETE-TEST",
         "warnings": []

@@ -3,17 +3,17 @@
 测试动态模块加载、fallback 策略和缓存机制
 """
 
-import pytest
-import tempfile
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add system path
 sys.path.insert(0, str(Path(__file__).parent.parent / "08-infrastructure/02-systems/core"))
 
 try:
-    from system_loader import SystemLoader, ModuleLoaders
     from exceptions import ModuleLoadError
+    from system_loader import ModuleLoaders, SystemLoader
 except ImportError as e:
     pytest.skip(f"SystemLoader or exceptions module not available: {e}", allow_module_level=True)
 
@@ -173,7 +173,7 @@ class TestSystemLoaderEdgeCases:
 
     def test_empty_candidates_list(self):
         """测试空候选列表。"""
-        result = SystemLoader.load(
+        SystemLoader.load(
             candidates=[], symbol="TestClass", fallback="FALLBACK", required=False
         )
 

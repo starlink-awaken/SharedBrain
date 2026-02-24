@@ -1,8 +1,8 @@
 """
 LLM客户端门面模块
 """
-from typing import Optional, Dict, Any, List
 import logging
+from typing import Any
 
 from .router import LLMRouter
 
@@ -16,7 +16,7 @@ class LLMClient:
     提供最简化的调用接口，完全屏蔽底层实现细节
     """
 
-    def __init__(self, router: Optional[LLMRouter] = None, config_path: Optional[str] = None):
+    def __init__(self, router: LLMRouter | None = None, config_path: str | None = None):
         """
         初始化客户端
 
@@ -32,7 +32,7 @@ class LLMClient:
     def chat(
         self,
         prompt: str,
-        model: Optional[str] = None,
+        model: str | None = None,
         **kwargs,
     ) -> str:
         """
@@ -57,7 +57,7 @@ class LLMClient:
     def complete(
         self,
         prompt: str,
-        model: Optional[str] = None,
+        model: str | None = None,
         **kwargs,
     ) -> str:
         """
@@ -75,8 +75,8 @@ class LLMClient:
 
     def chat_history(
         self,
-        messages: List[Dict],
-        model: Optional[str] = None,
+        messages: list[dict],
+        model: str | None = None,
         **kwargs,
     ) -> str:
         """
@@ -109,9 +109,9 @@ class LLMClient:
     def chat_with_details(
         self,
         prompt: str,
-        model: Optional[str] = None,
+        model: str | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         聊天（返回详细信息）
 
@@ -135,10 +135,10 @@ class LLMClient:
 
     def chat_history_with_details(
         self,
-        messages: List[Dict],
-        model: Optional[str] = None,
+        messages: list[dict],
+        model: str | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         多轮对话（返回详细信息）
 
@@ -152,7 +152,7 @@ class LLMClient:
         """
         return self.router.chat_completion(messages, model=model, **kwargs)
 
-    def get_stats(self) -> Dict:
+    def get_stats(self) -> dict:
         """
         获取使用统计
 
@@ -161,7 +161,7 @@ class LLMClient:
         """
         return self.router.get_stats()
 
-    def get_available_models(self) -> Dict[str, List[str]]:
+    def get_available_models(self) -> dict[str, list[str]]:
         """
         获取可用模型
 
@@ -192,16 +192,16 @@ class LLMClient:
                 super().__init__(router)
                 self._provider = provider
 
-            def chat(self, prompt: str, model: Optional[str] = None, **kwargs) -> str:
+            def chat(self, prompt: str, model: str | None = None, **kwargs) -> str:
                 return super().chat(prompt, model=model, provider=self._provider, **kwargs)
 
-            def chat_history(self, messages: List, model: Optional[str] = None, **kwargs) -> str:
+            def chat_history(self, messages: list, model: str | None = None, **kwargs) -> str:
                 return super().chat_history(messages, model=model, provider=self._provider, **kwargs)
 
-            def chat_with_details(self, prompt: str, model: Optional[str] = None, **kwargs) -> Dict:
+            def chat_with_details(self, prompt: str, model: str | None = None, **kwargs) -> dict:
                 return super().chat_with_details(prompt, model=model, provider=self._provider, **kwargs)
 
-            def chat_history_with_details(self, messages: List, model: Optional[str] = None, **kwargs) -> Dict:
+            def chat_history_with_details(self, messages: list, model: str | None = None, **kwargs) -> dict:
                 return super().chat_history_with_details(messages, model=model, provider=self._provider, **kwargs)
 
         return ProviderBoundClient(self.router, provider_name)
@@ -227,16 +227,16 @@ class LLMClient:
                 super().__init__(router)
                 self._strategy = strategy
 
-            def chat(self, prompt: str, model: Optional[str] = None, **kwargs) -> str:
+            def chat(self, prompt: str, model: str | None = None, **kwargs) -> str:
                 return super().chat(prompt, model=model, strategy=self._strategy, **kwargs)
 
-            def chat_history(self, messages: List, model: Optional[str] = None, **kwargs) -> str:
+            def chat_history(self, messages: list, model: str | None = None, **kwargs) -> str:
                 return super().chat_history(messages, model=model, strategy=self._strategy, **kwargs)
 
-            def chat_with_details(self, prompt: str, model: Optional[str] = None, **kwargs) -> Dict:
+            def chat_with_details(self, prompt: str, model: str | None = None, **kwargs) -> dict:
                 return super().chat_with_details(prompt, model=model, strategy=self._strategy, **kwargs)
 
-            def chat_history_with_details(self, messages: List, model: Optional[str] = None, **kwargs) -> Dict:
+            def chat_history_with_details(self, messages: list, model: str | None = None, **kwargs) -> dict:
                 return super().chat_history_with_details(messages, model=model, strategy=self._strategy, **kwargs)
 
         return StrategyBoundClient(self.router, strategy)

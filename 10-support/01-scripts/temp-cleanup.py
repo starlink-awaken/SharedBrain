@@ -8,12 +8,12 @@ Usage:
   python temp_cleanup.py --fix        # Fix broken links + archive orphans
 """
 
+import json
 import os
 import re
-import sys
-import json
 import shutil
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import unquote
@@ -108,7 +108,7 @@ def scan_broken_links(all_files: set) -> list:
 
     for filepath in sorted(all_files):
         try:
-            with open(filepath, "r", encoding="utf-8", errors="replace") as f:
+            with open(filepath, encoding="utf-8", errors="replace") as f:
                 content = f.read()
         except Exception as e:
             print(f"  WARN: Cannot read {filepath}: {e}")
@@ -159,22 +159,11 @@ def find_orphan_files(all_files: set) -> set:
         "INDEX.md",
     }
     # Prefixes for structural layers — files here are never orphans
-    never_orphan_prefixes = [
-        "00-origin/",
-        "01-philosophy/",
-        "02-heaven/",
-        "03-vision/",
-        "04-governance/",
-        "05-actors/",
-        "06-context/30-areas/rfc/active/",
-        "08-infrastructure/01-hive/",
-    ]
     # Filename patterns that are never orphans regardless of location
-    never_orphan_names = {"AGENTS.md", "INDEX.md", "README.md", "profile.md"}
 
     for filepath in all_files:
         try:
-            with open(filepath, "r", encoding="utf-8", errors="replace") as f:
+            with open(filepath, encoding="utf-8", errors="replace") as f:
                 content = f.read()
         except Exception:
             continue
@@ -225,7 +214,7 @@ def find_orphan_files(all_files: set) -> set:
 
 def try_fix_link(broken_link: dict, all_files: set) -> str | None:
     """Try to find the correct target for a broken link."""
-    href = broken_link["href"]
+    broken_link["href"]
     resolved = broken_link["resolved"]
     target_name = os.path.basename(resolved)
 
@@ -289,7 +278,7 @@ def apply_fix_link(broken_link: dict, fix_path: str):
     print(f"    {old_href} -> {new_href}")
 
     try:
-        with open(source, "r", encoding="utf-8") as f:
+        with open(source, encoding="utf-8") as f:
             content = f.read()
 
         escaped_href = re.escape(old_href)
@@ -432,12 +421,12 @@ def generate_manifest(
         "",
         f"**Date**: {today}",
         f"**Mode**: {'DRY RUN' if dry_run else 'FIX (applied)'}",
-        f"**Executor**: temp_cleanup.py",
+        "**Executor**: temp_cleanup.py",
         "",
         "## 1. Summary",
         "",
-        f"| Metric | Count |",
-        f"|:---|---:|",
+        "| Metric | Count |",
+        "|:---|---:|",
         f"| Total files scanned | {total_files} |",
         f"| Broken links found | {len(broken_links)} |",
         f"| Links fixed | {fixed_count} |",
@@ -555,7 +544,7 @@ def main():
         archived = sum(1 for a in archive_actions if a["status"] == "archived")
         print(f"  Archived {archived}/{len(orphan_files)} files")
     else:
-        print(f"\n[DRY RUN] No changes applied. Use --fix to apply.")
+        print("\n[DRY RUN] No changes applied. Use --fix to apply.")
 
     # Write JSON scan data
     output_file = os.path.join(ROOT, ".sisyphus", "cleanup_scan.json")

@@ -1,6 +1,6 @@
+import glob
 import os
 import shutil
-import glob
 
 moves = [
     # 00-origin
@@ -58,13 +58,13 @@ for filepath in md_files:
     if "node_modules" in filepath or ".venv" in filepath or ".git" in filepath:
         continue
     try:
-        with open(filepath, 'r', encoding='utf-8') as f:
+        with open(filepath, encoding='utf-8') as f:
             content = f.read()
-        
+
         original_content = content
         for old_path, new_path in moves:
             content = content.replace(old_path, new_path)
-            
+
         if content != original_content:
             with open(filepath, 'w', encoding='utf-8') as f:
                 f.write(content)
@@ -78,7 +78,7 @@ for old_path, new_path in moves:
     if not os.path.exists(old_path):
         print(f"Skip: {old_path} does not exist")
         continue
-        
+
     if os.path.exists(new_path):
         print(f"Merge: {old_path} -> {new_path}")
         # Move contents of old_path to new_path

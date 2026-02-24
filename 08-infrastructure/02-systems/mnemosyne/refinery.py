@@ -4,11 +4,10 @@ Location: 08-infrastructure/02-systems/mnemosyne/refinery.py
 Description: Distills raw feedback into structured knowledge shards.
 """
 
+import datetime
 import os
 import shutil
-import datetime
 from pathlib import Path
-from typing import List, Dict
 
 try:
     from shards import ShardManager
@@ -53,7 +52,7 @@ class Refinery:
     def _process_file(self, filepath: Path):
         """Distill a single file and store in shards."""
         try:
-            with open(filepath, "r") as f:
+            with open(filepath) as f:
                 content = f.read()
 
             # 1. Analyze Content (Simulated Intelligence)

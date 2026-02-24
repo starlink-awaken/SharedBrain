@@ -8,13 +8,11 @@ Description: Creates immutable snapshots of the digital organism's soul.
 @binding-confidence: 1.0
 """
 
-import os
-import shutil
-import sqlite3
 import datetime
 import json
+import shutil
 from pathlib import Path
-from typing import Dict, List, Any
+
 
 class MemoryFreezer:
     def __init__(self, root_dir: Path):
@@ -61,6 +59,6 @@ if __name__ == "__main__":
         if parent.name == "SharedBrain":
             root = parent; break
     else: root = Path.cwd()
-    
+
     freezer = MemoryFreezer(root)
     freezer.freeze_soul()

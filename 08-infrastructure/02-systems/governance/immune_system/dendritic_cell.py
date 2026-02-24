@@ -1,6 +1,6 @@
 import time
-from typing import Dict, Any, List
-from datetime import datetime
+from typing import Any
+
 from event_log import EventLogManager
 
 
@@ -14,7 +14,7 @@ class DendriticCell:
         self.event_log = EventLogManager()
         self.thresholds = {"disk_pressure": 0.9, "event_backlog": 0.5, "governance_violation": 1.0}
 
-    def process_health_report(self, report: Dict[str, Any]):
+    def process_health_report(self, report: dict[str, Any]):
         """Analyzes health metrics and generates danger signals."""
         metrics = report.get("metrics", {})
         danger_signals = []
@@ -44,7 +44,7 @@ class DendriticCell:
         for signal in danger_signals:
             self._emit_signal(signal)
 
-    def _emit_signal(self, signal: Dict[str, Any]):
+    def _emit_signal(self, signal: dict[str, Any]):
         """Injects danger signal into Event Log with high priority."""
         self.event_log.append_event(
             event_type="danger_signal",

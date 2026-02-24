@@ -1,8 +1,8 @@
-import sqlite3
-import os
 import json
+import os
+import sqlite3
 import time
-from typing import Dict, Any
+from typing import Any
 
 
 class MemoryFreezer:
@@ -45,7 +45,7 @@ class MemoryFreezer:
             print(f"❄️ [Freezer] Froze {len(rows)} events to {archive_id}")
             return len(rows)
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """Returns storage metrics."""
         with sqlite3.connect(self.db_path) as conn:
             count = conn.execute("SELECT count(*) FROM events").fetchone()[0]

@@ -9,8 +9,7 @@ Description: Evaluates proposed actions against SOUL.md principles.
 """
 
 from pathlib import Path
-from typing import Dict, Any, List
-
+from typing import Any
 
 try:
     from infrastructure.core.Cost.energy_ledger import EnergyLedger
@@ -24,7 +23,7 @@ class EthicEngine:
         self.constitution_path = self.root_dir / "SOUL.md"
         self.ledger = EnergyLedger() if EnergyLedger else None
 
-    def audit_action(self, action_type: str, metadata: Dict[str, Any]) -> Dict[str, Any]:
+    def audit_action(self, action_type: str, metadata: dict[str, Any]) -> dict[str, Any]:
         """
         Evaluates an action against the Prime's Directive.
         Criteria: Entropy Reduction, Resource Respect, Prime Supremacy.

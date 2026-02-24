@@ -1,10 +1,10 @@
-import os
-import yaml
 import json
+import os
 import re
-from pathlib import Path
 from datetime import datetime
-from typing import Dict, List, Any
+from pathlib import Path
+
+import yaml
 
 
 class SSOTGenerator:
@@ -58,7 +58,7 @@ class SSOTGenerator:
         # Normalize layer string (ensure L prefix)
         if layer and not str(layer).startswith("L"):
             layer = f"L{layer}"
-            
+
         return f"""---
 Type: {type_str}
 Status: {status}
@@ -79,7 +79,7 @@ Constraint: REQUIRED
         if not mkdocs_path.exists():
             return
 
-        with open(mkdocs_path, "r") as f:
+        with open(mkdocs_path) as f:
             lines = f.readlines()
 
         new_lines = []
@@ -130,10 +130,10 @@ Constraint: REQUIRED
 
         # Only include top-level pillars (direct children of root)
         top_level_pillars = [
-            d for d in system_data 
+            d for d in system_data
             if Path(d["rel_path"]).parent == Path(".") and d["pillar"] >= 0
         ]
-        
+
         sorted_data = sorted(top_level_pillars, key=lambda x: x["pillar"])
         for node in sorted_data:
             link = f"[{node['name']}](./{node['rel_path']}/INDEX.md)"
@@ -153,7 +153,7 @@ Constraint: REQUIRED
         if not lm_file.exists():
             return None
 
-        with open(lm_file, "r") as f:
+        with open(lm_file) as f:
             config = yaml.safe_load(f)
 
         if not config or "semantic_index" not in config:
@@ -184,7 +184,7 @@ Constraint: REQUIRED
             "status": config.get("semantic_index", {}).get("status", "ACTIVE"),
         }
 
-    def _generate_index(self, dir_path: Path, config: Dict):
+    def _generate_index(self, dir_path: Path, config: dict):
         idx_path = dir_path / "INDEX.md"
         si = config.get("semantic_index", {})
 
@@ -231,7 +231,7 @@ Constraint: REQUIRED
         with open(idx_path, "w") as f:
             f.write(content)
 
-    def _generate_agents(self, dir_path: Path, config: Dict):
+    def _generate_agents(self, dir_path: Path, config: dict):
         ag_path = dir_path / "AGENTS.md"
         si = config.get("semantic_index", {})
 
@@ -260,14 +260,14 @@ Constraint: REQUIRED
         if not self.matrix_path.exists():
             return
 
-        with open(self.matrix_path, "r") as f:
+        with open(self.matrix_path) as f:
             matrix = json.load(f)
 
         existing_ids = {n["id"] for n in matrix["nodes"]}
         for node_data in system_data:
             # Create a clean version for matrix without internal rel_path
             matrix_node = node_data.copy()
-            rel_path = matrix_node.pop("rel_path", None)
+            matrix_node.pop("rel_path", None)
 
             if matrix_node["id"] in existing_ids:
                 for n in matrix["nodes"]:

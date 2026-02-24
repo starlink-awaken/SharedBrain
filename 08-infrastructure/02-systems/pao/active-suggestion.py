@@ -1,14 +1,14 @@
-import time
+import importlib
+import json
 import os
 import re
-import json
 import sqlite3
-import importlib
-from pathlib import Path
-from typing import List, Dict, Any
 
 # Add system paths
 import sys
+import time
+from pathlib import Path
+from typing import Any
 
 sys.path.append(str(Path("08-infrastructure/02-systems/governance").resolve()))
 
@@ -75,7 +75,7 @@ class ActiveSuggestionSystem:
         if not os.path.exists(self.bulletin_path):
             return 0.0
 
-        with open(self.bulletin_path, "r", encoding="utf-8") as f:
+        with open(self.bulletin_path, encoding="utf-8") as f:
             lines = f.readlines()
 
         for line in reversed(lines):
@@ -86,12 +86,12 @@ class ActiveSuggestionSystem:
 
         return 0.0
 
-    def _load_matrix(self) -> Dict[str, Any]:
+    def _load_matrix(self) -> dict[str, Any]:
         try:
             if not os.path.exists(self.matrix_path):
                 return {"nodes": [], "relations": []}
 
-            with open(self.matrix_path, "r", encoding="utf-8") as f:
+            with open(self.matrix_path, encoding="utf-8") as f:
                 matrix = json.load(f)
             if isinstance(matrix, dict):
                 return matrix
@@ -100,7 +100,7 @@ class ActiveSuggestionSystem:
             print(f"[ActiveSuggestionSystem] Failed to read Matrix: {e}")
             return {"nodes": [], "relations": []}
 
-    def _node_maturity(self, node: Dict[str, Any], relations: List[Dict[str, Any]]) -> int:
+    def _node_maturity(self, node: dict[str, Any], relations: list[dict[str, Any]]) -> int:
         raw = node.get("maturity")
         if isinstance(raw, (int, float)):
             return int(max(0, min(100, raw)))
@@ -146,12 +146,12 @@ class ActiveSuggestionSystem:
         return min(1.0, size_ratio * 0.55 + pending_ratio * 0.45)
 
     def _low_maturity_nodes(
-        self, matrix: Dict[str, Any], threshold: int = 75
-    ) -> List[Dict[str, Any]]:
+        self, matrix: dict[str, Any], threshold: int = 75
+    ) -> list[dict[str, Any]]:
         nodes = matrix.get("nodes", []) if isinstance(matrix, dict) else []
         relations = matrix.get("relations", []) if isinstance(matrix, dict) else []
 
-        result: List[Dict[str, Any]] = []
+        result: list[dict[str, Any]] = []
         for node in nodes:
             maturity = self._node_maturity(node, relations)
             if maturity < threshold:
@@ -173,7 +173,7 @@ class ActiveSuggestionSystem:
         result.sort(key=lambda item: (item["maturity"], item["degree"]))
         return result
 
-    def _suggestion_for_node(self, node: Dict[str, Any]) -> str:
+    def _suggestion_for_node(self, node: dict[str, Any]) -> str:
         node_id = node.get("id", "unknown")
         node_name = node.get("name", node_id)
         maturity = node.get("maturity", 0)
@@ -192,11 +192,11 @@ class ActiveSuggestionSystem:
             f"连接度 {degree}，建议：{action}"
         )
 
-    def _generate_suggestions(self) -> List[str]:
+    def _generate_suggestions(self) -> list[str]:
         matrix = self._load_matrix()
         low_nodes = self._low_maturity_nodes(matrix, threshold=75)
 
-        suggestions: List[str] = []
+        suggestions: list[str] = []
         context_load = self._estimate_context_load()
         if self.health_mgr:
             level = self.health_mgr.get_degradation_level(context_load)

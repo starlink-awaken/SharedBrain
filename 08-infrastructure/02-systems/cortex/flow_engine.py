@@ -1,17 +1,17 @@
 import os
-import yaml
-import sys
 from pathlib import Path
-from typing import Dict, List, Any, Optional
+from typing import Any
+
+import yaml
 
 
 class FlowEngine:
     def __init__(self, root_dir: str):
         self.root_dir = Path(root_dir)
         self.sops_dir = self.root_dir / "04-governance/04-sops"
-        self.playbooks: Dict[str, Dict] = {}
-        self.active_flow: Optional[Dict] = None
-        self.tools: Dict[str, Any] = {}
+        self.playbooks: dict[str, dict] = {}
+        self.active_flow: dict | None = None
+        self.tools: dict[str, Any] = {}
 
     def register_tool(self, name: str, tool_instance: Any):
         self.tools[name] = tool_instance
@@ -20,12 +20,12 @@ class FlowEngine:
     def load_playbooks(self):
         print(f"[FlowEngine] Loading Playbooks from {self.sops_dir}...")
         if not self.sops_dir.exists():
-            print(f"[FlowEngine] Warning: SOPs directory not found.")
+            print("[FlowEngine] Warning: SOPs directory not found.")
             return
 
         for file in self.sops_dir.glob("*.yaml"):
             try:
-                with open(file, "r") as f:
+                with open(file) as f:
                     playbook = yaml.safe_load(f)
                     if playbook and "name" in playbook:
                         self.playbooks[playbook["name"]] = playbook
@@ -49,7 +49,7 @@ class FlowEngine:
         self.active_flow = None
         print(f"[FlowEngine] Playbook '{name}' complete.")
 
-    def _execute_step(self, step: Dict):
+    def _execute_step(self, step: dict):
         step_id = step.get("id", step.get("name", "unknown"))
         prompt = step.get("prompt", step.get("description", ""))
         action = step.get("action", {})
@@ -75,7 +75,7 @@ class FlowEngine:
             else:
                 print(f"    - Error: Tool '{tool_name}' not registered.")
         else:
-            print(f"    - No tool action defined. Mock execution.")
+            print("    - No tool action defined. Mock execution.")
 
 
 if __name__ == "__main__":

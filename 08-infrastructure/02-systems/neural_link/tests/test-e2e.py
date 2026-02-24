@@ -4,13 +4,13 @@ End-to-end test for Neural Link Prototype
 Tests injecting context and predicting intent.
 """
 
-import sys
 import json
+import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from injector import ContextInjector, InjectedContext
+from injector import ContextInjector
 from predictor import IntentPredictor
 
 

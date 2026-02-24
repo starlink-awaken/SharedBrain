@@ -17,15 +17,15 @@ Authority: P1-4 RFC Execution Rate Optimization
 Version: 1.0.0
 """
 
-import os
-import sys
-import re
-import yaml
-import json
 import argparse
+import os
+import re
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Any
+
+import yaml
 
 # Import Allocator
 try:
@@ -50,17 +50,17 @@ allocator = WorkerAllocator(HIVE_DIR) if WorkerAllocator else None
 EXECUTABLE_STATUSES = {"APPROVED", "PENDING_APPROVAL", "ENACTED"}
 
 
-def load_yaml(path: str) -> Dict[str, Any]:
+def load_yaml(path: str) -> dict[str, Any]:
     """Load YAML file."""
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             return yaml.safe_load(f) or {}
     except Exception as e:
         print(f"Error loading YAML {path}: {e}")
         return {}
 
 
-def parse_frontmatter(content: str) -> Optional[Dict[str, Any]]:
+def parse_frontmatter(content: str) -> dict[str, Any] | None:
     """Parse YAML frontmatter from RFC content."""
     match = re.match(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL)
     if not match:
@@ -71,7 +71,7 @@ def parse_frontmatter(content: str) -> Optional[Dict[str, Any]]:
         return None
 
 
-def find_rfc_files(status_filter: set = None) -> List[Tuple[Path, Dict[str, Any]]]:
+def find_rfc_files(status_filter: set = None) -> list[tuple[Path, dict[str, Any]]]:
     """
     Find RFC files, optionally filtered by status    Returns list of.
  (file_path, frontmatter) tuples.
@@ -110,7 +110,7 @@ def find_rfc_files(status_filter: set = None) -> List[Tuple[Path, Dict[str, Any]
     return rfc_files
 
 
-def calculate_execution_rate() -> Dict[str, Any]:
+def calculate_execution_rate() -> dict[str, Any]:
     """
     Calculate current RFC execution rate metrics.
     Returns dict with counts and rate percentage.
@@ -140,7 +140,7 @@ def calculate_execution_rate() -> Dict[str, Any]:
     }
 
 
-def generate_execution_task(rfc_path: Path, frontmatter: Dict[str, Any]) -> str:
+def generate_execution_task(rfc_path: Path, frontmatter: dict[str, Any]) -> str:
     """Generate implementation task content for an APPROVED RFC."""
     title = frontmatter.get("Title", rfc_path.name)
     owner = frontmatter.get("Owner", "@-keeper")
@@ -210,7 +210,7 @@ def update_rfc_status(rfc_path: Path, new_status: str = "IMPLEMENTED"):
         return False
 
 
-def scan_and_execute(dry_run: bool = False) -> Dict[str, Any]:
+def scan_and_execute(dry_run: bool = False) -> dict[str, Any]:
     """
     Scan for APPROVED RFCs and generate execution tasks.
     Returns execution summary.
@@ -297,7 +297,7 @@ def main():
     # Scan and execute
     if args.scan or args.execute:
         result = scan_and_execute(dry_run=args.dry_run)
-        print(f"\n--- Summary ---")
+        print("\n--- Summary ---")
         print(f"RFCs found: {result['rfcs_found']}")
         print(f"Tasks created: {result['tasks_created']}")
         print(f"Execution rate: {result['metrics']['execution_rate']}%")

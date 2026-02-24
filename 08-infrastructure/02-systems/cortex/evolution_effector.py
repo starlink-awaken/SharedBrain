@@ -8,12 +8,10 @@ Description: The terminal effector that rewrites system source code based on con
 @binding-confidence: 1.0
 """
 
-import os
-import re
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Dict, Any, List
+
 
 class EvolutionEffector:
     def __init__(self, root_dir: Path):
@@ -27,7 +25,7 @@ class EvolutionEffector:
             return False
 
         print(f"[Effector] MUTATING: {target_file}")
-        
+
         # 1. Backup
         backup_path = full_path.with_suffix(".py.bak")
         shutil.copy2(full_path, backup_path)
@@ -36,18 +34,18 @@ class EvolutionEffector:
             content = full_path.read_text(encoding='utf-8')
             # 2. Mutate
             new_content = patch_logic(content)
-            
+
             if new_content == content:
                 print("  [Abort] No change detected.")
                 return False
-                
+
             full_path.write_text(new_content, encoding='utf-8')
-            
+
             # 3. Validate (Syntax Check)
             result = subprocess.run([sys.executable, "-m", "py_compile", str(full_path)], capture_output=True)
             if result.returncode != 0:
                 raise Exception(f"Syntax Error after mutation: {result.stderr.decode()}")
-            
+
             print(f"  [Success] {target_file} mutated and verified.")
             return True
         except Exception as e:
@@ -61,9 +59,9 @@ if __name__ == "__main__":
     current_path = Path(__file__).resolve()
     root = current_path.parents[3]
     effector = EvolutionEffector(root)
-    
+
     # Test mutation: Standardize logging prefix in Matrix
     def fix_logger(content):
         return content.replace('[Matrix] Module Import Error', '[Matrix-Core] Import Error')
-        
+
     effector.apply_mutation("08-infrastructure/02-systems/matrix/matrix.py", fix_logger)

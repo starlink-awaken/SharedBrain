@@ -1,11 +1,10 @@
+import json
 import os
 import random
-import time
-import json
 import re
-from typing import List, Dict, Any
-from pathlib import Path
+import time
 from collections import defaultdict
+from typing import Any
 
 
 class WorkerAllocator:
@@ -29,7 +28,7 @@ class WorkerAllocator:
         # Heartbeat timeout: 10 minutes
         self.heartbeat_timeout = 600
 
-    def get_worker_load(self) -> Dict[str, int]:
+    def get_worker_load(self) -> dict[str, int]:
         """
         Analyze GLOBAL_TODO.md to count active tasks per worker.
         """
@@ -38,7 +37,7 @@ class WorkerAllocator:
             return load
 
         try:
-            with open(self.todo_path, "r", encoding="utf-8") as f:
+            with open(self.todo_path, encoding="utf-8") as f:
                 content = f.read()
                 # Find unfinished tasks: - [ ] ... @Worker-Name
                 # Or just search for @worker-name in [ ] lines
@@ -54,7 +53,7 @@ class WorkerAllocator:
             pass
         return load
 
-    def get_available_workers(self) -> List[Dict[str, Any]]:
+    def get_available_workers(self) -> list[dict[str, Any]]:
         """
         List healthy workers from the Hive Inbox with their CCI scores and current load.
         """
@@ -65,13 +64,12 @@ class WorkerAllocator:
         cci_data = {}
         if os.path.exists(self.okr_path):
             try:
-                with open(self.okr_path, "r") as f:
+                with open(self.okr_path) as f:
                     cci_data = json.load(f).get("roles", {})
             except Exception:
                 pass
 
         # 2. Load current workload
-        from collections import defaultdict
         workloads = self.get_worker_load()
 
         workers = []
@@ -97,12 +95,12 @@ class WorkerAllocator:
 
         return workers if workers else [{"id": "keeper", "cci": 0.5, "load": 0}]
 
-    def allocate(self, task_type: str, context: Dict[str, Any] = None) -> str:
+    def allocate(self, task_type: str, context: dict[str, Any] = None) -> str:
         """
         Allocate a worker for a task using CCI-weighted and Load-balanced bidding.
         """
         workers = self.get_available_workers()
-        
+
         # Domain mapping
         specialists = {
             "rfc": ["claude", "open-code", "trae", "gemini-cli"],
@@ -130,7 +128,7 @@ class WorkerAllocator:
                 # Load 2 -> Score = CCI / 2.0
                 adjusted_score = float(w["cci"]) / (1.0 + int(w["load"]) * 0.5)
                 weights.append(adjusted_score)
-            
+
             total_weight = sum(weights)
             if total_weight > 0:
                 r = random.uniform(0, total_weight)
@@ -139,7 +137,7 @@ class WorkerAllocator:
                     if upto + weights[i] >= r:
                         return f"@Worker-{w['id'].capitalize()}"
                     upto += weights[i]
-            
+
             return f"@Worker-{pool[0]['id'].capitalize()}"
 
         return "@Worker-Keeper"

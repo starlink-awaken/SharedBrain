@@ -24,16 +24,13 @@ Usage:
     >>> access_logger.info("User login", extra={"user_id": "user123", "ip": "192.168.1.1"})
 """
 
+import json
 import logging
 import logging.handlers
-import json
 import sys
-import os
-from pathlib import Path
 from datetime import datetime, timezone
-from typing import Optional, Dict, Any
 from enum import Enum
-import traceback
+from pathlib import Path
 
 
 # Log levels enum for type safety
@@ -114,7 +111,7 @@ class JSONFormatter(logging.Formatter):
                 "name", "msg", "args", "created", "filename", "funcName", "levelname",
                 "levelno", "lineno", "module", "msecs", "message", "pathname", "process",
                 "processName", "relativeCreated", "thread", "threadName", "exc_info",
-                "exc_text", "stack_info", "msg", "args"
+                "exc_text", "stack_info"
             }
             extra_fields = {
                 k: v for k, v in record.__dict__.items()
@@ -161,7 +158,7 @@ class StructuredTextFormatter(logging.Formatter):
                 "name", "msg", "args", "created", "filename", "funcName", "levelname",
                 "levelno", "lineno", "module", "msecs", "message", "pathname", "process",
                 "processName", "relativeCreated", "thread", "threadName", "exc_info",
-                "exc_text", "stack_info", "msg", "args"
+                "exc_text", "stack_info"
             }
             extra_fields = {
                 k: v for k, v in record.__dict__.items()
