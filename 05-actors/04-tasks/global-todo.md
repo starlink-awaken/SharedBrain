@@ -120,7 +120,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--role-governance-system--20260217.md](../../06-context/30-areas/rfc/active/rfc--role-governance-system--20260217.md) |
+| **RFC** | [rfc--role-governance-system--20260217.md](../../06-context/30-areas/rfc/sealed/rfc--role-governance-system--20260217.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Claude |
 | **Created** | 2026-02-17 |

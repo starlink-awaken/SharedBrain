@@ -4353,7 +4353,7 @@ SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的�
 
 - **核心阶段**: **Epoch Alpha** (自持续数字生命体)
 - **最新进展**: 架构奇点已闭合，In-situ Governor 与 Neural Pulsar 全面激活。
-- **详细状态**: 参见 [`06-context/90-archives/releases/epoch-alpha-whitepaper.md`](../07-releases/epoch-alpha-whitepaper.md)
+- **详细状态**: 参见 [epoch-alpha-whitepaper.md](../90-archives/releases/epoch-alpha-whitepaper.md)
 
 ---
 
@@ -4428,13 +4428,13 @@ export SHAREDBRAIN_LOGGING_LEVEL=DEBUG
 
 ## 🚀 开源文档体系 (Open Source Doc System)
 
-> Meta-Reference: [RFC-20260217-006](../01-rfc/active/rfc--open-source-documentation-system--20260217.md)
+> Meta-Reference: [RFC-20260217-006](../30-areas/rfc/sealed/rfc--open-source-documentation-system--20260217.md)
 
 SharedBrain 现已支持标准开源风格文档：
 
 - **README**: 本文件，系统门户。
 - **CONTRIBUTING**: [协作指南](../../CONTRIBUTING.md)，定义 RFC 和提交规范。
-- **LICENSE**: [MIT 协议](./LICENSE)，定义权利边界。
+- **LICENSE**: [MIT 协议](../../LICENSE)，定义权利边界。
 - **Wiki**: [全景百科](../../WIKI.md)，项目全景地图与核心索引。
 - **Wiki (MkDocs)**: 运行 `mkdocs serve` 预览本地可视化文档。
 
