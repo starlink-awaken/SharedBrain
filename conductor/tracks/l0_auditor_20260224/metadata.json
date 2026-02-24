@@ -1,0 +1,8 @@
+{
+  "track_id": "l0_auditor_20260224",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-02-24T19:00:00Z",
+  "updated_at": "2026-02-24T19:00:00Z",
+  "description": "实现 L0 独立审计员 (Independent Auditor - RFC-009)"
+}
