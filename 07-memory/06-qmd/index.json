@@ -114,6 +114,33 @@
       ],
       "links": [],
       "utility_score": 0.94
+    },
+    "gene-intrinsic-self-critique": {
+      "path": "07-memory/06-qmd/thematic/gene-intrinsic-self-critique.qmd",
+      "type": "thematic",
+      "title": "Gene: Intrinsic Self-Critique",
+      "tags": [
+        "gene",
+        "planning",
+        "self-critique",
+        "deepmind",
+        "harvest"
+      ],
+      "links": [],
+      "utility_score": 0.97
+    },
+    "gene-step-state-tracking": {
+      "path": "07-memory/06-qmd/thematic/gene-step-state-tracking.qmd",
+      "type": "thematic",
+      "title": "Gene: Step-by-Step State Tracking",
+      "tags": [
+        "gene",
+        "verification",
+        "ils",
+        "harvest"
+      ],
+      "links": [],
+      "utility_score": 0.95
     }
   },
   "tags": {
@@ -131,7 +158,9 @@
       "gene-agent-centric-tools",
       "gene-audit-hardening",
       "gene-evaluator-led-evolution",
-      "gene-immutable-workflows"
+      "gene-immutable-workflows",
+      "gene-intrinsic-self-critique",
+      "gene-step-state-tracking"
     ],
     "evolution": [
       "gene-0001",
@@ -163,7 +192,9 @@
       "gene-synapse-memory",
       "gene-agent-centric-tools",
       "gene-evaluator-led-evolution",
-      "gene-immutable-workflows"
+      "gene-immutable-workflows",
+      "gene-intrinsic-self-critique",
+      "gene-step-state-tracking"
     ],
     "tooling": [
       "gene-agent-centric-tools"
@@ -188,6 +219,21 @@
     ],
     "metaflow": [
       "gene-immutable-workflows"
+    ],
+    "planning": [
+      "gene-intrinsic-self-critique"
+    ],
+    "self-critique": [
+      "gene-intrinsic-self-critique"
+    ],
+    "deepmind": [
+      "gene-intrinsic-self-critique"
+    ],
+    "verification": [
+      "gene-step-state-tracking"
+    ],
+    "ils": [
+      "gene-step-state-tracking"
     ]
   },
   "links": {}

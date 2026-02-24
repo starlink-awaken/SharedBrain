@@ -44,13 +44,17 @@ System-wide critical task tracking.
 
 ## 🏗️ Phase 3: The Hive Sovereignty (V5.3)
 
-- [ ] **Track 5 (Infrastructure)**: Implement **TraceID Event Bus** for cross-realm asynchronous message tracking & auditing.
-- [ ] **Track 6 (Semantic)**: Integrate **Local Embedding Models** (BGE-M3/Qwen) into Synapse for 100% offline semantic sovereignty.
-- [ ] **Track 7 (Sovereignty)**: Develop **ZK-PoA (Zero-Knowledge Proof of Alignment)** for trustless cross-hive handshake.
-- [ ] **Track 8 (Dynamics)**: Realize **CRG Resonance Budget** (Token Bucket) and **Staking/Slashing** EU economy.
-- [ ] **Track 9 (Aesthetics)**: Implement **Prompt Residual Extraction** (LoRA style) and **Gravitational Coherence Visuals**.
+- [x] **Track 5 (Infrastructure)**: Implement **TraceID Event Bus** for cross-realm asynchronous message tracking & auditing. (RFC-001 MVP Implemented)
+- [/] **Track 6 (Semantic)**: Integrate **Local Embedding Models** (BGE-M3/Qwen) into Synapse for 100% offline semantic sovereignty. (Ollama integrated, waiting for Synapse refactor)
+- [/] **Track 7 (Sovereignty)**: Develop **ZK-PoA (Zero-Knowledge Proof of Alignment)** for trustless cross-hive handshake. (RFC-003 Mock Implemented)
+- [/] **Track 8 (Dynamics)**: Realize **CRG Resonance Budget** (Token Bucket) and **Staking/Slashing** EU economy. (RFC-004/005 Specs & Scenario Logic defined)
+- [/] **Track 9 (Aesthetics)**: Implement **Prompt Residual Extraction** (LoRA style) and **Gravitational Coherence Visuals**. (RFC-007/008 API & Mock defined)
 
-## 📉 P3: Low Priority (Backlog)
+## 🏗️ Epoch Beta Phase 3: Hardening & Life-Cycle
+- [ ] **Unified Persistence**: Implement `HiveMemory` interface to bridge SQLite, Git, and Vector backends. (RFC-010)
+- [ ] **Production ZK-PoA**: Replace Mock with actual cryptographic library implementation.
+- [ ] **Visual Coherence UI**: Build React/Three.js frontend for the Gravitational Coherence Graph.
+- [ ] **L0 Audit Circuit**: Deploy independent auditor process monitoring the Event Bus. (RFC-009)
 
 - [ ] **EvoMap (GEP) Integration (Low Priority)**: Build `EvoMapConnector` for capability sharing/assimilation when external ecosystem matures.
 - [x] **CLI Polish**: Add color output to `./brain status`.

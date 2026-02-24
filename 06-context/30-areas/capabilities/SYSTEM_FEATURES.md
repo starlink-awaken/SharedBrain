@@ -65,8 +65,17 @@ Layer: L3
 
 ---
 
-## 🔄 维护协议 (Maintenance Protocol)
+### 7. 🚀 LLM 路由与提供商 (LLM Router)
 
-1.  **物理与文档同步**: 任何对 `sharedbrain-interface.py` 的命令修改必须同步至此。
-2.  **双语对齐**: 新命令应尽可能提供直观的中文别名以提升交互体验。
-3.  **语义声明**: 新生成的非标准资产必须在 `qmd` 中声明 Intent 以免被 Guardian 清理。
+系统内置智能 LLM 路由，支持多模型自动切换。
+
+| 提供商 (Provider) | 状态 | 特点 | 主要模型 |
+| :--- | :--- | :--- | :--- |
+| **Local (LM Studio)** | 🟢 ACTIVE | **本地主权**，完全私有化。 | `zai-org/glm-4.6v-flash` |
+| **LongCat (龙猫)** | 🟢 ACTIVE | 美团开发，高性能通用。 | `LongCat-Flash-Chat` |
+| **OpenCode Zen** | 🟢 ACTIVE | **高阶编码网关**，支持大量顶级模型。 | `minimax-m2.5-free` |
+| **NVIDIA NIM** | 🟢 ACTIVE | **企业级推理加速**，支持 Llama 3.1 405B。 | `meta/llama-3.1-405b-instruct` |
+| **SiliconFlow** | 🟢 ACTIVE | **国产算力加速**，极致性价比。 | `deepseek-ai/DeepSeek-V3` |
+| **Groq** | 🟡 PENDING | 极速响应。 | `llama-3.3-70b-versatile` |
+| **Cerebras** | 🟡 PENDING | 支持超大型模型。 | `llama-3.1-405b` |
+| **Cloudflare** | 🟡 PENDING | 分布式边缘推理。 | `@cf/meta/llama-3-8b` |
