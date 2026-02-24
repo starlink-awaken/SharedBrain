@@ -8,10 +8,10 @@ Description: Maps digital signals to physical/hardware actions.
 @binding-confidence: 1.0
 """
 
-import os
 import json
 import time
 from pathlib import Path
+
 
 class ZeroClawDriver:
     def __init__(self, root_dir: Path):
@@ -27,17 +27,17 @@ class ZeroClawDriver:
     def trigger_physical_action(self, action_type: str, params: dict = None):
         """Simulates a physical hardware action."""
         print(f"[ZeroClaw] ⚡ PHYSICAL ACTION TRIGGERED: {action_type}")
-        
-        with open(self.state_file, 'r') as f:
+
+        with open(self.state_file) as f:
             state = json.load(f)
 
         if action_type == "LED_SIGNAL":
             state["led"] = params.get("state", "TOGGLE")
             state["last_pulse"] = time.time()
-        
+
         with open(self.state_file, 'w') as f:
             json.dump(state, f, indent=2)
-        
+
         print(f"[ZeroClaw] Physical Reality Updated: {state['led']}")
 
 if __name__ == "__main__":

@@ -9,7 +9,6 @@ from threading import Lock
 
 from phase3.bus.models import CHANNELS
 
-
 logger = logging.getLogger(__name__)
 
 

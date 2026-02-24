@@ -5,13 +5,11 @@ Location: 10-support/01-scripts/governance-sync.py
 Description: Synchronizes system constraints from the SSOT (02-heaven) and identifies active Worker PROFILE.
 """
 
-import os
-import re
-import yaml
-import json
 import argparse
+import re
 from pathlib import Path
-from typing import Dict, List, Any
+
+import yaml
 
 
 class GovernanceSync:

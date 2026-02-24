@@ -1,4 +1,4 @@
-with open('10-support/.layermap.yaml', 'r') as f:
+with open('10-support/.layermap.yaml') as f:
     content = f.read()
 
 content = content.replace('- "03-templates"', '- "02-tools"\n    - "03-bridge"\n    - "04-daemons"\n    - "05-capabilities"\n    - "06-iteration"\n    - "07-infrastructure"')

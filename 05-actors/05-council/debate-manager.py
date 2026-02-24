@@ -3,10 +3,8 @@ The Council — Multi-Agent Debate & Consensus System.
 Part of Epoch 3: Symbiosis.
 """
 
-from typing import List, Dict, Optional
-from dataclasses import dataclass
 import uuid
-import json
+from dataclasses import dataclass
 
 
 @dataclass
@@ -28,7 +26,7 @@ class DebateManager:
         self.personas = self._load_default_personas()
         self.active_debates = {}
 
-    def _load_default_personas(self) -> List[AgentPersona]:
+    def _load_default_personas(self) -> list[AgentPersona]:
         return [
             AgentPersona("Architect", "System Designer", "Structure, Scalability, Governance"),
             AgentPersona("Critic", "Red Team", "Security, Flaws, Edge Cases"),
@@ -77,7 +75,7 @@ class DebateManager:
 
         print("[Council] Round complete.")
 
-    def conclude_debate(self, debate_id: str) -> Dict:
+    def conclude_debate(self, debate_id: str) -> dict:
         debate = self.active_debates.get(debate_id)
         if not debate:
             return {}

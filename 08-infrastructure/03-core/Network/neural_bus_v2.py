@@ -1,8 +1,8 @@
 import json
-import time
 import os
+import time
 import uuid
-from typing import List, Dict, Any, Optional
+from typing import Any
 
 
 class NeuralBusV2:
@@ -14,12 +14,12 @@ class NeuralBusV2:
 
     def __init__(self, node_id: str = None):
         self.node_id = node_id or f"node_{uuid.uuid4().hex[:8]}"
-        self.peers: List[str] = []
+        self.peers: list[str] = []
         self.sync_dir = "07-memory/02-state/bus_sync"
         os.makedirs(self.sync_dir, exist_ok=True)
         print(f"📡 [NeuralBusV2] Node {self.node_id} online.")
 
-    def broadcast(self, event_type: str, payload: Dict[str, Any]):
+    def broadcast(self, event_type: str, payload: dict[str, Any]):
         """Broadcasts an event to all connected peers."""
         message = {
             "msg_id": str(uuid.uuid4()),
@@ -36,7 +36,7 @@ class NeuralBusV2:
 
         print(f"📣 [NeuralBusV2] Broadcasted {event_type} to peers.")
 
-    def listen(self) -> List[Dict[str, Any]]:
+    def listen(self) -> list[dict[str, Any]]:
         """Polls for messages from other peers."""
         messages = []
         if not os.path.exists(self.sync_dir):
@@ -46,7 +46,7 @@ class NeuralBusV2:
             if f.endswith(".broadcast"):
                 path = os.path.join(self.sync_dir, f)
                 try:
-                    with open(path, "r") as f_in:
+                    with open(path) as f_in:
                         msg = json.load(f_in)
                         if msg["source"] != self.node_id:
                             messages.append(msg)

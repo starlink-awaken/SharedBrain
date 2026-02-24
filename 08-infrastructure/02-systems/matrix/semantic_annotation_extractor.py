@@ -1,10 +1,9 @@
-import re
 import ast
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 import logging
+import re
+from pathlib import Path
 
-from semantic_mapping_models import SemanticBinding, BindingType, VerificationMethod
+from semantic_mapping_models import BindingType, SemanticBinding, VerificationMethod
 
 logger = logging.getLogger(__name__)
 
@@ -22,8 +21,8 @@ class SemanticAnnotationExtractor:
     def __init__(self):
         self.bindings_discovered = []
 
-    def extract_from_file(self, file_path: str) -> List[SemanticBinding]:
-        with open(file_path, "r") as f:
+    def extract_from_file(self, file_path: str) -> list[SemanticBinding]:
+        with open(file_path) as f:
             content = f.read()
 
         tree = ast.parse(content)
@@ -41,7 +40,7 @@ class SemanticAnnotationExtractor:
 
     def _parse_annotations(
         self, docstring: str, file_path: str, node: ast.AST
-    ) -> Optional[SemanticBinding]:
+    ) -> SemanticBinding | None:
         annotations = self._extract_annotations(docstring)
 
         if "semantic-binding-layer" not in annotations:
@@ -82,7 +81,7 @@ class SemanticAnnotationExtractor:
 
         return binding
 
-    def _extract_annotations(self, docstring: str) -> Dict[str, any]:
+    def _extract_annotations(self, docstring: str) -> dict[str, any]:
         annotations = {}
         matches = re.finditer(self.ANNOTATION_PATTERN, docstring, re.DOTALL)
 
@@ -100,7 +99,7 @@ class SemanticAnnotationExtractor:
 
         return annotations
 
-    def extract_from_directory(self, directory: str) -> List[SemanticBinding]:
+    def extract_from_directory(self, directory: str) -> list[SemanticBinding]:
         path = Path(directory)
         bindings = []
 
@@ -116,10 +115,10 @@ class SemanticAnnotationExtractor:
         return bindings
 
     def merge_with_yaml_bindings(
-        self, yaml_bindings: List[SemanticBinding], discovered_bindings: List[SemanticBinding]
-    ) -> List[SemanticBinding]:
+        self, yaml_bindings: list[SemanticBinding], discovered_bindings: list[SemanticBinding]
+    ) -> list[SemanticBinding]:
         yaml_ids = {(b.meta_pattern_id, b.impl_node_id) for b in yaml_bindings}
-        discovered_ids = {(b.meta_pattern_id, b.impl_node_id) for b in discovered_bindings}
+        {(b.meta_pattern_id, b.impl_node_id) for b in discovered_bindings}
 
         new_discovered = [
             b for b in discovered_bindings if (b.meta_pattern_id, b.impl_node_id) not in yaml_ids

@@ -8,11 +8,10 @@ Offline Mode Engine - 本地优先执行配置与离线队列管理。
 - Conflict Resolution: 数据一致性
 """
 import json
-import os
 from datetime import datetime
-from typing import Any, Dict, List, Optional
-from pathlib import Path
 from enum import Enum
+from pathlib import Path
+from typing import Any
 
 
 class SyncStatus(Enum):
@@ -26,17 +25,17 @@ class SyncStatus(Enum):
 
 class OfflineOperation:
     """离线操作"""
-    def __init__(self, op_id: str, operation: str, payload: Dict, priority: int = 0):
+    def __init__(self, op_id: str, operation: str, payload: dict, priority: int = 0):
         self.id = op_id
         self.operation = operation
         self.payload = payload
         self.priority = priority
         self.status = SyncStatus.PENDING
         self.created_at = datetime.now().isoformat()
-        self.synced_at: Optional[str] = None
+        self.synced_at: str | None = None
         self.retry_count = 0
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         return {
             "id": self.id,
             "operation": self.operation,
@@ -49,7 +48,7 @@ class OfflineOperation:
         }
 
     @staticmethod
-    def from_dict(data: Dict) -> 'OfflineOperation':
+    def from_dict(data: dict) -> 'OfflineOperation':
         op = OfflineOperation(data['id'], data['operation'], data['payload'], data.get('priority', 0))
         op.status = SyncStatus(data.get('status', 'pending'))
         op.synced_at = data.get('synced_at')
@@ -76,7 +75,7 @@ class LocalCache:
         with open(self.metadata_file, 'w') as f:
             json.dump(self.metadata, f, indent=2)
 
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: str) -> Any | None:
         """获取缓存"""
         entry = self.metadata["entries"].get(key)
         if not entry:
@@ -161,7 +160,7 @@ class OfflineQueue:
         with open(self.queue_file, 'w') as f:
             json.dump([op.to_dict() for op in self.operations], f, indent=2)
 
-    def enqueue(self, operation: str, payload: Dict, priority: int = 0) -> str:
+    def enqueue(self, operation: str, payload: dict, priority: int = 0) -> str:
         """入队"""
         op_id = f"op-{datetime.now().strftime('%Y%m%d%H%M%S')}-{len(self.operations)}"
         op = OfflineOperation(op_id, operation, payload, priority)
@@ -169,7 +168,7 @@ class OfflineQueue:
         self._save()
         return op_id
 
-    def dequeue(self) -> Optional[OfflineOperation]:
+    def dequeue(self) -> OfflineOperation | None:
         """出队（按优先级）"""
         if not self.operations:
             return None
@@ -178,7 +177,7 @@ class OfflineQueue:
         self.operations.sort(key=lambda x: (-x.priority, x.created_at))
         return self.operations.pop(0)
 
-    def get_pending(self) -> List[OfflineOperation]:
+    def get_pending(self) -> list[OfflineOperation]:
         """获取所有待同步操作"""
         return [op for op in self.operations if op.status == SyncStatus.PENDING]
 
@@ -199,7 +198,7 @@ class OfflineQueue:
                 op.retry_count += 1
         self._save()
 
-    def get_stats(self) -> Dict:
+    def get_stats(self) -> dict:
         """获取统计"""
         stats = {
             "total": len(self.operations),
@@ -222,11 +221,11 @@ class OfflineEngine:
         self.queue = OfflineQueue()
         self.cache = LocalCache()
 
-    def execute_offline(self, operation: str, payload: Dict) -> str:
+    def execute_offline(self, operation: str, payload: dict) -> str:
         """离线执行（加入队列）"""
         return self.queue.enqueue(operation, payload)
 
-    def sync(self) -> Dict:
+    def sync(self) -> dict:
         """同步（模拟）"""
         pending = self.queue.get_pending()
         synced = 0
@@ -242,7 +241,7 @@ class OfflineEngine:
 
         return {"synced": synced, "remaining": len(self.queue.get_pending())}
 
-    def get_cache(self, key: str) -> Optional[Any]:
+    def get_cache(self, key: str) -> Any | None:
         """获取缓存"""
         return self.cache.get(key)
 
@@ -254,7 +253,7 @@ class OfflineEngine:
         """清理过期缓存"""
         return self.cache.clear_expired()
 
-    def get_status(self) -> Dict:
+    def get_status(self) -> dict:
         """获取状态"""
         return {
             "queue": self.queue.get_stats(),
@@ -329,8 +328,8 @@ class ConnectivityMonitor:
 
     def check_connectivity(self) -> str:
         """检查连接状态"""
-        import time
         import socket
+        import time
 
         self.last_check = time.time()
 
@@ -364,7 +363,7 @@ if __name__ == "__main__":
 
     # 2. 设置缓存
     engine.set_cache("user_pref", {"theme": "dark", "lang": "zh"}, ttl=60)
-    print(f"Cache set")
+    print("Cache set")
 
     # 3. 获取缓存
     cached = engine.get_cache("user_pref")

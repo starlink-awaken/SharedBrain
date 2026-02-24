@@ -15,7 +15,7 @@ for d in [sealed_dir, reviews_dir, archive_dir, drafts_dir]:
 for item in os.listdir(active_dir):
     path = os.path.join(active_dir, item)
     if os.path.isdir(path): continue
-    
+
     if "review" in item.lower() or "audit" in item.lower() or "test-status" in item or "todo-progress" in item:
         shutil.move(path, os.path.join(reviews_dir, item))
     elif "EPOCH_BETA" in item or "RFC_CLASSIFICATION" in item or "RFC_INVENTORY" in item:

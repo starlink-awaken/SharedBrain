@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Mapping, Sequence, cast
+from typing import cast
 
 from phase3.squads.cci_engine import CCIEngine, CCIResult, get_cci_engine
 from phase3.squads.models import SquadDefinition, SquadRegistry, get_squad_registry
@@ -129,8 +130,8 @@ class SquadMatcher:
                 reason = "No available agents to evaluate."
                 return MatchResult(
                     squad_definition=definition,
-                    candidates=tuple(),
-                    selected_agents=tuple(),
+                    candidates=(),
+                    selected_agents=(),
                     success=False,
                     failure_reason=reason,
                     matched_at=now,
@@ -316,7 +317,7 @@ class SquadMatcher:
     ) -> tuple[str, ...]:
         qualified = [item for item in rankings if item.meets_requirements]
         if len(qualified) < min_size:
-            return tuple()
+            return ()
         return tuple(item.agent_id for item in qualified[:min_size])
 
     def _build_summary(

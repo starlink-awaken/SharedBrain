@@ -1,4 +1,4 @@
-with open('04-governance/.layermap.yaml', 'r') as f:
+with open('04-governance/.layermap.yaml') as f:
     content = f.read()
 
 content = content.replace('- "03-protocols"', '- "02-protocols"')

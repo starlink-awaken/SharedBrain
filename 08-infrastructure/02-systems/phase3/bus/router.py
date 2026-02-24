@@ -1,11 +1,11 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from fnmatch import fnmatch
 from threading import Lock
 from types import MappingProxyType
-from typing import Callable, Mapping
 
 from phase3.bus.id_binding import BusIdManager, bus_id_manager
 from phase3.bus.models import BROADCAST_TARGET, DeliveryReceipt, MessageEnvelope, Subscription

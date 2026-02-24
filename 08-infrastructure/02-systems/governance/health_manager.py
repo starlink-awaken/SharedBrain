@@ -1,12 +1,11 @@
+import gzip
 import json
 import os
-import sqlite3
-import gzip
-import time
 import shutil
-from typing import Dict, Any, List, Optional
+import sqlite3
+import time
 from datetime import datetime
-from pathlib import Path
+from typing import Any
 
 # Optional: psutil for detailed system metrics
 try:
@@ -43,7 +42,7 @@ class SystemHealthManager:
 
     # ==================== Health Check Methods ====================
 
-    def check_neural_pulsar_heartbeat(self) -> Dict[str, Any]:
+    def check_neural_pulsar_heartbeat(self) -> dict[str, Any]:
         """
         Check Neural Pulsar daemon heartbeat status.
         Returns: status code, details about pulse events and timing.
@@ -94,7 +93,7 @@ class SystemHealthManager:
 
         return result
 
-    def check_matrix_consistency(self) -> Dict[str, Any]:
+    def check_matrix_consistency(self) -> dict[str, Any]:
         """
         Check Matrix consistency - nodes and relations integrity.
         """
@@ -111,7 +110,7 @@ class SystemHealthManager:
                 result["message"] = "Matrix data file not found"
                 return result
 
-            with open(self.matrix_path, 'r') as f:
+            with open(self.matrix_path) as f:
                 data = json.load(f)
 
             nodes = data.get("nodes", [])
@@ -157,7 +156,7 @@ class SystemHealthManager:
 
         return result
 
-    def check_3pc_sync_status(self) -> Dict[str, Any]:
+    def check_3pc_sync_status(self) -> dict[str, Any]:
         """
         Check 3PC (Three-Phase Commit) synchronization status.
         Tracks git_status, vector_status, and overall sync progress.
@@ -188,16 +187,16 @@ class SystemHealthManager:
                 # Get sync status counts
                 cursor = conn.execute("SELECT status, COUNT(*) FROM events GROUP BY status")
                 status_counts = dict(cursor.fetchall())
-                result["details"]["status_breakdown"] = {k: v for k, v in status_counts.items()}
+                result["details"]["status_breakdown"] = dict(status_counts.items())
 
                 # Get 3PC phase statuses
                 cursor = conn.execute("SELECT git_status, COUNT(*) FROM events GROUP BY git_status")
                 git_counts = dict(cursor.fetchall())
-                result["details"]["git_sync_breakdown"] = {k: v for k, v in git_counts.items()}
+                result["details"]["git_sync_breakdown"] = dict(git_counts.items())
 
                 cursor = conn.execute("SELECT vector_status, COUNT(*) FROM events GROUP BY vector_status")
                 vector_counts = dict(cursor.fetchall())
-                result["details"]["vector_sync_breakdown"] = {k: v for k, v in vector_counts.items()}
+                result["details"]["vector_sync_breakdown"] = dict(vector_counts.items())
 
                 # Calculate sync rates
                 synced = status_counts.get("synced", 0)
@@ -224,7 +223,7 @@ class SystemHealthManager:
 
         return result
 
-    def check_database_connection(self) -> Dict[str, Any]:
+    def check_database_connection(self) -> dict[str, Any]:
         """
         Check database connectivity and basic operations.
         """
@@ -272,7 +271,7 @@ class SystemHealthManager:
 
         return result
 
-    def check_disk_space(self) -> Dict[str, Any]:
+    def check_disk_space(self) -> dict[str, Any]:
         """
         Check available disk space for critical directories.
         """
@@ -343,7 +342,7 @@ class SystemHealthManager:
 
         return result
 
-    def check_memory_usage(self) -> Dict[str, Any]:
+    def check_memory_usage(self) -> dict[str, Any]:
         """
         Check system memory usage.
         """
@@ -396,7 +395,7 @@ class SystemHealthManager:
 
         return result
 
-    def check_api_response_time(self, api_port: int = 8000) -> Dict[str, Any]:
+    def check_api_response_time(self, api_port: int = 8000) -> dict[str, Any]:
         """
         Check API endpoint response time (if API is running).
         """
@@ -452,7 +451,7 @@ class SystemHealthManager:
 
     # ==================== Combined Health Checks ====================
 
-    def check_liveness(self) -> Dict[str, Any]:
+    def check_liveness(self) -> dict[str, Any]:
         """
         Liveness check: Is the process running?
         Basic check - if we can read the database, we're alive.
@@ -474,7 +473,7 @@ class SystemHealthManager:
 
         return result
 
-    def check_readiness(self) -> Dict[str, Any]:
+    def check_readiness(self) -> dict[str, Any]:
         """
         Readiness check: Can we handle requests?
         Checks database responsiveness and sync status.
@@ -510,7 +509,7 @@ class SystemHealthManager:
 
         return result
 
-    def check_health(self) -> Dict[str, Any]:
+    def check_health(self) -> dict[str, Any]:
         """
         Full health check: Overall system health status.
         Returns comprehensive health report with all checks.
@@ -551,7 +550,7 @@ class SystemHealthManager:
 
         return result
 
-    def get_json_health_report(self, check_type: str = "health") -> Dict[str, Any]:
+    def get_json_health_report(self, check_type: str = "health") -> dict[str, Any]:
         """
         Get health report as JSON with specified check type.
         Types: "liveness", "readiness", "health"
@@ -568,7 +567,7 @@ class SystemHealthManager:
                 "valid_types": ["liveness", "readiness", "health"]
             }
 
-    def evaluate_system_health(self) -> Dict[str, Any]:
+    def evaluate_system_health(self) -> dict[str, Any]:
         """
         Evaluate actual system health by checking database metrics.
         Returns real health status instead of stubbed 'ok' response.
@@ -647,7 +646,7 @@ class SystemHealthManager:
         except Exception as e:
             return {"status": "error", "load": 1.0, "fallback": False, "reason": str(e)}
 
-    def _propagate_danger(self, signals: List[Dict[str, Any]]):
+    def _propagate_danger(self, signals: list[dict[str, Any]]):
         """Propagate danger signals to the Event Log for Immune System consumption."""
         try:
             from event_log import EventLogManager
@@ -815,7 +814,7 @@ class SystemHealthManager:
             admin_log = "07-memory/02-state/admin_log.json"
             logs = []
             if os.path.exists(admin_log):
-                with open(admin_log, "r", encoding="utf-8") as f:
+                with open(admin_log, encoding="utf-8") as f:
                     logs = json.load(f)
 
             logs.append(log_entry)

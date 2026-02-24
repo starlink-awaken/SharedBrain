@@ -1,16 +1,14 @@
-import os
-import time
 import functools
-from typing import Optional, Dict, Any
+import time
 
-from opentelemetry import trace, metrics
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry import metrics, trace
+from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
-from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
 from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.semconv.resource import ResourceAttributes
 
 # Global Telemetry State
@@ -23,7 +21,7 @@ def setup_telemetry(service_name: str, endpoint: str = "http://localhost:4317"):
     Initialize OpenTelemetry Tracing and Metrics.
     """
     global _is_initialized, _tracer, _meter
-    
+
     if _is_initialized:
         return
 
@@ -70,7 +68,7 @@ def instrument_llm_call(model_name: str):
         def wrapper(*args, **kwargs):
             tracer = get_tracer()
             meter = get_meter()
-            
+
             # Metrics
             latency_histogram = meter.create_histogram(
                 name="llm.request.duration",
@@ -84,19 +82,19 @@ def instrument_llm_call(model_name: str):
 
             start_time = time.time()
             request_counter.add(1, {"model": model_name})
-            
+
             with tracer.start_as_current_span(f"llm_call_{model_name}") as span:
                 span.set_attribute("llm.system", "SharedBrain")
                 span.set_attribute("llm.model", model_name)
-                
+
                 try:
                     result = func(*args, **kwargs)
                     span.set_status(trace.Status(trace.StatusCode.OK))
-                    
+
                     # Try to extract token usage if result is a dict-like object
                     if isinstance(result, dict) and "usage" in result:
                         span.set_attribute("llm.usage.total_tokens", result["usage"].get("total_tokens", 0))
-                    
+
                     return result
                 except Exception as e:
                     span.set_status(trace.Status(trace.StatusCode.ERROR))
@@ -123,7 +121,7 @@ def instrument_rag_query(knowledge_base: str):
                 name="rag.query.total",
                 description="Total number of RAG queries"
             )
-            
+
             request_counter.add(1, {"kb": knowledge_base})
 
             with tracer.start_as_current_span(f"rag_query_{knowledge_base}") as span:
@@ -131,7 +129,7 @@ def instrument_rag_query(knowledge_base: str):
                 # Assume the first arg is the query if present
                 if args:
                     span.set_attribute("rag.query_text_preview", str(args[0])[:50])
-                
+
                 try:
                     result = func(*args, **kwargs)
                     span.set_status(trace.Status(trace.StatusCode.OK))
@@ -154,11 +152,11 @@ def instrument_agent_action(agent_name: str, action_type: str):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
             tracer = get_tracer()
-            
+
             with tracer.start_as_current_span(f"agent_action_{agent_name}_{action_type}") as span:
                 span.set_attribute("agent.name", agent_name)
                 span.set_attribute("agent.action", action_type)
-                
+
                 try:
                     result = func(*args, **kwargs)
                     span.set_status(trace.Status(trace.StatusCode.OK))

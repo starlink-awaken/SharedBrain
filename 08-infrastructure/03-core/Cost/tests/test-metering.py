@@ -1,7 +1,5 @@
 import pytest
-
 from Infrastructure.Cost import metering
-
 
 tiktoken = pytest.importorskip("tiktoken")
 psutil = pytest.importorskip("psutil")

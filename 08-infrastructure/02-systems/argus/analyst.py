@@ -4,14 +4,13 @@ Location: 08-infrastructure/02-systems/argus/analyst.py
 Description: Processes and filters raw information using simulated intelligence.
 """
 
-from typing import List, Dict
 
 
 class Analyst:
     def __init__(self):
         self.keywords = ["ai", "llm", "agent", "gpt", "claude", "model", "reasoning"]
 
-    def analyze(self, items: List[Dict]) -> List[Dict]:
+    def analyze(self, items: list[dict]) -> list[dict]:
         """Filter and summarize items."""
         print(f"[Analyst] Analyzing {len(items)} items...")
         processed = []
@@ -24,12 +23,12 @@ class Analyst:
         print(f"[Analyst] Filtered down to {len(processed)} relevant items.")
         return processed
 
-    def _is_relevant(self, item: Dict) -> bool:
+    def _is_relevant(self, item: dict) -> bool:
         """Check if item matches interest keywords."""
         text = (item.get("title", "") + " " + item.get("summary", "")).lower()
         return any(kw in text for kw in self.keywords)
 
-    def _enrich(self, item: Dict) -> Dict:
+    def _enrich(self, item: dict) -> dict:
         """Simulate LLM enrichment/summarization."""
         # In a real system, this would call an LLM to generate a 'tl;dr'
         item["analysis"] = "Relevant to SharedBrain interests (AI/Agents)."

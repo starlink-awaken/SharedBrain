@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 统一约束框架 CLI 入口
 
@@ -12,18 +11,18 @@
 """
 
 import argparse
-import sys
 import json
-from pathlib import Path
+import sys
 from datetime import datetime
+from pathlib import Path
 
 # 添加当前目录到路径
 sys.path.insert(0, str(Path(__file__).parent))
 
+from engine.derive import Deriver
+from engine.evaluator import RuleEvaluator
 from engine.loader import GraphLoader
 from engine.parser import PrimitivesParser
-from engine.evaluator import RuleEvaluator
-from engine.derive import Deriver
 
 
 def cmd_check(args):

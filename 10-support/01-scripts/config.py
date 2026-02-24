@@ -9,10 +9,11 @@ Authority: 04-governance/03-standards/coding-standard.md
 Version: 1.0.0
 """
 
-import yaml
 import logging
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Any
+
+import yaml
 
 logger = logging.getLogger(__name__)
 
@@ -24,26 +25,26 @@ ROOT_DIR = SCRIPTS_DIR.parent.parent  # SharedBrain/
 
 class ConfigManager:
     """Centralized configuration manager."""
-    
-    def __init__(self, config_path: Optional[Path] = None):
+
+    def __init__(self, config_path: Path | None = None):
         """Initialize configuration manager.
-        
+
         Args:
             config_path: Path to config file (default: config.yaml in scripts dir)
         """
         self.config_path = config_path or CONFIG_FILE
-        self._config: Dict[str, Any] = {}
+        self._config: dict[str, Any] = {}
         self._load_config()
-    
+
     def _load_config(self) -> None:
         """Load configuration from YAML file."""
         if not self.config_path.exists():
             logger.warning(f"Config file not found: {self.config_path}. Using defaults.")
             self._config = self._get_defaults()
             return
-        
+
         try:
-            with open(self.config_path, 'r', encoding='utf-8') as f:
+            with open(self.config_path, encoding='utf-8') as f:
                 loaded = yaml.safe_load(f)
                 self._config = loaded if loaded else {}
                 logger.info(f"Configuration loaded from {self.config_path}")
@@ -53,8 +54,8 @@ class ConfigManager:
         except Exception as e:
             logger.error(f"Unexpected error loading config: {e}. Using defaults.")
             self._config = self._get_defaults()
-    
-    def _get_defaults(self) -> Dict[str, Any]:
+
+    def _get_defaults(self) -> dict[str, Any]:
         """Get default configuration values."""
         return {
             'governance': {
@@ -74,78 +75,78 @@ class ConfigManager:
                 'archiving_policy': 'LRU'
             }
         }
-    
+
     def get(self, key: str, default: Any = None) -> Any:
         """Get configuration value by key.
-        
+
         Args:
             key: Configuration key (supports dot notation, e.g., 'governance.enforcement_date')
             default: Default value if key not found
-            
+
         Returns:
             Configuration value or default
         """
         keys = key.split('.')
         value = self._config
-        
+
         for k in keys:
             if isinstance(value, dict) and k in value:
                 value = value[k]
             else:
                 return default
-        
+
         return value
-    
-    def get_section(self, section: str) -> Dict[str, Any]:
+
+    def get_section(self, section: str) -> dict[str, Any]:
         """Get entire configuration section.
-        
+
         Args:
             section: Section name (e.g., 'governance', 'search')
-            
+
         Returns:
             Section dictionary or empty dict if not found
         """
         return self._config.get(section, {})
-    
+
     @property
-    def all(self) -> Dict[str, Any]:
+    def all(self) -> dict[str, Any]:
         """Get all configuration as dictionary."""
         return self._config.copy()
 
 
 # Global configuration instance
-_config_instance: Optional[ConfigManager] = None
+_config_instance: ConfigManager | None = None
 
 
 def get_config(reload: bool = False) -> ConfigManager:
     """Get global configuration instance.
-    
+
     Args:
         reload: Force reload configuration from file
-        
+
     Returns:
         ConfigManager instance
     """
     global _config_instance
-    
+
     if _config_instance is None or reload:
         _config_instance = ConfigManager()
-    
+
     return _config_instance
 
 
 # Convenience functions for quick access
-def get_governance_config() -> Dict[str, Any]:
+def get_governance_config() -> dict[str, Any]:
     """Get governance configuration section."""
     return get_config().get_section('governance')
 
 
-def get_search_config() -> Dict[str, Any]:
+def get_search_config() -> dict[str, Any]:
     """Get search configuration section."""
     return get_config().get_section('search')
 
 
-def get_memory_config() -> Dict[str, Any]:
+def get_memory_config() -> dict[str, Any]:
     """Get memory configuration section."""
     return get_config().get_section('memory')
 

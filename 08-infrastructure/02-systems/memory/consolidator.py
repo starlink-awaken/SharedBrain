@@ -3,9 +3,7 @@ Memory Consolidator (Epoch 3)
 Transforms raw Argus trends into structured knowledge summaries.
 """
 
-import os
 import json
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -33,7 +31,7 @@ class MemoryConsolidator:
             mtime = datetime.fromtimestamp(f.stat().st_mtime)
             if mtime.strftime("%Y-%m-%d") == today_str:
                 try:
-                    with open(f, "r", encoding="utf-8") as jf:
+                    with open(f, encoding="utf-8") as jf:
                         trends.append(json.load(jf))
                 except:
                     pass

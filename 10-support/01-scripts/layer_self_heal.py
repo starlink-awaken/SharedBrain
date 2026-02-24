@@ -1,8 +1,9 @@
-import os
-import yaml
-import re
 import fnmatch
+import os
+import re
 from pathlib import Path
+
+import yaml
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -11,7 +12,7 @@ def load_layermap():
     if not layermap_path.exists():
         return {}
     try:
-        with open(layermap_path, "r", encoding="utf-8") as f:
+        with open(layermap_path, encoding="utf-8") as f:
             return yaml.safe_load(f)
     except Exception:
         return {}
@@ -25,7 +26,7 @@ def resolve_layer(rel_path, layer_map_config):
     for pattern in ignored:
         if fnmatch.fnmatch(rel_path, pattern):
             return "L4"
-            
+
     readonly = layer_map_config.get("exceptions", {}).get("readonly", [])
     for pattern in readonly:
         if fnmatch.fnmatch(rel_path, pattern):
@@ -34,7 +35,7 @@ def resolve_layer(rel_path, layer_map_config):
     # 2. Check Layer Mapping
     mapping = layer_map_config.get("layer_mapping", {})
     layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
-    
+
     for layer in layers:
         patterns = mapping.get(layer, [])
         for pattern in patterns:
@@ -56,7 +57,7 @@ def resolve_layer(rel_path, layer_map_config):
         "09-output": "L4",
         "10-support": "L4",
     }
-    
+
     return directory_map.get(first_dir, "L4")
 
 def run_heal():
@@ -64,7 +65,7 @@ def run_heal():
     layer_map = load_layermap()
     fixed = 0
     scanned = 0
-    
+
     exclude_dirs = [".git", ".venv", "node_modules", "99-backup"]
 
     for root, dirs, files in os.walk(ROOT_DIR):
@@ -72,18 +73,18 @@ def run_heal():
         for f in files:
             if not f.endswith(".md"):
                 continue
-            
+
             filepath = Path(root) / f
             rel_path = str(filepath.relative_to(ROOT_DIR))
             scanned += 1
-            
+
             resolved_layer = resolve_layer(rel_path, layer_map)
-            
+
             try:
                 content = filepath.read_text(encoding="utf-8")
                 if not content.startswith("---"):
                     continue
-                
+
                 # Use raw string for regex
                 match = re.search(r'Layer:\s*[\'"]?([L\d\-]+)[\'"]?', content)
                 if match:
@@ -91,8 +92,8 @@ def run_heal():
                     if declared_layer != resolved_layer:
                         # Fix it
                         new_content = re.sub(
-                            r'Layer:\s*[\'"]?[L\d\-]+[\'"]?', 
-                            f'Layer: {resolved_layer}', 
+                            r'Layer:\s*[\'"]?[L\d\-]+[\'"]?',
+                            f'Layer: {resolved_layer}',
                             content
                         )
                         filepath.write_text(new_content, encoding="utf-8")

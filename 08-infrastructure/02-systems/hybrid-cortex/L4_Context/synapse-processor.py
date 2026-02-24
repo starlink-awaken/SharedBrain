@@ -1,9 +1,8 @@
 import subprocess
-import json
-from typing import Dict, Any
+from typing import Any
 
 
-def synapse_processor(context: Dict[str, Any]) -> Dict[str, Any]:
+def synapse_processor(context: dict[str, Any]) -> dict[str, Any]:
     query = context.get("query", "")
     if not query:
         return context

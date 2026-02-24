@@ -4,14 +4,11 @@
 Automatically creates verifiable evidence bundles from test results and system audits.
 """
 
-import os
-import sys
 import json
+import sys
 import time
-import hashlib
-from pathlib import Path
 from datetime import datetime, timezone
-from typing import List, Dict, Any, Optional
+from pathlib import Path
 
 # Paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -23,20 +20,20 @@ def generate_evidence(
     evidence_type: str,
     value: float,
     detail: str,
-    intent_id: Optional[str] = None,
+    intent_id: str | None = None,
     gate_level: str = "G0"
 ) -> str:
     """
     Creates or updates a verifiable evidence bundle for a capability.
     """
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
-    
+
     evidence_file = EVIDENCE_DIR / f"evidence-{capability_id}.json"
-    
+
     # Load existing or create new
     if evidence_file.exists():
         try:
-            with open(evidence_file, 'r') as f:
+            with open(evidence_file) as f:
                 bundle = json.load(f)
         except:
             bundle = {}
@@ -60,7 +57,7 @@ def generate_evidence(
         "detail": detail,
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
-    
+
     # Check for duplicate types and update if newer
     updated = False
     for i, existing in enumerate(bundle["evidence_items"]):
@@ -68,18 +65,18 @@ def generate_evidence(
             bundle["evidence_items"][i] = item
             updated = True
             break
-    
+
     if not updated:
         bundle["evidence_items"].append(item)
-    
+
     # Update global metadata
     bundle["collected_at"] = time.time()
     bundle["collector"] = collector
-    
+
     # Write to disk
     with open(evidence_file, 'w', encoding='utf-8') as f:
         json.dump(bundle, f, indent=2, ensure_ascii=False)
-    
+
     # Log to Bus if daemon is likely running
     try:
         import socket
@@ -103,6 +100,6 @@ if __name__ == "__main__":
     if len(sys.argv) < 5:
         print("Usage: python3 evidence-generator.py <cap_id> <collector> <type> <value> <detail>")
         sys.exit(1)
-    
+
     path = generate_evidence(sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), " ".join(sys.argv[5:]))
     print(f"✅ Evidence generated: {path}")

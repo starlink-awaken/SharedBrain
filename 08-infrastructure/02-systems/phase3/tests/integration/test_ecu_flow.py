@@ -1,8 +1,9 @@
 """Integration tests for ECU Ledger flow and Circuit Breaker."""
 
+import json
 import os
 import sys
-import json
+
 import pytest
 
 # Import EventLogManager from the memory module
@@ -34,8 +35,8 @@ class TestECULedgerBasics:
 
     def test_idempotency(self, ecu_manager):
         """Test that duplicate transactions are idempotent."""
-        r1 = ecu_manager.record_spend("sprint-0", "agent-a", "task-001", 1000)
-        r2 = ecu_manager.record_spend("sprint-0", "agent-a", "task-001", 1000)
+        ecu_manager.record_spend("sprint-0", "agent-a", "task-001", 1000)
+        ecu_manager.record_spend("sprint-0", "agent-a", "task-001", 1000)
         total = ecu_manager.get_total_spend("sprint-0")
         assert total == 1000  # NOT 2000 - idempotent
 
@@ -105,7 +106,7 @@ class TestCircuitBreakerScenario:
         queue_path = str(tmp_path / "interrupt_queue.json")
         with open(queue_path, "w") as f:
             json.dump([], f)
-        with open(queue_path, "r") as f:
+        with open(queue_path) as f:
             queue = json.load(f)
         queue.append(
             {
@@ -120,7 +121,7 @@ class TestCircuitBreakerScenario:
             json.dump(queue, f)
 
         # Verify INT1 was injected
-        with open(queue_path, "r") as f:
+        with open(queue_path) as f:
             queue = json.load(f)
         assert len(queue) == 1
         assert queue[0]["source"] == "CircuitBreaker"
@@ -141,7 +142,7 @@ class TestCircuitBreakerScenario:
             json.dump([], f)
 
         # First injection
-        with open(queue_path, "r") as f:
+        with open(queue_path) as f:
             queue = json.load(f)
         if not any(e.get("level") == 1 and e.get("source") == "CircuitBreaker" for e in queue):
             queue.append(
@@ -157,7 +158,7 @@ class TestCircuitBreakerScenario:
                 json.dump(queue, f)
 
         # Second injection attempt (should be debounced)
-        with open(queue_path, "r") as f:
+        with open(queue_path) as f:
             queue = json.load(f)
         if not any(e.get("level") == 1 and e.get("source") == "CircuitBreaker" for e in queue):
             queue.append(
@@ -173,7 +174,7 @@ class TestCircuitBreakerScenario:
                 json.dump(queue, f)
 
         # Should still be only 1
-        with open(queue_path, "r") as f:
+        with open(queue_path) as f:
             queue = json.load(f)
         cb_entries = [e for e in queue if e.get("source") == "CircuitBreaker"]
         assert len(cb_entries) == 1

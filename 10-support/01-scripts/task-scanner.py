@@ -13,8 +13,8 @@ Generates:
 
 import os
 import re
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 TODO_OUTPUT = ROOT_DIR / "05-actors/04-tasks/global-todo.md"
@@ -41,7 +41,7 @@ def scan_codebase_todos():
                     continue
 
                 try:
-                    with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+                    with open(filepath, encoding="utf-8", errors="ignore") as f:
                         for i, line in enumerate(f, 1):
                             if "TODO:" in line:
                                 match = TODO_PATTERN.search(line)

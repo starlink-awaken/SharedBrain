@@ -10,9 +10,9 @@ Description: Proposes and validates system optimization hypotheses.
 
 import sqlite3
 import time
-import json
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any
+
 
 class HypothesisEngine:
     def __init__(self, root_dir: Path):
@@ -35,10 +35,10 @@ class HypothesisEngine:
             """)
             conn.commit()
 
-    def formulate_hypothesis(self, problem_domain: str, predicted_trend: str) -> Optional[Dict[str, Any]]:
+    def formulate_hypothesis(self, problem_domain: str, predicted_trend: str) -> Optional[dict[str, Any]]:
         """Generates a testable hypothesis based on system trends."""
         print(f"[Hypothesis] Formulating for {problem_domain}...")
-        
+
         if predicted_trend == "DECLINING":
             hypothesis = {
                 "statement": f"Reducing archive audit weight in {problem_domain} will stabilize coherence scores.",
@@ -49,7 +49,7 @@ class HypothesisEngine:
             return hypothesis
         return None
 
-    def _record_hypothesis(self, data: Dict[str, Any]):
+    def _record_hypothesis(self, data: dict[str, Any]):
         with sqlite3.connect(str(self.db_path)) as conn:
             conn.execute(
                 "INSERT INTO hypotheses (statement, status, confidence, timestamp) VALUES (?, ?, ?, ?)",

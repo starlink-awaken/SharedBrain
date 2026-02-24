@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 RuleEvaluator - 规则评估器
 
@@ -7,12 +6,11 @@ RuleEvaluator - 规则评估器
 支持策略文件 (.policy) - security_policy, access_control_policy, resource_policy
 """
 
-from pathlib import Path
-from typing import List, Dict, Optional, Any
 from dataclasses import dataclass
 from enum import Enum
+from pathlib import Path
+
 import yaml
-import os
 
 
 class Severity(Enum):
@@ -32,10 +30,10 @@ class Violation:
     rule_name: str
     message: str
     severity: str
-    source: Optional[str] = None
-    target: Optional[str] = None
-    layer: Optional[str] = None
-    details: Optional[Dict] = None
+    source: str | None = None
+    target: str | None = None
+    layer: str | None = None
+    details: dict | None = None
 
 
 @dataclass
@@ -44,7 +42,7 @@ class EvaluationResult:
 
     total_rules: int
     violation_count: int
-    violations: List[Violation]
+    violations: list[Violation]
     passed: bool
     blocked: bool
 
@@ -64,7 +62,7 @@ class RuleEvaluator:
         self.graph_loader = graph_loader
         self.rules = self._load_rules()
 
-    def _load_rules(self) -> Dict:
+    def _load_rules(self) -> dict:
         """加载所有规则文件"""
         rules = {}
         if not self.rules_dir.exists():
@@ -72,7 +70,7 @@ class RuleEvaluator:
 
         for yaml_file in self.rules_dir.glob("*.yaml"):
             try:
-                with open(yaml_file, "r", encoding="utf-8") as f:
+                with open(yaml_file, encoding="utf-8") as f:
                     data = yaml.safe_load(f)
                     rules[yaml_file.stem] = data
             except Exception as e:
@@ -84,7 +82,7 @@ class RuleEvaluator:
         """重新加载规则"""
         self.rules = self._load_rules()
 
-    def evaluate(self, target: str = None, rule_filter: List[str] = None) -> EvaluationResult:
+    def evaluate(self, target: str = None, rule_filter: list[str] = None) -> EvaluationResult:
         """
         执行约束检查
 
@@ -127,7 +125,7 @@ class RuleEvaluator:
             blocked=blocked,
         )
 
-    def _evaluate_rule(self, rule: Dict, target: str = None) -> List[Violation]:
+    def _evaluate_rule(self, rule: dict, target: str = None) -> list[Violation]:
         """评估单条规则"""
         condition = rule.get("condition", {})
         condition_type = condition.get("type")
@@ -149,7 +147,7 @@ class RuleEvaluator:
 
         return []
 
-    def _check_layer_flow(self, rule: Dict, target: str = None) -> List[Violation]:
+    def _check_layer_flow(self, rule: dict, target: str = None) -> list[Violation]:
         """检查层级流向"""
         violations = []
         condition = rule.get("condition", {})
@@ -226,7 +224,7 @@ class RuleEvaluator:
 
         return violations
 
-    def _is_exempted(self, source: str, exemptions: List[Dict]) -> bool:
+    def _is_exempted(self, source: str, exemptions: list[dict]) -> bool:
         """检查源是否豁免"""
         if not exemptions:
             return False
@@ -254,7 +252,7 @@ class RuleEvaluator:
             return layer.startswith(prefix)
         return layer == pattern
 
-    def _check_derivation(self, rule: Dict, target: str = None) -> List[Violation]:
+    def _check_derivation(self, rule: dict, target: str = None) -> list[Violation]:
         """检查推导关系"""
         violations = []
         condition = rule.get("condition", {})
@@ -297,7 +295,7 @@ class RuleEvaluator:
 
         return violations
 
-    def _check_bootstrap(self, rule: Dict) -> List[Violation]:
+    def _check_bootstrap(self, rule: dict) -> list[Violation]:
         """检查 Bootstrap 闭环 (支持多节点深度检测)"""
         violations = []
         if not self.graph_loader:
@@ -359,7 +357,7 @@ class RuleEvaluator:
 
         return violations
 
-    def _check_coverage(self, rule: Dict) -> List[Violation]:
+    def _check_coverage(self, rule: dict) -> list[Violation]:
         """检查覆盖度 (加权 Protocol-T 检查)"""
         violations = []
         condition = rule.get("condition", {})
@@ -384,7 +382,7 @@ class RuleEvaluator:
                 node_type = node.node_type
                 if node.metadata and "type" in node.metadata:
                     node_type = node.metadata["type"]
-                
+
                 weight = weights.get(node_type, weights.get("default", 1.0))
 
                 # 2. 语义深度权重：更深层级的协议节点重要性更高
@@ -422,7 +420,7 @@ class RuleEvaluator:
 
         return violations
 
-    def _check_layer_jump(self, rule: Dict, target: str = None) -> List[Violation]:
+    def _check_layer_jump(self, rule: dict, target: str = None) -> list[Violation]:
         """检查层级跳跃"""
         violations = []
         condition = rule.get("condition", {})
@@ -476,7 +474,7 @@ class RuleEvaluator:
 
         return violations
 
-    def _check_pattern(self, rule: Dict, target: str = None) -> List[Violation]:
+    def _check_pattern(self, rule: dict, target: str = None) -> list[Violation]:
         """检查模式匹配"""
         violations = []
         condition = rule.get("condition", {})
@@ -503,7 +501,7 @@ class RuleEvaluator:
 
         return violations
 
-    def _check_exemption(self, rule: Dict, target: str = None) -> List[Violation]:
+    def _check_exemption(self, rule: dict, target: str = None) -> list[Violation]:
         """检查豁免说明"""
         violations = []
         condition = rule.get("condition", {})
@@ -536,7 +534,7 @@ class RuleEvaluator:
 
         return violations
 
-    def get_available_rules(self) -> List[Dict]:
+    def get_available_rules(self) -> list[dict]:
         """获取可用规则列表"""
         result = []
         for rule_name, rule_data in self.rules.items():
@@ -581,7 +579,7 @@ class PolicyEvaluator:
         self.policies = self._load_policies()
         self.config = self._load_config()
 
-    def _load_config(self) -> Dict:
+    def _load_config(self) -> dict:
         """加载系统配置"""
         config = {
             "enforcement": {
@@ -605,7 +603,7 @@ class PolicyEvaluator:
 
         return config
 
-    def _load_policies(self) -> Dict:
+    def _load_policies(self) -> dict:
         """加载所有策略文件"""
         policies = {}
         policies_dir = getattr(self, "policies_dir_abs", self.policies_dir)
@@ -616,7 +614,7 @@ class PolicyEvaluator:
 
         for policy_file in policies_dir.glob("*.policy"):
             try:
-                with open(policy_file, "r", encoding="utf-8") as f:
+                with open(policy_file, encoding="utf-8") as f:
                     data = yaml.safe_load(f)
                     policies[policy_file.stem] = data
                     print(f"[PolicyEvaluator] Loaded policy: {policy_file.name}")
@@ -630,7 +628,7 @@ class PolicyEvaluator:
         self.policies = self._load_policies()
 
     def evaluate(
-        self, target: str = None, policy_type: str = None, context: Dict = None
+        self, target: str = None, policy_type: str = None, context: dict = None
     ) -> EvaluationResult:
         """
         执行策略评估
@@ -653,7 +651,7 @@ class PolicyEvaluator:
             "resource": "resource_policy",
         }
 
-        for policy_name, policy_data in self.policies.items():
+        for _policy_name, policy_data in self.policies.items():
             # 策略类型过滤
             if policy_type:
                 actual_key = policy_key_map.get(policy_type, policy_type)
@@ -699,8 +697,8 @@ class PolicyEvaluator:
         )
 
     def _evaluate_security(
-        self, rule: Dict, target: str = None, context: Dict = None
-    ) -> List[Violation]:
+        self, rule: dict, target: str = None, context: dict = None
+    ) -> list[Violation]:
         """评估安全策略"""
         violations = []
         condition = rule.get("condition", {})
@@ -780,8 +778,8 @@ class PolicyEvaluator:
         return violations
 
     def _evaluate_access_control(
-        self, rule: Dict, target: str = None, context: Dict = None
-    ) -> List[Violation]:
+        self, rule: dict, target: str = None, context: dict = None
+    ) -> list[Violation]:
         """评估访问控制策略"""
         violations = []
         condition = rule.get("condition", {})
@@ -790,7 +788,7 @@ class PolicyEvaluator:
         # Layer access control
         if condition_type == "layer_access":
             target_layer = condition.get("target_layer")
-            operation = condition.get("operation", [])
+            condition.get("operation", [])
 
             # 从 context 获取操作和层级
             current_layer = context.get("current_layer") if context else None
@@ -834,7 +832,7 @@ class PolicyEvaluator:
 
         return violations
 
-    def _evaluate_resource(self, rule: Dict, context: Dict = None) -> List[Violation]:
+    def _evaluate_resource(self, rule: dict, context: dict = None) -> list[Violation]:
         """评估资源策略"""
         violations = []
         condition = rule.get("condition", {})
@@ -895,7 +893,7 @@ class PolicyEvaluator:
 
         return True
 
-    def get_policies(self) -> Dict:
+    def get_policies(self) -> dict:
         """获取加载的策略"""
         return self.policies
 

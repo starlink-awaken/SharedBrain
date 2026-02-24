@@ -1,15 +1,15 @@
-import time
-import sys
 import os
+import sys
 import threading
+import time
 
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../reflex")))
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), ".")))
 
-from reflex import reflex
 from antibody import Antibody
+from reflex import reflex
 
 
 def trigger_maintenance():

@@ -31,23 +31,23 @@ class TripleLayerBot:
     def scan_and_fix(self, dry_run: bool = True):
         print(f"[TripleLayerBot 2.0] Fixing R2 violations (Dry Run: {dry_run})...")
         count = 0
-        
-        for root, dirs, files in os.walk(self.root_dir):
+
+        for root, _dirs, files in os.walk(self.root_dir):
             # Pruning
             if any(p in root for p in IGNORE_DIRS):
                 continue
-            
+
             for file in files:
                 if not file.endswith(".md"):
                     continue
-                
+
                 path = Path(root) / file
                 if file in ["README.md", "LICENSE", "CLAUDE.md", "AGENTS.md", "SOUL.md", "METAX.md"]:
                     continue
-                    
+
                 if self._process_file(path, dry_run):
                     count += 1
-                
+
         print(f"[TripleLayerBot 2.0] Fixed {count} files.")
 
     def _process_file(self, path: Path, dry_run: bool) -> bool:
@@ -62,7 +62,7 @@ class TripleLayerBot:
         # Construct template
         name = path.stem.replace("-", " ").capitalize()
         template = f"\n## 0. 形式化摘要 ≝\n\n```\n{name} ≝ {{ ... }}\n```\n\n"
-        
+
         if content.startswith("---"):
             # Insert after frontmatter
             match = re.search(r"---\n.*?\n---", content, re.DOTALL)
@@ -73,7 +73,7 @@ class TripleLayerBot:
                 new_content = template + content
         else:
             new_content = template + content
-            
+
         if not dry_run:
             try:
                 path.write_text(new_content, encoding="utf-8")

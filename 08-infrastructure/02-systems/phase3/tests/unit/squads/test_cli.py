@@ -8,8 +8,8 @@ import pytest
 from phase3.core.constants import GateLevel
 from phase3.squads import cli
 from phase3.squads.cli import (
-    CLIResult,
     CLI_ERROR_CODES,
+    CLIResult,
     squad_dissolve,
     squad_form,
     squad_pause,

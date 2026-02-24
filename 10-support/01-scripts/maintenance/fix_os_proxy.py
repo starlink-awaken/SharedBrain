@@ -1,4 +1,4 @@
-with open('08-infrastructure/04-operators/.layermap.yaml', 'r') as f:
+with open('08-infrastructure/04-operators/.layermap.yaml') as f:
     content = f.read()
 
 content = content.replace('os-proxy', 'os_proxy')

@@ -2,9 +2,8 @@
 import os
 import re
 import sys
-import json
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
 
 # Configuration
 ROOT_DIR = Path(__file__).parent.parent.absolute()
@@ -49,14 +48,14 @@ def scan_anchors_and_links(files):
 
     for file_path in files:
         rel_path = str(file_path.relative_to(ROOT_DIR))
-        
+
         try:
-            with open(file_path, 'r', encoding='utf-8') as f:
+            with open(file_path, encoding='utf-8') as f:
                 content = f.read()
-                
+
                 # Strip code blocks to avoid false positives in documentation
                 content_no_code = CODE_BLOCK_REGEX.sub('', content)
-                
+
                 # Find Anchors
                 for match in ANCHOR_REGEX.finditer(content_no_code):
                     anchor_id = match.group(1)
@@ -64,22 +63,22 @@ def scan_anchors_and_links(files):
                         print(f"{YELLOW}[WARN] Duplicate Anchor ID: {anchor_id} in {rel_path} (First seen in {anchors[anchor_id]}){RESET}")
                     anchors[anchor_id] = rel_path
                     graph[rel_path]['anchors'].append(anchor_id)
-                
+
                 # Find Links
                 for match in LINK_REGEX.finditer(content_no_code):
-                    link_text = match.group(1)
+                    match.group(1)
                     link_target = match.group(2)
-                    
+
                     # Ignore external links
                     if link_target.startswith(('http://', 'https://', 'mailto:')):
                         continue
-                    
+
                     # Parse target
                     if '#' in link_target:
                         path_part, id_part = link_target.split('#', 1)
                     else:
                         path_part, id_part = link_target, None
-                    
+
                     # Resolve path
                     # Handle empty path (same file)
                     if not path_part:
@@ -96,13 +95,13 @@ def scan_anchors_and_links(files):
                                 resolved = Path(path_part.lstrip('/')).resolve()
                             else:
                                 resolved = (file_path.parent / path_part).resolve()
-                            
+
                             # Check if file exists
                             if not resolved.exists():
-                                # Try decoding URL encoding if needed? 
+                                # Try decoding URL encoding if needed?
                                 # For now assume standard paths
                                 pass
-                            
+
                             # Get relative to root
                             try:
                                 target_file = str(resolved.relative_to(ROOT_DIR))
@@ -119,7 +118,7 @@ def scan_anchors_and_links(files):
                         'raw': link_target
                     })
                     graph[rel_path]['links'].append(link_target)
-                    
+
         except Exception as e:
             print(f"{RED}[ERR] Failed to read {rel_path}: {e}{RESET}")
 
@@ -129,19 +128,19 @@ def analyze(anchors, links, graph):
     broken_links = []
     # Build graph connectivity
     # Ensure all file keys exist in graph
-    
+
     for link in links:
         src = link['source']
         tgt_file = link['target_file']
         tgt_id = link['target_id']
-        
+
         # Validating existence
         target_exists = False
         target_path_obj = ROOT_DIR / tgt_file
-        
+
         if target_path_obj.exists():
             target_exists = True
-        
+
         if not target_exists:
             broken_links.append(f"{src} -> {tgt_file} (File not found)")
             continue
@@ -150,7 +149,7 @@ def analyze(anchors, links, graph):
         if tgt_id:
             if tgt_id not in anchors:
                 broken_links.append(f"{src} -> #{tgt_id} (Anchor not found in global registry)")
-                # Note: This is a strict check. If ID is unique global, it's fine. 
+                # Note: This is a strict check. If ID is unique global, it's fine.
                 # But usually links are file-specific.
                 # Wait, if link is file.md#ID, does it mean ID must be in file.md?
                 # The RFC says "Explicit Linking: ...[Text](path/to/file.md#ID_STRING)..."
@@ -159,7 +158,7 @@ def analyze(anchors, links, graph):
                 # Standard MD: file.md#ID means ID must be in file.md.
                 # Synapse Protocol implies semantic IDs might be unique.
                 # Let's verify if ID is in target file.
-                
+
                 # Check if anchor is registered to the target file
                 if anchors.get(tgt_id) != tgt_file:
                      # It might be a mismatch
@@ -171,7 +170,7 @@ def analyze(anchors, links, graph):
             else:
                  # Valid link
                  pass
-        
+
         # Update Graph Degrees
         # Source Out + 1
         graph[src]['out'] += 1
@@ -190,39 +189,40 @@ def report_islands(graph):
         # RFC says: "Any non-L0 doc with In=0 AND Out=0"
         if file.startswith('L0/'):
             continue
-            
+
         if data['in'] == 0 and data['out'] == 0:
             islands.append(file)
     return islands
 
 import argparse
 
+
 def generate_mermaid(graph, links, output_path):
     print(f"{BLUE}🎨 Generating Knowledge Graph to {output_path}...{RESET}")
-    
+
     with open(output_path, 'w', encoding='utf-8') as f:
         f.write("graph TD\n")
-        
+
         # Define styles
         f.write("    classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;\n")
         f.write("    classDef island fill:#ffcccc,stroke:#ff0000,stroke-width:2px;\n")
         f.write("    classDef hub fill:#ccffcc,stroke:#00ff00,stroke-width:2px;\n")
-        
+
         # Nodes
         for file, data in graph.items():
             # Sanitize ID
             node_id = re.sub(r'[^a-zA-Z0-9]', '_', file)
             label = os.path.basename(file)
-            
+
             # Determine class
             node_class = ""
             if data['in'] == 0 and data['out'] == 0:
                 node_class = ":::island"
             elif data['in'] + data['out'] > 10:
                 node_class = ":::hub"
-                
+
             f.write(f"    {node_id}[\"{label}\"]{node_class}\n")
-            
+
             # Click event (optional, for web viewers)
             # f.write(f"    click {node_id} \"{file}\"\n")
 
@@ -230,11 +230,11 @@ def generate_mermaid(graph, links, output_path):
         for link in links:
             src = re.sub(r'[^a-zA-Z0-9]', '_', link['source'])
             tgt = re.sub(r'[^a-zA-Z0-9]', '_', link['target_file'])
-            
+
             # Skip self loops for clarity?
             if src == tgt:
                 continue
-                
+
             # Strength
             if link['target_id']:
                 # Strong Link
@@ -244,7 +244,7 @@ def generate_mermaid(graph, links, output_path):
                 # Weak Link
                 arrow = "-->"
                 label = ""
-                
+
             f.write(f"    {src} {arrow}{label} {tgt}\n")
 
     print(f"{GREEN}✓ Graph saved.{RESET}")
@@ -257,24 +257,24 @@ def main():
 
     print(f"{BLUE}🧠 SharedBrain Synapse Scanner v1.1{RESET}")
     print(f"   Root: {ROOT_DIR}")
-    
+
     files = get_files()
     anchors, links, graph = scan_anchors_and_links(files)
-    
+
     print(f"{BLUE}📊 Analysis...{RESET}")
     broken = analyze(anchors, links, graph)
     islands = report_islands(graph)
-    
+
     # Generate Graph if requested
     if args.graph:
         generate_mermaid(graph, links, args.graph)
-    
+
     # Report
     print(f"\n{BLUE}--- Report ---{RESET}")
     print(f"Files Scanned: {len(files)}")
     print(f"Anchors Found: {len(anchors)}")
     print(f"Links Found:   {len(links)}")
-    
+
     if broken:
         print(f"\n{RED}❌ Broken Links ({len(broken)}):{RESET}")
         for b in broken[:10]:
@@ -283,7 +283,7 @@ def main():
             print(f"  ... and {len(broken)-10} more")
     else:
         print(f"\n{GREEN}✅ No broken links detected.{RESET}")
-        
+
     if islands:
         print(f"\n{YELLOW}🏝️  Islands Detected ({len(islands)}):{RESET}")
         print("  (Files with 0 incoming and 0 outgoing links)")
@@ -297,6 +297,6 @@ def main():
     # Exit code
     if broken:
         sys.exit(1)
-    
+
 if __name__ == '__main__':
     main()

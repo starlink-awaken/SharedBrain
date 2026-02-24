@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Add test nodes to qmd store for verification."""
 import sys
+
 sys.path.append("08-infrastructure/02-systems/matrix")
-from qmd_store import QMDStore, QMDNode
+from qmd_store import QMDNode, QMDStore
 
 store = QMDStore("07-memory/06-qmd")
 

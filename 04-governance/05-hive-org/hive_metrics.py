@@ -1,6 +1,5 @@
 import json
 import os
-from typing import Dict, Any
 
 
 class HiveMetrics:
@@ -19,7 +18,7 @@ class HiveMetrics:
         """
         CCI = (Success_Rate * 0.4) + (Normalized_Gain * 0.4) + (Efficiency * 0.2)
         """
-        with open(self.okr_path, "r") as f:
+        with open(self.okr_path) as f:
             data = json.load(f)
 
         if agent_id not in data["roles"]:
@@ -34,7 +33,7 @@ class HiveMetrics:
 
         print(f"📈 [Hive] Updated CCI for {agent_id}: {new_score}")
 
-    def get_rankings(self) -> Dict[str, float]:
-        with open(self.okr_path, "r") as f:
+    def get_rankings(self) -> dict[str, float]:
+        with open(self.okr_path) as f:
             data = json.load(f)
         return {k: v["cci_score"] for k, v in data["roles"].items()}

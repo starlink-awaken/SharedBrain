@@ -8,11 +8,11 @@ Description: Reactive defense mechanism that locks the system and forces remedia
 @binding-confidence: 1.0
 """
 
-import sqlite3
 import os
+import sqlite3
 import subprocess
 from pathlib import Path
-from typing import Dict, Any
+
 
 class ImmuneSurge:
     def __init__(self, root_dir: Path):
@@ -27,12 +27,12 @@ class ImmuneSurge:
                 res = conn.execute(
                     "SELECT outcome FROM experiences WHERE concept='CortexPulse' ORDER BY id DESC LIMIT 1"
                 ).fetchone()
-                
+
                 if not res: return False
-                
+
                 # Extract score from "Coherence=0.3905"
                 last_score = float(res[0].split('=')[-1])
-                
+
                 # Trigger: Drop > 10%
                 if (last_score - current_coherence) > 0.1:
                     print(f"[ImmuneSurge] ⚠️ COHERENCE COLLAPSE DETECTED: {last_score:.4f} -> {current_coherence:.4f}")
@@ -44,7 +44,7 @@ class ImmuneSurge:
         """Locks the system and triggers emergency remediation."""
         print("[ImmuneSurge] 🔴 ACTIVATING SYSTEM LOCK.")
         self.lock_file.touch()
-        
+
         # In a real surge, we might disable git push via hook or other means
         # Here we trigger the Perfect Pulse cleanup
         print("[ImmuneSurge] Triggering emergency Perfect Pulse...")

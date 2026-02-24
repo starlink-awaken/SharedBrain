@@ -11,8 +11,8 @@ from phase3.core.constants import GateLevel
 from phase3.core.raci_enforcer import AuthorizationResult, RaciEnforcer
 from phase3.gate import cli
 from phase3.gate.cli import (
-    CLIResult,
     CLI_ERROR_CODES,
+    CLIResult,
     gate_evaluate,
     gate_self_test,
     gate_status,
@@ -226,7 +226,7 @@ def test_gate_evaluate_returns_ok_with_failed_gate_result_when_evidence_invalid(
     isolated_gate_cli: tuple[GateRegistry, FakeEnforcer],
 ) -> None:
     _ = isolated_gate_cli
-    result = gate_evaluate("INT-20260220-006", "G0", "worker", tuple())
+    result = gate_evaluate("INT-20260220-006", "G0", "worker", ())
     assert result.success is True
     assert result.data["gate_result"]["passed"] is False
     assert "failed" in result.message

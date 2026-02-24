@@ -1,8 +1,8 @@
-import time
 import sqlite3
-import os
+import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any
+
 
 class TaskPool:
     def __init__(self, root_dir: Path):
@@ -15,10 +15,10 @@ class TaskPool:
         with sqlite3.connect(str(self.db_path)) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS tasks (
-                    id INTEGER PRIMARY KEY, 
-                    title TEXT, 
-                    target TEXT, 
-                    status TEXT, 
+                    id INTEGER PRIMARY KEY,
+                    title TEXT,
+                    target TEXT,
+                    status TEXT,
                     priority TEXT,
                     created_at REAL,
                     updated_at REAL
@@ -47,7 +47,7 @@ class TaskPool:
             )
             conn.commit()
 
-    def get_active_tasks(self) -> List[Dict[str, Any]]:
+    def get_active_tasks(self) -> list[dict[str, Any]]:
         self._ensure_table()
         with sqlite3.connect(str(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row

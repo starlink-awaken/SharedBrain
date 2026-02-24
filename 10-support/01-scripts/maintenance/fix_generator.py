@@ -1,4 +1,4 @@
-with open('10-support/01-scripts/generate_ssot_indexes.py', 'r') as f:
+with open('10-support/01-scripts/generate_ssot_indexes.py') as f:
     content = f.read()
 
 replacements = [

@@ -7,7 +7,6 @@ from threading import Lock
 from phase3.bus.models import DeliveryReceipt
 from phase3.bus.state_machine import _registry
 
-
 VALID_ACK_STATUSES = frozenset({"pending", "acked", "timeout", "exhausted"})
 
 

@@ -19,18 +19,14 @@ Antibody — SharedBrain 免疫系统主模块
     python antibody.py --threats     # 仅检测威胁
 """
 
-import os
-import sys
-import re
-import json
-import hashlib
 import argparse
-import subprocess
-from pathlib import Path
-from datetime import datetime, timezone
-from typing import Dict, List, Tuple, Optional, Set
-from dataclasses import dataclass, field
+import os
+import re
+import sys
 from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -128,8 +124,8 @@ class Threat:
     severity: str  # "critical", "high", "medium", "low", "info"
     path: str
     message: str
-    line_number: Optional[int] = None
-    code_snippet: Optional[str] = None
+    line_number: int | None = None
+    code_snippet: str | None = None
 
 
 @dataclass
@@ -139,8 +135,8 @@ class ImmuneResult:
     threats_found: int = 0
     threats_cleaned: int = 0
     files_scanned: int = 0
-    threats: List[Threat] = field(default_factory=list)
-    warnings: List[str] = field(default_factory=list)
+    threats: list[Threat] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
     timestamp: str = ""
 
     @property
@@ -156,7 +152,7 @@ class ImmuneResult:
 # Scanner Functions
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-def scan_for_credentials(filepath: Path, rel_path: str) -> List[Threat]:
+def scan_for_credentials(filepath: Path, rel_path: str) -> list[Threat]:
     """Scan for potential credential leaks"""
     threats = []
 
@@ -185,7 +181,7 @@ def scan_for_credentials(filepath: Path, rel_path: str) -> List[Threat]:
     return threats
 
 
-def scan_for_temp_files() -> List[Threat]:
+def scan_for_temp_files() -> list[Threat]:
     """Scan for temporary files"""
     threats = []
 
@@ -220,7 +216,7 @@ def scan_for_temp_files() -> List[Threat]:
     return threats
 
 
-def scan_for_junk_files() -> List[Threat]:
+def scan_for_junk_files() -> list[Threat]:
     """Scan for junk/orphaned files"""
     threats = []
 
@@ -245,7 +241,7 @@ def scan_for_junk_files() -> List[Threat]:
     return threats
 
 
-def scan_markdown_for_threats(filepath: Path, rel_path: str) -> List[Threat]:
+def scan_markdown_for_threats(filepath: Path, rel_path: str) -> list[Threat]:
     """Scan markdown files for embedded threats"""
     threats = []
 
@@ -274,7 +270,7 @@ def scan_markdown_for_threats(filepath: Path, rel_path: str) -> List[Threat]:
     return threats
 
 
-def scan_for_broken_links(filepath: Path, rel_path: str) -> List[Threat]:
+def scan_for_broken_links(filepath: Path, rel_path: str) -> list[Threat]:
     """Scan for broken links"""
     threats = []
 
@@ -310,7 +306,7 @@ def scan_for_broken_links(filepath: Path, rel_path: str) -> List[Threat]:
     return threats
 
 
-def scan_for_empty_directories() -> List[Threat]:
+def scan_for_empty_directories() -> list[Threat]:
     """Scan for empty directories"""
     threats = []
 

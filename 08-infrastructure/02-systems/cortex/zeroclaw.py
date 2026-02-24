@@ -7,12 +7,12 @@ Description: Automates system repair based on Matrix violations and Resilience P
 import os
 import sys
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any
 
 # Import Matrix for violation detection
 try:
     sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../matrix")))
-    from matrix import MatrixEngine, ComplianceEdge
+    from matrix import ComplianceEdge, MatrixEngine
 except ImportError:
     print("[ZeroClaw] Warning: Matrix Engine not found.")
     MatrixEngine = None
@@ -28,7 +28,7 @@ class ZeroClaw:
             "Fracture": self._heal_fracture,
         }
 
-    def scan(self) -> List[Any]:
+    def scan(self) -> list[Any]:
         print("[ZeroClaw] Scanning for injuries...")
         if not self.matrix:
             print("[ZeroClaw] Error: Matrix not available.")
@@ -47,7 +47,7 @@ class ZeroClaw:
         print(f"[ZeroClaw] Found {len(violations)} violations.")
         return violations
 
-    def heal(self, violations: List[Any] = None):
+    def heal(self, violations: list[Any] = None):
         if violations is None:
             violations = self.scan()
 

@@ -5,9 +5,7 @@ Description: Analyzes system performance and proposes improvements to Playbooks 
 """
 
 import os
-import yaml
 from pathlib import Path
-from typing import List, Dict, Any
 
 
 class MetaReasoningEngine:
@@ -36,7 +34,7 @@ class MetaReasoningEngine:
         else:
             print("[MetaReasoning] System operating within nominal parameters.")
 
-    def _scan_failures(self) -> List[Dict]:
+    def _scan_failures(self) -> list[dict]:
         """Scan feedback files for error patterns."""
         failures = []
         if not self.feedback_dir.exists():
@@ -44,7 +42,7 @@ class MetaReasoningEngine:
 
         for file in self.feedback_dir.glob("*.md"):
             try:
-                with open(file, "r") as f:
+                with open(file) as f:
                     content = f.read()
                     if "Error" in content or "FAILED" in content:
                         failures.append(
@@ -58,7 +56,7 @@ class MetaReasoningEngine:
                 continue
         return failures
 
-    def _generate_proposal(self, failures: List[Dict]):
+    def _generate_proposal(self, failures: list[dict]):
         """Generate an optimization proposal."""
         proposal_id = f"OPT-{len(os.listdir(self.proposals_dir)) + 1}"
         filename = f"{proposal_id}.md"

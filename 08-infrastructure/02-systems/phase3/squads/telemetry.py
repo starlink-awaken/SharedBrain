@@ -5,9 +5,9 @@ Metrics: formation_time, completion_rate, cci_utilization, coordination_overhead
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import threading
 import time
+from dataclasses import dataclass
 
 __all__ = (
     "SquadMetrics",

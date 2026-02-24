@@ -1,6 +1,6 @@
 import os
 import time
-from typing import Dict, Any, List
+from typing import Any
 
 
 class VisualPrism:
@@ -8,15 +8,15 @@ class VisualPrism:
         self.output_dir = output_dir
         os.makedirs(self.output_dir, exist_ok=True)
 
-    def generate_mermaid(self, chart_type: str, data: Dict[str, Any], filename: str) -> str:
+    def generate_mermaid(self, chart_type: str, data: dict[str, Any], filename: str) -> str:
         path = os.path.join(self.output_dir, f"{filename}.mmd")
         with open(path, "w", encoding="utf-8") as f:
-            f.write(f"graph TD\n")
+            f.write("graph TD\n")
             for node, target in data.items():
                 f.write(f"    {node} --> {target}\n")
         return path
 
-    def generate_consciousness_map(self, stream_data: List[Dict[str, Any]], filename: str) -> str:
+    def generate_consciousness_map(self, stream_data: list[dict[str, Any]], filename: str) -> str:
         path = os.path.join(self.output_dir, f"{filename}_neural.mmd")
         with open(path, "w", encoding="utf-8") as f:
             f.write("graph LR\n")
@@ -29,7 +29,7 @@ class VisualPrism:
                     f.write(f"    class {item['from']} impulse;\n")
         return path
 
-    def generate_evolution_heatmap(self, matrix_data: Dict[str, Any], filename: str) -> str:
+    def generate_evolution_heatmap(self, matrix_data: dict[str, Any], filename: str) -> str:
         path = os.path.join(self.output_dir, f"{filename}_heat.md")
         with open(path, "w", encoding="utf-8") as f:
             f.write("# System Evolution Heatmap\n\n")
@@ -46,7 +46,7 @@ class VisualPrism:
             f.write(f"# {title}\n\n{content}\n")
         return path
 
-    def generate_pulsar_dashboard(self, pulsar_stats: List[Dict[str, Any]], filename: str) -> str:
+    def generate_pulsar_dashboard(self, pulsar_stats: list[dict[str, Any]], filename: str) -> str:
         path = os.path.join(self.output_dir, f"{filename}_dashboard.md")
         with open(path, "w", encoding="utf-8") as f:
             f.write("# PAO Neural Pulsar Dashboard\n\n")
@@ -61,7 +61,7 @@ class VisualPrism:
                 )
         return path
 
-    def generate_neural_stream(self, events: List[Dict[str, Any]], filename: str) -> str:
+    def generate_neural_stream(self, events: list[dict[str, Any]], filename: str) -> str:
         path = os.path.join(self.output_dir, f"{filename}_stream.html")
 
         svg_content = ""
@@ -105,7 +105,7 @@ class VisualPrism:
             f.write(html_content)
         return path
 
-    def generate_symbiosis_dashboard(self, data: Dict[str, Any], filename: str) -> str:
+    def generate_symbiosis_dashboard(self, data: dict[str, Any], filename: str) -> str:
         """Generates the Epoch 3 Symbiosis Dashboard."""
         path = os.path.join(self.output_dir, f"{filename}_symbiosis.md")
         with open(path, "w", encoding="utf-8") as f:

@@ -7,7 +7,6 @@ Usage:
     python3 ils-rollback.py <event_id>
 """
 
-import os
 import sys
 from pathlib import Path
 
@@ -17,6 +16,7 @@ sys.path.insert(0, str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 
 from ils_core import get_ils
+
 
 def main():
     if len(sys.argv) < 2:
@@ -30,10 +30,10 @@ def main():
     success = ils.rollback(event_id)
 
     if success:
-        print(f"✨ Rollback complete.")
+        print("✨ Rollback complete.")
         sys.exit(0)
     else:
-        print(f"❌ Rollback failed. Check logs for details.")
+        print("❌ Rollback failed. Check logs for details.")
         sys.exit(1)
 
 if __name__ == "__main__":

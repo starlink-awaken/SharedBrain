@@ -1,11 +1,12 @@
-import json
 import asyncio
+import json
 import logging
 import os
 import sys
+
 from fastapi import APIRouter
-from pydantic import BaseModel
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
 
 # Add cortex parent to sys.path
 # Current file: .../ui-1/api/routers/chat.py

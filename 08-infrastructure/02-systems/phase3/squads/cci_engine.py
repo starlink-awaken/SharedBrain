@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Mapping, cast
+from typing import cast
 
 from phase3.bus.models import create_envelope
 from phase3.bus.router import MessageRouter, _router
@@ -146,11 +147,11 @@ class CCIEngine:
         from squads.worker_registry import WorkerRegistry
         registry = WorkerRegistry()
         all_workers = registry.discover_workers()
-        
+
         worker_data = all_workers.get(agent_id)
         if not worker_data:
             raise ValueError(f"Agent {agent_id} not found in registry.")
-            
+
         # Map skill names to CAP IDs for evaluation
         from squads.orchestrator import SKILL_MAP
         proficiency = {}
@@ -158,14 +159,14 @@ class CCIEngine:
             cap_id = SKILL_MAP.get(skill_name)
             if cap_id:
                 proficiency[cap_id] = score
-        
+
         agent_profile = AgentCapabilities(
             agent_id=agent_id,
             capabilities=frozenset(proficiency.keys()),
             proficiency=proficiency,
             last_updated=time.time()
         )
-        
+
         return self.evaluate(agent_profile, definition)
 
     def evaluate(self, agent: AgentCapabilities, definition: SquadDefinition) -> CCIResult:

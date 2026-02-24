@@ -4,12 +4,12 @@ Neural Pulsar Daemon Wrapper — Lightweight system heartbeat
 Provides 5-minute pulse without requiring full system bootstrap
 """
 
+import json
 import os
 import sys
 import time
-import json
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/core"))
@@ -35,7 +35,7 @@ def log_heartbeat(pulse_num: int):
             message=f"Neural Pulsar pulse #{pulse_num}",
             metadata={"pulse": pulse_num},
         )
-    except Exception as e:
+    except Exception:
         pass
 
     log_entry = {

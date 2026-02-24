@@ -8,23 +8,23 @@ Description: Predicts system evolution needs based on historical pulse outcome.
 @binding-confidence: 1.0
 """
 
-import os
-import sqlite3
 import json
+import sqlite3
 from pathlib import Path
-from typing import Dict, List, Any, Optional
+from typing import Any
+
 
 class IntentPredictor:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.db_path = self.root_dir / "07-memory/04-sqlite/memory.db"
 
-    def predict_evolution_intent(self) -> Dict[str, Any]:
+    def predict_evolution_intent(self) -> dict[str, Any]:
         """
         Analyze recent pulse outcomes from memory to predict the next evolution focus.
         """
         print("[IntentPredictor] Analyzing system state trends...")
-        
+
         if not self.db_path.exists():
             return {"intent": "stabilize", "target": "system", "reason": "No memory DB found."}
 
@@ -75,7 +75,7 @@ if __name__ == "__main__":
             break
     else:
         root = Path.cwd()
-        
+
     predictor = IntentPredictor(root)
     prediction = predictor.predict_evolution_intent()
     print(f"Prediction: {json.dumps(prediction, indent=2)}")

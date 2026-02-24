@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import itertools
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from types import MappingProxyType
-from typing import Mapping
 
 from phase3.core.constants import CANONICAL_MESSAGE_TYPES, ID_PATTERNS, MessageType
-
 
 VALID_PRIORITIES = frozenset({"critical", "high", "normal", "low"})
 ACK_REQUIRED_PRIORITIES = frozenset({"critical", "high"})
@@ -150,7 +149,7 @@ class DeliveryReceipt:
         _iso8601_or_raise(self.delivered_at, "delivered_at")
 
     @classmethod
-    def from_envelope(cls, envelope: MessageEnvelope, subscriber_id: str) -> "DeliveryReceipt":
+    def from_envelope(cls, envelope: MessageEnvelope, subscriber_id: str) -> DeliveryReceipt:
         return cls(
             event_id=envelope.event_id,
             subscriber_id=subscriber_id,

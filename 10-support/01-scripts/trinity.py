@@ -14,9 +14,8 @@ Version: 2.0.0
 Author: @Worker-OpenCode
 """
 
-import sys
-import os
 import subprocess
+import sys
 from pathlib import Path
 
 # ──────────────────────────────────────────────
@@ -158,7 +157,7 @@ def print_main_help() -> None:
     """Print top-level help with ASCII art and command tree."""
     print(TRINITY_LOGO)
     print(f"  {C_BOLD}USAGE{C_RESET}")
-    print(f"    trinity <group> <command> [args...]\n")
+    print("    trinity <group> <command> [args...]\n")
     print(f"  {C_BOLD}COMMAND GROUPS{C_RESET}")
 
     for group_name, group_data in COMMAND_REGISTRY.items():
@@ -173,8 +172,8 @@ def print_main_help() -> None:
     print(f"    trinity exec task --dry-run    {C_DIM}# Scan tasks (preview){C_RESET}")
 
     print(f"\n  {C_BOLD}OPTIONS{C_RESET}")
-    print(f"    --help, -h     Show this help message")
-    print(f"    --version, -v  Show version information")
+    print("    --help, -h     Show this help message")
+    print("    --version, -v  Show version information")
 
     print(f"\n  {C_DIM}Run 'trinity <group> --help' for group-specific commands.{C_RESET}\n")
 
@@ -213,7 +212,7 @@ def print_group_help(group_name: str) -> None:
 def print_version() -> None:
     """Print version info."""
     print(f"Trinity Kernel CLI v{VERSION}")
-    print(f"SharedBrain Genesis (v2.0)")
+    print("SharedBrain Genesis (v2.0)")
     print(f"Root: {ROOT_DIR}")
 
 
@@ -242,7 +241,7 @@ def main() -> int:
     if group_name not in COMMAND_REGISTRY:
         print(f"{C_RED}✗ Unknown group:{C_RESET} '{group_name}'")
         print(f"  Available groups: {', '.join(COMMAND_REGISTRY.keys())}")
-        print(f"  Run 'trinity --help' for usage.")
+        print("  Run 'trinity --help' for usage.")
         return 2
 
     # Group-level help

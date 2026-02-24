@@ -25,11 +25,9 @@ Author: @Worker-Antigravity
 Created: 2026-02-15
 """
 
-import sys
 import re
-import os
+import sys
 from pathlib import Path
-from typing import Dict, List, Tuple, Optional, Set
 
 # Try to import yaml, fall back to manual parsing if not available
 try:
@@ -137,7 +135,7 @@ def colorize(text: str, color: str) -> str:
     return text
 
 
-def parse_frontmatter_manual(content: str) -> Tuple[Optional[Dict], str]:
+def parse_frontmatter_manual(content: str) -> tuple[dict | None, str]:
     """Manually parse YAML frontmatter without external dependencies."""
     match = re.match(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL)
     if not match:
@@ -174,7 +172,7 @@ def parse_frontmatter_manual(content: str) -> Tuple[Optional[Dict], str]:
     return result, "OK"
 
 
-def parse_frontmatter(content: str) -> Tuple[Optional[Dict], str]:
+def parse_frontmatter(content: str) -> tuple[dict | None, str]:
     """Parse YAML frontmatter using yaml library or manual parsing."""
     if HAS_YAML:
         match = re.match(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL)
@@ -192,7 +190,7 @@ def parse_frontmatter(content: str) -> Tuple[Optional[Dict], str]:
         return parse_frontmatter_manual(content)
 
 
-def find_rfc_files(base_path: Path, scope: str = "all") -> List[Path]:
+def find_rfc_files(base_path: Path, scope: str = "all") -> list[Path]:
     """Find RFC files based on scope."""
     rfc_files = []
 
@@ -220,7 +218,7 @@ def find_rfc_files(base_path: Path, scope: str = "all") -> List[Path]:
 # ============================================================================
 
 
-def validate_filename(filename: str) -> Tuple[bool, List[str]]:
+def validate_filename(filename: str) -> tuple[bool, list[str]]:
     """
     Validate RFC filename follows convention: rfc--name--YYYYMMDD.md
 
@@ -256,7 +254,7 @@ def validate_filename(filename: str) -> Tuple[bool, List[str]]:
     return len(errors) == 0, errors
 
 
-def validate_frontmatter(frontmatter: Dict) -> Tuple[bool, List[str], List[str]]:
+def validate_frontmatter(frontmatter: dict) -> tuple[bool, list[str], list[str]]:
     """
     Validate RFC frontmatter metadata.
 
@@ -308,8 +306,8 @@ def validate_frontmatter(frontmatter: Dict) -> Tuple[bool, List[str], List[str]]
 
 
 def validate_structure(
-    content: str, rfc_type: Optional[str] = None
-) -> Tuple[bool, List[str], List[str]]:
+    content: str, rfc_type: str | None = None
+) -> tuple[bool, list[str], list[str]]:
     """
     Validate RFC document structure.
 
@@ -333,7 +331,7 @@ def validate_structure(
 
     # Check for standard RFC structure (at least §0 and §1)
     has_section_0 = bool(re.search(r"^## 0\.", content, re.MULTILINE))
-    has_section_1 = bool(re.search(r"^## 1\.", content, re.MULTILINE))
+    bool(re.search(r"^## 1\.", content, re.MULTILINE))
 
     if not has_section_0:
         errors.append("Missing §0 (Executive Summary/Abstract)")
@@ -352,7 +350,7 @@ def validate_structure(
     return len(errors) == 0, errors, warnings
 
 
-def check_file(file_path: Path, verbose: bool = False) -> Tuple[bool, Dict]:
+def check_file(file_path: Path, verbose: bool = False) -> tuple[bool, dict]:
     """
     Perform all checks on a single RFC file.
 
@@ -414,7 +412,7 @@ def check_file(file_path: Path, verbose: bool = False) -> Tuple[bool, Dict]:
     return passed, results
 
 
-def print_results(results: Dict, verbose: bool = False):
+def print_results(results: dict, verbose: bool = False):
     """Print check results for a single file."""
     file_path = results["file"]
     passed = len(results["errors"]) == 0
@@ -441,7 +439,7 @@ def print_results(results: Dict, verbose: bool = False):
         print(f"  {colorize('Type:', CYAN)} {fm.get('Type', 'N/A')}")
 
 
-def print_summary(all_results: List[Tuple[bool, Dict]]):
+def print_summary(all_results: list[tuple[bool, dict]]):
     """Print summary of all checks."""
     total = len(all_results)
     passed = sum(1 for p, _ in all_results if p)

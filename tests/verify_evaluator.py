@@ -1,11 +1,11 @@
 import sys
 from pathlib import Path
-import pytest
 from unittest.mock import MagicMock
 
 # Correct pathing
 sys.path.append('08-infrastructure/02-systems/governance/constraints/engine')
 from evaluator import RuleEvaluator
+
 
 class MockEdge:
     def __init__(self, relation=None, source=None, target=None, source_layer=None):
@@ -39,18 +39,18 @@ def test_check_bootstrap_loop():
     mock_loader = MagicMock()
     mock_nodes = [MockNode(id='A'), MockNode(id='B')]
     mock_loader.get_nodes.return_value = mock_nodes
-    
+
     # A -> B, B -> A
     edges_a = [MockEdge(relation='derivation', source='A', target='B')]
     edges_b = [MockEdge(relation='derivation', source='B', target='A')]
-    
+
     def get_edges(node, direction="out"):
         if node == 'A' and direction == "out": return edges_a
         if node == 'B' and direction == "out": return edges_b
         return []
-        
+
     mock_loader.get_edges.side_effect = get_edges
-    
+
     evaluator = RuleEvaluator(Path('/tmp'), graph_loader=mock_loader)
     rule = {'id': 'test_bootstrap', 'name': 'Test Bootstrap', 'severity': 'medium'}
     violations = evaluator._check_bootstrap(rule)
@@ -60,20 +60,20 @@ def test_check_bootstrap_loop():
 def test_check_coverage_low():
     mock_loader = MagicMock()
     mock_nodes = [
-        MockNode(id='node1', node_type='protocol'), 
-        MockNode(id='node2'), 
+        MockNode(id='node1', node_type='protocol'),
+        MockNode(id='node2'),
         MockNode(id='node3')
     ]
     mock_loader.get_nodes.return_value = mock_nodes
     # node1 weighted as 2.0 (protocol), others 1.0. Total = 4.0
-    
+
     # Only node2 has derivation input. Covered = 1.0. 1/4 = 25% < 80%
     mock_loader.get_edges.return_value = [] # Default no input
-    
+
     evaluator = RuleEvaluator(Path('/tmp'), graph_loader=mock_loader)
     rule = {
-        'id': 'test_coverage', 
-        'name': 'Test Coverage', 
+        'id': 'test_coverage',
+        'name': 'Test Coverage',
         'severity': 'medium',
         'weights': {'protocol': 2.0, 'default': 1.0},
         'condition': {'min_coverage': 0.8}

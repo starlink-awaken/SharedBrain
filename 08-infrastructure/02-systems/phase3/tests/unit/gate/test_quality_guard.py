@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import FrozenInstanceError
-from datetime import datetime, timedelta, timezone
 import threading
 import time
+from dataclasses import FrozenInstanceError
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import pytest
@@ -62,7 +62,7 @@ def _make_empty_bundle(gate_level: GateLevel) -> EvidenceBundle:
     object.__setattr__(bundle, "gate_id", f"{gate_level.value}-runtime-901")
     object.__setattr__(bundle, "gate_level", gate_level)
     object.__setattr__(bundle, "intent_id", "INT-20260220-901")
-    object.__setattr__(bundle, "evidence_items", tuple())
+    object.__setattr__(bundle, "evidence_items", ())
     object.__setattr__(bundle, "collected_at", time.time())
     object.__setattr__(bundle, "collector", "test")
     object.__setattr__(bundle, "metadata", {})
@@ -99,7 +99,7 @@ def test_quality_report_creation_passed_true() -> None:
         gate_level=GateLevel.G0,
         passed=True,
         checks=(check,),
-        failed_checks=tuple(),
+        failed_checks=(),
         missing_types=frozenset(),
         total_evidence=1,
         checked_at=time.time(),

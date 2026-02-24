@@ -1,25 +1,25 @@
 """
 LLM路由器核心模块
 """
-import random
-from typing import Dict, Optional, Any, List
 import logging
+import random
+from typing import Any
 
 from .config import get_config
-from .rate_limiter import get_rate_limiter
 from .providers.base import BaseProvider, ProviderError, RateLimitError
+from .providers.baseten import BasetenProvider
 
 # Import all provider implementations
 from .providers.cerebras import CerebrasProvider
-from .providers.groq import GroqProvider
 from .providers.cloudflare import CloudflareProvider
-from .providers.baseten import BasetenProvider
-from .providers.longcat import LongCatProvider
+from .providers.groq import GroqProvider
 from .providers.local import LocalProvider
+from .providers.longcat import LongCatProvider
+from .providers.nvidia import NvidiaProvider
 from .providers.ollama import OllamaProvider
 from .providers.opencode import OpenCodeProvider
-from .providers.nvidia import NvidiaProvider
 from .providers.siliconflow import SiliconFlowProvider
+from .rate_limiter import get_rate_limiter
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +45,7 @@ class LLMRouter:
         "siliconflow": SiliconFlowProvider,
     }
 
-    def __init__(self, config_path: Optional[str] = None):
+    def __init__(self, config_path: str | None = None):
         """
         初始化路由器
 
@@ -59,7 +59,7 @@ class LLMRouter:
         self.rate_limiter = get_rate_limiter()
 
         # 初始化providers
-        self.providers: Dict[str, BaseProvider] = {}
+        self.providers: dict[str, BaseProvider] = {}
         self._initialize_providers()
 
         # 设置默认路由策略
@@ -104,7 +104,7 @@ class LLMRouter:
         if not self.providers:
             raise RuntimeError("没有可用的provider，请配置至少一个有效的API Key")
 
-    def route(self, model: str, strategy: Optional[str] = None) -> BaseProvider:
+    def route(self, model: str, strategy: str | None = None) -> BaseProvider:
         """
         根据模型和策略选择provider
 
@@ -184,13 +184,13 @@ class LLMRouter:
     def chat(
         self,
         prompt: str,
-        model: Optional[str] = None,
-        provider: Optional[str] = None,
-        strategy: Optional[str] = None,
+        model: str | None = None,
+        provider: str | None = None,
+        strategy: str | None = None,
         temperature: float = 0.7,
-        max_tokens: Optional[int] = None,
+        max_tokens: int | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         聊天接口
 
@@ -230,14 +230,14 @@ class LLMRouter:
 
     def chat_completion(
         self,
-        messages: List[Dict],
-        model: Optional[str] = None,
-        provider: Optional[str] = None,
-        strategy: Optional[str] = None,
+        messages: list[dict],
+        model: str | None = None,
+        provider: str | None = None,
+        strategy: str | None = None,
         temperature: float = 0.7,
-        max_tokens: Optional[int] = None,
+        max_tokens: int | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         聊天补全接口（多轮对话）
 
@@ -293,7 +293,7 @@ class LLMRouter:
         selected_provider = self.route(model, strategy)
 
         errors = []
-        for attempt in range(len(self.providers)):
+        for _attempt in range(len(self.providers)):
             try:
                 result = selected_provider.chat(
                     messages=messages,
@@ -332,7 +332,7 @@ class LLMRouter:
         error_summary = "; ".join([f"{p}: {e}" for p, e in errors])
         raise ProviderError(f"所有provider都失败: {error_summary}")
 
-    def get_stats(self) -> Dict:
+    def get_stats(self) -> dict:
         """
         获取所有provider的使用统计
 
@@ -348,7 +348,7 @@ class LLMRouter:
             stats[name] = provider.get_usage_stats()
         return stats
 
-    def get_available_models(self) -> Dict[str, List[str]]:
+    def get_available_models(self) -> dict[str, list[str]]:
         """
         获取所有provider的可用模型
 

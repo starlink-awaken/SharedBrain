@@ -1,7 +1,6 @@
 import json
 import os
-import time
-from typing import Dict, Any, List
+from typing import Any
 
 
 class ContextEngineer:
@@ -31,14 +30,14 @@ class ContextEngineer:
             with open(self.templates_path, "w", encoding="utf-8") as f:
                 json.dump(initial_templates, f, indent=2, ensure_ascii=False)
 
-    def _load_templates(self) -> Dict[str, Any]:
-        with open(self.templates_path, "r", encoding="utf-8") as f:
+    def _load_templates(self) -> dict[str, Any]:
+        with open(self.templates_path, encoding="utf-8") as f:
             return json.load(f)
 
-    def get_context_envelope(self, task_type: str, system_state: Dict[str, Any]) -> str:
+    def get_context_envelope(self, task_type: str, system_state: dict[str, Any]) -> str:
         template = self.templates.get(task_type, self.templates["default_task"])
 
-        envelope = f"### TASK ENVELOPE ###\n"
+        envelope = "### TASK ENVELOPE ###\n"
         envelope += f"Intent: {template['prefix']}\n"
         envelope += f"Governance: {system_state.get('l0_status', 'ACTIVE')}\n"
         envelope += f"Constraints: {', '.join(template['constraints'])}\n"

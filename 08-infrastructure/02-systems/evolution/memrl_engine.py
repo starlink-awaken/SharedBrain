@@ -3,13 +3,13 @@
 MEMRL Reward Engine - 基于 MEMRL (Intent-Experience-Utility triplets) 的奖励分配引擎。
 Integrated with qmd storage for Recursive Memory (SkillForge).
 """
-import os
-import sys
 import json
-import yaml
+import sys
 from datetime import datetime
-from typing import Dict, List, Any, Optional
 from pathlib import Path
+from typing import Any, Optional
+
+import yaml
 
 # Add paths for internal modules
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent
@@ -18,27 +18,27 @@ sys.path.append(str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
 
 try:
-    from ils_core import get_ils, EventType
-    from qmd_store import QMDStore, QMDNode
+    from ils_core import EventType, get_ils
+    from qmd_store import QMDNode, QMDStore
 except ImportError:
     get_ils = None
     QMDStore = None
     QMDNode = None
 
 class Intent:
-    def __init__(self, intent_id: str, description: str, goal: str, constraints: List[str] = None):
+    def __init__(self, intent_id: str, description: str, goal: str, constraints: list[str] = None):
         self.id = intent_id; self.description = description; self.goal = goal; self.constraints = constraints or []; self.created_at = datetime.now().isoformat()
-    def to_dict(self) -> Dict: return {"id": self.id, "description": self.description, "goal": self.goal, "constraints": self.constraints, "created_at": self.created_at}
+    def to_dict(self) -> dict: return {"id": self.id, "description": self.description, "goal": self.goal, "constraints": self.constraints, "created_at": self.created_at}
 
 class Experience:
     def __init__(self, experience_id: str, intent_id: str, action: str, result: str, feedback: float = 0.0, utility: float = 0.0, duration_seconds: float = 0.0):
         self.id = experience_id; self.intent_id = intent_id; self.action = action; self.result = result; self.feedback = feedback; self.utility = utility; self.duration_seconds = duration_seconds; self.created_at = datetime.now().isoformat()
-    def to_dict(self) -> Dict: return {"id": self.id, "intent_id": self.intent_id, "action": self.action, "result": self.result, "feedback": self.feedback, "utility": self.utility, "duration_seconds": self.duration_seconds, "created_at": self.created_at}
+    def to_dict(self) -> dict: return {"id": self.id, "intent_id": self.intent_id, "action": self.action, "result": self.result, "feedback": self.feedback, "utility": self.utility, "duration_seconds": self.duration_seconds, "created_at": self.created_at}
 
 class Utility:
     WEIGHTS = {"feedback": 0.4, "goal_alignment": 0.3, "constraint_penalty": 0.2, "consistency": 0.1}
     @staticmethod
-    def calculate(intent: Intent, experience: Experience, history: List['Experience'] = None) -> float:
+    def calculate(intent: Intent, experience: Experience, history: list['Experience'] = None) -> float:
         base = (experience.feedback + 1) / 2
         goal = 1.0 if intent.goal.lower() in experience.result.lower() else 0.5
         penalty = 1.0
@@ -51,10 +51,10 @@ class Utility:
         return min(1.0, max(0.0, base*0.4 + goal*0.3 + penalty*0.2 + consist*0.1))
 
 class Gene:
-    def __init__(self, gene_id: str, name: str, pattern: str, utility: float, experience_ids: List[str], trigger_conditions: Dict = None, expression_template: str = None):
+    def __init__(self, gene_id: str, name: str, pattern: str, utility: float, experience_ids: list[str], trigger_conditions: dict = None, expression_template: str = None):
         self.id = gene_id; self.name = name; self.pattern = pattern; self.utility = utility; self.experience_ids = experience_ids; self.trigger_conditions = trigger_conditions or {"min_utility": 0.7, "context_keywords": [], "max_age_days": 30}; self.expression_template = expression_template or "{pattern}"; self.activation_count = 0; self.last_activated = None; self.created_at = datetime.now().isoformat()
-    
-    def should_activate(self, context: Dict) -> bool:
+
+    def should_activate(self, context: dict) -> bool:
         if context.get("current_utility", 1.0) < self.trigger_conditions.get("min_utility", 0.7): return False
         kws = self.trigger_conditions.get("context_keywords", [])
         if kws:
@@ -62,12 +62,12 @@ class Gene:
             if not any(k.lower() in txt for k in kws): return False
         return True
 
-    def activate(self, context: Dict) -> str:
+    def activate(self, context: dict) -> str:
         self.activation_count += 1; self.last_activated = datetime.now().isoformat()
         return self.expression_template.format(pattern=self.pattern, name=self.name, utility=self.utility, **context)
 
     @staticmethod
-    def from_dict(data: Dict) -> 'Gene':
+    def from_dict(data: dict) -> 'Gene':
         g = Gene(data['id'], data['name'], data['pattern'], data['utility'], data.get('experience_ids', []), data.get('trigger_conditions'), data.get('expression_template'))
         g.activation_count = data.get('activation_count', 0); g.last_activated = data.get('last_activated'); g.created_at = data.get('created_at')
         return g
@@ -79,12 +79,12 @@ class Gene:
         node.title = f"Gene: {self.name}"
         return node
 
-    def to_dict(self) -> Dict: return {"id": self.id, "name": self.name, "pattern": self.pattern, "utility": self.utility, "experience_ids": self.experience_ids, "trigger_conditions": self.trigger_conditions, "expression_template": self.expression_template, "activation_count": self.activation_count, "last_activated": self.last_activated, "created_at": self.created_at}
+    def to_dict(self) -> dict: return {"id": self.id, "name": self.name, "pattern": self.pattern, "utility": self.utility, "experience_ids": self.experience_ids, "trigger_conditions": self.trigger_conditions, "expression_template": self.expression_template, "activation_count": self.activation_count, "last_activated": self.last_activated, "created_at": self.created_at}
 
 class MEMRLEngine:
     def __init__(self, storage_path: str = "07-memory/06-memrl", qmd_store: Optional['QMDStore'] = None):
         self.storage_path = Path(storage_path); self.qmd_store = qmd_store or (QMDStore() if QMDStore else None); self.ils = get_ils() if get_ils else None
-        self.intents: Dict[str, Intent] = {}; self.experiences: Dict[str, Experience] = {}; self.genes: Dict[str, Gene] = {}; self._load()
+        self.intents: dict[str, Intent] = {}; self.experiences: dict[str, Experience] = {}; self.genes: dict[str, Gene] = {}; self._load()
 
     def _load(self):
         self.storage_path.mkdir(parents=True, exist_ok=True)
@@ -102,20 +102,20 @@ class MEMRLEngine:
         for n, c in [("intents", self.intents), ("experiences", self.experiences), ("genes", self.genes)]:
             with open(self.storage_path / f"{n}.json", 'w') as f: json.dump([v.to_dict() for v in c.values()], f, indent=2)
 
-    def capture_intent(self, description: str, goal: str, constraints: List[str] = None) -> str:
+    def capture_intent(self, description: str, goal: str, constraints: list[str] = None) -> str:
         id = f"intent-{len(self.intents) + 1:04d}"; self.intents[id] = Intent(id, description, goal, constraints); self._save(); return id
 
     def add_experience(self, intent_id: str, action: str, result: str, feedback: float = 0.0) -> str:
         if intent_id not in self.intents: raise ValueError("Not found")
         id = f"exp-{len(self.experiences) + 1:04d}"; exp = Experience(id, intent_id, action, result, feedback); exp.utility = Utility.calculate(self.intents[intent_id], exp); self.experiences[id] = exp; self._save(); return id
 
-    def get_genes_for_context(self, context: Dict) -> List[Gene]:
+    def get_genes_for_context(self, context: dict) -> list[Gene]:
         active = []
         for g in self.genes.values():
             if g.should_activate(context): active.append(g)
         return sorted(active, key=lambda g: g.utility, reverse=True)
 
-    def distill_gene(self, intent_id: str, min_utility: float = 0.7) -> Optional[str]:
+    def distill_gene(self, intent_id: str, min_utility: float = 0.7) -> str | None:
         exps = [e for e in self.experiences.values() if e.intent_id == intent_id and e.utility >= min_utility]
         if not exps: return None
         intent = self.intents[intent_id]; id = f"gene-{len(self.genes) + 1:04d}"; best = max(exps, key=lambda e: e.utility)

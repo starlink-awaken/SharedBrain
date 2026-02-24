@@ -16,16 +16,15 @@ Governance Sync — SharedBrain 治理数据同步模块
     python governance_sync.py --verbose    # 显示详细信息
 """
 
-import os
-import sys
-import json
-import subprocess
-import hashlib
 import argparse
-from pathlib import Path
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from typing import Dict, List, Tuple, Optional
-from dataclasses import dataclass, asdict
+from pathlib import Path
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -68,8 +67,8 @@ class SyncResult:
     new_files: int
     modified_files: int
     deleted_files: int
-    warnings: List[str]
-    errors: List[str]
+    warnings: list[str]
+    errors: list[str]
     timestamp: str
 
 
@@ -99,7 +98,7 @@ def compute_file_hash(filepath: Path) -> str:
         return f"error:{e}"
 
 
-def get_git_status() -> Dict[str, str]:
+def get_git_status() -> dict[str, str]:
     """Get git repository status"""
     try:
         result = subprocess.run(
@@ -150,13 +149,13 @@ def get_git_commit() -> str:
         return "unknown"
 
 
-def load_sync_state() -> Dict[str, FileState]:
+def load_sync_state() -> dict[str, FileState]:
     """Load previous sync state"""
     if not SYNC_STATE_FILE.exists():
         return {}
 
     try:
-        with open(SYNC_STATE_FILE, "r", encoding="utf-8") as f:
+        with open(SYNC_STATE_FILE, encoding="utf-8") as f:
             data = json.load(f)
 
         return {
@@ -167,7 +166,7 @@ def load_sync_state() -> Dict[str, FileState]:
         return {}
 
 
-def save_sync_state(state: Dict[str, FileState], result: SyncResult) -> bool:
+def save_sync_state(state: dict[str, FileState], result: SyncResult) -> bool:
     """Save sync state"""
     try:
         SYNC_STATE_FILE.parent.mkdir(exist_ok=True)
@@ -178,11 +177,11 @@ def save_sync_state(state: Dict[str, FileState], result: SyncResult) -> bool:
         with open(SYNC_STATE_FILE, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
         return True
-    except Exception as e:
+    except Exception:
         return False
 
 
-def scan_governance_files() -> List[Path]:
+def scan_governance_files() -> list[Path]:
     """Scan all governance files"""
     files = []
 
@@ -205,7 +204,7 @@ def scan_governance_files() -> List[Path]:
     return sorted(files)
 
 
-def validate_frontmatter(filepath: Path) -> Tuple[bool, List[str]]:
+def validate_frontmatter(filepath: Path) -> tuple[bool, list[str]]:
     """Validate markdown file frontmatter"""
     errors = []
 
@@ -323,7 +322,7 @@ def run_sync(dry_run: bool = False, verbose: bool = False) -> SyncResult:
 
     # 4. Sync each file
     print(f"{C_DIM}[4/4] Syncing files...{C_RESET}")
-    new_state: Dict[str, FileState] = {}
+    new_state: dict[str, FileState] = {}
 
     # Track old paths for deletion detection
     old_paths = set(old_state.keys())

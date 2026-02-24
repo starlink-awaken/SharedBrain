@@ -1,5 +1,4 @@
 import re
-from typing import List, Dict
 
 
 class ModelRuleEngine:
@@ -10,7 +9,7 @@ class ModelRuleEngine:
             re.compile(r"@ts-ignore", re.IGNORECASE),
         ]
 
-    def validate_output(self, content: str) -> List[str]:
+    def validate_output(self, content: str) -> list[str]:
         violations = []
         for pattern in self.forbidden_patterns:
             if pattern.search(content):

@@ -9,12 +9,12 @@ Sovereign Relay - WebSocket 中继服务器，用于远程 Cortex 命令执行�
 - Encryption: 端到端加密
 """
 import asyncio
-import json
 import hashlib
 import hmac
+import json
 import os
+from collections.abc import Callable
 from datetime import datetime
-from typing import Dict, List, Optional, Callable
 from enum import Enum
 
 
@@ -38,13 +38,13 @@ class CommandType(Enum):
 
 class RelayMessage:
     """中继消息格式"""
-    def __init__(self, msg_type: str, payload: Dict, command_id: str = None):
+    def __init__(self, msg_type: str, payload: dict, command_id: str = None):
         self.type = msg_type
         self.payload = payload
         self.command_id = command_id or f"cmd-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         self.timestamp = datetime.now().isoformat()
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         return {
             "type": self.type,
             "payload": self.payload,
@@ -53,7 +53,7 @@ class RelayMessage:
         }
 
     @staticmethod
-    def from_dict(data: Dict) -> 'RelayMessage':
+    def from_dict(data: dict) -> 'RelayMessage':
         msg = RelayMessage(data["type"], data["payload"], data.get("command_id"))
         msg.timestamp = data.get("timestamp", datetime.now().isoformat())
         return msg
@@ -63,7 +63,7 @@ class AuthManager:
     """认证管理器"""
     def __init__(self, secret_key: str = None):
         self.secret_key = secret_key or os.environ.get("RELAY_SECRET", "default-secret-change-me")
-        self.tokens: Dict[str, Dict] = {}
+        self.tokens: dict[str, dict] = {}
 
     def generate_token(self, client_id: str, expires_in: int = 3600) -> str:
         """生成访问令牌"""
@@ -84,7 +84,7 @@ class AuthManager:
         }
         return token
 
-    def verify_token(self, token: str) -> Optional[str]:
+    def verify_token(self, token: str) -> str | None:
         """验证令牌，返回 client_id"""
         import time
 
@@ -108,7 +108,7 @@ class AuthManager:
 
 class CortexCommand:
     """Cortex 命令封装"""
-    def __init__(self, cmd_id: str, cmd_type: CommandType, action: str, params: Dict = None):
+    def __init__(self, cmd_id: str, cmd_type: CommandType, action: str, params: dict = None):
         self.id = cmd_id
         self.type = cmd_type
         self.action = action
@@ -119,7 +119,7 @@ class CortexCommand:
         self.created_at = datetime.now().isoformat()
         self.completed_at = None
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         return {
             "id": self.id,
             "type": self.type.value,
@@ -142,9 +142,9 @@ class SovereignRelay:
         self.port = port
         self.auth = AuthManager(secret_key)
         self.server = None
-        self.clients: Dict[str, asyncio.WebSocketServerProtocol] = {}
-        self.command_handlers: Dict[str, Callable] = {}
-        self.commands: Dict[str, CortexCommand] = {}
+        self.clients: dict[str, asyncio.WebSocketServerProtocol] = {}
+        self.command_handlers: dict[str, Callable] = {}
+        self.commands: dict[str, CortexCommand] = {}
 
     async def start(self):
         """启动中继服务器"""
@@ -242,7 +242,7 @@ class SovereignRelay:
 
             await self.send_to_client(client_id, RelayMessage("command_failed", command.to_dict()))
 
-    async def execute_action(self, action: str, params: Dict) -> Dict:
+    async def execute_action(self, action: str, params: dict) -> dict:
         """执行具体动作 - 可扩展"""
         # 这里可以集成实际的 Cortex 执行逻辑
         return {
@@ -288,7 +288,7 @@ class RelayClient:
         self.url = url
         self.token = token
         self.ws = None
-        self.command_handlers: Dict[str, Callable] = {}
+        self.command_handlers: dict[str, Callable] = {}
 
     async def connect(self):
         """连接到中继服务器"""
@@ -309,7 +309,7 @@ class RelayClient:
 
         return data
 
-    async def execute(self, action: str, params: Dict = None) -> Dict:
+    async def execute(self, action: str, params: dict = None) -> dict:
         """执行命令"""
         msg = RelayMessage("execute", {"action": action, "params": params or {}})
         await self.ws.send(json.dumps(msg.to_dict()))

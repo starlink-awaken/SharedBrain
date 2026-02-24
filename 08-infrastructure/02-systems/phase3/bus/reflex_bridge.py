@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from threading import Lock
-from typing import Callable
 
 from phase3.bus.models import MessageEnvelope, create_envelope
 from phase3.core.constants import CANONICAL_MESSAGE_TYPES, MessageType

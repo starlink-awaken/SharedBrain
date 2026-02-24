@@ -4,10 +4,10 @@ import json
 import os
 import threading
 import time
+from collections.abc import Callable, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 from types import MappingProxyType
-from typing import Callable, Mapping
 
 from phase3.kpi.alerts import KPIAlert, KPIAlertSeverity
 from phase3.kpi.baseline import PRIMARY_KPIS, SECONDARY_KPIS, TERTIARY_KPIS

@@ -1,6 +1,5 @@
 import os
 import time
-import datetime
 
 
 def check_health():

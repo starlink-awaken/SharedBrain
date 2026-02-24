@@ -45,7 +45,7 @@ def _evidence_payload(
 def test_validate_accepts_all_known_evidence_type_contracts(evidence_type: str) -> None:
     result = EvidenceContract.validate(_evidence_payload(evidence_type=evidence_type))
     assert result.valid is True
-    assert result.errors == tuple()
+    assert result.errors == ()
     assert result.evidence is not None
 
 
@@ -191,7 +191,7 @@ def test_evaluate_passes_exact_threshold_and_fresh_evidence() -> None:
     result = EvidenceContract.evaluate(validated.evidence, now=now)
 
     assert result.valid is True
-    assert result.errors == tuple()
+    assert result.errors == ()
 
 
 def test_evaluate_accumulates_stale_and_below_threshold_errors() -> None:

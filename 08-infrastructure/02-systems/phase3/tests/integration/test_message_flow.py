@@ -9,9 +9,9 @@ from collections.abc import Generator
 from typing import cast
 
 import pytest
-
-from memory.event_log import EventLogManager
 from memory import event_log as event_log_module
+from memory.event_log import EventLogManager
+
 from phase3.bus.ack_manager import _ack_manager
 from phase3.bus.models import BROADCAST_TARGET, DeliveryReceipt, MessageEnvelope
 from phase3.bus.router import _router

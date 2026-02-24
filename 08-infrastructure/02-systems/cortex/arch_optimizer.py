@@ -6,14 +6,15 @@ Description: Proposes code refactors based on persistent violation patterns.
 
 import sqlite3
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any
+
 
 class ArchOptimizer:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.db_memory = self.root_dir / "07-memory/04-sqlite/memory.db"
 
-    def analyze_structural_debt(self) -> List[Dict[str, Any]]:
+    def analyze_structural_debt(self) -> list[dict[str, Any]]:
         """Identifies modules with repeated violations over time."""
         proposals = []
         try:
@@ -22,13 +23,13 @@ class ArchOptimizer:
                 rows = conn.execute(
                     "SELECT metadata FROM experiences WHERE concept='CortexPulse' ORDER BY id DESC LIMIT 20"
                 ).fetchall()
-                
+
                 # Placeholder for complex pattern analysis
                 # In a real scenario, this would aggregate rule violations by directory
                 debt_detected = False
                 if len(rows) > 5:
                     debt_detected = True # Heuristic for P8.2 activation
-                
+
                 if debt_detected:
                     proposals.append({
                         "target": "08-infrastructure/02-systems/matrix",

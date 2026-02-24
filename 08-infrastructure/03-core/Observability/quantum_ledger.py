@@ -1,10 +1,7 @@
-import os
 import json
-import sqlite3
 import time
-import re
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any
 
 
 class QuantumLedger:
@@ -17,7 +14,7 @@ class QuantumLedger:
         self.root_dir = Path(root_dir)
         self.ledger_path = self.root_dir / "09-output/01-reports/system_dna_ledger.json"
 
-    def audit_dna(self) -> Dict[str, Any]:
+    def audit_dna(self) -> dict[str, Any]:
         """Exhaustive count of all logic and physical primitives."""
         print("🧬 [QuantumLedger] Sequencing System DNA...")
 
@@ -50,7 +47,7 @@ class QuantumLedger:
             json.dump(dna, f, indent=2)
         return dna
 
-    def _count_layer(self, path: str, primary_marker: str) -> Dict[str, int]:
+    def _count_layer(self, path: str, primary_marker: str) -> dict[str, int]:
         p = self.root_dir / path
         if not p.exists():
             return {"files": 0, "markers": 0}

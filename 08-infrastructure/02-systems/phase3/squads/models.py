@@ -10,12 +10,13 @@ import itertools
 import re
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from types import MappingProxyType
-from typing import Final, Mapping, cast
+from typing import Final, cast
 
-from phase3.core.constants import GateLevel, RACI_ROLES
+from phase3.core.constants import RACI_ROLES, GateLevel
 from phase3.core.id_validator import IdValidator
 from phase3.core.state_machines import SQUAD_TRANSITIONS, StateMachine
 
@@ -253,7 +254,7 @@ class SquadRegistry:
             squad_id=resolved_squad_id,
             definition=definition,
             mandate=mandate,
-            members=tuple(),
+            members=(),
             state_machine=create_squad_machine(),
             formed_at=time.time(),
             dissolved_at=None,

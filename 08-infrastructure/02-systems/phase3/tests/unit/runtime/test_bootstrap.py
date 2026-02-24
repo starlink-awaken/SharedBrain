@@ -163,7 +163,7 @@ def test_bootstrap_phase3_fails_when_reflex_bridge_not_active(
     monkeypatch.setattr(
         bootstrap_module,
         "_activate_reflex_bridge",
-        lambda _: _FakeBridge(event_types=tuple()),
+        lambda _: _FakeBridge(event_types=()),
     )
 
     with pytest.raises(RuntimeError, match="Runtime bootstrap verification failed"):

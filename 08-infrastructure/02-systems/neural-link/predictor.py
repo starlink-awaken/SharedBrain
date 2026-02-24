@@ -1,7 +1,3 @@
-import os
-import json
-from pathlib import Path
-from typing import Dict, Optional
 
 
 class IntentPredictor:
@@ -13,7 +9,7 @@ class IntentPredictor:
             "debug": ["error", "exception", "traceback", "bug"],
         }
 
-    def predict(self, context: Dict) -> Dict:
+    def predict(self, context: dict) -> dict:
         text = context.get("content", "").lower()
 
         for intent, keywords in self.intents.items():

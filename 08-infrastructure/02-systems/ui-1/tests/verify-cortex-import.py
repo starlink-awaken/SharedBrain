@@ -1,6 +1,5 @@
-import sys
 import os
-from fastapi import FastAPI
+import sys
 
 # Adjust sys.path to include api directory
 current_dir = os.path.dirname(os.path.abspath(__file__))

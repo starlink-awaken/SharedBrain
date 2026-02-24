@@ -12,10 +12,11 @@ MCP Tool Registry - MCP 工具注册中心
 import asyncio
 import json
 import time
-from typing import Any, Callable, Dict, List, Optional, Union
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import Enum
 from datetime import datetime
+from enum import Enum
+from typing import Any
 
 
 class ToolStatus(str, Enum):
@@ -43,8 +44,8 @@ class ToolParameter:
     description: str = ""
     required: bool = False
     default: Any = None
-    enum: List[Any] = field(default_factory=list)
-    properties: Dict[str, Any] = field(default_factory=dict)
+    enum: list[Any] = field(default_factory=list)
+    properties: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -55,23 +56,23 @@ class ToolDefinition:
     description: str
     category: str = "general"
     version: str = "1.0.0"
-    parameters: List[ToolParameter] = field(default_factory=list)
-    input_schema: Dict[str, Any] = field(default_factory=dict)
-    output_schema: Dict[str, Any] = field(default_factory=dict)
-    handler: Optional[Callable] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    parameters: list[ToolParameter] = field(default_factory=list)
+    input_schema: dict[str, Any] = field(default_factory=dict)
+    output_schema: dict[str, Any] = field(default_factory=dict)
+    handler: Callable | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
 class ToolCall:
     """工具调用记录"""
     tool_id: str
-    parameters: Dict[str, Any]
+    parameters: dict[str, Any]
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
     duration_ms: float = 0.0
     success: bool = False
     result: Any = None
-    error: Optional[str] = None
+    error: str | None = None
 
 
 @dataclass
@@ -82,7 +83,7 @@ class ToolStats:
     success_count: int = 0
     failure_count: int = 0
     avg_duration_ms: float = 0.0
-    last_called: Optional[str] = None
+    last_called: str | None = None
     success_rate: float = 0.0
 
 
@@ -101,16 +102,16 @@ class MCPToolRegistry:
         Args:
             enable_stats: 是否启用统计
         """
-        self.tools: Dict[str, ToolDefinition] = {}
-        self.tool_handlers: Dict[str, Callable] = {}
+        self.tools: dict[str, ToolDefinition] = {}
+        self.tool_handlers: dict[str, Callable] = {}
         self.enable_stats = enable_stats
-        self.call_history: List[ToolCall] = []
-        self.stats: Dict[str, ToolStats] = {}
+        self.call_history: list[ToolCall] = []
+        self.stats: dict[str, ToolStats] = {}
 
     def register_tool(
         self,
-        tool_definition: Union[Dict, ToolDefinition],
-        handler: Optional[Callable] = None
+        tool_definition: dict | ToolDefinition,
+        handler: Callable | None = None
     ) -> bool:
         """
         注册工具
@@ -149,7 +150,7 @@ class MCPToolRegistry:
             print(f"Error registering tool: {e}")
             return False
 
-    def _dict_to_definition(self, definition: Dict) -> ToolDefinition:
+    def _dict_to_definition(self, definition: dict) -> ToolDefinition:
         """将字典转换为 ToolDefinition"""
         params = []
         for p in definition.get("parameters", []):
@@ -197,7 +198,7 @@ class MCPToolRegistry:
             return True
         return False
 
-    def get_tool(self, tool_id: str) -> Optional[ToolDefinition]:
+    def get_tool(self, tool_id: str) -> ToolDefinition | None:
         """
         获取工具定义
 
@@ -212,9 +213,9 @@ class MCPToolRegistry:
     async def call_tool(
         self,
         tool_id: str,
-        parameters: Dict[str, Any],
+        parameters: dict[str, Any],
         timeout: float = 30.0
-    ) -> Dict:
+    ) -> dict:
         """
         调用工具
 
@@ -285,7 +286,7 @@ class MCPToolRegistry:
             self.call_history.append(tool_call)
             return {"success": False, "error": str(e)}
 
-    def _execute_tool(self, tool: ToolDefinition, parameters: Dict) -> Any:
+    def _execute_tool(self, tool: ToolDefinition, parameters: dict) -> Any:
         """
         执行工具的默认实现
 
@@ -318,7 +319,7 @@ class MCPToolRegistry:
         stats.last_called = tool_call.timestamp
         stats.success_rate = stats.success_count / stats.call_count if stats.call_count > 0 else 0.0
 
-    def get_tool_schema(self, tool_id: str) -> Dict:
+    def get_tool_schema(self, tool_id: str) -> dict:
         """
         获取工具 Schema (用于 LLM)
 
@@ -370,9 +371,9 @@ class MCPToolRegistry:
 
     def list_available_tools(
         self,
-        category: Optional[str] = None,
+        category: str | None = None,
         include_inactive: bool = False
-    ) -> List[str]:
+    ) -> list[str]:
         """
         列出可用工具
 
@@ -392,7 +393,7 @@ class MCPToolRegistry:
 
         return tool_ids
 
-    def get_all_schemas(self) -> List[Dict]:
+    def get_all_schemas(self) -> list[dict]:
         """
         获取所有工具的 Schema
 
@@ -401,7 +402,7 @@ class MCPToolRegistry:
         """
         return [self.get_tool_schema(tool_id) for tool_id in self.tools.keys()]
 
-    def get_stats(self, tool_id: str) -> Optional[ToolStats]:
+    def get_stats(self, tool_id: str) -> ToolStats | None:
         """
         获取工具统计
 
@@ -413,7 +414,7 @@ class MCPToolRegistry:
         """
         return self.stats.get(tool_id)
 
-    def get_all_stats(self) -> Dict[str, ToolStats]:
+    def get_all_stats(self) -> dict[str, ToolStats]:
         """
         获取所有工具统计
 
@@ -424,9 +425,9 @@ class MCPToolRegistry:
 
     def get_call_history(
         self,
-        tool_id: Optional[str] = None,
+        tool_id: str | None = None,
         limit: int = 100
-    ) -> List[Dict]:
+    ) -> list[dict]:
         """
         获取调用历史
 
@@ -459,7 +460,7 @@ class MCPToolRegistry:
         """清空调用历史"""
         self.call_history.clear()
 
-    def export_tools(self) -> List[Dict]:
+    def export_tools(self) -> list[dict]:
         """
         导出工具定义
 
@@ -468,7 +469,7 @@ class MCPToolRegistry:
         """
         tools = []
 
-        for tool_id, tool in self.tools.items():
+        for _tool_id, tool in self.tools.items():
             tools.append({
                 "id": tool.id,
                 "name": tool.name,
@@ -496,7 +497,7 @@ class MCPToolRegistry:
 
 # ===== 内置工具示例 =====
 
-def create_builtin_tools() -> List[Dict]:
+def create_builtin_tools() -> list[dict]:
     """
     创建内置工具定义
 
@@ -614,8 +615,6 @@ def create_mcp_registry() -> MCPToolRegistry:
 # ===== 测试 =====
 
 if __name__ == "__main__":
-    import tempfile
-    from pathlib import Path
 
     # 创建注册中心
     registry = MCPToolRegistry()

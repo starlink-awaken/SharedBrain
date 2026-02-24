@@ -1,15 +1,14 @@
-import sqlite3
+import hashlib
 import json
 import os
-import time
-import hashlib
-import importlib
-import sys
 import re
-from typing import Dict, Any, List, Optional
-from enum import Enum
+import sqlite3
+import sys
+import time
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -44,7 +43,7 @@ class ils_gateway:
 
 
 try:
-    from in_situ_governor import InSituGovernor, ActionStatus
+    from in_situ_governor import ActionStatus, InSituGovernor
 except ImportError:
     from system_loader import SystemLoader
 
@@ -77,8 +76,8 @@ class ils_gateway:
         if core_path not in sys.path:
             sys.path.append(core_path)
 
-        from health_manager import SystemHealthManager
         from autonomy_manager import AutonomyManager
+        from health_manager import SystemHealthManager
 
         self.governor = InSituGovernor()
         self.health = SystemHealthManager()
@@ -202,11 +201,11 @@ class ils_gateway:
 
         return min(max(score, 0.0), 1.0)
 
-    def _load_matrix_data(self) -> Dict[str, Any]:
+    def _load_matrix_data(self) -> dict[str, Any]:
         if not os.path.exists(self.matrix_path):
             return {"nodes": [], "relations": []}
         try:
-            with open(self.matrix_path, "r", encoding="utf-8") as f:
+            with open(self.matrix_path, encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, dict):
                     return data
@@ -214,23 +213,23 @@ class ils_gateway:
             return {"nodes": [], "relations": []}
         return {"nodes": [], "relations": []}
 
-    def _load_rule_map(self) -> Dict[str, Dict[str, Any]]:
+    def _load_rule_map(self) -> dict[str, dict[str, Any]]:
         if not os.path.exists(self.rules_path):
             return {}
         try:
-            with open(self.rules_path, "r", encoding="utf-8") as f:
+            with open(self.rules_path, encoding="utf-8") as f:
                 raw = yaml.safe_load(f) or {}
         except Exception:
             return {}
 
-        result: Dict[str, Dict[str, Any]] = {}
+        result: dict[str, dict[str, Any]] = {}
         for rule in raw.get("rules", []):
             rule_id = str(rule.get("id", "")).strip()
             if rule_id:
                 result[rule_id] = rule
         return result
 
-    def _extract_context_threshold(self, rule_map: Dict[str, Dict[str, Any]]) -> float:
+    def _extract_context_threshold(self, rule_map: dict[str, dict[str, Any]]) -> float:
         threshold = 0.9
         rule = rule_map.get("rule-r-context", {})
         condition = rule.get("condition", {}) if isinstance(rule, dict) else {}
@@ -240,8 +239,8 @@ class ils_gateway:
         return max(0.0, min(1.0, threshold))
 
     def _match_nodes_by_target(
-        self, matrix_data: Dict[str, Any], target_path: str
-    ) -> List[Dict[str, Any]]:
+        self, matrix_data: dict[str, Any], target_path: str
+    ) -> list[dict[str, Any]]:
         nodes = matrix_data.get("nodes", []) if isinstance(matrix_data, dict) else []
         if not target_path:
             return []
@@ -251,7 +250,7 @@ class ils_gateway:
         if len(first_segment) >= 2 and first_segment[:2].isdigit():
             pillar_prefix = int(first_segment[:2])
 
-        matches: List[Dict[str, Any]] = []
+        matches: list[dict[str, Any]] = []
         low_path = target_path.lower()
         low_first = first_segment.lower()
 
@@ -273,14 +272,14 @@ class ils_gateway:
             if low_path in node_name.lower():
                 matches.append(node)
 
-        dedup: Dict[str, Dict[str, Any]] = {}
+        dedup: dict[str, dict[str, Any]] = {}
         for node in matches:
             node_id = str(node.get("id", ""))
             if node_id:
                 dedup[node_id] = node
         return list(dedup.values())
 
-    def _relation_degree(self, matrix_data: Dict[str, Any], node_id: str) -> int:
+    def _relation_degree(self, matrix_data: dict[str, Any], node_id: str) -> int:
         if not node_id:
             return 0
         degree = 0
@@ -317,12 +316,12 @@ class ils_gateway:
 
         return min(1.0, size_ratio * 0.55 + pending_ratio * 0.45)
 
-    def _highest_pending_interrupt_level(self) -> Optional[int]:
+    def _highest_pending_interrupt_level(self) -> int | None:
         queue_path = self._resolve_path("07-memory/02-state/interrupt_queue.json")
         if not os.path.exists(queue_path):
             return None
         try:
-            with open(queue_path, "r", encoding="utf-8") as f:
+            with open(queue_path, encoding="utf-8") as f:
                 queue = json.load(f)
             pending = [item for item in queue if item.get("status") == "pending"]
             if not pending:
@@ -372,7 +371,7 @@ class ils_gateway:
             encryption_required=(risk > 0.5),
         )
 
-    def _record_audit(self, entry: Dict[str, Any]):
+    def _record_audit(self, entry: dict[str, Any]):
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT INTO audit_chain VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",

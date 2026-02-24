@@ -3,20 +3,18 @@
 qmd Storage - Mnemon-style local graph storage for 90% token reduction.
 Implements segment-level retrieval instead of full-file loading.
 """
-import os
-import re
 import json
-import yaml
 from datetime import datetime
-from typing import Dict, List, Any, Optional
 from pathlib import Path
+
+import yaml
 
 
 class QMDNode:
     """qmd format node structure."""
     def __init__(self, node_id: str = None, node_type: str = "episodic",
-                 content: str = "", tags: List[str] = None,
-                 links: List[str] = None, utility_score: float = 0.5):
+                 content: str = "", tags: list[str] = None,
+                 links: list[str] = None, utility_score: float = 0.5):
         self.id = node_id or f"ep-{datetime.now().strftime('%Y%m%d')}-{datetime.now().strftime('%H%M%S')}"
         self.type = node_type
         self.created = datetime.now().isoformat() + "Z"
@@ -25,7 +23,7 @@ class QMDNode:
         self.utility_score = utility_score
         self.content = content
         self.title = ""
-        self.sections: Dict[str, str] = {}
+        self.sections: dict[str, str] = {}
 
     def set_content(self, content: str):
         self.content = content
@@ -113,7 +111,7 @@ class QMDStore:
         self._save_index()
         return node.id
 
-    def get_node(self, node_id: str, full_content: bool = False) -> Optional[Dict]:
+    def get_node(self, node_id: str, full_content: bool = False) -> dict | None:
         if node_id not in self.index["nodes"]: return None
         meta = self.index["nodes"][node_id]
         if full_content:
@@ -121,14 +119,14 @@ class QMDStore:
             return {**meta, "content": content}
         return meta
 
-    def get_segment(self, node_id: str, section: str = "main") -> Optional[str]:
+    def get_segment(self, node_id: str, section: str = "main") -> str | None:
         if node_id not in self.index["nodes"]: return None
         meta = self.index["nodes"][node_id]
         with open(meta["path"]) as f: content = f.read()
         node = QMDNode.from_qmd(content)
         return node.sections.get(section, node.sections.get("main", ""))
 
-    def search_by_tags(self, tags: List[str]) -> List[Dict]:
+    def search_by_tags(self, tags: list[str]) -> list[dict]:
         results = set()
         for tag in tags:
             if tag in self.index["tags"]: results.update(self.index["tags"][tag])

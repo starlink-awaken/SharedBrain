@@ -24,7 +24,7 @@ def fix_corrupted_headers():
                     new_content = re.sub(r"Owner:\s*['\"]+@['\"]*(\w+)-?(\w+)?['\"]*", r"Owner: '@\1-\2'", content)
                     new_content = re.sub(r"Owner:\s*['\"]+@Prime['\"]*", r"Owner: '@Prime'", new_content)
                     new_content = new_content.replace("'@'Prime", "'@Prime'").replace("''@", "'@")
-                    
+
                     if new_content != content:
                         path.write_text(new_content, encoding='utf-8')
                         print(f"  [Fixed] Header in {path.relative_to(ROOT_DIR)}")

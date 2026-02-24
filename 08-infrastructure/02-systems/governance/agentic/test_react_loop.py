@@ -10,15 +10,13 @@ Test Coverage:
 """
 
 import asyncio
-import time
-import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
-from typing import Dict, Any
 
 # Import from the hyphenated module (actual implementation)
 # The __init__.py exports from react_loop, but implementation is in react-loop
 import sys
 from pathlib import Path
+
+import pytest
 
 # Add the agentic directory to path for direct import
 agentic_dir = Path(__file__).parent

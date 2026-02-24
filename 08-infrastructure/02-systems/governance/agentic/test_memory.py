@@ -3,12 +3,9 @@ Unit tests for MemoryManager - 三层记忆系统
 基于 RFC-20260216-AGENTIC-WORKFLOW 的测试用例
 """
 
-import os
-import time
 import tempfile
-import pytest
+import time
 from pathlib import Path
-from datetime import datetime
 
 from memory import MemoryManager, MemoryType
 

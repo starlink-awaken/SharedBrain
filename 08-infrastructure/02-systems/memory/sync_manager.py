@@ -7,15 +7,13 @@
 # Layer: L4 (Memory)
 # ---
 
-import os
-import json
 import hashlib
 import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any
 
 # 🎯 Infrastructure Imports
-from system_loader import SystemLoader, ModuleLoaders
+from system_loader import ModuleLoaders
 from unified_models import ActionIntent
 
 
@@ -40,13 +38,13 @@ class SyncManager:
         sample_data = f"EVENT_LOG_TAIL_{time.time() // 3600}"
         return hashlib.sha256(sample_data.encode()).hexdigest()
 
-    def initiate_handshake(self, peer_id: str) -> Dict[str, Any]:
+    def initiate_handshake(self, peer_id: str) -> dict[str, Any]:
         """Node A sends local tail hash to Node B."""
         local_hash = self.calculate_tail_hash()
         print(f"📡 [Sync] Initiating handshake with peer {peer_id}...")
         return {"peer_id": "SB-CORE-01", "tail_hash": local_hash, "timestamp": time.time()}
 
-    def reconcile_diff(self, remote_data: Dict[str, Any]) -> bool:
+    def reconcile_diff(self, remote_data: dict[str, Any]) -> bool:
         """
         [L2 Design] Compares hashes and triggers sync if mismatched.
         Enforces L0 Seal verification before merging.
@@ -88,7 +86,7 @@ class SyncManager:
         print("✅ [Sync] Remote diff successfully merged into event_log.db.")
         return True
 
-    def _verify_l0_seal(self, block: Dict[str, Any]) -> bool:
+    def _verify_l0_seal(self, block: dict[str, Any]) -> bool:
         """Cryptographic verification of the Heaven-tier seal."""
         # Simulated verification logic
         return True  # Placeholder for actual ECDSA check

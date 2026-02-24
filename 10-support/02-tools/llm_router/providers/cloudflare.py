@@ -2,11 +2,11 @@
 Cloudflare Workers AI提供商实现
 """
 import json
-import time
-from typing import Dict, Optional, Any, List
 import logging
+import time
+from typing import Any
 
-from .base import BaseProvider, RateLimitError, ProviderError
+from .base import BaseProvider, ProviderError, RateLimitError
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ class CloudflareProvider(BaseProvider):
     # Neurons to tokens转换系数（估算值）
     NEURON_TO_TOKEN_RATIO = 1000  # 1 neuron ≈ 1000 tokens
 
-    def __init__(self, config: Dict, rate_limiter):
+    def __init__(self, config: dict, rate_limiter):
         super().__init__(config, rate_limiter)
 
         # Cloudflare特定配置
@@ -32,7 +32,7 @@ class CloudflareProvider(BaseProvider):
             "Content-Type": "application/json",
         }
 
-    def get_available_models(self) -> List[str]:
+    def get_available_models(self) -> list[str]:
         """
         获取可用模型列表
 
@@ -52,12 +52,12 @@ class CloudflareProvider(BaseProvider):
 
     def chat(
         self,
-        messages: List[Dict],
+        messages: list[dict],
         model: str,
         temperature: float = 0.7,
-        max_tokens: Optional[int] = None,
+        max_tokens: int | None = None,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         聊天接口
 
@@ -81,8 +81,8 @@ class CloudflareProvider(BaseProvider):
                 "latency": float,
             }
         """
-        import urllib.request
         import urllib.error
+        import urllib.request
 
         start_time = time.time()
 

@@ -16,19 +16,19 @@ Authority: RFC Synapse Protocol v2 (rfc--synapse--protocol-v2-20260215.md)
 Version: 2.0.0
 """
 
+import argparse
+import hashlib
+import json
 import os
 import re
 import sys
-import json
-import yaml
-import hashlib
-import argparse
-from pathlib import Path
 from collections import defaultdict
-from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
-import logging
+from pathlib import Path
+
+import yaml
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -109,7 +109,7 @@ def parse_layermap():
         return {}
 
     try:
-        with open(LAYERMAP_FILE, "r", encoding="utf-8") as f:
+        with open(LAYERMAP_FILE, encoding="utf-8") as f:
             data = yaml.safe_load(f)
 
         if not data or "layer_mapping" not in data:
@@ -908,7 +908,7 @@ def generate_health_md(data: dict) -> str:
 def generate_graph_md(data: dict) -> str:
     """Generate a human-readable graph summary."""
     nodes = data["nodes"]
-    edges = data["edges"]
+    data["edges"]
 
     lines = []
     lines.append("# 🗺️ SharedBrain 知识图谱")
@@ -1397,7 +1397,7 @@ def cmd_validate(args):
     data = scan_all_files(files, layer_map)
 
     broken = data["broken_links"]
-    islands = find_islands(data["nodes"])
+    find_islands(data["nodes"])
 
     naming_violations = data.get("naming_violations", [])
     if naming_violations:
@@ -1585,7 +1585,7 @@ Examples:
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     # build
-    build_parser = subparsers.add_parser("build", help="Full compilation")
+    subparsers.add_parser("build", help="Full compilation")
 
     # validate
     validate_parser = subparsers.add_parser("validate", help="Validate links")
@@ -1594,7 +1594,7 @@ Examples:
     )
 
     # health
-    health_parser = subparsers.add_parser("health", help="Health report")
+    subparsers.add_parser("health", help="Health report")
 
     # query
     query_parser = subparsers.add_parser("query", help="Query file relationships")

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """分析治理问题按目录分布"""
 import re
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
 
 # Read all markdown files
 root = Path(".")
 md_files = list(root.glob("**/*.md"))
 
 # Exclude directories (与 .layermap.yaml 的 ignored 列表一致)
-excluded = {'.git', 'node_modules', '__pycache__', '.ruff_cache', '.obsidian', 
+excluded = {'.git', 'node_modules', '__pycache__', '.ruff_cache', '.obsidian',
             '.vscode', '.claude', '.serena', '.spec-workflow', '.crush', '.sisyphus', '.brain',
             '99-backup', '.venv', '.pytest_cache', '.github'}
 md_files = [f for f in md_files if not any(ex in f.parts for ex in excluded)]
@@ -49,41 +49,41 @@ for md_file in md_files:
         top_dir = md_file.parts[0]
     else:
         top_dir = '(root)'
-    
+
     issues_by_dir[top_dir]['total'] += 1
-    
+
     try:
-        with open(md_file, 'r', encoding='utf-8') as f:
+        with open(md_file, encoding='utf-8') as f:
             content = f.read()
-        
+
         if not content.startswith('---'):
             issues_by_dir[top_dir]['missing_frontmatter'] += 1
             continue
-        
+
         parts = content.split('---', 2)
         if len(parts) < 3:
             issues_by_dir[top_dir]['missing_frontmatter'] += 1
             continue
-        
+
         frontmatter = parts[1]
         layer_match = re.search(r'^Layer:\s*(.+)$', frontmatter, re.MULTILINE)
-        
+
         if not layer_match:
             issues_by_dir[top_dir]['missing_layer'] += 1
             continue
-        
+
         file_layer = layer_match.group(1).strip()
         expected_layer = get_expected_layer(md_file)
-        
+
         if expected_layer and file_layer != expected_layer:
             issues_by_dir[top_dir]['layer_mismatch'] += 1
-    
-    except Exception as e:
+
+    except Exception:
         pass
 
 # Sort by total issues
-sorted_dirs = sorted(issues_by_dir.items(), 
-                    key=lambda x: x[1]['layer_mismatch'] + x[1]['missing_layer'] + x[1]['missing_frontmatter'], 
+sorted_dirs = sorted(issues_by_dir.items(),
+                    key=lambda x: x[1]['layer_mismatch'] + x[1]['missing_layer'] + x[1]['missing_frontmatter'],
                     reverse=True)
 
 print('=== 按目录统计治理问题 ===')

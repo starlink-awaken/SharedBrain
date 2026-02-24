@@ -1,11 +1,10 @@
+import json
 import os
 import sys
-import json
 import time
-from pathlib import Path
-from typing import Dict, Any, List, Optional
 from enum import IntEnum
-
+from pathlib import Path
+from typing import Any
 
 # Authority levels required for each interrupt level
 INTERRUPT_AUTH_MATRIX = {
@@ -32,7 +31,7 @@ class InterruptManager:
     def __init__(
         self,
         queue_path: str = "07-memory/02-state/interrupt_queue.json",
-        root_dir: Optional[Path] = None
+        root_dir: Path | None = None
     ):
         self.queue_path = queue_path
         self._ensure_queue_exists()
@@ -44,7 +43,7 @@ class InterruptManager:
             with open(self.queue_path, "w", encoding="utf-8") as f:
                 json.dump([], f)
 
-    def _init_authority_manager(self, root_dir: Optional[Path]):
+    def _init_authority_manager(self, root_dir: Path | None):
         """Initialize AuthorityManager with graceful degradation."""
         try:
             if root_dir is None:
@@ -59,7 +58,7 @@ class InterruptManager:
             print(f"[InterruptManager] AuthorityManager not available: {e}")
             self._authority_manager = None
 
-    def _get_worker_level(self, caller: str) -> Optional[str]:
+    def _get_worker_level(self, caller: str) -> str | None:
         """Get the authority level of a worker."""
         if not self._authority_manager:
             return None
@@ -109,7 +108,7 @@ class InterruptManager:
         self,
         level: InterruptLevel,
         source: str,
-        payload: Dict[str, Any],
+        payload: dict[str, Any],
         caller: str = "SYSTEM"
     ):
         """Raise an interrupt with authentication check."""
@@ -118,7 +117,7 @@ class InterruptManager:
             raise InterruptAuthError(
                 f"Unauthorized: {caller} cannot raise INT{int(level)} interrupt"
             )
-        with open(self.queue_path, "r", encoding="utf-8") as f:
+        with open(self.queue_path, encoding="utf-8") as f:
             queue = json.load(f)
 
         interrupt = {
@@ -136,8 +135,8 @@ class InterruptManager:
             json.dump(queue, f, indent=2)
         return interrupt["id"]
 
-    def check_for_preemption(self, current_level: int) -> Optional[Dict[str, Any]]:
-        with open(self.queue_path, "r", encoding="utf-8") as f:
+    def check_for_preemption(self, current_level: int) -> dict[str, Any] | None:
+        with open(self.queue_path, encoding="utf-8") as f:
             queue = json.load(f)
 
         pending = [i for i in queue if i["status"] == "pending"]
@@ -150,7 +149,7 @@ class InterruptManager:
         return None
 
     def resolve_interrupt(self, interrupt_id: str):
-        with open(self.queue_path, "r", encoding="utf-8") as f:
+        with open(self.queue_path, encoding="utf-8") as f:
             queue = json.load(f)
 
         for i in queue:

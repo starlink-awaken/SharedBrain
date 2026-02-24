@@ -1,5 +1,6 @@
-from .base import LLMAdapter
 import os
+
+from .base import LLMAdapter
 
 try:
     import anthropic
@@ -52,8 +53,7 @@ class ClaudeAdapter(LLMAdapter):
                 system=system_prompt or "",
                 messages=messages,
             ) as stream:
-                for text in stream.text_stream:
-                    yield text
+                yield from stream.text_stream
         except Exception as e:
             print(f"[ClaudeAdapter] Error streaming: {e}")
             yield f"Error streaming response: {e}"

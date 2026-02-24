@@ -1,4 +1,3 @@
-import pytest
 from residual_extractor import ResidualExtractor
 
 

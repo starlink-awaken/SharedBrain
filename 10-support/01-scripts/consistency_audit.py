@@ -18,18 +18,17 @@ Consistency Audit — SharedBrain 系统一致性审计模块
     python consistency_audit.py --json       # JSON 格式输出
 """
 
-import os
-import sys
-import re
-import json
-import yaml
-import hashlib
 import argparse
-from pathlib import Path
-from datetime import datetime, timezone
-from typing import Dict, List, Tuple, Optional, Set
-from dataclasses import dataclass, field, asdict
+import json
+import os
+import re
+import sys
 from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+
+import yaml
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
@@ -84,7 +83,7 @@ class AuditIssue:
     severity: str  # "critical", "warning", "info"
     path: str
     message: str
-    details: Optional[str] = None
+    details: str | None = None
 
 
 @dataclass
@@ -92,8 +91,8 @@ class AuditResult:
     """Result of consistency audit"""
     status: str  # "pass", "warning", "fail"
     total_files: int = 0
-    issues: List[AuditIssue] = field(default_factory=list)
-    layer_stats: Dict[str, int] = field(default_factory=dict)
+    issues: list[AuditIssue] = field(default_factory=list)
+    layer_stats: dict[str, int] = field(default_factory=dict)
     timestamp: str = ""
 
     def add_issue(self, issue: AuditIssue) -> None:
@@ -112,23 +111,23 @@ class AuditResult:
 # Helper Functions
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-def load_layermap() -> Dict[str, Any]:
+def load_layermap() -> dict[str, Any]:
     """Load the full layermap configuration"""
     layermap_path = ROOT_DIR / ".layermap.yaml"
     if not layermap_path.exists():
         return {}
 
     try:
-        with open(layermap_path, "r", encoding="utf-8") as f:
+        with open(layermap_path, encoding="utf-8") as f:
             return yaml.safe_load(f)
     except Exception:
         return {}
 
 
-def resolve_layer(rel_path: str, layer_map_config: Dict[str, Any]) -> str:
+def resolve_layer(rel_path: str, layer_map_config: dict[str, Any]) -> str:
     """Resolve a file path to its layer using full config"""
     import fnmatch
-    
+
     if not layer_map_config:
         return "L4"
 
@@ -137,7 +136,7 @@ def resolve_layer(rel_path: str, layer_map_config: Dict[str, Any]) -> str:
     for pattern in ignored:
         if fnmatch.fnmatch(rel_path, pattern):
             return "L4"
-            
+
     readonly = layer_map_config.get("exceptions", {}).get("readonly", [])
     for pattern in readonly:
         if fnmatch.fnmatch(rel_path, pattern):
@@ -146,7 +145,7 @@ def resolve_layer(rel_path: str, layer_map_config: Dict[str, Any]) -> str:
     # 2. Check Layer Mapping
     mapping = layer_map_config.get("layer_mapping", {})
     layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
-    
+
     for layer in layers:
         patterns = mapping.get(layer, [])
         if patterns:
@@ -169,7 +168,7 @@ def resolve_layer(rel_path: str, layer_map_config: Dict[str, Any]) -> str:
         "09-output": "L4",
         "10-support": "L4",
     }
-    
+
     return directory_map.get(first_dir, "L4")
 
 
@@ -179,7 +178,7 @@ def get_pillar(rel_path: str) -> str:
     return first_dir if first_dir in PILLARS else "unknown"
 
 
-def extract_links(content: str) -> List[str]:
+def extract_links(content: str) -> list[str]:
     """Extract markdown links from content"""
     # Remove code blocks
     content = re.sub(r"```[\s\S]*?```", "", content)
@@ -427,7 +426,7 @@ def audit_index_files(result: AuditResult) -> None:
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 def run_audit(
-    layer_filter: Optional[str] = None,
+    layer_filter: str | None = None,
     verbose: bool = False,
     json_output: bool = False
 ) -> AuditResult:
@@ -472,7 +471,7 @@ def run_audit(
 
     # Count total files
     total_files = 0
-    for root, dirs, files in os.walk(ROOT_DIR):
+    for _root, dirs, files in os.walk(ROOT_DIR):
         dirs[:] = [d for d in dirs if d not in IGNORED_DIRS and not d.startswith(".")]
         total_files += sum(1 for f in files if f.endswith(".md"))
 

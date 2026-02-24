@@ -1,7 +1,6 @@
 import os
-import sys
-import json
 import shutil
+import sys
 from pathlib import Path
 
 # Add project root to path
@@ -34,7 +33,7 @@ def prune_dna():
 
     for script_path in scripts:
         try:
-            with open(script_path, "r") as f:
+            with open(script_path) as f:
                 content = f.read()
 
             results = scanner.evaluate_taste(content)
@@ -57,7 +56,7 @@ def prune_dna():
         except Exception:
             continue
 
-    print(f"\n🏆 DNA Pruning Complete.")
+    print("\n🏆 DNA Pruning Complete.")
     print(f"✅ Pruned: {pruned_count} files")
     print(f"✅ Reclaimed: {total_reclaimed_lines} lines of entropy")
     print(f"📦 Archive: {archive_dir}")

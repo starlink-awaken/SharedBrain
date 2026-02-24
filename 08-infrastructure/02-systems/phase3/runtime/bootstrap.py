@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from threading import Lock
-from typing import Callable, TypeVar
+from typing import TypeVar
 
 from memory.event_log import EventLogManager
+
 from phase3.bus.reflex_bridge import ReflexBridge
 from phase3.bus.router import MessageRouter, _router
 from phase3.core.constants import MessageType

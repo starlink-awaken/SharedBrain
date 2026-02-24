@@ -1,5 +1,5 @@
-import sys
 import os
+import sys
 import unittest
 from pathlib import Path
 
@@ -9,7 +9,7 @@ sys.path.append(str(ROOT_DIR))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/03-core/Cost"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
-from energy_ledger import EnergyLedger, BiddingEngine
+from energy_ledger import BiddingEngine, EnergyLedger
 from ethic_engine import EthicEngine
 
 

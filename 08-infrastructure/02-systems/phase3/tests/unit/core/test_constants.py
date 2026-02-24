@@ -6,10 +6,10 @@ from phase3.core.constants import (
     ESCALATION_MATRIX,
     EVIDENCE_TYPES,
     GATE_DEFINITIONS,
-    GateLevel,
     ID_PATTERNS,
-    MessageType,
     REVIEW_REQUEST,
+    GateLevel,
+    MessageType,
 )
 
 

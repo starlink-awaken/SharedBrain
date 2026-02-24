@@ -11,18 +11,15 @@ Coverage:
 - Synapse integration (hybrid scoring 0.7/0.3 weighting)
 """
 
-import unittest
-import sqlite3
 import json
-import tempfile
 import os
-from typing import List
+import sqlite3
+import tempfile
+import unittest
 
 from intent_predictor import (
     IntentPredictor,
     Prediction,
-    PredictionError,
-    ColdStartError,
 )
 
 
@@ -472,8 +469,8 @@ class TestConfidenceScoring(unittest.TestCase):
         commands = ["cmd1", "cmd2", "cmd1", "cmd2"]
         transitions = self.predictor._build_semantic_transitions(commands)
 
-        for current, nexts in transitions.items():
-            for next_cmd, conf in nexts:
+        for _current, nexts in transitions.items():
+            for _next_cmd, conf in nexts:
                 self.assertGreaterEqual(conf, 0.0, f"Confidence < 0: {conf}")
                 self.assertLessEqual(conf, 1.0, f"Confidence > 1: {conf}")
 

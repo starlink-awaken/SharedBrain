@@ -4,12 +4,10 @@
 Parses worker profiles and maps their capabilities for the Matcher.
 """
 
-import os
-import re
-import sys
 import json
+import re
 from pathlib import Path
-from typing import Dict, List, Set, Any
+from typing import Any
 
 # Paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent
@@ -19,19 +17,19 @@ class WorkerRegistry:
     def __init__(self):
         self.workers = {}
 
-    def discover_workers(self) -> Dict[str, Any]:
+    def discover_workers(self) -> dict[str, Any]:
         """Scans the workers directory and parses Markdown profiles."""
         for f in WORKERS_DIR.glob("@worker-*.md"):
             worker_id = f.name.replace(".md", "").lower()
             try:
-                with open(f, 'r', encoding='utf-8') as file:
+                with open(f, encoding='utf-8') as file:
                     content = file.read()
                     self.workers[worker_id] = self._parse_worker_profile(worker_id, content)
             except Exception as e:
                 print(f"Warning: Failed to parse {f.name}: {e}")
         return self.workers
 
-    def _parse_worker_profile(self, worker_id: str, content: str) -> Dict[str, Any]:
+    def _parse_worker_profile(self, worker_id: str, content: str) -> dict[str, Any]:
         """Extracts capabilities and scores from worker profile."""
         profile = {
             "id": worker_id,
@@ -56,7 +54,7 @@ class WorkerRegistry:
             cap_section = re.search(r"## \[8\] 能力 \(Capabilities\)(.*?)##", content, re.DOTALL)
         if not cap_section:
             cap_section = re.search(r"### \[8\] 能力 \(Capabilities\)(.*)", content, re.DOTALL)
-            
+
         if cap_section:
             cap_text = cap_section.group(1)
             # Find all starred capabilities (supports - **Name** and simple Name)

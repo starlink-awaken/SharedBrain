@@ -132,7 +132,7 @@ def test_check_alerts_applies_300s_dedup_window_per_kpi() -> None:
     third = manager.check_alerts((trend,))
 
     assert len(first) == 1
-    assert second == tuple()
+    assert second == ()
     assert len(third) == 1
 
 
@@ -141,7 +141,7 @@ def test_check_alerts_removes_resolved_kpi_from_active_registry() -> None:
     manager.check_alerts((_trend(kpi_name="throughput"),))
     assert "throughput" in manager.active_alerts()
 
-    manager.check_alerts(tuple())
+    manager.check_alerts(())
     assert "throughput" not in manager.active_alerts()
 
 
@@ -152,7 +152,7 @@ def test_check_alerts_skips_non_degrading_non_exceeding_trend() -> None:
     )
 
     alerts = manager.check_alerts((stable_trend,))
-    assert alerts == tuple()
+    assert alerts == ()
 
 
 def test_alert_id_is_unique_and_traceable_to_trend() -> None:

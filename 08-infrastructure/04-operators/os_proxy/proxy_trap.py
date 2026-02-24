@@ -1,8 +1,8 @@
 import builtins
 import os
-import sys
 import shutil
-from typing import Any, Dict, List, Optional, Callable
+import sys
+from collections.abc import Callable
 from functools import wraps
 
 
@@ -22,7 +22,7 @@ class ProxyTrap:
     def __init__(self, governor=None):
         self.governor = governor
         self._original_open = builtins.open
-        self._originals: Dict[str, Callable] = {}
+        self._originals: dict[str, Callable] = {}
         self._in_trap = False  # Recursion Guard
         self._active = False
 
@@ -67,7 +67,7 @@ class ProxyTrap:
         if caller in ["@Prime", "@System-S3", "@ILS-Core"]:
             return -2
 
-        
+
         # Priority to environment variable
         env_circle = os.environ.get("SHAREDBRAIN_USER_CIRCLE")
         if env_circle is not None:
@@ -75,7 +75,7 @@ class ProxyTrap:
                 return int(env_circle)
             except ValueError:
                 pass
-        
+
         return 4 # Default to lowest privilege
 
     def _check_access(self, target_path: str, operation: str, mode: str = "w") -> bool:
@@ -106,7 +106,7 @@ class ProxyTrap:
             permitted = True
             reason = "Authorized"
             revert_info = None
-            
+
             if is_write and actor_level > target_level:
                 permitted = False
                 reason = f"Hard Layer Violation: Actor Level {actor_level} cannot write to Target Level {target_level}"
@@ -130,7 +130,7 @@ class ProxyTrap:
                     target_layer=target_level,
                     actor_layer=actor_level,
                 )
-                
+
                 if hasattr(self.governor, "pre_action_intercept"):
                     permitted = self.governor.pre_action_intercept(intent, actor_layer=actor_level)
                     if not permitted: reason = "Governance Policy Block"
@@ -169,7 +169,7 @@ class ProxyTrap:
                 )
                 raise SecurityViolationError(error_msg)
 
-            
+
             return True
         finally:
             self._in_trap = False
@@ -183,46 +183,46 @@ class ProxyTrap:
     def _wrap_destructive(self, func_name: str, op_name: str):
         """Wraps a function from 'os' or 'shutil' with access checks."""
         original = getattr(os if hasattr(os, func_name) else shutil, func_name)
-        
+
         @wraps(original)
         def trapped_func(path, *args, **kwargs):
             if not self._in_trap:
                 self._check_access(str(path), op_name)
             return original(path, *args, **kwargs)
-        
+
         return trapped_func
 
     def _wrap_rename(self, func_name: str):
         """Special wrapper for rename operations involving source and target."""
         original = getattr(os, func_name)
-        
+
         @wraps(original)
         def trapped_rename(src, dst, *args, **kwargs):
             if not self._in_trap:
                 self._check_access(str(src), "delete")
                 self._check_access(str(dst), "write")
             return original(src, dst, *args, **kwargs)
-        
+
         return trapped_rename
 
     def activate(self):
         """Engage the Monkey Patches for all IO vectors."""
         if self._active:
             return
-            
+
         builtins.open = self.open_trap
-        
+
         # OS Destructive functions
         for func in ["remove", "unlink", "rmdir", "removedirs"]:
             if hasattr(os, func):
                 self._originals[f"os.{func}"] = getattr(os, func)
                 setattr(os, func, self._wrap_destructive(func, "delete"))
-        
+
         for func in ["mkdir", "makedirs"]:
             if hasattr(os, func):
                 self._originals[f"os.{func}"] = getattr(os, func)
                 setattr(os, func, self._wrap_destructive(func, "mkdir"))
-                
+
         for func in ["rename", "replace"]:
             if hasattr(os, func):
                 self._originals[f"os.{func}"] = getattr(os, func)
@@ -232,14 +232,14 @@ class ProxyTrap:
         if hasattr(shutil, "rmtree"):
             self._originals["shutil.rmtree"] = shutil.rmtree
             shutil.rmtree = self._wrap_destructive("rmtree", "delete")
-            
+
         self._active = True
 
     def deactivate(self):
         """Restore all original functions."""
         if not self._active:
             return
-            
+
         builtins.open = self._original_open
         for key, original in self._originals.items():
             parts = key.split(".")

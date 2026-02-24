@@ -1,18 +1,16 @@
-import sqlite3
+import hashlib
 import json
+import logging
+import os
+import queue
+import sqlite3
+import subprocess
+import threading
 import time
 import uuid
-import os
-import subprocess
-import hashlib
-import logging
-import threading
-import queue
-from typing import Dict, Any, List, Optional
-from pathlib import Path
 from datetime import datetime, timezone
-
-from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
 
 
 class EventLogManager:
@@ -94,7 +92,7 @@ class EventLogManager:
         task_id: str,
         amount_milli_ecu: int,
         transaction_type: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Records one ECU transaction with idempotent, serialized write semantics."""
         if not isinstance(amount_milli_ecu, int) or isinstance(amount_milli_ecu, bool):
             raise ValueError("amount_milli_ecu must be a positive integer in milli-ECU")
@@ -183,7 +181,7 @@ class EventLogManager:
         agent_id: str,
         task_id: str,
         amount_milli_ecu: int,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Records a SPEND ECU transaction in milli-ECU with idempotency safeguards."""
         return self._record_transaction(
             sprint_id=sprint_id,
@@ -199,7 +197,7 @@ class EventLogManager:
         agent_id: str,
         task_id: str,
         amount_milli_ecu: int,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Records an EARN ECU transaction in milli-ECU with idempotency safeguards."""
         return self._record_transaction(
             sprint_id=sprint_id,
@@ -228,7 +226,7 @@ class EventLogManager:
             self.logger.exception("Failed to query total ECU spend: sprint_id=%s", sprint_id)
             raise
 
-    def commit(self, event_type: str, payload: Dict[str, Any]) -> str:
+    def commit(self, event_type: str, payload: dict[str, Any]) -> str:
         """Alias for append_event to match ILS Core usage."""
         # Extract intent/causality if they are hidden in payload
         intent_id = payload.get("id") if "id" in payload else None
@@ -237,9 +235,9 @@ class EventLogManager:
     def append_event(
         self,
         event_type: str,
-        payload: Dict[str, Any],
-        intent_id: Optional[str] = None,
-        causality_id: Optional[str] = None,
+        payload: dict[str, Any],
+        intent_id: str | None = None,
+        causality_id: str | None = None,
     ) -> str:
         """
         Atomic 3PC Commit (Optimized):
@@ -291,7 +289,7 @@ class EventLogManager:
 
         return event_id
 
-    def _sync_batch_to_git(self, batch: List[Dict[str, Any]]) -> Optional[str]:
+    def _sync_batch_to_git(self, batch: list[dict[str, Any]]) -> str | None:
         """Sync a batch of events to Git in one commit."""
         if not batch:
             return None
@@ -348,7 +346,7 @@ class EventLogManager:
             print(f"Git batch sync error: {e}")
             return None
 
-    def _sync_batch_to_vector(self, batch: List[Dict[str, Any]]) -> Dict[str, str]:
+    def _sync_batch_to_vector(self, batch: list[dict[str, Any]]) -> dict[str, str]:
         """Sync a batch of events to Vector in one file update."""
         hashes = {}
         if not batch:
@@ -359,7 +357,7 @@ class EventLogManager:
             embeddings = {}
             if os.path.exists(vector_file):
                 try:
-                    with open(vector_file, "r") as f:
+                    with open(vector_file) as f:
                         embeddings = json.load(f)
                 except Exception:
                     pass
@@ -388,7 +386,7 @@ class EventLogManager:
             return hashes
 
     def _update_batch_status(
-        self, batch: List[Dict[str, Any]], git_hash: Optional[str], vector_hashes: Dict[str, str]
+        self, batch: list[dict[str, Any]], git_hash: str | None, vector_hashes: dict[str, str]
     ):
         """Update multiple events in SQLite in one transaction."""
         if not batch:
@@ -441,7 +439,7 @@ class EventLogManager:
                 print(f"Worker thread error: {e}")
                 time.sleep(1)  # Backoff
 
-    def read_all_events(self) -> List[Dict[str, Any]]:
+    def read_all_events(self) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute(
                 "SELECT id, timestamp, type, payload, status, git_status, vector_status, git_commit_hash, vector_embedding_hash FROM events"

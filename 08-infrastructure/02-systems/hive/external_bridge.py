@@ -4,10 +4,10 @@ Location: 08-infrastructure/02-systems/hive/external_bridge.py
 Description: Dispatches internal signals to external APIs/Interfaces.
 """
 
-from pathlib import Path
-from typing import Dict, Any
-import sys
 import os
+import sys
+from pathlib import Path
+from typing import Any
 
 # Robust path detection
 current_path = Path(__file__).resolve()
@@ -26,7 +26,6 @@ except ImportError:
     ZeroClawDriver = None
 
 import subprocess
-import yaml
 from datetime import datetime
 
 
@@ -38,7 +37,7 @@ class ExternalBridge:
         self.brain_dir = root_dir / ".brain"
         os.makedirs(self.brain_dir, exist_ok=True)
 
-    def dispatch(self, signal: Dict[str, Any]):
+    def dispatch(self, signal: dict[str, Any]):
         """Map internal signals to external actions."""
         topic = signal.get("topic")
         payload = signal.get("payload", {})

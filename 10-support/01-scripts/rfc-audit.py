@@ -12,10 +12,8 @@ RFC 状态追踪与审计脚本
     python3 rfc_audit.py [--dry-run]
 """
 
-import os
-import json
 import argparse
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 # 配置

@@ -5,6 +5,7 @@
 import os
 import re
 
+
 def detect_type(filepath):
     """从文件路径推断类型"""
     name = os.path.basename(filepath).lower()
@@ -56,7 +57,7 @@ def get_date_from_filename(filepath):
 
 def add_metadata(filepath):
     """为文件添加元数据"""
-    with open(filepath, 'r', encoding='utf-8') as f:
+    with open(filepath, encoding='utf-8') as f:
         content = f.read()
 
     lines = content.split('\n')

@@ -23,7 +23,7 @@ def fix_metadata():
                     # Handles: '@'Prime'-'-', ''@'Prime', etc.
                     new_content = re.sub(r"Owner:\s*['\"]+@['\"]*Prime['\"]*.*", "Owner: '@Prime'", content)
                     new_content = re.sub(r"Owner:\s*['\"]+@['\"]*Worker-Antigravity['\"]*.*", "Owner: '@Worker-Antigravity'", new_content)
-                    
+
                     if new_content != content:
                         path.write_text(new_content, encoding='utf-8')
                         count += 1

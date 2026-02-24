@@ -1,7 +1,7 @@
-import logging
 import json
+import logging
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import Any
 
 # Logger setup
 logging.basicConfig(level=logging.INFO)
@@ -14,17 +14,17 @@ class ConsensusEngine:
     Enforces weighted cross-role consensus for architectural changes.
     """
 
-    def __init__(self, root_dir: Optional[Path] = None):
+    def __init__(self, root_dir: Path | None = None):
         self.root_dir = root_dir or Path(__file__).resolve().parents[3]
         self.approvals = {}
         self.role_weights = self._load_role_weights()
         self.default_quorum_threshold = 0.66  # 66% weight-based threshold
 
-    def _load_role_weights(self) -> Dict[str, float]:
+    def _load_role_weights(self) -> dict[str, float]:
         """Load weights (CCI scores) from role_okrs.json."""
         okr_path = self.root_dir / "04-governance/05-hive-org/role_okrs.json"
         try:
-            with open(okr_path, "r") as f:
+            with open(okr_path) as f:
                 data = json.load(f)
                 return {
                     role: info.get("cci_score", 0.5) for role, info in data.get("roles", {}).items()
@@ -33,7 +33,7 @@ class ConsensusEngine:
             logger.warning(f"Failed to load role weights: {e}")
             return {"@Prime": 1.0, "@Worker-Governor": 0.9}
 
-    def initiate_vote(self, proposal_id: str, context: Dict[str, Any]):
+    def initiate_vote(self, proposal_id: str, context: dict[str, Any]):
         self.approvals[proposal_id] = {
             "votes": [],
             "status": "VOTING",

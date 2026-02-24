@@ -1,12 +1,10 @@
-import os
+import hashlib
 import json
 import re
-import hashlib
-from pathlib import Path
-from typing import List, Dict, Optional
-from datetime import datetime, timezone
-from collections import Counter
 import uuid
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
 
 ROOT_DIR = Path(__file__).parent.parent.parent.parent.resolve()
 
@@ -56,7 +54,7 @@ class EvolutionEngine:
             f"✅ [EvolutionEngine] Evolution cycle complete. {len(new_skills)} new skill(s) registered in DRAFT."
         )
 
-    def _extract_patterns(self) -> List[tuple]:
+    def _extract_patterns(self) -> list[tuple]:
         """
         Scan 07-memory/01-feedback/ for DELIVERY reports.
         Extract lessons_learned and suggestions.
@@ -71,7 +69,7 @@ class EvolutionEngine:
         # Scan for DELIVERY reports
         for report_file in self.feedback_dir.glob("*.json"):
             try:
-                with open(report_file, "r", encoding="utf-8") as f:
+                with open(report_file, encoding="utf-8") as f:
                     report = json.load(f)
 
                 # Look for DELIVERY status and extract suggestions
@@ -100,7 +98,7 @@ class EvolutionEngine:
                             pattern_evidence[pattern_name].append(
                                 {"source": report_file.name, "evidence": suggestion}
                             )
-            except (json.JSONDecodeError, IOError) as e:
+            except (OSError, json.JSONDecodeError) as e:
                 print(f"  ⚠️  Error reading {report_file.name}: {e}")
                 continue
 
@@ -113,7 +111,7 @@ class EvolutionEngine:
 
         return sorted(significant_patterns, key=lambda x: x[1], reverse=True)
 
-    def _normalize_pattern(self, text: str) -> Optional[str]:
+    def _normalize_pattern(self, text: str) -> str | None:
         """
         Convert free-form text to a normalized pattern name.
         Examples:
@@ -183,8 +181,8 @@ class EvolutionEngine:
         return pattern if pattern and len(pattern) > 2 else None
 
     def _hypothesize_skill(
-        self, pattern_name: str, frequency: int, evidence: List[Dict]
-    ) -> Optional[Dict]:
+        self, pattern_name: str, frequency: int, evidence: list[dict]
+    ) -> dict | None:
         """
         Hypothesis a new Skill based on recurring pattern.
         Returns Skill metadata ready for registration, or None if not viable.
@@ -263,7 +261,7 @@ class EvolutionEngine:
 
         return "utilities/experimental"
 
-    def _infer_description(self, pattern_name: str, frequency: int, evidence: List[Dict]) -> str:
+    def _infer_description(self, pattern_name: str, frequency: int, evidence: list[dict]) -> str:
         """Generate description from pattern and evidence."""
         examples = "\n".join([f"- {e['evidence']}" for e in evidence[:2]])
 
@@ -274,14 +272,14 @@ Detected {frequency} occurrences of this pattern in system feedback:
 {examples}
 
 **Status:** DRAFT - Requires design review and implementation.
-**Next Steps:** 
+**Next Steps:**
 1. Validate pattern relevance with system Board
 2. Design Skill interface and implementation
 3. Integrate with existing capabilities
 4. Move to REVIEW status when ready
 """
 
-    def _register_skills(self, skills: List[Dict]):
+    def _register_skills(self, skills: list[dict]):
         """Register hypothesized skills in community registry with DRAFT status."""
         self.skills_dir.mkdir(parents=True, exist_ok=True)
 
@@ -298,22 +296,22 @@ Detected {frequency} occurrences of this pattern in system feedback:
                 with open(skill_file, "w", encoding="utf-8") as f:
                     json.dump(skill, f, indent=2, ensure_ascii=False)
                 print(f"  ✅ Registered DRAFT skill: {skill['metadata']['name']} → {skill_file}")
-            except IOError as e:
+            except OSError as e:
                 print(f"  ❌ Failed to register skill {skill_name}: {e}")
                 continue
 
             # Update capability matrix
             self._update_capability_matrix(skill)
 
-    def _update_capability_matrix(self, skill: Dict):
+    def _update_capability_matrix(self, skill: dict):
         """Add new skill hypothesis to capability-matrix.json."""
         if not self.capability_matrix.exists():
             capability_data = {}
         else:
             try:
-                with open(self.capability_matrix, "r", encoding="utf-8") as f:
+                with open(self.capability_matrix, encoding="utf-8") as f:
                     capability_data = json.load(f)
-            except (json.JSONDecodeError, IOError):
+            except (OSError, json.JSONDecodeError):
                 capability_data = {}
 
         skill_key = skill["metadata"]["name"].lower().replace(" ", "-")
@@ -329,7 +327,7 @@ Detected {frequency} occurrences of this pattern in system feedback:
         try:
             with open(self.capability_matrix, "w", encoding="utf-8") as f:
                 json.dump(capability_data, f, indent=2, ensure_ascii=False)
-        except IOError as e:
+        except OSError as e:
             print(f"  ⚠️  Failed to update capability matrix: {e}")
 
 

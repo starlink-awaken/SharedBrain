@@ -1,5 +1,5 @@
 import time
-from typing import List, Dict, Any, Optional
+from typing import Any
 
 
 class ConflictArbiter:
@@ -17,7 +17,7 @@ class ConflictArbiter:
             "pulsar-agent": 70,
             "worker-agent": 50,
         }
-        self.active_locks: Dict[str, Dict[str, Any]] = {}
+        self.active_locks: dict[str, dict[str, Any]] = {}
 
     def resolve(self, target_resource: str, requestor: str, intent: str) -> bool:
         """

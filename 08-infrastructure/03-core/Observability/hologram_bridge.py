@@ -1,7 +1,6 @@
 import json
 import time
-import asyncio
-from typing import Dict, Any
+from typing import Any
 
 
 class HologramBridge:
@@ -14,7 +13,7 @@ class HologramBridge:
         self.active_stream = False
         self.buffer = []
 
-    async def stream_state(self, matrix_data: Dict[str, Any], pulsar_status: str):
+    async def stream_state(self, matrix_data: dict[str, Any], pulsar_status: str):
         """
         Broadcasts current coherence and node status.
         """
