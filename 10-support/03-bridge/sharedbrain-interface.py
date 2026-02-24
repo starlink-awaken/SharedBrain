@@ -19,6 +19,8 @@ try:
         ROOT_DIR / "08-infrastructure/02-systems/core",
         ROOT_DIR / "08-infrastructure/02-systems/governance",
         ROOT_DIR / "08-infrastructure/02-systems/memory",
+        ROOT_DIR / "08-infrastructure/02-systems/hive",
+        ROOT_DIR / "08-infrastructure/02-systems/cortex",
         ROOT_DIR / "08-infrastructure/04-operators/os_proxy"
     ]
     for p in SYSTEM_PATHS:
@@ -66,6 +68,25 @@ class SharedBrainInterface:
         self.pulsar = NeuralPulsarDaemon(interval=0) if "NeuralPulsarDaemon" in globals() else None
         self.governor = ILS
         self.memory = ILS.event_logger.manager if ILS and hasattr(ILS.event_logger, "manager") else None
+        
+        # V5 Initialization
+        try:
+            from event_bus import EventBus
+            from l0_auditor import L0Auditor
+            from telemetry import TelemetryAggregator
+            from hive_memory import HiveMemory
+            
+            self.v5_memory = HiveMemory()
+            self.v5_bus = EventBus()
+            self.v5_auditor = L0Auditor(event_bus=self.v5_bus, economy_ledger=self.v5_memory)
+            self.v5_telemetry = TelemetryAggregator(event_bus=self.v5_bus)
+            
+            # Start the independent L0 Auditor thread
+            self.v5_auditor.start()
+            self.v5_enabled = True
+        except ImportError as e:
+            print(f"[Bridge] V5 Components not fully available: {e}")
+            self.v5_enabled = False
 
     def _run_script(self, script_name: str, args: List[str] = None) -> str:
         script_path = SCRIPTS_DIR / script_name
@@ -106,6 +127,19 @@ class SharedBrainInterface:
 
         # 2. Record to Event Log (for Intent Prediction)
         self.memory.append_event("user_command", {"query": query, "timestamp": time.time()})
+
+        # V5 Event Bus Injection
+        if self.v5_enabled:
+            import uuid
+            trace_id = str(uuid.uuid4())
+            self.v5_bus.publish({
+                "trace_id": trace_id,
+                "sender": "Bridge",
+                "receiver": "Engine",
+                "intent": "TASK_CREATED",
+                "payload": {"task_id": trace_id, "query": query, "priority": 1}
+            })
+            print(f"   [V5 EventBus] Published TASK_CREATED with TraceID: {trace_id}")
 
         # 3. Trigger Pulse
         if self.pulsar: self.pulsar._pulse_cycle()
@@ -825,8 +859,14 @@ if __name__ == "__main__":
             subcmd = sys.argv[2] if len(sys.argv) > 2 else "help"
             args = sys.argv[3:] if len(sys.argv) > 3 else []
             print(bridge.offline(subcmd, args))
+        elif cmd == "v5_status":
+            if bridge.v5_enabled:
+                print("\n[V5 Telemetry State]")
+                print(bridge.v5_telemetry.get_state_graph())
+            else:
+                print("V5 is not enabled.")
         else:
             print(f"Unknown command: {cmd}")
             print(
-                "Available: ask/提问, sync/同步, find/检索, check/自检, audit/审计, status/状态, visualize/展示, evolve/进化"
+                "Available: ask/提问, sync/同步, find/检索, check/自检, audit/审计, status/状态, visualize/展示, evolve/进化, v5_status"
             )
