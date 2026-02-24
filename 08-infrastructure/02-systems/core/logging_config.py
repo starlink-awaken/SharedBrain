@@ -18,6 +18,7 @@ Features:
 import logging
 import logging.config
 from pathlib import Path
+from typing import Optional
 
 
 def setup_logging(
