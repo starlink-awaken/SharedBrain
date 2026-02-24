@@ -18,11 +18,10 @@ Features:
 import logging
 import logging.config
 from pathlib import Path
-from typing import Optional
 
 
 def setup_logging(
-    log_level: str = "INFO", log_file: Optional[str] = None, include_timestamp: bool = True
+    log_level: str = "INFO", log_file: str | None = None, include_timestamp: bool = True
 ) -> None:
     """
     配置系统的结构化日志。

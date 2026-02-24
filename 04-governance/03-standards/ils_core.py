@@ -83,7 +83,7 @@ class ClassificationLevel(str, Enum):
 
 
 try:
-    from governance.standards.unified_models import ActionIntent, AuthResult, EventType
+    from governance.standards.unified_models import ActionIntent, EventType
 except ImportError:
 
     @dataclass
