@@ -90,6 +90,14 @@ Before session handoff or major logic branches, persist your mind map:
 ./brain 思维同步 task-id '{"hypothesis": "...", "pitfalls": ["..."]}'
 ```
 
+### 3.3 Pro-GENE Verification (Self-Reflection)
+
+Agents MUST execute the Pro-GENE verification cycle within their internal thought process before any file modification:
+
+1. **Intent Penetration**: Break down user query into 10-pillar primitives.
+2. **Boundary Check**: Verify if the target file/layer is within current authorization circle.
+3. **Audit Readiness**: Pre-announce intent to the `EventBus` (auto-triggered by `./brain ask`).
+
 ---
 
 ## 4. 应急提权协议 (Adrenaline Sudo Protocol)
