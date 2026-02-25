@@ -71,13 +71,28 @@ class L0Auditor(threading.Thread):
             return
             
         try:
-            # Set EU balance to -1.0 (Reserved state for FROZEN)
+            # Set EU balance to -1.0 (Reserved state for FROZEN) in both tables
             self.economy_ledger.execute_write(
                 "UPDATE agents SET eu_balance = -1.0 WHERE agent_id = ?", (agent_id,)
+            )
+            self.economy_ledger.execute_write(
+                "UPDATE agent_balances SET balance = -1.0 WHERE agent_id = ?", (agent_id,)
             )
             print(f"[L0 Auditor] SUCCESS: Economic Freeze applied to {agent_id}")
         except Exception as e:
             print(f"[L0 Auditor] Error applying freeze to {agent_id}: {e}")
+
+    def trigger_cognitive_lock(self, agent_id: str, details: str = "GENE signature mismatch"):
+        """Triggers a system-wide cognitive lock for the agent (RFC-014)."""
+        print(f"[L0 Auditor] TRIGGERING COGNITIVE LOCK for {agent_id}: {details}")
+        self.log_violation(
+            trace_id="SYSTEM",
+            agent_id=agent_id,
+            violation_type="COGNITIVE_TAMPER",
+            action_taken="LOCK",
+            details=details
+        )
+        self.execute_economic_freeze(agent_id)
 
     def get_health_report(self) -> dict:
         """Returns internal metrics for Pulsar synchronization."""

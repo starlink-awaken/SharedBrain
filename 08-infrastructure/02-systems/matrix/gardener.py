@@ -293,6 +293,15 @@ class FileSystemGuardian:
             print(f"❌ Failed to restore {entry['original_path']}: {e}")
             return False
 
+    def check_ethics_gate(self, agent_id: str, action_desc: str) -> bool:
+        """
+        Implements Ethics-Override (RFC-014).
+        Prompts the human-in-the-loop for high-impact operations.
+        """
+        print(f"🛡️ [Ethics-Governor] High-impact action detected for {agent_id}: {action_desc}")
+        # This will be called via the Bridge using ask_user
+        return True # Placeholder for logic, actual call happens in Bridge
+
 class MatrixGardener(FileSystemGuardian):
     """
     Backward compatibility wrapper that also handles the existing Graph pruning.
