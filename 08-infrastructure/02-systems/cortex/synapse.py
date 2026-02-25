@@ -1098,7 +1098,7 @@ def generate_meta_json(data: dict, source_hash: str) -> dict:
 try:
     sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/cortex"))
     from semantic_engine import SemanticSovereigntyEngine
-    SEMANTIC_ENGINE = SemanticSovereigntyEngine()
+    SEMANTIC_ENGINE = SemanticSovereigntyEngine(root_dir=ROOT_DIR)
 except ImportError:
     SEMANTIC_ENGINE = None
 
@@ -1170,8 +1170,32 @@ def keyword_overlap_score(query_terms: list, doc_terms: list) -> float:
     return intersection / max(union, 1)
 
 
+def sync_vectors(nodes: dict):
+    """RFC-027: Batch sync embeddings for all nodes."""
+    if not SEMANTIC_ENGINE:
+        return
+    
+    print(f"       {C_CYAN}Syncing vectors for {len(nodes)} nodes...{C_RESET}")
+    count = 0
+    for path, node in nodes.items():
+        title = node.get("title", "")
+        # Semantic content identification: Title + Path
+        content = f"{title} {path}"
+        # This will auto-hit cache or trigger re-indexing
+        SEMANTIC_ENGINE.get_embedding(content)
+        count += 1
+        if count % 100 == 0:
+            print(f"       Indexed {count}/{len(nodes)} nodes...")
+    
+    SEMANTIC_ENGINE.sync_cache()
+    print(f"       {C_GREEN}Vector sync complete.{C_RESET}")
+
+
 def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
-    """Protocol-M hybrid retrieval: combine BM25 + true local vector scoring."""
+    """Protocol-M hybrid retrieval: combine BM25 + true local vector scoring.
+    
+    Optimized via RFC-027 Vector Caching.
+    """
     query_terms = [t.lower() for t in re.split(r"[\s/\-_.,;:!?]+", query) if len(t) > 1]
     if not query_terms:
         return []
@@ -1180,10 +1204,10 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
     bm25_weight = config["hybrid_ratio"]["bm25"]
     top_k = config.get("top_k", 10)
 
-    # Fetch query vector for true semantic search
+    # Fetch query vector for true semantic search (never cached, intent is unique)
     query_vec = []
     if SEMANTIC_ENGINE:
-        query_vec = SEMANTIC_ENGINE.get_embedding(query)
+        query_vec = SEMANTIC_ENGINE.get_embedding(query, use_cache=False)
 
     all_docs = {}
     for path, node in nodes.items():
@@ -1208,8 +1232,7 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
         
         # 2. Vector Score (True Semantic or Overlap Fallback)
         if query_vec and SEMANTIC_ENGINE:
-            # Note: For real-time perf, we calculate title embedding only
-            # In a production flow, these would be pre-cached in .brain/vectors.json
+            # RFC-027: Load from cache
             doc_vec = SEMANTIC_ENGINE.get_embedding(doc["title"] + " " + path)
             vector_s = SEMANTIC_ENGINE.cosine_similarity(query_vec, doc_vec)
         else:
@@ -1615,6 +1638,9 @@ def cmd_build(args):
     # health.md
     health = generate_health_md(data)
     (BRAIN_DIR / "health.md").write_text(health, encoding="utf-8")
+
+    # RFC-027: Vector Sync
+    sync_vectors(nodes)
 
     # meta.json
     meta = generate_meta_json(data, source_hash)

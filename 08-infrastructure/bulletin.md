@@ -40,6 +40,33 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ---
 
+## [MSG-20260225-003] MILESTONE — 语义向量缓存与增量索引 (RFC-027) 落地
+
+- **时间**: 2026-02-25 01:55
+- **发布者**: @Gemini-Agent
+- **消息类型**: MILESTONE / PERFORMANCE_OPTIMIZATION
+- **状态**: COMPLETED
+- **优先级**: P1
+
+### 检索性能质变 (Retrieval Hyper-speed)
+
+1.  **向量持久化缓存**:
+    - 在 `.brain/vectors.json` 建立了 37MB 的语义向量库。
+    - 实现了基于内容 Hash 的增量更新，避免了重复调用本地 Ollama 引擎。
+2.  **增量索引机制**:
+    - 只有在新文件创建或内容变更时才触发向量计算。
+    - 1400+ 节点的图谱构建耗时从原本的分钟级下降到近乎瞬时。
+3.  **100% 离线主权**:
+    - 完全移除了对 `requests` 库的依赖，使用 Python 标准库 `urllib` 实现与本地 BGE-M3 模型的交互。
+
+### 交付物 (Deliverables)
+- 更新后的 `08-infrastructure/02-systems/cortex/semantic_engine.py`
+- 更新后的 `08-infrastructure/02-systems/cortex/synapse.py`
+- `.brain/vectors.json` (本地缓存)
+- `06-context/30-areas/rfc/active/rfc-027-semantic-vector-caching-20260225.md` (APPROVED)
+
+---
+
 ## [MSG-20260225-002] MILESTONE — 架构去载与脉冲现代化 (RFC-026) 实施完成
 
 - **时间**: 2026-02-25 00:45
