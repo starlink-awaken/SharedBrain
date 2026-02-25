@@ -41,3 +41,4 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [ ] **Track: 实现 RFC-016：视觉引力场 UI，基于 React/Three.js 实现动态引力相干图。**
 *Link: [./tracks/visual_gravity_ui_v5_20260225/](./tracks/visual_gravity_ui_v5_20260225/)*
+\n---\n\n- [ ] **Track: 智能化、规范化的全链路治理与运维体系 (SGMS)**\n*Link: [./tracks/sgms_20260225/](./tracks/sgms_20260225/)*
