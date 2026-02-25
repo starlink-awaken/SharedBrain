@@ -23,5 +23,5 @@ This plan outlines the steps to implement the Recursive Self-Improvement loop.
 ## Phase 4: Self-Heal Stress Test
 - [x] Task: Create a stress-test script simulating a "Persistent Intruder" attacking the sandbox.
 - [x] Task: Verify that Evo-Loop detects the attack, generates a patch, and closes the gap autonomously.
-- [x] Task: Finalize the "Evo-Loop Heartbeat" hook in `NeuralPulsarDaemon`.
+- [x] Task: Finalize the "Evo-Loop Heartbeat" hook in `HivePulseEngine` (Migrated from legacy `NeuralPulsarDaemon`).
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Full Closure' (Protocol in workflow.md)
