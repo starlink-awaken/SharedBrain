@@ -16,3 +16,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 经济奖励闭环 (Nectar Reward Loop - RFC-010)**
   *Link: [./tracks/nectar_loop_20260224/](./tracks/nectar_loop_20260224/)*
+
+---
+
+- [ ] **Track: 实现 [P0] GENE 库重构：为 @Architect 设计并集成 Pro-GENE 系统提示词架构**
+  *Link: [./tracks/gene_reconstruction_20260225/](./tracks/gene_reconstruction_20260225/)*
