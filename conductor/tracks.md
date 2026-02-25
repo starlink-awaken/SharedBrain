@@ -1,6 +1,15 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L2
+---
+
 # Tracks Registry
 
-- [ ] **Track: 实现 RFC-012：Evo-Loop 进化引擎，支持自主诊断、GENE 补丁生成与自愈循环。**
+- [x] **Track: 实现 RFC-012：Evo-Loop 进化引擎，支持自主诊断、GENE 补丁生成与自愈循环。**
 *Link: [./tracks/evo_loop_20260225/](./tracks/evo_loop_20260225/)*
 
 ---

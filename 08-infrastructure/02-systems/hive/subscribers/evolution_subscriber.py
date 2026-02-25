@@ -11,12 +11,27 @@ from pathlib import Path
 from datetime import datetime
 from typing import Any
 
+# RFC-012: Evo-Loop Core Integration
+try:
+    from evo_engine import ViolationClusterer, PatternAnalyzer, AutoRfcGenerator, RuleReversibilityLog
+except ImportError:
+    ViolationClusterer = None
+
 class EvolutionSubscriber:
     def __init__(self, root_dir: Path, event_bus: Any, memory: Any):
         self.root_dir = root_dir
         self.bus = event_bus
         self.memory = memory
         self.matrix_path = root_dir / "08-infrastructure/02-systems/matrix/matrix_data.json"
+        self.audit_db = root_dir / "l0_audit.db"
+        
+        # RFC-012 Engines
+        if ViolationClusterer:
+            self.clusterer = ViolationClusterer(str(self.audit_db))
+            self.analyzer = PatternAnalyzer()
+            # registry 延迟加载以防循环依赖
+            self._registry = None
+            self.rev_log = RuleReversibilityLog(self.memory)
         
         # 订阅脉冲事件
         self.bus.subscribe("evolution_service", self.on_pulse)
@@ -27,6 +42,55 @@ class EvolutionSubscriber:
             
         print(f"🧬 [Evolution] Pulse received. Processing maturation cycle...")
         self._process_cycle()
+        
+        # RFC-012: Self-Healing Trigger
+        self._run_self_heal_diagnostics()
+
+    def _run_self_heal_diagnostics(self):
+        """执行自主诊断与自愈循环 (RFC-012)."""
+        if not hasattr(self, "clusterer"):
+            return
+
+        try:
+            patterns = self.clusterer.get_recent_patterns()
+            if not patterns:
+                return
+
+            print(f"🛡️ [Evo-Loop] Detected {len(patterns)} recurring violation patterns. Analyzing...")
+            
+            for pattern in patterns:
+                threat = self.analyzer.analyze_pattern(pattern)
+                if threat['level'] == "HIGH":
+                    print(f"🔥 [Evo-Loop] HIGH THREAT detected from {threat['actor']}. Generating defense...")
+                    self._apply_emergency_patch(threat)
+        except Exception as e:
+            print(f"⚠️ [Evo-Loop] Diagnostic failed: {e}")
+
+    def _apply_emergency_patch(self, threat: dict):
+        """生成并应用紧急防御补丁."""
+        try:
+            # 延迟获取 registry
+            if self._registry is None:
+                from gene_registry import GeneRegistry
+                self._registry = GeneRegistry(self.memory)
+            
+            generator = AutoRfcGenerator(self._registry)
+            gene_id = generator.generate_defensive_gene(threat)
+            
+            self.rev_log.record_change(gene_id, "apply_patch", f"evo-pulse-{int(time.time())}")
+            
+            # 发布系统修复事件
+            self.bus.publish({
+                "sender": "evolution_service",
+                "receiver": "all",
+                "intent": "system_patch_applied",
+                "payload": {
+                    "gene_id": gene_id,
+                    "threat": threat
+                }
+            })
+        except Exception as e:
+            print(f"❌ [Evo-Loop] Failed to apply patch: {e}")
 
     def _process_cycle(self):
         try:
