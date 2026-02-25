@@ -2,7 +2,7 @@ import hashlib
 import hmac
 import os
 from pathlib import Path
-from zk_poa import ZKPoA
+from zk_poa_v2 import ZKPoA
 
 
 class SovereignKeyError(Exception):

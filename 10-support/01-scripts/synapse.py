@@ -340,6 +340,11 @@ def _process_single_file(filepath: Path, layer_map: dict) -> dict:
         if not path_part:
             continue
 
+        # RFC-Synapse-v2: Skip placeholders and documentation examples
+        placeholders = ["path/to/", "相对路径", "example.com", "placeholder", "your-file"]
+        if any(p in path_part for p in placeholders):
+            continue
+
         # Resolve path
         if path_part.startswith("/"):
             resolved = ROOT_DIR / path_part.lstrip("/")

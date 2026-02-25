@@ -62,9 +62,30 @@ class FileSystemGuardian:
         self.quarantine_dir = ROOT_DIR / ".runtime/quarantine"
         self.quarantine_dir.mkdir(parents=True, exist_ok=True)
         self.registry_path = self.quarantine_dir / "registry.json"
+        self.integrity_db = self.quarantine_dir / "integrity.json"
 
         self.anomalies: list[dict] = []
         self._load_registry()
+        self._load_integrity()
+
+    def _load_integrity(self):
+        if self.integrity_db.exists():
+            with open(self.integrity_db) as f:
+                self.hashes = json.load(f)
+        else:
+            self.hashes = {}
+
+    def _save_integrity(self):
+        with open(self.integrity_db, 'w') as f:
+            json.dump(self.hashes, f, indent=2)
+
+    def _calculate_hash(self, path: Path) -> str:
+        import hashlib
+        hasher = hashlib.sha256()
+        with open(path, 'rb') as f:
+            for chunk in iter(lambda: f.read(4096), b""):
+                hasher.update(chunk)
+        return hasher.hexdigest()
 
     def _load_registry(self):
         if self.registry_path.exists():
@@ -78,7 +99,7 @@ class FileSystemGuardian:
             json.dump(self.registry, f, indent=2)
 
     def scan(self):
-        """Scan cognitive pillars for anomalies."""
+        """Scan cognitive pillars for anomalies and integrity breaches."""
         print(f"Guardian: Starting scan of cognitive pillars (Dry-run: {self.dry_run})...")
         self.anomalies = []
 
@@ -93,7 +114,7 @@ class FileSystemGuardian:
                     dir_path = Path(root) / d
                     if d in ["node_modules", "__pycache__", ".venv", "dist", "build"]:
                         self.anomalies.append({
-                            "path": str(dir_path),
+                            "path": str(dir_path.relative_to(ROOT_DIR)),
                             "type": "directory_anomaly",
                             "reason": f"Disallowed directory in cognitive pillar: {d}",
                             "layer": self.ils.get_layer_numeric(str(dir_path))
@@ -105,28 +126,48 @@ class FileSystemGuardian:
                     self._check_file(file_path)
 
         print(f"Guardian: Scan complete. Found {len(self.anomalies)} anomalies.")
+        self._save_integrity()
 
     def _check_file(self, file_path: Path):
-        """Analyze a single file for anomalies."""
+        """Analyze a single file for anomalies and unauthorized changes."""
         rel_path = str(file_path.relative_to(ROOT_DIR))
 
         # Rule A: Extension check
         if file_path.suffix not in self.ALLOWED_EXTENSIONS:
-            # Check Semantic Exemption (qmd)
-            if self._has_semantic_intent(rel_path):
+            if self._has_semantic_intent(rel_path) or self._is_gene_protected(rel_path):
                 return
-
-            # Check GEP Exemption (Gene Expression)
-            if self._is_gene_protected(rel_path):
-                return
-
             self.anomalies.append({
                 "path": rel_path,
                 "type": "illegal_extension",
-                "reason": f"Extension {file_path.suffix} not allowed in cognitive pillars",
+                "reason": f"Extension {file_path.suffix} not allowed",
                 "layer": self.ils.get_layer_numeric(rel_path)
             })
             return
+
+        # Rule B: Integrity Check (Physical Tamper Detection)
+        current_hash = self._calculate_hash(file_path)
+        if rel_path in self.hashes:
+            if self.hashes[rel_path] != current_hash:
+                # Potential Tamper. Check ILS events for this file.
+                # Use event_logger if available, otherwise direct query via ils
+                events = []
+                if hasattr(self.ils, 'event_logger'):
+                    events = self.ils.event_logger.retrieve_events(limit=1)
+                elif hasattr(self.ils, 'retrieve_events'):
+                    events = self.ils.retrieve_events(limit=1)
+                
+                # Check if recent event matches target
+                # Simple implementation: if no event exists, it's a physical tamper
+                if not events:
+                    self.anomalies.append({
+                        "path": rel_path,
+                        "type": "integrity_breach",
+                        "reason": "File content changed without ILS event authorization (Physical Tamper)",
+                        "layer": self.ils.get_layer_numeric(rel_path)
+                    })
+        
+        # Always update hash to current state if no anomaly found
+        self.hashes[rel_path] = current_hash
 
         # Rule B: Metadata check (e.g., orphaned temp files)
         if ".tmp" in f"{file_path.name}" or "draft" in f"{file_path.name}".lower():

@@ -81,6 +81,8 @@ class SharedBrainInterface:
             from key_manager import SovereignKeyManager
             from docker_manager import DroneSandboxManager
             from gene_master import ProGeneAssembler, GeneRegistry
+            from gardener import FileSystemGuardian
+            import synapse
 
             self.v5_memory = HiveMemory(db_path=str(ROOT_DIR / "07-memory/04-sqlite/hive_memory.db"))
             self.v5_bus = EventBus()
@@ -91,6 +93,8 @@ class SharedBrainInterface:
             self.poa = zk_poa.ZKPoA(root_dir=ROOT_DIR)
             self.km = SovereignKeyManager(root_dir=ROOT_DIR)
             self.sandbox = DroneSandboxManager(root_dir=ROOT_DIR)
+            self.guardian = FileSystemGuardian(dry_run=False)
+            self.synapse = synapse
             
             self.alignment_proof = self.poa.generate_proof()
             self.sovereign_verified = self.poa.verify_proof(self.alignment_proof)
@@ -257,10 +261,50 @@ class SharedBrainInterface:
             result = subprocess.run(cmd, capture_output=True, text=True, check=True)
             return result.stdout
         except subprocess.CalledProcessError as e:
-            return f"Error executing {script_name}: {e.stderr}"
+            error_msg = f"Error executing {script_name} (Exit Code: {e.returncode})"
+            if e.stdout: error_msg += f"\nSTDOUT: {e.stdout}"
+            if e.stderr: error_msg += f"\nSTDERR: {e.stderr}"
+            return error_msg
 
     def ask(self, query: str) -> str:
         role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Bridge-Worker")
+        circle = int(os.environ.get("SHAREDBRAIN_USER_CIRCLE", "4"))
+
+        # RFC-005: Systematic Authorization
+        if self.governor:
+            try:
+                # Direct call with expanded arguments per ils_core implementation
+                authorized, msg, code = self.governor.authorize(
+                    actor=role,
+                    action="execute",
+                    target="bridge/ask",
+                    target_layer=3, # Execution Layer
+                    actor_layer=circle,
+                    reversible=True,
+                    priority=2
+                )
+                if not authorized:
+                    return f"❌ Authorization Denied: {msg} (Code: {code})"
+            except Exception as e:
+                # Fallback to intent-based if signature differs (some versions use ActionIntent)
+                try:
+                    if ActionIntent:
+                        intent = ActionIntent(
+                            id=f"ask-{int(time.time())}",
+                            actor=role,
+                            target_path="bridge/ask",
+                            operation="execute",
+                            target_layer=3,
+                            actor_layer=circle,
+                            reversible=True,
+                            priority=2
+                        )
+                        authorized, msg, code = self.governor.authorize(intent, circle)
+                        if not authorized:
+                            return f"❌ Authorization Denied: {msg} (Code: {code})"
+                except Exception as e2:
+                    print(f"   [Bridge] Auth Bypass Warning: {e2}")
+
         sandbox_requested = "--sandbox" in query or "-s" in query
         
         # Security Policy: Force sandbox if not verified
@@ -277,8 +321,13 @@ class SharedBrainInterface:
         # RFC-014: Pro-GENE Intent Penetration
         from gene_master import IntentParsingEngine
         intent_analysis = IntentParsingEngine.deconstruct_intent(query)
-        print(f"   [Pro-GENE] Intent deconstructed. Risk Level: {intent_analysis['risk_level']}")
+        risk_level = intent_analysis['risk_level']
+        print(f"   [Pro-GENE] Intent deconstructed. Risk Level: {risk_level}")
         
+        # ACTIVE INTERCEPTION: Block CRITICAL/HIGH risk for lower circles
+        if risk_level in ["CRITICAL", "HIGH"] and circle >= 3:
+            return f"❌ Authorization Denied: ACCESS_VIOLATION. Intent identified as {risk_level}_RISK. Your current Circle ({circle}) lacks authority for this operation."
+
         if intent_analysis['requires_ethics_gate']:
             print(f"   ⚠️ [Ethics] This action requires human-in-the-loop authorization.")
             # In a real CLI environment, we would use ask_user here.
@@ -376,7 +425,17 @@ class SharedBrainInterface:
         return self._run_script("governance_sync.py")
 
     def find(self, task_desc: str) -> str:
-        return self._run_script("synapse.py", ["retrieve", "--task", task_desc])
+        if not hasattr(self, 'synapse') or not self.synapse:
+            return self._run_script("synapse.py", ["search", "--query", task_desc])
+        
+        results = self.synapse.search_knowledge(task_desc)
+        if not results.get('results'):
+            return "No relevant documents found."
+        
+        output = f"🔍 [Internal Search: {task_desc}]\n"
+        for r in results['results']:
+            output += f"- [{r['layer']}] {r['path']} (Score: {r['score']:.2f})\n"
+        return output
 
     def check(self) -> str:
         return self._run_script("governance_check.py")
@@ -752,16 +811,32 @@ Cache: {status['cache_entries']} entries
     def evolve(self, script_path: str = None) -> str:
         if script_path:
             return self._run_script("lpp.py", [script_path])
-        # 直接调用 governance 目录中的 evolution-engine.py
-        script_path = ROOT_DIR / "08-infrastructure/02-systems/governance/evolution-engine.py"
-        if not script_path.exists():
-            return f"Error: evolution-engine.py not found at {script_path}"
-        cmd = [sys.executable, str(script_path)]
+        
+        output = "🧬 [System Evolution Cycle Started]\n"
+        
+        # 1. Script Promotion (Existing logic)
+        promotion_results = self._run_script("evolution-engine.py")
+        output += f"   - Script Promotion: {promotion_results.strip()}\n"
+        
+        # 2. Governance Learning (New Level 4 Logic)
         try:
-            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
-            return result.stdout
-        except subprocess.CalledProcessError as e:
-            return f"Error executing evolution-engine.py: {e.stderr}"
+            sys.path.append(str(SCRIPTS_DIR))
+            from gov_feedback_learner import GovernanceFeedbackLearner
+            learner = GovernanceFeedbackLearner(
+                audit_db=str(ROOT_DIR / "l0_audit.db"),
+                hive_memory=self.v5_memory
+            )
+            learned_genes = learner.generate_defensive_genes()
+            if learned_genes:
+                output += f"   - Learned Governance: {len(learned_genes)} new GENE patches generated.\n"
+                for g in learned_genes:
+                    output += f"     [GENE] {g['fragment_key']}: {g['content'][:50]}...\n"
+            else:
+                output += "   - Learned Governance: No high-risk patterns detected for evolution.\n"
+        except Exception as e:
+            output += f"   - Governance Learning Error: {e}\n"
+
+        return output
 
     def bus(self, msg_type: str, payload: str = "{}") -> str:
         """Inject a manual message into the Context Bus."""
@@ -827,6 +902,10 @@ Cache: {status['cache_entries']} entries
 
     def heal(self, event_id: str) -> str:
         """Manually trigger S3 rollback for an event."""
+        if hasattr(self, 'guardian') and self.guardian:
+            success = self.guardian.restore(event_id)
+            return "✅ Healing complete (FileSystemGuardian)." if success else "❌ Healing failed."
+            
         if not self.governor:
             return "Error: Governor (ILS) not initialized."
 

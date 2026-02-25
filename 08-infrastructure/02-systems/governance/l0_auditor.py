@@ -23,7 +23,7 @@ class L0Auditor(threading.Thread):
         import sys
         sys.path.append(str(self.root_dir / "08-infrastructure/02-systems/sovereign"))
         try:
-            from zk_poa import ZKPoA
+            from zk_poa_v2 import ZKPoA
             from key_manager import SovereignKeyManager
             self.poa = ZKPoA(root_dir=self.root_dir)
             self.km = SovereignKeyManager(root_dir=self.root_dir)
@@ -48,8 +48,34 @@ class L0Auditor(threading.Thread):
                 timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         ''')
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS activity_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                trace_id TEXT,
+                agent_id TEXT,
+                action TEXT,
+                payload TEXT,
+                timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
         conn.commit()
         conn.close()
+
+    def log_activity(self, trace_id, agent_id, action, payload):
+        """Persists a standard compliant activity to the audit database."""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+        try:
+            payload_str = json.dumps(payload) if isinstance(payload, (dict, list)) else str(payload)
+            cursor.execute('''
+                INSERT INTO activity_logs (trace_id, agent_id, action, payload)
+                VALUES (?, ?, ?, ?)
+            ''', (trace_id, agent_id, action, payload_str))
+            conn.commit()
+        except Exception as e:
+            print(f"[L0 Auditor] Error logging activity: {e}")
+        finally:
+            conn.close()
 
     def log_violation(self, trace_id, agent_id, violation_type, action_taken, details):
         conn = sqlite3.connect(self.db_path)
@@ -142,11 +168,17 @@ class L0Auditor(threading.Thread):
 
     def handle_event(self, event):
         """Callback for EventBus subscription."""
-        if isinstance(event, dict) and event.get("intent") == "TASK_CREATED":
-            self.validate_event(event)
-        elif hasattr(event, "intent") and event.intent == "TASK_CREATED":
-            # Handle HiveEvent object
-            self.validate_event(vars(event))
+        event_data = event if isinstance(event, dict) else vars(event)
+        
+        if event_data.get("intent") == "TASK_CREATED":
+            if self.validate_event(event_data):
+                # Log successful activity after validation
+                self.log_activity(
+                    trace_id=event_data.get("trace_id", "unknown"),
+                    agent_id=event_data.get("sender", "unknown"),
+                    action="TASK_CREATED",
+                    payload=event_data.get("payload", {})
+                )
 
     def run(self):
         self.running = True

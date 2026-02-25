@@ -417,6 +417,41 @@ async def bus_inject(request: Request):
         raise HTTPException(status_code=503, detail="Bus Daemon Offline")
 
 
+def _load_audit_activities(limit=20):
+    db_path = _resolve_path("l0_audit.db")
+    activities = []
+    if os.path.exists(db_path):
+        try:
+            with sqlite3.connect(db_path) as conn:
+                conn.row_factory = sqlite3.Row
+                cursor = conn.execute(
+                    "SELECT * FROM activity_logs ORDER BY timestamp DESC LIMIT ?",
+                    (limit,)
+                )
+                for row in cursor:
+                    activities.append(dict(row))
+        except Exception as e:
+            logger.error(f"Failed to load audit activities: {e}")
+    return activities
+
+
+def _load_learned_governance():
+    db_path = _resolve_path("07-memory/04-sqlite/hive_memory.db")
+    rules = []
+    if os.path.exists(db_path):
+        try:
+            with sqlite3.connect(db_path) as conn:
+                conn.row_factory = sqlite3.Row
+                cursor = conn.execute(
+                    "SELECT * FROM gene_fragments WHERE gene_id = 'System_Governance' ORDER BY priority DESC"
+                )
+                for row in cursor:
+                    rules.append(dict(row))
+        except Exception as e:
+            logger.error(f"Failed to load learned governance: {e}")
+    return rules
+
+
 @router.get("/api/dashboard")
 async def dashboard():
     return {
@@ -431,6 +466,8 @@ async def dashboard():
         },
         "worker_load": {},
         "recent_intercepts": _load_ils_intercepts(10),
+        "audit_activities": _load_audit_activities(15),
+        "learned_governance": _load_learned_governance(),
         "latest_reports": _load_distilled_reports(),
     }
 

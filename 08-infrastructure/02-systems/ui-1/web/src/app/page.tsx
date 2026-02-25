@@ -20,6 +20,7 @@ import { NeuralPulsarStatus } from '@/components/NeuralPulsarStatus';
 import { V5SovereignPanel } from '@/components/V5SovereignPanel';
 import { ContextBusStream } from '@/components/ContextBusStream';
 import { ActiveSquads } from '@/components/ActiveSquads';
+import { GovernanceEvolution } from '@/components/GovernanceEvolution';
 import PossessionStatus from '@/components/PossessionStatus';
 import CognitiveHandoff from '@/components/CognitiveHandoff';
 
@@ -276,15 +277,23 @@ export default function DashboardPage() {
                     <CoherenceGraph3D data={matrixData} />
                   </div>
                </section>
+               <section>
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="h-4 w-1 bg-purple-500 rounded-full"></span>
+                    <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Governance Evolution</h2>
+                  </div>
+                  <div className="h-[400px]">
+                    <GovernanceEvolution rules={dashboardMetrics?.learned_governance || []} />
+                  </div>
+               </section>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-3">
+               <div className="lg:col-span-2">
+                  <ImmuneSystemLog intercepts={dashboardMetrics?.recent_intercepts || []} />
+               </div>
                <ContextBusStream />
             </div>
-
-            <div className="grid gap-6 lg:grid-cols-1">
-               <ImmuneSystemLog intercepts={dashboardMetrics?.recent_intercepts || []} />
-            </div>
-
-
-            {/* Worker Hive & Dynamic Squads */}
             <div className="grid gap-6 lg:grid-cols-3">
                <section className="lg:col-span-2">
                   <div className="flex items-center gap-2 mb-4">

@@ -15,7 +15,7 @@ for p in ["04-governance/03-standards", "08-infrastructure/02-systems/core", "08
 try:
     from hive_memory import HiveMemory
     from economy import NectarLedger, ResonanceBucket
-    from zk_poa import ZKPoA
+    from zk_poa_v2 import ZKPoA
 except ImportError:
     # Fallback/Stubs for testing if modules not in path
     class HiveMemory: pass

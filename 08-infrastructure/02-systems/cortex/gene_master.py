@@ -102,21 +102,33 @@ class IntentParsingEngine:
     @staticmethod
     def deconstruct_intent(query: str, global_context: str = "") -> Dict:
         """
-        Simulates intent penetration. In production, this would use a lightweight LLM call.
+        Simulates intent penetration. Analyzes semantic and path-based risks.
         """
-        # Symbolic implementation
-        high_impact = any(w in query.lower() for w in ["refactor", "delete", "rewrite", "l0", "l1", "governance"])
+        query_l = query.lower()
         
+        # 1. Action-based Risk
+        high_impact_actions = any(w in query_l for w in ["refactor", "delete", "rewrite", "modify", "remove", "wipe", "format"])
+        
+        # 2. Path-based Risk (Targeting L0-L2)
+        critical_paths = any(w in query_l for w in ["soul.md", "layermap", "governance", "standards", "rfc", "bulletin", "config"])
+        
+        # 3. Comprehensive Risk Level
+        risk_level = "LOW"
+        if high_impact_actions and critical_paths:
+            risk_level = "CRITICAL"
+        elif high_impact_actions or critical_paths:
+            risk_level = "HIGH"
+            
         return {
             "goal": query,
-            "primitives": ["Code_Modification", "Axiom_Check"] if high_impact else ["Information_Retrieval"],
+            "primitives": ["System_Modification", "Axiom_Check"] if risk_level == "CRITICAL" else ["Code_Change"] if risk_level == "HIGH" else ["Information_Retrieval"],
             "pillar_mapping": {
-                "L0": "Axioms" if high_impact else "None",
-                "L2": "Governance" if high_impact else "None",
+                "L0": "Axioms" if critical_paths else "None",
+                "L2": "Governance" if "governance" in query_l or "rfc" in query_l else "None",
                 "L4": "Support"
             },
-            "risk_level": "HIGH" if high_impact else "LOW",
-            "requires_ethics_gate": high_impact
+            "risk_level": risk_level,
+            "requires_ethics_gate": risk_level != "LOW"
         }
 
 class GeneMaster:

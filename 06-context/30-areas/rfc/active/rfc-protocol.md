@@ -20,7 +20,7 @@ Rfcprotocol ≝ { ... }
 
 # 📜 RFC 协议 (Request for Comments Protocol) — L2 治理层
 
-**L1 标准**: [文档标准](../../../04-governance/03-standards/document-standard.md)
+**L1 标准**: [文档标准](../../../../04-governance/03-standards/document-standard.md)
 
 ---
 
