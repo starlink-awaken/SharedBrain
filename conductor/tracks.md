@@ -21,3 +21,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 实现 [P0] GENE 库重构：为 @Architect 设计并集成 Pro-GENE 系统提示词架构**
   *Link: [./tracks/gene_reconstruction_20260225/](./tracks/gene_reconstruction_20260225/)*
+
+---
+
+- [ ] **Track: RFC-012: Evo-Loop (自主规则演化与防御补丁)**
+  *Link: [./tracks/evo_loop_20260225/](./tracks/evo_loop_20260225/)*
