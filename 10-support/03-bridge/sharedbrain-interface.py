@@ -80,6 +80,7 @@ class SharedBrainInterface:
             from metabolism import EmotionalMetabolism
             from key_manager import SovereignKeyManager
             from docker_manager import DroneSandboxManager
+            from pro_gene_assembler import ProGeneAssembler
 
             self.v5_memory = HiveMemory(db_path=str(ROOT_DIR / "07-memory/04-sqlite/hive_memory.db"))
             self.v5_bus = EventBus()
@@ -100,6 +101,9 @@ class SharedBrainInterface:
             self.resonance = ResonanceBucket(memory=self.v5_memory)
             self.welfare = WelfareManager(ledger=self.ledger)
             self.scoring = UtilityScoringEngine()
+            
+            # RFC-012: Pro-GENE Assembler
+            self.assembler = ProGeneAssembler(memory=self.v5_memory, root_dir=ROOT_DIR)
 
             # Register welfare with Pulsar if available
             if self.pulsar:
@@ -257,7 +261,16 @@ class SharedBrainInterface:
 
         print(f"🧠 [Bridge] Injecting Query: '{query}' (Role: {role})")
 
-        # 0. CRG Analysis (RFC-005)
+        # 0. Pro-GENE Dynamic Assembly (RFC-012)
+        if self.v5_enabled and role == "@Architect":
+            # Map Architect to its GENE set
+            skills = ["skill_coding", "skill_security", "persona_architect"]
+            dynamic_prompt = self.assembler.assemble_prompt(role, skills)
+            print(f"   [Pro-GENE] Dynamic logic assembled ({len(dynamic_prompt)} chars)")
+            # Log first few lines for visibility
+            print(f"   [Pro-GENE] Entry: {dynamic_prompt.splitlines()[0]}")
+
+        # 0.1 CRG Analysis (RFC-005)
         urgency = 2.0 if any(w in query.lower() for w in ["urgent", "p0", "immediately", "emergency"]) else 1.0
         complexity = 1.5 if len(query) > 100 or "analyze" in query.lower() else 1.0
         

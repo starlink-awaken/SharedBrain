@@ -261,6 +261,30 @@ class HiveMemory:
                 )
             """)
 
+            # RFC-012: GENE Library Persistence
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS genes (
+                    gene_id TEXT PRIMARY KEY,
+                    name TEXT,
+                    type TEXT, -- 'skill', 'persona', 'constraint'
+                    description TEXT,
+                    version TEXT,
+                    author TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS gene_fragments (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    gene_id TEXT,
+                    fragment_key TEXT, -- e.g., 'intent_penetration', 'verification'
+                    content TEXT,
+                    priority INTEGER DEFAULT 0,
+                    FOREIGN KEY (gene_id) REFERENCES genes(gene_id)
+                )
+            """)
+
             # Create indexes for performance
             cursor.execute("""
                 CREATE INDEX IF NOT EXISTS idx_transactions_agent
