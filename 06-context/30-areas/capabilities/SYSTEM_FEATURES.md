@@ -35,8 +35,8 @@ Layer: L3
 | 命令 (Command / 中文) | 功能描述 (Description) | 使用示例 (Usage Example) |
 | :--- | :--- | :--- |
 | `status` / `状态` | 显示系统健康、主权对齐度及 Cortex 实时负载。 | `./brain status` |
-| `v5_status` | 实时遥测：显示主权指纹、共振模式、EU 余额及审计状态。 | `./brain v5_status` |
-| `ask` / `提问` | 核心交互：触发主权签名 -> EU 质押 -> 动态 Prompt 组装。 | `./brain ask "..."` |
+| `v5_status` | 实时遥测：显示主权指纹、共振模式、EU 余额、**逻辑模组**及审计状态。 | `./brain v5_status` |
+| `ask` / `提问` | 核心交互：**意图穿透** -> 主权签名 -> EU 质押 -> **Pro-GENE 组装**。 | `./brain ask "..."` |
 | `complete` / `完成` | **[NEW]** 任务结算：计算 Utility 分数，退还质押并 mint 奖励。 | `./brain 完成 <ID> accept` |
 | `metabolize` / `代谢`| 基因蒸馏：将思维残差固化为 DNA 特质，清理缓冲区。 | `./brain metabolize` |
 | `visualize` / `展示` | 视觉相干：更新 Dashboard V5 面板与 3D 知识图谱。 | `./brain visualize` |
@@ -70,7 +70,8 @@ Layer: L3
     *   **L0 Independent Auditor**: 独立运行的物理执法者，实时监控违规。
     *   **HiveMemory**: 统一持久化，支持并发控制与事务一致性。
 *   **Cognitive OS (认知核心)**:
-    *   **Cortex & GENE**: 动态提示词组装引擎，支持 70/30 混合组装模型。
+    *   **Pro-GENE Logic Scaffolding**: 高密度逻辑资产系统。支持意图穿透、多阶段自省验证、以及基于 ZK-PoA 的片段级主权签名。
+    *   **Cortex & GENE**: 动态提示词组装引擎，支持 70/30 混合组装模型与突触可塑性（参数自动微调）。
     *   **Metabolic Engine**: 提取 Emotional Residuals，实现性格传承。
 *   **Execution OS (执行沙箱)**:
     *   **Drone Sandbox (Tier B)**: 基于 Docker 的物理隔离，实现任务级轮回。

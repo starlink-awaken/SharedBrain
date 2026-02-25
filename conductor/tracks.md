@@ -26,3 +26,18 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: RFC-012: Evo-Loop (自主规则演化与防御补丁)**
   *Link: [./tracks/evo_loop_20260225/](./tracks/evo_loop_20260225/)*
+
+---
+
+- [x] **Track: 实现 RFC-014：Pro-GENE 逻辑脚手架重构，引入意图穿透、突触可塑性与主权硬化。**
+*Link: [./tracks/pro_gene_scaffolding_20260225/](./tracks/pro_gene_scaffolding_20260225/)*
+
+---
+
+- [ ] **Track: 实现 RFC-015：Nectar 经济奖励闭环，引入自动 Mint、全局通胀系数与基因版权分红。**
+*Link: [./tracks/nectar_reward_loop_v5_20260225/](./tracks/nectar_reward_loop_v5_20260225/)*
+
+---
+
+- [ ] **Track: 实现 RFC-016：视觉引力场 UI，基于 React/Three.js 实现动态引力相干图。**
+*Link: [./tracks/visual_gravity_ui_v5_20260225/](./tracks/visual_gravity_ui_v5_20260225/)*

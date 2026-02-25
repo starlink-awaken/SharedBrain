@@ -1,7 +1,19 @@
 {
-  "version": "3.1",
+  "version": "3.2",
   "epoch": "EPOCH_ALPHA",
   "capabilities": [
+    {
+      "id": "CAP-L2-pro_gene-014",
+      "name": "Pro-GENE Logic Scaffolding",
+      "layer": "L2",
+      "status": "REALIZED",
+      "cci": 0.95,
+      "desc": "Multi-stage intent penetration and fragment-level sovereign hardening for system prompts.",
+      "derivation": {
+        "axiom": "04-governance/01-rfc/drafts/RFC-014-pro-gene-scaffolding.md",
+        "impl": "08-infrastructure/02-systems/cortex/gene_master.py"
+      }
+    },
     {
       "id": "CAP-L-2-genesis_origin-000",
       "name": "Genesis Origin Verification",
