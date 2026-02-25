@@ -379,8 +379,18 @@ class ModuleLoaders:
     """Convenience loaders for standard SharedBrain modules."""
 
     @classmethod
+    def load_pulse_engine(cls):
+        """Load HivePulseEngine (RFC-026)."""
+        return SystemLoader.load(
+            candidates=["pulse_engine"],
+            symbol="HivePulseEngine",
+            required=True
+        )
+
+    @classmethod
     def load_neural_pulsar(cls):
-        """Load NeuralPulsarDaemon with noop fallback."""
+        """[DEPRECATED] Use load_pulse_engine instead."""
+        logger.warning("DEPRECATED: NeuralPulsarDaemon is being replaced by HivePulseEngine (RFC-026)")
 
         class _NoopPulsar:
             def __init__(self, *args, **kwargs):

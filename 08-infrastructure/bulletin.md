@@ -40,6 +40,33 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ---
 
+## [MSG-20260225-002] MILESTONE — 架构去载与脉冲现代化 (RFC-026) 实施完成
+
+- **时间**: 2026-02-25 00:45
+- **发布者**: @Gemini-Agent
+- **消息类型**: MILESTONE / ARCHITECTURE_CLEANUP
+- **状态**: COMPLETED
+- **优先级**: P0
+
+### 架构纯净度提升 (Architecture De-loading)
+
+1.  **下线单体 Pulsar**:
+    - 彻底废弃了 `NeuralPulsarDaemon`，将其逻辑拆解为独立的 `Subscribers`。
+    - 降低了系统的 **Cortex Load**，通过事件驱动替代轮询监控。
+2.  **激活蜂巢脉冲 (Hive Pulse)**:
+    - 实现了 `HivePulseEngine`，作为轻量级的脉冲发射中心。
+    - 引入了 `HealthSubscriber`、`EvolutionSubscriber` 和 `WelfareSubscriber`。
+3.  **V4 遗产清理**:
+    - 移除了过时的 `context-engineer.py` 提示词模板系统（已由 Pro-GENE 接管）。
+    - 清理了 `activate-neural-pulsar.sh` 物理脚本。
+
+### 交付物 (Deliverables)
+- `08-infrastructure/02-systems/hive/pulse_engine.py`
+- `08-infrastructure/02-systems/hive/subscribers/` (Health, Evolution, Welfare)
+- 废弃清单 (Decommissioned): `neural-pulsar-daemon.py`, `context-engineer.py` 等。
+
+---
+
 ## [MSG-20260225-001] MILESTONE — 自主认知引擎激活协议 (ACEA) 实施完成
 
 - **时间**: 2026-02-25 00:20

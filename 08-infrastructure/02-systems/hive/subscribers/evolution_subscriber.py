@@ -1,0 +1,98 @@
+"""
+🧬 EvolutionSubscriber (Ring 2) — 矩阵演化订阅者
+负责监听 system_pulse 并根据系统运行指标动态更新矩阵成熟度。
+遵循 RFC-026。
+"""
+
+import json
+import os
+import time
+from pathlib import Path
+from datetime import datetime
+from typing import Any
+
+class EvolutionSubscriber:
+    def __init__(self, root_dir: Path, event_bus: Any, memory: Any):
+        self.root_dir = root_dir
+        self.bus = event_bus
+        self.memory = memory
+        self.matrix_path = root_dir / "08-infrastructure/02-systems/matrix/matrix_data.json"
+        
+        # 订阅脉冲事件
+        self.bus.subscribe("evolution_service", self.on_pulse)
+
+    def on_pulse(self, event: Any):
+        if event.intent != "system_pulse":
+            return
+            
+        print(f"🧬 [Evolution] Pulse received. Processing maturation cycle...")
+        self._process_cycle()
+
+    def _process_cycle(self):
+        try:
+            # 1. 采集指标
+            metrics = self._collect_metrics()
+            
+            # 2. 更新矩阵
+            self._update_matrix(metrics)
+            
+            # 3. 发布演化事件
+            self.bus.publish({
+                "sender": "evolution_service",
+                "receiver": "audit_log",
+                "intent": "system_evolution",
+                "payload": {
+                    "metrics": metrics,
+                    "timestamp": datetime.now().isoformat()
+                }
+            })
+        except Exception as e:
+            print(f"❌ [Evolution] Cycle failed: {e}")
+
+    def _collect_metrics(self) -> dict[str, Any]:
+        # 模拟旧 Pulsar 的指标采集逻辑
+        # 实际应从 self.memory (HiveMemory) 读取事件统计
+        events = self.memory.read_all_events() if hasattr(self.memory, "read_all_events") else []
+        total = len(events)
+        synced = sum(1 for ev in events if ev.get("status") == "synced")
+        
+        # 基础指标
+        return {
+            "total_events": total,
+            "sync_rate": round((synced / total) if total else 1.0, 4),
+            "context_load": self._estimate_load(),
+            "timestamp": time.time()
+        }
+
+    def _estimate_load(self) -> float:
+        if hasattr(os, "getloadavg"):
+            return round(os.getloadavg()[0] / 8.0, 4) # 假设 8 核
+        return 0.1
+
+    def _update_matrix(self, metrics: dict[str, Any]):
+        if not self.matrix_path.exists():
+            return
+
+        with open(self.matrix_path, "r", encoding="utf-8") as f:
+            matrix = json.load(f)
+
+        nodes = matrix.get("nodes", [])
+        # 简单的演化逻辑：如果同步率高且负载低，提升 infra 节点的成熟度
+        sync_rate = metrics.get("sync_rate", 1.0)
+        load = metrics.get("context_load", 0.0)
+        
+        delta = 0
+        if sync_rate > 0.9 and load < 0.5:
+            delta = 1
+        elif sync_rate < 0.5:
+            delta = -1
+
+        for node in nodes:
+            if node.get("pillar") == 8: # Infrastructure
+                node["maturity"] = max(0, min(100, node.get("maturity", 0) + delta))
+                node["last_evolved"] = datetime.now().isoformat()
+
+        with open(self.matrix_path, "w", encoding="utf-8") as f:
+            json.dump(matrix, f, indent=2, ensure_ascii=False)
+        
+        print(f"✅ [Evolution] Matrix updated. Infra maturation delta: {delta}")

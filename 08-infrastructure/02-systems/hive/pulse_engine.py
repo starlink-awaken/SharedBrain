@@ -1,0 +1,72 @@
+"""
+💓 HivePulseEngine (Ring 2) — 蜂巢脉冲引擎
+取代旧的单体 NeuralPulsarDaemon。
+通过 EventBus 发布 system_pulse 事件，驱动所有解耦的子系统。
+"""
+
+import time
+import threading
+import logging
+from typing import Any, List
+from pathlib import Path
+
+# 动态加载订阅者
+from subscribers.evolution_subscriber import EvolutionSubscriber
+from subscribers.health_subscriber import HealthSubscriber
+from subscribers.welfare_subscriber import WelfareSubscriber
+
+logger = logging.getLogger(__name__)
+
+class HivePulseEngine:
+    def __init__(self, root_dir: Path, event_bus: Any, memory: Any, interval: int = 300):
+        self.root_dir = root_dir
+        self.bus = event_bus
+        self.memory = memory
+        self.interval = interval
+        self.running = False
+        self.pulse_thread = None
+        self.pulse_id = 0
+        
+        # 初始化订阅者
+        self.subscribers = [
+            HealthSubscriber(self.bus),
+            EvolutionSubscriber(self.root_dir, self.bus, self.memory),
+            WelfareSubscriber(self.bus, self.memory)
+        ]
+
+    def start(self, daemon: bool = True):
+        if self.running:
+            return
+            
+        print(f"💓 [Hive] Starting Pulse Engine (Interval: {self.interval}s)...")
+        self.running = True
+        self.pulse_thread = threading.Thread(target=self._run_loop, daemon=daemon)
+        self.pulse_thread.start()
+
+    def stop(self):
+        self.running = False
+        if self.pulse_thread:
+            self.pulse_thread.join(timeout=1)
+
+    def _run_loop(self):
+        while self.running:
+            self._emit_pulse()
+            time.sleep(self.interval)
+
+    def _emit_pulse(self):
+        self.pulse_id += 1
+        # print(f"💓 [Hive] Emitting system_pulse #{self.pulse_id}")
+        
+        self.bus.publish({
+            "sender": "pulse_engine",
+            "receiver": "all",
+            "intent": "system_pulse",
+            "payload": {
+                "pulse_id": self.pulse_id,
+                "timestamp": time.time()
+            }
+        })
+
+    def trigger_now(self):
+        """手动触发一次脉冲"""
+        self._emit_pulse()

@@ -65,7 +65,6 @@ except ImportError:
 
 class SharedBrainInterface:
     def __init__(self):
-        self.pulsar = NeuralPulsarDaemon(interval=0) if "NeuralPulsarDaemon" in globals() else None
         self.governor = ILS
         self.memory = ILS.event_logger.manager if ILS and hasattr(ILS.event_logger, "manager") else None
 
@@ -91,8 +90,14 @@ class SharedBrainInterface:
             
             # RFC-025: Service Guard & ACEA
             self.guard = get_service_guard(ROOT_DIR)
+            
+            # RFC-026: Hive Pulse Engine
+            PulseEngineClass = ModuleLoaders.load_pulse_engine()
+            self.pulse_engine = PulseEngineClass(root_dir=ROOT_DIR, event_bus=self.v5_bus, memory=self.v5_memory, interval=300)
+            
             import atexit
             atexit.register(self.guard.recycle)
+            atexit.register(self.pulse_engine.stop)
 
             # RFC-003/011: Sovereignty & Keys (v2 Adaptation)
             try:
@@ -134,9 +139,8 @@ class SharedBrainInterface:
             self.registry = GeneRegistry(memory=self.v5_memory, key_manager=self.km, auditor=self.v5_auditor)
             self.assembler = ProGeneAssembler(registry=self.registry)
 
-            # Register welfare with Pulsar if available
-            if self.pulsar:
-                self.pulsar.welfare = self.welfare
+            # Start Pulse Engine
+            self.pulse_engine.start()
 
             # Start the independent L0 Auditor thread
             self.metabolism = EmotionalMetabolism(memory=self.v5_memory, root_dir=ROOT_DIR)
@@ -443,7 +447,7 @@ class SharedBrainInterface:
             print(f"   [Sovereign] Action Signature: {signature[:12]}...")
 
         # 3. Trigger Pulse
-        if self.pulsar: self.pulsar._pulse_cycle()
+        self.pulse_engine.trigger_now()
 
         return f"Query '{query}' injected. Pulse cycle complete. Check 09-output for results."
 
