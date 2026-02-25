@@ -266,7 +266,7 @@ class HiveMemory:
                 CREATE TABLE IF NOT EXISTS genes (
                     gene_id TEXT PRIMARY KEY,
                     name TEXT,
-                    type TEXT, -- 'skill', 'persona', 'constraint'
+                    type TEXT, -- 'skill', 'persona', 'constraint', 'logic_scaffolding'
                     description TEXT,
                     version TEXT,
                     author TEXT,
@@ -278,8 +278,10 @@ class HiveMemory:
                 CREATE TABLE IF NOT EXISTS gene_fragments (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     gene_id TEXT,
-                    fragment_key TEXT, -- e.g., 'intent_penetration', 'verification'
+                    parent_id TEXT, -- RFC-014: Inheritance support
+                    fragment_key TEXT, -- e.g., 'intent_penetration', 'verification', 'logic_scaffolding'
                     content TEXT,
+                    signature TEXT, -- RFC-014: Sovereign HMAC signature
                     priority INTEGER DEFAULT 0,
                     FOREIGN KEY (gene_id) REFERENCES genes(gene_id)
                 )

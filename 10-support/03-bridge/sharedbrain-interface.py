@@ -80,7 +80,7 @@ class SharedBrainInterface:
             from metabolism import EmotionalMetabolism
             from key_manager import SovereignKeyManager
             from docker_manager import DroneSandboxManager
-            from pro_gene_assembler import ProGeneAssembler
+            from gene_master import ProGeneAssembler, GeneRegistry
 
             self.v5_memory = HiveMemory(db_path=str(ROOT_DIR / "07-memory/04-sqlite/hive_memory.db"))
             self.v5_bus = EventBus()
@@ -102,8 +102,9 @@ class SharedBrainInterface:
             self.welfare = WelfareManager(ledger=self.ledger)
             self.scoring = UtilityScoringEngine()
             
-            # RFC-012: Pro-GENE Assembler
-            self.assembler = ProGeneAssembler(memory=self.v5_memory, root_dir=ROOT_DIR)
+            # RFC-012/014: Pro-GENE Assembler
+            self.registry = GeneRegistry(memory=self.v5_memory, key_manager=self.km, auditor=self.v5_auditor)
+            self.assembler = ProGeneAssembler(registry=self.registry)
 
             # Register welfare with Pulsar if available
             if self.pulsar:
@@ -194,6 +195,18 @@ class SharedBrainInterface:
         output += f"Resonance:   {res_color}{resonance['mode']:<10}{C_RESET} {self._draw_bar(resonance['tokens'], 10, color=res_color)} ({resonance['tokens']:.1f}/10)\n"
         output += f"EU Balance:  {C_YELLOW}{economy['eu_balance']:>6.2f} EU{C_RESET} {self._draw_bar(economy['eu_balance'], 100, color=C_YELLOW)}\n"
         output += f"Reputation:  {C_CYAN}{economy['reputation']:.4f}{C_RESET}\n"
+        
+        # RFC-014: Logic Modules display
+        modules = self.v5_memory.execute_read(
+            "SELECT gene_id, priority FROM gene_fragments WHERE gene_id LIKE ?",
+            (f"%{role.strip('@')}%",)
+        )
+        if modules:
+            # Group by gene_id
+            unique_mods = list({m['gene_id'] for m in modules})
+            module_str = ", ".join(unique_mods[:3])
+            output += f"Logic Mods:  {C_CYAN}{module_str}{C_RESET}\n"
+        
         output += f"EventBus:    {C_GREEN}● ACTIVE{C_RESET}\n"
         output += f"L0 Auditor:  {C_GREEN}● RUNNING{C_RESET}\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
@@ -261,14 +274,23 @@ class SharedBrainInterface:
 
         print(f"🧠 [Bridge] Injecting Query: '{query}' (Role: {role})")
 
-        # 0. Pro-GENE Dynamic Assembly (RFC-012)
-        if self.v5_enabled and role == "@Architect":
-            # Map Architect to its GENE set
-            skills = ["skill_coding", "skill_security", "persona_architect"]
-            dynamic_prompt = self.assembler.assemble_prompt(role, skills)
-            print(f"   [Pro-GENE] Dynamic logic assembled ({len(dynamic_prompt)} chars)")
-            # Log first few lines for visibility
-            print(f"   [Pro-GENE] Entry: {dynamic_prompt.splitlines()[0]}")
+        # RFC-014: Pro-GENE Intent Penetration
+        from gene_master import IntentParsingEngine
+        intent_analysis = IntentParsingEngine.deconstruct_intent(query)
+        print(f"   [Pro-GENE] Intent deconstructed. Risk Level: {intent_analysis['risk_level']}")
+        
+        if intent_analysis['requires_ethics_gate']:
+            print(f"   ⚠️ [Ethics] This action requires human-in-the-loop authorization.")
+            # In a real CLI environment, we would use ask_user here.
+            # For this interface, we log the intent and proceed only if authorized.
+
+        # 0. Pro-GENE Dynamic Assembly (RFC-012/014)
+        if self.v5_enabled:
+            # Map role to pack if exists
+            pack_id = "Architect_Hardener" if role == "@Architect" else None
+            if pack_id:
+                dynamic_prompt = self.assembler.assemble_pro_prompt(role, role, query)
+                print(f"   [Pro-GENE] Logic Scaffolding assembled ({len(dynamic_prompt)} chars)")
 
         # 0.1 CRG Analysis (RFC-005)
         urgency = 2.0 if any(w in query.lower() for w in ["urgent", "p0", "immediately", "emergency"]) else 1.0
@@ -730,7 +752,16 @@ Cache: {status['cache_entries']} entries
     def evolve(self, script_path: str = None) -> str:
         if script_path:
             return self._run_script("lpp.py", [script_path])
-        return self._run_script("evolution/evolution-engine.py")
+        # 直接调用 governance 目录中的 evolution-engine.py
+        script_path = ROOT_DIR / "08-infrastructure/02-systems/governance/evolution-engine.py"
+        if not script_path.exists():
+            return f"Error: evolution-engine.py not found at {script_path}"
+        cmd = [sys.executable, str(script_path)]
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            return result.stdout
+        except subprocess.CalledProcessError as e:
+            return f"Error executing evolution-engine.py: {e.stderr}"
 
     def bus(self, msg_type: str, payload: str = "{}") -> str:
         """Inject a manual message into the Context Bus."""

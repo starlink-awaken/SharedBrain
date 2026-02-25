@@ -210,6 +210,15 @@ Every session logs:
 - Any privilege escalations
 - Governor rejections
 
+### 5.3 GENE-Driven Scaffolding (RFC-014)
+
+All agents instantiated via the `Sovereign Bridge` must adhere to the **Pro-GENE Logic Scaffolding**:
+
+1. **Inherited Logic**: Agents must load logic fragments signed with `HMAC-SHA256` from the Hive GENE Library.
+2. **Intent Penetration**: Mandatory pre-processing of user goals into 10-pillar primitives.
+3. **Synaptic Plasticity**: Agents support feedback-driven parameter adjustments (e.g., logic priority) stored in `HiveMemory`.
+4. **Self-Verification**: In-prompt execution of Axiom and Governance checks before finalizing any action.
+
 ---
 
 ## 6. 新能力添加协议 (New Capability Protocol)
