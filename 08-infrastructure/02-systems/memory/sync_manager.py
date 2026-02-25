@@ -27,7 +27,7 @@ class SyncManager:
     def __init__(self, root_dir: str = "/Volumes/Model/Workspace/SharedBrain"):
         self.root_dir = Path(root_dir)
         self.db_path = self.root_dir / "07-memory/02-state/event_log.db"
-        self.peers = []  # Peer discovery registry placeholder
+        self.peers = []  # Peer discovery registry
 
         # Load Governor for Security Audit
         self.GovernorClass = ModuleLoaders.load_governor()
