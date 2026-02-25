@@ -33,7 +33,7 @@ Document(optimization-p0-p1-complete-20260216) ⊢ Integrated
 
 **实施内容**:
 
-- 创建 pytest 测试框架配置 [`tests/conftest.py`](../../tests/conftest.py)
+- 创建 pytest 测试框架配置 [`tests/conftest.py`](../../../tests/conftest.py)
 - 创建 [`tests/test_governance_check.py`](../../tests/test_governance_check.py) (20个测试)
 - 创建 [`tests/test_metadata_fixer.py`](../../tests/test_metadata_fixer.py) (14个测试)
 - 创建 [`tests/test_task_scanner.py`](../../tests/test_task_scanner.py) (3个测试)
@@ -204,7 +204,7 @@ $ mv debug_gov.py 10-support/02-tools/debug/
 
 **实施方案**:
 
-##### 1. 扩展配置文件 ([`config.yaml`](../../10-support/01-scripts/config.yaml))
+##### 1. 扩展配置文件 ([`config.yaml`](../../../10-support/01-scripts/config.yaml))
 
 ```yaml
 governance:

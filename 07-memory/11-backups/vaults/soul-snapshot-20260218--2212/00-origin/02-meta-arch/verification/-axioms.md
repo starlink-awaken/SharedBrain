@@ -8,7 +8,7 @@ Created: '2026-02-15'
 Updated: '2026-02-16'
 Layer: L4
 Constraint: GENESIS-LOCKED
-Related: _index.md, _primitives.md, _patterns.md
+Related: -index.md, _primitives.md, _patterns.md
 ---
 
 ## 0. 形式化摘要 ≝
@@ -1022,7 +1022,7 @@ verify_with_limit(F, max_depth=1000, timeout=60s):
 | Version      | 1.0                       |
 | Created      | 2026-02-14                |
 | Layer        | L-2 元元元层              |
-| Dependencies | _primitives.md, _index.md |
+| Dependencies | _primitives.md, -index.md |
 | Supersedes   | None                      |
 
 ---

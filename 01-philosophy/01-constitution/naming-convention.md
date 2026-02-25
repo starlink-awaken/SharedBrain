@@ -46,7 +46,7 @@ L1-Naming-Convention : FileNamingStandard
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ✓ 正确:
-    _index.md
+    -index.md
     _catalog.md
     constraint-extension.md
     mnemosyne.md
@@ -65,7 +65,7 @@ L1-Naming-Convention : FileNamingStandard
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 元文件类型:
-    ├── 系统级: _index.md, _catalog.md
+    ├── 系统级: -index.md, _catalog.md
     ├── 配置级: _CONSTITUTION.md, _primitives.md
     ├── 分析级: _hierarchy.md, _relations.md
     ├── 工具级: _test_suite.md, _charter.md
@@ -149,7 +149,7 @@ L1-Naming-Convention : FileNamingStandard
 
 | 类型     | 命名模式           | 示例             |
 | :------- | :----------------- | :--------------- |
-| 主索引   | `_index.md`        | _index.md        |
+| 主索引   | `-index.md`        | -index.md        |
 | 全局清单 | `_catalog.md`      | _catalog.md      |
 | 总纲     | `_CONSTITUTION.md` | _CONSTITUTION.md |
 | 原语     | `_primitives.md`   | _primitives.md   |
@@ -162,7 +162,7 @@ L1-Naming-Convention : FileNamingStandard
 
 | 类型 | 命名模式               | 示例                    |
 | :--- | :--------------------- | :---------------------- |
-| 索引 | `_index.md`            | Being/_index.md         |
+| 索引 | `-index.md`            | Being/-index.md         |
 | 维度 | `{dimension}.md`       | ontology.md             |
 | 扩展 | `{dimension}-{ext}.md` | constraint-extension.md |
 

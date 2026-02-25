@@ -100,7 +100,7 @@ Document(session-3-completion-report) ⊢ Integrated
 
 ### 2.1 ConfigManager LRU 缓存实现
 
-**文件**: [config_manager.py](./08-infrastructure/02-systems/config/config_manager.py)
+**文件**: [config_manager.py](../../../08-infrastructure/02-systems/config/config_manager.py)
 
 #### 缓存机制
 
@@ -151,7 +151,7 @@ def _add_to_cache(self, key: str, value: Any) -> None:
 
 ### 2.2 性能测试套件创建
 
-**文件**: [tests/test_performance.py](./tests/test_performance.py)
+**文件**: [tests/test_performance.py](../../../tests/test_performance.py)
 
 **规模**: 500+ 行，35+ 个测试
 

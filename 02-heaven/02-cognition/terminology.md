@@ -197,7 +197,7 @@ SharedBrain 采用四层元建模架构 (M0-M3)，借鉴 OMG 的元建模理论�
 **示例**:
 - `Roles/Workers/@Worker-Kiro.md` 是 Worker 模板的实例 — 具体的 Worker 角色
 - `Hive/Bulletin.md` 中的每条消息是 Bulletin 消息模型的实例
-- `GLOBAL_TODO.md` 中的每个任务是任务模型的实例
+- `global-todo.md` 中的每个任务是任务模型的实例
 
 **关键特征**:
 - 实例是模型的具体化

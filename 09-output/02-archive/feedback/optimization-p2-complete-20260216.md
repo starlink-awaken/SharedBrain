@@ -197,7 +197,7 @@ def check_trigger_conditions(
 
 ### 3. ✅ 统一配置管理系统
 
-创建了集中式配置管理模块 [`config.py`](../../10-support/01-scripts/config.py)，实现配置统一加载和访问。
+创建了集中式配置管理模块 [`config.py`](../../../10-support/02-tools/llm_router/config.py)，实现配置统一加载和访问。
 
 #### 核心设计
 
@@ -267,7 +267,7 @@ except ImportError:
 
 #### 配置结构
 
-[`config.yaml`](../../10-support/01-scripts/config.yaml) 统一管理所有配置：
+[`config.yaml`](../../../10-support/01-scripts/config.yaml) 统一管理所有配置：
 
 ```yaml
 governance:

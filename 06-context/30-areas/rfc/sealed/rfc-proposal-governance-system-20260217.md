@@ -18,7 +18,7 @@ Rfc proposal governance system 20260217 ≝ { ... }
 
 
 # RFC: 提案综合治理系统 (Proposal Governance System)
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 > **ID**: RFC-20260217-001
 > **Type**: Standard (标准制定)

@@ -16,7 +16,7 @@ Rfc dynamic worker system v1 20260216 decision ≝ { ... }
 
 
 
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 # RFC 决策请求：动态 Worker/Role 系统
 
@@ -144,7 +144,7 @@ Board 投票结果：**4/4 赞成**
 
 ## 附录
 
-- 完整 RFC 文档: `06-context/30-areas/rfc/active/rfc--dynamic-worker-system-v1--20260216.md`
+- 完整 RFC 文档: `06-context/30-areas/rfc/active/rfc-dynamic-worker-system-v1-20260216.md`
 - 代码审查报告: 见 RFC 附录
 
 ---

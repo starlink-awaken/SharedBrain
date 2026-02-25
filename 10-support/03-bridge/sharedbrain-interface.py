@@ -82,22 +82,46 @@ class SharedBrainInterface:
             from docker_manager import DroneSandboxManager
             from gene_master import ProGeneAssembler, GeneRegistry
             from gardener import FileSystemGuardian
-            import synapse
+            from service_guard import get_service_guard
 
             self.v5_memory = HiveMemory(db_path=str(ROOT_DIR / "07-memory/04-sqlite/hive_memory.db"))
             self.v5_bus = EventBus()
             self.v5_auditor = L0Auditor(event_bus=self.v5_bus, economy_ledger=self.v5_memory)
             self.v5_telemetry = TelemetryAggregator(event_bus=self.v5_bus)
             
-            # RFC-003/011: Sovereignty & Keys
-            self.poa = zk_poa.ZKPoA(root_dir=ROOT_DIR)
-            self.km = SovereignKeyManager(root_dir=ROOT_DIR)
+            # RFC-025: Service Guard & ACEA
+            self.guard = get_service_guard(ROOT_DIR)
+            import atexit
+            atexit.register(self.guard.recycle)
+
+            # RFC-003/011: Sovereignty & Keys (v2 Adaptation)
+            try:
+                from zk_poa_v2 import SecureZKPoA
+                self.poa = SecureZKPoA(root_dir=ROOT_DIR)
+                self.poa_version = "2.0"
+            except (ImportError, Exception):
+                try:
+                    self.poa = zk_poa.ZKPoA(root_dir=ROOT_DIR)
+                    self.poa_version = "1.1"
+                except:
+                    self.poa = zk_poa.ZKPoA()
+                    self.poa_version = "1.0"
+                
+            try:
+                self.km = SovereignKeyManager(root_dir=ROOT_DIR)
+            except TypeError:
+                self.km = SovereignKeyManager()
             self.sandbox = DroneSandboxManager(root_dir=ROOT_DIR)
             self.guardian = FileSystemGuardian(dry_run=False)
-            self.synapse = synapse
             
-            self.alignment_proof = self.poa.generate_proof()
-            self.sovereign_verified = self.poa.verify_proof(self.alignment_proof)
+            # RFC-025: Lazy Load Synapse
+            self.synapse = ModuleLoaders.load_synapse()
+            
+            if self.poa:
+                self.alignment_proof = self.poa.generate_proof()
+                self.sovereign_verified = self.poa.verify_proof(self.alignment_proof)
+            else:
+                self.sovereign_verified = False
 
             # RFC-004/005: Economy & Resonance
             from economy import NectarLedger, ResonanceBucket, WelfareManager, UtilityScoringEngine
@@ -190,8 +214,9 @@ class SharedBrainInterface:
         sov_status = f"{C_GREEN}● VERIFIED{C_RESET}" if self.sovereign_verified else f"{C_RED}✖ TAMPERED{C_RESET}"
         res_color = C_GREEN if resonance['mode'] == "PARTNER" else C_CYAN
         sandbox_status = f"{C_GREEN}● ACTIVE (L4){C_RESET}"
-
-        output = f"\n{C_BOLD}V5 Sovereign Telemetry{C_RESET}\n"
+        
+        poa_v = getattr(self, "poa_version", "1.0")
+        output = f"\n{C_BOLD}V5 Sovereign Telemetry (ZK-PoA {poa_v}){C_RESET}\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         output += f"Agent:       {role}\n"
         output += f"Sovereignty: {sov_status}\n"
@@ -308,7 +333,8 @@ class SharedBrainInterface:
         sandbox_requested = "--sandbox" in query or "-s" in query
         
         # Security Policy: Force sandbox if not verified
-        force_sandbox = not self.sovereign_verified or role == "@Guest"
+        is_verified = getattr(self, "sovereign_verified", False)
+        force_sandbox = not is_verified or role == "@Guest"
         
         if sandbox_requested or force_sandbox:
             clean_query = query.replace("--sandbox", "").replace("-s", "").strip()

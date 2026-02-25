@@ -17,10 +17,10 @@ Owner: TBD
 | :--- | :--- | :--- |
 | ⏳ | RFC: Grand Unification Protocol (GUP) (DRAFT) | `RFC-rfc-grand-unification-protocol-20260216.md` |
 | ⏳ | RFC — 审计框架提案 (Audit Framework Proposal) (REVIEW) | `RFC-rfc-audit-framework-20260216.md` |
-| ⏳ | RFC: 索引信息收敛方案 — 唯一真实信源 (SSOT) (REVIEW) | `RFC-rfc--index-ssot-convergence--20260217.md` |
+| ⏳ | RFC: 索引信息收敛方案 — 唯一真实信源 (SSOT) (REVIEW) | `RFC-rfc-index-ssot-convergence-20260217.md` |
 | ⏳ | RFC: Fine-Grained Permission Model v1.0 (DRAFT) | `RFC-rfc-fine-grained-permission-v1-20260216.md` |
 | ⏳ | RFC: Hot-Loading & Zero-Downtime Updates v1.0 (DRAFT) | `RFC-rfc-hot-loading-v1-20260216.md` |
-| 🔄 | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md (APPROVED) | `RFC-rfc--role-governance-system--20260217.md` |
+| 🔄 | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md (APPROVED) | `RFC-rfc-role-governance-system-20260217.md` |
 | ⏳ | RFC: 剩余高信号与历史断链综合治理方案 (REVIEW) | `RFC-rfc-residual-hygiene-and-legacy-links-remediation-20260217.md` |
 | ⏳ | TODO 扫描报告 (DRAFT) | `RFC-todo-scan-report.md` |
 | ⏳ | RFC: 全面审计系统 (Comprehensive Audit System) (REVIEW) | `RFC-rfc-comprehensive-audit-system-20260217.md` |
@@ -31,75 +31,75 @@ Owner: TBD
 | ⏳ | RFC: NL-1 Neural Link Prototype (DRAFT) | `RFC-rfc-neural-link-prototype-20260216.md` |
 | ⏳ | RFC: SkillForge Marketplace v1.0 (DRAFT) | `RFC-rfc-skillforge-marketplace-v1-20260216.md` |
 | ⏳ | RFC: Phase 3 Symbiosis (Human-AI Deep Collaboration) (DRAFT) | `RFC-rfc-phase-3-symbiosis-20260216.md` |
-| ⏳ | RFC-013 实施计划：物理架构深度治理 (DRAFT) | `RFC-rfc--013--implementation-plan.md` |
+| ⏳ | RFC-013 实施计划：物理架构深度治理 (DRAFT) | `RFC-rfc-013-implementation-plan.md` |
 | ⏳ | RFC 提案: Agentic Workflow 代码质量提升计划 (DRAFT) | `RFC-rfc-agentic-workflow-quality-v1-20260216.md` |
 | ⏳ | RFC: Argus (External Exploration Engine) (DRAFT) | `RFC-rfc-argus-exploration-engine-20260216.md` |
 | ⏳ | RFC: Agent Dynamic Capability System v1.0 (DRAFT) | `RFC-rfc-capability-system-v1-20260216.md` |
 | ⏳ | RFC: Agent Communication Protocol v1.0 (DRAFT) | `RFC-rfc-agent-protocol-v1-20260216.md` |
 | ⏳ | TODO 处理进度报告 (DRAFT) | `RFC-todo-progress.md` |
-| ⏳ | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md (DRAFT) | `RFC-rfc--technical-debt-governance--20260217.md` |
-| ⏳ | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md (DRAFT) | `RFC-rfc--multi-role-review-mechanism--20260217.md` |
+| ⏳ | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md (DRAFT) | `RFC-rfc-technical-debt-governance-20260217.md` |
+| ⏳ | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md (DRAFT) | `RFC-rfc-multi-role-review-mechanism-20260217.md` |
 | ⏳ | 类型安全改进计划 (DRAFT) | `RFC-type-safety-review.md` |
 | ⏳ | RFC: Self-Check Hardening P1/P2 执行提案 (REVIEW) | `RFC-rfc-self-check-hardening-p1-p2-20260217.md` |
 | ⏳ | RFC: Protocol Version Negotiation v1.0 (DRAFT) | `RFC-rfc-protocol-negotiation-v1-20260216.md` |
-| ⏳ | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md (DRAFT) | `RFC-rfc--013--physical-architecture-governance.md` |
-| ⏳ | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md (REVIEW) | `RFC-rfc--council-llm-integration--20260217.md` |
+| ⏳ | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md (DRAFT) | `RFC-rfc-013-physical-architecture-governance.md` |
+| ⏳ | Meta-Mechanism: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md (REVIEW) | `RFC-rfc-council-llm-integration-20260217.md` |
 | ⏳ | RFC: 全面自检加固与修复包 (Self-Check Hardening Package) (REVIEW) | `RFC-rfc-self-check-hardening-package-20260217.md` |
 | ⏳ | RFC: NeuroFlow (SOP as Code) Mechanism (DRAFT) | `RFC-rfc-neuroflow-sop-mechanism-20260216.md` |
 | ⏳ | 测试覆盖与状态报告 (DRAFT) | `RFC-test-status.md` |
-| 🔄 | RFC: Architecture Standardization (APPROVED) | `06-context/30-areas/rfc/active/rfc--architecture-standardization--20260222.md` |
+| 🔄 | RFC: Architecture Standardization (APPROVED) | `06-context/30-areas/rfc/active/rfc-architecture-standardization-20260222.md` |
 
 ## 💻 Codebase TODOs
 | Status | Task | Source |
 | :--- | :--- | :--- |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-trae.md:443` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-vs-code.md:126` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-open-code.md:109` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-open-code.md:280` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-open-code.md:311` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-qwen.md:69` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-qwen.md:162` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-qwen.md:246` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-qwen.md:320` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-trae-cn.md:106` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-trae-cn.md:197` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-droid.md:155` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/01-hive/Inbox/worker-droid.md:218` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-trae.md:443` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-vs-code.md:126` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-open-code.md:109` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-open-code.md:280` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-open-code.md:311` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-qwen.md:69` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-qwen.md:162` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-qwen.md:246` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-qwen.md:320` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-trae-cn.md:106` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-trae-cn.md:197` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-droid.md:155` |
-| ⏳ | `Agents/Implementation/Active/GLOBAL_TODO.md` | `08-infrastructure/Inbox/worker-droid.md:218` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-trae.md:443` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-vs-code.md:126` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-open-code.md:109` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-open-code.md:280` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-open-code.md:311` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-qwen.md:69` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-qwen.md:162` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-qwen.md:246` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-qwen.md:320` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-trae-cn.md:106` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-trae-cn.md:197` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-droid.md:155` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/01-hive/Inbox/worker-droid.md:218` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-trae.md:443` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-vs-code.md:126` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-open-code.md:109` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-open-code.md:280` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-open-code.md:311` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-qwen.md:69` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-qwen.md:162` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-qwen.md:246` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-qwen.md:320` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-trae-cn.md:106` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-trae-cn.md:197` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-droid.md:155` |
+| ⏳ | `Agents/Implementation/Active/global-todo.md` | `08-infrastructure/Inbox/worker-droid.md:218` |
 | ✅ | In future, we should batch commits | `08-infrastructure/02-systems/memory/event_log.py:135` |
 | ✅ | 发送告警通知 | `08-infrastructure/02-systems/dashboard/api/main.py:294` |
 | ⏳ | Implement source code analysis, pattern matching, etc. | `08-infrastructure/02-systems/matrix/semantic-mapping-layer-spec.md:463` |
 | ⏳ | Implement AST analysis, pattern matching | `08-infrastructure/02-systems/matrix/semantic-mapping-layer-spec.md:576` |
 | ⏳ | Implement runtime tracing | `08-infrastructure/02-systems/matrix/semantic-mapping-layer-spec.md:586` |
 | ⏳ |  | `04-governance/03-standards/operational-protocols.md:267` |
-| ⏳ | RFC 效果评估 | `06-context/30-areas/rfc/archive/completed/rfc--post-change-closure-protocol--20260215.md:215` |
-| ⏳ | 图谱扩散审查 | `06-context/30-areas/rfc/archive/completed/rfc--post-change-closure-protocol--20260215.md:241` |
-| ⏳ | 修复回归验证 | `06-context/30-areas/rfc/archive/completed/rfc--post-change-closure-protocol--20260215.md:266` |
-| ⏳ | Implement allocator` | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:80` |
-| ⏳ | Implement allocator | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:86` |
-| ⏳ | Implement actual LLM call (e.g., OpenAI, Anthropic, Local)` | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:108` |
-| ⏳ | Implement actual LLM call (e.g., OpenAI, Anthropic, Local) | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:119` |
-| ⏳ | Import and wrap real InSituGovernor in Phase 1 | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:150` |
-| ⏳ | Wrap real SystemHealthManager in Phase 1 | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:151` |
-| ⏳ | Wrap real SystemHealthManager emergency protocol | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:152` |
-| ⏳ | Wrap real EventLogManager in Phase 1 | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:153` |
-| ⏳ | 实现推导关系检查` | 需要结合 Deriver 类实现 | | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:180` |
-| ⏳ | 实现闭环检测` | Bootstrap 闭环检测 | | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:181` |
-| ⏳ | 实现 Protocol-T 覆盖度检查` | 覆盖度验证 | | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:182` |
-| ⏳ | 实现豁免检查` | 豁免说明验证 | | `06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md:183` |
-| ✅ | [P0]`) 时，Pulsar 必须能够主动唤醒 `Sisyphus` 代理进行处理。 | `06-context/30-areas/rfc/active/rfc--task-governance-system--20260217.md:22` |
+| ⏳ | RFC 效果评估 | `06-context/30-areas/rfc/archive/completed/rfc-post-change-closure-protocol-20260215.md:215` |
+| ⏳ | 图谱扩散审查 | `06-context/30-areas/rfc/archive/completed/rfc-post-change-closure-protocol-20260215.md:241` |
+| ⏳ | 修复回归验证 | `06-context/30-areas/rfc/archive/completed/rfc-post-change-closure-protocol-20260215.md:266` |
+| ⏳ | Implement allocator` | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:80` |
+| ⏳ | Implement allocator | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:86` |
+| ⏳ | Implement actual LLM call (e.g., OpenAI, Anthropic, Local)` | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:108` |
+| ⏳ | Implement actual LLM call (e.g., OpenAI, Anthropic, Local) | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:119` |
+| ⏳ | Import and wrap real InSituGovernor in Phase 1 | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:150` |
+| ⏳ | Wrap real SystemHealthManager in Phase 1 | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:151` |
+| ⏳ | Wrap real SystemHealthManager emergency protocol | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:152` |
+| ⏳ | Wrap real EventLogManager in Phase 1 | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:153` |
+| ⏳ | 实现推导关系检查` | 需要结合 Deriver 类实现 | | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:180` |
+| ⏳ | 实现闭环检测` | Bootstrap 闭环检测 | | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:181` |
+| ⏳ | 实现 Protocol-T 覆盖度检查` | 覆盖度验证 | | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:182` |
+| ⏳ | 实现豁免检查` | 豁免说明验证 | | `06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md:183` |
+| ✅ | [P0]`) 时，Pulsar 必须能够主动唤醒 `Sisyphus` 代理进行处理。 | `06-context/30-areas/rfc/active/rfc-task-governance-system-20260217.md:22` |
 | ⏳ | Implement allocator | `06-context/30-areas/rfc/active/todo-progress.md:49` |
 | ⏳ | Implement actual LLM call (e.g., OpenAI, Anthropic, Local) | `06-context/30-areas/rfc/active/todo-progress.md:58` |
 | ⏳ | Review change in {file_path} (No template for {template_key})" | `06-context/30-areas/automation/post-change-trigger.py:136` |
@@ -120,7 +120,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--role-governance-system--20260217.md](../../06-context/30-areas/rfc/sealed/rfc--role-governance-system--20260217.md) |
+| **RFC** | [rfc-role-governance-system-20260217.md](../../06-context/30-areas/rfc/sealed/rfc-role-governance-system-20260217.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Claude |
 | **Created** | 2026-02-17 |
@@ -143,7 +143,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--meta-methodology-protocol--20260216.md](../../06-context/30-areas/rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md) |
+| **RFC** | [rfc-meta-methodology-protocol-20260216.md](../../06-context/30-areas/rfc/archive/completed/rfc-meta-methodology-protocol-20260216.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Claude |
 | **Created** | 2026-02-16 |
@@ -166,7 +166,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--dynamic-worker-system-v1--20260216.md](../../06-context/30-areas/rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md) |
+| **RFC** | [rfc-dynamic-worker-system-v1-20260216.md](../../06-context/30-areas/rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Antigravity |
 | **Created** | 2026-02-16 |
@@ -189,7 +189,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--integration-governance--20260215.md](../../06-context/30-areas/rfc/archive/completed/rfc--integration-governance--20260215.md) |
+| **RFC** | [rfc-integration-governance-20260215.md](../../06-context/30-areas/rfc/archive/completed/rfc-integration-governance-20260215.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Avatar- |
 | **Created** | 2026-02-15 |
@@ -212,7 +212,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--trinity-kernel--20260215.md](../../06-context/30-areas/rfc/archive/completed/rfc--trinity-kernel--20260215.md) |
+| **RFC** | [rfc-trinity-kernel-20260215.md](../../06-context/30-areas/rfc/archive/completed/rfc-trinity-kernel-20260215.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Worker-Antigravity |
 | **Created** | 2026-02-15 |
@@ -258,7 +258,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--integration-execution--20260215.md](../../06-context/30-areas/rfc/archive/completed/rfc--integration-execution--20260215.md) |
+| **RFC** | [rfc-integration-execution-20260215.md](../../06-context/30-areas/rfc/archive/completed/rfc-integration-execution-20260215.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Avatar- |
 | **Created** | 2026-02-15 |
@@ -281,7 +281,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--integration-cognition--20260215.md](../../06-context/30-areas/rfc/archive/completed/rfc--integration-cognition--20260215.md) |
+| **RFC** | [rfc-integration-cognition-20260215.md](../../06-context/30-areas/rfc/archive/completed/rfc-integration-cognition-20260215.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Owner** | @Avatar- |
 | **Created** | 2026-02-15 |
@@ -326,7 +326,7 @@ Owner: TBD
 
 | Field | Value |
 |-------|-------|
-| **RFC** | [rfc--architecture-standardization--20260222.md](../../06-context/30-areas/rfc/active/rfc--architecture-standardization--20260222.md) |
+| **RFC** | [rfc-architecture-standardization-20260222.md](../../06-context/30-areas/rfc/active/rfc-architecture-standardization-20260222.md) |
 | **Status** | APPROVED → IN_PROGRESS |
 | **Priority** | P1 |
 | **Owner** | @Worker-OpenCode |

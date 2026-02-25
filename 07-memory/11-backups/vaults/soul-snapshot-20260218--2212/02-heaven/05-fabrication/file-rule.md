@@ -56,7 +56,7 @@ ignore:
   - "SOUL.md"
   - "METAX.md"
   - "INDEX.md"
-  - "_index.md"
+  - "-index.md"
   - "*.py"
   - "*.plist"
   - ".spec-workflow/**/*"

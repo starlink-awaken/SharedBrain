@@ -244,7 +244,7 @@ D3: 命名规范统一
     → 目录: lowercase (axioms/, systems/, verification/)
     → 文件: UPPER_CASE.md 保留给 SEALED 公理文件
     → 文件: PascalCase.md 保留给系统定义文件
-    → 元文件: _contract.md, _index.md (下划线前缀)
+    → 元文件: _contract.md, -index.md (下划线前缀)
 
 D4: 文件分层
     SEALED 公理 (axioms/) — 真正不可变
@@ -252,7 +252,7 @@ D4: 文件分层
     验证工具 (verification/) — 纯工具，随时更新
 
 D5: AGENTS.md 和 .gitkeep 清理
-    → AGENTS.md 内容归入 _index.md
+    → AGENTS.md 内容归入 -index.md
     → .gitkeep 不再需要
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -265,7 +265,7 @@ L0/ — 天道层 v2.0
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 L0/
-├── _index.md                   ← 根索引 (原 README.md 增强版)
+├── -index.md                   ← 根索引 (原 README.md 增强版)
 ├── _contract.md                ← 目录契约 (原有, 更新)
 │
 ├── axioms/                     ← 🔴 SEALED 公理核心 (← L-2.core/)
@@ -297,7 +297,7 @@ L0/
 
 额外变更:
 ├── Blueprint.md                → ⬆️ 拆解上移到 L1_Vision/ + Archive/
-├── AGENTS.md                   → 归入 _index.md 后删除
+├── AGENTS.md                   → 归入 -index.md 后删除
 └── .gitkeep                    → 删除
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -408,7 +408,7 @@ Blueprint.md 拆解详细方案:
 
 §5 架构全景 (约 ~300行)
     内容: 五层架构图, 目录映射, 全景图
-    应归属: L0/_index.md 中保留精简版 (~50行)
+    应归属: L0/-index.md 中保留精简版 (~50行)
     理由: 架构全景的核心声明属于L0, 但300行太多
 
 §6+ 实施细节 (约 ~200行)
@@ -463,7 +463,7 @@ Phase B: 文件迁移 (可回滚)
     风险: 低 — 复制不删除原文件
 
 Phase C: 新增内容 (无破坏性)
-    21. 创建 L0/_index.md (含精简架构声明)
+    21. 创建 L0/-index.md (含精简架构声明)
     22. 创建 verification/_l2-compliance.md
     23. 创建 verification/_l1-derivation.md
     24. 创建 verification/_consistency-check.md
@@ -487,7 +487,7 @@ Phase D: 清理 (需 @Prime 确认)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 对上层的影响:
-    L-1 → 需更新 dimensions/being/_index.md 等中的 L0 路径引用
+    L-1 → 需更新 dimensions/being/-index.md 等中的 L0 路径引用
     L1-Vision → 需更新 INDEX.md 中的 L0 映射路径
     L2+ → 需更新 Constitution/ 中的 L0 引用
 

@@ -19,7 +19,7 @@ Usgs specification ≝ { ... }
 
 
 # USGS v2.0: Unified Security & Governance Singularity
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 ## 0. Purpose and Scope
 

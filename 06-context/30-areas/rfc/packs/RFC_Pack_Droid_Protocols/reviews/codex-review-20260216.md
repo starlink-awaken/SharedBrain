@@ -26,8 +26,8 @@ Codex review 20260216 ≝ { ... }
 # RFC 技术评审报告: Droid Protocols Pack
 
 **评审对象**:
-1. `rfc--pre-execution-checklist-protocol-v1--20260216.md` - 操作前强制检查协议
-2. `rfc--file-deletion-safety-protocol-v1--20260216.md` - 文件删除安全协议
+1. `rfc-pre-execution-checklist-protocol-v1-20260216.md` - 操作前强制检查协议
+2. `rfc-file-deletion-safety-protocol-v1-20260216.md` - 文件删除安全协议
 
 **评审日期**: 2026-02-16
 **评审者**: @Worker-Codex
@@ -263,8 +263,8 @@ Codex review 20260216 ≝ { ... }
 
 - `04-governance/03-standards/system-layering.md`
 - `04-governance/03-standards/soul-interface.md`
-- `06-context/30-areas/rfc/active/rfc--layer-thinking-protocol-20260215.md`
-- `06-context/30-areas/rfc/active/rfc--file-protection-system--20260215.md`
+- `06-context/30-areas/rfc/active/rfc-layer-thinking-protocol-20260215.md`
+- `06-context/30-areas/rfc/active/rfc-file-protection-system-20260215.md`
 
 ---
 

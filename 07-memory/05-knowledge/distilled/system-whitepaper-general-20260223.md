@@ -15,7 +15,7 @@ Automated merge of knowledge fragments.
 
 
 
-## Source: LINK_DIGEST_20260222_09.md
+## Source: link-digest-20260222-09.md
 # 🧠 Knowledge Digest: Design Patterns & Local Memory Engines (Batch 9)
 
 ## 1. 🔄 ReAct Pattern: Synergizing Reasoning and Acting
@@ -54,7 +54,7 @@ Automated merge of knowledge fragments.
 2. **[Tool] Local QMD Integration**: Deploy `qmd` in the `08-infrastructure/03-core` layer to handle high-speed semantic filtering of markdown contexts.
 3. **[Structure] PARA Alignment**: Re-organize `06-context` subdirectories to map 1:1 with PARA methodology for better Librarian Worker automation.
 
-## Source: LINK_DIGEST_20260222_10.md
+## Source: link-digest-20260222-10.md
 # 🧠 Knowledge Digest: Memory Surveys & Engineering Realities (Batch 10)
 
 ## 1. 📊 Survey: Graph-based Memory Systems for Agents
@@ -96,7 +96,7 @@ Automated merge of knowledge fragments.
 2. **[Policy] Platform-Agnosticism**: Update `SOUL.md` to mandate GEP/MCP protocol compatibility for all external connections, ensuring the system is immune to "ClawHub-style" bans.
 3. **[Feature] Active-Recall Pulsar**: Implement a "Review" phase in the `Neural Pulsar` where the system selects 3-5 random `L3: Knowledge` cards for user/Agent re-verification (SuperMemo pattern).
 
-## Source: LINK_DIGEST_20260222_11.md
+## Source: link-digest-20260222-11.md
 # 🧠 Knowledge Digest: Evolution Taxonomy & Performance Hardening (Batch 11)
 
 ## 1. 🧬 Survey: Self-Evolving Agents (Wang Mengdi Team)
@@ -1066,7 +1066,7 @@ Knowledge from capability gap ui 1 20260216 20260218 124909 ≝ { ... }
 | Owner | '@Worker-Antigravity' |
 | Timestamp | 20260218-124909 |
 
-## Source: governance-models-for-multi-level-organizations--20260217.md
+## Source: governance-models-for-multi-level-organizations-20260217.md
 ## 0. 形式化摘要 ≝
 
 ```

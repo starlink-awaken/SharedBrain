@@ -1,6 +1,6 @@
 ---
 Synapse:
-  source: "06-context/30-areas/rfc/active/RFC_SYNAPSE_PROTOCOL_v1.md"
+  source: "06-context/30-areas/rfc/active/rfc-synapse-protocol-v1.md"
   mode: "Strict"
   last_sync: "2026-02-22T04:15:14.644226+00:00"
   hash: "077b0e6f66873c1d9d678e4101423815e9b5aebc5cfd0604b8d4ab5ecb997908"

@@ -20,7 +20,7 @@ Creationprotocol ≝ { ... }
 
 # 🏗️ 资产创建协议 (Creation Protocol) — L2 治理层
 
-**L1 标准**: [文档标准](.../03-standards/document-standard.md)
+**L1 标准**: [文档标准](../03-standards/document-standard.md)
 
 ---
 
@@ -33,7 +33,7 @@ CreationProtocol : Protocol ⊂ Fabrication
 公理  ≝
     (C1) ∀asset ∈ New: mustFollow(asset, DocumentStandard)
     (C2) □(creation → (ReasoningProtocol.check() ∧ LogicConsistency.verify()))
-    (C3) ∀asset ∈ Active: exists(SSOT) ∧ linkedIn(_index.md)
+    (C3) ∀asset ∈ Active: exists(SSOT) ∧ linkedIn(-index.md)
 前置  ⊣ {04-governance/03-standards/document-standard.md}
 衍化  ⊢ {L3: MemoryExecution, L4: Boilerplates}
 ```
@@ -65,7 +65,7 @@ CreationProtocol : Protocol ⊂ Fabrication
 
 ### 阶段 3：索引注册 (Registration) 🟠
 
-- **操作**: 将新文件路径添加至所在目录的 `_index.md` 或 `INDEX.md` 中。
+- **操作**: 将新文件路径添加至所在目录的 `-index.md` 或 `INDEX.md` 中。
 - **SSOT**: 禁止存在“孤儿文件”（没有任何其他文件引用它）。
 
 ### 阶段 4：状态晋升 (Promotion) ⚠️

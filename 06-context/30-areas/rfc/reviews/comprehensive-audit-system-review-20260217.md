@@ -15,7 +15,7 @@ Document(comprehensive-audit-system-review-20260217) ⊢ Integrated
 ```
 
 # RFC 审查报告: 全面审计系统 (RFC-20260217-002)
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 > **审查日期**: 2026-02-17
 > **审查者**: @Worker-Claude (双重视角)

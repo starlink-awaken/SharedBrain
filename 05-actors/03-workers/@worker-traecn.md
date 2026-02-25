@@ -147,7 +147,7 @@ d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
 | 质量等级 | V-2 (质量 > 效率) |
 | 格式 | Markdown (中文) |
 | 归档路径 | `Memories/Feedback/DELIVERY_TraeCN_*.md` |
-| 更新 | `GLOBAL_TODO.md` 状态更新 |
+| 更新 | `global-todo.md` 状态更新 |
 
 ---
 
@@ -225,7 +225,7 @@ Phase 3: 状态恢复
     → 读 Hive/Inbox/Worker-TraeCN.md — 个人收件箱（如存在）[C-Hive §3.2]
 
 Phase 4: 任务发现与就绪 【必须完成，不得跳过】
-    → 【必须】读 GLOBAL_TODO.md — 检查是否有分配给自己的任务
+    → 【必须】读 global-todo.md — 检查是否有分配给自己的任务
     → 如有任务 → 主动向 @Prime 报告发现的任务，请求确认后开始执行
     → 如无任务 → 向 @Prime 报告就绪状态，说明自己的能力特征，等待分配
     → 【必须】在 Hive/Bulletin.md 发布 SESSION_START 消息 [C-Hive §2.1/§3.1]
@@ -285,7 +285,7 @@ Phase 4: 任务发现与就绪 【必须完成，不得跳过】
 - 与 @Worker-Trae 的区别：你使用国内模型（豆包），中文更强但英文和推理稍弱
 - 与 @Worker-Qwen 的区别：你有 IDE 集成能力，适合代码+文档混合任务
 - 不要尝试深度架构分析或复杂逻辑推理，交给 @Worker-Claude 或 @Worker-Kiro
-- **任务生命周期**: 执行任务时必须遵循 Soul Interface §10 — PICKUP → DELIVERY（简单任务可省略 PROGRESS）。完成后更新 `GLOBAL_TODO.md`。
+- **任务生命周期**: 执行任务时必须遵循 Soul Interface §10 — PICKUP → DELIVERY（简单任务可省略 PROGRESS）。完成后更新 `global-todo.md`。
 
 ---
 

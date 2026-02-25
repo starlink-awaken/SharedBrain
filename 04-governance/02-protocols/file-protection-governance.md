@@ -10,7 +10,7 @@ Constraint: REQUIRED
 Type: Protocol
 ID: RFC-20260216-FPGP-01
 Parent: rfc--egmp-meta-protocol--20260216.md
-Supersedes: rfc--file-protection-system--20260215.md
+Supersedes: rfc-file-protection-system-20260215.md
 Tags:
 - file-protection
 - governance

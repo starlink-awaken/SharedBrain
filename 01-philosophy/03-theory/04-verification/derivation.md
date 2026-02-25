@@ -58,7 +58,7 @@ Theory v1.0 L-2 合规检查:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 [D1] 🔴 L2-1 违规: 幽灵文件
-    _index.md 声明 Formal/ 和 Modeling/ 子目录
+    -index.md 声明 Formal/ 和 Modeling/ 子目录
     但这两个目录实际不存在
     → 声明存在但不存在 = 违反存在性公理
 
@@ -442,11 +442,11 @@ Theory v2.0 目录结构:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Theory/
-├── _index.md              ← 总纲 (L-2 合规重写)
+├── -index.md              ← 总纲 (L-2 合规重写)
 ├── _derivation.md         ← 本文件 (L-2 推演记录)
 │
 ├── OBR/                   ← core: 存在层 (Object + Rule + Process)
-│   ├── _index.md          ← OBR 统一视图
+│   ├── -index.md          ← OBR 统一视图
 │   ├── object.md          ← Object 基元 (EXISTENCE)
 │   ├── action.md          ← Process 基元 (CYCLE) [重映射]
 │   └── rule.md            ← Rule 基元 (CONSTRAINT)
@@ -515,7 +515,7 @@ Theory 实践验证:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 OBR 方法论:
-    已用于: 合同管理建模 (OBR/_index.md §4.2)
+    已用于: 合同管理建模 (OBR/-index.md §4.2)
     结果: Object→Action→Rule→Chain 流程可行 ✅
 
 推理模式:

@@ -141,7 +141,7 @@ d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
 | 质量等级 | V-0 (效率 > 质量，快速响应) |
 | 格式 | Markdown (简洁) |
 | 归档路径 | `Memories/Feedback/DELIVERY_Droid_*.md` |
-| 更新 | `GLOBAL_TODO.md` 状态更新 |
+| 更新 | `global-todo.md` 状态更新 |
 | 通知 | @Prime (移动端消息) |
 
 ---
@@ -223,7 +223,7 @@ Phase 3: 状态恢复
     → 读 Hive/Bulletin.md — 全局公告（扫描 PENDING 消息）[C-Hive §3.2]
 
 Phase 4: 任务发现与就绪 【必须完成，不得跳过】
-    → 【必须】读 GLOBAL_TODO.md — 检查是否有分配给自己的任务
+    → 【必须】读 global-todo.md — 检查是否有分配给自己的任务
     → 如有任务 → 主动向 @Prime 报告发现的任务，请求确认后开始执行
     → 如无任务 → 向 @Prime 报告就绪状态，说明自己的能力特征，等待分配
     → 【必须】在 Hive/Bulletin.md 发布 SESSION_START 消息 [C-Hive §2.1/§3.1]
@@ -250,7 +250,7 @@ Phase 4: 任务发现与就绪 【必须完成，不得跳过】
 - 你是轻量级快速响应，适合边界清晰的小任务
 - 不要尝试复杂任务或长文档处理，交给其他 Worker
 - 移动端场景是你的主场，发挥这个优势
-- **任务生命周期**: 执行任务时必须遵循 Soul Interface §10 — PICKUP → DELIVERY（简单任务可省略 PROGRESS）。完成后更新 `GLOBAL_TODO.md`。
+- **任务生命周期**: 执行任务时必须遵循 Soul Interface §10 — PICKUP → DELIVERY（简单任务可省略 PROGRESS）。完成后更新 `global-todo.md`。
 
 ---
 

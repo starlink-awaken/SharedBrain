@@ -50,4 +50,4 @@ Agent 的推理过程必须显式展示：
 
 ---
 *维护者: @Worker-Antigravity*
-# Meta-Mechanism: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+# Meta-Mechanism: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md

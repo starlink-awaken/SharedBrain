@@ -108,7 +108,7 @@ Now that all files are compliant, we should establish governance gates to preven
 
 ### Critical Fixes
 - `SOUL.md` (Layer: L4 → L0)
-- `06-context/30-areas/rfc/active/rfc--governance-comprehensive-remediation--20260216.md` (Layer: L2 → L3)
+- `06-context/30-areas/rfc/active/rfc-governance-comprehensive-remediation-20260216.md` (Layer: L2 → L3)
 
 ### Batch Fixes (42 files)
 - 30 files in `06-context/30-areas/rfc/`

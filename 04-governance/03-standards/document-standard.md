@@ -54,7 +54,7 @@ SharedBrain 的文件系统是系统的"共享记忆"。文档命名和格式的
 | :------- | :------------------------------------------- | :------------------------------------------- |
 | 语言     | 文件名使用英文（内容可中英双语）             | ✅ `Deep_Review.md` ❌ `深度分析.md`         |
 | 分隔符   | 使用下划线 `_` 连接词组                      | ✅ `Sprint_Plan.md` ❌ `Sprint-Plan.md`      |
-| 大小写   | PascalCase 或 UPPER_CASE 用于关键词          | ✅ `RFC_Architecture.md` ✅ `GLOBAL_TODO.md` |
+| 大小写   | PascalCase 或 UPPER_CASE 用于关键词          | ✅ `RFC_Architecture.md` ✅ `global-todo.md` |
 | 日期格式 | `YYYYMMDD`，放在文件名末尾（带日期的文件）   | ✅ `RFC_Vision_20260211.md`                  |
 | 版本号   | `v{N}` 或 `v{N.N}`，放在主题词之后、日期之前 | ✅ `RFC_Architecture_v2_20260211.md`         |
 | 扩展名   | 统一使用 `.md`                               | —                                            |

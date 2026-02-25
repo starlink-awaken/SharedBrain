@@ -25,11 +25,11 @@ Owner: TBD
 
 | Repository | Focus | Document | Status |
 |---|---|---|---|
-| **Zipstack/unstract** | Document extraction, LLM pipeline | `knowledge--github-unstract.md` | ✅ |
-| **HandsOnLLM/Hands-On-Large-Language-Models** | LLM architecture, semantic search | `knowledge--github-hands-on-llm.md` | ✅ |
-| **rowboatlabs/rowboat** | Knowledge graphs, local-first AI | `knowledge--github-rowboat.md` | ✅ |
-| **drawdb-io/drawdb** | Schema visualization, SQL generation | `knowledge--github-drawdb.md` | ✅ |
-| **EveryInc/compound-engineering-plugin** | Compound development, knowledge codification | `knowledge--github-compound-engineering.md` | ✅ |
+| **Zipstack/unstract** | Document extraction, LLM pipeline | `knowledge-github-unstract.md` | ✅ |
+| **HandsOnLLM/Hands-On-Large-Language-Models** | LLM architecture, semantic search | `knowledge-github-hands-on-llm.md` | ✅ |
+| **rowboatlabs/rowboat** | Knowledge graphs, local-first AI | `knowledge-github-rowboat.md` | ✅ |
+| **drawdb-io/drawdb** | Schema visualization, SQL generation | `knowledge-github-drawdb.md` | ✅ |
+| **EveryInc/compound-engineering-plugin** | Compound development, knowledge codification | `knowledge-github-compound-engineering.md` | ✅ |
 
 ---
 
@@ -145,32 +145,32 @@ Plan → Work → Review → Compound → Library Grows
 ## How to Use These Ingestions
 
 ### 1. **For Planning Phase 4**
-- Read: `SYNTHESIS--phase-4-integration.md`
+- Read: `synthesis-phase-4-integration.md`
 - Reference: Week-by-week roadmap
 - Extract: Implementation checklist
 
 ### 2. **For Extraction Design**
-- Read: `knowledge--github-unstract.md` (L2-L3)
+- Read: `knowledge-github-unstract.md` (L2-L3)
 - Copy: Containerized tool pattern
 - Adapt: For Phase 4 document types
 
 ### 3. **For Embedding Development**
-- Read: `knowledge--github-hands-on-llm.md` (L4)
+- Read: `knowledge-github-hands-on-llm.md` (L4)
 - Code: Chapter 8 notebook patterns
 - Implement: Fine-tuning pipeline
 
 ### 4. **For Retrieval Architecture**
-- Read: `knowledge--github-rowboat.md` (L2-L3)
+- Read: `knowledge-github-rowboat.md` (L2-L3)
 - Design: Knowledge graph schema
 - Implement: Hybrid search logic
 
 ### 5. **For Data Modeling**
-- Read: `knowledge--github-drawdb.md` (L2)
+- Read: `knowledge-github-drawdb.md` (L2)
 - Visualize: Phase 4 schema diagram
 - Generate: PostgreSQL migrations
 
 ### 6. **For Development Process**
-- Read: `knowledge--github-compound-engineering.md` (L2-L4)
+- Read: `knowledge-github-compound-engineering.md` (L2-L4)
 - Adopt: Plan → Work → Review → Compound cycle
 - Build: Reusable pattern library
 
@@ -180,12 +180,12 @@ Plan → Work → Review → Compound → Library Grows
 
 ```
 mass-ingestion-20260218/
-├── knowledge--github-unstract.md                 (313 lines)
-├── knowledge--github-hands-on-llm.md            (372 lines)
-├── knowledge--github-rowboat.md                 (458 lines)
-├── knowledge--github-drawdb.md                  (514 lines)
-├── knowledge--github-compound-engineering.md    (622 lines)
-├── SYNTHESIS--phase-4-integration.md            (453 lines)
+├── knowledge-github-unstract.md                 (313 lines)
+├── knowledge-github-hands-on-llm.md            (372 lines)
+├── knowledge-github-rowboat.md                 (458 lines)
+├── knowledge-github-drawdb.md                  (514 lines)
+├── knowledge-github-compound-engineering.md    (622 lines)
+├── synthesis-phase-4-integration.md            (453 lines)
 └── README.md                                     (this file)
 
 Total: 2,774 lines of structured knowledge
@@ -266,13 +266,13 @@ GROUP BY retrieval_method;
 ## Questions?
 
 Refer to specific knowledge documents for deep dives:
-- **Architecture questions** → `knowledge--github-unstract.md` (L2)
-- **Embedding questions** → `knowledge--github-hands-on-llm.md` (L3)
-- **Retrieval questions** → `knowledge--github-rowboat.md` (L4)
-- **Schema questions** → `knowledge--github-drawdb.md` (L2)
-- **Development questions** → `knowledge--github-compound-engineering.md` (L2)
+- **Architecture questions** → `knowledge-github-unstract.md` (L2)
+- **Embedding questions** → `knowledge-github-hands-on-llm.md` (L3)
+- **Retrieval questions** → `knowledge-github-rowboat.md` (L4)
+- **Schema questions** → `knowledge-github-drawdb.md` (L2)
+- **Development questions** → `knowledge-github-compound-engineering.md` (L2)
 
-**Integration synthesis** → `SYNTHESIS--phase-4-integration.md` (all patterns combined)
+**Integration synthesis** → `synthesis-phase-4-integration.md` (all patterns combined)
 
 ---
 

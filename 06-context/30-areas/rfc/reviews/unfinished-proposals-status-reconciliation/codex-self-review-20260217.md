@@ -26,7 +26,7 @@ Document(codex-self-review-20260217) ⊢ Integrated
 
 ## 证据
 
-1. `06-context/30-areas/rfc/active/rfc--unfinished-proposals-status-reconciliation--20260217.md` §2
-2. `06-context/30-areas/rfc/active/rfc--unfinished-proposals-status-reconciliation--20260217.md` §3.1
-3. `06-context/30-areas/rfc/active/rfc--unfinished-proposals-status-reconciliation--20260217.md` §3.4
-4. `06-context/30-areas/rfc/active/rfc--unfinished-proposals-status-reconciliation--20260217.md` §4
+1. `06-context/30-areas/rfc/active/rfc-unfinished-proposals-status-reconciliation-20260217.md` §2
+2. `06-context/30-areas/rfc/active/rfc-unfinished-proposals-status-reconciliation-20260217.md` §3.1
+3. `06-context/30-areas/rfc/active/rfc-unfinished-proposals-status-reconciliation-20260217.md` §3.4
+4. `06-context/30-areas/rfc/active/rfc-unfinished-proposals-status-reconciliation-20260217.md` §4

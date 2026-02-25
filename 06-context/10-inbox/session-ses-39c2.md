@@ -3569,22 +3569,22 @@ drwxr-xr-x@  9 xiamingxing  staff  288 Feb 19 15:03 .git
  create mode 100644 01-philosophy/01-constitution/naming-convention.md
  create mode 100644 01-philosophy/01-constitution/philosophy-charter.md
  create mode 100644 01-philosophy/01-constitution/philosophy-constitution.md
- create mode 100644 01-philosophy/02-dimensions/01-being/_index.md
+ create mode 100644 01-philosophy/02-dimensions/01-being/-index.md
  create mode 100644 01-philosophy/02-dimensions/01-being/dynamics.md
  create mode 100644 01-philosophy/02-dimensions/01-being/ontology.md
- create mode 100644 01-philosophy/02-dimensions/02-cognition/_index.md
+ create mode 100644 01-philosophy/02-dimensions/02-cognition/-index.md
  create mode 100644 01-philosophy/02-dimensions/02-cognition/chronotope.md
  create mode 100644 01-philosophy/02-dimensions/02-cognition/cognition.md
  create mode 100644 01-philosophy/02-dimensions/02-cognition/mnemosyne.md
  create mode 100644 01-philosophy/02-dimensions/02-cognition/perception.md
  create mode 100644 01-philosophy/02-dimensions/02-cognition/semiosis.md
- create mode 100644 01-philosophy/02-dimensions/03-constraint/_index.md
+ create mode 100644 01-philosophy/02-dimensions/03-constraint/-index.md
  create mode 100644 01-philosophy/02-dimensions/03-constraint/boundary.md
  create mode 100644 01-philosophy/02-dimensions/03-constraint/ethics.md
  create mode 100644 01-philosophy/02-dimensions/03-constraint/extensions.md
  create mode 100644 01-philosophy/02-dimensions/03-constraint/fabrication.md
  create mode 100644 01-philosophy/02-dimensions/03-constraint/will.md
- create mode 100644 01-philosophy/02-dimensions/04-dynamics/_index.md
+ create mode 100644 01-philosophy/02-dimensions/04-dynamics/-index.md
  create mode 100644 01-philosophy/02-dimensions/04-dynamics/genesis.md
  create mode 100644 01-philosophy/02-dimensions/04-dynamics/samsara.md
  create mode 100644 01-philosophy/02-dimensions/hierarchy.md
@@ -3648,9 +3648,9 @@ drwxr-xr-x@  9 xiamingxing  staff  288 Feb 19 15:03 .git
  create mode 100644 03-vision/03-roadmap/roadmap-2026-2030.md
  create mode 100644 03-vision/02-strategy/total-unification-strategy.md
  create mode 100644 04-governance/.layermap.yaml
- create mode 100644 04-governance/01-constitution/Drafts/Archive/amendment-01--law-commission.md
- create mode 100644 04-governance/01-constitution/Drafts/Archive/amendment-02--shadow-interrogator.md
- create mode 100644 04-governance/01-constitution/Drafts/Archive/rfc--feedback-20260211.md
+ create mode 100644 04-governance/01-constitution/Drafts/Archive/amendment-01-law-commission.md
+ create mode 100644 04-governance/01-constitution/Drafts/Archive/amendment-02-shadow-interrogator.md
+ create mode 100644 04-governance/01-constitution/Drafts/Archive/rfc-feedback-20260211.md
  create mode 100644 04-governance/01-constitution/Drafts/ratification-checklist.md
  create mode 100644 04-governance/01-constitution/amendment-03-agent-governance.md
  create mode 100644 04-governance/01-constitution/amendments.md
@@ -3825,11 +3825,11 @@ drwxr-xr-x@  9 xiamingxing  staff  288 Feb 19 15:03 .git
  create mode 100644 06-context/30-areas/rfc/active/packs/RFC_Pack_SIGMA_v04/self-review-report.md
  create mode 100644 06-context/30-areas/rfc/active/packs/RFC_Pack_SIGMA_v04/solution-evaluation.md
  create mode 100644 06-context/30-areas/rfc/active/proposals/prop-system-hygiene-seq-fixes-20260215.md
- create mode 100644 06-context/30-areas/rfc/active/proposals/rfc--auto-refactor-matrix--20260218-1931.md
- create mode 100644 06-context/30-areas/rfc/active/proposals/rfc--auto-refactor-matrix--20260218-1932.md
- create mode 100644 06-context/30-areas/rfc/active/proposals/rfc--auto-refactor-matrix--20260218-1933.md
- create mode 100644 06-context/30-areas/rfc/active/proposals/rfc--linear-rag-integration--20260218.md
- create mode 100644 06-context/30-areas/rfc/active/reviews/architecture-review-remediation-package/codex-self-review--architecture-governance-hardening--20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/proposals/rfc-auto-refactor-matrix-20260218-1931.md
+ create mode 100644 06-context/30-areas/rfc/active/proposals/rfc-auto-refactor-matrix-20260218-1932.md
+ create mode 100644 06-context/30-areas/rfc/active/proposals/rfc-auto-refactor-matrix-20260218-1933.md
+ create mode 100644 06-context/30-areas/rfc/active/proposals/rfc-linear-rag-integration-20260218.md
+ create mode 100644 06-context/30-areas/rfc/active/reviews/architecture-review-remediation-package/codex-self-review-architecture-governance-hardening-20260217.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/architecture-review-remediation-package/codex-self-review-20260217.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/audit-framework/codex-review-20260216.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/comprehensive-audit-system-review-20260217.md
@@ -3843,33 +3843,33 @@ drwxr-xr-x@  9 xiamingxing  staff  288 Feb 19 15:03 .git
  create mode 100644 06-context/30-areas/rfc/active/reviews/layer-promotion/antigravity-review-v2-20260215.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/layermap-alignment-remediation/codex-review-20260216.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/review-process-upgrade/codex-review-20260216.md
- create mode 100644 06-context/30-areas/rfc/active/reviews/rfc--technical-debt-governance--multi-role-review--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/reviews/rfc-009-aiworker-review--20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/reviews/rfc-technical-debt-governance-multi-role-review-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/reviews/rfc-009-aiworker-review-20260217.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/self-check-hardening/codex-self-review-20260217.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/self-check-hardening/codex-self-review-p1-p2-20260217.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/self-check-hardening/codex-self-review-residual-hygiene-legacy-links-20260217.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/ten-pillar-system-analysis/antigravity-review-20260215.md
  create mode 100644 06-context/30-areas/rfc/active/reviews/unfinished-proposals-status-reconciliation/codex-self-review-20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--013--implementation-plan.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--013--physical-architecture-governance.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--013--review-executive-summary.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--013--review-report.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--architecture-governance-hardening-program--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--architecture-review-remediation-package--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--council-llm-integration--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--dynamic-divide-and-conquer-index-system--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--epoch-3-symbiosis-kickoff--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--index-ssot-convergence--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--multi-role-review-mechanism--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--open-source-documentation-system--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--output-directory-governance--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--perception-system-upgrade--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--rfc-governance-enhancement--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--role-governance-system--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--system-health-recovery--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--task-governance-system--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--technical-debt-governance--20260217.md
- create mode 100644 06-context/30-areas/rfc/active/rfc--unfinished-proposals-status-reconciliation--20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-013-implementation-plan.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-013-physical-architecture-governance.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-013-review-executive-summary.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-013-review-report.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-architecture-governance-hardening-program-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-architecture-review-remediation-package-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-council-llm-integration-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-dynamic-divide-and-conquer-index-system-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-epoch-3-symbiosis-kickoff-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-index-ssot-convergence-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-multi-role-review-mechanism-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-open-source-documentation-system-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-output-directory-governance-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-perception-system-upgrade-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-rfc-governance-enhancement-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-role-governance-system-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-system-health-recovery-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-task-governance-system-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-technical-debt-governance-20260217.md
+ create mode 100644 06-context/30-areas/rfc/active/rfc-unfinished-proposals-status-reconciliation-20260217.md
  create mode 100644 06-context/30-areas/rfc/active/rfc-013-blocking-spec-archival-integrity.md
  create mode 100644 06-context/30-areas/rfc/active/rfc-013-blocking-spec-path-self-heal.md
  create mode 100644 06-context/30-areas/rfc/active/rfc-agent-protocol-v1-20260216.md
@@ -3905,57 +3905,57 @@ drwxr-xr-x@  9 xiamingxing  staff  288 Feb 19 15:03 .git
  create mode 100644 06-context/30-areas/rfc/active/todo-scan-data.json
  create mode 100644 06-context/30-areas/rfc/active/todo-scan-report.md
  create mode 100644 06-context/30-areas/rfc/active/type-safety-review.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--discussion-to-protocol-mechanism--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--dynamic-worker-system-v1--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--evolution-loop-protocol--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--execution-dashboard-protocol-v1--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--file-deletion-safety-protocol-v1--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--formal-summary-fix--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--genesis-protocol-v1--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--governance-comprehensive-remediation--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--hybrid-cortex-architecture--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--implementation-closure--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--integration-cognition--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--integration-execution--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--integration-governance--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--layermap-alignment-remediation--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--meta-methodology-protocol--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--phase-1-issue-remediation--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--post-change-closure-protocol--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--pre-execution-checklist-protocol-v1--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--proposal-incubation--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--ten-pillar-dynamic-matrix-v1--20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--ten-pillar-system-analysis--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/completed/rfc--trinity-kernel--20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-discussion-to-protocol-mechanism-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-evolution-loop-protocol-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-execution-dashboard-protocol-v1-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-file-deletion-safety-protocol-v1-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-formal-summary-fix-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-genesis-protocol-v1-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-governance-comprehensive-remediation-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-hybrid-cortex-architecture-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-implementation-closure-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-integration-cognition-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-integration-execution-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-integration-governance-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-layermap-alignment-remediation-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-meta-methodology-protocol-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-phase-1-issue-remediation-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-post-change-closure-protocol-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-pre-execution-checklist-protocol-v1-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-proposal-incubation-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-ten-pillar-dynamic-matrix-v1-20260216.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-ten-pillar-system-analysis-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-trinity-kernel-20260215.md
  create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-agentic-workflow-enhancement-v1-20260216-decision.md
  create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-agentic-workflow-quality-v1-20260216-validation.md
  create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-dynamic-worker-system-v1-20260216-decision.md
  create mode 100644 06-context/30-areas/rfc/archive/completed/rfc-mnemosyne-2-0-20260216.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--3ra-arch--20260213.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--3ra-v1-pre--20260213.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--archive-v2-genesis--20260211.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--committee-structure--20260212.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--constraint-engine-v1-20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--file-protection-system--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--formalize-agent-gov--20260211.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--governance-freeze--20260213.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--governance-sync--20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-3ra-arch-20260213.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-3ra-v1-pre-20260213.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-archive-v2-genesis-20260211.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-committee-structure-20260212.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-constraint-engine-v1-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-file-protection-system-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-formalize-agent-gov-20260211.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-governance-freeze-20260213.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-governance-sync-20260215.md
  create mode 100644 06-context/30-areas/rfc/archive/rfc--layer-promotion--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--layer-thinking-protocol-20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--org-gov--20260214.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--personnel-gov--20260213.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--report-gov--20260214.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--review-process--20260214.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--role-runtime-infra--20260212.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--structure-refactoring--20260211.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-layer-thinking-protocol-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-org-gov-20260214.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-personnel-gov-20260213.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-report-gov-20260214.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-review-process-20260214.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-role-runtime-infra-20260212.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-structure-refactoring-20260211.md
  create mode 100644 06-context/30-areas/rfc/archive/rfc--synapse-v2--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--task-dispatch--20260214.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--task-priority--20260212.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--unified-constraint-framework--20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc--unified-metadata-standard--20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-task-dispatch-20260214.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-task-priority-20260212.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-unified-constraint-framework-20260215.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-unified-metadata-standard-20260215.md
  create mode 100644 06-context/30-areas/rfc/archive/rfc-layer-promotion-20260215.md
  create mode 100644 06-context/30-areas/rfc/archive/rfc-synapse-v2-20260215.md
- create mode 100644 06-context/30-areas/rfc/archive/rfc-vision--enhancement-20260211-deprecated.md
+ create mode 100644 06-context/30-areas/rfc/archive/rfc-vision-enhancement-20260211-deprecated.md
  create mode 100644 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc-cognitive-alignment-20260216.md
  create mode 100644 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc-concept-lexicon-20260216.md
  create mode 100644 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc-decision-transparency-20260216.md
@@ -3983,39 +3983,39 @@ drwxr-xr-x@  9 xiamingxing  staff  288 Feb 19 15:03 .git
  create mode 100644 06-context/30-areas/rfc/sealed/rfc-sigma-framework-m5-m8-integration-20260216.md
  create mode 100644 06-context/30-areas/rfc/templates/rfc-template.md
  create mode 100644 06-context/10-inbox/mass-ingestion-20260218/README.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/SYNTHESIS--phase-4-integration.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/VALIDATION--lci-compliance-20260219.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-ai-dev-kit.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-astrbot.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-compound-engineering.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-drawdb.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-free-llm-api-resources.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-hands-on-llm.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-heretic.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-hummingbot.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-pentestgpt.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-rag-anything.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-rowboat.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-unstract.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--github-user-scanner.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-agent-evolution.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-agentic-memory-arch.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-agentic-workflow-cognition.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-agentic-workflow.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-context-management.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-data-ingestion-defense.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-engineering-pins-v2.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-knowledge-graphs.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-llm-gateway-orchestration.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-mcp-agentic-tools.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-neural-symbolic.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-nodejs-2026.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-self-evolution.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-self-evolving-frameworks.md
- create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge--pattern-system-2-reasoning.md
- create mode 100644 06-context/10-inbox/zhi-hu-series-20260218/knowledge--agent-skills.md
- create mode 100644 06-context/10-inbox/zhi-hu-series-20260218/knowledge--github-daily.md
- create mode 100644 06-context/10-inbox/zhi-hu-series-20260218/knowledge--linear-rag.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/synthesis-phase-4-integration.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/validation-lci-compliance-20260219.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-ai-dev-kit.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-astrbot.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-compound-engineering.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-drawdb.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-free-llm-api-resources.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-hands-on-llm.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-heretic.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-hummingbot.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-pentestgpt.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-rag-anything.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-rowboat.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-unstract.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-github-user-scanner.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-agent-evolution.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-agentic-memory-arch.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-agentic-workflow-cognition.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-agentic-workflow.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-context-management.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-data-ingestion-defense.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-engineering-pins-v2.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-knowledge-graphs.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-llm-gateway-orchestration.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-mcp-agentic-tools.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-neural-symbolic.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-nodejs-2026.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-self-evolution.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-self-evolving-frameworks.md
+ create mode 100644 06-context/10-inbox/mass-ingestion-20260218/knowledge-pattern-system-2-reasoning.md
+ create mode 100644 06-context/10-inbox/zhi-hu-series-20260218/knowledge-agent-skills.md
+ create mode 100644 06-context/10-inbox/zhi-hu-series-20260218/knowledge-github-daily.md
+ create mode 100644 06-context/10-inbox/zhi-hu-series-20260218/knowledge-linear-rag.md
  create mode 100644 06-context/20-projects/active/project-genesis-phase2-execution-plan.md
  create mode 100644 06-context/20-projects/active/project-genesis-phase2-plan.md
  create mode 100644 06-context/20-projects/active/project-genesis-phase2.md
@@ -4344,7 +4344,7 @@ SharedBrain 是一个高度宪政化的数字生命系统。它并非简单的�
 | **[`SOUL.md`](../../SOUL.md)**                                  | **AI Agents**     | **系统内核**：三观对齐、元规则、冷启动协议、生存法则。     |
 | **[`METAX.md`](../../METAX.md)**                                | **架构师/推演者** | **推演引擎**：DERIVATION (⊢) 逻辑、建模方法论、演化机制。  |
 | **[`AGENTS.md`](../../AGENTS.md)**                              | **开发者/Worker** | **系统黄页**：全量目录索引、命名规范、反模式、子系统地图。 |
-| **[`GLOBAL_TODO.md`](../../05-actors/04-tasks/global-todo.md)** | **执行者/PM**     | **任务看板**：全局任务追踪、里程碑、依赖关系。             |
+| **[`global-todo.md`](../../05-actors/04-tasks/global-todo.md)** | **执行者/PM**     | **任务看板**：全局任务追踪、里程碑、依赖关系。             |
 | **[`OPERATOR.md`](../../OPERATOR.md)**                          | **工具端 (CLI)**  | **执行手册**：平台特定指令、工具链配置、物理映射。         |
 
 ---
@@ -4428,7 +4428,7 @@ export SHAREDBRAIN_LOGGING_LEVEL=DEBUG
 
 ## 🚀 开源文档体系 (Open Source Doc System)
 
-> Meta-Reference: [RFC-20260217-006](../30-areas/rfc/sealed/rfc--open-source-documentation-system--20260217.md)
+> Meta-Reference: [RFC-20260217-006](../30-areas/rfc/sealed/rfc-open-source-documentation-system-20260217.md)
 
 SharedBrain 现已支持标准开源风格文档：
 

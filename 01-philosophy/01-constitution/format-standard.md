@@ -229,7 +229,7 @@ constraint: 🔴 MANDATORY
 
 ## 6. 特殊文件格式
 
-### 6.1 索引文件 (_index.md)
+### 6.1 索引文件 (-index.md)
 
 ```markdown
 # {目录名} 索引

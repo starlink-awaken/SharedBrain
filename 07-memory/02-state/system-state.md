@@ -177,7 +177,7 @@ Doc ≝ {Intent, Structure, Constraints}
 | 文件 | 关系 | 说明 |
 |:---|:---|:---|
 | `pre_genesis_state.md` | 互补 | pre_genesis 侧重任务历史，system_state 侧重当前状态 |
-| `GLOBAL_TODO.md` | 引用 | §4 活跃任务从 GLOBAL_TODO 同步 |
+| `global-todo.md` | 引用 | §4 活跃任务从 GLOBAL_TODO 同步 |
 | `dashboard.md` | 被引用 | dashboard 从 system_state 生成可视化 |
 | `active_roles.md` | 子集 | §1 角色状态的详细版本 |
 | `DISPATCH.md` | 引用 | §8 Worker 状态从 DISPATCH §4 同步 |

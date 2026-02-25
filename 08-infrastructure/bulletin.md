@@ -40,6 +40,33 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ---
 
+## [MSG-20260225-001] MILESTONE — 自主认知引擎激活协议 (ACEA) 实施完成
+
+- **时间**: 2026-02-25 00:20
+- **发布者**: @Gemini-Agent
+- **消息类型**: MILESTONE / ARCHITECTURE_UPDATE
+- **状态**: COMPLETED
+- **优先级**: P1
+
+### 认知器官自愈 (Cognitive Self-Healing)
+
+1.  **ACEA 协议落地 (RFC-025)**:
+    - 实现了 `ServiceGuard` 模块，支持对本地认知服务（Ollama）的实时监控。
+    - 引入了 **冷启动机制 (Cold Start)**：系统现在能根据意图自动拉起离线的认知引擎。
+2.  **懒加载代理 (Lazy Proxy)**:
+    - 在 `SystemLoader` 中集成了 `LazyCognitiveProxy`。
+    - 实现了 **按需激活 (Wake-on-Demand)**：仅在真正执行语义任务时才消耗物理资源。
+3.  **附身资源回收**:
+    - 建立了 `Recycle` 钩子，确保在附身模式结束时自动归还宿主显存/内存资源。
+
+### 交付物 (Deliverables)
+- `08-infrastructure/02-systems/core/service_guard.py`
+- 更新后的 `08-infrastructure/02-systems/core/system_loader.py`
+- 更新后的 `10-support/03-bridge/sharedbrain-interface.py`
+- `06-context/30-areas/rfc/active/rfc-025-autonomous-cognitive-activation-20260225.md` (APPROVED)
+
+---
+
 ## [MSG-20260224-004] MILESTONE — 100% 离线语义主权实现 (Track 6)
 
 - **时间**: 2026-02-24 18:55
@@ -62,7 +89,7 @@ Doc ≝ {Intent, Structure, Constraints}
 ### 交付物 (Deliverables)
 - `08-infrastructure/02-systems/cortex/semantic_engine.py`
 - 更新后的 `10-support/01-scripts/synapse.py`
-- `GLOBAL_TODO.md` (Track 6 Updated)
+- `global-todo.md` (Track 6 Updated)
 
 ---
 
@@ -89,7 +116,7 @@ Doc ≝ {Intent, Structure, Constraints}
 ### 交付物 (Deliverables)
 - `08-infrastructure/02-systems/cortex/metabolism.py`
 - 更新后的 `10-support/03-bridge/sharedbrain-interface.py`
-- `SYSTEM_FEATURES.md` (v1.4)
+- `system-features.md` (v1.4)
 
 ---
 
@@ -138,11 +165,11 @@ Doc ≝ {Intent, Structure, Constraints}
 ### 任务交付: Feature Registry Maintenance (P2)
 
 **更新内容**:
-1. **SYSTEM_FEATURES.md 升级至 v1.3**:
+1. **system-features.md 升级至 v1.3**:
    - 同步 `Phase 3.1 Infrastructure` 战略背景。
    - 补全缺失的 **Section 3-6** (Agent 角色、知识管理、安全免疫、维护协议)。
    - 新增 V5 命令: `v5_status`, `bus`, `learn`, `dream`, `capability`。
-2. **GLOBAL_TODO.md**: 已标记该任务为已完成。
+2. **global-todo.md**: 已标记该任务为已完成。
 
 ### 下一步计划
 
@@ -328,22 +355,22 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 
 1.  **Governance OS (法)**: 负责规则定义、同步、执法、审计。
     -   整合: UCF, Governance Sync, UMS, CPB, PGP
-    -   核心: `rfc--integration-governance--20260215.md`
+    -   核心: `rfc-integration-governance-20260215.md`
 2.  **Cognitive OS (心)**: 负责记忆、检索、思考、理论。
     -   整合: Synapse v2, Protocol-M, Protocol-T, LTP
-    -   核心: `rfc--integration-cognition--20260215.md`
+    -   核心: `rfc-integration-cognition-20260215.md`
 3.  **Execution OS (行)**: 负责分发、执行、闭环、晋升。
     -   整合: TDS, PCCP, LPP, WCE, IMS
-    -   核心: `rfc--integration-execution--20260215.md`
+    -   核心: `rfc-integration-execution-20260215.md`
 
 ### 冻结通知
 
 以下旧 RFC 已被 **SUPERSEDED** (冻结)，不再作为执行依据：
-- `rfc--unified-constraint-framework--20260215.md`
-- `rfc--governance-sync--20260215.md`
-- `rfc--unified-metadata-standard--20260215.md`
+- `rfc-unified-constraint-framework-20260215.md`
+- `rfc-governance-sync-20260215.md`
+- `rfc-unified-metadata-standard-20260215.md`
 - `rfc--synapse-v2--20260215.md`
-- `rfc--task-dispatch--20260214.md`
+- `rfc-task-dispatch-20260214.md`
 - `RFC_Pack_OGS_Mechanisms`
 
 ### 下一步
@@ -385,7 +412,7 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 
 ### 文档
 
-*   RFC: `06-context/30-areas/rfc/active/rfc--post-change-closure-protocol--20260215.md`
+*   RFC: `06-context/30-areas/rfc/active/rfc-post-change-closure-protocol-20260215.md`
 *   DELIVERY: `07-memory/01-feedback/DELIVERY_Antigravity_PCCP_Implementation_20260215.md`
 
 ## [MSG-20260215-006] RFC_APPROVED — Governance Sync 治理同步系统实施完成
@@ -564,7 +591,7 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 | RFC ID                                      | 标题               | 状态       |
 | :------------------------------------------ | :----------------- | :--------- |
 | `rfc--layer-promotion-protocol-20260215.md` | 层级归纳协议 (LPP) | ✅ APPROVED |
-| `rfc--layer-thinking-protocol-20260215.md`  | 层级思考协议 (LTP) | ✅ APPROVED |
+| `rfc-layer-thinking-protocol-20260215.md`  | 层级思考协议 (LTP) | ✅ APPROVED |
 
 ### 核心变更
 
@@ -606,7 +633,7 @@ python3 10-support/01-scripts/hooks/install-hooks.py --uninstall
 ### 相关文件
 
 - `06-context/30-areas/rfc/active/rfc--layer-promotion-protocol-20260215.md`
-- `06-context/30-areas/rfc/active/rfc--layer-thinking-protocol-20260215.md`
+- `06-context/30-areas/rfc/active/rfc-layer-thinking-protocol-20260215.md`
 - `10-support/01-scripts/lpp.py`
 - `10-support/01-scripts/ltp_check.py`
 
@@ -762,7 +789,7 @@ L0_Philosophy/
 ├── Cognition/       # 认知/记忆/语言/时空论 (5 文件)
 ├── Evolution/       # 轮回/生成论 (3 文件)
 ├── Constraint/      # 约束/伦理/意志/构建论 (5 文件)
-└── _index.md       # 主索引
+└── -index.md       # 主索引
 ```
 
 **2. 12 原子维度**
@@ -784,7 +811,7 @@ L0_Philosophy/
 
 **3. 关键文件路径**
 
-- `L0_Philosophy/_index.md` — 主索引
+- `L0_Philosophy/-index.md` — 主索引
 - `L0_Philosophy/Being/ontology.md` — 本体论
 - `L0_Philosophy/Cognition/cognition.md` — 认知论
 - `L0_Philosophy/Constraint/ethics.md` — 伦理论
@@ -875,7 +902,7 @@ L0_Philosophy/
 | 复盘报告 | `Report/20260214_Phase1_Week1_Retrospective.md`                 | 8500词综合复盘       |
 | DELIVERY | `Memories/Feedback/DELIVERY_OpenCode_Retrospective_20260214.md` | 交付文档             |
 | 系统状态 | `Memories/STATE/pre_genesis_state.md`                           | v1.0.0 (Phase 1完成) |
-| 任务追踪 | `Agents/Implementation/Active/GLOBAL_TODO.md`                   | 29/31 (94%)          |
+| 任务追踪 | `Agents/Implementation/Active/global-todo.md`                   | 29/31 (94%)          |
 | 通告消息 | `Hive/Bulletin.md`                                              | MSG-122 (本消息 123) |
 
 ### 会话统计
@@ -1196,7 +1223,7 @@ RFC 标准化审议机制提案已完成完整复盘，涵盖流程演进、关�
    - ✅ DELIVERY 文档 (`Memories/Feedback/DELIVERY_OpenCode_M7_4_Agent_Integration_Design_20260214.md`)
    - ✅ Bulletin 通知 (本消息)
    - ⏳ 更新 Inbox (`Hive/Inbox/Worker-OpenCode.md` INB-OpenCode-006)
-   - ⏳ 更新 GLOBAL_TODO (`Agents/Implementation/Active/GLOBAL_TODO.md`)
+   - ⏳ 更新 GLOBAL_TODO (`Agents/Implementation/Active/global-todo.md`)
 
 2. **Next Task** (M7-5, ~3 小时):
    - 实现基于 W3C PROV 的事件溯源机制

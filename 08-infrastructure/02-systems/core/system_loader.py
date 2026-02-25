@@ -222,6 +222,58 @@ class _NoopConsensus:
         return "STUB"
 
 
+class LazyCognitiveProxy:
+    """认知模块延迟代理 - RFC-025.
+
+    只有在调用具体方法时，才会通过 ServiceGuard 尝试激活本地认知引擎。
+    """
+
+    def __init__(self, candidates: list[str], symbol: str, root_dir: Path):
+        self._candidates = candidates
+        self._symbol = symbol
+        self._root_dir = root_dir
+        self._instance = None
+
+    def _ensure_active(self):
+        if self._instance is None:
+            # 动态导入防止循环依赖
+            try:
+                from service_guard import get_service_guard
+                guard = get_service_guard(self._root_dir)
+                # 触发 ACEA 唤醒协议
+                guard.wake_up("ollama")
+            except ImportError:
+                logger.warning("[LazyProxy] ServiceGuard not found, proceeding without auto-wake")
+
+            # 执行真实加载
+            # 如果 symbol 是 "module"，则返回整个模块
+            if self._symbol == "__module__":
+                import importlib
+                for mod_name in self._candidates:
+                    try:
+                        self._instance = importlib.import_module(mod_name)
+                        break
+                    except ImportError:
+                        continue
+                if not self._instance:
+                    raise ModuleLoadError(module_name=self._candidates[0], symbol="module")
+            else:
+                self._instance = SystemLoader.load(
+                    candidates=self._candidates,
+                    symbol=self._symbol,
+                    required=True
+                )
+        return self._instance
+
+    def __getattr__(self, name):
+        instance = self._ensure_active()
+        return getattr(instance, name)
+
+    def __call__(self, *args, **kwargs):
+        instance = self._ensure_active()
+        return instance(*args, **kwargs)
+
+
 class SystemLoader:
     """
     系统模块中心加载器，带有自动 fallback 处理。
@@ -404,6 +456,15 @@ class ModuleLoaders:
             symbol="ConsensusEngine",
             fallback=_NoopConsensus,
             required=False,
+        )
+
+    @classmethod
+    def load_synapse(cls):
+        """加载 Synapse 感知引擎 - RFC-025 Lazy Activation."""
+        return LazyCognitiveProxy(
+            candidates=["synapse"],
+            symbol="__module__",
+            root_dir=SYSTEM_ROOT
         )
 
     @classmethod

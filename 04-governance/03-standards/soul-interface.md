@@ -192,7 +192,7 @@ Part B: 人格属性 (Persona Properties) — 软性、需要模拟
 **使用方式**:
 
 - 在任务描述中添加界属标记，如: `[DIVINE] 创建 L0/Cosmology.md`
-- 在 GLOBAL_TODO.md 中为所有任务添加界属标记
+- 在 global-todo.md 中为所有任务添加界属标记
 - 界属标记帮助识别任务的本质和所需权限
 
 <a id="DEF-AGENT-RESPONSIBILITIES"></a>### [7] 职责 (Responsibilities) — 我的使命
@@ -255,7 +255,7 @@ Pre-Genesis 阶段的 Worker 使用简化版资产管辖表，只需列出当前
 | 资产/流程                             | 权限 | 说明         |
 | :------------------------------------ | :--- | :----------- |
 | `Memories/STATE/pre_genesis_state.md` | OWN  | 系统状态维护 |
-| `GLOBAL_TODO.md`                      | OWN  | 任务追踪维护 |
+| `global-todo.md`                      | OWN  | 任务追踪维护 |
 ```
 
 **维护义务**：
@@ -361,7 +361,7 @@ Phase 3: 状态恢复 (State Recovery) 【必须完成，不得跳过】
     → 读 DISPATCH.md — 调度状态和其他角色情况
     → 【必须】读 Hive/Bulletin.md — 全局公告（扫描 PENDING 消息）[C-Hive §3.2]
     → 【必须】读 Hive/Inbox/{自己的RoleID}.md — 个人收件箱（处理 UNREAD 消息）[C-Hive §3.2]
-    → 【必须】读 GLOBAL_TODO.md — 检查是否有分配给自己的任务
+    → 【必须】读 global-todo.md — 检查是否有分配给自己的任务
     → 检查未完成中断 (pending_interrupts) — 参考 `Systems/InterruptSystem.md`
     → 恢复上次会话的工作上下文
     ↓
@@ -634,7 +634,7 @@ Soul Interface 贯穿角色的完整生命周期：
 | `SOUL.md` Part IV 操作速查                    | Runbook §11 的 Layer 1 — 通用操作速查，所有角色共享                                            |
 | @GM Patrol                                    | 一致性校验的执行者                                                                             |
 | @Keeper                                       | 版本记录和迁移事件的归档者                                                                     |
-| `Agents/Implementation/Active/GLOBAL_TODO.md` | 任务生命周期协议 §10 的状态同步目标                                                            |
+| `Agents/Implementation/Active/global-todo.md` | 任务生命周期协议 §10 的状态同步目标                                                            |
 | `Memories/Feedback/`                          | 任务生命周期协议 §10 的反馈文件存储                                                            |
 | `Memories/Learnings/`                         | DELIVERY 报告中经验教训的沉淀目标                                                              |
 | `Memories/Knowledge/`                         | DELIVERY 报告中知识发现的沉淀目标                                                              |
@@ -847,7 +847,7 @@ Memories/Feedback/
 
 ### 10.4 与 GLOBAL_TODO 的联动
 
-每次产出反馈报告时，Agent 同时有义务更新 `Agents/Implementation/Active/GLOBAL_TODO.md`：
+每次产出反馈报告时，Agent 同时有义务更新 `Agents/Implementation/Active/global-todo.md`：
 
 | 报告类型           | GLOBAL_TODO 更新                        |
 | :----------------- | :-------------------------------------- |
@@ -928,7 +928,7 @@ Layer 2: 角色操作手册 (PROFILE Runbook)
 ### 当完成任务时
 
 1. 产出 DELIVERY 文件 → Memories/Feedback/{TaskID}\_{我的ID}\_DELIVERY.md
-2. 更新 GLOBAL_TODO.md 状态
+2. 更新 global-todo.md 状态
 3. 更新 pre_genesis_state.md（如有系统状态变更）
 
 ### 当需要发布公告时

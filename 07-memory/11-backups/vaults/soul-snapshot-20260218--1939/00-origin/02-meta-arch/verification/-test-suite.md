@@ -1534,7 +1534,7 @@ TestSuite ≝ {UnitTests, IntegrationTests, SystemTests}
 
 Step 1: 环境准备
 ────────────────────────────────────────────────────────────
-1.1 读取 L-2 框架定义 (_index.md)
+1.1 读取 L-2 框架定义 (-index.md)
 1.2 读取基元定义 (_primitives.md)
 1.3 读取模式定义 (_patterns.md)
 1.4 读取算子定义 (_operators.md)

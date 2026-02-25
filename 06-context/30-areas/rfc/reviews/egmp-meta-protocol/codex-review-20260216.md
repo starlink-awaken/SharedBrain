@@ -49,7 +49,7 @@ d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
 
 ## 证据 (Evidence)
 - `rfc--egmp-meta-protocol--20260216.md` §2.4, §2.5, §8.1, §8.2
-- `rfc--evolution-loop-protocol--20260216.md` (Parent 引用 EGMP)
-- `rfc--proposal-incubation--20260216.md` (Parent 引用 EGMP)
+- `rfc-evolution-loop-protocol-20260216.md` (Parent 引用 EGMP)
+- `rfc-proposal-incubation-20260216.md` (Parent 引用 EGMP)
 - `rfc--review-process-upgrade--20260216.md` (Parent 引用 EGMP)
-- `rfc--implementation-closure--20260216.md` (Parent 引用 EGMP)
+- `rfc-implementation-closure-20260216.md` (Parent 引用 EGMP)

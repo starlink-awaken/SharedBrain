@@ -13,7 +13,7 @@ Layer: L3
 # RFC: 剩余高信号与历史断链综合治理方案
 
 > ID: RFC-20260217-RHLR-01  
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md  
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md  
 > EGMP Binding: Evidence -> Governance -> Mitigation -> Proof
 > DTPM Binding: 问题讨论 -> 审计规则 -> 执行清单
 

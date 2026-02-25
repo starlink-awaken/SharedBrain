@@ -11,7 +11,7 @@ Constraint: REQUIRED
 Priority: P0
 ---
 
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--layermap-alignment-remediation--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-layermap-alignment-remediation-20260216.md
 
 ## 0. 形式化摘要 ≝
 

@@ -18,7 +18,7 @@ Governance persistence mechanism ≝ { ... }
 
 
 # 🛡️ In-situ Governance & Persistence Mechanism (IGPM)
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 ## 1. 目的 (Objective)
 

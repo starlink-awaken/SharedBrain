@@ -9,7 +9,7 @@ Updated: '2026-02-16'
 Layer: L3
 ---
 
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 ## 0. 形式化摘要 ≝
 

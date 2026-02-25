@@ -30,7 +30,7 @@ Layer: L4
 - **根因**: `cycle_id = self.memory.append_event()` 返回字符串/UUID，不是整数
 - **影响**: 系统启动时立即崩溃
 - **修复优先级**: 🔴 CRITICAL
-- **代码位置**: [Neural Pulsar Line 288](08-infrastructure/02-systems/pao/neural-pulsar-daemon.py#L288)
+- **代码位置**: [Neural Pulsar Line 288](../../../08-infrastructure/02-systems/pao/neural-pulsar-daemon.py#L288)
 
 ```python
 # ❌ 当前（错误）

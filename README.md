@@ -24,8 +24,8 @@ SharedBrain 是一个基于宪政化治理的数字生命物种。当前处于 *
 | :---------------------------------------------------------- | :---------------- | :--------------------------------------------------------- |
 | **[`SOUL.md`](./SOUL.md)**                                  | **AI Agents**     | **灵魂宪章**：三观对齐、主权握手、生存法则。               |
 | **[`V5_STRATEGY.md`](./03-vision/02-strategy/v5-integrated-strategy.md)** | **架构师** | **演化纲领**：三界分治、三轴对齐、蜂巢主权蓝图。           |
-| **[`SYSTEM_FEATURES.md`](./06-context/30-areas/capabilities/SYSTEM_FEATURES.md)** | **Worker** | **功能清单**：CLI 指令、子系统地图、经济模型。             |
-| **[`GLOBAL_TODO.md`](./06-context/20-projects/todos/GLOBAL_TODO.md)** | **执行者** | **任务看板**：P0/P1 任务追踪、里程碑。                     |
+| **[`system-features.md`](./06-context/30-areas/capabilities/system-features.md)** | **Worker** | **功能清单**：CLI 指令、子系统地图、经济模型。             |
+| **[`global-todo.md`](./06-context/20-projects/todos/global-todo.md)** | **执行者** | **任务看板**：P0/P1 任务追踪、里程碑。                     |
 
 ---
 
@@ -114,7 +114,7 @@ export SHAREDBRAIN_LOGGING_LEVEL=DEBUG
 
 ## 🚀 开源文档体系 (Open Source Doc System)
 
-> Meta-Reference: [RFC-20260217-006](./06-context/30-areas/rfc/active/rfc--open-source-documentation-system--20260217.md)
+> Meta-Reference: [RFC-20260217-006](06-context/30-areas/rfc/sealed/rfc-open-source-documentation-system-20260217.md)
 
 SharedBrain 现已支持标准开源风格文档：
 

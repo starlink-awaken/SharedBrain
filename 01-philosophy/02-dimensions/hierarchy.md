@@ -53,7 +53,7 @@ PhilosophyDoc ≝ {Principles, Dimensions, Relations}
 **与现有文件的关系**：
 - `_primitives.md` — 提供本层使用的形式化原语
 - `_relations.md` — 定义维度间的关系网络
-- `L0_Philosophy/_index.md` — 12 个维度索引
+- `L0_Philosophy/-index.md` — 12 个维度索引
 
 ---
 
@@ -582,7 +582,7 @@ M3 ≍ M2 ≍ M1 ≍ M0: 双向同步保持一致性
 | Created       | 2026-02-14                    |
 | Layer         | L0 天道层 — 哲学元元模型      |
 | Dependencies  | _primitives.md, _relations.md |
-| Related Files | L0_Philosophy/_index.md       |
+| Related Files | L0_Philosophy/-index.md       |
 
 ---
 

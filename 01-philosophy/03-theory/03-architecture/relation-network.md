@@ -853,7 +853,7 @@ Level 0: 冲突 ⊕ / 独立 ⊗
 | Created | 2026-02-14 |
 | Layer | L0 天道层 — 哲学元元模型 |
 | Dependencies | _primitives.md, _hierarchy.md |
-| Related Files | L0_Philosophy/_index.md |
+| Related Files | L0_Philosophy/-index.md |
 
 ---
 

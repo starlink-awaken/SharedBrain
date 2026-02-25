@@ -17,7 +17,7 @@ Rfc agentic workflow quality v1 20260216 ≝ { ... }
 
 
 
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 # RFC 提案: Agentic Workflow 代码质量提升计划
 

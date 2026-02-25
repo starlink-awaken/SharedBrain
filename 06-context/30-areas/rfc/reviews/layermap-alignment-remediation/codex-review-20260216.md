@@ -9,7 +9,7 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
 Reviewer: '@Worker-Codex'
-Target: rfc--layermap-alignment-remediation--20260216.md
+Target: rfc-layermap-alignment-remediation-20260216.md
 Verdict: CONDITIONAL_PASS
 ---
 

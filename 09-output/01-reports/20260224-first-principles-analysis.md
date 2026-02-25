@@ -184,7 +184,7 @@ Value ≝ {
 **稀释风险 2: 能力矩阵与用户感知脱节**
 
 ```
-CAPABILITY_MASTER.md 显示:
+capability-master.md 显示:
 - 已实现能力: 约 50 项
 - 规划中能力: 约 5 项
 
@@ -258,7 +258,7 @@ CAPABILITY_MASTER.md 显示:
 当前平衡点:
 - 10+ 基础命令 (status, ask, sync, recall, learn, recap, think, etc.)
 - 5 个入口文件 (SOUL, METAX, AGENTS, GLOBAL_TODO, OPERATOR)
-- 150+ 能力项 (CAPABILITY_MASTER.md)
+- 150+ 能力项 (capability-master.md)
 
 风险: 系统正在向乙方倾斜，背离初心
 ```
@@ -447,7 +447,7 @@ CAPABILITY_MASTER.md 显示:
 | `/00-origin/07-values/value-anchors.md` | 价值锚 | 3.1, 4.1 |
 | `/07-memory/08-dialectic/algorithm-coherence-convergence-20260216.md` | Coherence 算法 | 2.2, 4.3 |
 | `/07-memory/01-feedback/retro-runtime-isolation-20260223.md` | 运行时隔离复盘 | 2.2, 4.1 |
-| `/06-context/30-areas/capabilities/CAPABILITY_MASTER.md` | 能力矩阵 | 3.2, 4.3 |
+| `/06-context/30-areas/capabilities/capability-master.md` | 能力矩阵 | 3.2, 4.3 |
 | `/10-support/03-bridge/sharedbrain-interface.py` | 系统接口实现 | 3.1, 4.3 |
 
 ---

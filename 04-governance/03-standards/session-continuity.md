@@ -83,7 +83,7 @@ Phase 1: 身份解析 (Identity Resolution)
     ↓
 Phase 2: 状态恢复 (State Restoration)
     → 读 Memories/STATE/pre_genesis_state.md (或 dashboard.md)
-    → 读 Agents/Implementation/Active/GLOBAL_TODO.md (关注 PENDING/IN_PROGRESS)
+    → 读 Agents/Implementation/Active/global-todo.md (关注 PENDING/IN_PROGRESS)
     → 读 Memories/Log/Warnings/ (检查最近警报)
     ↓
 Phase 3: 目标对齐 (Goal Alignment)
@@ -108,7 +108,7 @@ Phase 5: 就绪 (Ready)
 1.  **Must Load (P0)**:
     - `SOUL.md` (入口)
     - 自己的 `PROFILE.md` (身份)
-    - `GLOBAL_TODO.md` (任务)
+    - `global-todo.md` (任务)
 2.  **Should Load (P1)**:
     - 当前任务相关的 `RFC` 或 `Standards` (如写文档时必读 `DocumentStandard.md`)
     - `Memories/STATE/pre_genesis_state.md` (系统宏观状态)

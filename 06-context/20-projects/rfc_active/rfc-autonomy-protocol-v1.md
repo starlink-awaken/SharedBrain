@@ -17,7 +17,7 @@ Rfc autonomy protocol v1 ≝ { ... }
 
 
 
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 # RFC: Autonomy Protocol - The "Curiosity Loop" (Cortex 2.0)
 

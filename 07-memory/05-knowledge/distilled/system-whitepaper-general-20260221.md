@@ -939,7 +939,7 @@ Knowledge from capability gap ui 1 20260216 20260218 124909 ≝ { ... }
 | Owner | '@Worker-Antigravity' |
 | Timestamp | 20260218-124909 |
 
-## Source: governance-models-for-multi-level-organizations--20260217.md
+## Source: governance-models-for-multi-level-organizations-20260217.md
 ## 0. 形式化摘要 ≝
 
 ```

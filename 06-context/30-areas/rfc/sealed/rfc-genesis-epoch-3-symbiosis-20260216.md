@@ -17,7 +17,7 @@ Rfc genesis epoch 3 symbiosis 20260216 ≝ { ... }
 
 
 
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 # RFC: Genesis Epoch 3 (Symbiosis) - Infrastructure Hardening & The Human-AI Bridge
 

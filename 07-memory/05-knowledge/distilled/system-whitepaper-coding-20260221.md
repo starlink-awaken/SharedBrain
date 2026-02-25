@@ -1052,7 +1052,7 @@ Architecture: '明确了 "执行上下文" (Git Hooks / Agent Hooks)，移除了
 Context: 'RFC-PCCP-20260215'
 Date: '2026-02-15'
 Logic: '引入 `significance_threshold` 概念，避免微小变更触发流程。'
-RFC: '`06-context/30-areas/rfc/active/rfc--post-change-closure-protocol--20260215.md`'
+RFC: '`06-context/30-areas/rfc/active/rfc-post-change-closure-protocol-20260215.md`'
 Task: 'Implement PCCP RFC (Phase 1-3)'
 Type: 'Delivery'
 ---
@@ -2612,7 +2612,7 @@ Tags:
 
 **执行日期**: 2026-02-16  
 **执行者**: @Worker-Claude  
-**任务来源**: [code-review--scripts-20260216.md](./knowledge-from-code-review--scripts-20260216.md)  
+**任务来源**: [code-review--scripts-20260216.md](../coding/knowledge-from-code-review--scripts-20260216.md)  
 **完成度**: ✅ 100% (5/5 任务完成)
 
 ---
@@ -2658,7 +2658,7 @@ Tags:
 
 **执行日期**: 2026-02-16  
 **执行者**: @Worker-Claude  
-**前置任务**: [P0 & P1 优化](./knowledge-from-optimization-p0-p1-complete-20260216.md)  
+**前置任务**: [P0 & P1 优化](../coding/knowledge-from-optimization-p0-p1-complete-20260216.md)  
 **完成度**: ✅ 100% (3/3 任务完成)
 
 ---
@@ -2753,7 +2753,7 @@ Tags:
 
 **执行日期**: 2026-02-16  
 **执行者**: @Worker-Claude  
-**依据**: [architecture-analysis-20260216.md](./knowledge-from-architecture-analysis-20260216.md)
+**依据**: [architecture-analysis-20260216.md](../coding/knowledge-from-architecture-analysis-20260216.md)
 
 ---
 
@@ -3448,7 +3448,7 @@ Doc ≝ {Intent, Structure, Constraints}
 
 (See archive for full details)
 
-## Source: knowledge-from-rfc-gcr-01--worker-kiro-delivery-20260216.md
+## Source: knowledge-from-rfc-gcr-01-worker-kiro-delivery-20260216.md
 ## 0. 形式化摘要 ≝
 
 ```
@@ -3457,7 +3457,7 @@ Knowledge from rfc gcr 01  worker kiro delivery 20260216 ≝ { ... }
 
 
 
-Distilled from rfc-gcr-01--worker-kiro-delivery-20260216.md on 2026-02-17 23:44:15.759645
+Distilled from rfc-gcr-01-worker-kiro-delivery-20260216.md on 2026-02-17 23:44:15.759645
 
 ---
 Type: Feedback

@@ -538,7 +538,7 @@ Phase 3: 状态恢复 (State Recovery)
 
 ```
 DELIVERY 报告产出后:
-    → 更新 GLOBAL_TODO.md (已有义务)
+    → 更新 global-todo.md (已有义务)
     → 【C-Hive §3.1】写入 Bulletin: TASK_COMPLETED 消息
 ```
 

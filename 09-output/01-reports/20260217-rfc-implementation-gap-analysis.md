@@ -294,8 +294,8 @@ DRAFT | REVIEW | APPROVED | IMPLEMENTED | BLOCKED | SUPERSEDED | ARCHIVED
 
 **示例**:
 ```
-- rfc--open-source-documentation-system--20260217.md (REVIEW)
-- rfc--architecture-review-remediation-package--20260217.md (REVIEW)
+- rfc-open-source-documentation-system-20260217.md (REVIEW)
+- rfc-architecture-review-remediation-package-20260217.md (REVIEW)
 ```
 
 #### 问题 3: 状态与实施不匹配
@@ -356,8 +356,8 @@ rfc_dir = Path("06-context/30-areas/rfc/active")
 
 # 需要改为 REVIEW 的 RFC
 to_review = [
-    "rfc--open-source-documentation-system--20260217.md",
-    "rfc--architecture-review-remediation-package--20260217.md",
+    "rfc-open-source-documentation-system-20260217.md",
+    "rfc-architecture-review-remediation-package-20260217.md",
 ]
 
 for rfc_file in to_review:
@@ -482,8 +482,8 @@ def assess_risk(self, intent: ActionIntent, actor_layer: int) -> RiskAssessment:
 ```bash
 # 1. 更新 RFC 状态 (5 分钟)
 sed -i '' 's/Status: APPROVED/Status: REVIEW/g' \
-  06-context/30-areas/rfc/active/rfc--open-source-documentation-system--20260217.md \
-  06-context/30-areas/rfc/active/rfc--architecture-review-remediation-package--20260217.md
+  06-context/30-areas/rfc/active/rfc-open-source-documentation-system-20260217.md \
+  06-context/30-areas/rfc/active/rfc-architecture-review-remediation-package-20260217.md
 
 # 2. 补充 mkdocs.yml 导航 (30 分钟)
 # 参考上述完整导航项

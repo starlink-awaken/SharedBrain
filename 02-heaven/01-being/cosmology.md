@@ -508,14 +508,14 @@ SharedBrain 当前的一致性完全依赖于：
 每个目录包含:
 ├── _contract.md      ← 目录契约文件（规则定义）
 ├── _template.md      ← 文件模板（新文件的骨架）
-├── _index.md         ← 自动索引（目录内容清单）
+├── -index.md         ← 自动索引（目录内容清单）
 ├── _validate.sh      ← 校验脚本（可选，自动化校验）
 └── [实际内容文件]
 
 当新文件进入目录时:
 1. 必须符合 _contract.md 定义的规则
 2. 建议从 _template.md 复制骨架
-3. 自动被 _index.md 索引
+3. 自动被 -index.md 索引
 4. 可被 _validate.sh 校验
 ```
 
@@ -528,7 +528,7 @@ SharedBrain 当前的一致性完全依赖于：
 │  Layer 1: 静态契约 (Static Contracts)                           │
 │  ├─ _contract.md — 人类可读的规则定义                           │
 │  ├─ _template.md — 文件骨架                                     │
-│  └─ _index.md — 内容索引                                        │
+│  └─ -index.md — 内容索引                                        │
 │  特点: 零工具依赖，Agent 冷启动时即可读取和遵循                  │
 ├─────────────────────────────────────────────────────────────────┤
 │  Layer 2: 自动化校验 (Automated Validation)                     │

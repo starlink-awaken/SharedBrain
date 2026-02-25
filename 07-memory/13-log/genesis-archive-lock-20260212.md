@@ -71,7 +71,7 @@ Doc ≝ {Intent, Structure, Constraints}
 
 - `Memories/STATE/pre_genesis_state.md`
 - `Memories/STATE/system_state.md`
-- `Agents/Implementation/Active/GLOBAL_TODO.md`
+- `Agents/Implementation/Active/global-todo.md`
 
 ---
 

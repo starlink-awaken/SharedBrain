@@ -495,7 +495,7 @@ Phase 4: 集成测试 (Week 6)
 | `_relation-mechanism.md` | 📝 本文件 | 机制完整定义     |
 | `_relations.md`          | 🔄 待更新 | 整合动态关系     |
 | `_hierarchy.md`          | 🔄 待更新 | 映射关系机制     |
-| `_index.md`              | 🔄 待更新 | 索引新机制       |
+| `-index.md`              | 🔄 待更新 | 索引新机制       |
 
 ---
 

@@ -36,7 +36,7 @@ Self_Derivation_v2 ≝ L-1_uses_L-1_to_analyze_L-1 (post v4.0)
 方法       ≝ 12 维度逐一以自身为对象进行推演 + 结构自举验证
 目的       ≝ 验证 v4.0 三元结构重构后的框架自洽性
 前置条件   ≝ L-2 推演完成 (verification/_l2-derivation.md ✅)
-             v4.0 目录重构完成 (_index.md v4.0 ✅)
+             v4.0 目录重构完成 (-index.md v4.0 ✅)
 外部锚点   ≝ @Prime 裁决 + 读者审阅
 变更范围   ≝ v1.0 → v2.0 全面重写
 ```
@@ -93,7 +93,7 @@ L-1 的存在形态:
 L-1 的实体清单 (v4.0 三元重组):
     dimensions/ ← 核心内容 (19 文件)
     ├── 12 个维度定义文件
-    ├── 4 个 _index.md
+    ├── 4 个 -index.md
     ├── _primitives.md (原语系统)
     └── _hierarchy.md (层级定义)
 
@@ -101,14 +101,14 @@ L-1 的实体清单 (v4.0 三元重组):
     ├── 4 个关系文件 (_relations.md 等)
     ├── 3 个规范文件 (命名/格式/清单)
     ├── 1 个法理文件 (_charter.md)
-    └── 1 个 _index.md
+    └── 1 个 -index.md
 
     verification/ ← 验证链 (5 文件)
     ├── _l2-derivation.md (L-2 推演)
     ├── _self-derivation.md (本文件!)
     ├── _test-suite.md (测试)
     ├── _limitations.md (局限声明)
-    └── 1 个 _index.md
+    └── 1 个 -index.md
 
 L-1 的关系:
     L-1 ⊣ L-2    (依赖: L-2 是 L-1 的生成源)
@@ -606,8 +606,8 @@ v4.0 的构建四阶段:
 
 执行:
     Python 脚本: 一次执行，34 文件迁移，7 重命名，3 删除
-    内部引用更新: _index.md, `01-constitution/philosophy-constitution.md`, `01-constitution/naming-convention.md`
-    新增文件: 3 个 _index.md (dimensions/, infrastructure/, verification/)
+    内部引用更新: -index.md, `01-constitution/philosophy-constitution.md`, `01-constitution/naming-convention.md`
+    新增文件: 3 个 -index.md (dimensions/, infrastructure/, verification/)
 
 验证:
     L-2 8 公理验证: 8/8 ✅ (v4.0 后)
@@ -850,7 +850,7 @@ Cross_Reference_Audit(L-1 v4.0):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 已更新的引用:
-    ✅ _index.md v4.0 — 全部路径已更新
+    ✅ -index.md v4.0 — 全部路径已更新
     ✅ _CONSTITUTION.md — §7 索引指南已更新
     ✅ infrastructure/_naming-convention.md v2.0 — 规则已更新
 

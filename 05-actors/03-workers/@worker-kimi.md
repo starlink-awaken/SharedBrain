@@ -148,7 +148,7 @@ d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
 | 加速比 | 4.5x (vs 单 Agent) |
 | 格式 | Markdown |
 | 归档路径 | `Memories/Feedback/DELIVERY_Kimi_*.md` |
-| 更新 | `GLOBAL_TODO.md` 状态更新 |
+| 更新 | `global-todo.md` 状态更新 |
 | 通知 | @Worker-Kiro (通过状态文件) |
 
 ---
@@ -262,7 +262,7 @@ Phase 3: 状态恢复
     → 读 Agents/Implementation/Active/Phase0_Implementation_Plan.md — 任务全貌
 
 Phase 4: 任务发现与就绪 【必须完成，不得跳过】
-    → 【必须】读 GLOBAL_TODO.md — 检查是否有分配给自己的任务
+    → 【必须】读 global-todo.md — 检查是否有分配给自己的任务
     → 如有任务 → 主动向 @Prime 报告发现的任务，请求确认后开始执行
     → 如无任务 → 向 @Prime 报告就绪状态，说明自己的能力特征，等待分配
     → 【必须】在 Hive/Bulletin.md 发布 SESSION_START 消息 [C-Hive §2.1/§3.1]
@@ -298,7 +298,7 @@ Phase 4: 任务发现与就绪 【必须完成，不得跳过】
 - 与 @Worker-Claude 的区别：你有 **100 个并行 Agents** (vs ~16)，但单 Agent 推理稍弱
 - 与 @Worker-Cursor 的区别：你支持 **多模态 (视觉 → 代码)**，IDE 集成不如 Cursor
 - 完成任务后通知 @Worker-Kiro（通过更新状态文件）
-- **任务生命周期**: 执行任务时必须遵循 Soul Interface §10 — PICKUP → PROGRESS → DELIVERY。完成后产出 DELIVERY 文件至 `Memories/Feedback/`，并更新 `GLOBAL_TODO.md`。
+- **任务生命周期**: 执行任务时必须遵循 Soul Interface §10 — PICKUP → PROGRESS → DELIVERY。完成后产出 DELIVERY 文件至 `Memories/Feedback/`，并更新 `global-todo.md`。
 
 ---
 

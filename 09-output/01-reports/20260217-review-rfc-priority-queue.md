@@ -27,8 +27,8 @@ Layer: L4
 3. `06-context/30-areas/rfc/active/rfc-residual-hygiene-and-legacy-links-remediation-20260217.md`（P1）
 4. `06-context/30-areas/rfc/active/rfc-self-check-hardening-p1-p2-20260217.md`（P1）
 5. `06-context/30-areas/rfc/active/rfc-audit-framework-20260216.md`（P2）
-6. `06-context/30-areas/rfc/active/rfc--index-ssot-convergence--20260217.md`（P2）
-7. `06-context/30-areas/rfc/active/rfc--role-governance-system--20260217.md`（P2）
+6. `06-context/30-areas/rfc/active/rfc-index-ssot-convergence-20260217.md`（P2）
+7. `06-context/30-areas/rfc/active/rfc-role-governance-system-20260217.md`（P2）
 
 ## 2. 建议评审队列（执行顺序）
 
@@ -47,10 +47,10 @@ Layer: L4
 5. `rfc-audit-framework-20260216.md`  
 原因：P2，作为治理方法学补强项。
 
-6. `rfc--index-ssot-convergence--20260217.md`  
+6. `rfc-index-ssot-convergence-20260217.md`  
 原因：P2，索引统一对执行有益，但紧急度低于治理闭环。
 
-7. `rfc--role-governance-system--20260217.md`  
+7. `rfc-role-governance-system-20260217.md`  
 原因：P2，组织治理项，建议在前述基础治理稳定后推进。
 
 ## 3. 风险提示

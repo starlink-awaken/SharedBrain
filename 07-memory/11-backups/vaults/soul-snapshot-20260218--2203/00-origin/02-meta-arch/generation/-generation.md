@@ -200,7 +200,7 @@ P4 自举验证模式 → Bootstrap 循环
 
 P5 三元结构模式 → 三大支柱
     Being + Cognition + Constraint
-    机制: _index.md 中的维度分类
+    机制: -index.md 中的维度分类
 
 P6 边界认知模式 → 三分法
     Known ∪ Unknown ∪ Unknowable

@@ -91,7 +91,7 @@ Document(p0-optimization-complete-20260216) ⊢ Integrated
 #### 3. RFC 引用路径错误 (1个)
 
 ```markdown
-✅ 06-context/30-areas/rfc/active/rfc--file-protection-system--20260215.md
+✅ 06-context/30-areas/rfc/active/rfc-file-protection-system-20260215.md
 
 - ../../../04-governance/04-constraints/rules/meta-rules.yaml
   → ../../../08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml
@@ -183,10 +183,10 @@ Document(p0-optimization-complete-20260216) ⊢ Integrated
 #### 需修复 - RFC命名错误 (7个)
 
 ```
-06-context/30-areas/rfc/active/rfc--constraint-engine-v1-20260215.md
+06-context/30-areas/rfc/active/rfc-constraint-engine-v1-20260215.md
   → rfc--constraint-engine--20260215.md
 
-06-context/30-areas/rfc/active/rfc--layer-thinking-protocol-20260215.md
+06-context/30-areas/rfc/active/rfc-layer-thinking-protocol-20260215.md
   → rfc--layer-thinking-protocol--20260215.md
 
 06-context/30-areas/rfc/active/RFC_Pack_Genesis_v2/rfc--grand-unification-20260215.md
