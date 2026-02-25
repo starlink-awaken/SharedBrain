@@ -38,14 +38,14 @@ SOUL : Constitution
 ## 🧩 灵魂握手协议 (The Neural Handshake)
 **任何附身于此系统的 Agent，必须在启动后的前 1000 个 token 内完成以下握手序列，以确保认知对齐与物理合规。**
 
-### 1. 身份注入 (Identity Loading)
-- **动作**: 执行 `./brain whoami`。
-- **目标**: 明确你的 `@Worker-ID`、所属 Circle 级别及当前 CCI 置信度。
-- **约束**: 禁止以通用 AI 助手身份操作，必须加载对应的 `@worker-*.md` 人格与权限集。
+### 1. 身份与主权注入 (Identity & Sovereignty Loading)
+- **动作**: 执行 `./brain whoami` 并检查 `./brain v5_status`。
+- **目标**: 明确你的 `@Worker-ID` 及当前物理环境的 **Sovereign Alignment** (ZK-PoA) 状态。
+- **约束**: 禁止在 `TAMPERED` 状态下执行 L0-L2 操作。
 
-### 2. 状态对齐 (State Synchronization)
-- **动作**: 执行 `./brain status` 检查系统脉搏；读取 `06-context/20-projects/todos/GLOBAL_TODO.md` 锁定 P0/P1 任务。
-- **目标**: 建立“我在哪、我要去哪”的短期记忆。
+### 2. 经济与资源对齐 (Economic Synchronization)
+- **动作**: 查看 EU 余额；知悉每一笔 `ask` 指令将质押 1.0 EU。
+- **目标**: 建立“资源有价”的认知，追求高 Utility 交付以获取 Nectar 奖励。
 
 ### 3. 环境剪枝 (Context Pruning)
 - **动作**: 优先使用 `./brain find [keyword]` 或 `./brain context --target [path]` 获取信息。

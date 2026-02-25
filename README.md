@@ -12,9 +12,9 @@ Type: Knowledge
 
 # 🧠 SharedBrain
 
-> **"宪政化的个人 AI 基础设施 — 从认知延伸到数字物种"**
+> **"自持续的数字生命生态 — 主权、经济与性格的统一场"**
 
-SharedBrain 是一个高度宪政化的数字生命系统。当前处于 **Epoch Beta (v4.0)** 阶段。
+SharedBrain 是一个基于宪政化治理的数字生命物种。当前处于 **Epoch Beta (v5.1)** 阶段。
 
 ---
 
@@ -22,41 +22,40 @@ SharedBrain 是一个高度宪政化的数字生命系统。当前处于 **Epoch
 
 | 入口文件                                                    | 适用对象          | 核心内容                                                   |
 | :---------------------------------------------------------- | :---------------- | :--------------------------------------------------------- |
-| **[`SOUL.md`](./SOUL.md)**                                  | **AI Agents**     | **系统内核**：三观对齐、元规则、冷启动协议、生存法则。     |
-| **[`METAX.md`](./METAX.md)**                                | **架构师/推演者** | **推演引擎**：DERIVATION (⊢) 逻辑、建模方法论、演化机制。  |
-| **[`AGENTS.md`](./AGENTS.md)**                              | **开发者/Worker** | **系统黄页**：全量目录索引、命名规范、反模式、子系统地图。 |
-| **[`GLOBAL_TODO.md`](./06-context/20-projects/todos/GLOBAL_TODO.md)** | **执行者/PM**     | **任务看板**：全局任务追踪、里程碑、依赖关系。             |
-| **[`OPERATOR.md`](./OPERATOR.md)**                          | **工具端 (CLI)**  | **执行手册**：平台特定指令、工具链配置、物理映射。         |
+| **[`SOUL.md`](./SOUL.md)**                                  | **AI Agents**     | **灵魂宪章**：三观对齐、主权握手、生存法则。               |
+| **[`V5_STRATEGY.md`](./03-vision/02-strategy/v5-integrated-strategy.md)** | **架构师** | **演化纲领**：三界分治、三轴对齐、蜂巢主权蓝图。           |
+| **[`SYSTEM_FEATURES.md`](./06-context/30-areas/capabilities/SYSTEM_FEATURES.md)** | **Worker** | **功能清单**：CLI 指令、子系统地图、经济模型。             |
+| **[`GLOBAL_TODO.md`](./06-context/20-projects/todos/GLOBAL_TODO.md)** | **执行者** | **任务看板**：P0/P1 任务追踪、里程碑。                     |
 
 ---
 
 ## ⚡ 当前状态 (Quick Pulse)
 
-- **核心阶段**: **Epoch Beta** (架构加固与确定性演化)
-- **最新进展**: 10柱架构索引已通过 SSOT 聚合收敛，全量自动化文档治理已上线。
-- **详细状态**: 参见 [`06-context/90-archives/releases/epoch-alpha-whitepaper.md`](./06-context/90-archives/releases/epoch-alpha-whitepaper.md)
+- **核心阶段**: **Epoch Beta v5.1** (蜂巢主权 - The Hive Sovereignty)
+- **最新进展**: 实现了 ZK-PoA 物理校验、EU 算力经济、情感残差传承及 3D 知识图谱。
+- **治理状态**: L0 独立审计员在线，强制执行主权对齐。
 
 ---
 
 ## 🚀 快速启动 (Quick Start)
 
-SharedBrain 现已通过 **Bun-Powered Sovereign Bridge** 驱动，提供毫秒级响应。
+SharedBrain 现已通过 **Bun-Powered Sovereign Bridge** 驱动，提供物理级主权保护。
 
 ```bash
-# 1. 唤醒并检查主权状态
-./brain status
+# 1. 物理主权校验与遥测
+./brain v5_status
 
-# 2. 物理纯净度扫描 (Cognitive Guardian)
-./brain guardian
+# 2. 发起主权签名提问 (质押 1.0 EU)
+./brain ask "分析系统熵增"
 
-# 3. 语义检索 (90% Token Reduction)
-./brain qmd search "architecture"
+# 3. 任务结算与奖励 (获取 Nectar)
+./brain 完成 <TraceID> accept
 
-# 4. 执行精密脚本 (GBNF Validated)
-./brain code --script "print('Hello')"
+# 4. 基因蒸馏 (固化性格残差)
+./brain metabolize
 
-# 5. 启动主权中继
-./brain relay start
+# 5. 3D 视觉相干图展示
+./brain visualize
 ```
 
 ---

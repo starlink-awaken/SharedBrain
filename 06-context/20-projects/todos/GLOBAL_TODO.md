@@ -30,6 +30,8 @@ System-wide critical task tracking.
 
 ## 📝 P2: Medium Priority (Optimization)
 
+- [x] **Knowledge Assimilation**: Ingest 20+ core articles on Agent evolution & MCP. (Report created: 20260225-SharedBrain-Evolution-Analysis.md)
+- [ ] **GENE Library Reconstruction**: Upgrade Worker Profiles into multi-stage logical assets (Pro-GENE) inspired by Claude Code/Cursor.
 - [ ] **Research: Phase 3 Sovereign Evolution**: Investigate CRDT-based state reconciliation for multi-terminal sync.
 - [ ] **System-wide Audit Hardening**: Implement `Physic-Guard` in ILS to prevent path leaks. Add mandatory AST/Compile check in `brain.ts` for pre-flight safety.
 - [ ] **Mockable Sovereignty Layer**: Implement a simulation/mocking interface for `ConnectivityMonitor`.
