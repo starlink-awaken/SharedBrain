@@ -24,7 +24,7 @@ Generator ⊆ 10-support/01-scripts/generate_ssot_indexes.py
 ---
 
 # RFC: 动态分治索引系统 (Dynamic Divide-and-Conquer Index System)
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 > **ID**: RFC-20260217-004
 > **Type**: Standard (标准制定)
@@ -60,7 +60,7 @@ Generator ⊆ 10-support/01-scripts/generate_ssot_indexes.py
 - 覆盖范围：从 08-infrastructure 扩展到 00-10 全目录
 - 复用 .layermap.yaml：每个层级的索引信息收敛，不重复建设
 - 每层信息收敛：每个目录只记录该层特有信息，汇总由脚本完成
-- **信息收敛**：详细内容见 [RFC-20260217-005](./rfc--index-ssot-convergence--20260217.md)（索引信息收敛方案 — 唯一真实信源）
+- **信息收敛**：详细内容见 [RFC-20260217-005](./rfc-index-ssot-convergence-20260217.md)（索引信息收敛方案 — 唯一真实信源）
 
 ### 1.2 目标 (Goals)
 

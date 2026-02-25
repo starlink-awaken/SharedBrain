@@ -319,7 +319,7 @@ TODO_PATTERN = re.compile(r'^\s*#\s*TODO[:：]?\s*(.*)', re.MULTILINE)
 
 ---
 
-## 9. 同步到 GLOBAL_TODO.md
+## 9. 同步到 global-todo.md
 
 ### 9.1 需要添加的任务
 
@@ -360,8 +360,8 @@ TODO_PATTERN = re.compile(r'^\s*#\s*TODO[:：]?\s*(.*)', re.MULTILINE)
 
 ### 10.3 下一步
 
-1. 本报告已生成，位置: `/Volumes/Model/Workspace/SharedBrain/06-context/30-areas/rfc/active/EPOCH_BETA_P1_TODO_AUDIT_REPORT.md`
-2. 将真 TODO 同步到 `GLOBAL_TODO.md`
+1. 本报告已生成，位置: `/Volumes/Model/Workspace/SharedBrain/06-context/30-areas/rfc/active/epoch-beta-p1-todo-audit-report.md`
+2. 将真 TODO 同步到 `global-todo.md`
 3. 改进扫描脚本，重新扫描
 4. 按优先级处理 TODO
 
@@ -394,5 +394,5 @@ TODO_PATTERN = re.compile(r'^\s*#\s*TODO[:：]?\s*(.*)', re.MULTILINE)
 **报告生成时间**: 2026-02-19  
 **审计员**: @Claude-Code  
 **状态**: ✅ 完成  
-**下一步**: 同步到 GLOBAL_TODO.md，开始处理 P1 TODO
+**下一步**: 同步到 global-todo.md，开始处理 P1 TODO
 

@@ -12,7 +12,7 @@ Layer: L4
 ## 1. 核心成果 (Final Achievements)
 *   **物理层加固 (Security)**: 实装了 `SecureSandbox`。通过 AST 静态分析与 `CodeModeSDK` 的结合，实现了对 Python 脚本执行的颗粒度控制与 L4 级实时拦截。
 *   **主权连接 (Sovereignty)**: 部署了 `Sovereign Relay` (Server/Client)。解决了跨内网指令下达问题，支持基于 WebSocket 的异步 Cortex 命令转发。
-*   **认知治理 (Governance)**: 彻底清理了 `06-context/30-areas/rfc` 的混乱状态。所有提案现在按状态（Draft/Sealed/Archive）归类，并同步更新了 `CAPABILITY_MASTER.md`。
+*   **认知治理 (Governance)**: 彻底清理了 `06-context/30-areas/rfc` 的混乱状态。所有提案现在按状态（Draft/Sealed/Archive）归类，并同步更新了 `capability-master.md`。
 *   **性能优化 (Latency)**: 集成 `PromptAssembler` 到 `./brain ask`。利用 KV-Cache 感知的提示词架构，显著降低了长上下文对话的延迟。
 *   **自愈与修剪 (Maintenance)**: 部署了 `MatrixGardener` 与侧抑制逻辑，确保记忆图谱的密度保持在健康阈值内。
 

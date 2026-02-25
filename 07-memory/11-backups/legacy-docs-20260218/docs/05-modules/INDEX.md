@@ -19,61 +19,61 @@ SharedBrain 采用模块化设计，每个核心组件独立且紧密集成。
 
 ## 1. Systems Layer (系统层) - 02-systems
 
-### [Governance (治理)](../../08-infrastructure/02-systems/governance/README.md)
+### [Governance (治理)](../../../../../README.md)
 - **Design**: 基于宪法的代码约束，实现自治与合规。
 - **Core Components**:
   - `InSituGovernor`: 宪法解释器与执行器。
   - `HealthManager`: 系统健康状态监控。
 
-### [Perception (感知)](../../08-infrastructure/02-systems/perception/README.md)
+### [Perception (感知)](../../../../../README.md)
 - **Design**: 多模态输入处理，构建系统的环境认知。
 - **Core Components**:
   - `Argus`: 视觉与文本信息的提取与分析。
   - `PerceptionFilter`: 输入数据的预处理与过滤。
 
-### [Reasoning (推理)](../../08-infrastructure/02-systems/reasoning/README.md)
+### [Reasoning (推理)](../../../../../README.md)
 - **Design**: 混合式推理引擎，结合逻辑规则与 AI 模型。
 - **Core Components**:
   - `HybridCortex`: 核心推理调度器。
   - `MetaReasoning`: 负责反思与策略优化。
   - `GenesisCortex`: 生成式内容引擎。
 
-### [Action (行动)](../../08-infrastructure/02-systems/action/README.md)
+### [Action (行动)](../../../../../README.md)
 - **Design**: 高效的执行层，连接内部决策与外部世界。
 - **Core Components**:
   - `Reflex`: 快速响应模块。
   - `NeuralLink`: 外部系统交互接口。
 
-### [Memory (记忆)](../../08-infrastructure/02-systems/memory/README.md)
+### [Memory (记忆)](../../../../../README.md)
 - **Design**: 分层存储与检索机制，模拟人类记忆模型。
 - **Core Components**:
   - `Mnemosyne`: 核心记忆管理引擎。
   - `ContextManager`: 上下文窗口调度。
 
-### [Security (安全)](../../08-infrastructure/02-systems/security/README.md)
+### [Security (安全)](../../../../../README.md)
 - **Design**: 防御性编程与主动安全机制。
 - **Core Components**:
   - `Antibody`: 异常检测与防御系统。
   - `SecurityProtocol`: 权限控制与审计。
 
-### [Time (时间)](../../08-infrastructure/02-systems/time/README.md)
+### [Time (时间)](../../../../../README.md)
 - **Design**: 时间感知与调度，遵循 Rule-T。
 - **Core Components**:
   - `Cronos`: 时间轮与定时任务管理。
 
-### [UI (界面)](../../08-infrastructure/02-systems/ui/README.md)
+### [UI (界面)](../../../../../README.md)
 - **Design**: 直观的交互界面与可视化展示。
 - **Core Components**:
   - `Dashboard`: 系统状态仪表盘。
   - `CLI`: 命令行交互工具。
 
-### [Skills (技能)](../../08-infrastructure/02-systems/skills/README.md)
+### [Skills (技能)](../../../../../README.md)
 - **Design**: 可扩展的技能插件机制。
 - **Core Components**:
   - `SkillForge`: 技能注册与管理。
   - `PAO`: 项目与任务编排。
 
-### [Meta (元数据)](../../08-infrastructure/02-systems/meta/README.md)
+### [Meta (元数据)](../../../../../README.md)
 - **Design**: 系统的自我描述与配置。
 - **Core Components**:
   - `Matrix`: 系统元数据存储。

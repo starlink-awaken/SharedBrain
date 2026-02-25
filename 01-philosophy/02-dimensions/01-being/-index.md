@@ -53,7 +53,7 @@ Being 是 L-2 三大支柱之一，源自 L-2.EXISTENCE 基元。
 | :------------ | :---------------------------- | :----- |
 | `ontology.md` | 本体论框架 — 实体、关系、属性 | ACTIVE |
 | `dynamics.md` | 演化论框架 — 生成、变异、熵增 | ACTIVE |
-| `_index.md`   | 本目录索引                    | ACTIVE |
+| `-index.md`   | 本目录索引                    | ACTIVE |
 
 ### 1.2 文件关系图
 
@@ -72,7 +72,7 @@ L0/Philosophy/Being/
 │   ├── 回答: "如何变化？"
 │   └── 关联: Incubator.md, SamsaraPool.md
 │
-└── _index.md (本索引)
+└── -index.md (本索引)
     │
     ├── 列出所有文件
     └── 描述相互关系

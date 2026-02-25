@@ -42,7 +42,7 @@ Source-Audit: 09-output/01-reports/architecture-audit-20260222.md
 | **支柱根目录** | `NN-kebab-case/`，两位数字前缀 | `04-governance/`, `08-infrastructure/` |
 | **支柱子目录** | `NN-kebab-case/`，两位数字前缀 | `04-governance/01-constitution/` |
 | **普通目录** | `kebab-case`，无空格，全小写 | `active/`, `archive/`, `scripts/` |
-| **Markdown 文件** | `kebab-case.md` | `rfc--architecture-standardization--20260222.md` |
+| **Markdown 文件** | `kebab-case.md` | `rfc-architecture-standardization-20260222.md` |
 | **Python 文件** | `snake_case.py` | `event_log.py`, `task_scanner.py` |
 | **JSON/YAML 配置** | `kebab-case.json/yaml` | `audit-graph.json`, `system-config.yaml` |
 
@@ -232,8 +232,8 @@ Phase 2 完成条件：
 - 审计报告：`09-output/01-reports/architecture-audit-20260222.md`
 - 任务看板：`05-actors/04-tasks/global-todo.md` § Architecture Cleanup
 - 治理宪法：`04-governance/01-constitution/`
-- 物理架构 RFC：`06-context/30-areas/rfc/active/rfc--013--physical-architecture-governance.md`
-- 运行时隔离 RFC：`06-context/30-areas/rfc/active/rfc--runtime-isolation-protocol--20260223.md`
+- 物理架构 RFC：`06-context/30-areas/rfc/active/rfc-013-physical-architecture-governance.md`
+- 运行时隔离 RFC：`06-context/30-areas/rfc/active/rfc-runtime-isolation-protocol-20260223.md`
 
 ---
 

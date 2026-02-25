@@ -37,7 +37,7 @@ Type: Retrospective
 
 ## 3. 📈 能力建设成熟度 (Capability Maturity)
 
-根据 `CAPABILITY_MASTER.md`，本次新增能力的成熟度评估如下：
+根据 `capability-master.md`，本次新增能力的成熟度评估如下：
 
 | Capability ID | Name | Target CCI | Current CCI | Maturity Assessment |
 | :--- | :--- | :---: | :---: | :--- |
@@ -54,7 +54,7 @@ Type: Retrospective
 
 ## 5. 🚀 下一步建议工作 (Next Steps / TODOs)
 
-基于本次复盘，建议将以下任务列入下一个迭代的 `GLOBAL_TODO.md`：
+基于本次复盘，建议将以下任务列入下一个迭代的 `global-todo.md`：
 
 1.  **[Backend Refactoring]**: 重构 `ui-1/api/main.py`，使用 FastAPI 的 `APIRouter` 将路由拆分为 `routers/chat.py`, `routers/knowledge.py`, `routers/ops.py`，降低单文件复杂度。
 2.  **[LLM Integration]**: 将 `/api/chat` 的 Echo 逻辑替换为真实的 LLM 推理引擎调用（接入现有的 Cortex 引擎）。

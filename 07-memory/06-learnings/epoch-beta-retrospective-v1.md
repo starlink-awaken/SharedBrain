@@ -11,7 +11,7 @@ Layer: L4
 
 ## 1. 核心成果 (Key Achievements)
 *   **认知升级 (Cognitive)**: 成功将 Matrix 从线性 RAG 升级为 **Relational Graph**。实装了 `Spreading Activation` 算法，系统现在具备了“因果联想”的基础。
-*   **效率革命 (Efficiency)**: 部署了 **Cache-Aware Prompting** 架构。通过固定 `SOUL.md` 和 `SYSTEM_FEATURES.md` 作为前缀，预期减少 30% 以上的重复计算成本。
+*   **效率革命 (Efficiency)**: 部署了 **Cache-Aware Prompting** 架构。通过固定 `SOUL.md` 和 `system-features.md` 作为前缀，预期减少 30% 以上的重复计算成本。
 *   **架构卫生 (Hygiene)**: 完成了全项目的 **PARA 目录大重构**。清理了 L3 层的认知淤积，并通过 `update_refs.py` 自动化实现了全局路径对齐。
 *   **进化闭环 (Evolution)**: 建立了 **SkillForge** 蒸馏管道原型，为执行轨迹向策略基因的转化预留了通道。
 

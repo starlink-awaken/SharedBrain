@@ -389,7 +389,7 @@ Doc ≝ {Intent, Structure, Constraints}
 | **GovernanceOps.md**            | 运营保障 O-1~O-7 是 RACI 执行的强制性保障                         |
 | **SoulInterface.md**            | 权限定义 (§2) 是 RACI 中 A 角色的权限基础                         |
 | **Charter.md**                  | Board 协议 (Protocol A/B/C) 是 RACI 中 R 角色的执行流程           |
-| **GLOBAL_TODO.md**              | 任务优先级裁决 (活动 8) 直接映射至 GLOBAL_TODO 优先级调整         |
+| **global-todo.md**              | 任务优先级裁决 (活动 8) 直接映射至 GLOBAL_TODO 优先级调整         |
 | **Hive/Bulletin.md**            | 所有 RACI 决策通过 Bulletin 广播 (Informed 角色)                  |
 | **Hive/Inbox/**                 | 所有 RACI 咨询/知情通过 Inbox 定向通知 (Consulted/Informed 角色)  |
 | **Scripts/governance_check.py** | 扩展为 Scripts/raci_checker.py,检查 RACI 执行合规性               |

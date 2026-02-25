@@ -9,7 +9,7 @@ Updated: '2026-02-16'
 Layer: L3
 Constraint: REQUIRED
 Date: '2026-02-15'
-RFC: '[rfc-layer-promotion-20260215.md](../../../archive/rfc-layer-promotion-20260215.md)'
+RFC: '[rfc-layer-promotion-20260215.md](../../archive/rfc-layer-promotion-20260215.md)'
 Reviewer: '@Worker-Antigravity'
 Verdict: "\u2705 **APPROVED**"
 ---
@@ -50,7 +50,7 @@ Doc ≝ {Intent, Structure, Constraints}
 
 ## 落地建议
 该协议现在可以进入 **T2 (Standard)** 流程正式实施。建议下一步：
-1.  Coordinator 将任务实例化至 `GLOBAL_TODO.md`。
+1.  Coordinator 将任务实例化至 `global-todo.md`。
 2.  Antigravity (Me) 在下次 `synapse.py` 升级中，考虑增加对 `synapse://` 伪协议解析的支持。
 
 ---

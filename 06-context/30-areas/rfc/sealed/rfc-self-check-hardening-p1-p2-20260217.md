@@ -13,7 +13,7 @@ Layer: L3
 # RFC: Self-Check Hardening P1/P2 执行提案
 
 > ID: RFC-20260217-SCHP-02  
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md  
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md  
 > EGMP Binding: Evidence -> Governance -> Mitigation -> Proof
 > DTPM Binding: 讨论分歧 -> 规则化约束 -> 可执行检查项
 

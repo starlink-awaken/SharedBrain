@@ -655,7 +655,7 @@ Meta-0.concretize() → Vision文件
 
 ```
 L-2_MetaMetaMeta/
-├── _index.md                    # 本文件 - 总览
+├── -index.md                    # 本文件 - 总览
 │
 ├── core/                        # ❶ 本体定义 — "L-2 是什么" (EXISTENCE)
 │   ├── _primitives.md           # 五元基元详细定义

@@ -62,7 +62,7 @@ PhilosophyDoc ≝ {Principles, Dimensions, Relations}
 
 ```
 L0/Philosophy/Constraint/
-├── _index.md        # 本文件 — 索引与概述
+├── -index.md        # 本文件 — 索引与概述
 ├── constraint.md    # 约束论
 ├── ethics.md        # 伦理论
 ├── will.md          # 意志论
@@ -205,7 +205,7 @@ Standards/RFCs (标准协议)
 | 判断行为对错       | ethics.md      |
 | 理解意图形成与坚持 | will.md        |
 | 规划从概念到实现   | fabrication.md |
-| 需要整体视角       | _index.md      |
+| 需要整体视角       | -index.md      |
 
 ### 6.2 交叉引用
 

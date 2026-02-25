@@ -23,7 +23,7 @@ Response ≝ {AutoFix, Alert, Report}
 ---
 
 # RFC: 全面审计系统 (Comprehensive Audit System)
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 > **ID**: RFC-20260217-002
 > **Type**: Standard (标准制定)

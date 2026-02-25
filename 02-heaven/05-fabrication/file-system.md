@@ -284,7 +284,7 @@ SharedBrain/
 ├── 规则文件 (Rule)         → *_rule.md
 ├── 标准文件 (Standard)      → *_standard.md
 ├── 协议文件 (Protocol)     → *_protocol.md
-├── 入口文件 (Index)       → README.md / *_index.md
+├── 入口文件 (Index)       → README.md / *-index.md
 ├── 愿 Vision)            → VISION_*.md
 └── 宪法文件 (Constitution) → _CONSTITUTION.md
 ```

@@ -276,7 +276,7 @@ pending_interrupts: [
 
 - [ ] Bulletin SYSTEM_UPDATE 消息（MSG-059）
 - [ ] DELIVERY 反馈文件：`Memories/Feedback/V2_Worker-VSCode_DELIVERY.md`
-- [ ] 更新 GLOBAL_TODO.md 任务状态
+- [ ] 更新 global-todo.md 任务状态
 
 ---
 

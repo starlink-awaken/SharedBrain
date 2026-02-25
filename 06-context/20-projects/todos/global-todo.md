@@ -30,7 +30,7 @@ System-wide critical task tracking.
 
 ## 📝 P2: Medium Priority (Optimization)
 
-- [x] **Knowledge Assimilation**: Ingest 20+ core articles on Agent evolution & MCP. (Report created: 20260225-SharedBrain-Evolution-Analysis.md)
+- [x] **Knowledge Assimilation**: Ingest 20+ core articles on Agent evolution & MCP. (Report created: 20260225-shared-brain-evolution-analysis.md)
 - [x] **GENE Library Reconstruction**: Upgrade Worker Profiles into multi-stage logical assets (Pro-GENE) inspired by Claude Code/Cursor. (RFC-014 Implemented 2026-02-25)
 - [ ] **RFC-014 Refinement**: Implement interactive CLI `Ethics-Override` prompt (currently placeholder).
 - [ ] **GENE Pack Persistence**: Move `CapabilityPack` hardcoded registry in `gene_master.py` to a new `capability_packs` SQLite table.
@@ -40,7 +40,7 @@ System-wide critical task tracking.
 - [ ] **Persistent GEP Fingerprinting**: Upgrade `FileSystemGuardian` to use "product fingerprints" instead of simple name matching.
 - [ ] **Distributed SkillForge**: Connect `MEMRL` to `Sovereign Relay` for cross-node experience distillation.
 - [ ] **Gene Library Expansion**: Distill and archive at least 10 high-utility Genes from diverse sessions.
-- [x] **Feature Registry Maintenance**: Continuously update `06-context/30-areas/capabilities/SYSTEM_FEATURES.md`. (Updated to v1.4 by @Worker-GeminiCLI)
+- [x] **Feature Registry Maintenance**: Continuously update `06-context/30-areas/capabilities/system-features.md`. (Updated to v1.4 by @Worker-GeminiCLI)
 
 ## 🏗️ Epoch Beta Phase 2: Hardening & Determinism
 - [x] **Security Sandbox**: Secure AST validation + L4 Governor.
@@ -63,7 +63,7 @@ System-wide critical task tracking.
 ## 🏗️ Epoch Beta Phase 3: Hardening & Life-Cycle
 - [x] **Security Hardening V5.1**: Fix 5 critical vulnerabilities (ZK-PoA, Event Bus Auth, L0 Auditor, HiveMemory Concurrency, Docker Security). (Completed 2026-02-25 by @Marker)
 - [x] **Unified Persistence**: Implement `HiveMemory` interface to bridge SQLite, Git, and Vector backends. (RFC-010 Core Implemented)
-- [ ] **Production ZK-PoA**: Replace Mock with actual cryptographic library implementation.
+- [x] **Production ZK-PoA**: Replace Mock with actual cryptographic library implementation. (Completed 2026-02-25 by @Marker - migrated 5 files to zk_poa_v2)
 - [ ] **Visual Coherence UI (Phase 2)**: Deepen React/Three.js frontend for the Gravitational Coherence Graph. Integrate EU flow and DNA residuals.
 - [x] **L0 Audit Circuit**: Deploy independent auditor process monitoring the Event Bus. (RFC-009 - Implemented 2026-02-25)
 

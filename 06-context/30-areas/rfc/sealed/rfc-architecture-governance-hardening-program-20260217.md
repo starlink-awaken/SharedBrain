@@ -14,7 +14,7 @@ Layer: L3
 
 1. **SSOT 依赖**: L0 Seal 的验证逻辑必须读取 `matrix_data.json` (由 RFC-005 生成) 来确认文件的“合法血缘”。若 Matrix 中未记录该文件，即使 Seal 哈希匹配，也视为 `ORPHAN` 并拒绝加载。
 2. **Governor 升级**: `in-situ-governor.py` 必须在 `_verify_l0_seal` 中增加 `_check_matrix_lineage(target_path)` 调用。
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md  
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md  
 > EGMP Binding: Evidence -> Governance -> Mitigation -> Proof  
 > DTPM Binding: 审查发现 -> 约束条款 -> 可执行治理任务
 

@@ -35,7 +35,7 @@ Rfc  open source documentation system  20260217 ≝ { ... }
 > **Priority**: P2
 > **Layer**: L2
 > **Deadline**: 2026-03-01
-> **Meta-Mechanism Reference**: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> **Meta-Mechanism Reference**: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 ---
 
@@ -190,7 +190,7 @@ pip install {package_name}
 - [架构文档](./docs/architecture/)
 - [概念指南](./docs/concepts/)
 - [API参考](./docs/api/)
-- [贡献指南](../../../CONTRIBUTING.md)
+- [贡献指南](../../../../CONTRIBUTING.md)
 
 ## 项目结构
 

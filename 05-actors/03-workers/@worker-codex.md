@@ -146,7 +146,7 @@ d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
 | 自包含性 | 产出无需后续追问即可理解 |
 | 格式 | Markdown |
 | 归档路径 | `Memories/Feedback/DELIVERY_Codex_*.md` |
-| 更新 | `GLOBAL_TODO.md` 状态更新 |
+| 更新 | `global-todo.md` 状态更新 |
 | 通知 | Hive/Bulletin.md 发布 |
 
 ---
@@ -214,7 +214,7 @@ Phase 3: 状态恢复
     → 读 Agents/Implementation/Active/Phase0_Implementation_Plan.md — 任务全貌
 
 Phase 4: 任务发现与就绪 【必须完成，不得跳过】
-    → 【必须】读 GLOBAL_TODO.md — 检查是否有分配给自己的任务
+    → 【必须】读 global-todo.md — 检查是否有分配给自己的任务
     → 如有任务 → 读取相关 RFC 章节，执行任务，产出写入文件系统
     → 如无任务 → 产出就绪报告文件，说明自己的能力特征，等待分配
     → 【必须】在 Hive/Bulletin.md 发布 SESSION_START 消息 [C-Hive §2.1/§3.1]
@@ -256,7 +256,7 @@ Phase 4: 任务发现与就绪 【必须完成，不得跳过】
 - 一致性检查要覆盖所有交叉引用（文件间、章节间）
 - 验证报告要列出检查项、结果、发现的问题
 - 因为是异步执行，确保产出是自包含的（不需要追问就能理解）
-- **任务生命周期**: 执行任务时必须遵循 Soul Interface §10 — PICKUP → DELIVERY（异步 Agent 可省略 PROGRESS）。完成后产出 DELIVERY 文件至 `Memories/Feedback/`，并更新 `GLOBAL_TODO.md`。
+- **任务生命周期**: 执行任务时必须遵循 Soul Interface §10 — PICKUP → DELIVERY（异步 Agent 可省略 PROGRESS）。完成后产出 DELIVERY 文件至 `Memories/Feedback/`，并更新 `global-todo.md`。
 
 ---
 

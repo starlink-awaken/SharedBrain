@@ -14,7 +14,7 @@ Layer: L3
 Document(kiro-self-review-20260216) ⊢ Integrated
 ```
 
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 # RFC-20260216-GCR-01 自审报告
 

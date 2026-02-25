@@ -3,7 +3,7 @@ Type: ImplementationPlan
 Status: DRAFT
 Version: '1.0'
 Owner: '@Worker-Antigravity'
-Authority: 06-context/30-areas/rfc/active/rfc--013--physical-architecture-governance.md
+Authority: 06-context/30-areas/rfc/active/rfc-013-physical-architecture-governance.md
 Created: '2026-02-17'
 Updated: '2026-02-17'
 Layer: L3

@@ -118,10 +118,10 @@ EGMP 作为总纲，下推四个核心子协议：
 | **Closure** 落地闭环 | 执行、验收、反馈、复盘 | Change + Value |
 
 强绑定引用（子协议必须反向引用 EGMP）：
-- `06-context/30-areas/rfc/active/rfc--evolution-loop-protocol--20260216.md`
-- `06-context/30-areas/rfc/active/rfc--proposal-incubation--20260216.md`
+- `06-context/30-areas/rfc/active/rfc-evolution-loop-protocol-20260216.md`
+- `06-context/30-areas/rfc/active/rfc-proposal-incubation-20260216.md`
 - `06-context/30-areas/rfc/active/rfc--review-process-upgrade--20260216.md`
-- `06-context/30-areas/rfc/active/rfc--implementation-closure--20260216.md`
+- `06-context/30-areas/rfc/active/rfc-implementation-closure-20260216.md`
 - `06-context/30-areas/rfc/active/rfc--audit-governance-protocol--20260216.md`
 - `06-context/30-areas/rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--file-protection-governance--20260216.md`
 - `06-context/30-areas/rfc/active/pack--egmp-protocol-suite--20260216/subprotocols/rfc--backup-restore--20260216.md`
@@ -136,7 +136,7 @@ EGMP 作为总纲，下推四个核心子协议：
 - `06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--value-drift-detection--20260216.md`
 - `06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--knowledge-reuse--20260216.md`
 - `06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/subprotocols/rfc--decision-transparency--20260216.md`
-- `06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md`
+- `06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md`
 - `06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
 
 ---

@@ -114,7 +114,7 @@ Proposal ⊢ StandardUpdate ∧ Findings ⊣ Proposal ⊕ Exceptions
 ## 6. 产出与落地
 - 新增模板建议路径：`10-support/02-templates/review-template.md`（若未建立目录则作为建议路径）
 - 建议更新标准：`04-governance/03-standards/review-process.md`
-- 与现行 RFC 对齐：`06-context/30-areas/rfc/active/rfc--review-process--20260214.md`
+- 与现行 RFC 对齐：`06-context/30-areas/rfc/active/rfc-review-process-20260214.md`
 
 ## 6.1 评审时限与超时处理
 - **默认时限**: 首轮反馈 48h，修订 72h，裁决 24h。
@@ -138,7 +138,7 @@ Proposal ⊢ StandardUpdate ∧ Findings ⊣ Proposal ⊕ Exceptions
 ## 9. 附录
 - 关联标准：`04-governance/03-standards/document-standard.md`
 - 相关协议：`04-governance/02-protocols/rfc-protocol.md`
-- 现行流程：`06-context/30-areas/rfc/active/rfc--review-process--20260214.md`
+- 现行流程：`06-context/30-areas/rfc/active/rfc-review-process-20260214.md`
 - 元协议：`06-context/30-areas/rfc/active/rfc--egmp-meta-protocol--20260216.md`
 ## 元机制族引用
 

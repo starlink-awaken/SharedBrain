@@ -24,7 +24,7 @@ Tracking ≝ {StateChange, HistoryLog}
 ---
 
 # RFC: 轻量级审计系统 (Lightweight Audit System)
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 > **ID**: RFC-20260217-003
 > **Type**: Standard (标准制定)

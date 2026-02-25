@@ -23,7 +23,7 @@ Convention ≝ {SingleSource, AutoGenerate, NoDuplication}
 ---
 
 # RFC: 索引信息收敛方案 — 唯一真实信源 (SSOT)
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 > **ID**: RFC-20260217-005
 > **Type**: Standard (标准制定)
@@ -336,9 +336,9 @@ semantic_index:
 **核心职能**: 天道法则 — 规则、伦理、法律
 
 **关键入口**:
-- [存在公理](../../../02-heaven/01-being/prime-axiom.md)
-- [元规则](../../../02-heaven/03-constraint/meta-rules.md)
-- [世界观](../../../02-heaven/02-cognition/worldview.md)
+- [存在公理](../../../../02-heaven/01-being/prime-axiom.md)
+- [元规则](../../../../02-heaven/03-constraint/meta-rules.md)
+- [世界观](../../../../02-heaven/02-cognition/worldview.md)
 
 **核心概念**: Prime Axiom, Meta Rules, Worldview, Ethics Boundary
 ```

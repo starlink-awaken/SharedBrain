@@ -148,7 +148,7 @@ d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
 | 成本优先 | CostOptimal — 追求性价比 |
 | 格式 | Markdown |
 | 归档路径 | `Memories/Feedback/DELIVERY_DeepSeek_*.md` |
-| 更新 | `GLOBAL_TODO.md` 状态更新 |
+| 更新 | `global-todo.md` 状态更新 |
 | 通知 | @Worker-Kiro (通过状态文件) |
 
 ---
@@ -252,10 +252,10 @@ Phase 3: 状态恢复
     → 读 Roles/Workers/DISPATCH.md — 调度状态
     → 读 Hive/Bulletin.md — 全局公告（扫描 PENDING 消息）
     → 读 Hive/Inbox/Worker-DeepSeek.md — 个人收件箱（如存在）
-    → 读 GLOBAL_TODO.md — 任务全貌
+    → 读 global-todo.md — 任务全貌
 
 Phase 4: 任务发现与就绪 【必须完成】
-    → 【必须】读 GLOBAL_TODO.md — 检查是否有分配给自己的任务
+    → 【必须】读 global-todo.md — 检查是否有分配给自己的任务
     → 如有任务 → 主动向 @Prime 报告，请求确认后执行
     → 如无任务 → 向 @Prime 报告就绪状态，等待分配
     → 【必须】在 Hive/Bulletin.md 发布 SESSION_START 消息

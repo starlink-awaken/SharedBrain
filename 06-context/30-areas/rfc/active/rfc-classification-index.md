@@ -50,8 +50,8 @@ Owner: System
 | rfc-protocol-20260215-02.md | L2 Protocol Enhancement | active/rfc-protocol-20260215-02.md |
 | rfc-theory-20260215-01.md | L-1 Theory Landing | active/rfc-theory-20260215-01.md |
 | rfc-proposal-governance-system-20260217.md | Proposal Governance System | active/rfc-proposal-governance-system-20260217.md |
-| rfc-rfc-governance-enhancement-20260217.md | RFC Governance Enhancement | active/rfc--rfc-governance-enhancement--20260217.md |
-| rfc-unfinished-proposals-status-reconciliation-20260217.md | Unfinished Proposals Reconciliation | active/rfc--unfinished-proposals-status-reconciliation--20260217.md |
+| rfc-rfc-governance-enhancement-20260217.md | RFC Governance Enhancement | active/rfc-rfc-governance-enhancement-20260217.md |
+| rfc-unfinished-proposals-status-reconciliation-20260217.md | Unfinished Proposals Reconciliation | active/rfc-unfinished-proposals-status-reconciliation-20260217.md |
 | rfc-ten-pillar-placement-20260215.md | Ten-Pillar Coverage Protocol | active/rfc-ten-pillar-placement-20260215.md |
 | rfc-lightweight-audit-system-20260217.md | Lightweight Audit System | active/rfc-lightweight-audit-system-20260217.md |
 
@@ -74,45 +74,45 @@ Owner: System
 
 | File | Title | Path |
 |------|-------|------|
-| rfc-dynamic-divide-and-conquer-index-system-20260217.md | Dynamic Divide-and-Conquer Index | active/rfc--dynamic-divide-and-conquer-index-system--20260217.md |
-| rfc-architecture-governance-hardening-program-20260217.md | Architecture Governance Hardening | active/rfc--architecture-governance-hardening-program--20260217.md |
-| rfc-architecture-review-remediation-package-20260217.md | Architecture Review Remediation | active/rfc--architecture-review-remediation-package--20260217.md |
-| rfc-task-governance-system-20260217.md | Task Governance System | active/rfc--task-governance-system--20260217.md |
-| rfc-open-source-documentation-system-20260217.md | Open Source Documentation System | active/rfc--open-source-documentation-system--20260217.md |
-| rfc-output-directory-governance-20260217.md | Output Directory Governance | active/rfc--output-directory-governance--20260217.md |
-| rfc-perception-system-upgrade-20260217.md | Perception System Upgrade | active/rfc--perception-system-upgrade--20260217.md |
-| rfc-system-health-recovery-20260217.md | System Health Recovery | active/rfc--system-health-recovery--20260217.md |
-| rfc-epoch-3-symbiosis-kickoff-20260217.md | Epoch 3 Symbiosis Kickoff | active/rfc--epoch-3-symbiosis-kickoff--20260217.md |
+| rfc-dynamic-divide-and-conquer-index-system-20260217.md | Dynamic Divide-and-Conquer Index | active/rfc-dynamic-divide-and-conquer-index-system-20260217.md |
+| rfc-architecture-governance-hardening-program-20260217.md | Architecture Governance Hardening | active/rfc-architecture-governance-hardening-program-20260217.md |
+| rfc-architecture-review-remediation-package-20260217.md | Architecture Review Remediation | active/rfc-architecture-review-remediation-package-20260217.md |
+| rfc-task-governance-system-20260217.md | Task Governance System | active/rfc-task-governance-system-20260217.md |
+| rfc-open-source-documentation-system-20260217.md | Open Source Documentation System | active/rfc-open-source-documentation-system-20260217.md |
+| rfc-output-directory-governance-20260217.md | Output Directory Governance | active/rfc-output-directory-governance-20260217.md |
+| rfc-perception-system-upgrade-20260217.md | Perception System Upgrade | active/rfc-perception-system-upgrade-20260217.md |
+| rfc-system-health-recovery-20260217.md | System Health Recovery | active/rfc-system-health-recovery-20260217.md |
+| rfc-epoch-3-symbiosis-kickoff-20260217.md | Epoch 3 Symbiosis Kickoff | active/rfc-epoch-3-symbiosis-kickoff-20260217.md |
 
 ### Archive (Completed)
 
 | File | Title |
 |------|-------|
-| rfc--trinity-kernel--20260215.md | Trinity Kernel |
-| rfc--integration-cognition--20260215.md | Integration Cognition |
-| rfc--integration-execution--20260215.md | Integration Execution |
-| rfc--integration-governance--20260215.md | Integration Governance |
-| rfc--formal-summary-fix--20260216.md | Formal Summary Fix |
-| rfc--meta-methodology-protocol--20260216.md | Meta-Methodology Protocol |
-| rfc--proposal-incubation--20260216.md | Proposal Incubation |
-| rfc--genesis-protocol-v1--20260216.md | Genesis Protocol |
-| rfc--discussion-to-protocol-mechanism--20260216.md | Discussion to Protocol |
-| rfc--evolution-loop-protocol--20260216.md | Evolution Loop Protocol |
-| rfc--dynamic-worker-system-v1--20260216.md | Dynamic Worker System |
+| rfc-trinity-kernel-20260215.md | Trinity Kernel |
+| rfc-integration-cognition-20260215.md | Integration Cognition |
+| rfc-integration-execution-20260215.md | Integration Execution |
+| rfc-integration-governance-20260215.md | Integration Governance |
+| rfc-formal-summary-fix-20260216.md | Formal Summary Fix |
+| rfc-meta-methodology-protocol-20260216.md | Meta-Methodology Protocol |
+| rfc-proposal-incubation-20260216.md | Proposal Incubation |
+| rfc-genesis-protocol-v1-20260216.md | Genesis Protocol |
+| rfc-discussion-to-protocol-mechanism-20260216.md | Discussion to Protocol |
+| rfc-evolution-loop-protocol-20260216.md | Evolution Loop Protocol |
+| rfc-dynamic-worker-system-v1-20260216.md | Dynamic Worker System |
 | rfc-mnemosyne-2-0-20260216.md | Mnemosyne 2.0 |
 | rfc-agentic-workflow-quality-v1-20260216.md | Agentic Workflow Quality |
 | rfc-agentic-workflow-enhancement-v1-20260216-decision.md | Agentic Workflow Enhancement |
-| rfc--implementation-closure--20260216.md | Implementation Closure |
-| rfc--post-change-closure-protocol--20260215.md | Post-Change Closure |
-| rfc--pre-execution-checklist-protocol-v1--20260216.md | Pre-Execution Checklist |
-| rfc--execution-dashboard-protocol-v1--20260216.md | Execution Dashboard |
-| rfc--governance-comprehensive-remediation--20260216.md | Governance Comprehensive Remediation |
-| rfc--ten-pillar-dynamic-matrix-v1--20260216.md | Ten-Pillar Dynamic Matrix |
-| rfc--ten-pillar-system-analysis--20260215.md | Ten-Pillar System Analysis |
-| rfc--layermap-alignment-remediation--20260216.md | Layermap Alignment |
-| rfc--phase-1-issue-remediation--20260215.md | Phase 1 Issue Remediation |
-| rfc--hybrid-cortex-architecture--20260216.md | Hybrid Cortex Architecture |
-| rfc--file-deletion-safety-protocol-v1--20260216.md | File Deletion Safety |
+| rfc-implementation-closure-20260216.md | Implementation Closure |
+| rfc-post-change-closure-protocol-20260215.md | Post-Change Closure |
+| rfc-pre-execution-checklist-protocol-v1-20260216.md | Pre-Execution Checklist |
+| rfc-execution-dashboard-protocol-v1-20260216.md | Execution Dashboard |
+| rfc-governance-comprehensive-remediation-20260216.md | Governance Comprehensive Remediation |
+| rfc-ten-pillar-dynamic-matrix-v1-20260216.md | Ten-Pillar Dynamic Matrix |
+| rfc-ten-pillar-system-analysis-20260215.md | Ten-Pillar System Analysis |
+| rfc-layermap-alignment-remediation-20260216.md | Layermap Alignment |
+| rfc-phase-1-issue-remediation-20260215.md | Phase 1 Issue Remediation |
+| rfc-hybrid-cortex-architecture-20260216.md | Hybrid Cortex Architecture |
+| rfc-file-deletion-safety-protocol-v1-20260216.md | File Deletion Safety |
 
 ---
 
@@ -121,7 +121,7 @@ Owner: System
 | File | Title | Category | Priority |
 |------|-------|----------|----------|
 | review-request.md | Phase 3 Implementation Plan | Implementation | P0 |
-| rfc--role-governance-system--20260217.md | Role Governance System | Governance | P0 |
+| rfc-role-governance-system-20260217.md | Role Governance System | Governance | P0 |
 
 ---
 
@@ -134,8 +134,8 @@ Owner: System
 | rfc-residual-hygiene-and-legacy-links-remediation-20260217.md | Residual Hygiene & Legacy Links | Governance | P1 |
 | rfc-self-check-hardening-p1-p2-20260217.md | Self-Check Hardening P1/P2 | Governance | P1 |
 | rfc-self-check-hardening-package-20260217.md | Self-Check Hardening Package | Governance | P1 |
-| rfc--index-ssot-convergence--20260217.md | Index SSOT Convergence | Architecture | P1 |
-| rfc--council-llm-integration--20260217.md | Council LLM Integration | Architecture | P1 |
+| rfc-index-ssot-convergence-20260217.md | Index SSOT Convergence | Architecture | P1 |
+| rfc-council-llm-integration-20260217.md | Council LLM Integration | Architecture | P1 |
 | implementation-plan.md | Phase 3 Implementation Plan | Implementation | P1 |
 | rfc-sigma-framework-m5-m8-integration-20260216.md | SIGMA Framework M5-M8 | Architecture | P2 |
 
@@ -161,8 +161,8 @@ Owner: System
 
 | File | Title | Priority |
 |------|-------|----------|
-| rfc--technical-debt-governance--20260217.md | Technical Debt Governance | P2 |
-| rfc--multi-role-review-mechanism--20260217.md | Multi-Role Review Mechanism | P2 |
+| rfc-technical-debt-governance-20260217.md | Technical Debt Governance | P2 |
+| rfc-multi-role-review-mechanism-20260217.md | Multi-Role Review Mechanism | P2 |
 | rfc-review-process-upgrade-20260216.md | Review Process Upgrade | P3 |
 
 ### Architecture Drafts
@@ -172,8 +172,8 @@ Owner: System
 | rfc-grand-unification-protocol-20260216.md | Grand Unification Protocol | P2 |
 | rfc-genesis-epoch-3-symbiosis-20260216.md | Epoch 3 Symbiosis | P2 |
 | rfc-phase-3-symbiosis-20260216.md | Phase 3 Symbiosis | P2 |
-| rfc--013--physical-architecture-governance.md | Physical Architecture Governance | P2 |
-| rfc--013--implementation-plan.md | RFC-013 Implementation Plan | P2 |
+| rfc-013-physical-architecture-governance.md | Physical Architecture Governance | P2 |
+| rfc-013-implementation-plan.md | RFC-013 Implementation Plan | P2 |
 
 ### Implementation Drafts
 
@@ -201,10 +201,10 @@ Owner: System
 
 | File | Title | Priority |
 |------|-------|----------|
-| rfc--auto-refactor-matrix--20260218-1931.md | Auto-Refactor Matrix v1 | P3 |
-| rfc--auto-refactor-matrix--20260218-1932.md | Auto-Refactor Matrix v2 | P3 |
-| rfc--auto-refactor-matrix--20260218-1933.md | Auto-Refactor Matrix v3 | P3 |
-| rfc--linear-rag-integration--20260218.md | LinearRAG Integration | P3 |
+| rfc-auto-refactor-matrix-20260218-1931.md | Auto-Refactor Matrix v1 | P3 |
+| rfc-auto-refactor-matrix-20260218-1932.md | Auto-Refactor Matrix v2 | P3 |
+| rfc-auto-refactor-matrix-20260218-1933.md | Auto-Refactor Matrix v3 | P3 |
+| rfc-linear-rag-integration-20260218.md | LinearRAG Integration | P3 |
 
 ---
 
@@ -212,8 +212,8 @@ Owner: System
 
 | File | Title | Category |
 |------|-------|----------|
-| rfc-009-aiworker-review--20260217.md | AIWorker Role Review | Governance |
-| rfc--technical-debt-governance--multi-role-review--20260217.md | Technical Debt Governance Review | Governance |
+| rfc-009-aiworker-review-20260217.md | AIWorker Role Review | Governance |
+| rfc-technical-debt-governance-multi-role-review-20260217.md | Technical Debt Governance Review | Governance |
 | comprehensive-audit-system-review-20260217.md | Comprehensive Audit System Review | Governance |
 | codex-self-review-20260217.md | Architecture Review Self-Check | Governance |
 | codex-self-review-20260217.md | Self-Check Hardening Review | Governance |
@@ -230,8 +230,8 @@ Owner: System
 
 | File | Title |
 |------|-------|
-| rfc--013--review-executive-summary.md | RFC-013 Executive Summary |
-| rfc--013--review-report.md | RFC-013 Review Report |
+| rfc-013-review-executive-summary.md | RFC-013 Executive Summary |
+| rfc-013-review-report.md | RFC-013 Review Report |
 
 ### REQUIRED VALIDATION
 
@@ -246,31 +246,31 @@ Owner: System
 
 | File | Title |
 |------|-------|
-| rfc--governance-sync--20260215.md | Governance Sync |
-| rfc--personnel-gov--20260213.md | Personnel Governance |
-| rfc--governance-freeze--20260213.md | Governance Freeze |
-| rfc--review-process--20260214.md | Review Process |
-| rfc--org-gov--20260214.md | Organization Governance |
-| rfc--report-gov--20260214.md | Report Governance |
-| rfc--task-dispatch--20260214.md | Task Dispatch |
-| rfc--constraint-engine-v1-20260215.md | Constraint Engine |
-| rfc--unified-constraint-framework--20260215.md | Unified Constraint Framework |
-| rfc--layer-thinking-protocol-20260215.md | Layer Thinking Protocol |
-| rfc--unified-metadata-standard--20260215.md | Unified Metadata Standard |
-| rfc--file-protection-system--20260215.md | File Protection System |
+| rfc-governance-sync-20260215.md | Governance Sync |
+| rfc-personnel-gov-20260213.md | Personnel Governance |
+| rfc-governance-freeze-20260213.md | Governance Freeze |
+| rfc-review-process-20260214.md | Review Process |
+| rfc-org-gov-20260214.md | Organization Governance |
+| rfc-report-gov-20260214.md | Report Governance |
+| rfc-task-dispatch-20260214.md | Task Dispatch |
+| rfc-constraint-engine-v1-20260215.md | Constraint Engine |
+| rfc-unified-constraint-framework-20260215.md | Unified Constraint Framework |
+| rfc-layer-thinking-protocol-20260215.md | Layer Thinking Protocol |
+| rfc-unified-metadata-standard-20260215.md | Unified Metadata Standard |
+| rfc-file-protection-system-20260215.md | File Protection System |
 | rfc--layer-promotion--20260215.md | Layer Promotion |
 | rfc--synapse-v2--20260215.md | Synapse v2 |
 | rfc-synapse-v2-20260215.md | Synapse v2 (alt) |
 | rfc-layer-promotion-20260215.md | Layer Promotion (alt) |
-| rfc--committee-structure--20260212.md | Committee Structure |
-| rfc--3ra-arch--20260213.md | 3RA Architecture |
-| rfc--3ra-v1-pre--20260213.md | 3RA v1 Pre |
-| rfc--formalize-agent-gov--20260211.md | Formalize Agent Governance |
-| rfc--role-runtime-infra--20260212.md | Role Runtime Infrastructure |
-| rfc--structure-refactoring--20260211.md | Structure Refactoring |
-| rfc--archive-v2-genesis--20260211.md | Archive v2 Genesis |
-| rfc--task-priority--20260212.md | Task Priority |
-| rfc-vision--enhancement-20260211-deprecated.md | Vision Enhancement (deprecated) |
+| rfc-committee-structure-20260212.md | Committee Structure |
+| rfc-3ra-arch-20260213.md | 3RA Architecture |
+| rfc-3ra-v1-pre-20260213.md | 3RA v1 Pre |
+| rfc-formalize-agent-gov-20260211.md | Formalize Agent Governance |
+| rfc-role-runtime-infra-20260212.md | Role Runtime Infrastructure |
+| rfc-structure-refactoring-20260211.md | Structure Refactoring |
+| rfc-archive-v2-genesis-20260211.md | Archive v2 Genesis |
+| rfc-task-priority-20260212.md | Task Priority |
+| rfc-vision-enhancement-20260211-deprecated.md | Vision Enhancement (deprecated) |
 
 ---
 
@@ -306,9 +306,9 @@ Research RFCs:
 
 ## Related Files
 
-- **EPOCH_BETA_RFC_CLASSIFICATION_GUIDE.md** - Classification framework
+- **epoch-beta-rfc-classification-guide.md** - Classification framework
 - **RFC_INVENTORY_EPOCH_BETA.csv** - Full inventory (115+ RFCs)
-- **EPOCH_BETA_P1_TODO_AUDIT_REPORT.md** - P1 TODO audit results
+- **epoch-beta-p1-todo-audit-report.md** - P1 TODO audit results
 
 ---
 

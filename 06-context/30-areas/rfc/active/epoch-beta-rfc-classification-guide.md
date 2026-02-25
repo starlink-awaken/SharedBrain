@@ -73,7 +73,7 @@ Owner: TBD
 
 ### APPROVED (Ready to DO)
 1. **RFC_Pack_Phase2_Results/review-request.md** - Phase 3 实施计划
-2. **rfc--role-governance-system--20260217.md** - Role Governance System
+2. **rfc-role-governance-system-20260217.md** - Role Governance System
 
 ### HIGH-PRIORITY REVIEW (Recommend DO)
 1. **rfc-comprehensive-audit-system-20260217.md** - Comprehensive Audit System
@@ -83,14 +83,14 @@ Owner: TBD
 5. **rfc-residual-hygiene-and-legacy-links-remediation-20260217.md** - Residual Hygiene & Legacy Links
 
 ### ACTIVE (Continue)
-- **reviews/rfc-009-aiworker-review--20260217.md** - AIWorker Role Review
-- **reviews/rfc--technical-debt-governance--multi-role-review--20260217.md** - Technical Debt Governance
+- **reviews/rfc-009-aiworker-review-20260217.md** - AIWorker Role Review
+- **reviews/rfc-technical-debt-governance-multi-role-review-20260217.md** - Technical Debt Governance
 - **reviews/comprehensive-audit-system-review-20260217.md** - Comprehensive Audit System Review
 - **reviews/self-check-hardening/** (6 files) - Self-Check Hardening Reviews
 
 ### DRAFT (Recommend DEFER)
 1. **proposals/rfc--auto-refactor-matrix--*.md** (3 versions) - Auto-Refactor Matrix
-2. **proposals/rfc--linear-rag-integration--20260218.md** - LinearRAG Integration
+2. **proposals/rfc-linear-rag-integration-20260218.md** - LinearRAG Integration
 3. **rfc-agent-protocol-v1-20260216.md** - Agent Communication Protocol
 4. **rfc-agentic-workflow-enhancement-v1-20260216.md** - Agentic Workflow Enhancement
 5. **rfc-capability-system-v1-20260216.md** - Agent Dynamic Capability System
@@ -155,6 +155,6 @@ See **RFC_INVENTORY_EPOCH_BETA.csv** for complete list with:
 For classification decisions, refer to:
 - **SOUL.md** - System values & principles
 - **AGENTS.md** - System architecture & roles
-- **GLOBAL_TODO.md** - Current priorities
+- **global-todo.md** - Current priorities
 - **Epoch Beta Whitepaper** - Mission & objectives
 

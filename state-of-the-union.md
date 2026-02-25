@@ -48,7 +48,7 @@ The following components are fully implemented, tested, and wired into the main 
 - **DO** use the `EventBus` for complex, multi-step operations requiring auditability.
 
 ## 5. Immediate Next Steps (Post-MVP)
-If you are looking for work, consult `06-context/20-projects/todos/GLOBAL_TODO.md`. The current highest priorities are:
+If you are looking for work, consult `06-context/20-projects/todos/global-todo.md`. The current highest priorities are:
 1. **Frontend UI**: Build a React/Three.js frontend to consume the `/telemetry` API and render the Gravitational Coherence Graph.
 2. **V4 Deprecation**: Safely phase out the legacy `NeuralPulsarDaemon` and static prompt builders.
 3. **LLM Pipeline Integration**: Replace the mock in `ResidualExtractor` with actual LiteLLM/OpenAI API calls.

@@ -25,12 +25,12 @@ Triaging(RFCs) ⊢ {
 
 | RFC | 优先级 | 目标 |
 | :--- | :--- | :--- |
-| `rfc--system-health-recovery--20260217.md` | P0 | 恢复系统健康评分至 > 0.8 |
-| `rfc--technical-debt-governance--20260217.md` | P1 | 清理 394+ TODO，建立债务治理机制 |
-| `rfc--architecture-review-remediation-package--20260217.md` | P1 | 修复 20260218 审计报告中的违规项 |
-| `rfc--role-governance-system--20260217.md` | P1 | 完善 Worker 运行时 (RRI) |
-| `rfc--task-governance-system--20260217.md` | P1 | 建立任务生命周期管理系统 |
-| `rfc--rfc-governance-enhancement--20260217.md` | P1 | 治理 RFC 膨胀，建立 TTL 机制 |
+| `rfc-system-health-recovery-20260217.md` | P0 | 恢复系统健康评分至 > 0.8 |
+| `rfc-technical-debt-governance-20260217.md` | P1 | 清理 394+ TODO，建立债务治理机制 |
+| `rfc-architecture-review-remediation-package-20260217.md` | P1 | 修复 20260218 审计报告中的违规项 |
+| `rfc-role-governance-system-20260217.md` | P1 | 完善 Worker 运行时 (RRI) |
+| `rfc-task-governance-system-20260217.md` | P1 | 建立任务生命周期管理系统 |
+| `rfc-rfc-governance-enhancement-20260217.md` | P1 | 治理 RFC 膨胀，建立 TTL 机制 |
 | `rfc-self-check-hardening-package-20260217.md` | P1 | 增强系统自愈能力 |
 
 ## 2. DEFER (延后处理)
@@ -50,6 +50,6 @@ Triaging(RFCs) ⊢ {
 | `rfc-unfinished-proposals-status-reconciliation--20260217.md` | 已在本次分类中完成 |
 
 ## 4. NEXT STEPS
-1. 更新 `GLOBAL_TODO.md`。
+1. 更新 `global-todo.md`。
 2. 启动 `rfc--system-health-recovery` 中的状态同步任务。
 3. 执行 `rfc--technical-debt-governance` 中的 TODO 清理。

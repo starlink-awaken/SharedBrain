@@ -29,7 +29,7 @@ Type: Proposal
 *   **推荐**: 优先采用 **方案 B**，因为它更符合 Agentic 系统的设计理念，且能更好地处理复杂的逻辑合并。
 
 ### 2.2 后端架构解耦 (Backend Architecture Decoupling)
-*   **重构 FastAPI 路由**: 立即执行 `GLOBAL_TODO.md` 中的重构任务，使用 `APIRouter` 将 `main.py` 拆分为 `routers/chat.py`, `routers/knowledge.py`, `routers/ops.py`。
+*   **重构 FastAPI 路由**: 立即执行 `global-todo.md` 中的重构任务，使用 `APIRouter` 将 `main.py` 拆分为 `routers/chat.py`, `routers/knowledge.py`, `routers/ops.py`。
 *   **引入 BFF 层 (长远规划)**: 为 `ui-user` 引入独立的 BFF 层（如使用 Next.js 的 API Routes 或独立的 Node.js 服务），将终端用户的请求与底层核心系统 API 隔离，提升安全性和稳定性。
 
 ### 2.3 完善状态与会话管理 (State & Session Management)

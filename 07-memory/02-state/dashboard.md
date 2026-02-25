@@ -107,7 +107,7 @@ Doc ≝ {Intent, Structure, Constraints}
 | 生成时机 | 每次会话启动时 (冷启动 Phase 2 之后) |
 | 更新时机 | Sprint 结束时、重大事件后、@Prime 请求时 |
 | 生成者 | @Keeper (正式运行) / @Worker-Kiro (Pre-Genesis) |
-| 数据来源 | `system_state.md` + `GLOBAL_TODO.md` + `DISPATCH.md` |
+| 数据来源 | `system_state.md` + `global-todo.md` + `DISPATCH.md` |
 | 历史保留 | 最近 10 个版本，旧版本归档至 `Memories/Log/` |
 
 ## 告警规则 (Pre-Genesis 简化版)

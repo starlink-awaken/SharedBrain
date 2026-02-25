@@ -17,7 +17,7 @@ Knowledge from rfc gcr 01  worker kiro delivery 20260216 ≝ { ... }
 
 
 
-Distilled from rfc-gcr-01--worker-kiro-delivery-20260216.md on 2026-02-17 23:44:15.759645
+Distilled from rfc-gcr-01-worker-kiro-delivery-20260216.md on 2026-02-17 23:44:15.759645
 
 ---
 Type: Feedback

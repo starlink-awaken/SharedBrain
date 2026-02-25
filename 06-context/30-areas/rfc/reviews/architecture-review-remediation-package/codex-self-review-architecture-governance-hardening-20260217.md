@@ -32,6 +32,6 @@ Document(codex-self-review--architecture-governance-hardening--20260217) ⊢ Int
 
 ## 证据
 
-1. `06-context/30-areas/rfc/active/rfc--architecture-governance-hardening-program--20260217.md` §3
-2. `06-context/30-areas/rfc/active/rfc--architecture-governance-hardening-program--20260217.md` §4
-3. `06-context/30-areas/rfc/active/rfc--architecture-governance-hardening-program--20260217.md` §5
+1. `06-context/30-areas/rfc/active/rfc-architecture-governance-hardening-program-20260217.md` §3
+2. `06-context/30-areas/rfc/active/rfc-architecture-governance-hardening-program-20260217.md` §4
+3. `06-context/30-areas/rfc/active/rfc-architecture-governance-hardening-program-20260217.md` §5

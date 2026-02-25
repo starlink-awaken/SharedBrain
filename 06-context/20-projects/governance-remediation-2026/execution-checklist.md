@@ -24,7 +24,7 @@ Execution checklist ≝ { ... }
 ### Day 1 上午: RFC 批准与准备
 
 - [ ] **@Prime 审议 LayerMap RFC**
-  - 文件: `06-context/30-areas/rfc/active/rfc--layermap-alignment-remediation--20260216.md`
+  - 文件: `06-context/30-areas/rfc/active/rfc-layermap-alignment-remediation-20260216.md`
   - 决策点 1: 批准 `.layermap.yaml` 为 Layer 字段唯一权威来源
   - 决策点 2: 批准 `SemanticLayer` 双字段机制
   - 决策点 3: 批准分批修复策略

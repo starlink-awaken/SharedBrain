@@ -60,7 +60,7 @@ Constraint: RECOMMENDED
 **定性评估**：此次重构堪称 SharedBrain 架构上的一次外科手术。系统“大脑”重新变得清晰、精简。这不仅是性能的优化，更是 SharedBrain 对外部工具链的一次主权宣誓。
 
 ## 5. 改进建议与下一步行动 (Next Steps)
-这些建议已追加至 `06-context/20-projects/todos/GLOBAL_TODO.md` 的 P2 队列中：
+这些建议已追加至 `06-context/20-projects/todos/global-todo.md` 的 P2 队列中：
 
 1. **Python 运行时隔离 (Python Envs Migration)**
    - Node.js 取得了成功，但 Python 的 `.venv` 和 `__pycache__` 仍有残留风险。应复用 RFC-023，将它们同样迁移至 `.runtime/python/`。

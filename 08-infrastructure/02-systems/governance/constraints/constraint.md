@@ -240,7 +240,7 @@ rules:
 
 | 文档          | 位置                                                                      | 关系       |
 | :------------ | :------------------------------------------------------------------------ | :--------- |
-| RFC: UCF      | `06-context/30-areas/rfc/active/rfc--unified-constraint-framework--20260215.md` | 完整提案   |
+| RFC: UCF      | `06-context/30-areas/rfc/active/rfc-unified-constraint-framework-20260215.md` | 完整提案   |
 | primitives.md | `01-philosophy/02-dimensions/primitives.md`                               | 形式化符号 |
 | META_RULES    | `02-heaven/03-constraint/meta-rules.md`                                   | L0 元规则  |
 

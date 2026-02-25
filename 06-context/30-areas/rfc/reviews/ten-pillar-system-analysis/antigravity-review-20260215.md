@@ -10,7 +10,7 @@ Layer: L3
 Constraint: REQUIRED
 Date: '2026-02-15'
 Reviewer: '@Worker-Antigravity'
-Target: rfc--ten-pillar-system-analysis--20260215.md
+Target: rfc-ten-pillar-system-analysis-20260215.md
 Verdict: APPROVED
 ---
 

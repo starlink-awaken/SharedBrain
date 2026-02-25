@@ -1,8 +1,8 @@
 {
   "track_id": "sgms_20260225",
   "type": "feature",
-  "status": "new",
+  "status": "completed",
   "created_at": "2026-02-25T20:10:00Z",
-  "updated_at": "2026-02-25T20:10:00Z",
+  "updated_at": "2026-02-25T21:30:00Z",
   "description": "智能化、规范化的全链路治理与运维体系 (SGMS)，整合事前约束、事中拦截、事后审计、异常修复与复盘迭代机制。"
 }

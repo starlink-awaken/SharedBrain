@@ -15,7 +15,7 @@ Layer: L3
 1. **兼容层退场**: `tests/conftest.py` 中的兼容层仅作为临时桥梁。必须在 24 小时内完成全局 `ast-grep` 替换，将 `import governance_check` 等旧式引用直接修改为文件内实际可解析的 kebab-case 引用。
 2. **零幻觉原则**: 禁止在 `08-infrastructure` 核心组件中使用任何 Stub 或 Mock。所有 `verify()` 逻辑必须基于实时的 `omniscient_chain.db`。
 3. **不变性审计**: L0 核心文件 (如 `SOUL.md`) 的任何变动必须附带 `InSituGovernor` 的特权授权流水号。
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md  
+> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md  
 > EGMP Binding: Evidence -> Governance -> Mitigation -> Proof
 > DTPM Binding: 审查发现 -> 协议约束 -> 可执行整改项
 

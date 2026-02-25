@@ -139,22 +139,34 @@ class L0Auditor(threading.Thread):
             return {"status": "ERROR"}
 
     def validate_event(self, event) -> bool:
-        """Performs full spectrum V5 validation on an event."""
+        """Performs full spectrum V5 validation on an event (v2 Adaptation)."""
         if not self.poa or not self.km:
-            return True # Cannot validate without components
+            return True
 
         trace_id = event.get("trace_id", "unknown")
         sender = event.get("sender", "unknown")
         signature = event.get("signature", "")
         payload = event.get("payload", {})
         query = payload.get("query", "")
+        proof = event.get("proof") # New in v2
 
-        # 1. ZK-PoA Context Alignment (Physical)
-        if not self.poa.verify_proof(self.poa.generate_proof()):
-            self.log_violation(trace_id, sender, "PHYSICAL_TAMPER", "FREEZE", "Local ZK-PoA verification failed")
-            return False
+        # 1. ZK-PoA Proof Verification (Non-interactive)
+        if proof:
+            # v2 Verification: Verify the attached proof
+            if not self.poa.verify_proof(proof):
+                self.log_violation(trace_id, sender, "INVALID_PROOF", "FREEZE", "ZK-PoA v2 proof verification failed")
+                return False
+        else:
+            # Fallback to v1: Local regeneration check
+            try:
+                local_proof = self.poa.generate_proof()
+                if not self.poa.verify_proof(local_proof):
+                    self.log_violation(trace_id, sender, "PHYSICAL_TAMPER", "FREEZE", "Local environment alignment failed")
+                    return False
+            except Exception as e:
+                print(f"[L0 Auditor] Proof check error: {e}")
 
-        # 2. Sovereign Signature Check (Authorization)
+        # 2. Sovereign Signature Check
         if not signature:
             self.log_violation(trace_id, sender, "MISSING_SIGNATURE", "FREEZE", "No sovereign signature found")
             return False

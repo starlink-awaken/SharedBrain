@@ -35,7 +35,7 @@ Type: CapabilityMap
 ## 🧠 L-1: Philosophy Layer (12-Dimension Cognition)
 | ID | Status | Capability Name | CCI | Axiom Trace | Impl Trace |
 | :--- | :---: | :--- | :---: | :--- | :--- |
-| `CAP-L-1-twelve_dim_cognition-000` | [x] | **12-Dimension Cognition** | 1.0 | 01-philosophy/02-dimensions/_index.md | 10-support/01-scripts/_brain/cedar.py |
+| `CAP-L-1-twelve_dim_cognition-000` | [x] | **12-Dimension Cognition** | 1.0 | 01-philosophy/02-dimensions/-index.md | 10-support/01-scripts/_brain/cedar.py |
 
 ---
 

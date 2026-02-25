@@ -57,7 +57,7 @@ Cognition 是 L-2 三大支柱之一，源自 L-2.COGNITION 基元。
 | `mnemosyne.md`  | 记忆论 — 记忆作为认知的载体     | ACTIVE |
 | `semiosis.md`   | 语言论 — 意义的表达与理解       | ACTIVE |
 | `chronotope.md` | 时空论 — 时间作为经验的框架     | ACTIVE |
-| `_index.md`     | 本目录索引                      | ACTIVE |
+| `-index.md`     | 本目录索引                      | ACTIVE |
 
 ### 1.2 文件关系图
 
@@ -91,7 +91,7 @@ L0/Philosophy/Cognition/
 │   ├── 回答: "时间如何影响认知？"
 │   └── 关联: META_RULES.md (Rule-T)
 │
-└── _index.md (本索引)
+└── -index.md (本索引)
     │
     ├── 列出所有文件
     └── 描述相互关系
