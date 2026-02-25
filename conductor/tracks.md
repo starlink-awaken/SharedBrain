@@ -22,3 +22,8 @@
 
 - [x] **Track: 智能化、规范化的全链路治理与运维体系 (SGMS)**
 *Link: [./tracks/sgms_20260225/](./tracks/sgms_20260225/)*
+
+---
+
+- [ ] **Track: Strategic Evolution Proposals & Multi-Role Alignment**
+*Link: [./tracks/strategic_alignment_20260226/](./tracks/strategic_alignment_20260226/)*
