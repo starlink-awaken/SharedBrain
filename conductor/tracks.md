@@ -24,5 +24,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: RFC-012: Evo-Loop (自主规则演化与防御补丁)**
+- [x] **Track: RFC-012: Evo-Loop (自主规则演化与防御补丁)**
   *Link: [./tracks/evo_loop_20260225/](./tracks/evo_loop_20260225/)*

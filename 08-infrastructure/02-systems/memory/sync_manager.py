@@ -8,6 +8,7 @@
 # ---
 
 import hashlib
+import sqlite3
 import time
 from pathlib import Path
 from typing import Any
@@ -34,9 +35,24 @@ class SyncManager:
 
     def calculate_tail_hash(self) -> str:
         """Generates a hash of the last 10 events for handshake validation."""
-        # Mocking SQL tail hash for simulation
-        sample_data = f"EVENT_LOG_TAIL_{time.time() // 3600}"
-        return hashlib.sha256(sample_data.encode()).hexdigest()
+        try:
+            conn = sqlite3.connect(str(self.db_path))
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, timestamp, type, payload, status FROM events ORDER BY timestamp DESC LIMIT 10"
+            )
+            rows = cursor.fetchall()
+            conn.close()
+
+            hasher = hashlib.sha256()
+            for row in rows:
+                row_data = "|".join(str(col) for col in row)
+                hasher.update(row_data.encode())
+
+            return hasher.hexdigest()
+        except Exception as e:
+            print(f"⚠️ [Sync] Error calculating tail hash: {e}")
+            return hashlib.sha256(b"empty_event_log").hexdigest()
 
     def initiate_handshake(self, peer_id: str) -> dict[str, Any]:
         """Node A sends local tail hash to Node B."""
@@ -58,7 +74,7 @@ class SyncManager:
 
         print("⚠️ [Sync] Log mismatch detected. Starting reconciliation...")
 
-        # 🛡️ Security Audit: Verify L0 Seal (Simulated)
+        # 🛡️ Security Audit: Verify L0 Seal
         if not self._verify_l0_seal(remote_data):
             print("❌ [Sync] SECURITY VETO: Invalid L0 Seal on remote block.")
             return False
@@ -82,14 +98,94 @@ class SyncManager:
             print("❌ [Sync] PERMISSION DENIED by Governor.")
             return False
 
-        # Mocking physical database merge
-        print("✅ [Sync] Remote diff successfully merged into event_log.db.")
-        return True
+        # Perform actual database merge
+        return self._merge_remote_events(remote_data)
 
     def _verify_l0_seal(self, block: dict[str, Any]) -> bool:
-        """Cryptographic verification of the Heaven-tier seal."""
-        # Simulated verification logic
-        return True  # Placeholder for actual ECDSA check
+        """Cryptographic verification of the Heaven-tier seal using ZK-PoA and SovereignKeyManager."""
+        try:
+            import sys
+            sys.path.append(str(self.root_dir / "08-infrastructure/02-systems/sovereign"))
+            from zk_poa import ZKPoA
+            from key_manager import SovereignKeyManager
+
+            poa = ZKPoA(root_dir=self.root_dir)
+            km = SovereignKeyManager(root_dir=self.root_dir)
+
+            # Extract seal data from block
+            seal = block.get("l0_seal", {})
+            proof = seal.get("proof", "")
+            signature = seal.get("signature", "")
+            twin_id = seal.get("twin_id", "")
+            action_data = seal.get("action_data", "")
+
+            if not all([proof, signature, twin_id]):
+                print("❌ [Sync] L0 Seal missing required fields.")
+                return False
+
+            # 1. Verify ZK-PoA proof (context alignment)
+            if not poa.verify_proof(proof):
+                print("❌ [Sync] L0 Seal ZK-PoA verification failed.")
+                return False
+
+            # 2. Verify sovereign signature (authorization)
+            if not km.verify_action(twin_id, action_data, signature):
+                print("❌ [Sync] L0 Seal signature verification failed.")
+                return False
+
+            return True
+        except Exception as e:
+            print(f"❌ [Sync] L0 Seal verification error: {e}")
+            return False
+
+    def _merge_remote_events(self, remote_data: dict[str, Any]) -> bool:
+        """Merge remote events into local event_log.db."""
+        try:
+            events = remote_data.get("events", [])
+            if not events:
+                print("ℹ️ [Sync] No remote events to merge.")
+                return True
+
+            conn = sqlite3.connect(str(self.db_path))
+            cursor = conn.cursor()
+
+            merged_count = 0
+            for event in events:
+                event_id = event.get("id")
+                if not event_id:
+                    continue
+
+                # Check if event already exists
+                cursor.execute("SELECT 1 FROM events WHERE id = ?", (event_id,))
+                if cursor.fetchone():
+                    continue
+
+                # Insert new event
+                cursor.execute(
+                    """
+                    INSERT INTO events (id, timestamp, type, payload, status, git_status, vector_status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        event_id,
+                        event.get("timestamp", time.time()),
+                        event.get("type", "sync"),
+                        event.get("payload", ""),
+                        event.get("status", "pending"),
+                        event.get("git_status", "pending"),
+                        event.get("vector_status", "pending"),
+                    ),
+                )
+                merged_count += 1
+
+            conn.commit()
+            conn.close()
+
+            print(f"✅ [Sync] Merged {merged_count} remote events into event_log.db.")
+            return True
+        except Exception as e:
+            print(f"❌ [Sync] Error merging remote events: {e}")
+            return False
 
 
 if __name__ == "__main__":
