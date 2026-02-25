@@ -29,7 +29,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 实现 RFC-014：Pro-GENE 逻辑脚手架重构，引入意图穿透、突触可塑性与主权硬化。**
+- [x] **Track: 实现 RFC-014：Pro-GENE 逻辑脚手架重构，引入意图穿透、突触可塑性与主权硬化。**
 *Link: [./tracks/pro_gene_scaffolding_20260225/](./tracks/pro_gene_scaffolding_20260225/)*
 
 ---
