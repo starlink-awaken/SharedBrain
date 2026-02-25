@@ -54,12 +54,15 @@ System-wide critical task tracking.
 - [x] **Track 7 (Sovereignty)**: Develop **ZK-PoA (Zero-Knowledge Proof of Alignment)** for trustless cross-hive handshake. (Realized by @Worker-GeminiCLI via hardware fingerprint & hmac)
 - [x] **Track 8 (Dynamics)**: Realize **CRG Resonance Budget** (Token Bucket) and **Staking/Slashing** EU economy. (Realized by @Worker-GeminiCLI via NectarLedger & HiveMemory)
 - [x] **Track 9 (Aesthetics)**: Implement **Prompt Residual Extraction** (LoRA style) and **Gravitational Coherence Visuals**. (Realized by @Worker-GeminiCLI via EmotionalMetabolism & DNA Incubation)
+- [x] **Track 10 (Economy)**: Realize **Nectar Reward Loop** (RFC-010). Implement utility scoring engine and automated minting rewards. (Completed 2026-02-25)
+- [x] **Track 13 (Evolution)**: Implement **Evo-Loop (RSI)** (RFC-012). System diagnoses security patterns and autonomously generates GENE patches. (Completed 2026-02-25)
+- [ ] **Track 14 (Sync)**: **Sovereignty Synchronization (RFC-013)**. Investigate CRDT-based state reconciliation for multi-terminal hive sync.
 
 ## 🏗️ Epoch Beta Phase 3: Hardening & Life-Cycle
 - [x] **Security Hardening V5.1**: Fix 5 critical vulnerabilities (ZK-PoA, Event Bus Auth, L0 Auditor, HiveMemory Concurrency, Docker Security). (Completed 2026-02-25 by @Marker)
-- [ ] **Unified Persistence**: Implement `HiveMemory` interface to bridge SQLite, Git, and Vector backends. (RFC-010)
+- [x] **Unified Persistence**: Implement `HiveMemory` interface to bridge SQLite, Git, and Vector backends. (RFC-010 Core Implemented)
 - [ ] **Production ZK-PoA**: Replace Mock with actual cryptographic library implementation.
-- [ ] **Visual Coherence UI**: Build React/Three.js frontend for the Gravitational Coherence Graph.
+- [ ] **Visual Coherence UI (Phase 2)**: Deepen React/Three.js frontend for the Gravitational Coherence Graph. Integrate EU flow and DNA residuals.
 - [x] **L0 Audit Circuit**: Deploy independent auditor process monitoring the Event Bus. (RFC-009 - Implemented 2026-02-25)
 
 - [ ] **EvoMap (GEP) Integration (Low Priority)**: Build `EvoMapConnector` for capability sharing/assimilation when external ecosystem matures.

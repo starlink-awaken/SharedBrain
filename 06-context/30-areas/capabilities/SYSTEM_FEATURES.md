@@ -1,7 +1,7 @@
 ---
 Type: Knowledge
 Status: ACTIVE
-Version: 1.5
+Version: 1.6
 Owner: '@Prime'
 Created: 2026-02-21
 Updated: 2026-02-25
@@ -11,7 +11,7 @@ Layer: L3
 # 🧠 SharedBrain System Features & Usage Guide (功能清单)
 
 **SSOT**: This file is the Single Source of Truth for all operational features, CLI commands, and subsystems. 
-**Strategic Context**: Epoch Beta Phase 3.1 - The Hive Sovereignty.
+**Strategic Context**: Epoch Beta Phase 3.1 - The Hive Sovereignty & RSI.
 
 ---
 
@@ -20,10 +20,11 @@ Layer: L3
 1. [🛠️ 核心交互工具 (Core CLI: `./brain`)](#1-核心交互工具-core-cli-brain)
 2. [🧩 核心子系统 (Core Subsystems)](#2-核心子系统-core-subsystems)
 3. [🛡️ 安全与免疫机制 (Security & Immune)](#3-安全与免疫机制-security--immune)
-4. [🐝 算力经济与代谢 (Economy & Metabolism)](#4-算力经济与代谢-economy--metabolism)
-5. [🤖 Agent 角色与工作流 (Agent Roles & Workflows)](#5-agent-角色与工作流-agent-roles--workflows)
-6. [📚 知识与记忆管理 (Knowledge & Memory)](#6-知识与记忆管理-knowledge--memory)
-7. [🚀 LLM 路由与提供商 (LLM Router)](#7-llm-路由与提供商-llm-router)
+4. [🧬 自愈与演化 (Self-Healing & Evolution)](#4-自愈与演化-self-healing--evolution)
+5. [🐝 算力经济与代谢 (Economy & Metabolism)](#5-算力经济与代谢-economy--metabolism)
+6. [🤖 Agent 角色与工作流 (Agent Roles & Workflows)](#6-agent-角色与工作流-agent-roles--workflows)
+7. [📚 知识与记忆管理 (Knowledge & Memory)](#7-知识与记忆管理-knowledge--memory)
+8. [🚀 LLM 路由与提供商 (LLM Router)](#8-llm-路由与提供商-llm-router)
 
 ---
 
@@ -69,7 +70,7 @@ Layer: L3
     *   **L0 Independent Auditor**: 独立运行的物理执法者，实时监控违规。
     *   **HiveMemory**: 统一持久化，支持并发控制与事务一致性。
 *   **Cognitive OS (认知核心)**:
-    *   **Semantic Engine**: 基于 Ollama/BGE-M3 的本地嵌入，确保语义主权。
+    *   **Cortex & GENE**: 动态提示词组装引擎，支持 70/30 混合组装模型。
     *   **Metabolic Engine**: 提取 Emotional Residuals，实现性格传承。
 *   **Execution OS (执行沙箱)**:
     *   **Drone Sandbox (Tier B)**: 基于 Docker 的物理隔离，实现任务级轮回。
@@ -85,7 +86,17 @@ Layer: L3
 
 ---
 
-## 4. 🐝 算力经济与代谢 (Economy & Metabolism)
+## 4. 🧬 自愈与演化 (Self-Healing & Evolution)
+
+- **Evo-Loop (RSI 闭环)**: 递归自我改进引擎。
+    - **Violation Analysis**: 自动聚类分析 `l0_audit.db` 中的威胁模式。
+    - **Auto-Rule Minting**: 自主生成防御 GENE 片段并注入基因库。
+- **Dynamic Interceptor**: 基于“最高愿景”自动裁定规则是否生效。
+- **Rule Reversibility**: 所有自生规则均可原子级回滚。
+
+---
+
+## 5. 🐝 算力经济与代谢 (Economy & Metabolism)
 
 - **EU (Energy Unit)**: 系统的统一价值单位。
 - **Staking & Slashing**: 任务前质押 1.0~2.0 EU，失败或违规将扣除。
@@ -94,11 +105,20 @@ Layer: L3
 
 ---
 
-## 5. 🤖 Agent 角色与工作流 (Agent Roles & Workflows)
+## 5. 🐝 算力经济与代谢 (Economy & Metabolism)
+
+- **EU (Energy Unit)**: 系统的统一价值单位。
+- **Staking & Slashing**: 任务前质押 1.0~2.0 EU，失败或违规将扣除。
+- **Task-to-Nectar**: 任务完成后根据 Utility 评分自动 mint 奖励。
+- **Welfare Baseline**: 自动补足（10 EU）与每日津贴，确保系统新陈代谢。
+
+---
+
+## 6. 🤖 Agent 角色与工作流 (Agent Roles & Workflows)
 
 系统采用分层权限模型，确保外部 Agent 在安全范围内协作。
 
-### 5.1 角色等级 (Circles)
+### 6.1 角色等级 (Circles)
 - **Circle 0 (@Prime)**: 系统创造者，拥有 God Mode (INT0)。
 - **Circle 1-2 (Board/Executive)**: 治理层，可修改规则与架构。
 - **Circle 3 (@Worker)**: 执行层，负责代码编写与任务闭环。
@@ -106,7 +126,18 @@ Layer: L3
 
 ---
 
-## 6. 🔄 维护与同步协议 (Maintenance & Sync)
+## 7. 📚 知识与记忆管理 (Knowledge & Memory)
+
+SharedBrain 区分“瞬时意识”与“永久记忆”。
+
+- **qmd (Quantum Markdown)**: 结构化节点存储，支持分段检索。
+- **Synapse (突触)**: 负责全域语义索引，支持 BGE-M3/Qwen 本地模型。
+- **MemRL (Memory Reinforcement Learning)**: 通过反馈循环，将高价值路径蒸馏为“基因”。
+- **Event Log**: 基于 SQLite 的不可篡改操作流水线。
+
+---
+
+## 8. 🔄 维护与同步协议 (Maintenance & Sync)
 
 - **governance_sync.py**: 确保 Agent 始终持有最新的标准与规则。
 - **consistency_audit.py**: 定期扫描层级违规、断链与命名冲突。
@@ -115,7 +146,7 @@ Layer: L3
 
 ---
 
-### 7. 🚀 LLM 路由与提供商 (LLM Router)
+### 9. 🚀 LLM 路由与提供商 (LLM Router)
 
 系统内置智能 LLM 路由，支持多模型自动切换。
 

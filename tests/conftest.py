@@ -9,3 +9,8 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT_DIR / "10-support" / "01-scripts"))
+
+# Add system module paths for testing
+sys.path.insert(0, str(ROOT_DIR / "08-infrastructure" / "02-systems" / "memory"))
+sys.path.insert(0, str(ROOT_DIR / "08-infrastructure" / "02-systems" / "hive"))
+sys.path.insert(0, str(ROOT_DIR / "08-infrastructure" / "02-systems" / "cortex"))
