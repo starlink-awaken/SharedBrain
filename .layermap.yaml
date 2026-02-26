@@ -162,6 +162,8 @@ exceptions:
     - ".venv/**"                            # Python 虚拟环境
     - ".pytest_cache/**"                    # Pytest 缓存
     - ".github/**"                          # GitHub 配置 (可选)
+    - ".conductor/**"                       # Conductor 任务管理 (隐藏)
+    - "conductor"                           # Conductor 软链接 (兼容性)
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # §3 推演链完整性 (Derivation Chain Integrity)
