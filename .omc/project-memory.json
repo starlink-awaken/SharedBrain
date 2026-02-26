@@ -226,8 +226,8 @@
     },
     {
       "path": "",
-      "accessCount": 15,
-      "lastAccessed": 1772085538600,
+      "accessCount": 17,
+      "lastAccessed": 1772089052186,
       "type": "directory"
     },
     {
@@ -243,6 +243,18 @@
       "type": "directory"
     },
     {
+      "path": "03-vision/03-capabilities/v5-capability-map.md",
+      "accessCount": 7,
+      "lastAccessed": 1772089034317,
+      "type": "file"
+    },
+    {
+      "path": "04-governance/03-standards/command-standard.md",
+      "accessCount": 6,
+      "lastAccessed": 1772089081142,
+      "type": "directory"
+    },
+    {
       "path": "10-support/01-scripts/consistency_audit.py",
       "accessCount": 5,
       "lastAccessed": 1772082936143,
@@ -255,22 +267,16 @@
       "type": "directory"
     },
     {
-      "path": "04-governance/03-standards/command-standard.md",
-      "accessCount": 5,
-      "lastAccessed": 1772085679080,
-      "type": "directory"
-    },
-    {
       "path": "10-support/03-bridge/brain.ts",
       "accessCount": 4,
       "lastAccessed": 1772083555183,
       "type": "file"
     },
     {
-      "path": "03-vision/03-capabilities/v5-capability-map.md",
+      "path": "04-governance/03-standards/capability-standard.md",
       "accessCount": 4,
-      "lastAccessed": 1772088114039,
-      "type": "file"
+      "lastAccessed": 1772089010952,
+      "type": "directory"
     },
     {
       "path": "04-governance/03-standards/AOS-role-matrix-spec.md",
@@ -309,6 +315,12 @@
       "type": "directory"
     },
     {
+      "path": "06-context/30-areas/capabilities/system-features.md",
+      "accessCount": 3,
+      "lastAccessed": 1772089074412,
+      "type": "file"
+    },
+    {
       "path": "02-heaven/04-dynamics/hybrid-incubation-protocol.md",
       "accessCount": 2,
       "lastAccessed": 1772040930149,
@@ -337,12 +349,6 @@
       "accessCount": 2,
       "lastAccessed": 1772084703756,
       "type": "directory"
-    },
-    {
-      "path": "06-context/30-areas/capabilities/system-features.md",
-      "accessCount": 2,
-      "lastAccessed": 1772086360374,
-      "type": "file"
     },
     {
       "path": "08-infrastructure/02-systems/governance/l0_auditor.py",
@@ -393,9 +399,9 @@
       "type": "directory"
     },
     {
-      "path": "04-governance/03-standards/capability-standard.md",
+      "path": "README.md",
       "accessCount": 1,
-      "lastAccessed": 1772088099322,
+      "lastAccessed": 1772089464127,
       "type": "directory"
     }
   ],
