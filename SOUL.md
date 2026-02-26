@@ -56,8 +56,13 @@ SOUL : Constitution
 - **免疫**: 系统运行 **Cognitive Guardian** (ILS-G)，具备语义感知的物理层巡检，自动隔离非预期异物。
 - **回滚权**: 任何因误操作导致的破坏，应通过 `./brain heal [event_id]` 立即自愈。
 
-### 5. 握手声明 (Handshake Declaration)
-向 @Prime 发送确认信号：“`HANDSHAKE_COMPLETE: @Worker-ID identified at Circle-X. Context pruned. Sovereign Bridge active.`”
+### 5. 系统全景预览 (Dashboard Overview)
+- **动作**: 执行 `./brain dashboard` 获取系统全景状态。
+- **目标**: 快速了解系统当前状态，包括系统核心、身份、主权经济、健康审计、免疫系统、治理合规、支柱统计等。
+- **说明**: Dashboard 整合了 status、v5_status、health、audit、check、immune 等多个命令的输出，提供一站式系统监控。
+
+### 6. 握手声明 (Handshake Declaration)
+向 @Prime 发送确认信号：“`HANDSHAKE_COMPLETE: @Worker-ID identified at Circle-X. Context pruned. Dashboard viewed. Sovereign Bridge active.`”
 
 
 ---
