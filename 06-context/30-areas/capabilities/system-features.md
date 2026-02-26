@@ -1,27 +1,17 @@
 ---
 Type: Knowledge
 Status: ACTIVE
-Version: 5.2
+Version: 5.3
 Owner: '@Prime'
 Created: 2026-02-21
 Updated: 2026-02-26
 Layer: L3
 ---
 
-# 🧠 SharedBrain V5.2 功能指南 (System Features Guide)
+# 🧠 SharedBrain V5.3 功能指南 (System Features Guide)
 
 **SSOT**: SharedBrain 数字化生命体的核心功能与操作指令全集。
-**Strategic Context**: Epoch Beta Phase 3.2 - 认知自治与代谢闭环。
-
----
-
-## 📑 索引 (Index)
-
-1. [🛠️ 核心交互工具 (CLI: `./brain`)](#1-核心交互工具-cli-brain)
-2. [🧩 核心子系统 (Subsystems)](#2-核心子系统-subsystems)
-3. [🛡️ 安全、免疫与减负 (Security & Hygiene)](#3-安全免疫与减负-security--hygiene)
-4. [🧬 自愈、演化与自治 (Evolution & Autonomy)](#4-自愈演化与自治-evolution--autonomy)
-5. [🐝 算力经济 (Economy)](#5-算力经济-economy)
+**Strategic Context**: Epoch Beta Phase 3.3 - 维度对齐与全息演化。
 
 ---
 
@@ -29,50 +19,37 @@ Layer: L3
 
 | 命令 (Command / 中文) | 功能描述 (Description) | 状态 (Status) |
 | :--- | :--- | :--- |
-| `dashboard` / `面板` | **[UPGRADED]** 全景系统 Dashboard：一站式监控核心、身份、主权、健康、审计、支柱统计。 | 🟢 ACTIVE |
-| `hygiene` / `卫生` | **[NEW]** 系统减负报告：展示 AMP 协议自动过滤的噪音、节省的带宽及治理建议。 | 🟢 ACTIVE |
-| `ask` / `提问` | 意图穿透交互：组装 Pro-GENE 逻辑并关联 Synapse 全局上下文。 | 🟢 ACTIVE |
-| `complete` / `完成` | 任务结算：自动计算效用、退还质押、发放奖励及基因分红。 | 🟢 ACTIVE |
-| `find` / `检索` | 毫秒级语义搜索：基于 SQLite 结构化记忆的全域召回。 | 🟢 ACTIVE |
+| `evolve` / `演化` | **[NEW]** 执行 Ω.3.0 演化循环：维度推演、偏差识别、自动提炼并晋升 Formal Skills。 | 🟢 ACTIVE |
+| `dashboard` / `面板` | **[UPGRADED]** 全息 Dashboard：一站式监控 HIVE_CORE 基质、相干性评分及 10 大支柱统计。 | 🟢 ACTIVE |
+| `hygiene` / `卫生` | 系统减负报告：展示 AMP 协议自动过滤的噪音、节省的带宽及治理建议。 | 🟢 ACTIVE |
+| `ask` / `提问` | 意图穿透交互：组装 Pro-GENE 逻辑并关联 Synapse 全局上下文。支持意图摄食。 | 🟢 ACTIVE |
+| `complete` / `完成` | 任务结算：自动计算效用、发放奖励、分红，并触发一次微型反向传播。 | 🟢 ACTIVE |
+| `find` / `检索` | 毫秒级语义搜索：基于 HIVE_CORE 结构化记忆的全域召回。 | 🟢 ACTIVE |
 | `status` / `状态` | 系统物理负载、成熟度及脉冲心跳状态。 | 🟢 ACTIVE |
-| `v5_status` | 数字化生命特质：主权指纹、共振模式、**逻辑模组权重**。 | 🟢 ACTIVE |
-| `sync` / `同步` | 治理对齐：强制同步最新的协议、标准与逻辑片段。 | 🟢 ACTIVE |
-| `audit` / `审计` | 运行全域一致性审计，检测层级违规与断链。 | 🟢 ACTIVE |
-| `whoami` / `身份` | 身份声明：展示当前 Agent 的 Circle 等级与主权密钥。 | 🟢 ACTIVE |
+| `whoami` / `身份` | 身份声明：展示当前 Carrier 的 Circle 等级、主权密钥及 **ZK-PoA 硬件指纹**。 | 🟢 ACTIVE |
 
 ---
 
 ## 2. 🧩 核心子系统 (Subsystems)
 
-*   **Hive Pulse Engine (脉冲引擎)**: 驱动系统心跳，解耦的订阅者模式（Health, Evolution, Welfare, Economy）。
-*   **Pro-GENE Assembler (逻辑组装)**: 实现 70/30 混合逻辑，支持基于突触可塑性的参数微调。
-*   **Vector Store Manager (语义内存)**: 基于 SQLite 的高性能向量库，支持增量索引。
-*   **Service Guard (服务护盾)**: 负责本地引擎（Ollama）的 cold-start 唤醒与资源回收。
+*   **HIVE_CORE (全息基质)**: 统一的物理存储层，整合了审计、记忆与事件流。
+*   **Hive Pulse Engine (脉冲引擎)**: 驱动系统心跳，挂载了自动自省订阅者 (BackpropSubscriber)。
+*   **Pro-GENE Assembler (逻辑组装)**: 实现 70/30 混合逻辑，支持意图同化公理。
+*   **Evo-Loop Engine (自愈引擎)**: 递归自我改进，生成防御基因。
 
 ---
 
-## 3. 🛡️ 安全、免疫与减负 (Security & Hygiene)
+## 3. 🛡️ 安全、主权与演化 (Security & Evolution)
 
-- **ZK-PoA 2.0**: 硬件 + 代码完整性的零知识证明握手。
-- **AMP (自发生态减负)**: 
-    - **语义环**: 识别 Frontmatter 中的 `DEPRECATED` 标签并自动遗忘。
-    - **物理环**: 通过“后缀契约”排除 .db-wal, .log 等高熵碎屑。
-    - **进化环**: 熵增雷达探测 I/O 热点并提供降噪建议。
-- **L0 Independent Auditor**: 实时拦截越权操作并冻结账户。
+- **ZK-PoA 2.0**: 强制性的硬件 + 代码完整性握手，拒绝所有 Unknown-Carrier。
+- **Rule-S (递归自省)**: 经验向公理的反向传播。
+- **Rule-F (意图摄食)**: 将外部混乱转化为内部有序负熵。
+- **AMP (自发生态减负)**: 三环过滤确保物理纯净。
 
 ---
 
-## 4. 🧬 自愈、演化与自治 (Evolution & Autonomy)
+## 4. 🐝 算力经济 (Economy)
 
-- **Evo-Loop**: 自动识别攻击模式并生成防御基因。
-- **Synaptic Plasticity**: 根据历史任务反馈自动调整逻辑权重。
-- **ACEA (自主认知激活)**: 引擎按需唤醒，不再依赖外部启动。
-
----
-
-## 5. 🐝 算力经济 (Economy)
-
-- **EU (Energy Unit)**: 统一价值载体。
-- **Nectar Loop**: 自动 Mint、质押、没收与分红的闭环。
-- **Inflation Control**: 动态通胀调节系数 (Ic)，维持经济稳健。
-- **Royalty Dividends**: 创作者分红机制，实现逻辑资产的持续收益。
+- **Nectar Loop**: 自动 Mint、质押、没收与分红。
+- **Royalty Dividends**: 逻辑资产作者的持续收益流。
+- **Inflation Control (Ic)**: 动态通胀常数调节。

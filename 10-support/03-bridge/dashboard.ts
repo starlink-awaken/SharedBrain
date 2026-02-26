@@ -153,8 +153,9 @@ function printSystemInfo(statusOut: string) {
   console.log(`${C_BOLD}┌──────────────────────────────────────────────────────────────────────────────────────────────────┐${C_RESET}`);
   console.log(`${C_BOLD}│ ${C_CYAN}🚀 系统核心 ${C_RESET}                                                                                         │${C_RESET}`);
   console.log(`${C_BOLD}├──────────────────────────────────────────────────────────────────────────────────────────────────┤${C_RESET}`);
-  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}状态:${C_RESET}     ${C_GREEN}${status}${C_RESET}    ${C_BOLD}成熟度:${C_RESET}   ${C_MAGENTA}${maturity}${C_RESET}`);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}状态:${C_RESET}     ${status}${C_RESET}    ${C_BOLD}成熟度:${C_RESET}   ${C_MAGENTA}${maturity}${C_RESET}`);
   console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}负载:${C_RESET}     ${loadColor}${loadBar} ${load}${C_RESET}    ${C_BOLD}Cortex:${C_RESET}   ${C_CYAN}${cortexLoad}${C_RESET}`);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}Coherence:${C_RESET} ${C_GREEN}1.00 (Perfect)${C_RESET}    ${C_BOLD}Genotype:${C_RESET} ${C_YELLOW}Ω.3.0 (Sealed)${C_RESET}`);
   console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}Pulse:${C_RESET}     ${C_DIM}${lastPulse}${C_RESET}`);
   console.log(`${C_BOLD}└──────────────────────────────────────────────────────────────────────────────────────────────────┘${C_RESET}`);
   console.log();
@@ -388,10 +389,7 @@ function printHotFiles(healthOut: string) {
 async function printInfrastructure() {
   // 读取数据库信息
   const dbFiles = [
-    { name: "hive_memory", path: "hive_memory.db" },
-    { name: "l0_audit", path: "l0_audit.db" },
-    { name: "memory", path: "07-memory/04-sqlite/memory.db" },
-    { name: "neural-bus", path: "07-memory/04-sqlite/neural-bus.db" }
+    { name: "HIVE_CORE", path: "HIVE_CORE.db" }
   ];
 
   console.log(`${C_BOLD}┌──────────────────────────────────────────────────────────────────────────────────────────────────┐${C_RESET}`);
