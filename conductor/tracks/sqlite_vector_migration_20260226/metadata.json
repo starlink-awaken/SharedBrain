@@ -3,6 +3,6 @@
   "type": "feature",
   "status": "new",
   "created_at": "2026-02-26T02:45:00Z",
-  "updated_at": "2026-02-26T02:45:00Z",
-  "description": "RFC-028 Phase A: Migrate vector cache from JSON to SQLite for performance and scalability."
+  "updated_at": "2026-02-26T03:00:00Z",
+  "description": "RFC-028: 语义内存 SQLite 化与性能加固 — 将向量缓存从 JSON 迁移到 SQLite 以实现毫秒级检索。"
 }
