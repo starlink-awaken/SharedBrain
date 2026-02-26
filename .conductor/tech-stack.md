@@ -35,6 +35,7 @@ Layer: L4
 - **Dynamic Safety Interception**: Vision-Lock alignment with the "Highest Intent".
 - **Nectar Reward Engine**: Event-driven minting with dynamic inflation stabilizers.
 - **Royalty Attribution**: Automated creator-dividend distribution via GENE lineage tracking.
+- **AMP Metabolism**: Tri-stage noise filtering (Frontmatter, Suffix-Contract, Entropy-Radar) integrated with the Hive heartbeats.
 
 ## Visualization & UI
 - **Three.js / react-force-graph-3d**: High-performance 3D knowledge graph rendering.
