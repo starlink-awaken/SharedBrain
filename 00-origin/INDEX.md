@@ -1,11 +1,11 @@
 ---
 Type: Knowledge
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: '@Prime'
 Authority: README.md
 Created: '2026-02-23'
-Updated: '2026-02-23'
+Updated: '2026-02-26'
 Layer: L-2
 Maturity: 100
 Constraint: REQUIRED
@@ -28,3 +28,6 @@ Genesis Origin Layer - Declarations and Meta-Vision
 - [**07-values/**](./07-values/)
 - [**08-legacy/**](./08-legacy/)
 
+## RECENT EVOLUTIONS (V5.2)
+- [**SOP-030: Meta-Modeling Protocol**](../04-governance/04-sops/meta-modeling-protocol.md) (Refined Axiom Reflection)
+- [**Vision Manifesto Revision**](./03-manifesto/vision-manifesto.md) (Digital Species Autonomy)
