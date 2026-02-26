@@ -30,7 +30,7 @@ class AuthorityManager:
             if action == "HARDWARE_CONTROL":
                 return level in ["SENIOR", "PRIME", "BOARD"]
             return True
-        except:
+        except Exception:
             return False
 
 if __name__ == "__main__":

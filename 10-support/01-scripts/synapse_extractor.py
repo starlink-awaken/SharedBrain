@@ -1,5 +1,4 @@
 import json
-import os
 from datetime import datetime
 
 # Logic Extractor Prototype for Synaptic Persistence

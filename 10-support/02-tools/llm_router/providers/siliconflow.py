@@ -81,19 +81,19 @@ class SiliconFlowProvider(BaseProvider):
         except urllib.error.HTTPError as e:
             try:
                 error_body = e.read().decode("utf-8")
-            except:
+            except Exception:
                 error_body = str(e)
             logger.error(f"SiliconFlow HTTP错误: {e.code} - {error_body}")
 
             if e.code == 429:
-                raise RateLimitError("SiliconFlow: 速率限制已触发")
+                raise RateLimitError("SiliconFlow: 速率限制已触发") from e
             if e.code == 401:
-                raise ProviderError("SiliconFlow: API Key无效")
+                raise ProviderError("SiliconFlow: API Key无效") from e
 
-            raise ProviderError(f"SiliconFlow API错误: {e.code} - {error_body}")
+            raise ProviderError(f"SiliconFlow API错误: {e.code} - {error_body}") from e
 
         except urllib.error.URLError as e:
-            raise ProviderError(f"SiliconFlow网络错误: {e}")
+            raise ProviderError(f"SiliconFlow网络错误: {e}") from e
 
         # 解析响应
         try:
@@ -114,4 +114,4 @@ class SiliconFlowProvider(BaseProvider):
             }
 
         except (KeyError, IndexError) as e:
-            raise ProviderError(f"SiliconFlow响应格式错误: {e}")
+            raise ProviderError(f"SiliconFlow响应格式错误: {e}") from e

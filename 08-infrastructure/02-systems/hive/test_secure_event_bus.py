@@ -16,42 +16,31 @@ Task: SEC-002 Event Bus 认证机制
 Date: 2026-02-24
 """
 
-import os
 import sys
-import time
 import unittest
-from datetime import datetime, timedelta
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent))
 
+# Import auth module components
+from auth import (
+    Capability,
+    TokenAuthenticator,
+)
 from secure_event_bus import (
     AuditAction,
-    AuditEntry,
     AuditLevel,
     AuditLogger,
     AuthenticationError,
     AuthorizationError,
     Credentials,
-    RateLimitError,
     RateLimiter,
+    RateLimitError,
     SecureEvent,
     SecureEventBus,
-    SignatureError,
-    Subscription,
     TopicPermissions,
-)
-
-# Import auth module components
-from auth import (
-    AuthError,
-    Capability,
-    PermissionDeniedError,
-    TokenAuthenticator,
-    TokenExpiredError,
-    TokenInvalidError,
 )
 
 
@@ -125,13 +114,13 @@ class TestRateLimiter(unittest.TestCase):
 
     def test_allows_within_limit(self):
         """Test requests within limit are allowed"""
-        for i in range(5):
+        for _i in range(5):
             self.assertTrue(self.rate_limiter.allow("agent1"))
 
     def test_denies_over_limit(self):
         """Test requests over limit are denied"""
         # Use up all allowed requests
-        for i in range(10):
+        for _i in range(10):
             self.rate_limiter.allow("agent2")
 
         # Next request should be denied
@@ -140,7 +129,7 @@ class TestRateLimiter(unittest.TestCase):
     def test_burst_limit(self):
         """Test burst limiting"""
         # Rapid requests should hit burst limit
-        for i in range(5):
+        for _i in range(5):
             self.assertTrue(self.rate_limiter.allow("agent3"))
 
         # 6th rapid request should be denied (burst limit)
@@ -149,7 +138,7 @@ class TestRateLimiter(unittest.TestCase):
     def test_per_agent_limiting(self):
         """Test that limits are per-agent"""
         # Agent 1 uses all requests
-        for i in range(10):
+        for _i in range(10):
             self.rate_limiter.allow("agent_a")
 
         # Agent 2 should still have requests
@@ -511,7 +500,6 @@ class TestBackwardCompatibility(unittest.TestCase):
     def test_legacy_publish(self):
         """Test legacy publish API still works"""
         from secure_event_bus import EventBus
-        from event_bus import HiveEvent as OriginalHiveEvent
 
         bus = EventBus(secure=False)
 

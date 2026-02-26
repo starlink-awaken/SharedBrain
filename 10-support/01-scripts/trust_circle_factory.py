@@ -1,13 +1,11 @@
-import json
-import os
 from dataclasses import dataclass, field
-from typing import List, Set
+
 
 @dataclass
 class TrustCircle:
     track_id: str
-    allowed_layers: Set[str] = field(default_factory=set)
-    allowed_paths: List[str] = field(default_factory=list)
+    allowed_layers: set[str] = field(default_factory=set)
+    allowed_paths: list[str] = field(default_factory=list)
     is_active: bool = True
 
     def can_access(self, path: str) -> bool:
@@ -24,7 +22,7 @@ class CircleFactory:
     def __init__(self, storage_path: str = '04-governance/03-standards/active_circles.json'):
         self.storage_path = storage_path
 
-    def create_circle(self, track_id: str, allowed_layers: List[str] = None, allowed_paths: List[str] = None) -> TrustCircle:
+    def create_circle(self, track_id: str, allowed_layers: list[str] = None, allowed_paths: list[str] = None) -> TrustCircle:
         circle = TrustCircle(
             track_id=track_id,
             allowed_layers=set(allowed_layers or []),

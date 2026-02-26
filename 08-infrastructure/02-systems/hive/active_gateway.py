@@ -28,7 +28,7 @@ class ActiveGateway:
                 archive_dir = self.inbound_dir / "archive"
                 archive_dir.mkdir(exist_ok=True)
                 file.rename(archive_dir / file.name)
-            except:
+            except Exception:
                 continue
         return signals
 
@@ -44,4 +44,4 @@ class ActiveGateway:
         target_path.write_text(json.dumps(signal, indent=2))
         print(f"[Gateway] Signal Emitted to Outbound: {target_path.name}")
 
-import time
+import time  # noqa: E402

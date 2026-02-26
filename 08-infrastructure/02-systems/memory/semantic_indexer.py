@@ -51,7 +51,7 @@ class SemanticIndexer:
                     # Extract WikiLinks density
                     links = re.findall(r"\[\[(.*?)\]\]", content)
                     total_links += len(links)
-                except: continue
+                except Exception: continue
 
         if total_files > 0:
             heatmap["link_density"] = round(total_links / total_files, 2)

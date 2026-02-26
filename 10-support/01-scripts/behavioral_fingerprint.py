@@ -2,6 +2,7 @@ import json
 import os
 from datetime import datetime
 
+
 class FingerprintLogger:
     """Records and retrieves agent behavioral patterns."""
     def __init__(self, storage_path: str = '07-memory/02-state/fingerprints.json'):
@@ -29,9 +30,9 @@ class FingerprintLogger:
     def _load_data(self):
         if os.path.exists(self.storage_path):
             try:
-                with open(self.storage_path, 'r') as f:
+                with open(self.storage_path) as f:
                     return json.load(f)
-            except: return {}
+            except Exception: return {}
         return {}
 
     def _save_data(self, data):

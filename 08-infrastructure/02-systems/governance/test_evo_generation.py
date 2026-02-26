@@ -7,9 +7,10 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/cortex"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
-from hive_memory import HiveMemory
-from gene_registry import GeneRegistry
-from evo_engine import PatternAnalyzer, AutoRfcGenerator
+from evo_engine import AutoRfcGenerator, PatternAnalyzer  # noqa: E402
+from gene_registry import GeneRegistry  # noqa: E402
+from hive_memory import HiveMemory  # noqa: E402
+
 
 def test_generation_loop():
     print("--- Testing Evo-Loop Generation Loop ---")
@@ -34,11 +35,11 @@ def test_generation_loop():
 
     # 3. Generate
     gene_id = generator.generate_defensive_gene(threat)
-    
+
     # 4. Verify in registry
     fragments = registry.get_gene_content(gene_id)
     print(f"   Verification: Fragments found: {list(fragments.keys())}")
-    
+
     if "intercept" in fragments:
         print("✅ SUCCESS: Auto-defense logic generated and verified.")
     else:

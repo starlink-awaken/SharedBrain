@@ -9,7 +9,7 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure/03-core/Observability"))
 sys.path.append(str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
-from health_connector import HealthMetricsConnector
+from health_connector import HealthMetricsConnector  # noqa: E402
 
 
 def verify_connector():

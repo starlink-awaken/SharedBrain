@@ -40,7 +40,7 @@ def get_date_from_content(filepath):
                 elif len(match.group()) == 8:
                     d = match.group()
                     return f"{d[:4]}-{d[4:6]}-{d[6:8]}"
-    except:
+    except Exception:
         pass
     return "2026-02-15"
 

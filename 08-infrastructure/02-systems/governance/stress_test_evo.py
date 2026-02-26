@@ -1,7 +1,6 @@
-import sys
 import os
 import sqlite3
-import time
+import sys
 from pathlib import Path
 
 # 🎯 Path Alignment
@@ -10,13 +9,19 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/cortex"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
-from hive_memory import HiveMemory
-from gene_registry import GeneRegistry
-from evo_engine import ViolationClusterer, PatternAnalyzer, AutoRfcGenerator, RuleReversibilityLog
+from evo_engine import (  # noqa: E402
+    AutoRfcGenerator,
+    PatternAnalyzer,
+    RuleReversibilityLog,
+    ViolationClusterer,
+)
+from gene_registry import GeneRegistry  # noqa: E402
+from hive_memory import HiveMemory  # noqa: E402
+
 
 def run_self_heal_stress_test():
     print("--- Starting Evo-Loop Self-Heal Stress Test ---")
-    
+
     # 0. Cleanup
     for f in ["stress_audit.db", "stress_memory.db"]:
         if os.path.exists(f): os.remove(f)
@@ -26,7 +31,7 @@ def run_self_heal_stress_test():
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     cursor.execute("CREATE TABLE IF NOT EXISTS violations (id TEXT PRIMARY KEY, timestamp TEXT, actor TEXT, action TEXT, target TEXT, rule_id TEXT, severity TEXT, description TEXT)")
-    
+
     # Inject 10 violations (High Threat)
     for i in range(10):
         cursor.execute("INSERT INTO violations (id, timestamp, actor, action, target, rule_id, severity, description) VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?)",
@@ -49,7 +54,7 @@ def run_self_heal_stress_test():
     if patterns:
         pattern = patterns[0]
         print(f"[Cycle] Detected {pattern['occurrence_count']} violations by {pattern['actor']}.")
-        
+
         threat = analyzer.analyze_pattern(pattern)
         gene_id = generator.generate_defensive_gene(threat)
         rev_log.record_change(gene_id, "apply_patch", "stress-trace-999")
@@ -58,7 +63,7 @@ def run_self_heal_stress_test():
     print("\n--- Validation ---")
     fragments = registry.get_gene_content(gene_id)
     print(f"   Registered Logic: {fragments.get('intercept')}")
-    
+
     res = memory.execute_read("SELECT action FROM economy_logs WHERE agent_id = '@EvoLoop'")
     print(f"   Ledger Records: {[r['action'] for r in res]}")
 

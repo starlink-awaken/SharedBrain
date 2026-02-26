@@ -1,8 +1,8 @@
 import sqlite3
-import json
 import threading
 import time
 from pathlib import Path
+
 
 class L0AuditorV2(threading.Thread):
     def __init__(self, event_bus=None, economy_ledger=None, db_path="l0_audit.db", root_dir=None):
@@ -14,12 +14,12 @@ class L0AuditorV2(threading.Thread):
         self.daemon = True
         self.running = False
         self.version = "2.0.0"
-        
+
         # Load sovereign components
         import sys
         sys.path.append(str(self.root_dir / "08-infrastructure/02-systems/sovereign"))
-        from zk_poa_v2 import ZKPoA
         from key_manager import SovereignKeyManager
+        from zk_poa_v2 import ZKPoA
         self.poa = ZKPoA(root_dir=self.root_dir)
         self.km = SovereignKeyManager(root_dir=self.root_dir)
 
@@ -50,7 +50,7 @@ class L0AuditorV2(threading.Thread):
         conn.commit()
         conn.close()
         print(f"[L0 Auditor] VIOLATION DETECTED: {violation_type} by {agent_id}. Action: {action_taken}")
-        
+
         if action_taken == "FREEZE":
             self.execute_economic_freeze(agent_id)
 
@@ -59,7 +59,7 @@ class L0AuditorV2(threading.Thread):
         if not self.economy_ledger:
             print(f"[L0 Auditor] Warning: Economy ledger not connected. Cannot freeze {agent_id}")
             return
-            
+
         try:
             # Set EU balance to -1.0 (Reserved state for FROZEN)
             self.economy_ledger.execute_write(
@@ -76,7 +76,7 @@ class L0AuditorV2(threading.Thread):
         cursor.execute("SELECT COUNT(*) FROM audit_logs")
         total_violations = cursor.fetchone()[0]
         conn.close()
-        
+
         return {
             "status": "ACTIVE",
             "violations_detected": total_violations,
@@ -93,7 +93,7 @@ class L0AuditorV2(threading.Thread):
         query = payload.get("query", "")
 
         # 1. ZK-PoA Context Alignment (Physical)
-        # Note: In a real scenario, the proof might be in the payload. 
+        # Note: In a real scenario, the proof might be in the payload.
         # For this implementation, we re-verify the local environment integrity.
         if not self.poa.verify_proof(self.poa.generate_proof()):
             self.log_violation(trace_id, sender, "PHYSICAL_TAMPER", "FREEZE", "Local ZK-PoA verification failed")
@@ -103,7 +103,7 @@ class L0AuditorV2(threading.Thread):
         if not signature:
             self.log_violation(trace_id, sender, "MISSING_SIGNATURE", "FREEZE", "No sovereign signature found")
             return False
-            
+
         action_data = f"{trace_id}:{query}"
         if not self.km.verify_action(sender, action_data, signature):
             self.log_violation(trace_id, sender, "INVALID_SIGNATURE", "FREEZE", f"Signature mismatch for {sender}")
@@ -111,7 +111,7 @@ class L0AuditorV2(threading.Thread):
 
         # 3. Economic Stake Cross-Check (Resource)
         # To be implemented in Phase 3 with direct ledger check
-        
+
         return True
 
     def handle_event(self, event):
@@ -123,11 +123,11 @@ class L0AuditorV2(threading.Thread):
 
     def run(self):
         self.running = True
-        print(f"[L0 Auditor] Active and monitoring...")
+        print("[L0 Auditor] Active and monitoring...")
         if self.event_bus:
             # Subscribe to all messages for auditing
             self.event_bus.subscribe("Engine", self.handle_event)
-            
+
         while self.running:
             time.sleep(1)
 

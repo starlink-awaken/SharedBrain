@@ -210,7 +210,7 @@ class ArgusPerception:
             try:
                 with open(history_path) as f:
                     return set(json.load(f))
-            except:
+            except Exception:
                 return set()
         return set()
 

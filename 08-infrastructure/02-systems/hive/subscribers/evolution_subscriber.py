@@ -7,13 +7,18 @@
 import json
 import os
 import time
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 # RFC-012: Evo-Loop Core Integration
 try:
-    from evo_engine import ViolationClusterer, PatternAnalyzer, AutoRfcGenerator, RuleReversibilityLog
+    from evo_engine import (
+        AutoRfcGenerator,
+        PatternAnalyzer,
+        RuleReversibilityLog,
+        ViolationClusterer,
+    )
 except ImportError:
     ViolationClusterer = None
 
@@ -26,7 +31,7 @@ class EvolutionSubscriber:
         self.core_db = root_dir / "HIVE_CORE.db"
         self.pulse_count = 0
         self.backprop_frequency = 100 # Ω.3.0 Resonance Frequency
-        
+
         # RFC-012 Engines
         if ViolationClusterer:
             self.clusterer = ViolationClusterer(str(self.core_db))
@@ -34,18 +39,18 @@ class EvolutionSubscriber:
             # registry 延迟加载以防循环依赖
             self._registry = None
             self.rev_log = RuleReversibilityLog(self.memory)
-        
+
         # 订阅脉冲事件
         self.bus.subscribe("evolution_service", self.on_pulse)
 
     def on_pulse(self, event: Any):
         if event.intent != "system_pulse":
             return
-            
+
         self.pulse_count += 1
         print(f"🧬 [Evolution] Pulse {self.pulse_count} received. Processing maturation cycle...")
         self._process_cycle()
-        
+
         # RFC-012: Self-Healing Trigger
         self._run_self_heal_diagnostics()
 
@@ -62,10 +67,10 @@ class EvolutionSubscriber:
             tools_dir = str(self.root_dir / "10-support/02-tools")
             if tools_dir not in sys.path:
                 sys.path.append(tools_dir)
-            
+
             from back_propagation_assistant import analyze_patterns
             analyze_patterns()
-            
+
             print("✅ [Evolution] Back-propagation complete. Check Nomos for suggested standards.")
         except Exception as e:
             print(f"⚠️ [Evolution] Reflection failed: {e}")
@@ -81,7 +86,7 @@ class EvolutionSubscriber:
                 return
 
             print(f"🛡️ [Evo-Loop] Detected {len(patterns)} recurring violation patterns. Analyzing...")
-            
+
             for pattern in patterns:
                 threat = self.analyzer.analyze_pattern(pattern)
                 if threat['level'] == "HIGH":
@@ -97,12 +102,12 @@ class EvolutionSubscriber:
             if self._registry is None:
                 from gene_registry import GeneRegistry
                 self._registry = GeneRegistry(self.memory)
-            
+
             generator = AutoRfcGenerator(self._registry)
             gene_id = generator.generate_defensive_gene(threat)
-            
+
             self.rev_log.record_change(gene_id, "apply_patch", f"evo-pulse-{int(time.time())}")
-            
+
             # 发布系统修复事件
             self.bus.publish({
                 "sender": "evolution_service",
@@ -120,10 +125,10 @@ class EvolutionSubscriber:
         try:
             # 1. 采集指标
             metrics = self._collect_metrics()
-            
+
             # 2. 更新矩阵
             self._update_matrix(metrics)
-            
+
             # 3. 发布演化事件
             self.bus.publish({
                 "sender": "evolution_service",
@@ -143,7 +148,7 @@ class EvolutionSubscriber:
         events = self.memory.read_all_events() if hasattr(self.memory, "read_all_events") else []
         total = len(events)
         synced = sum(1 for ev in events if ev.get("status") == "synced")
-        
+
         # 基础指标
         return {
             "total_events": total,
@@ -161,14 +166,14 @@ class EvolutionSubscriber:
         if not self.matrix_path.exists():
             return
 
-        with open(self.matrix_path, "r", encoding="utf-8") as f:
+        with open(self.matrix_path, encoding="utf-8") as f:
             matrix = json.load(f)
 
         nodes = matrix.get("nodes", [])
         # 简单的演化逻辑：如果同步率高且负载低，提升 infra 节点的成熟度
         sync_rate = metrics.get("sync_rate", 1.0)
         load = metrics.get("context_load", 0.0)
-        
+
         delta = 0
         if sync_rate > 0.9 and load < 0.5:
             delta = 1
@@ -182,5 +187,5 @@ class EvolutionSubscriber:
 
         with open(self.matrix_path, "w", encoding="utf-8") as f:
             json.dump(matrix, f, indent=2, ensure_ascii=False)
-        
+
         print(f"✅ [Evolution] Matrix updated. Infra maturation delta: {delta}")

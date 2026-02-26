@@ -1,5 +1,4 @@
 import sys
-import os
 from pathlib import Path
 
 # 🎯 Path Alignment
@@ -7,8 +6,9 @@ ROOT_DIR = Path(__file__).resolve().parents[3]
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/cortex"))
 
-from hive_memory import HiveMemory
-from gene_registry import GeneRegistry
+from gene_registry import GeneRegistry  # noqa: E402
+from hive_memory import HiveMemory  # noqa: E402
+
 
 def seed_genes():
     print("--- Seeding GENE Library ---")

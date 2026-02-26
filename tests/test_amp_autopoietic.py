@@ -1,7 +1,7 @@
-import sys
+import json
 import os
 import sqlite3
-import json
+import sys
 import time
 from pathlib import Path
 
@@ -13,30 +13,31 @@ sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/memory'))
 sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/governance'))
 sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/cortex'))
 
-from event_bus import EventBus
-from hive_memory import HiveMemory
-from pulse_engine import HivePulseEngine
+from event_bus import EventBus  # noqa: E402
+from hive_memory import HiveMemory  # noqa: E402
+from pulse_engine import HivePulseEngine  # noqa: E402
+
 
 def test_amp_full_cycle():
     print("--- Testing RFC-029: AMP Full Cycle ---")
-    
+
     # 1. Test Semantic Ring (Frontmatter Filter)
     deprecated_file = Path("tests/noise_deprecated.md")
     deprecated_file.write_text("---\nStatus: DEPRECATED\n---\n# Junk\nTrash content.")
-    
+
     import synapse
     synapse_data = synapse.build_graph_data()
     nodes = synapse_data['data']['nodes']
-    
+
     if str(deprecated_file) in nodes:
         print("❌ FAILURE: Semantic Ring failed to ignore DEPRECATED file.")
     else:
         print("✅ SUCCESS: Semantic Ring ignored DEPRECATED file.")
-    
+
     # 2. Test Physical Ring (Suffix Contract)
     wal_file = Path("tests/noise.db-wal")
     wal_file.write_text("dummy")
-    
+
     layer = synapse.resolve_layer(str(wal_file), synapse_data['layer_map'])
     if layer == "L4_IGNORED":
         print("✅ SUCCESS: Physical Ring ignored .db-wal file.")
@@ -47,7 +48,7 @@ def test_amp_full_cycle():
     bus = EventBus()
     memory = HiveMemory(db_path='test_amp.db')
     memory.init_db()
-    
+
     # Inject high IO for a directory
     audit_db = "l0_audit.db"
     # Back up existing
@@ -55,11 +56,11 @@ def test_amp_full_cycle():
     if os.path.exists(audit_db):
         os.rename(audit_db, "l0_audit.db.bak")
         backup = True
-        
+
     conn = sqlite3.connect(audit_db)
     cursor = conn.cursor()
     cursor.execute("CREATE TABLE IF NOT EXISTS activity_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, trace_id TEXT, agent_id TEXT, action TEXT, payload TEXT, timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
-    
+
     noisy_dir = "08-infrastructure/temp_noisy_logs"
     for i in range(50):
         payload = json.dumps({"target": f"{noisy_dir}/log_{i}.tmp"})
@@ -69,7 +70,7 @@ def test_amp_full_cycle():
     conn.close()
 
     engine = HivePulseEngine(ROOT_DIR, bus, memory, interval=1)
-    
+
     suggestion_captured = []
     def monitor(event):
         if event.intent == "hygiene_suggestion":
@@ -77,13 +78,13 @@ def test_amp_full_cycle():
             print(f"💡 [TEST] Captured Hygiene Suggestion: {event.payload['directory']}")
 
     bus.subscribe("test_monitor", monitor)
-    
+
     print("🚀 Triggering 10 pulses to wake Entropy Radar...")
     for _ in range(10):
         engine.trigger_now()
-    
+
     time.sleep(1)
-    
+
     if suggestion_captured:
         print("✅ SUCCESS: Entropy Radar detected high-IO noise.")
     else:

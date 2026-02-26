@@ -102,25 +102,25 @@ class LongCatProvider(BaseProvider):
         except urllib.error.HTTPError as e:
             try:
                 error_body = e.read().decode("utf-8")
-            except:
+            except Exception:
                 error_body = str(e)
             logger.error(f"LongCat HTTP错误: {e.code} - {error_body}")
 
             # 处理限流错误 (429)
             if e.code == 429:
-                raise RateLimitError("LongCat: 速率限制已触发")
+                raise RateLimitError("LongCat: 速率限制已触发") from e
 
             # 处理认证错误 (401)
             if e.code == 401:
-                raise ProviderError("LongCat: API Key无效")
+                raise ProviderError("LongCat: API Key无效") from e
 
-            raise ProviderError(f"LongCat API错误: {e.code} - {error_body}")
+            raise ProviderError(f"LongCat API错误: {e.code} - {error_body}") from e
 
         except urllib.error.URLError as e:
-            raise ProviderError(f"LongCat网络错误: {e}")
+            raise ProviderError(f"LongCat网络错误: {e}") from e
 
         except json.JSONDecodeError as e:
-            raise ProviderError(f"LongCat响应解析失败: {e}")
+            raise ProviderError(f"LongCat响应解析失败: {e}") from e
 
         # 解析响应
         try:
@@ -141,4 +141,4 @@ class LongCatProvider(BaseProvider):
             }
 
         except (KeyError, IndexError) as e:
-            raise ProviderError(f"LongCat响应格式错误: {e}")
+            raise ProviderError(f"LongCat响应格式错误: {e}") from e

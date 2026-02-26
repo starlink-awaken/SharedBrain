@@ -20,8 +20,8 @@ agentic_dir = Path(__file__).parent
 if str(agentic_dir) not in sys.path:
     sys.path.insert(0, str(agentic_dir))
 
-from coordinator import CollaborationMode
-from engine import AgenticWorkflowEngine
+from coordinator import CollaborationMode  # noqa: E402
+from engine import AgenticWorkflowEngine  # noqa: E402
 
 # ===== Mock Agent for Multi-Agent Tests =====
 

@@ -1,7 +1,9 @@
-import sys
 import os
+import sys
+
 sys.path.append(os.path.abspath('10-support/01-scripts'))
 from schnorr_lite import SchnorrLite
+
 
 def test_schnorr_logic():
     sl = SchnorrLite(secret_key='test-secret')

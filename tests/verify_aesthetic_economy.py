@@ -10,7 +10,7 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure/03-core/Cost"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
 
 # Import dependencies via direct manual load to handle package names
-import importlib.util
+import importlib.util  # noqa: E402
 
 
 def load_mod(name, path):

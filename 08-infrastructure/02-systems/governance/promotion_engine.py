@@ -61,4 +61,4 @@ class PromotionEngine:
             return True
         return False
 
-import time
+import time  # noqa: E402

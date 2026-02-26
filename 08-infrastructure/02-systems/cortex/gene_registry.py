@@ -1,14 +1,10 @@
-import json
-import sqlite3
-from pathlib import Path
-from typing import List, Dict, Optional
 
 class GeneRegistry:
     """
     GENE Fragment Registry (RFC-012).
     Manages logical snippets for dynamic prompt assembly.
     """
-    
+
     def __init__(self, memory):
         self.memory = memory
 
@@ -26,7 +22,7 @@ class GeneRegistry:
             (gene_id, key, content, priority)
         )
 
-    def get_gene_content(self, gene_id: str) -> Dict[str, str]:
+    def get_gene_content(self, gene_id: str) -> dict[str, str]:
         """Retrieves all fragments for a gene, ordered by priority."""
         res = self.memory.execute_read(
             "SELECT fragment_key, content FROM gene_fragments WHERE gene_id = ? ORDER BY priority ASC",
@@ -34,7 +30,7 @@ class GeneRegistry:
         )
         return {r['fragment_key']: r['content'] for r in res}
 
-    def get_fragment(self, gene_id: str, key: str) -> Optional[str]:
+    def get_fragment(self, gene_id: str, key: str) -> str | None:
         """Retrieves a specific fragment."""
         res = self.memory.execute_read(
             "SELECT content FROM gene_fragments WHERE gene_id = ? AND fragment_key = ?",

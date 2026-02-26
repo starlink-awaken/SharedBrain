@@ -82,7 +82,7 @@ def check_rule(path: Path, rule: dict[str, Any]) -> list[str]:
             content = path.read_text(encoding="utf-8")
             if not re.search(constraint.get("pattern"), content):
                 violations.append(f"{rule['id']}: {rule['message']}")
-        except:
+        except Exception:
             pass
 
     elif c_type == "frontmatter":

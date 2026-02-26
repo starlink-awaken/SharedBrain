@@ -7,7 +7,7 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../"))
 sys.path.append(ROOT_DIR)
 
 # Import dependencies directly
-import importlib.util
+import importlib.util  # noqa: E402
 
 # Load Allocator
 alloc_spec = importlib.util.spec_from_file_location(

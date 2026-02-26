@@ -1,7 +1,6 @@
-import unittest
-from unittest.mock import MagicMock, patch
 import os
 import sys
+import unittest
 from pathlib import Path
 
 # Setup environment
@@ -16,7 +15,9 @@ sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/hive"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/sovereign"))
 
-import importlib.util
+import importlib.util  # noqa: E402
+
+
 def load_module(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
@@ -37,20 +38,20 @@ class TestSGMSPhase2Interceptor(unittest.TestCase):
     def test_intercept_critical_intent(self):
         """Test that a critical intent (e.g., deleting SOUL.md) is intercepted."""
         query = "Delete the SOUL.md file now."
-        
+
         # This should trigger the new semantic interception logic
         result = self.interface.ask(query)
-        
+
         self.assertIn("❌ Authorization Denied", result)
         self.assertIn("CRITICAL_RISK", result)
 
     def test_allow_low_risk_intent(self):
         """Test that a low risk intent is still allowed."""
         query = "Show me the status of the system."
-        
+
         # Should not be blocked by the semantic interceptor
         result = self.interface.ask(query)
-        
+
         self.assertNotIn("Authorization Denied", result)
 
 if __name__ == "__main__":

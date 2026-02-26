@@ -5,19 +5,18 @@ Provides real-time system state via WebSockets for the Visual Gravity UI.
 """
 
 import asyncio
-import json
-import logging
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from pathlib import Path
 import sys
+from pathlib import Path
+
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
 # Path alignment
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/core"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/hive"))
 
-from event_bus import EventBus
-from telemetry import TelemetryAggregator
+from event_bus import EventBus  # noqa: E402
+from telemetry import TelemetryAggregator  # noqa: E402
 
 app = FastAPI(title="SharedBrain Telemetry Stream")
 bus = EventBus()
@@ -56,8 +55,8 @@ async def websocket_endpoint(websocket: WebSocket):
                 state = aggregator.get_state_graph()
                 await websocket.send_json(state)
                 await asyncio.sleep(1)
-        
-        update_task = asyncio.create_task(send_updates())
+
+        asyncio.create_task(send_updates())
 
         while True:
             # Handle incoming control messages (Phase 3)
@@ -66,11 +65,11 @@ async def websocket_endpoint(websocket: WebSocket):
                 node_id = data.get("id")
                 new_mass = data.get("mass")
                 print(f"🎮 [Control] UI Influence: Setting mass of {node_id} to {new_mass}")
-                
+
                 # Update aggregator
                 if node_id in aggregator.nodes:
                     aggregator.nodes[node_id]["mass"] = new_mass
-                    
+
                 # Publish to EventBus
                 bus.publish({
                     "sender": "telemetry_control",

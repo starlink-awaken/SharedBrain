@@ -85,7 +85,7 @@ def get_dynamic_scores() -> dict[str, float]:
                         if any(state in res for state in success_states) or res == "":
                             # If res is empty but event exists, we might count it as success if it's a heartbeat
                             successes += 1
-                    except:
+                    except Exception:
                         # If JSON fails, still count as an event entry but maybe not success
                         total += 1
                         continue

@@ -171,4 +171,4 @@ def reset_rate_limiter():
 
 
 # 延迟导入以避免循环依赖
-from .config import get_config
+from .config import get_config  # noqa: E402

@@ -107,19 +107,19 @@ class GroqProvider(BaseProvider):
 
             # 处理限流错误 (429)
             if e.code == 429:
-                raise RateLimitError("Groq: 速率限制已触发")
+                raise RateLimitError("Groq: 速率限制已触发") from e
 
             # 处理认证错误 (401)
             if e.code == 401:
-                raise ProviderError("Groq: API Key无效")
+                raise ProviderError("Groq: API Key无效") from e
 
-            raise ProviderError(f"Groq API错误: {e.code} - {error_body}")
+            raise ProviderError(f"Groq API错误: {e.code} - {error_body}") from e
 
         except urllib.error.URLError as e:
-            raise ProviderError(f"Groq网络错误: {e}")
+            raise ProviderError(f"Groq网络错误: {e}") from e
 
         except json.JSONDecodeError as e:
-            raise ProviderError(f"Groq响应解析失败: {e}")
+            raise ProviderError(f"Groq响应解析失败: {e}") from e
 
         # 解析响应
         try:
@@ -140,4 +140,4 @@ class GroqProvider(BaseProvider):
             }
 
         except (KeyError, IndexError) as e:
-            raise ProviderError(f"Groq响应格式错误: {e}")
+            raise ProviderError(f"Groq响应格式错误: {e}") from e

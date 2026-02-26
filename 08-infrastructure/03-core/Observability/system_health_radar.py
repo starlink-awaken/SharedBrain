@@ -33,7 +33,7 @@ class SystemHealthRadar:
             # Fallback to direct parse if no blocks
             try:
                 return yaml.safe_load(content.split("---")[-1])
-            except:
+            except Exception:
                 return {}
 
     def scan_all_dimensions(self) -> dict[str, Any]:

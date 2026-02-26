@@ -8,7 +8,7 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 sys.path.append(str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
-from sync_manager import SyncManager
+from sync_manager import SyncManager  # noqa: E402
 
 
 def verify_rfc017():

@@ -336,7 +336,7 @@ Detected {frequency} occurrences of this pattern in system feedback:
         Adjusts GENE logic parameters based on recent transaction utility and feedback.
         """
         print(f"🧬 [SKILLRL] Analyzing synaptic plasticity for {agent_id} -> {gene_id}")
-        
+
         # 1. Fetch recent transactions for this agent
         history = memory.get_transaction_history(agent_id, limit=5)
         if not history:
@@ -352,7 +352,7 @@ Detected {frequency} occurrences of this pattern in system feedback:
         # If efficiency is high, we can increase 'max_iterations' or 'recursion_depth'
         # If efficiency is low, we decrease them to save EU
         adjustment = 1 if efficiency > 0.8 else -1 if efficiency < 0.4 else 0
-        
+
         if adjustment != 0:
             print(f"  → Adjusting gene {gene_id} plasticity: {adjustment:+d}")
             # Update fragment content (parameter part) in DB
@@ -361,7 +361,7 @@ Detected {frequency} occurrences of this pattern in system feedback:
                 "UPDATE gene_fragments SET priority = priority + ? WHERE gene_id = ?",
                 (adjustment, gene_id)
             )
-            
+
             # Re-sign fragments if content changed (not needed for priority update)
 
 

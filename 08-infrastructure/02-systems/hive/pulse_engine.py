@@ -4,17 +4,18 @@
 通过 EventBus 发布 system_pulse 事件，驱动所有解耦的子系统。
 """
 
-import time
-import threading
 import logging
-from typing import Any, List
+import threading
+import time
 from pathlib import Path
+from typing import Any
+
+from subscribers.economy_subscriber import EconomySubscriber
 
 # 动态加载订阅者
 from subscribers.evolution_subscriber import EvolutionSubscriber
 from subscribers.health_subscriber import HealthSubscriber
 from subscribers.welfare_subscriber import WelfareSubscriber
-from subscribers.economy_subscriber import EconomySubscriber
 
 logger = logging.getLogger(__name__)
 
@@ -27,12 +28,12 @@ class HivePulseEngine:
         self.running = False
         self.pulse_thread = None
         self.pulse_id = 0
-        
+
         # 使用 ModuleLoaders 统一加载 Ledger
         from system_loader import ModuleLoaders
         LedgerClass = ModuleLoaders.load_economy_ledger()
         ledger = LedgerClass(self.memory)
-        
+
         # 初始化订阅者
         self.subscribers = [
             HealthSubscriber(self.bus, self.root_dir),
@@ -44,7 +45,7 @@ class HivePulseEngine:
     def start(self, daemon: bool = True):
         if self.running:
             return
-            
+
         print(f"💓 [Hive] Starting Pulse Engine (Interval: {self.interval}s)...")
         self.running = True
         self.pulse_thread = threading.Thread(target=self._run_loop, daemon=daemon)
@@ -63,7 +64,7 @@ class HivePulseEngine:
     def _emit_pulse(self):
         self.pulse_id += 1
         # print(f"💓 [Hive] Emitting system_pulse #{self.pulse_id}")
-        
+
         self.bus.publish({
             "sender": "pulse_engine",
             "receiver": "all",

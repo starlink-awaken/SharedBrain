@@ -78,7 +78,7 @@ class ComplianceOfficer:
                                     "detail": "Subprocess shell usage detected",
                                 }
                             )
-                    except:
+                    except Exception:
                         continue
         return sec_issues
 
@@ -133,7 +133,7 @@ class ComplianceOfficer:
             if not dry_run:
                 path.write_text(header + clean_body, encoding="utf-8")
             return True
-        except:
+        except Exception:
             return False
 
     def _fix_r1(self, path, dry_run):
@@ -151,7 +151,7 @@ class ComplianceOfficer:
                     target = path.with_name(f"{clean_name}-{counter}{path.suffix}")
                     counter += 1
                 path.rename(target)
-            except:
+            except Exception:
                 return False
         return True
 

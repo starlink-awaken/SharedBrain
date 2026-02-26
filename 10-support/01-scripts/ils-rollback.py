@@ -15,7 +15,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 
-from ils_core import get_ils
+from ils_core import get_ils  # noqa: E402
 
 
 def main():

@@ -77,7 +77,7 @@ class KnowledgeDistiller:
                     "time": datetime.fromtimestamp(ts).isoformat(),
                     "summary": str(clean_payload)[:300]
                 })
-            except:
+            except Exception:
                 continue
 
         if not self.router:

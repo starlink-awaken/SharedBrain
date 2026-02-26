@@ -16,25 +16,19 @@ import sys
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
 
 from cryptography.hazmat.primitives import hashes
 
 # 添加父目录到路径以便导入
 sys.path.insert(0, str(Path(__file__).parent))
 
+from cryptography.hazmat.primitives.asymmetric import ec
 from zk_poa_v2 import (
     SecureZKPoA,
-    ZKPoAVerifier,
     ZKPoA,  # 向后兼容层
     ZKPoAError,
     ZKPoAKeyError,
-    ZKPoAProofError,
-    ZKPoAExpiredError,
 )
-
-from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.hazmat.backends import default_backend
 
 
 class TestSecretSeedValidation(unittest.TestCase):

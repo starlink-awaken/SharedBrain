@@ -5,9 +5,10 @@ import platform
 import uuid
 from pathlib import Path
 
+
 class ZKPoA:
     """Zero-Knowledge Proof of Alignment (RFC-003)."""
-    
+
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.secret_seed = os.environ.get("SHAREDBRAIN_S4_SECRET", "default_entropy_seed")
@@ -37,14 +38,14 @@ class ZKPoA:
         fingerprint = self.get_device_fingerprint()
         core_hash = self.get_core_hash()
         epoch = int(os.environ.get("SHAREDBRAIN_EPOCH", "0"))
-        
+
         message = f"{fingerprint}:{core_hash}:{epoch}"
         signature = hmac.new(
             self.secret_seed.encode(),
             message.encode(),
             hashlib.sha256
         ).hexdigest()
-        
+
         return f"{message}:{signature}"
 
     def verify_proof(self, proof: str) -> bool:
@@ -52,15 +53,15 @@ class ZKPoA:
         try:
             parts = proof.split(":")
             if len(parts) != 4: return False
-            
+
             fingerprint, core_hash, epoch, signature = parts
-            
+
             # 1. Check hardware alignment
             if fingerprint != self.get_device_fingerprint(): return False
-            
+
             # 2. Check software integrity
             if core_hash != self.get_core_hash(): return False
-            
+
             # 3. Verify signature
             message = f"{fingerprint}:{core_hash}:{epoch}"
             expected_sig = hmac.new(
@@ -68,7 +69,7 @@ class ZKPoA:
                 message.encode(),
                 hashlib.sha256
             ).hexdigest()
-            
+
             return hmac.compare_digest(signature, expected_sig)
         except Exception:
             return False

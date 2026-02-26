@@ -67,7 +67,7 @@ def parse_frontmatter(content: str) -> dict[str, Any] | None:
         return None
     try:
         return yaml.safe_load(match.group(1))
-    except:
+    except Exception:
         return None
 
 

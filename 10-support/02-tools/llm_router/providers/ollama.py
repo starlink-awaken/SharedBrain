@@ -71,7 +71,7 @@ class OllamaProvider(BaseProvider):
 
         except urllib.error.URLError as e:
             logger.error(f"Ollama 连接失败: {e}. 请确保 192.168.31.128:11434 服务已启动且防火墙已开启。")
-            raise ProviderError(f"Ollama 连接失败: {e}")
+            raise ProviderError(f"Ollama 连接失败: {e}") from e
 
         # 解析响应
         try:
@@ -91,4 +91,4 @@ class OllamaProvider(BaseProvider):
             }
 
         except (KeyError, IndexError) as e:
-            raise ProviderError(f"Ollama 响应格式错误: {e}")
+            raise ProviderError(f"Ollama 响应格式错误: {e}") from e

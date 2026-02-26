@@ -25,8 +25,8 @@ try:
 except ImportError:
     ZeroClawDriver = None
 
-import subprocess
-from datetime import datetime
+import subprocess  # noqa: E402
+from datetime import datetime  # noqa: E402
 
 
 class ExternalBridge:

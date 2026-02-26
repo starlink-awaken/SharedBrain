@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/04-operators/os_proxy"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 
-from ils_core import get_ils
-from proxy_trap import trap_controller
+from ils_core import get_ils  # noqa: E402
+from proxy_trap import trap_controller  # noqa: E402
 
 
 class TestS3Reversibility(unittest.TestCase):

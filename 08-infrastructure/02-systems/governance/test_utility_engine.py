@@ -1,5 +1,7 @@
 import unittest
+
 from economy import UtilityScoringEngine
+
 
 class TestUtilityEngine(unittest.TestCase):
     def setUp(self):

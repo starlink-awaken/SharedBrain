@@ -160,12 +160,12 @@ class ConfigManager:
             raise ConfigurationError(
                 str(self.config_file),
                 f"YAML parse error: {e}"
-            )
+            ) from e
         except Exception as e:
             raise ConfigurationError(
                 str(self.config_file),
                 f"Failed to load config: {e}"
-            )
+            ) from e
 
     def get(self, key: str, default: Any = None) -> Any:
         """获取配置值，支持点号表示法访问嵌套配置。

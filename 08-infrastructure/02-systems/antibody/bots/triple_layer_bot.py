@@ -53,7 +53,7 @@ class TripleLayerBot:
     def _process_file(self, path: Path, dry_run: bool) -> bool:
         try:
             content = path.read_text(encoding="utf-8")
-        except:
+        except Exception:
             return False
 
         if "## 0. 形式化摘要 ≝" in content:
@@ -78,7 +78,7 @@ class TripleLayerBot:
             try:
                 path.write_text(new_content, encoding="utf-8")
                 return True
-            except:
+            except Exception:
                 return False
         return True
 

@@ -208,7 +208,7 @@ def report_islands(graph):
     return islands
 
 
-import argparse
+import argparse  # noqa: E402
 
 
 def generate_mermaid(graph, links, output_path):

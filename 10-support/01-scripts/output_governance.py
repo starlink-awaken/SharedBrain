@@ -55,7 +55,7 @@ def migrate_legacy_folders():
                 shutil.move(str(item), str(year_dir / item.name))
         try:
             legacy_archive.rmdir()
-        except:
+        except Exception:
             pass
 
     if (OUTPUT_DIR / "manuals").exists():

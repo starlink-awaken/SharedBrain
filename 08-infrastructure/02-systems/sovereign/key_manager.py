@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import os
 from pathlib import Path
+
 from zk_poa_v2 import ZKPoA
 
 
@@ -52,7 +53,7 @@ class SovereignKeyManager:
             warnings.warn(
                 "SHAREDBRAIN_SOVEREIGN_KEY not set. Using development fallback key. "
                 "Set SHAREDBRAIN_SOVEREIGN_KEY environment variable for production.",
-                UserWarning
+                UserWarning, stacklevel=2
             )
             return "dev_fallback_key_do_not_use_in_production_32"
 
@@ -71,11 +72,11 @@ class SovereignKeyManager:
         """
         salt = self.fingerprint.encode()
         message = twin_id.encode()
-        
+
         # Double layer derivation for security
         base_key = hmac.new(self.master_secret.encode(), salt, hashlib.sha256).digest()
         twin_key = hmac.new(base_key, message, hashlib.sha256).hexdigest()
-        
+
         return twin_key
 
     def sign_action(self, twin_key: str, action_data: str) -> str:
@@ -89,11 +90,11 @@ class SovereignKeyManager:
         """
         salt = self.fingerprint.encode()
         message = fragment_content.encode()
-        
+
         # Bind to hardware context
         base_key = hmac.new(self.master_secret.encode(), salt, hashlib.sha256).digest()
         signature = hmac.new(base_key, message, hashlib.sha256).hexdigest()
-        
+
         return signature
 
     def verify_fragment(self, fragment_content: str, signature: str) -> bool:
@@ -113,7 +114,7 @@ if __name__ == "__main__":
     key = km.derive_twin_key(t_id)
     print(f"Twin ID: {t_id}")
     print(f"Derived Key: {key[:16]}... (Truncated)")
-    
+
     action = "EXECUTE_PURCHASE_CONTRACT_001"
     sig = km.sign_action(key, action)
     print(f"Action: {action}")

@@ -26,13 +26,13 @@ class HologramEngine:
             with sqlite3.connect(str(self.db_energy)) as conn:
                 res = conn.execute("SELECT current_energy FROM energy_state WHERE id=1").fetchone()
                 energy = res[0] if res else 0.0
-        except: pass
+        except Exception: pass
 
         hw_state = {}
         try:
             with open(self.phys_state) as f:
                 hw_state = json.load(f)
-        except: hw_state = {"led": "OFFLINE"}
+        except Exception: hw_state = {"led": "OFFLINE"}
 
         content = f"""---
 Type: SystemHologram
@@ -62,7 +62,7 @@ Coherence: {coherence:.4f}
                 cursor = conn.execute("SELECT timestamp, outcome FROM experiences ORDER BY id DESC LIMIT 5")
                 for row in cursor:
                     content += f"- **{row[0]}**: {row[1]}\n"
-        except: content += "- *无法调取记忆数据*\n"
+        except Exception: content += "- *无法调取记忆数据*\n"
 
         content += "\n\n---\n*Cortex v6.2 - Dimensional Mapping Layer*\n"
 

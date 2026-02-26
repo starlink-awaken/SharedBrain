@@ -110,23 +110,23 @@ class BasetenProvider(BaseProvider):
 
             # 处理限流错误 (429)
             if e.code == 429:
-                raise RateLimitError("Baseten: 速率限制已触发")
+                raise RateLimitError("Baseten: 速率限制已触发") from e
 
             # 处理认证错误 (401)
             if e.code == 401:
-                raise ProviderError("Baseten: API Key无效")
+                raise ProviderError("Baseten: API Key无效") from e
 
             # 处理余额不足 (402 Payment Required)
             if e.code == 402:
-                raise ProviderError("Baseten: 余额不足")
+                raise ProviderError("Baseten: 余额不足") from e
 
-            raise ProviderError(f"Baseten API错误: {e.code} - {error_body}")
+            raise ProviderError(f"Baseten API错误: {e.code} - {error_body}") from e
 
         except urllib.error.URLError as e:
-            raise ProviderError(f"Baseten网络错误: {e}")
+            raise ProviderError(f"Baseten网络错误: {e}") from e
 
         except json.JSONDecodeError as e:
-            raise ProviderError(f"Baseten响应解析失败: {e}")
+            raise ProviderError(f"Baseten响应解析失败: {e}") from e
 
         # 解析响应
         try:
@@ -152,4 +152,4 @@ class BasetenProvider(BaseProvider):
             }
 
         except (KeyError, IndexError) as e:
-            raise ProviderError(f"Baseten响应格式错误: {e}")
+            raise ProviderError(f"Baseten响应格式错误: {e}") from e

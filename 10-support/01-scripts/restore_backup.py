@@ -15,16 +15,14 @@ SharedBrain 备份恢复脚本
     python3 restore_backup.py --dry-run                 # 模拟运行
 """
 
+import argparse
+import json
+import logging
 import os
 import sys
 import tarfile
-import json
-import logging
-import argparse
 from datetime import datetime
 from pathlib import Path
-from typing import List, Dict, Optional, Tuple
-import hashlib
 
 # 配置常量
 DEFAULT_BACKUP_DIR = os.path.expanduser('~/SharedBrain-Backup')
@@ -62,7 +60,7 @@ def setup_logging(verbose: bool = False) -> logging.Logger:
     return logger
 
 
-def list_available_backups(backup_dir: str) -> List[Dict]:
+def list_available_backups(backup_dir: str) -> list[dict]:
     """
     列出所有可用备份
 
@@ -93,7 +91,7 @@ def list_available_backups(backup_dir: str) -> List[Dict]:
         # 读取清单信息
         if manifest_file.exists():
             try:
-                with open(manifest_file, 'r', encoding='utf-8') as f:
+                with open(manifest_file, encoding='utf-8') as f:
                     manifest = json.load(f)
                     backup_info['manifest'] = manifest
                     backup_info['file_count'] = manifest.get('file_count', 'N/A')
@@ -107,7 +105,7 @@ def list_available_backups(backup_dir: str) -> List[Dict]:
     return backups
 
 
-def verify_backup_integrity(backup_path: str, logger: logging.Logger) -> Tuple[bool, Optional[str]]:
+def verify_backup_integrity(backup_path: str, logger: logging.Logger) -> tuple[bool, str | None]:
     """
     验证备份文件完整性
 
@@ -145,9 +143,9 @@ def verify_backup_integrity(backup_path: str, logger: logging.Logger) -> Tuple[b
 
 def restore_backup(
     backup_path: str,
-    target_dir: Optional[str] = None,
+    target_dir: str | None = None,
     dry_run: bool = False,
-    logger: Optional[logging.Logger] = None,
+    logger: logging.Logger | None = None,
     force: bool = False
 ) -> bool:
     """
@@ -215,7 +213,7 @@ def restore_backup(
         return False
 
 
-def check_conflicts(tar: tarfile.TarFile, target_dir: Path, logger: logging.Logger) -> List[str]:
+def check_conflicts(tar: tarfile.TarFile, target_dir: Path, logger: logging.Logger) -> list[str]:
     """检查恢复时可能产生的文件冲突"""
     conflicts = []
 
@@ -232,10 +230,10 @@ def check_conflicts(tar: tarfile.TarFile, target_dir: Path, logger: logging.Logg
 
 def restore_specific_paths(
     backup_path: str,
-    paths_to_restore: List[str],
-    target_dir: Optional[str] = None,
+    paths_to_restore: list[str],
+    target_dir: str | None = None,
     dry_run: bool = False,
-    logger: Optional[logging.Logger] = None
+    logger: logging.Logger | None = None
 ) -> bool:
     """
     选择性恢复特定路径
@@ -265,7 +263,7 @@ def restore_specific_paths(
         restore_root = SHARED_BRAIN_ROOT
 
     if dry_run:
-        logger.info(f"[模拟运行] 将选择性恢复以下路径:")
+        logger.info("[模拟运行] 将选择性恢复以下路径:")
         for path in paths_to_restore:
             logger.info(f"  - {path}")
         return True
@@ -297,7 +295,7 @@ def format_size(size_bytes: int) -> str:
     return f"{size_bytes:.2f} TB"
 
 
-def print_backup_list(backups: List[Dict]):
+def print_backup_list(backups: list[dict]):
     """打印备份列表"""
     if not backups:
         print("\n没有找到备份文件")
@@ -315,14 +313,14 @@ def print_backup_list(backups: List[Dict]):
         print(f"{i:<6} {backup['filename']:<40} {size_str:<12} {count:<8} {created}")
 
 
-def interactive_restore(backups: List[Dict], logger: logging.Logger) -> bool:
+def interactive_restore(backups: list[dict], logger: logging.Logger) -> bool:
     """交互式恢复流程"""
     print_backup_list(backups)
 
     if not backups:
         return False
 
-    print("\n请输入要恢复的备份序号 (1-{}), 或输入 'q' 退出: ".format(len(backups)))
+    print(f"\n请输入要恢复的备份序号 (1-{len(backups)}), 或输入 'q' 退出: ")
     choice = input("> ").strip()
 
     if choice.lower() == 'q':

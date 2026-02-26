@@ -1,6 +1,6 @@
-import pytest
 import os
 import sys
+
 # Add scripts path
 sys.path.append(os.path.abspath('10-support/01-scripts'))
 

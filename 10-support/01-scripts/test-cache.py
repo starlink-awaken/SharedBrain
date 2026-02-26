@@ -10,7 +10,13 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from synapse import ROOT_DIR, _resolve_layer_cached, get_md_files, parse_layermap, resolve_layer
+from synapse import (  # noqa: E402
+    ROOT_DIR,
+    _resolve_layer_cached,
+    get_md_files,
+    parse_layermap,
+    resolve_layer,
+)
 
 
 def test_cache_effectiveness():

@@ -192,7 +192,7 @@ class Macaroon:
                 caveats=data.get("caveats", []),
             )
         except Exception as e:
-            raise TokenInvalidError(f"Failed to deserialize token: {e}")
+            raise TokenInvalidError(f"Failed to deserialize token: {e}") from e
 
     def add_caveat(self, caveat: dict) -> "Macaroon":
         """

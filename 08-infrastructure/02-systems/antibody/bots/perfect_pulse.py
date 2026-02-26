@@ -29,7 +29,7 @@ def fix_corrupted_headers():
                         path.write_text(new_content, encoding='utf-8')
                         print(f"  [Fixed] Header in {path.relative_to(ROOT_DIR)}")
                         count += 1
-            except: continue
+            except Exception: continue
     print(f"[Pulse] Cleaned {count} headers.")
 
 def align_sml_ids():

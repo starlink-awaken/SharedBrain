@@ -1,6 +1,6 @@
-import sys
 import os
 import sqlite3
+import sys
 import time
 from pathlib import Path
 
@@ -12,13 +12,14 @@ sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/memory'))
 sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/governance'))
 sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/cortex'))
 
-from event_bus import EventBus
-from hive_memory import HiveMemory
-from pulse_engine import HivePulseEngine
+from event_bus import EventBus  # noqa: E402
+from hive_memory import HiveMemory  # noqa: E402
+from pulse_engine import HivePulseEngine  # noqa: E402
+
 
 def test_evolution_subscriber_self_heal():
     print("--- Testing EvolutionSubscriber Self-Healing Hook ---")
-    
+
     # 1. Setup Mock Audit DB
     audit_db = "l0_audit.db"
     # Back up existing if exists
@@ -26,11 +27,11 @@ def test_evolution_subscriber_self_heal():
     if os.path.exists(audit_db):
         os.rename(audit_db, "l0_audit.db.bak")
         backup = True
-        
+
     conn = sqlite3.connect(audit_db)
     cursor = conn.cursor()
     cursor.execute("CREATE TABLE IF NOT EXISTS violations (id TEXT PRIMARY KEY, timestamp TEXT, actor TEXT, action TEXT, target TEXT, rule_id TEXT, severity TEXT, description TEXT)")
-    
+
     # Inject 10 violations to trigger HIGH THREAT
     for i in range(10):
         cursor.execute("INSERT INTO violations (id, timestamp, actor, action, target, rule_id, severity, description) VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?)",
@@ -42,7 +43,7 @@ def test_evolution_subscriber_self_heal():
     bus = EventBus()
     memory = HiveMemory(db_path='test_hive.db')
     memory.init_db()
-    
+
     # Capture patch events
     patch_applied = []
     def monitor(event):
@@ -56,9 +57,9 @@ def test_evolution_subscriber_self_heal():
     engine = HivePulseEngine(ROOT_DIR, bus, memory, interval=1)
     print("🚀 Triggering system pulse...")
     engine.trigger_now()
-    
+
     time.sleep(2)
-    
+
     # 4. Validation
     if patch_applied:
         print("✅ SUCCESS: Pulse successfully triggered autonomous self-healing.")

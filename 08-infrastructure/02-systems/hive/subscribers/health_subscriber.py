@@ -4,11 +4,12 @@
 使用内置 os 模块替代 psutil 以减少核心依赖。
 """
 
+import json
 import os
 import sqlite3
-import json
 from pathlib import Path
 from typing import Any
+
 
 class HealthSubscriber:
     def __init__(self, event_bus: Any, root_dir: Path):
@@ -20,12 +21,12 @@ class HealthSubscriber:
     def on_pulse(self, event: Any):
         if event.intent != "system_pulse":
             return
-            
+
         self.pulse_count += 1
-        
+
         # 1. Resource Monitoring
         self._check_load()
-        
+
         # 2. RFC-029: Entropy Radar (Every 10 pulses ~50 min)
         if self.pulse_count % 10 == 0:
             self._scan_for_entropy()
@@ -38,7 +39,7 @@ class HealthSubscriber:
             load_percent = (load1 / cpu_count) * 100
         else:
             load_percent = 0.0
-            
+
         if load_percent > 90:
             print(f"⚠️ [Health] High CPU load detected: {load_percent:.1f}%")
             self.bus.publish({
@@ -60,10 +61,10 @@ class HealthSubscriber:
             conn = sqlite3.connect(str(audit_db))
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
-            
+
             # Count activities per directory in last hour
             query = """
-                SELECT action, payload FROM activity_logs 
+                SELECT action, payload FROM activity_logs
                 WHERE timestamp > datetime('now', '-1 hour')
             """
             cursor.execute(query)
@@ -74,17 +75,17 @@ class HealthSubscriber:
 
             dir_stats = {}
             total_io = len(rows)
-            
+
             for row in rows:
                 try:
                     payload = json.loads(row['payload'])
                     target = payload.get('target', '')
                     if not target: continue
-                    
+
                     # Extract parent directory
                     directory = str(Path(target).parent)
                     dir_stats[directory] = dir_stats.get(directory, 0) + 1
-                except: continue
+                except Exception: continue
 
             # Detect Hotspots (> 30% of total IO)
             for directory, count in dir_stats.items():

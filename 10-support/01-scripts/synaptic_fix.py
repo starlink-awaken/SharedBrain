@@ -27,7 +27,7 @@ def fix_metadata():
                     if new_content != content:
                         path.write_text(new_content, encoding='utf-8')
                         count += 1
-            except: continue
+            except Exception: continue
     print(f"[SynapticFix] Normalized {count} headers.")
 
 if __name__ == "__main__":

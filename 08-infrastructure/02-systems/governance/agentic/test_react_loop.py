@@ -24,7 +24,7 @@ if str(agentic_dir) not in sys.path:
     sys.path.insert(0, str(agentic_dir))
 
 # Import the actual implementation
-from importlib.machinery import SourceFileLoader
+from importlib.machinery import SourceFileLoader  # noqa: E402
 
 # Load react-loop.py (hyphen version with actual implementation)
 react_loop_module = SourceFileLoader(

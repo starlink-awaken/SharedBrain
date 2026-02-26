@@ -9,8 +9,8 @@ sys.path.append(str(ROOT_DIR))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/03-core/Cost"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
-from energy_ledger import BiddingEngine, EnergyLedger
-from ethic_engine import EthicEngine
+from energy_ledger import BiddingEngine, EnergyLedger  # noqa: E402
+from ethic_engine import EthicEngine  # noqa: E402
 
 
 class TestResourceMarketplace(unittest.TestCase):

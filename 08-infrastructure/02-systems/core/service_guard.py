@@ -6,15 +6,14 @@
 使用 urllib 替代 requests 以减少核心依赖。
 """
 
+import logging
 import os
 import subprocess
-import time
-import logging
-import urllib.request
-import urllib.error
 import threading
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
-from typing import Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -59,18 +58,18 @@ class ServiceGuard:
                 try:
                     # 检查命令是否存在
                     subprocess.run(["ollama", "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-                    
+
                     # 启动进程
-                    process = subprocess.Popen(
+                    subprocess.Popen(
                         ["ollama", "serve"],
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
                         start_new_session=True
                     )
-                    
+
                     # 标记为瞬时服务，以便后续回收
                     self.ephemeral_services.add(service_name)
-                    
+
                     # 等待就绪
                     start_time = time.time()
                     while time.time() - start_time < timeout:
@@ -78,11 +77,11 @@ class ServiceGuard:
                         if self.get_service_status("ollama") == "READY":
                             print(f"✅ [Sovereign] {service_name} is now READY.")
                             return True
-                    
+
                     print(f"❌ [Sovereign] {service_name} failed to start within {timeout}s.")
                 except (subprocess.CalledProcessError, FileNotFoundError):
-                    print(f"❌ [Sovereign] 'ollama' command not found in PATH. Please install it for cognitive features.")
-        
+                    print("❌ [Sovereign] 'ollama' command not found in PATH. Please install it for cognitive features.")
+
         return False
 
     def recycle(self):
@@ -93,7 +92,7 @@ class ServiceGuard:
             return
 
         print(f"♻️ [Sovereign] Recycling ephemeral services: {list(self.ephemeral_services)}")
-        
+
         for service in list(self.ephemeral_services):
             if service == "ollama":
                 try:
@@ -108,7 +107,7 @@ class ServiceGuard:
 # 全局单例
 _guard = None
 
-def get_service_guard(root_dir: Optional[Path] = None) -> ServiceGuard:
+def get_service_guard(root_dir: Path | None = None) -> ServiceGuard:
     global _guard
     if _guard is None:
         if root_dir is None:

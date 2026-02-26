@@ -20,6 +20,9 @@ import json
 import logging
 import os
 import re
+
+# Import from existing auth module
+import sys
 import time
 import uuid
 from collections import deque
@@ -31,22 +34,17 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
-# Import from existing auth module
-import sys
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "03-core" / "Security"))
 
 from auth import (
     AuthError,
     Capability,
-    Macaroon,
     PermissionDeniedError,
     Token,
     TokenAuthenticator,
     TokenExpiredError,
     TokenInvalidError,
-    TokenStore,
 )
-
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -767,21 +765,21 @@ class SecureEventBus:
                 topic=topic,
                 reason="Token expired"
             )
-            raise AuthenticationError(f"Token expired: {e}")
+            raise AuthenticationError(f"Token expired: {e}") from e
         except TokenInvalidError as e:
             self.audit_logger.log_auth_failure(
                 agent_id=credentials.agent_id,
                 topic=topic,
                 reason="Invalid token"
             )
-            raise AuthenticationError(f"Invalid token: {e}")
+            raise AuthenticationError(f"Invalid token: {e}") from e
         except PermissionDeniedError as e:
             self.audit_logger.log_permission_denied(
                 agent_id=credentials.agent_id,
                 topic=topic,
                 action="subscribe"
             )
-            raise AuthorizationError(f"Not authorized: {e}")
+            raise AuthorizationError(f"Not authorized: {e}") from e
 
         # Create identity
         identity = AgentIdentity(
@@ -912,7 +910,7 @@ class SecureEventBus:
                 reason="Token expired"
             )
             self._stats["auth_failures"] += 1
-            raise AuthenticationError(f"Token expired: {e}")
+            raise AuthenticationError(f"Token expired: {e}") from e
         except TokenInvalidError as e:
             self.audit_logger.log_auth_failure(
                 agent_id=credentials.agent_id,
@@ -920,14 +918,14 @@ class SecureEventBus:
                 reason="Invalid token"
             )
             self._stats["auth_failures"] += 1
-            raise AuthenticationError(f"Invalid token: {e}")
+            raise AuthenticationError(f"Invalid token: {e}") from e
         except PermissionDeniedError as e:
             self.audit_logger.log_permission_denied(
                 agent_id=credentials.agent_id,
                 topic=topic,
                 action="publish"
             )
-            raise AuthorizationError(f"Not authorized: {e}")
+            raise AuthorizationError(f"Not authorized: {e}") from e
 
         # Create identity
         identity = AgentIdentity(

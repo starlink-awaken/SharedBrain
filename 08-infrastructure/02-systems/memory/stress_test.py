@@ -10,26 +10,20 @@ SEC-004 验证测试
 5. 性能基准测试
 """
 
-import threading
-import time
+import logging
+import os
 import random
 import statistics
-import logging
-import sqlite3
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import List, Tuple, Dict
-from dataclasses import dataclass
 import sys
-import os
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
 
 # 添加项目路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from concurrent_hive_memory import (
-    ConcurrentHiveMemory,
-    InsufficientBalanceError,
-    ConcurrencyError
-)
+from concurrent_hive_memory import ConcurrencyError, ConcurrentHiveMemory, InsufficientBalanceError
 
 logging.basicConfig(
     level=logging.INFO,
@@ -93,7 +87,7 @@ class StressTester:
         def transfer_task(thread_id: int) -> bool:
             """单线程转账任务"""
             local_success = True
-            for i in range(num_transfers // num_threads):
+            for _i in range(num_transfers // num_threads):
                 from_id = f"agent_{random.randint(0, 99):04d}"
                 to_id = f"agent_{random.randint(0, 99):04d}"
 
@@ -349,7 +343,7 @@ class StressTester:
                     max_retries=5
                 )
                 success_count += 1
-            except ConcurrencyError as e:
+            except ConcurrencyError:
                 # 并发冲突是预期内的
                 pass
             except Exception as e:
@@ -419,7 +413,7 @@ class StressTester:
             )
         )
 
-    def run_all_tests(self) -> List[TestResult]:
+    def run_all_tests(self) -> list[TestResult]:
         """运行所有测试"""
         results = []
 
@@ -444,7 +438,7 @@ class StressTester:
         return results
 
 
-def print_report(results: List[TestResult]):
+def print_report(results: list[TestResult]):
     """打印测试报告"""
     print("\n" + "=" * 80)
     print("HiveMemory 并发控制测试报告")

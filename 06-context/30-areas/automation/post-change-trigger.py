@@ -101,7 +101,7 @@ def check_condition(file_path: str, trigger_name: str, rules: dict[str, Any]) ->
                 content = f.read()
                 if "Status: IMPLEMENTED" in content or "**Status**: IMPLEMENTED" in content:
                     return True
-        except:
+        except Exception:
             return False
 
     elif trigger_name == "graph_updated":

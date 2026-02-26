@@ -53,7 +53,7 @@ class EvolutionEffector:
             shutil.move(backup_path, full_path)
             return False
 
-import sys
+import sys  # noqa: E402
 
 if __name__ == "__main__":
     current_path = Path(__file__).resolve()

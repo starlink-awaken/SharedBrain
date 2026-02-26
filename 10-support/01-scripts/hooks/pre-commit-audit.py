@@ -109,7 +109,7 @@ def main():
         # 可能是 worktree 或其他情况
         try:
             subprocess.run(["git", "rev-parse", "--git-dir"], cwd=ROOT_DIR, capture_output=True, check=True)
-        except:
+        except Exception:
             print("⚠️ 不是 git 仓库，跳过审计")
             return 0
 
