@@ -37,5 +37,5 @@ Layer: L4
 
 ---
 
-- [ ] **Track: 全域相干性传播协议 (GCPP) 实施**
+- [x] **Track: 全域相干性传播协议 (GCPP) 实施**
 *Link: [./tracks/gcpp_resonance_20260226/](./tracks/gcpp_resonance_20260226/)*
