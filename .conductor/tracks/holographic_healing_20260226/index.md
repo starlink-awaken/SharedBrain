@@ -1,3 +1,12 @@
+---
+Type: TrackIndex
+Status: WIP
+Version: 1.0
+Owner: '@System'
+Created: '2026-02-26'
+Layer: L4
+---
+
 # Track holographic_healing_20260226 Context
 
 - [Specification](./spec.md)

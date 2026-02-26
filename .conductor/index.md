@@ -21,3 +21,9 @@ Layer: L4
 ## Management
 - [Tracks Registry](./tracks.md)
 - [Tracks Directory](./tracks/)
+
+## Strategic Implementation (V5.2+)
+- [Cognition: Synapse Persistence](./tracks/cognition_synapse_realization_20260226/index.md)
+- [Governance: Trust Circles](./tracks/governance_trust_circles_20260226/index.md)
+- [Economics: Freeze Mechanics](./tracks/economics_freeze_mechanics_20260226/index.md)
+- [Visualization: Visual Gravity](./tracks/visual_gravity_3d_20260226/index.md)
