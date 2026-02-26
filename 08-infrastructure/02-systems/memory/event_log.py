@@ -19,7 +19,7 @@ class EventLogManager:
 
     def __init__(
         self,
-        db_path: str = "07-memory/02-state/event_log.db",
+        db_path: str = "HIVE_CORE.db",
         audit_dir: str = "07-memory/09-audit",
         batch_size: int = 20,  # Increased batch size for better throughput
         batch_timeout: float = 2.0,  # Reduced timeout for faster responsiveness
@@ -27,7 +27,8 @@ class EventLogManager:
         self.db_path = db_path
         self.audit_dir = audit_dir
         # Ensure project root is used for git commands
-        self.project_root = Path(db_path).resolve().parent.parent.parent
+        # Since HIVE_CORE.db is in ROOT, parent is ROOT
+        self.project_root = Path(db_path).resolve().parent
         self.batch_size = batch_size
         self.batch_timeout = batch_timeout
 

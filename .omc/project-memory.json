@@ -433,6 +433,12 @@
       "accessCount": 1,
       "lastAccessed": 1772090966381,
       "type": "directory"
+    },
+    {
+      "path": "07-memory/11-backups/vaults/soul-snapshot-20260218--2203/00-origin/02-meta-arch/core/-patterns.md",
+      "accessCount": 1,
+      "lastAccessed": 1772094261356,
+      "type": "file"
     }
   ],
   "userDirectives": []

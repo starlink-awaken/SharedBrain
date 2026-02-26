@@ -100,7 +100,7 @@ class HiveMemory:
 
     def __init__(
         self,
-        db_path: str = "hive_memory.db",
+        db_path: str = "HIVE_CORE.db",
         isolation_level: IsolationLevel = IsolationLevel.EXCLUSIVE,
         connection_pool_size: int = 5
     ):
