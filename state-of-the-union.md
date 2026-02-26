@@ -5,7 +5,7 @@ Version: 5.0.0
 Owner: '@Prime'
 Created: 2026-02-24
 Updated: 2026-02-24
-Layer: L3
+Layer: L4
 ---
 
 # 📡 SharedBrain Current Status (STATE_OF_THE_UNION)

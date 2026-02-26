@@ -1,0 +1,397 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1772040306578,
+  "projectRoot": "/Volumes/Model/Workspace/SharedBrain",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": ">=18",
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "Python",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "pyproject.toml",
+          "requirements.txt"
+        ]
+      },
+      {
+        "name": "C/C++",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "Makefile"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "pytest",
+        "version": null,
+        "category": "testing"
+      }
+    ],
+    "packageManager": "pnpm",
+    "runtime": "Node.js 18"
+  },
+  "build": {
+    "buildCommand": "make build",
+    "testCommand": "make test",
+    "lintCommand": "ruff check",
+    "devCommand": null,
+    "scripts": {
+      "install:all": "pnpm install",
+      "clean:nodes": "find . -name 'node_modules' -type d -prune -exec rm -rf '{}' +"
+    }
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": true,
+    "workspaces": [],
+    "mainDirectories": [
+      "tests"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "00-origin": {
+      "path": "00-origin",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1772040306543,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md"
+      ]
+    },
+    "01-philosophy": {
+      "path": "01-philosophy",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1772040306545,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md"
+      ]
+    },
+    "02-heaven": {
+      "path": "02-heaven",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1772040306565,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md"
+      ]
+    },
+    "03-vision": {
+      "path": "03-vision",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1772040306565,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md"
+      ]
+    },
+    "04-governance": {
+      "path": "04-governance",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1772040306566,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md",
+        "governance-handbook.md"
+      ]
+    },
+    "05-actors": {
+      "path": "05-actors",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1772040306566,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md"
+      ]
+    },
+    "06-context": {
+      "path": "06-context",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1772040306567,
+      "keyFiles": [
+        "01-registry.md",
+        "AGENTS.md",
+        "INDEX.md"
+      ]
+    },
+    "07-memory": {
+      "path": "07-memory",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1772040306567,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md"
+      ]
+    },
+    "08-infrastructure": {
+      "path": "08-infrastructure",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1772040306567,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md",
+        "bulletin.md"
+      ]
+    },
+    "09-output": {
+      "path": "09-output",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1772040306568,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md",
+        "audit-graph.json"
+      ]
+    },
+    "10-support": {
+      "path": "10-support",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1772040306568,
+      "keyFiles": [
+        "AGENTS.md",
+        "INDEX.md"
+      ]
+    },
+    "Plans": {
+      "path": "Plans",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1772040306569,
+      "keyFiles": []
+    },
+    "conductor": {
+      "path": "conductor",
+      "purpose": null,
+      "fileCount": 7,
+      "lastAccessed": 1772040306569,
+      "keyFiles": [
+        "index.md",
+        "product-guidelines.md",
+        "product.md",
+        "setup_state.json",
+        "tech-stack.md"
+      ]
+    },
+    "tests": {
+      "path": "tests",
+      "purpose": "Test files",
+      "fileCount": 55,
+      "lastAccessed": 1772040306569,
+      "keyFiles": [
+        "__init__.py",
+        "conftest.py",
+        "count_tests.py",
+        "epoch_beta_integration_test.py",
+        "extreme_digital_life_test.py"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "10-support/03-bridge/dashboard.ts",
+      "accessCount": 26,
+      "lastAccessed": 1772085383532,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 15,
+      "lastAccessed": 1772085538600,
+      "type": "directory"
+    },
+    {
+      "path": "SOUL.md",
+      "accessCount": 8,
+      "lastAccessed": 1772085619988,
+      "type": "file"
+    },
+    {
+      "path": "04-governance/02-protocols/synapse-protocol.md",
+      "accessCount": 7,
+      "lastAccessed": 1772043292358,
+      "type": "directory"
+    },
+    {
+      "path": "10-support/01-scripts/consistency_audit.py",
+      "accessCount": 5,
+      "lastAccessed": 1772082936143,
+      "type": "directory"
+    },
+    {
+      "path": "08-infrastructure/02-systems/cortex/cognitive-resonance-governor.md",
+      "accessCount": 5,
+      "lastAccessed": 1772083116442,
+      "type": "directory"
+    },
+    {
+      "path": "04-governance/03-standards/command-standard.md",
+      "accessCount": 5,
+      "lastAccessed": 1772085679080,
+      "type": "directory"
+    },
+    {
+      "path": "10-support/03-bridge/brain.ts",
+      "accessCount": 4,
+      "lastAccessed": 1772083555183,
+      "type": "file"
+    },
+    {
+      "path": "04-governance/03-standards/AOS-role-matrix-spec.md",
+      "accessCount": 3,
+      "lastAccessed": 1772041024741,
+      "type": "directory"
+    },
+    {
+      "path": "04-governance/05-policies/hive-risk-mitigation.md",
+      "accessCount": 3,
+      "lastAccessed": 1772041025155,
+      "type": "directory"
+    },
+    {
+      "path": "07-memory/06-learnings/council-report-hive-sovereignty-v5.md",
+      "accessCount": 3,
+      "lastAccessed": 1772041083789,
+      "type": "directory"
+    },
+    {
+      "path": "07-memory/06-learnings/epoch-beta-retrospective-final.md",
+      "accessCount": 3,
+      "lastAccessed": 1772041097204,
+      "type": "directory"
+    },
+    {
+      "path": "08-infrastructure/02-systems/governance/nectar-resource-model.md",
+      "accessCount": 3,
+      "lastAccessed": 1772083110055,
+      "type": "file"
+    },
+    {
+      "path": "03-vision/02-strategy/v5-beehive-sovereignty-blueprint.md",
+      "accessCount": 3,
+      "lastAccessed": 1772083174525,
+      "type": "directory"
+    },
+    {
+      "path": "02-heaven/04-dynamics/hybrid-incubation-protocol.md",
+      "accessCount": 2,
+      "lastAccessed": 1772040930149,
+      "type": "file"
+    },
+    {
+      "path": "04-governance/03-standards/AOS-aesthetic-hci-standard.md",
+      "accessCount": 2,
+      "lastAccessed": 1772040953050,
+      "type": "file"
+    },
+    {
+      "path": "03-vision/03-capabilities/v5-capability-map.md",
+      "accessCount": 2,
+      "lastAccessed": 1772042271340,
+      "type": "file"
+    },
+    {
+      "path": "04-governance/02-protocols/cognitive-resonance-governor.md",
+      "accessCount": 2,
+      "lastAccessed": 1772083163132,
+      "type": "file"
+    },
+    {
+      "path": "04-governance/02-protocols/nectar-resource-model.md",
+      "accessCount": 2,
+      "lastAccessed": 1772083163549,
+      "type": "file"
+    },
+    {
+      "path": "10-support/03-bridge/sharedbrain-interface.py",
+      "accessCount": 2,
+      "lastAccessed": 1772084703756,
+      "type": "directory"
+    },
+    {
+      "path": "06-context/30-areas/capabilities/system-features.md",
+      "accessCount": 2,
+      "lastAccessed": 1772086360374,
+      "type": "file"
+    },
+    {
+      "path": "08-infrastructure/02-systems/governance/l0_auditor.py",
+      "accessCount": 1,
+      "lastAccessed": 1772040829002,
+      "type": "directory"
+    },
+    {
+      "path": "10-support/01-scripts/governance_check.py",
+      "accessCount": 1,
+      "lastAccessed": 1772040859552,
+      "type": "file"
+    },
+    {
+      "path": "04-governance/02-protocols/sovereign-handshake.md",
+      "accessCount": 1,
+      "lastAccessed": 1772040953457,
+      "type": "file"
+    },
+    {
+      "path": "08-infrastructure/02-systems/ui-1",
+      "accessCount": 1,
+      "lastAccessed": 1772042281037,
+      "type": "directory"
+    },
+    {
+      "path": "07-memory/10-evidence",
+      "accessCount": 1,
+      "lastAccessed": 1772042431429,
+      "type": "directory"
+    },
+    {
+      "path": ".layermap.yaml",
+      "accessCount": 1,
+      "lastAccessed": 1772082685650,
+      "type": "file"
+    },
+    {
+      "path": "brain",
+      "accessCount": 1,
+      "lastAccessed": 1772083443041,
+      "type": "file"
+    },
+    {
+      "path": "04-governance/03-standards",
+      "accessCount": 1,
+      "lastAccessed": 1772088091818,
+      "type": "directory"
+    }
+  ],
+  "userDirectives": []
+}

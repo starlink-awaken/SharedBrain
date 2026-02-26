@@ -66,6 +66,16 @@ async function run() {
     return;
   }
 
+  // Special handling for dashboard command
+  if (command === "dashboard" || command === "面板" || command === "dash") {
+    const dashboardPath = join(ROOT_DIR, "10-support", "03-bridge", "dashboard.ts");
+    spawn("bun", [dashboardPath], {
+      cwd: ROOT_DIR,
+      stdio: "inherit"
+    });
+    return;
+  }
+
   // Dispatch to Python Implementation
   const pythonPath = process.env.PYTHONPATH || "";
   const newPythonPath = `${ROOT_DIR}:${join(ROOT_DIR, "04-governance", "03-standards")}:${join(ROOT_DIR, "08-infrastructure", "02-systems", "matrix")}:${pythonPath}`;

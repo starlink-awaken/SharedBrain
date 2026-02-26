@@ -93,8 +93,8 @@ MVP 阶段的单一验证指标已升级为衡量“生命力”的三维指标�
 
 - **[附录 A: 角色矩阵规范 (AOS Role Matrix Spec)](../../04-governance/03-standards/AOS-role-matrix-spec.md)**
 - **[附录 B: 混合孵化与轮回协议 (Incubation & Samsara Protocol)](../../02-heaven/04-dynamics/hybrid-incubation-protocol.md)**
-- **[附录 C: 认知共振调节器 (CRG Spec)](../../08-infrastructure/02-systems/cortex/cognitive-resonance-governor.md)**
-- **[附录 D: 蜂巢资源模型 (The Nectar Economy Model)](../../08-infrastructure/02-systems/governance/nectar-resource-model.md)**
+- **[附录 C: 认知共振调节器 (CRG Spec)](../../04-governance/02-protocols/cognitive-resonance-governor.md)**
+- **[附录 D: 蜂巢资源模型 (The Nectar Economy Model)](../../04-governance/02-protocols/nectar-resource-model.md)**
 - **[附录 E: 分形主权通信协议 (Fractal Sovereignty Protocol)](../../04-governance/02-protocols/sovereign-handshake.md)**
 - **[附录 F: 审美与 HCI 标准 (AOS Aesthetic & HCI Standard)](../../04-governance/03-standards/AOS-aesthetic-hci-standard.md)**
 - **[附录 G: 风险缓解策略 (Hive Risk Mitigation)](../../04-governance/05-policies/hive-risk-mitigation.md)**

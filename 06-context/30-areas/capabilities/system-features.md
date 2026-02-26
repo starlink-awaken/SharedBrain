@@ -39,6 +39,7 @@ Layer: L3
 | `ask` / `提问` | 核心交互：**意图穿透** -> 主权签名 -> EU 质押 -> **Pro-GENE 组装**。 | `./brain ask "..."` |
 | `complete` / `完成` | **[NEW]** 任务结算：计算 Utility 分数，退还质押并 mint 奖励。 | `./brain 完成 <ID> accept` |
 | `metabolize` / `代谢`| 基因蒸馏：将思维残差固化为 DNA 特质，清理缓冲区。 | `./brain metabolize` |
+| `dashboard` / `面板` | **[NEW]** 系统全景 Dashboard：整合状态、身份、主权、健康、免疫、审计等 10 大模块。 | `./brain dashboard` |
 | `visualize` / `展示` | 视觉相干：更新 Dashboard V5 面板与 3D 知识图谱。 | `./brain visualize` |
 | `symbol` / `符号` | 精准搜索：全域代码符号索引，支持多语言。 | `./brain symbol MyClass` |
 | `qmd` | 语义召回：基于本地 BGE-M3 的 100% 离线检索。 | `./brain qmd search <tag>` |

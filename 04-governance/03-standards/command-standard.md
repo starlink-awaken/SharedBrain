@@ -66,7 +66,7 @@ CommandStandard : Protocol
 | **Memory** | `复盘` | Last N events recap | AGENT | YES |
 | **Cognition**| `思考` | Buffer volatile thoughts (think) | AGENT | YES |
 | **Cognition**| `思维同步`| Save/Load task logic snapshots | AGENT | YES |
-| **Visual** | `展示` | Show dashboard | PUBLIC | YES |
+| **Visual** | `展示` / `dashboard` | Show system dashboard | PUBLIC | YES |
 | **Execution** | `执行` | Execute action | AGENT | YES |
 | **Authority** | `提权` | Temporary L2/L1 elevation (sudo) | AGENT (CCI>0.95)| YES |
 | **Recovery** | `自愈` | Physical S3 rollback (heal) | AGENT | YES |
