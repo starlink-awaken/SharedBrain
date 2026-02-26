@@ -20,5 +20,5 @@ Layer: L4
 
 ---
 
-- [ ] **Track: RFC-028 Phase A: SQLite Vector Migration**
+- [ ] **Track: RFC-028 语义内存 SQLite 化与性能加固**
 *Link: [./tracks/sqlite_vector_migration_20260226/](./tracks/sqlite_vector_migration_20260226/)*
