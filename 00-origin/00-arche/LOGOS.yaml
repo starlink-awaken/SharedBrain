@@ -16,6 +16,7 @@ constants:
   plasticity_ratio: 0.05    # 基因塑性。允许公理随成功经验进行 5% 的微调。
   coherence_depth: 3        # 相干深度。逻辑触达物理验证的跳数。
   resonance_frequency: 100  # 公理共振频率。每 100 次演化必须回归始基校准。
+  evolutionary_reflex: 0.8  # 演化反射。系统对偏差的敏感度。
 
 # --- 2. 存在平面 (Planes of Existence) ---
 planes:

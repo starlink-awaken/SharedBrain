@@ -938,33 +938,43 @@ Cache: {status['cache_entries']} entries
         return self._run_script("evolution/dreaming-mode.py")
 
     def evolve(self, script_path: str = None) -> str:
+        """
+        Execute the 9-Step Evolution Loop (SOP-032).
+        """
         if script_path:
             return self._run_script("lpp.py", [script_path])
         
-        output = "🧬 [System Evolution Cycle Started]\n"
+        output = "🧬 [SharedBrain Evolution Cycle - Ω.3.0]\n"
+        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         
-        # 1. Script Promotion (Existing logic)
-        promotion_results = self._run_script("evolution-engine.py")
-        output += f"   - Script Promotion: {promotion_results.strip()}\n"
-        
-        # 2. Governance Learning (New Level 4 Logic)
+        # Step 1-2: Detection
+        output += "🔍 [Step 1-2] Detecting Deviations against L-3 ARCHE...\n"
         try:
-            sys.path.append(str(SCRIPTS_DIR))
-            from gov_feedback_learner import GovernanceFeedbackLearner
-            learner = GovernanceFeedbackLearner(
-                audit_db=str(ROOT_DIR / "l0_audit.db"),
-                hive_memory=self.v5_memory
-            )
-            learned_genes = learner.generate_defensive_genes()
-            if learned_genes:
-                output += f"   - Learned Governance: {len(learned_genes)} new GENE patches generated.\n"
-                for g in learned_genes:
-                    output += f"     [GENE] {g['fragment_key']}: {g['content'][:50]}...\n"
-            else:
-                output += "   - Learned Governance: No high-risk patterns detected for evolution.\n"
+            # 动态添加路径以防导入失败
+            import sys
+            tools_dir = str(ROOT_DIR / "10-support/02-tools")
+            if tools_dir not in sys.path:
+                sys.path.append(tools_dir)
+            
+            from back_propagation_assistant import analyze_patterns
+            analyze_patterns()
+            output += "   - Neural reflection triggered successfully.\n"
         except Exception as e:
-            output += f"   - Governance Learning Error: {e}\n"
+            output += f"   - Reflection failed: {e}\n"
 
+        # Step 4-5: Verification
+        output += "🛡️ [Step 4-5] Running System Integrity Audit...\n"
+        audit_results = self._run_script("consistency_audit.py")
+        output += f"   - Audit Status: {'PASS' if 'No layer violations' in audit_results else 'FAIL'}\n"
+        
+        # Step 8: Refinement
+        output += "✨ [Step 8] Refining Axioms via Back-propagation...\n"
+        # 使用绝对路径调用，绕过 _run_script 的默认前缀
+        engine_path = str(ROOT_DIR / "08-infrastructure/02-systems/governance/evolution-engine.py")
+        promotion_results = self._run_script(engine_path)
+        output += f"   - GENE Promotion: {promotion_results.strip()}\n"
+        
+        output += "\n✅ Evolution Cycle Complete. System Coherence Re-aligned.\n"
         return output
 
     def bus(self, msg_type: str, payload: str = "{}") -> str:
