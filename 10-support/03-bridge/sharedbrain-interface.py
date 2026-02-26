@@ -562,17 +562,9 @@ class SharedBrainInterface:
         return output
 
     def check(self) -> str:
-        output_parts = []
-
-        # Part 1: Structural check (frontmatter/naming/status)
-        result1 = self._run_script("governance_check.py")
-        output_parts.append("=== Structural Governance Check ===\n" + result1)
-
-        # Part 2: Content compliance check (Authority/meta-mechanism/contracts)
-        result2 = self._run_script("governance-check.py")
-        output_parts.append("=== Content Compliance Check ===\n" + result2)
-
-        return "\n\n".join(output_parts)
+        # Phase 3 (RFC-governance-unification-20260226): unified governance check
+        # governance-check.py (hyphen) checks are now merged into governance_check.py
+        return self._run_script("governance_check.py")
 
     def audit(self) -> str:
         return self._run_script("consistency_audit.py")
