@@ -16,7 +16,7 @@ Type: RFC
 
 - **RFC ID**: rfc--visual-gravity-telemetry-mapping--20260226
 - **提议者**: @Worker-Carrier
-- **状态**: DRAFT
+- **状态**: APPROVED
 - **影响层级**: L4 (产出层 - 视觉与展示)
 
 ## 1. 问题陈述

@@ -16,7 +16,7 @@ Type: RFC
 
 - **RFC ID**: rfc--trust-circles-zkpoa-hardening--20260226
 - **提议者**: @Worker-Carrier
-- **状态**: DRAFT
+- **状态**: APPROVED
 - **影响层级**: L2 (治理层 - 协议与权限)
 
 ## 1. 问题陈述
