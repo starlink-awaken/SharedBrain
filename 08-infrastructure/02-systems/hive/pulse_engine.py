@@ -35,7 +35,7 @@ class HivePulseEngine:
         
         # 初始化订阅者
         self.subscribers = [
-            HealthSubscriber(self.bus),
+            HealthSubscriber(self.bus, self.root_dir),
             EvolutionSubscriber(self.root_dir, self.bus, self.memory),
             WelfareSubscriber(self.bus, self.memory),
             EconomySubscriber(self.bus, ledger)
