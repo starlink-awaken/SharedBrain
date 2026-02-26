@@ -33,6 +33,8 @@ Layer: L2
 - **Violation Clustering**: SQLite-based grouping of recurring deviant patterns.
 - **Autonomous Rule Generation**: LLM-driven drafting of defensive GENEs and RFCs.
 - **Dynamic Safety Interception**: Vision-Lock alignment with the "Highest Intent".
+- **Nectar Reward Engine**: Event-driven minting with dynamic inflation stabilizers.
+- **Royalty Attribution**: Automated creator-dividend distribution via GENE lineage tracking.
 
 ## Visualization & UI
 - **Three.js / react-force-graph-3d**: High-performance 3D knowledge graph rendering.

@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L2
+---
+
 # Product Guide - RFC008: Unified Visualization Architecture
 
 ## Initial Concept
@@ -32,3 +41,4 @@ The visualization system is designed as a **System-wide Service**, abstracted fr
 - **Autonomous Economic Metabolism (RFC-010)**: Realized the "Task-to-Nectar" reward loop. Agents earn EU rewards through verified delivery, supported by a multi-tier welfare system (Daily Grant & Hive Credit) to ensure self-sustained evolution.
 - **Recursive Self-Improvement & Self-Healing (RFC-012)**: Implemented the Evo-Loop engine. The system now autonomously diagnoses security violations, generates defensive rules (GENE patches), and executes self-healing protocols aligned with the "Highest Vision" anchor.
 - **Pro-GENE Logic Scaffolding (RFC-014)**: Reconstructed the GENE system into high-density logic assets. Each fragment is now secured with hardware-level HMAC signatures, supported by an Intent-Parsing Engine and adaptive Synaptic Plasticity for experience-based evolution.
+- **Dynamic Economic Stabilization (RFC-015)**: Activated automated minting with inflation control (Ic) and Legacy Dividends. Established the "Creator-Royalty" loop where GENE authors earn from logic reuse, supported by security-aware utility scoring and Dreaming Mode hibernation.
