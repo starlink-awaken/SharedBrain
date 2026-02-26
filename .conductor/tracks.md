@@ -17,8 +17,3 @@ Layer: L4
 
 - [ ] **Track: RFC-028 语义内存 SQLite 化与性能加固**
 *Link: [./tracks/sqlite_vector_migration_20260226/](./tracks/sqlite_vector_migration_20260226/)*
-
----
-
-- [x] **Track: RFC-029: AMP — 系统自发生态减负协议 (Autopoietic Minimization Protocol)**
-*Link: [./tracks/amp_autopoietic_20260226/](./tracks/amp_autopoietic_20260226/)*
