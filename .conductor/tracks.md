@@ -15,5 +15,10 @@ Layer: L4
 
 ---
 
-- [~] **Track: RFC-032: 全域相干性校准与演化闭环固化 (Global Coherence Alignment)**
+- [x] **Track: RFC-032: 全域相干性校准与演化闭环固化 (Global Coherence Alignment)**
 *Link: [./tracks/coherence_alignment_20260226/](./tracks/coherence_alignment_20260226/)*
+
+---
+
+- [ ] **Track: RFC-033: 全息自愈与结构闭环 (Holographic Self-Healing)**
+*Link: [./tracks/holographic_healing_20260226/](./tracks/holographic_healing_20260226/)*
