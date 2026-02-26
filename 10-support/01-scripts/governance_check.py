@@ -50,7 +50,15 @@ def _load_governance_config() -> dict:
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-GOVERNANCE_DIR = ROOT_DIR / "04-governance"
+try:
+    import sys as _sys_g
+    if str(ROOT_DIR) not in _sys_g.path:
+        _sys_g.path.insert(0, str(ROOT_DIR))
+    from lib.paths import ROOT_DIR, GOVERNANCE_DIR  # noqa: E402, F811
+except ImportError:
+    GOVERNANCE_DIR = ROOT_DIR / "04-governance"
+else:
+    pass  # ROOT_DIR and GOVERNANCE_DIR come from lib.paths
 
 # ANSI colors
 C_RED = "\033[91m"

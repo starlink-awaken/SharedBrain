@@ -11,7 +11,7 @@ Description: Proposes and validates system optimization hypotheses.
 import sqlite3
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 
 class HypothesisEngine:

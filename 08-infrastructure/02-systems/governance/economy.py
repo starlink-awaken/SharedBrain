@@ -1,5 +1,6 @@
 import math
 import time
+from typing import List
 
 
 class NectarLedger:
@@ -66,16 +67,16 @@ class NectarLedger:
         from economy import InflationStabilizer
         stabilizer = InflationStabilizer(self.memory)
         ic = stabilizer.get_inflation_coefficient()
-        
+
         # 2. Tiered Reward logic: Reward = Utility * Base_Multiplier / Ic
         base_multiplier = 2.0
         reward = max(0.0, (utility_score * base_multiplier) / ic)
-        
+
         self.memory.execute_write(
             "UPDATE agents SET eu_balance = eu_balance + ? WHERE agent_id = ?", (reward, agent_id)
         )
         self._log_transaction(agent_id, "MINT_BONUS", reward, trace_id)
-        
+
         if bus:
             bus.publish({
                 "sender": "economy",
@@ -83,7 +84,7 @@ class NectarLedger:
                 "intent": "reward_minted",
                 "payload": {"agent_id": agent_id, "reward": reward, "ic": ic}
             })
-        
+
         print(f"[Economy] Minted {reward:.4f} EU for {agent_id} (Ic: {ic:.2f})")
 
     def distribute_royalty(self, task_id: str, total_reward: float, gene_authors: List[str]):
@@ -93,12 +94,12 @@ class NectarLedger:
         """
         if not gene_authors:
             return
-            
+
         dividend = total_reward * 0.05
         for author in set(gene_authors):
             if author == "@System" or author == "system":
                 continue
-                
+
             self.memory.execute_write(
                 "UPDATE agents SET eu_balance = eu_balance + ? WHERE agent_id = ?", (dividend, author)
             )
@@ -151,7 +152,7 @@ class ResonanceBucket:
         )
         if not res:
             self.memory.execute_write(
-                "INSERT INTO resonance_buckets (agent_id, tokens, last_refill) VALUES (?, ?, ?)", 
+                "INSERT INTO resonance_buckets (agent_id, tokens, last_refill) VALUES (?, ?, ?)",
                 (agent_id, 10.0, time.time())
             )
 
@@ -161,12 +162,12 @@ class ResonanceBucket:
             "SELECT tokens FROM resonance_buckets WHERE agent_id = ?", (agent_id,)
         )
         tokens = res[0]["tokens"]
-        
+
         # Determine Resonance Mode
         if tokens > 8.0: mode = "PARTNER"  # High proactivity
         elif tokens > 3.0: mode = "TOOL"    # Passive execution
         else: mode = "RESTRICTED"          # Minimal response
-        
+
         return {"tokens": tokens, "mode": mode}
 
     def consume(self, agent_id: str, amount: float = 1.0) -> bool:
@@ -195,16 +196,16 @@ class ResonanceBucket:
 
 class UtilityScoringEngine:
     """Hybrid Utility Scoring Engine (RFC-010/015)."""
-    
+
     def __init__(self, feedback_weight: float = 0.7, performance_weight: float = 0.3):
         self.feedback_weight = feedback_weight
         self.performance_weight = performance_weight
 
     def calculate_utility(
-        self, 
-        feedback: str, 
-        exec_time: float, 
-        test_passed: bool, 
+        self,
+        feedback: str,
+        exec_time: float,
+        test_passed: bool,
         partial_progress: float = 1.0,
         security_warnings: int = 0
     ) -> float:
@@ -212,19 +213,19 @@ class UtilityScoringEngine:
         Formula: Utility = ((0.7 * User_Signal) + (0.3 * Performance_Signal)) * Progress * Safety_Penalty
         """
         user_signal = 1.0 if feedback == "accept" else -1.0 if feedback == "reject" else 0.0
-        
+
         # Performance signal (Normalized: < 2s is good, tests must pass)
         perf_signal = (1.0 if exec_time < 2.0 else 0.5) if test_passed else -0.5
-        
+
         base_score = (self.feedback_weight * user_signal) + (self.performance_weight * perf_signal)
-        
+
         # RFC-015: Incremental Progress & Safety Penalty
         safety_penalty = 1.0
         if security_warnings > 0:
             safety_penalty = 0.5 # 50% reduction for any security warning
-            
+
         final_score = base_score * partial_progress * safety_penalty
-        
+
         return round(max(-1.0, min(2.0, final_score)), 4)
 
     def get_inflation_adjusted_multiplier(self, base_multiplier: float, inflation_coeff: float) -> float:
@@ -234,7 +235,7 @@ class UtilityScoringEngine:
 
 class WelfareManager:
     """Welfare & Credit System (RFC-010)."""
-    
+
     def __init__(self, ledger: NectarLedger):
         self.ledger = ledger
 
@@ -257,19 +258,19 @@ class WelfareManager:
             self.ledger.memory.execute_write(
                 "UPDATE agents SET status = 'HIBERNATING' WHERE eu_balance < 5.0 AND status = 'ACTIVE'"
             )
-            
+
             # 2. Exit Hibernation
             self.ledger.memory.execute_write(
                 "UPDATE agents SET status = 'ACTIVE' WHERE eu_balance >= 5.0 AND status = 'HIBERNATING'"
             )
-            
+
             # 3. Dreaming Grant: Hibernating agents get a tiny grant for autonomous maintenance
             hibernating = self.ledger.memory.execute_read("SELECT agent_id FROM agents WHERE status = 'HIBERNATING'")
             for agent in hibernating:
                 a_id = agent["agent_id"]
                 self.ledger.mint(a_id, 0.5)
                 self.ledger._log_transaction(a_id, "DREAMING_GRANT", 0.5, f"dream_{int(time.time())}")
-                
+
             if hibernating:
                 print(f"[Economy] Processed dreaming grants for {len(hibernating)} agents.")
         except Exception as e:
@@ -300,16 +301,16 @@ class InflationStabilizer:
             # 1. Fetch Total Supply
             res = self.memory.execute_read("SELECT SUM(eu_balance) as total FROM agents")
             current_supply = res[0].get("total") or self.base_supply
-            
+
             # 2. Fetch Velocity (Volume in last 1 hour)
             # Volume = Sum of absolute delta in transactions
             vol_res = self.memory.execute_read(
                 "SELECT SUM(ABS(delta)) as vol FROM transactions WHERE timestamp > strftime('%s', 'now', '-1 hour')"
             )
             hourly_volume = vol_res[0].get("vol") or 0.0
-            
+
             velocity_factor = min(0.5, hourly_volume / self.base_supply) # Cap at 0.5
-            
+
             ic = (current_supply / self.base_supply) * (1 + velocity_factor)
             return round(max(1.0, ic), 4)
         except Exception as e:

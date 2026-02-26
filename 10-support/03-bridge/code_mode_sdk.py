@@ -4,6 +4,11 @@ import sys
 
 from secure_sandbox import SecureSandbox
 
+# Project root — must be defined before any path-dependent imports
+root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+if root_dir not in sys.path:
+    sys.path.append(root_dir)
+
 # Import GBNF validator
 gbnf_validator = None
 try:
@@ -12,11 +17,6 @@ try:
     gbnf_validator = GBNFValidator()
 except ImportError:
     pass  # Graceful degradation if GBNF not available
-
-# Add project root to sys.path
-root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-if root_dir not in sys.path:
-    sys.path.append(root_dir)
 
 class CodeModeSDK:
     """
