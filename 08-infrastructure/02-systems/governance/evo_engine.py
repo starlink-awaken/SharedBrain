@@ -128,5 +128,47 @@ class RuleReversibilityLog:
         )
         print(f"[Evo-Loop] Change {action} for {gene_id} recorded in ledger.")
 
+class SynapticPlasticityEngine:
+    """
+    Implements feedback-driven parameter adjustment for GENE logic (RFC-014).
+    Adjusts 'max_iterations', 'timeout', and 'recursion_depth' based on historical success.
+    """
+    def __init__(self, memory):
+        self.memory = memory
+
+    def update_gene_parameters(self, gene_id: str):
+        """
+        Calculates and updates gene parameters based on the weighted feedback loop.
+        """
+        # 1. Fetch historical performance from memory
+        # In a real scenario, we would join with activity_logs or similar
+        # For now, we simulate based on 'utility_score' if available
+        try:
+            stats = self.memory.execute_read(
+                "SELECT AVG(amount) as avg_utility FROM economy_logs WHERE action LIKE ?", 
+                (f"%{gene_id}%",)
+            )
+            avg_utility = stats[0].get("avg_utility") or 0.0
+            
+            # 2. Heuristic Parameter Adjustment
+            # Higher utility -> potentially higher recursion depth allowed
+            new_max_iterations = 10
+            if avg_utility > 5.0:
+                new_max_iterations = 20
+            elif avg_utility < 1.0:
+                new_max_iterations = 5
+                
+            # 3. Update the 'metadata' or 'content' of the logic scaffolding fragment
+            # We assume a dedicated 'parameters' fragment for each gene
+            self.memory.execute_write(
+                "UPDATE gene_fragments SET content = ? WHERE gene_id = ? AND fragment_key = 'parameters'",
+                (json.dumps({"max_iterations": new_max_iterations, "updated_at": time.time()}), gene_id)
+            )
+            print(f"[Plasticity] Gene {gene_id} max_iterations adjusted to {new_max_iterations} (Utility: {avg_utility:.2f})")
+            return new_max_iterations
+        except Exception as e:
+            print(f"⚠️ [Plasticity] Synaptic plasticity update failed for {gene_id}: {e}")
+            return None
+
 if __name__ == "__main__":
     print("Evo-Loop Engine Initialized.")

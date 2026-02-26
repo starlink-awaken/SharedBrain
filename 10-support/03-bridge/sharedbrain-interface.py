@@ -231,14 +231,22 @@ class SharedBrainInterface:
         
         # RFC-014: Logic Modules display
         modules = self.v5_memory.execute_read(
-            "SELECT gene_id, priority FROM gene_fragments WHERE gene_id LIKE ?",
-            (f"%{role.strip('@')}%",)
+            "SELECT gene_id, fragment_key, priority FROM gene_fragments WHERE gene_id LIKE ?",
+            (f"%{role.replace('@', '')}%",)
         )
         if modules:
-            # Group by gene_id
-            unique_mods = list({m['gene_id'] for m in modules})
-            module_str = ", ".join(unique_mods[:3])
-            output += f"Logic Mods:  {C_CYAN}{module_str}{C_RESET}\n"
+            # Group by gene_id and calculate average plasticity (priority)
+            from collections import defaultdict
+            mods_stats = defaultdict(list)
+            for m in modules:
+                mods_stats[m['gene_id']].append(m['priority'])
+            
+            module_lines = []
+            for m_id, priorities in list(mods_stats.items())[:3]:
+                avg_p = sum(priorities) / len(priorities)
+                module_lines.append(f"{m_id}({avg_p:.0f})")
+            
+            output += f"Logic Mods:  {C_CYAN}{', '.join(module_lines)}{C_RESET}\n"
         
         output += f"EventBus:    {C_GREEN}● ACTIVE{C_RESET}\n"
         output += f"L0 Auditor:  {C_GREEN}● RUNNING{C_RESET}\n"
