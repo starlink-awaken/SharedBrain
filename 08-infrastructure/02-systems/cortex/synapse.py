@@ -1215,31 +1215,26 @@ def keyword_overlap_score(query_terms: list, doc_terms: list) -> float:
 
 
 def sync_vectors(nodes: dict):
-    """RFC-027: Batch sync embeddings for all nodes."""
+    """RFC-028: SQLite-optimized incremental sync."""
     if not SEMANTIC_ENGINE:
         return
     
-    print(f"       {C_CYAN}Syncing vectors for {len(nodes)} nodes...{C_RESET}")
+    print(f"       {C_CYAN}Syncing structured memory for {len(nodes)} nodes...{C_RESET}")
     count = 0
     for path, node in nodes.items():
         title = node.get("title", "")
-        # Semantic content identification: Title + Path
         content = f"{title} {path}"
-        # This will auto-hit cache or trigger re-indexing
-        SEMANTIC_ENGINE.get_embedding(content)
+        # RFC-028: Pass path for accurate SQLite incremental check
+        SEMANTIC_ENGINE.get_embedding(content, path=path)
         count += 1
         if count % 100 == 0:
             print(f"       Indexed {count}/{len(nodes)} nodes...")
     
-    SEMANTIC_ENGINE.sync_cache()
-    print(f"       {C_GREEN}Vector sync complete.{C_RESET}")
+    print(f"       {C_GREEN}Structured memory sync complete.{C_RESET}")
 
 
 def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
-    """Protocol-M hybrid retrieval: combine BM25 + true local vector scoring.
-    
-    Optimized via RFC-027 Vector Caching.
-    """
+    """Protocol-M hybrid retrieval: Optimized via RFC-028 SQLite Vector Memory."""
     query_terms = [t.lower() for t in re.split(r"[\s/\-_.,;:!?]+", query) if len(t) > 1]
     if not query_terms:
         return []
@@ -1248,10 +1243,15 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
     bm25_weight = config["hybrid_ratio"]["bm25"]
     top_k = config.get("top_k", 10)
 
-    # Fetch query vector for true semantic search (never cached, intent is unique)
+    # 1. Fetch query vector
     query_vec = []
     if SEMANTIC_ENGINE:
         query_vec = SEMANTIC_ENGINE.get_embedding(query, use_cache=False)
+
+    # 2. RFC-028: Batch Load all cached vectors from SQLite
+    all_vectors = {}
+    if SEMANTIC_ENGINE and query_vec:
+        all_vectors = SEMANTIC_ENGINE.load_all_vectors()
 
     all_docs = {}
     for path, node in nodes.items():
@@ -1274,12 +1274,12 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
         # 1. BM25 Score
         bm25_s = bm25_score(query_terms, doc["terms"], avg_dl)
         
-        # 2. Vector Score (True Semantic or Overlap Fallback)
-        if query_vec and SEMANTIC_ENGINE:
-            # RFC-027: Load from cache
-            doc_vec = SEMANTIC_ENGINE.get_embedding(doc["title"] + " " + path)
-            vector_s = SEMANTIC_ENGINE.cosine_similarity(query_vec, doc_vec)
+        # 2. Vector Score (True Semantic)
+        vector_s = 0.0
+        if query_vec and path in all_vectors:
+            vector_s = SEMANTIC_ENGINE.cosine_similarity(query_vec, all_vectors[path])
         else:
+            # Fallback to keyword overlap if no vector exists yet
             vector_s = keyword_overlap_score(query_terms, doc["terms"])
             
         combined = bm25_weight * bm25_s + vector_weight * vector_s
