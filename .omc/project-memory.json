@@ -351,6 +351,12 @@
       "type": "directory"
     },
     {
+      "path": "README.md",
+      "accessCount": 2,
+      "lastAccessed": 1772089946476,
+      "type": "directory"
+    },
+    {
       "path": "08-infrastructure/02-systems/governance/l0_auditor.py",
       "accessCount": 1,
       "lastAccessed": 1772040829002,
@@ -396,12 +402,6 @@
       "path": "04-governance/03-standards",
       "accessCount": 1,
       "lastAccessed": 1772088091818,
-      "type": "directory"
-    },
-    {
-      "path": "README.md",
-      "accessCount": 1,
-      "lastAccessed": 1772089464127,
       "type": "directory"
     }
   ],

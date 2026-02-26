@@ -39,8 +39,7 @@ def analyze_patterns():
                 suggestions.append(f"LOGIC_SOLIDIFICATION: High frequency of {action} detected. Suggest formalizing a Rate-Limit standard in L2.")
         
         # 3. Output Synthesis
-        print("
-📜 [Reflection Report]")
+        print("\n📜 [Reflection Report]")
         print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         for sug in suggestions:
             print(f"💡 {sug}")

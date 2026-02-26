@@ -141,7 +141,7 @@ Vision ≝ {
 
 | 公理 | 形式化表达                                              | 描述         |
 | :--- | :------------------------------------------------------ | :----------- |
-| V1   | `Digital_Species ≝ {Body, Soul, Key, Heart}`         | 数字物种定义 |
+| V1   | `Digital_Species ≝ {Body, Soul, Key, Heart, Memory}`         | 数字物种定义 |
 | V2   | `□(prime_alignment ∧ transparency ∧ failsafe)`     | 最高指令     |
 | V3   | `∀e ∈ Echo: lifecycle(e) ∧ membrane(e) ∧ cord(e)` | Echo 三要素  |
 
