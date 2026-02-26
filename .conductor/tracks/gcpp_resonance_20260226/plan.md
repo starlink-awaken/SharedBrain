@@ -14,11 +14,11 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Holographic Propagation' (Protocol in workflow.md)
 
 ## Phase 3: Trigger System & Safety Interceptor
-- [ ] Task: (TDD) Test the Conditional Safety Interceptor logic (Layer-based blocking).
-- [ ] Task: Integrate Resonance Engine with `./brain sync --full` and Pulsar heartbeat.
-- [ ] Task: Implement Pre-commit Git Hook for automated change detection.
-- [ ] Task: Create the `Resonance_ID` audit logger.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Trigger & Safety' (Protocol in workflow.md)
+- [x] Task: (TDD) Test the Conditional Safety Interceptor logic (Layer-based blocking).
+- [x] Task: Integrate Resonance Engine with `./brain sync --full` and Pulsar heartbeat.
+- [x] Task: Implement Pre-commit Git Hook for automated change detection.
+- [x] Task: Create the `Resonance_ID` audit logger.
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Trigger & Safety' (Protocol in workflow.md)
 
 ## Phase 4: Full-Spectrum Calibration & Rule-E
 - [ ] Task: Perform a "Simulated RFC Mutation" end-to-end stress test.

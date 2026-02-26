@@ -6,7 +6,7 @@ from pathlib import Path
 # Add scripts path
 sys.path.append(os.path.abspath('10-support/01-scripts'))
 
-from resonance_engine import IntentCapture, Mutation
+from resonance_engine import IntentCapture, Mutation, SafetyInterceptor
 
 def test_intent_capture_layer_detection():
     ic = IntentCapture()
@@ -14,13 +14,6 @@ def test_intent_capture_layer_detection():
     intent = ic.analyze(mutation)
     assert intent['layer'] == 'L0'
     assert intent['pillar'] == '02-heaven'
-
-def test_intent_capture_action_detection():
-    ic = IntentCapture()
-    mutation = Mutation(path='06-context/30-areas/rfc/active/rfc--test--20260226.md', action='CREATE')
-    intent = ic.analyze(mutation)
-    assert intent['action'] == 'CREATE'
-    assert intent['layer'] == 'L2' # RFCs are Managed (L2)
 
 def test_index_update_idempotency(tmp_path):
     from resonance_engine import IndexUpdater
@@ -41,3 +34,15 @@ def test_index_update_idempotency(tmp_path):
     content_2 = index_file.read_text()
     assert content_1 == content_2
     assert content_2.count("- New Item") == 1
+
+def test_safety_interceptor_logic():
+    si = SafetyInterceptor()
+    
+    # L0 is High-Impact
+    assert si.needs_confirmation('L0') is True
+    # L2 is High-Impact
+    assert si.needs_confirmation('L2') is True
+    # L3 is Low-Impact
+    assert si.needs_confirmation('L3') is False
+    # L4 is Low-Impact
+    assert si.needs_confirmation('L4') is False

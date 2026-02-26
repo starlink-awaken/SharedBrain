@@ -1,5 +1,7 @@
 import os
 import re
+import uuid
+import subprocess
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 
@@ -47,18 +49,14 @@ class IndexUpdater:
     
     def update(self, file_path: str, section_header: str, new_item: str):
         if not os.path.exists(file_path):
-            print(f'[IndexUpdater] Skip: {file_path} not found')
             return
             
         with open(file_path, 'r') as f:
             content = f.read()
             
-        # Check if item already exists
         if new_item in content:
             return
             
-        print(f'[IndexUpdater] Updating {file_path} -> {section_header}')
-        # Find section and append
         pattern = rf'({re.escape(section_header)}.*?)(\n\n|\Z)'
         if re.search(pattern, content, re.DOTALL):
             new_content = re.sub(pattern, rf'\1\n{new_item}\2', content, flags=re.DOTALL)
@@ -72,8 +70,15 @@ class SemanticAdapter:
     """Handles semantic updates to prose documents."""
     
     def suggest_prose_update(self, intent: Dict) -> str:
-        # Prototype: generate a semantic summary for README/Bulletin
         return f"- **{intent['filename']}**: {intent['action']} in {intent['layer']} ({intent['pillar']})"
+
+class SafetyInterceptor:
+    """Blocks or allows updates based on impact layer."""
+    
+    HIGH_IMPACT_LAYERS = ['L-2', 'L-1', 'L0', 'L1', 'L2']
+    
+    def needs_confirmation(self, layer: str) -> bool:
+        return layer in self.HIGH_IMPACT_LAYERS
 
 class ResonanceEngine:
     """Main engine for GCPP propagation."""
@@ -81,34 +86,61 @@ class ResonanceEngine:
         self.ic = IntentCapture()
         self.updater = IndexUpdater()
         self.semantic = SemanticAdapter()
+        self.safety = SafetyInterceptor()
+        self.resonance_id = str(uuid.uuid4())[:8]
+
+    def get_mutations_from_git(self) -> List[Mutation]:
+        """Detects changed files using git diff."""
+        try:
+            # Check staged and unstaged changes
+            cmd = ['git', 'diff', 'HEAD', '--name-status']
+            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            mutations = []
+            for line in result.stdout.strip().split('\n'):
+                if not line: continue
+                status, path = line.split(None, 1)
+                action = 'UPDATE' if status == 'M' else 'CREATE' if status == 'A' else 'DELETE'
+                mutations.append(Mutation(path, action))
+            return mutations
+        except subprocess.CalledProcessError:
+            return []
 
     def propagate(self, intent: Dict):
-        path = intent['path']
         layer = intent['layer']
+        if self.safety.needs_confirmation(layer):
+            print(f'[Safety] HIGH IMPACT detected ({layer}). Skip auto-propagation.')
+            return
+            
+        self._execute_propagation(intent)
+
+    def _execute_propagation(self, intent: Dict):
         pillar = intent['pillar']
         filename = intent['filename']
+        layer = intent['layer']
         
-        # Wave 1: Pillar INDEX update
-        pillar_index = f'{pillar}/INDEX.md'
-        self.updater.update(pillar_index, '## Directory', f'- [{filename}](./{filename})')
+        print(f'[Resonance] ID: {self.resonance_id} | Propagating {filename}...')
         
-        # Wave 2: RFC specific propagation
+        # Wave 1: Pillar INDEX
+        self.updater.update(f'{pillar}/INDEX.md', '## Directory', f'- [{filename}](./{filename})')
+        
+        # Wave 2: RFC / Bulletin
         if layer == 'L2' and 'rfc--' in filename:
             self.updater.update('06-context/30-areas/rfc/INDEX.md', '## Active RFCs', f'- [{filename}](./active/{filename})')
             summary = self.semantic.suggest_prose_update(intent)
-            self.updater.update('08-infrastructure/01-hive/Bulletin.md', '## Recent Updates', summary)
+            self.updater.update('08-infrastructure/01-hive/Bulletin.md', '## Recent Updates', f'{summary} (Resonance: {self.resonance_id})')
 
-        # Wave 3: Governance update
-        if layer in ['L0', 'L1', 'L2']:
-            self.updater.update('04-governance/INDEX.md', '## Active Standards', f'- [{filename}](./03-standards/{filename})')
+    def run(self, mutations: Optional[List[Mutation]] = None):
+        if mutations is None:
+            mutations = self.get_mutations_from_git()
+            
+        if not mutations:
+            print('[GCPP] No mutations detected.')
+            return
 
-    def run(self, mutations: List[Mutation]):
         for m in mutations:
             intent = self.ic.analyze(m)
-            print(f'[GCPP] Detected mutation: {intent}')
             self.propagate(intent)
 
 if __name__ == '__main__':
-    # Example run
     engine = ResonanceEngine()
-    engine.run([Mutation('06-context/30-areas/rfc/active/rfc--test--20260226.md', 'CREATE')])
+    engine.run()
