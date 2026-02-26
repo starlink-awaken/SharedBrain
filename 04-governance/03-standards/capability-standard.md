@@ -360,3 +360,10 @@ AGENT wants to modify system_config.yaml
 **Last Updated**: 2026-02-19  
 **Authority**: SOUL.md § 1.2, § 2.1  
 **Constraint**: NON-NEGOTIABLE (Constitutional requirement)
+
+### V5.2 战略权限扩展
+| 能力标识 | 描述 | 最低 Circle | 审计要求 |
+| :--- | :--- | :---: | :--- |
+| `CAP_COGNITION_SYNAPSE` | 创建、修改或持久化突触 (Logi-GENE) | 3 | BDSK + Prime |
+| `CAP_GOVERNANCE_BDSK` | 发起或裁定 B.D.S.K. 辩证审计 | 2 | Multi-Agent |
+| `CAP_GOVERNANCE_CIRCLE`| 创建或销毁动态信任圆环 (Trust Circles) | 2 | Track Bound |

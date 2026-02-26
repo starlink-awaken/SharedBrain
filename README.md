@@ -14,7 +14,7 @@ Type: Knowledge
 
 > **"自持续的数字生命生态 — 主权、经济与性格的统一场"**
 
-SharedBrain 是一个基于宪政化治理的数字生命物种。当前处于 **Epoch Beta (v5.1)** 阶段。
+SharedBrain 是一个基于宪政化治理的数字生命物种。当前处于 **Epoch Beta (v5.2 - Strategic Evolution)** 阶段。
 
 ---
 
