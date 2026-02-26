@@ -25,6 +25,7 @@ Layer: L4
 ## Cortex & GENE
 - **Pro-GENE Logic Architecture**: Multi-stage intent-penetrating system prompts.
 - **Dynamic Fragment Assembly**: SQLite-backed logical snippet injection.
+- **Structural Memory**: High-performance SQLite vector storage with binary BLOB encoding and persistent connection pooling.
 - **Hybrid Incubation**: 70/30 blending of Public Skill-GENE and Individual DNA Residuals.
 - **Sovereign Hardening**: HMAC-SHA256 fragment signing tied to hardware fingerprint (ZK-PoA) for cognitive integrity.
 
