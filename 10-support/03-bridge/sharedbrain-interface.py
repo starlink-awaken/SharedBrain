@@ -555,7 +555,17 @@ class SharedBrainInterface:
         return output
 
     def check(self) -> str:
-        return self._run_script("governance_check.py")
+        output_parts = []
+
+        # Part 1: Structural check (frontmatter/naming/status)
+        result1 = self._run_script("governance_check.py")
+        output_parts.append("=== Structural Governance Check ===\n" + result1)
+
+        # Part 2: Content compliance check (Authority/meta-mechanism/contracts)
+        result2 = self._run_script("governance-check.py")
+        output_parts.append("=== Content Compliance Check ===\n" + result2)
+
+        return "\n\n".join(output_parts)
 
     def audit(self) -> str:
         return self._run_script("consistency_audit.py")
