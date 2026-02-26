@@ -18,7 +18,7 @@ Version: 0.1
 Owner: '@Worker-Claude'
 Authority: .layermap.yaml + system-layering.md + RFC-SIGMA-FRAMEWORK-20260216 + Meta-Methodology-20260216
 Created: 2026-02-16
-Layer: L2
+Layer: L3
 Constraint: REQUIRED
 Type: Knowledge
 ---

@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L3
+---
+
 # TODO 扫描报告 (V5 - 源码区绝对降噪版)
 
 生成时间: 2026-02-20 21:11:38

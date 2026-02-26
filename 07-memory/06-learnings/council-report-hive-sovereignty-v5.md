@@ -1,6 +1,6 @@
 ---
 Type: Report
-Status: COMPLETE
+Status: ARCHIVED
 Version: 1.2
 Owner: '@Council'
 Created: 2026-02-23

@@ -25,7 +25,7 @@ Rfc  system health recovery  20260217 ≝ { ... }
 > Status: REVIEW
 > Author: @Worker-Antigravity
 > Priority: P0 (SOUL.md S3 公理级偏离)
-> Layer: L2
+> Layer: L3
 > Deadline: 2026-02-21
 
 ---

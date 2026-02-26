@@ -12,12 +12,15 @@ import time
 import logging
 import urllib.request
 import urllib.error
+import threading
 from pathlib import Path
 from typing import Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
 
 class ServiceGuard:
+    _lock = threading.Lock()
+
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.ollama_url = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
@@ -43,43 +46,42 @@ class ServiceGuard:
 
     def wake_up(self, service_name: str = "ollama", timeout: int = 15) -> bool:
         """
-        按需唤醒服务
+        按需唤醒服务（线程安全版）
         """
-        current_status = self.get_service_status(service_name)
-        if current_status != "DORMANT":
-            return True
+        with self._lock:
+            current_status = self.get_service_status(service_name)
+            if current_status != "DORMANT":
+                return True
 
-        print(f"🚀 [Sovereign] Service '{service_name}' is DORMANT. Initiating ACEA Cold Start...")
+            print(f"🚀 [Sovereign] Service '{service_name}' is DORMANT. Initiating ACEA Cold Start...")
 
-        if service_name == "ollama":
-            try:
-                # 检查命令是否存在
-                subprocess.run(["ollama", "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-                
-                # 启动进程
-                # 使用 nohup 风格启动，确保脱离父进程生命周期（受 ServiceGuard 管理）
-                # 在 macOS/Linux 上使用 start_new_session=True
-                process = subprocess.Popen(
-                    ["ollama", "serve"],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    start_new_session=True
-                )
-                
-                # 标记为瞬时服务，以便后续回收
-                self.ephemeral_services.add(service_name)
-                
-                # 等待就绪
-                start_time = time.time()
-                while time.time() - start_time < timeout:
-                    time.sleep(1)
-                    if self.get_service_status("ollama") == "READY":
-                        print(f"✅ [Sovereign] {service_name} is now READY.")
-                        return True
-                
-                print(f"❌ [Sovereign] {service_name} failed to start within {timeout}s.")
-            except (subprocess.CalledProcessError, FileNotFoundError):
-                print(f"❌ [Sovereign] 'ollama' command not found in PATH. Please install it for cognitive features.")
+            if service_name == "ollama":
+                try:
+                    # 检查命令是否存在
+                    subprocess.run(["ollama", "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+                    
+                    # 启动进程
+                    process = subprocess.Popen(
+                        ["ollama", "serve"],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        start_new_session=True
+                    )
+                    
+                    # 标记为瞬时服务，以便后续回收
+                    self.ephemeral_services.add(service_name)
+                    
+                    # 等待就绪
+                    start_time = time.time()
+                    while time.time() - start_time < timeout:
+                        time.sleep(1)
+                        if self.get_service_status("ollama") == "READY":
+                            print(f"✅ [Sovereign] {service_name} is now READY.")
+                            return True
+                    
+                    print(f"❌ [Sovereign] {service_name} failed to start within {timeout}s.")
+                except (subprocess.CalledProcessError, FileNotFoundError):
+                    print(f"❌ [Sovereign] 'ollama' command not found in PATH. Please install it for cognitive features.")
         
         return False
 

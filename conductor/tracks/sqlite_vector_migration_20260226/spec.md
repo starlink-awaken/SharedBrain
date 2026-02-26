@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-26
+Layer: L4
+---
+
 # Specification - RFC-028 Phase A: Structural Memory (SQLite Migration)
 
 ## Overview

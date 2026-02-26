@@ -45,6 +45,18 @@ class EventBus:
 
         # Route to subscribers
         receiver = event.receiver
+        
+        # RFC-026: Support broadcast via "all"
+        if receiver == "all":
+            all_targets = list(self.subscribers.values())
+            for callbacks in all_targets:
+                for callback in callbacks:
+                    try:
+                        callback(event)
+                    except Exception as e:
+                        print(f"[EventBus] Error in broadcast subscriber: {e}")
+            return
+
         if receiver in self.subscribers:
             for callback in self.subscribers[receiver]:
                 try:

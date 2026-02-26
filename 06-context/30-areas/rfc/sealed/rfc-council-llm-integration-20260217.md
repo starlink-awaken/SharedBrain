@@ -31,7 +31,7 @@ CouncilLLMIntegration ⊆ Epoch-3
 > Author: @Worker-Claude
 > Reviewer: -
 > Priority: P1
-> Layer: L2
+> Layer: L3
 > Deadline: 2026-02-24
 
 ---

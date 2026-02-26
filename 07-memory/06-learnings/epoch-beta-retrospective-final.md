@@ -1,6 +1,6 @@
 ---
 Type: Retrospective
-Status: COMPLETED
+Status: ARCHIVED
 Version: 2.0.0
 Owner: '@Worker-Carrier'
 Created: '2026-02-23'

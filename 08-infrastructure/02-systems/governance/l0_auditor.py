@@ -153,11 +153,15 @@ class L0Auditor(threading.Thread):
         # 1. ZK-PoA Proof Verification (Non-interactive)
         if proof:
             # v2 Verification: Verify the attached proof
+            # Check proof is dict format (v2), reject legacy v1 string format
+            if not isinstance(proof, dict):
+                self.log_violation(trace_id, sender, "INVALID_PROOF_FORMAT", "FREEZE", "Proof must be dict (v2 format), rejecting legacy v1")
+                return False
             if not self.poa.verify_proof(proof):
                 self.log_violation(trace_id, sender, "INVALID_PROOF", "FREEZE", "ZK-PoA v2 proof verification failed")
                 return False
         else:
-            # Fallback to v1: Local regeneration check
+            # Fallback: Local regeneration check
             try:
                 local_proof = self.poa.generate_proof()
                 if not self.poa.verify_proof(local_proof):

@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L4
+---
+
 # Track pro_gene_scaffolding_20260225 Context
 
 - [Specification](./spec.md)

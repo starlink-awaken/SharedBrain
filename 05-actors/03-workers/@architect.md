@@ -2,7 +2,8 @@
 Type: Worker
 Status: ACTIVE
 Version: 2.0.0
-Owner: '@Prime'
+Owner:
+Layer: L3
 Authority: 04-governance/INDEX.md
 Created: '2026-02-18'
 Updated: '2026-02-25'
