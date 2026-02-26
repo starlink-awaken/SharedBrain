@@ -267,6 +267,12 @@
       "type": "file"
     },
     {
+      "path": "03-vision/03-capabilities/v5-capability-map.md",
+      "accessCount": 4,
+      "lastAccessed": 1772088114039,
+      "type": "file"
+    },
+    {
       "path": "04-governance/03-standards/AOS-role-matrix-spec.md",
       "accessCount": 3,
       "lastAccessed": 1772041024741,
@@ -312,12 +318,6 @@
       "path": "04-governance/03-standards/AOS-aesthetic-hci-standard.md",
       "accessCount": 2,
       "lastAccessed": 1772040953050,
-      "type": "file"
-    },
-    {
-      "path": "03-vision/03-capabilities/v5-capability-map.md",
-      "accessCount": 2,
-      "lastAccessed": 1772042271340,
       "type": "file"
     },
     {
@@ -390,6 +390,12 @@
       "path": "04-governance/03-standards",
       "accessCount": 1,
       "lastAccessed": 1772088091818,
+      "type": "directory"
+    },
+    {
+      "path": "04-governance/03-standards/capability-standard.md",
+      "accessCount": 1,
+      "lastAccessed": 1772088099322,
       "type": "directory"
     }
   ],
