@@ -34,8 +34,3 @@ Layer: L4
 
 - [ ] **Track: Visualization: Visual Gravity & 3D Telemetry Implementation**
 *Link: [./tracks/visual_gravity_3d_20260226/](./tracks/visual_gravity_3d_20260226/)*
-
----
-
-- [x] **Track: 全域相干性传播协议 (GCPP) 实施**
-*Link: [./tracks/gcpp_resonance_20260226/](./tracks/gcpp_resonance_20260226/)*
