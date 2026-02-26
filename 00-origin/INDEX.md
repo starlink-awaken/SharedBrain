@@ -20,6 +20,7 @@ Genesis Origin Layer - Declarations and Meta-Vision
 00-origin 是 SharedBrain 的起点，定义了系统的“为什么”。它包含元愿景框架、核心宣言、身份定义以及长期发展的蓝图。
 
 ## STRUCTURE
+- [**00-arche/**](./00-arche/MANIFESTO.md) (L-3 Primordial Seed)
 - [**01-meta-vision/**](./01-meta-vision/)
 - [**02-meta-arch/**](./02-meta-arch/INDEX.md)
 - [**03-manifesto/**](./03-manifesto/)
