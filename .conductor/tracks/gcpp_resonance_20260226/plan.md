@@ -7,11 +7,11 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Engine Foundation' (Protocol in workflow.md)
 
 ## Phase 2: Holographic Propagation (Wave 1-4)
-- [ ] Task: (TDD) Verify regex-based index updates for idempotency.
-- [ ] Task: Implement Wave 1 & 2: Gateway (README/INDEX) and Governance (Matrix) propagation.
-- [ ] Task: Implement Wave 3 & 4: Map (AGENTS/Features) and Memory (State/Synapse) updates.
-- [ ] Task: Develop the LLM-Semantic adapter for prose consistency.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Holographic Propagation' (Protocol in workflow.md)
+- [x] Task: (TDD) Verify regex-based index updates for idempotency.
+- [x] Task: Implement Wave 1 & 2: Gateway (README/INDEX) and Governance (Matrix) propagation.
+- [x] Task: Implement Wave 3 & 4: Map (AGENTS/Features) and Memory (State/Synapse) updates.
+- [x] Task: Develop the LLM-Semantic adapter for prose consistency.
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Holographic Propagation' (Protocol in workflow.md)
 
 ## Phase 3: Trigger System & Safety Interceptor
 - [ ] Task: (TDD) Test the Conditional Safety Interceptor logic (Layer-based blocking).
