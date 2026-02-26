@@ -1,8 +1,8 @@
 ---
 Status: ACTIVE
-Version: 5.2.0
+Version: 5.3.0
 Owner: '@Board'
-Authority: 03-vision/02-strategy/phase3-symbiosis-blueprint.md
+Authority: 00-origin/00-arche/LOGOS.yaml
 Created: '2026-02-21'
 Updated: '2026-02-26'
 Layer: L3
@@ -11,72 +11,56 @@ Type: CapabilityMap
 
 # 🧬 Capability Master — SharedBrain Dynamic Authority Matrix
 
-**Last Updated**: 2026-02-26  
-**Epoch**: BETA (v5.2)  
-**Description**: SSOT for all realized and planned capabilities. Now includes V5.2 Autonomy & Metabolism protocols.
+**Epoch**: BETA (v5.3)  
+**Description**: SSOT for all realized capabilities. Now grounded in L-3 ARCHE Ω.3.0.
 
 ---
 
 ## 🎯 Legend
-- `[x] REALIZED`: Implementation verified and operational.
-- `[ ] PLANNED`: Awaiting implementation.
+- `[x] REALIZED`: Verified and operational in HIVE_CORE.
 - **CCI**: Capability Confidence Index (0.0 to 1.0).
 
 ---
 
-## 🏛️ L-2: Origin Layer
+## 🌌 L-3: ARCHE Layer (The Primordial Seed)
 | ID | Status | Capability Name | CCI | Axiom Trace |
 | :--- | :---: | :--- | :---: | :--- |
-| `CAP-L-2-genesis_origin-000` | [x] | **Genesis Origin Verification** | 1.0 | 00-origin/01-meta-vision/purpose.md |
+| `CAP-L-3-logos_protocol-000` | [x] | **LOGOS Seed Protocol** | 1.0 | 00-origin/00-arche/LOGOS.yaml |
+| `CAP-L-3-evolutionary_reflex-032` | [x] | **Evolutionary Reflex** | 1.0 | LOGOS.yaml |
 
 ---
 
-## 秤 L0: Heaven Layer (Laws & Interception)
+## 🏛️ L-2: Origin Layer (Intention)
 | ID | Status | Capability Name | CCI | Axiom Trace |
 | :--- | :---: | :--- | :---: | :--- |
-| `CAP-L0-constitutional_guard-025` | [x] | **Constitutional Guard** | 1.0 | 02-heaven/03-constraint/meta-rules.md |
-| `CAP-L0-hard_isolation-S4` | [x] | **S4: Hard Layer Isolation** | 1.0 | 02-heaven/03-constraint/meta-rules.md |
-| `CAP-L0-zk_poa_v2-011` | [x] | **ZK-PoA 2.0 Hardening** | 1.0 | RFC-011 |
+| `CAP-L-2-recursive_reflection-030` | [x] | **Recursive Self-Reflection** | 1.0 | SOUL.md |
+| `CAP-L-2-intent_collapse-032` | [x] | **Single Observer Collapse** | 0.95 | vision-manifesto.md |
+
+---
+
+## ⚖️ L0: Heaven Layer (Laws)
+| ID | Status | Capability Name | CCI | Axiom Trace |
+| :--- | :---: | :--- | :---: | :--- |
+| `CAP-L0-zk_poa_hardened-032` | [x] | **Identity Hardening** | 1.0 | brain.ts / key_manager.py |
+| `CAP-L0-immune_self_heal-012` | [x] | **Immune Self-Healing** | 0.92 | Evo-Loop |
 
 ---
 
 ## 📜 L2: Governance Layer (Economy & Metabolism)
 | ID | Status | Capability Name | CCI | Axiom Trace |
 | :--- | :---: | :--- | :---: | :--- |
-| `CAP-L2-nectar_reward_loop-015` | [x] | **Nectar Reward Loop** | 0.95 | RFC-015 |
-| `CAP-L2-inflation_control-015` | [x] | **Dynamic Inflation Control** | 0.90 | RFC-015 |
-| `CAP-L2-royalty_dividends-015` | [x] | **GENE Royalty Dividends** | 0.95 | RFC-015 |
+| `CAP-L2-backprop_standard-030` | [x] | **Governance Back-propagation** | 0.95 | SOP-030 |
+| `CAP-L2-intent_assimilation-032` | [x] | **Intent Assimilation (Feeding)** | 0.90 | SOUL.md |
 | `CAP-L2-amp_metabolism-029` | [x] | **AMP Adaptive De-noising** | 1.00 | RFC-029 |
 
 ---
 
-## ⚡ L3: Execution Layer (Cognition & Evolution)
+## 🛠️ L4: Operation Layer (Physis)
 | ID | Status | Capability Name | CCI | Axiom Trace |
 | :--- | :---: | :--- | :---: | :--- |
-| `CAP-L3-pro_gene_scaffolding-014` | [x] | **Pro-GENE Logic Scaffolding** | 0.98 | RFC-014 |
-| `CAP-L3-synaptic_plasticity-014` | [x] | **Synaptic Weight Adjustment** | 0.85 | RFC-014 |
-| `CAP-L3-context_tracing-014` | [x] | **Global Context Tracing** | 1.00 | RFC-014 |
-| `CAP-L3-evo_loop_rsi-012` | [x] | **Evo-Loop RSI Engine** | 0.92 | RFC-012 |
-| `CAP-L3-acea_engine_wake-025` | [x] | **ACEA Autonomous Engine Wake** | 1.00 | RFC-025 |
+| `CAP-L4-unified_substrate-032` | [x] | **HIVE_CORE Unified Substrate** | 1.00 | RFC-032 |
+| `CAP-L4-evolution_cycle_cli-032` | [x] | **Evolution Loop CLI** | 1.00 | ./brain evolve |
+| `CAP-L4-holographic_ui-016` | [x] | **3D Coherence Dashboard** | 0.95 | RFC-016 |
 
 ---
-
-## 🛠️ L4: Operation Layer (Persistence & UI)
-| ID | Status | Capability Name | CCI | Axiom Trace |
-| :--- | :---: | :--- | :---: | :--- |
-| `CAP-L4-structural_memory-028` | [x] | **SQLite Structural Memory** | 1.00 | RFC-028 |
-| `CAP-L4-hive_pulse_engine-026` | [x] | **Decoupled Hive Pulse** | 1.00 | RFC-026 |
-| `CAP-L4-visual_gravity_ui-016` | [x] | **3D Gravity Dashboard** | 0.95 | RFC-016 |
-| `CAP-L4-bi_directional_control-016` | [x] | **UI-to-Engine Influence** | 0.90 | RFC-016 |
-
----
-
-## 🧩 Dynamic Skill Capabilities (SkillForge)
-| ID | Capability Name | Category | Status |
-| :--- | :--- | :---: | :---: |
-| `SKL-AMP-HYGIENE` | **AMP Hygiene Audit** | Hygiene | [x] |
-| `SKL-SQLITE-VECTOR` | **SQLite Vector Retrieval** | Cognition | [x] |
-| `SKL-DIVIDEND-DIST` | **Async Dividend Distribution** | Economy | [x] |
-
----
-*Note: Any modification here triggers a system-wide state update.*
+*Note: This master is the authority for the Dashboard. Ω.3.0 Coherence: 1.0.*
