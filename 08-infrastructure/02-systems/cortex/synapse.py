@@ -120,6 +120,8 @@ IGNORED_DIRS = {
     ".beads",
     ".agent",
     ".github",
+    ".conductor",
+    "conductor",
     ".venv",
     ".venv_ppt",
     "venv",
