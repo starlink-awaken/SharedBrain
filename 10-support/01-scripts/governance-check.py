@@ -1,3 +1,4 @@
+import argparse
 import logging
 import os
 import re
@@ -304,9 +305,108 @@ def check_frontmatter(filepath, content):
     return errors
 
 
-def check_directory(root_path):
+def _derive_authority(filepath: str) -> str:
+    """Derive the authority string from a filepath.
+
+    Looks for the top-level pillar directory (e.g. 04-governance) and returns
+    ``<pillar>/INDEX.md``.
+
+    Args:
+        filepath: Absolute or relative path to the file.
+
+    Returns:
+        Authority string such as ``04-governance/INDEX.md``.
+    """
+    parts = filepath.replace("\\", "/").split("/")
+    pillar_pattern = re.compile(r"^\d{2}-")
+    for part in parts:
+        if pillar_pattern.match(part):
+            return f"{part}/INDEX.md"
+    # Fallback: use the first non-root directory segment
+    return "INDEX.md"
+
+
+def _fix_missing_authority(filepath: str, content: str) -> str:
+    """Insert an Authority field into the document metadata.
+
+    Handles both YAML frontmatter (``---`` fences) and inline
+    ``**Key**: Value`` style metadata.
+
+    Args:
+        filepath: Path used to derive the authority value.
+        content: Current file content.
+
+    Returns:
+        Updated content string.
+    """
+    authority_value = _derive_authority(filepath)
+    lines = content.split("\n")
+
+    # ── YAML frontmatter path ────────────────────────────────────────────────
+    if len(lines) > 1 and lines[0].strip() == "---":
+        end_idx = -1
+        for i, line in enumerate(lines[1:], 1):
+            if line.strip() == "---":
+                end_idx = i
+                break
+        if end_idx > 0:
+            # Only insert if not already present
+            frontmatter_block = "\n".join(lines[1:end_idx])
+            if not re.search(r"(?i)^authority\s*:", frontmatter_block, re.MULTILINE):
+                lines.insert(end_idx, f"Authority: {authority_value}")
+            return "\n".join(lines)
+
+    # ── Inline **Key**: Value path ────────────────────────────────────────────
+    # Already present?
+    if re.search(r"\*\*Authority\*\*:", content):
+        return content
+
+    # Find the **Owner**: line within the first 30 lines and insert after it
+    insert_after = -1
+    for i, line in enumerate(lines[:30]):
+        if re.match(r"\*\*Owner\*\*:", line.strip()):
+            insert_after = i
+            break
+
+    new_line = f"**Authority**: {authority_value}"
+    if insert_after >= 0:
+        lines.insert(insert_after + 1, new_line)
+    else:
+        # Fall back: append after the last metadata line in the first 30 lines
+        last_meta = -1
+        for i, line in enumerate(lines[:30]):
+            clean = line.strip()
+            if re.match(r"\*\*[^\*]+\*\*:\s*", clean) or re.match(r"[^:]+:\s*.+", clean):
+                last_meta = i
+        if last_meta >= 0:
+            lines.insert(last_meta + 1, new_line)
+        else:
+            lines.insert(0, new_line)
+
+    return "\n".join(lines)
+
+
+def _fix_missing_meta_mechanism(content: str) -> str:
+    """Append a meta-mechanism reference section to the document.
+
+    Args:
+        content: Current file content.
+
+    Returns:
+        Updated content string with the reference appended.
+    """
+    section = (
+        "\n## 元机制族引用\n\n"
+        "- 元机制族引用：`06-context/30-areas/rfc/active/"
+        "pack--egmp-meta-mechanisms--20260216/README.md`\n"
+    )
+    return content.rstrip("\n") + section
+
+
+def check_directory(root_path, fix_mode: bool = False):
     total_errors = 0
     total_files = 0
+    fix_counts: dict[str, int] = {"authority": 0, "meta_mechanism": 0}
 
     targets = {
         "00-origin": os.path.join(root_path, "00-origin"),
@@ -361,6 +461,7 @@ def check_directory(root_path):
                     continue
 
                 filepath = os.path.join(root, filename)
+                relative_filepath = os.path.relpath(filepath, root_path)
                 total_files += 1
 
                 content = read_file_content(filepath)
@@ -368,49 +469,117 @@ def check_directory(root_path):
                     fm_errors = check_frontmatter(filepath, content)
                     if fm_errors:
                         for err in fm_errors:
-                            print(f"  ⚠️  {filename}: {err}")
+                            print(f"  ⚠️  {relative_filepath}: {err}")
 
                 if rules:
                     errors = check_file_compliance(filepath, rules)
                     if errors:
                         print(
-                            f"  ❌ {filename} (Contract: {os.path.basename(current_contract)}):"
+                            f"  ❌ {relative_filepath} (Contract: {os.path.basename(current_contract)}):"
                         )
                         for err in errors:
                             print(f"     - {err}")
+
+                        # ── Fix mode ─────────────────────────────────────────
+                        if fix_mode and content:
+                            updated = content
+                            for err in errors:
+                                if "Missing required metadata keys:" in err and "Authority" in err:
+                                    updated = _fix_missing_authority(filepath, updated)
+                                    fix_counts["authority"] += 1
+                                elif "Missing meta-mechanism reference" in err:
+                                    updated = _fix_missing_meta_mechanism(updated)
+                                    fix_counts["meta_mechanism"] += 1
+                            if updated != content:
+                                try:
+                                    with open(filepath, "w", encoding="utf-8") as fh:
+                                        fh.write(updated)
+                                    print(f"     🔧 Fixed: {relative_filepath}")
+                                except OSError as exc:
+                                    print(f"     ⚠️  Could not write fix to {relative_filepath}: {exc}")
+                        # ─────────────────────────────────────────────────────
+
                         total_errors += 1
                     else:
-                        print(f"  ✅ {filename}")
+                        print(f"  ✅ {relative_filepath}")
                 else:
                     metadata = parse_metadata(content) if content else {}
                     if not metadata:
-                        print(f"  ❌ {filename}: Missing Metadata Block")
+                        print(f"  ❌ {relative_filepath}: Missing Metadata Block")
                         total_errors += 1
                     else:
                         # Global check for required keys
                         normalized_keys = set(metadata.keys())
                         missing_keys = [key for key in REQUIRED_KEYS if key not in normalized_keys]
                         if missing_keys:
-                            print(f"  ❌ {filename}: Missing required keys: {', '.join(missing_keys)}")
+                            print(f"  ❌ {relative_filepath}: Missing required keys: {', '.join(missing_keys)}")
+
+                            # ── Fix mode ──────────────────────────────────────
+                            if fix_mode and content and "Authority" in missing_keys:
+                                updated = _fix_missing_authority(filepath, content)
+                                if updated != content:
+                                    try:
+                                        with open(filepath, "w", encoding="utf-8") as fh:
+                                            fh.write(updated)
+                                        print(f"     🔧 Fixed Authority: {relative_filepath}")
+                                        fix_counts["authority"] += 1
+                                    except OSError as exc:
+                                        print(f"     ⚠️  Could not write fix to {relative_filepath}: {exc}")
+                            # ──────────────────────────────────────────────────
+
                             total_errors += 1
                         else:
                             if requires_meta_mechanism(metadata, filepath):
                                 if not has_meta_mechanism_reference(content):
-                                    print(f"  ❌ {filename}: Missing meta-mechanism reference (DTPM or EGMP Meta-Mechanisms)")
+                                    print(f"  ❌ {relative_filepath}: Missing meta-mechanism reference (DTPM or EGMP Meta-Mechanisms)")
+
+                                    # ── Fix mode ──────────────────────────────
+                                    if fix_mode and content:
+                                        updated = _fix_missing_meta_mechanism(content)
+                                        try:
+                                            with open(filepath, "w", encoding="utf-8") as fh:
+                                                fh.write(updated)
+                                            print(f"     🔧 Fixed meta-mechanism: {relative_filepath}")
+                                            fix_counts["meta_mechanism"] += 1
+                                        except OSError as exc:
+                                            print(f"     ⚠️  Could not write fix to {relative_filepath}: {exc}")
+                                    # ──────────────────────────────────────────
+
                                     total_errors += 1
                                     continue
-                            print(f"  ✅ {filename} (Basic Check)")
+                            print(f"  ✅ {relative_filepath} (Basic Check)")
+
+    if fix_mode:
+        total_fixed = fix_counts["authority"] + fix_counts["meta_mechanism"]
+        print(
+            f"\n🔧 Auto-fixed {total_fixed} files "
+            f"(Authority: {fix_counts['authority']}, "
+            f"Meta-mechanism: {fix_counts['meta_mechanism']})"
+        )
 
     return total_errors, total_files
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="SharedBrain Governance Compliance Checker"
+    )
+    parser.add_argument(
+        "--fix",
+        action="store_true",
+        help="Auto-fix common violations (missing Authority field, missing meta-mechanism reference)",
+    )
+    args = parser.parse_args()
+    fix_mode = args.fix
+
     root = os.getcwd()
     print("🚀 SharedBrain Governance Check v2.0 (L-2 Compliant) 启动...")
     print(f"📂 根目录: {root}")
+    if fix_mode:
+        print("🔧 Fix mode enabled — common violations will be auto-corrected.")
     print("-" * 50)
 
-    total_errors, total_files = check_directory(root)
+    total_errors, total_files = check_directory(root, fix_mode=fix_mode)
 
     print("-" * 50)
     print(f"📊 扫描完成: 检查了 {total_files} 个文件")
