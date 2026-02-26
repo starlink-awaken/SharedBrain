@@ -279,6 +279,12 @@
       "type": "directory"
     },
     {
+      "path": "README.md",
+      "accessCount": 4,
+      "lastAccessed": 1772095449206,
+      "type": "directory"
+    },
+    {
       "path": "04-governance/03-standards/AOS-role-matrix-spec.md",
       "accessCount": 3,
       "lastAccessed": 1772041024741,
@@ -319,12 +325,6 @@
       "accessCount": 3,
       "lastAccessed": 1772089074412,
       "type": "file"
-    },
-    {
-      "path": "README.md",
-      "accessCount": 3,
-      "lastAccessed": 1772090493487,
-      "type": "directory"
     },
     {
       "path": "08-infrastructure/04-operators/INDEX.md",
