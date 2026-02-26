@@ -47,7 +47,7 @@ class IntentPredictor:
             try:
                 # outcome format: "Coherence=0.9572"
                 latest_coherence = float(latest_outcome.split('=')[-1])
-            except:
+            except Exception:
                 latest_coherence = 0.0
 
             if latest_coherence < 0.9:

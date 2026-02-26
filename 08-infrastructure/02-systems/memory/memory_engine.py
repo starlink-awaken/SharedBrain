@@ -42,7 +42,7 @@ class MemoryEngine:
                                 "content": content[:200] + "...",
                                 "type": "Markdown"
                             })
-                    except:
+                    except Exception:
                         continue
                 if len(results) >= limit:
                     break

@@ -7,7 +7,7 @@ ROOT_DIR = Path("/Volumes/Model/Workspace/SharedBrain")
 sys.path.append(str(ROOT_DIR))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/03-core/Network"))
 
-import importlib.util
+import importlib.util  # noqa: E402
 
 
 def load_mod(name, path):

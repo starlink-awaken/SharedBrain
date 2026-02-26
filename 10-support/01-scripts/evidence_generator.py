@@ -35,7 +35,7 @@ def generate_evidence(
         try:
             with open(evidence_file) as f:
                 bundle = json.load(f)
-        except:
+        except Exception:
             bundle = {}
     else:
         bundle = {
@@ -92,7 +92,7 @@ def generate_evidence(
         }
         with socket.create_connection(('localhost', 8001), timeout=0.1) as sock:
             sock.sendall(json.dumps(msg).encode())
-    except: pass
+    except Exception: pass
 
     return str(evidence_file)
 

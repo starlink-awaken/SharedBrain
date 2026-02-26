@@ -64,7 +64,7 @@ class ThreePhaseAudit:
             try:
                 cursor.execute("SELECT COUNT(*) FROM events WHERE status != 'synced'")
                 unsynced_count = cursor.fetchone()[0]
-            except:
+            except Exception:
                 unsynced_count = 0
 
             # Check for orphaned records
@@ -75,7 +75,7 @@ class ThreePhaseAudit:
                     AND parent_id NOT IN (SELECT id FROM events)
                 """)
                 orphaned_count = cursor.fetchone()[0]
-            except:
+            except Exception:
                 orphaned_count = 0
 
             # Check database integrity

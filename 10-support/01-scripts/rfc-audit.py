@@ -60,7 +60,7 @@ def get_status_age(content: str) -> int | None:
         created_date = datetime.strptime(created, "%Y-%m-%d")
         age = (datetime.now() - created_date).days
         return age
-    except:
+    except Exception:
         return None
 
 

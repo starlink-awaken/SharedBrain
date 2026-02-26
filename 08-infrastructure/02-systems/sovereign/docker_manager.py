@@ -1,14 +1,14 @@
 import os
 import subprocess
 from pathlib import Path
-from typing import List
+
 
 class DroneSandboxManager:
     """
     Physical Isolation Manager (Tier B - Docker).
     Handles the lifecycle of Drone containers with strict resource and FS constraints.
     """
-    
+
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.image_name = "sharedbrain-drone:latest"
@@ -24,7 +24,7 @@ class DroneSandboxManager:
             print(f"[Sandbox] Build failed: {e}")
             return False
 
-    def run_in_sandbox(self, agent_id: str, command: List[str], env_vars: dict = None) -> str:
+    def run_in_sandbox(self, agent_id: str, command: list[str], env_vars: dict = None) -> str:
         """
         Executes a command inside a physically isolated container.
         - Mounts core as RO
@@ -40,7 +40,7 @@ class DroneSandboxManager:
             f"{self.root_dir / '10-support'}:/app/10-support:ro",
             f"{self.root_dir / '06-context/10-inbox'}:/app/task_workspace:rw",
         ]
-        
+
         docker_cmd = [
             "docker", "run", "--rm",
             "--name", f"drone-{agent_id.replace('@', '').lower()}-{os.getpid()}",
@@ -50,17 +50,17 @@ class DroneSandboxManager:
             "--cpus", "0.5",
             "--network", "none" # Disable external network by default
         ]
-        
+
         for m in mounts:
             docker_cmd.extend(["-v", m])
-            
+
         if env_vars:
             for k, v in env_vars.items():
                 docker_cmd.extend(["-e", f"{k}={v}"])
-        
+
         docker_cmd.append(self.image_name)
         docker_cmd.extend(command)
-        
+
         try:
             result = subprocess.run(docker_cmd, capture_output=True, text=True)
             if result.returncode == 0:

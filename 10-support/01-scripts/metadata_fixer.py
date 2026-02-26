@@ -14,7 +14,7 @@ from pathlib import Path
 script_dir = Path(__file__).parent.resolve()
 sys.path.append(str(script_dir))
 
-from consistency_audit import load_layermap, resolve_layer
+from consistency_audit import load_layermap, resolve_layer  # noqa: E402
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 

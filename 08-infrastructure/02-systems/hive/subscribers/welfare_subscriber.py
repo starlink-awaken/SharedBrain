@@ -5,6 +5,7 @@
 
 from typing import Any
 
+
 class WelfareSubscriber:
     def __init__(self, event_bus: Any, memory: Any):
         self.bus = event_bus
@@ -15,9 +16,9 @@ class WelfareSubscriber:
     def on_pulse(self, event: Any):
         if event.intent != "system_pulse":
             return
-            
+
         self.pulse_count += 1
-        
+
         # 每 10 个脉冲发放一次福利 (约 50 分钟)
         if self.pulse_count % 10 == 0:
             print(f"🍯 [Welfare] Cycle {self.pulse_count}. Distributing metabolic grant...")
@@ -35,4 +36,4 @@ class WelfareSubscriber:
                 "reason": "Metabolic maintenance grant"
             }
         })
-        print(f"✅ [Welfare] 2.0 EU granted to current session context.")
+        print("✅ [Welfare] 2.0 EU granted to current session context.")

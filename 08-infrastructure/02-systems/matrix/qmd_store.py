@@ -91,7 +91,7 @@ class QMDStore:
                 if "nodes" not in self.index: self.index["nodes"] = {}
                 if "tags" not in self.index: self.index["tags"] = {}
                 if "links" not in self.index: self.index["links"] = {}
-            except: self.index = {"nodes": {}, "tags": {}, "links": {}}
+            except Exception: self.index = {"nodes": {}, "tags": {}, "links": {}}
         else: self.index = {"nodes": {}, "tags": {}, "links": {}}
 
     def _save_index(self):

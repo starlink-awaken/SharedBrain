@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/04-operators/os_proxy"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 sys.path.insert(0, str(ROOT_DIR / "_brain"))
 
-from ils_core import ActionIntent, EventType, get_ils
+from ils_core import ActionIntent, EventType, get_ils  # noqa: E402
 
 
 class TestS5Precedent(unittest.TestCase):

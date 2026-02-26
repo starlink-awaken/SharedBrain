@@ -7,11 +7,11 @@ Implements thread-safe operations with concurrency control to prevent double-spe
 """
 
 import contextlib
-import sqlite3
-import time
-import threading
 import logging
-from typing import Tuple, Optional, Callable
+import sqlite3
+import threading
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -130,7 +130,7 @@ class HiveMemory:
 
     def _init_connection_pool(self, size: int) -> None:
         """Initialize SQLite connection pool"""
-        for i in range(size):
+        for _i in range(size):
             conn = sqlite3.connect(
                 self.db_path,
                 isolation_level='EXCLUSIVE',
@@ -205,7 +205,7 @@ class HiveMemory:
                     updated_at REAL DEFAULT (strftime('%s', 'now'))
                 )
             """)
-            
+
             # Migration check for existing installations
             cursor.execute("PRAGMA table_info(agents)")
             columns = [row[1] for row in cursor.fetchall()]
@@ -270,7 +270,7 @@ class HiveMemory:
                     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             """)
-            
+
             # Migration check for payload column
             cursor.execute("PRAGMA table_info(economy_logs)")
             columns = [row[1] for row in cursor.fetchall()]
@@ -314,7 +314,7 @@ class HiveMemory:
                 ON agents(updated_at)
             """)
 
-    def get_balance(self, agent_id: str) -> Optional[float]:
+    def get_balance(self, agent_id: str) -> float | None:
         """
         Get agent balance (thread-safe).
 
@@ -431,7 +431,7 @@ class HiveMemory:
         from_agent: str,
         to_agent: str,
         amount: float
-    ) -> Tuple[float, float]:
+    ) -> tuple[float, float]:
         """
         Thread-safe transfer operation with atomicity guarantee.
 

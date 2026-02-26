@@ -58,7 +58,7 @@ class HybridMemoryProcessor:
             payload_json = json.dumps(e["payload"], sort_keys=True, separators=(",", ":"))
             expected = hashlib.sha256(payload_json.encode()).hexdigest()
             return e.get("checksum") == expected
-        except:
+        except Exception:
             return True
 
     def _check_source_attribution(self, e: dict[str, Any]) -> bool:

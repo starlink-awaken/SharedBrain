@@ -9,7 +9,7 @@ argus_path = os.path.abspath(os.path.join(current_dir, "../"))
 if argus_path not in sys.path:
     sys.path.append(argus_path)
 
-from sensors.base import SensorFactory
+from sensors.base import SensorFactory  # noqa: E402
 
 
 class Argus:

@@ -122,7 +122,7 @@ class KeychainManager:
             )
             return True
         except subprocess.CalledProcessError as e:
-            raise KeychainError(f"Failed to store key: {e.stderr}")
+            raise KeychainError(f"Failed to store key: {e.stderr}") from e
 
     def retrieve_key(
         self,
@@ -165,7 +165,7 @@ class KeychainManager:
         except subprocess.CalledProcessError as e:
             if "could not be found" in e.stderr:
                 return None
-            raise KeychainError(f"Failed to retrieve key: {e.stderr}")
+            raise KeychainError(f"Failed to retrieve key: {e.stderr}") from e
 
     def update_key(
         self,
@@ -236,7 +236,7 @@ class KeychainManager:
         except subprocess.CalledProcessError as e:
             if "could not be found" in e.stderr:
                 return True  # Already deleted
-            raise KeychainError(f"Failed to delete key: {e.stderr}")
+            raise KeychainError(f"Failed to delete key: {e.stderr}") from e
 
     def key_exists(
         self,
@@ -327,7 +327,7 @@ class KeychainManager:
 
             return keys
         except subprocess.CalledProcessError as e:
-            raise KeychainError(f"Failed to list keys: {e.stderr}")
+            raise KeychainError(f"Failed to list keys: {e.stderr}") from e
 
 
 # Convenience functions for common operations

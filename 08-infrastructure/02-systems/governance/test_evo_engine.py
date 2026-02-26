@@ -1,7 +1,9 @@
-import unittest
-import sqlite3
 import os
+import sqlite3
+import unittest
+
 from evo_engine import ViolationClusterer
+
 
 class TestEvoEngine(unittest.TestCase):
     def setUp(self):
@@ -20,7 +22,7 @@ class TestEvoEngine(unittest.TestCase):
                 description TEXT
             )
         """)
-        
+
         # Inject pattern: 3 violations by the same agent on the same target
         for i in range(3):
             cursor.execute(

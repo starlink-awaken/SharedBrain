@@ -4,13 +4,12 @@
 遵循 RFC-028。
 """
 
-import sqlite3
 import json
 import logging
+import sqlite3
 import struct
 from pathlib import Path
-from typing import List, Dict, Any, Optional
-from datetime import datetime
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -48,21 +47,21 @@ class VectorStoreManager:
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_embeddings_hash ON embeddings(content_hash)")
         conn.commit()
 
-    def _vector_to_blob(self, vector: List[float]) -> bytes:
+    def _vector_to_blob(self, vector: list[float]) -> bytes:
         """将浮点数组转换为紧凑的二进制 BLOB (使用 double 保证精度)."""
         return struct.pack(f"{len(vector)}d", *vector)
 
-    def _blob_to_vector(self, blob: bytes) -> List[float]:
+    def _blob_to_vector(self, blob: bytes) -> list[float]:
         """将二进制 BLOB 还原为浮点数组."""
         n = len(blob) // 8
         return list(struct.unpack(f"{n}d", blob))
 
-    def upsert(self, path: str, content_hash: str, vector: List[float], metadata: Dict[str, Any]):
+    def upsert(self, path: str, content_hash: str, vector: list[float], metadata: dict[str, Any]):
         """插入或更新向量记录."""
         vector_blob = self._vector_to_blob(vector)
         metadata_json = json.dumps(metadata, ensure_ascii=False)
         usage_stats = json.dumps({"access_count": 0, "last_hit": None})
-        
+
         conn = self._get_conn()
         cursor = conn.cursor()
         try:
@@ -79,7 +78,7 @@ class VectorStoreManager:
         except Exception as e:
             logger.error(f"Failed to upsert vector for {path}: {e}")
 
-    def get_by_path(self, path: str) -> Optional[Dict[str, Any]]:
+    def get_by_path(self, path: str) -> dict[str, Any] | None:
         """根据路径获取向量数据."""
         conn = self._get_conn()
         conn.row_factory = sqlite3.Row
@@ -99,13 +98,13 @@ class VectorStoreManager:
             }
         return None
 
-    def get_all_vectors(self) -> Dict[str, List[float]]:
+    def get_all_vectors(self) -> dict[str, list[float]]:
         """全量加载向量用于内存计算 (检索加速)."""
         conn = self._get_conn()
         cursor = conn.cursor()
         cursor.execute("SELECT path, vector FROM embeddings")
         rows = cursor.fetchall()
-        
+
         return {r[0]: self._blob_to_vector(r[1]) for r in rows}
 
     def _increment_access(self, path: str):
@@ -113,15 +112,15 @@ class VectorStoreManager:
         conn = self._get_conn()
         cursor = conn.cursor()
         cursor.execute("""
-            UPDATE embeddings SET 
-                usage_stats = json_set(COALESCE(usage_stats, '{}'), '$.access_count', 
+            UPDATE embeddings SET
+                usage_stats = json_set(COALESCE(usage_stats, '{}'), '$.access_count',
                     COALESCE(json_extract(usage_stats, '$.access_count'), 0) + 1,
                     '$.last_hit', CURRENT_TIMESTAMP)
             WHERE path = ?
         """, (path,))
         conn.commit()
 
-    def get_hash_map(self) -> Dict[str, str]:
+    def get_hash_map(self) -> dict[str, str]:
         """获取路径到 Hash 的映射，用于增量索引对比."""
         conn = self._get_conn()
         cursor = conn.cursor()

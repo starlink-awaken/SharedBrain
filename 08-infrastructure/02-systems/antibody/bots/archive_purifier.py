@@ -25,7 +25,7 @@ def purify_archives():
                         summary = f"\n## 0. 形式化摘要 ≝\n\n```\nArchive({path.stem}) ⊢ History_Log\n```\n"
                         path.write_text(content + summary, encoding='utf-8')
                         count += 1
-                except: continue
+                except Exception: continue
     print(f"[Purifier] Purified {count} archive files.")
 
 if __name__ == "__main__":

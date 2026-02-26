@@ -4,7 +4,7 @@ import sys
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 sys.path.append(ROOT_DIR)
 
-from hybrid_cortex import HybridCortex
+from hybrid_cortex import HybridCortex  # noqa: E402
 
 
 def test_hybrid_cortex():

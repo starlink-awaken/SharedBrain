@@ -45,7 +45,7 @@ class EventBus:
 
         # Route to subscribers
         receiver = event.receiver
-        
+
         # RFC-026: Support broadcast via "all"
         if receiver == "all":
             all_targets = list(self.subscribers.values())

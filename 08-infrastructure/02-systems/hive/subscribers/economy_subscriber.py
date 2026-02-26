@@ -7,11 +7,12 @@
 import time
 from typing import Any
 
+
 class EconomySubscriber:
     def __init__(self, event_bus: Any, ledger: Any):
         self.bus = event_bus
         self.ledger = ledger
-        
+
         # 订阅任务完成事件
         self.bus.subscribe("economy_service", self.on_task_finalized)
         # RFC-029: 订阅治理建议事件
@@ -20,10 +21,10 @@ class EconomySubscriber:
     def on_hygiene_suggestion(self, event: Any):
         if event.intent != "hygiene_suggestion":
             return
-            
+
         payload = event.payload
         print(f"🧹 [Economy] Logging hygiene suggestion for {payload.get('directory')}")
-        
+
         # 将建议持久化到 economy_logs 供 ./brain hygiene 读取
         import json
         self.ledger._log_transaction(
@@ -48,9 +49,9 @@ class EconomySubscriber:
         """
         if event.intent != "task_finalized":
             return
-            
+
         payload = event.payload
-        agent_id = payload.get("agent_id")
+        payload.get("agent_id")
         task_id = payload.get("task_id")
         utility = payload.get("utility", 0.0)
         authors = payload.get("authors", [])

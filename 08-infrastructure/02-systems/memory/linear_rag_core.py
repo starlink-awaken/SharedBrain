@@ -40,4 +40,4 @@ class LinearRAG:
         # Propagation logic to be implemented in Phase 2
         return activated
 
-import copy
+import copy  # noqa: E402

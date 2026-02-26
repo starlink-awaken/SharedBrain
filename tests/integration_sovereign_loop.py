@@ -10,9 +10,9 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure" / "02-systems" / "matrix"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure" / "02-systems" / "evolution"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure" / "03-core" / "Cost"))
 
-from ils_core import get_ils
-from memrl_engine import MEMRLEngine
-from qmd_store import QMDStore
+from ils_core import get_ils  # noqa: E402
+from memrl_engine import MEMRLEngine  # noqa: E402
+from qmd_store import QMDStore  # noqa: E402
 
 
 def run_test():

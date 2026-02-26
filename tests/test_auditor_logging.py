@@ -1,14 +1,15 @@
-import unittest
-import sqlite3
 import os
-from pathlib import Path
+import sqlite3
 import sys
+import unittest
+from pathlib import Path
 
 # Setup environment
 ROOT_DIR = Path(__file__).parent.parent.resolve()
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
-from l0_auditor import L0Auditor
+from l0_auditor import L0Auditor  # noqa: E402
+
 
 class TestL0AuditorLogging(unittest.TestCase):
     def setUp(self):
@@ -34,15 +35,15 @@ class TestL0AuditorLogging(unittest.TestCase):
         agent_id = "@TestAgent"
         action = "TEST_ACTION"
         payload = {"key": "value"}
-        
+
         self.auditor.log_activity(trace_id, agent_id, action, payload)
-        
+
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM activity_logs WHERE trace_id = ?", (trace_id,))
         row = cursor.fetchone()
         conn.close()
-        
+
         self.assertIsNotNone(row)
         self.assertEqual(row[1], trace_id)
         self.assertEqual(row[2], agent_id)

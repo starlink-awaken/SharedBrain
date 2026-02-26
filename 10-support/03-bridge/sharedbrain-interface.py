@@ -29,7 +29,7 @@ try:
             sys.path.insert(0, str(p))
 
     from behavioral_fingerprint import FingerprintLogger
-    from system_loader import ModuleLoaders, SystemLoader
+    from system_loader import ModuleLoaders, SystemLoader  # noqa: F401
     from trust_circle_factory import CircleFactory
 except ImportError as e:
     print(f"[Bridge] Critical Path Failure: {e}")
@@ -38,7 +38,7 @@ except ImportError as e:
 
 # 🎯 Realized ILS Core Integration
 try:
-    from ils_core import ImmuneLawSystem, get_ils
+    from ils_core import ImmuneLawSystem, get_ils  # noqa: F401
     ILS = get_ils()
 except ImportError:
     print("[Bridge] Warning: ILS Core (ils_core.py) not found. Falling back to stubs.")
@@ -71,7 +71,7 @@ if ILS:
 
 # Optional: Matrix CLI
 try:
-    import cli as matrix_cli
+    import cli as matrix_cli  # noqa: F401
 except ImportError:
     print("[Bridge] Warning: Matrix CLI import failed")
 
@@ -502,24 +502,24 @@ class SharedBrainInterface:
                 'ssh-key', '~/.ssh', 'cat /etc/passwd', 'npm install', 
                 'pip install', 'yarn add', 'cargo install'
             ]
-            
+
             # Additional risk check: if parser didn't flag it but pattern matches
             requires_override = intent_analysis.get('requires_ethics_gate', False) or \
                 any(pattern in query_lower for pattern in high_risk_patterns) or \
                 intent_analysis.get('risk_level', 'MEDIUM') in ['CRITICAL', 'HIGH']
-            
+
             if requires_override:
                 print(f"   {C_YELLOW}[Ethics-Override]{C_RESET} {C_BOLD}HIGH RISK ACTION DETECTED{C_RESET}")
                 print(f"   Intent: '{query[:100]}...' (Risk: {intent_analysis.get('risk_level', 'UNKNOWN')})")
-                print(f"   [Ethics-Override] This action requires explicit human-in-the-loop authorization.")
-                
+                print("   [Ethics-Override] This action requires explicit human-in-the-loop authorization.")
+
                 # Interactive confirmation
                 try:
                     decision = input(f"   {C_BOLD}[Ethics-Override]{C_RESET} Allow this action? (yes/no): ").strip().lower()
                     if decision not in ['yes', 'y']:
                         print(f"   {C_RED}[Ethics-Override]{C_RESET} ❌ ACTION DENIED BY USER")
                         log_denial(role, query, intent_analysis.get('risk_level', 'UNKNOWN'), "user_deny")
-                        return f"❌ Authorization Denied: Ethics-Override rejected. (Code: ETHICS_OVERRIDE_DENIED)"
+                        return "❌ Authorization Denied: Ethics-Override rejected. (Code: ETHICS_OVERRIDE_DENIED)"
                     else:
                         print(f"   {C_GREEN}[Ethics-Override]{C_RESET} ✅ ACTION ALLOWED BY USER")
                         log_approval(role, query, intent_analysis.get('risk_level', 'UNKNOWN'), "user_approve")
@@ -527,7 +527,7 @@ class SharedBrainInterface:
                 except (EOFError, KeyboardInterrupt):
                     print(f"   {C_RED}[Ethics-Override]{C_RESET} ❌ INPUT INTERRUPTED")
                     log_denial(role, query, intent_analysis.get('risk_level', 'UNKNOWN'), "user_interrupt")
-                    return f"❌ Authorization Denied: Ethics-Override interrupted. (Code: ETHICS_OVERRIDE_INTERRUPTED)"
+                    return "❌ Authorization Denied: Ethics-Override interrupted. (Code: ETHICS_OVERRIDE_INTERRUPTED)"
         else:
             print(f"   {C_GREEN}[Ethics-Override]{C_RESET} ✓ No override required (LOW/MEDIUM risk). Proceeding...")
             log_safe_action(role, query, intent_analysis.get('risk_level', 'UNKNOWN'))

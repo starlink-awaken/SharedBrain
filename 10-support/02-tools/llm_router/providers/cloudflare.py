@@ -119,19 +119,19 @@ class CloudflareProvider(BaseProvider):
 
             # 处理限流错误 (429)
             if e.code == 429:
-                raise RateLimitError("Cloudflare: 速率限制已触发")
+                raise RateLimitError("Cloudflare: 速率限制已触发") from e
 
             # 处理认证错误 (401)
             if e.code == 401:
-                raise ProviderError("Cloudflare: API Key无效或权限不足")
+                raise ProviderError("Cloudflare: API Key无效或权限不足") from e
 
-            raise ProviderError(f"Cloudflare API错误: {e.code} - {error_body}")
+            raise ProviderError(f"Cloudflare API错误: {e.code} - {error_body}") from e
 
         except urllib.error.URLError as e:
-            raise ProviderError(f"Cloudflare网络错误: {e}")
+            raise ProviderError(f"Cloudflare网络错误: {e}") from e
 
         except json.JSONDecodeError as e:
-            raise ProviderError(f"Cloudflare响应解析失败: {e}")
+            raise ProviderError(f"Cloudflare响应解析失败: {e}") from e
 
         # 解析响应
         try:
@@ -161,4 +161,4 @@ class CloudflareProvider(BaseProvider):
                 raise ProviderError(f"Cloudflare业务错误: {error_msg}")
 
         except (KeyError, IndexError) as e:
-            raise ProviderError(f"Cloudflare响应格式错误: {e}")
+            raise ProviderError(f"Cloudflare响应格式错误: {e}") from e

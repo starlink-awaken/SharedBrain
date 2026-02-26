@@ -34,7 +34,7 @@ class Judge:
         try:
             if not path.match(scope):
                 return []
-        except:
+        except Exception:
             return []
 
         # Ignore Check
@@ -42,7 +42,7 @@ class Judge:
             try:
                 if path.match(ignore_pattern) or any(part in str(path) for part in ignore_pattern.split('/')):
                     return []
-            except:
+            except Exception:
                 continue
 
         constraint = rule.get("constraint", {})
@@ -65,7 +65,7 @@ class Judge:
                 content = path.read_text(encoding="utf-8")
                 if not re.search(constraint.get("pattern"), content):
                     violations.append(rule['message'])
-            except:
+            except Exception:
                 pass
 
         elif c_type == "frontmatter":

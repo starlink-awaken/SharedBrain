@@ -13,7 +13,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from synapse import ROOT_DIR, get_md_files, parse_layermap, scan_all_files
+from synapse import ROOT_DIR, get_md_files, parse_layermap, scan_all_files  # noqa: E402
 
 
 def benchmark_scan(parallel: bool, max_workers: int = 4, iterations: int = 3):

@@ -23,19 +23,19 @@ import platform
 import time
 import uuid
 from pathlib import Path
-from typing import Dict, Optional, Any
+from typing import Any
 
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import (
+    Encoding,
+    PrivateFormat,
+    PublicFormat,
     load_pem_private_key,
     load_pem_public_key,
-    Encoding,
-    PublicFormat,
-    PrivateFormat,
 )
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.backends import default_backend
 
 
 class ZKPoAError(Exception):
@@ -89,8 +89,8 @@ class SecureZKPoA:
     def __init__(
         self,
         root_dir: Path,
-        private_key_path: Optional[str] = None,
-        public_key_path: Optional[str] = None
+        private_key_path: str | None = None,
+        public_key_path: str | None = None
     ):
         """
         初始化 SecureZKPoA
@@ -140,7 +140,7 @@ class SecureZKPoA:
 
         self._secret_seed = secret_seed
 
-    def _load_or_generate_key(self, key_path: Optional[str]) -> ec.EllipticCurvePrivateKey:
+    def _load_or_generate_key(self, key_path: str | None) -> ec.EllipticCurvePrivateKey:
         """
         加载现有私钥或生成新密钥对
 
@@ -252,7 +252,7 @@ class SecureZKPoA:
         random_bytes = os.urandom(32)
         return base64.b64encode(random_bytes).decode()
 
-    def generate_proof(self, challenge: Optional[str] = None) -> Dict[str, str]:
+    def generate_proof(self, challenge: str | None = None) -> dict[str, str]:
         """
         生成 ZK 证明
 
@@ -305,8 +305,8 @@ class SecureZKPoA:
 
     def verify_proof(
         self,
-        proof: Dict[str, str],
-        expected_challenge: Optional[str] = None
+        proof: dict[str, str],
+        expected_challenge: str | None = None
     ) -> bool:
         """
         验证 ZK 证明
@@ -374,7 +374,7 @@ class SecureZKPoA:
         with open(path, "wb") as f:
             f.write(pem)
 
-    def get_key_info(self) -> Dict[str, Any]:
+    def get_key_info(self) -> dict[str, Any]:
         """
         获取当前密钥信息
 
@@ -419,7 +419,7 @@ class ZKPoAVerifier:
         self._zkpoa.private_key = None
         self._zkpoa.mode = "verifier"
 
-    def verify(self, proof: Dict[str, str], challenge: Optional[str] = None) -> bool:
+    def verify(self, proof: dict[str, str], challenge: str | None = None) -> bool:
         """验证证明"""
         return self._zkpoa.verify_proof(proof, challenge)
 
@@ -464,8 +464,8 @@ if __name__ == "__main__":
         os.environ["SHAREDBRAIN_S4_SECRET"] = "short"
         poa_test = SecureZKPoA(root_path)
         print("  FAIL: 应该拒绝弱密钥")
-    except ZKPoAKeyError as e:
-        print(f"  PASS: 正确拒绝弱密钥")
+    except ZKPoAKeyError:
+        print("  PASS: 正确拒绝弱密钥")
 
     # 恢复有效密钥
     os.environ["SHAREDBRAIN_S4_SECRET"] = "test_secret_key_for_development_only_32chars"

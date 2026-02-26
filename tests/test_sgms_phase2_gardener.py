@@ -1,16 +1,17 @@
-import unittest
 import os
 import shutil
-from pathlib import Path
 import sys
 import time
+import unittest
+from pathlib import Path
 
 # Setup environment
 ROOT_DIR = Path(__file__).parent.parent.resolve()
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
 sys.path.insert(0, str(ROOT_DIR / "04-governance/03-standards"))
 
-from gardener import FileSystemGuardian
+from gardener import FileSystemGuardian  # noqa: E402
+
 
 class TestSGMSPhase2Gardener(unittest.TestCase):
     def setUp(self):
@@ -32,14 +33,14 @@ class TestSGMSPhase2Gardener(unittest.TestCase):
         # Filter anomalies for our test file
         test_anomalies = [a for a in self.guardian.anomalies if "test_shield.md" in a['path']]
         self.assertEqual(len(test_anomalies), 0)
-        
+
         # 2. Simulate unauthorized modification
         time.sleep(0.1)
         self.test_file.write_text("TAMPERED CONTENT", encoding="utf-8")
-        
+
         # 3. Scan again
         self.guardian.scan()
-        
+
         # 4. Verify integrity breach detected for our test file
         test_anomalies = [a for a in self.guardian.anomalies if a['type'] == "integrity_breach" and "test_shield.md" in a['path']]
         self.assertTrue(len(test_anomalies) > 0)

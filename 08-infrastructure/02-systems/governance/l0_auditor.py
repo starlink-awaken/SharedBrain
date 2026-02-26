@@ -1,8 +1,9 @@
-import sqlite3
 import json
+import sqlite3
 import threading
 import time
 from pathlib import Path
+
 
 class L0Auditor(threading.Thread):
     """
@@ -18,13 +19,13 @@ class L0Auditor(threading.Thread):
         self.daemon = True
         self.running = False
         self.version = "2.0.0"
-        
+
         # Load sovereign components
         import sys
         sys.path.append(str(self.root_dir / "08-infrastructure/02-systems/sovereign"))
         try:
-            from zk_poa_v2 import ZKPoA
             from key_manager import SovereignKeyManager
+            from zk_poa_v2 import ZKPoA
             self.poa = ZKPoA(root_dir=self.root_dir)
             self.km = SovereignKeyManager(root_dir=self.root_dir)
         except ImportError:
@@ -87,7 +88,7 @@ class L0Auditor(threading.Thread):
         conn.commit()
         conn.close()
         print(f"[L0 Auditor] VIOLATION DETECTED: {violation_type} by {agent_id}. Action: {action_taken}")
-        
+
         if action_taken == "FREEZE":
             self.execute_economic_freeze(agent_id)
 
@@ -95,7 +96,7 @@ class L0Auditor(threading.Thread):
         """Immediately locks the agent's EU balance to zero (RFC-009)."""
         if not self.economy_ledger:
             return
-            
+
         try:
             # Set EU balance to -1.0 (Reserved state for FROZEN) in both tables
             self.economy_ledger.execute_write(
@@ -128,7 +129,7 @@ class L0Auditor(threading.Thread):
             cursor.execute("SELECT COUNT(*) FROM audit_logs")
             total_violations = cursor.fetchone()[0]
             conn.close()
-            
+
             return {
                 "status": "ACTIVE",
                 "violations_detected": total_violations,
@@ -174,7 +175,7 @@ class L0Auditor(threading.Thread):
         if not signature:
             self.log_violation(trace_id, sender, "MISSING_SIGNATURE", "FREEZE", "No sovereign signature found")
             return False
-            
+
         action_data = f"{trace_id}:{query}"
         if not self.km.verify_action(sender, action_data, signature):
             self.log_violation(trace_id, sender, "INVALID_SIGNATURE", "FREEZE", f"Signature mismatch for {sender}")
@@ -185,7 +186,7 @@ class L0Auditor(threading.Thread):
     def handle_event(self, event):
         """Callback for EventBus subscription."""
         event_data = event if isinstance(event, dict) else vars(event)
-        
+
         if event_data.get("intent") == "TASK_CREATED":
             if self.validate_event(event_data):
                 # Log successful activity after validation
@@ -198,12 +199,12 @@ class L0Auditor(threading.Thread):
 
     def run(self):
         self.running = True
-        print(f"[L0 Auditor] Active and monitoring...")
+        print("[L0 Auditor] Active and monitoring...")
         if self.event_bus:
             # Subscribe to all messages for auditing
             # The receiver 'Engine' catches main tasks
             self.event_bus.subscribe("Engine", self.handle_event)
-            
+
         while self.running:
             time.sleep(1)
 

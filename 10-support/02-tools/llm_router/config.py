@@ -145,7 +145,7 @@ class Config:
                 with open(path, encoding="utf-8") as f:
                     file_config = yaml.safe_load(f)
             except ImportError:
-                raise ImportError("需要安装 PyYAML: pip install pyyaml")
+                raise ImportError("需要安装 PyYAML: pip install pyyaml") from None
         else:
             raise ValueError(f"不支持的配置文件格式: {path.suffix}")
 

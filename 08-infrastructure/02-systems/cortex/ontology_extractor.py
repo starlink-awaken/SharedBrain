@@ -42,7 +42,7 @@ class OntologyExtractor:
             # Match @semantic-binding-layer: PatternName
             patterns = re.findall(r"@semantic-binding(?:-layer)?:\s*(\w+)", content)
             return list(set(patterns))
-        except:
+        except Exception:
             return []
 
 if __name__ == "__main__":

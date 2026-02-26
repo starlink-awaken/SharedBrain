@@ -378,13 +378,13 @@ class ImmuneLawSystem:
         try:
             with open(self._elevation_path) as f:
                 return json.load(f)
-        except: return {}
+        except Exception: return {}
 
     def _save_elevations(self, data: dict[str, Any]):
         try:
             with open(self._elevation_path, 'w') as f:
                 json.dump(data, f, indent=2)
-        except: pass
+        except Exception: pass
 
     def _load_layermap(self) -> dict[str, Any]:
         """Load and parse the layermap configuration."""
@@ -895,7 +895,7 @@ class ImmuneLawSystem:
             # Use short timeout to avoid blocking main execution
             with socket.create_connection(('localhost', 8001), timeout=0.05) as sock:
                 sock.sendall(json.dumps(msg).encode() + b'\n')
-        except:
+        except Exception:
             # Silent fail if bus is offline to preserve system stability
             pass
 
@@ -1140,7 +1140,7 @@ class ImmuneLawSystem:
             try:
                 events = self.event_logger.retrieve_events(limit=1000)
                 event = next((e for e in events if e.id == event_id), None)
-            except: pass
+            except Exception: pass
 
         if not event:
             print(f"ERROR: Event {event_id} not found for rollback.")

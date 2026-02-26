@@ -81,7 +81,7 @@ class SemanticMappingEngine:
                         verified = True
                         break
                 results[node_id] = verified
-            except: results[node_id] = False
+            except Exception: results[node_id] = False
         return results
 
     def inject_into_matrix(self, matrix_engine):

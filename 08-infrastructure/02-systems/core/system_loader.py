@@ -65,7 +65,7 @@ for p in _CORE_PATHS:
         if path_str not in sys.path:
             sys.path.insert(0, path_str)
 
-from exceptions import ModuleLoadError
+from exceptions import ModuleLoadError  # noqa: E402
 
 logger = logging.getLogger(__name__)
 

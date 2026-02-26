@@ -64,9 +64,9 @@ class IslandConnector:
                 try:
                     resolved = (file_path.parent / clean_path).resolve()
                     links.add(resolved)
-                except:
+                except Exception:
                     continue
-        except:
+        except Exception:
             pass
         return links
 

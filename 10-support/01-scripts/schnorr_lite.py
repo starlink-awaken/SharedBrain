@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import os
 
+
 class SchnorrLite:
     """Prototype for lightweight ZK-PoA proofs."""
     def __init__(self, secret_key: str = None):

@@ -10,15 +10,14 @@ L0 层规则引擎
 - */constitution.md - 宪法
 """
 
-import re
 import hashlib
-import json
 import logging
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -57,9 +56,9 @@ class Rule:
     pattern: str
     action: RuleAction
     severity: RuleSeverity
-    allowed_actors: List[str] = field(default_factory=list)
+    allowed_actors: list[str] = field(default_factory=list)
     requires_approval: bool = False
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     def matches(self, path: str) -> bool:
         """检查路径是否匹配规则"""
@@ -107,12 +106,12 @@ class FileOperation:
     path: str
     operation: OperationType
     timestamp: datetime
-    content_hash: Optional[str] = None
-    previous_hash: Optional[str] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    content_hash: str | None = None
+    previous_hash: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_event(cls, event: Dict[str, Any]) -> 'FileOperation':
+    def from_event(cls, event: dict[str, Any]) -> 'FileOperation':
         """从事件字典创建操作对象"""
         payload = event.get('payload', {})
         return cls(
@@ -140,9 +139,9 @@ class L0Violation:
     event_id: str
     description: str
     rollback_status: str = "PENDING"
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             'id': self.id,
@@ -258,7 +257,7 @@ class L0RulesEngine:
         },
     ]
 
-    def __init__(self, custom_rules: List[Dict] = None, base_path: str = None):
+    def __init__(self, custom_rules: list[dict] = None, base_path: str = None):
         """
         初始化规则引擎
 
@@ -267,13 +266,13 @@ class L0RulesEngine:
             base_path: 项目根路径，用于规则路径解析
         """
         self.base_path = Path(base_path) if base_path else Path.cwd()
-        self.rules: List[Rule] = []
-        self.violations: List[L0Violation] = []
-        self.file_hashes: Dict[str, str] = {}
+        self.rules: list[Rule] = []
+        self.violations: list[L0Violation] = []
+        self.file_hashes: dict[str, str] = {}
         self._load_rules(custom_rules)
         logger.info(f"L0RulesEngine initialized with {len(self.rules)} rules")
 
-    def _load_rules(self, custom_rules: List[Dict] = None):
+    def _load_rules(self, custom_rules: list[dict] = None):
         """加载规则"""
         # 加载默认规则
         for rule_data in self.DEFAULT_RULES:
@@ -306,7 +305,7 @@ class L0RulesEngine:
                 )
                 self.rules.append(rule)
 
-    def evaluate(self, operation: FileOperation) -> List[RuleEvaluation]:
+    def evaluate(self, operation: FileOperation) -> list[RuleEvaluation]:
         """
         评估操作是否符合所有规则
 
@@ -353,7 +352,7 @@ class L0RulesEngine:
         evaluations = self.evaluate(operation)
         return all(e.allowed for e in evaluations)
 
-    def get_max_severity(self, evaluations: List[RuleEvaluation]) -> RuleSeverity:
+    def get_max_severity(self, evaluations: list[RuleEvaluation]) -> RuleSeverity:
         """获取评估结果中的最高严重程度"""
         severity_order = {
             RuleSeverity.LOW: 0,
@@ -363,7 +362,7 @@ class L0RulesEngine:
         }
         return max(evaluations, key=lambda e: severity_order.get(e.severity, 0)).severity
 
-    def record_violation(self, operation: FileOperation, evaluations: List[RuleEvaluation]) -> L0Violation:
+    def record_violation(self, operation: FileOperation, evaluations: list[RuleEvaluation]) -> L0Violation:
         """
         记录违规行为
 
@@ -417,7 +416,7 @@ class L0RulesEngine:
             content = f.read()
             return hashlib.sha256(content).hexdigest()
 
-    def snapshot_l0_files(self) -> Dict[str, str]:
+    def snapshot_l0_files(self) -> dict[str, str]:
         """
         对所有 L0 文件进行哈希快照
 
@@ -444,7 +443,7 @@ class L0RulesEngine:
         logger.info(f"L0 file snapshot: {len(snapshots)} files hashed")
         return snapshots
 
-    def detect_changes(self, current_snapshot: Dict[str, str]) -> List[Dict[str, Any]]:
+    def detect_changes(self, current_snapshot: dict[str, str]) -> list[dict[str, Any]]:
         """
         检测 L0 文件变化
 
@@ -487,7 +486,7 @@ class L0RulesEngine:
 
         return changes
 
-    def export_rules(self) -> Dict[str, Any]:
+    def export_rules(self) -> dict[str, Any]:
         """导出规则配置"""
         return {
             'rules_count': len(self.rules),
@@ -508,7 +507,7 @@ class L0RulesEngine:
             'exported_at': datetime.utcnow().isoformat()
         }
 
-    def get_violations_report(self) -> Dict[str, Any]:
+    def get_violations_report(self) -> dict[str, Any]:
         """获取违规报告"""
         severity_counts = {}
         actor_counts = {}

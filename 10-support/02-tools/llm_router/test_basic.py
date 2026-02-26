@@ -12,10 +12,10 @@ parent_dir = os.path.dirname(current_dir)  # 02-tools目录
 if parent_dir not in sys.path:
     sys.path.insert(0, parent_dir)
 
-from llm_router.client import LLMClient
-from llm_router.config import get_config
-from llm_router.rate_limiter import get_rate_limiter
-from llm_router.router import LLMRouter
+from llm_router.client import LLMClient  # noqa: E402
+from llm_router.config import get_config  # noqa: E402
+from llm_router.rate_limiter import get_rate_limiter  # noqa: E402
+from llm_router.router import LLMRouter  # noqa: E402
 
 
 def test_config():

@@ -18,9 +18,9 @@ sys.path.insert(0, str(ROOT_DIR / "04-governance/03-standards"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/phase3"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 
-from bus.models import BROADCAST_TARGET, MessageEnvelope
-from bus.router import _router as router
-from ils_core import EventType, get_ils
+from bus.models import BROADCAST_TARGET, MessageEnvelope  # noqa: E402
+from bus.router import _router as router  # noqa: E402
+from ils_core import EventType, get_ils  # noqa: E402
 
 
 class ContextBusDaemon:

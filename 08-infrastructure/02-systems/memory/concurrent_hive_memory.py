@@ -6,11 +6,11 @@ SEC-004: HiveMemory 并发控制修复
 """
 
 import contextlib
-import sqlite3
-import time
-import threading
 import logging
-from typing import Tuple, Optional, Callable, Any
+import sqlite3
+import threading
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -134,7 +134,7 @@ class ConcurrentHiveMemory:
 
     def _init_connection_pool(self, size: int) -> None:
         """初始化 SQLite 连接池"""
-        for i in range(size):
+        for _i in range(size):
             conn = sqlite3.connect(
                 self.db_path,
                 isolation_level='EXCLUSIVE',
@@ -264,7 +264,7 @@ class ConcurrentHiveMemory:
                 ON agents(updated_at)
             """)
 
-    def get_balance(self, agent_id: str) -> Optional[float]:
+    def get_balance(self, agent_id: str) -> float | None:
         """
         获取 Agent 余额 (线程安全)
 
@@ -383,7 +383,7 @@ class ConcurrentHiveMemory:
         from_agent: str,
         to_agent: str,
         amount: float
-    ) -> Tuple[float, float]:
+    ) -> tuple[float, float]:
         """
         线程安全的转账操作 (原子性保证)
 

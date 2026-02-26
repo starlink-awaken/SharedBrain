@@ -6,7 +6,7 @@ tools_dir = str(Path(__file__).parent / "10-support/02-tools")
 if tools_dir not in sys.path:
     sys.path.insert(0, tools_dir)
 
-from llm_router.router import LLMRouter
+from llm_router.router import LLMRouter  # noqa: E402
 
 
 def test_ollama_local():

@@ -54,7 +54,7 @@ try:
     import sys as _sys_g
     if str(ROOT_DIR) not in _sys_g.path:
         _sys_g.path.insert(0, str(ROOT_DIR))
-    from lib.paths import ROOT_DIR, GOVERNANCE_DIR  # noqa: E402, F811
+    from lib.paths import GOVERNANCE_DIR, ROOT_DIR  # noqa: E402, F811
 except ImportError:
     GOVERNANCE_DIR = ROOT_DIR / "04-governance"
 else:

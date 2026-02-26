@@ -37,7 +37,7 @@ class ImmuneSurge:
                 if (last_score - current_coherence) > 0.1:
                     print(f"[ImmuneSurge] ⚠️ COHERENCE COLLAPSE DETECTED: {last_score:.4f} -> {current_coherence:.4f}")
                     return True
-        except: pass
+        except Exception: pass
         return False
 
     def activate(self):

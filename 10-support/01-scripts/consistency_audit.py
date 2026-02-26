@@ -37,10 +37,11 @@ import yaml
 
 _ROOT_BOOTSTRAP = Path(__file__).resolve().parent.parent.parent
 import sys as _sys  # noqa: E402
+
 if str(_ROOT_BOOTSTRAP) not in _sys.path:
     _sys.path.insert(0, str(_ROOT_BOOTSTRAP))
 try:
-    from lib.paths import ROOT_DIR, HIVE_CORE_DB  # noqa: E402, F401
+    from lib.paths import HIVE_CORE_DB, ROOT_DIR  # noqa: E402, F401
 except ImportError:
     ROOT_DIR = _ROOT_BOOTSTRAP
     HIVE_CORE_DB = ROOT_DIR / "HIVE_CORE.db"

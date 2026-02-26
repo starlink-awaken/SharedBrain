@@ -1,9 +1,9 @@
-import unittest
-import json
-import sqlite3
 import os
-from pathlib import Path
+import sqlite3
+import unittest
+
 from l0_auditor_v2 import L0AuditorV2
+
 
 class TestL0Auditor(unittest.TestCase):
     def setUp(self):
@@ -30,7 +30,7 @@ class TestL0Auditor(unittest.TestCase):
             action_taken="FREEZE",
             details="Invalid hmac"
         )
-        
+
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
         cursor.execute("SELECT agent_id, violation_type FROM audit_logs")
@@ -48,7 +48,7 @@ class TestL0Auditor(unittest.TestCase):
         }
         # Should fail due to missing signature
         self.assertFalse(self.auditor.validate_event(event))
-        
+
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
         cursor.execute("SELECT violation_type FROM audit_logs WHERE trace_id='test-trace-123'")

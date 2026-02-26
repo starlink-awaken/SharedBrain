@@ -1,7 +1,8 @@
 import unittest
-import os
 from pathlib import Path
+
 from pro_gene_assembler import ProGeneAssembler
+
 
 # Mock Memory
 class MockMemory:
@@ -14,7 +15,8 @@ class MockMemory:
     def execute_write(self, query, params=()):
         pass
 
-import json
+import json  # noqa: E402
+
 
 class TestProGeneAssembler(unittest.TestCase):
     def setUp(self):

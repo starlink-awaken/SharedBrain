@@ -81,22 +81,22 @@ class NvidiaProvider(BaseProvider):
         except urllib.error.HTTPError as e:
             try:
                 error_body = e.read().decode("utf-8")
-            except:
+            except Exception:
                 error_body = str(e)
             logger.error(f"NVIDIA HTTP错误: {e.code} - {error_body}")
 
             if e.code == 429:
-                raise RateLimitError("NVIDIA: 速率限制已触发")
+                raise RateLimitError("NVIDIA: 速率限制已触发") from e
             if e.code == 401:
-                raise ProviderError("NVIDIA: API Key无效")
+                raise ProviderError("NVIDIA: API Key无效") from e
 
-            raise ProviderError(f"NVIDIA API错误: {e.code} - {error_body}")
+            raise ProviderError(f"NVIDIA API错误: {e.code} - {error_body}") from e
 
         except urllib.error.URLError as e:
-            raise ProviderError(f"NVIDIA网络错误: {e}")
+            raise ProviderError(f"NVIDIA网络错误: {e}") from e
 
         except json.JSONDecodeError as e:
-            raise ProviderError(f"NVIDIA响应解析失败: {e}")
+            raise ProviderError(f"NVIDIA响应解析失败: {e}") from e
 
         # 解析响应
         try:
@@ -117,4 +117,4 @@ class NvidiaProvider(BaseProvider):
             }
 
         except (KeyError, IndexError) as e:
-            raise ProviderError(f"NVIDIA响应格式错误: {e}")
+            raise ProviderError(f"NVIDIA响应格式错误: {e}") from e

@@ -67,7 +67,7 @@ class QuantumLedger:
             cmd = f'grep -riE "{pattern}" {subdir} --exclude-dir={{.git,node_modules,venv}} | wc -l'
             result = subprocess.check_output(cmd, shell=True, cwd=self.root_dir).decode().strip()
             return int(result)
-        except:
+        except Exception:
             return 0
 
     def _file_count(self) -> int:
@@ -77,7 +77,7 @@ class QuantumLedger:
             cmd = "find . -type f -not -path '*/.*' -not -path '*/node_modules/*' | wc -l"
             result = subprocess.check_output(cmd, shell=True, cwd=self.root_dir).decode().strip()
             return int(result)
-        except:
+        except Exception:
             return 0
 
 

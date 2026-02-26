@@ -7,12 +7,12 @@ can invoke Context Bus commands from other modules and existing CLI surfaces.
 All public functions are fail-safe and return JSON-serializable dictionaries.
 """
 
-import importlib
-import logging
-from dataclasses import asdict
-from typing import Any
+import importlib  # noqa: E402
+import logging  # noqa: E402
+from dataclasses import asdict  # noqa: E402
+from typing import Any  # noqa: E402
 
-from phase3.bus.models import CANONICAL_MESSAGE_TYPE_VALUES, CHANNELS, create_envelope
+from phase3.bus.models import CANONICAL_MESSAGE_TYPE_VALUES, CHANNELS, create_envelope  # noqa: E402
 
 logger = logging.getLogger(__name__)
 

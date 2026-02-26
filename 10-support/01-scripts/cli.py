@@ -290,7 +290,7 @@ def info():
             import tomli
             config = tomli.loads(f.read())
             version = config.get('project', {}).get('version', 'Unknown')
-    except:
+    except Exception:
         version = '0.4.2'
 
     click.echo(f"版本: {version}")

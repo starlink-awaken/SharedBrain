@@ -64,7 +64,7 @@ def _load_pulsar_status():
             "last_pulse_timestamp": last_pulse,
             "reason": "Stable Pulse" if pulse_count > 0 else "Establishing Link...",
         }
-    except:
+    except Exception:
         return {"status": "error", "reason": "Database Link Failed"}
 
 
@@ -90,7 +90,7 @@ def _load_memory_sync_status():
             "git": {"status": "synced", "last_sync_time": last_sync, "sync_delay_ms": 1200},
             "vector": {"status": "synced", "last_sync_time": last_sync, "sync_delay_ms": 450},
         }
-    except:
+    except Exception:
         return {
             "overall_status": "failed",
             "status": "error",
@@ -117,7 +117,7 @@ def _load_skills_matrix():
                                 "description": sdata.get("description", "Automated system skill."),
                             }
                         )
-                except:
+                except Exception:
                     pass
 
     if not skills:
@@ -293,7 +293,7 @@ def _load_capability_map():
                                     },
                                 }
                             )
-                except:
+                except Exception:
                     pass
     layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
     grouped = {l: [c for c in capabilities if c["layer"] == l] for l in layers}
@@ -314,7 +314,7 @@ def _load_possession():
             "circle": circle.group(1) if circle else "4",
             "active_since": datetime.fromtimestamp(os.path.getmtime(session_path)).isoformat(),
         }
-    except:
+    except Exception:
         return {"agent": "@Idle", "circle": "-", "active_since": None}
 
 
@@ -335,7 +335,7 @@ def _load_mind_snapshots():
                                 "summary": str(data.get("mind_map", {}))[:100] + "...",
                             }
                         )
-                except:
+                except Exception:
                     pass
     snapshots.sort(key=lambda x: x["timestamp"], reverse=True)
     return snapshots
@@ -381,7 +381,7 @@ def _load_active_squads():
             }
             for s in instances
         ]
-    except:
+    except Exception:
         return []
 
 
@@ -414,7 +414,7 @@ async def bus_inject(request: Request):
         return {"status": "sent"}
     except Exception as e:
         logger.error(f"Bus injection failed: {e}")
-        raise HTTPException(status_code=503, detail="Bus Daemon Offline")
+        raise HTTPException(status_code=503, detail="Bus Daemon Offline") from e
 
 
 def _load_audit_activities(limit=20):
@@ -496,7 +496,7 @@ async def matrix():
             if "relations" in data:
                 data["edges"] = data["relations"]
             return data
-    except:
+    except Exception:
         return {"nodes": [], "edges": []}
 
 

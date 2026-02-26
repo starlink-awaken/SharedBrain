@@ -1,14 +1,15 @@
-import unittest
-import sqlite3
 import os
-from pathlib import Path
+import sqlite3
 import sys
+import unittest
+from pathlib import Path
 
 # Setup environment
 ROOT_DIR = Path(__file__).parent.parent.resolve()
 sys.path.insert(0, str(ROOT_DIR / "10-support/01-scripts"))
 
-from gov_feedback_learner import GovernanceFeedbackLearner
+from gov_feedback_learner import GovernanceFeedbackLearner  # noqa: E402
+
 
 class MockHiveMemory:
     def __init__(self):
@@ -28,7 +29,7 @@ class TestSGMSPhase3Evolution(unittest.TestCase):
         cursor.execute("INSERT INTO audit_logs (details, violation_type) VALUES ('SOUL.md', 'TAMPER')")
         conn.commit()
         conn.close()
-        
+
         self.memory = MockHiveMemory()
         self.learner = GovernanceFeedbackLearner(audit_db=self.db_path, hive_memory=self.memory)
 
@@ -39,7 +40,7 @@ class TestSGMSPhase3Evolution(unittest.TestCase):
     def test_learn_from_violations(self):
         """Test that frequent violations trigger GENE generation."""
         genes = self.learner.generate_defensive_genes()
-        
+
         self.assertEqual(len(genes), 1)
         self.assertIn("SOUL.md", genes[0]['content'])
         self.assertEqual(len(self.memory.writes), 1)

@@ -6,10 +6,10 @@ RuleEvaluator - 规则评估器
 支持策略文件 (.policy) - security_policy, access_control_policy, resource_policy
 """
 
+import sys
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-import sys
 
 import yaml
 

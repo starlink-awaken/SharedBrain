@@ -122,7 +122,7 @@ class MEMRLEngine:
         gene = Gene(id, f"Gene_{intent.goal[:20]}".replace(" ", "_"), best.action, sum(e.utility for e in exps)/len(exps), [e.id for e in exps], {"min_utility": min_utility, "context_keywords": intent.goal.lower().split()[:5], "max_age_days": 30})
         if self.ils:
             try: self.ils.authorize("@SkillForge", "distill", f"genes/{id}", target_layer=4, actor_layer=3)
-            except: return None
+            except Exception: return None
         if self.ils and self.ils.taste_scanner:
             if self.ils.taste_scanner.evaluate_taste(gene.pattern).get("taste_score", 0.5) < 0.4: return None
         if self.qmd_store: self.qmd_store.add_node(gene.to_qmd_node())

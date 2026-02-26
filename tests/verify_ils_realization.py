@@ -10,7 +10,7 @@ sys.path.insert(0, str(root_dir / "04-governance" / "02-standards"))
 # Mock some infrastructure for testing
 os.environ["SHAREDBRAIN_INTERRUPT_INT0"] = "0"
 
-from ils_core import get_ils
+from ils_core import get_ils  # noqa: E402
 
 
 def test_ils_realization():

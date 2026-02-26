@@ -10,9 +10,9 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure" / "02-systems" / "evolution")
 sys.path.append(str(ROOT_DIR / "08-infrastructure" / "02-systems" / "sovereign"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure" / "03-core" / "Cost"))
 
-from gardener import FileSystemGuardian
-from memrl_engine import MEMRLEngine
-from qmd_store import QMDStore
+from gardener import FileSystemGuardian  # noqa: E402
+from memrl_engine import MEMRLEngine  # noqa: E402
+from qmd_store import QMDStore  # noqa: E402
 
 
 def test_a():

@@ -7,8 +7,8 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/core"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/cortex"))
 sys.path.append(str(ROOT_DIR / "04-governance/06-hive-org"))
 
-from closed_loop import ProjectLifeCycle
-from consensus_engine import ConsensusEngine
+from closed_loop import ProjectLifeCycle  # noqa: E402
+from consensus_engine import ConsensusEngine  # noqa: E402
 
 
 def verify_evolution():

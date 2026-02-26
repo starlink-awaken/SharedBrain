@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT_DIR / "10-support/01-scripts"))
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("neural-gateway")
 
-from routers import chat, knowledge, ops, v5_sovereign
+from routers import chat, knowledge, ops, v5_sovereign  # noqa: E402
 
 app = FastAPI(title="SharedBrain Neural API Gateway v2.9.0")
 app.add_middleware(

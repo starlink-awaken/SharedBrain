@@ -18,16 +18,16 @@ sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/phase3"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 
-from ils_core import EventType, get_ils
+from ils_core import EventType, get_ils  # noqa: E402
 
-from phase3.squads.matcher import AgentLoad, get_squad_matcher
-from phase3.squads.models import (
+from phase3.squads.matcher import AgentLoad, get_squad_matcher  # noqa: E402
+from phase3.squads.models import (  # noqa: E402
     CapabilityRequirement,
     SquadDefinition,
     SquadMandate,
     get_squad_registry,
 )
-from phase3.squads.worker_registry import WorkerRegistry
+from phase3.squads.worker_registry import WorkerRegistry  # noqa: E402
 
 # Manual Mapping: Profile Skill Name -> System Capability ID
 SKILL_MAP = {

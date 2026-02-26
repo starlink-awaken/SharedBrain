@@ -83,22 +83,22 @@ class OpenCodeProvider(BaseProvider):
         except urllib.error.HTTPError as e:
             try:
                 error_body = e.read().decode("utf-8")
-            except:
+            except Exception:
                 error_body = str(e)
             logger.error(f"OpenCode HTTP错误: {e.code} - {error_body}")
 
             if e.code == 429:
-                raise RateLimitError("OpenCode: 速率限制已触发")
+                raise RateLimitError("OpenCode: 速率限制已触发") from e
             if e.code == 401:
-                raise ProviderError("OpenCode: API Key无效")
+                raise ProviderError("OpenCode: API Key无效") from e
 
-            raise ProviderError(f"OpenCode API错误: {e.code} - {error_body}")
+            raise ProviderError(f"OpenCode API错误: {e.code} - {error_body}") from e
 
         except urllib.error.URLError as e:
-            raise ProviderError(f"OpenCode网络错误: {e}")
+            raise ProviderError(f"OpenCode网络错误: {e}") from e
 
         except json.JSONDecodeError as e:
-            raise ProviderError(f"OpenCode响应解析失败: {e}")
+            raise ProviderError(f"OpenCode响应解析失败: {e}") from e
 
         # 解析响应
         try:
@@ -119,4 +119,4 @@ class OpenCodeProvider(BaseProvider):
             }
 
         except (KeyError, IndexError) as e:
-            raise ProviderError(f"OpenCode响应格式错误: {e}")
+            raise ProviderError(f"OpenCode响应格式错误: {e}") from e

@@ -5,7 +5,8 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parents[3]
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
-from evo_engine import DynamicInterceptor
+from evo_engine import DynamicInterceptor  # noqa: E402
+
 
 def test_autonomy_judgement():
     print("--- Testing Evo-Loop Autonomy Judgement ---")

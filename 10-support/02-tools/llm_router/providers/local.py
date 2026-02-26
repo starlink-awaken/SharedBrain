@@ -80,17 +80,17 @@ class LocalProvider(BaseProvider):
         except urllib.error.HTTPError as e:
             try:
                 error_body = e.read().decode("utf-8")
-            except:
+            except Exception:
                 error_body = str(e)
             logger.error(f"Local LLM HTTP错误: {e.code} - {error_body}")
-            raise ProviderError(f"Local LLM API错误: {e.code} - {error_body}")
+            raise ProviderError(f"Local LLM API错误: {e.code} - {error_body}") from e
 
         except urllib.error.URLError as e:
             logger.error(f"Local LLM 连接失败: {e}. 请确保 192.168.31.128:1234 服务已启动。")
-            raise ProviderError(f"Local LLM 连接失败: {e}")
+            raise ProviderError(f"Local LLM 连接失败: {e}") from e
 
         except json.JSONDecodeError as e:
-            raise ProviderError(f"Local LLM 响应解析失败: {e}")
+            raise ProviderError(f"Local LLM 响应解析失败: {e}") from e
 
         # 解析响应
         try:
@@ -111,4 +111,4 @@ class LocalProvider(BaseProvider):
             }
 
         except (KeyError, IndexError) as e:
-            raise ProviderError(f"Local LLM 响应格式错误: {e}")
+            raise ProviderError(f"Local LLM 响应格式错误: {e}") from e

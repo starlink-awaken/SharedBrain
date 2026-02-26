@@ -42,7 +42,7 @@ class LinkGuardian:
                         link_clean = link.strip().lower()
                         if link_clean not in valid_stems and not link_clean.startswith(("http", "mailto")):
                              broken.append({"file": str(path.relative_to(self.root_dir)), "target": link})
-                except: continue
+                except Exception: continue
 
         print(f"[LinkGuardian] Found {len(broken)} broken links.")
         return broken

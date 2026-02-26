@@ -136,9 +136,7 @@ IGNORED_DIRS = {
     "venv",
     "env",
     # Archive directories - not scanned for links or broken links
-    "02-archive",
     "09-output",
-    ".runtime",
 }
 
 
@@ -180,7 +178,7 @@ def resolve_layer(rel_path: str, layermap_data: dict) -> str:
         (layer, tuple(patterns)) if isinstance(patterns, list) else (layer, patterns)
         for layer, patterns in mapping.items()
     ))
-    
+
     contracts = tuple(layermap_data.get("contract_extensions", []))
     whitelist = tuple(layermap_data.get("white_list_layers", []))
 
@@ -1218,7 +1216,7 @@ def sync_vectors(nodes: dict):
     """RFC-028: SQLite-optimized incremental sync."""
     if not SEMANTIC_ENGINE:
         return
-    
+
     print(f"       {C_CYAN}Syncing structured memory for {len(nodes)} nodes...{C_RESET}")
     count = 0
     for path, node in nodes.items():
@@ -1229,7 +1227,7 @@ def sync_vectors(nodes: dict):
         count += 1
         if count % 100 == 0:
             print(f"       Indexed {count}/{len(nodes)} nodes...")
-    
+
     print(f"       {C_GREEN}Structured memory sync complete.{C_RESET}")
 
 
@@ -1273,7 +1271,7 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
     for path, doc in all_docs.items():
         # 1. BM25 Score
         bm25_s = bm25_score(query_terms, doc["terms"], avg_dl)
-        
+
         # 2. Vector Score (True Semantic)
         vector_s = 0.0
         if query_vec and path in all_vectors:
@@ -1281,7 +1279,7 @@ def hybrid_retrieve(query: str, nodes: dict, edges: list, config: dict) -> list:
         else:
             # Fallback to keyword overlap if no vector exists yet
             vector_s = keyword_overlap_score(query_terms, doc["terms"])
-            
+
         combined = bm25_weight * bm25_s + vector_weight * vector_s
 
         # Layer boost: higher layers get priority

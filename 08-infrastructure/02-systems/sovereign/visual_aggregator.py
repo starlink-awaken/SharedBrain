@@ -1,9 +1,9 @@
 import json
-import time
 import os
 import sys
+import time
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any
 
 # 🎯 Path Alignment
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -13,8 +13,8 @@ for p in ["04-governance/03-standards", "08-infrastructure/02-systems/core", "08
         sys.path.insert(0, str(path))
 
 try:
-    from hive_memory import HiveMemory
     from economy import NectarLedger, ResonanceBucket
+    from hive_memory import HiveMemory
     from zk_poa_v2 import ZKPoA
 except ImportError:
     # Fallback/Stubs for testing if modules not in path
@@ -27,7 +27,7 @@ class VisualDataAggregator:
     Centralized Aggregator for Systematic Visualization (RFC-008).
     Extracts real-time state from Pulsar (L3), Hive (L4), and Economy (L4).
     """
-    
+
     def __init__(self):
         self.root_dir = ROOT_DIR
         self.memory = HiveMemory(db_path=str(ROOT_DIR / "07-memory/04-sqlite/hive_memory.db"))
@@ -35,11 +35,11 @@ class VisualDataAggregator:
         self.ledger = NectarLedger(memory=self.memory)
         self.resonance = ResonanceBucket(memory=self.memory)
         self.poa = ZKPoA(root_dir=ROOT_DIR)
-        
+
         self.cache_file = ROOT_DIR / "09-output/04-visuals/system_live_state.json"
         self.cache_file.parent.mkdir(parents=True, exist_ok=True)
 
-    def collect_pulsar_state(self) -> Dict[str, Any]:
+    def collect_pulsar_state(self) -> dict[str, Any]:
         """Reads latest Pulsar heartbeat from event log."""
         import sqlite3
         try:
@@ -57,7 +57,7 @@ class VisualDataAggregator:
         except Exception as e:
             return {"status": "ERROR", "msg": str(e)}
 
-    def collect_economy_state(self, agent_id: str = "@Worker-GeminiCLI") -> Dict[str, Any]:
+    def collect_economy_state(self, agent_id: str = "@Worker-GeminiCLI") -> dict[str, Any]:
         """Aggregates EU balance and resonance mode."""
         try:
             res = self.memory.execute_read("SELECT * FROM agents WHERE agent_id = ?", (agent_id,))
@@ -72,12 +72,12 @@ class VisualDataAggregator:
         except Exception:
             return {"error": "ECONOMY_UNAVAILABLE"}
 
-    def collect_sovereignty_state(self) -> Dict[str, Any]:
+    def collect_sovereignty_state(self) -> dict[str, Any]:
         """Calculates current ZK-PoA health and Auditor alerts."""
         try:
             proof = self.poa.generate_proof()
             verified = self.poa.verify_proof(proof)
-            
+
             # RFC-009: Get Auditor health
             auditor_db = str(ROOT_DIR / "08-infrastructure/02-systems/governance/l0_audit.db")
             alerts = []
@@ -99,7 +99,7 @@ class VisualDataAggregator:
         except Exception:
             return {"verified": False, "auditor_status": "ERROR"}
 
-    def aggregate_all(self) -> Dict[str, Any]:
+    def aggregate_all(self) -> dict[str, Any]:
         """Combines all streams into a unified visual state object."""
         state = {
             "timestamp": time.time(),
@@ -117,11 +117,11 @@ class VisualDataAggregator:
                 }
             }
         }
-        
+
         # Persist for UI consumption
         with open(self.cache_file, "w", encoding="utf-8") as f:
             json.dump(state, f, indent=2, ensure_ascii=False)
-            
+
         return state
 
 if __name__ == "__main__":

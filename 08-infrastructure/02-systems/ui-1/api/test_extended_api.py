@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 api_dir = Path(__file__).parent
 sys.path.insert(0, str(api_dir))
 
-from main import app
+from main import app  # noqa: E402
 
 client = TestClient(app)
 

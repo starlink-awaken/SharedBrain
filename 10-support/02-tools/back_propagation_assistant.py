@@ -5,7 +5,6 @@ Formalizes the RFC-030 methodology.
 """
 
 import sqlite3
-import json
 import sys
 from pathlib import Path
 
@@ -16,7 +15,7 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/hive"))
 def analyze_patterns():
     print("🧠 [Back-prop] Initiating Neural Reflection Cycle...")
     audit_db = ROOT_DIR / "l0_audit.db"
-    
+
     if not audit_db.exists():
         print("❌ Audit DB not found. Ensure L0 Auditor has been running.")
         return
@@ -25,19 +24,19 @@ def analyze_patterns():
         conn = sqlite3.connect(str(audit_db))
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
-        
+
         # 1. Detect emerging structural patterns
         print("   - Analyzing activity hotspots...")
         cursor.execute("SELECT action, COUNT(*) as count FROM activity_logs GROUP BY action ORDER BY count DESC LIMIT 5")
         hotspots = cursor.fetchall()
-        
+
         # 2. Map implementation to potential governance gaps
         suggestions = []
         for spot in hotspots:
             action = spot['action']
             if "WRITE" in action or "MINT" in action:
                 suggestions.append(f"LOGIC_SOLIDIFICATION: High frequency of {action} detected. Suggest formalizing a Rate-Limit standard in L2.")
-        
+
         # 3. Output Synthesis
         print("\n📜 [Reflection Report]")
         print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -45,7 +44,7 @@ def analyze_patterns():
             print(f"💡 {sug}")
         print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         print("Next Step: Use './brain ask' to draft an RFC based on these findings.")
-        
+
         conn.close()
     except Exception as e:
         print(f"❌ Analysis failed: {e}")

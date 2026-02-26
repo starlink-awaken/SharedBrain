@@ -19,8 +19,8 @@ agentic_dir = Path(__file__).parent
 if str(agentic_dir) not in sys.path:
     sys.path.insert(0, str(agentic_dir))
 
-from react_loop import ReActLoop
-from tools import (
+from react_loop import ReActLoop  # noqa: E402
+from tools import (  # noqa: E402
     FileReadTool,
     SkillDefinition,
     SkillRegistry,

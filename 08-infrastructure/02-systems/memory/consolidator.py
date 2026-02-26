@@ -33,7 +33,7 @@ class MemoryConsolidator:
                 try:
                     with open(f, encoding="utf-8") as jf:
                         trends.append(json.load(jf))
-                except:
+                except Exception:
                     pass
 
         if not trends:

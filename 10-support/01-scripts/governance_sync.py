@@ -31,7 +31,13 @@ from pathlib import Path
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-GOVERNANCE_DIR = ROOT_DIR / "04-governance"
+try:
+    import sys as _sys_gs
+    if str(ROOT_DIR) not in _sys_gs.path:
+        _sys_gs.path.insert(0, str(ROOT_DIR))
+    from lib.paths import GOVERNANCE_DIR, ROOT_DIR  # noqa: E402, F811
+except ImportError:
+    GOVERNANCE_DIR = ROOT_DIR / "04-governance"
 SYNC_STATE_FILE = ROOT_DIR / ".brain" / "governance_sync_state.json"
 
 # ANSI colors

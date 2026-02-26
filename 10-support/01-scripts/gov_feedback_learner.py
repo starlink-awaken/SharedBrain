@@ -1,7 +1,7 @@
 import sqlite3
-import json
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
+
 
 class GovernanceFeedbackLearner:
     """
@@ -18,18 +18,18 @@ class GovernanceFeedbackLearner:
 
         conn = sqlite3.connect(self.audit_db)
         cursor = conn.cursor()
-        
+
         # Identify frequent targets of violations
         cursor.execute("""
-            SELECT details, COUNT(*) as count 
-            FROM audit_logs 
+            SELECT details, COUNT(*) as count
+            FROM audit_logs
             WHERE violation_type != 'SYSTEM'
-            GROUP BY details 
+            GROUP BY details
             HAVING count > 2
         """)
         patterns = cursor.fetchall()
         conn.close()
-        
+
         return patterns
 
     def generate_defensive_genes(self):
@@ -40,9 +40,9 @@ class GovernanceFeedbackLearner:
         for detail, count in patterns:
             # Extract filename/path if possible
             # Logic: Create a "Hardened Rule" fragment
-            gene_id = "gov_hardened_rule_" + datetime.now().strftime("%Y%m%d")
+            "gov_hardened_rule_" + datetime.now().strftime("%Y%m%d")
             content = f"RULE: Any access to '{detail}' requires Circle-0 authorization due to {count} recent violations."
-            
+
             gene_fragment = {
                 "gene_id": "System_Governance",
                 "fragment_key": f"hardened_{hash(detail)}",
@@ -50,11 +50,11 @@ class GovernanceFeedbackLearner:
                 "priority": 50, # High priority
                 "signature": "AUTO_GEN_LEARNED"
             }
-            
+
             if self.hive_memory:
                 self._persist_gene(gene_fragment)
                 generated_genes.append(gene_fragment)
-        
+
         return generated_genes
 
     def _persist_gene(self, fragment):
@@ -64,10 +64,10 @@ class GovernanceFeedbackLearner:
             VALUES (?, ?, ?, ?, ?)
         """
         self.hive_memory.execute_write(query, (
-            fragment["gene_id"], 
-            fragment["fragment_key"], 
-            fragment["content"], 
-            fragment["priority"], 
+            fragment["gene_id"],
+            fragment["fragment_key"],
+            fragment["content"],
+            fragment["priority"],
             fragment["signature"]
         ))
 

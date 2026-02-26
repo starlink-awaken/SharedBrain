@@ -155,7 +155,7 @@ class FileSystemGuardian:
                     events = self.ils.event_logger.retrieve_events(limit=1)
                 elif hasattr(self.ils, 'retrieve_events'):
                     events = self.ils.retrieve_events(limit=1)
-                
+
                 # Check if recent event matches target
                 # Simple implementation: if no event exists, it's a physical tamper
                 if not events:
@@ -165,7 +165,7 @@ class FileSystemGuardian:
                         "reason": "File content changed without ILS event authorization (Physical Tamper)",
                         "layer": self.ils.get_layer_numeric(rel_path)
                     })
-        
+
         # Always update hash to current state if no anomaly found
         self.hashes[rel_path] = current_hash
 

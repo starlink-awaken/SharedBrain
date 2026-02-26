@@ -106,8 +106,8 @@ class SyncManager:
         try:
             import sys
             sys.path.append(str(self.root_dir / "08-infrastructure/02-systems/sovereign"))
-            from zk_poa_v2 import ZKPoA
             from key_manager import SovereignKeyManager
+            from zk_poa_v2 import ZKPoA
 
             poa = ZKPoA(root_dir=self.root_dir)
             km = SovereignKeyManager(root_dir=self.root_dir)

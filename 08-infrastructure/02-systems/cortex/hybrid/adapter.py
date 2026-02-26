@@ -60,7 +60,7 @@ class AnthropicAdapter(ModelAdapter):
             )
             return message.content[0].text
         except Exception as e:
-            raise RuntimeError(f"Anthropic API call for {self.model_name} failed: {e}")
+            raise RuntimeError(f"Anthropic API call for {self.model_name} failed: {e}") from e
 
 
     def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
@@ -76,7 +76,7 @@ class AnthropicAdapter(ModelAdapter):
             ) as stream:
                 yield from stream.text_stream
         except Exception as e:
-            raise RuntimeError(f"Anthropic streaming for {self.model_name} failed: {e}")
+            raise RuntimeError(f"Anthropic streaming for {self.model_name} failed: {e}") from e
 
     def get_metadata(self) -> dict[str, Any]:
         return {"name": self.model_name, "type": "remote", "provider": "anthropic"}
@@ -104,7 +104,7 @@ class GoogleGeminiAdapter(ModelAdapter):
             response = self.model.generate_content(prompt)
             return response.text
         except Exception as e:
-            raise RuntimeError(f"Google Gemini API call for {self.model_name} failed: {e}")
+            raise RuntimeError(f"Google Gemini API call for {self.model_name} failed: {e}") from e
 
 
     def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
@@ -118,7 +118,7 @@ class GoogleGeminiAdapter(ModelAdapter):
                 if chunk.text:
                     yield chunk.text
         except Exception as e:
-            raise RuntimeError(f"Google Gemini streaming for {self.model_name} failed: {e}")
+            raise RuntimeError(f"Google Gemini streaming for {self.model_name} failed: {e}") from e
 
     def get_metadata(self) -> dict[str, Any]:
         return {"name": self.model_name, "type": "remote", "provider": "google"}
@@ -141,7 +141,7 @@ class OllamaAdapter(ModelAdapter):
             response.raise_for_status()
             return response.json().get("response", "")
         except Exception as e:
-            raise RuntimeError(f"Ollama call failed: {e}")
+            raise RuntimeError(f"Ollama call failed: {e}") from e
 
 
     def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
@@ -162,7 +162,7 @@ class OllamaAdapter(ModelAdapter):
                     if chunk:
                         yield chunk
         except Exception as e:
-            raise RuntimeError(f"Ollama streaming failed: {e}")
+            raise RuntimeError(f"Ollama streaming failed: {e}") from e
 
     def get_metadata(self) -> dict[str, Any]:
         return {"name": self.model_name, "type": "local", "provider": "ollama"}
@@ -188,7 +188,7 @@ class OpenAICompatibleAdapter(ModelAdapter):
             response.raise_for_status()
             return response.json()["choices"][0]["message"]["content"]
         except Exception as e:
-            raise RuntimeError(f"OpenAI-compatible call failed: {e}")
+            raise RuntimeError(f"OpenAI-compatible call failed: {e}") from e
 
 
     def generate_stream(self, prompt: str, **kwargs) -> Iterator[str]:
@@ -217,7 +217,7 @@ class OpenAICompatibleAdapter(ModelAdapter):
                         if content:
                             yield content
         except Exception as e:
-            raise RuntimeError(f"OpenAI-compatible streaming failed: {e}")
+            raise RuntimeError(f"OpenAI-compatible streaming failed: {e}") from e
 
     def get_metadata(self) -> dict[str, Any]:
         return {"name": self.model_name, "type": "compatible", "url": self.base_url}

@@ -65,7 +65,7 @@ async def process_query(request: CortexRequest):
         response = cortex.process(request.query, request.context, request.mode)
         return CortexResponse(response=str(response), mode=request.mode)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/status")

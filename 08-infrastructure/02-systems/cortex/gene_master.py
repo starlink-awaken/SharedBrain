@@ -1,7 +1,5 @@
 import hashlib
 import logging
-from typing import List, Dict, Optional
-from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -28,11 +26,11 @@ class GeneRegistry:
         # 目前直接在类内存中维护映射，逻辑上通过 gene_id 关联
         self.capability_map = default_packs
 
-    def get_pack_genes(self, pack_id: str) -> List[str]:
+    def get_pack_genes(self, pack_id: str) -> list[str]:
         """返回能力包包含的 gene_id 列表."""
         return self.capability_map.get(pack_id, [])
 
-    def load_capability_pack(self, pack_id: str, agent_id: str = "unknown") -> List[Dict]:
+    def load_capability_pack(self, pack_id: str, agent_id: str = "unknown") -> list[dict]:
         """
         批量加载并验证一个能力包中的所有基因片段.
         """
@@ -42,34 +40,34 @@ class GeneRegistry:
             all_fragments.extend(self.load_fragments(g_id, agent_id))
         return all_fragments
 
-    def load_fragments(self, gene_id: str, agent_id: str = "unknown") -> List[Dict]:
+    def load_fragments(self, gene_id: str, agent_id: str = "unknown") -> list[dict]:
         """
         Loads fragments for a specific GENE and verifies signatures.
         RFC-015: Now joins with 'genes' to identify authors.
         """
         query = """
-            SELECT gf.*, g.author 
+            SELECT gf.*, g.author
             FROM gene_fragments gf
             JOIN genes g ON gf.gene_id = g.gene_id
-            WHERE gf.gene_id = ? 
+            WHERE gf.gene_id = ?
             ORDER BY gf.priority DESC
         """
         fragments = self.memory.execute_read(query, (gene_id,))
-        
+
         verified_fragments = []
         for frag in fragments:
             content = frag["content"]
             signature = frag["signature"]
-            
+
             if self.km and signature:
                 if not self.km.verify_fragment(content, signature):
                     logger.error(f"GENE Fragment Tamper Detected! Gene={gene_id}, Fragment={frag['id']}")
                     if self.auditor:
                         self.auditor.trigger_cognitive_lock(agent_id, f"Tamper in Gene {gene_id}")
                     continue # Skip tampered fragment
-            
+
             verified_fragments.append(frag)
-            
+
         return verified_fragments
 
 class ProGeneAssembler:
@@ -82,18 +80,18 @@ class ProGeneAssembler:
         self.synapse = synapse_engine
 
     def assemble_pro_prompt(
-        self, 
-        role_class: str, 
+        self,
+        role_class: str,
         agent_id: str,
         task_context: str,
-        global_synapse_context: Optional[str] = None
+        global_synapse_context: str | None = None
     ) -> str:
         """
         Assembles a high-density Pro-GENE prompt with global context and royalty tracing.
         """
         # 1. Load Logic Scaffolding fragments
         fragments = self.registry.load_fragments(role_class, agent_id)
-        
+
         logic_blocks = []
         authors = set()
         for frag in fragments:
@@ -146,25 +144,25 @@ class IntentParsingEngine:
     Analyzes user query and deconstructs it into 10-pillar primitives (RFC-014).
     """
     @staticmethod
-    def deconstruct_intent(query: str, global_context: str = "") -> Dict:
+    def deconstruct_intent(query: str, global_context: str = "") -> dict:
         """
         Simulates intent penetration. Analyzes semantic and path-based risks.
         """
         query_l = query.lower()
-        
+
         # 1. Action-based Risk
         high_impact_actions = any(w in query_l for w in ["refactor", "delete", "rewrite", "modify", "remove", "wipe", "format"])
-        
+
         # 2. Path-based Risk (Targeting L0-L2)
         critical_paths = any(w in query_l for w in ["soul.md", "layermap", "governance", "standards", "rfc", "bulletin", "config"])
-        
+
         # 3. Comprehensive Risk Level
         risk_level = "LOW"
         if high_impact_actions and critical_paths:
             risk_level = "CRITICAL"
         elif high_impact_actions or critical_paths:
             risk_level = "HIGH"
-            
+
         return {
             "goal": query,
             "primitives": ["System_Modification", "Axiom_Check"] if risk_level == "CRITICAL" else ["Code_Change"] if risk_level == "HIGH" else ["Information_Retrieval"],

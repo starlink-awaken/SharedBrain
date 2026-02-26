@@ -16,4 +16,4 @@ async def knowledge(query: str = ""):
         return {"results": result.get("results", []), "query": result.get("query", query)}
     except Exception as e:
         logger.error(f"Knowledge search failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Knowledge search error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Knowledge search error: {str(e)}") from e

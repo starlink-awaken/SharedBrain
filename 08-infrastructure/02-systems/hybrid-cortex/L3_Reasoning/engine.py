@@ -8,8 +8,8 @@ SYSTEMS_DIR = os.path.join(ROOT_DIR, "08-infrastructure/02-systems")
 if SYSTEMS_DIR not in sys.path:
     sys.path.append(SYSTEMS_DIR)
 
-from L1_Router import Router
-from L2_Memory import MemoryBridge
+from L1_Router import Router  # noqa: E402
+from L2_Memory import MemoryBridge  # noqa: E402
 
 try:
     from cortex.flow_engine import FlowEngine

@@ -225,7 +225,7 @@ class SQLCipherManager:
                 if os.path.exists(db_path):
                     os.remove(db_path)
                 os.rename(backup_path, db_path)
-            raise EncryptionError(f"Failed to encrypt database: {e}")
+            raise EncryptionError(f"Failed to encrypt database: {e}") from e
 
     def decrypt_database(
         self,
@@ -309,7 +309,7 @@ class SQLCipherManager:
                 if os.path.exists(db_path):
                     os.remove(db_path)
                 os.rename(backup_path, db_path)
-            raise EncryptionError(f"Failed to decrypt database: {e}")
+            raise EncryptionError(f"Failed to decrypt database: {e}") from e
 
     @contextmanager
     def connect(self, db_path: str, read_only: bool = False):

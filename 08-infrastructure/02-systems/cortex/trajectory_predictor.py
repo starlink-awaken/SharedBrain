@@ -30,7 +30,7 @@ class TrajectoryPredictor:
                 scores = []
                 for r in rows:
                     try: scores.append(float(r[0].split('=')[-1]))
-                    except: continue
+                    except Exception: continue
 
                 # Reverse to chronological order
                 scores.reverse()
@@ -51,7 +51,7 @@ class TrajectoryPredictor:
                     "risk": risk,
                     "confidence": len(scores) / 10.0
                 }
-        except:
+        except Exception:
             return {"trend": "UNKNOWN", "velocity": 0.0, "risk": "HIGH"}
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ ROOT_DIR = Path("/Volumes/Model/Workspace/SharedBrain")
 sys.path.append(str(ROOT_DIR))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/cortex"))
 
-from consensus_engine import ConsensusEngine
+from consensus_engine import ConsensusEngine  # noqa: E402
 
 
 class TestConsensusConflict(unittest.TestCase):
