@@ -12,3 +12,8 @@ Layer: L4
 
 - [ ] **Track: Strategic Evolution Proposals & Multi-Role Alignment**
 *Link: [./tracks/strategic_alignment_20260226/](./tracks/strategic_alignment_20260226/)*
+
+---
+
+- [ ] **Track: RFC-032: 全域相干性校准与演化闭环固化 (Global Coherence Alignment)**
+*Link: [./tracks/coherence_alignment_20260226/](./tracks/coherence_alignment_20260226/)*
