@@ -164,6 +164,14 @@ exceptions:
     - ".github/**"                          # GitHub 配置 (可选)
     - ".conductor/**"                       # Conductor 任务管理 (隐藏)
     - "conductor"                           # Conductor 软链接 (兼容性)
+    - ".runtime/**"                         # 系统运行态临时文件
+    - ".omc/**"                             # OMC 状态管理
+    - ".sisyphus/**"                        # Sisyphus 任务持久化
+    - ".smart-env/**"                       # 环境管理状态
+    - ".coverage"                           # 覆盖率数据
+    - "**/*.db-shm"                         # SQLite 共享内存
+    - "**/*.db-wal"                         # SQLite 预写日志
+    - "**/__pycache__/**"                   # 强化 Python 缓存忽略
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # §3 推演链完整性 (Derivation Chain Integrity)
