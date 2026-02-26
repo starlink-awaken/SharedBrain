@@ -16,7 +16,8 @@ from pathlib import Path
 current_path = Path(__file__).resolve()
 for parent in current_path.parents:
     if parent.name == "SharedBrain":
-        ROOT_DIR = parent; break
+        ROOT_DIR = parent
+        break
 else:
     ROOT_DIR = current_path.parents[3]
 
@@ -57,7 +58,8 @@ try:
     from skillforge import SkillForge
     from trajectory_predictor import TrajectoryPredictor
 except ImportError as e:
-    print(f"[Cortex] Critical Import Error: {e}"); sys.exit(1)
+    print(f"[Cortex] Critical Import Error: {e}")
+    sys.exit(1)
 
 class Cortex:
     # Cognitive Phase Constants (Transparency Layer)
@@ -141,8 +143,10 @@ class Cortex:
 
     def pulse(self, source: str = "SCHEDULED"):
         print(f"\n[Cortex] --- INSIGHT PULSE START ({time.strftime('%H:%M:%S')}) ---")
-        if not self.ego.verify_session(): return
-        if not self.energy.consume(5.0): return
+        if not self.ego.verify_session():
+            return
+        if not self.energy.consume(5.0):
+            return
 
         self.state["pulse_count"] += 1
         self._set_phase(self.PHASE_SENSE)
@@ -152,8 +156,10 @@ class Cortex:
         performance = self.insight.evaluate_performance({"accuracy": 0.95, "latency": 1.2, "token_cost": 400, "security": 1.0})
         print(f"  [Insight] System Performance Score: {performance}")
 
-        if self.ethics.audit_action("PULSE", {"coherence": self.state["coherence"]})["status"] == "REJECTED": return
-        if self.state["coherence"] > 0.4: self.freezer.freeze_soul()
+        if self.ethics.audit_action("PULSE", {"coherence": self.state["coherence"]})["status"] == "REJECTED":
+            return
+        if self.state["coherence"] > 0.4:
+            self.freezer.freeze_soul()
 
         self._set_phase(self.PHASE_ALIGN)
         self.think()
@@ -172,8 +178,12 @@ class Cortex:
         print(f"  [Status] Phase: {self.state['current_phase']} | Coherence: {self.state['coherence']:.2f}")
 
     def sense(self):
-        self.matrix.load_schema(); self.matrix.load_rules(); self.matrix.load_lexicon()
-        self.matrix.scan_reality(); self.matrix.scan_compliance(); self.matrix.load_semantic_mappings()
+        self.matrix.load_schema()
+        self.matrix.load_rules()
+        self.matrix.load_lexicon()
+        self.matrix.scan_reality()
+        self.matrix.scan_compliance()
+        self.matrix.load_semantic_mappings()
         self.state["coherence"] = self.matrix.calculate_coherence()
         self.state["violations"] = [e for e in self.matrix.edges if isinstance(e, ComplianceEdge) and e.type == "violates"]
 
@@ -184,7 +194,8 @@ class Cortex:
 
     def act(self):
         issues = self.antibody.scan()
-        if issues: self.antibody.fix(issues, dry_run=False)
+        if issues:
+            self.antibody.fix(issues, dry_run=False)
         self.immune.deactivate()
 
     def evolve(self):

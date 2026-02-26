@@ -60,3 +60,5 @@ Authority: 06-context/INDEX.md
 - **Dynamic Trust Circles (动态信任圆环)**: 基于 Track 的自动权限生命周期管理。
 - **Economic Freeze (经济冻结)**: 高熵波动期的资源保护与结算精炼。
 - **Visual Gravity UI (视觉重力)**: 3D 拓扑结构展示与实时遥测映射。
+
+- **rfc--gcpp-stress-test--20260226.md**: Automated integration via GCPP.

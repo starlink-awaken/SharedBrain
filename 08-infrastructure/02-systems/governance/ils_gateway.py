@@ -29,19 +29,6 @@ class verification_result:
     encryption_required: bool = False
 
 
-class ils_gateway:
-    def __init__(self, db_path: str = "07-memory/02-state/omniscient_chain.db"):
-        self.root_dir = Path(__file__).resolve().parents[3]
-        self.db_path = self._resolve_path(db_path)
-        self._init_omniscient_chain()
-        self.matrix_path = self._resolve_path(
-            "08-infrastructure/02-systems/matrix/matrix_data.json"
-        )
-        self.rules_path = self._resolve_path(
-            "08-infrastructure/02-systems/governance/constraints/rules/meta-rules.yaml"
-        )
-
-
 try:
     from in_situ_governor import ActionStatus, InSituGovernor
 except ImportError:

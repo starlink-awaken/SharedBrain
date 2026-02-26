@@ -22,19 +22,19 @@ class TestFingerprintLoggerCreation:
         """Logger should use default storage path when none is given."""
         # Monkeypatch os.makedirs to avoid creating real dirs
         default_path = str(tmp_path / "fingerprints.json")
-        logger = FingerprintLogger(storage_path=default_path)
+        logger = FingerprintLogger(storage_path=default_path)  # noqa: F841
         assert logger.storage_path == default_path
 
     def test_custom_storage_path(self, tmp_path):
         """Logger should accept a custom storage path."""
         custom = str(tmp_path / "custom.json")
-        logger = FingerprintLogger(storage_path=custom)
+        logger = FingerprintLogger(storage_path=custom)  # noqa: F841
         assert logger.storage_path == custom
 
     def test_creates_parent_directories(self, tmp_path):
         """Logger should create missing parent directories on init."""
         nested = str(tmp_path / "deep" / "nested" / "fingerprints.json")
-        logger = FingerprintLogger(storage_path=nested)
+        _ = FingerprintLogger(storage_path=nested)
         assert os.path.isdir(str(tmp_path / "deep" / "nested"))
 
 

@@ -28,7 +28,7 @@ def ensure_structure():
 
 
 def migrate_root_files():
-    datetime.now().year
+
 
     for file in OUTPUT_DIR.glob("*.md"):
         if file.name in ["INDEX.md", "AGENTS.md"]:

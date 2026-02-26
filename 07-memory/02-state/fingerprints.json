@@ -1,0 +1,28 @@
+{
+  "@Worker-Carrier": [
+    {
+      "timestamp": "2026-02-27 00:07:36.832385",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-27 00:29:34.008037",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "sync"
+    },
+    {
+      "timestamp": "2026-02-27 00:29:35.839948",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "\u63d0\u95ee"
+    },
+    {
+      "timestamp": "2026-02-27 00:29:37.478039",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "cleanup"
+    }
+  ]
+}

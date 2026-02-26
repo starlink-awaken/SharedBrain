@@ -27,3 +27,13 @@ Layer: L4
 - [Governance: Trust Circles](./tracks/governance_trust_circles_20260226/index.md)
 - [Economics: Freeze Mechanics](./tracks/economics_freeze_mechanics_20260226/index.md)
 - [Visualization: Visual Gravity](./tracks/visual_gravity_3d_20260226/index.md)
+
+## Directory
+- [tracks.md](./tracks.md)
+- [metadata.json](./metadata.json)
+- [index.md](./index.md)
+- [product.md](./product.md)
+- [tech-stack.md](./tech-stack.md)
+- [spec.md](./spec.md)
+
+- [plan.md](./plan.md)

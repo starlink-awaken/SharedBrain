@@ -221,7 +221,7 @@ def fix():
 
 @fix.command()
 @click.option('--dry-run', is_flag=True, help='仅显示将要修复的内容')
-def links(dry_run):
+def links(dry_run):  # noqa: F811
     """自动修复断链"""
     from link_fixer import fix_broken_links
     try:

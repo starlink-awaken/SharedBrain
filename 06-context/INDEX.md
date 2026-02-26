@@ -24,3 +24,8 @@ SharedBrain 的运行上下文层。存储动态提案 (RFC)、项目进度以�
 - [**03-projects/**](./20-projects/)
 - [**04-sessions/**](./04-sessions/)
 
+## Directory
+- [rfc--gcpp-stress-test--20260226.md](./rfc--gcpp-stress-test--20260226.md)
+- [INDEX.md](./INDEX.md)
+
+- [system-features.md](./system-features.md)
