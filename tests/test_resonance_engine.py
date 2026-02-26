@@ -1,6 +1,8 @@
 import pytest
 import os
 import sys
+from pathlib import Path
+
 # Add scripts path
 sys.path.append(os.path.abspath('10-support/01-scripts'))
 
@@ -19,3 +21,23 @@ def test_intent_capture_action_detection():
     intent = ic.analyze(mutation)
     assert intent['action'] == 'CREATE'
     assert intent['layer'] == 'L2' # RFCs are Managed (L2)
+
+def test_index_update_idempotency(tmp_path):
+    from resonance_engine import IndexUpdater
+    
+    # Create a mock index file
+    index_file = tmp_path / "INDEX.md"
+    index_file.write_text("# Index\n\n## Section\n- Item 1\n")
+    
+    updater = IndexUpdater()
+    
+    # Update first time
+    updater.update(str(index_file), "## Section", "- New Item")
+    content_1 = index_file.read_text()
+    assert "- New Item" in content_1
+    
+    # Update second time (should be idempotent)
+    updater.update(str(index_file), "## Section", "- New Item")
+    content_2 = index_file.read_text()
+    assert content_1 == content_2
+    assert content_2.count("- New Item") == 1
