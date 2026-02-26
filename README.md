@@ -146,3 +146,8 @@ SharedBrain 现已支持标准开源风格文档：
 ---
 
 _最后更新: 2026-02-23 | 维护者: @Prime / @Worker-Gemini_
+
+## 🔌 V5.2 核心 API
+- `./brain gcpp`: 全域相干性共振 (Resonance Engine)
+- `./brain synapse`: 突触提取与持久化
+- `./brain audit --bdsk`: 辩证审计工作流

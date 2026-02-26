@@ -261,3 +261,13 @@ All new commands must:
 ## 元机制族引用
 
 - 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
+
+#### ./brain gcpp
+- **作用**: 触发全域相干性传播引擎 (GCPP)。
+- **逻辑**: 自动扫描 Git 变动，更新受影响的 INDEX、README 和公告板。
+- **约束**: L0-L2 层的变更会触发安全拦截，需人工确认。
+
+#### ./brain synapse
+- **作用**: 提取当前或指定会话的决策突触。
+- **输出**: JSON 格式的逻辑节点图 (Decision Path)。
+- **用途**: 用于跨会话知识对齐和冷启动优化。

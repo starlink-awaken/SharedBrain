@@ -1238,6 +1238,26 @@ if __name__ == "__main__":
             print(bridge.find(" ".join(sys.argv[2:])))
         elif cmd in ["check", "自检"]:
             print(bridge.check())
+        elif cmd in ["gcpp", "共振", "propagate"]:
+            # RFC-033: GCPP Resonance Engine
+            try:
+                sys.path.append(str(ROOT_DIR / "10-support/01-scripts"))
+                from resonance_engine import ResonanceEngine
+                engine = ResonanceEngine()
+                engine.run()
+                print(f"{C_GREEN}✓ GCPP Resonance Wave Complete{C_RESET}")
+            except Exception as e:
+                print(f"{C_RED}✗ GCPP Failure: {e}{C_RESET}")
+        elif cmd in ["synapse", "突触"]:
+            # V5.2: Synaptic Persistence
+            try:
+                sys.path.append(str(ROOT_DIR / "10-support/01-scripts"))
+                from synapse_extractor import extract_synapses
+                res = extract_synapses(str(ROOT_DIR / "07-memory/02-state/event_log.json"))
+                print(json.dumps(res, indent=2))
+            except Exception as e:
+                print(f"{C_RED}✗ Synapse Extraction Failure: {e}{C_RESET}")
+            print(bridge.check())
         elif cmd in ["audit", "审计"]:
             print(bridge.audit())
         elif cmd in ["immune", "免疫", "扫描"]:
