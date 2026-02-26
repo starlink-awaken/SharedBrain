@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-26
+Layer: L4
+---
+
 # 规范: RFC-028 语义内存 SQLite 化与性能加固
 
 ## 概述 (Overview)

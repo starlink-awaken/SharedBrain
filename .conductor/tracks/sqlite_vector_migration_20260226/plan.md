@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-26
+Layer: L4
+---
+
 # 实施计划: RFC-028 语义内存 SQLite 化
 
 ## Phase 1: 存储层构建与架构适配
