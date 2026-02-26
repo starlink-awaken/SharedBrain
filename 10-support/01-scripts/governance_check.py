@@ -27,6 +27,23 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+# ── Shared config loader (Phase 2) ────────────────────────────────────────────
+import json as _json
+_GOVERNANCE_CONFIG_PATH = Path(__file__).parent / ".governance-config.json"
+_governance_config: dict | None = None
+
+def _load_governance_config() -> dict:
+    global _governance_config
+    if _governance_config is not None:
+        return _governance_config
+    try:
+        with open(_GOVERNANCE_CONFIG_PATH, encoding="utf-8") as _f:
+            _governance_config = _json.load(_f)
+    except (FileNotFoundError, _json.JSONDecodeError):
+        _governance_config = {}
+    return _governance_config
+# ──────────────────────────────────────────────────────────────────────────────
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Configuration
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -47,8 +64,11 @@ C_RESET = "\033[0m"
 # Required frontmatter fields
 REQUIRED_FIELDS = ["Status:", "Version:", "Owner:", "Created:", "Layer:", "Type:"]
 
-# Valid field values
-VALID_STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED", "DEPRECATED", "WIP", "SEALED"]
+# Valid field values — loaded from .governance-config.json with fallback
+VALID_STATUSES = _load_governance_config().get(
+    "valid_statuses",
+    ["ACTIVE", "DRAFT", "ARCHIVED", "DEPRECATED", "WIP", "SEALED"]
+)
 VALID_LAYERS = ["L-3", "L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
 
 # Naming patterns
@@ -60,35 +80,20 @@ NAMING_PATTERNS = {
     "general": re.compile(r"^[a-z0-9@]+(-[a-z0-9]+)*(\.[a-z0-9]+)?$"),
 }
 
-# Directories to ignore
-IGNORED_DIRS = {
-    ".git",
-    ".venv",
-    "venv",
-    "node_modules",
-    "__pycache__",
-    ".brain",
-    ".claude",
-    ".conductor",
-    ".obsidian",
-    ".vscode",
-    ".idea",
-    ".pytest_cache",
-    ".ruff_cache",
-    ".agent",
-    ".gemini",
-    ".serena",
-    ".sisyphus",
-    ".smart-env",
-    ".synapse",
-    ".omc",
-    "09-output",
-    "99-backup",
-    "Archive",
-    "backups",
-    ".runtime",
-    ".venv_ppt",
-}
+# Directories to ignore — loaded from .governance-config.json with fallback
+IGNORED_DIRS = set(
+    _load_governance_config().get(
+        "ignored_dirs",
+        [
+            ".git", ".venv", "venv", "node_modules", "__pycache__",
+            ".brain", ".claude", ".conductor", ".omc", ".obsidian",
+            ".vscode", ".idea", ".pytest_cache", ".ruff_cache",
+            ".agent", ".gemini", ".serena", ".sisyphus", ".smart-env",
+            ".synapse", "09-output", "99-backup", "Archive", "backups",
+            ".runtime", ".venv_ppt",
+        ]
+    )
+)
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

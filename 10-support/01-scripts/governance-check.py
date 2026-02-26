@@ -8,6 +8,15 @@ from typing import Any
 
 import yaml
 
+# Optional: GovernanceRegistry integration (Phase 2)
+try:
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).parent))
+    from lib.governance_core import get_registry as _get_registry
+    _REGISTRY_AVAILABLE = True
+except ImportError:
+    _REGISTRY_AVAILABLE = False
+
 # Import unified configuration
 try:
     from config import get_governance_config
@@ -580,6 +589,18 @@ if __name__ == "__main__":
     print("-" * 50)
 
     total_errors, total_files = check_directory(root, fix_mode=fix_mode)
+
+    # Emit run summary to GovernanceRegistry (Phase 2)
+    if _REGISTRY_AVAILABLE:
+        try:
+            _registry = _get_registry()
+            _registry.emit_run_summary(
+                script_id="governance-check.py",
+                files_checked=total_files,
+                violations=total_errors,
+            )
+        except Exception:
+            pass  # Registry failure must not break governance check
 
     print("-" * 50)
     print(f"📊 扫描完成: 检查了 {total_files} 个文件")
