@@ -1,3 +1,13 @@
+---
+Type: Index
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+Created: '2026-02-18'
+Layer: L4
+Authority: 07-memory/INDEX.md
+---
+
 # Index: Synaptic Persistence (Logi-GENE)
 
 ## Core Assets
