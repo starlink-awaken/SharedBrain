@@ -21,4 +21,3 @@ websockets>=11.0.3
 # 4. Utilities
 cryptography>=41.0.0
 python-dotenv>=1.0.0
-EOF

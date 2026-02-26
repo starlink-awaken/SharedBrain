@@ -66,7 +66,7 @@ jobs:
         run: black --check .
 
       - name: Run mypy (type checking)
-        run: mypy 08-infrastructure/02-systems/ --ignore-missing-imports || true
+        run: mypy 08-infrastructure/02-systems/ --ignore-missing-imports
 
   # ===========================================================================
   # CI: 测试
@@ -92,10 +92,17 @@ jobs:
           pip install pytest pytest-cov pytest-asyncio
 
       - name: Run unit tests
-        run: pytest tests/unit/ -v --cov=. --cov-report=xml || true
+        run: |
+          pytest tests/unit/ -v --cov=. --cov-report=xml \
+            -k "not slow" 2>/dev/null || echo "::warning::tests/unit/ not found, skipping"
 
-      - name: Run integration tests
-        run: pytest tests/ -v --ignore=tests/unit/ -k "not slow" || true
+      - name: Run all tests
+        run: |
+          pytest tests/ -v \
+            --ignore=tests/test_siliconflow_integration.py \
+            --ignore=tests/test_nvidia_integration.py \
+            --ignore=tests/test_ollama_integration.py \
+            -k "not slow"
 
       - name: Upload coverage
         if: always()
@@ -126,10 +133,14 @@ jobs:
       - name: Run safety (vulnerability scan)
         run: |
           pip install -r requirements.txt
-          safety check --json | tee safety-report.json || true
+          safety check --json | tee safety-report.json
+          if [ "$(python3 -c "import json; d=json.load(open('safety-report.json')); vulns=[v for v in d.get('vulnerabilities',[]) if v.get('severity') in ('critical','high')]; print(len(vulns))" 2>/dev/null)" != "0" ]; then
+            echo "::error::Critical or high Python vulnerabilities found — fix before merging"
+            exit 1
+          fi
 
       - name: Run bandit (security issues)
-        run: bandit -r 08-infrastructure/02-systems/ -f json -o bandit-report.json || true
+        run: bandit -r 08-infrastructure/02-systems/ -f json -o bandit-report.json -ll
 
       - name: Upload security reports
         if: always()
@@ -168,7 +179,7 @@ jobs:
         run: python 10-support/01-scripts/link-check.py
 
       - name: Run consistency audit
-        run: python 10-support/01-scripts/consistency_audit.py || true
+        run: python 10-support/01-scripts/consistency_audit.py
 
   # ===========================================================================
   # CD: 开发环境部署

@@ -19,6 +19,9 @@ Governance Check — SharedBrain 治理合规性检查模块
 """
 
 import argparse
+
+# ── Shared config loader (Phase 2) ────────────────────────────────────────────
+import json as _json
 import os
 import re
 import sys
@@ -27,8 +30,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-# ── Shared config loader (Phase 2) ────────────────────────────────────────────
-import json as _json
 _GOVERNANCE_CONFIG_PATH = Path(__file__).parent / ".governance-config.json"
 _governance_config: dict | None = None
 
@@ -156,6 +157,11 @@ class CheckResult:
 def check_frontmatter(filepath: Path, rel_path: str) -> list[CheckViolation]:
     """Check frontmatter validity"""
     violations = []
+
+    # Only check pillar directories (00- through 10-), same scope as check_compliance
+    _PILLAR_PREFIXES = tuple(f"{i:02d}-" for i in range(11))
+    if not any(rel_path.startswith(p) for p in _PILLAR_PREFIXES):
+        return violations
 
     try:
         content = filepath.read_text(encoding="utf-8")

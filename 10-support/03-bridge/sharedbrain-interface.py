@@ -28,8 +28,8 @@ try:
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
 
-    from system_loader import ModuleLoaders, SystemLoader
     from behavioral_fingerprint import FingerprintLogger
+    from system_loader import ModuleLoaders, SystemLoader
     from trust_circle_factory import CircleFactory
 except ImportError as e:
     print(f"[Bridge] Critical Path Failure: {e}")
@@ -83,31 +83,31 @@ class SharedBrainInterface:
 
         # V5 Initialization
         try:
-            from event_bus import EventBus
-            from hive_memory import HiveMemory
-            from l0_auditor import L0Auditor
-            from telemetry import TelemetryAggregator
-            from economy import NectarLedger, ResonanceBucket
             import zk_poa
-            from metabolism import EmotionalMetabolism
-            from key_manager import SovereignKeyManager
             from docker_manager import DroneSandboxManager
-            from gene_master import ProGeneAssembler, GeneRegistry
+            from economy import NectarLedger, ResonanceBucket
+            from event_bus import EventBus
             from gardener import FileSystemGuardian
+            from gene_master import GeneRegistry, ProGeneAssembler
+            from hive_memory import HiveMemory
+            from key_manager import SovereignKeyManager
+            from l0_auditor import L0Auditor
+            from metabolism import EmotionalMetabolism
             from service_guard import get_service_guard
+            from telemetry import TelemetryAggregator
 
             self.v5_memory = HiveMemory(db_path=str(ROOT_DIR / "07-memory/04-sqlite/hive_memory.db"))
             self.v5_bus = EventBus()
             self.v5_auditor = L0Auditor(event_bus=self.v5_bus, economy_ledger=self.v5_memory)
             self.v5_telemetry = TelemetryAggregator(event_bus=self.v5_bus)
-            
+
             # RFC-025: Service Guard & ACEA
             self.guard = get_service_guard(ROOT_DIR)
-            
+
             # RFC-026: Hive Pulse Engine
             PulseEngineClass = ModuleLoaders.load_pulse_engine()
             self.pulse_engine = PulseEngineClass(root_dir=ROOT_DIR, event_bus=self.v5_bus, memory=self.v5_memory, interval=300)
-            
+
             import atexit
             atexit.register(self.guard.recycle)
             atexit.register(self.pulse_engine.stop)
@@ -124,17 +124,17 @@ class SharedBrainInterface:
                 except:
                     self.poa = zk_poa.ZKPoA()
                     self.poa_version = "1.0"
-                
+
             try:
                 self.km = SovereignKeyManager(root_dir=ROOT_DIR)
             except TypeError:
                 self.km = SovereignKeyManager()
             self.sandbox = DroneSandboxManager(root_dir=ROOT_DIR)
             self.guardian = FileSystemGuardian(dry_run=False)
-            
+
             # RFC-025: Lazy Load Synapse
             self.synapse = ModuleLoaders.load_synapse()
-            
+
             if self.poa:
                 self.alignment_proof = self.poa.generate_proof()
                 self.sovereign_verified = self.poa.verify_proof(self.alignment_proof)
@@ -142,12 +142,12 @@ class SharedBrainInterface:
                 self.sovereign_verified = False
 
             # RFC-004/005: Economy & Resonance
-            from economy import NectarLedger, ResonanceBucket, WelfareManager, UtilityScoringEngine
+            from economy import UtilityScoringEngine, WelfareManager
             self.ledger = NectarLedger(memory=self.v5_memory)
             self.resonance = ResonanceBucket(memory=self.v5_memory)
             self.welfare = WelfareManager(ledger=self.ledger)
             self.scoring = UtilityScoringEngine()
-            
+
             # RFC-012/014: Pro-GENE Assembler
             self.registry = GeneRegistry(memory=self.v5_memory, key_manager=self.km, auditor=self.v5_auditor)
             self.assembler = ProGeneAssembler(registry=self.registry)
@@ -183,7 +183,7 @@ class SharedBrainInterface:
             suggestions = self.v5_memory.execute_read(
                 "SELECT payload FROM economy_logs WHERE action = 'HYGIENE_SUGGESTION' ORDER BY timestamp DESC LIMIT 5"
             )
-            
+
             if suggestions:
                 output += f"{C_YELLOW}💡 Active De-noising Suggestions:{C_RESET}\n"
                 for s in suggestions:
@@ -196,11 +196,11 @@ class SharedBrainInterface:
             # 2. Cognitive Bandwidth Stats
             total_nodes = self.v5_memory.execute_read("SELECT COUNT(*) as count FROM gene_fragments")[0]['count']
             output += f"\nCognitive Assets: {total_nodes} Logic Fragments\n"
-            
+
             # 3. Suppressed Patterns
             contracts = self.governor._layermap.get("contract_extensions", [])
             output += f"Suppressed Patterns: {C_DIM}{', '.join(contracts)}{C_RESET}\n"
-            
+
         except Exception as e:
             output += f"{C_RED}Error generating report: {e}{C_RESET}\n"
 
@@ -211,10 +211,10 @@ class SharedBrainInterface:
         """Distill thoughts into residuals and flush the buffer."""
         if not self.v5_enabled:
             return "V5 Metabolism not active."
-        
+
         role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown")
         residual = self.metabolism.distill_residual(role)
-        
+
         if residual.get('traits'):
             self.metabolism.store_residual(role, residual)
             self.metabolism.clear_buffer()
@@ -232,9 +232,9 @@ class SharedBrainInterface:
         """Closes the loop: calculates utility, refunds stake, and mints bonus. (RFC-015 Ready)"""
         if not self.v5_enabled:
             return "V5 Economy not active."
-        
+
         role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown")
-        
+
         # 1. Audit Security Context (RFC-015 Safety Penalty)
         # Check if this task_id had any violations in l0_audit.db
         violations = self.v5_memory.execute_read(
@@ -242,20 +242,20 @@ class SharedBrainInterface:
             (task_id,)
         )
         warning_count = violations[0]['count'] if violations else 0
-        
+
         # 2. Calculate Utility
         utility = self.scoring.calculate_utility(feedback, exec_time, test_passed, partial_progress=progress, security_warnings=warning_count)
-        
+
         # 3. Process Refund
         base_stake = 1.0
         self.ledger.process_refund(role, base_stake, task_id)
-        
+
         # 4. Mint Reward
         self.ledger.mint_reward(role, utility, task_id)
-        
+
         # 5. Apply Feedback to Resonance
         self.resonance.apply_feedback(role, feedback)
-        
+
         # 6. Publish Finalization Event (RFC-015 Event-Driven)
         # Identify authors for royalty distribution
         authors = []
@@ -276,22 +276,22 @@ class SharedBrainInterface:
                 "status": "COMPLETED"
             }
         })
-        
+
         status_msg = "Stake Refunded + Bonus Minted"
         if warning_count > 0:
             status_msg += f" (Safety Penalty Applied: {warning_count} violations)"
-            
+
         return f"✅ Task {task_id} Completed.\n   Utility Score: {utility}\n   Status: {status_msg}."
 
     def v5_status(self) -> str:
         if not self.v5_enabled:
             return "V5 Infrastructure is not active."
-        
+
         role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown")
         self.ledger._ensure_agent(role)
         res = self.v5_memory.execute_read("SELECT * FROM agents WHERE agent_id = ?", (role,))
         economy = res[0] if res else {"eu_balance": 0.0, "reputation": 0.0}
-        
+
         resonance = self.resonance.get_status(role)
 
         # ANSI Colors
@@ -305,7 +305,7 @@ class SharedBrainInterface:
         sov_status = f"{C_GREEN}● VERIFIED{C_RESET}" if self.sovereign_verified else f"{C_RED}✖ TAMPERED{C_RESET}"
         res_color = C_GREEN if resonance['mode'] == "PARTNER" else C_CYAN
         sandbox_status = f"{C_GREEN}● ACTIVE (L4){C_RESET}"
-        
+
         poa_v = getattr(self, "poa_version", "1.0")
         output = f"\n{C_BOLD}V5 Sovereign Telemetry (ZK-PoA {poa_v}){C_RESET}\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
@@ -315,7 +315,7 @@ class SharedBrainInterface:
         output += f"Resonance:   {res_color}{resonance['mode']:<10}{C_RESET} {self._draw_bar(resonance['tokens'], 10, color=res_color)} ({resonance['tokens']:.1f}/10)\n"
         output += f"EU Balance:  {C_YELLOW}{economy['eu_balance']:>6.2f} EU{C_RESET} {self._draw_bar(economy['eu_balance'], 100, color=C_YELLOW)}\n"
         output += f"Reputation:  {C_CYAN}{economy['reputation']:.4f}{C_RESET}\n"
-        
+
         # RFC-014: Logic Modules display
         modules = self.v5_memory.execute_read(
             "SELECT gene_id, fragment_key, priority FROM gene_fragments WHERE gene_id LIKE ?",
@@ -327,14 +327,14 @@ class SharedBrainInterface:
             mods_stats = defaultdict(list)
             for m in modules:
                 mods_stats[m['gene_id']].append(m['priority'])
-            
+
             module_lines = []
             for m_id, priorities in list(mods_stats.items())[:3]:
                 avg_p = sum(priorities) / len(priorities)
                 module_lines.append(f"{m_id}({avg_p:.0f})")
-            
+
             output += f"Logic Mods:  {C_CYAN}{', '.join(module_lines)}{C_RESET}\n"
-        
+
         output += f"EventBus:    {C_GREEN}● ACTIVE{C_RESET}\n"
         output += f"L0 Auditor:  {C_GREEN}● RUNNING{C_RESET}\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
@@ -350,6 +350,7 @@ class SharedBrainInterface:
         # ANSI Colors
         C_GREEN = "\033[92m"
         C_CYAN = "\033[96m"
+        C_YELLOW = "\033[93m"
         C_BOLD = "\033[1m"
         C_RESET = "\033[0m"
 
@@ -359,7 +360,7 @@ class SharedBrainInterface:
         output += f"Last Pulse:  {C_CYAN}{latest.get('timestamp', 'Never')}{C_RESET}\n"
         output += f"Maturity:    {C_CYAN}100/100 (Epoch Beta){C_RESET}\n"
         output += f"Compliance:  {C_GREEN}Active{C_RESET}\n"
-        
+
         # Add basic resource monitoring
         if sys.platform != 'win32':
             try:
@@ -367,7 +368,28 @@ class SharedBrainInterface:
                 output += f"Cortex Load: {self._draw_bar(load, 8, width=15)} {load:.2f}\n"
             except Exception:
                 pass
-            
+
+        # ── Governance Registry ────────────────────────────────────────────────
+        try:
+            import sqlite3
+            db_path = ROOT_DIR / "HIVE_CORE.db"
+            if db_path.exists():
+                con = sqlite3.connect(str(db_path))
+                cur = con.cursor()
+                row = cur.execute(
+                    "SELECT run_at, violations_found, violations_fixed, duration_ms "
+                    "FROM governance_runs ORDER BY run_at DESC LIMIT 1"
+                ).fetchone()
+                if row:
+                    run_at, found, fixed, ms = row
+                    status_str = f"{C_GREEN}✓ PASS{C_RESET}" if found == 0 else f"{C_YELLOW}⚠ {found} issues{C_RESET}"
+                    output += f"Governance:  {status_str} (last run: {run_at[:19]}, {ms}ms)\n"
+                total = cur.execute("SELECT COUNT(*) FROM governance_runs").fetchone()[0]
+                output += f"  ↳ {total} governance run(s) recorded in HIVE_CORE.db\n"
+                con.close()
+        except Exception:
+            pass
+
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
 
         return output
@@ -386,8 +408,8 @@ class SharedBrainInterface:
             return result.stdout
         except subprocess.CalledProcessError as e:
             error_msg = f"Error executing {script_name} (Exit Code: {e.returncode})"
-            if e.stdout: error_msg += f"\nSTDOUT: {e.stdout}"
-            if e.stderr: error_msg += f"\nSTDERR: {e.stderr}"
+            if e.stdout: error_msg += f"\nSTDOUT: {e.stdout}"  # noqa: E701
+            if e.stderr: error_msg += f"\nSTDERR: {e.stderr}"  # noqa: E701
             return error_msg
 
     def ask(self, query: str) -> str:
@@ -409,7 +431,7 @@ class SharedBrainInterface:
                 )
                 if not authorized:
                     return f"❌ Authorization Denied: {msg} (Code: {code})"
-            except Exception as e:
+            except Exception:
                 # Fallback to intent-based if signature differs (some versions use ActionIntent)
                 try:
                     if ActionIntent:
@@ -430,15 +452,15 @@ class SharedBrainInterface:
                     print(f"   [Bridge] Auth Bypass Warning: {e2}")
 
         sandbox_requested = "--sandbox" in query or "-s" in query
-        
+
         # Security Policy: Force sandbox if not verified
         is_verified = getattr(self, "sovereign_verified", False)
         force_sandbox = not is_verified or role == "@Guest"
-        
+
         if sandbox_requested or force_sandbox:
             clean_query = query.replace("--sandbox", "").replace("-s", "").strip()
             print(f"🧱 [Sovereign] Dispatching to PHYSICAL SANDBOX (Role: {role})")
-            return self.sandbox.run_in_sandbox(role, ["python3", "/app/10-support/03-bridge/sharedbrain-interface.py", "ask", clean_query], 
+            return self.sandbox.run_in_sandbox(role, ["python3", "/app/10-support/03-bridge/sharedbrain-interface.py", "ask", clean_query],
                                              env_vars={"SHAREDBRAIN_USER_ROLE": role})
 
         print(f"🧠 [Bridge] Injecting Query: '{query}' (Role: {role})")
@@ -448,13 +470,13 @@ class SharedBrainInterface:
         intent_analysis = IntentParsingEngine.deconstruct_intent(query)
         risk_level = intent_analysis['risk_level']
         print(f"   [Pro-GENE] Intent deconstructed. Risk Level: {risk_level}")
-        
+
         # ACTIVE INTERCEPTION: Block CRITICAL/HIGH risk for lower circles
         if risk_level in ["CRITICAL", "HIGH"] and circle >= 3:
             return f"❌ Authorization Denied: ACCESS_VIOLATION. Intent identified as {risk_level}_RISK. Your current Circle ({circle}) lacks authority for this operation."
 
         if intent_analysis['requires_ethics_gate']:
-            print(f"   ⚠️ [Ethics] This action requires human-in-the-loop authorization.")
+            print("   ⚠️ [Ethics] This action requires human-in-the-loop authorization.")
             # In a real CLI environment, we would use ask_user here.
             # For this interface, we log the intent and proceed only if authorized.
 
@@ -469,7 +491,7 @@ class SharedBrainInterface:
         # 0.1 CRG Analysis (RFC-005)
         urgency = 2.0 if any(w in query.lower() for w in ["urgent", "p0", "immediately", "emergency"]) else 1.0
         complexity = 1.5 if len(query) > 100 or "analyze" in query.lower() else 1.0
-        
+
         resonance_status = self.resonance.get_status(role)
         print(f"   [CRG] Resonance Mode: {resonance_status['mode']} (Tokens: {resonance_status['tokens']:.1f})")
 
@@ -479,7 +501,7 @@ class SharedBrainInterface:
             lineage = self.metabolism.get_lineage(role)
             for r in lineage:
                 residuals.extend(r.get('traits', []))
-            
+
             # Inject Resonance Behavior
             if resonance_status['mode'] == "PARTNER":
                 residuals.append("Proactive-Partner")
@@ -525,7 +547,7 @@ class SharedBrainInterface:
         if self.v5_enabled:
             import uuid
             trace_id = str(uuid.uuid4())
-            
+
             # RFC-011: Sign the task payload
             twin_key = self.km.derive_twin_key(role)
             signature = self.km.sign_action(twin_key, f"{trace_id}:{query}")
@@ -552,11 +574,11 @@ class SharedBrainInterface:
     def find(self, task_desc: str) -> str:
         if not hasattr(self, 'synapse') or not self.synapse:
             return self._run_script("synapse.py", ["search", "--query", task_desc])
-        
+
         results = self.synapse.search_knowledge(task_desc)
         if not results.get('results'):
             return "No relevant documents found."
-        
+
         output = f"🔍 [Internal Search: {task_desc}]\n"
         for r in results['results']:
             output += f"- [{r['layer']}] {r['path']} (Score: {r['score']:.2f})\n"
@@ -926,19 +948,19 @@ Cache: {status['cache_entries']} entries
 
         output = f"🧩 [SharedBrain Capability Matrix v{data.get('version', '5.2')}]\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        
+
         for cap in capabilities:
             status = cap.get("status", "UNKNOWN")
             is_active = status in ("ACTIVE", "REALIZED")
-            
+
             if not show_all and not is_active:
                 continue
-                
+
             status_icon = "🟢" if is_active else "🟡" if status == "WIP" else "⚪"
             name = cap.get("name", "Unnamed Capability")
             cap_id = cap.get("id", "CAP-???")
             cci = cap.get("cci", 0.0)
-            
+
             output += f"{status_icon} {name} ({cap_id})\n"
             output += f"   Layer: {cap.get('layer', 'N/A')} | CCI: {cci:.2f} | Status: {status}\n"
             output += f"   Desc: {cap.get('desc', cap.get('description', 'N/A'))}\n\n"
@@ -953,10 +975,10 @@ Cache: {status['cache_entries']} entries
         """
         if script_path:
             return self._run_script("lpp.py", [script_path])
-        
+
         output = "🧬 [SharedBrain Evolution Cycle - Ω.3.0]\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        
+
         # Step 1-2: Detection
         output += "🔍 [Step 1-2] Detecting Deviations against L-3 ARCHE...\n"
         try:
@@ -965,7 +987,7 @@ Cache: {status['cache_entries']} entries
             tools_dir = str(ROOT_DIR / "10-support/02-tools")
             if tools_dir not in sys.path:
                 sys.path.append(tools_dir)
-            
+
             from back_propagation_assistant import analyze_patterns
             analyze_patterns()
             output += "   - Neural reflection triggered successfully.\n"
@@ -976,14 +998,14 @@ Cache: {status['cache_entries']} entries
         output += "🛡️ [Step 4-5] Running System Integrity Audit...\n"
         audit_results = self._run_script("consistency_audit.py")
         output += f"   - Audit Status: {'PASS' if 'No layer violations' in audit_results else 'FAIL'}\n"
-        
+
         # Step 8: Refinement
         output += "✨ [Step 8] Refining Axioms via Back-propagation...\n"
         # 使用绝对路径调用，绕过 _run_script 的默认前缀
         engine_path = str(ROOT_DIR / "08-infrastructure/02-systems/governance/evolution-engine.py")
         promotion_results = self._run_script(engine_path)
         output += f"   - GENE Promotion: {promotion_results.strip()}\n"
-        
+
         output += "\n✅ Evolution Cycle Complete. System Coherence Re-aligned.\n"
         return output
 
@@ -1054,7 +1076,7 @@ Cache: {status['cache_entries']} entries
         if hasattr(self, 'guardian') and self.guardian:
             success = self.guardian.restore(event_id)
             return "✅ Healing complete (FileSystemGuardian)." if success else "❌ Healing failed."
-            
+
         if not self.governor:
             return "Error: Governor (ILS) not initialized."
 

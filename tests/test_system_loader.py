@@ -96,7 +96,7 @@ class TestSystemLoader:
         assert result1 is result2
 
         # 验证缓存中有这个键
-        cache_key = "json:dumps"
+        cache_key = "json::dumps"
         assert cache_key in SystemLoader._cache
 
     def test_cache_key_format(self):
@@ -107,8 +107,8 @@ class TestSystemLoader:
             candidates=["json", "json_alt"], symbol="dumps", fallback=None, required=False
         )
 
-        # 缓存键应该使用第一个候选模块名
-        assert "json:dumps" in SystemLoader._cache
+        # 缓存键包含所有候选模块用逗号连接，再加 :: 和符号名
+        assert "json,json_alt::dumps" in SystemLoader._cache
 
     def test_underscore_conversion(self):
         """测试 kebab-case 到 snake_case 转换。"""
@@ -137,14 +137,14 @@ class TestModuleLoaders:
 
     def test_load_in_situ_governor(self):
         """测试加载 InSituGovernor。"""
-        result = ModuleLoaders.load_in_situ_governor()
+        result = ModuleLoaders.load_governor()
 
         assert result is not None
         assert callable(result)
 
     def test_load_event_log_manager(self):
         """测试加载 EventLogManager。"""
-        result = ModuleLoaders.load_event_log_manager()
+        result = ModuleLoaders.load_event_log()
 
         assert result is not None
         assert callable(result)
@@ -243,8 +243,8 @@ class TestSystemLoaderEdgeCases:
         assert callable(result2)
 
         # 缓存中应该有两个条目
-        assert "json:dumps" in SystemLoader._cache
-        assert "json:loads" in SystemLoader._cache
+        assert "json::dumps" in SystemLoader._cache
+        assert "json::loads" in SystemLoader._cache
 
 
 class TestSystemLoaderErrorHandling:
@@ -346,7 +346,7 @@ class TestSystemLoaderIntegration:
         )
 
         # 直接访问缓存验证
-        assert "json:dumps" in SystemLoader._cache
+        assert "json::dumps" in SystemLoader._cache
 
         # 另一个调用应该能访问相同缓存
         result2 = SystemLoader.load(
