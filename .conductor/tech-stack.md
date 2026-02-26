@@ -53,3 +53,7 @@ Layer: L4
 - **Economic Freeze Controller**: High-entropy telemetry triggers and L0 resource reservation.
 
 - **Resonance Engine (GCPP)**: Python-based mutation observer with regex-based idempotent index updating and Git hook integration.
+
+- **Circle Factory**: JSON-based permission factory and lifecycle manager.
+- **SchnorrLite**: Lightweight Schnorr-based proof generator prototype.
+- **Behavioral Fingerprinting**: Agent-specific operational pattern logger.
