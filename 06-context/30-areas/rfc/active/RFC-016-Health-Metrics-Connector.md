@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: '2026-02-20'
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 # RFC-016: L4 Health Metrics Connector

@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Worker-Gemini'
 Created: '2026-02-21'
 Layer: L4
+Authority: 07-memory/INDEX.md
 ---
 
 # Learning: Governance Meta-Rule

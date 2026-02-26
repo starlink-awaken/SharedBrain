@@ -44,3 +44,7 @@ Rfc  hybrid cortex architecture  20260216 ≝ { ... }
 1.  **Phase 1**: Define `ModelAdapter` interface and `Router` logic.
 2.  **Phase 2**: Implement `OllamaAdapter` and `GeminiAdapter`.
 3.  **Phase 3**: Integrate into `Cortex` main loop.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

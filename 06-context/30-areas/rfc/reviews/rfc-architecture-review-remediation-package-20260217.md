@@ -117,3 +117,7 @@ acceptance ≝ governance_pass ∧ link_pass ∧ tests_pass ∧ rollback_ready
 | Date | Reviewer | Verdict | Notes |
 |---|---|---|---|
 | 2026-02-17 | @Worker-Codex | SELF-REVIEWING | 初稿 |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

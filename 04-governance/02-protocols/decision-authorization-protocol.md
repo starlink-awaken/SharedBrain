@@ -64,3 +64,7 @@ In emergency situations (System Collapse, Security Breach):
 2.  **Action**: Suspend normal protocols.
 3.  **Record**: Log "Override Event" in `08-infrastructure/01-hive/Bulletin.md`.
 4.  **Restore**: Return to normal state ASAP.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

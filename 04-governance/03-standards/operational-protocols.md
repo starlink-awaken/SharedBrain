@@ -7,6 +7,7 @@ Created: 2026-02-19
 Updated: '2026-02-21'
 Layer: L2
 Constraint: REQUIRED
+Authority: 04-governance/INDEX.md
 ---
 
 # ⚙️ Operational Protocols — Work Efficiently in SharedBrain
@@ -208,3 +209,7 @@ When finishing work:
 **Last Updated**: 2026-02-21  
 **Authority**: SOUL.md § 4.2  
 **Constraint**: RECOMMENDED (Process optimization)
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

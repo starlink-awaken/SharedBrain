@@ -43,3 +43,7 @@ Lpp protocol ≝ { ... }
 - `04-governance/02-protocols/rfc-protocol.md`
 - `04-governance/02-protocols/creation-protocol.md`
 - `10-support/01-scripts/lpp.py`
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

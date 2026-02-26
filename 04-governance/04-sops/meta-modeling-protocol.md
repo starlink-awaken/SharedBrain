@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Board'
 Created: '2026-02-26'
 Layer: L2
+Authority: 04-governance/INDEX.md
 ---
 
 # 🌀 SOP-030: Meta-Modeling & Back-propagation Protocol

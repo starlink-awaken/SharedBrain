@@ -6,6 +6,7 @@ Owner: '@Prime'
 Created: 2026-02-19
 Layer: L2
 Constraint: REQUIRED
+Authority: 04-governance/INDEX.md
 ---
 
 # 🧬 Capability Standard — Agent Authority Matrix
@@ -367,3 +368,7 @@ AGENT wants to modify system_config.yaml
 | `CAP_COGNITION_SYNAPSE` | 创建、修改或持久化突触 (Logi-GENE) | 3 | BDSK + Prime |
 | `CAP_GOVERNANCE_BDSK` | 发起或裁定 B.D.S.K. 辩证审计 | 2 | Multi-Agent |
 | `CAP_GOVERNANCE_CIRCLE`| 创建或销毁动态信任圆环 (Trust Circles) | 2 | Track Bound |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

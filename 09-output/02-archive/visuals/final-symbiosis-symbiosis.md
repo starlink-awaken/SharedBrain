@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Prime'
 Created: 2026-02-18
 Layer: L4
+Authority: 09-output/INDEX.md
 ---
 
 

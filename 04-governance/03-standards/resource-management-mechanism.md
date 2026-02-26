@@ -39,3 +39,7 @@ The Resource Management Mechanism defines the standard for efficient allocation,
 ## 4. Implementation Guidance
 - Use `FinOps Protocol` (L2) for implementation patterns.
 - Integrate with `Cortex` for token usage optimization.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

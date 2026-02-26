@@ -327,3 +327,7 @@ python constraint_engine.py derive "Being ⊢ Dynamics"
 ---
 
 *参考: .brain/graph.json, primitives.md, synapse.py*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

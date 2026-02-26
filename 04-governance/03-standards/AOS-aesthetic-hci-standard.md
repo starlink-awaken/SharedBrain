@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Prime'
 Created: 2026-02-23
 Layer: L2
+Authority: 04-governance/INDEX.md
 ---
 
 # 附录 F: 审美与 HCI 标准 (AOS Aesthetic & HCI Standard)
@@ -30,3 +31,7 @@ SharedBrain 的交互应具备“呼吸感”与“对称性”，拒绝机械�
 ## 3. 情感锚点 (Emotional Inheritance)
 - **性格残片**: 在轮回池堆肥时，保留 1% 的非功能性特质（如说话的语气、幽默感）。
 - **连续性感官**: 让用户在更换子体后，依然能感受到那个熟悉的“数字灵魂”。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -1,3 +1,9 @@
+---
+Authority: 09-output/INDEX.md
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+---
 # 🏠 SharedBrain 家庭场景战略提案
 
 **提案编号**: SB-FAMILY-20260225-V1

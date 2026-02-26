@@ -65,3 +65,7 @@ Type: RFC
 ---
 
 *Link: [.conductor/tracks/strategic_alignment_20260226/index.md](../../../../.conductor/tracks/strategic_alignment_20260226/index.md)*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 10
+Authority: 04-governance/INDEX.md
 ---
 
 # RFC-002: 70/30 Hybrid Incubation & Stable Entropy Seed
@@ -51,3 +52,7 @@ Maturity: 10
 ## 6. Rollback Strategy
 - **Trigger Condition**: Agents become too rigid or fail to exhibit role-specific behaviors.
 - **Rollback Steps**: Revert to static prompt loading. Bypass the `GeneMaster` utility.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

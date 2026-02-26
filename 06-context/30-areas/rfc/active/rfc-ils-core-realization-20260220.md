@@ -128,3 +128,6 @@ SharedBrain 已经完成了 Phase 1 Week 1 的架构布局，但在向 Epoch Bet
 ---
 
 *本文档遵循 RFC Protocol v2.0 和 Document Standard v1.0*
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

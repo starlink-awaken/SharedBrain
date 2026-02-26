@@ -41,3 +41,7 @@ Layer: L2
 
 ---
 *"有智慧的生命知道如何遗忘，以保护其宝贵的思考带宽。"*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

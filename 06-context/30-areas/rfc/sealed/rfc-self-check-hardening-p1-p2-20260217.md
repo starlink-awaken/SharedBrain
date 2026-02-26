@@ -103,3 +103,7 @@ P0 已完成并通过：治理校验恢复、入口断链修复。当前残余�
 |---|---|---|---|
 | 2026-02-17 | @Worker-Codex | SELF-REVIEWING | 初稿 |
 | 2026-02-17 | @Worker-Codex | REVISED | 补充量化 KPI、状态白名单、并发冻结规则 |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

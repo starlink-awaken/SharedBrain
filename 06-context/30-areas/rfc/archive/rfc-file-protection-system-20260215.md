@@ -679,3 +679,7 @@ meta_rules:
 ---
 
 _本提案基于十柱架构设计，符合 GL-6 (可溯可审) 治理公理。_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -6,6 +6,7 @@ Owner: "@Builder"
 Created: 2026-02-20
 Layer: L2
 Tags: [dynamic-squads, phase3, symbiosis, orchestration]
+Authority: 04-governance/INDEX.md
 ---
 
 # Dynamic Squads Action Contract
@@ -142,3 +143,7 @@ squad:
 - Squad State Machine: 对齐 Control Plane `forming -> active -> paused -> dissolved`。
 - RACI Matrix: 采用 Control Plane 角色集合 `prime/governor/board/architect/squad_lead/worker` 与升级矩阵。
 - Gates: 本契约显式依赖 G2 与 G3 的证据门禁，不绕过治理层批准流程。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

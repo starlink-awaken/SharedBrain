@@ -1,3 +1,9 @@
+---
+Authority: 09-output/INDEX.md
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+---
 # L0 Auditor 真实实现 - 修复报告
 
 **修复编号**: SB-REM-SEC-003

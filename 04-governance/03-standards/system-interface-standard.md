@@ -65,3 +65,7 @@ The System Interface Standard defines the rules and patterns for all interfaces 
 ## 5. Implementation Guidance
 - Use `SkillForge` to generate MCP tool definitions.
 - Use `FlowEngine` to orchestrate IAC flows.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

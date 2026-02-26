@@ -5,6 +5,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-18
 Version: 1.0
 Layer: L4
+Authority: 09-output/INDEX.md
 ---
 
 ## 0. 形式化摘要 ≝

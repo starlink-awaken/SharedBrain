@@ -1,3 +1,9 @@
+---
+Authority: 09-output/INDEX.md
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+---
 # SharedBrain 第一性原理深度分析报告
 
 **分析时间**: 2026-02-24

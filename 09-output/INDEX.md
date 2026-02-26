@@ -4,8 +4,8 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Authority: README.md
-Created: '2026-02-23'
-Updated: '2026-02-23'
+Created: '2026-02-26'
+Updated: '2026-02-26'
 Layer: L4
 Maturity: 75
 Constraint: REQUIRED
@@ -24,4 +24,5 @@ SharedBrain 的输出归档层。存储自动生成的审计报告、项目快�
 - [**02-archive/**](./02-archive/)
 - [**03-releases/**](./03-releases/)
 - [**04-visuals/**](./04-visuals/)
+- [**05-gateways/**](./05-gateways/)
 

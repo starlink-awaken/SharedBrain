@@ -348,3 +348,7 @@ PROTOCOL_MISMATCH:
 **相关 RFC**:
 - RFC_AGENT_PROTOCOL_v1 (baseline)
 - RFC_HOT_LOADING_v1 (uses version negotiation for updates)
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

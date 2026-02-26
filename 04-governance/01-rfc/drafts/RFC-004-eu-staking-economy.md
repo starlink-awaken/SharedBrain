@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 10
+Authority: 04-governance/INDEX.md
 ---
 
 # RFC-004: EU Staking & Slashing Economy Model
@@ -54,3 +55,7 @@ Maturity: 10
 ## 6. Rollback Strategy
 - **Trigger Condition**: Agents become paralyzed due to lack of EU, or hyperinflation breaks the API budget.
 - **Rollback Steps**: Disable the staking requirement. Revert to a flat, infinite EU model for all authorized agents.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

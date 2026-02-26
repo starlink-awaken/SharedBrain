@@ -933,3 +933,7 @@ ACTION-7/8 (PCCP/LPP 增强) ← 独立,P2 优先级,可延后
 **撰写日期**: 2026-02-15  
 **复盘依据**: `retrospective--trinity-kernel--phase-0-c--20260215.md`  
 **待审批**: @Prime
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -5,6 +5,7 @@ Version: '1.0'
 Owner: '@Worker'
 Created: '2026-02-20'
 Layer: L4
+Authority: 08-infrastructure/INDEX.md
 ---
 # 3PC-Pulsar 架构关系文档
 

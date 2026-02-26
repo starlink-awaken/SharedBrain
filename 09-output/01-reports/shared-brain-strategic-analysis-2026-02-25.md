@@ -1,3 +1,9 @@
+---
+Authority: 09-output/INDEX.md
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+---
 # 🔱 SharedBrain 全景式战略分析报告
 
 **报告编号**: SB-STRATEGIC-20260225-V1

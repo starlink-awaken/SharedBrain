@@ -40,3 +40,7 @@ The Meta-Methodology Standard defines the universal framework for problem-solvin
 ## 4. Implementation Guidance
 - Use `Unified Thinking Protocol` (L2) for the specific workflow.
 - Integrate with `NeuroFlow` to automate the process steps.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

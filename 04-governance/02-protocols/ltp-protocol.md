@@ -43,3 +43,7 @@ Ltp protocol ≝ { ... }
 - `04-governance/02-protocols/rfc-protocol.md`
 - `04-governance/03-standards/system-layering.md`
 - `10-support/01-scripts/ltp_check.py`
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

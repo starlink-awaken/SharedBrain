@@ -6,6 +6,7 @@ Created: 2026-02-20
 Updated: 2026-02-26
 Layer: L3
 Owner: '@Prime'
+Authority: 05-actors/INDEX.md
 ---
 
 # 📝 Global Todo List (V5.2 Active Backlog)

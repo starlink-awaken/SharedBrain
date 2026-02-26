@@ -1,3 +1,9 @@
+---
+Authority: 09-output/INDEX.md
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+---
 # 🔍 SharedBrain V5.0 系统审计报告
 
 **报告编号**: SB-AUDIT-20260224-V1

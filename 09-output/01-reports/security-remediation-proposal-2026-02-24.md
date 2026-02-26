@@ -1,3 +1,9 @@
+---
+Authority: 09-output/INDEX.md
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+---
 # 🔧 SharedBrain 安全问题修复提案
 
 **提案编号**: SB-REM-20260224-V1

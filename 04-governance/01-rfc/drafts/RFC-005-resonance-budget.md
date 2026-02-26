@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 10
+Authority: 04-governance/INDEX.md
 ---
 
 # RFC-005: Resonance Budget (Token Bucket)
@@ -55,3 +56,7 @@ Maturity: 10
 ## 6. Rollback Strategy
 - **Trigger Condition**: Agents become too silent, missing critical proactive interventions (e.g., failing to warn about a destructive command because they lacked tokens).
 - **Rollback Steps**: Bypass the `ResonanceBucket` check in the `CRG` for critical severity alerts, or disable the bucket entirely.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

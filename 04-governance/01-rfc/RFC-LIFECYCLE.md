@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 100
+Authority: 04-governance/INDEX.md
 ---
 
 # V5.0 RFC Lifecycle & PDD Workflow
@@ -41,3 +42,7 @@ The Proposal-Driven Development (PDD) loop is the core engine for evolving the S
   - If successful: Update RFC status to `Implemented` and move to `04-governance/01-rfc/implemented/`.
   - If failed: Trigger Rollback Strategy.
   - Generate a learning report in `07-memory/06-learnings/` detailing what worked, what failed, and how the system evolved.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

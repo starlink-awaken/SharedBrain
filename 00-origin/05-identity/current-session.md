@@ -5,6 +5,7 @@ Version: 1.1
 Owner: '@Prime'
 Created: 2026-02-22
 Layer: L-2
+Authority: 00-origin/INDEX.md
 ---
 
 # CURRENT SESSION

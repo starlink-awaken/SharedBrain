@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 10
+Authority: 04-governance/INDEX.md
 ---
 
 # RFC-008: Gravitational Field Visual Metaphors (Coherence Graph)
@@ -54,3 +55,7 @@ Maturity: 10
 ## 6. Rollback Strategy
 - **Trigger Condition**: The telemetry aggregation consumes too much CPU, slowing down actual agent execution.
 - **Rollback Steps**: Disable the `TelemetryAggregator` subscriber. The system falls back to standard text logging.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

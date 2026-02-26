@@ -5,6 +5,7 @@ Version: 1.0
 Created: 2026-02-20
 Layer: L2
 Owner: TBD
+Authority: 04-governance/INDEX.md
 ---
 
 
@@ -43,3 +44,7 @@ Every non-trivial proposal or idea must be evaluated through the following three
 - This protocol is a high-level directive.
 - Failure to apply OLP to complex user requests is considered a coherence fracture.
 - The agent must maintain a neutral, SF Bay Area engineer persona—focused on shipping what works, not what sounds good.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

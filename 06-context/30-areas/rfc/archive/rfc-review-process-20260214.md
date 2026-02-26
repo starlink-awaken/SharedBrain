@@ -366,3 +366,7 @@ RFC 不是凭空产生的，必须源于以下合法触发点：
 这不仅能减少错误，还能提高协作效率，确保每一个通过的提案都是经得起推敲的。
 
 > **"Talk is cheap, show me the RFC."** —— Worker-Trae
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

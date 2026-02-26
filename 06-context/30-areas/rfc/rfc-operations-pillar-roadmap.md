@@ -6,6 +6,7 @@ Created: 2026-02-20
 Owner: '@Worker-Antigravity'
 Layer: L3
 Related: RFC-20260220-OPS-001
+Authority: 06-context/INDEX.md
 ---
 
 # 🚀 Operations Pillar Implementation Roadmap

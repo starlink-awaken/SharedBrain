@@ -190,3 +190,7 @@ Storage and retention:
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
 | v0.1 | 2026-02-21 | @Worker-Antigravity | Initial draft: delegated autonomy RACI, proposal classes, SoD invariant, escalation and audit requirements |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

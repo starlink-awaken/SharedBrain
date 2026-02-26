@@ -59,3 +59,7 @@ The **Memex** (Module F) will maintain a real-time index:
 - **Phase 1**: Add SIDs to all Sacred Files (00-04).
 - **Phase 2**: Update `Antibody` to check for SID integrity.
 - **Phase 3**: Update `Trinity CLI` to resolve SIDs.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

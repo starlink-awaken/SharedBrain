@@ -126,3 +126,7 @@ OpsConsistency ≝ governance_pass ∧ link_pass ∧ hygiene_high_signal=0
 |---|---|---|---|
 | 2026-02-17 | @Worker-Codex | SELF-REVIEWING | 初稿 |
 | 2026-02-17 | @Worker-Codex | REVISED | 自审后补充量化指标与退场条款 |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -1,3 +1,10 @@
+---
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+Authority: 07-memory/INDEX.md
+---
+
 # Vaults 内容提炼总结
 
 ## 概述

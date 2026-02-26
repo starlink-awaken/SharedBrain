@@ -31,3 +31,7 @@ B.D.S.K. 是 SharedBrain 的核心决策验证框架，旨在通过模拟“虚�
 
 1. 所有涉及 L0-L2 层的 RFC 必须包含 **「B.D.S.K. 战略分析」** 章节。
 2. 任何角色提出「CRITICAL_REJECTION」时，该 RFC 必须进入强制性的「辩证修正期」。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

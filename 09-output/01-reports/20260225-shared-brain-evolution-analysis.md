@@ -6,6 +6,7 @@ Owner: '@Worker-GeminiCLI'
 Created: 2026-02-25
 Updated: 2026-02-25
 Layer: L4
+Authority: 09-output/INDEX.md
 ---
 
 # 🧬 SharedBrain 进化研究报告：AI 奇点下的范式共振

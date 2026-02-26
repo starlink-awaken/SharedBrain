@@ -39,3 +39,7 @@ The Zero Trust Protocol establishes the operational pattern for security, requir
 - **Authentication**: Use strong auth (MFA for humans, API Keys/Tokens for Agents).
 - **Authorization**: Implement RBAC (Role-Based Access Control) or ABAC (Attribute-Based Access Control).
 - **Encryption**: Enforce TLS for all communications; encrypt sensitive data at rest.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

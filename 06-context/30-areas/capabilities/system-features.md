@@ -6,6 +6,7 @@ Owner: '@Prime'
 Created: 2026-02-21
 Updated: 2026-02-26
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 # 🧠 SharedBrain V5.3 功能指南 (System Features Guide)
@@ -53,3 +54,9 @@ Layer: L3
 - **Nectar Loop**: 自动 Mint、质押、没收与分红。
 - **Royalty Dividends**: 逻辑资产作者的持续收益流。
 - **Inflation Control (Ic)**: 动态通胀常数调节。
+
+### V5.2 演化功能 (ACTIVE Implementation)
+- **Synaptic Persistence (突触持久化)**: 实现跨会话逻辑提取与持久化存储。
+- **Dynamic Trust Circles (动态信任圆环)**: 基于 Track 的自动权限生命周期管理。
+- **Economic Freeze (经济冻结)**: 高熵波动期的资源保护与结算精炼。
+- **Visual Gravity UI (视觉重力)**: 3D 拓扑结构展示与实时遥测映射。

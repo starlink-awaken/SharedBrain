@@ -291,3 +291,7 @@ class ExecutionCollector:
 *"看不见的数据是沉睡的资产，让仪表盘唤醒它。"*
 
 _— @Worker-Droid, 2026-02-16_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

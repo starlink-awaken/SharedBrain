@@ -6,6 +6,7 @@ Owner: '@Prime'
 Created: 2026-02-19
 Layer: L4
 Constraint: REQUIRED
+Authority: 09-output/INDEX.md
 ---
 
 # 📊 System Dashboard — Real-Time Coherence & Health Metrics

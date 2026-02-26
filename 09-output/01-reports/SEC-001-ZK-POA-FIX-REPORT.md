@@ -1,3 +1,9 @@
+---
+Authority: 09-output/INDEX.md
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+---
 # ZK-PoA SEC-001 安全修复报告
 
 **报告编号**: SB-SEC-001-FIX-20260224

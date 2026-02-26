@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Board'
 Created: '2026-02-26'
 Layer: L2
+Authority: 04-governance/INDEX.md
 ---
 
 # 🧠 SharedBrain Structured Memory Standard (RFC-028)
@@ -30,3 +31,7 @@ SharedBrain 的“持久化记忆”必须优先考虑结构化完整性与检�
 
 ---
 *Status: REQUIRED | Authority: RFC-028*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

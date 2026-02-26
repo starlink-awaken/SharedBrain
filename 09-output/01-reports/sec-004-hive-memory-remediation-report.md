@@ -1,3 +1,9 @@
+---
+Authority: 09-output/INDEX.md
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+---
 # SEC-004 HiveMemory 并发控制修复报告
 
 **修复日期**: 2026-02-24

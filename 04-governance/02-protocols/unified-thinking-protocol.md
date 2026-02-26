@@ -70,3 +70,7 @@ The Unified Thinking Protocol (UTP) implements the Meta-Methodology Standard (M9
 This protocol serves as the logical basis for NeuroFlow Playbooks.
 - `refactor-flow.yaml` implements a subset of UTP.
 - `feature-flow.yaml` (planned) will implement the full UTP.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

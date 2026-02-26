@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 ID: RFC-009
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 
@@ -48,3 +49,7 @@ Layer: L3
 - [ ] 记忆检索的 Token 消耗降低 40% 以上（通过符号 RAG）。
 - [ ] 高风险操作的平均决策时间增加 200%（系统 2 特征）。
 - [ ] 技能库自动实现 1% 的“坏技能”注销率（SKILLRL 闭环）。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

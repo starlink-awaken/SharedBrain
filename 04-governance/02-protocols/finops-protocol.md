@@ -38,3 +38,7 @@ The FinOps Protocol establishes the practice of bringing financial accountabilit
 - **Tagging**: Enforce consistent resource tagging for attribution.
 - **Budgeting**: Set alerts for budget thresholds.
 - **Rate Limiting**: Implement token rate limits for AI agents to control costs.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Prime'
 Created: '2026-02-26'
 Layer: L4
+Authority: 07-memory/INDEX.md
 ---
 
 # 🧬 Back-propagation Tracing Matrix — V5.2 Consistency Map

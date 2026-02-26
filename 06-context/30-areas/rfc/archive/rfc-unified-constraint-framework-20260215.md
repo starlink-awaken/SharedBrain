@@ -1059,3 +1059,7 @@ echo "✅ 约束检查通过"
 *Layer: L3.5 (Constraint Layer)*
 *Created: 2026-02-15*
 *Updated: 2026-02-15*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

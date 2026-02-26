@@ -156,3 +156,7 @@ Progressive enforcement for repeated quality degradation:
 | Version | Date | Change | Author |
 | :--- | :--- | :--- | :--- |
 | v0.1 | 2026-02-21 | Initial draft of ECU internal economic model | @GM |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

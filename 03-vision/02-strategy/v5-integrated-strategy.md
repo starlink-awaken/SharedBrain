@@ -8,6 +8,7 @@ Updated: 2026-02-25
 Layer: L1
 Maturity: 100 (Evolving)
 Constraint: NON-NEGOTIABLE
+Authority: 03-vision/INDEX.md
 ---
 
 # 📜 SharedBrain V5.2 集成主权演化战略 (The Sovereign Evolution Manifesto)

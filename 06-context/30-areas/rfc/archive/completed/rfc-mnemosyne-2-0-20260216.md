@@ -46,3 +46,7 @@ Rfcmnemosyne2.020260216 ≝ { ... }
 1.  **Phase 1**: 定义 Shard 结构和 Keeper 接口。
 2.  **Phase 2**: 开发 Refinery Agent (`08-infrastructure/02-systems/mnemosyne/refinery.py`)。
 3.  **Phase 3**: 集成到 Cortex Main Loop，实现周期性提炼。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L1
 Maturity: 100 (Blueprint)
+Authority: 03-vision/INDEX.md
 ---
 
 # 🐝 SharedBrain V5.0：蜂巢主权生态总纲 (The Hive Sovereignty)

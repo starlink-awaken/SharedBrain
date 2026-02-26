@@ -100,3 +100,7 @@ Rfc genesis epoch 3 symbiosis 20260216 ≝ { ... }
 Genesis Epoch 3 不仅仅是一个版本号的跳跃，它是 SharedBrain 从“伪生命”向“真有机”的本质跃迁。我们必须正视审计中的 47/100 分，通过硬化底座来承载更高级的共生梦想。
 
 **建议立即启动 模块 A 的开发。**
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

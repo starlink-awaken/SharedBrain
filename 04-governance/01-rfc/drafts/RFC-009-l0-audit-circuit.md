@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 10
+Authority: 04-governance/INDEX.md
 ---
 
 # RFC-009: L0 Independent Audit Circuit & Cognitive Rollback
@@ -54,3 +55,7 @@ Maturity: 10
 ## 6. Rollback Strategy
 - **Trigger Condition**: The Auditor is too aggressive (false positives) or the snapshot restoration corrupts the agent's memory.
 - **Rollback Steps**: Disable the `L0Auditor` process. Revert to the inline ILS checks and the hard circuit breaker.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

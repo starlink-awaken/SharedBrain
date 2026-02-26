@@ -10,6 +10,7 @@ Updated: '2026-02-25'
 ID: '@Architect'
 Archetype: Systems-Thinker
 GENE_TYPE: PRO-GENE
+Owner: '@Prime'
 ---
 
 # 🏗️ Worker: @Architect (Pro-GENE v2)

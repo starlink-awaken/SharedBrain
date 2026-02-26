@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@BeeQueen'
 Created: 2026-02-23
 Layer: L2
+Authority: 04-governance/INDEX.md
 ---
 
 # 附录 D: 蜂巢资源模型 (The Nectar Economy Model)

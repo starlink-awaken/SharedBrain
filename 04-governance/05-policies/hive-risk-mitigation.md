@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Devil'
 Created: 2026-02-23
 Layer: L2
+Authority: 04-governance/INDEX.md
 ---
 
 # 🐝 蜂巢风险缓解策略 (Risk Mitigation)

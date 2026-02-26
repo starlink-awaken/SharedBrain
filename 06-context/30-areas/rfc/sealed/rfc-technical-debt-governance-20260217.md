@@ -323,4 +323,6 @@ _审批人: @Prime_
 | 3 | 缺少 Deadline | ✅ 已修复 |
 | 4 | Status 格式不标准 | ✅ 已修复 |
 
----
+---## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

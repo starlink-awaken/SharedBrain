@@ -65,3 +65,7 @@ Rfc agentic workflow quality v1 20260216 validation ≝ { ... }
 **验证状态**: PENDING
 **验证人**: 待定
 **截止日期**: 2026-02-17
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

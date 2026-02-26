@@ -44,3 +44,7 @@ Rfcphase3symbiosis20260216 ≝ { ... }
 ## 5. 风险与缓解 (Risks & Mitigation)
 - **隐私风险**: 深度上下文可能包含敏感信息。 -> **缓解**: 强化 L0 隐私约束，本地化处理。
 - **过度依赖**: 人类可能丧失部分思考能力。 -> **缓解**: 设计“挑战模式”，AI 适时反问以激发思考。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

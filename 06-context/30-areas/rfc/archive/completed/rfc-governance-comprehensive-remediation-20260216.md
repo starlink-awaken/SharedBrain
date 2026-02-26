@@ -453,3 +453,7 @@ Week 2:
 **提案时间**: 2026-02-16
 **自审时间**: 2026-02-16
 **状态**: DRAFT - 等待审议
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

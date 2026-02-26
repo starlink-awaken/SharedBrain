@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 10
+Authority: 04-governance/INDEX.md
 ---
 
 # RFC-001: TraceID Hive Event Bus
@@ -51,3 +52,7 @@ Maturity: 10
 ## 6. Rollback Strategy
 - **Trigger Condition**: Event Bus becomes a bottleneck or introduces unacceptable latency.
 - **Rollback Steps**: Revert `sharedbrain-interface.py` to use direct synchronous function calls. Disable the Event Bus singleton.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

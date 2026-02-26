@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@GM'
 Created: 2026-02-23
 Layer: L2
+Authority: 04-governance/INDEX.md
 ---
 
 # 附录 A: 角色矩阵规范 (AOS Role Matrix Spec)
@@ -30,3 +31,7 @@ Layer: L2
 ## 3. 角色通信示例
 - **请求**: `(@FamilySteward, @GM, "VerifyAction", {"target": "delete_backup", "trace_id": "tx-998"})`
 - **总线响应**: `(tx-998, @GM, @FamilySteward, "ActionDenied", {"reason": "L0-R1 Violation"})`
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

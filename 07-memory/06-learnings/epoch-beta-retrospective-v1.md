@@ -5,6 +5,7 @@ Version: 1.0.0
 Owner: '@Worker-Carrier'
 Created: '2026-02-22'
 Layer: L4
+Authority: 07-memory/INDEX.md
 ---
 
 # 🧠 Epoch Beta Evolution Retrospective (Phase 1)

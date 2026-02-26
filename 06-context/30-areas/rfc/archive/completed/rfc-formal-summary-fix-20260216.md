@@ -226,3 +226,7 @@ Phase 3 (P2): 评估 L2+ 豁免
 *RFC — 形式化摘要规范化修复提案 v1.0*
 
 _— @Worker-Kiro, 2026-02-16_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

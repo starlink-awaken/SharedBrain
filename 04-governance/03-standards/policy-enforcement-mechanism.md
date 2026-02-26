@@ -39,3 +39,7 @@ The Policy Enforcement Mechanism defines the standard for defining, managing, an
 ## 4. Implementation Guidance
 - Use `Policy-as-Code Protocol` (L2) for implementation patterns.
 - Integrate with `Matrix` and `ZeroClaw` for enforcement.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -108,3 +108,7 @@ graph TD
 ## 7. Success Criteria
 - Cortex can answer: "What is the latest version of React?" by autonomously searching the web, without explicit `/research` command.
 - Cortex can answer: "Summarize this PDF" by detecting the file path and invoking `Docling`.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

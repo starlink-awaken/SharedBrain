@@ -57,3 +57,7 @@ The Resilience Protocol defines the mechanisms for system stability, error handl
 ## 6. Implementation Guidance
 - Use `tenacity` (Python) or similar libraries for retries.
 - Implement global exception handlers in `Cortex`.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

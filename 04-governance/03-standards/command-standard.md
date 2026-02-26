@@ -7,6 +7,7 @@ Created: 2026-02-19
 Updated: 2026-02-21
 Layer: L2
 Constraint: REQUIRED
+Authority: 04-governance/INDEX.md
 ---
 
 # 📋 Command Standard — Unified System Interface
@@ -256,3 +257,7 @@ All new commands must:
 - `./brain synapse --extract`: 从日志中提炼决策路径。
 - `./brain audit --bdsk`: 执行辩证审计工作流。
 - `./brain circle --status`: 查看当前任务的信任圆环状态。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

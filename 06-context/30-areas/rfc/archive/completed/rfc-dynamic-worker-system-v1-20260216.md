@@ -1518,3 +1518,7 @@ def migrate_existing_profiles():
 **创建日期**: 2026-02-16
 **预计完成**: 6 周
 **Owner**: @Worker-Antigravity
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

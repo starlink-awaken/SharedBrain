@@ -57,3 +57,7 @@ def plan():
 - [ ] **Task 2.1**: 实现 `10-support/03-bridge/code_mode_sdk.py`。
 - [ ] **Task 2.2**: 编写核心功能的 GBNF 语法定义。
 - [ ] **Task 2.3**: 重构 `genesis-cortex` 的 Prompt 构造逻辑以支持缓存优化。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

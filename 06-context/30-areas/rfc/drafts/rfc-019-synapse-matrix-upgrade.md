@@ -106,3 +106,7 @@ def distill_skill(trajectory_id):
 *   **架构美学**: 利用关系型数据库模拟神经网络的激活动力学，体现了“大道至简”的工程审美。
 
 **请审阅 RFC-019 v2.1.0 深度规格。若无修订意见，请回复“批准实施”，我将立即启动 Task 1.1。**
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

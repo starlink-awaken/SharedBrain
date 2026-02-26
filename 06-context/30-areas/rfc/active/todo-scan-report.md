@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@System'
 Created: 2026-02-20
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 # TODO 扫描报告 (V5 - 源码区绝对降噪版)

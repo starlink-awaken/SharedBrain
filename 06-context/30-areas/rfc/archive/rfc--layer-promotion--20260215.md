@@ -214,3 +214,7 @@ S-Promote:
 - `04-governance/03-standards/retrospective.md` — 复盘标准
 - `04-governance/03-standards/soul-interface.md` — 灵魂接口标准
 - `10-support/05-capabilities/Patterns/extract-wisdom.md` — 智慧提取模式
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

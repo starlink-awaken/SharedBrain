@@ -72,3 +72,7 @@ Rfcgrandunificationprotocol20260216 ≝ { ... }
 1.  **Consolidate RFCs**: 将分散的 RFC 链接到本主协议。
 2.  **Restructure Todo**: 更新 `global-todo.md` 以反映 Epoch 结构。
 3.  **Execute Epoch 1**: 优先推进 NeuroFlow 和 SIGMA 的落地。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -6,6 +6,7 @@ Owner: '@Board'
 Created: '2026-02-15'
 Updated: '2026-02-26'
 Layer: L2
+Authority: 04-governance/INDEX.md
 ---
 
 # 🧹 SharedBrain System Hygiene Standard (AMP v1.2)
@@ -53,3 +54,7 @@ Layer: L2
 
 ---
 *Status: MANDATORY | Compliance: ENFORCED BY AMP SERVICE*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 10
+Authority: 04-governance/INDEX.md
 ---
 
 # RFC-006: Logarithmic Reputation System
@@ -52,3 +53,7 @@ Maturity: 10
 ## 6. Rollback Strategy
 - **Trigger Condition**: The logarithmic curve is too steep, making it impossible for agents to reach high trust tiers, or the decay rate causes active agents to lose rank unfairly.
 - **Rollback Steps**: Adjust the constants $k$ and $d$. If still problematic, revert to a linear reputation model with a hard cap.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

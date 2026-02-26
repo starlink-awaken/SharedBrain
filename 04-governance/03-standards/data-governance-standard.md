@@ -67,3 +67,7 @@ Data is classified based on its sensitivity and criticality, aligning with the L
 ## 5. Implementation Guidance
 - Use `Mnemosyne 2.0` for storage and retrieval.
 - Use `ZeroClaw` for integrity checks and lifecycle enforcement.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

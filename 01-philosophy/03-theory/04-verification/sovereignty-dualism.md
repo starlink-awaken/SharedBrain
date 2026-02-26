@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Sage'
 Created: '2026-02-26'
 Layer: L-1
+Authority: 01-philosophy/INDEX.md
 ---
 
 # ⚖️ 主权二元论 (Sovereignty Dualism)

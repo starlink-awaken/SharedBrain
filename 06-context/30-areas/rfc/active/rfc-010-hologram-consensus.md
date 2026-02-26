@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 ID: RFC-010
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 
@@ -34,3 +35,7 @@ Layer: L3
 ## 4. 验收标准
 - [ ] 延迟 < 100ms 的实时可视化反馈。
 - [ ] 成功拦截至少一个单模型误判导致的非法 RFC。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 ID: RFC-014
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 
@@ -40,3 +41,7 @@ Worker 在 `open_trap` 触发前，必须生成一份 `intent_alignment_report`�
 ## 5. 验收标准
 - [ ] 任何跳过“立项调研”直接进入“代码编写”的尝试均被 `Governor` 阻断。
 - [ ] 任务结束后未进行“复盘考核”的 Agent 将无法领取下一个任务（EU 冻结）。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

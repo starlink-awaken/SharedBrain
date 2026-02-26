@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 

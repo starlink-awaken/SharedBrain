@@ -39,3 +39,7 @@ The Observability Mechanism defines the standard for system visibility, monitori
 ## 4. Implementation Guidance
 - Use `Telemetry-First Protocol` (L2) for implementation patterns.
 - Integrate with `Argus` for external monitoring.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

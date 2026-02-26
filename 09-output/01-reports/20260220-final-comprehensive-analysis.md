@@ -5,6 +5,7 @@ Version: '1.0'
 Owner: '@Worker'
 Created: '2026-02-20'
 Layer: L4
+Authority: 09-output/INDEX.md
 ---
 # SharedBrain 深度全面分析最终报告
 

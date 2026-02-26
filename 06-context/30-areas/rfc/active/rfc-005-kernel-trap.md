@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 ID: RFC-005
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 
@@ -46,3 +47,7 @@ Layer: L3
 ## 5. 验收标准 (Acceptance Criteria)
 - [ ] 在不通过 `ils-core` 的情况下，直接运行 `os.remove('00-origin/...')` 会被捕获并阻止。
 - [ ] 所有的拦截行为必须生成 `type: SECURITY_INTERCEPT` 的 3PC 事件。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

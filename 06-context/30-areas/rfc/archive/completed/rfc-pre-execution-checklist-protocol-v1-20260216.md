@@ -494,3 +494,7 @@ PreExecutionChecklistProtocol : Protocol
 *"规则不是'知道'就够的，必须'做到'。而'做到'需要强制性的检查机制，不能依赖自觉。"*
 
 _— @Worker-Droid, 2026-02-16_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

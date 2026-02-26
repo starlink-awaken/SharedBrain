@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 ID: RFC-008
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 
@@ -42,3 +43,7 @@ Layer: L3
 ## 5. 验收标准
 - [ ] 每个 Action 必须在 Event Log 中记录对应的 EU 消耗。
 - [ ] 能量账户归零的 Agent 无法执行任何 Mutation 操作。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

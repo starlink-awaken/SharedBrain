@@ -6,6 +6,7 @@ Owner: "@Devil"
 Created: 2026-02-20
 Layer: L2
 Tags: [phase-gate, kpi, phase3, symbiosis, governance]
+Authority: 04-governance/INDEX.md
 ---
 
 # Phase-Gate & KPI Governance Contract
@@ -220,3 +221,7 @@ Run KPI baseline comparator and trend analyzer over observation windows.
 - This contract consumes gate metadata, evidence schema, RACI mapping, and KPI mapping from `.sisyphus/plans/phase3-control-plane.yaml`.
 - Any schema evolution in Control Plane requires synchronized contract review before next gate cycle.
 - If contract content and Control Plane disagree, Control Plane remains the schema authority and gate evaluation fails closed until reconciled.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

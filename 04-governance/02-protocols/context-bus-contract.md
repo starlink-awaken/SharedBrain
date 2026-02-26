@@ -6,6 +6,7 @@ Owner: "@Builder"
 Created: 2026-02-20
 Layer: L2
 Tags: [context-bus, phase3, symbiosis, messaging]
+Authority: 04-governance/INDEX.md
 ---
 
 # Context Bus Action Contract
@@ -166,3 +167,7 @@ message:
 - Message type and Bulletin/Inbox baseline: `04-governance/02-protocols/hive-protocol.md`
 - RFC lifecycle baseline and states: `06-context/30-areas/rfc/active/rfc-protocol.md`
 - Gate DSL references: `G0` Constitutional Fit, `G1` Contract Ready (as defined in control-plane schema)
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

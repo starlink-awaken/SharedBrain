@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@BeeQueen'
 Created: 2026-02-23
 Layer: L2
+Authority: 04-governance/INDEX.md
 ---
 
 # 附录 E: 分形主权通信协议 (v5.3)
@@ -23,3 +24,7 @@ Layer: L2
 ## 3. 分级调度
 - **Local Hive**: 处理家庭私有数据。
 - **Public Hive**: 处理跨蜂巢的社会化基因共享与协作任务。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

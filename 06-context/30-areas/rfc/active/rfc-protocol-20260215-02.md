@@ -112,3 +112,7 @@ search:
 
 *Draft by @Worker-GLM*
 *Date: 2026-02-15*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

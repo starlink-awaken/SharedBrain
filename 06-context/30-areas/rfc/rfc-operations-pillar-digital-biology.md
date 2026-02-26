@@ -7,6 +7,7 @@ Owner: '@Worker-Antigravity'
 Layer: L3
 Priority: P1 (Epoch Alpha Critical)
 Related: RFC-20260220-OPS-001
+Authority: 06-context/INDEX.md
 ---
 
 # 🔬 Operations Pillar — Digital Biology Architecture
@@ -1001,3 +1002,7 @@ class BioDigitalInterface:
 ---
 
 *"This is not logging — this is Digital Biology. Every operation is alive, tracing its lineage from metaphysical origin to physical manifestation, healing itself, and evolving toward eternal coherence."* — @Worker-Antigravity
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

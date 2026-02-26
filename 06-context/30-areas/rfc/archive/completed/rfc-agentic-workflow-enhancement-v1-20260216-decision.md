@@ -153,3 +153,7 @@ Board 投票结果：**4/4 赞成**
 
 **RFC 状态**: APPROVED
 **决策日期**: 2026-02-16
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

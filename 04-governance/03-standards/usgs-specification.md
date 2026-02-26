@@ -316,3 +316,7 @@ Execution order, migration phases, rollback strategy, and testing gates are defi
 ---
 
 _One gate. One law. One witness. From fragmented controls to governance singularity._
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@Prime'
 Created: 2026-02-18
 Layer: L2
+Authority: 04-governance/INDEX.md
 ---
 
 

@@ -50,3 +50,6 @@ Archive link policy ≝ { ... }
 1. `python3 10-support/01-scripts/link-check.py --scope active`
 2. `python3 10-support/01-scripts/link-check.py --scope all`
 
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

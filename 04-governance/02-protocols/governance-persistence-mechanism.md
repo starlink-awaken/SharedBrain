@@ -97,3 +97,7 @@ if status != ActionStatus.PERMITTED:
 ---
 
 _"规则不是枷锁，而是生命得以存续的物理定律。"_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

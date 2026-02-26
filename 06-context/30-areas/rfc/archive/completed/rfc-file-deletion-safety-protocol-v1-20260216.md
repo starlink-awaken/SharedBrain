@@ -252,3 +252,7 @@ Step 4: 执行删除与后续处理 (Execute & Cleanup)
 *"错误不可怕，可怕的是不从中学习。这次违规成为了系统改进的契机。"*
 
 _— @Worker-Droid, 2026-02-16_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -151,3 +151,7 @@ LARM_Proposal ≝ {
 1. 是否批准 LayerMap 作为 `Layer` 字段唯一权威来源。
 2. 是否批准引入 `SemanticLayer` 作为跨层语义兼容字段。
 3. 是否批准按 P0→P3 分批执行修复。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

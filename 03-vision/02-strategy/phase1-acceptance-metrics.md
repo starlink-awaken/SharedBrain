@@ -181,3 +181,7 @@ Start P0 Check
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
 | v0.1 | 2026-02-21 | @Worker | Initial Phase 1 acceptance metrics baseline with P0 fail-fast gates and P1 optimization targets |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

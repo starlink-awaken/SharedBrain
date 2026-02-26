@@ -39,3 +39,7 @@ The Policy-as-Code Protocol defines how governance policies are written, tested,
 - **Language**: Use Open Policy Agent (OPA) Rego or similar.
 - **Version Control**: Store policies in Git (`04-governance/05-policies/`).
 - **CI/CD**: Integrate policy checks into the build/deploy pipeline.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

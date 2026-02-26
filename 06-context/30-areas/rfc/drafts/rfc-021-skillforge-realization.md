@@ -41,3 +41,7 @@ SharedBrain 的每一个动作都不应被遗忘。当前的 `event_log.db` 记�
 - [ ] **Task 3.1**: 实现 `07-memory/06-learnings/skillforge_distiller.py`。
 - [ ] **Task 3.2**: 建立 Q-value 标记规则集。
 - [ ] **Task 3.3**: 在 `Neural Pulsar` 中集成“梦境模式”复盘任务。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

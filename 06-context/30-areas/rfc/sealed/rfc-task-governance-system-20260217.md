@@ -665,3 +665,7 @@ RFC → 任务转化流程:
 ---
 
 *本文档遵循 RFC Protocol v2.0 和 Document Standard v1.0*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

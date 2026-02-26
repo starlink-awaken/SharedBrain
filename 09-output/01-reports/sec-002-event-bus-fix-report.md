@@ -1,3 +1,9 @@
+---
+Authority: 09-output/INDEX.md
+Status: ACTIVE
+Version: 1.0
+Owner: '@Prime'
+---
 # SEC-002 Event Bus 认证机制修复报告
 
 **报告编号**: SB-SEC-002-REPORT-20260224

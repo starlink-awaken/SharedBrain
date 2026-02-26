@@ -6,6 +6,7 @@ Owner: '@Prime'
 Created: 2026-02-19
 Layer: L2
 Constraint: REQUIRED
+Authority: 04-governance/INDEX.md
 ---
 
 # 📖 Operator Manual — How to Execute Governance Tasks
@@ -596,3 +597,7 @@ EOF
 **Last Updated**: 2026-02-19  
 **Authority**: SOUL.md § 2.1, § 4.2  
 **Constraint**: REQUIRED (For BOARD/ADMIN operations)
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

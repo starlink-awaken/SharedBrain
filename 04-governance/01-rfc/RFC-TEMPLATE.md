@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 100
+Authority: 04-governance/INDEX.md
 ---
 
 # RFC-XXX: [Proposal Title]

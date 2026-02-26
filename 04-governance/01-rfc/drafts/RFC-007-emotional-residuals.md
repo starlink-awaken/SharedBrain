@@ -7,6 +7,7 @@ Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L2
 Maturity: 10
+Authority: 04-governance/INDEX.md
 ---
 
 # RFC-007: Emotional Residual Extraction (LoRA/Prompt Injection)
@@ -54,3 +55,7 @@ Maturity: 10
 ## 6. Rollback Strategy
 - **Trigger Condition**: Agents develop toxic, annoying, or overly repetitive traits (e.g., starting every sentence with "Ahoy!").
 - **Rollback Steps**: Clear the `role_residuals` table and disable the extraction hook. Agents revert to their base Role Class prompts.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -710,3 +710,7 @@ Degradation Flow:
 | 文献1 (Letta) | Git管理Agent记忆 | Step 4: Memory Evolution |
 | 文献3 (codeagent) | Skills自动激活 + 多Agent协作 | Step 5: Skill Auto-Activation |
 | 文献5 (OpenPrism) | Agent可视化表达 | Step 6: Visual Expression Layer |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

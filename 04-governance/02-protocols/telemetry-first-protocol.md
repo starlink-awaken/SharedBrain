@@ -39,3 +39,7 @@ The Telemetry-First Protocol mandates that all system components must emit telem
 - **Logging**: Use structured logging (JSON). Include correlation IDs.
 - **Metrics**: Expose Prometheus-compatible metrics endpoints.
 - **Tracing**: Implement distributed tracing for cross-service calls.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

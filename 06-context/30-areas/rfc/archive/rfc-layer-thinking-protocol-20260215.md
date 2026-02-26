@@ -337,3 +337,7 @@ LTP可与PAI Algorithm深度集成：
 ---
 
 *参考: METAX.md, system-layering.md, rfc--layer-promotion-protocol-20260215.md*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

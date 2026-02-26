@@ -39,3 +39,7 @@ The Security Governance Mechanism defines the standard for protecting system int
 ## 4. Implementation Guidance
 - Use `Zero Trust Protocol` (L2) for implementation patterns.
 - Integrate with `Matrix` for integrity checks.
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
