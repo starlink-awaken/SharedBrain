@@ -15,5 +15,5 @@ Layer: L4
 
 ---
 
-- [ ] **Track: RFC-032: 全域相干性校准与演化闭环固化 (Global Coherence Alignment)**
+- [~] **Track: RFC-032: 全域相干性校准与演化闭环固化 (Global Coherence Alignment)**
 *Link: [./tracks/coherence_alignment_20260226/](./tracks/coherence_alignment_20260226/)*
