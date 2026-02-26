@@ -909,17 +909,29 @@ Cache: {status['cache_entries']} entries
         with open(matrix_path, encoding="utf-8") as f:
             data = json.load(f)
 
-        output = "🧩 [SharedBrain Capability Matrix]\n"
+        capabilities = data.get("capabilities", [])
+        if not isinstance(capabilities, list):
+            # Fallback for old dictionary format
+            capabilities = [{"id": k, **v} for k, v in data.items() if isinstance(v, dict)]
+
+        output = f"🧩 [SharedBrain Capability Matrix v{data.get('version', '5.2')}]\n"
         output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        for key, info in data.items():
-            if not show_all and info["status"] != "ACTIVE":
+        
+        for cap in capabilities:
+            status = cap.get("status", "UNKNOWN")
+            is_active = status in ("ACTIVE", "REALIZED")
+            
+            if not show_all and not is_active:
                 continue
-            status_icon = (
-                "🟢" if info["status"] == "ACTIVE" else "🟡" if info["status"] == "WIP" else "⚪"
-            )
-            output += f"{status_icon} {info['name']} ({key})\n"
-            output += f"   Layer: {info.get('layer', 'N/A')} | Status: {info['status']} | RFC: {info['rfc']}\n"
-            output += f"   Desc: {info['description']}\n\n"
+                
+            status_icon = "🟢" if is_active else "🟡" if status == "WIP" else "⚪"
+            name = cap.get("name", "Unnamed Capability")
+            cap_id = cap.get("id", "CAP-???")
+            cci = cap.get("cci", 0.0)
+            
+            output += f"{status_icon} {name} ({cap_id})\n"
+            output += f"   Layer: {cap.get('layer', 'N/A')} | CCI: {cci:.2f} | Status: {status}\n"
+            output += f"   Desc: {cap.get('desc', cap.get('description', 'N/A'))}\n\n"
         return output
 
     def dream(self) -> str:

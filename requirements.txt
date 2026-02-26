@@ -1,64 +1,24 @@
-# SharedBrain - Python Dependencies
-# Install: pip install -r requirements.txt
-#
-# 本文件整合了所有子系统的依赖，实现统一管理
-# (RFC-20260217-TDG Phase 4)
-#
-# 历史:
-# - 2026-02-17: 合并 6 个子目录的 requirements.txt
+# SharedBrain Core Dependencies (V5.2)
+# ==========================================
 
-# =============================================================================
-# Core (基础依赖)
-# =============================================================================
+# 1. Logic & Processing
 pyyaml>=6.0.1
-click>=8.1.7
-cryptography>=42.0.0  # Required for ZK-PoA ECDSA signatures
+jsonschema>=4.17.3
+jinja2>=3.1.2
 
-# =============================================================================
-# Web Framework (Web 框架)
-# =============================================================================
-fastapi>=0.115.0  # Security fixes for CVE-2024-24762
-uvicorn>=0.30.0
+# 2. Database & Storage
+# sqlite3 is part of the standard library, but we list it for context
+# future support for vector extensions:
+# sqlite-vec>=0.1.0 
 
-# =============================================================================
-# API & HTTP (API 和 HTTP)
-# =============================================================================
-requests>=2.32.0  # Security fixes for CVE-2023-32681
-httpx>=0.27.0
-python-multipart>=0.0.18  # Security fix for file upload parsing
+# 3. System & Networking
+psutil>=5.9.5
+requests>=2.32.0  # Kept for non-sovereign external API integrations
+uvicorn>=0.22.0
+fastapi>=0.95.2
+websockets>=11.0.3
 
-# =============================================================================
-# Data & ML (数据与机器学习)
-# =============================================================================
-pydantic>=2.10.0  # Security and performance improvements
-pandas>=2.2.0
-
-# =============================================================================
-# Observability (可观测性)
-# =============================================================================
-opentelemetry-api>=1.28.0
-opentelemetry-sdk>=1.28.0
-opentelemetry-exporter-otlp>=1.28.0
-opentelemetry-instrumentation>=0.49b0
-prometheus-client>=0.21.0
-
-# =============================================================================
-# AI & LLM (人工智能)
-# =============================================================================
-anthropic>=0.40.0
-google-generativeai>=0.8.0
-ollama>=0.4.0
-
-# =============================================================================
-# UI (用户界面)
-# =============================================================================
-streamlit>=1.40.0  # Security fixes
-jinja2>=3.1.5  # Security fix for CVE-2024-56326
-
-# =============================================================================
-# Development (开发工具)
-# =============================================================================
-pytest>=7.0
-ruff>=0.1.0
-black>=23.0
-mypy>=1.0
+# 4. Utilities
+cryptography>=41.0.0
+python-dotenv>=1.0.0
+EOF
