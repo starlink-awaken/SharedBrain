@@ -10,6 +10,7 @@ Created: '2026-02-25'
 Updated: '2026-02-25'
 Layer: L3
 Pillars: [07-memory, 08-infrastructure]
+Authority: 06-context/INDEX.md
 ---
 
 # 🧠 RFC-027: 语义向量缓存与增量索引协议
@@ -91,3 +92,7 @@ VectorCache : Mechanism
 ---
 
 _"记忆的价值在于检索的速度，而主权的记忆必须永恒且高效。"_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

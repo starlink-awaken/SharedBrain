@@ -50,3 +50,7 @@ The system follows a **Fail-Closed** policy for conflicts:
 
 ## 7. Delivery Traceability
 This RFC is the foundational contract for the `synapse_tool.py` implementation (Task 2).
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -3,7 +3,9 @@ Type: Manifesto
 Status: SEALED
 Version: Ω.3.0
 Owner: '@Prime'
+Created: '2026-02-26'
 Layer: L-3
+Authority: 00-origin/INDEX.md
 ---
 
 # 🌌 L-3 ARCHE — 始基宣言 (Ω.3.0 全息版)

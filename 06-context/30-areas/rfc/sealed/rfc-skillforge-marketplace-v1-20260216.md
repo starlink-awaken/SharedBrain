@@ -380,3 +380,7 @@ Post-Genesis (after system stabilizes):
 - RFC_CAPABILITY_SYSTEM_v1 (provides metadata)
 - RFC_AGENT_PROTOCOL_v1 (defines discovery protocol)
 - RFC_HOT_LOADING_v1 (enables zero-downtime updates)
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

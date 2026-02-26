@@ -33,3 +33,7 @@ SharedBrain 的“周围神经系统”需要更强的连通性与秩序感。**
 - [ ] **Task 4.1**: 编写 `08-infrastructure/04-operators/relay/ws_client.py`。
 - [ ] **Task 4.2**: 实现 PARA 重构脚本，自动化文件流转逻辑。
 - [ ] **Task 4.3**: 配置 LocalAI/Ollama 的离线执行 Profile。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

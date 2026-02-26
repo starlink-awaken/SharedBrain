@@ -133,3 +133,7 @@ acceptance ≝ (high_signal=0) ∧ (other_broken<=5) ∧ (archive_policy_applied
 |---|---|---|---|
 | 2026-02-17 | @Worker-Codex | SELF-REVIEWING | 初稿 |
 | 2026-02-17 | @Worker-Codex | REVISED | 增加判定矩阵、触发条件与回归防护 |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

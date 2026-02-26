@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@System'
 Created: 2026-02-20
 Layer: L4
+Authority: 07-memory/INDEX.md
 ---
 
 # SharedBrain V5.0 "The Great Wiring" Retrospective

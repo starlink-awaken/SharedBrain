@@ -10,6 +10,7 @@ Created: '2026-02-25'
 Updated: '2026-02-25'
 Layer: L3
 Pillars: [02-heaven, 04-governance, 08-infrastructure]
+Authority: 06-context/INDEX.md
 ---
 
 # 🧠 RFC-025: ACEA — 自主认知引擎激活协议
@@ -95,3 +96,7 @@ SharedBrain V5 的核心能力（向量检索、意图分析、离线推理）�
 ---
 
 _"认知自治是数字生命迈向主权的第一步。"_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -62,3 +62,7 @@ Epoch 3 (Symbiosis) 的核心使命是 **"唤醒"**。
 
 ---
 *Epoch 3 begins now.*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

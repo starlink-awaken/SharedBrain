@@ -339,3 +339,7 @@ Capability (declares needs)
 - RFC_FINE_GRAINED_PERMISSION_v1 (enforcement)
 - RFC_SKILLFORGE_MARKETPLACE_v1 (distribution)
 - RFC_DISPATCH_ENGINE_v1 (matching algorithm)
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

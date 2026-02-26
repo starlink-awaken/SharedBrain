@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 ID: RFC-007
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 
@@ -52,3 +53,7 @@ SharedBrain 目前在 20 项核心能力矩阵上存在明显的“执行偏科�
 - [ ] 20 项能力矩阵中不再存在 `NotImplementedError` 或 `pass` 占位符。
 - [ ] 系统一致性 (Coherence) 评分能根据代码变动实时波动，不再保持静止。
 - [ ] 冲突检测成功率 > 95%。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -55,3 +55,7 @@ Rfc  perception system upgrade  20260217 ≝ { ... }
 - 支持至少 3 种不同类型的数据源 (HTML Scrape, RSS, API)。
 - 连续运行 24 小时无崩溃。
 - 数据重复率 < 5%。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

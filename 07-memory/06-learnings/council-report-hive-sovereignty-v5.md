@@ -6,6 +6,7 @@ Owner: '@Council'
 Created: 2026-02-23
 Updated: 2026-02-23
 Layer: L4
+Authority: 07-memory/INDEX.md
 ---
 
 # 🐝 蜂巢主权战略 V5.0 深度审议报告 (v1.2)

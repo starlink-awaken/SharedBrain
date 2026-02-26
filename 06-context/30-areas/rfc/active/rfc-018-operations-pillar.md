@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-20
 ID: RFC-018
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 # RFC-018: Operations Pillar — Digital Immune System & Autonomous CI/CD
@@ -50,3 +51,7 @@ SharedBrain 随着 Epoch Alpha 的推进，系统复杂度呈指数级增长。�
 - [ ] 系统检测到关键故障后，能在 30s 内触发 T-Helper 溯源。
 - [ ] B-Cell 生成的补丁必须通过 Meta-Reviewer 静态检查。
 - [ ] 100% 的系统 IO 操作通过 ProxyTrap 关联到有效的 intent_id。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -114,3 +114,7 @@ acceptance ≝ (drift=0) ∧ (unfinished_list_frozen) ∧ (board_reported)
 | 2026-02-17 | @Worker-Codex | DRAFTED | 初稿 |
 | 2026-02-17 | @Worker-Codex | REVISION | 自审后补充三口径、并发控制与可复算要求 |
 | 2026-02-17 | @Worker-Codex | REVIEW_REQUESTED | 已发起正式评审 |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

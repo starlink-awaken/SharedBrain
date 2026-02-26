@@ -197,3 +197,7 @@ Rule-TTL:
 
 _本文档遵循 RFC Protocol v1.0 和 Document Standard v1.0_
 _「治理债务不是选择题，是生存题。偿还它，系统才能继续演化。」_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

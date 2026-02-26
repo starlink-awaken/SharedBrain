@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 Layer: L3
 Quality-Assessment: Medium
+Authority: 06-context/INDEX.md
 ---
 
 # Knowledge: Engineering Insights & Architectural Pins (Batch 5 Consolidated)

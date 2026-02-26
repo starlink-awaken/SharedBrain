@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 ID: RFC-011
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 
@@ -29,3 +30,7 @@ Layer: L3
 ## 4. 验收标准
 - [ ] 提交一段极简代码，系统自动返还部分消耗的 EU。
 - [ ] 提交一段高复杂度冗余代码，系统额外扣除 20% EU。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

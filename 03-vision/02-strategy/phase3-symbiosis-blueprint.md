@@ -10,6 +10,7 @@ Depends-On:
   - 04-governance/02-protocols/dynamic-squads-contract.md
   - 04-governance/02-protocols/phase-gate-contract.md
   - .sisyphus/plans/phase3-control-plane.yaml
+Authority: 03-vision/INDEX.md
 ---
 
 # Phase 3: Symbiosis — Strategic Blueprint

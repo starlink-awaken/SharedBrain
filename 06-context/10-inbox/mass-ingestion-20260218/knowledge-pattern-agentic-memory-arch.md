@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 Layer: L3
 Quality-Assessment: High
+Authority: 06-context/INDEX.md
 ---
 
 # Knowledge: Agentic Memory Architecture (ALMA)

@@ -53,3 +53,7 @@ graph TD
 - **标准化**: 统一任务执行标准，降低质量方差。
 - **自动化**: 减少人工干预，实现“一键执行”。
 - **可恢复**: 解决 LLM 上下文丢失问题。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

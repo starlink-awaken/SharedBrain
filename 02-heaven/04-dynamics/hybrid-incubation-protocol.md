@@ -5,6 +5,7 @@ Version: 1.0
 Owner: '@GM'
 Created: 2026-02-23
 Layer: L0
+Authority: 02-heaven/INDEX.md
 ---
 
 # 附录 B: 混合孵化与轮回协议 (v5.3 钢铁生命版)
@@ -29,3 +30,7 @@ Layer: L0
 2. **基因剪枝 (Gene Pruning)**: 
    - 规则: 若某一变异基因在 100 个周期内 `utility < 0.1` 且无子体继承，触发自动删除。
    - 目的: 防止演化过程中的“认知肥胖”和冗余积累。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

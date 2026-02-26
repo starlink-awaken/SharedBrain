@@ -107,3 +107,7 @@ Rfc  013  physical architecture governance ≝ { ... }
 ---
 *提案人: @Worker-Antigravity*
 *状态: 等待 @Prime 审议*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

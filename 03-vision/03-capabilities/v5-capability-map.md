@@ -6,6 +6,7 @@ Owner: '@Prime'
 Created: 2026-02-15
 Updated: 2026-02-26
 Layer: L1
+Authority: 03-vision/INDEX.md
 ---
 
 # SharedBrain V5.3 能力地图 (Capability Map)

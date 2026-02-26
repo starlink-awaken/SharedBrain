@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 ID: RFC-006
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 
@@ -36,3 +37,7 @@ Layer: L3
 ## 4. 验收标准 (Acceptance Criteria)
 - [ ] 能够识别混淆后的写入操作（如 `getattr(os, "sy"+"stem")`）。
 - [ ] 所有的 SkillForge 生成技能必须通过 AST 签名校验。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

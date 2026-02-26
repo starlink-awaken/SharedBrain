@@ -115,3 +115,7 @@ acceptance ≝ (P0=0) ∧ (governance-check=pass) ∧ (entry-links=pass)
 |---|---|---|---|
 | 2026-02-17 | @Worker-Codex | SELF-REVIEWING | 初稿提交 |
 | 2026-02-17 | @Worker-Codex | REVISED | 根据自审补充量化阈值、dry-run 守门与公告字段 |
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

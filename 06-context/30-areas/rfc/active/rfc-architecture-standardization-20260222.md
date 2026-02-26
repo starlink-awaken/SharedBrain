@@ -238,3 +238,7 @@ Phase 2 完成条件：
 ---
 
 *Drafted by @Worker-Claude | SharedBrain Engineering Board | 2026-02-23*
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

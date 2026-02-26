@@ -5,6 +5,7 @@ Version: 1.0
 Created: 2026-02-20
 Layer: L4
 Owner: TBD
+Authority: 07-memory/INDEX.md
 ---
 
 

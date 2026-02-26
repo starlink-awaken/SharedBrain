@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 ID: RFC-013
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 
@@ -41,3 +42,7 @@ SharedBrain 目前处于功能成熟期，但组织治理仍偏向“中心化�
 ## 5. 验收标准
 - [ ] 系统能够自发在无人工指令下处理 `GLOBAL_TODO` 中的 P2 任务。
 - [ ] 实现了基于 CCI 的自动 Worker 优胜劣汰。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -10,6 +10,7 @@ Created: '2026-02-25'
 Updated: '2026-02-25'
 Layer: L3
 Pillars: [04-governance, 08-infrastructure]
+Authority: 06-context/INDEX.md
 ---
 
 # 🏗️ RFC-026: 架构去载与脉冲现代化
@@ -83,3 +84,7 @@ SharedBrain V5 已经建立了强大的 `EventBus`，但核心心跳机制仍由
 ---
 
 _"架构的演进不仅在于增加新的能力，更在于勇敢地舍弃过去的重担。"_
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

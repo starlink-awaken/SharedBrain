@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-19
 Layer: L3
 Quality-Assessment: Medium
+Authority: 06-context/INDEX.md
 ---
 
 # Knowledge: High-Quality Data Ingestion (Zhihu/WeChat Patterns)

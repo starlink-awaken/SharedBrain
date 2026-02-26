@@ -44,3 +44,7 @@ Rfcargusexplorationengine20260216 ≝ { ... }
 1.  **Phase 1**: 开发基础爬虫 (`08-infrastructure/02-systems/argus/scout.py`)。
 2.  **Phase 2**: 集成 LLM 分析能力。
 3.  **Phase 3**: 建立关注列表管理机制 (`08-infrastructure/02-systems/argus/watchlist.yaml`)。
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

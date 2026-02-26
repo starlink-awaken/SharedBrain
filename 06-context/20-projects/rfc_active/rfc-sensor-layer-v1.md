@@ -96,3 +96,7 @@ Argus will integrate into the **L0 (Adapter Layer)** of the Hybrid Cortex:
 - **Crawl4AI**: https://github.com/unclecode/crawl4ai
 - **Docling**: https://github.com/DS4SD/docling
 - **Public APIs**: https://github.com/public-apis/public-apis
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

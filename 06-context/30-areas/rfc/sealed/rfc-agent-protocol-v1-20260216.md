@@ -237,3 +237,7 @@ Agent                              Hive
 - RFC_CAPABILITY_SYSTEM_v1 (brother RFC)
 - RFC_PROTOCOL_NEGOTIATION_v1 (extends this)
 - RFC_FINE_GRAINED_PERMISSION_v1 (prerequisite)
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

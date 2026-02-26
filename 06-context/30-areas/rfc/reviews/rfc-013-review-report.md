@@ -649,3 +649,7 @@ Authority: 04-governance/INDEX.md (L2 RFC Flow)
 **Review Completed**: 2026-02-17 23:45 UTC
 **Reviewed By**: Council (CEO-Prometheus, CTO-Antigravity, GM-Patrol, Keeper)
 **Next Review**: 2026-02-24 (status update), 2026-03-01 (final approval decision)
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -6,6 +6,7 @@ Owner: '@Worker-Antigravity'
 Created: 2026-02-20
 ID: PLAN-003
 Layer: L3
+Authority: 06-context/INDEX.md
 ---
 
 # PLAN-003: Multi-Agent Implementation for Operations Pillar

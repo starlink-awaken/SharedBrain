@@ -403,3 +403,7 @@ hive cleanup-blue-green v1.0
 - RFC_SKILLFORGE_MARKETPLACE_v1 (artifact source)
 - RFC_CAPABILITY_SYSTEM_v1 (versioning)
 - RFC_AGENT_PROTOCOL_v1 (heartbeat + health checks)
+
+## 元机制族引用
+
+- 元机制族引用：`06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
