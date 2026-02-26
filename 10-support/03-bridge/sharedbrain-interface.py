@@ -76,6 +76,25 @@ except ImportError:
     print("[Bridge] Warning: Matrix CLI import failed")
 
 
+# ---------------------------------------------------------------------------
+# Audit logging helpers used by the Ethics-Override gate
+# ---------------------------------------------------------------------------
+
+def log_denial(role: str, query: str, risk_level: str, reason: str) -> None:
+    """Log a denied action for audit purposes."""
+    print(f"   [Audit] DENIED  | role={role} risk={risk_level} reason={reason} query={query[:80]!r}")
+
+
+def log_approval(role: str, query: str, risk_level: str, reason: str) -> None:
+    """Log an approved action for audit purposes."""
+    print(f"   [Audit] ALLOWED | role={role} risk={risk_level} reason={reason} query={query[:80]!r}")
+
+
+def log_safe_action(role: str, query: str, risk_level: str) -> None:
+    """Log a safe (no-override-required) action for audit purposes."""
+    print(f"   [Audit] SAFE    | role={role} risk={risk_level} query={query[:80]!r}")
+
+
 class SharedBrainInterface:
     def __init__(self):
         self.governor = ILS
@@ -121,7 +140,7 @@ class SharedBrainInterface:
                 try:
                     self.poa = zk_poa.ZKPoA(root_dir=ROOT_DIR)
                     self.poa_version = "1.1"
-                except:
+                except Exception:
                     self.poa = zk_poa.ZKPoA()
                     self.poa_version = "1.0"
 
@@ -476,6 +495,42 @@ class SharedBrainInterface:
             return f"❌ Authorization Denied: ACCESS_VIOLATION. Intent identified as {risk_level}_RISK. Your current Circle ({circle}) lacks authority for this operation."
 
         if intent_analysis['requires_ethics_gate']:
+            # Check for additional high-risk patterns not caught by parser
+            query_lower = query.lower()
+            high_risk_patterns = [
+                'rm -rf', 'sudo', '/etc/', 'chmod 777', 'curl|bash',
+                'ssh-key', '~/.ssh', 'cat /etc/passwd', 'npm install', 
+                'pip install', 'yarn add', 'cargo install'
+            ]
+            
+            # Additional risk check: if parser didn't flag it but pattern matches
+            requires_override = intent_analysis.get('requires_ethics_gate', False) or \
+                any(pattern in query_lower for pattern in high_risk_patterns) or \
+                intent_analysis.get('risk_level', 'MEDIUM') in ['CRITICAL', 'HIGH']
+            
+            if requires_override:
+                print(f"   {C_YELLOW}[Ethics-Override]{C_RESET} {C_BOLD}HIGH RISK ACTION DETECTED{C_RESET}")
+                print(f"   Intent: '{query[:100]}...' (Risk: {intent_analysis.get('risk_level', 'UNKNOWN')})")
+                print(f"   [Ethics-Override] This action requires explicit human-in-the-loop authorization.")
+                
+                # Interactive confirmation
+                try:
+                    decision = input(f"   {C_BOLD}[Ethics-Override]{C_RESET} Allow this action? (yes/no): ").strip().lower()
+                    if decision not in ['yes', 'y']:
+                        print(f"   {C_RED}[Ethics-Override]{C_RESET} ❌ ACTION DENIED BY USER")
+                        log_denial(role, query, intent_analysis.get('risk_level', 'UNKNOWN'), "user_deny")
+                        return f"❌ Authorization Denied: Ethics-Override rejected. (Code: ETHICS_OVERRIDE_DENIED)"
+                    else:
+                        print(f"   {C_GREEN}[Ethics-Override]{C_RESET} ✅ ACTION ALLOWED BY USER")
+                        log_approval(role, query, intent_analysis.get('risk_level', 'UNKNOWN'), "user_approve")
+                        # Proceed with execution
+                except (EOFError, KeyboardInterrupt):
+                    print(f"   {C_RED}[Ethics-Override]{C_RESET} ❌ INPUT INTERRUPTED")
+                    log_denial(role, query, intent_analysis.get('risk_level', 'UNKNOWN'), "user_interrupt")
+                    return f"❌ Authorization Denied: Ethics-Override interrupted. (Code: ETHICS_OVERRIDE_INTERRUPTED)"
+        else:
+            print(f"   {C_GREEN}[Ethics-Override]{C_RESET} ✓ No override required (LOW/MEDIUM risk). Proceeding...")
+            log_safe_action(role, query, intent_analysis.get('risk_level', 'UNKNOWN'))
             print("   ⚠️ [Ethics] This action requires human-in-the-loop authorization.")
             # In a real CLI environment, we would use ask_user here.
             # For this interface, we log the intent and proceed only if authorized.

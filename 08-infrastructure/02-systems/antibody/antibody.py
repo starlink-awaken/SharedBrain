@@ -27,6 +27,9 @@ except ImportError:
     print("Warning: Bots not found.")
     LintFixer = StructureGuard = ComplianceOfficer = RedTeamer = None
 
+# LinkFixer is not yet implemented; set to None so run_link_fixer guard works
+link_fixer = None
+
 
 class Antibody:
     """

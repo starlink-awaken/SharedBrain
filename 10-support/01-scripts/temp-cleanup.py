@@ -160,6 +160,7 @@ def find_orphan_files(all_files: set) -> set:
     }
     # Prefixes for structural layers — files here are never orphans
     # Filename patterns that are never orphans regardless of location
+    never_orphan_patterns: set = set()
 
     for filepath in all_files:
         try:

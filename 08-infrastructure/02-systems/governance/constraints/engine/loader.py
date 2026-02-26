@@ -6,7 +6,7 @@ GraphLoader - 图谱加载器
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 

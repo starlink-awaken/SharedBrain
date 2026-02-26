@@ -2,6 +2,16 @@ import os
 import sys
 
 
+class CheckpointManager:
+    """Stub CheckpointManager — replace with a real implementation when available."""
+
+    def save(self, *args, **kwargs):
+        pass
+
+    def load(self, *args, **kwargs):
+        return None
+
+
 class NeuroFlow:
     def __init__(self):
         self.flows_dir = "06-context/02-flows"

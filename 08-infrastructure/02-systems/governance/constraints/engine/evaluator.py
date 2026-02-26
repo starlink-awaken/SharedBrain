@@ -9,6 +9,7 @@ RuleEvaluator - 规则评估器
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
+import sys
 
 import yaml
 

@@ -323,7 +323,7 @@ def list_backups(backup_dir: str) -> list[dict]:
                     manifest = json.load(f)
                     backup_info['file_count'] = manifest.get('file_count', 'N/A')
                     backup_info['total_size'] = manifest.get('total_size_bytes', 0)
-            except:
+            except Exception:
                 pass
 
         backups.append(backup_info)

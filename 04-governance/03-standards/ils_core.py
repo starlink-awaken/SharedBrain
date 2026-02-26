@@ -19,6 +19,7 @@ Created: 2026-02-17
 
 import fnmatch
 import json
+import logging
 import os
 import time
 import uuid
@@ -30,6 +31,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+
+logger = logging.getLogger(__name__)
 
 # ============================================================================
 # ENUMS & TYPES
@@ -1236,7 +1239,7 @@ class ImmuneLawSystem:
         # 2. Resolve Base Layer
         mapping = self._layermap.get("layer_mapping", {})
         layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
-        
+
         resolved_layer = "L4"
         for layer in layers:
             patterns = mapping.get(layer, [])
@@ -1249,7 +1252,7 @@ class ImmuneLawSystem:
         # 3. RFC-029: Suffix Contract (AMP Physical Ring)
         contracts = self._layermap.get("contract_extensions", [])
         whitelist = self._layermap.get("white_list_layers", [])
-        
+
         if resolved_layer not in whitelist:
             for ext in contracts:
                 if rel_path.endswith(ext):
