@@ -124,10 +124,10 @@ class MatrixEngine:
     def load_schema(self):
         """@semantic-binding-layer: BootstrapVerification"""
         layers = ["L-3", "L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
-        for i, l in enumerate(layers):
-            self.add_node(l, l, "Meta-Layer")
+        for i, layer in enumerate(layers):
+            self.add_node(layer, layer, "Meta-Layer")
             if i > 0:
-                self.add_edge(layers[i - 1], l, "derives", 1.0)
+                self.add_edge(layers[i - 1], layer, "derives", 1.0)
         pillars = {
             "00-origin": "L-2",
             "01-philosophy": "L-1",
@@ -137,9 +137,9 @@ class MatrixEngine:
             "05-actors": "L3",
             "08-infrastructure": "L4",
         }
-        for p, l in pillars.items():
-            self.add_node(p, l, "Pillar")
-            self.add_edge(l, p, "instantiates", 0.9)
+        for p, layer in pillars.items():
+            self.add_node(p, layer, "Pillar")
+            self.add_edge(layer, p, "instantiates", 0.9)
 
     def load_rules(self):
         """@semantic-binding-layer: ConstraintPropagation"""

@@ -25,7 +25,7 @@ class LinkGuardian:
 
         # 1. Map all valid markdown stems in knowledge base
         valid_stems = set()
-        for root, _, files in os.walk(self.root_dir):
+        for root, _, files in os.walk(self.root_dir):  # noqa: B007
             for file in files:
                 if file.endswith(".md"):
                     valid_stems.add(Path(file).stem.lower())
@@ -33,7 +33,7 @@ class LinkGuardian:
         # 2. Scan for links
         for root, _, files in os.walk(self.knowledge_dir):
             for file in files:
-                if not file.endswith(".md"): continue
+                if not file.endswith(".md"): continue  # noqa: E701
                 path = Path(root) / file
                 try:
                     content = path.read_text(encoding='utf-8')
@@ -42,14 +42,14 @@ class LinkGuardian:
                         link_clean = link.strip().lower()
                         if link_clean not in valid_stems and not link_clean.startswith(("http", "mailto")):
                              broken.append({"file": str(path.relative_to(self.root_dir)), "target": link})
-                except Exception: continue
+                except Exception: continue  # noqa: E701
 
         print(f"[LinkGuardian] Found {len(broken)} broken links.")
         return broken
 
     def repair_links(self, broken_links: list[dict[str, str]], dry_run: bool = True):
         """Placeholder for fuzzy-matching repair logic."""
-        if not broken_links: return
+        if not broken_links: return  # noqa: E701
         print(f"[LinkGuardian] Repairing {len(broken_links)} links (Dry Run: {dry_run})...")
         # Logic for fuzzy repair will be added in P13.3.2
 

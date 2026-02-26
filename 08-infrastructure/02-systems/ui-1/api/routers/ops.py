@@ -296,7 +296,7 @@ def _load_capability_map():
                 except Exception:
                     pass
     layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
-    grouped = {l: [c for c in capabilities if c["layer"] == l] for l in layers}
+    grouped = {layer: [c for c in capabilities if c["layer"] == layer] for layer in layers}
     return {"status": "ok", "capabilities": grouped, "total_count": len(capabilities)}
 
 

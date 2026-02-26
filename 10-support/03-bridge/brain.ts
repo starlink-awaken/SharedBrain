@@ -1,4 +1,88 @@
 #!/usr/bin/env bun
+import { parseArgs, join, dirname } from "util";
+import { fileURLToPath } from "url";
+import { spawn, ChildProcess } from "child_process";
+import { join } from "path";
+import { fileURLToPath } from "url";
+import { join } from "path";
+import { readFileSync } from "fs";
+
+// ============================================================================
+// TASK 3: AST/Compile Preflight Gate (Guardrail-Closure)
+// ============================================================================
+
+async function preflightCheck(command: string): Promise<void> {
+    const PREFLIGHT_FLAG = process.env.GUARDRAIL_PREFLIGHT;
+    const preflightEnabled = PREFLIGHT_FLAG !== "0";
+
+    if (!preflightEnabled) {
+        console.warn("\x1b[33m%s\x1b[0m", "⚠️ [Preflight] GUARDRAIL_PREFLIGHT=0 - skipping preflight check. Logging audit entry.");
+        // Log bypass event
+        if (process.env.SHAREDBRAIN_USER_ROLE) {
+            console.log(`PREFLIGHT_BYPASS | Actor: ${process.env.SHAREDBRAIN_USER_ROLE} | Command: ${command} | TraceID: ${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
+        }
+        return;
+    }
+
+    // If command is a .ts file, try to compile it
+    if (command.endsWith(".ts") || command.endsWith(".tsx")) {
+        try {
+            const fileToCheck = fileURLToPath(`file://${command}`);
+            if (fileToCheck && fileToCheck.endsWith(".ts")) {
+                // Attempt TypeScript compilation check using Bun
+                const compileResult = await Bun.build({
+                    entrypoints: [fileToCheck],
+                    target: "node",
+                    write: false,
+                    logLevel: "silent"
+                });
+                
+                if (compileResult.logs.length > 0 || compileResult.success !== true) {
+                    const errorMsg = compileResult.logs.map((l: any) => l).join("\n");
+                    console.error(`\x1b[31m%s\x1b[0m`, `❌ [Preflight] TypeScript compilation failed:\n${errorMsg}`);
+                    console.error(`\x1b[31m%s\x1b[0m`, `Code: PREFLIGHT_COMPILE_FAILED`);
+                    process.exit(1);
+                }
+                
+                console.log(`\x1b[32m%s\x1b[0m`, `✓ [Preflight] TypeScript compilation successful for ${command}`);
+            } catch (error) {
+                console.error(`\x1b[31m%s\x1b[0m`, `⚠️ [Preflight] Could not compile TypeScript file: ${error}`);
+                console.error(`\x1b[31m%s\x1b[0m`, `Code: PREFLIGHT_ERROR`);
+                process.exit(1);
+            }
+        } else if (command.endsWith(".js")) {
+        // For .js files, do a basic syntax check
+        try {
+            const fileToCheck = fileURLToPath(`file://${command}`);
+            const code = readFileSync(fileToCheck, "utf-8");
+            
+            // Simple AST check - try to parse as JavaScript
+            try {
+                // This will throw SyntaxError if invalid
+                Function(code.toString());
+                
+                console.log(`\x1b[32m%s\x1b[0m`, `✓ [Preflight] JavaScript syntax check passed for ${command}`);
+            } catch (syntaxError) {
+                console.error(`\x1b[31m%s\x1b[0m`, `❌ [Preflight] JavaScript syntax error:\n${syntaxError.message}`);
+                console.error(`\x1b[31m%s\x1b[0m`, `Code: PREFLIGHT_SYNTAX_ERROR`);
+                process.exit(1);
+            }
+        } catch (error) {
+            console.error(`\x1b[31m%s\x1b[0m`, `⚠️ [Preflight] Could not read JavaScript file: ${error}`);
+            console.error(`\x1b[31m%s\x1b[0m`, `Code: PREFLIGHT_ERROR`);
+            process.exit(1);
+        }
+    } else {
+        // For other commands (python scripts, etc.), just log pass-through
+        console.log(`\x1b[32m%s\x1b[0m`, `✓ [Preflight] No compilation check needed for: ${command}`);
+    }
+}
+
+// ============================================================================
+// END AST/Compile Preflight Gate
+// ============================================================================
+
+
 /**
  * SharedBrain: Sovereign Binary Bridge (Zero-Footprint - Bun Version)
  * 

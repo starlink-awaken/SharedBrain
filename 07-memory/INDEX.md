@@ -35,3 +35,14 @@ SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、�
 - [**13-log/**](./13-log/)
 - [**14-trials/**](./14-trials/)
 
+## Directory
+- [hive_memory.db-shm](./hive_memory.db-shm)
+- [INDEX.md](./INDEX.md)
+- [index.json](./index.json)
+- [hive_memory.db](./hive_memory.db)
+- [fingerprints.json](./fingerprints.json)
+- [ep-feature-001.qmd](./ep-feature-001.qmd)
+- [ep-track1-001.qmd](./ep-track1-001.qmd)
+- [ep-track1-002.qmd](./ep-track1-002.qmd)
+
+- [hive_memory.db-wal](./hive_memory.db-wal)

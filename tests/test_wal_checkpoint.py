@@ -58,7 +58,7 @@ class TestCheckpointAllBasic:
 
     def test_checkpoint_ok_for_wal_db(self, tmp_path):
         """A WAL-mode database should be successfully checkpointed."""
-        db_path = _make_wal_db(tmp_path)
+        _make_wal_db(tmp_path)
 
         with patch.object(wal_checkpoint, "ROOT", tmp_path):
             results = checkpoint_all(verbose=False)

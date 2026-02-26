@@ -374,17 +374,17 @@ class ImmuneLawSystem:
                 print(f"WARNING: Aesthetic Economy components not loaded: {e}")
 
     def _load_elevations(self) -> dict[str, Any]:
-        if not self._elevation_path.exists(): return {}
+        if not self._elevation_path.exists(): return {}  # noqa: E701
         try:
             with open(self._elevation_path) as f:
                 return json.load(f)
-        except Exception: return {}
+        except Exception: return {}  # noqa: E701
 
     def _save_elevations(self, data: dict[str, Any]):
         try:
             with open(self._elevation_path, 'w') as f:
                 json.dump(data, f, indent=2)
-        except Exception: pass
+        except Exception: pass  # noqa: E701
 
     def _load_layermap(self) -> dict[str, Any]:
         """Load and parse the layermap configuration."""
@@ -1140,7 +1140,7 @@ class ImmuneLawSystem:
             try:
                 events = self.event_logger.retrieve_events(limit=1000)
                 event = next((e for e in events if e.id == event_id), None)
-            except Exception: pass
+            except Exception: pass  # noqa: E701
 
         if not event:
             print(f"ERROR: Event {event_id} not found for rollback.")
@@ -1167,7 +1167,7 @@ class ImmuneLawSystem:
 
                     # Verify restoration
                     with open(target, 'rb') as f_verify:
-                        if (f_out_content := f_verify.read()) == backup_content:
+                        if f_verify.read() == backup_content:
                             result_msg = f"Restored {target} from {backup} (Verified)"
                         else:
                             return False
@@ -1247,7 +1247,7 @@ class ImmuneLawSystem:
                 if fnmatch.fnmatch(rel_path, pattern):
                     resolved_layer = layer
                     break
-            if resolved_layer != "L4": break
+            if resolved_layer != "L4": break  # noqa: E701
 
         # 3. RFC-029: Suffix Contract (AMP Physical Ring)
         contracts = self._layermap.get("contract_extensions", [])
@@ -1503,7 +1503,7 @@ class DefaultEventLogger(EventLoggerPlugin):
                     # Deduplicate by ID
                     if not any(x.id == e.id for x in result):
                         result.append(e)
-            except Exception: pass
+            except Exception: pass  # noqa: E701
 
         # 3. Apply filters
         if actor:

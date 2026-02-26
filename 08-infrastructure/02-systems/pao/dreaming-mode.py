@@ -86,7 +86,7 @@ class DreamingMode:
                     pass
 
             consolidated_facts = []
-            for intent_class, data in facts_by_intent.items():
+            for intent_class, data in facts_by_intent.items():  # noqa: B007
                 content = self._aggregate_payloads(data["payloads"])
                 vector_id = hashlib.sha256(content.encode()).hexdigest()[:16]
 

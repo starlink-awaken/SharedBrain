@@ -96,7 +96,7 @@ class SystemHealthRadar:
             return 0.0
         with open(log_path) as f:
             lines = f.readlines()
-        successes = sum(1 for l in lines if "Pulse detected" in l)
+        successes = sum(1 for line in lines if "Pulse detected" in line)
         return min(successes / 100, 1.0)  # Normalized
 
     def _eval_completeness(self) -> float:

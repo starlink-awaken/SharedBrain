@@ -53,7 +53,7 @@ class PathSelfHealer:
                         print(f"    [MATCH] Line {line_no}: ...{context}...")
 
                     new_content = pattern.sub(
-                        lambda m: m.group(1) + new_p + m.group(2), new_content
+                        lambda m, _p=new_p: m.group(1) + _p + m.group(2), new_content
                     )
                     file_changed = True
 

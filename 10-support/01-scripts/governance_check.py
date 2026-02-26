@@ -211,14 +211,14 @@ def check_frontmatter(filepath: Path, rel_path: str) -> list[CheckViolation]:
     frontmatter = parts[1]
 
     # Check required fields
-    for field in REQUIRED_FIELDS:
-        if field not in frontmatter:
+    for req_field in REQUIRED_FIELDS:
+        if req_field not in frontmatter:
             violations.append(
                 CheckViolation(
                     type="frontmatter",
                     severity="error",
                     path=rel_path,
-                    message=f"Missing required field: {field}",
+                    message=f"Missing required field: {req_field}",
                     field=field.strip(":"),
                 )
             )

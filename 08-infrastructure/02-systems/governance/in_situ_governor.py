@@ -429,10 +429,10 @@ class InSituGovernor:
             )
 
         required_fields = ["Status:", "Version:", "Owner:", "Created:", "Layer:", "Type:"]
-        for field in required_fields:
-            if field not in content:
+        for req_field in required_fields:
+            if req_field not in content:
                 raise GovernanceViolation(
-                    f"Metadata violation: '{path}' is missing required field '{field}'.",
+                    f"Metadata violation: '{path}' is missing required field '{req_field}'.",
                     "rule-metadata-incomplete",
                 )
 

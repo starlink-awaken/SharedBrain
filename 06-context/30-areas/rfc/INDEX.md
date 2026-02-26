@@ -24,3 +24,5 @@ Requests for Comments (RFC) and Decision Records
 - [**archive/**](./archive/)
 - [**templates/**](./templates/)
 
+## Active RFCs
+- [rfc--gcpp-stress-test--20260226.md](./active/rfc--gcpp-stress-test--20260226.md)
