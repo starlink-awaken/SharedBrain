@@ -38,11 +38,12 @@ Strategy(V5.2) ⊢ {
     - **Dynamic Nectar**: 根据任务效用 (Utility) 动态 mint 奖励，对抗系统通缩。
     - **Double-Entry Ledger**: 全事务账本记录每一滴能量流向。
 
-### 1.3 性格轴 (Temperament - L2/L4) — 从记忆到技能
+### 1.3 性格轴 (Temperament - L2/L4) — 从记忆到系统韧性
 - **递归技能学习 (SkillRL)**: 废弃冗长的流水账记忆，转向“抽象技能”沉淀。
+- **系统韧性 (Systemic Resilience)**: 系统具备自愈与反脆弱特性。在遭到非预期操作或攻击时，能够通过自审计自动生成并应用防御补丁。
 - **物理化实现**: 
     - **Skill Factory**: 将成功轨迹提炼为“战略模式”，失败案例转化为“避坑指南”。
-    - **RSI Loop (递归进化)**: 模型帮助创造模型。系统根据审计与反馈自主生成规则修正案。
+    - **Evo-Loop RSI (递归进化)**: 建立 `ViolationClusterer` 与 `PatternAnalyzer`。系统根据 `l0_audit.db` 行为日志，自主生成 GENE 防御补丁，实现闭环自愈。
 
 ---
 
@@ -50,7 +51,7 @@ Strategy(V5.2) ⊢ {
 
 ### 2.1 神界 (God Realm) — 追求绝对真理
 - **视角**: 静态、法律、公理。
-- **功能**: L0-L2 审计，法律修正案（RFC）审议。
+- **功能**: L0-L2 审计，元建模反向传播 (SOP-030)。
 - **UI**: Dashboard V2 (Markdown-as-Truth)。
 
 ### 2.2 系统界 (System Realm) — 追求高效进化
@@ -67,8 +68,8 @@ Strategy(V5.2) ⊢ {
 
 ## 3. 2026 Q1 攻坚路径 (Strategic Tactical Path)
 
-1.  **[P0] GENE 库重构 (Scaffolding)**: 将顶级编程 Agent 的逻辑模式注入子体 Profile。
-2.  **[P0] 经济奖励闭环 (Reward)**: 实现 `UtilityScoringEngine` 与 `mint` 自动触发。
+1.  **[P0] 韧性硬化 (Hardening)**: 全面落地 Evo-Loop 自愈引擎，确保核心层级 (L0-L2) 的自发安全性。
+2.  **[P0] 经济代谢闭环 (Metabolism)**: 激活 Nectar 自动 Mint 与基因分红，驱动系统资源的正向循环。
 3.  **[P1] 技能工厂 (SkillRL)**: 实现从 Task 到 Skill-GENE 的自动蒸馏流水线。
 4.  **[P1] 视觉引力场 (Visualization)**: 将主权签名、EU 波动与 DNA 残差转化为 3D 视觉隐喻。
 

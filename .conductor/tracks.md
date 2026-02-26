@@ -20,5 +20,5 @@ Layer: L4
 
 ---
 
-- [ ] **Track: RFC-030: 架构回溯与元建模强化 (Back-propagation & Meta-Modeling)**
+- [x] **Track: RFC-030: 架构回溯与元建模强化 (Back-propagation & Meta-Modeling)**
 *Link: [./tracks/back_propagation_20260226/](./tracks/back_propagation_20260226/)*

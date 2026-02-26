@@ -1,58 +1,37 @@
 ---
-Status: ACTIVE
-Version: 1.0
-Owner: '@Worker-Antigravity'
-Authority: 04-governance/03-standards/directory-governance-spec.md
-Updated: '2026-02-16'
-Created: 2026-02-16
-Layer: L2
-Constraint: STRICT
 Type: Standard
+Status: ACTIVE
+Version: 1.1
+Owner: '@Board'
+Created: '2026-02-15'
+Updated: '2026-02-26'
+Layer: L2
 ---
-## 0. 形式化摘要 ≝
 
-```
-System hygiene standard ≝ { ... }
-```
+# 🧹 SharedBrain System Hygiene Standard (AMP v1.1)
 
+## 1. 概述 (Overview)
+根据 **RFC-029: AMP 系统自发生态减负协议**，系统必须具备识别并自动排除“代谢废物”的能力。本标准定义了如何通过语义、物理与进化三环协同，维持系统认知带宽的纯净。
 
+## 2. 语义过滤规范 (Semantic Ring)
+任何文件可通过 Frontmatter 声明其“记忆生命周期”：
+- **`Status: DEPRECATED`**: 已过时资产，Synapse 应立即停止索引。
+- **`Type: ARTIFACT`**: 工具生成的中间产物，不进入知识图谱。
+- **`Memory: EPHEMERAL`**: 瞬时意识，仅在当前会话有效，随代谢过程自动遗忘。
 
-# 🧹 System Hygiene Standard
-> Meta-Mechanism Reference: 06-context/30-areas/rfc/active/rfc-discussion-to-protocol-mechanism-20260216.md
+## 3. 物理契约规范 (Physical Ring)
+基于文件后缀的自动忽略规则（针对非核心层级 L3-L4）：
+- **数据库辅助文件**: `.db-shm`, `.db-wal`, `.sql.bak`。
+- **运行环境碎屑**: `.log`, `.tmp`, `.coverage`, `.pyc`, `.DS_Store`。
+- **例外规则**: 显式定义在 L0-L2 白名单中的文件不受后缀契约限制。
 
-## 1. 目的 (Objective)
+## 4. 进化降噪规范 (Evolutionary Ring)
+- **熵增侦测**: 系统心跳每 10 次脉冲启动一次 `EntropyRadar`。
+- **治理建议**: 凡 I/O 频率占比 > 30% 且不含结构化知识的目录，系统必须主动发出 `hygiene_suggestion` 提醒用户或 Agent。
 
-确保 SharedBrain 资产库的整洁、有序和可维护性。通过强制执行命名、位置和元数据规范，防止系统熵增。
+## 5. 治理操作指令
+- **`./brain hygiene`**: 生成全系统“减负报告”，对比已优化与现存噪音。
+- **`./brain metabolize`**: 强制执行一次全域记忆清理与特质蒸馏。
 
-## 2. 命名规范 (Naming Convention)
-
-- **Kebab-case**: 所有文件名和目录名必须使用全小写字母和中划线 `-`。
-  - ✅ `system-hygiene-standard.md`
-  - ❌ `SystemHygieneStandard.md`, `system_hygiene.md`, `system hygiene.md`
-- **角色前缀**: 角色 Profile 文件必须以 `@` 开头。
-  - ✅ `@worker-claude.md`
-- **系统文件**: 根目录下的核心系统文件使用全大写。
-  - ✅ `SOUL.md`, `METAX.md`, `AGENTS.md`
-
-## 3. 目录与位置规范 (Location & Structure)
-
-- **语义归位**: 文件必须存放在与其 `SemanticLayer` 对应的支柱目录中。
-- **禁止冗余索引**: 严禁在支柱根目录以外的深层目录中创建 `README.md`, `INDEX.md` 或 `AGENTS.md`。
-- **禁止孤岛**: 任何新目录必须在所属支柱的 `.layermap.yaml` 中有明确定义，或继承自父目录。
-
-## 4. 元数据规范 (Metadata)
-
-- **Frontmatter**: 所有 Markdown 文件必须包含标准的 YAML Frontmatter。
-- **必填字段**: `Status`, `Version`, `Owner`, `Created`, `Layer`, `Type`。
-
-## 5. 强制执行机制 (Enforcement)
-
-- **运行时拦截**: `InSituGovernor` 在执行 `write` 或 `create` 操作时，会自动校验命名和位置规范。违规操作将被物理拦截并抛出 `GovernanceViolation`。
-- **定期审计**: 系统通过 `NeuralPulsar` 定期运行 `hygiene-check.py` 扫描全仓库。
-- **提交拦截**: 部署 Git Hooks 拦截不符合规范的提交。
-
-## 6. 豁免规则 (Exemptions)
-
-- `.git`, `.venv`, `node_modules` 等第三方/工具目录。
-- 以 `.` 开头的隐藏文件。
-- 经 @Prime 特许的特殊资产。
+---
+*Status: MANDATORY | Compliance: ENFORCED BY AMP SERVICE*

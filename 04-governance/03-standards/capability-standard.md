@@ -67,6 +67,7 @@ PUBLIC (INT4) — Public Queries / Observers
 | Read RFC drafts | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Read audit trail | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Query system state | ✅ | ✅ | ✅ | ✅ | ✅ |
+| View Dashboard | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ### 2.2 Write Capabilities
 
