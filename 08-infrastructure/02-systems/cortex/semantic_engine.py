@@ -9,56 +9,74 @@ import os
 import hashlib
 import urllib.request
 import urllib.error
+import threading
 from pathlib import Path
 from typing import List, Optional, Dict, Any
+
+# RFC-028 Integration
+try:
+    from vector_storage import VectorStoreManager
+    from vector_migrator import JsonToSqliteMigrator
+except ImportError:
+    # 路径对齐
+    import sys
+    sys.path.append(str(Path(__file__).resolve().parent.parent / "memory"))
+    from vector_storage import VectorStoreManager
+    from vector_migrator import JsonToSqliteMigrator
 
 class SemanticSovereigntyEngine:
     """
     100% Offline Semantic Sovereignty (Track 6).
-    Interfaces with local models (BGE-M3 / Qwen) via Ollama.
-    Now with RFC-027 Vector Caching.
+    Now with RFC-028 SQLite Vector Memory.
     """
     
     def __init__(self, model_name: str = "bge-m3", root_dir: Optional[Path] = None):
         self.model_name = model_name
         self.ollama_url = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-        self.is_offline = os.environ.get("SHAREDBRAIN_OFFLINE", "1") == "1"
-        
-        # RFC-027: Vector Cache Setup
         self.root_dir = root_dir or Path(__file__).resolve().parent.parent.parent.parent
-        self.cache_path = self.root_dir / ".brain/vectors.json"
-        self._cache = {}
-        self._load_cache()
+        
+        # RFC-028: SQLite Storage Layer
+        self.db_path = self.root_dir / "07-memory/03-vector/embeddings.sqlite"
+        self.store = VectorStoreManager(self.db_path)
+        self.migrator = JsonToSqliteMigrator(self.root_dir)
+        
+        # In-memory session cache for super-fast lookups during single query
+        self._session_vectors = {} 
+        self._legacy_json = {} # Only loaded if migration needed
 
-    def _load_cache(self):
-        if self.cache_path.exists():
-            try:
-                with open(self.cache_path, "r", encoding="utf-8") as f:
-                    self._cache = json.load(f)
-            except Exception as e:
-                print(f"[Semantic] Failed to load vector cache: {e}")
-                self._cache = {}
-
-    def _save_cache(self):
-        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            with open(self.cache_path, "w", encoding="utf-8") as f:
-                json.dump(self._cache, f, ensure_ascii=False, indent=2)
-        except Exception as e:
-            print(f"[Semantic] Failed to save vector cache: {e}")
-
-    def get_embedding(self, text: str, use_cache: bool = True) -> List[float]:
-        """Fetches embedding vector, using cache if enabled."""
+    def get_embedding(self, text: str, path: Optional[str] = None, use_cache: bool = True) -> List[float]:
+        """Fetches embedding vector, using SQLite cache if enabled."""
         if not text:
             return []
             
         # Create hash for identification
         content_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
         
-        if use_cache and content_hash in self._cache:
-            return self._cache[content_hash]["vector"]
+        # 1. Session Cache hit (FASTEST)
+        if use_cache and content_hash in self._session_vectors:
+            return self._session_vectors[content_hash]
 
-        # Call Ollama if not in cache or forced
+        # 2. SQLite Cache hit (FAST)
+        if use_cache and path:
+            stored = self.store.get_by_path(path)
+            if stored and stored["content_hash"] == content_hash:
+                self._session_vectors[content_hash] = stored["vector"]
+                return stored["vector"]
+
+        # 3. Legacy JSON Fallback (MIGRATION BRIDGE)
+        if use_cache:
+            if not self._legacy_json:
+                self._legacy_json = self.migrator.load_legacy_json()
+            
+            if content_hash in self._legacy_json:
+                vector = self._legacy_json[content_hash]["vector"]
+                # Auto-upgrade to SQLite if path is known
+                if path:
+                    self.store.upsert(path, content_hash, vector, {"title": text[:50]})
+                self._session_vectors[content_hash] = vector
+                return vector
+
+        # 4. Call Ollama (COLD START / CHANGE)
         try:
             url = f"{self.ollama_url}/api/embeddings"
             data = json.dumps({
@@ -72,20 +90,23 @@ class SemanticSovereigntyEngine:
                     result = json.loads(response.read().decode("utf-8"))
                     vector = result["embedding"]
                     
-                    # Store in cache
-                    self._cache[content_hash] = {
-                        "vector": vector,
-                        "text_preview": text[:50],
-                        "model": self.model_name
-                    }
+                    # Store in SQLite
+                    if path:
+                        self.store.upsert(path, content_hash, vector, {"title": text[:50]})
+                    
+                    self._session_vectors[content_hash] = vector
                     return vector
         except Exception as e:
             print(f"[Semantic] Local model error ({self.model_name}): {e}")
-            return [0.0] * 1024 # BGE-M3 default dimension
+            return [0.0] * 1024 
+
+    def load_all_vectors(self) -> Dict[str, List[float]]:
+        """RFC-028: Fast batch load for hybrid retrieval."""
+        return self.store.get_all_vectors()
 
     def sync_cache(self):
-        """Persist current memory cache to disk."""
-        self._save_cache()
+        """Deprecated in RFC-028: SQLite is auto-persisted."""
+        pass
 
     def cosine_similarity(self, vec_a: List[float], vec_b: List[float]) -> float:
         """Calculates similarity between two vectors."""
