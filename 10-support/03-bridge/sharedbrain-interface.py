@@ -47,6 +47,16 @@ try:
 except ImportError:
     ActionIntent = None
 
+# UI Constants
+C_BOLD = "\033[1m"
+C_DIM = "\033[2m"
+C_RESET = "\033[0m"
+C_RED = "\033[91m"
+C_GREEN = "\033[92m"
+C_YELLOW = "\033[93m"
+C_BLUE = "\033[94m"
+C_CYAN = "\033[96m"
+
 # RFC-005: Activate Kernel-level IO Trap
 if ILS:
     try:
@@ -151,6 +161,43 @@ class SharedBrainInterface:
         except ImportError as e:
             print(f"[Bridge] V5 Components not fully available: {e}")
             self.v5_enabled = False
+
+    def hygiene(self) -> str:
+        """RFC-029: System Hygiene & De-noising Report."""
+        if not self.v5_enabled:
+            return "V5 Governance not active."
+
+        output = f"\n{C_BOLD}🛡️ SharedBrain System Hygiene Report (AMP v1.1){C_RESET}\n"
+        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+
+        try:
+            # 1. Fetch Suggestions from Event Log (Simulated scan for now)
+            suggestions = self.v5_memory.execute_read(
+                "SELECT payload FROM economy_logs WHERE action = 'HYGIENE_SUGGESTION' ORDER BY timestamp DESC LIMIT 5"
+            )
+            
+            if suggestions:
+                output += f"{C_YELLOW}💡 Active De-noising Suggestions:{C_RESET}\n"
+                for s in suggestions:
+                    p = json.loads(s['payload'])
+                    output += f"   - Directory: {C_CYAN}{p.get('directory')}{C_RESET} (IO Ratio: {p.get('io_ratio', 0):.1%})\n"
+                    output += f"     Reason: {p.get('reason')}\n"
+            else:
+                output += f"{C_GREEN}✅ No major noise sources detected recently.{C_RESET}\n"
+
+            # 2. Cognitive Bandwidth Stats
+            total_nodes = self.v5_memory.execute_read("SELECT COUNT(*) as count FROM gene_fragments")[0]['count']
+            output += f"\nCognitive Assets: {total_nodes} Logic Fragments\n"
+            
+            # 3. Suppressed Patterns
+            contracts = self.governor._layermap.get("contract_extensions", [])
+            output += f"Suppressed Patterns: {C_DIM}{', '.join(contracts)}{C_RESET}\n"
+            
+        except Exception as e:
+            output += f"{C_RED}Error generating report: {e}{C_RESET}\n"
+
+        output += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        return output
 
     def metabolize(self) -> str:
         """Distill thoughts into residuals and flush the buffer."""
@@ -1220,6 +1267,8 @@ if __name__ == "__main__":
             subcmd = sys.argv[2] if len(sys.argv) > 2 else "help"
             args = sys.argv[3:] if len(sys.argv) > 3 else []
             print(bridge.offline(subcmd, args))
+        elif cmd in ["hygiene", "减负", "卫生"]:
+            print(bridge.hygiene())
         elif cmd in ["metabolize", "代谢"]:
             print(bridge.metabolize())
         elif cmd in ["complete", "完成"]:

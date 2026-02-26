@@ -266,9 +266,16 @@ class HiveMemory:
                     action TEXT,
                     amount REAL,
                     trace_id TEXT,
+                    payload TEXT, -- RFC-015/029: Metadata for suggestions/dividends
                     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            
+            # Migration check for payload column
+            cursor.execute("PRAGMA table_info(economy_logs)")
+            columns = [row[1] for row in cursor.fetchall()]
+            if 'payload' not in columns:
+                cursor.execute("ALTER TABLE economy_logs ADD COLUMN payload TEXT")
 
             # RFC-012: GENE Library Persistence
             cursor.execute("""

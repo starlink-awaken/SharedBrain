@@ -151,35 +151,17 @@ def parse_layermap():
     """Parse .layermap.yaml to build file-path → layer mapping.
 
     Returns:
-        dict: Mapping from glob pattern to layer name (e.g., {"00-origin/**": "L-2"})
+        dict: Full layermap data including mapping and contracts.
     """
-    layer_map = {}  # glob_pattern -> layer_name
     if not LAYERMAP_FILE.exists():
         return {}
 
     try:
         with open(LAYERMAP_FILE, encoding="utf-8") as f:
             data = yaml.safe_load(f)
-
-        if not data or "layer_mapping" not in data:
-            return {}
-
-        # Extract layer_mapping section
-        layer_mapping = data["layer_mapping"]
-
-        # Build the layer_map dictionary
-        for layer, patterns in layer_mapping.items():
-            if patterns:  # patterns should be a list
-                for pattern in patterns:
-                    layer_map[pattern] = layer
-
-        return layer_map
-
-    except yaml.YAMLError as e:
-        print(f"{C_RED}Error parsing .layermap.yaml: {e}{C_RESET}")
-        return {}
+        return data or {}
     except Exception as e:
-        print(f"{C_RED}Unexpected error reading .layermap.yaml: {e}{C_RESET}")
+        print(f"{C_RED}Error reading .layermap.yaml: {e}{C_RESET}")
         return {}
 
 
@@ -187,48 +169,56 @@ def parse_layermap():
 _layer_map_tuple_cache = {}
 
 
-def resolve_layer(rel_path: str, layer_map: dict) -> str:
+def resolve_layer(rel_path: str, layermap_data: dict) -> str:
     """Resolve a relative file path to its layer using the layer map.
 
     This function is wrapped with caching via _resolve_layer_cached for performance.
     """
-    # Use object id as cache key (each layer_map dict has unique id)
-    layer_map_id = id(layer_map)
+    # RFC-029: Deep tuple conversion for hashability
+    mapping = layermap_data.get("layer_mapping", {})
+    mapping_tuple = tuple(sorted(
+        (layer, tuple(patterns)) if isinstance(patterns, list) else (layer, patterns)
+        for layer, patterns in mapping.items()
+    ))
+    
+    contracts = tuple(layermap_data.get("contract_extensions", []))
+    whitelist = tuple(layermap_data.get("white_list_layers", []))
 
-    if layer_map_id not in _layer_map_tuple_cache:
-        _layer_map_tuple_cache[layer_map_id] = tuple(sorted(layer_map.items()))
-
-    layer_map_tuple = _layer_map_tuple_cache[layer_map_id]
-    return _resolve_layer_cached(rel_path, layer_map_tuple)
+    return _resolve_layer_cached(rel_path, mapping_tuple, contracts, whitelist)
 
 
 @lru_cache(maxsize=2048)  # Increased from 512 to handle large file counts
-def _resolve_layer_cached(rel_path: str, layer_map_tuple: tuple) -> str:
-    """Cached implementation of layer resolution."""
-    layer_map = dict(layer_map_tuple)
+def _resolve_layer_cached(rel_path: str, layer_mapping_tuple: tuple, contracts: tuple, whitelist: tuple) -> str:
+    """Cached implementation of layer resolution with RFC-029 Physical Ring."""
+    layer_mapping = dict(layer_mapping_tuple)
 
-    # 1. Exact match
-    if rel_path in layer_map:
-        return layer_map[rel_path]
+    # 1. Base Resolution
+    resolved_layer = "L4"
+    if rel_path in layer_mapping:
+        resolved_layer = layer_mapping[rel_path]
+    else:
+        for pattern, layer in layer_mapping.items():
+            if pattern.endswith("/**"):
+                prefix = pattern[:-3]
+                if rel_path.startswith(prefix + "/") or rel_path == prefix:
+                    resolved_layer = layer
+                    break
+            elif pattern == rel_path:
+                resolved_layer = layer
+                break
+            elif pattern.startswith("**/"):
+                suffix = pattern[3:]
+                if rel_path.endswith(suffix):
+                    resolved_layer = layer
+                    break
 
-    # 2. Glob match (directory/**)
-    for pattern, layer in layer_map.items():
-        if pattern.endswith("/**"):
-            prefix = pattern[:-3]  # Remove /**
-            if rel_path.startswith(prefix + "/") or rel_path == prefix:
-                return layer
-        elif pattern == rel_path:
-            return layer
+    # 2. RFC-029 Physical Ring: Suffix Contract
+    if resolved_layer not in whitelist:
+        for ext in contracts:
+            if rel_path.endswith(ext):
+                return "L4_IGNORED" # Special status for filtered files
 
-    # 3. Wildcard match (e.g., **/*.tmp)
-    for pattern, layer in layer_map.items():
-        if pattern.startswith("**/"):
-            suffix = pattern[3:]  # Remove **/
-            if rel_path.endswith(suffix):
-                return layer
-
-    # 4. Default
-    return "L4"
+    return resolved_layer
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -247,6 +237,41 @@ def get_md_files() -> list:
             if filename.endswith(".md"):
                 files.append(Path(dirpath) / filename)
     return sorted(files)
+
+
+def parse_frontmatter(content: str) -> dict:
+    """Parse YAML frontmatter from markdown content."""
+    match = FRONTMATTER_REGEX.search(content)
+    if match:
+        try:
+            return yaml.safe_load(match.group(1)) or {}
+        except Exception:
+            return {}
+    return {}
+
+
+def should_ignore_file(frontmatter: dict) -> bool:
+    """RFC-029: Semantic Ring - Check if file should be ignored based on tags."""
+    # Check Status
+    status = str(frontmatter.get("Status", "")).upper()
+    if status in ("DEPRECATED", "OBSOLETE", "TRASH"):
+        return True
+
+    # Check Type
+    doc_type = str(frontmatter.get("Type", "")).upper()
+    if doc_type in ("ARTIFACT", "INTERNAL", "TEMP"):
+        return True
+
+    # Check Memory/Visibility
+    memory = str(frontmatter.get("Memory", "")).upper()
+    if memory == "EPHEMERAL":
+        return True
+
+    visibility = str(frontmatter.get("Visibility", "")).upper()
+    if visibility == "PRIVATE":
+        return True
+
+    return False
 
 
 def extract_title(content: str) -> str:
@@ -307,8 +332,16 @@ def _process_single_file(filepath: Path, layer_map: dict) -> dict:
     # Strip code blocks to avoid false positives
     content_clean = CODE_BLOCK_REGEX.sub("", content)
 
+    # RFC-029: Semantic Ring Filtering
+    frontmatter = parse_frontmatter(content)
+    if should_ignore_file(frontmatter):
+        return result
+
     # Extract metadata
     layer = resolve_layer(rel_path, layer_map)
+    if layer == "L4_IGNORED":
+        return result
+
     title = extract_title(content)
     node_type = classify_node_type(rel_path, layer)
 

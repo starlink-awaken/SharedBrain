@@ -1219,32 +1219,49 @@ class ImmuneLawSystem:
             return None
 
     def _get_path_layer(self, target_path: str) -> str:
-        """Helper to determine the layer of a given path."""
+        """Helper to determine the layer of a given path.
+        RFC-029: Now implements Suffix Contract with Whitelist Protection.
+        """
         try:
             rel_path = str(Path(target_path).relative_to(self._root_dir))
         except ValueError:
             rel_path = target_path
 
+        # 1. Check Exceptions (Hard Ignored)
         ignored = self._layermap.get("exceptions", {}).get("ignored", [])
         for pattern in ignored:
             if fnmatch.fnmatch(rel_path, pattern):
                 return "L4"
+
+        # 2. Resolve Base Layer
+        mapping = self._layermap.get("layer_mapping", {})
+        layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
+        
+        resolved_layer = "L4"
+        for layer in layers:
+            patterns = mapping.get(layer, [])
+            for pattern in patterns:
+                if fnmatch.fnmatch(rel_path, pattern):
+                    resolved_layer = layer
+                    break
+            if resolved_layer != "L4": break
+
+        # 3. RFC-029: Suffix Contract (AMP Physical Ring)
+        contracts = self._layermap.get("contract_extensions", [])
+        whitelist = self._layermap.get("white_list_layers", [])
+        
+        if resolved_layer not in whitelist:
+            for ext in contracts:
+                if rel_path.endswith(ext):
+                    # Auto-ignore by treating as L4 (effectively ignored by audit if not in map)
+                    return "L4"
 
         readonly = self._layermap.get("exceptions", {}).get("readonly", [])
         for pattern in readonly:
             if fnmatch.fnmatch(rel_path, pattern):
                 return "L4"
 
-        mapping = self._layermap.get("layer_mapping", {})
-        layers = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
-
-        for layer in layers:
-            patterns = mapping.get(layer, [])
-            for pattern in patterns:
-                if fnmatch.fnmatch(rel_path, pattern):
-                    return layer
-
-        return "L4"
+        return resolved_layer
 
     def _check_layer_alignment(self, context: dict[str, Any]) -> bool:
         """S4: Layer Alignment validation.

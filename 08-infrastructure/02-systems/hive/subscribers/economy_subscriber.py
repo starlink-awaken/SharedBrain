@@ -4,6 +4,7 @@
 遵循 RFC-015。
 """
 
+import time
 from typing import Any
 
 class EconomySubscriber:
@@ -13,6 +14,33 @@ class EconomySubscriber:
         
         # 订阅任务完成事件
         self.bus.subscribe("economy_service", self.on_task_finalized)
+        # RFC-029: 订阅治理建议事件
+        self.bus.subscribe("hygiene_logger", self.on_hygiene_suggestion)
+
+    def on_hygiene_suggestion(self, event: Any):
+        if event.intent != "hygiene_suggestion":
+            return
+            
+        payload = event.payload
+        print(f"🧹 [Economy] Logging hygiene suggestion for {payload.get('directory')}")
+        
+        # 将建议持久化到 economy_logs 供 ./brain hygiene 读取
+        import json
+        self.ledger._log_transaction(
+            agent_id="system",
+            action="HYGIENE_SUGGESTION",
+            amount=0.0,
+            trace_id=f"hygiene-{int(time.time())}",
+            # 扩展 ledger._log_transaction 或直接写入
+        )
+        # 考虑到 _log_transaction 可能不支持复杂 payload，直接操作 memory
+        try:
+            self.ledger.memory.execute_write(
+                "INSERT INTO economy_logs (agent_id, action, amount, trace_id, payload) VALUES (?, ?, ?, ?, ?)",
+                ("system", "HYGIENE_SUGGESTION", 0.0, f"hygiene-{int(time.time())}", json.dumps(payload))
+            )
+        except Exception as e:
+            print(f"❌ [Economy] Failed to log hygiene suggestion: {e}")
 
     def on_task_finalized(self, event: Any):
         """
