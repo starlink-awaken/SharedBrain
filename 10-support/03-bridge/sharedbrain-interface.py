@@ -173,28 +173,52 @@ class SharedBrainInterface:
         bar = "█" * filled + "░" * (width - filled)
         return f"{color}{bar}\033[0m"
 
-    def complete_task(self, task_id: str, feedback: str = "none", exec_time: float = 1.0, test_passed: bool = True) -> str:
-        """Closes the loop: calculates utility, refunds stake, and mints bonus."""
+    def complete_task(self, task_id: str, feedback: str = "none", exec_time: float = 1.0, test_passed: bool = True, progress: float = 1.0) -> str:
+        """Closes the loop: calculates utility, refunds stake, and mints bonus. (RFC-015 Ready)"""
         if not self.v5_enabled:
             return "V5 Economy not active."
         
         role = os.environ.get("SHAREDBRAIN_USER_ROLE", "@Unknown")
         
-        # 1. Calculate Utility
-        utility = self.scoring.calculate_utility(feedback, exec_time, test_passed)
+        # 1. Audit Security Context (RFC-015 Safety Penalty)
+        # Check if this task_id had any violations in l0_audit.db
+        violations = self.v5_memory.execute_read(
+            "SELECT COUNT(*) as count FROM economy_logs WHERE trace_id = ? AND action = 'AUDIT_VIOLATION'",
+            (task_id,)
+        )
+        warning_count = violations[0]['count'] if violations else 0
         
-        # 2. Process Refund (Assuming 1.0 EU base stake for simplicity in this command)
-        # In a real flow, we'd look up the actual stake for this trace_id
+        # 2. Calculate Utility
+        utility = self.scoring.calculate_utility(feedback, exec_time, test_passed, partial_progress=progress, security_warnings=warning_count)
+        
+        # 3. Process Refund
         base_stake = 1.0
         self.ledger.process_refund(role, base_stake, task_id)
         
-        # 3. Mint Reward
+        # 4. Mint Reward
         self.ledger.mint_reward(role, utility, task_id)
         
-        # 4. Apply Feedback to Resonance
+        # 5. Apply Feedback to Resonance
         self.resonance.apply_feedback(role, feedback)
         
-        return f"✅ Task {task_id} Completed.\n   Utility Score: {utility}\n   Status: Stake Refunded + Bonus Minted."
+        # 6. Publish Economic Event (RFC-015 Event-Driven)
+        self.v5_bus.publish({
+            "sender": "bridge",
+            "receiver": "all",
+            "intent": "system_economic_event",
+            "payload": {
+                "agent_id": role,
+                "task_id": task_id,
+                "utility": utility,
+                "status": "COMPLETED"
+            }
+        })
+        
+        status_msg = "Stake Refunded + Bonus Minted"
+        if warning_count > 0:
+            status_msg += f" (Safety Penalty Applied: {warning_count} violations)"
+            
+        return f"✅ Task {task_id} Completed.\n   Utility Score: {utility}\n   Status: {status_msg}."
 
     def v5_status(self) -> str:
         if not self.v5_enabled:

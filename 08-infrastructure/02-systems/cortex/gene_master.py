@@ -45,8 +45,15 @@ class GeneRegistry:
     def load_fragments(self, gene_id: str, agent_id: str = "unknown") -> List[Dict]:
         """
         Loads fragments for a specific GENE and verifies signatures.
+        RFC-015: Now joins with 'genes' to identify authors.
         """
-        query = "SELECT * FROM gene_fragments WHERE gene_id = ? ORDER BY priority DESC"
+        query = """
+            SELECT gf.*, g.author 
+            FROM gene_fragments gf
+            JOIN genes g ON gf.gene_id = g.gene_id
+            WHERE gf.gene_id = ? 
+            ORDER BY gf.priority DESC
+        """
         fragments = self.memory.execute_read(query, (gene_id,))
         
         verified_fragments = []
@@ -82,16 +89,20 @@ class ProGeneAssembler:
         global_synapse_context: Optional[str] = None
     ) -> str:
         """
-        Assembles a high-density Pro-GENE prompt with global context tracing.
+        Assembles a high-density Pro-GENE prompt with global context and royalty tracing.
         """
         # 1. Load Logic Scaffolding fragments
         fragments = self.registry.load_fragments(role_class, agent_id)
         
         logic_blocks = []
+        authors = set()
         for frag in fragments:
             logic_blocks.append(f"[{frag['fragment_key'].upper()}]\n{frag['content']}")
+            if frag.get("author"):
+                authors.add(frag["author"])
 
         scaffolding = "\n\n".join(logic_blocks)
+        royalty_info = f"Legacy Authors: {', '.join(authors)}" if authors else "No legacy authors identified."
 
         # 2. Dynamic Context Tracing (RFC-014)
         if not global_synapse_context and self.synapse:
@@ -116,6 +127,7 @@ Agent_ID: {agent_id}
 [INTENT_PENETRATION_CONTEXT]
 Current_Task: {task_context}
 Global_Synapse: {global_synapse_context or "No global context available."}
+{royalty_info}
 
 [LOGIC_SCAFFOLDING]
 {scaffolding}

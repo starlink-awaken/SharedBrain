@@ -19,7 +19,7 @@ Layer: L2
 
 ---
 
-- [ ] **Track: 实现 RFC-015：Nectar 经济奖励闭环，引入自动 Mint、全局通胀系数与基因版权分红。**
+- [x] **Track: 实现 RFC-015：Nectar 经济奖励闭环，引入自动 Mint、全局通胀系数与基因版权分红。**
 *Link: [./tracks/nectar_reward_loop_v5_20260225/](./tracks/nectar_reward_loop_v5_20260225/)*
 
 ---

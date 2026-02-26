@@ -197,11 +197,20 @@ class HiveMemory:
                     agent_id TEXT PRIMARY KEY,
                     eu_balance REAL DEFAULT 0.0,
                     reputation REAL DEFAULT 0.0,
+                    status TEXT DEFAULT 'ACTIVE', -- RFC-015: ACTIVE / HIBERNATING
+                    circle INTEGER DEFAULT 4,
+                    last_active TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     version INTEGER DEFAULT 0,
                     created_at REAL DEFAULT (strftime('%s', 'now')),
                     updated_at REAL DEFAULT (strftime('%s', 'now'))
                 )
             """)
+            
+            # Migration check for existing installations
+            cursor.execute("PRAGMA table_info(agents)")
+            columns = [row[1] for row in cursor.fetchall()]
+            if 'status' not in columns:
+                cursor.execute("ALTER TABLE agents ADD COLUMN status TEXT DEFAULT 'ACTIVE'")
 
             # Agent Balances Table (with version for optimistic locking)
             cursor.execute("""
