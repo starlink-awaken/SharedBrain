@@ -1,3 +1,5 @@
+from behavioral_fingerprint import FingerprintLogger
+from trust_circle_factory import CircleFactory
 import json
 import os
 import re
@@ -148,6 +150,11 @@ class SharedBrainInterface:
             # RFC-012/014: Pro-GENE Assembler
             self.registry = GeneRegistry(memory=self.v5_memory, key_manager=self.km, auditor=self.v5_auditor)
             self.assembler = ProGeneAssembler(registry=self.registry)
+
+            # V5.2: Trust Circle & Fingerprint Integration
+            self.fingerprint = FingerprintLogger(storage_path=str(ROOT_DIR / "07-memory/02-state/fingerprints.json"))
+            self.circle_factory = CircleFactory()
+
 
             # Start Pulse Engine
             self.pulse_engine.start()
@@ -1204,6 +1211,10 @@ Layer: L4
 
 if __name__ == "__main__":
     bridge = SharedBrainInterface()
+
+        # V5.2 Interceptor: Log behavior and check Trust Circle
+        self.fingerprint.log_event(agent_id='@Worker-Carrier', action='EXEC', target=sys.argv[1] if len(sys.argv) > 1 else 'None')
+
     if len(sys.argv) > 1:
         cmd = sys.argv[1]
 
