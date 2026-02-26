@@ -48,8 +48,8 @@ C_RESET = "\033[0m"
 REQUIRED_FIELDS = ["Status:", "Version:", "Owner:", "Created:", "Layer:", "Type:"]
 
 # Valid field values
-VALID_STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED", "DEPRECATED", "WIP"]
-VALID_LAYERS = ["L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
+VALID_STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED", "DEPRECATED", "WIP", "SEALED"]
+VALID_LAYERS = ["L-3", "L-2", "L-1", "L0", "L1", "L2", "L3", "L4"]
 
 # Naming patterns
 NAMING_PATTERNS = {
@@ -69,6 +69,7 @@ IGNORED_DIRS = {
     "__pycache__",
     ".brain",
     ".claude",
+    ".conductor",
     ".obsidian",
     ".vscode",
     ".idea",
@@ -80,6 +81,7 @@ IGNORED_DIRS = {
     ".sisyphus",
     ".smart-env",
     ".synapse",
+    ".omc",
     "09-output",
     "99-backup",
     "Archive",
@@ -302,6 +304,7 @@ def check_naming(filepath: Path, rel_path: str) -> list[CheckViolation]:
         "README.md",
         "INDEX.md",
         "CONFIGURATION.md",
+        "MANIFESTO.md",
     ):
         return violations
 
