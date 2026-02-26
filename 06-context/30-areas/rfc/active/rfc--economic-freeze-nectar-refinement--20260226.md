@@ -16,7 +16,7 @@ Type: RFC
 
 - **RFC ID**: rfc--economic-freeze-nectar-refinement--20260226
 - **提议者**: @Worker-Carrier
-- **状态**: DRAFT
+- **状态**: APPROVED
 - **影响层级**: L2 (治理层), L4 (基础设施层)
 
 ## 1. 问题陈述

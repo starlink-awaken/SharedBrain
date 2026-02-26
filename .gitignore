@@ -60,4 +60,5 @@ htmlcov/
 .obsidian/community-plugins.json.bak
 .smart-env/
 
-/08-infrastructure/02-systems/ui-user/node_modules/
+/08-infrastructure/02-systems/ui-user/node_modules/.env
+07-memory/09-audit/

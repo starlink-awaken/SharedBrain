@@ -16,7 +16,7 @@ Type: RFC
 
 - **RFC ID**: rfc--synaptic-persistence-progene-scaling--20260226
 - **提议者**: @Worker-Carrier
-- **状态**: DRAFT
+- **状态**: APPROVED
 - **影响层级**: L3 (执行层 - 认知与逻辑)
 
 ## 1. 问题陈述
