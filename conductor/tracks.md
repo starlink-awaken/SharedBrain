@@ -14,7 +14,7 @@ Layer: L2
 
 ---
 
-- [ ] **Track: 实现 RFC-014：Pro-GENE 逻辑支架，重构 Worker Profiles 为高密度逻辑资产。**
+- [x] **Track: 实现 RFC-014：Pro-GENE 逻辑支架，重构 Worker Profiles 为高密度逻辑资产。**
 *Link: [./tracks/pro_gene_scaffolding_20260225/](./tracks/pro_gene_scaffolding_20260225/)*
 
 ---

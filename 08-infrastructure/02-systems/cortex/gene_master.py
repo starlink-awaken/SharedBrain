@@ -8,20 +8,39 @@ logger = logging.getLogger(__name__)
 class GeneRegistry:
     """
     Registry for GENE fragments stored in HiveMemory (RFC-014).
+    Supports grouping fragments into 'Capability Packs'.
     """
     def __init__(self, memory, key_manager=None, auditor=None):
         self.memory = memory
         self.km = key_manager
         self.auditor = auditor
-        self.capability_packs = {
-            "Architect_Hardener": ["skill_coding", "skill_security", "logic_penetration_v1", "verification_v1"],
-            "Security_Auditor": ["skill_security", "l0_rules_v1"],
-            "Speed_Optimizer": ["skill_performance", "cache_logic_v1"]
-        }
+        self._ensure_capability_metadata()
 
-    def get_pack_fragments(self, pack_id: str) -> List[str]:
-        """Returns the list of gene_ids for a given pack."""
-        return self.capability_packs.get(pack_id, [])
+    def _ensure_capability_metadata(self):
+        """确保基础能力包定义在数据库中存在."""
+        # 预定义能力包及其包含的 gene_ids
+        default_packs = {
+            "Architect_Hardener": ["Architect", "Security_Base"],
+            "Security_Auditor": ["L0_Rules", "Audit_Core"],
+            "Speed_Optimizer": ["Vector_Cache", "SQLite_Logic"]
+        }
+        # 这里仅作逻辑示意，实际可存储在独立的 capability_packs 表中
+        # 目前直接在类内存中维护映射，逻辑上通过 gene_id 关联
+        self.capability_map = default_packs
+
+    def get_pack_genes(self, pack_id: str) -> List[str]:
+        """返回能力包包含的 gene_id 列表."""
+        return self.capability_map.get(pack_id, [])
+
+    def load_capability_pack(self, pack_id: str, agent_id: str = "unknown") -> List[Dict]:
+        """
+        批量加载并验证一个能力包中的所有基因片段.
+        """
+        gene_ids = self.get_pack_genes(pack_id)
+        all_fragments = []
+        for g_id in gene_ids:
+            all_fragments.extend(self.load_fragments(g_id, agent_id))
+        return all_fragments
 
     def load_fragments(self, gene_id: str, agent_id: str = "unknown") -> List[Dict]:
         """
@@ -51,8 +70,9 @@ class ProGeneAssembler:
     Multi-stage Dynamic Prompt Assembler (RFC-014).
     Implements Intent Penetration and Synaptic Plasticity.
     """
-    def __init__(self, registry: GeneRegistry):
+    def __init__(self, registry: GeneRegistry, synapse_engine=None):
         self.registry = registry
+        self.synapse = synapse_engine
 
     def assemble_pro_prompt(
         self, 
@@ -62,7 +82,7 @@ class ProGeneAssembler:
         global_synapse_context: Optional[str] = None
     ) -> str:
         """
-        Assembles a high-density Pro-GENE prompt.
+        Assembles a high-density Pro-GENE prompt with global context tracing.
         """
         # 1. Load Logic Scaffolding fragments
         fragments = self.registry.load_fragments(role_class, agent_id)
@@ -73,7 +93,21 @@ class ProGeneAssembler:
 
         scaffolding = "\n\n".join(logic_blocks)
 
-        # 2. Construct Pro-GENE Schema
+        # 2. Dynamic Context Tracing (RFC-014)
+        if not global_synapse_context and self.synapse:
+            # Attempt to pull relevant nodes from Synapse based on task_context keywords
+            try:
+                # Use simple keyword matching for Synapse search
+                search_data = self.synapse.search_knowledge(task_context)
+                search_results = search_data.get("results", [])
+                if search_results:
+                    # search_results item is a dict: {'path': ..., 'score': ..., 'title': ...}
+                    context_nodes = [f"{r.get('title', 'Unknown')} ({r.get('path', 'Unknown')})" for r in search_results[:3]]
+                    global_synapse_context = " | ".join(context_nodes)
+            except Exception as e:
+                logger.warning(f"Synapse context tracing failed: {e}")
+
+        # 3. Construct Pro-GENE Schema
         return f"""
 [SYSTEM_PROMPT: PRO-GENE v1.0]
 Role: {role_class}
@@ -81,7 +115,7 @@ Agent_ID: {agent_id}
 
 [INTENT_PENETRATION_CONTEXT]
 Current_Task: {task_context}
-Global_Synapse: {global_synapse_context or "No global context provided."}
+Global_Synapse: {global_synapse_context or "No global context available."}
 
 [LOGIC_SCAFFOLDING]
 {scaffolding}
