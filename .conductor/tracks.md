@@ -10,7 +10,7 @@ Layer: L4
 
 # Tracks Registry
 
-- [ ] **Track: Strategic Evolution Proposals & Multi-Role Alignment**
+- [~] **Track: Strategic Evolution Proposals - [ ] **Track: Strategic Evolution Proposals & Multi-Role Alignment** Multi-Role Alignment**
 *Link: [./tracks/strategic_alignment_20260226/](./tracks/strategic_alignment_20260226/)*
 
 ---
