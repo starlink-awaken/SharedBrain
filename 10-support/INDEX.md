@@ -54,5 +54,6 @@ Support Layer - Scripts, Tools and Templates
 - [brain_governance_mixin.py](./brain_governance_mixin.py)
 - [brain_memory_mixin.py](./brain_memory_mixin.py)
 - [brain_utils_mixin.py](./brain_utils_mixin.py)
+- [sharedbrain_interface.py](./sharedbrain_interface.py)
 
 - [pre-commit](./pre-commit)
