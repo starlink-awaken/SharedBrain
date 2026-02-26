@@ -1,3 +1,4 @@
+from trust_circle_factory import CircleFactory
 import os
 import re
 import uuid
@@ -88,6 +89,7 @@ class ResonanceEngine:
         self.semantic = SemanticAdapter()
         self.safety = SafetyInterceptor()
         self.resonance_id = str(uuid.uuid4())[:8]
+        self.circle_factory = CircleFactory()
 
     def get_mutations_from_git(self) -> List[Mutation]:
         try:
@@ -127,6 +129,11 @@ class ResonanceEngine:
             summary = self.semantic.suggest_prose_update(intent)
             self.updater.update('08-infrastructure/01-hive/Bulletin.md', '## Recent Updates', f'{summary} (Resonance: {self.resonance_id})')
             
+        
+        # Wave 4: Governance - Trust Circle Creation
+        if '.conductor/tracks/' in intent['path'] and intent['action'] == 'CREATE':
+            track_id = intent['path'].split('/')[-2]
+            self.circle_factory.create_circle(track_id=track_id, allowed_paths=[intent['path']])
         # Wave 3: Global Feature Registry (if applicable)
         if layer in ['L1', 'L2']:
             self.updater.update('06-context/30-areas/capabilities/system-features.md', '### V5.2 演化功能', f'- **{filename}**: Automated integration via GCPP.')

@@ -1,5 +1,3 @@
-from behavioral_fingerprint import FingerprintLogger
-from trust_circle_factory import CircleFactory
 import json
 import os
 import re
@@ -16,6 +14,7 @@ try:
 
     # 2026 Unified Pathing
     SYSTEM_PATHS = [
+        ROOT_DIR / "10-support/01-scripts",
         ROOT_DIR / "04-governance/03-standards",
         ROOT_DIR / "08-infrastructure/02-systems/core",
         ROOT_DIR / "08-infrastructure/02-systems/governance",
@@ -30,6 +29,8 @@ try:
             sys.path.insert(0, str(p))
 
     from system_loader import ModuleLoaders, SystemLoader
+    from behavioral_fingerprint import FingerprintLogger
+    from trust_circle_factory import CircleFactory
 except ImportError as e:
     print(f"[Bridge] Critical Path Failure: {e}")
     raise
@@ -1204,8 +1205,8 @@ Layer: L4
 if __name__ == "__main__":
     bridge = SharedBrainInterface()
 
-        # V5.2 Interceptor: Log behavior and check Trust Circle
-        self.fingerprint.log_event(agent_id='@Worker-Carrier', action='EXEC', target=sys.argv[1] if len(sys.argv) > 1 else 'None')
+    # V5.2 Interceptor: Log behavior and check Trust Circle
+    bridge.fingerprint.log_event(agent_id='@Worker-Carrier', action='EXEC', target=sys.argv[1] if len(sys.argv) > 1 else 'None')
 
     if len(sys.argv) > 1:
         cmd = sys.argv[1]
