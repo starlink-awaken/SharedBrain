@@ -24,3 +24,6 @@
 - [x] Task: 模拟“高熵噪音源”攻击，验证系统是否能自动感知并提出建议。
 - [x] Task: 完善所有自动忽略动作的审计日志记录。
 - [x] Task: Conductor - User Manual Verification 'Final Closure' (Protocol in workflow.md)
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions 1e0d7ce3
