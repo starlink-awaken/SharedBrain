@@ -106,9 +106,11 @@ class ResonanceEngine:
             return []
 
     def propagate(self, intent: Dict):
-        # We allow auto-propagation for metadata updates even in L2
-        # but actual content changes in L0-L2 should be carefully managed.
-        # For now, let's auto-propagate to INDEX files as it's low risk.
+        layer = intent['layer']
+        if self.safety.needs_confirmation(layer):
+            print(f'[Safety] HIGH IMPACT detected ({layer}). Skip auto-propagation.')
+            return
+            
         self._execute_propagation(intent)
 
     def _execute_propagation(self, intent: Dict):
