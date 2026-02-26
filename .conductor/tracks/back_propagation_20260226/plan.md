@@ -27,3 +27,6 @@
 - [x] Task: Perform a full-pillar SSOT consistency audit.
 - [x] Task: Conduct the B.D.S.K. board deliberation session for final approval.
 - [x] Task: Conductor - User Manual Verification 'Phase 5: Final Alignment' (Protocol in workflow.md)
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions 5b1d130f
