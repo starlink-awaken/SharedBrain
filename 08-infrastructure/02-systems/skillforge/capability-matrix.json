@@ -1,7 +1,15 @@
 {
-  "version": "5.2",
+  "version": "5.3",
   "epoch": "EPOCH_BETA",
   "capabilities": [
+    {
+      "id": "CAP-L-2-recursive_reflection-030",
+      "name": "Recursive Self-Reflection",
+      "layer": "L-2",
+      "status": "REALIZED",
+      "cci": 1.0,
+      "desc": "The ability to back-propagate empirical evidence into high-level axioms and meta-rules."
+    },
     {
       "id": "CAP-L0-zk_poa_v2-011",
       "name": "ZK-PoA 2.0 Hardening",
@@ -9,6 +17,14 @@
       "status": "REALIZED",
       "cci": 1.0,
       "desc": "Hardware-level identity locking with zero-knowledge proof verification for core access."
+    },
+    {
+      "id": "CAP-L2-back_propagation-030",
+      "name": "Governance Back-propagation",
+      "layer": "L2",
+      "status": "REALIZED",
+      "cci": 0.95,
+      "desc": "Standard operating procedure for transforming L4 operational data into L2 governance standards."
     },
     {
       "id": "CAP-L2-pro_gene-014",

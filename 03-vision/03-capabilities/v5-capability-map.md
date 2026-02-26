@@ -1,16 +1,21 @@
 ---
 Type: Capability
 Status: ACTIVE
-Version: 5.2
+Version: 5.3
 Owner: '@Prime'
 Created: 2026-02-15
 Updated: 2026-02-26
 Layer: L1
 ---
 
-# SharedBrain V5.2 能力地图 (Capability Map)
+# SharedBrain V5.3 能力地图 (Capability Map)
 
-## 1. 核心基础设施与主权 (Infrastructure & Sovereignty)
+## 1. 元认知与自省 (Meta-Cognition & Reflection)
+- **递归自省原则 (Rule-S)**: 核心宪法级能力，系统定期执行“反向传播”，将底层经验提炼为高层公理。(SOUL.md / RFC-030)
+- **治理回溯 (Governance Back-propagation)**: 具备从 L4 运行数据自动推导 L2 治理标准的操作协议 (SOP-030)。
+- **主权二元论验证**: 实现了物理一致性（ZK-PoA）与逻辑一致性（Intent Tracing）的双重主权核验框架。(RFC-030)
+
+## 2. 核心基础设施与主权 (Infrastructure & Sovereignty)
 - **TraceID 蜂巢事件总线 (Hive Event Bus)**: 跨域通信即审计，支持主权签名验证与 "all" 全局广播。(RFC-001/026)
 - **Sovereign Bridge v2**: 基于 Bun 的物理唯一入口，集成了基于 ZK-PoA 2.0 的硬件级握手协议。(RFC-003/011)
 - **L0 独立审计与自愈回路**: 独立于执行流的实时监控，支持基于证据链的认知回滚与经济冻结。(RFC-009)
