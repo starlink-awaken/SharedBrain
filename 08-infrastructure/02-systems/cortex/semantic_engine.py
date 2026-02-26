@@ -36,7 +36,7 @@ class SemanticSovereigntyEngine:
         self.root_dir = root_dir or Path(__file__).resolve().parent.parent.parent.parent
         
         # RFC-028: SQLite Storage Layer
-        self.db_path = self.root_dir / "07-memory/03-vector/embeddings.sqlite"
+        self.db_path = self.root_dir / "HIVE_CORE.db"
         self.store = VectorStoreManager(self.db_path)
         self.migrator = JsonToSqliteMigrator(self.root_dir)
         

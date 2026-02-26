@@ -9,7 +9,7 @@ class L0Auditor(threading.Thread):
     L0 Independent Auditor (RFC-009).
     Monitors the EventBus for sovereign and economic compliance.
     """
-    def __init__(self, event_bus=None, economy_ledger=None, db_path="l0_audit.db", root_dir=None):
+    def __init__(self, event_bus=None, economy_ledger=None, db_path="HIVE_CORE.db", root_dir=None):
         super().__init__()
         self.event_bus = event_bus
         self.economy_ledger = economy_ledger
