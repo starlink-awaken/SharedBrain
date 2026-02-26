@@ -1,0 +1,8 @@
+{
+  "track_id": "sqlite_vector_migration_20260226",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-02-26T02:45:00Z",
+  "updated_at": "2026-02-26T02:45:00Z",
+  "description": "RFC-028 Phase A: Migrate vector cache from JSON to SQLite for performance and scalability."
+}

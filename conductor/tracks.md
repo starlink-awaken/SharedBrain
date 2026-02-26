@@ -36,3 +36,8 @@ Layer: L2
 
 - [ ] **Track: Strategic Evolution Proposals & Multi-Role Alignment**
 *Link: [./tracks/strategic_alignment_20260226/](./tracks/strategic_alignment_20260226/)*
+
+---
+
+- [ ] **Track: RFC-028 Phase A: SQLite Vector Migration**
+*Link: [./tracks/sqlite_vector_migration_20260226/](./tracks/sqlite_vector_migration_20260226/)*
