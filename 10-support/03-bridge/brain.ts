@@ -76,7 +76,22 @@ async function run() {
     return;
   }
 
-  // Dispatch to Python Implementation
+  // 1. Mandatory Identity Hardening (ZK-PoA)
+  const keyManagerPath = join(ROOT_DIR, "08-infrastructure", "02-systems", "sovereign", "key_manager.py");
+  const handshake = await new Promise((resolve) => {
+    const check = spawn("python3", [keyManagerPath, "verify-fingerprint"], {
+      env: { ...process.env, PYTHONPATH: ROOT_DIR }
+    });
+    check.on("exit", (code) => resolve(code === 0));
+  });
+
+  if (!handshake && !process.env.SHAREDBRAIN_S4_SECRET) {
+    console.error("\x1b[31m%s\x1b[0m", "🛑 SOVEREIGNTY BREACH: Hardware fingerprint mismatch. Access denied.");
+    console.error("\x1b[31m%s\x1b[0m", "Run './brain whoami' to check alignment or set SHAREDBRAIN_S4_SECRET for dev override.");
+    process.exit(1);
+  }
+
+  // 2. Dispatch to Python Implementation
   const pythonPath = process.env.PYTHONPATH || "";
   const newPythonPath = `${ROOT_DIR}:${join(ROOT_DIR, "04-governance", "03-standards")}:${join(ROOT_DIR, "08-infrastructure", "02-systems", "matrix")}:${pythonPath}`;
 
