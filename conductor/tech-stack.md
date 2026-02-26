@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L2
+---
+
 # Tech Stack - SharedBrain
 
 ## Languages
@@ -18,6 +27,12 @@
 - **Dynamic Fragment Assembly**: SQLite-backed logical snippet injection.
 - **Hybrid Incubation**: 70/30 blending of Public Skill-GENE and Individual DNA Residuals.
 - **Sovereign Hardening**: HMAC-SHA256 fragment signing tied to hardware fingerprint (ZK-PoA) for cognitive integrity.
+
+## Governance & Evolution
+- **Evo-Loop RSI Engine**: Recursive Self-Improvement loop analyzing `l0_audit.db`.
+- **Violation Clustering**: SQLite-based grouping of recurring deviant patterns.
+- **Autonomous Rule Generation**: LLM-driven drafting of defensive GENEs and RFCs.
+- **Dynamic Safety Interception**: Vision-Lock alignment with the "Highest Intent".
 
 ## Visualization & UI
 - **Three.js / react-force-graph-3d**: High-performance 3D knowledge graph rendering.
