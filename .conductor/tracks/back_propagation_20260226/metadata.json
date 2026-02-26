@@ -1,8 +1,0 @@
-{
-  "track_id": "back_propagation_20260226",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-02-26T03:45:00Z",
-  "updated_at": "2026-02-26T03:45:00Z",
-  "description": "RFC-030: 架构回溯与元建模强化 — 将 L3/L4 的物理实践反向抽象为 L2 至 L-2 的治理哲学与元规则，并将此‘反向传播’方法固化为系统核心能力。"
-}
