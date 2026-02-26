@@ -50,6 +50,17 @@ htmlcov/
 # SharedBrain Specific
 .brain/
 .runtime/
+
+# SQLite WAL/Journal files (NEVER commit these — transaction artifacts)
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Runtime / test SQLite databases (not source artifacts)
+sim_economy.db
+test_amp.db
+test_hive.db
+test_brain.db
 .obsidian/workspace.json
 .obsidian/app.json
 .obsidian/graph.json
@@ -62,3 +73,12 @@ htmlcov/
 
 /08-infrastructure/02-systems/ui-user/node_modules/.env
 07-memory/09-audit/
+
+# Test artifacts (do not commit)
+tests/test_fingerprints*.json
+tests/test_fingerprints_tmp.json
+
+# Temp analysis files
+check_full.txt
+redundant_files.txt
+todos_all.txt

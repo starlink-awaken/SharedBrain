@@ -15,18 +15,17 @@ SharedBrain 自动备份脚本
     python3 auto_backup.py --cleanup-only     # 仅清理旧备份
 """
 
-import os
-import sys
-import tarfile
+import argparse
+import getpass
+import hashlib
 import json
 import logging
-import argparse
+import os
+import socket
+import sys
+import tarfile
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import List, Dict, Optional, Tuple
-import getpass
-import socket
-import hashlib
 
 # 配置常量
 BACKUP_DIR = os.path.expanduser('~/SharedBrain-Backup')
@@ -83,10 +82,10 @@ def generate_backup_filename() -> str:
 
 def generate_manifest(
     backup_file: str,
-    source_paths: List[str],
+    source_paths: list[str],
     file_count: int,
     total_size: int
-) -> Dict:
+) -> dict:
     """生成备份清单"""
     return {
         'backup_file': backup_file,
@@ -103,6 +102,7 @@ def generate_manifest(
 
 def get_file_size(path: Path) -> int:
     """获取文件或目录大小"""
+    path = Path(path)
     if path.is_file():
         return path.stat().st_size
     elif path.is_dir():
@@ -116,6 +116,7 @@ def get_file_size(path: Path) -> int:
 
 def count_files(path: Path) -> int:
     """统计文件数量"""
+    path = Path(path)
     if path.is_file():
         return 1
     elif path.is_dir():
@@ -123,7 +124,7 @@ def count_files(path: Path) -> int:
     return 0
 
 
-def validate_source_paths(paths: Dict[str, Path]) -> Tuple[List[Path], List[str]]:
+def validate_source_paths(paths: dict[str, Path]) -> tuple[list[Path], list[str]]:
     """验证源路径是否存在"""
     valid_paths = []
     missing_paths = []
@@ -138,11 +139,11 @@ def validate_source_paths(paths: Dict[str, Path]) -> Tuple[List[Path], List[str]
 
 
 def create_backup(
-    source_paths: List[Path],
+    source_paths: list[Path],
     backup_dir: str,
     dry_run: bool = False,
-    logger: Optional[logging.Logger] = None
-) -> Optional[str]:
+    logger: logging.Logger | None = None
+) -> str | None:
     """
     创建备份
 
@@ -157,6 +158,9 @@ def create_backup(
     """
     if logger is None:
         logger = logging.getLogger('sharedbrain_backup')
+
+    # Normalize all paths to Path objects
+    source_paths = [Path(p) for p in source_paths]
 
     # 确保备份目录存在
     backup_path = Path(backup_dir)
@@ -241,7 +245,7 @@ def cleanup_old_backups(
     backup_dir: str,
     retention_days: int = BACKUP_RETENTION_DAYS,
     dry_run: bool = False,
-    logger: Optional[logging.Logger] = None
+    logger: logging.Logger | None = None
 ) -> int:
     """
     清理旧备份
@@ -296,7 +300,7 @@ def cleanup_old_backups(
     return deleted_count
 
 
-def list_backups(backup_dir: str) -> List[Dict]:
+def list_backups(backup_dir: str) -> list[dict]:
     """列出所有可用备份"""
     backup_path = Path(backup_dir)
     if not backup_path.exists():
@@ -315,7 +319,7 @@ def list_backups(backup_dir: str) -> List[Dict]:
 
         if manifest_file.exists():
             try:
-                with open(manifest_file, 'r') as f:
+                with open(manifest_file) as f:
                     manifest = json.load(f)
                     backup_info['file_count'] = manifest.get('file_count', 'N/A')
                     backup_info['total_size'] = manifest.get('total_size_bytes', 0)

@@ -4,16 +4,14 @@ Test suite for auto_backup.py
 TDD approach: Tests written before implementation
 """
 
-import os
-import sys
-import unittest
-import tempfile
-import shutil
-import tarfile
 import json
+import os
+import shutil
+import sys
+import tarfile
+import tempfile
+import unittest
 from datetime import datetime, timedelta
-from pathlib import Path
-from unittest.mock import patch, MagicMock
 
 # Add scripts directory to path
 sys.path.insert(0, '/Volumes/Model/Workspace/SharedBrain/10-support/01-scripts')
@@ -30,7 +28,7 @@ class TestBackupConfiguration(unittest.TestCase):
 
     def test_source_paths_configuration(self):
         """Test that source paths are correctly configured"""
-        from auto_backup import SOURCE_PATHS, SHARED_BRAIN_ROOT
+        from auto_backup import SHARED_BRAIN_ROOT, SOURCE_PATHS
         self.assertTrue(os.path.exists(SHARED_BRAIN_ROOT))
         self.assertIn('event_log_db', SOURCE_PATHS)
         self.assertIn('sqlite_dir', SOURCE_PATHS)
@@ -49,8 +47,9 @@ class TestBackupFileNaming(unittest.TestCase):
 
     def test_backup_filename_uniqueness(self):
         """Test that consecutive filenames are unique"""
-        from auto_backup import generate_backup_filename
         import time
+
+        from auto_backup import generate_backup_filename
         filename1 = generate_backup_filename()
         time.sleep(1.1)  # Wait more than 1 second
         filename2 = generate_backup_filename()
@@ -220,7 +219,8 @@ class TestRestoreFunctionality(unittest.TestCase):
         with open(os.path.join(self.source_dir, 'test.db'), 'w') as f:
             f.write('test content')
 
-        self.backup_path = os.path.join(self.backup_dir, 'test_backup.tar.gz')
+        self.backup_name = 'sharedbrain_backup_20260101_000000.tar.gz'
+        self.backup_path = os.path.join(self.backup_dir, self.backup_name)
         with tarfile.open(self.backup_path, 'w:gz') as tar:
             tar.add(self.source_dir, arcname='source')
 
@@ -233,7 +233,7 @@ class TestRestoreFunctionality(unittest.TestCase):
         from restore_backup import list_available_backups
         backups = list_available_backups(self.backup_dir)
         self.assertEqual(len(backups), 1)
-        self.assertEqual(backups[0]['filename'], 'test_backup.tar.gz')
+        self.assertEqual(backups[0]['filename'], self.backup_name)
 
     def test_restore_backup(self):
         """Test restoring from backup"""
