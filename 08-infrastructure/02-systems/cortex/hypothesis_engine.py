@@ -11,7 +11,7 @@ Description: Proposes and validates system optimization hypotheses.
 import sqlite3
 import time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 
 class HypothesisEngine:
@@ -35,7 +35,7 @@ class HypothesisEngine:
             """)
             conn.commit()
 
-    def formulate_hypothesis(self, problem_domain: str, predicted_trend: str) -> Optional[dict[str, Any]]:
+    def formulate_hypothesis(self, problem_domain: str, predicted_trend: str) -> dict[str, Any] | None:
         """Generates a testable hypothesis based on system trends."""
         print(f"[Hypothesis] Formulating for {problem_domain}...")
 

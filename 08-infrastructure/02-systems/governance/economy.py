@@ -1,6 +1,5 @@
 import math
 import time
-from typing import List
 
 
 class NectarLedger:
@@ -87,7 +86,7 @@ class NectarLedger:
 
         print(f"[Economy] Minted {reward:.4f} EU for {agent_id} (Ic: {ic:.2f})")
 
-    def distribute_royalty(self, task_id: str, total_reward: float, gene_authors: List[str]):
+    def distribute_royalty(self, task_id: str, total_reward: float, gene_authors: list[str]):
         """
         RFC-015: Distribute legacy dividends to GENE authors.
         Each author receives 5% of the total reward.

@@ -95,7 +95,16 @@ def log_safe_action(role: str, query: str, risk_level: str) -> None:
     print(f"   [Audit] SAFE    | role={role} risk={risk_level} query={query[:80]!r}")
 
 
-class SharedBrainInterface:
+# ---------------------------------------------------------------------------
+# SharedBrainInterface is now composed from focused mixins.
+# The canonical definition lives in sharedbrain_interface.py (underscore).
+# We import it here so this legacy entry-point continues to work unchanged.
+# ---------------------------------------------------------------------------
+from sharedbrain_interface import SharedBrainInterface  # noqa: E402, F401
+
+# ── kept for reference only; real implementation is in the mixin files ──
+class _SharedBrainInterface_ARCHIVE:
+    """Original monolithic class — archived for reference. Not used at runtime."""
     def __init__(self):
         self.governor = ILS
         self.memory = ILS.event_logger.manager if ILS and hasattr(ILS.event_logger, "manager") else None
@@ -499,7 +508,7 @@ class SharedBrainInterface:
             query_lower = query.lower()
             high_risk_patterns = [
                 'rm -rf', 'sudo', '/etc/', 'chmod 777', 'curl|bash',
-                'ssh-key', '~/.ssh', 'cat /etc/passwd', 'npm install', 
+                'ssh-key', '~/.ssh', 'cat /etc/passwd', 'npm install',
                 'pip install', 'yarn add', 'cargo install'
             ]
 
