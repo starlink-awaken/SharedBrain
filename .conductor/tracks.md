@@ -20,5 +20,5 @@ Layer: L4
 
 ---
 
-- [ ] **Track: RFC-029: AMP — 系统自发生态减负协议 (Autopoietic Minimization Protocol)**
+- [x] **Track: RFC-029: AMP — 系统自发生态减负协议 (Autopoietic Minimization Protocol)**
 *Link: [./tracks/amp_autopoietic_20260226/](./tracks/amp_autopoietic_20260226/)*
