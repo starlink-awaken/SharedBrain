@@ -1,8 +1,0 @@
-{
-  "track_id": "pro_gene_scaffolding_20260225",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-02-25T15:30:00Z",
-  "updated_at": "2026-02-25T15:30:00Z",
-  "description": "实现 RFC-014：Pro-GENE 逻辑脚手架重构，引入意图穿透、突触可塑性与主权硬化。"
-}
