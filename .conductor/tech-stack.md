@@ -43,3 +43,11 @@ Layer: L4
 - **Three.js / react-force-graph-3d**: High-performance 3D knowledge graph rendering.
 - **Next.js / TailwindCSS**: Unified web dashboard framework.
 - **FastAPI / SSE**: Real-time telemetry streaming from the Hive.
+
+## Cortex & GENE
+- **Synaptic Persistence (L3)**: JSON-LD based decision-path serialization and cross-session logic retrieval.
+
+## Governance & Evolution
+- **B.D.S.K. Dialectic Protocol**: Structured multi-role auditing framework (Builder, Devil, Sage, Keeper) for high-stakes decision making.
+- **Dynamic Trust Circles**: Track-bound context isolation and automated lifecycle permission management.
+- **Economic Freeze Controller**: High-entropy telemetry triggers and L0 resource reservation.
