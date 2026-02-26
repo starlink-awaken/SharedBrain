@@ -51,3 +51,5 @@ Layer: L4
 - **B.D.S.K. Dialectic Protocol**: Structured multi-role auditing framework (Builder, Devil, Sage, Keeper) for high-stakes decision making.
 - **Dynamic Trust Circles**: Track-bound context isolation and automated lifecycle permission management.
 - **Economic Freeze Controller**: High-entropy telemetry triggers and L0 resource reservation.
+
+- **Resonance Engine (GCPP)**: Python-based mutation observer with regex-based idempotent index updating and Git hook integration.
