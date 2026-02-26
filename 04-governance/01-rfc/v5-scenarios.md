@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L2
+---
+
 # SharedBrain V5.0: Example Scenarios & Test Cases
 
 This document provides concrete examples of how the newly implemented V5.0 features (RFCs 001-009) interact in a live system.

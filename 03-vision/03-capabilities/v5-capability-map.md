@@ -1,3 +1,12 @@
+---
+Type: Capability
+Status: ACTIVE
+Version: 5.0
+Owner: '@Prime'
+Created: 2026-02-15
+Layer: L1
+---
+
 # SharedBrain V5.0 能力地图与功能清单 (Capability Map & Feature List)
 
 ## 1. 核心基础设施 (Infrastructure)

@@ -478,6 +478,15 @@ class ModuleLoaders:
         )
 
     @classmethod
+    def load_economy_ledger(cls):
+        """Load NectarLedger (RFC-015)."""
+        return SystemLoader.load(
+            candidates=["economy", "nectar_ledger"],
+            symbol="NectarLedger",
+            required=True
+        )
+
+    @classmethod
     def load_proxy_trap(cls):
         """Load and activate ProxyTrap."""
         trap_class = SystemLoader.load(

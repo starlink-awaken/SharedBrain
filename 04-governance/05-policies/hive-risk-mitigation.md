@@ -1,6 +1,6 @@
 ---
 Type: Policy
-Status: PROPOSAL
+Status: WIP
 Version: 1.0
 Owner: '@Devil'
 Created: 2026-02-23

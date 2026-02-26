@@ -31,7 +31,7 @@ RoleSystem ⊆ 05-actors/
 > Author: @Worker-Claude
 > Reviewer: -
 > Priority: P0
-> Layer: L2
+> Layer: L3
 > Deadline: 2026-02-24
 
 ---

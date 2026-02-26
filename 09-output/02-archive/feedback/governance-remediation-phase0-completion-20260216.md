@@ -45,7 +45,7 @@ Phase 0 (Re-assessment) of the Governance Comprehensive Remediation project has 
 
 #### B. Critical Fixes
 - ✅ Fixed SOUL.md Layer: L4 → L0 (critical system file)
-- ✅ Fixed governance RFC Layer: L2 → L3 (directory alignment)
+- ✅ Fixed governance RFC Layer: L4 → L3 (directory alignment)
 
 #### C. Batch Fixes
 - ✅ Created `fix_layer_quotes.py` script to remove quotes from Layer field values
@@ -108,7 +108,7 @@ Now that all files are compliant, we should establish governance gates to preven
 
 ### Critical Fixes
 - `SOUL.md` (Layer: L4 → L0)
-- `06-context/30-areas/rfc/active/rfc-governance-comprehensive-remediation-20260216.md` (Layer: L2 → L3)
+- `06-context/30-areas/rfc/active/rfc-governance-comprehensive-remediation-20260216.md` (Layer: L4 → L3)
 
 ### Batch Fixes (42 files)
 - 30 files in `06-context/30-areas/rfc/`

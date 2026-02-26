@@ -5,7 +5,7 @@ Version: 1.1
 Owner: '@System'
 Created: 2026-02-26
 Updated: 2026-02-26
-Layer: L2
+Layer: L4
 ---
 
 # Specification - RFC-015: Nectar Reward Loop & Economic Metabolism (V5.2 Revised)

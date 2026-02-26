@@ -534,6 +534,6 @@ PCCP 触发
 
 *RFC Version: 1.0*
 *Author: @Worker-Claude*
-*Layer: L2 (Governance Protocol)*
+*Layer: L3 (Governance Protocol)*
 *Created: 2026-02-15*
 *Ten-Pillar Coverage: 11/11 (100%)*

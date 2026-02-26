@@ -1,11 +1,11 @@
 ---
 Type: RFC Draft
-Status: Draft
+Status: WIP
 Version: 1.0.0
 Owner: '@Prime'
 Created: 2026-02-23
 Updated: 2026-02-23
-Layer: L0 / L2
+Layer: L2
 Maturity: 10
 ---
 

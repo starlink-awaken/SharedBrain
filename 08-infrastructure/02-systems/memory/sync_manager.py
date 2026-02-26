@@ -114,13 +114,22 @@ class SyncManager:
 
             # Extract seal data from block
             seal = block.get("l0_seal", {})
-            proof = seal.get("proof", "")
+            proof = seal.get("proof", {})  # v2: proof is now a dict
             signature = seal.get("signature", "")
             twin_id = seal.get("twin_id", "")
             action_data = seal.get("action_data", "")
 
-            if not all([proof, signature, twin_id]):
+            if not all([signature, twin_id]):
                 print("❌ [Sync] L0 Seal missing required fields.")
+                return False
+
+            # v2: Verify proof is a dict, not a string (reject legacy v1 format)
+            if not isinstance(proof, dict):
+                print("❌ [Sync] Invalid proof format. Expected dict (v2), got string (v1). Rejecting.")
+                return False
+
+            if not proof:
+                print("❌ [Sync] L0 Seal missing proof.")
                 return False
 
             # 1. Verify ZK-PoA proof (context alignment)

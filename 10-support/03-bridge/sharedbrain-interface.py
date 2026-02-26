@@ -201,15 +201,23 @@ class SharedBrainInterface:
         # 5. Apply Feedback to Resonance
         self.resonance.apply_feedback(role, feedback)
         
-        # 6. Publish Economic Event (RFC-015 Event-Driven)
+        # 6. Publish Finalization Event (RFC-015 Event-Driven)
+        # Identify authors for royalty distribution
+        authors = []
+        if hasattr(self, "registry"):
+            # Load fragments again to get authors (cached by registry anyway)
+            fragments = self.registry.load_fragments(role, role)
+            authors = list({f.get("author") for f in fragments if f.get("author")})
+
         self.v5_bus.publish({
             "sender": "bridge",
             "receiver": "all",
-            "intent": "system_economic_event",
+            "intent": "task_finalized",
             "payload": {
                 "agent_id": role,
                 "task_id": task_id,
                 "utility": utility,
+                "authors": authors,
                 "status": "COMPLETED"
             }
         })

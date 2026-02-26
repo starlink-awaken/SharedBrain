@@ -12,44 +12,32 @@ Layer: L4
 ## 0. 形式化摘要 ≝
 
 ```
-Knowledge from code review scripts 20260216 ≝ { ... }
+Knowledge from code review  scripts 20260216 ≝ { ... }
 ```
 
 
 
-Distilled from code-review-scripts-20260216.md on 2026-02-17 23:44:15.761679
+Distilled from code-review--scripts-20260216.md on 2026-02-17 23:44:15.762653
 
 ---
-Type: Code Review
-Status: ACTIVE
-Version: '1.0'
+Type: Review
+Status: ARCHIVED
+Version: 1.0
 Owner: '@Worker-Claude'
 Authority: 04-governance/03-standards/document-standard.md
 Created: '2026-02-16'
-Updated: '2026-02-16'
+Updated: '2026-02-17'
 Layer: L4
 Constraint: REQUIRED
-Tags:
-- code-review
-- quality
-- scripts
-- governance
 ---
 
-# 代码审查报告 - 10-support/01-scripts/
+# Code Review — Scripts (2026-02-16)
 
-## 📋 审查概述
+该文档作为优化报告中的历史引用锚点保留。
 
-**审查日期**: 2026-02-16  
-**审查范围**: 近期提交的 Python 脚本  
-**审查者**: @Worker-Claude  
-**严重程度**: 🟢 良好 (有改进空间)
-
----
-
-## 🎯 审查的文件
-
-| 文件                  | 行数 | 主要功能         | 复杂度 |
-| :---------------...
+- 范围：`10-support/01-scripts/`
+- 结论：已纳入后续 `optimization-*` 系列报告
+- 说明：如需细节，请以最新优化总结为准。
+...
 
 (See archive for full details)

@@ -1,6 +1,6 @@
 ---
 Type: RFC
-Status: IMPLEMENTED
+Status: ARCHIVED
 Version: '1.1'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/30-areas/rfc/INDEX.md

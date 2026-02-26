@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L4
+---
+
 # SharedBrain V5.0 实施复盘与下一步计划 (Retrospective & Next Steps)
 
 ## 1. 实施总结 (Summary)

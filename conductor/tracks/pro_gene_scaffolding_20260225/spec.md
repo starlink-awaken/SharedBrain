@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L4
+---
+
 # Specification - RFC-014: Pro-GENE Logic Scaffolding Reconstruction
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-26
+Layer: L4
+---
+
 # Implementation Plan - RFC-028 Phase A: SQLite Vector Migration
 
 ## Phase 1: Storage Layer & Schema

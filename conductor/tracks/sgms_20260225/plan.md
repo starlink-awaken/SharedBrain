@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L4
+---
+
 # Implementation Plan: Sovereign Governance & Maintenance System (SGMS)
 
 ## Phase 1: Infrastructure Integration & Unified Interface (L0-L2)

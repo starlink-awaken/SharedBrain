@@ -14,6 +14,7 @@ from pathlib import Path
 from subscribers.evolution_subscriber import EvolutionSubscriber
 from subscribers.health_subscriber import HealthSubscriber
 from subscribers.welfare_subscriber import WelfareSubscriber
+from subscribers.economy_subscriber import EconomySubscriber
 
 logger = logging.getLogger(__name__)
 
@@ -27,11 +28,17 @@ class HivePulseEngine:
         self.pulse_thread = None
         self.pulse_id = 0
         
+        # 使用 ModuleLoaders 统一加载 Ledger
+        from system_loader import ModuleLoaders
+        LedgerClass = ModuleLoaders.load_economy_ledger()
+        ledger = LedgerClass(self.memory)
+        
         # 初始化订阅者
         self.subscribers = [
             HealthSubscriber(self.bus),
             EvolutionSubscriber(self.root_dir, self.bus, self.memory),
-            WelfareSubscriber(self.bus, self.memory)
+            WelfareSubscriber(self.bus, self.memory),
+            EconomySubscriber(self.bus, ledger)
         ]
 
     def start(self, daemon: bool = True):

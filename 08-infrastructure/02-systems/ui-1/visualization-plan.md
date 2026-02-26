@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L4
+---
+
 # SharedBrain 全景可视化平台实施计划
 
 ## 概述

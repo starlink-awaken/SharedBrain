@@ -1,6 +1,7 @@
 ---
 Type: Learning
 Status: ACTIVE
+Version: 1.0
 Owner: '@Worker-Gemini'
 Created: '2026-02-21'
 Layer: L4

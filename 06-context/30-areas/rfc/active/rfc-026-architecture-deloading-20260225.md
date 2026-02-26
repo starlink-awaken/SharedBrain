@@ -1,4 +1,5 @@
 ---
+Version: 1.0
 Type: RFC
 ID: RFC-026
 Title: SharedBrain Architecture De-loading & Pulse Modernization
@@ -7,7 +8,7 @@ Author: '@Gemini-Agent'
 Owner: '@Prime'
 Created: '2026-02-25'
 Updated: '2026-02-25'
-Layer: L2
+Layer: L3
 Pillars: [04-governance, 08-infrastructure]
 ---
 

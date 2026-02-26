@@ -1,6 +1,6 @@
 ---
 Type: RFC
-Status: APPROVED
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 04-governance/01-constitution/

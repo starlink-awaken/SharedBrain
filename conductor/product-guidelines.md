@@ -1,3 +1,12 @@
+---
+Type: Document
+Status: ACTIVE
+Version: 1.0
+Owner: '@System'
+Created: 2026-02-20
+Layer: L4
+---
+
 # Product Guidelines - RFC008: Unified Visualization Architecture
 
 ## Prose Style

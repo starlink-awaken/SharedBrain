@@ -1,6 +1,6 @@
 ---
 Type: Protocol
-Status: PROPOSAL
+Status: WIP
 Version: 1.0
 Owner: '@BeeQueen'
 Created: 2026-02-23

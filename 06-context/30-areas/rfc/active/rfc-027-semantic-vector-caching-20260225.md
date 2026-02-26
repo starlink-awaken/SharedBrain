@@ -1,4 +1,5 @@
 ---
+Version: 1.0
 Type: RFC
 ID: RFC-027
 Title: Semantic Vector Caching & Incremental Indexing Protocol
@@ -7,7 +8,7 @@ Author: '@Gemini-Agent'
 Owner: '@Prime'
 Created: '2026-02-25'
 Updated: '2026-02-25'
-Layer: L2
+Layer: L3
 Pillars: [07-memory, 08-infrastructure]
 ---
 

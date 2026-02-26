@@ -1056,6 +1056,6 @@ echo "✅ 约束检查通过"
 
 *RFC Version: 1.1*
 *Author: @Worker-Claude*
-*Layer: L2.5 (Constraint Layer)*
+*Layer: L3.5 (Constraint Layer)*
 *Created: 2026-02-15*
 *Updated: 2026-02-15*

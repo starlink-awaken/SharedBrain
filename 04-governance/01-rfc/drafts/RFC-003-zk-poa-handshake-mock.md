@@ -1,6 +1,6 @@
 ---
 Type: RFC Draft
-Status: Draft
+Status: WIP
 Version: 1.0.0
 Owner: '@Prime'
 Created: 2026-02-23
