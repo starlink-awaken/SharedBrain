@@ -1,10 +1,10 @@
 # Implementation Plan: Global Coherence Propagation Protocol (GCPP)
 
 ## Phase 1: Engine Foundation & Intent Analysis
-- [ ] Task: (TDD) Create test suite for change-intent extraction.
-- [ ] Task: Implement `resonance_engine.py` skeleton in `10-support/01-scripts/`.
-- [ ] Task: Develop the Intent Capture module (detecting Layer, Pillar, and Action from diffs).
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Engine Foundation' (Protocol in workflow.md)
+- [x] Task: (TDD) Create test suite for change-intent extraction.
+- [x] Task: Implement `resonance_engine.py` skeleton in `10-support/01-scripts/`.
+- [x] Task: Develop the Intent Capture module (detecting Layer, Pillar, and Action from diffs).
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Engine Foundation' (Protocol in workflow.md)
 
 ## Phase 2: Holographic Propagation (Wave 1-4)
 - [ ] Task: (TDD) Verify regex-based index updates for idempotency.
