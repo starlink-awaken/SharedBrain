@@ -23,11 +23,13 @@ class EvolutionSubscriber:
         self.bus = event_bus
         self.memory = memory
         self.matrix_path = root_dir / "08-infrastructure/02-systems/matrix/matrix_data.json"
-        self.audit_db = root_dir / "l0_audit.db"
+        self.core_db = root_dir / "HIVE_CORE.db"
+        self.pulse_count = 0
+        self.backprop_frequency = 100 # Ω.3.0 Resonance Frequency
         
         # RFC-012 Engines
         if ViolationClusterer:
-            self.clusterer = ViolationClusterer(str(self.audit_db))
+            self.clusterer = ViolationClusterer(str(self.core_db))
             self.analyzer = PatternAnalyzer()
             # registry 延迟加载以防循环依赖
             self._registry = None
@@ -40,11 +42,33 @@ class EvolutionSubscriber:
         if event.intent != "system_pulse":
             return
             
-        print(f"🧬 [Evolution] Pulse received. Processing maturation cycle...")
+        self.pulse_count += 1
+        print(f"🧬 [Evolution] Pulse {self.pulse_count} received. Processing maturation cycle...")
         self._process_cycle()
         
         # RFC-012: Self-Healing Trigger
         self._run_self_heal_diagnostics()
+
+        # RFC-030: Automatic Back-propagation (Self-Reflection)
+        if self.pulse_count % self.backprop_frequency == 0:
+            self._run_meta_reflection()
+
+    def _run_meta_reflection(self):
+        """执行全息自省与元建模提炼 (RFC-030)."""
+        print("🧠 [Evolution] Initiating Axiom Resonance (Back-propagation)...")
+        try:
+            # 动态导入反向传播助手逻辑
+            import sys
+            tools_dir = str(self.root_dir / "10-support/02-tools")
+            if tools_dir not in sys.path:
+                sys.path.append(tools_dir)
+            
+            from back_propagation_assistant import analyze_patterns
+            analyze_patterns()
+            
+            print("✅ [Evolution] Back-propagation complete. Check Nomos for suggested standards.")
+        except Exception as e:
+            print(f"⚠️ [Evolution] Reflection failed: {e}")
 
     def _run_self_heal_diagnostics(self):
         """执行自主诊断与自愈循环 (RFC-012)."""
