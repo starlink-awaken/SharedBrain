@@ -226,14 +226,14 @@
     },
     {
       "path": "",
-      "accessCount": 17,
-      "lastAccessed": 1772089052186,
+      "accessCount": 19,
+      "lastAccessed": 1772091597657,
       "type": "directory"
     },
     {
       "path": "SOUL.md",
-      "accessCount": 8,
-      "lastAccessed": 1772085619988,
+      "accessCount": 11,
+      "lastAccessed": 1772090922782,
       "type": "file"
     },
     {
@@ -321,6 +321,30 @@
       "type": "file"
     },
     {
+      "path": "README.md",
+      "accessCount": 3,
+      "lastAccessed": 1772090493487,
+      "type": "directory"
+    },
+    {
+      "path": "08-infrastructure/04-operators/INDEX.md",
+      "accessCount": 3,
+      "lastAccessed": 1772090952588,
+      "type": "directory"
+    },
+    {
+      "path": "07-memory/05-knowledge/coding/knowledge-from-optimization-p0-p1-complete-20260216.md",
+      "accessCount": 3,
+      "lastAccessed": 1772090986734,
+      "type": "directory"
+    },
+    {
+      "path": "07-memory/11-backups/legacy-docs-20260218/docs/INDEX.md",
+      "accessCount": 3,
+      "lastAccessed": 1772091008996,
+      "type": "directory"
+    },
+    {
       "path": "02-heaven/04-dynamics/hybrid-incubation-protocol.md",
       "accessCount": 2,
       "lastAccessed": 1772040930149,
@@ -348,12 +372,6 @@
       "path": "10-support/03-bridge/sharedbrain-interface.py",
       "accessCount": 2,
       "lastAccessed": 1772084703756,
-      "type": "directory"
-    },
-    {
-      "path": "README.md",
-      "accessCount": 2,
-      "lastAccessed": 1772089946476,
       "type": "directory"
     },
     {
@@ -402,6 +420,18 @@
       "path": "04-governance/03-standards",
       "accessCount": 1,
       "lastAccessed": 1772088091818,
+      "type": "directory"
+    },
+    {
+      "path": "08-infrastructure/04-operators",
+      "accessCount": 1,
+      "lastAccessed": 1772090937342,
+      "type": "directory"
+    },
+    {
+      "path": "07-memory/05-knowledge/coding",
+      "accessCount": 1,
+      "lastAccessed": 1772090966381,
       "type": "directory"
     }
   ],

@@ -123,7 +123,7 @@ SharedBrain 不再是一个工具或代码库，而是一个**自持续的数字
 ### 4.1 核心行为准则
 外部 Agent (OpenCode, Claude Code) 作为 @Prime 的代理人，必须通过 **SharedBrain Bridge (`./brain`)** 与系统交互。
 
-- **神之干预 (Direct Edit)**: 涉及架构重构，需遵循 [`OPERATOR.md`](./OPERATOR.md) 规范。
+- **神之干预 (Direct Edit)**: 涉及架构重构，需遵循 [`OPERATOR.md`](./04-governance/03-standards/operator-manual.md) 规范。
 - **皮层指令 (Cortex Command)**: 通过 `./brain 提问` 下达意图，由系统自主闭环执行。
 
 ### 4.2 运行协议 (Operational SOPs)

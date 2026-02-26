@@ -37,6 +37,7 @@ Layer: L4
 - **Nectar Reward Engine**: Event-driven minting with dynamic inflation stabilizers.
 - **Royalty Attribution**: Automated creator-dividend distribution via GENE lineage tracking.
 - **AMP Metabolism**: Tri-stage noise filtering (Frontmatter, Suffix-Contract, Entropy-Radar) integrated with the Hive heartbeats.
+- **Meta-Modeling Assistant**: Prototype Ring 4 tool for mapping L4 activity hotspots to L2 governance standards.
 
 ## Visualization & UI
 - **Three.js / react-force-graph-3d**: High-performance 3D knowledge graph rendering.

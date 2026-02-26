@@ -46,7 +46,7 @@ Tags:
 
 **执行日期**: 2026-02-16  
 **执行者**: @Worker-Claude  
-**任务来源**: [code-review--scripts-20260216.md](./knowledge-from-code-review--scripts-20260216.md)  
+**任务来源**: [code-review-scripts-20260216.md](./knowledge-from-code-review-scripts-20260216.md)  
 **完成度**: ✅ 100% (5/5 任务完成)
 
 ---

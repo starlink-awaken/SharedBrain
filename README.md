@@ -121,7 +121,8 @@ SharedBrain 现已支持标准开源风格文档：
 - **README**: 本文件，系统门户。
 - **CONTRIBUTING**: [协作指南](./CONTRIBUTING.md)，定义 RFC 和提交规范。
 - **LICENSE**: [MIT 协议](./LICENSE)，定义权利边界。
-- **Wiki**: [全景百科](./WIKI.md)，项目全景地图与核心索引。
+- **功能清单**: [系统功能指南](./06-context/30-areas/capabilities/system-features.md)，所有功能与使用指南。
+- **Dashboard**: 运行 `./brain dashboard` 查看系统全景状态。
 - **Wiki (MkDocs)**: 运行 `mkdocs serve` 预览本地可视化文档。
 
 ---
