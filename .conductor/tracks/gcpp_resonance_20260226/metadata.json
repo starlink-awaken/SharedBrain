@@ -1,0 +1,8 @@
+{
+  "track_id": "gcpp_resonance_20260226",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-02-26T17:00:00Z",
+  "updated_at": "2026-02-26T17:00:00Z",
+  "description": "Implementation of the Global Coherence Propagation Protocol (GCPP) Resonance Engine."
+}
