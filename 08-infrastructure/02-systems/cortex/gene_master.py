@@ -1,6 +1,7 @@
 import hashlib
 import json
 import logging
+import sqlite3
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -319,9 +320,27 @@ class GeneMaster:
 
     @staticmethod
     def construct_hybrid_prompt(
-        role_class: str, hard_logic: str, soft_traits: str, entropy_seed: str
+        role_class: str,
+        hard_logic: str,
+        soft_traits: str,
+        entropy_seed: str,
+        residuals: list[str] | None = None,
     ) -> str:
-        """Construct the legacy 70/30 hybrid prompt."""
+        """Construct the legacy 70/30 hybrid prompt.
+
+        Args:
+            role_class: Agent role identifier.
+            hard_logic: The 70% deterministic logic block.
+            soft_traits: The 30% personality/style block.
+            entropy_seed: SHA-256 entropy seed from calculate_entropy_seed().
+            residuals: Optional list of inherited trait strings from load_residuals().
+                       When provided, appended to the soft-traits section.
+        """
+        residual_block = ""
+        if residuals:
+            residual_block = "\n[INHERITED_RESIDUALS]\n" + "\n".join(
+                f"- {t}" for t in residuals
+            )
         return f"""
 [SYSTEM_PROMPT]
 Role: {role_class}
@@ -331,11 +350,38 @@ Entropy Seed: {entropy_seed}
 {hard_logic}
 
 [SOFT_TRAITS_30_PERCENT]
-{soft_traits}
+{soft_traits}{residual_block}
 
 [CONFLICT_RESOLUTION]
 If Hard Logic and Soft Traits conflict, Hard Logic ALWAYS overrides.
 """
+
+    @staticmethod
+    def load_residuals(db_path: str, role_class: str, limit: int = 3) -> list[str]:
+        """Load most recent residual traits for a role class from role_residuals table.
+
+        Args:
+            db_path: Path to the SQLite database containing role_residuals.
+            role_class: The agent role class to look up.
+            limit: Maximum number of past rows to consider (default 3).
+
+        Returns:
+            List of trait strings from the most recent matching row, or [] if none.
+        """
+        conn = sqlite3.connect(db_path)
+        rows = conn.execute(
+            """
+            SELECT traits FROM role_residuals
+            WHERE role_class = ?
+            ORDER BY created_at DESC
+            LIMIT ?
+            """,
+            (role_class, limit),
+        ).fetchall()
+        conn.close()
+        if not rows:
+            return []
+        return json.loads(rows[0][0])
 
     # ── RFC-018-C: IEU → GENE publishing ─────────────────────────────────────
 

@@ -1,5 +1,7 @@
 import json
 import re
+import sqlite3
+from datetime import datetime
 
 
 class ResidualExtractor:
@@ -52,3 +54,37 @@ class ResidualExtractor:
             pass
 
         return ["Default Trait 1", "Default Trait 2", "Default Trait 3"]
+
+    def store_residuals(
+        self,
+        db_path: str,
+        role_class: str,
+        traits: list[str],
+        agent_id: str = "unknown",
+        session_id: str = None,
+    ) -> None:
+        """Store extracted traits in role_residuals table for intergenerational continuity."""
+        conn = sqlite3.connect(db_path)
+        conn.execute(
+            """
+            INSERT INTO role_residuals (role_class, agent_id, traits, created_at, session_id)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (role_class, agent_id, json.dumps(traits), datetime.now().isoformat(), session_id),
+        )
+        conn.commit()
+        conn.close()
+
+    def on_agent_death(
+        self,
+        transcript: str,
+        role_class: str,
+        db_path: str,
+        agent_id: str = "unknown",
+        session_id: str = None,
+    ) -> list[str]:
+        """Full death hook: sanitize → extract → store. Returns extracted traits."""
+        sanitized = self.sanitize_transcript(transcript)
+        traits = self.extract_traits(sanitized)
+        self.store_residuals(db_path, role_class, traits, agent_id, session_id)
+        return traits
