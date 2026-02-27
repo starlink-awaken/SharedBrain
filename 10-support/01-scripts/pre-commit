@@ -37,13 +37,46 @@ fi
 [ -n "$OVERSIZED" ] && echo "$OVERSIZED"
 echo "  ✓ file sizes OK"
 
-# ── Gate 2: Governance check (structural integrity) ────────────────────────
+# ── Gate 2: RFC Schema validation (RIF — prevents malformed RFC drafts) ────
+echo "📋 [pre-commit] Checking RFC frontmatter schema..."
+STAGED_MD=$(git diff --cached --name-only --diff-filter=ACM | grep '\.md$' || true)
+if [ -n "$STAGED_MD" ]; then
+  RFC_ERRORS=""
+  while IFS= read -r f; do
+    # Check if file looks like an RFC (contains Type: RFC in frontmatter)
+    if [ -f "$f" ] && head -20 "$f" | grep -q "^Type: RFC"; then
+      MISSING=""
+      for field in "^ID:" "^Status:" "^Owner:" "^Layer:"; do
+        if ! grep -q "$field" "$f"; then
+          MISSING="$MISSING ${field%:}"
+        fi
+      done
+      # Validate Status is a known value
+      STATUS_VAL=$(grep "^Status:" "$f" | head -1 | sed 's/Status: *//')
+      case "$STATUS_VAL" in
+        DRAFT|REVIEW|ACTIVE|EXECUTING|DONE|SEALED|CANCELLED|WIP|APPROVED) ;;
+        *) MISSING="$MISSING Status-invalid($STATUS_VAL)" ;;
+      esac
+      if [ -n "$MISSING" ]; then
+        RFC_ERRORS="${RFC_ERRORS}\n  ❌ $f — missing/invalid:$MISSING"
+      fi
+    fi
+  done <<< "$STAGED_MD"
+  if [ -n "$RFC_ERRORS" ]; then
+    echo -e "$RFC_ERRORS"
+    echo "❌ RFC schema validation failed. Add required frontmatter fields."
+    exit 1
+  fi
+fi
+echo "  ✓ RFC schema passed"
+
+# ── Gate 3: Governance check (structural integrity) ────────────────────────
 echo "🏛️  [pre-commit] Running governance check..."
 python3 10-support/01-scripts/governance_check.py \
   || { echo "❌ Governance check failed. Run: python3 10-support/01-scripts/governance_check.py --fix"; exit 1; }
 echo "  ✓ governance passed"
 
-# ── Gate 3: Resonance analysis (side effects: updates INDEX.md files) ───────
+# ── Gate 4: Resonance analysis (side effects: updates INDEX.md files) ───────
 # NOTE: resonance_engine.py may update INDEX.md files. Stage any changes it makes.
 echo "🌀 [pre-commit] Running resonance analysis..."
 python3 10-support/01-scripts/resonance_engine.py

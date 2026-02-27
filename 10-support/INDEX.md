@@ -68,5 +68,6 @@ Support Layer - Scripts, Tools and Templates
 - [dashboard.ts](./dashboard.ts)
 - [governance_compliance.py](./governance_compliance.py)
 - [tasks.py](./tasks.py)
+- [dreaming-mode.py](./dreaming-mode.py)
 
 - [pre-commit](./pre-commit)

@@ -113,5 +113,10 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [governance_graph.py](./governance_graph.py)
 - [governance_services_mixin.py](./governance_services_mixin.py)
 - [evo_loop.py](./evo_loop.py)
+- [__init__.py](./__init__.py)
+- [reward_bridge.py](./reward_bridge.py)
+- [task_executor.py](./task_executor.py)
+- [distributed.py](./distributed.py)
+- [relay.py](./relay.py)
 
 - [INDEX.md](./INDEX.md)
