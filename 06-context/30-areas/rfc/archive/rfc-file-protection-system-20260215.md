@@ -3,6 +3,7 @@ Type: RFC
 Status: SUPERSEDED
 Version: '1.0'
 Owner: '@Worker-Generic'
+Pack: UNCATEGORIZED
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'

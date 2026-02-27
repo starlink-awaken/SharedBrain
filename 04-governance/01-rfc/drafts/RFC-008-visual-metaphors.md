@@ -2,6 +2,7 @@
 Type: RFC Draft
 Status: WIP
 Strategy: Cognition
+Pack: CORE-PRIMITIVES
 Version: 1.0.0
 Owner: '@Prime'
 Created: 2026-02-23

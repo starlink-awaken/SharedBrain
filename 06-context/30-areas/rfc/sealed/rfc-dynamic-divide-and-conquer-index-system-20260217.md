@@ -2,6 +2,7 @@
 Type: RFC
 Status: ACTIVE
 Strategy: Cognition
+Pack: UNCATEGORIZED
 Version: 2.1
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/02-protocols/rfc-protocol.md

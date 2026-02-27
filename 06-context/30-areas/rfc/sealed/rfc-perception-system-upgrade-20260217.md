@@ -2,6 +2,7 @@
 Type: RFC
 Status: ACTIVE
 Strategy: Cognition
+Pack: ARGUS-v1
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/02-protocols/rfc-protocol.md

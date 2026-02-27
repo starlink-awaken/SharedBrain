@@ -2,6 +2,7 @@
 Type: Knowledge
 Status: ACTIVE
 Strategy: Evolution
+Pack: EPOCH-BETA
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

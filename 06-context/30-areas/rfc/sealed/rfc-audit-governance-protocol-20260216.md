@@ -2,6 +2,7 @@
 Type: RFC
 Status: DRAFT
 Strategy: Sovereignty
+Pack: UNCATEGORIZED
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: 06-context/INDEX.md

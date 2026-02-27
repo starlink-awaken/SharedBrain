@@ -2,6 +2,7 @@
 Type: "Protocol (\u534F\u8BAE\u53D8\u66F4)"
 Status: ACTIVE
 Strategy: Interaction
+Pack: UNCATEGORIZED
 Depends-On:
   - RFC-THEORY
 Version: '1.0'

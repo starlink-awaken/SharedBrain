@@ -2,6 +2,7 @@
 Type: RFC
 Status: DRAFT
 Strategy: Interaction
+Pack: UNCATEGORIZED
 Version: '1.0'
 Owner: '@Bridge-'
 Authority: 04-governance/02-protocols/RFC.md

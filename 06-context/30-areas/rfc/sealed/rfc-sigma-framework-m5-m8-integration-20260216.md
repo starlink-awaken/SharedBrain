@@ -2,6 +2,7 @@
 Type: Knowledge
 Status: ACTIVE
 Strategy: Cross-cutting
+Pack: SIGMA-v04
 Version: '0.6'
 Owner: '@Worker-Claude'
 Authority: .layermap.yaml + system-layering.md

@@ -3,6 +3,7 @@ Type: RFC
 ID: RFC-021
 Status: DRAFT
 Strategy: Evolution
+Pack: SKILLFORGE-v1
 Depends-On:
   - RFC-019
 Version: 1.0.0

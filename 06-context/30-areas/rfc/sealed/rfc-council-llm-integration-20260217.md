@@ -2,6 +2,7 @@
 Type: RFC
 Status: WIP
 Strategy: Sovereignty
+Pack: UNCATEGORIZED
 Version: 1.0
 Owner: '@Worker-Claude'
 Authority: 04-governance/02-protocols/rfc-protocol.md

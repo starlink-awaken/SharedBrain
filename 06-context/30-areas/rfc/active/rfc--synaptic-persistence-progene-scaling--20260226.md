@@ -1,6 +1,7 @@
 ---
 Status: ACTIVE
 Strategy: Cognition
+Pack: UNCATEGORIZED
 Version: 1.0
 Owner: '@Worker-Carrier'
 Authority: .conductor/tracks/strategic_alignment_20260226/spec.md
