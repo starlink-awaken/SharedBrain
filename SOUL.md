@@ -61,6 +61,12 @@ SOUL : Constitution
 - **目标**: 快速了解系统当前状态，包括系统核心、身份、主权经济、健康审计、免疫系统、治理合规、支柱统计等。
 - **说明**: Dashboard 整合了 status、v5_status、health、audit、check、immune 等多个命令的输出，提供一站式系统监控。
 
+### 5b. 提案工作状态 (PDD Status — RFC-020)
+- **动作**: 执行 `./brain pdd-status` 获取所有 RFC/Task/Retro 的当前工作状态。
+- **目标**: 在开始任何工作前，明确当前有哪些 DRAFT/ACTIVE RFC，对应哪些未完成任务。
+- **创建提案**: `./brain propose "标题"` — 自动分配 ID + 创建模板 + 注册 HIVE_CORE.db
+- **关闭提案**: `./brain close RFC-XXX` — 验证任务完成 + 创建复盘模板
+
 ### 6. 握手声明 (Handshake Declaration)
 向 @Prime 发送确认信号：“`HANDSHAKE_COMPLETE: @Worker-ID identified at Circle-X. Context pruned. Dashboard viewed. Sovereign Bridge active.`”
 
