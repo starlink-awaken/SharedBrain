@@ -24,6 +24,7 @@ import argparse
 import json as _json
 import os
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -906,6 +907,22 @@ Examples:
             layer_filter=args.layer, verbose=args.verbose, fix=args.fix, check_type=args.type
         )
         print_summary(result, verbose=args.verbose)
+
+        # RFC governance check (integrated from rfc_audit.py)
+        try:
+            rfc_audit_path = Path(__file__).parent / "rfc_audit.py"
+            if rfc_audit_path.exists():
+                rfc_result = subprocess.run(
+                    [sys.executable, str(rfc_audit_path)],
+                    capture_output=True, text=True, cwd=str(ROOT_DIR)
+                )
+                if rfc_result.returncode != 0:
+                    print("⚠️  RFC Audit found issues:")
+                    print(rfc_result.stdout[:2000])
+                else:
+                    print("✅ RFC Audit: clean")
+        except Exception as e:
+            print(f"⚠️  RFC Audit skipped: {e}")
 
         # Return appropriate exit code
         # Governance check always returns 0 as it completes its task
