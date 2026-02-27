@@ -39,11 +39,17 @@ class EventLogManager:
 
         self._init_db()
 
+        # RFC-015 3-B: DLQ path for atomic 3PC commits
+        self._dlq_path = os.path.join(audit_dir, ".dlq_pending.json")
+
         # Async Batch Processing
         self.pending_queue = queue.Queue()
         self.stop_event = threading.Event()
         self.worker_thread = threading.Thread(target=self._run_batch_worker, daemon=True)
         self.worker_thread.start()
+
+        # RFC-015 3-B: Recover any DLQ items from a previous crash
+        self._recover_dlq()
 
     def _init_db(self):
         """Initializes the database schema."""
@@ -414,6 +420,66 @@ class EventLogManager:
         except Exception as e:
             print(f"Batch status update error: {e}")
 
+    # RFC-015 3-B: DLQ helpers for atomic 3PC commits
+    def _dlq_save(self, batch: list[dict[str, Any]]) -> None:
+        """Persist batch to DLQ before attempting any sync (crash-safe)."""
+        try:
+            existing = []
+            if os.path.exists(self._dlq_path):
+                with open(self._dlq_path) as f:
+                    existing = json.load(f)
+            existing.extend(batch)
+            with open(self._dlq_path, "w") as f:
+                json.dump(existing, f)
+        except Exception as e:
+            logging.warning(f"[EventLog] DLQ save failed: {e}")
+
+    def _dlq_remove(self, batch: list[dict[str, Any]]) -> None:
+        """Remove successfully-synced items from the DLQ."""
+        try:
+            if not os.path.exists(self._dlq_path):
+                return
+            ids = {e["id"] for e in batch}
+            with open(self._dlq_path) as f:
+                remaining = [e for e in json.load(f) if e["id"] not in ids]
+            with open(self._dlq_path, "w") as f:
+                json.dump(remaining, f)
+        except Exception as e:
+            logging.warning(f"[EventLog] DLQ remove failed: {e}")
+
+    def _recover_dlq(self) -> None:
+        """On startup, re-queue any events left in the DLQ from a previous crash."""
+        try:
+            if not os.path.exists(self._dlq_path):
+                return
+            with open(self._dlq_path) as f:
+                pending = json.load(f)
+            if pending:
+                logging.warning(f"[EventLog] Recovering {len(pending)} events from DLQ")
+                for event in pending:
+                    self.pending_queue.put(event)
+        except Exception as e:
+            logging.warning(f"[EventLog] DLQ recovery failed: {e}")
+
+    def _sync_batch_atomic(self, batch: list[dict[str, Any]]) -> None:
+        """Atomic 3PC commit: save to DLQ → git → vector → DB → clear DLQ.
+        If git or vector fails, retry up to 3 times with backoff before leaving in DLQ.
+        """
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                git_hash = self._sync_batch_to_git(batch)
+                vector_hashes = self._sync_batch_to_vector(batch)
+                self._update_batch_status(batch, git_hash, vector_hashes)
+                self._dlq_remove(batch)
+                return
+            except Exception as e:
+                wait = 2 ** attempt
+                logging.warning(f"[EventLog] 3PC sync attempt {attempt+1} failed: {e}; retry in {wait}s")
+                time.sleep(wait)
+        # All retries exhausted — leave in DLQ for next startup recovery
+        logging.error(f"[EventLog] Batch of {len(batch)} events exhausted retries; left in DLQ")
+
     def _run_batch_worker(self):
         """Background worker to process batches of events for Git/Vector sync."""
         while not self.stop_event.is_set():
@@ -433,12 +499,9 @@ class EventLogManager:
                         continue
 
                 if batch:
-                    # Sync to backends
-                    git_hash = self._sync_batch_to_git(batch)
-                    vector_hashes = self._sync_batch_to_vector(batch)
-
-                    # Update DB
-                    self._update_batch_status(batch, git_hash, vector_hashes)
+                    # RFC-015 3-B: Atomic 3PC — save to DLQ first, then sync
+                    self._dlq_save(batch)
+                    self._sync_batch_atomic(batch)
 
                     for _ in range(len(batch)):
                         self.pending_queue.task_done()

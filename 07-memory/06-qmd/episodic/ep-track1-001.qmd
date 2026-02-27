@@ -1,7 +1,7 @@
 ---
 id: ep-track1-001
 type: episodic
-created: 2026-02-27T13:14:19.733399Z
+created: 2026-02-27T13:54:08.184534Z
 tags: ['track1', 'memory', 'design']
 utility_score: 0.9
 ---
