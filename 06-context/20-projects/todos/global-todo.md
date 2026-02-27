@@ -1,7 +1,7 @@
 ---
 Type: Task
 Status: ACTIVE
-Version: 1.9
+Version: 2.0
 Owner: '@Prime'
 Created: 2026-02-19
 Updated: 2026-02-27
@@ -53,7 +53,7 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 ### Phase 4: Neural Pulsar Daemon (RFC-016) ✅ COMPLETED 2026-02-27
 - [x] **4-A**: `neural-pulsar-daemon.py` — 5-phase SOFT_MODE loop, Governor wired
 - [x] **4-B**: Synapse-Matrix wired — `SpreadingActivationEngine` auto-instantiated in `GeneMaster`
-- [ ] **4-C**: Evo-Loop auto-patch (PatternAnalyzer → RFC → GENE → Governor)
+- [x] **4-C**: Evo-Loop auto-patch — `governance/evo_loop.py` OBSERVE→CLUSTER→PROPOSE→VALIDATE→APPLY→LOG; wired into Pulsar P5 EVOLVE
 
 ### Phase 5: Context Bus & Phase 3 Integration (RFC-017) ✅ COMPLETED 2026-02-27
 - [x] **5-A**: `phase3/bus/bridge.py` — `EventBusBridge` drop-in, dual-path router (22 tests)
@@ -63,7 +63,7 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 ### Phase 6: Economy-RL Fusion (RFC-018) ✅ COMPLETED 2026-02-27
 - [x] **6-A**: `economy/reward_bridge.py` — NectarLedger → SkillDistiller reward wiring via EventBusBridge
 - [x] **6-B**: Active-Zero ε-greedy + UCB1 selection in `skillforge/distiller.py`
-- [ ] **6-C**: Bio-SkillForge pipeline (IEU Triplets → GENE publishing)
+- [x] **6-C**: `skillforge/bio_pipeline.py` — IEU Triplets → `GeneMaster.add_gene()` → `07-memory/05-knowledge/gene_library.json`
 
 
 - [x] **Task 1: Sovereign Guardrail Closure (v5.2 blocker)**: Ship Ethics-Override (interactive CLI), Physic-Guard (ILS path leak prevention), and AST/Compile preflight gate in `brain.ts`. ✅

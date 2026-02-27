@@ -190,5 +190,101 @@
         ]
       }
     }
+  },
+  {
+    "cycle_id": "20260227T063029-c7",
+    "cycle_count": 7,
+    "mode": "SOFT_MODE",
+    "timestamp": "2026-02-27T06:30:29.808202+00:00",
+    "phases": {
+      "sense": {
+        "status": "ok",
+        "data": {
+          "bulletin_len": 2000,
+          "matrix_age_s": 477,
+          "health_status": "healthy",
+          "health_load": 0.34
+        }
+      },
+      "align": {
+        "status": "ok",
+        "degraded": false,
+        "health_load": 0.34,
+        "act_permitted": true
+      },
+      "act": {
+        "status": "skipped",
+        "reason": "SOFT_MODE"
+      },
+      "eval": {
+        "status": "ok",
+        "all_ok": true,
+        "checks": [
+          {
+            "check": "matrix_freshness",
+            "ok": true,
+            "age_s": 477
+          },
+          {
+            "check": "log_writable",
+            "ok": true
+          }
+        ]
+      },
+      "evolve": {
+        "status": "ok",
+        "evolved": [
+          "pattern_recorded"
+        ]
+      }
+    }
+  },
+  {
+    "cycle_id": "20260227T063529-c8",
+    "cycle_count": 8,
+    "mode": "SOFT_MODE",
+    "timestamp": "2026-02-27T06:35:29.813466+00:00",
+    "phases": {
+      "sense": {
+        "status": "ok",
+        "data": {
+          "bulletin_len": 2000,
+          "matrix_age_s": 68,
+          "health_status": "healthy",
+          "health_load": 0.34
+        }
+      },
+      "align": {
+        "status": "ok",
+        "degraded": false,
+        "health_load": 0.34,
+        "act_permitted": true
+      },
+      "act": {
+        "status": "skipped",
+        "reason": "SOFT_MODE"
+      },
+      "eval": {
+        "status": "ok",
+        "all_ok": true,
+        "checks": [
+          {
+            "check": "matrix_freshness",
+            "ok": true,
+            "age_s": 68
+          },
+          {
+            "check": "log_writable",
+            "ok": true
+          }
+        ]
+      },
+      "evolve": {
+        "status": "ok",
+        "evolved": [
+          "pattern_recorded"
+        ]
+      }
+    }
   }
 ]

@@ -1,0 +1,15 @@
+[
+  {
+    "skill_id": "skill_alpha",
+    "context_summary": "skill=skill_alpha runs=7 success=6 reliability=0.86",
+    "reward_signal": 0.75,
+    "quality_score": 0.6429,
+    "extracted_at": "2026-02-27T06:31:54.158154+00:00",
+    "stats_snapshot": {
+      "total": 7,
+      "success": 6,
+      "fail": 1,
+      "avg_gain": 0.75
+    }
+  }
+]
