@@ -30,6 +30,17 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+# ── RFC-ID validation ─────────────────────────────────────────────────────────
+_RFC_ID_RE = re.compile(r"^RFC-[A-Z0-9]{1,20}(-[A-Z0-9]+)*$", re.IGNORECASE)
+
+
+def _validate_rfc_id(rfc_id: str) -> str:
+    """Raise ValueError if rfc_id is not a safe RFC identifier."""
+    if not _RFC_ID_RE.match(rfc_id):
+        raise ValueError(f"Invalid RFC-ID '{rfc_id}' — must match RFC-[A-Z0-9-]+")
+    return rfc_id
+
+
 # ── Bootstrap sys.path so sibling scripts are importable ──────────────────────
 _SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "01-scripts"
 if str(_SCRIPTS_DIR) not in sys.path:
@@ -238,6 +249,7 @@ def _aggregate_ecu(rfc_id: str) -> float:
 
 def _write_retro_stub(rfc_id: str) -> None:
     """Write a retrospective skeleton to 07-memory/06-learnings/."""
+    _validate_rfc_id(rfc_id)
     retro_dir = _ROOT / "07-memory/06-learnings"
     retro_dir.mkdir(parents=True, exist_ok=True)
     today = datetime.now().strftime("%Y%m%d")
@@ -566,6 +578,7 @@ def _write_council_report(rfc_id: str, debate_id: str, rfc_title: str = "") -> N
     The file is created once; subsequent calls on the same rfc_id + date are
     no-ops so re-runs don't clobber an edited report.
     """
+    _validate_rfc_id(rfc_id)
     report_dir = _ROOT / "07-memory/06-learnings"
     report_dir.mkdir(parents=True, exist_ok=True)
     today = datetime.now().strftime("%Y%m%d")
