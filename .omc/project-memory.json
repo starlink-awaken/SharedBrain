@@ -238,8 +238,8 @@
   "hotPaths": [
     {
       "path": "~/.claude",
-      "accessCount": 1,
-      "lastAccessed": 1772157282386,
+      "accessCount": 2,
+      "lastAccessed": 1772158209998,
       "type": "directory"
     }
   ],

@@ -5,7 +5,7 @@ Owner: '@Worker-Carrier'
 Authority: .conductor/tracks/strategic_alignment_20260226/spec.md
 Created: "2026-02-26"
 Updated: "2026-02-26"
-Layer: L4
+Layer: L3
 Constraint: RECOMMENDED
 Type: RFC
 ---

@@ -6,7 +6,7 @@ Owner: '@Prime'
 Authority: 06-context/INDEX.md
 Created: '2026-02-26'
 Updated: '2026-02-26'
-Layer: L4
+Layer: L3
 Maturity: 95
 Constraint: REQUIRED
 ---

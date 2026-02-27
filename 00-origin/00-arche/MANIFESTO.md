@@ -4,7 +4,7 @@ Status: SEALED
 Version: Ω.3.0
 Owner: '@Prime'
 Created: '2026-02-26'
-Layer: L-3
+Layer: L-2
 Authority: 00-origin/INDEX.md
 ---
 

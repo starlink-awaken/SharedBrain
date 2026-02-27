@@ -7,7 +7,7 @@ Owner: '@Prime'
 Authority: 02-heaven/05-fabrication/architecture.md
 Created: '2026-02-26'
 Updated: '2026-02-26'
-Layer: L0
+Layer: L3
 Maturity: 100
 Constraint: REQUIRED
 Meta-Mechanism: "PAI-RFC-GATE"
