@@ -2,6 +2,7 @@
 Type: Decision
 Status: ACTIVE
 Strategy: Sovereignty
+Pack: UNCATEGORIZED
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: 2026-02-19

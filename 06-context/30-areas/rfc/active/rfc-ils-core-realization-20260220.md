@@ -2,6 +2,7 @@
 Type: RFC
 Status: DRAFT
 Strategy: Sovereignty
+Pack: UNCATEGORIZED
 Version: 1.0
 Owner: '@Worker-GeminiCLI'
 Authority: 04-governance/02-protocols/rfc-protocol.md

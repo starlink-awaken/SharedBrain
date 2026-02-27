@@ -2,6 +2,7 @@
 Type: Protocol
 Status: ACTIVE
 Strategy: Cognition
+Pack: UNCATEGORIZED
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: .sisyphus/INDEX.md

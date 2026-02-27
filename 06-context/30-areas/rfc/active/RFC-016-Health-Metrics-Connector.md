@@ -2,6 +2,7 @@
 Type: Proposal
 Status: ACTIVE
 Strategy: Cognition
+Pack: SIGMA-v04
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: '2026-02-20'

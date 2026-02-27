@@ -2,6 +2,7 @@
 Type: RFC
 Status: DRAFT
 Strategy: Sovereignty
+Pack: CORE-PRIMITIVES
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: 2026-02-19

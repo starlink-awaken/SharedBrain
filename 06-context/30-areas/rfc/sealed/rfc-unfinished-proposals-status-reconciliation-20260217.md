@@ -2,6 +2,7 @@
 Type: RFC
 Status: ACTIVE
 Strategy: Sovereignty
+Pack: UNCATEGORIZED
 Version: 1.2
 Owner: '@Worker-Antigravity'
 Authority: 06-context/30-areas/rfc/active/rfc-protocol.md
