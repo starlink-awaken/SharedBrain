@@ -1,184 +1,220 @@
 {
   "@Worker-Carrier": [
     {
-      "timestamp": "2026-02-27 10:41:23.034519",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "immune"
-    },
-    {
-      "timestamp": "2026-02-27 10:41:23.101340",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "whoami"
-    },
-    {
-      "timestamp": "2026-02-27 10:41:23.062299",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "health"
-    },
-    {
-      "timestamp": "2026-02-27 10:41:23.199242",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "v5_status"
-    },
-    {
-      "timestamp": "2026-02-27 10:41:36.374922",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "flow"
-    },
-    {
-      "timestamp": "2026-02-27 10:44:32.150523",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "help"
-    },
-    {
-      "timestamp": "2026-02-27 10:44:34.437750",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "status"
-    },
-    {
-      "timestamp": "2026-02-27 10:45:31.746778",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "help"
-    },
-    {
-      "timestamp": "2026-02-27 10:45:48.849545",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "unknowncmd"
-    },
-    {
-      "timestamp": "2026-02-27 10:49:48.414976",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "help"
-    },
-    {
-      "timestamp": "2026-02-27 12:23:49.894220",
+      "timestamp": "2026-02-27 19:29:46.104154",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "check"
     },
     {
-      "timestamp": "2026-02-27 12:23:49.915969",
+      "timestamp": "2026-02-27 19:34:29.443894",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "health"
+    },
+    {
+      "timestamp": "2026-02-27 19:34:29.448726",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-27 19:34:29.632674",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "immune"
     },
     {
-      "timestamp": "2026-02-27 12:23:50.174056",
+      "timestamp": "2026-02-27 19:34:29.691102",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "status"
+    },
+    {
+      "timestamp": "2026-02-27 19:34:30.412086",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-27 19:34:31.494690",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-27 19:39:59.002814",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "audit"
     },
     {
-      "timestamp": "2026-02-27 12:25:30.454219",
+      "timestamp": "2026-02-27 19:39:59.011249",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "immune"
     },
     {
-      "timestamp": "2026-02-27 12:33:02.535442",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "immune"
-    },
-    {
-      "timestamp": "2026-02-27 12:42:33.459527",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "status"
-    },
-    {
-      "timestamp": "2026-02-27 13:59:43.155059",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "v5_status"
-    },
-    {
-      "timestamp": "2026-02-27 14:00:28.244838",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "whoami"
-    },
-    {
-      "timestamp": "2026-02-27 14:00:39.350962",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "v5_status"
-    },
-    {
-      "timestamp": "2026-02-27 14:00:46.901481",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "v5_status"
-    },
-    {
-      "timestamp": "2026-02-27 14:00:53.801846",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "v5_status"
-    },
-    {
-      "timestamp": "2026-02-27 14:01:03.078742",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "status"
-    },
-    {
-      "timestamp": "2026-02-27 14:01:03.100227",
-      "agent_id": "@Worker-Carrier",
-      "action": "EXEC",
-      "target": "v5_status"
-    },
-    {
-      "timestamp": "2026-02-27 14:01:06.983841",
+      "timestamp": "2026-02-27 19:39:59.052999",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "health"
     },
     {
-      "timestamp": "2026-02-27 14:01:06.997490",
+      "timestamp": "2026-02-27 19:40:18.741953",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "audit"
+    },
+    {
+      "timestamp": "2026-02-27 19:40:18.743465",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "immune"
     },
     {
-      "timestamp": "2026-02-27 14:01:07.084638",
+      "timestamp": "2026-02-27 19:40:42.040170",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
-      "target": "whoami"
+      "target": "status"
     },
     {
-      "timestamp": "2026-02-27 14:01:07.111703",
+      "timestamp": "2026-02-27 19:41:59.072263",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-27 19:56:41.092752",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-27 19:56:41.145249",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "health"
+    },
+    {
+      "timestamp": "2026-02-27 19:56:41.691064",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "check"
     },
     {
-      "timestamp": "2026-02-27 15:24:52.273621",
+      "timestamp": "2026-02-27 19:56:41.749840",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "whoami"
     },
     {
-      "timestamp": "2026-02-27 15:25:16.408580",
+      "timestamp": "2026-02-27 19:56:41.949828",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "status"
+    },
+    {
+      "timestamp": "2026-02-27 19:56:42.437223",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "v5_status"
     },
     {
-      "timestamp": "2026-02-27 15:25:28.371182",
+      "timestamp": "2026-02-27 19:58:36.996845",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-27 19:58:53.440126",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-27 19:58:53.529507",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "health"
+    },
+    {
+      "timestamp": "2026-02-27 19:58:53.702747",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-27 19:58:53.772367",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-27 19:58:53.821005",
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-27 19:58:54.119539",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "status"
+    },
+    {
+      "timestamp": "2026-02-27 19:59:08.485317",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "health"
+    },
+    {
+      "timestamp": "2026-02-27 19:59:08.696686",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-27 19:59:08.743530",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-27 19:59:08.832564",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-27 19:59:09.138300",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-27 19:59:09.233570",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "status"
+    },
+    {
+      "timestamp": "2026-02-27 20:06:16.744272",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-27 21:38:50.334610",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "help"
+    },
+    {
+      "timestamp": "2026-02-27 21:38:56.199219",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "help"
     }
   ]
 }

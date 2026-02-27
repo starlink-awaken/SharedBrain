@@ -27,3 +27,5 @@ Actors Layer - Roles, Agents and Workers
 - [**05-council/**](./05-council/)
 - [**06-hci/**](./06-hci/)
 
+## Directory
+- [global-todo.md](./global-todo.md)

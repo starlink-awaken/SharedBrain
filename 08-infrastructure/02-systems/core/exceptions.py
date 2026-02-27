@@ -3,7 +3,7 @@
 
 定义了系统各组件使用的异常层次结构，提供精确的错误处理和诊断。
 """
-
+from __future__ import annotations
 
 
 class SharedBrainError(Exception):
@@ -57,7 +57,7 @@ class ConfigurationError(SharedBrainError):
         key: 出问题的配置键（可为 None）
     """
 
-    def __init__(self, config_file: str, key: "str | None" = None) -> None:
+    def __init__(self, config_file: str, key: str | None = None) -> None:
         self.config_file = config_file
         self.key = key
         if key is not None:
@@ -137,8 +137,8 @@ class PulseError(SharedBrainError):
     def __init__(
         self,
         phase: str,
-        cycle_id: "str | None" = None,
-        original_error: "Exception | None" = None,
+        cycle_id: str | None = None,
+        original_error: Exception | None = None,
     ) -> None:
         self.phase = phase
         self.cycle_id = cycle_id
