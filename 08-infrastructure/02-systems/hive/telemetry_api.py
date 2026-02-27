@@ -2,6 +2,10 @@
 📡 Telemetry Stream API (Ring 2)
 Provides real-time system state via WebSockets for the Visual Gravity UI.
 遵循 RFC-016。
+
+Migration note (RFC-017-A): EventBus replaced by EventBusBridge — the
+phase3 Context Bus compatibility shim.  All subscribe/publish call-sites
+below are unchanged; only the import was updated.
 """
 
 import asyncio
@@ -14,8 +18,10 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/core"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/hive"))
+sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems"))
 
-from event_bus import EventBus  # noqa: E402
+# RFC-017-A: migrated from hive.event_bus.EventBus → phase3.bus.bridge
+from phase3.bus.bridge import EventBusBridge as EventBus  # noqa: E402
 from telemetry import TelemetryAggregator  # noqa: E402
 
 app = FastAPI(title="SharedBrain Telemetry Stream")

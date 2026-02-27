@@ -1319,197 +1319,27 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         cmd = sys.argv[1]
 
-        # Command Mapping (English & Chinese)
-        if cmd in ["ask", "提问", "ask_brain"]:
-            print(bridge.ask(" ".join(sys.argv[2:])))
-        elif cmd in ["status", "状态", "check_status"]:
-            print(bridge.status())
-        elif cmd in ["whoami", "身份"]:
-            print(bridge.whoami())
-        elif cmd in ["context", "语境", "sketch"]:
-            target = sys.argv[2] if len(sys.argv) > 2 else "."
-            print(bridge.context(target))
-        elif cmd in ["sync-mind", "思维同步", "handoff"]:
-            tid = sys.argv[2] if len(sys.argv) > 2 else "current"
-            payload = sys.argv[3] if len(sys.argv) > 3 else None
-            print(bridge.sync_mind(tid, payload))
-        elif cmd in ["recall", "召回", "memory"]:
-            print(bridge.recall(" ".join(sys.argv[2:])))
-        elif cmd in ["learn", "学习"]:
-            if len(sys.argv) > 3:
-                print(bridge.learn(sys.argv[2], " ".join(sys.argv[3:])))
-            else:
-                print("Usage: learn <topic> <content>")
-        elif cmd in ["recap", "复盘", "awareness"]:
-            limit = int(sys.argv[2]) if len(sys.argv) > 2 else 10
-            print(bridge.recap(limit))
-        elif cmd in ["think", "思考"]:
-            print(bridge.think(" ".join(sys.argv[2:])))
-        elif cmd in ["sudo", "提权"]:
-            layer = sys.argv[2] if len(sys.argv) > 2 else "L2"
-            duration = int(sys.argv[3]) if len(sys.argv) > 3 else 300
-            print(bridge.sudo(layer, duration))
-        elif cmd in ["heal", "自愈", "rollback"]:
-            if len(sys.argv) > 2:
-                print(bridge.heal(sys.argv[2]))
-            else:
-                print("Usage: heal <event_id>")
-        elif cmd in ["sync", "同步"]:
-            print(bridge.sync())
-        elif cmd in ["find", "检索", "search"]:
-            print(bridge.find(" ".join(sys.argv[2:])))
-        elif cmd in ["check", "自检"]:
-            print(bridge.check())
-        elif cmd in ["gcpp", "共振", "propagate"]:
-            # RFC-033: GCPP Resonance Engine
-            try:
-                sys.path.append(str(ROOT_DIR / "10-support/01-scripts"))
-                from resonance_engine import ResonanceEngine
-                engine = ResonanceEngine()
-                engine.run()
-                print(f"{C_GREEN}✓ GCPP Resonance Wave Complete{C_RESET}")
-            except Exception as e:
-                print(f"{C_RED}✗ GCPP Failure: {e}{C_RESET}")
-        elif cmd in ["synapse", "突触"]:
-            # V5.2: Synaptic Persistence
-            try:
-                sys.path.append(str(ROOT_DIR / "10-support/01-scripts"))
-                from synapse_extractor import extract_synapses
-                res = extract_synapses(str(ROOT_DIR / "07-memory/02-state/event_log.json"))
-                print(json.dumps(res, indent=2))
-            except Exception as e:
-                print(f"{C_RED}✗ Synapse Extraction Failure: {e}{C_RESET}")
-            print(bridge.check())
-        elif cmd in ["audit", "审计"]:
-            print(bridge.audit())
-        elif cmd in ["immune", "免疫", "扫描"]:
-            print(bridge.immune())
-        elif cmd in ["health", "健康"]:
-            print(bridge.health())
-        elif cmd in ["visualize", "show", "展示", "可视化", "graph"]:
-            print(bridge.visualize())
-        elif cmd in ["capability", "能力", "features"]:
-            show_all = "--all" in sys.argv or "-a" in sys.argv
-            print(bridge.capability(show_all=show_all))
-        elif cmd in ["dream", "梦境"]:
-            print(bridge.dream())
-        elif cmd in ["bus", "总线", "inject"]:
-            m_type = sys.argv[2] if len(sys.argv) > 2 else "NEURAL_PULSE"
-            payload = sys.argv[3] if len(sys.argv) > 3 else "{}"
-            print(bridge.bus(m_type, payload))
-        elif cmd in ["evolve", "进化", "promote"]:
-            if len(sys.argv) > 2:
-                print(bridge.evolve(sys.argv[2]))
-            else:
-                print(bridge.evolve())
-        elif cmd in ["code", "代码"]:
-            if len(sys.argv) > 2:
-                print(bridge.code(" ".join(sys.argv[2:])))
-            else:
-                print("Usage: code <script_content>")
-        elif cmd in ["flow", "流程"]:
-            if len(sys.argv) > 2:
-                print(bridge.flow(sys.argv[2]))
-            else:
-                print("Usage: flow <sop_name>")
-        elif cmd in ["symbol", "符号", "symbols"]:
-            # Symbol-level search: ./brain symbol <query> [--lang python|ts|go|rust]
-            query = " ".join(sys.argv[2:]) if len(sys.argv) > 2 else ""
-            print(bridge.symbol(query))
-        elif cmd in ["qmd"]:
-            # qmd storage: ./brain qmd <add|get|search> [args]
-            subcmd = sys.argv[2] if len(sys.argv) > 2 else "help"
-            args = sys.argv[3:] if len(sys.argv) > 3 else []
-            print(bridge.qmd(subcmd, args))
-        elif cmd in ["memrl"]:
-            # MEMRL Engine: ./brain memrl <intent|experience|gene|stats>
-            subcmd = sys.argv[2] if len(sys.argv) > 2 else "help"
-            args = sys.argv[3:] if len(sys.argv) > 3 else []
-            print(bridge.memrl(subcmd, args))
-        elif cmd in ["offline"]:
-            # Offline Mode: ./brain offline <status|sync|cache>
-            subcmd = sys.argv[2] if len(sys.argv) > 2 else "help"
-            args = sys.argv[3:] if len(sys.argv) > 3 else []
-            print(bridge.offline(subcmd, args))
-        elif cmd in ["hygiene", "减负", "卫生"]:
-            print(bridge.hygiene())
-        elif cmd in ["metabolize", "代谢"]:
-            print(bridge.metabolize())
-        elif cmd in ["complete", "完成"]:
-            tid = sys.argv[2] if len(sys.argv) > 2 else "latest"
-            fb = sys.argv[3] if len(sys.argv) > 3 else "accept"
-            print(bridge.complete_task(tid, fb))
-        elif cmd == "v5_status":
-            print(bridge.v5_status())
-        elif cmd in ["help", "帮助", "-h", "--help"]:
-            print("""
-\033[1m🧠 SharedBrain CLI — 命令速查表\033[0m
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        # RFC-015-D: dict-based command registry (replaces 35-branch elif chain)
+        _bridge_dir = Path(__file__).parent
+        if str(_bridge_dir) not in sys.path:
+            sys.path.insert(0, str(_bridge_dir))
 
-\033[1m【身份 & 状态】\033[0m
-  status        系统总览 (层级、成熟度、合规性)
-  v5_status     V5 主权沙箱状态 (EU余额、Resonance)
-  whoami        当前身份 & Trust Circle
-  capability    已实现能力清单 (加 --all 显示全部)
+        from commands import get_dispatcher  # noqa: E402
 
-\033[1m【健康 & 安全】\033[0m
-  health        治理健康报告 (命名/结构违规)
-  immune        全库安全扫描 (凭据泄露/恶意代码)
-  hygiene       认知噪声检查 (冗余/孤立片段)
-  heal <id>     修复隔离事件 (需要 event_id)
-  sudo <cmd>    特权提升执行 (300s 肾上腺素)
+        _dispatcher = get_dispatcher()
+        _args = sys.argv[2:]
+        _ctx = {
+            'bridge': bridge,
+            'argv': sys.argv,
+            'root': ROOT_DIR,
+            'C_GREEN': C_GREEN,
+            'C_RED': C_RED,
+            'C_RESET': C_RESET,
+        }
 
-\033[1m【治理 & 审计】\033[0m
-  check         治理合规检查 (frontmatter/命名/结构)
-  audit         一致性审计 (跨层级引用)
-  synapse       突触持久化 + 治理检查
-  sync          治理同步 (更新追踪文件)
-
-\033[1m【知识 & 检索】\033[0m
-  find <q>      内部知识搜索
-  recall <q>    向量记忆召回
-  recap         最近事件回放
-  symbol <q>    代码符号检索 (函数/类)
-  context <p>   文件/目录速览 (token 高效)
-
-\033[1m【记忆 & 学习】\033[0m
-  learn <id> <content>   持久化学习片段
-  think <text>           缓冲思考 (Pulsar 下次持久化)
-  dream                  被动记忆整合 (离线模式)
-  sync-mind <tid>        思维状态快照
-
-  qmd index              QMD 存储统计
-  qmd get <id> [seg]     获取节点 (可选指定段落)
-  qmd search <tag>       按标签搜索
-
-  memrl intent <d> <g>   捕获意图
-  memrl exp <id> <a> <r> <f>  记录经验
-  memrl gene <id>        从高质量经验蒸馏基因
-  memrl utility <id>     查询意图效用分数
-
-  offline sync           同步离线待处理操作
-  offline cache get <k>  读取缓存
-  offline cache set <k> <v>  写入缓存
-
-\033[1m【执行 & 流程】\033[0m
-  ask <q>       注入查询 (异步，结果在 09-output)
-  code <plan>   受控代码执行 (ILS 沙箱)
-  flow <sop>    执行 SOP 流程 (如: flow neuroflow)
-  complete [id] 完成任务并结算效用分数
-
-\033[1m【演化 & 可视化】\033[0m
-  evolve        触发成熟度演化周期
-  metabolize    AMP 代谢 (消化待处理思考)
-  visualize     生成系统相干图 (matrix_graph.mmd)
-  gcpp          生成/更新各层 INDEX.md
-
-\033[1m【系统总线】\033[0m
-  bus <type> <payload>   向事件总线注入消息
-  dashboard              启动全景可视化面板 (TUI)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-提示: 多数命令支持中文别名，如 ask=提问, find=检索, status=状态
-""")
+        _handler = _dispatcher.get(cmd)
+        if _handler:
+            print(_handler(_args, _ctx))
         else:
             print(f"Unknown command: {cmd}")
             print("Run './brain help' for full command list.")
