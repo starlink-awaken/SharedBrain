@@ -3,11 +3,12 @@ Version: 1.0
 Type: RFC
 ID: RFC-027
 Title: Semantic Vector Caching & Incremental Indexing Protocol
-Status: DRAFT
+Status: IMPLEMENTED
 Author: '@Gemini-Agent'
 Owner: '@Prime'
 Created: '2026-02-25'
 Updated: '2026-02-25'
+Implementation-Note: "Fixed use_cache=False bug in synapse.py hybrid_retrieve. Embeddings table in HIVE_CORE.db. SemanticEngine handles SHA256 hash-based cache invalidation."
 Layer: L3
 Pillars: [07-memory, 08-infrastructure]
 Authority: 06-context/INDEX.md
