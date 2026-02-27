@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT_DIR))  # makes `from lib.xxx import ...` work
 sys.path.insert(0, str(ROOT_DIR / "10-support" / "01-scripts"))
 
 # Add system module paths for testing

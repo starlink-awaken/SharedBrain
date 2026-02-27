@@ -64,5 +64,7 @@ Support Layer - Scripts, Tools and Templates
 - [synaptic_fix.py](./synaptic_fix.py)
 - [todo-scanner.py](./todo-scanner.py)
 - [lint.py](./lint.py)
+- [output_monitor.py](./output_monitor.py)
+- [dashboard.ts](./dashboard.ts)
 
 - [pre-commit](./pre-commit)

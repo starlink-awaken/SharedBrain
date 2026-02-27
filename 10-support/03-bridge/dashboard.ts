@@ -94,14 +94,15 @@ async function main() {
   printHeader();
 
   // 并行获取所有状态
-  const [statusOut, v5StatusOut, auditOut, checkOut, healthOut, whoamiOut, immuneOut] = await Promise.all([
+  const [statusOut, v5StatusOut, auditOut, checkOut, healthOut, whoamiOut, immuneOut, outputMonOut] = await Promise.all([
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "status"]),
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "v5_status"]),
     execCmd("python3", ["10-support/01-scripts/consistency_audit.py"]),
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "check"]),
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "health"]),
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "whoami"]),
-    execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "immune"])
+    execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "immune"]),
+    execCmd("python3", ["10-support/01-scripts/output_monitor.py", "--json"])
   ]);
 
   // 解析并显示各模块
@@ -113,6 +114,7 @@ async function main() {
   printImmuneSystem(immuneOut);
   printAuditSummary(auditOut);
   printGovernanceSummary(checkOut);
+  printOutputHealth(outputMonOut);
   await printInfrastructure();
   await printPillars();
 
@@ -447,6 +449,26 @@ async function printPillars() {
 
   console.log(`${C_BOLD}└──────────────────────────────────────────────────────────────────────────────────────────────────┘${C_RESET}`);
   console.log();
+}
+
+function printOutputHealth(monOut: string) {
+  console.log(`\n${C_BOLD}${C_CYAN}╭── 📊 Output Layer Health (09-output/) ────────────────────────────────────────────────────────╮${C_RESET}`);
+  try {
+    const data = JSON.parse(monOut.trim());
+    const exitCode: number = data.exit_code ?? 2;
+    const statusIcon = exitCode === 0 ? `${C_GREEN}✅ HEALTHY${C_RESET}` :
+                       exitCode === 1 ? `${C_YELLOW}⚠️  WARNING${C_RESET}` :
+                                        `${C_RED}🔴 CRITICAL${C_RESET}`;
+    const fresh = data.fresh ? `${C_GREEN}yes${C_RESET}` : `${C_RED}NO${C_RESET}`;
+    console.log(`  Status: ${statusIcon}   Files: ${C_WHITE}${data.total_files}${C_RESET}   Fresh (≤${data.freshness_days}d): ${fresh}   Non-compliant: ${C_YELLOW}${(data.non_compliant ?? []).length}${C_RESET}   Stale (>90d): ${C_YELLOW}${(data.stale_files ?? []).length}${C_RESET}`);
+    if (exitCode > 0) {
+      const issues = [...(data.errors ?? []), ...(data.warnings ?? [])];
+      issues.slice(0, 3).forEach((w: string) => console.log(`  ${C_DIM}${w}${C_RESET}`));
+    }
+  } catch {
+    console.log(`  ${C_DIM}(output_monitor unavailable)${C_RESET}`);
+  }
+  console.log(`${C_BOLD}${C_CYAN}╰──────────────────────────────────────────────────────────────────────────────────────────────────╯${C_RESET}`);
 }
 
 function printFooter() {
