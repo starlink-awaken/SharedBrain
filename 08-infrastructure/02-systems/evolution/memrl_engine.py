@@ -166,6 +166,15 @@ class MEMRLEngine:
                 active.append(g)
         return sorted(active, key=lambda g: g.utility, reverse=True)
 
+    def get_utility(self, intent_id: str) -> float | None:
+        """Return average utility score for all experiences of an intent."""
+        if intent_id not in self.intents:
+            return None
+        exps = [e for e in self.experiences.values() if e.intent_id == intent_id]
+        if not exps:
+            return 0.0
+        return sum(e.utility for e in exps) / len(exps)
+
     def distill_gene(self, intent_id: str, min_utility: float = 0.7) -> str | None:
         exps = [e for e in self.experiences.values() if e.intent_id == intent_id and e.utility >= min_utility]
         if not exps:
