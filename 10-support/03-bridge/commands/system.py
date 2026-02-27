@@ -4,77 +4,87 @@ Commands: status, whoami, health, hygiene, capability, v5_status, help
 """
 
 _HELP_TEXT = """
-\033[1m🧠 SharedBrain CLI — 命令速查表\033[0m
+\033[1m🧠 SharedBrain CLI v5.4 — 命令速查表\033[0m
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 \033[1m【身份 & 状态】\033[0m
   status        系统总览 (层级、成熟度、合规性)
-  v5_status     V5 主权沙箱状态 (EU余额、Resonance)
+  v5_status     V5 主权沙箱状态 (EU余额、Resonance Wave)
   whoami        当前身份 & Trust Circle
-  capability    已实现能力清单 (加 --all 显示全部)
+  capability    已实现能力清单 v5.4 (加 --all 显示全部 15 项)
 
 \033[1m【健康 & 安全】\033[0m
-  health        治理健康报告 (命名/结构违规)
-  immune        全库安全扫描 (凭据泄露/恶意代码)
+  health        治理健康报告 (命名/结构违规统计)
+  immune        手动全库安全扫描 (antibody.py · 凭据泄露/恶意代码)
   hygiene       认知噪声检查 (冗余/孤立片段)
   heal <id>     修复隔离事件 (需要 event_id)
-  sudo <cmd>    特权提升执行 (300s 肾上腺素)
+  sudo <l> [s]  特权提升执行 (layer=L2, seconds=300)
 
 \033[1m【治理 & 审计】\033[0m
   check         治理合规检查 (frontmatter/命名/结构)
   audit         一致性审计 (跨层级引用)
-  synapse       突触持久化 + 治理检查
+  synapse       突触持久化 + 治理检查 (双输出)
   sync          治理同步 (更新追踪文件)
 
 \033[1m【提案驱动开发 PDD — RFC-020】\033[0m
-  pdd-status    RFC 仪表盘 (active/draft/all)
-  propose <标题> 新建提案 (自动分配 RFC ID + 注册 DB)
-  close <RFC-ID> 关闭提案 (校验任务完成 + 写复盘存根)
+  pdd-status [active|draft|all]   RFC 仪表盘 (HIVE_CORE.db SSOT)
+  propose <标题> [--type RFC] [--layer L4]  新建提案 (自动分配 ID)
+  close <RFC-ID>                  关闭提案 (校验任务完成 + 写复盘存根)
 
 \033[1m【知识 & 检索】\033[0m
-  find <q>      内部知识搜索
-  recall <q>    向量记忆召回
-  recap         最近事件回放
-  symbol <q>    代码符号检索 (函数/类)
-  context <p>   文件/目录速览 (token 高效)
+  find <q>      全文内部知识搜索
+  recall <q>    向量记忆召回 (SQLite 后端)
+  recap [n]     最近 n 条事件回放 (默认 10)
+  symbol <q>    代码符号检索 (函数/类定义)
+  context <p>   文件/目录速览 (token 高效摘要)
 
 \033[1m【记忆 & 学习】\033[0m
-  learn <id> <content>   持久化学习片段
-  think <text>           缓冲思考 (Pulsar 下次持久化)
-  dream                  被动记忆整合 (离线模式)
-  sync-mind <tid>        思维状态快照
+  learn <id> <content>        持久化学习片段
+  think <text>                缓冲思考 (脉冲下次持久化)
+  dream                       手动触发知识整合 (dreaming-mode.py)
+  sync-mind <tid> [payload]   思维状态快照 / 认知接力
 
-  qmd index              QMD 存储统计
-  qmd get <id> [seg]     获取节点 (可选指定段落)
-  qmd search <tag>       按标签搜索
+  qmd index                   QMD 存储统计
+  qmd get <id> [seg]          获取节点 (可选指定段落)
+  qmd search <tag>            按标签搜索
 
-  memrl intent <d> <g>   捕获意图
-  memrl exp <id> <a> <r> <f>  记录经验
-  memrl gene <id>        从高质量经验蒸馏基因
-  memrl utility <id>     查询意图效用分数
+  memrl intent <desc> <goal>          捕获意图
+  memrl exp <id> <act> <res> <fb>     记录经验 (action/result/feedback)
+  memrl gene <id>                     从高质量经验蒸馏基因
+  memrl utility <id>                  查询意图效用分数
 
-  offline sync           同步离线待处理操作
-  offline cache get <k>  读取缓存
-  offline cache set <k> <v>  写入缓存
+  offline sync                同步离线待处理操作
+  offline cache get <k>       读取缓存条目
+  offline cache set <k> <v>   写入缓存条目
 
 \033[1m【执行 & 流程】\033[0m
-  ask <q>       注入查询 (异步，结果在 09-output)
+  ask <q>       注入查询 (LLM Router · 结果在 09-output)
   code <plan>   受控代码执行 (ILS 沙箱)
   flow <sop>    执行 SOP 流程 (如: flow neuroflow)
   complete [id] 完成任务并结算效用分数
 
 \033[1m【演化 & 可视化】\033[0m
-  evolve        触发成熟度演化周期
-  metabolize    AMP 代谢 (消化待处理思考)
-  visualize     生成系统相干图 (matrix_graph.mmd)
-  gcpp          生成/更新各层 INDEX.md
+  evolve              触发 9 步成熟度演化周期 (SOP-032)
+  metabolize          AMP 代谢 (消化待处理思考 · tri-stage 过滤)
+  visualize           生成系统相干图 (matrix_graph.mmd)
+  gcpp                共振传播 — 扫描变更并更新各层 INDEX.md
 
 \033[1m【系统总线】\033[0m
-  bus <type> <payload>   向事件总线注入消息
-  dashboard              启动全景可视化面板 (TUI)
+  bus <type> <payload>   向 EventBus 注入消息 (phase3/bus)
+  dashboard              启动全景可视化面板 (TUI · Bun)
+
+\033[1m【自主 Hive 脉冲订阅器 (需手动启用)】\033[0m
+  Ring 4 · ImmuneSubscriber (RFC-032)
+    每 6 脉冲自动扫描 l0_audit.db → 07-memory/08-cache/threat_overlay.json
+    状态: CLEAN / WARN (1-5次违规) / CRITICAL (>5次)
+  Ring 5 · DreamingSubscriber (RFC-033)
+    每 4 脉冲自动整合知识 → 07-memory/09-audit/dream_reports/
+    扫描: 过期 Gene · 孤立 RFC · 缓存膨胀
+  [启用: 在 pulse_engine.py subscribers 列表中添加订阅器实例]
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-提示: 多数命令支持中文别名，如 ask=提问, find=检索, status=状态
+提示: 多数命令支持中文别名 — ask=提问  find=检索  status=状态
+      propose=提案  close=关闭  immune=免疫  dream=梦境  evolve=进化
 """
 
 

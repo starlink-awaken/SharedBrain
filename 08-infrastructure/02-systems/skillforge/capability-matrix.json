@@ -1,5 +1,5 @@
 {
-  "version": "5.3",
+  "version": "5.4",
   "epoch": "EPOCH_BETA",
   "capabilities": [
     {
@@ -51,6 +51,14 @@
       "desc": "Tri-stage noise filtering (Semantic, Physical, Evolutionary) to optimize cognitive bandwidth."
     },
     {
+      "id": "CAP-L2-pdd_engine-020",
+      "name": "PDD Engine — Proposal-Driven Dev",
+      "layer": "L2",
+      "status": "REALIZED",
+      "cci": 1.0,
+      "desc": "Unified proposal lifecycle: brain propose → tasks → close → retro. HIVE_CORE.db as SSOT."
+    },
+    {
       "id": "CAP-L3-evo_loop_rsi-012",
       "name": "Evo-Loop RSI Engine",
       "layer": "L3",
@@ -59,12 +67,12 @@
       "desc": "Recursive Self-Improvement loop analyzing audit logs to generate autonomous defensive patches."
     },
     {
-      "id": "CAP-L3-acea_engine_wake-025",
-      "name": "ACEA Autonomous Engine Wake",
+      "id": "CAP-L3-genemaster_pipeline-002",
+      "name": "GeneMaster Birth→Death→Rebirth",
       "layer": "L3",
       "status": "REALIZED",
-      "cci": 1.0,
-      "desc": "On-demand cold-start of cognitive engines (Ollama) with session-based resource recycling."
+      "cci": 0.88,
+      "desc": "Agent identity lifecycle: store_residuals() on death, load_residuals() on rebirth via role_residuals table."
     },
     {
       "id": "CAP-L4-structural_memory-028",
@@ -80,7 +88,23 @@
       "layer": "L4",
       "status": "REALIZED",
       "cci": 1.0,
-      "desc": "Modular heartbeat system driven by EventBus subscribers, replacing monolithic Pulsar."
+      "desc": "Modular heartbeat system (Ring 1-3) driven by EventBus subscribers, replacing monolithic Pulsar."
+    },
+    {
+      "id": "CAP-L4-immune_response-032",
+      "name": "Immune Response Visualization",
+      "layer": "L4",
+      "status": "REALIZED",
+      "cci": 0.90,
+      "desc": "Ring 4: ImmuneSubscriber scans L0 audit DB every 6 pulses → threat_overlay.json (CLEAN/WARN/CRITICAL)."
+    },
+    {
+      "id": "CAP-L4-subconscious_dreaming-033",
+      "name": "Subconscious Knowledge Dreaming",
+      "layer": "L4",
+      "status": "REALIZED",
+      "cci": 0.88,
+      "desc": "Ring 5: DreamingSubscriber consolidates knowledge every 4 pulses → dream_reports/ (stale genes, orphan RFCs, cache bloat)."
     },
     {
       "id": "CAP-L4-visual_gravity_ui-016",
