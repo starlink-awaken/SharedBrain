@@ -194,7 +194,27 @@ class IntentParsingEngine:
 class GeneMaster:
     """
     Legacy 70/30 Hybrid Incubation (RFC-002) + Pro-GENE Bridge (RFC-014).
+
+    RFC-016-B: ``synapse_engine`` is now lazily wired.  When not provided,
+    GeneMaster auto-instantiates a :class:`SpreadingActivationEngine` backed
+    by the local Matrix graph DB so that :class:`ProGeneAssembler` always has
+    live Synapse-Matrix context available.
     """
+
+    def __init__(self, synapse_engine=None) -> None:
+        if synapse_engine is None:
+            try:
+                # Avoid hard-wiring a top-level import — matrix may not always
+                # be on sys.path in legacy call-sites.
+                from matrix.spreading_activation import SpreadingActivationEngine  # noqa: PLC0415
+                synapse_engine = SpreadingActivationEngine()
+                logger.debug("GeneMaster: auto-instantiated SpreadingActivationEngine")
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "GeneMaster: could not auto-instantiate SpreadingActivationEngine: %s", exc
+                )
+        self.synapse_engine = synapse_engine
+
     @staticmethod
     def calculate_entropy_seed(
         device_fingerprint: str, temporal_epoch_hash: str, user_core_value_vector: str
