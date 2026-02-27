@@ -6,7 +6,7 @@ Owner: '@Prime'
 Authority: 02-heaven/05-fabrication/architecture.md
 Created: '2026-02-27'
 Updated: '2026-02-27'
-Layer: L4
+Layer: L2
 Maturity: 90
 Constraint: REQUIRED
 ---
@@ -91,3 +91,6 @@ to RFC-017 to avoid scope creep; these aliases unblock cli.py immediately.
 | RFC-017 | Phase 3 Runtime Integration | ⏳ pending |
 | RFC-018 | Economy-RL Fusion & Active-Zero | ⏳ pending |
 | RFC-019 | Sovereignty Protocol Hardening | ⏳ pending |
+
+---
+*Meta-Mechanism: 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216**

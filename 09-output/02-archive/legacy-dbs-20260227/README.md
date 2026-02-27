@@ -1,3 +1,12 @@
+---
+Type: Knowledge
+Status: ARCHIVED
+Version: '1.0'
+Owner: '@Prime'
+Authority: 09-output/INDEX.md
+Layer: L4
+Created: '2026-02-27'
+---
 # Legacy DB Archive (RFC-014)
 
 Archived on 2026-02-27 as part of RFC-014 DB deduplication.

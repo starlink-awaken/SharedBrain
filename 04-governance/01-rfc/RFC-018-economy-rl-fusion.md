@@ -1,3 +1,13 @@
+---
+Type: RFC
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Prime'
+Authority: 04-governance/INDEX.md
+Created: '2025-07-23'
+Layer: L2
+---
+
 # RFC-018 — Economy-RL Fusion & Active-Zero ε-greedy
 
 | Field       | Value                                    |

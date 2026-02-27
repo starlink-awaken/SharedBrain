@@ -1,3 +1,12 @@
+---
+Type: Report
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Prime'
+Authority: 09-output/INDEX.md
+Layer: L4
+Created: '2026-02-24'
+---
 # RFC-XXX: EventLog DLQ & Hive Memory 修复方案
 
 **Status:** CLOSED ✅

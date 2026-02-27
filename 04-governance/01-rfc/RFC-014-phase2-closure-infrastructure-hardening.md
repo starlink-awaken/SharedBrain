@@ -5,7 +5,7 @@ Version: 1.0
 Owner: '@Prime'
 RFC-ID: RFC-014
 Created: '2026-02-27'
-Layer: L4
+Layer: L2
 Authority: 04-governance/INDEX.md
 Implements: RFC-013
 ---
@@ -125,3 +125,6 @@ import lib.bootstrap
 # Test DB duplicates removed
 ls 07-memory/04-sqlite/*.db  # should NOT include neural-bus.db or system-state.db
 ```
+
+---
+*Meta-Mechanism: 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216**

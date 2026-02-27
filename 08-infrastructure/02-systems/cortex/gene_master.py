@@ -48,14 +48,14 @@ class GeneRegistry:
             )
         """)
         # Migrate: add name/description columns if schema is old (pre-RFC-012 upgrade)
-        try:
+        existing_cols = {
+            r["name"]
+            for r in self.memory.execute_read("PRAGMA table_info(capability_packs)")
+        }
+        if "name" not in existing_cols:
             self.memory.execute_write("ALTER TABLE capability_packs ADD COLUMN name TEXT")
-        except Exception:
-            pass
-        try:
+        if "description" not in existing_cols:
             self.memory.execute_write("ALTER TABLE capability_packs ADD COLUMN description TEXT")
-        except Exception:
-            pass
 
         existing = self.memory.execute_read("SELECT COUNT(*) as cnt FROM capability_packs")
         if not existing or existing[0]["cnt"] == 0:

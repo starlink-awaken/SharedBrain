@@ -1,3 +1,13 @@
+---
+Type: RFC
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Prime'
+Authority: 04-governance/INDEX.md
+Created: '2026-01-01'
+Layer: L2
+---
+
 # RFC-017 — Phase 3 Runtime Integration
 
 **Status**: In Progress  

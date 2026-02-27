@@ -1,4 +1,5 @@
 ---
+Type: Report
 Authority: 09-output/INDEX.md
 Status: ACTIVE
 Version: 1.0

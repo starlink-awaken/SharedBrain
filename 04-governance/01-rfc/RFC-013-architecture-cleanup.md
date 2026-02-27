@@ -1,6 +1,6 @@
 ---
 Type: RFC
-Status: Partially-Implemented
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Created: '2026-02-27'
@@ -108,3 +108,6 @@ Soul snapshot vaults are intentionally tracked — they are the disaster-recover
 1. Run `pip install -e .` in the repo root to activate editable install
 2. Rotate 7 API keys still in git history (documented in RFC-011)
 3. Decide on P2-06 DB merge timing (requires brief system downtime for file move)
+
+---
+*Meta-Mechanism: 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216**

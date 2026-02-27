@@ -1,3 +1,13 @@
+---
+Type: RFC
+Status: ACTIVE
+Version: '1.0'
+Owner: '@Prime'
+Authority: 04-governance/INDEX.md
+Created: '2025-07-18'
+Layer: L2
+---
+
 # RFC-016-B: Synapse-Matrix Wiring + Phase Gate Runtime
 
 **Status**: Implemented  
