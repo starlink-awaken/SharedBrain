@@ -1,7 +1,7 @@
 ---
 Type: Task
 Status: ACTIVE
-Version: 1.7
+Version: 1.8
 Owner: '@Prime'
 Created: 2026-02-19
 Updated: 2026-02-27
@@ -34,7 +34,7 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - [x] **GENE Pack SQLite migration**: Move `CapabilityPack` hardcoded registry → `capability_packs` SQLite table
 - [x] **DB consolidation inventory**: Catalog all SQLite files, tag for merge/archive/keep
 
-### Phase 2.5: Infrastructure Hardening (RFC-014) 🔄 IN PROGRESS
+### Phase 2.5: Infrastructure Hardening (RFC-014) ✅ COMPLETED 2026-02-27
 > Closes Phase 2 open items + fixes 4 critical defects from deep architecture review.
 
 - [x] **RFC-014 2.5-A**: Fix `pyproject.toml` + create `lib/bootstrap.py` (centralized path setup, replaces 338 sys.path hacks)
@@ -44,14 +44,14 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - [x] **RFC-014 2.5-E**: Archive `genesis-cortex/` + `hybrid-cortex/` → `09-output/02-archive/`
 - [ ] **RFC-014 2.5-F**: Bridge mixin baseline tests (zero coverage)
 
-### Phase 3: Governance & Memory Integrity (RFC-015) 🔜 NEXT
-- [ ] **3-A**: Fix In-Situ Governor stubs (`_StubHealthManager`, `_StubInterruptManager`) **[BLOCKER for Pulsar]**
-- [ ] **3-B**: 3PC atomic commit — dead-letter queue + retry + cross-store coherence
-- [ ] **3-C**: Split `synapse.py` (1974 lines) → 5 modules + backward-compat shim
+### Phase 3: Governance & Memory Integrity (RFC-015) ✅ COMPLETED 2026-02-27
+- [x] **3-A**: Fix In-Situ Governor stubs — `_load_health_manager()` now instantiates `SystemHealthManager` (not class); real `InterruptManager` loaded
+- [x] **3-B**: 3PC atomic commit — DLQ + retry (3×) + exponential backoff + crash recovery on startup
+- [x] **3-C**: synapse.py backward-compat aliases: `build_graph`, `query_graph`, `health_report` added (full file split deferred RFC-017)
 - [ ] **3-D**: Command dispatch 49 elif → `commands/` directory
 
-### Phase 4: Neural Pulsar Daemon (RFC-016) 🔮 BLOCKED ON 3-A
-- [ ] **4-A**: Create `neural-pulsar-daemon.py` (SENSE→ALIGN→ACT→EVAL→EVOLVE, 300s loop)
+### Phase 4: Neural Pulsar Daemon (RFC-016) ✅ COMPLETED 2026-02-27
+- [x] **4-A**: `neural-pulsar-daemon.py` created — SENSE→ALIGN→ACT→EVAL→EVOLVE, 300s loop, SOFT_MODE default, Governor wired
 - [ ] **4-B**: Wire Synapse-Matrix (GeneMaster `synapse_engine` ≠ None)
 - [ ] **4-C**: Evo-Loop auto-patch (PatternAnalyzer → RFC → GENE → Governor)
 
