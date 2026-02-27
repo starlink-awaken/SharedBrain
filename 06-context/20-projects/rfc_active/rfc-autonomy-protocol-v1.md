@@ -1,6 +1,7 @@
 ---
 Type: RFC
 Status: DRAFT
+Strategy: Evolution
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

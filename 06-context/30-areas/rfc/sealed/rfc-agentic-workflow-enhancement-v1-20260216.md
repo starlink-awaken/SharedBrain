@@ -1,6 +1,7 @@
 ---
 Type: RFC
 Status: ARCHIVED
+Strategy: Interaction
 Version: '1.1'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/30-areas/rfc/INDEX.md

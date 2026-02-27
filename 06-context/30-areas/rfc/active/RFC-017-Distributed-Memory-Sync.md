@@ -1,6 +1,7 @@
 ---
 Type: Proposal
 Status: ACTIVE
+Strategy: Interaction
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: '2026-02-20'

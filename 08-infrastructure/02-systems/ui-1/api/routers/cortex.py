@@ -1,9 +1,9 @@
-import sys
 from typing import Any
 
-import lib.bootstrap  # noqa: F401 — ensures SharedBrain source roots are on sys.path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+
+import lib.bootstrap  # noqa: F401 — ensures SharedBrain source roots are on sys.path
 
 # hybrid-cortex has been deprecated and archived (RFC-014).
 # The canonical cortex is at 08-infrastructure/02-systems/cortex/

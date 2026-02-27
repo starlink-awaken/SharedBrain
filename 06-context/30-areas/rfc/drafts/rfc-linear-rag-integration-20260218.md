@@ -2,6 +2,7 @@
 ID: RFC-20260218-LRAG-01
 Type: Proposal
 Status: DRAFT
+Strategy: Cognition
 Owner: '@Worker-Antigravity'
 Created: 2026-02-18
 Version: 1.0

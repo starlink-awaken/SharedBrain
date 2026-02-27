@@ -39,8 +39,8 @@ logger = logging.getLogger(__name__)
 try:
     from .relay import RelayMessage, SovereignRelay  # type: ignore[attr-defined]
 except ImportError:  # running tests or standalone
-    from sys import path as _sys_path
     import os as _os
+    from sys import path as _sys_path
     _sys_path.insert(
         0,
         _os.path.join(_os.path.dirname(__file__), "..", "sovereign"),
@@ -87,7 +87,7 @@ class DistributedSkillForge:
         relay: "SovereignRelay | None" = None,
         distiller: "SkillDistiller | None" = None,
     ) -> None:
-        self.relay: "SovereignRelay | None" = relay
+        self.relay: SovereignRelay | None = relay
         self.distiller: SkillDistiller = distiller or SkillDistiller()
         logger.info(
             "DistributedSkillForge initialised | relay=%s distiller=%s",

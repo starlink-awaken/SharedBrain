@@ -1,6 +1,7 @@
 ---
 Type: "Major Architecture Overhaul (\u91CD\u5927\u67B6\u6784\u91CD\u6784)"
 Status: ACTIVE
+Strategy: Cross-cutting
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

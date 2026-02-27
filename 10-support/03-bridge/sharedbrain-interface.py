@@ -114,13 +114,13 @@ class _SharedBrainInterface_ARCHIVE:
         try:
             from docker_manager import DroneSandboxManager
             from economy import NectarLedger, ResonanceBucket
-            from phase3.bus.bridge import EventBusBridge as EventBus
             from gardener import FileSystemGuardian
             from gene_master import GeneRegistry, ProGeneAssembler
             from hive_memory import HiveMemory
             from key_manager import SovereignKeyManager
             from l0_auditor import L0Auditor
             from metabolism import EmotionalMetabolism
+            from phase3.bus.bridge import EventBusBridge as EventBus
             from service_guard import get_service_guard
             from telemetry import TelemetryAggregator
 

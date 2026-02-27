@@ -34,10 +34,10 @@ from __future__ import annotations
 
 import logging
 import threading
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Mapping
 
-from phase3.core.constants import GATE_DEFINITIONS, GateLevel
+from phase3.core.constants import GateLevel
 from phase3.gate.engine import EvaluationRequest, GateEngine, get_gate_engine
 from phase3.gate.models import GateResult
 from phase3.kpi.baseline import KPIBaselineCollector, get_kpi_collector
@@ -155,8 +155,10 @@ class TaskExecutor:
                     exc,
                 )
                 # Synthesise a failed result so the caller gets structured output.
-                from phase3.gate.models import GateResult as _GR, create_gate_id  # noqa: PLC0415
                 import time  # noqa: PLC0415
+
+                from phase3.gate.models import GateResult as _GR  # noqa: PLC0415
+                from phase3.gate.models import create_gate_id
                 result = _GR(
                     gate_id=create_gate_id(gate_level),
                     level=gate_level,

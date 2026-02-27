@@ -1,6 +1,7 @@
 ---
 Type: RFC
 Status: DRAFT
+Strategy: Evolution
 Version: '1.0'
 Owner: '@Keeper-'
 Authority: 04-governance/02-protocols/RFC.md

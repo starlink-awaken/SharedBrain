@@ -25,7 +25,7 @@ SSE contract validated:
 import json
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -61,7 +61,6 @@ sys.modules["cortex.hybrid.router"] = _mock_cortex_router_module  # always overr
 # ---------------------------------------------------------------------------
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-
 from routers import chat as chat_module  # noqa: E402
 
 # Build a minimal FastAPI app wired to the chat router

@@ -1,6 +1,7 @@
 ---
 Type: RFC Draft
 Status: WIP
+Strategy: Sovereignty
 Version: 1.0.0
 Owner: '@Prime'
 Created: 2026-02-23

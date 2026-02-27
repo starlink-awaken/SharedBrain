@@ -1,6 +1,7 @@
 ---
 Type: RFC
 Status: ACTIVE
+Strategy: Interaction
 Version: 1.3
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/02-protocols/rfc-protocol.md
