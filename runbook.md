@@ -488,3 +488,167 @@ Higher layers cannot be overridden by lower layers. If L4 implementation conflic
 ---
 
 *This runbook reflects system state as of v1.0.0. Keep it updated when procedures change — a stale runbook is worse than no runbook.*
+
+---
+
+## Section 7: DB Recovery SOPs
+
+### 7.1 WAL Corruption Recovery
+
+**症状**: `sqlite3.DatabaseError: database disk image is malformed` 或 WAL文件 >100MB
+
+**步骤**:
+```bash
+# 1. 备份原始文件
+cp HIVE_CORE.db HIVE_CORE.db.bak.$(date +%Y%m%d_%H%M%S)
+cp hive_memory.db hive_memory.db.bak.$(date +%Y%m%d_%H%M%S)
+
+# 2. 尝试WAL checkpoint (强制)
+sqlite3 HIVE_CORE.db "PRAGMA wal_checkpoint(TRUNCATE);"
+
+# 3. 若checkpoint失败，导出数据
+sqlite3 HIVE_CORE.db ".dump" > HIVE_CORE_dump.sql
+
+# 4. 重建数据库
+mv HIVE_CORE.db HIVE_CORE.db.corrupt
+sqlite3 HIVE_CORE.db < HIVE_CORE_dump.sql
+
+# 5. 验证
+sqlite3 HIVE_CORE.db "PRAGMA integrity_check;"
+```
+
+**自动化工具**:
+```bash
+python3 10-support/01-scripts/wal_checkpoint.py --verbose
+```
+
+**预防措施**:
+- WAL模式下 `-wal` 文件应定期checkpoint（Brain自动每30分钟执行）
+- 监控: `ls -lh *.db-wal` — 若 >50MB 需立即checkpoint
+
+---
+
+### 7.2 回滚操作流程
+
+**原则**: 每个Tier变更都应可通过单个 `git revert` 回滚
+
+```bash
+# 查找需要回滚的commit
+git log --oneline -10
+
+# 单commit回滚 (保留历史)
+git revert <commit-sha> --no-edit
+git push origin main
+
+# 回滚到标签 (紧急情况)
+git checkout v0.pre-apex -- .  # 恢复所有文件到标签状态
+git commit -m "revert: emergency rollback to v0.pre-apex"
+git push origin main
+
+# 验证回滚
+./brain check
+./brain dashboard
+```
+
+**回滚决策树**:
+```
+系统不可用?
+  ├── YES → 立即回滚到最近稳定标签
+  └── NO
+      ├── 功能regression? → git revert 具体commit
+      └── 性能退化? → 分析后决定，可接受则不回滚
+```
+
+---
+
+### 7.3 紧急事故响应 (On-Call Guide)
+
+**Level 1 - 警告 (不影响功能)**
+- Brain CLI slow (>5s): `./brain dashboard` 检查资源
+- 治理违规: `./brain check --verbose` 查看详情
+
+**Level 2 - 故障 (功能受限)**
+1. `./brain dashboard` — 获取系统状态快照
+2. 检查日志: `tail -100 logs/brain.log 2>/dev/null || journalctl -u sharedbrain -n 100`
+3. 重启服务: `./brain heal`
+4. 若无效: `git stash && git pull && ./brain heal`
+
+**Level 3 - 严重故障 (系统不可用)**
+1. 立即备份DB: `cp *.db /tmp/sb_emergency_$(date +%s)/`
+2. 回滚到稳定版本 (见7.2)
+3. 检查 `git log --oneline -5` 找到问题commit
+4. `git revert <sha>` 并 push
+
+**升级路径**: @Prime → 参考 `02-heaven/` 法则层
+
+---
+
+## Section 8: 安全操作规程
+
+### 8.1 密钥管理
+
+```bash
+# 生成主权密钥
+python3 -c "import secrets; print(secrets.token_hex(32))"
+
+# 写入 .env (不提交git)
+echo "SHAREDBRAIN_SOVEREIGN_KEY=<生成的密钥>" >> .env
+
+# 验证 .env 在 .gitignore 中
+grep "\.env" .gitignore
+```
+
+### 8.2 安全扫描
+
+```bash
+# Python CVE扫描
+pip-audit
+
+# Node CVE扫描  
+pnpm audit
+
+# 代码安全扫描
+bandit -r 08-infrastructure/02-systems/core/ -ll
+```
+
+---
+
+## Section 9: CI/CD 操作
+
+### 9.1 本地质量检查 (等同CI)
+
+```bash
+# 运行所有检查 (与CI完全相同)
+make ci  # 如果Makefile存在
+# 或手动:
+ruff check . --select E,F,B,W --ignore E701,E702
+python3 -m pytest tests/ -q --ignore=tests/test_siliconflow_integration.py \
+  --ignore=tests/test_nvidia_integration.py --ignore=tests/test_ollama_integration.py
+```
+
+### 9.2 Pre-commit Hook 绕过 (紧急)
+
+```bash
+# 跳过pre-commit (仅紧急情况)
+git commit --no-verify -m "emergency: skip pre-commit"
+
+# 单独运行某个gate
+ruff check . --ignore E701,E702
+python3 10-support/01-scripts/governance_check.py --verbose
+```
+
+### 9.3 Tag管理
+
+```bash
+# 创建稳定版本tag
+git tag -a v1.0.0 -m "Release v1.0.0 — Project Apex complete"
+git push origin v1.0.0
+
+# 查看所有tags
+git tag -l | sort -V
+
+# 当前tags
+# v0.pre-apex — Project Apex基线 (2026-02-26)
+```
+
+*Updated: 2026-02-27 — Project Apex T4*
