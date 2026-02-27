@@ -426,6 +426,31 @@ con.close()
 "
 ```
 
+### Check Immune Response Threat Overlay (RFC-032)
+
+```bash
+# Read current threat level (updated every 6 pulses ~30min when ImmuneSubscriber active)
+cat 07-memory/08-cache/threat_overlay.json 2>/dev/null | python3 -m json.tool
+```
+
+Expected output:
+```json
+{
+  "threat_level": "CLEAN",   // CLEAN | WARN | CRITICAL
+  "violations_24h": 0,
+  "generated_at": "2026-02-27T..."
+}
+```
+
+### Check Subconscious Dream Reports (RFC-033)
+
+```bash
+# List recent dream cycles
+ls -lt 07-memory/09-audit/dream_reports/ 2>/dev/null | head -5
+# Read latest dream insights
+ls 07-memory/09-audit/dream_reports/*.json 2>/dev/null | tail -1 | xargs cat | python3 -m json.tool
+```
+
 ---
 
 ## 9. Pre-commit Gate Reference

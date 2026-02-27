@@ -61,6 +61,9 @@ Type: CapabilityMap
 | `CAP-L4-unified_substrate-032` | [x] | **HIVE_CORE Unified Substrate** | 1.00 | RFC-032 |
 | `CAP-L4-evolution_cycle_cli-032` | [x] | **Evolution Loop CLI** | 1.00 | ./brain evolve |
 | `CAP-L4-holographic_ui-016` | [x] | **3D Coherence Dashboard** | 0.95 | RFC-016 |
+| `CAP-L4-immune_response-032` | [x] | **Immune Response Visualization** | 0.90 | RFC-032 — ImmuneSubscriber, threat_overlay.json |
+| `CAP-L4-subconscious_dreaming-033` | [x] | **Subconscious Knowledge Dreaming** | 0.88 | RFC-033 — DreamingSubscriber, dream_reports/ |
+| `CAP-L4-pdd_engine-020` | [x] | **PDD Engine (Proposal-Driven Dev)** | 1.00 | RFC-020 — brain propose/close/pdd-status |
 
 ---
 *Note: This master is the authority for the Dashboard. Ω.3.0 Coherence: 1.0.*

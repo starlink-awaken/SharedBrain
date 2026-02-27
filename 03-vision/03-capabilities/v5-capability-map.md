@@ -1,10 +1,10 @@
 ---
 Type: Capability
 Status: ACTIVE
-Version: 5.3
+Version: 5.4
 Owner: '@Prime'
 Created: 2026-02-15
-Updated: 2026-02-26
+Updated: 2026-02-27
 Layer: L1
 Authority: 03-vision/INDEX.md
 ---
@@ -22,6 +22,8 @@ Authority: 03-vision/INDEX.md
 - **Sovereign Bridge v2**: 基于 Bun 的物理唯一入口，集成了基于 ZK-PoA 2.0 的硬件级握手协议。(RFC-003/011)
 - **L0 独立审计与自愈回路**: 独立于执行流的实时监控，支持基于证据链的认知回滚与经济冻结。(RFC-009)
 - **蜂巢脉冲引擎 (Hive Pulse Engine)**: 模块化、解耦的心跳机制，取代了 V4 时代的单体守护进程，降低系统熵增。(RFC-026)
+- **免疫响应可视化 (Immune Response)**: Ring 4 免疫订阅者，每6脉冲扫描 L0 审计 DB，输出 CLEAN/WARN/CRITICAL 威胁叠加层。(RFC-032)
+- **潜意识梦境整合 (Subconscious Dreaming)**: Ring 5 梦境订阅者，每4脉冲自动整合知识：扫描过期基因、孤立 RFC、缓存臃肿，输出 dream_reports/。(RFC-033)
 - **HIVE_CORE 统一物理基质**: 将审计、记忆、事件和向量整合入单一的全息数据库，实现递归对称性。(RFC-032)
 
 ## 3. 算力经济与代谢 (Dynamics & Economy)
