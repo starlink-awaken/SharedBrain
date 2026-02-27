@@ -219,7 +219,7 @@ def check_frontmatter(filepath: Path, rel_path: str) -> list[CheckViolation]:
                     severity="error",
                     path=rel_path,
                     message=f"Missing required field: {req_field}",
-                    field=field.strip(":"),
+                    field=req_field.strip(":"),
                 )
             )
 
