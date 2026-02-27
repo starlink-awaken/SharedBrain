@@ -18,6 +18,7 @@ Features:
 import logging
 import logging.config
 from pathlib import Path
+from typing import Any
 
 
 def setup_logging(
@@ -48,7 +49,7 @@ def setup_logging(
     )
 
     # Handlers configuration
-    handlers = {
+    handlers: dict[str, Any] = {
         "console": {
             "class": "logging.StreamHandler",
             "level": log_level,
@@ -127,7 +128,7 @@ def get_logger(name: str) -> logging.Logger:
 
     # Add Filter to ensure intent_id and danger_level are always present
     class ContextFilter(logging.Filter):
-        def filter(self, record):
+        def filter(self, record: logging.LogRecord) -> bool:
             if not hasattr(record, "intent_id"):
                 record.intent_id = "none"
             if not hasattr(record, "danger_level"):
