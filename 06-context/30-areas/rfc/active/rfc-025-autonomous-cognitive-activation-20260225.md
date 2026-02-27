@@ -3,11 +3,11 @@ Version: 1.0
 Type: RFC
 ID: RFC-025
 Title: ACEA — Autonomous Cognitive Engine Activation Protocol
-Status: ACTIVE
+Status: CLOSED
 Author: '@Gemini-Agent'
 Owner: '@Prime'
 Created: '2026-02-25'
-Updated: '2026-02-25'
+Updated: '2026-02-27'
 Layer: L3
 Pillars: [02-heaven, 04-governance, 08-infrastructure]
 Authority: 06-context/INDEX.md
