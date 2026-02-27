@@ -434,8 +434,8 @@ class EventLogManager:
                     except json.JSONDecodeError:
                         existing = []  # corrupted file — reset
             existing.extend(batch)
-            # Atomic write: temp file + os.replace to avoid partial-write corruption
-            temp_path = self._dlq_path + ".tmp"
+            # Atomic write: unique temp file + os.replace to avoid race condition/partial-write
+            temp_path = self._dlq_path + f".{uuid.uuid4().hex}.tmp"
             with open(temp_path, "w") as f:
                 json.dump(existing, f)
             os.replace(temp_path, self._dlq_path)
@@ -451,7 +451,7 @@ class EventLogManager:
             with open(self._dlq_path) as f:
                 content = f.read().strip()
             remaining = [e for e in (json.loads(content) if content else []) if e["id"] not in ids]
-            temp_path = self._dlq_path + ".tmp"
+            temp_path = self._dlq_path + f".{uuid.uuid4().hex}.tmp"
             with open(temp_path, "w") as f:
                 json.dump(remaining, f)
             os.replace(temp_path, self._dlq_path)

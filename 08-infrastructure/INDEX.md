@@ -109,5 +109,6 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [system_loader.py](./system_loader.py)
 - [exceptions.py](./exceptions.py)
 - [skill_rules.json](./skill_rules.json)
+- [event_log.py](./event_log.py)
 
 - [INDEX.md](./INDEX.md)

@@ -66,5 +66,6 @@ Support Layer - Scripts, Tools and Templates
 - [lint.py](./lint.py)
 - [output_monitor.py](./output_monitor.py)
 - [dashboard.ts](./dashboard.ts)
+- [governance_compliance.py](./governance_compliance.py)
 
 - [pre-commit](./pre-commit)
