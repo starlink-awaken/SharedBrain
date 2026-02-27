@@ -1,22 +1,48 @@
 ---
 Type: Task
 Status: ACTIVE
-Version: 1.5
+Version: 1.6
 Owner: '@Prime'
 Created: 2026-02-19
-Updated: 2026-02-26
+Updated: 2026-02-27
 Layer: L3
 Authority: 06-context/INDEX.md
 ---
 
 # GLOBAL_TODO
 
-System-wide critical task tracking for Epoch Beta v5.1 (The Hive Sovereignty).
+System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 
 **SSOT**: This file is the Single Source of Truth for P0/P1 tasks.
 **Archive**: Completed tasks are moved to `history/archive-20260225.md`.
 
-## 🚀 P1: High Priority (Active Implementation)
+## 🔴 P0: Security & Architecture Remediation (RFC-011/012/013)
+
+> Initiated 2026-02-27 after full architecture audit. Three-phase programme.
+> **⚠️ OPERATOR ACTION REQUIRED**: Rotate all 7 API keys leaked in git history (see RFC-011).
+
+### Phase 0: Security Baseline ✅ (Completed 2026-02-27)
+- [x] **RFC-011**: Remove `.env` from git tracking + add to `.gitignore`
+- [x] **RFC-011**: Fix `encryption.py` — replace SHA-256 with proper PBKDF2+salt (600K iterations)
+- [x] **RFC-011**: Fix `key_manager.py` — raise `SovereignKeyMissingError` instead of silent fallback
+- [x] **RFC-011**: Delete `sovereign/zk_poa.py` (v1, vulnerable `default_entropy_seed` fallback)
+- [x] **RFC-011**: Remove v1 ZK-PoA fallback chain from bridge files; v2-only path
+
+### Phase 1: Activate Core Intelligence (RFC-012)
+- [ ] **Wire `ask()` to LLM router**: Connect `sharedbrain-interface.py:ask()` → `cortex/hybrid/router.py` → actual LLM call (currently returns "Query injected" without calling any model)
+- [ ] **Consolidate ReActLoop**: Delete `governance/agentic/react_loop.py` (NotImplementedError stub), confirm `react-loop.py` has real impl
+- [ ] **GENE Pack SQLite migration**: Move `CapabilityPack` hardcoded registry → `capability_packs` SQLite table
+- [ ] **DB consolidation inventory**: Catalog all SQLite files, tag for merge/archive/keep
+
+### Phase 2: Architecture Unification (RFC-013)
+- [ ] **Unify EventBus**: Deprecate `hive/event_bus.py` + `hive/secure_event_bus.py`; migrate callers to `phase3/bus/`
+- [ ] **Consolidate Cortex**: Archive `genesis-cortex/` + `hybrid-cortex/`; `cortex/` as canonical
+- [ ] **Python package structure**: Replace 337 `sys.path.insert` hacks with proper `pyproject.toml` editable install
+- [ ] **Split `synapse.py`** (1974 lines): → `graph_builder.py` + `retriever.py` + `validator.py`
+- [ ] **Split command dispatch** (49 elif): → `commands/` directory, one module per command
+- [ ] **Trim `brain.ts`** (1500 lines): Reduce to minimal dispatch or replace with direct Python call
+- [ ] **Archive `09-output/02-archive/`**: Move to separate branch out of main tree
+
 
 - [x] **Task 1: Sovereign Guardrail Closure (v5.2 blocker)**: Ship Ethics-Override (interactive CLI), Physic-Guard (ILS path leak prevention), and AST/Compile preflight gate in `brain.ts`. ✅
 - [ ] **GENE Pack Persistence**: Move `CapabilityPack` hardcoded registry in `gene_master.py` to a new `capability_packs` SQLite table.

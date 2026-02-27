@@ -237,9 +237,69 @@
   },
   "hotPaths": [
     {
+      "path": "",
+      "accessCount": 7,
+      "lastAccessed": 1772169114188,
+      "type": "directory"
+    },
+    {
+      "path": "10-support/03-bridge/brain.ts",
+      "accessCount": 4,
+      "lastAccessed": 1772168493195,
+      "type": "file"
+    },
+    {
       "path": "~/.claude",
       "accessCount": 2,
       "lastAccessed": 1772158209998,
+      "type": "directory"
+    },
+    {
+      "path": "10-support/02-tools/llm_router/router.py",
+      "accessCount": 1,
+      "lastAccessed": 1772166834294,
+      "type": "file"
+    },
+    {
+      "path": "10-support/02-tools/llm_router",
+      "accessCount": 1,
+      "lastAccessed": 1772166863339,
+      "type": "directory"
+    },
+    {
+      "path": "10-support/02-tools/llm_router/providers/base.py",
+      "accessCount": 1,
+      "lastAccessed": 1772166925030,
+      "type": "file"
+    },
+    {
+      "path": "SOUL.md",
+      "accessCount": 1,
+      "lastAccessed": 1772167994218,
+      "type": "file"
+    },
+    {
+      "path": "brain",
+      "accessCount": 1,
+      "lastAccessed": 1772168315233,
+      "type": "file"
+    },
+    {
+      "path": "10-support/03-bridge/sharedbrain-interface.py",
+      "accessCount": 1,
+      "lastAccessed": 1772168526773,
+      "type": "directory"
+    },
+    {
+      "path": "10-support/03-bridge/sharedbrain_interface.py",
+      "accessCount": 1,
+      "lastAccessed": 1772168551630,
+      "type": "directory"
+    },
+    {
+      "path": "10-support/03-bridge",
+      "accessCount": 1,
+      "lastAccessed": 1772168578567,
       "type": "directory"
     }
   ],

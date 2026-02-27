@@ -54,7 +54,6 @@ class BrainCoreMixin:
 
         # V5 Initialization
         try:
-            import zk_poa
             from behavioral_fingerprint import FingerprintLogger
             from docker_manager import DroneSandboxManager
             from economy import NectarLedger, ResonanceBucket
@@ -95,18 +94,14 @@ class BrainCoreMixin:
             atexit.register(self.guard.recycle)
             atexit.register(self.pulse_engine.stop)
 
-            # RFC-003/011: Sovereignty & Keys (v2 Adaptation)
+            # RFC-003/011: Sovereignty & Keys (v2 only — v1 removed, insecure fallback)
             try:
                 from zk_poa_v2 import SecureZKPoA
                 self.poa = SecureZKPoA(root_dir=ROOT_DIR)
                 self.poa_version = "2.0"
             except (ImportError, Exception):
-                try:
-                    self.poa = zk_poa.ZKPoA(root_dir=ROOT_DIR)
-                    self.poa_version = "1.1"
-                except Exception:
-                    self.poa = zk_poa.ZKPoA()
-                    self.poa_version = "1.0"
+                self.poa = None
+                self.poa_version = "unavailable"
 
             try:
                 self.km = SovereignKeyManager(root_dir=ROOT_DIR)

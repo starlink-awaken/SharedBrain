@@ -94,8 +94,12 @@ class SQLCipherManager:
         Returns:
             Derived key (hex encoded)
         """
-        # Use SHA-256 for key derivation (compatible with SQLCipher)
-        derived = hashlib.sha256(password.encode()).hexdigest()
+        # PBKDF2-HMAC-SHA256 key derivation with random salt
+        # Salt is stored alongside the derived key; password alone is insufficient
+        salt = os.urandom(32)
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations=600_000)
+        # Encode as hex(salt) + ":" + hex(dk) so salt can be recovered on next call
+        derived = salt.hex() + ":" + dk.hex()
         return derived
 
     def _get_or_create_key(self) -> str:

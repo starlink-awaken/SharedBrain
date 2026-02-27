@@ -83,6 +83,18 @@
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-27 12:33:02.535442",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-27 12:42:33.459527",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "status"
     }
   ]
 }
