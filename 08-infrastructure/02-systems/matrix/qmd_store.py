@@ -156,3 +156,14 @@ class QMDStore:
             if tag in self.index["tags"]:
                 results.update(self.index["tags"][tag])
         return [n for n in [self.get_node(nid) for nid in results] if n is not None]
+
+    def get_index_size(self) -> dict:
+        """Return basic stats about the index."""
+        index_str = json.dumps(self.index)
+        return {
+            "node_count": len(self.index.get("nodes", {})),
+            "tag_count": len(self.index.get("tags", {})),
+            "link_count": len(self.index.get("links", {})),
+            "index_chars": len(index_str),
+            "index_tokens_approx": len(index_str) // 4,
+        }
