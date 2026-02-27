@@ -350,6 +350,11 @@ Cache: {status['cache_entries']} entries
         if not path.exists():
             return f"Error: Path {target} not found."
 
+        if path.is_dir():
+            entries = sorted(path.iterdir(), key=lambda p: (p.is_file(), p.name))
+            listing = "\n".join(f"  {'📁' if e.is_dir() else '📄'} {e.name}" for e in entries[:50])
+            return f"\n[DIRECTORY: {target}]\n{listing}"
+
         try:
             content = path.read_text(encoding='utf-8')
             # Extract frontmatter
