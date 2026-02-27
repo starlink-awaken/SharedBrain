@@ -26,6 +26,11 @@ _HELP_TEXT = """
   synapse       突触持久化 + 治理检查
   sync          治理同步 (更新追踪文件)
 
+\033[1m【提案驱动开发 PDD — RFC-020】\033[0m
+  pdd-status    RFC 仪表盘 (active/draft/all)
+  propose <标题> 新建提案 (自动分配 RFC ID + 注册 DB)
+  close <RFC-ID> 关闭提案 (校验任务完成 + 写复盘存根)
+
 \033[1m【知识 & 检索】\033[0m
   find <q>      内部知识搜索
   recall <q>    向量记忆召回
