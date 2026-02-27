@@ -90,5 +90,6 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [ops.py](./ops.py)
 - [system_health_radar.py](./system_health_radar.py)
 - [hypothesis_engine.py](./hypothesis_engine.py)
+- [logging_config.py](./logging_config.py)
 
 - [INDEX.md](./INDEX.md)

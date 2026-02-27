@@ -14,25 +14,25 @@ from pathlib import Path
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
 
 # ── Pillars ──────────────────────────────────────────────────────────────────
-HEAVEN_DIR = ROOT_DIR / "02-heaven"
-GOVERNANCE_DIR = ROOT_DIR / "04-governance"
-ACTORS_DIR = ROOT_DIR / "05-actors"
-CONTEXT_DIR = ROOT_DIR / "06-context"
-MEMORY_DIR = ROOT_DIR / "07-memory"
-INFRA_DIR = ROOT_DIR / "08-infrastructure"
-OUTPUT_DIR = ROOT_DIR / "09-output"
-SUPPORT_DIR = ROOT_DIR / "10-support"
+HEAVEN_DIR: Path = ROOT_DIR / "02-heaven"
+GOVERNANCE_DIR: Path = ROOT_DIR / "04-governance"
+ACTORS_DIR: Path = ROOT_DIR / "05-actors"
+CONTEXT_DIR: Path = ROOT_DIR / "06-context"
+MEMORY_DIR: Path = ROOT_DIR / "07-memory"
+INFRA_DIR: Path = ROOT_DIR / "08-infrastructure"
+OUTPUT_DIR: Path = ROOT_DIR / "09-output"
+SUPPORT_DIR: Path = ROOT_DIR / "10-support"
 
 # ── Key sub-paths ─────────────────────────────────────────────────────────────
-SCRIPTS_DIR = SUPPORT_DIR / "01-scripts"
-BRIDGE_DIR = SUPPORT_DIR / "03-bridge"
-SYSTEMS_DIR = INFRA_DIR / "02-systems"
-SQLITE_DIR = MEMORY_DIR / "04-sqlite"
-BACKUPS_DIR = MEMORY_DIR / "11-backups"
+SCRIPTS_DIR: Path = SUPPORT_DIR / "01-scripts"
+BRIDGE_DIR: Path = SUPPORT_DIR / "03-bridge"
+SYSTEMS_DIR: Path = INFRA_DIR / "02-systems"
+SQLITE_DIR: Path = MEMORY_DIR / "04-sqlite"
+BACKUPS_DIR: Path = MEMORY_DIR / "11-backups"
 
 # ── Databases ─────────────────────────────────────────────────────────────────
-HIVE_CORE_DB = ROOT_DIR / "HIVE_CORE.db"
-HIVE_MEMORY_DB = SQLITE_DIR / "hive_memory.db"
+HIVE_CORE_DB: Path = ROOT_DIR / "HIVE_CORE.db"
+HIVE_MEMORY_DB: Path = SQLITE_DIR / "hive_memory.db"
 
 # ── Logs ──────────────────────────────────────────────────────────────────────
-LOGS_DIR = ROOT_DIR / "logs"
+LOGS_DIR: Path = ROOT_DIR / "logs"
