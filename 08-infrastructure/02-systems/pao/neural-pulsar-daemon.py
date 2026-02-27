@@ -1,3 +1,8 @@
+# DEPRECATED: This file is superseded by RFC-026 (HivePulseEngine).
+# See: 08-infrastructure/02-systems/hive/pulse_engine.py
+# Do NOT use this file. It remains for historical reference only.
+# Status: DEPRECATED since 2026-02-27
+
 """
 Neural Pulsar Daemon — PAO Engine Core
 RFC-016: Neural Pulsar Daemon & Cognitive Loop Closure
