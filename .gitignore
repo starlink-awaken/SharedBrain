@@ -93,3 +93,8 @@ docs/_templates/
 
 # Hive core runtime database (auto-generated, grows unbounded)
 HIVE_CORE.db
+
+# Environment variables (secrets)
+.env
+.env.local
+.env.*.local

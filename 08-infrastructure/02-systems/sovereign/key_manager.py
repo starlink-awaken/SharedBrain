@@ -48,14 +48,10 @@ class SovereignKeyManager:
         master_secret = os.environ.get("SHAREDBRAIN_SOVEREIGN_KEY")
 
         if master_secret is None:
-            # 开发模式回退：使用临时密钥并警告
-            import warnings
-            warnings.warn(
-                "SHAREDBRAIN_SOVEREIGN_KEY not set. Using development fallback key. "
-                "Set SHAREDBRAIN_SOVEREIGN_KEY environment variable for production.",
-                UserWarning, stacklevel=2
+            raise SovereignKeyMissingError(
+                "SHAREDBRAIN_SOVEREIGN_KEY environment variable is not set. "
+                "Generate a 32+ character random key and export it before starting SharedBrain."
             )
-            return "dev_fallback_key_do_not_use_in_production_32"
 
         if len(master_secret) < self.MIN_KEY_LENGTH:
             raise SovereignKeyMissingError(

@@ -1,7 +1,7 @@
 {
   "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"echo '{\\\"context\\\":{\\\"max\\\":200000,\\\"used\\\":80000},\\\"model\\\":{\\\"display_name\\\":\\\"GLM-4.7\\\"}}' | /Users/xiamingxing/.claude/statusline-command.sh normal 2>/dev/null | grep -E \\\"ENV:|MDL:\\\"\"...",
-  "error": "Exit code 2\nrg: error parsing flag -E: grep config error: unknown encoding: ENV:|MDL:\n\nrg: error parsing flag -E: grep config error: unknown encoding: ENV:|MDL:",
-  "timestamp": "2026-02-27T02:24:07.975Z",
+  "tool_input_preview": "{\"command\":\"./brain whoami\",\"description\":\"执行冷启动第1步 - whoami\"}",
+  "error": "Exit code 1\n\u001b[36m🧠 SharedBrain Sovereign Bridge (Bun-Powered)\u001b[0m\n[Bridge] Warning: ILS Core (ils_core.py) not found. Falling back to stubs.\n[Bridge] Warning: ILS Core (ils_core.py) not found. Falling back to stubs.\nCRITICAL: Guardian dependencies missing: No module named 'yaml'\n\u001b[31m❌ Command failed with exit code 1\u001b[0m\n\n\u001b[36m🧠 SharedBrain Sovereign Bridge (Bun-Powered)\u001b[0m\n[Bridge] Warning: ILS Core (ils_core.py) not found. Falling back to stubs.\n[Bridge] Warning: ILS Core (ils_core.py) not ...",
+  "timestamp": "2026-02-27T05:12:33.508Z",
   "retry_count": 1
 }
