@@ -42,7 +42,7 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - [x] **RFC-014 2.5-C**: Fix `ask()` blocking `input()` — `sys.stdin.isatty()` guard in both bridge files
 - [x] **RFC-014 2.5-D**: EventBus deprecation warning + caller migration guide
 - [x] **RFC-014 2.5-E**: Archive `genesis-cortex/` + `hybrid-cortex/` → `09-output/02-archive/`
-- [ ] **RFC-014 2.5-F**: Bridge mixin baseline tests (zero coverage)
+- [x] **RFC-014 2.5-F**: Bridge mixin baseline tests — 27 tests in tests/test_bridge_mixins.py ✅ 2026-02-27
 
 ### Phase 3: Governance & Memory Integrity (RFC-015) ✅ COMPLETED 2026-02-27
 - [x] **3-A**: Fix In-Situ Governor stubs — real `SystemHealthManager` + `InterruptManager`
@@ -67,7 +67,7 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 
 
 - [x] **Task 1: Sovereign Guardrail Closure (v5.2 blocker)**: Ship Ethics-Override (interactive CLI), Physic-Guard (ILS path leak prevention), and AST/Compile preflight gate in `brain.ts`. ✅
-- [ ] **GENE Pack Persistence**: Move `CapabilityPack` hardcoded registry in `gene_master.py` to a new `capability_packs` SQLite table.
+- [x] **GENE Pack Persistence**: GeneRegistry SQLite API with add/remove/list_capability_packs + 16 tests ✅ 2026-02-27
 - [ ] **Distributed SkillForge**: Connect `MEMRL` to `Sovereign Relay` for cross-node experience distillation.
 - [ ] **Gene Library Expansion**: Distill and archive at least 10 high-utility Genes from diverse sessions. (Current: 3/10)
 
@@ -84,13 +84,13 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 
 #### V5 Post-MVP Hardening - Review Needed ⚠️
 - [ ] Review `HiveMemory` implementation for completeness and correctness.
-- [ ] Verify ZK-PoA Handshake (real cryptography) implementation in `zk_poa.py`.
+- [x] Verify ZK-PoA Handshake — Schnorr ZKP (RFC-3526 Group-14) implemented, 18 tests pass ✅ 2026-02-27
 - [ ] Review ResidualExtractor LLM pipeline integration.
 - [ ] Update plan status once review is complete.
 - **Reference**: `.sisyphus/plans/v5-post-mvp-hardening.md`
 
 #### Agentic Workflow Phase 1 - Review Needed ⚠️
-- [ ] Verify `ReActLoop` controller implementation exists and follows RFC skeleton.
+- [x] Verify `ReActLoop` controller implementation — real 602-line impl, 22 tests in tests/test_react_loop.py ✅ 2026-02-27
 - [ ] Review unit tests for state transitions, timeout, and error handling.
 - [ ] Confirm LLM stub integration points are documented for future Hybrid Cortex wiring.
 - [ ] Update plan status once review is complete.
@@ -120,7 +120,7 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 
 - [ ] **Task 1: Sovereign Guardrail Closure (v5.2 blocker)**: Ship Ethics-Override (interactive CLI), Physic-Guard (ILS path leak prevention), and AST/Compile preflight gate in `brain.ts`.
 - [ ] **RFC-014 Refinement**: Implement interactive CLI `Ethics-Override` prompt (currently placeholder).
-- [ ] **GENE Pack Persistence**: Move `CapabilityPack` hardcoded registry in `gene_master.py` to a new `capability_packs` SQLite table.
+- [x] **GENE Pack Persistence**: GeneRegistry SQLite API with add/remove/list_capability_packs + 16 tests ✅ 2026-02-27
 - [ ] **System-wide Audit Hardening**: Implement `Physic-Guard` in ILS to prevent path leaks. Add mandatory AST/Compile check in `brain.ts` for pre-flight safety.
 - [ ] **Distributed SkillForge**: Connect `MEMRL` to `Sovereign Relay` for cross-node experience distillation.
 - [ ] **Gene Library Expansion**: Distill and archive at least 10 high-utility Genes from diverse sessions. (Current: 3/10)
