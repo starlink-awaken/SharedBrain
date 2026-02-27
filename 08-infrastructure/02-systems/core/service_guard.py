@@ -23,7 +23,7 @@ class ServiceGuard:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
         self.ollama_url = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-        self.ephemeral_services = set()
+        self.ephemeral_services: set[str] = set()
         self.is_possessive_mode = os.environ.get("SHAREDBRAIN_POSSESSION", "0") == "1"
 
     def get_service_status(self, service_name: str = "ollama") -> str:
@@ -84,7 +84,7 @@ class ServiceGuard:
 
         return False
 
-    def recycle(self):
+    def recycle(self) -> None:
         """
         根据 RFC-025 规则回收资源
         """
