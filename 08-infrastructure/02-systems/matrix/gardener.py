@@ -191,13 +191,65 @@ class FileSystemGuardian:
         return False
 
     def _is_gene_protected(self, rel_path: str) -> bool:
-        """Check if file is an artifact of a Gene expression."""
+        """Check if file is a Gene-expressed artifact.
+
+        Uses two-tier matching (Persistent GEP Fingerprinting):
+        1. Content fingerprint: SHA-256 hash of file stored at Gene expression time.
+           Robust against renames and refactors — survives name changes.
+        2. Name fallback: gene.name substring match (legacy, fast pre-filter).
+
+        Fingerprint store: .runtime/quarantine/gene_fingerprints.json
+        Format: { "sha256_hex": ["gene_name", ...], ... }
+        """
+        file_path = ROOT_DIR / rel_path
+
+        # Tier 1: content fingerprint lookup
+        fingerprint_db_path = self.quarantine_dir / "gene_fingerprints.json"
+        if fingerprint_db_path.exists() and file_path.exists():
+            try:
+                with open(fingerprint_db_path) as f:
+                    fp_db: dict = json.load(f)
+                file_hash = self._calculate_hash(file_path)
+                if file_hash in fp_db:
+                    return True
+            except (OSError, json.JSONDecodeError, ValueError):
+                pass  # fall through to tier 2
+
+        # Tier 2: name-based fallback (original behaviour)
         context = {"query": rel_path}
         active_genes = self.memrl.get_genes_for_context(context)
-        # If any active gene's pattern or name matches the file
         for gene in active_genes:
             if gene.name.lower() in rel_path.lower():
                 return True
+        return False
+
+    def register_gene_fingerprint(self, file_path: Path, gene_name: str) -> None:
+        """Register a file's content fingerprint as a Gene-protected artifact.
+
+        Call this whenever a Gene expression produces or adopts a file so that
+        future scans can recognise it even if it is renamed.
+
+        Args:
+            file_path: Absolute path to the file being registered.
+            gene_name:  Name of the Gene that produced/owns this file.
+        """
+        fingerprint_db_path = self.quarantine_dir / "gene_fingerprints.json"
+        fp_db: dict = {}
+        if fingerprint_db_path.exists():
+            try:
+                with open(fingerprint_db_path) as f:
+                    fp_db = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                fp_db = {}
+
+        file_hash = self._calculate_hash(file_path)
+        owners = fp_db.get(file_hash, [])
+        if gene_name not in owners:
+            owners.append(gene_name)
+        fp_db[file_hash] = owners
+
+        with open(fingerprint_db_path, "w") as f:
+            json.dump(fp_db, f, indent=2)
         return False
 
     def enforce(self):

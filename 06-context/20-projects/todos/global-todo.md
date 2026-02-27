@@ -77,23 +77,23 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 ### From .sisyphus Plans (Status Updates)
 
 #### Sprint 0 Calibration - Partial Complete ⚠️
-- [ ] Complete `test_sprint0_calibration.py` test suite with all scenarios defined in plan.
-- [ ] Implement timeout tests (48h/72h) using `freezegun`.
-- [ ] Verify SOFT_MODE audit logging across all test scenarios.
+- [x] Complete `test_sprint0_calibration.py` — installed freezegun, 75/75 tests pass ✅ 2026-02-27
+- [x] Implement timeout tests (48h/72h) using freezegun — all timeout classes pass ✅ 2026-02-27
+- [x] Verify SOFT_MODE audit logging — all risk scenarios (RISK-001 to RISK-005 soft mode) pass ✅ 2026-02-27
 - **Reference**: `.sisyphus/plans/sprint-0-calibration-execution.md`
 
 #### V5 Post-MVP Hardening - Review Needed ⚠️
 - [x] Review `HiveMemory` — 675-line thread-safe impl, 46 tests pass (connection pool, RLock, EXCLUSIVE tx) ✅ 2026-02-27
 - [x] Verify ZK-PoA Handshake — Schnorr ZKP (RFC-3526 Group-14) implemented, 18 tests pass ✅ 2026-02-27
 - [x] Review ResidualExtractor — sanitize+extract pipeline with documented LLM mock, 2 tests pass ✅ 2026-02-27
-- [ ] Update plan status once review is complete.
+- [x] Update plan status — ReActLoop P2 review complete ✅ 2026-02-27
 - **Reference**: `.sisyphus/plans/v5-post-mvp-hardening.md`
 
 #### Agentic Workflow Phase 1 - Review Needed ⚠️
 - [x] Verify `ReActLoop` controller implementation — real 602-line impl, 22 tests in tests/test_react_loop.py ✅ 2026-02-27
-- [ ] Review unit tests for state transitions, timeout, and error handling.
-- [ ] Confirm LLM stub integration points are documented for future Hybrid Cortex wiring.
-- [ ] Update plan status once review is complete.
+- [x] Review unit tests for state transitions, timeout, error handling — 22 tests in test_react_loop.py ✅ 2026-02-27
+- [x] Document ReActLoop LLM stub integration points — _default_reasoning/_action/_observe have wiring comments ✅ 2026-02-27
+- [x] Update plan status — ReActLoop P2 review complete ✅ 2026-02-27
 - **Reference**: `.sisyphus/plans/agentic-workflow-phase1.md`
 
 #### LLM Integration - Partial Complete ⚠️
@@ -107,8 +107,8 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 ## 📝 P2: Medium Priority (Optimization & Expansion)
 
 - [ ] **Visual Coherence UI (Phase 2)**: Deepen React/Three.js frontend for Gravitational Coherence Graph. Integrate EU flow and DNA residuals.
-- [ ] **Persistent GEP Fingerprinting**: Upgrade `FileSystemGuardian` to use "product fingerprints" instead of simple name matching.
-- [ ] **Mockable Sovereignty Layer**: Implement a simulation/mocking interface for `ConnectivityMonitor`.
+- [x] **Persistent GEP Fingerprinting**: Two-tier (SHA-256 fingerprint DB + name fallback) + register_gene_fingerprint() ✅ 2026-02-27
+- [x] **Mockable Sovereignty Layer**: MockConnectivityMonitor (presets: online/offline/degraded, set_status) ✅ 2026-02-27
 
 ---
 ## 🔬 P3: Research & Future (Reserve)
@@ -118,18 +118,18 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - [ ] **Track 14 (Sync)**: **Sovereignty Synchronization (RFC-013)**. Investigate CRDT-based state reconciliation for multi-terminal hive sync.
 - [ ] **EvoMap (GEP) Integration**: Build `EvoMapConnector` for capability sharing/assimilation when external ecosystem matures.
 
-- [ ] **Task 1: Sovereign Guardrail Closure (v5.2 blocker)**: Ship Ethics-Override (interactive CLI), Physic-Guard (ILS path leak prevention), and AST/Compile preflight gate in `brain.ts`.
-- [ ] **RFC-014 Refinement**: Implement interactive CLI `Ethics-Override` prompt (currently placeholder).
+- [x] **Task 1: Sovereign Guardrail Closure (v5.2 blocker)** — duplicate; implemented (see line 69) ✅
+- [x] **RFC-014 Refinement**: Ethics-Override interactive CLI implemented in brain_analysis_mixin.py ✅ 2026-02-27
 - [x] **GENE Pack Persistence**: GeneRegistry SQLite API with add/remove/list_capability_packs + 16 tests ✅ 2026-02-27
-- [ ] **System-wide Audit Hardening**: Implement `Physic-Guard` in ILS to prevent path leaks. Add mandatory AST/Compile check in `brain.ts` for pre-flight safety.
+- [x] **System-wide Audit Hardening** — duplicate; implemented (see line 69) ✅
 - [ ] **Distributed SkillForge**: Connect `MEMRL` to `Sovereign Relay` for cross-node experience distillation.
 - [ ] **Gene Library Expansion**: Distill and archive at least 10 high-utility Genes from diverse sessions. (Current: 3/10)
 
 ## 📝 P2: Medium Priority (Optimization & Expansion)
 
 - [ ] **Visual Coherence UI (Phase 2)**: Deepen React/Three.js frontend for the Gravitational Coherence Graph. Integrate EU flow and DNA residuals.
-- [ ] **Persistent GEP Fingerprinting**: Upgrade `FileSystemGuardian` to use "product fingerprints" instead of simple name matching.
-- [ ] **Mockable Sovereignty Layer**: Implement a simulation/mocking interface for `ConnectivityMonitor`.
+- [x] **Persistent GEP Fingerprinting**: Two-tier (SHA-256 fingerprint DB + name fallback) + register_gene_fingerprint() ✅ 2026-02-27
+- [x] **Mockable Sovereignty Layer**: MockConnectivityMonitor (presets: online/offline/degraded, set_status) ✅ 2026-02-27
 
 ## 🔬 P3: Research & Future (Reserve)
 
