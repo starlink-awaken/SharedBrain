@@ -626,7 +626,22 @@ class _SharedBrainInterface_ARCHIVE:
         # 3. Trigger Pulse
         self.pulse_engine.trigger_now()
 
-        return f"Query '{query}' injected. Pulse cycle complete. Check 09-output for results."
+        # 4. Call LLM via router (RFC-012)
+        try:
+            import sys as _sys
+            _llm_router_path = str(ROOT_DIR / "10-support/02-tools")
+            if _llm_router_path not in _sys.path:
+                _sys.path.insert(0, _llm_router_path)
+            from llm_router.router import LLMRouter
+            router = LLMRouter()
+            prompt_to_send = full_prompt if 'full_prompt' in dir() else query
+            result = router.chat(prompt_to_send)
+            response_text = result.get("content", "")
+            model_used = result.get("model", "unknown")
+            print(f"   [LLM] Response from {model_used} ({result.get('tokens_used', 0)} tokens, {result.get('latency', 0):.2f}s)")
+            return response_text
+        except Exception as e:
+            return f"⚠️ LLM call failed: {e}\n[Fallback] Query '{query}' logged to event bus. Check 09-output for results."
 
     def sync(self) -> str:
         return self._run_script("governance_sync.py")

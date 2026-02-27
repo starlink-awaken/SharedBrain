@@ -15,20 +15,36 @@ class GeneRegistry:
         self._ensure_capability_metadata()
 
     def _ensure_capability_metadata(self):
-        """确保基础能力包定义在数据库中存在."""
-        # 预定义能力包及其包含的 gene_ids
-        default_packs = {
-            "Architect_Hardener": ["Architect", "Security_Base"],
-            "Security_Auditor": ["L0_Rules", "Audit_Core"],
-            "Speed_Optimizer": ["Vector_Cache", "SQLite_Logic"]
-        }
-        # 这里仅作逻辑示意，实际可存储在独立的 capability_packs 表中
-        # 目前直接在类内存中维护映射，逻辑上通过 gene_id 关联
-        self.capability_map = default_packs
+        """确保能力包定义在 capability_packs 表中存在 (RFC-012 SQLite migration)."""
+        # Create capability_packs table if not exists
+        self.memory.execute_write("""
+            CREATE TABLE IF NOT EXISTS capability_packs (
+                pack_id   TEXT NOT NULL,
+                gene_id   TEXT NOT NULL,
+                PRIMARY KEY (pack_id, gene_id)
+            )
+        """)
+        # Seed default packs if table is empty
+        existing = self.memory.execute_read("SELECT COUNT(*) as cnt FROM capability_packs")
+        if not existing or existing[0]["cnt"] == 0:
+            default_packs = {
+                "Architect_Hardener": ["Architect", "Security_Base"],
+                "Security_Auditor": ["L0_Rules", "Audit_Core"],
+                "Speed_Optimizer": ["Vector_Cache", "SQLite_Logic"]
+            }
+            for pack_id, gene_ids in default_packs.items():
+                for gene_id in gene_ids:
+                    self.memory.execute_write(
+                        "INSERT OR IGNORE INTO capability_packs (pack_id, gene_id) VALUES (?, ?)",
+                        (pack_id, gene_id)
+                    )
 
     def get_pack_genes(self, pack_id: str) -> list[str]:
-        """返回能力包包含的 gene_id 列表."""
-        return self.capability_map.get(pack_id, [])
+        """返回能力包包含的 gene_id 列表 (从 capability_packs 表查询)."""
+        rows = self.memory.execute_read(
+            "SELECT gene_id FROM capability_packs WHERE pack_id = ?", (pack_id,)
+        )
+        return [r["gene_id"] for r in rows]
 
     def load_capability_pack(self, pack_id: str, agent_id: str = "unknown") -> list[dict]:
         """
