@@ -843,23 +843,23 @@ class InSituGovernor:
             try:
                 from system_loader import ModuleLoaders
 
-                return ModuleLoaders.load_health_manager()
+                manager = ModuleLoaders.load_health_manager()
+                # RFC-015: ModuleLoaders returns the CLASS, not an instance — instantiate if needed
+                if isinstance(manager, type):
+                    manager = manager()
             except ImportError:
-                pass
+                # Fallback to direct import (handling hyphen filename)
+                try:
+                    module = importlib.import_module("health_manager")
+                except ImportError:
+                    module = importlib.import_module("health-manager")
+                manager = module.SystemHealthManager()
 
-            # Fallback to direct import (handling hyphen)
-            try:
-                module = importlib.import_module("health_manager")
-            except ImportError:
-                module = importlib.import_module("health-manager")
-
-            manager = module.SystemHealthManager()
             manager.db_path = self.event_db_path
             manager.archive_dir = self._resolve_path("07-memory/12-archive")
             os.makedirs(manager.archive_dir, exist_ok=True)
             return manager
         except Exception as e:
-            # 🎯 P0-2 Fix: Return fallback instead of None
             logging.warning(f"[Governor] Health manager load failed: {e}, using fallback")
             manager = _StubHealthManager()
             manager.db_path = self.event_db_path

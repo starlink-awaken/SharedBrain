@@ -38,6 +38,10 @@ __all__ = [
     "retrieve_context",
     "search_knowledge",
     "get_health_data",
+    # Backward-compat aliases (RFC-015 3-C)
+    "build_graph",
+    "query_graph",
+    "health_report",
     # Low-level utilities (for advanced usage)
     "parse_layermap",
     "resolve_layer",
@@ -1972,3 +1976,9 @@ Examples:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# RFC-015 3-C: Backward-compat aliases used by 10-support/01-scripts/cli.py
+# These names were not in __all__ but are imported by cli.py at runtime.
+build_graph = build_graph_data          # alias: build_graph → build_graph_data
+query_graph = query_knowledge_graph     # alias: query_graph → query_knowledge_graph
+health_report = get_health_data         # alias: health_report → get_health_data

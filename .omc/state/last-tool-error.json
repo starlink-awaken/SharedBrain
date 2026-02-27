@@ -1,7 +1,7 @@
 {
   "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"./brain whoami\",\"description\":\"执行冷启动第1步 - whoami\"}",
-  "error": "Exit code 1\n\u001b[36m🧠 SharedBrain Sovereign Bridge (Bun-Powered)\u001b[0m\n[Bridge] Warning: ILS Core (ils_core.py) not found. Falling back to stubs.\n[Bridge] Warning: ILS Core (ils_core.py) not found. Falling back to stubs.\nCRITICAL: Guardian dependencies missing: No module named 'yaml'\n\u001b[31m❌ Command failed with exit code 1\u001b[0m\n\n\u001b[36m🧠 SharedBrain Sovereign Bridge (Bun-Powered)\u001b[0m\n[Bridge] Warning: ILS Core (ils_core.py) not found. Falling back to stubs.\n[Bridge] Warning: ILS Core (ils_core.py) not ...",
-  "timestamp": "2026-02-27T05:12:33.508Z",
+  "tool_input_preview": "{\"command\":\"python3 -c \\\"import cryptography; print('cryptography version:', cryptography.__version__)\\\"\",\"description\":\"Verify cryptography module is importable\"}",
+  "error": "Exit code 1\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import cryptography; print('cryptography version:', cryptography.__version__)\n                                                        ^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'cryptography' has no attribute '__version__'\n\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import cryptography; print('cryptography version:', cryptography.__version__)\n                         ...",
+  "timestamp": "2026-02-27T05:57:46.358Z",
   "retry_count": 1
 }
