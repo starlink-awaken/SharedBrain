@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+DEPRECATED (RFC-012/RFC-013): Use 08-infrastructure/02-systems/phase3/bus/ instead.
+This module is retained for backward-compat only. Do NOT add new subscribers here.
+
 Secure Event Bus with Authentication and Authorization
 
 This module provides a secure event bus implementation with:
