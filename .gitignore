@@ -82,3 +82,11 @@ tests/test_fingerprints_tmp.json
 check_full.txt
 redundant_files.txt
 todos_all.txt
+
+# Sphinx docs
+docs/_build/
+docs/_static/
+docs/_templates/
+
+# SQLite advisory lock files
+*.lock

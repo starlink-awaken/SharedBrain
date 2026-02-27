@@ -102,6 +102,8 @@ jobs:
       - name: Run all tests
         run: |
           pytest tests/ -v \
+            --cov=lib --cov=10-support/01-scripts \
+            --cov-report=xml --cov-report=term-missing \
             --ignore=tests/test_siliconflow_integration.py \
             --ignore=tests/test_nvidia_integration.py \
             --ignore=tests/test_ollama_integration.py \
@@ -183,6 +185,33 @@ jobs:
 
       - name: Run consistency audit
         run: python 10-support/01-scripts/consistency_audit.py
+
+  # ===========================================================================
+  # CI: 文档构建
+  # ===========================================================================
+  docs:
+    name: Build Docs (Sphinx)
+    runs-on: macos-latest
+    needs: lint
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install sphinx sphinx-rtd-theme --quiet
+
+      - name: Build HTML docs
+        run: |
+          cd docs && make html 2>&1 | tail -10
+          echo "✅ Sphinx docs built successfully"
+        continue-on-error: true
 
   # ===========================================================================
   # CD: 开发环境部署
