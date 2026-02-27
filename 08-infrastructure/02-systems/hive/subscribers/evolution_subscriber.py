@@ -166,8 +166,14 @@ class EvolutionSubscriber:
         if not self.matrix_path.exists():
             return
 
-        with open(self.matrix_path, encoding="utf-8") as f:
-            matrix = json.load(f)
+        try:
+            with open(self.matrix_path, encoding="utf-8") as f:
+                content = f.read()
+            if not content.strip():
+                return  # File being written by another process; skip this cycle
+            matrix = json.loads(content)
+        except (json.JSONDecodeError, OSError):
+            return  # Race condition or I/O error; skip silently
 
         nodes = matrix.get("nodes", [])
         # 简单的演化逻辑：如果同步率高且负载低，提升 infra 节点的成熟度

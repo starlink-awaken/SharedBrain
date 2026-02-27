@@ -23,6 +23,18 @@
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "cleanup"
+    },
+    {
+      "timestamp": "2026-02-27 10:01:16.534310",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-27 10:02:14.600131",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
     }
   ]
 }

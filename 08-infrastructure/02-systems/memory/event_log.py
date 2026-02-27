@@ -345,6 +345,10 @@ class EventLogManager:
                 )
                 return hash_result.stdout.strip()[:12]
             return None
+        except subprocess.CalledProcessError as e:
+            if e.returncode != 128:  # 128 = index.lock contention; data on disk, will sync next cycle
+                print(f"Git batch sync error: {e}")
+            return None
         except Exception as e:
             print(f"Git batch sync error: {e}")
             return None
