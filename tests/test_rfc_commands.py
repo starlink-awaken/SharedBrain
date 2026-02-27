@@ -432,3 +432,63 @@ def test_write_council_report_idempotent(tmp_path):
     assert len(reports) == 1
     # First debate id should be retained
     assert "deb00001" in reports[0].read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Gap-8: Hive Bulletin integration tests
+# ---------------------------------------------------------------------------
+
+def test_rfc_events_emit_appends_to_bulletin(tmp_path):
+    """emit() appends an RFC lifecycle entry to bulletin.md (Gap-8)."""
+    import rfc_events
+
+    bulletin = tmp_path / "bulletin.md"
+    bulletin.write_text("# Hive Bulletin\n", encoding="utf-8")
+
+    orig_path = rfc_events.BULLETIN_PATH
+    rfc_events.BULLETIN_PATH = bulletin
+    try:
+        rfc_events.emit("completed", "RFC-GAP8-TEST", db_path=tmp_path / "nodb.db")
+    finally:
+        rfc_events.BULLETIN_PATH = orig_path
+
+    content = bulletin.read_text(encoding="utf-8")
+    assert "RFC-GAP8-TEST" in content
+    assert "RFC Completed" in content
+    assert "rfc.completed" in content
+
+
+def test_rfc_events_emit_bulletin_missing_file_survives(tmp_path):
+    """emit() never raises even if bulletin.md is missing."""
+    import rfc_events
+
+    orig_path = rfc_events.BULLETIN_PATH
+    rfc_events.BULLETIN_PATH = tmp_path / "nonexistent_dir" / "bulletin.md"
+    try:
+        eid = rfc_events.emit("created", "RFC-SAFE", db_path=tmp_path / "nodb.db")
+        assert eid  # still returns a valid event_id
+    finally:
+        rfc_events.BULLETIN_PATH = orig_path
+
+
+def test_rfc_events_emit_all_lifecycle_labels(tmp_path):
+    """All known lifecycle event types produce a labelled bulletin entry."""
+    import rfc_events
+
+    bulletin = tmp_path / "bulletin.md"
+    bulletin.write_text("", encoding="utf-8")
+
+    orig_path = rfc_events.BULLETIN_PATH
+    rfc_events.BULLETIN_PATH = bulletin
+    try:
+        for ev in ("created", "promoted", "started", "completed", "cancelled"):
+            rfc_events.emit(ev, f"RFC-{ev.upper()}", db_path=tmp_path / "nodb.db")
+    finally:
+        rfc_events.BULLETIN_PATH = orig_path
+
+    content = bulletin.read_text(encoding="utf-8")
+    assert "RFC Created" in content
+    assert "RFC Promoted" in content
+    assert "RFC Started" in content
+    assert "RFC Completed" in content
+    assert "RFC Cancelled" in content
