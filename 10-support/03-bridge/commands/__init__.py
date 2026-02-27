@@ -28,6 +28,7 @@ from .dev import DEV_COMMANDS
 from .governance import GOVERNANCE_COMMANDS
 from .memory import MEMORY_COMMANDS
 from .system import SYSTEM_COMMANDS
+from .tasks import TASKS_COMMANDS
 
 __all__ = ["get_dispatcher"]
 
@@ -41,6 +42,7 @@ def get_dispatcher() -> dict:
         DEV_COMMANDS,
         AI_COMMANDS,
         GOVERNANCE_COMMANDS,
+        TASKS_COMMANDS,
     ):
         registry.update(mapping)
     return registry

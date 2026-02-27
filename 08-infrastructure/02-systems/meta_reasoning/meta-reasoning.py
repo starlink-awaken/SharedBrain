@@ -13,7 +13,7 @@ class MetaReasoningEngine:
         self.root_dir = Path(root_dir)
         self.feedback_dir = self.root_dir / "07-memory/01-feedback"
         self.sops_dir = self.root_dir / "04-governance/04-sops"
-        self.proposals_dir = self.root_dir / "09-output/03-drafts/optimizations"
+        self.proposals_dir = self.root_dir / "04-governance/01-rfc/drafts"
         self._ensure_dirs()
 
     def _ensure_dirs(self):
@@ -57,22 +57,33 @@ class MetaReasoningEngine:
         return failures
 
     def _generate_proposal(self, failures: list[dict]):
-        """Generate an optimization proposal."""
-        proposal_id = f"OPT-{len(os.listdir(self.proposals_dir)) + 1}"
-        filename = f"{proposal_id}.md"
+        """Generate an optimization proposal as a proper RFC draft."""
+        from datetime import datetime
+
+        existing = [f.stem for f in self.proposals_dir.glob("RFC-OPT-*.md")]
+        seq = len(existing) + 1
+        rfc_id = f"RFC-OPT-{seq:03d}"
+        filename = f"{rfc_id}.md"
         filepath = self.proposals_dir / filename
+        today = datetime.now().strftime("%Y-%m-%d")
 
         content = f"""---
-Type: Proposal
+ID: {rfc_id}
+Type: RFC
 Status: DRAFT
-Target: NeuroFlow
-Generated: {os.path.basename(__file__)}
+Title: "Auto-Optimization: {failures[0]['type'] if failures else 'System'} Improvement"
+Owner: '@MetaReasoningEngine'
+Layer: L3
+Authority: 04-governance/INDEX.md
+Created: '{today}'
+Updated: '{today}'
+Strategy: Evolution
 ---
 
-# Optimization Proposal {proposal_id}
+# {rfc_id}: Auto-Generated Optimization Proposal
 
 ## 1. Problem Analysis
-Detected {len(failures)} execution errors in recent feedback.
+Detected {len(failures)} execution error(s) in recent feedback.
 Common patterns:
 """
         for f in failures[:5]:
@@ -90,7 +101,7 @@ Common patterns:
         with open(filepath, "w") as f:
             f.write(content)
 
-        print(f"[MetaReasoning] Generated proposal: {filepath}")
+        print(f"[MetaReasoning] Generated RFC draft: {filepath}")
 
 
 if __name__ == "__main__":
