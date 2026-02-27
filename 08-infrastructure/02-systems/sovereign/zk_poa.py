@@ -52,15 +52,18 @@ class ZKPoA:
         """Verifies if the proof is valid and context-aligned."""
         try:
             parts = proof.split(":")
-            if len(parts) != 4: return False
+            if len(parts) != 4:
+                return False
 
             fingerprint, core_hash, epoch, signature = parts
 
             # 1. Check hardware alignment
-            if fingerprint != self.get_device_fingerprint(): return False
+            if fingerprint != self.get_device_fingerprint():
+                return False
 
             # 2. Check software integrity
-            if core_hash != self.get_core_hash(): return False
+            if core_hash != self.get_core_hash():
+                return False
 
             # 3. Verify signature
             message = f"{fingerprint}:{core_hash}:{epoch}"

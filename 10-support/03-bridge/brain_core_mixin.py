@@ -154,7 +154,7 @@ class BrainCoreMixin:
             # Start the independent L0 Auditor thread
             self.v5_auditor.start()
             self.v5_enabled = True
-        except ImportError as e:
+        except (ImportError, Exception) as e:
             print(f"[Bridge] V5 Components not fully available: {e}")
             self.v5_enabled = False
 

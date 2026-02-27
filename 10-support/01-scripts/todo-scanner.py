@@ -33,9 +33,11 @@ P1_KEYWORDS = ['feature', 'implement', 'refactor', 'optimize', '功能', '优化
 def classify_priority(content: str) -> str:
     content_lower = content.lower()
     for kw in P0_KEYWORDS:
-        if kw in content_lower: return 'P0'
+        if kw in content_lower:
+            return 'P0'
     for kw in P1_KEYWORDS:
-        if kw in content_lower: return 'P1'
+        if kw in content_lower:
+            return 'P1'
     return 'P2'
 
 def scan_file(path: Path) -> list:
@@ -102,17 +104,20 @@ def scan_project():
 
     for src_dir in src_dirs:
         dir_path = PROJECT_ROOT / src_dir
-        if not dir_path.exists(): continue
+        if not dir_path.exists():
+            continue
 
         for path in dir_path.rglob('*'):
-            if not path.is_file(): continue
+            if not path.is_file():
+                continue
 
             str(path.relative_to(PROJECT_ROOT))
             if any(b in path.parts for b in blacklisted_dirs):
                 continue
 
             # 排除扫描器自身
-            if path.name == 'todo-scanner.py': continue
+            if path.name == 'todo-scanner.py':
+                continue
 
             todos = scan_file(path)
             all_todos.extend(todos)
@@ -121,7 +126,8 @@ def scan_project():
     for todo in all_todos:
         stats['total'] += 1
         stats[todo['priority']] += 1
-        if todo['type'] == _F: stats['FIXME'] += 1
+        if todo['type'] == _F:
+            stats['FIXME'] += 1
         module = todo['file'].split('/')[0]
         stats['by_module'][module] += 1
 

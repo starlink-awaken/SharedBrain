@@ -67,7 +67,8 @@ def test_evolution_subscriber_self_heal():
         print("❌ FAILURE: No patch event captured after pulse.")
 
     # Cleanup
-    if os.path.exists("test_hive.db"): os.remove("test_hive.db")
+    if os.path.exists("test_hive.db"):
+        os.remove("test_hive.db")
     os.remove(audit_db)
     if backup:
         os.rename("l0_audit.db.bak", audit_db)

@@ -15,10 +15,12 @@ def anchor_everything():
 
     for pillar in pillars:
         pillar_path = ROOT_DIR / pillar
-        if not pillar_path.exists(): continue
+        if not pillar_path.exists():
+            continue
 
         for root, _, files in os.walk(pillar_path):
-            if any(x in root for x in [".git", "node_modules", "99-backup"]): continue
+            if any(x in root for x in [".git", "node_modules", "99-backup"]):
+                continue
 
             index_path = Path(root) / "INDEX.md"
             if index_path.exists():

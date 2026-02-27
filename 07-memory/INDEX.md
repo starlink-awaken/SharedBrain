@@ -44,5 +44,6 @@ SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、�
 - [ep-feature-001.qmd](./ep-feature-001.qmd)
 - [ep-track1-001.qmd](./ep-track1-001.qmd)
 - [ep-track1-002.qmd](./ep-track1-002.qmd)
+- [memory_freezer.py](./memory_freezer.py)
 
 - [hive_memory.db-wal](./hive_memory.db-wal)

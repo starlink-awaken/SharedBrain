@@ -18,9 +18,12 @@ try:
     from zk_poa_v2 import ZKPoA
 except ImportError:
     # Fallback/Stubs for testing if modules not in path
-    class HiveMemory: pass
-    class NectarLedger: pass
-    class ZKPoA: pass
+    class HiveMemory:
+        pass
+    class NectarLedger:
+        pass
+    class ZKPoA:
+        pass
 
 class VisualDataAggregator:
     """

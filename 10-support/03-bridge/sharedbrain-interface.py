@@ -102,6 +102,7 @@ def log_safe_action(role: str, query: str, risk_level: str) -> None:
 # ---------------------------------------------------------------------------
 from sharedbrain_interface import SharedBrainInterface  # noqa: E402, F401
 
+
 # ── kept for reference only; real implementation is in the mixin files ──
 class _SharedBrainInterface_ARCHIVE:
     """Original monolithic class — archived for reference. Not used at runtime."""

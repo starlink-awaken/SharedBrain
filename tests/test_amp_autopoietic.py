@@ -91,10 +91,14 @@ def test_amp_full_cycle():
         print("❌ FAILURE: Entropy Radar did not trigger.")
 
     # Cleanup
-    if os.path.exists("test_amp.db"): os.remove("test_amp.db")
-    if deprecated_file.exists(): deprecated_file.unlink()
-    if wal_file.exists(): wal_file.unlink()
-    if os.path.exists(audit_db): os.remove(audit_db)
+    if os.path.exists("test_amp.db"):
+        os.remove("test_amp.db")
+    if deprecated_file.exists():
+        deprecated_file.unlink()
+    if wal_file.exists():
+        wal_file.unlink()
+    if os.path.exists(audit_db):
+        os.remove(audit_db)
     if backup:
         os.rename("l0_audit.db.bak", audit_db)
 

@@ -98,9 +98,11 @@ class ResonanceEngine:
             result = subprocess.run(cmd, capture_output=True, text=True, check=True)
             mutations = []
             for line in result.stdout.strip().split('\n'):
-                if not line: continue
+                if not line:
+                    continue
                 parts = line.split(None, 1)
-                if len(parts) < 2: continue
+                if len(parts) < 2:
+                    continue
                 status, path = parts
                 action = 'UPDATE' if status == 'M' else 'CREATE' if status == 'A' else 'DELETE'
                 mutations.append(Mutation(path, action))

@@ -56,7 +56,8 @@ def run_stress_test():
 
     # Cleanup
     memory.close()
-    if os.path.exists("metabolic_test.db"): os.remove("metabolic_test.db")
+    if os.path.exists("metabolic_test.db"):
+        os.remove("metabolic_test.db")
 
 if __name__ == "__main__":
     run_stress_test()

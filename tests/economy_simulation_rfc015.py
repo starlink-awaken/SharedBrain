@@ -25,7 +25,8 @@ def run_economic_simulation():
     print("--- Starting RFC-015 Full Cycle Simulation ---")
 
     db_path = 'sim_economy.db'
-    if os.path.exists(db_path): os.remove(db_path)
+    if os.path.exists(db_path):
+        os.remove(db_path)
 
     memory = HiveMemory(db_path=db_path)
     ledger = NectarLedger(memory)
@@ -77,7 +78,8 @@ def run_economic_simulation():
     print(f"   Creator: {c_final['eu_balance']:.4f} EU (Dividends received)")
 
     # 4. Cleanup
-    if os.path.exists(db_path): os.remove(db_path)
+    if os.path.exists(db_path):
+        os.remove(db_path)
     print("\n✅ Simulation Complete.")
 
 if __name__ == "__main__":

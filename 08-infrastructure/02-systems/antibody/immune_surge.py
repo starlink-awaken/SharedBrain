@@ -28,7 +28,8 @@ class ImmuneSurge:
                     "SELECT outcome FROM experiences WHERE concept='CortexPulse' ORDER BY id DESC LIMIT 1"
                 ).fetchone()
 
-                if not res: return False
+                if not res:
+                    return False
 
                 # Extract score from "Coherence=0.3905"
                 last_score = float(res[0].split('=')[-1])
@@ -37,7 +38,8 @@ class ImmuneSurge:
                 if (last_score - current_coherence) > 0.1:
                     print(f"[ImmuneSurge] ⚠️ COHERENCE COLLAPSE DETECTED: {last_score:.4f} -> {current_coherence:.4f}")
                     return True
-        except Exception: pass
+        except Exception:
+            pass
         return False
 
     def activate(self):

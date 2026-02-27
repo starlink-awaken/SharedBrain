@@ -92,7 +92,8 @@ def generate_evidence(
         }
         with socket.create_connection(('localhost', 8001), timeout=0.1) as sock:
             sock.sendall(json.dumps(msg).encode())
-    except Exception: pass
+    except Exception:
+        pass
 
     return str(evidence_file)
 

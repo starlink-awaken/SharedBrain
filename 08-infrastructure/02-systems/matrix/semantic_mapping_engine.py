@@ -28,7 +28,8 @@ class SemanticMappingEngine:
         self._loaded = False
 
     def load_mappings(self):
-        if not self.mapping_file.exists(): return
+        if not self.mapping_file.exists():
+            return
         with open(self.mapping_file) as f:
             data = yaml.safe_load(f) or {}
 
@@ -64,7 +65,8 @@ class SemanticMappingEngine:
 
     def verify_in_code(self) -> dict[str, bool]:
         results = {}
-        if not self._loaded: self.load_mappings()
+        if not self._loaded:
+            self.load_mappings()
         for node_id, node in self.impl_nodes.items():
             path = self.root_dir / node['file_path']
             if not path.exists():
@@ -81,11 +83,13 @@ class SemanticMappingEngine:
                         verified = True
                         break
                 results[node_id] = verified
-            except Exception: results[node_id] = False
+            except Exception:
+                results[node_id] = False
         return results
 
     def inject_into_matrix(self, matrix_engine):
-        if not self._loaded: self.load_mappings()
+        if not self._loaded:
+            self.load_mappings()
         v_results = self.verify_in_code()
 
         for pid, pattern in self.meta_patterns.items():

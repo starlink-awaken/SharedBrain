@@ -100,7 +100,8 @@ class SquadOrchestrator:
     def _parse_tasks(self) -> list[dict]:
         """Parses GLOBAL_TODO.md for P0/P1 items using robust regex."""
         tasks = []
-        if not self.todo_path.exists(): return tasks
+        if not self.todo_path.exists():
+            return tasks
 
         try:
             content = self.todo_path.read_text()

@@ -58,7 +58,8 @@ class ContextBusDaemon:
         try:
             while True:
                 data = await reader.read(4096)
-                if not data: break
+                if not data:
+                    break
 
                 try:
                     raw_msg = json.loads(data.decode())
@@ -76,7 +77,8 @@ class ContextBusDaemon:
                 except Exception as e:
                     writer.write(f'{{"status": "error", "message": "{str(e)}"}}\n'.encode())
                     await writer.drain()
-        except Exception: pass
+        except Exception:
+            pass
         finally:
             if writer in self.observers:
                 self.observers.remove(writer)

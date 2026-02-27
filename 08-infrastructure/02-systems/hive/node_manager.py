@@ -34,7 +34,8 @@ class NodeManager:
         print(f"[NodeManager] VERIFIED: {res[0]} nodes in {self.db_path}")
 
     def get_active_nodes(self) -> list[dict[str, Any]]:
-        if not os.path.exists(self.db_path): return []
+        if not os.path.exists(self.db_path):
+            return []
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         rows = conn.execute("SELECT * FROM nodes WHERE status='ACTIVE'").fetchall()
