@@ -48,6 +48,19 @@ try:
 except Exception:
     _TELEMETRY_AVAILABLE = False
 
+try:
+    from skillforge.bio_pipeline import BioSkillForgePipeline
+    from skillforge.distiller import SkillDistiller
+    _BIO_PIPELINE_AVAILABLE = True
+except Exception:
+    _BIO_PIPELINE_AVAILABLE = False
+
+try:
+    from governance.evo_loop import EvoLoop
+    _EVO_LOOP_AVAILABLE = True
+except Exception:
+    _EVO_LOOP_AVAILABLE = False
+
 # ── Constants ────────────────────────────────────────────────────────────────
 PULSE_INTERVAL_SECONDS = 300          # 5 minutes
 PHASE_TIMEOUT_SECONDS  = 60           # max time per phase (Rule-T)
@@ -92,6 +105,8 @@ class NeuralPulsarDaemon:
         self._stop = False
         self.governor: InSituGovernor | None = None
         self.telemetry = None
+        self.evo_loop = None
+        self.gene_master_or_none = None
 
         log.info(f"Neural Pulsar initialising — mode={mode}")
 
@@ -109,6 +124,22 @@ class NeuralPulsarDaemon:
                 self.telemetry = TelemetryAPI()
             except Exception:
                 pass
+
+        # RFC-018-C: Bio-SkillForge pipeline (best-effort)
+        self.bio_pipeline: BioSkillForgePipeline | None = None
+        if _BIO_PIPELINE_AVAILABLE:
+            try:
+                self.bio_pipeline = BioSkillForgePipeline()
+                log.info("BioSkillForgePipeline loaded — IEU→GENE promotion active")
+            except Exception as exc:
+                log.warning("BioSkillForgePipeline init failed: %s", exc)
+
+        if _EVO_LOOP_AVAILABLE:
+            try:
+                self.evo_loop = EvoLoop()
+                log.info("EvoLoop loaded: RFC-016-C auto-patch pipeline ready")
+            except Exception as exc:
+                log.warning(f"EvoLoop init failed (degraded): {exc}")
 
         # Write PID file
         PID_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -316,8 +347,42 @@ class NeuralPulsarDaemon:
             except Exception as e:
                 log.debug(f"P5 pattern record error: {e}")
 
+        # RFC-016-C: Evo-Loop auto-patch pipeline
+        if self.evo_loop is not None:
+            try:
+                evo_result = self.evo_loop.run_cycle(
+                    governor=self.governor,
+                    gene_master=self.gene_master_or_none,
+                )
+                evolved.append(f"evo_loop:{evo_result}")
+                log.info(
+                    "P5 EvoLoop: proposed=%d applied=%d skipped=%d",
+                    evo_result.get("patches_proposed", 0),
+                    evo_result.get("patches_applied", 0),
+                    evo_result.get("skipped", 0),
+                )
+            except Exception as exc:
+                log.warning(f"P5 EvoLoop error (non-fatal): {exc}")
+
         pulse["phases"]["evolve"] = {"status": "ok", "evolved": evolved}
         log.info(f"P5 EVOLVE: {len(evolved)} learning item(s) recorded")
+
+        # RFC-018-C: Bio-SkillForge pipeline — promote high-quality skills to GENEs
+        if self.bio_pipeline is not None:
+            try:
+                distiller = SkillDistiller()
+                bio_result = self.bio_pipeline.run(distiller, gene_master=None)
+                if bio_result["harvested"] > 0 or bio_result["published"] > 0:
+                    evolved.append("bio_forge_published")
+                    log.info(
+                        "P5 BioForge: harvested=%d published=%d skipped=%d",
+                        bio_result["harvested"],
+                        bio_result["published"],
+                        bio_result["skipped"],
+                    )
+                    pulse["phases"]["evolve"]["bio_forge"] = bio_result
+            except Exception as exc:
+                log.warning("P5 BioForge error (non-fatal): %s", exc)
 
     # ── Heartbeat write ───────────────────────────────────────────────────────
 
