@@ -83,9 +83,9 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - **Reference**: `.sisyphus/plans/sprint-0-calibration-execution.md`
 
 #### V5 Post-MVP Hardening - Review Needed ⚠️
-- [ ] Review `HiveMemory` implementation for completeness and correctness.
+- [x] Review `HiveMemory` — 675-line thread-safe impl, 46 tests pass (connection pool, RLock, EXCLUSIVE tx) ✅ 2026-02-27
 - [x] Verify ZK-PoA Handshake — Schnorr ZKP (RFC-3526 Group-14) implemented, 18 tests pass ✅ 2026-02-27
-- [ ] Review ResidualExtractor LLM pipeline integration.
+- [x] Review ResidualExtractor — sanitize+extract pipeline with documented LLM mock, 2 tests pass ✅ 2026-02-27
 - [ ] Update plan status once review is complete.
 - **Reference**: `.sisyphus/plans/v5-post-mvp-hardening.md`
 
