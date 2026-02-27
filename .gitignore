@@ -90,3 +90,6 @@ docs/_templates/
 
 # SQLite advisory lock files
 *.lock
+
+# Hive core runtime database (auto-generated, grows unbounded)
+HIVE_CORE.db
