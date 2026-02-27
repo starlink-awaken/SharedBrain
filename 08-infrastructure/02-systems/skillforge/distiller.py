@@ -193,6 +193,39 @@ class SkillDistiller:
         )
         return chosen
 
+    def get_top_skills(self, n: int = 3) -> list[dict]:
+        """Return the top *n* skills ranked by quality score.
+
+        Quality score is defined as the weighted product of reliability
+        (``success / total``) and mean coherence gain (``avg_gain``).
+        Skills with no recorded executions receive a score of 0.
+
+        Parameters
+        ----------
+        n:
+            Number of top skills to return.  Clamped to the total number
+            of tracked skills.
+
+        Returns
+        -------
+        list[dict]
+            Each entry contains ``{"skill_id": str, "quality_score": float,
+            **stats_fields}``, ordered from highest to lowest quality score.
+        """
+        scored = []
+        for skill_id, data in self.stats.items():
+            total = data.get("total", 0)
+            if total == 0:
+                quality = 0.0
+            else:
+                reliability = data["success"] / total
+                avg_gain = data.get("avg_gain", 0.0)
+                quality = reliability * (1.0 + avg_gain)
+            scored.append({"skill_id": skill_id, "quality_score": quality, **data})
+
+        scored.sort(key=lambda x: x["quality_score"], reverse=True)
+        return scored[:max(0, n)]
+
     def _save_stats(self):
         with open(self.stats_file, "w") as f:
             json.dump(self.stats, f, indent=2)

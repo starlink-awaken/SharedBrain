@@ -526,6 +526,82 @@ async def mind_snapshots():
     return _load_mind_snapshots()
 
 
+@router.get("/api/coherence/data")
+async def coherence_data():
+    """
+    Visual Coherence UI Phase 2: Real-time Gravitational Coherence Graph data.
+    Returns nodes enriched with EU flow and DNA residuals for Three.js visualization.
+    """
+    import datetime
+
+    # --- Matrix nodes from file ---
+    matrix_path = _resolve_path("08-infrastructure/02-systems/matrix/matrix_data.json")
+    try:
+        with open(matrix_path) as f:
+            raw = json.load(f)
+        nodes = raw.get("nodes", [])
+        links = raw.get("relations", raw.get("edges", []))
+    except Exception:
+        nodes, links = [], []
+
+    # --- EU flow from NectarLedger via HIVE_CORE.db ---
+    eu_snapshot: dict[str, float] = {}
+    try:
+        db_path = _resolve_path("HIVE_CORE.db")
+        import sqlite3
+        conn = sqlite3.connect(db_path)
+        rows = conn.execute("SELECT agent_id, eu_balance FROM agents").fetchall()
+        conn.close()
+        eu_snapshot = {row[0]: round(float(row[1]), 4) for row in rows}
+    except Exception:
+        pass  # EU data unavailable — nodes render without EU weight
+
+    # --- DNA residuals from gene_library.json ---
+    residuals: list[dict] = []
+    lib_path = _resolve_path("07-memory/05-knowledge/gene_library.json")
+    try:
+        with open(lib_path) as f:
+            genes = json.load(f)
+        residuals = [
+            {
+                "id": f"dna-{g['skill_id']}",
+                "pillar": 7,
+                "layer": 3,
+                "name": g["skill_id"].replace("_", " ").title(),
+                "type": "DNA_RESIDUAL",
+                "status": "ACTIVE",
+                "maturity": int(g.get("quality_score", 0.5) * 100),
+                "eu_balance": g.get("reward_signal", 0.0),
+                "residual_type": "GENE",
+                "context_summary": g.get("context_summary", ""),
+            }
+            for g in genes
+        ]
+    except Exception:
+        pass
+
+    # --- Enrich matrix nodes with EU balance ---
+    enriched_nodes = []
+    for node in nodes:
+        node_copy = dict(node)
+        node_id = node_copy.get("id", "")
+        # Attach EU balance if agent ID matches pillar naming
+        node_copy["eu_balance"] = eu_snapshot.get(node_id, 0.0)
+        node_copy["residual_type"] = "PILLAR"
+        enriched_nodes.append(node_copy)
+
+    # DNA residual nodes link to memory pillar (07)
+    dna_links = [{"source": r["id"], "target": "07-memory"} for r in residuals]
+
+    return {
+        "nodes": enriched_nodes + residuals,
+        "links": links + dna_links,
+        "eu_snapshot": eu_snapshot,
+        "residual_count": len(residuals),
+        "generated_at": datetime.datetime.utcnow().isoformat() + "Z",
+    }
+
+
 @router.get("/api/health")
 async def health():
     return {"status": "healthy"}

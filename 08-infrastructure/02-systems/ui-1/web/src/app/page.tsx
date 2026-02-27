@@ -25,7 +25,7 @@ import PossessionStatus from '@/components/PossessionStatus';
 import CognitiveHandoff from '@/components/CognitiveHandoff';
 
 
-import { fetchDashboardMetrics, fetchMatrixData, fetchMemorySync, fetchSkills, fetchGovernanceCompliance, fetchSystemOverview } from '@/lib/api';
+import { fetchDashboardMetrics, fetchMatrixData, fetchMemorySync, fetchSkills, fetchGovernanceCompliance, fetchSystemOverview, fetchCoherenceData } from '@/lib/api';
 
 
 export default function DashboardPage() {
@@ -33,6 +33,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [dashboardMetrics, setDashboardMetrics] = useState<any>(null);
   const [matrixData, setMatrixData] = useState<any>(null);
+  const [coherenceData, setCoherenceData] = useState<any>(null);
   const [memorySyncData, setMemorySyncData] = useState<any>(null);
   const [skillsData, setSkillsData] = useState<any>(null);
   const [governanceData, setGovernanceData] = useState<any>(null);
@@ -58,9 +59,10 @@ export default function DashboardPage() {
       };
 
       // Concurrent fetch but with individual safety
-      const [dashboard, matrix, memorySync, skills, governance, overview] = await Promise.all([
+      const [dashboard, matrix, coherence, memorySync, skills, governance, overview] = await Promise.all([
         safeFetch(fetchDashboardMetrics, 'Dashboard'),
         safeFetch(fetchMatrixData, 'Matrix', { nodes: [], relations: [] }),
+        safeFetch(fetchCoherenceData, 'Coherence', null),
         safeFetch(fetchMemorySync, 'MemorySync'),
         safeFetch(fetchSkills, 'Skills'),
         safeFetch(fetchGovernanceCompliance, 'Governance'),
@@ -69,6 +71,7 @@ export default function DashboardPage() {
 
       if (dashboard) setDashboardMetrics(dashboard);
       if (matrix) setMatrixData(matrix);
+      if (coherence) setCoherenceData(coherence);
       if (memorySync) setMemorySyncData(memorySync);
       if (skills) setSkillsData(skills);
       if (governance) setGovernanceData(governance);
@@ -165,7 +168,7 @@ export default function DashboardPage() {
               <h2 className="text-lg font-bold text-white">Matrix 图谱 (3D)</h2>
             </div>
             <div className="rounded-2xl p-6" style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(0, 245, 212, 0.1)' }}>
-              <CoherenceGraph3D data={matrixData} />
+              <CoherenceGraph3D data={coherenceData || matrixData} showResiduals={true} showEuFlow={true} />
             </div>
           </section>
         );
@@ -274,7 +277,7 @@ export default function DashboardPage() {
                     <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">Coherence Matrix (3D)</h2>
                   </div>
                   <div className="neural-card rounded-2xl p-6 h-[400px] overflow-hidden relative">
-                    <CoherenceGraph3D data={matrixData} />
+                    <CoherenceGraph3D data={coherenceData || matrixData} showResiduals={true} showEuFlow={true} />
                   </div>
                </section>
                <section>

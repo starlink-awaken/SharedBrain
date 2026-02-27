@@ -318,3 +318,37 @@ export async function fetchV5Status(): Promise<V5Status> {
   }
   return response.json();
 }
+
+// ---------------------------------------------------------------------------
+// Coherence Graph — Visual Coherence UI Phase 2
+// Returns matrix nodes enriched with EU flow and DNA residuals
+// ---------------------------------------------------------------------------
+
+export interface CoherenceNode {
+  id: string;
+  pillar: number;
+  layer: number;
+  name: string;
+  type: string;
+  status: string;
+  maturity: number;
+  eu_balance?: number;
+  residual_type?: 'PILLAR' | 'DNA_RESIDUAL';
+  context_summary?: string;
+}
+
+export interface CoherenceData {
+  nodes: CoherenceNode[];
+  links: Array<{ source: string; target: string }>;
+  eu_snapshot: Record<string, number>;
+  residual_count: number;
+  generated_at: string;
+}
+
+export async function fetchCoherenceData(): Promise<CoherenceData> {
+  const response = await fetch(`${API_BASE_URL}/api/coherence/data`);
+  if (!response.ok) {
+    throw new Error(`Coherence API error: ${response.statusText}`);
+  }
+  return response.json();
+}

@@ -238,8 +238,8 @@
   "hotPaths": [
     {
       "path": "",
-      "accessCount": 18,
-      "lastAccessed": 1772172777136,
+      "accessCount": 20,
+      "lastAccessed": 1772176724406,
       "type": "directory"
     },
     {
@@ -250,8 +250,20 @@
     },
     {
       "path": "10-support/03-bridge",
+      "accessCount": 5,
+      "lastAccessed": 1772175267169,
+      "type": "directory"
+    },
+    {
+      "path": "brain",
       "accessCount": 4,
-      "lastAccessed": 1772172745231,
+      "lastAccessed": 1772175930134,
+      "type": "file"
+    },
+    {
+      "path": "08-infrastructure/02-systems/economy",
+      "accessCount": 3,
+      "lastAccessed": 1772176464600,
       "type": "directory"
     },
     {
@@ -273,6 +285,24 @@
       "type": "directory"
     },
     {
+      "path": "08-infrastructure/02-systems/economy/__init__.py",
+      "accessCount": 2,
+      "lastAccessed": 1772176959233,
+      "type": "file"
+    },
+    {
+      "path": "08-infrastructure/02-systems/memory",
+      "accessCount": 2,
+      "lastAccessed": 1772177302684,
+      "type": "directory"
+    },
+    {
+      "path": "08-infrastructure/02-systems/memory/event_log.py",
+      "accessCount": 2,
+      "lastAccessed": 1772177309225,
+      "type": "file"
+    },
+    {
       "path": "10-support/02-tools/llm_router/router.py",
       "accessCount": 1,
       "lastAccessed": 1772166834294,
@@ -291,21 +321,27 @@
       "type": "file"
     },
     {
-      "path": "brain",
-      "accessCount": 1,
-      "lastAccessed": 1772168315233,
-      "type": "file"
-    },
-    {
       "path": "10-support/03-bridge/sharedbrain_interface.py",
       "accessCount": 1,
       "lastAccessed": 1772168551630,
       "type": "directory"
     },
     {
-      "path": "08-infrastructure/02-systems/memory/event_log.py",
+      "path": "10-support/03-bridge/brain_utils_mixin.py",
       "accessCount": 1,
-      "lastAccessed": 1772172169099,
+      "lastAccessed": 1772175303081,
+      "type": "file"
+    },
+    {
+      "path": "08-infrastructure/02-systems/governance/economy.py",
+      "accessCount": 1,
+      "lastAccessed": 1772176841510,
+      "type": "directory"
+    },
+    {
+      "path": "09-output/01-reports/RFC-XXX-eventlog-dlq-hive-fix.md",
+      "accessCount": 1,
+      "lastAccessed": 1772177341297,
       "type": "file"
     }
   ],

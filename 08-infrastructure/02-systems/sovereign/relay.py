@@ -8,6 +8,7 @@ Sovereign Relay - WebSocket 中继服务器，用于远程 Cortex 命令执行�
 - Auth: 认证与授权
 - Encryption: 端到端加密
 """
+from __future__ import annotations  # defer annotation evaluation (Python ≥ 3.7)
 import asyncio
 import hashlib
 import hmac
