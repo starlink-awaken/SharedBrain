@@ -19,6 +19,24 @@ else
   echo "  ⚠ ruff not found, skipping lint gate"
 fi
 
+# ── Gate: File size limit (prevent monolith files) ──
+echo "📏 [pre-commit] Checking file sizes..."
+OVERSIZED=$(git diff --cached --name-only --diff-filter=ACM | grep '\.py$' | while read f; do
+  lines=$(wc -l < "$f" 2>/dev/null || echo 0)
+  if [ "$lines" -gt 800 ]; then
+    echo "  ❌ $f: $lines lines (limit: 800)"
+  elif [ "$lines" -gt 400 ]; then
+    echo "  ⚠️  $f: $lines lines (warning: >400)"
+  fi
+done)
+if echo "$OVERSIZED" | grep -q "❌"; then
+  echo "$OVERSIZED"
+  echo "❌ File size limit exceeded. Split large files into modules."
+  exit 1
+fi
+[ -n "$OVERSIZED" ] && echo "$OVERSIZED"
+echo "  ✓ file sizes OK"
+
 # ── Gate 2: Governance check (structural integrity) ────────────────────────
 echo "🏛️  [pre-commit] Running governance check..."
 python3 10-support/01-scripts/governance_check.py \
