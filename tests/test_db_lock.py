@@ -13,9 +13,8 @@ Covers:
 """
 from __future__ import annotations
 
+import importlib.util
 import sqlite3
-
-# Make lib importable regardless of pytest invocation directory
 import sys
 import threading
 from pathlib import Path
@@ -23,10 +22,16 @@ from pathlib import Path
 import pytest
 
 _ROOT = Path(__file__).resolve().parent.parent
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
 
-from lib.db_lock import AdvisoryLock, locked_db  # noqa: E402
+# Load lib/db_lock.py directly to avoid package-resolution shadowing by
+# 10-support/01-scripts/lib/ (which shadows the repo-root lib/ package).
+_spec = importlib.util.spec_from_file_location("lib.db_lock", _ROOT / "lib" / "db_lock.py")
+_db_lock_mod = importlib.util.module_from_spec(_spec)
+sys.modules.setdefault("lib.db_lock", _db_lock_mod)
+_spec.loader.exec_module(_db_lock_mod)  # type: ignore[union-attr]
+
+AdvisoryLock = _db_lock_mod.AdvisoryLock
+locked_db = _db_lock_mod.locked_db
 
 # ---------------------------------------------------------------------------
 # Helpers
