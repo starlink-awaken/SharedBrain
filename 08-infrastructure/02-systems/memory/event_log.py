@@ -453,7 +453,16 @@ class EventLogManager:
             if not os.path.exists(self._dlq_path):
                 return
             with open(self._dlq_path) as f:
-                pending = json.load(f)
+                content = f.read().strip()
+            if not content:
+                return
+            try:
+                pending = json.loads(content)
+            except json.JSONDecodeError:
+                logging.warning(f"[EventLog] DLQ file corrupted; resetting: {self._dlq_path}")
+                with open(self._dlq_path, "w") as f:
+                    f.write("[]")
+                return
             if pending:
                 logging.warning(f"[EventLog] Recovering {len(pending)} events from DLQ")
                 for event in pending:
