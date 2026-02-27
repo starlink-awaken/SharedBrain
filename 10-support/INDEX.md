@@ -70,5 +70,8 @@ Support Layer - Scripts, Tools and Templates
 - [tasks.py](./tasks.py)
 - [dreaming-mode.py](./dreaming-mode.py)
 - [rfc_events.py](./rfc_events.py)
+- [batch_add_pack.py](./batch_add_pack.py)
+- [rfc_scanner.py](./rfc_scanner.py)
+- [tasks_helpers.py](./tasks_helpers.py)
 
 - [pre-commit](./pre-commit)

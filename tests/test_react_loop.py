@@ -56,6 +56,9 @@ class _FakeSystemHealthManager:
     def handle_emergency(self):
         pass
 
+    def evaluate_system_health(self) -> dict:
+        return {"load": 0.5, "status": "healthy"}
+
 
 # Inject stubs before loading
 sys.modules.setdefault(

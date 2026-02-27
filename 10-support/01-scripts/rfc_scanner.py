@@ -330,6 +330,35 @@ def stats_by_status(db_path: Path = HIVE_DB) -> dict:
     return dict(rows)
 
 
+def stats_by_pack(db_path: Path = HIVE_DB) -> dict[str, list[dict]]:
+    """Return RFC records grouped by pack name (dict-per-record for easy .get() access)."""
+    if not db_path.exists():
+        return {}
+    with sqlite3.connect(db_path) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT * FROM rfc_records ORDER BY id"
+        ).fetchall()
+    groups: dict[str, list[dict]] = {}
+    for row in rows:
+        pack = row["pack"] or "(unset)"
+        groups.setdefault(pack, []).append(dict(row))
+    return groups
+
+
+def health_score(rfc: dict) -> int:
+    """Return 0-100 staleness score: 100=fresh, 0=very stale (≥200 days old)."""
+    from datetime import date
+    updated = rfc.get("updated_at") or rfc.get("created_at")
+    if not updated:
+        return 50
+    try:
+        days = (date.today() - date.fromisoformat(str(updated)[:10])).days
+        return max(0, 100 - days // 2)
+    except Exception:
+        return 50
+
+
 # ── CLI entry point ───────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
