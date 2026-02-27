@@ -1,10 +1,4 @@
 #!/usr/bin/env bun
-import { parseArgs, join, dirname } from "util";
-import { fileURLToPath } from "url";
-import { spawn, ChildProcess } from "child_process";
-import { join } from "path";
-import { fileURLToPath } from "url";
-import { join } from "path";
 import { readFileSync } from "fs";
 
 // ============================================================================
@@ -45,7 +39,8 @@ async function preflightCheck(command: string): Promise<void> {
                 }
                 
                 console.log(`\x1b[32m%s\x1b[0m`, `✓ [Preflight] TypeScript compilation successful for ${command}`);
-            } catch (error) {
+            }
+        } catch (error) {
                 console.error(`\x1b[31m%s\x1b[0m`, `⚠️ [Preflight] Could not compile TypeScript file: ${error}`);
                 console.error(`\x1b[31m%s\x1b[0m`, `Code: PREFLIGHT_ERROR`);
                 process.exit(1);

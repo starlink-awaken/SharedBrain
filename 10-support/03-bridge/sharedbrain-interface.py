@@ -1293,7 +1293,8 @@ if __name__ == "__main__":
     bridge = SharedBrainInterface()
 
     # V5.2 Interceptor: Log behavior and check Trust Circle
-    bridge.fingerprint.log_event(agent_id='@Worker-Carrier', action='EXEC', target=sys.argv[1] if len(sys.argv) > 1 else 'None')
+    if getattr(bridge, 'fingerprint', None):
+        bridge.fingerprint.log_event(agent_id='@Worker-Carrier', action='EXEC', target=sys.argv[1] if len(sys.argv) > 1 else 'None')
 
     if len(sys.argv) > 1:
         cmd = sys.argv[1]
