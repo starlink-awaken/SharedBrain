@@ -62,6 +62,92 @@ class SpreadingActivation:
         results.sort(key=lambda x: x['activated_energy'], reverse=True)
         return results
 
+class SpreadingActivationEngine:
+    """High-level knowledge-graph search engine backed by spreading activation.
+
+    Wraps :class:`SpreadingActivation` and :class:`MatrixGraphDB` with
+    sensible defaults so callers only need ``search_knowledge(query)``.
+
+    This is the concrete synapse engine that :class:`GeneMaster` auto-instantiates
+    when no ``synapse_engine`` is provided (RFC-016-B Synapse-Matrix wiring).
+    """
+
+    def __init__(
+        self,
+        db_path: str | None = None,
+        decay_factor: float = 0.7,
+        threshold: float = 0.15,
+        max_hops: int = 3,
+        max_nodes: int = 20,
+    ) -> None:
+        self.db = MatrixGraphDB(db_path=db_path)
+        self._activation = SpreadingActivation(
+            self.db,
+            decay_factor=decay_factor,
+            threshold=threshold,
+            max_hops=max_hops,
+            max_nodes=max_nodes,
+        )
+
+    def search_knowledge(self, query: str) -> dict:
+        """Search the knowledge graph for nodes relevant to *query*.
+
+        Performs a keyword-based seed search (SQLite LIKE) then fans out via
+        spreading activation to surface semantically-related nodes.
+
+        Returns::
+
+            {
+                "results": [
+                    {"path": <node_id>, "score": <float>, "title": <str>},
+                    ...
+                ]
+            }
+        """
+        try:
+            seed_nodes = self._find_seed_nodes(query)
+            if not seed_nodes:
+                return {"results": []}
+
+            activated = self._activation.activate(seed_nodes)
+            results = [
+                {
+                    "path": node["id"],
+                    "score": node["activated_energy"],
+                    "title": (node.get("content") or "")[:80],
+                }
+                for node in activated[:10]
+            ]
+            return {"results": results}
+        except Exception as exc:  # noqa: BLE001
+            import logging
+            logging.getLogger(__name__).warning("search_knowledge failed: %s", exc)
+            return {"results": []}
+
+    def _find_seed_nodes(self, query: str) -> list[tuple[str, float]]:
+        """Return (node_id, initial_energy) pairs for content matching *query*."""
+        import sqlite3
+
+        try:
+            terms = [t.strip() for t in query.split() if len(t.strip()) > 2]
+            if not terms:
+                return []
+
+            conditions = " OR ".join("content LIKE ?" for _ in terms)
+            params = [f"%{t}%" for t in terms]
+
+            with sqlite3.connect(self.db.db_path) as conn:
+                conn.row_factory = sqlite3.Row
+                rows = conn.execute(
+                    f"SELECT id FROM nodes WHERE {conditions} LIMIT 10",
+                    params,
+                ).fetchall()
+
+            return [(row["id"], 1.0) for row in rows]
+        except Exception:  # noqa: BLE001
+            return []
+
+
 if __name__ == "__main__":
     # Test logic
     db = MatrixGraphDB()
