@@ -29,10 +29,10 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - [x] **RFC-011**: Remove v1 ZK-PoA fallback chain from bridge files; v2-only path
 
 ### Phase 1: Activate Core Intelligence (RFC-012)
-- [ ] **Wire `ask()` to LLM router**: Connect `sharedbrain-interface.py:ask()` → `cortex/hybrid/router.py` → actual LLM call (currently returns "Query injected" without calling any model)
-- [ ] **Consolidate ReActLoop**: Delete `governance/agentic/react_loop.py` (NotImplementedError stub), confirm `react-loop.py` has real impl
-- [ ] **GENE Pack SQLite migration**: Move `CapabilityPack` hardcoded registry → `capability_packs` SQLite table
-- [ ] **DB consolidation inventory**: Catalog all SQLite files, tag for merge/archive/keep
+- [x] **Wire `ask()` to LLM router**: Connect `sharedbrain-interface.py:ask()` → `cortex/hybrid/router.py` → actual LLM call (currently returns "Query injected" without calling any model)
+- [x] **Consolidate ReActLoop**: Delete `governance/agentic/react_loop.py` (NotImplementedError stub), confirm `react-loop.py` has real impl
+- [x] **GENE Pack SQLite migration**: Move `CapabilityPack` hardcoded registry → `capability_packs` SQLite table
+- [x] **DB consolidation inventory**: Catalog all SQLite files, tag for merge/archive/keep
 
 ### Phase 2: Architecture Unification (RFC-013)
 - [ ] **Unify EventBus**: Deprecate `hive/event_bus.py` + `hive/secure_event_bus.py`; migrate callers to `phase3/bus/`
