@@ -1,6 +1,6 @@
 ---
 Type: RFC
-Status: ACTIVE
+Status: SUPERSEDED
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 06-context/INDEX.md
@@ -9,6 +9,7 @@ Updated: '2026-02-26'
 Layer: L3
 Maturity: 60
 Constraint: RECOMMENDED
+Superseded-By: "RFC-020 (PDD Engine — more comprehensive solution)"
 ---
 
 # RFC-0XX: 治理工具统一与增强方案

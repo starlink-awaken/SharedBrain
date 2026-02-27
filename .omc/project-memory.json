@@ -238,14 +238,20 @@
   "hotPaths": [
     {
       "path": "",
-      "accessCount": 20,
-      "lastAccessed": 1772176724406,
+      "accessCount": 25,
+      "lastAccessed": 1772177869684,
       "type": "directory"
     },
     {
       "path": "10-support/03-bridge/brain.ts",
       "accessCount": 6,
       "lastAccessed": 1772172707017,
+      "type": "file"
+    },
+    {
+      "path": "05-actors/04-tasks/global-todo.md",
+      "accessCount": 6,
+      "lastAccessed": 1772177959315,
       "type": "file"
     },
     {
@@ -301,6 +307,18 @@
       "accessCount": 2,
       "lastAccessed": 1772177309225,
       "type": "file"
+    },
+    {
+      "path": "04-governance/01-rfc",
+      "accessCount": 2,
+      "lastAccessed": 1772177538272,
+      "type": "directory"
+    },
+    {
+      "path": "06-context/30-areas/rfc/active",
+      "accessCount": 2,
+      "lastAccessed": 1772177898750,
+      "type": "directory"
     },
     {
       "path": "10-support/02-tools/llm_router/router.py",
