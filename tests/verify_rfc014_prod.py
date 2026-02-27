@@ -46,4 +46,5 @@ if __name__ == "__main__":
     try:
         test_production_hardening()
     finally:
-        if os.path.exists("test_audit.db"): os.remove("test_audit.db")
+        if os.path.exists("test_audit.db"):
+            os.remove("test_audit.db")

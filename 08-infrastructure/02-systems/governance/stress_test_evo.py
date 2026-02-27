@@ -24,7 +24,8 @@ def run_self_heal_stress_test():
 
     # 0. Cleanup
     for f in ["stress_audit.db", "stress_memory.db"]:
-        if os.path.exists(f): os.remove(f)
+        if os.path.exists(f):
+            os.remove(f)
 
     # 1. Setup Mock Audit DB
     db_path = "stress_audit.db"
@@ -75,7 +76,8 @@ def run_self_heal_stress_test():
     # Cleanup
     memory.close()
     for f in ["stress_audit.db", "stress_memory.db"]:
-        if os.path.exists(f): os.remove(f)
+        if os.path.exists(f):
+            os.remove(f)
 
 if __name__ == "__main__":
     run_self_heal_stress_test()

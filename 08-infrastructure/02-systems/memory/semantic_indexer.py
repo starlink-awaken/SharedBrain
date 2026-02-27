@@ -36,7 +36,8 @@ class SemanticIndexer:
 
         for root, _, files in os.walk(self.knowledge_dir):
             for file in files:
-                if not file.endswith(".md"): continue
+                if not file.endswith(".md"):
+                    continue
                 total_files += 1
                 path = Path(root) / file
 
@@ -51,7 +52,8 @@ class SemanticIndexer:
                     # Extract WikiLinks density
                     links = re.findall(r"\[\[(.*?)\]\]", content)
                     total_links += len(links)
-                except Exception: continue
+                except Exception:
+                    continue
 
         if total_files > 0:
             heatmap["link_density"] = round(total_links / total_files, 2)

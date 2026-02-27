@@ -41,12 +41,14 @@ class TestS3Reversibility(unittest.TestCase):
 
         # 1. Create original
         trap_controller.deactivate()
-        with open(target, "w") as f: f.write(original_content)
+        with open(target, "w") as f:
+            f.write(original_content)
         trap_controller.activate()
 
         # 2. Modify (Should trigger snapshot)
         new_content = "MODIFIED_UNAUTHORIZED"
-        with open(target, "w") as f: f.write(new_content)
+        with open(target, "w") as f:
+            f.write(new_content)
 
         # 3. Find Event ID
         events = self.ils.event_logger.retrieve_events(limit=50)
@@ -80,7 +82,8 @@ class TestS3Reversibility(unittest.TestCase):
             trap_controller.activate()
 
         # 1. Create
-        with open(target, "w") as f: f.write("new file")
+        with open(target, "w") as f:
+            f.write("new file")
 
         # 2. Find Event ID
         events = self.ils.event_logger.retrieve_events(limit=50)
@@ -106,7 +109,8 @@ class TestS3Reversibility(unittest.TestCase):
 
         # 1. Create
         trap_controller.deactivate()
-        with open(target, "w") as f: f.write(content)
+        with open(target, "w") as f:
+            f.write(content)
         trap_controller.activate()
 
         # 2. Delete

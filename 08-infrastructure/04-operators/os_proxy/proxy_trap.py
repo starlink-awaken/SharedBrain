@@ -133,11 +133,13 @@ class ProxyTrap:
 
                 if hasattr(self.governor, "pre_action_intercept"):
                     permitted = self.governor.pre_action_intercept(intent, actor_layer=actor_level)
-                    if not permitted: reason = "Governance Policy Block"
+                    if not permitted:
+                        reason = "Governance Policy Block"
                 elif hasattr(self.governor, "validate"):
                     res = self.governor.validate(intent)
                     permitted = getattr(res, "valid", res is True)
-                    if not permitted: reason = "Validation Failed"
+                    if not permitted:
+                        reason = "Validation Failed"
 
             # Audit to Event Log
             event_id = "unknown"

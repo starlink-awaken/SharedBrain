@@ -32,7 +32,8 @@ class FingerprintLogger:
             try:
                 with open(self.storage_path) as f:
                     return json.load(f)
-            except Exception: return {}
+            except Exception:
+                return {}
         return {}
 
     def _save_data(self, data):

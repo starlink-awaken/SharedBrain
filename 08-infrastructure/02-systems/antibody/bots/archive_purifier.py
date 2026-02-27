@@ -13,10 +13,12 @@ def purify_archives():
     target_dirs = [ROOT_DIR / "09-output/01-reports", ROOT_DIR / "06-context/30-areas/rfc/sealed"]
     count = 0
     for tdir in target_dirs:
-        if not tdir.exists(): continue
+        if not tdir.exists():
+            continue
         for root, _, files in os.walk(tdir):
             for file in files:
-                if not file.endswith(".md"): continue
+                if not file.endswith(".md"):
+                    continue
                 path = Path(root) / file
                 try:
                     content = path.read_text(encoding='utf-8')
@@ -25,7 +27,8 @@ def purify_archives():
                         summary = f"\n## 0. 形式化摘要 ≝\n\n```\nArchive({path.stem}) ⊢ History_Log\n```\n"
                         path.write_text(content + summary, encoding='utf-8')
                         count += 1
-                except Exception: continue
+                except Exception:
+                    continue
     print(f"[Purifier] Purified {count} archive files.")
 
 if __name__ == "__main__":

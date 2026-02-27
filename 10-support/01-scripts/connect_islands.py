@@ -58,7 +58,8 @@ class IslandConnector:
             for m in matches:
                 # Remove anchors and queries
                 clean_path = m.split("#")[0].split("?")[0]
-                if not clean_path: continue
+                if not clean_path:
+                    continue
 
                 # Resolve relative path
                 try:

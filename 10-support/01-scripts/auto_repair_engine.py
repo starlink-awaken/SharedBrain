@@ -107,7 +107,8 @@ class AutoRepairEngine:
                 matches = list(self.LINK_REGEX.finditer(content))
                 for match in matches:
                     text, target, anchor = match.groups()
-                    if target.startswith(("http", "/")): continue
+                    if target.startswith(("http", "/")):
+                        continue
 
                     target_path = (filepath.parent / target).resolve()
                     if not target_path.exists():

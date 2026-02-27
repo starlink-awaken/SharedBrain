@@ -47,7 +47,8 @@ def test_generation_loop():
 
     import os
     memory.close()
-    if os.path.exists("evo_test.db"): os.remove("evo_test.db")
+    if os.path.exists("evo_test.db"):
+        os.remove("evo_test.db")
 
 if __name__ == "__main__":
     test_generation_loop()

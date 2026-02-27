@@ -76,7 +76,8 @@ def governance():
     print(f"\n🧠 Fixing Synapse Links (Total files: {len(all_md_files)})...")
     fix_count = 0
     for md_file in all_md_files:
-        if not md_file.exists(): continue
+        if not md_file.exists():
+            continue
 
         content = md_file.read_text()
         original_content = content

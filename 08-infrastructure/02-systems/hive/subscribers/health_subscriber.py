@@ -55,7 +55,8 @@ class HealthSubscriber:
         """RFC-029: Entropy Radar - Identifies high-IO noise directories."""
         print("📡 [Health] Entropy Radar scanning for noise...")
         audit_db = self.root_dir / "l0_audit.db"
-        if not audit_db.exists(): return
+        if not audit_db.exists():
+            return
 
         try:
             conn = sqlite3.connect(str(audit_db))
@@ -71,7 +72,8 @@ class HealthSubscriber:
             rows = cursor.fetchall()
             conn.close()
 
-            if not rows: return
+            if not rows:
+                return
 
             dir_stats = {}
             total_io = len(rows)
@@ -80,12 +82,14 @@ class HealthSubscriber:
                 try:
                     payload = json.loads(row['payload'])
                     target = payload.get('target', '')
-                    if not target: continue
+                    if not target:
+                        continue
 
                     # Extract parent directory
                     directory = str(Path(target).parent)
                     dir_stats[directory] = dir_stats.get(directory, 0) + 1
-                except Exception: continue
+                except Exception:
+                    continue
 
             # Detect Hotspots (> 30% of total IO)
             for directory, count in dir_stats.items():

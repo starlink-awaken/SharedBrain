@@ -29,8 +29,10 @@ class TrajectoryPredictor:
                 # Extract scores: "Coherence=0.9572"
                 scores = []
                 for r in rows:
-                    try: scores.append(float(r[0].split('=')[-1]))
-                    except Exception: continue
+                    try:
+                        scores.append(float(r[0].split('=')[-1]))
+                    except Exception:
+                        continue
 
                 # Reverse to chronological order
                 scores.reverse()
@@ -40,8 +42,10 @@ class TrajectoryPredictor:
                 avg_delta = sum(deltas) / len(deltas)
 
                 trend = "STABLE"
-                if avg_delta < -0.01: trend = "DECLINING"
-                elif avg_delta > 0.01: trend = "IMPROVING"
+                if avg_delta < -0.01:
+                    trend = "DECLINING"
+                elif avg_delta > 0.01:
+                    trend = "IMPROVING"
 
                 risk = "HIGH" if avg_delta < -0.05 else "MEDIUM" if avg_delta < 0 else "LOW"
 

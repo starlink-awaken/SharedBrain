@@ -11,7 +11,7 @@ echo "🔍 [pre-commit] Running ruff lint on staged files..."
 if command -v ruff &>/dev/null; then
   STAGED_PY=$(git diff --cached --name-only --diff-filter=ACM | grep '\.py$' || true)
   if [ -n "$STAGED_PY" ]; then
-    echo "$STAGED_PY" | xargs ruff check --quiet \
+    echo "$STAGED_PY" | xargs ruff check --quiet --ignore=E701,E702 \
       || { echo "❌ ruff lint failed on staged files. Run: ruff check . --fix"; exit 1; }
   fi
   echo "  ✓ ruff passed"

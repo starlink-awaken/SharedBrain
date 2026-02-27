@@ -163,9 +163,12 @@ class ResonanceBucket:
         tokens = res[0]["tokens"]
 
         # Determine Resonance Mode
-        if tokens > 8.0: mode = "PARTNER"  # High proactivity
-        elif tokens > 3.0: mode = "TOOL"    # Passive execution
-        else: mode = "RESTRICTED"          # Minimal response
+        if tokens > 8.0:
+            mode = "PARTNER"  # High proactivity
+        elif tokens > 3.0:
+            mode = "TOOL"    # Passive execution
+        else:
+            mode = "RESTRICTED"          # Minimal response
 
         return {"tokens": tokens, "mode": mode}
 

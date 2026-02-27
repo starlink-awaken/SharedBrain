@@ -21,8 +21,10 @@ def test_a():
     intent_id = engine.capture_intent("Messy", "Messy", [])
     engine.add_experience(intent_id, "x=1\n"*200, "Done", feedback=0.5)
     gene_id = engine.distill_gene(intent_id)
-    if not gene_id: print("SUCCESS: Distillation rejected.")
-    else: print("FAILURE: Low-taste distilled.")
+    if not gene_id:
+        print("SUCCESS: Distillation rejected.")
+    else:
+        print("FAILURE: Low-taste distilled.")
 
 def test_b():
     print(">>> Scenario B: Offline Sanctuary")
@@ -66,9 +68,12 @@ def test_c():
 
     guardian.scan()
     found = any("systempulselog.tmp" in a["path"] for a in guardian.anomalies)
-    if not found: print("SUCCESS: GEP file exempted.")
-    else: print("FAILURE: GEP file flagged.")
-    if gep_file.exists(): gep_file.unlink()
+    if not found:
+        print("SUCCESS: GEP file exempted.")
+    else:
+        print("FAILURE: GEP file flagged.")
+    if gep_file.exists():
+        gep_file.unlink()
 
 if __name__ == "__main__":
     test_a()

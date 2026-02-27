@@ -86,10 +86,12 @@ Constraint: REQUIRED
             print(f"  [Exists] {index_path}")
 
     def compose(self, protocol_id: str):
-        if not self.egmp: return
+        if not self.egmp:
+            return
         self.egmp.load_protocols()
         protocol = self.egmp.get_protocol(protocol_id)
-        if not protocol: return
+        if not protocol:
+            return
         print(f"[SkillForge] Composed from {protocol_id}")
 
 if __name__ == "__main__":

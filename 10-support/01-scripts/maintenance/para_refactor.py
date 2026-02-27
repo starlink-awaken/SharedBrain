@@ -24,7 +24,8 @@ class PARAGardener:
         """Move files not modified in X days to archives."""
         # This is a safe dry-run prototype
         projects_dir = os.path.join(self.root, "20-projects")
-        if not os.path.exists(projects_dir): return
+        if not os.path.exists(projects_dir):
+            return
 
         for item in os.listdir(projects_dir):
             path = os.path.join(projects_dir, item)

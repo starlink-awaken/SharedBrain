@@ -108,7 +108,8 @@ def check_markdown_standards():
             with open(md_file, encoding='utf-8') as f:
                 # Read first 30 lines
                 for i, line in enumerate(f):
-                    if i > 30: break
+                    if i > 30:
+                        break
                     match = metadata_regex.match(line)
                     if match:
                         found_fields.add(match.group('key').strip())

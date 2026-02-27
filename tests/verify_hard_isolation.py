@@ -87,7 +87,8 @@ class TestHardIsolation(unittest.TestCase):
         # So we briefly deactivate, create, and reactivate.
         trap_controller.deactivate()
         target = ROOT_DIR / "02-heaven/bait_file.tmp"
-        with open(target, "w") as f: f.write("bait")
+        with open(target, "w") as f:
+            f.write("bait")
         trap_controller.activate()
 
         print(f"   Trying ILLEGAL delete of {target} as @Worker...")
@@ -98,7 +99,8 @@ class TestHardIsolation(unittest.TestCase):
 
         # Cleanup bait file manually
         trap_controller.deactivate()
-        if os.path.exists(target): os.remove(target)
+        if os.path.exists(target):
+            os.remove(target)
         trap_controller.activate()
 
     def test_05_worker_mkdir_high_layer_BLOCKED(self):

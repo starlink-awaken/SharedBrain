@@ -51,8 +51,10 @@ def run_test():
     auditor.stop()
 
     # Cleanup
-    if os.path.exists("l0_test_hive.db"): os.remove("l0_test_hive.db")
-    if os.path.exists("l0_test_audit.db"): os.remove("l0_test_audit.db")
+    if os.path.exists("l0_test_hive.db"):
+        os.remove("l0_test_hive.db")
+    if os.path.exists("l0_test_audit.db"):
+        os.remove("l0_test_audit.db")
 
 if __name__ == "__main__":
     run_test()

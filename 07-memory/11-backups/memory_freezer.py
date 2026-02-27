@@ -57,8 +57,10 @@ if __name__ == "__main__":
     current_path = Path(__file__).resolve()
     for parent in current_path.parents:
         if parent.name == "SharedBrain":
-            root = parent; break
-    else: root = Path.cwd()
+            root = parent
+            break
+    else:
+        root = Path.cwd()
 
     freezer = MemoryFreezer(root)
     freezer.freeze_soul()

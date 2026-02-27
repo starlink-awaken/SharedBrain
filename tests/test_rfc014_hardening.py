@@ -72,7 +72,11 @@ if __name__ == "__main__":
         test_pro_gene_hardening()
     finally:
         # Cleanup
-        if os.path.exists("test_hive.db"): os.remove("test_hive.db")
-        if os.path.exists("test_audit.db"): os.remove("test_audit.db")
-        if os.path.exists("test_hive.db-shm"): os.remove("test_hive.db-shm")
-        if os.path.exists("test_hive.db-wal"): os.remove("test_hive.db-wal")
+        if os.path.exists("test_hive.db"):
+            os.remove("test_hive.db")
+        if os.path.exists("test_audit.db"):
+            os.remove("test_audit.db")
+        if os.path.exists("test_hive.db-shm"):
+            os.remove("test_hive.db-shm")
+        if os.path.exists("test_hive.db-wal"):
+            os.remove("test_hive.db-wal")

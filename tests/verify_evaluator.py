@@ -45,8 +45,10 @@ def test_check_bootstrap_loop():
     edges_b = [MockEdge(relation='derivation', source='B', target='A')]
 
     def get_edges(node, direction="out"):
-        if node == 'A' and direction == "out": return edges_a
-        if node == 'B' and direction == "out": return edges_b
+        if node == 'A' and direction == "out":
+            return edges_a
+        if node == 'B' and direction == "out":
+            return edges_b
         return []
 
     mock_loader.get_edges.side_effect = get_edges

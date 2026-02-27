@@ -24,7 +24,8 @@ class OntologyExtractor:
         """
         ontology = {}
         for sdir in self.search_dirs:
-            if not sdir.exists(): continue
+            if not sdir.exists():
+                continue
             for root, _, files in os.walk(sdir):
                 for file in files:
                     if file.endswith((".py", ".sh", ".js")):

@@ -37,7 +37,8 @@ class ArchOptimizer:
                         "reason": "High coupling detected between Matrix and Cortex logic.",
                         "priority": "LOW"
                     })
-        except Exception: pass
+        except Exception:
+            pass
         return proposals
 
 if __name__ == "__main__":

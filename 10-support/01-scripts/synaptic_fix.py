@@ -12,9 +12,11 @@ def fix_metadata():
     print("[SynapticFix] Resetting corrupted metadata headers...")
     count = 0
     for root, _, files in os.walk(ROOT_DIR):
-        if any(x in root for x in [".git", "node_modules", "99-backup"]): continue
+        if any(x in root for x in [".git", "node_modules", "99-backup"]):
+            continue
         for file in files:
-            if not file.endswith(".md"): continue
+            if not file.endswith(".md"):
+                continue
             path = Path(root) / file
             try:
                 content = path.read_text(encoding='utf-8')
@@ -27,7 +29,8 @@ def fix_metadata():
                     if new_content != content:
                         path.write_text(new_content, encoding='utf-8')
                         count += 1
-            except Exception: continue
+            except Exception:
+                continue
     print(f"[SynapticFix] Normalized {count} headers.")
 
 if __name__ == "__main__":
