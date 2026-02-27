@@ -4,6 +4,7 @@ Type: RFC
 ID: RFC-026
 Title: SharedBrain Architecture De-loading & Pulse Modernization
 Status: DRAFT
+Strategy: Cross-cutting
 Author: '@Gemini-Agent'
 Owner: '@Prime'
 Created: '2026-02-25'

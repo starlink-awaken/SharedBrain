@@ -1,6 +1,7 @@
 ---
 Type: Proposal
 Status: DRAFT
+Strategy: Evolution
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md

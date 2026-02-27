@@ -1,6 +1,7 @@
 ---
 Type: RFC
 Status: DRAFT
+Strategy: Sovereignty
 Version: 2.0
 Owner: '@Worker-Antigravity'
 Authority: 06-context/30-areas/rfc/active/rfc-protocol.md

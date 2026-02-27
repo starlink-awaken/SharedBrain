@@ -9,6 +9,7 @@ Sovereign Relay - WebSocket 中继服务器，用于远程 Cortex 命令执行�
 - Encryption: 端到端加密
 """
 from __future__ import annotations  # defer annotation evaluation (Python ≥ 3.7)
+
 import asyncio
 import hashlib
 import hmac
@@ -54,7 +55,7 @@ class RelayMessage:
         }
 
     @staticmethod
-    def from_dict(data: dict) -> 'RelayMessage':
+    def from_dict(data: dict) -> RelayMessage:
         msg = RelayMessage(data["type"], data["payload"], data.get("command_id"))
         msg.timestamp = data.get("timestamp", datetime.now().isoformat())
         return msg

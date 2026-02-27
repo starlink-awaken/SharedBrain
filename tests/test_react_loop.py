@@ -3,14 +3,10 @@ Tests for governance/agentic/react-loop.py — ReActLoop controller.
 """
 
 import asyncio
+import importlib.util
 import sys
 import types
 from pathlib import Path
-from unittest.mock import MagicMock
-
-import pytest
-import importlib.util
-
 
 # ──────────────────────────────────────────────────────────────────
 # Stub heavy governance imports so the module can load standalone.

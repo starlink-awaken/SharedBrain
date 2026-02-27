@@ -5,9 +5,8 @@ RFC-019 Phase 7 (Sovereignty Protocol Hardening)
 
 import asyncio
 import json
-import sys
 import os
-import pytest
+import sys
 from unittest.mock import AsyncMock, MagicMock
 
 # ---------------------------------------------------------------------------
@@ -21,10 +20,8 @@ for _p in [_SKILLFORGE_DIR, _SOVEREIGN_DIR]:
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from distiller import SkillDistiller  # noqa: E402
 from distributed import DistributedSkillForge  # noqa: E402
-from distiller import SkillDistiller          # noqa: E402
-from relay import RelayMessage                # noqa: E402
-
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -6,16 +6,13 @@ Covers: _ensure_capability_metadata, add_capability_pack, remove_capability_pack
 """
 from __future__ import annotations
 
-import sqlite3
-import sys
-from pathlib import Path
-from unittest.mock import MagicMock
-
-import pytest
-
 # Force the real gene_master by loading directly from file path,
 # bypassing any stubs injected into sys.modules by other test files.
 import importlib.util as _ilu
+import sqlite3
+from pathlib import Path
+
+import pytest
 
 _GENE_MASTER_FILE = (
     Path(__file__).parent.parent

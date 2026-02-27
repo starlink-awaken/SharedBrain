@@ -1,6 +1,7 @@
 ---
 Type: RFC
 Status: ACTIVE
+Strategy: Sovereignty
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 06-context/INDEX.md

@@ -1,6 +1,7 @@
 ---
 Type: Technical Specification
 Status: WIP
+Strategy: Cognition
 Version: '1.0'
 Owner: '@Keeper-'
 Authority: 02-heaven/06-mnemosyne/, 09-output/02-archive/

@@ -1,6 +1,7 @@
 ---
 Type: RFC
 Status: ACTIVE
+Strategy: Cross-cutting
 Version: 1.1
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/02-protocols/rfc-protocol.md

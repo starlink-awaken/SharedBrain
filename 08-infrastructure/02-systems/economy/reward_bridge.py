@@ -100,7 +100,7 @@ class RewardBridge:
         ``(skill_id, success, coherence_gain)``.
     """
 
-    def __init__(self, bus: "EventBusBridge", distiller: "SkillDistiller") -> None:
+    def __init__(self, bus: EventBusBridge, distiller: SkillDistiller) -> None:
         self._bus = bus
         self._distiller = distiller
         self._forwarded: int = 0  # simple telemetry counter
@@ -150,7 +150,7 @@ class RewardBridge:
 
     # ── private: event handler ────────────────────────────────────────────────
 
-    def _on_event(self, event: "HiveEvent") -> None:
+    def _on_event(self, event: HiveEvent) -> None:
         """Dispatch incoming bus events to the appropriate handler."""
         intent = getattr(event, "intent", "")
         if intent == _INTENT_REWARD_MINTED:
@@ -158,7 +158,7 @@ class RewardBridge:
         elif intent == _INTENT_TASK_FINALIZED:
             self._handle_task_finalized(event)
 
-    def _handle_reward_minted(self, event: "HiveEvent") -> None:
+    def _handle_reward_minted(self, event: HiveEvent) -> None:
         """Handle ``reward_minted`` events emitted by NectarLedger.mint_reward."""
         payload = getattr(event, "payload", {})
         agent_id = payload.get("agent_id", event.sender)
@@ -181,7 +181,7 @@ class RewardBridge:
             agent_id, skill_id, eu_reward, gain,
         )
 
-    def _handle_task_finalized(self, event: "HiveEvent") -> None:
+    def _handle_task_finalized(self, event: HiveEvent) -> None:
         """Handle ``task_finalized`` events from EconomySubscriber pipeline."""
         payload = getattr(event, "payload", {})
         agent_id = payload.get("agent_id", event.sender)

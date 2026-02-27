@@ -11,12 +11,12 @@ if str(_parent) not in sys.path:
 
 try:
     from governance.economy import (
+        InflationStabilizer,
         NectarLedger,
         ReputationManager,
         ResonanceBucket,
         UtilityScoringEngine,
         WelfareManager,
-        InflationStabilizer,
     )
 
     __all__ = [
@@ -27,6 +27,6 @@ try:
         "WelfareManager",
         "InflationStabilizer",
     ]
-except ImportError as e:
+except ImportError:
     # Fallback for when economy.py is not available
     __all__ = []

@@ -1,6 +1,7 @@
 ---
 Type: RFC
 Status: DRAFT
+Strategy: Interaction
 Version: '1.0'
 Owner: '@Architect-'
 Authority: 04-governance/02-protocols/RFC.md

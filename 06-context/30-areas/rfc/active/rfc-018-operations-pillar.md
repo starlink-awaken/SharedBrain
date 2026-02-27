@@ -1,6 +1,7 @@
 ---
 Type: RFC
 Status: DRAFT
+Strategy: Sovereignty
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: 2026-02-20
