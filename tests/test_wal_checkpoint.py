@@ -140,3 +140,33 @@ class TestCheckpointAllBasic:
 
         ok_names = " ".join(results["ok"])
         assert "excluded" not in ok_names
+
+
+class TestCheckpointAllErrors:
+    """Tests that cover the error path (verbose + silent) in checkpoint_all."""
+
+    def test_checkpoint_error_recorded_on_corrupt_db(self, tmp_path):
+        """A corrupt database file should appear in error list, not ok."""
+        db_path = tmp_path / "bad.db"
+        # Write non-SQLite content so sqlite3 rejects it
+        db_path.write_bytes(b"not a sqlite database!")
+        wal_path = db_path.with_suffix(".db-wal")
+        wal_path.touch()
+
+        with patch.object(wal_checkpoint, "ROOT", tmp_path):
+            results = checkpoint_all(verbose=False)
+
+        assert len(results["error"]) >= 1
+        assert len(results["ok"]) == 0
+
+    def test_checkpoint_error_verbose_prints_to_stderr(self, tmp_path, capsys):
+        """verbose=True should print ✗ to stderr when checkpoint fails."""
+        db_path = tmp_path / "bad.db"
+        db_path.write_bytes(b"garbage")
+        db_path.with_suffix(".db-wal").touch()
+
+        with patch.object(wal_checkpoint, "ROOT", tmp_path):
+            checkpoint_all(verbose=True)
+
+        captured = capsys.readouterr()
+        assert "✗" in captured.err or "bad.db" in captured.err
