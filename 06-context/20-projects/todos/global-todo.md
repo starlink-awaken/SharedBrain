@@ -68,8 +68,8 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 
 - [x] **Task 1: Sovereign Guardrail Closure (v5.2 blocker)**: Ship Ethics-Override (interactive CLI), Physic-Guard (ILS path leak prevention), and AST/Compile preflight gate in `brain.ts`. ✅
 - [x] **GENE Pack Persistence**: GeneRegistry SQLite API with add/remove/list_capability_packs + 16 tests ✅ 2026-02-27
-- [ ] **Distributed SkillForge**: Connect `MEMRL` to `Sovereign Relay` for cross-node experience distillation.
-- [ ] **Gene Library Expansion**: Distill and archive at least 10 high-utility Genes from diverse sessions. (Current: 3/10)
+- [x] **Distributed SkillForge**: MEMRL→SovereignRelay bridge implemented in skillforge/distributed.py ✅ 2026-02-27
+- [x] **Gene Library Expansion**: Distill and archive at least 10 high-utility Genes from diverse sessions. (10/10) ✅ 2026-02-27
 
 ---
 ## 📝 P2: Medium Priority (Optimization & Expansion)
@@ -96,17 +96,17 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - [x] Update plan status — ReActLoop P2 review complete ✅ 2026-02-27
 - **Reference**: `.sisyphus/plans/agentic-workflow-phase1.md`
 
-#### LLM Integration - Partial Complete ⚠️
-- [ ] Complete `ModelRouter` integration into `/api/chat` FastAPI backend.
-- [ ] Verify SSE streaming works end-to-end with Chat UI.
-- [ ] Update all model adapters (Anthropic, OpenAI, Ollama) to use streaming consistently.
-- [ ] Update plan status once integration is verified.
+#### LLM Integration ✅ COMPLETED 2026-02-27
+- [x] Complete `ModelRouter` integration into `/api/chat` FastAPI backend. ✅ 2026-02-27
+- [x] Verify SSE streaming works end-to-end with Chat UI. ✅ 2026-02-27
+- [x] Update all model adapters (Anthropic, OpenAI, Ollama) to use streaming consistently. ✅ 2026-02-27
+- [x] Update plan status once integration is verified. ✅ 2026-02-27
 - **Reference**: `.sisyphus/plans/llm-integration.md`
 
 ---
 ## 📝 P2: Medium Priority (Optimization & Expansion)
 
-- [ ] **Visual Coherence UI (Phase 2)**: Deepen React/Three.js frontend for Gravitational Coherence Graph. Integrate EU flow and DNA residuals.
+- [x] **Visual Coherence UI (Phase 2)**: EU flow + DNA residuals nodes + /api/coherence/data endpoint + CoherenceGraph3D Phase 2 ✅ 2026-02-27
 - [x] **Persistent GEP Fingerprinting**: Two-tier (SHA-256 fingerprint DB + name fallback) + register_gene_fingerprint() ✅ 2026-02-27
 - [x] **Mockable Sovereignty Layer**: MockConnectivityMonitor (presets: online/offline/degraded, set_status) ✅ 2026-02-27
 
@@ -122,12 +122,12 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - [x] **RFC-014 Refinement**: Ethics-Override interactive CLI implemented in brain_analysis_mixin.py ✅ 2026-02-27
 - [x] **GENE Pack Persistence**: GeneRegistry SQLite API with add/remove/list_capability_packs + 16 tests ✅ 2026-02-27
 - [x] **System-wide Audit Hardening** — duplicate; implemented (see line 69) ✅
-- [ ] **Distributed SkillForge**: Connect `MEMRL` to `Sovereign Relay` for cross-node experience distillation.
-- [ ] **Gene Library Expansion**: Distill and archive at least 10 high-utility Genes from diverse sessions. (Current: 3/10)
+- [x] **Distributed SkillForge**: MEMRL→SovereignRelay bridge implemented in skillforge/distributed.py ✅ 2026-02-27
+- [x] **Gene Library Expansion**: Distill and archive at least 10 high-utility Genes from diverse sessions. (10/10) ✅ 2026-02-27
 
 ## 📝 P2: Medium Priority (Optimization & Expansion)
 
-- [ ] **Visual Coherence UI (Phase 2)**: Deepen React/Three.js frontend for the Gravitational Coherence Graph. Integrate EU flow and DNA residuals.
+- [x] **Visual Coherence UI (Phase 2)**: EU flow + DNA residuals nodes + /api/coherence/data endpoint + CoherenceGraph3D Phase 2 ✅ 2026-02-27
 - [x] **Persistent GEP Fingerprinting**: Two-tier (SHA-256 fingerprint DB + name fallback) + register_gene_fingerprint() ✅ 2026-02-27
 - [x] **Mockable Sovereignty Layer**: MockConnectivityMonitor (presets: online/offline/degraded, set_status) ✅ 2026-02-27
 

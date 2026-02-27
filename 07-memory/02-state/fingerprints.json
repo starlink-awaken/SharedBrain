@@ -161,6 +161,24 @@
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "check"
+    },
+    {
+      "timestamp": "2026-02-27 15:24:52.273621",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-27 15:25:16.408580",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-27 15:25:28.371182",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
     }
   ]
 }
