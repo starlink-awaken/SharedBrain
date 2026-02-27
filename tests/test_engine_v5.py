@@ -2,11 +2,14 @@ import asyncio
 import sys
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).parent.resolve()
+ROOT_DIR = Path(__file__).parent.parent.resolve()
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 
-from agentic.engine import AgenticWorkflowEngine  # noqa: E402
+try:
+    from agentic.engine import AgenticWorkflowEngine  # noqa: E402
+except (ImportError, ModuleNotFoundError):
+    AgenticWorkflowEngine = None  # type: ignore[assignment,misc]
 
 
 async def main():

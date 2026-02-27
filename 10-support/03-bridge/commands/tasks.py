@@ -19,14 +19,18 @@ Commands:
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 import subprocess
 import sys
-import tempfile
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
+
+from commands.tasks_helpers import (
+    trigger_skillforge_distiller,
+    write_memrl_experience,
+    write_retro_stub,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -248,119 +252,16 @@ def _aggregate_ecu(rfc_id: str) -> float:
 
 
 def _write_retro_stub(rfc_id: str) -> None:
-    """Write a retrospective skeleton to 07-memory/06-learnings/."""
     _validate_rfc_id(rfc_id)
-    retro_dir = _ROOT / "07-memory/06-learnings"
-    retro_dir.mkdir(parents=True, exist_ok=True)
-    today = datetime.now().strftime("%Y%m%d")
-    retro_file = retro_dir / f"retro-{rfc_id.lower()}-{today}.md"
-    if retro_file.exists():
-        return
-    content = f"""---
-Type: Knowledge
-Status: DRAFT
-Version: '1.0'
-Owner: '@Prime'
-Authority: 07-memory/INDEX.md
-Created: '{datetime.now().strftime("%Y-%m-%d")}'
-Layer: L4
-RFC: {rfc_id}
----
-
-# Retrospective: {rfc_id}
-
-## What went well
-
-## What could improve
-
-## Key learnings
-
-## Follow-up actions
-"""
-    try:
-        retro_file.write_text(content, encoding="utf-8")
-    except Exception:
-        pass
+    write_retro_stub(rfc_id, root=_ROOT)
 
 
 def _write_memrl_experience(rfc_id: str, title: str, cost_ecu: float) -> None:
-    """Append an experience entry to 07-memory/06-memrl/experiences.json (best-effort).
-
-    Writes atomically: data → temp file → rename.  Exceptions are caught and
-    logged so they never block the ``complete`` lifecycle transition.
-
-    Args:
-        rfc_id:   RFC identifier string, e.g. "RFC-019".
-        title:    Human-readable RFC title.
-        cost_ecu: Aggregated ECU cost for the RFC.
-    """
-    experiences_path = _ROOT / "07-memory/06-memrl/experiences.json"
-    try:
-        experiences_path.parent.mkdir(parents=True, exist_ok=True)
-
-        # Load existing entries (or start fresh)
-        if experiences_path.exists():
-            try:
-                entries: list[dict] = json.loads(experiences_path.read_text(encoding="utf-8"))
-                if not isinstance(entries, list):
-                    entries = []
-            except Exception:
-                entries = []
-        else:
-            entries = []
-
-        today = datetime.now(tz=timezone.utc).strftime("%Y%m%d")
-        new_entry: dict = {
-            "id": f"exp-rfc-{rfc_id.lower()}-{today}",
-            "intent_id": rfc_id.upper(),
-            "action": f"Complete {rfc_id.upper()}: {title}",
-            "result": f"RFC completed. Retro written. ECU cost: {cost_ecu}",
-            "feedback": 0.9,
-            "utility": 0.85,
-            "duration_seconds": 0.0,
-            "created_at": datetime.now(tz=timezone.utc).isoformat(),
-        }
-        entries.append(new_entry)
-
-        # Atomic write: temp file in same directory → rename
-        tmp_fd, tmp_path_str = tempfile.mkstemp(
-            dir=str(experiences_path.parent), suffix=".json.tmp"
-        )
-        tmp_path = Path(tmp_path_str)
-        try:
-            with open(tmp_fd, "w", encoding="utf-8") as fh:
-                json.dump(entries, fh, indent=2, ensure_ascii=False)
-                fh.write("\n")
-            tmp_path.replace(experiences_path)
-        except Exception:
-            try:
-                tmp_path.unlink(missing_ok=True)
-            except Exception:
-                pass
-            raise
-
-    except Exception as exc:
-        logger.warning("MemRL experience write failed (non-fatal): %s", exc)
+    write_memrl_experience(rfc_id, title, cost_ecu, root=_ROOT)
 
 
 def _trigger_skillforge_distiller() -> None:
-    """Launch skillforge_distiller.py as a non-blocking subprocess (best-effort).
-
-    Logs a warning if the distiller script is not found; never raises.
-    """
-    distiller_path = _ROOT / "07-memory/06-learnings/skillforge_distiller.py"
-    if not distiller_path.exists():
-        logger.warning("SkillForge distiller not found at %s — skipping", distiller_path)
-        return
-    try:
-        subprocess.Popen(
-            [sys.executable, str(distiller_path)],
-            cwd=str(_ROOT),
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-    except Exception as exc:
-        logger.warning("SkillForge distiller launch failed (non-fatal): %s", exc)
+    trigger_skillforge_distiller()
 
 
 # ── Command handlers ──────────────────────────────────────────────────────────
@@ -394,7 +295,13 @@ def _rfc_dashboard(args: list[str], ctx: dict) -> str:
         for r in sorted(recs, key=lambda x: x.id):
             icon = STATUS_ICON.get(r.status, "❓")
             dep_note = f"  [deps: {','.join(r.depends_on)}]" if r.depends_on else ""
-            lines.append(f"  {icon} {_bold(r.id):20s}  {r.status:12s}  {r.title[:50]}{dep_note}")
+            score = scanner.health_score(
+                {"updated_at": r.updated_at, "created_at": r.created_at}
+            )
+            health = "🟢" if score >= 70 else ("🟡" if score >= 40 else "🔴")
+            lines.append(
+                f"  {icon} {_bold(r.id):20s}  {r.status:12s}  {health}  {r.title[:46]}{dep_note}"
+            )
         lines.append("")
 
     lines.append(_yellow("  Run: brain rfc show <RFC-ID>  for 360° view"))
@@ -521,7 +428,7 @@ def _rfc_deps(args: list[str], ctx: dict) -> str:
 
 
 def _rfc_stats(args: list[str], ctx: dict) -> str:
-    """./brain rfc stats [--by-strategy]"""
+    """./brain rfc stats [--by-strategy] [--by-pack]"""
     try:
         scanner = _load_scanner()
         records = scanner.scan_all()
@@ -551,6 +458,16 @@ def _rfc_stats(args: list[str], ctx: dict) -> str:
         for strategy, count in sorted(by_strategy.items(), key=lambda x: -x[1]):
             lines.append(f"  {strategy:20s} {count}")
         lines.append("")
+
+    if "--by-pack" in args:
+        pack_groups = scanner.stats_by_pack()
+        lines.append(_bold("RFC Stats — by Pack"))
+        lines.append("")
+        for pack_name, rfcs in sorted(pack_groups.items()):
+            done_count = sum(1 for r in rfcs if r.get("status") == "DONE")
+            total_count = len(rfcs)
+            lines.append(f"  {_cyan(pack_name):30s}  {done_count}/{total_count}")
+        return "\n".join(lines)
 
     lines.append(_cyan("By Status:"))
     by_status = scanner.stats_by_status()

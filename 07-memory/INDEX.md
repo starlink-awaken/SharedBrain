@@ -48,5 +48,6 @@ SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、�
 - [elevations.json](./elevations.json)
 - [thought_buffer.json](./thought_buffer.json)
 - [manifest.json](./manifest.json)
+- [experiences.json](./experiences.json)
 
 - [hive_memory.db-wal](./hive_memory.db-wal)

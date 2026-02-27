@@ -20,26 +20,43 @@ sys.path.insert(0, str(BRIDGE_DIR))
 sys.path.insert(0, str(REPO_ROOT / "08-infrastructure/02-systems"))
 
 # ── helpers to pre-stub unavailable modules ─────────────────────────────────
-def _stub(name: str) -> types.ModuleType:
-    m = types.ModuleType(name)
-    sys.modules.setdefault(name, m)
-    return sys.modules[name]
-
-for _mod in [
+_STUBBED_MODS = [
     "ils_core", "phase3", "phase3.bus", "phase3.bus.bridge",
     "behavioral_fingerprint", "docker_manager", "economy",
     "gardener", "gene_master", "hive_memory", "key_manager",
     "l0_auditor", "metabolism", "service_guard", "system_loader",
     "telemetry", "trust_circle_factory", "zk_poa_v2",
     "prompt_assembler", "offline_engine",
-]:
-    _stub(_mod)
-
-# Provide minimal class stubs expected by __init__
-sys.modules["phase3.bus.bridge"].EventBusBridge = MagicMock  # noqa: E402
+]
 
 
 # ── fixtures ────────────────────────────────────────────────────────────────
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _stub_heavy_deps():
+    """Inject empty stub modules for bridge deps and restore after each test.
+
+    Stubs are scoped to each test so they do NOT pollute sys.modules for
+    other test modules collected/run in the same pytest session.
+    """
+    saved = {name: sys.modules.get(name) for name in _STUBBED_MODS}
+    for name in _STUBBED_MODS:
+        m = types.ModuleType(name)
+        sys.modules[name] = m
+    sys.modules["phase3.bus.bridge"].EventBusBridge = MagicMock
+    yield
+    for name, original in saved.items():
+        if original is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = original
+
+def _stub(mod_name: str) -> types.ModuleType:
+    """Return the already-stubbed module from sys.modules."""
+    return sys.modules[mod_name]
+
 
 def _make_analysis_mixin(**attrs):
     """Return a BrainAnalysisMixin instance with mock attributes injected."""
@@ -110,7 +127,6 @@ class TestAuditHelpers:
 class TestThink:
     def test_think_creates_buffer(self, tmp_path):
         brain = _make_analysis_mixin()
-        buf = tmp_path / "thought_buffer.json"
 
         import brain_analysis_mixin as bam
         original = bam.ROOT_DIR
