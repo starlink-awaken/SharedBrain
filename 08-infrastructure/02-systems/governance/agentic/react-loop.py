@@ -476,9 +476,23 @@ class ReActLoop:
     # ===== 默认实现 =====
 
     async def _default_reasoning(self, task: dict, context: ReActContext) -> ReasoningResult:
-        """默认推理实现"""
-        # 实际使用时应接入 LLM
-        await asyncio.sleep(0.01)  # 模拟推理时间
+        """默认推理实现 (LLM stub — replace for production).
+
+        LLM Integration Point:
+            Inject a real reasoning_fn via ReActLoop(reasoning_fn=...) or create_react_loop().
+            Expected interface:
+                async def my_reasoning(task: dict, context: ReActContext) -> ReasoningResult:
+                    response = await litellm.acompletion(
+                        model="claude-3-5-sonnet",
+                        messages=[{"role": "user", "content": task.get("description", "")}],
+                    )
+                    return ReasoningResult(
+                        analysis=response.choices[0].message.content,
+                        confidence=0.7,
+                    )
+            Wiring target: HybridCortex.ModelRouter → this fn via closure.
+        """
+        await asyncio.sleep(0.01)  # simulate latency
 
         return ReasoningResult(
             analysis=f"分析任务: {task.get('description', 'No description')}",
@@ -488,8 +502,19 @@ class ReActLoop:
         )
 
     async def _default_action(self, reasoning: Any, context: ReActContext) -> ActionResult:
-        """默认行动实现"""
-        await asyncio.sleep(0.01)  # 模拟行动时间
+        """默认行动实现 (LLM stub — replace for production).
+
+        LLM Integration Point:
+            Provide action_fn=... to translate reasoning into tool calls.
+            Expected interface:
+                async def my_action(reasoning: ReasoningResult, ctx: ReActContext) -> ActionResult:
+                    tool = pick_tool(reasoning.needs_tools)
+                    result = await tool.run(reasoning.plan)
+                    return ActionResult(action_type=tool.name, success=result.ok,
+                                        execution_result=result.data)
+            Wiring target: ToolRegistry / MCP tool executor.
+        """
+        await asyncio.sleep(0.01)  # simulate latency
 
         return ActionResult(
             action_type="execute",
@@ -499,8 +524,20 @@ class ReActLoop:
         )
 
     async def _default_observe(self, action: Any, context: ReActContext) -> ObservationResult:
-        """默认观察实现"""
-        await asyncio.sleep(0.01)  # 模拟观察时间
+        """默认观察实现 (LLM stub — replace for production).
+
+        LLM Integration Point:
+            Provide observe_fn=... to parse tool output into structured observations.
+            Expected interface:
+                async def my_observe(action: ActionResult, ctx: ReActContext) -> ObservationResult:
+                    parsed = parse_tool_output(action.execution_result)
+                    return ObservationResult(
+                        observation=parsed.summary,
+                        success_indicators=parsed.successes,
+                        failure_indicators=parsed.failures,
+                    )
+        """
+        await asyncio.sleep(0.01)  # simulate latency
 
         return ObservationResult(
             observation="Action executed successfully",

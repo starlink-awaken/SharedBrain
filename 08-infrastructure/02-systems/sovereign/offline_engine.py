@@ -353,6 +353,65 @@ class ConnectivityMonitor:
             return "intermittent"
 
 
+class MockConnectivityMonitor(ConnectivityMonitor):
+    """Simulation/mocking interface for ConnectivityMonitor.
+
+    Use in tests and offline development environments to avoid real network calls.
+
+    Usage:
+        # Force offline scenario
+        monitor = MockConnectivityMonitor(preset="offline")
+        guardian = FileSystemGuardian.__new__(FileSystemGuardian)
+        guardian.monitor = monitor
+
+        # Simulate degraded network
+        monitor = MockConnectivityMonitor(preset="degraded")
+
+        # Dynamic control
+        monitor = MockConnectivityMonitor()
+        monitor.set_status("online")
+        assert monitor.check_connectivity() == "online"
+    """
+
+    PRESETS = {
+        "online":   {"status": "online",   "profile": "sync_always"},
+        "offline":  {"status": "offline",  "profile": "full_offline"},
+        "degraded": {"status": "degraded", "profile": "intermittent"},
+    }
+
+    def __init__(self, preset: str = "online"):
+        super().__init__()
+        if preset not in self.PRESETS:
+            raise ValueError(f"Unknown preset '{preset}'. Choose from: {list(self.PRESETS)}")
+        cfg = self.PRESETS[preset]
+        self.status = cfg["status"]
+        self._forced_profile: str | None = cfg["profile"]
+        self.call_count = 0  # tracks how many times check_connectivity was called
+
+    def check_connectivity(self) -> str:
+        """Return preset status without any real network I/O."""
+        import time
+        self.last_check = time.time()
+        self.call_count += 1
+        return self.status
+
+    def set_status(self, status: str) -> None:
+        """Dynamically change the simulated connectivity status.
+
+        Args:
+            status: One of 'online', 'offline', 'degraded', or 'unknown'.
+        """
+        self.status = status
+        cfg = self.PRESETS.get(status)
+        self._forced_profile = cfg["profile"] if cfg else "intermittent"
+
+    def get_recommended_profile(self) -> str:
+        """Return the profile matching the simulated status."""
+        if self._forced_profile:
+            return self._forced_profile
+        return super().get_recommended_profile()
+
+
 if __name__ == "__main__":
     # Test Offline Engine
     engine = OfflineEngine()
