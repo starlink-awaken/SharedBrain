@@ -1,7 +1,10 @@
 ---
 Type: RFC
+ID: RFC-021
 Status: DRAFT
 Strategy: Evolution
+Depends-On:
+  - RFC-019
 Version: 1.0.0
 Owner: '@Worker-Carrier'
 Authority: 04-governance/02-protocols/rfc-protocol.md

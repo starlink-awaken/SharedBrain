@@ -2,6 +2,8 @@
 Type: "Protocol (\u534F\u8BAE\u53D8\u66F4)"
 Status: ACTIVE
 Strategy: Interaction
+Depends-On:
+  - RFC-THEORY
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md
