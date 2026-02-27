@@ -67,5 +67,6 @@ Support Layer - Scripts, Tools and Templates
 - [output_monitor.py](./output_monitor.py)
 - [dashboard.ts](./dashboard.ts)
 - [governance_compliance.py](./governance_compliance.py)
+- [tasks.py](./tasks.py)
 
 - [pre-commit](./pre-commit)

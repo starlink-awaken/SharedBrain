@@ -19,11 +19,16 @@ Commands:
 
 from __future__ import annotations
 
+import json
+import logging
 import re
 import subprocess
 import sys
-from datetime import datetime
+import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 # ── Bootstrap sys.path so sibling scripts are importable ──────────────────────
 _SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "01-scripts"
@@ -193,6 +198,15 @@ def _transition(rfc_id: str, action: str) -> str:
     # Auto-trigger retro stub on completion
     if action == "complete":
         _write_retro_stub(rfc_id)
+        # ── Gap-4: MemRL experience + SkillForge distiller ────────────────────
+        rec_data = _load_scanner().get_record(rfc_id.upper()) or {}
+        _write_memrl_experience(
+            rfc_id=rfc_id.upper(),
+            title=rec_data.get("title", ""),
+            cost_ecu=float(extra.get("Cost-ECU", 0.0)),
+        )
+        _trigger_skillforge_distiller()
+        events.emit("gene_distilled", rfc_id.upper())
 
     # Refresh index
     try:
@@ -255,6 +269,86 @@ RFC: {rfc_id}
         retro_file.write_text(content, encoding="utf-8")
     except Exception:
         pass
+
+
+def _write_memrl_experience(rfc_id: str, title: str, cost_ecu: float) -> None:
+    """Append an experience entry to 07-memory/06-memrl/experiences.json (best-effort).
+
+    Writes atomically: data → temp file → rename.  Exceptions are caught and
+    logged so they never block the ``complete`` lifecycle transition.
+
+    Args:
+        rfc_id:   RFC identifier string, e.g. "RFC-019".
+        title:    Human-readable RFC title.
+        cost_ecu: Aggregated ECU cost for the RFC.
+    """
+    experiences_path = _ROOT / "07-memory/06-memrl/experiences.json"
+    try:
+        experiences_path.parent.mkdir(parents=True, exist_ok=True)
+
+        # Load existing entries (or start fresh)
+        if experiences_path.exists():
+            try:
+                entries: list[dict] = json.loads(experiences_path.read_text(encoding="utf-8"))
+                if not isinstance(entries, list):
+                    entries = []
+            except Exception:
+                entries = []
+        else:
+            entries = []
+
+        today = datetime.now(tz=timezone.utc).strftime("%Y%m%d")
+        new_entry: dict = {
+            "id": f"exp-rfc-{rfc_id.lower()}-{today}",
+            "intent_id": rfc_id.upper(),
+            "action": f"Complete {rfc_id.upper()}: {title}",
+            "result": f"RFC completed. Retro written. ECU cost: {cost_ecu}",
+            "feedback": 0.9,
+            "utility": 0.85,
+            "duration_seconds": 0.0,
+            "created_at": datetime.now(tz=timezone.utc).isoformat(),
+        }
+        entries.append(new_entry)
+
+        # Atomic write: temp file in same directory → rename
+        tmp_fd, tmp_path_str = tempfile.mkstemp(
+            dir=str(experiences_path.parent), suffix=".json.tmp"
+        )
+        tmp_path = Path(tmp_path_str)
+        try:
+            with open(tmp_fd, "w", encoding="utf-8") as fh:
+                json.dump(entries, fh, indent=2, ensure_ascii=False)
+                fh.write("\n")
+            tmp_path.replace(experiences_path)
+        except Exception:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except Exception:
+                pass
+            raise
+
+    except Exception as exc:
+        logger.warning("MemRL experience write failed (non-fatal): %s", exc)
+
+
+def _trigger_skillforge_distiller() -> None:
+    """Launch skillforge_distiller.py as a non-blocking subprocess (best-effort).
+
+    Logs a warning if the distiller script is not found; never raises.
+    """
+    distiller_path = _ROOT / "07-memory/06-learnings/skillforge_distiller.py"
+    if not distiller_path.exists():
+        logger.warning("SkillForge distiller not found at %s — skipping", distiller_path)
+        return
+    try:
+        subprocess.Popen(
+            [sys.executable, str(distiller_path)],
+            cwd=str(_ROOT),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception as exc:
+        logger.warning("SkillForge distiller launch failed (non-fatal): %s", exc)
 
 
 # ── Command handlers ──────────────────────────────────────────────────────────
@@ -466,10 +560,125 @@ def _rfc_refresh(args: list[str], ctx: dict) -> str:
         return _red(f"Refresh failed: {e}")
 
 
+def _write_council_report(rfc_id: str, debate_id: str, rfc_title: str = "") -> None:
+    """Write a council-report skeleton to 07-memory/06-learnings/.
+
+    The file is created once; subsequent calls on the same rfc_id + date are
+    no-ops so re-runs don't clobber an edited report.
+    """
+    report_dir = _ROOT / "07-memory/06-learnings"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    today = datetime.now().strftime("%Y%m%d")
+    report_file = report_dir / f"council-report-{rfc_id.lower()}-{today}.md"
+    if report_file.exists():
+        return
+    date_str = datetime.now().strftime("%Y-%m-%d")
+    content = (
+        "---\n"
+        "Type: Knowledge\n"
+        "Status: DRAFT\n"
+        f"Owner: '@Council'\n"
+        "Authority: 07-memory/INDEX.md\n"
+        f"Created: '{date_str}'\n"
+        "Layer: L3\n"
+        f"RFC: {rfc_id}\n"
+        f"Council-Debate: {debate_id}\n"
+        "---\n"
+        f"# Council Report: {rfc_id}\n"
+        "## Debate Summary\n"
+        "## Consensus\n"
+        "## Decision\n"
+        "## Dissenting Views\n"
+    )
+    try:
+        report_file.write_text(content, encoding="utf-8")
+    except Exception:
+        pass
+
+
 def _rfc_approve(args: list[str], ctx: dict) -> str:
+    """./brain rfc approve <RFC-ID> [--no-council]
+
+    Transitions the RFC from DRAFT → REVIEW.
+
+    By default (council mode) this also:
+    * Starts a DebateManager debate and records the debate-id in the RFC
+      frontmatter as ``Council-Debate:``.
+    * Writes a council-report skeleton to 07-memory/06-learnings/.
+    * Emits ``rfc_events.council_debate_started``.
+
+    Pass ``--no-council`` to skip the Council integration and perform the bare
+    status transition (backwards-compatible with the previous behaviour).
+
+    Council failures are best-effort: if DebateManager is unavailable the
+    command still completes the status transition and prints a warning.
+    """
     if not args:
-        return "Usage: brain rfc approve <RFC-ID>"
-    return _transition(args[0], "approve")
+        return "Usage: brain rfc approve <RFC-ID> [--no-council]"
+
+    positional = [a for a in args if not a.startswith("--")]
+    if not positional:
+        return "Usage: brain rfc approve <RFC-ID> [--no-council]"
+    rfc_id = positional[0].upper()
+
+    # ── --no-council: bare transition, skip DebateManager ────────────────────
+    if "--no-council" in args:
+        return _transition(rfc_id, "approve")
+
+    # ── Council mode (default) ────────────────────────────────────────────────
+    try:
+        import importlib.util  # noqa: PLC0415
+
+        _dm_path = _ROOT / "05-actors/05-council/debate-manager.py"
+        spec = importlib.util.spec_from_file_location("debate_manager", _dm_path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Cannot load spec from {_dm_path}")
+        dm_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dm_mod)  # type: ignore[union-attr]
+        DebateManager = dm_mod.DebateManager
+
+        # Resolve RFC title for the debate topic
+        rfc_title = rfc_id
+        try:
+            rec = _load_scanner().get_record(rfc_id)
+            if rec:
+                rfc_title = rec.get("title", rfc_id) or rfc_id
+        except Exception:
+            pass
+
+        dm = DebateManager()
+        debate_id: str = dm.create_debate(topic=rfc_title)
+
+        # Write Council-Debate field into RFC frontmatter (keep current status)
+        md_path = _find_rfc_file(rfc_id)
+        if md_path:
+            try:
+                scanner = _load_scanner()
+                content = md_path.read_text(encoding="utf-8")
+                fm = scanner._extract_frontmatter(content)
+                current_status = fm.get("Status", "DRAFT")
+            except Exception:
+                current_status = "DRAFT"
+            _update_rfc_status(md_path, current_status, {"Council-Debate": debate_id})
+
+        # Write council report skeleton
+        _write_council_report(rfc_id, debate_id, rfc_title)
+
+        # Emit event (best-effort)
+        try:
+            events = _load_events()
+            events.emit("council_debate_started", rfc_id)
+        except Exception:
+            pass
+
+    except Exception as exc:
+        print(  # noqa: T201
+            f"[warn] Council integration unavailable ({exc}); "
+            "proceeding with direct approval."
+        )
+
+    # Always perform the normal lifecycle transition
+    return _transition(rfc_id, "approve")
 
 
 def _rfc_promote(args: list[str], ctx: dict) -> str:
