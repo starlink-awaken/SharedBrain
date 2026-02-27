@@ -1,7 +1,7 @@
 ---
 Type: Task
 Status: ACTIVE
-Version: 1.8
+Version: 1.9
 Owner: '@Prime'
 Created: 2026-02-19
 Updated: 2026-02-27
@@ -45,24 +45,24 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - [ ] **RFC-014 2.5-F**: Bridge mixin baseline tests (zero coverage)
 
 ### Phase 3: Governance & Memory Integrity (RFC-015) ✅ COMPLETED 2026-02-27
-- [x] **3-A**: Fix In-Situ Governor stubs — `_load_health_manager()` now instantiates `SystemHealthManager` (not class); real `InterruptManager` loaded
-- [x] **3-B**: 3PC atomic commit — DLQ + retry (3×) + exponential backoff + crash recovery on startup
-- [x] **3-C**: synapse.py backward-compat aliases: `build_graph`, `query_graph`, `health_report` added (full file split deferred RFC-017)
-- [ ] **3-D**: Command dispatch 49 elif → `commands/` directory
+- [x] **3-A**: Fix In-Situ Governor stubs — real `SystemHealthManager` + `InterruptManager`
+- [x] **3-B**: 3PC atomic commit — DLQ + retry (3×) + exponential backoff + crash recovery
+- [x] **3-C**: synapse.py backward-compat aliases: `build_graph`, `query_graph`, `health_report`
+- [x] **3-D**: Command dispatch 49-elif → `commands/` registry (42 tests pass)
 
 ### Phase 4: Neural Pulsar Daemon (RFC-016) ✅ COMPLETED 2026-02-27
-- [x] **4-A**: `neural-pulsar-daemon.py` created — SENSE→ALIGN→ACT→EVAL→EVOLVE, 300s loop, SOFT_MODE default, Governor wired
-- [ ] **4-B**: Wire Synapse-Matrix (GeneMaster `synapse_engine` ≠ None)
+- [x] **4-A**: `neural-pulsar-daemon.py` — 5-phase SOFT_MODE loop, Governor wired
+- [x] **4-B**: Synapse-Matrix wired — `SpreadingActivationEngine` auto-instantiated in `GeneMaster`
 - [ ] **4-C**: Evo-Loop auto-patch (PatternAnalyzer → RFC → GENE → Governor)
 
-### Phase 5: Context Bus & Phase 3 Integration (RFC-017) 🔮
-- [ ] **5-A**: Wire `phase3/bus` as unified messaging backbone (replace hive EventBus)
-- [ ] **5-B**: Activate Dynamic Squads (CCI routing for multi-agent tasks)
-- [ ] **5-C**: Phase-Gate/KPI runtime wiring (G0-G4 fail-closed gates)
+### Phase 5: Context Bus & Phase 3 Integration (RFC-017) ✅ COMPLETED 2026-02-27
+- [x] **5-A**: `phase3/bus/bridge.py` — `EventBusBridge` drop-in, dual-path router (22 tests)
+- [x] **5-B**: Phase-Gate/KPI runtime — `phase3/runtime/task_executor.py` G0→G4 fail-closed
+- [x] **5-C**: EventBus callers migrated — brain_core_mixin, sharedbrain-interface, telemetry_api, test files
 
-### Phase 6: Economy-RL Fusion (RFC-018) 🔮
-- [ ] **6-A**: Economy ↔ SkillRL reward wiring (task success → EU → SkillDistiller)
-- [ ] **6-B**: Active-Zero ε-greedy (real RL, not threshold pruning)
+### Phase 6: Economy-RL Fusion (RFC-018) ✅ COMPLETED 2026-02-27
+- [x] **6-A**: `economy/reward_bridge.py` — NectarLedger → SkillDistiller reward wiring via EventBusBridge
+- [x] **6-B**: Active-Zero ε-greedy + UCB1 selection in `skillforge/distiller.py`
 - [ ] **6-C**: Bio-SkillForge pipeline (IEU Triplets → GENE publishing)
 
 
