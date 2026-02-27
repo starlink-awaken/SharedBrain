@@ -16,30 +16,122 @@ class GeneRegistry:
         self.auditor = auditor
         self._ensure_capability_metadata()
 
-    def _ensure_capability_metadata(self):
-        """确保能力包定义在 capability_packs 表中存在 (RFC-012 SQLite migration)."""
-        # Create capability_packs table if not exists
+    # Default packs seeded once into SQLite on first run (RFC-012 migration).
+    # All subsequent mutations go through add_capability_pack / remove_capability_pack.
+    _DEFAULT_PACKS: dict[str, dict] = {
+        "Architect_Hardener": {
+            "name": "Architect Hardener",
+            "description": "Core GENE fragments for architect-level hardening and security review.",
+            "gene_ids": ["Architect", "Security_Base"],
+        },
+        "Security_Auditor": {
+            "name": "Security Auditor",
+            "description": "L0 compliance rules and audit-core fragments for governance agents.",
+            "gene_ids": ["L0_Rules", "Audit_Core"],
+        },
+        "Speed_Optimizer": {
+            "name": "Speed Optimizer",
+            "description": "Vector cache and SQLite-logic fragments for performance-critical agents.",
+            "gene_ids": ["Vector_Cache", "SQLite_Logic"],
+        },
+    }
+
+    def _ensure_capability_metadata(self) -> None:
+        """Ensure capability_packs table exists and is seeded with defaults (RFC-012)."""
         self.memory.execute_write("""
             CREATE TABLE IF NOT EXISTS capability_packs (
-                pack_id   TEXT NOT NULL,
-                gene_id   TEXT NOT NULL,
+                pack_id     TEXT NOT NULL,
+                gene_id     TEXT NOT NULL,
+                name        TEXT,
+                description TEXT,
                 PRIMARY KEY (pack_id, gene_id)
             )
         """)
-        # Seed default packs if table is empty
+        # Migrate: add name/description columns if schema is old (pre-RFC-012 upgrade)
+        try:
+            self.memory.execute_write("ALTER TABLE capability_packs ADD COLUMN name TEXT")
+        except Exception:
+            pass
+        try:
+            self.memory.execute_write("ALTER TABLE capability_packs ADD COLUMN description TEXT")
+        except Exception:
+            pass
+
         existing = self.memory.execute_read("SELECT COUNT(*) as cnt FROM capability_packs")
         if not existing or existing[0]["cnt"] == 0:
-            default_packs = {
-                "Architect_Hardener": ["Architect", "Security_Base"],
-                "Security_Auditor": ["L0_Rules", "Audit_Core"],
-                "Speed_Optimizer": ["Vector_Cache", "SQLite_Logic"]
-            }
-            for pack_id, gene_ids in default_packs.items():
-                for gene_id in gene_ids:
+            for pack_id, meta in self._DEFAULT_PACKS.items():
+                for gene_id in meta["gene_ids"]:
                     self.memory.execute_write(
-                        "INSERT OR IGNORE INTO capability_packs (pack_id, gene_id) VALUES (?, ?)",
-                        (pack_id, gene_id)
+                        "INSERT OR IGNORE INTO capability_packs "
+                        "(pack_id, gene_id, name, description) VALUES (?, ?, ?, ?)",
+                        (pack_id, gene_id, meta["name"], meta["description"]),
                     )
+
+    # ------------------------------------------------------------------
+    # Capability Pack management API
+    # ------------------------------------------------------------------
+
+    def add_capability_pack(
+        self,
+        pack_id: str,
+        gene_ids: list[str],
+        name: str | None = None,
+        description: str | None = None,
+    ) -> None:
+        """Register a new capability pack (or extend an existing one) in SQLite.
+
+        Args:
+            pack_id: Unique identifier for the pack.
+            gene_ids: List of gene IDs to include.
+            name: Human-readable pack name.
+            description: Short description of the pack's purpose.
+        """
+        for gene_id in gene_ids:
+            self.memory.execute_write(
+                "INSERT OR IGNORE INTO capability_packs "
+                "(pack_id, gene_id, name, description) VALUES (?, ?, ?, ?)",
+                (pack_id, gene_id, name, description),
+            )
+        logger.info("Capability pack '%s' registered with %d genes.", pack_id, len(gene_ids))
+
+    def remove_capability_pack(self, pack_id: str) -> int:
+        """Remove all entries for a capability pack from SQLite.
+
+        Returns:
+            Number of gene-pack rows deleted.
+        """
+        rows_before = self.memory.execute_read(
+            "SELECT COUNT(*) as cnt FROM capability_packs WHERE pack_id = ?", (pack_id,)
+        )
+        count = rows_before[0]["cnt"] if rows_before else 0
+        self.memory.execute_write(
+            "DELETE FROM capability_packs WHERE pack_id = ?", (pack_id,)
+        )
+        logger.info("Capability pack '%s' removed (%d rows).", pack_id, count)
+        return count
+
+    def list_capability_packs(self) -> list[dict]:
+        """Return all registered capability packs with their gene lists.
+
+        Returns:
+            List of dicts: {pack_id, name, description, gene_ids: [...]}.
+        """
+        rows = self.memory.execute_read(
+            "SELECT pack_id, name, description, gene_id FROM capability_packs "
+            "ORDER BY pack_id, gene_id"
+        )
+        packs: dict[str, dict] = {}
+        for r in rows:
+            pid = r["pack_id"]
+            if pid not in packs:
+                packs[pid] = {
+                    "pack_id": pid,
+                    "name": r.get("name"),
+                    "description": r.get("description"),
+                    "gene_ids": [],
+                }
+            packs[pid]["gene_ids"].append(r["gene_id"])
+        return list(packs.values())
 
     def get_pack_genes(self, pack_id: str) -> list[str]:
         """返回能力包包含的 gene_id 列表 (从 capability_packs 表查询)."""
