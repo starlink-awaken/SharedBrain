@@ -422,28 +422,39 @@ class EventLogManager:
 
     # RFC-015 3-B: DLQ helpers for atomic 3PC commits
     def _dlq_save(self, batch: list[dict[str, Any]]) -> None:
-        """Persist batch to DLQ before attempting any sync (crash-safe)."""
+        """Persist batch to DLQ before attempting any sync (crash-safe, atomic write)."""
         try:
             existing = []
             if os.path.exists(self._dlq_path):
                 with open(self._dlq_path) as f:
-                    existing = json.load(f)
+                    content = f.read().strip()
+                if content:
+                    try:
+                        existing = json.loads(content)
+                    except json.JSONDecodeError:
+                        existing = []  # corrupted file — reset
             existing.extend(batch)
-            with open(self._dlq_path, "w") as f:
+            # Atomic write: temp file + os.replace to avoid partial-write corruption
+            temp_path = self._dlq_path + ".tmp"
+            with open(temp_path, "w") as f:
                 json.dump(existing, f)
+            os.replace(temp_path, self._dlq_path)
         except Exception as e:
             logging.warning(f"[EventLog] DLQ save failed: {e}")
 
     def _dlq_remove(self, batch: list[dict[str, Any]]) -> None:
-        """Remove successfully-synced items from the DLQ."""
+        """Remove successfully-synced items from the DLQ (atomic write)."""
         try:
             if not os.path.exists(self._dlq_path):
                 return
             ids = {e["id"] for e in batch}
             with open(self._dlq_path) as f:
-                remaining = [e for e in json.load(f) if e["id"] not in ids]
-            with open(self._dlq_path, "w") as f:
+                content = f.read().strip()
+            remaining = [e for e in (json.loads(content) if content else []) if e["id"] not in ids]
+            temp_path = self._dlq_path + ".tmp"
+            with open(temp_path, "w") as f:
                 json.dump(remaining, f)
+            os.replace(temp_path, self._dlq_path)
         except Exception as e:
             logging.warning(f"[EventLog] DLQ remove failed: {e}")
 
