@@ -1,3 +1,5 @@
+# DEPRECATED (RFC-012/RFC-013): Use 08-infrastructure/02-systems/phase3/bus/ instead.
+# This module is retained for backward-compat only. Do NOT add new subscribers here.
 import time
 import uuid
 from collections.abc import Callable

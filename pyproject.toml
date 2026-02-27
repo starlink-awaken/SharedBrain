@@ -2,6 +2,13 @@
 requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools.packages.find]
+# Enables `pip install -e .` for editable installs without sys.path hacks in new code.
+# Existing sys.path.append() calls continue to work during the migration window.
+where = ["."]
+include = ["08_infrastructure*", "10_support*", "lib*"]
+namespaces = false
+
 [project]
 name = "sharedbrain"
 version = "4.0.0"
