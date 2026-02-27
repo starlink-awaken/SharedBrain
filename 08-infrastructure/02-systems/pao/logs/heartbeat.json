@@ -46,5 +46,149 @@
         ]
       }
     }
+  },
+  {
+    "cycle_id": "20260227T061529-c4",
+    "cycle_count": 4,
+    "mode": "SOFT_MODE",
+    "timestamp": "2026-02-27T06:15:29.796679+00:00",
+    "phases": {
+      "sense": {
+        "status": "ok",
+        "data": {
+          "bulletin_len": 2000,
+          "matrix_age_s": 294,
+          "health_status": "healthy",
+          "health_load": 0.34
+        }
+      },
+      "align": {
+        "status": "ok",
+        "degraded": false,
+        "health_load": 0.34,
+        "act_permitted": true
+      },
+      "act": {
+        "status": "skipped",
+        "reason": "SOFT_MODE"
+      },
+      "eval": {
+        "status": "ok",
+        "all_ok": true,
+        "checks": [
+          {
+            "check": "matrix_freshness",
+            "ok": true,
+            "age_s": 294
+          },
+          {
+            "check": "log_writable",
+            "ok": true
+          }
+        ]
+      },
+      "evolve": {
+        "status": "ok",
+        "evolved": [
+          "pattern_recorded"
+        ]
+      }
+    }
+  },
+  {
+    "cycle_id": "20260227T062029-c5",
+    "cycle_count": 5,
+    "mode": "SOFT_MODE",
+    "timestamp": "2026-02-27T06:20:29.802042+00:00",
+    "phases": {
+      "sense": {
+        "status": "ok",
+        "data": {
+          "bulletin_len": 2000,
+          "matrix_age_s": 83,
+          "health_status": "healthy",
+          "health_load": 0.34
+        }
+      },
+      "align": {
+        "status": "ok",
+        "degraded": false,
+        "health_load": 0.34,
+        "act_permitted": true
+      },
+      "act": {
+        "status": "skipped",
+        "reason": "SOFT_MODE"
+      },
+      "eval": {
+        "status": "ok",
+        "all_ok": true,
+        "checks": [
+          {
+            "check": "matrix_freshness",
+            "ok": true,
+            "age_s": 83
+          },
+          {
+            "check": "log_writable",
+            "ok": true
+          }
+        ]
+      },
+      "evolve": {
+        "status": "ok",
+        "evolved": [
+          "pattern_recorded"
+        ]
+      }
+    }
+  },
+  {
+    "cycle_id": "20260227T062529-c6",
+    "cycle_count": 6,
+    "mode": "SOFT_MODE",
+    "timestamp": "2026-02-27T06:25:29.805888+00:00",
+    "phases": {
+      "sense": {
+        "status": "ok",
+        "data": {
+          "bulletin_len": 2000,
+          "matrix_age_s": 177,
+          "health_status": "healthy",
+          "health_load": 0.34
+        }
+      },
+      "align": {
+        "status": "ok",
+        "degraded": false,
+        "health_load": 0.34,
+        "act_permitted": true
+      },
+      "act": {
+        "status": "skipped",
+        "reason": "SOFT_MODE"
+      },
+      "eval": {
+        "status": "ok",
+        "all_ok": true,
+        "checks": [
+          {
+            "check": "matrix_freshness",
+            "ok": true,
+            "age_s": 177
+          },
+          {
+            "check": "log_writable",
+            "ok": true
+          }
+        ]
+      },
+      "evolve": {
+        "status": "ok",
+        "evolved": [
+          "pattern_recorded"
+        ]
+      }
+    }
   }
 ]
