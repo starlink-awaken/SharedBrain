@@ -8,8 +8,6 @@ import importlib.util
 import sys
 from pathlib import Path
 
-import pytest
-
 SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "10-support" / "01-scripts"
 
 _spec = importlib.util.spec_from_file_location(
