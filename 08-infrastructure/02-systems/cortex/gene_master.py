@@ -1,5 +1,7 @@
 import hashlib
+import json
 import logging
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -242,3 +244,47 @@ Entropy Seed: {entropy_seed}
 [CONFLICT_RESOLUTION]
 If Hard Logic and Soft Traits conflict, Hard Logic ALWAYS overrides.
 """
+
+    # ── RFC-018-C: IEU → GENE publishing ─────────────────────────────────────
+
+    _GENE_LIBRARY_PATH = (
+        Path(__file__).resolve().parents[3] / "07-memory/05-knowledge/gene_library.json"
+    )
+
+    def add_gene(self, triplet: dict) -> None:
+        """Persist an IEU triplet as a GENE entry in the gene library.
+
+        Appends *triplet* to ``07-memory/05-knowledge/gene_library.json``.
+        Duplicate ``skill_id`` entries are silently skipped.
+
+        Parameters
+        ----------
+        triplet:
+            IEU triplet produced by
+            :meth:`~skillforge.bio_pipeline.BioSkillForgePipeline._build_ieu_triplet`.
+
+        Raises
+        ------
+        ValueError
+            If *triplet* does not contain a ``skill_id`` key.
+        """
+        if "skill_id" not in triplet:
+            raise ValueError("add_gene: triplet must contain 'skill_id'")
+
+        self._GENE_LIBRARY_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+        library: list[dict] = []
+        if self._GENE_LIBRARY_PATH.exists():
+            with self._GENE_LIBRARY_PATH.open() as fh:
+                library = json.load(fh)
+
+        existing_ids = {g.get("skill_id") for g in library}
+        if triplet["skill_id"] in existing_ids:
+            logger.debug("add_gene: skill_id=%s already in library — skipping", triplet["skill_id"])
+            return
+
+        library.append(triplet)
+        with self._GENE_LIBRARY_PATH.open("w") as fh:
+            json.dump(library, fh, indent=2)
+
+        logger.info("add_gene: registered GENE for skill_id=%s", triplet["skill_id"])
