@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/memory'))
 sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/governance'))
 sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/cortex'))
 
-from event_bus import EventBus  # noqa: E402
+from phase3.bus.bridge import EventBusBridge as EventBus  # noqa: E402
 from hive_memory import HiveMemory  # noqa: E402
 from pulse_engine import HivePulseEngine  # noqa: E402
 

@@ -57,7 +57,7 @@ class BrainCoreMixin:
             from behavioral_fingerprint import FingerprintLogger
             from docker_manager import DroneSandboxManager
             from economy import NectarLedger, ResonanceBucket
-            from event_bus import EventBus
+            from phase3.bus.bridge import EventBusBridge as EventBus
             from gardener import FileSystemGuardian
             from gene_master import GeneRegistry, ProGeneAssembler
             from hive_memory import HiveMemory
