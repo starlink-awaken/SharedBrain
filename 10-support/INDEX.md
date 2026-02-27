@@ -69,5 +69,6 @@ Support Layer - Scripts, Tools and Templates
 - [governance_compliance.py](./governance_compliance.py)
 - [tasks.py](./tasks.py)
 - [dreaming-mode.py](./dreaming-mode.py)
+- [rfc_events.py](./rfc_events.py)
 
 - [pre-commit](./pre-commit)
