@@ -1,7 +1,7 @@
 ---
 Type: Task
 Status: ACTIVE
-Version: 1.6
+Version: 1.7
 Owner: '@Prime'
 Created: 2026-02-19
 Updated: 2026-02-27
@@ -16,7 +16,7 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 **SSOT**: This file is the Single Source of Truth for P0/P1 tasks.
 **Archive**: Completed tasks are moved to `history/archive-20260225.md`.
 
-## 🔴 P0: Security & Architecture Remediation (RFC-011/012/013)
+## 🔴 P0: Security & Architecture Remediation (RFC-011/012/013/014)
 
 > Initiated 2026-02-27 after full architecture audit. Three-phase programme.
 > **⚠️ OPERATOR ACTION REQUIRED**: Rotate all 7 API keys leaked in git history (see RFC-011).
@@ -28,20 +28,42 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 - [x] **RFC-011**: Delete `sovereign/zk_poa.py` (v1, vulnerable `default_entropy_seed` fallback)
 - [x] **RFC-011**: Remove v1 ZK-PoA fallback chain from bridge files; v2-only path
 
-### Phase 1: Activate Core Intelligence (RFC-012)
+### Phase 1: Activate Core Intelligence (RFC-012) ✅
 - [x] **Wire `ask()` to LLM router**: Connect `sharedbrain-interface.py:ask()` → `cortex/hybrid/router.py` → actual LLM call (currently returns "Query injected" without calling any model)
 - [x] **Consolidate ReActLoop**: Delete `governance/agentic/react_loop.py` (NotImplementedError stub), confirm `react-loop.py` has real impl
 - [x] **GENE Pack SQLite migration**: Move `CapabilityPack` hardcoded registry → `capability_packs` SQLite table
 - [x] **DB consolidation inventory**: Catalog all SQLite files, tag for merge/archive/keep
 
-### Phase 2: Architecture Unification (RFC-013)
-- [ ] **Unify EventBus**: Deprecate `hive/event_bus.py` + `hive/secure_event_bus.py`; migrate callers to `phase3/bus/`
-- [ ] **Consolidate Cortex**: Archive `genesis-cortex/` + `hybrid-cortex/`; `cortex/` as canonical
-- [ ] **Python package structure**: Replace 337 `sys.path.insert` hacks with proper `pyproject.toml` editable install
-- [ ] **Split `synapse.py`** (1974 lines): → `graph_builder.py` + `retriever.py` + `validator.py`
-- [ ] **Split command dispatch** (49 elif): → `commands/` directory, one module per command
-- [ ] **Trim `brain.ts`** (1500 lines): Reduce to minimal dispatch or replace with direct Python call
-- [ ] **Archive `09-output/02-archive/`**: Move to separate branch out of main tree
+### Phase 2.5: Infrastructure Hardening (RFC-014) 🔄 IN PROGRESS
+> Closes Phase 2 open items + fixes 4 critical defects from deep architecture review.
+
+- [x] **RFC-014 2.5-A**: Fix `pyproject.toml` + create `lib/bootstrap.py` (centralized path setup, replaces 338 sys.path hacks)
+- [x] **RFC-014 2.5-B**: DB deduplication — archive `neural-bus.db`, `system-state.db`, `02-state/hive_memory.db`
+- [x] **RFC-014 2.5-C**: Fix `ask()` blocking `input()` — `sys.stdin.isatty()` guard in both bridge files
+- [x] **RFC-014 2.5-D**: EventBus deprecation warning + caller migration guide
+- [x] **RFC-014 2.5-E**: Archive `genesis-cortex/` + `hybrid-cortex/` → `09-output/02-archive/`
+- [ ] **RFC-014 2.5-F**: Bridge mixin baseline tests (zero coverage)
+
+### Phase 3: Governance & Memory Integrity (RFC-015) 🔜 NEXT
+- [ ] **3-A**: Fix In-Situ Governor stubs (`_StubHealthManager`, `_StubInterruptManager`) **[BLOCKER for Pulsar]**
+- [ ] **3-B**: 3PC atomic commit — dead-letter queue + retry + cross-store coherence
+- [ ] **3-C**: Split `synapse.py` (1974 lines) → 5 modules + backward-compat shim
+- [ ] **3-D**: Command dispatch 49 elif → `commands/` directory
+
+### Phase 4: Neural Pulsar Daemon (RFC-016) 🔮 BLOCKED ON 3-A
+- [ ] **4-A**: Create `neural-pulsar-daemon.py` (SENSE→ALIGN→ACT→EVAL→EVOLVE, 300s loop)
+- [ ] **4-B**: Wire Synapse-Matrix (GeneMaster `synapse_engine` ≠ None)
+- [ ] **4-C**: Evo-Loop auto-patch (PatternAnalyzer → RFC → GENE → Governor)
+
+### Phase 5: Context Bus & Phase 3 Integration (RFC-017) 🔮
+- [ ] **5-A**: Wire `phase3/bus` as unified messaging backbone (replace hive EventBus)
+- [ ] **5-B**: Activate Dynamic Squads (CCI routing for multi-agent tasks)
+- [ ] **5-C**: Phase-Gate/KPI runtime wiring (G0-G4 fail-closed gates)
+
+### Phase 6: Economy-RL Fusion (RFC-018) 🔮
+- [ ] **6-A**: Economy ↔ SkillRL reward wiring (task success → EU → SkillDistiller)
+- [ ] **6-B**: Active-Zero ε-greedy (real RL, not threshold pruning)
+- [ ] **6-C**: Bio-SkillForge pipeline (IEU Triplets → GENE publishing)
 
 
 - [x] **Task 1: Sovereign Guardrail Closure (v5.2 blocker)**: Ship Ethics-Override (interactive CLI), Physic-Guard (ILS path leak prevention), and AST/Compile preflight gate in `brain.ts`. ✅

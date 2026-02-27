@@ -1,10 +1,24 @@
-# DEPRECATED (RFC-012/RFC-013): Use 08-infrastructure/02-systems/phase3/bus/ instead.
+# DEPRECATED (RFC-012/013/014): Use 08-infrastructure/02-systems/phase3/bus/ instead.
 # This module is retained for backward-compat only. Do NOT add new subscribers here.
+# Migration guide: https://github.com/SharedBrain/SharedBrain/blob/main/04-governance/01-rfc/RFC-017-phase3-runtime-integration.md
+#
+# Active callers that must migrate to phase3/bus (RFC-014 tracking):
+#   - hive/telemetry_api.py
+#   - 10-support/03-bridge/sharedbrain-interface.py
+#   - 10-support/03-bridge/brain_core_mixin.py
+import warnings
 import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+
+warnings.warn(
+    "hive.event_bus is deprecated (RFC-014). Migrate to phase3.bus.bus_daemon. "
+    "See 04-governance/01-rfc/RFC-017.",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 @dataclass

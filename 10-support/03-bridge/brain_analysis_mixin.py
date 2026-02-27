@@ -145,6 +145,11 @@ class BrainAnalysisMixin:
                 print(f"   Intent: '{query[:100]}...' (Risk: {intent_analysis.get('risk_level', 'UNKNOWN')})")
                 print("   [Ethics-Override] This action requires explicit human-in-the-loop authorization.")
 
+                if not sys.stdin.isatty():
+                    # Non-interactive context (API, batch, pipe): auto-deny for safety
+                    print(f"   {C_RED}[Ethics-Override]{C_RESET} ❌ NON-INTERACTIVE CONTEXT — AUTO-DENIED")
+                    log_denial(role, query, intent_analysis.get('risk_level', 'UNKNOWN'), "non_interactive_deny")
+                    return "❌ Authorization Denied: Ethics-Override requires interactive terminal. (Code: ETHICS_OVERRIDE_NON_INTERACTIVE)"
                 try:
                     decision = input(
                         f"   {C_BOLD}[Ethics-Override]{C_RESET} Allow this action? (yes/no): "
