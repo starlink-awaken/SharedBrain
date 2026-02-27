@@ -28,3 +28,6 @@ SharedBrain 的输出归档层。存储自动生成的审计报告、项目快�
 
 ## Directory
 - [dashboard.md](./dashboard.md)
+- [INDEX.md](./INDEX.md)
+
+- [matrix_graph.mmd](./matrix_graph.mmd)

@@ -6,7 +6,7 @@ Owner: '@Prime'
 Authority: 05-actors/INDEX.md
 Created: '2026-02-26'
 Updated: '2026-02-26'
-Layer: L4
+Layer: L3
 Maturity: 92
 Constraint: REQUIRED
 ---

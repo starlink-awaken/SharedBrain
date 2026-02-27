@@ -1,7 +1,7 @@
 {
   "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"python3 -c \\\"\\nimport sys\\nsys.path.insert(0, '/Volumes/Model/Workspace/SharedBrain')\\n\\nfrom oh_my_gpt.system_configs.config_manager import get_config\\nconfig = get_config()\\nprint('Confi...",
-  "error": "Exit code 1\nTraceback (most recent call last):\n  File \"<string>\", line 5, in <module>\n    from oh_my_gpt.system_configs.config_manager import get_config\nModuleNotFoundError: No module named 'oh_my_gpt'\n\nTraceback (most recent call last):\n  File \"<string>\", line 5, in <module>\n    from oh_my_gpt.system_configs.config_manager import get_config\nModuleNotFoundError: No module named 'oh_my_gpt'",
-  "timestamp": "2026-02-26T08:48:02.995Z",
+  "tool_input_preview": "{\"command\":\"echo '{\\\"context\\\":{\\\"max\\\":200000,\\\"used\\\":80000},\\\"model\\\":{\\\"display_name\\\":\\\"GLM-4.7\\\"}}' | /Users/xiamingxing/.claude/statusline-command.sh normal 2>/dev/null | grep -E \\\"ENV:|MDL:\\\"\"...",
+  "error": "Exit code 2\nrg: error parsing flag -E: grep config error: unknown encoding: ENV:|MDL:\n\nrg: error parsing flag -E: grep config error: unknown encoding: ENV:|MDL:",
+  "timestamp": "2026-02-27T02:24:07.975Z",
   "retry_count": 1
 }

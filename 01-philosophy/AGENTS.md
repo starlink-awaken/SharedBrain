@@ -6,7 +6,7 @@ Owner: '@Prime'
 Authority: 01-philosophy/INDEX.md
 Created: '2026-02-26'
 Updated: '2026-02-26'
-Layer: L4
+Layer: L-1
 Maturity: 100
 Constraint: REQUIRED
 ---
