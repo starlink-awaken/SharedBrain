@@ -112,5 +112,6 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [event_log.py](./event_log.py)
 - [governance_graph.py](./governance_graph.py)
 - [governance_services_mixin.py](./governance_services_mixin.py)
+- [evo_loop.py](./evo_loop.py)
 
 - [INDEX.md](./INDEX.md)
