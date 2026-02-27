@@ -43,6 +43,23 @@ SystemDashboard : Monitor
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
+### 1.2 Task Board (Global TODO Snapshot)
+
+| Tier | Task | Status | Note |
+| --- | --- | --- | --- |
+| P1 | Gene Library Expansion | ACTIVE | Grow to ≥10 high-value Genes (current: 3/10) |
+| P1 | GENE Pack Persistence | REVIEW/OBSOLETE? | HiveMemory may already cover SQLite registry; verify before work |
+| P1 | Distributed SkillForge | REVIEW | Confirm Sovereign Relay cross-node readiness |
+| P2 | LLM Integration (Streaming) | IN PROGRESS | ModelRouter wired; end-to-end SSE + adapters consistency pending |
+| P2 | Visual Coherence UI | REVIEW | Confirm React/Three.js stack still desired |
+| P2 | Persistent GEP Fingerprinting | REVIEW | Re-evaluate need vs. current FileSystemGuardian |
+| P2 | Mockable Sovereignty Layer | REVIEW | Decide if ConnectivityMonitor mock is still required |
+| P3 | CRDT Sovereign Sync | FUTURE | Research only; defer until stability |
+| P3 | Wasm Runtime Isolation | FUTURE | Tier-C isolation research |
+| P3 | EvoMap (GEP) Integration | FUTURE | Depends on external ecosystem maturity |
+
+> Guardrail Closure (Ethics-Override, Physic-Guard, AST Preflight) ✅ completed and excluded from active queue.
+
 ---
 
 ## 2. 支柱健康矩阵 (Pillar Health Matrix)

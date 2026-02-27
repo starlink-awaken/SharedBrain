@@ -163,7 +163,7 @@ if __name__ == "__main__":
 
     logger = get_logger(__name__)
     logger.debug("Debug message")
-    logger.info("Info message with context", user="test", action="login")
+    logger.info("Info message with context", extra={"user": "test", "action": "login"})
     logger.warning("Warning message")
     logger.error("Error message")
     logger.critical("Critical message")

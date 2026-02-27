@@ -18,11 +18,14 @@ Features:
     - 处理 underscore 和 kebab-case 和的模块命名
 """
 
+from __future__ import annotations
+
 import importlib
 import logging
 import os
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 
@@ -90,7 +93,7 @@ class _StubHealthManager:
         self.db_path = None
         self.archive_dir = None
 
-    def evaluate_system_health(self) -> dict:
+    def evaluate_system_health(self) -> dict[str, Any]:
         """评估系统健康状态 - 真实检查实现。
 
         检查数据库大小和待处理事件比率，返回真实的健康状态。
@@ -178,7 +181,7 @@ class _StubInterruptManager:
     def __init__(self, queue_path: str | None = None) -> None:
         self.queue_path = queue_path
 
-    def check_for_preemption(self, level: int):
+    def check_for_preemption(self, level: int) -> dict[str, Any] | None:
         """检查是否有中断抢占 - 真实实现。
 
         Args:
@@ -194,14 +197,14 @@ class _StubInterruptManager:
 
         try:
             with open(self.queue_path, encoding="utf-8") as f:
-                queue = json.load(f)
+                queue: list[dict[str, Any]] = json.load(f)
 
             pending = [i for i in queue if i.get("status") == "pending"]
             if not pending:
                 return None
 
             # Find highest priority pending interrupt
-            highest = min(pending, key=lambda x: x.get("level", 3))
+            highest: dict[str, Any] = min(pending, key=lambda x: x.get("level", 3))
             if highest.get("level", 3) < level:
                 return highest
             return None
@@ -212,13 +215,13 @@ class _StubInterruptManager:
 class _NoopConsensus:
     """ConsensusEngine Fallback 实现 - RFC-010."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         pass
 
-    def initiate_vote(self, *args, **kwargs):
+    def initiate_vote(self, *args: Any, **kwargs: Any) -> None:
         logger.warning("[Consensus Stub] initiate_vote skipped")
 
-    def get_status(self, *args, **kwargs):
+    def get_status(self, *args: Any, **kwargs: Any) -> str:
         return "STUB"
 
 
@@ -228,13 +231,13 @@ class LazyCognitiveProxy:
     只有在调用具体方法时，才会通过 ServiceGuard 尝试激活本地认知引擎。
     """
 
-    def __init__(self, candidates: list[str], symbol: str, root_dir: Path):
+    def __init__(self, candidates: list[str], symbol: str, root_dir: Path) -> None:
         self._candidates = candidates
         self._symbol = symbol
         self._root_dir = root_dir
-        self._instance = None
+        self._instance: Any = None
 
-    def _ensure_active(self):
+    def _ensure_active(self) -> Any:
         if self._instance is None:
             # 动态导入防止循环依赖
             try:
@@ -265,11 +268,11 @@ class LazyCognitiveProxy:
                 )
         return self._instance
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> Any:
         instance = self._ensure_active()
         return getattr(instance, name)
 
-    def __call__(self, *args, **kwargs):
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
         instance = self._ensure_active()
         return instance(*args, **kwargs)
 
@@ -299,7 +302,7 @@ class SystemLoader:
         ... )
     """
 
-    _cache: dict = {}  # Module cache
+    _cache: dict[str, Any] = {}  # Module cache
 
     @classmethod
     def load(
@@ -320,7 +323,7 @@ class SystemLoader:
         if cache_key in cls._cache:
             return cls._cache[cache_key]
 
-        last_error = None
+        last_error: Exception | None = None
 
         for module_name in candidates:
             try:
@@ -379,7 +382,7 @@ class ModuleLoaders:
     """Convenience loaders for standard SharedBrain modules."""
 
     @classmethod
-    def load_pulse_engine(cls):
+    def load_pulse_engine(cls) -> Any:
         """Load HivePulseEngine (RFC-026)."""
         return SystemLoader.load(
             candidates=["pulse_engine"],
@@ -388,18 +391,18 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_neural_pulsar(cls):
+    def load_neural_pulsar(cls) -> Any:
         """[DEPRECATED] Use load_pulse_engine instead."""
         logger.warning("DEPRECATED: NeuralPulsarDaemon is being replaced by HivePulseEngine (RFC-026)")
 
         class _NoopPulsar:
-            def __init__(self, *args, **kwargs):
+            def __init__(self, *args: Any, **kwargs: Any) -> None:
                 pass
 
-            def start(self):
+            def start(self) -> None:
                 logger.warning("NeuralPulsarDaemon not available, using noop")
 
-            def stop(self):
+            def stop(self) -> None:
                 pass
 
         return SystemLoader.load(
@@ -410,7 +413,7 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_governor(cls):
+    def load_governor(cls) -> Any:
         """Load InSituGovernor - CRITICAL, no fallback."""
         return SystemLoader.load(
             candidates=["in_situ_governor", "in_situ_governor", "in-situ-governor"],
@@ -420,7 +423,7 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_event_log(cls):
+    def load_event_log(cls) -> Any:
         """Load EventLogManager - CRITICAL, no fallback."""
         return SystemLoader.load(
             candidates=["event_log", "event_log", "event-log"],
@@ -430,7 +433,7 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_interrupt_manager(cls):
+    def load_interrupt_manager(cls) -> Any:
         """Load InterruptManager with fallback."""
         return SystemLoader.load(
             candidates=["interrupt_manager", "interrupt_manager", "interrupt-manager"],
@@ -440,7 +443,7 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_health_manager(cls):
+    def load_health_manager(cls) -> Any:
         """Load SystemHealthManager with fallback."""
         return SystemLoader.load(
             candidates=["health_manager", "health_manager", "health-manager"],
@@ -450,7 +453,7 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_health_radar(cls):
+    def load_health_radar(cls) -> Any:
         """Load SystemHealthRadar - Observability module."""
         return SystemLoader.load(
             candidates=["system_health_radar", "system-health-radar"],
@@ -459,7 +462,7 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_consensus_engine(cls):
+    def load_consensus_engine(cls) -> Any:
         """Load ConsensusEngine with fallback."""
         return SystemLoader.load(
             candidates=["consensus_engine", "consensus-engine"],
@@ -469,7 +472,7 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_synapse(cls):
+    def load_synapse(cls) -> LazyCognitiveProxy:
         """加载 Synapse 感知引擎 - RFC-025 Lazy Activation."""
         return LazyCognitiveProxy(
             candidates=["synapse"],
@@ -478,7 +481,7 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_economy_ledger(cls):
+    def load_economy_ledger(cls) -> Any:
         """Load NectarLedger (RFC-015)."""
         return SystemLoader.load(
             candidates=["economy", "nectar_ledger"],
@@ -487,14 +490,14 @@ class ModuleLoaders:
         )
 
     @classmethod
-    def load_proxy_trap(cls):
+    def load_proxy_trap(cls) -> tuple[Any, Any]:
         """Load and activate ProxyTrap."""
         trap_class = SystemLoader.load(
             candidates=["proxy_trap", "proxy-trap"], symbol="ProxyTrap", required=False
         )
         if trap_class:
             # We also need the controller instance if available
-            module = importlib.import_module(trap_class.__module__)
+            module: ModuleType = importlib.import_module(trap_class.__module__)
             controller = getattr(module, "trap_controller", None)
             return trap_class, controller
         return None, None
