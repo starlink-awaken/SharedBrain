@@ -3,11 +3,15 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-# Enables `pip install -e .` for editable installs without sys.path hacks in new code.
-# Existing sys.path.append() calls continue to work during the migration window.
+# RFC-014: Only discover lib/ (proper Python package with __init__.py).
+# Directories like 08-infrastructure use hyphens which Python cannot use as package names;
+# they are accessed via sys.path entries during the migration window.
 where = ["."]
-include = ["08_infrastructure*", "10_support*", "lib*"]
+include = ["lib*"]
 namespaces = false
+
+[tool.setuptools.package-data]
+lib = ["py.typed"]
 
 [project]
 name = "sharedbrain"

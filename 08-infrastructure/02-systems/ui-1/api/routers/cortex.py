@@ -1,21 +1,16 @@
-import os
 import sys
 from typing import Any
 
+import lib.bootstrap  # noqa: F401 — ensures SharedBrain source roots are on sys.path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-# Add hybrid-cortex to sys.path
-# Current file: .../ui-1/api/routers/cortex.py
-# Target: .../hybrid-cortex/
-cortex_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../hybrid-cortex"))
-if cortex_path not in sys.path:
-    sys.path.append(cortex_path)
-
+# hybrid-cortex has been deprecated and archived (RFC-014).
+# The canonical cortex is at 08-infrastructure/02-systems/cortex/
 try:
-    from hybrid_cortex import HybridCortex
+    from cortex.cortex import Cortex as HybridCortex  # canonical cortex
 except ImportError as e:
-    print(f"Failed to import HybridCortex from {cortex_path}: {e}")
+    print(f"Failed to import canonical Cortex: {e}")
     HybridCortex = None
 
 router = APIRouter(

@@ -518,6 +518,11 @@ class _SharedBrainInterface_ARCHIVE:
                 print(f"   Intent: '{query[:100]}...' (Risk: {intent_analysis.get('risk_level', 'UNKNOWN')})")
                 print("   [Ethics-Override] This action requires explicit human-in-the-loop authorization.")
 
+                # Non-interactive context (API, batch, pipe): auto-deny for safety
+                if not sys.stdin.isatty():
+                    print(f"   {C_RED}[Ethics-Override]{C_RESET} ❌ NON-INTERACTIVE CONTEXT — AUTO-DENIED")
+                    log_denial(role, query, intent_analysis.get('risk_level', 'UNKNOWN'), "non_interactive_deny")
+                    return "❌ Authorization Denied: Ethics-Override requires interactive terminal. (Code: ETHICS_OVERRIDE_NON_INTERACTIVE)"
                 # Interactive confirmation
                 try:
                     decision = input(f"   {C_BOLD}[Ethics-Override]{C_RESET} Allow this action? (yes/no): ").strip().lower()
