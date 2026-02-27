@@ -106,5 +106,6 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [orchestrator.py](./orchestrator.py)
 - [skillforge.py](./skillforge.py)
 - [proxy_trap.py](./proxy_trap.py)
+- [system_loader.py](./system_loader.py)
 
 - [INDEX.md](./INDEX.md)
