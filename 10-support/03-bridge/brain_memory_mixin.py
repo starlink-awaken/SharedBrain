@@ -189,34 +189,63 @@ Avg Utility: {stats['avg_utility']:.3f}
     # recall
     # ------------------------------------------------------------------
     def recall(self, query: str) -> str:
-        """Semantic-ish recall from knowledge base and indexed metadata."""
+        """Semantic-ish recall from knowledge base and indexed metadata.
+
+        Primary source: 07-memory/03-vector/metadata.json
+        Fallback: keyword search across 07-memory/05-knowledge/ markdown files.
+        """
         store_path = ROOT_DIR / "07-memory/03-vector/metadata.json"
-        if not store_path.exists():
-            return "Error: Memory index not found. Run './brain sync' first."
+        query_parts = query.lower().split()
+
+        if store_path.exists():
+            try:
+                with open(store_path) as f:
+                    store = json.load(f)
+
+                results = []
+                for path, meta in store.items():
+                    score = sum(
+                        1 for part in query_parts
+                        if part in path.lower() or part in meta.get("summary", "").lower()
+                    )
+                    if score > 0:
+                        results.append((score, path, meta))
+
+                results.sort(key=lambda x: x[0], reverse=True)
+
+                output = f"\n[MEMORY_RECALL: '{query}']\n"
+                for _, path, meta in results[:5]:
+                    output += f"- {path} (Ref: {meta['id']})\n"
+
+                return output if results else "No relevant memories found."
+            except Exception as e:
+                return f"Recall failed: {e}"
+
+        # Fallback: keyword search across knowledge markdown files
+        knowledge_dir = ROOT_DIR / "07-memory/05-knowledge"
+        if not knowledge_dir.exists():
+            return "No relevant memories found."
 
         try:
-            with open(store_path) as f:
-                store = json.load(f)
-
             results = []
-            query_parts = query.lower().split()
-            for path, meta in store.items():
-                score = sum(
-                    1 for part in query_parts
-                    if part in path.lower() or part in meta.get("summary", "").lower()
-                )
-                if score > 0:
-                    results.append((score, path, meta))
+            for md_file in knowledge_dir.rglob("*.md"):
+                try:
+                    text = md_file.read_text(encoding="utf-8", errors="ignore").lower()
+                    score = sum(1 for part in query_parts if part in text)
+                    if score > 0:
+                        results.append((score, md_file))
+                except OSError:
+                    continue
 
             results.sort(key=lambda x: x[0], reverse=True)
 
-            output = f"\n[MEMORY_RECALL: '{query}']\n"
-            for _, path, meta in results[:5]:
-                output += f"- {path} (Ref: {meta['id']})\n"
+            output = f"\n[MEMORY_RECALL (keyword fallback): '{query}']\n"
+            for _, path in results[:5]:
+                output += f"- {path.relative_to(ROOT_DIR)}\n"
 
             return output if results else "No relevant memories found."
         except Exception as e:
-            return f"Recall failed: {e}"
+            return f"Recall fallback failed: {e}"
 
     # ------------------------------------------------------------------
     # learn
@@ -277,7 +306,7 @@ Layer: L4
         Cognitive Handoff: Save or Load the 'Logic Snapshot' of a specific task.
         Ensures thinking continuity across different Agent sessions.
         """
-        snapshot_dir = ROOT_DIR / "07-memory/08-dialectic"
+        snapshot_dir = ROOT_DIR / "07-memory/14-dialectic"
         snapshot_dir.mkdir(parents=True, exist_ok=True)
         target = snapshot_dir / f"mind-snapshot-{task_id.lower()}.json"
 

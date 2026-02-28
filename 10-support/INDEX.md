@@ -43,5 +43,6 @@ Support Layer - Scripts, Tools and Templates
 - [governance.py](./governance.py)
 - [memory.py](./memory.py)
 - [system.py](./system.py)
+- [brain_memory_mixin.py](./brain_memory_mixin.py)
 
 - [governance_compliance.py](./governance_compliance.py)

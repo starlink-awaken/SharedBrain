@@ -37,7 +37,7 @@ class Intent:
         return {"id": self.id, "description": self.description, "goal": self.goal, "constraints": self.constraints, "created_at": self.created_at}
 
 class Experience:
-    def __init__(self, experience_id: str, intent_id: str, action: str, result: str, feedback: float = 0.0, utility: float = 0.0, duration_seconds: float = 0.0):
+    def __init__(self, experience_id: str, intent_id: str, action: str, result: str, feedback: float = 0.0, utility: float = 0.0, duration_seconds: float = 0.0, value_vector: dict = None):
         self.id = experience_id
         self.intent_id = intent_id
         self.action = action
@@ -45,10 +45,11 @@ class Experience:
         self.feedback = feedback
         self.utility = utility
         self.duration_seconds = duration_seconds
+        self.value_vector: dict = value_vector if value_vector is not None else {}
         self.created_at = datetime.now().isoformat()
 
     def to_dict(self) -> dict:
-        return {"id": self.id, "intent_id": self.intent_id, "action": self.action, "result": self.result, "feedback": self.feedback, "utility": self.utility, "duration_seconds": self.duration_seconds, "created_at": self.created_at}
+        return {"id": self.id, "intent_id": self.intent_id, "action": self.action, "result": self.result, "feedback": self.feedback, "utility": self.utility, "duration_seconds": self.duration_seconds, "value_vector": self.value_vector, "created_at": self.created_at}
 
 class Utility:
     WEIGHTS = {"feedback": 0.4, "goal_alignment": 0.3, "constraint_penalty": 0.2, "consistency": 0.1}
@@ -134,7 +135,7 @@ class MEMRLEngine:
                         if n == "genes":
                             c[i['id']] = Gene.from_dict(i)
                         elif n == "experiences":
-                            c[i['id']] = Experience(i['id'], i['intent_id'], i['action'], i['result'], i.get('feedback', 0.0), i.get('utility', 0.0))
+                            c[i['id']] = Experience(i['id'], i['intent_id'], i['action'], i['result'], i.get('feedback', 0.0), i.get('utility', 0.0), i.get('duration_seconds', 0.0), i.get('value_vector', {}))
                         else:
                             c[i['id']] = Intent(i['id'], i['description'], i['goal'], i.get('constraints', []))
 

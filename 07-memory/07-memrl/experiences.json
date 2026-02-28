@@ -80,7 +80,7 @@
     "created_at": "2026-02-28T09:58:24.587587"
   },
   {
-    "id": "exp-rfc-rfc-042-20260227",
+    "id": "exp-0009",
     "intent_id": "RFC-042",
     "action": "Complete RFC-042: My Feature RFC",
     "result": "RFC completed. Retro written. ECU cost: 12.5",
@@ -90,7 +90,7 @@
     "created_at": "2026-02-28T09:58:24.587594"
   },
   {
-    "id": "exp-rfc-rfc-099-20260227",
+    "id": "exp-0010",
     "intent_id": "RFC-099",
     "action": "Complete RFC-099: Another RFC",
     "result": "RFC completed. Retro written. ECU cost: 5.0",
@@ -100,7 +100,7 @@
     "created_at": "2026-02-28T09:58:24.587599"
   },
   {
-    "id": "exp-rfc-rfc-007-20260227",
+    "id": "exp-0011",
     "intent_id": "RFC-007",
     "action": "Complete RFC-007: Bond RFC",
     "result": "RFC completed. Retro written. ECU cost: 0.0",
