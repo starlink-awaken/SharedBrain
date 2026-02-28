@@ -43,6 +43,7 @@ class HivePulseEngine:
             # Opt-in subscribers (heavier I/O — activate when resources allow):
             # ImmuneSubscriber(self.bus, self.root_dir)   # RFC-032: Ring 4 — L0 threat scan every 6 pulses
             # DreamingSubscriber(self.bus, self.root_dir)  # RFC-033: Ring 5 — knowledge consolidation every 4 pulses
+            # GovernancePulseSubscriber(self.bus, self.root_dir)  # RFC-035: Ring 6 — governance scan every 2 pulses (~10 min)
         ]
 
     def start(self, daemon: bool = True):
