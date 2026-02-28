@@ -18,7 +18,7 @@ Meta-Mechanism: "PAI-RFC-GATE"
 
 # 🏭 RFC-APEX-001 — Project Apex: Industrial-Grade SharedBrain Transformation
 
-> **Meta-Mechanism**: This RFC implements [EGMP Meta-Mechanisms](06-context/30-areas/rfc/sealed/rfc-egmp-meta-protocol-20260216.md) as required for governance documents created after 2026-02-16.
+> **Meta-Mechanism**: This RFC implements [EGMP Meta-Mechanisms](../sealed/rfc-egmp-meta-protocol-20260216.md) (06-context/30-areas/rfc/sealed/rfc-egmp-meta-protocol-20260216.md) as required for governance documents created after 2026-02-16.
 
 ---
 
