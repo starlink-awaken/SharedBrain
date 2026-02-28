@@ -188,64 +188,74 @@ Avg Utility: {stats['avg_utility']:.3f}
     # ------------------------------------------------------------------
     # recall
     # ------------------------------------------------------------------
-    def recall(self, query: str) -> str:
-        """Semantic-ish recall from knowledge base and indexed metadata.
+    def recall(self, query: str, mode: str = "semantic", limit: int = 5) -> str:
+        """Semantic recall from knowledge base using MemoryGateway.
 
-        Primary source: 07-memory/03-vector/metadata.json
-        Fallback: keyword search across 07-memory/05-knowledge/ markdown files.
+        Tries vector similarity search first (requires sentence-transformers).
+        Falls back to keyword search automatically if model not available.
+        mode: semantic | keyword | graph
         """
-        store_path = ROOT_DIR / "07-memory/03-vector/metadata.json"
-        query_parts = query.lower().split()
+        # Try MemoryGateway (vector + keyword + graph)
+        try:
+            sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems"))
+            from memory.memory_gateway import MemoryGateway  # type: ignore
+            gateway = MemoryGateway(root=ROOT_DIR)
+            results = gateway.recall(query, mode=mode, limit=limit)  # type: ignore
+            if results:
+                output = f"\n[MEMORY_RECALL ({mode}): '{query}']\n"
+                for r in results:
+                    score_str = f"{r.score:.3f}" if hasattr(r, "score") else "?"
+                    source = getattr(r, "source", "?")
+                    path = getattr(r, "path", "?")
+                    snippet = (getattr(r, "content", "") or "")[:120].replace("\n", " ")
+                    output += f"- [{score_str}|{source}] {path}\n  {snippet}\n"
+                return output
+        except Exception:
+            pass
 
+        # Fallback: keyword scan on knowledge + metadata.json
+        query_parts = query.lower().split()
+        store_path = ROOT_DIR / "07-memory/03-vector/metadata.json"
         if store_path.exists():
             try:
                 with open(store_path) as f:
                     store = json.load(f)
+                hits = sorted(
+                    [
+                        (sum(1 for p in query_parts if p in k.lower() or p in v.get("summary", "").lower()), k, v)
+                        for k, v in store.items()
+                    ],
+                    key=lambda x: x[0], reverse=True,
+                )
+                hits = [(s, k, v) for s, k, v in hits if s > 0]
+                if hits:
+                    output = f"\n[MEMORY_RECALL (keyword): '{query}']\n"
+                    for _, path, meta in hits[:limit]:
+                        output += f"- {path} (Ref: {meta.get('id', '?')})\n"
+                    return output
+            except Exception:
+                pass
 
-                results = []
-                for path, meta in store.items():
-                    score = sum(
-                        1 for part in query_parts
-                        if part in path.lower() or part in meta.get("summary", "").lower()
-                    )
-                    if score > 0:
-                        results.append((score, path, meta))
-
-                results.sort(key=lambda x: x[0], reverse=True)
-
-                output = f"\n[MEMORY_RECALL: '{query}']\n"
-                for _, path, meta in results[:5]:
-                    output += f"- {path} (Ref: {meta['id']})\n"
-
-                return output if results else "No relevant memories found."
-            except Exception as e:
-                return f"Recall failed: {e}"
-
-        # Fallback: keyword search across knowledge markdown files
         knowledge_dir = ROOT_DIR / "07-memory/05-knowledge"
         if not knowledge_dir.exists():
             return "No relevant memories found."
-
         try:
-            results = []
+            hits = []
             for md_file in knowledge_dir.rglob("*.md"):
                 try:
                     text = md_file.read_text(encoding="utf-8", errors="ignore").lower()
-                    score = sum(1 for part in query_parts if part in text)
+                    score = sum(1 for p in query_parts if p in text)
                     if score > 0:
-                        results.append((score, md_file))
+                        hits.append((score, md_file))
                 except OSError:
                     continue
-
-            results.sort(key=lambda x: x[0], reverse=True)
-
+            hits.sort(key=lambda x: x[0], reverse=True)
             output = f"\n[MEMORY_RECALL (keyword fallback): '{query}']\n"
-            for _, path in results[:5]:
+            for _, path in hits[:limit]:
                 output += f"- {path.relative_to(ROOT_DIR)}\n"
-
-            return output if results else "No relevant memories found."
+            return output if hits else "No relevant memories found."
         except Exception as e:
-            return f"Recall fallback failed: {e}"
+            return f"Recall failed: {e}"
 
     # ------------------------------------------------------------------
     # learn
