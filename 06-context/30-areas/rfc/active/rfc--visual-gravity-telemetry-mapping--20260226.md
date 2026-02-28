@@ -1,7 +1,7 @@
 ---
 Status: ACTIVE
 Strategy: Cognition
-Pack: UNCATEGORIZED
+Pack: ARGUS-v1
 Version: 1.0
 Owner: '@Worker-Carrier'
 Authority: .conductor/tracks/strategic_alignment_20260226/spec.md
@@ -10,6 +10,7 @@ Updated: "2026-02-26"
 Layer: L3
 Constraint: RECOMMENDED
 Type: RFC
+ID: RFC--VISUAL
 ---
 
 # RFC: 视觉重力架构与实时遥测映射 (Visual Gravity & Real-time Telemetry UX)

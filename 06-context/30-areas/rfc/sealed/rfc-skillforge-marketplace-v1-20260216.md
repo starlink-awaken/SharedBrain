@@ -1,5 +1,6 @@
 ---
 Type: RFC
+ID: RFC-SKILLFORGE
 Status: DRAFT
 Strategy: Evolution
 Pack: SKILLFORGE-v1

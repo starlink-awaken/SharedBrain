@@ -1,7 +1,7 @@
 ---
 Status: ACTIVE
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: ECONOMY-v1
 Version: 1.0
 Owner: '@Worker-Carrier'
 Authority: .conductor/tracks/strategic_alignment_20260226/spec.md
@@ -10,6 +10,7 @@ Updated: "2026-02-26"
 Layer: L3
 Constraint: REQUIRED
 Type: RFC
+ID: RFC--TRUST
 ---
 
 # RFC: 信任圆环架构与 ZK-PoA 安全强化 (Trust Circles & ZK-PoA Hardening)

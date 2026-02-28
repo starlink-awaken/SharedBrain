@@ -1,5 +1,6 @@
 ---
 Type: RFC
+ID: RFC-GRAND
 Status: DRAFT
 Strategy: Cross-cutting
 Pack: SIGMA-v04

@@ -1,8 +1,9 @@
 ---
 Type: Knowledge
+ID: RFC-DECISION
 Status: ACTIVE
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: '0.1'
 Owner: '@Worker-Claude'
 Authority: .layermap.yaml + system-layering.md + RFC-SIGMA-FRAMEWORK-20260216

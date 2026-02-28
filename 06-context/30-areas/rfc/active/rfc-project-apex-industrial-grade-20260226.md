@@ -1,9 +1,10 @@
 ---
 Type: RFC
+ID: RFC-PROJECT
 RFC-ID: RFC-APEX-001
 Status: ACTIVE
 Strategy: Cross-cutting
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 02-heaven/05-fabrication/architecture.md

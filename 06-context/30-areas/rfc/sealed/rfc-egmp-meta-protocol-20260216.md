@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-EGMP
 Status: DRAFT
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: 1.0
 Owner: '@Worker-Codex'
 Authority: 06-context/INDEX.md

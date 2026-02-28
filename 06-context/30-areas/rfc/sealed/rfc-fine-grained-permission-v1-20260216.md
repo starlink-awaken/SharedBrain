@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-FINE
 Status: DRAFT
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: '1.0'
 Owner: '@Diplomat-'
 Authority: 04-governance/02-protocols/RFC.md

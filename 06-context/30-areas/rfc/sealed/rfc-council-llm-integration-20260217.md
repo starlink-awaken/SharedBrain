@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-COUNCIL
 Status: WIP
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: SIGMA-v04
 Version: 1.0
 Owner: '@Worker-Claude'
 Authority: 04-governance/02-protocols/rfc-protocol.md

@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-AUTONOMY
 Status: DRAFT
 Strategy: Evolution
-Pack: UNCATEGORIZED
+Pack: SIGMA-v04
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

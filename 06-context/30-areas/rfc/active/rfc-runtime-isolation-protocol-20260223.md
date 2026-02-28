@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-RUNTIME
 Status: DRAFT
 Strategy: Cross-cutting
-Pack: UNCATEGORIZED
+Pack: CORE-PRIMITIVES
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 04-governance/01-constitution/

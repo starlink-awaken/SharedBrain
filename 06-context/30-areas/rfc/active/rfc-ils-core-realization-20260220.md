@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-ILS
 Status: DRAFT
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: CORE-PRIMITIVES
 Version: 1.0
 Owner: '@Worker-GeminiCLI'
 Authority: 04-governance/02-protocols/rfc-protocol.md

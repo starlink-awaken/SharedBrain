@@ -1,8 +1,9 @@
 ---
 Type: Protocol
+ID: RFC-SYNAPSE
 Status: ACTIVE
 Strategy: Cognition
-Pack: UNCATEGORIZED
+Pack: SIGMA-v04
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: .sisyphus/INDEX.md

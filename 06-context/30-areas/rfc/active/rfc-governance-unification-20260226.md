@@ -1,5 +1,6 @@
 ---
 Type: RFC
+ID: RFC-GOVERNANCE
 Status: ACTIVE
 Strategy: Sovereignty
 Pack: GOVERNANCE-v1

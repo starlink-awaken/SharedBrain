@@ -118,5 +118,8 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [task_executor.py](./task_executor.py)
 - [distributed.py](./distributed.py)
 - [relay.py](./relay.py)
+- [config_manager.py](./config_manager.py)
+- [react-loop.py](./react-loop.py)
+- [neural-pulsar-daemon.py](./neural-pulsar-daemon.py)
 
 - [INDEX.md](./INDEX.md)

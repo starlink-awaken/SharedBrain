@@ -1,5 +1,6 @@
 ---
 Type: RFC
+ID: RFC-ARGUS
 Status: DRAFT
 Strategy: Cognition
 Pack: ARGUS-v1

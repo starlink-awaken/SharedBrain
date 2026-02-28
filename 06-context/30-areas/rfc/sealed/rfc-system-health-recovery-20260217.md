@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-SYSTEM
 Status: ACTIVE
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: CORE-PRIMITIVES
 Version: 1.1
 Owner: '@Worker-Antigravity'
 Authority: 06-context/30-areas/rfc/active/rfc-protocol.md

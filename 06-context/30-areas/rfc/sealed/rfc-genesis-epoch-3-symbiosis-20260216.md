@@ -1,5 +1,6 @@
 ---
 Type: RFC
+ID: RFC-GENESIS
 Status: DRAFT
 Strategy: Cross-cutting
 Pack: EPOCH-BETA
