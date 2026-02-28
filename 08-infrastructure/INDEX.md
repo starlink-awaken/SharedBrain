@@ -39,5 +39,6 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [health_manager_emergency.py](./health_manager_emergency.py)
 - [dendritic_cell.py](./dendritic_cell.py)
 - [event_log.py](./event_log.py)
+- [synapse_graph.py](./synapse_graph.py)
 
 - [INDEX.md](./INDEX.md)

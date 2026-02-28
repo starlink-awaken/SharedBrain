@@ -38,5 +38,10 @@ Support Layer - Scripts, Tools and Templates
 - [brain_analysis_mixin.py](./brain_analysis_mixin.py)
 - [brain_core_mixin.py](./brain_core_mixin.py)
 - [sharedbrain-interface.py](./sharedbrain-interface.py)
+- [brain_utils_mixin.py](./brain_utils_mixin.py)
+- [dev.py](./dev.py)
+- [governance.py](./governance.py)
+- [memory.py](./memory.py)
+- [system.py](./system.py)
 
 - [governance_compliance.py](./governance_compliance.py)

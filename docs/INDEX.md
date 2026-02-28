@@ -57,3 +57,6 @@ Created: 2026-02-28
 ---
 
 *最后更新: 2026-02-28*
+
+## Directory
+- [2026-02-28-memory-architecture-design.md](./2026-02-28-memory-architecture-design.md)
