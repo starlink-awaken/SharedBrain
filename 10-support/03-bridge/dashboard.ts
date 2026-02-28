@@ -6,6 +6,7 @@
 import { spawn } from "child_process";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { existsSync, readdirSync } from "fs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, "..", "..");
@@ -94,7 +95,7 @@ async function main() {
   printHeader();
 
   // 并行获取所有状态
-  const [statusOut, v5StatusOut, auditOut, checkOut, healthOut, whoamiOut, immuneOut, outputMonOut] = await Promise.all([
+  const [statusOut, v5StatusOut, auditOut, checkOut, healthOut, whoamiOut, immuneOut, outputMonOut, rfcStatusOut, capabilityOut] = await Promise.all([
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "status"]),
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "v5_status"]),
     execCmd("python3", ["10-support/01-scripts/consistency_audit.py"]),
@@ -102,7 +103,20 @@ async function main() {
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "health"]),
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "whoami"]),
     execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "immune"]),
-    execCmd("python3", ["10-support/01-scripts/output_monitor.py", "--json"])
+    execCmd("python3", ["10-support/01-scripts/output_monitor.py", "--json"]),
+    execCmd("python3", ["-c", `
+import sqlite3, json, sys
+try:
+    conn = sqlite3.connect('HIVE_CORE.db')
+    rows = conn.execute("SELECT status, COUNT(*) FROM rfcs GROUP BY status").fetchall()
+    total = conn.execute("SELECT COUNT(*) FROM rfcs").fetchone()[0]
+    conn.close()
+    data = {"by_status": dict(rows), "total": total}
+    print(json.dumps(data))
+except Exception as e:
+    print(json.dumps({"error": str(e)}))
+`]),
+    execCmd("python3", ["10-support/03-bridge/sharedbrain-interface.py", "capability", "--all"])
   ]);
 
   // 解析并显示各模块
@@ -114,6 +128,9 @@ async function main() {
   printImmuneSystem(immuneOut);
   printAuditSummary(auditOut);
   printGovernanceSummary(checkOut);
+  printRFCStatus(rfcStatusOut);
+  printHiveRings();
+  printCapabilities(capabilityOut);
   printOutputHealth(outputMonOut);
   await printInfrastructure();
   await printPillars();
@@ -122,8 +139,10 @@ async function main() {
 }
 
 function printHeader() {
+  const now = new Date();
+  const ts = now.toISOString().replace("T", " ").slice(0, 19);
   console.log(`${BG_MAGENTA}${C_BOLD}${C_WHITE}╔════════════════════════════════════════════════════════════════════════════════════════════╗${C_RESET}`);
-  console.log(`${BG_MAGENTA}${C_BOLD}${C_WHITE}║                    🧠 SharedBrain DASHBOARD - 全景系统总览 🧠                      ║${C_RESET}`);
+  console.log(`${BG_MAGENTA}${C_BOLD}${C_WHITE}║           🧠 SharedBrain DASHBOARD v5.4 - 全景系统总览 🧠  [${ts}]         ║${C_RESET}`);
   console.log(`${BG_MAGENTA}${C_BOLD}${C_WHITE}╚════════════════════════════════════════════════════════════════════════════════════════════╝${C_RESET}`);
   console.log();
 }
@@ -471,10 +490,86 @@ function printOutputHealth(monOut: string) {
   console.log(`${C_BOLD}${C_CYAN}╰──────────────────────────────────────────────────────────────────────────────────────────────────╯${C_RESET}`);
 }
 
+function printRFCStatus(rfcOut: string) {
+  let data: any = {};
+  try { data = JSON.parse(rfcOut.trim()); } catch { data = {}; }
+
+  const byStatus: Record<string, number> = data.by_status || {};
+  const total: number = data.total || 0;
+  const implemented: number = byStatus["IMPLEMENTED"] || 0;
+  const planned: number = byStatus["PLANNED"] || 0;
+  const superseded: number = byStatus["SUPERSEDED"] || 0;
+  const closed: number = byStatus["CLOSED"] || 0;
+  const completionRate = total > 0 ? Math.round((implemented / total) * 100) : 0;
+  const rateColor = completionRate >= 70 ? C_GREEN : completionRate >= 40 ? C_YELLOW : C_RED;
+
+  console.log(`${C_BOLD}┌──────────────────────────────────────────────────────────────────────────────────────────────────┐${C_RESET}`);
+  console.log(`${C_BOLD}│ ${C_CYAN}📋 RFC 状态总览 (PDD Engine) ${C_RESET}                                                                        │${C_RESET}`);
+  console.log(`${C_BOLD}├──────────────────────────────────────────────────────────────────────────────────────────────────┤${C_RESET}`);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}总量:${C_RESET} ${C_WHITE}${total}${C_RESET}   ${C_BOLD}完成率:${C_RESET} ${rateColor}${completionRate}%${C_RESET}   ${C_BOLD}实现:${C_RESET} ${C_GREEN}${implemented}${C_RESET}   ${C_BOLD}规划中:${C_RESET} ${C_YELLOW}${planned}${C_RESET}   ${C_BOLD}已取代:${C_RESET} ${C_DIM}${superseded}${C_RESET}   ${C_BOLD}已关闭:${C_RESET} ${C_DIM}${closed}${C_RESET}`);
+
+  // Progress bar for implemented/total
+  const bar = drawBar(implemented, total || 1, 30);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_GREEN}${bar}${C_RESET}  ${implemented}/${total}`);
+
+  // Status breakdown
+  const otherStatuses = Object.entries(byStatus).filter(([s]) => !["IMPLEMENTED","PLANNED","SUPERSEDED","CLOSED"].includes(s));
+  if (otherStatuses.length > 0) {
+    const others = otherStatuses.map(([s, c]) => `${s}:${c}`).join("  ");
+    console.log(`${C_BOLD}│${C_RESET}  ${C_DIM}${others}${C_RESET}`);
+  }
+
+  console.log(`${C_BOLD}│${C_RESET}  ${C_DIM}./brain rfc           — RFC 仪表盘    ./brain rfc stats       — 统计分析${C_RESET}`);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_DIM}./brain rfc show <ID> — 360° 视图    ./brain pdd-status      — PDD 仪表盘${C_RESET}`);
+  console.log(`${C_BOLD}└──────────────────────────────────────────────────────────────────────────────────────────────────┘${C_RESET}`);
+  console.log();
+}
+
+function printHiveRings(ringOut: string) {
+  let data: any = {};
+  try { data = JSON.parse(ringOut.trim()); } catch { data = {}; }
+
+  const immune = data.immune || { status: "NOT_RUN" };
+  const dreaming = data.dreaming || { count: 0, latest: null };
+
+  // Immune status
+  const immuneStatus = immune.status;
+  const immuneIcon = immuneStatus === "CLEAN" ? `${C_GREEN}🟢 CLEAN${C_RESET}`
+                   : immuneStatus === "WARN"  ? `${C_YELLOW}🟡 WARN${C_RESET}`
+                   : immuneStatus === "CRITICAL" ? `${C_RED}🔴 CRITICAL${C_RESET}`
+                   : immuneStatus === "NOT_RUN" ? `${C_DIM}⚪ NOT RUN${C_RESET}`
+                   : `${C_DIM}${immuneStatus}${C_RESET}`;
+
+  const immuneViol = immune.violations !== undefined ? ` (${immune.violations} 违规)` : "";
+
+  // Dreaming status
+  const dreamIcon = dreaming.count > 0
+    ? `${C_CYAN}🌙 ${dreaming.count} reports${C_RESET}`
+    : `${C_DIM}⚪ NO REPORTS${C_RESET}`;
+  const dreamLatest = dreaming.latest ? ` · latest: ${dreaming.latest}` : "";
+
+  // Opt-in check
+  const immuneEnabled = immuneStatus !== "NOT_RUN";
+  const dreamEnabled = dreaming.count > 0;
+
+  console.log(`${C_BOLD}┌──────────────────────────────────────────────────────────────────────────────────────────────────┐${C_RESET}`);
+  console.log(`${C_BOLD}│ ${C_CYAN}🐝 Hive Ring 自主订阅器 (RFC-032/033) ${C_RESET}                                                               │${C_RESET}`);
+  console.log(`${C_BOLD}├──────────────────────────────────────────────────────────────────────────────────────────────────┤${C_RESET}`);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}Ring 4 ImmuneSubscriber:${C_RESET}  ${immuneIcon}${immuneViol}  ${immuneEnabled ? "" : `${C_DIM}[需手动启用 → pulse_engine.py]${C_RESET}`}`);
+  console.log(`${C_BOLD}│${C_RESET}    ${C_DIM}输出: 07-memory/08-cache/threat_overlay.json · 每 6 脉冲自动扫描 L0 审计库${C_RESET}`);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}Ring 5 DreamingSubscriber:${C_RESET} ${dreamIcon}${dreamLatest}  ${dreamEnabled ? "" : `${C_DIM}[需手动启用 → pulse_engine.py]${C_RESET}`}`);
+  console.log(`${C_BOLD}│${C_RESET}    ${C_DIM}输出: 07-memory/09-audit/dream_reports/ · 每 4 脉冲整合知识 (过期Gene/孤立RFC/缓存膨胀)${C_RESET}`);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_DIM}./brain immune  — 手动运行免疫扫描    ./brain dream  — 手动触发知识整合${C_RESET}`);
+  console.log(`${C_BOLD}└──────────────────────────────────────────────────────────────────────────────────────────────────┘${C_RESET}`);
+  console.log();
+}
+
 function printFooter() {
   console.log();
   console.log(`${C_DIM}╭────────────────────────────────────────────────────────────────────────────────────────────────╮${C_RESET}`);
-  console.log(`${C_DIM}│  ${C_WHITE}刷新: ${C_CYAN}./brain dashboard${C_WHITE}  |  详情: ${C_CYAN}./brain health${C_WHITE}  |  ${C_CYAN}./brain status/check/audit/immune/whoami${C_WHITE}   │${C_RESET}`);
+  console.log(`${C_DIM}│  ${C_WHITE}刷新: ${C_CYAN}./brain dashboard${C_WHITE}  |  RFC: ${C_CYAN}./brain rfc${C_WHITE}  |  提案: ${C_CYAN}./brain pdd-status / propose / close${C_WHITE}       │${C_RESET}`);
+  console.log(`${C_DIM}│  ${C_WHITE}详情: ${C_CYAN}./brain health / status / check / audit / immune / dream / whoami${C_WHITE}                      │${C_RESET}`);
+  console.log(`${C_DIM}│  ${C_WHITE}帮助: ${C_CYAN}./brain help${C_WHITE}  |  能力: ${C_CYAN}./brain capability${C_WHITE}  |  版本: ${C_CYAN}v5.4 (Immune & Dreaming)${C_WHITE}           │${C_RESET}`);
   console.log(`${C_DIM}╰────────────────────────────────────────────────────────────────────────────────────────────────╯${C_RESET}`);
 }
 
