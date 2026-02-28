@@ -6,7 +6,7 @@
 import { spawn } from "child_process";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { existsSync, readdirSync } from "fs";
+import { existsSync, readdirSync, readFileSync } from "fs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, "..", "..");
@@ -525,41 +525,93 @@ function printRFCStatus(rfcOut: string) {
   console.log();
 }
 
-function printHiveRings(ringOut: string) {
-  let data: any = {};
-  try { data = JSON.parse(ringOut.trim()); } catch { data = {}; }
+function printHiveRings() {
+  // Ring 4: ImmuneSubscriber — read threat_overlay.json directly
+  const threatPath = join(ROOT_DIR, "07-memory/08-cache/threat_overlay.json");
+  const dreamsDir  = join(ROOT_DIR, "07-memory/09-audit/dream_reports");
 
-  const immune = data.immune || { status: "NOT_RUN" };
-  const dreaming = data.dreaming || { count: 0, latest: null };
+  let immuneStatus = "NOT_RUN";
+  let immuneViolations = 0;
+  if (existsSync(threatPath)) {
+    try {
+      const raw = readFileSync(threatPath, "utf8");
+      const d = JSON.parse(raw);
+      immuneStatus    = d.status || "UNKNOWN";
+      immuneViolations = d.violation_count || 0;
+    } catch {
+      immuneStatus = "ERROR";
+    }
+  }
 
-  // Immune status
-  const immuneStatus = immune.status;
-  const immuneIcon = immuneStatus === "CLEAN" ? `${C_GREEN}🟢 CLEAN${C_RESET}`
-                   : immuneStatus === "WARN"  ? `${C_YELLOW}🟡 WARN${C_RESET}`
+  const immuneIcon = immuneStatus === "CLEAN"    ? `${C_GREEN}🟢 CLEAN${C_RESET}`
+                   : immuneStatus === "WARN"     ? `${C_YELLOW}🟡 WARN${C_RESET}`
                    : immuneStatus === "CRITICAL" ? `${C_RED}🔴 CRITICAL${C_RESET}`
-                   : immuneStatus === "NOT_RUN" ? `${C_DIM}⚪ NOT RUN${C_RESET}`
+                   : immuneStatus === "NOT_RUN"  ? `${C_DIM}⚪ NOT RUN${C_RESET}`
                    : `${C_DIM}${immuneStatus}${C_RESET}`;
+  const immuneViolStr = immuneViolations > 0 ? ` (${immuneViolations} 违规)` : "";
+  const immuneWired = immuneStatus !== "NOT_RUN";
 
-  const immuneViol = immune.violations !== undefined ? ` (${immune.violations} 违规)` : "";
-
-  // Dreaming status
-  const dreamIcon = dreaming.count > 0
-    ? `${C_CYAN}🌙 ${dreaming.count} reports${C_RESET}`
+  // Ring 5: DreamingSubscriber — count dream reports directly
+  let dreamCount = 0;
+  let dreamLatest = "";
+  if (existsSync(dreamsDir)) {
+    try {
+      const files = readdirSync(dreamsDir)
+        .filter((f: string) => f.startsWith("dream-") && f.endsWith(".json"))
+        .sort()
+        .reverse();
+      dreamCount  = files.length;
+      dreamLatest = files[0] ? ` · latest: ${files[0]}` : "";
+    } catch { /* ignore */ }
+  }
+  const dreamIcon = dreamCount > 0
+    ? `${C_CYAN}🌙 ${dreamCount} reports${C_RESET}`
     : `${C_DIM}⚪ NO REPORTS${C_RESET}`;
-  const dreamLatest = dreaming.latest ? ` · latest: ${dreaming.latest}` : "";
-
-  // Opt-in check
-  const immuneEnabled = immuneStatus !== "NOT_RUN";
-  const dreamEnabled = dreaming.count > 0;
+  const dreamWired = dreamCount > 0;
 
   console.log(`${C_BOLD}┌──────────────────────────────────────────────────────────────────────────────────────────────────┐${C_RESET}`);
   console.log(`${C_BOLD}│ ${C_CYAN}🐝 Hive Ring 自主订阅器 (RFC-032/033) ${C_RESET}                                                               │${C_RESET}`);
   console.log(`${C_BOLD}├──────────────────────────────────────────────────────────────────────────────────────────────────┤${C_RESET}`);
-  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}Ring 4 ImmuneSubscriber:${C_RESET}  ${immuneIcon}${immuneViol}  ${immuneEnabled ? "" : `${C_DIM}[需手动启用 → pulse_engine.py]${C_RESET}`}`);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}Ring 4 ImmuneSubscriber:${C_RESET}  ${immuneIcon}${immuneViolStr}  ${immuneWired ? "" : `${C_DIM}[opt-in (not active) → pulse_engine.py]${C_RESET}`}`);
   console.log(`${C_BOLD}│${C_RESET}    ${C_DIM}输出: 07-memory/08-cache/threat_overlay.json · 每 6 脉冲自动扫描 L0 审计库${C_RESET}`);
-  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}Ring 5 DreamingSubscriber:${C_RESET} ${dreamIcon}${dreamLatest}  ${dreamEnabled ? "" : `${C_DIM}[需手动启用 → pulse_engine.py]${C_RESET}`}`);
+  console.log(`${C_BOLD}│${C_RESET}  ${C_BOLD}Ring 5 DreamingSubscriber:${C_RESET} ${dreamIcon}${dreamLatest}  ${dreamWired ? "" : `${C_DIM}[opt-in (not active) → pulse_engine.py]${C_RESET}`}`);
   console.log(`${C_BOLD}│${C_RESET}    ${C_DIM}输出: 07-memory/09-audit/dream_reports/ · 每 4 脉冲整合知识 (过期Gene/孤立RFC/缓存膨胀)${C_RESET}`);
   console.log(`${C_BOLD}│${C_RESET}  ${C_DIM}./brain immune  — 手动运行免疫扫描    ./brain dream  — 手动触发知识整合${C_RESET}`);
+  console.log(`${C_BOLD}└──────────────────────────────────────────────────────────────────────────────────────────────────┘${C_RESET}`);
+  console.log();
+}
+
+function printCapabilities(capOut: string) {
+  const lines = capOut.split("\n").filter((l: string) => l.trim());
+
+  // Collect capability rows: look for lines that have a capability identifier
+  const capLines: string[] = [];
+  let inSection = false;
+  for (const line of lines) {
+    if (/cap[-_]?\d{3}|capability/i.test(line)) inSection = true;
+    if (inSection && line.trim().length > 2) capLines.push(line.trim());
+    if (capLines.length >= 15) break;
+  }
+
+  // Fallback: just take the first 15 non-empty content lines
+  const displayLines = capLines.length > 0
+    ? capLines.slice(0, 15)
+    : lines.slice(0, 15);
+
+  console.log(`${C_BOLD}┌──────────────────────────────────────────────────────────────────────────────────────────────────┐${C_RESET}`);
+  console.log(`${C_BOLD}│ ${C_CYAN}⚡ 能力矩阵 (v5.4 · 全部 15 项) ${C_RESET}                                                                     │${C_RESET}`);
+  console.log(`${C_BOLD}├──────────────────────────────────────────────────────────────────────────────────────────────────┤${C_RESET}`);
+
+  if (displayLines.length === 0) {
+    console.log(`${C_BOLD}│${C_RESET}  ${C_DIM}(capability output unavailable)${C_RESET}`);
+  } else {
+    for (const line of displayLines) {
+      const short = line.length > 90 ? line.slice(0, 87) + "..." : line;
+      console.log(`${C_BOLD}│${C_RESET}  ${C_DIM}${short}${C_RESET}`);
+    }
+  }
+
+  console.log(`${C_BOLD}│${C_RESET}  ${C_DIM}./brain capability --all  — 完整能力清单${C_RESET}`);
   console.log(`${C_BOLD}└──────────────────────────────────────────────────────────────────────────────────────────────────┘${C_RESET}`);
   console.log();
 }

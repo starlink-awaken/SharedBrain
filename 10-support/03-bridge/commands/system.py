@@ -26,23 +26,6 @@ _HELP_TEXT = """
   synapse       突触持久化 + 治理检查 (双输出)
   sync          治理同步 (更新追踪文件)
 
-\033[1m【RFC 管理 (RFC Intelligence Fabric)】\033[0m
-  rfc                    RFC 仪表盘 (按 Strategy 分组显示)
-  rfc list [--status S]  列出所有 RFC (可按状态过滤)
-  rfc show <RFC-ID>      360° 视图 (frontmatter/任务/事件/复盘)
-  rfc deps <RFC-ID>      依赖树 (ASCII 树形)
-  rfc stats              完成率/周期时间/ECU 统计
-  rfc stats --by-strategy  按领域聚合统计
-  rfc stats --by-pack    按 Pack 聚合统计
-  rfc approve <RFC-ID>   DRAFT → REVIEW (触发 Council 辩论)
-  rfc promote <RFC-ID>   REVIEW → ACTIVE
-  rfc start <RFC-ID>     ACTIVE → EXECUTING
-  rfc complete <RFC-ID>  EXECUTING → DONE (自动写复盘存根 + MemRL)
-  rfc cancel <RFC-ID>    → CANCELLED
-  rfc refresh            重建 HIVE_CORE.db 索引 (扫描全量 RFC 文件)
-  tasks refresh          从 RFC 索引重建 global-todo.md
-  tasks scan             扫描代码库 TODO (task-scanner.py)
-
 \033[1m【提案驱动开发 PDD — RFC-020】\033[0m
   pdd-status [active|draft|all]   RFC 仪表盘 (HIVE_CORE.db SSOT)
   propose <标题> [--type RFC] [--layer L4]  新建提案 (自动分配 ID)
