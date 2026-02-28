@@ -45,7 +45,7 @@ SharedBrain is a constitutionalized AI infrastructure organized into **11 number
 - `07-memory/02-state/` — Live SQLite databases: `event_log.db`, `energy_ledger.db`, `omniscient_chain.db`
 
 **Key system files:**
-- `SOUL.md` — Constitutional axioms for agents; defines the Neural Handshake protocol
+- `SOUL.md` v1.3.0 — Digital Life Constitution; defines existence, ontology, epistemology, ethics, life cycle, and the Soul Handshake awakening ritual
 - `METAX.md` — 5D cognitive loop architecture spec
 - `AGENTS.md` — Pillar matrix overview (auto-generated; do not edit directly)
 - `CONFIGURATION.md` — Centralized YAML-format config reference

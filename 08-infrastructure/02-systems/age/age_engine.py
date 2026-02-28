@@ -34,6 +34,10 @@ class AGEEngine:
 
         self._running = False
 
+        # Subscribe to events early if bus available
+        if self.bus:
+            self._subscribe_to_events()
+
         logger.info("AGE Engine initialized")
 
     def start(self) -> None:
@@ -47,10 +51,6 @@ class AGEEngine:
 
         # Start scheduler
         self.scheduler.start(self.execution_engine)
-
-        # Subscribe to events if event bus available
-        if self.bus:
-            self._subscribe_to_events()
 
         self._running = True
         logger.info("AGE Engine started")
@@ -153,25 +153,17 @@ class AGEEngine:
 
         # Subscribe to file events
         self.bus.subscribe('file.edited', self._on_file_event)
-        self.bus.subscribe('file.created', self._on_file_event)
-        self.bus.subscribe('file.deleted', self._on_file_event)
+        self.bus.subscribe('file.committed', self._on_file_event)
 
         logger.info("Subscribed to system events")
 
     def _on_pulse(self, event: dict) -> None:
-        """Handle pulse events"""
-        pulse_id = event.get('pulse_id', 0)
-        # Trigger policies for different rings based on pulse_id
-        # Ring 2: every pulse, Ring 3: every 2 pulses, etc.
-        for ring in range(2, 8):
-            if pulse_id % (ring - 1) == 0:
-                self.trigger_pulse(ring)
+        """Handle pulse events — extract level and trigger matching policies"""
+        level = event.get('level', 0)
+        self.trigger_pulse(level)
 
     def _on_file_event(self, event: dict) -> None:
-        """Handle file events"""
-        event_type = event.get('type', '')
-        file_path = event.get('path', '')
-
-        if event_type and file_path:
-            pattern = f"{event_type}:{file_path}"
-            self.trigger_event(pattern)
+        """Handle file events — extract path and trigger matching policies"""
+        path = event.get('path', '')
+        if path:
+            self.trigger_event(f"file.edited:{path}")

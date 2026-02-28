@@ -28,7 +28,8 @@
         ".runtime",
         ".venv_ppt",
         "terminology-reports",
-        "06-feedback"
+        "06-feedback",
+        ".kiro"
     ],
     "valid_statuses": [
         "ACTIVE",
@@ -41,7 +42,10 @@
         "REVIEW",
         "EXECUTING",
         "DONE",
-        "APPROVED"
+        "APPROVED",
+        "IMPLEMENTED",
+        "PLANNED",
+        "CLOSED"
     ],
     "required_fields": [
         "Status",

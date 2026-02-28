@@ -117,6 +117,24 @@ from brain_governance_mixin import BrainGovernanceMixin  # noqa: E402
 from brain_memory_mixin import BrainMemoryMixin  # noqa: E402
 from brain_utils_mixin import BrainUtilsMixin  # noqa: E402
 
+# Import command modules for CLI registration
+try:
+    sys.path.insert(0, str(ROOT_DIR / "10-support/03-bridge/commands"))
+    from documentation import (  # noqa: E402
+        doc_archive_command,
+        doc_create_command,
+        doc_review_command,
+        doc_update_command,
+    )
+    from quality import terminology_command  # noqa: E402
+except ImportError as e:
+    print(f"[Bridge] Warning: Command module import failed: {e}")
+    terminology_command = None
+    doc_create_command = None
+    doc_update_command = None
+    doc_archive_command = None
+    doc_review_command = None
+
 # ---------------------------------------------------------------------------
 # Composed interface
 # ---------------------------------------------------------------------------
@@ -266,9 +284,57 @@ if __name__ == "__main__":
             print(bridge.complete_task(tid, fb))
         elif cmd == "v5_status":
             print(bridge.v5_status())
+        elif cmd in ["terminology", "术语"]:
+            # Quality: Terminology consistency check
+            if terminology_command:
+                class Args:
+                    dir = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('-') else None
+                    verbose = '-v' in sys.argv or '--verbose' in sys.argv
+                terminology_command(Args())
+            else:
+                print(f"{C_RED}✗ Terminology command not available{C_RESET}")
+        elif cmd == "doc":
+            # Documentation lifecycle management
+            if len(sys.argv) < 3:
+                print("Usage: doc <create|update|archive|review> [options]")
+            else:
+                subcmd = sys.argv[2]
+                if subcmd == "create" and doc_create_command:
+                    class Args:
+                        type = sys.argv[4] if len(sys.argv) > 4 and sys.argv[3] == '--type' else 'protocol'
+                        title = sys.argv[6] if len(sys.argv) > 6 and sys.argv[5] == '--title' else 'Untitled'
+                        output = sys.argv[8] if len(sys.argv) > 8 and sys.argv[7] == '--output' else None
+                    doc_create_command(Args())
+                elif subcmd == "update" and doc_update_command:
+                    class Args:
+                        file = sys.argv[4] if len(sys.argv) > 4 and sys.argv[3] == '--file' else None
+                        bump = sys.argv[6] if len(sys.argv) > 6 and sys.argv[5] == '--bump' else 'patch'
+                    if Args.file:
+                        doc_update_command(Args())
+                    else:
+                        print("Usage: doc update --file <path> [--bump major|minor|patch]")
+                elif subcmd == "archive" and doc_archive_command:
+                    class Args:
+                        file = sys.argv[4] if len(sys.argv) > 4 and sys.argv[3] == '--file' else None
+                        reason = sys.argv[6] if len(sys.argv) > 6 and sys.argv[5] == '--reason' else 'Archived'
+                    if Args.file:
+                        doc_archive_command(Args())
+                    else:
+                        print("Usage: doc archive --file <path> --reason <reason>")
+                elif subcmd == "review" and doc_review_command:
+                    class Args:
+                        file = sys.argv[4] if len(sys.argv) > 4 and sys.argv[3] == '--file' else None
+                    if Args.file:
+                        doc_review_command(Args())
+                    else:
+                        print("Usage: doc review --file <path>")
+                else:
+                    print(f"Unknown doc subcommand: {subcmd}")
+                    print("Available: create, update, archive, review")
         else:
             print(f"Unknown command: {cmd}")
             print(
                 "Available: ask/提问, sync/同步, find/检索, check/自检, audit/审计, "
-                "status/状态, visualize/展示, evolve/进化, metabolize/代谢, v5_status"
+                "status/状态, visualize/展示, evolve/进化, metabolize/代谢, v5_status, "
+                "terminology/术语, doc"
             )

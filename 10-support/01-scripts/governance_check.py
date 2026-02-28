@@ -307,6 +307,14 @@ def check_naming(filepath: Path, rel_path: str) -> list[CheckViolation]:
     ):
         return violations
 
+    # AOS- prefixed files (Architecture Over Standards — intentional uppercase)
+    if name.startswith("AOS-"):
+        return violations
+
+    # Uppercase planning/session files in todos/ (session artifacts, not production docs)
+    if name in ("P0-P1-FIX-PLAN.md", "EXECUTIVE_SUMMARY.md"):
+        return violations
+
     # Check specific patterns
     if name.startswith("RFC-") or name.startswith("rfc-"):
         # Legacy RFC naming (RFC-NNN-slug.md) — accepted pattern
@@ -401,16 +409,21 @@ def check_structure(filepath: Path, rel_path: str) -> list[CheckViolation]:
     name = filepath.name.lower()
 
     # Check for redundant index files
-    if name in ("index.md", "readme.md") and rel_path.count("/") > 1:
-        # Nested index files are often redundant
-        violations.append(
-            CheckViolation(
-                type="structure",
-                severity="info",
-                path=rel_path,
-                message="Redundant nested index file (consider removing)",
+    # Note: In SharedBrain's 10-pillar architecture, INDEX.md files ARE the
+    # required navigation entry point for every pillar subdirectory.
+    # Only flag README.md duplication (not INDEX.md).
+    if name == "readme.md" and rel_path.count("/") > 2:
+        # Deep-nested READMEs may be redundant if an INDEX.md also exists
+        readme_dir = filepath.parent
+        if (readme_dir / "INDEX.md").exists():
+            violations.append(
+                CheckViolation(
+                    type="structure",
+                    severity="info",
+                    path=rel_path,
+                    message="Redundant README.md (INDEX.md already present in same directory)",
+                )
             )
-        )
 
     return violations
 

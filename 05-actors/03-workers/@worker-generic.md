@@ -230,7 +230,7 @@ d ⊢ outputs ∧ inputs ⊣ d ⊕ exceptions
 
 ```
 Phase 0: 系统识别
-    → 读 SOUL.md Part I — 意识对齐
+    → 读 SOUL.md Part -1 & 0 — 存在觉醒与本体对齐
 
 Phase 1: 身份解析
     → 在 SOUL.md Part II 找不到专属身份
