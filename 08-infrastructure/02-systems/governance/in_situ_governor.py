@@ -1,5 +1,4 @@
 import json
-import logging
 import os
 import re
 import sqlite3
@@ -29,98 +28,35 @@ try:
         sys.path.insert(0, str(core_path))
     from system_loader import _StubHealthManager, _StubInterruptManager
 except ImportError:
-    # Define inline if system_loader not available yet
-    class _StubHealthManager:
-        def __init__(self):
-            self.db_path = None
-            self.archive_dir = None
+    try:
+        from governor_stubs import _StubHealthManager, _StubInterruptManager  # noqa: F401
+    except ImportError:
+        # Last-resort inline fallback (minimal, no I/O)
+        class _StubHealthManager:
+            """Minimal last-resort fallback — real impl in governor_stubs.py."""
 
-        def evaluate_system_health(self):
-            """Real health check even in fallback mode - P0-4 Fix."""
-            db_path = self.db_path
+            def __init__(self):
+                self.db_path = None
+                self.archive_dir = None
+                self.root_dir = None
 
-            if not db_path or not os.path.exists(db_path):
-                return {"status": "unknown", "load": 0.5, "fallback": True}
+            def evaluate_system_health(self):
+                return {"status": "unknown", "load": 0.5, "checks": {}, "fallback": True}
 
-            try:
-                size_ratio = 0.0
-                pending_ratio = 0.0
+            def get_degradation_level(self, load: float) -> int:
+                return 0
 
-                # Check database size
-                try:
-                    db_size = os.path.getsize(db_path)
-                    size_ratio = min(1.0, db_size / (100 * 1024 * 1024))
-                except OSError:
-                    size_ratio = 0.5
+            def handle_emergency(self) -> None:
+                pass
 
-                # Check pending event ratio
-                try:
-                    with sqlite3.connect(db_path) as conn:
-                        cursor = conn.execute("SELECT COUNT(*) FROM events")
-                        total = int(cursor.fetchone()[0] or 0)
+        class _StubInterruptManager:
+            """Minimal last-resort fallback — real impl in governor_stubs.py."""
 
-                        if total > 0:
-                            cursor = conn.execute(
-                                "SELECT COUNT(*) FROM events WHERE status IN ('pending', 'frozen')"
-                            )
-                            pending = int(cursor.fetchone()[0] or 0)
-                            pending_ratio = pending / total
-                except sqlite3.Error:
-                    pending_ratio = 0.0
+            def __init__(self, queue_path=None):
+                self.queue_path = queue_path
 
-                load = min(1.0, size_ratio * 0.55 + pending_ratio * 0.45)
-
-                # Determine status based on load thresholds
-                if load >= 0.95:
-                    status = "critical"
-                elif load >= 0.90:
-                    status = "degraded"
-                elif load >= 0.70:
-                    status = "warning"
-                else:
-                    status = "healthy"
-
-                return {"status": status, "load": round(load, 3), "fallback": True}
-            except Exception:
-                return {"status": "error", "load": 0.5, "fallback": True}
-
-        def get_degradation_level(self, load: float):
-            if load > 0.95:
-                return 3
-            elif load > 0.90:
-                return 2
-            elif load > 0.75:
-                return 1
-            return 0
-
-        def handle_emergency(self):
-            logging.warning("[HealthManager Stub] Emergency handling (stub)")
-
-    class _StubInterruptManager:
-        def __init__(self, queue_path=None):
-            self.queue_path = queue_path
-
-        def check_for_preemption(self, level: int):
-            """Real preemption check from interrupt queue - P0-4 Fix."""
-            if not self.queue_path or not os.path.exists(self.queue_path):
+            def check_for_preemption(self, level: int):
                 return None
-
-            try:
-                with open(self.queue_path, encoding="utf-8") as f:
-                    queue = json.load(f)
-
-                pending = [i for i in queue if i.get("status") == "pending"]
-                if not pending:
-                    return None
-
-                # Find highest priority pending interrupt
-                highest = min(pending, key=lambda x: x.get("level", 3))
-                if highest.get("level", 3) < level:
-                    return highest
-                return None
-            except Exception:
-                return None
-
 
 class ActionStatus(str, Enum):
     PERMITTED = "permitted"
