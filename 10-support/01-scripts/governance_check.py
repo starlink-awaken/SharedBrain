@@ -290,6 +290,20 @@ def check_naming(filepath: Path, rel_path: str) -> list[CheckViolation]:
         "INDEX.md",
         "CONFIGURATION.md",
         "MANIFESTO.md",
+        # Standard open-source root files (SCREAMING_SNAKE_CASE by convention)
+        "CHANGELOG.md",
+        "SECURITY.md",
+        "CODE_OF_CONDUCT.md",
+        "LICENSE.md",
+        # AI session artifact summaries (gitignored but may sit on disk)
+        "AGE_COMPLETE_SUMMARY.md",
+        "AGE_PHASE1_PROGRESS.md",
+        "AGE_PROJECT_COMPLETE.md",
+        "AGE_PROPOSAL_SUMMARY.md",
+        "AGE_SESSION_SUMMARY_2026-02-28.md",
+        "WORK_COMPLETE_SUMMARY.md",
+        "WORK_SESSION_COMPLETE.md",
+        "INTEGRATION_SUMMARY.md",
     ):
         return violations
 
