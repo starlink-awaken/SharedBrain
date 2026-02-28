@@ -26,6 +26,47 @@ for _p in (str(_SYSTEMS), str(_SYSTEMS / "hive")):
         sys.path.insert(0, _p)
 
 
+# ── sys.modules isolation helpers ────────────────────────────────────────────
+# conftest.py inserts ``10-support/01-scripts`` early in sys.path.  That
+# directory contains a *plain-module* ``hive.py`` CLI script.  When any test
+# collected before this file triggers ``import hive`` (directly or indirectly),
+# Python caches the CLI script as ``sys.modules['hive']`` — a non-package.
+# Later, ``from hive.pulse_engine import …`` raises:
+#   ModuleNotFoundError: No module named 'hive.pulse_engine'; 'hive' is not a package
+#
+# _ensure_hive_package() detects and evicts the wrong entry so that the next
+# import resolves to the real ``08-infrastructure/02-systems/hive/`` package.
+
+
+def _ensure_hive_package() -> None:
+    """Evict stale ``sys.modules`` entries that shadow the hive package,
+    and guarantee ``08-infrastructure/02-systems`` is at the *front* of
+    ``sys.path`` so the real ``hive/`` package is found before the
+    ``10-support/01-scripts/hive.py`` CLI script.
+
+    Safe to call multiple times; is a no-op when the correct package is
+    already cached.
+    """
+    existing = sys.modules.get("hive")
+    if existing is not None and hasattr(existing, "__path__"):
+        return  # real package already cached – nothing to do
+
+    # Remove any stale non-package entry (and all hive.* submodules)
+    for _key in list(sys.modules):
+        if _key == "hive" or _key.startswith("hive."):
+            del sys.modules[_key]
+
+    # Some test files (e.g. test_engine_v5.py) *append* 02-systems to
+    # sys.path rather than inserting at [0].  When that happens, the
+    # 10-support/01-scripts/ entry (added by conftest) still precedes it,
+    # so `import hive` resolves to the CLI script again.  Promote the
+    # 02-systems path to position 0 to guarantee the package wins.
+    _systems = str(_SYSTEMS)
+    if _systems in sys.path:
+        sys.path.remove(_systems)
+    sys.path.insert(0, _systems)
+
+
 # ── helpers ───────────────────────────────────────────────────────────────────
 
 def _make_bus() -> MagicMock:
@@ -44,6 +85,7 @@ def _make_engine(bus: MagicMock, memory: MagicMock, tmp_path: Path) -> object:
       - The four Ring-2 subscriber classes (top-level imports in pulse_engine)
       - system_loader.ModuleLoaders (imported inline inside __init__)
     """
+    _ensure_hive_package()  # guard: evict hive.py CLI stub if cached
     mock_ledger_instance = MagicMock()
     mock_ledger_class = MagicMock(return_value=mock_ledger_instance)
 
@@ -72,6 +114,10 @@ def _make_engine(bus: MagicMock, memory: MagicMock, tmp_path: Path) -> object:
 
 class TestHivePulseEngineImport:
     """Import-level smoke test."""
+
+    def setup_method(self, _method: object) -> None:  # noqa: ANN001
+        """Evict any stale ``hive`` non-package entry before each test."""
+        _ensure_hive_package()
 
     def test_class_importable(self) -> None:
         """HivePulseEngine must be importable from hive.pulse_engine."""

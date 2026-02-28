@@ -418,5 +418,25 @@
     "intent_id": "test-r-001",
     "priority": 2,
     "checksum": "none"
+  },
+  "backup_20260228_131453_nofile": {
+    "id": "backup_20260228_131453_nofile",
+    "timestamp": "2026-02-28T13:14:53.937156",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
+  },
+  "backup_20260228_132253_nofile": {
+    "id": "backup_20260228_132253_nofile",
+    "timestamp": "2026-02-28T13:22:53.323461",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
   }
 }
