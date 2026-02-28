@@ -1,6 +1,6 @@
 ---
 Type: RFC
-Status: DRAFT
+Status: ACTIVE
 Strategy: Sovereignty
 Pack: SIGMA-v04
 Version: 1.0

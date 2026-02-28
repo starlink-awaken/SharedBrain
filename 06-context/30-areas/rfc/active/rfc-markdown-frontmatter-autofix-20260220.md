@@ -1,7 +1,7 @@
 ---
 Type: RFC
 ID: RFC-MARKDOWN
-Status: DRAFT
+Status: ACTIVE
 Strategy: Sovereignty
 Pack: GOVERNANCE-v1
 Version: 2.0

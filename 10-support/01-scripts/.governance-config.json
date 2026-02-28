@@ -9,7 +9,7 @@
     ".smart-env", ".synapse", "09-output", "99-backup",
     "Archive", "backups", ".runtime", ".venv_ppt"
   ],
-  "valid_statuses": ["ACTIVE", "DRAFT", "ARCHIVED", "DEPRECATED", "WIP", "SEALED"],
+  "valid_statuses": ["ACTIVE", "DRAFT", "ARCHIVED", "DEPRECATED", "WIP", "SEALED", "CANCELLED", "REVIEW", "EXECUTING", "DONE", "APPROVED"],
   "required_fields": ["Status", "Version", "Owner", "Authority", "Created", "Layer", "Type"],
   "meta_mechanism_enforcement_date": "2026-02-16",
   "meta_mechanism_references": [

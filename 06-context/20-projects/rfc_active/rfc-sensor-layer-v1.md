@@ -1,7 +1,7 @@
 ---
 Type: RFC
 ID: RFC-SENSOR
-Status: DRAFT
+Status: ACTIVE
 Strategy: Cognition
 Pack: ARGUS-v1
 Version: '1.0'
