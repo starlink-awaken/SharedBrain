@@ -658,5 +658,15 @@
     "intent_id": "test-r-001",
     "priority": 2,
     "checksum": "none"
+  },
+  "backup_20260228_171044_nofile": {
+    "id": "backup_20260228_171044_nofile",
+    "timestamp": "2026-02-28T17:10:44.444715",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
   }
 }
