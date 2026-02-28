@@ -25,7 +25,7 @@ SSE contract validated:
 import json
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -61,7 +61,6 @@ sys.modules["cortex.hybrid.router"] = _mock_cortex_router_module  # always overr
 # ---------------------------------------------------------------------------
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-
 from routers import chat as chat_module  # noqa: E402
 
 # Build a minimal FastAPI app wired to the chat router
@@ -163,7 +162,7 @@ class TestSSEEventSequence:
     def test_data_lines_present_in_body(self):
         _mock_router_instance.route_stream.return_value = iter(["Hello", " world"])
         resp = client.post("/api/chat", json={"message": "test"})
-        data_lines = [l for l in resp.text.splitlines() if l.strip().startswith("data:")]
+        data_lines = [line for line in resp.text.splitlines() if line.strip().startswith("data:")]
         assert len(data_lines) > 0, "Response body should contain 'data:' lines"
 
 
@@ -237,7 +236,7 @@ class TestSSEProtocolFormat:
     def test_each_data_line_starts_with_data_colon(self):
         _mock_router_instance.route_stream.return_value = iter(["Hi"])
         resp = client.post("/api/chat", json={"message": "ping"})
-        non_empty = [l for l in resp.text.splitlines() if l.strip()]
+        non_empty = [line for line in resp.text.splitlines() if line.strip()]
         for line in non_empty:
             assert line.startswith("data:"), f"Line does not start with 'data:': {line!r}"
 

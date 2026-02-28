@@ -1,6 +1,9 @@
 ---
 Type: RFC
-Status: WIP
+ID: RFC-019
+Status: ACTIVE
+Strategy: Evolution
+Pack: SKILLFORGE-v1
 Version: 2.1.0
 Owner: '@Worker-Carrier'
 Authority: 04-governance/02-protocols/rfc-protocol.md

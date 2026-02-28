@@ -106,6 +106,7 @@ class NeuralPulsarDaemon:
         self.mode = mode
         self.root_dir = Path(root_dir) if root_dir else _ROOT
         self.cycle_count = 0
+        self.pulse_counter = 0
         self.consecutive_failures = 0
         self._stop = False
         self.governor: InSituGovernor | None = None
@@ -183,6 +184,7 @@ class NeuralPulsarDaemon:
 
     def _run_cycle(self):
         self.cycle_count += 1
+        self.pulse_counter += 1
         cycle_id = f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')}-c{self.cycle_count}"
         log.info(f"──── Pulse {cycle_id} start ────")
 
@@ -336,9 +338,9 @@ class NeuralPulsarDaemon:
         """Capture learning opportunities from this cycle."""
         evolved = []
 
-        # Record cycle pattern if it was clean
+        # Record cycle pattern if it was clean (every 5th cycle to avoid disk thrash)
         sense_phase = pulse["phases"].get("sense", {})
-        if sense_phase.get("status") == "ok":
+        if sense_phase.get("status") == "ok" and self.pulse_counter % 5 == 0:
             pattern_file = PATTERNS_DIR / f"pulse_{pulse['cycle_id']}.json"
             try:
                 pattern = {

@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-RESIDUAL
 Status: WIP
+Strategy: Cognition
+Pack: GOVERNANCE-v1
 Version: 1.1
 Owner: '@Worker-Codex'
 Authority: 06-context/30-areas/rfc/active/rfc-protocol.md

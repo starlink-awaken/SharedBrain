@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-NEURAL
 Status: DRAFT
+Strategy: Cognition
+Pack: SIGMA-v04
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

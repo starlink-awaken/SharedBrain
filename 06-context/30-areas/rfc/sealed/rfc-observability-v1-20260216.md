@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-OBSERVABILITY
 Status: DRAFT
+Strategy: Cross-cutting
+Pack: ARGUS-v1
 Version: '1.0'
 Owner: '@Scribe-'
 Authority: 04-governance/02-protocols/RFC.md

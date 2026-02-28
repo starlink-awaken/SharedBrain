@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-SKILLFORGE
 Status: DRAFT
+Strategy: Evolution
+Pack: SKILLFORGE-v1
 Version: '1.0'
 Owner: '@Keeper-'
 Authority: 04-governance/02-protocols/RFC.md

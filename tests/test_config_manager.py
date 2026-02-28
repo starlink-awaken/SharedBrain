@@ -197,7 +197,7 @@ class TestConfigManagerPathHandling:
         path = config.get_path('paths.absolute')
 
         assert isinstance(path, Path)
-        assert str(path) == "/tmp/test.db"
+        assert path.resolve() == Path("/tmp/test.db").resolve()
 
 
 class TestConfigManagerValidation:

@@ -34,6 +34,8 @@ _SOURCE_ROOTS: list[Path] = [
     ROOT_DIR,                                              # lib/, conftest
     ROOT_DIR / "08-infrastructure" / "02-systems",        # phase3, cortex, hive, memory, etc.
     ROOT_DIR / "08-infrastructure" / "02-systems" / "core",
+    ROOT_DIR / "08-infrastructure" / "02-systems" / "governance",  # l0_auditor, in_situ_governor, etc.
+    ROOT_DIR / "08-infrastructure" / "02-systems" / "config",      # config_manager
     ROOT_DIR / "08-infrastructure" / "03-core",
     ROOT_DIR / "10-support" / "01-scripts",
     ROOT_DIR / "10-support" / "02-tools",

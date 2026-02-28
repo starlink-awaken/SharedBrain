@@ -4,9 +4,9 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Authority: 06-context/INDEX.md
-Created: '2026-02-26'
-Updated: '2026-02-26'
-Layer: L3
+Created: '2026-02-28'
+Updated: '2026-02-28'
+Layer: L4
 Maturity: 95
 Constraint: REQUIRED
 ---
@@ -24,5 +24,3 @@ Requests for Comments (RFC) and Decision Records
 - [**archive/**](./archive/)
 - [**templates/**](./templates/)
 
-## Active RFCs
-- [rfc--gcpp-stress-test--20260226.md](./active/rfc--gcpp-stress-test--20260226.md)

@@ -6,6 +6,8 @@ semantic_index:
   maturity: 88
   status: "ACTIVE"
   child_dirs:
-    - "01-rfc"
-    - "03-projects"
-    - "04-sessions"
+    - "10-inbox"
+    - "20-projects"
+    - "30-areas"
+    - "40-resources"
+    - "90-archives"

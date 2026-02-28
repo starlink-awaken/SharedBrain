@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-INDEX
 Status: WIP
+Strategy: Cognition
+Pack: CORE-PRIMITIVES
 Version: 4.0
 Owner: '@Worker-Claude'
 Authority: 04-governance/02-protocols/rfc-protocol.md

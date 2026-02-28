@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-020
 Status: DRAFT
+Strategy: Interaction
+Pack: ECONOMY-v1
 Version: 1.0.0
 Owner: '@Worker-Carrier'
 Authority: 04-governance/02-protocols/rfc-protocol.md

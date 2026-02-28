@@ -18,7 +18,14 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 TODO_OUTPUT = ROOT_DIR / "05-actors/04-tasks/global-todo.md"
-RFC_DIR = ROOT_DIR / "06-context/30-areas/rfc/active"
+
+# All active RFC directories (unified — covers all non-sealed locations)
+RFC_DIRS = [
+    ROOT_DIR / "04-governance/01-rfc/drafts",
+    ROOT_DIR / "06-context/30-areas/rfc/active",
+    ROOT_DIR / "06-context/30-areas/rfc/drafts",
+    ROOT_DIR / "06-context/20-projects/rfc_active",
+]
 
 # Regex patterns
 TODO_PATTERN = re.compile(r"TODO:\s*(.*)")
@@ -67,36 +74,50 @@ def scan_codebase_todos():
 
 def scan_rfcs():
     rfcs = []
-    if not RFC_DIR.exists():
-        return rfcs
+    for rfc_dir in RFC_DIRS:
+        if not rfc_dir.exists():
+            continue
+        for file in rfc_dir.glob("*.md"):
+            try:
+                content = file.read_text(encoding="utf-8")
+                match = RFC_STATUS_PATTERN.search(content)
+                status = match.group(1).strip() if match else "UNKNOWN"
 
-    for file in RFC_DIR.glob("*.md"):
-        try:
-            content = file.read_text(encoding="utf-8")
-            match = RFC_STATUS_PATTERN.search(content)
-            status = match.group(1).strip() if match else "UNKNOWN"
+                # Only track active RFCs
+                if status in ["DRAFT", "REVIEW", "APPROVED", "ACTIVE", "EXECUTING", "WIP"]:
+                    # Extract title
+                    title_match = re.search(r"^#\s+(.*)$", content, re.MULTILINE)
+                    title = title_match.group(1).strip() if title_match else file.name
 
-            # Only track active RFCs
-            if status in ["DRAFT", "REVIEW", "APPROVED"]:
-                # Extract title
-                title_match = re.search(r"^#\s+(.*)$", content, re.MULTILINE)
-                title = title_match.group(1).strip() if title_match else file.name
-
-                rfcs.append(
-                    {
-                        "type": "RFC",
-                        "desc": f"{title} ({status})",
-                        "source": f"RFC-{file.name}",
-                        "status": "IN_PROGRESS" if status == "APPROVED" else "PENDING",
-                    }
-                )
-        except Exception:
-            pass
+                    rfcs.append(
+                        {
+                            "type": "RFC",
+                            "desc": f"{title} ({status})",
+                            "source": f"{file.relative_to(ROOT_DIR)}",
+                            "status": "IN_PROGRESS" if status in ("APPROVED", "ACTIVE", "EXECUTING") else "PENDING",
+                        }
+                    )
+            except Exception:
+                pass
     return rfcs
 
 
 def generate_report(todos, rfcs):
-    content = f"""# 📝 Global Todo List (Auto-Generated)
+    today = datetime.now().strftime("%Y-%m-%d")
+    content = f"""---
+Type: Task
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: 05-actors/INDEX.md
+Created: '{today}'
+Updated: '{today}'
+Layer: L3
+Maturity: 80
+Constraint: OPTIONAL
+---
+
+# 📝 Global Todo List (Auto-Generated)
 > Updated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 > Source: Codebase Scan & RFC Status
 

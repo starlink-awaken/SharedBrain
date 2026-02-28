@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-GENESIS
 Status: DRAFT
+Strategy: Cross-cutting
+Pack: EPOCH-BETA
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/02-protocols/RFC.md

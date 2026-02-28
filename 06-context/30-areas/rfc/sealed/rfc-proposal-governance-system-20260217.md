@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-PROPOSAL
 Status: ACTIVE
+Strategy: Sovereignty
+Pack: GOVERNANCE-v1
 Version: 1.2
 Owner: '@Worker-Claude'
 Authority: 04-governance/02-protocols/rfc-protocol.md

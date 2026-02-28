@@ -1,6 +1,9 @@
 ---
 Type: RFC
-Status: DRAFT
+ID: RFC-SENSOR
+Status: ACTIVE
+Strategy: Cognition
+Pack: ARGUS-v1
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

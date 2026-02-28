@@ -280,8 +280,6 @@ class TestTelemetryAPIMigration:
 
     def test_telemetry_api_imports_bridge(self):
         """telemetry_api.py must import EventBusBridge (not legacy EventBus)."""
-        import importlib
-        import inspect
 
         # Ensure the hive path is available for telemetry_api imports
         hive_path = str(_INFRA / "hive")

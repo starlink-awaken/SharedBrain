@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-CAPABILITY
 Status: DRAFT
+Strategy: Interaction
+Pack: SKILLFORGE-v1
 Version: '1.0'
 Owner: '@CTO-'
 Authority: 04-governance/02-protocols/RFC.md

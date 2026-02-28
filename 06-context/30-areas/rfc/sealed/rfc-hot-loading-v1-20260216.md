@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-HOT
 Status: DRAFT
+Strategy: Interaction
+Pack: CORE-PRIMITIVES
 Version: '1.0'
 Owner: '@Architect-'
 Authority: 04-governance/02-protocols/RFC.md

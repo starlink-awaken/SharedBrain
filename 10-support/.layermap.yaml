@@ -7,9 +7,9 @@ semantic_index:
   status: "ACTIVE"
   child_dirs:
     - "01-scripts"
-    - "03-bridge"
     - "02-tools"
+    - "03-bridge"
     - "04-daemons"
+    - "04-sandbox"
     - "05-capabilities"
-    - "06-iteration"
-    - "07-infrastructure"
+    - "06-templates"

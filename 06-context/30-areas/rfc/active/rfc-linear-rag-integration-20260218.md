@@ -1,7 +1,9 @@
 ---
 ID: RFC-20260218-LRAG-01
 Type: Proposal
-Status: DRAFT
+Status: ACTIVE
+Strategy: Cognition
+Pack: CROSS-ARCH
 Owner: '@Worker-Antigravity'
 Created: 2026-02-18
 Version: 1.0

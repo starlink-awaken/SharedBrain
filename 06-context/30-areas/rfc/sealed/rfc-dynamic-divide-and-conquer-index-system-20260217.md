@@ -1,6 +1,9 @@
 ---
 Type: RFC
+ID: RFC-DYNAMIC
 Status: ACTIVE
+Strategy: Cognition
+Pack: SIGMA-v04
 Version: 2.1
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/02-protocols/rfc-protocol.md
