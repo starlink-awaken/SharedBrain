@@ -3,6 +3,9 @@
 Commands: status, whoami, health, hygiene, capability, v5_status, help
 """
 
+import os
+import subprocess
+
 _HELP_TEXT = """
 \033[1m🧠 SharedBrain CLI v5.4 — 命令速查表\033[0m
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -103,6 +106,7 @@ _HELP_TEXT = """
 """
 
 
+
 def _status(args, ctx):
     return ctx['bridge'].status()
 
@@ -131,8 +135,57 @@ def _v5_status(args, ctx):
 def _help(args, ctx):
     return _HELP_TEXT
 
+# ── Evolution & Visualization (New) ───────────────────────────────
+
+def _run_script(script_name, args, ctx):
+    # Search in multiple locations
+    paths = [
+        ctx['root'] / "10-support/01-scripts" / script_name,
+        ctx['root'] / "08-infrastructure/02-systems/cortex" / script_name,
+        ctx['root'] / "08-infrastructure/02-systems/evolution" / script_name
+    ]
+
+    script_path = None
+    for p in paths:
+        if p.exists():
+            script_path = p
+            break
+
+    if not script_path:
+        return f"Error: Script not found: {script_name}"
+
+    cmd = [os.sys.executable, str(script_path)] + args
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        return result.stdout + result.stderr
+    except Exception as e:
+        return f"Execution Error: {e}"
+
+def _evolve(args, ctx):
+    """brain evolve (Trigger SOP-032 Evolution)"""
+    return _run_script("evolution-engine.py", args, ctx)
+
+def _metabolize(args, ctx):
+    """brain metabolize (AMP Metabolism)"""
+    return _run_script("metabolism.py", args, ctx)
+
+def _visualize(args, ctx):
+    """brain visualize (Matrix Visualization)"""
+    return _run_script("visual-prism.py", args, ctx)
+
+# ──────────────────────────────────────────────────────────────────
+
+def _identity(args, ctx):
+    if not args:
+        return "Usage: identity <worker-id> [--persist]"
+    worker_id = args[0]
+    persist = "--persist" in args
+    return ctx['bridge'].identity(worker_id, persist)
+
 
 SYSTEM_COMMANDS = {
+    # identity / worker switch
+    "identity": _identity, "身份切换": _identity, "worker": _identity,
     # status
     "status": _status, "状态": _status, "check_status": _status,
     # whoami
@@ -145,6 +198,10 @@ SYSTEM_COMMANDS = {
     "capability": _capability, "能力": _capability, "features": _capability,
     # v5_status
     "v5_status": _v5_status,
+    # Evolution
+    "evolve": _evolve, "进化": _evolve,
+    "metabolize": _metabolize, "代谢": _metabolize,
+    "visualize": _visualize, "可视化": _visualize,
     # help
     "help": _help, "帮助": _help, "-h": _help, "--help": _help,
 }

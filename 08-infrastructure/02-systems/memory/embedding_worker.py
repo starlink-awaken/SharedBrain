@@ -17,7 +17,6 @@ import logging
 import queue
 import sqlite3
 import threading
-import time
 from pathlib import Path
 from typing import Any
 
@@ -103,17 +102,18 @@ class EmbeddingWorker:
     def _init_db(self):
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(str(self.db_path)) as conn:
+            # Use same schema as VectorStoreManager (vector_storage.py) for compatibility
             conn.execute("""
-                CREATE TABLE IF NOT EXISTS vectors (
+                CREATE TABLE IF NOT EXISTS embeddings (
                     path TEXT PRIMARY KEY,
                     content_hash TEXT NOT NULL,
                     vector BLOB NOT NULL,
-                    metadata TEXT DEFAULT '{}',
-                    created_at REAL NOT NULL,
-                    accessed_at REAL
+                    metadata TEXT,
+                    usage_stats TEXT,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
             """)
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_vectors_hash ON vectors(content_hash)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_embeddings_hash ON embeddings(content_hash)")
 
     def start(self):
         """Start the background embedding thread."""
@@ -166,14 +166,15 @@ class EmbeddingWorker:
             for item, vec in zip(batch, vecs, strict=False):
                 if vec is None:
                     continue
-                content_hash = hashlib.sha256(item["text"].encode()).hexdigest()[:16]
-                blob = struct.pack(f"{len(vec)}f", *vec)
+                content_hash = hashlib.sha256(item["text"].encode()).hexdigest()
+                # Use double precision (8 bytes/float) — matches VectorStoreManager
+                blob = struct.pack(f"{len(vec)}d", *vec)
                 conn.execute(
-                    """INSERT OR REPLACE INTO vectors
-                       (path, content_hash, vector, metadata, created_at)
-                       VALUES (?, ?, ?, ?, ?)""",
+                    """INSERT OR REPLACE INTO embeddings
+                       (path, content_hash, vector, metadata, updated_at)
+                       VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)""",
                     (item["path"], content_hash, blob,
-                     json.dumps(item["meta"], ensure_ascii=False), time.time()),
+                     json.dumps(item["meta"], ensure_ascii=False)),
                 )
         logger.debug("[EmbeddingWorker] Indexed %d items", len([v for v in vecs if v]))
 
@@ -187,12 +188,13 @@ class EmbeddingWorker:
                 return False
             import hashlib
             import struct
-            content_hash = hashlib.sha256(content.encode()).hexdigest()[:16]
-            blob = struct.pack(f"{len(vec)}f", *vec)
+            content_hash = hashlib.sha256(content.encode()).hexdigest()
+            blob = struct.pack(f"{len(vec)}d", *vec)  # double precision
             with sqlite3.connect(str(self.db_path)) as conn:
                 conn.execute(
-                    "INSERT OR REPLACE INTO vectors (path, content_hash, vector, created_at) VALUES (?,?,?,?)",
-                    (rel, content_hash, blob, time.time()),
+                    "INSERT OR REPLACE INTO embeddings "
+                    "(path, content_hash, vector, updated_at) VALUES (?,?,?,CURRENT_TIMESTAMP)",
+                    (rel, content_hash, blob),
                 )
             return True
         except Exception as e:
@@ -224,11 +226,11 @@ class EmbeddingWorker:
         """Retrieve stored vector for a path."""
         import struct
         with sqlite3.connect(str(self.db_path)) as conn:
-            row = conn.execute("SELECT vector FROM vectors WHERE path=?", (path,)).fetchone()
+            row = conn.execute("SELECT vector FROM embeddings WHERE path=?", (path,)).fetchone()
         if not row:
             return None
-        n = len(row[0]) // 4
-        return list(struct.unpack(f"{n}f", row[0]))
+        n = len(row[0]) // 8  # double precision: 8 bytes per float
+        return list(struct.unpack(f"{n}d", row[0]))
 
 
 # ------------------------------------------------------------------
