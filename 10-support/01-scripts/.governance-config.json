@@ -1,19 +1,60 @@
 {
-  "_comment": "Shared governance configuration used by both governance scripts",
-  "ignored_dirs": [
-    ".git", ".venv", "venv", "node_modules", "__pycache__",
-    ".brain", ".claude", ".conductor", ".omc",
-    ".obsidian", ".vscode", ".idea",
-    ".pytest_cache", ".ruff_cache",
-    ".agent", ".gemini", ".serena", ".sisyphus",
-    ".smart-env", ".synapse", "09-output", "99-backup",
-    "Archive", "backups", ".runtime", ".venv_ppt"
-  ],
-  "valid_statuses": ["ACTIVE", "DRAFT", "ARCHIVED", "DEPRECATED", "WIP", "SEALED", "CANCELLED", "REVIEW", "EXECUTING", "DONE", "APPROVED"],
-  "required_fields": ["Status", "Version", "Owner", "Authority", "Created", "Layer", "Type"],
-  "meta_mechanism_enforcement_date": "2026-02-16",
-  "meta_mechanism_references": [
-    "06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
-    "06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md"
-  ]
+    "_comment": "Shared governance configuration used by both governance scripts",
+    "ignored_dirs": [
+        ".git",
+        ".venv",
+        "venv",
+        "node_modules",
+        "__pycache__",
+        ".brain",
+        ".claude",
+        ".conductor",
+        ".omc",
+        ".obsidian",
+        ".vscode",
+        ".idea",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".agent",
+        ".gemini",
+        ".serena",
+        ".sisyphus",
+        ".smart-env",
+        ".synapse",
+        "09-output",
+        "99-backup",
+        "Archive",
+        "backups",
+        ".runtime",
+        ".venv_ppt",
+        "terminology-reports",
+        "06-feedback"
+    ],
+    "valid_statuses": [
+        "ACTIVE",
+        "DRAFT",
+        "ARCHIVED",
+        "DEPRECATED",
+        "WIP",
+        "SEALED",
+        "CANCELLED",
+        "REVIEW",
+        "EXECUTING",
+        "DONE",
+        "APPROVED"
+    ],
+    "required_fields": [
+        "Status",
+        "Version",
+        "Owner",
+        "Authority",
+        "Created",
+        "Layer",
+        "Type"
+    ],
+    "meta_mechanism_enforcement_date": "2026-02-16",
+    "meta_mechanism_references": [
+        "06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
+        "06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md"
+    ]
 }

@@ -28,7 +28,10 @@ def pytest_configure(config):  # noqa: ANN001
         sys.path.remove(root_str)
     sys.path.insert(0, root_str)
     # Use centralized bootstrap to add all source roots
-    import lib.bootstrap  # noqa: F401
+    import lib.bootstrap  # noqa: F401, E402  # isort: skip
+    # Pre-load cortex package so test_chat_sse.py's sys.modules.setdefault()
+    # finds the real package already cached instead of injecting a MagicMock.
+    import cortex  # noqa: F401, E402  # isort: skip
 
 
 @pytest.fixture

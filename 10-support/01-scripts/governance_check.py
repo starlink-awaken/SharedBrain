@@ -105,7 +105,7 @@ IGNORED_DIRS = set(
             ".vscode", ".idea", ".pytest_cache", ".ruff_cache",
             ".agent", ".gemini", ".serena", ".sisyphus", ".smart-env",
             ".synapse", "09-output", "99-backup", "Archive", "backups",
-            ".runtime", ".venv_ppt",
+            ".runtime", ".venv_ppt", "terminology-reports", "06-feedback",
         ]
     )
 )

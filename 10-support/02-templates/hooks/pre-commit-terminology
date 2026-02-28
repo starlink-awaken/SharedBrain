@@ -1,0 +1,39 @@
+#!/bin/bash
+#
+# Pre-commit hook for terminology consistency check
+#
+# Installation:
+#   cp 10-support/02-templates/hooks/pre-commit-terminology .git/hooks/pre-commit
+#   chmod +x .git/hooks/pre-commit
+#
+# To enable: touch .terminology-check-enabled
+# To disable: rm .terminology-check-enabled
+# To skip once: git commit --no-verify
+#
+
+# Check if terminology check is enabled
+if [ ! -f ".terminology-check-enabled" ]; then
+    echo "ℹ️  Terminology check is disabled. To enable: touch .terminology-check-enabled"
+    exit 0
+fi
+
+echo "🔍 Running terminology consistency check..."
+
+# Run terminology checker
+python3 10-support/01-scripts/terminology_checker.py
+
+# Check exit code
+if [ $? -ne 0 ]; then
+    echo ""
+    echo "❌ Terminology check failed!"
+    echo ""
+    echo "💡 Options:"
+    echo "   1. Fix the issues: ./brain terminology"
+    echo "   2. Skip this check: git commit --no-verify"
+    echo "   3. Disable permanently: rm .terminology-check-enabled"
+    echo ""
+    exit 1
+fi
+
+echo "✅ Terminology check passed!"
+exit 0

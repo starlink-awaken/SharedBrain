@@ -62,7 +62,8 @@ SKIP_FILES = {
 
 # Directory name patterns to skip (session artifacts, temp reports)
 SKIP_DIR_PATTERNS = {
-    "post-soul-", "post_soul_", "soul-enhancement", "archive", "legacy", "backup",
+    "post-soul-", "post_soul_", "soul-enhancement", "tool-integration",
+    "archive", "legacy", "backup",
 }
 
 # DRAFT/WIP staleness threshold in days
