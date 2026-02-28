@@ -14,11 +14,23 @@ TARGET_SCRIPT = ROOT_DIR / "08-infrastructure/02-systems/cortex/synapse.py"
 # When imported as a module (not run as CLI), expose the real cortex synapse API.
 if __name__ != "__main__":
     _cortex_path = str(ROOT_DIR / "08-infrastructure/02-systems/cortex")
+    _self_dir = str(Path(__file__).parent)
     if _cortex_path not in sys.path:
         sys.path.insert(0, _cortex_path)
-    # Import and re-export everything from the real synapse
-    from synapse import *  # noqa: F401, F403
-    from synapse import __all__  # noqa: F401
+    # Temporarily remove this proxy's directory and clear the partial module entry
+    # from sys.modules to avoid circular import when re-importing the real synapse.
+    _removed = _self_dir in sys.path
+    if _removed:
+        sys.path.remove(_self_dir)
+    # Remove partially-initialized self from sys.modules so the real synapse can load
+    sys.modules.pop("synapse", None)
+    try:
+        # Import and re-export everything from the real synapse
+        from synapse import *  # noqa: F401, F403
+        from synapse import __all__  # noqa: F401
+    finally:
+        if _removed:
+            sys.path.insert(0, _self_dir)
 
 if __name__ == "__main__":
     if not TARGET_SCRIPT.exists():
