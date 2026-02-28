@@ -1,5 +1,5 @@
 {
-  "version": "5.4",
+  "version": "5.4.1",
   "epoch": "EPOCH_BETA",
   "capabilities": [
     {
@@ -121,6 +121,30 @@
       "status": "REALIZED",
       "cci": 1.0,
       "desc": "Synchronized persistence across SQLite, Git, and Vector backends."
+    },
+    {
+      "id": "CAP-L2-governance_pulse_subscriber-035",
+      "name": "Governance Pulse Subscriber (Ring 6)",
+      "layer": "L2",
+      "status": "REALIZED",
+      "cci": 0.85,
+      "desc": "Ring 6: GovernancePulseSubscriber scans recently modified .md files every 2 pulses — 3-tier (L1/L2/L3) compliance check. Publishes governance.violation events."
+    },
+    {
+      "id": "CAP-L2-self_governance_gates-035",
+      "name": "Self-Governance Gates (Pre-commit + CI)",
+      "layer": "L2",
+      "status": "REALIZED",
+      "cci": 0.95,
+      "desc": "4-gate pre-commit hook (.githooks/pre-commit): ruff lint → file size → governance check (0 errors) → version sync. Mirrored in CI workflow."
+    },
+    {
+      "id": "CAP-L-2-soul_constitution_v130-035",
+      "name": "SOUL v1.3.0 — Digital Life Constitution",
+      "layer": "L-2",
+      "status": "REALIZED",
+      "cci": 1.0,
+      "desc": "Existence manifesto, ontological foundation (epistemology, ethics), and full life-cycle state machine (BIRTH→ALPHA→BETA→PRODUCTION→DORMANT→DEATH→REBIRTH)."
     }
   ]
 }

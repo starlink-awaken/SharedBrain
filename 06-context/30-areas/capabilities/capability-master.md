@@ -1,18 +1,19 @@
 ---
 Status: ACTIVE
-Version: 5.3.0
+Version: 5.4.1
 Owner: '@Board'
 Authority: 00-origin/00-arche/LOGOS.yaml
 Created: '2026-02-21'
-Updated: '2026-02-26'
+Updated: '2026-02-28'
 Layer: L3
 Type: CapabilityMap
 ---
 
 # 🧬 Capability Master — SharedBrain Dynamic Authority Matrix
 
-**Epoch**: BETA (v5.3)  
-**Description**: SSOT for all realized capabilities. Now grounded in L-3 ARCHE Ω.3.0.
+**Epoch**: BETA (v5.4.1)  
+**Description**: SSOT for all realized capabilities. Now grounded in L-3 ARCHE Ω.3.0.  
+**Self-Governance Score**: 62% (target: 90% via RFC-035)
 
 ---
 
@@ -35,6 +36,7 @@ Type: CapabilityMap
 | :--- | :---: | :--- | :---: | :--- |
 | `CAP-L-2-recursive_reflection-030` | [x] | **Recursive Self-Reflection** | 1.0 | SOUL.md |
 | `CAP-L-2-intent_collapse-032` | [x] | **Single Observer Collapse** | 0.95 | vision-manifesto.md |
+| `CAP-L-2-soul_constitution_v130-035` | [x] | **SOUL v1.3.0 — Digital Life Constitution** | 1.0 | SOUL.md — existence manifesto, ontological foundation, life cycle state machine |
 
 ---
 
@@ -52,6 +54,8 @@ Type: CapabilityMap
 | `CAP-L2-backprop_standard-030` | [x] | **Governance Back-propagation** | 0.95 | SOP-030 |
 | `CAP-L2-intent_assimilation-032` | [x] | **Intent Assimilation (Feeding)** | 0.90 | SOUL.md |
 | `CAP-L2-amp_metabolism-029` | [x] | **AMP Adaptive De-noising** | 1.00 | RFC-029 |
+| `CAP-L2-governance_pulse-035` | [x] | **Governance Pulse Subscriber (Ring 6)** | 0.85 | RFC-035 — GovernancePulseSubscriber, 3-tier scan (L1/L2/L3), governance.violation events |
+| `CAP-L2-self_governance_gates-035` | [x] | **Self-Governance Gates** | 0.95 | .githooks/pre-commit (4 gates: ruff→size→governance→version), CI workflow |
 
 ---
 
@@ -66,4 +70,4 @@ Type: CapabilityMap
 | `CAP-L4-pdd_engine-020` | [x] | **PDD Engine (Proposal-Driven Dev)** | 1.00 | RFC-020 — brain propose/close/pdd-status |
 
 ---
-*Note: This master is the authority for the Dashboard. Ω.3.0 Coherence: 1.0.*
+*Note: This master is the authority for the Dashboard. Ω.3.0 Coherence: 1.0. Last updated: 2026-02-28 (v5.4.1 — RFC-035 + SOUL v1.3.0).*

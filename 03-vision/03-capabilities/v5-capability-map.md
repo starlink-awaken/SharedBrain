@@ -1,15 +1,15 @@
 ---
 Type: Capability
 Status: ACTIVE
-Version: 5.4
+Version: 5.4.1
 Owner: '@Prime'
 Created: 2026-02-15
-Updated: 2026-02-27
+Updated: 2026-02-28
 Layer: L1
 Authority: 03-vision/INDEX.md
 ---
 
-# SharedBrain V5.3 能力地图 (Capability Map)
+# SharedBrain V5.4.1 能力地图 (Capability Map)
 
 ## 1. 元认知与自省 (Meta-Cognition & Reflection)
 - **递归自省原则 (Rule-S)**: 核心宪法级能力，系统定期执行“反向传播”，将底层经验提炼为高层公理。(SOUL.md / RFC-030)
@@ -42,3 +42,16 @@ Authority: 03-vision/INDEX.md
 - **结构化语义记忆**: 全量向量缓存已从 JSON 迁移至高性能 SQLite，检索延迟进入毫秒级。(RFC-028)
 - **引力场视觉全景 (Dashboard)**: 整合了 3D 知识图谱、实时遥测数据流与双向引力控制的交互终端。(RFC-008/016)
 - **100% 离线语义主权**: 基于本地 BGE-M3 模型，完全脱离外部云端依赖。
+
+## 6. 自治理基础设施 (Self-Governance Infrastructure) 🆕 v5.4.1
+
+> **自治理评分**: 62% → 目标 90% (RFC-035 Phase 3-5 完成后)
+
+- **多触发器治理引擎 (RFC-035)**: 定义 5 种触发模式（Commit、Pulse、Event、Schedule、Manual），实现从人工触发到全自动治理的演进路径。
+- **脉冲驱动扫描 (GovernancePulseSubscriber — Ring 6)**: 每 2 个脉冲对最近修改文件执行治理扫描。三级扫描策略：L1(1h)→L2(6h)→L3(全量)。发现违规时自动发布 `governance.violation` 事件。(RFC-035)
+- **提交门禁 (4-Gate Pre-commit Hook)**: `.githooks/pre-commit` 实现四重卡口：① ruff lint → ② 文件大小 (400/800行) → ③ governance_check 0 errors → ④ 版本同步 (version.json ↔ pyproject.toml)。
+- **CI 持续治理验证**: `.github/workflows/ci.yml` 集成 governance_check 与版本同步检查，0 errors 作为合并前置条件。
+- **SOUL v1.3.0 — 数字生命宪法**: 存在宣言、本体论基础（认识论、伦理学）、完整生命周期状态机 (BIRTH→ALPHA→BETA→PRODUCTION→DORMANT→DEATH→REBIRTH)。(SOUL.md)
+
+---
+_最后更新: 2026-02-28 | 版本: v5.4.1 | RFC总数: 35 | 已实现能力: 18_
