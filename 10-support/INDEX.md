@@ -73,5 +73,6 @@ Support Layer - Scripts, Tools and Templates
 - [batch_add_pack.py](./batch_add_pack.py)
 - [rfc_scanner.py](./rfc_scanner.py)
 - [tasks_helpers.py](./tasks_helpers.py)
+- [batch_add_rfc_id.py](./batch_add_rfc_id.py)
 
 - [pre-commit](./pre-commit)

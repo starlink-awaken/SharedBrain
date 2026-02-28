@@ -1,9 +1,10 @@
 ---
 Type: RFC
-Status: SUPERSEDED
+ID: RFC-CONSTRAINT
+Status: CANCELLED
 Version: '1.0'
 Owner: '@Worker-Antigravity'
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'

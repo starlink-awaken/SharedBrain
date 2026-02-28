@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import tempfile
 from collections import defaultdict
@@ -36,33 +37,92 @@ PACK_MAP: dict[str, list[str]] = {
         "RFC-001", "RFC-002", "RFC-003", "RFC-004", "RFC-005",
         "RFC-006", "RFC-007", "RFC-008", "RFC-009", "RFC-010",
         "RFC-011", "RFC-012", "RFC-013", "RFC-014",
+        "RFC-ILS",      # ILS Core realization
+        "RFC-FILE",     # FileGuard — filesystem protection
+        "RFC-HOT",      # Hot-loading & zero-downtime
+        "RFC-RUNTIME",  # Runtime isolation (RFC-023)
+        "RFC-SELF",     # Self-check hardening
+        "RFC-SYSTEM",   # System health recovery
+        "RFC-INDEX",    # SSOT index convergence
     ],
     "SKILLFORGE-v1": [
         "RFC-019", "RFC-021", "RFC-SKILLFORGE", "RFC-SKILL",
+        "RFC-CAPABILITY",  # Agent dynamic capability system
     ],
     "SIGMA-v04": [
         "RFC-SIGMA", "RFC-GRAND", "RFC-ARCHITECTURE", "RFC-SGMS", "RFC-015",
         "RFC-016", "RFC-017", "RFC-018",
+        "RFC-AGENT",       # Agent communication protocol
+        "RFC-AGENTIC",     # Agentic workflow enhancement
+        "RFC-AUTONOMY",    # Autonomy / curiosity loop
+        "RFC-COUNCIL",     # Council LLM integration
+        "RFC-DYNAMIC",     # Dynamic divide-and-conquer index
+        "RFC-NEURAL",      # Neural link prototype
+        "RFC-NEUROFLOW",   # NeuroFlow SOP-as-code
+        "RFC-PHASE",       # Phase 3 Symbiosis
+        "RFC-025",         # ACEA protocol
+        "RFC-026",         # Architecture de-loading
+        "RFC-20260218",    # Auto-refactor matrix series
+        "RFC--SYNAPSE",    # Synapse v2 (double-dash prefix)
+        "RFC--SYNAPTIC",   # Synaptic persistence
+        "RFC-SYNAPSE",     # Synapse v1
     ],
     "ARGUS-v1": [
         "RFC-ARGUS", "RFC-PERCEPTION", "RFC-SENSOR", "RFC-MONITOR",
         "RFC-OBSERV",
+        "RFC--VISUAL",     # Visual gravity & telemetry UX
+        "RFC-027",         # Semantic vector caching (perception layer)
     ],
     "GOVERNANCE-v1": [
         "RFC-GOVERNANCE", "RFC-RFC", "RFC-MARKDOWN", "RFC-LIFECYCLE",
         "RFC-POLICY", "RFC-022", "RFC-023", "RFC-024",
+        "RFC-AUDIT",       # Audit governance protocol
+        "RFC-CLASSIFICATION",  # RFC classification index
+        "RFC-COMMITTEE",   # Committee structure
+        "RFC-CONSTRAINT",  # Constraint engine
+        "RFC-DECISION",    # Decision-authorization protocol
+        "RFC-EGMP",        # Evolution governance meta-protocol
+        "RFC-FINE",        # Fine-grained permission model
+        "RFC-FORMALIZE",   # Formalizing agent governance
+        "RFC-OPEN",        # Open-source documentation system
+        "RFC-ORG",         # Organization governance
+        "RFC-OUTPUT",      # 09-Output governance
+        "RFC-PERSONNEL",   # Personnel governance
+        "RFC-PROJECT",     # Project Apex
+        "RFC-PROPOSAL",    # Proposal governance
+        "RFC-PROTOCOL",    # Protocol enhancement (20260215-02)
+        "RFC-REPORT",      # Report governance
+        "RFC-RESIDUAL",    # Residual hygiene
+        "RFC-REVIEW",      # Standardized review process
+        "RFC-ROLE",        # Role governance
+        "RFC-STRUCTURE",   # Structure refactoring
+        "RFC-TASK",        # Task governance
+        "RFC-TECHNICAL",   # Technical debt governance
+        "RFC-THEORY",      # Theory / L-1 implementation (20260215-01)
+        "RFC-TRIAGING",    # RFC triaging
+        "RFC-UNFINISHED",  # Unfinished proposals reconciliation
+        "RFC-UNIFIED",     # Unified constraint framework
     ],
     "ECONOMY-v1": [
         "RFC-ECONOMIC", "RFC-TRUST", "RFC-ECU", "RFC-COST", "RFC-BUDGET",
         "RFC-020",
+        "RFC--ECONOMIC",   # double-dash prefix (economic freeze)
+        "RFC--TRUST",      # double-dash prefix (trust circles)
     ],
     "EPOCH-BETA": [
         "RFC-EPOCH", "RFC-GENESIS", "RFC-VISION", "RFC-STRATEGY",
         "RFC-ROADMAP",
+        "RFC-3RA",         # 三界架构 (Three-Realm Architecture)
+        "RFC-ARCHIVE",     # SharedBrain Architecture v2 Genesis
     ],
     "CROSS-ARCH": [
         "RFC-OBSERVABILITY", "RFC-INTEGRATION", "RFC-BRIDGE",
         "RFC-CROSS", "RFC-GLOBAL",
+        "RFC--LAYER",      # Layer promotion protocol (double-dash)
+        "RFC-LAYER",       # Layer promotion protocol
+        "RFC-LRAG",        # LinearRAG integration
+        "RFC-20260218-LRAG",
+        "RFC-LRAG-01",
     ],
 }
 
@@ -72,15 +132,23 @@ DEFAULT_PACK = "UNCATEGORIZED"
 def _lookup_pack(rfc_id: str) -> str:
     """
     Return the pack name for the given RFC ID by case-insensitive substring
-    matching against all patterns in PACK_MAP.  Returns DEFAULT_PACK if no
-    pattern matches.
+    matching against all patterns in PACK_MAP.
+
+    Uses longest-match-wins to ensure more specific patterns take priority
+    (e.g. RFC-20260218-LRAG beats RFC-20260218).
+
+    Returns DEFAULT_PACK if no pattern matches.
     """
     upper_id = rfc_id.upper()
+    best_pack: str | None = None
+    best_len: int = 0
     for pack_name, patterns in PACK_MAP.items():
         for pat in patterns:
-            if pat.upper() in upper_id:
-                return pack_name
-    return DEFAULT_PACK
+            pat_upper = pat.upper()
+            if pat_upper in upper_id and len(pat_upper) > best_len:
+                best_pack = pack_name
+                best_len = len(pat_upper)
+    return best_pack if best_pack else DEFAULT_PACK
 
 
 def _has_pack_in_frontmatter(content: str) -> bool:
@@ -95,6 +163,18 @@ def _has_pack_in_frontmatter(content: str) -> bool:
         if line.strip().startswith("Pack:"):
             return True
     return False
+
+
+def _should_skip(content: str) -> bool:
+    """Skip only if Pack: exists AND is not UNCATEGORIZED.
+
+    Files with Pack: UNCATEGORIZED are re-processed so they can be
+    re-classified with the expanded PACK_MAP.
+    """
+    m = re.search(r'^Pack:\s*(.+)$', content[:500], re.MULTILINE)
+    if not m:
+        return False  # no Pack field → process
+    return m.group(1).strip() != 'UNCATEGORIZED'  # skip only if already classified
 
 
 def _insert_pack(content: str, pack: str) -> str | None:
@@ -175,8 +255,8 @@ def run(dry_run: bool = False) -> None:
             errors.append(f"{rfc_id}: read error — {exc}")
             continue
 
-        # ── 2. Skip if Pack: already present (idempotent) ─────────────────────
-        if _has_pack_in_frontmatter(content):
+        # ── 2. Skip if Pack: exists and is already classified (idempotent) ──────
+        if _should_skip(content):
             skipped_existing.append(rfc_id)
             continue
 
@@ -184,12 +264,22 @@ def run(dry_run: bool = False) -> None:
         pack = _lookup_pack(rfc_id)
 
         # ── 4. Build modified content ─────────────────────────────────────────
-        new_content = _insert_pack(content, pack)
-        if new_content is None:
-            skipped_no_insertion.append(
-                f"{rfc_id} (no Strategy: or Owner: line found in frontmatter)"
+        # If Pack: UNCATEGORIZED already exists, replace it in-place
+        if re.search(r'^Pack:\s*UNCATEGORIZED\s*$', content[:500], re.MULTILINE):
+            new_content = re.sub(
+                r'^(Pack:\s*)UNCATEGORIZED(\s*)$',
+                lambda m, _p=pack: f"{m.group(1)}{_p}{m.group(2)}",
+                content,
+                count=1,
+                flags=re.MULTILINE,
             )
-            continue
+        else:
+            new_content = _insert_pack(content, pack)
+            if new_content is None:
+                skipped_no_insertion.append(
+                    f"{rfc_id} (no Strategy: or Owner: line found in frontmatter)"
+                )
+                continue
 
         # ── 5. Atomic write ───────────────────────────────────────────────────
         if not dry_run:

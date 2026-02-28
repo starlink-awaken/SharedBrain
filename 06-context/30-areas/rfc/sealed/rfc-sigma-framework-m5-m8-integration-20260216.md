@@ -1,5 +1,6 @@
 ---
 Type: Knowledge
+ID: RFC-SIGMA
 Status: ACTIVE
 Strategy: Cross-cutting
 Pack: SIGMA-v04

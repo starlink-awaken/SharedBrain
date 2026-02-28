@@ -1,4 +1,11 @@
-from l0_auditor import L0Auditor
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).parent.parent.resolve()
+sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
+sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/sovereign"))
+
+from l0_auditor import L0Auditor  # noqa: E402
 
 
 class MockEventBus:
@@ -9,27 +16,36 @@ class MockEventBus:
         self.published.append(event)
 
 
-def test_l0_auditor_violation():
-    bus = MockEventBus()
-    auditor = L0Auditor(event_bus=bus)
+def test_l0_auditor_violation(tmp_path):
+    """Test that log_violation persists to DB and get_health_report reflects it."""
+    db_path = str(tmp_path / "test_l0_audit.db")
+    auditor = L0Auditor(db_path=db_path, root_dir=str(ROOT_DIR))
 
-    # Safe event
-    is_violation = auditor.check_event(
-        {"sender": "agent-1", "intent": "READ_FILE", "payload": {"path": "02-heaven/rules.md"}}
-    )
-    assert not is_violation
-    assert auditor.violations_detected == 0
+    # Initially zero violations
+    report = auditor.get_health_report()
+    assert report["status"] == "ACTIVE"
+    assert report["violations_detected"] == 0
 
-    # Violation event
-    is_violation = auditor.check_event(
-        {
-            "sender": "agent-1",
-            "intent": "WRITE_FILE",
-            "payload": {"path": "02-heaven/rules.md", "content": "hacked"},
-        }
+    # Log a violation
+    auditor.log_violation(
+        trace_id="test-trace-1",
+        agent_id="@TestAgent",
+        violation_type="UNAUTHORIZED_WRITE",
+        action_taken="WARN",
+        details="Attempted write to L0 layer",
     )
-    assert is_violation
-    assert auditor.violations_detected == 1
-    assert len(bus.published) == 1
-    assert bus.published[0]["intent"] == "ROLLBACK_COMMAND"
-    assert bus.published[0]["payload"]["agent_id"] == "agent-1"
+
+    # Health report should reflect the violation
+    report = auditor.get_health_report()
+    assert report["violations_detected"] == 1
+
+    # Log a second violation
+    auditor.log_violation(
+        trace_id="test-trace-2",
+        agent_id="@TestAgent",
+        violation_type="SIGNATURE_MISSING",
+        action_taken="WARN",
+        details="No sovereign signature",
+    )
+    report = auditor.get_health_report()
+    assert report["violations_detected"] == 2

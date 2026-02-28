@@ -1,8 +1,9 @@
 ---
 Type: Documentation
+ID: RFC-CLASSIFICATION
 Status: ACTIVE
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: 1.0
 Created: 2026-02-20
 Layer: L3

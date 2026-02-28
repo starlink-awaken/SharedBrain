@@ -1,8 +1,9 @@
 ---
 Type: "Governance Infrastructure (\u6CBB\u7406\u57FA\u7840\u8BBE\u65BD)"
+ID: RFC-COMMITTEE
 Status: ACTIVE
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

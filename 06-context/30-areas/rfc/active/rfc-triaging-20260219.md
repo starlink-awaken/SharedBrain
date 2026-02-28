@@ -1,8 +1,9 @@
 ---
 Type: Decision
+ID: RFC-TRIAGING
 Status: ACTIVE
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Created: 2026-02-19

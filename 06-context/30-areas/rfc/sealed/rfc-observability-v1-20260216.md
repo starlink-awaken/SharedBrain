@@ -1,5 +1,6 @@
 ---
 Type: RFC
+ID: RFC-OBSERVABILITY
 Status: DRAFT
 Strategy: Cross-cutting
 Pack: ARGUS-v1

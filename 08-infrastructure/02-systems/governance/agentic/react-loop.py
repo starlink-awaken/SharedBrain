@@ -371,7 +371,8 @@ class ReActLoop:
                     # 检查是否需要重规划
                     if reflection_dict.get("needs_replan", False):
                         self.status = ExecutionStatus.REPLANNING
-                        # 重规划逻辑
+                        # 重规划逻辑 — increment before continue to avoid infinite loop
+                        self.current_iteration += 1
                         task = await self._replan(task, observation, context)
                         continue
 

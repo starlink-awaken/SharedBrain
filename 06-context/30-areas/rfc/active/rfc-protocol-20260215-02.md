@@ -1,8 +1,9 @@
 ---
 Type: "Protocol (\u534F\u8BAE\u53D8\u66F4)"
+ID: RFC-PROTOCOL
 Status: ACTIVE
 Strategy: Interaction
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Depends-On:
   - RFC-THEORY
 Version: '1.0'

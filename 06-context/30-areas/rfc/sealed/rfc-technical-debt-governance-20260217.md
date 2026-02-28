@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-TECHNICAL
 Status: DRAFT
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: 1.0
 Owner: '@Worker-Antigravity'
 Authority: SOUL.md (L0) + Governance Protocol

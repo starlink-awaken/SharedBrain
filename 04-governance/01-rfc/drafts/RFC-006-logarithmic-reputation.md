@@ -1,5 +1,6 @@
 ---
 Type: RFC Draft
+ID: RFC-006
 Status: WIP
 Strategy: Sovereignty
 Pack: CORE-PRIMITIVES

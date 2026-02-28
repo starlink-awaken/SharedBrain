@@ -5,7 +5,7 @@ ID: RFC-025
 Title: ACEA — Autonomous Cognitive Engine Activation Protocol
 Status: ACTIVE
 Strategy: Evolution
-Pack: UNCATEGORIZED
+Pack: SIGMA-v04
 Depends-On:
   - RFC-011
 Author: '@Gemini-Agent'

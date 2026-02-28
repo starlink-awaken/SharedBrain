@@ -125,14 +125,17 @@ async function run() {
     console.warn("\x1b[33m%s\x1b[0m", "⚠️ OFFLINE MODE ACTIVE. Switching to local-first cache.");
   }
 
+  const rawArgs = Bun.argv.slice(2);
   const { values, positionals } = parseArgs({
-    args: Bun.argv.slice(2),
+    args: rawArgs,
     strict: false,
     allowPositionals: true
   });
 
   const command = positionals[0] || "status";
-  const extraArgs = positionals.slice(1);
+  // Use rawArgs to preserve flags like --by-pack that parseArgs moves to values
+  const commandIndex = rawArgs.findIndex(arg => !arg.startsWith('-'));
+  const extraArgs = commandIndex >= 0 ? rawArgs.slice(commandIndex + 1) : [];
 
   // Special handling for relay command
   if (command === "relay") {

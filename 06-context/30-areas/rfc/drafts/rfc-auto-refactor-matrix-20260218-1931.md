@@ -2,7 +2,7 @@
 Type: Proposal
 Status: DRAFT
 Strategy: Evolution
-Pack: UNCATEGORIZED
+Pack: SIGMA-v04
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 04-governance/INDEX.md

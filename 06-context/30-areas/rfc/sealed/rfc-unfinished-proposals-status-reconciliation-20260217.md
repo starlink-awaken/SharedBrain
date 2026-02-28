@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-UNFINISHED
 Status: ACTIVE
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: 1.2
 Owner: '@Worker-Antigravity'
 Authority: 06-context/30-areas/rfc/active/rfc-protocol.md

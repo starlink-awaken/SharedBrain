@@ -1,8 +1,9 @@
 ---
 Type: Knowledge
+ID: RFC-FORMALIZE
 Status: ACTIVE
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Authority: 06-context/INDEX.md

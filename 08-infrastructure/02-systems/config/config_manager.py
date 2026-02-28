@@ -86,7 +86,7 @@ class ConfigManager:
 
         if config_file is None:
             config_file = str(
-                self.root_dir / "08-infrastructure/02-systems/config/system_config.yaml"
+                self.root_dir / "08-infrastructure/02-systems/config/system-config.yaml"
             )
 
         self.config_file = Path(config_file)

@@ -1,7 +1,7 @@
 ---
 Status: ACTIVE
 Strategy: Sovereignty
-Pack: UNCATEGORIZED
+Pack: ECONOMY-v1
 Version: 1.0
 Owner: '@Worker-Carrier'
 Authority: .conductor/tracks/strategic_alignment_20260226/spec.md
@@ -10,6 +10,7 @@ Updated: "2026-02-26"
 Layer: L3
 Constraint: REQUIRED
 Type: RFC
+ID: RFC--ECONOMIC
 ---
 
 # RFC: 经济冻结机制与 Nectar 循环精炼 (Economic Freeze & Nectar Refinement)

@@ -1,8 +1,9 @@
 ---
 Type: RFC
+ID: RFC-SELF
 Status: WIP
 Strategy: Evolution
-Pack: UNCATEGORIZED
+Pack: CORE-PRIMITIVES
 Version: 1.1
 Owner: '@Worker-Codex'
 Authority: 06-context/30-areas/rfc/active/rfc-protocol.md

@@ -1,9 +1,10 @@
 ---
 Type: Governance
+ID: RFC-REVIEW
 Status: SUPERSEDED
 Version: 1.1 (Revised)
 Owner: '@Worker-Antigravity'
-Pack: UNCATEGORIZED
+Pack: GOVERNANCE-v1
 Authority: 06-context/INDEX.md
 Created: '2026-02-15'
 Updated: '2026-02-16'
