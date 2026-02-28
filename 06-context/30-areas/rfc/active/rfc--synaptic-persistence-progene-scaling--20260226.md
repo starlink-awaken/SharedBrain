@@ -4,7 +4,7 @@ Strategy: Cognition
 Pack: SIGMA-v04
 Version: 1.0
 Owner: '@Worker-Carrier'
-Authority: .conductor/tracks/strategic_alignment_20260226/spec.md
+Authority: .conductor/tracks/cognition_synapse_realization_20260226/spec.md
 Created: "2026-02-26"
 Updated: "2026-02-26"
 Layer: L3
@@ -66,7 +66,7 @@ ID: RFC--SYNAPTIC
 
 ---
 
-*Link: [.conductor/tracks/strategic_alignment_20260226/index.md](../../../../.conductor/tracks/strategic_alignment_20260226/index.md)*
+*Link: [.conductor/tracks/cognition_synapse_realization_20260226/index.md](../../../../.conductor/tracks/cognition_synapse_realization_20260226/index.md)*
 
 ## 元机制族引用
 

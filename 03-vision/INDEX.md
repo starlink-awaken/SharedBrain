@@ -4,9 +4,9 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Authority: README.md
-Created: '2026-02-26'
-Updated: '2026-02-26'
-Layer: L1
+Created: '2026-02-28'
+Updated: '2026-02-28'
+Layer: L4
 Maturity: 85
 Constraint: REQUIRED
 ---
@@ -22,6 +22,6 @@ Vision Layer - Strategy, Roadmap and Mission
 ## STRUCTURE
 - [**01-mission/**](./01-mission/)
 - [**02-strategy/**](./02-strategy/)
-- [**03-roadmap/**](./03-roadmap/)
+- [**03-roadmap/**](./03-roadmap/INDEX.md)
 - [**04-archive/**](./04-archive/)
 

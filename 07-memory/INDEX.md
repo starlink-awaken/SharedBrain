@@ -4,8 +4,8 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Authority: README.md
-Created: '2026-02-26'
-Updated: '2026-02-26'
+Created: '2026-02-28'
+Updated: '2026-02-28'
 Layer: L4
 Maturity: 82
 Constraint: REQUIRED
@@ -36,19 +36,6 @@ SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、�
 - [**14-trials/**](./14-trials/)
 
 ## Directory
-- [hive_memory.db-shm](./hive_memory.db-shm)
-- [INDEX.md](./INDEX.md)
-- [index.json](./index.json)
-- [hive_memory.db](./hive_memory.db)
-- [fingerprints.json](./fingerprints.json)
-- [ep-feature-001.qmd](./ep-feature-001.qmd)
-- [ep-track1-001.qmd](./ep-track1-001.qmd)
-- [ep-track1-002.qmd](./ep-track1-002.qmd)
-- [memory_freezer.py](./memory_freezer.py)
-- [elevations.json](./elevations.json)
-- [thought_buffer.json](./thought_buffer.json)
-- [manifest.json](./manifest.json)
-- [experiences.json](./experiences.json)
-- [gene_ed514e16.json](./gene_ed514e16.json)
+- [AGENTS.md](./AGENTS.md)
 
-- [hive_memory.db-wal](./hive_memory.db-wal)
+- [INDEX.md](./INDEX.md)

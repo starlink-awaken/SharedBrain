@@ -103,7 +103,21 @@ def scan_rfcs():
 
 
 def generate_report(todos, rfcs):
-    content = f"""# 📝 Global Todo List (Auto-Generated)
+    today = datetime.now().strftime("%Y-%m-%d")
+    content = f"""---
+Type: Task
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: 05-actors/INDEX.md
+Created: '{today}'
+Updated: '{today}'
+Layer: L3
+Maturity: 80
+Constraint: OPTIONAL
+---
+
+# 📝 Global Todo List (Auto-Generated)
 > Updated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 > Source: Codebase Scan & RFC Status
 
