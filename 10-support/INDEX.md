@@ -46,5 +46,6 @@ Support Layer - Scripts, Tools and Templates
 - [brain_memory_mixin.py](./brain_memory_mixin.py)
 - [naming-governance.py](./naming-governance.py)
 - [syscall_gateway.py](./syscall_gateway.py)
+- [.governance-config.json](./.governance-config.json)
 
 - [governance_compliance.py](./governance_compliance.py)

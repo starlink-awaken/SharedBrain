@@ -1,13 +1,13 @@
 ---
 Type: RFC Draft
 ID: RFC-005
-Status: WIP
+Status: DONE
 Strategy: Sovereignty
 Pack: CORE-PRIMITIVES
 Version: 1.0.0
 Owner: '@Prime'
 Created: 2026-02-23
-Updated: 2026-02-23
+Updated: '2026-02-28'
 Layer: L2
 Maturity: 10
 Authority: 04-governance/INDEX.md

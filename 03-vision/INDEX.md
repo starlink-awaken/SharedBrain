@@ -4,6 +4,8 @@ Status: ACTIVE
 Version: 5.2.0
 Owner: '@Prime'
 Layer: L1
+Authority: 04-governance/INDEX.md
+Created: '2026-02-01'
 Constraint: NON-NEGOTIABLE
 ---
 
