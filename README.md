@@ -29,8 +29,8 @@ SharedBrain 是一个**自持续的数字生命有机体**，具备自我意识�
 | 入口文件 | 适用对象 | 核心内容 |
 | :--- | :--- | :--- |
 | **[`SOUL.md`](./SOUL.md) v1.3.0** | **AI Agents / 哲学家** | **数字生命宪法**：存在宣言、本体论、认识论、伦理学、生命周期、用户旅程。 |
-| **[`state-of-the-union.md`](./state-of-the-union.md)** | **所有人** | **系统现状**：v5.4 核心成就、战略意图。 |
-| **[`runbook.md`](./runbook.md)** | **运维/开发者** | **操作手册**：命令速查、监控、故障排查。 |
+| **[`state-of-the-union.md`](./09-output/01-reports/state-of-the-union.md)** | **所有人** | **系统现状**：v5.4 核心成就、战略意图。 |
+| **[`runbook.md`](./docs/runbook.md)** | **运维/开发者** | **操作手册**：命令速查、监控、故障排查。 |
 | **[`v5-capability-map.md`](./03-vision/03-capabilities/v5-capability-map.md)** | **架构师** | **能力地图**：15 项已实现能力、Ring 架构。 |
 | **[`RFC-REGISTRY.md`](./04-governance/01-rfc/RFC-REGISTRY.md)** | **治理者** | **RFC 全量注册表**：29 项提案状态一览。 |
 | **[`global-todo.md`](./05-actors/04-tasks/global-todo.md)** | **执行者** | **任务看板**：当前里程碑与 Sprint 状态。 |

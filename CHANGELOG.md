@@ -105,7 +105,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `rfc_events.py` — RFC lifecycle event emitter
 - `tasks.py` command module — full RFC lifecycle + tasks commands
 - 71 new tests: `test_governance_compliance.py`, `test_rfc_scanner.py`, `test_rfc_commands.py`
-- `runbook.md` — battle-tested operational procedures
+- `docs/runbook.md` — battle-tested operational procedures
 
 ### Changed
 - RFC triage complete: 22 IMPLEMENTED, 3 PLANNED, 3 SUPERSEDED, 1 CLOSED

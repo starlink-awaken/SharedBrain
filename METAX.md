@@ -1,10 +1,12 @@
 ---
 Type: Knowledge
 Status: ACTIVE
-Version: 1.0
+Version: 1.1
 Owner: '@Prime'
 Created: 2026-02-18
-Layer: L4
+Updated: 2026-02-28
+Layer: L1
+Authority: 04-governance/INDEX.md
 ---
 
 

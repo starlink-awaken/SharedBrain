@@ -37,6 +37,7 @@ VALID_STATUSES = {
     "DRAFT", "WIP", "REVIEW", "APPROVED", "ACTIVE", "IMPLEMENTED",
     "REJECTED", "SUPERSEDED", "ARCHIVED", "BLOCKED", "CLOSED",
     "REVISION", "FINAL", "PARTIALLY-IMPLEMENTED", "PLANNED",
+    "DONE", "CANCELLED", "EXECUTING", "SEALED", "DEPRECATED",
 }
 
 CANONICAL_DIRS = [
@@ -57,6 +58,11 @@ SKIP_FILES = {
     "RFC-LIFECYCLE.md",
     "INDEX.md",
     "AGENTS.md",
+}
+
+# Directory name patterns to skip (session artifacts, temp reports)
+SKIP_DIR_PATTERNS = {
+    "post-soul-", "post_soul_", "soul-enhancement", "archive", "legacy", "backup",
 }
 
 # DRAFT/WIP staleness threshold in days
@@ -220,6 +226,9 @@ def scan_dir(dir_path: Path, root: Path) -> list[dict]:
 
     for md_file in sorted(dir_path.rglob("*.md")):
         if md_file.name in SKIP_FILES:
+            continue
+        # Skip directories matching session artifact patterns
+        if any(pat in md_file.parent.name.lower() for pat in SKIP_DIR_PATTERNS):
             continue
         findings.extend(audit_file(md_file, root))
 
