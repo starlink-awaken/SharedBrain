@@ -7,14 +7,12 @@ Covers the full birth → death → rebirth pipeline:
   load_residuals → construct_hybrid_prompt(residuals=...) (rebirth)
 """
 import json
+import os
 import sqlite3
 import tempfile
-import os
-import pytest
 
 from cortex.gene_master import GeneMaster
 from cortex.residual_extractor import ResidualExtractor
-
 
 # ---------------------------------------------------------------------------
 # Helpers

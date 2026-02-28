@@ -6,15 +6,12 @@ Tests for rfc_audit.py — RFC Audit & Prevention Tool
 import json
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
-
-import pytest
+from unittest.mock import patch
 
 # Ensure the scripts directory is importable
 SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "10-support" / "01-scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-import rfc_audit  # noqa: E402 — must come after sys.path adjustment
 from rfc_audit import (  # noqa: E402
     VALID_STATUSES,
     audit_file,
@@ -23,7 +20,6 @@ from rfc_audit import (  # noqa: E402
     parse_frontmatter,
     scan_dir,
 )
-
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Helpers
@@ -298,7 +294,9 @@ def test_scan_dir_nonexistent_returns_empty(tmp_path):
 
 def test_st001_stale_draft(tmp_path):
     """ST-001 is raised for a DRAFT file not updated in over 90 days."""
-    from datetime import datetime as _dt, timedelta, timezone as tz
+    from datetime import datetime as _dt
+    from datetime import timedelta
+    from datetime import timezone as tz
 
     md = _write_md(
         tmp_path,
@@ -318,7 +316,9 @@ def test_st001_stale_draft(tmp_path):
 
 def test_st001_not_raised_for_recent_draft(tmp_path):
     """ST-001 is NOT raised for a DRAFT updated less than 90 days ago."""
-    from datetime import datetime as _dt, timedelta, timezone as tz
+    from datetime import datetime as _dt
+    from datetime import timedelta
+    from datetime import timezone as tz
 
     md = _write_md(
         tmp_path,

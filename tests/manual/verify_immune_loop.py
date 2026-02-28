@@ -1,7 +1,7 @@
 import sys
 
 sys.path.append('08-infrastructure/02-systems/memory')
-sys.path.append('08-infrastructure/02-systems/governance/immune_system')
+sys.path.append('08-infrastructure/02-systems/governance/immune-system')
 sys.path.append('08-infrastructure/04-operators/operations')
 
 from b_cell import BCell

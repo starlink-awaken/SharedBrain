@@ -26,7 +26,7 @@ Migration path (RFC-014)
     from hive.event_bus_compat import EventBus
 
     # Step 2 — migrate fully to phase3:
-    from phase3.bus.bus_daemon import BusDaemon as EventBus  # RFC-017
+    from event_bus.bus.bus_daemon import BusDaemon as EventBus  # RFC-017
 
 See ``04-governance/01-rfc/RFC-014-event-bus-migration.md`` for the
 complete migration checklist.

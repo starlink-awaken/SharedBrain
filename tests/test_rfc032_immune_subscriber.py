@@ -15,9 +15,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, call, mock_open, patch
-
-import pytest
+from unittest.mock import MagicMock, patch
 
 # ── path bootstrap ─────────────────────────────────────────────────────────────
 _SUBSCRIBERS = (
@@ -31,7 +29,6 @@ if str(_SUBSCRIBERS) not in sys.path:
     sys.path.insert(0, str(_SUBSCRIBERS))
 
 from immune_subscriber import ImmuneSubscriber  # noqa: E402
-
 
 # ── helpers ────────────────────────────────────────────────────────────────────
 
@@ -142,13 +139,13 @@ class TestImmuneSubscriberThreatLevel:
         # Build fake DB connection/cursor chain
         mock_viol_cursor = MagicMock()
         mock_viol_cursor.fetchall.return_value = [
-            MagicMock(**{"keys.return_value": list(r.keys()), "__iter__": lambda s: iter(r.items())})
-            for r in violation_rows
+            MagicMock(**{"keys.return_value": list(row.keys()), "__iter__": lambda s, row=row: iter(row.items())})
+            for row in violation_rows
         ]
         mock_anom_cursor = MagicMock()
         mock_anom_cursor.fetchall.return_value = [
-            MagicMock(**{"keys.return_value": list(r.keys()), "__iter__": lambda s: iter(r.items())})
-            for r in (anomaly_rows or [])
+            MagicMock(**{"keys.return_value": list(row.keys()), "__iter__": lambda s, row=row: iter(row.items())})
+            for row in (anomaly_rows or [])
         ]
 
         mock_conn = MagicMock()

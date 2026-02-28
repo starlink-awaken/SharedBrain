@@ -4,14 +4,10 @@ Tests for RFC-033: DreamingSubscriber — Subconscious Dreaming Phase 1
 
 import json
 import sqlite3
-from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
-
 import sys
 from pathlib import Path
-
-import pytest
+from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 # ── path bootstrap ────────────────────────────────────────────────────────────
 _SYSTEMS = Path(__file__).parent.parent / "08-infrastructure" / "02-systems"
@@ -20,7 +16,6 @@ for _p in (str(_SYSTEMS), str(_SYSTEMS / "hive"), str(_SYSTEMS / "hive" / "subsc
         sys.path.insert(0, _p)
 
 from dreaming_subscriber import DreamingSubscriber  # noqa: E402
-
 
 # ─────────────────────────────────────────────────────────────────
 # Helpers
@@ -78,7 +73,7 @@ def test_pulse_increments_count(tmp_path):
     # Patch _dream_cycle to avoid actual I/O
     subscriber._dream_cycle = MagicMock()
 
-    for i in range(3):
+    for _i in range(3):
         subscriber.on_pulse(make_event())
 
     assert subscriber.pulse_count == 3

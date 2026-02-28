@@ -1,7 +1,7 @@
 with open('08-infrastructure/04-operators/INDEX.md') as f:
     content = f.read()
 
-content = content.replace('./os-proxy/', './os_proxy/')
+content = content.replace('./os-proxy/', './os-proxy/')
 
 with open('08-infrastructure/04-operators/INDEX.md', 'w') as f:
     f.write(content)

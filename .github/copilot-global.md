@@ -1,12 +1,3 @@
----
-Type: Document
-Status: ACTIVE
-Version: 1.0
-Owner: '@System'
-Created: 2026-02-20
-Layer: L2
----
-
 # 健康育儿领域知识
 
 ## 数据安全分级

@@ -54,11 +54,11 @@ _CORE_PATHS = [
     SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "pao",
     SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "memory",
     SYSTEM_ROOT / "08-infrastructure" / "02-systems" / "matrix",
-    SYSTEM_ROOT / "08-infrastructure" / "04-operators" / "os_proxy",
+    SYSTEM_ROOT / "08-infrastructure" / "04-operators" / "os-proxy",
 ]
 
 # 🎯 Force absolute imports for critical operators
-os_proxy_path = str(SYSTEM_ROOT / "08-infrastructure" / "04-operators" / "os_proxy")
+os_proxy_path = str(SYSTEM_ROOT / "08-infrastructure" / "04-operators" / "os-proxy")
 if os_proxy_path not in sys.path:
     sys.path.insert(0, os_proxy_path)
 

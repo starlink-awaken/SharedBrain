@@ -21,7 +21,7 @@ sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/hive"))
 sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems"))
 
 # RFC-017-A: migrated from hive.event_bus.EventBus → phase3.bus.bridge
-from phase3.bus.bridge import EventBusBridge as EventBus  # noqa: E402
+from event_bus.bus.bridge import EventBusBridge as EventBus  # noqa: E402
 from telemetry import TelemetryAggregator  # noqa: E402
 
 app = FastAPI(title="SharedBrain Telemetry Stream")

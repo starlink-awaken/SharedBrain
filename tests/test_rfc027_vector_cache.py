@@ -8,7 +8,6 @@ text do NOT trigger redundant Ollama network calls.
 
 import hashlib
 import json
-import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch

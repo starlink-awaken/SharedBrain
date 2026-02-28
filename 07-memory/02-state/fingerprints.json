@@ -725,6 +725,54 @@
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "capability"
+    },
+    {
+      "timestamp": "2026-02-28 14:58:49.028791",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-28 14:59:01.204117",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-28 14:59:13.911763",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-28 14:59:14.041813",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "status"
+    },
+    {
+      "timestamp": "2026-02-28 14:59:23.002164",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "capability"
+    },
+    {
+      "timestamp": "2026-02-28 14:59:23.673936",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "health"
+    },
+    {
+      "timestamp": "2026-02-28 14:59:24.433201",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-28 14:59:24.449698",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
     }
   ]
 }

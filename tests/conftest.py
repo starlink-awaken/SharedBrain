@@ -15,3 +15,5 @@ sys.path.insert(0, str(ROOT_DIR / "10-support" / "01-scripts"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure" / "02-systems" / "memory"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure" / "02-systems" / "hive"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure" / "02-systems" / "cortex"))
+# AGE (Autonomous Governance Engine) — required for AGE feature tests
+sys.path.insert(0, str(ROOT_DIR / "08-infrastructure" / "02-systems"))

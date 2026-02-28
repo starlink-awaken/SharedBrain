@@ -27,7 +27,7 @@ try:
         ROOT_DIR / "08-infrastructure/02-systems/hive",
         ROOT_DIR / "08-infrastructure/02-systems/cortex",
         ROOT_DIR / "08-infrastructure/02-systems/sovereign",
-        ROOT_DIR / "08-infrastructure/04-operators/os_proxy",
+        ROOT_DIR / "08-infrastructure/04-operators/os-proxy",
     ]
     for p in SYSTEM_PATHS:
         if str(p) not in sys.path:

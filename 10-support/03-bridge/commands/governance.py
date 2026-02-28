@@ -44,11 +44,14 @@ def _propose(args, ctx):
     i = 0
     while i < len(args):
         if args[i] == "--type" and i + 1 < len(args):
-            rfc_type = args[i + 1]; i += 2
+            rfc_type = args[i + 1]
+            i += 2
         elif args[i] == "--layer" and i + 1 < len(args):
-            layer = args[i + 1]; i += 2
+            layer = args[i + 1]
+            i += 2
         else:
-            title_parts.append(args[i]); i += 1
+            title_parts.append(args[i])
+            i += 1
     title = " ".join(title_parts)
     return ctx['bridge'].pdd_propose(title, rfc_type=rfc_type, layer=layer)
 

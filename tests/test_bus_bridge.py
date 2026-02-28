@@ -30,7 +30,7 @@ if str(_INFRA) not in sys.path:
 @pytest.fixture(autouse=True)
 def reset_bridge_singleton():
     """Destroy the singleton before and after every test for isolation."""
-    from phase3.bus.bridge import EventBusBridge
+    from event_bus.bus.bridge import EventBusBridge
 
     EventBusBridge._reset()
     yield
@@ -43,7 +43,7 @@ def reset_bridge_singleton():
 
 
 def _make_bus():
-    from phase3.bus.bridge import EventBusBridge
+    from event_bus.bus.bridge import EventBusBridge
 
     return EventBusBridge()
 
@@ -60,7 +60,7 @@ class TestSingleton:
         assert bus1 is bus2
 
     def test_reset_yields_fresh_instance(self):
-        from phase3.bus.bridge import EventBusBridge
+        from event_bus.bus.bridge import EventBusBridge
 
         bus1 = _make_bus()
         EventBusBridge._reset()
@@ -214,34 +214,34 @@ class TestEmit:
 
 class TestIntentResolution:
     def test_known_intent_resolves(self):
-        from phase3.bus.bridge import _resolve_message_type
-        from phase3.core.constants import MessageType
+        from event_bus.bus.bridge import _resolve_message_type
+        from event_bus.core.constants import MessageType
 
         assert _resolve_message_type("task_completed") == MessageType.TASK_COMPLETED.value
         assert _resolve_message_type("rfc_submitted") == MessageType.RFC_SUBMITTED.value
         assert _resolve_message_type("session_end") == MessageType.SESSION_END.value
 
     def test_unknown_intent_falls_back_to_status_update(self):
-        from phase3.bus.bridge import _resolve_message_type
-        from phase3.core.constants import MessageType
+        from event_bus.bus.bridge import _resolve_message_type
+        from event_bus.core.constants import MessageType
 
         assert _resolve_message_type("something_completely_unknown") == MessageType.STATUS_UPDATE.value
 
     def test_none_intent_falls_back(self):
-        from phase3.bus.bridge import _resolve_message_type
-        from phase3.core.constants import MessageType
+        from event_bus.bus.bridge import _resolve_message_type
+        from event_bus.core.constants import MessageType
 
         assert _resolve_message_type(None) == MessageType.STATUS_UPDATE.value
 
     def test_case_insensitive(self):
-        from phase3.bus.bridge import _resolve_message_type
-        from phase3.core.constants import MessageType
+        from event_bus.bus.bridge import _resolve_message_type
+        from event_bus.core.constants import MessageType
 
         assert _resolve_message_type("UI_MASS_ADJUSTMENT") == MessageType.STATUS_UPDATE.value
 
     def test_hyphenated_intent(self):
-        from phase3.bus.bridge import _resolve_message_type
-        from phase3.core.constants import MessageType
+        from event_bus.bus.bridge import _resolve_message_type
+        from event_bus.core.constants import MessageType
 
         assert _resolve_message_type("task-assigned") == MessageType.TASK_ASSIGNED.value
 
@@ -290,7 +290,7 @@ class TestTelemetryAPIMigration:
             import telemetry_api  # noqa: F401
 
             # Check the bus attribute is an EventBusBridge instance
-            from phase3.bus.bridge import EventBusBridge
+            from event_bus.bus.bridge import EventBusBridge
 
             assert isinstance(telemetry_api.bus, EventBusBridge), (
                 "telemetry_api.bus must be an EventBusBridge, not legacy EventBus"

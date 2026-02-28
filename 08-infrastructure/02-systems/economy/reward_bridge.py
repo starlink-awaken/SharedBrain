@@ -17,7 +17,7 @@ coherence_gain=0.0).
 
 Usage
 -----
-    from phase3.bus.bridge import EventBusBridge
+    from event_bus.bus.bridge import EventBusBridge
     from skillforge.distiller import SkillDistiller
 
     bus      = EventBusBridge()
@@ -43,7 +43,7 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from phase3.bus.bridge import EventBusBridge, HiveEvent
+    from event_bus.bus.bridge import EventBusBridge, HiveEvent
     from skillforge.distiller import SkillDistiller
 
 logger = logging.getLogger(__name__)

@@ -167,7 +167,7 @@ class BrainGovernanceMixin:
                 "SELECT status, COUNT(*) FROM tasks GROUP BY status"
             ).fetchall())
             if task_counts:
-                out += f"\nTASKS: "
+                out += "\nTASKS: "
                 out += "  ".join(f"{task_counts.get(s, 0)} {s}" for s in ["pending","in_progress","done","blocked"])
                 out += "\n"
 
@@ -189,12 +189,12 @@ class BrainGovernanceMixin:
             cur = con.cursor()
 
             # Find max numeric RFC ID
-            ids = [row[0] for row in cur.execute(
+            [row[0] for row in cur.execute(
                 "SELECT id FROM rfcs WHERE id REGEXP '^RFC-[0-9]+$' OR id GLOB 'RFC-[0-9][0-9][0-9]'"
             ).fetchall()]
         except Exception:
-            ids = []
-        
+            pass
+
         try:
             con2 = self._pdd_db()
             cur2 = con2.cursor()
@@ -237,7 +237,6 @@ class BrainGovernanceMixin:
     def pdd_close(self, rfc_id: str) -> str:
         """Close an RFC: verify all tasks done, update DB, create retro stub."""
         from datetime import datetime
-        from pathlib import Path
 
         if not rfc_id:
             return "Usage: brain close <rfc-id>"

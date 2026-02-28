@@ -1,4 +1,4 @@
-# DEPRECATED (RFC-012/013/014): Use 08-infrastructure/02-systems/phase3/bus/ instead.
+# DEPRECATED (RFC-012/013/014): Use 08-infrastructure/02-systems/event-bus/bus/ instead.
 # This module is retained for backward-compat only. Do NOT add new subscribers here.
 # Migration guide: https://github.com/SharedBrain/SharedBrain/blob/main/04-governance/01-rfc/RFC-017-phase3-runtime-integration.md
 #

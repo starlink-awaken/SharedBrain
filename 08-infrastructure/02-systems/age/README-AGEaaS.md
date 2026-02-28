@@ -1,3 +1,13 @@
+---
+Type: Knowledge
+Status: DRAFT
+Version: '1.0'
+Owner: '@Worker'
+Authority: 08-infrastructure/02-systems/age/INDEX.md
+Created: '2026-02-28'
+Layer: L4
+---
+
 # AGEaaS — AGE as a Service
 
 ## Overview

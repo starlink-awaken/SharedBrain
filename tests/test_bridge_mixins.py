@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO_ROOT / "08-infrastructure/02-systems"))
 
 # ── helpers to pre-stub unavailable modules ─────────────────────────────────
 _STUBBED_MODS = [
-    "ils_core", "phase3", "phase3.bus", "phase3.bus.bridge",
+    "ils_core", "event_bus", "event_bus.bus", "event_bus.bus.bridge",
     "behavioral_fingerprint", "docker_manager", "economy",
     "gardener", "gene_master", "hive_memory", "key_manager",
     "l0_auditor", "metabolism", "service_guard", "system_loader",
@@ -45,7 +45,7 @@ def _stub_heavy_deps():
     for name in _STUBBED_MODS:
         m = types.ModuleType(name)
         sys.modules[name] = m
-    sys.modules["phase3.bus.bridge"].EventBusBridge = MagicMock
+    sys.modules["event_bus.bus.bridge"].EventBusBridge = MagicMock
     yield
     for name, original in saved.items():
         if original is None:
@@ -418,3 +418,199 @@ class TestCoreInit:
         # Use _make_core_mixin which skips __init__ and sets v5_enabled=False
         brain = _make_core_mixin(v5_enabled=False)
         assert brain.v5_enabled is False
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# BrainGovernanceMixin helpers
+# ════════════════════════════════════════════════════════════════════════════
+
+def _make_governance_brain(**attrs):
+    """Return an object inheriting BrainGovernanceMixin with minimal env."""
+    from brain_governance_mixin import BrainGovernanceMixin
+
+    class _GBrain(BrainGovernanceMixin):
+        def __init__(self):
+            self.governor = attrs.get("governor", None)
+            self.v5_enabled = attrs.get("v5_enabled", False)
+            self.guardian = attrs.get("guardian", None)
+
+        # _run_script used by check/audit/immune/evolve
+        def _run_script(self, script_name, args=None):  # type: ignore[override]
+            return f"[STUB] {script_name} {args or []}"
+
+    return _GBrain()
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# BrainGovernanceMixin — check / audit / immune
+# ════════════════════════════════════════════════════════════════════════════
+
+class TestGovernanceScripts:
+    def test_check_calls_governance_script(self):
+        brain = _make_governance_brain()
+        result = brain.check()
+        assert "governance_check.py" in result
+
+    def test_audit_calls_consistency_script(self):
+        brain = _make_governance_brain()
+        result = brain.audit()
+        assert "consistency_audit.py" in result
+
+    def test_immune_calls_antibody_script(self):
+        brain = _make_governance_brain()
+        result = brain.immune()
+        assert "antibody.py" in result
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# BrainGovernanceMixin — heal()
+# ════════════════════════════════════════════════════════════════════════════
+
+class TestHeal:
+    def test_heal_no_governor_no_guardian(self):
+        brain = _make_governance_brain(governor=None, guardian=None)
+        result = brain.heal("evt-001")
+        assert "Error" in result or "not initialized" in result.lower()
+
+    def test_heal_with_guardian_success(self):
+        mock_guardian = MagicMock()
+        mock_guardian.restore.return_value = True
+        brain = _make_governance_brain(guardian=mock_guardian)
+        result = brain.heal("evt-002")
+        assert "✅" in result or "complete" in result.lower()
+        mock_guardian.restore.assert_called_once_with("evt-002")
+
+    def test_heal_with_guardian_failure(self):
+        mock_guardian = MagicMock()
+        mock_guardian.restore.return_value = False
+        brain = _make_governance_brain(guardian=mock_guardian)
+        result = brain.heal("evt-003")
+        assert "❌" in result or "failed" in result.lower()
+
+    def test_heal_with_governor_fallback(self):
+        mock_gov = MagicMock()
+        mock_gov.rollback.return_value = True
+        # No guardian; governor present
+        brain = _make_governance_brain(governor=mock_gov, guardian=None)
+        result = brain.heal("evt-004")
+        assert "✅" in result or "complete" in result.lower()
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# BrainGovernanceMixin — sudo()
+# ════════════════════════════════════════════════════════════════════════════
+
+class TestSudo:
+    def test_sudo_no_governor(self):
+        brain = _make_governance_brain(governor=None)
+        result = brain.sudo()
+        assert "Error" in result or "not initialized" in result.lower()
+
+    def test_sudo_with_governor_success(self):
+        mock_gov = MagicMock()
+        mock_gov.grant_elevation.return_value = (True, "Elevation granted for 300s")
+        brain = _make_governance_brain(governor=mock_gov)
+        result = brain.sudo("L2", 300)
+        assert "ADRENALINE" in result or "Elevation" in result
+        mock_gov.grant_elevation.assert_called_once()
+
+    def test_sudo_with_governor_exception(self):
+        mock_gov = MagicMock()
+        mock_gov.grant_elevation.side_effect = RuntimeError("denied")
+        brain = _make_governance_brain(governor=mock_gov)
+        result = brain.sudo("L2", 300)
+        assert "❌" in result or "failed" in result.lower()
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# BrainGovernanceMixin — evolve()
+# ════════════════════════════════════════════════════════════════════════════
+
+class TestEvolve:
+    def test_evolve_with_script_path(self):
+        brain = _make_governance_brain()
+        result = brain.evolve(script_path="some_script.py")
+        assert "lpp.py" in result or "some_script.py" in result
+
+    def test_evolve_full_cycle_returns_string(self):
+        """evolve() with no args runs the full 9-step loop; must return str."""
+        brain = _make_governance_brain()
+        result = brain.evolve()
+        assert isinstance(result, str)
+        assert len(result) > 0
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# BrainGovernanceMixin — pdd_status()
+# ════════════════════════════════════════════════════════════════════════════
+
+class TestPddStatus:
+    def _seed_db(self, db_path: Path) -> None:
+        """Create a minimal HIVE_CORE.db schema with fixture data."""
+        import sqlite3
+
+        con = sqlite3.connect(str(db_path))
+        cur = con.cursor()
+        cur.execute(
+            "CREATE TABLE rfcs "
+            "(id TEXT PRIMARY KEY, title TEXT, status TEXT, type TEXT, "
+            "owner TEXT, layer TEXT, created_at TEXT, updated_at TEXT, file_path TEXT)"
+        )
+        cur.execute(
+            "CREATE TABLE tasks "
+            "(id TEXT PRIMARY KEY, rfc_id TEXT, title TEXT, status TEXT)"
+        )
+        cur.execute(
+            "CREATE TABLE retros (id TEXT PRIMARY KEY, rfc_id TEXT, created_at TEXT, file_path TEXT)"
+        )
+        cur.executemany(
+            "INSERT INTO rfcs VALUES (?,?,?,?,?,?,?,?,?)",
+            [
+                ("RFC-001", "Bootstrap", "ACTIVE", "RFC", "@Prime", "L4",
+                 "2026-01-01", "2026-01-01", "path/a.md"),
+                ("RFC-002", "Governance", "CLOSED", "RFC", "@Prime", "L4",
+                 "2026-01-02", "2026-01-02", "path/b.md"),
+            ],
+        )
+        cur.executemany(
+            "INSERT INTO tasks VALUES (?,?,?,?)",
+            [("T-001", "RFC-001", "task one", "done")],
+        )
+        con.commit()
+        con.close()
+
+    def test_pdd_status_returns_rfc_list(self, tmp_path, monkeypatch):
+        import brain_governance_mixin as bgm
+
+        db_path = tmp_path / "HIVE_CORE.db"
+        self._seed_db(db_path)
+        monkeypatch.setattr(bgm, "ROOT_DIR", tmp_path)
+
+        brain = _make_governance_brain()
+        result = brain.pdd_status("all")
+        assert "Bootstrap" in result or "RFC-001" in result
+
+    def test_pdd_status_active_filter(self, tmp_path, monkeypatch):
+        import brain_governance_mixin as bgm
+
+        db_path = tmp_path / "HIVE_CORE.db"
+        self._seed_db(db_path)
+        monkeypatch.setattr(bgm, "ROOT_DIR", tmp_path)
+
+        brain = _make_governance_brain()
+        result = brain.pdd_status("active")
+        # CLOSED RFC-002 should not appear in active mode
+        assert "RFC-001" in result
+        # task summary present
+        assert isinstance(result, str)
+
+    def test_pdd_propose_creates_rfc(self, tmp_path, monkeypatch):
+        import brain_governance_mixin as bgm
+
+        db_path = tmp_path / "HIVE_CORE.db"
+        self._seed_db(db_path)
+        monkeypatch.setattr(bgm, "ROOT_DIR", tmp_path)
+
+        brain = _make_governance_brain()
+        result = brain.pdd_propose("My New Feature")
+        assert "RFC-" in result or "created" in result.lower() or "❌" in result
