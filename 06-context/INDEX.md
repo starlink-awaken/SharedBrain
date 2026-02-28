@@ -29,5 +29,6 @@ SharedBrain 的运行上下文层。存储动态提案 (RFC)、项目进度以�
 ## Directory
 - [.layermap.yaml](./.layermap.yaml)
 - [INDEX.md](./INDEX.md)
+- [global-todo.md](./global-todo.md)
 
 - [AGENTS.md](./AGENTS.md)

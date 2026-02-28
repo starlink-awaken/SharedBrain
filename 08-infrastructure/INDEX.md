@@ -33,5 +33,11 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [heartbeat.json](./heartbeat.json)
 - [bulletin.md](./bulletin.md)
 - [gardener.py](./gardener.py)
+- [readme-ageaas.md](./readme-ageaas.md)
+- [user-guide.md](./user-guide.md)
+- [health_manager.py](./health_manager.py)
+- [health_manager_emergency.py](./health_manager_emergency.py)
+- [dendritic_cell.py](./dendritic_cell.py)
+- [event_log.py](./event_log.py)
 
 - [INDEX.md](./INDEX.md)

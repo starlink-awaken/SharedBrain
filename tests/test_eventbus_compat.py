@@ -15,8 +15,22 @@ from __future__ import annotations
 import importlib
 import sys
 import warnings
+from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
+
+# Ensure hive/ package dir (08-infra) takes priority over hive.py flat module
+_INFRA = Path(__file__).parent.parent / "08-infrastructure/02-systems"
+_infra_str = str(_INFRA)
+if _infra_str not in sys.path:
+    sys.path.insert(0, _infra_str)
+# Clear any flat hive.py already cached by earlier tests
+for _key in list(sys.modules.keys()):
+    if _key == "hive" or _key.startswith("hive."):
+        _mod = sys.modules[_key]
+        _file = getattr(_mod, "__file__", None) or ""
+        if _file.endswith("hive.py"):
+            del sys.modules[_key]
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -27,6 +41,18 @@ _COMPAT_MODULE = "hive.event_bus_compat"
 
 def _reimport_compat() -> Any:
     """Force a fresh import of event_bus_compat, clearing cached modules."""
+    # Ensure hive/ package (08-infra) wins over hive.py flat module
+    _infra = str(_INFRA)
+    if sys.path[0] != _infra:
+        if _infra in sys.path:
+            sys.path.remove(_infra)
+        sys.path.insert(0, _infra)
+    # Clear flat hive.py if cached, so next import gets the package
+    for key in list(sys.modules.keys()):
+        if key == "hive" or key.startswith("hive."):
+            _file = getattr(sys.modules[key], "__file__", None) or ""
+            if _file.endswith("hive.py"):
+                del sys.modules[key]
     # Remove any cached copy of the compat module so the module-level
     # warnings.warn() executes again.
     for key in list(sys.modules.keys()):

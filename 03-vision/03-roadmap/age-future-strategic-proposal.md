@@ -5,7 +5,7 @@ Title: AGE Evolution - From Autonomy to Ecosystem
 Version: 1.0.0
 Owner: '@Prime'
 Created: 2026-02-28
-Layer: L1 (Vision)
+Layer: L1
 Authority: 03-vision/INDEX.md
 Related: RFC-036, AGE_FINAL_SUMMARY.md
 ---

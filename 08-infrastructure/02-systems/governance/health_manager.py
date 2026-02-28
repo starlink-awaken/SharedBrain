@@ -1,4 +1,3 @@
-import gzip
 import json
 import os
 import shutil
@@ -6,6 +5,8 @@ import sqlite3
 import time
 from datetime import datetime
 from typing import Any
+
+from health_manager_emergency import EmergencyMixin
 
 # Optional: psutil for detailed system metrics
 try:
@@ -21,7 +22,7 @@ STATUS_WARNING = 1
 STATUS_ERROR = 2
 
 
-class SystemHealthManager:
+class SystemHealthManager(EmergencyMixin):
     def __init__(self, context_limit: float = 0.90):
         self.context_limit = context_limit
         self.db_path = "07-memory/02-state/event_log.db"
@@ -592,15 +593,19 @@ class SystemHealthManager:
             except OSError:
                 size_ratio = 0.5
 
-            # Check pending event ratio
+            # Check pending event ratio (exclude danger_signal to prevent feedback loop)
             try:
                 with sqlite3.connect(db_path) as conn:
-                    cursor = conn.execute("SELECT COUNT(*) FROM events")
+                    cursor = conn.execute(
+                        "SELECT COUNT(*) FROM events WHERE type != 'danger_signal'"
+                    )
                     total = int(cursor.fetchone()[0] or 0)
 
                     if total > 0:
                         cursor = conn.execute(
-                            "SELECT COUNT(*) FROM events WHERE status IN ('pending', 'frozen')"
+                            "SELECT COUNT(*) FROM events "
+                            "WHERE status IN ('pending', 'frozen') "
+                            "AND type != 'danger_signal'"
                         )
                         pending = int(cursor.fetchone()[0] or 0)
                         pending_ratio = pending / total
@@ -647,182 +652,49 @@ class SystemHealthManager:
             return {"status": "error", "load": 1.0, "fallback": False, "reason": str(e)}
 
     def _propagate_danger(self, signals: list[dict[str, Any]]):
-        """Propagate danger signals to the Event Log for Immune System consumption."""
+        """Propagate danger signals to the Event Log for Immune System consumption.
+
+        Rate-limited: max 1 signal per type per calendar day to prevent
+        positive feedback loops (danger_signal → backlog → more danger_signal).
+        """
         try:
+            import sqlite3 as _sql
+
             from event_log import EventLogManager
 
             logger = EventLogManager()
+            today = datetime.now().strftime("%Y%m%d")
+            db_path = getattr(self, "db_path", None)
+
             for signal in signals:
+                sig_type = signal.get("type", "unknown")
+                causality = f"health_check_{today}"
+
+                # Rate-limit: check if we already emitted this signal type today
+                if db_path:
+                    try:
+                        with _sql.connect(db_path, timeout=2) as conn:
+                            existing = conn.execute(
+                                "SELECT count(*) FROM events "
+                                "WHERE type = 'danger_signal' AND causality_id = ? "
+                                "AND payload LIKE ?",
+                                (causality, f'%"{sig_type}"%'),
+                            ).fetchone()[0]
+                            if existing > 0:
+                                continue  # Already emitted today, skip
+                    except _sql.Error:
+                        pass  # On error, allow emission
+
                 logger.append_event(
                     "danger_signal",
                     payload=signal,
                     intent_id="system_immunity",
-                    causality_id=f"health_check_{datetime.now().strftime('%Y%m%d')}",
+                    causality_id=causality,
                 )
         except Exception:
             # Fallback to local admin log if EventLog is circular or failing
             self._notify_admin(datetime.now().isoformat())
 
-    def should_inject_context(self, current_load: float, relevance_score: float) -> bool:
-        level = self.get_degradation_level(current_load)
-
-        if level == 0:
-            return relevance_score > 0.5
-        elif level == 1:
-            return relevance_score > 0.8
-        elif level == 2:
-            return relevance_score > 0.95
-        else:
-            return False
-
-    def handle_emergency(self) -> bool:
-        """Execute emergency compact protocol when memory exceeds context limit."""
-        try:
-            timestamp = datetime.now().isoformat()
-
-            if not self._freeze_event_queue():
-                return False
-
-            if not self._compress_context():
-                return False
-
-            if not self._archive_old_memory():
-                return False
-
-            if not self._persist_state(timestamp):
-                return False
-
-            self._notify_admin(timestamp)
-            return True
-        except Exception as e:
-            print(f"[HealthManager] Emergency protocol failed: {e}")
-            return False
-
-    def _freeze_event_queue(self) -> bool:
-        """Freeze pending events to prevent new ingestion."""
-        try:
-            with sqlite3.connect(self.db_path) as conn:
-                conn.execute(
-                    "UPDATE events SET status = 'frozen' WHERE status = 'pending' AND git_status = 'pending' AND vector_status = 'pending'"
-                )
-                conn.commit()
-            return True
-        except Exception as e:
-            print(f"[HealthManager] Failed to freeze queue: {e}")
-            return False
-
-    def _compress_context(self) -> bool:
-        """Compress context by removing low-relevance entries."""
-        try:
-            knowledge_base = "07-memory/05-knowledge/events"
-            if not os.path.exists(knowledge_base):
-                return True
-
-            files = sorted(os.listdir(knowledge_base), reverse=True)
-            files_to_remove = files[100:]
-
-            for fname in files_to_remove:
-                fpath = os.path.join(knowledge_base, fname)
-                if os.path.isfile(fpath):
-                    os.remove(fpath)
-
-            return True
-        except Exception as e:
-            print(f"[HealthManager] Failed to compress context: {e}")
-            return False
-
-    def _archive_old_memory(self) -> bool:
-        """Archive events older than 30 days."""
-        try:
-            with sqlite3.connect(self.db_path) as conn:
-                cursor = conn.execute(
-                    "SELECT id, timestamp, type, payload FROM events WHERE timestamp < (? - 2592000) AND status = 'synced'",
-                    (datetime.now().timestamp(),),
-                )
-                old_events = cursor.fetchall()
-
-                if not old_events:
-                    return True
-
-                archive_file = os.path.join(
-                    self.archive_dir, f"archive_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json.gz"
-                )
-
-                archive_data = []
-                for event_id, ts, event_type, payload_json in old_events:
-                    archive_data.append(
-                        {
-                            "id": event_id,
-                            "timestamp": ts,
-                            "type": event_type,
-                            "payload": json.loads(payload_json),
-                        }
-                    )
-
-                with gzip.open(archive_file, "wt", encoding="utf-8") as f:
-                    json.dump(archive_data, f)
-
-                archived_ids = [ev[0] for ev in old_events]
-                placeholders = ",".join("?" * len(archived_ids))
-                conn.execute(f"DELETE FROM events WHERE id IN ({placeholders})", archived_ids)
-                conn.commit()
-
-            return True
-        except Exception as e:
-            print(f"[HealthManager] Failed to archive old memory: {e}")
-            return False
-
-    def _persist_state(self, timestamp: str) -> bool:
-        """Persist system state checkpoint."""
-        try:
-            checkpoint = {
-                "timestamp": timestamp,
-                "action": "emergency_compact",
-                "status": "completed",
-            }
-
-            checkpoint_dir = "07-memory/02-state/checkpoints"
-            os.makedirs(checkpoint_dir, exist_ok=True)
-
-            checkpoint_file = os.path.join(
-                checkpoint_dir, f"checkpoint_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-            )
-
-            with open(checkpoint_file, "w", encoding="utf-8") as f:
-                json.dump(checkpoint, f, indent=2)
-
-            return True
-        except Exception as e:
-            print(f"[HealthManager] Failed to persist state: {e}")
-            return False
-
-    def _notify_admin(self, timestamp: str) -> None:
-        """Log notification for administrator review."""
-        try:
-            log_entry = {
-                "level": "CRITICAL",
-                "timestamp": timestamp,
-                "message": "Emergency compact protocol executed",
-                "actions_taken": [
-                    "Froze event queue",
-                    "Compressed context",
-                    "Archived old memory",
-                    "Persisted state checkpoint",
-                ],
-            }
-
-            admin_log = "07-memory/02-state/admin_log.json"
-            logs = []
-            if os.path.exists(admin_log):
-                with open(admin_log, encoding="utf-8") as f:
-                    logs = json.load(f)
-
-            logs.append(log_entry)
-
-            with open(admin_log, "w", encoding="utf-8") as f:
-                json.dump(logs, f, indent=2, ensure_ascii=False)
-        except Exception as e:
-            print(f"[HealthManager] Failed to notify admin: {e}")
 
 
 if __name__ == "__main__":

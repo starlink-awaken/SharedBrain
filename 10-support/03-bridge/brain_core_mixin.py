@@ -152,6 +152,7 @@ class BrainCoreMixin:
         except (ImportError, Exception) as e:
             print(f"[Bridge] V5 Components not fully available: {e}")
             self.v5_enabled = False
+            self.sandbox = None
 
     # ------------------------------------------------------------------
     # hygiene

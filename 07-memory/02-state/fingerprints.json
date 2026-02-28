@@ -773,6 +773,126 @@
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "check"
+    },
+    {
+      "timestamp": "2026-02-28 19:37:24.315251",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-28 19:37:33.694008",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-28 19:37:41.275819",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-28 19:37:41.289320",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "capability"
+    },
+    {
+      "timestamp": "2026-02-28 19:37:41.293850",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-28 19:37:41.304665",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-28 19:37:41.321179",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "health"
+    },
+    {
+      "timestamp": "2026-02-28 19:37:41.608818",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-28 19:37:41.633340",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "status"
+    },
+    {
+      "timestamp": "2026-02-28 19:38:01.649680",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "pdd-status"
+    },
+    {
+      "timestamp": "2026-02-28 19:45:51.330868",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-28 19:49:05.319581",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "pdd-status"
+    },
+    {
+      "timestamp": "2026-02-28 19:51:09.926916",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "health"
+    },
+    {
+      "timestamp": "2026-02-28 19:51:16.413792",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-28 19:51:28.842224",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "audit"
+    },
+    {
+      "timestamp": "2026-02-28 19:51:38.817151",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "audit"
+    },
+    {
+      "timestamp": "2026-02-28 19:51:50.833301",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-28 19:52:20.864770",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-28 19:54:17.037266",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "rfc"
+    },
+    {
+      "timestamp": "2026-02-28 20:24:29.736521",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "pdd-status"
     }
   ]
 }

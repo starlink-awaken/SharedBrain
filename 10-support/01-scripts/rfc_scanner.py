@@ -244,17 +244,30 @@ def _ensure_tables(conn: sqlite3.Connection) -> None:
             depends_on  TEXT,
             PRIMARY KEY (rfc_id, depends_on)
         );
+        CREATE TABLE IF NOT EXISTS rfcs (
+            id          TEXT PRIMARY KEY,
+            title       TEXT NOT NULL,
+            status      TEXT NOT NULL DEFAULT 'DRAFT',
+            type        TEXT NOT NULL DEFAULT 'RFC',
+            owner       TEXT NOT NULL DEFAULT '@Prime',
+            layer       TEXT DEFAULT 'L4',
+            created_at  TEXT NOT NULL,
+            updated_at  TEXT NOT NULL,
+            file_path   TEXT,
+            description TEXT
+        );
     """)
     conn.commit()
 
 
 def refresh_index(records: list[RFCRecord], db_path: Path = HIVE_DB) -> None:
-    """Rebuild rfc_records + rfc_dependencies tables in HIVE_CORE.db."""
+    """Rebuild rfc_records + rfc_dependencies + rfcs tables in HIVE_CORE.db."""
     now = time.time()
     with sqlite3.connect(db_path) as conn:
         _ensure_tables(conn)
         conn.execute("DELETE FROM rfc_records")
         conn.execute("DELETE FROM rfc_dependencies")
+        conn.execute("DELETE FROM rfcs")
         for r in records:
             conn.execute(
                 """INSERT INTO rfc_records VALUES
@@ -265,6 +278,18 @@ def refresh_index(records: list[RFCRecord], db_path: Path = HIVE_DB) -> None:
                     json.dumps(r.depends_on), json.dumps(r.blocks),
                     r.cost_ecu, r.created_at, r.updated_at,
                     r.promoted_at, r.completed_at, now,
+                ),
+            )
+            # Sync into PDD rfcs table
+            conn.execute(
+                """INSERT OR REPLACE INTO rfcs
+                   (id, title, status, type, owner, layer, created_at, updated_at, file_path)
+                   VALUES (?,?,?,?,?,?,?,?,?)""",
+                (
+                    r.id, r.title or r.id, r.status or 'DRAFT', 'RFC',
+                    r.owner or '@Prime', r.layer or 'L4',
+                    r.created_at or '', r.updated_at or '',
+                    r.file_path,
                 ),
             )
             for dep in r.depends_on:

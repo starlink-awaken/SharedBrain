@@ -14,6 +14,10 @@ sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/governance"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/memory"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/hive"))
 sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems/sovereign"))
+# Ensure event_bus/ package dir wins over hive/event_bus.py flat module
+sys.path.insert(0, str(ROOT_DIR / "08-infrastructure/02-systems"))
+# Clear cached flat event_bus if a prior test loaded it
+sys.modules.pop("event_bus", None)
 
 import importlib.util  # noqa: E402
 

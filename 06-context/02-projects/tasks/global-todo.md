@@ -3,7 +3,7 @@ Type: Documentation
 Status: ACTIVE
 Version: 5.3
 Created: 2026-02-20
-Updated: 2026-02-27
+Updated: 2026-02-28
 Layer: L3
 Owner: '@Prime'
 Authority: 05-actors/INDEX.md
@@ -129,6 +129,20 @@ Authority: 05-actors/INDEX.md
 - [x] **RFC-002+007**: GeneMaster birth→death→rebirth pipeline (role_residuals).
 - [x] **Cold Start**: SOUL.md 握手协议完成 + V5 激活
 - [x] **Identity Auto-Detection**: brain wrapper 读取 PAI settings.json
+
+## � P0 系统健康修复 (2026-02-28 评估)
+
+| ID | Task Description | Priority | Status |
+| :--- | :--- | :--- | :--- |
+| `HEALTH-001` | **Events 表清理**: 归档/删除 35.6万条事件，DB 从 220MB 瘦身 | P0 | 🔄 IN PROGRESS |
+| `HEALTH-002` | **统一 RFC 双表**: 合并 `rfc_records`/`rfcs` 为单一真实信源 | P0 | ⏳ PENDING |
+| `HEALTH-003` | **SGMS/Evolution 测试隔离**: Mock 脉冲引擎后台线程 | P1 | ⏳ PENDING |
+| `HEALTH-004` | **免疫系统白名单**: 减少 51 个 High 级误报 | P1 | ⏳ PENDING |
+| `HEALTH-005` | **56 个层级违规修复**: frontmatter Layer 与目录层级对齐 | P1 | ⏳ PENDING |
+| `HEALTH-006` | **RFC 状态收敛**: 批量关闭/归档停滞 DRAFT/WIP RFC | P1 | ⏳ PENDING |
+| `HEALTH-007` | **文件连通性提升**: 补充 INDEX 引用，消除 916 个孤岛 | P2 | ⏳ PENDING |
+| `HEALTH-008` | **danger_signal 去重限流**: 消除事件自循环 | P2 | ⏳ PENDING |
+| `HEALTH-009` | **DLQ 恢复逻辑修正**: 消除虚假 "Recovering N events" 提示 | P2 | ⏳ PENDING |
 
 ## 🛠️ Immediate Operational Chores
 

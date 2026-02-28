@@ -104,6 +104,8 @@ class BrainAnalysisMixin:
         if sandbox_requested or force_sandbox:
             clean_query = query.replace("--sandbox", "").replace("-s", "").strip()
             print(f"🧱 [Sovereign] Dispatching to PHYSICAL SANDBOX (Role: {role})")
+            if self.sandbox is None:
+                return f"[Bridge] Sandbox unavailable (V5 not initialized). Query: {clean_query}"
             return self.sandbox.run_in_sandbox(
                 role,
                 ["python3", "/app/10-support/03-bridge/sharedbrain-interface.py", "ask", clean_query],

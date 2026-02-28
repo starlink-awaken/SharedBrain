@@ -34,5 +34,9 @@ Support Layer - Scripts, Tools and Templates
 - [AGENTS.md](./AGENTS.md)
 - [INDEX.md](./INDEX.md)
 - [rfc_scanner.py](./rfc_scanner.py)
+- [antibody.py](./antibody.py)
+- [brain_analysis_mixin.py](./brain_analysis_mixin.py)
+- [brain_core_mixin.py](./brain_core_mixin.py)
+- [sharedbrain-interface.py](./sharedbrain-interface.py)
 
 - [governance_compliance.py](./governance_compliance.py)
