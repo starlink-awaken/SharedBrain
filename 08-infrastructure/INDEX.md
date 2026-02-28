@@ -43,5 +43,10 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [memrl_engine.py](./memrl_engine.py)
 - [linear_rag_core.py](./linear_rag_core.py)
 - [rfc_retro_hook.py](./rfc_retro_hook.py)
+- [dream_engine.py](./dream_engine.py)
+- [embedding_worker.py](./embedding_worker.py)
+- [memory_gateway.py](./memory_gateway.py)
+- [memrl_autohook.py](./memrl_autohook.py)
+- [tiering_scheduler.py](./tiering_scheduler.py)
 
 - [INDEX.md](./INDEX.md)
