@@ -61,6 +61,8 @@ sim_economy.db
 test_amp.db
 test_hive.db
 test_brain.db
+test_audit.db
+test_hive_memory.db
 .obsidian/workspace.json
 .obsidian/app.json
 .obsidian/graph.json
@@ -98,3 +100,6 @@ HIVE_CORE.db
 .env
 .env.local
 .env.*.local
+
+# Runtime pulse pattern files
+07-memory/05-knowledge/patterns/pulse_*.json
