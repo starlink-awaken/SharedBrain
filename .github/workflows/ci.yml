@@ -60,13 +60,13 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-          pip install ruff black mypy
+          pip install ruff mypy
 
       - name: Run ruff (linting)
         run: ruff check . --exclude="07-memory/09-audit,node_modules"
 
-      - name: Run black (formatting check)
-        run: black --check .
+      - name: Run ruff format check
+        run: ruff format --check .
 
       - name: Type check (mypy)
         run: |

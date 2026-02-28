@@ -120,3 +120,6 @@ RFC-020 已全面实施。PDD Engine 作为 SharedBrain 的提案治理基础设
 
 **关闭日期**: 2026-02-27  
 **负责人**: @Prime
+
+---
+*Meta-Mechanism: 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216**

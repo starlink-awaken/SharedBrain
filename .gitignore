@@ -110,3 +110,12 @@ HIVE_CORE.db
 # Runtime pulse pattern files
 07-memory/05-knowledge/patterns/pulse_*.json
 node_modules
+
+# Runtime SQLite databases (live state — do not commit)
+07-memory/02-state/*.db
+07-memory/04-sqlite/*.db
+07-memory/11-backups/sqlite-snapshots-*/
+07-memory/11-backups/vaults/
+08-infrastructure/02-systems/governance/*.db
+08-infrastructure/02-systems/matrix/db/*.db
+09-output/02-archive/legacy-dbs-*/

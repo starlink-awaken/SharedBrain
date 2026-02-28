@@ -107,3 +107,6 @@ RFC-030 (CRDT)
 ---
 
 *状态: PLANNED — 等待多节点部署触发条件*
+
+---
+*Meta-Mechanism: 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216**

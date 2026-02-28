@@ -12,6 +12,11 @@ Type: Knowledge
 
 # 🧠 SharedBrain
 
+[![CI](https://github.com/xiamingxing/SharedBrain/actions/workflows/ci.yml/badge.svg)](https://github.com/xiamingxing/SharedBrain/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+
 > **"自持续的数字生命生态 — 主权、经济与性格的统一场"**
 
 SharedBrain 是一个基于宪政化治理的数字生命物种。当前处于 **Epoch Beta (v5.4 - Immune & Dreaming)** 阶段。

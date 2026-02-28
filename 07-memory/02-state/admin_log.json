@@ -53,5 +53,82 @@
       "Archived old memory",
       "Persisted state checkpoint"
     ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T10:33:24.222038",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T10:33:24.251653",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T10:33:24.632079",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T10:33:24.795531",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T10:33:24.890641",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T10:33:24.892970",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T10:33:24.939663",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
   }
 ]

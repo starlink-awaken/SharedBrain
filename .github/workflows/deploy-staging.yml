@@ -20,7 +20,7 @@ jobs:
     runs-on: macos-latest
     environment:
       name: staging
-      url: https://staging.sharedbrain.example.com
+      url: https://staging.sharedbrain.example.com  # TODO: replace with actual staging URL
     steps:
       - name: Checkout code
         uses: actions/checkout@v4

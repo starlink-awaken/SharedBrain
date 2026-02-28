@@ -139,3 +139,6 @@ HivePulseEngine
 | 版本 | 日期 | 变更内容 |
 |------|------|----------|
 | 1.0 | 2026-02-27 | Phase 1 初始实现，DreamingSubscriber + dream_reports/ |
+
+---
+*Meta-Mechanism: 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216**

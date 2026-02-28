@@ -97,3 +97,6 @@ EconomySubscriber.on_task_complete()
 ---
 
 *状态: PLANNED — 等待多智能体场景触发*
+
+---
+*Meta-Mechanism: 06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216**

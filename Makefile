@@ -77,7 +77,7 @@ typecheck:
 # ── Governance ────────────────────────────────────────────────────────────────
 check:
 	python 10-support/01-scripts/governance_check.py
-	python 10-support/01-scripts/link_check.py
+	python 10-support/01-scripts/link-check.py
 
 audit:
 	python 10-support/01-scripts/consistency_audit.py
