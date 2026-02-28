@@ -46,6 +46,10 @@ htmlcov/
 .agent/
 .gemini/
 .spec-workflow/
+.kiro/
+.conductor/
+.omc/
+.synapse/
 
 # SharedBrain Specific
 .brain/

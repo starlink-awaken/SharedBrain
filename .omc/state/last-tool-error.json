@@ -1,7 +1,0 @@
-{
-  "tool_name": "Read",
-  "tool_input_preview": "{\"file_path\":\"/Users/xiamingxing/Workspace/-actors/04SharedBrain/05-tasks/global-todo.md\"}",
-  "error": "File does not exist. Note: your current working directory is /Users/xiamingxing/Workspace/SharedBrain.",
-  "timestamp": "2026-02-27T07:33:11.081Z",
-  "retry_count": 1
-}
