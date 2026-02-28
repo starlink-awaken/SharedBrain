@@ -5,13 +5,15 @@ import sys
 import time
 from pathlib import Path
 
-# 🎯 Path Alignment
-ROOT_DIR = Path('.').resolve()
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/core'))
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/hive'))
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/memory'))
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/governance'))
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/cortex'))
+# 🎯 Path Alignment — _INFRA inserted LAST so event_bus/ package takes priority over hive/event_bus.py
+ROOT_DIR = Path(__file__).resolve().parent.parent
+_INFRA = ROOT_DIR / '08-infrastructure/02-systems'
+sys.path.insert(0, str(_INFRA / 'cortex'))
+sys.path.insert(0, str(_INFRA / 'governance'))
+sys.path.insert(0, str(_INFRA / 'memory'))
+sys.path.insert(0, str(_INFRA / 'hive'))
+sys.path.insert(0, str(_INFRA / 'core'))
+sys.path.insert(0, str(_INFRA))  # Must be first: provides event_bus/ package (directory)
 
 from event_bus.bus.bridge import EventBusBridge as EventBus  # noqa: E402
 from hive_memory import HiveMemory  # noqa: E402

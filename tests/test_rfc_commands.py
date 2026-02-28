@@ -214,10 +214,10 @@ def test_write_memrl_experience_creates_entry(tmp_path):
     import tasks as tasks_mod
     orig_root = tasks_mod._ROOT
     tasks_mod._ROOT = tmp_path
-    (tmp_path / "07-memory/06-memrl").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "07-memory/07-memrl").mkdir(parents=True, exist_ok=True)
     try:
         _write_memrl_experience("RFC-042", "My Feature RFC", 12.5)
-        exp_file = tmp_path / "07-memory/06-memrl/experiences.json"
+        exp_file = tmp_path / "07-memory/07-memrl/experiences.json"
         assert exp_file.exists(), "experiences.json should have been created"
         entries = json.loads(exp_file.read_text())
         assert isinstance(entries, list)
@@ -239,7 +239,7 @@ def test_write_memrl_experience_appends_to_existing(tmp_path):
     from tasks import _write_memrl_experience
     orig_root = tasks_mod._ROOT
     tasks_mod._ROOT = tmp_path
-    memrl_dir = tmp_path / "07-memory/06-memrl"
+    memrl_dir = tmp_path / "07-memory/07-memrl"
     memrl_dir.mkdir(parents=True, exist_ok=True)
     exp_file = memrl_dir / "experiences.json"
     existing = [{"id": "exp-old-001", "intent_id": "RFC-001", "action": "old"}]
@@ -261,7 +261,7 @@ def test_write_memrl_experience_survives_corrupt_json(tmp_path):
     from tasks import _write_memrl_experience
     orig_root = tasks_mod._ROOT
     tasks_mod._ROOT = tmp_path
-    memrl_dir = tmp_path / "07-memory/06-memrl"
+    memrl_dir = tmp_path / "07-memory/07-memrl"
     memrl_dir.mkdir(parents=True, exist_ok=True)
     exp_file = memrl_dir / "experiences.json"
     exp_file.write_text("NOT VALID JSON {{{{", encoding="utf-8")
@@ -398,7 +398,7 @@ def test_write_council_report_creates_file(tmp_path):
     import tasks as tasks_mod
     from tasks import _write_council_report
 
-    learnings_dir = tmp_path / "07-memory/06-learnings"
+    learnings_dir = tmp_path / "07-memory/07-memrl"
     orig_root = tasks_mod._ROOT
     tasks_mod._ROOT = tmp_path
     try:
@@ -427,7 +427,7 @@ def test_write_council_report_idempotent(tmp_path):
     finally:
         tasks_mod._ROOT = orig_root
 
-    learnings_dir = tmp_path / "07-memory/06-learnings"
+    learnings_dir = tmp_path / "07-memory/07-memrl"
     reports = list(learnings_dir.glob("council-report-rfc-gap3-*.md"))
     assert len(reports) == 1
     # First debate id should be retained

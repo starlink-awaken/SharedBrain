@@ -33,7 +33,7 @@ class TestP2ReviewTasksClosureBug:
     """
 
     WORKSPACE_ROOT = Path(__file__).parent.parent
-    GLOBAL_TODO_PATH = WORKSPACE_ROOT / "06-context/20-projects/todos/global-todo.md"
+    GLOBAL_TODO_PATH = WORKSPACE_ROOT / "06-context/02-projects/todos/global-todo.md"
 
     PLAN_FILES = {
         "sprint-0": WORKSPACE_ROOT / ".sisyphus/plans/sprint-0-calibration-execution.md",
@@ -261,7 +261,7 @@ class TestP2ReviewTasksPreservation:
     """
 
     WORKSPACE_ROOT = Path(__file__).parent.parent
-    GLOBAL_TODO_PATH = WORKSPACE_ROOT / "06-context/20-projects/todos/global-todo.md"
+    GLOBAL_TODO_PATH = WORKSPACE_ROOT / "06-context/02-projects/todos/global-todo.md"
 
     PLAN_FILES = {
         "sprint-0": WORKSPACE_ROOT / ".sisyphus/plans/sprint-0-calibration-execution.md",

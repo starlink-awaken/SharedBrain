@@ -4,15 +4,22 @@ import sys
 import time
 from pathlib import Path
 
-# 🎯 Path Alignment
-ROOT_DIR = Path('.').resolve()
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/core'))
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/hive'))
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/memory'))
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/governance'))
-sys.path.insert(0, str(ROOT_DIR / '08-infrastructure/02-systems/cortex'))
+# 🎯 Path Alignment — use lib.bootstrap (RFC-014) for canonical paths
+ROOT_DIR = Path(__file__).resolve().parent.parent
+_INFRA = ROOT_DIR / '08-infrastructure/02-systems'
+sys.path.insert(0, str(_INFRA / 'cortex'))
+sys.path.insert(0, str(_INFRA / 'governance'))
+sys.path.insert(0, str(_INFRA / 'memory'))
+sys.path.insert(0, str(_INFRA / 'core'))
+sys.path.insert(0, str(_INFRA / 'hive'))  # hive subdir for EventBus
 
-from event_bus import EventBus  # noqa: E402
+# Import EventBus directly from the hive flat module (avoids hive.py/hive-dir collision)
+import importlib.util as _ilu  # noqa: E402
+
+_spec = _ilu.spec_from_file_location("hive_event_bus", str(_INFRA / "hive/event_bus.py"))
+_mod = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+EventBus = _mod.EventBus
 from hive_memory import HiveMemory  # noqa: E402
 from pulse_engine import HivePulseEngine  # noqa: E402
 

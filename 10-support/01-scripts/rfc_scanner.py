@@ -22,18 +22,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HIVE_DB = ROOT / "HIVE_CORE.db"
 
-# All RFC directory locations (priority order: governance → context)
+# All RFC directory locations (updated to new 03-areas layout post-refactor 16f8233a)
 RFC_DIRS: list[tuple[Path, str]] = [
-    (ROOT / "04-governance/01-rfc/drafts", "governance-drafts"),
-    (ROOT / "06-context/30-areas/rfc/active", "context-active"),
-    (ROOT / "06-context/30-areas/rfc/drafts", "context-drafts"),
-    (ROOT / "06-context/20-projects/rfc_active", "project-active"),
-    (ROOT / "06-context/30-areas/rfc/sealed", "sealed"),
-    (ROOT / "06-context/30-areas/rfc/archive", "archive"),
+    (ROOT / "06-context/03-areas/rfc/active", "context-active"),
+    (ROOT / "06-context/03-areas/rfc/drafts", "context-drafts"),
+    (ROOT / "06-context/03-areas/rfc/sealed", "sealed"),
+    (ROOT / "06-context/03-areas/rfc/archive", "archive"),
 ]
 
 # RFC Pack directories (recurse into packs/ subdirs)
-RFC_PACKS_DIR = ROOT / "06-context/30-areas/rfc/packs"
+RFC_PACKS_DIR = ROOT / "06-context/03-areas/rfc/packs"
 
 # RFC ID pattern — RFC-NNN or RFC-OPT-NNN
 RFC_ID_RE = re.compile(r"RFC-[A-Z0-9-]+")

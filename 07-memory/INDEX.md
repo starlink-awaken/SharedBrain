@@ -39,6 +39,7 @@ SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、�
 ## Directory
 - [AGENTS.md](./AGENTS.md)
 - [INDEX.md](./INDEX.md)
+- [manifest.json](./manifest.json)
 
 ## Merge History (2026-02-28)
 | Removed | Merged Into | Reason |

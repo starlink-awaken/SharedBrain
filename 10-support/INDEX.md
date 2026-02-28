@@ -33,5 +33,6 @@ Support Layer - Scripts, Tools and Templates
 - [task-scanner.py](./task-scanner.py)
 - [AGENTS.md](./AGENTS.md)
 - [INDEX.md](./INDEX.md)
+- [rfc_scanner.py](./rfc_scanner.py)
 
 - [governance_compliance.py](./governance_compliance.py)

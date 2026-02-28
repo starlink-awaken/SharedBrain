@@ -35,9 +35,15 @@ try:
     from offline_engine import ConnectivityMonitor, OfflineProfile
     from qmd_store import QMDStore
 except ImportError as e:
-    print(f"CRITICAL: Guardian dependencies missing: {e}")
-    # We continue as partial if possible, or exit
-    sys.exit(1)
+    print(f"WARNING: Guardian optional dependencies missing: {e}")
+    # Degrade gracefully — core Guardian still usable without optional modules
+    MatrixGraphDB = None  # type: ignore[assignment]
+    MEMRLEngine = None  # type: ignore[assignment]
+    ConnectivityMonitor = None  # type: ignore[assignment]
+    OfflineProfile = None  # type: ignore[assignment]
+    QMDStore = None  # type: ignore[assignment]
+    EventType = None  # type: ignore[assignment]
+    get_ils = None  # type: ignore[assignment]
 
 class FileSystemGuardian:
     """
@@ -54,10 +60,10 @@ class FileSystemGuardian:
 
     def __init__(self, dry_run: bool = True):
         self.dry_run = dry_run
-        self.ils = get_ils()
-        self.qmd = QMDStore(root_dir=str(ROOT_DIR / "07-memory/11-qmd"))
-        self.memrl = MEMRLEngine(storage_path=str(ROOT_DIR / "07-memory/07-memrl"))
-        self.monitor = ConnectivityMonitor()
+        self.ils = get_ils() if get_ils is not None else None
+        self.qmd = QMDStore(root_dir=str(ROOT_DIR / "07-memory/11-qmd")) if QMDStore is not None else None
+        self.memrl = MEMRLEngine(storage_path=str(ROOT_DIR / "07-memory/07-memrl")) if MEMRLEngine is not None else None
+        self.monitor = ConnectivityMonitor() if ConnectivityMonitor is not None else None
 
         self.quarantine_dir = ROOT_DIR / ".runtime/quarantine"
         self.quarantine_dir.mkdir(parents=True, exist_ok=True)
@@ -117,7 +123,7 @@ class FileSystemGuardian:
                             "path": str(dir_path.relative_to(ROOT_DIR)),
                             "type": "directory_anomaly",
                             "reason": f"Disallowed directory in cognitive pillar: {d}",
-                            "layer": self.ils.get_layer_numeric(str(dir_path))
+                            "layer": self.ils.get_layer_numeric(str(dir_path)) if self.ils is not None else 0
                         })
 
                 # 2. Check file anomalies
@@ -140,7 +146,7 @@ class FileSystemGuardian:
                 "path": rel_path,
                 "type": "illegal_extension",
                 "reason": f"Extension {file_path.suffix} not allowed",
-                "layer": self.ils.get_layer_numeric(rel_path)
+                "layer": self.ils.get_layer_numeric(rel_path) if self.ils is not None else 0
             })
             return
 
@@ -151,9 +157,9 @@ class FileSystemGuardian:
                 # Potential Tamper. Check ILS events for this file.
                 # Use event_logger if available, otherwise direct query via ils
                 events = []
-                if hasattr(self.ils, 'event_logger'):
+                if self.ils is not None and hasattr(self.ils, 'event_logger'):
                     events = self.ils.event_logger.retrieve_events(limit=1)
-                elif hasattr(self.ils, 'retrieve_events'):
+                elif self.ils is not None and hasattr(self.ils, 'retrieve_events'):
                     events = self.ils.retrieve_events(limit=1)
 
                 # Check if recent event matches target
@@ -163,7 +169,7 @@ class FileSystemGuardian:
                         "path": rel_path,
                         "type": "integrity_breach",
                         "reason": "File content changed without ILS event authorization (Physical Tamper)",
-                        "layer": self.ils.get_layer_numeric(rel_path)
+                        "layer": self.ils.get_layer_numeric(rel_path) if self.ils is not None else 0
                     })
 
         # Always update hash to current state if no anomaly found
@@ -176,14 +182,14 @@ class FileSystemGuardian:
                     "path": rel_path,
                     "type": "temporary_file",
                     "reason": "Unregistered temporary file or draft",
-                    "layer": self.ils.get_layer_numeric(rel_path)
+                    "layer": self.ils.get_layer_numeric(rel_path) if self.ils is not None else 0
                 })
 
     def _has_semantic_intent(self, rel_path: str) -> bool:
         """Query qmd_store for file intent."""
-        # Simple implementation: check if filename exists in tags or metadata
+        if self.qmd is None:
+            return True  # Degrade gracefully: assume intent when store unavailable
         filename = os.path.basename(rel_path)
-        # 90.1% Token reduction: only search index
         results = self.qmd.search_by_tags([filename, rel_path])
         for res in results:
             if res.get("utility_score", 0) > 0.7:
@@ -216,6 +222,8 @@ class FileSystemGuardian:
                 pass  # fall through to tier 2
 
         # Tier 2: name-based fallback (original behaviour)
+        if self.memrl is None:
+            return False
         context = {"query": rel_path}
         active_genes = self.memrl.get_genes_for_context(context)
         for gene in active_genes:
@@ -257,6 +265,11 @@ class FileSystemGuardian:
         if not self.anomalies:
             return
 
+        if self.monitor is None:
+            # No connectivity monitor — run in safe AUDIT mode
+            self._generate_audit_report(mode="AUDIT")
+            return
+
         # Sovereign Check
         status = self.monitor.check_connectivity()
         profile = OfflineProfile(self.monitor.get_recommended_profile())
@@ -287,7 +300,7 @@ class FileSystemGuardian:
             return
 
         # 1. ILS Snapshot for reversibility
-        snapshot = self.ils.capture_snapshot(str(target_path))
+        snapshot = self.ils.capture_snapshot(str(target_path)) if self.ils is not None else {}
 
         # 2. Move to Quarantine
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -313,7 +326,7 @@ class FileSystemGuardian:
                     "snapshot": snapshot,
                     "quarantine_path": str(dest_path)
                 }
-            )
+            ) if self.ils is not None else f"no-ils-{timestamp}"
 
             self.registry["quarantined_files"][event_id] = {
                 "original_path": anomaly["path"],
@@ -335,7 +348,7 @@ class FileSystemGuardian:
         lines = [
             f"# Guardian Audit Report ({mode})",
             f"**Timestamp**: {datetime.now().isoformat()}",
-            f"**Sovereign Mode**: {self.monitor.status}",
+            f"**Sovereign Mode**: {getattr(self.monitor, 'status', 'N/A')}",
             f"**Anomalies Found**: {len(self.anomalies)}\n",
             "| Path | Type | Layer | Reason |",
             "| :--- | :--- | :--- | :--- |"
@@ -373,13 +386,14 @@ class FileSystemGuardian:
             del self.registry["quarantined_files"][event_id]
             self._save_registry()
 
-            self.ils.log_event(
-                EventType.GOVERNANCE,
-                actor="@Guardian",
-                action="restore",
-                target=str(o_path),
-                result="success"
-            )
+            if self.ils is not None:
+                self.ils.log_event(
+                    EventType.GOVERNANCE,
+                    actor="@Guardian",
+                    action="restore",
+                    target=str(o_path),
+                    result="success"
+                )
             print(f"✅ Restored: {entry['original_path']}")
             return True
         except Exception as e:
