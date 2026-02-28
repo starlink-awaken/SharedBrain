@@ -119,3 +119,11 @@ node_modules
 08-infrastructure/02-systems/governance/*.db
 08-infrastructure/02-systems/matrix/db/*.db
 09-output/02-archive/legacy-dbs-*/
+
+# AI session planning artifacts (auto-generated, not for commit)
+EXECUTION_SUMMARY.md
+findings.md
+governance_plan.md
+soul_assessment.md
+soul_enhancement_plan.md
+task_plan.md

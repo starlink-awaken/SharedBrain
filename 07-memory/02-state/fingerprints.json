@@ -407,6 +407,102 @@
       "agent_id": "@Worker-Carrier",
       "action": "EXEC",
       "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-28 10:42:54.871127",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "gcpp"
+    },
+    {
+      "timestamp": "2026-02-28 10:43:08.051772",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-28 10:43:08.157687",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-28 10:43:08.230159",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-28 10:43:08.393209",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "capability"
+    },
+    {
+      "timestamp": "2026-02-28 10:43:08.573481",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "health"
+    },
+    {
+      "timestamp": "2026-02-28 10:43:10.582976",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "status"
+    },
+    {
+      "timestamp": "2026-02-28 10:43:15.609145",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-28 10:45:21.326292",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "status"
+    },
+    {
+      "timestamp": "2026-02-28 10:45:21.391763",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "whoami"
+    },
+    {
+      "timestamp": "2026-02-28 10:45:24.341409",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "v5_status"
+    },
+    {
+      "timestamp": "2026-02-28 10:45:24.365352",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
+    },
+    {
+      "timestamp": "2026-02-28 10:45:24.400808",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "capability"
+    },
+    {
+      "timestamp": "2026-02-28 10:45:24.474947",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "immune"
+    },
+    {
+      "timestamp": "2026-02-28 10:45:24.500187",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "health"
+    },
+    {
+      "timestamp": "2026-02-28 10:45:25.792284",
+      "agent_id": "@Worker-Carrier",
+      "action": "EXEC",
+      "target": "check"
     }
   ]
 }

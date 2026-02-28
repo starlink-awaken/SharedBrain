@@ -48,6 +48,8 @@ install:
 install-dev:
 	pip install -r requirements.txt
 	pip install -r requirements-dev.txt
+	git config core.hooksPath .githooks
+	@echo "✓ pre-commit hook activated"
 
 # ── Quality ───────────────────────────────────────────────────────────────────
 test:

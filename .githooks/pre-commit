@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# SharedBrain Pre-Commit Gate
+# Gates (in order): ruff lint → file size check → governance check → version sync
+# ALL gates must pass before commit proceeds.
+
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'; NC='\033[0m'
+
+# Staged Python files only
+STAGED_PY=$(git diff --cached --name-only --diff-filter=ACM | grep '\.py$' || true)
+
+echo "🔍 SharedBrain pre-commit gates..."
+
+# ─── Gate 1: Ruff lint ──────────────────────────────────────────────────────
+if [ -n "$STAGED_PY" ]; then
+  echo "  [1/4] ruff lint..."
+  if ! echo "$STAGED_PY" | xargs python -m ruff check --quiet 2>/dev/null; then
+    echo -e "${RED}  ✖ Gate 1 FAIL: ruff lint errors. Run: ruff check --fix${NC}"
+    exit 1
+  fi
+  echo -e "${GREEN}  ✓ Gate 1: ruff lint clean${NC}"
+else
+  echo "  [1/4] ruff lint (no .py staged) ✓"
+fi
+
+# ─── Gate 2: File size check (warn >400, block >800 lines) ──────────────────
+echo "  [2/4] file size check..."
+OVERSIZED=""
+if [ -n "$STAGED_PY" ]; then
+  while IFS= read -r f; do
+    if [ -f "$f" ]; then
+      lines=$(wc -l < "$f")
+      if [ "$lines" -gt 800 ]; then
+        OVERSIZED="$OVERSIZED\n    $f ($lines lines > 800 — BLOCKED)"
+      elif [ "$lines" -gt 400 ]; then
+        echo -e "${YELLOW}    ⚠ $f ($lines lines > 400 — consider splitting)${NC}"
+      fi
+    fi
+  done <<< "$STAGED_PY"
+fi
+if [ -n "$OVERSIZED" ]; then
+  echo -e "${RED}  ✖ Gate 2 FAIL: files exceed 800-line limit:${NC}$OVERSIZED"
+  exit 1
+fi
+echo -e "${GREEN}  ✓ Gate 2: file sizes OK${NC}"
+
+# ─── Gate 3: Governance check (errors only, fast) ───────────────────────────
+echo "  [3/4] governance check..."
+GOV_OUT=$(python 10-support/01-scripts/governance_check.py 2>&1 || true)
+GOV_ERRORS=$(echo "$GOV_OUT" | grep -E "Errors:\s+[1-9]" || true)
+if [ -n "$GOV_ERRORS" ]; then
+  echo -e "${RED}  ✖ Gate 3 FAIL: governance errors detected${NC}"
+  echo "$GOV_OUT" | grep -A 1 "ERRORS" | head -20
+  echo -e "${YELLOW}  → Run: ./brain check  or  python 10-support/01-scripts/governance_check.py --fix${NC}"
+  exit 1
+fi
+echo -e "${GREEN}  ✓ Gate 3: governance clean (0 errors)${NC}"
+
+# ─── Gate 4: Version sync (version.json ↔ pyproject.toml) ──────────────────
+echo "  [4/4] version sync..."
+VER_JSON=$(python -c "import json; print(json.load(open('version.json'))['version'])" 2>/dev/null || echo "N/A")
+VER_PYPROJECT=$(python -c "
+import re, sys
+m = re.search(r'version = \"(.+?)\"', open('pyproject.toml').read())
+print(m.group(1) if m else 'N/A')
+" 2>/dev/null || echo "N/A")
+if [ "$VER_JSON" != "$VER_PYPROJECT" ]; then
+  echo -e "${RED}  ✖ Gate 4 FAIL: version mismatch${NC}"
+  echo "    version.json: $VER_JSON"
+  echo "    pyproject.toml: $VER_PYPROJECT"
+  exit 1
+fi
+echo -e "${GREEN}  ✓ Gate 4: version sync ($VER_JSON)${NC}"
+
+echo -e "${GREEN}✅ All gates passed — proceeding with commit${NC}"

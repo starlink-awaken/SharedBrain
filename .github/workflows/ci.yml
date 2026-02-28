@@ -68,6 +68,24 @@ jobs:
       - name: Run ruff format check
         run: ruff format --check .
 
+      - name: Version sync check
+        run: |
+          VER_JSON=$(python -c "import json; print(json.load(open('version.json'))['version'])")
+          VER_PY=$(python -c "import re; m=re.search(r'version = \"(.+?)\"', open('pyproject.toml').read()); print(m.group(1))")
+          if [ "$VER_JSON" != "$VER_PY" ]; then
+            echo "::error::Version mismatch: version.json=$VER_JSON, pyproject.toml=$VER_PY"
+            exit 1
+          fi
+          echo "Version sync OK: $VER_JSON"
+
+      - name: Governance check
+        run: |
+          python 10-support/01-scripts/governance_check.py 2>&1 | tee /tmp/gov_check.txt
+          if grep -q "Errors:.*[1-9]" /tmp/gov_check.txt; then
+            echo "::error::Governance errors found — run ./brain check for details"
+            exit 1
+          fi
+
       - name: Type check (mypy)
         run: |
           pip install mypy --quiet
