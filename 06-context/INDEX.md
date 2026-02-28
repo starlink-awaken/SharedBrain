@@ -242,5 +242,7 @@ SharedBrain 的运行上下文层。存储动态提案 (RFC)、项目进度以�
 - [RFC-006-logarithmic-reputation.md](./RFC-006-logarithmic-reputation.md)
 - [RFC-014-Phase2-Closure-Infrastructure-Hardening.md](./RFC-014-Phase2-Closure-Infrastructure-Hardening.md)
 - [RFC-015-Governance-Integrity-Memory-Atomicity.md](./RFC-015-Governance-Integrity-Memory-Atomicity.md)
+- [rfc--gene-factory-gep-protocol--20260228.md](./rfc--gene-factory-gep-protocol--20260228.md)
+- [rfc--knowledge-graph-auto-population--20260228.md](./rfc--knowledge-graph-auto-population--20260228.md)
 
 - [AGENTS.md](./AGENTS.md)
