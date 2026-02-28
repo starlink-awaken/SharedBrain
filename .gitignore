@@ -4,8 +4,8 @@ Thumbs.db
 .AppleDouble
 .LSOverride
 
-# Build & Packages
-node_modules/
+# Build artifacts (Python packaging)
+*.egg-info/
 dist/
 build/
 out/
@@ -105,3 +105,4 @@ HIVE_CORE.db
 
 # Runtime pulse pattern files
 07-memory/05-knowledge/patterns/pulse_*.json
+node_modules
