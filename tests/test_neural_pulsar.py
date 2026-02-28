@@ -5,7 +5,6 @@ Tests for NeuralPulsar — 5D Cognitive Loop (RFC-016).
 from __future__ import annotations
 
 import json
-import sys
 import time
 from pathlib import Path
 

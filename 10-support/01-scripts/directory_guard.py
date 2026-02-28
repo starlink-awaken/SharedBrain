@@ -66,6 +66,7 @@ UNDERSCORE_ALLOWLIST = {"__pycache__", "_brain", "node_modules"}
 # Paths exempt from underscore check (archives, legacy packs, test fixtures)
 UNDERSCORE_EXEMPT_PARENTS = {
     "02-archive",    # archived dirs retain original names
+    "05-archive",    # archived dirs retain original names
     "packs",         # RFC_Pack_* naming is an established RFC convention
     "memories",      # legacy governance test fixture
 }
@@ -102,7 +103,7 @@ def check_underscore_dirs() -> None:
 # ─── Rule 3: 09-output root — no loose dirs beyond canonical numbered ────────
 OUTPUT_DIR = ROOT / "09-output"
 ALLOWED_OUTPUT_ROOT = {
-    "01-reports", "02-archive", "02-proposals", "03-releases", "04-visuals",
+    "01-reports", "02-proposals", "03-releases", "04-visuals", "05-archive",
     "AGENTS.md", "INDEX.md", ".layermap.yaml",
 }
 
