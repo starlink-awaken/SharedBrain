@@ -48,5 +48,6 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [memory_gateway.py](./memory_gateway.py)
 - [memrl_autohook.py](./memrl_autohook.py)
 - [tiering_scheduler.py](./tiering_scheduler.py)
+- [README.md](./README.md)
 
 - [INDEX.md](./INDEX.md)

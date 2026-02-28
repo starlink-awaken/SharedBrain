@@ -6,7 +6,7 @@ Owner: '@Prime'
 Authority: 03-vision/INDEX.md
 Created: '2026-02-28'
 Updated: '2026-02-28'
-Layer: L4
+Layer: L1
 Maturity: 80
 Constraint: REQUIRED
 ---

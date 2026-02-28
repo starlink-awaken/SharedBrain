@@ -31,11 +31,11 @@ Created: 2026-02-28
 
 ### 治理文档
 - [04-governance/](../04-governance/) - 治理层文档
-- [GOVERNANCE_AUDIT_SUMMARY.md](../GOVERNANCE_AUDIT_SUMMARY.md) - 治理审计报告
+- [governance-audit-summary.md](../governance-audit-summary.md) - 治理审计报告
 
 ### 操作文档
 - [runbook.md](../runbook.md) - 运维手册
-- [CONFIGURATION.md](../CONFIGURATION.md) - 配置指南
+- [configuration.md](../configuration.md) - 配置指南
 
 ---
 
@@ -60,3 +60,6 @@ Created: 2026-02-28
 
 ## Directory
 - [2026-02-28-memory-architecture-design.md](./2026-02-28-memory-architecture-design.md)
+- [INDEX.md](./INDEX.md)
+
+- [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)

@@ -20,9 +20,6 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import sqlite3
-import time
-import uuid
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -34,7 +31,6 @@ EXPERIENCES_PATH = ROOT_DIR / "07-memory/07-memrl/experiences.json"
 GENES_PATH = ROOT_DIR / "07-memory/07-memrl/genes.json"
 DREAM_QUEUE_DIR = ROOT_DIR / "07-memory/02-state/dream_queue"
 DREAM_ARCHIVE_DIR = ROOT_DIR / "07-memory/02-state/dream_archive"
-HIVE_CORE_DB = ROOT_DIR / "HIVE_CORE.db"
 
 # Thresholds
 GENE_UTILITY_THRESHOLD = 0.7
@@ -219,23 +215,20 @@ class DreamEngine:
 
     def _emit_dream_event(self, session_id: str, processed: int,
                           genes_new: int, genes_updated: int) -> None:
-        """Write dream session event to HIVE_CORE.db."""
+        """Write dream session event via EventLogManager (safe INSERT)."""
         try:
-            with sqlite3.connect(str(HIVE_CORE_DB)) as conn:
-                conn.execute(
-                    "INSERT OR IGNORE INTO events "
-                    "(id, type, payload, intent_id, timestamp) VALUES (?,?,?,?,?)",
-                    (
-                        str(uuid.uuid4()), "dream.session.completed",
-                        json.dumps({
-                            "session_id": session_id,
-                            "experiences_processed": processed,
-                            "genes_new": genes_new,
-                            "genes_updated": genes_updated,
-                        }, ensure_ascii=False),
-                        session_id, time.time(),
-                    ),
-                )
+            import sys
+            _memory_dir = str(Path(__file__).resolve().parent)
+            if _memory_dir not in sys.path:
+                sys.path.insert(0, _memory_dir)
+            from event_log import EventLogManager
+            mgr = EventLogManager()
+            mgr.append_event("dream.session.completed", {
+                "session_id": session_id,
+                "experiences_processed": processed,
+                "genes_new": genes_new,
+                "genes_updated": genes_updated,
+            })
         except Exception as e:
             logger.debug("[DreamEngine] emit_event failed: %s", e)
 

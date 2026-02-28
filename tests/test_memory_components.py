@@ -22,18 +22,11 @@ class TestEmbeddingWorker:
         assert (tmp_path / "embeddings.sqlite").exists()
 
     def test_embed_text_returns_none_without_model(self, monkeypatch):
-        """embed_text should return None gracefully when ST not installed."""
+        """embed_text should return None gracefully when model cannot load."""
         import memory.embedding_worker as ew
+        # Force model to None and make _load_model() return None
         monkeypatch.setattr(ew, "_model", None)
-        # Simulate missing ST
-        __builtins__.__import__ if hasattr(__builtins__, "__import__") else None
-
-        def fake_import(name, *args, **kwargs):
-            if name == "sentence_transformers":
-                raise ImportError("mocked")
-            return __import__(name, *args, **kwargs)
-
-        monkeypatch.setattr("builtins.__import__", fake_import)
+        monkeypatch.setattr(ew, "_load_model", lambda: None)
         result = ew.embed_text("test")
         assert result is None
 
@@ -234,7 +227,6 @@ class TestDreamEngine:
         monkeypatch.setattr(de, "GENES_PATH", tmp_path / "genes.json")
         monkeypatch.setattr(de, "DREAM_QUEUE_DIR", tmp_path / "dream_queue")
         monkeypatch.setattr(de, "DREAM_ARCHIVE_DIR", tmp_path / "dream_archive")
-        monkeypatch.setattr(de, "HIVE_CORE_DB", tmp_path / "hive.db")
         return de.DreamEngine()
 
     def _write_exp(self, tmp_path, exp_id: str, utility: float, tags: list):

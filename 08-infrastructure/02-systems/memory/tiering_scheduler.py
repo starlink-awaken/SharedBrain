@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent
 EVENT_LOG_DB = ROOT_DIR / "07-memory/02-state/event_log.db"
 WARM_ARCHIVE_DIR = ROOT_DIR / "07-memory/02-state/warm"
-COLD_ARCHIVE_DIR = ROOT_DIR / "07-memory/02-state/cold"
+COLD_ARCHIVE_DIR = ROOT_DIR / "07-memory/02-state/cold_storage"
 ICE_ARCHIVE_DIR = ROOT_DIR / "07-memory/02-state/ice"
 
 # Temperature thresholds

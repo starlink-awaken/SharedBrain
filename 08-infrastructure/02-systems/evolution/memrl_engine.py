@@ -115,7 +115,9 @@ class Gene:
         return {"id": self.id, "name": self.name, "pattern": self.pattern, "utility": self.utility, "experience_ids": self.experience_ids, "trigger_conditions": self.trigger_conditions, "expression_template": self.expression_template, "activation_count": self.activation_count, "last_activated": self.last_activated, "created_at": self.created_at}
 
 class MEMRLEngine:
-    def __init__(self, storage_path: str = "07-memory/07-memrl", qmd_store: Optional['QMDStore'] = None):
+    def __init__(self, storage_path: str | None = None, qmd_store: Optional['QMDStore'] = None):
+        if storage_path is None:
+            storage_path = str(ROOT_DIR / "07-memory/07-memrl")
         self.storage_path = Path(storage_path)
         self.qmd_store = qmd_store or (QMDStore() if QMDStore else None)
         self.ils = get_ils() if get_ils else None

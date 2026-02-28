@@ -6,7 +6,7 @@ Owner: '@Prime'
 Authority: README.md
 Created: '2026-02-28'
 Updated: '2026-02-28'
-Layer: L4
+Layer: L3
 Maturity: 92
 Constraint: REQUIRED
 ---

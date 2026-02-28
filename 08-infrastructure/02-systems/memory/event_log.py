@@ -488,6 +488,9 @@ class EventLogManager:
                 logging.warning(f"[EventLog] Recovering {len(pending)} events from DLQ")
                 for event in pending:
                     self.pending_queue.put(event)
+                # Clear DLQ after successful re-queue to prevent re-recovery on next startup
+                with open(self._dlq_path, "w") as f:
+                    f.write("[]")
         except Exception as e:
             logging.warning(f"[EventLog] DLQ recovery failed: {e}")
 
@@ -532,6 +535,17 @@ class EventLogManager:
                     # RFC-015 3-B: Atomic 3PC — save to DLQ first, then sync
                     self._dlq_save(batch)
                     self._sync_batch_atomic(batch)
+
+                    # Trigger MemRL auto-learning hooks (non-blocking)
+                    try:
+                        from memory.memrl_autohook import process_event_hook
+                        for event_data in batch:
+                            try:
+                                process_event_hook(event_data)
+                            except Exception as hook_err:
+                                self.logger.debug("[EventLog] AutoHook skipped: %s", hook_err)
+                    except ImportError:
+                        pass
 
                     for _ in range(len(batch)):
                         self.pending_queue.task_done()
