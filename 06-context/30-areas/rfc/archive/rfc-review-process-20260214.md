@@ -1,7 +1,7 @@
 ---
 Type: Governance
 ID: RFC-REVIEW
-Status: SUPERSEDED
+Status: CANCELLED
 Version: 1.1 (Revised)
 Owner: '@Worker-Antigravity'
 Pack: GOVERNANCE-v1

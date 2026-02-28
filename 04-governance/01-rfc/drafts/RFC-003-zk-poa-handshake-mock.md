@@ -1,7 +1,7 @@
 ---
 Type: RFC Draft
 ID: RFC-003
-Status: WIP
+Status: ACTIVE
 Strategy: Sovereignty
 Pack: CORE-PRIMITIVES
 Version: 1.0.0

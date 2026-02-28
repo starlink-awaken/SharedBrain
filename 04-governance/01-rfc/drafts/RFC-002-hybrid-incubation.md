@@ -1,7 +1,7 @@
 ---
 Type: RFC Draft
 ID: RFC-002
-Status: WIP
+Status: ACTIVE
 Strategy: Evolution
 Pack: CORE-PRIMITIVES
 Version: 1.0.0

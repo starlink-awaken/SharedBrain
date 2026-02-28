@@ -1,7 +1,7 @@
 ---
 Type: RFC Draft
 ID: RFC-001
-Status: WIP
+Status: ACTIVE
 Strategy: Interaction
 Pack: CORE-PRIMITIVES
 Version: 1.0.0

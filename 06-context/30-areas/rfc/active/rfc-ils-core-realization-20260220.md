@@ -1,7 +1,7 @@
 ---
 Type: RFC
 ID: RFC-ILS
-Status: DRAFT
+Status: ACTIVE
 Strategy: Sovereignty
 Pack: CORE-PRIMITIVES
 Version: 1.0

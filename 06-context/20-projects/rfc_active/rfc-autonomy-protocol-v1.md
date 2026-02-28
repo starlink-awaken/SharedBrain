@@ -1,7 +1,7 @@
 ---
 Type: RFC
 ID: RFC-AUTONOMY
-Status: DRAFT
+Status: ACTIVE
 Strategy: Evolution
 Pack: SIGMA-v04
 Version: '1.0'

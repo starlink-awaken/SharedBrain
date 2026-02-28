@@ -1,7 +1,7 @@
 ---
 Type: Research | Architecture | Operations | Incident
 ID: RFC-REPORT
-Status: SUPERSEDED
+Status: CANCELLED
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Pack: GOVERNANCE-v1

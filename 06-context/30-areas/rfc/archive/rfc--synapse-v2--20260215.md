@@ -1,7 +1,7 @@
 ---
 Type: Architecture
 ID: RFC--SYNAPSE
-Status: SUPERSEDED
+Status: CANCELLED
 Version: '1.0'
 Owner: '@Worker-Antigravity'
 Pack: SIGMA-v04

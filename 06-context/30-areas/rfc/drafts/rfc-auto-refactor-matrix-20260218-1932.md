@@ -1,6 +1,6 @@
 ---
 Type: Proposal
-Status: DRAFT
+Status: CANCELLED
 Strategy: Evolution
 Pack: SIGMA-v04
 Version: '1.0'

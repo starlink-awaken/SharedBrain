@@ -1,7 +1,7 @@
 ---
 Type: RFC Draft
 ID: RFC-010
-Status: WIP
+Status: ACTIVE
 Strategy: Cognition
 Pack: CORE-PRIMITIVES
 Version: 1.0.0
