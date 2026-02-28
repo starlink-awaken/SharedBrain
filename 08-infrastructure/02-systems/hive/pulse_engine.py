@@ -14,7 +14,9 @@ from subscribers.economy_subscriber import EconomySubscriber
 
 # 动态加载订阅者
 from subscribers.evolution_subscriber import EvolutionSubscriber
+from subscribers.governance_pulse_subscriber import GovernancePulseSubscriber  # RFC-035: Ring 6
 from subscribers.health_subscriber import HealthSubscriber
+from subscribers.terminology_pulse_subscriber import TerminologyPulseSubscriber
 from subscribers.welfare_subscriber import WelfareSubscriber
 
 logger = logging.getLogger(__name__)
@@ -39,11 +41,12 @@ class HivePulseEngine:
             HealthSubscriber(self.bus, self.root_dir),
             EvolutionSubscriber(self.root_dir, self.bus, self.memory),
             WelfareSubscriber(self.bus, self.memory),
-            EconomySubscriber(self.bus, ledger)
+            EconomySubscriber(self.bus, ledger),
+            TerminologyPulseSubscriber(self.bus, self.root_dir, scan_interval=3),  # Ring 7: Quality assurance
+            GovernancePulseSubscriber(self.bus, self.root_dir),  # RFC-035: Ring 6 — governance scan every 2 pulses (~10 min)
             # Opt-in subscribers (heavier I/O — activate when resources allow):
             # ImmuneSubscriber(self.bus, self.root_dir)   # RFC-032: Ring 4 — L0 threat scan every 6 pulses
             # DreamingSubscriber(self.bus, self.root_dir)  # RFC-033: Ring 5 — knowledge consolidation every 4 pulses
-            # GovernancePulseSubscriber(self.bus, self.root_dir)  # RFC-035: Ring 6 — governance scan every 2 pulses (~10 min)
         ]
 
     def start(self, daemon: bool = True):

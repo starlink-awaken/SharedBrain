@@ -9,7 +9,7 @@ from typing import Any
 
 from .capability_manager import CapabilityManager
 from .execution_engine import ExecutionEngine
-from .models import Trigger
+from .models import Trigger, TriggerType
 from .policy_engine import PolicyEngine
 from .scheduler import Scheduler
 
@@ -82,7 +82,7 @@ class AGEEngine:
             return None
 
         # Create manual trigger
-        trigger = Trigger(type="manual", command=f"manual:{policy_name}")
+        trigger = Trigger(type=TriggerType.MANUAL, command=f"manual:{policy_name}")
 
         # Schedule execution
         execution_ids = self.scheduler.schedule([policy], trigger)
@@ -103,7 +103,7 @@ class AGEEngine:
         Returns:
             Number of policies scheduled
         """
-        trigger = Trigger(type="pulse", interval=interval)
+        trigger = Trigger(type=TriggerType.PULSE, interval=interval)
         policies = self.policy_engine.match_policies(trigger)
 
         if policies:
@@ -123,7 +123,7 @@ class AGEEngine:
         Returns:
             Number of policies scheduled
         """
-        trigger = Trigger(type="event", pattern=event_pattern)
+        trigger = Trigger(type=TriggerType.EVENT, pattern=event_pattern)
         policies = self.policy_engine.match_policies(trigger)
 
         if policies:

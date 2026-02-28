@@ -59,11 +59,20 @@ class Trigger:
         if self.type == TriggerType.PULSE:
             return self.interval == other.interval
         elif self.type == TriggerType.EVENT:
-            return self.pattern == other.pattern
+            return self._event_pattern_matches(self.pattern or '', other.pattern or '')
         elif self.type == TriggerType.MANUAL:
             return self.command == other.command
 
         return False
+
+    @staticmethod
+    def _event_pattern_matches(pattern: str, event: str) -> bool:
+        """Match event string against a pattern that may contain '*' wildcards"""
+        if '*' in pattern:
+            parts = pattern.split('*')
+            if len(parts) == 2:
+                return event.startswith(parts[0]) and event.endswith(parts[1])
+        return pattern == event
 
 
 @dataclass
@@ -128,7 +137,16 @@ class Policy:
             description=data['description'],
             layer=Layer(data['layer']),
             capability=data['capability'],
-            triggers=[Trigger(**t) for t in data['triggers']],
+            triggers=[
+                Trigger(
+                    type=TriggerType(t['type']),
+                    interval=t.get('interval'),
+                    levels=t.get('levels'),
+                    pattern=t.get('pattern'),
+                    command=t.get('command'),
+                )
+                for t in data['triggers']
+            ],
             constraints=Constraints(
                 max_duration=timedelta(seconds=data['constraints'].get('max_duration', 300)),
                 priority=Priority(data['constraints'].get('priority', 'medium')),
