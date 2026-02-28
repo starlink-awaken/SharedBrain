@@ -16,9 +16,9 @@ _ROOT = Path(__file__).resolve().parents[3]
 
 
 def write_retro_stub(rfc_id: str, *, root: Path | None = None) -> None:
-    """Write a retrospective skeleton to 07-memory/06-learnings/."""
+    """Write a retrospective skeleton to 07-memory/07-memrl/."""
     base = root or _ROOT
-    retro_dir = base / "07-memory/06-learnings"
+    retro_dir = base / "07-memory/07-memrl"
     retro_dir.mkdir(parents=True, exist_ok=True)
     today = datetime.now().strftime("%Y%m%d")
     retro_file = retro_dir / f"retro-{rfc_id.lower()}-{today}.md"
@@ -52,9 +52,9 @@ RFC: {rfc_id}
 
 
 def write_memrl_experience(rfc_id: str, title: str, cost_ecu: float, *, root: Path | None = None) -> None:
-    """Append an experience entry to 07-memory/06-memrl/experiences.json (best-effort)."""
+    """Append an experience entry to 07-memory/07-memrl/experiences.json (best-effort)."""
     base = root or _ROOT
-    experiences_path = base / "07-memory/06-memrl/experiences.json"
+    experiences_path = base / "07-memory/07-memrl/experiences.json"
     try:
         experiences_path.parent.mkdir(parents=True, exist_ok=True)
         if experiences_path.exists():
@@ -101,7 +101,7 @@ def write_memrl_experience(rfc_id: str, title: str, cost_ecu: float, *, root: Pa
 
 def trigger_skillforge_distiller() -> None:
     """Launch skillforge_distiller.py as a non-blocking subprocess (best-effort)."""
-    distiller_path = _ROOT / "07-memory/06-learnings/skillforge_distiller.py"
+    distiller_path = _ROOT / "07-memory/07-memrl/skillforge_distiller.py"
     if not distiller_path.exists():
         logger.warning("SkillForge distiller not found at %s — skipping", distiller_path)
         return

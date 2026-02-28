@@ -32,7 +32,7 @@ class BrainMemoryMixin:
             sys.path.append(str(ROOT_DIR / "08-infrastructure/02-systems/matrix"))
             from qmd_store import QMDStore
 
-            store = QMDStore(str(ROOT_DIR / "07-memory/06-qmd"))
+            store = QMDStore(str(ROOT_DIR / "07-memory/11-qmd"))
 
             if subcmd == "help":
                 return """📚 [qmd Storage Commands]
@@ -225,7 +225,7 @@ Avg Utility: {stats['avg_utility']:.3f}
         """Persist a new learning into the long-term memory."""
         now = datetime.now()
         filename = f"learning-{topic.lower().replace(' ', '-')}-{now.strftime('%Y%m%d')}.md"
-        target = ROOT_DIR / "07-memory/06-learnings" / filename
+        target = ROOT_DIR / "07-memory/07-memrl" / filename
 
         fm = f"""---
 Type: Learning

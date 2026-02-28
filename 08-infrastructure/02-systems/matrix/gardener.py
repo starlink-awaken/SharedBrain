@@ -55,8 +55,8 @@ class FileSystemGuardian:
     def __init__(self, dry_run: bool = True):
         self.dry_run = dry_run
         self.ils = get_ils()
-        self.qmd = QMDStore(root_dir=str(ROOT_DIR / "07-memory/06-qmd"))
-        self.memrl = MEMRLEngine(storage_path=str(ROOT_DIR / "07-memory/06-memrl"))
+        self.qmd = QMDStore(root_dir=str(ROOT_DIR / "07-memory/11-qmd"))
+        self.memrl = MEMRLEngine(storage_path=str(ROOT_DIR / "07-memory/07-memrl"))
         self.monitor = ConnectivityMonitor()
 
         self.quarantine_dir = ROOT_DIR / ".runtime/quarantine"

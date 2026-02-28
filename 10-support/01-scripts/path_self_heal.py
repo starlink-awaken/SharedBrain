@@ -6,7 +6,7 @@ ROOT_DIR = Path(__file__).parent.parent.parent.resolve()
 
 PATH_MAP = {
     "07-memory/02-state": "07-memory/02-state",
-    "07-memory/06-learnings": "07-memory/06-learnings",
+    "07-memory/07-memrl": "07-memory/07-memrl",
     "07-memory/05-knowledge": "07-memory/05-knowledge",
     "07-memory/12-archive": "07-memory/12-archive",
     "08-infrastructure/01-hive/bulletin.md": "08-infrastructure/01-hive/bulletin.md",

@@ -34,7 +34,7 @@ class MemoryHierarchyManager:
         self.base_path = Path(base_path)
         self.m1_dialectic = self.base_path / "07-memory/08-dialectic"
         self.m2_knowledge = self.base_path / "07-memory/05-knowledge"
-        self.m3_learnings = self.base_path / "07-memory/06-learnings"
+        self.m3_learnings = self.base_path / "07-memory/07-memrl"
         self.m4_archive = self.base_path / "07-memory/12-archive"
         self.heaven_rules = self.base_path / "02-heaven"
 

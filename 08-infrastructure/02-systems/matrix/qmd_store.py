@@ -88,7 +88,7 @@ class QMDNode:
 class QMDStore:
     """qmd storage with segment-level retrieval."""
     def __init__(self, root_dir: str = None):
-        self.root_dir = Path(root_dir or "07-memory/06-qmd")
+        self.root_dir = Path(root_dir or "07-memory/11-qmd")
         self.index_file = self.root_dir / "index.json"
         (self.root_dir / "episodic").mkdir(parents=True, exist_ok=True)
         (self.root_dir / "thematic").mkdir(parents=True, exist_ok=True)

@@ -11,7 +11,7 @@ from pathlib import Path
 class Reporter:
     def __init__(self, root_dir: str):
         self.root_dir = Path(root_dir)
-        self.output_dir = self.root_dir / "07-memory/01-feedback/argus"
+        self.output_dir = self.root_dir / "07-memory/06-feedback/argus"
         self._ensure_dir()
 
     def _ensure_dir(self):

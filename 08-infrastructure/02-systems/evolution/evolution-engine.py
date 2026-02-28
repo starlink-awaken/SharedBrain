@@ -11,14 +11,14 @@ ROOT_DIR = Path(__file__).parent.parent.parent.parent.resolve()
 
 class EvolutionEngine:
     """
-    Analyzes feedback from 07-memory/01-feedback/ to identify patterns
+    Analyzes feedback from 07-memory/06-feedback/ to identify patterns
     and hypothesize new Skills as DRAFT registrations.
 
     Epoch 3 capability: self-growing skill ecosystem.
     """
 
     def __init__(self):
-        self.feedback_dir = ROOT_DIR / "07-memory/01-feedback"
+        self.feedback_dir = ROOT_DIR / "07-memory/06-feedback"
         self.skills_dir = ROOT_DIR / "08-infrastructure/02-systems/skillforge/registry/community"
         self.capability_matrix = (
             ROOT_DIR / "08-infrastructure/02-systems/skillforge/capability-matrix.json"
@@ -56,7 +56,7 @@ class EvolutionEngine:
 
     def _extract_patterns(self) -> list[tuple]:
         """
-        Scan 07-memory/01-feedback/ for DELIVERY reports.
+        Scan 07-memory/06-feedback/ for DELIVERY reports.
         Extract lessons_learned and suggestions.
         Return: List[(pattern_name, frequency, evidence_list)]
         """

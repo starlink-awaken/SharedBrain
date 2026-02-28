@@ -11,7 +11,7 @@ from pathlib import Path
 class MetaReasoningEngine:
     def __init__(self, root_dir: str):
         self.root_dir = Path(root_dir)
-        self.feedback_dir = self.root_dir / "07-memory/01-feedback"
+        self.feedback_dir = self.root_dir / "07-memory/06-feedback"
         self.sops_dir = self.root_dir / "04-governance/04-sops"
         self.proposals_dir = self.root_dir / "04-governance/01-rfc/drafts"
         self._ensure_dirs()

@@ -22,7 +22,7 @@ except ImportError:
 class Refinery:
     def __init__(self, root_dir: str):
         self.root_dir = Path(root_dir)
-        self.feedback_dir = self.root_dir / "07-memory/01-feedback"
+        self.feedback_dir = self.root_dir / "07-memory/06-feedback"
         self.archive_dir = self.root_dir / "09-output/02-archive/feedback"
         self.shards = ShardManager(root_dir)
         self._ensure_dirs()

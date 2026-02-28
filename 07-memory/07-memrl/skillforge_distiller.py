@@ -33,7 +33,7 @@ class SkillForgeDistiller:
         return gene_content
 
     def save_gene(self, gene: dict):
-        path = f"07-memory/06-learnings/gene_{gene['gene_id'][:8]}.json"
+        path = f"07-memory/07-memrl/gene_{gene['gene_id'][:8]}.json"
         with open(path, "w") as f:
             json.dump(gene, f, indent=2)
         print(f"Saved Gene: {gene['name']} to {path}")

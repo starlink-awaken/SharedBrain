@@ -375,7 +375,7 @@ def _rfc_show(args: list[str], ctx: dict) -> str:
         lines.append(f"  Depends : {', '.join(deps)}")
 
     # Related retros
-    retro_dir = _ROOT / "07-memory/06-learnings"
+    retro_dir = _ROOT / "07-memory/07-memrl"
     retros = sorted(retro_dir.glob(f"*{rfc_id.lower()}*.md")) if retro_dir.exists() else []
     if retros:
         lines.append("\n  📚 Retrospectives:")
@@ -490,13 +490,13 @@ def _rfc_refresh(args: list[str], ctx: dict) -> str:
 
 
 def _write_council_report(rfc_id: str, debate_id: str, rfc_title: str = "") -> None:
-    """Write a council-report skeleton to 07-memory/06-learnings/.
+    """Write a council-report skeleton to 07-memory/07-memrl/.
 
     The file is created once; subsequent calls on the same rfc_id + date are
     no-ops so re-runs don't clobber an edited report.
     """
     _validate_rfc_id(rfc_id)
-    report_dir = _ROOT / "07-memory/06-learnings"
+    report_dir = _ROOT / "07-memory/07-memrl"
     report_dir.mkdir(parents=True, exist_ok=True)
     today = datetime.now().strftime("%Y%m%d")
     report_file = report_dir / f"council-report-{rfc_id.lower()}-{today}.md"
@@ -534,7 +534,7 @@ def _rfc_approve(args: list[str], ctx: dict) -> str:
     By default (council mode) this also:
     * Starts a DebateManager debate and records the debate-id in the RFC
       frontmatter as ``Council-Debate:``.
-    * Writes a council-report skeleton to 07-memory/06-learnings/.
+    * Writes a council-report skeleton to 07-memory/07-memrl/.
     * Emits ``rfc_events.council_debate_started``.
 
     Pass ``--no-council`` to skip the Council integration and perform the bare
