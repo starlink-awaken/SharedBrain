@@ -5,13 +5,12 @@ Covers _subscribe_to_events, _on_pulse, and _on_file_event using MagicMock bus.
 
 import tempfile
 from pathlib import Path
-from unittest.mock import MagicMock, call
+from unittest.mock import MagicMock
 
 import pytest
 import yaml
 
 from age.age_engine import AGEEngine
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

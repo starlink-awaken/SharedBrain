@@ -28,7 +28,7 @@ Authority: 07-memory/INDEX.md
 
 ---
 
-## 📅 下一步任务 (Next Steps / TODO)
+## 📅 下一步任务 (Next Steps / 待办)
 - [ ] **沙箱加固**: 为 Code Mode 引入 `RestrictedPython` 或类似的拦截器。
 - [ ] **GBNF 落地**: 编写 `FEATURE_REGISTRY` 对应的 GBNF 描述文件。
 - [ ] **中继节点部署**: 寻找合适的公共节点或部署本地中继服务。

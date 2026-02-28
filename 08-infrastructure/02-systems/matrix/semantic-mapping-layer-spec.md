@@ -462,7 +462,7 @@ class SemanticMappingEngine:
         Verify that a binding claim is actually demonstrated in source code.
         (Returns True if evidence checks out; placeholder for detailed verification)
         """
-        # TODO: Implement source code analysis, pattern matching, etc.
+        # TODO(@Prime): Implement source code analysis, pattern matching, etc.
         return True
     
     def inject_into_matrix(self, matrix_engine) -> None:
@@ -575,7 +575,7 @@ class SemanticMappingVerifier:
         - Check for pattern-related keywords/structures
         - Parse AST for structural match
         """
-        # TODO: Implement AST analysis, pattern matching
+        # TODO(@Prime): Implement AST analysis, pattern matching
         pass
     
     def verify_behavioral_analysis(self, file_path: str, entity_name: str) -> bool:
@@ -585,7 +585,7 @@ class SemanticMappingVerifier:
         - Trace execution flow
         - Check for pattern manifestation
         """
-        # TODO: Implement runtime tracing
+        # TODO(@Prime): Implement runtime tracing
         pass
     
     def generate_verification_report(self) -> str:

@@ -8,8 +8,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import pytest
-
 from age.capability import Capability
 from age.capability_manager import CapabilityManager
 from age.execution_engine import ExecutionEngine
@@ -29,7 +27,6 @@ from age.models import (
 )
 from age.policy_engine import PolicyEngine
 from age.scheduler import Scheduler
-
 
 # ---------------------------------------------------------------------------
 # Helpers

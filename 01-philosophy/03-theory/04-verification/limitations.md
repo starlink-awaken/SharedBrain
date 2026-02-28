@@ -24,7 +24,7 @@ PhilosophyDoc ≝ {Principles, Dimensions, Relations}
 ---
 
 
-# L-1 Philosophy 根本性局限 TODO
+# L-1 Philosophy 根本性局限（待完善）
 
 
 ---

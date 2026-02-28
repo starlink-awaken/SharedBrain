@@ -1,13 +1,9 @@
 """
 Tests for PDD Engine (RFC-020): brain pdd-status, propose, close commands.
 """
-import sys
-import os
 import sqlite3
-import tempfile
-import shutil
+import sys
 from pathlib import Path
-from unittest.mock import patch, MagicMock
 
 # Add bridge to path
 ROOT_DIR = Path(__file__).parent.parent.resolve()
@@ -76,7 +72,7 @@ def _seed_rfcs(conn: sqlite3.Connection):
 # Import the mixin
 # ---------------------------------------------------------------------------
 
-from brain_governance_mixin import BrainGovernanceMixin
+from brain_governance_mixin import BrainGovernanceMixin  # noqa: E402
 
 
 class FakeBrain(BrainGovernanceMixin):

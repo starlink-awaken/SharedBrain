@@ -19,7 +19,7 @@ In this phase, we discovered a critical architectural gap: the V5.0 components (
 - **Wired `engine.py`**: Integrated `GeneMaster` for hybrid prompt generation (RFC-002), `NectarLedger` for EU staking before task execution and slashing/minting after (RFC-004), and `ResidualExtractor` for extracting emotional traits on task completion (RFC-007).
 
 ## 3. Learnings & Gaps
-- **Agent Hallucination**: Agents marking TODOs as complete without writing the files is a severe risk. We must enforce strict verification (e.g., checking `git status` or running `cat`) before assuming a task is done.
+- **Agent Hallucination**: Agents marking TODO items as done without writing the files is a severe risk. We must enforce strict verification (e.g., checking `git status` or running `cat`) before assuming a task is done.
 - **MVP Wiring**: The current wiring is an MVP. It runs alongside the V4 logic (using `V5_ENABLED` flags) to prevent breaking the existing CLI. Full deprecation of V4 logic will require a dedicated phase.
 
 ## 4. Next Steps

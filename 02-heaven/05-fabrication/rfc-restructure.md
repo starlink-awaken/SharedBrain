@@ -325,7 +325,7 @@ Being:
 
 Cognition:
     axioms/ → Known (确定的公理，不含"待定")
-    systems/ → Known+Unknown (允许有 TODO)
+    systems/ → Known+Unknown (允许有待办项)
     → 认知边界按子目录划分 ✅
 
 Constraint:

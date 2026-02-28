@@ -488,6 +488,7 @@ def run_check(
     verbose: bool = False,
     fix: bool = False,
     check_type: str | None = None,
+    files: list[str] | None = None,
 ) -> CheckResult:
     """
     Run governance compliance check
@@ -497,6 +498,8 @@ def run_check(
         verbose: Show detailed output
         fix: Attempt to fix issues (not implemented yet)
         check_type: Specific check type ("frontmatter", "naming", "structure", "content")
+        files: Specific .md file paths to check instead of walking all pillar dirs.
+               Paths may be absolute or relative to ROOT_DIR.
 
     Returns:
         CheckResult with check status and violations
@@ -508,31 +511,50 @@ def run_check(
     print(f"{C_CYAN}[Governance Check] Starting compliance check...{C_RESET}")
     print(f"   Root: {ROOT_DIR}")
     print(f"   Timestamp: {result.timestamp}")
+    if files:
+        print(f"   Mode: {C_BOLD}incremental ({len(files)} file(s)){C_RESET}")
     if layer_filter:
         print(f"   Filter: {C_BOLD}{layer_filter}{C_RESET}")
     if check_type:
         print(f"   Check type: {C_BOLD}{check_type}{C_RESET}")
     print()
 
-    # Scan all markdown files
+    # Scan markdown files — either from explicit list or by walking the tree
     print(f"{C_DIM}[1/3] Scanning markdown files...{C_RESET}")
 
     md_files = []
-    for root, dirs, files in os.walk(ROOT_DIR):
-        # Filter ignored directories
-        dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]
-
-        root_path = Path(root)
-        for filename in files:
-            if filename.endswith(".md"):
-                filepath = root_path / filename
+    if files:
+        for f in files:
+            filepath = Path(f)
+            if not filepath.is_absolute():
+                filepath = ROOT_DIR / filepath
+            if not filepath.exists():
+                print(f"   {C_YELLOW}Warning: file not found, skipping: {f}{C_RESET}")
+                continue
+            if not filepath.name.endswith(".md"):
+                print(f"   {C_YELLOW}Warning: not a .md file, skipping: {f}{C_RESET}")
+                continue
+            try:
                 rel_path = str(filepath.relative_to(ROOT_DIR))
+            except ValueError:
+                rel_path = str(filepath)
+            md_files.append((filepath, rel_path))
+    else:
+        for root, dirs, filenames in os.walk(ROOT_DIR):
+            # Filter ignored directories
+            dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]
 
-                # Skip archive and backup directories
-                if "archive" in rel_path.lower() or "backup" in rel_path.lower():
-                    continue
+            root_path = Path(root)
+            for filename in filenames:
+                if filename.endswith(".md"):
+                    filepath = root_path / filename
+                    rel_path = str(filepath.relative_to(ROOT_DIR))
 
-                md_files.append((filepath, rel_path))
+                    # Skip archive and backup directories
+                    if "archive" in rel_path.lower() or "backup" in rel_path.lower():
+                        continue
+
+                    md_files.append((filepath, rel_path))
 
     print(f"   Found {len(md_files)} markdown files")
     print()
@@ -696,12 +718,22 @@ Examples:
         choices=["frontmatter", "naming", "structure", "content"],
         help="Specific check type to run",
     )
+    parser.add_argument(
+        "--files",
+        nargs="*",
+        metavar="FILE",
+        help="Specific .md files to check instead of full scan",
+    )
 
     args = parser.parse_args()
 
     try:
         result = run_check(
-            layer_filter=args.layer, verbose=args.verbose, fix=args.fix, check_type=args.type
+            layer_filter=args.layer,
+            verbose=args.verbose,
+            fix=args.fix,
+            check_type=args.type,
+            files=args.files if args.files else None,
         )
         print_summary(result, verbose=args.verbose)
 

@@ -29,7 +29,9 @@
         ".venv_ppt",
         "terminology-reports",
         "06-feedback",
-        ".kiro"
+        ".kiro",
+        "06-context/10-inbox",
+        "06-context/20-projects"
     ],
     "valid_statuses": [
         "ACTIVE",

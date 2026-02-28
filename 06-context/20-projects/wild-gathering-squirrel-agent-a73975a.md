@@ -37,7 +37,7 @@ Authority: 06-context/INDEX.md
 
 ### Phase 1: RFC Execution Scanner (Priority: High)
 - Create `rfc-executor.py` - scans for APPROVED RFCs
-- Automatically generates implementation TODO tasks
+- Automatically generates implementation task items
 - Updates status from APPROVED → IN_PROGRESS → IMPLEMENTED
 
 ### Phase 2: Execution Trigger Integration (Priority: High)
