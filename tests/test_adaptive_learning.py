@@ -3,7 +3,6 @@ import os
 import tempfile
 
 import pytest
-
 from age.adaptive_learning import (
     AdaptiveLearningSystem,
     DepthOptimizer,

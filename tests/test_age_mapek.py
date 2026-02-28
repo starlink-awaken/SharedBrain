@@ -17,7 +17,6 @@ from unittest.mock import patch
 
 import pytest
 import yaml
-
 from age.age_engine import AGEEngine
 from age.capability import Capability
 from age.mapek import (

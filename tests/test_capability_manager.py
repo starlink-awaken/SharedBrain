@@ -4,7 +4,6 @@ Test Capability Manager
 
 
 import pytest
-
 from age.capability import Capability
 from age.capability_manager import CapabilityManager
 from age.models import CapabilityMetadata, ExecutionContext, ExecutionResult, HealthStatus

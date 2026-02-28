@@ -9,7 +9,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-
 from age.age_engine import AGEEngine
 from age.capability import Capability
 from age.models import CapabilityMetadata, ExecutionContext, ExecutionResult

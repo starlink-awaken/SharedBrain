@@ -8,7 +8,6 @@ from unittest.mock import MagicMock
 
 import pytest
 import yaml
-
 from age.age_engine import AGEEngine
 from age.pulse_integration import AGEPulseAdapter
 

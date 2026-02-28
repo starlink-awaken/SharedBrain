@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-
 from age.models import Layer, Policy, Trigger, TriggerType
 from age.policy_engine import PolicyEngine, PolicyIndex, PolicyValidator
 

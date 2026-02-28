@@ -5,7 +5,6 @@ Test Welfare Capability
 from datetime import datetime
 
 import pytest
-
 from age.capabilities.welfare_capability import WelfareCapability
 from age.models import (
     Constraints,

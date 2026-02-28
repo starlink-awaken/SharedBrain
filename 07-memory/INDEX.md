@@ -28,8 +28,8 @@ SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、�
 - [**07-memrl/**](./07-memrl/) — Skill reinforcement learning: experiences, genes, intents, learnings (merged from former 06-memrl + 06-learnings + 07-memrl)
 - [**08-cache/**](./08-cache/) — Ephemeral cache
 - [**09-audit/**](./09-audit/) — Omniscient audit chain (nested git repo — do not modify)
-- [**10-dialectic/**](./10-dialectic/) — Dialectic reasoning records
 - [**10-evidence/**](./10-evidence/) — Evidence store (merged from former 10-evidence + 12-evidence)
+- [**14-dialectic/**](./14-dialectic/) — Dialectic reasoning records
 - [**11-qmd/**](./11-qmd/) — Episodic & thematic QMD memory (canonical; former 06-qmd removed as subset)
 - [**12-archive/**](./12-archive/) — Long-term archive (merged from former 12-archive + 14-archive)
 - [**13-backups/**](./13-backups/) — System backups

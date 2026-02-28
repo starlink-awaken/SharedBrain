@@ -8,7 +8,6 @@ from datetime import timedelta
 from unittest.mock import MagicMock
 
 import pytest
-
 from age.governor import SEALED_PATHS, SOFT_MODE_LAYERS, PolicyGovernor
 from age.models import (
     Actions,

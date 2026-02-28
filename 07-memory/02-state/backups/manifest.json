@@ -618,5 +618,45 @@
     "intent_id": "test-r-001",
     "priority": 2,
     "checksum": "none"
+  },
+  "backup_20260228_165341_nofile": {
+    "id": "backup_20260228_165341_nofile",
+    "timestamp": "2026-02-28T16:53:41.269898",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
+  },
+  "backup_20260228_165836_nofile": {
+    "id": "backup_20260228_165836_nofile",
+    "timestamp": "2026-02-28T16:58:36.815927",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
+  },
+  "backup_20260228_165954_nofile": {
+    "id": "backup_20260228_165954_nofile",
+    "timestamp": "2026-02-28T16:59:54.931656",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
+  },
+  "backup_20260228_170250_nofile": {
+    "id": "backup_20260228_170250_nofile",
+    "timestamp": "2026-02-28T17:02:50.662780",
+    "actor": "test",
+    "action": "write",
+    "target_path": "test.txt",
+    "intent_id": "test-r-001",
+    "priority": 2,
+    "checksum": "none"
   }
 }

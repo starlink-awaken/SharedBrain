@@ -21,10 +21,9 @@ try:
 except ImportError:
     pass
 
-from fastapi.testclient import TestClient  # noqa: E402
-
 from age.api_server import app, set_engine  # noqa: E402
 from age.metrics_exporter import PrometheusFormatter, get_uptime  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 # ── Shared fixtures ───────────────────────────────────────────────────────
 

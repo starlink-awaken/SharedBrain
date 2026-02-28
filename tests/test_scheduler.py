@@ -5,7 +5,6 @@ Test Scheduler
 from datetime import datetime
 
 import pytest
-
 from age.models import (
     ConflictResolution,
     Constraints,

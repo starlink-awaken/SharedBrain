@@ -7,7 +7,6 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
-
 from age.capabilities.health_capability import HealthCapability
 from age.models import (
     Constraints,

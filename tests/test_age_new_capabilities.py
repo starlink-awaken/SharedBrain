@@ -10,7 +10,6 @@ import sqlite3
 from datetime import datetime
 
 import pytest
-
 from age.capabilities.compliance_capability import ComplianceCapability
 from age.capabilities.notification_capability import NotificationCapability
 from age.capabilities.performance_capability import PerformanceCapability

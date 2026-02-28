@@ -5,7 +5,6 @@ Test AGE Data Models
 from datetime import timedelta
 
 import pytest
-
 from age.models import (
     ConflictResolution,
     Constraints,

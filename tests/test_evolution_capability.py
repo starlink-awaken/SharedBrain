@@ -8,7 +8,6 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
-
 from age.capabilities.evolution_capability import EvolutionCapability
 from age.models import (
     Constraints,

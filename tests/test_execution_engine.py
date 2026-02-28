@@ -8,7 +8,6 @@ from datetime import datetime, timedelta
 from unittest.mock import MagicMock
 
 import pytest
-
 from age.capability import Capability
 from age.execution_engine import ExecutionEngine
 from age.models import (

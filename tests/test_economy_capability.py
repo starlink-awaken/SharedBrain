@@ -5,7 +5,6 @@ Test Economy Capability
 from datetime import datetime
 
 import pytest
-
 from age.capabilities.economy_capability import EconomyCapability
 from age.models import (
     Constraints,

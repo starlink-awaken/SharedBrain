@@ -6,7 +6,6 @@ import os
 import tempfile
 
 import pytest
-
 from age.feedback_analyzer import (
     FeedbackAnalyzer,
     MetricsCollector,

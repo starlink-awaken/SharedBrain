@@ -15,9 +15,6 @@ import pytest
 # Path setup
 # ---------------------------------------------------------------------------
 ROOT_DIR = Path(__file__).parent.parent
-HIVE_PATH = ROOT_DIR / "08-infrastructure" / "02-systems" / "hive"
-sys.path.insert(0, str(HIVE_PATH))
-sys.path.insert(0, str(ROOT_DIR / "08-infrastructure" / "02-systems" / "memory"))
 
 
 # ---------------------------------------------------------------------------
