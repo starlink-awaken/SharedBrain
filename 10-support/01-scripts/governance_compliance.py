@@ -32,6 +32,7 @@ META_MECHANISM_REFERENCES: list[str] = [
     "06-context/30-areas/rfc/active/rfc--discussion-to-protocol-mechanism--20260216.md",
     "06-context/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md",
     "06-context/30-areas/rfc/sealed/pack--egmp-meta-mechanisms--20260216",
+    "06-context/30-areas/rfc/sealed/rfc-egmp-meta-protocol-20260216.md",
 ]
 
 META_MECHANISM_TARGET_TYPES: list[str] = ["rfc", "protocol", "governance", "standard"]

@@ -1,26 +1,36 @@
+---
+Type: Task
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: 05-actors/INDEX.md
+Created: '2026-02-28'
+Updated: '2026-02-28'
+Layer: L3
+Maturity: 80
+Constraint: OPTIONAL
+---
+
 # 📝 Global Todo List (Auto-Generated)
-> Updated: 2026-02-27 23:19:09
+> Updated: 2026-02-28 08:34:26
 > Source: Codebase Scan & RFC Status
 
 ## 🏗️ Active RFCs
 | Status | Task | Source |
 | :--- | :--- | :--- |
-| ⏳ | RFC-002: 70/30 Hybrid Incubation & Stable Entropy Seed (WIP) | `04-governance/01-rfc/drafts/rfc-002-hybrid-incubation.md` |
-| ⏳ | RFC-009: L0 Independent Audit Circuit & Cognitive Rollback (WIP) | `04-governance/01-rfc/drafts/rfc-009-l0-audit-circuit.md` |
-| ⏳ | RFC-004: EU Staking & Slashing Economy Model (WIP) | `04-governance/01-rfc/drafts/rfc-004-eu-staking-economy.md` |
-| ⏳ | RFC-005: Resonance Budget (Token Bucket) (WIP) | `04-governance/01-rfc/drafts/rfc-005-resonance-budget.md` |
-| ⏳ | RFC-003: ZK-PoA Handshake Protocol (Mock) (WIP) | `04-governance/01-rfc/drafts/rfc-003-zk-poa-handshake-mock.md` |
-| ⏳ | RFC-010: Unified Persistence Layer (HiveMemory) (WIP) | `04-governance/01-rfc/drafts/rfc-010-unified-persistence.md` |
-| ⏳ | RFC-008: Gravitational Field Visual Metaphors (Coherence Graph) (WIP) | `04-governance/01-rfc/drafts/rfc-008-visual-metaphors.md` |
-| ⏳ | RFC-001: TraceID Hive Event Bus (WIP) | `04-governance/01-rfc/drafts/rfc-001-traceid-event-bus.md` |
-| ⏳ | RFC-006: Logarithmic Reputation System (WIP) | `04-governance/01-rfc/drafts/rfc-006-logarithmic-reputation.md` |
-| ⏳ | RFC-007: Emotional Residual Extraction (LoRA/Prompt Injection) (WIP) | `04-governance/01-rfc/drafts/rfc-007-emotional-residuals.md` |
+| ⏳ | RFC-004: EU Staking & Slashing Economy Model (WIP) | `04-governance/01-rfc/drafts/RFC-004-eu-staking-economy.md` |
+| ⏳ | RFC-005: Resonance Budget (Token Bucket) (WIP) | `04-governance/01-rfc/drafts/RFC-005-resonance-budget.md` |
+| ⏳ | RFC-008: Gravitational Field Visual Metaphors (Coherence Graph) (WIP) | `04-governance/01-rfc/drafts/RFC-008-visual-metaphors.md` |
+| ⏳ | RFC-006: Logarithmic Reputation System (WIP) | `04-governance/01-rfc/drafts/RFC-006-logarithmic-reputation.md` |
+| 🔄 | 📜 RFC: LinearRAG 语义检索集成 (LinearRAG Integration) (ACTIVE) | `06-context/30-areas/rfc/active/rfc-linear-rag-integration-20260218.md` |
 | ⏳ | RFC-006: AST-Native Semantic Logic Signatures (DRAFT) | `06-context/30-areas/rfc/active/rfc-006-semantic-signatures.md` |
-| ⏳ | RFC: ILS Core 实装方案 — 终结“治理空心化” (DRAFT) | `06-context/30-areas/rfc/active/rfc-ils-core-realization-20260220.md` |
+| 🔄 | RFC: ILS Core 实装方案 — 终结“治理空心化” (ACTIVE) | `06-context/30-areas/rfc/active/rfc-ils-core-realization-20260220.md` |
+| 🔄 | RFC-002: 70/30 Hybrid Incubation & Stable Entropy Seed (ACTIVE) | `06-context/30-areas/rfc/active/RFC-002-hybrid-incubation.md` |
 | 🔄 | RFC-THEORY-20260215-01: L-1 理论落地 — 记忆与模式增强 (ACTIVE) | `06-context/30-areas/rfc/active/rfc-theory-20260215-01.md` |
-| 🔄 | RFC-016: L4 Health Metrics Connector (ACTIVE) | `06-context/30-areas/rfc/active/rfc-016-health-metrics-connector.md` |
+| 🔄 | RFC-016: L4 Health Metrics Connector (ACTIVE) | `06-context/30-areas/rfc/active/RFC-016-Health-Metrics-Connector.md` |
+| 🔄 | RFC-009: L0 Independent Audit Circuit & Cognitive Rollback (ACTIVE) | `06-context/30-areas/rfc/active/RFC-009-l0-audit-circuit.md` |
 | ⏳ | RFC-013: SharedBrain 物理架构深度治理与收敛方案 (DRAFT) | `06-context/30-areas/rfc/active/rfc-013-physical-architecture-governance.md` |
-| ⏳ | RFC: [Governance] Markdown Frontmatter Auto-Fixer (DRAFT) | `06-context/30-areas/rfc/active/rfc-markdown-frontmatter-autofix-20260220.md` |
+| 🔄 | RFC: [Governance] Markdown Frontmatter Auto-Fixer (ACTIVE) | `06-context/30-areas/rfc/active/rfc-markdown-frontmatter-autofix-20260220.md` |
 | 🔄 | RFC: 经济冻结机制与 Nectar 循环精炼 (Economic Freeze & Nectar Refinement) (ACTIVE) | `06-context/30-areas/rfc/active/rfc--economic-freeze-nectar-refinement--20260226.md` |
 | 🔄 | TODO 扫描报告 (V5 - 源码区绝对降噪版) (ACTIVE) | `06-context/30-areas/rfc/active/todo-scan-report.md` |
 | ⏳ | RFC-014: Mandatory Closed-Loop Execution & Meta-Review Protocol (DRAFT) | `06-context/30-areas/rfc/active/rfc-014-closed-loop-protocol.md` |
@@ -31,15 +41,19 @@
 | ⏳ | RFC-011: Aesthetic Economy & Reward Systems (DRAFT) | `06-context/30-areas/rfc/active/rfc-011-aesthetic-economy.md` |
 | 🔄 | RFC Classification Index (ACTIVE) | `06-context/30-areas/rfc/active/rfc-classification-index.md` |
 | ⏳ | RFC-010: Hologram Visualization & Multi-Agent Consensus (DRAFT) | `06-context/30-areas/rfc/active/rfc-010-hologram-consensus.md` |
-| 🔄 | RFC-017: Distributed Memory Sync (P2P Handshake) (ACTIVE) | `06-context/30-areas/rfc/active/rfc-017-distributed-memory-sync.md` |
+| 🔄 | RFC-003: ZK-PoA Handshake Protocol (Mock) (ACTIVE) | `06-context/30-areas/rfc/active/RFC-003-zk-poa-handshake-mock.md` |
+| 🔄 | RFC-010: Unified Persistence Layer (HiveMemory) (ACTIVE) | `06-context/30-areas/rfc/active/RFC-010-unified-persistence.md` |
+| 🔄 | RFC-017: Distributed Memory Sync (P2P Handshake) (ACTIVE) | `06-context/30-areas/rfc/active/RFC-017-Distributed-Memory-Sync.md` |
 | ⏳ | Epoch Beta RFC Classification Guide (DRAFT) | `06-context/30-areas/rfc/active/epoch-beta-rfc-classification-guide.md` |
 | ⏳ | 🏗️ RFC-026: 架构去载与脉冲现代化 (DRAFT) | `06-context/30-areas/rfc/active/rfc-026-architecture-deloading-20260225.md` |
 | 🔄 | RFC: 视觉重力架构与实时遥测映射 (Visual Gravity & Real-time Telemetry UX) (ACTIVE) | `06-context/30-areas/rfc/active/rfc--visual-gravity-telemetry-mapping--20260226.md` |
 | 🔄 | RFC: 突触持久化与 Pro-GENE 逻辑链条固化 (Synaptic Persistence & Pro-GENE Logic Assembly) (ACTIVE) | `06-context/30-areas/rfc/active/rfc--synaptic-persistence-progene-scaling--20260226.md` |
+| 🔄 | RFC-001: TraceID Hive Event Bus (ACTIVE) | `06-context/30-areas/rfc/active/RFC-001-traceid-event-bus.md` |
 | ⏳ | RFC-007: Project 'Grand Unification' — Full Capability Completion (DRAFT) | `06-context/30-areas/rfc/active/rfc-007-grand-unification.md` |
 | ⏳ | 🧠 RFC-027: 语义向量缓存与增量索引协议 (DRAFT) | `06-context/30-areas/rfc/active/rfc-027-semantic-vector-caching-20260225.md` |
 | 🔄 | 🏭 RFC-APEX-001 — Project Apex: Industrial-Grade SharedBrain Transformation (ACTIVE) | `06-context/30-areas/rfc/active/rfc-project-apex-industrial-grade-20260226.md` |
 | ⏳ | RFC-009: Wisdom-Driven Architecture (Neural-Symbolic & Metacognition) (DRAFT) | `06-context/30-areas/rfc/active/rfc-009-wisdom-driven.md` |
+| 🔄 | RFC-019: Matrix-Graph Architecture & Recursive SkillForge (Detailed Spec) (ACTIVE) | `06-context/30-areas/rfc/active/rfc-019-synapse-matrix-upgrade.md` |
 | ⏳ | RFC-005: Kernel-level Trap & OS Proxy Infrastructure (DRAFT) | `06-context/30-areas/rfc/active/rfc-005-kernel-trap.md` |
 | ⏳ | RFC-023: 运行时支柱与依赖隔离协议 (Runtime Isolation Protocol) (DRAFT) | `06-context/30-areas/rfc/active/rfc-runtime-isolation-protocol-20260223.md` |
 | 🔄 | RFC-PROTOCOL-20260215-02: L2 协议增强 — 记忆与模式落地 (ACTIVE) | `06-context/30-areas/rfc/active/rfc-protocol-20260215-02.md` |
@@ -47,22 +61,18 @@
 | 🔄 | 🧠 RFC-025: ACEA — 自主认知引擎激活协议 (ACTIVE) | `06-context/30-areas/rfc/active/rfc-025-autonomous-cognitive-activation-20260225.md` |
 | 🔄 | RFC: 信任圆环架构与 ZK-PoA 安全强化 (Trust Circles & ZK-PoA Hardening) (ACTIVE) | `06-context/30-areas/rfc/active/rfc--trust-circles-zkpoa-hardening--20260226.md` |
 | 🔄 | RFC Triaging — Epoch Beta (2026-02-19) (ACTIVE) | `06-context/30-areas/rfc/active/rfc-triaging-20260219.md` |
+| 🔄 | RFC-007: Emotional Residual Extraction (LoRA/Prompt Injection) (ACTIVE) | `06-context/30-areas/rfc/active/RFC-007-emotional-residuals.md` |
 | ⏳ | RFC-008: Resource Marketplace & Digital Life Energy Model (DRAFT) | `06-context/30-areas/rfc/active/rfc-008-resource-market.md` |
-| ⏳ | RFC-018: Operations Pillar — Digital Immune System & Autonomous CI/CD (DRAFT) | `06-context/30-areas/rfc/active/rfc-018-operations-pillar.md` |
+| 🔄 | RFC-018: Operations Pillar — Digital Immune System & Autonomous CI/CD (ACTIVE) | `06-context/30-areas/rfc/active/rfc-018-operations-pillar.md` |
 | 🔄 | RFC: Synapse Protocol v1 (SSOT & Holographic Entanglement) (ACTIVE) | `06-context/30-areas/rfc/active/rfc-synapse-protocol-v1.md` |
 | 🔄 | 📜 RFC 协议 (Request for Comments Protocol) — L2 治理层 (ACTIVE) | `06-context/30-areas/rfc/active/rfc-protocol.md` |
 | 🔄 | RFC-0XX: 治理工具统一与增强方案 (ACTIVE) | `06-context/30-areas/rfc/active/rfc-governance-unification-20260226.md` |
-| ⏳ | 📜 RFC: LinearRAG 语义检索集成 (LinearRAG Integration) (DRAFT) | `06-context/30-areas/rfc/drafts/rfc-linear-rag-integration-20260218.md` |
 | 🔄 | 提案：系统卫生修复（按序执行） (ACTIVE) | `06-context/30-areas/rfc/drafts/prop-system-hygiene-seq-fixes-20260215.md` |
-| ⏳ | 📜 RFC: 自主演化重构提议 - 08-infrastructure/02-systems/matrix (DRAFT) | `06-context/30-areas/rfc/drafts/rfc-auto-refactor-matrix-20260218-1931.md` |
 | ⏳ | RFC-021: Bio-SkillForge (Autonomous Strategy Distillation) (DRAFT) | `06-context/30-areas/rfc/drafts/rfc-021-skillforge-realization.md` |
 | ⏳ | RFC-022: Sovereign Bridge (Relay & PARA Refactor) (DRAFT) | `06-context/30-areas/rfc/drafts/rfc-022-sovereign-relay.md` |
-| ⏳ | RFC-019: Matrix-Graph Architecture & Recursive SkillForge (Detailed Spec) (WIP) | `06-context/30-areas/rfc/drafts/rfc-019-synapse-matrix-upgrade.md` |
-| ⏳ | 📜 RFC: 自主演化重构提议 - 08-infrastructure/02-systems/matrix (DRAFT) | `06-context/30-areas/rfc/drafts/rfc-auto-refactor-matrix-20260218-1933.md` |
 | ⏳ | RFC-020: Quantum Bridge v2 (Code Mode & GBNF) (DRAFT) | `06-context/30-areas/rfc/drafts/rfc-020-quantum-bridge-v2.md` |
-| ⏳ | 📜 RFC: 自主演化重构提议 - 08-infrastructure/02-systems/matrix (DRAFT) | `06-context/30-areas/rfc/drafts/rfc-auto-refactor-matrix-20260218-1932.md` |
-| ⏳ | RFC: Autonomy Protocol - The "Curiosity Loop" (Cortex 2.0) (DRAFT) | `06-context/20-projects/rfc_active/rfc-autonomy-protocol-v1.md` |
-| ⏳ | RFC: Argus - Autonomous Knowledge Acquisition Layer (Sensor Layer) (DRAFT) | `06-context/20-projects/rfc_active/rfc-sensor-layer-v1.md` |
+| 🔄 | RFC: Autonomy Protocol - The "Curiosity Loop" (Cortex 2.0) (ACTIVE) | `06-context/20-projects/rfc_active/rfc-autonomy-protocol-v1.md` |
+| 🔄 | RFC: Argus - Autonomous Knowledge Acquisition Layer (Sensor Layer) (ACTIVE) | `06-context/20-projects/rfc_active/rfc-sensor-layer-v1.md` |
 
 ## 💻 Codebase TODOs
 | Status | Task | Source |
@@ -6448,7 +6458,7 @@
 | ⏳ | normalize IPv6 address as per RFC 5952 | `.runtime/nodes/08-infrastructure--02-systems--ui-user-modules/ajv/dist/ajv.bundle.js:6260` |
 | ⏳ | add a `localStorage` variable to explicitly enable/disable colors | `.runtime/nodes/08-infrastructure--02-systems--ui-user-modules/debug/src/browser.js:111` |
 | ⏳ | replace with es-abstract 2024 implementation | `.runtime/nodes/08-infrastructure--02-systems--ui-user-modules/object.groupby/implementation.js:8` |
-| ⏳ | [P0]`) 时，Pulsar 必须能够主动唤醒 `Sisyphus` 代理进行处理。 | `06-context/30-areas/rfc/sealed/rfc-task-governance-system-20260217.md:24` |
+| ⏳ | [P0]`) 时，Pulsar 必须能够主动唤醒 `Sisyphus` 代理进行处理。 | `06-context/30-areas/rfc/sealed/rfc-task-governance-system-20260217.md:27` |
 | ⏳ | RFC 效果评估 | `06-context/30-areas/rfc/archive/completed/rfc-post-change-closure-protocol-20260215.md:216` |
 | ⏳ | 图谱扩散审查 | `06-context/30-areas/rfc/archive/completed/rfc-post-change-closure-protocol-20260215.md:242` |
 | ⏳ | 修复回归验证 | `06-context/30-areas/rfc/archive/completed/rfc-post-change-closure-protocol-20260215.md:267` |
