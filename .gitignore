@@ -63,6 +63,8 @@ test_hive.db
 test_brain.db
 test_audit.db
 test_hive_memory.db
+test_amp.db-shm
+test_amp.db-wal
 .obsidian/workspace.json
 .obsidian/app.json
 .obsidian/graph.json

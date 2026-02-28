@@ -9,5 +9,49 @@
       "Archived old memory",
       "Persisted state checkpoint"
     ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T09:52:05.884610",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T09:52:05.927083",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T09:52:05.974438",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
+  },
+  {
+    "level": "CRITICAL",
+    "timestamp": "2026-02-28T09:56:34.095893",
+    "message": "Emergency compact protocol executed",
+    "actions_taken": [
+      "Froze event queue",
+      "Compressed context",
+      "Archived old memory",
+      "Persisted state checkpoint"
+    ]
   }
 ]

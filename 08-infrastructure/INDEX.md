@@ -30,5 +30,6 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 ## Directory
 - [AGENTS.md](./AGENTS.md)
 - [matrix_data.json](./matrix_data.json)
+- [heartbeat.json](./heartbeat.json)
 
 - [INDEX.md](./INDEX.md)

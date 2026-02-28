@@ -130,6 +130,14 @@ export SHAREDBRAIN_SOVEREIGN_KEY=<32 chars min>
 
 请阅读 [**CONTRIBUTING.md**](./CONTRIBUTING.md) — 包含 RFC 提案流程、提交规范和 pre-commit 门控说明。
 
+## 📋 其他标准文件
+
+| 文件 | 说明 |
+| :--- | :--- |
+| [**CHANGELOG.md**](./CHANGELOG.md) | 版本变更历史 |
+| [**SECURITY.md**](./SECURITY.md) | 安全漏洞披露政策 |
+| [**CODE_OF_CONDUCT.md**](./CODE_OF_CONDUCT.md) | 社区行为准则 |
+
 ---
 
 _最后更新: 2026-02-28 | 版本: v5.4.0 | 维护者: @Prime_

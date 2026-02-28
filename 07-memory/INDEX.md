@@ -37,5 +37,9 @@ SharedBrain 的持久化记忆层。包含全知审计链 (Omniscient Chain)、�
 
 ## Directory
 - [AGENTS.md](./AGENTS.md)
+- [admin_log.json](./admin_log.json)
+- [fingerprints.json](./fingerprints.json)
+- [experiences.json](./experiences.json)
+- [intents.json](./intents.json)
 
 - [INDEX.md](./INDEX.md)
