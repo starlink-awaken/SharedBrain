@@ -149,3 +149,8 @@ tool_integration_analysis.md
 
 # Auto-generated feedback/terminology reports (runtime artifacts)
 07-memory/06-feedback/terminology-reports/
+
+# Runtime artifacts that must never be tracked
+02-heaven/test_shield.md
+l0_audit.db
+*.audit.db
