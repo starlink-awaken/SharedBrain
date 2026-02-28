@@ -15,7 +15,7 @@ lib = ["py.typed"]
 
 [project]
 name = "sharedbrain"
-version = "5.4.0"
+version = "5.4.1"
 description = "A constitutionalized personal AI infrastructure - Digital Life OS"
 readme = "README.md"
 license = { text = "MIT" }
