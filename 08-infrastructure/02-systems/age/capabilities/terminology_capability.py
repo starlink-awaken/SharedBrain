@@ -16,6 +16,9 @@ from ..models import CapabilityMetadata, ExecutionContext, ExecutionResult
 
 logger = logging.getLogger(__name__)
 
+# Directory containing this file — used as a base for relative path searches
+_SYSTEMS = Path(__file__).parent.parent.parent
+
 
 class TerminologyCapability(Capability):
     """
@@ -29,13 +32,42 @@ class TerminologyCapability(Capability):
 
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.terminology_checker_path = (
-            root_dir / "10-support" / "01-scripts" / "terminology_checker.py"
-        )
+        self.terminology_checker_path = self._find_checker(root_dir)
         self.last_violations = []
         self.last_scan_time: datetime | None = None
 
-        logger.info("📚 TerminologyCapability initialized")
+        if self.terminology_checker_path is None:
+            logger.warning(
+                "📚 terminology_checker.py not found in any search path; "
+                "terminology checks will be skipped"
+            )
+        else:
+            logger.info(
+                "📚 TerminologyCapability initialized (checker: %s)",
+                self.terminology_checker_path,
+            )
+
+    @classmethod
+    def _find_checker(cls, root_dir: Path) -> "Path | None":
+        """
+        Search for terminology_checker.py in multiple candidate locations.
+
+        Candidates (in priority order):
+        1. ``_SYSTEMS/`` — same tree as the capability package itself
+        2. ``_SYSTEMS/../../../10-support/01-scripts/`` — three levels up then into support
+        3. ``root_dir / 10-support / 01-scripts /`` — explicit root-relative path
+
+        Returns the first existing path, or ``None`` if none are found.
+        """
+        candidates = [
+            _SYSTEMS / "terminology_checker.py",
+            (_SYSTEMS / ".." / ".." / ".." / "10-support" / "01-scripts" / "terminology_checker.py").resolve(),
+            root_dir / "10-support" / "01-scripts" / "terminology_checker.py",
+        ]
+        for candidate in candidates:
+            if candidate.exists():
+                return candidate
+        return None
 
     def execute(self, context: ExecutionContext) -> ExecutionResult:
         """
@@ -45,6 +77,24 @@ class TerminologyCapability(Capability):
         - level: Scan level (1, 2, or 3)
         - targets: Optional list of specific files to check
         """
+        # Graceful fallback when the checker script is unavailable
+        if self.terminology_checker_path is None:
+            logger.warning(
+                "📚 Skipping terminology check: terminology_checker.py not found"
+            )
+            return ExecutionResult(
+                success=True,
+                data={
+                    'status': 'SKIPPED',
+                    'message': (
+                        "terminology_checker.py was not found in any of the expected "
+                        "locations; install it under 10-support/01-scripts/ to enable checks"
+                    ),
+                    'violations': [],
+                },
+                metrics={'violation_count': 0, 'files_scanned': 0},
+            )
+
         try:
             # Get scan level from context
             level = context.parameters.get('level', 1)
@@ -138,8 +188,11 @@ class TerminologyCapability(Capability):
         Returns:
             List of dicts with keys: term, file, line, violation
         """
-        if not self.terminology_checker_path.exists():
-            logger.warning(f"📚 terminology_checker.py not found at {self.terminology_checker_path}")
+        if self.terminology_checker_path is None or not self.terminology_checker_path.exists():
+            logger.warning(
+                "📚 terminology_checker.py not found at %s",
+                self.terminology_checker_path,
+            )
             return []
 
         try:
@@ -294,4 +347,4 @@ class TerminologyCapability(Capability):
     def health_check(self) -> bool:
         """Check capability health."""
         # Check if terminology checker script exists
-        return self.terminology_checker_path.exists()
+        return self._find_checker(self.root_dir) is not None

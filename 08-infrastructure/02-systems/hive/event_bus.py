@@ -2,6 +2,9 @@
 # This module is retained for backward-compat only. Do NOT add new subscribers here.
 # Migration guide: https://github.com/SharedBrain/SharedBrain/blob/main/04-governance/01-rfc/RFC-017-phase3-runtime-integration.md
 #
+# For a backward-compatible migration shim that emits targeted warnings and
+# provides wrap_for_phase3() bridging, use hive.event_bus_compat instead.
+#
 # Active callers that must migrate to phase3/bus (RFC-014 tracking):
 #   - hive/telemetry_api.py
 #   - 10-support/03-bridge/sharedbrain-interface.py

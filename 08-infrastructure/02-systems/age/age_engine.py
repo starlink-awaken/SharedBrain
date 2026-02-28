@@ -9,7 +9,8 @@ from typing import Any
 
 from .capability_manager import CapabilityManager
 from .execution_engine import ExecutionEngine
-from .models import Trigger, TriggerType
+from .governor import PolicyGovernor
+from .models import GovernorAction, Policy, Trigger, TriggerType
 from .policy_engine import PolicyEngine
 from .scheduler import Scheduler
 
@@ -21,9 +22,12 @@ class AGEEngine:
     Main AGE Engine that orchestrates all components.
     """
 
-    def __init__(self, root_dir: Path, event_bus: Any | None = None):
+    def __init__(self, root_dir: Path, event_bus: Any | None = None, governor: PolicyGovernor | None = None):
         self.root_dir = root_dir
         self.bus = event_bus
+
+        # Governor: safety-boundary enforcer (injectable for tests)
+        self.governor = governor if governor is not None else PolicyGovernor()
 
         # Initialize components
         policy_config = root_dir / "04-governance" / "04-policies" / "age-policies.yaml"
@@ -81,11 +85,16 @@ class AGEEngine:
             logger.error(f"Policy not found: {policy_name}")
             return None
 
+        # Governor check before scheduling
+        allowed = self._govern_policies([policy])
+        if not allowed:
+            return None
+
         # Create manual trigger
         trigger = Trigger(type=TriggerType.MANUAL, command=f"manual:{policy_name}")
 
         # Schedule execution
-        execution_ids = self.scheduler.schedule([policy], trigger)
+        execution_ids = self.scheduler.schedule(allowed, trigger)
 
         if execution_ids:
             logger.info(f"Manually triggered policy: {policy_name}, execution: {execution_ids[0]}")
@@ -107,9 +116,11 @@ class AGEEngine:
         policies = self.policy_engine.match_policies(trigger)
 
         if policies:
-            execution_ids = self.scheduler.schedule(policies, trigger)
-            logger.info(f"Pulse {interval} triggered {len(execution_ids)} policies")
-            return len(execution_ids)
+            allowed = self._govern_policies(policies)
+            if allowed:
+                execution_ids = self.scheduler.schedule(allowed, trigger)
+                logger.info(f"Pulse {interval} triggered {len(execution_ids)} policies")
+                return len(execution_ids)
 
         return 0
 
@@ -127,9 +138,11 @@ class AGEEngine:
         policies = self.policy_engine.match_policies(trigger)
 
         if policies:
-            execution_ids = self.scheduler.schedule(policies, trigger)
-            logger.info(f"Event '{event_pattern}' triggered {len(execution_ids)} policies")
-            return len(execution_ids)
+            allowed = self._govern_policies(policies)
+            if allowed:
+                execution_ids = self.scheduler.schedule(allowed, trigger)
+                logger.info(f"Event '{event_pattern}' triggered {len(execution_ids)} policies")
+                return len(execution_ids)
 
         return 0
 
@@ -142,6 +155,30 @@ class AGEEngine:
             'scheduler': self.scheduler.get_status(),
             'capability_health': self.capability_manager.health_check()
         }
+
+    def _govern_policies(self, policies: list[Policy]) -> list[Policy]:
+        """Run every policy through the governor and return those that are ALLOWED.
+
+        REJECTED and SOFT_MODE policies are audit-logged but never scheduled.
+        """
+        allowed: list[Policy] = []
+        for policy in policies:
+            decision = self.governor.evaluate(policy)
+            if decision.action == GovernorAction.ALLOW:
+                allowed.append(policy)
+            elif decision.action == GovernorAction.SOFT_MODE:
+                logger.info(
+                    "Governor SOFT_MODE — policy %r demoted to observation-only: %s",
+                    policy.name,
+                    decision.reason,
+                )
+            else:  # REJECT
+                logger.warning(
+                    "Governor REJECT — policy %r blocked: %s",
+                    policy.name,
+                    decision.reason,
+                )
+        return allowed
 
     def _subscribe_to_events(self) -> None:
         """Subscribe to system events"""

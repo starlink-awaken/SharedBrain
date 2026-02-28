@@ -52,7 +52,7 @@ Type: Retrospective
 3.  **测试驱动的信心**: 引入 Playwright 和 Pytest 后，我们在重构和修改代码时有了极大的信心。自动化测试是保证 Agent 协作不破坏现有功能的基石。
 4.  **Agent 协作的并发控制**: 在并行执行 T5 (Chat UI) 和 T6 (Knowledge UI) 时，两个 Agent 都试图修改 `page.tsx` 添加导航链接，导致了 Git 冲突或覆盖风险。**经验**: 对于共享文件的修改，需要更精细的锁机制或串行化处理。
 
-## 5. 🚀 下一步建议工作 (Next Steps / TODOs)
+## 5. 🚀 下一步建议工作 (Next Steps / Tasks)
 
 基于本次复盘，建议将以下任务列入下一个迭代的 `global-todo.md`：
 

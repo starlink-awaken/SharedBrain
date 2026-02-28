@@ -9,6 +9,25 @@ from enum import Enum
 from typing import Any
 
 
+class GovernorAction(str, Enum):
+    """Actions that the PolicyGovernor may issue for a policy."""
+
+    ALLOW = "ALLOW"
+    REJECT = "REJECT"
+    SOFT_MODE = "SOFT_MODE"
+
+
+@dataclass
+class GovernorDecision:
+    """Immutable record of a single PolicyGovernor evaluation."""
+
+    policy_id: str
+    action: GovernorAction
+    reason: str
+    timestamp: datetime
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
 class Layer(str, Enum):
     """Governance layers"""
     L0 = "L0"  # Heaven Layer - Immutable rules

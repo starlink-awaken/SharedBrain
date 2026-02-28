@@ -17,7 +17,16 @@ Authority: 03-vision/INDEX.md
 
 ## 1. Charter
 
-Phase 3 (Symbiosis) defines the Q3-Q4 2026 operating model for deep Human-AI collaboration through Neural Link, Shared Context, Co-Creation, and Dynamic Squads. It extends Phase 1 (Genesis) ✅ by preserving origin traceability and constitutional intent, and it matures Phase 2 (Autopoiesis) 🔄 by turning self-maintenance into cross-layer, evidence-driven collaboration. The North Star alignment is explicit: Primary metrics validate user-visible value, Secondary metrics validate capability growth, and Tertiary metrics validate system health under governance constraints. This blueprint is the synthesis layer that binds Action A, Action B, Action C, and the control plane into one execution contract for L-2 through L4.
+Phase 3 (Symbiosis) defines the Q3-Q4 2026 operating model for deep Human-AI collaboration
+through Neural Link, Shared Context, Co-Creation, and Dynamic Squads.
+It extends Phase 1 (Genesis) ✅ by preserving origin traceability and constitutional intent,
+and it matures Phase 2 (Autopoiesis) 🔄 by turning self-maintenance into cross-layer,
+evidence-driven collaboration.
+The North Star alignment is explicit: Primary metrics validate user-visible value,
+Secondary metrics validate capability growth, and Tertiary metrics validate system health
+under governance constraints.
+This blueprint is the synthesis layer that binds Action A, Action B, Action C, and the
+control plane into one execution contract for L-2 through L4.
 
 ## 2. OKR Framework
 
@@ -80,7 +89,12 @@ Control plane schema authority: `.sisyphus/plans/phase3-control-plane.yaml`.
 
 ## 6. Action A: Context Bus
 
-Action A establishes a unified messaging backbone with 15 canonical message types, dual-channel semantics inherited from Hive (broadcast bulletin and directed inbox), and RACI-aligned pub/sub accountability. The contract standardizes envelope schema, lifecycle states, ACK behavior, and auditable 3PC logging so cross-layer context flow is deterministic and traceable. Contract reference: `04-governance/02-protocols/context-bus-contract.md`. Gate dependencies: G0 (constitutional) and G1 (schema/cross-reference).
+Action A establishes a unified messaging backbone with 15 canonical message types,
+dual-channel semantics inherited from Hive (broadcast bulletin and directed inbox), and
+RACI-aligned pub/sub accountability. The contract standardizes envelope schema, lifecycle
+states, ACK behavior, and auditable 3PC logging so cross-layer context flow is deterministic
+and traceable. Contract reference: `04-governance/02-protocols/context-bus-contract.md`.
+Gate dependencies: G0 (constitutional) and G1 (schema/cross-reference).
 
 ## 7. Action B: Dynamic Squads
 
@@ -96,7 +110,7 @@ Action C introduces the evidence-first governance loop across five fail-closed g
 | --- | --- | --- | --- | --- |
 | Phase 3.1 | Q3 2026 | Control Plane baseline adoption, Context Bus foundation rollout, ID/state conformance checks | G0, G1 | Delivery rate `{kpi_id: KPI-primary-prime_satisfaction, evidence_type: [constitutional_alignment, schema_validation]}`; schema pass rate `{kpi_id: KPI-tertiary-system_health, evidence_type: [schema_validation, cross_ref_check]}`; constitutional alignment score `{kpi_id: KPI-tertiary-system_health, evidence_type: [constitutional_alignment]}` |
 | Phase 3.2 | Q3-Q4 2026 | Dynamic Squad runtime, CCI matching workflow, gate automation for runtime and integration | G2, G3 | Squad formation time `{kpi_id: KPI-tertiary-system_health, evidence_type: [dependency_check, integration_check]}`; CCI mean score `{kpi_id: KPI-secondary-capability_growth, evidence_type: [dependency_check, layer_matrix_coverage]}`; cross-squad overhead `{kpi_id: KPI-tertiary-system_health, evidence_type: [cross_ref_check, dependency_check, integration_check]}` |
-| Phase 3.3 | Q4 2026 | Full Action A/B/C integration, KPI dashboard activation, stable operations evidence bundle | G4 | task_completion_rate `{kpi_id: KPI-primary-prime_satisfaction, evidence_type: [kpi_baseline, trend_stability]}`, response_quality_score `{kpi_id: KPI-primary-prime_satisfaction, evidence_type: [kpi_baseline, trend_stability]}`, feature_coverage `{kpi_id: KPI-secondary-capability_growth, evidence_type: [kpi_baseline, trend_stability]}`, learning_efficiency `{kpi_id: KPI-secondary-capability_growth, evidence_type: [kpi_baseline, trend_stability]}`, availability `{kpi_id: KPI-tertiary-system_health, evidence_type: [kpi_baseline, trend_stability]}`, response_latency_seconds `{kpi_id: KPI-tertiary-system_health, evidence_type: [kpi_baseline, trend_stability]}`, error_rate `{kpi_id: KPI-tertiary-system_health, evidence_type: [kpi_baseline, trend_stability]}` |
+| Phase 3.3 | Q4 2026 | Full Action A/B/C integration, KPI dashboard activation, stable operations evidence bundle | G4 | task_completion_rate, response_quality_score `(KPI-primary-prime_satisfaction)`; feature_coverage, learning_efficiency `(KPI-secondary-capability_growth)`; availability, response_latency_seconds, error_rate `(KPI-tertiary-system_health)` — evidence_type: kpi_baseline, trend_stability |
 
 ## 10. Risk Register
 

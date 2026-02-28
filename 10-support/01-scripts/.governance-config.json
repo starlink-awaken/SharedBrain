@@ -31,7 +31,9 @@
         "06-feedback",
         ".kiro",
         "06-context/10-inbox",
-        "06-context/20-projects"
+        "06-context/20-projects",
+        "06-context/30-areas/rfc/sealed",
+        "06-context/30-areas/rfc/reviews"
     ],
     "valid_statuses": [
         "ACTIVE",

@@ -110,6 +110,15 @@ IGNORED_DIRS = set(
     )
 )
 
+# Path-based ignored prefixes: entries that contain a path separator are matched
+# against rel_path prefixes rather than against bare directory names during os.walk.
+# This allows entries like "06-context/10-inbox" to work correctly.
+_IGNORED_PATH_PREFIXES = frozenset(
+    e.replace("\\", "/") for e in IGNORED_DIRS if "/" in e or "\\" in e
+)
+# Pure directory-name entries (no path separator) are used in the os.walk dirs filter.
+_IGNORED_DIR_NAMES = frozenset(e for e in IGNORED_DIRS if "/" not in e and "\\" not in e)
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Checker Functions
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -541,14 +550,21 @@ def run_check(
             md_files.append((filepath, rel_path))
     else:
         for root, dirs, filenames in os.walk(ROOT_DIR):
-            # Filter ignored directories
-            dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]
+            # Filter ignored directories by bare name (fast, prevents descending)
+            dirs[:] = [d for d in dirs if d not in _IGNORED_DIR_NAMES]
 
             root_path = Path(root)
             for filename in filenames:
                 if filename.endswith(".md"):
                     filepath = root_path / filename
-                    rel_path = str(filepath.relative_to(ROOT_DIR))
+                    rel_path = str(filepath.relative_to(ROOT_DIR)).replace("\\", "/")
+
+                    # Skip files whose rel_path starts with a path-based ignored prefix
+                    if any(
+                        rel_path.startswith(prefix + "/") or rel_path == prefix
+                        for prefix in _IGNORED_PATH_PREFIXES
+                    ):
+                        continue
 
                     # Skip archive and backup directories
                     if "archive" in rel_path.lower() or "backup" in rel_path.lower():
