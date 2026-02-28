@@ -261,7 +261,36 @@ def _ensure_tables(conn: sqlite3.Connection) -> None:
 
 
 def refresh_index(records: list[RFCRecord], db_path: Path = HIVE_DB) -> None:
-    """Rebuild rfc_records + rfc_dependencies + rfcs tables in HIVE_CORE.db."""
+    """Rebuild rfc_records + rfc_dependencies + rfcs tables in HIVE_CORE.db.
+
+    WIRE-UP — RFC completion → retro/experience hook
+    ─────────────────────────────────────────────────
+    When an RFC transitions to DONE status, call ``on_rfc_completed`` so that
+    both the ``retros`` DB table and ``experiences.json`` are written.
+
+    Example wire-up (call before or after refresh_index):
+
+        from sys import path as _sys_path
+        _sys_path.insert(0, str(ROOT / "08-infrastructure/02-systems/memory"))
+        from rfc_retro_hook import on_rfc_completed
+
+        # Compare old vs new status for each record:
+        for r in records:
+            old_rec = get_record(r.id, db_path)
+            old_status = (old_rec or {}).get("status", "")
+            if old_status != "DONE" and r.status == "DONE":
+                on_rfc_completed(
+                    rfc_id=r.id,
+                    rfc_data={
+                        "title": r.title,
+                        "description": r.title,
+                        "strategy": r.strategy or "general",
+                        "cost_ecu": r.cost_ecu,
+                        "file_path": r.file_path,
+                    },
+                    db_path=db_path,
+                )
+    """
     now = time.time()
     with sqlite3.connect(db_path) as conn:
         _ensure_tables(conn)

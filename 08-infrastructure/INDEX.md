@@ -41,5 +41,7 @@ SharedBrain 的技术基石。包含治理引擎、感知系统、内存管理�
 - [event_log.py](./event_log.py)
 - [synapse_graph.py](./synapse_graph.py)
 - [memrl_engine.py](./memrl_engine.py)
+- [linear_rag_core.py](./linear_rag_core.py)
+- [rfc_retro_hook.py](./rfc_retro_hook.py)
 
 - [INDEX.md](./INDEX.md)
