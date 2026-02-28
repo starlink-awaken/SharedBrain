@@ -83,6 +83,16 @@ class EventLogManager:
                     idempotency_key TEXT NOT NULL UNIQUE
                 )
             """)
+            # RFC-015 3-B: Dead-letter queue table for failed 3PC commits
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS dead_letter_queue (
+                    id          TEXT    PRIMARY KEY,
+                    failed_at   REAL    NOT NULL,
+                    payload     TEXT    NOT NULL,
+                    retry_count INTEGER NOT NULL DEFAULT 0,
+                    error       TEXT    NOT NULL DEFAULT ''
+                )
+            """)
             # Migration check for existing databases
             cursor = conn.execute("PRAGMA table_info(events)")
             columns = [info[1] for info in cursor.fetchall()]
@@ -554,6 +564,113 @@ class EventLogManager:
         self.stop_event.set()
         if self.worker_thread.is_alive():
             self.worker_thread.join(timeout=2.0)
+
+    # ------------------------------------------------------------------
+    # RFC-015 3-B: SQLite Dead-Letter Queue (P3-B)
+    # ------------------------------------------------------------------
+
+    def enqueue_dlq(self, payload: dict[str, Any], error: str) -> str:
+        """Persist a failed item to the ``dead_letter_queue`` SQLite table.
+
+        This is the durable, DB-backed counterpart to the file-based
+        ``_dlq_save``; it survives crashes and provides queryable history.
+
+        Parameters
+        ----------
+        payload:
+            The original event payload dict that failed to sync.
+        error:
+            Human-readable error description from the failing sync attempt.
+
+        Returns
+        -------
+        str
+            The assigned ``id`` for the new DLQ row.
+        """
+        import uuid as _uuid
+
+        dlq_id = _uuid.uuid4().hex
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute(
+                    """INSERT OR REPLACE INTO dead_letter_queue
+                           (id, failed_at, payload, retry_count, error)
+                       VALUES (?, ?, ?, 0, ?)""",
+                    (dlq_id, time.time(), json.dumps(payload), error),
+                )
+                conn.commit()
+        except sqlite3.Error as exc:
+            logging.warning("[EventLog] enqueue_dlq failed: %s", exc)
+        return dlq_id
+
+    def drain_dlq(self, max_retries: int = 3) -> int:
+        """Retry items in ``dead_letter_queue``, removing those that succeed.
+
+        Each item whose ``retry_count`` is already ≥ *max_retries* is left in
+        the table (callers can inspect or purge manually).  Successfully
+        re-synced items are deleted from the table.
+
+        Parameters
+        ----------
+        max_retries:
+            Maximum number of retry attempts to honour before giving up on an
+            item.
+
+        Returns
+        -------
+        int
+            Number of items successfully drained (re-synced and deleted).
+        """
+        drained = 0
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                rows = conn.execute(
+                    "SELECT id, payload, retry_count FROM dead_letter_queue"
+                ).fetchall()
+        except sqlite3.Error as exc:
+            logging.warning("[EventLog] drain_dlq read failed: %s", exc)
+            return 0
+
+        for dlq_id, payload_json, retry_count in rows:
+            if retry_count >= max_retries:
+                logging.warning(
+                    "[EventLog] DLQ item %s exhausted retries (%d); skipping", dlq_id, retry_count
+                )
+                continue
+
+            try:
+                payload_dict = json.loads(payload_json) if payload_json else {}
+            except json.JSONDecodeError:
+                payload_dict = {}
+
+            try:
+                # Re-enqueue to the live processing pipeline
+                event_id = self.append_event(
+                    payload_dict.get("type", "dlq_retry"),
+                    payload_dict,
+                )
+                if event_id:
+                    # Remove from DLQ on success
+                    with sqlite3.connect(self.db_path) as conn:
+                        conn.execute(
+                            "DELETE FROM dead_letter_queue WHERE id = ?", (dlq_id,)
+                        )
+                        conn.commit()
+                    drained += 1
+            except Exception as exc:
+                logging.warning("[EventLog] DLQ drain retry failed for %s: %s", dlq_id, exc)
+                # Increment retry counter
+                try:
+                    with sqlite3.connect(self.db_path) as conn:
+                        conn.execute(
+                            "UPDATE dead_letter_queue SET retry_count = retry_count + 1 WHERE id = ?",
+                            (dlq_id,),
+                        )
+                        conn.commit()
+                except sqlite3.Error:
+                    pass
+
+        return drained
 
 
 if __name__ == "__main__":

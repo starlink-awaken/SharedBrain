@@ -10,6 +10,7 @@ from typing import Any
 from .capability_manager import CapabilityManager
 from .execution_engine import ExecutionEngine
 from .governor import PolicyGovernor
+from .mapek import MAPEKLoop
 from .models import GovernorAction, Policy, Trigger, TriggerType
 from .policy_engine import PolicyEngine
 from .scheduler import Scheduler
@@ -38,17 +39,33 @@ class AGEEngine:
 
         self._running = False
 
+        # MAPE-K loop (initialised lazily in start())
+        self._mapek_loop: MAPEKLoop | None = None
+
         # Subscribe to events early if bus available
         if self.bus:
             self._subscribe_to_events()
 
         logger.info("AGE Engine initialized")
 
-    def start(self) -> None:
-        """Start AGE Engine"""
+    def start(self, config: dict | None = None) -> None:
+        """Start AGE Engine.
+
+        Parameters
+        ----------
+        config:
+            Optional runtime configuration dict.  Recognised keys:
+
+            * ``mape_k_enabled`` (bool, default ``True``) — start the MAPE-K
+              background loop.
+            * ``mape_k_interval_hours`` (float, default ``1``) — cadence of
+              the MAPE-K cycle in hours.
+        """
         if self._running:
             logger.warning("AGE Engine already running")
             return
+
+        cfg = config or {}
 
         # Load policies
         self.policy_engine.load_policies()
@@ -57,12 +74,29 @@ class AGEEngine:
         self.scheduler.start(self.execution_engine)
 
         self._running = True
+
+        # Start MAPE-K background loop when enabled
+        mape_k_enabled: bool = cfg.get("mape_k_enabled", True)
+        if mape_k_enabled:
+            interval_hours: float = cfg.get("mape_k_interval_hours", 1.0)
+            interval_seconds = interval_hours * 3_600.0
+            self._mapek_loop = MAPEKLoop(interval_seconds=interval_seconds)
+            self._mapek_loop.start(self)
+            logger.info(
+                "MAPE-K loop enabled (interval=%.1f h)", interval_hours
+            )
+
         logger.info("AGE Engine started")
 
     def stop(self) -> None:
         """Stop AGE Engine"""
         if not self._running:
             return
+
+        # Stop MAPE-K loop first so it doesn't fire during shutdown
+        if self._mapek_loop is not None:
+            self._mapek_loop.stop()
+            self._mapek_loop = None
 
         self.scheduler.stop()
         self.execution_engine.shutdown()

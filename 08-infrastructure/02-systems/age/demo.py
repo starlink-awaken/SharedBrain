@@ -9,11 +9,18 @@ import sys
 import time
 from pathlib import Path
 
-# Add parent directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+# ── Path bootstrap so `age.*` and all SharedBrain imports resolve correctly ─
+_ROOT = Path(__file__).resolve().parent.parent.parent.parent  # SharedBrain root
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
-from age.age_engine import AGEEngine
-from age.capabilities.example_capability import ExampleCapability
+try:
+    import lib.bootstrap  # noqa: F401 — sets up all source-root paths
+except ImportError:
+    pass  # Running from a context that already has paths configured
+
+from age.age_engine import AGEEngine  # noqa: E402
+from age.capabilities.example_capability import ExampleCapability  # noqa: E402
 
 # Configure logging
 logging.basicConfig(
