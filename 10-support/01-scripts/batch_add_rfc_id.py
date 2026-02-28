@@ -26,7 +26,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "10-support/01-scripts"))
 import rfc_scanner  # noqa: E402
 
-
 # ── ID derivation (fallback, not normally needed) ────────────────────────────
 
 def _derive_id_from_path(file_path: Path) -> str:

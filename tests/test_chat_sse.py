@@ -162,7 +162,7 @@ class TestSSEEventSequence:
     def test_data_lines_present_in_body(self):
         _mock_router_instance.route_stream.return_value = iter(["Hello", " world"])
         resp = client.post("/api/chat", json={"message": "test"})
-        data_lines = [l for l in resp.text.splitlines() if l.strip().startswith("data:")]
+        data_lines = [line for line in resp.text.splitlines() if line.strip().startswith("data:")]
         assert len(data_lines) > 0, "Response body should contain 'data:' lines"
 
 
@@ -236,7 +236,7 @@ class TestSSEProtocolFormat:
     def test_each_data_line_starts_with_data_colon(self):
         _mock_router_instance.route_stream.return_value = iter(["Hi"])
         resp = client.post("/api/chat", json={"message": "ping"})
-        non_empty = [l for l in resp.text.splitlines() if l.strip()]
+        non_empty = [line for line in resp.text.splitlines() if line.strip()]
         for line in non_empty:
             assert line.startswith("data:"), f"Line does not start with 'data:': {line!r}"
 

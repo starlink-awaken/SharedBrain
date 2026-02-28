@@ -76,20 +76,20 @@ System-wide critical task tracking for Epoch Beta v5.2 (The Hive Sovereignty).
 
 ### From .sisyphus Plans (Status Updates)
 
-#### Sprint 0 Calibration - Partial Complete ⚠️
+#### Sprint 0 Calibration - Complete ✅ 2026-02-27
 - [x] Complete `test_sprint0_calibration.py` — installed freezegun, 75/75 tests pass ✅ 2026-02-27
 - [x] Implement timeout tests (48h/72h) using freezegun — all timeout classes pass ✅ 2026-02-27
 - [x] Verify SOFT_MODE audit logging — all risk scenarios (RISK-001 to RISK-005 soft mode) pass ✅ 2026-02-27
 - **Reference**: `.sisyphus/plans/sprint-0-calibration-execution.md`
 
-#### V5 Post-MVP Hardening - Review Needed ⚠️
+#### V5 Post-MVP Hardening - Complete ✅ 2026-02-27
 - [x] Review `HiveMemory` — 675-line thread-safe impl, 46 tests pass (connection pool, RLock, EXCLUSIVE tx) ✅ 2026-02-27
 - [x] Verify ZK-PoA Handshake — Schnorr ZKP (RFC-3526 Group-14) implemented, 18 tests pass ✅ 2026-02-27
 - [x] Review ResidualExtractor — sanitize+extract pipeline with documented LLM mock, 2 tests pass ✅ 2026-02-27
 - [x] Update plan status — ReActLoop P2 review complete ✅ 2026-02-27
 - **Reference**: `.sisyphus/plans/v5-post-mvp-hardening.md`
 
-#### Agentic Workflow Phase 1 - Review Needed ⚠️
+#### Agentic Workflow Phase 1 - Complete ✅ 2026-02-27
 - [x] Verify `ReActLoop` controller implementation — real 602-line impl, 22 tests in tests/test_react_loop.py ✅ 2026-02-27
 - [x] Review unit tests for state transitions, timeout, error handling — 22 tests in test_react_loop.py ✅ 2026-02-27
 - [x] Document ReActLoop LLM stub integration points — _default_reasoning/_action/_observe have wiring comments ✅ 2026-02-27
