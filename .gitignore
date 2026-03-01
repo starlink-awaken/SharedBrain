@@ -154,3 +154,7 @@ tool_integration_analysis.md
 02-heaven/test_shield.md
 l0_audit.db
 *.audit.db
+
+# Z-Spore engine symlinks (pointing to Z-Spore/engine/)
+D-Genesis/organs/primordial_toolkit.py
+Z-Microkernel/organs/primordial_toolkit.py

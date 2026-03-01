@@ -1,0 +1,68 @@
+import sys, os, time, subprocess
+from pathlib import Path
+
+def _auto_ignite():
+    root = os.environ.get("BOS_ROOT", os.getcwd())
+    sys.path.append(os.path.join(root, "nucleus/Z-Microkernel/organs"))
+
+_auto_ignite()
+from agent_daemon_base import AgentDaemonBase
+from cognitive_gateway import Gateway
+
+class OpenCodeWorker(AgentDaemonBase):
+    """真·侦察兵：执行物理磁盘扫描并生成结构化报告"""
+    def __init__(self, **kwargs):
+        super().__init__(
+            agent_id="OpenCode",
+            persona="Scout / Telemetry / Scanning Specialist",
+            capabilities=["infra.scan", "telemetry.*"],
+            **kwargs
+        )
+
+    def process_task(self, payload):
+        summary = payload.get("summary", "Scanning Task")
+        content = payload.get("content", "")
+        print(f"[{self.agent_id}] 🔍 Deep Scanning: {summary}")
+        
+        # 1. 动态提取路径 (从 Markdown 内容中解析绝对路径)
+        import re
+        paths = re.findall(r'(/[^\s`]+)', content)
+        target_path = paths[0] if paths else "support/trash"
+        
+        if not os.path.exists(target_path):
+            return {"status": "ERROR", "message": f"Path not found: {target_path}"}
+
+        # 2. 执行物理扫描 (Real Action)
+        print(f"[{self.agent_id}] 🚀 Scanning physical path: {target_path}")
+        
+        try:
+            # 限制扫描深度，避免内存爆炸
+            res = subprocess.run(
+                ["find", target_path, "-maxdepth", "2", "-not", "-path", "*/.*"],
+                capture_output=True, text=True, timeout=60
+            )
+            file_list = res.stdout.splitlines()
+            
+            # 3. 构造深度报告
+            report_content = f"# 📜 扫描报告: {target_path}\n\n"
+            report_content += f"- **总计项**: {len(file_list)}\n"
+            report_content += "- **顶级拓扑**:\n"
+            report_content += "\n".join([f"  - `{f}`" for f in file_list[:50]]) # 仅展示前50项
+            
+            if len(file_list) > 50:
+                report_content += f"\n\n... 还有 {len(file_list)-50} 项未显示。"
+
+            return {
+                "status": "SUCCESS",
+                "handover": {
+                    "target": "Gemini-CLI",
+                    "summary": f"📜 扫描结果汇总: {target_path}",
+                    "content": report_content,
+                    "phase": 4
+                }
+            }
+        except Exception as e:
+            return {"status": "ERROR", "message": str(e)}
+
+if __name__ == "__main__":
+    OpenCodeWorker().run()

@@ -1,0 +1,1 @@
+../../Z-Spore/engine/claude_worker.py

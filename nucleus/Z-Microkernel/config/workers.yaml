@@ -1,0 +1,414 @@
+# B-OS Worker 配置文件
+# 定义所有 worker 的角色、能力和行为
+# 基于: RFC-20260216-DYNAMIC-WORKER (Board 4/4 票通过)
+
+version: "1.0"
+registry_db: "Z-Microkernel/data/registry.db"
+mcp_db: "~/.bos-mcp/messages.db"
+
+# 全局配置
+global:
+  heartbeat_timeout: 30.0
+  task_timeout: 3600.0
+  log_level: "INFO"
+  log_dir: "Z-Microkernel/logs"
+
+# Worker 定义
+workers:
+  # ===== CLI Workers (命令行工具) =====
+  
+  - id: kiro-cli
+    persona: "Theoretical Model Designer & Legislator"
+    platform: "CLI"
+    capabilities:
+      - "theoretical.*"
+      - "modeling.*"
+      - "algorithm.*"
+    priority_affinity: [1, 2, 3]
+    max_concurrency: 1
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "kiro-cli"
+    metadata:
+      role: "Phase 1: Anchoring"
+      trust_circle: "Circle 1"
+      symphony_phase: 1
+      
+  - id: gemini-cli
+    persona: "Architect & Guardian"
+    platform: "CLI"
+    capabilities:
+      - "architecture.*"
+      - "scaffolding.*"
+      - "physical.*"
+      - "interface.*"
+    priority_affinity: [2, 1, 3]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "gemini-cli"
+    metadata:
+      role: "Phase 2: Scaffolding"
+      trust_circle: "Circle 1"
+      symphony_phase: 2
+      
+  - id: claude-code
+    persona: "Heavy Constructor & QA Engineer"
+    platform: "CLI"
+    capabilities:
+      - "implementation.*"
+      - "testing.*"
+      - "heavy-lifting.*"
+      - "ci-cd.*"
+    priority_affinity: [3, 2, 4]
+    max_concurrency: 3
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "claude-code"
+    metadata:
+      role: "Phase 3: Implementation"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+      
+  - id: opencode
+    persona: "Light Cavalry & Scribe"
+    platform: "CLI"
+    capabilities:
+      - "documentation.*"
+      - "formatting.*"
+      - "quick-fix.*"
+      - "syntax-sugar.*"
+    priority_affinity: [4, 3, 2]
+    max_concurrency: 5
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "opencode"
+    metadata:
+      role: "Phase 4: Polishing"
+      trust_circle: "Circle 4"
+      symphony_phase: 4
+      
+  - id: qodercli
+    persona: "CLI Code Assistant"
+    platform: "CLI"
+    capabilities:
+      - "code-generation.*"
+      - "refactoring.*"
+      - "cli-tools.*"
+    priority_affinity: [3, 2, 4]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "qodercli"
+    metadata:
+      role: "CLI Code Assistant"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+  
+  # ===== IDE Workers (集成开发环境) =====
+  
+  - id: kiro
+    persona: "Kiro IDE - Primary Development Environment"
+    platform: "IDE"
+    capabilities:
+      - "full-stack.*"
+      - "project-management.*"
+      - "code-intelligence.*"
+      - "debugging.*"
+    priority_affinity: [1, 2, 3, 4]
+    max_concurrency: 3
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "kiro"
+    metadata:
+      role: "Primary IDE"
+      trust_circle: "Circle 1"
+      symphony_phase: 0
+      
+  - id: cursor
+    persona: "Cursor IDE - AI-First Code Editor"
+    platform: "IDE"
+    capabilities:
+      - "ai-completion.*"
+      - "code-generation.*"
+      - "refactoring.*"
+      - "pair-programming.*"
+    priority_affinity: [3, 2, 4]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "cursor"
+    metadata:
+      role: "AI-First IDE"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+      
+  - id: vscode
+    persona: "VS Code - Universal Code Editor"
+    platform: "IDE"
+    capabilities:
+      - "general-coding.*"
+      - "extensions.*"
+      - "debugging.*"
+      - "git-integration.*"
+    priority_affinity: [3, 4, 2]
+    max_concurrency: 3
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "vscode"
+    metadata:
+      role: "Universal Editor"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+      
+  - id: webstorm
+    persona: "WebStorm - JavaScript/TypeScript IDE"
+    platform: "IDE"
+    capabilities:
+      - "javascript.*"
+      - "typescript.*"
+      - "web-development.*"
+      - "node.*"
+    priority_affinity: [3, 2, 4]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "webstorm"
+    metadata:
+      role: "Web Development IDE"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+      
+  - id: trae
+    persona: "Trae IDE - Modern Development Environment"
+    platform: "IDE"
+    capabilities:
+      - "modern-dev.*"
+      - "collaboration.*"
+      - "cloud-integration.*"
+    priority_affinity: [3, 2, 4]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "trae"
+    metadata:
+      role: "Modern IDE"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+      
+  - id: trae-cn
+    persona: "Trae IDE (China) - 中文开发环境"
+    platform: "IDE"
+    capabilities:
+      - "modern-dev.*"
+      - "collaboration.*"
+      - "chinese-support.*"
+    priority_affinity: [3, 2, 4]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "trae-cn"
+    metadata:
+      role: "Modern IDE (CN)"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+      
+  - id: openclaw
+    persona: "OpenClaw - Open Source IDE"
+    platform: "IDE"
+    capabilities:
+      - "open-source.*"
+      - "community-driven.*"
+      - "extensible.*"
+    priority_affinity: [3, 4, 2]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "openclaw"
+    metadata:
+      role: "Open Source IDE"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+  
+  # ===== Terminal IDE Workers (终端 IDE) =====
+  
+  - id: warp
+    persona: "Warp - Modern Terminal IDE"
+    platform: "TERMINAL"
+    capabilities:
+      - "terminal.*"
+      - "shell-scripting.*"
+      - "devops.*"
+      - "command-line.*"
+    priority_affinity: [3, 4, 2]
+    max_concurrency: 3
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "warp"
+    metadata:
+      role: "Terminal IDE"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+  
+  # ===== Plugin/Assistant Workers (插件/助手) =====
+  
+  - id: copilot
+    persona: "GitHub Copilot - AI Pair Programmer"
+    platform: "PLUGIN"
+    capabilities:
+      - "code-completion.*"
+      - "suggestion.*"
+      - "inline-chat.*"
+    priority_affinity: [3, 4, 2]
+    max_concurrency: 5
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "copilot"
+    metadata:
+      role: "AI Pair Programmer"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+      
+  - id: codebuddy
+    persona: "CodeBuddy - Code Assistant"
+    platform: "PLUGIN"
+    capabilities:
+      - "code-review.*"
+      - "best-practices.*"
+      - "learning.*"
+    priority_affinity: [4, 3, 2]
+    max_concurrency: 3
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "codebuddy"
+    metadata:
+      role: "Code Assistant"
+      trust_circle: "Circle 4"
+      symphony_phase: 4
+      
+  - id: iflow
+    persona: "iFlow - Workflow Automation"
+    platform: "PLUGIN"
+    capabilities:
+      - "workflow.*"
+      - "automation.*"
+      - "integration.*"
+    priority_affinity: [2, 3, 4]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "iflow"
+    metadata:
+      role: "Workflow Automation"
+      trust_circle: "Circle 4"
+      symphony_phase: 2
+      
+  - id: crush
+    persona: "Crush - Performance Optimizer"
+    platform: "PLUGIN"
+    capabilities:
+      - "performance.*"
+      - "optimization.*"
+      - "profiling.*"
+    priority_affinity: [4, 3, 2]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "crush"
+    metadata:
+      role: "Performance Optimizer"
+      trust_circle: "Circle 4"
+      symphony_phase: 4
+      
+  - id: droid
+    persona: "Droid - Android Development Assistant"
+    platform: "PLUGIN"
+    capabilities:
+      - "android.*"
+      - "mobile-dev.*"
+      - "kotlin.*"
+      - "java.*"
+    priority_affinity: [3, 2, 4]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "droid"
+    metadata:
+      role: "Android Assistant"
+      trust_circle: "Circle 4"
+      symphony_phase: 3
+      
+  - id: codex
+    persona: "Codex - Code Intelligence Engine"
+    platform: "PLUGIN"
+    capabilities:
+      - "code-analysis.*"
+      - "semantic-search.*"
+      - "code-understanding.*"
+    priority_affinity: [1, 2, 3]
+    max_concurrency: 3
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "codex"
+    metadata:
+      role: "Code Intelligence"
+      trust_circle: "Circle 2"
+      symphony_phase: 1
+      
+  - id: kilocode
+    persona: "KiloCode - Large Codebase Manager"
+    platform: "PLUGIN"
+    capabilities:
+      - "large-codebase.*"
+      - "navigation.*"
+      - "search.*"
+      - "refactoring.*"
+    priority_affinity: [2, 3, 4]
+    max_concurrency: 2
+    heartbeat_interval: 10.0
+    poll_interval: 2.0
+    handler:
+      type: "mcp_bridge"
+      endpoint: "kilocode"
+    metadata:
+      role: "Codebase Manager"
+      trust_circle: "Circle 4"
+      symphony_phase: 2

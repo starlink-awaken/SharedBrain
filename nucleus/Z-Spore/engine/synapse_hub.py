@@ -1,0 +1,92 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.2.0
+Owner: '@Gemini-CLI'
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Layer: L3
+Constraint: "[!!] SYNAPSE_HUB_PATH_FIXED"
+---
+"""
+# 🕸️ 通用突触中枢 (Synapse Hub - SH-01)
+# 职责: 动态加载 YAML 映射规范，将 20+ 种异构 CLI 工具转化为标准的 B-OS 接口。
+
+import os
+import yaml
+import subprocess
+import json
+import re
+from typing import Dict, Any, List, Optional
+from pathlib import Path
+from base_membrane import BaseMembrane
+
+class SynapseHub(BaseMembrane):
+    def __init__(self, archetype_dir: str = None):
+        super().__init__(metadata_path="nucleus/Z-Microkernel/organs/synapse_hub.py")
+        
+        # [物理修复] 显式定位到 nucleus 内部的原型库
+        self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
+        self.archetype_dir = self.root / "nucleus/Z-Spore/archetypes/synapses"
+        
+        self.drivers: Dict[str, Dict] = {}
+        self.load_archetypes()
+
+    def load_archetypes(self):
+        """扫描并加载所有突触原型（支持多文档 YAML）"""
+        if not self.archetype_dir.exists():
+            print(f"⚠️ [SynapseHub] 路径不存在: {self.archetype_dir}")
+            return
+
+        for f in self.archetype_dir.glob("*.yaml"):
+            try:
+                with open(f, 'r', encoding='utf-8') as stream:
+                    docs = yaml.safe_load_all(stream)
+                    for spec in docs:
+                        if not spec: continue
+                        tool_id = spec.get('tool_id')
+                        if tool_id:
+                            self.drivers[tool_id] = spec
+                            print(f"✅ [SynapseHub] 已挂载突触驱动: {tool_id}")
+            except Exception as e:
+                print(f"❌ [SynapseHub] 加载原型失败 {f.name}: {e}")
+
+    def call(self, tool_id: str, action: str, params: Dict[str, Any] = None) -> Dict[str, Any]:
+        if tool_id not in self.drivers:
+            return {"status": "error", "message": f"Tool {tool_id} not registered."}
+
+        spec = self.drivers[tool_id]
+        actions = spec.get('actions', {})
+        if action not in actions:
+            return {"status": "error", "message": f"Action {action} not defined for {tool_id}."}
+
+        self._constraint_check(f"synapse_call: {tool_id}::{action}")
+        
+        cmd_template = actions[action].get('command')
+        final_cmd = cmd_template
+        for k, v in (params or {}).items():
+            final_cmd = final_cmd.replace(f"{{{{{k}}}}}", str(v))
+
+        print(f"⚙️ [SynapseHub] 执行指令: {final_cmd}")
+
+        try:
+            result = subprocess.run(
+                final_cmd, shell=True, capture_output=True, text=True,
+                timeout=spec.get('timeout', 300)
+            )
+            return {
+                "status": "success" if result.returncode == 0 else "error",
+                "data": self._parse_output(result.stdout),
+                "stderr": result.stderr
+            }
+        except Exception as e:
+            return {"status": "error", "message": str(e)}
+
+    def _parse_output(self, stdout: str) -> Any:
+        try: return json.loads(stdout)
+        except: return stdout.strip()
+
+    def validate_internal_state(self) -> bool:
+        return True
+
+Hub = SynapseHub()

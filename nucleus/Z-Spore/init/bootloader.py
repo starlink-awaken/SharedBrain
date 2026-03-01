@@ -1,0 +1,43 @@
+from env_resolver import Config
+"""
+---
+Type: Bootloader
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sage'
+Authority: Z-Core/00-genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# 🚀 B-OS 微内核点火器 (Microkernel Bootloader)
+
+import sys
+import os
+from pathlib import Path
+
+def ignition():
+    """点火：自动接驳全域分形子系统的器官神经"""
+    workspace = Path(Config.get_root())
+    
+    # 核心接驳路径
+    subsystem_organs = [
+        "Z-Microkernel/organs",
+        "D-Genesis/organs",
+        "D-Immunity/organs",
+        "D-Memory/organs",
+        "D-Economy/organs",
+        "D-Execution/organs",
+        "D-Excretion/organs"
+    ]
+    
+    for rel_path in subsystem_organs:
+        full_path = workspace / rel_path
+        if full_path.exists() and str(full_path) not in sys.path:
+            sys.path.append(str(full_path))
+            # print(f"🔌 [Ignition] 已接驳神经元: {rel_path}")
+
+    # 环境验证
+    # print("🔥 [Ignition] 微内核点火成功。系统进入全息运行态。")
+
+if __name__ == "__main__":
+    ignition()

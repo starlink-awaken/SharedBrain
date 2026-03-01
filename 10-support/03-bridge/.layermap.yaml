@@ -1,4 +1,0 @@
-# Local LayerMap for Pillar 10/02-bridge
-Layer: "L4"
-SemanticLayer: "10-support"
-Description: "Bridge Layer - External Interfaces and CLI Wrappers"

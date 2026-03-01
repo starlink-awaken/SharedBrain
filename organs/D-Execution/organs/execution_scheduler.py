@@ -1,0 +1,267 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Gemini-CLI'
+Authority: D-Execution/rules/agent_process_protocol_v1.md
+Layer: L3
+Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
+---
+"""
+# ⚙️ 执行调度器 (Execution Scheduler)
+# 职责: 执行《Agent 进程管理与沙盒执行协议 v1.0》。管理任务并发状态机与沙盒隔离。
+
+import os
+import sqlite3
+import threading
+import time
+import uuid
+import shutil
+import json
+from typing import Dict, Any, Optional, List
+
+# 必须继承基础物理沙盒膜
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    import sys
+
+    sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+    from base_membrane import BaseMembrane
+
+
+class QueueFullError(Exception):
+    pass
+
+
+class ExecutionScheduler(BaseMembrane):
+    """管理系统内所有异步子任务与 Agent 执行状态的调度核心"""
+
+    MAX_QUEUE_SIZE = 1000
+    MAX_RUNNING_TASKS = 50
+
+    def __init__(self, db_path: str = None, sandbox_root: str = None):
+        super().__init__(metadata_path="D-Execution/organs/execution_scheduler.py")
+        self.db_path = db_path or os.environ.get("BOS_TASK_DB", "D-Execution/data/task_state.db")
+        self.sandbox_root = sandbox_root or os.environ.get(
+            "BOS_SANDBOX_DIR", "D-Execution/data/sandboxes/"
+        )
+
+        # 确保目录存在
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        os.makedirs(self.sandbox_root, exist_ok=True)
+
+        # 并发控制锁
+        self._state_lock = threading.Lock()
+        self._queue_lock = threading.Lock()
+
+        self.initialize()
+
+    def _get_connection(self):
+        conn = sqlite3.connect(self.db_path, timeout=10)
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=5000")
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def initialize(self) -> None:
+        """初始化调度器数据库。"""
+        with self._get_connection() as conn:
+            conn.execute("""
+            CREATE TABLE IF NOT EXISTS tasks (
+                task_id       TEXT    PRIMARY KEY,
+                agent_id      TEXT    NOT NULL,
+                command       TEXT    NOT NULL,
+                context       TEXT    NOT NULL, -- JSON
+                priority      INTEGER NOT NULL DEFAULT 2,
+                status        TEXT    NOT NULL, -- QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED, SUSPENDED
+                input_path    TEXT,
+                output_path   TEXT,
+                temp_path     TEXT,
+                created_at    REAL    NOT NULL,
+                started_at    REAL,
+                finished_at   REAL,
+                retry_count   INTEGER NOT NULL DEFAULT 0,
+                error_log     TEXT
+            );""")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_priority ON tasks(priority);")
+            conn.commit()
+
+    def submit_task(
+        self,
+        agent_id: str,
+        command: str,
+        context: Dict[str, Any],
+        priority: int = 2,
+        input_files: Optional[Dict[str, str]] = None,
+    ) -> str:
+        """提交任务。返回 task_id。"""
+        with self._queue_lock:
+            with self._get_connection() as conn:
+                # 检查队列是否已满 (QUEUED 状态的任务数)
+                count_row = conn.execute(
+                    "SELECT COUNT(*) FROM tasks WHERE status = 'QUEUED'"
+                ).fetchone()
+                count = count_row[0] if count_row else 0
+                if count >= self.MAX_QUEUE_SIZE:
+                    if priority < 4:
+                        raise QueueFullError("The QUEUED tasks limit has been reached.")
+
+                task_id = f"task_{uuid.uuid4().hex[:8]}"
+                now = time.time()
+                conn.execute(
+                    """
+                INSERT INTO tasks (task_id, agent_id, command, context, priority, status, created_at)
+                VALUES (?, ?, ?, ?, ?, 'QUEUED', ?)
+                """,
+                    (task_id, agent_id, command, json.dumps(context), priority, now),
+                )
+                conn.commit()
+
+                if input_files:
+                    self.create_sandbox(task_id, input_files)
+
+                return task_id
+
+    def get_task_status(self, task_id: str) -> Dict[str, Any]:
+        """查询任务状态。"""
+        with self._get_connection() as conn:
+            row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+            if not row:
+                return {}
+            return dict(row)
+
+    def cancel_task(self, task_id: str) -> bool:
+        """取消任务。"""
+        with self._state_lock:
+            with self._get_connection() as conn:
+                row = conn.execute(
+                    "SELECT status FROM tasks WHERE task_id = ?", (task_id,)
+                ).fetchone()
+                if not row or row["status"] not in ["QUEUED", "SUSPENDED"]:
+                    return False
+                conn.execute(
+                    "UPDATE tasks SET status = 'CANCELLED', finished_at = ? WHERE task_id = ?",
+                    (time.time(), task_id),
+                )
+                conn.commit()
+                return True
+
+    def suspend_task(self, task_id: str) -> bool:
+        """暂停任务。"""
+        with self._state_lock:
+            with self._get_connection() as conn:
+                row = conn.execute(
+                    "SELECT status FROM tasks WHERE task_id = ?", (task_id,)
+                ).fetchone()
+                if not row or row["status"] != "RUNNING":
+                    return False
+                conn.execute("UPDATE tasks SET status = 'SUSPENDED' WHERE task_id = ?", (task_id,))
+                conn.commit()
+                return True
+
+    def resume_task(self, task_id: str) -> bool:
+        """恢复任务。"""
+        with self._state_lock:
+            with self._get_connection() as conn:
+                row = conn.execute(
+                    "SELECT status FROM tasks WHERE task_id = ?", (task_id,)
+                ).fetchone()
+                if not row or row["status"] != "SUSPENDED":
+                    return False
+                conn.execute("UPDATE tasks SET status = 'RUNNING' WHERE task_id = ?", (task_id,))
+                conn.commit()
+                return True
+
+    def retry_task(self, task_id: str) -> str:
+        """重试失败的任务。"""
+        with self._state_lock:
+            with self._get_connection() as conn:
+                row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+                if not row or row["status"] != "FAILED":
+                    return task_id
+                now = time.time()
+                conn.execute(
+                    "UPDATE tasks SET status = 'QUEUED', retry_count = retry_count + 1, created_at = ? WHERE task_id = ?",
+                    (now, task_id),
+                )
+                conn.commit()
+                return task_id
+
+    def create_sandbox(self, task_id: str, input_files: Optional[Dict[str, str]] = None) -> str:
+        """创建物理沙盒。"""
+        path = os.path.join(self.sandbox_root, task_id)
+        input_path = os.path.join(path, "input")
+        output_path = os.path.join(path, "output")
+        temp_path = os.path.join(path, "temp")
+
+        os.makedirs(input_path, exist_ok=True)
+        os.makedirs(output_path, exist_ok=True)
+        os.makedirs(temp_path, exist_ok=True)
+
+        if input_files:
+            for filename, content in input_files.items():
+                fpath = os.path.join(input_path, filename)
+                os.makedirs(os.path.dirname(fpath), exist_ok=True)
+                with open(fpath, "w") as f:
+                    f.write(content)
+
+        with self._get_connection() as conn:
+            conn.execute(
+                """
+            UPDATE tasks SET input_path = ?, output_path = ?, temp_path = ? WHERE task_id = ?
+            """,
+                (input_path, output_path, temp_path, task_id),
+            )
+            conn.commit()
+        return path
+
+    def cleanup_sandbox(self, task_id: str, archive: bool = False) -> bool:
+        """清理沙盒。"""
+        path = os.path.join(self.sandbox_root, task_id)
+        if not os.path.exists(path):
+            return False
+        if archive:
+            # TODO: Future archive integration
+            pass
+        try:
+            shutil.rmtree(path)
+            return True
+        except Exception:
+            return False
+
+    def get_queue_stats(self) -> Dict[str, int]:
+        """返回任务统计。"""
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                "SELECT status, COUNT(*) as cnt FROM tasks GROUP BY status"
+            ).fetchall()
+            stats = {
+                "queued": 0,
+                "running": 0,
+                "completed": 0,
+                "failed": 0,
+                "suspended": 0,
+                "cancelled": 0,
+            }
+            for row in rows:
+                stats[row["status"].lower()] = row["cnt"]
+            return stats
+
+    def validate_internal_state(self) -> bool:
+        """校验状态一致性。"""
+        with self._get_connection() as conn:
+            res = conn.execute("PRAGMA integrity_check").fetchone()[0]
+            if res != "ok":
+                return False
+            # 简单时序校验
+            invalid_row = conn.execute(
+                "SELECT task_id FROM tasks WHERE finished_at IS NOT NULL AND finished_at < created_at"
+            ).fetchone()
+            return invalid_row is None
+
+
+if __name__ == "__main__":
+    pass

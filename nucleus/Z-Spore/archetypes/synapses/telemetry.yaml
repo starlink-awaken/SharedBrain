@@ -1,0 +1,7 @@
+tool_id: "codexbar"
+binary_path: "codexbar"
+capabilities: ["telemetry.quota", "monitor"]
+actions:
+  get_status:
+    command: "codexbar --status"
+    desc: "获取当前所有 Agent 的额度水位"

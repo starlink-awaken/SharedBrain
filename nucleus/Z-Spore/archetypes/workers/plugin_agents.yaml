@@ -1,0 +1,155 @@
+id: copilot
+persona: GitHub Copilot - AI Pair Programmer
+platform: PLUGIN
+capabilities:
+- code-completion.*
+- suggestion.*
+- inline-chat.*
+priority_affinity:
+- 3
+- 4
+- 2
+max_concurrency: 5
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: mcp_bridge
+  endpoint: copilot
+metadata:
+  role: AI Pair Programmer
+  trust_circle: Circle 4
+  symphony_phase: 3
+---
+id: codebuddy
+persona: CodeBuddy - Code Assistant
+platform: PLUGIN
+capabilities:
+- code-review.*
+- best-practices.*
+- learning.*
+priority_affinity:
+- 4
+- 3
+- 2
+max_concurrency: 3
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: mcp_bridge
+  endpoint: codebuddy
+metadata:
+  role: Code Assistant
+  trust_circle: Circle 4
+  symphony_phase: 4
+---
+id: iflow
+persona: iFlow - Workflow Automation
+platform: PLUGIN
+capabilities:
+- workflow.*
+- automation.*
+- integration.*
+priority_affinity:
+- 2
+- 3
+- 4
+max_concurrency: 2
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: mcp_bridge
+  endpoint: iflow
+metadata:
+  role: Workflow Automation
+  trust_circle: Circle 4
+  symphony_phase: 2
+---
+id: crush
+persona: Crush - Performance Optimizer
+platform: PLUGIN
+capabilities:
+- performance.*
+- optimization.*
+- profiling.*
+priority_affinity:
+- 4
+- 3
+- 2
+max_concurrency: 2
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: mcp_bridge
+  endpoint: crush
+metadata:
+  role: Performance Optimizer
+  trust_circle: Circle 4
+  symphony_phase: 4
+---
+id: droid
+persona: Droid - Android Development Assistant
+platform: PLUGIN
+capabilities:
+- android.*
+- mobile-dev.*
+- kotlin.*
+- java.*
+priority_affinity:
+- 3
+- 2
+- 4
+max_concurrency: 2
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: mcp_bridge
+  endpoint: droid
+metadata:
+  role: Android Assistant
+  trust_circle: Circle 4
+  symphony_phase: 3
+---
+id: codex
+persona: Codex - Code Intelligence Engine
+platform: PLUGIN
+capabilities:
+- code-analysis.*
+- semantic-search.*
+- code-understanding.*
+priority_affinity:
+- 1
+- 2
+- 3
+max_concurrency: 3
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: mcp_bridge
+  endpoint: codex
+metadata:
+  role: Code Intelligence
+  trust_circle: Circle 2
+  symphony_phase: 1
+---
+id: kilocode
+persona: KiloCode - Large Codebase Manager
+platform: PLUGIN
+capabilities:
+- large-codebase.*
+- navigation.*
+- search.*
+- refactoring.*
+priority_affinity:
+- 2
+- 3
+- 4
+max_concurrency: 2
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: mcp_bridge
+  endpoint: kilocode
+metadata:
+  role: Codebase Manager
+  trust_circle: Circle 4
+  symphony_phase: 2

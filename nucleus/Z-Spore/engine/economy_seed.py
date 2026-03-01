@@ -1,0 +1,60 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: 
+  Primary: Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+Layer: L4
+Constraint: "[!!] METABOLIC_CORE"
+---
+"""
+import os
+import sqlite3
+from pathlib import Path
+from base_membrane import BaseMembrane
+from env_resolver import Config
+
+class EnergyLedger(BaseMembrane):
+    def __init__(self):
+        super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")
+        self.db_path = Config.resolve("ECONOMY_DB")
+        self._init_db()
+
+    def validate_internal_state(self):
+        return self.db_path.exists()
+
+    def _init_db(self):
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(self.db_path)
+        c = conn.cursor()
+        c.execute('''CREATE TABLE IF NOT EXISTS eu_balance (id INTEGER PRIMARY KEY, balance REAL)''')
+        
+        # 物理注入“原初 EU 启动资金” (代谢冷启动解决)
+        c.execute('SELECT COUNT(*) FROM eu_balance')
+        if c.fetchone()[0] == 0:
+            c.execute('INSERT INTO eu_balance (id, balance) VALUES (1, 100000.0)')
+            print(f"💥 [Economy] 账本实例化完成，注入原初能量: 100000.0 EU")
+        conn.commit()
+        conn.close()
+
+    def get_balance(self):
+        conn = sqlite3.connect(self.db_path)
+        c = conn.cursor()
+        c.execute('SELECT balance FROM eu_balance WHERE id=1')
+        val = c.fetchone()[0]
+        conn.close()
+        return val
+
+    def consume(self, amount, reason):
+        self._constraint_check(f"CONSUME {amount} EU: {reason}")
+        conn = sqlite3.connect(self.db_path)
+        c = conn.cursor()
+        c.execute('UPDATE eu_balance SET balance = balance - ? WHERE id=1', (amount,))
+        conn.commit()
+        conn.close()
+        print(f"💸 [Economy] 消耗 {amount} EU -> {reason}")
+        return True
+
+Ledger = EnergyLedger()

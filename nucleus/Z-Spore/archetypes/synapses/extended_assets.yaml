@@ -1,0 +1,20 @@
+tool_id: "cc-switch"
+binary_path: "sqlite3"
+description: "B-OS 资源切换与聚合数据库驱动"
+capabilities: ["resource.discovery", "mcp.inventory"]
+actions:
+  list_mcp_servers:
+    command: "sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db' 'SELECT id, name, server_config FROM mcp_servers WHERE enabled_claude=1 OR enabled_gemini=1'"
+    desc: "列出 cc-switch 中激活的 MCP 服务器配置"
+  get_pricing:
+    command: "sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db' 'SELECT * FROM model_pricing'"
+    desc: "获取模型定价元数据"
+---
+tool_id: "antigravity"
+binary_path: "cat"
+description: "Antigravity Tools 账号与 Token 管理器"
+capabilities: ["account.management", "token.telemetry"]
+actions:
+  list_accounts:
+    command: "cat '/Users/xiamingxing/.antigravity_tools/accounts.json'"
+    desc: "读取 Antigravity 账号全集"

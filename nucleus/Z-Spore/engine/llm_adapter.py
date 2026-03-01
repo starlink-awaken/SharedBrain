@@ -1,0 +1,89 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.1.0
+Owner: '@Sage'
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
+Class: Organ
+Created: '2026-03-01'
+Updated: '2026-03-01'
+Summary: 语义 CPU 的最小物理适配器，支持在附身模式缺失时进行受控的 API 调用。
+Tags: ["llm", "adapter", "bootstrap"]
+Layer: L-∞ (Origin)
+---
+"""
+# 🧠 语义适配器 (LLM Adapter - LA-01) v1.1.0
+# 职责: 提供标准化的 LLM 通信能力，作为 CognitiveBus 的底层驱动。
+# 环境变量:
+#   BOS_LLM_KEY      — API 密钥 (默认: MOCK_KEY → 触发 mock 模式)
+#   BOS_LLM_BASE_URL — OpenAI-compatible endpoint (默认: https://api.openai.com/v1)
+#   BOS_LLM_MODEL    — 模型名称 (默认: gpt-4o-mini)
+
+import os
+import json
+import urllib.request
+import urllib.error
+
+
+_MOCK_KEY_SENTINEL = "MOCK_KEY"
+
+
+class StandardAdapter:
+    def __init__(self, model_name=None):
+        self.api_key = os.environ.get("BOS_LLM_KEY", _MOCK_KEY_SENTINEL)
+        self.base_url = os.environ.get("BOS_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        self.model_name = model_name or os.environ.get("BOS_LLM_MODEL", "gpt-4o-mini")
+
+    @property
+    def is_mock(self) -> bool:
+        return self.api_key == _MOCK_KEY_SENTINEL
+
+    def chat(self, prompt: str, context: list | None = None, schema: dict | None = None) -> dict:
+        """[原子] 发起模型对话。未配置 BOS_LLM_KEY 时返回 mock 响应。"""
+        print(f"📡 [LA-01] {self.model_name} — {'MOCK' if self.is_mock else 'LIVE'}")
+        if self.is_mock:
+            return self._mock_response(prompt)
+        return self._live_call(prompt, context, schema)
+
+    def _mock_response(self, prompt: str) -> dict:
+        return {
+            "response": f"[MOCK] Echo: {prompt[:80]}",
+            "model": self.model_name,
+            "usage": {"prompt_tokens": len(prompt.split()), "completion_tokens": 10, "total_tokens": 0},
+        }
+
+    def _live_call(self, prompt: str, context: list | None, schema: dict | None) -> dict:
+        """向 OpenAI-compatible API 发起真实请求。"""
+        messages = list(context) if context else []
+        messages.append({"role": "user", "content": prompt})
+
+        payload: dict = {"model": self.model_name, "messages": messages}
+        if schema:
+            payload["response_format"] = {"type": "json_object"}
+
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            f"{self.base_url}/chat/completions",
+            data=data,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.api_key}",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            content = body["choices"][0]["message"]["content"]
+            return {
+                "response": content,
+                "model": body.get("model", self.model_name),
+                "usage": body.get("usage", {}),
+            }
+        except urllib.error.HTTPError as e:
+            error_body = e.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"[LA-01] HTTP {e.code}: {error_body}") from e
+
+
+def get_default_adapter() -> StandardAdapter:
+    return StandardAdapter()

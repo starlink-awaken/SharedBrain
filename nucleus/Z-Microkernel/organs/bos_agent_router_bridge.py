@@ -1,0 +1,96 @@
+"""
+---
+Type: Bridge
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+Layer: L2
+Constraint: "[!!] BOS_AGENT_ROUTER_BRIDGE"
+Summary: 'BOS Agent Router 桥接器 - 连接 MCP BOS Agent Router 服务器，实现 Agent 间消息路由'
+Tags:
+- bridge
+- mcp
+- agent-router
+- messaging
+---
+"""
+# 🌉 BOS Agent Router 桥接器 (BOS Agent Router Bridge)
+# 职责: 桥接 MCP BOS Agent Router 服务器，提供 Agent 间消息路由功能
+
+import sqlite3
+import os
+import time
+import json
+import uuid
+
+DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
+
+def agent_receive(target):
+    """从 SQLite 模拟读取发给 target 的 pending 消息"""
+    if not os.path.exists(DB_PATH):
+        return []
+    
+    messages = []
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id, source, content, phase, summary FROM messages WHERE target=? AND status IN ('pending', 'read')",
+            (target,)
+        )
+        rows = cursor.fetchall()
+        for r in rows:
+            msg = {
+                "id": r[0],
+                "source": r[1],
+                "content": r[2],
+                "phase": r[3],
+                "summary": r[4]
+            }
+            try:
+                msg["content"] = json.loads(r[2])
+            except:
+                pass
+            messages.append(msg)
+            cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
+        
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"[Bridge Error] {e}")
+        
+    return messages
+
+def agent_ack(msg_id):
+    """将消息标记为 processed"""
+    if not os.path.exists(DB_PATH):
+        return False
+    
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("UPDATE messages SET status='processed' WHERE id=?", (msg_id,))
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[Bridge Error] {e}")
+        return False
+
+def agent_send(source, target, phase, summary, content, constraints=""):
+    """模拟发送消息"""
+    msg_id = str(uuid.uuid4())
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO messages (id, source, target, phase, summary, content, constraints, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (msg_id, source, target, phase, summary, json.dumps(content) if isinstance(content, dict) else str(content), constraints, 'pending', time.time())
+        )
+        conn.commit()
+        conn.close()
+        return msg_id
+    except Exception as e:
+        print(f"[Bridge Error] {e}")
+        return None

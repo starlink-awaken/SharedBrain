@@ -1,0 +1,181 @@
+"""
+---
+Type: Framework
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Claude-Code'
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L2
+Constraint: "[!!] AGENT_DAEMON_AUTONOMY"
+---
+"""
+# 🤖 Agent 守护进程基类 (Agent Daemon Base)
+# 职责: 为所有接入 B-OS 的 Agent 提供统一的注册、持活与任务监听框架。
+
+import os
+import time
+import threading
+import traceback
+import abc
+from typing import Dict, Any, List, Optional
+import importlib.util
+import sys
+
+
+# 导入微内核组件
+def get_registry_class():
+    spec = importlib.util.spec_from_file_location(
+        "capability_registry", "Z-Microkernel/organs/capability_registry.py"
+    )
+    cr_module = importlib.util.module_from_spec(spec)
+    sys.modules["capability_registry"] = cr_module
+    spec.loader.exec_module(cr_module)
+    return cr_module
+
+
+cr_mod = get_registry_class()
+CapabilityRegistry = cr_mod.CapabilityRegistry
+AgentCard = cr_mod.AgentCard
+
+
+class AgentDaemonBase(abc.ABC):
+    """B-OS 边缘节点的通用持活外壳。
+
+    子类只需实现 process_task(payload) 即可接入 B-OS 的 A2A 社会。
+    """
+
+    def __init__(
+        self,
+        agent_id: str,
+        persona: str,
+        capabilities: List[str],
+        heartbeat_interval: float = 10.0,
+        poll_interval: float = 2.0,
+    ):
+        self.agent_id = agent_id
+        self.persona = persona
+        self.capabilities = capabilities
+        self.heartbeat_interval = heartbeat_interval
+        self.poll_interval = poll_interval
+
+        self.instance_id: Optional[str] = None
+        self.registry = CapabilityRegistry()
+        self.running = False
+        self._stop_event = threading.Event()
+
+        # 负载跟踪
+        self.current_load = 0
+        self.max_concurrency = 1  # 默认单线程
+
+        # MCP 路由系统 (通过 B-OS 环境变量或默认路径接入)
+        # 实际生产中应从 bos_agent_router_bridge 导入，若无则使用外部注入。
+        try:
+            from bos_agent_router_bridge import agent_receive, agent_ack
+            self._mcp_receive = agent_receive
+            self._mcp_ack = agent_ack
+        except ImportError:
+            # 默认空函数，允许外部通过属性注入或测试 Mock
+            self._mcp_receive = lambda target: []
+            self._mcp_ack = lambda msg_id: True
+
+
+    @abc.abstractmethod
+    def process_task(self, task_payload: Dict[str, Any]) -> Dict[str, Any]:
+        """具体的任务处理逻辑，由子类实现。"""
+        pass
+
+    def _register_self(self):
+        """向能力注册中心登记。"""
+        card = AgentCard(
+            agent_id=self.agent_id,
+            agent_instance_id=None,  # 由注册中心分配
+            persona=self.persona,
+            capabilities=self.capabilities,
+            max_concurrency=self.max_concurrency,
+        )
+        self.instance_id = self.registry.register(card)
+        print(f"[*] {self.agent_id} registered. Instance ID: {self.instance_id}")
+
+    def _send_heartbeat(self):
+        """发送心跳与当前负载。"""
+        if self.instance_id:
+            payload = {"current_load": self.current_load, "timestamp": time.time()}
+            self.registry.heartbeat(self.instance_id, payload)
+
+    def _poll_mcp(self):
+        """轮询 MCP 收件箱。"""
+        # 使用 agent_id 还是 instance_id 作为收件人？
+        # 根据 Symphony 协议，目前 agent_id 是主要路由键。
+        messages = self._mcp_receive(target=self.agent_id)
+        if not messages:
+            return
+
+        # 注意：bos-agent-router 返回的是字符串列表或解析后的字典，取决于实装。
+        # 这里假设它返回消息字典。
+        for msg in messages:
+            msg_id = msg.get("id")
+            print(f"[>] {self.agent_id} received task: {msg_id}")
+
+            # 标记已读 (可选，根据协议)
+
+            try:
+                self.current_load += 1
+                result = self.process_task(msg.get("content"))
+                # 任务完成后发送 ACK
+                self._mcp_ack(msg_id)
+                print(f"[+] Task {msg_id} processed successfully.")
+            except Exception as e:
+                print(f"[!] Task {msg_id} failed: {e}")
+                traceback.print_exc()
+            finally:
+                self.current_load -= 1
+
+    def run(self):
+        """主循环框架。"""
+        self.running = True
+        self._register_self()
+
+        last_heartbeat = 0
+
+        print(f"[*] {self.agent_id} daemon started. Listening for tasks...")
+
+        try:
+            while not self._stop_event.is_set():
+                now = time.time()
+
+                # 1. 心跳持活
+                if now - last_heartbeat >= self.heartbeat_interval:
+                    self._send_heartbeat()
+                    last_heartbeat = now
+
+                # 2. 任务轮询
+                self._poll_mcp()
+
+                # 3. 休眠
+                time.sleep(self.poll_interval)
+
+        except KeyboardInterrupt:
+            print(f"[*] {self.agent_id} received interrupt.")
+        finally:
+            self.stop()
+
+    def stop(self):
+        """优雅退出。"""
+        print(f"[*] Stopping {self.agent_id} daemon...")
+        self._stop_event.set()
+        self.running = False
+        if self.instance_id:
+            # 实际上 CapabilityRegistry 应该有 deregister 逻辑
+            self.registry.deregister(self.instance_id)
+
+
+if __name__ == "__main__":
+    # 演示代码
+    class MockAgent(AgentDaemonBase):
+        def process_task(self, payload):
+            print(f"Processing: {payload}")
+            return {"status": "ok"}
+
+    # agent = MockAgent("Claude-Code-Worker", "Construction Unit", ["code.*"])
+    # agent.run()
+    pass

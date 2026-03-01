@@ -1,0 +1,23 @@
+tool_id: "docker"
+binary_path: "docker"
+timeout: 300
+capabilities: ["infra.container", "infra.sandbox"]
+actions:
+  list_containers:
+    command: "docker ps --format json"
+    desc: "列出当前运行的容器"
+  run_sandbox:
+    command: "docker run --rm --network none -v {{input}}:/bos/input:ro -v {{output}}:/bos/output:rw {{image}} {{cmd}}"
+    desc: "在无网络沙盒中执行命令"
+---
+tool_id: "ollama"
+binary_path: "ollama"
+timeout: 60
+capabilities: ["llm.local", "llm.generate"]
+actions:
+  list_models:
+    command: "ollama list"
+    desc: "列出本地已拉取的模型"
+  generate:
+    command: "ollama run {{model}} '{{prompt}}'"
+    desc: "在本地模型上执行单次生成"

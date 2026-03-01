@@ -1,0 +1,98 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.3.0
+Owner: '@Prime'
+Authority: Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
+Layer: L3
+Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
+---
+"""
+# 🧱 B-OS 基础细胞膜协议 (Base Membrane Protocol v1.3.0)
+# 目的: 提供物理沙盒拦截、基于威胁等级的访问控制、以及强制性能量代谢（EU 计费）。
+
+import json
+import sys
+import os
+import sqlite3
+import time
+from abc import ABC, abstractmethod
+
+# --- [TSK-404] 智力审计沙盒 (Capability-Aware Sandbox) ---
+_sandbox_active = False
+
+def _report_threat(event_type, source, detail, level=1):
+    """物理记录安全威胁"""
+    db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "D-Immunity/data/threats.db")
+    try:
+        conn = sqlite3.connect(db_path)
+        conn.execute(
+            "INSERT INTO security_events (event_type, source_node, detail, threat_level) VALUES (?, ?, ?, ?)",
+            (event_type, source, detail, level)
+        )
+        conn.commit()
+        conn.close()
+    except: pass
+
+def membrane_audit_hook(event, args):
+    if not _sandbox_active: return
+    
+    # 物理拦截逻辑
+    if event in ("subprocess.Popen", "os.system", "os.exec", "os.posix_spawn"):
+        is_authorized = False
+        import traceback
+        stack = traceback.extract_stack()
+        for frame in stack:
+            f_path = frame.filename
+            if "Z-Microkernel" in f_path or "D-Execution" in f_path or "Z-Spore" in f_path:
+                is_authorized = True
+                break
+        
+        if not is_authorized:
+            detail = f"Blocked {event} with args {args}"
+            print(f"🛑 [Membrane Sandbox] 非法调用拦截: {detail}")
+            _report_threat("UNAUTHORIZED_SYSCALL", os.environ.get("BOS_AGENT_ID", "UNKNOWN"), detail, level=3)
+            raise PermissionError(f"Unauthorized execution of {event}. Incident reported.")
+
+if not hasattr(sys, '_membrane_hook_installed'):
+    try:
+        sys.addaudithook(membrane_audit_hook)
+        sys._membrane_hook_installed = True
+    except Exception: pass
+
+class BaseMembrane(ABC):
+    def __init__(self, metadata_path):
+        self._metadata_path = metadata_path
+        self._agent_id = os.environ.get("BOS_AGENT_ID", "SYSTEM")
+        self._activate_sandbox()
+        
+    def _activate_sandbox(self):
+        global _sandbox_active
+        _sandbox_active = True
+
+    def ping(self): return "pong"
+    
+    def _constraint_check(self, action_type: str):
+        """[核心] 每一笔物理动作都必须经过代谢与审计"""
+        # 1. 动态扣税 (跨膜税)
+        self._deduct_metabolic_tax(action_type)
+        return True
+
+    def _deduct_metabolic_tax(self, action_type: str):
+        """执行物理级 EU 扣费"""
+        # 避免递归：如果是账本自己在操作，免税
+        if "energy_ledger" in self._metadata_path: return
+        
+        try:
+            # 动态加载账本以解耦
+            from energy_ledger import EnergyLedger
+            ledger = EnergyLedger()
+            ledger.deduct_eu(self._agent_id, "MEMBRANE_CROSS", ref_id=action_type)
+        except Exception as e:
+            # 如果扣费失败（余额不足），沙盒会阻止进一步操作
+            print(f"⚠️ [Membrane] 代谢扣费失败: {e}")
+            raise
+
+    @abstractmethod
+    def validate_internal_state(self): pass

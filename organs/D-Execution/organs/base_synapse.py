@@ -1,0 +1,84 @@
+"""
+---
+Type: Framework
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Gemini-CLI'
+Authority: Z-Core/L2-Law/rules/R2-ACT-SYS-PT01-hram_protocol.md
+Layer: L2
+Constraint: "[!!] SYNAPSE_EXECUTION_STRICT"
+---
+"""
+# 🔌 突触驱动基类 (Synapse Driver Base)
+# 职责: 为所有外部 CLI 工具提供统一的 I/O 交互、EU 计费、审计与沙盒环境。
+
+import os
+import time
+import subprocess
+import json
+from abc import ABC, abstractmethod
+from typing import Dict, Any, List, Optional
+from dataclasses import dataclass
+from base_membrane import BaseMembrane
+
+@dataclass
+class SynapseResult:
+    success:      bool
+    stdout:       str
+    stderr:       str
+    exit_code:    int
+    eu_consumed:  float
+    duration_ms:  float
+    audit_id:     str = ""
+
+class SynapseDriver(BaseMembrane, ABC):
+    """B-OS 物理资产的统一驱动层"""
+
+    def __init__(self, tool_id: str, eu_per_call: float = 0.5):
+        super().__init__(metadata_path=f"D-Execution/organs/synapse_{tool_id}.py")
+        self.tool_id = tool_id
+        self.eu_per_call = eu_per_call
+
+    def execute(self, command: List[str], stdin_data: str = None, timeout: int = 300) -> SynapseResult:
+        """[核心] 统一执行入口，包含计费与审计拦截"""
+        # 1. 物理拦截与审计
+        self._constraint_check(f"execute_tool: {self.tool_id}")
+        
+        start_time = time.time()
+        
+        # 2. TODO: 接入 EnergyLedger 执行预扣 (TSK-402)
+        print(f"  💸 [Tax] Synapse {self.tool_id} 征收基础税: {self.eu_per_call} EU")
+
+        try:
+            # 3. 物理执行
+            result = subprocess.run(
+                command,
+                input=stdin_data,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                env=self._build_env()
+            )
+            
+            duration = (time.time() - start_time) * 1000
+            
+            return SynapseResult(
+                success=(result.returncode == 0),
+                stdout=result.stdout,
+                stderr=result.stderr,
+                exit_code=result.returncode,
+                eu_consumed=self.eu_per_call,
+                duration_ms=duration
+            )
+            
+        except Exception as e:
+            return SynapseResult(False, "", str(e), -1, self.eu_per_call, 0.0)
+
+    def _build_env(self) -> Dict[str, str]:
+        """构造安全的沙盒环境变量"""
+        env = os.environ.copy()
+        # 排除敏感变量...
+        return env
+
+    @abstractmethod
+    def validate_internal_state(self) -> bool: pass

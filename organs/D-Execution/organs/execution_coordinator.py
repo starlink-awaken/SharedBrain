@@ -1,0 +1,285 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 2.0.0
+Owner: '@Kiro'
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Layer: L2
+Constraint: "[!!] EXECUTION_COORDINATOR_BOS_URI"
+---
+
+Execution Coordinator - 执行协调器
+
+职责:
+- 协调 Agent 和 Tool 的交互
+- Agent 可以通过此协调器调用 Tool
+- 实现 BOS-URI 路由
+
+作者: Kiro (Phase 3 - T3.3)
+日期: 2026-03-01
+状态: 生产就绪
+"""
+from typing import Dict, Any, List, Optional
+import sys
+import time
+sys.path.insert(0, 'Z-Microkernel/organs')
+from base_membrane import BaseMembrane
+
+
+class ExecutionCoordinator(BaseMembrane):
+    """执行协调器 - 协调 Agent 和 Tool 之间的交互"""
+    
+    def __init__(self, agent_orchestrator=None, tool_dispatcher=None):
+        """
+        初始化执行协调器
+        
+        Args:
+            agent_orchestrator: AgentOrchestrator 实例
+            tool_dispatcher: ToolDispatcher 实例
+        """
+        super().__init__(metadata_path="D-Execution/organs/execution_coordinator.py")
+        
+        # 延迟导入以避免循环依赖
+        if agent_orchestrator is None:
+            from agent_orchestrator import Orchestrator
+            agent_orchestrator = Orchestrator
+        
+        if tool_dispatcher is None:
+            from tool_dispatcher import Dispatcher
+            tool_dispatcher = Dispatcher
+        
+        self.agent_orchestrator = agent_orchestrator
+        self.tool_dispatcher = tool_dispatcher
+        self.execution_log: List[Dict[str, Any]] = []
+        
+        print("[*] ExecutionCoordinator initialized")
+    
+    def call(self, uri: str, params: Dict[str, Any] = None) -> Any:
+        """
+        通过 BOS-URI 调用资源
+        
+        支持的 URI 格式:
+        - bos://agent/{agent_id}/start
+        - bos://agent/{agent_id}/stop
+        - bos://agent/{agent_id}/status
+        - bos://tool/{tool_id}/{action}
+        - bos://execution/status
+        - bos://execution/log
+        
+        Args:
+            uri: BOS-URI 字符串
+            params: 调用参数
+            
+        Returns:
+            result: 调用结果 (类型取决于具体资源)
+        """
+        # 执行代谢检查
+        self._constraint_check(f"uri_call: {uri}")
+        
+        # 解析 URI
+        if not uri.startswith("bos://"):
+            return {
+                "status": "error",
+                "message": f"Invalid URI scheme. Expected 'bos://', got '{uri}'"
+            }
+        
+        # 移除 bos:// 前缀
+        path = uri[6:]
+        parts = path.split('/')
+        
+        if len(parts) < 2:
+            return {
+                "status": "error",
+                "message": f"Invalid URI format: {uri}"
+            }
+        
+        domain = parts[0]
+        resource = parts[1]
+        action = parts[2] if len(parts) > 2 else None
+        
+        # 记录执行日志
+        log_entry = {
+            "timestamp": time.time(),
+            "uri": uri,
+            "domain": domain,
+            "resource": resource,
+            "action": action,
+            "params": params
+        }
+        
+        # 路由到对应的处理器
+        try:
+            if domain == "agent":
+                result = self._handle_agent_call(resource, action, params)
+            elif domain == "tool":
+                result = self._handle_tool_call(resource, action, params)
+            elif domain == "execution":
+                result = self._handle_execution_call(resource, params)
+            else:
+                result = {
+                    "status": "error",
+                    "message": f"Unknown domain: {domain}"
+                }
+            
+            log_entry["result"] = result
+            log_entry["status"] = result.get("status", "unknown")
+            
+        except Exception as e:
+            result = {
+                "status": "error",
+                "message": str(e)
+            }
+            log_entry["result"] = result
+            log_entry["status"] = "error"
+        
+        # 保存日志
+        self.execution_log.append(log_entry)
+        
+        # 限制日志大小
+        if len(self.execution_log) > 1000:
+            self.execution_log = self.execution_log[-1000:]
+        
+        return result
+    
+    def _handle_agent_call(self, agent_id: str, action: str, params: Dict[str, Any]) -> Dict[str, Any]:
+        """处理 Agent 相关的调用"""
+        if action == "start":
+            instance_id = self.agent_orchestrator.start_agent(agent_id)
+            return {
+                "status": "success",
+                "instance_id": instance_id,
+                "agent_id": agent_id
+            }
+        
+        elif action == "stop":
+            success = self.agent_orchestrator.stop_agent(agent_id)
+            return {
+                "status": "success" if success else "error",
+                "agent_id": agent_id
+            }
+        
+        elif action == "status":
+            status = self.agent_orchestrator.get_status()
+            # 过滤出指定的 agent
+            agent_info = next(
+                (a for a in status['agents'] if a['id'] == agent_id),
+                None
+            )
+            if agent_info:
+                return {
+                    "status": "success",
+                    "agent": agent_info
+                }
+            else:
+                return {
+                    "status": "error",
+                    "message": f"Agent '{agent_id}' not found"
+                }
+        
+        else:
+            return {
+                "status": "error",
+                "message": f"Unknown agent action: {action}"
+            }
+    
+    def _handle_tool_call(self, tool_id: str, action: str, params: Dict[str, Any]) -> Dict[str, Any]:
+        """处理 Tool 相关的调用"""
+        if not action:
+            return {
+                "status": "error",
+                "message": "Tool action is required"
+            }
+        
+        return self.tool_dispatcher.call(tool_id, action, params)
+    
+    def _handle_execution_call(self, resource: str, params: Dict[str, Any]) -> Dict[str, Any]:
+        """处理 Execution 相关的调用"""
+        if resource == "status":
+            agent_status = self.agent_orchestrator.get_status()
+            tool_list = self.tool_dispatcher.list_tools()
+            
+            return {
+                "status": "success",
+                "agents": agent_status,
+                "tools": {
+                    "total": len(tool_list),
+                    "list": tool_list
+                },
+                "execution_log_size": len(self.execution_log)
+            }
+        
+        elif resource == "log":
+            limit = params.get('limit', 100) if params else 100
+            return {
+                "status": "success",
+                "logs": self.execution_log[-limit:]
+            }
+        
+        else:
+            return {
+                "status": "error",
+                "message": f"Unknown execution resource: {resource}"
+            }
+    
+    def agent_call_tool(self, agent_id: str, tool_id: str, action: str, params: Dict[str, Any] = None) -> Dict[str, Any]:
+        """
+        Agent 调用 Tool 的便捷方法
+        
+        Args:
+            agent_id: 调用方 Agent ID
+            tool_id: 目标工具 ID
+            action: 工具动作
+            params: 参数
+            
+        Returns:
+            result: 工具调用结果
+        """
+        # 记录调用来源
+        log_entry = {
+            "timestamp": time.time(),
+            "type": "agent_call_tool",
+            "agent_id": agent_id,
+            "tool_id": tool_id,
+            "action": action,
+            "params": params
+        }
+        
+        # 调用工具
+        result = self.tool_dispatcher.call(tool_id, action, params)
+        
+        log_entry["result"] = result
+        log_entry["status"] = result.get("status", "unknown")
+        
+        # 保存日志
+        self.execution_log.append(log_entry)
+        
+        return result
+    
+    def get_execution_log(self, limit: int = 100) -> List[Dict[str, Any]]:
+        """
+        获取执行日志
+        
+        Args:
+            limit: 返回的日志条数
+            
+        Returns:
+            logs: 执行日志列表
+        """
+        return self.execution_log[-limit:]
+    
+    def clear_log(self) -> None:
+        """清空执行日志"""
+        self.execution_log = []
+        print("[*] Execution log cleared")
+    
+    def validate_internal_state(self) -> bool:
+        """验证内部状态"""
+        return (
+            self.agent_orchestrator is not None and
+            self.tool_dispatcher is not None
+        )
+
+
+# 全局单例
+Coordinator = ExecutionCoordinator()

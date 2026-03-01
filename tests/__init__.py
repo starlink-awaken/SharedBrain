@@ -1,1 +1,0 @@
-"""SharedBrain test suite."""

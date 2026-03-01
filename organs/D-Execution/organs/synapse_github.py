@@ -1,0 +1,65 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Gemini-CLI'
+Authority: Z-Core/L2-Law/rules/R2-ACT-SYS-PT01-hram_protocol.md
+Layer: L4
+Constraint: "[!!] GITHUB_SYNAPSE_ISOLATION"
+---
+"""
+# 🔌 GitHub 突触驱动 (GitHub Synapse Driver)
+# 职责: 封装 GitHub CLI (gh)，通过 A2A 总线向系统暴露 Git 托管能力。
+
+import os
+import subprocess
+import json
+from base_membrane import BaseMembrane
+
+class GithubSynapse(BaseMembrane):
+    def __init__(self, binary_path: str = "gh"):
+        super().__init__(metadata_path="D-Execution/organs/synapse_github.py")
+        self.binary = binary_path
+
+    def query_issue(self, repo: str, issue_id: int) -> dict:
+        """[接口] 查询指定 Issue 的详情"""
+        self._constraint_check(f"query_issue: {repo}/{issue_id}")
+        
+        try:
+            result = subprocess.run(
+                [self.binary, "issue", "view", str(issue_id), "--repo", repo, "--json", "title,body,state"],
+                capture_output=True, text=True, timeout=30
+            )
+            if result.returncode == 0:
+                return {"status": "success", "data": json.loads(result.stdout)}
+            return {"status": "error", "message": result.stderr}
+        except Exception as e:
+            return {"status": "error", "message": str(e)}
+
+    def list_prs(self, repo: str, limit: int = 10) -> dict:
+        """[接口] 列出 Pull Requests"""
+        self._constraint_check(f"list_prs: {repo}")
+        
+        try:
+            result = subprocess.run(
+                [self.binary, "pr", "list", "--repo", repo, "--limit", str(limit), "--json", "number,title,author"],
+                capture_output=True, text=True, timeout=30
+            )
+            if result.returncode == 0:
+                return {"status": "success", "data": json.loads(result.stdout)}
+            return {"status": "error", "message": result.stderr}
+        except Exception as e:
+            return {"status": "error", "message": str(e)}
+
+    def validate_internal_state(self) -> bool:
+        # 检查二进制文件是否存在
+        try:
+            subprocess.run([self.binary, "--version"], capture_output=True)
+            return True
+        except:
+            return False
+
+if __name__ == "__main__":
+    synapse = GithubSynapse()
+    print(f"GitHub Synapse Online: {synapse.validate_internal_state()}")
