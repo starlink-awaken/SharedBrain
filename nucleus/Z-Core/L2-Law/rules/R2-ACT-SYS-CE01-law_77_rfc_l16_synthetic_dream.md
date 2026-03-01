@@ -1,0 +1,21 @@
+---
+Archetype_Source: Z-Spore/archetypes/cells/law_77_rfc_l16_synthetic_dream.md
+Class: Cell
+Created: '2026-03-01'
+Updated: '2026-03-01'
+Version: 1.0.0
+Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_77_rfc_l16_synthetic_dream.md via Shadow Reasoning.'
+Tags:
+- cell
+- differentiated
+---
+
+# RFC: l16-synthetic-dream
+
+
+
+## 🤖 AI Semantic Context
+> **AI 指引**: 这是系统的宪法。它规定了 Agent 的权限边界和核心禁令。你在执行敏感操作（如删除资产、跨域访问）前，必须检索此文件。
+
+## Abstract
+Allow the system to synthesize novel ideas during sleep mode.

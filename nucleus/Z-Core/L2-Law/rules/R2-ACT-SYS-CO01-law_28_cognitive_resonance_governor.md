@@ -1,0 +1,45 @@
+---
+Archetype_Source: Z-Spore/archetypes/consciousness/law_28_cognitive_resonance_governor.md
+Class: Cell
+Created: '2026-03-01'
+Updated: '2026-03-01'
+Version: 1.0.0
+Summary: 'Auto-distilled logic for R2-ACT-SYS-CO01-law_28_cognitive_resonance_governor.md via Shadow Reasoning.'
+Tags:
+- cell
+- differentiated
+---
+
+# 附录 C: 认知共振调节器 (CRG Spec)
+
+
+
+## 🤖 AI Semantic Context
+> **AI 指引**: 这是系统的宪法。它规定了 Agent 的权限边界和核心禁令。你在执行敏感操作（如删除资产、跨域访问）前，必须检索此文件。
+
+## 1. 介入模型 (Intervention Model)
+系统动态调节分身（Partner）与用户之间的距离。
+
+### 1.1 状态向量
+- **Stress (S)**: 用户当前的任务载荷与反馈情绪。
+- **Utility (U)**: 历史操作的采纳率。
+- **Context (C)**: 当前所处的环境（工作/休息/紧急）。
+
+### 1.2 调节公式
+`Intervention_Level = f(S, U, C)`
+
+## 2. 行为模式
+- **工具模式 (L1)**: 静默响应。
+- **建议模式 (L2)**: 任务完成后提供备选。
+- **伙伴模式 (L3)**: 主动预判，受 **“共振预算”** 约束。
+
+## 3. 认知共振预算 (Resonance Budget)
+采用令牌桶算法防止通知疲劳：
+- **初始容量**: 10 令牌。
+- **正反馈**: 用户采纳建议，+2 令牌。
+- **负反馈**: 用户忽略/拒绝，-5 令牌。
+- **预算耗尽**: 强制降级至 L1，直到令牌随时间（1/day）缓慢恢复。
+
+## 4. 冲突博弈与回滚
+1. **内部冲突**: 蜂后根据 `SOUL.md` 公理与“共振预算”剩余量进行加权裁决。
+2. **认知回滚 (Cognitive Rollback)**: 触发安全阈值时，不进行物理重置，而是回滚到上一个高采纳率的“认知快照点”。
