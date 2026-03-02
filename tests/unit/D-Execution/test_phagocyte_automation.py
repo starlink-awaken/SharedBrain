@@ -1,8 +1,8 @@
-import unittest
-from unittest.mock import MagicMock, patch
-import sys
 import os
+import sys
+import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
@@ -10,6 +10,7 @@ sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs/engine"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
 from phagocyte_core import PhagocyteCore
+
 
 class TestPhagocyteAutomation(unittest.TestCase):
     def setUp(self):
@@ -29,15 +30,15 @@ class TestPhagocyteAutomation(unittest.TestCase):
         test_trash = "tests/unit/execution/metabolism/temp_trash"
         os.makedirs(test_trash, exist_ok=True)
         Path(f"{test_trash}/legacy_logic.py").touch()
-        
+
         # 运行扫描
         self.phagocyte.scan_trash(test_trash)
-        
+
         # 验证 ingest 被调用
         mock_ingest.assert_called()
         args, _ = mock_ingest.call_args
         self.assertIn("legacy_logic.py", args[0])
-        
+
         # 清理
         import shutil
         shutil.rmtree(test_trash)
@@ -52,12 +53,12 @@ class TestPhagocyteAutomation(unittest.TestCase):
         """测试扫描空目录"""
         test_trash = "tests/unit/execution/metabolism/empty_trash"
         os.makedirs(test_trash, exist_ok=True)
-        
+
         with patch('builtins.print') as mock_print:
             self.phagocyte.scan_trash(test_trash)
             # 应该只有开始扫描的日志
             mock_print.assert_called_with(f"🦠 [Phagocyte] 开始扫描待吞噬目录: {test_trash}")
-            
+
         os.rmdir(test_trash)
 
     def test_scan_trash_no_digestor(self):
@@ -66,11 +67,11 @@ class TestPhagocyteAutomation(unittest.TestCase):
         test_trash = "tests/unit/execution/metabolism/temp_trash_no_dig"
         os.makedirs(test_trash, exist_ok=True)
         Path(f"{test_trash}/legacy.py").touch()
-        
+
         with patch('builtins.print') as mock_print:
             self.phagocyte.scan_trash(test_trash)
             mock_print.assert_any_call("  ⚠️ [Phagocyte] Digestor 不可用，跳过 legacy.py")
-            
+
         import shutil
         shutil.rmtree(test_trash)
 
@@ -80,9 +81,9 @@ class TestPhagocyteAutomation(unittest.TestCase):
         """测试单体消化循环"""
         mock_ingest.return_value = MagicMock(id="INTENT-MOCK")
         mock_digest.return_value = [MagicMock()]
-        
+
         res_id = self.phagocyte.digest_target("some_file.py")
-        
+
         self.assertEqual(res_id, "INTENT-MOCK")
         mock_ingest.assert_called()
         mock_digest.assert_called()
@@ -99,18 +100,18 @@ class TestPhagocyteAutomation(unittest.TestCase):
         """测试合成成功路径"""
         mock_apply.return_value = "refactored code"
         mock_audit.return_value = MagicMock(is_valid=True)
-        
+
         # 创建临时文件
         test_file = "tests/unit/execution/metabolism/legacy.py"
         with open(test_file, "w") as f:
             f.write("legacy code")
-            
+
         success = self.phagocyte.synthesize(test_file, {"name": "Test"})
-        
+
         self.assertTrue(success)
         mock_apply.assert_called()
         mock_audit.assert_called()
-        
+
         os.remove(test_file)
 
     @patch("refactoring_engine.RefactoringEngine.apply_template")
@@ -119,15 +120,15 @@ class TestPhagocyteAutomation(unittest.TestCase):
         """测试合成审计失败路径"""
         mock_apply.return_value = "broken code"
         mock_audit.return_value = MagicMock(is_valid=False, error_msg="Syntax error")
-        
+
         test_file = "tests/unit/execution/metabolism/legacy_fail.py"
         with open(test_file, "w") as f:
             f.write("legacy code")
-            
+
         success = self.phagocyte.synthesize(test_file, {"name": "Test"})
-        
+
         self.assertFalse(success)
-        
+
         os.remove(test_file)
 
     def test_synthesize_missing_components(self):

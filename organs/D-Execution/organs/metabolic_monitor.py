@@ -13,6 +13,7 @@ Summary: '代谢监控器 (MetabolicMonitor)：负责追踪意图粒子的生命
 from base_membrane import BaseMembrane
 from intent_particle import IntentParticle, MetabolicStage
 
+
 class MetabolicMonitor(BaseMembrane):
     """代谢监控器 - 系统的生命体征监控与结算中心"""
 
@@ -23,10 +24,10 @@ class MetabolicMonitor(BaseMembrane):
     def settle(self, particle: IntentParticle) -> bool:
         """
         对已完成或已排泄的粒子进行能量结算。
-        
+
         Args:
             particle: IntentParticle 实例
-            
+
         Returns:
             结算是否成功
         """
@@ -48,12 +49,16 @@ class MetabolicMonitor(BaseMembrane):
                     amount=particle.expected_nectar,
                     memo=f"Nectar for {particle.id}"
                 )
-            
+
             return True
         except Exception as e:
             print(f"⚠️ [MetabolicMonitor] Settlement failed for {particle.id}: {e}")
             return False
 
     def validate_internal_state(self) -> bool:
-        """验证监控器内部状态"""
+        """验证监控器内部状态。
+
+        Returns:
+            如果能量账本已初始化则返回 True。
+        """
         return self.energy_ledger is not None

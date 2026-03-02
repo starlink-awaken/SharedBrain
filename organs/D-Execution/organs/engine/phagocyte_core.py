@@ -54,19 +54,23 @@ class PhagocyteCore:
         self._auditor = Auditor
 
     def scan_trash(self, trash_dir: str = "support/trash"):
-        """扫描 legacy 目录并自动创建吞噬意图粒子"""
+        """扫描 legacy 目录并自动创建吞噬意图粒子。
+
+        Args:
+            trash_dir: 待扫描的遗留资产目录路径。
+        """
         print(f"🦠 [Phagocyte] 开始扫描待吞噬目录: {trash_dir}")
-        
+
         if not os.path.exists(trash_dir):
             print(f"⚠️ [Phagocyte] 目录不存在: {trash_dir}")
             return
 
         files = [f for f in os.listdir(trash_dir) if f.endswith(".py") or f.endswith(".md")]
-        
+
         for f in files:
             file_path = os.path.join(trash_dir, f)
             print(f"  🍴 发现待消化资产: {f}")
-            
+
             if self.digestor:
                 intent = f"吞噬并重构遗留资产: {file_path}"
                 root = self.digestor.ingest(intent)
@@ -76,7 +80,15 @@ class PhagocyteCore:
                 print(f"  ⚠️ [Phagocyte] Digestor 不可用，跳过 {f}")
 
     def synthesize(self, file_path: str, metadata: dict) -> bool:
-        """执行物理合成：重构并审计"""
+        """执行物理合成：重构并审计。
+
+        Args:
+            file_path: 目标文件路径。
+            metadata: 重构所需的元数据。
+
+        Returns:
+            合成与审计是否成功。
+        """
         print(f"🧬 [Phagocyte] 正在合成目标: {file_path}")
 
         if not self._refactor_engine or not self._auditor:
@@ -84,7 +96,7 @@ class PhagocyteCore:
             return False
 
         try:
-            with open(file_path, 'r', encoding='utf-8') as f:
+            with open(file_path, encoding='utf-8') as f:
                 legacy_code = f.read()
 
             # 1. 应用重构模板
@@ -104,14 +116,21 @@ class PhagocyteCore:
             return False
 
     def digest_target(self, file_path: str) -> str | None:
-        """执行单体逻辑吞噬循环"""
+        """执行单体逻辑吞噬循环。
+
+        Args:
+            file_path: 目标文件路径。
+
+        Returns:
+            根意图粒子的 ID，若失败则返回 None。
+        """
         print(f"\n🦠 [Phagocyte] 启动对 {file_path} 的吞噬循环...")
 
         if self.digestor:
             intent = f"吞噬并重构单一目标: {file_path}"
             root = self.digestor.ingest(intent)
             sub_particles = self.digestor.digest(root)
-            
+
             print(f"  ✅ [Phagocyte] 已为 {file_path} 孵化 {len(sub_particles)} 个代谢粒子")
             return root.id
         else:
@@ -119,7 +138,11 @@ class PhagocyteCore:
             return None
 
     def validate_internal_state(self) -> bool:
-        """验证吞噬者内部状态"""
+        """验证吞噬者内部状态。
+
+        Returns:
+            如果能量账本已初始化则返回 True。
+        """
         return self.ledger is not None
 
 

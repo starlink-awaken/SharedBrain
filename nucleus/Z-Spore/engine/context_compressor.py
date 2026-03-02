@@ -54,7 +54,15 @@ class ContextCompressor:
         return "\n".join(lines)
 
     def _expand_selection(self, seeds: List[str], depth: int) -> Set[str]:
-        """执行图谱遍历以扩展节点选择"""
+        """执行图谱遍历以扩展节点选择。
+
+        Args:
+            seeds: 起始节点 ID 列表。
+            depth: 遍历深度。
+
+        Returns:
+            扩展后的节点 ID 集合。
+        """
         selection = set(seeds)
         if depth <= 0:
             return selection
@@ -80,4 +88,9 @@ class ContextCompressor:
         return selection
 
     def validate_internal_state(self) -> bool:
+        """验证压缩器内部状态。
+
+        Returns:
+            如果图谱包含节点和边则返回 True。
+        """
         return bool(self.graph.get("nodes")) and "edges" in self.graph

@@ -10,8 +10,10 @@ Constraint: "[!!] REFACTORING_STRICT_TEMPLATES"
 Summary: '重构引擎 (RefactoringEngine)：负责将遗留资产映射为当前的 L3 架构模式。'
 ---
 """
-from typing import Dict, Any
+from typing import Any
+
 from jinja2 import Template
+
 
 class RefactoringEngine:
     """重构引擎 - 基因重组与架构对齐中心"""
@@ -47,15 +49,15 @@ class {{ class_name }}(BaseMembrane):
             "l3_organ": self.L3_ORGAN_TEMPLATE
         }
 
-    def apply_template(self, template_name: str, legacy_code: str, metadata: Dict[str, Any]) -> str:
+    def apply_template(self, template_name: str, legacy_code: str, metadata: dict[str, Any]) -> str:
         """
         应用重构模板。
-        
+
         Args:
             template_name: 模板名称
             legacy_code: 原始代码
             metadata: 渲染元数据
-            
+
         Returns:
             重构后的代码
         """
@@ -63,7 +65,7 @@ class {{ class_name }}(BaseMembrane):
             raise ValueError(f"Unknown template: {template_name}")
 
         tmpl = Template(self.templates[template_name])
-        
+
         # 填充缺省值
         render_data = {
             "owner": "@Prime",
@@ -73,8 +75,13 @@ class {{ class_name }}(BaseMembrane):
             **metadata,
             "legacy_code": legacy_code
         }
-        
+
         return tmpl.render(**render_data)
 
     def validate_internal_state(self) -> bool:
+        """验证重构引擎内部状态。
+
+        Returns:
+            如果模板已加载则返回 True。
+        """
         return len(self.templates) > 0

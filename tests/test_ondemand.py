@@ -1,19 +1,20 @@
-import sys, os, time
+import os
+import sys
+import time
+
 project_root = os.path.abspath('.')
 sys.path.insert(0, os.path.join(project_root, 'organs', 'D-Execution', 'organs'))
 sys.path.insert(0, os.path.join(project_root, 'nucleus'))
 
 # Need capability_registry available
-from Z_Microkernel.organs.capability_registry import CapabilityRegistry
 # Need bos_agent_router_bridge available
-from Z_Microkernel.organs.bos_agent_router_bridge import agent_receive
-
 from agent_orchestrator import ArterialOrchestrator
+from Z_Microkernel.organs.bos_agent_router_bridge import agent_receive
 
 print("Starting Orchestrator to test On-Demand Spawning...")
 orch = ArterialOrchestrator()
 # Make sure registry is empty so it forces a dynamic spawn
-orch._registry.initialize() 
+orch._registry.initialize()
 orch._registry._db.execute("DELETE FROM active_agents")
 orch._registry._db.commit()
 

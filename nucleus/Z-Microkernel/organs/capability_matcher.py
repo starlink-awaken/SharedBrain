@@ -11,7 +11,8 @@ Summary: '能力撮合器 (CapabilityMatcher)：负责将任务粒子的能力�
 ---
 """
 import fnmatch
-from typing import Optional, List, Any
+from typing import Any
+
 from base_membrane import BaseMembrane
 
 # 延迟导入以避免循环依赖，或者假设调用者传入 RoleManager
@@ -27,12 +28,11 @@ class CapabilityMatcher(BaseMembrane):
         self.role_manager = role_manager
 
     def match(self, particle) -> Optional[Any]:
-        """
-        根据意图粒子的需求，从所有活跃角色中寻找最匹配的一项。
-        
+        """根据意图粒子的需求，从所有活跃角色中寻找最匹配的一项。
+
         Args:
-            particle: IntentParticle 实例
-            
+            particle: IntentParticle 实例，包含所需的能力列表。
+
         Returns:
             最匹配的 RoleProfile 实例，若无匹配则返回 None。
         """
@@ -42,25 +42,32 @@ class CapabilityMatcher(BaseMembrane):
             return self._find_default_role()
 
         roles = self.role_manager.list_roles(status="active")
-        
+
         best_match = None
         highest_score = -1
-        
+
         for role in roles:
             score = self._score_role(role, required)
             if score > highest_score and score > 0:
                 highest_score = score
                 best_match = role
-                
+
         return best_match
 
     def _score_role(self, role, required: List[str]) -> float:
-        """
-        为角色评分。必须满足所有 required_capabilities。
+        """为角色评分。必须满足所有 required_capabilities。
+
         评分逻辑：满足度 + 专长匹配度。
+
+        Args:
+            role: RoleProfile 实例。
+            required: 所需能力列表。
+
+        Returns:
+            匹配分数。若强制性需求未满足则返回 0.0。
         """
         expertise = role.personality.expertise_areas
-        
+
         for req in required:
             matched = False
             for exp in expertise:
@@ -69,13 +76,17 @@ class CapabilityMatcher(BaseMembrane):
                     break
             if not matched:
                 return 0.0 # 强制性需求未满足
-        
+
         # 基础分：1.0 (表示全部满足)
         # 额外加分：如果 expertise 包含更具体的匹配
         return 1.0
 
     def _find_default_role(self):
-        """寻找默认兜底角色"""
+        """寻找默认兜底角色。
+
+        Returns:
+            默认的开发者角色或第一个活跃角色。
+        """
         roles = self.role_manager.list_roles(status="active")
         for r in roles:
             if r.type.value == "developer":
@@ -83,5 +94,10 @@ class CapabilityMatcher(BaseMembrane):
         return roles[0] if roles else None
 
     def validate_internal_state(self) -> bool:
-        """验证撮合器状态"""
+        """验证撮合器状态。
+
+        Returns:
+            如果角色管理器已初始化则返回 True。
+        """
         return self.role_manager is not None
+
