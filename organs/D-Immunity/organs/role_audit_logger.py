@@ -1,0 +1,115 @@
+import sqlite3
+import logging
+import json
+from datetime import datetime
+from typing import Dict, Any, List, Optional
+from enum import Enum
+
+# Configure logging
+logger = logging.getLogger(__name__)
+
+class AuditResult(Enum):
+    SUCCESS = "success"
+    FAILURE = "failure"
+    DENIED = "denied"
+
+class RoleAuditLogger:
+    """
+    Logs security and operational events for roles.
+    """
+    
+    def __init__(self, db_path: str):
+        self.db_path = db_path
+        self._init_db()
+        
+    def _init_db(self):
+        """Ensure audit table exists"""
+        conn = sqlite3.connect(self.db_path)
+        try:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS role_audit_log (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp REAL NOT NULL,
+                    role_id TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    resource TEXT NOT NULL,
+                    result TEXT NOT NULL,
+                    context TEXT,
+                    worker_id TEXT
+                )
+            """)
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_role ON role_audit_log(role_id)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_time ON role_audit_log(timestamp)")
+            conn.commit()
+        except Exception as e:
+            logger.error(f"Failed to init audit db: {e}")
+        finally:
+            conn.close()
+
+    def log_event(self, 
+                  role_id: str, 
+                  action: str, 
+                  resource: str, 
+                  result: AuditResult, 
+                  context: Dict[str, Any] = None,
+                  worker_id: str = None):
+        """
+        Log an event.
+        """
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute("""
+                    INSERT INTO role_audit_log (
+                        timestamp, role_id, action, resource, result, context, worker_id
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    datetime.now().timestamp(),
+                    role_id,
+                    action,
+                    resource,
+                    result.value,
+                    json.dumps(context or {}),
+                    worker_id
+                ))
+                conn.commit()
+        except Exception as e:
+            # Fallback to file log if DB fails
+            logger.error(f"Failed to write audit log: {e}")
+            logger.info(f"AUDIT FALLBACK: {role_id} {action} {resource} {result} {context}")
+
+    def query_logs(self, 
+                   role_id: Optional[str] = None, 
+                   limit: int = 100, 
+                   start_time: float = 0) -> List[Dict]:
+        """
+        Query audit logs.
+        """
+        query = "SELECT * FROM role_audit_log WHERE timestamp >= ?"
+        params = [start_time]
+        
+        if role_id:
+            query += " AND role_id = ?"
+            params.append(role_id)
+            
+        query += " ORDER BY timestamp DESC LIMIT ?"
+        params.append(limit)
+        
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            cursor.execute(query, params)
+            rows = cursor.fetchall()
+            
+            return [
+                {
+                    "id": row["id"],
+                    "timestamp": datetime.fromtimestamp(row["timestamp"]).isoformat(),
+                    "role_id": row["role_id"],
+                    "action": row["action"],
+                    "resource": row["resource"],
+                    "result": row["result"],
+                    "context": json.loads(row["context"]) if row["context"] else {},
+                    "worker_id": row["worker_id"]
+                }
+                for row in rows
+            ]

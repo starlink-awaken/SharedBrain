@@ -1,0 +1,90 @@
+from typing import Optional, Dict
+import logging
+import sqlite3
+import json
+
+from role_permissions import RolePolicy, Effect, Permission, Action, Resource
+
+# Configure logging
+logger = logging.getLogger(__name__)
+
+class RolePermissionManager:
+    """
+    Manages loading and checking permissions for roles.
+    """
+    
+    def __init__(self, db_path: str):
+        self.db_path = db_path
+        self._init_db()
+        self._cache: Dict[str, RolePolicy] = {}
+
+    def _init_db(self):
+        """Ensure permission tables exist"""
+        conn = sqlite3.connect(self.db_path)
+        try:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS role_policies (
+                    role_id TEXT PRIMARY KEY,
+                    parent_role_id TEXT,
+                    policy_json TEXT NOT NULL
+                )
+            """)
+            conn.commit()
+        except Exception as e:
+            logger.error(f"Failed to init permissions db: {e}")
+        finally:
+            conn.close()
+
+    def get_policy(self, role_id: str) -> Optional[RolePolicy]:
+        """Load policy for a role"""
+        if role_id in self._cache:
+            return self._cache[role_id]
+            
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT policy_json FROM role_policies WHERE role_id = ?", (role_id,))
+            row = cursor.fetchone()
+            
+            if not row:
+                return None
+            
+            policy_data = json.loads(row[0])
+            policy = RolePolicy.from_dict(policy_data)
+            self._cache[role_id] = policy
+            return policy
+
+    def save_policy(self, policy: RolePolicy):
+        """Save policy for a role"""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("""
+                INSERT OR REPLACE INTO role_policies (role_id, parent_role_id, policy_json)
+                VALUES (?, ?, ?)
+            """, (policy.role_id, policy.parent_role_id, json.dumps(policy.to_dict())))
+            conn.commit()
+            
+        self._cache[policy.role_id] = policy
+
+    def check_permission(self, role_id: str, action: str, resource: str) -> bool:
+        """
+        Check if role has permission.
+        Handles inheritance.
+        """
+        policy = self.get_policy(role_id)
+        if not policy:
+            return False
+            
+        # Check current policy
+        result = policy.check_local(action, resource)
+        
+        # Explicit DENY or ALLOW returns immediately
+        if result == Effect.DENY:
+            return False
+        if result == Effect.ALLOW:
+            return True
+            
+        # If no match locally, check parent
+        if policy.parent_role_id:
+            return self.check_permission(policy.parent_role_id, action, resource)
+            
+        # Default deny
+        return False
