@@ -47,12 +47,21 @@ class AgentDaemonBase(abc.ABC):
         # 环境接驳
         self.root = os.environ.get("BOS_ROOT", os.getcwd())
         sys.path.append(os.path.join(self.root, "nucleus/Z-Microkernel/organs"))
+        sys.path.append(os.path.join(self.root, "nucleus/Z-Microkernel/organs/sovereign_shield"))
+        sys.path.append(os.path.join(self.root, "nucleus/Z-Spore/engine"))
         sys.path.append(os.path.join(self.root, "organs/D-Economy/organs"))
         
         from bos_agent_router_bridge import agent_receive, agent_ack, agent_send
         self._mcp_receive = agent_receive
         self._mcp_ack = agent_ack
         self._mcp_send = agent_send
+
+        # 🛡️ 规则拦截器接驳
+        try:
+            from rule_interceptor import interceptor_instance
+            self._interceptor = interceptor_instance
+        except ImportError:
+            self._interceptor = None
 
     @abc.abstractmethod
     def process_task(self, task_payload: Dict[str, Any]) -> Dict[str, Any]: pass
@@ -64,21 +73,34 @@ class AgentDaemonBase(abc.ABC):
         messages = self._mcp_receive(target=self.agent_id)
         for msg in (messages or []):
             msg_id = msg.get("id")
-            print(f"[>] {self.agent_id} received: {msg.get('summary')}")
+            summary = msg.get("summary", "Unknown Task")
+            print(f"[>] {self.agent_id} received: {summary}")
             start_t = time.time()
             try:
                 self.current_load += 1
                 payload = msg.get("content")
                 if isinstance(payload, str): 
-                    payload = {"content": payload, "summary": msg.get("summary")}
+                    payload = {"content": payload, "summary": summary}
                 
                 payload["_source_msg_id"] = msg_id
                 payload["_caller"] = msg.get("source")
+
+                # 🛡️ 事前审计 (Pre-Audit)
+                if self._interceptor:
+                    if not self._interceptor.audit_pre_action(self.agent_id, "process_task", {"summary": summary, "payload": payload}):
+                        print(f"🚫 [Shield] Task {msg_id} blocked by pre-audit.")
+                        self._report_experience(msg_id, {"status": "BLOCKED", "reason": "Pre-Audit Failed"}, 0, payload=payload)
+                        self._mcp_ack(msg_id)
+                        continue
 
                 # 执行物理任务
                 result = self.process_task(payload)
                 duration = (time.time() - start_t) * 1000
                 
+                # 🛡️ 事后审计 (Post-Audit)
+                if self._interceptor:
+                    self._interceptor.audit_post_action(self.agent_id, "process_task", result)
+
                 # 1. 自动发送成果回执
                 if result.get("handover"):
                     h = result["handover"]
