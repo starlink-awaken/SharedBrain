@@ -7,6 +7,7 @@ import logging
 from worker_registry import WorkerRegistry
 from worker_abstraction import WorkerStatus
 from role_manager import RoleManager
+from role_memory_manager import RoleMemoryManager
 from binding_strategies import BindingStrategy
 
 # Configure logging
@@ -33,6 +34,7 @@ class RoleWorkerSession:
     started_at: datetime
     last_active: datetime
     state_snapshot: Optional[Dict] = None
+    memory_context_loaded: bool = False
 
 class RoleWorkerMapper:
     """角色-Worker 映射器"""
@@ -40,10 +42,12 @@ class RoleWorkerMapper:
     def __init__(self, 
                  role_manager: RoleManager,
                  worker_registry: WorkerRegistry,
-                 strategy: BindingStrategy):
+                 strategy: BindingStrategy,
+                 memory_manager: Optional[RoleMemoryManager] = None):
         self.role_manager = role_manager
         self.worker_registry = worker_registry
         self.strategy = strategy
+        self.memory_manager = memory_manager
         self._sessions: Dict[str, RoleWorkerSession] = {}
         self._lock = Lock()
     
@@ -68,23 +72,36 @@ class RoleWorkerMapper:
             if not worker:
                 raise NoAvailableWorkerError("Failed to select worker")
             
-            # 4. Create session
+            # 4. Load memory context
+            memory_loaded = False
+            if self.memory_manager:
+                try:
+                    # In a real scenario, this context would be pushed to the worker
+                    memory_context = self.memory_manager.load_context(role_id)
+                    # Push to worker logic here (omitted for now)
+                    logger.info(f"Loaded memory context for role {role_id}")
+                    memory_loaded = True
+                except Exception as e:
+                    logger.error(f"Failed to load memory context: {e}")
+            
+            # 5. Create session
             session_id = self._generate_session_id(role_id, worker.worker_id)
             session = RoleWorkerSession(
                 session_id=session_id,
                 role_id=role_id,
                 worker_id=worker.worker_id,
                 started_at=datetime.now(),
-                last_active=datetime.now()
+                last_active=datetime.now(),
+                memory_context_loaded=memory_loaded
             )
             self._sessions[session_id] = session
             
-            # 5. Update worker status (simplified)
+            # 6. Update worker status (simplified)
             # In a real implementation, worker might handle multiple sessions
             if worker.status == WorkerStatus.IDLE:
                 worker.status = WorkerStatus.BUSY
             
-            # 6. Update role state
+            # 7. Update role state
             try:
                 self.role_manager.update_role(role_id, {
                     'state': {
@@ -111,14 +128,24 @@ class RoleWorkerMapper:
             if not session:
                 return False
             
-            # 2. Get worker
+            # 2. Save memory context / Clear transient
+            if self.memory_manager and session.memory_context_loaded:
+                try:
+                    # In a real scenario, we'd pull updated state from worker
+                    # Here we just clear working memory as it's transient
+                    self.memory_manager.clear_working_memory(session.role_id)
+                    logger.info(f"Cleared working memory for role {session.role_id}")
+                except Exception as e:
+                    logger.error(f"Failed to clear working memory: {e}")
+
+            # 3. Get worker
             worker = self.worker_registry.get_worker(session.worker_id)
             if worker:
                 # Update worker status if needed (simplified)
                 # Ideally we check if it has other sessions
                 worker.status = WorkerStatus.IDLE
             
-            # 3. Update role state
+            # 4. Update role state
             try:
                 role_profile = self.role_manager.get_role(session.role_id)
                 if role_profile:
@@ -134,7 +161,7 @@ class RoleWorkerMapper:
             except Exception as e:
                 logger.error(f"Failed to update role state on release: {e}")
 
-            # 4. Clear session
+            # 5. Clear session
             del self._sessions[session_id]
             logger.info(f"Session {session_id} released")
             return True
