@@ -4,9 +4,9 @@
 - [x] Task: Define `IntentParticle` data model [cf684ec]
     - [x] Write unit tests for `IntentParticle` serialization
     - [x] Implement `IntentParticle` class in `organs/D-Execution/organs/intent_particle.py`
-- [ ] Task: Establish Metabolic Ledger Schema
-    - [ ] Write migration script for `metabolic_particles` table in `tasks.db`
-    - [ ] Verify schema integrity via SQL check
+- [x] Task: Establish Metabolic Ledger Schema [0f9b875]
+    - [x] Write migration script for `metabolic_particles` table in `tasks.db`
+    - [x] Verify schema integrity via SQL check
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation' (Protocol in workflow.md)
 
 ## Phase 2: Orchestration (Intent Digestion)
