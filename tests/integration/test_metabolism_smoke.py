@@ -3,9 +3,21 @@ import sys
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
+BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
+os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
+
+_ORGAN_PATHS = [
+    BOS_ROOT / "nucleus/Z-Microkernel/organs",
+    BOS_ROOT / "organs/D-Economy/organs",
+    BOS_ROOT / "organs/D-Memory/organs",
+    BOS_ROOT / "organs/D-Immunity/organs",
+    BOS_ROOT / "organs/D-Execution/organs",
+    BOS_ROOT / "organs/D-Genesis/organs",
+]
+for _p in _ORGAN_PATHS:
+    _s = str(_p)
+    if _s not in sys.path:
+        sys.path.append(_s)
 
 from intent_digestor import Digestor
 
@@ -36,4 +48,6 @@ def test_metabolism_smoke():
     assert len(rows) > 0, "No particles persisted to DB"
 
 if __name__ == "__main__":
-    test_metabolism_smoke()
+    # Use pytest if called directly to ensure proper reporting
+    import pytest
+    sys.exit(pytest.main([__file__]))

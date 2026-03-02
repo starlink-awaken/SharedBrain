@@ -73,18 +73,36 @@ class IntentParticle:
             self.root_id = self.id
 
     def to_dict(self) -> dict[str, Any]:
-        """将粒子状态转换为可序列化的字典"""
+        """将粒子状态转换为可序列化的字典。
+
+        Returns:
+            包含粒子所有属性的字典，枚举值转换为字符串。
+        """
         data = dict(self.__dict__.items())
         data['stage'] = self.stage.value
         return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> 'IntentParticle':
-        """从字典还原粒子"""
+        """从字典还原粒子。
+
+        Args:
+            data: 包含粒子属性的字典。
+
+        Returns:
+            还原后的 IntentParticle 实例。
+        """
         if 'stage' in data:
             data['stage'] = MetabolicStage(data['stage'])
         return cls(**data)
 
     def is_ready(self, completed_ids: list[str]) -> bool:
-        """检查依赖是否已满足"""
+        """检查依赖是否已满足。
+
+        Args:
+            completed_ids: 已完成的粒子 ID 列表。
+
+        Returns:
+            如果所有依赖都已完成，则返回 True。
+        """
         return all(dep in completed_ids for dep in self.dependencies)

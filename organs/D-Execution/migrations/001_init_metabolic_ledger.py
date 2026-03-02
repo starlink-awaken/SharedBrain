@@ -1,10 +1,13 @@
-import sqlite3
+"""Module for initializing the metabolic ledger schema."""
 import os
+import sqlite3
+
 
 def migrate():
+    """Applies the metabolic ledger schema to the tasks database."""
     db_path = "organs/D-Execution/data/tasks.db"
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
-    
+
     conn = sqlite3.connect(db_path)
     try:
         print(f"Applying migration to {db_path}...")
@@ -32,5 +35,11 @@ def migrate():
     finally:
         conn.close()
 
-if __name__ == "__main__":
+
+def main():
+    """Main execution entry point."""
     migrate()
+
+
+if __name__ == "__main__":
+    main()

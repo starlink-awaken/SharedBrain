@@ -55,7 +55,15 @@ class IntentDigestor(BaseMembrane):
             conn.close()
 
     def ingest(self, raw_intent: str, context: dict | None = None) -> IntentParticle:
-        """摄入原始意图"""
+        """摄入原始意图。
+
+        Args:
+            raw_intent: 原始意图文本。
+            context: 可选的上下文快照字典。
+
+        Returns:
+            新创建并落盘的 IntentParticle 实例。
+        """
         print(f"🍽️ [Digestor] 正在摄入意图: {raw_intent[:50]}...")
 
         particle = IntentParticle(
@@ -68,7 +76,14 @@ class IntentDigestor(BaseMembrane):
         return particle
 
     def digest(self, root_particle: IntentParticle) -> list[IntentParticle]:
-        """消化意图：执行语义拆解逻辑"""
+        """消化意图：执行语义拆解逻辑。
+
+        Args:
+            root_particle: 待消化的根意图粒子。
+
+        Returns:
+            生成的子粒子列表。
+        """
         print(f"🧬 [Digestor] 正在执行语义消化: {root_particle.id}")
 
         # 1. 更新根节点状态
@@ -160,7 +175,11 @@ class IntentDigestor(BaseMembrane):
         conn.close()
 
     def validate_internal_state(self) -> bool:
-        """验证消化器内部状态 (实事求是：检查数据库连接)"""
+        """验证消化器内部状态 (实事求是：检查数据库连接)。
+
+        Returns:
+            如果数据库连接正常且可读，则返回 True。
+        """
         try:
             conn = sqlite3.connect(self.db_path)
             conn.execute("SELECT 1 FROM metabolic_particles LIMIT 1")
