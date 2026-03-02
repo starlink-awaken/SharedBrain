@@ -1,0 +1,159 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+Layer: L3
+Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
+---
+"""
+# 🌀 因果共振引擎 (Causality Resonance Engine)
+# 职责:
+#   1. verify_authority_chain(path) — 校验文件 frontmatter 的 Authority 溯源链是否合法。
+#   2. emit_ripple(path, event)     — 将一次物理写操作广播为系统事件，写入事件日志。
+# 层级: L3 (微内核原语)，仅供 SyscallGateway / CapabilityMesh / WorkerOrchestrator 调用。
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+
+_BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
+_EVENT_DB_CANDIDATES = [
+    _BOS_ROOT / "05-Memory" / "02-state" / "event_log.db",
+    _BOS_ROOT / "07-memory" / "02-state" / "event_log.db",  # 旧路径兜底
+]
+_FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---", re.DOTALL)
+_AUTHORITY_RE = re.compile(r"^Authority:\s*(.+)$", re.MULTILINE)
+
+
+def _find_event_db() -> Path | None:
+    for candidate in _EVENT_DB_CANDIDATES:
+        if candidate.exists():
+            return candidate
+    # 尝试创建到第一个候选路径
+    first = _EVENT_DB_CANDIDATES[0]
+    try:
+        first.parent.mkdir(parents=True, exist_ok=True)
+        return first
+    except Exception:
+        return None
+
+
+def _ensure_event_table(db_path: Path) -> None:
+    try:
+        with sqlite3.connect(str(db_path)) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp TEXT NOT NULL,
+                    event_type TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    payload TEXT
+                )
+            """)
+            conn.commit()
+    except Exception:
+        pass
+
+
+class _CausalityResonanceEngine:
+    """
+    [!!] 因果校验与共振广播。
+
+    verify_authority_chain():
+        解析 .md 文件的 frontmatter，检查 Authority 字段指向的文件是否存在，
+        确保文件不是"孤岛"节点，满足物化公理 (Realized Substance)。
+
+    emit_ripple():
+        将物理写操作作为事件写入 SQLite 事件日志，
+        形成可追溯的因果链（Causality Chain）。
+    """
+
+    def verify_authority_chain(self, file_path: str) -> tuple[bool, str]:
+        """
+        校验文件的 Authority 溯源链。
+
+        规则:
+        - 非 .md 文件直接通过（不做 frontmatter 校验）
+        - .md 文件若无 frontmatter，通过（宽松模式）
+        - frontmatter 中若无 Authority 字段，通过（允许自主权文件）
+        - Authority 字段指向的路径必须在 BOS_ROOT 内存在
+
+        Returns:
+            (True, "OK") 或 (False, 错误原因)
+        """
+        path = Path(file_path)
+
+        # 非 Markdown 文件跳过语义校验
+        if path.suffix not in (".md", ".yaml", ".yml"):
+            return True, "OK: non-markdown file"
+
+        if not path.exists():
+            return True, "OK: file not yet written (pre-check)"
+
+        try:
+            content = path.read_text(encoding="utf-8", errors="replace")
+        except Exception as e:
+            return False, f"IO_ERROR: cannot read {file_path}: {e}"
+
+        match = _FRONTMATTER_RE.match(content)
+        if not match:
+            return True, "OK: no frontmatter"
+
+        fm_text = match.group(1)
+        auth_match = _AUTHORITY_RE.search(fm_text)
+        if not auth_match:
+            return True, "OK: no Authority field (self-sovereign)"
+
+        authority_ref = auth_match.group(1).strip()
+
+        # Authority 可以是 SELF 或 URL-like — 跳过
+        if authority_ref.upper() in ("SELF", "N/A", "") or authority_ref.startswith("http"):
+            return True, f"OK: Authority={authority_ref} (self-declared)"
+
+        # 解析为物理路径
+        authority_path = _BOS_ROOT / authority_ref
+        if not authority_path.exists():
+            return False, (
+                f"AUTHORITY_CHAIN_BROKEN: '{file_path}' declares Authority='{authority_ref}' "
+                f"but '{authority_path}' does not exist."
+            )
+
+        return True, f"OK: Authority chain valid → {authority_ref}"
+
+    def emit_ripple(self, source_path: str, event_label: str) -> None:
+        """
+        向事件日志写入一条因果共振记录。
+        失败时静默降级（不阻断主流程）。
+        """
+        db_path = _find_event_db()
+        if db_path is None:
+            return
+
+        _ensure_event_table(db_path)
+
+        payload = json.dumps({
+            "source": source_path,
+            "label": event_label,
+        }, ensure_ascii=False)
+
+        try:
+            with sqlite3.connect(str(db_path)) as conn:
+                conn.execute(
+                    "INSERT INTO events (timestamp, event_type, source, payload) VALUES (?, ?, ?, ?)",
+                    (datetime.utcnow().isoformat(), "CRE_RIPPLE", source_path, payload),
+                )
+                conn.commit()
+        except Exception:
+            pass  # 事件日志失败不阻断主流程
+
+
+# 模块级单例，供 `from causality_resonance_engine import CRE` 使用
+CRE = _CausalityResonanceEngine()
