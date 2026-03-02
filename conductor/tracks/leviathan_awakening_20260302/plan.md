@@ -23,9 +23,9 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Semantic Compiler' (Protocol in workflow.md)
 
 ## Phase 3: Phagocytosis Automation (Legacy Refactoring)
-- [ ] Task: Automate Phagocyte Scanning
-    - [ ] Write tests for automatic legacy asset queueing
-    - [ ] Update `PhagocyteCore` to poll legacy directories and create `IntentParticles`
+- [x] Task: Automate Phagocyte Scanning [82975b3]
+    - [x] Write tests for automatic legacy asset queueing
+    - [x] Update `PhagocyteCore` to poll legacy directories and create `IntentParticles`
 - [ ] Task: Implement L3 Refactoring Templates
     - [ ] Define refactoring rules for common legacy patterns
     - [ ] Implement `RefactoringEngine` in `organs/D-Genesis/organs/refactoring_engine.py`
