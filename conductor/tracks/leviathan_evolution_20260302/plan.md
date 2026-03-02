@@ -1,0 +1,43 @@
+# Implementation Plan: Leviathan Evolution - Closing the Strategic Gap
+
+## Phase 1: Metabolic Safety (DAG & Lock)
+- [ ] Task: Implement DAG Validation in `IntentDigestor`
+    - [ ] Write unit tests for circular dependency detection
+    - [ ] Implement `MetabolicLock.validate_dag` using topological sort
+- [ ] Task: Implement Tiered Enforcement Logic
+    - [ ] Write tests for Fatal vs Warning responses
+    - [ ] Update `IntentDigestor.digest` to honor the `MetabolicLock` status
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Metabolic Safety' (Protocol in workflow.md)
+
+## Phase 2: Cognitive Precision (Hybrid Search)
+- [ ] Task: Full bge-m3 Vector Indexing
+    - [ ] Write tests for vector similarity retrieval
+    - [ ] Update `VectorIndexer` to batch-process all 1.6k+ system nodes
+- [ ] Task: Upgrade Cognitive Gateway to Hybrid Mode
+    - [ ] Write tests for hybrid retrieval (Topology + Vector)
+    - [ ] Refactor `CognitiveGateway` to merge results from `ContextCompressor` and `VectorIndexer`
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Cognitive Precision' (Protocol in workflow.md)
+
+## Phase 3: Economic Alignment (Dynamic Budgeting)
+- [ ] Task: Update Ledger to Token-Aware Model
+    - [ ] Write tests for token-based EU deduction
+    - [ ] Modify `EnergyLedger` schema and logic to accept token counts
+- [ ] Task: Implement Synapse Usage Reporting
+    - [ ] Write integration tests for real-time reporting
+    - [ ] Add post-call usage hook in `SynapseHub` to update `MetabolicMonitor`
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Economic Alignment' (Protocol in workflow.md)
+
+## Phase 4: Evolutionary Depth (Logic Surgery)
+- [ ] Task: Implement Surgery Pipeline in `RefactoringEngine`
+    - [ ] Define "Logic Compression" prompt axioms
+    - [ ] Implement `RefactoringEngine.perform_surgery` method
+- [ ] Task: Automate Archetype Extraction
+    - [ ] Write tests for pattern recognition and extraction
+    - [ ] Integrate `D-Genesis` to auto-commit extracted archetypes to `Z-Spore`
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Evolutionary Depth' (Protocol in workflow.md)
+
+## Phase 5: Full System Integration & Benchmark
+- [ ] Task: End-to-End Strategic Verification
+    - [ ] Create `tests/system/test_leviathan_evolution_full.py`
+    - [ ] Verify: Ingest -> Digest -> Match -> Inject Context -> Execute -> Settle -> Refactor Legacy
+- [ ] Task: Conductor - User Manual Verification 'Phase 5: System Integration' (Protocol in workflow.md)
