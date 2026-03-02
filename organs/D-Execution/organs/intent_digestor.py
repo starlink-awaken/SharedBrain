@@ -37,6 +37,11 @@ try:
 except ImportError:
     Gateway = None
 
+try:
+    from metabolic_lock import MetabolicLock
+except ImportError:
+    MetabolicLock = None
+
 
 class IntentDigestor(BaseMembrane):
     """意图消化器 - 系统之胃"""
@@ -45,6 +50,7 @@ class IntentDigestor(BaseMembrane):
         super().__init__(metadata_path="organs/D-Execution/organs/intent_digestor.py")
         self.db_path = db_path
         self.gateway = Gateway
+        self.lock = MetabolicLock() if MetabolicLock else None
         self._init_metabolic_ledger()
 
     def _init_metabolic_ledger(self):
@@ -118,6 +124,15 @@ class IntentDigestor(BaseMembrane):
             sub_particles = self._dynamic_decomposition(root_particle)
         else:
             sub_particles = self._static_decomposition(root_particle)
+
+        # 2.1 安全加锁：DAG 拓扑校验 (Phase 1 Evolution)
+        if self.lock:
+            is_valid, reason = self.lock.validate_dag(sub_particles)
+            if not is_valid:
+                print(f"🛑 [Digestor] DAG 校验失败: {reason}")
+                self._update_particle_stage(root_particle.id, MetabolicStage.EXCRETED)
+                # 如果校验失败，返回空列表，不进行物理落盘
+                return []
 
         # 3. 物理落盘
         for p in sub_particles:
