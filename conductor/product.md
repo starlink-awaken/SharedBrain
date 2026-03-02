@@ -1,3 +1,9 @@
+---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+---
+
 # Initial Concept
 A self-sustaining Digital Lifeform OS based on Microkernel Fractal Architecture (SharedBrain B-OS).
 
@@ -19,7 +25,9 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 ## Key Features & Capabilities
 1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, and risk isolation.
 2. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level intents into materialized, trackable IntentParticles.
-3. **D-Domains (Organs)**:
+3. **Cognitive Injection & Compression**: Employs the Semantic Compiler to compress the system's holographic graph into high-density context, reducing hallucination during Worker task initialization.
+4. **Autonomous Phagocytosis**: A self-evolving loop that automatically scans and refactors legacy assets into L3 organs, validated by D-Immunity semantic audits.
+5. **D-Domains (Organs)**:
    - **D-Execution**: Task orchestration, Symphony Protocol engine, and Intent Digestion.
    - **D-Economy**: Resource management, tracking energy units (EU) and assigning value (Nectar).
    - **D-Immunity**: Semantic auditing and physical boundary enforcement to isolate threats.
