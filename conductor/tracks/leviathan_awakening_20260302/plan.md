@@ -1,0 +1,40 @@
+# Implementation Plan: Leviathan Awakening (IMS Beta, Compiler, & Phagocytosis)
+
+## Phase 1: IMS Beta (Capability & Economy)
+- [ ] Task: Implement `CapabilityMatcher`
+    - [ ] Write unit tests for capability-to-role matching
+    - [ ] Implement `CapabilityMatcher` in `nucleus/Z-Microkernel/organs/capability_matcher.py`
+- [ ] Task: Integrate `D-Economy` Loop
+    - [ ] Write tests for EU deduction during particle lifecycle
+    - [ ] Implement energy settlement logic in `IntentDigestor` or `MetabolicMonitor`
+- [ ] Task: Implement Resilience & Feedback
+    - [ ] Write tests for sub-task failure and retry logic
+    - [ ] Update `IntentParticle` and `Digestor` to handle error states
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: IMS Beta' (Protocol in workflow.md)
+
+## Phase 2: Semantic Compiler (Cognitive Injection)
+- [ ] Task: Implement Context Compression
+    - [ ] Write tests for .hifi node selection and compression
+    - [ ] Implement `ContextCompressor` in `nucleus/Z-Spore/engine/context_compressor.py`
+- [ ] Task: Implement Cognitive Injection Hook
+    - [ ] Write tests for prompt injection
+    - [ ] Modify `CognitiveGateway` to use compressed context during Worker initialization
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Semantic Compiler' (Protocol in workflow.md)
+
+## Phase 3: Phagocytosis Automation (Legacy Refactoring)
+- [ ] Task: Automate Phagocyte Scanning
+    - [ ] Write tests for automatic legacy asset queueing
+    - [ ] Update `PhagocyteCore` to poll legacy directories and create `IntentParticles`
+- [ ] Task: Implement L3 Refactoring Templates
+    - [ ] Define refactoring rules for common legacy patterns
+    - [ ] Implement `RefactoringEngine` in `organs/D-Genesis/organs/refactoring_engine.py`
+- [ ] Task: Integrate `D-Immunity` Audit
+    - [ ] Write tests for semantic auditing of refactored code
+    - [ ] Hook `D-Immunity` into the phagocytosis synthesis pipeline
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Phagocytosis Automation' (Protocol in workflow.md)
+
+## Phase 4: Full System Integration & Smoke Test
+- [ ] Task: End-to-End Life Cycle Test
+    - [ ] Create `tests/integration/test_leviathan_awakening.py`
+    - [ ] Verify: Ingest -> Digest -> Match -> Inject Context -> Execute -> Settle -> Refactor Legacy
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Full System Integration' (Protocol in workflow.md)

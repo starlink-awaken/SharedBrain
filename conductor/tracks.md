@@ -1,3 +1,4 @@
-# Project Tracks
+---
 
-This file tracks all major tracks for the project. Each track has its own detailed plan in its respective folder.
+- [ ] **Track: Leviathan Awakening: Implement IMS Beta, Compiler Injection, and Phagocytosis Automation**
+  *Link: [./tracks/leviathan_awakening_20260302/](./tracks/leviathan_awakening_20260302/)*
