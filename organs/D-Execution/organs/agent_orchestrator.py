@@ -48,28 +48,37 @@ class ArterialOrchestrator(BaseMembrane):
         if os.path.exists(self.hifi_path):
             with open(self.hifi_path, 'r') as f: hifi_data = json.load(f)
 
-        # 2. 模拟高级模型拆解结果 (未来接入 Gateway)
-        # 目前根据愿景内容进行针对性生成
+        # 2. 模拟高级模型拆解结果
         print(f"🎭 [Orchestrator] 正在基于语义图谱拆解愿景: {vision_id}")
         
-        tasks = [
+        main_tasks = [
             {"summary": "执行域逻辑扫描", "cap": "infra.scan"},
-            {"summary": "代码语义一致性检查", "cap": "code.audit"},
             {"summary": "物理资产重构", "cap": "code.refinement"}
         ]
 
         conn = sqlite3.connect(self.db_path)
-        for t in tasks:
+        for t in main_tasks:
             task_id = str(uuid.uuid4())
             conn.execute(
                 "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                 (task_id, vision_id, t['summary'], t['cap'], "PENDING", time.time())
             )
+            
+            # [毛细血管] 二级拆解：如果任务是重构，进一步拆解为原子动作
+            if t['cap'] == "code.refinement":
+                print(f"  🩸 [Capillary] 正在拆解毛细任务: {t['summary']}")
+                sub_tasks = ["代码提取", "DNA对齐", "物理落盘", "单元测试"]
+                for sub_summary in sub_tasks:
+                    sub_id = str(uuid.uuid4())
+                    conn.execute(
+                        "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                        (sub_id, task_id, sub_summary, t['cap'], "PENDING", time.time())
+                    )
         
         conn.execute("UPDATE visions SET status='DECOMPOSED' WHERE id=?", (vision_id,))
         conn.commit()
         conn.close()
-        print(f"✅ [Orchestrator] 愿景 {vision_id} 已成功物理拆解。")
+        print(f"✅ [Orchestrator] 愿景 {vision_id} 已完成毛细级拆解。")
 
     def validate_internal_state(self) -> bool: return True
 
