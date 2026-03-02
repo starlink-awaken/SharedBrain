@@ -18,8 +18,9 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 
 ## Key Features & Capabilities
 1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, and risk isolation.
-2. **D-Domains (Organs)**:
-   - **D-Execution**: Task orchestration and the Symphony Protocol engine.
+2. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level intents into materialized, trackable IntentParticles.
+3. **D-Domains (Organs)**:
+   - **D-Execution**: Task orchestration, Symphony Protocol engine, and Intent Digestion.
    - **D-Economy**: Resource management, tracking energy units (EU) and assigning value (Nectar).
    - **D-Immunity**: Semantic auditing and physical boundary enforcement to isolate threats.
    - **D-Memory**: Multi-tiered knowledge retention and semantic indexing.
