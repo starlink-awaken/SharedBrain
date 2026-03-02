@@ -28,6 +28,17 @@ from jinja2 import Template
 class RefactoringEngine:
     """重构引擎 - 基因重组与架构对齐中心"""
 
+    LOGIC_SURGERY_AXIOM = """
+    [LOGIC_SURGERY_AXIOM]
+    作为 SharedBrain 的基因工程师，你的任务是对以下遗留代码进行“逻辑手术”：
+    1. 压缩冗余逻辑：合并功能相似的方法，消除无用的中间变量。
+    2. 模式标准化：将逻辑适配为现代 Python 3.10+ 的最佳实践（类型提示、match-case等）。
+    3. 接口对齐：确保输出的代码可以无缝嵌入 L3 Organ 模板。
+    4. 严禁改变核心业务语义。
+    
+    输出必须仅包含重构后的 Python 代码，不含任何解释。
+    """
+
     L3_ORGAN_TEMPLATE = """\"\"\"
 ---
 Type: Organ
@@ -49,15 +60,45 @@ class {{ class_name }}(BaseMembrane):
     def validate_internal_state(self) -> bool:
         return True
 
-# --- Legacy Logic Start ---
+# --- Synthesized Logic Start ---
 {{ legacy_code }}
-# --- Legacy Logic End ---
+# --- Synthesized Logic End ---
 """
 
     def __init__(self):
         self.templates = {
             "l3_organ": self.L3_ORGAN_TEMPLATE
         }
+
+    def perform_surgery(self, legacy_code: str, gateway=None) -> str:
+        """
+        执行深度逻辑手术（调用 LLM）。
+        
+        Args:
+            legacy_code: 原始代码
+            gateway: 认知网关实例。若未提供则尝试使用全局单例。
+        """
+        if not gateway:
+            try:
+                from cognitive_gateway import Gateway
+                gateway = Gateway
+            except ImportError:
+                print("⚠️ [Refactor] Gateway 不可用，跳过逻辑手术，直接应用模板。")
+                return legacy_code
+
+        print("🔪 [Refactor] 正在对代码执行深度逻辑手术...")
+        prompt = f"{self.LOGIC_SURGERY_AXIOM}\n\nLegacy Code:\n{legacy_code}"
+        
+        # 智力插管：注入 Genesis 公理
+        seeds = ["nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-06_genesis_toolkit_axiom.md"]
+        response = gateway.call(prompt, iq_req=8.0, spec="engineer", seed_node_ids=seeds)
+        
+        if response.get("status") == "success":
+            print("✅ [Refactor] 逻辑手术完成。")
+            return response["content"]
+        else:
+            print(f"⚠️ [Refactor] 逻辑手术失败: {response.get('message')}")
+            return legacy_code
 
     def apply_template(self, template_name: str, legacy_code: str, metadata: dict[str, Any]) -> str:
         """
