@@ -35,7 +35,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Phagocytosis Automation' (Protocol in workflow.md)
 
 ## Phase 4: Full System Integration & Smoke Test
-- [ ] Task: End-to-End Life Cycle Test
-    - [ ] Create `tests/integration/test_leviathan_awakening.py`
-    - [ ] Verify: Ingest -> Digest -> Match -> Inject Context -> Execute -> Settle -> Refactor Legacy
+- [x] Task: End-to-End Life Cycle Test [632a7f5]
+    - [x] Create `tests/integration/test_leviathan_awakening.py`
+    - [x] Verify: Ingest -> Digest -> Match -> Inject Context -> Execute -> Settle -> Refactor Legacy
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Full System Integration' (Protocol in workflow.md)
