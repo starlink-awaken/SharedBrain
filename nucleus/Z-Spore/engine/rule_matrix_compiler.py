@@ -64,22 +64,27 @@ class RuleMatrixCompiler:
                     k, v = line.split(":", 1)
                     frontmatter[k.strip()] = v.strip().strip("'\"")
                     
-        # 2. 提取形式化逻辑 ≝ 或 Constraint
+        # 2. 提取形式化逻辑 ≝ 或 Constraint (增强匹配)
         formal_logic = []
+        # 匹配代码块中的逻辑
         logic_matches = re.findall(r"```(?:logic|)\n(.*?)\n```", content, re.DOTALL)
         for m in logic_matches:
-            if "≝" in m or "∀" in m or "∃" in m or "Constraint:" in m:
+            if any(sym in m for sym in ["≝", "∀", "∃", "□", "◇", "Constraint:", "⊢", "⊣"]):
                 formal_logic.append(m.strip())
+        
+        # 匹配行内的逻辑定义 (e.g., ID ≝ { ... })
+        inline_logic = re.findall(r"^([A-Z0-9_]+)\s*≝\s*\{.*?\}", content, re.MULTILINE)
+        for il in inline_logic:
+            formal_logic.append(il)
                 
         # 3. 提取约束矩阵表格
         constraints = []
-        # 匹配 Markdown 表格行，如 | **[!!]** | **神圣地位**... | STRICTLY_PROHIBITED |
         table_rows = re.findall(r"\|(.*?)\|(.*?)\|(.*?)\|", content)
         for row in table_rows:
             col1, col2, col3 = [c.strip() for c in row]
-            if "标识" in col1 or "---" in col1:
+            if "标识" in col1 or "---" in col1 or "Level" in col3:
                 continue
-            if "[!!]" in col1 or "[!]" in col1 or "[-]" in col1:
+            if any(sym in col1 for sym in ["[!!]", "[!]", "[-]", "TL"]):
                 constraints.append({
                     "level": col1.replace("**", ""),
                     "description": col2.replace("**", ""),
@@ -87,11 +92,21 @@ class RuleMatrixCompiler:
                 })
 
         if frontmatter or formal_logic or constraints:
+            # 自动推断类别
+            rel_path = str(md_file.relative_to(self.root))
+            category = "GOVERNANCE"
+            if "Z-Spore/dna" in rel_path: category = "AXIOM"
+            elif "L0-Genome" in rel_path: category = "GENOME"
+            elif "L1-Intent" in rel_path: category = "INTENT"
+            elif "L2-Law" in rel_path: category = "LAW"
+
             rule_entry = {
                 "id": md_file.stem,
-                "path": str(md_file.relative_to(self.root)),
+                "path": rel_path,
+                "category": category,
                 "layer": frontmatter.get("Layer", "Unknown"),
                 "class": frontmatter.get("Class", frontmatter.get("Type", "Rule")),
+                "tags": frontmatter.get("Tags", []),
                 "formal_logic": "\n".join(formal_logic) if formal_logic else None,
                 "constraints": constraints
             }
