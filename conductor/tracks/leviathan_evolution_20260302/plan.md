@@ -18,14 +18,14 @@
     - [x] Refactor `CognitiveGateway` to merge results from `ContextCompressor` and `VectorIndexer`
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Cognitive Precision' (Protocol in workflow.md)
 
-## Phase 3: Economic Alignment (Dynamic Budgeting)
+## Phase 3: Economic Alignment (Dynamic Budgeting) [checkpoint: e16ec00]
 - [x] Task: Update Ledger to Token-Aware Model [bded43a]
     - [x] Write tests for token-based EU deduction
     - [x] Modify `EnergyLedger` schema and logic to accept token counts
-- [~] Task: Implement Synapse Usage Reporting
-    - [ ] Write integration tests for real-time reporting
-    - [ ] Add post-call usage hook in `SynapseHub` to update `MetabolicMonitor`
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Economic Alignment' (Protocol in workflow.md)
+- [x] Task: Implement Synapse Usage Reporting [a36c4f7]
+    - [x] Write integration tests for real-time reporting
+    - [x] Add post-call usage hook in `SynapseHub` to update `MetabolicMonitor`
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Economic Alignment' (Protocol in workflow.md)
 
 ## Phase 4: Evolutionary Depth (Logic Surgery)
 - [ ] Task: Implement Surgery Pipeline in `RefactoringEngine`
