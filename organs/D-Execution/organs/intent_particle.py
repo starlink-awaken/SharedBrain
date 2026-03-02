@@ -45,6 +45,11 @@ class IntentParticle:
     assignment_time: float | None = None
     completion_time: float | None = None
 
+    # --- 3.1 韧性与容错 (Resilience) ---
+    retry_count: int = 0
+    max_retries: int = 3
+    failure_reason: str | None = None
+
     # --- 4. 能量与价值 (实事求是准则) ---
     estimated_eu: float = 1.0      # 预估能量单位消耗
     actual_eu: float = 0.0         # 实际产生的消耗
