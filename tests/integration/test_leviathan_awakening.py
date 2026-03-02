@@ -1,0 +1,82 @@
+import os
+import sys
+import sqlite3
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+# --- 🚀 B-OS 环境神经接驳 ---
+BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
+os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
+
+_DEP_PATHS = [
+    BOS_ROOT / "nucleus/Z-Microkernel/organs",
+    BOS_ROOT / "nucleus/Z-Spore/engine",
+    BOS_ROOT / "organs/D-Execution/organs",
+    BOS_ROOT / "organs/D-Execution/organs/engine",
+    BOS_ROOT / "organs/D-Economy/organs",
+    BOS_ROOT / "organs/D-Genesis/organs",
+    BOS_ROOT / "organs/D-Immunity/organs",
+]
+for _p in _DEP_PATHS:
+    _s = str(_p)
+    if _s not in sys.path:
+        sys.path.append(_s)
+
+from intent_digestor import Digestor
+from intent_particle import MetabolicStage
+from capability_matcher import CapabilityMatcher
+from metabolic_monitor import MetabolicMonitor
+from phagocyte_core import PhagocyteCore
+from context_compressor import ContextCompressor
+
+class TestLeviathanAwakening(unittest.TestCase):
+    def test_full_metabolic_cycle(self):
+        """测试全生命周期：摄入 -> 消化 -> 撮合 -> 结算 -> 吞噬"""
+        print("\n🧪 [Integration] 启动利维坦全循环集成测试...")
+        
+        # 1. 摄入与消化
+        intent = "重构系统的能量模块"
+        root = Digestor.ingest(intent)
+        sub_particles = Digestor.digest(root)
+        self.assertTrue(len(sub_particles) > 0)
+        print(f"✅ [1/4] 意图已消化，生成 {len(sub_particles)} 个粒子")
+
+        # 2. 能力撮合 (使用 Mock RoleManager)
+        mock_rm = MagicMock()
+        mock_rm.list_roles.return_value = [
+            MagicMock(role_id="arch-1", personality=MagicMock(expertise_areas=["infra.*", "hifi.*"]))
+        ]
+        matcher = CapabilityMatcher(mock_rm)
+        match = matcher.match(sub_particles[0]) # 第一个是架构扫描
+        self.assertIsNotNone(match)
+        self.assertEqual(match.role_id, "arch-1")
+        print(f"✅ [2/4] 能力撮合成功: {sub_particles[0].id} -> {match.role_id}")
+
+        # 3. 能量结算
+        mock_ledger = MagicMock()
+        monitor = MetabolicMonitor(mock_ledger)
+        sub_particles[0].assigned_role = match.role_id
+        sub_particles[0].stage = MetabolicStage.SYNTHESIZED
+        monitor.settle(sub_particles[0])
+        mock_ledger.deduct_eu.assert_called()
+        mock_ledger.credit_eu.assert_called()
+        print(f"✅ [3/4] 能量结算回路已闭环")
+
+        # 4. 吞噬与重构 (模拟)
+        phagocyte = PhagocyteCore()
+        # 模拟一个 legacy 文件
+        legacy_path = BOS_ROOT / "tests/integration/legacy_test_asset.py"
+        with open(legacy_path, "w") as f:
+            f.write("def old_style(): pass")
+        
+        # 执行合成（包含重构与审计）
+        success = phagocyte.synthesize(str(legacy_path), {"name": "SynthesizedOrgan"})
+        self.assertTrue(success)
+        print(f"✅ [4/4] 吞噬重构与免疫审计已闭环")
+        
+        # 清理
+        os.remove(legacy_path)
+
+if __name__ == "__main__":
+    unittest.main()
