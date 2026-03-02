@@ -10,10 +10,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Metabolic Safety' (Protocol in workflow.md)
 
 ## Phase 2: Cognitive Precision (Hybrid Search)
-- [ ] Task: Full bge-m3 Vector Indexing
-    - [ ] Write tests for vector similarity retrieval
-    - [ ] Update `VectorIndexer` to batch-process all 1.6k+ system nodes
-- [ ] Task: Upgrade Cognitive Gateway to Hybrid Mode
+- [x] Task: Full bge-m3 Vector Indexing [1cf5e4e]
+    - [x] Write tests for vector similarity retrieval
+    - [x] Update `VectorIndexer` to batch-process all 1.6k+ system nodes
+- [~] Task: Upgrade Cognitive Gateway to Hybrid Mode
     - [ ] Write tests for hybrid retrieval (Topology + Vector)
     - [ ] Refactor `CognitiveGateway` to merge results from `ContextCompressor` and `VectorIndexer`
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Cognitive Precision' (Protocol in workflow.md)
