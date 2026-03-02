@@ -1,0 +1,107 @@
+import sqlite3
+import json
+import logging
+from typing import Dict, List, Any
+from datetime import datetime
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+class DataExporter:
+    """
+    Exports data from old systems or raw tables to JSON for migration.
+    This is a template/skeleton as we don't have a populated "old" system yet.
+    """
+    
+    def __init__(self, source_db_path: str):
+        self.source_db_path = source_db_path
+
+    def export_table(self, table_name: str, output_file: str):
+        """Generic table export"""
+        logger.info(f"Exporting table {table_name} to {output_file}")
+        try:
+            with sqlite3.connect(self.source_db_path) as conn:
+                conn.row_factory = sqlite3.Row
+                cursor = conn.cursor()
+                cursor.execute(f"SELECT * FROM {table_name}")
+                rows = cursor.fetchall()
+                
+                data = [dict(row) for row in rows]
+                
+                with open(output_file, 'w') as f:
+                    json.dump(data, f, indent=2, default=str)
+                    
+            logger.info(f"Exported {len(data)} rows")
+        except Exception as e:
+            logger.error(f"Export failed: {e}")
+
+class DataImporter:
+    """
+    Imports data into the new Role System.
+    """
+    
+    def __init__(self, target_db_path: str):
+        self.target_db_path = target_db_path
+
+    def import_roles(self, json_file: str):
+        """Import roles from JSON"""
+        logger.info(f"Importing roles from {json_file}")
+        try:
+            with open(json_file, 'r') as f:
+                roles = json.load(f)
+                
+            with sqlite3.connect(self.target_db_path) as conn:
+                cursor = conn.cursor()
+                count = 0
+                for role in roles:
+                    # Adapt to new schema if needed
+                    cursor.execute("""
+                        INSERT OR REPLACE INTO role_profiles (
+                            role_id, name, type, version, personality, 
+                            permissions, state, metadata, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        role.get("role_id"),
+                        role.get("name"),
+                        role.get("type"),
+                        role.get("version", 1),
+                        json.dumps(role.get("personality", {})),
+                        json.dumps(role.get("permissions", {})),
+                        json.dumps(role.get("state", {})),
+                        json.dumps(role.get("metadata", {})),
+                        role.get("created_at", datetime.now().timestamp()),
+                        role.get("updated_at", datetime.now().timestamp())
+                    ))
+                    count += 1
+                conn.commit()
+            logger.info(f"Imported {count} roles")
+        except Exception as e:
+            logger.error(f"Import failed: {e}")
+
+class MigrationValidator:
+    """
+    Validates data consistency after migration.
+    """
+    
+    def __init__(self, source_db: str, target_db: str):
+        self.source_db = source_db
+        self.target_db = target_db
+
+    def validate_counts(self, table_map: Dict[str, str]):
+        """Check row counts match"""
+        logger.info("Validating row counts...")
+        try:
+            with sqlite3.connect(self.source_db) as src_conn, \
+                 sqlite3.connect(self.target_db) as tgt_conn:
+                
+                for src_table, tgt_table in table_map.items():
+                    src_count = src_conn.execute(f"SELECT COUNT(*) FROM {src_table}").fetchone()[0]
+                    tgt_count = tgt_conn.execute(f"SELECT COUNT(*) FROM {tgt_table}").fetchone()[0]
+                    
+                    if src_count == tgt_count:
+                        logger.info(f"MATCH: {src_table}({src_count}) -> {tgt_table}({tgt_count})")
+                    else:
+                        logger.warning(f"MISMATCH: {src_table}({src_count}) -> {tgt_table}({tgt_count})")
+        except Exception as e:
+            logger.error(f"Validation failed: {e}")
