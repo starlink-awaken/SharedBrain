@@ -1,3 +1,9 @@
+---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+---
+
 # BOS-URI 全息路由机制
 
 ## URI 格式

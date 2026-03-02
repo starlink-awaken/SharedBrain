@@ -1,3 +1,9 @@
+---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+---
+
 # SharedBrain 深度理解
 
 ## 文档结构

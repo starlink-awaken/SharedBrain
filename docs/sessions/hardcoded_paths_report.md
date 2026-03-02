@@ -1,3 +1,9 @@
+---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+---
+
 # Hardcoded Path Scan Report
 
 Found 271 issue(s)

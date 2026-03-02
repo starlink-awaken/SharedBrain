@@ -1,3 +1,9 @@
+---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+---
+
 # Final Summary: B-OS Short-term Architecture Repairs - Complete
 
 **Date**: March 2, 2026
