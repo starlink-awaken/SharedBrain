@@ -31,9 +31,9 @@
 - [x] Task: Implement Surgery Pipeline in `RefactoringEngine` [e08bd4b]
     - [x] Define "Logic Compression" prompt axioms
     - [x] Implement `RefactoringEngine.perform_surgery` method
-- [~] Task: Automate Archetype Extraction
-    - [ ] Write tests for pattern recognition and extraction
-    - [ ] Integrate `D-Genesis` to auto-commit extracted archetypes to `Z-Spore`
+- [x] Task: Automate Archetype Extraction [3395b12]
+    - [x] Write tests for pattern recognition and extraction
+    - [x] Integrate `D-Genesis` to auto-commit extracted archetypes to `Z-Spore`
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Evolutionary Depth' (Protocol in workflow.md)
 
 ## Phase 5: Full System Integration & Benchmark
