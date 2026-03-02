@@ -1,6 +1,6 @@
 # Implementation Plan: Leviathan Awakening (IMS Beta, Compiler, & Phagocytosis)
 
-## Phase 1: IMS Beta (Capability & Economy)
+## Phase 1: IMS Beta (Capability & Economy) [checkpoint: 32ee235]
 - [x] Task: Implement `CapabilityMatcher` [78e0afd]
     - [x] Write unit tests for capability-to-role matching
     - [x] Implement `CapabilityMatcher` in `nucleus/Z-Microkernel/organs/capability_matcher.py`
@@ -10,8 +10,8 @@
 - [x] Task: Implement Resilience & Feedback [905ca94]
     - [x] Write tests for sub-task failure and retry logic
     - [x] Update `IntentParticle` and `Digestor` to handle error states
+- [x] Task: Conductor - User Manual Verification 'Phase 1: IMS Beta' (Protocol in workflow.md)
 
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: IMS Beta' (Protocol in workflow.md)
 
 ## Phase 2: Semantic Compiler (Cognitive Injection)
 - [ ] Task: Implement Context Compression
