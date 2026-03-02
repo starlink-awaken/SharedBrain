@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：ON01 03 mnemosyne
+Tags:
+- genome
+- ontology
 ---
 
 # ♾️ 记忆论 (Mnemosyne)
@@ -18,7 +21,7 @@ Summary: 基因组 文档：ON01 03 mnemosyne
 ## 0. 形式化摘要 ≝
 
 ```logic
-Memory(System) : 
+Memory(System) :
     Let Hierarchy = {M0: Session, M1: Short, M2: Long, M3: Core, M4: Evolving}
     ∀ m ∈ Memory: exists(m) ⊢ (Retrievable(m) ∧ Verifiable(m))
 □ (Knowledge_Persistence ↔ (SQLite ∪ Git ∪ Vector))

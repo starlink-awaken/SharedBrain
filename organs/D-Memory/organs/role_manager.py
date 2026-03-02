@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -30,15 +29,21 @@ from role_storage import RoleStorage, RoleStorageError
 
 class RoleManagerError(Exception):
     """Base exception for RoleManager"""
+
     pass
+
 
 class RoleNotFoundError(RoleManagerError):
     """Role not found"""
+
     pass
+
 
 class ValidationError(RoleManagerError):
     """Data validation error"""
+
     pass
+
 
 class RoleManager:
     """
@@ -50,12 +55,14 @@ class RoleManager:
         self.storage = RoleStorage(db_path)
         self.cache = RoleCache(max_size=cache_size)
 
-    def create_role(self,
-                    name: str,
-                    role_type: RoleType,
-                    personality: dict,
-                    permissions: dict,
-                    metadata: dict = None) -> str:
+    def create_role(
+        self,
+        name: str,
+        role_type: RoleType,
+        personality: dict,
+        permissions: dict,
+        metadata: dict = None,
+    ) -> str:
         """
         Create a new role profile.
 
@@ -94,9 +101,9 @@ class RoleManager:
                     active_worker=None,
                     last_active=datetime.now(),
                     session_count=0,
-                    status="active"
+                    status="active",
                 ),
-                metadata=metadata or {}
+                metadata=metadata or {},
             )
         except TypeError as e:
             raise ValidationError(f"Invalid profile data: {e}") from e
@@ -198,7 +205,13 @@ class RoleManager:
         except RoleStorageError as e:
             raise RoleManagerError(f"Delete failed: {e}") from e
 
-    def list_roles(self, role_type: RoleType | None = None, status: str = "active", limit: int = 100, offset: int = 0) -> list[RoleProfile]:
+    def list_roles(
+        self,
+        role_type: RoleType | None = None,
+        status: str = "active",
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[RoleProfile]:
         """
         List roles with filters.
         """

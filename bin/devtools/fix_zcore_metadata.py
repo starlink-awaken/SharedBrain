@@ -59,16 +59,16 @@ TAG_MAPPINGS = {
 
 def extract_yaml_block(content: str) -> dict[str, str] | None:
     """Extract YAML frontmatter block from content."""
-    yaml_pattern = r'^---\n(.*?)\n---'
+    yaml_pattern = r"^---\n(.*?)\n---"
     match = re.search(yaml_pattern, content, re.DOTALL)
     if not match:
         return None
 
     yaml_text = match.group(1)
     metadata = {}
-    for line in yaml_text.split('\n'):
-        if ':' in line:
-            key, value = line.split(':', 1)
+    for line in yaml_text.split("\n"):
+        if ":" in line:
+            key, value = line.split(":", 1)
             metadata[key.strip()] = value.strip()
     return metadata
 
@@ -115,24 +115,34 @@ def infer_type_from_filename(filename: str) -> str:
     return "Knowledge"
 
 
-def infer_tags_from_filename(filename: str) -> set[str]:
+def infer_tags_from_filename(filename: str, layer: str | None = None) -> set[str]:
     """Infer Tags from filename."""
     tags = set()
     for keyword, tag_list in TAG_MAPPINGS.items():
         if keyword in filename.lower():
             tags.update(tag_list)
+
+    # If no tags found, add default based on layer
+    if not tags and layer:
+        layer_tags = {
+            "L0-Genome": ["genome", "ontology"],
+            "L1-Intent": ["intent", "strategy", "vision"],
+            "L2-Law": ["law", "rule", "governance"],
+        }
+        tags.update(layer_tags.get(layer, ["documentation"]))
+
     return tags
 
 
 def generate_summary(filename: str, layer: str, type_val: str) -> str:
     """Generate a reasonable summary based on filename."""
     # Extract meaningful name
-    name = filename.replace('.md', '')
+    name = filename.replace(".md", "")
     # Remove prefixes
-    for prefix in ['R0-ACT-SYS-', 'R1-ACT-SYS-', 'R2-ACT-SYS-', 'R2-HER-']:
-        name = name.replace(prefix, '')
+    for prefix in ["R0-ACT-SYS-", "R1-ACT-SYS-", "R2-ACT-SYS-", "R2-HER-"]:
+        name = name.replace(prefix, "")
     # Replace underscores and hyphens with spaces
-    name = name.replace('_', ' ').replace('-', ' ')
+    name = name.replace("_", " ").replace("-", " ")
 
     layer_map = {
         "L0-Genome": "基因组",
@@ -152,7 +162,7 @@ def generate_summary(filename: str, layer: str, type_val: str) -> str:
 
 def fix_yaml_metadata(file_path: Path) -> bool:
     """Fix YAML metadata in a single file."""
-    content = file_path.read_text(encoding='utf-8')
+    content = file_path.read_text(encoding="utf-8")
 
     # Extract existing YAML
     existing_metadata = extract_yaml_block(content)
@@ -162,87 +172,89 @@ def fix_yaml_metadata(file_path: Path) -> bool:
         return False
 
     # Infer values
-    layer_raw = existing_metadata.get('Layer') or infer_layer_from_path(file_path)
+    layer_raw = existing_metadata.get("Layer") or infer_layer_from_path(file_path)
     if not layer_raw:
         print(f"  ⚠️  Cannot infer Layer for {file_path.name}")
         return False
 
     layer = normalize_layer(layer_raw)
-    type_val = existing_metadata.get('Type') or infer_type_from_filename(file_path.name)
-    status = existing_metadata.get('Status') or DEFAULT_VALUES[layer]['Status']
-    constraint = existing_metadata.get('Constraint') or DEFAULT_VALUES[layer]['Constraint']
-    summary = existing_metadata.get('Summary')
+    type_val = existing_metadata.get("Type") or infer_type_from_filename(file_path.name)
+    status = existing_metadata.get("Status") or DEFAULT_VALUES[layer]["Status"]
+    constraint = existing_metadata.get("Constraint") or DEFAULT_VALUES[layer]["Constraint"]
+    summary = existing_metadata.get("Summary")
 
-    if not summary or '---' in summary:
+    if not summary or "---" in summary:
         summary = generate_summary(file_path.name, layer, type_val)
 
-    tags_str = existing_metadata.get('Tags', '')
-    tags = infer_tags_from_filename(file_path.name)
+    tags_str = existing_metadata.get("Tags", "")
+    tags = infer_tags_from_filename(file_path.name, layer)
 
     # Update YAML with missing fields
     updated = False
     updates = []
 
-    if 'Type' not in existing_metadata:
+    if "Type" not in existing_metadata:
         updated = True
-        updates.append(f'Type: {type_val}')
-    if 'Status' not in existing_metadata:
+        updates.append(f"Type: {type_val}")
+    if "Status" not in existing_metadata:
         updated = True
-        updates.append(f'Status: {status}')
-    if 'Layer' not in existing_metadata:
+        updates.append(f"Status: {status}")
+    if "Layer" not in existing_metadata:
         updated = True
-        updates.append(f'Layer: {layer}')
-    if 'Constraint' not in existing_metadata:
+        updates.append(f"Layer: {layer}")
+    if "Constraint" not in existing_metadata:
         updated = True
-        updates.append(f'Constraint: {constraint}')
-    if 'Summary' not in existing_metadata or '---' in existing_metadata.get('Summary', ''):
+        updates.append(f"Constraint: {constraint}")
+    if "Summary" not in existing_metadata or "---" in existing_metadata.get("Summary", ""):
         updated = True
-        updates.append(f'Summary: {summary}')
-    if 'Tags' not in existing_metadata or not tags_str.strip():
+        updates.append(f"Summary: {summary}")
+    if "Tags" not in existing_metadata or not tags_str.strip():
         if tags:
             updated = True
-            tags_formatted = '\n' + '\n'.join(f'- {tag}' for tag in sorted(tags))
-            updates.append(f'Tags:{tags_formatted}')
+            tags_formatted = "\n" + "\n".join(f"- {tag}" for tag in sorted(tags))
+            updates.append(f"Tags:{tags_formatted}")
 
     if not updated:
         return False
 
     # Rebuild YAML block
-    yaml_lines = ['---']
+    yaml_lines = ["---"]
     yaml_lines.append(f"Type: {existing_metadata.get('Type', type_val)}")
     yaml_lines.append(f"Status: {existing_metadata.get('Status', status)}")
 
-    if 'Version' in existing_metadata:
+    if "Version" in existing_metadata:
         yaml_lines.append(f"Version: {existing_metadata['Version']}")
-    elif 'Version' not in existing_metadata:
+    elif "Version" not in existing_metadata:
         yaml_lines.append("Version: 1.0.0")
 
     yaml_lines.append(f"Owner: {existing_metadata.get('Owner', '@Prime')}")
     yaml_lines.append(f"Layer: {existing_metadata.get('Layer', layer)}")
 
-    if 'Constraint' in existing_metadata:
+    if "Constraint" in existing_metadata:
         yaml_lines.append(f"Constraint: {existing_metadata['Constraint']}")
     else:
         yaml_lines.append(f"Constraint: {constraint}")
 
-    if 'Summary' in existing_metadata and '---' not in existing_metadata['Summary']:
+    if "Summary" in existing_metadata and "---" not in existing_metadata["Summary"]:
         yaml_lines.append(f'Summary: {existing_metadata["Summary"]}')
     else:
-        yaml_lines.append(f'Summary: {summary}')
+        yaml_lines.append(f"Summary: {summary}")
 
-    if 'Tags' in existing_metadata and existing_metadata['Tags'].strip():
+    if "Tags" in existing_metadata and existing_metadata["Tags"].strip():
         yaml_lines.append(f"Tags: {existing_metadata['Tags']}")
     elif tags:
         yaml_lines.append("Tags:")
         for tag in sorted(tags):
             yaml_lines.append(f"- {tag}")
 
-    yaml_lines.append('---')
+    yaml_lines.append("---")
 
     # Replace YAML block
-    new_content = re.sub(r'^---\n(.*?)\n---', '\n'.join(yaml_lines), content, count=1, flags=re.DOTALL)
+    new_content = re.sub(
+        r"^---\n(.*?)\n---", "\n".join(yaml_lines), content, count=1, flags=re.DOTALL
+    )
 
-    file_path.write_text(new_content, encoding='utf-8')
+    file_path.write_text(new_content, encoding="utf-8")
     print(f"  ✅ Fixed {file_path.name}")
     for update in updates:
         print(f"      {update}")

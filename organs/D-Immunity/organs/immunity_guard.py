@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -34,25 +33,24 @@ from typing import Any
 try:
     from base_membrane import BaseMembrane
 except ImportError:
-    import sys
     sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
     from base_membrane import BaseMembrane
 
 # 威胁等级响应动作
 THREAT_RESPONSES = {
-    5: "KILL",      # 立即终止进程
-    4: "BLOCK",     # 阻止操作但不终止
-    3: "WARN",      # 记录警告，条件拦截
-    2: "LOG",       # 仅记录，不拦截
+    5: "KILL",  # 立即终止进程
+    4: "BLOCK",  # 阻止操作但不终止
+    3: "WARN",  # 记录警告，条件拦截
+    2: "LOG",  # 仅记录，不拦截
     1: "LOG",
-    0: "ALLOW"
+    0: "ALLOW",
 }
 
 # SACRED 路径（写保护）
 SACRED_PATHS = [
     "Z-Spore/dna/",
     "Z-Core/L0-Genome/",
-    ".agent/workflows/multi_agent_synergy_protocol.md"
+    ".agent/workflows/multi_agent_synergy_protocol.md",
 ]
 
 # 白名单 Agent（允许特定高危操作）
@@ -70,8 +68,12 @@ class ImmunityGuard(BaseMembrane):
 
     def __init__(self, db_path: str | None = None):
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
-        self.db_path = db_path or os.environ.get("BOS_AUDIT_DB", "organs/D-Immunity/data/audit_log.db")
-        self.quarantine_dir = os.environ.get("BOS_QUARANTINE_DIR", "organs/D-Immunity/data/quarantine/")
+        self.db_path = db_path or os.environ.get(
+            "BOS_AUDIT_DB", "organs/D-Immunity/data/audit_log.db"
+        )
+        self.quarantine_dir = os.environ.get(
+            "BOS_QUARANTINE_DIR", "organs/D-Immunity/data/quarantine/"
+        )
 
         # 确保目录存在
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
@@ -93,7 +95,8 @@ class ImmunityGuard(BaseMembrane):
         """初始化审计日志数据库。"""
         with self._get_connection() as conn:
             # 1. 审计日志表 (TL: Threat Level, 0-5)
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS audit_logs (
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
                 timestamp   REAL    NOT NULL DEFAULT (unixepoch('now', 'subsec')),
@@ -102,9 +105,11 @@ class ImmunityGuard(BaseMembrane):
                 args        TEXT,
                 threat_level INTEGER NOT NULL,
                 action_taken TEXT
-            );""")
+            );"""
+            )
             # 2. 修复令牌表 (UUID based)
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS repair_tokens (
                 token_id    TEXT PRIMARY KEY,
                 agent_id    TEXT NOT NULL,
@@ -112,16 +117,19 @@ class ImmunityGuard(BaseMembrane):
                 issued_at   REAL NOT NULL,
                 expires_at  REAL NOT NULL,
                 revoked     INTEGER NOT NULL DEFAULT 0
-            );""")
+            );"""
+            )
             # 3. 隔离区记录表 (Quarantine)
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS quarantine_registry (
                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
                 original_path TEXT NOT NULL,
                 quarantine_id TEXT NOT NULL, -- uuid format filename
                 reason        TEXT NOT NULL,
                 timestamp     REAL NOT NULL DEFAULT (unixepoch('now', 'subsec'))
-            );""")
+            );"""
+            )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_agent ON audit_logs(agent_id);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_threat ON audit_logs(threat_level);")
             conn.commit()
@@ -131,6 +139,7 @@ class ImmunityGuard(BaseMembrane):
         安装 sys.addaudithook（不可移除）
         依据: Kiro《免疫层沙盒防线与异常调度协议 v1.0》第1节
         """
+
         def immunity_audit_hook(event: str, args: tuple[Any, ...]) -> None:
             """B-OS 免疫层审计钩子"""
             agent_id = os.environ.get("BOS_AGENT_ID", "UNKNOWN")
@@ -157,8 +166,8 @@ class ImmunityGuard(BaseMembrane):
 
             # TL3: SACRED 路径写保护
             if event == "open" and len(args) >= 2:
-                path, mode = args[0], args[1] if len(args) > 1 else 'r'
-                if mode and ('w' in mode or 'a' in mode):
+                path, mode = args[0], args[1] if len(args) > 1 else "r"
+                if mode and ("w" in mode or "a" in mode):
                     for sacred in SACRED_PATHS:
                         if sacred in str(path):
                             # 检查是否有有效的修复令牌
@@ -185,30 +194,43 @@ class ImmunityGuard(BaseMembrane):
     def _has_valid_repair_token(self, agent_id: str, path: str) -> bool:
         """检查 Agent 是否持有有效的修复令牌"""
         with self._get_connection() as conn:
-            cursor = conn.execute("""
+            cursor = conn.execute(
+                """
                 SELECT COUNT(*) FROM repair_tokens
                 WHERE agent_id = ? AND target_path = ?
                 AND expires_at > ? AND revoked = 0
-            """, (agent_id, path, time.time()))
+            """,
+                (agent_id, path, time.time()),
+            )
             return bool(cursor.fetchone()[0] > 0)
 
-    def log_threat(self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int) -> None:
+    def log_threat(
+        self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int
+    ) -> None:
         """记录威胁事件至 D-Immunity/data/audit_log.db。"""
         action = "LOGGED"
-        if threat_level >= 4: action = "PENALTY_REQUIRED"
-        elif threat_level >= 2: action = "WARNED"
+        if threat_level >= 4:
+            action = "PENALTY_REQUIRED"
+        elif threat_level >= 2:
+            action = "WARNED"
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT INTO audit_logs (agent_id, event, args, threat_level, action_taken)
             VALUES (?, ?, ?, ?, ?)
-            """, (agent_id, event, str(args), threat_level, action))
+            """,
+                (agent_id, event, str(args), threat_level, action),
+            )
             conn.commit()
 
     def deduct_eu(self, agent_id: str, operation: str, amount: float) -> None:
         """通过 L3 总线调用 D-Economy/EnergyLedger 扣除 EU（惩罚）。"""
         try:
             import importlib.util
-            spec = importlib.util.spec_from_file_location("energy_ledger", "organs/D-Economy/organs/energy_ledger.py")
+
+            spec = importlib.util.spec_from_file_location(
+                "energy_ledger", "organs/D-Economy/organs/energy_ledger.py"
+            )
             if spec is None or spec.loader is None:
                 print("[!] ImmunityGuard: Could not load energy_ledger spec")
                 return
@@ -221,29 +243,42 @@ class ImmunityGuard(BaseMembrane):
 
     def quarantine_organ(self, organ_path: str, reason: str) -> bool:
         """将有毒器官移动至 quarantine/ 目录。"""
-        if not os.path.exists(organ_path): return False
+        if not os.path.exists(organ_path):
+            return False
         qid = str(uuid.uuid4())
         target = os.path.join(self.quarantine_dir, qid)
         try:
             shutil.move(organ_path, target)
             with self._get_connection() as conn:
-                conn.execute("INSERT INTO quarantine_registry (original_path, quarantine_id, reason) VALUES (?, ?, ?)",
-                             (organ_path, qid, reason))
+                conn.execute(
+                    "INSERT INTO quarantine_registry (original_path, quarantine_id, reason) VALUES (?, ?, ?)",
+                    (organ_path, qid, reason),
+                )
                 conn.commit()
             return True
         except Exception:
             return False
 
-    def attempt_self_heal(self, organ_path: str, archetype_base: str = "nucleus/Z-Spore/archetypes") -> dict[str, Any]:
+    def attempt_self_heal(
+        self, organ_path: str, archetype_base: str = "nucleus/Z-Spore/archetypes"
+    ) -> dict[str, Any]:
         """尝试从 nucleus/Z-Spore/archetypes/ 恢复原型。"""
         filename = os.path.basename(organ_path)
         archetype_path = os.path.join(archetype_base, filename)
         if not os.path.exists(archetype_path):
-            return {"success": False, "action": "RECOVERY_FAILED", "message": "No archetype found in Z-Spore."}
+            return {
+                "success": False,
+                "action": "RECOVERY_FAILED",
+                "message": "No archetype found in Z-Spore.",
+            }
         try:
             os.makedirs(os.path.dirname(organ_path), exist_ok=True)
             shutil.copy2(archetype_path, organ_path)
-            return {"success": True, "action": "RESTORED_FROM_ARCHETYPE", "message": f"Restored {filename} from Z-Spore."}
+            return {
+                "success": True,
+                "action": "RESTORED_FROM_ARCHETYPE",
+                "message": f"Restored {filename} from Z-Spore.",
+            }
         except Exception as e:
             return {"success": False, "action": "IO_ERROR", "message": str(e)}
 
@@ -252,36 +287,50 @@ class ImmunityGuard(BaseMembrane):
         tid = str(uuid.uuid4())
         now = time.time()
         with self._get_connection() as conn:
-            conn.execute("INSERT INTO repair_tokens (token_id, agent_id, target_path, issued_at, expires_at) VALUES (?, ?, ?, ?, ?)",
-                         (tid, agent_id, target_path, now, now + duration))
+            conn.execute(
+                "INSERT INTO repair_tokens (token_id, agent_id, target_path, issued_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+                (tid, agent_id, target_path, now, now + duration),
+            )
             conn.commit()
         return tid
 
     def revoke_repair_token(self, token_id: str) -> bool:
         """撤销修复令牌。"""
         with self._get_connection() as conn:
-            cursor = conn.execute("UPDATE repair_tokens SET revoked = 1 WHERE token_id = ?", (token_id,))
+            cursor = conn.execute(
+                "UPDATE repair_tokens SET revoked = 1 WHERE token_id = ?", (token_id,)
+            )
             conn.commit()
             return cursor.rowcount > 0
 
     def get_violation_score(self, agent_id: str) -> float:
         """查询指定 Agent 的累积违规分数。"""
         with self._get_connection() as conn:
-            rows = conn.execute("SELECT threat_level FROM audit_logs WHERE agent_id = ?", (agent_id,)).fetchall()
-            return float(sum(row['threat_level'] ** 2 for row in rows))
+            rows = conn.execute(
+                "SELECT threat_level FROM audit_logs WHERE agent_id = ?", (agent_id,)
+            ).fetchall()
+            return float(sum(row["threat_level"] ** 2 for row in rows))
 
     def generate_threat_report(self) -> str:
         """生成威胁报告，返回 Markdown 格式字符串。"""
         report = ["# 🛡️ B-OS Threat & Immunity Report", f"Generated at: {time.ctime()}", ""]
         with self._get_connection() as conn:
-            summary = conn.execute("SELECT agent_id, SUM(threat_level) as total_threat, COUNT(*) as events FROM audit_logs GROUP BY agent_id").fetchall()
+            summary = conn.execute(
+                "SELECT agent_id, SUM(threat_level) as total_threat, COUNT(*) as events FROM audit_logs GROUP BY agent_id"
+            ).fetchall()
             report.append("## Agent Risk Summary")
             for row in summary:
-                report.append(f"- **{row['agent_id']}**: {row['total_threat']} total threat ({row['events']} events)")
+                report.append(
+                    f"- **{row['agent_id']}**: {row['total_threat']} total threat ({row['events']} events)"
+                )
             report.append("\n## Latest Critical Incidents")
-            criticals = conn.execute("SELECT * FROM audit_logs WHERE threat_level >= 4 ORDER BY id DESC LIMIT 5").fetchall()
+            criticals = conn.execute(
+                "SELECT * FROM audit_logs WHERE threat_level >= 4 ORDER BY id DESC LIMIT 5"
+            ).fetchall()
             for row in criticals:
-                report.append(f"- [{row['timestamp']}] **{row['agent_id']}**: {row['event']} (TL:{row['threat_level']}) -> {row['action_taken']}")
+                report.append(
+                    f"- [{row['timestamp']}] **{row['agent_id']}**: {row['event']} (TL:{row['threat_level']}) -> {row['action_taken']}"
+                )
         return "\n".join(report)
 
     def validate_internal_state(self) -> None:
@@ -290,8 +339,12 @@ class ImmunityGuard(BaseMembrane):
             res = conn.execute("PRAGMA integrity_check").fetchone()[0]
             if res != "ok":
                 raise RuntimeError(f"[D-Immunity] audit DB integrity check failed: {res}")
-            if not (os.path.exists(self.quarantine_dir) and os.access(self.quarantine_dir, os.W_OK)):
-                raise RuntimeError(f"[D-Immunity] quarantine_dir not writable: {self.quarantine_dir}")
+            if not (
+                os.path.exists(self.quarantine_dir) and os.access(self.quarantine_dir, os.W_OK)
+            ):
+                raise RuntimeError(
+                    f"[D-Immunity] quarantine_dir not writable: {self.quarantine_dir}"
+                )
 
     # ──────────────────────────────────────────────────────────────────────────
     # TL State Machine — 威胁等级状态机 (TL0-TL5)
@@ -301,12 +354,12 @@ class ImmunityGuard(BaseMembrane):
     # 全局系统威胁等级（类变量，跨实例共享）
     _current_system_tl: int = 0
     _safe_mode_active: bool = False
-    _tl_escalation_window_s: float = 300.0   # 5 分钟滑动窗口内累积判断
+    _tl_escalation_window_s: float = 300.0  # 5 分钟滑动窗口内累积判断
     _tl_escalation_threshold: dict[int, int] = {
         # TL -> 触发 Safe Mode 所需的该等级事件次数
-        5: 1,   # 单次 TL5 立即触发
-        4: 2,   # 2 次 TL4 触发
-        3: 5,   # 5 次 TL3 触发
+        5: 1,  # 单次 TL5 立即触发
+        4: 2,  # 2 次 TL4 触发
+        3: 5,  # 5 次 TL3 触发
     }
 
     def get_current_threat_level(self) -> int:
@@ -317,7 +370,9 @@ class ImmunityGuard(BaseMembrane):
         """返回系统是否处于 Safe Mode。"""
         return ImmunityGuard._safe_mode_active
 
-    def respond_to_threat(self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int) -> str:
+    def respond_to_threat(
+        self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int
+    ) -> str:
         """
         根据威胁等级执行标准化响应 (TL0-TL5 状态机)。
 
@@ -369,7 +424,9 @@ class ImmunityGuard(BaseMembrane):
         )
 
         # 写入 Safe Mode 状态文件，供其他进程感知
-        state_file = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/safe_mode.flag")
+        state_file = os.path.join(
+            os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/safe_mode.flag"
+        )
         try:
             os.makedirs(os.path.dirname(state_file), exist_ok=True)
             with open(state_file, "w") as f:
@@ -388,7 +445,9 @@ class ImmunityGuard(BaseMembrane):
         print("✅ [D-Immunity] Safe Mode deactivated by @Prime")
 
         # 删除状态文件
-        state_file = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/safe_mode.flag")
+        state_file = os.path.join(
+            os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/safe_mode.flag"
+        )
         try:
             os.remove(state_file)
         except OSError:
@@ -436,6 +495,6 @@ class ImmunityGuard(BaseMembrane):
         if threshold and assessed >= 4:
             self.enter_safe_mode(reason=f"Automatic escalation: assessed TL={assessed}")
 
+
 if __name__ == "__main__":
     pass
-

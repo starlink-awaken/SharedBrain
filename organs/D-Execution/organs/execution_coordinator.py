@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -34,7 +33,7 @@ import sys
 import time
 from typing import Any
 
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 
@@ -54,10 +53,12 @@ class ExecutionCoordinator(BaseMembrane):
         # 延迟导入以避免循环依赖
         if agent_orchestrator is None:
             from agent_orchestrator import Orchestrator
+
             agent_orchestrator = Orchestrator
 
         if tool_dispatcher is None:
             from tool_dispatcher import Dispatcher
+
             tool_dispatcher = Dispatcher
 
         self.agent_orchestrator = agent_orchestrator
@@ -92,18 +93,15 @@ class ExecutionCoordinator(BaseMembrane):
         if not uri.startswith("bos://"):
             return {
                 "status": "error",
-                "message": f"Invalid URI scheme. Expected 'bos://', got '{uri}'"
+                "message": f"Invalid URI scheme. Expected 'bos://', got '{uri}'",
             }
 
         # 移除 bos:// 前缀
         path = uri[6:]
-        parts = path.split('/')
+        parts = path.split("/")
 
         if len(parts) < 2:
-            return {
-                "status": "error",
-                "message": f"Invalid URI format: {uri}"
-            }
+            return {"status": "error", "message": f"Invalid URI format: {uri}"}
 
         domain = parts[0]
         resource = parts[1]
@@ -116,7 +114,7 @@ class ExecutionCoordinator(BaseMembrane):
             "domain": domain,
             "resource": resource,
             "action": action,
-            "params": params
+            "params": params,
         }
 
         # 路由到对应的处理器
@@ -128,19 +126,13 @@ class ExecutionCoordinator(BaseMembrane):
             elif domain == "execution":
                 result = self._handle_execution_call(resource, params)
             else:
-                result = {
-                    "status": "error",
-                    "message": f"Unknown domain: {domain}"
-                }
+                result = {"status": "error", "message": f"Unknown domain: {domain}"}
 
             log_entry["result"] = result
             log_entry["status"] = result.get("status", "unknown")
 
         except Exception as e:
-            result = {
-                "status": "error",
-                "message": str(e)
-            }
+            result = {"status": "error", "message": str(e)}
             log_entry["result"] = result
             log_entry["status"] = "error"
 
@@ -153,54 +145,36 @@ class ExecutionCoordinator(BaseMembrane):
 
         return result
 
-    def _handle_agent_call(self, agent_id: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
+    def _handle_agent_call(
+        self, agent_id: str, action: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
         """处理 Agent 相关的调用"""
         if action == "start":
             instance_id = self.agent_orchestrator.start_agent(agent_id)
-            return {
-                "status": "success",
-                "instance_id": instance_id,
-                "agent_id": agent_id
-            }
+            return {"status": "success", "instance_id": instance_id, "agent_id": agent_id}
 
         elif action == "stop":
             success = self.agent_orchestrator.stop_agent(agent_id)
-            return {
-                "status": "success" if success else "error",
-                "agent_id": agent_id
-            }
+            return {"status": "success" if success else "error", "agent_id": agent_id}
 
         elif action == "status":
             status = self.agent_orchestrator.get_status()
             # 过滤出指定的 agent
-            agent_info = next(
-                (a for a in status['agents'] if a['id'] == agent_id),
-                None
-            )
+            agent_info = next((a for a in status["agents"] if a["id"] == agent_id), None)
             if agent_info:
-                return {
-                    "status": "success",
-                    "agent": agent_info
-                }
+                return {"status": "success", "agent": agent_info}
             else:
-                return {
-                    "status": "error",
-                    "message": f"Agent '{agent_id}' not found"
-                }
+                return {"status": "error", "message": f"Agent '{agent_id}' not found"}
 
         else:
-            return {
-                "status": "error",
-                "message": f"Unknown agent action: {action}"
-            }
+            return {"status": "error", "message": f"Unknown agent action: {action}"}
 
-    def _handle_tool_call(self, tool_id: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
+    def _handle_tool_call(
+        self, tool_id: str, action: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
         """处理 Tool 相关的调用"""
         if not action:
-            return {
-                "status": "error",
-                "message": "Tool action is required"
-            }
+            return {"status": "error", "message": "Tool action is required"}
 
         return self.tool_dispatcher.call(tool_id, action, params)
 
@@ -213,27 +187,20 @@ class ExecutionCoordinator(BaseMembrane):
             return {
                 "status": "success",
                 "agents": agent_status,
-                "tools": {
-                    "total": len(tool_list),
-                    "list": tool_list
-                },
-                "execution_log_size": len(self.execution_log)
+                "tools": {"total": len(tool_list), "list": tool_list},
+                "execution_log_size": len(self.execution_log),
             }
 
         elif resource == "log":
-            limit = params.get('limit', 100) if params else 100
-            return {
-                "status": "success",
-                "logs": self.execution_log[-limit:]
-            }
+            limit = params.get("limit", 100) if params else 100
+            return {"status": "success", "logs": self.execution_log[-limit:]}
 
         else:
-            return {
-                "status": "error",
-                "message": f"Unknown execution resource: {resource}"
-            }
+            return {"status": "error", "message": f"Unknown execution resource: {resource}"}
 
-    def agent_call_tool(self, agent_id: str, tool_id: str, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
+    def agent_call_tool(
+        self, agent_id: str, tool_id: str, action: str, params: dict[str, Any] = None
+    ) -> dict[str, Any]:
         """
         Agent 调用 Tool 的便捷方法
 
@@ -253,7 +220,7 @@ class ExecutionCoordinator(BaseMembrane):
             "agent_id": agent_id,
             "tool_id": tool_id,
             "action": action,
-            "params": params
+            "params": params,
         }
 
         # 调用工具
@@ -286,10 +253,7 @@ class ExecutionCoordinator(BaseMembrane):
 
     def validate_internal_state(self) -> bool:
         """验证内部状态"""
-        return (
-            self.agent_orchestrator is not None and
-            self.tool_dispatcher is not None
-        )
+        return self.agent_orchestrator is not None and self.tool_dispatcher is not None
 
 
 # 全局单例

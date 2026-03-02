@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: REQUIRED
 Summary: 法律 文档：SYS CT01 law 26 capability standard
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🧬 Capability Standard — Agent Authority Matrix
@@ -371,8 +375,8 @@ AGENT wants to modify system_config.yaml
 
 ---
 
-**Last Updated**: 2026-02-19  
-**Authority**: SOUL.md § 1.2, § 2.1  
+**Last Updated**: 2026-02-19
+**Authority**: SOUL.md § 1.2, § 2.1
 **Constraint**: NON-NEGOTIABLE (Constitutional requirement)
 
 ### V5.2 战略权限扩展

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -34,6 +33,7 @@ Summary: 'MemoryManager: 六层记忆管理系统统一接口（Alpha 阶段实�
 import json
 import os
 import sqlite3
+import sys as _sys
 import threading
 import time
 from collections.abc import Generator
@@ -42,6 +42,12 @@ from pathlib import Path
 from typing import Any
 
 from archetype_loader import ArchetypeLoader, get_archetype_loader
+
+_sys.path.insert(0, "nucleus/Z-Microkernel/organs")
+try:
+    from base_membrane import BaseMembrane as _BaseMembrane
+except ImportError:
+    _BaseMembrane = object
 
 # 基础存储路径（支持环境变量覆盖）
 _BASE_DIR = Path(os.environ.get("BOS_MEMORY_DIR", "/tmp/sharedbrain/memory"))
@@ -105,7 +111,8 @@ class _ConnectionPool:
 
 def _init_private_schema(conn: sqlite3.Connection) -> None:
     """初始化 Layer 2 私有记忆 Schema"""
-    conn.execute("""
+    conn.execute(
+        """
         CREATE TABLE IF NOT EXISTS private_memory (
             key          TEXT PRIMARY KEY,
             value        TEXT NOT NULL,
@@ -113,13 +120,15 @@ def _init_private_schema(conn: sqlite3.Connection) -> None:
             accessed_at  REAL NOT NULL,
             access_count INTEGER DEFAULT 0
         )
-    """)
+    """
+    )
     conn.commit()
 
 
 def _init_shared_schema(conn: sqlite3.Connection) -> None:
     """初始化 Layer 3 共享记忆 Schema"""
-    conn.execute("""
+    conn.execute(
+        """
         CREATE TABLE IF NOT EXISTS shared_memory (
             key          TEXT PRIMARY KEY,
             value        TEXT NOT NULL,
@@ -127,11 +136,12 @@ def _init_shared_schema(conn: sqlite3.Connection) -> None:
             created_at   REAL NOT NULL,
             updated_at   REAL NOT NULL
         )
-    """)
+    """
+    )
     conn.commit()
 
 
-class MemoryManager:
+class MemoryManager(_BaseMembrane):
     """
     六层记忆管理系统统一接口。
 
@@ -158,6 +168,7 @@ class MemoryManager:
     ):
         self.agent_id = agent_id
         self.task_id = task_id
+        super().__init__(metadata_path="organs/D-Memory/organs/memory_manager.py")
         self._loader = archetype_loader or get_archetype_loader()
         self._base_dir = base_dir or _BASE_DIR
         self._security = security_manager
@@ -385,6 +396,10 @@ class MemoryManager:
         """任务完成时清理：清空临时记忆和共享记忆"""
         self.clear_transient()
         self.clear_shared()
+
+    def validate_internal_state(self) -> None:
+        """BaseMembrane 协议：验证内部状态"""
+        pass
 
     def close(self) -> None:
         """关闭所有连接池，释放资源"""

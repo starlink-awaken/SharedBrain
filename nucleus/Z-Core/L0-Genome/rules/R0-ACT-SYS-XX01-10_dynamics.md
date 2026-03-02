@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：XX01 10 dynamics
+Tags:
+- genome
+- ontology
 ---
 
 # 🌀 动力论与演化论 (Dynamics & Evolution)
@@ -13,12 +16,12 @@ Summary: 基因组 文档：XX01 10 dynamics
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Evolution(System) : 
+Evolution(System) :
     Genesis(t0) → Mutation(t1..tn) → Selection(Utility) → Samsara(Loop)
 □ (Entropy_Reduction ↔ Evolution_Valid)
 ∀ mutation: exists(Evidence) ⊢ Allow(mutation)

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,8 +32,10 @@ from base_membrane import BaseMembrane
 class UsageToEUSyncer(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="D-Economy/organs/sync_usage_to_eu.py")
-        self.cognitive_db = os.environ.get("BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db")
-        self.last_sync_data = {} # 记录上次的 Used %
+        self.cognitive_db = os.environ.get(
+            "BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db"
+        )
+        self.last_sync_data = {}  # 记录上次的 Used %
 
     def run_sync_cycle(self):
         """[核心] 执行一次物理能耗对账"""
@@ -69,7 +70,9 @@ class UsageToEUSyncer(BaseMembrane):
             for p in providers:
                 res = subprocess.run(
                     ["codexbar", "usage", "--provider", p, "--format", "json"],
-                    capture_output=True, text=True, timeout=30
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
                 )
                 if res.returncode == 0:
                     data = json.loads(res.stdout)
@@ -83,10 +86,10 @@ class UsageToEUSyncer(BaseMembrane):
     def _calculate_eu_tax(self, provider: str, delta_pct: float) -> float:
         """汇率模型：1% 的额度消耗对应多少 EU"""
         rates = {
-            "claude": 50.0,   # 付费版，税率高
-            "gemini": 30.0,   # 消耗快，税率中
-            "kimi": 10.0,     # 长文本，税率低
-            "copilot": 5.0    # 几乎免费
+            "claude": 50.0,  # 付费版，税率高
+            "gemini": 30.0,  # 消耗快，税率中
+            "kimi": 10.0,  # 长文本，税率低
+            "copilot": 5.0,  # 几乎免费
         }
         base_rate = rates.get(provider, 20.0)
         return delta_pct * base_rate
@@ -95,19 +98,22 @@ class UsageToEUSyncer(BaseMembrane):
         """在 EnergyLedger 中留下物理痕迹"""
         try:
             from energy_ledger import EnergyLedger
+
             ledger = EnergyLedger()
             ledger.deduct_eu(
                 agent_id=f"provider-{provider}",
                 operation="METABOLIC_SYNC",
-                ref_id=f"delta_{delta:.2f}%"
+                ref_id=f"delta_{delta:.2f}%",
             )
-        except Exception: pass
+        except Exception:
+            pass
 
     def validate_internal_state(self) -> bool:
         return True
+
 
 if __name__ == "__main__":
     syncer = UsageToEUSyncer()
     while True:
         syncer.run_sync_cycle()
-        time.sleep(300) # 每 5 分钟对账一次
+        time.sleep(300)  # 每 5 分钟对账一次

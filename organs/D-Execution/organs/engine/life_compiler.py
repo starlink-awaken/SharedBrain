@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -48,12 +47,19 @@ class LifeCompiler:
         print("🧬 [Compiler] 正在执行全息基因转录 (异步认知)...")
         self.l0_rules.mkdir(parents=True, exist_ok=True)
         for dna_file in self.spore_dna.glob("*.md"):
-            content = dna_file.read_text(encoding='utf-8')
-            Toolkit.write_hifi_node(f"Z-Core/L0-Genome/rules/{dna_file.name}", content, {}, defer_cognition=True)
+            content = dna_file.read_text(encoding="utf-8")
+            Toolkit.write_hifi_node(
+                f"Z-Core/L0-Genome/rules/{dna_file.name}", content, {}, defer_cognition=True
+            )
 
     def express_intent(self):
         print("🎯 [Compiler] 正在执行愿景表达...")
-        Toolkit.write_hifi_node("Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-bootstrap_vision.md", "# 🌟 原初愿景\n实现全息自洽。", {"Type": "Vision"}, defer_cognition=True)
+        Toolkit.write_hifi_node(
+            "Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-bootstrap_vision.md",
+            "# 🌟 原初愿景\n实现全息自洽。",
+            {"Type": "Vision"},
+            defer_cognition=True,
+        )
 
     def legislate_laws(self):
         print("⚖️ [Compiler] 正在执行原型分化 (Archetype Differentiation)...")
@@ -62,36 +68,46 @@ class LifeCompiler:
         if self.archetypes.exists():
             for root, _dirs, files in os.walk(self.archetypes):
                 cat = Path(root).name
-                if cat == 'archetypes': continue
+                if cat == "archetypes":
+                    continue
                 for f_name in files:
-                    if not f_name.endswith('.md'): continue
+                    if not f_name.endswith(".md"):
+                        continue
 
                     src_p = Path(root) / f_name
-                    content = src_p.read_text(encoding='utf-8')
+                    content = src_p.read_text(encoding="utf-8")
 
                     # 1. 参数注入 (Parameter Injection)
                     distilled_content = content.replace("{{BOS_ROOT}}", str(self.workspace))
 
                     # 2. 物理坐标生成
                     base_name = re.sub(r"^R[0-9]+-(ACT|HER|ARC)-[A-Z]{3}-.*?[0-9]+-", "", f_name)
-                    if base_name == f_name: base_name = f_name.split("-")[-1]
+                    if base_name == f_name:
+                        base_name = f_name.split("-")[-1]
                     new_name = f"R2-ACT-SYS-{cat[:2].upper()}01-{base_name}"
                     rel_target = f"Z-Core/L2-Law/rules/{new_name}"
 
                     # 3. 高保真转录 (异步认知)
                     meta = {"Archetype_Source": str(src_p.relative_to(self.workspace))}
-                    Toolkit.write_hifi_node(rel_target, distilled_content, meta, defer_cognition=True)
+                    Toolkit.write_hifi_node(
+                        rel_target, distilled_content, meta, defer_cognition=True
+                    )
                     # print(f"  └─ 已分化原型: {new_name}")
 
     def generate_portals(self):
         print("🚪 [Compiler] 正在生成各层级 README 门户...")
         for p in ["Z-Core", "Z-Core/L0-Genome", "Z-Core/L1-Intent", "Z-Core/L2-Law"]:
-            Toolkit.write_hifi_node(f"{p}/README.md", f"# {p.split('/')[-1]} Portal", {"Type": "Portal"}, defer_cognition=True)
+            Toolkit.write_hifi_node(
+                f"{p}/README.md",
+                f"# {p.split('/')[-1]} Portal",
+                {"Type": "Portal"},
+                defer_cognition=True,
+            )
 
     def differentiate_domain(self, domain_name):
         print(f"🌱 [Compiler] 正在分化领域 D-{domain_name}...")
         rel_path = f"D-{domain_name}/organs/main_controller.py"
-        code = f'''
+        code = f"""
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
 import sys, os
 from pathlib import Path
@@ -115,8 +131,11 @@ class {domain_name.capitalize()}Controller(BaseMembrane):
 
 if __name__ == "__main__":
     ctrl = {domain_name.capitalize()}Controller()
-'''
-        Toolkit.write_hifi_node(rel_path, code, {"Type": "Organ", "Layer": "L4"}, defer_cognition=True)
+"""
+        Toolkit.write_hifi_node(
+            rel_path, code, {"Type": "Organ", "Layer": "L4"}, defer_cognition=True
+        )
+
 
 def get_compiler(root):
     return LifeCompiler(root)

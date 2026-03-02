@@ -6,6 +6,10 @@ Owner: '@Sage'
 Layer: L1
 Constraint: '[!]'
 Summary: 意图 文档：SYS CT01 law 75 rfc l13 cross agent trust
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # RFC: l13-cross-agent-trust

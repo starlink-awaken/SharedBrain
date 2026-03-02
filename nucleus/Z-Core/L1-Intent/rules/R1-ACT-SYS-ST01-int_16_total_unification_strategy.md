@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 意图 知识文档：ST01 int 16 total unification strategy
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 ## 0. 形式化摘要 ≝
@@ -222,17 +226,17 @@ PropertyChecks:
     - Rule: Output must cite sources from 05-Memory/05-knowledge/
     - Check: No hallucinated references
     - Action: Reject if citation unverifiable
-  
+
   FormulaValidity:
     - Rule: All decisions must trace to L0 axioms
     - Check: Reasoning chain validates against meta-rules.md
     - Action: Recompute if chain breaks
-  
+
   FormatCompliance:
     - Rule: All outputs must follow document-standard.md
     - Check: YAML frontmatter present, status valid, owner defined
     - Action: Auto-fix formatting, escalate if content invalid
-  
+
   ConstraintSatisfaction:
     - Rule: All operations must respect R/T/I constraints
     - Check: Resource/Time/Interrupt limits not exceeded
@@ -249,9 +253,9 @@ Evaluator:
     2. Is the reasoning aligned with shared values?
     3. Are all constraints respected?
     4. Would @Prime approve this autonomously?
-    
+
     Return: {score: 0-100, violations: [...], recommendation: "approve|escalate|reject"}
-  
+
   Threshold:
     Score >= 95: Auto-approve, log as precedent
     Score 85-95: Approve with monitoring
@@ -273,27 +277,27 @@ MemoryArchitecture:
     Content: Raw transcripts, session logs, decision records
     Policy: Append-only, immutable after 24h
     Risk: Can contain noise, contradictions, errors
-  
+
   # Bounded Cognitive Compression
   InternalState:
     MaxSize: 512 tokens (configurable)
     UpdateRule: Online, each turn
     Contains: Essential facts, constraint boundaries, entity state
     Separation: No unverified content enters state
-    
+
     Structure:
       entities: {key: entity_name, props: {...}, certainty: 0-1}
       constraints: {active_rules, breach_count, auto_corrections}
       learned_patterns: {pattern_hash, frequency, reliability}
       decision_precedents: {category, decision, outcome}
-  
+
   # Verification Gate (Critical)
   VerificationGate:
     - Artifacts offered to state must pass Rowboat evals
     - Failed artifacts stay in store, don't enter state
     - Prevents "poisoning" of cognitive model
     - Result: Stable, drift-resistant reasoning
-  
+
   # Memory Evolution
   EvolutionRule: |
     When new artifact added to ArtifactStore:
@@ -402,7 +406,7 @@ MemoryArchitecture:
 ```yaml
 InSituGovernor:
   DeploymentModel: "Embedded, Distributed Enforcement"
-  
+
   # Every decision point includes governor checkpoint
   DecisionCheckpoints:
     - Agent initialization (verify role alignment)
@@ -410,24 +414,24 @@ InSituGovernor:
     - Action execution (verify against R/T/I)
     - Output generation (verify faithfulness)
     - State mutations (verify reversibility)
-  
+
   # Governor logic (runs in <5ms)
   CheckLogic: |
     Given: proposed_action, current_state, L0_axioms
-    
+
     1. Trace action to intended goal (first-principles)
     2. Check: Does goal align with 03-vision? YES/NO
     3. Check: Is action consistent with meta-rules? YES/NO
     4. Check: Are R/T/I constraints satisfied? YES/NO
     5. Check: Is this decision reversible? YES/NO
     6. Check: Would @Prime approve autonomously? YES/NO
-    
+
     IF all YES: Approve, log as precedent, continue
     IF any NO:
       IF critical violation: HALT, escalate to @Prime
       IF recoverable: CORRECT, log correction, continue
       IF uncertain: ESCALATE, wait for guidance
-  
+
   # Escalation logic
   EscalationPath:
     Severity 1 (Critical): @Prime immediately
@@ -502,33 +506,33 @@ Audit Trail:          Partial → Complete (every decision logged)
 
 ```yaml
 MetricsCollected:
-  
+
   # Execution Quality
   TaskSuccessRate:
     Target: >= 98%
     Trigger: Falls below → investigate
     Tracking: /05-Memory/05-knowledge/metrics/daily.md
-  
+
   HallucinationRate:
     Target: < 0.5%
     Trigger: Exceeds → active-zero recalibration
     Tracking: /05-Memory/05-knowledge/metrics/hallucinations.md
-  
+
   MemoryDriftRate:
     Target: < 0.1% per day
     Trigger: Exceeds → state compression refresh
     Tracking: /05-Memory/05-knowledge/metrics/drift.md
-  
+
   DecisionLatency:
     Target: < 50ms per cycle
     Trigger: Exceeds → resource scaling alert
     Tracking: /05-Memory/05-knowledge/metrics/latency.md
-  
+
   L0ComplianceScore:
     Target: 100%
     Trigger: Falls below → Governor escalation
     Tracking: /05-Memory/05-knowledge/metrics/compliance.md
-  
+
   SelfHealingAttempts:
     Target: Log all
     Trigger: > 3 fails for same issue → escalate
@@ -538,7 +542,7 @@ MetricsCollected:
   MeanTimeToDetect (MTTD):
     Target: < 1 min
     Tracking: Automatic via monitoring
-  
+
   MeanTimeToResolve (MTTR):
     Target: < 5 min (auto) or < 30 min (manual)
     Tracking: From detection to resolution
@@ -550,29 +554,29 @@ MetricsCollected:
 
 ```yaml
 SelfHealingLoop:
-  
+
   Stage1_Detection:
     Monitor: Output validation, metric thresholds
     Trigger: Property check fails or score below threshold
     Output: {issue_type, severity, context}
-  
+
   Stage2_Diagnosis:
     Use: Active-Zero state + decision history
     Consult: Similar past failures (precedent search)
     Output: {root_cause_hypothesis, confidence}
-  
+
   Stage3_Correction:
     Generate: Alternative approaches (3 options)
     Verify: Each vs L0 alignment + constraints
     Execute: Highest-scoring option
     Output: {attempted_fix, result}
-  
+
   Stage4_Verification:
     Rowboat: Re-run property checks
     State: Verify correction didn't introduce new issues
     Confidence: Validate via LLM-as-Judge
     Output: {success: true/false, residual_risk}
-  
+
   Stage5_Logging:
     Record: {problem, diagnosis, fix_tried, result, time}
     Pattern: Add to decision_precedents if novel
@@ -628,7 +632,7 @@ Severity 4 (INFO):
 
 ```yaml
 LARProtocol:
-  
+
   # Audit Phase (Hourly)
   Audit:
     Scope: All 10 pillars, verify layer assignments
@@ -638,36 +642,36 @@ LARProtocol:
         expected_layer = get_expected_layer(P)
         IF owner != expected_layer:
           drift_detected(P, owner, expected_layer)
-    
+
     Output: {pillar, current_layer, expected_layer, severity}
-  
+
   # Diagnosis Phase
   Diagnose:
     Categorize: Is drift due to...
       - Process error (misassignment)?
       - Structural change (legitimate)?
       - Role confusion (ambiguous)?
-    
+
     Root Cause: Trace to decision/RFC that caused shift
     Impact: Measure compliance degradation
-  
+
   # Correction Phase
   Correct:
     IF drift is process error:
       Action: Auto-correct assignment, log
       Verification: Re-audit immediately
-    
+
     ELSE IF drift is structural:
       Action: Alert to In-Situ Governor
       Governor Decision:
         IF aligns with L0 and recent RFC: Approve
         ELSE: Escalate to @Prime
-    
+
     ELSE IF drift is role confusion:
       Action: Clarify in governance docs
       Update: RFC if needed
       Notify: Affected workers
-  
+
   # Prevention Phase
   Prevent:
     EnforceAtPoint: Every RFC approval includes layer-pillar verification
@@ -760,7 +764,7 @@ Week 4: Launch PAO Engine (Limited)
   ├─ Run Rowboat validation on all outputs
   ├─ Monitor decision quality
   └─ Target: 95%+ property check pass rate
-  
+
   Status Check @ Week 4:
     Compliance: 90%+ (up from 87%)
     Drift: <8% (down from 13%)
@@ -794,7 +798,7 @@ Week 8: Integration Testing
   ├─ Cross-component validation
   ├─ Chaos testing (inject failures)
   └─ Target: System recovers from all scenarios
-  
+
   Status Check @ Week 8:
     Compliance: 99%+
     Drift: <0.5%
@@ -829,7 +833,7 @@ Week 12: Comprehensive Audit
   ├─ Stress testing (10x normal load)
   ├─ Security validation
   └─ Target: All systems pass with flying colors
-  
+
   Status Check @ Week 12:
     Compliance: 100%
     Drift: ~0%
@@ -867,7 +871,7 @@ Week 16: Genesis Complete
   ├─ Update AGENTS.md / SOUL.md for new era
   ├─ Establish human-AI collaboration protocols
   └─ Target: 100/100 maturity score
-  
+
   Final Status @ Week 16:
     Compliance: 100% (perfect)
     Structural Coherence: Perfect (0 drift)

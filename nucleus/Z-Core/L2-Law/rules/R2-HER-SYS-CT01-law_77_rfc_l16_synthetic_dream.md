@@ -6,6 +6,10 @@ Owner: '@Sage'
 Layer: L1
 Constraint: '[!]'
 Summary: 意图 文档：SYS CT01 law 77 rfc l16 synthetic dream
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # RFC: l16-synthetic-dream

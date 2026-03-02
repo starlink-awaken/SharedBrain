@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,17 +32,24 @@ from role_profile import RoleProfile, RoleType
 # Configure logging
 logger = logging.getLogger(__name__)
 
+
 class RoleStorageError(Exception):
     """Base exception for RoleStorage"""
+
     pass
+
 
 class DuplicateRoleError(RoleStorageError):
     """Role already exists"""
+
     pass
+
 
 class RoleNotFoundError(RoleStorageError):
     """Role not found"""
+
     pass
+
 
 class RoleStorage:
     """
@@ -61,7 +67,8 @@ class RoleStorage:
         with self._lock:
             with sqlite3.connect(self.db_path) as conn:
                 try:
-                    conn.execute("""
+                    conn.execute(
+                        """
                         CREATE TABLE IF NOT EXISTS role_profiles (
                             role_id TEXT PRIMARY KEY,
                             name TEXT NOT NULL,
@@ -76,12 +83,18 @@ class RoleStorage:
                             status TEXT NOT NULL,
                             last_active REAL NOT NULL
                         )
-                    """)
+                    """
+                    )
                     conn.execute("CREATE INDEX IF NOT EXISTS idx_role_type ON role_profiles(type)")
-                    conn.execute("CREATE INDEX IF NOT EXISTS idx_role_status ON role_profiles(status)")
-                    conn.execute("CREATE INDEX IF NOT EXISTS idx_role_updated ON role_profiles(updated_at)")
+                    conn.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_role_status ON role_profiles(status)"
+                    )
+                    conn.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_role_updated ON role_profiles(updated_at)"
+                    )
 
-                    conn.execute("""
+                    conn.execute(
+                        """
                         CREATE TABLE IF NOT EXISTS role_audit_log (
                             id INTEGER PRIMARY KEY AUTOINCREMENT,
                             role_id TEXT NOT NULL,
@@ -89,7 +102,8 @@ class RoleStorage:
                             timestamp REAL NOT NULL,
                             details TEXT
                         )
-                    """)
+                    """
+                    )
                     conn.commit()
                 except Exception as e:
                     logger.error(f"Failed to init role db: {e}")
@@ -123,37 +137,45 @@ class RoleStorage:
                     cursor = conn.cursor()
 
                     # Check existence
-                    cursor.execute("SELECT 1 FROM role_profiles WHERE role_id = ?", (profile.role_id,))
+                    cursor.execute(
+                        "SELECT 1 FROM role_profiles WHERE role_id = ?", (profile.role_id,)
+                    )
                     if cursor.fetchone():
                         raise DuplicateRoleError(f"Role {profile.role_id} already exists")
 
                     # Insert
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         INSERT INTO role_profiles (
                             role_id, name, type, version, created_at, updated_at,
                             personality, permissions, state, metadata,
                             status, last_active
                         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, (
-                        profile.role_id,
-                        profile.name,
-                        profile.type.value,
-                        profile.version,
-                        profile.created_at.isoformat(),
-                        profile.updated_at.isoformat(),
-                        json.dumps(profile.personality.to_dict()),
-                        json.dumps(profile.permissions.to_dict()),
-                        json.dumps(profile.state.to_dict()),
-                        json.dumps(profile.metadata),
-                        profile.state.status,
-                        profile.state.last_active.timestamp()
-                    ))
+                    """,
+                        (
+                            profile.role_id,
+                            profile.name,
+                            profile.type.value,
+                            profile.version,
+                            profile.created_at.isoformat(),
+                            profile.updated_at.isoformat(),
+                            json.dumps(profile.personality.to_dict()),
+                            json.dumps(profile.permissions.to_dict()),
+                            json.dumps(profile.state.to_dict()),
+                            json.dumps(profile.metadata),
+                            profile.state.status,
+                            profile.state.last_active.timestamp(),
+                        ),
+                    )
 
                     # Log audit
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
-                    """, (profile.role_id, "CREATE", datetime.now().timestamp()))
+                    """,
+                        (profile.role_id, "CREATE", datetime.now().timestamp()),
+                    )
 
                     conn.commit()
                     return profile.role_id
@@ -208,36 +230,44 @@ class RoleStorage:
                     cursor = conn.cursor()
 
                     # Check existence
-                    cursor.execute("SELECT 1 FROM role_profiles WHERE role_id = ?", (profile.role_id,))
+                    cursor.execute(
+                        "SELECT 1 FROM role_profiles WHERE role_id = ?", (profile.role_id,)
+                    )
                     if not cursor.fetchone():
                         return False
 
                     # Update
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         UPDATE role_profiles SET
                             name = ?, type = ?, version = ?, updated_at = ?,
                             personality = ?, permissions = ?, state = ?, metadata = ?,
                             status = ?, last_active = ?
                         WHERE role_id = ?
-                    """, (
-                        profile.name,
-                        profile.type.value,
-                        profile.version,
-                        datetime.now().isoformat(),
-                        json.dumps(profile.personality.to_dict()),
-                        json.dumps(profile.permissions.to_dict()),
-                        json.dumps(profile.state.to_dict()),
-                        json.dumps(profile.metadata),
-                        profile.state.status,
-                        profile.state.last_active.timestamp(),
-                        profile.role_id
-                    ))
+                    """,
+                        (
+                            profile.name,
+                            profile.type.value,
+                            profile.version,
+                            datetime.now().isoformat(),
+                            json.dumps(profile.personality.to_dict()),
+                            json.dumps(profile.permissions.to_dict()),
+                            json.dumps(profile.state.to_dict()),
+                            json.dumps(profile.metadata),
+                            profile.state.status,
+                            profile.state.last_active.timestamp(),
+                            profile.role_id,
+                        ),
+                    )
 
                     # Log audit
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
-                    """, (profile.role_id, "UPDATE", datetime.now().timestamp()))
+                    """,
+                        (profile.role_id, "UPDATE", datetime.now().timestamp()),
+                    )
 
                     conn.commit()
                     return True
@@ -267,24 +297,30 @@ class RoleStorage:
                     cursor.execute("SELECT state FROM role_profiles WHERE role_id = ?", (role_id,))
                     row = cursor.fetchone()
                     if row:
-                        state_json = row['state']
+                        state_json = row["state"]
                         state_dict = json.loads(state_json)
-                        state_dict['status'] = 'deleted'
+                        state_dict["status"] = "deleted"
                         new_state_json = json.dumps(state_dict)
 
-                        cursor.execute("""
+                        cursor.execute(
+                            """
                             UPDATE role_profiles SET
                                 status = 'deleted',
                                 state = ?,
                                 updated_at = ?
                             WHERE role_id = ?
-                        """, (new_state_json, datetime.now().isoformat(), role_id))
+                        """,
+                            (new_state_json, datetime.now().isoformat(), role_id),
+                        )
 
                     # Log audit
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
-                    """, (role_id, "DELETE", datetime.now().timestamp()))
+                    """,
+                        (role_id, "DELETE", datetime.now().timestamp()),
+                    )
 
                     conn.commit()
                     return True
@@ -293,7 +329,13 @@ class RoleStorage:
                     conn.rollback()
                     raise RoleStorageError(f"Delete failed: {e}") from e
 
-    def list_roles(self, role_type: RoleType | None = None, status: str = "active", limit: int = 100, offset: int = 0) -> list[RoleProfile]:
+    def list_roles(
+        self,
+        role_type: RoleType | None = None,
+        status: str = "active",
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[RoleProfile]:
         """
         List roles with filtering.
         """

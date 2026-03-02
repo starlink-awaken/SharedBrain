@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,8 +16,8 @@ import sys
 import unittest
 
 # 添加路径
-sys.path.insert(0, 'organs/D-Execution/organs')
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "organs/D-Execution/organs")
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 
 from tool_dispatcher import ToolDispatcher
 
@@ -55,36 +54,36 @@ class TestToolDispatcher(unittest.TestCase):
             tool_id = tools[0]
             info = self.dispatcher.get_tool_info(tool_id)
             self.assertIsNotNone(info)
-            self.assertEqual(info['tool_id'], tool_id)
-            self.assertIn('binary_path', info)
-            self.assertIn('capabilities', info)
-            self.assertIn('actions', info)
+            self.assertEqual(info["tool_id"], tool_id)
+            self.assertIn("binary_path", info)
+            self.assertIn("capabilities", info)
+            self.assertIn("actions", info)
             print(f"Tool info for {tool_id}: {info}")
 
     def test_get_nonexistent_tool_info(self):
         """测试获取不存在的工具信息"""
-        info = self.dispatcher.get_tool_info('nonexistent-tool')
+        info = self.dispatcher.get_tool_info("nonexistent-tool")
         self.assertIsNone(info)
 
     def test_call_nonexistent_tool(self):
         """测试调用不存在的工具"""
-        result = self.dispatcher.call('nonexistent-tool', 'action')
-        self.assertEqual(result['status'], 'error')
-        self.assertIn('not registered', result['message'])
+        result = self.dispatcher.call("nonexistent-tool", "action")
+        self.assertEqual(result["status"], "error")
+        self.assertIn("not registered", result["message"])
 
     def test_call_nonexistent_action(self):
         """测试调用不存在的动作"""
         tools = self.dispatcher.list_tools()
         if tools:
             tool_id = tools[0]
-            result = self.dispatcher.call(tool_id, 'nonexistent-action')
-            self.assertEqual(result['status'], 'error')
-            self.assertIn('not defined', result['message'])
+            result = self.dispatcher.call(tool_id, "nonexistent-action")
+            self.assertEqual(result["status"], "error")
+            self.assertIn("not defined", result["message"])
 
     def test_validate_internal_state(self):
         """测试内部状态验证"""
         self.assertTrue(self.dispatcher.validate_internal_state())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

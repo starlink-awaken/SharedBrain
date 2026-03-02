@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -50,6 +49,7 @@ class ResourceTelemetry(BaseMembrane):
 
     def validate_internal_state(self) -> bool:
         return True
+
 
 if __name__ == "__main__":
     rt = ResourceTelemetry()

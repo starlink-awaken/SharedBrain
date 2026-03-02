@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_21_aos_role_matrix_spec.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 附录 A: 角色矩阵规范 (AOS Role Matrix Spec)
@@ -35,10 +39,10 @@ Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 
 ## 2. 封装与通信原则
 1. **职责黑盒**: 角色外部不可见内部实现（规则、工具），仅通过意图消息进行交互。
-2. **蜂巢事件总线 (Traceability)**: 
+2. **蜂巢事件总线 (Traceability)**:
    - 消息协议升级: `(TraceID, Sender, Receiver, Intent, Payload, ContextHash)`。
    - 所有跨界通信必须通过总线发布/订阅，实现“通信即审计”。
-3. **物理隔离**: 
+3. **物理隔离**:
    - **基类层 (L2)**: 存储受保护的 Prompt 与规则。
    - **实例层 (L3/L4)**: 子体运行在隔离沙箱，内存与上下文不向上污染基类。
 

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,7 +19,7 @@ def migrate(db_path):
     print(f"Migrating database at {db_path}...")
 
     # Read schema file
-    schema_path = os.path.join(os.path.dirname(__file__), '../data/schema/roles_schema.sql')
+    schema_path = os.path.join(os.path.dirname(__file__), "../data/schema/roles_schema.sql")
     with open(schema_path) as f:
         schema_sql = f.read()
 
@@ -37,6 +36,7 @@ def migrate(db_path):
         raise
     finally:
         conn.close()
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

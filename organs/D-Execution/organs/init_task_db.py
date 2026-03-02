@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -27,23 +26,27 @@ import sqlite3
 
 DB_PATH = "organs/D-Execution/data/tasks.db"
 
+
 def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
 
     # 1. 愿景表 (Visions)
-    cursor.execute('''
+    cursor.execute(
+        """
         CREATE TABLE IF NOT EXISTS visions (
             id TEXT PRIMARY KEY,
             content TEXT,
             status TEXT, -- PENDING, DECOMPOSED, COMPLETED
             created_at REAL
         )
-    ''')
+    """
+    )
 
     # 2. 任务表 (Tasks) - 支持多级父子关系
-    cursor.execute('''
+    cursor.execute(
+        """
         CREATE TABLE IF NOT EXISTS tasks (
             id TEXT PRIMARY KEY,
             parent_id TEXT, -- 指向 vision_id 或 parent_task_id
@@ -56,11 +59,13 @@ def init_db():
             created_at REAL,
             updated_at REAL
         )
-    ''')
+    """
+    )
 
     conn.commit()
     conn.close()
     print(f"✅ [Arterial] 任务状态机数据库已就绪: {DB_PATH}")
+
 
 if __name__ == "__main__":
     init_db()

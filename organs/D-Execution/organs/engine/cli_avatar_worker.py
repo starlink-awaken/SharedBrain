@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,9 +32,24 @@ import sys
 import threading
 import time
 
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-if project_root not in sys.path:
-    sys.path.insert(0, project_root)
+try:
+    project_root = os.environ.get("BOS_ROOT")
+    if not project_root:
+        # Fallback to finding the root based on known directory structures
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        while current_dir != "/":
+            if os.path.exists(os.path.join(current_dir, "nucleus")) and os.path.exists(
+                os.path.join(current_dir, "organs")
+            ):
+                project_root = current_dir
+                break
+            current_dir = os.path.dirname(current_dir)
+
+    if project_root and project_root not in sys.path:
+        sys.path.insert(0, project_root)
+except Exception:
+    pass
+
 
 # Standard imports
 from Z_Microkernel.organs.bos_agent_router_bridge import agent_ack, agent_receive, agent_send
@@ -53,9 +67,12 @@ class CliAvatarWorker:
     3. Spawns the CLI tool as a subprocess.
     4. Waits for the tool to finish and sends the result back to the sender.
     """
-    def __init__(self, worker_id: str, cli_command: list[str], persona: str, capabilities: list[str]):
+
+    def __init__(
+        self, worker_id: str, cli_command: list[str], persona: str, capabilities: list[str]
+    ):
         self.worker_id = worker_id
-        self.cli_command = cli_command # e.g., ["claude", "-p"]
+        self.cli_command = cli_command  # e.g., ["claude", "-p"]
         self.persona = persona
         self.capabilities = capabilities
         self.registry = CapabilityRegistry()
@@ -64,7 +81,9 @@ class CliAvatarWorker:
 
     def start(self):
         """Register the worker and start the polling loop in a background thread."""
-        logger.info(f"[{self.worker_id}] Starting CLI Avatar Worker for '{self.persona}' using cmd: {' '.join(self.cli_command)}")
+        logger.info(
+            f"[{self.worker_id}] Starting CLI Avatar Worker for '{self.persona}' using cmd: {' '.join(self.cli_command)}"
+        )
 
         # 1. Register with CapabilityRegistry
         card = AgentCard(
@@ -72,13 +91,15 @@ class CliAvatarWorker:
             agent_instance_id=self.worker_id,
             persona=self.persona,
             capabilities=self.capabilities,
-            max_concurrency=1, # CLI tools usually block
-            endpoint="cli_subprocess_wrapper"
+            max_concurrency=1,  # CLI tools usually block
+            endpoint="cli_subprocess_wrapper",
         )
         self.registry.register(card)
 
         self._running = True
-        self._thread = threading.Thread(target=self._polling_loop, daemon=True, name=f"CliAvatar-{self.worker_id}")
+        self._thread = threading.Thread(
+            target=self._polling_loop, daemon=True, name=f"CliAvatar-{self.worker_id}"
+        )
         self._thread.start()
 
     def stop(self):
@@ -95,10 +116,12 @@ class CliAvatarWorker:
                 # 3. Check Inbox for Symphony tasks
                 messages = agent_receive(target=self.worker_id)
                 for msg in messages:
-                    logger.info(f"[{self.worker_id}] Task received from {msg['source']}: {msg['summary']}")
+                    logger.info(
+                        f"[{self.worker_id}] Task received from {msg['source']}: {msg['summary']}"
+                    )
 
                     # Acknowledge receipt immediately so the sender knows it's being worked on
-                    agent_ack(msg['id'])
+                    agent_ack(msg["id"])
 
                     # 4. Execute the task by spawning the external CLI process
                     self._execute_cli_task(msg)
@@ -108,7 +131,6 @@ class CliAvatarWorker:
                 logger.error(f"[{self.worker_id}] Error in polling loop: {e}")
                 time.sleep(3)
 
-
     def _execute_cli_task(self, msg: dict):
         """Spawn the CLI tool and inject the Holo-Context."""
         logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg['phase']}...")
@@ -117,20 +139,23 @@ class CliAvatarWorker:
             import sys
 
             from engine.context_injector import ContextInjector
+
             sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
             from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError  # noqa: F401
             from workspace_manager import WorkspaceManager
         except ImportError:
             import sys
+
             sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
             from engine.context_injector import ContextInjector
+
             sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
             from workspace_manager import WorkspaceManager
 
         # 1. Allocate Physical Sandbox (Workdir)
         wm = WorkspaceManager()
         # For dynamic workers, we create a layer 1/2 sandbox based on task_id
-        task_id = msg['id']
+        task_id = msg["id"]
         sandbox_path = wm.allocate_agent_workspace(self.worker_id, task_id)
 
         # 2. Inject Holo-Context via ENV
@@ -149,10 +174,10 @@ class CliAvatarWorker:
             process = subprocess.Popen(
                 cmd,
                 env=env,
-                cwd=sandbox_path, # Physical enforcement of directory
+                cwd=sandbox_path,  # Physical enforcement of directory
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                text=True
+                text=True,
             )
 
             stdout, stderr = process.communicate()
@@ -169,15 +194,22 @@ class CliAvatarWorker:
 
             agent_send(
                 source=self.worker_id,
-                target=msg['source'],
-                phase=msg['phase'],
+                target=msg["source"],
+                phase=msg["phase"],
                 summary=f"Result: {msg['summary']}",
-                content=result_content
+                content=result_content,
             )
 
         except Exception as e:
             logger.error(f"[{self.worker_id}] Failed to spawn CLI: {e}")
-            agent_send(source=self.worker_id, target=msg['source'], phase=msg['phase'], summary="Error", content=str(e))
+            agent_send(
+                source=self.worker_id,
+                target=msg["source"],
+                phase=msg["phase"],
+                summary="Error",
+                content=str(e),
+            )
+
 
 if __name__ == "__main__":
     # A quick standalone test for the CLI Avatar Worker
@@ -192,7 +224,7 @@ if __name__ == "__main__":
         worker_id="test_cli_worker_01",
         cli_command=dummy_cli,
         persona="Dummy Shell Executor",
-        capabilities=["sys.shell", "test.dummy"]
+        capabilities=["sys.shell", "test.dummy"],
     )
 
     worker.start()

@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2
 Constraint: '[!]'
 Summary: 法律 文档：SYS CT01 law 40 ecu whitepaper v0
+Tags:
+- governance
+- law
+- rule
 ---
 
 > Meta-Mechanism Reference: 05-Memory/05-knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md

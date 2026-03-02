@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,8 +16,8 @@ import sys
 import unittest
 
 # 添加路径
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
-sys.path.insert(0, 'organs/D-Execution/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
+sys.path.insert(0, "organs/D-Execution/organs")
 
 from uri_router import URIRouter
 
@@ -39,33 +38,34 @@ class TestURIRouter(unittest.TestCase):
         """测试列出路由"""
         routes = self.router.list_routes()
         self.assertIsInstance(routes, dict)
-        self.assertIn('agent', routes)
-        self.assertIn('tool', routes)
-        self.assertIn('execution', routes)
-        self.assertIn('microkernel', routes)
+        self.assertIn("agent", routes)
+        self.assertIn("tool", routes)
+        self.assertIn("execution", routes)
+        self.assertIn("microkernel", routes)
         print(f"Available routes: {routes}")
 
     def test_register_and_unregister(self):
         """测试注册和注销路由"""
+
         # 注册一个测试处理器
         def test_handler(uri, params=None):
             return {"status": "success", "message": "test"}
 
-        self.router.register('test', 'resource', test_handler)
+        self.router.register("test", "resource", test_handler)
 
         # 验证注册成功
         routes = self.router.list_routes()
-        self.assertIn('test', routes)
-        self.assertIn('resource', routes['test'])
+        self.assertIn("test", routes)
+        self.assertIn("resource", routes["test"])
 
         # 注销
-        result = self.router.unregister('test', 'resource')
+        result = self.router.unregister("test", "resource")
         self.assertTrue(result)
 
         # 验证注销成功
         routes = self.router.list_routes()
-        if 'test' in routes:
-            self.assertNotIn('resource', routes['test'])
+        if "test" in routes:
+            self.assertNotIn("resource", routes["test"])
 
     def test_resolve_invalid_scheme(self):
         """测试解析无效的 URI scheme"""
@@ -87,8 +87,8 @@ class TestURIRouter(unittest.TestCase):
         result = self.router.call("bos://execution/status")
         self.assertIsInstance(result, dict)
         # 可能成功或失败，取决于 organs 是否正确加载
-        self.assertIn('status', result)
+        self.assertIn("status", result)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

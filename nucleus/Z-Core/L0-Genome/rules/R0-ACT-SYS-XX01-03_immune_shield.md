@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：XX01 03 immune shield
+Tags:
+- genome
+- ontology
 ---
 
 # 🛡️ 免疫屏蔽场 (Immune Shield)
@@ -13,14 +16,14 @@ Summary: 基因组 文档：XX01 03 immune shield
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Shield(Operation) : 
+Shield(Operation) :
     Define Zone ≝ Mutagenesis_Chamber
-    ∀ op ∈ Operation: 
+    ∀ op ∈ Operation:
         (Source(op) == Experimental) ⊢ ExecuteIn(Zone) ∧ BlockPhysical(op)
 □ (Security ↔ ¬(Experimental_Leaks_to_Production))
 Constraint: "[!!]" (Total_Isolation)

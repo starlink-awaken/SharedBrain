@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：XX01 02 operators
+Tags:
+- genome
+- ontology
 ---
 
 # 🛠️ 元生成算子 (Meta-Generation Operators)
@@ -13,12 +16,12 @@ Summary: 基因组 文档：XX01 02 operators
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Operator(System) : 
+Operator(System) :
     Define Set ≝ {EMERGE, CONSTRAIN, RELATE, VERIFY, EVOLVE, REFLECT, GROUND, COMPOSE}
     ∀ op ∈ Set: signature(op) ≝ Input → Output
     □ (Operator_Execution ⊢ State_Consistency)

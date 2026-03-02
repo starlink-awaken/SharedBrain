@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,13 +14,21 @@ import sys
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
     sys.path.append(os.path.join(root, "nucleus/Z-Microkernel/organs"))
+
+
 _auto_ignite()
 from agent_daemon_base import AgentDaemonBase
 
 
 class KiroCLI(AgentDaemonBase):
     def __init__(self, **kwargs):
-        super().__init__(agent_id="kiro-cli", persona="Theoretical Execution", capabilities=["theoretical.*"], **kwargs)
+        super().__init__(
+            agent_id="kiro-cli",
+            persona="Theoretical Execution",
+            capabilities=["theoretical.*"],
+            **kwargs,
+        )
+
     def process_task(self, payload):
         payload.get("content", "")
         summary = payload.get("summary", "Task")
@@ -30,6 +37,7 @@ class KiroCLI(AgentDaemonBase):
         with open("support/trash/proof/Kiro.txt", "w") as f:
             f.write(f"I am Kiro. PID: {os.getpid()}\nTask: {summary}")
         return {"status": "SUCCESS"}
+
 
 if __name__ == "__main__":
     KiroCLI().run()

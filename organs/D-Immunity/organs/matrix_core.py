@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -30,7 +29,9 @@ class MatrixCore:
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.nodes: dict[str, dict] = {}
         self.adjacency: dict[str, set[str]] = {}
-        self.hifi_path = self.root / os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
+        self.hifi_path = self.root / os.environ.get(
+            "BOS_HIFI_PATH", "support/docs/full_system.hifi.json"
+        )
 
     def load_reality(self):
         """从 hifi 图谱加载物理现实"""
@@ -52,14 +53,15 @@ class MatrixCore:
             u, v = edge["from"], edge["to"]
             if u in self.adjacency:
                 self.adjacency[u].add(v)
-            if v in self.adjacency: # 视为无向图进行相干性分析
+            if v in self.adjacency:  # 视为无向图进行相干性分析
                 self.adjacency[v].add(u)
 
         print(f"✅ [Matrix] 加载完成。当前物理节点: {len(self.nodes)}")
 
     def calculate_system_coherence(self) -> float:
         """计算全系统的逻辑相干性 (基于连通分量)"""
-        if not self.nodes: return 1.0
+        if not self.nodes:
+            return 1.0
 
         # 统计孤立节点 (度为 0 的节点)
         isolated_count = 0
@@ -71,7 +73,9 @@ class MatrixCore:
         print(f"📊 [Matrix] 系统相干度 (Coherence): {coherence:.4f}")
         return coherence
 
-    def validate_internal_state(self) -> bool: return True
+    def validate_internal_state(self) -> bool:
+        return True
+
 
 if __name__ == "__main__":
     # 事后反思：我是否遵守了零依赖准则？是的，移除了 networkx 依赖。

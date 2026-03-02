@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,6 +16,7 @@ from role_permissions import Effect, RolePolicy
 # Configure logging
 logger = logging.getLogger(__name__)
 
+
 class RolePermissionManager:
     """
     Manages loading and checking permissions for roles.
@@ -31,13 +31,15 @@ class RolePermissionManager:
         """Ensure permission tables exist"""
         conn = sqlite3.connect(self.db_path)
         try:
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS role_policies (
                     role_id TEXT PRIMARY KEY,
                     parent_role_id TEXT,
                     policy_json TEXT NOT NULL
                 )
-            """)
+            """
+            )
             conn.commit()
         except Exception as e:
             logger.error(f"Failed to init permissions db: {e}")
@@ -65,10 +67,13 @@ class RolePermissionManager:
     def save_policy(self, policy: RolePolicy):
         """Save policy for a role"""
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO role_policies (role_id, parent_role_id, policy_json)
                 VALUES (?, ?, ?)
-            """, (policy.role_id, policy.parent_role_id, json.dumps(policy.to_dict())))
+            """,
+                (policy.role_id, policy.parent_role_id, json.dumps(policy.to_dict())),
+            )
             conn.commit()
 
         self._cache[policy.role_id] = policy

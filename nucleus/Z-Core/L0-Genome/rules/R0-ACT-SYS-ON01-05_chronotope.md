@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L-2
 Constraint: '''[!!]'' MANDATORY'
 Summary: 系统 文档：ON01 05 chronotope
+Tags:
+- governance
+- law
+- rule
 ---
 
 # ⏳ 时空论 (Chronotope & Multiverse)
@@ -18,7 +22,7 @@ Summary: 系统 文档：ON01 05 chronotope
 ## 0. 形式化摘要 ≝
 
 ```logic
-Chronotope(System) : 
+Chronotope(System) :
     Let Timeline = {T0, T1, ... Tn}
     Let Worldline = {Alpha, Beta, Gamma}
     Fork(Worldline_A) ⊢ Create(Worldline_B, State(Tn))

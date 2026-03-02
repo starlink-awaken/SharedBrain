@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -67,15 +66,17 @@ class HoloMemory(BaseMembrane):
     """负责管理短时工作记忆 (WM) 与 长时固化记忆 (LTM) 的生命周期。"""
 
     MAX_WM_SIZE = 1000
-    THETA_CONSOLIDATE = 0.4   # WM→LTM 固化的最低权值
-    THETA_FORGET = 0.05       # LTM GC 遗忘阈值
-    LAMBDA = 0.0001           # Ebbinghaus 遗忘速率（~3h 衰减至 0.7）
+    THETA_CONSOLIDATE = 0.4  # WM→LTM 固化的最低权值
+    THETA_FORGET = 0.05  # LTM GC 遗忘阈值
+    LAMBDA = 0.0001  # Ebbinghaus 遗忘速率（~3h 衰减至 0.7）
     CONSOLIDATE_BATCH_RATIO = 0.5  # 批量固化时保留的比例上限
 
     def __init__(self, db_path: str = None):
         # BaseMembrane 继承
         super().__init__(metadata_path="D-Memory/organs/holo_memory.py")
-        self.db_path = db_path or os.environ.get("BOS_MEMORY_DB", "organs/D-Memory/data/ACT-memory.db")
+        self.db_path = db_path or os.environ.get(
+            "BOS_MEMORY_DB", "organs/D-Memory/data/ACT-memory.db"
+        )
         # Working Memory (WM) 存储字典
         self.wm_store: dict[str, MNode] = {}
         # 确保目录存在
@@ -91,7 +92,8 @@ class HoloMemory(BaseMembrane):
     def initialize(self) -> None:
         """初始化 LTM 数据库。"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS ltm_nodes (
                 key           TEXT    PRIMARY KEY,
                 value         TEXT    NOT NULL,
@@ -102,13 +104,16 @@ class HoloMemory(BaseMembrane):
                 access_count  INTEGER NOT NULL DEFAULT 0,
                 sacred        INTEGER NOT NULL DEFAULT 0,
                 tags          TEXT    NOT NULL DEFAULT '[]'
-            );""")
-            conn.execute("""
+            );"""
+            )
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS ltm_tombstones (
                 key        TEXT  NOT NULL,
                 deleted_at REAL  NOT NULL DEFAULT (unixepoch('now', 'subsec')),
                 reason     TEXT  NOT NULL
-            );""")
+            );"""
+            )
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_ltm_importance    ON ltm_nodes(importance);"
             )

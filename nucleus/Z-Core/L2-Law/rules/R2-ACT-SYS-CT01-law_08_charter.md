@@ -6,6 +6,10 @@ Owner: '@Worker-Sec'
 Layer: L2
 Constraint: STRICT
 Summary: 法律 文档：CT01 law 08 charter
+Tags:
+- governance
+- law
+- rule
 ---
 
 ## 0. 形式化摘要 ≝

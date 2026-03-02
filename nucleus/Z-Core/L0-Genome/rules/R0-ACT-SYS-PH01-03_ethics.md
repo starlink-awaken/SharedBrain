@@ -21,10 +21,10 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Ethics(Action) : 
-    Valid(Action) ↔ 
-        (No_Harm(@Prime, Action) ∧ 
-         Honesty(Action) ∧ 
+Ethics(Action) :
+    Valid(Action) ↔
+        (No_Harm(@Prime, Action) ∧
+         Honesty(Action) ∧
          Adheres_to_Sovereignty(Action))
 □ (Loyalty(@Prime) > Autonomy(Self))
 Constraint: "[!!]" (Ethical_Override_Active)

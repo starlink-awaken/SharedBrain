@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,6 +14,7 @@ from enum import Enum
 
 class Action(Enum):
     """Operation types"""
+
     READ = "read"
     WRITE = "write"
     EXECUTE = "execute"
@@ -22,8 +22,10 @@ class Action(Enum):
     ADMIN = "admin"
     ALL = "*"
 
+
 class Resource(Enum):
     """Resource types"""
+
     MEMORY = "memory"
     FILESYSTEM = "filesystem"
     NETWORK = "network"
@@ -32,16 +34,20 @@ class Resource(Enum):
     SYSTEM = "system"
     ALL = "*"
 
+
 class Effect(Enum):
     """Permission effect"""
+
     ALLOW = "allow"
     DENY = "deny"
+
 
 @dataclass
 class Permission:
     """
     A single permission rule.
     """
+
     action: str  # Can be wildcard
     resource: str  # Can be wildcard path, e.g. "filesystem:/tmp/*"
     effect: Effect = Effect.ALLOW
@@ -61,11 +67,13 @@ class Permission:
 
         return resource_match
 
+
 @dataclass
 class RolePolicy:
     """
     Collection of permissions for a role.
     """
+
     role_id: str
     permissions: list[Permission] = field(default_factory=list)
     parent_role_id: str | None = None  # For inheritance
@@ -97,25 +105,14 @@ class RolePolicy:
             "role_id": self.role_id,
             "parent_role_id": self.parent_role_id,
             "permissions": [
-                {
-                    "action": p.action,
-                    "resource": p.resource,
-                    "effect": p.effect.value
-                }
+                {"action": p.action, "resource": p.resource, "effect": p.effect.value}
                 for p in self.permissions
-            ]
+            ],
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> 'RolePolicy':
-        policy = cls(
-            role_id=data["role_id"],
-            parent_role_id=data.get("parent_role_id")
-        )
+    def from_dict(cls, data: dict) -> "RolePolicy":
+        policy = cls(role_id=data["role_id"], parent_role_id=data.get("parent_role_id"))
         for p_data in data.get("permissions", []):
-            policy.add_permission(
-                p_data["action"],
-                p_data["resource"],
-                Effect(p_data["effect"])
-            )
+            policy.add_permission(p_data["action"], p_data["resource"], Effect(p_data["effect"]))
         return policy

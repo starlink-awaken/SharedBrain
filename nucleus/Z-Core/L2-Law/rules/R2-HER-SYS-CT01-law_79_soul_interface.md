@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2
 Constraint: '[!]'
 Summary: 法律 文档：SYS CT01 law 79 soul interface
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🔌 Soul Interface — 角色接口标准
@@ -18,9 +22,9 @@ Summary: 法律 文档：SYS CT01 law 79 soul interface
 ## 0. 形式化摘要 ≝
 
 ```logic
-Interface(Agent) : 
+Interface(Agent) :
     Define Port ≝ {Input: Intent, Output: Artifacts, Feedback: Nectar}
-    ∀ a ∈ Agent: 
+    ∀ a ∈ Agent:
         Connect(a, System) ↔ Implements(a, Soul_Interface)
     □ (Interaction ⊢ Sovereignty_Encryption)
 Constraint: "[!]" (Protocol_Fidelity)

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -43,7 +42,8 @@ class AuditLedger(BaseMembrane):
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
-        cursor.execute("""
+        cursor.execute(
+            """
             CREATE TABLE IF NOT EXISTS audit_log (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 timestamp REAL NOT NULL,
@@ -55,7 +55,8 @@ class AuditLedger(BaseMembrane):
                 details TEXT,
                 prev_hash TEXT
             )
-        """)
+        """
+        )
         conn.commit()
         conn.close()
 
@@ -64,18 +65,37 @@ class AuditLedger(BaseMembrane):
         timestamp = time.time()
         prev_hash = self._get_last_hash()
 
-        entry_data = json.dumps({
-            "ts": timestamp, "actor": actor, "action": action,
-            "res": resource, "res_val": result, "det": details
-        }, sort_keys=True)
+        entry_data = json.dumps(
+            {
+                "ts": timestamp,
+                "actor": actor,
+                "action": action,
+                "res": resource,
+                "res_val": result,
+                "det": details,
+            },
+            sort_keys=True,
+        )
 
         chain_hash = hashlib.sha256(f"{entry_data}:{prev_hash}".encode()).hexdigest()
 
         conn = sqlite3.connect(self.db_path)
-        conn.execute("""
+        conn.execute(
+            """
             INSERT INTO audit_log (timestamp, chain_hash, actor, action, resource, result, details, prev_hash)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (timestamp, chain_hash, actor, action, resource, result, json.dumps(details), prev_hash))
+        """,
+            (
+                timestamp,
+                chain_hash,
+                actor,
+                action,
+                resource,
+                result,
+                json.dumps(details),
+                prev_hash,
+            ),
+        )
         conn.commit()
         conn.close()
         print(f"📜 [Audit] Action logged: {action} by {actor} (Chain Integrity: OK)")
@@ -91,7 +111,9 @@ class AuditLedger(BaseMembrane):
         # TODO: 实装全量哈希链校验逻辑
         return True, []
 
-    def validate_internal_state(self) -> bool: return True
+    def validate_internal_state(self) -> bool:
+        return True
+
 
 Ledger = AuditLedger()
 

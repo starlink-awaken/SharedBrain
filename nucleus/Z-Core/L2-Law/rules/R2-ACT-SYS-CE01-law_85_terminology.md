@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_85_terminology.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🔤 术语词汇表 (Terminology Standard)
@@ -49,7 +53,7 @@ Terminology : Standard
 
 #### Circle (信任圈)
 - **定义**: 信任层级，决定 Agent 的权限范围
-- **层级**: 
+- **层级**:
   - Circle 1: 核心开发者（完全信任）
   - Circle 2: 高级贡献者（高度信任）
   - Circle 3: 常规贡献者（标准信任）
@@ -205,7 +209,7 @@ Terminology : Standard
 
 #### ALIVE
 - **定义**: 系统运行中
-- **指标**: 
+- **指标**:
   - 心跳正常（Pulse 活跃）
   - 负载健康（< 90%）
   - 相干性完美（= 1.00）
@@ -429,7 +433,7 @@ Terminology : Standard
 
 #### 新增术语
 - **流程**: 提案 (RFC) → 审议 → 批准 → 添加至本文档
-- **要求**: 
+- **要求**:
   - 必须有明确定义
   - 必须有权威引用
   - 必须有使用场景
@@ -444,7 +448,7 @@ Terminology : Standard
 
 #### 术语重定义
 - **流程**: RFC 提案 → @Prime 批准 → 更新文档 → GCPP 传播
-- **约束**: 
+- **约束**:
   - 必须保持向后兼容
   - 必须更新所有引用
   - 必须记录变更历史
@@ -489,7 +493,7 @@ Terminology : Standard
 
 ### v1.0.0 (2026-02-28)
 - **类型**: 初始版本
-- **内容**: 
+- **内容**:
   - 定义核心概念（身份、经济、技术、治理、生命状态、层级）
   - 定义命令术语（状态、健康、治理、提案、知识、演化）
   - 建立进化约束和版本管理规则

@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_17_deep_digestion_standard.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🦠 多层次深层消化与代谢标准 (Multi-level Deep Digestion & Metabolism)
@@ -18,7 +22,7 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_17_deep_digestion_standar
 ## 0. 形式化摘要 ≝
 
 ```logic
-Digestion_Process(Legacy_File) : 
+Digestion_Process(Legacy_File) :
     Step 1: Ingestion ⊢ Read(Legacy_File) ∧ Extract_Semantic_Core
     Step 2: Breakdown ⊢ Categorize(Core, {Rule, Action, Trait, Garbage})
     Step 3: Absorption ⊢ Store(Core, Triad_Memory) ∧ Apoptosis(Legacy_File)

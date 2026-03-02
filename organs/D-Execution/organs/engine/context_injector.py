@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -42,8 +41,12 @@ class ContextInjector:
         # 3. Project Memory & Group History
         # We tell the CLI *where* to find context rather than dumping it all.
         prompt += "\n[PROJECT MEMORY & HISTORY]\n"
-        prompt += "- Read `.agent/project_consensus.md` for project-level architectural decisions.\n"
-        prompt += "- Use the `agent_receive` MCP tool if you need to read recent Swarm discussions.\n"
+        prompt += (
+            "- Read `.agent/project_consensus.md` for project-level architectural decisions.\n"
+        )
+        prompt += (
+            "- Use the `agent_receive` MCP tool if you need to read recent Swarm discussions.\n"
+        )
 
         # 4. Return Protocol
         prompt += "\n[EXIT PROTOCOL]\n"

@@ -6,6 +6,10 @@ Owner: '@Board'
 Layer: L1
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 意图 文档：RM01 int 11 phase1 acceptance metrics
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # Phase 1 Acceptance Metrics (v0.1)

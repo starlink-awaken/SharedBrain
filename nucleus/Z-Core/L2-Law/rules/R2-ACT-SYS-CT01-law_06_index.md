@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: '[!!] MANDATORY'
 Summary: 法律 文档：CT01 law 06 index
+Tags:
+- governance
+- law
+- rule
 ---
 
 # ⚖️ 02-Law (L2) — 治理与法则脉轮 (The Governance Chakra)

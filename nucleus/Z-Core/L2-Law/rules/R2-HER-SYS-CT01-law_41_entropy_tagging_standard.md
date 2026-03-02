@@ -6,6 +6,10 @@ Owner: '@Sage'
 Layer: L2
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 法律 文档：SYS CT01 law 41 entropy tagging standard
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🌀 SharedBrain 熵值触发标记标准 (Entropy-Triggered Tagging)

@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2
 Constraint: '[!]'
 Summary: 法律 文档：CT01 law 11 amendment 01 law commission
+Tags:
+- governance
+- law
+- rule
 ---
 
 ---

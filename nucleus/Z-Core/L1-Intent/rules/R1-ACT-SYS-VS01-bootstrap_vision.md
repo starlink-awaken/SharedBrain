@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L1-Intent
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 'Auto-distilled logic for R1-ACT-SYS-VS01-bootstrap_vision.md via Shadow Reasoning.'
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🌟 原初愿景

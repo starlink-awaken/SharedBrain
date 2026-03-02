@@ -6,6 +6,10 @@ Owner: '@Worker-Antigravity'
 Layer: L1
 Constraint: STRICT
 Summary: 意图 知识文档：VS01 int 01 vision statement
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 ## 0. 形式化摘要 ≝

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,10 +17,12 @@ from typing import Any
 # Configure logging
 logger = logging.getLogger(__name__)
 
+
 class AuditResult(Enum):
     SUCCESS = "success"
     FAILURE = "failure"
     DENIED = "denied"
+
 
 class RoleAuditLogger:
     """
@@ -36,7 +37,8 @@ class RoleAuditLogger:
         """Ensure audit table exists"""
         conn = sqlite3.connect(self.db_path)
         try:
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS role_audit_log (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     timestamp REAL NOT NULL,
@@ -47,7 +49,8 @@ class RoleAuditLogger:
                     context TEXT,
                     worker_id TEXT
                 )
-            """)
+            """
+            )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_role ON role_audit_log(role_id)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_time ON role_audit_log(timestamp)")
             conn.commit()
@@ -56,41 +59,45 @@ class RoleAuditLogger:
         finally:
             conn.close()
 
-    def log_event(self,
-                  role_id: str,
-                  action: str,
-                  resource: str,
-                  result: AuditResult,
-                  context: dict[str, Any] = None,
-                  worker_id: str = None):
+    def log_event(
+        self,
+        role_id: str,
+        action: str,
+        resource: str,
+        result: AuditResult,
+        context: dict[str, Any] = None,
+        worker_id: str = None,
+    ):
         """
         Log an event.
         """
         try:
             with sqlite3.connect(self.db_path) as conn:
-                conn.execute("""
+                conn.execute(
+                    """
                     INSERT INTO role_audit_log (
                         timestamp, role_id, action, resource, result, context, worker_id
                     ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    datetime.now().timestamp(),
-                    role_id,
-                    action,
-                    resource,
-                    result.value,
-                    json.dumps(context or {}),
-                    worker_id
-                ))
+                """,
+                    (
+                        datetime.now().timestamp(),
+                        role_id,
+                        action,
+                        resource,
+                        result.value,
+                        json.dumps(context or {}),
+                        worker_id,
+                    ),
+                )
                 conn.commit()
         except Exception as e:
             # Fallback to file log if DB fails
             logger.error(f"Failed to write audit log: {e}")
             logger.info(f"AUDIT FALLBACK: {role_id} {action} {resource} {result} {context}")
 
-    def query_logs(self,
-                   role_id: str | None = None,
-                   limit: int = 100,
-                   start_time: float = 0) -> list[dict]:
+    def query_logs(
+        self, role_id: str | None = None, limit: int = 100, start_time: float = 0
+    ) -> list[dict]:
         """
         Query audit logs.
         """
@@ -119,7 +126,7 @@ class RoleAuditLogger:
                     "resource": row["resource"],
                     "result": row["result"],
                     "context": json.loads(row["context"]) if row["context"] else {},
-                    "worker_id": row["worker_id"]
+                    "worker_id": row["worker_id"],
                 }
                 for row in rows
             ]

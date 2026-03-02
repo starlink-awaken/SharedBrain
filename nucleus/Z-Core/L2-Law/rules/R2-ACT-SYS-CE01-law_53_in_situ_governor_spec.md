@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_53_in_situ_governor_spec.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 ## 0. 形式化摘要 ≝
@@ -48,11 +52,11 @@ class InSituGovernor:
         # 1. Check Rule-I (High Priority Interrupts)
         if interrupt_manager.has_int0():
             return ActionStatus.PREEMPTED
-            
+
         # 2. Layer Compliance
         if not self.validate_layer(target_layer):
             raise GovernanceViolation("Cross-layer violation detected")
-            
+
         # 3. Resource Check
         if health_manager.current_load() > 0.95:
             return ActionStatus.DEGRADED

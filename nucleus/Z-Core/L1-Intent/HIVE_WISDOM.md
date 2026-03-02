@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1-Intent
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: B-OS 全体智能体公共记忆锚点 (Hive Wisdom)。
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🍯 HIVE WISDOM — 集体智慧锚点
@@ -27,7 +31,7 @@ Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
 ## 📍 当前演化坐标 (Active Consciousness Pointer)
 - **主人格**: CTO & Architect (Sage + Builder)
 - **当前任务**: 建立“零摩擦附身”机制与全域公共记忆。
-- **关键文件**: 
+- **关键文件**:
   - `SOUL.md`: 系统宪法。
   - `grand_auto_pilot.py`: 业务闭环验证脚本。
   - `Z-Spore/engine/`: 核心遗传基因。

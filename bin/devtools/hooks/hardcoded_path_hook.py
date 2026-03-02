@@ -4,11 +4,11 @@ Pre-commit hook for hardcoded path detection.
 Scans Python files for absolute paths.
 """
 
-import sys
-import re
 import ast
+import re
+import sys
 from pathlib import Path
-from typing import List, Tuple
+
 
 class HardcodedPathChecker(ast.NodeVisitor):
     """AST visitor to detect hardcoded paths."""
@@ -28,10 +28,19 @@ class HardcodedPathChecker(ast.NodeVisitor):
         for pattern in self.compiled_patterns:
             if pattern.match(s):
                 # Filter out false positives
-                if not any(excluded in s for excluded in [
-                    'file://', 'http://', 'https://', '__pycache__',
-                    '.venv', 'virtualenv', '.tox', '.mypy_cache'
-                ]):
+                if not any(
+                    excluded in s
+                    for excluded in [
+                        "file://",
+                        "http://",
+                        "https://",
+                        "__pycache__",
+                        ".venv",
+                        "virtualenv",
+                        ".tox",
+                        ".mypy_cache",
+                    ]
+                ):
                     self.issues.append((lineno, s))
 
     def visit_Str(self, node):
@@ -45,10 +54,11 @@ class HardcodedPathChecker(ast.NodeVisitor):
             self.check_string(node.value, node.lineno)
         self.generic_visit(node)
 
-def check_file(file_path: Path) -> List[Tuple[int, str]]:
+
+def check_file(file_path: Path) -> list[tuple[int, str]]:
     """Check a Python file for hardcoded paths."""
     try:
-        content = file_path.read_text(encoding='utf-8')
+        content = file_path.read_text(encoding="utf-8")
     except Exception:
         return []
 
@@ -61,21 +71,22 @@ def check_file(file_path: Path) -> List[Tuple[int, str]]:
     checker.visit(tree)
     return checker.issues
 
+
 def main():
     """Run pre-commit check."""
     print("🔍 Checking for hardcoded paths...")
 
     # Find all Python files
-    root = Path('.')
-    py_files = list(root.rglob('*.py'))
-    py_files = [f for f in py_files if not any(p.startswith('.') for p in f.parts)]
+    root = Path(".")
+    py_files = list(root.rglob("*.py"))
+    py_files = [f for f in py_files if not any(p.startswith(".") for p in f.parts)]
 
     all_issues = []
     for py_file in py_files:
         # Skip test files and hook files
-        if 'test' in py_file.name or py_file.parent.name == 'tests':
+        if "test" in py_file.name or py_file.parent.name == "tests":
             continue
-        if 'hooks' in str(py_file):
+        if "hooks" in str(py_file):
             continue
 
         issues = check_file(py_file)
@@ -96,5 +107,6 @@ def main():
         print(f"✅ No hardcoded paths found in {len(py_files)} Python files")
         sys.exit(0)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

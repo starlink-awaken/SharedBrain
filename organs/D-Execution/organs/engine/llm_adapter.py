@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -59,7 +58,11 @@ class StandardAdapter:
         return {
             "response": f"[MOCK] Echo: {prompt[:80]}",
             "model": self.model_name,
-            "usage": {"prompt_tokens": len(prompt.split()), "completion_tokens": 10, "total_tokens": 0},
+            "usage": {
+                "prompt_tokens": len(prompt.split()),
+                "completion_tokens": 10,
+                "total_tokens": 0,
+            },
         }
 
     def _live_call(self, prompt: str, context: list | None, schema: dict | None) -> dict:

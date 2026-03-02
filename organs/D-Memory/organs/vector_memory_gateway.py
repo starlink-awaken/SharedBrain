@@ -1,0 +1,154 @@
+"""
+D-Memory: Holographic Vector Memory Gateway
+Upgrades the cryptographic gateway to use LanceDB for semantic RAG retrieval,
+powered by a lightweight local sentence-transformer.
+"""
+import hashlib
+import hmac
+import logging
+import os
+import time
+import uuid
+
+try:
+    import lancedb
+    from sentence_transformers import SentenceTransformer
+except ImportError:
+    lancedb = None
+    SentenceTransformer = None
+
+logger = logging.getLogger("bos.memory.vector_gateway")
+
+class VectorMemoryGateway:
+    def __init__(self):
+        self.secret_key = os.environ.get("BOS_MEMORY_SECRET", "dev_secret_key_123").encode()
+        self.base_dir = os.path.expanduser("~/.bos-mcp/vector_memories")
+        os.makedirs(self.base_dir, exist_ok=True)
+
+        self.active_tokens = {}
+
+        # Lazy load the embedding model to save memory until actually needed
+        self._model = None
+        self._db_cache = {}
+
+    def _get_model(self):
+        if self._model is None:
+            if SentenceTransformer is None:
+                raise RuntimeError("sentence-transformers not installed.")
+            logger.info("🧠 Loading lightweight local embedding model (all-MiniLM-L6-v2)...")
+            self._model = SentenceTransformer('all-MiniLM-L6-v2')
+        return self._model
+
+    def _get_table(self, role: str):
+        if lancedb is None:
+            raise RuntimeError("lancedb not installed.")
+
+        safe_role = role.lower().replace(' ', '_').replace('-', '_')
+
+        if safe_role not in self._db_cache:
+            db_path = os.path.join(self.base_dir, safe_role)
+            db = lancedb.connect(db_path)
+
+            # Define schema if table doesn't exist
+            if "memories" not in db.table_names():
+                import pyarrow as pa
+                # The model all-MiniLM-L6-v2 produces 384-dimensional vectors
+                schema = pa.schema([
+                    pa.field("id", pa.string()),
+                    pa.field("vector", pa.list_(pa.float32(), 384)),
+                    pa.field("content", pa.string()),
+                    pa.field("timestamp", pa.float64())
+                ])
+                table = db.create_table("memories", schema=schema)
+            else:
+                table = db.open_table("memories")
+
+            self._db_cache[safe_role] = table
+
+        return self._db_cache[safe_role]
+
+    def _generate_token(self, worker_id: str, role: str) -> str:
+        payload = f"{worker_id}:{role}:{time.time()}"
+        signature = hmac.new(self.secret_key, payload.encode(), hashlib.sha256).hexdigest()
+        token = f"{payload}:{signature}"
+
+        self.active_tokens[token] = {
+            "worker_id": worker_id,
+            "role": role,
+            "expiry": time.time() + 3600
+        }
+        return token
+
+    def issue_access_pass(self, worker_id: str, role: str) -> tuple[str, str]:
+        token = self._generate_token(worker_id, role)
+        uri = f"bos://memory/vss/{role.lower().replace(' ', '_').replace('-', '_')}"
+
+        # Ensure table exists
+        self._get_table(role)
+
+        logger.info(f"🔑 [D-Memory-VSS] Issued vector cryptographic pass for {worker_id} (Role: {role})")
+        return uri, token
+
+    def _verify_token(self, token: str, uri: str) -> dict:
+        if token not in self.active_tokens:
+            raise PermissionError("Invalid or forged memory token.")
+
+        session = self.active_tokens[token]
+        if time.time() > session["expiry"]:
+            del self.active_tokens[token]
+            raise PermissionError("Memory token expired.")
+
+        expected_uri = f"bos://memory/vss/{session['role'].lower().replace(' ', '_').replace('-', '_')}"
+        if not uri.startswith(expected_uri):
+            raise PermissionError("Token does not grant access to this memory URI.")
+
+        return session
+
+    def write_memory(self, uri: str, token: str, content: str) -> str:
+        session = self._verify_token(token, uri)
+
+        # Generate embedding vector
+        model = self._get_model()
+        vector = model.encode(content).tolist()
+
+        mem_id = uuid.uuid4().hex[:8]
+        table = self._get_table(session["role"])
+
+        table.add([{
+            "id": mem_id,
+            "vector": vector,
+            "content": content,
+            "timestamp": time.time()
+        }])
+
+        return mem_id
+
+    def search_memory(self, uri: str, token: str, query: str, limit: int = 3) -> list[dict]:
+        """Performs a semantic vector search against past memories."""
+        session = self._verify_token(token, uri)
+
+        model = self._get_model()
+        query_vector = model.encode(query).tolist()
+
+        table = self._get_table(session["role"])
+
+        try:
+            # Execute vector search
+            results = table.search(query_vector).limit(limit).to_list()
+
+            # Format results
+            formatted = []
+            for r in results:
+                formatted.append({
+                    "id": r["id"],
+                    "content": r["content"],
+                    "timestamp": r["timestamp"],
+                    "distance": r.get("_distance", 0.0)
+                })
+            return formatted
+        except Exception as e:
+            logger.error(f"Search failed: {e}")
+            return []
+
+# Global singleton
+global_vector_gateway = VectorMemoryGateway()

@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：PH01 04 being
+Tags:
+- genome
+- ontology
 ---
 
 # 🧬 存在论 (Being & Ontology)

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -34,18 +33,30 @@ from base_membrane import BaseMembrane
 try:
     from energy_ledger import EnergyLedger, InsufficientEnergyError
 except ImportError:
-    _sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "organs", "D-Economy", "organs"))
+    _sys.path.append(
+        os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "..",
+            "..",
+            "..",
+            "organs",
+            "D-Economy",
+            "organs",
+        )
+    )
     from energy_ledger import EnergyLedger, InsufficientEnergyError
+
 
 @dataclass
 class SynapseResult:
-    success:      bool
-    stdout:       str
-    stderr:       str
-    exit_code:    int
-    eu_consumed:  float
-    duration_ms:  float
-    audit_id:     str = ""
+    success: bool
+    stdout: str
+    stderr: str
+    exit_code: int
+    eu_consumed: float
+    duration_ms: float
+    audit_id: str = ""
+
 
 class SynapseDriver(BaseMembrane, ABC):
     """B-OS 物理资产的统一驱动层"""
@@ -55,7 +66,9 @@ class SynapseDriver(BaseMembrane, ABC):
         self.tool_id = tool_id
         self.eu_per_call = eu_per_call
 
-    def execute(self, command: list[str], stdin_data: str = None, timeout: int = 300) -> SynapseResult:
+    def execute(
+        self, command: list[str], stdin_data: str = None, timeout: int = 300
+    ) -> SynapseResult:
         """[核心] 统一执行入口，包含计费与审计拦截"""
         # 1. 物理拦截与审计
         self._constraint_check(f"execute_tool: {self.tool_id}")
@@ -79,7 +92,7 @@ class SynapseDriver(BaseMembrane, ABC):
                 capture_output=True,
                 text=True,
                 timeout=timeout,
-                env=self._build_env()
+                env=self._build_env(),
             )
 
             duration = (time.time() - start_time) * 1000
@@ -90,7 +103,7 @@ class SynapseDriver(BaseMembrane, ABC):
                 stderr=result.stderr,
                 exit_code=result.returncode,
                 eu_consumed=self.eu_per_call,
-                duration_ms=duration
+                duration_ms=duration,
             )
 
         except Exception as e:
@@ -103,4 +116,5 @@ class SynapseDriver(BaseMembrane, ABC):
         return env
 
     @abstractmethod
-    def validate_internal_state(self) -> bool: pass
+    def validate_internal_state(self) -> bool:
+        pass

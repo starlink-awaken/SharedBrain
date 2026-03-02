@@ -21,7 +21,7 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Incubator(Need) : 
+Incubator(Need) :
     Select(Gene) → Instantiate(Profile) → Inject(Entropy) → Probation(Monitoring)
 ∀ newborn ∈ Role: createdBy(newborn, Incubator)
 □ (Active(Role) ↔ (Probation_Success == True))

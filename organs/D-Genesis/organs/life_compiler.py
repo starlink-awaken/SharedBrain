@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -69,7 +68,7 @@ Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
 核心使命：减小 @Prime 的熵，实现 100% 闭环自治。
 驱动公理：R0-ACT-SYS-AX01-01_prime_axiom
 """
-            target.write_text(content, encoding='utf-8')
+            target.write_text(content, encoding="utf-8")
             print(f"  └─ 已分化愿景: {target.name}")
 
     def legislate_laws(self):
@@ -89,7 +88,7 @@ Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
         for law in laws:
             target = self.l2_rules / f"R2-ACT-SYS-PT01-{law}_protocol.md"
             if not target.exists():
-                target.write_text(f"# Protocol: {law}", encoding='utf-8')
+                target.write_text(f"# Protocol: {law}", encoding="utf-8")
 
     def differentiate_domain(self, domain_name):
         """[Phase 4] 领域分化"""
@@ -102,7 +101,8 @@ Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
     def incubate_organ(self, domain, organ_name, purpose):
         path = self.workspace / f"D-{domain}/organs/{organ_name}.py"
         code = f"""# Differentiated by LifeCompiler\nclass {organ_name.capitalize()}: pass"""
-        path.write_text(code, encoding='utf-8')
+        path.write_text(code, encoding="utf-8")
+
 
 def get_compiler(root):
     return LifeCompiler(root)

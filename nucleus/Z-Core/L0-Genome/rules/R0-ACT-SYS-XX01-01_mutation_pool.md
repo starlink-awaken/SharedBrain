@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：XX01 01 mutation pool
+Tags:
+- genome
+- ontology
 ---
 
 # 🧬 变异池与遗传算法 (Mutation Pool)
@@ -13,7 +16,7 @@ Summary: 基因组 文档：XX01 01 mutation pool
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 

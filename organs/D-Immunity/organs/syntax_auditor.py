@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -71,6 +70,7 @@ class SyntaxAuditor(BaseMembrane):
         # 项目根目录：SharedBrain 目录
         import os
         from pathlib import Path
+
         current_dir = os.path.dirname(os.path.abspath(__file__))
         self.project_root = Path(current_dir).parent.parent.parent
 

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -39,7 +38,7 @@ from typing import Any
 
 import yaml
 
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 
@@ -54,10 +53,10 @@ class ToolDispatcher(BaseMembrane):
             archetype_dir: Synapse 原型库目录路径 (默认: nucleus/Z-Spore/archetypes/synapses/)
         """
         super().__init__(metadata_path="D-Execution/organs/tool_dispatcher.py")
-        self.archetype_dir = Path(archetype_dir or os.environ.get(
-            "BOS_ARCHETYPE_DIR",
-            "nucleus/Z-Spore/archetypes/synapses/"
-        ))
+        self.archetype_dir = Path(
+            archetype_dir
+            or os.environ.get("BOS_ARCHETYPE_DIR", "nucleus/Z-Spore/archetypes/synapses/")
+        )
         self.tools: dict[str, dict] = {}
         self.load_archetypes()
 
@@ -75,14 +74,14 @@ class ToolDispatcher(BaseMembrane):
         loaded_count = 0
         for yaml_file in self.archetype_dir.glob("*.yaml"):
             try:
-                with open(yaml_file, encoding='utf-8') as stream:
+                with open(yaml_file, encoding="utf-8") as stream:
                     # 支持多文档 YAML
                     docs = yaml.safe_load_all(stream)
                     for spec in docs:
                         if not spec:
                             continue
 
-                        tool_id = spec.get('tool_id')
+                        tool_id = spec.get("tool_id")
                         if tool_id:
                             self.tools[tool_id] = spec
                             loaded_count += 1
@@ -114,30 +113,30 @@ class ToolDispatcher(BaseMembrane):
             return {
                 "status": "error",
                 "message": f"Tool '{tool_id}' not registered",
-                "exit_code": 1
+                "exit_code": 1,
             }
 
         spec = self.tools[tool_id]
-        actions = spec.get('actions', {})
+        actions = spec.get("actions", {})
 
         # 验证动作存在
         if action not in actions:
             return {
                 "status": "error",
                 "message": f"Action '{action}' not defined for tool '{tool_id}'",
-                "exit_code": 1
+                "exit_code": 1,
             }
 
         # 执行代谢检查 (跨膜税)
         self._constraint_check(f"tool_call: {tool_id}::{action}")
 
         # 获取命令模板
-        cmd_template = actions[action].get('command')
+        cmd_template = actions[action].get("command")
         if not cmd_template:
             return {
                 "status": "error",
                 "message": f"No command template for {tool_id}::{action}",
-                "exit_code": 1
+                "exit_code": 1,
             }
 
         # 参数替换
@@ -154,27 +153,23 @@ class ToolDispatcher(BaseMembrane):
                 shell=True,
                 capture_output=True,
                 text=True,
-                timeout=spec.get('timeout', 300)
+                timeout=spec.get("timeout", 300),
             )
 
             return {
                 "status": "success" if result.returncode == 0 else "error",
                 "data": self._parse_output(result.stdout),
                 "stderr": result.stderr,
-                "exit_code": result.returncode
+                "exit_code": result.returncode,
             }
         except subprocess.TimeoutExpired:
             return {
                 "status": "error",
                 "message": f"Command timeout after {spec.get('timeout', 300)}s",
-                "exit_code": 124
+                "exit_code": 124,
             }
         except Exception as e:
-            return {
-                "status": "error",
-                "message": str(e),
-                "exit_code": 1
-            }
+            return {"status": "error", "message": str(e), "exit_code": 1}
 
     def _parse_output(self, stdout: str) -> Any:
         """尝试解析 JSON 输出，否则返回原始文本"""
@@ -213,11 +208,11 @@ class ToolDispatcher(BaseMembrane):
 
         spec = self.tools[tool_id]
         return {
-            'tool_id': spec.get('tool_id'),
-            'binary_path': spec.get('binary_path'),
-            'capabilities': spec.get('capabilities', []),
-            'actions': spec.get('actions', {}),
-            'description': spec.get('description', '')
+            "tool_id": spec.get("tool_id"),
+            "binary_path": spec.get("binary_path"),
+            "capabilities": spec.get("capabilities", []),
+            "actions": spec.get("actions", {}),
+            "description": spec.get("description", ""),
         }
 
     def validate_internal_state(self) -> bool:

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,7 +23,7 @@ class MessageBroker:
 
     def __init__(self):
         self._queues: dict[str, queue.PriorityQueue] = {}  # role_id -> priority_queue
-        self._subscribers: dict[str, list[str]] = defaultdict(list) # topic -> [role_ids]
+        self._subscribers: dict[str, list[str]] = defaultdict(list)  # topic -> [role_ids]
         self._lock = threading.RLock()
         self._global_listeners: list[Callable[[RoleMessage], None]] = []
 

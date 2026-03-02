@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,21 +21,29 @@ from worker_registry import WorkerRegistry
 # Configure logging
 logger = logging.getLogger(__name__)
 
+
 class MappingError(Exception):
     """Base mapping error"""
+
     pass
+
 
 class NoAvailableWorkerError(MappingError):
     """No available worker found"""
+
     pass
+
 
 class RoleNotFoundError(MappingError):
     """Role not found"""
+
     pass
+
 
 @dataclass
 class RoleWorkerSession:
     """角色-Worker 会话"""
+
     session_id: str
     role_id: str
     worker_id: str
@@ -45,14 +52,17 @@ class RoleWorkerSession:
     state_snapshot: dict | None = None
     memory_context_loaded: bool = False
 
+
 class RoleWorkerMapper:
     """角色-Worker 映射器"""
 
-    def __init__(self,
-                 role_manager: RoleManager,
-                 worker_registry: WorkerRegistry,
-                 strategy: BindingStrategy,
-                 memory_manager: RoleMemoryManager | None = None):
+    def __init__(
+        self,
+        role_manager: RoleManager,
+        worker_registry: WorkerRegistry,
+        strategy: BindingStrategy,
+        memory_manager: RoleMemoryManager | None = None,
+    ):
         self.role_manager = role_manager
         self.worker_registry = worker_registry
         self.strategy = strategy
@@ -101,7 +111,7 @@ class RoleWorkerMapper:
                 worker_id=worker.worker_id,
                 started_at=datetime.now(),
                 last_active=datetime.now(),
-                memory_context_loaded=memory_loaded
+                memory_context_loaded=memory_loaded,
             )
             self._sessions[session_id] = session
 
@@ -112,19 +122,24 @@ class RoleWorkerMapper:
 
             # 7. Update role state
             try:
-                self.role_manager.update_role(role_id, {
-                    'state': {
-                        'current_task': context.get('task_id') if context else None,
-                        'active_worker': worker.worker_id,
-                        'status': 'active',
-                        'last_active': datetime.now().isoformat(),
-                        'session_count': role_profile.state.session_count + 1
-                    }
-                })
+                self.role_manager.update_role(
+                    role_id,
+                    {
+                        "state": {
+                            "current_task": context.get("task_id") if context else None,
+                            "active_worker": worker.worker_id,
+                            "status": "active",
+                            "last_active": datetime.now().isoformat(),
+                            "session_count": role_profile.state.session_count + 1,
+                        }
+                    },
+                )
             except Exception as e:
                 logger.error(f"Failed to update role state: {e}")
 
-            logger.info(f"Role {role_id} assumed by worker {worker.worker_id} (Session: {session_id})")
+            logger.info(
+                f"Role {role_id} assumed by worker {worker.worker_id} (Session: {session_id})"
+            )
             return session_id
 
     def release_role(self, session_id: str) -> bool:
@@ -158,15 +173,18 @@ class RoleWorkerMapper:
             try:
                 role_profile = self.role_manager.get_role(session.role_id)
                 if role_profile:
-                    self.role_manager.update_role(session.role_id, {
-                        'state': {
-                            'current_task': None,
-                            'active_worker': None,
-                            'status': 'idle',
-                            'last_active': datetime.now().isoformat(),
-                            'session_count': role_profile.state.session_count
-                        }
-                    })
+                    self.role_manager.update_role(
+                        session.role_id,
+                        {
+                            "state": {
+                                "current_task": None,
+                                "active_worker": None,
+                                "status": "idle",
+                                "last_active": datetime.now().isoformat(),
+                                "session_count": role_profile.state.session_count,
+                            }
+                        },
+                    )
             except Exception as e:
                 logger.error(f"Failed to update role state on release: {e}")
 
@@ -179,5 +197,6 @@ class RoleWorkerMapper:
         """Generate session ID"""
         import hashlib
         import time
+
         data = f"{role_id}-{worker_id}-{time.time()}"
         return hashlib.sha256(data.encode()).hexdigest()[:16]

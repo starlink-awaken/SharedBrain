@@ -1,29 +1,15 @@
 ---
 Type: Standard
 Status: ACTIVE
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L2
 Constraint: '[!]'
-Membrane:
-  Protocol: Constitutional_Contract_v1
-  Interfaces:
-  - name: query_rights
-    desc: 查询 Agent 在此法框架下的权限边界。
-  Constraints:
-  - trigger: SENSITIVE_OP
-    action: InquisitionEngine.check_authority
-    desc: 敏感操作必须匹配宪法授权。
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Summary: 关于 R2-ACT-SYS-CT01-law_07_b_os_core_organ_functional_mapping.md 的定义，主要涵盖
-  ---。
 Tags:
-- cell
-- system-core
+- governance
+- law
+- rule
 ---
 
 # 🧬 B-OS 核心器官功能映射标准

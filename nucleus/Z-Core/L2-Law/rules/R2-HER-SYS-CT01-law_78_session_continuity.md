@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2
 Constraint: '[!]'
 Summary: 法律 文档：SYS CT01 law 78 session continuity
+Tags:
+- governance
+- law
+- rule
 ---
 
 ---

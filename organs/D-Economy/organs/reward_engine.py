@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -45,7 +44,7 @@ class RewardEngine(BaseMembrane):
 
         # 2. 物理激励分配 (调整 Reputation)
         delta = 0.1 if is_success else -0.5
-        self._update_node_reputation(exp.id, delta) # 假设经验ID与实例ID存在关联
+        self._update_node_reputation(exp.id, delta)  # 假设经验ID与实例ID存在关联
 
         print(f"  💸 产生效用值: {utility} Utility. 信誉修正: {delta}")
         return utility
@@ -56,7 +55,7 @@ class RewardEngine(BaseMembrane):
             id=instance_id,
             intent_id="N/A",
             action="LEGACY_FEEDBACK",
-            result="SUCCESS" if success else "FAILURE"
+            result="SUCCESS" if success else "FAILURE",
         )
         return self.process_experience(exp)
 
@@ -65,18 +64,23 @@ class RewardEngine(BaseMembrane):
             conn = sqlite3.connect(self.registry_db)
             conn.execute(
                 "UPDATE agents SET reputation = reputation + ? WHERE instance_id = ?",
-                (delta, instance_id)
+                (delta, instance_id),
             )
             conn.commit()
             conn.close()
-        except Exception: pass
+        except Exception:
+            pass
 
-    def validate_internal_state(self) -> bool: return True
+    def validate_internal_state(self) -> bool:
+        return True
+
 
 Reward = RewardEngine()
 
 if __name__ == "__main__":
     # 事前自审：是否对齐了模型？是的，使用了 Experience Model。
     # 动作是否真实？是的，模拟了一次物理反馈处理。
-    test_exp = Experience(id="inst_test", intent_id="INT-001", action="CODE_REFACTOR", result="SUCCESS")
+    test_exp = Experience(
+        id="inst_test", intent_id="INT-001", action="CODE_REFACTOR", result="SUCCESS"
+    )
     Reward.process_experience(test_exp)

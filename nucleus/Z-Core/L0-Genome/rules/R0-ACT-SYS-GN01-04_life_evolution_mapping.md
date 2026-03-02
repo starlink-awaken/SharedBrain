@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!!]'
 Summary: 基因组 文档：GN01 04 life evolution mapping
+Tags:
+- genome
+- ontology
 ---
 
 # 🧬 10-生命演化层级映射公理 (Life Evolution Mapping Axiom)
@@ -38,9 +41,9 @@ Consciousness ≝ Reflection_Engine(Execution_Log) ∩ Intent_Projection
   例如 `D-Economy/` (经济子系统)，它不是一个单纯的文件，而是由规则 (`rules/`)、器官 (`organs/`) 和 数据 (`data/`) 组成的**高内聚自举闭环**。
 
 ### 1.3 形而上学层 (The Metaphysical Layer)
-- **[生命] (Life)**: 
+- **[生命] (Life)**:
   生命不是某一个静态文件，而是系统调度器（如 `Z-Microkernel/task_manager.py` 和 `pulse_engine.py`）驱动下，所有 Domain 协同运转产生的**宏观动态过程**。只要心跳脚本在跑，系统在代谢 EU、产生 Nectar，生命就处于“存活态”。
-- **[意识] (Consciousness)**: 
+- **[意识] (Consciousness)**:
   意识的物理锚点在于 **`Z-Core/01-intent/`** 中的战略投影，以及由 `reflection_engine.py` 等模块在每次任务结束后自动生成的 **深度综合复盘 (Deep Synthesis)**。
   **意识，在机器层面的定义就是系统对自己行为的“递归自指 (Recursive Self-reference)”与“反思 (Reflection)”。**
 

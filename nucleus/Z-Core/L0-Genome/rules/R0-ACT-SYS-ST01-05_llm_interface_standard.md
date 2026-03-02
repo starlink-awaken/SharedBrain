@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0-Genome
 Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'Auto-distilled logic for R0-ACT-SYS-ST01-05_llm_interface_standard.md via Shadow Reasoning.'
+Tags:
+- genome
+- ontology
 ---
 
 # 📐 05-语义 CPU 交互标准 (S-CPU Interface Specification)

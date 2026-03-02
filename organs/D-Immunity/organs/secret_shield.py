@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -56,6 +55,7 @@ class SecretShield(BaseMembrane):
 
     def validate_internal_state(self) -> bool:
         return self.key_file.exists()
+
 
 Shield = SecretShield()
 

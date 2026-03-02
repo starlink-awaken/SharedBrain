@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,9 +19,12 @@ import psutil
 
 logger = logging.getLogger("bos.economy.metabolism")
 
+
 class StarvationError(Exception):
     """Raised when a Worker runs out of its Energy Budget."""
+
     pass
+
 
 class MetabolicMonitor:
     def __init__(self, pid: int, worker_id: str, budget_eu: float, check_interval: float = 1.0):
@@ -52,7 +54,9 @@ class MetabolicMonitor:
         self._running = True
         self._thread = threading.Thread(target=self._monitor_loop, daemon=True)
         self._thread.start()
-        logger.info(f"[{self.worker_id}] Metabolic monitor attached to PID {self.pid}. Budget: {self.budget_eu} EU")
+        logger.info(
+            f"[{self.worker_id}] Metabolic monitor attached to PID {self.pid}. Budget: {self.budget_eu} EU"
+        )
 
     def stop(self) -> float:
         self._running = False
@@ -82,7 +86,9 @@ class MetabolicMonitor:
 
     def _enforce_starvation(self):
         """Physical termination of the starved process."""
-        logger.critical(f"💀 [STARVATION] Worker {self.worker_id} (PID {self.pid}) depleted budget! Initiating SIGKILL.")
+        logger.critical(
+            f"💀 [STARVATION] Worker {self.worker_id} (PID {self.pid}) depleted budget! Initiating SIGKILL."
+        )
         try:
             # Kill all children first (e.g. if the CLI spawned sub-shells)
             children = self.process.children(recursive=True)

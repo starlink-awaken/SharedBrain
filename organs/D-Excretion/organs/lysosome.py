@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -37,7 +36,7 @@ class Lysosome:
 
     def _init_state(self):
         if not self.state_file.exists():
-            with open(self.state_file, 'w', encoding='utf-8') as f:
+            with open(self.state_file, "w", encoding="utf-8") as f:
                 json.dump({"digested": [], "syntheses": []}, f, indent=4)
 
     def scan_target(self, directory):
@@ -49,10 +48,11 @@ class Lysosome:
         legacy_files = []
         # 这里我们避免扫描已经被明确为 V5+ 标准的文件，寻找旧文件
         for file_path in target_path.rglob("*.md"):
-            if "06-Excrete" in str(file_path): continue
+            if "06-Excrete" in str(file_path):
+                continue
 
             try:
-                with open(file_path, encoding='utf-8') as f:
+                with open(file_path, encoding="utf-8") as f:
                     content = f.read(500)
                     if "Version: 5." not in content and "Version: 6." not in content:
                         legacy_files.append(str(file_path.relative_to(self.root)))
@@ -74,28 +74,33 @@ class Lysosome:
         shutil.move(str(source), str(target))
 
         # 记录状态
-        with open(self.state_file, encoding='utf-8') as f:
+        with open(self.state_file, encoding="utf-8") as f:
             state = json.load(f)
-        state["digested"].append({
-            "original_path": file_path,
-            "synthesis_tag": synthesis_tag,
-            "apoptosis_path": str(target.relative_to(self.root))
-        })
-        with open(self.state_file, 'w', encoding='utf-8') as f:
+        state["digested"].append(
+            {
+                "original_path": file_path,
+                "synthesis_tag": synthesis_tag,
+                "apoptosis_path": str(target.relative_to(self.root)),
+            }
+        )
+        with open(self.state_file, "w", encoding="utf-8") as f:
             json.dump(state, f, indent=4)
 
         print(f"🦠 [Lysosome] 物理凋亡完成: {file_path} -> 精神已升华为 [{synthesis_tag}]")
         return True, str(target)
+
 
 # 实例化全局溶酶体
 Lyso = Lysosome()
 
 if __name__ == "__main__":
     import sys
+
     if len(sys.argv) > 1:
         cmd = sys.argv[1]
         if cmd == "scan" and len(sys.argv) > 2:
             files = Lyso.scan_target(sys.argv[2])
-            for f in files: print(f)
+            for f in files:
+                print(f)
         elif cmd == "apoptosis" and len(sys.argv) > 3:
             Lyso.apoptosis(sys.argv[2], sys.argv[3])

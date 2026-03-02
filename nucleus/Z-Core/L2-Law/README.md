@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'L2-Law 入口 - 系统治理法律、行为标准与 RFC 提案'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # L2-Law Portal

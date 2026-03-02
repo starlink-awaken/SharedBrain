@@ -6,6 +6,10 @@ Owner: '@Worker-Antigravity'
 Layer: L1
 Constraint: STRICT
 Summary: 意图 知识文档：XX01 int 03 strategic direction
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🧭 方向 (DIRECTION)

@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CO01-law_01_personality_coherence_law.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # ⚖️ 人格相干性基本法 (Personality Coherence Law)
@@ -16,9 +20,9 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-CO01-law_01_personality_coherence_
 ## 0. 形式化摘要 ≝
 
 ```logic
-Identity_Stability(System) : 
+Identity_Stability(System) :
     Let Ego_Base = Read(Z-Core/L1-Intent/rules/vision-seed.md)
-    ∀ change ∈ System_Evolution: 
+    ∀ change ∈ System_Evolution:
         Correlation(change, Ego_Base) ≥ 0.95
     □ (Self_Evolution ⊢ ¬Personality_Drift)
 Constraint: "[!!]" (Axiomatic_Identity_Anchor)

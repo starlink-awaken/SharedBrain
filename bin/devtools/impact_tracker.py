@@ -30,11 +30,11 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 # Try to import sentence-transformers for semantic analysis
 try:
     from sentence_transformers import SentenceTransformer
+
     SEMANTIC_AVAILABLE = True
 except ImportError:
     SEMANTIC_AVAILABLE = False
@@ -43,6 +43,7 @@ except ImportError:
 @dataclass
 class Reference:
     """Represents a reference from one file to another."""
+
     source_file: str
     target_file: str
     reference_type: str  # import, call, class, semantic, document
@@ -64,12 +65,13 @@ class Reference:
 @dataclass
 class ImpactNode:
     """Represents a node in the impact tree."""
+
     file_path: str
     file_type: str  # python, markdown, yaml, etc.
     impact_score: float
     references: list[Reference] = field(default_factory=list)
-    children: list['ImpactNode'] = field(default_factory=list)
-    parent: 'ImpactNode' | None = None
+    children: list[ImpactNode] = field(default_factory=list)
+    parent: ImpactNode | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -87,13 +89,13 @@ class CodeReferenceScanner(ast.NodeVisitor):
     def __init__(self, source_file: str, source_code: str, module_map: dict[str, str]):
         self.source_file = source_file
         self.source_code = source_code
-        self.lines = source_code.split('\n')
+        self.lines = source_code.split("\n")
         self.module_map = module_map  # Maps module names to file paths
         self.references: list[Reference] = []
 
     def _get_context(self, node: ast.AST) -> str:
         """Get the source code context around the node."""
-        line_num = getattr(node, 'lineno', 1) - 1
+        line_num = getattr(node, "lineno", 1) - 1
         if 0 <= line_num < len(self.lines):
             return self.lines[line_num].strip()
         return ""
@@ -105,9 +107,9 @@ class CodeReferenceScanner(ast.NodeVisitor):
             return self.module_map[module_name]
 
         # Try parent modules
-        parts = module_name.split('.')
+        parts = module_name.split(".")
         for i in range(len(parts), 0, -1):
-            parent = '.'.join(parts[:i])
+            parent = ".".join(parts[:i])
             if parent in self.module_map:
                 return self.module_map[parent]
 
@@ -122,7 +124,7 @@ class CodeReferenceScanner(ast.NodeVisitor):
                     source_file=self.source_file,
                     target_file=target_file,
                     reference_type="import",
-                    line_number=getattr(node, 'lineno', 0),
+                    line_number=getattr(node, "lineno", 0),
                     context=self._get_context(node),
                 )
                 self.references.append(reference)
@@ -137,7 +139,7 @@ class CodeReferenceScanner(ast.NodeVisitor):
                     source_file=self.source_file,
                     target_file=target_file,
                     reference_type="import",
-                    line_number=getattr(node, 'lineno', 0),
+                    line_number=getattr(node, "lineno", 0),
                     context=self._get_context(node),
                 )
                 self.references.append(reference)
@@ -156,14 +158,14 @@ class CodeReferenceScanner(ast.NodeVisitor):
                         source_file=self.source_file,
                         target_file=target_file,
                         reference_type="call",
-                        line_number=getattr(node, 'lineno', 0),
+                        line_number=getattr(node, "lineno", 0),
                         context=self._get_context(node),
                     )
                     self.references.append(reference)
         elif isinstance(node.func, ast.Name):
             # Direct function call - check if it's from an import
-            func_name = node.func.id
             # This is simplified - in reality we'd need to track imports more carefully
+            pass
         self.generic_visit(node)
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
@@ -177,7 +179,7 @@ class CodeReferenceScanner(ast.NodeVisitor):
                         source_file=self.source_file,
                         target_file=target_file,
                         reference_type="class",
-                        line_number=getattr(node, 'lineno', 0),
+                        line_number=getattr(node, "lineno", 0),
                         context=self._get_context(node),
                     )
                     self.references.append(reference)
@@ -189,19 +191,19 @@ class DocumentReferenceScanner:
 
     # Patterns for finding references in documents
     REFERENCE_PATTERNS = [
-        r'\[([^\]]+)\]\(([^)]+)\)',  # Markdown links
-        r'`([^`]+\.py)`',  # Inline code references to Python files
-        r'`([^`]+\.md)`',  # Inline code references to Markdown files
-        r'`([^`]+\.yaml)`',  # Inline code references to YAML files
-        r'(?<!\w)([a-zA-Z0-9_/-]+\.py)(?!\w)',  # Plain .py references
-        r'(?<!\w)([a-zA-Z0-9_/-]+\.md)(?!\w)',  # Plain .md references
-        r'(?<!\w)([a-zA-Z0-9_/-]+\.yaml)(?!\w)',  # Plain .yaml references
+        r"\[([^\]]+)\]\(([^)]+)\)",  # Markdown links
+        r"`([^`]+\.py)`",  # Inline code references to Python files
+        r"`([^`]+\.md)`",  # Inline code references to Markdown files
+        r"`([^`]+\.yaml)`",  # Inline code references to YAML files
+        r"(?<!\w)([a-zA-Z0-9_/-]+\.py)(?!\w)",  # Plain .py references
+        r"(?<!\w)([a-zA-Z0-9_/-]+\.md)(?!\w)",  # Plain .md references
+        r"(?<!\w)([a-zA-Z0-9_/-]+\.yaml)(?!\w)",  # Plain .yaml references
     ]
 
     def __init__(self, source_file: str, content: str, file_map: dict[str, str]):
         self.source_file = source_file
         self.content = content
-        self.lines = content.split('\n')
+        self.lines = content.split("\n")
         self.file_map = file_map
         self.references: list[Reference] = []
 
@@ -219,8 +221,10 @@ class DocumentReferenceScanner:
 
                     if target_file and target_file != self.source_file:
                         # Find the line number
-                        line_num = self.content[:match.start()].count('\n') + 1
-                        context = self.lines[line_num - 1].strip() if line_num <= len(self.lines) else ""
+                        line_num = self.content[: match.start()].count("\n") + 1
+                        context = (
+                            self.lines[line_num - 1].strip() if line_num <= len(self.lines) else ""
+                        )
 
                         reference = Reference(
                             source_file=self.source_file,
@@ -236,14 +240,14 @@ class DocumentReferenceScanner:
     def _resolve_document_reference(self, ref: str) -> str | None:
         """Resolve a document reference to a file path."""
         # Remove protocol prefixes
-        ref = re.sub(r'^(bos://|file://)', '', ref)
+        ref = re.sub(r"^(bos://|file://)", "", ref)
 
         # Direct file lookup
         if ref in self.file_map:
             return self.file_map[ref]
 
         # Try with common base paths
-        for base_path in ['nucleus/', 'organs/', 'bin/', 'docs/', 'tests/']:
+        for base_path in ["nucleus/", "organs/", "bin/", "docs/", "tests/"]:
             full_ref = base_path + ref
             if full_ref in self.file_map:
                 return self.file_map[full_ref]
@@ -251,7 +255,7 @@ class DocumentReferenceScanner:
         # Try resolving relative paths
         source_dir = Path(self.source_file).parent
         resolved = (source_dir / ref).resolve()
-        resolved_str = str(resolved).replace(str(Path.cwd()) + '/', '')
+        resolved_str = str(resolved).replace(str(Path.cwd()) + "/", "")
         if resolved_str in self.file_map:
             return self.file_map[resolved_str]
 
@@ -268,7 +272,7 @@ class SemanticReferenceScanner:
 
         if SEMANTIC_AVAILABLE:
             try:
-                self.model = SentenceTransformer('all-MiniLM-L6-v2')
+                self.model = SentenceTransformer("all-MiniLM-L6-v2")
             except Exception as e:
                 print(f"Warning: Could not load semantic model: {e}", file=sys.stderr)
 
@@ -288,12 +292,12 @@ class SemanticReferenceScanner:
             source_embedding = self.model.encode(source_code)
 
             # Find similar files
-            for file_path, file_content in self.file_map.items():
+            for file_path, _file_content in self.file_map.items():
                 if file_path == source_file:
                     continue
 
                 # Only scan Python files for semantic similarity
-                if not file_path.endswith('.py'):
+                if not file_path.endswith(".py"):
                     continue
 
                 try:
@@ -302,7 +306,7 @@ class SemanticReferenceScanner:
                     if not target_path.exists():
                         continue
 
-                    with open(target_path, encoding='utf-8') as f:
+                    with open(target_path, encoding="utf-8") as f:
                         target_code = f.read()
 
                     # Compute similarity
@@ -332,6 +336,7 @@ class SemanticReferenceScanner:
     def _cosine_similarity(self, a, b) -> float:
         """Compute cosine similarity between two vectors."""
         import numpy as np
+
         return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
 
 
@@ -357,10 +362,13 @@ class ImpactTracker:
         file_map = {}
 
         # Scan all relevant files
-        for ext in ['*.py', '*.md', '*.yaml', '*.yml', '*.json']:
+        for ext in ["*.py", "*.md", "*.yaml", "*.yml", "*.json"]:
             for file_path in self.root_dir.rglob(ext):
                 # Skip certain directories
-                if any(excl in str(file_path) for excl in ['__pycache__', '.git', 'node_modules', '.venv']):
+                if any(
+                    excl in str(file_path)
+                    for excl in ["__pycache__", ".git", "node_modules", ".venv"]
+                ):
                     continue
 
                 rel_path = file_path.relative_to(self.root_dir)
@@ -382,13 +390,13 @@ class ImpactTracker:
 
         # Define priority tiers
         def get_priority(rel_path: str) -> int:
-            if rel_path.startswith('nucleus/Z-Microkernel/organs/'):
+            if rel_path.startswith("nucleus/Z-Microkernel/organs/"):
                 return 1
-            elif rel_path.startswith('nucleus/Z-Spore/init/'):
+            elif rel_path.startswith("nucleus/Z-Spore/init/"):
                 return 2
-            elif rel_path.startswith('nucleus/Z-Spore/archetypes/'):
+            elif rel_path.startswith("nucleus/Z-Spore/archetypes/"):
                 return 3
-            elif rel_path.startswith('organs/'):
+            elif rel_path.startswith("organs/"):
                 return 4
             else:
                 return 5
@@ -396,32 +404,32 @@ class ImpactTracker:
         # Collect all candidates with their priorities
         candidates: list[tuple[str, str, int]] = []  # (module_name, file_path, priority)
 
-        for rel_path, abs_path in self.file_map.items():
-            if not rel_path.endswith('.py'):
+        for rel_path, _abs_path in self.file_map.items():
+            if not rel_path.endswith(".py"):
                 continue
 
             # Skip test files
-            if 'test' in rel_path:
+            if "test" in rel_path:
                 continue
 
             # Convert file path to potential module names
             path_obj = Path(rel_path)
 
             # Remove .py extension
-            module_path = str(path_obj.with_suffix(''))
+            module_path = str(path_obj.with_suffix(""))
 
             # Replace path separators with dots
-            module_name = module_path.replace('/', '.')
+            module_name = module_path.replace("/", ".")
 
             priority = get_priority(rel_path)
             candidates.append((module_name, rel_path, priority))
 
             # Also add the basename (for direct imports like "from base_membrane import")
-            if path_obj.name != '__init__.py':
+            if path_obj.name != "__init__.py":
                 candidates.append((path_obj.stem, rel_path, priority))
             else:
                 # For __init__.py, add the parent directory as module name
-                parent_module = str(path_obj.parent).replace('/', '.')
+                parent_module = str(path_obj.parent).replace("/", ".")
                 if parent_module:
                     candidates.append((parent_module, rel_path, priority))
 
@@ -450,7 +458,7 @@ class ImpactTracker:
         # Create the root node
         root = ImpactNode(
             file_path=rel_target,
-            file_type=target_path.suffix[1:] if target_path.suffix else 'unknown',
+            file_type=target_path.suffix[1:] if target_path.suffix else "unknown",
             impact_score=1.0,
         )
 
@@ -476,7 +484,7 @@ class ImpactTracker:
             # Create child node
             child = ImpactNode(
                 file_path=referrer,
-                file_type=Path(referrer).suffix[1:] if Path(referrer).suffix else 'unknown',
+                file_type=Path(referrer).suffix[1:] if Path(referrer).suffix else "unknown",
                 impact_score=node.impact_score * 0.8,  # Decrease impact with depth
                 parent=node,
             )
@@ -507,11 +515,11 @@ class ImpactTracker:
                 continue
 
             try:
-                with open(source_path_obj, encoding='utf-8') as f:
+                with open(source_path_obj, encoding="utf-8") as f:
                     content = f.read()
 
                 # Check based on file type
-                if source_file.endswith('.py'):
+                if source_file.endswith(".py"):
                     # Use AST scanner
                     tree = ast.parse(content, filename=source_file)
                     scanner = CodeReferenceScanner(source_file, content, self.module_map)
@@ -523,9 +531,11 @@ class ImpactTracker:
                             referrers.append(source_file)
                             break
 
-                elif source_file.endswith('.md'):
+                elif source_file.endswith(".md"):
                     # Use document scanner
-                    doc_scanner = DocumentReferenceScanner(source_file, content, self._file_to_rel_map())
+                    doc_scanner = DocumentReferenceScanner(
+                        source_file, content, self._file_to_rel_map()
+                    )
                     references = doc_scanner.scan()
 
                     for ref in references:
@@ -551,10 +561,10 @@ class ImpactTracker:
             return references
 
         try:
-            with open(source_path_obj, encoding='utf-8') as f:
+            with open(source_path_obj, encoding="utf-8") as f:
                 content = f.read()
 
-            if source_file.endswith('.py'):
+            if source_file.endswith(".py"):
                 tree = ast.parse(content, filename=source_file)
                 scanner = CodeReferenceScanner(source_file, content, self.module_map)
                 scanner.visit(tree)
@@ -563,8 +573,10 @@ class ImpactTracker:
                     if ref.target_file == target_file:
                         references.append(ref)
 
-            elif source_file.endswith('.md'):
-                doc_scanner = DocumentReferenceScanner(source_file, content, self._file_to_rel_map())
+            elif source_file.endswith(".md"):
+                doc_scanner = DocumentReferenceScanner(
+                    source_file, content, self._file_to_rel_map()
+                )
                 for ref in doc_scanner.scan():
                     if ref.target_file == target_file:
                         references.append(ref)
@@ -576,7 +588,7 @@ class ImpactTracker:
 
     def _file_to_rel_map(self) -> dict[str, str]:
         """Get a mapping of relative paths to full paths."""
-        return {k: v for k, v in self.file_map.items()}
+        return dict(self.file_map)
 
     def calculate_impact_diffusion(self, root: ImpactNode) -> float:
         """Calculate the impact diffusion metric."""
@@ -585,8 +597,7 @@ class ImpactTracker:
         def dfs(node: ImpactNode, depth: int):
             nonlocal total
 
-            # Count references
-            ref_count = len(node.references)
+            # Count references and calculate impact
             for ref in node.references:
                 semantic_weight = ref.confidence if ref.reference_type == "semantic" else 1.0
                 total += depth * semantic_weight
@@ -671,44 +682,30 @@ def main() -> int:
         description="Track the impact of file changes in SharedBrain B-OS"
     )
     parser.add_argument(
-        "target_file",
-        type=str,
-        help="File to analyze impact for (relative or absolute path)"
+        "target_file", type=str, help="File to analyze impact for (relative or absolute path)"
     )
     parser.add_argument(
         "--root",
         type=Path,
         default=Path.cwd(),
-        help="Root directory of the project (default: current directory)"
+        help="Root directory of the project (default: current directory)",
     )
     parser.add_argument(
-        "--max-depth",
-        type=int,
-        default=3,
-        help="Maximum depth of impact tree (default: 3)"
+        "--max-depth", type=int, default=3, help="Maximum depth of impact tree (default: 3)"
     )
     parser.add_argument(
-        "--semantic",
-        action="store_true",
-        help="Enable semantic analysis using vector similarity"
+        "--semantic", action="store_true", help="Enable semantic analysis using vector similarity"
     )
     parser.add_argument(
         "--semantic-threshold",
         type=float,
         default=0.7,
-        help="Semantic similarity threshold (default: 0.7)"
+        help="Semantic similarity threshold (default: 0.7)",
     )
     parser.add_argument(
-        "--format",
-        choices=["text", "json"],
-        default="text",
-        help="Output format (default: text)"
+        "--format", choices=["text", "json"], default="text", help="Output format (default: text)"
     )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        help="Write report to file instead of stdout"
-    )
+    parser.add_argument("--output", type=Path, help="Write report to file instead of stdout")
 
     args = parser.parse_args()
 
@@ -747,7 +744,7 @@ def main() -> int:
 
     # Write output
     if args.output:
-        with open(args.output, 'w', encoding='utf-8') as f:
+        with open(args.output, "w", encoding="utf-8") as f:
             f.write(output)
         print(f"Report written to {args.output}")
     else:

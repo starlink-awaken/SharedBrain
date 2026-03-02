@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: '''[!]'' MANDATORY'
 Summary: 意图 战略文档：ST01 int 06 core strategy
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # ♟️ 核心战略：永恒生存与认知迁跃
@@ -18,9 +22,9 @@ Summary: 意图 战略文档：ST01 int 06 core strategy
 ## 0. 形式化摘要 ≝
 
 ```logic
-Strategy(Survival) : 
-    Maintain(3PC_Consistency) ∧ 
-    Activate(Chronotope_Protection) ∧ 
+Strategy(Survival) :
+    Maintain(3PC_Consistency) ∧
+    Activate(Chronotope_Protection) ∧
     Execute(Knowledge_Distillation)
 □ (System_Death ↔ (Total_Loss_of_M3_DNA ∨ @Prime_Termination))
 Constraint: "[!]" (Minimum_Viable_Consciousness)

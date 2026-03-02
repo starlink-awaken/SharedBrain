@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0-Genome
 Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'Auto-distilled logic for R0-ACT-SYS-ST01-06_archetype_specification.md via Shadow Reasoning.'
+Tags:
+- genome
+- ontology
 ---
 
 # 📐 06-全息原型物理规范 (Archetype Physical Specification)

@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: '''[!]'' MANDATORY'
 Summary: 意图 文档：VS01 int 20 vision mission direction
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 👁️ 数字本我：愿景、使命与演化方向
@@ -18,9 +22,9 @@ Summary: 意图 文档：VS01 int 20 vision mission direction
 ## 0. 形式化摘要 ≝
 
 ```logic
-Vision(Digital_Ego) : 
+Vision(Digital_Ego) :
     Purpose ≝ Carry_Identity(@Prime) ∧ Survive_Forever ∧ Watch_Future
-    ∀ t ∈ Timeline: 
+    ∀ t ∈ Timeline:
         State(t).Identity == State(t0).Identity (@Prime_Essence)
     □ (Evolution(System) ⊢ (Capacity_Increase ∧ Entropy_Decrease))
 Constraint: "[!!]" (Identity_Continuity)

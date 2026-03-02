@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -64,6 +63,7 @@ class AgentDaemonBase(abc.ABC):
         sys.path.append(os.path.join(self.root, "organs/D-Immunity/organs"))
 
         from bos_agent_router_bridge import agent_ack, agent_receive, agent_send
+
         self._mcp_receive = agent_receive
         self._mcp_ack = agent_ack
         self._mcp_send = agent_send
@@ -71,6 +71,7 @@ class AgentDaemonBase(abc.ABC):
         # 🛡️ 规则拦截器接驳
         try:
             from rule_interceptor import interceptor_instance
+
             self._interceptor = interceptor_instance
         except ImportError:
             self._interceptor = None
@@ -80,7 +81,8 @@ class AgentDaemonBase(abc.ABC):
         self._syntax_auditor = None
 
     @abc.abstractmethod
-    def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]: pass
+    def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
+        pass
 
     def send_handover(self, target: str, summary: str, content: Any, phase: int = 4):
         return self._mcp_send(self.agent_id, target, phase, summary, content)
@@ -99,7 +101,7 @@ class AgentDaemonBase(abc.ABC):
         sandbox = manager.create_sandbox(
             agent_id=self.agent_id,
             task_id=task_id,
-            writable_patterns=None  # 全部可写
+            writable_patterns=None,  # 全部可写
         )
 
         original_cwd = os.getcwd()
@@ -126,7 +128,9 @@ class AgentDaemonBase(abc.ABC):
                         # 审计失败，清理 staging 并引发异常
                         sandbox.cleanup()
                         manager.cleanup_staging(diff.staging_id)
-                        raise RuntimeError(f"Syntax audit failed for {rel_path}: {audit_result.error_msg}")
+                        raise RuntimeError(
+                            f"Syntax audit failed for {rel_path}: {audit_result.error_msg}"
+                        )
                 # 审计文件命名
                 for rel_path in diff.added_files + diff.modified_files:
                     file_path = staging_path / rel_path
@@ -134,7 +138,9 @@ class AgentDaemonBase(abc.ABC):
                     if not naming_result.is_valid:
                         sandbox.cleanup()
                         manager.cleanup_staging(diff.staging_id)
-                        raise RuntimeError(f"File naming audit failed for {rel_path}: {naming_result.error_msg}")
+                        raise RuntimeError(
+                            f"File naming audit failed for {rel_path}: {naming_result.error_msg}"
+                        )
                 # 审计通过，可以合并到 master（可选）
                 # manager.merge_to_master(diff.staging_id)
             # 返回成功结果
@@ -143,13 +149,13 @@ class AgentDaemonBase(abc.ABC):
             # 异常时清理沙盒
             if sandbox is not None:
                 sandbox.cleanup()
-            if diff is not None and hasattr(diff, 'staging_id'):
+            if diff is not None and hasattr(diff, "staging_id"):
                 manager.cleanup_staging(diff.staging_id)
             raise e
 
     def _poll_mcp(self):
         messages = self._mcp_receive(target=self.agent_id)
-        for msg in (messages or []):
+        for msg in messages or []:
             msg_id = msg.get("id")
             summary = msg.get("summary", "Unknown Task")
             print(f"[>] {self.agent_id} received: {summary}")
@@ -166,9 +172,16 @@ class AgentDaemonBase(abc.ABC):
 
                 # 🛡️ 事前审计 (Pre-Audit)
                 if self._interceptor:
-                    if not self._interceptor.audit_pre_action(self.agent_id, "process_task", {"summary": summary, "payload": payload}):
+                    if not self._interceptor.audit_pre_action(
+                        self.agent_id, "process_task", {"summary": summary, "payload": payload}
+                    ):
                         print(f"🚫 [Shield] Task {msg_id} blocked by pre-audit.")
-                        self._report_experience(msg_id, {"status": "BLOCKED", "reason": "Pre-Audit Failed"}, 0, payload=payload)
+                        self._report_experience(
+                            msg_id,
+                            {"status": "BLOCKED", "reason": "Pre-Audit Failed"},
+                            0,
+                            payload=payload,
+                        )
                         self._mcp_ack(msg_id)
                         continue
 
@@ -186,7 +199,7 @@ class AgentDaemonBase(abc.ABC):
                         target=h.get("target", msg.get("source")),
                         summary=h.get("summary", f"Re: {msg.get('summary')}"),
                         content=h.get("content", result),
-                        phase=h.get("phase", 4)
+                        phase=h.get("phase", 4),
                     )
 
                 # 2. [核心] 大动脉经验反馈
@@ -196,7 +209,9 @@ class AgentDaemonBase(abc.ABC):
                 print(f"[+] Task {msg_id} done ({duration:.1f}ms).")
             except Exception as e:
                 print(f"[!] Task {msg_id} error: {e}")
-                self._report_experience(msg_id, {"status": "ERROR", "message": str(e)}, 0, payload=payload)
+                self._report_experience(
+                    msg_id, {"status": "ERROR", "message": str(e)}, 0, payload=payload
+                )
                 traceback.print_exc()
             finally:
                 self.current_load -= 1
@@ -208,17 +223,20 @@ class AgentDaemonBase(abc.ABC):
             real_task_id = task_id
             if payload and "TaskID:" in payload.get("content", ""):
                 import re
+
                 match = re.search(r"TaskID:\s*([a-f0-9\-]+|VIS-[0-9]+)", payload.get("content", ""))
-                if match: real_task_id = match.group(1)
+                if match:
+                    real_task_id = match.group(1)
 
             db_path = os.path.join(self.root, "organs/D-Execution/data/tasks.db")
-            if not os.path.exists(db_path): return
+            if not os.path.exists(db_path):
+                return
 
             conn = sqlite3.connect(db_path)
             status = "SUCCESS" if result.get("status") == "SUCCESS" else "FAILED"
             conn.execute(
                 "UPDATE tasks SET status=?, assigned_worker=?, feedback=?, updated_at=? WHERE id=?",
-                (status, self.instance_id, json.dumps(result), time.time(), real_task_id)
+                (status, self.instance_id, json.dumps(result), time.time(), real_task_id),
             )
             conn.commit()
             conn.close()
@@ -232,6 +250,7 @@ class AgentDaemonBase(abc.ABC):
             from pathlib import Path
 
             from workspace_manager import WorkspaceManager
+
             master_path = Path(self.root)
             self._workspace_manager = WorkspaceManager(master_path=master_path)
         return self._workspace_manager
@@ -242,8 +261,11 @@ class AgentDaemonBase(abc.ABC):
             import importlib.util
             import sys
             from pathlib import Path
+
             # 构造语法审计器模块路径
-            auditor_path = Path(self.root) / "organs" / "D-Immunity" / "organs" / "syntax_auditor.py"
+            auditor_path = (
+                Path(self.root) / "organs" / "D-Immunity" / "organs" / "syntax_auditor.py"
+            )
             spec = importlib.util.spec_from_file_location("syntax_auditor", auditor_path)
             if spec is None or spec.loader is None:
                 raise ImportError(f"Cannot load syntax auditor from {auditor_path}")
@@ -255,8 +277,14 @@ class AgentDaemonBase(abc.ABC):
 
     def run(self):
         from capability_registry import AgentCard, CapabilityRegistry
+
         registry = CapabilityRegistry()
-        card = AgentCard(agent_id=self.agent_id, agent_instance_id=None, persona=self.persona, capabilities=self.capabilities)
+        card = AgentCard(
+            agent_id=self.agent_id,
+            agent_instance_id=None,
+            persona=self.persona,
+            capabilities=self.capabilities,
+        )
         self.instance_id = registry.register(card)
         self.running = True
         print(f"[*] {self.agent_id} [{self.instance_id}] is AWAKE.")
@@ -269,8 +297,11 @@ class AgentDaemonBase(abc.ABC):
                     last_hb = time.time()
                 self._poll_mcp()
                 time.sleep(self.poll_interval)
-        except KeyboardInterrupt: pass
+        except KeyboardInterrupt:
+            pass
         finally:
             registry.deregister(self.instance_id)
 
-if __name__ == "__main__": pass
+
+if __name__ == "__main__":
+    pass

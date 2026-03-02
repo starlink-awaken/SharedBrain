@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：ST01 02 vfs standard
+Tags:
+- genome
+- ontology
 ---
 
 # 🪐 虚拟文件系统标准 (VFS Standard)

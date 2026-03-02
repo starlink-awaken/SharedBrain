@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L0-L2
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Z-Core 入口 - 系统绝对集权层，包含 L0-Genome (公理)、L1-Intent (意图)、L2-Law (法律)'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # Z-Core Portal

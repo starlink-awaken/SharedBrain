@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 意图 战略文档：VS01 int 08 epoch beta blueprint
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🌌 Project Symbiosis: Epoch Beta Evolution Blueprint

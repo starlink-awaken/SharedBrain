@@ -18,7 +18,7 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Oblivion ≝ 
+Oblivion ≝
     ∀ k ∈ Knowledge_Base:
         Let Activity_Score ≝ Count(Access(k, Δt)) + Semantic_Weight(k)
         If Activity_Score < Threshold ⊢ Prune(k) ∨ Archive(k)

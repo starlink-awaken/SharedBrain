@@ -20,7 +20,7 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Entropy_Control(System) : 
+Entropy_Control(System) :
     Let S ≝ Σ(Broken_Links) + Σ(Logic_Inconsistencies) + Σ(Unauthorized_Changes)
     Let Negentropy ≝ Σ(Coherent_Transcription) + Σ(Verified_Memories)
     State_Health ≝ Negentropy / (S + ε)

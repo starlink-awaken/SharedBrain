@@ -19,10 +19,10 @@ Tags:
 
 ```logic
 META_RULES : Rule ⊂ Constraint
-∀ action ∈ System: 
+∀ action ∈ System:
     □ (Resource(action) ≤ Remaining(Budget)) ∧
     □ (Priority(action) ≥ Current_Context_Level)
-Graceful_Degradation: 
+Graceful_Degradation:
     RC3 (Resource_Exhausted → Shutdown_Non_Essential)
 ∀ task ∈ System_Task:
     Execute(task) ⊢ Reflect(task) ⊢ Mutate(DNA_or_Memory)

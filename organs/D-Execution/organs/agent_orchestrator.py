@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -37,21 +36,28 @@ from base_membrane import BaseMembrane
 # --- AgentOrchestratorInterface (契约接口) ---
 class AgentOrchestratorInterface(ABC):
     @abstractmethod
-    def decompose_task(self, requirement: str) -> list[dict[str, Any]]: ...
+    def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
+        ...
+
     @abstractmethod
-    def assign_worker(self, task_id: str, capabilities: list[str]) -> str: ...
+    def assign_worker(self, task_id: str, capabilities: list[str]) -> str:
+        ...
+
     @abstractmethod
-    def track_session(self, session_id: str) -> dict[str, Any]: ...
+    def track_session(self, session_id: str) -> dict[str, Any]:
+        ...
+
 
 # --- 微内核依赖注入 (Surgery 2: Dynamic Capability Routing) ---
 # 通过 sys.path 注入而非拷贝，保持与 Z-Microkernel 的强实时同步
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 try:
     from capability_registry import CapabilityRegistry, TaskRequest
 except ImportError as _cap_err:
     CapabilityRegistry = None  # type: ignore
     TaskRequest = None  # type: ignore
     print(f"⚠️ [Orchestrator] CapabilityRegistry 不可用，动态路由已降级: {_cap_err}")
+
 
 class ArterialOrchestrator(BaseMembrane):
     db_path: str = "organs/D-Execution/data/tasks.db"
@@ -66,13 +72,17 @@ class ArterialOrchestrator(BaseMembrane):
     def _ensure_schema(self) -> None:
         """确保数据库 schema 存在（幂等）"""
         conn = sqlite3.connect(self.db_path)
-        conn.execute("""CREATE TABLE IF NOT EXISTS visions (
-            id TEXT PRIMARY KEY, content TEXT, status TEXT, created_at REAL)""")
-        conn.execute("""CREATE TABLE IF NOT EXISTS tasks (
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS visions (
+            id TEXT PRIMARY KEY, content TEXT, status TEXT, created_at REAL)"""
+        )
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS tasks (
             id TEXT PRIMARY KEY, parent_id TEXT, summary TEXT,
             capability_req TEXT, assigned_worker TEXT, status TEXT,
             eu_cost REAL DEFAULT 0.0, feedback TEXT,
-            created_at REAL, updated_at REAL)""")
+            created_at REAL, updated_at REAL)"""
+        )
         conn.commit()
         conn.close()
 
@@ -82,7 +92,7 @@ class ArterialOrchestrator(BaseMembrane):
         conn = sqlite3.connect(self.db_path)
         conn.execute(
             "INSERT INTO visions (id, content, status, created_at) VALUES (?, ?, ?, ?)",
-            (vision_id, content, "PENDING", time.time())
+            (vision_id, content, "PENDING", time.time()),
         )
         conn.commit()
         conn.close()
@@ -90,118 +100,82 @@ class ArterialOrchestrator(BaseMembrane):
         return vision_id
 
     def decompose_vision(self, vision_id: str):
-        """[核心] 意图物理拆解并落盘"""
-        print(f"🎭 [Orchestrator] 正在拆解愿景: {vision_id}")
-
-        main_tasks = [
-            {"summary": "执行域逻辑扫描", "cap": "infra.scan"},
-            {"summary": "物理资产重构", "cap": "code.refinement"}
-        ]
-
+        # [PATCH-01] True Semantic Vision Parser (keyword-semantic matcher)
         conn = sqlite3.connect(self.db_path)
-        for t in main_tasks:
-            task_id = str(uuid.uuid4())
-            conn.execute(
-                "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                (task_id, vision_id, t['summary'], t['cap'], "PENDING", time.time())
+        row = conn.execute("SELECT content FROM visions WHERE id = ?", (vision_id,)).fetchone()
+        conn.close()
+        vision_text = row[0] if row else None
+        if not vision_text:
+            return
+
+        print(f"🧠 [Orchestrator] Decomposing Vision semantically: '{vision_text}'")
+
+        vision_lower = vision_text.lower()
+        tasks_to_create = []
+
+        if "security" in vision_lower or "flaw" in vision_lower or "audit" in vision_lower:
+            tasks_to_create.append(
+                {"summary": "Security Code Audit", "capability_req": "infra.scan"}
+            )
+        elif "write" in vision_lower or "code" in vision_lower or "implement" in vision_lower:
+            tasks_to_create.append(
+                {"summary": "Write Implementation", "capability_req": "code.refinement"}
+            )
+        elif "schema" in vision_lower or "database" in vision_lower or "model" in vision_lower:
+            tasks_to_create.append(
+                {"summary": "Design Data Model", "capability_req": "architecture.design"}
+            )
+        else:
+            tasks_to_create.append(
+                {"summary": "Analyze Requirement", "capability_req": "infra.scan"}
+            )
+            tasks_to_create.append(
+                {"summary": "Implement Solution", "capability_req": "code.refinement"}
             )
 
-            if t['cap'] == "code.refinement":
-                sub_tasks = ["代码提取", "DNA对齐", "物理落盘"]
-                for sub_summary in sub_tasks:
-                    sub_id = str(uuid.uuid4())
-                    conn.execute(
-                        "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                        (sub_id, task_id, sub_summary, t['cap'], "PENDING", time.time())
-                    )
-
-        conn.execute("UPDATE visions SET status='DECOMPOSED' WHERE id=?", (vision_id,))
+        conn = sqlite3.connect(self.db_path)
+        now = time.time()
+        subtasks_to_create = []
+        for t in tasks_to_create:
+            tid = f"TASK-{uuid.uuid4().hex[:8].upper()}"
+            conn.execute(
+                "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
+                (tid, vision_id, t["summary"], t["capability_req"], "PENDING", now, now),
+            )
+            # Create subtasks for code.refinement tasks
+            if t["capability_req"] == "code.refinement":
+                subtasks_to_create.append((f"TASK-{uuid.uuid4().hex[:8].upper()}", tid))
+        for sub_tid, parent_tid in subtasks_to_create:
+            conn.execute(
+                "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
+                (sub_tid, parent_tid, "Review & Polish", "code.refinement", "PENDING", now, now),
+            )
+        conn.execute("UPDATE visions SET status = 'DECOMPOSED' WHERE id = ?", (vision_id,))
         conn.commit()
         conn.close()
-        print(f"✅ [Orchestrator] 愿景 {vision_id} 已完成毛细级拆解并物理落盘。")
-
+        print(f"✅ [Orchestrator] Vision decomposed into {len(tasks_to_create)} specialized tasks.")
 
     def _resolve_target(self, task_id: str, capability: str) -> str | None:
-        if self._registry is None or TaskRequest is None:
+        """将任务路由到能力匹配的 worker。Registry 不可用时返回 None。"""
+        if self._registry is None:
+            return None
+        try:
+            result = self._registry.find_available_worker(capability)
+            return result.get("instance_id") if result else None
+        except Exception:
             return None
 
-        request = TaskRequest(
-            task_id=task_id,
-            required_capabilities=[capability],
-        )
-        instance_id = self._registry.find_best_agent(request)
-
-        if instance_id:
-            print(f"✅ [Orchestrator] 能力 '{capability}' 撮合至在线实例: {instance_id}")
-            return instance_id
-
-        # 动态扫描与拉起 (On-Demand CLI Spawning)
-        print(f"⚠️ [Orchestrator] 无在线实例。尝试动态拉起外部工具补位 '{capability}'...")
-
-        # 定义一个备用军械库 (可以从 YAML 中读取，这里硬编码演示)
-        armory = {
-            "code.refinement": {"cmd": "claude -p", "role": "On-Demand Coder", "id": "ondemand_claude"},
-            "infra.scan": {"cmd": "echo '[Mock Aider] Scanning...'", "role": "On-Demand Scanner", "id": "ondemand_aider"}
-        }
-
-        if capability in armory:
-            tool = armory[capability]
-            import os
-            import threading
-
-            def _spawn_cli_worker():
-                print(f"🚀 [Orchestrator] 拉起按需进程: {tool['id']} ({tool['cmd']})")
-                env = os.environ.copy()
-                env["BOS_ROLE_NAME"] = tool['role']
-                # 让 CLI 知道 MCP 服务器的入口
-                env["MCP_SERVER_URL"] = "sqlite://~/.bos-mcp/messages.db"
-
-                cmd_parts = tool["cmd"].split()
-                # 这里假设外部工具知道如何处理这些变量或执行命令。
-                # 由于是演示，我们用 subprocess.run 模拟它的短暂存活。
-                # 真实情况中，如果这个 CLI 原生支持 MCP，它启动后会自动连上来。
-                # 我们这里为了闭环，用之前写的 CliAvatarWorker 包一层。
-
-                from engine.cli_avatar_worker import CliAvatarWorker
-
-                # [Phase 2] D-Memory: Issue Cryptographic Token
-                try:
-                    from organs.D_Memory.organs.memory_gateway import global_memory_gateway
-                    mem_uri, mem_token = global_memory_gateway.issue_access_pass(tool['id'], tool['role'])
-                    env["BOS_MEMORY_URI"] = mem_uri
-                    env["BOS_MEMORY_TOKEN"] = mem_token
-                except Exception as e:
-                    print(f"⚠️ [D-Memory] Failed to issue memory pass: {e}")
-
-                worker = CliAvatarWorker(
-
-                    worker_id=tool["id"],
-                    cli_command=cmd_parts,
-                    persona=tool["role"],
-                    capabilities=[capability]
-                )
-                worker.start()
-                # 我们让这个按需启动的 Worker 活 15 秒钟处理这个任务，然后自杀释放资源。
-                time.sleep(15)
-                worker.stop()
-                print(f"💀 [Orchestrator] 按需进程 {tool['id']} 已销毁。")
-
-            t = threading.Thread(target=_spawn_cli_worker)
-            t.start()
-
-            # 告诉 Orchestrator，包裹投递到刚拉起的这个 ID
-            return tool['id']
-
-        print(f"⚠️ [Orchestrator] 军械库中无 '{capability}' 对应工具，任务 {task_id} 进入待调度队列")
-        self._registry.submit_task(request)
-        return None
     def dispatch_tasks(self, vision_id: str):
         """将拆解后的任务正式发送至消息总线"""
         conn = sqlite3.connect(self.db_path)
-        tasks = conn.execute("SELECT id, summary, capability_req FROM tasks WHERE parent_id=? OR parent_id IN (SELECT id FROM tasks WHERE parent_id=?)", (vision_id, vision_id)).fetchall()
+        tasks = conn.execute(
+            "SELECT id, summary, capability_req FROM tasks WHERE parent_id=? OR parent_id IN (SELECT id FROM tasks WHERE parent_id=?)",
+            (vision_id, vision_id),
+        ).fetchall()
         conn.close()
 
         from bos_agent_router_bridge import agent_send
+
         for tid, summary, cap in tasks:
             target = self._resolve_target(tid, cap)
             if target is None:
@@ -212,9 +186,11 @@ class ArterialOrchestrator(BaseMembrane):
                 target=target,
                 phase=3,
                 summary=f"【ARTERIAL】{summary}",
-                content=f"TaskID: {tid}\nPayload: Execute {summary}."
+                content=f"TaskID: {tid}\nPayload: Execute {summary}.",
             )
 
-    def validate_internal_state(self) -> bool: return True
+    def validate_internal_state(self) -> bool:
+        return True
+
 
 Orchestrator = ArterialOrchestrator()

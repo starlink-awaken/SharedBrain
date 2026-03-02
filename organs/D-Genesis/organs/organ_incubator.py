@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -53,6 +52,7 @@ class OrganIncubator:
         result = self.gateway.commit(file_path, full_code, f"INCUBATE_{organ_name.upper()}")
         print(result)
         return result
+
 
 if __name__ == "__main__":
     incubator = OrganIncubator()

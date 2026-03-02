@@ -60,4 +60,3 @@ RTP 属于 Evidence + Change 轴。
 ## 元机制族引用
 
 - 元机制族引用：`05-Memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
-

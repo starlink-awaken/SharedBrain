@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -151,10 +150,18 @@ class WorkspaceSandbox(BaseMembrane):
                     logger.warning(f"无法处理文件 {full_file}: {e}")
 
     # 复制时排除的目录名（防止递归复制沙盒自身及无关目录）
-    _COPY_EXCLUDE_DIRS: frozenset[str] = frozenset({
-        ".runtime", ".git", ".venv", "__pycache__", ".pytest_cache",
-        "node_modules", ".mypy_cache", ".ruff_cache",
-    })
+    _COPY_EXCLUDE_DIRS: frozenset[str] = frozenset(
+        {
+            ".runtime",
+            ".git",
+            ".venv",
+            "__pycache__",
+            ".pytest_cache",
+            "node_modules",
+            ".mypy_cache",
+            ".ruff_cache",
+        }
+    )
 
     def _safe_copy_tree(self, src: str, dst: str):
         """安全复制目录树，防止符号链接逃逸及递归路径爆炸。"""
@@ -164,7 +171,8 @@ class WorkspaceSandbox(BaseMembrane):
             for root, dirs, files in os.walk(src):
                 # 过滤符号链接目录、排除目录列表，以及目标目录自身（防止递归）
                 dirs[:] = [
-                    d for d in dirs
+                    d
+                    for d in dirs
                     if not os.path.islink(os.path.join(root, d))
                     and d not in self._COPY_EXCLUDE_DIRS
                     and not os.path.abspath(os.path.join(root, d)).startswith(abs_dst)
@@ -184,6 +192,9 @@ class WorkspaceSandbox(BaseMembrane):
 
                     try:
                         shutil.copy2(src_file, dst_file)
+                    except PermissionError:
+                        logger.warning(f"跳过受保护文件 {src_file}: 免疫守卫阻止")
+                        continue
                     except Exception as e:
                         logger.error(f"复制文件失败 {src_file} -> {dst_file}: {e}")
                         raise

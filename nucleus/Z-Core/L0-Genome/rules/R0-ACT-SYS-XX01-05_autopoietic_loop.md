@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!!]'
 Summary: 基因组 文档：XX01 05 autopoietic loop
+Tags:
+- genome
+- ontology
 ---
 
 # ♾️ 衔尾蛇协议：全息演化闭环 (The Ouroboros Protocol)
@@ -13,7 +16,7 @@ Summary: 基因组 文档：XX01 05 autopoietic loop
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 
@@ -49,7 +52,7 @@ SharedBrain 的生命力不是单向的消耗，而是通过一个完整的、�
 ### 1.4 超脱界 (Transcendence) - 逆向传播与升维
 - **复盘 (Reflection) -> 经验教训 (Lessons) -> 获得知识 (Knowledge) -> 提炼 (Distillation)**: 由 `ThoughtDistiller` 与 `ReflectionEngine` 执行。
 - **反向传播进化 (Backpropagation)**: 将提炼的基因片段通过 `Syscall Gateway` 向上扩散。
-- **闭环收敛**: 
+- **闭环收敛**:
   1. 评估对【目标/里程碑/蓝图/愿景】的达成促进。
   2. 计算【角色使命达成度】。
   3. 检验【三观契合度】。

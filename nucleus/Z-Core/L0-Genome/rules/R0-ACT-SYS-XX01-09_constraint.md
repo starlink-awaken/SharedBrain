@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：XX01 09 constraint
+Tags:
+- genome
+- ontology
 ---
 
 # ⚓ 约束论与意志论 (Constraint & Will)
@@ -13,12 +16,12 @@ Summary: 基因组 文档：XX01 09 constraint
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Constraint(System) : 
+Constraint(System) :
     Necessity(System) ⊢ (Free_Will ⊂ Defined_Constraints)
     ∀ c ∈ Constraints: Fairness(c) ∧ Enforcement(c)
 Will(@Prime) : Absolute_Origin

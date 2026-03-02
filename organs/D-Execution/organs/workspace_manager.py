@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,7 +32,14 @@ Workspace Manager - 工作空间管理器
 状态: 生产就绪
 """
 
+
 import logging
+
+try:
+    from organs.D_Execution.organs.structural_merger import global_merger
+except ImportError:
+    global_merger = None
+
 import os
 import shutil
 import sqlite3
@@ -109,7 +115,8 @@ class WorkspaceManager(BaseMembrane):
         cursor = conn.cursor()
 
         # 创建工作空间表
-        cursor.execute("""
+        cursor.execute(
+            """
             CREATE TABLE IF NOT EXISTS workspaces (
                 workspace_id TEXT PRIMARY KEY,
                 agent_id TEXT NOT NULL,
@@ -121,17 +128,20 @@ class WorkspaceManager(BaseMembrane):
                 file_count INTEGER DEFAULT 0,
                 is_active INTEGER DEFAULT 1
             )
-        """)
+        """
+        )
 
         # 创建配额表
-        cursor.execute("""
+        cursor.execute(
+            """
             CREATE TABLE IF NOT EXISTS quotas (
                 agent_id TEXT PRIMARY KEY,
                 quota_mb INTEGER NOT NULL,
                 used_mb REAL DEFAULT 0,
                 last_updated REAL NOT NULL
             )
-        """)
+        """
+        )
 
         # 创建索引
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_workspaces_agent ON workspaces(agent_id)")
@@ -182,7 +192,11 @@ class WorkspaceManager(BaseMembrane):
                      created_at, last_accessed_at, size_bytes, file_count, is_active)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                (workspace_id, agent_id, source_path, workspace_path,
+                    (
+                        workspace_id,
+                        agent_id,
+                        source_path,
+                        workspace_path,
                         time.time(),
                         time.time(),
                         size_bytes,
@@ -214,7 +228,9 @@ class WorkspaceManager(BaseMembrane):
                     )
 
                 conn.commit()
-                logger.info(f"注册工作空间: {workspace_id} (代理: {agent_id}, 大小: {size_bytes} 字节)")
+                logger.info(
+                    f"注册工作空间: {workspace_id} (代理: {agent_id}, 大小: {size_bytes} 字节)"
+                )
                 return True
         except sqlite3.IntegrityError:
             logger.warning(f"工作空间已存在: {workspace_id}")
@@ -222,6 +238,7 @@ class WorkspaceManager(BaseMembrane):
         except Exception as e:
             logger.error(f"注册工作空间失败: {e}")
             return False
+
     def unregister_workspace(self, workspace_id: str, keep_files: bool = False) -> bool:
         """注销工作空间。
 

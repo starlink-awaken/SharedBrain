@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0-Genome
 Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'Auto-distilled logic for R0-ACT-SYS-ST01-04_membrane_specification.md via Shadow Reasoning.'
+Tags:
+- genome
+- ontology
 ---
 
 # 📐 04-物理细胞膜执行标准 (Physical Membrane Specification)
@@ -26,7 +29,7 @@ Authority ≡ nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
 ```yaml
 Membrane:
   Inheritance: "Base_Protocol_v1" # 继承的底层协议
-  Authority: 
+  Authority:
     Primary: "Path/To/Creator"
     Secondary: ["Path/To/Related", "Path/To/Constraint"]
   Interfaces:

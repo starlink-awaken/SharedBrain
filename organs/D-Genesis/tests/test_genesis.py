@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,7 +24,7 @@ class TestGenesis:
     @pytest.fixture
     def db_path(self):
         """创建临时数据库用于测试"""
-        fd, db_file = tempfile.mkstemp(suffix='.db')
+        fd, db_file = tempfile.mkstemp(suffix=".db")
         os.close(fd)
         return db_file
 
@@ -33,6 +32,7 @@ class TestGenesis:
     def genesis(self, db_path):
         """初始化Genesis实例"""
         from organs.demo_cellularized_organ import DemoCellularizedOrgan
+
         return DemoCellularizedOrgan(db_path)
 
     def test_dna_integrity_check(self, genesis):

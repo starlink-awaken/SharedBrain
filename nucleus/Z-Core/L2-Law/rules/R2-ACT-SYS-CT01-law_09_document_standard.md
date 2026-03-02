@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2
 Constraint: '[!]'
 Summary: 法律 文档：CT01 law 09 document standard
+Tags:
+- governance
+- law
+- rule
 ---
 
 ---

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -36,10 +35,10 @@ class SemanticCompilerV3:
             "metadata": {
                 "version": "3.0.0",
                 "truth_standard": "Fact-Based",
-                "layers": ["Structural", "Logical", "Authority"]
+                "layers": ["Structural", "Logical", "Authority"],
             },
             "nodes": {},
-            "edges": []
+            "edges": [],
         }
 
     def compile_workspace(self):
@@ -58,17 +57,22 @@ class SemanticCompilerV3:
                     self._parse_markdown_meta(full_path, node)
 
         # 3. 存储
-        output_path = self.root / os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
+        output_path = self.root / os.environ.get(
+            "BOS_HIFI_PATH", "support/docs/full_system.hifi.json"
+        )
         os.makedirs(output_path.parent, exist_ok=True)
-        with open(output_path, 'w', encoding='utf-8') as f:
+        with open(output_path, "w", encoding="utf-8") as f:
             json.dump(self.graph, f, ensure_ascii=False, indent=2)
 
-        print(f"✅ [Compiler v3.0] 编译完成。节点: {len(self.graph['nodes'])}, 关系: {len(self.graph['edges'])}")
+        print(
+            f"✅ [Compiler v3.0] 编译完成。节点: {len(self.graph['nodes'])}, 关系: {len(self.graph['edges'])}"
+        )
 
     def _scan_structure(self):
         """建立 FS 层级关系"""
         for p in self.root.rglob("*"):
-            if ".git" in str(p) or "__pycache__" in str(p): continue
+            if ".git" in str(p) or "__pycache__" in str(p):
+                continue
 
             rel_path = str(p.relative_to(self.root))
             node_id = rel_path
@@ -77,22 +81,18 @@ class SemanticCompilerV3:
                 "name": p.name,
                 "type": "Directory" if p.is_dir() else "File",
                 "suffix": p.suffix,
-                "summary": ""
+                "summary": "",
             }
 
             # 建立父子关系 (CONTAINS)
             if p.parent != self.root:
                 parent_rel = str(p.parent.relative_to(self.root))
-                self.graph["edges"].append({
-                    "from": parent_rel,
-                    "to": node_id,
-                    "type": "CONTAINS"
-                })
+                self.graph["edges"].append({"from": parent_rel, "to": node_id, "type": "CONTAINS"})
 
     def _parse_python_logic(self, p: Path, node: dict):
         rel_path = str(p.relative_to(self.root))
         try:
-            content = p.read_text(errors='ignore')
+            content = p.read_text(errors="ignore")
             tree = ast.parse(content)
 
             # 提取符号
@@ -139,28 +139,34 @@ class SemanticCompilerV3:
         return ""
 
     def _parse_markdown_meta(self, p: Path, node: dict):
-        content = p.read_text(errors='ignore')
+        content = p.read_text(errors="ignore")
         node["summary"] = self._extract_summary(content)
 
         # 提取链接关系
         links = re.findall(r"\[\[(.*?)\]\]", content)
         for link in links:
-            self.graph["edges"].append({"from": str(p.relative_to(self.root)), "to": link, "type": "REFERENCES"})
+            self.graph["edges"].append(
+                {"from": str(p.relative_to(self.root)), "to": link, "type": "REFERENCES"}
+            )
 
     def _add_dependency(self, source: str, module_name: str):
         # 简单启发式：如果是项目内模块
         module_name.replace(".", "/") + ".py"
-        self.graph["edges"].append({
-            "from": source,
-            "to": module_name,
-            "type": "DEPENDS_ON",
-            "metadata": {"raw": module_name}
-        })
+        self.graph["edges"].append(
+            {
+                "from": source,
+                "to": module_name,
+                "type": "DEPENDS_ON",
+                "metadata": {"raw": module_name},
+            }
+        )
 
     def _extract_summary(self, content: str) -> str:
         match = re.search(r"Summary:\s*'(.*?)'", content)
-        if not match: match = re.search(r"Summary:\s*(.*)", content)
+        if not match:
+            match = re.search(r"Summary:\s*(.*)", content)
         return match.group(1).strip("'\" ") if match else ""
+
 
 if __name__ == "__main__":
     # 事前自审：是否符合图谱最佳实践？是的，采用了分层架构设计。

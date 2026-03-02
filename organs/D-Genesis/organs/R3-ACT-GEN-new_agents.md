@@ -24,7 +24,7 @@ Action_Agents ≝ {
     Executives: {CTO, Avatar, GM},
     Workers: {Claude, GPT, Gemini, Droid, Various_Others}
 }
-∀ a ∈ Action_Agents: 
+∀ a ∈ Action_Agents:
     operates_in(L4) ∧ bounded_by(MVC_Standard)
 Constraint: "[!] (Role_Boundary_Enforcement)"
 ```

@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：XX01 04 verification
+Tags:
+- genome
+- ontology
 ---
 
 # ✅ 验证公理与测试套件 (Verification & Axioms)
@@ -13,12 +16,12 @@ Summary: 基因组 文档：XX01 04 verification
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Verify(System) : 
+Verify(System) :
     Let Axioms = {Consistency, Unidirectionality, Minimality}
     ∀ a ∈ Axioms: test(System, a) ⊢ Result ∈ {Pass, Fail}
 □ (Deployment ↔ Result == Pass)

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,7 +24,7 @@ def migrate():
         columns = [
             ("retry_count", "INTEGER DEFAULT 0"),
             ("max_retries", "INTEGER DEFAULT 3"),
-            ("failure_reason", "TEXT")
+            ("failure_reason", "TEXT"),
         ]
 
         for col_name, col_type in columns:
@@ -44,6 +43,7 @@ def migrate():
         print(f"Migration failed: {e}")
     finally:
         conn.close()
+
 
 if __name__ == "__main__":
     migrate()

@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L1
 Constraint: '[!]'
 Summary: 意图 文档：XX01 int 18 v5 capability map
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🗺️ V5 能力图谱 (Capability Map)

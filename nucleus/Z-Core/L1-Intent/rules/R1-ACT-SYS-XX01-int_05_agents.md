@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: REQUIRED
 Summary: 意图 文档：XX01 int 05 agents
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 <!-- AUTO-GENERATED: DO NOT EDIT -->

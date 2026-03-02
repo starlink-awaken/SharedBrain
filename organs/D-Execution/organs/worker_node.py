@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,5 +20,7 @@ Layer: L3
 # 🧑‍💻 Worker 节点 (Worker Node)
 # 目的: Worker 节点的占位定义，由 LifeCompiler 差异化实现
 
+
 # Differentiated by LifeCompiler
-class Worker_node: pass
+class Worker_node:
+    pass

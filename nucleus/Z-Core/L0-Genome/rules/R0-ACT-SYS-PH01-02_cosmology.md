@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：PH01 02 cosmology
+Tags:
+- genome
+- ontology
 ---
 
 # 🪐 宇宙论 (Cosmology)：7 脉轮生命形态

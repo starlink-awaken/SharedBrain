@@ -6,6 +6,10 @@ Owner: '@Worker-Codex'
 Layer: L2
 Constraint: REQUIRED
 Summary: 法律 文档：SYS CT01 law 38 deprecation migration
+Tags:
+- governance
+- law
+- rule
 ---
 
 ## 0. 形式化摘要 ≝

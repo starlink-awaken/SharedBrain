@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：XX01 06 governance law
+Tags:
+- genome
+- ontology
 ---
 
 # 🗣️ 治理法则 (GOVERNANCE LAW)
@@ -13,16 +16,16 @@ Summary: 基因组 文档：XX01 06 governance law
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 
 ```logic
 GovernanceLaw : Law
-∀ change ∈ System_Evolution: 
+∀ change ∈ System_Evolution:
     Valid(change) ↔ (Approves(@Prime, change) ∨ Auto_Heal(System, change))
 □ (Consensus(Agent) ⊂ Intent(@Prime))
-Conflict_Resolution: 
+Conflict_Resolution:
     If conflict(rules) ⊢ Resolve(@Prime) ∨ Reject(action)
 Constraint: "[!!]" (Integrity_Protection)
 ```

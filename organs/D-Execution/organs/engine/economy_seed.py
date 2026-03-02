@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -39,12 +38,14 @@ class EnergyLedger(BaseMembrane):
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()
-        c.execute('''CREATE TABLE IF NOT EXISTS eu_balance (id INTEGER PRIMARY KEY, balance REAL)''')
+        c.execute(
+            """CREATE TABLE IF NOT EXISTS eu_balance (id INTEGER PRIMARY KEY, balance REAL)"""
+        )
 
         # 物理注入“原初 EU 启动资金” (代谢冷启动解决)
-        c.execute('SELECT COUNT(*) FROM eu_balance')
+        c.execute("SELECT COUNT(*) FROM eu_balance")
         if c.fetchone()[0] == 0:
-            c.execute('INSERT INTO eu_balance (id, balance) VALUES (1, 100000.0)')
+            c.execute("INSERT INTO eu_balance (id, balance) VALUES (1, 100000.0)")
             print("💥 [Economy] 账本实例化完成，注入原初能量: 100000.0 EU")
         conn.commit()
         conn.close()
@@ -52,7 +53,7 @@ class EnergyLedger(BaseMembrane):
     def get_balance(self):
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()
-        c.execute('SELECT balance FROM eu_balance WHERE id=1')
+        c.execute("SELECT balance FROM eu_balance WHERE id=1")
         val = c.fetchone()[0]
         conn.close()
         return val
@@ -61,10 +62,11 @@ class EnergyLedger(BaseMembrane):
         self._constraint_check(f"CONSUME {amount} EU: {reason}")
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()
-        c.execute('UPDATE eu_balance SET balance = balance - ? WHERE id=1', (amount,))
+        c.execute("UPDATE eu_balance SET balance = balance - ? WHERE id=1", (amount,))
         conn.commit()
         conn.close()
         print(f"💸 [Economy] 消耗 {amount} EU -> {reason}")
         return True
+
 
 Ledger = EnergyLedger()

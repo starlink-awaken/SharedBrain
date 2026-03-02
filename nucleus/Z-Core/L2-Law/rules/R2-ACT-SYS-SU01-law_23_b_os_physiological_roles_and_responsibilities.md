@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-SU01-law_23_b_os_physiological_roles_and_responsibilities.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🧬 B-OS 生理系统角色与职责协议

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,12 +28,14 @@ from typing import Any
 
 class MetabolicStage(Enum):
     """意图代谢的生命周期阶段"""
-    INGESTED = "ingested"      # 已摄入：原始意图刚进入系统
-    DIGESTING = "digesting"    # 消化中：正在进行语义拆解与 DAG 构建
-    ABSORBED = "absorbed"      # 已吸收：任务已撮合至具体的 Role/Worker
-    METABOLIZING = "metabolizing" # 代谢中：Worker 正在物理执行
-    SYNTHESIZED = "synthesized" # 已合成：任务成功完成，产生价值
-    EXCRETED = "excreted"      # 已排泄：任务失败、超时或被主动抛弃
+
+    INGESTED = "ingested"  # 已摄入：原始意图刚进入系统
+    DIGESTING = "digesting"  # 消化中：正在进行语义拆解与 DAG 构建
+    ABSORBED = "absorbed"  # 已吸收：任务已撮合至具体的 Role/Worker
+    METABOLIZING = "metabolizing"  # 代谢中：Worker 正在物理执行
+    SYNTHESIZED = "synthesized"  # 已合成：任务成功完成，产生价值
+    EXCRETED = "excreted"  # 已排泄：任务失败、超时或被主动抛弃
+
 
 @dataclass
 class IntentParticle:
@@ -47,7 +48,7 @@ class IntentParticle:
 
     # --- 2. 意图核心 ---
     intent: str = ""
-    intent_hash: str = field(default="") # 用于语义去重
+    intent_hash: str = field(default="")  # 用于语义去重
 
     # --- 3. 生命周期状态 ---
     stage: MetabolicStage = MetabolicStage.INGESTED
@@ -61,17 +62,17 @@ class IntentParticle:
     failure_reason: str | None = None
 
     # --- 4. 能量与价值 (实事求是准则) ---
-    estimated_eu: float = 1.0      # 预估能量单位消耗
-    actual_eu: float = 0.0         # 实际产生的消耗
-    expected_nectar: float = 1.2   # 预期产生的价值回报
+    estimated_eu: float = 1.0  # 预估能量单位消耗
+    actual_eu: float = 0.0  # 实际产生的消耗
+    expected_nectar: float = 1.2  # 预期产生的价值回报
 
     # --- 5. 能力与协同契约 ---
     required_capabilities: list[str] = field(default_factory=list)
-    symphony_phase: int = 3        # 默认为 Phase 3 (Implementation)
-    priority: int = 5              # 1-10
+    symphony_phase: int = 3  # 默认为 Phase 3 (Implementation)
+    priority: int = 5  # 1-10
 
     # --- 6. 依赖拓扑 (DAG) ---
-    dependencies: list[str] = field(default_factory=list) # 依赖的粒子 ID 列表
+    dependencies: list[str] = field(default_factory=list)  # 依赖的粒子 ID 列表
 
     # --- 7. 物理接驳 ---
     assigned_role: str | None = None
@@ -82,6 +83,7 @@ class IntentParticle:
     payload: dict[str, Any] = field(default_factory=dict)
     output: Any | None = None
     error_log: str | None = None
+    usage: dict[str, Any] | None = None  # [Evolution V2] 真实资源消耗记录
 
     def __post_init__(self):
         if not self.root_id:
@@ -94,11 +96,11 @@ class IntentParticle:
             包含粒子所有属性的字典，枚举值转换为字符串。
         """
         data = dict(self.__dict__.items())
-        data['stage'] = self.stage.value
+        data["stage"] = self.stage.value
         return data
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> 'IntentParticle':
+    def from_dict(cls, data: dict[str, Any]) -> "IntentParticle":
         """从字典还原粒子。
 
         Args:
@@ -107,8 +109,8 @@ class IntentParticle:
         Returns:
             还原后的 IntentParticle 实例。
         """
-        if 'stage' in data:
-            data['stage'] = MetabolicStage(data['stage'])
+        if "stage" in data:
+            data["stage"] = MetabolicStage(data["stage"])
         return cls(**data)
 
     def is_ready(self, completed_ids: list[str]) -> bool:

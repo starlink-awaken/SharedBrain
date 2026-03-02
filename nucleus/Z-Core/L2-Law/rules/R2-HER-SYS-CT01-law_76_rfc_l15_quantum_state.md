@@ -6,6 +6,10 @@ Owner: '@Sage'
 Layer: L1
 Constraint: '[!]'
 Summary: 意图 文档：SYS CT01 law 76 rfc l15 quantum state
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # RFC: l15-quantum-state

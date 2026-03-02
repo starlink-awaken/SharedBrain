@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,6 +19,7 @@ from role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 # Configure logging
 logger = logging.getLogger(__name__)
 
+
 class RoleMemoryManager:
     """
     Manages loading, saving, and syncing role memories.
@@ -35,7 +35,8 @@ class RoleMemoryManager:
             try:
                 # We assume role_memory_schema.sql is applied or we create here manually for standalone
                 # For simplicity, we create the table if not exists inline here as a fallback or ensuring logic
-                conn.execute("""
+                conn.execute(
+                    """
                     CREATE TABLE IF NOT EXISTS role_memories (
                         memory_id TEXT PRIMARY KEY,
                         role_id TEXT NOT NULL,
@@ -45,7 +46,8 @@ class RoleMemoryManager:
                         updated_at REAL NOT NULL,
                         metadata TEXT
                     )
-                """)
+                """
+                )
                 conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_role ON role_memories(role_id)")
                 conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_type ON role_memories(type)")
                 conn.commit()
@@ -63,35 +65,47 @@ class RoleMemoryManager:
             cursor = conn.cursor()
 
             # Load working memory (recent)
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT * FROM role_memories
                 WHERE role_id = ? AND type = ?
                 ORDER BY updated_at DESC LIMIT ?
-            """, (role_id, MemoryType.WORKING.value, limit))
+            """,
+                (role_id, MemoryType.WORKING.value, limit),
+            )
             context.working_memory = [self._row_to_memory(row) for row in cursor.fetchall()]
 
             # Load episodic (recent)
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT * FROM role_memories
                 WHERE role_id = ? AND type = ?
                 ORDER BY created_at DESC LIMIT ?
-            """, (role_id, MemoryType.EPISODIC.value, limit))
+            """,
+                (role_id, MemoryType.EPISODIC.value, limit),
+            )
             context.recent_episodic = [self._row_to_memory(row) for row in cursor.fetchall()]
 
             # Semantic and Procedural might need more complex retrieval (e.g. vector search in future)
             # For now, load recently accessed/updated
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT * FROM role_memories
                 WHERE role_id = ? AND type = ?
                 ORDER BY updated_at DESC LIMIT ?
-            """, (role_id, MemoryType.SEMANTIC.value, limit))
+            """,
+                (role_id, MemoryType.SEMANTIC.value, limit),
+            )
             context.relevant_semantic = [self._row_to_memory(row) for row in cursor.fetchall()]
 
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT * FROM role_memories
                 WHERE role_id = ? AND type = ?
                 ORDER BY updated_at DESC LIMIT ?
-            """, (role_id, MemoryType.PROCEDURAL.value, limit))
+            """,
+                (role_id, MemoryType.PROCEDURAL.value, limit),
+            )
             context.active_procedural = [self._row_to_memory(row) for row in cursor.fetchall()]
 
         return context
@@ -104,19 +118,22 @@ class RoleMemoryManager:
             cursor = conn.cursor()
 
             # Upsert
-            cursor.execute("""
+            cursor.execute(
+                """
                 INSERT OR REPLACE INTO role_memories (
                     memory_id, role_id, type, content, created_at, updated_at, metadata
                 ) VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (
-                memory.memory_id,
-                memory.role_id,
-                memory.type.value,
-                json.dumps(memory.content),
-                memory.created_at.timestamp(),
-                memory.updated_at.timestamp(),
-                json.dumps(memory.metadata)
-            ))
+            """,
+                (
+                    memory.memory_id,
+                    memory.role_id,
+                    memory.type.value,
+                    json.dumps(memory.content),
+                    memory.created_at.timestamp(),
+                    memory.updated_at.timestamp(),
+                    json.dumps(memory.metadata),
+                ),
+            )
             conn.commit()
             return memory.memory_id
 
@@ -130,7 +147,7 @@ class RoleMemoryManager:
             content=content,
             created_at=datetime.now(),
             updated_at=datetime.now(),
-            metadata=metadata or {}
+            metadata=metadata or {},
         )
         return self.save_memory(item)
 
@@ -144,7 +161,7 @@ class RoleMemoryManager:
             content=content,
             created_at=datetime.now(),
             updated_at=datetime.now(),
-            metadata=metadata or {}
+            metadata=metadata or {},
         )
         return self.save_memory(item)
 
@@ -154,8 +171,10 @@ class RoleMemoryManager:
         # For now, let's keep it but maybe mark as archived in metadata?
         # Or just delete if strictly transient. Let's delete for now as per "Transient" definition.
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("DELETE FROM role_memories WHERE role_id = ? AND type = ?",
-                         (role_id, MemoryType.WORKING.value))
+            conn.execute(
+                "DELETE FROM role_memories WHERE role_id = ? AND type = ?",
+                (role_id, MemoryType.WORKING.value),
+            )
             conn.commit()
 
     def _row_to_memory(self, row) -> MemoryItem:
@@ -167,5 +186,5 @@ class RoleMemoryManager:
             content=json.loads(data["content"]),
             created_at=datetime.fromtimestamp(data["created_at"]),
             updated_at=datetime.fromtimestamp(data["updated_at"]),
-            metadata=json.loads(data["metadata"]) if data["metadata"] else {}
+            metadata=json.loads(data["metadata"]) if data["metadata"] else {},
         )

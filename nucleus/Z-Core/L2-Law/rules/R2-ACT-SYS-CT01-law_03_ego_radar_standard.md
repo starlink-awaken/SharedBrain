@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: '[!!] MANDATORY'
 Summary: 法律 文档：CT01 law 03 ego radar standard
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 📊 数字生命全景能力雷达标准 (Ego-Radar Standard)

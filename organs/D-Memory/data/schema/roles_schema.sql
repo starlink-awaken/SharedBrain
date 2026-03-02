@@ -6,19 +6,19 @@ CREATE TABLE IF NOT EXISTS role_profiles (
     version TEXT NOT NULL DEFAULT '1.0.0',
     created_at REAL NOT NULL,
     updated_at REAL NOT NULL,
-    
+
     -- 人格特征 (JSON)
     personality TEXT NOT NULL,
-    
+
     -- 权限配置 (JSON)
     permissions TEXT NOT NULL,
-    
+
     -- 状态信息 (JSON)
     state TEXT NOT NULL,
-    
+
     -- 元数据 (JSON)
     metadata TEXT,
-    
+
     -- 索引字段
     status TEXT NOT NULL DEFAULT 'active',
     last_active REAL NOT NULL
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS role_relationships (
     interaction_count INTEGER DEFAULT 0,
     created_at REAL NOT NULL,
     updated_at REAL NOT NULL,
-    
+
     FOREIGN KEY (from_role) REFERENCES role_profiles(role_id),
     FOREIGN KEY (to_role) REFERENCES role_profiles(role_id),
     UNIQUE(from_role, to_role, relationship_type)
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS role_audit_log (
     details TEXT,
     timestamp REAL NOT NULL,
     worker_id TEXT,
-    
+
     FOREIGN KEY (role_id) REFERENCES role_profiles(role_id)
 );
 

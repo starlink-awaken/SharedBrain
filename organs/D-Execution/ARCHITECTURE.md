@@ -23,9 +23,9 @@ Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.m
 
 
 
-**版本**: 2.0.0  
-**作者**: @Kiro  
-**日期**: 2026-03-01  
+**版本**: 2.0.0
+**作者**: @Kiro
+**日期**: 2026-03-01
 **状态**: 已批准
 
 ---
@@ -526,7 +526,7 @@ def _capability_matches(self, required: str, provided: str) -> bool:
 
 ---
 
-**[Kiro 签名]**  
-Version: 2.0.0  
-Date: 2026-03-01  
+**[Kiro 签名]**
+Version: 2.0.0
+Date: 2026-03-01
 Status: Approved

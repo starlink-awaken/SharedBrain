@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_16_personality_metrics_standard.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 📊 人格相干性度量标准 (Personality Metrics Standard)
@@ -18,7 +22,7 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_16_personality_metrics_st
 ## 0. 形式化摘要 ≝
 
 ```logic
-Measure_Coherence(Action, Baseline) : 
+Measure_Coherence(Action, Baseline) :
     Let Vector_A ≝ Embed(Action.Intent)
     Let Vector_B ≝ Embed(Baseline.Traits)
     Result ≝ Cosine_Similarity(Vector_A, Vector_B)

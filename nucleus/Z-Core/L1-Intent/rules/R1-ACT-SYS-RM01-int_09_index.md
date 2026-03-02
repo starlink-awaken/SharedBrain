@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: REQUIRED
 Summary: 意图 知识文档：RM01 int 09 index
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 <!-- AUTO-GENERATED: DO NOT EDIT -->

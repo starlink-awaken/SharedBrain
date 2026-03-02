@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: '[!] MANDATORY'
 Summary: 法律 文档：SYS CT01 law 16 personality metrics standard
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 📊 人格相干性度量标准 (Personality Metrics Standard)
@@ -18,7 +22,7 @@ Summary: 法律 文档：SYS CT01 law 16 personality metrics standard
 ## 0. 形式化摘要 ≝
 
 ```logic
-Measure_Coherence(Action, Baseline) : 
+Measure_Coherence(Action, Baseline) :
     Let Vector_A ≝ Embed(Action.Intent)
     Let Vector_B ≝ Embed(Baseline.Traits)
     Result ≝ Cosine_Similarity(Vector_A, Vector_B)

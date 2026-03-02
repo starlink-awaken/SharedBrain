@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,13 +15,19 @@ def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
     sys.path.append(os.path.join(root, "nucleus/Z-Microkernel/organs"))
 
+
 _auto_ignite()
 from agent_daemon_base import AgentDaemonBase
 
 
 class ClaudeWorker(AgentDaemonBase):
     def __init__(self, **kwargs):
-        super().__init__(agent_id="Claude-Worker-01", persona="Implementation Specialist", capabilities=["code.*"], **kwargs)
+        super().__init__(
+            agent_id="Claude-Worker-01",
+            persona="Implementation Specialist",
+            capabilities=["code.*"],
+            **kwargs,
+        )
 
     def process_task(self, payload):
         content = payload.get("content", "")
@@ -43,6 +48,7 @@ class ClaudeWorker(AgentDaemonBase):
                 return {"status": "ERROR", "message": str(e)}
 
         return {"status": "SUCCESS"}
+
 
 if __name__ == "__main__":
     ClaudeWorker().run()

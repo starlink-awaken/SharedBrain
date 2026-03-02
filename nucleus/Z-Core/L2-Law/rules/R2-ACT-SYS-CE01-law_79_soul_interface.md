@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_79_soul_interface.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🔌 Soul Interface — 角色接口标准
@@ -18,9 +22,9 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_79_soul_interface.md via 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Interface(Agent) : 
+Interface(Agent) :
     Define Port ≝ {Input: Intent, Output: Artifacts, Feedback: Nectar}
-    ∀ a ∈ Agent: 
+    ∀ a ∈ Agent:
         Connect(a, System) ↔ Implements(a, Soul_Interface)
     □ (Interaction ⊢ Sovereignty_Encryption)
 Constraint: "[!]" (Protocol_Fidelity)

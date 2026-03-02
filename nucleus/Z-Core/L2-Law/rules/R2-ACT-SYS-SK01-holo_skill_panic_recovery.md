@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-SK01-holo_skill_panic_recovery.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🚨 全息技能：Panic 自救 (Panic Recovery Protocol)

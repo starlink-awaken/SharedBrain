@@ -50,8 +50,8 @@ Symphony 协议定义了 D-Execution 域中 Agent 的协同作战规范，包括
 
 ### Phase 1: 理论锚定 (Anchoring)
 
-**主役**: kiro-cli  
-**输入**: 用户需求  
+**主役**: kiro-cli
+**输入**: 用户需求
 **输出**: 理论模型文档 (Markdown)
 
 **职责**:
@@ -71,8 +71,8 @@ Symphony 协议定义了 D-Execution 域中 Agent 的协同作战规范，包括
 
 ### Phase 2: 物理定界 (Scaffolding)
 
-**主役**: gemini-cli  
-**输入**: Phase 1 的理论模型文档  
+**主役**: gemini-cli
+**输入**: Phase 1 的理论模型文档
 **输出**: 物理目录结构 + 接口契约
 
 **职责**:
@@ -92,8 +92,8 @@ Symphony 协议定义了 D-Execution 域中 Agent 的协同作战规范，包括
 
 ### Phase 3: 重型实装 (Implementation)
 
-**主役**: claude-code  
-**输入**: Phase 2 的接口契约 + Phase 1 的算法协议  
+**主役**: claude-code
+**输入**: Phase 2 的接口契约 + Phase 1 的算法协议
 **输出**: 完整的业务代码 + 测试用例
 
 **职责**:
@@ -114,8 +114,8 @@ Symphony 协议定义了 D-Execution 域中 Agent 的协同作战规范，包括
 
 ### Phase 4: 微观抛光 (Polishing)
 
-**主役**: opencode + copilot  
-**输入**: Phase 3 的完整代码  
+**主役**: opencode + copilot
+**输入**: Phase 3 的完整代码
 **输出**: 文档 + 格式化代码 + 类型注解
 
 **职责**:
@@ -297,9 +297,8 @@ Phase 4 (opencode):
 
 ---
 
-**[Kiro 签名]**  
-Role: Protocol Designer  
-Timestamp: 2026-03-01 23:35  
-Version: 2.0.0  
+**[Kiro 签名]**
+Role: Protocol Designer
+Timestamp: 2026-03-01 23:35
+Version: 2.0.0
 Status: ACTIVE
-

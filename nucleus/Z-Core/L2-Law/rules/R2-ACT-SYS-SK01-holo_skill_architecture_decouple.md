@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-SK01-holo_skill_architecture_decouple.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🏗️ 全息技能：架构解耦 (Architecture Decoupling)
@@ -48,7 +52,7 @@ Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 对每个模块问：
   Q1: 这个模块有几个"变化的理由"？
   Q2: 如果需求 X 变化，哪些模块必须修改？
-  
+
 判定标准：
   单一职责 → 保持
   混合职责 → 按职责拆分为独立模块

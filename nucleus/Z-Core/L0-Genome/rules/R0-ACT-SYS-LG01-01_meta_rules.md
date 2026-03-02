@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0-Genome
 Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'Auto-distilled logic for R0-ACT-SYS-LG01-01_meta_rules.md via Shadow Reasoning.'
+Tags:
+- genome
+- ontology
 ---
 
 # ⚖️ 元规则 (META RULES)
@@ -19,7 +22,7 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-LG01-01_meta_rules.md via Shadow R
 
 ```logic
 META_RULES : Rule ⊂ Constraint
-∀ action ∈ System: 
+∀ action ∈ System:
     □ (Metabolism(action) ≤ Available_Energy) ∧
     □ (Priority(action) ≥ Context_Threshold)
 □ (Execution ↔ Reflection ↔ Mutation)

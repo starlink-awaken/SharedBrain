@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -75,8 +74,10 @@ class A2AProtocol(BaseMembrane):
         if not self._energy_ledger:
             try:
                 import sys
+
                 sys.path.append(os.path.join(os.getcwd(), "organs/D-Economy/organs"))
                 from energy_ledger import EnergyLedger
+
                 self._energy_ledger = EnergyLedger()
             except Exception as e:
                 print(f"[!] A2A failed to load EnergyLedger: {e}")
@@ -86,8 +87,10 @@ class A2AProtocol(BaseMembrane):
         if not self._registry:
             try:
                 import sys
+
                 sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
                 from capability_registry import CapabilityRegistry
+
                 self._registry = CapabilityRegistry()
             except Exception as e:
                 print(f"[!] A2A failed to load CapabilityRegistry: {e}")

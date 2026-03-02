@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -44,7 +43,7 @@ class DistillerDaemon:
         print("👻 [Distiller Daemon] 唤醒，检查是否有可优化的冗余记忆...")
 
         # 1. 检查 EU 是否富余 (例如 > 1000 EU 才执行后台优化)
-        current_eu = Ledger.get_balance('EU')
+        current_eu = Ledger.get_balance("EU")
         if current_eu < 1000.0:
             print(f"💤 [Distiller Daemon] 当前 EU ({current_eu}) 不足 1000.0，继续休眠。")
             return False
@@ -56,7 +55,7 @@ class DistillerDaemon:
             action_id=f"DAEMON_DISTILL_{int(time.time())}",
             eu_cost=20.0,
             nectar_gain=2.0,
-            description="Daemon performed background knowledge cleanup."
+            description="Daemon performed background knowledge cleanup.",
         )
 
         if meta_ok:
@@ -65,6 +64,7 @@ class DistillerDaemon:
         else:
             print("❌ [Distiller Daemon] 执行失败。")
             return False
+
 
 if __name__ == "__main__":
     daemon = DistillerDaemon()

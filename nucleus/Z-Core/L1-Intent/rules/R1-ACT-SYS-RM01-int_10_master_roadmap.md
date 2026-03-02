@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L1
 Constraint: '[!]'
 Summary: 意图 文档：RM01 int 10 master roadmap
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🗺️ Master Roadmap (主路线图) — Epoch Beta
@@ -18,7 +22,7 @@ Summary: 意图 文档：RM01 int 10 master roadmap
 ## 0. 形式化摘要 ≝
 
 ```logic
-Roadmap(Epoch_Beta) : 
+Roadmap(Epoch_Beta) :
     Milestones ≝ {Morphogenesis, Stabilization, Symbiosis}
     ∀ m ∈ Milestones: Complete(m) → Unlock(Next_Phase)
     □ (System_Status == Self_Healing)

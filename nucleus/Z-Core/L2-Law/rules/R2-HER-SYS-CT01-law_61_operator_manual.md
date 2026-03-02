@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: REQUIRED
 Summary: 法律 文档：SYS CT01 law 61 operator manual
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 📖 Operator Manual — How to Execute Governance Tasks
@@ -607,8 +611,8 @@ EOF
 
 ---
 
-**Last Updated**: 2026-02-19  
-**Authority**: SOUL.md § 2.1, § 4.2  
+**Last Updated**: 2026-02-19
+**Authority**: SOUL.md § 2.1, § 4.2
 **Constraint**: REQUIRED (For BOARD/ADMIN operations)
 
 ## 元机制族引用

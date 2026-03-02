@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -106,11 +105,13 @@ class PhagocyteCore:
             return False
 
         try:
-            with open(file_path, encoding='utf-8') as f:
+            with open(file_path, encoding="utf-8") as f:
                 legacy_code = f.read()
 
             # 1. 应用重构模板
-            refactored_code = self._refactor_engine.apply_template("l3_organ", legacy_code, metadata)
+            refactored_code = self._refactor_engine.apply_template(
+                "l3_organ", legacy_code, metadata
+            )
 
             # 2. 免疫审计
             result = self._auditor.audit(payload=refactored_code)

@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 法律 文档：SYS CT01 law 90 zeroclaw interface
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🦀 CapabilityMesh 硬件接口规范 (CapabilityMesh Interface Spec)

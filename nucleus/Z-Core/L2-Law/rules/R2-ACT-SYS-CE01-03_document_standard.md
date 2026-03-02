@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-03_document_standard.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 📄 B-OS 文档与资产标准 (Document & Artifact Standard)
@@ -18,7 +22,7 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-03_document_standard.md via S
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document_Standard(File) : 
+Document_Standard(File) :
     Requires(Frontmatter) ∧ Requires(Formalism_Summary) ∧ Requires(Constraint_Matrix)
     Validate(Frontmatter.Layer) ∈ [-2..4]
     Validate(Naming_Convention) == "lowercase-kebab-case"

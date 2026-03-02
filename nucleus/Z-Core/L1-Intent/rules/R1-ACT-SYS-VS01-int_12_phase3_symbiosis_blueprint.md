@@ -6,6 +6,10 @@ Owner: '@Board'
 Layer: L1
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 意图 文档：VS01 int 12 phase3 symbiosis blueprint
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # Phase 3: Symbiosis — Strategic Blueprint

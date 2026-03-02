@@ -7,9 +7,8 @@ Layer: L0-Genome
 Constraint: "[!!] 这是遗留文档，仅作参考，不应作为活跃规则使用"
 Summary: "B-OS 系统的身份定义，包含协议、标准和权威参考"
 Tags:
-- legacy
-- identity
-- reference
+- genome
+- ontology
 ---
 
 # 🏛️ R0-LEGACY-00-IDENTITY

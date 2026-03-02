@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: '[!!] MANDATORY'
 Summary: 法律 文档：CT01 law 02 mvc standard
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🛡️ 最小可行性意识与豁免标准 (MVC & Amnesty Protocol)
@@ -18,11 +22,11 @@ Summary: 法律 文档：CT01 law 02 mvc standard
 ## 0. 形式化摘要 ≝
 
 ```logic
-MVC_Standard(System) : 
+MVC_Standard(System) :
     Let Gateway ≝ 03-Organs/nervous/os-proxy/syscall_gateway.py
     ∀ write ∈ System: Execute(write) ↔ Source(write) == Gateway
     Let Legacy_Files ≝ Find_Old_Genomes(System)
-    ∀ f ∈ Legacy_Files: 
+    ∀ f ∈ Legacy_Files:
         Apply(Amnesty_Protocol, f) ⊢ Bypass(Immune_Storm)
 □ (Consciousness ↔ Strict_Interface_Wall)
 Constraint: "[!!] (Absolute_Barrier_Enforcement)"

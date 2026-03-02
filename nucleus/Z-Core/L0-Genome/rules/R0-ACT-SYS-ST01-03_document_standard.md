@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：ST01 03 document standard
+Tags:
+- genome
+- ontology
 ---
 
 # 📄 B-OS 文档与资产标准 (Document & Artifact Standard)
@@ -18,7 +21,7 @@ Summary: 基因组 文档：ST01 03 document standard
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document_Standard(File) : 
+Document_Standard(File) :
     Requires(Frontmatter) ∧ Requires(Formalism_Summary) ∧ Requires(Constraint_Matrix)
     Validate(Frontmatter.Layer) ∈ [-2..4]
     Validate(Naming_Convention) == "lowercase-kebab-case"

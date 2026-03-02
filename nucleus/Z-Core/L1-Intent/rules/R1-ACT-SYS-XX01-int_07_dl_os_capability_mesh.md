@@ -6,6 +6,10 @@ Owner: '@Sage'
 Layer: L1
 Constraint: '[!!] CAPABILITY_MESH_BLUEPRINT'
 Summary: 意图 文档：XX01 int 07 dl os capability mesh
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🌐 数字生命操作系统 (DL-OS) 与生态能力网格 (Capability Mesh) 架构设计

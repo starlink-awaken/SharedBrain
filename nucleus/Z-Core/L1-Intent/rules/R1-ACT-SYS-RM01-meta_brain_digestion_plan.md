@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L1-Intent
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 针对历史全集 MetaSharedBrain 的全量语义消化与逆转录计划。
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🗺️ TSK-601: MetaSharedBrain 逻辑萃取计划
@@ -23,7 +27,7 @@ Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
 > **AI 指引**: 此任务是系统“获取先祖智慧”的关键路径。一旦当前利维坦并网任务达到稳态，必须立即拉起全员 Agent 对该目录进行“地毯式扫描”与“碎片化同化”。
 
 ## 1. 消化范畴
-- **路径**: 
+- **路径**:
 - **目标**: 寻找与当前 HRAM、A2A 协议相干的早期实验性代码、提示词模板及角色定义。
 
 ## 2. 并行执行策略

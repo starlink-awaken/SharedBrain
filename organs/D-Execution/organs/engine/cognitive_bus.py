@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -62,7 +61,7 @@ class CognitiveBus(BaseMembrane):
         self,
         prompt: str,
         context: dict[str, Any] | None = None,
-        schema: dict[str, Any] | None = None
+        schema: dict[str, Any] | None = None,
     ) -> dict[str, Any] | None:
         """
         核心推理接口 — 产生认知输出
@@ -139,15 +138,13 @@ class CognitiveBus(BaseMembrane):
         return {"focus": focus, "distilled": result.get("response"), "mode": "Self"}
 
     def _call_internal_adapter(
-        self,
-        prompt: str,
-        context: dict[str, Any] | None,
-        schema: dict[str, Any] | None
+        self, prompt: str, context: dict[str, Any] | None, schema: dict[str, Any] | None
     ) -> dict[str, Any]:
         """Self 模式的内部 LLM 调用 — 通过 llm_adapter.StandardAdapter 执行。"""
         print(f"⚙️ [S-CPU] 发起 LLM 调用 [persona={self.active_persona}]...")
         try:
             from llm_adapter import get_default_adapter
+
             adapter = get_default_adapter()
             return adapter.chat(prompt, context=context, schema=schema)
         except ImportError:
@@ -157,4 +154,3 @@ class CognitiveBus(BaseMembrane):
 
 # 模块级全局单例
 Bus = CognitiveBus()
-

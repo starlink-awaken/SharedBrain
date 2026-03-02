@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,9 +16,9 @@ class BindingStrategy(ABC):
     """绑定策略抽象基类"""
 
     @abstractmethod
-    def select_worker(self,
-                     role_profile,
-                     available_workers: list[WorkerAbstract]) -> WorkerAbstract | None:
+    def select_worker(
+        self, role_profile, available_workers: list[WorkerAbstract]
+    ) -> WorkerAbstract | None:
         """选择 Worker"""
         pass
 
@@ -27,6 +26,7 @@ class BindingStrategy(ABC):
     def should_rebind(self, role_id: str, current_worker: WorkerAbstract) -> bool:
         """判断是否需要重新绑定"""
         pass
+
 
 class OnDemandBinding(BindingStrategy):
     """按需绑定策略 - 每次任务都重新分配"""
@@ -42,6 +42,7 @@ class OnDemandBinding(BindingStrategy):
     def should_rebind(self, role_id, current_worker):
         """每次任务后都重新绑定"""
         return True
+
 
 class LongTermBinding(BindingStrategy):
     """长期绑定策略 - 角色长期绑定到同一个 Worker"""
@@ -71,6 +72,7 @@ class LongTermBinding(BindingStrategy):
     def should_rebind(self, role_id, current_worker):
         """只有在 Worker 不可用时才重新绑定"""
         return current_worker.status == WorkerStatus.OFFLINE
+
 
 class HybridBinding(BindingStrategy):
     """混合策略 - 核心角色长期绑定，临时角色按需分配"""

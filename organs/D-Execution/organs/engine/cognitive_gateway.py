@@ -14,14 +14,14 @@ import os
 import sqlite3
 import sys
 import time
-from typing import Any, List, Optional
+from typing import Any
 
 from base_membrane import BaseMembrane
 from synapse_hub import Hub
 
 # 注入 Spore 引擎组件 (Surgery 3 & 6: Cognitive Injection)
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-sys.path.insert(0, os.path.join(BOS_ROOT, 'nucleus/Z-Spore/engine'))
+sys.path.insert(0, os.path.join(BOS_ROOT, "nucleus/Z-Spore/engine"))
 try:
     from context_compressor import ContextCompressor
     from vector_indexer import VectorIndexer
@@ -33,8 +33,10 @@ except ImportError:
 class CognitiveGateway(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/cognitive_gateway.py")
-        self.db_path = db_path or os.environ.get("BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db")
-        self._circuit_breakers = {} # tool_id -> last_fail_time
+        self.db_path = db_path or os.environ.get(
+            "BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db"
+        )
+        self._circuit_breakers = {}  # tool_id -> last_fail_time
 
         # 初始化检索引擎
         self._compressor = ContextCompressor() if ContextCompressor else None
@@ -55,7 +57,8 @@ class CognitiveGateway(BaseMembrane):
 
     def initialize(self) -> None:
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS cognitive_pools (
                 model_id      TEXT PRIMARY KEY,
                 synapse_id    TEXT NOT NULL,
@@ -67,10 +70,18 @@ class CognitiveGateway(BaseMembrane):
                 quota_remains REAL NOT NULL DEFAULT 1.0,
                 status        TEXT NOT NULL DEFAULT 'ONLINE',
                 last_update   REAL NOT NULL
-            );""")
+            );"""
+            )
             conn.commit()
 
-    def call(self, prompt: str, iq_req: float = 5.0, spec: str = "general", seed_node_ids: List[str] | None = None, **kwargs) -> dict[str, Any]:
+    def call(
+        self,
+        prompt: str,
+        iq_req: float = 5.0,
+        spec: str = "general",
+        seed_node_ids: list[str] | None = None,
+        **kwargs,
+    ) -> dict[str, Any]:
         """[利维坦真实调用入口] 执行智能调度与上下文注入。
 
         Args:
@@ -86,25 +97,28 @@ class CognitiveGateway(BaseMembrane):
         # 1. 动态套利匹配
         best_node = self._arbitrage_match(iq_req, spec)
         if not best_node:
-            return {"status": "error", "message": "No suitable resource found or all nodes circuit-broken."}
+            return {
+                "status": "error",
+                "message": "No suitable resource found or all nodes circuit-broken.",
+            }
 
         # 2. 混合上下文智力插管 (Phase 2 Evolution)
         internal_context = self._hybrid_retrieval(prompt, seed_node_ids)
-        
+
         # 3. 外部信息获取 (Phase 3 Enhancement - ⚠️ 默认关闭以避免性能抖动)
         # external_context = self._external_retrieval(prompt)
         external_context = None
-        
+
         # 4. 上下文融合
         full_context = self._merge_contexts(internal_context, external_context)
         if full_context:
             prompt = f"{full_context}\n\nUSER_PROMPT: {prompt}"
 
-        tool_id = best_node['synapse_id'].replace("synapse-", "")
+        tool_id = best_node["synapse_id"].replace("synapse-", "")
         print(f"🎯 [Arbitrage] 物理链路激活: {tool_id} -> {best_node['model_id']}")
 
         # 3. 物理委派
-        params = {"prompt": prompt, "model": best_node['model_id']}
+        params = {"prompt": prompt, "model": best_node["model_id"]}
         action = "generate" if "ollama" in tool_id else "chat"
 
         try:
@@ -112,16 +126,16 @@ class CognitiveGateway(BaseMembrane):
             res = Hub.call(tool_id, action, params)
             duration = (time.time() - start_t) * 1000
 
-            if res['status'] == 'success':
+            if res["status"] == "success":
                 return {
                     "status": "success",
-                    "content": res['data'],
+                    "content": res["data"],
                     "metadata": {
-                        "node": best_node['model_id'],
-                        "provider": best_node['provider_id'],
+                        "node": best_node["model_id"],
+                        "provider": best_node["provider_id"],
                         "duration_ms": duration,
-                        "usage": res.get("usage") # [Evolution V2] 透传 Usage
-                    }
+                        "usage": res.get("usage"),  # [Evolution V2] 透传 Usage
+                    },
                 }
             else:
                 self._circuit_breakers[tool_id] = time.time()
@@ -130,7 +144,7 @@ class CognitiveGateway(BaseMembrane):
             self._circuit_breakers[tool_id] = time.time()
             return {"status": "error", "message": str(e)}
 
-    def _hybrid_retrieval(self, prompt: str, seed_node_ids: List[str] | None = None) -> str | None:
+    def _hybrid_retrieval(self, prompt: str, seed_node_ids: list[str] | None = None) -> str | None:
         """执行物理拓扑与语义向量的混合检索。
 
         Args:
@@ -185,57 +199,54 @@ class CognitiveGateway(BaseMembrane):
             融合后的外部上下文或 None。
         """
         import hashlib
-        
+
         # 1. 检查缓存
         cache_key = hashlib.md5(prompt.encode()).hexdigest()
         if use_cache and cache_key in self._cache:
             cached = self._cache[cache_key]
             # 检查缓存是否过期（10分钟）
-            if time.time() - cached['timestamp'] < 600:
+            if time.time() - cached["timestamp"] < 600:
                 print(f"💾 [External] 缓存命中: {cache_key[:8]}...")
-                return cached['content']
+                return cached["content"]
             else:
                 # 删除过期缓存
                 del self._cache[cache_key]
-        
+
         all_contexts = []
-        
+
         # 2. 文档检索
         doc_ctx = self._retrieve_from_document(prompt)
         if doc_ctx:
             all_contexts.append(doc_ctx)
-            print(f"📄 [External] 注入文档上下文")
-        
+            print("📄 [External] 注入文档上下文")
+
         # 3. 代码检索
         code_ctx = self._retrieve_from_code(prompt)
         if code_ctx:
             all_contexts.append(code_ctx)
-            print(f"💻 [External] 注入代码上下文")
-        
+            print("💻 [External] 注入代码上下文")
+
         # 4. API 检索
         api_ctx = self._call_external_api(prompt)
         if api_ctx:
             all_contexts.append(api_ctx)
-            print(f"🌐 [External] 注入 API 上下文")
-        
+            print("🌐 [External] 注入 API 上下文")
+
         if not all_contexts:
             return None
-        
+
         result = "\n\n".join(all_contexts)
-        
+
         # 3. 更新缓存
         if use_cache:
-            self._cache[cache_key] = {
-                'content': result,
-                'timestamp': time.time()
-            }
+            self._cache[cache_key] = {"content": result, "timestamp": time.time()}
             # 限制缓存大小
             if len(self._cache) > self._cache_max_size:
                 # 删除最旧的 50% 缓存条目
-                sorted_items = sorted(self._cache.items(), key=lambda x: x[1]['timestamp'])
-                for key, _ in sorted_items[:self._cache_max_size // 2]:
+                sorted_items = sorted(self._cache.items(), key=lambda x: x[1]["timestamp"])
+                for key, _ in sorted_items[: self._cache_max_size // 2]:
                     del self._cache[key]
-        
+
         return result
 
     def _merge_contexts(self, internal_ctx: str | None, external_ctx: str | None) -> str | None:
@@ -249,20 +260,21 @@ class CognitiveGateway(BaseMembrane):
             合并后的文本。
         """
         contexts = []
-        
+
         if internal_ctx:
             contexts.append("# Internal Context\n" + internal_ctx)
-        
+
         if external_ctx:
             contexts.append("# External Context\n" + external_ctx)
-        
+
         return "\n\n".join(contexts) if contexts else None
 
-    def _extract_document_references(self, prompt: str) -> List[str]:
+    def _extract_document_references(self, prompt: str) -> list[str]:
         """从 prompt 中提取文档引用"""
         import re
+
         # 匹配 docs/*.md 或类似的文档路径
-        pattern = r'(?:docs/|documentation/)?(?:[\w-]+/)*[\w-]+\.md'
+        pattern = r"(?:docs/|documentation/)?(?:[\w-]+/)*[\w-]+\.md"
         matches = re.findall(pattern, prompt)
         return matches
 
@@ -272,31 +284,32 @@ class CognitiveGateway(BaseMembrane):
             refs = self._extract_document_references(prompt)
             if not refs:
                 return None
-            
+
             # 查找第一个存在的文档
             for ref in refs:
                 doc_path = os.path.join(BOS_ROOT, ref)
                 if os.path.exists(doc_path):
-                    with open(doc_path, 'r', encoding='utf-8') as f:
+                    with open(doc_path, encoding="utf-8") as f:
                         content = f.read()
-                    
+
                     # 简单提取：返回前 2000 个字符（实际应该根据 prompt 进行智能提取）
                     summary = content[:2000]
                     if len(content) > 2000:
                         summary += "\n... (内容截断)"
-                    
+
                     return f"Document: {ref}\n\n{summary}"
-            
+
             return None
         except Exception as e:
             print(f"⚠️ [External] 文档检索失败: {e}")
             return None
 
-    def _extract_code_references(self, prompt: str) -> List[str]:
+    def _extract_code_references(self, prompt: str) -> list[str]:
         """从 prompt 中提取代码引用（函数名、类名）"""
         import re
+
         # 匹配类名或函数名
-        pattern = r'\b(?:class|def|function)\s+([A-Z][a-zA-Z0-9_]*)\b'
+        pattern = r"\b(?:class|def|function)\s+([A-Z][a-zA-Z0-9_]*)\b"
         matches = re.findall(pattern, prompt)
         return matches
 
@@ -315,14 +328,13 @@ class CognitiveGateway(BaseMembrane):
 
     def _extract_api_references(self, prompt: str) -> dict | None:
         """从 prompt 中提取 API 调用需求"""
-        import re
         # 检测 GitHub API、NPM API、PyPI API 等关键词
-        if any(keyword in prompt.lower() for keyword in ['github', 'repo', 'repository']):
-            return {'type': 'github', 'target': 'repository'}
-        elif any(keyword in prompt.lower() for keyword in ['npm', 'package']):
-            return {'type': 'npm', 'target': 'package'}
-        elif any(keyword in prompt.lower() for keyword in ['pypi', 'python package']):
-            return {'type': 'pypi', 'target': 'package'}
+        if any(keyword in prompt.lower() for keyword in ["github", "repo", "repository"]):
+            return {"type": "github", "target": "repository"}
+        elif any(keyword in prompt.lower() for keyword in ["npm", "package"]):
+            return {"type": "npm", "target": "package"}
+        elif any(keyword in prompt.lower() for keyword in ["pypi", "python package"]):
+            return {"type": "pypi", "target": "package"}
         return None
 
     def _call_external_api(self, prompt: str) -> str | None:
@@ -331,16 +343,16 @@ class CognitiveGateway(BaseMembrane):
             api_ref = self._extract_api_references(prompt)
             if not api_ref:
                 return None
-            
+
             # 简单实现：返回 API 类型的说明
             # 实际应该调用真实的 API
-            if api_ref['type'] == 'github':
+            if api_ref["type"] == "github":
                 return "GitHub API: 检测到 GitHub 相关请求（需要实现真实 API 调用）"
-            elif api_ref['type'] == 'npm':
+            elif api_ref["type"] == "npm":
                 return "NPM API: 检测到 NPM 包相关请求（需要实现真实 API 调用）"
-            elif api_ref['type'] == 'pypi':
+            elif api_ref["type"] == "pypi":
                 return "PyPI API: 检测到 Python 包相关请求（需要实现真实 API 调用）"
-            
+
             return None
         except Exception as e:
             print(f"⚠️ [External] API 调用失败: {e}")
@@ -353,21 +365,30 @@ class CognitiveGateway(BaseMembrane):
             rows = conn.execute("SELECT * FROM cognitive_pools WHERE status='ONLINE'").fetchall()
             for row in rows:
                 n = dict(row)
-                tool_id = n['synapse_id'].replace("synapse-", "")
+                tool_id = n["synapse_id"].replace("synapse-", "")
 
                 if tool_id in self._circuit_breakers:
-                    if now - self._circuit_breakers[tool_id] < 60: continue
+                    if now - self._circuit_breakers[tool_id] < 60:
+                        continue
 
-                if n['iq_level'] < iq_req: continue
+                if n["iq_level"] < iq_req:
+                    continue
 
                 is_local = 1 if "ollama" in tool_id else 0
-                score = (min(n['iq_level'] / iq_req, 1.0) * 50) + (40 if n['is_free'] else 0) + (20 if is_local else 0)
+                score = (
+                    (min(n["iq_level"] / iq_req, 1.0) * 50)
+                    + (40 if n["is_free"] else 0)
+                    + (20 if is_local else 0)
+                )
                 candidates.append((score, n))
 
-        if not candidates: return None
+        if not candidates:
+            return None
         candidates.sort(key=lambda x: x[0], reverse=True)
         return candidates[0][1]
 
-    def validate_internal_state(self) -> bool: return True
+    def validate_internal_state(self) -> bool:
+        return True
+
 
 Gateway = CognitiveGateway()

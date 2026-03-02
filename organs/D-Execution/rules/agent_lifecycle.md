@@ -448,8 +448,8 @@ for agent_id in agents_to_stop:
 
 ---
 
-**[Kiro 签名]**  
-Role: Protocol Designer  
-Timestamp: 2026-03-01 23:50  
-Version: 1.0.0  
+**[Kiro 签名]**
+Role: Protocol Designer
+Timestamp: 2026-03-01 23:50
+Version: 1.0.0
 Status: ACTIVE

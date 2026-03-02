@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -95,7 +94,8 @@ class CapabilityRegistry(BaseMembrane):
     def initialize(self) -> None:
         with self._get_connection() as conn:
             # 1. Agent 实例表
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS agents (
                 instance_id    TEXT PRIMARY KEY,
                 agent_id       TEXT NOT NULL,
@@ -108,9 +108,11 @@ class CapabilityRegistry(BaseMembrane):
                 metadata       TEXT NOT NULL, -- JSON dict
                 status         TEXT NOT NULL, -- ONLINE, OFFLINE
                 last_seen      REAL NOT NULL
-            );""")
+            );"""
+            )
             # 2. 待处理任务队列 (撮合失败的任务进入此处)
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS pending_tasks (
                 task_id               TEXT PRIMARY KEY,
                 required_capabilities TEXT NOT NULL, -- JSON list
@@ -119,7 +121,8 @@ class CapabilityRegistry(BaseMembrane):
                 payload               TEXT NOT NULL, -- JSON dict
                 created_at            REAL NOT NULL,
                 expires_at            REAL NOT NULL
-            );""")
+            );"""
+            )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_agents_status ON agents(status);")
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tasks_priority ON pending_tasks(priority);"

@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: REQUIRED
 Summary: 法律 文档：CT01 law 05 agents
+Tags:
+- governance
+- law
+- rule
 ---
 
 <!-- AUTO-GENERATED: DO NOT EDIT -->

@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L-2
 Constraint: '''[!]'' MANDATORY'
 Summary: 系统 文档：ON01 04 symbolic logic
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 📐 符号逻辑与形式化推导 (Symbolic Logic)
@@ -18,9 +22,9 @@ Summary: 系统 文档：ON01 04 symbolic logic
 ## 0. 形式化摘要 ≝
 
 ```logic
-Logic_Engine(System) : 
+Logic_Engine(System) :
     Define Grammar ≝ DL-ASM/Logic
-    ∀ statement ∈ System_DNA: 
+    ∀ statement ∈ System_DNA:
         isVerifiable(statement) ↔ (Parse(statement) ⊢ Theorem)
     □ (Logic_Consistency == 1.00)
 Constraint: "[!]" (Strict_Formalism)

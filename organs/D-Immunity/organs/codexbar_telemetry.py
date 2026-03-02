@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -38,7 +37,7 @@ class CodexBarTelemetry(BaseMembrane):
         telemetry_data = {
             "codex-cli": random.uniform(0.8, 1.0),
             "claude-web": random.uniform(0.1, 0.3),  # 模拟濒临耗尽
-            "gemini-flash": 0.95
+            "gemini-flash": 0.95,
         }
         return telemetry_data
 
@@ -53,6 +52,7 @@ class CodexBarTelemetry(BaseMembrane):
 
     def validate_internal_state(self):
         return True
+
 
 if __name__ == "__main__":
     sensor = CodexBarTelemetry()

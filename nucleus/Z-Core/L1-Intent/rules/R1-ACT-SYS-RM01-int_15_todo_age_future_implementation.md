@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 意图 知识文档：RM01 int 15 todo age future implementation
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🚀 AGE 未来演进 - 全局 TODO
@@ -26,9 +30,9 @@ Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
 
 ## 📋 项目概述
 
-**项目名称**：AGE 未来演进（Phase 5-8）  
-**当前状态**：规划完成，待执行  
-**优先级**：P2（中优先级 - 战略项目，非紧急）  
+**项目名称**：AGE 未来演进（Phase 5-8）
+**当前状态**：规划完成，待执行
+**优先级**：P2（中优先级 - 战略项目，非紧急）
 **复杂度**：⭐⭐⭐⭐⭐（非常高）
 
 **为什么暂缓**：
@@ -389,9 +393,9 @@ Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
 
 ---
 
-**状态**：📋 PENDING（规划完成，待合适时机启动）  
-**优先级**：P2（中优先级 - 战略项目）  
-**下次评审**：2026-05-01  
+**状态**：📋 PENDING（规划完成，待合适时机启动）
+**优先级**：P2（中优先级 - 战略项目）
+**下次评审**：2026-05-01
 **负责人**：@Prime
 
 ---

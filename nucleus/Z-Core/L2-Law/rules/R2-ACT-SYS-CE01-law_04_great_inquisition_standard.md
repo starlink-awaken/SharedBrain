@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_04_great_inquisition_standard.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # ⚖️ 万物相干性大审判 (The Great Coherence Inquisition)
@@ -18,12 +22,12 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_04_great_inquisition_stan
 ## 0. 形式化摘要 ≝
 
 ```logic
-Inquisition(Node) ≝ 
+Inquisition(Node) ≝
     Let Score = Coherence_Score(Node)
     If Score ≥ Threshold ⊢ Reinforce_Edges(Node)
     If Score < Threshold ∧ Essential(Node) ⊢ Repair_Relations(Node)
     If Score < Threshold ∧ ¬Essential(Node) ⊢ Digest(Node) ∨ Apoptosis(Node)
-Coherence_Score ≝ 
+Coherence_Score ≝
     (Up_Alignment + Down_Materialization + Horizontal_Dependency + Domain_Fit) / 4.0
 Constraint: "[!!] (No_Orphaned_Existence)"
 ```

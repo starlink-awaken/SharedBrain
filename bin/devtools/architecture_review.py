@@ -36,12 +36,12 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 
 @dataclass
 class ArchitectureIssue:
     """Represents an architecture issue found during review."""
+
     issue_type: str  # entropy, cycle, breaking_change, orphan, depth
     severity: str  # critical, high, medium, low
     file_path: str
@@ -63,6 +63,7 @@ class ArchitectureIssue:
 @dataclass
 class ModuleMetrics:
     """Metrics for a single module."""
+
     name: str
     file_count: int
     total_lines: int
@@ -88,6 +89,7 @@ class ModuleMetrics:
 @dataclass
 class ArchitectureReport:
     """Overall architecture review report."""
+
     total_files: int
     total_lines: int
     total_modules: int
@@ -217,11 +219,12 @@ class ArchitectureAnalyzer:
 
     def _scan_files(self):
         """Scan all Python files and organize by module."""
-        for file_path in self.root_dir.rglob('*.py'):
+        for file_path in self.root_dir.rglob("*.py"):
             # Skip test files and caches
-            if any(excl in str(file_path) for excl in [
-                '__pycache__', '.git', 'node_modules', '.venv', 'test'
-            ]):
+            if any(
+                excl in str(file_path)
+                for excl in ["__pycache__", ".git", "node_modules", ".venv", "test"]
+            ):
                 continue
 
             # Extract module name from file path
@@ -230,7 +233,7 @@ class ArchitectureAnalyzer:
 
             # Determine module name (use parent directory or file name)
             if len(parts) > 1:
-                module = '/'.join(parts[:-1])
+                module = "/".join(parts[:-1])
             else:
                 module = rel_path.stem
 
@@ -241,7 +244,7 @@ class ArchitectureAnalyzer:
         for module, files in self.module_files.items():
             for file_path in files:
                 try:
-                    with open(file_path, encoding='utf-8') as f:
+                    with open(file_path, encoding="utf-8") as f:
                         content = f.read()
 
                     tree = ast.parse(content, filename=str(file_path))
@@ -269,18 +272,18 @@ class ArchitectureAnalyzer:
         """Resolve a module name to a path."""
         # This is a simplified resolution - in reality, you'd need
         # to consider sys.path and Python's module resolution rules
-        parts = module_name.split('.')
+        parts = module_name.split(".")
 
         # Try to find a matching directory or file
         for i in range(len(parts), 0, -1):
-            test_path = self.root_dir / '/'.join(parts[:i])
+            test_path = self.root_dir / "/".join(parts[:i])
             if test_path.is_dir():
-                return '/'.join(parts[:i])
+                return "/".join(parts[:i])
 
         # Try to find as a file
         test_file = self.root_dir / f"{module_name.replace('.', '/')}.py"
         if test_file.exists():
-            return module_name.replace('.', '/')
+            return module_name.replace(".", "/")
 
         return None
 
@@ -327,27 +330,31 @@ class ArchitectureAnalyzer:
 
             if in_degree == 0 and out_degree == 0 and len(self.module_files[module]) > 1:
                 # Only flag if module has multiple files (might indicate disorganization)
-                self.issues.append(ArchitectureIssue(
-                    issue_type="orphan",
-                    severity="low",
-                    file_path=module,
-                    description=f"Module '{module}' has no dependencies and no dependents",
-                    suggestion="Consider if this module is still needed or can be integrated with other modules",
-                ))
+                self.issues.append(
+                    ArchitectureIssue(
+                        issue_type="orphan",
+                        severity="low",
+                        file_path=module,
+                        description=f"Module '{module}' has no dependencies and no dependents",
+                        suggestion="Consider if this module is still needed or can be integrated with other modules",
+                    )
+                )
 
     def _find_deep_modules(self):
         """Find modules with excessive depth."""
-        for module, files in self.module_files.items():
-            depth = len(module.split('/'))
+        for module, _files in self.module_files.items():
+            depth = len(module.split("/"))
             if depth > 6:
-                self.issues.append(ArchitectureIssue(
-                    issue_type="depth",
-                    severity="medium",
-                    file_path=module,
-                    description=f"Module '{module}' is {depth} levels deep",
-                    metric=float(depth),
-                    suggestion="Consider flattening the directory structure to reduce complexity",
-                ))
+                self.issues.append(
+                    ArchitectureIssue(
+                        issue_type="depth",
+                        severity="medium",
+                        file_path=module,
+                        description=f"Module '{module}' is {depth} levels deep",
+                        metric=float(depth),
+                        suggestion="Consider flattening the directory structure to reduce complexity",
+                    )
+                )
 
     def _build_module_metrics(self) -> list[ModuleMetrics]:
         """Build metrics for each module."""
@@ -358,20 +365,22 @@ class ArchitectureAnalyzer:
             total_lines = sum(self._count_lines(f) for f in files)
             import_count = self.dependency_graph.get_out_degree(module)
             export_count = self.dependency_graph.get_in_degree(module)
-            depth = len(module.split('/'))
+            depth = len(module.split("/"))
             entropy = self._calculate_module_entropy(module)
             impact_radius = import_count * 0.6 + export_count * 0.4
 
-            metrics.append(ModuleMetrics(
-                name=module,
-                file_count=file_count,
-                total_lines=total_lines,
-                import_count=import_count,
-                export_count=export_count,
-                depth=depth,
-                entropy=entropy,
-                impact_radius=impact_radius,
-            ))
+            metrics.append(
+                ModuleMetrics(
+                    name=module,
+                    file_count=file_count,
+                    total_lines=total_lines,
+                    import_count=import_count,
+                    export_count=export_count,
+                    depth=depth,
+                    entropy=entropy,
+                    impact_radius=impact_radius,
+                )
+            )
 
         # Sort by impact radius (descending)
         metrics.sort(key=lambda m: m.impact_radius, reverse=True)
@@ -399,18 +408,14 @@ class ArchitectureAnalyzer:
     def _count_lines(self, file_path: Path) -> int:
         """Count lines in a file."""
         try:
-            with open(file_path, encoding='utf-8') as f:
+            with open(file_path, encoding="utf-8") as f:
                 return len(f.readlines())
         except Exception:
             return 0
 
     def _count_total_lines(self) -> int:
         """Count total lines across all files."""
-        return sum(
-            self._count_lines(f)
-            for files in self.module_files.values()
-            for f in files
-        )
+        return sum(self._count_lines(f) for files in self.module_files.values() for f in files)
 
 
 def print_report(report: ArchitectureReport):
@@ -453,15 +458,15 @@ def print_report(report: ArchitectureReport):
         for issue in report.issues:
             by_severity[issue.severity].append(issue)
 
-        for severity in ['critical', 'high', 'medium', 'low']:
+        for severity in ["critical", "high", "medium", "low"]:
             if severity not in by_severity:
                 continue
 
             severity_symbol = {
-                'critical': '🔴',
-                'high': '🟠',
-                'medium': '🟡',
-                'low': '🟢',
+                "critical": "🔴",
+                "high": "🟠",
+                "medium": "🟡",
+                "low": "🟢",
             }[severity]
 
             print(f"\n{severity_symbol} {severity.upper()} ({len(by_severity[severity])}):")
@@ -482,31 +487,22 @@ def print_json_report(report: ArchitectureReport):
 
 def main() -> int:
     """Main entry point."""
-    parser = argparse.ArgumentParser(
-        description="Review architecture quality in SharedBrain B-OS"
-    )
+    parser = argparse.ArgumentParser(description="Review architecture quality in SharedBrain B-OS")
     parser.add_argument(
         "--root",
         type=Path,
         default=Path.cwd(),
-        help="Root directory of the project (default: current directory)"
+        help="Root directory of the project (default: current directory)",
     )
     parser.add_argument(
-        "--format",
-        choices=["text", "json"],
-        default="text",
-        help="Output format (default: text)"
+        "--format", choices=["text", "json"], default="text", help="Output format (default: text)"
     )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        help="Write report to file instead of stdout"
-    )
+    parser.add_argument("--output", type=Path, help="Write report to file instead of stdout")
     parser.add_argument(
         "--min-severity",
         choices=["critical", "high", "medium", "low"],
         default="low",
-        help="Minimum severity level to report (default: low)"
+        help="Minimum severity level to report (default: low)",
     )
 
     args = parser.parse_args()
@@ -518,10 +514,7 @@ def main() -> int:
     # Filter issues by severity
     severity_order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
     min_level = severity_order[args.min_severity]
-    report.issues = [
-        i for i in report.issues
-        if severity_order[i.severity] <= min_level
-    ]
+    report.issues = [i for i in report.issues if severity_order[i.severity] <= min_level]
     report.issue_count = len(report.issues)
 
     # Generate report
@@ -538,7 +531,7 @@ def main() -> int:
 
     # Write output
     if args.output:
-        with open(args.output, 'w', encoding='utf-8') as f:
+        with open(args.output, "w", encoding="utf-8") as f:
             f.write(output)
         print(f"Report written to {args.output}")
     else:

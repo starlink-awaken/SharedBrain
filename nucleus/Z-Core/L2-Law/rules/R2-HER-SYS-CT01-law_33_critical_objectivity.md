@@ -6,6 +6,10 @@ Owner: TBD
 Layer: L2
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 法律 文档：SYS CT01 law 33 critical objectivity
+Tags:
+- governance
+- law
+- rule
 ---
 
 # OLP Protocol: Critical Objectivity & Logical Proof

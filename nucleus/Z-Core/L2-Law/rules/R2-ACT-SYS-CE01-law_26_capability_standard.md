@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_26_capability_standard.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🧬 Capability Standard — Agent Authority Matrix
@@ -371,8 +375,8 @@ AGENT wants to modify system_config.yaml
 
 ---
 
-**Last Updated**: 2026-02-19  
-**Authority**: SOUL.md § 1.2, § 2.1  
+**Last Updated**: 2026-02-19
+**Authority**: SOUL.md § 1.2, § 2.1
 **Constraint**: NON-NEGOTIABLE (Constitutional requirement)
 
 ### V5.2 战略权限扩展

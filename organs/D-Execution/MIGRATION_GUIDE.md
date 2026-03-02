@@ -23,9 +23,9 @@ Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.m
 
 
 
-**版本**: 2.0.0  
-**作者**: @Kiro  
-**日期**: 2026-03-01  
+**版本**: 2.0.0
+**作者**: @Kiro
+**日期**: 2026-03-01
 **目标读者**: 系统维护者、开发者
 
 ---
@@ -519,23 +519,23 @@ from tool_dispatcher import Dispatcher
 
 class WorkerManager:
     """兼容层：模拟旧的 WorkerManager API"""
-    
+
     def start_all(self):
         return Orchestrator.start_all()
-    
+
     def start_worker(self, worker_id):
         return Orchestrator.start_agent(worker_id)
-    
+
     def get_status(self):
         return Orchestrator.get_status()
 
 class Hub:
     """兼容层：模拟旧的 Hub API"""
-    
+
     @staticmethod
     def call(tool_id, action, params):
         return Dispatcher.call(tool_id, action, params)
-    
+
     @property
     def drivers(self):
         return Dispatcher.tools
@@ -579,7 +579,7 @@ class Hub:
 
 ---
 
-**[Kiro 签名]**  
-Version: 2.0.0  
-Date: 2026-03-01  
+**[Kiro 签名]**
+Version: 2.0.0
+Date: 2026-03-01
 Status: Production Ready

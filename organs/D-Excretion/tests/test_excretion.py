@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,7 +24,7 @@ class TestExcretion:
     @pytest.fixture
     def db_path(self):
         """创建临时数据库用于测试"""
-        fd, db_file = tempfile.mkstemp(suffix='.db')
+        fd, db_file = tempfile.mkstemp(suffix=".db")
         os.close(fd)
         return db_file
 
@@ -38,21 +37,21 @@ class TestExcretion:
 
     def test_archive_directory_structure(self):
         """测试归档目录结构"""
-        archive_dir = 'organs/D-Excretion/data/R6-ACT-EXC-archive/'
+        archive_dir = "organs/D-Excretion/data/R6-ACT-EXC-archive/"
         assert os.path.exists(archive_dir), "归档目录应存在"
 
     def test_cleanup_scripts_exist(self):
         """测试清理脚本存在性"""
         scripts = [
-            'organs/D-Excretion/data/R6-ACT-EXC-entropy-trial.sh',
-            'organs/D-Excretion/data/R6-ACT-EXC-snapshot-restore.sh'
+            "organs/D-Excretion/data/R6-ACT-EXC-entropy-trial.sh",
+            "organs/D-Excretion/data/R6-ACT-EXC-snapshot-restore.sh",
         ]
         for script in scripts:
-            script_path = f'../../{script}'
+            script_path = f"../../{script}"
             assert os.path.exists(script_path), f"清理脚本{script}应存在"
 
     def test_check_full_output(self):
         """测试自检输出文件"""
         # 测试check_full.txt文件
-        check_file = '../../organs/D-Excretion/data/R6-ACT-EXC-check_full.txt'
+        check_file = "../../organs/D-Excretion/data/R6-ACT-EXC-check_full.txt"
         assert os.path.exists(check_file), "自检输出文件应存在"

@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_02_mvc_standard.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🛡️ 最小可行性意识与豁免标准 (MVC & Amnesty Protocol)
@@ -18,11 +22,11 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_02_mvc_standard.md via Sh
 ## 0. 形式化摘要 ≝
 
 ```logic
-MVC_Standard(System) : 
+MVC_Standard(System) :
     Let Gateway ≝ 03-Organs/nervous/os-proxy/syscall_gateway.py
     ∀ write ∈ System: Execute(write) ↔ Source(write) == Gateway
     Let Legacy_Files ≝ Find_Old_Genomes(System)
-    ∀ f ∈ Legacy_Files: 
+    ∀ f ∈ Legacy_Files:
         Apply(Amnesty_Protocol, f) ⊢ Bypass(Immune_Storm)
 □ (Consciousness ↔ Strict_Interface_Wall)
 Constraint: "[!!] (Absolute_Barrier_Enforcement)"

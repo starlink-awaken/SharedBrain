@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -41,34 +40,43 @@ class ArchetypeDistiller:
             return False
 
         print(f"🧪 [Distiller] 正在萃取本质: {source_rel_path} -> {target_cat}")
-        content = source_p.read_text(encoding='utf-8')
+        content = source_p.read_text(encoding="utf-8")
         root_str = str(self.root)
         distilled_content = content.replace(root_str, "{{BOS_ROOT}}")
 
         fm_match = re.search(r"^---\s*\n(.*?)\n---\s*\n", distilled_content, re.DOTALL)
         if fm_match:
-            try: meta = yaml.safe_load(fm_match.group(1)) or {}
-            except Exception: meta = {}
+            try:
+                meta = yaml.safe_load(fm_match.group(1)) or {}
+            except Exception:
+                meta = {}
             template_meta = {
                 "Type": "Template",
                 "Status": "STABLE",
                 "Origin_Class": meta.get("Class", "Unknown"),
                 "Upstream": source_rel_path,
                 "Summary": f"Drawn from {source_p.name} for global reuse.",
-                "Archetype": {"Purity_Level": 1.0, "Parameters": [{"name": "ROOT", "placeholder": "{{BOS_ROOT}}"}]}
+                "Archetype": {
+                    "Purity_Level": 1.0,
+                    "Parameters": [{"name": "ROOT", "placeholder": "{{BOS_ROOT}}"}],
+                },
             }
-            if 'Membrane' in meta: template_meta['Membrane'] = meta['Membrane']
-            header = "---\n" + yaml.dump(template_meta, allow_unicode=True, sort_keys=False) + "---\n"
+            if "Membrane" in meta:
+                template_meta["Membrane"] = meta["Membrane"]
+            header = (
+                "---\n" + yaml.dump(template_meta, allow_unicode=True, sort_keys=False) + "---\n"
+            )
             body = re.sub(r"^---\s*\n.*?\n---\s*\n", "", distilled_content, flags=re.DOTALL).strip()
             distilled_content = header + "\n" + body
 
         target_p = self.archetype_base / target_cat / source_p.name
         target_p.parent.mkdir(parents=True, exist_ok=True)
-        target_p.write_text(distilled_content, encoding='utf-8')
+        target_p.write_text(distilled_content, encoding="utf-8")
         try:
             print(f"✅ [Distiller] 萃取完成: {target_p.relative_to(self.root)}")
         except Exception:
             print(f"✅ [Distiller] 萃取完成 (跨域): {target_p}")
         return True
+
 
 Distiller = ArchetypeDistiller()

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -55,8 +54,8 @@ class KnowledgeDistiller(BaseMembrane):
         # 调用网关
         res = Gateway.call(prompt, iq_req=8.0, spec="general")
 
-        if res.get('status') == 'success':
-            distilled_content = res.get('content', '')
+        if res.get("status") == "success":
+            distilled_content = res.get("content", "")
             self._save_knowledge(distilled_content, source_type)
             return distilled_content
         else:
@@ -82,7 +81,9 @@ Source: {source_type}
         path.write_text(content, encoding="utf-8")
         print(f"✅ [Distiller] 提纯产物已落盘: {path}")
 
-    def validate_internal_state(self) -> bool: return True
+    def validate_internal_state(self) -> bool:
+        return True
+
 
 Distiller = KnowledgeDistiller()
 

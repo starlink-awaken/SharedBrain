@@ -21,7 +21,7 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Semantic_Authenticity ≝ 
+Semantic_Authenticity ≝
     ∀ action ∈ (Digest ∪ Audit ∨ Synthesize):
         Evaluate(action) = Deep_Reading(Content) ∧ Cognitive_Dissonance_Check()
     ¬ (Evaluate(action) = Keyword_Match(Content) ∨ Length_Check(Content))

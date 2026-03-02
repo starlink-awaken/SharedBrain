@@ -6,6 +6,9 @@ Owner: '@Prime'
 Layer: L0
 Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'L0-Genome 入口 - 系统基因组，包含所有 L0 公理和元规则'
+Tags:
+- genome
+- ontology
 ---
 
 # L0-Genome Portal

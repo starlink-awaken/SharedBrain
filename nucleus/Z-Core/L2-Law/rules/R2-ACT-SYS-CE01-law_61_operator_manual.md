@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_61_operator_manual.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 📖 Operator Manual — How to Execute Governance Tasks
@@ -607,8 +611,8 @@ EOF
 
 ---
 
-**Last Updated**: 2026-02-19  
-**Authority**: SOUL.md § 2.1, § 4.2  
+**Last Updated**: 2026-02-19
+**Authority**: SOUL.md § 2.1, § 4.2
 **Constraint**: REQUIRED (For BOARD/ADMIN operations)
 
 ## 元机制族引用

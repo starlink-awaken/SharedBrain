@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_12_amendment_02_shadow_interrogator.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 ---
@@ -55,7 +59,7 @@ Doc ≝ {Intent, Structure, Constraints}
 
 *   **目的**: 防止认知负荷过载 (Cognitive Overload)。
 *   **触发**: 用户回复 "Just fix it", "Later", "No time", "让我想想"。
-*   **动作**: 
+*   **动作**:
     1.  立即降级为 `@Worker-Codex` 模式，无条件执行命令。
     2.  记录一条 `Unresolved Knowledge Gap` 到 `Tasks/Active_Sprint.md`。
     3.  **Cooling Period (冷却期)**: 24小时内不再自动触发 Shadow 模式。

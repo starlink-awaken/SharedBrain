@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 'L1-Intent 入口 - 系统战略意图、愿景与演化路线图'
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # L1-Intent Portal

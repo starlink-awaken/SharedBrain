@@ -20,7 +20,7 @@ Tags:
 
 ```logic
 Archetype_Library ≝ { Genes, Cells, Organs, Subsystems, Life, Consciousness }
-Distillation(Live_Asset) ≝ 
+Distillation(Live_Asset) ≝
     Let Essence ≝ Extract_Invariant_Logic(Live_Asset)
     Let Archetype ≝ Strip_Environment_Context(Essence)
     Return Standardize_Format(Archetype)

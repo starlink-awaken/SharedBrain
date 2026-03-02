@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_20_aos_aesthetic_hci_standard.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 附录 F: 审美与 HCI 标准 (AOS Aesthetic & HCI Standard)
@@ -37,7 +41,7 @@ SharedBrain 的交互应具备“呼吸感”与“对称性”，拒绝机械�
 
 ## 2. 引力场视觉模型 (Visual Metaphors)
 - **引力模型**: 系统相干图 (Coherence Graph) 采用引力场逻辑。高权重任务为“恒星”，子体为“行星”。
-- **红移/蓝移现象**: 
+- **红移/蓝移现象**:
   - **红移**: 当节点间引力扭曲，预示资源争夺或逻辑冲突。
   - **蓝移**: 当节点轨道平滑，预示系统处于高效谐振状态。
 - **认知地图**: 用户可一眼感知“认知内耗”区域，无需阅读底层日志。

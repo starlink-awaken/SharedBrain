@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0-Genome
 Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'Auto-distilled logic for R0-ACT-SYS-ON01-06_existence_ontology.md via Shadow Reasoning.'
+Tags:
+- genome
+- ontology
 ---
 
 # 🕸️ 06-存在论与拓扑关系公理 (Existence Ontology & Topological Relations Axiom)
@@ -22,7 +25,7 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-ON01-06_existence_ontology.md via 
 Entity ≝ Matter | Gene | Cell | Organ | Subsystem | Life
 
 // 2. 关系定义 (Relations)
-Relation(x, y) ≝ 
+Relation(x, y) ≝
       DifferentiatesTo(x, y)   // 分化 (如 Gene -> Cell)
     | Composes(x, y)           // 组成 (如 Cell -> Organ -> Subsystem)
     | Regulates(x, y)          // 调控 (如 Law -> Organ)

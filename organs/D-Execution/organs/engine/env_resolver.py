@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,23 +28,48 @@ from pathlib import Path
 try:
     from .metrics import get_registry
 except ImportError:
+
     def get_registry():  # type: ignore[misc]
         class _NoopCounter:
-            def inc(self, *a, **kw): pass
-            def dec(self, *a, **kw): pass
-            def get(self): return 0
+            def inc(self, *a, **kw):
+                pass
+
+            def dec(self, *a, **kw):
+                pass
+
+            def get(self):
+                return 0
+
         class _NoopGauge:
-            def set(self, *a, **kw): pass
-            def inc(self, *a, **kw): pass
-            def dec(self, *a, **kw): pass
-            def get(self): return 0
+            def set(self, *a, **kw):
+                pass
+
+            def inc(self, *a, **kw):
+                pass
+
+            def dec(self, *a, **kw):
+                pass
+
+            def get(self):
+                return 0
+
         class _NoopHistogram:
-            def observe(self, *a, **kw): pass
-            def get_stats(self): return {"count": 0, "sum": 0, "avg": 0}
+            def observe(self, *a, **kw):
+                pass
+
+            def get_stats(self):
+                return {"count": 0, "sum": 0, "avg": 0}
+
         class _NoopRegistry:
-            def counter(self, *a, **kw): return _NoopCounter()
-            def gauge(self, *a, **kw): return _NoopGauge()
-            def histogram(self, *a, **kw): return _NoopHistogram()
+            def counter(self, *a, **kw):
+                return _NoopCounter()
+
+            def gauge(self, *a, **kw):
+                return _NoopGauge()
+
+            def histogram(self, *a, **kw):
+                return _NoopHistogram()
+
         return _NoopRegistry()
 
 
@@ -63,33 +87,30 @@ class EnvResolver:
         """初始化指标"""
         registry = get_registry()
         self._resolve_calls = registry.counter(
-            "env_resolver_resolve_calls_total",
-            "Total number of path resolution calls"
+            "env_resolver_resolve_calls_total", "Total number of path resolution calls"
         )
         self._resolve_cache_hits = registry.counter(
-            "env_resolver_cache_hits_total",
-            "Total number of cache hits"
+            "env_resolver_cache_hits_total", "Total number of cache hits"
         )
         self._resolve_cache_misses = registry.counter(
-            "env_resolver_cache_misses_total",
-            "Total number of cache misses"
+            "env_resolver_cache_misses_total", "Total number of cache misses"
         )
         self._resolve_duration = registry.histogram(
-            "env_resolver_resolve_duration_ms",
-            "Path resolution duration in milliseconds"
+            "env_resolver_resolve_duration_ms", "Path resolution duration in milliseconds"
         )
 
         # 清除缓存计数器
         self._cache_clears = registry.counter(
-            "env_resolver_cache_clears_total",
-            "Total number of cache clears"
+            "env_resolver_cache_clears_total", "Total number of cache clears"
         )
 
     def _load_config(self):
         # 读取 BOS_ROOT 环境变量
         bos_root = os.environ.get("BOS_ROOT")
         if not bos_root:
-            raise ValueError("BOS_ROOT environment variable is required. Please set it to the root directory of your B-OS installation.")
+            raise ValueError(
+                "BOS_ROOT environment variable is required. Please set it to the root directory of your B-OS installation."
+            )
         self.root = Path(bos_root).resolve()
 
         # 优先读取 YAML 配置
@@ -99,17 +120,18 @@ class EnvResolver:
         if yaml_path.exists():
             try:
                 import yaml
-                with open(yaml_path, encoding='utf-8') as f:
+
+                with open(yaml_path, encoding="utf-8") as f:
                     self.config = yaml.safe_load(f)
             except Exception:
                 # YAML 解析失败，尝试 JSON 或回退到空配置
                 if json_path.exists():
-                    with open(json_path, encoding='utf-8') as f:
+                    with open(json_path, encoding="utf-8") as f:
                         self.config = json.load(f)
                 else:
                     self.config = {"PATHS": {}}
         elif json_path.exists():
-            with open(json_path, encoding='utf-8') as f:
+            with open(json_path, encoding="utf-8") as f:
                 self.config = json.load(f)
         else:
             self.config = {"PATHS": {}}
@@ -135,7 +157,7 @@ class EnvResolver:
 
         try:
             # 尝试从缓存获取
-            if use_cache and hasattr(self, '_cache'):
+            if use_cache and hasattr(self, "_cache"):
                 cached = self._cache.get(alias)
                 if cached is not None:
                     self._resolve_cache_hits.inc()
@@ -160,7 +182,7 @@ class EnvResolver:
 
             # 缓存结果
             if use_cache:
-                if not hasattr(self, '_cache'):
+                if not hasattr(self, "_cache"):
                     self._cache = {}
                 self._cache[alias] = result
 
@@ -177,13 +199,13 @@ class EnvResolver:
 
     def clear_cache(self) -> None:
         """清除路径缓存"""
-        if hasattr(self, '_cache'):
+        if hasattr(self, "_cache"):
             self._cache.clear()
             self._cache_clears.inc()
 
     def get_cache_stats(self) -> dict:
         """获取缓存统计信息"""
-        if not hasattr(self, '_cache'):
+        if not hasattr(self, "_cache"):
             return {"size": 0, "keys": []}
         return {
             "size": len(self._cache),
@@ -196,6 +218,7 @@ class EnvResolver:
     def get_threshold(self, key, default=None):
         return self.config.get("THRESHOLD", {}).get(key, default)
 
+
 # 全局单例代理类（向后兼容）
 class _ConfigProxy:
     """Config 的代理类，实现懒加载和向后兼容"""
@@ -207,11 +230,12 @@ class _ConfigProxy:
 
     def __setattr__(self, name, value):
         """代理所有属性设置到 EnvResolver 单例"""
-        if name == '_instance':
+        if name == "_instance":
             super().__setattr__(name, value)
         else:
             instance = EnvResolver()
             setattr(instance, name, value)
+
 
 # 全局单例实例（延迟初始化）
 Config = _ConfigProxy()

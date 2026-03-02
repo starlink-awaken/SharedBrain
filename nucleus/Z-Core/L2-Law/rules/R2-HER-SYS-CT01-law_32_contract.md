@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2
 Constraint: '[!]'
 Summary: 法律 文档：SYS CT01 law 32 contract
+Tags:
+- governance
+- law
+- rule
 ---
 
 ---

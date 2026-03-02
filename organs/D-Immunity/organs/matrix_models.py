@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,13 +32,16 @@ class Node(BaseModel):
     actual_state: float = 0.0
     performance_score: float | None = None
 
+
 class RuleNode(Node):
     constraint: dict[str, Any] = Field(default_factory=dict)
     severity: str = "REQUIRED"
 
+
 class ConceptNode(Node):
     definition: str = ""
     relations: list[str] = Field(default_factory=list)
+
 
 class Edge(BaseModel):
     source: str
@@ -47,8 +49,10 @@ class Edge(BaseModel):
     relation_type: str
     weight: float
 
+
 class ComplianceEdge(Edge):
     violation_details: str | None = None
+
 
 if __name__ == "__main__":
     # 事后反思：我是否完成了物理对齐？是的，定义了核心数据结构并升级为 Pydantic。

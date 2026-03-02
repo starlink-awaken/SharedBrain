@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +20,8 @@ def migrate():
     conn = sqlite3.connect(db_path)
     try:
         print(f"Applying migration to {db_path}...")
-        conn.execute("""
+        conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS metabolic_particles (
                 id TEXT PRIMARY KEY,
                 parent_id TEXT,
@@ -37,7 +37,8 @@ def migrate():
                 payload TEXT,
                 created_at REAL
             )
-        """)
+        """
+        )
         conn.commit()
         print("Migration successful.")
     except Exception as e:

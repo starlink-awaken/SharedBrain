@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_51_hive_risk_mitigation.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 🐝 蜂巢风险缓解策略 (Risk Mitigation)
@@ -31,7 +35,7 @@ Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 - **元指令强制**: L0 基因中包含 `Never_Override_Prime_Directives` 硬约束。
 
 ## 2. 针对 S-02 (主权握手 MITM)
-- **双向主权验证**: 
+- **双向主权验证**:
   - 握手前必须通过 `Sovereign Bridge` 进行物理环境指纹比对。
   - 使用端到端非对称加密，私钥存储在 `HSM (硬件安全模块)` 模拟层中。
 

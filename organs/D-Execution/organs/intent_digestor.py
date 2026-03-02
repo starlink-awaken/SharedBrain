@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -57,7 +56,8 @@ class IntentDigestor(BaseMembrane):
         """初始化代谢账本 (实事求是：状态必须落盘)。"""
         conn = sqlite3.connect(self.db_path)
         try:
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS metabolic_particles (
                     id TEXT PRIMARY KEY,
                     parent_id TEXT,
@@ -76,7 +76,8 @@ class IntentDigestor(BaseMembrane):
                     failure_reason TEXT,
                     created_at REAL
                 )
-            """)
+            """
+            )
             conn.commit()
         except Exception as e:
             print(f"⚠️ [Digestor] Failed to init ledger: {e}")
@@ -96,9 +97,7 @@ class IntentDigestor(BaseMembrane):
         print(f"🍽️ [Digestor] 正在摄入意图: {raw_intent[:50]}...")
 
         particle = IntentParticle(
-            intent=raw_intent,
-            stage=MetabolicStage.INGESTED,
-            context_snapshot=context or {}
+            intent=raw_intent, stage=MetabolicStage.INGESTED, context_snapshot=context or {}
         )
 
         self._persist_particle(particle)
@@ -139,8 +138,10 @@ class IntentDigestor(BaseMembrane):
                 # 动态获取当前系统余额
                 root = os.environ.get("BOS_ROOT", os.getcwd())
                 economy_path = os.path.join(root, "organs/D-Economy/organs")
-                if economy_path not in sys.path: sys.path.append(economy_path)
+                if economy_path not in sys.path:
+                    sys.path.append(economy_path)
                 from energy_ledger import EnergyLedger
+
                 ledger = EnergyLedger()
                 balance = ledger.get_balance()
 
@@ -213,8 +214,9 @@ class IntentDigestor(BaseMembrane):
                 plan = raw_content
             elif isinstance(raw_content, str):
                 # 清洗并解析 JSON
-                match = re.search(r'\[.*\]', raw_content, re.DOTALL)
-                if not match: raise ValueError("No JSON array found in LLM string response")
+                match = re.search(r"\[.*\]", raw_content, re.DOTALL)
+                if not match:
+                    raise ValueError("No JSON array found in LLM string response")
                 plan = json.loads(match.group(0))
             else:
                 raise ValueError(f"Unsupported content type: {type(raw_content)}")
@@ -228,7 +230,7 @@ class IntentDigestor(BaseMembrane):
                     intent=item.get("intent", "未命名子任务"),
                     required_capabilities=item.get("caps", ["general"]),
                     estimated_eu=float(item.get("eu", 1.0)),
-                    symphony_phase=3
+                    symphony_phase=3,
                 )
                 particles.append(p)
 
@@ -262,7 +264,7 @@ class IntentDigestor(BaseMembrane):
                 intent=f"全息图谱扫描: {root.intent[:30]}",
                 required_capabilities=["infra.scan", "hifi.read"],
                 symphony_phase=2,
-                estimated_eu=0.3
+                estimated_eu=0.3,
             )
             p2 = IntentParticle(
                 parent_id=root.id,
@@ -271,7 +273,7 @@ class IntentDigestor(BaseMembrane):
                 required_capabilities=["code.implementation"],
                 symphony_phase=3,
                 dependencies=[p1.id],
-                estimated_eu=1.5
+                estimated_eu=1.5,
             )
             p3 = IntentParticle(
                 parent_id=root.id,
@@ -280,7 +282,7 @@ class IntentDigestor(BaseMembrane):
                 required_capabilities=["documentation", "code.refinement"],
                 symphony_phase=4,
                 dependencies=[p2.id],
-                estimated_eu=0.5
+                estimated_eu=0.5,
             )
             sub_particles = [p1, p2, p3]
         else:
@@ -291,7 +293,7 @@ class IntentDigestor(BaseMembrane):
                 intent=f"上下文分析: {root.intent[:30]}",
                 required_capabilities=["theoretical.modeling"],
                 symphony_phase=1,
-                estimated_eu=0.2
+                estimated_eu=0.2,
             )
             p2 = IntentParticle(
                 parent_id=root.id,
@@ -300,7 +302,7 @@ class IntentDigestor(BaseMembrane):
                 required_capabilities=["heavy-lifting"],
                 symphony_phase=3,
                 dependencies=[p1.id],
-                estimated_eu=1.0
+                estimated_eu=1.0,
             )
             sub_particles = [p1, p2]
         return sub_particles
@@ -322,8 +324,8 @@ class IntentDigestor(BaseMembrane):
 
         data = dict(row)
         # 兼容性处理
-        if 'required_capabilities' not in data and 'required_caps' in data:
-            data['required_capabilities'] = data.pop('required_caps')
+        if "required_capabilities" not in data and "required_caps" in data:
+            data["required_capabilities"] = data.pop("required_caps")
 
         p = IntentParticle.from_dict(data)
         p.retry_count += 1
@@ -333,12 +335,12 @@ class IntentDigestor(BaseMembrane):
             p.stage = MetabolicStage.EXCRETED
             print(f"💀 [Digestor] 粒子 {p_id} 达到最大重试次数，已排泄。原因: {reason}")
         else:
-            p.stage = MetabolicStage.ABSORBED # 回退到已吸收状态
+            p.stage = MetabolicStage.ABSORBED  # 回退到已吸收状态
             print(f"🔄 [Digestor] 粒子 {p_id} 失败，准备重试 ({p.retry_count}/{p.max_retries})。")
 
         conn.execute(
             "UPDATE metabolic_particles SET stage = ?, retry_count = ?, failure_reason = ? WHERE id = ?",
-            (p.stage.value, p.retry_count, p.failure_reason, p_id)
+            (p.stage.value, p.retry_count, p.failure_reason, p_id),
         )
         conn.commit()
         conn.close()
@@ -347,19 +349,28 @@ class IntentDigestor(BaseMembrane):
         """实事求是：每个粒子的诞生必须记录"""
         conn = sqlite3.connect(self.db_path)
         data = p.to_dict()
-        conn.execute("""
+        conn.execute(
+            """
             INSERT INTO metabolic_particles
             (id, parent_id, root_id, intent, stage, estimated_eu, actual_eu, expected_nectar, required_capabilities, dependencies, retry_count, max_retries, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            data['id'], data['parent_id'], data['root_id'], data['intent'], data['stage'],
-            data['estimated_eu'], data['actual_eu'], data['expected_nectar'],
-            json.dumps(data['required_capabilities']),
-            json.dumps(data['dependencies']),
-            data.get('retry_count', 0),
-            data.get('max_retries', 3),
-            data['birth_time']
-        ))
+        """,
+            (
+                data["id"],
+                data["parent_id"],
+                data["root_id"],
+                data["intent"],
+                data["stage"],
+                data["estimated_eu"],
+                data["actual_eu"],
+                data["expected_nectar"],
+                json.dumps(data["required_capabilities"]),
+                json.dumps(data["dependencies"]),
+                data.get("retry_count", 0),
+                data.get("max_retries", 3),
+                data["birth_time"],
+            ),
+        )
         conn.commit()
         conn.close()
 
@@ -382,6 +393,7 @@ class IntentDigestor(BaseMembrane):
             return True
         except Exception:
             return False
+
 
 # 全局单例
 Digestor = IntentDigestor()

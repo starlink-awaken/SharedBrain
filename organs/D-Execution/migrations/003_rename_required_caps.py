@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,7 +18,9 @@ def migrate():
     conn = sqlite3.connect(db_path)
     try:
         print(f"Renaming column in {db_path}...")
-        conn.execute("ALTER TABLE metabolic_particles RENAME COLUMN required_caps TO required_capabilities")
+        conn.execute(
+            "ALTER TABLE metabolic_particles RENAME COLUMN required_caps TO required_capabilities"
+        )
         conn.commit()
         print("Migration successful.")
     except sqlite3.OperationalError as e:
@@ -31,6 +32,7 @@ def migrate():
         print(f"Migration failed: {e}")
     finally:
         conn.close()
+
 
 if __name__ == "__main__":
     migrate()

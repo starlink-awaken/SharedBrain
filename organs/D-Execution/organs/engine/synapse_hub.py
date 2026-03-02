@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -51,11 +50,12 @@ class SynapseHub(BaseMembrane):
 
         for f in self.archetype_dir.glob("*.yaml"):
             try:
-                with open(f, encoding='utf-8') as stream:
+                with open(f, encoding="utf-8") as stream:
                     docs = yaml.safe_load_all(stream)
                     for spec in docs:
-                        if not spec: continue
-                        tool_id = spec.get('tool_id')
+                        if not spec:
+                            continue
+                        tool_id = spec.get("tool_id")
                         if tool_id:
                             self.drivers[tool_id] = spec
                             print(f"✅ [SynapseHub] 已挂载突触驱动: {tool_id}")
@@ -67,13 +67,13 @@ class SynapseHub(BaseMembrane):
             return {"status": "error", "message": f"Tool {tool_id} not registered."}
 
         spec = self.drivers[tool_id]
-        actions = spec.get('actions', {})
+        actions = spec.get("actions", {})
         if action not in actions:
             return {"status": "error", "message": f"Action {action} not defined for {tool_id}."}
 
         self._constraint_check(f"synapse_call: {tool_id}::{action}")
 
-        cmd_template = actions[action].get('command')
+        cmd_template = actions[action].get("command")
         final_cmd = cmd_template
         for k, v in (params or {}).items():
             final_cmd = final_cmd.replace(f"{{{{{k}}}}}", str(v))
@@ -82,22 +82,37 @@ class SynapseHub(BaseMembrane):
 
         try:
             result = subprocess.run(
-                final_cmd, shell=True, capture_output=True, text=True,
-                timeout=spec.get('timeout', 300)
+                final_cmd,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=spec.get("timeout", 300),
             )
-            return {
+
+            parsed_data = self._parse_output(result.stdout)
+
+            response = {
                 "status": "success" if result.returncode == 0 else "error",
-                "data": self._parse_output(result.stdout),
-                "stderr": result.stderr
+                "data": parsed_data,
+                "stderr": result.stderr,
             }
+
+            # [Evolution V2] 提取 Usage 信息 (Surgery 6.1)
+            if isinstance(parsed_data, dict) and "usage" in parsed_data:
+                response["usage"] = parsed_data["usage"]
+
+            return response
         except Exception as e:
             return {"status": "error", "message": str(e)}
 
     def _parse_output(self, stdout: str) -> Any:
-        try: return json.loads(stdout)
-        except Exception: return stdout.strip()
+        try:
+            return json.loads(stdout)
+        except Exception:
+            return stdout.strip()
 
     def validate_internal_state(self) -> bool:
         return True
+
 
 Hub = SynapseHub()

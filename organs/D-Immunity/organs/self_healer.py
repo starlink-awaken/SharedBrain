@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -38,7 +37,8 @@ class SelfHealer(BaseMembrane):
     def heal_file(self, rel_path: str):
         """执行单体修复逻辑"""
         full_path = self.root / rel_path
-        if not full_path.exists(): return
+        if not full_path.exists():
+            return
 
         print(f"🦾 [Healer] 正在扫描并自愈: {rel_path}")
         content = full_path.read_text(encoding="utf-8", errors="ignore")
@@ -60,7 +60,9 @@ class SelfHealer(BaseMembrane):
         else:
             print(f"  💤 {rel_path} 状态健康，无需自愈。")
 
-    def validate_internal_state(self) -> bool: return True
+    def validate_internal_state(self) -> bool:
+        return True
+
 
 Healer = SelfHealer()
 

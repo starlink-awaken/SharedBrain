@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：ON01 02 agent ontology
+Tags:
+- genome
+- ontology
 ---
 
 # 🎭 Agent 本体论 (Agent Ontology)
@@ -18,10 +21,10 @@ Summary: 基因组 文档：ON01 02 agent ontology
 ## 0. 形式化摘要 ≝
 
 ```logic
-Agent(Entity) : 
+Agent(Entity) :
     Entity ⊂ DigitalLife ∧ Entity.active_in(System)
     ∀ a ∈ Agent:
-        Authority(a) ⊂ Authority(@Prime) ∧ 
+        Authority(a) ⊂ Authority(@Prime) ∧
         Resonance(a) ∈ [0..10] ∧
         Circle(a) ∈ {0..5}
     Constraint: "[!]" (Adherence_to_Soul_Interface)

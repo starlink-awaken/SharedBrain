@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 意图 战略文档：VS01 int 17 v5 beehive sovereignty blueprint
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 🐝 SharedBrain V5.0：蜂巢主权生态总纲 (The Hive Sovereignty)
@@ -62,7 +66,7 @@ MVP 阶段的单一验证指标已升级为衡量“生命力”的三维指标�
 
 ### Phase 1: 寒武纪爆发 (MVP, 0-3个月) —— 基础设施筑基
 - **核心目标**: 核心身份验证、贡献记录与基础物理防线。
-- **关键交付**: 
+- **关键交付**:
   - 部署 **TraceID 蜂巢事件总线**，实现“通信即审计”。
   - 实施基础熵种子防护与简化的按量付费经济模型。
   - 建立 70/30 分层映射表（硬逻辑与软特质）。

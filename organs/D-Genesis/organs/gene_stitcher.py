@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -63,15 +62,19 @@ class GeneStitcher:
     def _generate_fixed_content(self, file_path):
         """[!] 为单个文件生成符合 V5.0 标准的修复内容"""
         try:
-            with open(file_path, encoding='utf-8') as f:
+            with open(file_path, encoding="utf-8") as f:
                 content = f.read()
 
             # 1. 提取或猜测层级
             layer = "L4"
-            if "00-Soul" in file_path: layer = "L0"
-            elif "01-Mind" in file_path: layer = "L1"
-            elif "02-Law" in file_path: layer = "L2"
-            elif "Z-Microkernel/organs" in file_path: layer = "L3"
+            if "00-Soul" in file_path:
+                layer = "L0"
+            elif "01-Mind" in file_path:
+                layer = "L1"
+            elif "02-Law" in file_path:
+                layer = "L2"
+            elif "Z-Microkernel/organs" in file_path:
+                layer = "L3"
 
             # 2. 构造标准的 Frontmatter
             # 如果已有 Frontmatter，尝试保留非冲突项
@@ -89,6 +92,7 @@ class GeneStitcher:
         except Exception:
             return None
         return None
+
 
 if __name__ == "__main__":
     stitcher = GeneStitcher()

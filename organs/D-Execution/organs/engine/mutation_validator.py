@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -44,7 +43,8 @@ class MutationValidator:
         print(f"\n🧬 [Validator] 启动影子验证: {proposal_dna_path}")
 
         # 1. 环境准备
-        if self.shadow_root.exists(): shutil.rmtree(self.shadow_root)
+        if self.shadow_root.exists():
+            shutil.rmtree(self.shadow_root)
         self.shadow_root.mkdir(parents=True, exist_ok=True)
 
         # 2. 物理克隆 (仅克隆 Z-Spore 用于测试)
@@ -69,7 +69,7 @@ class MutationValidator:
                 cwd=self.shadow_root,
                 env=env,
                 capture_output=True,
-                text=True
+                text=True,
             )
 
             if result.returncode == 0:
@@ -80,6 +80,7 @@ class MutationValidator:
                 return False, result.stderr
         except Exception as e:
             return False, str(e)
+
 
 import sys
 

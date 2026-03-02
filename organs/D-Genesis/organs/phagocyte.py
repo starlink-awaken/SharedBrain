@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -49,27 +48,34 @@ class Phagocyte:
 
         # 解析元数据
         meta = self.toolkit.get_node_metadata(rel_to_root)
-        source_content = file_path.read_text(encoding='utf-8')
+        source_content = file_path.read_text(encoding="utf-8")
 
         # 检查是否需要升级 (如果还没有结构化 Membrane)
-        if 'Membrane' in meta and 'Protocol' in meta['Membrane']:
+        if "Membrane" in meta and "Protocol" in meta["Membrane"]:
             return
 
         print(f"  🧠 [S-CPU] 正在重塑逻辑边界 (SSOT): {target_rel}")
 
         # 发起认知请求 (模拟同步返回高保真描述)
         # 实际生产中此处调用 Bus.think
-        ext_desc = f"提供 {file_path.name.split('_')[-1].replace('.md', '')} 的形式化逻辑与执行接口。"
+        ext_desc = (
+            f"提供 {file_path.name.split('_')[-1].replace('.md', '')} 的形式化逻辑与执行接口。"
+        )
         int_desc = f"约束系统行为必须符合 {meta.get('Type', 'Law')} 级别的人格相干性判准。"
 
         # 构造高保真膜
         membrane_meta = {
-            'Protocol': f"{meta.get('Type', 'Generic')}_Contract_v1",
-            'Interfaces': [{'name': 'execute_logic', 'desc': ext_desc}],
-            'Constraints': [{'trigger': 'ON_ACCESS', 'action': 'validate_membrane', 'desc': int_desc}]
+            "Protocol": f"{meta.get('Type', 'Generic')}_Contract_v1",
+            "Interfaces": [{"name": "execute_logic", "desc": ext_desc}],
+            "Constraints": [
+                {"trigger": "ON_ACCESS", "action": "validate_membrane", "desc": int_desc}
+            ],
         }
 
         # 物理注入：使用 Toolkit.write_hifi_node 确保 SSOT
-        self.toolkit.write_hifi_node(target_rel, source_content, {**meta, 'Membrane': membrane_meta})
+        self.toolkit.write_hifi_node(
+            target_rel, source_content, {**meta, "Membrane": membrane_meta}
+        )
+
 
 Cell = Phagocyte()

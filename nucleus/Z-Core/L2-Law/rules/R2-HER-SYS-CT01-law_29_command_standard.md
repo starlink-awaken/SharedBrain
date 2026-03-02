@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: REQUIRED
 Summary: 法律 文档：SYS CT01 law 29 command standard
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 📋 Command Standard — Unified System Interface
@@ -261,8 +265,8 @@ All new commands must:
 
 ---
 
-**Last Updated**: 2026-02-19  
-**Authority**: SOUL.md § 4.2 (Operational Protocols)  
+**Last Updated**: 2026-02-19
+**Authority**: SOUL.md § 4.2 (Operational Protocols)
 **Constraint**: NON-NEGOTIABLE (Constitutional requirement)
 
 ### V5.2 扩展指令 (Implementation Phase)

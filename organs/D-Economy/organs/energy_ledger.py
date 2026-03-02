@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -106,7 +105,8 @@ class EnergyLedger(BaseMembrane):
             conn.execute("BEGIN IMMEDIATE")
             try:
                 # 1. 创建表 (依据 Kiro 的 Schema)
-                conn.execute("""
+                conn.execute(
+                    """
                 CREATE TABLE IF NOT EXISTS eu_ledger (
                     id          INTEGER PRIMARY KEY AUTOINCREMENT,
                     timestamp   REAL    NOT NULL DEFAULT (unixepoch('now', 'subsec')),
@@ -117,7 +117,8 @@ class EnergyLedger(BaseMembrane):
                     ref_id      TEXT,
                     memo        TEXT,
                     is_emergency INTEGER NOT NULL DEFAULT 0
-                );""")
+                );"""
+                )
                 # TODO(Phase 5): eu_balance_snapshot 预留用于性能快照，当前为 stub（不写入）。
                 conn.execute(
                     "CREATE TABLE IF NOT EXISTS eu_balance_snapshot ("
@@ -160,7 +161,9 @@ class EnergyLedger(BaseMembrane):
 
     def _get_tax_rate(self, operation: str) -> float:
         """从物理成本表中获取实时税率"""
-        table_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Economy/data/eu_cost_table.json")
+        table_path = os.path.join(
+            os.environ.get("BOS_ROOT", "."), "organs/D-Economy/data/eu_cost_table.json"
+        )
         if os.path.exists(table_path):
             try:
                 with open(table_path) as f:
@@ -168,7 +171,8 @@ class EnergyLedger(BaseMembrane):
                     for rule in data.get("rules", []):
                         if rule["action_type"] == operation:
                             return float(rule["base_cost"])
-            except Exception: pass
+            except Exception:
+                pass
         return self.TAX_RATES.get(operation, self.TAX_RATE_DEFAULT)
 
     def deduct_eu(self, agent_id: str, operation: str, ref_id: str | None = None) -> float:
@@ -184,7 +188,9 @@ class EnergyLedger(BaseMembrane):
         """
         return self.deduct_usage(agent_id, operation, ref_id=ref_id)
 
-    def deduct_usage(self, agent_id: str, operation: str, ref_id: str | None = None, usage: dict | None = None) -> float:
+    def deduct_usage(
+        self, agent_id: str, operation: str, ref_id: str | None = None, usage: dict | None = None
+    ) -> float:
         """[Evolution V2] 执行具备 Token 感知能力的代谢扣费。
 
         Args:
@@ -228,7 +234,9 @@ class EnergyLedger(BaseMembrane):
                 if current_balance < tax:
                     # 应急借贷协议
                     if operation in self.EMERGENCY_ELIGIBLE_OPS:
-                        loan_amount = max(tax * self.EMERGENCY_LOAN_MULTIPLIER, self.EMERGENCY_LOAN_MIN)
+                        loan_amount = max(
+                            tax * self.EMERGENCY_LOAN_MULTIPLIER, self.EMERGENCY_LOAN_MIN
+                        )
                         conn.execute(
                             "INSERT INTO eu_loan_registry (amount, reason) VALUES (?, ?)",
                             (loan_amount, f"Emergency loan for {operation}"),

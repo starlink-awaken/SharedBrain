@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,71 +28,80 @@ from typing import Any
 
 class RoleType(Enum):
     """角色类型枚举"""
-    ARCHITECT = "architect"      # 架构师
-    DEVELOPER = "developer"      # 开发者
-    ANALYST = "analyst"          # 分析师
-    TESTER = "tester"            # 测试工程师
-    OPERATOR = "operator"        # 运维工程师
-    MANAGER = "manager"          # 项目经理
-    CUSTOM = "custom"            # 自定义角色
+
+    ARCHITECT = "architect"  # 架构师
+    DEVELOPER = "developer"  # 开发者
+    ANALYST = "analyst"  # 分析师
+    TESTER = "tester"  # 测试工程师
+    OPERATOR = "operator"  # 运维工程师
+    MANAGER = "manager"  # 项目经理
+    CUSTOM = "custom"  # 自定义角色
+
 
 @dataclass
 class Personality:
     """人格特征"""
-    traits: list[str]            # 特质列表
-    communication_style: str     # 沟通风格
-    decision_making: str         # 决策风格
-    expertise_areas: list[str]   # 专长领域
-    work_style: str              # 工作风格
+
+    traits: list[str]  # 特质列表
+    communication_style: str  # 沟通风格
+    decision_making: str  # 决策风格
+    expertise_areas: list[str]  # 专长领域
+    work_style: str  # 工作风格
 
     def to_dict(self) -> dict:
         return asdict(self)
+
 
 @dataclass
 class Permissions:
     """权限配置"""
-    access_level: int            # 访问级别 (1-10)
-    allowed_operations: list[str] # 允许的操作
-    resource_quota: dict[str, int] # 资源配额
-    domain_access: list[str]     # 可访问的域
+
+    access_level: int  # 访问级别 (1-10)
+    allowed_operations: list[str]  # 允许的操作
+    resource_quota: dict[str, int]  # 资源配额
+    domain_access: list[str]  # 可访问的域
 
     def to_dict(self) -> dict:
         return asdict(self)
 
+
 @dataclass
 class RoleState:
     """角色状态"""
+
     current_task: str | None  # 当前任务
-    active_worker: str | None # 当前 Worker
-    last_active: datetime        # 最后活跃时间
-    session_count: int           # 会话计数
-    status: str                  # 状态: active/idle/hibernated
+    active_worker: str | None  # 当前 Worker
+    last_active: datetime  # 最后活跃时间
+    session_count: int  # 会话计数
+    status: str  # 状态: active/idle/hibernated
 
     def to_dict(self) -> dict:
         data = asdict(self)
-        data['last_active'] = self.last_active.isoformat()
+        data["last_active"] = self.last_active.isoformat()
         return data
+
 
 @dataclass
 class RoleProfile:
     """角色档案完整定义"""
+
     # 基本信息
-    role_id: str                 # 唯一标识
-    name: str                    # 显示名称
-    type: RoleType               # 角色类型
-    version: str                 # 版本号
-    created_at: datetime         # 创建时间
-    updated_at: datetime         # 更新时间
+    role_id: str  # 唯一标识
+    name: str  # 显示名称
+    type: RoleType  # 角色类型
+    version: str  # 版本号
+    created_at: datetime  # 创建时间
+    updated_at: datetime  # 更新时间
 
     # 人格与能力
-    personality: Personality     # 人格特征
-    permissions: Permissions     # 权限配置
+    personality: Personality  # 人格特征
+    permissions: Permissions  # 权限配置
 
     # 状态信息
-    state: RoleState             # 当前状态
+    state: RoleState  # 当前状态
 
     # 元数据
-    metadata: dict[str, Any] = field(default_factory=dict)     # 扩展元数据
+    metadata: dict[str, Any] = field(default_factory=dict)  # 扩展元数据
 
     def to_dict(self) -> dict:
         """转换为字典"""
@@ -107,11 +115,11 @@ class RoleProfile:
             "personality": self.personality.to_dict(),
             "permissions": self.permissions.to_dict(),
             "state": self.state.to_dict(),
-            "metadata": self.metadata
+            "metadata": self.metadata,
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> 'RoleProfile':
+    def from_dict(cls, data: dict) -> "RoleProfile":
         """从字典创建"""
         # Parse nested objects
         personality = Personality(**data["personality"])
@@ -123,7 +131,7 @@ class RoleProfile:
             active_worker=state_data.get("active_worker"),
             last_active=datetime.fromisoformat(state_data["last_active"]),
             session_count=state_data.get("session_count", 0),
-            status=state_data.get("status", "idle")
+            status=state_data.get("status", "idle"),
         )
 
         return cls(
@@ -136,7 +144,7 @@ class RoleProfile:
             personality=personality,
             permissions=permissions,
             state=state,
-            metadata=data.get("metadata", {})
+            metadata=data.get("metadata", {}),
         )
 
     def validate(self) -> bool:

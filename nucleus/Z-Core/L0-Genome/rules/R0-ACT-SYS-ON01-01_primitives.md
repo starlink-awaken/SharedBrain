@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：ON01 01 primitives
+Tags:
+- genome
+- ontology
 ---
 
 # 🧩 元基元定义 (Meta-Primitives)

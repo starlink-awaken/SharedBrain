@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: '''[!!]'' MANDATORY'
 Summary: 意图 文档：ST01 int 14 strategic evolution
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 👁️ 01-Mind 战略演化序列 (Strategic Evolution Sequence)
@@ -18,9 +22,9 @@ Summary: 意图 文档：ST01 int 14 strategic evolution
 ## 0. 形式化摘要 ≝
 
 ```logic
-Mind_To_Law(Vision) : 
+Mind_To_Law(Vision) :
     Let V = Read(01-Mind/01-mission/vision-seed.md)
-    ∀ v ∈ V: 
+    ∀ v ∈ V:
         Extract_Principle(v) ⊢ Generate(02-Law/Standards)
     Produce(02-Law/protocol-forging.md)
 Constraint: "[!]" (Fidelity_to_Vision)

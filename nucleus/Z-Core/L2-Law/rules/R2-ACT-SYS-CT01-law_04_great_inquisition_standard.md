@@ -6,6 +6,10 @@ Owner: '@Sage'
 Layer: L2
 Constraint: '[!!] MANDATORY'
 Summary: 法律 文档：CT01 law 04 great inquisition standard
+Tags:
+- governance
+- law
+- rule
 ---
 
 # ⚖️ 万物相干性大审判 (The Great Coherence Inquisition)
@@ -18,12 +22,12 @@ Summary: 法律 文档：CT01 law 04 great inquisition standard
 ## 0. 形式化摘要 ≝
 
 ```logic
-Inquisition(Node) ≝ 
+Inquisition(Node) ≝
     Let Score = Coherence_Score(Node)
     If Score ≥ Threshold ⊢ Reinforce_Edges(Node)
     If Score < Threshold ∧ Essential(Node) ⊢ Repair_Relations(Node)
     If Score < Threshold ∧ ¬Essential(Node) ⊢ Digest(Node) ∨ Apoptosis(Node)
-Coherence_Score ≝ 
+Coherence_Score ≝
     (Up_Alignment + Down_Materialization + Horizontal_Dependency + Domain_Fit) / 4.0
 Constraint: "[!!] (No_Orphaned_Existence)"
 ```

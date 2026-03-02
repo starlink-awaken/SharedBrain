@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +20,7 @@ from organs.immunity_guard import ImmunityGuard
 
 def create_test_db():
     """创建临时数据库用于测试"""
-    fd, db_file = tempfile.mkstemp(suffix='.db')
+    fd, db_file = tempfile.mkstemp(suffix=".db")
     os.close(fd)
     return db_file
 
@@ -49,27 +48,35 @@ def test_database_initialization(guard, create_test_db):
         # 验证audit_logs表
         cursor = conn.execute("PRAGMA table_info(audit_logs)")
         audit_columns = {col[1] for col in cursor.fetchall()}
-        expected_columns = {'id', 'agent_id', 'event', 'args', 'threat_level', 'action_taken', 'timestamp'}
+        expected_columns = {
+            "id",
+            "agent_id",
+            "event",
+            "args",
+            "threat_level",
+            "action_taken",
+            "timestamp",
+        }
         assert set(expected_columns) == set(audit_columns), "audit_logs表列应正确"
 
         # 验证repair_tokens表
         cursor = conn.execute("PRAGMA table_info(repair_tokens)")
         repair_columns = {col[1] for col in cursor.fetchall()}
-        assert 'token_id' in repair_columns, "repair_tokens应包含token_id列"
-        assert 'agent_id' in repair_columns, "repair_tokens应包含agent_id列"
-        assert 'target_path' in repair_columns, "repair_tokens应包含target_path列"
-        assert 'issued_at' in repair_columns, "repair_tokens应包含issued_at列"
-        assert 'expires_at' in repair_columns, "repair_tokens应包含expires_at列"
-        assert 'revoked' in repair_columns, "repair_tokens应包含revoked列"
+        assert "token_id" in repair_columns, "repair_tokens应包含token_id列"
+        assert "agent_id" in repair_columns, "repair_tokens应包含agent_id列"
+        assert "target_path" in repair_columns, "repair_tokens应包含target_path列"
+        assert "issued_at" in repair_columns, "repair_tokens应包含issued_at列"
+        assert "expires_at" in repair_columns, "repair_tokens应包含expires_at列"
+        assert "revoked" in repair_columns, "repair_tokens应包含revoked列"
 
         # 验证quarantine_registry表
         cursor = conn.execute("PRAGMA table_info(quarantine_registry)")
         quarantine_columns = {col[1] for col in cursor.fetchall()}
-        assert 'id' in quarantine_columns, "quarantine_registry应包含id列"
-        assert 'original_path' in quarantine_columns, "quarantine_registry应包含original_path列"
-        assert 'quarantine_id' in quarantine_columns, "quarantine_registry应包含quarantine_id列"
-        assert 'reason' in quarantine_columns, "quarantine_registry应包含reason列"
-        assert 'timestamp' in quarantine_columns, "quarantine_registry应包含timestamp列"
+        assert "id" in quarantine_columns, "quarantine_registry应包含id列"
+        assert "original_path" in quarantine_columns, "quarantine_registry应包含original_path列"
+        assert "quarantine_id" in quarantine_columns, "quarantine_registry应包含quarantine_id列"
+        assert "reason" in quarantine_columns, "quarantine_registry应包含reason列"
+        assert "timestamp" in quarantine_columns, "quarantine_registry应包含timestamp列"
 
 
 def test_get_current_threat_level_initial(guard, create_test_db):
@@ -123,11 +130,9 @@ def test_revoke_repair_token(guard, create_test_db):
 
     # 验证令牌已被撤销
     import sqlite3
+
     with sqlite3.connect(guard.db_path) as conn:
-        cursor = conn.execute(
-            "SELECT revoked FROM repair_tokens WHERE token_id = ?",
-            (token_id,)
-        )
+        cursor = conn.execute("SELECT revoked FROM repair_tokens WHERE token_id = ?", (token_id,))
         revoked = cursor.fetchone()
         assert revoked is not None, "令牌应被标记为已撤销"
         assert revoked[0] == 1, "令牌revoked字段应为1"
@@ -137,9 +142,10 @@ def test_quarantine_organ(guard, create_test_db):
     """测试隔离器官功能"""
     # 创建临时文件
     import tempfile
-    fd, temp_file = tempfile.mkstemp(suffix='.py')
+
+    fd, temp_file = tempfile.mkstemp(suffix=".py")
     os.close(fd)
-    with open(temp_file, 'w') as f:
+    with open(temp_file, "w") as f:
         f.write("# malicious organ content")
 
     # 执行隔离操作

@@ -4,42 +4,42 @@ Pre-commit hook for YAML metadata validation.
 Checks all .md files for complete YAML frontmatter.
 """
 
-import sys
 import re
+import sys
 from pathlib import Path
-from typing import List, Tuple
 
 # Required fields for different file types
 REQUIRED_FIELDS = {
-    'organs': ['Type', 'Status', 'Version', 'Owner', 'Layer', 'Constraint', 'Summary', 'Tags'],
-    'zcore': ['Type', 'Status', 'Version', 'Owner', 'Layer', 'Constraint', 'Summary', 'Tags'],
-    'docs': ['Type', 'Status'],
+    "organs": ["Type", "Status", "Version", "Owner", "Layer", "Constraint", "Summary", "Tags"],
+    "zcore": ["Type", "Status", "Version", "Owner", "Layer", "Constraint", "Summary", "Tags"],
+    "docs": ["Type", "Status"],
 }
 
-def check_yaml_frontmatter(file_path: Path) -> Tuple[bool, List[str]]:
+
+def check_yaml_frontmatter(file_path: Path) -> tuple[bool, list[str]]:
     """Check if file has valid YAML frontmatter."""
     try:
-        content = file_path.read_text(encoding='utf-8')
+        content = file_path.read_text(encoding="utf-8")
     except Exception as e:
         return False, [f"Failed to read: {e}"]
 
     # Check for YAML frontmatter
-    frontmatter_match = re.match(r'^---\n(.*?)\n---', content, re.DOTALL)
+    frontmatter_match = re.match(r"^---\n(.*?)\n---", content, re.DOTALL)
     if not frontmatter_match:
         return False, ["Missing YAML frontmatter"]
 
     # Parse fields
     frontmatter = frontmatter_match.group(1)
-    fields = re.findall(r'^(\w+):', frontmatter, re.MULTILINE)
+    fields = re.findall(r"^(\w+):", frontmatter, re.MULTILINE)
 
     # Determine required fields based on path
     path_str = str(file_path)
-    if '/organs/' in path_str:
-        required = REQUIRED_FIELDS.get('organs', REQUIRED_FIELDS['docs'])
-    elif '/Z-Core/' in path_str:
-        required = REQUIRED_FIELDS.get('zcore', REQUIRED_FIELDS['docs'])
+    if "/organs/" in path_str:
+        required = REQUIRED_FIELDS.get("organs", REQUIRED_FIELDS["docs"])
+    elif "/Z-Core/" in path_str:
+        required = REQUIRED_FIELDS.get("zcore", REQUIRED_FIELDS["docs"])
     else:
-        required = REQUIRED_FIELDS.get('docs', REQUIRED_FIELDS['docs'])
+        required = REQUIRED_FIELDS.get("docs", REQUIRED_FIELDS["docs"])
 
     # Check for missing fields
     missing = [f for f in required if f not in fields]
@@ -48,32 +48,34 @@ def check_yaml_frontmatter(file_path: Path) -> Tuple[bool, List[str]]:
 
     return True, []
 
+
 def should_check_file(file_path: Path) -> bool:
     """Determine if a file should be checked for YAML metadata."""
     path_str = str(file_path)
 
     # Only check files in organs/ and Z-Core/
-    if '/organs/' not in path_str and '/Z-Core/' not in path_str:
+    if "/organs/" not in path_str and "/Z-Core/" not in path_str:
         return False
 
     # Skip README.md files at the top level of directories
     # (they typically don't need YAML frontmatter)
-    if file_path.name == 'README.md':
+    if file_path.name == "README.md":
         # But check if parent is not a rule directory
         parent = str(file_path.parent)
-        if not any(x in parent for x in ['rules/', 'archetypes/', 'cells/']):
+        if not any(x in parent for x in ["rules/", "archetypes/", "cells/"]):
             return False
 
     return True
+
 
 def main():
     """Run pre-commit check."""
     print("🔍 Checking YAML metadata...")
 
     # Find all markdown files
-    root = Path('.')
-    md_files = list(root.rglob('*.md'))
-    md_files = [f for f in md_files if not any(p.startswith('.') for p in f.parts)]
+    root = Path(".")
+    md_files = list(root.rglob("*.md"))
+    md_files = [f for f in md_files if not any(p.startswith(".") for p in f.parts)]
 
     # Filter to only files that should be checked
     md_files = [f for f in md_files if should_check_file(f)]
@@ -93,11 +95,14 @@ def main():
                 print(f"    - {error}")
         if len(issues) > 10:
             print(f"  ... and {len(issues) - 10} more")
-        print("\n💡 Tip: Run 'python3 bin/devtools/fix_organs_metadata.py' for organs/ or 'python3 bin/devtools/fix_zcore_metadata.py' for Z-Core/")
+        print(
+            "\n💡 Tip: Run 'python3 bin/devtools/fix_organs_metadata.py' for organs/ or 'python3 bin/devtools/fix_zcore_metadata.py' for Z-Core/"
+        )
         sys.exit(1)
     else:
         print(f"✅ All {len(md_files)} markdown files have valid YAML metadata")
         sys.exit(0)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

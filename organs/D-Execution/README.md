@@ -175,16 +175,16 @@ Coordinator.call('bos://execution/log', {'limit': 100})
 class AgentOrchestrator:
     def load_archetypes() -> None
         """从 Z-Spore/archetypes/workers/ 加载原型"""
-    
+
     def start_agent(agent_id: str) -> str
         """启动指定的 Agent"""
-    
+
     def stop_agent(agent_id: str) -> bool
         """停止指定的 Agent"""
-    
+
     def get_status() -> Dict[str, Any]
         """获取所有 Agent 的状态"""
-    
+
     def assign_task(task: Dict[str, Any]) -> Optional[str]
         """根据 Symphony 协议分配任务"""
 ```
@@ -197,13 +197,13 @@ class AgentOrchestrator:
 class ToolDispatcher:
     def load_archetypes() -> None
         """从 Z-Spore/archetypes/synapses/ 加载原型"""
-    
+
     def call(tool_id: str, action: str, params: Dict) -> Dict
         """调用指定的工具"""
-    
+
     def list_tools() -> List[str]
         """列出所有可用的工具"""
-    
+
     def get_tool_info(tool_id: str) -> Optional[Dict]
         """获取工具的详细信息"""
 ```
@@ -216,14 +216,14 @@ class ToolDispatcher:
 class ExecutionCoordinator:
     def call(uri: str, params: Dict = None) -> Any
         """通过 BOS-URI 调用资源"""
-    
-    def agent_call_tool(agent_id: str, tool_id: str, 
+
+    def agent_call_tool(agent_id: str, tool_id: str,
                        action: str, params: Dict) -> Dict
         """Agent 调用 Tool 的便捷方法"""
-    
+
     def get_execution_log(limit: int = 100) -> List[Dict]
         """获取执行日志"""
-    
+
     def clear_log() -> None
         """清空执行日志"""
 ```
@@ -236,13 +236,13 @@ BOS-URI 路由器。
 class URIRouter:
     def resolve(uri: str) -> Callable
         """解析 URI 并返回可调用对象"""
-    
+
     def register(domain: str, resource: str, handler: Callable) -> None
         """注册新的 URI 处理器"""
-    
+
     def list_routes() -> Dict[str, Any]
         """列出所有已注册的路由"""
-    
+
     def call(uri: str, params: Dict = None) -> Any
         """通过 URI 调用资源"""
 ```
@@ -470,7 +470,7 @@ B-OS Internal Use Only
 
 ---
 
-**[Kiro 签名]**  
-Version: 2.0.0  
-Date: 2026-03-01  
+**[Kiro 签名]**
+Version: 2.0.0
+Date: 2026-03-01
 Status: Production Ready

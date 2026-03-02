@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,7 +24,7 @@ class TestExecutionCoordinator:
     @pytest.fixture
     def db_path(self):
         """创建临时数据库用于测试"""
-        fd, db_file = tempfile.mkstemp(suffix='.db')
+        fd, db_file = tempfile.mkstemp(suffix=".db")
         os.close(fd)
         return db_file
 
@@ -33,16 +32,17 @@ class TestExecutionCoordinator:
     def coordinator(self, db_path):
         """初始化ExecutionCoordinator实例"""
         from organs.execution_coordinator import ExecutionCoordinator
+
         return ExecutionCoordinator(db_path)
 
     def test_uri_routing(self, coordinator):
         """测试BOS-URI路由功能"""
         # 测试标准BOS-URI解析
-        result = coordinator.call('bos://agent/test_agent/start', {})
+        result = coordinator.call("bos://agent/test_agent/start", {})
         assert result is not None, "BOS-URI调用应返回结果"
 
         # 测试跨域路由
-        result = coordinator.call('bos://execution/status', {})
+        result = coordinator.call("bos://execution/status", {})
         assert result is not None, "系统状态查询应返回结果"
 
     def test_agent_lifecycle(self, coordinator):

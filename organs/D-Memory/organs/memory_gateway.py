@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,6 +22,7 @@ import uuid
 
 logger = logging.getLogger("bos.memory.gateway")
 
+
 class MemoryGateway:
     def __init__(self):
         self.secret_key = os.environ.get("BOS_MEMORY_SECRET", "dev_secret_key_123").encode()
@@ -41,8 +41,8 @@ class MemoryGateway:
         self.active_tokens[token] = {
             "worker_id": worker_id,
             "role": role,
-            "expiry": time.time() + 3600, # 1 hour valid
-            "db_path": os.path.join(self.base_dir, f"{role.lower().replace(' ', '_')}.db")
+            "expiry": time.time() + 3600,  # 1 hour valid
+            "db_path": os.path.join(self.base_dir, f"{role.lower().replace(' ', '_')}.db"),
         }
         return token
 
@@ -75,7 +75,9 @@ class MemoryGateway:
 
     def _init_db(self, path: str):
         conn = sqlite3.connect(path)
-        conn.execute("CREATE TABLE IF NOT EXISTS memories (id TEXT PRIMARY KEY, content TEXT, timestamp REAL)")
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS memories (id TEXT PRIMARY KEY, content TEXT, timestamp REAL)"
+        )
         conn.commit()
         conn.close()
 
@@ -90,7 +92,9 @@ class MemoryGateway:
 
         conn = sqlite3.connect(session["db_path"])
         cursor = conn.cursor()
-        cursor.execute("SELECT id, content, timestamp FROM memories ORDER BY timestamp DESC LIMIT 10")
+        cursor.execute(
+            "SELECT id, content, timestamp FROM memories ORDER BY timestamp DESC LIMIT 10"
+        )
         results = [{"id": r[0], "content": r[1], "timestamp": r[2]} for r in cursor.fetchall()]
         conn.close()
         return results
@@ -103,11 +107,14 @@ class MemoryGateway:
 
         mem_id = uuid.uuid4().hex[:8]
         conn = sqlite3.connect(session["db_path"])
-        conn.execute("INSERT INTO memories (id, content, timestamp) VALUES (?, ?, ?)",
-                     (mem_id, content, time.time()))
+        conn.execute(
+            "INSERT INTO memories (id, content, timestamp) VALUES (?, ?, ?)",
+            (mem_id, content, time.time()),
+        )
         conn.commit()
         conn.close()
         return mem_id
+
 
 # Singleton instance to be imported by the MCP server
 global_memory_gateway = MemoryGateway()

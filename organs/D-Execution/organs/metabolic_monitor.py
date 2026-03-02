@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -45,19 +44,26 @@ class MetabolicMonitor(BaseMembrane):
             return False
 
         try:
-            # 1. 扣除算力消耗 (EU)
-            # operation 使用特定的 INTENT_EXECUTION 标识
-            self.energy_ledger.deduct_eu(
-                agent_id=particle.assigned_role,
-                operation="INTENT_EXECUTION",
-                ref_id=particle.id
-            )
+            # [Evolution V2] 优先使用真实 Usage 扣费 (Surgery 6.2)
+            if particle.usage:
+                self.energy_ledger.deduct_usage(
+                    agent_id=particle.assigned_role,
+                    operation="INTENT_EXECUTION",
+                    ref_id=particle.id,
+                    usage=particle.usage,
+                )
+            else:
+                # 兜底：使用预估扣费 (Legacy deduct_eu)
+                self.energy_ledger.deduct_eu(
+                    agent_id=particle.assigned_role,
+                    operation="INTENT_EXECUTION",
+                    ref_id=particle.id,
+                )
 
             # 2. 如果合成成功，给予价值奖励 (Nectar)
             if particle.stage == MetabolicStage.SYNTHESIZED:
                 self.energy_ledger.credit_eu(
-                    amount=particle.expected_nectar,
-                    memo=f"Nectar for {particle.id}"
+                    amount=particle.expected_nectar, memo=f"Nectar for {particle.id}"
                 )
 
             return True

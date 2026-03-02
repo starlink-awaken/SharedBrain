@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -35,14 +34,14 @@ class RuleMatrixCompiler:
             self.root / "nucleus/Z-Core/L0-Genome/rules",
             self.root / "nucleus/Z-Core/L1-Intent/rules",
             self.root / "nucleus/Z-Core/L2-Law/rules",
-            self.root / "nucleus/Z-Spore/dna"
+            self.root / "nucleus/Z-Spore/dna",
         ]
         self.matrix = {
             "metadata": {
                 "version": "1.0.0",
-                "description": "Dynamic Rule Matrix for Pre/Post Audit"
+                "description": "Dynamic Rule Matrix for Pre/Post Audit",
             },
-            "rules": []
+            "rules": [],
         }
 
     def compile(self):
@@ -57,14 +56,14 @@ class RuleMatrixCompiler:
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / "rule_matrix.json"
 
-        with open(out_path, 'w', encoding='utf-8') as f:
+        with open(out_path, "w", encoding="utf-8") as f:
             json.dump(self.matrix, f, ensure_ascii=False, indent=2)
 
         print(f"✅ [RuleMatrix] 编译完成，萃取 {len(self.matrix['rules'])} 条核心法则。")
         print(f"  └─ 存储坐标: {out_path.relative_to(self.root)}")
 
     def _parse_rule_file(self, md_file: Path):
-        content = md_file.read_text(encoding='utf-8', errors='ignore')
+        content = md_file.read_text(encoding="utf-8", errors="ignore")
 
         # 1. 提取 Frontmatter
         frontmatter = {}
@@ -92,24 +91,30 @@ class RuleMatrixCompiler:
         constraints = []
         table_rows = re.findall(r"\|(.*?)\|(.*?)\|(.*?)\|", content)
         for row in table_rows:
-            col1, col2, col3 = [c.strip() for c in row]
+            col1, col2, col3 = (c.strip() for c in row)
             if "标识" in col1 or "---" in col1 or "Level" in col3:
                 continue
             if any(sym in col1 for sym in ["[!!]", "[!]", "[-]", "TL"]):
-                constraints.append({
-                    "level": col1.replace("**", ""),
-                    "description": col2.replace("**", ""),
-                    "enforcement": col3
-                })
+                constraints.append(
+                    {
+                        "level": col1.replace("**", ""),
+                        "description": col2.replace("**", ""),
+                        "enforcement": col3,
+                    }
+                )
 
         if frontmatter or formal_logic or constraints:
             # 自动推断类别
             rel_path = str(md_file.relative_to(self.root))
             category = "GOVERNANCE"
-            if "Z-Spore/dna" in rel_path: category = "AXIOM"
-            elif "L0-Genome" in rel_path: category = "GENOME"
-            elif "L1-Intent" in rel_path: category = "INTENT"
-            elif "L2-Law" in rel_path: category = "LAW"
+            if "Z-Spore/dna" in rel_path:
+                category = "AXIOM"
+            elif "L0-Genome" in rel_path:
+                category = "GENOME"
+            elif "L1-Intent" in rel_path:
+                category = "INTENT"
+            elif "L2-Law" in rel_path:
+                category = "LAW"
 
             rule_entry = {
                 "id": md_file.stem,
@@ -119,9 +124,10 @@ class RuleMatrixCompiler:
                 "class": frontmatter.get("Class", frontmatter.get("Type", "Rule")),
                 "tags": frontmatter.get("Tags", []),
                 "formal_logic": "\n".join(formal_logic) if formal_logic else None,
-                "constraints": constraints
+                "constraints": constraints,
             }
             self.matrix["rules"].append(rule_entry)
+
 
 if __name__ == "__main__":
     compiler = RuleMatrixCompiler()

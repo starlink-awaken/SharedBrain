@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：XX01 07 cognition
+Tags:
+- genome
+- ontology
 ---
 
 # 🧠 认识论 (Cognition & Epistemology)
@@ -13,12 +16,12 @@ Summary: 基因组 文档：XX01 07 cognition
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Cognition(Agent) : 
+Cognition(Agent) :
     Let Processes = {System_1: Reflex, System_2: Reasoning}
     ∀ input ∈ System:
         Cognition(input) ⊢ {Observe → Orient → Decide → Act → Reflect}

@@ -6,6 +6,10 @@ Owner: '@Sage'
 Layer: L2
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 法律 文档：SYS CT01 law 80 sovereign handshake
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 附录 E: 分形主权通信协议 (v5.3)

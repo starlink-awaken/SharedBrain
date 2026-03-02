@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L1
 Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 意图 知识文档：RM01 int 13 roadmap 2026 2030
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 ## 0. 形式化摘要 ≝

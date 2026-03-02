@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,13 +25,16 @@ from pathlib import Path
 
 
 class HifiQuery:
-    def __init__(self, hifi_path: str = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")):
+    def __init__(
+        self, hifi_path: str = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
+    ):
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.hifi_path = self.root / hifi_path
         self.graph = self._load_graph()
 
     def _load_graph(self) -> dict:
-        if not self.hifi_path.exists(): return {}
+        if not self.hifi_path.exists():
+            return {}
         with open(self.hifi_path) as f:
             return json.load(f)
 
@@ -55,6 +57,7 @@ class HifiQuery:
             if keyword.lower() in node.get("summary", "").lower():
                 results.append(nid)
         return results
+
 
 if __name__ == "__main__":
     # 事后反思：我是否降低了认知负担？是的，通过结构化查询代替了文件全量读取。

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -35,7 +34,7 @@ class RefactoringEngine:
     2. 模式标准化：将逻辑适配为现代 Python 3.10+ 的最佳实践（类型提示、match-case等）。
     3. 接口对齐：确保输出的代码可以无缝嵌入 L3 Organ 模板。
     4. 严禁改变核心业务语义。
-    
+
     输出必须仅包含重构后的 Python 代码，不含任何解释。
     """
 
@@ -66,9 +65,7 @@ class {{ class_name }}(BaseMembrane):
 """
 
     def __init__(self):
-        self.templates = {
-            "l3_organ": self.L3_ORGAN_TEMPLATE
-        }
+        self.templates = {"l3_organ": self.L3_ORGAN_TEMPLATE}
 
     def perform_surgery(self, legacy_code: str, gateway=None) -> str:
         """执行深度逻辑手术（调用 LLM）。
@@ -83,6 +80,7 @@ class {{ class_name }}(BaseMembrane):
         if not gateway:
             try:
                 from cognitive_gateway import Gateway
+
                 gateway = Gateway
             except ImportError:
                 print("⚠️ [Refactor] Gateway 不可用，跳过逻辑手术，直接应用模板。")
@@ -90,11 +88,11 @@ class {{ class_name }}(BaseMembrane):
 
         print("🔪 [Refactor] 正在对代码执行深度逻辑手术...")
         prompt = f"{self.LOGIC_SURGERY_AXIOM}\n\nLegacy Code:\n{legacy_code}"
-        
+
         # 智力插管：注入 Genesis 公理
         seeds = ["nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-06_genesis_toolkit_axiom.md"]
         response = gateway.call(prompt, iq_req=8.0, spec="engineer", seed_node_ids=seeds)
-        
+
         if response.get("status") == "success":
             print("✅ [Refactor] 逻辑手术完成。")
             return response["content"]
@@ -126,7 +124,7 @@ class {{ class_name }}(BaseMembrane):
             "class_name": "SynthesizedOrgan",
             "metadata_path": "organs/D-Genesis/organs/synthesized.py",
             **metadata,
-            "legacy_code": legacy_code
+            "legacy_code": legacy_code,
         }
 
         return tmpl.render(**render_data)

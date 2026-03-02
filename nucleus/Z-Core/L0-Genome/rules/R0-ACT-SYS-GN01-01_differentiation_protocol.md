@@ -21,7 +21,7 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-CRL_Deep_Differentiation(Pulse) : 
+CRL_Deep_Differentiation(Pulse) :
     Step_1: Transcription(Forward, Multi_Layer) ⊢ Differentiation
     Step_2: Retro_Transcription(Backward, Upward_Ripple) ⊢ Validation
     Step_3: Coherence_Ripple(Cascade_Alignment) ⊢ Steady_State

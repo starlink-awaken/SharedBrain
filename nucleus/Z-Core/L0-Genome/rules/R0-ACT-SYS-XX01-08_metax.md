@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!]'
 Summary: 基因组 文档：XX01 08 metax
+Tags:
+- genome
+- ontology
 ---
 
 # 🧬 元数据映射 (METAX — The Meta-Schema)
@@ -13,12 +16,12 @@ Summary: 基因组 文档：XX01 08 metax
 
 
 ## 🤖 AI Semantic Context
-> **AI 指引**: 
+> **AI 指引**:
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-MetaSchema(Object) : 
+MetaSchema(Object) :
     Define Property(Object) ∈ {Layer, Constraint, Authority, Status}
     ∀ instance ⊢ conformsTo(MetaSchema)
     Verify(instance.Layer) ∈ [-2..4]

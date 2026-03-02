@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -39,8 +38,19 @@ class GithubSynapse(BaseMembrane):
 
         try:
             result = subprocess.run(
-                [self.binary, "issue", "view", str(issue_id), "--repo", repo, "--json", "title,body,state"],
-                capture_output=True, text=True, timeout=30
+                [
+                    self.binary,
+                    "issue",
+                    "view",
+                    str(issue_id),
+                    "--repo",
+                    repo,
+                    "--json",
+                    "title,body,state",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
             )
             if result.returncode == 0:
                 return {"status": "success", "data": json.loads(result.stdout)}
@@ -54,8 +64,20 @@ class GithubSynapse(BaseMembrane):
 
         try:
             result = subprocess.run(
-                [self.binary, "pr", "list", "--repo", repo, "--limit", str(limit), "--json", "number,title,author"],
-                capture_output=True, text=True, timeout=30
+                [
+                    self.binary,
+                    "pr",
+                    "list",
+                    "--repo",
+                    repo,
+                    "--limit",
+                    str(limit),
+                    "--json",
+                    "number,title,author",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
             )
             if result.returncode == 0:
                 return {"status": "success", "data": json.loads(result.stdout)}
@@ -70,6 +92,7 @@ class GithubSynapse(BaseMembrane):
             return True
         except Exception:
             return False
+
 
 if __name__ == "__main__":
     synapse = GithubSynapse()

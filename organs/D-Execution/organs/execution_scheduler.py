@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -53,7 +52,9 @@ class ExecutionScheduler(BaseMembrane):
 
     def __init__(self, db_path: str = None, sandbox_root: str = None):
         super().__init__(metadata_path="D-Execution/organs/execution_scheduler.py")
-        self.db_path = db_path or os.environ.get("BOS_TASK_DB", "organs/D-Execution/data/task_state.db")
+        self.db_path = db_path or os.environ.get(
+            "BOS_TASK_DB", "organs/D-Execution/data/task_state.db"
+        )
         self.sandbox_root = sandbox_root or os.environ.get(
             "BOS_SANDBOX_DIR", "organs/D-Execution/data/sandboxes/"
         )
@@ -78,7 +79,8 @@ class ExecutionScheduler(BaseMembrane):
     def initialize(self) -> None:
         """初始化调度器数据库。"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS tasks (
                 task_id       TEXT    PRIMARY KEY,
                 agent_id      TEXT    NOT NULL,
@@ -94,7 +96,8 @@ class ExecutionScheduler(BaseMembrane):
                 finished_at   REAL,
                 retry_count   INTEGER NOT NULL DEFAULT 0,
                 error_log     TEXT
-            );""")
+            );"""
+            )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_priority ON tasks(priority);")
             conn.commit()
@@ -119,7 +122,7 @@ class ExecutionScheduler(BaseMembrane):
                     if priority < 4:
                         raise QueueFullError("The QUEUED tasks limit has been reached.")
 
-                task_id = f"task_{uuid.uuid4().hex[:8]}"
+                task_id = f"TASK-{uuid.uuid4().hex[:8].upper()}"
                 now = time.time()
                 conn.execute(
                     """
@@ -135,8 +138,16 @@ class ExecutionScheduler(BaseMembrane):
 
                 return task_id
 
-    def get_task_status(self, task_id: str) -> dict[str, Any]:
-        """查询任务状态。"""
+    def get_task_status(self, task_id: str) -> str:
+        """查询任务状态字符串。返回空字符串如果任务不存在。"""
+        with self._get_connection() as conn:
+            row = conn.execute("SELECT status FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+            if not row:
+                return ""
+            return row["status"]
+
+    def get_task_info(self, task_id: str) -> dict[str, Any]:
+        """查询任务完整信息（包含所有字段）。"""
         with self._get_connection() as conn:
             row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
             if not row:
@@ -242,29 +253,45 @@ class ExecutionScheduler(BaseMembrane):
         except Exception:
             return False
 
-    def update_task_status(self, task_id: str, new_status: str, error_msg: str | None = None) -> bool:
+    def update_task_status(
+        self,
+        task_id: str,
+        new_status: str,
+        error_msg: str | None = None,
+        error_log: str | None = None,
+        output_path: str | None = None,
+    ) -> bool:
         """更新任务状态（通用状态机转换）。"""
         valid_statuses = {"QUEUED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED", "SUSPENDED"}
         if new_status not in valid_statuses:
             raise ValueError(f"Invalid status: {new_status}")
+        # error_log is an alias for error_msg
+        error_text = error_log or error_msg
         with self._state_lock:
             with self._get_connection() as conn:
-                row = conn.execute("SELECT status FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+                row = conn.execute(
+                    "SELECT status FROM tasks WHERE task_id = ?", (task_id,)
+                ).fetchone()
                 if not row:
                     raise KeyError(f"Task {task_id} not found")
                 now = time.time()
                 finished_at = now if new_status in {"COMPLETED", "FAILED", "CANCELLED"} else None
-                started_at_sql = ", started_at = ?" if new_status == "RUNNING" else ""
+                sets = ["status = ?"]
                 params: list = [new_status]
                 if new_status == "RUNNING":
+                    sets.append("started_at = ?")
                     params.append(now)
-                if error_msg:
-                    params += [error_msg, finished_at, task_id] if finished_at else [error_msg, task_id]
-                    sql = f"UPDATE tasks SET status = ?{started_at_sql}, error_log = ?, finished_at = ? WHERE task_id = ?" if finished_at else f"UPDATE tasks SET status = ?{started_at_sql}, error_log = ? WHERE task_id = ?"
-                else:
-                    params += [finished_at, task_id] if finished_at else [task_id]
-                    sql = f"UPDATE tasks SET status = ?{started_at_sql}, finished_at = ? WHERE task_id = ?" if finished_at else f"UPDATE tasks SET status = ?{started_at_sql} WHERE task_id = ?"
-                conn.execute(sql, params)
+                if error_text:
+                    sets.append("error_log = ?")
+                    params.append(error_text)
+                if output_path:
+                    sets.append("output_path = ?")
+                    params.append(output_path)
+                if finished_at is not None:
+                    sets.append("finished_at = ?")
+                    params.append(finished_at)
+                params.append(task_id)
+                conn.execute(f"UPDATE tasks SET {', '.join(sets)} WHERE task_id = ?", params)
                 conn.commit()
                 return True
 
@@ -272,9 +299,9 @@ class ExecutionScheduler(BaseMembrane):
         """将任务转为 RUNNING 状态。"""
         return self.update_task_status(task_id, "RUNNING")
 
-    def complete_task(self, task_id: str) -> bool:
+    def complete_task(self, task_id: str, output_path: str | None = None) -> bool:
         """将任务标记为 COMPLETED。"""
-        return self.update_task_status(task_id, "COMPLETED")
+        return self.update_task_status(task_id, "COMPLETED", output_path=output_path)
 
     def fail_task(self, task_id: str, error_msg: str | None = None) -> bool:
         """将任务标记为 FAILED。"""
@@ -288,9 +315,13 @@ class ExecutionScheduler(BaseMembrane):
             ).fetchone()
             return dict(row) if row else None
 
-    def get_task_info(self, task_id: str) -> dict[str, Any]:
-        """查询任务完整信息（get_task_status 的别名）。"""
-        return self.get_task_status(task_id)
+    def get_tasks_by_status(self, status: str) -> list[dict[str, Any]]:
+        """按状态查询任务列表。"""
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                "SELECT * FROM tasks WHERE status = ? ORDER BY created_at DESC", (status,)
+            ).fetchall()
+            return [dict(r) for r in rows]
 
     def get_tasks_by_agent(self, agent_id: str) -> list[dict[str, Any]]:
         """查询某个 agent 的所有任务。"""
@@ -301,11 +332,11 @@ class ExecutionScheduler(BaseMembrane):
             return [dict(r) for r in rows]
 
     def get_statistics(self) -> dict[str, Any]:
-        """返回完整任务统计信息（get_queue_stats 的扩展）。"""
+        """返回完整任务统计信息。"""
         stats = self.get_queue_stats()
         with self._get_connection() as conn:
             total = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
-        stats["total"] = total
+        stats["total_tasks"] = total
         return stats
 
     def get_queue_length(self) -> int:
@@ -314,7 +345,7 @@ class ExecutionScheduler(BaseMembrane):
             row = conn.execute("SELECT COUNT(*) FROM tasks WHERE status = 'QUEUED'").fetchone()
             return row[0] if row else 0
 
-
+    def get_queue_stats(self) -> dict[str, int]:
         """返回任务统计。"""
         with self._get_connection() as conn:
             rows = conn.execute(

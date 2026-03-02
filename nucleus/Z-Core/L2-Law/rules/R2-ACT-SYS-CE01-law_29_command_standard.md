@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L2-Law
 Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-law_29_command_standard.md via Shadow Reasoning.'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 📋 Command Standard — Unified System Interface
@@ -261,8 +265,8 @@ All new commands must:
 
 ---
 
-**Last Updated**: 2026-02-19  
-**Authority**: SOUL.md § 4.2 (Operational Protocols)  
+**Last Updated**: 2026-02-19
+**Authority**: SOUL.md § 4.2 (Operational Protocols)
 **Constraint**: NON-NEGOTIABLE (Constitutional requirement)
 
 ### V5.2 扩展指令 (Implementation Phase)

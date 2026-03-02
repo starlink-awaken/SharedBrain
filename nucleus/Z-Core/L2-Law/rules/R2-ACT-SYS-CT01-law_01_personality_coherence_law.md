@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2
 Constraint: '[!!] SEALED'
 Summary: 法律 法律规则：CT01 law 01 personality coherence law
+Tags:
+- governance
+- law
+- rule
 ---
 
 # ⚖️ 人格相干性基本法 (Personality Coherence Law)
@@ -16,9 +20,9 @@ Summary: 法律 法律规则：CT01 law 01 personality coherence law
 ## 0. 形式化摘要 ≝
 
 ```logic
-Identity_Stability(System) : 
+Identity_Stability(System) :
     Let Ego_Base = Read(Z-Core/L1-Intent/rules/vision-seed.md)
-    ∀ change ∈ System_Evolution: 
+    ∀ change ∈ System_Evolution:
         Correlation(change, Ego_Base) ≥ 0.95
     □ (Self_Evolution ⊢ ¬Personality_Drift)
 Constraint: "[!!]" (Axiomatic_Identity_Anchor)

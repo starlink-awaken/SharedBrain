@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS role_memories (
     created_at REAL NOT NULL,
     updated_at REAL NOT NULL,
     metadata TEXT, -- JSON
-    
+
     FOREIGN KEY (role_id) REFERENCES role_profiles(role_id)
 );
 

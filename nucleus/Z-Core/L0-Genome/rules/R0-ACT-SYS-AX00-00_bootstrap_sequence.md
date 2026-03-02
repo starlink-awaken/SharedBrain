@@ -6,6 +6,9 @@ Owner: @Prime
 Layer: L0
 Constraint: '[!!] BOOTSTRAP_ONLY'
 Summary: 基因组 文档：AX00 00 bootstrap sequence
+Tags:
+- genome
+- ontology
 ---
 
 # 🚀 00-自举启动序列公理 (Bootstrap Sequence Axiom)

@@ -6,6 +6,10 @@ Owner: @Prime
 Layer: L1
 Constraint: '[!]'
 Summary: 意图 文档：ST01 int 19 v5 integrated strategy
+Tags:
+- intent
+- strategy
+- vision
 ---
 
 # 📜 集成主权演化战略 (The Sovereign Evolution Manifesto)

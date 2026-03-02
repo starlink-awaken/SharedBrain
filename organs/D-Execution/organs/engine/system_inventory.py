@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,26 +20,25 @@ Layer: L3
 # 🎒 系统能力清单 (System Inventory - SI-01)
 # 职责: 在“附身模式”下，向宿主 Agent 暴露 B-OS 的物理肌肉与可用接口。
 
+
 class SystemInventory:
     def __init__(self):
         self.capabilities = {}
 
     def register(self, name, description, methods):
-        self.capabilities[name] = {
-            "desc": description,
-            "interfaces": methods
-        }
+        self.capabilities[name] = {"desc": description, "interfaces": methods}
 
     def expose_to_agent(self):
         """生成一份格式化的清单，供 AI Agent 瞬间理解其可调用的物理力量"""
-        print("\n" + "🛠️"*20)
+        print("\n" + "🛠️" * 20)
         print("🎒 B-OS 物理能力清单 (System Inventory)")
-        print("🛠️"*20)
+        print("🛠️" * 20)
         for name, info in self.capabilities.items():
             print(f"\n[Capability: {name}]")
             print(f"  └─ Description: {info['desc']}")
             print(f"  └─ Interfaces: {', '.join(info['interfaces'])}")
-        print("\n" + "🛠️"*20)
+        print("\n" + "🛠️" * 20)
+
 
 # 实例化
 Inventory = SystemInventory()
@@ -49,15 +47,11 @@ Inventory = SystemInventory()
 Inventory.register(
     "Toolkit",
     "底层物理 I/O 与 拓扑审计工具。",
-    ["scribe_node", "get_topology", "verify_membrane", "etch_membrane"]
+    ["scribe_node", "get_topology", "verify_membrane", "etch_membrane"],
 )
-Inventory.register(
-    "EnvResolver",
-    "物理路径到逻辑别名的映射器。",
-    ["resolve", "get_root"]
-)
+Inventory.register("EnvResolver", "物理路径到逻辑别名的映射器。", ["resolve", "get_root"])
 Inventory.register(
     "LifeCompiler",
     "从 DNA 分化功能域的核心引擎。",
-    ["compile_dna", "differentiate_domain", "incubate_organ"]
+    ["compile_dna", "differentiate_domain", "incubate_organ"],
 )

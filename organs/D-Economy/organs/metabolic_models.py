@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -35,19 +34,23 @@ class Intent(BaseModel):
     constraints: list[str] = Field(default_factory=list)
     created_at: float = Field(default_factory=time.time)
 
+
 class Experience(BaseModel):
     id: str
     intent_id: str
     action: str
     result: str
-    utility: float = 0.0 # 最终价值得分 [0.0, 1.0]
+    utility: float = 0.0  # 最终价值得分 [0.0, 1.0]
     duration_ms: float = 0.0
     created_at: float = Field(default_factory=time.time)
 
+
 class UtilityLedger(BaseModel):
     """效用总账，用于记录全系统的价值产出"""
+
     total_utility: float = 0.0
     history: list[Experience] = Field(default_factory=list)
+
 
 if __name__ == "__main__":
     # 事后反思：我是否完成了逻辑平移？是的，将先祖的 Class 升级为了具备校验能力的 Pydantic Model。
