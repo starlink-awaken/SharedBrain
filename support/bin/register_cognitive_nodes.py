@@ -43,6 +43,7 @@ def register_nodes():
         # (model_id, synapse_id, provider_id, iq_level, cost, is_free, specialties)
         ("deepseek-r1:8b", "synapse-ollama", "local", 6.5, 0.0, 1, '["reasoning", "coding", "audit"]'),
         ("llama3.1:8b", "synapse-ollama", "local", 6.0, 0.0, 1, '["general", "audit"]'),
+        ("glm-4.6v-flash", "synapse-glm-local", "lan-local", 7.5, 0.0, 1, '["vision", "general", "fast"]'),
         ("llama-3.3-70b-versatile", "synapse-groq", "groq", 8.5, 0.0, 1, '["reasoning", "fast", "audit"]'),
         ("deepseek-chat", "synapse-deepseek", "deepseek", 8.5, 0.001, 0, '["general", "coding"]')
     ]

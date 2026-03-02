@@ -12,6 +12,20 @@ actions:
 timeout: 60
 
 ---
+tool_id: "synapse-glm-local"
+provider: "GLM-LAN"
+actions:
+  chat:
+    command: |
+      curl -s http://192.168.31.128:1234/v1/chat/completions \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "model": "glm-4.6v-flash",
+        "messages": [{"role": "user", "content": "{{prompt}}"}]
+      }'
+timeout: 30
+
+---
 tool_id: "synapse-groq"
 provider: "Groq-API"
 actions:
