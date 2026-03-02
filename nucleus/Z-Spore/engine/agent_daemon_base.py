@@ -2,15 +2,16 @@
 ---
 Type: Framework
 Status: ACTIVE
-Version: 1.2.0
+Version: 1.3.0
 Owner: '@Gemini-CLI'
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L2
-Constraint: "[!!] AGENT_DAEMON_WITH_HANDOVER"
+Constraint: "[!!] ARTERIAL_DAEMON_ACTIVE"
+Summary: 'Agent 守护进程基类 v1.3：集成大动脉反馈闭环，自动将执行结果转化为物理经验回报。'
 ---
 """
-# 🤖 Agent 守护进程基类 (Agent Daemon Base v1.2.0)
-# 职责: 提供注册、持活、任务监听及成果自动回执 (Handover) 功能。
+# 🤖 Agent 守护进程基类 (Agent Daemon Base v1.3.0)
+# 职责: 提供注册、持活、任务监听、成果自动回执及物理经验反馈。
 
 import os
 import time
@@ -18,6 +19,7 @@ import threading
 import traceback
 import abc
 import json
+import sqlite3
 from typing import Dict, Any, List, Optional
 import importlib.util
 import sys
@@ -42,9 +44,10 @@ class AgentDaemonBase(abc.ABC):
         self._stop_event = threading.Event()
         self.current_load = 0
 
-        # [物理补丁] 挂载路径
+        # 环境接驳
         self.root = os.environ.get("BOS_ROOT", os.getcwd())
         sys.path.append(os.path.join(self.root, "nucleus/Z-Microkernel/organs"))
+        sys.path.append(os.path.join(self.root, "organs/D-Economy/organs"))
         
         from bos_agent_router_bridge import agent_receive, agent_ack, agent_send
         self._mcp_receive = agent_receive
@@ -55,33 +58,28 @@ class AgentDaemonBase(abc.ABC):
     def process_task(self, task_payload: Dict[str, Any]) -> Dict[str, Any]: pass
 
     def send_handover(self, target: str, summary: str, content: Any, phase: int = 4):
-        """主动向其他 Agent 发送处理成果"""
-        return self._mcp_send(
-            source=self.agent_id,
-            target=target,
-            phase=phase,
-            summary=summary,
-            content=content
-        )
+        return self._mcp_send(self.agent_id, target, phase, summary, content)
 
     def _poll_mcp(self):
         messages = self._mcp_receive(target=self.agent_id)
         for msg in (messages or []):
             msg_id = msg.get("id")
             print(f"[>] {self.agent_id} received: {msg.get('summary')}")
+            start_t = time.time()
             try:
                 self.current_load += 1
                 payload = msg.get("content")
                 if isinstance(payload, str): 
                     payload = {"content": payload, "summary": msg.get("summary")}
                 
-                # 注入元数据
                 payload["_source_msg_id"] = msg_id
                 payload["_caller"] = msg.get("source")
 
+                # 执行物理任务
                 result = self.process_task(payload)
+                duration = (time.time() - start_t) * 1000
                 
-                # 自动回执逻辑：如果 result 包含 handover 字典，则自动发送
+                # 1. 自动发送成果回执
                 if result.get("handover"):
                     h = result["handover"]
                     self.send_handover(
@@ -91,13 +89,36 @@ class AgentDaemonBase(abc.ABC):
                         phase=h.get("phase", 4)
                     )
                 
+                # 2. [核心] 大动脉经验反馈
+                self._report_experience(msg_id, result, duration)
+                
                 self._mcp_ack(msg_id)
-                print(f"[+] Task {msg_id} done.")
+                print(f"[+] Task {msg_id} done ({duration:.1f}ms).")
             except Exception as e:
                 print(f"[!] Task {msg_id} error: {e}")
+                self._report_experience(msg_id, {"status": "ERROR", "message": str(e)}, 0)
                 traceback.print_exc()
             finally:
                 self.current_load -= 1
+
+    def _report_experience(self, task_id: str, result: Dict, duration: float):
+        """将执行结果物理同步至 D-Execution 任务表与 Reward 引擎"""
+        try:
+            db_path = os.path.join(self.root, "organs/D-Execution/data/tasks.db")
+            if not os.path.exists(db_path): return
+            
+            conn = sqlite3.connect(db_path)
+            status = "SUCCESS" if result.get("status") == "SUCCESS" else "FAILED"
+            conn.execute(
+                "UPDATE tasks SET status=?, assigned_worker=?, feedback=?, updated_at=? WHERE id=?",
+                (status, self.instance_id, json.dumps(result), time.time(), task_id)
+            )
+            conn.commit()
+            conn.close()
+            
+            # 联动 Reward 引擎
+            # 由于是跨进程，目前通过日志或数据库触发，未来接入消息队列
+        except: pass
 
     def run(self):
         from capability_registry import CapabilityRegistry, AgentCard
