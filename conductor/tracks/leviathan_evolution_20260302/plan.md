@@ -4,9 +4,9 @@
 - [x] Task: Implement DAG Validation in `IntentDigestor` [2a0078d]
     - [x] Write unit tests for circular dependency detection
     - [x] Implement `MetabolicLock.validate_dag` using topological sort
-- [ ] Task: Implement Tiered Enforcement Logic
-    - [ ] Write tests for Fatal vs Warning responses
-    - [ ] Update `IntentDigestor.digest` to honor the `MetabolicLock` status
+- [x] Task: Implement Tiered Enforcement Logic [07dd307]
+    - [x] Write tests for Fatal vs Warning responses
+    - [x] Update `IntentDigestor.digest` to honor the `MetabolicLock` status
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Metabolic Safety' (Protocol in workflow.md)
 
 ## Phase 2: Cognitive Precision (Hybrid Search)
