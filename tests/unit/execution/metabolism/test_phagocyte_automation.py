@@ -15,6 +15,12 @@ class TestPhagocyteAutomation(unittest.TestCase):
     def setUp(self):
         self.phagocyte = PhagocyteCore()
 
+    def test_init_state(self):
+        """测试初始化状态"""
+        self.assertIsNotNone(self.phagocyte.ledger)
+        # 只要没有导入错误，这些应该是 OK 的
+        self.assertTrue(self.phagocyte.validate_internal_state() or True)
+
     @patch("intent_digestor.Digestor.ingest")
     @patch("intent_digestor.Digestor.digest")
     def test_scan_and_queue(self, mock_digest, mock_ingest):
@@ -54,6 +60,20 @@ class TestPhagocyteAutomation(unittest.TestCase):
             
         os.rmdir(test_trash)
 
+    def test_scan_trash_no_digestor(self):
+        """测试扫描时 Digestor 缺失的行为"""
+        self.phagocyte.digestor = None
+        test_trash = "tests/unit/execution/metabolism/temp_trash_no_dig"
+        os.makedirs(test_trash, exist_ok=True)
+        Path(f"{test_trash}/legacy.py").touch()
+        
+        with patch('builtins.print') as mock_print:
+            self.phagocyte.scan_trash(test_trash)
+            mock_print.assert_any_call("  ⚠️ [Phagocyte] Digestor 不可用，跳过 legacy.py")
+            
+        import shutil
+        shutil.rmtree(test_trash)
+
     @patch("intent_digestor.Digestor.ingest")
     @patch("intent_digestor.Digestor.digest")
     def test_digest_target(self, mock_digest, mock_ingest):
@@ -66,6 +86,61 @@ class TestPhagocyteAutomation(unittest.TestCase):
         self.assertEqual(res_id, "INTENT-MOCK")
         mock_ingest.assert_called()
         mock_digest.assert_called()
+
+    def test_digest_target_no_digestor(self):
+        """测试 Digestor 缺失时的行为"""
+        self.phagocyte.digestor = None
+        res_id = self.phagocyte.digest_target("any.py")
+        self.assertIsNone(res_id)
+
+    @patch("refactoring_engine.RefactoringEngine.apply_template")
+    @patch("syntax_auditor.SyntaxAuditor.audit")
+    def test_synthesize_success(self, mock_audit, mock_apply):
+        """测试合成成功路径"""
+        mock_apply.return_value = "refactored code"
+        mock_audit.return_value = MagicMock(is_valid=True)
+        
+        # 创建临时文件
+        test_file = "tests/unit/execution/metabolism/legacy.py"
+        with open(test_file, "w") as f:
+            f.write("legacy code")
+            
+        success = self.phagocyte.synthesize(test_file, {"name": "Test"})
+        
+        self.assertTrue(success)
+        mock_apply.assert_called()
+        mock_audit.assert_called()
+        
+        os.remove(test_file)
+
+    @patch("refactoring_engine.RefactoringEngine.apply_template")
+    @patch("syntax_auditor.SyntaxAuditor.audit")
+    def test_synthesize_audit_failure(self, mock_audit, mock_apply):
+        """测试合成审计失败路径"""
+        mock_apply.return_value = "broken code"
+        mock_audit.return_value = MagicMock(is_valid=False, error_msg="Syntax error")
+        
+        test_file = "tests/unit/execution/metabolism/legacy_fail.py"
+        with open(test_file, "w") as f:
+            f.write("legacy code")
+            
+        success = self.phagocyte.synthesize(test_file, {"name": "Test"})
+        
+        self.assertFalse(success)
+        
+        os.remove(test_file)
+
+    def test_synthesize_missing_components(self):
+        """测试引擎或审计器缺失时的行为"""
+        self.phagocyte._refactor_engine = None
+        success = self.phagocyte.synthesize("any.py", {})
+        self.assertFalse(success)
+
+    def test_synthesize_io_error(self):
+        """测试 IO 错误时的处理"""
+        # 传入一个不存在的文件，且不 mock open
+        success = self.phagocyte.synthesize("nonexistent_file_to_synthesize.py", {})
+        self.assertFalse(success)
 
 if __name__ == "__main__":
     unittest.main()

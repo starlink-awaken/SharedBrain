@@ -2,7 +2,7 @@
 ---
 Type: Engine
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: '@Gemini-CLI'
 Authority: Z-Spore/dna/R0-ACT-SYS-GN01-05_phagocytosis_protocol.md
 Layer: L3
@@ -17,23 +17,41 @@ import sys
 
 # 环境接驳
 BOS_ROOT = os.environ.get("BOS_ROOT", ".")
-sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
-sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs"))
-sys.path.append(os.path.join(BOS_ROOT, "organs/D-Economy/organs"))
+_DEP_PATHS = [
+    os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"),
+    os.path.join(BOS_ROOT, "organs/D-Execution/organs"),
+    os.path.join(BOS_ROOT, "organs/D-Economy/organs"),
+    os.path.join(BOS_ROOT, "organs/D-Genesis/organs"),
+    os.path.join(BOS_ROOT, "organs/D-Immunity/organs"),
+]
+for p in _DEP_PATHS:
+    if p not in sys.path:
+        sys.path.append(p)
 
 from energy_ledger import EnergyLedger
 
-# 注入意图代谢组件 (Surgery 4: Phagocytosis Automation)
+# 注入意图代谢与重构组件 (Surgery 4: Phagocytosis Automation)
 try:
     from intent_digestor import Digestor
 except ImportError:
     Digestor = None
 
+try:
+    from refactoring_engine import RefactoringEngine
+    from syntax_auditor import Auditor
+except ImportError:
+    RefactoringEngine = None
+    Auditor = None
+
 
 class PhagocyteCore:
+    """吞噬者核心 - 驱动系统的自动演化与遗留资产消化"""
+
     def __init__(self):
         self.ledger = EnergyLedger()
         self.digestor = Digestor
+        self._refactor_engine = RefactoringEngine() if RefactoringEngine else None
+        self._auditor = Auditor
 
     def scan_trash(self, trash_dir: str = "support/trash"):
         """扫描 legacy 目录并自动创建吞噬意图粒子"""
@@ -57,7 +75,35 @@ class PhagocyteCore:
             else:
                 print(f"  ⚠️ [Phagocyte] Digestor 不可用，跳过 {f}")
 
-    def digest_target(self, file_path: str):
+    def synthesize(self, file_path: str, metadata: dict) -> bool:
+        """执行物理合成：重构并审计"""
+        print(f"🧬 [Phagocyte] 正在合成目标: {file_path}")
+
+        if not self._refactor_engine or not self._auditor:
+            print("⚠️ [Phagocyte] 重构引擎或审计器不可用")
+            return False
+
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                legacy_code = f.read()
+
+            # 1. 应用重构模板
+            refactored_code = self._refactor_engine.apply_template("l3_organ", legacy_code, metadata)
+
+            # 2. 免疫审计
+            result = self._auditor.audit(payload=refactored_code)
+            if not result.is_valid:
+                print(f"🛡️ [Phagocyte] 免疫审计失败: {result.error_msg}")
+                return False
+
+            # 3. 物理落盘 (模拟，真实落盘应由 Executor 处理)
+            print(f"✅ [Phagocyte] 合成成功并已通过免疫审计: {file_path}")
+            return True
+        except Exception as e:
+            print(f"⚠️ [Phagocyte] 合成异常: {e}")
+            return False
+
+    def digest_target(self, file_path: str) -> str | None:
         """执行单体逻辑吞噬循环"""
         print(f"\n🦠 [Phagocyte] 启动对 {file_path} 的吞噬循环...")
 
@@ -71,6 +117,11 @@ class PhagocyteCore:
         else:
             print(f"  ⚠️ [Phagocyte] Digestor 不可用，无法消化 {file_path}")
             return None
+
+    def validate_internal_state(self) -> bool:
+        """验证吞噬者内部状态"""
+        return self.ledger is not None
+
 
 if __name__ == "__main__":
     pc = PhagocyteCore()
