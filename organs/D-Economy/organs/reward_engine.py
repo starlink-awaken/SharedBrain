@@ -40,6 +40,16 @@ class RewardEngine(BaseMembrane):
         print(f"  💸 产生效用值: {utility} Utility. 信誉修正: {delta}")
         return utility
 
+    def apply_feedback(self, instance_id: str, success: bool, duration_ms: float):
+        """[兼容性接口] 直接应用反馈逻辑"""
+        exp = Experience(
+            id=instance_id,
+            intent_id="N/A",
+            action="LEGACY_FEEDBACK",
+            result="SUCCESS" if success else "FAILURE"
+        )
+        return self.process_experience(exp)
+
     def _update_node_reputation(self, instance_id: str, delta: float):
         try:
             conn = sqlite3.connect(self.registry_db)
