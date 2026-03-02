@@ -1,9 +1,9 @@
 # Implementation Plan: Leviathan Evolution - Closing the Strategic Gap
 
 ## Phase 1: Metabolic Safety (DAG & Lock)
-- [ ] Task: Implement DAG Validation in `IntentDigestor`
-    - [ ] Write unit tests for circular dependency detection
-    - [ ] Implement `MetabolicLock.validate_dag` using topological sort
+- [x] Task: Implement DAG Validation in `IntentDigestor` [2a0078d]
+    - [x] Write unit tests for circular dependency detection
+    - [x] Implement `MetabolicLock.validate_dag` using topological sort
 - [ ] Task: Implement Tiered Enforcement Logic
     - [ ] Write tests for Fatal vs Warning responses
     - [ ] Update `IntentDigestor.digest` to honor the `MetabolicLock` status
