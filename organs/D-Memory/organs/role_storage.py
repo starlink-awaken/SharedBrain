@@ -1,0 +1,282 @@
+import sqlite3
+import json
+import logging
+import threading
+from typing import List, Optional, Tuple
+from contextlib import contextmanager
+from datetime import datetime
+
+from role_profile import RoleProfile, RoleType, Personality, Permissions, RoleState
+
+# Configure logging
+logger = logging.getLogger(__name__)
+
+class RoleStorageError(Exception):
+    """Base exception for RoleStorage"""
+    pass
+
+class DuplicateRoleError(RoleStorageError):
+    """Role already exists"""
+    pass
+
+class RoleNotFoundError(RoleStorageError):
+    """Role not found"""
+    pass
+
+class RoleStorage:
+    """
+    Storage engine for Role Profiles.
+    Handles CRUD operations with SQLite persistence.
+    """
+    
+    def __init__(self, db_path: str):
+        self.db_path = db_path
+        self._lock = threading.RLock()
+        self._init_db()
+        
+    def _init_db(self):
+        """Initialize the database with schema if needed"""
+        # In a real scenario, we might use the migration script.
+        # Here we ensure the table exists for standalone usage.
+        # But we rely on the schema file being applied.
+        pass
+        
+    @contextmanager
+    def _get_conn(self):
+        """Get a database connection"""
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+    def create(self, profile: RoleProfile) -> str:
+        """
+        Create a new role profile.
+        
+        Args:
+            profile: The RoleProfile object to save.
+            
+        Returns:
+            The role_id of the created profile.
+            
+        Raises:
+            DuplicateRoleError: If role_id already exists.
+        """
+        with self._lock:
+            with self._get_conn() as conn:
+                try:
+                    cursor = conn.cursor()
+                    
+                    # Check existence
+                    cursor.execute("SELECT 1 FROM role_profiles WHERE role_id = ?", (profile.role_id,))
+                    if cursor.fetchone():
+                        raise DuplicateRoleError(f"Role {profile.role_id} already exists")
+                    
+                    # Insert
+                    cursor.execute("""
+                        INSERT INTO role_profiles (
+                            role_id, name, type, version, created_at, updated_at,
+                            personality, permissions, state, metadata,
+                            status, last_active
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        profile.role_id,
+                        profile.name,
+                        profile.type.value,
+                        profile.version,
+                        profile.created_at.isoformat(),
+                        profile.updated_at.isoformat(),
+                        json.dumps(profile.personality.to_dict()),
+                        json.dumps(profile.permissions.to_dict()),
+                        json.dumps(profile.state.to_dict()),
+                        json.dumps(profile.metadata),
+                        profile.state.status,
+                        profile.state.last_active.timestamp()
+                    ))
+                    
+                    # Log audit (simplified)
+                    cursor.execute("""
+                        INSERT INTO role_audit_log (role_id, operation, timestamp)
+                        VALUES (?, ?, ?)
+                    """, (profile.role_id, "CREATE", datetime.now().timestamp()))
+                    
+                    conn.commit()
+                    return profile.role_id
+                    
+                except sqlite3.IntegrityError as e:
+                    conn.rollback()
+                    raise RoleStorageError(f"Database error: {e}")
+                except Exception as e:
+                    conn.rollback()
+                    raise e
+
+    def get(self, role_id: str) -> Optional[RoleProfile]:
+        """
+        Get a role profile by ID.
+        
+        Returns:
+            RoleProfile object or None if not found.
+        """
+        with self._get_conn() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM role_profiles WHERE role_id = ?", (role_id,))
+            row = cursor.fetchone()
+            
+            if not row:
+                return None
+            
+            # Convert row to dict
+            data = dict(row)
+            
+            # Parse JSON fields
+            try:
+                data["personality"] = json.loads(data["personality"])
+                data["permissions"] = json.loads(data["permissions"])
+                data["state"] = json.loads(data["state"])
+                data["metadata"] = json.loads(data["metadata"]) if data["metadata"] else {}
+                
+                return RoleProfile.from_dict(data)
+            except Exception as e:
+                logger.error(f"Failed to parse role data for {role_id}: {e}")
+                return None
+
+    def update(self, profile: RoleProfile) -> bool:
+        """
+        Update an existing role profile.
+        
+        Returns:
+            True if updated, False if not found.
+        """
+        with self._lock:
+            with self._get_conn() as conn:
+                try:
+                    cursor = conn.cursor()
+                    
+                    # Check existence
+                    cursor.execute("SELECT 1 FROM role_profiles WHERE role_id = ?", (profile.role_id,))
+                    if not cursor.fetchone():
+                        return False
+                    
+                    # Update
+                    profile.updated_at = datetime.now()
+                    
+                    cursor.execute("""
+                        UPDATE role_profiles SET
+                            name = ?, type = ?, version = ?, updated_at = ?,
+                            personality = ?, permissions = ?, state = ?, metadata = ?,
+                            status = ?, last_active = ?
+                        WHERE role_id = ?
+                    """, (
+                        profile.name,
+                        profile.type.value,
+                        profile.version,
+                        profile.updated_at.isoformat(),
+                        json.dumps(profile.personality.to_dict()),
+                        json.dumps(profile.permissions.to_dict()),
+                        json.dumps(profile.state.to_dict()),
+                        json.dumps(profile.metadata),
+                        profile.state.status,
+                        profile.state.last_active.timestamp(),
+                        profile.role_id
+                    ))
+                    
+                    # Log audit
+                    cursor.execute("""
+                        INSERT INTO role_audit_log (role_id, operation, timestamp)
+                        VALUES (?, ?, ?)
+                    """, (profile.role_id, "UPDATE", datetime.now().timestamp()))
+                    
+                    conn.commit()
+                    return True
+                    
+                except Exception as e:
+                    conn.rollback()
+                    raise RoleStorageError(f"Update failed: {e}")
+
+    def delete(self, role_id: str) -> bool:
+        """
+        Soft delete a role profile.
+        
+        Returns:
+            True if deleted, False if not found.
+        """
+        with self._lock:
+            with self._get_conn() as conn:
+                try:
+                    cursor = conn.cursor()
+                    
+                    cursor.execute("SELECT 1 FROM role_profiles WHERE role_id = ?", (role_id,))
+                    if not cursor.fetchone():
+                        return False
+                    
+                    # Soft delete: update status to 'deleted' and state json
+                    # First fetch the current state to modify it
+                    cursor.execute("SELECT state FROM role_profiles WHERE role_id = ?", (role_id,))
+                    row = cursor.fetchone()
+                    if row:
+                        state_json = row['state']
+                        state_dict = json.loads(state_json)
+                        state_dict['status'] = 'deleted'
+                        new_state_json = json.dumps(state_dict)
+                        
+                        cursor.execute("""
+                            UPDATE role_profiles SET 
+                                status = 'deleted', 
+                                state = ?,
+                                updated_at = ?
+                            WHERE role_id = ?
+                        """, (new_state_json, datetime.now().isoformat(), role_id))
+                    
+                    # Log audit
+                    
+                    # Log audit
+                    cursor.execute("""
+                        INSERT INTO role_audit_log (role_id, operation, timestamp)
+                        VALUES (?, ?, ?)
+                    """, (role_id, "DELETE", datetime.now().timestamp()))
+                    
+                    conn.commit()
+                    return True
+                    
+                except Exception as e:
+                    conn.rollback()
+                    raise RoleStorageError(f"Delete failed: {e}")
+
+    def list_roles(self, role_type: Optional[RoleType] = None, status: str = "active", limit: int = 100, offset: int = 0) -> List[RoleProfile]:
+        """
+        List roles with filtering.
+        """
+        query = "SELECT * FROM role_profiles WHERE 1=1"
+        params = []
+        
+        if role_type:
+            query += " AND type = ?"
+            params.append(role_type.value)
+        
+        if status:
+            query += " AND status = ?"
+            params.append(status)
+            
+        query += " ORDER BY last_active DESC LIMIT ? OFFSET ?"
+        params.extend([limit, offset])
+        
+        with self._get_conn() as conn:
+            cursor = conn.cursor()
+            cursor.execute(query, params)
+            rows = cursor.fetchall()
+            
+            results = []
+            for row in rows:
+                try:
+                    data = dict(row)
+                    data["personality"] = json.loads(data["personality"])
+                    data["permissions"] = json.loads(data["permissions"])
+                    data["state"] = json.loads(data["state"])
+                    data["metadata"] = json.loads(data["metadata"]) if data["metadata"] else {}
+                    results.append(RoleProfile.from_dict(data))
+                except Exception:
+                    continue
+                    
+            return results

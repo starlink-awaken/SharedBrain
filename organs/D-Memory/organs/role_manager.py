@@ -1,0 +1,191 @@
+from typing import List, Optional, Dict
+from datetime import datetime
+
+from role_profile import RoleProfile, RoleType, Personality, Permissions, RoleState
+from role_storage import RoleStorage, RoleStorageError
+from role_cache import RoleCache
+
+class RoleManagerError(Exception):
+    """Base exception for RoleManager"""
+    pass
+
+class RoleNotFoundError(RoleManagerError):
+    """Role not found"""
+    pass
+
+class ValidationError(RoleManagerError):
+    """Data validation error"""
+    pass
+
+class RoleManager:
+    """
+    Role Manager - The unified API for role operations.
+    Combines Storage and Cache layers.
+    """
+    
+    def __init__(self, db_path: str, cache_size: int = 100):
+        self.storage = RoleStorage(db_path)
+        self.cache = RoleCache(max_size=cache_size)
+        
+    def create_role(self, 
+                    name: str,
+                    role_type: RoleType,
+                    personality: Dict,
+                    permissions: Dict,
+                    metadata: Dict = None) -> str:
+        """
+        Create a new role profile.
+        
+        Args:
+            name: Display name
+            role_type: RoleType enum
+            personality: Dict matching Personality fields
+            permissions: Dict matching Permissions fields
+            metadata: Optional metadata dict
+            
+        Returns:
+            The role_id of the created role.
+        """
+        # 1. Generate ID
+        import hashlib
+        import time
+        
+        # Use name, type and timestamp to generate unique ID
+        data = f"{name}-{role_type.value}-{time.time()}"
+        hash_val = hashlib.sha256(data.encode()).hexdigest()[:12]
+        role_id = f"{role_type.value}-{hash_val}"
+        
+        # 2. Build Profile
+        try:
+            profile = RoleProfile(
+                role_id=role_id,
+                name=name,
+                type=role_type,
+                version="1.0.0",
+                created_at=datetime.now(),
+                updated_at=datetime.now(),
+                personality=Personality(**personality),
+                permissions=Permissions(**permissions),
+                state=RoleState(
+                    current_task=None,
+                    active_worker=None,
+                    last_active=datetime.now(),
+                    session_count=0,
+                    status="active"
+                ),
+                metadata=metadata or {}
+            )
+        except TypeError as e:
+            raise ValidationError(f"Invalid profile data: {e}")
+            
+        # 3. Validate
+        if not profile.validate():
+            raise ValidationError("Invalid profile configuration")
+            
+        # 4. Store
+        try:
+            self.storage.create(profile)
+        except RoleStorageError as e:
+            raise RoleManagerError(f"Storage error: {e}")
+            
+        # 5. Cache
+        self.cache.put(role_id, profile)
+        
+        return role_id
+
+    def get_role(self, role_id: str) -> Optional[RoleProfile]:
+        """
+        Get a role profile by ID.
+        Checks cache first, then storage.
+        """
+        # 1. Check Cache
+        profile = self.cache.get(role_id)
+        if profile:
+            return profile
+            
+        # 2. Check Storage
+        profile = self.storage.get(role_id)
+        if profile:
+            # 3. Update Cache
+            self.cache.put(role_id, profile)
+            
+        return profile
+        
+    def update_role(self, role_id: str, updates: Dict) -> bool:
+        """
+        Update an existing role.
+        Only updates provided fields.
+        """
+        # 1. Get current
+        profile = self.get_role(role_id)
+        if not profile:
+            raise RoleNotFoundError(f"Role {role_id} not found")
+            
+        # 2. Apply updates
+        # This is a shallow update. For nested objects (personality, etc), 
+        # the caller must provide the full object or we need deeper merge logic.
+        # For Phase 1, we assume full object replacement for nested fields if provided.
+        
+        if "name" in updates:
+            profile.name = updates["name"]
+            
+        if "type" in updates:
+            profile.type = RoleType(updates["type"])
+            
+        if "personality" in updates:
+            profile.personality = Personality(**updates["personality"])
+            
+        if "permissions" in updates:
+            profile.permissions = Permissions(**updates["permissions"])
+            
+        if "state" in updates:
+            # State might need careful handling
+            state_data = updates["state"]
+            profile.state = RoleState(**state_data)
+            
+        if "metadata" in updates:
+            profile.metadata.update(updates["metadata"])
+            
+        # 3. Validate
+        if not profile.validate():
+            raise ValidationError("Invalid updates result in invalid profile")
+            
+        # 4. Store
+        try:
+            self.storage.update(profile)
+        except RoleStorageError as e:
+            raise RoleManagerError(f"Update failed: {e}")
+            
+        # 5. Invalidate Cache (or update it)
+        # Invalidating is safer to ensure consistency
+        self.cache.invalidate(role_id)
+        self.cache.put(role_id, profile)
+        
+        return True
+        
+    def delete_role(self, role_id: str) -> bool:
+        """
+        Delete a role (soft delete).
+        """
+        try:
+            result = self.storage.delete(role_id)
+            if result:
+                self.cache.invalidate(role_id)
+            return result
+        except RoleStorageError as e:
+            raise RoleManagerError(f"Delete failed: {e}")
+            
+    def list_roles(self, role_type: Optional[RoleType] = None, status: str = "active", limit: int = 100, offset: int = 0) -> List[RoleProfile]:
+        """
+        List roles with filters.
+        """
+        return self.storage.list_roles(role_type, status, limit, offset)
+        
+    def search_roles(self, query: str) -> List[RoleProfile]:
+        """
+        Search roles by name (simple substring).
+        """
+        # This is inefficient for large datasets, but fine for Phase 1
+        # TODO: Implement full-text search or better indexing
+        all_roles = self.storage.list_roles(limit=1000)
+        return [r for r in all_roles if query.lower() in r.name.lower()]
