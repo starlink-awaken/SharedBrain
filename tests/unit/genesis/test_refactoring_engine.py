@@ -1,0 +1,38 @@
+import unittest
+import sys
+import os
+from pathlib import Path
+
+# --- 🚀 B-OS 环境神经接驳 ---
+BOS_ROOT = Path(os.getcwd())
+sys.path.insert(0, str(BOS_ROOT / "organs/D-Genesis/organs"))
+
+from refactoring_engine import RefactoringEngine
+
+class TestRefactoringEngine(unittest.TestCase):
+    def setUp(self):
+        self.engine = RefactoringEngine()
+
+    def test_apply_l3_organ_template(self):
+        """测试 L3 器官模板应用"""
+        legacy_code = "def my_func(): pass"
+        metadata = {
+            "name": "Test Organ",
+            "owner": "@Tester",
+            "summary": "Testing refactor"
+        }
+        
+        refactored = self.engine.apply_template("l3_organ", legacy_code, metadata)
+        
+        self.assertIn("Type: Organ", refactored)
+        self.assertIn("@Tester", refactored)
+        self.assertIn("BaseMembrane", refactored)
+        self.assertIn("def my_func(): pass", refactored)
+
+    def test_apply_unknown_template(self):
+        """测试未知模板的处理"""
+        with self.assertRaises(ValueError):
+            self.engine.apply_template("unknown", "code", {})
+
+if __name__ == "__main__":
+    unittest.main()
