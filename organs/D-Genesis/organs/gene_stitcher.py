@@ -1,4 +1,3 @@
-from env_resolver import Config
 """
 ---
 Type: Organ
@@ -12,16 +11,16 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 """
 import os
 import sys
-import re
 
 # 导入内部器官
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
-from os_proxy.syscall_gateway import SyscallGateway
 from entropy_monitor import Monitor
+from os_proxy.syscall_gateway import SyscallGateway
+
 
 class GeneStitcher:
     """[!!] B-OS 基因缝合器：物理执行大规模 Authority 链条修复与遗产消化"""
-    
+
     def __init__(self, agent_id="@Sage"):
         self.gateway = SyscallGateway(agent_id=agent_id)
 
@@ -29,41 +28,41 @@ class GeneStitcher:
         """[!!] 扫描并修复系统的逻辑断链"""
         print("🧬 [Gene Stitcher] 正在扫描全脉轮逻辑断链...")
         broken_files = Monitor._check_broken_authority_chains()
-        
+
         if not broken_files:
             print("✅ [Gene Stitcher] 未发现逻辑断链，系统相干性良好。")
             return
-            
+
         print(f"🕵️ [Gene Stitcher] 发现 {len(broken_files)} 处断链。启动批量缝合...")
-        
+
         # 处理第一批
         batch = broken_files[:batch_size]
         commit_list = []
-        
+
         for f_path in batch:
             fixed_content = self._generate_fixed_content(f_path)
             if fixed_content:
                 # 转换为相对路径以符合网关规范
                 rel_path = os.path.relpath(f_path, "/Volumes/Model/Workspace/SharedBrain/")
                 commit_list.append((rel_path, fixed_content))
-        
+
         if commit_list:
             result = self.gateway.bulk_commit(commit_list, "HEAL_LOGIC_BREAKS")
             print(result)
-            
+
     def _generate_fixed_content(self, file_path):
         """[!] 为单个文件生成符合 V5.0 标准的修复内容"""
         try:
-            with open(file_path, 'r', encoding='utf-8') as f:
+            with open(file_path, encoding='utf-8') as f:
                 content = f.read()
-            
+
             # 1. 提取或猜测层级
             layer = "L4"
             if "00-Soul" in file_path: layer = "L0"
             elif "01-Mind" in file_path: layer = "L1"
             elif "02-Law" in file_path: layer = "L2"
             elif "Z-Microkernel/organs" in file_path: layer = "L3"
-            
+
             # 2. 构造标准的 Frontmatter
             # 如果已有 Frontmatter，尝试保留非冲突项
             if content.startswith("---"):
@@ -77,7 +76,7 @@ class GeneStitcher:
                 # 无 Frontmatter，全量包裹
                 new_fm = f"---\nType: Legacy\nStatus: ACTIVE\nAuthority: 00-soul/01-genome/02-genesis.md\nLayer: {layer}\nConstraint: '[!]'\n---\n"
                 return new_fm + content
-        except:
+        except Exception:
             return None
         return None
 

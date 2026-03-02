@@ -13,8 +13,6 @@ Constraint: "[!!] FULL_LIFECYCLE"
 # 职责: 触发全系统的 免疫-自举-连接-演化-分化-同化-反馈-逆转录 闭环。
 
 import sys
-import os
-from pathlib import Path
 
 # --- 1. 自我连接与自举 ---
 print("\n" + "🌀"*30)
@@ -23,11 +21,12 @@ sys.path.append("nucleus/Z-Microkernel/organs")
 sys.path.append("organs/D-Genesis/organs")
 
 from bootloader import ignition
+
 ignition()
 from env_resolver import Config
-from primordial_toolkit import Toolkit
-from cognitive_bus import Bus
 from life_compiler import get_compiler
+from primordial_toolkit import Toolkit
+
 Compiler = get_compiler(Config.get_root())
 from refinement_daemon import Daemon as RefinementDaemon
 

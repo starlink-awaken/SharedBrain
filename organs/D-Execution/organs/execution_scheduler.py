@@ -12,14 +12,14 @@ Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
 # ⚙️ 执行调度器 (Execution Scheduler)
 # 职责: 执行《Agent 进程管理与沙盒执行协议 v1.0》。管理任务并发状态机与沙盒隔离。
 
+import json
 import os
+import shutil
 import sqlite3
 import threading
 import time
 import uuid
-import shutil
-import json
-from typing import Dict, Any, Optional, List
+from typing import Any
 
 # 必须继承基础物理沙盒膜
 try:
@@ -93,9 +93,9 @@ class ExecutionScheduler(BaseMembrane):
         self,
         agent_id: str,
         command: str,
-        context: Dict[str, Any],
+        context: dict[str, Any],
         priority: int = 2,
-        input_files: Optional[Dict[str, str]] = None,
+        input_files: dict[str, str] | None = None,
     ) -> str:
         """提交任务。返回 task_id。"""
         with self._queue_lock:
@@ -125,7 +125,7 @@ class ExecutionScheduler(BaseMembrane):
 
                 return task_id
 
-    def get_task_status(self, task_id: str) -> Dict[str, Any]:
+    def get_task_status(self, task_id: str) -> dict[str, Any]:
         """查询任务状态。"""
         with self._get_connection() as conn:
             row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
@@ -190,7 +190,7 @@ class ExecutionScheduler(BaseMembrane):
                 conn.commit()
                 return task_id
 
-    def create_sandbox(self, task_id: str, input_files: Optional[Dict[str, str]] = None) -> str:
+    def create_sandbox(self, task_id: str, input_files: dict[str, str] | None = None) -> str:
         """创建物理沙盒。"""
         path = os.path.join(self.sandbox_root, task_id)
         input_path = os.path.join(path, "input")
@@ -232,7 +232,7 @@ class ExecutionScheduler(BaseMembrane):
         except Exception:
             return False
 
-    def get_queue_stats(self) -> Dict[str, int]:
+    def get_queue_stats(self) -> dict[str, int]:
         """返回任务统计。"""
         with self._get_connection() as conn:
             rows = conn.execute(

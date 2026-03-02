@@ -1,8 +1,8 @@
-from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional
-from enum import Enum
 import time
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from enum import Enum
+
 
 class WorkerType(Enum):
     """Worker 类型"""
@@ -24,12 +24,12 @@ class WorkerStatus(Enum):
 class WorkerCapability:
     """Worker 能力描述"""
     max_context_length: int     # 最大上下文长度
-    supported_languages: List[str]  # 支持的语言
-    special_skills: List[str]   # 特殊技能
+    supported_languages: list[str]  # 支持的语言
+    special_skills: list[str]   # 特殊技能
     performance_tier: int       # 性能等级 (1-10)
     cost_per_eu: float          # 每 EU 成本
-    
-    def to_dict(self) -> Dict:
+
+    def to_dict(self) -> dict:
         return {
             "max_context_length": self.max_context_length,
             "supported_languages": self.supported_languages,
@@ -37,9 +37,9 @@ class WorkerCapability:
             "performance_tier": self.performance_tier,
             "cost_per_eu": self.cost_per_eu
         }
-    
+
     @classmethod
-    def from_dict(cls, data: Dict) -> 'WorkerCapability':
+    def from_dict(cls, data: dict) -> 'WorkerCapability':
         return cls(**data)
 
 @dataclass
@@ -51,8 +51,8 @@ class WorkerMetrics:
     avg_response_time: float    # 平均响应时间
     error_rate: float           # 错误率
     uptime: float               # 运行时间
-    
-    def to_dict(self) -> Dict:
+
+    def to_dict(self) -> dict:
         return {
             "cpu_usage": self.cpu_usage,
             "memory_usage": self.memory_usage,
@@ -61,61 +61,61 @@ class WorkerMetrics:
             "error_rate": self.error_rate,
             "uptime": self.uptime
         }
-        
+
     @classmethod
-    def from_dict(cls, data: Dict) -> 'WorkerMetrics':
+    def from_dict(cls, data: dict) -> 'WorkerMetrics':
         return cls(**data)
 
 class WorkerAbstract(ABC):
     """Worker 抽象基类"""
-    
+
     def __init__(self, worker_id: str, worker_type: WorkerType):
         self.worker_id = worker_id
         self.worker_type = worker_type
         self.status = WorkerStatus.IDLE
-        self.capability: Optional[WorkerCapability] = None
-        self.metrics: Optional[WorkerMetrics] = None
+        self.capability: WorkerCapability | None = None
+        self.metrics: WorkerMetrics | None = None
         self.last_heartbeat = time.time()
-    
+
     @abstractmethod
     def initialize(self) -> bool:
         """初始化 Worker"""
         pass
-    
+
     @abstractmethod
     def shutdown(self) -> bool:
         """关闭 Worker"""
         pass
-    
+
     @abstractmethod
     def health_check(self) -> bool:
         """健康检查"""
         pass
-    
+
     @abstractmethod
     def get_metrics(self) -> WorkerMetrics:
         """获取指标"""
         pass
-    
+
     @abstractmethod
     def can_accept_role(self, role_profile) -> bool:
         """判断是否可以接受角色"""
         pass
-    
+
     def get_load_score(self) -> float:
         """计算负载分数 (0-1, 越低越空闲)"""
         if not self.metrics:
             return 0.0
-        
+
         # 综合多个指标计算负载
         cpu_score = self.metrics.cpu_usage
         memory_score = self.metrics.memory_usage
         # Normalize sessions (assuming 10 is max capacity for simple scoring)
         session_score = min(self.metrics.active_sessions / 10, 1.0)
-        
+
         return (cpu_score * 0.4 + memory_score * 0.3 + session_score * 0.3)
-    
-    def to_dict(self) -> Dict:
+
+    def to_dict(self) -> dict:
         return {
             "worker_id": self.worker_id,
             "worker_type": self.worker_type.value,

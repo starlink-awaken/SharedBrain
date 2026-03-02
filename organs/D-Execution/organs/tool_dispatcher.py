@@ -20,56 +20,58 @@ Tool Dispatcher - 工具调度器 (重构自 SynapseHub)
 日期: 2026-03-01
 状态: 生产就绪
 """
-import os
-import yaml
-import subprocess
 import json
-from typing import Dict, Any, List, Optional
-from pathlib import Path
+import os
+import subprocess
 import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+
 sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
 from base_membrane import BaseMembrane
 
 
 class ToolDispatcher(BaseMembrane):
     """工具调度器 - 管理所有 CLI 工具的调用"""
-    
+
     def __init__(self, archetype_dir: str = None):
         """
         初始化工具调度器
-        
+
         Args:
             archetype_dir: Synapse 原型库目录路径 (默认: Z-Spore/archetypes/synapses/)
         """
         super().__init__(metadata_path="D-Execution/organs/tool_dispatcher.py")
         self.archetype_dir = Path(archetype_dir or os.environ.get(
-            "BOS_ARCHETYPE_DIR", 
+            "BOS_ARCHETYPE_DIR",
             "Z-Spore/archetypes/synapses/"
         ))
-        self.tools: Dict[str, Dict] = {}
+        self.tools: dict[str, dict] = {}
         self.load_archetypes()
-    
+
     def load_archetypes(self) -> None:
         """
         从原型库加载所有 Synapse 配置
-        
+
         扫描 archetype_dir 下的所有 YAML 文件，解析工具定义
         支持多文档 YAML 格式 (使用 --- 分隔)
         """
         if not self.archetype_dir.exists():
             print(f"⚠️ [ToolDispatcher] Archetype directory not found: {self.archetype_dir}")
             return
-        
+
         loaded_count = 0
         for yaml_file in self.archetype_dir.glob("*.yaml"):
             try:
-                with open(yaml_file, 'r', encoding='utf-8') as stream:
+                with open(yaml_file, encoding='utf-8') as stream:
                     # 支持多文档 YAML
                     docs = yaml.safe_load_all(stream)
                     for spec in docs:
                         if not spec:
                             continue
-                        
+
                         tool_id = spec.get('tool_id')
                         if tool_id:
                             self.tools[tool_id] = spec
@@ -77,18 +79,18 @@ class ToolDispatcher(BaseMembrane):
                             print(f"✅ [ToolDispatcher] Loaded tool: {tool_id}")
             except Exception as e:
                 print(f"❌ [ToolDispatcher] Failed to load {yaml_file.name}: {e}")
-        
+
         print(f"[*] ToolDispatcher initialized with {loaded_count} tools")
-    
-    def call(self, tool_id: str, action: str, params: Dict[str, Any] = None) -> Dict[str, Any]:
+
+    def call(self, tool_id: str, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
         """
         调用指定的工具
-        
+
         Args:
             tool_id: 工具 ID (如 'docker', 'gh', 'ollama')
             action: 动作名称 (如 'ps', 'run', 'chat')
             params: 参数字典 (用于模板替换)
-            
+
         Returns:
             result: {
                 'status': 'success' | 'error',
@@ -104,10 +106,10 @@ class ToolDispatcher(BaseMembrane):
                 "message": f"Tool '{tool_id}' not registered",
                 "exit_code": 1
             }
-        
+
         spec = self.tools[tool_id]
         actions = spec.get('actions', {})
-        
+
         # 验证动作存在
         if action not in actions:
             return {
@@ -115,10 +117,10 @@ class ToolDispatcher(BaseMembrane):
                 "message": f"Action '{action}' not defined for tool '{tool_id}'",
                 "exit_code": 1
             }
-        
+
         # 执行代谢检查 (跨膜税)
         self._constraint_check(f"tool_call: {tool_id}::{action}")
-        
+
         # 获取命令模板
         cmd_template = actions[action].get('command')
         if not cmd_template:
@@ -127,14 +129,14 @@ class ToolDispatcher(BaseMembrane):
                 "message": f"No command template for {tool_id}::{action}",
                 "exit_code": 1
             }
-        
+
         # 参数替换
         final_cmd = cmd_template
         for key, value in (params or {}).items():
             final_cmd = final_cmd.replace(f"{{{{{key}}}}}", str(value))
-        
+
         print(f"⚙️ [ToolDispatcher] Executing: {final_cmd}")
-        
+
         # 执行命令
         try:
             result = subprocess.run(
@@ -144,7 +146,7 @@ class ToolDispatcher(BaseMembrane):
                 text=True,
                 timeout=spec.get('timeout', 300)
             )
-            
+
             return {
                 "status": "success" if result.returncode == 0 else "error",
                 "data": self._parse_output(result.stdout),
@@ -163,30 +165,30 @@ class ToolDispatcher(BaseMembrane):
                 "message": str(e),
                 "exit_code": 1
             }
-    
+
     def _parse_output(self, stdout: str) -> Any:
         """尝试解析 JSON 输出，否则返回原始文本"""
         try:
             return json.loads(stdout)
-        except:
+        except Exception:
             return stdout.strip()
-    
-    def list_tools(self) -> List[str]:
+
+    def list_tools(self) -> list[str]:
         """
         列出所有可用的工具
-        
+
         Returns:
             tool_ids: 工具 ID 列表
         """
         return list(self.tools.keys())
-    
-    def get_tool_info(self, tool_id: str) -> Optional[Dict[str, Any]]:
+
+    def get_tool_info(self, tool_id: str) -> dict[str, Any] | None:
         """
         获取工具的详细信息
-        
+
         Args:
             tool_id: 工具 ID
-            
+
         Returns:
             info: {
                 'tool_id': str,
@@ -198,7 +200,7 @@ class ToolDispatcher(BaseMembrane):
         """
         if tool_id not in self.tools:
             return None
-        
+
         spec = self.tools[tool_id]
         return {
             'tool_id': spec.get('tool_id'),
@@ -207,7 +209,7 @@ class ToolDispatcher(BaseMembrane):
             'actions': spec.get('actions', {}),
             'description': spec.get('description', '')
         }
-    
+
     def validate_internal_state(self) -> bool:
         """验证内部状态"""
         return len(self.tools) > 0

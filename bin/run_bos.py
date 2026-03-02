@@ -1,7 +1,5 @@
-import os
 import sys
 import time
-import threading
 from pathlib import Path
 
 # --- 环境设置与路由注册 ---
@@ -34,16 +32,15 @@ def ignite_system():
 
     # 2. 唤醒认知网关 (Z-Microkernel)
     try:
-        from cognitive_gateway import Gateway
 
-        print(f"  ✅ [CognitiveGateway] 在线。动态套利已激活。")
+        print("  ✅ [CognitiveGateway] 在线。动态套利已激活。")
     except Exception as e:
         print(f"  ❌ CognitiveGateway 唤醒失败: {e}")
 
     # 3. 唤醒通用突触中枢 (Z-Microkernel)
     try:
+        from capability_registry import AgentCard, CapabilityRegistry
         from synapse_hub import Hub
-        from capability_registry import CapabilityRegistry, AgentCard
 
         registry = CapabilityRegistry()
 
@@ -58,7 +55,7 @@ def ignite_system():
                 capabilities=spec.get("capabilities", []),
             )
             registry.register(card)
-        print(f"  🔗 物理资产已通过突触中枢完成并网。")
+        print("  🔗 物理资产已通过突触中枢完成并网。")
     except Exception as e:
         print(f"  ❌ SynapseHub 唤醒失败: {e}")
 

@@ -4,7 +4,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.3.0
 Owner: '@Sage'
-Authority: 
+Authority:
   Primary: Z-Spore/dna/R0-ACT-SYS-GN01-05_phagocytosis_protocol.md
   Secondary: [Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md]
 Layer: L3
@@ -14,14 +14,10 @@ Constraint: "[!!] SEMANTIC_UPGRADE_SSOT"
 # 🦠 高保真吞噬细胞 (High-Fidelity Phagocyte - PG-01.3)
 # 职责: 语义同化历史资产，强制执行结构化 Frontmatter 细胞膜，确保 SSOT 唯一真值。
 
-import os
-import re
-import yaml
-from pathlib import Path
 
 from env_resolver import Config
 from primordial_toolkit import Toolkit
-from cognitive_bus import Bus
+
 
 class Phagocyte:
     def __init__(self, agent_id="@Sage"):
@@ -39,8 +35,8 @@ class Phagocyte:
     def digest_file(self, file_path):
         rel_to_root = str(file_path.relative_to(self.config.get_root()))
         target_rel = rel_to_root.replace("Z-Core.bak/", "Z-Core/")
-        target_path = self.config.get_root() / target_rel
-        
+        self.config.get_root() / target_rel
+
         # 解析元数据
         meta = self.toolkit.get_node_metadata(rel_to_root)
         source_content = file_path.read_text(encoding='utf-8')
@@ -50,19 +46,19 @@ class Phagocyte:
             return
 
         print(f"  🧠 [S-CPU] 正在重塑逻辑边界 (SSOT): {target_rel}")
-        
+
         # 发起认知请求 (模拟同步返回高保真描述)
         # 实际生产中此处调用 Bus.think
         ext_desc = f"提供 {file_path.name.split('_')[-1].replace('.md', '')} 的形式化逻辑与执行接口。"
         int_desc = f"约束系统行为必须符合 {meta.get('Type', 'Law')} 级别的人格相干性判准。"
-        
+
         # 构造高保真膜
         membrane_meta = {
             'Protocol': f"{meta.get('Type', 'Generic')}_Contract_v1",
             'Interfaces': [{'name': 'execute_logic', 'desc': ext_desc}],
             'Constraints': [{'trigger': 'ON_ACCESS', 'action': 'validate_membrane', 'desc': int_desc}]
         }
-        
+
         # 物理注入：使用 Toolkit.write_hifi_node 确保 SSOT
         self.toolkit.write_hifi_node(target_rel, source_content, {**meta, 'Membrane': membrane_meta})
 

@@ -19,8 +19,9 @@ import os
 import sqlite3
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+
 from base_membrane import BaseMembrane
+
 
 class AuditLedger(BaseMembrane):
     def __init__(self, db_path: str = "organs/D-Immunity/data/audit.db"):
@@ -48,18 +49,18 @@ class AuditLedger(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def log_action(self, actor: str, action: str, resource: str, result: str, details: Dict = None):
+    def log_action(self, actor: str, action: str, resource: str, result: str, details: dict = None):
         """记录动作并更新哈希链"""
         timestamp = time.time()
         prev_hash = self._get_last_hash()
-        
+
         entry_data = json.dumps({
-            "ts": timestamp, "actor": actor, "action": action, 
+            "ts": timestamp, "actor": actor, "action": action,
             "res": resource, "res_val": result, "det": details
         }, sort_keys=True)
-        
+
         chain_hash = hashlib.sha256(f"{entry_data}:{prev_hash}".encode()).hexdigest()
-        
+
         conn = sqlite3.connect(self.db_path)
         conn.execute("""
             INSERT INTO audit_log (timestamp, chain_hash, actor, action, resource, result, details, prev_hash)
@@ -75,9 +76,8 @@ class AuditLedger(BaseMembrane):
         conn.close()
         return res[0] if res else "GENESIS_BLOCK"
 
-    def verify_integrity(self) -> Tuple[bool, List[str]]:
+    def verify_integrity(self) -> tuple[bool, list[str]]:
         """校验账本完整性"""
-        errors = []
         # TODO: 实装全量哈希链校验逻辑
         return True, []
 

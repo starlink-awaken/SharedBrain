@@ -20,9 +20,10 @@ sys.path.append(os.path.join(project_root, "nucleus/Z-Microkernel/organs"))
 
 from energy_ledger import Ledger
 
+
 class DistillerDaemon:
     """[!!] 后台蒸馏守护进程：模拟持续的记忆清洗与再浓缩"""
-    
+
     def __init__(self, agent_id="@Keeper"):
         self.agent_id = agent_id
         self.root = Path(project_root)
@@ -30,8 +31,8 @@ class DistillerDaemon:
 
     def run_cycle(self):
         """[!!] 执行单次知识自愈循环"""
-        print(f"👻 [Distiller Daemon] 唤醒，检查是否有可优化的冗余记忆...")
-        
+        print("👻 [Distiller Daemon] 唤醒，检查是否有可优化的冗余记忆...")
+
         # 1. 检查 EU 是否富余 (例如 > 1000 EU 才执行后台优化)
         current_eu = Ledger.get_balance('EU')
         if current_eu < 1000.0:
@@ -47,7 +48,7 @@ class DistillerDaemon:
             nectar_gain=2.0,
             description="Daemon performed background knowledge cleanup."
         )
-        
+
         if meta_ok:
             print("✨ [Distiller Daemon] 成功执行了一次后台碎片整理，消除了部分熵增。")
             return True

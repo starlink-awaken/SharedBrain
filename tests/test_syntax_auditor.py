@@ -6,11 +6,11 @@
 
 import importlib.util
 import json
-import sys
 import os
-import tempfile
+import sys
+
 import pytest
-import yaml
+
 
 # 动态加载模块
 def load_module(name, rel_path):

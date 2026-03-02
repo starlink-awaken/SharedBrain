@@ -4,7 +4,7 @@ Type: Organ
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Sage'
-Authority: 
+Authority:
   Primary: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-08_membrane_protocol.md
 Layer: L4
 Constraint: "[!!] IMMUNE_REFLECTION"
@@ -13,9 +13,9 @@ Constraint: "[!!] IMMUNE_REFLECTION"
 # 🪞 反思引擎 (Reflection Engine - RE-02)
 # 职责: 任务闭环后的逻辑审计与语义蒸馏。
 
-import os
 from base_membrane import BaseMembrane
 from env_resolver import Config
+
 
 class ReflectionEngine(BaseMembrane):
     def __init__(self):

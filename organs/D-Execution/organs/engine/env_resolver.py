@@ -11,16 +11,17 @@ Layer: L3
 # 🌐 环境解析器 (EnvResolver)
 # 目的: 消除代码中的物理硬编码，实现逻辑路径到物理路径的映射。
 
-import os
 import json
+import os
 from pathlib import Path
+
 
 class EnvResolver:
     _instance = None
-    
+
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(EnvResolver, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._load_config()
         return cls._instance
 
@@ -30,13 +31,13 @@ class EnvResolver:
         # 优先读取 YAML 配置
         yaml_path = self.root / "Z-Core/ACT-env.yaml"
         json_path = self.root / "Z-Core/ACT-env.json"
-        
+
         if yaml_path.exists():
             import yaml
-            with open(yaml_path, 'r', encoding='utf-8') as f:
+            with open(yaml_path, encoding='utf-8') as f:
                 self.config = yaml.safe_load(f)
         elif json_path.exists():
-            with open(json_path, 'r', encoding='utf-8') as f:
+            with open(json_path, encoding='utf-8') as f:
                 self.config = json.load(f)
         else:
             self.config = {"PATHS": {}}
@@ -49,7 +50,7 @@ class EnvResolver:
             env_val = os.environ.get(alias)
             if env_val: return Path(env_val)
             raise Exception(f"Unable to resolve logic path alias: {alias}")
-            
+
         return self.root / rel_path
 
     def get_root(self):

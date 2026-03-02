@@ -13,13 +13,14 @@ Constraint: "[!!] AUTO_EVOLUTION_DAEMON"
 # 职责: 自动从生命周期复盘中识别高价值资产，并执行“逆转录”沉淀至原型库。
 
 import os
-from pathlib import Path
-import sys
 import re
+import sys
+from pathlib import Path
 
 # 注入路径
 sys.path.append(os.path.join(os.environ.get("BOS_ROOT", "."), "Z-Spore/engine"))
 from archetype_distiller import Distiller
+
 
 class RefinementDaemon:
     def __init__(self):
@@ -28,7 +29,7 @@ class RefinementDaemon:
     def run_auto_distill(self, task_report):
         """根据报告内容，决定是否执行萃取"""
         print("\n🧙 [RefinementDaemon] 正在扫描复盘报告中的演化线索...")
-        
+
         if "[🔥 ARCHE_CANDIDATE]" in str(task_report):
             match = re.search(r"path:([\w/\._-]+)\s+cat:(\w+)", str(task_report))
             if match:
@@ -37,7 +38,7 @@ class RefinementDaemon:
                 # 执行物理萃取
                 Distiller.distill(src_path, category)
                 return True
-        
+
         print("  └─ 本次循环未发现显著的通用演化资产。")
         return False
 

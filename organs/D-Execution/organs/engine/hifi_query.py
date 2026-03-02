@@ -13,7 +13,7 @@ Summary: 'Hifi 图谱查询器：为 Worker 提供无需读取源码即可理解
 import json
 import os
 from pathlib import Path
-from typing import Dict, List, Any, Optional
+
 
 class HifiQuery:
     def __init__(self, hifi_path: str = "support/docs/full_system.hifi.json"):
@@ -21,16 +21,16 @@ class HifiQuery:
         self.hifi_path = self.root / hifi_path
         self.graph = self._load_graph()
 
-    def _load_graph(self) -> Dict:
+    def _load_graph(self) -> dict:
         if not self.hifi_path.exists(): return {}
-        with open(self.hifi_path, 'r') as f:
+        with open(self.hifi_path) as f:
             return json.load(f)
 
-    def get_node_info(self, node_id: str) -> Optional[Dict]:
+    def get_node_info(self, node_id: str) -> dict | None:
         """获取节点的符号信息与摘要"""
         return self.graph.get("nodes", {}).get(node_id)
 
-    def find_dependencies(self, node_id: str) -> List[str]:
+    def find_dependencies(self, node_id: str) -> list[str]:
         """查找指定节点的所有下游依赖"""
         deps = []
         for edge in self.graph.get("edges", []):
@@ -38,7 +38,7 @@ class HifiQuery:
                 deps.append(edge["to"])
         return deps
 
-    def search_by_summary(self, keyword: str) -> List[str]:
+    def search_by_summary(self, keyword: str) -> list[str]:
         """根据摘要关键词搜索节点"""
         results = []
         for nid, node in self.graph.get("nodes", {}).items():

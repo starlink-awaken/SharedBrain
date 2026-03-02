@@ -14,11 +14,11 @@ Summary: '机密护盾 (重构版)：使用 Fernet 对系统敏感数据（如 A
 # 源自先祖逻辑: MetaSharedBrain/08-infrastructure/03-core/Security/encryption.py
 
 import os
-import base64
 from pathlib import Path
-from typing import Optional
-from cryptography.fernet import Fernet
+
 from base_membrane import BaseMembrane
+from cryptography.fernet import Fernet
+
 
 class SecretShield(BaseMembrane):
     def __init__(self, key_path: str = ".secret_key"):

@@ -18,11 +18,11 @@ Summary: 'ArchetypeLoader: 读取 Z-Spore 原型库，提供 Layer 0 基因记�
 #   cells/*.md      → Law/Rule 原型（解析 YAML frontmatter）
 #   skills/*.md     → Skill 原型
 
+import collections
 import os
 import re
-import collections
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import yaml
 
@@ -31,7 +31,7 @@ _PROJECT_ROOT = Path(os.environ.get("BOS_ROOT", str(Path(__file__).parent.parent
 _ARCHETYPES_ROOT = _PROJECT_ROOT / "nucleus" / "Z-Spore" / "archetypes"
 
 
-def _parse_yaml_frontmatter(content: str) -> Dict[str, Any]:
+def _parse_yaml_frontmatter(content: str) -> dict[str, Any]:
     """从 Markdown 文件中提取 YAML frontmatter（--- 包裹的块）"""
     match = re.match(r"^---\s*\n(.*?)\n---", content, re.DOTALL)
     if not match:
@@ -51,7 +51,7 @@ class ArchetypeLoader:
     缓存键格式: 'yaml:{subdir}' 或 'md:{subdir}'
     """
 
-    def __init__(self, archetypes_root: Optional[Path] = None, max_cache_size: int = 100):
+    def __init__(self, archetypes_root: Path | None = None, max_cache_size: int = 100):
         self._root = archetypes_root or _ARCHETYPES_ROOT
         # LRU缓存：使用OrderedDict实现LRU淘汰
         self._cache = collections.OrderedDict()
@@ -83,7 +83,7 @@ class ArchetypeLoader:
 
     # ── 内部加载方法 ─────────────────────────────────────────────
 
-    def _load_yaml_dir(self, subdir: str) -> Dict[str, Any]:
+    def _load_yaml_dir(self, subdir: str) -> dict[str, Any]:
         """
         加载目录下所有 YAML 文件。
         支持多文档 YAML（--- 分隔），返回 {filename_stem: data_or_list}。
@@ -93,7 +93,7 @@ class ArchetypeLoader:
         if cached is not None:
             return cached
 
-        result: Dict[str, Any] = {}
+        result: dict[str, Any] = {}
         target_dir = self._root / subdir
         if not target_dir.exists():
             self._set_to_cache(cache_key, result)
@@ -115,7 +115,7 @@ class ArchetypeLoader:
         self._cache[cache_key] = result
         return result
 
-    def _load_md_dir(self, subdir: str) -> Dict[str, Any]:
+    def _load_md_dir(self, subdir: str) -> dict[str, Any]:
         """
         加载目录下所有 MD 文件的 YAML frontmatter。
         返回 {filename_stem: frontmatter_dict}，无 frontmatter 的文件被跳过。
@@ -125,7 +125,7 @@ class ArchetypeLoader:
         if cached is not None:
             return cached
 
-        result: Dict[str, Any] = {}
+        result: dict[str, Any] = {}
         target_dir = self._root / subdir
         if not target_dir.exists():
             self._set_to_cache(cache_key, result)
@@ -147,23 +147,23 @@ class ArchetypeLoader:
 
     # ── 公共只读接口 ─────────────────────────────────────────────
 
-    def get_agent_archetypes(self) -> Dict[str, Any]:
+    def get_agent_archetypes(self) -> dict[str, Any]:
         """获取所有 Agent 原型（来自 workers/*.yaml）"""
         return self._load_yaml_dir("workers")
 
-    def get_tool_archetypes(self) -> Dict[str, Any]:
+    def get_tool_archetypes(self) -> dict[str, Any]:
         """获取所有 Tool 原型（来自 synapses/*.yaml）"""
         return self._load_yaml_dir("synapses")
 
-    def get_law_archetypes(self) -> Dict[str, Any]:
+    def get_law_archetypes(self) -> dict[str, Any]:
         """获取所有 Law/Rule 原型（来自 cells/*.md frontmatter）"""
         return self._load_md_dir("cells")
 
-    def get_skill_archetypes(self) -> Dict[str, Any]:
+    def get_skill_archetypes(self) -> dict[str, Any]:
         """获取所有 Skill 原型（来自 skills/*.md frontmatter）"""
         return self._load_md_dir("skills")
 
-    def get_agent(self, agent_id: str) -> Optional[Dict[str, Any]]:
+    def get_agent(self, agent_id: str) -> dict[str, Any] | None:
         """按 id 字段查找 Agent 原型，未找到返回 None"""
         for _stem, data in self.get_agent_archetypes().items():
             if isinstance(data, list):
@@ -174,7 +174,7 @@ class ArchetypeLoader:
                 return data
         return None
 
-    def get_tool(self, tool_id: str) -> Optional[Dict[str, Any]]:
+    def get_tool(self, tool_id: str) -> dict[str, Any] | None:
         """按 tool_id 字段查找 Tool 原型，未找到返回 None"""
         for _stem, data in self.get_tool_archetypes().items():
             if isinstance(data, list):
@@ -185,13 +185,13 @@ class ArchetypeLoader:
                 return data
         return None
 
-    def get_law(self, law_stem: str) -> Optional[Dict[str, Any]]:
+    def get_law(self, law_stem: str) -> dict[str, Any] | None:
         """按文件名 stem 查找 Law 原型"""
         return self.get_law_archetypes().get(law_stem)
 
-    def list_agent_ids(self) -> List[str]:
+    def list_agent_ids(self) -> list[str]:
         """列出所有 Agent id"""
-        ids: List[str] = []
+        ids: list[str] = []
         for _stem, data in self.get_agent_archetypes().items():
             if isinstance(data, list):
                 for item in data:
@@ -201,9 +201,9 @@ class ArchetypeLoader:
                 ids.append(data["id"])
         return ids
 
-    def list_tool_ids(self) -> List[str]:
+    def list_tool_ids(self) -> list[str]:
         """列出所有 Tool id"""
-        ids: List[str] = []
+        ids: list[str] = []
         for _stem, data in self.get_tool_archetypes().items():
             if isinstance(data, list):
                 for item in data:
@@ -220,7 +220,7 @@ class ArchetypeLoader:
 
 # ── 全局单例 ─────────────────────────────────────────────────────
 
-_default_loader: Optional[ArchetypeLoader] = None
+_default_loader: ArchetypeLoader | None = None
 
 
 def get_archetype_loader() -> ArchetypeLoader:

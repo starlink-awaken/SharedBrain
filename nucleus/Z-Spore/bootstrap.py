@@ -1,16 +1,15 @@
 import os
-import shutil
-import sys
 from pathlib import Path
+
 
 def genesis_reboot():
     # 强制获取项目根目录 (BOS_ROOT)
     # 如果未设置，假设当前工作目录的父目录或当前目录
     WORKSPACE = Path(os.environ.get("BOS_ROOT", os.getcwd()))
-    
+
     # 核心路径定义
     SPORE_ROOT = WORKSPACE / "nucleus/Z-Spore"
-    
+
     print("\n" + "🌀"*40)
     print("🌌 [Z-Spore] 正在启动解剖学架构自举 (Genesis Cycle v5.0)...")
     print("🌀"*40 + "\n")
@@ -39,24 +38,24 @@ def genesis_reboot():
         ("engine/copilot_worker.py", "nucleus/Z-Microkernel/organs/copilot_worker.py"),
         ("engine/leviathan_dashboard.py", "nucleus/Z-Microkernel/organs/leviathan_dashboard.py"),
         ("engine/compute_harvester.py", "nucleus/Z-Microkernel/organs/compute_harvester.py"),
-        
+
         # --- 器官层 (Organs) ---
         ("engine/primordial_toolkit.py", "organs/D-Genesis/organs/primordial_toolkit.py"),
         ("engine/resource_telemetry.py", "organs/D-Immunity/organs/resource_telemetry.py"),
         ("engine/sync_usage_to_eu.py", "organs/D-Economy/organs/sync_usage_to_eu.py")
     ]
-    
+
     for src, dst in engines:
         src_abs = SPORE_ROOT / src
         dst_abs = WORKSPACE / dst
-        
+
         # 确保目标父目录存在
         os.makedirs(dst_abs.parent, exist_ok=True)
-        
+
         # 清理旧链接
         if dst_abs.exists() or dst_abs.is_symlink():
             dst_abs.unlink()
-        
+
         if src_abs.exists():
             # 使用相对路径建立链接，增强可移植性
             rel_src = os.path.relpath(src_abs, dst_abs.parent)

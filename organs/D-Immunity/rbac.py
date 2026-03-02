@@ -1,40 +1,39 @@
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping, MutableMapping
 from dataclasses import dataclass
-from typing import Dict, Iterable, Mapping, MutableMapping, Set
-
 
 Role = str
 Resource = str
 Action = str
 
 
-ROLES: Set[Role] = {"admin", "developer", "reviewer", "executor"}
-RESOURCES: Set[Resource] = {"file", "memory", "workspace", "audit"}
-ACTIONS: Set[Action] = {"read", "write", "execute", "delete"}
+ROLES: set[Role] = {"admin", "developer", "reviewer", "executor"}
+RESOURCES: set[Resource] = {"file", "memory", "workspace", "audit"}
+ACTIONS: set[Action] = {"read", "write", "execute", "delete"}
 
 
 def _norm(s: str) -> str:
     return (s or "").strip().lower()
 
 
-def default_policy() -> Dict[Role, Dict[Resource, Set[Action]]]:
-    admin: Dict[Resource, Set[Action]] = {r: set(ACTIONS) for r in RESOURCES}
-    developer: Dict[Resource, Set[Action]] = {
+def default_policy() -> dict[Role, dict[Resource, set[Action]]]:
+    admin: dict[Resource, set[Action]] = {r: set(ACTIONS) for r in RESOURCES}
+    developer: dict[Resource, set[Action]] = {
         "file": {"read", "write", "execute"},
         "memory": {"read", "write"},
         "workspace": {"read", "write", "execute"},
         "audit": {"read", "execute"},
     }
 
-    reviewer: Dict[Resource, Set[Action]] = {
+    reviewer: dict[Resource, set[Action]] = {
         "file": {"read"},
         "memory": {"read"},
         "workspace": {"read"},
         "audit": {"read", "execute"},
     }
 
-    executor: Dict[Resource, Set[Action]] = {
+    executor: dict[Resource, set[Action]] = {
         "file": {"read"},
         "memory": {"write", "read"},
         "workspace": {"execute", "read", "write"},
@@ -83,9 +82,9 @@ def is_allowed(
 
 
 def ensure_policy_shape(
-    policy: MutableMapping[Role, MutableMapping[Resource, Set[Action]]],
-) -> Dict[Role, Dict[Resource, Set[Action]]]:
-    normalized: Dict[Role, Dict[Resource, Set[Action]]] = {}
+    policy: MutableMapping[Role, MutableMapping[Resource, set[Action]]],
+) -> dict[Role, dict[Resource, set[Action]]]:
+    normalized: dict[Role, dict[Resource, set[Action]]] = {}
     for role, resources in (policy or {}).items():
         rr = _norm(role)
         if not rr:

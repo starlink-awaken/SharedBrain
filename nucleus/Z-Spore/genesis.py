@@ -1,8 +1,7 @@
+import json
 import os
 import sys
-import time
 from datetime import datetime
-import json
 
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
@@ -13,16 +12,15 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../o
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../organs/D-Immunity/organs')))
 
 # Import System Components
-from role_manager import RoleManager, RoleType
-from role_memory_manager import RoleMemoryManager, MemoryType
-from role_permissions import RolePolicy, Action, Effect
-from permission_checker import RolePermissionManager
-from worker_registry import WorkerRegistry
-from worker_abstraction import WorkerType, WorkerAbstract, WorkerStatus
-from role_worker_mapper import RoleWorkerMapper
 from binding_strategies import LongTermBinding
-from role_message import RoleMessage
 from message_broker import MessageBroker
+from permission_checker import RolePermissionManager
+from role_manager import RoleManager, RoleType
+from role_memory_manager import MemoryType, RoleMemoryManager
+from role_permissions import Action, RolePolicy
+from role_worker_mapper import RoleWorkerMapper
+from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
+from worker_registry import WorkerRegistry
 
 # --- Configuration ---
 # Use Z-Spore/seeds for bootstrap data
@@ -39,7 +37,7 @@ class CurrentLLMWorker(WorkerAbstract):
         super().__init__("worker-gemini-pro-current", WorkerType.GEMINI)
         self.status = WorkerStatus.IDLE
         self.metrics = None # Will be populated by get_metrics
-        
+
     def initialize(self): return True
     def shutdown(self): return True
     def health_check(self): return True
@@ -48,16 +46,16 @@ class CurrentLLMWorker(WorkerAbstract):
 
 def bootstrap_myself():
     print("🚀 Initiating Self-Bootstrapping Sequence...")
-    
+
     # 1. Initialize Organs
     role_mgr = RoleManager(ROLE_DB)
     mem_mgr = RoleMemoryManager(MEMORY_DB)
     perm_mgr = RolePermissionManager(PERMS_DB)
     registry = WorkerRegistry()
-    
+
     # Use LongTermBinding because I am a persistent assistant
     mapper = RoleWorkerMapper(role_mgr, registry, LongTermBinding(), mem_mgr)
-    broker = MessageBroker()
+    MessageBroker()
 
     # 2. Register Physical Worker (The "Body")
     worker = CurrentLLMWorker()
@@ -67,7 +65,7 @@ def bootstrap_myself():
     # 3. Create My Role Profile (The "Soul")
     name = "Trae Assistant"
     role_type = RoleType.ARCHITECT
-    
+
     # Check if I already exist by searching
     existing_roles = role_mgr.search_roles("Trae Assistant")
     if existing_roles:
@@ -119,7 +117,7 @@ def bootstrap_myself():
         "updated_at": datetime.now().timestamp(),
         "metadata": None
     }))
-    
+
     # Episodic Memory: This bootstrapping event
     mem_mgr.add_episodic_memory(my_role_id, {
         "event": "system_bootstrap",
@@ -144,7 +142,7 @@ def bootstrap_myself():
     print(f"Status: {role.state.status.upper()}")
     print(f"Active Worker: {role.state.active_worker}")
     print(f"Session Count: {role.state.session_count}")
-    
+
     # 8. Verify Memory Context
     print("\n--- 🧠 My Active Memory Context ---")
     context = mem_mgr.load_context(my_role_id)
@@ -158,7 +156,7 @@ def bootstrap_myself():
     print("\n--- 🛡️ My Capabilities ---")
     can_write_code = perm_mgr.check_permission(my_role_id, "write", "filesystem:/src")
     print(f"Can write code? {'YES' if can_write_code else 'NO'}")
-    
+
     # 10. Release (Sleep)
     print("\n--- 💤 Releasing Session ---")
     mapper.release_role(session_id)
@@ -168,16 +166,16 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
     """Create Rhodes role from archetype definition"""
     name = "Rhodes"
     role_type = RoleType.DEVELOPER
-    
+
     # Check if exists
     existing_roles = role_mgr.search_roles(name)
     if existing_roles:
         role_id = existing_roles[0].role_id
         print(f"ℹ️  Role {name} ({role_id}) already exists.")
         return role_id
-        
+
     print(f"✨ Creating new Role Profile for {name}...")
-    
+
     role_id = role_mgr.create_role(
         name=name,
         role_type=role_type,
@@ -203,7 +201,7 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
             ]
         }
     )
-    
+
     # Permissions
     policy = RolePolicy(role_id=role_id)
     policy.add_permission(Action.READ.value, "*")
@@ -211,7 +209,7 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
     policy.add_permission(Action.WRITE.value, "filesystem:/tests")
     policy.add_permission(Action.EXECUTE.value, "process:test_runner")
     perm_mgr.save_policy(policy)
-    
+
     # Semantic Memory (Core Directives)
     mem_mgr.save_memory(mem_mgr._row_to_memory({
         "memory_id": f"core-directive-{role_id}",
@@ -229,19 +227,19 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
         "updated_at": datetime.now().timestamp(),
         "metadata": None
     }))
-    
+
     print(f"✅ Role Profile Created: {name} ({role_id})")
     return role_id
 
 if __name__ == "__main__":
     print("🌍 GENESIS: System Initialization Started")
     bootstrap_myself()
-    
+
     # Initialize other core roles
     role_mgr = RoleManager(ROLE_DB)
     mem_mgr = RoleMemoryManager(MEMORY_DB)
     perm_mgr = RolePermissionManager(PERMS_DB)
-    
+
     create_rhodes_role(role_mgr, mem_mgr, perm_mgr)
-    
+
     print("🌍 GENESIS: System Initialization Complete")

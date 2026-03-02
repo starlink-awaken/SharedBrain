@@ -18,10 +18,10 @@ Tags:
 # 🌉 BOS Agent Router 桥接器 (BOS Agent Router Bridge)
 # 职责: 桥接 MCP BOS Agent Router 服务器，提供 Agent 间消息路由功能
 
-import sqlite3
-import os
-import time
 import json
+import os
+import sqlite3
+import time
 import uuid
 
 DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
@@ -30,7 +30,7 @@ def agent_receive(target):
     """从 SQLite 模拟读取发给 target 的 pending 消息"""
     if not os.path.exists(DB_PATH):
         return []
-    
+
     messages = []
     try:
         conn = sqlite3.connect(DB_PATH)
@@ -50,23 +50,23 @@ def agent_receive(target):
             }
             try:
                 msg["content"] = json.loads(r[2])
-            except:
+            except Exception:
                 pass
             messages.append(msg)
             cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
-        
+
         conn.commit()
         conn.close()
     except Exception as e:
         print(f"[Bridge Error] {e}")
-        
+
     return messages
 
 def agent_ack(msg_id):
     """将消息标记为 processed"""
     if not os.path.exists(DB_PATH):
         return False
-    
+
     try:
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()

@@ -17,15 +17,12 @@ Summary: 'SyntaxAuditor: 快速语法检查器，支持 Python/JavaScript/TypeSc
 
 import ast
 import json
-import os
 import subprocess
 import time
 from pathlib import Path
-from typing import List, Optional
 
 import yaml
-
-from audit_result import AuditResult, AuditError
+from audit_result import AuditResult
 
 # 支持的文件扩展名映射
 _EXTENSION_MAP = {
@@ -75,8 +72,8 @@ class SyntaxAuditor:
         self.node_timeout = node_timeout
 
         # 检测外部工具可用性（懒加载）
-        self._node_available: Optional[bool] = None
-        self._tsc_available: Optional[bool] = None
+        self._node_available: bool | None = None
+        self._tsc_available: bool | None = None
 
     # ── 主入口 ───────────────────────────────────────────────────
 
@@ -134,7 +131,7 @@ class SyntaxAuditor:
 
         return result
 
-    def audit_file(self, file_path: Path, rel_path: Optional[str] = None) -> AuditResult:
+    def audit_file(self, file_path: Path, rel_path: str | None = None) -> AuditResult:
         """
         审计单个文件。
 
@@ -294,7 +291,7 @@ class SyntaxAuditor:
 
     # ── 辅助方法 ─────────────────────────────────────────────────
 
-    def _collect_files(self, staging_path: Path) -> List[Path]:
+    def _collect_files(self, staging_path: Path) -> list[Path]:
         """收集 Staging 目录中所有支持的代码文件（排除隐藏文件和元数据）"""
         files = []
         for file_path in staging_path.rglob("*"):
@@ -336,7 +333,7 @@ class SyntaxAuditor:
         return self._tsc_available
 
     @staticmethod
-    def _extract_line_number(error_text: str) -> Optional[int]:
+    def _extract_line_number(error_text: str) -> int | None:
         """从错误文本中提取行号"""
         import re
 
@@ -355,7 +352,7 @@ class SyntaxAuditor:
                     pass
         return None
 
-    def get_supported_extensions(self) -> List[str]:
+    def get_supported_extensions(self) -> list[str]:
         """返回支持的文件扩展名列表"""
         supported = []
         for ext, lang in _EXTENSION_MAP.items():

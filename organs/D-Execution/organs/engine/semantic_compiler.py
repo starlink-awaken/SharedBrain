@@ -12,12 +12,12 @@ Constraint: "[!!] GRAPH_SEMANTIC_COMPILER"
 # 📑 形式化语义编译器 v3.0 (Graph-Based Semantic Compiler)
 # 职责: 深度解析代码、元数据与物理结构，生成多维关联的语义图谱 (.hifi)。
 
-import os
-import json
 import ast
+import json
+import os
 import re
 from pathlib import Path
-from typing import Dict, Any, List, Set
+
 
 class SemanticCompilerV3:
     def __init__(self, root_path: str = "."):
@@ -34,10 +34,10 @@ class SemanticCompilerV3:
 
     def compile_workspace(self):
         print("📑 [Compiler v3.0] 启动全域语义图谱编译 (Multi-Layer Mode)...")
-        
+
         # 1. 物理结构扫描 (Structural Layer)
         self._scan_structure()
-        
+
         # 2. 逻辑与权限解析 (Logical & Authority Layer)
         for rel_path, node in self.graph["nodes"].items():
             full_path = self.root / rel_path
@@ -52,24 +52,24 @@ class SemanticCompilerV3:
         os.makedirs(output_path.parent, exist_ok=True)
         with open(output_path, 'w', encoding='utf-8') as f:
             json.dump(self.graph, f, ensure_ascii=False, indent=2)
-        
+
         print(f"✅ [Compiler v3.0] 编译完成。节点: {len(self.graph['nodes'])}, 关系: {len(self.graph['edges'])}")
 
     def _scan_structure(self):
         """建立 FS 层级关系"""
         for p in self.root.rglob("*"):
             if ".git" in str(p) or "__pycache__" in str(p): continue
-            
+
             rel_path = str(p.relative_to(self.root))
             node_id = rel_path
-            
+
             self.graph["nodes"][node_id] = {
                 "name": p.name,
                 "type": "Directory" if p.is_dir() else "File",
                 "suffix": p.suffix,
                 "summary": ""
             }
-            
+
             # 建立父子关系 (CONTAINS)
             if p.parent != self.root:
                 parent_rel = str(p.parent.relative_to(self.root))
@@ -79,12 +79,12 @@ class SemanticCompilerV3:
                     "type": "CONTAINS"
                 })
 
-    def _parse_python_logic(self, p: Path, node: Dict):
+    def _parse_python_logic(self, p: Path, node: dict):
         rel_path = str(p.relative_to(self.root))
         try:
             content = p.read_text(errors='ignore')
             tree = ast.parse(content)
-            
+
             # 提取符号
             symbols = []
             for item in ast.walk(tree):
@@ -92,14 +92,14 @@ class SemanticCompilerV3:
                     symbols.append({"type": "Class", "name": item.name})
                 elif isinstance(item, ast.FunctionDef):
                     symbols.append({"type": "Function", "name": item.name})
-            
+
             node["symbols"] = symbols
             node["summary"] = self._extract_summary(content)
-            
+
             # [形式化摘要] 如果是核心逻辑，生成逻辑压缩
             if "nucleus" in rel_path or "organs" in rel_path:
                 node["formal_abstract"] = self._generate_formal_abstract(rel_path, content)
-            
+
             # 提取导入依赖 (DEPENDS_ON)
             for item in ast.walk(tree):
                 if isinstance(item, ast.Import):
@@ -115,7 +115,7 @@ class SemanticCompilerV3:
                 auth_path = auth_match.group(1).strip()
                 self.graph["edges"].append({"from": auth_path, "to": rel_path, "type": "GOVERNS"})
 
-        except Exception as e:
+        except Exception:
             pass
 
     def _generate_formal_abstract(self, path: str, content: str) -> str:
@@ -128,10 +128,10 @@ class SemanticCompilerV3:
                 return line.strip("# ").strip()
         return ""
 
-    def _parse_markdown_meta(self, p: Path, node: Dict):
+    def _parse_markdown_meta(self, p: Path, node: dict):
         content = p.read_text(errors='ignore')
         node["summary"] = self._extract_summary(content)
-        
+
         # 提取链接关系
         links = re.findall(r"\[\[(.*?)\]\]", content)
         for link in links:
@@ -139,7 +139,7 @@ class SemanticCompilerV3:
 
     def _add_dependency(self, source: str, module_name: str):
         # 简单启发式：如果是项目内模块
-        potential_path = module_name.replace(".", "/") + ".py"
+        module_name.replace(".", "/") + ".py"
         self.graph["edges"].append({
             "from": source,
             "to": module_name,

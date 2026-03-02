@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Dict, Mapping, Optional
+from typing import Any
 
 from rbac import Decision, is_allowed
-
 
 _SENSITIVE_KEY_RE = re.compile(r"^(?:password|passphrase|api[_-]?key|secret|token)$", re.IGNORECASE)
 _SENSITIVE_INLINE_RE = re.compile(
@@ -31,15 +31,15 @@ class SecurityManager:
     def __init__(
         self,
         archetype_loader: Any = None,
-        role_overrides: Optional[Mapping[str, str]] = None,
-        default_role: Optional[str] = None,
-        policy: Optional[Mapping[str, Mapping[str, Any]]] = None,
+        role_overrides: Mapping[str, str] | None = None,
+        default_role: str | None = None,
+        policy: Mapping[str, Mapping[str, Any]] | None = None,
     ):
         self._loader = archetype_loader
         self._role_overrides = dict(role_overrides or {})
         self._default_role = _norm(default_role or os.environ.get("BOS_DEFAULT_ROLE", "developer"))
         self._policy = policy
-        self.last_decision: Optional[Decision] = None
+        self.last_decision: Decision | None = None
 
     def _get_agent_role(self, agent_id: str) -> str:
         if agent_id in self._role_overrides:
@@ -64,7 +64,7 @@ class SecurityManager:
                     if k in data and isinstance(data[k], str):
                         return _norm(data[k])
                 raw_meta = data.get("metadata")
-                meta: Dict[str, Any] = raw_meta if isinstance(raw_meta, dict) else {}
+                meta: dict[str, Any] = raw_meta if isinstance(raw_meta, dict) else {}
                 for k in ("rbac_role", "role"):
                     v = meta.get(k)
                     if isinstance(v, str) and _norm(v) in (
@@ -115,7 +115,7 @@ class SecurityManager:
             return tuple(self.filter_sensitive_info(v) for v in content)
 
         if isinstance(content, dict):
-            out: Dict[Any, Any] = {}
+            out: dict[Any, Any] = {}
             for k, v in content.items():
                 if isinstance(k, str) and _SENSITIVE_KEY_RE.match(k.strip()):
                     out[k] = "[REDACTED]"

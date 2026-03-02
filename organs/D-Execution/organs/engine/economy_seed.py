@@ -4,17 +4,17 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: 
+Authority:
   Primary: Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
 Layer: L4
 Constraint: "[!!] METABOLIC_CORE"
 ---
 """
-import os
 import sqlite3
-from pathlib import Path
+
 from base_membrane import BaseMembrane
 from env_resolver import Config
+
 
 class EnergyLedger(BaseMembrane):
     def __init__(self):
@@ -30,12 +30,12 @@ class EnergyLedger(BaseMembrane):
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()
         c.execute('''CREATE TABLE IF NOT EXISTS eu_balance (id INTEGER PRIMARY KEY, balance REAL)''')
-        
+
         # 物理注入“原初 EU 启动资金” (代谢冷启动解决)
         c.execute('SELECT COUNT(*) FROM eu_balance')
         if c.fetchone()[0] == 0:
             c.execute('INSERT INTO eu_balance (id, balance) VALUES (1, 100000.0)')
-            print(f"💥 [Economy] 账本实例化完成，注入原初能量: 100000.0 EU")
+            print("💥 [Economy] 账本实例化完成，注入原初能量: 100000.0 EU")
         conn.commit()
         conn.close()
 

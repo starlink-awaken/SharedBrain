@@ -16,7 +16,9 @@ Summary: '自愈引擎 (ZeroClaw 重构版)：负责自动修复系统中的元�
 import os
 import re
 from pathlib import Path
+
 from base_membrane import BaseMembrane
+
 
 class SelfHealer(BaseMembrane):
     def __init__(self):
@@ -35,7 +37,7 @@ class SelfHealer(BaseMembrane):
         # 1. 修复元数据缺失 (AX10 标准)
         if "Version:" not in content and "Status: ACTIVE" in content:
             content = content.replace("Status: ACTIVE", "Status: ACTIVE\nVersion: 1.0.0")
-        
+
         if "Authority:" not in content and "Owner:" in content:
             content = content.replace("Owner:", "Authority: Z-Core/L2-Law/rules/\nOwner:")
 

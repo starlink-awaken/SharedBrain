@@ -1,8 +1,8 @@
-from dataclasses import dataclass, field, asdict
-from typing import Dict, List, Optional, Any
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from enum import Enum
-import json
+from typing import Any
+
 
 class RoleType(Enum):
     """角色类型枚举"""
@@ -17,36 +17,36 @@ class RoleType(Enum):
 @dataclass
 class Personality:
     """人格特征"""
-    traits: List[str]            # 特质列表
+    traits: list[str]            # 特质列表
     communication_style: str     # 沟通风格
     decision_making: str         # 决策风格
-    expertise_areas: List[str]   # 专长领域
+    expertise_areas: list[str]   # 专长领域
     work_style: str              # 工作风格
-    
-    def to_dict(self) -> Dict:
+
+    def to_dict(self) -> dict:
         return asdict(self)
 
 @dataclass
 class Permissions:
     """权限配置"""
     access_level: int            # 访问级别 (1-10)
-    allowed_operations: List[str] # 允许的操作
-    resource_quota: Dict[str, int] # 资源配额
-    domain_access: List[str]     # 可访问的域
-    
-    def to_dict(self) -> Dict:
+    allowed_operations: list[str] # 允许的操作
+    resource_quota: dict[str, int] # 资源配额
+    domain_access: list[str]     # 可访问的域
+
+    def to_dict(self) -> dict:
         return asdict(self)
 
 @dataclass
 class RoleState:
     """角色状态"""
-    current_task: Optional[str]  # 当前任务
-    active_worker: Optional[str] # 当前 Worker
+    current_task: str | None  # 当前任务
+    active_worker: str | None # 当前 Worker
     last_active: datetime        # 最后活跃时间
     session_count: int           # 会话计数
     status: str                  # 状态: active/idle/hibernated
-    
-    def to_dict(self) -> Dict:
+
+    def to_dict(self) -> dict:
         data = asdict(self)
         data['last_active'] = self.last_active.isoformat()
         return data
@@ -61,18 +61,18 @@ class RoleProfile:
     version: str                 # 版本号
     created_at: datetime         # 创建时间
     updated_at: datetime         # 更新时间
-    
+
     # 人格与能力
     personality: Personality     # 人格特征
     permissions: Permissions     # 权限配置
-    
+
     # 状态信息
     state: RoleState             # 当前状态
-    
+
     # 元数据
-    metadata: Dict[str, Any] = field(default_factory=dict)     # 扩展元数据
-    
-    def to_dict(self) -> Dict:
+    metadata: dict[str, Any] = field(default_factory=dict)     # 扩展元数据
+
+    def to_dict(self) -> dict:
         """转换为字典"""
         return {
             "role_id": self.role_id,
@@ -86,14 +86,14 @@ class RoleProfile:
             "state": self.state.to_dict(),
             "metadata": self.metadata
         }
-    
+
     @classmethod
-    def from_dict(cls, data: Dict) -> 'RoleProfile':
+    def from_dict(cls, data: dict) -> 'RoleProfile':
         """从字典创建"""
         # Parse nested objects
         personality = Personality(**data["personality"])
         permissions = Permissions(**data["permissions"])
-        
+
         state_data = data["state"]
         state = RoleState(
             current_task=state_data.get("current_task"),
@@ -102,7 +102,7 @@ class RoleProfile:
             session_count=state_data.get("session_count", 0),
             status=state_data.get("status", "idle")
         )
-        
+
         return cls(
             role_id=data["role_id"],
             name=data["name"],
@@ -115,20 +115,20 @@ class RoleProfile:
             state=state,
             metadata=data.get("metadata", {})
         )
-    
+
     def validate(self) -> bool:
         """验证数据完整性"""
         if not self.role_id or not self.name:
             return False
-        
+
         if not isinstance(self.type, RoleType):
             return False
-            
+
         # Basic validation for nested objects
         if not self.personality.traits:
             return False
-            
+
         if self.permissions.access_level < 1 or self.permissions.access_level > 10:
             return False
-            
+
         return True

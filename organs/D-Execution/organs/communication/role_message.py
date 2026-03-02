@@ -1,9 +1,10 @@
-from enum import Enum
-from dataclasses import dataclass, field
-from typing import Dict, Any, Optional
-from datetime import datetime
-import uuid
 import json
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Any
+
 
 class MessageType(Enum):
     REQUEST = "request"
@@ -25,23 +26,23 @@ class RoleMessage:
     """
     message_id: str
     sender_role_id: str
-    target_role_id: Optional[str]  # None for broadcast
+    target_role_id: str | None  # None for broadcast
     type: MessageType
     content: Any
     created_at: float
     priority: MessagePriority = MessagePriority.NORMAL
-    correlation_id: Optional[str] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    correlation_id: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def create(cls, 
-               sender_id: str, 
-               content: Any, 
-               target_id: Optional[str] = None, 
+    def create(cls,
+               sender_id: str,
+               content: Any,
+               target_id: str | None = None,
                msg_type: MessageType = MessageType.REQUEST,
                priority: MessagePriority = MessagePriority.NORMAL,
-               correlation_id: Optional[str] = None,
-               metadata: Dict = None) -> 'RoleMessage':
+               correlation_id: str | None = None,
+               metadata: dict = None) -> 'RoleMessage':
         return cls(
             message_id=str(uuid.uuid4()),
             sender_role_id=sender_id,

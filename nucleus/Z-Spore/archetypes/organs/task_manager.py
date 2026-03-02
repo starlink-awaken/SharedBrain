@@ -1,15 +1,17 @@
-from env_resolver import Config
-import os
 import json
-import time
+import os
 import sys
+import time
+
+from env_resolver import Config
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from reflection_engine import RE
 
+
 class TaskManager:
     """[!!] B-OS 任务载体与生命周期管理器 (Task Carrier)"""
-    
+
     def __init__(self, root="{{BOS_ROOT}}/"):
         self.registry_path = os.path.join(root, str(Config.resolve("TASK_REGISTRY")))
         self._init_registry()
@@ -21,9 +23,9 @@ class TaskManager:
 
     def create_task(self, task_name, intent, assigned_to="@Prime"):
         """[!] 物理生成一个新任务"""
-        with open(self.registry_path, 'r', encoding='utf-8') as f:
+        with open(self.registry_path, encoding='utf-8') as f:
             reg = json.load(f)
-            
+
         task_id = f"TASK_{int(time.time())}"
         reg["active_tasks"][task_id] = {
             "name": task_name,
@@ -34,18 +36,18 @@ class TaskManager:
             "commits": [],
             "reflection": None
         }
-        
+
         with open(self.registry_path, 'w', encoding='utf-8') as f:
             json.dump(reg, f, indent=4)
-            
+
         print(f"📋 [Task Manager] 任务已创建: {task_id} - {task_name}")
         return task_id
 
     def commit_task_change(self, task_id, causality_id, description):
         """[!!] 记录任务的一次重大变更 (对应 Rule-E 的提交要求)"""
-        with open(self.registry_path, 'r', encoding='utf-8') as f:
+        with open(self.registry_path, encoding='utf-8') as f:
             reg = json.load(f)
-            
+
         if task_id in reg["active_tasks"]:
             reg["active_tasks"][task_id]["commits"].append({
                 "causality_id": causality_id,
@@ -60,9 +62,9 @@ class TaskManager:
 
     def finish_and_reflect(self, task_id, reflection_summary, next_iteration_proposal):
         """[!!] 闭环任务并强制复盘 (Rule-E)"""
-        with open(self.registry_path, 'r', encoding='utf-8') as f:
+        with open(self.registry_path, encoding='utf-8') as f:
             reg = json.load(f)
-            
+
         if task_id in reg["active_tasks"]:
             task = reg["active_tasks"].pop(task_id)
             task["status"] = "DONE"
@@ -72,19 +74,19 @@ class TaskManager:
                 "timestamp": time.time()
             }
             reg["archived_tasks"].append(task)
-            
+
             self._prune_context_if_needed(reg["archived_tasks"])
-            
+
             with open(self.registry_path, 'w', encoding='utf-8') as f:
                 json.dump(reg, f, indent=4)
-            
+
             print(f"🧠 [Task Manager] 任务 {task_id} 已闭环。")
             print(f"   复盘结论: {reflection_summary}")
             print(f"   迭代建议: {next_iteration_proposal}")
-            
+
             # [!!] 触发复盘引擎
             RE.process_reflection(task_id, reflection_summary, next_iteration_proposal)
-            
+
             return True
         return False
 

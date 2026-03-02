@@ -12,14 +12,13 @@ Constraint: "[!!] AGENT_DAEMON_AUTONOMY"
 # 🤖 Agent 守护进程基类 (Agent Daemon Base)
 # 职责: 为所有接入 B-OS 的 Agent 提供统一的注册、持活与任务监听框架。
 
-import os
-import time
-import threading
-import traceback
 import abc
-from typing import Dict, Any, List, Optional
 import importlib.util
 import sys
+import threading
+import time
+import traceback
+from typing import Any
 
 
 # 导入微内核组件
@@ -48,7 +47,7 @@ class AgentDaemonBase(abc.ABC):
         self,
         agent_id: str,
         persona: str,
-        capabilities: List[str],
+        capabilities: list[str],
         heartbeat_interval: float = 10.0,
         poll_interval: float = 2.0,
     ):
@@ -58,7 +57,7 @@ class AgentDaemonBase(abc.ABC):
         self.heartbeat_interval = heartbeat_interval
         self.poll_interval = poll_interval
 
-        self.instance_id: Optional[str] = None
+        self.instance_id: str | None = None
         self.registry = CapabilityRegistry()
         self.running = False
         self._stop_event = threading.Event()
@@ -70,7 +69,7 @@ class AgentDaemonBase(abc.ABC):
         # MCP 路由系统 (通过 B-OS 环境变量或默认路径接入)
         # 实际生产中应从 bos_agent_router_bridge 导入，若无则使用外部注入。
         try:
-            from bos_agent_router_bridge import agent_receive, agent_ack
+            from bos_agent_router_bridge import agent_ack, agent_receive
             self._mcp_receive = agent_receive
             self._mcp_ack = agent_ack
         except ImportError:
@@ -80,7 +79,7 @@ class AgentDaemonBase(abc.ABC):
 
 
     @abc.abstractmethod
-    def process_task(self, task_payload: Dict[str, Any]) -> Dict[str, Any]:
+    def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         """具体的任务处理逻辑，由子类实现。"""
         pass
 
@@ -120,7 +119,7 @@ class AgentDaemonBase(abc.ABC):
 
             try:
                 self.current_load += 1
-                result = self.process_task(msg.get("content"))
+                self.process_task(msg.get("content"))
                 # 任务完成后发送 ACK
                 self._mcp_ack(msg_id)
                 print(f"[+] Task {msg_id} processed successfully.")

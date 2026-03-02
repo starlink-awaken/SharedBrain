@@ -1,21 +1,22 @@
 import queue
 import threading
-from typing import Dict, List, Optional, Callable, Any
 from collections import defaultdict
+from collections.abc import Callable
 
-from role_message import RoleMessage, MessageType
+from role_message import RoleMessage
+
 
 class MessageBroker:
     """
     In-memory message broker for role communication.
     Supports Point-to-Point and Pub/Sub (Broadcast).
     """
-    
+
     def __init__(self):
-        self._queues: Dict[str, queue.PriorityQueue] = {}  # role_id -> priority_queue
-        self._subscribers: Dict[str, List[str]] = defaultdict(list) # topic -> [role_ids]
+        self._queues: dict[str, queue.PriorityQueue] = {}  # role_id -> priority_queue
+        self._subscribers: dict[str, list[str]] = defaultdict(list) # topic -> [role_ids]
         self._lock = threading.RLock()
-        self._global_listeners: List[Callable[[RoleMessage], None]] = []
+        self._global_listeners: list[Callable[[RoleMessage], None]] = []
 
     def register_role(self, role_id: str):
         """Create a mailbox for a role"""
@@ -50,7 +51,7 @@ class MessageBroker:
             # (In a real system, this might be filtered by topic)
             with self._lock:
                 targets = list(self._queues.keys())
-            
+
             success = True
             for target in targets:
                 # Don't send back to sender
@@ -65,19 +66,19 @@ class MessageBroker:
             q = self._queues.get(target_id)
             if not q:
                 return False
-            
-            # PriorityQueue uses (priority, item). 
+
+            # PriorityQueue uses (priority, item).
             # We negate priority value because PriorityQueue is Min-Heap (lowest first),
             # but our Enum has High > Low. So we want High (3) to be popped before Low (0).
             # Wait, standard PriorityQueue pops lowest value first.
             # So Priority 0 comes before Priority 3.
             # If we want High Priority (3) first, we should store as -3.
-            
+
             prio_val = -message.priority.value
             q.put((prio_val, message))
             return True
 
-    def receive(self, role_id: str, timeout: float = None) -> Optional[RoleMessage]:
+    def receive(self, role_id: str, timeout: float = None) -> RoleMessage | None:
         """
         Receive next message for a role.
         Blocking with timeout.
@@ -87,10 +88,10 @@ class MessageBroker:
         q = None
         with self._lock:
             q = self._queues.get(role_id)
-        
+
         if not q:
             return None
-            
+
         try:
             _, message = q.get(timeout=timeout)
             return message

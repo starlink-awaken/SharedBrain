@@ -13,15 +13,16 @@ Summary: 'MEMRL 代谢模型：基于 Intent-Experience-Utility (IEU) 三元组�
 # 🔋 MEMRL 代谢模型 (Metabolic Models - MM-01)
 # 源自先祖逻辑: support/trash/excretion_audit/logic/memrl_engine.py
 
-from typing import Dict, List, Optional, Any
-from pydantic import BaseModel, Field
 import time
+
+from pydantic import BaseModel, Field
+
 
 class Intent(BaseModel):
     id: str
     description: str
     goal: str
-    constraints: List[str] = Field(default_factory=list)
+    constraints: list[str] = Field(default_factory=list)
     created_at: float = Field(default_factory=time.time)
 
 class Experience(BaseModel):
@@ -36,7 +37,7 @@ class Experience(BaseModel):
 class UtilityLedger(BaseModel):
     """效用总账，用于记录全系统的价值产出"""
     total_utility: float = 0.0
-    history: List[Experience] = Field(default_factory=list)
+    history: list[Experience] = Field(default_factory=list)
 
 if __name__ == "__main__":
     # 事后反思：我是否完成了逻辑平移？是的，将先祖的 Class 升级为了具备校验能力的 Pydantic Model。

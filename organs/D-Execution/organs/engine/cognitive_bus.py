@@ -15,14 +15,10 @@ Constraint: "[!!] COGNITIVE_CENTER"
 # 职责: 物理实现"语义 CPU"的跨模式调度。
 # 合并历史: v1.1.2 (set_persona) + v1.0.1 (scribe/distill) → v1.2.0 → v1.3.0 (LLM 集成)
 
-import os
-import sys
 import json
-from pathlib import Path
 
 from base_membrane import BaseMembrane
 from env_resolver import Config
-
 
 VALID_PERSONAS = frozenset(["@Builder", "@Devil", "@Sage", "@Keeper", "@Board"])
 
@@ -57,7 +53,7 @@ class CognitiveBus(BaseMembrane):
         persona_prompt = f"[System Persona: {self.active_persona}]\n{prompt}"
 
         if self.mode == "Possession":
-            print(f"\n📡 [CognitiveBus] >>> MODE: POSSESSION <<<")
+            print("\n📡 [CognitiveBus] >>> MODE: POSSESSION <<<")
             print(f"   [Persona]: {self.active_persona}")
             print(f"   [Request]: {prompt}")
             if schema:

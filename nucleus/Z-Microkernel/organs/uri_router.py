@@ -20,71 +20,72 @@ URI Router - BOS-URI 路由器
 日期: 2026-03-01
 状态: 生产就绪
 """
-from typing import Callable, Dict, Any, Optional
 import sys
+from collections.abc import Callable
+from typing import Any
 
 
 class URIRouter:
     """BOS-URI 路由器 - 实现全息拓扑路由公理"""
-    
+
     def __init__(self):
         """
         初始化 URI 路由器
-        
+
         注册所有可路由的 organ 和资源
         """
-        self.routes: Dict[str, Dict[str, Callable]] = {
+        self.routes: dict[str, dict[str, Callable]] = {
             'agent': {},
             'tool': {},
             'execution': {},
             'microkernel': {}
         }
-        
+
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
-        
+
         print("[*] URIRouter initialized")
-    
+
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
         try:
             sys.path.insert(0, 'organs/D-Execution/organs')
-            
+
             # 注册 ExecutionCoordinator
             from execution_coordinator import Coordinator
             self.register('execution', 'coordinator', Coordinator.call)
-            
+
             # 注册 AgentOrchestrator
             from agent_orchestrator import Orchestrator
             self.register('agent', 'orchestrator', Orchestrator)
-            
+
             # 注册 ToolDispatcher
             from tool_dispatcher import Dispatcher
             self.register('tool', 'dispatcher', Dispatcher.call)
-            
+
             print("[*] D-Execution organs registered")
-            
+
         except Exception as e:
             print(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
-    
-    def resolve(self, uri: str) -> Optional[Callable]:
+
+    def resolve(self, uri: str) -> Callable | None:
         """
         解析 BOS-URI 并返回可调用对象
-        
+
         URI 格式: bos://{domain}/{resource}/{action}
-        
+
         支持的 domain:
         - agent: Agent Workers
         - tool: CLI Tools
         - execution: Execution Coordinator
         - microkernel: Microkernel Organs
-        
+
         Args:
             uri: BOS-URI 字符串
-            
+
         Returns:
             callable: 可调用对象 (函数或方法)
-            
+
         Raises:
             ValueError: URI 格式错误
             KeyError: 资源不存在
@@ -92,31 +93,31 @@ class URIRouter:
         # 验证 URI 格式
         if not uri.startswith("bos://"):
             raise ValueError(f"Invalid URI scheme. Expected 'bos://', got '{uri}'")
-        
+
         # 解析 URI
         path = uri[6:]  # 移除 'bos://'
         parts = path.split('/')
-        
+
         if len(parts) < 2:
             raise ValueError(f"Invalid URI format: {uri}. Expected bos://domain/resource[/action]")
-        
+
         domain = parts[0]
         resource = parts[1]
-        
+
         # 验证 domain
         if domain not in self.routes:
             raise KeyError(f"Unknown domain: {domain}")
-        
+
         # 查找资源
         if resource not in self.routes[domain]:
             raise KeyError(f"Resource '{resource}' not found in domain '{domain}'")
-        
+
         return self.routes[domain][resource]
-    
+
     def register(self, domain: str, resource: str, handler: Callable) -> None:
         """
         注册新的 URI 处理器
-        
+
         Args:
             domain: 域名 (如 'agent', 'tool')
             resource: 资源名称 (如 'kiro-cli', 'docker')
@@ -124,35 +125,35 @@ class URIRouter:
         """
         if domain not in self.routes:
             self.routes[domain] = {}
-        
+
         self.routes[domain][resource] = handler
         print(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
-    
+
     def unregister(self, domain: str, resource: str) -> bool:
         """
         注销 URI 处理器
-        
+
         Args:
             domain: 域名
             resource: 资源名称
-            
+
         Returns:
             success: 是否成功注销
         """
         if domain not in self.routes:
             return False
-        
+
         if resource not in self.routes[domain]:
             return False
-        
+
         del self.routes[domain][resource]
         print(f"[*] Unregistered: bos://{domain}/{resource}")
         return True
-    
-    def list_routes(self) -> Dict[str, Any]:
+
+    def list_routes(self) -> dict[str, Any]:
         """
         列出所有已注册的路由
-        
+
         Returns:
             routes: {
                 'agent': [...],
@@ -165,15 +166,15 @@ class URIRouter:
         for domain, resources in self.routes.items():
             result[domain] = list(resources.keys())
         return result
-    
-    def call(self, uri: str, params: Dict[str, Any] = None) -> Any:
+
+    def call(self, uri: str, params: dict[str, Any] = None) -> Any:
         """
         通过 URI 调用资源 (便捷方法)
-        
+
         Args:
             uri: BOS-URI 字符串
             params: 调用参数
-            
+
         Returns:
             result: 调用结果
         """
@@ -187,7 +188,7 @@ class URIRouter:
                     "status": "error",
                     "message": f"Failed to call URI: {str(e)}"
                 }
-        
+
         # 否则解析并调用
         try:
             handler = self.resolve(uri)

@@ -4,18 +4,18 @@ Unit Tests for WorkspaceSandbox and WorkspaceManager
 测试工作空间沙盒和管理的核心功能
 """
 
-import unittest
 import os
-import tempfile
 import shutil
 import sys
+import tempfile
+import unittest
 
 # 添加路径
 sys.path.insert(0, "organs/D-Execution/organs")
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 
+from workspace_manager import WorkspaceManager
 from workspace_sandbox import WorkspaceSandbox
-from workspace_manager import WorkspaceManager, WorkspaceInfo
 
 
 class TestWorkspaceSandbox(unittest.TestCase):

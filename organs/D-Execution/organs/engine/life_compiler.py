@@ -13,14 +13,14 @@ Constraint: "[!!] ARCHETYPE_AWARE_COMPILER"
 # 职责: 执行从 DNA -> Archetypes -> Live_Organs 的全链路物理分化，并支持异步认知批量处理(TSK-401)。
 
 import os
-import sys
-import shutil
 import re
+import sys
 from pathlib import Path
 
 # 加载工具箱
 sys.path.append(str(Path(__file__).parent))
 from primordial_toolkit import Toolkit
+
 
 class LifeCompiler:
     def __init__(self, workspace_root, agent_id="@Sage"):
@@ -48,26 +48,26 @@ class LifeCompiler:
     def legislate_laws(self):
         print("⚖️ [Compiler] 正在执行原型分化 (Archetype Differentiation)...")
         self.l2_rules.mkdir(parents=True, exist_ok=True)
-        
+
         if self.archetypes.exists():
-            for root, dirs, files in os.walk(self.archetypes):
+            for root, _dirs, files in os.walk(self.archetypes):
                 cat = Path(root).name
                 if cat == 'archetypes': continue
                 for f_name in files:
                     if not f_name.endswith('.md'): continue
-                    
+
                     src_p = Path(root) / f_name
                     content = src_p.read_text(encoding='utf-8')
-                    
+
                     # 1. 参数注入 (Parameter Injection)
                     distilled_content = content.replace("{{BOS_ROOT}}", str(self.workspace))
-                    
+
                     # 2. 物理坐标生成
                     base_name = re.sub(r"^R[0-9]+-(ACT|HER|ARC)-[A-Z]{3}-.*?[0-9]+-", "", f_name)
                     if base_name == f_name: base_name = f_name.split("-")[-1]
                     new_name = f"R2-ACT-SYS-{cat[:2].upper()}01-{base_name}"
                     rel_target = f"Z-Core/L2-Law/rules/{new_name}"
-                    
+
                     # 3. 高保真转录 (异步认知)
                     meta = {"Archetype_Source": str(src_p.relative_to(self.workspace))}
                     Toolkit.write_hifi_node(rel_target, distilled_content, meta, defer_cognition=True)

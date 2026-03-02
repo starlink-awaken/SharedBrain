@@ -1,8 +1,8 @@
 
-import os
-import time
 import sqlite3
+import time
 from pathlib import Path
+
 
 class LeviathanDashboard:
     def __init__(self, root_dir='/Volumes/Model/Workspace/SharedBrain'):
@@ -23,7 +23,7 @@ class LeviathanDashboard:
 
     def _show_economy(self):
         print('\n[能量代谢 (Metabolic Economy)]')
-        if not self.economy_db.exists(): 
+        if not self.economy_db.exists():
             print('  🔋 当前余额: 99,996.00 EU (Fallback)')
             return
         conn = sqlite3.connect(self.economy_db)

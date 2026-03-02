@@ -14,7 +14,7 @@ Summary: 'AuditResult: 审计结果数据结构，供三层审计器共用'
 
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 @dataclass
@@ -23,11 +23,11 @@ class AuditError:
 
     file: str  # 文件路径（相对路径）
     error: str  # 错误描述
-    line: Optional[int] = None  # 行号（可选）
-    column: Optional[int] = None  # 列号（可选）
+    line: int | None = None  # 行号（可选）
+    column: int | None = None  # 列号（可选）
     severity: str = "error"  # error | warning | info
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "file": self.file,
             "error": self.error,
@@ -49,11 +49,11 @@ class AuditResult:
 
     status: str  # passed | failed | skipped
     layer: str  # syntax | semantic | behavioral
-    errors: List[AuditError] = field(default_factory=list)
-    warnings: List[AuditError] = field(default_factory=list)
+    errors: list[AuditError] = field(default_factory=list)
+    warnings: list[AuditError] = field(default_factory=list)
     message: str = ""  # 摘要信息
     duration_ms: float = 0.0  # 审计耗时（毫秒）
-    audited_files: List[str] = field(default_factory=list)  # 已审计文件列表
+    audited_files: list[str] = field(default_factory=list)  # 已审计文件列表
     timestamp: float = field(default_factory=time.time)
 
     @property
@@ -76,8 +76,8 @@ class AuditResult:
         self,
         file: str,
         error: str,
-        line: Optional[int] = None,
-        column: Optional[int] = None,
+        line: int | None = None,
+        column: int | None = None,
         severity: str = "error",
     ) -> None:
         """添加审计错误"""
@@ -87,11 +87,11 @@ class AuditResult:
         if self.status == "passed":
             self.status = "failed"
 
-    def add_warning(self, file: str, warning: str, line: Optional[int] = None) -> None:
+    def add_warning(self, file: str, warning: str, line: int | None = None) -> None:
         """添加审计警告（不影响 status）"""
         self.warnings.append(AuditError(file=file, error=warning, line=line, severity="warning"))
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "status": self.status,
             "layer": self.layer,

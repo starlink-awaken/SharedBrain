@@ -12,14 +12,13 @@ Summary: '语法审计器 - 对Python、JSON、YAML进行静态语法分析，�
 """
 
 import ast
+import importlib.util
 import json
-import yaml
 import os
 import sys
-from typing import Optional
-
-import importlib.util
 from pathlib import Path
+
+import yaml
 
 
 def _load_base_membrane():
@@ -146,7 +145,7 @@ class SyntaxAuditor(BaseMembrane):
         # 其他检查（未来可扩展）
         return AuditResult(is_valid=True, error_msg="", layer=self.layer)
 
-    def audit(self, payload: Optional[str] = None, file_path: Optional[str] = None) -> AuditResult:
+    def audit(self, payload: str | None = None, file_path: str | None = None) -> AuditResult:
         """
         审计语法。
 
@@ -171,7 +170,7 @@ class SyntaxAuditor(BaseMembrane):
             if not naming_result.is_valid:
                 return naming_result
             try:
-                with open(file_path, "r", encoding="utf-8") as f:
+                with open(file_path, encoding="utf-8") as f:
                     content = f.read()
                 # 根据文件扩展名推断语言
                 language = self._infer_language_from_extension(file_path)
@@ -213,7 +212,7 @@ class SyntaxAuditor(BaseMembrane):
         # 已知语言，直接检查
         return self._check_syntax(content, language)
 
-    def _infer_language_from_extension(self, file_path: str) -> Optional[str]:
+    def _infer_language_from_extension(self, file_path: str) -> str | None:
         """根据文件扩展名推断语言"""
         ext = os.path.splitext(file_path)[1].lower()
         mapping = {
@@ -224,7 +223,7 @@ class SyntaxAuditor(BaseMembrane):
         }
         return mapping.get(ext)
 
-    def _detect_language(self, content: str) -> Optional[str]:
+    def _detect_language(self, content: str) -> str | None:
         """尝试通过启发式方法检测语言"""
         content = content.strip()
         if not content:

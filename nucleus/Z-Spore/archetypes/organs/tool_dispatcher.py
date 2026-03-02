@@ -13,15 +13,16 @@ Constraint: "[!!] DISPATCHER_INTERFACE_ONLY"
 # 职责: 负责物理突触工具（Synapses）的精准调用与 EU 计费审计。
 
 from abc import ABC, abstractmethod
-from typing import Dict, Any
+from typing import Any
+
 
 class IToolDispatcher(ABC):
     @abstractmethod
-    def invoke_tool(self, tool_id: str, action: str, params: Dict[str, Any]) -> Dict[str, Any]:
+    def invoke_tool(self, tool_id: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
         """物理唤起指定突触并返回执行结果"""
         raise NotImplementedError
 
     @abstractmethod
-    def audit_invocation(self, call_id: str) -> Dict[str, Any]:
+    def audit_invocation(self, call_id: str) -> dict[str, Any]:
         """追溯特定工具调用的能量消耗与审计日志"""
         raise NotImplementedError

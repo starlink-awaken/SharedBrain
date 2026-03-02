@@ -1,8 +1,8 @@
 import argparse
 import json
 import sys
-import urllib.request
 import urllib.error
+import urllib.request
 
 DAEMON_URL = "http://127.0.0.1:7420"
 
@@ -62,7 +62,7 @@ def main():
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # Status command
-    status_parser = subparsers.add_parser("status", help="Get OS health status")
+    subparsers.add_parser("status", help="Get OS health status")
 
     # Call command
     call_parser = subparsers.add_parser("call", help="Make a call to a URI")
@@ -70,7 +70,7 @@ def main():
     call_parser.add_argument("--payload", help="JSON payload string")
 
     # Start command
-    start_parser = subparsers.add_parser("start", help="Show instructions to start the daemon")
+    subparsers.add_parser("start", help="Show instructions to start the daemon")
 
     args = parser.parse_args()
 

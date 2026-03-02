@@ -14,7 +14,6 @@ from pathlib import Path
 
 import pytest
 
-
 # ── 动态加载模块 ─────────────────────────────────────────────────
 
 
@@ -544,7 +543,6 @@ class TestWorkspaceManager:
         sb.enter()
         sb.exit()
         # 强制设置为过期（修改 mtime）
-        import os
 
         old_time = time.time() - 8 * 86400  # 8 天前
         os.utime(

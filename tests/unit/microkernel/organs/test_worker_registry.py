@@ -1,7 +1,6 @@
-import unittest
-from typing import List
-import sys
 import os
+import sys
+import unittest
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../')))
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../nucleus')))
@@ -9,18 +8,23 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../.
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../nucleus/Z-Microkernel/organs')))
 
 from worker_abstraction import (
-    WorkerAbstract, WorkerType, WorkerStatus, WorkerCapability, WorkerMetrics
+    WorkerAbstract,
+    WorkerCapability,
+    WorkerMetrics,
+    WorkerStatus,
+    WorkerType,
 )
 from worker_registry import WorkerRegistry
 
+
 class MockWorker(WorkerAbstract):
     """Mock Worker for testing"""
-    
+
     def __init__(self, worker_id: str, worker_type: WorkerType):
         super().__init__(worker_id, worker_type)
         self.initialized = False
         self.shutdown_called = False
-        
+
         # Default capabilities
         self.capability = WorkerCapability(
             max_context_length=128000,
@@ -29,7 +33,7 @@ class MockWorker(WorkerAbstract):
             performance_tier=5,
             cost_per_eu=0.01
         )
-        
+
         # Default metrics
         self.metrics = WorkerMetrics(
             cpu_usage=0.1,
@@ -59,19 +63,19 @@ class MockWorker(WorkerAbstract):
         return True
 
 class TestWorkerAbstraction(unittest.TestCase):
-    
+
     def setUp(self):
         self.worker = MockWorker("mock-001", WorkerType.CUSTOM)
 
     def test_initialization(self):
         self.assertEqual(self.worker.status, WorkerStatus.IDLE)
         self.assertEqual(self.worker.worker_type, WorkerType.CUSTOM)
-        
+
     def test_load_score(self):
         # 0.1 * 0.4 + 0.2 * 0.3 + 0.0 * 0.3 = 0.04 + 0.06 = 0.1
         score = self.worker.get_load_score()
         self.assertAlmostEqual(score, 0.1)
-        
+
         # Increase load
         self.worker.metrics.cpu_usage = 0.8
         self.worker.metrics.memory_usage = 0.8
@@ -81,7 +85,7 @@ class TestWorkerAbstraction(unittest.TestCase):
         self.assertAlmostEqual(score, 0.71)
 
 class TestWorkerRegistry(unittest.TestCase):
-    
+
     def setUp(self):
         self.registry = WorkerRegistry()
         self.worker1 = MockWorker("w1", WorkerType.CLAUDE)
@@ -92,15 +96,15 @@ class TestWorkerRegistry(unittest.TestCase):
         success = self.registry.register(self.worker1)
         self.assertTrue(success)
         self.assertTrue(self.worker1.initialized)
-        
+
         # Duplicate register
         with self.assertRaises(ValueError):
             self.registry.register(self.worker1)
-            
+
         # Get
         retrieved = self.registry.get_worker("w1")
         self.assertEqual(retrieved, self.worker1)
-        
+
         # Unregister
         success = self.registry.unregister("w1")
         self.assertTrue(success)
@@ -110,10 +114,10 @@ class TestWorkerRegistry(unittest.TestCase):
     def test_list_workers(self):
         self.registry.register(self.worker1)
         self.registry.register(self.worker2)
-        
+
         all_workers = self.registry.list_workers()
         self.assertEqual(len(all_workers), 2)
-        
+
         claude_workers = self.registry.list_workers(worker_type=WorkerType.CLAUDE)
         self.assertEqual(len(claude_workers), 1)
         self.assertEqual(claude_workers[0].worker_id, "w1")
@@ -121,13 +125,13 @@ class TestWorkerRegistry(unittest.TestCase):
     def test_find_available(self):
         self.registry.register(self.worker1)
         self.registry.register(self.worker2)
-        
+
         # Mock role profile (any object works for our mock check)
         role = object()
-        
+
         available = self.registry.find_available_workers(role)
         self.assertEqual(len(available), 2)
-        
+
         # Set one to offline
         self.worker1.status = WorkerStatus.OFFLINE
         available = self.registry.find_available_workers(role)

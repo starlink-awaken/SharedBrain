@@ -10,17 +10,16 @@ Constraint: "[!!] ZERO_DEP_MATRIX_ENGINE"
 Summary: '利维坦矩阵引擎 (零依赖版)：使用原生 Python 实现图拓扑分析，负责相干性计算与架构审计。'
 ---
 """
-import os
 import json
+import os
 from pathlib import Path
-from typing import Dict, List, Any, Set
-from matrix_models import Node, Edge
+
 
 class MatrixCore:
     def __init__(self):
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
-        self.nodes: Dict[str, Dict] = {}
-        self.adjacency: Dict[str, Set[str]] = {}
+        self.nodes: dict[str, dict] = {}
+        self.adjacency: dict[str, set[str]] = {}
         self.hifi_path = self.root / "support/docs/full_system.hifi.json"
 
     def load_reality(self):
@@ -30,15 +29,15 @@ class MatrixCore:
             print("  ⚠️  Reality map not found.")
             return
 
-        with open(self.hifi_path, 'r') as f:
+        with open(self.hifi_path) as f:
             data = json.load(f)
-            
+
         self.nodes = data.get("nodes", {})
-        
+
         # 构建邻接表
         for nid in self.nodes:
             self.adjacency[nid] = set()
-            
+
         for edge in data.get("edges", []):
             u, v = edge["from"], edge["to"]
             if u in self.adjacency:
@@ -51,13 +50,13 @@ class MatrixCore:
     def calculate_system_coherence(self) -> float:
         """计算全系统的逻辑相干性 (基于连通分量)"""
         if not self.nodes: return 1.0
-        
+
         # 统计孤立节点 (度为 0 的节点)
         isolated_count = 0
-        for nid, neighbors in self.adjacency.items():
+        for _nid, neighbors in self.adjacency.items():
             if len(neighbors) == 0:
                 isolated_count += 1
-        
+
         coherence = 1.0 - (isolated_count / len(self.nodes))
         print(f"📊 [Matrix] 系统相干度 (Coherence): {coherence:.4f}")
         return coherence

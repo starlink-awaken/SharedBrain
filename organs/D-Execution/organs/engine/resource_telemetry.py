@@ -12,11 +12,10 @@ Constraint: "[!!] TELEMETRY_SSOT"
 # 🩸 算力血糖仪 (Resource Telemetry - RT-01)
 # 职责: 解析 codexbar CLI 输出，实时更新大模型集群的算力水位。
 
-import os
 import re
-import json
-import subprocess
+
 from base_membrane import BaseMembrane
+
 
 class ResourceTelemetry(BaseMembrane):
     def __init__(self):

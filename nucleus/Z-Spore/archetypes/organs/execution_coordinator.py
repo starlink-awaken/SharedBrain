@@ -13,11 +13,12 @@ Constraint: "[!!] COORDINATOR_INTERFACE_ONLY"
 # 职责: 负责跨 Agent、跨工具的 Symphony 4-Phase 流程同步与原子性保障。
 
 from abc import ABC, abstractmethod
-from typing import Dict, Any
+from typing import Any
+
 
 class IExecutionCoordinator(ABC):
     @abstractmethod
-    def coordinate_phase(self, phase: int, context: Dict[str, Any]) -> bool:
+    def coordinate_phase(self, phase: int, context: dict[str, Any]) -> bool:
         """确保所有参与节点在指定阶段（如 Scaffolding）达成同步"""
         raise NotImplementedError
 

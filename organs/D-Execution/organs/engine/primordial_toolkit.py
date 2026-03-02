@@ -4,7 +4,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.9.5
 Owner: '@Sage'
-Authority: 
+Authority:
   Primary: Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
   Secondary: [Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md]
 Class: Organ
@@ -20,11 +20,13 @@ Constraint: "[!!] HOLOGRAPHIC_SSOT_STABLE"
 # 🌱 统一全息生命工具箱 (Unified Holographic Toolkit - PG-TK) v1.9.5
 # 职责: 物理转录 SSOT、批量影子推理(TSK-401)、全域 Authority 自愈、高保真细胞膜校验。
 
+import datetime
 import os
 import re
-import yaml
-import datetime
 from pathlib import Path
+
+import yaml
+
 
 class PrimordialSoil:
     def __init__(self, root_dir=None):
@@ -43,9 +45,8 @@ class PrimordialSoil:
                 sys.path.append(str(self.root / "nucleus/Z-Microkernel/organs"))
                 from cognitive_bus import Bus
                 self._bus = Bus
-            except:
+            except Exception:
                 pass
-        return self._bus
 
     # --- 1. 元数据与 Frontmatter (SSOT) ---
     def get_node_metadata(self, rel_path):
@@ -55,7 +56,7 @@ class PrimordialSoil:
             content = full_path.read_text(encoding='utf-8')
             fm_match = re.search(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL)
             return yaml.safe_load(fm_match.group(1)) or {}
-        except: pass
+        except Exception: pass
         return {}
 
     def _complete_metadata(self, rel_path, meta, content, defer_cognition=False):
@@ -65,13 +66,13 @@ class PrimordialSoil:
             elif '/data/' in str(rel_path): meta['Class'] = 'Matter'
             elif '/rules/' in str(rel_path): meta['Class'] = 'Cell'
             else: meta['Class'] = 'Generic'
-        
+
         now = datetime.date.today().isoformat()
         if 'Created' not in meta: meta['Created'] = now
         meta['Updated'] = now
         if 'Version' not in meta: meta['Version'] = '1.0.0'
         if 'Upstream' not in meta and 'Authority' in meta: meta['Upstream'] = meta['Authority']
-        
+
         # [TSK-401] 认知增强：延迟摘要机制
         if 'Summary' not in meta or meta['Summary'].startswith("Logical node for") or meta['Summary'] == "[⏳ PENDING_COGNITION]":
             if defer_cognition:
@@ -86,7 +87,7 @@ class PrimordialSoil:
                     meta['Summary'] = suggestion or f"Deep logic node for {Path(rel_path).name}."
                 else:
                     meta['Summary'] = f"Logical node for {Path(rel_path).name}."
-        
+
         if 'Tags' not in meta:
             meta['Tags'] = [meta['Class'].lower(), 'differentiated']
         return meta
@@ -110,19 +111,19 @@ class PrimordialSoil:
                 self._update_summary_in_file(path, f"Logical node for {Path(path).name}.")
             self.cognitive_queue.clear()
             return
-            
+
         print(f"\n🧠 [Toolkit] 启动批量影子推理 (Batch Cognition)，处理节点数: {len(self.cognitive_queue)}")
-        
+
         # 演示版：聚合提示词或快速处理
         batch_prompt = f"请为这 {len(self.cognitive_queue)} 个文件分别提供一句极简中文 TL;DR 摘要。"
         bus.think(batch_prompt)
-        
+
         # 执行回写
-        for path, cont in self.cognitive_queue:
+        for path, _cont in self.cognitive_queue:
             # 真实环境中，这里应该解析 S-CPU 的批量响应，目前统一写入固定格式以验证流转
             new_summary = f"Auto-distilled logic for {Path(path).name} via Shadow Reasoning."
             self._update_summary_in_file(path, new_summary)
-            
+
         print("✅ [Toolkit] 批量影子推理完成，元数据已回写。")
         self.cognitive_queue.clear()
 

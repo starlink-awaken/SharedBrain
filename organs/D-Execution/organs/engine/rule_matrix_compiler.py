@@ -12,10 +12,11 @@ Constraint: "[!!] RULE_MATRIX_COMPILER"
 # 📜 动态规则矩阵编译器 (Rule Matrix Compiler - RMC-01)
 # 职责: 提取所有宪法与法则文档的元数据，生产动态化规则矩阵。
 
-import os
 import json
+import os
 import re
 from pathlib import Path
+
 
 class RuleMatrixCompiler:
     def __init__(self, root_dir=None):
@@ -41,20 +42,20 @@ class RuleMatrixCompiler:
                 continue
             for md_file in rule_dir.rglob("*.md"):
                 self._parse_rule_file(md_file)
-        
+
         out_dir = self.root / "nucleus/Z-Microkernel/data"
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / "rule_matrix.json"
-        
+
         with open(out_path, 'w', encoding='utf-8') as f:
             json.dump(self.matrix, f, ensure_ascii=False, indent=2)
-            
+
         print(f"✅ [RuleMatrix] 编译完成，萃取 {len(self.matrix['rules'])} 条核心法则。")
         print(f"  └─ 存储坐标: {out_path.relative_to(self.root)}")
 
     def _parse_rule_file(self, md_file: Path):
         content = md_file.read_text(encoding='utf-8', errors='ignore')
-        
+
         # 1. 提取 Frontmatter
         frontmatter = {}
         fm_match = re.match(r"^---\n(.*?)\n---", content, re.DOTALL)
@@ -63,7 +64,7 @@ class RuleMatrixCompiler:
                 if ":" in line:
                     k, v = line.split(":", 1)
                     frontmatter[k.strip()] = v.strip().strip("'\"")
-                    
+
         # 2. 提取形式化逻辑 ≝ 或 Constraint (增强匹配)
         formal_logic = []
         # 匹配代码块中的逻辑
@@ -71,12 +72,12 @@ class RuleMatrixCompiler:
         for m in logic_matches:
             if any(sym in m for sym in ["≝", "∀", "∃", "□", "◇", "Constraint:", "⊢", "⊣"]):
                 formal_logic.append(m.strip())
-        
+
         # 匹配行内的逻辑定义 (e.g., ID ≝ { ... })
         inline_logic = re.findall(r"^([A-Z0-9_]+)\s*≝\s*\{.*?\}", content, re.MULTILINE)
         for il in inline_logic:
             formal_logic.append(il)
-                
+
         # 3. 提取约束矩阵表格
         constraints = []
         table_rows = re.findall(r"\|(.*?)\|(.*?)\|(.*?)\|", content)

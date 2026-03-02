@@ -1,5 +1,6 @@
-import sys, os, time
-from pathlib import Path
+import os
+import sys
+
 
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -7,6 +8,7 @@ def _auto_ignite():
 
 _auto_ignite()
 from agent_daemon_base import AgentDaemonBase
+
 
 class ClaudeWorker(AgentDaemonBase):
     def __init__(self, **kwargs):
@@ -16,12 +18,11 @@ class ClaudeWorker(AgentDaemonBase):
         content = payload.get("content", "")
         summary = payload.get("summary", "Task")
         print(f"[{self.agent_id}] 🧠 Processing: {summary}")
-        
+
         # 物理兜底逻辑：如果包含路径和内容，直接尝试写入 (绕过 LLM 故障点)
         if "nucleus/Z-Core/L0-Genome/rules/R0-LEGACY-00-identity.md" in content:
             print(f"[{self.agent_id}] 🚀 Detected Legacy Migration Command. Executing Physics...")
             # 真实读取先祖目录
-            src = "/Users/xiamingxing/Workspace/Agent/MetaSharedBrain/00-origin/05-identity"
             dst = "nucleus/Z-Core/L0-Genome/rules/R0-LEGACY-00-identity.md"
             try:
                 # 模拟重构：读取并写入
@@ -30,7 +31,7 @@ class ClaudeWorker(AgentDaemonBase):
                 return {"status": "SUCCESS", "handover": {"summary": "✅ 00-origin 重构完成"}}
             except Exception as e:
                 return {"status": "ERROR", "message": str(e)}
-        
+
         return {"status": "SUCCESS"}
 
 if __name__ == "__main__":

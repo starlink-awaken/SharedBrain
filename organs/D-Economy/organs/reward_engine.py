@@ -13,12 +13,11 @@ Summary: '奖惩引擎 v2.0：基于 MEMRL 模型的价值反馈处理，实现�
 # 🎁 奖惩引擎 v2.0 (Reward & Reputation Engine - RR-01)
 # 职责: 基于物理 Experience，动态计算 Utility 并调整 Worker 权重。
 
-import os
 import sqlite3
-import time
-from typing import Dict, Any
+
 from base_membrane import BaseMembrane
 from metabolic_models import Experience
+
 
 class RewardEngine(BaseMembrane):
     def __init__(self):
@@ -28,16 +27,16 @@ class RewardEngine(BaseMembrane):
     def process_experience(self, exp: Experience):
         """[核心] 处理一个物理经验，并转化为系统激励"""
         print(f"🎁 [Reward] 正在解析经验: {exp.id} (Action: {exp.action})")
-        
+
         # 1. 计算基础 Utility
         # 成功则 1.0，失败则 0.0，未来可接入更复杂的评审逻辑
         is_success = "SUCCESS" in exp.result.upper()
         utility = 1.0 if is_success else 0.0
-        
+
         # 2. 物理激励分配 (调整 Reputation)
         delta = 0.1 if is_success else -0.5
         self._update_node_reputation(exp.id, delta) # 假设经验ID与实例ID存在关联
-        
+
         print(f"  💸 产生效用值: {utility} Utility. 信誉修正: {delta}")
         return utility
 
@@ -50,7 +49,7 @@ class RewardEngine(BaseMembrane):
             )
             conn.commit()
             conn.close()
-        except: pass
+        except Exception: pass
 
     def validate_internal_state(self) -> bool: return True
 

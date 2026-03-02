@@ -14,12 +14,12 @@ Summary: '知识提纯器 (重构版)：利用大模型将原始任务日志与�
 # 源自先祖逻辑: MetaSharedBrain/07-memory/05-knowledge/knowledge_distiller.py
 
 import os
-import json
 import time
 from pathlib import Path
-from typing import Dict, List, Any
+
 from base_membrane import BaseMembrane
 from cognitive_gateway import Gateway
+
 
 class KnowledgeDistiller(BaseMembrane):
     def __init__(self):
@@ -31,7 +31,7 @@ class KnowledgeDistiller(BaseMembrane):
     def distill_intelligence(self, context: str, source_type: str = "general") -> str:
         """[核心] 执行语义提纯"""
         print(f"🧠 [Distiller] 启动语义提纯 (Source: {source_type})...")
-        
+
         prompt = f"""你是一个 B-OS 知识提纯专家。
 请分析以下原始内容，提取出具备“长期价值”的知识点、架构决策或演化模式。
 要求：
@@ -44,7 +44,7 @@ class KnowledgeDistiller(BaseMembrane):
 """
         # 调用网关
         res = Gateway.call(prompt, iq_req=8.0, spec="general")
-        
+
         if res.get('status') == 'success':
             distilled_content = res.get('content', '')
             self._save_knowledge(distilled_content, source_type)
@@ -57,7 +57,7 @@ class KnowledgeDistiller(BaseMembrane):
         ts = int(time.time())
         filename = f"knowledge_{source_type}_{ts}.md"
         path = self.output_dir / filename
-        
+
         # 补全元数据 (符合宪法承诺)
         if not content.startswith("---"):
             header = f"""---
@@ -68,7 +68,7 @@ Source: {source_type}
 ---
 """
             content = header + "\n" + content
-            
+
         path.write_text(content, encoding="utf-8")
         print(f"✅ [Distiller] 提纯产物已落盘: {path}")
 

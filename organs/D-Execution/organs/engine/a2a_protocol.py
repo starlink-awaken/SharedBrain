@@ -12,13 +12,13 @@ Constraint: "[!!] A2A_JSON_RPC_STRICT"
 # 📨 A2A 集群通讯协议 (Agent-to-Agent Swarm Protocol)
 # 职责: 执行《A2A 异步 JSON-RPC 路由协议 v1.0》。管理 Agent 间消息封装、税费代扣与动态路由。
 
-import os
-import time
-import json
-import uuid
-from typing import Dict, Any, Optional, List, Union, Callable
 import importlib.util
+import json
+import os
 import sys
+import time
+import uuid
+from typing import Any
 
 # 必须继承基础物理沙盒膜
 try:
@@ -127,8 +127,8 @@ class A2AProtocol(BaseMembrane):
             return False
 
     def send_request(
-        self, from_agent: str, to_agent: str, method: str, params: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, from_agent: str, to_agent: str, method: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
         """发起 A2A 请求（封装 JSON-RPC 2.0）。"""
         # 1. 扣税 (A2A_REQUEST)
         if not self._deduct_tax(from_agent, "REQUEST"):
@@ -157,9 +157,9 @@ class A2AProtocol(BaseMembrane):
         self,
         from_agent: str,
         request_id: str,
-        result: Optional[Any] = None,
-        error: Optional[Dict] = None,
-    ) -> Dict[str, Any]:
+        result: Any | None = None,
+        error: dict | None = None,
+    ) -> dict[str, Any]:
         """发起 A2A 响应。"""
         # 响应通常免税，或计入请求方预支（Kiro 协议 v1.0）
         frame = {
@@ -176,8 +176,8 @@ class A2AProtocol(BaseMembrane):
         return frame
 
     def send_notification(
-        self, from_agent: str, method: str, params: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, from_agent: str, method: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
         """发起 A2A 通知（无 ID，无响应）。"""
         if not self._deduct_tax(from_agent, "NOTIFICATION"):
             raise AuthError("Insufficient EU for A2A notification.")
@@ -190,7 +190,7 @@ class A2AProtocol(BaseMembrane):
         }
         return frame
 
-    def handle_incoming_message(self, raw_frame: Union[str, Dict]) -> Dict[str, Any]:
+    def handle_incoming_message(self, raw_frame: str | dict) -> dict[str, Any]:
         """解析并校验入站消息。"""
         try:
             if isinstance(raw_frame, str):
@@ -205,9 +205,9 @@ class A2AProtocol(BaseMembrane):
             return frame
         except Exception as e:
             self._error_count += 1
-            raise A2AProtocolError(f"Message corruption: {e}")
+            raise A2AProtocolError(f"Message corruption: {e}") from e
 
-    def route_to_agent(self, request_frame: Dict[str, Any]) -> str:
+    def route_to_agent(self, request_frame: dict[str, Any]) -> str:
         """基于 CapabilityRegistry 进行动态路由。
 
         如果 receiver 为 'auto', 则寻找最匹配的 Agent。
@@ -239,7 +239,7 @@ class A2AProtocol(BaseMembrane):
 
         return best_inst
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         return {
             "total_messages": self._msg_count,
             "total_errors": self._error_count,

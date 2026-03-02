@@ -12,10 +12,9 @@ Constraint: "[!!] OMNI_BUS_ENFORCER"
 # 🕸️ 细胞膜网关 (Membrane Gateway - MG-02.1)
 # 职责: 物理实现“Omni-Bus”协议，提供基于 bos:// URI 的路由、法律审计、代谢扣费与异步信号广播。
 
-import sys
 import os
-import importlib
-from pathlib import Path
+import sys
+
 
 class MembraneGateway:
     def __init__(self):
@@ -38,7 +37,7 @@ class MembraneGateway:
                 sys.path.append(os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Economy/organs"))
                 from energy_ledger import Ledger
                 self._ledger = Ledger
-            except:
+            except Exception:
                 print("⚠️ [Gateway] 警告: 无法连接 EnergyLedger，代谢税暂缓征收。")
         return self._ledger
 
@@ -57,7 +56,7 @@ class MembraneGateway:
         if not target_node_rel: return None
 
         print(f"🌀 [Omni-Bus] 路由请求: {uri}")
-        
+
         # [TSK-402] 代谢实装：真正扣除 EU
         self._charge_metabolic_tax(uri)
 

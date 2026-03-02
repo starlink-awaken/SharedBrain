@@ -12,14 +12,14 @@ Constraint: "[!!] HOLO_MEMORY_DUAL_STORE"
 # 🧠 多模态记忆聚合与遗忘模型 (Holo-Memory)
 # 职责: 执行《Holo-Memory Protocol v1.0》的 WM/LTM 分级存储与 GC 遗忘机制。
 
+import collections
+import json
+import math
 import os
 import sqlite3
 import time
-import json
-import math
-import collections
-from typing import Optional, List, Dict, Any, Tuple
 from dataclasses import dataclass, field
+from typing import Any
 
 # 必须继承基础物理沙盒膜
 try:
@@ -42,7 +42,7 @@ class MNode:
     access_count: int = 0
     ttl: float = 3600.0
     sacred: bool = False
-    tags: List[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
 
     def calculate_weight(self, now: float, lambda_val: float = 0.0001) -> float:
         if self.sacred:
@@ -67,7 +67,7 @@ class HoloMemory(BaseMembrane):
         super().__init__(metadata_path="D-Memory/organs/holo_memory.py")
         self.db_path = db_path or os.environ.get("BOS_MEMORY_DB", "organs/D-Memory/data/ACT-memory.db")
         # Working Memory (WM) 存储字典
-        self.wm_store: Dict[str, MNode] = {}
+        self.wm_store: dict[str, MNode] = {}
         # 确保目录存在
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self.initialize()
@@ -132,7 +132,7 @@ class HoloMemory(BaseMembrane):
         importance: float = 0.5,
         ttl: float = 3600.0,
         sacred: bool = False,
-        tags: Optional[List[str]] = None,
+        tags: list[str] | None = None,
     ) -> None:
         """写入 Working Memory。"""
         entropy = self._calculate_entropy(value)
@@ -160,7 +160,7 @@ class HoloMemory(BaseMembrane):
         for k in keys[:cutoff]:
             self.consolidate(k)
 
-    def read(self, key: str) -> Optional[str]:
+    def read(self, key: str) -> str | None:
         """读取记忆（WM 优先，Miss 则查 LTM）。"""
         now = time.time()
         node = self.wm_store.get(key)
@@ -236,7 +236,7 @@ class HoloMemory(BaseMembrane):
             self._add_tombstone(key, "explicit")
         return found
 
-    def run_gc(self) -> Dict[str, Any]:
+    def run_gc(self) -> dict[str, Any]:
         """垃圾回收。"""
         start_time = time.time()
         deleted_count = 0
@@ -280,7 +280,7 @@ class HoloMemory(BaseMembrane):
             "duration_ms": (time.time() - start_time) * 1000,
         }
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         with self._get_connection() as conn:
             ltm_count = conn.execute("SELECT COUNT(*) FROM ltm_nodes").fetchone()[0]
         return {"wm_size": len(self.wm_store), "ltm_size": ltm_count, "max_wm": self.MAX_WM_SIZE}

@@ -24,14 +24,11 @@ import hashlib
 import json
 import os
 import shutil
-import stat
-import subprocess
-import tempfile
 import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 # 基础目录（支持环境变量覆盖）
 _BASE_WORKSPACE_DIR = Path(os.environ.get("BOS_WORKSPACE_DIR", "/tmp/sharedbrain/workspaces"))
@@ -42,7 +39,7 @@ _BASE_STAGING_DIR = Path(os.environ.get("BOS_STAGING_DIR", "/tmp/sharedbrain/sta
 _AGENT_DISK_QUOTA_BYTES = int(os.environ.get("BOS_AGENT_QUOTA_BYTES", str(1 * 1024 * 1024 * 1024)))
 
 # 符号链接安全检查：允许的根目录前缀
-_ALLOWED_SYMLINK_ROOTS: List[str] = [
+_ALLOWED_SYMLINK_ROOTS: list[str] = [
     str(Path.home()),
     "/tmp",
     "/var/folders",
@@ -58,16 +55,16 @@ class SandboxDiff:
     agent_id: str
     task_id: str
     created_at: float = field(default_factory=time.time)
-    added_files: List[str] = field(default_factory=list)
-    modified_files: List[str] = field(default_factory=list)
-    deleted_files: List[str] = field(default_factory=list)
+    added_files: list[str] = field(default_factory=list)
+    modified_files: list[str] = field(default_factory=list)
+    deleted_files: list[str] = field(default_factory=list)
     patch_content: str = ""  # unified diff 格式
 
     @property
     def has_changes(self) -> bool:
         return bool(self.added_files or self.modified_files or self.deleted_files)
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         return {
             "staging_id": self.staging_id,
             "agent_id": self.agent_id,
@@ -158,11 +155,11 @@ class WorkspaceSandbox:
         agent_id: str,
         task_id: str,
         master_path: Path,
-        writable_patterns: Optional[List[str]] = None,
-        base_workspace_dir: Optional[Path] = None,
-        base_staging_dir: Optional[Path] = None,
+        writable_patterns: list[str] | None = None,
+        base_workspace_dir: Path | None = None,
+        base_staging_dir: Path | None = None,
         quota_bytes: int = _AGENT_DISK_QUOTA_BYTES,
-        security_manager: Optional[Any] = None,
+        security_manager: Any | None = None,
     ):
         """
         Args:
@@ -192,7 +189,7 @@ class WorkspaceSandbox:
 
         # 沙盒状态
         self._entered = False
-        self._snapshot: Dict[str, str] = {}  # {rel_path: hash} 进入时的快照
+        self._snapshot: dict[str, str] = {}  # {rel_path: hash} 进入时的快照
 
     # ── 核心接口 ─────────────────────────────────────────────────
 
@@ -299,12 +296,12 @@ class WorkspaceSandbox:
         rel = str(file_path.relative_to(self.master_path))
         return any(Path(rel).match(pattern) for pattern in self.writable_patterns)
 
-    def _take_snapshot(self, workspace: Path) -> Dict[str, str]:
+    def _take_snapshot(self, workspace: Path) -> dict[str, str]:
         """
         对工作空间拍摄快照：{相对路径: 文件哈希}
         只记录真实文件（不跟随符号链接到外部）
         """
-        snapshot: Dict[str, str] = {}
+        snapshot: dict[str, str] = {}
         if not workspace.exists():
             return snapshot
         for file_path in workspace.rglob("*"):
@@ -313,7 +310,7 @@ class WorkspaceSandbox:
                 snapshot[rel] = _file_hash(file_path)
         return snapshot
 
-    def _get_modified_files(self) -> Tuple[List[str], List[str], List[str]]:
+    def _get_modified_files(self) -> tuple[list[str], list[str], list[str]]:
         """
         检测工作空间变更。
         Returns: (added, modified, deleted) 三个列表
@@ -340,7 +337,7 @@ class WorkspaceSandbox:
         )
 
         # 生成 unified diff patch（仅对文本文件）
-        patch_lines: List[str] = []
+        patch_lines: list[str] = []
         for rel_path in modified + added:
             src_file = self.master_path / rel_path
             dst_file = self.private_path / rel_path

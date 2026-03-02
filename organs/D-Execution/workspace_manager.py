@@ -27,16 +27,15 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from workspace_sandbox import (
-    SandboxDiff,
-    WorkspaceSandbox,
-    _get_dir_size,
     _AGENT_DISK_QUOTA_BYTES,
     _BASE_SHARED_DIR,
     _BASE_STAGING_DIR,
     _BASE_WORKSPACE_DIR,
+    SandboxDiff,
+    WorkspaceSandbox,
+    _get_dir_size,
 )
 
 # 最大并发沙盒数
@@ -50,11 +49,11 @@ class WorkspaceInfo:
     agent_id: str
     task_id: str
     private_path: Path
-    staging_id: Optional[str] = None
+    staging_id: str | None = None
     created_at: float = field(default_factory=time.time)
     status: str = "active"  # active | staged | merged | cleaned
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         return {
             "agent_id": self.agent_id,
             "task_id": self.task_id,
@@ -89,9 +88,9 @@ class WorkspaceManager:
     def __init__(
         self,
         master_path: Path,
-        base_workspace_dir: Optional[Path] = None,
-        base_shared_dir: Optional[Path] = None,
-        base_staging_dir: Optional[Path] = None,
+        base_workspace_dir: Path | None = None,
+        base_shared_dir: Path | None = None,
+        base_staging_dir: Path | None = None,
         quota_bytes: int = _AGENT_DISK_QUOTA_BYTES,
         max_concurrent: int = _MAX_CONCURRENT_SANDBOXES,
     ):
@@ -107,7 +106,7 @@ class WorkspaceManager:
             d.mkdir(parents=True, exist_ok=True)
 
         # 活跃沙盒注册表
-        self._active_sandboxes: Dict[str, WorkspaceInfo] = {}
+        self._active_sandboxes: dict[str, WorkspaceInfo] = {}
         self._lock = threading.Lock()
 
     # ── 沙盒管理 ─────────────────────────────────────────────────
@@ -116,7 +115,7 @@ class WorkspaceManager:
         self,
         agent_id: str,
         task_id: str,
-        writable_patterns: Optional[List[str]] = None,
+        writable_patterns: list[str] | None = None,
     ) -> WorkspaceSandbox:
         """
         创建并注册一个新的工作空间沙盒。
@@ -178,13 +177,13 @@ class WorkspaceManager:
 
         return sandbox
 
-    def get_sandbox_info(self, agent_id: str, task_id: str) -> Optional[WorkspaceInfo]:
+    def get_sandbox_info(self, agent_id: str, task_id: str) -> WorkspaceInfo | None:
         """获取沙盒元数据"""
         key = f"{agent_id}:{task_id}"
         with self._lock:
             return self._active_sandboxes.get(key)
 
-    def list_active_sandboxes(self) -> List[WorkspaceInfo]:
+    def list_active_sandboxes(self) -> list[WorkspaceInfo]:
         """列出所有活跃沙盒"""
         with self._lock:
             return list(self._active_sandboxes.values())
@@ -205,7 +204,7 @@ class WorkspaceManager:
 
     # ── Staging 管理（Layer 3）──────────────────────────────────
 
-    def get_staging_diff(self, staging_id: str) -> Optional[SandboxDiff]:
+    def get_staging_diff(self, staging_id: str) -> SandboxDiff | None:
         """读取 Staging 区域的 diff 元数据"""
         staging_path = self._staging_dir / staging_id
         meta_file = staging_path / ".diff_meta.json"
@@ -227,7 +226,7 @@ class WorkspaceManager:
         except (json.JSONDecodeError, KeyError, OSError):
             return None
 
-    def list_staging_ids(self) -> List[str]:
+    def list_staging_ids(self) -> list[str]:
         """列出所有 Staging 区域 ID"""
         if not self._staging_dir.exists():
             return []
@@ -285,7 +284,7 @@ class WorkspaceManager:
 
     # ── 资源管理 ─────────────────────────────────────────────────
 
-    def get_agent_disk_usage(self, agent_id: str) -> Dict:
+    def get_agent_disk_usage(self, agent_id: str) -> dict:
         """获取 Agent 磁盘使用情况"""
         agent_dir = self._ws_dir / agent_id
         used_bytes = _get_dir_size(agent_dir) if agent_dir.exists() else 0
@@ -347,7 +346,7 @@ class WorkspaceManager:
 
         return cleaned
 
-    def get_system_stats(self) -> Dict:
+    def get_system_stats(self) -> dict:
         """获取工作空间系统统计"""
         active_count = len(self._active_sandboxes)
         staging_count = len(self.list_staging_ids())

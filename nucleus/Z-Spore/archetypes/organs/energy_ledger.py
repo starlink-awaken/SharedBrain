@@ -14,8 +14,6 @@ Constraint: "[!!] EU_LEDGER_ATOMICITY"
 
 import os
 import sqlite3
-import time
-from typing import List, Dict, Optional, Any
 
 # 必须继承基础物理沙盒膜
 try:
@@ -49,7 +47,7 @@ class EnergyLedger(BaseMembrane):
     """
 
     # 各操作 EU 税率（单位: EU/次）
-    TAX_RATES: Dict[str, float] = {
+    TAX_RATES: dict[str, float] = {
         "MEMBRANE_CROSS": 0.5,
         "SCPU_SUMMARY": 2.0,
         "SCPU_FULL_INFERENCE": 10.0,
@@ -153,7 +151,7 @@ class EnergyLedger(BaseMembrane):
         """返回操作对应的基础税率（EU/次）。未知操作使用默认税率。"""
         return self.TAX_RATES.get(operation, self.TAX_RATE_DEFAULT)
 
-    def deduct_eu(self, agent_id: str, operation: str, ref_id: Optional[str] = None) -> float:
+    def deduct_eu(self, agent_id: str, operation: str, ref_id: str | None = None) -> float:
         tax = self._get_tax_rate(operation)
 
         with self._get_connection() as conn:
@@ -224,7 +222,7 @@ class EnergyLedger(BaseMembrane):
             ).fetchone()
             return row["balance_after"] if row else 0.0
 
-    def get_ledger_history(self, agent_id: Optional[str] = None, limit: int = 100) -> List[Dict]:
+    def get_ledger_history(self, agent_id: str | None = None, limit: int = 100) -> list[dict]:
         query = "SELECT * FROM eu_ledger"
         params = []
         if agent_id:

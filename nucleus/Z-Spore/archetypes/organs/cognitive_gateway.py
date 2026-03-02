@@ -12,14 +12,15 @@ Constraint: "[!!] HRAM_THREE_LAYER_MAPPING"
 # 🧠 认知网关 (Cognitive Gateway v2.2.0 - Leviathan Edition)
 # 职责: 执行 HRAM v2.0 协议，实现 [Synapse -> Provider -> Model] 三层映射与动态套利。
 
-import os
-import time
 import json
+import os
 import sqlite3
-import threading
-from typing import Dict, Any, List, Optional
+import time
 from dataclasses import dataclass
+from typing import Any
+
 from base_membrane import BaseMembrane
+
 
 @dataclass
 class LLMNode:
@@ -29,7 +30,7 @@ class LLMNode:
     iq_level: float    # 底层: 智力本质 (1-10)
     cost_per_1k: float
     is_free: bool
-    specialties: List[str]
+    specialties: list[str]
     quota_remains: float = 1.0
     latency_ms: int = 100
 
@@ -78,23 +79,23 @@ class CognitiveGateway(BaseMembrane):
         ]
         for a in assets:
             conn.execute("""
-            INSERT OR REPLACE INTO cognitive_pools 
+            INSERT OR REPLACE INTO cognitive_pools
             (model_id, synapse_id, provider_id, iq_level, cost_per_1k, is_free, specialties, last_update)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """, (*a, time.time()))
         conn.commit()
 
-    def call(self, prompt: str, iq_req: float = 5.0, spec: str = "general", **kwargs) -> Dict[str, Any]:
+    def call(self, prompt: str, iq_req: float = 5.0, spec: str = "general", **kwargs) -> dict[str, Any]:
         """[利维坦套利入口]"""
         print(f"📡 [CognitiveGateway] 意图匹配中: IQ >= {iq_req}, Spec={spec}")
-        
+
         best_node = self._arbitrage_match(iq_req, spec, kwargs.get("priority", 2))
-        
+
         if not best_node:
             return {"status": "error", "message": "Resource Depleted or Requirements Unmet."}
 
         print(f"  🎯 [Arbitrage] 路径选定: {best_node['synapse_id']} -> {best_node['provider_id']} -> {best_node['model_id']}")
-        
+
         # 物理调用逻辑 (对接 SynapseHub)
         return {
             "status": "success",
@@ -102,7 +103,7 @@ class CognitiveGateway(BaseMembrane):
             "metadata": {"path": f"{best_node['synapse_id']}/{best_node['model_id']}", "cost": 0.0}
         }
 
-    def _arbitrage_match(self, iq_req: float, spec: str, priority: int) -> Optional[Dict]:
+    def _arbitrage_match(self, iq_req: float, spec: str, priority: int) -> dict | None:
         """实现 Kiro HRAM v2.0 的三轮评分套利算法"""
         candidates = []
         with self._get_connection() as conn:
@@ -113,16 +114,16 @@ class CognitiveGateway(BaseMembrane):
                 if n['iq_level'] < iq_req: continue
                 if n['quota_remains'] < 0.05: continue
                 if spec not in json.loads(n['specialties']) and spec != "general": continue
-                
+
                 # Round 2: 评分公式
                 # Score = (IQ对齐 * 0.5) + (经济权重 * 0.3) + (实时可用性 * 0.2)
                 iq_score = min(n['iq_level'] / iq_req, 1.0) * 50
                 cost_score = 40 if n['is_free'] else (10 / (n['cost_per_1k'] + 1))
                 avail_score = n['quota_remains'] * 10
-                
+
                 total_score = iq_score + cost_score + avail_score
                 candidates.append((total_score, n))
-        
+
         if not candidates: return None
         # 按得分降序排列
         candidates.sort(key=lambda x: x[0], reverse=True)

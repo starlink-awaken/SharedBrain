@@ -17,19 +17,17 @@ Constraint: "[!!] ADAPTER_SANDBOX_STRICT"
 # 依据: Gemini-CLI 任务指令 + Kiro《A2A 群体通信协议 v1.0》
 # -------------------------------------------------------------
 
-import os
-import sys
-import json
-import time
-import subprocess
-import tempfile
-import threading
-from typing import Dict, Any, Optional, List
-from pathlib import Path
-from dataclasses import dataclass
-
 # 导入基类
 import importlib.util
+import json
+import os
+import subprocess
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
 
 def load_module(name: str, path: str):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -53,7 +51,7 @@ class KiroTaskResult:
     task_id: str
     success: bool
     content: str
-    error: Optional[str] = None
+    error: str | None = None
     timestamp: float = 0.0
 
 
@@ -97,14 +95,14 @@ class KiroAdapterDaemon(AgentDaemonBase):
         self.sandbox_env = sandbox_env
 
         # 任务结果缓存
-        self._results: Dict[str, KiroTaskResult] = {}
+        self._results: dict[str, KiroTaskResult] = {}
         self._results_lock = threading.Lock()
 
         # 响应目录（用于轮询模式）
         self.response_dir = Path(os.environ.get("BOS_RESPONSE_DIR", ".agent/responses/"))
         self.response_dir.mkdir(parents=True, exist_ok=True)
 
-    def process_task(self, task_payload: Dict[str, Any]) -> Dict[str, Any]:
+    def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         """
         处理来自 A2A 协议的任务。
 
@@ -170,7 +168,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
                 )
             return {"success": False, "error": error_msg, "task_id": task_id}
 
-    def _invoke_kiro_cli(self, method: str, params: Dict[str, Any]) -> str:
+    def _invoke_kiro_cli(self, method: str, params: dict[str, Any]) -> str:
         """
         调用 kiro-cli 执行任务。
 
@@ -209,7 +207,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
 
         return self._parse_cli_output(result.stdout)
 
-    def _build_sandbox_env(self) -> Dict[str, str]:
+    def _build_sandbox_env(self) -> dict[str, str]:
         """
         构造沙盒环境变量。
 
@@ -272,7 +270,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
         # 纯文本格式
         return stdout
 
-    def deliver_task(self, task: Dict[str, Any]) -> str:
+    def deliver_task(self, task: dict[str, Any]) -> str:
         """
         投递任务给 Kiro（写入信箱）。
 
@@ -291,7 +289,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
 
         return task_id
 
-    def poll_response(self, task_id: str, timeout: int = 3600) -> Dict[str, Any]:
+    def poll_response(self, task_id: str, timeout: int = 3600) -> dict[str, Any]:
         """
         轮询 Kiro 响应。
 
@@ -320,7 +318,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
             response_file = self.response_dir / f"kiro_response_{task_id}.json"
             if response_file.exists():
                 try:
-                    with open(response_file, "r", encoding="utf-8") as f:
+                    with open(response_file, encoding="utf-8") as f:
                         data = json.load(f)
                     # 清理文件
                     response_file.unlink()
@@ -338,7 +336,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
             "task_id": task_id
         }
 
-    def get_result(self, task_id: str) -> Optional[KiroTaskResult]:
+    def get_result(self, task_id: str) -> KiroTaskResult | None:
         """获取缓存的任务结果"""
         with self._results_lock:
             return self._results.get(task_id)
@@ -353,7 +351,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
         """
         # 检查 CLI
         try:
-            result = subprocess.run(
+            subprocess.run(
                 [self.kiro_cli_path, "--version"],
                 capture_output=True,
                 timeout=5
@@ -377,12 +375,12 @@ class BaseAdapterDaemon:
     """兼容层：旧版适配器基类接口"""
 
     @staticmethod
-    def deliver_task(task: Dict[str, Any]) -> None:
+    def deliver_task(task: dict[str, Any]) -> None:
         """将任务投递给目标 Agent"""
         raise NotImplementedError("deliver_task is waiting for implementation.")
 
     @staticmethod
-    def poll_response(task_id: str, timeout: int) -> Dict[str, Any]:
+    def poll_response(task_id: str, timeout: int) -> dict[str, Any]:
         """轮询目标 Agent 的响应"""
         raise NotImplementedError("poll_response is waiting for implementation.")
 
@@ -390,7 +388,7 @@ class BaseAdapterDaemon:
 if __name__ == "__main__":
     # 自检测试
     daemon = KiroAdapterDaemon()
-    print(f"KiroAdapterDaemon initialized")
+    print("KiroAdapterDaemon initialized")
     print(f"Agent ID: {daemon.agent_id}")
     print(f"Capabilities: {daemon.capabilities}")
     print(f"Validate: {daemon.validate_internal_state()}")

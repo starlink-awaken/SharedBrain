@@ -1,4 +1,3 @@
-from env_resolver import Config
 """
 ---
 Type: Organ
@@ -10,14 +9,14 @@ Layer: L3
 Constraint: "[!!] REALIZED_SUBSTANCE"
 ---
 """
-import os
+import json
 import shutil
 from pathlib import Path
-import json
+
 
 class Lysosome:
     """[!!] B-OS 溶酶体：负责遗产文件的物理吞噬、消化跟踪与凋亡处理"""
-    
+
     def __init__(self, root="/Volumes/Model/Workspace/SharedBrain/"):
         self.root = Path(root)
         self.excrete_dir = self.root / "06-Excrete/02-archive/digested_legacy"
@@ -35,18 +34,18 @@ class Lysosome:
         target_path = self.root / directory
         if not target_path.exists():
             return []
-        
+
         legacy_files = []
         # 这里我们避免扫描已经被明确为 V5+ 标准的文件，寻找旧文件
         for file_path in target_path.rglob("*.md"):
             if "06-Excrete" in str(file_path): continue
-            
+
             try:
-                with open(file_path, 'r', encoding='utf-8') as f:
+                with open(file_path, encoding='utf-8') as f:
                     content = f.read(500)
                     if "Version: 5." not in content and "Version: 6." not in content:
                         legacy_files.append(str(file_path.relative_to(self.root)))
-            except:
+            except Exception:
                 pass
         return legacy_files
 
@@ -55,16 +54,16 @@ class Lysosome:
         source = self.root / file_path
         if not source.exists():
             return False, "File not found."
-            
+
         target = self.excrete_dir / source.name
         # 处理重名
         if target.exists():
             target = self.excrete_dir / f"{source.stem}_{synthesis_tag}{source.suffix}"
-            
+
         shutil.move(str(source), str(target))
-        
+
         # 记录状态
-        with open(self.state_file, 'r', encoding='utf-8') as f:
+        with open(self.state_file, encoding='utf-8') as f:
             state = json.load(f)
         state["digested"].append({
             "original_path": file_path,
@@ -73,7 +72,7 @@ class Lysosome:
         })
         with open(self.state_file, 'w', encoding='utf-8') as f:
             json.dump(state, f, indent=4)
-            
+
         print(f"🦠 [Lysosome] 物理凋亡完成: {file_path} -> 精神已升华为 [{synthesis_tag}]")
         return True, str(target)
 

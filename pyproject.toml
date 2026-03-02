@@ -48,6 +48,10 @@ dev = ["pytest>=7.0", "ruff>=0.1.0", "mypy>=1.0"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+# Exclude governance metadata files with YAML frontmatter (not pure Python)
+exclude = [
+    "organs/*/organs/main_controller.py",
+]
 
 [tool.ruff.lint]
 select = [

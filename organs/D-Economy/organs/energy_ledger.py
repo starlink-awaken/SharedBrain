@@ -12,10 +12,9 @@ Constraint: "[!!] EU_LEDGER_ATOMICITY"
 # 🔋 能量账本 (Energy Ledger)
 # 职责: 执行《EU 代谢数学模型 v1.0》的扣税、充值与借贷逻辑。
 
+import json
 import os
 import sqlite3
-import time
-from typing import List, Dict, Optional, Any
 
 # 必须继承基础物理沙盒膜
 try:
@@ -49,7 +48,7 @@ class EnergyLedger(BaseMembrane):
     """
 
     # 各操作 EU 税率（单位: EU/次）
-    TAX_RATES: Dict[str, float] = {
+    TAX_RATES: dict[str, float] = {
         "MEMBRANE_CROSS": 0.5,
         "SCPU_SUMMARY": 2.0,
         "SCPU_FULL_INFERENCE": 10.0,
@@ -154,15 +153,15 @@ class EnergyLedger(BaseMembrane):
         table_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Economy/data/eu_cost_table.json")
         if os.path.exists(table_path):
             try:
-                with open(table_path, "r") as f:
+                with open(table_path) as f:
                     data = json.load(f)
                     for rule in data.get("rules", []):
                         if rule["action_type"] == operation:
                             return float(rule["base_cost"])
-            except: pass
+            except Exception: pass
         return self.TAX_RATES.get(operation, self.TAX_RATE_DEFAULT)
 
-    def deduct_eu(self, agent_id: str, operation: str, ref_id: Optional[str] = None) -> float:
+    def deduct_eu(self, agent_id: str, operation: str, ref_id: str | None = None) -> float:
         tax = self._get_tax_rate(operation)
 
         with self._get_connection() as conn:
@@ -233,7 +232,7 @@ class EnergyLedger(BaseMembrane):
             ).fetchone()
             return row["balance_after"] if row else 0.0
 
-    def get_ledger_history(self, agent_id: Optional[str] = None, limit: int = 100) -> List[Dict]:
+    def get_ledger_history(self, agent_id: str | None = None, limit: int = 100) -> list[dict]:
         query = "SELECT * FROM eu_ledger"
         params = []
         if agent_id:

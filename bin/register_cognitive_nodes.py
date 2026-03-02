@@ -7,8 +7,8 @@ Owner: '@Sage'
 Summary: 物理并网脚本 - 将本地与免费模型注册到认知网关。
 ---
 """
-import sqlite3
 import os
+import sqlite3
 import time
 from pathlib import Path
 
@@ -19,10 +19,10 @@ DB_PATH = Path(BOS_ROOT) / "nucleus/Z-Microkernel/data/cognitive.db"
 def register_nodes():
     print(f"🚀 [Grid] 正在连接认知数据库: {DB_PATH}")
     os.makedirs(DB_PATH.parent, exist_ok=True)
-    
+
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    
+
     # 确保表存在 (虽然 Gateway 初始化时也会创建)
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS cognitive_pools (
@@ -50,7 +50,7 @@ def register_nodes():
 
     for n in nodes:
         cursor.execute("""
-        INSERT OR REPLACE INTO cognitive_pools 
+        INSERT OR REPLACE INTO cognitive_pools
         (model_id, synapse_id, provider_id, iq_level, cost_per_1k, is_free, specialties, last_update)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (*n, now))

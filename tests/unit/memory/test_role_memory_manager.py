@@ -1,23 +1,22 @@
-import unittest
 import os
-import sys
 import shutil
+import sys
 import tempfile
-from datetime import datetime
+import unittest
 
 # Add paths
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Memory/organs')))
 
-from role_memory_model import MemoryType, MemoryItem, RoleMemoryContext
 from role_memory_manager import RoleMemoryManager
 
+
 class TestRoleMemoryManager(unittest.TestCase):
-    
+
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()
         self.db_path = os.path.join(self.test_dir, 'test_role_mem.db')
         self.manager = RoleMemoryManager(self.db_path)
-        
+
         self.role_id = "role-test-1"
 
     def tearDown(self):
@@ -26,7 +25,7 @@ class TestRoleMemoryManager(unittest.TestCase):
     def test_add_and_retrieve_working_memory(self):
         content = {"thought": "Processing request", "step": 1}
         self.manager.add_working_memory(self.role_id, content)
-        
+
         # Verify
         context = self.manager.load_context(self.role_id)
         self.assertEqual(len(context.working_memory), 1)
@@ -35,19 +34,19 @@ class TestRoleMemoryManager(unittest.TestCase):
     def test_add_episodic_memory(self):
         content = {"event": "User login", "details": "Success"}
         self.manager.add_episodic_memory(self.role_id, content)
-        
+
         context = self.manager.load_context(self.role_id)
         self.assertEqual(len(context.recent_episodic), 1)
 
     def test_clear_working_memory(self):
         self.manager.add_working_memory(self.role_id, "temp1")
         self.manager.add_working_memory(self.role_id, "temp2")
-        
+
         context = self.manager.load_context(self.role_id)
         self.assertEqual(len(context.working_memory), 2)
-        
+
         self.manager.clear_working_memory(self.role_id)
-        
+
         context = self.manager.load_context(self.role_id)
         self.assertEqual(len(context.working_memory), 0)
 

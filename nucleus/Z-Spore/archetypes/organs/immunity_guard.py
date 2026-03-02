@@ -13,14 +13,12 @@ Constraint: "[!!] IMMUNITY_AUDIT_HOOK"
 # 职责: 执行《免疫层沙盒防线与异常调度协议 v1.0》的底层拦截与惩罚机制。
 
 import os
-import sys
+import shutil
 import sqlite3
+import sys
 import time
 import uuid
-import shutil
-import json
-import math
-from typing import Dict, Any, List, Optional
+from typing import Any
 
 # 必须继承基础物理沙盒膜
 try:
@@ -60,7 +58,7 @@ class ImmunityGuard(BaseMembrane):
     # 类级别审计钩子状态
     _audit_hook_installed: bool = False
 
-    def __init__(self, db_path: Optional[str] = None):
+    def __init__(self, db_path: str | None = None):
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
         self.db_path = db_path or os.environ.get("BOS_AUDIT_DB", "organs/D-Immunity/data/audit_log.db")
         self.quarantine_dir = os.environ.get("BOS_QUARANTINE_DIR", "organs/D-Immunity/data/quarantine/")
@@ -144,7 +142,7 @@ class ImmunityGuard(BaseMembrane):
                         return  # 允许
                     self.log_threat(agent_id, event, args, threat_level=4)
                     raise PermissionError(
-                        f"[D-Immunity] TL4 violation: Unauthorized network access blocked."
+                        "[D-Immunity] TL4 violation: Unauthorized network access blocked."
                     )
 
             # TL3: SACRED 路径写保护
@@ -202,7 +200,7 @@ class ImmunityGuard(BaseMembrane):
             import importlib.util
             spec = importlib.util.spec_from_file_location("energy_ledger", "organs/D-Economy/organs/energy_ledger.py")
             if spec is None or spec.loader is None:
-                print(f"[!] ImmunityGuard: Could not load energy_ledger spec")
+                print("[!] ImmunityGuard: Could not load energy_ledger spec")
                 return
             el_module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(el_module)
@@ -219,14 +217,14 @@ class ImmunityGuard(BaseMembrane):
         try:
             shutil.move(organ_path, target)
             with self._get_connection() as conn:
-                conn.execute("INSERT INTO quarantine_registry (original_path, quarantine_id, reason) VALUES (?, ?, ?)", 
+                conn.execute("INSERT INTO quarantine_registry (original_path, quarantine_id, reason) VALUES (?, ?, ?)",
                              (organ_path, qid, reason))
                 conn.commit()
             return True
         except Exception:
             return False
 
-    def attempt_self_heal(self, organ_path: str) -> Dict[str, Any]:
+    def attempt_self_heal(self, organ_path: str) -> dict[str, Any]:
         """尝试从 Z-Spore/archetypes/ 恢复原型。"""
         filename = os.path.basename(organ_path)
         archetype_path = os.path.join("Z-Spore/archetypes", filename)
@@ -244,7 +242,7 @@ class ImmunityGuard(BaseMembrane):
         tid = str(uuid.uuid4())
         now = time.time()
         with self._get_connection() as conn:
-            conn.execute("INSERT INTO repair_tokens (token_id, agent_id, target_path, issued_at, expires_at) VALUES (?, ?, ?, ?, ?)", 
+            conn.execute("INSERT INTO repair_tokens (token_id, agent_id, target_path, issued_at, expires_at) VALUES (?, ?, ?, ?, ?)",
                          (tid, agent_id, target_path, now, now + duration))
             conn.commit()
         return tid

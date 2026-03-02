@@ -1,9 +1,9 @@
-import sqlite3
-import logging
 import json
+import logging
+import sqlite3
 from datetime import datetime
-from typing import Dict, Any, List, Optional
 from enum import Enum
+from typing import Any
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -17,11 +17,11 @@ class RoleAuditLogger:
     """
     Logs security and operational events for roles.
     """
-    
+
     def __init__(self, db_path: str):
         self.db_path = db_path
         self._init_db()
-        
+
     def _init_db(self):
         """Ensure audit table exists"""
         conn = sqlite3.connect(self.db_path)
@@ -46,12 +46,12 @@ class RoleAuditLogger:
         finally:
             conn.close()
 
-    def log_event(self, 
-                  role_id: str, 
-                  action: str, 
-                  resource: str, 
-                  result: AuditResult, 
-                  context: Dict[str, Any] = None,
+    def log_event(self,
+                  role_id: str,
+                  action: str,
+                  resource: str,
+                  result: AuditResult,
+                  context: dict[str, Any] = None,
                   worker_id: str = None):
         """
         Log an event.
@@ -77,29 +77,29 @@ class RoleAuditLogger:
             logger.error(f"Failed to write audit log: {e}")
             logger.info(f"AUDIT FALLBACK: {role_id} {action} {resource} {result} {context}")
 
-    def query_logs(self, 
-                   role_id: Optional[str] = None, 
-                   limit: int = 100, 
-                   start_time: float = 0) -> List[Dict]:
+    def query_logs(self,
+                   role_id: str | None = None,
+                   limit: int = 100,
+                   start_time: float = 0) -> list[dict]:
         """
         Query audit logs.
         """
         query = "SELECT * FROM role_audit_log WHERE timestamp >= ?"
         params = [start_time]
-        
+
         if role_id:
             query += " AND role_id = ?"
             params.append(role_id)
-            
+
         query += " ORDER BY timestamp DESC LIMIT ?"
         params.append(limit)
-        
+
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
             cursor.execute(query, params)
             rows = cursor.fetchall()
-            
+
             return [
                 {
                     "id": row["id"],

@@ -1,9 +1,8 @@
 """tests/test_z_spore_bootstrap.py — Z-Spore genesis_reboot 引擎链接审计测试"""
 
-import sys
 import os
+import sys
 from pathlib import Path
-import pytest
 
 ROOT = Path(__file__).parent.parent
 # locate Z-Spore either at repo root or under nucleus/
@@ -30,7 +29,8 @@ def test_mutation_validator_no_syntax_errors():
     """mutation_validator.py must be importable without SyntaxError"""
     sys.path.insert(0, str(ZS / "engine" if (ZS / "engine").exists() else DEXEC_ENGINE))
     sys.path.insert(0, str(ZS / "init"))
-    import importlib, importlib.util
+    import importlib
+    import importlib.util
 
     # Force fresh load of mutation_validator from Z-Spore engine or D-Execution engine
     for mod in list(sys.modules):
@@ -86,7 +86,7 @@ def test_symlinks_exist_for_core_engine_files():
             continue
         non_symlinks.append(p)
     assert not non_symlinks, (
-        f"These Z-Microkernel/organs files should be symlinks (SSOT = Z-Spore/engine) or present in D-Execution engine or microkernel organs:\n"
+        "These Z-Microkernel/organs files should be symlinks (SSOT = Z-Spore/engine) or present in D-Execution engine or microkernel organs:\n"
         + "\n".join(f"  {p.name}" for p in non_symlinks)
     )
 
@@ -107,7 +107,7 @@ def test_symlinks_point_to_z_spore():
                 if (MICROKERNEL_ORGANS / f.name).exists():
                     continue
                 # Otherwise it's a broken symlink
-                assert False, f"Broken symlink: {f.name} -> {os.readlink(f)}"
+                raise AssertionError(f"Broken symlink: {f.name} -> {os.readlink(f)}")
 
 
 def test_d_economy_energy_ledger_not_overwritten():
@@ -215,7 +215,8 @@ def test_llm_adapter_importable():
 
 def test_llm_adapter_mock_mode_returns_response():
     """StandardAdapter in mock mode (no BOS_LLM_KEY) must return a dict with 'response' key"""
-    import importlib.util, os
+    import importlib.util
+    import os
 
     la_path = (
         (ZS / "engine" / "llm_adapter.py")

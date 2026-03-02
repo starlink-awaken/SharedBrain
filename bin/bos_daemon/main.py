@@ -26,11 +26,10 @@ import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -69,7 +68,7 @@ logger = logging.getLogger("bos_daemon")
 # ──────────────────────────────────────────────────────────────────────────────
 # 全局 OS 状态 (点火后填充)
 # ──────────────────────────────────────────────────────────────────────────────
-_os_state: Dict[str, Any] = {
+_os_state: dict[str, Any] = {
     "started_at": None,
     "components": {},
     "healthy": False,
@@ -215,7 +214,7 @@ class CallRequest(BaseModel):
         description="BOS-URI，格式: bos://{domain}/{resource}",
         examples=["bos://execution/coordinator"],
     )
-    payload: Optional[Dict[str, Any]] = Field(
+    payload: dict[str, Any] | None = Field(
         default=None,
         description="传递给目标 organ 的参数字典",
     )
@@ -232,7 +231,7 @@ class CallResponse(BaseModel):
 # 路由端点
 # ──────────────────────────────────────────────────────────────────────────────
 @app.get("/", summary="服务根信息")
-async def root() -> Dict[str, Any]:
+async def root() -> dict[str, Any]:
     """返回守护进程基本信息和运行时长。"""
     uptime = round(time.time() - _os_state["started_at"], 2) if _os_state["started_at"] else 0
     return {
@@ -245,7 +244,7 @@ async def root() -> Dict[str, Any]:
 
 
 @app.get("/status", summary="OS 健康状态")
-async def status() -> Dict[str, Any]:
+async def status() -> dict[str, Any]:
     """
     返回 B-OS 各子系统的健康状态。
 
@@ -267,7 +266,7 @@ async def status() -> Dict[str, Any]:
 
 
 @app.get("/routes", summary="已注册的 BOS-URI 路由")
-async def list_routes() -> Dict[str, Any]:
+async def list_routes() -> dict[str, Any]:
     """列出 URIRouter 中所有已注册的域和资源。"""
     try:
         from uri_router import Router  # type: ignore[import]

@@ -13,14 +13,14 @@ Constraint: "[!!] SYNAPSE_EXECUTION_STRICT"
 # 职责: 为所有外部 CLI 工具提供统一的 I/O 交互、EU 计费、审计与沙盒环境。
 
 import os
-import time
 import subprocess
-import json
-from abc import ABC, abstractmethod
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass
-from base_membrane import BaseMembrane
 import sys as _sys
+import time
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+from base_membrane import BaseMembrane
+
 try:
     from energy_ledger import EnergyLedger, InsufficientEnergyError
 except ImportError:
@@ -45,13 +45,13 @@ class SynapseDriver(BaseMembrane, ABC):
         self.tool_id = tool_id
         self.eu_per_call = eu_per_call
 
-    def execute(self, command: List[str], stdin_data: str = None, timeout: int = 300) -> SynapseResult:
+    def execute(self, command: list[str], stdin_data: str = None, timeout: int = 300) -> SynapseResult:
         """[核心] 统一执行入口，包含计费与审计拦截"""
         # 1. 物理拦截与审计
         self._constraint_check(f"execute_tool: {self.tool_id}")
-        
+
         start_time = time.time()
-        
+
         # 2. 接入 EnergyLedger 执行预扣 (TSK-402 ✅)
         try:
             ledger = EnergyLedger()
@@ -71,9 +71,9 @@ class SynapseDriver(BaseMembrane, ABC):
                 timeout=timeout,
                 env=self._build_env()
             )
-            
+
             duration = (time.time() - start_time) * 1000
-            
+
             return SynapseResult(
                 success=(result.returncode == 0),
                 stdout=result.stdout,
@@ -82,11 +82,11 @@ class SynapseDriver(BaseMembrane, ABC):
                 eu_consumed=self.eu_per_call,
                 duration_ms=duration
             )
-            
+
         except Exception as e:
             return SynapseResult(False, "", str(e), -1, self.eu_per_call, 0.0)
 
-    def _build_env(self) -> Dict[str, str]:
+    def _build_env(self) -> dict[str, str]:
         """构造安全的沙盒环境变量"""
         env = os.environ.copy()
         # 排除敏感变量...

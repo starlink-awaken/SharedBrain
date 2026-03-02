@@ -37,17 +37,17 @@ Inventory = SystemInventory()
 
 # 初始注册
 Inventory.register(
-    "Toolkit", 
-    "底层物理 I/O 与 拓扑审计工具。", 
+    "Toolkit",
+    "底层物理 I/O 与 拓扑审计工具。",
     ["scribe_node", "get_topology", "verify_membrane", "etch_membrane"]
 )
 Inventory.register(
-    "EnvResolver", 
-    "物理路径到逻辑别名的映射器。", 
+    "EnvResolver",
+    "物理路径到逻辑别名的映射器。",
     ["resolve", "get_root"]
 )
 Inventory.register(
-    "LifeCompiler", 
-    "从 DNA 分化功能域的核心引擎。", 
+    "LifeCompiler",
+    "从 DNA 分化功能域的核心引擎。",
     ["compile_dna", "differentiate_domain", "incubate_organ"]
 )

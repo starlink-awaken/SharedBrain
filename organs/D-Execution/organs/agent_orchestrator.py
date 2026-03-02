@@ -13,13 +13,11 @@ Summary: '智能体编排器 v4.2 (Surgery 2)：消除硬编码路由，接入 C
 # 🎭 智能体编排器 v4.2 (Arterial Orchestrator)
 # 职责: 负责意图的物理拆解、任务落盘、以及基于总线的物理指派。
 
-import os
-import json
-import uuid
-import time
 import sqlite3
 import sys
-from typing import Dict, Any, List, Optional
+import time
+import uuid
+
 from base_membrane import BaseMembrane
 
 # --- 微内核依赖注入 (Surgery 2: Dynamic Capability Routing) ---
@@ -56,7 +54,7 @@ class ArterialOrchestrator(BaseMembrane):
     def decompose_vision(self, vision_id: str):
         """[核心] 意图物理拆解并落盘"""
         print(f"🎭 [Orchestrator] 正在拆解愿景: {vision_id}")
-        
+
         main_tasks = [
             {"summary": "执行域逻辑扫描", "cap": "infra.scan"},
             {"summary": "物理资产重构", "cap": "code.refinement"}
@@ -69,7 +67,7 @@ class ArterialOrchestrator(BaseMembrane):
                 "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                 (task_id, vision_id, t['summary'], t['cap'], "PENDING", time.time())
             )
-            
+
             if t['cap'] == "code.refinement":
                 sub_tasks = ["代码提取", "DNA对齐", "物理落盘"]
                 for sub_summary in sub_tasks:
@@ -78,13 +76,13 @@ class ArterialOrchestrator(BaseMembrane):
                         "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                         (sub_id, task_id, sub_summary, t['cap'], "PENDING", time.time())
                     )
-        
+
         conn.execute("UPDATE visions SET status='DECOMPOSED' WHERE id=?", (vision_id,))
         conn.commit()
         conn.close()
         print(f"✅ [Orchestrator] 愿景 {vision_id} 已完成毛细级拆解并物理落盘。")
 
-    def _resolve_target(self, task_id: str, capability: str) -> Optional[str]:
+    def _resolve_target(self, task_id: str, capability: str) -> str | None:
         """通过 CapabilityRegistry 动态解析最优 Agent 实例。
 
         流程: 能力撮合 → 负载均衡评分 → 返回 instance_id 作为消息总线路由目标。

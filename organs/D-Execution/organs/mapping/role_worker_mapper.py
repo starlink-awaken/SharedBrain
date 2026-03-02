@@ -1,14 +1,13 @@
-from threading import Lock
-from typing import Dict, Optional, List
-from datetime import datetime
-from dataclasses import dataclass
 import logging
+from dataclasses import dataclass
+from datetime import datetime
+from threading import Lock
 
-from worker_registry import WorkerRegistry
-from worker_abstraction import WorkerStatus
+from binding_strategies import BindingStrategy
 from role_manager import RoleManager
 from role_memory_manager import RoleMemoryManager
-from binding_strategies import BindingStrategy
+from worker_abstraction import WorkerStatus
+from worker_registry import WorkerRegistry
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -33,25 +32,25 @@ class RoleWorkerSession:
     worker_id: str
     started_at: datetime
     last_active: datetime
-    state_snapshot: Optional[Dict] = None
+    state_snapshot: dict | None = None
     memory_context_loaded: bool = False
 
 class RoleWorkerMapper:
     """角色-Worker 映射器"""
-    
-    def __init__(self, 
+
+    def __init__(self,
                  role_manager: RoleManager,
                  worker_registry: WorkerRegistry,
                  strategy: BindingStrategy,
-                 memory_manager: Optional[RoleMemoryManager] = None):
+                 memory_manager: RoleMemoryManager | None = None):
         self.role_manager = role_manager
         self.worker_registry = worker_registry
         self.strategy = strategy
         self.memory_manager = memory_manager
-        self._sessions: Dict[str, RoleWorkerSession] = {}
+        self._sessions: dict[str, RoleWorkerSession] = {}
         self._lock = Lock()
-    
-    def assume_role(self, role_id: str, context: Optional[Dict] = None) -> str:
+
+    def assume_role(self, role_id: str, context: dict | None = None) -> str:
         """
         Role logs into a Worker.
         Returns session_id.
@@ -61,29 +60,29 @@ class RoleWorkerMapper:
             role_profile = self.role_manager.get_role(role_id)
             if not role_profile:
                 raise RoleNotFoundError(f"Role {role_id} not found")
-            
+
             # 2. Find available workers
             available_workers = self.worker_registry.find_available_workers(role_profile)
             if not available_workers:
                 raise NoAvailableWorkerError("No available workers")
-            
+
             # 3. Select worker
             worker = self.strategy.select_worker(role_profile, available_workers)
             if not worker:
                 raise NoAvailableWorkerError("Failed to select worker")
-            
+
             # 4. Load memory context
             memory_loaded = False
             if self.memory_manager:
                 try:
                     # In a real scenario, this context would be pushed to the worker
-                    memory_context = self.memory_manager.load_context(role_id)
+                    self.memory_manager.load_context(role_id)
                     # Push to worker logic here (omitted for now)
                     logger.info(f"Loaded memory context for role {role_id}")
                     memory_loaded = True
                 except Exception as e:
                     logger.error(f"Failed to load memory context: {e}")
-            
+
             # 5. Create session
             session_id = self._generate_session_id(role_id, worker.worker_id)
             session = RoleWorkerSession(
@@ -95,12 +94,12 @@ class RoleWorkerMapper:
                 memory_context_loaded=memory_loaded
             )
             self._sessions[session_id] = session
-            
+
             # 6. Update worker status (simplified)
             # In a real implementation, worker might handle multiple sessions
             if worker.status == WorkerStatus.IDLE:
                 worker.status = WorkerStatus.BUSY
-            
+
             # 7. Update role state
             try:
                 self.role_manager.update_role(role_id, {
@@ -114,7 +113,7 @@ class RoleWorkerMapper:
                 })
             except Exception as e:
                 logger.error(f"Failed to update role state: {e}")
-            
+
             logger.info(f"Role {role_id} assumed by worker {worker.worker_id} (Session: {session_id})")
             return session_id
 
@@ -127,7 +126,7 @@ class RoleWorkerMapper:
             session = self._sessions.get(session_id)
             if not session:
                 return False
-            
+
             # 2. Save memory context / Clear transient
             if self.memory_manager and session.memory_context_loaded:
                 try:
@@ -144,7 +143,7 @@ class RoleWorkerMapper:
                 # Update worker status if needed (simplified)
                 # Ideally we check if it has other sessions
                 worker.status = WorkerStatus.IDLE
-            
+
             # 4. Update role state
             try:
                 role_profile = self.role_manager.get_role(session.role_id)

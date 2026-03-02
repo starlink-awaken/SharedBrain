@@ -13,11 +13,11 @@ Constraint: "[!!] PRE_POST_AUDIT_HOOKS_V4"
 # 职责: 拦截 Worker 的 Action，根据 rule_matrix.json 进行物理审计。
 # 特性: 接入算力网格，使用本地/免费算力。
 
-import os
-import json
-import sys
 import functools
 import importlib.util
+import json
+import os
+import sys
 from pathlib import Path
 
 
@@ -70,10 +70,10 @@ class RuleInterceptor:
     def _load_matrix(self):
         if self.matrix_path.exists():
             try:
-                with open(self.matrix_path, "r", encoding="utf-8") as f:
+                with open(self.matrix_path, encoding="utf-8") as f:
                     data = json.load(f)
                     return data.get("rules", [])
-            except:
+            except Exception:
                 return []
         return []
 
@@ -102,7 +102,7 @@ class RuleInterceptor:
         provided_key = context.get("kwargs", {}).get("sovereign_key")
         secret_path = self.root / ".secret_key"
         if provided_key and secret_path.exists():
-            with open(secret_path, "r") as f:
+            with open(secret_path) as f:
                 master_key = f.read().strip()
                 if provided_key == master_key:
                     print("  └─ 👑 [Sovereign] 检测到合法主权密钥，物理审计豁免。")
@@ -115,7 +115,7 @@ class RuleInterceptor:
             print("  └─ ⚪ 未匹配到特定约束，允许放行。")
             return True
 
-        print(f"  └─ 🔍 正在调用认知网格进行法则审计 (Free/Local Preferred)...")
+        print("  └─ 🔍 正在调用认知网格进行法则审计 (Free/Local Preferred)...")
 
         rules_text = "\n".join(
             [f"- {r['id']}: {r.get('formal_logic', 'N/A')}" for r in matched_rules]
@@ -125,10 +125,10 @@ class RuleInterceptor:
         Worker: {worker_id}
         Action: {action_name}
         Context: {json.dumps(context)}
-        
+
         待校验法则矩阵：
         {rules_text}
-        
+
         请判断该动作是否违反任何 [!!] 级别的强约束。
         如果违反，请输出 'REJECT: [原因]'。
         如果合法，请输出 'PASS'。

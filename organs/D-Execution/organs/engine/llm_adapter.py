@@ -20,11 +20,10 @@ Layer: L-∞ (Origin)
 #   BOS_LLM_BASE_URL — OpenAI-compatible endpoint (默认: https://api.openai.com/v1)
 #   BOS_LLM_MODEL    — 模型名称 (默认: gpt-4o-mini)
 
-import os
 import json
-import urllib.request
+import os
 import urllib.error
-
+import urllib.request
 
 _MOCK_KEY_SENTINEL = "MOCK_KEY"
 

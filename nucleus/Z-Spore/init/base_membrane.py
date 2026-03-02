@@ -12,11 +12,9 @@ Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
 # 🧱 B-OS 基础细胞膜协议 (Base Membrane Protocol v1.3.0)
 # 目的: 提供物理沙盒拦截、基于威胁等级的访问控制、以及强制性能量代谢（EU 计费）。
 
-import json
-import sys
 import os
 import sqlite3
-import time
+import sys
 from abc import ABC, abstractmethod
 from typing import Any
 
@@ -34,11 +32,11 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
         )
         conn.commit()
         conn.close()
-    except: pass
+    except Exception: pass
 
 def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
     if not _sandbox_active: return
-    
+
     # 物理拦截逻辑
     if event in ("subprocess.Popen", "os.system", "os.exec", "os.posix_spawn"):
         is_authorized = False
@@ -49,7 +47,7 @@ def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
             if "Z-Microkernel" in f_path or "D-Execution" in f_path or "Z-Spore" in f_path:
                 is_authorized = True
                 break
-        
+
         if not is_authorized:
             detail = f"Blocked {event} with args {args}"
             print(f"🛑 [Membrane Sandbox] 非法调用拦截: {detail}")
@@ -67,13 +65,13 @@ class BaseMembrane(ABC):
         self._metadata_path = metadata_path
         self._agent_id = os.environ.get("BOS_AGENT_ID", "SYSTEM")
         self._activate_sandbox()
-        
+
     def _activate_sandbox(self) -> None:
         global _sandbox_active
         _sandbox_active = True
 
     def ping(self) -> str: return "pong"
-    
+
     def _constraint_check(self, action_type: str):
         """[核心] 每一笔物理动作都必须经过代谢与审计"""
         # 1. 动态扣税 (跨膜税)

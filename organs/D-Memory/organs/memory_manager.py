@@ -26,9 +26,10 @@ import os
 import sqlite3
 import threading
 import time
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, Generator, List, Optional, Tuple
+from typing import Any
 
 from archetype_loader import ArchetypeLoader, get_archetype_loader
 
@@ -48,7 +49,7 @@ class _ConnectionPool:
     def __init__(self, db_path: str, max_size: int = _MAX_POOL_SIZE):
         self._db_path = db_path
         self._max_size = max_size
-        self._pool: List[sqlite3.Connection] = []
+        self._pool: list[sqlite3.Connection] = []
         self._lock = threading.Lock()
 
     @contextmanager
@@ -141,9 +142,9 @@ class MemoryManager:
         self,
         agent_id: str,
         task_id: str,
-        archetype_loader: Optional[ArchetypeLoader] = None,
-        base_dir: Optional[Path] = None,
-        security_manager: Optional[Any] = None,
+        archetype_loader: ArchetypeLoader | None = None,
+        base_dir: Path | None = None,
+        security_manager: Any | None = None,
     ):
         self.agent_id = agent_id
         self.task_id = task_id
@@ -153,7 +154,7 @@ class MemoryManager:
         self._base_dir.mkdir(parents=True, exist_ok=True)
 
         # Layer 1: 临时记忆（进程内 dict）
-        self._transient: Dict[str, Any] = {}
+        self._transient: dict[str, Any] = {}
         self._transient_lock = threading.Lock()
 
         # Layer 2: 私有记忆（SQLite per-agent）
@@ -180,7 +181,7 @@ class MemoryManager:
 
     # ── Layer 0: 基因记忆（只读）────────────────────────────────
 
-    def read_genetic(self, category: str, key: Optional[str] = None) -> Any:
+    def read_genetic(self, category: str, key: str | None = None) -> Any:
         """
         读取基因记忆（只读，来自 Z-Spore/archetypes/）。
 
@@ -327,7 +328,7 @@ class MemoryManager:
 
     # ── Layer 5: 集体记忆（只读，Alpha 预留接口）────────────────
 
-    def read_collective(self, category: str = "laws") -> Dict[str, Any]:
+    def read_collective(self, category: str = "laws") -> dict[str, Any]:
         """
         读取集体记忆（只读）。
         Alpha 阶段：复用 ArchetypeLoader 的 law 读取能力。
@@ -337,7 +338,7 @@ class MemoryManager:
 
     # ── 统一读取接口（自动查找合适层级）────────────────────────
 
-    def read_memory(self, key: str, default: Any = None) -> Tuple[Any, int]:
+    def read_memory(self, key: str, default: Any = None) -> tuple[Any, int]:
         """
         统一读取接口，按优先级从低层到高层查找：
         L1(临时) → L2(私有) → L3(共享) → L4(共识)

@@ -12,11 +12,11 @@ Constraint: "[!!] COMPUTE_ASSET_HARVESTER"
 # 🚜 算力资产收割机 (Compute Asset Harvester - CH-01)
 # 职责: 从物理系统（cc-switch, antigravity, ollama, codexbar）中抓取实时资产元数据，并同步至认知网关。
 
-import os
 import json
+import os
 import sqlite3
 import subprocess
-from pathlib import Path
+
 
 class ComputeHarvester:
     def __init__(self, cognitive_db="nucleus/Z-Microkernel/data/cognitive.db"):
@@ -28,19 +28,19 @@ class ComputeHarvester:
         """全量收割并同步"""
         print("🚜 [Harvester] 启动全域算力资产抓取...")
         all_nodes = []
-        
+
         # 1. 抓取 Ollama (本地物理大脑)
         all_nodes.extend(self._harvest_ollama())
-        
+
         # 2. 抓取 cc-switch (代理与聚合资产)
         all_nodes.extend(self._harvest_cc_switch())
-        
+
         # 3. 抓取 antigravity (账号池)
         all_nodes.extend(self._harvest_antigravity())
 
         # 4. 抓取 Trae (双核 IDE)
         all_nodes.extend(self._harvest_trae())
-        
+
         # 5. 同步至认知池
         self._sync_to_gateway(all_nodes)
         print(f"✅ [Harvester] 成功收割 {len(all_nodes)} 个算力节点。")
@@ -50,7 +50,7 @@ class ComputeHarvester:
         # 探测物理路径
         trae_intl = "/Applications/Trae.app/Contents/Resources/app/bin/trae"
         trae_cn = "/Applications/Trae CN.app/Contents/Resources/app/bin/trae"
-        
+
         if os.path.exists(trae_intl):
             nodes.append({
                 "id": "trae-intl-claude", "synapse": "synapse-trae-intl", "provider": "trae-global",
@@ -83,7 +83,7 @@ class ComputeHarvester:
                         "free": 1,
                         "specialties": '["local", "privacy"]'
                     })
-        except: pass
+        except Exception: pass
         return nodes
 
     def _harvest_cc_switch(self):
@@ -104,14 +104,14 @@ class ComputeHarvester:
                     "specialties": '["aggregator", "varied"]'
                 })
             conn.close()
-        except: pass
+        except Exception: pass
         return nodes
 
     def _harvest_antigravity(self):
         nodes = []
         if not os.path.exists(self.antigravity_cfg): return nodes
         try:
-            with open(self.antigravity_cfg, 'r') as f:
+            with open(self.antigravity_cfg) as f:
                 data = json.load(f)
                 for acc in data.get('accounts', []):
                     # 每个账号映射为一个虚拟节点组
@@ -124,14 +124,14 @@ class ComputeHarvester:
                         "free": 1,
                         "specialties": '["account-pool"]'
                     })
-        except: pass
+        except Exception: pass
         return nodes
 
     def _sync_to_gateway(self, nodes):
         conn = sqlite3.connect(self.cognitive_db)
         for n in nodes:
             conn.execute("""
-            INSERT OR REPLACE INTO cognitive_pools 
+            INSERT OR REPLACE INTO cognitive_pools
             (model_id, synapse_id, provider_id, iq_level, cost_per_1k, is_free, specialties, last_update)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """, (n['id'], n['synapse'], n['provider'], n['iq'], n['cost'], n['free'], n['specialties'], 1740830400))

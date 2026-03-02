@@ -1,37 +1,38 @@
-import unittest
 import os
-import sys
 import shutil
+import sys
 import tempfile
+import unittest
 from datetime import datetime
 
 # Add D-Memory organs to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Memory/organs')))
 
-from role_profile import RoleProfile, RoleType, Personality, Permissions, RoleState
-from role_storage import RoleStorage, DuplicateRoleError
+from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
+from role_storage import DuplicateRoleError, RoleStorage
+
 
 class TestRoleStorage(unittest.TestCase):
-    
+
     def setUp(self):
         # Create a temporary directory for the database
         self.test_dir = tempfile.mkdtemp()
         self.db_path = os.path.join(self.test_dir, 'test_roles.db')
-        
+
         # Initialize storage
         self.storage = RoleStorage(self.db_path)
-        
+
         # Create schema manually since we don't have the migration script hooked up in the class
         # But we can use the schema file
         schema_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Memory/data/schema/roles_schema.sql'))
-        with open(schema_path, 'r') as f:
+        with open(schema_path) as f:
             schema_sql = f.read()
-            
+
         import sqlite3
         conn = sqlite3.connect(self.db_path)
         conn.executescript(schema_sql)
         conn.close()
-        
+
         # Setup a sample profile
         self.personality = Personality(
             traits=["Rational"],
@@ -73,7 +74,7 @@ class TestRoleStorage(unittest.TestCase):
     def test_create_and_get(self):
         role_id = self.storage.create(self.profile)
         self.assertEqual(role_id, "dev-001")
-        
+
         retrieved = self.storage.get("dev-001")
         self.assertIsNotNone(retrieved)
         self.assertEqual(retrieved.name, "Developer")
@@ -86,32 +87,32 @@ class TestRoleStorage(unittest.TestCase):
 
     def test_update(self):
         self.storage.create(self.profile)
-        
+
         # Modify
         self.profile.name = "Senior Developer"
         updated = self.storage.update(self.profile)
         self.assertTrue(updated)
-        
+
         # Verify
         retrieved = self.storage.get("dev-001")
         self.assertEqual(retrieved.name, "Senior Developer")
 
     def test_delete(self):
         self.storage.create(self.profile)
-        
+
         deleted = self.storage.delete("dev-001")
         self.assertTrue(deleted)
-        
+
         # Should still exist but be marked deleted
         # (Though get() might filter it out? No, get() returns it currently)
         retrieved = self.storage.get("dev-001")
         self.assertIsNotNone(retrieved)
         self.assertEqual(retrieved.state.status, "deleted")
-        
+
         # Check list filtering
         active_roles = self.storage.list_roles(status="active")
         self.assertEqual(len(active_roles), 0)
-        
+
         deleted_roles = self.storage.list_roles(status="deleted")
         self.assertEqual(len(deleted_roles), 1)
 

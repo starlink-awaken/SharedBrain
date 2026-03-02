@@ -1,8 +1,8 @@
 import os
 import sys
 import time
-import json
 from pathlib import Path
+
 
 # --- 🚀 B-OS 神经自动接驳 ---
 def _auto_ignite():
@@ -14,12 +14,13 @@ def _auto_ignite():
         os.path.join(root, "organs/D-Economy/organs")
     ]
     for p in paths:
-        if os.path.exists(p) and p not in sys.path: 
+        if os.path.exists(p) and p not in sys.path:
             sys.path.append(p)
 _auto_ignite()
 
 from bos_agent_router_bridge import agent_send
 from rule_interceptor import sovereign_audit
+
 
 class Phagocyte:
     def __init__(self):
@@ -61,7 +62,7 @@ class Phagocyte:
                 for t in targets:
                     self.log_digestion(t, "BLOCKED", note=f"By Shield: {res.get('reason')}")
                 return False
-            
+
             for t in targets:
                 self.log_digestion(t, "DISPATCHED", note=f"Batch {batch_id} (Auth: {'Yes' if sovereign_key else 'No'})")
             return True
@@ -71,7 +72,7 @@ class Phagocyte:
 
     def start(self, limit=100, use_sovereign=False):
         print(f"🔥 [{self.agent_id}] 启动高级吞噬程序...")
-        
+
         # 加载密钥
         sov_key = None
         if use_sovereign and self.secret_path.exists():
@@ -82,11 +83,11 @@ class Phagocyte:
         excretion_data_dir = self.root / "organs/D-Excretion/data"
         trash_dir = self.root / "support/trash"
         legacy_dir = Path("/Users/xiamingxing/Workspace/Agent/MetaSharedBrain")
-        
+
         all_potential = []
         processed = set()
         blocked_items = []
-        
+
         if self.ledger_path.exists():
             lines = self.ledger_path.read_text().split("\n")
             # 记录最后的状态
@@ -99,7 +100,7 @@ class Phagocyte:
                         status = parts[3]
                         if path_str != "来源":
                             file_status[path_str] = status
-            
+
             for path, status in file_status.items():
                 if status == "DISPATCHED":
                     processed.add(path)
@@ -125,9 +126,9 @@ class Phagocyte:
             scan(excretion_data_dir)
             scan(trash_dir)
             scan(legacy_dir)
-        
+
         print(f"  └─ 待处理碎片总数: {len(all_potential)}")
-        
+
         targets = all_potential[:limit] if limit > 0 else all_potential
         if not targets:
             print("✨ 暂无待消化目标。")
@@ -139,8 +140,8 @@ class Phagocyte:
             b_id = f"AUTO-{int(time.time())}-{i}"
             print(f"📦 正在分发 Batch {i//batch_size + 1} ({b_id})...")
             self.dispatch_batch(batch, b_id, sovereign_key=sov_key)
-            
-        print(f"✅ 完成本轮分发调度。")
+
+        print("✅ 完成本轮分发调度。")
 
 if __name__ == "__main__":
     import argparse
@@ -148,6 +149,6 @@ if __name__ == "__main__":
     parser.add_argument("--sovereign", action="store_true", help="Use sovereign key to bypass audit")
     parser.add_argument("--limit", type=int, default=100)
     args = parser.parse_args()
-    
+
     p = Phagocyte()
     p.start(limit=args.limit, use_sovereign=args.sovereign)

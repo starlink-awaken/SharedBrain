@@ -10,12 +10,10 @@ Layer: L4
 """
 # 🧪 测试细胞：细胞膜物理化演示 (Cellularized Demo Organ)
 
-import sys
-from pathlib import Path
 
 # 接入微内核底座
-from env_resolver import Config
-from membrane_decorators import interface, constraint, BaseMembrane
+from membrane_decorators import BaseMembrane, constraint, interface
+
 
 class DemoCell(BaseMembrane):
     def __init__(self):

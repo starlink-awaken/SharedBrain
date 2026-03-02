@@ -17,6 +17,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+
 class MutationValidator:
     def __init__(self, root_dir=None):
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", "/Volumes/Model/Workspace/SharedBrain"))
@@ -31,15 +32,15 @@ class MutationValidator:
         4. 审计分化产物的完整性。
         """
         print(f"\n🧬 [Validator] 启动影子验证: {proposal_dna_path}")
-        
+
         # 1. 环境准备
         if self.shadow_root.exists(): shutil.rmtree(self.shadow_root)
         self.shadow_root.mkdir(parents=True, exist_ok=True)
-        
+
         # 2. 物理克隆 (仅克隆 Z-Spore 用于测试)
         print("  └─ 正在构建影子起源环境...")
         shutil.copytree(self.root / "Z-Spore", self.shadow_root / "Z-Spore")
-        
+
         # 3. 注入突变基因
         target_dna = self.shadow_root / "Z-Spore/dna" / Path(proposal_dna_path).name
         shutil.copy(self.root / proposal_dna_path, target_dna)
@@ -52,7 +53,7 @@ class MutationValidator:
             env = os.environ.copy()
             env["BOS_SKIP_COGNITION"] = "True"
             env["BOS_ROOT"] = str(self.shadow_root)
-            
+
             result = subprocess.run(
                 [sys.executable, "Z-Spore/bootstrap.py"],
                 cwd=self.shadow_root,
@@ -60,7 +61,7 @@ class MutationValidator:
                 capture_output=True,
                 text=True
             )
-            
+
             if result.returncode == 0:
                 print("  ✅ [Success] 突变基因通过了创世发育测试。")
                 return True, "Mutation is stable."
@@ -71,4 +72,5 @@ class MutationValidator:
             return False, str(e)
 
 import sys
+
 Validator = MutationValidator()

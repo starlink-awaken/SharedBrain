@@ -20,10 +20,9 @@ Constraint: "[!!] PRIMORDIAL_GENESIS"
 # 职责: 执行从 DNA (L0) -> 意图 (L1) -> 法则 (L2) -> 器官 (L4) 的全链路物理分化。
 # 升级: 引入蓝图模板机制 (Blueprint-aware)
 
-import os
-import sys
 import shutil
 from pathlib import Path
+
 
 class LifeCompiler:
     def __init__(self, workspace_root, agent_id="@Sage"):
@@ -51,7 +50,7 @@ class LifeCompiler:
         self.l1_rules.mkdir(parents=True, exist_ok=True)
         target = self.l1_rules / "R1-ACT-SYS-VS01-bootstrap_vision.md"
         if not target.exists():
-            content = f"""---
+            content = """---
 Type: Vision
 Status: ACTIVE
 Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
@@ -67,14 +66,14 @@ Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
         """[Phase 3] 法则立法：基于 Blueprint 模板分化 L2 宪法"""
         print("⚖️ [Compiler] 执行法则立法 (Legislation L1 -> L2)...")
         self.l2_rules.mkdir(parents=True, exist_ok=True)
-        
+
         # 优先使用模板
         if self.spore_templates.exists():
             for tp in self.spore_templates.glob("*.md"):
                 new_name = f"R2-ACT-SYS-CT01-{tp.name.replace('_blueprint', '')}"
                 shutil.copy(tp, self.l2_rules / new_name)
                 print(f"  └─ 已基于模板分化法典: {new_name}")
-        
+
         # 兜底生成协议
         laws = ["access_control", "data_integrity"]
         for law in laws:

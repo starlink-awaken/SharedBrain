@@ -1,4 +1,5 @@
 from env_resolver import Config
+
 """
 ---
 Type: Bootloader
@@ -12,13 +13,13 @@ Layer: L3
 # 🚀 B-OS 微内核点火器 (Microkernel Bootloader)
 
 import sys
-import os
 from pathlib import Path
+
 
 def ignition():
     """点火：自动接驳全域分形子系统的器官神经"""
     workspace = Path(Config.get_root())
-    
+
     # 核心接驳路径
     subsystem_organs = [
         "nucleus/Z-Microkernel/organs",
@@ -29,7 +30,7 @@ def ignition():
         "organs/D-Execution/organs",
         "organs/D-Excretion/organs"
     ]
-    
+
     for rel_path in subsystem_organs:
         full_path = workspace / rel_path
         if full_path.exists() and str(full_path) not in sys.path:

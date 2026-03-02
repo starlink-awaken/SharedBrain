@@ -12,12 +12,13 @@ Constraint: "[!!] OLLAMA_SYNAPSE_LOCAL_ONLY"
 # 🔌 Ollama 突触驱动 (Ollama Synapse Driver)
 # 职责: 对接本地 Ollama 服务，将本地 LLM 算力并入利维坦认知网格。
 
-import os
 import json
+import os
 import time
-import urllib.request
 import urllib.error
-from typing import Dict, Any, List, Optional
+import urllib.request
+from typing import Any
+
 from base_membrane import BaseMembrane
 
 
@@ -30,7 +31,7 @@ class OllamaSynapse(BaseMembrane):
         self.api_generate = f"{host}/api/generate"
         self.api_tags = f"{host}/api/tags"
 
-    def _http_request(self, url: str, data: Optional[Dict] = None) -> Dict:
+    def _http_request(self, url: str, data: dict | None = None) -> dict:
         """通用的 HTTP 请求封装"""
         try:
             req = urllib.request.Request(url)
@@ -44,7 +45,7 @@ class OllamaSynapse(BaseMembrane):
         except Exception as e:
             return {"status": "error", "message": str(e)}
 
-    def discover_models(self) -> List[Dict[str, Any]]:
+    def discover_models(self) -> list[dict[str, Any]]:
         """发现本地已拉取的模型"""
         self._constraint_check("discover_models")
         res = self._http_request(self.api_tags)
@@ -53,8 +54,8 @@ class OllamaSynapse(BaseMembrane):
         return []
 
     def generate(
-        self, model: str, prompt: str, system: Optional[str] = None, options: Optional[Dict] = None
-    ) -> Dict[str, Any]:
+        self, model: str, prompt: str, system: str | None = None, options: dict | None = None
+    ) -> dict[str, Any]:
         """执行推理生成"""
         self._constraint_check(f"generate: {model}")
 
@@ -93,13 +94,13 @@ class OllamaSynapse(BaseMembrane):
             import sys
             sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
             from cognitive_gateway import Gateway
-            
+
             for m in models:
                 name = m.get("name", "unknown")
                 # 基础打分逻辑 (Leviathan v2.0 启发式映射)
                 iq = 6.0
                 specs = ["general"]
-                
+
                 if "llama3" in name.lower():
                     iq = 7.8
                     specs = ["reasoning", "general"]
@@ -130,7 +131,7 @@ class OllamaSynapse(BaseMembrane):
         try:
             with urllib.request.urlopen(self.host, timeout=2) as response:
                 return response.status == 200
-        except:
+        except Exception:
             return False
 
 

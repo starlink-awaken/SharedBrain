@@ -8,10 +8,11 @@ Summary: 全域工作空间映射器 - 扫描 ~/Workspace 下的所有项目，�
 Constraint: READ_ONLY_SOURCE
 ---
 """
-import os
 import json
+import os
 import time
 from pathlib import Path
+
 
 class WorkspaceMapper:
     def __init__(self, root_dir="~/Workspace"):
@@ -25,7 +26,7 @@ class WorkspaceMapper:
         if not self.root.exists():
             print(f"❌ 路径不存在: {self.root}")
             return
-            
+
         for item in self.root.iterdir():
             if item.is_dir() and not item.name.startswith("."):
                 # 第一层检查
@@ -38,7 +39,7 @@ class WorkspaceMapper:
                             if sub_item.is_dir() and not sub_item.name.startswith("."):
                                 if self._is_project(sub_item):
                                     self._probe_project(sub_item)
-                    except: pass
+                    except Exception: pass
 
         self._save_results()
 
@@ -55,16 +56,16 @@ class WorkspaceMapper:
             if (p / m).exists():
                 marker = m
                 break
-        
+
         try:
-            for root, dirs, files in os.walk(p):
+            for root, _dirs, files in os.walk(p):
                 if any(x in root for x in [".git", "node_modules", "__pycache__", "dist", "build", ".venv"]): continue
                 for f in files:
                     file_count += 1
                     ext = Path(f).suffix
                     if ext in [".py", ".ts", ".js", ".go", ".rs", ".md", ".json", ".yaml"]:
                         languages.add(ext)
-        except: pass
+        except Exception: pass
 
         self.projects.append({
             "name": p.name,
@@ -80,7 +81,7 @@ class WorkspaceMapper:
     def _save_results(self):
         with open(self.map_file_json, 'w', encoding='utf-8') as f:
             json.dump({"projects": self.projects, "updated_at": time.time()}, f, ensure_ascii=False, indent=2)
-        
+
         with open(self.map_file_md, 'w', encoding='utf-8') as f:
             f.write("# 🗺️ 全域工作空间认知图谱 (Workspace Cognitive Map)\n\n")
             f.write(f"最后更新: {time.strftime('%Y-%m-%d %H:%M:%S')}\n\n")
@@ -89,7 +90,7 @@ class WorkspaceMapper:
             for p in self.projects:
                 langs = ",".join(p['languages'][:3])
                 f.write(f"| {p['name']} | {p['marker']} | {p['file_count']} | {langs} | {p['status']} |\n")
-        
+
         print(f"✅ [Mapper] 扫描完成。识别到 {len(self.projects)} 个项目。")
 
 if __name__ == "__main__":

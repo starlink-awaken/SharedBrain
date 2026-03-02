@@ -1,7 +1,7 @@
-from enum import Enum
-from dataclasses import dataclass, field
-from typing import List, Optional, Set
 import fnmatch
+from dataclasses import dataclass, field
+from enum import Enum
+
 
 class Action(Enum):
     """Operation types"""
@@ -35,7 +35,7 @@ class Permission:
     action: str  # Can be wildcard
     resource: str  # Can be wildcard path, e.g. "filesystem:/tmp/*"
     effect: Effect = Effect.ALLOW
-    
+
     def matches(self, action: str, resource: str) -> bool:
         """
         Check if this permission matches the requested action and resource.
@@ -44,11 +44,11 @@ class Permission:
         action_match = (self.action == "*") or (self.action == action)
         if not action_match:
             return False
-            
+
         # Check resource (support simple glob)
         # Assuming resource format "type:path" or just "type"
         resource_match = fnmatch.fnmatch(resource, self.resource)
-        
+
         return resource_match
 
 @dataclass
@@ -57,13 +57,13 @@ class RolePolicy:
     Collection of permissions for a role.
     """
     role_id: str
-    permissions: List[Permission] = field(default_factory=list)
-    parent_role_id: Optional[str] = None  # For inheritance
-    
+    permissions: list[Permission] = field(default_factory=list)
+    parent_role_id: str | None = None  # For inheritance
+
     def add_permission(self, action: str, resource: str, effect: Effect = Effect.ALLOW):
         self.permissions.append(Permission(action, resource, effect))
-        
-    def check_local(self, action: str, resource: str) -> Optional[Effect]:
+
+    def check_local(self, action: str, resource: str) -> Effect | None:
         """
         Check local permissions.
         Returns:
@@ -72,14 +72,14 @@ class RolePolicy:
             None if no matching rule found.
         """
         allow_found = False
-        
+
         for perm in self.permissions:
             if perm.matches(action, resource):
                 if perm.effect == Effect.DENY:
                     return Effect.DENY
                 if perm.effect == Effect.ALLOW:
                     allow_found = True
-                    
+
         return Effect.ALLOW if allow_found else None
 
     def to_dict(self) -> dict:

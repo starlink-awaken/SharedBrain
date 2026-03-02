@@ -12,16 +12,17 @@ Constraint: "[!!] DYNAMIC_CAPABILITY_MESH"
 # 🌐 能力注册中心与任务路由 (Capability Registry & Mesh)
 # 职责: 执行《分布式 Agent 注册与动态任务分发协议 v1.0》的注册、心跳、撮合与发布订阅。
 
+import collections
+import fnmatch
+import json
 import os
 import sqlite3
-import time
-import json
-import uuid
 import threading
-import fnmatch
-import collections
-from typing import Dict, List, Any, Optional, Callable, Tuple
-from dataclasses import dataclass, field, asdict
+import time
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
 
 # 必须继承基础物理沙盒膜
 try:
@@ -41,20 +42,20 @@ class AgentCard:
     agent_id: str
     agent_instance_id: str
     persona: str
-    capabilities: List[str]
+    capabilities: list[str]
     max_concurrency: int = 1
-    priority_affinity: List[int] = field(default_factory=lambda: [0, 1, 2, 3])
+    priority_affinity: list[int] = field(default_factory=lambda: [0, 1, 2, 3])
     endpoint: str = "local"
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
 class TaskRequest:
     task_id: str
-    required_capabilities: List[str]
-    preferred_capabilities: List[str] = field(default_factory=list)
+    required_capabilities: list[str]
+    preferred_capabilities: list[str] = field(default_factory=list)
     priority: int = 2
-    payload: Dict[str, Any] = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
     timeout: float = 3600.0
 
 
@@ -74,7 +75,7 @@ class CapabilityRegistry(BaseMembrane):
         )
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
 
-        self._subscriptions: Dict[str, List[Callable]] = collections.defaultdict(list)
+        self._subscriptions: dict[str, list[Callable]] = collections.defaultdict(list)
         self._lock = threading.RLock()
         self.initialize()
 
@@ -125,7 +126,7 @@ class CapabilityRegistry(BaseMembrane):
         with self._lock, self._get_connection() as conn:
             conn.execute(
                 """
-            INSERT OR REPLACE INTO agents (instance_id, agent_id, persona, capabilities, 
+            INSERT OR REPLACE INTO agents (instance_id, agent_id, persona, capabilities,
                 max_concurrency, current_load, priority_affinity, endpoint, metadata, status, last_seen)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ONLINE', ?)
             """,
@@ -157,7 +158,7 @@ class CapabilityRegistry(BaseMembrane):
                 return True
         return False
 
-    def heartbeat(self, agent_instance_id: str, payload: Dict[str, Any]) -> None:
+    def heartbeat(self, agent_instance_id: str, payload: dict[str, Any]) -> None:
         load = payload.get("current_load", 0)
         with self._lock, self._get_connection() as conn:
             conn.execute(
@@ -166,7 +167,7 @@ class CapabilityRegistry(BaseMembrane):
             )
             conn.commit()
 
-    def _match_capabilities(self, agent_caps: List[str], required: List[str]) -> bool:
+    def _match_capabilities(self, agent_caps: list[str], required: list[str]) -> bool:
         for req in required:
             matched = False
             for cap in agent_caps:
@@ -177,9 +178,8 @@ class CapabilityRegistry(BaseMembrane):
                 return False
         return True
 
-    def find_best_agent(self, request: TaskRequest) -> Optional[str]:
+    def find_best_agent(self, request: TaskRequest) -> str | None:
         # 优先选择高信誉度节点
-        sql = "SELECT instance_id FROM agents ORDER BY reputation DESC, current_load ASC"
         now = time.time()
         candidates = []
         with self._get_connection() as conn:
@@ -245,7 +245,7 @@ class CapabilityRegistry(BaseMembrane):
             self._trigger_event("TASK_PENDING", {"task_id": request.task_id})
         return request.task_id
 
-    def _trigger_event(self, event_type: str, data: Dict[str, Any]):
+    def _trigger_event(self, event_type: str, data: dict[str, Any]):
         callbacks = self._subscriptions.get(event_type, [])
         for cb in callbacks:
             try:
@@ -264,8 +264,8 @@ class CapabilityRegistry(BaseMembrane):
         return True
 
     def list_agents(
-        self, state: Optional[str] = None, capability: Optional[str] = None
-    ) -> List[Dict[str, Any]]:
+        self, state: str | None = None, capability: str | None = None
+    ) -> list[dict[str, Any]]:
         query = "SELECT * FROM agents"
         params = []
         conditions = []
@@ -288,7 +288,7 @@ class CapabilityRegistry(BaseMembrane):
                 results.append(d)
             return results
 
-    def get_dashboard(self) -> Dict[str, Any]:
+    def get_dashboard(self) -> dict[str, Any]:
         with self._get_connection() as conn:
             agent_counts = conn.execute(
                 "SELECT status, COUNT(*) as cnt FROM agents GROUP BY status"

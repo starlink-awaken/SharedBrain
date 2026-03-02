@@ -14,8 +14,10 @@ Constraint: "[!!] ARCHETYPE_DISTILLER"
 
 import os
 import re
-import yaml
 from pathlib import Path
+
+import yaml
+
 
 class ArchetypeDistiller:
     def __init__(self, root_dir=None):
@@ -32,11 +34,11 @@ class ArchetypeDistiller:
         content = source_p.read_text(encoding='utf-8')
         root_str = str(self.root)
         distilled_content = content.replace(root_str, "{{BOS_ROOT}}")
-        
+
         fm_match = re.search(r"^---\s*\n(.*?)\n---\s*\n", distilled_content, re.DOTALL)
         if fm_match:
             try: meta = yaml.safe_load(fm_match.group(1)) or {}
-            except: meta = {}
+            except Exception: meta = {}
             template_meta = {
                 "Type": "Template",
                 "Status": "STABLE",
@@ -55,7 +57,7 @@ class ArchetypeDistiller:
         target_p.write_text(distilled_content, encoding='utf-8')
         try:
             print(f"✅ [Distiller] 萃取完成: {target_p.relative_to(self.root)}")
-        except:
+        except Exception:
             print(f"✅ [Distiller] 萃取完成 (跨域): {target_p}")
         return True
 

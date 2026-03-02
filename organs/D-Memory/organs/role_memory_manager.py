@@ -1,9 +1,9 @@
-import sqlite3
 import json
 import logging
-from typing import List, Optional, Dict, Any
-from datetime import datetime
+import sqlite3
 import uuid
+from datetime import datetime
+from typing import Any
 
 from role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 
@@ -14,11 +14,11 @@ class RoleMemoryManager:
     """
     Manages loading, saving, and syncing role memories.
     """
-    
+
     def __init__(self, db_path: str):
         self.db_path = db_path
         self._init_db()
-        
+
     def _init_db(self):
         """Ensure memory tables exist"""
         conn = sqlite3.connect(self.db_path)
@@ -49,43 +49,43 @@ class RoleMemoryManager:
         Load active memory context for a role.
         """
         context = RoleMemoryContext(role_id=role_id)
-        
+
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
-            
+
             # Load working memory (recent)
             cursor.execute("""
-                SELECT * FROM role_memories 
-                WHERE role_id = ? AND type = ? 
+                SELECT * FROM role_memories
+                WHERE role_id = ? AND type = ?
                 ORDER BY updated_at DESC LIMIT ?
             """, (role_id, MemoryType.WORKING.value, limit))
             context.working_memory = [self._row_to_memory(row) for row in cursor.fetchall()]
-            
+
             # Load episodic (recent)
             cursor.execute("""
-                SELECT * FROM role_memories 
-                WHERE role_id = ? AND type = ? 
+                SELECT * FROM role_memories
+                WHERE role_id = ? AND type = ?
                 ORDER BY created_at DESC LIMIT ?
             """, (role_id, MemoryType.EPISODIC.value, limit))
             context.recent_episodic = [self._row_to_memory(row) for row in cursor.fetchall()]
-            
+
             # Semantic and Procedural might need more complex retrieval (e.g. vector search in future)
             # For now, load recently accessed/updated
             cursor.execute("""
-                SELECT * FROM role_memories 
-                WHERE role_id = ? AND type = ? 
+                SELECT * FROM role_memories
+                WHERE role_id = ? AND type = ?
                 ORDER BY updated_at DESC LIMIT ?
             """, (role_id, MemoryType.SEMANTIC.value, limit))
             context.relevant_semantic = [self._row_to_memory(row) for row in cursor.fetchall()]
-            
+
             cursor.execute("""
-                SELECT * FROM role_memories 
-                WHERE role_id = ? AND type = ? 
+                SELECT * FROM role_memories
+                WHERE role_id = ? AND type = ?
                 ORDER BY updated_at DESC LIMIT ?
             """, (role_id, MemoryType.PROCEDURAL.value, limit))
             context.active_procedural = [self._row_to_memory(row) for row in cursor.fetchall()]
-            
+
         return context
 
     def save_memory(self, memory: MemoryItem) -> str:
@@ -94,7 +94,7 @@ class RoleMemoryManager:
         """
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
-            
+
             # Upsert
             cursor.execute("""
                 INSERT OR REPLACE INTO role_memories (
@@ -112,7 +112,7 @@ class RoleMemoryManager:
             conn.commit()
             return memory.memory_id
 
-    def add_working_memory(self, role_id: str, content: Any, metadata: Dict = None) -> str:
+    def add_working_memory(self, role_id: str, content: Any, metadata: dict = None) -> str:
         """Helper to add working memory"""
         memory_id = str(uuid.uuid4())
         item = MemoryItem(
@@ -125,8 +125,8 @@ class RoleMemoryManager:
             metadata=metadata or {}
         )
         return self.save_memory(item)
-    
-    def add_episodic_memory(self, role_id: str, content: Any, metadata: Dict = None) -> str:
+
+    def add_episodic_memory(self, role_id: str, content: Any, metadata: dict = None) -> str:
         """Helper to add episodic memory"""
         memory_id = str(uuid.uuid4())
         item = MemoryItem(
@@ -142,11 +142,11 @@ class RoleMemoryManager:
 
     def clear_working_memory(self, role_id: str):
         """Clear working memory for a role (e.g. on session end if transient)"""
-        # Strategy: archive it to episodic or just delete? 
+        # Strategy: archive it to episodic or just delete?
         # For now, let's keep it but maybe mark as archived in metadata?
         # Or just delete if strictly transient. Let's delete for now as per "Transient" definition.
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("DELETE FROM role_memories WHERE role_id = ? AND type = ?", 
+            conn.execute("DELETE FROM role_memories WHERE role_id = ? AND type = ?",
                          (role_id, MemoryType.WORKING.value))
             conn.commit()
 

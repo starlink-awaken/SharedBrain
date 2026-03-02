@@ -15,11 +15,13 @@ Constraint: "[!!] CONFIGURATION_DRIVEN"
 
 import os
 import sys
-import yaml
-import time
 import threading
-from typing import Dict, Any, List, Optional
+import time
 from pathlib import Path
+from typing import Any
+
+import yaml
+
 
 # 自动挂载微内核路径
 def _auto_ignite():
@@ -36,7 +38,7 @@ from agent_daemon_base import AgentDaemonBase
 
 # 导入 Worker Profile 模型
 try:
-    from worker_profile import BaseWorkerProfile, WORKER_REGISTRY, get_worker_profile
+    from worker_profile import WORKER_REGISTRY, get_worker_profile
     HAS_WORKER_PROFILE = True
 except ImportError:
     print("⚠️ [UniversalWorker] worker_profile.py not found, using simplified mode")
@@ -45,26 +47,26 @@ except ImportError:
 
 class UniversalWorker(AgentDaemonBase):
     """配置驱动的通用 Worker 实现"""
-    
-    def __init__(self, config: Dict[str, Any]):
+
+    def __init__(self, config: dict[str, Any]):
         """
         从配置字典初始化 worker
-        
+
         Args:
             config: worker 配置字典（从 workers.yaml 加载）
         """
         # 如果有 WorkerProfile，优先使用
         worker_id = config.get("id", config.get("worker_id", "unknown"))
-        
+
         if HAS_WORKER_PROFILE and worker_id in WORKER_REGISTRY:
             profile = get_worker_profile(worker_id, overrides=config)
             profile_dict = profile.to_dict()
             # 合并配置
             config = {**profile_dict, **config}
-        
+
         # 提取能力列表
         capabilities = self._extract_capabilities(config)
-        
+
         super().__init__(
             agent_id=worker_id,
             persona=config.get("persona", config.get("archetype", "Generic Worker")),
@@ -72,19 +74,19 @@ class UniversalWorker(AgentDaemonBase):
             heartbeat_interval=config.get("heartbeat_interval", 10.0),
             poll_interval=config.get("poll_interval", 2.0)
         )
-        
+
         self.config = config
         self.max_concurrency = config.get("max_concurrency", config.get("max_parallel_tasks", 1))
         self.trust_score = config.get("trust_score", 50)
         self.handler_type = config.get("handler", {}).get("type", "mcp_bridge")
         self.endpoint = config.get("handler", {}).get("endpoint", self.agent_id)
-        
+
         print(f"[*] {self.agent_id} initialized (trust_score: {self.trust_score})")
         print(f"    Persona: {self.persona}")
         print(f"    Capabilities: {', '.join(self.capabilities)}")
         print(f"    Handler: {self.handler_type} -> {self.endpoint}")
-    
-    def _extract_capabilities(self, config: Dict) -> List[str]:
+
+    def _extract_capabilities(self, config: dict) -> list[str]:
         """从配置中提取能力列表"""
         caps = config.get("capabilities", {})
         if isinstance(caps, dict):
@@ -94,31 +96,31 @@ class UniversalWorker(AgentDaemonBase):
             # 格式: ["能力1", "能力2"]
             return caps
         return ["generic.*"]
-    
-    def process_task(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+
+    def process_task(self, payload: dict[str, Any]) -> dict[str, Any]:
         """
         处理任务的通用逻辑
-        
+
         MCP 桥接模式：将任务转发到实际的 IDE/CLI 实例
         """
         print(f"[>] {self.agent_id} processing task")
         print(f"    Summary: {payload.get('summary', 'N/A')}")
         print(f"    Phase: {payload.get('phase', 'N/A')}")
-        
+
         if self.handler_type == "mcp_bridge":
             return self._handle_mcp_bridge(payload)
         else:
             raise ValueError(f"Unknown handler type: {self.handler_type}")
-    
-    def _handle_mcp_bridge(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+
+    def _handle_mcp_bridge(self, payload: dict[str, Any]) -> dict[str, Any]:
         """
         MCP 桥接模式：将任务转发到实际的 IDE/CLI 实例
-        
+
         在这个模式下，daemon 只是一个"代理"
         实际的任务处理由 IDE/CLI 实例完成
         """
         print(f"[→] Task forwarded to {self.endpoint}")
-        
+
         # 返回成功，表示任务已接收
         return {
             "status": "FORWARDED",
@@ -130,43 +132,43 @@ class UniversalWorker(AgentDaemonBase):
 
 class WorkerManager:
     """Worker 管理器：加载配置并启动所有 workers"""
-    
+
     def __init__(self, config_path: str = "Z-Microkernel/config/workers.yaml"):
         self.config_path = Path(config_path)
         self.config = self._load_config()
-        self.workers: List[UniversalWorker] = []
-        self.threads: List[threading.Thread] = []
-    
-    def _load_config(self) -> Dict[str, Any]:
+        self.workers: list[UniversalWorker] = []
+        self.threads: list[threading.Thread] = []
+
+    def _load_config(self) -> dict[str, Any]:
         """加载 YAML 配置文件"""
         if not self.config_path.exists():
             raise FileNotFoundError(f"Config file not found: {self.config_path}")
-        
-        with open(self.config_path, 'r', encoding='utf-8') as f:
+
+        with open(self.config_path, encoding='utf-8') as f:
             return yaml.safe_load(f)
-    
+
     def start_all(self):
         """启动所有配置的 workers"""
         print(f"[*] Loading workers from {self.config_path}")
         print(f"[*] Registry DB: {self.config.get('registry_db', 'N/A')}")
         print(f"[*] MCP DB: {self.config.get('mcp_db', 'N/A')}")
         print()
-        
+
         for worker_config in self.config.get("workers", []):
             worker = UniversalWorker(worker_config)
             self.workers.append(worker)
-            
+
             # 在独立线程中启动每个 worker
             thread = threading.Thread(target=worker.run, daemon=True, name=f"Worker-{worker.agent_id}")
             thread.start()
             self.threads.append(thread)
             print(f"[+] {worker.agent_id} started in background thread")
             print()
-        
+
         print(f"[*] All {len(self.workers)} workers started")
-        print(f"[*] Press Ctrl+C to stop all workers")
+        print("[*] Press Ctrl+C to stop all workers")
         print()
-        
+
         # 主线程保持运行
         try:
             while True:
@@ -174,42 +176,42 @@ class WorkerManager:
         except KeyboardInterrupt:
             print("\n[*] Shutting down all workers...")
             self.stop_all()
-    
+
     def start_worker(self, worker_id: str):
         """启动单个 worker"""
         worker_config = next(
             (w for w in self.config.get("workers", []) if w.get("id") == worker_id),
             None
         )
-        
+
         if not worker_config:
             print(f"[!] Worker '{worker_id}' not found in config")
             return None
-        
+
         worker = UniversalWorker(worker_config)
         self.workers.append(worker)
-        
+
         # 在独立线程中启动
         thread = threading.Thread(target=worker.run, daemon=True, name=f"Worker-{worker.agent_id}")
         thread.start()
         self.threads.append(thread)
-        
+
         print(f"[+] {worker.agent_id} started")
         return worker
-    
+
     def stop_all(self):
         """停止所有 workers"""
         for worker in self.workers:
             worker.stop()
         print("[*] All workers stopped")
-    
-    def get_status(self) -> Dict[str, Any]:
+
+    def get_status(self) -> dict[str, Any]:
         """获取所有 workers 的状态"""
         status = {
             "total_workers": len(self.workers),
             "workers": []
         }
-        
+
         for worker in self.workers:
             status["workers"].append({
                 "id": worker.agent_id,
@@ -219,13 +221,13 @@ class WorkerManager:
                 "max_concurrency": worker.max_concurrency,
                 "instance_id": worker.instance_id
             })
-        
+
         return status
 
 
 if __name__ == "__main__":
     import argparse
-    
+
     parser = argparse.ArgumentParser(description="Universal Worker Manager")
     parser.add_argument(
         "--config",
@@ -241,11 +243,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Show worker status"
     )
-    
+
     args = parser.parse_args()
-    
+
     manager = WorkerManager(args.config)
-    
+
     if args.status:
         # 显示状态
         status = manager.get_status()

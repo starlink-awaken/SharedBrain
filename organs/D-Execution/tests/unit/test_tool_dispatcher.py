@@ -3,10 +3,8 @@ Unit Tests for ToolDispatcher
 
 测试工具调度器的核心功能
 """
-import unittest
 import sys
-import os
-from pathlib import Path
+import unittest
 
 # 添加路径
 sys.path.insert(0, 'organs/D-Execution/organs')
@@ -17,29 +15,29 @@ from tool_dispatcher import ToolDispatcher
 
 class TestToolDispatcher(unittest.TestCase):
     """ToolDispatcher 单元测试"""
-    
+
     def setUp(self):
         """测试前准备"""
         self.dispatcher = ToolDispatcher(archetype_dir="Z-Spore/archetypes/synapses")
-    
+
     def test_initialization(self):
         """测试初始化"""
         self.assertIsNotNone(self.dispatcher)
         self.assertIsInstance(self.dispatcher.tools, dict)
-    
+
     def test_load_archetypes(self):
         """测试加载原型"""
         # 应该至少加载了一些工具
         self.assertGreater(len(self.dispatcher.tools), 0)
         print(f"Loaded {len(self.dispatcher.tools)} tools")
-    
+
     def test_list_tools(self):
         """测试列出工具"""
         tools = self.dispatcher.list_tools()
         self.assertIsInstance(tools, list)
         self.assertGreater(len(tools), 0)
         print(f"Available tools: {tools}")
-    
+
     def test_get_tool_info(self):
         """测试获取工具信息"""
         tools = self.dispatcher.list_tools()
@@ -52,18 +50,18 @@ class TestToolDispatcher(unittest.TestCase):
             self.assertIn('capabilities', info)
             self.assertIn('actions', info)
             print(f"Tool info for {tool_id}: {info}")
-    
+
     def test_get_nonexistent_tool_info(self):
         """测试获取不存在的工具信息"""
         info = self.dispatcher.get_tool_info('nonexistent-tool')
         self.assertIsNone(info)
-    
+
     def test_call_nonexistent_tool(self):
         """测试调用不存在的工具"""
         result = self.dispatcher.call('nonexistent-tool', 'action')
         self.assertEqual(result['status'], 'error')
         self.assertIn('not registered', result['message'])
-    
+
     def test_call_nonexistent_action(self):
         """测试调用不存在的动作"""
         tools = self.dispatcher.list_tools()
@@ -72,7 +70,7 @@ class TestToolDispatcher(unittest.TestCase):
             result = self.dispatcher.call(tool_id, 'nonexistent-action')
             self.assertEqual(result['status'], 'error')
             self.assertIn('not defined', result['message'])
-    
+
     def test_validate_internal_state(self):
         """测试内部状态验证"""
         self.assertTrue(self.dispatcher.validate_internal_state())

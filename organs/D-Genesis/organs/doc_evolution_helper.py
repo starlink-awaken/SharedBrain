@@ -15,24 +15,24 @@ TYPES = {
 def create_doc(doc_type, title, custom_dir=None):
     config = TYPES.get(doc_type, {"layer": "L4", "dir": "06-Excrete"})
     date = datetime.now().strftime("%Y-%m-%d")
-    
+
     # Use custom dir if provided (for cross-chakra index creation)
     target_dir = custom_dir if custom_dir else config["dir"]
     output_dir = ROOT / target_dir
     output_dir.mkdir(parents=True, exist_ok=True)
-    
+
     filename = title.lower().replace(" ", "-").replace("(", "").replace(")", "").replace("/", "-") + ".md"
     if doc_type == "index": filename = "README.md"
-    
+
     filepath = output_dir / filename
-    
+
     # Dynamic Layer resolution based on path
     layer = "L4"
     if "00-Soul" in target_dir: layer = "L-2"
     elif "01-Mind" in target_dir: layer = "L1"
     elif "02-Law" in target_dir: layer = "L2"
     elif "Z-Microkernel/organs" in target_dir: layer = "L3"
-    
+
     content = f"""---
 Type: {doc_type.capitalize()}
 Status: ACTIVE
@@ -60,7 +60,7 @@ if __name__ == "__main__":
     create_p.add_argument("--type", choices=list(TYPES.keys()) + ["index"], required=True)
     create_p.add_argument("--title", required=True)
     create_p.add_argument("--dir", help="Custom target directory")
-    
+
     args = parser.parse_args()
     if args.command == "create":
         create_doc(args.type, args.title, args.dir)

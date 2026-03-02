@@ -12,13 +12,13 @@ Constraint: "[!!] EU_USAGE_SYNC_ACTIVE"
 # 📉 能耗同步器 (Usage-to-EU Syncer)
 # 职责: 将物理世界的 Token 消耗与 Quota 减少，映射为 B-OS 内部的 EU 代谢损耗。
 
-import os
 import json
-import sqlite3
-import time
+import os
 import subprocess
-from pathlib import Path
+import time
+
 from base_membrane import BaseMembrane
+
 
 class UsageToEUSyncer(BaseMembrane):
     def __init__(self):
@@ -29,23 +29,23 @@ class UsageToEUSyncer(BaseMembrane):
     def run_sync_cycle(self):
         """[核心] 执行一次物理能耗对账"""
         print("📉 [Syncer] 正在执行全域能耗对账...")
-        
+
         # 1. 从 codexbar 抓取最新数据
         raw_usage = self._fetch_physical_usage()
-        
+
         # 2. 计算差值并划转 EU
         total_deduction = 0.0
         for provider, data in raw_usage.items():
             used_pct = data.get("usedPercent", 0.0)
             prev_used = self.last_sync_data.get(provider, used_pct)
-            
+
             # 计算增量 (Used % 的变化)
             delta = max(0, used_pct - prev_used)
             if delta > 0:
                 eu_tax = self._calculate_eu_tax(provider, delta)
                 self._deduct_from_ledger(provider, eu_tax, delta)
                 total_deduction += eu_tax
-            
+
             self.last_sync_data[provider] = used_pct
 
         print(f"✅ [Syncer] 对账完成。本次共代谢: {total_deduction:.2f} EU")
@@ -91,7 +91,7 @@ class UsageToEUSyncer(BaseMembrane):
                 operation="METABOLIC_SYNC",
                 ref_id=f"delta_{delta:.2f}%"
             )
-        except: pass
+        except Exception: pass
 
     def validate_internal_state(self) -> bool:
         return True

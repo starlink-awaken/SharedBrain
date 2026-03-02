@@ -12,10 +12,11 @@ Constraint: "[!!] GITHUB_SYNAPSE_ISOLATION"
 # 🔌 GitHub 突触驱动 (GitHub Synapse Driver)
 # 职责: 封装 GitHub CLI (gh)，通过 A2A 总线向系统暴露 Git 托管能力。
 
-import os
-import subprocess
 import json
+import subprocess
+
 from base_membrane import BaseMembrane
+
 
 class GithubSynapse(BaseMembrane):
     def __init__(self, binary_path: str = "gh"):
@@ -25,7 +26,7 @@ class GithubSynapse(BaseMembrane):
     def query_issue(self, repo: str, issue_id: int) -> dict:
         """[接口] 查询指定 Issue 的详情"""
         self._constraint_check(f"query_issue: {repo}/{issue_id}")
-        
+
         try:
             result = subprocess.run(
                 [self.binary, "issue", "view", str(issue_id), "--repo", repo, "--json", "title,body,state"],
@@ -40,7 +41,7 @@ class GithubSynapse(BaseMembrane):
     def list_prs(self, repo: str, limit: int = 10) -> dict:
         """[接口] 列出 Pull Requests"""
         self._constraint_check(f"list_prs: {repo}")
-        
+
         try:
             result = subprocess.run(
                 [self.binary, "pr", "list", "--repo", repo, "--limit", str(limit), "--json", "number,title,author"],
@@ -57,7 +58,7 @@ class GithubSynapse(BaseMembrane):
         try:
             subprocess.run([self.binary, "--version"], capture_output=True)
             return True
-        except:
+        except Exception:
             return False
 
 if __name__ == "__main__":
