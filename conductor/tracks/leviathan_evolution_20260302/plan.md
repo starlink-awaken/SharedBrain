@@ -9,14 +9,14 @@
     - [x] Update `IntentDigestor.digest` to honor the `MetabolicLock` status
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Metabolic Safety' (Protocol in workflow.md)
 
-## Phase 2: Cognitive Precision (Hybrid Search)
+## Phase 2: Cognitive Precision (Hybrid Search) [checkpoint: ab0cf00]
 - [x] Task: Full bge-m3 Vector Indexing [1cf5e4e]
     - [x] Write tests for vector similarity retrieval
     - [x] Update `VectorIndexer` to batch-process all 1.6k+ system nodes
 - [x] Task: Upgrade Cognitive Gateway to Hybrid Mode [a36c4f7]
     - [x] Write tests for hybrid retrieval (Topology + Vector)
     - [x] Refactor `CognitiveGateway` to merge results from `ContextCompressor` and `VectorIndexer`
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Cognitive Precision' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Cognitive Precision' (Protocol in workflow.md)
 
 ## Phase 3: Economic Alignment (Dynamic Budgeting)
 - [ ] Task: Update Ledger to Token-Aware Model
