@@ -102,8 +102,9 @@ class CognitiveGateway(BaseMembrane):
                 
                 if n['iq_level'] < iq_req: continue
                 
-                # 算法: IQ对齐 + 免费优先
-                score = (min(n['iq_level'] / iq_req, 1.0) * 50) + (40 if n['is_free'] else 0)
+                # 算法: IQ对齐 + 免费优先 + 本地极高优先级
+                is_local = 1 if "ollama" in tool_id else 0
+                score = (min(n['iq_level'] / iq_req, 1.0) * 50) + (40 if n['is_free'] else 0) + (20 if is_local else 0)
                 candidates.append((score, n))
         
         if not candidates: return None

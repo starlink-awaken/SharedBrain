@@ -1,0 +1,63 @@
+"""
+---
+Type: Script
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sage'
+Summary: 物理并网脚本 - 将本地与免费模型注册到认知网关。
+---
+"""
+import sqlite3
+import os
+import time
+from pathlib import Path
+
+# 环境定位
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+DB_PATH = Path(BOS_ROOT) / "nucleus/Z-Microkernel/data/cognitive.db"
+
+def register_nodes():
+    print(f"🚀 [Grid] 正在连接认知数据库: {DB_PATH}")
+    os.makedirs(DB_PATH.parent, exist_ok=True)
+    
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    
+    # 确保表存在 (虽然 Gateway 初始化时也会创建)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS cognitive_pools (
+        model_id      TEXT PRIMARY KEY,
+        synapse_id    TEXT NOT NULL,
+        provider_id   TEXT NOT NULL,
+        iq_level      REAL NOT NULL,
+        cost_per_1k   REAL NOT NULL,
+        is_free       INTEGER NOT NULL DEFAULT 0,
+        specialties   TEXT NOT NULL,
+        quota_remains REAL NOT NULL DEFAULT 1.0,
+        status        TEXT NOT NULL DEFAULT 'ONLINE',
+        last_update   REAL NOT NULL
+    );""")
+
+    now = time.time()
+    nodes = [
+        # (model_id, synapse_id, provider_id, iq_level, cost, is_free, specialties)
+        ("deepseek-r1:8b", "synapse-ollama", "local", 6.5, 0.0, 1, '["reasoning", "coding", "audit"]'),
+        ("llama3.1:8b", "synapse-ollama", "local", 6.0, 0.0, 1, '["general", "audit"]'),
+        ("llama-3.3-70b-versatile", "synapse-groq", "groq", 8.5, 0.0, 1, '["reasoning", "fast", "audit"]'),
+        ("deepseek-chat", "synapse-deepseek", "deepseek", 8.5, 0.001, 0, '["general", "coding"]')
+    ]
+
+    for n in nodes:
+        cursor.execute("""
+        INSERT OR REPLACE INTO cognitive_pools 
+        (model_id, synapse_id, provider_id, iq_level, cost_per_1k, is_free, specialties, last_update)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (*n, now))
+        print(f"✅ 已并网节点: {n[0]} via {n[1]}")
+
+    conn.commit()
+    conn.close()
+    print("✨ [Grid] 认知网格并网完成。")
+
+if __name__ == "__main__":
+    register_nodes()

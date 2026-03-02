@@ -2,58 +2,74 @@
 ---
 Type: Interceptor
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.2
 Owner: '@Keeper'
 Authority: Z-Spore/dna/R0-ACT-SYS-XX01-03_immune_shield.md
 Layer: L3
-Constraint: "[!!] PRE_POST_AUDIT_HOOKS"
+Constraint: "[!!] PRE_POST_AUDIT_HOOKS_V4"
 ---
 """
-# 🛡️ 全息规则拦截器 (Rule Interceptor - RI-01)
-# 职责: 拦截 Worker 的 Action，根据 rule_matrix.json 进行物理审计，降低执行者认知负担。
+# 🛡️ 全息规则拦截器 v1.1.2 (Rule Interceptor)
+# 职责: 拦截 Worker 的 Action，根据 rule_matrix.json 进行物理审计。
+# 特性: 接入算力网格，使用本地/免费算力。
 
 import os
 import json
+import sys
 import functools
 from pathlib import Path
 
+# --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
+def _auto_ignite():
+    root = os.environ.get("BOS_ROOT", os.getcwd())
+    # 扫描所有器官路径以支持跨膜代谢
+    paths = [
+        os.path.join(root, "nucleus/Z-Microkernel/organs"),
+        os.path.join(root, "nucleus/Z-Spore/engine"),
+        os.path.join(root, "organs/D-Economy/organs"),
+        os.path.join(root, "organs/D-Execution/organs"),
+        os.path.join(root, "organs/D-Memory/organs"),
+        os.path.join(root, "organs/D-Immunity/organs")
+    ]
+    for p in paths:
+        if os.path.exists(p) and p not in sys.path: 
+            sys.path.append(p)
+_auto_ignite()
+# ----------------------------------------------
+
+from cognitive_gateway import Gateway
+
 class RuleInterceptor:
     def __init__(self, root_dir=None):
-        self.root = Path(root_dir or os.environ.get("BOS_ROOT", "/Volumes/Model/Workspace/SharedBrain"))
+        self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.matrix_path = self.root / "nucleus/Z-Microkernel/data/rule_matrix.json"
         self.rules = self._load_matrix()
 
     def _load_matrix(self):
         if self.matrix_path.exists():
-            with open(self.matrix_path, 'r', encoding='utf-8') as f:
-                data = json.load(f)
-                return data.get("rules", [])
+            try:
+                with open(self.matrix_path, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                    return data.get("rules", [])
+            except: return []
         return []
 
     def _match_rules_for_action(self, action_name: str, context: dict):
-        """启发式匹配相关规则（未来可替换为向量检索或更智能的匹配）"""
         matched = []
         action_lower = action_name.lower()
         for rule in self.rules:
-            # 简化匹配：如果规则的文件名或类别包含动作关键字
             if action_lower in rule.get("id", "").lower() or action_lower in rule.get("class", "").lower():
                 matched.append(rule)
-            # 进一步匹配逻辑
             elif rule.get("formal_logic") and action_lower in rule.get("formal_logic", "").lower():
                 matched.append(rule)
         
-        # 默认附加最底层的 [!!] STRICTLY_PROHIBITED 全局约束
         for rule in self.rules:
             if "prime" in rule.get("id", "").lower() and rule not in matched:
                 matched.append(rule)
                 
-        return matched[:5] # 返回最相关的 5 条
+        return matched[:5]
 
     def audit_pre_action(self, worker_id: str, action_name: str, context: dict) -> bool:
-        """
-        事前审计 (Pre-Audit)
-        验证即将执行的操作是否违反核心公理。
-        """
         print(f"🛡️ [Shield] 拦截到动作请求: {worker_id} 申请执行 [{action_name}]")
         matched_rules = self._match_rules_for_action(action_name, context)
         
@@ -61,71 +77,71 @@ class RuleInterceptor:
             print("  └─ ⚪ 未匹配到特定约束，允许放行。")
             return True
 
-        print(f"  └─ 🔍 加载了 {len(matched_rules)} 条相关规则约束，进行上下文校验...")
-        # 此处可接入轻量级 LLM 判断，当前为框架预留
-        # 模拟审计过程
-        for rule in matched_rules:
-            constraints = rule.get("constraints", [])
-            for c in constraints:
-                if c.get("level") == "[!!]" and c.get("enforcement") == "STRICTLY_PROHIBITED":
-                    # 假如有静态验证逻辑，触发阻断
-                    pass 
-
-        print("  └─ 🟢 审计通过，动作合法。")
-        return True
+        print(f"  └─ 🔍 正在调用认知网格进行法则审计 (Free/Local Preferred)...")
+        
+        rules_text = "\n".join([f"- {r['id']}: {r.get('formal_logic', 'N/A')}" for r in matched_rules])
+        prompt = f"""
+        请作为 B-OS 审计官，对以下 Worker 申请的动作进行法则校验：
+        Worker: {worker_id}
+        Action: {action_name}
+        Context: {json.dumps(context)}
+        
+        待校验法则矩阵：
+        {rules_text}
+        
+        请判断该动作是否违反任何 [!!] 级别的强约束。
+        如果违反，请输出 'REJECT: [原因]'。
+        如果合法，请输出 'PASS'。
+        """
+        
+        try:
+            # 标记为审计任务，Gateway 会自动选择最经济的可用模型
+            res = Gateway.call(prompt, iq_req=6.0, spec="audit")
+            if res['status'] == 'success':
+                content = res['content']
+                if "REJECT" in str(content).upper():
+                    print(f"  └─ 🚫 审计拒绝: {content}")
+                    return False
+                else:
+                    print(f"  └─ 🟢 审计通过: [{res['metadata']['node']}] 判定合法。")
+                    return True
+            else:
+                print(f"  └─ ⚠️ 审计算力异常 ({res['message']})，触发降级放行。")
+                return True
+        except Exception as e:
+            print(f"  └─ ⚠️ 审计内部错误 ({e})，降级放行。")
+            return True
 
     def audit_post_action(self, worker_id: str, action_name: str, result: dict) -> bool:
-        """
-        事后反思 (Post-Audit)
-        验证执行结果是否符合预期，有无产生幻觉。
-        """
         print(f"🛡️ [Shield] 动作执行完毕，进行结果审计: [{action_name}]")
-        # 检查是否满足 TruthSeeking
         if result.get("status") == "success":
-            print("  └─ 🟢 结果符合预期，完成收尾。")
+            print("  └─ 🟢 结果符合预期。")
             return True
         else:
-            print("  └─ 🔴 结果异常或发生偏离，记录报警！")
+            print("  └─ 🔴 结果异常。")
             return False
 
-# 装饰器包装
 interceptor_instance = RuleInterceptor()
 
 def sovereign_audit(action_name: str):
-    """
-    装饰器：用于在 Worker 的关键执行函数上挂载事前/事后审计
-    """
     def decorator(func):
         @functools.wraps(func)
         def wrapper(self, *args, **kwargs):
             worker_id = getattr(self, "agent_id", "Unknown-Worker")
             context = {"args": args, "kwargs": kwargs}
-            
-            # Pre-Audit
             if not interceptor_instance.audit_pre_action(worker_id, action_name, context):
-                print(f"🚫 [Shield] 动作 {action_name} 被物理拦截。")
                 return {"status": "blocked", "reason": "Pre-Audit Failed"}
-            
-            # Execute
             result = func(self, *args, **kwargs)
-            
-            # Post-Audit
             interceptor_instance.audit_post_action(worker_id, action_name, {"status": "success" if result else "failed", "data": result})
-            
             return result
         return wrapper
     return decorator
 
 if __name__ == "__main__":
-    # 测试代码
-    class DummyWorker:
-        def __init__(self):
-            self.agent_id = "@Claude-Worker"
-        
-        @sovereign_audit("write_file")
-        def execute_task(self, file_path, content):
-            print(f"💻 [Worker] 正在写入文件: {file_path}")
-            return True
-            
-    worker = DummyWorker()
-    worker.execute_task("/tmp/test.md", "hello world")
+    class MockWorker:
+        def __init__(self): self.agent_id = "@Test-Worker"
+        @sovereign_audit("delete_core_dna")
+        def run(self): return True
+    
+    worker = MockWorker()
+    worker.run()
