@@ -3,6 +3,7 @@ ExecutionCoordinator 单元测试
 测试执行协调器的核心功能
 """
 
+import os
 import tempfile
 
 import pytest

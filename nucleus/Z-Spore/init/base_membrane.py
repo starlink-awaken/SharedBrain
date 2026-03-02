@@ -26,7 +26,7 @@ try:
 except ImportError:
     # 测试环境的回退：使用普通互斥锁
     import threading
-    from typing import ContextManager
+    from contextlib import AbstractContextManager as ContextManager
 
     class RWLock:  # type: ignore[misc]
         """简化的读写锁回退实现（使用互斥锁）"""

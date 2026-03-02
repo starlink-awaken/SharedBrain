@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).parent.parent
+ROOT = Path(__file__).parent.parent.parent
 # locate Z-Spore either at repo root or under nucleus/
 if (ROOT / "nucleus" / "Z-Spore").exists():
     ZS = ROOT / "nucleus" / "Z-Spore"

@@ -17,36 +17,27 @@ Tags:
 """
 
 import logging
+
 import os
 import subprocess
-
-# Set up relative imports for B-OS components
-import sys
 import threading
 import time
+import logging
 
+import sys
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
-try:
-    from nucleus.Z_Microkernel.organs.bos_agent_router_bridge import (
-        agent_ack,
-        agent_receive,
-        agent_send,
-    )
-    from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry
-except ImportError:
-    import importlib
-    bridge = importlib.import_module("nucleus.Z-Microkernel.organs.bos_agent_router_bridge")
-    registry_mod = importlib.import_module("nucleus.Z-Microkernel.organs.capability_registry")
-    agent_send = bridge.agent_send
-    agent_receive = bridge.agent_receive
-    agent_ack = bridge.agent_ack
-    CapabilityRegistry = registry_mod.CapabilityRegistry
-    AgentCard = registry_mod.AgentCard
+# Standard imports
+from Z_Microkernel.organs.bos_agent_router_bridge import agent_send, agent_receive, agent_ack
+from Z_Microkernel.organs.capability_registry import CapabilityRegistry, AgentCard
+from organs.D_Execution.organs.workspace_manager import WorkspaceManager
+from organs.D_Execution.organs.engine.context_injector import ContextInjector
+from organs.D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
 
 logger = logging.getLogger("bos_daemon.cli_avatar_worker")
+
 
 class CliAvatarWorker:
     """
@@ -112,39 +103,48 @@ class CliAvatarWorker:
                 logger.error(f"[{self.worker_id}] Error in polling loop: {e}")
                 time.sleep(3)
 
+
     def _execute_cli_task(self, msg: dict):
-        """Spawn the CLI tool and inject the role context."""
-        logger.info(f"[{self.worker_id}] Spawning CLI Process for Phase {msg['phase']}...")
+        """Spawn the CLI tool and inject the Holo-Context."""
+        logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg['phase']}...")
 
-        # Prepare the execution environment (The Possession)
-        env = os.environ.copy()
+        try:
+            from engine.context_injector import ContextInjector
+            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
+            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from organs.D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
+            from workspace_manager import WorkspaceManager
+        except ImportError:
+            import os
+            import sys
+            sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+            from engine.context_injector import ContextInjector
+            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
+            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from organs.D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
+            from workspace_manager import WorkspaceManager
 
-        # Inject the Persona/Role context
-        # In a real dynamic scenario, this could be a large JSON string or markdown block
-        env["BOS_ROLE_NAME"] = self.persona
-        env["BOS_TASK_SUMMARY"] = str(msg.get("summary", ""))
-        env["BOS_TASK_PHASE"] = str(msg.get("phase", ""))
+        # 1. Allocate Physical Sandbox (Workdir)
+        wm = WorkspaceManager()
+        # For dynamic workers, we create a layer 1/2 sandbox based on task_id
+        task_id = msg['id']
+        sandbox_path = wm.allocate_agent_workspace(self.worker_id, task_id)
 
-        # Build the final command. We append the actual task content to the CLI command.
-        # This assumes the CLI accepts a prompt as its final arguments, or we pass it via stdin.
-        # For this implementation, we'll assume the last element of self.cli_command is the prompt flag.
+        # 2. Inject Holo-Context via ENV
+        env = ContextInjector.prepare_environment(self.persona, sandbox_path)
 
-        # Construct the prompt
-        task_prompt = f"You are acting as {self.persona} in B-OS Phase {msg['phase']}. Task: {msg['content']}"
-        if msg.get("constraints"):
-            task_prompt += f" Constraints: {msg['constraints']}"
+        # 3. Generate Hi-Fi Density Prompt
+        task_prompt = ContextInjector.generate_hifi_prompt(self.persona, msg, sandbox_path)
 
         cmd = self.cli_command + [task_prompt]
 
         try:
-            # Execute the external process
-            logger.info(f"[{self.worker_id}] Running: {' '.join(cmd)}")
+            logger.info(f"[{self.worker_id}] Spawning {self.cli_command[0]} in {sandbox_path}")
             start_time = time.time()
 
-            # Use subprocess to run the CLI tool and capture output
+            # Execute with STRICT Workdir and ENV
             process = subprocess.Popen(
                 cmd,
                 env=env,
+                cwd=sandbox_path, # Physical enforcement of directory
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True
@@ -154,15 +154,14 @@ class CliAvatarWorker:
             duration = time.time() - start_time
 
             if process.returncode == 0:
-                logger.info(f"[{self.worker_id}] CLI execution successful ({duration:.2f}s).")
-                result_content = stdout.strip()
-                if not result_content:
-                    result_content = "Process exited successfully with no output."
+                logger.info(f"[{self.worker_id}] Execution successful ({duration:.2f}s).")
+                # Clean up sandbox
+                wm.cleanup_workspace(self.worker_id, task_id)
+                result_content = "Process exited successfully. Output:\n" + stdout[-1000:]
             else:
-                logger.warning(f"[{self.worker_id}] CLI execution failed (Code: {process.returncode}).")
+                logger.warning(f"[{self.worker_id}] Execution failed (Code: {process.returncode}).")
                 result_content = f"EXECUTION FAILED.\nSTDOUT: {stdout}\nSTDERR: {stderr}"
 
-            # Reply to the sender (Master/Orchestrator) with the results
             agent_send(
                 source=self.worker_id,
                 target=msg['source'],
@@ -170,17 +169,10 @@ class CliAvatarWorker:
                 summary=f"Result: {msg['summary']}",
                 content=result_content
             )
-            logger.info(f"[{self.worker_id}] Results sent back to {msg['source']}.")
 
         except Exception as e:
-            logger.error(f"[{self.worker_id}] Failed to spawn CLI process: {e}")
-            agent_send(
-                source=self.worker_id,
-                target=msg['source'],
-                phase=msg['phase'],
-                summary=f"Error executing {msg['summary']}",
-                content=str(e)
-            )
+            logger.error(f"[{self.worker_id}] Failed to spawn CLI: {e}")
+            agent_send(source=self.worker_id, target=msg['source'], phase=msg['phase'], summary="Error", content=str(e))
 
 if __name__ == "__main__":
     # A quick standalone test for the CLI Avatar Worker

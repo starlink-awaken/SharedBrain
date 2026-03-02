@@ -2,13 +2,15 @@
 ImmunityGuard 单元测试
 测试沙盒隔离与威胁检测机制
 """
-import sys
+import os
+import tempfile
+
+import pytest
 from organs.immunity_guard import ImmunityGuard
 
 
 def create_test_db():
     """创建临时数据库用于测试"""
-    import tempfile
     fd, db_file = tempfile.mkstemp(suffix='.db')
     os.close(fd)
     return db_file
@@ -17,13 +19,11 @@ def create_test_db():
 @pytest.fixture
 def guard(db_path):
     """初始化ImmunityGuard实例"""
-    from organs.immunity_guard import ImmunityGuard
     return ImmunityGuard(db_path)
 
 
 def test_guard_creation(db_path, create_test_db):
     """测试ImmunityGuard实例创建"""
-    from organs.immunity_guard import ImmunityGuard
     guard = ImmunityGuard(db_path)
     assert guard is not None, "ImmunityGuard实例应该被创建"
     assert guard.db_path is not None, "数据库路径应该被设置"
