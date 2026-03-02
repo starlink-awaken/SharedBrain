@@ -7,9 +7,20 @@ Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: L3
 Domain: D-Execution
 Constraint: '[!!] TOOL_INVOCATION_ENFORCEMENT'
+Summary: '工具调用协议 - 定义安全工具调用的接口和约束'
 ---
 
 # 🔧 工具调用规范
+## 0. 形式化摘要 ≝
+
+```logic
+Execution ≡ Task_Orchestration + Agent_Lifecycle + Tool_Invocation
+Symphony ≡ Anchoring + Scaffolding + Implementation + Polishing
+Safety ≡ Membrane + Audit + Rollback
+Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+```
+
+
 
 ## 概述
 

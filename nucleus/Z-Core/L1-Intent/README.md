@@ -7,7 +7,7 @@ Owner: '@Prime'
 Created: '2026-03-01'
 Updated: '2026-03-01'
 Version: 1.0.0
-Authority: nucleus/Z-Core/L0-Genome/
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Upstream: nucleus/Z-Spore/
 Membrane:
   Protocol: Portal_Contract_v1

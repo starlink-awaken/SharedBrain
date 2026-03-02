@@ -1,6 +1,16 @@
-import unittest
-import sys
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import os
+import sys
+import unittest
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
@@ -9,6 +19,7 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Immunity/organs"))
 
 from syntax_auditor import SyntaxAuditor
+
 
 class TestPhagocyteAudit(unittest.TestCase):
     def setUp(self):

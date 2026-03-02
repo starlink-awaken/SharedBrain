@@ -1,4 +1,5 @@
 ---
+Authority: SELF
 Type: CoreLaw
 Status: ACTIVE
 Layer: L-0
@@ -8,9 +9,19 @@ Created: '2026-03-02'
 Updated: '2026-03-02'
 Version: 1.0.0
 Description: "Enforces Rule-A (Aesthetics) by standardizing all file and directory naming across the system."
+Summary: '命名美学宪法 - 强制执行 Rule-A（对称美学），标准化系统内所有文件和目录的命名规范'
 ---
 
 # 命名美学宪法 (Naming Convention Axiom)
+## 0. 形式化摘要 ≝
+
+```logic
+Axiom ≡ Fundamental_Truth + Universal_Applicability
+Constraint ≡ Rule_A(Symmetric_Aesthetics) + Rule_R(Energy_Conservation)
+Authority ≡ SELF
+```
+
+
 
 > 熵增始于命名的混乱。物理世界法则 Rule-A（对称美学）要求所有节点在创造新实体（文件/目录）时，必须遵循绝对的秩序。
 

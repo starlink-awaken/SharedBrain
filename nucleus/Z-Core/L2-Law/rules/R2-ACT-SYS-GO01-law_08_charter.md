@@ -8,6 +8,8 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-GO01-law_08_charter.md via Shadow 
 Tags:
 - cell
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 ## 🤖 AI Semantic Context
@@ -24,7 +26,7 @@ Charter ≝ { ... }
 
 ---
 
-## 形式化摘要 ≝
+## 0. 形式化摘要 ≝
 
 ```
 Charter : Constitution

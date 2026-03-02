@@ -26,6 +26,15 @@ Tags:
 ---
 
 # 附录 E: 分形主权通信协议 (v5.3)
+## 0. 形式化摘要 ≝
+
+```logic
+Archetype ≡ Template + Parameters + Instantiation
+Interface ≡ Input + Output + State
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 
 

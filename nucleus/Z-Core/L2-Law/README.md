@@ -7,7 +7,7 @@ Owner: '@Prime'
 Created: '2026-03-01'
 Updated: '2026-03-01'
 Version: 1.0.0
-Authority: nucleus/Z-Core/L0-Genome/
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Upstream: nucleus/Z-Core/L1-Intent/
 Membrane:
   Protocol: Portal_Contract_v1

@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-17_engine_topology_axiom.md v
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🧬 17-核心引擎拓扑公理 (Core Engine Topology Axiom)

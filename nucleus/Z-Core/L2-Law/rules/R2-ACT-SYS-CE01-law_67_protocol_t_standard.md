@@ -1,4 +1,5 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Archetype_Source: Z-Spore/archetypes/cells/law_67_protocol_t_standard.md
 Class: Cell
 Created: '2026-03-01'

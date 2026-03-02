@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-13_omni_bus_axiom.md via Shad
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🌀 13-全息总线与层级调控公理 (Omni-Bus & Hierarchical Regulation Axiom)

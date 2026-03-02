@@ -1,6 +1,16 @@
-import unittest
-import sys
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import os
+import sys
+import unittest
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
@@ -8,6 +18,7 @@ BOS_ROOT = Path(os.getcwd())
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Genesis/organs"))
 
 from refactoring_engine import RefactoringEngine
+
 
 class TestRefactoringEngine(unittest.TestCase):
     def setUp(self):
@@ -21,9 +32,9 @@ class TestRefactoringEngine(unittest.TestCase):
             "owner": "@Tester",
             "summary": "Testing refactor"
         }
-        
+
         refactored = self.engine.apply_template("l3_organ", legacy_code, metadata)
-        
+
         self.assertIn("Type: Organ", refactored)
         self.assertIn("@Tester", refactored)
         self.assertIn("BaseMembrane", refactored)

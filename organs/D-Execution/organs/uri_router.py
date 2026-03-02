@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution_Organ ≡ Task_Executor
+# 内涵 ≝ {Execute, Orchestrate, Manage}
+# 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
+# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
+# =============================================================================
+
 """
 ---
 Type: Interface

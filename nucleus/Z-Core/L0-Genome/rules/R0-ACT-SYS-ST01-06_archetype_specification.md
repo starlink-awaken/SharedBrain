@@ -7,9 +7,20 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-ST01-06_archetype_specification.md
 Tags:
 - gene
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # 📐 06-全息原型物理规范 (Archetype Physical Specification)
+## 0. 形式化摘要 ≝
+
+```logic
+Protocol ≡ Constraints + Implementation + Verification
+Standard ≡ Interface + Contract + Validation
+Authority ≡ nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 ## 0. 落地 Schema ≝
 

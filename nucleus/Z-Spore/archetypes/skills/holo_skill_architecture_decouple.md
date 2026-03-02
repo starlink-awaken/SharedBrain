@@ -9,9 +9,20 @@ Archetype:
   Parameters:
   - name: ROOT
     placeholder: '{{BOS_ROOT}}'
+
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 ---
 
 # 🏗️ 全息技能：架构解耦 (Architecture Decoupling)
+## 0. 形式化摘要 ≝
+
+```logic
+Skill ≡ Capability + Trigger + Response
+Activation ≡ Condition + Context + Execution
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 ## 技能定义
 

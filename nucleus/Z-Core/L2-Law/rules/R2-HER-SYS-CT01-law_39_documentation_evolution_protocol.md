@@ -29,6 +29,15 @@ Tags:
 ---
 
 # 文档演化协议 (Documentation Evolution Protocol)
+## 0. 形式化摘要 ≝
+
+```logic
+Law ≡ Constraint + Enforcement + Penalty
+Protocol ≡ Procedure + Validation + Audit
+Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+```
+
+
 
 
 
@@ -206,7 +215,6 @@ Type: Document | Protocol | Standard | Knowledge | Matrix
 Status: ACTIVE | DRAFT | DEPRECATED | ARCHIVED | REVIEW
 Version: 'X.Y.Z'
 Owner: '@Worker-Name'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Created: 'YYYY-MM-DD'
 Updated: 'YYYY-MM-DD'  # 可选，重大更新时添加
 Layer: L-2 | L-1 | L0 | L1 | L2 | L3 | L4

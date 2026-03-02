@@ -11,6 +11,22 @@ Tags:
 - differentiated
 ---
 
+## 0. 形式化摘要 ≝
+
+```
+MemoryController : Organ
+内涵 ≝ {Storage, Retrieval, ThreePartyConsistency, MnemosyneProtocol}
+外延 ≝ {o | o ∈ D-Memory ∧ persists(o, Knowledge)}
+公理 ≝
+    (ME1) MemoryController ⊑ BaseMembrane
+    (ME2) ∀k ∈ Knowledge: stores(k) ∧ retrieves(k)
+    (ME3) implements(3PC) ⇒ consistent(SQLite, Git, Vector)
+    (ME4) ∀memory: has_metadata(memory)
+    (ME5) sync_mode ∈ {realtime, batch}
+前置 ⊣ {D-Genesis: BaseMembrane, D-Genesis: Config, D-Genesis: MnemosyneProtocol}
+功能 ⊢ {StoreMemories, RetrieveMemories, SyncAcross3PC}
+```
+
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
 import sys, os
 from pathlib import Path

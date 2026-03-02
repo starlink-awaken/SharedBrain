@@ -1,4 +1,5 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Archetype_Source: Z-Spore/archetypes/cells/law_36_deep_dive_protocol.md
 Class: Cell
 Created: '2026-03-01'
@@ -110,4 +111,4 @@ graph LR
 - **RFC (Request for Comments)**: 如果决策涉及标准变更，产出 RFC。
 - **任务清单 (Task List)**: 后续执行的 Action Items。
 
----
+---Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md

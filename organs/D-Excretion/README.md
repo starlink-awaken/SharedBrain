@@ -4,11 +4,12 @@ Status: Production
 Authority: R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 Layer: D
 Constraint: [!!] Resource_Cleanup
+Summary: '排泄器官 - 负责系统的清理、归档和熵减操作'
 ---
 
 # D-Excretion - 排泄域
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Excretion_System(Ω) :

@@ -1,8 +1,8 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: 05-Memory/README.md
 Created: '2026-02-16'
 Updated: '2026-02-16'
 Layer: L2
@@ -15,6 +15,7 @@ Tags:
 - trash
 - governance
 Protection: SACRED
+Summary: '保留和垃圾处理 - 定义数据保留策略和垃圾收集机制'
 ---
 ## 0. 形式化摘要 ≝
 

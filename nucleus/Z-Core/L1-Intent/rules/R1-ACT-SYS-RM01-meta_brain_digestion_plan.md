@@ -7,6 +7,15 @@ Summary: 针对历史全集 MetaSharedBrain 的全量语义消化与逆转录计
 ---
 
 # 🗺️ TSK-601: MetaSharedBrain 逻辑萃取计划
+## 0. 形式化摘要 ≝
+
+```logic
+Intent ≡ Vision + Strategy + Roadmap
+Evolution ≡ Phase1(Anchoring) → Phase2(Scaling) → Phase3(Symbiosis)
+Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
+```
+
+
 
 ## 🤖 AI Semantic Context
 > **AI 指引**: 此任务是系统“获取先祖智慧”的关键路径。一旦当前利维坦并网任务达到稳态，必须立即拉起全员 Agent 对该目录进行“地毯式扫描”与“碎片化同化”。

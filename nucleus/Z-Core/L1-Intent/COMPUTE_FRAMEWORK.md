@@ -1,14 +1,28 @@
+---
+Type: Markdown
+Status: Active
+Authority: SELF
+---
+
 """
 ---
 Type: Framework
 Status: ACTIVE
 Version: 2.2.0
 Owner: '@Prime'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md
 Summary: B-OS 全域算力供应链模型 (HCSM) - 利维坦 30+ 资源大一统框架。
 ---
 """
 # 🕸️ B-OS 全域算力框架 (HRAM v2.2)
+## 0. 形式化摘要 ≝
+
+```logic
+Intent ≡ Vision + Strategy + Roadmap
+Evolution ≡ Phase1(Anchoring) → Phase2(Scaling) → Phase3(Symbiosis)
+Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
+```
+
+
 
 ## 1. 供应链三层拓扑 (The Triple-Layer Topology)
 

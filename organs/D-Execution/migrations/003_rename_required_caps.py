@@ -1,11 +1,21 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution_Organ ≡ Task_Executor
+# 内涵 ≝ {Execute, Orchestrate, Manage}
+# 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
+# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
+# =============================================================================
+
 """Module for renaming required_caps to required_capabilities in metabolic ledger."""
-import os
 import sqlite3
+
 
 def migrate():
     """Renames required_caps to required_capabilities."""
     db_path = "organs/D-Execution/data/tasks.db"
-    
+
     conn = sqlite3.connect(db_path)
     try:
         print(f"Renaming column in {db_path}...")

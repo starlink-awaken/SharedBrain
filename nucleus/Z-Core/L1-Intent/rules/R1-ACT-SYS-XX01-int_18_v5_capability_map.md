@@ -30,7 +30,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是系统的意图扩展描述，辅助你理解当前任务的宏观背景。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Capability_Map ≝ {

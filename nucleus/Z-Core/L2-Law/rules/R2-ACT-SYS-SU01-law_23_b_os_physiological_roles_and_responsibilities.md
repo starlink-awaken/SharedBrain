@@ -8,9 +8,20 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-SU01-law_23_b_os_physiological_rol
 Tags:
 - cell
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # 🧬 B-OS 生理系统角色与职责协议
+## 0. 形式化摘要 ≝
+
+```logic
+Law ≡ Constraint + Enforcement + Penalty
+Protocol ≡ Procedure + Validation + Audit
+Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+```
+
+
 
 
 

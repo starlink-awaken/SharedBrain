@@ -4,9 +4,19 @@ Status: ACTIVE
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md
 Layer: L0
 Constraint: '[!!] ARCHETYPE_SPEC'
+Summary: '原型规范 - 定义 Worker、Synapse 和 Cell 原型的标准规范和接口'
 ---
 
 # 📐 06-全息原型物理规范 (Archetype Physical Specification)
+## 0. 形式化摘要 ≝
+
+```logic
+DNA ≡ Axiom + Protocol + Standard
+Evolution ≡ Mutation + Differentiation + Phagocytosis
+Authority ≡ SELF
+```
+
+
 
 ## 0. 落地 Schema ≝
 

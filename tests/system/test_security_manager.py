@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import importlib.util
 import sys
 from pathlib import Path
@@ -6,7 +16,7 @@ import pytest
 
 
 def _load_module(name: str, rel_path: str):
-    abs_path = Path(__file__).parent.parent / rel_path
+    abs_path = Path(__file__).parent.parent.parent / rel_path
     spec = importlib.util.spec_from_file_location(name, str(abs_path))
     if spec is None or spec.loader is None:
         raise ImportError(f"failed_to_load_module: {name} from {rel_path}")

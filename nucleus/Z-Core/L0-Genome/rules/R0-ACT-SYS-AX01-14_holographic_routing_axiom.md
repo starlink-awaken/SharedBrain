@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-14_holographic_routing_axiom.
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🌐 14-全息拓扑路由与寻址公理 (Holographic Routing & Addressing Axiom)

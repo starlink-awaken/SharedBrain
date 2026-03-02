@@ -8,9 +8,21 @@ Created: '2026-03-02'
 Updated: '2026-03-02'
 Version: 1.0.0
 Description: "Enforces Rule-A (Aesthetics) by standardizing all file and directory naming across the system."
+
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Summary: '命名规范 - 强制执行 Rule-A（对称美学），标准化所有节点命名的绝对秩序'
 ---
 
 # 命名美学公理 (Naming Convention Axiom)
+## 0. 形式化摘要 ≝
+
+```logic
+DNA ≡ Axiom + Protocol + Standard
+Evolution ≡ Mutation + Differentiation + Phagocytosis
+Authority ≡ SELF
+```
+
+
 
 > 熵增始于命名的混乱。物理世界法则 Rule-A（对称美学）要求所有节点在创造新实体（文件/目录）时，必须遵循绝对的秩序。
 

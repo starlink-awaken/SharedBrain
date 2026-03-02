@@ -7,6 +7,16 @@ Summary: 关于 R2-ACT-SYS-PT01-data_integrity_protocol.md 的逻辑定义。
 Tags:
 - cell
 - differentiated
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # Protocol: data_integrity
+## 0. 形式化摘要 ≝
+
+```logic
+Archetype ≡ Template + Parameters + Instantiation
+Interface ≡ Input + Output + State
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+

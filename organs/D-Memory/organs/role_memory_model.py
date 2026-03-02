@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Memory_Organ ≡ Memory_System
+# 内涵 ≝ {Store, Retrieve, Index, Compact}
+# 外延 ≝ {m | m ∈ D-Memory ∧ persists(m, Knowledge)}
+# 功能 ⊢ {StoreMemories, RetrieveMemories, MaintainIndex}
+# =============================================================================
+
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum

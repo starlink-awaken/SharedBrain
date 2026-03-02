@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-10_holographic_metadata_axiom
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🧬 08-全息元数据标准公理 (Holographic Metadata Axiom)
@@ -14,7 +16,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 本公理规定了 B-OS 资产的“逻辑身份证”标准。严禁创建元数据残缺的节点。元数据必须包含：分类等级、生命周期、主权归属、拓扑网络、认知摘要和物理指纹。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Node_Identity ≝ {

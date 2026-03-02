@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-GN01-02_genesis.md via Shadow Reas
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🧬 创世分化协议 (Genesis Protocol)

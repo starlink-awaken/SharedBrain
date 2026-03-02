@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution_Organ ≡ Task_Executor
+# 内涵 ≝ {Execute, Orchestrate, Manage}
+# 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
+# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -11,10 +21,21 @@ Summary: '意图消化器 (IntentDigestor)：负责将原始意图拆解为 Inte
 ---
 """
 import json
+import os
+import re
 import sqlite3
+import sys
 
 from base_membrane import BaseMembrane
 from intent_particle import IntentParticle, MetabolicStage
+
+# 注入神经网关 (Surgery 5: Dynamic Digestion)
+BOS_ROOT = os.environ.get("BOS_ROOT", ".")
+sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
+try:
+    from cognitive_gateway import Gateway
+except ImportError:
+    Gateway = None
 
 
 class IntentDigestor(BaseMembrane):
@@ -23,6 +44,7 @@ class IntentDigestor(BaseMembrane):
     def __init__(self, db_path: str = "organs/D-Execution/data/tasks.db"):
         super().__init__(metadata_path="organs/D-Execution/organs/intent_digestor.py")
         self.db_path = db_path
+        self.gateway = Gateway
         self._init_metabolic_ledger()
 
     def _init_metabolic_ledger(self):
@@ -76,11 +98,12 @@ class IntentDigestor(BaseMembrane):
         self._persist_particle(particle)
         return particle
 
-    def digest(self, root_particle: IntentParticle) -> list[IntentParticle]:
+    def digest(self, root_particle: IntentParticle, use_llm: bool = False) -> list[IntentParticle]:
         """消化意图：执行语义拆解逻辑。
 
         Args:
             root_particle: 待消化的根意图粒子。
+            use_llm: 是否使用动态 LLM 拆解。
 
         Returns:
             生成的子粒子列表。
@@ -90,32 +113,114 @@ class IntentDigestor(BaseMembrane):
         # 1. 更新根节点状态
         self._update_particle_stage(root_particle.id, MetabolicStage.DIGESTING)
 
-        # 2. 语义拆解 (目前采用启发式 + 预设模式)
-        sub_particles = []
+        # 2. 决策：动态还是静态
+        if use_llm and self.gateway:
+            sub_particles = self._dynamic_decomposition(root_particle)
+        else:
+            sub_particles = self._static_decomposition(root_particle)
 
+        # 3. 物理落盘
+        for p in sub_particles:
+            self._persist_particle(p)
+            print(f"  └─ 孵化意图粒子: {p.id} ({p.intent})")
+
+        return sub_particles
+
+    def _dynamic_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
+        """调用本地 LLM 进行动态任务研磨"""
+        print("🧠 [Digestor] 正在启动本地算力进行动态拆解...")
+
+        # 建立拆解公理 Prompt
+        prompt = f"""
+        你作为 SharedBrain B-OS 的核心拆解引擎，请将以下意图拆解为 2-5 个具备依赖关系的子任务粒子。
+        意图: {root.intent}
+
+        输出格式必须为纯 JSON 数组，每个元素包含:
+        - intent: 任务描述
+        - caps: 所需能力列表 (例如: infra.scan, code.python, docs.write)
+        - eu: 预估能量消耗 (0.1 - 5.0)
+        - deps: 依赖项在数组中的索引列表 (例如: [0] 表示依赖第一个任务)
+
+        示例输出:
+        [
+            {{"intent": "任务A", "caps": ["infra"], "eu": 0.5, "deps": []}},
+            {{"intent": "任务B", "caps": ["code"], "eu": 1.5, "deps": [0]}}
+        ]
+        """
+
+        # 为了提高智力，注入核心架构上下文
+        seeds = ["nucleus/Z-Microkernel/organs", "organs/D-Execution/organs"]
+        response = self.gateway.call(prompt, iq_req=7.0, spec="architect", seed_node_ids=seeds)
+
+        if response.get("status") != "success":
+            print("⚠️ [Digestor] 动态拆解失败，回退至静态模式")
+            return self._static_decomposition(root)
+
+        try:
+            # 兼容性解析: 检查响应内容类型 (Surgery 5.1)
+            raw_content = response.get("content")
+
+            if isinstance(raw_content, list):
+                plan = raw_content
+            elif isinstance(raw_content, str):
+                # 清洗并解析 JSON
+                match = re.search(r'\[.*\]', raw_content, re.DOTALL)
+                if not match: raise ValueError("No JSON array found in LLM string response")
+                plan = json.loads(match.group(0))
+            else:
+                raise ValueError(f"Unsupported content type: {type(raw_content)}")
+
+            # 物理映射为 IntentParticle 对象
+            particles = []
+            for item in plan:
+                p = IntentParticle(
+                    parent_id=root.id,
+                    root_id=root.root_id,
+                    intent=item.get("intent", "未命名子任务"),
+                    required_capabilities=item.get("caps", ["general"]),
+                    estimated_eu=float(item.get("eu", 1.0)),
+                    symphony_phase=3
+                )
+                particles.append(p)
+
+            # 建立依赖链路
+            for i, item in enumerate(plan):
+                for dep_idx in item.get("deps", []):
+                    if dep_idx < len(particles):
+                        particles[i].dependencies.append(particles[dep_idx].id)
+
+            return particles
+
+        except Exception as e:
+            print(f"⚠️ [Digestor] 响应解析失败: {e}. 响应内容: {response.get('content')[:100]}...")
+            return self._static_decomposition(root)
+
+    def _static_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
+        """静态拆解逻辑 (回退模式)"""
+        sub_particles = []
         # 模式 A: 架构演化类任务
-        if "架构" in root_particle.intent or "重构" in root_particle.intent:
+        if "架构" in root.intent or "重构" in root.intent:
             p1 = IntentParticle(
-                parent_id=root_particle.id,
-                root_id=root_particle.root_id,
-                intent=f"全息图谱扫描: {root_particle.intent[:30]}",
+                parent_id=root.id,
+                root_id=root.root_id,
+                intent=f"全息图谱扫描: {root.intent[:30]}",
                 required_capabilities=["infra.scan", "hifi.read"],
                 symphony_phase=2,
                 estimated_eu=0.3
             )
             p2 = IntentParticle(
-                parent_id=root_particle.id,
-                root_id=root_particle.root_id,
-                intent=f"逻辑实现: {root_particle.intent[:30]}",
+                parent_id=root.id,
+                root_id=root.root_id,
+                intent=f"逻辑实现: {root.intent[:30]}",
                 required_capabilities=["code.implementation"],
                 symphony_phase=3,
                 dependencies=[p1.id],
                 estimated_eu=1.5
             )
             p3 = IntentParticle(
-                parent_id=root_particle.id,
-                root_id=root_particle.root_id,
-                intent=f"打磨与文档: {root_particle.intent[:30]}",
+                parent_id=root.id,
+                root_id=root.root_id,
+                intent=f"打磨与文档: {root.intent[:30]}",
                 required_capabilities=["documentation", "code.refinement"],
                 symphony_phase=4,
                 dependencies=[p2.id],
@@ -125,29 +230,23 @@ class IntentDigestor(BaseMembrane):
         else:
             # 模式 B: 通用任务拆解
             p1 = IntentParticle(
-                parent_id=root_particle.id,
-                root_id=root_particle.root_id,
-                intent=f"上下文分析: {root_particle.intent[:30]}",
+                parent_id=root.id,
+                root_id=root.root_id,
+                intent=f"上下文分析: {root.intent[:30]}",
                 required_capabilities=["theoretical.modeling"],
                 symphony_phase=1,
                 estimated_eu=0.2
             )
             p2 = IntentParticle(
-                parent_id=root_particle.id,
-                root_id=root_particle.root_id,
-                intent=f"具体执行: {root_particle.intent[:30]}",
+                parent_id=root.id,
+                root_id=root.root_id,
+                intent=f"具体执行: {root.intent[:30]}",
                 required_capabilities=["heavy-lifting"],
                 symphony_phase=3,
                 dependencies=[p1.id],
                 estimated_eu=1.0
             )
             sub_particles = [p1, p2]
-
-        # 3. 物理落盘
-        for p in sub_particles:
-            self._persist_particle(p)
-            print(f"  └─ 孵化意图粒子: {p.id} ({p.intent})")
-
         return sub_particles
 
     def fail_particle(self, p_id: str, reason: str):

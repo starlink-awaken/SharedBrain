@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ System_Bus
+# 内涵 ≝ {Routing, Scheduling, Communication}
+# 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
+# 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -27,7 +37,7 @@ class CapabilityMatcher(BaseMembrane):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/capability_matcher.py")
         self.role_manager = role_manager
 
-    def match(self, particle) -> Optional[Any]:
+    def match(self, particle) -> Any | None:
         """根据意图粒子的需求，从所有活跃角色中寻找最匹配的一项。
 
         Args:
@@ -54,7 +64,7 @@ class CapabilityMatcher(BaseMembrane):
 
         return best_match
 
-    def _score_role(self, role, required: List[str]) -> float:
+    def _score_role(self, role, required: list[str]) -> float:
         """为角色评分。必须满足所有 required_capabilities。
 
         评分逻辑：满足度 + 专长匹配度。

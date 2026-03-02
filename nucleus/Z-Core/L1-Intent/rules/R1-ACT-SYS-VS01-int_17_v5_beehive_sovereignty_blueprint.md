@@ -26,6 +26,15 @@ Tags:
 ---
 
 # 🐝 SharedBrain V5.0：蜂巢主权生态总纲 (The Hive Sovereignty)
+## 0. 形式化摘要 ≝
+
+```logic
+Intent ≡ Vision + Strategy + Roadmap
+Evolution ≡ Phase1(Anchoring) → Phase2(Scaling) → Phase3(Symbiosis)
+Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
+```
+
+
 
 
 

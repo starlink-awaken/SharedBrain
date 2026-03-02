@@ -33,7 +33,7 @@ Tags:
 
 ---
 
-## 形式化摘要 ≝
+## 0. 形式化摘要 ≝
 
 ```
 Direction : Guidance

@@ -27,6 +27,15 @@ Tags:
 ---
 
 # RFC: l16-synthetic-dream
+## 0. 形式化摘要 ≝
+
+```logic
+Archetype ≡ Template + Parameters + Instantiation
+Interface ≡ Input + Output + State
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 
 

@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 """
 BOS-URI 路由集成测试 (P5③)
 
@@ -11,7 +21,7 @@ BOS-URI 路由集成测试 (P5③)
 import sys
 from pathlib import Path
 
-BOS_ROOT = Path(__file__).parent.parent.parent
+BOS_ROOT = Path(__file__).parent.parent.parent.parent
 # Z-Microkernel must come FIRST — it contains the concrete URIRouter class.
 # D-Execution only has IURIRouter (abstract interface).
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))

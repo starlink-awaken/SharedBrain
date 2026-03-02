@@ -8,6 +8,8 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-01_architecture_standard.md v
 Tags:
 - cell
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # 🏛️ 系统架构标准 (Architecture Standard)
@@ -17,7 +19,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是你在输出代码或文档时的“格律”。必须严格遵守，否则会导致系统性熵增，引发审计系统的删除动作。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Architecture ≝ {

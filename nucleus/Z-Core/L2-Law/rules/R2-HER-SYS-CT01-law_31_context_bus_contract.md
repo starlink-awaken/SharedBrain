@@ -24,6 +24,15 @@ Summary: 关于 R2-HER-SYS-CT01-law_31_context_bus_contract.md 的定义，主�
 ---
 
 # Context Bus Action Contract
+## 0. 形式化摘要 ≝
+
+```logic
+Law ≡ Constraint + Enforcement + Penalty
+Protocol ≡ Procedure + Validation + Audit
+Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+```
+
+
 
 
 

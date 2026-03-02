@@ -7,9 +7,20 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-ST01-05_llm_interface_standard.md 
 Tags:
 - gene
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # 📐 05-语义 CPU 交互标准 (S-CPU Interface Specification)
+## 0. 形式化摘要 ≝
+
+```logic
+Protocol ≡ Constraints + Implementation + Verification
+Standard ≡ Interface + Contract + Validation
+Authority ≡ nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 ## 0. 核心接口 Schema ≝
 

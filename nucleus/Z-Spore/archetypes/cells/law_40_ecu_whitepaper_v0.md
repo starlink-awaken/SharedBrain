@@ -28,6 +28,15 @@ Tags:
 > Meta-Mechanism Reference: 05-Memory/05-knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 ## 0. Formal Abstract ≝
+## 0. 形式化摘要 ≝
+
+```logic
+Archetype ≡ Template + Parameters + Instantiation
+Interface ≡ Input + Output + State
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 
 

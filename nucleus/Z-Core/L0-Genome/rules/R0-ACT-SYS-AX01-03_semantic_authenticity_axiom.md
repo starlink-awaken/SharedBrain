@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-03_semantic_authenticity_axio
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 👁️ 绝对语义真实公理 (Semantic Authenticity Axiom)

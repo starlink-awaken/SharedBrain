@@ -1,17 +1,18 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: 00-Soul/01-genome/03-meta-rules.md
 Layer: L2
 Constraint: "[!!] MANDATORY"
 Protection: SACRED
+Summary: '系统熵增标准 - 定义系统熵增的测量和限制标准'
 ---
 
 # 🌀 系统熵值与负熵稳态标准 (System Entropy & Negentropy Standard)
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Entropy_Control(System) : 

@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 """tests/test_cognitive_bus.py — CognitiveBus v1.3.0 接口完整性测试"""
 
 import sys
@@ -5,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).parent.parent
+ROOT = Path(__file__).parent.parent.parent
 # Locate Z-Spore either at repo root or under nucleus/ (post-migration)
 if (ROOT / "nucleus" / "Z-Spore").exists():
     ZS = ROOT / "nucleus" / "Z-Spore"
@@ -127,7 +137,7 @@ def test_distill_callable(tmp_path, monkeypatch):
 
 def test_z_microkernel_symlink_points_to_z_spore():
     """Verify Z-Microkernel/organs/cognitive_bus.py is a symlink to Z-Spore/engine"""
-    link = Path(__file__).parent.parent / "Z-Microkernel" / "organs" / "cognitive_bus.py"
+    link = ROOT / "nucleus" / "Z-Microkernel" / "organs" / "cognitive_bus.py"
     # Accept either: (a) a symlink pointing to Z-Spore (old layout), or (b) the D-Execution engine holds the file
     if link.exists():
         assert (link.is_symlink() and "Z-Spore" in str(link.resolve())) or (

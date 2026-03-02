@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Executable ≡ CLI_Command
+# 内涵 ≝ {Command, Arguments, Actions}
+# 外延 ≝ {e | e ∈ bin ∧ executes(e, CLI_Task)}
+# 功能 ⊢ {ExecuteCommand, ParseArgs, SystemOperation}
+# =============================================================================
+
 import argparse
 import json
 import os

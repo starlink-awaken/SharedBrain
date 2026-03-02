@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ System_Bus
+# 内涵 ≝ {Routing, Scheduling, Communication}
+# 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
+# 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
+# =============================================================================
+
 """
 ---
 Type: Infrastructure
@@ -197,8 +207,14 @@ class BaseMembrane(ABC):
         operation = action_type if action_type in self._KNOWN_OPERATIONS else "MEMBRANE_CROSS"
 
         try:
-            # 动态加载账本以解耦（import 缓存，无重复开销）
-            from energy_ledger import EnergyLedger  # type: ignore[import-not-found,unused-ignore]
+            # 动态接驳 D-Economy 路径 (Surgery 5.2)
+            root = os.environ.get("BOS_ROOT", os.getcwd())
+            economy_path = os.path.join(root, "organs/D-Economy/organs")
+            if economy_path not in sys.path:
+                sys.path.append(economy_path)
+
+            # 动态加载账本以解耦
+            from energy_ledger import EnergyLedger
             ledger = EnergyLedger()
             ledger.deduct_eu(self._agent_id, operation, ref_id=action_type)
         except Exception as e:

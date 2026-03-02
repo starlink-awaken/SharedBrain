@@ -1,3 +1,9 @@
+---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+---
+
 # Code of Conduct (The B-OS Community Covenant)
 
 As builders of the SharedBrain (B-OS) digital ecosystem, we pledge to maintain a space that is focused, rigorous, and respectful.

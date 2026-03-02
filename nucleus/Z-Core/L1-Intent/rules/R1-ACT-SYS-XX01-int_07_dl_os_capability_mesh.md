@@ -25,6 +25,15 @@ Tags:
 ---
 
 # 🌐 数字生命操作系统 (DL-OS) 与生态能力网格 (Capability Mesh) 架构设计
+## 0. 形式化摘要 ≝
+
+```logic
+Intent ≡ Vision + Strategy + Roadmap
+Evolution ≡ Phase1(Anchoring) → Phase2(Scaling) → Phase3(Symbiosis)
+Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
+```
+
+
 
 
 

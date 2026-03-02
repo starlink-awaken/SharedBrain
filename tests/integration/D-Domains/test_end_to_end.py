@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import os
 import shutil
 import sys
@@ -5,7 +15,7 @@ import tempfile
 import unittest
 
 # Add paths
-base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
+base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../'))
 sys.path.append(base_path)
 sys.path.append(os.path.join(base_path, 'organs/D-Memory/organs'))
 sys.path.append(os.path.join(base_path, 'nucleus/Z-Microkernel/organs'))

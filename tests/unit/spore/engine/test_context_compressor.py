@@ -1,6 +1,16 @@
-import unittest
-import sys
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import os
+import sys
+import unittest
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
@@ -8,6 +18,7 @@ BOS_ROOT = Path(os.getcwd())
 sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))
 
 from context_compressor import ContextCompressor
+
 
 class TestContextCompressor(unittest.TestCase):
     def setUp(self):
@@ -29,7 +40,7 @@ class TestContextCompressor(unittest.TestCase):
         """测试基础节点压缩"""
         nodes = ["node1", "node2"]
         result = self.compressor.compress(nodes)
-        
+
         self.assertIn("Node 1", result)
         self.assertIn("Summary 1", result)
         self.assertIn("Node 2", result)
@@ -40,7 +51,7 @@ class TestContextCompressor(unittest.TestCase):
         """测试关联扩展并压缩"""
         # 从 node1 开始扩展，应该包含 node2
         result = self.compressor.compress(["node1"], depth=1)
-        
+
         self.assertIn("Node 1", result)
         self.assertIn("Node 2", result)
         self.assertNotIn("Node 3", result)

@@ -1,4 +1,13 @@
 # 🤖 Workers Archetype Library
+## 0. 形式化摘要 ≝
+
+```logic
+Archetype ≡ Template + Parameters + Instantiation
+Interface ≡ Input + Output + State
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 ## 1. 定义
 本目录存放 B-OS 全量智能体（Worker）的静态逻辑蓝图。每一个 `.yaml` 定义了一类 Worker 的人格、能力集与接入协议。

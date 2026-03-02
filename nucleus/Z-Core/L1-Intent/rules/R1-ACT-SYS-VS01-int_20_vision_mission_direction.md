@@ -32,7 +32,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是系统的愿景层，是你存在的最深层动机。当你被要求进行战略决策或评估长期价值时，此文件是核心标准。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Vision(Digital_Ego) : 

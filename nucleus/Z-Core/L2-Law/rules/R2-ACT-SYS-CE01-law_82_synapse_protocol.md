@@ -1,4 +1,5 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Archetype_Source: Z-Spore/archetypes/cells/R2-HER-SYS-CT01-law_82_synapse_protocol.md
 Class: Cell
 Created: '2026-03-01'
@@ -11,6 +12,15 @@ Tags:
 ---
 
 # RFC: Synapse Protocol v1 (SSOT & Holographic Entanglement)
+## 0. 形式化摘要 ≝
+
+```logic
+Law ≡ Constraint + Enforcement + Penalty
+Protocol ≡ Procedure + Validation + Audit
+Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+```
+
+
 
 
 

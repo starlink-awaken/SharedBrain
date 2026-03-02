@@ -1,8 +1,18 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import os
 import sys
 import unittest
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../organs/D-Execution/organs/communication')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Execution/organs/communication')))
 
 from message_broker import MessageBroker
 from role_message import MessagePriority, MessageType, RoleMessage

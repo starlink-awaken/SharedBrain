@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-16_archetype_library_axiom.md
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🧬 16-全息原型库与萃取演化公理 (Holographic Archetype Library & Distillation Axiom)

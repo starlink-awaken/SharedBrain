@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-GN01-01_differentiation_protocol.m
 Tags:
 - gene
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
+
 ---
 
 # 🧬 遗传分化协议 (The Differentiation Protocol) v6.0
@@ -16,7 +18,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 作为 AI，这是你进行“代码生成”或“系统扩展”时的元操作手册。当你被要求“孵化一个新器官”时，应参考此处流程。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 CRL_Deep_Differentiation(Pulse) : 

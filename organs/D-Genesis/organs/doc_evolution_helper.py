@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Genesis_Organ ≡ Evolution_Engine
+# 内涵 ≝ {Evolve, Create, Transform}
+# 外延 ≝ {g | g ∈ D-Genesis ∧ evolves(g, System)}
+# 功能 ⊢ {EvolveSystem, CreateComponents, TransformStructure}
+# =============================================================================
+
 import argparse
 from datetime import datetime
 from pathlib import Path

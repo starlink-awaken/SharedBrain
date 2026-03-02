@@ -1,14 +1,15 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: 00-soul/01-genome/02-genesis.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Layer: L3
 Constraint: '[!]'
+Summary: '元规则草案 v6 - 定义系统创生的高层规则和协议'
 ---
 
 # ⚖️ 元规则 (META RULES)
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 META_RULES : Rule ⊂ Constraint

@@ -1,10 +1,11 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
-Authority: 00-soul/01-genome/02-genesis.md
 Layer: L2
 Constraint: '[!]'
 Protection: SACRED
+Summary: '语义文件系统 - 定义具有语义感知能力的文件系统'
 ---
 
 ## 0. 形式化摘要 ≝

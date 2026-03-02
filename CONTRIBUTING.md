@@ -1,3 +1,9 @@
+---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+---
+
 # Contributing to SharedBrain (B-OS)
 
 Welcome, Creator. We are thrilled that you want to contribute to the evolution of SharedBrain B-OS. 

@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution_Organ ≡ Task_Executor
+# 内涵 ≝ {Execute, Orchestrate, Manage}
+# 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
+# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -127,33 +137,44 @@ class ArterialOrchestrator(BaseMembrane):
 
         # 动态扫描与拉起 (On-Demand CLI Spawning)
         print(f"⚠️ [Orchestrator] 无在线实例。尝试动态拉起外部工具补位 '{capability}'...")
-        
+
         # 定义一个备用军械库 (可以从 YAML 中读取，这里硬编码演示)
         armory = {
             "code.refinement": {"cmd": "claude -p", "role": "On-Demand Coder", "id": "ondemand_claude"},
             "infra.scan": {"cmd": "echo '[Mock Aider] Scanning...'", "role": "On-Demand Scanner", "id": "ondemand_aider"}
         }
-        
+
         if capability in armory:
             tool = armory[capability]
-            import subprocess
             import os
             import threading
-            
+
             def _spawn_cli_worker():
                 print(f"🚀 [Orchestrator] 拉起按需进程: {tool['id']} ({tool['cmd']})")
                 env = os.environ.copy()
                 env["BOS_ROLE_NAME"] = tool['role']
                 # 让 CLI 知道 MCP 服务器的入口
                 env["MCP_SERVER_URL"] = "sqlite://~/.bos-mcp/messages.db"
-                
+
                 cmd_parts = tool["cmd"].split()
                 # 这里假设外部工具知道如何处理这些变量或执行命令。
                 # 由于是演示，我们用 subprocess.run 模拟它的短暂存活。
                 # 真实情况中，如果这个 CLI 原生支持 MCP，它启动后会自动连上来。
                 # 我们这里为了闭环，用之前写的 CliAvatarWorker 包一层。
+
                 from engine.cli_avatar_worker import CliAvatarWorker
+
+                # [Phase 2] D-Memory: Issue Cryptographic Token
+                try:
+                    from organs.D_Memory.organs.memory_gateway import global_memory_gateway
+                    mem_uri, mem_token = global_memory_gateway.issue_access_pass(tool['id'], tool['role'])
+                    env["BOS_MEMORY_URI"] = mem_uri
+                    env["BOS_MEMORY_TOKEN"] = mem_token
+                except Exception as e:
+                    print(f"⚠️ [D-Memory] Failed to issue memory pass: {e}")
+
                 worker = CliAvatarWorker(
+
                     worker_id=tool["id"],
                     cli_command=cmd_parts,
                     persona=tool["role"],
@@ -167,7 +188,7 @@ class ArterialOrchestrator(BaseMembrane):
 
             t = threading.Thread(target=_spawn_cli_worker)
             t.start()
-            
+
             # 告诉 Orchestrator，包裹投递到刚拉起的这个 ID
             return tool['id']
 

@@ -23,6 +23,15 @@ Membrane:
 ---
 
 # 🧬 05-基因突变协议 (The Mutation Protocol)
+## 0. 形式化摘要 ≝
+
+```logic
+DNA ≡ Axiom + Protocol + Standard
+Evolution ≡ Mutation + Differentiation + Phagocytosis
+Authority ≡ SELF
+```
+
+
 
 ## 🤖 AI Semantic Context
 > **AI 指引**: 严禁直接修改 `Z-Spore/dna/` 下的任何文件。任何对系统根基因的修改必须遵循本协议定义的“四阶段流程”。如果你违反此流程，系统审计将判定你的操作非法。

@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution_Organ ≡ Task_Executor
+# 内涵 ≝ {Execute, Orchestrate, Manage}
+# 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
+# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
+# =============================================================================
+
 """
 ---
 Type: Engine Component
@@ -17,24 +27,19 @@ Tags:
 """
 
 import logging
-
 import os
 import subprocess
+import sys
 import threading
 import time
-import logging
 
-import sys
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
 # Standard imports
-from Z_Microkernel.organs.bos_agent_router_bridge import agent_send, agent_receive, agent_ack
-from Z_Microkernel.organs.capability_registry import CapabilityRegistry, AgentCard
-from organs.D_Execution.organs.workspace_manager import WorkspaceManager
-from organs.D_Execution.organs.engine.context_injector import ContextInjector
-from organs.D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
+from Z_Microkernel.organs.bos_agent_router_bridge import agent_ack, agent_receive, agent_send
+from Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry
 
 logger = logging.getLogger("bos_daemon.cli_avatar_worker")
 
@@ -109,17 +114,17 @@ class CliAvatarWorker:
         logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg['phase']}...")
 
         try:
+            import sys
+
             from engine.context_injector import ContextInjector
-            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
-            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from organs.D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
+            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+            from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError  # noqa: F401
             from workspace_manager import WorkspaceManager
         except ImportError:
-            import os
             import sys
             sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
             from engine.context_injector import ContextInjector
-            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
-            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from organs.D_Economy.organs.metabolism import MetabolicMonitor, StarvationError
+            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
             from workspace_manager import WorkspaceManager
 
         # 1. Allocate Physical Sandbox (Workdir)

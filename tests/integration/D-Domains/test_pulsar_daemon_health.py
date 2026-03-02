@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 """
 Neural-Pulsar Daemon 健康检查测试 (P5④)
 
@@ -14,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-BOS_ROOT = Path(__file__).parent.parent.parent
+BOS_ROOT = Path(__file__).parent.parent.parent.parent.resolve()
 
 # 注入 organ 路径 (Z-Microkernel 必须在 D-Execution 之前以保证正确导入 URIRouter)
 _ORGAN_PATHS = [

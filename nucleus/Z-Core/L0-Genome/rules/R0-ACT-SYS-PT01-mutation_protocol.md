@@ -7,9 +7,20 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-PT01-mutation_protocol.md via Shad
 Tags:
 - gene
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # 🧬 05-基因突变协议 (The Mutation Protocol)
+## 0. 形式化摘要 ≝
+
+```logic
+Protocol ≡ Constraints + Implementation + Verification
+Standard ≡ Interface + Contract + Validation
+Authority ≡ nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 ## 🤖 AI Semantic Context
 > **AI 指引**: 严禁直接修改 `Z-Spore/dna/` 下的任何文件。任何对系统根基因的修改必须遵循本协议定义的“四阶段流程”。如果你违反此流程，系统审计将判定你的操作非法。

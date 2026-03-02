@@ -4,6 +4,7 @@ Status: Production Ready
 Authority: Z-Spore/dna/R0-ACT-SYS-LG01-01_meta_rules.md
 Layer: D-Economy
 Constraint: Must implement EU ledger with metabolic degradation and emergency loan
+Summary: '能量经济系统 - 负责 B-OS 的能量账本、代谢追踪和资源分配'
 ---
 
 # D-Economy - 能量代谢域
@@ -15,7 +16,7 @@ Constraint: Must implement EU ledger with metabolic degradation and emergency lo
 
 ---
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Economy_System(Ω) :

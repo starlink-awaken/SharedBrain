@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-02_proactivity_axiom.md via S
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🧭 主动性公理 (The Proactivity Axiom)

@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-08_membrane_protocol.md via S
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🧬 07-高保真细胞膜：可计算契约公理 (High-Fidelity Membrane Axiom)

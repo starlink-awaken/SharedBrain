@@ -4,9 +4,19 @@ Status: ACTIVE
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: L0
 Constraint: '[!!] EXTENSION_STANDARD'
+Summary: '扩展标准 - 定义 B-OS 系统扩展的接口规范和协议'
 ---
 
 # 📐 07-扩展资源标准化协议 (Extension Standardization)
+## 0. 形式化摘要 ≝
+
+```logic
+Archetype ≡ Template + Parameters + Instantiation
+Interface ≡ Input + Output + State
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 ## 1. Skill (技能) 规范
 - **路径**: `Z-Spore/archetypes/skills/`

@@ -1,10 +1,11 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
-Authority: 00-soul/01-genome/02-genesis.md
 Protection: SACRED
 Layer: L2
 Constraint: '[!]'
+Summary: '系统接口标准 - 定义系统间通信的标准接口'
 ---
 
 > Meta-Mechanism Reference: 05-Memory/05-knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md

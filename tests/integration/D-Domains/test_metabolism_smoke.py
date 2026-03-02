@@ -1,9 +1,19 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import os
 import sys
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
+BOS_ROOT = Path(__file__).parent.parent.parent.parent.resolve()
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
 _ORGAN_PATHS = [

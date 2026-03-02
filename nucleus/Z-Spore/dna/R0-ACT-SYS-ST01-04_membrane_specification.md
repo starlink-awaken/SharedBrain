@@ -26,6 +26,15 @@ Tags:
 ---
 
 # 📐 04-物理细胞膜执行标准 (Physical Membrane Specification)
+## 0. 形式化摘要 ≝
+
+```logic
+DNA ≡ Axiom + Protocol + Standard
+Evolution ≡ Mutation + Differentiation + Phagocytosis
+Authority ≡ SELF
+```
+
+
 
 ## 0. 落地 Schema ≝
 

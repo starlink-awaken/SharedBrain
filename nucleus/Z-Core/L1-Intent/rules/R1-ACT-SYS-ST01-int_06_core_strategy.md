@@ -33,7 +33,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是系统的演化路径和竞争策略。当你被要求“规划未来”或“优化执行路径”时，应参考此文件确保路径与愿景对齐。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Strategy(Survival) : 

@@ -8,9 +8,20 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-SK01-holo_skill_panic_recovery.md 
 Tags:
 - cell
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # 🚨 全息技能：Panic 自救 (Panic Recovery Protocol)
+## 0. 形式化摘要 ≝
+
+```logic
+Law ≡ Constraint + Enforcement + Penalty
+Protocol ≡ Procedure + Validation + Audit
+Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+```
+
+
 
 ## 技能定义
 

@@ -1,11 +1,21 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution_Organ ≡ Task_Executor
+# 内涵 ≝ {Execute, Orchestrate, Manage}
+# 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
+# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
+# =============================================================================
+
 """Module for updating the metabolic ledger schema with resilience columns."""
-import os
 import sqlite3
+
 
 def migrate():
     """Adds retry columns to the metabolic_particles table."""
     db_path = "organs/D-Execution/data/tasks.db"
-    
+
     conn = sqlite3.connect(db_path)
     try:
         print(f"Applying migration (resilience) to {db_path}...")
@@ -17,7 +27,7 @@ def migrate():
             ("max_retries", "INTEGER DEFAULT 3"),
             ("failure_reason", "TEXT")
         ]
-        
+
         for col_name, col_type in columns:
             try:
                 conn.execute(f"ALTER TABLE metabolic_particles ADD COLUMN {col_name} {col_type}")
@@ -27,7 +37,7 @@ def migrate():
                     print(f"  Column already exists: {col_name}")
                 else:
                     raise
-        
+
         conn.commit()
         print("Migration successful.")
     except Exception as e:

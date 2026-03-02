@@ -4,11 +4,12 @@ Status: Production
 Authority: R0-ACT-SYS-ST01-04_membrane_specification.md
 Layer: D
 Constraint: [!!] ZeroTrust_Enforcement
+Summary: '免疫系统 - 负责安全、审计、隔离和语法验证'
 ---
 
 # D-Immunity - 免疫域
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Immunity_System(Ω) :

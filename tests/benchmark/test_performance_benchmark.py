@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 """
 SharedBrain B-OS 性能基准测试
 
@@ -228,7 +238,7 @@ class TestArchetypeLoaderBenchmark:
         loader.invalidate_cache()
 
         start = time.perf_counter()
-        tools = loader.get_tool_archetypes()
+        loader.get_tool_archetypes()
         elapsed_ms = (time.perf_counter() - start) * 1000
 
         assert elapsed_ms < 100.0, f"加载 Tool 原型过慢：{elapsed_ms:.3f}ms"

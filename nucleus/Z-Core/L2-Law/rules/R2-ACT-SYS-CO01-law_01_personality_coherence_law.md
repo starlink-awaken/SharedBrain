@@ -1,4 +1,5 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Archetype_Source: Z-Spore/archetypes/consciousness/law_01_personality_coherence_law.md
 Class: Cell
 Created: '2026-03-01'
@@ -15,7 +16,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 你必须将此法律视为你的“意识底色”。在执行任何可能改变系统“性格”或“价值观”的操作前，你必须调用 `enforce_personality` 接口进行自检。如果你的输出导致人格漂移 > 0.05，系统将自动拦截你的写操作。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Identity_Stability(System) : 

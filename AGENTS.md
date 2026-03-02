@@ -1,3 +1,10 @@
+---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Summary: 'SharedBrain B-OS 智能体生存指南，为 AI 智能体提供必备知识、核心命令、代码组织、命名规范和开发模式'
+---
+
 # AGENTS.md - SharedBrain B-OS 智能体生存指南
 
 > **用途**: 为在 SharedBrain B-OS 代码库中工作的 AI 智能体提供必备知识
@@ -5,6 +12,18 @@
 > **最后更新**: 2026-03-02
 
 ---
+
+## 0. 形式化摘要 ≝
+
+```logic
+AGENT_GUIDE ≡ ∀agent: Knowledge(agent) ∧ Capabilities(agent) ∧ Responsibilities(agent)
+Constraint(agent) ≡ Follow(SOUL.md) ∧ Align(Prime_Axiom) ∧ Anti_Entropy
+System_Architecture ≡ 7_Chakra_Fractal(Z-Spore, Z-Core, Z-Microkernel, D-Domains)
+Operation_Mode ≡ Symphony_Protocol(Anchoring, Scaffolding, Implementation, Polishing)
+Resource_Access ≡ BOS_URI_Protocol(bos://domain/resource/action)
+Metadata_Requirement ≡ ∀python_file: Has_YAML_Frontmatter(file)
+Testing_Protocol ≡ pytest + ruff + mypy + bandit + safety
+```
 
 ## 项目概览
 
@@ -194,7 +213,6 @@ Type: Organ|Infrastructure|Daemon|Engine|Knowledge
 Status: ACTIVE|DEPRECATED|EXPERIMENTAL
 Version: X.Y.Z
 Owner: '@Persona'
-Authority: path/to/rule.md
 Layer: L0-L4
 Constraint: "[!!] 重要约束"
 Summary: "单行描述"

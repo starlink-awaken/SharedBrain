@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 """
 SharedBrain B-OS 全局测试 Fixtures 和配置
 
@@ -5,16 +15,14 @@ SharedBrain B-OS 全局测试 Fixtures 和配置
 """
 
 import os
-import sys
-import time
+import shutil
 import sqlite3
 import tempfile
-import shutil
+import time
 from pathlib import Path
-from unittest.mock import Mock, MagicMock
+from unittest.mock import Mock
 
 import pytest
-
 
 # ── 全局配置 ─────────────────────────────────────────────────
 
@@ -41,15 +49,15 @@ def setup_test_environment(tmp_path):
         'BOS_QUARANTINE_DIR': os.environ.get('BOS_QUARANTINE_DIR'),
         'BOS_ECONOMY_DB': os.environ.get('BOS_ECONOMY_DB'),
     }
-    
+
     # 设置测试环境变量
     os.environ['BOS_ROOT'] = str(tmp_path)
     os.environ['BOS_AUDIT_DB'] = str(tmp_path / 'test_audit.db')
     os.environ['BOS_QUARANTINE_DIR'] = str(tmp_path / 'quarantine')
     os.environ['BOS_ECONOMY_DB'] = str(tmp_path / 'test_economy.db')
-    
+
     yield
-    
+
     # 恢复原始环境变量
     for key, value in original_env.items():
         if value is None:
@@ -246,12 +254,12 @@ def assert_response_error(response):
 def measure_execution_time(func, iterations=100, *args, **kwargs):
     """测量执行时间"""
     import time
-    
+
     start = time.perf_counter()
     for _ in range(iterations):
         func(*args, **kwargs)
     elapsed_ms = (time.perf_counter() - start) * 1000 / iterations
-    
+
     return elapsed_ms
 
 
@@ -261,18 +269,18 @@ def measure_execution_time(func, iterations=100, *args, **kwargs):
 # 延迟导入 patch 以避免循环依赖
 def patch(module_path, **kwargs):
     """动态 patch 模块"""
-    from unittest.mock import patch as _patch
     import importlib
-    
+    from unittest.mock import patch as _patch
+
     module = importlib.import_module(module_path)
     patches = {}
-    
+
     for name, value in kwargs.items():
         patches[name] = _patch.object(module, name, return_value=value)
         patches[name].start()
-    
+
     yield module
-    
+
     for patcher in patches.values():
         patcher.stop()
 

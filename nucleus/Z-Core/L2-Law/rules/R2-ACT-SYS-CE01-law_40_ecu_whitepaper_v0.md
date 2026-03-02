@@ -1,4 +1,5 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Archetype_Source: Z-Spore/archetypes/cells/law_40_ecu_whitepaper_v0.md
 Class: Cell
 Created: '2026-03-01'
@@ -13,6 +14,15 @@ Tags:
 > Meta-Mechanism Reference: 05-Memory/05-knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 ## 0. Formal Abstract ≝
+## 0. 形式化摘要 ≝
+
+```logic
+Law ≡ Constraint + Enforcement + Penalty
+Protocol ≡ Procedure + Validation + Audit
+Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+```
+
+
 
 
 

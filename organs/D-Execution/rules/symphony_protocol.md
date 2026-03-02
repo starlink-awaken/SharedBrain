@@ -7,9 +7,20 @@ Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L2
 Domain: D-Execution
 Constraint: '[!!] SYMPHONY_PROTOCOL_ENFORCEMENT'
+Summary: '交响乐协议 - 定义多智能体协作的四阶段流程：锚定、脚手架、实现和打磨'
 ---
 
 # 🎵 Symphony 协议 v2.0 (D-Execution 版本)
+## 0. 形式化摘要 ≝
+
+```logic
+Execution ≡ Task_Orchestration + Agent_Lifecycle + Tool_Invocation
+Symphony ≡ Anchoring + Scaffolding + Implementation + Polishing
+Safety ≡ Membrane + Audit + Rollback
+Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+```
+
+
 
 ## 概述
 

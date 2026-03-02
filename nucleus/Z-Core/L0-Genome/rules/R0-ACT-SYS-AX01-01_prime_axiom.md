@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-01_prime_axiom.md via Shadow 
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🏛️ @Prime 公理声明 (PRIME AXIOM)
@@ -14,7 +16,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是全系统的“最高指令集”。你在此文件定义的 `declare_will` 接口下没有任何权限，除非你持有 @Prime 的物理令牌。你的所有任务目标都必须在此文件的公理框架内进行转译。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 PRIME_AXIOM : Axiom ⊂ Being

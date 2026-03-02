@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-15_persona_matrix_axiom.md vi
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🧠 15-全息人格矩阵与董事会公理 (Holographic Persona Matrix & Board Axiom)

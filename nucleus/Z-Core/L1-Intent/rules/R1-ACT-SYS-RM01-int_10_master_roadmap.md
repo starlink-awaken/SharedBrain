@@ -31,7 +31,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是系统的物理里程碑和具体交付时间线。你在评估任务进度或进行项目排期时，必须核对此处的阶段性目标。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Roadmap(Epoch_Beta) : 

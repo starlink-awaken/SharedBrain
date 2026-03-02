@@ -3,13 +3,22 @@ Type: Law
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: SOUL.md Axiom (S2), (S6)
+Authority: SOUL.md
 Layer: L2
 Constraint: [!!] HIGHEST_PRIORITY_PROTOCOL
 Summary: '求真务实协议：定义 B-OS 全员 Agent 的真实性准则与强制性自审反思闭环。'
 ---
 
 # 🧬 R2-ACT-SYS-AX01-00 求真务实与生命闭环协议
+## 0. 形式化摘要 ≝
+
+```logic
+Law ≡ Constraint + Enforcement + Penalty
+Protocol ≡ Procedure + Validation + Audit
+Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+```
+
+
 
 ## 1. 核心基因准则 (The Genetic Axioms)
 

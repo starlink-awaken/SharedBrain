@@ -4,6 +4,7 @@ Status: Production Ready
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 Layer: D-Memory
 Constraint: Must implement WM/LTM dual-layer memory with GC and forgetting curve
+Summary: '记忆器官 - 负责角色记忆、知识存储和向量检索'
 ---
 
 # D-Memory - 记忆域
@@ -15,7 +16,7 @@ Constraint: Must implement WM/LTM dual-layer memory with GC and forgetting curve
 
 ---
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Memory_System(Ω) :

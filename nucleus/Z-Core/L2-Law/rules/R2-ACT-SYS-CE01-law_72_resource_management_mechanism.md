@@ -1,4 +1,5 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Archetype_Source: Z-Spore/archetypes/cells/law_72_resource_management_mechanism.md
 Class: Cell
 Created: '2026-03-01'

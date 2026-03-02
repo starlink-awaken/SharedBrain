@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-GN01-05_phagocytosis_protocol.md v
 Tags:
 - gene
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
+
 ---
 
 # 🧬 05-吞噬同化公理 (Phagocytosis & Assimilation Axiom)

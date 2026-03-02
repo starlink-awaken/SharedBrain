@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-07_soft_coding_axiom.md via S
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🌐 软编码与物理环境抽象公理 (Soft-Coding & Environment Abstraction Axiom)

@@ -11,6 +11,22 @@ Tags:
 - differentiated
 ---
 
+## 0. 形式化摘要 ≝
+
+```
+EconomyController : Organ
+内涵 ≝ {ResourceAllocation, EnergyUnit, EU_Charge, EU_Consume}
+外延 ≝ {o | o ∈ D-Economy ∧ manages(o, EconomicResources)}
+公理 ≝
+    (EC1) EconomyController ⊑ BaseMembrane
+    (EC2) manages(EconomyController, EnergyUnit)
+    (EC3) ∀task ∈ Tasks: has_EU_allocation(task)
+    (EC4) EU_balance ≥ 0 ∧ EU_balance ≤ MAX_THRESHOLD
+    (EC5) Nectar ↔ EU_exchange_rate = 10:1
+前置 ⊣ {D-Genesis: BaseMembrane, D-Genesis: Config}
+功能 ⊢ {EU_Management, Nectar_Rewarding, Resource_Quoting}
+```
+
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
 import sys, os
 from pathlib import Path

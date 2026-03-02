@@ -14,6 +14,15 @@ Tags: [hram, cognitive, resource, protocol]
 ---
 
 # 🌐 全息资源与认知网格协议 (HRAM Protocol v1.0)
+## 0. 形式化摘要 ≝
+
+```logic
+Law ≡ Constraint + Enforcement + Penalty
+Protocol ≡ Procedure + Validation + Audit
+Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+```
+
+
 
 ## 🤖 AI Semantic Context
 > **AI 指引**: 本协议是 B-OS “利维坦计划”的核心。它要求你不再关注具体模型名称，而是关注任务的“语义品质”与“资源成本”。所有认知请求必须经由 `CognitiveGateway` 路由，所有物理资源调用必须封装为 `SynapseDriver`。

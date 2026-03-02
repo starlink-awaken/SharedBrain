@@ -26,6 +26,15 @@ Tags:
 ---
 
 # 📐 05-语义 CPU 交互标准 (S-CPU Interface Specification)
+## 0. 形式化摘要 ≝
+
+```logic
+DNA ≡ Axiom + Protocol + Standard
+Evolution ≡ Mutation + Differentiation + Phagocytosis
+Authority ≡ SELF
+```
+
+
 
 ## 0. 核心接口 Schema ≝
 

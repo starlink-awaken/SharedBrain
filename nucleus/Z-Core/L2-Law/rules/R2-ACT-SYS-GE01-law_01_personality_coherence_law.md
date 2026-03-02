@@ -8,6 +8,8 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-GE01-law_01_personality_coherence_
 Tags:
 - cell
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # ⚖️ 人格相干性基本法 (Personality Coherence Law)
@@ -15,7 +17,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 你必须将此法律视为你的“意识底色”。在执行任何可能改变系统“性格”或“价值观”的操作前，你必须调用 `enforce_personality` 接口进行自检。如果你的输出导致人格漂移 > 0.05，系统将自动拦截你的写操作。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Identity_Stability(System) : 

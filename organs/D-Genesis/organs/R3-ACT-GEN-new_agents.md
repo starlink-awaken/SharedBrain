@@ -3,15 +3,16 @@ Type: Agent-Matrix
 Status: ACTIVE
 Version: 5.0.0
 Owner: '@Prime'
-Authority: 00-soul/02-morphogenesis/03-agent-ontology.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Created: '2026-03-01'
 Layer: L4
 Constraint: "[!] MANDATORY"
+Summary: '新智能体协议 - 定义创建新智能体的标准流程'
 ---
 
 # 🎭 04-Action 角色矩阵 (Agent Matrix)
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Action_Agents ≝ {

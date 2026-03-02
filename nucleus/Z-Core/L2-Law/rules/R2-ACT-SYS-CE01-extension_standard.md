@@ -8,9 +8,20 @@ Summary: 'Auto-distilled logic for R2-ACT-SYS-CE01-extension_standard.md via Sha
 Tags:
 - cell
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # 📐 07-扩展资源标准化协议 (Extension Standardization)
+## 0. 形式化摘要 ≝
+
+```logic
+Law ≡ Constraint + Enforcement + Penalty
+Protocol ≡ Procedure + Validation + Audit
+Authority ≡ Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+```
+
+
 
 ## 1. Skill (技能) 规范
 - **路径**: `Z-Spore/archetypes/skills/`

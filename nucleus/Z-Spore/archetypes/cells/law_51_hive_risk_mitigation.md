@@ -26,6 +26,15 @@ Tags:
 ---
 
 # 🐝 蜂巢风险缓解策略 (Risk Mitigation)
+## 0. 形式化摘要 ≝
+
+```logic
+Archetype ≡ Template + Parameters + Instantiation
+Interface ≡ Input + Output + State
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 
 

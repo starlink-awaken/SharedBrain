@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-06_genesis_toolkit_axiom.md v
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🌱 原初生命工具箱公理 (Primordial Genesis Toolkit Axiom)

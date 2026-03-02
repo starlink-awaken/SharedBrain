@@ -1,4 +1,21 @@
+---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-04_membrane_specification.md
+Summary: '安全规范 - 定义 B-OS 的安全策略和协议'
+---
+
 # Alpha Security (A4)
+## 0. 形式化摘要 ≝
+
+```logic
+Immunity ≡ Defense + Audit + Quarantine
+Security ≡ Authentication + Authorization + Encryption
+Integrity ≡ Validation + Verification + Enforcement
+Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
+```
+
+
 
 本文件描述 Alpha 阶段的最小安全增强实现：RBAC 权限控制与敏感信息过滤，并给出当前接入点。
 

@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-LG01-01_meta_rules.md via Shadow R
 Tags:
 - gene
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # ⚖️ 元规则 (META RULES)

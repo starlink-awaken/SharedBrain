@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 """
 SharedBrain B-OS 集成测试场景
 
@@ -101,7 +111,6 @@ class TestMultiAgentCollaboration:
 
         # 1. 创建愿景
         vision_id = f"VIS-{int(time.time())}"
-        vision_content = "Build a new feature"
 
         # 2. 拆解为任务
         tasks = [
@@ -184,7 +193,7 @@ class TestEconomyMetabolismFlow:
         assert len(ledger.transactions) == 3
 
         # 验证交易记录
-        for i, tx in enumerate(ledger.transactions):
+        for _i, tx in enumerate(ledger.transactions):
             assert tx['amount'] < 0
             assert tx['operation'] == 'TASK_EXECUTION'
 
@@ -255,7 +264,7 @@ class TestImmunityResponseChain:
         KILL_THRESHOLD = 50
 
         # 累积违规
-        for i in range(10):
+        for _i in range(10):
             immunity.log_threat("agent-repeat", "MINOR_VIOLATION", (), 1)
 
         score = immunity.get_violation_score("agent-repeat")
@@ -297,7 +306,7 @@ class TestFullSystemIntegration:
         """完整任务生命周期"""
         # 初始化组件
         ledger = MockEnergyLedger(initial_balance=100_000.0)
-        immunity = MockImmunityGuard()
+        MockImmunityGuard()
         tasks = MockTaskRegistry()
 
         # 1. 创建任务
@@ -307,7 +316,7 @@ class TestFullSystemIntegration:
         agent_id = "agent-refiner-001"
 
         # 3. 执行任务（扣除 EU）
-        initial_balance = ledger.get_balance()
+        ledger.get_balance()
         ledger.deduct_eu(agent_id, "TASK_EXECUTION", task_id)
 
         # 4. 任务完成（奖励 Nectar）

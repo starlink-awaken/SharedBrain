@@ -1,10 +1,11 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
-Authority: 00-soul/01-genome/02-genesis.md
 Protection: SACRED
 Layer: L2
 Constraint: '[!]'
+Summary: '系统分层 - 定义 B-OS 的多层架构结构'
 ---
 
 ---

@@ -4,6 +4,7 @@ Status: Production Ready
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
 Layer: D-Execution
 Constraint: Must implement agent orchestration and tool dispatching with BOS-URI routing
+Summary: '执行器官 - 负责任务编排、智能体生命周期和工具调用'
 ---
 
 # D-Execution - 执行域
@@ -15,7 +16,7 @@ Constraint: Must implement agent orchestration and tool dispatching with BOS-URI
 
 ---
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Execution_System(Ω) :

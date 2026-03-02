@@ -1,13 +1,14 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Sec'
-Authority: 02-Law/01-constitution/charter.md
 Created: 2026-02-15
 Updated: '2026-02-15'
 Layer: L2
 Protection: SACRED
+Summary: '创生协议 - 定义系统创生的标准流程'
 ---
 
 

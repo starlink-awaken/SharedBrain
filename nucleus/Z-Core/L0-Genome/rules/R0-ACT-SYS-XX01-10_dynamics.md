@@ -30,7 +30,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Evolution(System) : 

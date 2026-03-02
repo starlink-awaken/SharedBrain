@@ -1,8 +1,18 @@
-import unittest
-from unittest.mock import MagicMock, patch
-import sys
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import os
+import sys
+import unittest
 from pathlib import Path
+from unittest.mock import MagicMock
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
@@ -10,8 +20,9 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Economy/organs"))
 
-from metabolic_monitor import MetabolicMonitor
 from intent_particle import IntentParticle, MetabolicStage
+from metabolic_monitor import MetabolicMonitor
+
 
 class TestMetabolicMonitor(unittest.TestCase):
     def setUp(self):
@@ -28,9 +39,9 @@ class TestMetabolicMonitor(unittest.TestCase):
             expected_nectar=2.0,
             assigned_role="developer-1"
         )
-        
+
         self.monitor.settle(particle)
-        
+
         # 应该调用扣费 (如果尚未扣除) 和 奖励
         # 在我们的设计中，synthesis 时进行最终结算
         self.ledger.deduct_eu.assert_called_with(
@@ -51,9 +62,9 @@ class TestMetabolicMonitor(unittest.TestCase):
             stage=MetabolicStage.EXCRETED,
             assigned_role="developer-1"
         )
-        
+
         self.monitor.settle(particle)
-        
+
         # 失败任务不给予奖励，但仍扣除能量（消耗了算力）
         self.ledger.deduct_eu.assert_called()
         self.ledger.credit_eu.assert_not_called()

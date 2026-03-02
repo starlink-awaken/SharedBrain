@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-ON01-06_existence_ontology.md via 
 Tags:
 - gene
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # 🕸️ 06-存在论与拓扑关系公理 (Existence Ontology & Topological Relations Axiom)
@@ -16,7 +18,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是系统内部所有实体的“身份”与“关系”定义。当你生成任何新文件、新代码或新规则时，必须在此本体论框架下为其打上标签，使其成为全息拓扑网中的一个标准节点。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 // 1. 实体分类 (Entity Types)

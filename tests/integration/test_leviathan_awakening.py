@@ -1,9 +1,18 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import os
 import sys
-import sqlite3
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
@@ -23,18 +32,18 @@ for _p in _DEP_PATHS:
     if _s not in sys.path:
         sys.path.append(_s)
 
+from capability_matcher import CapabilityMatcher
 from intent_digestor import Digestor
 from intent_particle import MetabolicStage
-from capability_matcher import CapabilityMatcher
 from metabolic_monitor import MetabolicMonitor
 from phagocyte_core import PhagocyteCore
-from context_compressor import ContextCompressor
+
 
 class TestLeviathanAwakening(unittest.TestCase):
     def test_full_metabolic_cycle(self):
         """测试全生命周期：摄入 -> 消化 -> 撮合 -> 结算 -> 吞噬"""
         print("\n🧪 [Integration] 启动利维坦全循环集成测试...")
-        
+
         # 1. 摄入与消化
         intent = "重构系统的能量模块"
         root = Digestor.ingest(intent)
@@ -61,7 +70,7 @@ class TestLeviathanAwakening(unittest.TestCase):
         monitor.settle(sub_particles[0])
         mock_ledger.deduct_eu.assert_called()
         mock_ledger.credit_eu.assert_called()
-        print(f"✅ [3/4] 能量结算回路已闭环")
+        print("✅ [3/4] 能量结算回路已闭环")
 
         # 4. 吞噬与重构 (模拟)
         phagocyte = PhagocyteCore()
@@ -69,12 +78,12 @@ class TestLeviathanAwakening(unittest.TestCase):
         legacy_path = BOS_ROOT / "tests/integration/legacy_test_asset.py"
         with open(legacy_path, "w") as f:
             f.write("def old_style(): pass")
-        
+
         # 执行合成（包含重构与审计）
         success = phagocyte.synthesize(str(legacy_path), {"name": "SynthesizedOrgan"})
         self.assertTrue(success)
-        print(f"✅ [4/4] 吞噬重构与免疫审计已闭环")
-        
+        print("✅ [4/4] 吞噬重构与免疫审计已闭环")
+
         # 清理
         os.remove(legacy_path)
 

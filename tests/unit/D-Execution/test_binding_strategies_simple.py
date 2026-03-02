@@ -1,13 +1,21 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 """
 Binding Strategies 简化测试
 
 由于模块依赖复杂，使用 Mock 策略测试核心逻辑。
 """
 
-import pytest
-from unittest.mock import Mock, MagicMock
 from enum import Enum
-
+from unittest.mock import Mock
 
 # ── Mock 类定义 ─────────────────────────────────────────────────
 
@@ -20,19 +28,19 @@ class WorkerStatus(Enum):
 
 class MockWorker:
     """Mock Worker 用于测试"""
-    
+
     def __init__(self, worker_id, status=WorkerStatus.IDLE, load_score=0.5):
         self.worker_id = worker_id
         self.status = status
         self._load_score = load_score
-    
+
     def get_load_score(self):
         return self._load_score
 
 
 class MockRoleProfile:
     """Mock RoleProfile 用于测试"""
-    
+
     def __init__(self, role_id, role_type="DEVELOPER"):
         self.role_id = role_id
         self.type = Mock()
@@ -65,19 +73,19 @@ class LongTermBinding:
     def select_worker(self, role_profile, available_workers):
         """优先选择之前绑定的 Worker"""
         role_id = role_profile.role_id if role_profile else None
-        
+
         if role_id in self._bindings:
             worker_id = self._bindings[role_id]
             for worker in available_workers:
                 if worker.worker_id == worker_id:
                     return worker
-        
+
         if available_workers:
             selected = available_workers[0]
             if role_id:
                 self._bindings[role_id] = selected.worker_id
             return selected
-        
+
         return None
 
     def should_rebind(self, role_id, current_worker):
@@ -117,7 +125,7 @@ class TestOnDemandBinding:
         """选择单个 Worker"""
         strategy = OnDemandBinding()
         workers = [MockWorker("worker-1")]
-        
+
         selected = strategy.select_worker(None, workers)
         assert selected.worker_id == "worker-1"
 
@@ -128,14 +136,14 @@ class TestOnDemandBinding:
             MockWorker("worker-1", load_score=0.8),
             MockWorker("worker-2", load_score=0.3),
         ]
-        
+
         selected = strategy.select_worker(None, workers)
         assert selected.worker_id == "worker-1"
 
     def test_select_worker_empty_list(self):
         """空 Worker 列表"""
         strategy = OnDemandBinding()
-        
+
         selected = strategy.select_worker(None, [])
         assert selected is None
 
@@ -143,7 +151,7 @@ class TestOnDemandBinding:
         """按需绑定总是返回 True"""
         strategy = OnDemandBinding()
         worker = MockWorker("worker-1")
-        
+
         assert strategy.should_rebind("role-1", worker) is True
 
 
@@ -160,7 +168,7 @@ class TestLongTermBinding:
         strategy = LongTermBinding()
         workers = [MockWorker("worker-1")]
         role = MockRoleProfile("role-1")
-        
+
         selected = strategy.select_worker(role, workers)
         assert selected.worker_id == "worker-1"
         assert "role-1" in strategy._bindings
@@ -170,10 +178,10 @@ class TestLongTermBinding:
         strategy = LongTermBinding()
         workers = [MockWorker("worker-1"), MockWorker("worker-2")]
         role = MockRoleProfile("role-1")
-        
+
         strategy.select_worker(role, workers)
         selected = strategy.select_worker(role, workers)
-        
+
         assert selected.worker_id == "worker-1"
 
     def test_select_worker_binding_not_available(self):
@@ -181,24 +189,24 @@ class TestLongTermBinding:
         strategy = LongTermBinding()
         workers = [MockWorker("worker-2")]
         role = MockRoleProfile("role-1")
-        
+
         strategy._bindings["role-1"] = "worker-1"
         selected = strategy.select_worker(role, workers)
-        
+
         assert selected.worker_id == "worker-2"
 
     def test_should_rebind_worker_online(self):
         """Worker 在线时不应重新绑定"""
         strategy = LongTermBinding()
         worker = MockWorker("worker-1", status=WorkerStatus.IDLE)
-        
+
         assert strategy.should_rebind("role-1", worker) is False
 
     def test_should_rebind_worker_offline(self):
         """Worker 离线时应重新绑定"""
         strategy = LongTermBinding()
         worker = MockWorker("worker-1", status=WorkerStatus.OFFLINE)
-        
+
         assert strategy.should_rebind("role-1", worker) is True
 
 
@@ -215,7 +223,7 @@ class TestHybridBinding:
         strategy = HybridBinding(core_role_types=["ARCHITECT"])
         workers = [MockWorker("worker-1")]
         role = MockRoleProfile("role-1", role_type="ARCHITECT")
-        
+
         selected = strategy.select_worker(role, workers)
         assert selected.worker_id == "worker-1"
         assert "role-1" in strategy.long_term._bindings
@@ -225,7 +233,7 @@ class TestHybridBinding:
         strategy = HybridBinding(core_role_types=["ARCHITECT"])
         workers = [MockWorker("worker-1")]
         role = MockRoleProfile("role-1", role_type="DEVELOPER")
-        
+
         selected = strategy.select_worker(role, workers)
         assert selected.worker_id == "worker-1"
         assert "role-1" not in strategy.long_term._bindings
@@ -234,7 +242,7 @@ class TestHybridBinding:
         """Worker 离线时应重新绑定"""
         strategy = HybridBinding(core_role_types=["ARCHITECT"])
         worker = MockWorker("worker-1", status=WorkerStatus.OFFLINE)
-        
+
         assert strategy.should_rebind("role-1", worker) is True
 
 
@@ -249,34 +257,34 @@ class TestPerformance:
     def test_on_demand_selection_latency(self):
         """OnDemand 选择延迟 < 0.1ms"""
         import time
-        
+
         strategy = OnDemandBinding()
         workers = [MockWorker(f"worker-{i}") for i in range(10)]
-        
+
         iterations = 1000
         start = time.perf_counter()
         for _ in range(iterations):
             strategy.select_worker(None, workers)
         elapsed_ms = (time.perf_counter() - start) * 1000 / iterations
-        
+
         assert elapsed_ms < 0.1, f"选择过慢：{elapsed_ms:.3f}ms"
         print(f"\n📊 OnDemand Selection: {elapsed_ms:.3f}ms/次")
 
     def test_long_term_selection_cached(self):
         """LongTerm 缓存命中延迟 < 0.1ms"""
         import time
-        
+
         strategy = LongTermBinding()
         workers = [MockWorker(f"worker-{i}") for i in range(10)]
         role = MockRoleProfile("role-1")
-        
+
         strategy.select_worker(role, workers)  # 预热
-        
+
         iterations = 1000
         start = time.perf_counter()
         for _ in range(iterations):
             strategy.select_worker(role, workers)
         elapsed_ms = (time.perf_counter() - start) * 1000 / iterations
-        
+
         assert elapsed_ms < 0.1, f"选择过慢：{elapsed_ms:.3f}ms"
         print(f"\n📊 LongTerm Selection (cached): {elapsed_ms:.3f}ms/次")

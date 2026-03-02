@@ -35,7 +35,7 @@
 
 #### 文本格式（默认）
 ```bash
-python3 bin/authority_audit.py --format text
+python3 bin/devtools/authority_audit.py --format text
 ```
 显示：
 - 统计信息
@@ -44,7 +44,7 @@ python3 bin/authority_audit.py --format text
 
 #### 树状格式
 ```bash
-python3 bin/authority_audit.py --format tree
+python3 bin/devtools/authority_audit.py --format tree
 ```
 显示：
 - Authority 树结构
@@ -53,7 +53,7 @@ python3 bin/authority_audit.py --format tree
 
 #### JSON 格式
 ```bash
-python3 bin/authority_audit.py --format json
+python3 bin/devtools/authority_audit.py --format json
 ```
 输出：
 - 机器可读的 JSON 数据
@@ -68,7 +68,7 @@ python3 bin/authority_audit.py --format json
 - 最佳实践
 
 #### 示例代码
-- 多 Authority 示例（bin/multi_authority_example.py）
+- 多 Authority 示例（bin/examples/multi_authority_example.py）
 - 展示不同的 YAML 格式
 
 ## Authority 层次结构
@@ -197,8 +197,8 @@ def generate_graphviz_graph(auditor: AuthorityAuditor, output_path: str):
 #### 5. 自动修复
 提供自动修复常见问题的工具：
 ```bash
-python3 bin/authority_audit.py --fix-missing
-python3 bin/authority_audit.py --fix-broken
+python3 bin/devtools/authority_audit.py --fix-missing
+python3 bin/devtools/authority_audit.py --fix-broken
 ```
 
 #### 6. CI/CD 集成
@@ -206,7 +206,7 @@ python3 bin/authority_audit.py --fix-broken
 ```yaml
 # .github/workflows/authority-audit.yml
 - name: Audit Authority
-  run: python3 bin/authority_audit.py
+  run: python3 bin/devtools/authority_audit.py
 ```
 
 ### 低优先级
@@ -227,27 +227,27 @@ python3 bin/authority_audit.py --fix-broken
 1. **运行审计**
 ```bash
 cd /Users/xiamingxing/SharedBrain
-python3 bin/authority_audit.py
+python3 bin/devtools/authority_audit.py
 ```
 
 2. **查看树状结构**
 ```bash
-python3 bin/authority_audit.py --format tree
+python3 bin/devtools/authority_audit.py --format tree
 ```
 
 3. **获取 JSON 输出**
 ```bash
-python3 bin/authority_audit.py --format json > audit_report.json
+python3 bin/devtools/authority_audit.py --format json > audit_report.json
 ```
 
 4. **详细模式**
 ```bash
-python3 bin/authority_audit.py --verbose
+python3 bin/devtools/authority_audit.py --verbose
 ```
 
 5. **过滤特定路径**
 ```bash
-python3 bin/authority_audit.py --filter organs/D-Execution
+python3 bin/devtools/authority_audit.py --filter organs/D-Execution
 ```
 
 ### 添加 Authority
@@ -269,7 +269,7 @@ Constraint: [!!] Execution_Standard
 
 3. **验证**
 ```bash
-python3 bin/authority_audit.py --filter organs/D-Execution/README.md
+python3 bin/devtools/authority_audit.py --filter organs/D-Execution/README.md
 ```
 
 ### 多 Authority 示例

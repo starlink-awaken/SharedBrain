@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🌌 微内核分形架构公理 (Microkernel Fractal Axiom)

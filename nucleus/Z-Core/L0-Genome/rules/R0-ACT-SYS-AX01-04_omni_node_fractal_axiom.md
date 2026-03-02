@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-04_omni_node_fractal_axiom.md
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🌌全息分形节点公理 (Omni-Node Fractal Axiom)

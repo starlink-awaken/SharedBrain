@@ -1,4 +1,14 @@
 # D-Execution 架构设计文档
+## 0. 形式化摘要 ≝
+
+```logic
+Execution ≡ Task_Orchestration + Agent_Lifecycle + Tool_Invocation
+Symphony ≡ Anchoring + Scaffolding + Implementation + Polishing
+Safety ≡ Membrane + Audit + Rollback
+Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+```
+
+
 
 **版本**: 2.0.0  
 **作者**: @Kiro  

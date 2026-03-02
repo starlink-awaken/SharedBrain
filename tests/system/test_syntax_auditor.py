@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 """
 语法审计器单元测试
 覆盖 SyntaxAuditor 和 AuditResult
@@ -15,7 +25,7 @@ import pytest
 # 动态加载模块
 def load_module(name, rel_path):
     """从相对路径加载Python模块"""
-    abs_path = os.path.join(os.path.dirname(__file__), '..', rel_path)
+    abs_path = os.path.join(os.path.dirname(__file__), '..', '..', rel_path)
     spec = importlib.util.spec_from_file_location(name, abs_path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod

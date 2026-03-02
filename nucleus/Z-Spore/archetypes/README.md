@@ -1,4 +1,13 @@
 # 🏛️ Z-Spore Archetype Library
+## 0. 形式化摘要 ≝
+
+```logic
+Archetype ≡ Template + Parameters + Instantiation
+Interface ≡ Input + Output + State
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 ## 1. 目的
 本目录是 B-OS 的“唯一真值原型库”。所有的器官（Organs）、智能体（Workers）与物理驱动（Synapses）的定义与源代码均存储于此。

@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ System_Bus
+# 内涵 ≝ {Routing, Scheduling, Communication}
+# 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
+# 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -34,10 +44,10 @@ class CognitiveGateway(BaseMembrane):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/cognitive_gateway.py")
         self.db_path = db_path or os.environ.get("BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db")
         self._circuit_breakers = {} # tool_id -> last_fail_time
-        
+
         # 初始化上下文压缩器 (Surgery 3)
         self._compressor = ContextCompressor() if ContextCompressor else None
-        
+
         self.initialize()
 
     def _get_connection(self):

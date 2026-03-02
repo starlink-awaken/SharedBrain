@@ -26,6 +26,15 @@ Tags:
 ---
 
 # 附录 A: 角色矩阵规范 (AOS Role Matrix Spec)
+## 0. 形式化摘要 ≝
+
+```logic
+Archetype ≡ Template + Parameters + Instantiation
+Interface ≡ Input + Output + State
+Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+```
+
+
 
 
 

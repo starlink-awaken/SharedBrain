@@ -1,4 +1,5 @@
 ---
+Authority: SELF
 Type: Knowledge
 Status: ACTIVE
 Version: 2.0.0

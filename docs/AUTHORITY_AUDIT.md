@@ -120,56 +120,56 @@ Constraint: [!!] ZeroTrust_Enforcement
 ### 基本审计
 
 ```bash
-python3 bin/authority_audit.py
+python3 bin/devtools/authority_audit.py
 ```
 
 ### 查看树状结构
 
 ```bash
-python3 bin/authority_audit.py --format tree
+python3 bin/devtools/authority_audit.py --format tree
 ```
 
 ### JSON 输出
 
 ```bash
-python3 bin/authority_audit.py --format json
+python3 bin/devtools/authority_audit.py --format json
 ```
 
 ### 详细信息
 
 ```bash
-python3 bin/authority_audit.py --verbose
+python3 bin/devtools/authority_audit.py --verbose
 ```
 
 ### 过滤特定路径
 
 ```bash
-python3 bin/authority_audit.py --filter organs/D-Execution
+python3 bin/devtools/authority_audit.py --filter organs/D-Execution
 ```
 
 ### 检测 Authority 冲突
 
 ```bash
-python3 bin/authority_audit.py --conflicts
+python3 bin/devtools/authority_audit.py --conflicts
 ```
 
 ### 验证约束传播
 
 ```bash
-python3 bin/authority_audit.py --constraints
+python3 bin/devtools/authority_audit.py --constraints
 ```
 
 ### 自动修复损坏的引用
 
 ```bash
-python3 bin/authority_audit.py --fix
+python3 bin/devtools/authority_audit.py --fix
 ```
 
 ### 生成 Graphviz 可视化
 
 ```bash
-python3 bin/authority_audit.py --graphviz
-python3 bin/authority_audit.py --graphviz --graphviz-output my_graph
+python3 bin/devtools/authority_audit.py --graphviz
+python3 bin/devtools/authority_audit.py --graphviz --graphviz-output my_graph
 ```
 
 ## 实现状态

@@ -1,13 +1,24 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
-Authority: 00-soul/01-genome/02-genesis.md
 Layer: L2
 Constraint: '[!]'
 Protection: SACRED
+Summary: 'B-OS 生理系统映射 - 定义器官域与生物生理系统的对应关系'
 ---
 
 # B-OS Physiological Systems Mapping
+## 0. 形式化摘要 ≝
+
+```logic
+Genesis ≡ Creation + Differentiation + Evolution
+Protocol ≡ Standard + Interface + Hygiene
+Layering ≡ Architectural + Functional + Operational
+Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+```
+
+
 
 ## 目的
 

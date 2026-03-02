@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Economy_Organ ≡ Resource_Manager
+# 内涵 ≝ {EU_Management, Nectar_Rewarding, Quota_Allocation}
+# 外延 ≝ {e | e ∈ D-Economy ∧ manages(e, Resources)}
+# 功能 ⊢ {ManageEU, TrackNectar, AllocateQuota}
+# =============================================================================
+
 """
 EnergyLedger 单元测试
 测试能量账本的核心功能
@@ -39,7 +49,7 @@ class TestEnergyLedger:
         # 测试余额不足
         try:
             ledger.debit('@test_user', 100001.0, reason='test_debit')
-            assert False, "余额不足时应抛出InsufficientEnergyError"
+            raise AssertionError("余额不足时应抛出InsufficientEnergyError")
         except Exception as e:
             assert 'InsufficientEnergyError' in str(e), f"应捕获InsufficientEnergyError，实际为{type(e)}"
 

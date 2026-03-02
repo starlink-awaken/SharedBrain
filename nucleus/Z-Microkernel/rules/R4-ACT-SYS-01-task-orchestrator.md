@@ -3,14 +3,15 @@ Type: Executive
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: 02-Law/protocol-forging.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Layer: L4
 Constraint: "[!!] REFLEX_ARC_ORCHESTRATION"
+Summary: '任务编排执行官 - 负责任务的计划、验证、代谢、执行和记忆，实现原子反射弧'
 ---
 
 # 🕴️ 任务编排执行官 (Task Orchestrator)
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Orchestrate(Intent) : 

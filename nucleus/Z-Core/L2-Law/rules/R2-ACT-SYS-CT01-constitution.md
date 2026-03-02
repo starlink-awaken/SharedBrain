@@ -1,4 +1,5 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Class: Cell
 Created: '2026-03-01'
 Updated: '2026-03-01'
@@ -16,7 +17,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是系统的宪法。它规定了 Agent 的权限边界和核心禁令。你在执行敏感操作（如删除资产、跨域访问）前，必须检索此文件。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Identity_Stability(System) : 

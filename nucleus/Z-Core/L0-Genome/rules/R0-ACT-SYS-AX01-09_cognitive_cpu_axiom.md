@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md via
 Tags:
 - gene
 - differentiated
+Authority: SELF
+
 ---
 
 # 🧠 09-语义 CPU 与认知双模公理 (Semantic CPU & Dual-Cognition Axiom)

@@ -7,6 +7,8 @@ Summary: 'Auto-distilled logic for R0-ACT-SYS-PH01-01_worldview.md via Shadow Re
 Tags:
 - gene
 - differentiated
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+
 ---
 
 # 🌌 世界观 (Worldview)
@@ -16,7 +18,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是系统在“模糊地带”进行决策时的哲学依据。当任务存在多种可选方案且 ROI 相似时，优先选择更符合此处“价值观”的方案。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Worldview ≝ {Reality_Mapping, Dualism, Symbiosis}

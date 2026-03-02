@@ -30,7 +30,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是系统内部的统一术语库。当你与其他系统通信或解析历史记忆时，这里的定义是唯一的真值来源。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Agent(Entity) : 

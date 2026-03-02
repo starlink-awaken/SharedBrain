@@ -1,4 +1,5 @@
 ---
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
 Version: 1.2
@@ -7,10 +8,20 @@ Created: '2026-02-15'
 Updated: '2026-02-26'
 Protection: SACRED
 Layer: L2
-Authority: 02-Law/README.md
+Summary: '系统卫生标准 - 定义系统清洁和维护的标准'
 ---
 
 # 🧹 SharedBrain System Hygiene Standard (AMP v1.2)
+## 0. 形式化摘要 ≝
+
+```logic
+Genesis ≡ Creation + Differentiation + Evolution
+Protocol ≡ Standard + Interface + Hygiene
+Layering ≡ Architectural + Functional + Operational
+Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+```
+
+
 
 ## 1. 概述 (Overview)
 本标准定义了 SharedBrain 资产库的整洁、有序和可维护性规范。它结合了基础命名与结构要求，以及根据 **RFC-029** 建立的系统自发生态减负协议（AMP）。

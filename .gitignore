@@ -117,3 +117,10 @@ AGE_PROJECT_COMPLETE.md
 AGE_PROPOSAL_SUMMARY.md
 tool_integration_analysis.md
 Z-Spore/
+
+# Runtime databases (generated at runtime, not source)
+*.db
+*.sqlite
+*.sqlite3
+organs/*/data/*.db
+nucleus/*/data/*.db

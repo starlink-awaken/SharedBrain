@@ -7,9 +7,20 @@ Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L3
 Domain: D-Execution
 Constraint: '[!!] AGENT_LIFECYCLE_ENFORCEMENT'
+Summary: '智能体生命周期协议 - 定义智能体的创建、执行、暂停和终止流程'
 ---
 
 # 🔄 Agent 生命周期管理规范
+## 0. 形式化摘要 ≝
+
+```logic
+Execution ≡ Task_Orchestration + Agent_Lifecycle + Tool_Invocation
+Symphony ≡ Anchoring + Scaffolding + Implementation + Polishing
+Safety ≡ Membrane + Audit + Rollback
+Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+```
+
+
 
 ## 概述
 

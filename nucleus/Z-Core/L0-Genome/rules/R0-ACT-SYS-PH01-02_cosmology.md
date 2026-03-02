@@ -32,7 +32,7 @@ Tags:
 ## 🤖 AI Semantic Context
 > **AI 指引**: 这是系统在“模糊地带”进行决策时的哲学依据。当任务存在多种可选方案且 ROI 相似时，优先选择更符合此处“价值观”的方案。
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Cosmology : Framework

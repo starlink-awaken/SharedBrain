@@ -1,8 +1,18 @@
-import unittest
-from unittest.mock import MagicMock
-import sys
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 import os
+import sys
+import unittest
 from pathlib import Path
+from unittest.mock import MagicMock
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
@@ -10,16 +20,18 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Memory/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
-from capability_matcher import CapabilityMatcher
-from role_profile import RoleProfile, RoleType, Personality, Permissions, RoleState
-from intent_particle import IntentParticle
 from datetime import datetime
+
+from capability_matcher import CapabilityMatcher
+from intent_particle import IntentParticle
+from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
+
 
 class TestCapabilityMatcher(unittest.TestCase):
     def setUp(self):
         self.role_manager = MagicMock()
         self.matcher = CapabilityMatcher(self.role_manager)
-        
+
         # Setup mock roles
         self.roles = [
             RoleProfile(
@@ -75,7 +87,7 @@ class TestCapabilityMatcher(unittest.TestCase):
             intent="Design the infrastructure",
             required_capabilities=["infra.design"]
         )
-        
+
         match = self.matcher.match(particle)
         self.assertIsNotNone(match)
         self.assertEqual(match.role_id, "architect-1")
@@ -86,7 +98,7 @@ class TestCapabilityMatcher(unittest.TestCase):
             intent="Fix python database bug",
             required_capabilities=["code.python", "db.sqlite"]
         )
-        
+
         match = self.matcher.match(particle)
         self.assertIsNotNone(match)
         self.assertEqual(match.role_id, "developer-1")
@@ -97,7 +109,7 @@ class TestCapabilityMatcher(unittest.TestCase):
             intent="Unknown task",
             required_capabilities=["quantum.physics"]
         )
-        
+
         match = self.matcher.match(particle)
         self.assertIsNone(match)
 
@@ -107,7 +119,7 @@ class TestCapabilityMatcher(unittest.TestCase):
             intent="Audit something",
             required_capabilities=["security.*"]
         )
-        
+
         match = self.matcher.match(particle)
         self.assertIsNotNone(match)
         self.assertEqual(match.role_id, "architect-1")

@@ -1,3 +1,13 @@
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Component ≡ System_Module
+# 内涵 ≝ {Function, Interface, State}
+# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
+# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# =============================================================================
+
 """
 工作空间沙盒系统单元测试
 覆盖 WorkspaceSandbox 和 WorkspaceManager
@@ -18,7 +28,7 @@ import pytest
 
 
 def _load_module(name: str, rel_path: str):
-    abs_path = Path(__file__).parent.parent / rel_path
+    abs_path = Path(__file__).parent.parent.parent / rel_path
     spec = importlib.util.spec_from_file_location(name, str(abs_path))
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod

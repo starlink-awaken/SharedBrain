@@ -1,4 +1,5 @@
 ---
+Authority: SELF
 Type: Knowledge
 Status: ACTIVE
 Version: 1.0.0
@@ -7,6 +8,15 @@ Summary: B-OS 全体智能体公共记忆锚点 (Hive Wisdom)。
 ---
 
 # 🍯 HIVE WISDOM — 集体智慧锚点
+## 0. 形式化摘要 ≝
+
+```logic
+Intent ≡ Vision + Strategy + Roadmap
+Evolution ≡ Phase1(Anchoring) → Phase2(Scaling) → Phase3(Symbiosis)
+Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
+```
+
+
 
 ## 🤖 核心共识 (Shared Consensus)
 1. **利维坦计划 v2.1**: 确立了 [Synapse -> Provider -> Model] 三层算力供应链模型。

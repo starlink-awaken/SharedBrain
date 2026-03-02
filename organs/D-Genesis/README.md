@@ -4,11 +4,12 @@ Status: Production
 Authority: R0-ACT-SYS-GN01-02_genesis.md
 Layer: D
 Constraint: [!!] Evolution_Control
+Summary: '创生器官 - 负责系统的演化和创造'
 ---
 
 # D-Genesis - 萌发演化域
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+## 0. 形式化摘要 ≝
 
 ```logic
 Genesis_System(Ω) :
