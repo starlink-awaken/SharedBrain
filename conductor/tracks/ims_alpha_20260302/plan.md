@@ -10,12 +10,12 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Foundation' (Protocol in workflow.md)
 
 ## Phase 2: Orchestration (Intent Digestion)
-- [ ] Task: Implement `IntentDigestor` Scaffolding
-    - [ ] Write unit tests for `ingest` and `digest` methods
-    - [ ] Implement `IntentDigestor` in `organs/D-Execution/organs/intent_digestor.py` inheriting from `BaseMembrane`
-- [ ] Task: Implement Heuristic Decomposition
-    - [ ] Create static mapping patterns for common intents (e.g., "refactor", "build")
-    - [ ] Verify DAG generation accuracy in unit tests
+- [x] Task: Implement `IntentDigestor` Scaffolding [9844a2d]
+    - [x] Write unit tests for `ingest` and `digest` methods
+    - [x] Implement `IntentDigestor` in `organs/D-Execution/organs/intent_digestor.py` inheriting from `BaseMembrane`
+- [x] Task: Implement Heuristic Decomposition [9844a2d]
+    - [x] Create static mapping patterns for common intents (e.g., "refactor", "build")
+    - [x] Verify DAG generation accuracy in unit tests
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Orchestration' (Protocol in workflow.md)
 
 ## Phase 3: Integration & Validation
