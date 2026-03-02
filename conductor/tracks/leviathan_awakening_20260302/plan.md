@@ -4,9 +4,9 @@
 - [x] Task: Implement `CapabilityMatcher` [78e0afd]
     - [x] Write unit tests for capability-to-role matching
     - [x] Implement `CapabilityMatcher` in `nucleus/Z-Microkernel/organs/capability_matcher.py`
-- [ ] Task: Integrate `D-Economy` Loop
-    - [ ] Write tests for EU deduction during particle lifecycle
-    - [ ] Implement energy settlement logic in `IntentDigestor` or `MetabolicMonitor`
+- [x] Task: Integrate `D-Economy` Loop [d3dcff7]
+    - [x] Write tests for EU deduction during particle lifecycle
+    - [x] Implement energy settlement logic in `IntentDigestor` or `MetabolicMonitor`
 - [ ] Task: Implement Resilience & Feedback
     - [ ] Write tests for sub-task failure and retry logic
     - [ ] Update `IntentParticle` and `Digestor` to handle error states
