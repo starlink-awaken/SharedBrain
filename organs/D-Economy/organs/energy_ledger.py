@@ -172,7 +172,26 @@ class EnergyLedger(BaseMembrane):
         return self.TAX_RATES.get(operation, self.TAX_RATE_DEFAULT)
 
     def deduct_eu(self, agent_id: str, operation: str, ref_id: str | None = None) -> float:
-        tax = self._get_tax_rate(operation)
+        """[Legacy] 保持向后兼容的扣费接口"""
+        return self.deduct_usage(agent_id, operation, ref_id=ref_id)
+
+    def deduct_usage(self, agent_id: str, operation: str, ref_id: str | None = None, usage: dict | None = None) -> float:
+        """
+        [Evolution V2] 执行具备 Token 感知能力的代谢扣费。
+
+        Args:
+            agent_id: 执行主体
+            operation: 操作类型
+            ref_id: 关联对象 ID
+            usage: 资源使用元数据 (例如: {"prompt_tokens": 100, "completion_tokens": 50})
+        """
+        # 1. 计算税率/费用
+        if usage and ("tokens" in str(usage.keys())):
+            # 动态 Token 计费: 0.001 EU / Token (Phase 3 默认率)
+            total_tokens = usage.get("prompt_tokens", 0) + usage.get("completion_tokens", 0)
+            tax = total_tokens * 0.001
+        else:
+            tax = self._get_tax_rate(operation)
 
         with self._get_connection() as conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -191,7 +210,7 @@ class EnergyLedger(BaseMembrane):
 
                 is_emergency = 0
                 if current_balance < tax:
-                    # 应急借贷协议（仅 P0/P1 资格操作）
+                    # 应急借贷协议
                     if operation in self.EMERGENCY_ELIGIBLE_OPS:
                         loan_amount = max(tax * self.EMERGENCY_LOAN_MULTIPLIER, self.EMERGENCY_LOAN_MIN)
                         conn.execute(
@@ -204,10 +223,11 @@ class EnergyLedger(BaseMembrane):
                         raise InsufficientEnergyError(current_balance, tax)
 
                 new_balance = current_balance - tax
+                memo = f"Usage: {json.dumps(usage)}" if usage else None
                 conn.execute(
-                    "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, ref_id, is_emergency) "
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-                    (agent_id, operation, -tax, new_balance, ref_id, is_emergency),
+                    "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, ref_id, memo, is_emergency) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (agent_id, operation, -tax, new_balance, ref_id, memo, is_emergency),
                 )
                 conn.commit()
                 return new_balance
