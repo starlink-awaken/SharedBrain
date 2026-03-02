@@ -19,9 +19,9 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Orchestration' (Protocol in workflow.md)
 
 ## Phase 3: Integration & Validation
-- [ ] Task: End-to-End Integration
-    - [ ] Create `tests/integration/test_metabolism_smoke.py`
-    - [ ] Implement full cycle: Ingest -> Digest -> Persist -> Query
+- [x] Task: End-to-End Integration [ce3f96f]
+    - [x] Create `tests/integration/test_metabolism_smoke.py`
+    - [x] Implement full cycle: Ingest -> Digest -> Persist -> Query
 - [ ] Task: Final Polish
     - [ ] Audit code against `product-guidelines.md`
     - [ ] Generate documentation for the new metabolic API
