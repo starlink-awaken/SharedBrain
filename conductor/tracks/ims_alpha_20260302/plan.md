@@ -22,7 +22,7 @@
 - [x] Task: End-to-End Integration [ce3f96f]
     - [x] Create `tests/integration/test_metabolism_smoke.py`
     - [x] Implement full cycle: Ingest -> Digest -> Persist -> Query
-- [ ] Task: Final Polish
-    - [ ] Audit code against `product-guidelines.md`
-    - [ ] Generate documentation for the new metabolic API
+- [x] Task: Final Polish [843411f]
+    - [x] Audit code against `product-guidelines.md`
+    - [x] Generate documentation for the new metabolic API
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration & Validation' (Protocol in workflow.md)
