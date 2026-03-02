@@ -1,42 +1,33 @@
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Microkernel_Component ≡ System_Bus
-# 内涵 ≝ {Routing, Scheduling, Communication}
-# 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
-# 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
-# =============================================================================
-
 """
 ---
 Type: Organ
 Status: ACTIVE
-Version: 3.0.0
-Owner: '@Gemini-CLI'
+Version: 4.0.0
+Owner: '@Architect'
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md
 Layer: L3
-Constraint: "[!!] HRAM_V3_REAL_CALL_ACTIVE"
+Constraint: "[!!] HYBRID_COGNITIVE_RETRIEVAL"
+Summary: '认知网关 (Cognitive Gateway) v4.0：支持混合检索（物理拓扑 + 语义向量），实现高精度智力插管。'
 ---
 """
-# 🧠 认知网关 (Cognitive Gateway v3.0.0)
-# 职责: 执行 HRAM v3.0 协议，实现基于经验评分的动态套利与物理真实调用。
-
 import os
 import sqlite3
 import sys
 import time
-from typing import Any
+from typing import Any, List, Optional
 
 from base_membrane import BaseMembrane
 from synapse_hub import Hub
 
-# 注入 Spore 引擎组件 (Surgery 3: Cognitive Injection)
-sys.path.insert(0, os.path.join(os.getcwd(), 'nucleus/Z-Spore/engine'))
+# 注入 Spore 引擎组件 (Surgery 3 & 6: Cognitive Injection)
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+sys.path.insert(0, os.path.join(BOS_ROOT, 'nucleus/Z-Spore/engine'))
 try:
     from context_compressor import ContextCompressor
+    from vector_indexer import VectorIndexer
 except ImportError:
     ContextCompressor = None
+    VectorIndexer = None
 
 
 class CognitiveGateway(BaseMembrane):
@@ -45,8 +36,9 @@ class CognitiveGateway(BaseMembrane):
         self.db_path = db_path or os.environ.get("BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db")
         self._circuit_breakers = {} # tool_id -> last_fail_time
 
-        # 初始化上下文压缩器 (Surgery 3)
+        # 初始化检索引擎
         self._compressor = ContextCompressor() if ContextCompressor else None
+        self._indexer = VectorIndexer() if VectorIndexer else None
 
         self.initialize()
 
@@ -73,21 +65,17 @@ class CognitiveGateway(BaseMembrane):
             );""")
             conn.commit()
 
-    def call(self, prompt: str, iq_req: float = 5.0, spec: str = "general", seed_node_ids: list[str] | None = None, **kwargs) -> dict[str, Any]:
+    def call(self, prompt: str, iq_req: float = 5.0, spec: str = "general", seed_node_ids: List[str] | None = None, **kwargs) -> dict[str, Any]:
         """[利维坦真实调用入口]"""
         # 1. 动态套利匹配
         best_node = self._arbitrage_match(iq_req, spec)
         if not best_node:
             return {"status": "error", "message": "No suitable resource found or all nodes circuit-broken."}
 
-        # 2. 上下文智力插管 (Surgery 3)
-        if seed_node_ids and self._compressor:
-            try:
-                compressed_ctx = self._compressor.compress(seed_node_ids)
-                prompt = f"{compressed_ctx}\n\nUSER_PROMPT: {prompt}"
-                print(f"💉 [Injection] 成功为物理链路注入 {len(seed_node_ids)} 个图谱节点")
-            except Exception as e:
-                print(f"⚠️ [Injection] 上下文压缩失败: {e}")
+        # 2. 混合上下文智力插管 (Phase 2 Evolution)
+        injected_context = self._hybrid_retrieval(prompt, seed_node_ids)
+        if injected_context:
+            prompt = f"{injected_context}\n\nUSER_PROMPT: {prompt}"
 
         tool_id = best_node['synapse_id'].replace("synapse-", "")
         print(f"🎯 [Arbitrage] 物理链路激活: {tool_id} -> {best_node['model_id']}")
@@ -112,12 +100,47 @@ class CognitiveGateway(BaseMembrane):
                     }
                 }
             else:
-                # 触发熔断逻辑 (简单版)
                 self._circuit_breakers[tool_id] = time.time()
                 return {"status": "error", "message": f"Synapse {tool_id} execution failed."}
         except Exception as e:
             self._circuit_breakers[tool_id] = time.time()
             return {"status": "error", "message": str(e)}
+
+    def _hybrid_retrieval(self, prompt: str, seed_node_ids: List[str] | None = None) -> Optional[str]:
+        """执行物理拓扑与语义向量的混合检索"""
+        if not self._compressor and not self._indexer:
+            return None
+
+        all_contexts = []
+        
+        # 1. 物理拓扑扩展 (L0 Context)
+        if seed_node_ids and self._compressor:
+            try:
+                topo_ctx = self._compressor.compress(seed_node_ids, depth=1)
+                all_contexts.append(topo_ctx)
+                print(f"💉 [Hybrid] 注入拓扑上下文 (Seeds: {len(seed_node_ids)})")
+            except Exception as e:
+                print(f"⚠️ [Hybrid] 拓扑压缩失败: {e}")
+
+        # 2. 语义向量搜索 (L1 Context)
+        if self._indexer:
+            try:
+                # 针对 prompt 本身进行语义搜索
+                search_results = self._indexer.search(prompt, top_k=3)
+                if search_results:
+                    semantic_seeds = [res[0] for res in search_results]
+                    # 将搜索出的节点通过压缩器转化为文本格式
+                    if self._compressor:
+                        vector_ctx = self._compressor.compress(semantic_seeds, depth=0)
+                        all_contexts.append(vector_ctx)
+                        print(f"💉 [Hybrid] 注入语义上下文 (Top-K: {len(semantic_seeds)})")
+            except Exception as e:
+                print(f"⚠️ [Hybrid] 向量检索失败: {e}")
+
+        if not all_contexts:
+            return None
+            
+        return "\n\n".join(all_contexts)
 
     def _arbitrage_match(self, iq_req: float, spec: str) -> dict | None:
         candidates = []
@@ -128,13 +151,11 @@ class CognitiveGateway(BaseMembrane):
                 n = dict(row)
                 tool_id = n['synapse_id'].replace("synapse-", "")
 
-                # 检查熔断 (冷却期 60s)
                 if tool_id in self._circuit_breakers:
                     if now - self._circuit_breakers[tool_id] < 60: continue
 
                 if n['iq_level'] < iq_req: continue
 
-                # 算法: IQ对齐 + 免费优先 + 本地极高优先级
                 is_local = 1 if "ollama" in tool_id else 0
                 score = (min(n['iq_level'] / iq_req, 1.0) * 50) + (40 if n['is_free'] else 0) + (20 if is_local else 0)
                 candidates.append((score, n))
