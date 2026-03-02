@@ -1,0 +1,28 @@
+# Implementation Plan: Implement Intent Metabolism System (IMS) Alpha
+
+## Phase 1: Foundation (Intent Materialization)
+- [ ] Task: Define `IntentParticle` data model
+    - [ ] Write unit tests for `IntentParticle` serialization
+    - [ ] Implement `IntentParticle` class in `organs/D-Execution/organs/intent_particle.py`
+- [ ] Task: Establish Metabolic Ledger Schema
+    - [ ] Write migration script for `metabolic_particles` table in `tasks.db`
+    - [ ] Verify schema integrity via SQL check
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation' (Protocol in workflow.md)
+
+## Phase 2: Orchestration (Intent Digestion)
+- [ ] Task: Implement `IntentDigestor` Scaffolding
+    - [ ] Write unit tests for `ingest` and `digest` methods
+    - [ ] Implement `IntentDigestor` in `organs/D-Execution/organs/intent_digestor.py` inheriting from `BaseMembrane`
+- [ ] Task: Implement Heuristic Decomposition
+    - [ ] Create static mapping patterns for common intents (e.g., "refactor", "build")
+    - [ ] Verify DAG generation accuracy in unit tests
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Orchestration' (Protocol in workflow.md)
+
+## Phase 3: Integration & Validation
+- [ ] Task: End-to-End Integration
+    - [ ] Create `tests/integration/test_metabolism_smoke.py`
+    - [ ] Implement full cycle: Ingest -> Digest -> Persist -> Query
+- [ ] Task: Final Polish
+    - [ ] Audit code against `product-guidelines.md`
+    - [ ] Generate documentation for the new metabolic API
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration & Validation' (Protocol in workflow.md)
