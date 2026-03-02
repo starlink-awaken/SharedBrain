@@ -1,9 +1,50 @@
+---
+Type: Organ Documentation
+Status: Production Ready
+Authority: Z-Spore/dna/R0-ACT-SYS-LG01-01_meta_rules.md
+Layer: D-Economy
+Constraint: Must implement EU ledger with metabolic degradation and emergency loan
+---
+
 # D-Economy - 能量代谢域
 
 **版本**: 1.1.0
 **状态**: 生产就绪
 **作者**: @Claude-Code
 **日期**: 2026-03-02
+
+---
+
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+Economy_System(Ω) :
+    Define(Currency) : EU (Energy Units)
+    Define(Ledger) : Σ balance(agent) ∈ ℝ⁺
+    Define(Cost_Table) : {operation: cost ∈ ℝ⁺}
+    Validate(Initial_Balance) = 100_000 EU
+    Validate(Degradation) : balance < 10_000 → tax × 1.2
+    Validate(Emergency_Loan) : critical_ops ∧ balance < cost → loan = max(cost×10, 1000)
+    Validate(Utility) : utility ∈ [0.0, 1.0]
+    Validate(Reputation) : reputation ∈ ℝ, success: +0.1, failure: -0.5
+□ (Energy_Conservation ↔ Σ balance = initial_balance + Σ credits - Σ debits)
+Constraint: "[!!]" (Metabolic_Integrity_Preservation)
+```
+
+## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
+
+| 维度 | 约束 |
+|------|------|
+| EU账本 | 必须使用SQLite持久化存储，支持原子性事务 |
+| 初始余额 | 默认创世注入100,000 EU |
+| 扣税机制 | 必须查询物理成本表，按操作类型扣除对应EU |
+| 代谢降级 | 总余额低于10,000 EU时，低优先级操作触发120%税率 |
+| 应急借贷 | 关键操作可启用10倍借贷，最小1,000 EU |
+| 效用计算 | process_experience()必须返回[0.0, 1.0]范围内的效用值 |
+| 信誉更新 | 成功操作+0.1信誉，失败操作-0.5信誉 |
+| 一致性校验 | validate_internal_state()必须验证余额=流水聚合 |
+| BOS-URI | 必须支持bos://economy/ledger/*和bos://economy/reward/*路径 |
+| 成本表 | 必须从data/eu_cost_table.json加载物理成本规则 |
 
 ---
 

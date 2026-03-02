@@ -30,7 +30,7 @@ import yaml
 
 class PrimordialSoil:
     def __init__(self, root_dir=None):
-        self.root = Path(root_dir or os.environ.get("BOS_ROOT", "/Volumes/Model/Workspace/SharedBrain"))
+        self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self._bus = None
         self.cognitive_queue = [] # 用于存放等待摘要生成的节点 [TSK-401]
 

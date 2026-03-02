@@ -48,7 +48,7 @@ class SemanticCompilerV3:
                     self._parse_markdown_meta(full_path, node)
 
         # 3. 存储
-        output_path = self.root / "support/docs/full_system.hifi.json"
+        output_path = self.root / os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
         os.makedirs(output_path.parent, exist_ok=True)
         with open(output_path, 'w', encoding='utf-8') as f:
             json.dump(self.graph, f, ensure_ascii=False, indent=2)

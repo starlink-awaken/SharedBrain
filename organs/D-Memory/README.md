@@ -1,9 +1,48 @@
+---
+Type: Organ Documentation
+Status: Production Ready
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: D-Memory
+Constraint: Must implement WM/LTM dual-layer memory with GC and forgetting curve
+---
+
 # D-Memory - 记忆域
 
 **版本**: 1.1.0
 **状态**: 生产就绪
 **作者**: @Claude-Code
 **日期**: 2026-03-02
+
+---
+
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+Memory_System(Ω) :
+    Define(Layers) : [L0_Genetic, L1_Transient, L2_Private, L3_Shared, L4_Consensus, L5_Collective]
+    Define(Storage) : WM ⊕ LTM  (Working Memory XOR Long-term Memory)
+    Validate(Capacity_Wm) ≤ 1000
+    Validate(Forgetting) : decay(t) = e^(-λt) where λ = 0.0001
+    Validate(GC_Threshold) : weight < θ_FORGET = 0.05
+    Validate(Consolidate) : weight > θ_CONSOLIDATE = 0.4
+□ (System_Health ↔ ∀ node ∈ LTM: node.weight ≥ 0 ∧ GC(node) ∉ Sacred)
+Constraint: "[!!]" (Memory_Integrity_Preservation)
+```
+
+## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
+
+| 维度 | 约束 |
+|------|------|
+| 存储架构 | 必须实现 WM（进程内，容量1000）和 LTM（SQLite持久化）双层存储 |
+| 遗忘机制 | 必须实现 Ebbinghaus 遗忘曲线，衰减率 λ=0.0001/秒（~3h衰减至0.7） |
+| 垃圾回收 | 必须实现权值低于 θ_FORGET=0.05 的自动GC，记录墓碑 |
+| 固化机制 | 权值高于 θ_CONSOLIDATE=0.4 的 WM 节点必须自动固化到 LTM |
+| 神圣记忆 | 标记为 sacred 的节点永不删除 |
+| 六层记忆 | 必须实现 L0(基因只读)→L1(临时)→L2(私有)→L3(共享)→L4(共识)→L5(集体只读) |
+| 统一接口 | 必须支持 `read_memory(key)` 按优先级自动查找合适层级 |
+| 资源管理 | 必须使用连接池管理 SQLite 连接，每个数据库最多10个连接 |
+| 生命周期 | 任务完成时必须清理 L1(临时)和 L3(共享)，保留 L2(私有)和 L4(共识) |
+| BOS-URI | 必须支持 `bos://memory/` 域的资源访问 |
 
 ---
 

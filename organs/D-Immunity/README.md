@@ -1,11 +1,36 @@
+---
+Type: Domain
+Status: Production
+Authority: R0-ACT-SYS-ST01-04_membrane_specification.md
+Layer: D
+Constraint: [!!] ZeroTrust_Enforcement
+---
+
 # D-Immunity - 免疫域
 
-**版本**: 1.0.0
-**状态**: 生产就绪
-**作者**: @Claude-Code
-**日期**: 2026-03-02
+## 0. 形式化摘要 (Formalism Summary) ≝
 
----
+```logic
+Immunity_System(Ω) :
+    Define(Threat_Levels) : {TL0=Safe, TL1=Warning, TL2=Elevated, TL3=High, TL4=Critical, TL5=Emergency}
+    Define(Escalate_Thresholds) : [TL0↦{5,100}, TL1↦{10,200}, TL2↦{20,500}, TL3↦{50,1000}, TL4↦{100,5000}]
+    Define(SACRED_Paths) : ["nucleus/Z-Core", "nucleus/Z-Microkernel/organs/_shield_mixin.py"]
+    Define(Quarantine_Dir) : "quarantine/"
+    Define(Safe_Mode) : ∀ op ∈ Operations: IsSafe(op) ∨ HasRepairToken(op)
+    Validate(Membrane) : ∀ path, op: Path ∈ SACRED_Paths → Permit(op) ↔ IsAuthorized(path, op)
+□ (Secure ↔ ∀ threat ∈ Threats: threat.level ∈ TL0∪TL1 ∨ (threat.level ≥ TL2 → Quarantine(threat)))
+Constraint: "[!!]" (ZeroTrust_Enforcement: Every operation requires explicit authorization)
+```
+
+## 1. 约束矩阵
+
+| 约束维度 | 约束条件 | 优先级 | 处理策略 |
+|---------|---------|-------|---------|
+| 威胁等级 | TL0-TL5 响应协议 | P0 | 自动隔离+审计 |
+| SACRED 路径 | Z-Core 核心路径保护 | P0 | BaseMembrane 拦截 |
+| 修复令牌 | 非关键操作需令牌 | P1 | Safe Mode 模式 |
+| 审计日志 | 全量操作记录 | P1 | 异步写入 |
+| 隔离区 | 可疑文件隔离 | P1 | 7天自动清理 |
 
 ## 📋 概述
 

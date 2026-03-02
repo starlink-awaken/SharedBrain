@@ -14,11 +14,19 @@ Constraint: "[!!] HRAM_V3_REAL_CALL_ACTIVE"
 
 import os
 import sqlite3
+import sys
 import time
 from typing import Any
 
 from base_membrane import BaseMembrane
 from synapse_hub import Hub
+
+# 注入 Spore 引擎组件 (Surgery 3: Cognitive Injection)
+sys.path.insert(0, os.path.join(os.getcwd(), 'nucleus/Z-Spore/engine'))
+try:
+    from context_compressor import ContextCompressor
+except ImportError:
+    ContextCompressor = None
 
 
 class CognitiveGateway(BaseMembrane):

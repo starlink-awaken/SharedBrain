@@ -17,7 +17,7 @@
 - [x] Task: Implement Context Compression [e41e042]
     - [x] Write tests for .hifi node selection and compression
     - [x] Implement `ContextCompressor` in `nucleus/Z-Spore/engine/context_compressor.py`
-- [ ] Task: Implement Cognitive Injection Hook
+- [~] Task: Implement Cognitive Injection Hook
     - [ ] Write tests for prompt injection
     - [ ] Modify `CognitiveGateway` to use compressed context during Worker initialization
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Semantic Compiler' (Protocol in workflow.md)

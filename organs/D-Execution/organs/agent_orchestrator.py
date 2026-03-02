@@ -13,6 +13,7 @@ Summary: '智能体编排器 v4.2 (Surgery 2)：消除硬编码路由，接入 C
 # 🎭 智能体编排器 v4.2 (Arterial Orchestrator)
 # 职责: 负责意图的物理拆解、任务落盘、以及基于总线的物理指派。
 
+import os
 import sqlite3
 import sys
 import time
@@ -47,7 +48,7 @@ class ArterialOrchestrator(BaseMembrane):
 
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")
-        self.hifi_path = "support/docs/full_system.hifi.json"
+        self.hifi_path = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
         # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)
         self._registry = CapabilityRegistry() if CapabilityRegistry is not None else None
         self._ensure_schema()
@@ -109,15 +110,9 @@ class ArterialOrchestrator(BaseMembrane):
         conn.close()
         print(f"✅ [Orchestrator] 愿景 {vision_id} 已完成毛细级拆解并物理落盘。")
 
-    def _resolve_target(self, task_id: str, capability: str) -> str | None:
-        """通过 CapabilityRegistry 动态解析最优 Agent 实例。
 
-        流程: 能力撮合 → 负载均衡评分 → 返回 instance_id 作为消息总线路由目标。
-        若无在线 Agent 匹配，将任务挂起至 Registry pending_tasks 队列，
-        等待调度器在 Agent 上线后重试，并返回 None（跳过本轮 agent_send）。
-        """
+    def _resolve_target(self, task_id: str, capability: str) -> str | None:
         if self._registry is None or TaskRequest is None:
-            print(f"⚠️ [Orchestrator] Registry 不可用，无法动态路由任务 {task_id}")
             return None
 
         request = TaskRequest(
@@ -127,14 +122,58 @@ class ArterialOrchestrator(BaseMembrane):
         instance_id = self._registry.find_best_agent(request)
 
         if instance_id:
-            print(f"✅ [Orchestrator] 能力 '{capability}' 撮合至实例: {instance_id}")
+            print(f"✅ [Orchestrator] 能力 '{capability}' 撮合至在线实例: {instance_id}")
             return instance_id
 
-        # 无在线 Agent：挂起至 Registry pending_tasks，等待调度器重试
-        print(f"⚠️ [Orchestrator] 无在线 Agent 匹配能力 '{capability}'，任务 {task_id} 进入待调度队列")
+        # 动态扫描与拉起 (On-Demand CLI Spawning)
+        print(f"⚠️ [Orchestrator] 无在线实例。尝试动态拉起外部工具补位 '{capability}'...")
+        
+        # 定义一个备用军械库 (可以从 YAML 中读取，这里硬编码演示)
+        armory = {
+            "code.refinement": {"cmd": "claude -p", "role": "On-Demand Coder", "id": "ondemand_claude"},
+            "infra.scan": {"cmd": "echo '[Mock Aider] Scanning...'", "role": "On-Demand Scanner", "id": "ondemand_aider"}
+        }
+        
+        if capability in armory:
+            tool = armory[capability]
+            import subprocess
+            import os
+            import threading
+            
+            def _spawn_cli_worker():
+                print(f"🚀 [Orchestrator] 拉起按需进程: {tool['id']} ({tool['cmd']})")
+                env = os.environ.copy()
+                env["BOS_ROLE_NAME"] = tool['role']
+                # 让 CLI 知道 MCP 服务器的入口
+                env["MCP_SERVER_URL"] = "sqlite://~/.bos-mcp/messages.db"
+                
+                cmd_parts = tool["cmd"].split()
+                # 这里假设外部工具知道如何处理这些变量或执行命令。
+                # 由于是演示，我们用 subprocess.run 模拟它的短暂存活。
+                # 真实情况中，如果这个 CLI 原生支持 MCP，它启动后会自动连上来。
+                # 我们这里为了闭环，用之前写的 CliAvatarWorker 包一层。
+                from engine.cli_avatar_worker import CliAvatarWorker
+                worker = CliAvatarWorker(
+                    worker_id=tool["id"],
+                    cli_command=cmd_parts,
+                    persona=tool["role"],
+                    capabilities=[capability]
+                )
+                worker.start()
+                # 我们让这个按需启动的 Worker 活 15 秒钟处理这个任务，然后自杀释放资源。
+                time.sleep(15)
+                worker.stop()
+                print(f"💀 [Orchestrator] 按需进程 {tool['id']} 已销毁。")
+
+            t = threading.Thread(target=_spawn_cli_worker)
+            t.start()
+            
+            # 告诉 Orchestrator，包裹投递到刚拉起的这个 ID
+            return tool['id']
+
+        print(f"⚠️ [Orchestrator] 军械库中无 '{capability}' 对应工具，任务 {task_id} 进入待调度队列")
         self._registry.submit_task(request)
         return None
-
     def dispatch_tasks(self, vision_id: str):
         """将拆解后的任务正式发送至消息总线"""
         conn = sqlite3.connect(self.db_path)

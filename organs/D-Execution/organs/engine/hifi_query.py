@@ -16,7 +16,7 @@ from pathlib import Path
 
 
 class HifiQuery:
-    def __init__(self, hifi_path: str = "support/docs/full_system.hifi.json"):
+    def __init__(self, hifi_path: str = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")):
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.hifi_path = self.root / hifi_path
         self.graph = self._load_graph()

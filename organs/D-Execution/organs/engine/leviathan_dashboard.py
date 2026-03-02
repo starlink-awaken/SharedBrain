@@ -11,14 +11,15 @@ Layer: L4
 # 🐋 利维坦仪表板 (Leviathan Dashboard)
 # 目的: 实时显示 B-OS 系统状态、能量代谢、代理和 LLM 池指标
 
+import os
 import sqlite3
 import time
 from pathlib import Path
 
 
 class LeviathanDashboard:
-    def __init__(self, root_dir='/Volumes/Model/Workspace/SharedBrain'):
-        self.root = Path(root_dir)
+    def __init__(self, root_dir=None):
+        self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.registry_db = self.root / 'nucleus/Z-Microkernel/data/registry.db'
         self.cognitive_db = self.root / 'nucleus/Z-Microkernel/data/cognitive.db'
         self.economy_db = self.root / 'organs/D-Economy/data/ACT-metabolic.db'

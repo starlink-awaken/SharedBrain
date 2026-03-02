@@ -20,7 +20,7 @@ from pathlib import Path
 
 class RuleMatrixCompiler:
     def __init__(self, root_dir=None):
-        self.root = Path(root_dir or os.environ.get("BOS_ROOT", "/Volumes/Model/Workspace/SharedBrain"))
+        self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.rule_dirs = [
             self.root / "nucleus/Z-Core/L0-Genome/rules",
             self.root / "nucleus/Z-Core/L1-Intent/rules",

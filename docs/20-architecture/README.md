@@ -1,6 +1,35 @@
+---
+Type: Architecture
+Status: Production
+Authority: R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+Layer: 20
+Constraint: [!!] Architecture_Standard
+---
+
 # 架构层文档
 
-本目录包含 SharedBrain 项目的架构设计文档。
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+Architecture_Doc(Ω) :
+    Define(Directories) : {system, domain, adr}
+    Define(Architecture_Views) : [Logical, Physical, Development, Scenario]
+    Define(ADR_Format) : Context, Decision, Consequences
+    Validate(Structure) : ∀ view ∈ Views: IsDocumented(view)
+    Validate(ADR) : ∀ decision ∈ Decisions: HasADR(decision) → IsTracked(decision)
+    Validate(Consistency) : ∀ doc ∈ Documents: IsAligned(doc, System_Model)
+□ (Architecture_Complete ↔ ∀ component ∈ System: HasDocumentation(component) ∈ Architecture_Doc)
+Constraint: "[!!]" (Architecture_Standard: All views documented, decisions tracked)
+```
+
+## 1. 约束矩阵
+
+| 约束维度 | 约束条件 | 优先级 | 处理策略 |
+|---------|---------|-------|---------|
+| 架构视图 | 四视图完整 | P0 | 持续更新 |
+| ADR 记录 | 决策可追溯 | P0 | ADR 格式化 |
+| 文档一致性 | 与代码同步 | P1 | 定期审计 |
+| 结构组织 | 三层目录 | P1 | 标准化 |
 
 ## 目录结构
 

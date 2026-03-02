@@ -21,8 +21,8 @@ import yaml
 
 class ArchetypeDistiller:
     def __init__(self, root_dir=None):
-        self.root = Path(root_dir or os.environ.get("BOS_ROOT", "/Volumes/Model/Workspace/SharedBrain"))
-        self.archetype_base = self.root / "Z-Spore/archetypes"
+        self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
+        self.archetype_base = self.root / "nucleus/Z-Spore/archetypes"
 
     def distill(self, source_rel_path, target_cat):
         source_p = self.root / source_rel_path

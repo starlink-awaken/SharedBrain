@@ -1,11 +1,37 @@
+---
+Type: Domain
+Status: Production
+Authority: R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+Layer: D
+Constraint: [!!] Resource_Cleanup
+---
+
 # D-Excretion - 排泄域
 
-**版本**: 1.0.0
-**状态**: 生产就绪
-**作者**: @Claude-Code
-**日期**: 2026-03-02
+## 0. 形式化摘要 (Formalism Summary) ≝
 
----
+```logic
+Excretion_System(Ω) :
+    Define(Archive_Retention) : 7 days
+    Define(GC_Dirs) : [tmp/, cache/, logs/, quarantine/]
+    Define(Compression) : gzip
+    Define(Knowledge_Extraction) : Selective_Filtering(Value_Threshold)
+    Validate(Retention) : ∀ data ∈ Archived: Age(data) ≤ Archive_Retention → Keep(data)
+    Validate(GC) : ∀ dir ∈ GC_Dirs: Size(dir) > Threshold → TriggerGC(dir)
+    Validate(Distillation) : ∀ history ∈ History: Value(history) > Threshold → ExtractKnowledge(history)
+□ (System_Health ↔ ∀ resource ∈ Resources: IsFresh(resource) ∨ IsArchived(resource) ∨ IsDistilled(resource))
+Constraint: "[!!]" (Resource_Cleanup: No resource leaks, timely archival)
+```
+
+## 1. 约束矩阵
+
+| 约束维度 | 约束条件 | 优先级 | 处理策略 |
+|---------|---------|-------|---------|
+| 归档保留 | 7天自动归档 | P0 | 压缩存储 |
+| 垃圾回收 | 定期清理目录 | P0 | 自动触发 |
+| 知识蒸馏 | 提取有价值知识 | P1 | 选择性过滤 |
+| 日志轮转 | 防止日志膨胀 | P1 | 自动压缩 |
+| 存储监控 | 容量预警 | P1 | 提前通知 |
 
 ## 📋 概述
 

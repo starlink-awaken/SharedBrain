@@ -43,7 +43,7 @@ class GeneStitcher:
             fixed_content = self._generate_fixed_content(f_path)
             if fixed_content:
                 # 转换为相对路径以符合网关规范
-                rel_path = os.path.relpath(f_path, "/Volumes/Model/Workspace/SharedBrain/")
+                rel_path = os.path.relpath(f_path, os.environ.get("BOS_ROOT", os.getcwd()))
                 commit_list.append((rel_path, fixed_content))
 
         if commit_list:

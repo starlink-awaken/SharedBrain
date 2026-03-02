@@ -10,6 +10,7 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 ---
 """
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -17,8 +18,8 @@ from pathlib import Path
 class Lysosome:
     """[!!] B-OS 溶酶体：负责遗产文件的物理吞噬、消化跟踪与凋亡处理"""
 
-    def __init__(self, root="/Volumes/Model/Workspace/SharedBrain/"):
-        self.root = Path(root)
+    def __init__(self, root=None):
+        self.root = Path(root or os.environ.get("BOS_ROOT", os.getcwd()))
         self.excrete_dir = self.root / "06-Excrete/02-archive/digested_legacy"
         self.excrete_dir.mkdir(parents=True, exist_ok=True)
         self.state_file = self.root / "05-Memory/02-state/digestion_state.json"

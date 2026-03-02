@@ -20,7 +20,7 @@ sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, 'nucleus'))
 sys.path.insert(0, os.path.join(project_root, 'organs', 'D-Execution', 'organs'))
 
-DAEMON_URL = "http://127.0.0.1:7420"
+DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
 
 # --- Lazy Loaders for Swarm/MCP to prevent slow startup ---
 def _get_registry():

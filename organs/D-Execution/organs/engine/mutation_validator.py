@@ -20,7 +20,7 @@ from pathlib import Path
 
 class MutationValidator:
     def __init__(self, root_dir=None):
-        self.root = Path(root_dir or os.environ.get("BOS_ROOT", "/Volumes/Model/Workspace/SharedBrain"))
+        self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.shadow_root = self.root / ".runtime/shadow_bos"
 
     def validate_proposal(self, proposal_dna_path):

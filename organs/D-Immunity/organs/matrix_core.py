@@ -20,7 +20,7 @@ class MatrixCore:
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.nodes: dict[str, dict] = {}
         self.adjacency: dict[str, set[str]] = {}
-        self.hifi_path = self.root / "support/docs/full_system.hifi.json"
+        self.hifi_path = self.root / os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
 
     def load_reality(self):
         """从 hifi 图谱加载物理现实"""

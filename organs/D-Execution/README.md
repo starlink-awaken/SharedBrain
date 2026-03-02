@@ -1,9 +1,50 @@
+---
+Type: Organ Documentation
+Status: Production Ready
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+Layer: D-Execution
+Constraint: Must implement agent orchestration and tool dispatching with BOS-URI routing
+---
+
 # D-Execution - 执行域
 
-**版本**: 2.0.0  
-**状态**: 生产就绪  
-**作者**: @Kiro  
+**版本**: 2.0.0
+**状态**: 生产就绪
+**作者**: @Kiro
 **日期**: 2026-03-01
+
+---
+
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+Execution_System(Ω) :
+    Define(Agents) : 20+ workers from Z-Spore/archetypes/workers/*.yaml
+    Define(Tools) : 6+ tools from Z-Spore/archetypes/synapses/*.yaml
+    Define(URI_Space) : bos://{domain}/{resource}/{action}
+    Validate(Orchestration) : ∀ agent ∈ Agents: ∃ handler
+    Validate(Dispatch) : ∀ tool ∈ Tools: ∃ action ∈ ℝ
+    Validate(Protocol) : Symphony_Phase ∈ {1..4}
+    Validate(Lifecycle) : heartbeat ≤ 10s ∧ poll_interval = 2s
+    Validate(Concurrency) : max_concurrency ≥ 1
+□ (System_Health ↔ ∀ agent: agent.status ∈ {running,stopped,paused})
+Constraint: "[!!]" (Agent_Orchestration_Integrity)
+```
+
+## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
+
+| 维度 | 约束 |
+|------|------|
+| Worker原型 | 必须从Z-Spore/archetypes/workers/*.yaml加载，包含20+个Worker |
+| Tool原型 | 必须从Z-Spore/archetypes/synapses/*.yaml加载，包含6+个工具 |
+| BOS-URI | 必须实现bos://agent/*、bos://tool/*、bos://execution/*路径解析 |
+| 配置格式 | Worker配置必须包含id、persona、platform、capabilities、priority_affinity、max_concurrency |
+| 生命周期 | 必须实现start_agent、stop_agent、get_status方法 |
+| 心跳检测 | 必须定期检测Worker心跳，heartbeat_interval默认10.0秒 |
+| 轮询间隔 | Worker轮询间隔默认2.0秒 |
+| 并发控制 | 每个Worker必须有max_concurrency限制，默认为1 |
+| 执行日志 | 必须记录所有执行操作，日志容量限制1000条，自动清理 |
+| Symphony协议 | 必须支持Symphony协议的任务分配，包含symphony_phase字段 |
 
 ---
 

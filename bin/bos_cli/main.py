@@ -5,7 +5,7 @@ import sys
 import urllib.error
 import urllib.request
 
-DAEMON_URL = "http://127.0.0.1:7420"
+DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
 
 # Inject project root for local tool imports
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))

@@ -25,7 +25,7 @@ from base_membrane import BaseMembrane
 class OllamaSynapse(BaseMembrane):
     """B-OS 本地语义算力突触"""
 
-    def __init__(self, host: str = "http://localhost:11434"):
+    def __init__(self, host: str = os.environ.get("BOS_OLLAMA_URL", "http://localhost:11434")):
         super().__init__(metadata_path="D-Execution/organs/synapse_ollama.py")
         self.host = host
         self.api_generate = f"{host}/api/generate"

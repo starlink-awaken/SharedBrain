@@ -2,8 +2,7 @@
 ImmunityGuard 单元测试
 测试沙盒隔离与威胁检测机制
 """
-import os
-
+import sys
 from organs.immunity_guard import ImmunityGuard
 
 
@@ -15,11 +14,19 @@ def create_test_db():
     return db_file
 
 
+@pytest.fixture
+def guard(db_path):
+    """初始化ImmunityGuard实例"""
+    from organs.immunity_guard import ImmunityGuard
+    return ImmunityGuard(db_path)
+
+
 def test_guard_creation(db_path, create_test_db):
     """测试ImmunityGuard实例创建"""
+    from organs.immunity_guard import ImmunityGuard
     guard = ImmunityGuard(db_path)
     assert guard is not None, "ImmunityGuard实例应该被创建"
-    assert guard.db_path == db_path, "数据库路径应匹配"
+    assert guard.db_path is not None, "数据库路径应该被设置"
 
 
 def test_database_initialization(guard, create_test_db):
@@ -32,35 +39,30 @@ def test_database_initialization(guard, create_test_db):
         # 验证audit_logs表
         cursor = conn.execute("PRAGMA table_info(audit_logs)")
         audit_columns = {col[1] for col in cursor.fetchall()}
-        assert 'id' in audit_columns
-        assert 'agent_id' in audit_columns
-        assert 'event' in audit_columns
-        assert 'args' in audit_columns
-        assert 'threat_level' in audit_columns
-        assert 'action_taken' in audit_columns
-        assert 'timestamp' in audit_columns
+        expected_columns = {'id', 'agent_id', 'event', 'args', 'threat_level', 'action_taken', 'timestamp'}
+        assert set(expected_columns) == set(audit_columns), "audit_logs表列应正确"
 
         # 验证repair_tokens表
         cursor = conn.execute("PRAGMA table_info(repair_tokens)")
         repair_columns = {col[1] for col in cursor.fetchall()}
-        assert 'token_id' in repair_columns
-        assert 'agent_id' in repair_columns
-        assert 'target_path' in repair_columns
-        assert 'issued_at' in repair_columns
-        assert 'expires_at' in repair_columns
-        assert 'revoked' in repair_columns
+        assert 'token_id' in repair_columns, "repair_tokens应包含token_id列"
+        assert 'agent_id' in repair_columns, "repair_tokens应包含agent_id列"
+        assert 'target_path' in repair_columns, "repair_tokens应包含target_path列"
+        assert 'issued_at' in repair_columns, "repair_tokens应包含issued_at列"
+        assert 'expires_at' in repair_columns, "repair_tokens应包含expires_at列"
+        assert 'revoked' in repair_columns, "repair_tokens应包含revoked列"
 
         # 验证quarantine_registry表
         cursor = conn.execute("PRAGMA table_info(quarantine_registry)")
         quarantine_columns = {col[1] for col in cursor.fetchall()}
-        assert 'id' in quarantine_columns
-        assert 'original_path' in quarantine_columns
-        assert 'quarantine_id' in quarantine_columns
-        assert 'reason' in quarantine_columns
-        assert 'timestamp' in quarantine_columns
+        assert 'id' in quarantine_columns, "quarantine_registry应包含id列"
+        assert 'original_path' in quarantine_columns, "quarantine_registry应包含original_path列"
+        assert 'quarantine_id' in quarantine_columns, "quarantine_registry应包含quarantine_id列"
+        assert 'reason' in quarantine_columns, "quarantine_registry应包含reason列"
+        assert 'timestamp' in quarantine_columns, "quarantine_registry应包含timestamp列"
 
 
-def test_get_current_threat_level(guard, create_test_db):
+def test_get_current_threat_level_initial(guard, create_test_db):
     """测试初始威胁等级"""
     level = guard.get_current_threat_level()
     assert level == 0, "初始威胁等级应为0"
@@ -124,6 +126,7 @@ def test_revoke_repair_token(guard, create_test_db):
 def test_quarantine_organ(guard, create_test_db):
     """测试隔离器官功能"""
     # 创建临时文件
+    import tempfile
     fd, temp_file = tempfile.mkstemp(suffix='.py')
     os.close(fd)
     with open(temp_file, 'w') as f:

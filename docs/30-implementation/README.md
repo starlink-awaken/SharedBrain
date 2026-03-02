@@ -1,6 +1,36 @@
+---
+Type: Implementation
+Status: Production
+Authority: R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+Layer: 30
+Constraint: [!!] Project_Tracking
+---
+
 # 实施层文档
 
-本目录包含具体项目的实施计划和任务文档。
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+Implementation_Layer(Ω) :
+    Define(Directories) : {active, completed, templates}
+    Define(Workflow) : {Start, Execute, Complete, Archive}
+    Define(Project_Metadata) : [Status, Priority, Assignee, Timeline]
+    Validate(Tracking) : ∀ project ∈ Projects: HasStatus(project) ∈ Workflow
+    Validate(Completeness) : ∀ project ∈ Completed: HasOutcomes(project) ∧ HasLessons(project)
+    Validate(Templates) : ∀ template ∈ Templates: HasStructure(template) ∧ HasGuide(template)
+    Validate(Transition) : ∀ project ∈ Active: IsComplete(project) → Archive(project, completed/)
+□ (Execution_Effective ↔ ∀ project ∈ Projects: Status(project) is Current ∧ Progress(project) is Tracked)
+Constraint: "[!!]" (Project_Tracking: All projects tracked, outcomes documented)
+```
+
+## 1. 约束矩阵
+
+| 约束维度 | 约束条件 | 优先级 | 处理策略 |
+|---------|---------|-------|---------|
+| 项目状态 | 工作流跟踪 | P0 | 状态更新 |
+| 完成性 | 成果和教训 | P0 | 必须归档 |
+| 模板 | 标准化 | P1 | 可复用 |
+| 过渡 | 自动归档 | P1 | 完成后移动 |
 
 ## 目录结构
 

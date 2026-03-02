@@ -41,12 +41,12 @@ class ToolDispatcher(BaseMembrane):
         初始化工具调度器
 
         Args:
-            archetype_dir: Synapse 原型库目录路径 (默认: Z-Spore/archetypes/synapses/)
+            archetype_dir: Synapse 原型库目录路径 (默认: nucleus/Z-Spore/archetypes/synapses/)
         """
         super().__init__(metadata_path="D-Execution/organs/tool_dispatcher.py")
         self.archetype_dir = Path(archetype_dir or os.environ.get(
             "BOS_ARCHETYPE_DIR",
-            "Z-Spore/archetypes/synapses/"
+            "nucleus/Z-Spore/archetypes/synapses/"
         ))
         self.tools: dict[str, dict] = {}
         self.load_archetypes()

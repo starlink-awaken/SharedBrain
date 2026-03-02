@@ -1,6 +1,37 @@
+---
+Type: Architecture
+Status: Production
+Authority: R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+Layer: 20
+Constraint: [!!] System_View_Complete
+---
+
 # 系统架构文档
 
-本目录包含整体系统架构设计文档。
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+System_Architecture(Ω) :
+    Define(Views) : {Logical, Physical, Development, Scenario}
+    Define(Logical_View) : [Layers, Modules, Components]
+    Define(Physical_View) : [Deployment, Topology, Infrastructure]
+    Define(Development_View) : [Tech_Stack, Patterns, Standards]
+    Define(Scenario_View) : [Use_Cases, Workflows, Interactions]
+    Validate(Completeness) : ∀ view ∈ Views: IsDocumented(view)
+    Validate(Consistency) : ∀ v1, v2 ∈ Views: AreConsistent(v1, v2)
+    Validate(Traceability) : ∀ component ∈ Components: HasTraceability(component, Requirements)
+□ (Architecture_Valid ↔ ∀ stakeholder ∈ Stakeholders: HasRelevantView(stakeholder))
+Constraint: "[!!]" (System_View_Complete: Four views documented, consistency verified)
+```
+
+## 1. 约束矩阵
+
+| 约束维度 | 约束条件 | 优先级 | 处理策略 |
+|---------|---------|-------|---------|
+| 视图完整性 | 四视图覆盖 | P0 | 全面文档化 |
+| 视图一致性 | 跨视图一致 | P0 | 定期审查 |
+| 可追溯性 | 需求到组件 | P1 | 矩阵追踪 |
+| 利益相关者 | 满足各角色 | P1 | 视图定制 |
 
 ## 文档列表
 
