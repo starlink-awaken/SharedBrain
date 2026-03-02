@@ -36,8 +36,8 @@
     - [x] Integrate `D-Genesis` to auto-commit extracted archetypes to `Z-Spore`
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Evolutionary Depth' (Protocol in workflow.md)
 
-## Phase 5: Full System Integration & Benchmark
-- [ ] Task: End-to-End Strategic Verification
-    - [ ] Create `tests/system/test_leviathan_evolution_full.py`
-    - [ ] Verify: Ingest -> Digest -> Match -> Inject Context -> Execute -> Settle -> Refactor Legacy
-- [ ] Task: Conductor - User Manual Verification 'Phase 5: System Integration' (Protocol in workflow.md)
+## Phase 5: Full System Integration & Benchmark [checkpoint: 11c30a8]
+- [x] Task: End-to-End Strategic Verification [632a7f5]
+    - [x] Create `tests/system/test_leviathan_evolution_full.py`
+    - [x] Verify: Ingest -> Digest -> Match -> Inject Context -> Execute -> Settle -> Refactor Legacy
+- [x] Task: Conductor - User Manual Verification 'Phase 5: System Integration' (Protocol in workflow.md)
