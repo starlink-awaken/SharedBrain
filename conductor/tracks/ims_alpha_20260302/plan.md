@@ -1,9 +1,9 @@
 # Implementation Plan: Implement Intent Metabolism System (IMS) Alpha
 
 ## Phase 1: Foundation (Intent Materialization)
-- [ ] Task: Define `IntentParticle` data model
-    - [ ] Write unit tests for `IntentParticle` serialization
-    - [ ] Implement `IntentParticle` class in `organs/D-Execution/organs/intent_particle.py`
+- [x] Task: Define `IntentParticle` data model [cf684ec]
+    - [x] Write unit tests for `IntentParticle` serialization
+    - [x] Implement `IntentParticle` class in `organs/D-Execution/organs/intent_particle.py`
 - [ ] Task: Establish Metabolic Ledger Schema
     - [ ] Write migration script for `metabolic_particles` table in `tasks.db`
     - [ ] Verify schema integrity via SQL check
