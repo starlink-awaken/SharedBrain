@@ -1,0 +1,36 @@
+import sqlite3
+import os
+
+def migrate():
+    db_path = "organs/D-Execution/data/tasks.db"
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    
+    conn = sqlite3.connect(db_path)
+    try:
+        print(f"Applying migration to {db_path}...")
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS metabolic_particles (
+                id TEXT PRIMARY KEY,
+                parent_id TEXT,
+                root_id TEXT,
+                intent TEXT,
+                stage TEXT,
+                estimated_eu REAL,
+                actual_eu REAL,
+                expected_nectar REAL,
+                required_caps TEXT,
+                dependencies TEXT,
+                assigned_role TEXT,
+                payload TEXT,
+                created_at REAL
+            )
+        """)
+        conn.commit()
+        print("Migration successful.")
+    except Exception as e:
+        print(f"Migration failed: {e}")
+    finally:
+        conn.close()
+
+if __name__ == "__main__":
+    migrate()
