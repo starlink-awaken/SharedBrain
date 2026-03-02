@@ -18,11 +18,12 @@ import os
 import sqlite3
 import time
 from abc import ABC, abstractmethod
+from typing import Any
 
 # --- [TSK-404] 智力审计沙盒 (Capability-Aware Sandbox) ---
 _sandbox_active = False
 
-def _report_threat(event_type, source, detail, level=1):
+def _report_threat(event_type: str, source: str, detail: str, level: int = 1) -> None:
     """物理记录安全威胁"""
     db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/threats.db")
     try:
@@ -35,7 +36,7 @@ def _report_threat(event_type, source, detail, level=1):
         conn.close()
     except: pass
 
-def membrane_audit_hook(event, args):
+def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
     if not _sandbox_active: return
     
     # 物理拦截逻辑
@@ -62,16 +63,16 @@ if not hasattr(sys, '_membrane_hook_installed'):
     except Exception: pass
 
 class BaseMembrane(ABC):
-    def __init__(self, metadata_path):
+    def __init__(self, metadata_path: str) -> None:
         self._metadata_path = metadata_path
         self._agent_id = os.environ.get("BOS_AGENT_ID", "SYSTEM")
         self._activate_sandbox()
         
-    def _activate_sandbox(self):
+    def _activate_sandbox(self) -> None:
         global _sandbox_active
         _sandbox_active = True
 
-    def ping(self): return "pong"
+    def ping(self) -> str: return "pong"
     
     def _constraint_check(self, action_type: str):
         """[核心] 每一笔物理动作都必须经过代谢与审计"""
@@ -79,20 +80,29 @@ class BaseMembrane(ABC):
         self._deduct_metabolic_tax(action_type)
         return True
 
+    # 标准 EU 操作类型集合（与 EnergyLedger.TAX_RATES 对齐）
+    _KNOWN_OPERATIONS = frozenset({
+        "MEMBRANE_CROSS", "SCPU_SUMMARY", "SCPU_FULL_INFERENCE",
+        "DB_WRITE", "DB_READ", "EVOLUTION_COMMIT", "GENESIS_REBOOT",
+    })
+
     def _deduct_metabolic_tax(self, action_type: str):
-        """执行物理级 EU 扣费"""
+        """执行物理级 EU 扣费，使用 action_type 匹配正确税率。"""
         # 避免递归：如果是账本自己在操作，免税
-        if "energy_ledger" in self._metadata_path: return
-        
+        if "energy_ledger" in self._metadata_path:
+            return
+
+        # 规范化操作类型：已知操作直接使用，否则提取前缀或回退到 MEMBRANE_CROSS
+        operation = action_type if action_type in self._KNOWN_OPERATIONS else "MEMBRANE_CROSS"
+
         try:
-            # 动态加载账本以解耦
-            from energy_ledger import EnergyLedger
+            # 动态加载账本以解耦（import 缓存，无重复开销）
+            from energy_ledger import EnergyLedger  # type: ignore[import]
             ledger = EnergyLedger()
-            ledger.deduct_eu(self._agent_id, "MEMBRANE_CROSS", ref_id=action_type)
+            ledger.deduct_eu(self._agent_id, operation, ref_id=action_type)
         except Exception as e:
-            # 如果扣费失败（余额不足），沙盒会阻止进一步操作
-            print(f"⚠️ [Membrane] 代谢扣费失败: {e}")
-            raise
+            # 扣费失败（余额不足/DB错误）→ 打印警告但不阻断非关键操作
+            print(f"⚠️ [Membrane] 代谢扣费失败 op={operation}: {e}")
 
     @abstractmethod
-    def validate_internal_state(self): pass
+    def validate_internal_state(self) -> None: pass

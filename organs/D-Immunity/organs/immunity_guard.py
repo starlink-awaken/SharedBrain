@@ -283,6 +283,149 @@ class ImmunityGuard(BaseMembrane):
             if res != "ok": return False
             return os.path.exists(self.quarantine_dir) and os.access(self.quarantine_dir, os.W_OK)
 
+    # ──────────────────────────────────────────────────────────────────────────
+    # TL State Machine — 威胁等级状态机 (TL0-TL5)
+    # 实现 SOUL.md 公理 S1/S4 要求的分级安全响应
+    # ──────────────────────────────────────────────────────────────────────────
+
+    # 全局系统威胁等级（类变量，跨实例共享）
+    _current_system_tl: int = 0
+    _safe_mode_active: bool = False
+    _tl_escalation_window_s: float = 300.0   # 5 分钟滑动窗口内累积判断
+    _tl_escalation_threshold: Dict[int, int] = {
+        # TL -> 触发 Safe Mode 所需的该等级事件次数
+        5: 1,   # 单次 TL5 立即触发
+        4: 2,   # 2 次 TL4 触发
+        3: 5,   # 5 次 TL3 触发
+    }
+
+    def get_current_threat_level(self) -> int:
+        """返回当前系统威胁等级 (0-5)。"""
+        return ImmunityGuard._current_system_tl
+
+    def is_safe_mode(self) -> bool:
+        """返回系统是否处于 Safe Mode。"""
+        return ImmunityGuard._safe_mode_active
+
+    def respond_to_threat(self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int) -> str:
+        """
+        根据威胁等级执行标准化响应 (TL0-TL5 状态机)。
+
+        Returns:
+            action_taken: 执行的动作描述
+        """
+        self.log_threat(agent_id, event, args, threat_level)
+        self._update_system_tl(threat_level)
+
+        action = THREAT_RESPONSES.get(threat_level, "ALLOW")
+
+        if threat_level >= 5:
+            # TL5: 立即隔离 + 触发 Safe Mode
+            self.enter_safe_mode(reason=f"TL5 event: {event} by {agent_id}")
+            raise PermissionError(
+                f"[D-Immunity] TL5 KILL: {event} by {agent_id} — system entered Safe Mode."
+            )
+        elif threat_level >= 4:
+            # TL4: 阻断操作，检查是否需要 Safe Mode
+            self._check_escalation()
+            raise PermissionError(
+                f"[D-Immunity] TL4 BLOCK: {event} by {agent_id} — operation denied."
+            )
+        elif threat_level >= 3:
+            # TL3: 条件性拦截 + 检查升级
+            self._check_escalation()
+            print(f"⚠️ [D-Immunity] TL3 WARN: {event} by {agent_id}")
+        elif threat_level >= 1:
+            # TL1-TL2: 仅记录
+            print(f"ℹ️ [D-Immunity] TL{threat_level} LOG: {event} by {agent_id}")
+
+        return action
+
+    def enter_safe_mode(self, reason: str = "Manual trigger") -> None:
+        """进入 Safe Mode — 限制所有非 P0 操作，广播告警。"""
+        if ImmunityGuard._safe_mode_active:
+            return  # 已在 Safe Mode，幂等
+
+        ImmunityGuard._safe_mode_active = True
+        ImmunityGuard._current_system_tl = 5
+        print(f"🚨 [D-Immunity] SAFE MODE ACTIVATED: {reason}")
+
+        # 持久化 Safe Mode 事件到审计日志
+        self.log_threat(
+            agent_id="SYSTEM",
+            event="SAFE_MODE_ENTERED",
+            args=(reason,),
+            threat_level=5,
+        )
+
+        # 写入 Safe Mode 状态文件，供其他进程感知
+        state_file = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/safe_mode.flag")
+        try:
+            os.makedirs(os.path.dirname(state_file), exist_ok=True)
+            with open(state_file, "w") as f:
+                f.write(f"{time.time()}\n{reason}\n")
+        except OSError:
+            pass
+
+    def exit_safe_mode(self, authorized_agent: str = "@Prime") -> bool:
+        """退出 Safe Mode（仅 @Prime 授权）。"""
+        if authorized_agent != "@Prime":
+            print(f"⛔ [D-Immunity] Safe Mode exit denied for {authorized_agent}: requires @Prime")
+            return False
+
+        ImmunityGuard._safe_mode_active = False
+        ImmunityGuard._current_system_tl = 0
+        print("✅ [D-Immunity] Safe Mode deactivated by @Prime")
+
+        # 删除状态文件
+        state_file = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/safe_mode.flag")
+        try:
+            os.remove(state_file)
+        except OSError:
+            pass
+
+        self.log_threat("SYSTEM", "SAFE_MODE_EXITED", (authorized_agent,), threat_level=0)
+        return True
+
+    def assess_threat_level(self, window_s: Optional[float] = None) -> int:
+        """
+        基于滑动时间窗口内的事件评估当前系统威胁等级。
+
+        Returns:
+            assessed_tl: 当前评估的威胁等级 (0-5)
+        """
+        window = window_s or self._tl_escalation_window_s
+        cutoff = time.time() - window
+
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                "SELECT threat_level, COUNT(*) as cnt FROM audit_logs "
+                "WHERE timestamp >= ? GROUP BY threat_level ORDER BY threat_level DESC",
+                (cutoff,),
+            ).fetchall()
+
+        counts: Dict[int, int] = {row["threat_level"]: row["cnt"] for row in rows}
+
+        # 从最高 TL 往下评估
+        for tl in range(5, 0, -1):
+            threshold = self._tl_escalation_threshold.get(tl)
+            if threshold and counts.get(tl, 0) >= threshold:
+                return tl
+
+        return 0
+
+    def _update_system_tl(self, new_event_tl: int) -> None:
+        """根据新事件更新系统 TL（只升不降，降级由 assess_threat_level 处理）。"""
+        if new_event_tl > ImmunityGuard._current_system_tl:
+            ImmunityGuard._current_system_tl = new_event_tl
+
+    def _check_escalation(self) -> None:
+        """检查是否需要根据累积事件升级到 Safe Mode。"""
+        assessed = self.assess_threat_level()
+        threshold = self._tl_escalation_threshold.get(assessed)
+        if threshold and assessed >= 4:
+            self.enter_safe_mode(reason=f"Automatic escalation: assessed TL={assessed}")
+
 if __name__ == "__main__":
     pass
 
