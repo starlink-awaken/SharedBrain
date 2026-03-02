@@ -1,0 +1,87 @@
+"""
+---
+Type: Organ
+Status: BETA
+Version: 1.0.0
+Owner: '@Architect'
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L2
+Constraint: "[!!] CAPABILITY_MATCHER_STRICT"
+Summary: '能力撮合器 (CapabilityMatcher)：负责将任务粒子的能力需求映射至最合适的角色档案。'
+---
+"""
+import fnmatch
+from typing import Optional, List, Any
+from base_membrane import BaseMembrane
+
+# 延迟导入以避免循环依赖，或者假设调用者传入 RoleManager
+# from role_manager import RoleManager
+# from role_profile import RoleProfile
+# from intent_particle import IntentParticle
+
+class CapabilityMatcher(BaseMembrane):
+    """能力撮合器 - 智力资源的精准匹配引擎"""
+
+    def __init__(self, role_manager):
+        super().__init__(metadata_path="nucleus/Z-Microkernel/organs/capability_matcher.py")
+        self.role_manager = role_manager
+
+    def match(self, particle) -> Optional[Any]:
+        """
+        根据意图粒子的需求，从所有活跃角色中寻找最匹配的一项。
+        
+        Args:
+            particle: IntentParticle 实例
+            
+        Returns:
+            最匹配的 RoleProfile 实例，若无匹配则返回 None。
+        """
+        required = particle.required_capabilities
+        if not required:
+            # 默认匹配开发者角色或通用角色
+            return self._find_default_role()
+
+        roles = self.role_manager.list_roles(status="active")
+        
+        best_match = None
+        highest_score = -1
+        
+        for role in roles:
+            score = self._score_role(role, required)
+            if score > highest_score and score > 0:
+                highest_score = score
+                best_match = role
+                
+        return best_match
+
+    def _score_role(self, role, required: List[str]) -> float:
+        """
+        为角色评分。必须满足所有 required_capabilities。
+        评分逻辑：满足度 + 专长匹配度。
+        """
+        expertise = role.personality.expertise_areas
+        
+        for req in required:
+            matched = False
+            for exp in expertise:
+                if fnmatch.fnmatch(exp, req) or fnmatch.fnmatch(req, exp):
+                    matched = True
+                    break
+            if not matched:
+                return 0.0 # 强制性需求未满足
+        
+        # 基础分：1.0 (表示全部满足)
+        # 额外加分：如果 expertise 包含更具体的匹配
+        return 1.0
+
+    def _find_default_role(self):
+        """寻找默认兜底角色"""
+        roles = self.role_manager.list_roles(status="active")
+        for r in roles:
+            if r.type.value == "developer":
+                return r
+        return roles[0] if roles else None
+
+    def validate_internal_state(self) -> bool:
+        """验证撮合器状态"""
+        return self.role_manager is not None
