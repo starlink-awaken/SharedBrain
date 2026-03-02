@@ -24,7 +24,7 @@ import sys
 try:
     from base_membrane import BaseMembrane
 except ImportError:
-    sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
     from base_membrane import BaseMembrane
 
 
@@ -65,7 +65,7 @@ class A2AProtocol(BaseMembrane):
         if not self._energy_ledger:
             try:
                 import sys
-                sys.path.append(os.path.join(os.getcwd(), "D-Economy/organs"))
+                sys.path.append(os.path.join(os.getcwd(), "organs/D-Economy/organs"))
                 from energy_ledger import EnergyLedger
                 self._energy_ledger = EnergyLedger()
             except Exception as e:
@@ -76,7 +76,7 @@ class A2AProtocol(BaseMembrane):
         if not self._registry:
             try:
                 import sys
-                sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+                sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
                 from capability_registry import CapabilityRegistry
                 self._registry = CapabilityRegistry()
             except Exception as e:
@@ -84,9 +84,9 @@ class A2AProtocol(BaseMembrane):
         return self._registry
         if not self._energy_ledger:
             try:
-                sys.path.append(os.path.join(os.getcwd(), "D-Economy/organs"))
+                sys.path.append(os.path.join(os.getcwd(), "organs/D-Economy/organs"))
                 spec = importlib.util.spec_from_file_location(
-                    "energy_ledger", "D-Economy/organs/energy_ledger.py"
+                    "energy_ledger", "organs/D-Economy/organs/energy_ledger.py"
                 )
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
@@ -98,9 +98,9 @@ class A2AProtocol(BaseMembrane):
     def _get_registry(self):
         if not self._registry:
             try:
-                sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+                sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
                 spec = importlib.util.spec_from_file_location(
-                    "capability_registry", "Z-Microkernel/organs/capability_registry.py"
+                    "capability_registry", "nucleus/Z-Microkernel/organs/capability_registry.py"
                 )
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)

@@ -9,8 +9,8 @@ import os
 from pathlib import Path
 
 # 添加路径
-sys.path.insert(0, 'D-Execution/organs')
-sys.path.insert(0, 'Z-Microkernel/organs')
+sys.path.insert(0, 'organs/D-Execution/organs')
+sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
 
 from tool_dispatcher import ToolDispatcher
 

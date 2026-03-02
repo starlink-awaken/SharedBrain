@@ -1,0 +1,8 @@
+tool_id: "sys.shell"
+binary_path: "/bin/bash"
+timeout: 10
+capabilities: ["system.execute"]
+actions:
+  execute:
+    command: "/bin/bash -c '{{command}}'"
+    desc: "Executes a standard bash command"

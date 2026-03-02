@@ -20,6 +20,12 @@ from abc import ABC, abstractmethod
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass
 from base_membrane import BaseMembrane
+import sys as _sys
+try:
+    from energy_ledger import EnergyLedger, InsufficientEnergyError
+except ImportError:
+    _sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "organs", "D-Economy", "organs"))
+    from energy_ledger import EnergyLedger, InsufficientEnergyError
 
 @dataclass
 class SynapseResult:
@@ -46,8 +52,14 @@ class SynapseDriver(BaseMembrane, ABC):
         
         start_time = time.time()
         
-        # 2. TODO: 接入 EnergyLedger 执行预扣 (TSK-402)
-        print(f"  💸 [Tax] Synapse {self.tool_id} 征收基础税: {self.eu_per_call} EU")
+        # 2. 接入 EnergyLedger 执行预扣 (TSK-402 ✅)
+        try:
+            ledger = EnergyLedger()
+            ledger.deduct_eu(self._agent_id, "SYNAPSE_EXECUTE", ref_id=f"{self.tool_id}:{command}")
+        except InsufficientEnergyError as e:
+            return SynapseResult(False, "", f"[EU Exhausted] {e}", -402, 0.0, 0.0)
+        except Exception as e:
+            return SynapseResult(False, "", f"[Ledger Error] {e}", -1, 0.0, 0.0)
 
         try:
             # 3. 物理执行

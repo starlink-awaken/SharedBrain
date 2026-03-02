@@ -24,7 +24,7 @@ except ImportError:
     import sys
 
     # 尝试从 Z-Microkernel/organs/ 导入
-    sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
     from base_membrane import BaseMembrane
 
 
@@ -76,7 +76,7 @@ class EnergyLedger(BaseMembrane):
 
     def __init__(self, db_path: str = None):
         self.db_path = db_path or os.environ.get(
-            "BOS_ECONOMY_DB", "D-Economy/data/ACT-metabolic.db"
+            "BOS_ECONOMY_DB", "organs/D-Economy/data/ACT-metabolic.db"
         )
         # BaseMembrane.__init__ 接收 metadata_path
         super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")
@@ -151,7 +151,7 @@ class EnergyLedger(BaseMembrane):
 
     def _get_tax_rate(self, operation: str) -> float:
         """从物理成本表中获取实时税率"""
-        table_path = os.path.join(os.environ.get("BOS_ROOT", "."), "D-Economy/data/eu_cost_table.json")
+        table_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Economy/data/eu_cost_table.json")
         if os.path.exists(table_path):
             try:
                 with open(table_path, "r") as f:

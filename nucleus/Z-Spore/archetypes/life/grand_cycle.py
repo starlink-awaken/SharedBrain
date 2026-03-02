@@ -19,8 +19,8 @@ from pathlib import Path
 # --- 1. 自我连接与自举 ---
 print("\n" + "🌀"*30)
 print("🌌 [Phase 1: Self-Connection] 激活物理神经网...")
-sys.path.append("Z-Microkernel/organs")
-sys.path.append("D-Genesis/organs")
+sys.path.append("nucleus/Z-Microkernel/organs")
+sys.path.append("organs/D-Genesis/organs")
 
 from bootloader import ignition
 ignition()

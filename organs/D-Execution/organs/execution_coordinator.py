@@ -23,7 +23,7 @@ Execution Coordinator - 执行协调器
 from typing import Dict, Any, List, Optional
 import sys
 import time
-sys.path.insert(0, 'Z-Microkernel/organs')
+sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
 from base_membrane import BaseMembrane
 
 

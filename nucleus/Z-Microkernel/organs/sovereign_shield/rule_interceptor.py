@@ -17,7 +17,9 @@ import os
 import json
 import sys
 import functools
+import importlib.util
 from pathlib import Path
+
 
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
 def _auto_ignite():
@@ -26,18 +28,38 @@ def _auto_ignite():
     paths = [
         os.path.join(root, "nucleus/Z-Microkernel/organs"),
         os.path.join(root, "nucleus/Z-Spore/engine"),
+        os.path.join(root, "organs/D-Execution"),
+        os.path.join(root, "organs/D-Memory"),
+        os.path.join(root, "organs/D-Immunity"),
         os.path.join(root, "organs/D-Economy/organs"),
         os.path.join(root, "organs/D-Execution/organs"),
         os.path.join(root, "organs/D-Memory/organs"),
-        os.path.join(root, "organs/D-Immunity/organs")
+        os.path.join(root, "organs/D-Immunity/organs"),
     ]
     for p in paths:
-        if os.path.exists(p) and p not in sys.path: 
+        if os.path.exists(p) and p not in sys.path:
             sys.path.append(p)
+
+
 _auto_ignite()
 # ----------------------------------------------
 
-from cognitive_gateway import Gateway
+
+def _load_gateway_class():
+    root = os.environ.get("BOS_ROOT", os.getcwd())
+    gateway_path = Path(root) / "nucleus" / "Z-Microkernel" / "organs" / "cognitive_gateway.py"
+    spec = importlib.util.spec_from_file_location("_bos_cognitive_gateway", str(gateway_path))
+    if spec is None or spec.loader is None:
+        raise ImportError("failed_to_load_cognitive_gateway")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if not hasattr(module, "Gateway"):
+        raise ImportError("cognitive_gateway_missing_Gateway")
+    return module.Gateway
+
+
+Gateway = _load_gateway_class()
+
 
 class RuleInterceptor:
     def __init__(self, root_dir=None):
@@ -48,35 +70,39 @@ class RuleInterceptor:
     def _load_matrix(self):
         if self.matrix_path.exists():
             try:
-                with open(self.matrix_path, 'r', encoding='utf-8') as f:
+                with open(self.matrix_path, "r", encoding="utf-8") as f:
                     data = json.load(f)
                     return data.get("rules", [])
-            except: return []
+            except:
+                return []
         return []
 
     def _match_rules_for_action(self, action_name: str, context: dict):
         matched = []
         action_lower = action_name.lower()
         for rule in self.rules:
-            if action_lower in rule.get("id", "").lower() or action_lower in rule.get("class", "").lower():
+            if (
+                action_lower in rule.get("id", "").lower()
+                or action_lower in rule.get("class", "").lower()
+            ):
                 matched.append(rule)
             elif rule.get("formal_logic") and action_lower in rule.get("formal_logic", "").lower():
                 matched.append(rule)
-        
+
         for rule in self.rules:
             if "prime" in rule.get("id", "").lower() and rule not in matched:
                 matched.append(rule)
-                
+
         return matched[:5]
 
     def audit_pre_action(self, worker_id: str, action_name: str, context: dict) -> bool:
         print(f"🛡️ [Shield] 拦截到动作请求: {worker_id} 申请执行 [{action_name}]")
-        
+
         # --- 👑 主权密钥校验 (Sovereign Bypass) ---
         provided_key = context.get("kwargs", {}).get("sovereign_key")
         secret_path = self.root / ".secret_key"
         if provided_key and secret_path.exists():
-            with open(secret_path, 'r') as f:
+            with open(secret_path, "r") as f:
                 master_key = f.read().strip()
                 if provided_key == master_key:
                     print("  └─ 👑 [Sovereign] 检测到合法主权密钥，物理审计豁免。")
@@ -84,14 +110,16 @@ class RuleInterceptor:
         # ------------------------------------------
 
         matched_rules = self._match_rules_for_action(action_name, context)
-        
+
         if not matched_rules:
             print("  └─ ⚪ 未匹配到特定约束，允许放行。")
             return True
 
         print(f"  └─ 🔍 正在调用认知网格进行法则审计 (Free/Local Preferred)...")
-        
-        rules_text = "\n".join([f"- {r['id']}: {r.get('formal_logic', 'N/A')}" for r in matched_rules])
+
+        rules_text = "\n".join(
+            [f"- {r['id']}: {r.get('formal_logic', 'N/A')}" for r in matched_rules]
+        )
         prompt = f"""
         请作为 B-OS 审计官，对以下 Worker 申请的动作进行法则校验：
         Worker: {worker_id}
@@ -105,12 +133,12 @@ class RuleInterceptor:
         如果违反，请输出 'REJECT: [原因]'。
         如果合法，请输出 'PASS'。
         """
-        
+
         try:
             # 标记为审计任务，Gateway 会自动选择最经济的可用模型
             res = Gateway.call(prompt, iq_req=6.0, spec="audit")
-            if res['status'] == 'success':
-                content = res['content']
+            if res["status"] == "success":
+                content = res["content"]
                 if "REJECT" in str(content).upper():
                     print(f"  └─ 🚫 审计拒绝: {content}")
                     return False
@@ -133,7 +161,9 @@ class RuleInterceptor:
             print("  └─ 🔴 结果异常。")
             return False
 
+
 interceptor_instance = RuleInterceptor()
+
 
 def sovereign_audit(action_name: str):
     def decorator(func):
@@ -144,16 +174,27 @@ def sovereign_audit(action_name: str):
             if not interceptor_instance.audit_pre_action(worker_id, action_name, context):
                 return {"status": "blocked", "reason": "Pre-Audit Failed"}
             result = func(self, *args, **kwargs)
-            interceptor_instance.audit_post_action(worker_id, action_name, {"status": "success" if result else "failed", "data": result})
+            interceptor_instance.audit_post_action(
+                worker_id,
+                action_name,
+                {"status": "success" if result else "failed", "data": result},
+            )
             return result
+
         return wrapper
+
     return decorator
 
+
 if __name__ == "__main__":
+
     class MockWorker:
-        def __init__(self): self.agent_id = "@Test-Worker"
+        def __init__(self):
+            self.agent_id = "@Test-Worker"
+
         @sovereign_audit("delete_core_dna")
-        def run(self): return True
-    
+        def run(self):
+            return True
+
     worker = MockWorker()
     worker.run()

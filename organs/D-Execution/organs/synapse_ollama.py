@@ -91,7 +91,7 @@ class OllamaSynapse(BaseMembrane):
         try:
             # 动态加载 Gateway
             import sys
-            sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+            sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
             from cognitive_gateway import Gateway
             
             for m in models:

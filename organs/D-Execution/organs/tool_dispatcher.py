@@ -27,7 +27,7 @@ import json
 from typing import Dict, Any, List, Optional
 from pathlib import Path
 import sys
-sys.path.insert(0, 'Z-Microkernel/organs')
+sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
 from base_membrane import BaseMembrane
 
 

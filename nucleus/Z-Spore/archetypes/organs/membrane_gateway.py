@@ -35,7 +35,7 @@ class MembraneGateway:
         if self._ledger is None:
             try:
                 # 尝试从 D-Economy 加载
-                sys.path.append(os.path.join(os.environ.get("BOS_ROOT", "."), "D-Economy/organs"))
+                sys.path.append(os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Economy/organs"))
                 from energy_ledger import Ledger
                 self._ledger = Ledger
             except:

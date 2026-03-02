@@ -48,7 +48,7 @@ class URIRouter:
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
         try:
-            sys.path.insert(0, 'D-Execution/organs')
+            sys.path.insert(0, 'organs/D-Execution/organs')
             
             # 注册 ExecutionCoordinator
             from execution_coordinator import Coordinator

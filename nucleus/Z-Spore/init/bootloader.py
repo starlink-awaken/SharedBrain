@@ -21,13 +21,13 @@ def ignition():
     
     # 核心接驳路径
     subsystem_organs = [
-        "Z-Microkernel/organs",
-        "D-Genesis/organs",
-        "D-Immunity/organs",
-        "D-Memory/organs",
-        "D-Economy/organs",
-        "D-Execution/organs",
-        "D-Excretion/organs"
+        "nucleus/Z-Microkernel/organs",
+        "organs/D-Genesis/organs",
+        "organs/D-Immunity/organs",
+        "organs/D-Memory/organs",
+        "organs/D-Economy/organs",
+        "organs/D-Execution/organs",
+        "organs/D-Excretion/organs"
     ]
     
     for rel_path in subsystem_organs:

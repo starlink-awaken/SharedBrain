@@ -24,7 +24,7 @@ _sandbox_active = False
 
 def _report_threat(event_type, source, detail, level=1):
     """物理记录安全威胁"""
-    db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "D-Immunity/data/threats.db")
+    db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/threats.db")
     try:
         conn = sqlite3.connect(db_path)
         conn.execute(

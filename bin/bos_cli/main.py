@@ -4,7 +4,7 @@ import sys
 import urllib.request
 import urllib.error
 
-DAEMON_URL = "http://127.0.0.1:8050"
+DAEMON_URL = "http://127.0.0.1:7420"
 
 
 def get_status():
@@ -80,7 +80,7 @@ def main():
         make_call(args.uri, args.payload)
     elif args.command == "start":
         print(
-            "Please start the daemon with `uvicorn bin.bos_daemon.main:app --host 127.0.0.1 --port 8050`"
+            "Please start the daemon with `uvicorn bin.bos_daemon.main:app --host 127.0.0.1 --port 7420`"
         )
 
 

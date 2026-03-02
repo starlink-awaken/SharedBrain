@@ -1,0 +1,387 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
+Layer: L3
+Constraint: "[!] SIX_LAYER_MEMORY_PROTOCOL"
+Summary: 'MemoryManager: 六层记忆管理系统统一接口（Alpha 阶段实现）'
+---
+"""
+# 🧠 六层记忆管理系统 (MemoryManager)
+# 职责: 提供 Layer 0-5 的统一读写接口，管理记忆生命周期
+#
+# 层级定义:
+#   Layer 0 - 基因记忆 (Genetic):   只读，来自 Z-Spore/archetypes/
+#   Layer 1 - 临时记忆 (Transient):  进程内 dict，任务完成后清理
+#   Layer 2 - 私有记忆 (Private):    SQLite per-agent，持久化
+#   Layer 3 - 共享记忆 (Shared):     SQLite per-task，任务完成后清理
+#   Layer 4 - 共识记忆 (Consensus):  D-Memory 域文件（Alpha 简化实现）
+#   Layer 5 - 集体记忆 (Collective): L2 规则文件，只读（Alpha 预留接口）
+
+import json
+import os
+import sqlite3
+import threading
+import time
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Dict, Generator, List, Optional, Tuple
+
+from archetype_loader import ArchetypeLoader, get_archetype_loader
+
+# 基础存储路径（支持环境变量覆盖）
+_BASE_DIR = Path(os.environ.get("BOS_MEMORY_DIR", "/tmp/sharedbrain/memory"))
+
+# SQLite 连接池最大连接数
+_MAX_POOL_SIZE = 10
+
+
+class _ConnectionPool:
+    """
+    轻量级 SQLite 连接池。
+    使用上下文管理器获取连接，自动提交/回滚，用完归还池中。
+    """
+
+    def __init__(self, db_path: str, max_size: int = _MAX_POOL_SIZE):
+        self._db_path = db_path
+        self._max_size = max_size
+        self._pool: List[sqlite3.Connection] = []
+        self._lock = threading.Lock()
+
+    @contextmanager
+    def get(self) -> Generator[sqlite3.Connection, None, None]:
+        conn = self._acquire()
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            self._release(conn)
+
+    def _acquire(self) -> sqlite3.Connection:
+        with self._lock:
+            if self._pool:
+                return self._pool.pop()
+        # 池为空，创建新连接
+        conn = sqlite3.connect(self._db_path, check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=NORMAL")
+        return conn
+
+    def _release(self, conn: sqlite3.Connection) -> None:
+        with self._lock:
+            if len(self._pool) < self._max_size:
+                self._pool.append(conn)
+            else:
+                conn.close()
+
+    def close_all(self) -> None:
+        """关闭池中所有连接"""
+        with self._lock:
+            for conn in self._pool:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+            self._pool.clear()
+
+
+def _init_private_schema(conn: sqlite3.Connection) -> None:
+    """初始化 Layer 2 私有记忆 Schema"""
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS private_memory (
+            key          TEXT PRIMARY KEY,
+            value        TEXT NOT NULL,
+            created_at   REAL NOT NULL,
+            accessed_at  REAL NOT NULL,
+            access_count INTEGER DEFAULT 0
+        )
+    """)
+    conn.commit()
+
+
+def _init_shared_schema(conn: sqlite3.Connection) -> None:
+    """初始化 Layer 3 共享记忆 Schema"""
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS shared_memory (
+            key          TEXT PRIMARY KEY,
+            value        TEXT NOT NULL,
+            writer_agent TEXT NOT NULL,
+            created_at   REAL NOT NULL,
+            updated_at   REAL NOT NULL
+        )
+    """)
+    conn.commit()
+
+
+class MemoryManager:
+    """
+    六层记忆管理系统统一接口。
+
+    使用方式（推荐上下文管理器）：
+        with MemoryManager(agent_id="agent-001", task_id="task-001") as mem:
+            mem.write_transient("key", "value")
+            val, layer = mem.read_memory("key")
+
+    或手动管理：
+        mem = MemoryManager(agent_id="agent-001", task_id="task-001")
+        try:
+            ...
+        finally:
+            mem.close()
+    """
+
+    def __init__(
+        self,
+        agent_id: str,
+        task_id: str,
+        archetype_loader: Optional[ArchetypeLoader] = None,
+        base_dir: Optional[Path] = None,
+        security_manager: Optional[Any] = None,
+    ):
+        self.agent_id = agent_id
+        self.task_id = task_id
+        self._loader = archetype_loader or get_archetype_loader()
+        self._base_dir = base_dir or _BASE_DIR
+        self._security = security_manager
+        self._base_dir.mkdir(parents=True, exist_ok=True)
+
+        # Layer 1: 临时记忆（进程内 dict）
+        self._transient: Dict[str, Any] = {}
+        self._transient_lock = threading.Lock()
+
+        # Layer 2: 私有记忆（SQLite per-agent）
+        private_db = self._base_dir / f"{agent_id}.db"
+        self._private_pool = _ConnectionPool(str(private_db))
+        with self._private_pool.get() as conn:
+            _init_private_schema(conn)
+
+        # Layer 3: 共享记忆（SQLite per-task）
+        shared_db = self._base_dir / f"task_{task_id}.db"
+        self._shared_pool = _ConnectionPool(str(shared_db))
+        with self._shared_pool.get() as conn:
+            _init_shared_schema(conn)
+
+        # Layer 4: 共识记忆（文件存储，Alpha 简化实现）
+        self._consensus_dir = self._base_dir / "consensus"
+        self._consensus_dir.mkdir(parents=True, exist_ok=True)
+
+    def _pre_write(self, value: Any) -> Any:
+        if self._security is None:
+            return value
+        self._security.check_permission(self.agent_id, "memory", "write")
+        return self._security.filter_sensitive_info(value)
+
+    # ── Layer 0: 基因记忆（只读）────────────────────────────────
+
+    def read_genetic(self, category: str, key: Optional[str] = None) -> Any:
+        """
+        读取基因记忆（只读，来自 Z-Spore/archetypes/）。
+
+        Args:
+            category: 'agents' | 'tools' | 'laws' | 'skills'
+            key: 可选，指定具体条目（按文件名 stem 或 id 查找）
+
+        Returns:
+            完整字典（key=None）或单个条目
+        """
+        loaders = {
+            "agents": self._loader.get_agent_archetypes,
+            "tools": self._loader.get_tool_archetypes,
+            "laws": self._loader.get_law_archetypes,
+            "skills": self._loader.get_skill_archetypes,
+        }
+        if category not in loaders:
+            raise ValueError(f"未知基因记忆类别: {category!r}，可选: {list(loaders.keys())}")
+
+        data = loaders[category]()
+        return data.get(key) if key is not None else data
+
+    # ── Layer 1: 临时记忆────────────────────────────────────────
+
+    def write_transient(self, key: str, value: Any) -> None:
+        """写入临时记忆（线程安全，任务完成后需调用 clear_transient）"""
+        value = self._pre_write(value)
+        with self._transient_lock:
+            self._transient[key] = value
+
+    def read_transient(self, key: str, default: Any = None) -> Any:
+        """读取临时记忆，未找到返回 default"""
+        with self._transient_lock:
+            return self._transient.get(key, default)
+
+    def clear_transient(self) -> None:
+        """清空所有临时记忆（任务完成时调用）"""
+        with self._transient_lock:
+            self._transient.clear()
+
+    # ── Layer 2: 私有记忆────────────────────────────────────────
+
+    def write_private(self, key: str, value: Any) -> None:
+        """写入私有记忆（SQLite per-agent，持久化）"""
+        now = time.time()
+        value = self._pre_write(value)
+        serialized = json.dumps(value, ensure_ascii=False)
+        with self._private_pool.get() as conn:
+            conn.execute(
+                """
+                INSERT INTO private_memory (key, value, created_at, accessed_at, access_count)
+                VALUES (?, ?, ?, ?, 0)
+                ON CONFLICT(key) DO UPDATE SET
+                    value       = excluded.value,
+                    accessed_at = excluded.accessed_at
+                """,
+                (key, serialized, now, now),
+            )
+
+    def read_private(self, key: str, default: Any = None) -> Any:
+        """读取私有记忆，同时更新访问时间和计数"""
+        now = time.time()
+        with self._private_pool.get() as conn:
+            row = conn.execute("SELECT value FROM private_memory WHERE key = ?", (key,)).fetchone()
+            if row is None:
+                return default
+            conn.execute(
+                """
+                UPDATE private_memory
+                SET accessed_at  = ?,
+                    access_count = access_count + 1
+                WHERE key = ?
+                """,
+                (now, key),
+            )
+        return json.loads(row["value"])
+
+    def delete_private(self, key: str) -> None:
+        """删除私有记忆条目"""
+        with self._private_pool.get() as conn:
+            conn.execute("DELETE FROM private_memory WHERE key = ?", (key,))
+
+    # ── Layer 3: 共享记忆────────────────────────────────────────
+
+    def write_shared(self, key: str, value: Any) -> None:
+        """写入共享记忆（SQLite per-task，任务完成后清理）"""
+        now = time.time()
+        value = self._pre_write(value)
+        serialized = json.dumps(value, ensure_ascii=False)
+        with self._shared_pool.get() as conn:
+            conn.execute(
+                """
+                INSERT INTO shared_memory (key, value, writer_agent, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(key) DO UPDATE SET
+                    value        = excluded.value,
+                    writer_agent = excluded.writer_agent,
+                    updated_at   = excluded.updated_at
+                """,
+                (key, serialized, self.agent_id, now, now),
+            )
+
+    def read_shared(self, key: str, default: Any = None) -> Any:
+        """读取共享记忆"""
+        with self._shared_pool.get() as conn:
+            row = conn.execute("SELECT value FROM shared_memory WHERE key = ?", (key,)).fetchone()
+            if row is None:
+                return default
+        return json.loads(row["value"])
+
+    def clear_shared(self) -> None:
+        """清空共享记忆（任务完成时调用）"""
+        with self._shared_pool.get() as conn:
+            conn.execute("DELETE FROM shared_memory")
+
+    # ── Layer 4: 共识记忆（Alpha 简化实现）──────────────────────
+
+    def write_consensus(self, key: str, value: Any) -> None:
+        """
+        写入共识记忆（Alpha 阶段：JSON 文件存储）。
+        Beta 阶段将集成知识图谱同步。
+        """
+        value = self._pre_write(value)
+        file_path = self._consensus_dir / f"{key}.json"
+        payload = {
+            "key": key,
+            "value": value,
+            "writer_agent": self.agent_id,
+            "task_id": self.task_id,
+            "updated_at": time.time(),
+        }
+        file_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def read_consensus(self, key: str, default: Any = None) -> Any:
+        """读取共识记忆"""
+        file_path = self._consensus_dir / f"{key}.json"
+        if not file_path.exists():
+            return default
+        try:
+            payload = json.loads(file_path.read_text(encoding="utf-8"))
+            return payload.get("value", default)
+        except (json.JSONDecodeError, OSError):
+            return default
+
+    # ── Layer 5: 集体记忆（只读，Alpha 预留接口）────────────────
+
+    def read_collective(self, category: str = "laws") -> Dict[str, Any]:
+        """
+        读取集体记忆（只读）。
+        Alpha 阶段：复用 ArchetypeLoader 的 law 读取能力。
+        Beta 阶段将集成向量数据库语义检索。
+        """
+        return self._loader.get_law_archetypes()
+
+    # ── 统一读取接口（自动查找合适层级）────────────────────────
+
+    def read_memory(self, key: str, default: Any = None) -> Tuple[Any, int]:
+        """
+        统一读取接口，按优先级从低层到高层查找：
+        L1(临时) → L2(私有) → L3(共享) → L4(共识)
+
+        Returns:
+            (value, layer_found)
+            layer_found: 1-4 表示找到的层级，-1 表示未找到
+        """
+        # L1: 临时记忆（最高优先级）
+        val = self.read_transient(key)
+        if val is not None:
+            return val, 1
+
+        # L2: 私有记忆
+        val = self.read_private(key)
+        if val is not None:
+            return val, 2
+
+        # L3: 共享记忆
+        val = self.read_shared(key)
+        if val is not None:
+            return val, 3
+
+        # L4: 共识记忆
+        val = self.read_consensus(key)
+        if val is not None:
+            return val, 4
+
+        return default, -1
+
+    # ── 生命周期管理────────────────────────────────────────────
+
+    def cleanup_task(self) -> None:
+        """任务完成时清理：清空临时记忆和共享记忆"""
+        self.clear_transient()
+        self.clear_shared()
+
+    def close(self) -> None:
+        """关闭所有连接池，释放资源"""
+        self._private_pool.close_all()
+        self._shared_pool.close_all()
+
+    def __enter__(self) -> "MemoryManager":
+        return self
+
+    def __exit__(self, *args: Any) -> None:
+        self.close()

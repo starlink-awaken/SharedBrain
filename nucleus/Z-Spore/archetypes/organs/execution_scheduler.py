@@ -27,7 +27,7 @@ try:
 except ImportError:
     import sys
 
-    sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
     from base_membrane import BaseMembrane
 
 
@@ -43,9 +43,9 @@ class ExecutionScheduler(BaseMembrane):
 
     def __init__(self, db_path: str = None, sandbox_root: str = None):
         super().__init__(metadata_path="D-Execution/organs/execution_scheduler.py")
-        self.db_path = db_path or os.environ.get("BOS_TASK_DB", "D-Execution/data/task_state.db")
+        self.db_path = db_path or os.environ.get("BOS_TASK_DB", "organs/D-Execution/data/task_state.db")
         self.sandbox_root = sandbox_root or os.environ.get(
-            "BOS_SANDBOX_DIR", "D-Execution/data/sandboxes/"
+            "BOS_SANDBOX_DIR", "organs/D-Execution/data/sandboxes/"
         )
 
         # 确保目录存在

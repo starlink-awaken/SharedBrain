@@ -16,7 +16,7 @@ import sys, os
 from pathlib import Path
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", "/Volumes/Model/Workspace/SharedBrain")
-    paths = [os.path.join(root, "Z-Microkernel/organs"), os.path.join(root, "D-Genesis/organs")]
+    paths = [os.path.join(root, "nucleus/Z-Microkernel/organs"), os.path.join(root, "organs/D-Genesis/organs")]
     for p in paths:
         if p not in sys.path: sys.path.append(p)
 _auto_ignite()

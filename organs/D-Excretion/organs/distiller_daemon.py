@@ -16,7 +16,7 @@ from pathlib import Path
 
 # 导入内部器官
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.append(os.path.join(project_root, "Z-Microkernel/organs"))
+sys.path.append(os.path.join(project_root, "nucleus/Z-Microkernel/organs"))
 
 from energy_ledger import Ledger
 

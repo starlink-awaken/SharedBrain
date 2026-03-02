@@ -2,15 +2,15 @@
 ---
 Type: Organ
 Status: ACTIVE
-Version: 4.1.0
+Version: 4.2.0
 Owner: '@Gemini-CLI'
 Authority: D-Execution/rules/agent_lifecycle.md
 Layer: L3
 Constraint: "[!!] REAL_ARTERIAL_ORCHESTRATOR"
-Summary: '智能体编排器 v4.1：增强版大动脉循环，支持多级任务拆解、物理状态落盘与总线指派。'
+Summary: '智能体编排器 v4.2 (Surgery 2)：消除硬编码路由，接入 CapabilityRegistry 实现动态能力撮合与负载均衡指派。'
 ---
 """
-# 🎭 智能体编排器 v4.1 (Arterial Orchestrator)
+# 🎭 智能体编排器 v4.2 (Arterial Orchestrator)
 # 职责: 负责意图的物理拆解、任务落盘、以及基于总线的物理指派。
 
 import os
@@ -18,14 +18,27 @@ import json
 import uuid
 import time
 import sqlite3
-from typing import Dict, Any, List
+import sys
+from typing import Dict, Any, List, Optional
 from base_membrane import BaseMembrane
+
+# --- 微内核依赖注入 (Surgery 2: Dynamic Capability Routing) ---
+# 通过 sys.path 注入而非拷贝，保持与 Z-Microkernel 的强实时同步
+sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+try:
+    from capability_registry import CapabilityRegistry, TaskRequest
+except ImportError as _cap_err:
+    CapabilityRegistry = None  # type: ignore
+    TaskRequest = None  # type: ignore
+    print(f"⚠️ [Orchestrator] CapabilityRegistry 不可用，动态路由已降级: {_cap_err}")
 
 class ArterialOrchestrator(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")
         self.db_path = "organs/D-Execution/data/tasks.db"
         self.hifi_path = "support/docs/full_system.hifi.json"
+        # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)
+        self._registry = CapabilityRegistry() if CapabilityRegistry is not None else None
 
     def receive_vision(self, content: str) -> str:
         """接收并存储原始愿景"""
@@ -71,6 +84,32 @@ class ArterialOrchestrator(BaseMembrane):
         conn.close()
         print(f"✅ [Orchestrator] 愿景 {vision_id} 已完成毛细级拆解并物理落盘。")
 
+    def _resolve_target(self, task_id: str, capability: str) -> Optional[str]:
+        """通过 CapabilityRegistry 动态解析最优 Agent 实例。
+
+        流程: 能力撮合 → 负载均衡评分 → 返回 instance_id 作为消息总线路由目标。
+        若无在线 Agent 匹配，将任务挂起至 Registry pending_tasks 队列，
+        等待调度器在 Agent 上线后重试，并返回 None（跳过本轮 agent_send）。
+        """
+        if self._registry is None or TaskRequest is None:
+            print(f"⚠️ [Orchestrator] Registry 不可用，无法动态路由任务 {task_id}")
+            return None
+
+        request = TaskRequest(
+            task_id=task_id,
+            required_capabilities=[capability],
+        )
+        instance_id = self._registry.find_best_agent(request)
+
+        if instance_id:
+            print(f"✅ [Orchestrator] 能力 '{capability}' 撮合至实例: {instance_id}")
+            return instance_id
+
+        # 无在线 Agent：挂起至 Registry pending_tasks，等待调度器重试
+        print(f"⚠️ [Orchestrator] 无在线 Agent 匹配能力 '{capability}'，任务 {task_id} 进入待调度队列")
+        self._registry.submit_task(request)
+        return None
+
     def dispatch_tasks(self, vision_id: str):
         """将拆解后的任务正式发送至消息总线"""
         conn = sqlite3.connect(self.db_path)
@@ -79,10 +118,13 @@ class ArterialOrchestrator(BaseMembrane):
 
         from bos_agent_router_bridge import agent_send
         for tid, summary, cap in tasks:
-            print(f"📡 [Orchestrator] 发射物理任务: {summary}")
+            target = self._resolve_target(tid, cap)
+            if target is None:
+                continue  # 已挂起至 Registry 队列，跳过本轮消息总线派发
+            print(f"📡 [Orchestrator] 发射物理任务: {summary} → {target}")
             agent_send(
                 source="Orchestrator",
-                target="Claude-Worker-01", # 暂时写死，未来动态路由
+                target=target,
                 phase=3,
                 summary=f"【ARTERIAL】{summary}",
                 content=f"TaskID: {tid}\nPayload: Execute {summary}."

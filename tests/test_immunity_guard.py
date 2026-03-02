@@ -1,5 +1,6 @@
 import pytest
 import os
+from pathlib import Path
 import time
 import sqlite3
 import shutil
@@ -9,9 +10,20 @@ import importlib.util
 
 # Dynamic loading of the module
 def get_guard_module():
+    # Make sure imports inside the immunity module can resolve to project layout
+    proj_root = Path(os.getcwd())
+    sys.path.insert(0, str(proj_root))
+    sys.path.insert(0, str(proj_root / "nucleus" / "Z-Microkernel" / "organs"))
+    sys.path.insert(0, str(proj_root / "organs" / "D-Execution" / "organs"))
+    sys.path.insert(0, str(proj_root / "organs" / "D-Immunity" / "organs"))
+
     spec = importlib.util.spec_from_file_location(
-        "immunity_guard", "D-Immunity/organs/immunity_guard.py"
+        "immunity_guard", "organs/D-Immunity/organs/immunity_guard.py"
     )
+    if spec is None or spec.loader is None:
+        raise FileNotFoundError(
+            "Could not find immunity_guard module file at organs/D-Immunity/organs/immunity_guard.py"
+        )
     ig_module = importlib.util.module_from_spec(spec)
     sys.modules["immunity_guard"] = ig_module
     spec.loader.exec_module(ig_module)

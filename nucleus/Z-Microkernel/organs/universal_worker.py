@@ -28,7 +28,7 @@ def _auto_ignite():
     if os.path.basename(os.getcwd()) == "Z-Microkernel":
         sys.path.insert(0, os.path.join(os.getcwd(), "organs"))
     else:
-        sys.path.insert(0, os.path.join(root, "Z-Microkernel/organs"))
+        sys.path.insert(0, os.path.join(root, "nucleus/Z-Microkernel/organs"))
 
 _auto_ignite()
 

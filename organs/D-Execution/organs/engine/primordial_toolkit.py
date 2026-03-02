@@ -40,7 +40,7 @@ class PrimordialSoil:
         if self._bus is None:
             try:
                 import sys
-                sys.path.append(str(self.root / "Z-Microkernel/organs"))
+                sys.path.append(str(self.root / "nucleus/Z-Microkernel/organs"))
                 from cognitive_bus import Bus
                 self._bus = Bus
             except:

@@ -27,7 +27,7 @@ try:
 except ImportError:
     import sys
 
-    sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
     from base_membrane import BaseMembrane
 
 
@@ -65,7 +65,7 @@ class HoloMemory(BaseMembrane):
     def __init__(self, db_path: str = None):
         # BaseMembrane 继承
         super().__init__(metadata_path="D-Memory/organs/holo_memory.py")
-        self.db_path = db_path or os.environ.get("BOS_MEMORY_DB", "D-Memory/data/ACT-memory.db")
+        self.db_path = db_path or os.environ.get("BOS_MEMORY_DB", "organs/D-Memory/data/ACT-memory.db")
         # Working Memory (WM) 存储字典
         self.wm_store: Dict[str, MNode] = {}
         # 确保目录存在

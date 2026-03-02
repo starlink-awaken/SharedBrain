@@ -29,7 +29,7 @@ try:
 except ImportError:
     import sys
 
-    sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
     from base_membrane import BaseMembrane
 
 

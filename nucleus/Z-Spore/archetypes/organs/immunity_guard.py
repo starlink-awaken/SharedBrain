@@ -27,7 +27,7 @@ try:
     from base_membrane import BaseMembrane
 except ImportError:
     import sys
-    sys.path.append(os.path.join(os.getcwd(), "Z-Microkernel/organs"))
+    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
     from base_membrane import BaseMembrane
 
 # 威胁等级响应动作
@@ -62,8 +62,8 @@ class ImmunityGuard(BaseMembrane):
 
     def __init__(self, db_path: Optional[str] = None):
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
-        self.db_path = db_path or os.environ.get("BOS_AUDIT_DB", "D-Immunity/data/audit_log.db")
-        self.quarantine_dir = os.environ.get("BOS_QUARANTINE_DIR", "D-Immunity/data/quarantine/")
+        self.db_path = db_path or os.environ.get("BOS_AUDIT_DB", "organs/D-Immunity/data/audit_log.db")
+        self.quarantine_dir = os.environ.get("BOS_QUARANTINE_DIR", "organs/D-Immunity/data/quarantine/")
 
         # 确保目录存在
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
@@ -200,7 +200,7 @@ class ImmunityGuard(BaseMembrane):
         """通过 L3 总线调用 D-Economy/EnergyLedger 扣除 EU（惩罚）。"""
         try:
             import importlib.util
-            spec = importlib.util.spec_from_file_location("energy_ledger", "D-Economy/organs/energy_ledger.py")
+            spec = importlib.util.spec_from_file_location("energy_ledger", "organs/D-Economy/organs/energy_ledger.py")
             if spec is None or spec.loader is None:
                 print(f"[!] ImmunityGuard: Could not load energy_ledger spec")
                 return
