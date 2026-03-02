@@ -19,10 +19,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Cognitive Precision' (Protocol in workflow.md)
 
 ## Phase 3: Economic Alignment (Dynamic Budgeting)
-- [ ] Task: Update Ledger to Token-Aware Model
-    - [ ] Write tests for token-based EU deduction
-    - [ ] Modify `EnergyLedger` schema and logic to accept token counts
-- [ ] Task: Implement Synapse Usage Reporting
+- [x] Task: Update Ledger to Token-Aware Model [bded43a]
+    - [x] Write tests for token-based EU deduction
+    - [x] Modify `EnergyLedger` schema and logic to accept token counts
+- [~] Task: Implement Synapse Usage Reporting
     - [ ] Write integration tests for real-time reporting
     - [ ] Add post-call usage hook in `SynapseHub` to update `MetabolicMonitor`
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Economic Alignment' (Protocol in workflow.md)
