@@ -71,12 +71,14 @@ class {{ class_name }}(BaseMembrane):
         }
 
     def perform_surgery(self, legacy_code: str, gateway=None) -> str:
-        """
-        执行深度逻辑手术（调用 LLM）。
-        
+        """执行深度逻辑手术（调用 LLM）。
+
         Args:
-            legacy_code: 原始代码
-            gateway: 认知网关实例。若未提供则尝试使用全局单例。
+            legacy_code: 原始代码。
+            gateway: 可选的认知网关实例。
+
+        Returns:
+            经过逻辑手术重构后的代码。
         """
         if not gateway:
             try:

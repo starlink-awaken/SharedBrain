@@ -42,7 +42,14 @@ class VectorIndexer:
         conn.close()
 
     def get_embedding(self, text: str) -> List[float]:
-        """通过 Ollama 获取向量 (实事求是：真调用，不模拟)"""
+        """通过 Ollama 获取向量 (实事求是：真调用，不模拟)。
+
+        Args:
+            text: 待向量化的文本。
+
+        Returns:
+            浮点数向量列表。
+        """
         try:
             response = requests.post(
                 self.ollama_url,
@@ -55,8 +62,10 @@ class VectorIndexer:
             return []
 
     def sync_index(self, limit: int = 5000):
-        """
-        全量同步全域图谱到向量库。
+        """全量同步全域图谱到向量库。
+
+        Args:
+            limit: 本次运行处理的最大节点数。
         """
         print(f"📑 [Indexer] 正在同步全域语义图谱 (Limit: {limit})...")
 
@@ -104,11 +113,14 @@ class VectorIndexer:
         print(f"✅ [Indexer] 同步完成。总计处理节点: {indexed_count}")
 
     def search(self, query: str, top_k: int = 5) -> List[Tuple[str, float, str]]:
-        """
-        语义搜索最相关的节点。
-        
+        """语义搜索最相关的节点。
+
+        Args:
+            query: 搜索查询提示词。
+            top_k: 返回的最相关节点数量。
+
         Returns:
-            List of (node_id, score, summary)
+            包含 (node_id, score, summary) 的列表。
         """
         query_vector = self.get_embedding(query)
         if not query_vector:
@@ -135,7 +147,15 @@ class VectorIndexer:
 
     @staticmethod
     def cosine_similarity(v1: List[float], v2: List[float]) -> float:
-        """计算余弦相似度"""
+        """计算两个向量之间的余弦相似度。
+
+        Args:
+            v1: 第一个向量。
+            v2: 第二个向量。
+
+        Returns:
+            相似度分数 (0.0 - 1.0)。
+        """
         if not v1 or not v2 or len(v1) != len(v2):
             return 0.0
         

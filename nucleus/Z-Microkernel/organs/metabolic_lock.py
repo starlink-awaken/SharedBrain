@@ -20,11 +20,13 @@ class MetabolicLock(BaseMembrane):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/metabolic_lock.py")
 
     def validate_dag(self, particles: list) -> tuple[bool, str, str]:
-        """
-        对粒子群进行 DAG 校验 (Topological Sort)。
+        """对粒子群进行 DAG 校验 (Topological Sort)。
+
+        Args:
+            particles: IntentParticle 实例列表。
 
         Returns:
-            (is_valid, level, reason)  # level: PASS, WARNING, FATAL
+            一个元组 (is_valid, level, reason)，其中 level 为 PASS, WARNING, 或 FATAL。
         """
         if not particles:
             return True, "PASS", "DAG_EMPTY"
@@ -61,11 +63,14 @@ class MetabolicLock(BaseMembrane):
         return True, "PASS", "DAG_VALID"
 
     def validate_energy_budget(self, particles: list, current_balance: float) -> tuple[bool, str, str]:
-        """
-        验证任务粒子群的能量总预算。
+        """验证任务粒子群的能量总预算。
+
+        Args:
+            particles: IntentParticle 实例列表。
+            current_balance: 当前账户余额 (EU)。
 
         Returns:
-            (is_ok, level, reason)
+            一个元组 (is_ok, level, reason)。
         """
         total_estimated = sum(p.estimated_eu for p in particles)
 

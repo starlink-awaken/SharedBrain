@@ -172,23 +172,39 @@ class EnergyLedger(BaseMembrane):
         return self.TAX_RATES.get(operation, self.TAX_RATE_DEFAULT)
 
     def deduct_eu(self, agent_id: str, operation: str, ref_id: str | None = None) -> float:
-        """[Legacy] 保持向后兼容的扣费接口"""
+        """[Legacy] 保持向后兼容的扣费接口。
+
+        Args:
+            agent_id: 执行主体 ID。
+            operation: 操作类型。
+            ref_id: 关联对象 ID。
+
+        Returns:
+            扣费后的余额。
+        """
         return self.deduct_usage(agent_id, operation, ref_id=ref_id)
 
     def deduct_usage(self, agent_id: str, operation: str, ref_id: str | None = None, usage: dict | None = None) -> float:
-        """
-        [Evolution V2] 执行具备 Token 感知能力的代谢扣费。
+        """[Evolution V2] 执行具备 Token 感知能力的代谢扣费。
 
         Args:
-            agent_id: 执行主体
-            operation: 操作类型
-            ref_id: 关联对象 ID
-            usage: 资源使用元数据 (例如: {"prompt_tokens": 100, "completion_tokens": 50})
+            agent_id: 执行主体 ID。
+            operation: 操作类型。
+            ref_id: 关联对象 ID。
+            usage: 资源使用元数据 (例如: {"prompt_tokens": 100, "completion_tokens": 50})。
+
+        Returns:
+            扣费后的余额。
+
+        Raises:
+            InsufficientEnergyError: 能量不足且不符合应急借贷条件时抛出。
         """
         # 1. 计算税率/费用
-        if usage and ("tokens" in str(usage.keys())):
+        if usage and any("tokens" in k for k in usage):
             # 动态 Token 计费: 0.001 EU / Token (Phase 3 默认率)
             total_tokens = usage.get("prompt_tokens", 0) + usage.get("completion_tokens", 0)
+            if "total_tokens" in usage:
+                total_tokens = usage["total_tokens"]
             tax = total_tokens * 0.001
         else:
             tax = self._get_tax_rate(operation)

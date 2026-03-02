@@ -10,6 +10,7 @@ Constraint: "[!!] ARCHETYPE_EXTRACTION_AUTHENTIC"
 Summary: '原型提取器 (ArchetypeExtractor)：负责从多元执行逻辑中蒸馏出通用的 Z-Spore 基因原型。'
 ---
 """
+import os
 from typing import List, Optional
 from base_membrane import BaseMembrane
 
@@ -32,8 +33,15 @@ class ArchetypeExtractor(BaseMembrane):
         super().__init__(metadata_path="organs/D-Genesis/organs/archetype_extractor.py")
 
     def distill_archetype(self, sample_codes: List[str], component_name: str, gateway=None) -> str:
-        """
-        从多个代码样本中蒸馏原型。
+        """从多个代码样本中蒸馏原型。
+
+        Args:
+            sample_codes: 原始代码样本列表。
+            component_name: 组件名称。
+            gateway: 可选的认知网关实例。
+
+        Returns:
+            蒸馏出的原型代码。
         """
         if not gateway:
             try:
@@ -54,8 +62,14 @@ class ArchetypeExtractor(BaseMembrane):
         return f"# [!] Distillation failed: {response.get('message')}"
 
     def commit_archetype(self, archetype_code: str, archetype_name: str) -> bool:
-        """
-        将蒸馏出的原型物理提交至 Z-Spore。
+        """将蒸馏出的原型物理提交至 Z-Spore。
+
+        Args:
+            archetype_code: 原型代码文本。
+            archetype_name: 原型逻辑名称。
+
+        Returns:
+            提交是否成功。
         """
         from pathlib import Path
         root = Path(os.environ.get("BOS_ROOT", "."))
@@ -72,5 +86,9 @@ class ArchetypeExtractor(BaseMembrane):
             return False
 
     def validate_internal_state(self) -> bool:
+        """验证提取器内部状态。
+
+        Returns:
+            始终返回 True (基础实现)。
+        """
         return True
-import os

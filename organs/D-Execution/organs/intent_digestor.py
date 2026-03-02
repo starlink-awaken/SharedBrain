@@ -54,7 +54,7 @@ class IntentDigestor(BaseMembrane):
         self._init_metabolic_ledger()
 
     def _init_metabolic_ledger(self):
-        """初始化代谢账本 (实事求是：状态必须落盘)"""
+        """初始化代谢账本 (实事求是：状态必须落盘)。"""
         conn = sqlite3.connect(self.db_path)
         try:
             conn.execute("""
@@ -143,7 +143,7 @@ class IntentDigestor(BaseMembrane):
                 from energy_ledger import EnergyLedger
                 ledger = EnergyLedger()
                 balance = ledger.get_balance()
-                
+
                 is_ok, level, reason = self.lock.validate_energy_budget(sub_particles, balance)
                 if level == "FATAL":
                     print(f"🛑 [Digestor] 能量审计失败 (FATAL): {reason}")
@@ -163,7 +163,14 @@ class IntentDigestor(BaseMembrane):
         return sub_particles
 
     def _dynamic_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
-        """调用本地 LLM 进行动态任务研磨"""
+        """调用本地 LLM 进行动态任务研磨。
+
+        Args:
+            root: 根意图粒子。
+
+        Returns:
+            拆解后的子粒子列表。
+        """
         print("🧠 [Digestor] 正在启动本地算力进行动态拆解...")
 
         # 建立拆解公理 Prompt
@@ -191,6 +198,12 @@ class IntentDigestor(BaseMembrane):
         if response.get("status") != "success":
             print("⚠️ [Digestor] 动态拆解失败，回退至静态模式")
             return self._static_decomposition(root)
+
+        # [Evolution V2] 记录意图研磨本身的能耗 (Surgery 6.3)
+        usage = response.get("metadata", {}).get("usage")
+        if usage:
+            root.usage = usage
+            print(f"📊 [Digestor] 意图研磨能耗已同步 (Tokens: {usage.get('total_tokens')})")
 
         try:
             # 兼容性解析: 检查响应内容类型 (Surgery 5.1)
@@ -232,7 +245,14 @@ class IntentDigestor(BaseMembrane):
             return self._static_decomposition(root)
 
     def _static_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
-        """静态拆解逻辑 (回退模式)"""
+        """静态拆解逻辑 (回退模式)。
+
+        Args:
+            root: 根意图粒子。
+
+        Returns:
+            生成的子粒子列表。
+        """
         sub_particles = []
         # 模式 A: 架构演化类任务
         if "架构" in root.intent or "重构" in root.intent:

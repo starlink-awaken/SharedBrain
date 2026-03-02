@@ -40,6 +40,11 @@ class CognitiveGateway(BaseMembrane):
         self._compressor = ContextCompressor() if ContextCompressor else None
         self._indexer = VectorIndexer() if VectorIndexer else None
 
+        # 外部信息获取相关
+        self._cache = {}  # 外部信息缓存
+        self._cache_max_size = 100  # 最大缓存条目数
+        self._timeout = 5.0  # 外部请求超时时间（秒）
+
         self.initialize()
 
     def _get_connection(self):
@@ -66,16 +71,34 @@ class CognitiveGateway(BaseMembrane):
             conn.commit()
 
     def call(self, prompt: str, iq_req: float = 5.0, spec: str = "general", seed_node_ids: List[str] | None = None, **kwargs) -> dict[str, Any]:
-        """[利维坦真实调用入口]"""
+        """[利维坦真实调用入口] 执行智能调度与上下文注入。
+
+        Args:
+            prompt: 原始提示词。
+            iq_req: 智力等级需求 (1.0 - 10.0)。
+            spec: 专业领域需求。
+            seed_node_ids: 可选的初始拓扑节点 ID 列表。
+            **kwargs: 其他透传给 Hub 的参数。
+
+        Returns:
+            包含执行结果与元数据的字典。
+        """
         # 1. 动态套利匹配
         best_node = self._arbitrage_match(iq_req, spec)
         if not best_node:
             return {"status": "error", "message": "No suitable resource found or all nodes circuit-broken."}
 
         # 2. 混合上下文智力插管 (Phase 2 Evolution)
-        injected_context = self._hybrid_retrieval(prompt, seed_node_ids)
-        if injected_context:
-            prompt = f"{injected_context}\n\nUSER_PROMPT: {prompt}"
+        internal_context = self._hybrid_retrieval(prompt, seed_node_ids)
+        
+        # 3. 外部信息获取 (Phase 3 Enhancement - ⚠️ 默认关闭以避免性能抖动)
+        # external_context = self._external_retrieval(prompt)
+        external_context = None
+        
+        # 4. 上下文融合
+        full_context = self._merge_contexts(internal_context, external_context)
+        if full_context:
+            prompt = f"{full_context}\n\nUSER_PROMPT: {prompt}"
 
         tool_id = best_node['synapse_id'].replace("synapse-", "")
         print(f"🎯 [Arbitrage] 物理链路激活: {tool_id} -> {best_node['model_id']}")
@@ -96,7 +119,8 @@ class CognitiveGateway(BaseMembrane):
                     "metadata": {
                         "node": best_node['model_id'],
                         "provider": best_node['provider_id'],
-                        "duration_ms": duration
+                        "duration_ms": duration,
+                        "usage": res.get("usage") # [Evolution V2] 透传 Usage
                     }
                 }
             else:
@@ -106,13 +130,21 @@ class CognitiveGateway(BaseMembrane):
             self._circuit_breakers[tool_id] = time.time()
             return {"status": "error", "message": str(e)}
 
-    def _hybrid_retrieval(self, prompt: str, seed_node_ids: List[str] | None = None) -> Optional[str]:
-        """执行物理拓扑与语义向量的混合检索"""
+    def _hybrid_retrieval(self, prompt: str, seed_node_ids: List[str] | None = None) -> str | None:
+        """执行物理拓扑与语义向量的混合检索。
+
+        Args:
+            prompt: 提示词（用于语义向量搜索）。
+            seed_node_ids: 初始种子节点列表。
+
+        Returns:
+            压缩后的上下文文本或 None。
+        """
         if not self._compressor and not self._indexer:
             return None
 
         all_contexts = []
-        
+
         # 1. 物理拓扑扩展 (L0 Context)
         if seed_node_ids and self._compressor:
             try:
@@ -139,8 +171,180 @@ class CognitiveGateway(BaseMembrane):
 
         if not all_contexts:
             return None
-            
+
         return "\n\n".join(all_contexts)
+
+    def _external_retrieval(self, prompt: str, use_cache: bool = True) -> str | None:
+        """外部信息获取 - 从文档、代码库、API 获取外部信息。
+
+        Args:
+            prompt: 原始提示词。
+            use_cache: 是否允许使用缓存。
+
+        Returns:
+            融合后的外部上下文或 None。
+        """
+        import hashlib
+        
+        # 1. 检查缓存
+        cache_key = hashlib.md5(prompt.encode()).hexdigest()
+        if use_cache and cache_key in self._cache:
+            cached = self._cache[cache_key]
+            # 检查缓存是否过期（10分钟）
+            if time.time() - cached['timestamp'] < 600:
+                print(f"💾 [External] 缓存命中: {cache_key[:8]}...")
+                return cached['content']
+            else:
+                # 删除过期缓存
+                del self._cache[cache_key]
+        
+        all_contexts = []
+        
+        # 2. 文档检索
+        doc_ctx = self._retrieve_from_document(prompt)
+        if doc_ctx:
+            all_contexts.append(doc_ctx)
+            print(f"📄 [External] 注入文档上下文")
+        
+        # 3. 代码检索
+        code_ctx = self._retrieve_from_code(prompt)
+        if code_ctx:
+            all_contexts.append(code_ctx)
+            print(f"💻 [External] 注入代码上下文")
+        
+        # 4. API 检索
+        api_ctx = self._call_external_api(prompt)
+        if api_ctx:
+            all_contexts.append(api_ctx)
+            print(f"🌐 [External] 注入 API 上下文")
+        
+        if not all_contexts:
+            return None
+        
+        result = "\n\n".join(all_contexts)
+        
+        # 3. 更新缓存
+        if use_cache:
+            self._cache[cache_key] = {
+                'content': result,
+                'timestamp': time.time()
+            }
+            # 限制缓存大小
+            if len(self._cache) > self._cache_max_size:
+                # 删除最旧的 50% 缓存条目
+                sorted_items = sorted(self._cache.items(), key=lambda x: x[1]['timestamp'])
+                for key, _ in sorted_items[:self._cache_max_size // 2]:
+                    del self._cache[key]
+        
+        return result
+
+    def _merge_contexts(self, internal_ctx: str | None, external_ctx: str | None) -> str | None:
+        """融合内部和外部上下文。
+
+        Args:
+            internal_ctx: 内部检索到的上下文。
+            external_ctx: 外部检索到的上下文。
+
+        Returns:
+            合并后的文本。
+        """
+        contexts = []
+        
+        if internal_ctx:
+            contexts.append("# Internal Context\n" + internal_ctx)
+        
+        if external_ctx:
+            contexts.append("# External Context\n" + external_ctx)
+        
+        return "\n\n".join(contexts) if contexts else None
+
+    def _extract_document_references(self, prompt: str) -> List[str]:
+        """从 prompt 中提取文档引用"""
+        import re
+        # 匹配 docs/*.md 或类似的文档路径
+        pattern = r'(?:docs/|documentation/)?(?:[\w-]+/)*[\w-]+\.md'
+        matches = re.findall(pattern, prompt)
+        return matches
+
+    def _retrieve_from_document(self, prompt: str) -> str | None:
+        """从文档中检索相关信息"""
+        try:
+            refs = self._extract_document_references(prompt)
+            if not refs:
+                return None
+            
+            # 查找第一个存在的文档
+            for ref in refs:
+                doc_path = os.path.join(BOS_ROOT, ref)
+                if os.path.exists(doc_path):
+                    with open(doc_path, 'r', encoding='utf-8') as f:
+                        content = f.read()
+                    
+                    # 简单提取：返回前 2000 个字符（实际应该根据 prompt 进行智能提取）
+                    summary = content[:2000]
+                    if len(content) > 2000:
+                        summary += "\n... (内容截断)"
+                    
+                    return f"Document: {ref}\n\n{summary}"
+            
+            return None
+        except Exception as e:
+            print(f"⚠️ [External] 文档检索失败: {e}")
+            return None
+
+    def _extract_code_references(self, prompt: str) -> List[str]:
+        """从 prompt 中提取代码引用（函数名、类名）"""
+        import re
+        # 匹配类名或函数名
+        pattern = r'\b(?:class|def|function)\s+([A-Z][a-zA-Z0-9_]*)\b'
+        matches = re.findall(pattern, prompt)
+        return matches
+
+    def _retrieve_from_code(self, prompt: str) -> str | None:
+        """从代码库中检索相关信息。
+
+        Args:
+            prompt: 原始提示词。
+
+        Returns:
+            代码片段上下文或 None。
+        """
+        # [Optimization] 移除昂贵的 os.walk 全量扫描，改由 VectorIndexer 或专门的符号索引处理
+        # TODO(Architect): 实现基于 AST 符号表的轻量级代码检索
+        return None
+
+    def _extract_api_references(self, prompt: str) -> dict | None:
+        """从 prompt 中提取 API 调用需求"""
+        import re
+        # 检测 GitHub API、NPM API、PyPI API 等关键词
+        if any(keyword in prompt.lower() for keyword in ['github', 'repo', 'repository']):
+            return {'type': 'github', 'target': 'repository'}
+        elif any(keyword in prompt.lower() for keyword in ['npm', 'package']):
+            return {'type': 'npm', 'target': 'package'}
+        elif any(keyword in prompt.lower() for keyword in ['pypi', 'python package']):
+            return {'type': 'pypi', 'target': 'package'}
+        return None
+
+    def _call_external_api(self, prompt: str) -> str | None:
+        """调用外部 API 获取信息"""
+        try:
+            api_ref = self._extract_api_references(prompt)
+            if not api_ref:
+                return None
+            
+            # 简单实现：返回 API 类型的说明
+            # 实际应该调用真实的 API
+            if api_ref['type'] == 'github':
+                return "GitHub API: 检测到 GitHub 相关请求（需要实现真实 API 调用）"
+            elif api_ref['type'] == 'npm':
+                return "NPM API: 检测到 NPM 包相关请求（需要实现真实 API 调用）"
+            elif api_ref['type'] == 'pypi':
+                return "PyPI API: 检测到 Python 包相关请求（需要实现真实 API 调用）"
+            
+            return None
+        except Exception as e:
+            print(f"⚠️ [External] API 调用失败: {e}")
+            return None
 
     def _arbitrage_match(self, iq_req: float, spec: str) -> dict | None:
         candidates = []
