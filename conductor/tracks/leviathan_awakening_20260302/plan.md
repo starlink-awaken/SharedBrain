@@ -7,9 +7,10 @@
 - [x] Task: Integrate `D-Economy` Loop [d3dcff7]
     - [x] Write tests for EU deduction during particle lifecycle
     - [x] Implement energy settlement logic in `IntentDigestor` or `MetabolicMonitor`
-- [ ] Task: Implement Resilience & Feedback
-    - [ ] Write tests for sub-task failure and retry logic
-    - [ ] Update `IntentParticle` and `Digestor` to handle error states
+- [x] Task: Implement Resilience & Feedback [905ca94]
+    - [x] Write tests for sub-task failure and retry logic
+    - [x] Update `IntentParticle` and `Digestor` to handle error states
+
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: IMS Beta' (Protocol in workflow.md)
 
 ## Phase 2: Semantic Compiler (Cognitive Injection)
