@@ -1,0 +1,59 @@
+"""
+---
+Type: Organ
+Status: BETA
+Version: 1.0.0
+Owner: '@Architect'
+Authority: D-Economy/rules/metabolic_law_v1.md
+Layer: L3
+Constraint: "[!!] METABOLIC_MONITOR_SETTLEMENT"
+Summary: '代谢监控器 (MetabolicMonitor)：负责追踪意图粒子的生命周期，并触发能量结算。'
+---
+"""
+from base_membrane import BaseMembrane
+from intent_particle import IntentParticle, MetabolicStage
+
+class MetabolicMonitor(BaseMembrane):
+    """代谢监控器 - 系统的生命体征监控与结算中心"""
+
+    def __init__(self, energy_ledger):
+        super().__init__(metadata_path="organs/D-Execution/organs/metabolic_monitor.py")
+        self.energy_ledger = energy_ledger
+
+    def settle(self, particle: IntentParticle) -> bool:
+        """
+        对已完成或已排泄的粒子进行能量结算。
+        
+        Args:
+            particle: IntentParticle 实例
+            
+        Returns:
+            结算是否成功
+        """
+        if not particle.assigned_role:
+            return False
+
+        try:
+            # 1. 扣除算力消耗 (EU)
+            # operation 使用特定的 INTENT_EXECUTION 标识
+            self.energy_ledger.deduct_eu(
+                agent_id=particle.assigned_role,
+                operation="INTENT_EXECUTION",
+                ref_id=particle.id
+            )
+
+            # 2. 如果合成成功，给予价值奖励 (Nectar)
+            if particle.stage == MetabolicStage.SYNTHESIZED:
+                self.energy_ledger.credit_eu(
+                    amount=particle.expected_nectar,
+                    memo=f"Nectar for {particle.id}"
+                )
+            
+            return True
+        except Exception as e:
+            print(f"⚠️ [MetabolicMonitor] Settlement failed for {particle.id}: {e}")
+            return False
+
+    def validate_internal_state(self) -> bool:
+        """验证监控器内部状态"""
+        return self.energy_ledger is not None
