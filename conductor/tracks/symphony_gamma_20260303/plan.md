@@ -1,0 +1,37 @@
+# Implementation Plan: Symphony Gamma - Distributed Collaboration & Conflict Arbitration
+
+## Phase 1: Semantic Locking (Resource Isolation)
+- [ ] Task: Create `ResourceLockRegistry`
+    - [ ] Write unit tests for lock acquisition, lease expiry, and release
+    - [ ] Implement `ResourceLockRegistry` in `nucleus/Z-Microkernel/organs/resource_lock.py`
+- [ ] Task: Integrate Lock into URI Router
+    - [ ] Write tests for `bos://` lock enforcement
+    - [ ] Update `URIRouter.resolve` or `CognitiveGateway` to check for active locks before allowing write-mode calls
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Semantic Locking' (Protocol in workflow.md)
+
+## Phase 2: Conflict Arbitration (Sovereign Decision)
+- [ ] Task: Implement `ConflictArbitrator`
+    - [ ] Write unit tests for priority-based arbitration
+    - [ ] Implement `ConflictArbitrator` in `nucleus/Z-Microkernel/organs/arbitrator.py`
+- [ ] Task: Implement @Prime Delegation Hook
+    - [ ] Write tests for "equal priority" suspension
+    - [ ] Create `Arbitration_Request` IntentParticle pattern to notify @Prime
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Conflict Arbitration' (Protocol in workflow.md)
+
+## Phase 3: Metabolic Redistribution (Energy Strategy)
+- [ ] Task: Implement Redistribution Strategies
+    - [ ] Write tests for `FIXED`, `BIDDING`, and `POOLING` logic
+    - [ ] Implement `EnergyDistributor` in `organs/D-Economy/organs/energy_distributor.py`
+- [ ] Task: Link Redistribution to Particle Lifecycle
+    - [ ] Write integration tests for multi-child energy budgeting
+    - [ ] Update `IntentDigestor` to apply the chosen strategy during sub-task creation
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Metabolic Redistribution' (Protocol in workflow.md)
+
+## Phase 4: Distributed Symphony (Execution)
+- [ ] Task: Enable Parallel Execution in Orchestrator
+    - [ ] Write integration tests for non-dependent particle execution
+    - [ ] Update `ArterialOrchestrator` to dispatch parallel `IntentParticles`
+- [ ] Task: Final System Smoke Test
+    - [ ] Create `tests/system/test_symphony_gamma_full.py`
+    - [ ] Verify: Multiple Agents -> Overlapping Intents -> Locking -> Arbitration -> Parallel Execution -> Settle
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Distributed Symphony' (Protocol in workflow.md)
