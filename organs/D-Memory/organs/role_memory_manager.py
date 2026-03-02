@@ -21,28 +21,26 @@ class RoleMemoryManager:
 
     def _init_db(self):
         """Ensure memory tables exist"""
-        conn = sqlite3.connect(self.db_path)
-        try:
-            # We assume role_memory_schema.sql is applied or we create here manually for standalone
-            # For simplicity, we create the table if not exists inline here as a fallback or ensuring logic
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS role_memories (
-                    memory_id TEXT PRIMARY KEY,
-                    role_id TEXT NOT NULL,
-                    type TEXT NOT NULL,
-                    content TEXT NOT NULL,
-                    created_at REAL NOT NULL,
-                    updated_at REAL NOT NULL,
-                    metadata TEXT
-                )
-            """)
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_role ON role_memories(role_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_type ON role_memories(type)")
-            conn.commit()
-        except Exception as e:
-            logger.error(f"Failed to init memory db: {e}")
-        finally:
-            conn.close()
+        with sqlite3.connect(self.db_path) as conn:
+            try:
+                # We assume role_memory_schema.sql is applied or we create here manually for standalone
+                # For simplicity, we create the table if not exists inline here as a fallback or ensuring logic
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS role_memories (
+                        memory_id TEXT PRIMARY KEY,
+                        role_id TEXT NOT NULL,
+                        type TEXT NOT NULL,
+                        content TEXT NOT NULL,
+                        created_at REAL NOT NULL,
+                        updated_at REAL NOT NULL,
+                        metadata TEXT
+                    )
+                """)
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_role ON role_memories(role_id)")
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_type ON role_memories(type)")
+                conn.commit()
+            except Exception as e:
+                logger.error(f"Failed to init memory db: {e}")
 
     def load_context(self, role_id: str, limit: int = 10) -> RoleMemoryContext:
         """

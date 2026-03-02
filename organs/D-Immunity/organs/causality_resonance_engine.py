@@ -157,3 +157,10 @@ class _CausalityResonanceEngine:
 
 # 模块级单例，供 `from causality_resonance_engine import CRE` 使用
 CRE = _CausalityResonanceEngine()
+
+# 便捷函数：供模块级调用，与 archetype 接口保持一致
+def verify_authority_chain(path: str) -> bool:
+    return CRE.verify_authority_chain(path)
+
+def emit_ripple(source_path: str, event_label: str) -> None:
+    CRE.emit_ripple(source_path, event_label)

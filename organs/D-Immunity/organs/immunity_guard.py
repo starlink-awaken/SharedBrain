@@ -73,7 +73,7 @@ class ImmunityGuard(BaseMembrane):
             self._install_audit_hook()
             ImmunityGuard._audit_hook_installed = True
 
-    def _get_connection(self):
+    def _get_connection(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, timeout=10)
         conn.execute("PRAGMA journal_mode=WAL")
         conn.row_factory = sqlite3.Row
@@ -121,7 +121,7 @@ class ImmunityGuard(BaseMembrane):
         安装 sys.addaudithook（不可移除）
         依据: Kiro《免疫层沙盒防线与异常调度协议 v1.0》第1节
         """
-        def immunity_audit_hook(event, args):
+        def immunity_audit_hook(event: str, args: tuple[Any, ...]) -> None:
             """B-OS 免疫层审计钩子"""
             agent_id = os.environ.get("BOS_AGENT_ID", "UNKNOWN")
 
@@ -180,9 +180,9 @@ class ImmunityGuard(BaseMembrane):
                 WHERE agent_id = ? AND target_path = ?
                 AND expires_at > ? AND revoked = 0
             """, (agent_id, path, time.time()))
-            return cursor.fetchone()[0] > 0
+            return bool(cursor.fetchone()[0] > 0)
 
-    def log_threat(self, agent_id: str, event: str, args: tuple, threat_level: int) -> None:
+    def log_threat(self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int) -> None:
         """记录威胁事件至 D-Immunity/data/audit_log.db。"""
         action = "LOGGED"
         if threat_level >= 4: action = "PENALTY_REQUIRED"
@@ -258,7 +258,7 @@ class ImmunityGuard(BaseMembrane):
         """查询指定 Agent 的累积违规分数。"""
         with self._get_connection() as conn:
             rows = conn.execute("SELECT threat_level FROM audit_logs WHERE agent_id = ?", (agent_id,)).fetchall()
-            return sum(row['threat_level'] ** 2 for row in rows)
+            return float(sum(row['threat_level'] ** 2 for row in rows))
 
     def generate_threat_report(self) -> str:
         """生成威胁报告，返回 Markdown 格式字符串。"""
@@ -274,12 +274,14 @@ class ImmunityGuard(BaseMembrane):
                 report.append(f"- [{row['timestamp']}] **{row['agent_id']}**: {row['event']} (TL:{row['threat_level']}) -> {row['action_taken']}")
         return "\n".join(report)
 
-    def validate_internal_state(self) -> bool:
-        """校验审计日志完整性、隔离区权限。"""
+    def validate_internal_state(self) -> None:
+        """校验审计日志完整性、隔离区权限。不健康时抛出 RuntimeError。"""
         with self._get_connection() as conn:
             res = conn.execute("PRAGMA integrity_check").fetchone()[0]
-            if res != "ok": return False
-            return os.path.exists(self.quarantine_dir) and os.access(self.quarantine_dir, os.W_OK)
+            if res != "ok":
+                raise RuntimeError(f"[D-Immunity] audit DB integrity check failed: {res}")
+            if not (os.path.exists(self.quarantine_dir) and os.access(self.quarantine_dir, os.W_OK)):
+                raise RuntimeError(f"[D-Immunity] quarantine_dir not writable: {self.quarantine_dir}")
 
     # ──────────────────────────────────────────────────────────────────────────
     # TL State Machine — 威胁等级状态机 (TL0-TL5)

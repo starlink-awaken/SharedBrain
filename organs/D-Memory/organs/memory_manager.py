@@ -386,3 +386,7 @@ class MemoryManager:
 
     def __exit__(self, *args: Any) -> None:
         self.close()
+
+    def __del__(self) -> None:
+        """析构函数确保资源释放"""
+        self.close()

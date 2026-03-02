@@ -57,7 +57,7 @@ def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
 if not hasattr(sys, '_membrane_hook_installed'):
     try:
         sys.addaudithook(membrane_audit_hook)
-        sys._membrane_hook_installed = True
+        sys._membrane_hook_installed = True  # type: ignore[attr-defined]
     except Exception: pass
 
 class BaseMembrane(ABC):
@@ -72,7 +72,7 @@ class BaseMembrane(ABC):
 
     def ping(self) -> str: return "pong"
 
-    def _constraint_check(self, action_type: str):
+    def _constraint_check(self, action_type: str) -> bool:
         """[核心] 每一笔物理动作都必须经过代谢与审计"""
         # 1. 动态扣税 (跨膜税)
         self._deduct_metabolic_tax(action_type)
@@ -84,7 +84,7 @@ class BaseMembrane(ABC):
         "DB_WRITE", "DB_READ", "EVOLUTION_COMMIT", "GENESIS_REBOOT",
     })
 
-    def _deduct_metabolic_tax(self, action_type: str):
+    def _deduct_metabolic_tax(self, action_type: str) -> None:
         """执行物理级 EU 扣费，使用 action_type 匹配正确税率。"""
         # 避免递归：如果是账本自己在操作，免税
         if "energy_ledger" in self._metadata_path:
@@ -95,7 +95,7 @@ class BaseMembrane(ABC):
 
         try:
             # 动态加载账本以解耦（import 缓存，无重复开销）
-            from energy_ledger import EnergyLedger  # type: ignore[import]
+            from energy_ledger import EnergyLedger  # type: ignore[import-not-found,unused-ignore]
             ledger = EnergyLedger()
             ledger.deduct_eu(self._agent_id, operation, ref_id=action_type)
         except Exception as e:

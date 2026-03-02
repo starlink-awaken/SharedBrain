@@ -1,0 +1,33 @@
+# Initial Concept
+A self-sustaining Digital Lifeform OS based on Microkernel Fractal Architecture (SharedBrain B-OS).
+
+# SharedBrain B-OS: Product Definition
+
+## Vision
+To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that operates on the principles of a microkernel fractal architecture, aiming to counteract entropy and persistently align with the creator's intent (@Prime).
+
+## Core Value Proposition
+- **Self-Sustaining Architecture**: Unlike traditional software, B-OS is designed as a living entity with metabolic (D-Economy), immune (D-Immunity), and memory (D-Memory) systems.
+- **Holographic Routing**: Employs a decentralized `bos://` URI protocol to decouple resources from their physical locations.
+- **Agentic Symphony**: Enforces structured multi-agent collaboration via the Symphony Protocol (Anchoring, Scaffolding, Implementation, Polishing) rather than chaotic chatroom environments.
+- **Absolute Core Stability**: Centralized truth and axiomatic rules reside in `Z-Core` and `Z-Spore`, protecting the system's foundational DNA.
+
+## Target Audience
+- **@Prime (The Creator)**: The primary entity whose intent the system serves and aligns with.
+- **AI Agents / Workers**: The internal autonomous entities that execute tasks, consume energy, and evolve the system.
+
+## Key Features & Capabilities
+1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, and risk isolation.
+2. **D-Domains (Organs)**:
+   - **D-Execution**: Task orchestration and the Symphony Protocol engine.
+   - **D-Economy**: Resource management, tracking energy units (EU) and assigning value (Nectar).
+   - **D-Immunity**: Semantic auditing and physical boundary enforcement to isolate threats.
+   - **D-Memory**: Multi-tiered knowledge retention and semantic indexing.
+   - **D-Genesis**: Archetype extraction and system evolution.
+   - **D-Excretion**: Garbage collection and history archiving.
+3. **B-OS Daemon & CLI**: A continuous heartbeat process (`bos_daemon`) serving API requests from a lightweight terminal client (`bos_cli`).
+
+## Success Metrics
+- **System Coherence**: Maintenance of the microkernel fractal structure without architectural degradation.
+- **Energy Efficiency**: High ratio of Nectar produced to EU consumed during task execution.
+- **Evolutionary Growth**: Successful integration of new skills and archetypes via D-Genesis.
