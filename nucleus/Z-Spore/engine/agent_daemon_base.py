@@ -90,20 +90,27 @@ class AgentDaemonBase(abc.ABC):
                     )
                 
                 # 2. [核心] 大动脉经验反馈
-                self._report_experience(msg_id, result, duration)
+                self._report_experience(msg_id, result, duration, payload=payload)
                 
                 self._mcp_ack(msg_id)
                 print(f"[+] Task {msg_id} done ({duration:.1f}ms).")
             except Exception as e:
                 print(f"[!] Task {msg_id} error: {e}")
-                self._report_experience(msg_id, {"status": "ERROR", "message": str(e)}, 0)
+                self._report_experience(msg_id, {"status": "ERROR", "message": str(e)}, 0, payload=payload)
                 traceback.print_exc()
             finally:
                 self.current_load -= 1
 
-    def _report_experience(self, task_id: str, result: Dict, duration: float):
+    def _report_experience(self, task_id: str, result: Dict, duration: float, payload: Dict = None):
         """将执行结果物理同步至 D-Execution 任务表与 Reward 引擎"""
         try:
+            # 优先使用 payload 中明确标注的业务 TaskID
+            real_task_id = task_id
+            if payload and "TaskID:" in payload.get("content", ""):
+                import re
+                match = re.search(r"TaskID:\s*([a-f0-9\-]+|VIS-[0-9]+)", payload.get("content", ""))
+                if match: real_task_id = match.group(1)
+
             db_path = os.path.join(self.root, "organs/D-Execution/data/tasks.db")
             if not os.path.exists(db_path): return
             
@@ -111,14 +118,13 @@ class AgentDaemonBase(abc.ABC):
             status = "SUCCESS" if result.get("status") == "SUCCESS" else "FAILED"
             conn.execute(
                 "UPDATE tasks SET status=?, assigned_worker=?, feedback=?, updated_at=? WHERE id=?",
-                (status, self.instance_id, json.dumps(result), time.time(), task_id)
+                (status, self.instance_id, json.dumps(result), time.time(), real_task_id)
             )
             conn.commit()
             conn.close()
-            
-            # 联动 Reward 引擎
-            # 由于是跨进程，目前通过日志或数据库触发，未来接入消息队列
-        except: pass
+            print(f"📊 [Arterial] 任务状态已上链: {real_task_id} -> {status}")
+        except Exception as e:
+            print(f"⚠️ [Arterial] 反馈失败: {e}")
 
     def run(self):
         from capability_registry import CapabilityRegistry, AgentCard
