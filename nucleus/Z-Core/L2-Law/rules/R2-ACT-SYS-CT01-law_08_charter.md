@@ -1,39 +1,11 @@
 ---
+Type: Standard
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Sec'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Updated: '2026-03-01'
-Human-Centric: 系统为用户服务，而非用户为系统打工。
-Proposal: 用户提出议题。
-Divergence: '''@Worker-Codex 提方案 vs @Devil 找漏洞 (需引" 用调研数据)。'
-Clarification: '@Sage 提炼核心冲突并追问用户。'
-Convergence: '@Sage 输出决策备忘录，@Keeper 归档。'
-Request: 用户提需求。
-Ping-Pong: '''@Worker-Codex 与 @Devil 单轮交锋 (需引用数" 据)。'
-Action: '@Sage 将非结构化对话转化为结构化 Markdown -> @Keeper 存入 `05-Memory/knowledge/`。'
-Trigger: 用户输入非结构化知识。
-Communication: 通过**修改主干文件**实现异步协作与任务委派。
-Created: 2026-02-15
 Layer: L2
 Constraint: STRICT
-Type: Standard
-Protection: SACRED
-Membrane:
-  Protocol: Constitutional_Contract_v1
-  Interfaces:
-  - name: query_rights
-    desc: 查询 Agent 在此法框架下的权限边界。
-  Constraints:
-  - trigger: SENSITIVE_OP
-    action: InquisitionEngine.check_authority
-    desc: 敏感操作必须匹配宪法授权。
-Class: Cell
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Summary: 关于 R2-ACT-SYS-CT01-law_08_charter.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 法律 文档：CT01 law 08 charter
 ---
 
 ## 0. 形式化摘要 ≝

@@ -3,26 +3,12 @@ Type: Standard
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Sec'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Created: 2026-02-15
-Updated: '2026-03-01'
 Layer: L2
-Protection: SACRED
-Membrane:
-  Protocol: Constitutional_Contract_v1
-  Interfaces:
-  - name: query_rights
-    desc: 查询 Agent 在此法框架下的权限边界。
-  Constraints:
-  - trigger: SENSITIVE_OP
-    action: InquisitionEngine.check_authority
-    desc: 敏感操作必须匹配宪法授权。
-Class: Cell
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Summary: 关于 R2-HER-SYS-CT01-law_67_protocol_t_standard.md 的定义，主要涵盖 ---。
+Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
+Summary: 法律 文档：SYS CT01 law 67 protocol t standard
 Tags:
-- cell
-- system-core
+- protocol
+- standard
 ---
 
 ## 0. 形式化摘要 ≝

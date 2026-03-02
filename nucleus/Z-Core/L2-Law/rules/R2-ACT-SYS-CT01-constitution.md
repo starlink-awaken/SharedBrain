@@ -1,13 +1,14 @@
 ---
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
+Type: Law
+Status: ACTIVE
 Version: 1.0.0
+Owner: @Prime
+Layer: L2-Law
+Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 关于 R2-ACT-SYS-CT01-constitution.md 的逻辑定义。
 Tags:
-- cell
-- differentiated
+- constitution
+- governance
 ---
 
 # ⚖️ 人格相干性基本法 (Personality Coherence Law)

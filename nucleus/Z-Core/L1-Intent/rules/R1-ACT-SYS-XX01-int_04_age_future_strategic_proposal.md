@@ -1,28 +1,11 @@
 ---
 Type: Strategic Proposal
 Status: DRAFT
-Title: AGE Evolution - From Autonomy to Ecosystem
 Version: 1.0.0
 Owner: '@Prime'
-Created: 2026-02-28
 Layer: L1
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Related: RFC-036, age-final-summary.md
-Membrane:
-  Protocol: Generic_Contract_v1
-  Interfaces:
-  - name: read_logic
-    desc: 读取此节点的逻辑内容。
-  Constraints:
-  - trigger: INTEGRITY_CHECK
-    action: check_authority_chain
-Class: Cell
-Updated: '2026-03-01'
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R1-ACT-SYS-XX01-int_04_age_future_strategic_proposal.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
+Summary: 意图 文档：XX01 int 04 age future strategic proposal
 ---
 
 # 🚀 AGE Evolution: Strategic Proposal

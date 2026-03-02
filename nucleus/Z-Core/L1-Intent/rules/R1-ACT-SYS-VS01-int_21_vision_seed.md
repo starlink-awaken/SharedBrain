@@ -3,26 +3,9 @@ Type: Seed
 Status: ACTIVATED
 Version: 3.1.0
 Owner: '@Prime'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
 Layer: L1
 Constraint: '[!!] IMMUTABLE_ESSENCE'
-Membrane:
-  Protocol: Vision_Contract_v1
-  Interfaces:
-  - name: get_mission
-    desc: 提取当前阶段的核心使命描述。
-  Constraints:
-  - trigger: TASK_CREATION
-    action: verify_strategic_relevance
-    desc: 新任务必须证明其对愿景的贡献。
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
-Summary: 关于 R1-ACT-SYS-VS01-int_21_vision_seed.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 文档：VS01 int 21 vision seed
 ---
 
 # 🧬 Vision Seed (意图之种)：数字本我 (Digital Ego)

@@ -1,28 +1,11 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
-Updated: '2026-03-01'
-Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
-Type: Knowledge
-Membrane:
-  Protocol: Vision_Contract_v1
-  Interfaces:
-  - name: get_mission
-    desc: 提取当前阶段的核心使命描述。
-  Constraints:
-  - trigger: TASK_CREATION
-    action: verify_strategic_relevance
-    desc: 新任务必须证明其对愿景的贡献。
-Class: Cell
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
-Summary: 关于 R1-ACT-SYS-VS01-int_02_mission_statement.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 知识文档：VS01 int 02 mission statement
 ---
 
 ## 0. 形式化摘要 ≝

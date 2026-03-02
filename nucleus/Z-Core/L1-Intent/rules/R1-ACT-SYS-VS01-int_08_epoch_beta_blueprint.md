@@ -3,25 +3,9 @@ Type: Strategy
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
-Created: '2026-02-22'
-Updated: '2026-03-01'
 Layer: L1
-Membrane:
-  Protocol: Vision_Contract_v1
-  Interfaces:
-  - name: get_mission
-    desc: 提取当前阶段的核心使命描述。
-  Constraints:
-  - trigger: TASK_CREATION
-    action: verify_strategic_relevance
-    desc: 新任务必须证明其对愿景的贡献。
-Class: Cell
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
-Summary: 关于 R1-ACT-SYS-VS01-int_08_epoch_beta_blueprint.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
+Summary: 意图 战略文档：VS01 int 08 epoch beta blueprint
 ---
 
 # 🌌 Project Symbiosis: Epoch Beta Evolution Blueprint

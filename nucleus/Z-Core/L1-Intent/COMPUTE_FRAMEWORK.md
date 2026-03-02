@@ -1,18 +1,19 @@
 ---
-Type: Markdown
-Status: Active
-Authority: SELF
----
-
-"""
----
 Type: Framework
 Status: ACTIVE
 Version: 2.2.0
 Owner: '@Prime'
-Summary: B-OS 全域算力供应链模型 (HCSM) - 利维坦 30+ 资源大一统框架。
+Layer: L1-Intent
+Constraint: "[!!] 这是 B-OS 核心算力架构文档，任何修改必须经过架构评审"
+Summary: "B-OS 全域算力供应链模型 (HCSM) - 利维坦 30+ 资源大一统框架"
+Tags:
+- compute-framework
+- hram
+- resource-allocation
+- supply-chain
+- arbitrage
 ---
-"""
+
 # 🕸️ B-OS 全域算力框架 (HRAM v2.2)
 ## 0. 形式化摘要 ≝
 

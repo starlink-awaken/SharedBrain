@@ -1,27 +1,11 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-ST01-int_06_core_strategy.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L1
 Constraint: '[!]'
-Membrane:
-  Protocol: Roadmap_Contract_v1
-  Interfaces:
-  - name: check_milestone
-    desc: 查询特定演化阶段的物理交付要求。
-  Constraints:
-  - trigger: TASK_FINISH
-    action: update_evolution_radar
-    desc: 任务完成须同步更新演化雷达图。
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-ST01-int_06_core_strategy.md
-Summary: 关于 R1-ACT-SYS-RM01-int_10_master_roadmap.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 文档：RM01 int 10 master roadmap
 ---
 
 # 🗺️ Master Roadmap (主路线图) — Epoch Beta

@@ -3,25 +3,9 @@ Type: Architecture-Design
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sage'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
 Layer: L1
 Constraint: '[!!] CAPABILITY_MESH_BLUEPRINT'
-Membrane:
-  Protocol: Generic_Contract_v1
-  Interfaces:
-  - name: read_logic
-    desc: 读取此节点的逻辑内容。
-  Constraints:
-  - trigger: INTEGRITY_CHECK
-    action: check_authority_chain
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R1-ACT-SYS-XX01-int_07_dl_os_capability_mesh.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 文档：XX01 int 07 dl os capability mesh
 ---
 
 # 🌐 数字生命操作系统 (DL-OS) 与生态能力网格 (Capability Mesh) 架构设计

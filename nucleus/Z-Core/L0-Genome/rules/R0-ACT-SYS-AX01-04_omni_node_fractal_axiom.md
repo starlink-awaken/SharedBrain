@@ -1,14 +1,14 @@
 ---
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
+Type: Knowledge
+Status: ACTIVE
 Version: 1.0.0
+Owner: @Prime
+Layer: L0-Genome
+Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-04_omni_node_fractal_axiom.md via Shadow Reasoning.'
 Tags:
-- gene
-- differentiated
-Authority: SELF
-
+- axiom
+- principle
 ---
 
 # 🌌全息分形节点公理 (Omni-Node Fractal Axiom)

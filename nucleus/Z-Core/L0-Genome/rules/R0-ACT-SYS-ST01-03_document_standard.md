@@ -1,28 +1,11 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!]'
-Membrane:
-  Protocol: Standard_Contract_v1
-  Interfaces:
-  - name: lint
-    hook: Z-Spore/engine/primordial_toolkit.py
-    desc: 根据此标准执行格式化或规范检查。
-  Constraints:
-  - trigger: POST_WRITE
-    action: audit_compliance
-    desc: 产出物必须 100% 符合此标准细则。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R0-ACT-SYS-ST01-03_document_standard.md 的定义，主要涵盖 ---。
-Tags:
-- gene
-- system-core
+Summary: 基因组 文档：ST01 03 document standard
 ---
 
 # 📄 B-OS 文档与资产标准 (Document & Artifact Standard)

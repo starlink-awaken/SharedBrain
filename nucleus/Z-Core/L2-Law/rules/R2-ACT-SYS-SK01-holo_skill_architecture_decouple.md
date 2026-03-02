@@ -1,15 +1,11 @@
 ---
-Archetype_Source: Z-Spore/archetypes/skills/holo_skill_architecture_decouple.md
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
+Type: Law
+Status: ACTIVE
 Version: 1.0.0
+Owner: @Prime
+Layer: L2-Law
+Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Auto-distilled logic for R2-ACT-SYS-SK01-holo_skill_architecture_decouple.md via Shadow Reasoning.'
-Tags:
-- cell
-- differentiated
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
-
 ---
 
 # 🏗️ 全息技能：架构解耦 (Architecture Decoupling)

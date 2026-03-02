@@ -1,14 +1,11 @@
 ---
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
+Type: Knowledge
+Status: ACTIVE
 Version: 1.0.0
+Owner: @Prime
+Layer: L0-Genome
+Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'Auto-distilled logic for R0-ACT-SYS-ST01-05_llm_interface_standard.md via Shadow Reasoning.'
-Tags:
-- gene
-- differentiated
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
-
 ---
 
 # 📐 05-语义 CPU 交互标准 (S-CPU Interface Specification)

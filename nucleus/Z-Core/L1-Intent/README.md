@@ -1,30 +1,11 @@
 ---
 Type: Portal
 Status: ACTIVE
-Layer: L1
-Class: Generic
-Owner: '@Prime'
-Created: '2026-03-01'
-Updated: '2026-03-01'
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
-Upstream: nucleus/Z-Spore/
-Membrane:
-  Protocol: Portal_Contract_v1
-  Interfaces:
-  - name: access_intent
-    desc: 访问系统战略意图和愿景
-  Constraints:
-  - trigger: WRITE_ATTEMPT
-    action: REQUIRE_PRIME_APPROVAL
-    desc: L1 层修改需要 @Prime 批准
+Owner: '@Prime'
+Layer: L1
+Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 'L1-Intent 入口 - 系统战略意图、愿景与演化路线图'
-Tags:
-- portal
-- intent
-- l1
-- vision
-- strategy
 ---
 
 # L1-Intent Portal

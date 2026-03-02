@@ -1,8 +1,10 @@
 ---
 Type: Roadmap
 Status: QUEUED
-Authority: Z-Core/L0-Genome/README.md
-Class: Cell
+Version: 1.0.0
+Owner: @Prime
+Layer: L1-Intent
+Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
 Summary: 针对历史全集 MetaSharedBrain 的全量语义消化与逆转录计划。
 ---
 

@@ -1,29 +1,11 @@
 ---
 Type: Portal
 Status: ACTIVE
-Layer: L0
-Class: Gene
-Owner: '@Prime'
-Created: '2026-03-01'
-Updated: '2026-03-01'
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Upstream: nucleus/Z-Spore/
-Membrane:
-  Protocol: Portal_Contract_v1
-  Interfaces:
-  - name: access_genome
-    desc: 访问系统基因组和公理
-  Constraints:
-  - trigger: WRITE_ATTEMPT
-    action: BLOCK_UNLESS_PRIME
-    desc: L0 层受最高级写保护
+Owner: '@Prime'
+Layer: L0
+Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'L0-Genome 入口 - 系统基因组，包含所有 L0 公理和元规则'
-Tags:
-- portal
-- genome
-- l0
-- axiom
 ---
 
 # L0-Genome Portal

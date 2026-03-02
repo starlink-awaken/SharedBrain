@@ -1,14 +1,14 @@
 ---
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
+Type: Knowledge
+Status: ACTIVE
 Version: 1.0.0
+Owner: @Prime
+Layer: L0-Genome
+Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-17_engine_topology_axiom.md via Shadow Reasoning.'
 Tags:
-- gene
-- differentiated
-Authority: SELF
-
+- axiom
+- principle
 ---
 
 # 🧬 17-核心引擎拓扑公理 (Core Engine Topology Axiom)

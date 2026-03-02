@@ -1,26 +1,11 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L1
 Constraint: '[!]'
-Membrane:
-  Protocol: Generic_Contract_v1
-  Interfaces:
-  - name: read_logic
-    desc: 读取此节点的逻辑内容。
-  Constraints:
-  - trigger: INTEGRITY_CHECK
-    action: check_authority_chain
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R1-ACT-SYS-XX01-int_18_v5_capability_map.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 文档：XX01 int 18 v5 capability map
 ---
 
 # 🗺️ V5 能力图谱 (Capability Map)

@@ -3,27 +3,9 @@ Type: RFC
 Status: DRAFT
 Version: 1.0.0
 Owner: '@Sage'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Layer: L1
 Constraint: '[!]'
-Protection: SACRED
-Membrane:
-  Protocol: Constitutional_Contract_v1
-  Interfaces:
-  - name: query_rights
-    desc: 查询 Agent 在此法框架下的权限边界。
-  Constraints:
-  - trigger: SENSITIVE_OP
-    action: InquisitionEngine.check_authority
-    desc: 敏感操作必须匹配宪法授权。
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Summary: 关于 R2-HER-SYS-CT01-law_77_rfc_l16_synthetic_dream.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 文档：SYS CT01 law 77 rfc l16 synthetic dream
 ---
 
 # RFC: l16-synthetic-dream

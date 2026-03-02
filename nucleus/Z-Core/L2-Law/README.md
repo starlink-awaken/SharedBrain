@@ -1,32 +1,11 @@
 ---
 Type: Portal
 Status: ACTIVE
-Layer: L2
-Class: Generic
-Owner: '@Prime'
-Created: '2026-03-01'
-Updated: '2026-03-01'
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Upstream: nucleus/Z-Core/L1-Intent/
-Membrane:
-  Protocol: Portal_Contract_v1
-  Interfaces:
-  - name: access_law
-    desc: 访问系统治理法律和协议
-  - name: submit_rfc
-    desc: 提交 RFC 提案接口
-  Constraints:
-  - trigger: LAW_CHANGE
-    action: REQUIRE_RFC_PROCESS
-    desc: 法律变更需要 RFC 流程
+Owner: '@Prime'
+Layer: L2
+Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'L2-Law 入口 - 系统治理法律、行为标准与 RFC 提案'
-Tags:
-- portal
-- law
-- l2
-- governance
-- rfc
 ---
 
 # L2-Law Portal

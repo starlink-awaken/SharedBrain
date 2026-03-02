@@ -1,27 +1,11 @@
 ---
+Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Antigravity'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Updated: '2026-03-01'
-Created: 2026-02-15
 Layer: L1
 Constraint: STRICT
-Type: Knowledge
-Membrane:
-  Protocol: Generic_Contract_v1
-  Interfaces:
-  - name: read_logic
-    desc: 读取此节点的逻辑内容。
-  Constraints:
-  - trigger: INTEGRITY_CHECK
-    action: check_authority_chain
-Class: Cell
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R1-ACT-SYS-XX01-int_03_strategic_direction.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 知识文档：XX01 int 03 strategic direction
 ---
 
 # 🧭 方向 (DIRECTION)

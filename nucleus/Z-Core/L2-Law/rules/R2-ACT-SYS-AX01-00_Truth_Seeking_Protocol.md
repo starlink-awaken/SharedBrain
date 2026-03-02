@@ -3,10 +3,12 @@ Type: Law
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: SOUL.md
 Layer: L2
 Constraint: [!!] HIGHEST_PRIORITY_PROTOCOL
 Summary: '求真务实协议：定义 B-OS 全员 Agent 的真实性准则与强制性自审反思闭环。'
+Tags:
+- protocol
+- standard
 ---
 
 # 🧬 R2-ACT-SYS-AX01-00 求真务实与生命闭环协议

@@ -3,27 +3,9 @@ Type: Standard
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Layer: L2
 Constraint: '[!] MANDATORY'
-Protection: SACRED
-Membrane:
-  Protocol: Constitutional_Contract_v1
-  Interfaces:
-  - name: query_rights
-    desc: 查询 Agent 在此法框架下的权限边界。
-  Constraints:
-  - trigger: SENSITIVE_OP
-    action: InquisitionEngine.check_authority
-    desc: 敏感操作必须匹配宪法授权。
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Summary: 关于 R2-HER-SYS-CT01-law_16_personality_metrics_standard.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 法律 文档：SYS CT01 law 16 personality metrics standard
 ---
 
 # 📊 人格相干性度量标准 (Personality Metrics Standard)

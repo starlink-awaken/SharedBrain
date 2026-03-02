@@ -3,23 +3,9 @@ Type: Blueprint
 Status: DRAFT
 Version: 1.0.0
 Owner: '@Board'
-Created: 2026-02-20
 Layer: L1
-Depends-On:
-- 02-Law/02-protocols/context-bus-contract.md
-- 02-Law/02-protocols/dynamic-squads-contract.md
-- 02-Law/02-protocols/phase-gate-contract.md
-- .sisyphus/plans/phase3-control-plane.yaml
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
-Membrane:
-  Protocol: Generic_v1
-Class: Cell
-Updated: '2026-03-01'
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
-Summary: 关于 R1-ACT-SYS-VS01-int_12_phase3_symbiosis_blueprint.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
+Summary: 意图 文档：VS01 int 12 phase3 symbiosis blueprint
 ---
 
 # Phase 3: Symbiosis — Strategic Blueprint

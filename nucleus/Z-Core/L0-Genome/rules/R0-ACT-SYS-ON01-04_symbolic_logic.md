@@ -3,25 +3,9 @@ Type: Theory
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Created: '2026-02-28'
 Layer: L-2
 Constraint: '''[!]'' MANDATORY'
-Membrane:
-  Protocol: Generic_Contract_v1
-  Interfaces:
-  - name: read_logic
-    desc: 读取此节点的逻辑内容。
-  Constraints:
-  - trigger: INTEGRITY_CHECK
-    action: check_authority_chain
-Class: Gene
-Updated: '2026-03-01'
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R0-ACT-SYS-ON01-04_symbolic_logic.md 的定义，主要涵盖 ---。
-Tags:
-- gene
-- system-core
+Summary: 系统 文档：ON01 04 symbolic logic
 ---
 
 # 📐 符号逻辑与形式化推导 (Symbolic Logic)

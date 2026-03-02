@@ -1,14 +1,10 @@
 ---
-Authority: SELF
 Type: CoreLaw
 Status: ACTIVE
-Layer: L-0
-Class: Axiom
-Owner: '@Prime'
-Created: '2026-03-02'
-Updated: '2026-03-02'
 Version: 1.0.0
-Description: "Enforces Rule-A (Aesthetics) by standardizing all file and directory naming across the system."
+Owner: '@Prime'
+Layer: L-0
+Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: '命名美学宪法 - 强制执行 Rule-A（对称美学），标准化系统内所有文件和目录的命名规范'
 ---
 

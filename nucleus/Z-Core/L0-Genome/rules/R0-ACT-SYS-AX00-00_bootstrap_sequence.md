@@ -1,29 +1,11 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] BOOTSTRAP_ONLY'
-Membrane:
-  Protocol: Axiom_Contract_v1
-  Interfaces:
-  - name: enforce
-    hook: Z-Microkernel/organs/syscall_gateway.py
-    desc: 强制执行不可违背的逻辑红线。
-  Constraints:
-  - trigger: WRITE_ATTEMPT
-    action: BLOCK_UNLESS_PRIME
-    desc: 公理受最高级写保护。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
-Summary: 关于 R0-ACT-SYS-AX00-00_bootstrap_sequence.md 的定义，主要涵盖 ---。
-Tags:
-- gene
-- system-core
+Summary: 基因组 文档：AX00 00 bootstrap sequence
 ---
 
 # 🚀 00-自举启动序列公理 (Bootstrap Sequence Axiom)

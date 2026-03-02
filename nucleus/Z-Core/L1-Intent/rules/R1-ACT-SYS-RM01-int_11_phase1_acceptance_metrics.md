@@ -3,30 +3,9 @@ Type: Governance-Metrics
 Status: DRAFT
 Version: '0.1'
 Owner: '@Board'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-ST01-int_06_core_strategy.md
-Created: '2026-02-21'
-Updated: '2026-03-01'
 Layer: L1
-Depends-On:
-- 02-Law/02-protocols/ecu-whitepaper-v0.md
-- 02-Law/02-protocols/delegated-autonomy-raci.md
-- 02-Law/02-protocols/decision-authorization-protocol.md
-- 01-Mind/02-strategy/phase3-symbiosis-blueprint.md
-Membrane:
-  Protocol: Roadmap_Contract_v1
-  Interfaces:
-  - name: check_milestone
-    desc: 查询特定演化阶段的物理交付要求。
-  Constraints:
-  - trigger: TASK_FINISH
-    action: update_evolution_radar
-    desc: 任务完成须同步更新演化雷达图。
-Class: Cell
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-ST01-int_06_core_strategy.md
-Summary: 关于 R1-ACT-SYS-RM01-int_11_phase1_acceptance_metrics.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
+Summary: 意图 文档：RM01 int 11 phase1 acceptance metrics
 ---
 
 # Phase 1 Acceptance Metrics (v0.1)

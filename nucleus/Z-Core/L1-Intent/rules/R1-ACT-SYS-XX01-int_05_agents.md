@@ -3,26 +3,9 @@ Type: AgentMap
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Created: '2026-02-28'
-Updated: '2026-03-01'
 Layer: L1
-Maturity: 80
 Constraint: REQUIRED
-Membrane:
-  Protocol: Generic_Contract_v1
-  Interfaces:
-  - name: read_logic
-    desc: 读取此节点的逻辑内容。
-  Constraints:
-  - trigger: INTEGRITY_CHECK
-    action: check_authority_chain
-Class: Cell
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R1-ACT-SYS-XX01-int_05_agents.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 文档：XX01 int 05 agents
 ---
 
 <!-- AUTO-GENERATED: DO NOT EDIT -->

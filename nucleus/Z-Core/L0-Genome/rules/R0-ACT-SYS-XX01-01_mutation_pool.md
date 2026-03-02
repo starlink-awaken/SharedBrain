@@ -1,26 +1,11 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!]'
-Membrane:
-  Protocol: Generic_Contract_v1
-  Interfaces:
-  - name: read_logic
-    desc: 读取此节点的逻辑内容。
-  Constraints:
-  - trigger: INTEGRITY_CHECK
-    action: check_authority_chain
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R0-ACT-SYS-XX01-01_mutation_pool.md 的定义，主要涵盖 ---。
-Tags:
-- gene
-- system-core
+Summary: 基因组 文档：XX01 01 mutation pool
 ---
 
 # 🧬 变异池与遗传算法 (Mutation Pool)

@@ -3,26 +3,9 @@ Type: Knowledge
 Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
-Created: 2026-02-18
 Layer: L1
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Membrane:
-  Protocol: Standard_Contract_v1
-  Interfaces:
-  - name: lint
-    hook: Z-Spore/engine/primordial_toolkit.py
-    desc: 根据此标准执行格式化或规范检查。
-  Constraints:
-  - trigger: POST_WRITE
-    action: audit_compliance
-    desc: 产出物必须 100% 符合此标准细则。
-Class: Cell
-Updated: '2026-03-01'
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Summary: 关于 R1-ACT-SYS-ST01-int_16_total_unification_strategy.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Constraint: [!!] Intent 层文档定义系统愿景和路线图，修改需要战略评审
+Summary: 意图 知识文档：ST01 int 16 total unification strategy
 ---
 
 ## 0. 形式化摘要 ≝

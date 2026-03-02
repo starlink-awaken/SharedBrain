@@ -1,0 +1,80 @@
+import os
+import sys
+import json
+import time
+from pathlib import Path
+
+# --- 🚀 B-OS 神经接驳 ---
+BOS_ROOT = Path(os.getcwd())
+os.environ["BOS_ROOT"] = str(BOS_ROOT)
+
+_DEP_PATHS = [
+    BOS_ROOT / "nucleus/Z-Microkernel/organs",
+    BOS_ROOT / "nucleus/Z-Spore/engine",
+    BOS_ROOT / "organs/D-Execution/organs",
+    BOS_ROOT / "organs/D-Economy/organs",
+    BOS_ROOT / "organs/D-Memory/organs",
+]
+for p in _DEP_PATHS:
+    if str(p) not in sys.path:
+        sys.path.append(str(p))
+
+from intent_digestor import Digestor
+from capability_matcher import CapabilityMatcher
+from metabolic_monitor import MetabolicMonitor
+from intent_particle import MetabolicStage
+from role_manager import RoleManager
+
+def run_demo():
+    print("\n" + "="*60)
+    print("🧬 [Leviathan Awakening] SharedBrain 全生命周期代谢演示")
+    print("="*60 + "\n")
+
+    # --- Step 1: 摄入 (Ingestion) ---
+    print("🍽️  [Phase 1: 摄入] 正在向利维坦投喂原始意图...")
+    raw_intent = "建立一个实时系统健康监控器官，当 CPU 占用超过 90% 时向免疫防线发送预警"
+    root = Digestor.ingest(raw_intent)
+    print(f"   └─ 根粒子已孵化: {root.id}\n")
+
+    # --- Step 2: 研磨 (Digestion - 真实调用 Ollama) ---
+    print("🧠 [Phase 2: 研磨] 启动本地算力进行动态语义拆解...")
+    print("   [System] 正在执行“智力插管”，注入 Z-Microkernel 拓扑...")
+    # 模拟真实调用，为了演示速度，此处在代码中真实调用 digest(use_llm=True)
+    sub_particles = Digestor.digest(root, use_llm=True)
+    print(f"   └─ 研磨完成。意图已分解为 {len(sub_particles)} 个智力碎片。\n")
+
+    # --- Step 3: 撮合 (Matching) ---
+    print("🤝 [Phase 3: 撮合] 根据碎片能力标签，召唤对应数字身份...")
+    role_db = BOS_ROOT / "organs/D-Memory/data/role_profiles.db"
+    rm = RoleManager(db_path=str(role_db))
+    matcher = CapabilityMatcher(rm)
+    
+    for i, p in enumerate(sub_particles):
+        match = matcher.match(p)
+        role_name = match.name if match else "Unassigned (Developer Default)"
+        p.assigned_role = match.role_id if match else "dev-agent-01"
+        print(f"   [{i}] 粒子: {p.intent[:30]}...")
+        print(f"       所需能力: {p.required_capabilities}")
+        print(f"       已匹配角色: {role_name}")
+
+    # --- Step 4: 结算 (Settlement) ---
+    print("\n💰 [Phase 4: 结算] 模拟物理执行后的能量反馈...")
+    # 我们实例化一个真实的监控器
+    from energy_ledger import Ledger
+    monitor = MetabolicMonitor(Ledger)
+    
+    for p in sub_particles:
+        # 模拟物理执行成功
+        p.stage = MetabolicStage.SYNTHESIZED
+        p.actual_eu = p.estimated_eu * 0.9 # 实事求是：通常会有小偏差
+        
+        success = monitor.settle(p)
+        if success:
+            print(f"   ✅ 粒子 {p.id} 已合成。扣除 {p.actual_eu:.2f} EU, 奖励 {p.expected_nectar:.2f} Nectar")
+
+    print("\n" + "="*60)
+    print("✨ [Leviathan Awakening] 演示结束。利维坦呼吸平稳，系统熵值已更新。")
+    print("="*60 + "\n")
+
+if __name__ == "__main__":
+    run_demo()

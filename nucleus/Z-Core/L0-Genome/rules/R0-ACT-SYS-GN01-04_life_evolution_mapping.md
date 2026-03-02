@@ -1,29 +1,11 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!]'
-Membrane:
-  Protocol: Genesis_Contract_v1
-  Interfaces:
-  - name: differentiate
-    hook: Z-Spore/engine/life_compiler.py
-    desc: 执行基于此基因片段的物理分化。
-  Constraints:
-  - trigger: DURING_BIRTH
-    action: validate_topology_skeleton
-    desc: 分化产物必须符合拓扑标准。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R0-ACT-SYS-GN01-04_life_evolution_mapping.md 的定义，主要涵盖 ---。
-Tags:
-- gene
-- system-core
+Summary: 基因组 文档：GN01 04 life evolution mapping
 ---
 
 # 🧬 10-生命演化层级映射公理 (Life Evolution Mapping Axiom)

@@ -3,26 +3,9 @@ Type: Standard
 Status: ACTIVE
 Version: 1.0
 Owner: '@Prime'
-Created: 2026-02-18
 Layer: L2
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Protection: SACRED
-Membrane:
-  Protocol: Constitutional_Contract_v1
-  Interfaces:
-  - name: query_rights
-    desc: 查询 Agent 在此法框架下的权限边界。
-  Constraints:
-  - trigger: SENSITIVE_OP
-    action: InquisitionEngine.check_authority
-    desc: 敏感操作必须匹配宪法授权。
-Class: Cell
-Updated: '2026-03-01'
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Summary: 关于 R2-HER-SYS-CT01-law_46_external_api_bridge.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
+Summary: 法律 文档：SYS CT01 law 46 external api bridge
 ---
 
 # 🌐 外部 API 桥接协议 (External API Bridge Protocol)

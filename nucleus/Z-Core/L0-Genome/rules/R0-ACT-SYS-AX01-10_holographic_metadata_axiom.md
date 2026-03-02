@@ -1,14 +1,14 @@
 ---
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
+Type: Knowledge
+Status: ACTIVE
 Version: 1.0.0
+Owner: @Prime
+Layer: L0-Genome
+Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 'Auto-distilled logic for R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md via Shadow Reasoning.'
 Tags:
-- gene
-- differentiated
-Authority: SELF
-
+- axiom
+- principle
 ---
 
 # 🧬 08-全息元数据标准公理 (Holographic Metadata Axiom)

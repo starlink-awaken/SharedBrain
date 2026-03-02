@@ -3,27 +3,9 @@ Type: Evolution-Primer
 Status: ACTIVE
 Version: 1.1.0
 Owner: '@Prime'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Layer: L1
 Constraint: '''[!!]'' MANDATORY'
-Membrane:
-  Protocol: Standard_Contract_v1
-  Interfaces:
-  - name: lint
-    hook: Z-Spore/engine/primordial_toolkit.py
-    desc: 根据此标准执行格式化或规范检查。
-  Constraints:
-  - trigger: POST_WRITE
-    action: audit_compliance
-    desc: 产出物必须 100% 符合此标准细则。
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Summary: 关于 R1-ACT-SYS-ST01-int_14_strategic_evolution.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 文档：ST01 int 14 strategic evolution
 ---
 
 # 👁️ 01-Mind 战略演化序列 (Strategic Evolution Sequence)

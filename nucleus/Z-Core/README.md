@@ -1,31 +1,11 @@
 ---
 Type: Portal
 Status: ACTIVE
-Layer: L0-L2
-Class: Subsystem
-Owner: '@Prime'
-Created: '2026-03-01'
-Updated: '2026-03-01'
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
-Upstream: nucleus/Z-Spore/
-Membrane:
-  Protocol: Portal_Contract_v1
-  Interfaces:
-  - name: access_core
-    desc: 访问系统核心层 (Genome, Intent, Law)
-  Constraints:
-  - trigger: CORE_MODIFICATION
-    action: REQUIRE_PRIME_AUTHORITY
-    desc: 核心层修改需要最高权限
+Owner: '@Prime'
+Layer: L0-L2
+Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: 'Z-Core 入口 - 系统绝对集权层，包含 L0-Genome (公理)、L1-Intent (意图)、L2-Law (法律)'
-Tags:
-- portal
-- core
-- centralized
-- genome
-- intent
-- law
 ---
 
 # Z-Core Portal

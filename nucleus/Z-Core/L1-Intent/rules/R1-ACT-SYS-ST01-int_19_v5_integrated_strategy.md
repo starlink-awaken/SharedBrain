@@ -1,28 +1,11 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L1
 Constraint: '[!]'
-Membrane:
-  Protocol: Standard_Contract_v1
-  Interfaces:
-  - name: lint
-    hook: Z-Spore/engine/primordial_toolkit.py
-    desc: 根据此标准执行格式化或规范检查。
-  Constraints:
-  - trigger: POST_WRITE
-    action: audit_compliance
-    desc: 产出物必须 100% 符合此标准细则。
-Class: Cell
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
-Summary: 关于 R1-ACT-SYS-ST01-int_19_v5_integrated_strategy.md 的定义，主要涵盖 ---。
-Tags:
-- cell
-- system-core
+Summary: 意图 文档：ST01 int 19 v5 integrated strategy
 ---
 
 # 📜 集成主权演化战略 (The Sovereign Evolution Manifesto)
