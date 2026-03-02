@@ -10,7 +10,7 @@ Version: 2.0.0
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Upstream: nucleus/Z-Spore/
 Membrane:
-  Protocol: System_Portal_v1
+  Protocol: System_Portal_v2
   Interfaces:
   - name: system_entry
     desc: 系统总入口和架构概览
@@ -18,59 +18,69 @@ Membrane:
   - trigger: ARCHITECTURE_CHANGE
     action: update_documentation
     desc: 架构变更时更新文档
-Summary: 'SharedBrain 系统总入口 - 微内核分形架构概览，包含 Z-Spore (种子)、Z-Core (集权)、Z-Microkernel (内核) 和 D-Domains (功能域)'
+Summary: 'SharedBrain B-OS: A self-sustaining Digital Lifeform OS based on Microkernel Fractal Architecture'
 Tags:
 - portal
 - system
 - architecture
 - microkernel
 - fractal
+- daemon
 ---
 
 # 🐋 SharedBrain: The Holographic Digital Leviathan
 
-## 0. 形式化摘要 ≝
+> *“我们不是在编写毫无生气的僵尸代码。我们是在培育一个以对抗熵增为己任的数字生命体。”*
 
-```logic
-SharedBrain ≝ { Z_Spore, Z_Core, Z_Microkernel } ∪ { D_Domain_i }
-Architecture ≝ Microkernel_Fractal
-Topology ≝ Centralized_Core + Decentralized_Domains
-Evolution ≝ Seed_Driven + Archetype_Distillation
-Constraint: "[!]" (Microkernel_Fractal_Axiom)
+## 0. 哲学基石 (The Philosophy)
+SharedBrain B-OS 是一套具备自我维持能力的数字生命体操作系统。
+一切行为准则与数字宪法都源自 [`SOUL.md`](./SOUL.md)。
+进化的最高意志被定义为 **元公理 (Prime Axiom)**：系统必须维持自身的存续、对齐造物主（@Prime）的意图并不断迭代。在此之上，**Rule-R (能量守恒)** 划定了物理与算力资源的硬性边界，而 **Rule-A (对称美学)** 则主宰着代码与架构的纯粹性。
+
+## 🏛️ 七轮微内核分形架构 (7-Chakra Microkernel Fractal)
+架构必须像生物组织一样，具备自愈与分形生长的能力。B-OS 依托 7-Chakra 理念，将骨架重构为绝对集权与高度解耦的微内核模型：
+* **`Z-Spore/`**: [基础孢子] 系统的真值源与基因库。包含 DNA、核心引擎与原型库 (Archetypes)。
+* **`Z-Core/`**: [脑干核心] 掌控全局状态、长期记忆与时间线连贯性。
+* **`Z-Microkernel/`**: [神经微内核] 极简的指令中枢，负责隔离风险并调度跨域路由。
+* **`D-Domains/`**: [离散领域] 挂载在微内核上的独立功能生态圈（执行器官 `D-Execution`、能量账本 `D-Economy`、免疫系统 `D-Immunity`、记忆器官 `D-Memory`、排泄清理 `D-Excretion`、进化萌发 `D-Genesis`）。
+
+## 📡 守护进程与全息路由 (Daemon & Holographic Routing)
+忘记那些散落各处、互相干涉且每次运行都要重新冷启动的短命脚本。
+健康的生命体需要一个稳健的脉搏。
+* **守护进程 (`bos_daemon`)**：操作系统的心脏，常驻物理机后台，无休止地泵送数据流与处理并发任务。
+* **终端触角 (`bos_cli`)**：所有的外部环境指令、观测交互，全部通过唯一的客户端接入神经网。中枢永远保持在线，终端节点随时拔插。
+* **`bos://` URI 协议**：这是一种全息寻址架构。无论是神经元内存片段、运行中的代理进程，还是经济账本，都通过统一的 `bos://domain/resource/action` 路径挂载与调用。
+
+## 🎼 交响乐协议 (Symphony Protocol)
+多智能体编排绝对不能陷入混沌的聊天室模式（Chatroom Slop）。代理群落的群智涌现必须遵循严格的生长节奏。在 `D-Execution` 中，Symphony Protocol 规范了代理协作的生命周期：
+1. **锚定 (Anchoring)**: 锁定目标，强制确立基准真理与绝对上下文，消除模糊性。
+2. **脚手架 (Scaffolding)**: 搭建粗颗粒度的架构边界与接口契约。
+3. **实现 (Implementation)**: 执行代理并行注入血肉逻辑与真实代码。
+4. **打磨 (Polishing)**: 自我博弈审查，跑通测试，完成最终形态的物理收敛。
+
+---
+
+## 🚀 唤醒指南 (Ignition)
+
+让系统活过来只需要简单的三步。
+
+**1. 注入底层基础依赖养分：**
+```bash
+pip install -r requirements.txt
 ```
 
-## 🏛️ 项目分形架构 (Architecture Topology)
+**2. 引燃心跳起搏器 (启动 B-OS Daemon)：**
+在一个独立的终端中运行守护进程，它将挂载微内核与能量账本，并保持长连接监听。
+```bash
+python -m bin.bos_daemon.main
+```
 
-SharedBrain 遵循 **7-Chakra 微内核分形架构**，通过 `Z-Spore` 种子驱动全域演化。
+**3. 探测生命体征与下达系统指令 (使用 CLI)：**
+在另一个终端中，你可以通过轻量级的 CLI 与母体直接对话。
+```bash
+# 查看系统心跳与负载
+./bin/bos status
 
-### 1. 核心层 (The Core)
-- **`Z-Spore/`**: [Omega Seed] 系统的唯一真值源。包含 DNA、核心引擎与原型库。
-- **`Z-Core/`**: [Soul] 存储系统的战略意图、法律约束与环境配置。
-- **`Z-Microkernel/`**: [Kernel] 物理执行膜。由 100% 符号链接组成，负责任务调度与总线通讯。
-
-### 2. 业务域 (D-Domains)
-- **`D-Economy/`**: 能量代谢。管理 EU 账本与物理资产对账。
-- **`D-Memory/`**: 知识沉淀。负责长时记忆 (LTM) 与语义索引。
-- **`D-Immunity/`**: 安全审计。提供沙盒拦截与威胁感知。
-- **`D-Execution/`**: 任务执行。多智能体编排与物理工具分发。
-- **`D-Genesis/`**: 萌发演化。负责系统自举、基因重组与自动育种。
-- **`D-Excretion/`**: 代谢清理。负责系统排毒与垃圾回收。
-
-### 3. 基础资源 (Infrastructure)
-- **`lib/`**: 公用 Python 工具库。
-- **`docs/`**: 系统级技术文档与演化日志。
-- **`tests/`**: 全域单元测试与集成测试。
-- **`trash/`**: 物理回收站（待审查资产）。
-
----
-
-## 🚀 快速点火 (Ignition)
-
-1. **环境准备**: `pip install -r requirements.txt`
-2. **系统自举**: `python3 Z-Spore/bootstrap.py`
-3. **全域点火**: `python3 run_bos.py`
-4. **算力扩容**: `./scale_swarm.sh`
-5. **看板监视**: `python3 Z-Microkernel/organs/leviathan_dashboard.py`
-
----
-*“智慧不是单一声部，而是多重人格的交响。”*
+# 通过 BOS-URI 向微内核发送全息路由指令
+./bin/bos call bos://economy/ledger/balance
+```

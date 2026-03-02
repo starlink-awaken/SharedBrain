@@ -1,0 +1,43 @@
+name: Bug Report
+description: Create a report to help us fix issues in B-OS
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report.
+        **CRITICAL**: Please ensure your bug report considers the physical laws defined in `SOUL.md` (e.g., Rule-R Energy Conservation, Rule-A Aesthetics).
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of what the bug is.
+      placeholder: Tell us what went wrong...
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce this bug?
+      placeholder: |
+        1. Start the B-OS daemon (`bos start`)
+        2. Run command `bos call bos://...`
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: B-OS Version / Environment
+      description: Which version of B-OS are you using? Which OS?
+    validations:
+      required: true

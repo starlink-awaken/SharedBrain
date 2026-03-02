@@ -10,7 +10,7 @@ export PYTHONPATH=$WORKSPACE/nucleus/Z-Microkernel/organs:$WORKSPACE/organs/D-Ge
 cleanup_bos() {
     echo "🧹 正在执行解剖学级物理清场..."
     pkill -f "$WORKSPACE/nucleus/Z-Microkernel/organs/" || true
-    pkill -f "$WORKSPACE/run_bos.py" || true
+    pkill -f "$WORKSPACE/bin/run_bos.py" || true
 }
 
 cleanup_bos

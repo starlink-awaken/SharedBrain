@@ -1,0 +1,31 @@
+name: Feature Request (Evolution Proposal)
+description: Propose a new mutation or evolution for the B-OS Microkernel or Organs
+title: "[Evolution]: "
+labels: ["enhancement", "RFC"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing an evolution for SharedBrain B-OS. 
+        **CRITICAL**: All feature requests must align with the `Active-Zero` learning philosophy and respect the 7-Chakra architecture.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Entropy / Problem Statement
+      description: What system entropy or limitation does this feature resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Mutation (Solution)
+      description: Describe the solution. Which Domain/Organ does this affect? Does it require changes to `Z-Microkernel` or just a new `Archetype`?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Have you considered any alternative solutions or workarounds?
+    validations:
+      required: false

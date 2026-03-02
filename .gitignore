@@ -4,12 +4,13 @@ Thumbs.db
 .AppleDouble
 .LSOverride
 
-# Build artifacts (Python packaging)
+# Build artifacts (Python / Node)
 *.egg-info/
 dist/
 build/
 out/
 .next/
+node_modules/
 *.tmp
 *.log
 npm-debug.log*
@@ -50,25 +51,6 @@ htmlcov/
 .conductor/
 .omc/
 .synapse/
-
-# SharedBrain Specific
-.brain/
-.runtime/
-
-# SQLite WAL/Journal files (NEVER commit these — transaction artifacts)
-*.db-shm
-*.db-wal
-*.db-journal
-
-# Runtime / test SQLite databases (not source artifacts)
-sim_economy.db
-test_amp.db
-test_hive.db
-test_brain.db
-test_audit.db
-test_hive_memory.db
-test_amp.db-shm
-test_amp.db-wal
 .obsidian/workspace.json
 .obsidian/app.json
 .obsidian/graph.json
@@ -79,48 +61,39 @@ test_amp.db-wal
 .obsidian/community-plugins.json.bak
 .smart-env/
 
-/08-infrastructure/02-systems/ui-user/node_modules/.env
-07-memory/09-audit/
+# SharedBrain New Topology
+.brain/
+.runtime/
+.scratch/
+.trash/
 
-# Test artifacts (do not commit)
-tests/test_fingerprints*.json
-tests/test_fingerprints_tmp.json
-
-# Temp analysis files
-check_full.txt
-redundant_files.txt
-todos_all.txt
-
-# Sphinx docs
-docs/_build/
-docs/_static/
-docs/_templates/
-
-# SQLite advisory lock files
+# Databases & Transaction Artifacts
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
 *.lock
 
-# Hive core runtime database (auto-generated, grows unbounded)
-HIVE_CORE.db
-
-# Environment variables (secrets)
+# Environment Variables
 .env
 .env.local
 .env.*.local
 
-# Runtime pulse pattern files
-07-memory/05-knowledge/patterns/pulse_*.json
-node_modules
+# Test Artifacts
+tests/test_fingerprints*.json
+tests/test_fingerprints_tmp.json
 
-# Runtime SQLite databases (live state — do not commit)
-07-memory/02-state/*.db
-07-memory/04-sqlite/*.db
-07-memory/11-backups/sqlite-snapshots-*/
-07-memory/11-backups/vaults/
-08-infrastructure/02-systems/governance/*.db
-08-infrastructure/02-systems/matrix/db/*.db
-09-output/02-archive/legacy-dbs-*/
+# Temp Analysis Files
+check_full.txt
+redundant_files.txt
+todos_all.txt
 
-# AI session planning artifacts (auto-generated, not for commit)
+# Sphinx Docs
+docs/_build/
+docs/_static/
+docs/_templates/
+
+# AI Session Planning Artifacts
 EXECUTION_SUMMARY.md
 findings.md
 governance_plan.md
@@ -136,25 +109,9 @@ POST_SOUL_*
 post_soul_*
 *_COMPLETION_SUMMARY.md
 *_ANNOUNCEMENT.md
-09-output/01-reports/post-soul-*
-
-# AI session summary artifacts
 WORK_COMPLETE_SUMMARY.md
 WORK_SESSION_COMPLETE.md
 INTEGRATION_SUMMARY.md
 AGE_PROJECT_COMPLETE.md
 AGE_PROPOSAL_SUMMARY.md
 tool_integration_analysis.md
-09-output/01-reports/tool-integration-*/
-
-# Auto-generated feedback/terminology reports (runtime artifacts)
-07-memory/06-feedback/terminology-reports/
-
-# Runtime artifacts that must never be tracked
-02-heaven/test_shield.md
-l0_audit.db
-*.audit.db
-
-# Z-Spore engine symlinks (pointing to Z-Spore/engine/)
-D-Genesis/organs/primordial_toolkit.py
-Z-Microkernel/organs/primordial_toolkit.py
