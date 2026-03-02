@@ -96,3 +96,15 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
+addopts = [
+    "-ra",
+    "-q",
+    "--strict-markers",
+    "--timeout=60",
+]
+markers = [
+    "benchmark: marks tests as benchmark tests",
+    "integration: marks tests as integration tests",
+    "slow: marks tests as slow tests",
+    "e2e: marks tests as end-to-end tests",
+]

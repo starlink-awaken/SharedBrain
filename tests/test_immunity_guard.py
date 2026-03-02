@@ -76,16 +76,14 @@ def test_quarantine_organ(guard, tmp_path):
 
 
 def test_self_heal(guard, tmp_path):
-    # Setup Z-Spore mockup
-    z_spore_dir = os.path.join(os.getcwd(), "Z-Spore/archetypes")
-    os.makedirs(z_spore_dir, exist_ok=True)
-    archetype = os.path.join(z_spore_dir, "healthy.py")
-    with open(archetype, "w") as f:
-        f.write("print('healthy')")
+    # Setup Z-Spore mockup in tmp_path (not project root)
+    z_spore_dir = tmp_path / "nucleus" / "Z-Spore" / "archetypes"
+    z_spore_dir.mkdir(parents=True)
+    (z_spore_dir / "healthy.py").write_text("print('healthy')")
 
     target_path = tmp_path / "healthy.py"
     # Target doesn't exist or is corrupted
-    res = guard.attempt_self_heal(str(target_path))
+    res = guard.attempt_self_heal(str(target_path), archetype_base=str(z_spore_dir))
     assert res["success"] is True
     assert os.path.exists(target_path)
     assert target_path.read_text() == "print('healthy')"

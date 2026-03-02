@@ -1,7 +1,7 @@
 # Implementation Plan: Leviathan Awakening (IMS Beta, Compiler, & Phagocytosis)
 
 ## Phase 1: IMS Beta (Capability & Economy)
-- [ ] Task: Implement `CapabilityMatcher`
+- [~] Task: Implement `CapabilityMatcher`
     - [ ] Write unit tests for capability-to-role matching
     - [ ] Implement `CapabilityMatcher` in `nucleus/Z-Microkernel/organs/capability_matcher.py`
 - [ ] Task: Integrate `D-Economy` Loop

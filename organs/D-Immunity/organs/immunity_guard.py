@@ -224,10 +224,10 @@ class ImmunityGuard(BaseMembrane):
         except Exception:
             return False
 
-    def attempt_self_heal(self, organ_path: str) -> dict[str, Any]:
-        """尝试从 Z-Spore/archetypes/ 恢复原型。"""
+    def attempt_self_heal(self, organ_path: str, archetype_base: str = "nucleus/Z-Spore/archetypes") -> dict[str, Any]:
+        """尝试从 nucleus/Z-Spore/archetypes/ 恢复原型。"""
         filename = os.path.basename(organ_path)
-        archetype_path = os.path.join("Z-Spore/archetypes", filename)
+        archetype_path = os.path.join(archetype_base, filename)
         if not os.path.exists(archetype_path):
             return {"success": False, "action": "RECOVERY_FAILED", "message": "No archetype found in Z-Spore."}
         try:
