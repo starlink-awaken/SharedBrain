@@ -19,7 +19,9 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 ## Data & Persistence
 *   **Database:** SQLite
     *   *Rationale:* Lightweight, file-based persistence ideal for local, decoupled domains like `D-Memory` and `D-Economy` without requiring external database servers.
+*   **Semantic Indexing:** bge-m3 Vector Embeddings (via Ollama)
+    *   *Rationale:* Provides high-dimensional semantic search capability for hybrid context retrieval.
 
 ## Future/Potential Integrations (Inferred)
-*   **Vector Storage:** Potential future integration for semantic search within `D-Memory` (e.g., `sqlite-vec`).
-*   **LLM Connectivity:** Interactions with local or remote Large Language Models (e.g., via `requests` or specific SDKs) for agent execution.
+*   **LLM Connectivity:** Multi-provider Synapse Hub (Ollama, LMStudio, Groq, DeepSeek) with real-time token-aware usage reporting.
+*   **Vector Storage:** Potential future integration for high-performance vector search (e.g., `sqlite-vec`).
