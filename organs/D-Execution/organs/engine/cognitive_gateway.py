@@ -34,6 +34,10 @@ class CognitiveGateway(BaseMembrane):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/cognitive_gateway.py")
         self.db_path = db_path or os.environ.get("BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db")
         self._circuit_breakers = {} # tool_id -> last_fail_time
+        
+        # 初始化上下文压缩器 (Surgery 3)
+        self._compressor = ContextCompressor() if ContextCompressor else None
+        
         self.initialize()
 
     def _get_connection(self):
@@ -59,17 +63,26 @@ class CognitiveGateway(BaseMembrane):
             );""")
             conn.commit()
 
-    def call(self, prompt: str, iq_req: float = 5.0, spec: str = "general", **kwargs) -> dict[str, Any]:
+    def call(self, prompt: str, iq_req: float = 5.0, spec: str = "general", seed_node_ids: list[str] | None = None, **kwargs) -> dict[str, Any]:
         """[利维坦真实调用入口]"""
         # 1. 动态套利匹配
         best_node = self._arbitrage_match(iq_req, spec)
         if not best_node:
             return {"status": "error", "message": "No suitable resource found or all nodes circuit-broken."}
 
+        # 2. 上下文智力插管 (Surgery 3)
+        if seed_node_ids and self._compressor:
+            try:
+                compressed_ctx = self._compressor.compress(seed_node_ids)
+                prompt = f"{compressed_ctx}\n\nUSER_PROMPT: {prompt}"
+                print(f"💉 [Injection] 成功为物理链路注入 {len(seed_node_ids)} 个图谱节点")
+            except Exception as e:
+                print(f"⚠️ [Injection] 上下文压缩失败: {e}")
+
         tool_id = best_node['synapse_id'].replace("synapse-", "")
         print(f"🎯 [Arbitrage] 物理链路激活: {tool_id} -> {best_node['model_id']}")
 
-        # 2. 物理委派
+        # 3. 物理委派
         params = {"prompt": prompt, "model": best_node['model_id']}
         action = "generate" if "ollama" in tool_id else "chat"
 
