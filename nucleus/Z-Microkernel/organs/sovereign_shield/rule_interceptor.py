@@ -71,6 +71,18 @@ class RuleInterceptor:
 
     def audit_pre_action(self, worker_id: str, action_name: str, context: dict) -> bool:
         print(f"🛡️ [Shield] 拦截到动作请求: {worker_id} 申请执行 [{action_name}]")
+        
+        # --- 👑 主权密钥校验 (Sovereign Bypass) ---
+        provided_key = context.get("kwargs", {}).get("sovereign_key")
+        secret_path = self.root / ".secret_key"
+        if provided_key and secret_path.exists():
+            with open(secret_path, 'r') as f:
+                master_key = f.read().strip()
+                if provided_key == master_key:
+                    print("  └─ 👑 [Sovereign] 检测到合法主权密钥，物理审计豁免。")
+                    return True
+        # ------------------------------------------
+
         matched_rules = self._match_rules_for_action(action_name, context)
         
         if not matched_rules:
