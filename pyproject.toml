@@ -66,6 +66,8 @@ select = [
 ignore = [
     "E501", # line too long (handled by formatter)
     "B008", # do not perform function calls in argument defaults
+    "E701", # multiple-statements-on-one-line-colon (intentional in auto-ignite blocks)
+    "E402", # module-import-not-at-top-of-file (intentional: _auto_ignite() path setup)
 ]
 
 [tool.ruff.lint.isort]
