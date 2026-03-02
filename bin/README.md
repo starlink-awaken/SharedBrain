@@ -24,7 +24,14 @@ bin/
 │   ├── scan_organs_metadata.py # Scan and fix organs YAML metadata
 │   ├── fix_organs_metadata.py # Batch fix organs YAML metadata
 │   ├── fix_zcore_metadata.py # Batch fix Z-Core YAML metadata
-│   └── mcp_avatar_swarm_tools.py # MCP Avatar Swarm tools
+│   ├── mcp_avatar_swarm_tools.py # MCP Avatar Swarm tools
+│   ├── health_dashboard.py # System health dashboard
+│   ├── impact_tracker.py # Impact tracking and diffusion analysis
+│   ├── architecture_review.py # Architecture quality analysis
+│   └── hooks/            # Pre-commit hooks
+│       ├── yaml_metadata_hook.py # YAML metadata validation
+│       ├── hardcoded_path_hook.py # Hardcoded path detection
+│       └── code_quality_hook.py # Code quality checks
 └── examples/              # Example scripts and demos
     ├── run_swarm_demo.py  # Swarm demo
     ├── run_active_avatar_demo.py  # Active avatar demo
@@ -91,6 +98,22 @@ python3 bin/devtools/fix_organs_metadata.py
 
 # Fix Z-Core YAML metadata
 python3 bin/devtools/fix_zcore_metadata.py
+
+# Show system health dashboard
+python3 bin/devtools/health_dashboard.py
+
+# Track impact of file changes
+python3 bin/devtools/impact_tracker.py <file_path> [--max-depth N]
+
+# Review architecture quality
+python3 bin/devtools/architecture_review.py [--format json]
+
+# Install pre-commit hooks
+pip install pre-commit
+pre-commit install
+
+# Run pre-commit hooks manually
+pre-commit run --all-files
 ```
 
 ### Examples
@@ -137,6 +160,9 @@ Example scripts demonstrating B-OS capabilities and usage patterns.
 | `bin/devtools/scan_organs_metadata.py` | YAML metadata scan | Devtools |
 | `bin/devtools/fix_organs_metadata.py` | Fix organs YAML metadata | Devtools |
 | `bin/devtools/fix_zcore_metadata.py` | Fix Z-Core YAML metadata | Devtools |
+| `bin/devtools/health_dashboard.py` | Health monitoring | Devtools |
+| `bin/devtools/impact_tracker.py` | Impact tracking | Devtools |
+| `bin/devtools/architecture_review.py` | Architecture review | Devtools |
 | `bin/examples/run_swarm_demo.py` | Swarm demo | Examples |
 
 ## Environment Variables

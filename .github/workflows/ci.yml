@@ -26,24 +26,58 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.14"
           cache: "pip"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install black flake8 pytest
+          pip install pre-commit black ruff pytest
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Enforce Rule-A (Aesthetics / Black)
+      - name: Run Pre-commit Hooks
         run: |
-          black --check .
-
-      - name: Syntax & Entropy Check (Flake8)
-        run: |
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=120 --statistics
+          pre-commit run --all-files || exit 1
 
       - name: Run Core Diagnostics (Pytest)
         run: |
           pytest
+
+  governance-health-check:
+    name: Governance & Architecture Review
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff pytest
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run Architecture Review
+        run: |
+          python bin/devtools/architecture_review.py --format json --output /tmp/architecture_review.json
+
+      - name: Upload Architecture Review Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: architecture-review
+          path: /tmp/architecture_review.json
+
+      - name: Run Code Quality Check (Ruff)
+        run: |
+          ruff check . --output-format=json --output-file=/tmp/ruff_report.json || true
+
+      - name: Upload Ruff Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruff-report
+          path: /tmp/ruff_report.json

@@ -1,0 +1,74 @@
+# SharedBrain B-OS Pre-commit Configuration
+# Automatically checks code quality before each commit
+
+repos:
+  # Local hooks using project tools
+  - repo: local
+    hooks:
+      # YAML Metadata Check
+      - id: yaml-metadata-check
+        name: YAML Metadata Check
+        entry: python3 bin/devtools/hooks/yaml_metadata_hook.py
+        language: system
+        types: [markdown]
+        pass_filenames: false
+        always_run: true
+
+      # Hardcoded Path Check
+      - id: hardcoded-path-check
+        name: Hardcoded Path Check
+        entry: python3 bin/devtools/hooks/hardcoded_path_hook.py
+        language: system
+        types: [python]
+        pass_filenames: false
+        always_run: true
+
+      # Code Quality Check (warnings only)
+      - id: code-quality-check
+        name: Code Quality Check
+        entry: python3 bin/devtools/hooks/code_quality_hook.py
+        language: system
+        types: [python]
+        pass_filenames: false
+        always_run: true
+
+  # Standard pre-commit hooks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      # Check for large files
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+
+      # Check for merge conflict markers
+      - id: check-merge-conflict
+
+      # Check for symlinks
+      - id: check-symlinks
+
+      # Detect private keys
+      - id: detect-private-key
+
+      # End of file fixer
+      - id: end-of-file-fixer
+
+      # Trailing whitespace fixer
+      - id: trailing-whitespace
+
+      # Fix YAML files
+      - id: fix-byte-order-marker
+
+      # Mixed line ending
+      - id: mixed-line-ending
+        args: ['--fix=lf']
+
+  # Python hooks
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.1.9
+    hooks:
+      # Run ruff linter
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+
+      # Run ruff formatter
+      - id: ruff-format

@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""
+Pre-commit hook for basic code quality checks.
+Ensures files don't have basic issues.
+"""
+
+import sys
+import re
+from pathlib import Path
+
+def check_file(file_path: Path) -> List[str]:
+    """Check a Python file for quality issues."""
+    try:
+        content = file_path.read_text(encoding='utf-8')
+    except Exception:
+        return []
+
+    issues = []
+
+    # Check 1: No TODO comments in committed code (warning only)
+    todo_matches = re.finditer(r'TODO|FIXME|XXX', content, re.IGNORECASE)
+    for match in todo_matches:
+        lineno = content[:match.start()].count('\n') + 1
+        issues.append(f"Line {lineno}: Found TODO/FIXME comment (warning only)")
+
+    # Check 2: No print() statements (except in test files and __main__)
+    if 'test' not in file_path.name and 'tests' not in str(file_path.parent):
+        print_matches = re.finditer(r'\bprint\s*\(', content)
+        for match in print_matches:
+            lineno = content[:match.start()].count('\n') + 1
+            # Allow print in __main__ blocks
+            if not re.search(r'if __name__\s*==\s*["\']__main__["\']', content[:match.start()]):
+                issues.append(f"Line {lineno}: Found print() statement (use logging instead)")
+
+    # Check 3: File has newline at end
+    if content and not content.endswith('\n'):
+        issues.append("File missing newline at end")
+
+    return issues
+
+def main():
+    """Run pre-commit check."""
+    print("🔍 Checking code quality...")
+
+    # Find all Python files
+    root = Path('.')
+    py_files = list(root.rglob('*.py'))
+    py_files = [f for f in py_files if not any(p.startswith('.') for p in f.parts)]
+
+    all_issues = []
+    for py_file in py_files:
+        # Skip test files and hook files
+        if 'test' in py_file.name or py_file.parent.name == 'tests':
+            continue
+        if 'hooks' in str(py_file):
+            continue
+
+        issues = check_file(py_file)
+        for issue in issues:
+            all_issues.append((str(py_file.relative_to(root)), issue))
+
+    # Only warn, don't fail (since these are just warnings)
+    if all_issues:
+        print(f"\n⚠️  Found {len(all_issues)} code quality warnings:")
+        for file_path, issue in all_issues[:20]:  # Show first 20
+            print(f"  • {file_path}")
+            print(f"    {issue}")
+        if len(all_issues) > 20:
+            print(f"  ... and {len(all_issues) - 20} more")
+        print("\n💡 Tip: Use ruff and mypy for more comprehensive checks")
+        print("ℹ️  These are warnings only, commit will proceed")
+        sys.exit(0)
+    else:
+        print(f"✅ All {len(py_files)} Python files pass quality checks")
+        sys.exit(0)
+
+if __name__ == '__main__':
+    main()
