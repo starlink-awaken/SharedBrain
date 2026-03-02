@@ -1,4 +1,9 @@
 ---
+Type: Markdown
+Status: Active
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+---
 
-- [x] **Track: Leviathan Evolution: Closing the Strategic Gap (Safety, Precision, Economy, Depth)**
-  *Link: [./tracks/leviathan_evolution_20260302/](./tracks/leviathan_evolution_20260302/)*
+# Project Tracks
+
+This file tracks all major tracks for the project. Each track has its own detailed plan in its respective folder.
