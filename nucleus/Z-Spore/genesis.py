@@ -5,12 +5,12 @@ from datetime import datetime
 import json
 
 # Add project root to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../organs/D-Memory/organs')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../nucleus/Z-Microkernel/organs')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../organs/D-Execution/organs/mapping')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../organs/D-Execution/organs/communication')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../organs/D-Immunity/organs')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../organs/D-Memory/organs')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../nucleus/Z-Microkernel/organs')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../organs/D-Execution/organs/mapping')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../organs/D-Execution/organs/communication')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../organs/D-Immunity/organs')))
 
 # Import System Components
 from role_manager import RoleManager, RoleType
@@ -25,7 +25,8 @@ from role_message import RoleMessage
 from message_broker import MessageBroker
 
 # --- Configuration ---
-DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '../data/bootstrap'))
+# Use Z-Spore/seeds for bootstrap data
+DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), 'seeds'))
 os.makedirs(DATA_DIR, exist_ok=True)
 
 ROLE_DB = os.path.join(DATA_DIR, 'roles.db')
