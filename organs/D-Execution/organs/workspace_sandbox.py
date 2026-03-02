@@ -140,13 +140,25 @@ class WorkspaceSandbox(BaseMembrane):
                 except Exception as e:
                     logger.warning(f"无法处理文件 {full_file}: {e}")
 
+    # 复制时排除的目录名（防止递归复制沙盒自身及无关目录）
+    _COPY_EXCLUDE_DIRS: frozenset[str] = frozenset({
+        ".runtime", ".git", ".venv", "__pycache__", ".pytest_cache",
+        "node_modules", ".mypy_cache", ".ruff_cache",
+    })
+
     def _safe_copy_tree(self, src: str, dst: str):
-        """安全复制目录树，防止符号链接逃逸。"""
+        """安全复制目录树，防止符号链接逃逸及递归路径爆炸。"""
+        abs_dst = os.path.abspath(dst)
         if self.prevent_symlink_escape:
             # 使用自定义复制逻辑跳过符号链接
             for root, dirs, files in os.walk(src):
-                # 过滤符号链接目录
-                dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root, d))]
+                # 过滤符号链接目录、排除目录列表，以及目标目录自身（防止递归）
+                dirs[:] = [
+                    d for d in dirs
+                    if not os.path.islink(os.path.join(root, d))
+                    and d not in self._COPY_EXCLUDE_DIRS
+                    and not os.path.abspath(os.path.join(root, d)).startswith(abs_dst)
+                ]
 
                 rel_root = os.path.relpath(root, src)
                 dst_root = os.path.join(dst, rel_root)
@@ -297,6 +309,10 @@ class WorkspaceSandbox(BaseMembrane):
     def diff_summary(self) -> dict[str, Any] | None:
         """获取差异摘要。"""
         return self._diff_summary
+
+    def get_diffs(self) -> dict[str, Any]:
+        """获取差异摘要（diff_summary 的便捷方法）。"""
+        return self._diff_summary or {}
 
     def get_diff_patch(self, file_path: str) -> str | None:
         """获取特定文件的差异补丁（未来实现）。
