@@ -15,11 +15,114 @@ Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
 import os
 import sqlite3
 import sys
+import threading
+import time
 from abc import ABC, abstractmethod
 from typing import Any
 
+# 导入读写锁
+try:
+    from ..engine.rwlock import RWLock
+except ImportError:
+    # 测试环境的回退：使用普通互斥锁
+    import threading
+    from typing import ContextManager
+
+    class RWLock:  # type: ignore[misc]
+        """简化的读写锁回退实现（使用互斥锁）"""
+
+        def __init__(self):
+            self._lock = threading.Lock()
+
+        def acquire_read(self) -> None:
+            self._lock.acquire()
+
+        def release_read(self) -> None:
+            self._lock.release()
+
+        def acquire_write(self) -> None:
+            self._lock.acquire()
+
+        def release_write(self) -> None:
+            self._lock.release()
+
+        def read_lock(self) -> ContextManager:
+            return _LockContext(self._lock)
+
+        def write_lock(self) -> ContextManager:
+            return _LockContext(self._lock)
+
+    class _LockContext:
+        """锁上下文管理器"""
+
+        def __init__(self, lock: threading.Lock):
+            self._lock = lock
+
+        def __enter__(self):
+            self._lock.acquire()
+            return self
+
+        def __exit__(self, exc_type, exc_val, exc_tb):
+            self._lock.release()
+            return False
+
 # --- [TSK-404] 智力审计沙盒 (Capability-Aware Sandbox) ---
 _sandbox_active = False
+
+
+class _SandboxManager:
+    """线程安全的引用计数沙盒管理器（使用读写锁优化）"""
+
+    _rwlock = RWLock()  # 使用读写锁替代互斥锁
+    _active = False
+    _ref_count = 0
+    _last_active = 0.0  # 最后激活时间戳
+    _activate_count = 0  # 总激活次数
+    _deactivate_count = 0  # 总停用次数
+
+    @classmethod
+    def activate(cls) -> None:
+        """激活沙盒（写操作）"""
+        with cls._rwlock.write_lock():
+            cls._ref_count += 1
+            cls._active = True
+            cls._last_active = time.time()
+            cls._activate_count += 1
+
+    @classmethod
+    def is_active(cls) -> bool:
+        """检查沙盒是否激活（读操作）"""
+        with cls._rwlock.read_lock():
+            return cls._active
+
+    @classmethod
+    def deactivate(cls) -> None:
+        """停用沙盒（写操作）"""
+        with cls._rwlock.write_lock():
+            if cls._ref_count > 0:
+                cls._ref_count -= 1
+                if cls._ref_count == 0:
+                    cls._active = False
+                    cls._deactivate_count += 1
+
+    @classmethod
+    def get_ref_count(cls) -> int:
+        """获取引用计数（读操作）"""
+        with cls._rwlock.read_lock():
+            return cls._ref_count
+
+    @classmethod
+    def get_stats(cls) -> dict:
+        """获取沙盒统计信息（读操作）"""
+        with cls._rwlock.read_lock():
+            return {
+                "active": cls._active,
+                "ref_count": cls._ref_count,
+                "last_active": cls._last_active,
+                "activate_count": cls._activate_count,
+                "deactivate_count": cls._deactivate_count,
+                "idle_time": time.time() - cls._last_active if not cls._active else 0,
+            }
 
 def _report_threat(event_type: str, source: str, detail: str, level: int = 1) -> None:
     """物理记录安全威胁"""

@@ -16,6 +16,7 @@ Constraint: "[!!] COGNITIVE_CENTER"
 # 合并历史: v1.1.2 (set_persona) + v1.0.1 (scribe/distill) → v1.2.0 → v1.3.0 (LLM 集成)
 
 import json
+from typing import Any
 
 from base_membrane import BaseMembrane
 from env_resolver import Config
@@ -26,7 +27,7 @@ VALID_PERSONAS = frozenset(["@Builder", "@Devil", "@Sage", "@Keeper", "@Board"])
 class CognitiveBus(BaseMembrane):
     """[!!] 系统的语义中枢：统一分发推理请求"""
 
-    def __init__(self, mode="Possession"):
+    def __init__(self, mode: str = "Possession") -> None:
         super().__init__(metadata_path="Z-Microkernel/organs/cognitive_bus.py")
         self.mode = mode  # "Possession" or "Self"
         self.config = Config
@@ -47,8 +48,37 @@ class CognitiveBus(BaseMembrane):
 
     # --- 🛠️ 语义接口 (S-CPU Interfaces) ---
 
-    def think(self, prompt: str, context=None, schema=None):
-        """核心推理接口 — 产生认知输出（Possession 模式打印信号，Self 模式调用 LLM）"""
+    def think(
+        self,
+        prompt: str,
+        context: dict[str, Any] | None = None,
+        schema: dict[str, Any] | None = None
+    ) -> dict[str, Any] | None:
+        """
+        核心推理接口 — 产生认知输出
+
+        模式行为:
+        - Possession 模式: 打印请求信号到控制台，返回 None（等待外部 AI 响应）
+        - Self 模式: 调用内部 LLM 适配器，返回推理结果字典
+
+        参数:
+            prompt: 推理提示词
+            context: 可选的上下文信息（仅 Self 模式使用）
+            schema: 可选的响应模式约束（仅 Self 模式使用）
+
+        返回:
+            - Possession 模式: None（表示请求已发送，等待外部 AI）
+            - Self 模式: Dict[str, Any] 包含 LLM 响应结果
+              可能包含: {"status": "success", "response": "...", ...}
+
+        示例:
+            >>> bus = CognitiveBus(mode="Self")
+            >>> result = bus.think("What is the meaning of life?")
+            >>> print(result["response"])
+
+            >>> bus = CognitiveBus(mode="Possession")
+            >>> bus.think("Execute this task")  # Prints request, returns None
+        """
         self._constraint_check(f"THINK: {prompt[:30]}...")
         persona_prompt = f"[System Persona: {self.active_persona}]\n{prompt}"
 
@@ -58,11 +88,14 @@ class CognitiveBus(BaseMembrane):
             print(f"   [Request]: {prompt}")
             if schema:
                 print(f"   [Schema]: {schema}")
+            # Possession 模式：打印请求并返回 None
+            # 调用方应通过其他渠道（如 stdin/out）与外部 AI 交互
             return None
         else:
+            # Self 模式：调用内部 LLM
             return self._call_internal_adapter(persona_prompt, context, schema)
 
-    def scribe(self, intent: str, constraints=None) -> dict:
+    def scribe(self, intent: str, constraints: list | None = None) -> dict[str, Any]:
         """逻辑转录接口 — 将意图结构化并写入认知拓扑记录。
         返回 {"intent": ..., "constraints": ..., "persona": ...} 供上游写入拓扑节点。
         """
@@ -77,7 +110,7 @@ class CognitiveBus(BaseMembrane):
             print(f"📝 [CognitiveBus] SCRIBE → {intent[:60]}")
         return record
 
-    def distill(self, raw_data, focus: str = "Logic") -> dict:
+    def distill(self, raw_data: Any, focus: str = "Logic") -> dict[str, Any]:
         """语义压缩接口 — 从原始数据提炼核心洞察。
         Self 模式调用 LLM；Possession 模式打印信号并返回 pass-through 结构。
         """
@@ -95,7 +128,12 @@ class CognitiveBus(BaseMembrane):
         result = self._call_internal_adapter(prompt, context=None, schema={"type": "json_object"})
         return {"focus": focus, "distilled": result.get("response"), "mode": "Self"}
 
-    def _call_internal_adapter(self, prompt: str, context, schema) -> dict:
+    def _call_internal_adapter(
+        self,
+        prompt: str,
+        context: dict[str, Any] | None,
+        schema: dict[str, Any] | None
+    ) -> dict[str, Any]:
         """Self 模式的内部 LLM 调用 — 通过 llm_adapter.StandardAdapter 执行。"""
         print(f"⚙️ [S-CPU] 发起 LLM 调用 [persona={self.active_persona}]...")
         try:

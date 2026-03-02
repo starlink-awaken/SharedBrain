@@ -1,3 +1,16 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sage'
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L4
+---
+"""
+# 🌍 系统初始化脚本 (Genesis)
+# 目的: 实现角色-Worker 解耦系统的启动和初始化，配置角色、Worker、权限和记忆
+
 import json
 import os
 import sys

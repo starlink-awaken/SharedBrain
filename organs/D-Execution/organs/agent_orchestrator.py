@@ -17,8 +17,20 @@ import sqlite3
 import sys
 import time
 import uuid
+from abc import ABC, abstractmethod
+from typing import Any
 
 from base_membrane import BaseMembrane
+
+
+# --- AgentOrchestratorInterface (契约接口) ---
+class AgentOrchestratorInterface(ABC):
+    @abstractmethod
+    def decompose_task(self, requirement: str) -> list[dict[str, Any]]: ...
+    @abstractmethod
+    def assign_worker(self, task_id: str, capabilities: list[str]) -> str: ...
+    @abstractmethod
+    def track_session(self, session_id: str) -> dict[str, Any]: ...
 
 # --- 微内核依赖注入 (Surgery 2: Dynamic Capability Routing) ---
 # 通过 sys.path 注入而非拷贝，保持与 Z-Microkernel 的强实时同步
@@ -31,16 +43,31 @@ except ImportError as _cap_err:
     print(f"⚠️ [Orchestrator] CapabilityRegistry 不可用，动态路由已降级: {_cap_err}")
 
 class ArterialOrchestrator(BaseMembrane):
+    db_path: str = "organs/D-Execution/data/tasks.db"
+
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")
-        self.db_path = "organs/D-Execution/data/tasks.db"
         self.hifi_path = "support/docs/full_system.hifi.json"
         # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)
         self._registry = CapabilityRegistry() if CapabilityRegistry is not None else None
+        self._ensure_schema()
+
+    def _ensure_schema(self) -> None:
+        """确保数据库 schema 存在（幂等）"""
+        conn = sqlite3.connect(self.db_path)
+        conn.execute("""CREATE TABLE IF NOT EXISTS visions (
+            id TEXT PRIMARY KEY, content TEXT, status TEXT, created_at REAL)""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS tasks (
+            id TEXT PRIMARY KEY, parent_id TEXT, summary TEXT,
+            capability_req TEXT, assigned_worker TEXT, status TEXT,
+            eu_cost REAL DEFAULT 0.0, feedback TEXT,
+            created_at REAL, updated_at REAL)""")
+        conn.commit()
+        conn.close()
 
     def receive_vision(self, content: str) -> str:
         """接收并存储原始愿景"""
-        vision_id = f"VIS-{int(time.time())}"
+        vision_id = f"VIS-{uuid.uuid4().hex[:8].upper()}"
         conn = sqlite3.connect(self.db_path)
         conn.execute(
             "INSERT INTO visions (id, content, status, created_at) VALUES (?, ?, ?, ?)",

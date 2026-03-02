@@ -1,6 +1,55 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sage'
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# 🚀 B-OS 引导系统 (Bootstrap System)
+# 目的: 实现符号链接的创建、验证和更新，管理系统资产和依赖关系
+
 import os
 import sys
+import time
 from pathlib import Path
+
+# 导入指标系统
+try:
+    from .metrics import counter, get_registry, histogram
+except ImportError:
+    # 如果metrics.py不存在，创建简单的占位符
+    class Counter:
+        def __init__(self, *args, **kwargs):
+            self._value = 0
+        def inc(self, val=1): self._value += val
+        def get(self): return self._value
+
+    class Histogram:
+        def __init__(self, *args, **kwargs):
+            self._values = []
+        def observe(self, val): self._values.append(val)
+        def get_stats(self):
+            if not self._values:
+                return {"count": 0, "sum": 0, "avg": 0, "min": 0, "max": 0, "p90": 0, "p95": 0, "p99": 0}
+            import statistics
+            sorted_vals = sorted(self._values)
+            return {
+                "count": len(self._values),
+                "sum": sum(self._values),
+                "avg": statistics.mean(self._values),
+                "min": min(self._values),
+                "max": max(self._values),
+                "p90": sorted_vals[int(len(sorted_vals) * 0.9)] if len(sorted_vals) > 0 else 0,
+                "p95": sorted_vals[int(len(sorted_vals) * 0.95)] if len(sorted_vals) > 0 else 0,
+                "p99": sorted_vals[int(len(sorted_vals) * 0.99)] if len(sorted_vals) > 0 else 0,
+            }
+
+    def counter(*args, **kwargs): return Counter(*args, **kwargs)
+    def histogram(*args, **kwargs): return Histogram(*args, **kwargs)
+    def get_registry(): return None
 
 
 class LinkManager:
@@ -17,26 +66,136 @@ class LinkManager:
             "failed": 0,
             "skipped": 0,
         }
+        self._init_metrics()
+        # 验证缓存：{dst_abs_str: (src_abs_str, is_valid, timestamp)}
+        self._verification_cache: Dict[str, tuple[str, bool, float]] = {}
+        self._cache_ttl = 60.0  # 缓存TTL：60秒
 
-    def verify_symlink(self, dst_abs: Path, src_abs: Path) -> bool:
-        """验证符号链接是否正确指向源文件"""
+    def _init_metrics(self) -> None:
+        """初始化指标"""
+        self._link_operations = counter(
+            "link_manager_operations_total",
+            "Total link operations",
+            {"component": "link_manager"}
+        )
+        self._link_creates = counter(
+            "link_manager_creates_total",
+            "Total links created",
+            {"component": "link_manager"}
+        )
+        self._link_updates = counter(
+            "link_manager_updates_total",
+            "Total links updated",
+            {"component": "link_manager"}
+        )
+        self._link_verifies = counter(
+            "link_manager_verifies_total",
+            "Total link verifications",
+            {"component": "link_manager"}
+        )
+        self._verifies_from_cache = counter(
+            "link_manager_cache_hits_total",
+            "Total cache hits",
+            {"component": "link_manager"}
+        )
+        self._link_failures = counter(
+            "link_manager_failures_total",
+            "Total link failures",
+            {"component": "link_manager"}
+        )
+        self._link_skips = counter(
+            "link_manager_skips_total",
+            "Total links skipped",
+            {"component": "link_manager"}
+        )
+        self._link_duration = histogram(
+            "link_manager_operation_duration_ms",
+            "Link operation duration in milliseconds",
+            {"component": "link_manager"}
+        )
+        self._verify_duration = histogram(
+            "link_manager_verify_duration_ms",
+            "Link verification duration in milliseconds",
+            {"component": "link_manager"}
+        )
+
+    def verify_symlink(self, dst_abs: Path, src_abs: Path, use_cache: bool = True) -> bool:
+        """验证符号链接是否正确指向源文件
+
+        Args:
+            dst_abs: 目标符号链接路径
+            src_abs: 源文件路径
+            use_cache: 是否使用验证缓存（默认True）
+
+        Returns:
+            链接是否有效
+        """
+        start_time = time.perf_counter()
+        dst_str = str(dst_abs)
+        src_str = str(src_abs)
+        current_time = time.time()
+
+        # 检查缓存
+        if use_cache:
+            cached = self._verification_cache.get(dst_str)
+            if cached:
+                cached_src, is_valid, timestamp = cached
+                # 如果源文件路径相同且缓存未过期
+                if cached_src == src_str and (current_time - timestamp) < self._cache_ttl:
+                    self._verifies_from_cache.inc()
+                    duration = (time.perf_counter() - start_time) * 1000
+                    self._verify_duration.observe(duration)
+                    return is_valid
+
+        # 实际验证
+        self._link_verifies.inc()
+        is_valid = self._verify_symlink_impl(dst_abs, src_abs)
+
+        # 更新缓存
+        if use_cache:
+            self._verification_cache[dst_str] = (src_str, is_valid, current_time)
+
+        duration = (time.perf_counter() - start_time) * 1000
+        self._verify_duration.observe(duration)
+
+        return is_valid
+
+    def _verify_symlink_impl(self, dst_abs: Path, src_abs: Path) -> bool:
+        """实际的验证实现（不使用缓存）"""
         if not dst_abs.is_symlink():
             return False
 
         try:
-            # 获取链接指向的目标
-            link_target = dst_abs.resolve()
+            # 获取链接指向的目标（不跟随链接）
+            link_target = os.readlink(dst_abs)
 
-            # 解析源文件的真实路径
-            src_target = src_abs.resolve()
+            # 计算期望的相对路径
+            expected_target = os.path.relpath(src_abs, dst_abs.parent)
 
-            # 比较是否相同
-            return link_target == src_target
+            # 比较链接目标是否正确
+            return link_target == expected_target
         except (OSError, RuntimeError):
             return False
 
+    def clear_cache(self) -> None:
+        """清除验证缓存"""
+        self._verification_cache.clear()
+        if hasattr(self, '_verifies_from_cache'):
+            self._verifies_from_cache = 0
+
+    def get_cache_stats(self) -> dict:
+        """获取缓存统计信息"""
+        return {
+            "size": len(self._verification_cache),
+            "cache_hits": getattr(self, '_verifies_from_cache', 0),
+            "ttl_seconds": self._cache_ttl,
+        }
+
     def create_or_update_link(self, src: str, dst: str) -> bool:
         """创建或更新符号链接，支持自动恢复"""
+        start_time = time.perf_counter()
+        self._link_operations.inc()
+
         src_abs = self.spore_root / src
         dst_abs = self.workspace / dst
 
@@ -46,6 +205,10 @@ class LinkManager:
         if not src_abs.exists():
             print(f"  ⚠️  [Skip] Source missing: {src}", file=sys.stderr)
             self.stats["skipped"] += 1
+            self._link_skips.inc()
+            self._link_failures.inc()
+            duration = (time.perf_counter() - start_time) * 1000
+            self._link_duration.observe(duration)
             return False
 
         # 确保目标父目录存在
@@ -54,21 +217,42 @@ class LinkManager:
         except OSError as e:
             print(f"  ❌ [Error] Failed to create directory {dst_abs.parent}: {e}", file=sys.stderr)
             self.stats["failed"] += 1
+            self._link_failures.inc()
+            duration = (time.perf_counter() - start_time) * 1000
+            self._link_duration.observe(duration)
             return False
 
         # 检查是否需要更新
-        if dst_abs.is_symlink():
-            if self.verify_symlink(dst_abs, src_abs):
-                print(f"  ✓ [Verify] {dst} -> {src}")
-                self.stats["verified"] += 1
-                return True
+        if dst_abs.exists():
+            if dst_abs.is_symlink():
+                if self.verify_symlink(dst_abs, src_abs):
+                    print(f"  ✓ [Verify] {dst} -> {src}")
+                    self.stats["verified"] += 1
+                    duration = (time.perf_counter() - start_time) * 1000
+                    self._link_duration.observe(duration)
+                    return True
+                else:
+                    print(f"  🔄 [Update] Broken link detected: {dst}")
+                    try:
+                        dst_abs.unlink()
+                    except OSError as e:
+                        print(f"  ❌ [Error] Failed to remove broken link {dst}: {e}", file=sys.stderr)
+                        self.stats["failed"] += 1
+                        self._link_failures.inc()
+                        duration = (time.perf_counter() - start_time) * 1000
+                        self._link_duration.observe(duration)
+                        return False
             else:
-                print(f"  🔄 [Update] Broken link detected: {dst}")
+                # 普通文件，需要替换为符号链接
+                print(f"  🔄 [Replace] Regular file detected: {dst}")
                 try:
                     dst_abs.unlink()
                 except OSError as e:
-                    print(f"  ❌ [Error] Failed to remove broken link {dst}: {e}", file=sys.stderr)
+                    print(f"  ❌ [Error] Failed to remove regular file {dst}: {e}", file=sys.stderr)
                     self.stats["failed"] += 1
+                    self._link_failures.inc()
+                    duration = (time.perf_counter() - start_time) * 1000
+                    self._link_duration.observe(duration)
                     return False
 
         # 创建新链接
@@ -78,19 +262,65 @@ class LinkManager:
             dst_abs.symlink_to(rel_src)
 
             # 验证链接是否创建成功
-            if self.verify_symlink(dst_abs, src_abs):
+            if self.verify_symlink(dst_abs, src_abs, use_cache=False):
                 print(f"  🔗 [Link] {dst} -> {src}")
                 self.stats["created"] += 1
+                self._link_creates.inc()
+                duration = (time.perf_counter() - start_time) * 1000
+                self._link_duration.observe(duration)
                 return True
             else:
                 print(f"  ❌ [Error] Link verification failed: {dst}", file=sys.stderr)
                 self.stats["failed"] += 1
+                self._link_failures.inc()
+                duration = (time.perf_counter() - start_time) * 1000
+                self._link_duration.observe(duration)
                 return False
 
         except OSError as e:
             print(f"  ❌ [Error] Failed to create symlink {dst}: {e}", file=sys.stderr)
             self.stats["failed"] += 1
+            self._link_failures.inc()
+            duration = (time.perf_counter() - start_time) * 1000
+            self._link_duration.observe(duration)
             return False
+
+    def batch_create_or_update_links(self, mappings: list[tuple[str, str]]) -> dict:
+        """批量创建或更新符号链接
+
+        Args:
+            mappings: [(src, dst), ...] 映射列表
+
+        Returns:
+            操作统计信息
+        """
+        start_time = time.perf_counter()
+
+        results = {
+            "total": len(mappings),
+            "created": 0,
+            "updated": 0,
+            "verified": 0,
+            "failed": 0,
+            "skipped": 0,
+            "duration_ms": 0,
+        }
+
+        for src, dst in mappings:
+            success = self.create_or_update_link(src, dst)
+            if success:
+                if self.stats["created"] > results["created"] + results["updated"] + results["verified"]:
+                    results["created"] += 1
+                elif self.stats["verified"] > results["verified"]:
+                    results["verified"] += 1
+            else:
+                if self.stats["skipped"] > results["skipped"]:
+                    results["skipped"] += 1
+                else:
+                    results["failed"] += 1
+
+        results["duration_ms"] = (time.perf_counter() - start_time) * 1000
+        return results
 
     def print_summary(self) -> None:
         """打印操作摘要"""
@@ -103,6 +333,28 @@ class LinkManager:
         print(f"  验证通过: {self.stats['verified']}")
         print(f"  跳过:     {self.stats['skipped']}")
         print(f"  失败:     {self.stats['failed']}")
+
+        # 打印缓存统计
+        cache_stats = self.get_cache_stats()
+        print("\n📈 [LinkManager] 缓存统计")
+        print("-"*60)
+        print(f"  缓存大小: {cache_stats['size']} 项")
+        print(f"  缓存命中: {cache_stats['cache_hits']} 次")
+        print(f"  缓存TTL: {cache_stats['ttl_seconds']} 秒")
+
+        # 打印性能指标（如果可用）
+        if hasattr(self, '_link_duration') and hasattr(self._link_duration, '_values'):
+            duration_stats = self._link_duration.get_stats() if hasattr(self._link_duration, 'get_stats') else {}
+            if duration_stats.get('count', 0) > 0:
+                print("\n⚡ [LinkManager] 性能指标")
+                print("-"*60)
+                print(f"  操作总数: {duration_stats['count']}")
+                print(f"  平均耗时: {duration_stats['avg']*1000:.2f} ms")
+                print(f"  最小耗时: {duration_stats['min']*1000:.2f} ms")
+                print(f"  最大耗时: {duration_stats['max']*1000:.2f} ms")
+                print(f"  P95 耗时: {duration_stats.get('p95', 0)*1000:.2f} ms")
+                print(f"  P99 耗时: {duration_stats.get('p99', 0)*1000:.2f} ms")
+
         print("="*60 + "\n")
 
         if self.stats["failed"] > 0:

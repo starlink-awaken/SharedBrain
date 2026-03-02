@@ -1,3 +1,16 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sage'
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# 🛡️ RBAC 权限控制 (Role-Based Access Control)
+# 目的: 实现基于角色的访问控制系统，定义角色、资源、动作和权限策略
+
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, MutableMapping

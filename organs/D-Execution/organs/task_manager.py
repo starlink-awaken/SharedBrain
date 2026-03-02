@@ -1,3 +1,16 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sage'
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L4
+---
+"""
+# 📋 任务管理器 (Task Manager)
+# 目的: 管理任务的创建、变更和生命周期，实现任务的物理化追踪
+
 import json
 import os
 import sys
