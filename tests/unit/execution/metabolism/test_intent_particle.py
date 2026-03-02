@@ -1,7 +1,6 @@
-import unittest
-import sys
 import os
-import json
+import sys
+import unittest
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
@@ -9,6 +8,7 @@ BOS_ROOT = Path(os.getcwd())
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
 from intent_particle import IntentParticle, MetabolicStage
+
 
 class TestIntentParticle(unittest.TestCase):
     def test_serialization_cycle(self):
@@ -18,28 +18,28 @@ class TestIntentParticle(unittest.TestCase):
             estimated_eu=2.5,
             required_capabilities=["test.cap"]
         )
-        
+
         # 1. 转换为字典
         data = p.to_dict()
         self.assertEqual(data["intent"], "Test intent")
         self.assertEqual(data["estimated_eu"], 2.5)
         self.assertEqual(data["stage"], "ingested")
         self.assertIn("test.cap", data["required_capabilities"])
-        
+
         # 2. 从字典还原
         p2 = IntentParticle.from_dict(data)
         self.assertEqual(p2.id, p.id)
         self.assertEqual(p2.intent, "Test intent")
         self.assertEqual(p2.stage, MetabolicStage.INGESTED)
         self.assertEqual(p2.estimated_eu, 2.5)
-        
+
     def test_dependency_readiness(self):
         """测试依赖就绪检查逻辑"""
         p = IntentParticle(
             intent="Child task",
             dependencies=["INTENT-1", "INTENT-2"]
         )
-        
+
         self.assertFalse(p.is_ready(["INTENT-1"]))
         self.assertTrue(p.is_ready(["INTENT-1", "INTENT-2"]))
         self.assertTrue(p.is_ready(["INTENT-1", "INTENT-2", "INTENT-3"]))
