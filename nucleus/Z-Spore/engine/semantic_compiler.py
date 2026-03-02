@@ -96,6 +96,10 @@ class SemanticCompilerV3:
             node["symbols"] = symbols
             node["summary"] = self._extract_summary(content)
             
+            # [形式化摘要] 如果是核心逻辑，生成逻辑压缩
+            if "nucleus" in rel_path or "organs" in rel_path:
+                node["formal_abstract"] = self._generate_formal_abstract(rel_path, content)
+            
             # 提取导入依赖 (DEPENDS_ON)
             for item in ast.walk(tree):
                 if isinstance(item, ast.Import):
@@ -113,6 +117,16 @@ class SemanticCompilerV3:
 
         except Exception as e:
             pass
+
+    def _generate_formal_abstract(self, path: str, content: str) -> str:
+        """生成极简逻辑摘要 (Fact-Based)"""
+        # 为了演示，我们先使用启发式提取，未来可接入 Gateway
+        # 提取第一行注释或 docstring
+        lines = content.splitlines()
+        for line in lines:
+            if "#" in line and not line.startswith("---"):
+                return line.strip("# ").strip()
+        return ""
 
     def _parse_markdown_meta(self, p: Path, node: Dict):
         content = p.read_text(errors='ignore')
