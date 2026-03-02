@@ -28,10 +28,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Economic Alignment' (Protocol in workflow.md)
 
 ## Phase 4: Evolutionary Depth (Logic Surgery)
-- [ ] Task: Implement Surgery Pipeline in `RefactoringEngine`
-    - [ ] Define "Logic Compression" prompt axioms
-    - [ ] Implement `RefactoringEngine.perform_surgery` method
-- [ ] Task: Automate Archetype Extraction
+- [x] Task: Implement Surgery Pipeline in `RefactoringEngine` [e08bd4b]
+    - [x] Define "Logic Compression" prompt axioms
+    - [x] Implement `RefactoringEngine.perform_surgery` method
+- [~] Task: Automate Archetype Extraction
     - [ ] Write tests for pattern recognition and extraction
     - [ ] Integrate `D-Genesis` to auto-commit extracted archetypes to `Z-Spore`
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Evolutionary Depth' (Protocol in workflow.md)
