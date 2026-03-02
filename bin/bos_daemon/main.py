@@ -53,7 +53,7 @@ _ORGAN_PATHS = [
 for _p in _ORGAN_PATHS:
     _s = str(_p)
     if _s not in sys.path:
-        sys.path.insert(0, _s)
+        sys.path.append(_s)
 
 # ──────────────────────────────────────────────────────────────────────────────
 # 日志配置
