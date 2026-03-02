@@ -402,13 +402,47 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
 
     def assess_risk(
         self,
-        intent: ActionIntent,
-        actor_layer: int,
+        intent: ActionIntent | None = None,
+        actor_layer: int | None = None,
+        # Convenience kwargs — mirrors the authorize() signature so callers
+        # can skip building an ActionIntent themselves.
+        actor: str | None = None,
+        action: str | None = None,
+        target: str | None = None,
+        target_layer: int | None = None,
+        reversible: bool = True,
+        priority: int = 2,
+        context: dict[str, Any] | None = None,
     ) -> RiskAssessment:
         """
         Assess the risk level of a proposed action using static factors
         plus S5 Precedent Intelligence.
+
+        Accepts either a pre-built ``ActionIntent`` object as the first positional
+        arg, or the individual kwargs (actor, action, target, …) used by the
+        public-facing convenience API (matching :meth:`authorize`).
         """
+        # Build ActionIntent from convenience kwargs when not supplied directly
+        if intent is None:
+            if actor is None or action is None or target is None or target_layer is None or actor_layer is None:
+                raise ValueError(
+                    "assess_risk requires either an ActionIntent object or the "
+                    "keyword args: actor, action, target, target_layer, actor_layer"
+                )
+            intent = ActionIntent(
+                id=str(uuid.uuid4()),
+                actor=actor,
+                target_path=target,
+                operation=action,
+                target_layer=target_layer,
+                actor_layer=actor_layer,
+                reversible=reversible,
+                priority=priority,
+                context=context or {},
+            )
+        elif actor_layer is None:
+            actor_layer = intent.actor_layer
+
         factors = []
         risk_score = 0.0
 
@@ -791,6 +825,33 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
         # So actor_lv WAS 0, and target_lv was 2. 0 > 2 is False, so it did NOT fail here!
         # Ah, where did it fail then? Let's check `_check_reversibility`.
         return True
+
+    def _check_precedent(self, context: dict[str, Any]) -> None:
+        """S5: Precedent check (warning-only in Phase 1).
+
+        Consults the Cedar precedent engine when available.  Any warnings are
+        logged but do *not* add to ``constraints_violated``; they are purely
+        advisory during the current phase.
+        """
+        if not self.cedar:
+            return
+        try:
+            actor = context.get("actor", "unknown")
+            operation = context.get("operation", "read")
+            target_path = context.get("target_path", "")
+            report = self.cedar.assess(actor, operation, target_path)
+            warnings = report.get("warnings", [])
+            if warnings:
+                self._log_event(
+                    EventType.GOVERNANCE,
+                    actor,
+                    operation,
+                    target_path,
+                    "warning",
+                    {"s5_precedent_warnings": warnings},
+                )
+        except Exception as exc:
+            logger.debug("S5 precedent check skipped: %s", exc)
 
     def _get_remediation_for_risk(
         self,
