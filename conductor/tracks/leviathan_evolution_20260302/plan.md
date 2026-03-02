@@ -1,13 +1,13 @@
 # Implementation Plan: Leviathan Evolution - Closing the Strategic Gap
 
-## Phase 1: Metabolic Safety (DAG & Lock)
+## Phase 1: Metabolic Safety (DAG & Lock) [checkpoint: 3815d9d]
 - [x] Task: Implement DAG Validation in `IntentDigestor` [2a0078d]
     - [x] Write unit tests for circular dependency detection
     - [x] Implement `MetabolicLock.validate_dag` using topological sort
 - [x] Task: Implement Tiered Enforcement Logic [07dd307]
     - [x] Write tests for Fatal vs Warning responses
     - [x] Update `IntentDigestor.digest` to honor the `MetabolicLock` status
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Metabolic Safety' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Metabolic Safety' (Protocol in workflow.md)
 
 ## Phase 2: Cognitive Precision (Hybrid Search)
 - [ ] Task: Full bge-m3 Vector Indexing
