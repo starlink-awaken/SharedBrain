@@ -125,14 +125,35 @@ class IntentDigestor(BaseMembrane):
         else:
             sub_particles = self._static_decomposition(root_particle)
 
-        # 2.1 安全加锁：DAG 拓扑校验 (Phase 1 Evolution)
+        # 2.1 安全加锁：DAG 拓扑与能量审计 (Phase 1 Evolution)
         if self.lock:
-            is_valid, reason = self.lock.validate_dag(sub_particles)
+            # 2.1.1 拓扑校验 (Fatal)
+            is_valid, level, reason = self.lock.validate_dag(sub_particles)
             if not is_valid:
-                print(f"🛑 [Digestor] DAG 校验失败: {reason}")
+                print(f"🛑 [Digestor] DAG 校验失败 ({level}): {reason}")
                 self._update_particle_stage(root_particle.id, MetabolicStage.EXCRETED)
-                # 如果校验失败，返回空列表，不进行物理落盘
                 return []
+
+            # 2.1.2 能量审计
+            try:
+                # 动态获取当前系统余额
+                root = os.environ.get("BOS_ROOT", os.getcwd())
+                economy_path = os.path.join(root, "organs/D-Economy/organs")
+                if economy_path not in sys.path: sys.path.append(economy_path)
+                from energy_ledger import EnergyLedger
+                ledger = EnergyLedger()
+                balance = ledger.get_balance()
+                
+                is_ok, level, reason = self.lock.validate_energy_budget(sub_particles, balance)
+                if level == "FATAL":
+                    print(f"🛑 [Digestor] 能量审计失败 (FATAL): {reason}")
+                    self._update_particle_stage(root_particle.id, MetabolicStage.EXCRETED)
+                    return []
+                elif level == "WARNING":
+                    print(f"⚠️ [Digestor] 能量风险预警 (WARNING): {reason}")
+                    # 在 Alpha 阶段，Warning 仅打印日志，不阻断执行
+            except Exception as e:
+                print(f"⚠️ [Digestor] 能量审计跳过 (接驳异常): {e}")
 
         # 3. 物理落盘
         for p in sub_particles:
