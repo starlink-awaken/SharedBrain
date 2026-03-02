@@ -126,87 +126,142 @@ v1.0 - 2026-03-02
 | `2026-03-02-Intent-Metabolism-System-Architecture.md` | `20260302-intent-metabolism-system.md` | 日期格式统一，名称简化 |
 | `RULE_MATRIX_ARCHITECTURE.md` | `22-rule-matrix-architecture.md` | 架构文档应使用序号 |
 
-### 4.2 目录结构优化建议
+### 4.2 目录结构（新版 - 2026-03-02）
 
 ```
 docs/
 ├── README.md                          # 文档总索引
 ├── NAMING_CONVENTION.md               # 本文档
+├── MIGRATION_GUIDE.md                 # 迁移指南
 │
-├── architecture/                      # 架构设计
+├── 00-overview/                       # 📖 项目概览
 │   ├── README.md
-│   ├── 20-system-architecture.md
-│   ├── 21-role-worker-decoupling.md   # 重命名
-│   └── 22-rule-matrix-architecture.md # 重命名
+│   ├── product-overview.md
+│   └── quick-start.md
 │
-├── plans/                             # 计划文档
+├── 10-strategy/                       # 🎯 战略层
 │   ├── README.md
-│   ├── 20260301-leviathan-omni-evolution.md      # 重命名
-│   ├── 20260302-formal-semantic-compiler.md      # 重命名
-│   └── 20260302-intent-metabolism-system.md      # 重命名
+│   ├── vision/                        # 产品愿景
+│   ├── roadmap/                       # 产品路线图
+│   │   ├── 20260301-leviathan-omni-evolution.md
+│   │   ├── 20260302-formal-semantic-compiler.md
+│   │   └── 20260302-intent-metabolism-system.md
+│   └── decisions/                     # 战略决策记录
 │
-├── task/                              # 任务文档
-│   ├── 20260302-architecture_evolution/
-│   └── 20260302-path_fix/
+├── 20-architecture/                   # 🏗️  架构层
+│   ├── README.md
+│   ├── system/                        # 系统架构
+│   │   ├── 20-system-architecture.md
+│   │   └── 22-rule-matrix-architecture.md
+│   ├── domain/                        # 领域架构
+│   │   └── 21-role-worker-decoupling.md
+│   └── adr/                           # 架构决策记录
 │
-├── reference/                         # 参考文档
-│   ├── 01-product-overview.md
+├── 30-implementation/                 # 🔨 实施层
+│   ├── README.md
+│   ├── active/                        # 进行中的项目
+│   │   └── 20260302-role-worker-decoupling/
+│   ├── completed/                     # 已完成的项目
+│   │   ├── 20260302-architecture-evolution/
+│   │   └── 20260302-path-fix/
+│   └── templates/                     # 任务模板
+│
+├── 40-operations/                     # ⚙️  运维层
+│   ├── README.md
+│   ├── deployment/                    # 部署指南
+│   │   └── 50-deployment-guide.md
+│   ├── monitoring/                    # 监控配置
+│   └── troubleshooting/               # 故障排查
+│
+├── 50-reference/                      # 📚 参考层
+│   ├── README.md
+│   ├── api/                           # API 文档
+│   ├── technical/                     # 技术文档
+│   │   └── 40-developer-guide.md
+│   ├── guides/                        # 用户指南
+│   │   └── 30-user-guide.md
+│   ├── glossary/                      # 术语表
 │   └── project-documentation-summary.md
 │
-├── user-guides/                       # 用户指南
-│   ├── 02-quick-start.md
-│   └── 30-user-guide.md
-│
-├── technical/                         # 技术文档
-│   └── 40-developer-guide.md
-│
-├── operations/                        # 运维文档
-│   └── 50-deployment-guide.md
-│
-└── internal/                          # 内部文档
+└── 90-internal/                       # 🔒 内部文档
+    ├── README.md
     ├── DIGESTION_LEDGER.md
     ├── WORKSPACE_COGNITIVE_MAP.md
     └── full_system.hifi.json
+```
+
+### 4.3 旧目录结构（已废弃，保留用于过渡）
+
+```
+docs/
+├── architecture/          → 20-architecture/system/
+├── plans/                 → 10-strategy/roadmap/
+├── task/                  → 30-implementation/
+├── operations/            → 40-operations/deployment/
+├── technical/             → 50-reference/technical/
+├── user-guides/           → 00-overview/ + 50-reference/guides/
+├── reference/             → 00-overview/ + 50-reference/
+└── internal/              → 90-internal/
 ```
 
 
 
 ## 5. 重命名执行计划
 
-### Phase 1: 架构文档重命名
+### ✅ Phase 1: 目录结构重组（已完成 - 2026-03-02）
+
+采用分层信息架构，创建新的目录结构：
 
 ```bash
-# 1. 重命名架构文档
-mv docs/architecture/ROLE_WORKER_DECOUPLING_ANALYSIS.md \
-   docs/architecture/21-role-worker-decoupling.md
-
-# 2. 重命名规则矩阵文档
-mv docs/plans/RULE_MATRIX_ARCHITECTURE.md \
-   docs/architecture/22-rule-matrix-architecture.md
+# 创建新目录结构
+docs/
+├── 00-overview/          # 项目概览
+├── 10-strategy/          # 战略层
+├── 20-architecture/      # 架构层
+├── 30-implementation/    # 实施层
+├── 40-operations/        # 运维层
+├── 50-reference/         # 参考层
+└── 90-internal/          # 内部文档
 ```
 
-### Phase 2: 计划文档重命名
+### ✅ Phase 2: 文件迁移（已完成 - 2026-03-02）
+
+所有文件已复制到新位置，旧文件保留：
 
 ```bash
-# 1. Leviathan 演化计划
-mv docs/plans/2026-03-01-Leviathan-Omni-Evolution.md \
-   docs/plans/20260301-leviathan-omni-evolution.md
+# 架构文档迁移
+architecture/ → 20-architecture/system/ + 20-architecture/domain/
 
-# 2. 形式化语义编译器
-mv docs/plans/2026-03-02-Formal-Semantic-Compiler.md \
-   docs/plans/20260302-formal-semantic-compiler.md
+# 战略规划迁移
+plans/ → 10-strategy/roadmap/
 
-# 3. 意图代谢系统
-mv docs/plans/2026-03-02-Intent-Metabolism-System-Architecture.md \
-   docs/plans/20260302-intent-metabolism-system.md
+# 实施项目迁移
+task/ → 30-implementation/active/ + 30-implementation/completed/
+
+# 其他文档迁移
+operations/ → 40-operations/deployment/
+technical/ → 50-reference/technical/
+user-guides/ → 00-overview/ + 50-reference/guides/
+reference/ → 00-overview/ + 50-reference/
+internal/ → 90-internal/
 ```
 
-### Phase 3: 更新内部引用
+### 🔄 Phase 3: 更新引用和符号链接（进行中）
+
+需要完成的任务：
+- [x] 更新 docs/README.md 主索引
+- [x] 更新 NAMING_CONVENTION.md
+- [ ] 创建符号链接（旧路径 → 新路径）
+- [ ] 更新文档内部的相对路径引用
+
+### ⏳ Phase 4: 验证和清理（待执行）
 
 需要检查并更新以下位置的文档引用：
-- README.md 文件中的链接
-- 其他文档中的交叉引用
-- 代码注释中的文档链接
+- [ ] 验证所有链接可访问
+- [ ] 检查文档引用是否正确
+- [ ] 团队培训和通知
+- [ ] 收集反馈
+- [ ] 3-6 个月后清理旧目录
 
 ## 6. 维护规则
 

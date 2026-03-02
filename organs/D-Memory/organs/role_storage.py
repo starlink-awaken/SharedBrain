@@ -36,10 +36,41 @@ class RoleStorage:
         
     def _init_db(self):
         """Initialize the database with schema if needed"""
-        # In a real scenario, we might use the migration script.
-        # Here we ensure the table exists for standalone usage.
-        # But we rely on the schema file being applied.
-        pass
+        with self._lock:
+            with sqlite3.connect(self.db_path) as conn:
+                try:
+                    conn.execute("""
+                        CREATE TABLE IF NOT EXISTS role_profiles (
+                            role_id TEXT PRIMARY KEY,
+                            name TEXT NOT NULL,
+                            type TEXT NOT NULL,
+                            version TEXT NOT NULL,
+                            created_at TEXT NOT NULL,
+                            updated_at TEXT NOT NULL,
+                            personality TEXT NOT NULL,
+                            permissions TEXT NOT NULL,
+                            state TEXT NOT NULL,
+                            metadata TEXT,
+                            status TEXT NOT NULL,
+                            last_active REAL NOT NULL
+                        )
+                    """)
+                    conn.execute("CREATE INDEX IF NOT EXISTS idx_role_type ON role_profiles(type)")
+                    conn.execute("CREATE INDEX IF NOT EXISTS idx_role_status ON role_profiles(status)")
+                    conn.execute("CREATE INDEX IF NOT EXISTS idx_role_updated ON role_profiles(updated_at)")
+                    
+                    conn.execute("""
+                        CREATE TABLE IF NOT EXISTS role_audit_log (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            role_id TEXT NOT NULL,
+                            operation TEXT NOT NULL,
+                            timestamp REAL NOT NULL,
+                            details TEXT
+                        )
+                    """)
+                    conn.commit()
+                except Exception as e:
+                    logger.error(f"Failed to init role db: {e}")
         
     @contextmanager
     def _get_conn(self):
@@ -96,7 +127,7 @@ class RoleStorage:
                         profile.state.last_active.timestamp()
                     ))
                     
-                    # Log audit (simplified)
+                    # Log audit
                     cursor.execute("""
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
@@ -160,8 +191,6 @@ class RoleStorage:
                         return False
                     
                     # Update
-                    profile.updated_at = datetime.now()
-                    
                     cursor.execute("""
                         UPDATE role_profiles SET
                             name = ?, type = ?, version = ?, updated_at = ?,
@@ -172,7 +201,7 @@ class RoleStorage:
                         profile.name,
                         profile.type.value,
                         profile.version,
-                        profile.updated_at.isoformat(),
+                        datetime.now().isoformat(),
                         json.dumps(profile.personality.to_dict()),
                         json.dumps(profile.permissions.to_dict()),
                         json.dumps(profile.state.to_dict()),
@@ -228,8 +257,6 @@ class RoleStorage:
                                 updated_at = ?
                             WHERE role_id = ?
                         """, (new_state_json, datetime.now().isoformat(), role_id))
-                    
-                    # Log audit
                     
                     # Log audit
                     cursor.execute("""

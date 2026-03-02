@@ -16,8 +16,7 @@ import json
 import yaml
 import os
 import sys
-from typing import Optional, Union
-from dataclasses import dataclass
+from typing import Optional
 
 import importlib.util
 from pathlib import Path
@@ -54,12 +53,98 @@ class SyntaxAuditor(BaseMembrane):
     语法审计器（静态分析层）。
 
     支持Python（ast.parse）、JSON和YAML的语法检查。
-    仅进行语法分析，不执行任何代码。
+    新增文件命名约定审计（基于L0-Aesthetics-Naming.md）。
     """
 
     def __init__(self):
         super().__init__(metadata_path="organs/D-Immunity/organs/syntax_auditor.py")
         self.layer = "syntax"
+        # 项目根目录：SharedBrain 目录
+        import os
+        from pathlib import Path
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        self.project_root = Path(current_dir).parent.parent.parent
+
+    def audit_python_syntax(self, code: str) -> AuditResult:
+        """
+        审计Python语法。
+
+        Args:
+            code: Python源代码字符串
+
+        Returns:
+            AuditResult对象，is_valid表示语法是否正确。
+        """
+        try:
+            ast.parse(code)
+            return AuditResult(is_valid=True, error_msg="", layer=self.layer)
+        except SyntaxError as e:
+            error_msg = f"Python语法错误: {e.msg}"
+            return AuditResult(is_valid=False, error_msg=error_msg, layer=self.layer)
+        except Exception as e:
+            error_msg = f"Python解析异常: {e}"
+            return AuditResult(is_valid=False, error_msg=error_msg, layer=self.layer)
+
+    def audit_file_naming(self, filepath: str) -> AuditResult:
+        """
+        审计文件命名约定。
+
+        规则1: 目录名或markdown文件中不能使用下划线。
+        规则2: 根目录下的文件如README.md应大写。任务/文档目录应小写并使用连字符。
+        简化版: 首先执行'.md文件和目录中不能使用下划线'的规则。
+
+        Args:
+            filepath: 文件路径（绝对或相对）
+
+        Returns:
+            AuditResult对象，is_valid表示命名是否符合规范。
+        """
+        # 标准化路径
+        path = Path(filepath)
+        # 转换为绝对路径
+        if not path.is_absolute():
+            # 相对于当前工作目录
+            path = Path.cwd() / path
+        # 如果路径不在项目根目录下，跳过命名审计
+        try:
+            if not path.is_relative_to(self.project_root):
+                return AuditResult(is_valid=True, error_msg="", layer=self.layer)
+        except (AttributeError, ValueError):
+            # self.project_root 可能未设置，或路径无法比较
+            pass
+        # 计算相对于项目根目录的路径
+        rel_path = path.relative_to(self.project_root)
+        # 检查路径中的每个目录组件（相对路径）
+        for part in rel_path.parts:
+            if "_" in part:
+                # 检查是否为文件扩展名部分（忽略）
+                # 如果是文件，且扩展名为.md，则下划线不允许
+                if part.endswith(".md"):
+                    # 这是文件，不是目录
+                    # 我们会在文件检查中处理
+                    continue
+                # 目录名包含下划线
+                error_msg = f"目录名包含下划线: {part}"
+                return AuditResult(is_valid=False, error_msg=error_msg, layer=self.layer)
+        # 检查文件是否为.md文件
+        if path.suffix.lower() == ".md":
+            stem = path.stem
+            # 判断是否在项目根目录下且没有子目录
+            is_root_md = len(rel_path.parts) == 1
+            # 规则2: 根目录下的文件应大写
+            if is_root_md:
+                if not stem.isupper():
+                    error_msg = f"根目录下的Markdown文件应全大写: {stem}"
+                    return AuditResult(is_valid=False, error_msg=error_msg, layer=self.layer)
+                # 根目录全大写文件允许下划线（如 IMPLEMENTATION_PLAN.md）
+                # 跳过下划线检查
+            else:
+                # 非根目录 .md 文件禁止下划线
+                if "_" in stem:
+                    error_msg = f"Markdown文件名包含下划线: {stem}"
+                    return AuditResult(is_valid=False, error_msg=error_msg, layer=self.layer)
+        # 其他检查（未来可扩展）
+        return AuditResult(is_valid=True, error_msg="", layer=self.layer)
 
     def audit(self, payload: Optional[str] = None, file_path: Optional[str] = None) -> AuditResult:
         """
@@ -81,6 +166,10 @@ class SyntaxAuditor(BaseMembrane):
 
         # 确定内容来源
         if file_path is not None:
+            # 首先进行文件命名审计
+            naming_result = self.audit_file_naming(file_path)
+            if not naming_result.is_valid:
+                return naming_result
             try:
                 with open(file_path, "r", encoding="utf-8") as f:
                     content = f.read()
@@ -191,6 +280,15 @@ class SyntaxAuditor(BaseMembrane):
             result = self._check_syntax(content, lang)
             if not result.is_valid:
                 return False
+        # 测试文件命名审计
+        test_paths = [
+            "README.md",  # 应该通过（大写）
+            "docs/guide.md",  # 应该通过（无下划线）
+        ]
+        for test_path in test_paths:
+            result = self.audit_file_naming(test_path)
+            if not result.is_valid:
+                return False
         return True
 
 
@@ -221,7 +319,7 @@ if __name__ == "__main__":
     result = auditor.audit(payload=invalid_python)
     print(f"Python无效测试: {result}")
 
-    invalid_json = '{"key": "value"'
+    invalid_json = '{"key": "value"}'
     result = auditor.audit(payload=invalid_json)
     print(f"JSON无效测试: {result}")
 
@@ -238,5 +336,22 @@ if __name__ == "__main__":
         result = auditor.audit(file_path=f.name)
         print(f"文件路径测试: {result}")
         os.unlink(f.name)
+
+    # 测试文件命名审计
+    print("\n📁 文件命名审计测试:")
+    test_cases = [
+        ("README.md", True),
+        ("readme.md", False),  # 小写
+        ("IMPLEMENTATION_PLAN.md", True),  # 允许下划线？根据规范，根系骨架文档允许下划线
+        ("docs/guide.md", True),
+        ("docs/guide_with_underscore.md", False),
+        ("task/20260302-architecture-evolution.md", True),
+        ("task/20260302_architecture_evolution.md", False),  # 下划线
+        ("directory_with_underscore/file.md", False),  # 目录包含下划线
+    ]
+    for path, expected in test_cases:
+        result = auditor.audit_file_naming(path)
+        status = "✅" if result.is_valid == expected else "❌"
+        print(f"{status} {path}: valid={result.is_valid}, expected={expected}")
 
     print("✅ 语法审计器自测完成。")

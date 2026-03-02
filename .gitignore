@@ -66,6 +66,7 @@ htmlcov/
 .runtime/
 .scratch/
 .trash/
+.worktrees/
 
 # Databases & Transaction Artifacts
 *.db

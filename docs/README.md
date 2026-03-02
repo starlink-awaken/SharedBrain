@@ -1,139 +1,178 @@
 # SharedBrain 文档中心
 
-> **版本**: 2.0.0 | **更新日期**: 2026-03-02 | **状态**: 🟢 ACTIVE
-
-## 📚 文档目录结构
-
-```
-support/docs/
-├── README.md                    # 本文件 - 文档导航中心
-├── user-guides/                 # 用户指南
-│   ├── 02-快速开始.md
-│   └── 30-用户指南.md
-├── architecture/                # 架构文档
-│   └── 20-系统架构.md
-├── technical/                   # 技术文档
-│   └── 40-开发者指南.md
-├── operations/                  # 运维文档
-│   └── 50-部署指南.md
-├── reference/                   # 参考资料
-│   ├── 01-产品概述.md
-│   ├── 项目文档总结.md
-│   └── README-old.md
-├── internal/                    # 内部文档
-│   ├── DIGESTION_LEDGER.md
-│   ├── WORKSPACE_COGNITIVE_MAP.md
-│   └── full_system.hifi.json
-└── plans/                       # 规划文档
-    ├── 2026-03-01-Leviathan-Omni-Evolution.md
-    ├── 2026-03-02-Formal-Semantic-Compiler.md
-    └── RULE_MATRIX_ARCHITECTURE.md
-```
+> **版本**: 3.0.0 | **更新日期**: 2026-03-02 | **状态**: 🟢 ACTIVE
 
 ## 🎯 快速导航
 
 ### 新手入门
-1. **[产品概述](./reference/01-产品概述.md)** - 了解 SharedBrain 是什么
-2. **[快速开始](./user-guides/02-快速开始.md)** - 5分钟上手指南
-3. **[用户指南](./user-guides/30-用户指南.md)** - 详细使用说明
+1. **[产品概述](00-overview/product-overview.md)** - 了解 SharedBrain 是什么
+2. **[快速开始](00-overview/quick-start.md)** - 5分钟上手指南
+3. **[用户指南](50-reference/guides/30-user-guide.md)** - 详细使用说明
 
 ### 技术深入
-1. **[系统架构](./architecture/20-系统架构.md)** - 微内核分形架构详解
-2. **[开发者指南](./technical/40-开发者指南.md)** - 开发环境和扩展开发
-3. **[部署指南](./operations/50-部署指南.md)** - 生产环境部署
+1. **[系统架构](20-architecture/system/20-system-architecture.md)** - 微内核分形架构详解
+2. **[开发者指南](50-reference/technical/40-developer-guide.md)** - 开发环境和扩展开发
+3. **[部署指南](40-operations/deployment/50-deployment-guide.md)** - 生产环境部署
 
 ### 参考资料
-1. **[项目文档总结](./reference/项目文档总结.md)** - 项目完整概览
-2. **[内部文档](./internal/)** - 系统内部运行文档
-3. **[规划文档](./plans/)** - 演化规划和架构设计
+1. **[项目文档总结](50-reference/project-documentation-summary.md)** - 项目完整概览
+2. **[内部文档](90-internal/)** - 系统内部运行文档
+3. **[战略规划](10-strategy/roadmap/)** - 演化规划和架构设计
+
+## 📚 文档结构
+
+本文档库采用分层信息架构，按照决策层次和时间维度组织：
+
+```
+docs/
+├── 00-overview/          # 📖 项目概览
+│   ├── product-overview.md
+│   └── quick-start.md
+│
+├── 10-strategy/          # 🎯 战略层 - 为什么做、做什么
+│   ├── vision/           # 产品愿景
+│   ├── roadmap/          # 产品路线图
+│   └── decisions/        # 战略决策记录
+│
+├── 20-architecture/      # 🏗️  架构层 - 怎么设计
+│   ├── system/           # 系统架构
+│   ├── domain/           # 领域架构
+│   └── adr/              # 架构决策记录
+│
+├── 30-implementation/    # 🔨 实施层 - 怎么执行
+│   ├── active/           # 进行中的项目
+│   ├── completed/        # 已完成的项目
+│   └── templates/        # 任务模板
+│
+├── 40-operations/        # ⚙️  运维层 - 怎么维护
+│   ├── deployment/       # 部署指南
+│   ├── monitoring/       # 监控配置
+│   └── troubleshooting/  # 故障排查
+│
+├── 50-reference/         # 📚 参考层 - 技术参考
+│   ├── api/              # API 文档
+│   ├── technical/        # 技术文档
+│   ├── guides/           # 用户指南
+│   └── glossary/         # 术语表
+│
+└── 90-internal/          # 🔒 内部文档
+    ├── DIGESTION_LEDGER.md
+    ├── WORKSPACE_COGNITIVE_MAP.md
+    └── full_system.hifi.json
+```
 
 ## 📖 按角色导航
 
 ### 我是产品经理/决策者
-```
-产品概述 → 项目文档总结 → 系统架构
-```
-- [产品概述](./reference/01-产品概述.md) - 产品价值和定位
-- [项目文档总结](./reference/项目文档总结.md) - 完整项目概览
+**学习路径**: 产品概述 → 项目文档总结 → 战略规划 → 系统架构
+
+- [产品概述](00-overview/product-overview.md) - 产品价值和定位
+- [项目文档总结](50-reference/project-documentation-summary.md) - 完整项目概览
+- [战略规划](10-strategy/roadmap/) - 产品路线图和演化规划
+- [系统架构](20-architecture/system/) - 整体架构设计
 
 ### 我是架构师/技术负责人
-```
-系统架构 → 开发者指南 → 规划文档
-```
-- [系统架构](./architecture/20-系统架构.md) - 整体架构设计
-- [规划文档](./plans/) - 演化规划和设计决策
+**学习路径**: 系统架构 → 领域架构 → 架构决策 → 战略规划
+
+- [系统架构](20-architecture/system/) - 整体架构设计
+- [领域架构](20-architecture/domain/) - 领域模型和设计
+- [架构决策记录](20-architecture/adr/) - ADR 文档
+- [战略规划](10-strategy/roadmap/) - 演化规划和设计决策
 
 ### 我是开发者
-```
-快速开始 → 开发者指南 → 系统架构
-```
-- [快速开始](./user-guides/02-快速开始.md) - 环境搭建
-- [开发者指南](./technical/40-开发者指南.md) - 开发流程和规范
+**学习路径**: 快速开始 → 开发者指南 → 系统架构 → 当前项目
+
+- [快速开始](00-overview/quick-start.md) - 环境搭建
+- [开发者指南](50-reference/technical/40-developer-guide.md) - 开发流程和规范
+- [系统架构](20-architecture/system/) - 架构理解
+- [当前项目](30-implementation/active/) - 进行中的任务
 
 ### 我是运维人员
-```
-部署指南 → 快速开始 → 用户指南
-```
-- [部署指南](./operations/50-部署指南.md) - 部署和运维
-- [用户指南](./user-guides/30-用户指南.md) - 系统使用
+**学习路径**: 部署指南 → 监控配置 → 故障排查
+
+- [部署指南](40-operations/deployment/) - 部署和运维
+- [监控配置](40-operations/monitoring/) - 系统监控
+- [故障排查](40-operations/troubleshooting/) - 问题诊断
 
 ### 我是最终用户
-```
-产品概述 → 快速开始 → 用户指南
-```
-- [产品概述](./reference/01-产品概述.md) - 了解产品
-- [快速开始](./user-guides/02-快速开始.md) - 快速上手
-- [用户指南](./user-guides/30-用户指南.md) - 详细使用
+**学习路径**: 产品概述 → 快速开始 → 用户指南
 
-## 🗂️ 文档分类说明
+- [产品概述](00-overview/product-overview.md) - 了解产品
+- [快速开始](00-overview/quick-start.md) - 快速上手
+- [用户指南](50-reference/guides/) - 详细使用
 
-### user-guides/ - 用户指南
-面向最终用户的使用文档，包括快速开始、操作指南等。
+## 🗂️ 文档层次说明
 
-**包含文档**:
-- `02-快速开始.md` - 15分钟快速上手
-- `30-用户指南.md` - 完整使用手册
+### 00-overview/ - 项目概览
+**目的**: 快速了解项目和上手  
+**受众**: 所有人  
+**更新频率**: 季度
 
-### architecture/ - 架构文档
-系统架构设计和技术决策文档。
+**包含内容**:
+- 产品概述
+- 快速开始指南
+- 文档导航
 
-**包含文档**:
-- `20-系统架构.md` - 微内核分形架构详解
+### 10-strategy/ - 战略层
+**目的**: 定义产品愿景、方向和路线图  
+**受众**: 决策者、产品经理、架构师  
+**更新频率**: 季度/年度
 
-### technical/ - 技术文档
-开发相关的技术文档，包括开发指南、API 文档等。
+**包含内容**:
+- 产品愿景文档
+- 产品路线图
+- 战略决策记录
 
-**包含文档**:
-- `40-开发者指南.md` - 开发环境和扩展开发
+### 20-architecture/ - 架构层
+**目的**: 定义系统架构和设计决策  
+**受众**: 架构师、技术负责人、高级开发者  
+**更新频率**: 月度/季度
 
-### operations/ - 运维文档
-部署、运维、监控相关文档。
+**包含内容**:
+- 系统架构文档
+- 领域架构文档
+- 架构决策记录 (ADR)
 
-**包含文档**:
-- `50-部署指南.md` - 单机和分布式部署
+### 30-implementation/ - 实施层
+**目的**: 具体项目的实施计划和任务  
+**受众**: 开发团队、项目经理  
+**更新频率**: 每日/每周
 
-### reference/ - 参考资料
-产品概述、术语表、FAQ 等参考文档。
+**包含内容**:
+- 进行中的项目
+- 已完成的项目
+- 任务模板
 
-**包含文档**:
-- `01-产品概述.md` - 产品定位和价值
-- `项目文档总结.md` - 项目完整概览
+### 40-operations/ - 运维层
+**目的**: 系统部署、监控和维护指南  
+**受众**: 运维工程师、SRE  
+**更新频率**: 持续更新
 
-### internal/ - 内部文档
-系统内部运行文档，包括消化账本、认知地图等。
+**包含内容**:
+- 部署指南
+- 监控配置
+- 故障排查手册
 
-**包含文档**:
-- `DIGESTION_LEDGER.md` - 系统消化账本
-- `WORKSPACE_COGNITIVE_MAP.md` - 工作空间认知地图
-- `full_system.hifi.json` - 系统完整配置
+### 50-reference/ - 参考层
+**目的**: 技术参考和 API 文档  
+**受众**: 所有开发者  
+**更新频率**: 随代码更新
 
-### plans/ - 规划文档
-系统演化规划、架构设计方案等。
+**包含内容**:
+- API 文档
+- 技术指南
+- 用户手册
+- 术语表
 
-**包含文档**:
-- `2026-03-01-Leviathan-Omni-Evolution.md` - Leviathan 全域演化
-- `2026-03-02-Formal-Semantic-Compiler.md` - 形式化语义编译器
-- `RULE_MATRIX_ARCHITECTURE.md` - 规则矩阵架构
+### 90-internal/ - 内部文档
+**目的**: 系统内部运行文档  
+**受众**: 系统维护者  
+**更新频率**: 自动生成
+
+**包含内容**:
+- 消化账本
+- 认知地图
+- 系统配置
 
 ## 🔗 相关资源
 
@@ -167,12 +206,7 @@ support/docs/
 - ⚪ PLANNED - 计划中
 
 ### 文档命名规范
-- 用户文档: `0X-名称.md` (01-09)
-- 架构文档: `2X-名称.md` (20-29)
-- 用户指南: `3X-名称.md` (30-39)
-- 技术文档: `4X-名称.md` (40-49)
-- 运维文档: `5X-名称.md` (50-59)
-- 参考文档: `6X-名称.md` (60-69)
+详见 [命名规范](NAMING_CONVENTION.md)
 
 ## 💡 使用建议
 
@@ -202,13 +236,27 @@ Week 5-6: 协议与标准
 Week 7-8: 演化机制和设计
 ```
 
-### 文档更新
+## 🔄 文档迁移说明
 
-如需更新文档：
-1. 遵循文档命名规范
-2. 保持目录结构清晰
-3. 更新本 README 的导航
-4. 提交 RFC 提案（重大变更）
+本文档库于 2026-03-02 进行了重大重组，采用分层信息架构。
+
+- **过渡期**: 3-6 个月
+- **旧路径**: 通过符号链接仍然可用
+- **建议**: 使用新路径访问文档
+- **详情**: 查看 [迁移指南](MIGRATION_GUIDE.md)
+
+### 旧路径映射
+
+| 旧路径 | 新路径 |
+|--------|--------|
+| `docs/architecture/` | `docs/20-architecture/system/` |
+| `docs/plans/` | `docs/10-strategy/roadmap/` |
+| `docs/task/` | `docs/30-implementation/` |
+| `docs/operations/` | `docs/40-operations/deployment/` |
+| `docs/technical/` | `docs/50-reference/technical/` |
+| `docs/user-guides/` | `docs/00-overview/` + `docs/50-reference/guides/` |
+| `docs/reference/` | `docs/00-overview/` + `docs/50-reference/` |
+| `docs/internal/` | `docs/90-internal/` |
 
 ## 📞 获取支持
 
@@ -231,5 +279,5 @@ Week 7-8: 演化机制和设计
 **开始探索**: 选择上方适合你的导航路径，开始 SharedBrain 之旅！
 
 **维护者**: @Prime  
-**文档版本**: 2.0.0  
+**文档版本**: 3.0.0  
 **最后更新**: 2026-03-02

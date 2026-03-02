@@ -50,6 +50,8 @@ class AgentDaemonBase(abc.ABC):
         sys.path.append(os.path.join(self.root, "nucleus/Z-Microkernel/organs/sovereign_shield"))
         sys.path.append(os.path.join(self.root, "nucleus/Z-Spore/engine"))
         sys.path.append(os.path.join(self.root, "organs/D-Economy/organs"))
+        sys.path.append(os.path.join(self.root, "organs/D-Execution"))
+        sys.path.append(os.path.join(self.root, "organs/D-Immunity/organs"))
         
         from bos_agent_router_bridge import agent_receive, agent_ack, agent_send
         self._mcp_receive = agent_receive
@@ -63,11 +65,79 @@ class AgentDaemonBase(abc.ABC):
         except ImportError:
             self._interceptor = None
 
+        # 工作空间管理器（懒加载）
+        self._workspace_manager = None
+        self._syntax_auditor = None
+
     @abc.abstractmethod
     def process_task(self, task_payload: Dict[str, Any]) -> Dict[str, Any]: pass
 
     def send_handover(self, target: str, summary: str, content: Any, phase: int = 4):
         return self._mcp_send(self.agent_id, target, phase, summary, content)
+
+    def _execute_task_in_sandbox(self, payload, msg_id, summary):
+        """在沙盒中执行任务并返回结果和持续时间（毫秒）"""
+        import os
+        import time
+        import traceback
+        from pathlib import Path
+        
+        start_t = time.time()
+        # 获取工作空间管理器
+        manager = self._get_workspace_manager()
+        # 使用 msg_id 作为任务 ID
+        task_id = f"task-{msg_id}"
+        # 创建沙盒（默认全部可写）
+        sandbox = manager.create_sandbox(
+            agent_id=self.agent_id,
+            task_id=task_id,
+            writable_patterns=None  # 全部可写
+        )
+        
+        original_cwd = os.getcwd()
+        diff = None
+        try:
+            with sandbox:
+                # 切换工作目录到沙盒私有路径
+                os.chdir(sandbox.private_path)
+                # 执行任务
+                result = self.process_task(payload)
+                # 切换回原始目录
+                os.chdir(original_cwd)
+            # 沙盒退出后，提交到 staging，生成 diff
+            diff = sandbox.exit()
+            # 审计 staging 中的变更
+            if diff.has_changes:
+                auditor = self._get_syntax_auditor()
+                staging_path = sandbox.staging_path
+                # 检查每个变更文件
+                for rel_path in diff.added_files + diff.modified_files:
+                    file_path = staging_path / rel_path
+                    audit_result = auditor.audit(file_path=str(file_path))
+                    if not audit_result.is_valid:
+                        # 审计失败，清理 staging 并引发异常
+                        sandbox.cleanup()
+                        manager.cleanup_staging(diff.staging_id)
+                        raise RuntimeError(f"Syntax audit failed for {rel_path}: {audit_result.error_msg}")
+                # 审计文件命名
+                for rel_path in diff.added_files + diff.modified_files:
+                    file_path = staging_path / rel_path
+                    naming_result = auditor.audit_file_naming(str(file_path))
+                    if not naming_result.is_valid:
+                        sandbox.cleanup()
+                        manager.cleanup_staging(diff.staging_id)
+                        raise RuntimeError(f"File naming audit failed for {rel_path}: {naming_result.error_msg}")
+                # 审计通过，可以合并到 master（可选）
+                # manager.merge_to_master(diff.staging_id)
+            # 返回成功结果
+            return result, (time.time() - start_t) * 1000
+        except Exception as e:
+            # 异常时清理沙盒
+            if sandbox is not None:
+                sandbox.cleanup()
+            if diff is not None and hasattr(diff, 'staging_id'):
+                manager.cleanup_staging(diff.staging_id)
+            raise e
 
     def _poll_mcp(self):
         messages = self._mcp_receive(target=self.agent_id)
@@ -76,6 +146,7 @@ class AgentDaemonBase(abc.ABC):
             summary = msg.get("summary", "Unknown Task")
             print(f"[>] {self.agent_id} received: {summary}")
             start_t = time.time()
+            payload = None
             try:
                 self.current_load += 1
                 payload = msg.get("content")
@@ -93,9 +164,8 @@ class AgentDaemonBase(abc.ABC):
                         self._mcp_ack(msg_id)
                         continue
 
-                # 执行物理任务
-                result = self.process_task(payload)
-                duration = (time.time() - start_t) * 1000
+                # 在沙盒中执行任务
+                result, duration = self._execute_task_in_sandbox(payload, msg_id, summary)
                 
                 # 🛡️ 事后审计 (Post-Audit)
                 if self._interceptor:
@@ -147,6 +217,32 @@ class AgentDaemonBase(abc.ABC):
             print(f"📊 [Arterial] 任务状态已上链: {real_task_id} -> {status}")
         except Exception as e:
             print(f"⚠️ [Arterial] 反馈失败: {e}")
+
+    def _get_workspace_manager(self):
+        """获取工作空间管理器实例（懒加载）"""
+        if self._workspace_manager is None:
+            from workspace_manager import WorkspaceManager
+            from pathlib import Path
+            master_path = Path(self.root)
+            self._workspace_manager = WorkspaceManager(master_path=master_path)
+        return self._workspace_manager
+
+    def _get_syntax_auditor(self):
+        """获取语法审计器实例（懒加载）"""
+        if self._syntax_auditor is None:
+            import importlib.util
+            import sys
+            from pathlib import Path
+            # 构造语法审计器模块路径
+            auditor_path = Path(self.root) / "organs" / "D-Immunity" / "organs" / "syntax_auditor.py"
+            spec = importlib.util.spec_from_file_location("syntax_auditor", auditor_path)
+            if spec is None or spec.loader is None:
+                raise ImportError(f"Cannot load syntax auditor from {auditor_path}")
+            module = importlib.util.module_from_spec(spec)
+            sys.modules["syntax_auditor"] = module
+            spec.loader.exec_module(module)
+            self._syntax_auditor = module.SyntaxAuditor()
+        return self._syntax_auditor
 
     def run(self):
         from capability_registry import CapabilityRegistry, AgentCard
