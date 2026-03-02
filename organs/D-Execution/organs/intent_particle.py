@@ -1,0 +1,90 @@
+"""
+---
+Type: Organ
+Status: ALPHA
+Version: 1.0.0
+Owner: '@Architect'
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Layer: L3
+Constraint: "[!!] INTENT_PARTICLE_STRICT_DEFINITION"
+Summary: '意图粒子 (IntentParticle) 核心定义：SharedBrain 代谢系统的最小智力单位。'
+---
+"""
+import time
+import uuid
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+
+
+class MetabolicStage(Enum):
+    """意图代谢的生命周期阶段"""
+    INGESTED = "ingested"      # 已摄入：原始意图刚进入系统
+    DIGESTING = "digesting"    # 消化中：正在进行语义拆解与 DAG 构建
+    ABSORBED = "absorbed"      # 已吸收：任务已撮合至具体的 Role/Worker
+    METABOLIZING = "metabolizing" # 代谢中：Worker 正在物理执行
+    SYNTHESIZED = "synthesized" # 已合成：任务成功完成，产生价值
+    EXCRETED = "excreted"      # 已排泄：任务失败、超时或被主动抛弃
+
+@dataclass
+class IntentParticle:
+    """意图粒子 - 任务的物质化与全息表示"""
+
+    # --- 1. 身份识别 ---
+    id: str = field(default_factory=lambda: f"INTENT-{uuid.uuid4().hex[:8].upper()}")
+    parent_id: str | None = None
+    root_id: str | None = None
+
+    # --- 2. 意图核心 ---
+    intent: str = ""
+    intent_hash: str = field(default="") # 用于语义去重
+
+    # --- 3. 生命周期状态 ---
+    stage: MetabolicStage = MetabolicStage.INGESTED
+    birth_time: float = field(default_factory=time.time)
+    assignment_time: float | None = None
+    completion_time: float | None = None
+
+    # --- 4. 能量与价值 (实事求是准则) ---
+    estimated_eu: float = 1.0      # 预估能量单位消耗
+    actual_eu: float = 0.0         # 实际产生的消耗
+    expected_nectar: float = 1.2   # 预期产生的价值回报
+
+    # --- 5. 能力与协同契约 ---
+    required_capabilities: list[str] = field(default_factory=list)
+    symphony_phase: int = 3        # 默认为 Phase 3 (Implementation)
+    priority: int = 5              # 1-10
+
+    # --- 6. 依赖拓扑 (DAG) ---
+    dependencies: list[str] = field(default_factory=list) # 依赖的粒子 ID 列表
+
+    # --- 7. 物理接驳 ---
+    assigned_role: str | None = None
+    assigned_worker: str | None = None
+    context_snapshot: dict[str, Any] = field(default_factory=dict)
+
+    # --- 8. 代谢产物 ---
+    payload: dict[str, Any] = field(default_factory=dict)
+    output: Any | None = None
+    error_log: str | None = None
+
+    def __post_init__(self):
+        if not self.root_id:
+            self.root_id = self.id
+
+    def to_dict(self) -> dict[str, Any]:
+        """将粒子状态转换为可序列化的字典"""
+        data = dict(self.__dict__.items())
+        data['stage'] = self.stage.value
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> 'IntentParticle':
+        """从字典还原粒子"""
+        if 'stage' in data:
+            data['stage'] = MetabolicStage(data['stage'])
+        return cls(**data)
+
+    def is_ready(self, completed_ids: list[str]) -> bool:
+        """检查依赖是否已满足"""
+        return all(dep in completed_ids for dep in self.dependencies)

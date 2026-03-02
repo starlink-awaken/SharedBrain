@@ -2,21 +2,22 @@
 ---
 Type: Bridge
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: '@Prime'
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
 Layer: L2
 Constraint: "[!!] BOS_AGENT_ROUTER_BRIDGE"
-Summary: 'BOS Agent Router 桥接器 - 连接 MCP BOS Agent Router 服务器，实现 Agent 间消息路由'
+Summary: 'BOS Agent Router 桥接器 - 连接 MCP BOS Agent Router 服务器，实现 Agent 间消息路由及节点发现'
 Tags:
 - bridge
 - mcp
 - agent-router
 - messaging
+- swarm
 ---
 """
 # 🌉 BOS Agent Router 桥接器 (BOS Agent Router Bridge)
-# 职责: 桥接 MCP BOS Agent Router 服务器，提供 Agent 间消息路由功能
+# 职责: 桥接 MCP BOS Agent Router 服务器，提供 Agent 间消息路由功能及群体网络注册与发现
 
 import json
 import os
@@ -26,11 +27,41 @@ import uuid
 
 DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
 
-def agent_receive(target):
-    """从 SQLite 模拟读取发给 target 的 pending 消息"""
-    if not os.path.exists(DB_PATH):
-        return []
+def _ensure_db():
+    """Ensure the DB and required tables exist"""
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS messages (
+            id TEXT PRIMARY KEY,
+            source TEXT,
+            target TEXT,
+            phase INTEGER,
+            summary TEXT,
+            content TEXT,
+            constraints TEXT,
+            status TEXT,
+            created_at REAL
+        )
+    ''')
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS nodes (
+            id TEXT PRIMARY KEY,
+            role TEXT,
+            node_type TEXT,
+            status TEXT,
+            last_heartbeat REAL
+        )
+    ''')
+    conn.commit()
+    conn.close()
 
+# Initialize DB on load
+_ensure_db()
+
+def agent_receive(target):
+    """从 SQLite 读取发给 target 的 pending 消息"""
     messages = []
     try:
         conn = sqlite3.connect(DB_PATH)
@@ -64,9 +95,6 @@ def agent_receive(target):
 
 def agent_ack(msg_id):
     """将消息标记为 processed"""
-    if not os.path.exists(DB_PATH):
-        return False
-
     try:
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
@@ -79,14 +107,15 @@ def agent_ack(msg_id):
         return False
 
 def agent_send(source, target, phase, summary, content, constraints=""):
-    """模拟发送消息"""
+    """发送消息"""
     msg_id = str(uuid.uuid4())
     try:
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
+        content_str = json.dumps(content) if isinstance(content, dict) else str(content)
         cursor.execute(
             "INSERT INTO messages (id, source, target, phase, summary, content, constraints, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (msg_id, source, target, phase, summary, json.dumps(content) if isinstance(content, dict) else str(content), constraints, 'pending', time.time())
+            (msg_id, source, target, phase, summary, content_str, constraints, 'pending', time.time())
         )
         conn.commit()
         conn.close()
@@ -94,3 +123,67 @@ def agent_send(source, target, phase, summary, content, constraints=""):
     except Exception as e:
         print(f"[Bridge Error] {e}")
         return None
+
+# ==========================================
+# Swarm Mode Extensions (Discovery & Registry)
+# ==========================================
+
+def register_node(node_id, role, node_type="passive"):
+    """
+    注册当前进程为一个 Swarm 节点（主动 Agent 或被动 Worker）
+    node_type: 'passive' (后台守护拉起) 或 'active' (主动附身如OpenCode)
+    """
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        now = time.time()
+        cursor.execute(
+            """
+            INSERT INTO nodes (id, role, node_type, status, last_heartbeat)
+            VALUES (?, ?, ?, 'online', ?)
+            ON CONFLICT(id) DO UPDATE SET
+                role=excluded.role,
+                node_type=excluded.node_type,
+                status='online',
+                last_heartbeat=excluded.last_heartbeat
+            """,
+            (node_id, role, node_type, now)
+        )
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[Registry Error] {e}")
+        return False
+
+def heartbeat(node_id):
+    """更新节点的心跳时间"""
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("UPDATE nodes SET last_heartbeat=?, status='online' WHERE id=?", (time.time(), node_id))
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+
+def get_online_nodes(timeout_seconds=30):
+    """查询当前活跃的节点 (30秒内有心跳的)"""
+    active_nodes = []
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cutoff = time.time() - timeout_seconds
+        cursor.execute("SELECT id, role, node_type, status FROM nodes WHERE last_heartbeat > ?", (cutoff,))
+        rows = cursor.fetchall()
+        for r in rows:
+            active_nodes.append({
+                "id": r[0],
+                "role": r[1],
+                "type": r[2],
+                "status": r[3]
+            })
+        conn.close()
+    except Exception as e:
+        print(f"[Registry Error] {e}")
+    return active_nodes
