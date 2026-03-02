@@ -1,29 +1,21 @@
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Z_Spore_Component ≡ System_Core
-# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
-# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
-# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
-# =============================================================================
-
 """
 ---
 Type: Engine
-Status: ALPHA
-Version: 1.0.0
+Status: BETA
+Version: 2.0.0
 Owner: '@Architect'
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
 Layer: L3
-Constraint: "[!!] INCREMENTAL_VECTOR_INDEXING"
-Summary: '向量索引器 (VectorIndexer)：将全域图谱转化为可供 Worker 快速读取的语义特征。'
+Constraint: "[!!] FULL_VECTOR_SEMANTIC_SEARCH"
+Summary: '向量索引器 (VectorIndexer) v2.0：支持全量 bge-m3 索引与余弦相似度语义检索。'
 ---
 """
 import hashlib
 import json
+import math
 import os
 import sqlite3
+from typing import List, Tuple, Dict, Any
 
 import requests
 
@@ -49,7 +41,7 @@ class VectorIndexer:
         conn.commit()
         conn.close()
 
-    def get_embedding(self, text: str) -> list[float]:
+    def get_embedding(self, text: str) -> List[float]:
         """通过 Ollama 获取向量 (实事求是：真调用，不模拟)"""
         try:
             response = requests.post(
@@ -62,36 +54,27 @@ class VectorIndexer:
             print(f"⚠️ [Indexer] Embedding failed: {e}")
             return []
 
-    def sync_index(self, limit: int = 50):
+    def sync_index(self, limit: int = 5000):
         """
-        增量同步全域图谱到向量库 (逐步实施模式)
-
-        Args:
-            limit: 本次运行处理的最大节点数，防止算力/内存过载
+        全量同步全域图谱到向量库。
         """
-        print(f"📑 [Indexer] 正在对比图谱指纹，开始小规模增量索引 (Limit: {limit})...")
+        print(f"📑 [Indexer] 正在同步全域语义图谱 (Limit: {limit})...")
 
         if not os.path.exists(self.hifi_path):
             print(f"⚠️ [Indexer] Source graph missing: {self.hifi_path}")
             return
 
-        # 内存友好型：仅在需要时读取
-        with open(self.hifi_path, encoding='utf-8') as f:
+        with open(self.hifi_path, 'r', encoding='utf-8') as f:
             graph = json.load(f)
 
         nodes = graph.get("nodes", {})
         conn = sqlite3.connect(self.db_path)
 
         indexed_count = 0
-        # 优先级：核心组件优先
-        core_nodes = [nid for nid in nodes.keys() if "nucleus" in nid or "organs" in nid]
-        other_nodes = [nid for nid in nodes.keys() if nid not in core_nodes]
-
-        for node_id in core_nodes + other_nodes:
+        for node_id, data in nodes.items():
             if indexed_count >= limit:
                 break
 
-            data = nodes[node_id]
             # 跳过无意义的小文件
             if not data.get('summary') and data.get('type') == 'File':
                 continue
@@ -105,7 +88,6 @@ class VectorIndexer:
             if row and row[0] == content_hash:
                 continue
 
-            # 执行物理特征提取
             vector = self.get_embedding(content)
             if vector:
                 conn.execute(
@@ -113,13 +95,58 @@ class VectorIndexer:
                     (node_id, content_hash, json.dumps(vector), data.get('summary', ''))
                 )
                 indexed_count += 1
-                if indexed_count % 5 == 0:
+                if indexed_count % 20 == 0:
                     conn.commit()
-                    print(f"  ⚡️ 内存检查点：已同步 {indexed_count} 个节点...")
+                    print(f"  ⚡️ 物理同步中: {indexed_count} 节点已特征化...")
 
         conn.commit()
         conn.close()
-        print(f"✅ [Indexer] 本轮同步完成。处理节点: {indexed_count}")
+        print(f"✅ [Indexer] 同步完成。总计处理节点: {indexed_count}")
+
+    def search(self, query: str, top_k: int = 5) -> List[Tuple[str, float, str]]:
+        """
+        语义搜索最相关的节点。
+        
+        Returns:
+            List of (node_id, score, summary)
+        """
+        query_vector = self.get_embedding(query)
+        if not query_vector:
+            return []
+
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.execute("SELECT node_id, vector, summary FROM node_vectors")
+        
+        results = []
+        for row in cursor:
+            try:
+                node_vector = json.loads(row["vector"])
+                score = self.cosine_similarity(query_vector, node_vector)
+                results.append((row["node_id"], score, row["summary"]))
+            except Exception:
+                continue
+        
+        conn.close()
+        
+        # 按分数降序排列
+        results.sort(key=lambda x: x[1], reverse=True)
+        return results[:top_k]
+
+    @staticmethod
+    def cosine_similarity(v1: List[float], v2: List[float]) -> float:
+        """计算余弦相似度"""
+        if not v1 or not v2 or len(v1) != len(v2):
+            return 0.0
+        
+        dot_product = sum(a * b for a, b in zip(v1, v2))
+        magnitude1 = math.sqrt(sum(a * a for a in v1))
+        magnitude2 = math.sqrt(sum(b * b for b in v2))
+        
+        if magnitude1 == 0 or magnitude2 == 0:
+            return 0.0
+            
+        return dot_product / (magnitude1 * magnitude2)
 
 if __name__ == "__main__":
     indexer = VectorIndexer()
