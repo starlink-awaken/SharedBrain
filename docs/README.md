@@ -1,6 +1,54 @@
+---
+Type: Law
+Status: ACTIVE
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L2
+Constraint: "[!]"
+Membrane:
+  Protocol: Standard_Contract_v1
+  Interfaces:
+  - name: lint
+    hook: Z-Spore/engine/primordial_toolkit.py
+    desc: 根据此标准执行格式化或规范检查。
+  Constraints:
+  - trigger: POST_WRITE
+    action: audit_compliance
+    desc: 产出物必须 100% 符合此标准细则。
+Class: Gene
+Created: '2026-03-02'
+Updated: '2026-03-02'
+Version: 3.0.0
+Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Summary: SharedBrain 文档中心门户，提供分层信息架构和快速导航
+Tags:
+- documentation
+- portal
+- navigation
+---
+
 # SharedBrain 文档中心
 
 > **版本**: 3.0.0 | **更新日期**: 2026-03-02 | **状态**: 🟢 ACTIVE
+
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+Documentation_Portal(Structure) :
+    Define(Hierarchical_Architecture) : [00-Overview, 10-Strategy, 20-Architecture,
+                                       30-Implementation, 40-Operations, 50-Reference, 90-Internal]
+    Define(Navigation_System) : Quick_Links ↔ Decision_Making ↔ Technical_Depth
+    Define(Information_Flow) : Strategic_Design → Implementation → Reference
+□ (Portal_Complete ↔ ∀ layer ∈ Layers: Has(layer, Documentation))
+Constraint: "[!]" (Layered_Information_Architecture)
+```
+
+## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
+
+| 标识 | 描述 | 级别 |
+| :--- | :--- | :--- |
+| **[!!]** | **分层强制**: 文档必须按照决策层次和时间维度组织。 | MANDATORY |
+| **[!]** | **导航完整性**: 必须提供快速导航到所有主要文档。 | MANDATORY |
+| **[?]** | **版本跟踪**: 必须记录文档版本和更新日期。 | OPTIONAL |
 
 ## 🎯 快速导航
 

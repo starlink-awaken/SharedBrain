@@ -1,6 +1,53 @@
+---
+Type: Law
+Status: ACTIVE
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L2
+Constraint: "[!]"
+Membrane:
+  Protocol: Standard_Contract_v1
+  Interfaces:
+  - name: lint
+    hook: Z-Spore/engine/primordial_toolkit.py
+    desc: 根据此标准执行格式化或规范检查。
+  Constraints:
+  - trigger: POST_WRITE
+    action: audit_compliance
+    desc: 产出物必须 100% 符合此标准细则。
+Class: Gene
+Created: '2026-03-02'
+Updated: '2026-03-02'
+Version: 1.0.0
+Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Summary: 项目概览文档，提供 SharedBrain 项目文档的导航入口和文档结构说明，包括分层信息架构（00-90系列）和使用指南
+Tags:
+- overview
+- navigation
+- documentation-structure
+- getting-started
+---
+
 # 项目概览
 
 欢迎来到 SharedBrain 项目文档！
+
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+Documentation_Navigation(System) :
+    Define(Hierarchy) : [00-Overview, 10-Strategy, 20-Architecture,
+                        30-Implementation, 40-Operations, 50-Reference, 90-Internal]
+    Define(Navigation) : User → Hierarchy → Relevant_Content
+□ (Navigation_Complete ↔ ∀ user ∈ Users: ∃ path ∈ Hierarchy: Accessible(user, path))
+Constraint: "[!]" (Hierarchical_Accessibility)
+```
+
+## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
+
+| 标识 | 描述 | 级别 |
+| :--- | :--- | :--- |
+| **[!!]** | **导航完整性**: 所有层级必须有清晰的入口和说明。 | MANDATORY |
+| **[!]** | **受众匹配**: 内容必须明确目标受众和使用场景。 | MANDATORY |
 
 ## 快速导航
 

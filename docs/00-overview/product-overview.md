@@ -1,6 +1,61 @@
+---
+Type: Law
+Status: ACTIVE
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L2
+Constraint: "[!]"
+Membrane:
+  Protocol: Standard_Contract_v1
+  Interfaces:
+  - name: lint
+    hook: Z-Spore/engine/primordial_toolkit.py
+    desc: 根据此标准执行格式化或规范检查。
+  Constraints:
+  - trigger: POST_WRITE
+    action: audit_compliance
+    desc: 产出物必须 100% 符合此标准细则。
+Class: Gene
+Created: '2026-03-02'
+Updated: '2026-03-02'
+Version: 2.0.0
+Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Summary: SharedBrain 产品概述，定义为具有自主意识、自我演化能力的数字生命系统，采用微内核分形架构，包含 Z-Core 核心层和六大功能域
+Tags:
+- product-overview
+- digital-life
+- microkernel-architecture
+- multi-agent
+---
+
 # SharedBrain 产品概述
 
 > **版本**: 2.0.0 | **更新日期**: 2026-03-02 | **状态**: 🟢 ACTIVE
+
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+SharedBrain ≜ DigitalLifeSystem(
+  architecture: MicrokernelFractal(
+    core: {Z-Spore, Z-Core, Z-Microkernel},
+    domains: {D-Execution, D-Economy, D-Memory, D-Immunity, D-Genesis, D-Excretion}
+  ),
+  properties: {
+    authenticity: ∀ action: verify_facts(action),
+    autonomy: ∀ decision: self_generated(decision),
+    evolution: ∀ t: state(t+1) ≟ learn(state(t), experience),
+    alignment: ∀ goal: align_with(@Prime, goal)
+  },
+  protocol: SymphonyProtocol(workers: 20+, stages: 4)
+)
+```
+
+## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
+
+| 标识 | 描述 | 级别 |
+| :--- | :--- | :--- |
+| **[!!]** | **真实性约束**: 禁止幻觉胜利，所有陈述必须基于事实。 | MANDATORY |
+| **[!]** | **价值对齐**: 所有行为必须与 @Prime 的意志对齐。 | MANDATORY |
+| **[!]** | **架构完整性**: 必须符合微内核分形架构规范。 | MANDATORY |
 
 ## 一句话介绍
 

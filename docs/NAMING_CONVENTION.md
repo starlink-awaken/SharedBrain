@@ -1,7 +1,55 @@
+---
+Type: Law
+Status: ACTIVE
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L2
+Constraint: "[!]"
+Membrane:
+  Protocol: Standard_Contract_v1
+  Interfaces:
+  - name: lint
+    hook: Z-Spore/engine/primordial_toolkit.py
+    desc: 根据此标准执行格式化或规范检查。
+  Constraints:
+  - trigger: POST_WRITE
+    action: audit_compliance
+    desc: 产出物必须 100% 符合此标准细则。
+Class: Gene
+Created: '2026-03-02'
+Updated: '2026-03-02'
+Version: 1.0.0
+Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Summary: Docs 目录命名规范，定义文档和目录的命名规则和格式
+Tags:
+- naming
+- convention
+- standard
+---
+
 # Docs 目录命名规范
 
 ## 版本
 v1.0 - 2026-03-02
+
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+Naming_Convention(Asset) :
+    Define(File_Naming) : [Number-Name, Date-Name, UPPER_NAME]
+    Define(Directory_Naming) : [Date-Task, lower-case-name]
+    Validate(Format) ↔ Regex_Match(Pattern)
+□ (Naming_Compliant ↔ ∀ asset ∈ VFS: asset.name ∉ Naming_Convention.Invalid_Patterns)
+Constraint: "[!!]" (Naming_Standard_Enforcement)
+```
+
+## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
+
+| 标识 | 描述 | 级别 |
+| :--- | :--- | :--- |
+| **[!!]** | **序号前缀**: 通用文档必须使用序号前缀（01-, 20- 等）。 | MANDATORY |
+| **[!!]** | **日期格式**: 日期相关文档必须使用 YYYYMMDD 格式。 | MANDATORY |
+| **[!]** | **小写目录**: 功能性目录必须全小写，用连字符分隔。 | MANDATORY |
+| **[?]** | **版本跟踪**: 重要文档必须记录版本和更新日期。 | OPTIONAL |
 
 ## 命名原则
 

@@ -1,6 +1,69 @@
+---
+Type: Law
+Status: ACTIVE
+Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L2
+Constraint: "[!]"
+Membrane:
+  Protocol: Standard_Contract_v1
+  Interfaces:
+  - name: lint
+    hook: Z-Spore/engine/primordial_toolkit.py
+    desc: 根据此标准执行格式化或规范检查。
+  Constraints:
+  - trigger: POST_WRITE
+    action: audit_compliance
+    desc: 产出物必须 100% 符合此标准细则。
+Class: Gene
+Created: '2026-03-02'
+Updated: '2026-03-02'
+Version: 2.0.0
+Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Summary: SharedBrain 快速开始指南，提供15分钟上手教程，包含系统要求、安装步骤、第一次使用和常用操作说明
+Tags:
+- quick-start
+- tutorial
+- installation
+- getting-started
+- soul-handshake
+---
+
 # SharedBrain 快速开始指南
 
 > **版本**: 2.0.0 | **更新日期**: 2026-03-02 | **预计时间**: 15 分钟
+
+## 0. 形式化摘要 (Formalism Summary) ≝
+
+```logic
+QuickStartWorkflow ≜ Sequence(
+  prerequisites: {python: "3.9+", memory: "4GB+"},
+  steps: [
+    clone_repository,
+    install_dependencies,
+    bootstrap_system,
+    run_bos,
+    verify_status
+  ],
+  first_use: SoulHandshake(
+    stages: [
+      identify_agent,
+      check_economy,
+      discover_resources,
+      verify_boundaries,
+      get_system_status,
+      declare_awakening
+    ]
+  )
+)
+```
+
+## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
+
+| 标识 | 描述 | 级别 |
+| :--- | :--- | :--- |
+| **[!!]** | **完整性约束**: 安装步骤必须可复现且无遗漏。 | MANDATORY |
+| **[!]** | **灵魂握手**: 所有 Agent 必须完成6阶段觉醒流程。 | MANDATORY |
+| **[!]** | **能量合规**: 所有操作必须遵守 EU 经济系统约束。 | MANDATORY |
 
 ## 前置要求
 
