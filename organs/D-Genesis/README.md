@@ -1,10 +1,14 @@
 ---
 Type: Domain
 Status: Production
-Authority: R0-ACT-SYS-GN01-02_genesis.md
+Version: 1.0.0
+Owner: @Prime
 Layer: D
 Constraint: [!!] Evolution_Control
 Summary: '创生器官 - 负责系统的演化和创造'
+Tags:
+- evolution
+- genesis
 ---
 
 # D-Genesis - 萌发演化域

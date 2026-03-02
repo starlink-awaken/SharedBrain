@@ -1,3 +1,16 @@
+---
+Type: Knowledge
+Status: ACTIVE
+Version: 1.0.0
+Owner: @Prime
+Layer: D-Execution
+Constraint: [!!] Execution 域文档定义任务执行规则，修改需要架构评审
+Summary: 执行域 知识文档：ARCHITECTURE
+Tags:
+- execution
+- orchestration
+---
+
 # D-Execution 架构设计文档
 ## 0. 形式化摘要 ≝
 

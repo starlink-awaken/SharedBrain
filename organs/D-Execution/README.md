@@ -1,10 +1,14 @@
 ---
 Type: Organ Documentation
 Status: Production Ready
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+Version: 1.0.0
+Owner: @Prime
 Layer: D-Execution
 Constraint: Must implement agent orchestration and tool dispatching with BOS-URI routing
 Summary: '执行器官 - 负责任务编排、智能体生命周期和工具调用'
+Tags:
+- execution
+- orchestration
 ---
 
 # D-Execution - 执行域

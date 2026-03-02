@@ -1,11 +1,16 @@
 ---
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
+Version: 1.0.0
+Owner: @Prime
 Layer: L2
 Constraint: '[!]'
-Protection: SACRED
 Summary: '语义文件系统 - 定义具有语义感知能力的文件系统'
+Tags:
+- evolution
+- filesystem
+- genesis
+- semantic
 ---
 
 ## 0. 形式化摘要 ≝

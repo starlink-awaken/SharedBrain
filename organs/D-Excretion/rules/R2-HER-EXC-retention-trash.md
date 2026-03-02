@@ -1,21 +1,17 @@
 ---
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
+Type: Protocol
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Codex'
-Created: '2026-02-16'
-Updated: '2026-02-16'
 Layer: L2
 Constraint: REQUIRED
-Type: Protocol
-ID: RFC-20260216-RTP-01
-Parent: rfc--egmp-meta-protocol--20260216.md
+Summary: '保留和垃圾处理 - 定义数据保留策略和垃圾收集机制'
 Tags:
+- archive
+- excretion
+- policy
 - retention
 - trash
-- governance
-Protection: SACRED
-Summary: '保留和垃圾处理 - 定义数据保留策略和垃圾收集机制'
 ---
 ## 0. 形式化摘要 ≝
 

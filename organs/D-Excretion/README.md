@@ -1,10 +1,14 @@
 ---
 Type: Domain
 Status: Production
-Authority: R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+Version: 1.0.0
+Owner: @Prime
 Layer: D
 Constraint: [!!] Resource_Cleanup
 Summary: '排泄器官 - 负责系统的清理、归档和熵减操作'
+Tags:
+- archive
+- excretion
 ---
 
 # D-Excretion - 排泄域

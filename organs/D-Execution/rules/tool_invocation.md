@@ -3,11 +3,14 @@ Type: Rule
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Kiro'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: L3
-Domain: D-Execution
 Constraint: '[!!] TOOL_INVOCATION_ENFORCEMENT'
 Summary: '工具调用协议 - 定义安全工具调用的接口和约束'
+Tags:
+- execution
+- invocation
+- orchestration
+- tool
 ---
 
 # 🔧 工具调用规范

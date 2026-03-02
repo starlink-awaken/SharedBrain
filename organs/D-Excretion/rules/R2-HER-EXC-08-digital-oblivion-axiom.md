@@ -3,11 +3,14 @@ Type: Standard
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
 Layer: L2
 Constraint: "[!!] MANDATORY"
-Protection: SACRED
 Summary: '数字遗忘公理 - 定义数据删除和遗忘的标准协议'
+Tags:
+- archive
+- axiom
+- excretion
+- oblivion
 ---
 
 # 🥀 数字遗忘与裁剪公理 (Digital Oblivion Axiom)

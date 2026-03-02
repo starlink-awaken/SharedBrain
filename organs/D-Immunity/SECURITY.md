@@ -1,8 +1,14 @@
 ---
 Type: Markdown
 Status: Active
-Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-04_membrane_specification.md
+Version: 1.0.0
+Owner: @Prime
+Layer: D-Immunity
+Constraint: [!!] Immunity 域文档定义安全防护规则，修改需要安全评审
 Summary: '安全规范 - 定义 B-OS 的安全策略和协议'
+Tags:
+- immunity
+- security
 ---
 
 # Alpha Security (A4)

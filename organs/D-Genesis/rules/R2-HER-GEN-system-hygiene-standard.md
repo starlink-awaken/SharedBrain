@@ -1,14 +1,18 @@
 ---
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
 Version: 1.2
 Owner: '@Board'
-Created: '2026-02-15'
-Updated: '2026-02-26'
-Protection: SACRED
 Layer: L2
+Constraint: [!!] Genesis 域文档定义系统演化规则，修改需要演化评审
 Summary: '系统卫生标准 - 定义系统清洁和维护的标准'
+Tags:
+- entropy
+- evolution
+- genesis
+- hygiene
+- protocol
+- standard
 ---
 
 # 🧹 SharedBrain System Hygiene Standard (AMP v1.2)

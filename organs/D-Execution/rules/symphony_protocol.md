@@ -3,11 +3,16 @@ Type: Rule
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Kiro'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L2
-Domain: D-Execution
 Constraint: '[!!] SYMPHONY_PROTOCOL_ENFORCEMENT'
 Summary: '交响乐协议 - 定义多智能体协作的四阶段流程：锚定、脚手架、实现和打磨'
+Tags:
+- execution
+- multi-agent
+- orchestration
+- protocol
+- standard
+- symphony
 ---
 
 # 🎵 Symphony 协议 v2.0 (D-Execution 版本)

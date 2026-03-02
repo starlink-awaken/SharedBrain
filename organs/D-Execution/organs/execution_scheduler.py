@@ -242,7 +242,79 @@ class ExecutionScheduler(BaseMembrane):
         except Exception:
             return False
 
-    def get_queue_stats(self) -> dict[str, int]:
+    def update_task_status(self, task_id: str, new_status: str, error_msg: str | None = None) -> bool:
+        """更新任务状态（通用状态机转换）。"""
+        valid_statuses = {"QUEUED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED", "SUSPENDED"}
+        if new_status not in valid_statuses:
+            raise ValueError(f"Invalid status: {new_status}")
+        with self._state_lock:
+            with self._get_connection() as conn:
+                row = conn.execute("SELECT status FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+                if not row:
+                    raise KeyError(f"Task {task_id} not found")
+                now = time.time()
+                finished_at = now if new_status in {"COMPLETED", "FAILED", "CANCELLED"} else None
+                started_at_sql = ", started_at = ?" if new_status == "RUNNING" else ""
+                params: list = [new_status]
+                if new_status == "RUNNING":
+                    params.append(now)
+                if error_msg:
+                    params += [error_msg, finished_at, task_id] if finished_at else [error_msg, task_id]
+                    sql = f"UPDATE tasks SET status = ?{started_at_sql}, error_log = ?, finished_at = ? WHERE task_id = ?" if finished_at else f"UPDATE tasks SET status = ?{started_at_sql}, error_log = ? WHERE task_id = ?"
+                else:
+                    params += [finished_at, task_id] if finished_at else [task_id]
+                    sql = f"UPDATE tasks SET status = ?{started_at_sql}, finished_at = ? WHERE task_id = ?" if finished_at else f"UPDATE tasks SET status = ?{started_at_sql} WHERE task_id = ?"
+                conn.execute(sql, params)
+                conn.commit()
+                return True
+
+    def start_task(self, task_id: str) -> bool:
+        """将任务转为 RUNNING 状态。"""
+        return self.update_task_status(task_id, "RUNNING")
+
+    def complete_task(self, task_id: str) -> bool:
+        """将任务标记为 COMPLETED。"""
+        return self.update_task_status(task_id, "COMPLETED")
+
+    def fail_task(self, task_id: str, error_msg: str | None = None) -> bool:
+        """将任务标记为 FAILED。"""
+        return self.update_task_status(task_id, "FAILED", error_msg=error_msg)
+
+    def get_next_task(self) -> dict[str, Any] | None:
+        """获取优先级最高的下一个 QUEUED 任务。"""
+        with self._get_connection() as conn:
+            row = conn.execute(
+                "SELECT * FROM tasks WHERE status = 'QUEUED' ORDER BY priority ASC, created_at ASC LIMIT 1"
+            ).fetchone()
+            return dict(row) if row else None
+
+    def get_task_info(self, task_id: str) -> dict[str, Any]:
+        """查询任务完整信息（get_task_status 的别名）。"""
+        return self.get_task_status(task_id)
+
+    def get_tasks_by_agent(self, agent_id: str) -> list[dict[str, Any]]:
+        """查询某个 agent 的所有任务。"""
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                "SELECT * FROM tasks WHERE agent_id = ? ORDER BY created_at DESC", (agent_id,)
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def get_statistics(self) -> dict[str, Any]:
+        """返回完整任务统计信息（get_queue_stats 的扩展）。"""
+        stats = self.get_queue_stats()
+        with self._get_connection() as conn:
+            total = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+        stats["total"] = total
+        return stats
+
+    def get_queue_length(self) -> int:
+        """返回当前 QUEUED 状态的任务数量。"""
+        with self._get_connection() as conn:
+            row = conn.execute("SELECT COUNT(*) FROM tasks WHERE status = 'QUEUED'").fetchone()
+            return row[0] if row else 0
+
+
         """返回任务统计。"""
         with self._get_connection() as conn:
             rows = conn.execute(

@@ -1,11 +1,16 @@
 ---
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
+Version: 1.0.0
+Owner: @Prime
 Layer: L2
 Constraint: '[!]'
-Protection: SACRED
 Summary: 'B-OS 生理系统映射 - 定义器官域与生物生理系统的对应关系'
+Tags:
+- evolution
+- genesis
+- mapping
+- physiological
 ---
 
 # B-OS Physiological Systems Mapping

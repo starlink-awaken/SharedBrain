@@ -3,11 +3,14 @@ Type: Rule
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Kiro'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L3
-Domain: D-Execution
 Constraint: '[!!] AGENT_LIFECYCLE_ENFORCEMENT'
 Summary: '智能体生命周期协议 - 定义智能体的创建、执行、暂停和终止流程'
+Tags:
+- agent
+- execution
+- lifecycle
+- orchestration
 ---
 
 # 🔄 Agent 生命周期管理规范

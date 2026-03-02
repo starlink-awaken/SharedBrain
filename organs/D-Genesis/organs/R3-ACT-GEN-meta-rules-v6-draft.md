@@ -1,10 +1,16 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L3
 Constraint: '[!]'
 Summary: '元规则草案 v6 - 定义系统创生的高层规则和协议'
+Tags:
+- evolution
+- genesis
+- meta
+- rules
 ---
 
 # ⚖️ 元规则 (META RULES)

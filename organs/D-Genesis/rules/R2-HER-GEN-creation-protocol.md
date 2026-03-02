@@ -1,14 +1,17 @@
 ---
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Sec'
-Created: 2026-02-15
-Updated: '2026-02-15'
 Layer: L2
-Protection: SACRED
+Constraint: [!!] Genesis 域文档定义系统演化规则，修改需要演化评审
 Summary: '创生协议 - 定义系统创生的标准流程'
+Tags:
+- creation
+- evolution
+- genesis
+- protocol
+- standard
 ---
 
 

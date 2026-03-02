@@ -1,10 +1,14 @@
 ---
 Type: Organ Documentation
 Status: Production Ready
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Version: 1.0.0
+Owner: @Prime
 Layer: D-Memory
 Constraint: Must implement WM/LTM dual-layer memory with GC and forgetting curve
 Summary: '记忆器官 - 负责角色记忆、知识存储和向量检索'
+Tags:
+- memory
+- storage
 ---
 
 # D-Memory - 记忆域

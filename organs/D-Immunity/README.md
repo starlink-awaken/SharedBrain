@@ -1,10 +1,14 @@
 ---
 Type: Domain
 Status: Production
-Authority: R0-ACT-SYS-ST01-04_membrane_specification.md
+Version: 1.0.0
+Owner: @Prime
 Layer: D
 Constraint: [!!] ZeroTrust_Enforcement
 Summary: '免疫系统 - 负责安全、审计、隔离和语法验证'
+Tags:
+- immunity
+- security
 ---
 
 # D-Immunity - 免疫域

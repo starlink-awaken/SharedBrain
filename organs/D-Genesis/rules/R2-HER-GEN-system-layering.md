@@ -1,11 +1,16 @@
 ---
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Type: Standard
 Status: ACTIVE
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L2
 Constraint: '[!]'
 Summary: '系统分层 - 定义 B-OS 的多层架构结构'
+Tags:
+- architecture
+- evolution
+- genesis
+- layering
 ---
 
 ---

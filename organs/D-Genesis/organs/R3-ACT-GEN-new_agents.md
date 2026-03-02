@@ -3,11 +3,15 @@ Type: Agent-Matrix
 Status: ACTIVE
 Version: 5.0.0
 Owner: '@Prime'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
-Created: '2026-03-01'
 Layer: L4
 Constraint: "[!] MANDATORY"
 Summary: '新智能体协议 - 定义创建新智能体的标准流程'
+Tags:
+- agent
+- creation
+- evolution
+- genesis
+- orchestration
 ---
 
 # 🎭 04-Action 角色矩阵 (Agent Matrix)
