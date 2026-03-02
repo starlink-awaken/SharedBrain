@@ -14,13 +14,12 @@ This script scans all .md files in organs/ directory and reports YAML metadata i
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Set
 
 # Required fields
 REQUIRED_FIELDS = ["Type", "Status", "Version", "Owner", "Layer", "Constraint", "Summary", "Tags"]
 
 
-def extract_yaml_block(content: str) -> Optional[Dict[str, str]]:
+def extract_yaml_block(content: str) -> dict[str, str] | None:
     """Extract YAML frontmatter block from content."""
     yaml_pattern = r'^---\n(.*?)\n---'
     match = re.search(yaml_pattern, content, re.DOTALL)
@@ -62,7 +61,7 @@ def has_formal_summary(content: str) -> bool:
     return bool(re.search(r'##.*形式化摘要.*≝', content))
 
 
-def infer_layer_from_path(file_path: Path) -> Optional[str]:
+def infer_layer_from_path(file_path: Path) -> str | None:
     """Infer Layer from file path."""
     path_str = str(file_path)
     if "D-Execution" in path_str:
@@ -80,7 +79,7 @@ def infer_layer_from_path(file_path: Path) -> Optional[str]:
     return None
 
 
-def scan_file(file_path: Path) -> Dict:
+def scan_file(file_path: Path) -> dict:
     """Scan a single file and return analysis."""
     content = file_path.read_text(encoding='utf-8')
 
@@ -92,8 +91,8 @@ def scan_file(file_path: Path) -> Dict:
     has_summary = has_formal_summary(content)
 
     # Analyze missing fields
-    missing_fields: List[str] = []
-    empty_fields: List[str] = []
+    missing_fields: list[str] = []
+    empty_fields: list[str] = []
 
     if has_yaml:
         for field in REQUIRED_FIELDS:
@@ -129,9 +128,9 @@ def main():
     results = [scan_file(f) for f in sorted(md_files)]
 
     # Categorize
-    fully_compliant: List[Dict] = []
-    partially_compliant: List[Dict] = []
-    non_compliant: List[Dict] = []
+    fully_compliant: list[dict] = []
+    partially_compliant: list[dict] = []
+    non_compliant: list[dict] = []
 
     for result in results:
         if not result["has_yaml"]:
@@ -182,13 +181,13 @@ def main():
     print(f"Non-compliant:        {len(non_compliant)} ({len(non_compliant)/len(results)*100:.1f}%)")
 
     # Field statistics
-    all_missing: Dict[str, int] = {}
+    all_missing: dict[str, int] = {}
     for r in partially_compliant:
         for field in r["missing_fields"]:
             all_missing[field] = all_missing.get(field, 0) + 1
 
     if all_missing:
-        print(f"\n📈 Missing Fields Statistics:")
+        print("\n📈 Missing Fields Statistics:")
         for field, count in sorted(all_missing.items(), key=lambda x: x[1], reverse=True):
             print(f"  {field}: {count} ({count/len(partially_compliant)*100:.1f}%)")
 

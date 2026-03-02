@@ -14,7 +14,6 @@ This script scans all .md files in Z-Core and fixes missing YAML metadata fields
 import re
 import sys
 from pathlib import Path
-from typing import Dict, Optional, Set
 
 # Default values for different contexts
 DEFAULT_VALUES = {
@@ -58,7 +57,7 @@ TAG_MAPPINGS = {
 }
 
 
-def extract_yaml_block(content: str) -> Optional[Dict[str, str]]:
+def extract_yaml_block(content: str) -> dict[str, str] | None:
     """Extract YAML frontmatter block from content."""
     yaml_pattern = r'^---\n(.*?)\n---'
     match = re.search(yaml_pattern, content, re.DOTALL)
@@ -74,7 +73,7 @@ def extract_yaml_block(content: str) -> Optional[Dict[str, str]]:
     return metadata
 
 
-def infer_layer_from_path(file_path: Path) -> Optional[str]:
+def infer_layer_from_path(file_path: Path) -> str | None:
     """Infer Layer from file path."""
     if "L0-Genome" in str(file_path):
         return "L0-Genome"
@@ -85,7 +84,7 @@ def infer_layer_from_path(file_path: Path) -> Optional[str]:
     return None
 
 
-def normalize_layer(layer: Optional[str]) -> str:
+def normalize_layer(layer: str | None) -> str:
     """Normalize layer value to full name."""
     if not layer:
         return "L0-Genome"  # Default
@@ -116,7 +115,7 @@ def infer_type_from_filename(filename: str) -> str:
     return "Knowledge"
 
 
-def infer_tags_from_filename(filename: str) -> Set[str]:
+def infer_tags_from_filename(filename: str) -> set[str]:
     """Infer Tags from filename."""
     tags = set()
     for keyword, tag_list in TAG_MAPPINGS.items():

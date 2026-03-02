@@ -21,6 +21,9 @@ bin/
 │   ├── total_phagocytosis.py # Phagocytosis tool
 │   ├── register_cognitive_nodes.py # Cognitive node registration
 │   ├── scan_hardcoded_paths.py # Hardcoded path scanner
+│   ├── scan_organs_metadata.py # Scan and fix organs YAML metadata
+│   ├── fix_organs_metadata.py # Batch fix organs YAML metadata
+│   ├── fix_zcore_metadata.py # Batch fix Z-Core YAML metadata
 │   └── mcp_avatar_swarm_tools.py # MCP Avatar Swarm tools
 └── examples/              # Example scripts and demos
     ├── run_swarm_demo.py  # Swarm demo
@@ -79,6 +82,15 @@ python3 bin/devtools/total_phagocytosis.py
 
 # Register cognitive nodes
 python3 bin/devtools/register_cognitive_nodes.py
+
+# Scan organs metadata for issues
+python3 bin/devtools/scan_organs_metadata.py
+
+# Fix organs YAML metadata
+python3 bin/devtools/fix_organs_metadata.py
+
+# Fix Z-Core YAML metadata
+python3 bin/devtools/fix_zcore_metadata.py
 ```
 
 ### Examples
@@ -122,6 +134,9 @@ Example scripts demonstrating B-OS capabilities and usage patterns.
 | `bin/ops/start_passive_workers.py` | Worker management | Ops |
 | `bin/devtools/authority_audit.py` | Authority audit | Devtools |
 | `bin/devtools/scan_hardcoded_paths.py` | Path scanning | Devtools |
+| `bin/devtools/scan_organs_metadata.py` | YAML metadata scan | Devtools |
+| `bin/devtools/fix_organs_metadata.py` | Fix organs YAML metadata | Devtools |
+| `bin/devtools/fix_zcore_metadata.py` | Fix Z-Core YAML metadata | Devtools |
 | `bin/examples/run_swarm_demo.py` | Swarm demo | Examples |
 
 ## Environment Variables
@@ -164,6 +179,7 @@ This directory was reorganized on March 3, 2026:
 - Demo scripts moved from `bin/` → `bin/examples/`
 - Documentation moved from `bin/README_AUTHORITY_AUDIT.md` → `docs/README_AUTHORITY_AUDIT.md`
 - Tools subdirectory merged into `bin/devtools/`
+- `tools/` directory (metadata fix tools) moved to `bin/devtools/`
 
 All script references have been updated in:
 - Test files

@@ -14,7 +14,6 @@ This script scans all .md files in organs/ and fixes missing YAML metadata field
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Set
 
 # Default values for different domains
 DEFAULT_VALUES = {
@@ -104,7 +103,7 @@ TAG_MAPPINGS = {
 }
 
 
-def extract_yaml_block(content: str) -> Optional[Dict[str, str]]:
+def extract_yaml_block(content: str) -> dict[str, str] | None:
     """Extract YAML frontmatter block from content."""
     yaml_pattern = r'^---\n(.*?)\n---'
     match = re.search(yaml_pattern, content, re.DOTALL)
@@ -120,7 +119,7 @@ def extract_yaml_block(content: str) -> Optional[Dict[str, str]]:
     return metadata
 
 
-def infer_domain_from_path(file_path: Path) -> Optional[str]:
+def infer_domain_from_path(file_path: Path) -> str | None:
     """Infer domain from file path."""
     path_str = str(file_path)
     if "D-Execution" in path_str:
@@ -146,7 +145,7 @@ def infer_type_from_filename(filename: str) -> str:
     return "Knowledge"
 
 
-def infer_tags_from_filename(filename: str) -> Set[str]:
+def infer_tags_from_filename(filename: str) -> set[str]:
     """Infer Tags from filename."""
     tags = set()
     for keyword, tag_list in TAG_MAPPINGS.items():
