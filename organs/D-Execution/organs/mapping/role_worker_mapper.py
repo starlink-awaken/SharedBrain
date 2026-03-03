@@ -98,7 +98,7 @@ else:
         started_at: datetime
         last_active: datetime
         state_snapshot: dict | None = None
-        memory_context_dump: dict | None = None
+        memory_context_loaded: bool = False
         status: str = "active"
 
 
@@ -186,16 +186,16 @@ class RoleWorkerMapper:
                     state_snapshot={
                         "current_task": context.get("task_id") if context else None,
                     },
-                    memory_context_dump={"loaded": memory_loaded},
+                    memory_context_loaded=memory_loaded,
                     status="active",
                 )
                 # Persist to storage
                 try:
                     self.session_storage.create(session)
-                except SessionStorageError as e:
+                except Exception as e:
                     logger.error(f"Failed to persist session: {e}")
             else:
-                # Fallback to in-memory - use memory_context_dump for consistency
+                # Fallback to in-memory
                 session = RoleWorkerSession(
                     session_id=session_id,
                     role_id=role_id,
@@ -205,7 +205,7 @@ class RoleWorkerMapper:
                     state_snapshot={
                         "current_task": context.get("task_id") if context else None,
                     },
-                    memory_context_dump={"loaded": memory_loaded},
+                    memory_context_loaded=memory_loaded,
                     status="active",
                 )
 
