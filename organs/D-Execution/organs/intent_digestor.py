@@ -50,6 +50,18 @@ class IntentDigestor(BaseMembrane):
         self.db_path = db_path
         self.gateway = Gateway
         self.lock = MetabolicLock() if MetabolicLock else None
+        
+        # 注入能量分配器 (Surgery 8: Metabolic Strategy)
+        try:
+            root = os.environ.get("BOS_ROOT", os.getcwd())
+            economy_path = os.path.join(root, "organs/D-Economy/organs")
+            if economy_path not in sys.path:
+                sys.path.append(economy_path)
+            from energy_distributor import EnergyDistributor
+            self.energy_distributor = EnergyDistributor()
+        except ImportError:
+            self.energy_distributor = None
+
         self._init_metabolic_ledger()
 
     def _init_metabolic_ledger(self):
@@ -133,7 +145,7 @@ class IntentDigestor(BaseMembrane):
                 self._update_particle_stage(root_particle.id, MetabolicStage.EXCRETED)
                 return []
 
-            # 2.1.2 能量审计
+            # 2.1.2 能量审计 (使用拆解出的原始预算进行初步审计)
             try:
                 # 动态获取当前系统余额
                 root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -152,9 +164,14 @@ class IntentDigestor(BaseMembrane):
                     return []
                 elif level == "WARNING":
                     print(f"⚠️ [Digestor] 能量风险预警 (WARNING): {reason}")
-                    # 在 Alpha 阶段，Warning 仅打印日志，不阻断执行
             except Exception as e:
                 print(f"⚠️ [Digestor] 能量审计跳过 (接驳异常): {e}")
+
+        # 2.2 能量再分配 (Phase 3 Evolution)
+        # 在审计通过后，根据父粒子的实际配额进行重分配
+        if hasattr(self, "energy_distributor") and self.energy_distributor:
+            strategy = root_particle.context_snapshot.get("metabolic_strategy", "POOLING")
+            self.energy_distributor.distribute(root_particle, sub_particles, strategy=strategy)
 
         # 3. 物理落盘
         for p in sub_particles:
