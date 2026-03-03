@@ -1,11 +1,45 @@
+#!/usr/bin/env python3
+"""
+Phase 3b: 核心功能集成测试
+
+测试范围：
+1. Policy Gradient 算法（强化学习）
+2. MAML 优化循环（元学习）
+3. RAFT 共识协议（同步引擎）
+4. 知识分支管理（版本控制）
+5. 语义推理能力（知识提取）
+6. 上下文感知映射（映射引擎）
+"""
+
+import sys
+from pathlib import Path
+
+# 设置路径
+ROOT = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
+sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
+
 import numpy as np
 import json
+
+def run_test(name, func):
+    """运行测试"""
+    print(f"\n📋 Test: {name}")
+    print("-" * 60)
+    try:
+        func()
+        print(f"✅ PASSED")
+        return True
+    except Exception as e:
+        print(f"❌ FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return False
 
 # ==================== 测试 1: Policy Gradient ====================
 print("\n" + "=" * 60)
 print("Testing Policy Gradient (Reinforcement Learning)")
 print("=" * 60)
-
 
 def test_policy_gradient():
     """测试 Policy Gradient 算法"""
@@ -69,7 +103,6 @@ run_test("Policy Gradient", test_policy_gradient)
 print("\n" + "=" * 60)
 print("Testing MAML Optimization Loop (Meta-Learning)")
 print("=" * 60)
-
 
 def test_maml_optimization():
     """测试 MAML 优化循环"""
@@ -140,7 +173,6 @@ print("\n" + "=" * 60)
 print("Testing RAFT Consensus Protocol (Sync Engine)")
 print("=" * 60)
 
-
 def test_raft_consensus():
     """测试 RAFT 共识协议"""
     import importlib.util
@@ -190,7 +222,6 @@ run_test("RAFT Consensus", test_raft_consensus)
 print("\n" + "=" * 60)
 print("Testing Branch Management (Version Control)")
 print("=" * 60)
-
 
 def test_branch_management():
     """测试知识分支管理"""
@@ -250,7 +281,6 @@ print("\n" + "=" * 60)
 print("Testing Semantic Reasoning (Knowledge Extractor)")
 print("=" * 60)
 
-
 def test_semantic_reasoning():
     """测试语义推理能力"""
     import importlib.util
@@ -295,7 +325,6 @@ run_test("Semantic Reasoning", test_semantic_reasoning)
 print("\n" + "=" * 60)
 print("Testing Context-Aware Mapping (Mapping Engine)")
 print("=" * 60)
-
 
 def test_context_aware_mapping():
     """测试上下文感知映射"""
