@@ -102,7 +102,6 @@ class ReinforcementLearningEngine(BaseMembrane):
         """初始化数据库"""
         import sqlite3
 
-
         db_path = str(
             Path(self._metadata_path).parent.parent
             / "data"
@@ -353,7 +352,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         # 更新策略参数（简化版）
         total_loss = 0
         for i, transition in enumerate(batch):
-            state_features = (
+            _state_features = (
                 np.array(list(transition.state.values())) if transition.state else np.array([0])
             )
             action_probs = self._compute_action_probabilities(task_id, transition.state)
