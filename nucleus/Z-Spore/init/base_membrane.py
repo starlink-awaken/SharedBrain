@@ -236,6 +236,14 @@ class BaseMembrane(IOrgan):
         except Exception as e:
             print(f"⚠️ [BaseMembrane] Failed to create data directory: {e}")
 
+    def _safe_add_column(self, conn, table_name: str, column_name: str, column_def: str) -> None:
+        """安全地为表添加列（如果不存在）"""
+        cursor = conn.execute(f"PRAGMA table_info({table_name})")
+        columns = [row[1] for row in cursor.fetchall()]
+        if column_name not in columns:
+            conn.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_def}")
+            print(f"✅ [BaseMembrane] Added column {column_name} to table {table_name}")
+
 
     def initialize(self) -> None:
         """IOrgan.initialize implementation"""
