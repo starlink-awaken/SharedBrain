@@ -1,0 +1,533 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ Synapse_Registry
+# 内涵 ≝ {Register, Discover, Match, Route}
+# 外延 ≝ {s | s ∈ Z-Microkernel ∧ manages(s, Synapses)}
+# 功能 ⊢ {DynamicRegistration, CapabilityMatching, LoadBalancing, HealthMonitoring}
+# =============================================================================
+
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: nucleus/interfaces/synapse.py
+Layer: L2
+Summary: 'Dynamic Synapse Registry - Runtime registration and discovery of ISynapseWorker instances'
+Tags:
+- synapse
+- registry
+- discovery
+- routing
+---
+"""
+
+import json
+import logging
+import sqlite3
+
+# Import interfaces
+import sys
+import time
+import uuid
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+from threading import RLock
+from typing import Any, Optional
+
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "interfaces"))
+from synapse import AgentCard, ISynapseWorker
+
+# Configure logging
+logger = logging.getLogger(__name__)
+
+
+class SynapseStatus(Enum):
+    """突触状态"""
+
+    HEALTHY = "healthy"
+    DEGRADED = "degraded"
+    OFFLINE = "offline"
+    BUSY = "busy"
+
+
+@dataclass
+class SynapseRecord:
+    """突触注册记录"""
+
+    synapse_id: str
+    instance: ISynapseWorker
+    agent_card: AgentCard
+    registered_at: float
+    last_heartbeat: float
+    status: SynapseStatus
+    total_tasks: int = 0
+    failed_tasks: int = 0
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+class SynapseRegistry:
+    """
+    突触注册表 - 支持ISynapseWorker的动态注册、发现和健康管理
+
+    功能:
+    1. 动态注册/注销突触实例
+    2. 基于能力匹配突触
+    3. 负载均衡和健康监控
+    4. 与CapabilityRegistry集成
+    """
+
+    HEARTBEAT_TIMEOUT = 60.0  # 60秒无心跳视为离线
+
+    def __init__(self, db_path: str = None):
+        """
+        初始化突触注册表
+
+        Args:
+            db_path: SQLite数据库路径，用于持久化注册信息
+        """
+        self._synapses: dict[str, SynapseRecord] = {}  # 内存中的突触实例
+        self._lock = RLock()
+        self.db_path = db_path or str(Path(__file__).parent.parent / "data" / "synapse_registry.db")
+
+        # 确保数据目录存在
+        Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+
+        self._ensure_schema()
+        self._load_from_db()
+
+        logger.info(f"SynapseRegistry initialized with {len(self._synapses)} synapses")
+
+    def _ensure_schema(self) -> None:
+        """确保数据库schema存在"""
+        with sqlite3.connect(self.db_path, timeout=10) as conn:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.row_factory = sqlite3.Row
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS synapses (
+                    synapse_id TEXT PRIMARY KEY,
+                    capabilities TEXT NOT NULL,
+                    cost_class TEXT NOT NULL,
+                    mode TEXT NOT NULL,
+                    max_eu_budget REAL NOT NULL,
+                    endpoint TEXT,
+                    status TEXT NOT NULL,
+                    registered_at REAL NOT NULL,
+                    last_heartbeat REAL NOT NULL,
+                    total_tasks INTEGER DEFAULT 0,
+                    failed_tasks INTEGER DEFAULT 0,
+                    metadata TEXT
+                )
+            """
+            )
+
+            # 索引
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_status ON synapses(status)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_cost_class ON synapses(cost_class)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_capabilities ON synapses(capabilities)")
+            conn.commit()
+
+    def _load_from_db(self) -> None:
+        """从数据库加载持久化记录（启动时）"""
+        try:
+            with sqlite3.connect(self.db_path, timeout=10) as conn:
+                conn.row_factory = sqlite3.Row
+                rows = conn.execute(
+                    "SELECT * FROM synapses WHERE status != ?", (SynapseStatus.OFFLINE.value,)
+                ).fetchall()
+
+                for row in rows:
+                    synapse_id = row["synapse_id"]
+                    # 标记为需要重新连接 - 实例需要在运行时重新注册
+                    logger.info(f"Found persisted synapse: {synapse_id} (needs re-registration)")
+        except Exception as e:
+            logger.warning(f"Failed to load persisted synapses: {e}")
+
+    def register(self, synapse: ISynapseWorker, endpoint: str = None) -> str:
+        """
+        注册突触实例
+
+        Args:
+            synapse: ISynapseWorker实现实例
+            endpoint: 可选的端点地址（用于外部突触）
+
+        Returns:
+            synapse_id: 分配的突触ID
+        """
+        # 获取突触描述
+        agent_card = synapse.describe()
+
+        # 生成唯一ID
+        synapse_id = f"syn_{agent_card.cost_class}_{uuid.uuid4().hex[:8]}"
+
+        now = time.time()
+
+        with self._lock:
+            # 创建记录
+            record = SynapseRecord(
+                synapse_id=synapse_id,
+                instance=synapse,
+                agent_card=agent_card,
+                registered_at=now,
+                last_heartbeat=now,
+                status=SynapseStatus.HEALTHY,
+                metadata={"endpoint": endpoint} if endpoint else {},
+            )
+
+            self._synapses[synapse_id] = record
+
+            # 持久化到数据库
+            self._persist_record(record)
+
+        logger.info(
+            f"Synapse registered: {synapse_id} (capabilities={agent_card.capabilities}, "
+            f"cost_class={agent_card.cost_class}, mode={agent_card.mode})"
+        )
+        return synapse_id
+
+    def unregister(self, synapse_id: str) -> bool:
+        """
+        注销突触实例
+
+        Args:
+            synapse_id: 突触ID
+
+        Returns:
+            True if successfully unregistered
+        """
+        with self._lock:
+            if synapse_id not in self._synapses:
+                return False
+
+            del self._synapses[synapse_id]
+
+            # Skip persistence for in-memory database
+            if self.db_path == ":memory:":
+                logger.info(f"Synapse unregistered: {synapse_id}")
+                return True
+
+            # 更新数据库状态
+            with sqlite3.connect(self.db_path, timeout=10) as conn:
+                conn.execute(
+                    "UPDATE synapses SET status = ? WHERE synapse_id = ?",
+                    (SynapseStatus.OFFLINE.value, synapse_id),
+                )
+                conn.commit()
+
+        logger.info(f"Synapse unregistered: {synapse_id}")
+        return True
+
+    def get_synapse(self, synapse_id: str) -> Optional[SynapseRecord]:
+        """
+        获取突触记录
+
+        Args:
+            synapse_id: 突触ID
+
+        Returns:
+            SynapseRecord or None
+        """
+        with self._lock:
+            return self._synapses.get(synapse_id)
+
+    def get_instance(self, synapse_id: str) -> Optional[ISynapseWorker]:
+        """
+        获取突触实例（用于直接调用）
+
+        Args:
+            synapse_id: 突触ID
+
+        Returns:
+            ISynapseWorker instance or None
+        """
+        with self._lock:
+            record = self._synapses.get(synapse_id)
+            return record.instance if record else None
+
+    def discover(
+        self,
+        required_capabilities: list[str] = None,
+        cost_class: str = None,
+        mode: str = None,
+        min_eu_budget: float = None,
+        only_healthy: bool = True,
+    ) -> list[SynapseRecord]:
+        """
+        发现匹配的突触
+
+        Args:
+            required_capabilities: 必需的能力列表
+            cost_class: 成本类别过滤 ("low"/"medium"/"high")
+            mode: 模式过滤 ("active"/"passive")
+            min_eu_budget: 最小EU预算
+            only_healthy: 仅返回健康状态的突触
+
+        Returns:
+            匹配的突触记录列表
+        """
+        with self._lock:
+            results = []
+
+            for record in self._synapses.values():
+                card = record.agent_card
+
+                # 过滤健康状态
+                if only_healthy and record.status not in [
+                    SynapseStatus.HEALTHY,
+                    SynapseStatus.BUSY,
+                ]:
+                    continue
+
+                # 过滤成本类别
+                if cost_class and card.cost_class != cost_class:
+                    continue
+
+                # 过滤模式
+                if mode and card.mode != mode:
+                    continue
+
+                # 过滤EU预算
+                if min_eu_budget and card.max_eu_budget < min_eu_budget:
+                    continue
+
+                # 过滤能力
+                if required_capabilities:
+                    card_caps = set(card.capabilities)
+                    if not all(cap in card_caps for cap in required_capabilities):
+                        continue
+
+                results.append(record)
+
+            return results
+
+    def select_for_task(
+        self,
+        task_type: str,
+        eu_budget: float,
+        required_capabilities: list[str] = None,
+        strategy: str = "cost_optimized",
+    ) -> Optional[SynapseRecord]:
+        """
+        为任务选择最佳突触
+
+        Args:
+            task_type: 任务类型
+            eu_budget: EU预算
+            required_capabilities: 必需能力
+            strategy: 选择策略 ("cost_optimized", "performance", "round_robin")
+
+        Returns:
+            最佳突触记录或None
+        """
+        candidates = self.discover(
+            required_capabilities=required_capabilities, min_eu_budget=eu_budget, only_healthy=True
+        )
+
+        if not candidates:
+            logger.warning(f"No synapse found for task {task_type} with budget {eu_budget}")
+            return None
+
+        # 过滤掉当前busy的（如果有其他选择）
+        non_busy = [c for c in candidates if c.status != SynapseStatus.BUSY]
+        if non_busy:
+            candidates = non_busy
+
+        # 应用选择策略
+        if strategy == "cost_optimized":
+            # 选择满足预算的最低成本
+            cost_order = {"low": 0, "medium": 1, "high": 2}
+            candidates.sort(key=lambda c: cost_order.get(c.agent_card.cost_class, 999))
+        elif strategy == "performance":
+            # 选择最高成本（假设更高成本=更好性能）
+            cost_order = {"high": 0, "medium": 1, "low": 2}
+            candidates.sort(key=lambda c: cost_order.get(c.agent_card.cost_class, 999))
+        elif strategy == "round_robin":
+            # 选择最少任务的
+            candidates.sort(key=lambda c: c.total_tasks)
+
+        selected = candidates[0]
+        logger.info(
+            f"Selected synapse {selected.synapse_id} for task {task_type} "
+            f"(strategy={strategy}, cost_class={selected.agent_card.cost_class})"
+        )
+        return selected
+
+    def update_heartbeat(self, synapse_id: str) -> bool:
+        """
+        更新突触心跳
+
+        Args:
+            synapse_id: 突触ID
+
+        Returns:
+            True if successful
+        """
+        with self._lock:
+            if synapse_id not in self._synapses:
+                return False
+
+            record = self._synapses[synapse_id]
+            record.last_heartbeat = time.time()
+
+            # 如果之前是offline，恢复为healthy
+            if record.status == SynapseStatus.OFFLINE:
+                record.status = SynapseStatus.HEALTHY
+
+            return True
+
+    def check_health(self, synapse_id: str) -> bool:
+        """
+        检查突触健康状态
+
+        Args:
+            synapse_id: 突触ID
+
+        Returns:
+            True if healthy
+        """
+        with self._lock:
+            record = self._synapses.get(synapse_id)
+            if not record:
+                return False
+
+            # 检查心跳超时
+            if time.time() - record.last_heartbeat > self.HEARTBEAT_TIMEOUT:
+                record.status = SynapseStatus.OFFLINE
+                return False
+
+            # 调用突触的心跳接口
+            try:
+                heartbeat_result = record.instance.heartbeat()
+                is_healthy = heartbeat_result.get("healthy", True)
+
+                if not is_healthy:
+                    record.status = SynapseStatus.DEGRADED
+                else:
+                    record.status = SynapseStatus.HEALTHY
+
+                record.last_heartbeat = time.time()
+                return is_healthy
+            except Exception as e:
+                logger.error(f"Health check failed for {synapse_id}: {e}")
+                record.status = SynapseStatus.OFFLINE
+                return False
+
+    def check_all_health(self) -> dict[str, bool]:
+        """检查所有突触健康状态"""
+        with self._lock:
+            synapse_ids = list(self._synapses.keys())
+
+        results = {}
+        for synapse_id in synapse_ids:
+            results[synapse_id] = self.check_health(synapse_id)
+
+        return results
+
+    def record_task_result(self, synapse_id: str, success: bool) -> None:
+        """记录任务结果"""
+        with self._lock:
+            if synapse_id not in self._synapses:
+                return
+
+            record = self._synapses[synapse_id]
+            record.total_tasks += 1
+            if not success:
+                record.failed_tasks += 1
+
+            # Skip persistence for in-memory database
+            if self.db_path == ":memory:":
+                return
+
+            # 更新数据库
+            with sqlite3.connect(self.db_path, timeout=10) as conn:
+                conn.execute(
+                    """UPDATE synapses
+                       SET total_tasks = ?, failed_tasks = ?
+                       WHERE synapse_id = ?""",
+                    (record.total_tasks, record.failed_tasks, synapse_id),
+                )
+                conn.commit()
+
+    def list_synapses(self, status: SynapseStatus = None) -> list[dict[str, Any]]:
+        """
+        列出所有突触
+
+        Args:
+            status: 可选的状态过滤
+
+        Returns:
+            突触信息列表
+        """
+        with self._lock:
+            results = []
+            for record in self._synapses.values():
+                if status and record.status != status:
+                    continue
+
+                results.append(
+                    {
+                        "synapse_id": record.synapse_id,
+                        "capabilities": record.agent_card.capabilities,
+                        "cost_class": record.agent_card.cost_class,
+                        "mode": record.agent_card.mode,
+                        "max_eu_budget": record.agent_card.max_eu_budget,
+                        "status": record.status.value,
+                        "registered_at": record.registered_at,
+                        "last_heartbeat": record.last_heartbeat,
+                        "total_tasks": record.total_tasks,
+                        "failed_tasks": record.failed_tasks,
+                    }
+                )
+
+            return results
+
+    def _persist_record(self, record: SynapseRecord) -> None:
+        """持久化记录到数据库"""
+        # Skip persistence for in-memory database
+        if self.db_path == ":memory:":
+            return
+        try:
+            with sqlite3.connect(self.db_path, timeout=10) as conn:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO synapses (
+                        synapse_id, capabilities, cost_class, mode, max_eu_budget,
+                        endpoint, status, registered_at, last_heartbeat,
+                        total_tasks, failed_tasks, metadata
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                    (
+                        record.synapse_id,
+                        json.dumps(record.agent_card.capabilities),
+                        record.agent_card.cost_class,
+                        record.agent_card.mode,
+                        record.agent_card.max_eu_budget,
+                        record.metadata.get("endpoint"),
+                        record.status.value,
+                        record.registered_at,
+                        record.last_heartbeat,
+                        record.total_tasks,
+                        record.failed_tasks,
+                        json.dumps(record.metadata),
+                    ),
+                )
+                conn.commit()
+        except Exception as e:
+            logger.error(f"Failed to persist synapse record: {e}")
+
+
+# 全局注册表实例
+_global_registry: Optional[SynapseRegistry] = None
+
+
+def get_synapse_registry(db_path: str = None) -> SynapseRegistry:
+    """获取全局突触注册表实例"""
+    global _global_registry
+    if _global_registry is None:
+        _global_registry = SynapseRegistry(db_path)
+    return _global_registry

@@ -9,6 +9,6 @@ Summary: "nucleus package root — B-OS core: Z-Spore (DNA), Z-Core (governance)
 ---
 """
 # B-OS Nucleus Package
-# Import via canonical underscore paths: nucleus.Z_Spore, nucleus.Z_Microkernel
-# The hyphen-named directories (Z-Spore, Z-Microkernel) are the physical sources;
-# Z_Spore and Z_Microkernel are symlinks for Python import compatibility.
+# Import via canonical paths: nucleus.Z_Spore, nucleus.Z_Microkernel
+# NOTE: Legacy underscore paths maintained for backward compatibility.
+# Preferred paths use hyphens: nucleus."Z-Spore", nucleus."Z-Microkernel"

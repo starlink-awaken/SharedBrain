@@ -53,12 +53,24 @@ except Exception:
 
 # Standard imports
 from Z_Microkernel.organs.bos_agent_router_bridge import agent_ack, agent_receive, agent_send
-from Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry
+from Z_Microkernel.organs.capability_registry import AgentCard as RegistryAgentCard
+from Z_Microkernel.organs.capability_registry import CapabilityRegistry
+
+from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
+from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
+
+# Import synapse registry
+try:
+    from synapse_registry import get_synapse_registry
+
+    HAS_SYNAPSE_REGISTRY = True
+except ImportError:
+    HAS_SYNAPSE_REGISTRY = False
 
 logger = logging.getLogger("bos_daemon.cli_avatar_worker")
 
 
-class CliAvatarWorker:
+class CliAvatarWorker(ISynapseWorker):
     """
     A worker that acts as a physical body for an external CLI (like claude-code).
     It listens to the bos_agent_router message bus. When a task arrives, it:
@@ -78,6 +90,8 @@ class CliAvatarWorker:
         self.registry = CapabilityRegistry()
         self._running = False
         self._thread = None
+        self._current_load = 0
+        self.synapse_id = None
 
     def start(self):
         """Register the worker and start the polling loop in a background thread."""
@@ -86,7 +100,7 @@ class CliAvatarWorker:
         )
 
         # 1. Register with CapabilityRegistry
-        card = AgentCard(
+        card = RegistryAgentCard(
             agent_id=self.worker_id,
             agent_instance_id=self.worker_id,
             persona=self.persona,
@@ -95,6 +109,9 @@ class CliAvatarWorker:
             endpoint="cli_subprocess_wrapper",
         )
         self.registry.register(card)
+
+        # Register with SynapseRegistry for dynamic discovery
+        self._register_with_synapse_registry()
 
         self._running = True
 
@@ -111,16 +128,53 @@ class CliAvatarWorker:
         )
         self._thread.start()
 
+    def describe(self) -> SynapseAgentCard:
+        return SynapseAgentCard(
+            capabilities=self.capabilities, cost_class="medium", mode="passive", max_eu_budget=300.0
+        )
+
+    def accept(self, envelope: MessageEnvelope) -> Receipt:
+        if envelope.eu_budget > self.describe().max_eu_budget:
+            raise ValueError("EU budget exceeds maximum allowed for this worker.")
+        return Receipt(envelope_id=envelope.id)
+
+    def heartbeat(self) -> dict:
+        return {"load": self._current_load, "health": "healthy", "remaining_eu": 100.0}
+
+    def _register_with_synapse_registry(self):
+        """Register with SynapseRegistry for dynamic discovery"""
+        if not HAS_SYNAPSE_REGISTRY:
+            return
+        try:
+            registry = get_synapse_registry()
+            self.synapse_id = registry.register(self)
+            logger.info(f"✅ CliAvatarWorker registered with SynapseRegistry: {self.synapse_id}")
+        except Exception as e:
+            logger.warning(f"⚠️ Failed to register with SynapseRegistry: {e}")
+            self.synapse_id = None
+
+    def _unregister_from_synapse_registry(self):
+        """Unregister from SynapseRegistry"""
+        if not HAS_SYNAPSE_REGISTRY or not self.synapse_id:
+            return
+        try:
+            registry = get_synapse_registry()
+            registry.unregister(self.synapse_id)
+            logger.info("✅ CliAvatarWorker unregistered from SynapseRegistry")
+        except Exception as e:
+            logger.warning(f"⚠️ Failed to unregister from SynapseRegistry: {e}")
+
     def stop(self):
         self._running = False
         if self._thread:
             self._thread.join(timeout=2)
+        self._unregister_from_synapse_registry()
 
     async def _polling_loop(self):
         while self._running:
             try:
                 # 2. Heartbeat to keep the worker active in the Swarm registry
-                self.registry.heartbeat(self.worker_id, {"current_load": 0})
+                self.registry.heartbeat(self.worker_id, {"current_load": self._current_load})
 
                 # 3. Check Inbox for Symphony tasks
                 messages = agent_receive(target=self.worker_id)
@@ -133,7 +187,11 @@ class CliAvatarWorker:
                     agent_ack(msg["id"])
 
                     # 4. Execute the task by spawning the external CLI process
-                    await self._execute_cli_task(msg)
+                    self._current_load += 1
+                    try:
+                        await self._execute_cli_task(msg)
+                    finally:
+                        self._current_load -= 1
 
                 await asyncio.sleep(3)
             except Exception as e:
@@ -141,8 +199,9 @@ class CliAvatarWorker:
                 await asyncio.sleep(3)
 
     async def _execute_cli_task(self, msg: dict):
-        """Spawn the CLI tool and inject the Holo-Context."""
-        logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg['phase']}...")
+        """Spawn the CLI tool and inject the Holo-Context.
+        Also handles MessageEnvelope from SynapseRegistry."""
+        logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg.get('phase', 1)}...")
 
         try:
             import asyncio

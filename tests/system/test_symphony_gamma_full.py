@@ -136,7 +136,7 @@ class TestSymphonyGammaFull(unittest.TestCase):
         self.orchestrator.decompose_vision(vision_id)
 
         with (
-            patch("bos_agent_router_bridge.agent_send") as mock_send,
+            patch("bos_agent_router_bridge.agent_send_envelope") as mock_send,
             patch.object(self.orchestrator, "_resolve_target", return_value="worker-swarm"),
         ):
             import asyncio

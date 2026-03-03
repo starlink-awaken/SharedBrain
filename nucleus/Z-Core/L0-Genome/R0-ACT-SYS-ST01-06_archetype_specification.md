@@ -3,7 +3,6 @@ Type: Standard
 Status: ACTIVE
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md
 Layer: L0
-Version: 1.0.0
 Constraint: '[!!] ARCHETYPE_SPEC'
 Summary: '原型规范 - 定义 Worker、Synapse 和 Cell 原型的标准规范和接口'
 ---

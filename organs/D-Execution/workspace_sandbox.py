@@ -53,6 +53,8 @@ _ALLOWED_SYMLINK_ROOTS: list[str] = [
     "/tmp",
     "/var/folders",
     "/private/tmp",
+    os.environ.get("BOS_ROOT", os.getcwd()),
+    "/opt/homebrew",
 ]
 
 

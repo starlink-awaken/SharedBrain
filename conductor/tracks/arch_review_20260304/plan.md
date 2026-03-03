@@ -1,0 +1,31 @@
+# Implementation Plan: Architecture Review and Defect Assessment
+
+## Phase 1: Information Gathering & Code Reading
+- [ ] Task: Read `README.md`, `SOUL.md`, and top-level `docs/` files to establish baseline knowledge.
+- [ ] Task: Read and analyze core implementation files in `nucleus/` (Z-Microkernel, Z-Core).
+- [ ] Task: Read and analyze core implementation files in `organs/` (D-Economy, cognitive routing, tool dispatcher, etc.).
+- [ ] Task: Synthesize initial findings and map the current architecture.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Information Gathering & Code Reading' (Protocol in workflow.md)
+
+## Phase 2: Strategic Assessment (战略视角)
+- [ ] Task: Evaluate the high-level vision, self-sustaining architecture viability, and alignment with `@Prime` intent.
+- [ ] Task: Identify strategic architectural defects and conceptual gaps.
+- [ ] Task: Draft the `Strategic_Assessment.md` document in `docs/20-architecture/`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Strategic Assessment (战略视角)' (Protocol in workflow.md)
+
+## Phase 3: Campaign Assessment (战役视角)
+- [ ] Task: Evaluate the multi-agent coordination (Symphony Protocol) and interaction between D-Domains (D-Economy, D-Immunity, D-Execution).
+- [ ] Task: Identify campaign-level defects, such as bottlenecks or structural issues in cross-domain communication.
+- [ ] Task: Draft the `Campaign_Assessment.md` document in `docs/20-architecture/`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Campaign Assessment (战役视角)' (Protocol in workflow.md)
+
+## Phase 4: Tactical Assessment (战术视角)
+- [ ] Task: Conduct a code-level review to validate findings and evaluate the concrete implementation of routing, metabolism, and locks.
+- [ ] Task: Identify tactical defects, such as missing validations, inefficient algorithms, or technical debt.
+- [ ] Task: Draft the `Tactical_Assessment.md` document in `docs/20-architecture/`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Tactical Assessment (战术视角)' (Protocol in workflow.md)
+
+## Phase 5: Final Review & Report Consolidation
+- [ ] Task: Review all three documents for consistency, objectivity, and actionable recommendations.
+- [ ] Task: Ensure links and index files in `docs/20-architecture/` are updated to reference the new assessments.
+- [ ] Task: Conductor - User Manual Verification 'Phase 5: Final Review & Report Consolidation' (Protocol in workflow.md)

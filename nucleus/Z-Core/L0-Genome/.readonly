@@ -1,6 +1,6 @@
-# READONLY COPY
+这是只读副本！
 
-This is a readonly copy of Z-Spore/dna/
-Modify rules in Z-Spore/dna/ instead
-Last sync: 2026-03-03
-Managed by: sync_ssot.py tool
+所有修改应在 nucleus/Z-Spore/dna/ 进行，
+然后运行 bin/devtools/sync_ssot.py 同步。
+
+本目录的任何手动修改都会被覆盖！

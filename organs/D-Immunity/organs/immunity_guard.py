@@ -203,7 +203,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             # TL3: SACRED 路径写保护 (仅保护项目根目录内的路径)
             if event == "open" and len(args) >= 2:
                 path, mode = args[0], args[1] if len(args) > 1 else "r"
-                if mode and ("w" in mode or "a" in mode):
+                # 确保 path 是字符串类型（忽略整数文件描述符等非路径参数）
+                if mode and ("w" in mode or "a" in mode) and isinstance(path, (str, os.PathLike)):
                     _project_root = os.environ.get(
                         "BOS_ROOT", str(Path(__file__).parent.parent.parent.parent)
                     )

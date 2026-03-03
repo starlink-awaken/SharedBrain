@@ -37,13 +37,16 @@ from base_membrane import BaseMembrane
 # --- AgentOrchestratorInterface (契约接口) ---
 class AgentOrchestratorInterface(ABC):
     @abstractmethod
-    def decompose_task(self, requirement: str) -> list[dict[str, Any]]: ...
+    def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
+        ...
 
     @abstractmethod
-    def assign_worker(self, task_id: str, capabilities: list[str]) -> str: ...
+    def assign_worker(self, task_id: str, capabilities: list[str]) -> str:
+        ...
 
     @abstractmethod
-    def track_session(self, session_id: str) -> dict[str, Any]: ...
+    def track_session(self, session_id: str) -> dict[str, Any]:
+        ...
 
 
 # --- 微内核依赖注入 (Surgery 2: Dynamic Capability Routing) ---
@@ -214,30 +217,44 @@ class ArterialOrchestrator(BaseMembrane):
         if self._registry is None:
             return None
         try:
-            result = self._registry.find_available_worker(capability)
-            return result.get("instance_id") if result else None
-        except Exception:
+            from capability_registry import TaskRequest
+
+            req = TaskRequest(task_id=task_id, required_capabilities=[capability], priority=5)
+            return self._registry.find_best_agent(req)
+        except Exception as e:
+            print(f"Error resolving target: {e}")
             return None
 
     async def _send_single_task(self, tid: str, summary: str, cap: str) -> bool:
         target = self._resolve_target(tid, cap)
         if target:
             print(f"📡 [Orchestrator] 发射物理任务: {summary} → {target}")
-            # Run the synchronous agent_send in a thread pool to avoid blocking the event loop
             loop = asyncio.get_running_loop()
             import bos_agent_router_bridge
 
-            await loop.run_in_executor(
-                None,
-                bos_agent_router_bridge.agent_send,
-                "Orchestrator",
-                target,
-                3,
-                f"【ARTERIAL】{summary}",
-                f"TaskID: {tid}\\nPayload: Execute {summary}.",
-                "",
+            from nucleus.interfaces.synapse import MessageEnvelope
+
+            envelope = MessageEnvelope(
+                source="Orchestrator",
+                target=target,
+                type="COMMAND",
+                payload={"task_id": tid, "summary": summary, "action": "execute"},
+                eu_budget=50.0,
             )
-            return True
+
+            msg_id = await loop.run_in_executor(
+                None, bos_agent_router_bridge.agent_send_envelope, envelope
+            )
+
+            if msg_id:
+                conn = sqlite3.connect(self.db_path)
+                conn.execute(
+                    "UPDATE tasks SET status='DISPATCHED', assigned_worker=? WHERE id=?",
+                    (target, tid),
+                )
+                conn.commit()
+                conn.close()
+                return True
         return False
 
     async def dispatch_tasks(self, vision_id: str):

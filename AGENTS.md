@@ -8,8 +8,8 @@ Summary: 'SharedBrain B-OS 智能体生存指南，为 AI 智能体提供必备�
 # AGENTS.md - SharedBrain B-OS 智能体生存指南
 
 > **用途**: 为在 SharedBrain B-OS 代码库中工作的 AI 智能体提供必备知识
-> **版本**: 1.0.0
-> **最后更新**: 2026-03-03
+> **版本**: 1.1.0
+> **最后更新**: 2026-03-04
 
 ---
 
@@ -486,6 +486,64 @@ ignore = [
 - 支持负载均衡
 - 提供 worker 指标和状态
 
+### SynapseRegistry (NEW)
+动态突触注册表，用于 ISynapseWorker 的：
+- 运行时注册/注销（支持动态发现）
+- 基于能力、成本类别、EU预算的发现
+- 健康监控和心跳管理
+- 与 CapabilityRegistry 互补（前者支持 AgentDaemonBase）
+
+```python
+# 获取全局注册表
+from synapse_registry import get_synapse_registry
+registry = get_synapse_registry()
+
+# 注册突触
+synapse_id = registry.register(synapse_instance)
+
+# 发现突触
+matches = registry.discover(
+    required_capabilities=["llm", "code"],
+    cost_class="low",
+    min_eu_budget=50.0
+)
+```
+
+### SynapseRouter (NEW)
+智能任务路由器，功能包括：
+- 基于策略的路由（成本优化/性能优先/轮询）
+- 熔断器模式防止级联故障
+- 自动重试机制
+- 任务类型推断和规则匹配
+
+```python
+# 路由消息到最佳突触
+from synapse_router import get_synapse_router
+router = get_synapse_router()
+
+success, result = router.route(
+    envelope=message_envelope,
+    task_type="code_generation"
+)
+```
+
+### RoleExecutionEngine (NEW)
+角色执行引擎，连接 Role 系统到突触执行层：
+- Role→Synapse 路由桥梁
+- 上下文合成（人格+记忆+权限）
+- 会话管理和 EU 追踪
+- 简化 API：SimpleRoleExecutor
+
+```python
+# 简化角色执行
+from role_execution_engine import SimpleRoleExecutor
+
+executor = SimpleRoleExecutor()
+session_id = executor.login("developer", eu_budget=200)
+result = executor.execute(session_id, "Review this code")
+executor.logout(session_id)
+```
+
 ### Symphony 协议
 多智能体编排生命周期：
 1. **锚定**: 建立基准真值和上下文
@@ -584,17 +642,21 @@ fix(t4.6): ruff 自动修复 1958 个问题 + 修复 19 个损坏的符号链接
 
 ## 智能体快速参考
 
-| 我需要什么       | 在哪里找到                                   |
-| ---------------- | -------------------------------------------- |
-| **添加 worker**  | `nucleus/Z-Spore/archetypes/workers/`        |
-| **路由请求**     | `BOS-URI: bos://domain/resource/action`      |
-| **思考/推理**    | `CognitiveBus.think(prompt)`                 |
-| **安全执行代码** | 继承 `BaseMembrane`                          |
-| **存储任务数据** | SQLite 在 `organs/D-Execution/data/tasks.db` |
-| **检查安全**     | `D-Immunity` 中的 `ImmunityGuard`            |
-| **追踪能量**     | `D-Economy` 中的 `EnergyLedger`              |
-| **存储知识**     | `D-Memory` 中的 `HoloMemory`                 |
-| **清理工件**     | `D-Excretion` 中的 `Lysosome`                |
+| 我需要什么             | 在哪里找                                        |
+| ---------------------- | ----------------------------------------------- |
+| **添加 worker**        | `nucleus/Z-Spore/archetypes/workers/`           |
+| **路由请求**           | `BOS-URI: bos://domain/resource/action`         |
+| **思考/推理**          | `CognitiveBus.think(prompt)`                    |
+| **安全执行代码**       | 继承 `BaseMembrane`                             |
+| **存储任务数据**       | SQLite 在 `organs/D-Execution/data/tasks.db`    |
+| **检查安全**           | `D-Immunity` 中的 `ImmunityGuard`               |
+| **追踪能量**           | `D-Economy` 中的 `EnergyLedger`                 |
+| **存储知识**           | `D-Memory` 中的 `HoloMemory`                    |
+| **清理工件**           | `D-Excretion` 中的 `Lysosome`                   |
+| **注册突触 (NEW)**     | `SynapseRegistry.register()`                    |
+| **发现突触 (NEW)**     | `SynapseRegistry.discover()`                    |
+| **路由到突触 (NEW)**   | `SynapseRouter.route()`                         |
+| **角色执行 (NEW)**     | `RoleExecutionEngine.execute_task()`            |
 
 ---
 

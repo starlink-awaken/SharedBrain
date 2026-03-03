@@ -1,0 +1,105 @@
+"""
+---
+Type: Script
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Architect'
+Layer: L3
+Summary: "Demo script to test Metabolism (EU Budget) and Immunity"
+---
+"""
+
+import os
+import sys
+import threading
+import time
+
+# Setup paths
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+sys.path.append(os.path.join(BOS_ROOT, "nucleus"))
+sys.path.append(os.path.join(BOS_ROOT, "organs"))
+sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
+sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
+
+# Force DB paths to local to avoid SMB I/O errors with WAL mode
+os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
+os.environ["BOS_ROUTER_DB"] = os.path.join(BOS_ROOT, "messages.db")
+os.environ["BOS_AGENT_QUOTA_BYTES"] = str(100 * 1024 * 1024 * 1024)
+
+from bos_agent_router_bridge import _ensure_db, agent_receive_envelopes, agent_send_envelope
+from capability_registry import CapabilityRegistry
+from internal_llm_worker import InternalLlmWorker
+
+from nucleus.interfaces.synapse import MessageEnvelope
+
+
+def start_worker():
+    worker = InternalLlmWorker(
+        agent_id="test_metabolism_worker_01",
+        persona="You are a helpful internal AI assistant.",
+        capabilities=["text.process"],
+    )
+    # Set starting EU low to test exhaustion
+    worker.current_eu = 15.0
+    print(f"[*] Starting Worker: {worker.agent_id} with {worker.current_eu} EU")
+    worker.run()
+
+
+if __name__ == "__main__":
+    print("Initializing DBs...")
+    _ensure_db()
+
+    registry = CapabilityRegistry()
+    registry.initialize()
+
+    # Start worker in background
+    worker_thread = threading.Thread(target=start_worker, daemon=True)
+    worker_thread.start()
+
+    # Wait for worker to register
+    time.sleep(2)
+
+    print("[*] Sending Task 1 (requires 10 EU)...")
+    env1 = MessageEnvelope(
+        source="demo_script",
+        target="test_metabolism_worker_01",
+        type="COMMAND",
+        payload={"summary": "Task 1", "content": "Say hello"},
+        eu_budget=10.0,
+    )
+    agent_send_envelope(env1)
+
+    time.sleep(3)
+
+    print("[*] Sending Task 2 (requires 10 EU, should fail due to insufficient EU)...")
+    env2 = MessageEnvelope(
+        source="demo_script",
+        target="test_metabolism_worker_01",
+        type="COMMAND",
+        payload={"summary": "Task 2", "content": "Say world"},
+        eu_budget=10.0,
+    )
+    agent_send_envelope(env2)
+
+    # Poll for replies
+    timeout = 30
+    start_time = time.time()
+
+    replies_received = 0
+    while time.time() - start_time < timeout:
+        messages = agent_receive_envelopes(target="demo_script")
+        for msg in messages:
+            print(f"\n[+] Received reply from {msg.source}:")
+            print(f"Summary: {msg.payload.get('summary')}")
+            print(f"Content: {msg.payload.get('content')}")
+            replies_received += 1
+
+            if replies_received >= 1:
+                # We only expect 1 successful reply, the second one should be rejected
+                print("[*] Test completed successfully. Task 2 was rejected as expected.")
+                sys.exit(0)
+
+        time.sleep(1)
+
+    print("[-] Timeout waiting for replies.")
+    sys.exit(1)

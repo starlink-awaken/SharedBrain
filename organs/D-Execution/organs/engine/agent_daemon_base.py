@@ -52,6 +52,7 @@ class AgentDaemonBase(abc.ABC):
         self.running = False
         self._stop_event = threading.Event()
         self.current_load = 0
+        self.current_eu = 100.0  # Default starting EU
 
         # 环境接驳
         self.root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -62,11 +63,19 @@ class AgentDaemonBase(abc.ABC):
         sys.path.append(os.path.join(self.root, "organs/D-Execution"))
         sys.path.append(os.path.join(self.root, "organs/D-Immunity/organs"))
 
-        from bos_agent_router_bridge import agent_ack, agent_receive, agent_send
+        from bos_agent_router_bridge import (
+            agent_ack,
+            agent_receive,
+            agent_receive_envelopes,
+            agent_send,
+            agent_send_envelope,
+        )
 
         self._mcp_receive = agent_receive
         self._mcp_ack = agent_ack
         self._mcp_send = agent_send
+        self._mcp_receive_envelopes = agent_receive_envelopes
+        self._mcp_send_envelope = agent_send_envelope
 
         # 🛡️ 规则拦截器接驳
         try:
@@ -154,21 +163,40 @@ class AgentDaemonBase(abc.ABC):
             raise e
 
     def _poll_mcp(self):
-        messages = self._mcp_receive(target=self.agent_id)
-        for msg in messages or []:
-            msg_id = msg.get("id")
-            summary = msg.get("summary", "Unknown Task")
+        # Try receiving envelopes first
+        envelopes = self._mcp_receive_envelopes(target=self.agent_id)
+        for env in envelopes or []:
+            msg_id = env.id
+            payload = env.payload
+            summary = (
+                payload.get("summary", "Unknown Task")
+                if isinstance(payload, dict)
+                else str(payload)
+            )
+
             print(f"[>] {self.agent_id} received: {summary}")
             time.time()
-            payload = None
             try:
                 self.current_load += 1
-                payload = msg.get("content")
                 if isinstance(payload, str):
                     payload = {"content": payload, "summary": summary}
 
                 payload["_source_msg_id"] = msg_id
-                payload["_caller"] = msg.get("source")
+                payload["_caller"] = env.source
+
+                # 🛡️ 代谢检查 (Metabolism Check)
+                if hasattr(self, "accept"):
+                    try:
+                        self.accept(env)
+                        self.current_eu -= env.eu_budget
+                        print(
+                            f"🔋 [Metabolism] Deducted {env.eu_budget} EU. Remaining: {self.current_eu}"
+                        )
+                    except ValueError as e:
+                        print(f"🚫 [EU Exhausted] Task {msg_id} rejected: {e}")
+                        self._report_experience(msg_id, {"status": "REJECTED", "reason": str(e)}, 0)
+                        self._mcp_ack(msg_id)
+                        continue
 
                 # 🛡️ 事前审计 (Pre-Audit)
                 if self._interceptor:
@@ -195,12 +223,18 @@ class AgentDaemonBase(abc.ABC):
                 # 1. 自动发送成果回执
                 if result.get("handover"):
                     h = result["handover"]
-                    self.send_handover(
-                        target=h.get("target", msg.get("source")),
-                        summary=h.get("summary", f"Re: {msg.get('summary')}"),
-                        content=h.get("content", result),
-                        phase=h.get("phase", 4),
+                    from nucleus.interfaces.synapse import MessageEnvelope
+
+                    reply_env = MessageEnvelope(
+                        source=self.agent_id,
+                        target=h.get("target", env.source),
+                        type="RESULT",
+                        payload={
+                            "summary": h.get("summary", f"Re: {summary}"),
+                            "content": h.get("content", result),
+                        },
                     )
+                    self._mcp_send_envelope(reply_env)
 
                 # 2. [核心] 大动脉经验反馈
                 self._report_experience(msg_id, result, duration, payload=payload)

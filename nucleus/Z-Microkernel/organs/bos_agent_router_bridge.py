@@ -67,10 +67,24 @@ def _ensure_db():
                 content TEXT,
                 constraints TEXT,
                 status TEXT,
-                created_at REAL
+                created_at REAL,
+                type TEXT DEFAULT 'COMMAND',
+                payload TEXT,
+                context_hash TEXT,
+                eu_budget REAL DEFAULT 0.0,
+                ttl INTEGER DEFAULT 0
             )
         """
         )
+        # Try to add new columns if they don't exist (for backward compatibility)
+        try:
+            cursor.execute("ALTER TABLE messages ADD COLUMN type TEXT DEFAULT 'COMMAND'")
+            cursor.execute("ALTER TABLE messages ADD COLUMN payload TEXT")
+            cursor.execute("ALTER TABLE messages ADD COLUMN context_hash TEXT")
+            cursor.execute("ALTER TABLE messages ADD COLUMN eu_budget REAL DEFAULT 0.0")
+            cursor.execute("ALTER TABLE messages ADD COLUMN ttl INTEGER DEFAULT 0")
+        except sqlite3.OperationalError:
+            pass  # Columns already exist
         cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS nodes (
@@ -161,6 +175,82 @@ def agent_send(source, target, phase, summary, content, constraints=""):
     except Exception as e:
         print(f"[Bridge Error] {e}")
         return None
+
+
+def agent_send_envelope(envelope) -> str:
+    """Send a MessageEnvelope"""
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        payload_str = (
+            json.dumps(envelope.payload)
+            if isinstance(envelope.payload, dict)
+            else str(envelope.payload)
+        )
+        cursor.execute(
+            """
+            INSERT INTO messages
+            (id, source, target, type, payload, context_hash, eu_budget, ttl, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                envelope.id,
+                envelope.source,
+                envelope.target,
+                envelope.type,
+                payload_str,
+                envelope.context_hash,
+                envelope.eu_budget,
+                envelope.ttl,
+                "pending",
+                time.time(),
+            ),
+        )
+        conn.commit()
+        conn.close()
+        return envelope.id
+    except Exception as e:
+        print(f"[Bridge Error] {e}")
+        return None
+
+
+def agent_receive_envelopes(target) -> list:
+    """Receive pending MessageEnvelopes for target"""
+    from nucleus.interfaces.synapse import MessageEnvelope
+
+    envelopes = []
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id, source, target, type, payload, context_hash, eu_budget, ttl FROM messages WHERE target=? AND status IN ('pending', 'read')",
+            (target,),
+        )
+        rows = cursor.fetchall()
+        for r in rows:
+            payload = {}
+            try:
+                if r[4]:
+                    payload = json.loads(r[4])
+            except Exception:
+                pass
+            env = MessageEnvelope(
+                id=r[0],
+                source=r[1],
+                target=r[2],
+                type=r[3] or "COMMAND",
+                payload=payload,
+                context_hash=r[5] or "",
+                eu_budget=r[6] or 0.0,
+                ttl=r[7] or 0,
+            )
+            envelopes.append(env)
+            cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"[Bridge Error] {e}")
+    return envelopes
 
 
 # ==========================================

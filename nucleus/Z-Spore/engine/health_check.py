@@ -40,7 +40,7 @@ class HealthStatus(Enum):
 
 
 @dataclass
-class HealthCheck:
+class HealthCheckResult:
     """单个健康检查结果"""
 
     name: str
@@ -51,12 +51,16 @@ class HealthCheck:
     duration_ms: float = 0
 
 
+# 兼容性别名（已弃用，请使用 HealthCheckResult）
+HealthCheck = HealthCheckResult
+
+
 @dataclass
 class HealthReport:
     """整体健康报告"""
 
     status: HealthStatus
-    checks: list[HealthCheck]
+    checks: list[HealthCheckResult]
     timestamp: float = field(default_factory=time.time)
     total_duration_ms: float = 0
 

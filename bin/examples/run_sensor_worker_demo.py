@@ -1,0 +1,85 @@
+"""
+---
+Type: Script
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Architect'
+Layer: L3
+Summary: "Demo script to test the SensorWorker"
+---
+"""
+
+import os
+import sys
+import threading
+import time
+
+# Setup paths
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+sys.path.append(os.path.join(BOS_ROOT, "nucleus"))
+sys.path.append(os.path.join(BOS_ROOT, "organs"))
+sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
+sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
+
+# Force DB paths to local to avoid SMB I/O errors with WAL mode
+os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
+os.environ["BOS_ROUTER_DB"] = os.path.join(BOS_ROOT, "messages.db")
+
+from bos_agent_router_bridge import _ensure_db, agent_receive_envelopes
+from capability_registry import CapabilityRegistry
+from sensor_worker import SensorWorker
+
+WATCH_DIR = os.path.join(BOS_ROOT, "tmp", "sensor_watch")
+
+
+def start_worker():
+    worker = SensorWorker(
+        agent_id="test_sensor_01",
+        persona="You are a file system sensor.",
+        capabilities=["sensor.fs"],
+        watch_dir=WATCH_DIR,
+    )
+    print(f"[*] Starting SensorWorker: {worker.agent_id}")
+    worker.run()
+
+
+if __name__ == "__main__":
+    print("Initializing DBs...")
+    _ensure_db()
+
+    registry = CapabilityRegistry()
+    registry.initialize()
+
+    # Start worker in background
+    worker_thread = threading.Thread(target=start_worker, daemon=True)
+    worker_thread.start()
+
+    # Wait for worker to register
+    time.sleep(2)
+
+    print(f"[*] Creating a trigger file in {WATCH_DIR}...")
+    os.makedirs(WATCH_DIR, exist_ok=True)
+    with open(os.path.join(WATCH_DIR, "trigger.txt"), "w") as f:
+        f.write("This is a test event from the sensor.")
+
+    print("[*] Waiting for EVENT envelope from sensor...")
+
+    # Poll for EVENT
+    timeout = 10
+    start_time = time.time()
+
+    while time.time() - start_time < timeout:
+        # The sensor sends EVENT to "Orchestrator"
+        messages = agent_receive_envelopes(target="Orchestrator")
+        for msg in messages:
+            if msg.type == "EVENT":
+                print(f"\n[+] Received EVENT from {msg.source}:")
+                print(f"Payload: {msg.payload}")
+
+                # Cleanup
+                os.remove(os.path.join(WATCH_DIR, "trigger.txt"))
+                sys.exit(0)
+        time.sleep(1)
+
+    print("[-] Timeout waiting for EVENT.")
+    sys.exit(1)

@@ -89,15 +89,6 @@ class CapabilityRegistry(BaseMembrane):
         self._subscriptions: dict[str, list[Callable]] = collections.defaultdict(list)
         self._lock = threading.RLock()
         self.initialize()
-        super().__init__(metadata_path="Z-Microkernel/organs/capability_registry.py")
-        self.db_path = db_path or os.environ.get(
-            "BOS_REGISTRY_DB", "nucleus/Z-Microkernel/data/registry.db"
-        )
-        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-
-        self._subscriptions: dict[str, list[Callable]] = collections.defaultdict(list)
-        self._lock = threading.RLock()
-        self.initialize()
 
     def _get_connection(self):
         conn = sqlite3.connect(self.db_path, timeout=30)

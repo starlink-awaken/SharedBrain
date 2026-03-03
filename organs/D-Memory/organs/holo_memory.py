@@ -79,8 +79,11 @@ class HoloMemory(BaseMembrane):
         )
         # Working Memory (WM) 存储字典
         self.wm_store: dict[str, MNode] = {}
-        # 确保目录存在
-        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        # 确保目录存在（仅对文件路径，跳过内存数据库）
+        if self.db_path != ":memory:":
+            db_dir = os.path.dirname(self.db_path)
+            if db_dir:
+                os.makedirs(db_dir, exist_ok=True)
         self.initialize()
 
     def _get_connection(self):
