@@ -263,6 +263,25 @@ class BaseMembrane(IOrgan):
         """IOrgan.shutdown implementation"""
         self.status = "SHUTDOWN"
 
+    def call(self, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
+        """
+        统一的动作调用接口。
+        子类应实现 _handle_{action} 方法。
+        """
+        # 执行代谢检查 (跨膜税)
+        self._constraint_check(f"action_call: {action}")
+
+        # 动态分发到子类处理方法
+        handler_name = f"_handle_{action}"
+        if hasattr(self, handler_name):
+            handler = getattr(self, handler_name)
+            try:
+                return handler(params or {})
+            except Exception as e:
+                return {"status": "error", "message": f"Handler error: {str(e)}"}
+        
+        return {"status": "error", "message": f"Action '{action}' not implemented in {self.organ_name}"}
+
     def _constraint_check(self, operation: str = "unknown") -> None:
         """进行约束检查并扣除代谢税"""
         self._deduct_metabolic_tax(0.1)
