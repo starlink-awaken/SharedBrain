@@ -27,11 +27,11 @@
     - [x] Update `IntentDigestor` to apply the chosen strategy during sub-task creation
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Metabolic Redistribution' (Protocol in workflow.md)
 
-## Phase 4: Distributed Symphony (Execution)
+## Phase 4: Distributed Symphony (Execution) [checkpoint: df79b20]
 - [x] Task: Enable Parallel Execution in Orchestrator [a2ceb1b]
     - [x] Write integration tests for non-dependent particle execution
     - [x] Update `ArterialOrchestrator` to dispatch parallel `IntentParticles`
 - [x] Task: Final System Smoke Test [9ec5c7f]
     - [x] Create `tests/system/test_symphony_gamma_full.py`
     - [x] Verify: Multiple Agents -> Overlapping Intents -> Locking -> Arbitration -> Parallel Execution -> Settle
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Distributed Symphony' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Distributed Symphony' (Protocol in workflow.md)
