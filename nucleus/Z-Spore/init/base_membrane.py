@@ -285,11 +285,19 @@ class BaseMembrane(IOrgan):
     def _constraint_check(self, operation: str = "unknown") -> None:
         """进行约束检查并扣除代谢税"""
         self._deduct_metabolic_tax(0.1)
+    _reporting_energy = False
+
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
         """扣除代谢能量税（每次操作调用）"""
         self.energy_consumed += amount
-        # 将消费记录上报给 D-Economy (Metabolic Loop Closure)
-        self._report_to_economy(amount)
+        
+        # 防止递归上报 (Metabolic Loop Recursion Guard)
+        if not BaseMembrane._reporting_energy:
+            BaseMembrane._reporting_energy = True
+            try:
+                self._report_to_economy(amount)
+            finally:
+                BaseMembrane._reporting_energy = False
 
     def _report_to_economy(self, amount: float) -> None:
         """上报能量消耗到 D-Economy"""
