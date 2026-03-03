@@ -97,8 +97,16 @@ class CliAvatarWorker:
         self.registry.register(card)
 
         self._running = True
+        
+        # Run the async polling loop in a new thread to not block the main event loop
+        def run_async_loop():
+            import asyncio
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            loop.run_until_complete(self._polling_loop())
+            
         self._thread = threading.Thread(
-            target=self._polling_loop, daemon=True, name=f"CliAvatar-{self.worker_id}"
+            target=run_async_loop, daemon=True, name=f"CliAvatar-{self.worker_id}"
         )
         self._thread.start()
 
@@ -106,8 +114,7 @@ class CliAvatarWorker:
         self._running = False
         if self._thread:
             self._thread.join(timeout=2)
-
-    def _polling_loop(self):
+    async def _polling_loop(self):
         while self._running:
             try:
                 # 2. Heartbeat to keep the worker active in the Swarm registry
@@ -124,19 +131,19 @@ class CliAvatarWorker:
                     agent_ack(msg["id"])
 
                     # 4. Execute the task by spawning the external CLI process
-                    self._execute_cli_task(msg)
+                    await self._execute_cli_task(msg)
 
-                time.sleep(3)
+                await asyncio.sleep(3)
             except Exception as e:
                 logger.error(f"[{self.worker_id}] Error in polling loop: {e}")
-                time.sleep(3)
-
-    def _execute_cli_task(self, msg: dict):
+                await asyncio.sleep(3)
+    async def _execute_cli_task(self, msg: dict):
         """Spawn the CLI tool and inject the Holo-Context."""
         logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg['phase']}...")
 
         try:
             import sys
+            import asyncio
 
             from engine.context_injector import ContextInjector
 
@@ -145,6 +152,7 @@ class CliAvatarWorker:
             from workspace_manager import WorkspaceManager
         except ImportError:
             import sys
+            import asyncio
 
             sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
             from engine.context_injector import ContextInjector
@@ -170,17 +178,18 @@ class CliAvatarWorker:
             logger.info(f"[{self.worker_id}] Spawning {self.cli_command[0]} in {sandbox_path}")
             start_time = time.time()
 
-            # Execute with STRICT Workdir and ENV
-            process = subprocess.Popen(
-                cmd,
+            # Execute with STRICT Workdir and ENV using asyncio
+            process = await asyncio.create_subprocess_exec(
+                *cmd,
                 env=env,
                 cwd=sandbox_path,  # Physical enforcement of directory
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
             )
 
-            stdout, stderr = process.communicate()
+            stdout_bytes, stderr_bytes = await process.communicate()
+            stdout = stdout_bytes.decode('utf-8') if stdout_bytes else ""
+            stderr = stderr_bytes.decode('utf-8') if stderr_bytes else ""
             duration = time.time() - start_time
 
             if process.returncode == 0:
@@ -209,7 +218,6 @@ class CliAvatarWorker:
                 summary="Error",
                 content=str(e),
             )
-
 
 if __name__ == "__main__":
     # A quick standalone test for the CLI Avatar Worker
