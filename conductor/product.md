@@ -27,9 +27,10 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 2. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level intents into materialized, trackable IntentParticles.
 3. **Cognitive Injection & Compression**: Employs the Semantic Compiler to compress the system's holographic graph into high-density context, reducing hallucination during Worker task initialization.
 4. **Autonomous Phagocytosis**: A self-evolving loop that automatically scans and refactors legacy assets into L3 organs, validated by D-Immunity semantic audits.
-5. **D-Domains (Organs)**:
-   - **D-Execution**: Task orchestration, Symphony Protocol engine, and Intent Digestion.
-   - **D-Economy**: Resource management, tracking energy units (EU) and assigning value (Nectar).
+5. **Distributed Social Coordination**: A multi-agent governance layer featuring pessimistic semantic locking (BOS-URI Lock) and automated conflict arbitration to ensure collaborative integrity.
+6. **D-Domains (Organs)**:
+   - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping.
+   - **D-Economy**: Resource management, metabolic budget redistribution (Fixed/Bidding/Pooling), and token-aware energy ledger.
    - **D-Immunity**: Semantic auditing and physical boundary enforcement to isolate threats.
    - **D-Memory**: Multi-tiered knowledge retention and semantic indexing.
    - **D-Genesis**: Archetype extraction and system evolution.
