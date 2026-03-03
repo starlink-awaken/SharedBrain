@@ -1,9 +1,9 @@
 # Implementation Plan: Symphony Gamma - Distributed Collaboration & Conflict Arbitration
 
 ## Phase 1: Semantic Locking (Resource Isolation)
-- [ ] Task: Create `ResourceLockRegistry`
-    - [ ] Write unit tests for lock acquisition, lease expiry, and release
-    - [ ] Implement `ResourceLockRegistry` in `nucleus/Z-Microkernel/organs/resource_lock.py`
+- [x] Task: Create `ResourceLockRegistry` [3e5b667]
+    - [x] Write unit tests for lock acquisition, lease expiry, and release
+    - [x] Implement `ResourceLockRegistry` in `nucleus/Z-Microkernel/organs/resource_lock.py`
 - [ ] Task: Integrate Lock into URI Router
     - [ ] Write tests for `bos://` lock enforcement
     - [ ] Update `URIRouter.resolve` or `CognitiveGateway` to check for active locks before allowing write-mode calls
