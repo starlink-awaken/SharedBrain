@@ -22,19 +22,19 @@ Connect the physical action to the economic ledger.
     - [ ] Update `BaseMembrane._deduct_metabolic_tax` to perform the `bos://` call.
 - [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
-## Phase 3: Semantic Algorithmic Depth
+## Phase 3: Semantic Algorithmic Depth [checkpoint: bc3eef4]
 Replace regex/keyword mocks with real vector-based logic.
 
-- [ ] Task: Integrate Vector Embedding Synapse.
+- [x] Task: Integrate Vector Embedding Synapse. [70829a0]
     - [ ] Write tests for a standalone Embedding service call (Ollama wrapper).
     - [ ] Implement or refine `synapse_ollama` to support embedding generation.
-- [ ] Task: Refactor `KnowledgeExtractor` for Semantic Similarity.
+- [x] Task: Refactor `KnowledgeExtractor` for Semantic Similarity. [528d43a]
     - [ ] Write tests for entity extraction using semantic similarity thresholds.
     - [ ] Implement vector-based matching in `_extract_entities_semantic`.
-- [ ] Task: Refactor `MappingEngine` for Semantic Context.
+- [x] Task: Refactor `MappingEngine` for Semantic Context. [3eb3433]
     - [ ] Write tests for cross-domain mapping using embedding distance.
     - [ ] Implement vector-based confidence scoring in `MappingEngine`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
 
 ## Phase 4: Full System Validation
 Final sweep to ensure stability and coverage.
