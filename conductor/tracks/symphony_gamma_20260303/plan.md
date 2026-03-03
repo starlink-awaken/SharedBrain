@@ -13,9 +13,9 @@
 - [x] Task: Implement `ConflictArbitrator` [23af640]
     - [x] Write unit tests for priority-based arbitration
     - [x] Implement `ConflictArbitrator` in `nucleus/Z-Microkernel/organs/arbitrator.py`
-- [~] Task: Implement @Prime Delegation Hook
-    - [ ] Write tests for "equal priority" suspension
-    - [ ] Create `Arbitration_Request` IntentParticle pattern to notify @Prime
+- [x] Task: Implement @Prime Delegation Hook [3f0ce14]
+    - [x] Write tests for "equal priority" suspension
+    - [x] Create `Arbitration_Request` IntentParticle pattern to notify @Prime
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Conflict Arbitration' (Protocol in workflow.md)
 
 ## Phase 3: Metabolic Redistribution (Energy Strategy)

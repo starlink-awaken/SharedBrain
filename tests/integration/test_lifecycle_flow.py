@@ -31,11 +31,7 @@ class MockGenesis:
 
     def create_particle(self, intent):
         """创建意图粒子"""
-        return {
-            "id": f"PARTICLE_{int(time.time())}",
-            "intent": intent,
-            "stage": "ingested"
-        }
+        return {"id": f"PARTICLE_{int(time.time())}", "intent": intent, "stage": "ingested"}
 
 
 class MockExecution:
@@ -46,11 +42,7 @@ class MockExecution:
 
     def execute(self, particle):
         """执行意图粒子"""
-        task = {
-            "particle_id": particle["id"],
-            "status": "executing",
-            "started_at": time.time()
-        }
+        task = {"particle_id": particle["id"], "status": "executing", "started_at": time.time()}
         self.tasks.append(task)
         return task
 
@@ -75,24 +67,18 @@ class MockEconomy:
         """扣除 EU"""
         if self.balance >= amount:
             self.balance -= amount
-            self.transactions.append({
-                "type": "debit",
-                "agent_id": agent_id,
-                "amount": -amount,
-                "operation": operation
-            })
+            self.transactions.append(
+                {"type": "debit", "agent_id": agent_id, "amount": -amount, "operation": operation}
+            )
             return True
         return False
 
     def credit_eu(self, agent_id, amount, memo=""):
         """奖励 EU"""
         self.balance += amount
-        self.transactions.append({
-            "type": "credit",
-            "agent_id": agent_id,
-            "amount": amount,
-            "memo": memo
-        })
+        self.transactions.append(
+            {"type": "credit", "agent_id": agent_id, "amount": amount, "memo": memo}
+        )
         return True
 
     def get_balance(self):
@@ -109,10 +95,7 @@ class MockMemory:
         """写入记忆"""
         if layer not in self.memories:
             self.memories[layer] = {}
-        self.memories[layer][key] = {
-            "value": value,
-            "written_at": time.time()
-        }
+        self.memories[layer][key] = {"value": value, "written_at": time.time()}
         return True
 
     def read(self, key, layer="private"):
@@ -136,17 +119,14 @@ class MockImmunity:
 
     def log_threat(self, agent_id, event, level):
         """记录威胁"""
-        self.threats.append({
-            "agent_id": agent_id,
-            "event": event,
-            "level": level,
-            "timestamp": time.time()
-        })
+        self.threats.append(
+            {"agent_id": agent_id, "event": event, "level": level, "timestamp": time.time()}
+        )
 
         # 更新违规评分
         if agent_id not in self.violation_scores:
             self.violation_scores[agent_id] = 0
-        self.violation_scores[agent_id] += level ** 2
+        self.violation_scores[agent_id] += level**2
 
     def get_violation_score(self, agent_id):
         """获取违规评分"""
@@ -162,18 +142,12 @@ class MockExcretion:
 
     def archive(self, item):
         """归档"""
-        self.archived.append({
-            "item": item,
-            "archived_at": time.time()
-        })
+        self.archived.append({"item": item, "archived_at": time.time()})
         return True
 
     def cleanup(self, item):
         """清理"""
-        self.cleaned.append({
-            "item": item,
-            "cleaned_at": time.time()
-        })
+        self.cleaned.append({"item": item, "cleaned_at": time.time()})
         return True
 
 
@@ -228,7 +202,7 @@ class LifeCycleOrchestrator:
             "boot_result": boot_result,
             "task": completed_task,
             "final_balance": self.economy.get_balance(),
-            "status": "completed"
+            "status": "completed",
         }
 
 

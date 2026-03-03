@@ -33,7 +33,7 @@ class Lysosome:
 
     def _init_state(self):
         if not self.state_file.exists():
-            with open(self.state_file, 'w', encoding='utf-8') as f:
+            with open(self.state_file, "w", encoding="utf-8") as f:
                 json.dump({"digested": [], "syntheses": []}, f, indent=4)
 
     def scan_target(self, directory):
@@ -47,7 +47,7 @@ class Lysosome:
             if "excrete" in str(file_path):
                 continue
             try:
-                with open(file_path, encoding='utf-8') as f:
+                with open(file_path, encoding="utf-8") as f:
                     content = f.read(500)
                     if "Version: 5." not in content and "Version: 6." not in content:
                         legacy_files.append(str(file_path.relative_to(self.root)))
@@ -67,21 +67,23 @@ class Lysosome:
 
         shutil.move(str(source), str(target))
 
-        with open(self.state_file, encoding='utf-8') as f:
+        with open(self.state_file, encoding="utf-8") as f:
             state = json.load(f)
-        state["digested"].append({
-            "original_path": file_path,
-            "synthesis_tag": synthesis_tag,
-            "apoptosis_path": str(target.relative_to(self.root))
-        })
-        with open(self.state_file, 'w', encoding='utf-8') as f:
+        state["digested"].append(
+            {
+                "original_path": file_path,
+                "synthesis_tag": synthesis_tag,
+                "apoptosis_path": str(target.relative_to(self.root)),
+            }
+        )
+        with open(self.state_file, "w", encoding="utf-8") as f:
             json.dump(state, f, indent=4)
 
         return True, str(target)
 
     def get_state(self):
         """获取状态"""
-        with open(self.state_file, encoding='utf-8') as f:
+        with open(self.state_file, encoding="utf-8") as f:
             return json.load(f)
 
     def get_digested_count(self):
@@ -105,18 +107,18 @@ class DistillerDaemon:
         if not source.exists():
             return False, "Source not found"
 
-        content = source.read_text(encoding='utf-8')
+        content = source.read_text(encoding="utf-8")
 
         # 简化蒸馏逻辑
         distilled = {
             "source": str(source_path),
             "output": output_name,
             "content_length": len(content),
-            "timestamp": "2026-03-03"
+            "timestamp": "2026-03-03",
         }
 
         output_file = self.distillate_dir / f"{output_name}.json"
-        with open(output_file, 'w', encoding='utf-8') as f:
+        with open(output_file, "w", encoding="utf-8") as f:
             json.dump(distilled, f, indent=4)
 
         self._processed.append(output_name)
@@ -130,7 +132,7 @@ class DistillerDaemon:
         """获取蒸馏产物"""
         distillate_file = self.distillate_dir / f"{name}.json"
         if distillate_file.exists():
-            with open(distillate_file, encoding='utf-8') as f:
+            with open(distillate_file, encoding="utf-8") as f:
                 return json.load(f)
         return None
 
@@ -199,7 +201,7 @@ class TestScanning:
         target_dir.mkdir()
 
         legacy_file = target_dir / "old_doc.md"
-        legacy_file.write_text("# Old Document\nContent without version", encoding='utf-8')
+        legacy_file.write_text("# Old Document\nContent without version", encoding="utf-8")
 
         files = lysosome.scan_target("target")
         assert len(files) == 1
@@ -210,7 +212,7 @@ class TestScanning:
         target_dir.mkdir()
 
         new_file = target_dir / "new_doc.md"
-        new_file.write_text("---\nVersion: 6.0.0\n---\n# New Document", encoding='utf-8')
+        new_file.write_text("---\nVersion: 6.0.0\n---\n# New Document", encoding="utf-8")
 
         files = lysosome.scan_target("target")
         assert len(files) == 0
@@ -221,10 +223,10 @@ class TestScanning:
         target_dir.mkdir()
 
         old_file = target_dir / "old.md"
-        old_file.write_text("# Old", encoding='utf-8')
+        old_file.write_text("# Old", encoding="utf-8")
 
         new_file = target_dir / "new.md"
-        new_file.write_text("---\nVersion: 6.0.0\n---\n# New", encoding='utf-8')
+        new_file.write_text("---\nVersion: 6.0.0\n---\n# New", encoding="utf-8")
 
         files = lysosome.scan_target("target")
         assert len(files) == 1
@@ -244,7 +246,7 @@ class TestApoptosis:
         source_dir = lysosome.root / "source"
         source_dir.mkdir()
         source_file = source_dir / "test.md"
-        source_file.write_text("# Test", encoding='utf-8')
+        source_file.write_text("# Test", encoding="utf-8")
 
         success, result = lysosome.apoptosis("source/test.md", "SYNTH_001")
 
@@ -262,7 +264,7 @@ class TestApoptosis:
         source_dir = lysosome.root / "source"
         source_dir.mkdir()
         source_file = source_dir / "test.md"
-        source_file.write_text("# Test", encoding='utf-8')
+        source_file.write_text("# Test", encoding="utf-8")
 
         lysosome.apoptosis("source/test.md", "SYNTH_001")
 
@@ -277,7 +279,7 @@ class TestApoptosis:
             source_dir = lysosome.root / f"source_{i}"
             source_dir.mkdir()
             source_file = source_dir / "test.md"
-            source_file.write_text(f"# Test {i}", encoding='utf-8')
+            source_file.write_text(f"# Test {i}", encoding="utf-8")
 
             lysosome.apoptosis(f"source_{i}/test.md", "SYNTH_001")
 
@@ -318,7 +320,7 @@ class TestDistillation:
     def test_process_success(self, distiller):
         # 创建源文件
         source_file = distiller.root / "source.txt"
-        source_file.write_text("Source content", encoding='utf-8')
+        source_file.write_text("Source content", encoding="utf-8")
 
         success, result = distiller.process("source.txt", "output")
 
@@ -333,7 +335,7 @@ class TestDistillation:
 
     def test_process_creates_distillate(self, distiller):
         source_file = distiller.root / "source.txt"
-        source_file.write_text("Content", encoding='utf-8')
+        source_file.write_text("Content", encoding="utf-8")
 
         distiller.process("source.txt", "test_output")
 
@@ -345,7 +347,7 @@ class TestDistillation:
     def test_process_multiple_files(self, distiller):
         for i in range(5):
             source_file = distiller.root / f"source_{i}.txt"
-            source_file.write_text(f"Content {i}", encoding='utf-8')
+            source_file.write_text(f"Content {i}", encoding="utf-8")
             distiller.process(f"source_{i}.txt", f"output_{i}")
 
         processed = distiller.get_processed()
@@ -367,7 +369,7 @@ class TestStateManagement:
         source_dir = lysosome.root / "source"
         source_dir.mkdir()
         source_file = source_dir / "test.md"
-        source_file.write_text("# Test", encoding='utf-8')
+        source_file.write_text("# Test", encoding="utf-8")
 
         lysosome.apoptosis("source/test.md", "SYNTH_001")
         assert lysosome.get_digested_count() == 1
@@ -377,7 +379,7 @@ class TestStateManagement:
         source_dir = lysosome.root / "source"
         source_dir.mkdir()
         source_file = source_dir / "test.md"
-        source_file.write_text("# Test", encoding='utf-8')
+        source_file.write_text("# Test", encoding="utf-8")
 
         lysosome.apoptosis("source/test.md", "SYNTH_001")
 
@@ -405,7 +407,7 @@ class TestIntegration:
 
         for i in range(3):
             legacy_file = target_dir / f"legacy_{i}.md"
-            legacy_file.write_text(f"# Legacy {i}", encoding='utf-8')
+            legacy_file.write_text(f"# Legacy {i}", encoding="utf-8")
 
         files = lysosome.scan_target("target")
         assert len(files) == 3
@@ -424,7 +426,7 @@ class TestIntegration:
         # 1. 创建多个源文件
         for i in range(5):
             source_file = distiller.root / f"source_{i}.txt"
-            source_file.write_text(f"Content {i}", encoding='utf-8')
+            source_file.write_text(f"Content {i}", encoding="utf-8")
 
         # 2. 批量蒸馏
         for i in range(5):
@@ -453,7 +455,7 @@ class TestPerformance:
         target_dir = lysosome.root / "target"
         target_dir.mkdir()
         for i in range(100):
-            (target_dir / f"file_{i}.md").write_text(f"# File {i}", encoding='utf-8')
+            (target_dir / f"file_{i}.md").write_text(f"# File {i}", encoding="utf-8")
 
         iterations = 50
         start = time.perf_counter()
@@ -476,7 +478,7 @@ class TestPerformance:
         start = time.perf_counter()
         for i in range(iterations):
             source_file = source_dir / f"file_{i}.md"
-            source_file.write_text(f"# File {i}", encoding='utf-8')
+            source_file.write_text(f"# File {i}", encoding="utf-8")
             lysosome.apoptosis(f"source/file_{i}.md", f"SYNTH_{i}")
         elapsed_ms = (time.perf_counter() - start) * 1000 / iterations
 
@@ -491,7 +493,7 @@ class TestPerformance:
         source_dir = distiller.root / "source"
         source_dir.mkdir()
         for i in range(100):
-            (source_dir / f"file_{i}.txt").write_text(f"Content {i}", encoding='utf-8')
+            (source_dir / f"file_{i}.txt").write_text(f"Content {i}", encoding="utf-8")
 
         iterations = 50
         start = time.perf_counter()

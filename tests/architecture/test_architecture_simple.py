@@ -43,7 +43,7 @@ class TestFractalArchitecture:
         assert organs_dir.exists(), "organs/ 目录必须存在"
 
         # 检查主要 Domain 是否存在
-        expected_domains = ['D-Execution', 'D-Economy', 'D-Immunity', 'D-Memory']
+        expected_domains = ["D-Execution", "D-Economy", "D-Immunity", "D-Memory"]
         for domain in expected_domains:
             domain_path = organs_dir / domain
             assert domain_path.exists(), f"{domain} 目录必须存在"
@@ -75,15 +75,15 @@ class TestMembraneProtocol:
         """ExecutionCoordinator 应继承 BaseMembrane"""
         organ_file = get_project_root() / "organs/D-Execution/organs/execution_coordinator.py"
         if organ_file.exists():
-            content = organ_file.read_text(encoding='utf-8')
-            assert 'BaseMembrane' in content, "ExecutionCoordinator 应继承 BaseMembrane"
+            content = organ_file.read_text(encoding="utf-8")
+            assert "BaseMembrane" in content, "ExecutionCoordinator 应继承 BaseMembrane"
 
     def test_energy_ledger_inherits_membrane(self):
         """EnergyLedger 应继承 BaseMembrane"""
         organ_file = get_project_root() / "organs/D-Economy/organs/energy_ledger.py"
         if organ_file.exists():
-            content = organ_file.read_text(encoding='utf-8')
-            assert 'BaseMembrane' in content, "EnergyLedger 应继承 BaseMembrane"
+            content = organ_file.read_text(encoding="utf-8")
+            assert "BaseMembrane" in content, "EnergyLedger 应继承 BaseMembrane"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -105,8 +105,8 @@ class TestForbiddenPatterns:
         for organ_path in core_organs:
             full_path = root / organ_path
             if full_path.exists():
-                content = full_path.read_text(encoding='utf-8')
-                assert 'eval(' not in content, f"{organ_path} 禁止使用 eval()"
+                content = full_path.read_text(encoding="utf-8")
+                assert "eval(" not in content, f"{organ_path} 禁止使用 eval()"
 
     def test_no_exec_in_core_organs(self):
         """核心器官禁止使用 exec()"""
@@ -119,8 +119,8 @@ class TestForbiddenPatterns:
         for organ_path in core_organs:
             full_path = root / organ_path
             if full_path.exists():
-                content = full_path.read_text(encoding='utf-8')
-                assert 'exec(' not in content, f"{organ_path} 禁止使用 exec()"
+                content = full_path.read_text(encoding="utf-8")
+                assert "exec(" not in content, f"{organ_path} 禁止使用 exec()"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -165,7 +165,7 @@ class TestArchitectureStatistics:
     def test_domain_count(self):
         """Domain 数量正确"""
         organs_dir = get_project_root() / "organs"
-        domains = [d for d in organs_dir.iterdir() if d.is_dir() and d.name.startswith('D-')]
+        domains = [d for d in organs_dir.iterdir() if d.is_dir() and d.name.startswith("D-")]
         assert len(domains) >= 4, f"应有至少 4 个 Domain，当前有 {len(domains)} 个"
 
     def test_test_file_count(self):

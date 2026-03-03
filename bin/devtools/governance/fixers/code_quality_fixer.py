@@ -73,7 +73,9 @@ class CodeQualityFixer(BaseFixer):
             )
 
             # Read new content after fix
-            fixed_content = file_path.read_text(encoding="utf-8") if not dry_run else original_content
+            fixed_content = (
+                file_path.read_text(encoding="utf-8") if not dry_run else original_content
+            )
 
             # Parse ruff output to see what was fixed
             fixes = self._parse_ruff_output(result.stdout, result.stderr)

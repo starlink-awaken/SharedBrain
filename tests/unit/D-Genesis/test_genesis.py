@@ -26,11 +26,7 @@ class MockSyscallGateway:
         self.commits = []
 
     def commit(self, file_path, content, operation):
-        self.commits.append({
-            'file_path': file_path,
-            'content': content,
-            'operation': operation
-        })
+        self.commits.append({"file_path": file_path, "content": content, "operation": operation})
         return f"Committed: {file_path}"
 
 
@@ -79,7 +75,10 @@ class DocEvolutionHelper:
         output_dir = self.root / target_dir
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        filename = title.lower().replace(" ", "-").replace("(", "").replace(")", "").replace("/", "-") + ".md"
+        filename = (
+            title.lower().replace(" ", "-").replace("(", "").replace(")", "").replace("/", "-")
+            + ".md"
+        )
         if doc_type == "index":
             filename = "README.md"
 
@@ -168,9 +167,7 @@ class TestOrganIncubation:
     def test_incubate_success(self, incubator):
         """成功孵化器官"""
         result = incubator.incubate_organ(
-            chakra="execution",
-            organ_name="test_organ",
-            purpose="Test purpose"
+            chakra="execution", organ_name="test_organ", purpose="Test purpose"
         )
 
         assert "Committed" in result
@@ -182,7 +179,7 @@ class TestOrganIncubation:
 
         commits = incubator.get_incubated_organs()
         assert len(commits) == 1
-        assert commits[0]['operation'] == "INCUBATE_TEST_ORGAN"
+        assert commits[0]["operation"] == "INCUBATE_TEST_ORGAN"
 
     def test_incubate_with_code_template(self, incubator):
         """使用代码模板孵化"""
@@ -190,7 +187,7 @@ class TestOrganIncubation:
         incubator.incubate_organ("execution", "test_organ", "Purpose", template)
 
         commits = incubator.get_incubated_organs()
-        assert template in commits[0]['content']
+        assert template in commits[0]["content"]
 
     def test_incubate_multiple_organs(self, incubator):
         """孵化多个器官"""
@@ -281,9 +278,7 @@ class TestDocCreation:
         """使用自定义目录创建"""
         custom_dir = tmp_root / "custom" / "dir"
         filepath = evolution_helper.create_doc(
-            "protocol",
-            "Custom Protocol",
-            custom_dir=str(custom_dir)
+            "protocol", "Custom Protocol", custom_dir=str(custom_dir)
         )
 
         assert filepath.exists()

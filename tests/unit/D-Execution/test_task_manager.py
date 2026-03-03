@@ -30,20 +30,21 @@ class TaskManager:
 
     def _init_registry(self):
         if not os.path.exists(self.registry_path):
-            with open(self.registry_path, 'w', encoding='utf-8') as f:
+            with open(self.registry_path, "w", encoding="utf-8") as f:
                 json.dump({"active_tasks": {}, "archived_tasks": []}, f, indent=4)
 
     def _load_registry(self):
-        with open(self.registry_path, encoding='utf-8') as f:
+        with open(self.registry_path, encoding="utf-8") as f:
             return json.load(f)
 
     def _save_registry(self, reg):
-        with open(self.registry_path, 'w', encoding='utf-8') as f:
+        with open(self.registry_path, "w", encoding="utf-8") as f:
             json.dump(reg, f, indent=4)
 
     def create_task(self, task_name, intent, assigned_to="@Prime"):
         """创建新任务"""
         import uuid
+
         reg = self._load_registry()
 
         task_id = f"TASK_{uuid.uuid4().hex[:8]}"
@@ -55,7 +56,7 @@ class TaskManager:
             "created_at": time.time(),
             "commits": [],
             "reflection": None,
-            "task_id": task_id
+            "task_id": task_id,
         }
 
         self._save_registry(reg)
@@ -66,11 +67,9 @@ class TaskManager:
         reg = self._load_registry()
 
         if task_id in reg["active_tasks"]:
-            reg["active_tasks"][task_id]["commits"].append({
-                "causality_id": causality_id,
-                "description": description,
-                "timestamp": time.time()
-            })
+            reg["active_tasks"][task_id]["commits"].append(
+                {"causality_id": causality_id, "description": description, "timestamp": time.time()}
+            )
             self._save_registry(reg)
             return True
         return False
@@ -85,7 +84,7 @@ class TaskManager:
             task["reflection"] = {
                 "summary": reflection_summary,
                 "proposal": next_iteration_proposal,
-                "timestamp": time.time()
+                "timestamp": time.time(),
             }
             reg["archived_tasks"].append(task)
 
@@ -184,9 +183,7 @@ class TestTaskCreation:
     def test_create_task_success(self, task_manager):
         """成功创建任务"""
         task_id = task_manager.create_task(
-            task_name="Test Task",
-            intent="Test intent",
-            assigned_to="@Tester"
+            task_name="Test Task", intent="Test intent", assigned_to="@Tester"
         )
 
         assert task_id.startswith("TASK_")
@@ -247,9 +244,7 @@ class TestTaskChangeManagement:
         task_id = task_manager.create_task("Task", "Intent")
 
         result = task_manager.commit_task_change(
-            task_id,
-            causality_id="CAUSE_001",
-            description="First commit"
+            task_id, causality_id="CAUSE_001", description="First commit"
         )
 
         assert result is True
@@ -271,11 +266,7 @@ class TestTaskChangeManagement:
 
     def test_commit_change_nonexistent_task(self, task_manager):
         """对不存在的任务提交变更"""
-        result = task_manager.commit_task_change(
-            "TASK_NONEXISTENT",
-            "CAUSE_001",
-            "Description"
-        )
+        result = task_manager.commit_task_change("TASK_NONEXISTENT", "CAUSE_001", "Description")
         assert result is False
 
     def test_commit_change_timestamp(self, task_manager):
@@ -306,7 +297,7 @@ class TestTaskCompletion:
         result = task_manager.finish_and_reflect(
             task_id,
             reflection_summary="Task completed successfully",
-            next_iteration_proposal="Improve performance"
+            next_iteration_proposal="Improve performance",
         )
 
         assert result is True
@@ -330,9 +321,7 @@ class TestTaskCompletion:
         task_id = task_manager.create_task("Task", "Intent")
 
         task_manager.finish_and_reflect(
-            task_id,
-            reflection_summary="Summary text",
-            next_iteration_proposal="Proposal text"
+            task_id, reflection_summary="Summary text", next_iteration_proposal="Proposal text"
         )
 
         archived = task_manager.get_archived_tasks()
@@ -343,11 +332,7 @@ class TestTaskCompletion:
 
     def test_finish_nonexistent_task(self, task_manager):
         """闭环不存在的任务"""
-        result = task_manager.finish_and_reflect(
-            "TASK_NONEXISTENT",
-            "Summary",
-            "Proposal"
-        )
+        result = task_manager.finish_and_reflect("TASK_NONEXISTENT", "Summary", "Proposal")
         assert result is False
 
     def test_finish_task_preserves_commits(self, task_manager):
@@ -458,11 +443,7 @@ class TestIntegration:
     def test_full_task_lifecycle(self, task_manager):
         """完整任务生命周期"""
         # 1. 创建任务
-        task_id = task_manager.create_task(
-            "Build Feature",
-            "Implement new feature",
-            "@Developer"
-        )
+        task_id = task_manager.create_task("Build Feature", "Implement new feature", "@Developer")
 
         # 2. 提交变更
         task_manager.commit_task_change(task_id, "C1", "Start development")
@@ -470,9 +451,7 @@ class TestIntegration:
 
         # 3. 闭环复盘
         task_manager.finish_and_reflect(
-            task_id,
-            "Feature completed on time",
-            "Add unit tests in next iteration"
+            task_id, "Feature completed on time", "Add unit tests in next iteration"
         )
 
         # 4. 验证

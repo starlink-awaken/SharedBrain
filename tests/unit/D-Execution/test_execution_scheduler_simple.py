@@ -38,7 +38,8 @@ class ExecutionScheduler:
 
     def initialize(self):
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS tasks (
                 task_id       TEXT    PRIMARY KEY,
                 agent_id      TEXT    NOT NULL,
@@ -50,35 +51,43 @@ class ExecutionScheduler:
                 started_at    REAL,
                 finished_at   REAL,
                 error_log     TEXT
-            )""")
+            )"""
+            )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_priority ON tasks(priority)")
             conn.commit()
 
     def submit_task(self, agent_id, command, context, priority=2):
         import uuid
+
         task_id = f"TASK-{uuid.uuid4().hex[:8]}"
 
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT INTO tasks (task_id, agent_id, command, context, priority, status, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (task_id, agent_id, command, json.dumps(context), priority, "QUEUED", time.time()))
+            """,
+                (task_id, agent_id, command, json.dumps(context), priority, "QUEUED", time.time()),
+            )
             conn.commit()
 
         return task_id
 
     def update_task_status(self, task_id, status, error_log=None):
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 UPDATE tasks SET status = ?, error_log = ? WHERE task_id = ?
-            """, (status, error_log, task_id))
+            """,
+                (status, error_log, task_id),
+            )
             conn.commit()
 
     def get_task_status(self, task_id):
         with self._get_connection() as conn:
             row = conn.execute("SELECT status FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
-            return row['status'] if row else None
+            return row["status"] if row else None
 
     def get_task_info(self, task_id):
         with self._get_connection() as conn:
@@ -87,10 +96,12 @@ class ExecutionScheduler:
 
     def get_next_task(self):
         with self._get_connection() as conn:
-            row = conn.execute("""
+            row = conn.execute(
+                """
                 SELECT * FROM tasks WHERE status = 'QUEUED'
                 ORDER BY priority ASC, created_at ASC LIMIT 1
-            """).fetchone()
+            """
+            ).fetchone()
             return dict(row) if row else None
 
     def start_task(self, task_id):
@@ -98,10 +109,13 @@ class ExecutionScheduler:
 
     def complete_task(self, task_id, output_path=None):
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 UPDATE tasks SET status = 'COMPLETED', finished_at = ?
                 WHERE task_id = ?
-            """, (time.time(), task_id))
+            """,
+                (time.time(), task_id),
+            )
             conn.commit()
 
     def fail_task(self, task_id, error_log):
@@ -120,7 +134,7 @@ class ExecutionScheduler:
     def get_statistics(self):
         with self._get_connection() as conn:
             total = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
-            return {'total_tasks': total}
+            return {"total_tasks": total}
 
     def get_queue_length(self):
         with self._get_connection() as conn:
@@ -158,12 +172,12 @@ class TestInitialization:
     def test_creates_tables(self, scheduler):
         with scheduler._get_connection() as conn:
             tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
-            assert 'tasks' in [t['name'] for t in tables]
+            assert "tasks" in [t["name"] for t in tables]
 
     def test_creates_indexes(self, scheduler):
         with scheduler._get_connection() as conn:
             indexes = conn.execute("SELECT name FROM sqlite_master WHERE type='index'").fetchall()
-            assert 'idx_tasks_status' in [i['name'] for i in indexes]
+            assert "idx_tasks_status" in [i["name"] for i in indexes]
 
 
 # ════════════════════════════════════════════════════════════════
@@ -179,19 +193,19 @@ class TestTaskSubmission:
         assert task_id.startswith("TASK-")
 
         info = scheduler.get_task_info(task_id)
-        assert info['agent_id'] == "agent-001"
-        assert info['status'] == "QUEUED"
+        assert info["agent_id"] == "agent-001"
+        assert info["status"] == "QUEUED"
 
     def test_submit_default_priority(self, scheduler):
         task_id = scheduler.submit_task("agent-001", "cmd", {})
         info = scheduler.get_task_info(task_id)
-        assert info['priority'] == 2
+        assert info["priority"] == 2
 
     def test_submit_with_context(self, scheduler):
         context = {"workspace": "/tmp", "config": {"key": "val"}}
         task_id = scheduler.submit_task("agent-001", "cmd", context)
         info = scheduler.get_task_info(task_id)
-        assert json.loads(info['context']) == context
+        assert json.loads(info["context"]) == context
 
 
 # ════════════════════════════════════════════════════════════════
@@ -211,8 +225,8 @@ class TestStatusManagement:
         task_id = scheduler.submit_task("agent-001", "cmd", {})
         scheduler.update_task_status(task_id, "FAILED", "Test error")
         info = scheduler.get_task_info(task_id)
-        assert info['status'] == "FAILED"
-        assert info['error_log'] == "Test error"
+        assert info["status"] == "FAILED"
+        assert info["error_log"] == "Test error"
 
     def test_get_status(self, scheduler):
         task_id = scheduler.submit_task("agent-001", "cmd", {})
@@ -232,14 +246,14 @@ class TestScheduling:
         task_high = scheduler.submit_task("agent-001", "cmd2", {}, priority=1)
 
         next_task = scheduler.get_next_task()
-        assert next_task['task_id'] == task_high
+        assert next_task["task_id"] == task_high
 
     def test_get_next_task_fifo(self, scheduler):
         task1 = scheduler.submit_task("agent-001", "cmd1", {}, priority=2)
         scheduler.submit_task("agent-001", "cmd2", {}, priority=2)
 
         next_task = scheduler.get_next_task()
-        assert next_task['task_id'] == task1
+        assert next_task["task_id"] == task1
 
     def test_get_next_task_empty(self, scheduler):
         assert scheduler.get_next_task() is None
@@ -255,7 +269,7 @@ class TestScheduling:
         scheduler.complete_task(task_id, "/tmp/out.txt")
 
         info = scheduler.get_task_info(task_id)
-        assert info['status'] == "COMPLETED"
+        assert info["status"] == "COMPLETED"
         # output_path 字段可能不存在于简化版中
 
     def test_fail_task(self, scheduler):
@@ -264,8 +278,8 @@ class TestScheduling:
         scheduler.fail_task(task_id, "Error message")
 
         info = scheduler.get_task_info(task_id)
-        assert info['status'] == "FAILED"
-        assert info['error_log'] == "Error message"
+        assert info["status"] == "FAILED"
+        assert info["error_log"] == "Error message"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -297,7 +311,7 @@ class TestQueryStatistics:
             scheduler.submit_task(f"agent-{i}", f"cmd-{i}", {})
 
         stats = scheduler.get_statistics()
-        assert stats['total_tasks'] == 5
+        assert stats["total_tasks"] == 5
 
     def test_get_queue_length(self, scheduler):
         scheduler.submit_task("agent-001", "cmd1", {})

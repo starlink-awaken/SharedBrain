@@ -41,11 +41,12 @@ class TestLeviathanEvolutionFull(unittest.TestCase):
         mock_ledger.get_balance.return_value = 50000.0
 
         test_db = "tests/system/test_evolution.db"
-        if os.path.exists(test_db): os.remove(test_db)
+        if os.path.exists(test_db):
+            os.remove(test_db)
 
         lock = MetabolicLock()
         digestor = IntentDigestor(db_path=test_db)
-        digestor.lock = lock # 注入锁
+        digestor.lock = lock  # 注入锁
 
         # 2. 模拟研磨过程中的安全检查 (Phase 1)
         intent = "重构系统的核心总线逻辑"
@@ -54,10 +55,10 @@ class TestLeviathanEvolutionFull(unittest.TestCase):
         # 模拟 LLM 返回了一个循环依赖的任务链
         circular_particles = [
             IntentParticle(id="P1", dependencies=["P2"]),
-            IntentParticle(id="P2", dependencies=["P1"])
+            IntentParticle(id="P2", dependencies=["P1"]),
         ]
 
-        with patch.object(digestor, '_dynamic_decomposition', return_value=circular_particles):
+        with patch.object(digestor, "_dynamic_decomposition", return_value=circular_particles):
             res = digestor.digest(root, use_llm=True)
             self.assertEqual(len(res), 0)
             print("✅ [Security] 成功拦截循环依赖死锁")
@@ -67,14 +68,17 @@ class TestLeviathanEvolutionFull(unittest.TestCase):
         mock_hub.call.return_value = {"status": "success", "data": "OK"}
 
         test_cog_db = "tests/system/test_cognitive_evolution.db"
-        if os.path.exists(test_cog_db): os.remove(test_cog_db)
+        if os.path.exists(test_cog_db):
+            os.remove(test_cog_db)
 
         with patch("cognitive_gateway.Hub", mock_hub):
             gateway = CognitiveGateway(db_path=test_cog_db)
             # 注入一个 mock 节点
             with gateway._get_connection() as conn:
-                conn.execute("INSERT INTO cognitive_pools VALUES (?,?,?,?,?,?,?,?,?,?)",
-                             ("m1", "s1", "p1", 9.0, 0.01, 0, "gen", 1.0, "ONLINE", 0))
+                conn.execute(
+                    "INSERT INTO cognitive_pools VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    ("m1", "s1", "p1", 9.0, 0.01, 0, "gen", 1.0, "ONLINE", 0),
+                )
 
             # 模拟向量搜索
             gateway._indexer = MagicMock()
@@ -92,7 +96,9 @@ class TestLeviathanEvolutionFull(unittest.TestCase):
 
         # 4. 动态计费校验 (Phase 3)
         monitor = MetabolicMonitor(mock_ledger)
-        particle = IntentParticle(id="P_REAL", assigned_role="agent-1", stage=MetabolicStage.SYNTHESIZED)
+        particle = IntentParticle(
+            id="P_REAL", assigned_role="agent-1", stage=MetabolicStage.SYNTHESIZED
+        )
         particle.usage = {"prompt_tokens": 1000, "completion_tokens": 500}
 
         monitor.settle(particle)
@@ -111,8 +117,11 @@ class TestLeviathanEvolutionFull(unittest.TestCase):
             print("✅ [Depth] 深度逻辑手术流程验证通过")
 
         # 清理
-        if os.path.exists(test_db): os.remove(test_db)
-        if os.path.exists(test_cog_db): os.remove(test_cog_db)
+        if os.path.exists(test_db):
+            os.remove(test_db)
+        if os.path.exists(test_cog_db):
+            os.remove(test_cog_db)
+
 
 if __name__ == "__main__":
     unittest.main()

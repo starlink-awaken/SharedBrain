@@ -18,9 +18,7 @@ class TestSynapseUsage(unittest.TestCase):
         self.hub.drivers = {
             "synapse-groq": {
                 "tool_id": "synapse-groq",
-                "actions": {
-                    "chat": {"command": "curl ... {{model}} {{prompt}}"}
-                }
+                "actions": {"chat": {"command": "curl ... {{model}} {{prompt}}"}},
             }
         }
 
@@ -31,10 +29,7 @@ class TestSynapseUsage(unittest.TestCase):
         mock_output = {
             "id": "chat-123",
             "choices": [{"message": {"content": "Hello"}}],
-            "usage": {
-                "prompt_tokens": 50,
-                "completion_tokens": 20
-            }
+            "usage": {"prompt_tokens": 50, "completion_tokens": 20},
         }
         mock_run.return_value = MagicMock(returncode=0, stdout=str(mock_output).replace("'", '"'))
 
@@ -43,6 +38,7 @@ class TestSynapseUsage(unittest.TestCase):
         self.assertEqual(res["status"], "success")
         self.assertIn("usage", res)
         self.assertEqual(res["usage"]["prompt_tokens"], 50)
+
 
 if __name__ == "__main__":
     unittest.main()

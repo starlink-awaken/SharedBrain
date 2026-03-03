@@ -83,21 +83,17 @@ class TestExecutionSchedulerInitialization:
     def test_initialization_creates_tables(self, scheduler):
         """初始化应创建数据库表"""
         with scheduler._get_connection() as conn:
-            tables = conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
-            table_names = [t['name'] for t in tables]
-            assert 'tasks' in table_names
+            tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            table_names = [t["name"] for t in tables]
+            assert "tasks" in table_names
 
     def test_initialization_creates_indexes(self, scheduler):
         """初始化应创建索引"""
         with scheduler._get_connection() as conn:
-            indexes = conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='index'"
-            ).fetchall()
-            index_names = [i['name'] for i in indexes]
-            assert 'idx_tasks_status' in index_names
-            assert 'idx_tasks_priority' in index_names
+            indexes = conn.execute("SELECT name FROM sqlite_master WHERE type='index'").fetchall()
+            index_names = [i["name"] for i in indexes]
+            assert "idx_tasks_status" in index_names
+            assert "idx_tasks_priority" in index_names
 
     def test_initialization_creates_directories(self, scheduler):
         """初始化应创建沙盒目录"""
@@ -126,10 +122,7 @@ class TestTaskSubmission:
     def test_submit_task_success(self, scheduler):
         """成功提交任务"""
         task_id = scheduler.submit_task(
-            agent_id="agent-001",
-            command="echo 'Hello'",
-            context={"key": "value"},
-            priority=1
+            agent_id="agent-001", command="echo 'Hello'", context={"key": "value"}, priority=1
         )
 
         assert task_id is not None
@@ -137,52 +130,34 @@ class TestTaskSubmission:
 
         # 验证数据库记录
         with scheduler._get_connection() as conn:
-            row = conn.execute(
-                "SELECT * FROM tasks WHERE task_id = ?", (task_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
             assert row is not None
-            assert row['agent_id'] == "agent-001"
-            assert row['status'] == "QUEUED"
-            assert row['priority'] == 1
+            assert row["agent_id"] == "agent-001"
+            assert row["status"] == "QUEUED"
+            assert row["priority"] == 1
 
     def test_submit_task_default_priority(self, scheduler):
         """默认优先级提交"""
-        task_id = scheduler.submit_task(
-            agent_id="agent-001",
-            command="echo 'Test'",
-            context={}
-        )
+        task_id = scheduler.submit_task(agent_id="agent-001", command="echo 'Test'", context={})
 
         with scheduler._get_connection() as conn:
-            row = conn.execute(
-                "SELECT * FROM tasks WHERE task_id = ?", (task_id,)
-            ).fetchone()
-            assert row['priority'] == 2  # 默认优先级
+            row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+            assert row["priority"] == 2  # 默认优先级
 
     def test_submit_task_with_context(self, scheduler):
         """带上下文提交任务"""
-        context = {
-            "workspace": "/tmp/test",
-            "input_file": "input.txt",
-            "config": {"key": "value"}
-        }
+        context = {"workspace": "/tmp/test", "input_file": "input.txt", "config": {"key": "value"}}
 
-        task_id = scheduler.submit_task(
-            agent_id="agent-001",
-            command="process",
-            context=context
-        )
+        task_id = scheduler.submit_task(agent_id="agent-001", command="process", context=context)
 
         with scheduler._get_connection() as conn:
-            row = conn.execute(
-                "SELECT context FROM tasks WHERE task_id = ?", (task_id,)
-            ).fetchone()
-            stored_context = json.loads(row['context'])
+            row = conn.execute("SELECT context FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+            stored_context = json.loads(row["context"])
             assert stored_context == context
 
     def test_submit_task_queue_full(self, scheduler, monkeypatch):
         """队列满时提交任务"""
-        monkeypatch.setattr(scheduler, 'MAX_QUEUE_SIZE', 2)
+        monkeypatch.setattr(scheduler, "MAX_QUEUE_SIZE", 2)
 
         # 填满队列
         scheduler.submit_task("agent-001", "cmd1", {})
@@ -209,28 +184,21 @@ class TestTaskStatusManagement:
         scheduler.update_task_status(task_id, "RUNNING")
 
         with scheduler._get_connection() as conn:
-            row = conn.execute(
-                "SELECT status FROM tasks WHERE task_id = ?", (task_id,)
-            ).fetchone()
-            assert row['status'] == "RUNNING"
+            row = conn.execute("SELECT status FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+            assert row["status"] == "RUNNING"
 
     def test_update_task_status_with_error(self, scheduler):
         """更新任务状态带错误信息"""
         task_id = scheduler.submit_task("agent-001", "cmd", {})
 
-        scheduler.update_task_status(
-            task_id,
-            "FAILED",
-            error_log="Test error message"
-        )
+        scheduler.update_task_status(task_id, "FAILED", error_log="Test error message")
 
         with scheduler._get_connection() as conn:
             row = conn.execute(
-                "SELECT status, error_log FROM tasks WHERE task_id = ?",
-                (task_id,)
+                "SELECT status, error_log FROM tasks WHERE task_id = ?", (task_id,)
             ).fetchone()
-            assert row['status'] == "FAILED"
-            assert row['error_log'] == "Test error message"
+            assert row["status"] == "FAILED"
+            assert row["error_log"] == "Test error message"
 
     def test_update_nonexistent_task(self, scheduler):
         """更新不存在的任务"""
@@ -248,18 +216,15 @@ class TestTaskStatusManagement:
     def test_get_task_info(self, scheduler):
         """获取任务完整信息"""
         task_id = scheduler.submit_task(
-            agent_id="agent-001",
-            command="test_cmd",
-            context={"key": "value"},
-            priority=1
+            agent_id="agent-001", command="test_cmd", context={"key": "value"}, priority=1
         )
 
         info = scheduler.get_task_info(task_id)
 
-        assert info['task_id'] == task_id
-        assert info['agent_id'] == "agent-001"
-        assert info['command'] == "test_cmd"
-        assert info['priority'] == 1
+        assert info["task_id"] == task_id
+        assert info["agent_id"] == "agent-001"
+        assert info["command"] == "test_cmd"
+        assert info["priority"] == 1
 
 
 # ════════════════════════════════════════════════════════════════
@@ -280,7 +245,7 @@ class TestTaskScheduling:
         next_task = scheduler.get_next_task()
 
         # 应返回最高优先级任务
-        assert next_task['task_id'] == task_high
+        assert next_task["task_id"] == task_high
 
     def test_get_next_task_fifo(self, scheduler):
         """相同优先级按 FIFO 顺序"""
@@ -291,7 +256,7 @@ class TestTaskScheduling:
         next_task = scheduler.get_next_task()
 
         # 应返回先提交的任务
-        assert next_task['task_id'] == task1
+        assert next_task["task_id"] == task1
 
     def test_get_next_task_empty_queue(self, scheduler):
         """空队列获取任务"""
@@ -306,11 +271,10 @@ class TestTaskScheduling:
 
         with scheduler._get_connection() as conn:
             row = conn.execute(
-                "SELECT status, started_at FROM tasks WHERE task_id = ?",
-                (task_id,)
+                "SELECT status, started_at FROM tasks WHERE task_id = ?", (task_id,)
             ).fetchone()
-            assert row['status'] == "RUNNING"
-            assert row['started_at'] is not None
+            assert row["status"] == "RUNNING"
+            assert row["started_at"] is not None
 
     def test_complete_task(self, scheduler):
         """完成任务"""
@@ -321,12 +285,11 @@ class TestTaskScheduling:
 
         with scheduler._get_connection() as conn:
             row = conn.execute(
-                "SELECT status, finished_at, output_path FROM tasks WHERE task_id = ?",
-                (task_id,)
+                "SELECT status, finished_at, output_path FROM tasks WHERE task_id = ?", (task_id,)
             ).fetchone()
-            assert row['status'] == "COMPLETED"
-            assert row['finished_at'] is not None
-            assert row['output_path'] == "/tmp/output.txt"
+            assert row["status"] == "COMPLETED"
+            assert row["finished_at"] is not None
+            assert row["output_path"] == "/tmp/output.txt"
 
     def test_fail_task(self, scheduler):
         """失败任务"""
@@ -337,11 +300,10 @@ class TestTaskScheduling:
 
         with scheduler._get_connection() as conn:
             row = conn.execute(
-                "SELECT status, error_log FROM tasks WHERE task_id = ?",
-                (task_id,)
+                "SELECT status, error_log FROM tasks WHERE task_id = ?", (task_id,)
             ).fetchone()
-            assert row['status'] == "FAILED"
-            assert row['error_log'] == "Test error"
+            assert row["status"] == "FAILED"
+            assert row["error_log"] == "Test error"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -379,7 +341,7 @@ class TestConcurrencyControl:
 
     def test_max_running_tasks_limit(self, scheduler, monkeypatch):
         """最大运行任务数限制"""
-        monkeypatch.setattr(scheduler, 'MAX_RUNNING_TASKS', 2)
+        monkeypatch.setattr(scheduler, "MAX_RUNNING_TASKS", 2)
 
         # 提交并启动 2 个任务
         task1 = scheduler.submit_task("agent-001", "cmd1", {})
@@ -416,7 +378,7 @@ class TestQueryAndStatistics:
         # 获取 COMPLETED 任务
         completed = scheduler.get_tasks_by_status("COMPLETED")
         assert len(completed) == 1
-        assert completed[0]['task_id'] == task1
+        assert completed[0]["task_id"] == task1
 
     def test_get_tasks_by_agent(self, scheduler):
         """按 Agent 获取任务"""
@@ -437,8 +399,8 @@ class TestQueryAndStatistics:
         stats = scheduler.get_statistics()
 
         assert isinstance(stats, dict)
-        assert 'total_tasks' in stats
-        assert stats['total_tasks'] == 5
+        assert "total_tasks" in stats
+        assert stats["total_tasks"] == 5
 
     def test_get_queue_length(self, scheduler):
         """获取队列长度"""

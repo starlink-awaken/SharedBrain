@@ -20,46 +20,46 @@ from pathlib import Path
 
 # 期望的 D-Domain 结构
 EXPECTED_DOMAIN_STRUCTURE = {
-    'D-Execution': ['rules/', 'organs/', 'data/'],
-    'D-Economy': ['rules/', 'organs/', 'data/'],
-    'D-Immunity': ['rules/', 'organs/', 'data/'],
-    'D-Memory': ['rules/', 'organs/', 'data/'],
-    'D-Genesis': ['rules/', 'organs/', 'data/'],
-    'D-Excretion': ['rules/', 'organs/', 'data/'],
+    "D-Execution": ["rules/", "organs/", "data/"],
+    "D-Economy": ["rules/", "organs/", "data/"],
+    "D-Immunity": ["rules/", "organs/", "data/"],
+    "D-Memory": ["rules/", "organs/", "data/"],
+    "D-Genesis": ["rules/", "organs/", "data/"],
+    "D-Excretion": ["rules/", "organs/", "data/"],
 }
 
 # 分层依赖规则 (上层不能直接依赖下层)
 LAYER_DEPENDENCY_RULES = {
-    'L-2': ['L-1', 'L0', 'L1', 'L2', 'L3', 'L4'],  # 起源层可访问所有层
-    'L0': ['L1', 'L2', 'L3', 'L4'],  # 基因组层可访问下层
-    'L1': ['L2', 'L3', 'L4'],  # 意图层可访问下层
-    'L2': ['L3', 'L4'],  # 法律层可访问下层
-    'L3': ['L4'],  # 功能域层只可访问运营层
-    'L4': [],  # 运营层不可访问上层
+    "L-2": ["L-1", "L0", "L1", "L2", "L3", "L4"],  # 起源层可访问所有层
+    "L0": ["L1", "L2", "L3", "L4"],  # 基因组层可访问下层
+    "L1": ["L2", "L3", "L4"],  # 意图层可访问下层
+    "L2": ["L3", "L4"],  # 法律层可访问下层
+    "L3": ["L4"],  # 功能域层只可访问运营层
+    "L4": [],  # 运营层不可访问上层
 }
 
 # 命名规范前缀
 NAMING_PREFIX_RULES = {
-    'R0-': '最高优先级规则',
-    'R1-': '高优先级规则',
-    'R2-': '中优先级规则',
-    'R3-': '低优先级规则',
-    'ACT': '现役',
-    'HER': '遗产',
-    'ARC': '存档',
+    "R0-": "最高优先级规则",
+    "R1-": "高优先级规则",
+    "R2-": "中优先级规则",
+    "R3-": "低优先级规则",
+    "ACT": "现役",
+    "HER": "遗产",
+    "ARC": "存档",
 }
 
 # 禁止的导入模式
 FORBIDDEN_IMPORTS = [
-    'importlib.reload',  # 禁止动态重载
-    'eval(',  # 禁止 eval
-    'exec(',  # 禁止 exec
+    "importlib.reload",  # 禁止动态重载
+    "eval(",  # 禁止 eval
+    "exec(",  # 禁止 exec
 ]
 
 # 细胞膜协议要求
 MEMBRANE_PROTOCOL_REQUIREMENTS = [
-    'BaseMembrane',  # 必须继承基础膜
-    '_constraint_check',  # 必须有约束检查
+    "BaseMembrane",  # 必须继承基础膜
+    "_constraint_check",  # 必须有约束检查
 ]
 
 
@@ -83,9 +83,9 @@ def find_python_files(directory, pattern="*.py"):
 def check_file_has_frontmatter(filepath):
     """检查文件是否有 YAML frontmatter"""
     try:
-        with open(filepath, encoding='utf-8') as f:
+        with open(filepath, encoding="utf-8") as f:
             first_line = f.readline().strip()
-            return first_line == '---'
+            return first_line == "---"
     except Exception:
         return False
 
@@ -93,9 +93,9 @@ def check_file_has_frontmatter(filepath):
 def check_file_inherits_membrane(filepath):
     """检查文件是否继承 BaseMembrane"""
     try:
-        with open(filepath, encoding='utf-8') as f:
+        with open(filepath, encoding="utf-8") as f:
             content = f.read()
-            return 'BaseMembrane' in content
+            return "BaseMembrane" in content
     except Exception:
         return False
 
@@ -103,7 +103,7 @@ def check_file_inherits_membrane(filepath):
 def parse_imports(filepath):
     """解析文件导入"""
     try:
-        with open(filepath, encoding='utf-8') as f:
+        with open(filepath, encoding="utf-8") as f:
             tree = ast.parse(f.read())
 
         imports = []
@@ -193,8 +193,7 @@ class TestLayerDependencyRules:
         for organ_path in organs_to_check:
             full_path = root / organ_path
             if full_path.exists():
-                assert check_file_inherits_membrane(full_path), \
-                    f"{organ_path} 应继承 BaseMembrane"
+                assert check_file_inherits_membrane(full_path), f"{organ_path} 应继承 BaseMembrane"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -214,9 +213,8 @@ class TestNamingConvention:
             for md_file in md_files:
                 name = md_file.name
                 # 检查是否有 R0/R1/R2 等前缀
-                has_prefix = any(name.startswith(prefix) for prefix in ['R0-', 'R1-', 'R2-', 'R3-'])
-                assert has_prefix or name.startswith('R0-ACT'), \
-                    f"DNA 文件 {name} 应有优先级前缀"
+                has_prefix = any(name.startswith(prefix) for prefix in ["R0-", "R1-", "R2-", "R3-"])
+                assert has_prefix or name.startswith("R0-ACT"), f"DNA 文件 {name} 应有优先级前缀"
 
     def test_organ_files_have_naming_pattern(self):
         """器官文件应有命名模式"""
@@ -229,8 +227,7 @@ class TestNamingConvention:
                 name = py_file.name
                 if name != "__init__.py":
                     # 检查是否使用 snake_case
-                    assert name.islower() or '_' in name, \
-                        f"器官文件 {name} 应使用 snake_case 命名"
+                    assert name.islower() or "_" in name, f"器官文件 {name} 应使用 snake_case 命名"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -254,9 +251,8 @@ class TestMembraneProtocol:
         for organ_path in core_organs:
             full_path = root / organ_path
             if full_path.exists():
-                content = full_path.read_text(encoding='utf-8')
-                assert 'BaseMembrane' in content, \
-                    f"{organ_path} 应继承 BaseMembrane"
+                content = full_path.read_text(encoding="utf-8")
+                assert "BaseMembrane" in content, f"{organ_path} 应继承 BaseMembrane"
 
     def test_constraint_check_usage(self):
         """约束检查使用"""
@@ -270,12 +266,11 @@ class TestMembraneProtocol:
         for organ_path in organs_with_constraints:
             full_path = root / organ_path
             if full_path.exists():
-                content = full_path.read_text(encoding='utf-8')
+                content = full_path.read_text(encoding="utf-8")
                 # 检查是否有约束检查调用
-                has_constraint = '_constraint_check' in content or 'constraint' in content.lower()
+                has_constraint = "_constraint_check" in content or "constraint" in content.lower()
                 # 这是一个宽松检查
-                assert has_constraint or 'BaseMembrane' in content, \
-                    f"{organ_path} 应有约束检查机制"
+                assert has_constraint or "BaseMembrane" in content, f"{organ_path} 应有约束检查机制"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -296,8 +291,8 @@ class TestSoulConstitutionConstraints:
         referencing_files = []
         for py_file in find_python_files("organs"):
             try:
-                content = py_file.read_text(encoding='utf-8')
-                if 'SOUL' in content or 'Prime' in content:
+                content = py_file.read_text(encoding="utf-8")
+                if "SOUL" in content or "Prime" in content:
                     referencing_files.append(str(py_file))
             except Exception:
                 pass
@@ -311,8 +306,8 @@ class TestSoulConstitutionConstraints:
         truth_seeking_files = []
         for py_file in find_python_files("nucleus/Z-Core"):
             try:
-                content = py_file.read_text(encoding='utf-8')
-                if 'TruthSeeking' in content or 'truth' in content.lower():
+                content = py_file.read_text(encoding="utf-8")
+                if "TruthSeeking" in content or "truth" in content.lower():
                     truth_seeking_files.append(str(py_file))
             except Exception:
                 pass
@@ -335,14 +330,13 @@ class TestForbiddenPatterns:
 
         for py_file in find_python_files("organs"):
             try:
-                content = py_file.read_text(encoding='utf-8')
-                if re.search(r'\beval\(', content):
+                content = py_file.read_text(encoding="utf-8")
+                if re.search(r"\beval\(", content):
                     forbidden_files.append(str(py_file))
             except Exception:
                 pass
 
-        assert len(forbidden_files) == 0, \
-            f"以下文件使用了禁止的 eval(): {forbidden_files}"
+        assert len(forbidden_files) == 0, f"以下文件使用了禁止的 eval(): {forbidden_files}"
 
     def test_no_exec_usage(self):
         """禁止使用 exec()"""
@@ -350,14 +344,13 @@ class TestForbiddenPatterns:
 
         for py_file in find_python_files("organs"):
             try:
-                content = py_file.read_text(encoding='utf-8')
-                if 'exec(' in content:
+                content = py_file.read_text(encoding="utf-8")
+                if "exec(" in content:
                     forbidden_files.append(str(py_file))
             except Exception:
                 pass
 
-        assert len(forbidden_files) == 0, \
-            f"以下文件使用了禁止的 exec(): {forbidden_files}"
+        assert len(forbidden_files) == 0, f"以下文件使用了禁止的 exec(): {forbidden_files}"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -376,7 +369,7 @@ class TestDocumentationCompleteness:
             py_files = [f for f in organs_dir.glob("*.py") if f.name != "__init__.py"]
             for py_file in py_files[:10]:  # 限制检查数
                 try:
-                    with open(py_file, encoding='utf-8') as f:
+                    with open(py_file, encoding="utf-8") as f:
                         content = f.read()
                         has_docstring = '"""' in content or "'''" in content
                         assert has_docstring, f"{py_file.name} 应有文档字符串"

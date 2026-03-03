@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from . import GovernanceAction, AuditFilters, AuditRecord, Policy
+    from . import AuditFilters, AuditRecord, GovernanceAction, Policy
 
 from . import BaseAuditor
 
@@ -35,7 +35,11 @@ class PolicyAuditor(BaseAuditor):
 
     def __init__(self, policy_path: str | None = None):
         super().__init__(name="policy_auditor")
-        self.policy_path = Path(policy_path) if policy_path else Path.cwd() / "bin" / "devtools" / "governance" / "data" / "policies.json"
+        self.policy_path = (
+            Path(policy_path)
+            if policy_path
+            else Path.cwd() / "bin" / "devtools" / "governance" / "data" / "policies.json"
+        )
         self.policies = self._load_policies()
 
     def _do_audit(self, action: GovernanceAction) -> AuditRecord:
@@ -64,7 +68,7 @@ class PolicyAuditor(BaseAuditor):
 
         return record
 
-    def _do_query(self, filters: "AuditFilters | None" = None) -> list[AuditRecord]:
+    def _do_query(self, filters: AuditFilters | None = None) -> list[AuditRecord]:
         """Query audit records with optional filters."""
         # For policy auditor, we don't store records separately
         # They are handled by the action auditor
@@ -114,7 +118,7 @@ class PolicyAuditor(BaseAuditor):
 
         return violations
 
-    def _load_policies(self) -> dict[str, "Policy"]:
+    def _load_policies(self) -> dict[str, Policy]:
         """Load policies from JSON file."""
         if not self.policy_path.exists():
             # Create default policies
@@ -144,7 +148,7 @@ class PolicyAuditor(BaseAuditor):
             # Return default policies if file is corrupted
             return self._create_default_policies()
 
-    def _create_default_policies(self) -> dict[str, "Policy"]:
+    def _create_default_policies(self) -> dict[str, Policy]:
         """Create default governance policies."""
         from .. import Policy
 

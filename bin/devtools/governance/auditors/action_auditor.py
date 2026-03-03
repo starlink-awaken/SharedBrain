@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from . import GovernanceAction, AuditFilters, AuditRecord
+    from . import AuditFilters, AuditRecord, GovernanceAction
 
 from . import BaseAuditor
 
@@ -34,7 +34,11 @@ class ActionAuditor(BaseAuditor):
 
     def __init__(self, audit_log_path: str | None = None):
         super().__init__(name="action_auditor")
-        self.audit_log_path = Path(audit_log_path) if audit_log_path else Path.cwd() / "bin" / "devtools" / "governance" / "data" / "audit_log.json"
+        self.audit_log_path = (
+            Path(audit_log_path)
+            if audit_log_path
+            else Path.cwd() / "bin" / "devtools" / "governance" / "data" / "audit_log.json"
+        )
         self.audit_log_path.parent.mkdir(parents=True, exist_ok=True)
 
     def _do_audit(self, action: GovernanceAction) -> AuditRecord:
@@ -60,9 +64,8 @@ class ActionAuditor(BaseAuditor):
 
         return record
 
-    def _do_query(self, filters: "AuditFilters | None" = None) -> list[AuditRecord]:
+    def _do_query(self, filters: AuditFilters | None = None) -> list[AuditRecord]:
         """Query audit records with optional filters."""
-        from . import AuditRecord
 
         # Load all records
         records = self._load_records()
@@ -121,7 +124,7 @@ class ActionAuditor(BaseAuditor):
             },
         }
 
-    def _apply_filters(self, records: list[dict], filters: "AuditFilters") -> list[dict]:
+    def _apply_filters(self, records: list[dict], filters: AuditFilters) -> list[dict]:
         """Apply filters to audit records."""
         filtered = records
 
@@ -133,7 +136,9 @@ class ActionAuditor(BaseAuditor):
 
         if filters.start_time:
             start_time = filters.start_time.isoformat()
-            filtered = [r for r in filtered if r.get("audited_at") and r["audited_at"] >= start_time]
+            filtered = [
+                r for r in filtered if r.get("audited_at") and r["audited_at"] >= start_time
+            ]
 
         if filters.end_time:
             end_time = filters.end_time.isoformat()

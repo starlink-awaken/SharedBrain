@@ -11,13 +11,13 @@ repo_root = Path(__file__).parent.parent.parent.parent
 if str(repo_root) not in sys.path:
     sys.path.insert(0, str(repo_root))
 
-from bin.devtools.governance import Issue, ScanContext, GovernanceAction
-from bin.devtools.governance.orchestrator import get_orchestrator
+from bin.devtools.governance import GovernanceAction, Issue
+from bin.devtools.governance.auditors.action_auditor import ActionAuditor
+from bin.devtools.governance.auditors.policy_auditor import PolicyAuditor
 from bin.devtools.governance.fixers.code_quality_fixer import CodeQualityFixer
 from bin.devtools.governance.fixers.format_fixer import FormatFixer
 from bin.devtools.governance.fixers.metadata_fixer import MetadataFixer
-from bin.devtools.governance.auditors.action_auditor import ActionAuditor
-from bin.devtools.governance.auditors.policy_auditor import PolicyAuditor
+from bin.devtools.governance.orchestrator import get_orchestrator
 
 
 def test_fixers():
@@ -67,7 +67,7 @@ def test_fixers():
     print(f"   Can fix metadata issue: {can_fix}")
 
     if can_fix:
-        print(f"   Running dry-run fix...")
+        print("   Running dry-run fix...")
         result = metadata_fixer.fix(metadata_issue, dry_run=True)
         print(f"   Fix success: {result.success}")
         if result.success:
@@ -80,7 +80,7 @@ def test_fixers():
     print(f"   Can fix code quality issue: {can_fix}")
 
     if can_fix:
-        print(f"   Running dry-run fix...")
+        print("   Running dry-run fix...")
         result = code_quality_fixer.fix(code_quality_issue, dry_run=True)
         print(f"   Fix success: {result.success}")
         if result.success:
@@ -93,7 +93,7 @@ def test_fixers():
     print(f"   Can fix format issue: {can_fix}")
 
     if can_fix:
-        print(f"   Running dry-run fix...")
+        print("   Running dry-run fix...")
         result = format_fixer.fix(format_issue, dry_run=True)
         print(f"   Fix success: {result.success}")
         if result.success:
@@ -167,7 +167,7 @@ def test_auditors():
 
     # Query records from action auditor
     print("\n🔍 Querying audit records...")
-    from bin.devtools.governance import AuditFilters
+    from bin.devtools.governance.auditors import AuditFilters
 
     records = action_auditor.query(AuditFilters(action_type="scan"))
     print(f"   Found {len(records)} audit records")
@@ -217,7 +217,7 @@ async def test_orchestrator_integration():
     print(f"   Failed fixes: {sum(1 for r in fix_result.fix_results if not r.success)}")
 
     if fix_result.fix_results:
-        print(f"\n   Fix results:")
+        print("\n   Fix results:")
         for result in fix_result.fix_results:
             print(f"      - {result.issue_id}: {'✅' if result.success else '❌'}")
             if result.changes_made:

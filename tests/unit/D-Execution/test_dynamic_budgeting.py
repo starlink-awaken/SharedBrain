@@ -29,7 +29,7 @@ class TestDynamicBudgetingLoop(unittest.TestCase):
             assigned_role="agent-1",
             stage=MetabolicStage.SYNTHESIZED,
             expected_nectar=5.0,
-            usage=usage_data
+            usage=usage_data,
         )
 
         # 2. 触发结算
@@ -40,14 +40,12 @@ class TestDynamicBudgetingLoop(unittest.TestCase):
             agent_id="agent-1",
             operation="INTENT_EXECUTION",
             ref_id="INTENT-TOKEN-TEST",
-            usage=usage_data
+            usage=usage_data,
         )
 
         # 4. 验证奖励发放
-        self.ledger.credit_eu.assert_called_with(
-            amount=5.0,
-            memo="Nectar for INTENT-TOKEN-TEST"
-        )
+        self.ledger.credit_eu.assert_called_with(amount=5.0, memo="Nectar for INTENT-TOKEN-TEST")
+
 
 if __name__ == "__main__":
     unittest.main()

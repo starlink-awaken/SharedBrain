@@ -69,7 +69,8 @@ class CapabilityRegistry:
 
     def initialize(self):
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS agents (
                 instance_id    TEXT PRIMARY KEY,
                 agent_id       TEXT NOT NULL,
@@ -79,33 +80,39 @@ class CapabilityRegistry:
                 current_load   INTEGER NOT NULL DEFAULT 0,
                 status         TEXT NOT NULL,
                 last_seen      REAL NOT NULL
-            )""")
-            conn.execute("""
+            )"""
+            )
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS pending_tasks (
                 task_id    TEXT PRIMARY KEY,
                 required_capabilities TEXT NOT NULL,
                 priority   INTEGER NOT NULL,
                 created_at REAL NOT NULL
-            )""")
+            )"""
+            )
             conn.commit()
 
     def register_agent(self, card: AgentCard) -> bool:
         """注册 Agent"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO agents
                 (instance_id, agent_id, persona, capabilities, max_concurrency, current_load, status, last_seen)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                card.agent_instance_id,
-                card.agent_id,
-                card.persona,
-                json.dumps(card.capabilities),
-                card.max_concurrency,
-                0,
-                "ONLINE",
-                time.time()
-            ))
+            """,
+                (
+                    card.agent_instance_id,
+                    card.agent_id,
+                    card.persona,
+                    json.dumps(card.capabilities),
+                    card.max_concurrency,
+                    0,
+                    "ONLINE",
+                    time.time(),
+                ),
+            )
             conn.commit()
         return True
 
@@ -127,9 +134,7 @@ class CapabilityRegistry:
     def get_online_agents(self) -> list:
         """获取所有在线 Agent"""
         with self._get_connection() as conn:
-            rows = conn.execute(
-                "SELECT * FROM agents WHERE status = 'ONLINE'"
-            ).fetchall()
+            rows = conn.execute("SELECT * FROM agents WHERE status = 'ONLINE'").fetchall()
             return [dict(row) for row in rows]
 
     def find_agents_by_capability(self, capability: str) -> list:
@@ -137,22 +142,20 @@ class CapabilityRegistry:
         with self._get_connection() as conn:
             rows = conn.execute(
                 "SELECT * FROM agents WHERE status = 'ONLINE' AND capabilities LIKE ?",
-                (f'%"{capability}"%',)
+                (f'%"{capability}"%',),
             ).fetchall()
             return [dict(row) for row in rows]
 
     def submit_task(self, task: TaskRequest) -> bool:
         """提交任务"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT INTO pending_tasks (task_id, required_capabilities, priority, created_at)
                 VALUES (?, ?, ?, ?)
-            """, (
-                task.task_id,
-                json.dumps(task.required_capabilities),
-                task.priority,
-                time.time()
-            ))
+            """,
+                (task.task_id, json.dumps(task.required_capabilities), task.priority, time.time()),
+            )
             conn.commit()
         return True
 
@@ -169,7 +172,7 @@ class CapabilityRegistry:
         with self._get_connection() as conn:
             conn.execute(
                 "UPDATE agents SET current_load = ?, last_seen = ? WHERE instance_id = ?",
-                (load, time.time(), instance_id)
+                (load, time.time(), instance_id),
             )
             conn.commit()
         return True
@@ -178,8 +181,7 @@ class CapabilityRegistry:
         """更新心跳"""
         with self._get_connection() as conn:
             conn.execute(
-                "UPDATE agents SET last_seen = ? WHERE instance_id = ?",
-                (time.time(), instance_id)
+                "UPDATE agents SET last_seen = ? WHERE instance_id = ?", (time.time(), instance_id)
             )
             conn.commit()
         return True
@@ -188,14 +190,11 @@ class CapabilityRegistry:
         """检查过期 Agent"""
         threshold = time.time() - self.HEARTBEAT_TIMEOUT
         with self._get_connection() as conn:
-            conn.execute(
-                "UPDATE agents SET status = 'OFFLINE' WHERE last_seen < ?",
-                (threshold,)
-            )
+            conn.execute("UPDATE agents SET status = 'OFFLINE' WHERE last_seen < ?", (threshold,))
             conn.commit()
-            return conn.execute(
-                "SELECT COUNT(*) FROM agents WHERE status = 'OFFLINE'"
-            ).fetchone()[0]
+            return conn.execute("SELECT COUNT(*) FROM agents WHERE status = 'OFFLINE'").fetchone()[
+                0
+            ]
 
     def subscribe(self, capability: str, callback) -> None:
         """订阅能力事件"""
@@ -216,15 +215,11 @@ class CapabilityRegistry:
         """获取统计信息"""
         with self._get_connection() as conn:
             total = conn.execute("SELECT COUNT(*) FROM agents").fetchone()[0]
-            online = conn.execute(
-                "SELECT COUNT(*) FROM agents WHERE status = 'ONLINE'"
-            ).fetchone()[0]
+            online = conn.execute("SELECT COUNT(*) FROM agents WHERE status = 'ONLINE'").fetchone()[
+                0
+            ]
             pending = conn.execute("SELECT COUNT(*) FROM pending_tasks").fetchone()[0]
-            return {
-                "total_agents": total,
-                "online_agents": online,
-                "pending_tasks": pending
-            }
+            return {"total_agents": total, "online_agents": online, "pending_tasks": pending}
 
 
 # ── Fixtures ─────────────────────────────────────────────────
@@ -251,18 +246,14 @@ def sample_agent_card():
         persona="Test Agent",
         capabilities=["code.review", "test.write"],
         max_concurrency=5,
-        endpoint="local"
+        endpoint="local",
     )
 
 
 @pytest.fixture
 def sample_task_request():
     """创建示例任务请求"""
-    return TaskRequest(
-        task_id="task-001",
-        required_capabilities=["code.review"],
-        priority=1
-    )
+    return TaskRequest(task_id="task-001", required_capabilities=["code.review"], priority=1)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -275,12 +266,10 @@ class TestInitialization:
 
     def test_creates_tables(self, registry):
         with registry._get_connection() as conn:
-            tables = conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
-            table_names = [t['name'] for t in tables]
-            assert 'agents' in table_names
-            assert 'pending_tasks' in table_names
+            tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            table_names = [t["name"] for t in tables]
+            assert "agents" in table_names
+            assert "pending_tasks" in table_names
 
     def test_initial_empty_state(self, registry):
         agents = registry.get_online_agents()
@@ -290,9 +279,9 @@ class TestInitialization:
         assert len(tasks) == 0
 
         stats = registry.get_statistics()
-        assert stats['total_agents'] == 0
-        assert stats['online_agents'] == 0
-        assert stats['pending_tasks'] == 0
+        assert stats["total_agents"] == 0
+        assert stats["online_agents"] == 0
+        assert stats["pending_tasks"] == 0
 
 
 # ════════════════════════════════════════════════════════════════
@@ -309,8 +298,8 @@ class TestAgentRegistration:
 
         agent = registry.get_agent("inst-001")
         assert agent is not None
-        assert agent['agent_id'] == "agent-001"
-        assert agent['status'] == "ONLINE"
+        assert agent["agent_id"] == "agent-001"
+        assert agent["status"] == "ONLINE"
 
     def test_register_multiple_agents(self, registry):
         for i in range(5):
@@ -318,7 +307,7 @@ class TestAgentRegistration:
                 agent_id=f"agent-{i}",
                 agent_instance_id=f"inst-{i}",
                 persona=f"Agent {i}",
-                capabilities=[f"cap-{i}"]
+                capabilities=[f"cap-{i}"],
             )
             registry.register_agent(card)
 
@@ -338,7 +327,7 @@ class TestAgentRegistration:
         registry.update_agent_load("inst-001", 3)
 
         agent = registry.get_agent("inst-001")
-        assert agent['current_load'] == 3
+        assert agent["current_load"] == 3
 
     def test_get_nonexistent_agent(self, registry):
         agent = registry.get_agent("nonexistent")
@@ -360,13 +349,13 @@ class TestCapabilityDiscovery:
                 agent_id=f"agent-{cap}",
                 agent_instance_id=f"inst-{cap}",
                 persona=f"Agent {cap}",
-                capabilities=[cap]
+                capabilities=[cap],
             )
             registry.register_agent(card)
 
         agents = registry.find_agents_by_capability("code.review")
         assert len(agents) == 1
-        assert agents[0]['agent_id'] == "agent-code.review"
+        assert agents[0]["agent_id"] == "agent-code.review"
 
     def test_find_agents_multiple_capabilities(self, registry):
         # 注册有多个能力的 Agent
@@ -374,7 +363,7 @@ class TestCapabilityDiscovery:
             agent_id="agent-multi",
             agent_instance_id="inst-multi",
             persona="Multi Agent",
-            capabilities=["code.review", "test.write", "doc.generate"]
+            capabilities=["code.review", "test.write", "doc.generate"],
         )
         registry.register_agent(card)
 
@@ -396,36 +385,30 @@ class TestTaskManagement:
 
         tasks = registry.get_pending_tasks()
         assert len(tasks) == 1
-        assert tasks[0]['task_id'] == "task-001"
+        assert tasks[0]["task_id"] == "task-001"
 
     def test_submit_multiple_tasks(self, registry):
         for i in range(5):
-            task = TaskRequest(
-                task_id=f"task-{i}",
-                required_capabilities=["cap"],
-                priority=i
-            )
+            task = TaskRequest(task_id=f"task-{i}", required_capabilities=["cap"], priority=i)
             registry.submit_task(task)
 
         tasks = registry.get_pending_tasks()
         assert len(tasks) == 5
         # 应按优先级排序
-        assert tasks[0]['priority'] == 0
+        assert tasks[0]["priority"] == 0
 
     def test_task_priority_ordering(self, registry):
         # 提交不同优先级的任务
         for priority in [3, 1, 2]:
             task = TaskRequest(
-                task_id=f"task-p{priority}",
-                required_capabilities=["cap"],
-                priority=priority
+                task_id=f"task-p{priority}", required_capabilities=["cap"], priority=priority
             )
             registry.submit_task(task)
 
         tasks = registry.get_pending_tasks()
-        assert tasks[0]['priority'] == 1
-        assert tasks[1]['priority'] == 2
-        assert tasks[2]['priority'] == 3
+        assert tasks[0]["priority"] == 1
+        assert tasks[1]["priority"] == 2
+        assert tasks[2]["priority"] == 3
 
 
 # ════════════════════════════════════════════════════════════════
@@ -445,7 +428,7 @@ class TestHeartbeatAndStatus:
         registry.heartbeat("inst-001")
 
         agent = registry.get_agent("inst-001")
-        assert agent['last_seen'] > agent['created_at'] if 'created_at' in agent else True
+        assert agent["last_seen"] > agent["created_at"] if "created_at" in agent else True
 
     def test_check_stale_agents(self, registry, sample_agent_card):
         registry.register_agent(sample_agent_card)
@@ -454,8 +437,7 @@ class TestHeartbeatAndStatus:
         with registry._get_connection() as conn:
             old_time = time.time() - registry.HEARTBEAT_TIMEOUT - 10
             conn.execute(
-                "UPDATE agents SET last_seen = ? WHERE instance_id = ?",
-                (old_time, "inst-001")
+                "UPDATE agents SET last_seen = ? WHERE instance_id = ?", (old_time, "inst-001")
             )
             conn.commit()
 
@@ -463,7 +445,7 @@ class TestHeartbeatAndStatus:
         assert stale_count >= 1
 
         agent = registry.get_agent("inst-001")
-        assert agent['status'] == "OFFLINE"
+        assert agent["status"] == "OFFLINE"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -519,9 +501,9 @@ class TestStatistics:
 
     def test_get_statistics(self, registry):
         stats = registry.get_statistics()
-        assert 'total_agents' in stats
-        assert 'online_agents' in stats
-        assert 'pending_tasks' in stats
+        assert "total_agents" in stats
+        assert "online_agents" in stats
+        assert "pending_tasks" in stats
 
     def test_statistics_accuracy(self, registry):
         # 添加 Agent
@@ -530,22 +512,19 @@ class TestStatistics:
                 agent_id=f"agent-{i}",
                 agent_instance_id=f"inst-{i}",
                 persona="Test",
-                capabilities=["cap"]
+                capabilities=["cap"],
             )
             registry.register_agent(card)
 
         # 添加任务
         for i in range(2):
-            task = TaskRequest(
-                task_id=f"task-{i}",
-                required_capabilities=["cap"]
-            )
+            task = TaskRequest(task_id=f"task-{i}", required_capabilities=["cap"])
             registry.submit_task(task)
 
         stats = registry.get_statistics()
-        assert stats['total_agents'] == 3
-        assert stats['online_agents'] == 3
-        assert stats['pending_tasks'] == 2
+        assert stats["total_agents"] == 3
+        assert stats["online_agents"] == 3
+        assert stats["pending_tasks"] == 2
 
 
 # ════════════════════════════════════════════════════════════════
@@ -566,7 +545,7 @@ class TestConcurrency:
                     agent_id=f"agent-{thread_id}",
                     agent_instance_id=f"inst-{thread_id}",
                     persona="Test",
-                    capabilities=["cap"]
+                    capabilities=["cap"],
                 )
                 registry.register_agent(card)
             except Exception as e:
@@ -581,7 +560,7 @@ class TestConcurrency:
 
         assert len(errors) == 0
         stats = registry.get_statistics()
-        assert stats['total_agents'] == 10
+        assert stats["total_agents"] == 10
 
     def test_concurrent_task_submission(self, registry):
         errors = []
@@ -589,10 +568,7 @@ class TestConcurrency:
 
         def submit(thread_id):
             try:
-                task = TaskRequest(
-                    task_id=f"task-{thread_id}",
-                    required_capabilities=["cap"]
-                )
+                task = TaskRequest(task_id=f"task-{thread_id}", required_capabilities=["cap"])
                 registry.submit_task(task)
             except Exception as e:
                 with lock:
@@ -606,7 +582,7 @@ class TestConcurrency:
 
         assert len(errors) == 0
         stats = registry.get_statistics()
-        assert stats['pending_tasks'] == 20
+        assert stats["pending_tasks"] == 20
 
 
 # ════════════════════════════════════════════════════════════════
@@ -626,7 +602,7 @@ class TestPerformance:
                 agent_id=f"agent-{i}",
                 agent_instance_id=f"inst-{i}",
                 persona="Test",
-                capabilities=["cap"]
+                capabilities=["cap"],
             )
             registry.register_agent(card)
         elapsed_ms = (time.perf_counter() - start) * 1000 / iterations
@@ -639,10 +615,7 @@ class TestPerformance:
 
         start = time.perf_counter()
         for i in range(iterations):
-            task = TaskRequest(
-                task_id=f"task-{i}",
-                required_capabilities=["cap"]
-            )
+            task = TaskRequest(task_id=f"task-{i}", required_capabilities=["cap"])
             registry.submit_task(task)
         elapsed_ms = (time.perf_counter() - start) * 1000 / iterations
 
@@ -656,7 +629,7 @@ class TestPerformance:
                 agent_id=f"agent-{i}",
                 agent_instance_id=f"inst-{i}",
                 persona="Test",
-                capabilities=["code.review"]
+                capabilities=["code.review"],
             )
             registry.register_agent(card)
 

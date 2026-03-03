@@ -99,7 +99,9 @@ class FormatFixer(BaseFixer):
             )
 
             # Read new content after formatting
-            fixed_content = file_path.read_text(encoding="utf-8") if not dry_run else original_content
+            fixed_content = (
+                file_path.read_text(encoding="utf-8") if not dry_run else original_content
+            )
 
             # Check if formatting was applied
             if fixed_content == original_content:

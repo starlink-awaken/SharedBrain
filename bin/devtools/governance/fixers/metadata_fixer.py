@@ -26,7 +26,6 @@ if TYPE_CHECKING:
 
 from . import BaseFixer, FixResult
 
-
 # Default values for different layers
 DEFAULT_VALUES = {
     "L0-Genome": {
@@ -267,7 +266,9 @@ class MetadataFixer(BaseFixer):
         # Remove duplicates
         return list(dict.fromkeys(tags))
 
-    def _update_yaml_frontmatter(self, content: str, missing_fields: list[str], file_path: Path) -> str | None:
+    def _update_yaml_frontmatter(
+        self, content: str, missing_fields: list[str], file_path: Path
+    ) -> str | None:
         """Update YAML frontmatter with missing fields."""
         yaml_match = re.match(r"^---\n(.*?)\n---", content, re.DOTALL)
 
