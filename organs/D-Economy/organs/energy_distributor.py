@@ -10,7 +10,6 @@ Constraint: "[!!] ENERGY_CONSERVATION_AXIOM"
 Summary: '能量分配器 (EnergyDistributor)：负责在意图粒子 DAG 中分配与重新平衡 EU 预算。'
 ---
 """
-import os
 from typing import List, Dict, Optional, Any
 from base_membrane import BaseMembrane
 

@@ -11,6 +11,7 @@ Summary: '冲突仲裁器 (ConflictArbitrator)：负责解决多 Agent 协作中
 ---
 """
 import os
+import sys
 from typing import Any, Optional
 
 from base_membrane import BaseMembrane
@@ -110,6 +111,3 @@ class ConflictArbitrator(BaseMembrane):
 
     def validate_internal_state(self) -> bool:
         return True
-
-
-import sys

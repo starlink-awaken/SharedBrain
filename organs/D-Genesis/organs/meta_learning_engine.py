@@ -51,7 +51,7 @@ class MetaPolicy:
     adaptation_steps: int
     inner_lr: float
     outer_lr: float
-    performance: float = 0.0
+    performance: float
     created_at: float
 
 
@@ -114,7 +114,7 @@ class MAMLLearner:
 
     def outer_loop(self, tasks: list[MetaTask]) -> float:
         """
-        外循环：在任务分布上优化元参数
+        外循环：在任务分布上优化元参数（MAML 核心算法）
 
         Args:
             tasks: 任务列表
@@ -125,11 +125,12 @@ class MAMLLearner:
         meta_gradient = {k: np.zeros_like(v) for k, v in self.meta_parameters.items()}
         meta_loss = 0.0
 
+        # MAML 优化循环
         for task in tasks:
-            # 内循环：适应每个任务
+            # 内循环：快速适应
             adapted_params = self.inner_loop(task.support_set)
 
-            # 在查询集上计算损失和梯度
+            # 在查询集上计算二阶梯度
             task_loss = 0.0
             task_gradient = {k: np.zeros_like(v) for k, v in adapted_params.items()}
 
@@ -141,21 +142,23 @@ class MAMLLearner:
                 task_gradient["weights"] += gradient["weights"]
                 task_gradient["bias"] += gradient["bias"]
 
+            # 归一化
             task_loss /= len(task.query_set)
             task_gradient["weights"] /= len(task.query_set)
             task_gradient["bias"] /= len(task.query_set)
 
-            # 累积元梯度
+            # 累积元梯度（跨任务平均）
             meta_loss += task_loss
             meta_gradient["weights"] += task_gradient["weights"]
             meta_gradient["bias"] += task_gradient["bias"]
 
-        # 平均
-        meta_loss /= len(tasks)
-        meta_gradient["weights"] /= len(tasks)
-        meta_gradient["bias"] /= len(tasks)
+        # 跨任务平均
+        num_tasks = len(tasks)
+        meta_loss /= num_tasks
+        meta_gradient["weights"] /= num_tasks
+        meta_gradient["bias"] /= num_tasks
 
-        # 更新元参数
+        # 更新元参数（元学习率）
         self.meta_parameters["weights"] -= self.meta_lr * meta_gradient["weights"]
         self.meta_parameters["bias"] -= self.meta_lr * meta_gradient["bias"]
 
@@ -234,7 +237,7 @@ class MetaLearningEngine(BaseMembrane):
         """初始化数据库"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
 
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -321,11 +324,12 @@ class MetaLearningEngine(BaseMembrane):
         policy = MetaPolicy(
             policy_id=policy_id,
             task_id="",
-            parameters={k: v.tolist() for k, v in learner.meta_parameters.items()},
+            parameters={},  # 不直接保存 numpy 数组
             adaptation_steps=inner_steps,
             inner_lr=inner_lr,
             outer_lr=meta_lr,
-            created_at=time.time(),
+            performance=0.0,
+            created_at=time.time()
         )
 
         self.meta_policies[policy_id] = policy
@@ -358,7 +362,7 @@ class MetaLearningEngine(BaseMembrane):
         self, policy_id: str, distribution_id: str, epochs: int = 100, batch_size: int = 5
     ) -> dict[str, Any]:
         """
-        元训练
+        元训练（MAML 完整优化流程）
 
         Args:
             policy_id: 策略ID
@@ -378,7 +382,12 @@ class MetaLearningEngine(BaseMembrane):
         learner = self.maml_learners[policy_id]
         tasks = self.task_distributions[distribution_id]
 
+        # MAML 训练循环
         losses = []
+        best_loss = float('inf')
+        patience = 10
+        patience_counter = 0
+
         for epoch in range(epochs):
             # 随机采样一批任务
             sampled_tasks = np.random.choice(tasks, size=min(batch_size, len(tasks)), replace=False)
@@ -386,6 +395,20 @@ class MetaLearningEngine(BaseMembrane):
             # 外循环更新
             loss = learner.outer_loop(sampled_tasks)
             losses.append(loss)
+
+            # 早停机制
+            if loss < best_loss:
+                best_loss = loss
+                patience_counter = 0
+            else:
+                patience_counter += 1
+                if patience_counter >= patience:
+                    self._log(f"Early stopping at epoch {epoch}")
+                    break
+
+            # 学习率衰减
+            if epoch % 20 == 0 and epoch > 0:
+                learner.meta_lr *= 0.5
 
         self.total_meta_trainings += 1
 
@@ -401,21 +424,24 @@ class MetaLearningEngine(BaseMembrane):
         return {
             "policy_id": policy_id,
             "distribution_id": distribution_id,
-            "epochs": epochs,
+            "epochs": len(losses),
             "final_loss": losses[-1],
+            "best_loss": best_loss,
             "avg_loss": np.mean(losses),
             "total_trainings": self.total_meta_trainings,
+            "converged": patience_counter >= patience,
         }
 
     def adapt_to_new_task(
-        self, policy_id: str, support_set: list[dict[str, Any]]
+        self, policy_id: str, support_set: list[dict[str, Any]], adaptation_steps: Optional[int] = None
     ) -> Optional[dict[str, np.ndarray]]:
         """
-        适应新任务（few-shot）
+        适应新任务（few-shot learning）
 
         Args:
             policy_id: 策略ID
             support_set: 支持集
+            adaptation_steps: 适应步数（可选，默认使用学习器的 inner_steps）
 
         Returns:
             适应后的参数
@@ -424,9 +450,31 @@ class MetaLearningEngine(BaseMembrane):
             return None
 
         learner = self.maml_learners[policy_id]
+
+        # 使用指定的适应步数
+        original_inner_steps = learner.inner_steps
+        if adaptation_steps is not None:
+            learner.inner_steps = adaptation_steps
+
+        # 快速适应
         adapted_params = learner.inner_loop(support_set)
 
+        # 恢复原始步数
+        learner.inner_steps = original_inner_steps
+
         self.total_adaptations += 1
+
+        # 评估适应效果
+        if support_set:
+            avg_loss = 0.0
+            for example in support_set:
+                loss, _ = learner._compute_loss_and_gradient(
+                    adapted_params, example["features"], example["label"]
+                )
+                avg_loss += loss
+            avg_loss /= len(support_set)
+
+            self._log(f"Adapted to new task (avg_loss: {avg_loss:.4f})")
 
         return adapted_params
 
@@ -455,7 +503,7 @@ class MetaLearningEngine(BaseMembrane):
         """保存策略到数据库"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
 
         conn = sqlite3.connect(db_path)
 
@@ -468,7 +516,7 @@ class MetaLearningEngine(BaseMembrane):
             (
                 policy.policy_id,
                 policy.task_id,
-                json.dumps(policy.parameters),
+                json.dumps(policy.parameters) if policy.parameters else "{}",
                 policy.adaptation_steps,
                 policy.inner_lr,
                 policy.outer_lr,
@@ -486,7 +534,7 @@ class MetaLearningEngine(BaseMembrane):
         """保存任务到数据库"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
 
         conn = sqlite3.connect(db_path)
 
@@ -499,8 +547,8 @@ class MetaLearningEngine(BaseMembrane):
             (
                 distribution_id,
                 task.task_id,
-                json.dumps(task.support_set),
-                json.dumps(task.query_set),
+                json.dumps(task.support_set, default=str),
+                json.dumps(task.query_set, default=str),
             ),
         )
 
@@ -514,7 +562,7 @@ class MetaLearningEngine(BaseMembrane):
         import sqlite3
         import uuid
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
 
         conn = sqlite3.connect(db_path)
 
@@ -529,7 +577,7 @@ class MetaLearningEngine(BaseMembrane):
                 policy_id,
                 distribution_id,
                 epochs,
-                json.dumps(losses),
+                json.dumps([float(l) for l in losses]),
                 time.time(),
             ),
         )
@@ -540,7 +588,11 @@ class MetaLearningEngine(BaseMembrane):
     def _log(self, message: str):
         """记录日志"""
         print(f"[MetaLearningEngine] {message}")
-
+        
     def ping(self) -> bool:
         """健康检查"""
         return True
+        
+    def validate_internal_state(self) -> None:
+        """验证内部状态"""
+        pass

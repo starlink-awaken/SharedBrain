@@ -35,8 +35,7 @@ from base_membrane import BaseMembrane
 
 @dataclass
 class Transition:
-    """状态转移元组"""
-
+    """经验回放转换"""
     state: dict[str, Any]
     action: str
     reward: float
@@ -44,133 +43,49 @@ class Transition:
     done: bool
     timestamp: float
 
-
 @dataclass
 class RLTask:
     """强化学习任务"""
-
     task_id: str
     state_space: list[str]
     action_space: list[str]
-    learning_rate: float = 0.1
-    discount_factor: float = 0.95
-    epsilon: float = 0.1
+    learning_rate: float
+    discount_factor: float
+    epsilon: float
+    created_at: float
+    algorithm: str = "q_learning"  # "q_learning" or "policy_gradient"
 
-
-class QLearningAgent:
-    """Q-Learning 算法实现"""
-
-    def __init__(
-        self,
-        task_id: str,
-        state_space: list[str],
-        action_space: list[str],
-        learning_rate: float = 0.1,
-        discount_factor: float = 0.95,
-        epsilon: float = 0.1,
-    ):
-        self.task_id = task_id
-        self.state_space = state_space
-        self.action_space = action_space
-        self.learning_rate = learning_rate
-        self.discount_factor = discount_factor
-        self.epsilon = epsilon
-
-        # Q表: {state_hash: {action: q_value}}
-        self.q_table: dict[str, dict[str, float]] = {}
-
-    def _state_to_key(self, state: dict[str, Any]) -> str:
-        """将状态字典转换为哈希键"""
-        # 简化处理：将离散状态转换为字符串键
-        # 实际应用中可能需要更复杂的编码
-        sorted_items = sorted(state.items())
-        return json.dumps(sorted_items, sort_keys=True)
-
-    def get_q_value(self, state: dict[str, Any], action: str) -> float:
-        """获取Q值"""
-        state_key = self._state_to_key(state)
-        if state_key not in self.q_table:
-            self.q_table[state_key] = {a: 0.0 for a in self.action_space}
-        return self.q_table[state_key][action]
-
-    def set_q_value(self, state: dict[str, Any], action: str, value: float):
-        """设置Q值"""
-        state_key = self._state_to_key(state)
-        if state_key not in self.q_table:
-            self.q_table[state_key] = {a: 0.0 for a in self.action_space}
-        self.q_table[state_key][action] = value
-
-    def select_action(self, state: dict[str, Any]) -> str:
-        """选择动作（epsilon-greedy）"""
-        if np.random.random() < self.epsilon:
-            return np.random.choice(self.action_space)
-
-        # 选择Q值最大的动作
-        q_values = [self.get_q_value(state, a) for a in self.action_space]
-        max_q = max(q_values)
-        best_actions = [a for a, q in zip(self.action_space, q_values, strict=False) if q == max_q]
-        return np.random.choice(best_actions)
-
-    def update(
-        self,
-        state: dict[str, Any],
-        action: str,
-        reward: float,
-        next_state: dict[str, Any],
-        done: bool,
-    ) -> float:
-        """
-        更新Q值
-
-        Returns:
-            学习损失
-        """
-        current_q = self.get_q_value(state, action)
-
-        if done:
-            target_q = reward
-        else:
-            # 计算下一状态的最大Q值
-            next_q_values = [self.get_q_value(next_state, a) for a in self.action_space]
-            max_next_q = max(next_q_values)
-            target_q = reward + self.discount_factor * max_next_q
-
-        # Q-Learning 更新规则
-        new_q = current_q + self.learning_rate * (target_q - current_q)
-        self.set_q_value(state, action, new_q)
-
-        return abs(target_q - current_q)
-
-    def get_policy(self) -> dict:
-        """获取当前策略"""
-        return {
-            "task_id": self.task_id,
-            "q_table_size": len(self.q_table),
-            "epsilon": self.epsilon,
-            "learning_rate": self.learning_rate,
-            "discount_factor": self.discount_factor,
-        }
-
+@dataclass
+class Policy:
+    """策略网络（简化版 Policy Gradient）"""
+    task_id: str
+    policy_params: Dict[str, np.ndarray]  # 策略参数
+    baseline: float  # 基线值，用于减少方差
+    created_at: float
 
 class ReinforcementLearningEngine(BaseMembrane):
-    """强化学习引擎"""
+    """强化学习引擎 - 支持 Q-Learning、Policy Gradient 和 Experience Replay"""
 
     def __init__(self, metadata_path: str):
         super().__init__(metadata_path=metadata_path)
 
-        # Q-Learning 代理
-        self.q_agents: dict[str, QLearningAgent] = {}
+        # 任务注册表
+        self.tasks: Dict[str, RLTask] = {}
+
+        # Q表（键: task_id -> 键: state -> 键: action -> Q值）
+        self.q_tables: Dict[str, Dict[str, Dict[str, float]]] = {}
+
+        # 策略网络（Policy Gradient）
+        self.policies: Dict[str, Policy] = {}
 
         # 经验回放缓冲区
-        self.replay_buffer: deque = deque(maxlen=10000)
+        self.replay_buffer: List[Transition] = []
         self.buffer_size = 10000
-
-        # 训练参数
         self.batch_size = 32
         self.training_frequency = 10
-        self.step_count = 0
 
         # 统计
+        self.step_count = 0
         self.total_experiences = 0
         self.total_training_steps = 0
 
@@ -180,12 +95,12 @@ class ReinforcementLearningEngine(BaseMembrane):
     def _init_db(self):
         """初始化数据库"""
         import sqlite3
-
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
-
+        import numpy as np
+        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
-
+        
         # 任务表
         conn.execute(
             """
@@ -231,6 +146,19 @@ class ReinforcementLearningEngine(BaseMembrane):
         """
         )
 
+        # 策略表（Policy Gradient）
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS rl_policies (
+                task_id TEXT PRIMARY KEY,
+                policy_params TEXT NOT NULL,
+                baseline REAL NOT NULL,
+                created_at REAL NOT NULL,
+                updated_at REAL NOT NULL
+            )
+        """
+        )
+
         conn.commit()
         conn.close()
 
@@ -242,6 +170,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         learning_rate: float = 0.1,
         discount_factor: float = 0.95,
         epsilon: float = 0.1,
+        algorithm: str = "q_learning",
     ):
         """
         注册一个学习任务
@@ -252,23 +181,31 @@ class ReinforcementLearningEngine(BaseMembrane):
             action_space: 动作空间
             learning_rate: 学习率
             discount_factor: 折扣因子
-            epsilon: 探索概率
+            epsilon: 探索率
+            algorithm: 算法类型 ("q_learning" or "policy_gradient")
         """
-        agent = QLearningAgent(
+        task = RLTask(
             task_id=task_id,
             state_space=state_space,
             action_space=action_space,
             learning_rate=learning_rate,
             discount_factor=discount_factor,
             epsilon=epsilon,
+            created_at=time.time(),
+            algorithm=algorithm,
         )
 
-        self.q_agents[task_id] = agent
-        self._save_task(agent)
+        self.tasks[task_id] = task
+        self.q_tables[task_id] = {}
 
-        self._log(
-            f"Task registered: {task_id} (state_space: {len(state_space)}, action_space: {len(action_space)})"
-        )
+        # 如果是 Policy Gradient，初始化策略网络
+        if algorithm == "policy_gradient":
+            self._init_policy(task_id, state_space, action_space)
+
+        # 保存到数据库
+        self._save_task(task)
+
+        self._log(f"Task registered: {task_id} (state_space: {len(state_space)}, action_space: {len(action_space)}, algorithm: {algorithm})")
 
     def add_experience(
         self,
@@ -310,7 +247,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         if self.step_count % self.training_frequency == 0:
             self.train_from_buffer(task_id)
 
-    def train_from_buffer(self, task_id: str) -> dict[str, Any]:
+def train_from_buffer(self, task_id: str) -> dict[str, Any]:
         """
         从回放缓冲区训练
 
@@ -318,62 +255,198 @@ class ReinforcementLearningEngine(BaseMembrane):
             task_id: 任务ID
 
         Returns:
-            训练结果
+            训练统计
         """
         if len(self.replay_buffer) < self.batch_size:
-            return {"error": "Not enough experiences"}
+            return {"status": "insufficient_data", "buffer_size": len(self.replay_buffer)}
 
-        if task_id not in self.q_agents:
-            return {"error": "Task not registered"}
+        task = self.tasks.get(task_id)
+        if not task:
+            raise ValueError(f"Task {task_id} not found")
 
-        agent = self.q_agents[task_id]
+        # 根据算法类型选择训练方法
+        if task.algorithm == "policy_gradient":
+            return self._train_policy_gradient(task_id)
+        else:
+            return self._train_q_learning(task_id)
 
-        # 随机采样一批经验
-        batch = list(self.replay_buffer)
-        np.random.shuffle(batch)
-        batch = batch[: self.batch_size]
+    def _train_q_learning(self, task_id: str) -> dict[str, Any]:
+        """Q-Learning 训练"""
+        task = self.tasks[task_id]
 
-        # 批量更新
-        total_loss = 0.0
+        # 随机采样批次
+        batch = np.random.choice(self.replay_buffer, self.batch_size, replace=False)
+
+        # Q-Learning 更新
+        total_loss = 0
+        q_table = self.q_tables[task_id]
+
         for transition in batch:
-            loss = agent.update(
-                state=transition.state,
-                action=transition.action,
-                reward=transition.reward,
-                next_state=transition.next_state,
-                done=transition.done,
-            )
-            total_loss += loss
+            state_key = json.dumps(transition.state, sort_keys=True)
+            next_state_key = json.dumps(transition.next_state, sort_keys=True)
 
-        avg_loss = total_loss / len(batch)
+            # 初始化 Q 值
+            if state_key not in q_table:
+                q_table[state_key] = {}
+            if next_state_key not in q_table:
+                q_table[next_state_key] = {}
+
+            # 获取当前 Q 值
+            current_q = q_table[state_key].get(transition.action, 0.0)
+
+            # 计算目标 Q 值
+            if transition.done:
+                target_q = transition.reward
+            else:
+                next_actions = q_table[next_state_key]
+                max_next_q = max(next_actions.values()) if next_actions else 0.0
+                target_q = transition.reward + task.discount_factor * max_next_q
+
+            # 更新 Q 值
+            new_q = current_q + task.learning_rate * (target_q - current_q)
+            q_table[state_key][transition.action] = new_q
+
+            total_loss += abs(target_q - current_q)
+
         self.total_training_steps += 1
 
-        # 保存Q表
+        # 保存 Q 表到数据库
         self._save_q_table(task_id)
 
         return {
-            "task_id": task_id,
+            "status": "success",
             "batch_size": len(batch),
-            "avg_loss": avg_loss,
-            "training_steps": self.total_training_steps,
+            "avg_loss": total_loss / len(batch),
+            "total_training_steps": self.total_training_steps,
         }
 
-    def select_action(self, task_id: str, state: dict[str, Any]) -> Optional[str]:
+    def _train_policy_gradient(self, task_id: str) -> dict[str, Any]:
+        """Policy Gradient 训练（REINFORCE 算法简化版）"""
+        task = self.tasks[task_id]
+        policy = self.policies[task_id]
+
+        # 随机采样批次
+        batch = np.random.choice(self.replay_buffer, self.batch_size, replace=False)
+
+        # 计算回报（简化版：不使用折扣）
+        returns = [transition.reward for transition in batch]
+
+        # 更新基线
+        policy.baseline = np.mean(returns)
+
+        # 计算优势
+        advantages = np.array(returns) - policy.baseline
+
+        # 更新策略参数（简化版）
+        total_loss = 0
+        for i, transition in enumerate(batch):
+            state_features = np.array(list(transition.state.values())) if transition.state else np.array([0])
+            action_probs = self._compute_action_probabilities(task_id, transition.state)
+
+            # 计算梯度（简化版）
+            action_index = task.action_space.index(transition.action)
+            grad = -(advantages[i] * np.eye(len(task.action_space))[action_index]) / action_probs[action_index]
+
+            # 更新权重
+            if policy.policy_params and "weights" in policy.policy_params:
+                policy.policy_params["weights"] -= task.learning_rate * grad
+
+            total_loss += abs(advantages[i])
+
+        self.total_training_steps += 1
+
+        # 保存策略到数据库
+        self._save_policy(task_id)
+
+        return {
+            "status": "success",
+            "batch_size": len(batch),
+            "avg_loss": total_loss / len(batch),
+            "total_training_steps": self.total_training_steps,
+            "baseline": policy.baseline,
+        }
+
+def select_action(self, task_id: str, state: dict[str, Any]) -> str:
         """
-        为任务选择动作
+        选择动作
 
         Args:
             task_id: 任务ID
             state: 当前状态
 
         Returns:
-            选定的动作
+            选择的动作
         """
-        if task_id not in self.q_agents:
-            return None
+        if task_id not in self.tasks:
+            raise ValueError(f"Task {task_id} not found")
 
-        agent = self.q_agents[task_id]
-        return agent.select_action(state)
+        task = self.tasks[task_id]
+
+        # 根据算法类型选择动作
+        if task.algorithm == "policy_gradient":
+            return self._select_action_policy_gradient(task_id, state)
+        else:
+            return self._select_action_q_learning(task_id, state)
+
+    def _select_action_q_learning(self, task_id: str, state: dict[str, Any]) -> str:
+        """Q-Learning 动作选择（epsilon-greedy）"""
+        task = self.tasks[task_id]
+
+        # Epsilon-greedy 探索
+        if np.random.random() < task.epsilon:
+            # 随机探索
+            return np.random.choice(task.action_space)
+        else:
+            # 利用 Q 表
+            state_key = json.dumps(state, sort_keys=True)
+            q_table = self.q_tables.get(task_id, {})
+
+            if state_key not in q_table:
+                # 首次访问，随机选择
+                return np.random.choice(task.action_space)
+
+            # 选择 Q 值最大的动作
+            actions = q_table[state_key]
+            best_action = max(actions, key=actions.get)
+            return best_action
+
+    def _select_action_policy_gradient(self, task_id: str, state: dict[str, Any]) -> str:
+        """Policy Gradient 动作选择（基于策略网络）"""
+        policy = self.policies.get(task_id)
+        if not policy:
+            raise ValueError(f"Policy for task {task_id} not found")
+
+        # 简化版：基于状态特征的动作概率分布
+        action_probs = self._compute_action_probabilities(task_id, state)
+
+        # 采样动作
+        return np.random.choice(self.tasks[task_id].action_space, p=action_probs)
+
+    def _compute_action_probabilities(self, task_id: str, state: dict[str, Any]) -> np.ndarray:
+        """计算动作概率分布（简化版 Policy Gradient）"""
+        task = self.tasks[task_id]
+        policy = self.policies[task_id]
+
+        # 简化版：使用线性策略
+        # 在实际实现中，这里应该是一个神经网络
+        action_space_size = len(task.action_space)
+        state_features = np.array(list(state.values())) if state else np.zeros(1)
+
+        # 创建简化的策略参数（如果不存在）
+        if not policy.policy_params:
+            policy.policy_params = {
+                "weights": np.random.randn(state_features.shape[0] if state_features.shape[0] > 0 else 1, action_space_size) * 0.01
+            }
+
+        # 计算动作得分
+        weights = policy.policy_params["weights"]
+        scores = np.dot(state_features.T if state_features.shape[0] > 1 else state_features, weights)
+
+        # Softmax 归一化
+        exp_scores = np.exp(scores - np.max(scores))  # 数值稳定性
+        action_probs = exp_scores / np.sum(exp_scores)
+
+        return action_probs
 
     def get_policy(self, task_id: str) -> Optional[dict]:
         """
@@ -391,30 +464,34 @@ class ReinforcementLearningEngine(BaseMembrane):
         agent = self.q_agents[task_id]
         return agent.get_policy()
 
-    def get_statistics(self) -> dict[str, Any]:
+def get_statistics(self) -> Dict[str, Any]:
         """获取统计信息"""
+        q_learning_tasks = sum(1 for t in self.tasks.values() if t.algorithm == "q_learning")
+        policy_gradient_tasks = sum(1 for t in self.tasks.values() if t.algorithm == "policy_gradient")
+
         return {
-            "total_tasks": len(self.q_agents),
+            "total_tasks": len(self.tasks),
+            "q_learning_tasks": q_learning_tasks,
+            "policy_gradient_tasks": policy_gradient_tasks,
             "total_experiences": self.total_experiences,
-            "buffer_size": len(self.replay_buffer),
             "total_training_steps": self.total_training_steps,
-            "batch_size": self.batch_size,
-            "training_frequency": self.training_frequency,
+            "buffer_size": len(self.replay_buffer),
+            "buffer_utilization": len(self.replay_buffer) / self.buffer_size,
         }
 
     def _save_task(self, agent: QLearningAgent):
         """保存任务到数据库"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
 
         conn = sqlite3.connect(db_path)
 
         conn.execute(
             """
             INSERT OR REPLACE INTO rl_tasks
-            (task_id, state_space, action_space, learning_rate, discount_factor, epsilon, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, COALESCE((SELECT created_at FROM rl_tasks WHERE task_id = ?), ?))
+            (task_id, state_space, action_space, learning_rate, discount_factor, epsilon, created_at, algorithm)
+            VALUES (?, ?, ?, ?, ?, ?, COALESCE((SELECT created_at FROM rl_tasks WHERE task_id = ?), ?), ?)
         """,
             (
                 agent.task_id,
@@ -425,6 +502,7 @@ class ReinforcementLearningEngine(BaseMembrane):
                 agent.epsilon,
                 agent.task_id,
                 time.time(),
+                agent.algorithm,
             ),
         )
 
@@ -436,7 +514,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         import sqlite3
         import uuid
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
 
         conn = sqlite3.connect(db_path)
 
@@ -465,7 +543,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         """保存Q表到数据库"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
 
         if task_id not in self.q_agents:
             return
@@ -486,12 +564,60 @@ class ReinforcementLearningEngine(BaseMembrane):
                 )
 
         conn.commit()
-        conn.close()
-
-    def _log(self, message: str):
-        """记录日志"""
-        print(f"[ReinforcementLearningEngine] {message}")
-
-    def ping(self) -> bool:
-        """健康检查"""
-        return True
+                conn.close()
+        
+            def _init_policy(self, task_id: str, state_space: list[str], action_space: list[str]):
+                """初始化策略网络"""
+                policy = Policy(
+                    task_id=task_id,
+                    policy_params={},
+                    baseline=0.0,
+                    created_at=time.time(),
+                )
+                self.policies[task_id] = policy
+                self._save_policy(task_id)
+        
+            def _save_policy(self, task_id: str):
+                """保存策略到数据库"""
+                import sqlite3
+        
+                policy = self.policies.get(task_id)
+                if not policy:
+                    return
+        
+                db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        
+                conn = sqlite3.connect(db_path)
+        
+                # 序列化策略参数
+                policy_params_json = json.dumps({k: v.tolist() for k, v in policy.policy_params.items()}) if policy.policy_params else "{}"
+        
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO rl_policies
+                    (task_id, policy_params, baseline, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
+                """,
+                    (
+                        policy.task_id,
+                        policy_params_json,
+                        policy.baseline,
+                        policy.created_at,
+                        time.time(),
+                    ),
+                )
+        
+                conn.commit()
+                conn.close()
+        
+            def _log(self, message: str):
+                """记录日志"""
+                print(f"[ReinforcementLearningEngine] {message}")
+        
+            def ping(self) -> bool:
+                """健康检查"""
+                return True
+        
+            def validate_internal_state(self) -> None:
+                """验证内部状态"""
+                pass

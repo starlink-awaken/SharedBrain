@@ -10,6 +10,7 @@ Constraint: "[!!] PESSIMISTIC_SEMANTIC_LOCK"
 Summary: '资源锁注册表 (ResourceLockRegistry)：负责管理基于 BOS-URI 的语义锁，确保并发修改的一致性。'
 ---
 """
+import json
 import os
 import sqlite3
 import time
@@ -161,5 +162,3 @@ class ResourceLockRegistry(BaseMembrane):
             return True
         except Exception:
             return False
-
-import json
