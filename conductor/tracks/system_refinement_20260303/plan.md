@@ -11,16 +11,16 @@ Ensure all organs have a solid physical storage foundation.
     - [ ] Apply this pattern to `D-Genesis`, `D-Memory`, and `D-Execution` databases.
 - [x] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
-## Phase 2: Metabolic Energy Loop Closure
+## Phase 2: Metabolic Energy Loop Closure [checkpoint: 1df38b0]
 Connect the physical action to the economic ledger.
 
-- [ ] Task: Implement `bos://economy/ledger/consume` in `EnergyLedger`.
+- [x] Task: Implement `bos://economy/ledger/consume` in `EnergyLedger`. [0ced40e]
     - [ ] Write integration tests for deducting EU via URI call.
     - [ ] Implement the `consume` action in `D-Economy/organs/energy_ledger.py`.
-- [ ] Task: Integrate Energy Reporting in `BaseMembrane`.
+- [x] Task: Integrate Energy Reporting in `BaseMembrane`. [ff7a06f]
     - [ ] Write tests verifying `BaseMembrane` calls the economy endpoint upon constraint check.
     - [ ] Update `BaseMembrane._deduct_metabolic_tax` to perform the `bos://` call.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
 ## Phase 3: Semantic Algorithmic Depth
 Replace regex/keyword mocks with real vector-based logic.
