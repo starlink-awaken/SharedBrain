@@ -22,6 +22,7 @@ Summary: '智能体编排器 v4.2 (Surgery 2)：消除硬编码路由，接入 C
 # 🎭 智能体编排器 v4.2 (Arterial Orchestrator)
 # 职责: 负责意图的物理拆解、任务落盘、以及基于总线的物理指派。
 
+import concurrent.futures
 import os
 import sqlite3
 import sys
@@ -31,6 +32,7 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from base_membrane import BaseMembrane
+from bos_agent_router_bridge import agent_send
 
 
 # --- AgentOrchestratorInterface (契约接口) ---
@@ -166,7 +168,7 @@ class ArterialOrchestrator(BaseMembrane):
             return None
 
     def dispatch_tasks(self, vision_id: str):
-        """将拆解后的任务正式发送至消息总线"""
+        """将拆解后的任务正式发送至消息总线 (Phase 4: Parallel Execution)"""
         conn = sqlite3.connect(self.db_path)
         tasks = conn.execute(
             "SELECT id, summary, capability_req FROM tasks WHERE parent_id=? OR parent_id IN (SELECT id FROM tasks WHERE parent_id=?)",
@@ -174,20 +176,24 @@ class ArterialOrchestrator(BaseMembrane):
         ).fetchall()
         conn.close()
 
-        from bos_agent_router_bridge import agent_send
-
-        for tid, summary, cap in tasks:
+        def _send_single_task(tid, summary, cap):
             target = self._resolve_target(tid, cap)
-            if target is None:
-                continue  # 已挂起至 Registry 队列，跳过本轮消息总线派发
-            print(f"📡 [Orchestrator] 发射物理任务: {summary} → {target}")
-            agent_send(
-                source="Orchestrator",
-                target=target,
-                phase=3,
-                summary=f"【ARTERIAL】{summary}",
-                content=f"TaskID: {tid}\nPayload: Execute {summary}.",
-            )
+            if target:
+                print(f"📡 [Orchestrator] 发射物理任务: {summary} → {target}")
+                agent_send(
+                    source="Orchestrator",
+                    target=target,
+                    phase=3,
+                    summary=f"【ARTERIAL】{summary}",
+                    content=f"TaskID: {tid}\nPayload: Execute {summary}.",
+                )
+                return True
+            return False
+
+        # 使用线程池并行分发 (Surgery 9: Parallel Symphony)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+            futures = [executor.submit(_send_single_task, tid, summary, cap) for tid, summary, cap in tasks]
+            concurrent.futures.wait(futures)
 
     def validate_internal_state(self) -> bool:
         return True
