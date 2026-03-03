@@ -213,6 +213,30 @@ class BaseMembrane(IOrgan):
         # 安全引用 (延迟加载以避免循环依赖)
         self._security_gateway = None
 
+        # 自动创建数据目录 (Persistence Standardization)
+        self._ensure_data_directory()
+
+    def _ensure_data_directory(self) -> None:
+        """确保器官的 data/ 目录存在"""
+        if self.metadata_path == "unknown" or "organs/" not in self.metadata_path:
+            return
+
+        from pathlib import Path
+        try:
+            # 路径推导: organs/D-Domain/organs/file.py -> organs/D-Domain/data/
+            parts = self.metadata_path.split("/")
+            if "organs" in parts:
+                idx = parts.index("organs")
+                # 寻找 Domain 目录 (通常是 organs 下的第一级)
+                if idx + 1 < len(parts):
+                    domain_dir = parts[idx + 1]
+                    root_path = os.environ.get("BOS_ROOT", ".")
+                    data_path = Path(root_path) / "organs" / domain_dir / "data"
+                    data_path.mkdir(parents=True, exist_ok=True)
+        except Exception as e:
+            print(f"⚠️ [BaseMembrane] Failed to create data directory: {e}")
+
+
     def initialize(self) -> None:
         """IOrgan.initialize implementation"""
         self.status = "ACTIVE"
