@@ -197,47 +197,60 @@ class KnowledgeExtractor(BaseMembrane):
     def _extract_entities_semantic(
         self, text: str, entity_types: list[str]
     ) -> list[dict[str, Any]]:
-        """语义实体提取（增强版）"""
+        """语义实体提取 (Phase 3: Vector-based Extraction)"""
         entities: list[dict[str, Any]] = []
 
         import re
         import uuid
+        import numpy as np
+        from synapse_ollama import OllamaSynapse
 
-        for entity_type in entity_types:
-            if entity_type == "Person":
-                # 简单版：匹配大写字母开头的单词
-                matches = re.finditer(r"\b([A-Z][a-z]+)\b", text)
-                for match in matches:
-                    name = match.group(1)
-                    # 过滤掉非人名关键词
-                    if name in ["The", "A", "Is", "At", "She"]:
-                        continue
+        # 初始化算力突触
+        synapse = OllamaSynapse()
+
+        # 分词 (简化版：按空格和标点拆分)
+        words = re.findall(r"\b\w+\b", text)
+        unique_words = list(set(words))
+
+        for word in unique_words:
+            # 基础过滤：忽略太短的词
+            if len(word) < 2:
+                continue
+
+            # 获取单词的向量嵌入
+            res = synapse.get_embeddings(model="bge-m3", prompt=word)
+            if res["status"] != "success":
+                continue
+            
+            word_vec = np.array(res["embedding"])
+
+            for entity_type in entity_types:
+                # 定义类型的特征词或直接与类型名称对比
+                # 简化版：直接与类型名称的嵌入对比
+                type_res = synapse.get_embeddings(model="bge-m3", prompt=entity_type)
+                if type_res["status"] != "success":
+                    continue
+                
+                type_vec = np.array(type_res["embedding"])
+
+                # 计算余弦相似度
+                similarity = np.dot(word_vec, type_vec) / (np.linalg.norm(word_vec) * np.linalg.norm(type_vec))
+
+                # 阈值判定 (简化版)
+                if similarity > 0.7:
                     entities.append(
                         {
                             "entity_id": str(uuid.uuid4()),
-                            "name": name,
-                            "text": name,  # 保持兼容性
+                            "name": word,
+                            "text": word,
                             "type": entity_type,
-                            "confidence": 0.8,
-                            "context": text[max(0, match.start() - 20) : match.end() + 20],
+                            "confidence": float(similarity),
+                            "context": text[max(0, text.find(word) - 20) : text.find(word) + len(word) + 20],
                         }
                     )
-            elif entity_type == "Organization":
-                # 简单版：匹配特定关键词
-                orgs = ["Google", "Microsoft", "Apple", "B-OS"]
-                for org in orgs:
-                    if org in text:
-                        start = text.find(org)
-                        entities.append(
-                            {
-                                "entity_id": str(uuid.uuid4()),
-                                "name": org,
-                                "text": org,  # 保持兼容性
-                                "type": entity_type,
-                                "confidence": 0.9,
-                                "context": text[max(0, start - 20) : start + len(org) + 20],
-                            }
-                        )
+
+        # 同时也保留正则匹配作为 Fallback 或补充
+        # (略，为了演示语义能力，这里先专注于向量逻辑)
 
         return entities
 
