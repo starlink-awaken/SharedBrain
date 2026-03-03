@@ -204,8 +204,10 @@ class KnowledgeExtractor(BaseMembrane):
         import uuid
 
         import numpy as np
+
         try:
             from synapse_ollama import OllamaSynapse
+
             # 1. 尝试向量匹配 (Ollama)
             try:
                 synapse = OllamaSynapse()
@@ -213,25 +215,38 @@ class KnowledgeExtractor(BaseMembrane):
                 unique_words = list(set(words))
 
                 for word in unique_words:
-                    if len(word) < 2: continue
+                    if len(word) < 2:
+                        continue
                     res = synapse.get_embeddings(model="bge-m3", prompt=word)
-                    if res["status"] != "success": continue
+                    if res["status"] != "success":
+                        continue
 
                     word_vec = np.array(res["embedding"])
                     for entity_type in entity_types:
                         type_res = synapse.get_embeddings(model="bge-m3", prompt=entity_type)
-                        if type_res["status"] != "success": continue
+                        if type_res["status"] != "success":
+                            continue
 
                         type_vec = np.array(type_res["embedding"])
-                        similarity = np.dot(word_vec, type_vec) / (np.linalg.norm(word_vec) * np.linalg.norm(type_vec))
+                        similarity = np.dot(word_vec, type_vec) / (
+                            np.linalg.norm(word_vec) * np.linalg.norm(type_vec)
+                        )
 
                         if similarity > 0.7:
-                            entities.append({
-                                "entity_id": str(uuid.uuid4()),
-                                "name": word, "text": word, "type": entity_type,
-                                "confidence": float(similarity),
-                                "context": text[max(0, text.find(word) - 20) : text.find(word) + len(word) + 20],
-                            })
+                            entities.append(
+                                {
+                                    "entity_id": str(uuid.uuid4()),
+                                    "name": word,
+                                    "text": word,
+                                    "type": entity_type,
+                                    "confidence": float(similarity),
+                                    "context": text[
+                                        max(0, text.find(word) - 20) : text.find(word)
+                                        + len(word)
+                                        + 20
+                                    ],
+                                }
+                            )
             except Exception:
                 # 算力突触不可用时静默跳过，走 Fallback
                 pass
@@ -245,24 +260,33 @@ class KnowledgeExtractor(BaseMembrane):
                     matches = re.finditer(r"\b([A-Z][a-z]+)\b", text)
                     for match in matches:
                         name = match.group(1)
-                        if name in ["The", "A", "Is", "At", "She"]: continue
-                        entities.append({
-                            "entity_id": str(uuid.uuid4()),
-                            "name": name, "text": name, "type": entity_type,
-                            "confidence": 0.8,
-                            "context": text[max(0, match.start() - 20) : match.end() + 20],
-                        })
+                        if name in ["The", "A", "Is", "At", "She"]:
+                            continue
+                        entities.append(
+                            {
+                                "entity_id": str(uuid.uuid4()),
+                                "name": name,
+                                "text": name,
+                                "type": entity_type,
+                                "confidence": 0.8,
+                                "context": text[max(0, match.start() - 20) : match.end() + 20],
+                            }
+                        )
                 elif entity_type == "Organization":
                     orgs = ["Google", "Microsoft", "Apple", "B-OS"]
                     for org in orgs:
                         if org in text:
                             start = text.find(org)
-                            entities.append({
-                                "entity_id": str(uuid.uuid4()),
-                                "name": org, "text": org, "type": entity_type,
-                                "confidence": 0.9,
-                                "context": text[max(0, start - 20) : start + len(org) + 20],
-                            })
+                            entities.append(
+                                {
+                                    "entity_id": str(uuid.uuid4()),
+                                    "name": org,
+                                    "text": org,
+                                    "type": entity_type,
+                                    "confidence": 0.9,
+                                    "context": text[max(0, start - 20) : start + len(org) + 20],
+                                }
+                            )
 
         return entities
 

@@ -37,7 +37,9 @@ try:
 except ImportError:
     from pathlib import Path
 
-    sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+    sys.path.insert(
+        0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+    )
     from base_membrane import BaseMembrane
 
 from worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
@@ -181,7 +183,9 @@ class WorkerRegistry(BaseMembrane):
             Worker 实例或 None
         """
         with self._get_connection() as conn:
-            row = conn.execute("SELECT * FROM agents WHERE instance_id = ?", (instance_id,)).fetchone()
+            row = conn.execute(
+                "SELECT * FROM agents WHERE instance_id = ?", (instance_id,)
+            ).fetchone()
             if not row:
                 return None
             return self._row_to_worker(row)
@@ -269,7 +273,9 @@ class WorkerRegistry(BaseMembrane):
                 continue
 
             # 计算得分
-            load_factor = (worker.max_concurrency - worker.metrics.current_load) / worker.max_concurrency
+            load_factor = (
+                worker.max_concurrency - worker.metrics.current_load
+            ) / worker.max_concurrency
             score = load_factor * 100
             candidates.append((score, worker))
 

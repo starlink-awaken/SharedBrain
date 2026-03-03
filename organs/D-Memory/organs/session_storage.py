@@ -188,9 +188,7 @@ class SessionStorage:
                         (session.session_id,),
                     )
                     if cursor.fetchone():
-                        raise SessionStorageError(
-                            f"Session {session.session_id} already exists"
-                        )
+                        raise SessionStorageError(f"Session {session.session_id} already exists")
 
                     # Insert
                     cursor.execute(
@@ -279,7 +277,9 @@ class SessionStorage:
                             json.dumps(session.state_snapshot),
                             json.dumps(session.memory_context_dump),
                             session.status,
-                            session.ended_at.isoformat() if hasattr(session, "ended_at") and session.ended_at else None,
+                            session.ended_at.isoformat()
+                            if hasattr(session, "ended_at") and session.ended_at
+                            else None,
                             session.session_id,
                         ),
                     )
@@ -439,9 +439,7 @@ class SessionStorage:
                         UPDATE role_worker_sessions
                         SET status = 'expired', ended_at = ?
                         WHERE session_id IN ({})
-                        """.format(
-                            ",".join(["?"] * len(expired_sessions))
-                        ),
+                        """.format(",".join(["?"] * len(expired_sessions))),
                         [ended_at] + expired_sessions,
                     )
 
@@ -463,6 +461,8 @@ class SessionStorage:
             started_at=datetime.fromisoformat(data["started_at"]),
             last_active=datetime.fromisoformat(data["last_active"]),
             state_snapshot=json.loads(data["state_snapshot"]) if data["state_snapshot"] else {},
-            memory_context_dump=json.loads(data["memory_context_dump"]) if data["memory_context_dump"] else {},
+            memory_context_dump=json.loads(data["memory_context_dump"])
+            if data["memory_context_dump"]
+            else {},
             status=data["status"],
         )

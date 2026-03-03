@@ -222,6 +222,7 @@ class BaseMembrane(IOrgan):
             return
 
         from pathlib import Path
+
         try:
             # 路径推导: organs/D-Domain/organs/file.py -> organs/D-Domain/data/
             parts = self.metadata_path.split("/")
@@ -243,7 +244,6 @@ class BaseMembrane(IOrgan):
         if column_name not in columns:
             conn.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_def}")
             print(f"✅ [BaseMembrane] Added column {column_name} to table {table_name}")
-
 
     def initialize(self) -> None:
         """IOrgan.initialize implementation"""
@@ -280,11 +280,15 @@ class BaseMembrane(IOrgan):
             except Exception as e:
                 return {"status": "error", "message": f"Handler error: {str(e)}"}
 
-        return {"status": "error", "message": f"Action '{action}' not implemented in {self.organ_name}"}
+        return {
+            "status": "error",
+            "message": f"Action '{action}' not implemented in {self.organ_name}",
+        }
 
     def _constraint_check(self, operation: str = "unknown") -> None:
         """进行约束检查并扣除代谢税"""
         self._deduct_metabolic_tax(0.1)
+
     _reporting_energy = False
 
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
@@ -312,7 +316,7 @@ class BaseMembrane(IOrgan):
                 "agent_id": self.organ_id,
                 "amount": amount,
                 "operation": "MEMBRANE_TAX",
-                "reason": f"Automatic metabolic tax for {self.organ_name}"
+                "reason": f"Automatic metabolic tax for {self.organ_name}",
             }
 
             # 异步/不阻塞调用 (当前简化为同步，但在完整系统中应使用消息总线)

@@ -144,9 +144,7 @@ class URIRouter:
         - 实现快速路径缓存
         - 集成指标收集
         """
-        # Initialize metrics first before other components that might use them
-        self._setup_metrics()
-
+        # Initialize routes first
         self.routes: dict[str, dict[str, Callable]] = {
             "agent": {},
             "tool": {},
@@ -154,25 +152,36 @@ class URIRouter:
             "microkernel": {},
         }
 
+        # Initialize metrics (depends on routes being initialized)
+        self._setup_metrics()
+
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
 
         # Initialize fast path cache
         self._route_cache = LRUCache(max_size=128)
 
-        print("[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection")
+        print(
+            "[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection"
+        )
 
     def _setup_metrics(self):
         """Setup performance metrics."""
         # Route resolution metrics
         self._resolve_total = counter("uri_router_resolve_total", "Total URI resolve operations")
-        self._resolve_success = counter("uri_router_resolve_success_total", "Successful URI resolves")
+        self._resolve_success = counter(
+            "uri_router_resolve_success_total", "Successful URI resolves"
+        )
         self._resolve_error = counter("uri_router_resolve_error_total", "Failed URI resolves")
-        self._resolve_duration = histogram("uri_router_resolve_duration_ms", "URI resolve duration in milliseconds")
+        self._resolve_duration = histogram(
+            "uri_router_resolve_duration_ms", "URI resolve duration in milliseconds"
+        )
 
         # Registration metrics
         self._register_total = counter("uri_router_register_total", "Total registration operations")
-        self._unregister_total = counter("uri_router_unregister_total", "Total unregistration operations")
+        self._unregister_total = counter(
+            "uri_router_unregister_total", "Total unregistration operations"
+        )
 
         # Active routes gauge
         self._active_routes = gauge("uri_router_active_routes", "Active registered routes count")
@@ -263,7 +272,9 @@ class URIRouter:
             parts = path.split("/")
 
             if len(parts) < 2:
-                raise ValueError(f"Invalid URI format: {uri}. Expected bos://domain/resource[/action]")
+                raise ValueError(
+                    f"Invalid URI format: {uri}. Expected bos://domain/resource[/action]"
+                )
 
             domain = parts[0]
             resource = parts[1]
@@ -437,7 +448,7 @@ class URIRouter:
                     "hits": self._cache_hits.get(),
                     "misses": self._cache_misses.get(),
                     "hit_rate": cache_stats["hit_rate"],
-                }
+                },
             }
         }
 

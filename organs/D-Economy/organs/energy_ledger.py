@@ -190,23 +190,30 @@ class EnergyLedger(BaseMembrane):
 
         try:
             # 使用现有 logic 进行扣费
-            new_balance = self.deduct_usage(agent_id, operation, usage={"total_tokens": 0}, ref_id=None)
+            new_balance = self.deduct_usage(
+                agent_id, operation, usage={"total_tokens": 0}, ref_id=None
+            )
             # 注意：deduct_usage 内部会根据操作类型重新计算 tax，除非提供了 tokens。
             # 为了支持直接扣除指定额度，我们这里需要一个更底层的扣费逻辑，或者模拟 usage。
             # 这里我们直接手动执行插入以支持精确额度扣除。
 
             with self._get_connection() as conn:
                 conn.execute("BEGIN IMMEDIATE")
-                row = conn.execute("SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1").fetchone()
+                row = conn.execute(
+                    "SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1"
+                ).fetchone()
                 current_balance = row["balance_after"] if row else 0.0
 
                 if current_balance < amount:
-                     return {"success": False, "message": f"Insufficient funds: {current_balance} < {amount}"}
+                    return {
+                        "success": False,
+                        "message": f"Insufficient funds: {current_balance} < {amount}",
+                    }
 
                 new_balance = current_balance - amount
                 conn.execute(
                     "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) VALUES (?, ?, ?, ?, ?)",
-                    (agent_id, operation, -amount, new_balance, memo)
+                    (agent_id, operation, -amount, new_balance, memo),
                 )
                 conn.commit()
 

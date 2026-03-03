@@ -357,9 +357,12 @@ class MetaLearningEngine(BaseMembrane):
             f"Meta policy registered: {policy_id} (input_dim: {input_dim}, output_dim: {output_dim})"
         )
 
-    def create_task(self, support_set: list[dict[str, Any]], query_set: list[dict[str, Any]]) -> MetaTask:
+    def create_task(
+        self, support_set: list[dict[str, Any]], query_set: list[dict[str, Any]]
+    ) -> MetaTask:
         """创建一个新的元学习任务"""
         import uuid
+
         task_id = str(uuid.uuid4())
         return MetaTask(task_id=task_id, support_set=support_set, query_set=query_set)
 
@@ -466,6 +469,7 @@ class MetaLearningEngine(BaseMembrane):
         """计算元损失"""
         # 简化版实现：返回随机损失
         import random
+
         return random.uniform(0.1, 1.0)
 
     def adapt_to_new_task(

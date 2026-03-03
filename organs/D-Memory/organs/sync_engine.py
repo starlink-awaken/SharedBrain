@@ -145,7 +145,8 @@ class SyncEngine(BaseMembrane):
         conn.execute("PRAGMA journal_mode=WAL")
 
         # 节点表（RAFT）
-        conn.execute("""
+        conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS sync_nodes (
                 node_id TEXT PRIMARY KEY,
                 role TEXT NOT NULL,
@@ -155,10 +156,12 @@ class SyncEngine(BaseMembrane):
                 last_applied INTEGER NOT NULL,
                 last_heartbeat REAL NOT NULL
             )
-        """)
+        """
+        )
 
         # 冲突表
-        conn.execute("""
+        conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS sync_conflicts (
                 conflict_id TEXT PRIMARY KEY,
                 type TEXT NOT NULL,
@@ -169,10 +172,12 @@ class SyncEngine(BaseMembrane):
                 resolution TEXT,
                 timestamp REAL NOT NULL
             )
-        """)
+        """
+        )
 
         # 同步历史表
-        conn.execute("""
+        conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS sync_history (
                 sync_id TEXT PRIMARY KEY,
                 source_domain TEXT NOT NULL,
@@ -185,7 +190,8 @@ class SyncEngine(BaseMembrane):
                 consensus_achieved BOOLEAN NOT NULL,
                 timestamp REAL NOT NULL
             )
-        """)
+        """
+        )
 
         conn.commit()
         conn.close()
@@ -291,6 +297,7 @@ class SyncEngine(BaseMembrane):
     def _save_result(self, result: SyncResult):
         """保存同步结果到数据库"""
         import sqlite3
+
         db_path = str(
             Path(self.metadata_path).parent.parent
             / "data"

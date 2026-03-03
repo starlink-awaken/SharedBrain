@@ -136,7 +136,9 @@ class ArterialOrchestrator(BaseMembrane):
 
         # Write to D-Memory via BOS-URI (simulated here by directly writing to HoloMemory if available, or just logging)
         # In a real microkernel setup, this would be routed via bos://memory/workspace/{vision_id}/scaffold
-        print(f"📝 [Orchestrator] Writing scaffold to Holographic Blackboard: bos://memory/workspace/{vision_id}/scaffold")
+        print(
+            f"📝 [Orchestrator] Writing scaffold to Holographic Blackboard: bos://memory/workspace/{vision_id}/scaffold"
+        )
 
         # For now, we will simulate the memory write.
         # To fully integrate, we would need to call the D-Memory organ.
@@ -153,6 +155,7 @@ class ArterialOrchestrator(BaseMembrane):
         print(f"✨ [Phase 4: Polishing] Reviewing artifacts for {vision_id}...")
         # TODO: Implement Polishing logic
         await asyncio.sleep(0.1)
+
     def decompose_vision(self, vision_id: str):
         # [PATCH-01] True Semantic Vision Parser (keyword-semantic matcher)
         conn = sqlite3.connect(self.db_path)
@@ -226,6 +229,7 @@ class ArterialOrchestrator(BaseMembrane):
             # Run the synchronous agent_send in a thread pool to avoid blocking the event loop
             loop = asyncio.get_running_loop()
             import bos_agent_router_bridge
+
             await loop.run_in_executor(
                 None,
                 bos_agent_router_bridge.agent_send,
@@ -234,7 +238,7 @@ class ArterialOrchestrator(BaseMembrane):
                 3,
                 f"【ARTERIAL】{summary}",
                 f"TaskID: {tid}\\nPayload: Execute {summary}.",
-                ""
+                "",
             )
             return True
         return False
@@ -254,6 +258,7 @@ class ArterialOrchestrator(BaseMembrane):
             results = await asyncio.gather(*tasks_to_run)
             success_count = sum(1 for r in results if r)
             print(f"✅ [Orchestrator] Successfully dispatched {success_count}/{len(tasks)} tasks.")
+
     def validate_internal_state(self) -> bool:
         return True
 

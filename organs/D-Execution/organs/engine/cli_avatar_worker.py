@@ -101,6 +101,7 @@ class CliAvatarWorker:
         # Run the async polling loop in a new thread to not block the main event loop
         def run_async_loop():
             import asyncio
+
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
             loop.run_until_complete(self._polling_loop())
@@ -114,6 +115,7 @@ class CliAvatarWorker:
         self._running = False
         if self._thread:
             self._thread.join(timeout=2)
+
     async def _polling_loop(self):
         while self._running:
             try:
@@ -137,6 +139,7 @@ class CliAvatarWorker:
             except Exception as e:
                 logger.error(f"[{self.worker_id}] Error in polling loop: {e}")
                 await asyncio.sleep(3)
+
     async def _execute_cli_task(self, msg: dict):
         """Spawn the CLI tool and inject the Holo-Context."""
         logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg['phase']}...")
@@ -190,15 +193,18 @@ class CliAvatarWorker:
             # Start Metabolic Monitor (Rule-R)
             try:
                 from D_Economy.organs.metabolism import MetabolicMonitor
+
                 monitor = MetabolicMonitor(process.pid, self.worker_id, budget_eu=300.0)
                 monitor.start()
             except ImportError:
-                logger.warning(f"[{self.worker_id}] MetabolicMonitor not available. Skipping Rule-R enforcement.")
+                logger.warning(
+                    f"[{self.worker_id}] MetabolicMonitor not available. Skipping Rule-R enforcement."
+                )
                 monitor = None
 
             stdout_bytes, stderr_bytes = await process.communicate()
-            stdout = stdout_bytes.decode('utf-8') if stdout_bytes else ""
-            stderr = stderr_bytes.decode('utf-8') if stderr_bytes else ""
+            stdout = stdout_bytes.decode("utf-8") if stdout_bytes else ""
+            stderr = stderr_bytes.decode("utf-8") if stderr_bytes else ""
             duration = time.time() - start_time
 
             if monitor:
@@ -229,6 +235,7 @@ class CliAvatarWorker:
                 summary="Error",
                 content=str(e),
             )
+
 
 if __name__ == "__main__":
     # A quick standalone test for the CLI Avatar Worker

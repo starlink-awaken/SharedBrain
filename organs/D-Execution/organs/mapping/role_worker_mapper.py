@@ -44,16 +44,20 @@ from worker_registry import WorkerRegistry
 
 # Import session storage
 try:
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../D-Memory/organs")))
+    sys.path.insert(
+        0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../D-Memory/organs"))
+    )
     from session_storage import RoleWorkerSession as SessionStorageSession
     from session_storage import SessionStorage, SessionStorageError
 except ImportError:
     # Fallback: define in-memory session
     SessionStorageSession = None
     SessionStorage = None
+
     # Define a dummy SessionStorageError if not imported
     class SessionStorageError(Exception):
         pass
+
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -62,13 +66,20 @@ logger = logging.getLogger(__name__)
 # Define protocols for dependencies to decouple from concrete implementations
 @runtime_checkable
 class IRoleManager(Protocol):
-    def get_role(self, role_id: str) -> Any: ...
-    def update_role(self, role_id: str, updates: dict) -> bool: ...
+    def get_role(self, role_id: str) -> Any:
+        ...
+
+    def update_role(self, role_id: str, updates: dict) -> bool:
+        ...
+
 
 @runtime_checkable
 class IRoleMemoryManager(Protocol):
-    def load_context(self, role_id: str) -> Any: ...
-    def clear_working_memory(self, role_id: str) -> None: ...
+    def load_context(self, role_id: str) -> Any:
+        ...
+
+    def clear_working_memory(self, role_id: str) -> None:
+        ...
 
 
 class MappingError(Exception):
@@ -93,9 +104,11 @@ class RoleNotFoundError(MappingError):
 if SessionStorageSession is not None:
     RoleWorkerSession = SessionStorageSession
 else:
+
     @dataclass
     class RoleWorkerSession:
         """角色-Worker 会话（内存版）"""
+
         session_id: str
         role_id: str
         worker_id: str
@@ -137,7 +150,7 @@ class RoleWorkerMapper:
                 raise RoleNotFoundError(f"Role {role_id} not found")
 
             # 2. Find available workers based on role permissions
-            if hasattr(role_profile, 'permissions'):
+            if hasattr(role_profile, "permissions"):
                 perms = role_profile.permissions
                 if isinstance(perms, dict):
                     required_capabilities = perms.get("allowed_operations", [])
@@ -150,8 +163,11 @@ class RoleWorkerMapper:
             # Filter by capabilities
             if required_capabilities:
                 matched_workers = [
-                    w for w in available_workers
-                    if any(w.matches_capability(cap) for cap in required_capabilities[:1])  # 简化：只检查第一个能力
+                    w
+                    for w in available_workers
+                    if any(
+                        w.matches_capability(cap) for cap in required_capabilities[:1]
+                    )  # 简化：只检查第一个能力
                 ]
             else:
                 matched_workers = available_workers
@@ -231,7 +247,7 @@ class RoleWorkerMapper:
                             "active_worker": worker.worker_id,
                             "status": "active",
                             "last_active": datetime.now(timezone.utc),
-                            "session_count": getattr(role_profile.state, 'session_count', 0) + 1,
+                            "session_count": getattr(role_profile.state, "session_count", 0) + 1,
                         }
                     },
                 )
@@ -282,7 +298,9 @@ class RoleWorkerMapper:
                                     "active_worker": None,
                                     "status": "idle",
                                     "last_active": datetime.now(timezone.utc),
-                                    "session_count": getattr(role_profile.state, 'session_count', 0),
+                                    "session_count": getattr(
+                                        role_profile.state, "session_count", 0
+                                    ),
                                 }
                             },
                         )

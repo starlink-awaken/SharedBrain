@@ -48,7 +48,8 @@ class ResourceLockRegistry(BaseMembrane):
     def _init_db(self):
         """初始化锁表"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS resource_locks (
                     uri TEXT PRIMARY KEY,
                     agent_id TEXT NOT NULL,
@@ -56,10 +57,13 @@ class ResourceLockRegistry(BaseMembrane):
                     expires_at REAL NOT NULL,
                     metadata TEXT
                 )
-            """)
+            """
+            )
             conn.commit()
 
-    def acquire(self, uri: str, agent_id: str, lease_seconds: int = 300, metadata: dict | None = None) -> bool:
+    def acquire(
+        self, uri: str, agent_id: str, lease_seconds: int = 300, metadata: dict | None = None
+    ) -> bool:
         """
         尝试获取资源的悲观锁。
 
@@ -91,7 +95,7 @@ class ResourceLockRegistry(BaseMembrane):
                             # 如果是同一个 agent 申请重入或续约
                             conn.execute(
                                 "UPDATE resource_locks SET expires_at = ?, metadata = ? WHERE uri = ?",
-                                (expires_at, meta_json, uri)
+                                (expires_at, meta_json, uri),
                             )
                             conn.commit()
                             return True
@@ -103,13 +107,13 @@ class ResourceLockRegistry(BaseMembrane):
                         # 锁已过期，可以被接管
                         conn.execute(
                             "UPDATE resource_locks SET agent_id = ?, acquired_at = ?, expires_at = ?, metadata = ? WHERE uri = ?",
-                            (agent_id, now, expires_at, meta_json, uri)
+                            (agent_id, now, expires_at, meta_json, uri),
                         )
                 else:
                     # 不存在锁，直接插入
                     conn.execute(
                         "INSERT INTO resource_locks (uri, agent_id, acquired_at, expires_at, metadata) VALUES (?, ?, ?, ?, ?)",
-                        (uri, agent_id, now, expires_at, meta_json)
+                        (uri, agent_id, now, expires_at, meta_json),
                     )
 
                 conn.commit()
@@ -138,7 +142,7 @@ class ResourceLockRegistry(BaseMembrane):
 
                 if not row:
                     conn.rollback()
-                    return True # 锁不存在，视为成功释放
+                    return True  # 锁不存在，视为成功释放
 
                 if row["agent_id"] == agent_id:
                     conn.execute("DELETE FROM resource_locks WHERE uri = ?", (uri,))

@@ -233,10 +233,12 @@ class MappingEngine(BaseMembrane):
         ]
 
         # 简化版实现：如果 source 有内容但没有匹配，给一个基于上下文的基础置信度
-        if not all_confidences and (source_knowledge.get("entities") or source_knowledge.get("relations")):
-             avg_confidence = context.get("domain_similarity", 0.5) if context else 0.5
+        if not all_confidences and (
+            source_knowledge.get("entities") or source_knowledge.get("relations")
+        ):
+            avg_confidence = context.get("domain_similarity", 0.5) if context else 0.5
         else:
-             avg_confidence = np.mean(all_confidences) if all_confidences else 0.0
+            avg_confidence = np.mean(all_confidences) if all_confidences else 0.0
 
         # 创建结果
         result = MappingResult(
@@ -267,6 +269,7 @@ class MappingEngine(BaseMembrane):
     def get_mapping(self, mapping: MappingResult) -> dict[str, Any]:
         """获取映射详情（以字典形式）"""
         import dataclasses
+
         return dataclasses.asdict(mapping)
 
     def _map_entities_context_aware(
@@ -591,13 +594,18 @@ class MappingEngine(BaseMembrane):
                 if res_s["status"] == "success" and res_t["status"] == "success":
                     vec_s = np.array(res_s["embedding"])
                     vec_t = np.array(res_t["embedding"])
-                    similarity = np.dot(vec_s, vec_t) / (np.linalg.norm(vec_s) * np.linalg.norm(vec_t))
+                    similarity = np.dot(vec_s, vec_t) / (
+                        np.linalg.norm(vec_s) * np.linalg.norm(vec_t)
+                    )
                     return float(similarity)
             except Exception:
                 pass
 
             # Fallback to string matching
-            if source_name.lower() in target_name.lower() or target_name.lower() in source_name.lower():
+            if (
+                source_name.lower() in target_name.lower()
+                or target_name.lower() in source_name.lower()
+            ):
                 return 0.7
             return 0.1
 

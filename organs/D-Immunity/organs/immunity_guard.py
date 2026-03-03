@@ -105,7 +105,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         if action in ["write", "delete", "modify"]:
             for sacred in SACRED_PATHS:
                 if sacred in resource:
-                    self.log_threat(subject, f"SACRED_VIOLATION:{action}", (resource,), threat_level=5)
+                    self.log_threat(
+                        subject, f"SACRED_VIOLATION:{action}", (resource,), threat_level=5
+                    )
                     return False
 
         # 2. Basic allow

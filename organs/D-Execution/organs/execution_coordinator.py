@@ -208,7 +208,9 @@ class ExecutionCoordinator(BaseMembrane):
         else:
             return {"status": "error", "message": f"Unknown execution resource: {resource}"}
 
-    def _handle_economy_call(self, resource: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
+    def _handle_economy_call(
+        self, resource: str, action: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
         """处理 Economy 相关的调用"""
         try:
             # 动态导入以避免循环依赖
