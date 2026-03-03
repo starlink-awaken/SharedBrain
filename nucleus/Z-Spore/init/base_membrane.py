@@ -279,7 +279,7 @@ class BaseMembrane(IOrgan):
                 return handler(params or {})
             except Exception as e:
                 return {"status": "error", "message": f"Handler error: {str(e)}"}
-        
+
         return {"status": "error", "message": f"Action '{action}' not implemented in {self.organ_name}"}
 
     def _constraint_check(self, operation: str = "unknown") -> None:
@@ -290,7 +290,7 @@ class BaseMembrane(IOrgan):
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
         """扣除代谢能量税（每次操作调用）"""
         self.energy_consumed += amount
-        
+
         # 防止递归上报 (Metabolic Loop Recursion Guard)
         if not BaseMembrane._reporting_energy:
             BaseMembrane._reporting_energy = True
@@ -304,7 +304,7 @@ class BaseMembrane(IOrgan):
         try:
             # 避免循环依赖
             from execution_coordinator import Coordinator
-            
+
             # 使用 bos:// 寻址调用
             uri = "bos://economy/ledger/consume"
             params = {
@@ -314,11 +314,11 @@ class BaseMembrane(IOrgan):
                 "operation": "MEMBRANE_TAX",
                 "reason": f"Automatic metabolic tax for {self.organ_name}"
             }
-            
+
             # 异步/不阻塞调用 (当前简化为同步，但在完整系统中应使用消息总线)
             # 我们直接使用 Coordinator.call，它内部会解析 bos://
             Coordinator.call(uri, params)
-            
+
         except Exception as e:
             # 能量上报失败不应中断主业务流程，仅做记录
             if os.environ.get("BOS_DEBUG"):

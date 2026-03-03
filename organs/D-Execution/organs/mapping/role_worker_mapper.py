@@ -39,17 +39,21 @@ else:
 
 
 from binding_strategies import BindingStrategy
-from worker_abstraction import WorkerAbstract, WorkerStatus
+from worker_abstraction import WorkerStatus
 from worker_registry import WorkerRegistry
 
 # Import session storage
 try:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../D-Memory/organs")))
-    from session_storage import RoleWorkerSession as SessionStorageSession, SessionStorage
+    from session_storage import RoleWorkerSession as SessionStorageSession
+    from session_storage import SessionStorage, SessionStorageError
 except ImportError:
     # Fallback: define in-memory session
     SessionStorageSession = None
     SessionStorage = None
+    # Define a dummy SessionStorageError if not imported
+    class SessionStorageError(Exception):
+        pass
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -296,11 +300,6 @@ class RoleWorkerMapper:
                 del self._sessions[session_id]
                 logger.info(f"Session {session_id} released")
                 return True
-        except Exception as e:
-            logger.error(f"Error releasing role session {session_id}: {e}")
-            # Ensure session is cleaned up even on error
-            self._sessions.pop(session_id, None)
-            return False
         except Exception as e:
             logger.error(f"Error releasing role session {session_id}: {e}")
             # Ensure session is cleaned up even on error

@@ -24,12 +24,10 @@ Tags:
 # 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
 # =============================================================================
 
-import fnmatch
 import json
 import logging
 import sqlite3
 import sys
-from datetime import datetime
 from threading import RLock
 from typing import Any
 
@@ -92,8 +90,15 @@ class WorkerRegistry(BaseMembrane):
 
     def _get_connection(self):
         """获取数据库连接（带行工厂）"""
-        conn = sqlite3.connect(self.db_path, timeout=10)
-        conn.execute("PRAGMA journal_mode=WAL;")
+        conn = sqlite3.connect(self.db_path, timeout=30)
+        conn.execute("PRAGMA busy_timeout=30000")
+        conn.isolation_level = None  # Set to None to execute PRAGMA
+        try:
+            conn.execute("PRAGMA journal_mode=DELETE")
+        except sqlite3.OperationalError:
+            pass  # Ignore if already in other mode
+        conn.isolation_level = ""  # Restore autocommit
+        conn.execute("PRAGMA synchronous=NORMAL")
         conn.row_factory = sqlite3.Row
         return conn
 

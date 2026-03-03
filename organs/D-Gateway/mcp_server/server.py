@@ -45,9 +45,15 @@ def _get_connection(max_retries=5) -> sqlite3.Connection:
 
     for attempt in range(max_retries):
         try:
-            # We set a high timeout and force WAL mode for better concurrency
-            conn = sqlite3.connect(DB_PATH, timeout=10.0)
-            conn.execute("PRAGMA journal_mode=WAL")
+            conn = sqlite3.connect(DB_PATH, timeout=30.0)
+            conn.execute("PRAGMA busy_timeout=30000")
+            conn.isolation_level = None  # Set to None to execute PRAGMA
+            try:
+                conn.execute("PRAGMA journal_mode=DELETE")
+            except sqlite3.OperationalError:
+                pass  # Ignore if already in other mode
+            conn.isolation_level = ""  # Restore autocommit
+            conn.execute("PRAGMA synchronous=NORMAL")
             conn.row_factory = sqlite3.Row
             return conn
         except sqlite3.OperationalError as e:

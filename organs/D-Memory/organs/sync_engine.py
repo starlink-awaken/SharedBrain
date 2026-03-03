@@ -206,8 +206,8 @@ class SyncEngine(BaseMembrane):
             knowledge: 要同步的知识
             conflict_resolution: 冲突解决策略
         """
-        import uuid
         import dataclasses
+        import uuid
 
         sync_id = str(uuid.uuid4())
 

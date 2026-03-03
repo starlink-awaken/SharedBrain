@@ -214,10 +214,10 @@ class ExecutionCoordinator(BaseMembrane):
             # 动态导入以避免循环依赖
             sys.path.insert(0, "organs/D-Economy/organs")
             from energy_ledger import EnergyLedger
-            
+
             # 当前使用单例或新实例 (简化版：假设 Ledger 是无状态或有自己持久化的)
             ledger = EnergyLedger()
-            
+
             if resource == "ledger":
                 return ledger.call(action, params)
             else:

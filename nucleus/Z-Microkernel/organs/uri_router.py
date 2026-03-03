@@ -11,38 +11,142 @@
 ---
 Type: Organ
 Status: ACTIVE
-Version: 2.0.0
+Version: 3.0.0
 Owner: '@Kiro'
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: L1
 Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 ---
-
-URI Router - BOS-URI 路由器
-
-职责:
-- 解析 BOS-URI
-- 路由到对应的 organ
-- 返回可调用对象
-
-作者: Kiro (Phase 3 - T3.4)
-日期: 2026-03-01
-状态: 生产就绪
 """
+
 import sys
+import time
+from collections import OrderedDict
 from collections.abc import Callable
+from threading import RLock
 from typing import Any
+
+try:
+    from metrics import counter, gauge, histogram
+except ImportError:
+    # Fallback implementations if metrics module is not available
+    class CounterFallback:
+        def __init__(self, name, description=""):
+            self.name = name
+            self.value = 0
+
+        def inc(self, value=1.0):
+            self.value += value
+
+        def get(self):
+            return self.value
+
+    class GaugeFallback:
+        def __init__(self, name, description=""):
+            self.name = name
+            self.value = 0
+
+        def set(self, value):
+            self.value = value
+
+        def get(self):
+            return self.value
+
+    class HistogramFallback:
+        def __init__(self, name, description=""):
+            self.name = name
+            self.values = []
+
+        def observe(self, value):
+            self.values.append(value)
+
+        def get_avg(self):
+            return sum(self.values) / len(self.values) if self.values else 0
+
+    def counter(name, description=""):
+        return CounterFallback(name, description)
+
+    def gauge(name, description=""):
+        return GaugeFallback(name, description)
+
+    def histogram(name, description=""):
+        return HistogramFallback(name, description)
+
+
+class LRUCache:
+    """LRU Cache for route resolution results."""
+
+    def __init__(self, max_size: int = 128):
+        self.max_size = max_size
+        self._cache: OrderedDict[str, Callable] = OrderedDict()
+        self._lock = RLock()
+        self._hits = 0
+        self._misses = 0
+
+    def get(self, key: str) -> Callable | None:
+        """Get a cached route handler."""
+        with self._lock:
+            if key in self._cache:
+                self._cache.move_to_end(key)
+                self._hits += 1
+                return self._cache[key]
+            else:
+                self._misses += 1
+                return None
+
+    def put(self, key: str, value: Callable):
+        """Put a route handler in cache."""
+        with self._lock:
+            if key in self._cache:
+                self._cache.move_to_end(key)
+            else:
+                if len(self._cache) >= self.max_size:
+                    self._cache.popitem(last=False)
+
+            self._cache[key] = value
+
+    def invalidate(self, key: str):
+        """Remove a route handler from cache."""
+        with self._lock:
+            if key in self._cache:
+                del self._cache[key]
+
+    def clear(self):
+        """Clear the entire cache."""
+        with self._lock:
+            self._cache.clear()
+            self._hits = 0
+            self._misses = 0
+
+    def get_stats(self) -> dict:
+        """Get cache statistics."""
+        with self._lock:
+            total = self._hits + self._misses
+            hit_rate = self._hits / total if total > 0 else 0.0
+
+            return {
+                "size": len(self._cache),
+                "max_size": self.max_size,
+                "hits": self._hits,
+                "misses": self._misses,
+                "hit_rate": hit_rate,
+            }
 
 
 class URIRouter:
-    """BOS-URI 路由器 - 实现全息拓扑路由公理"""
+    """BOS-URI 路由器 - 实现全息拓扑路由公理 (增强版)"""
 
     def __init__(self):
         """
-        初始化 URI 路由器
+        初始化 URI 路由器 (增强版)
 
-        注册所有可路由的 organ 和资源
+        - 包含性能监控
+        - 实现快速路径缓存
+        - 集成指标收集
         """
+        # Initialize metrics first before other components that might use them
+        self._setup_metrics()
+
         self.routes: dict[str, dict[str, Callable]] = {
             "agent": {},
             "tool": {},
@@ -53,7 +157,34 @@ class URIRouter:
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
 
-        print("[*] URIRouter initialized")
+        # Initialize fast path cache
+        self._route_cache = LRUCache(max_size=128)
+
+        print("[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection")
+
+    def _setup_metrics(self):
+        """Setup performance metrics."""
+        # Route resolution metrics
+        self._resolve_total = counter("uri_router_resolve_total", "Total URI resolve operations")
+        self._resolve_success = counter("uri_router_resolve_success_total", "Successful URI resolves")
+        self._resolve_error = counter("uri_router_resolve_error_total", "Failed URI resolves")
+        self._resolve_duration = histogram("uri_router_resolve_duration_ms", "URI resolve duration in milliseconds")
+
+        # Registration metrics
+        self._register_total = counter("uri_router_register_total", "Total registration operations")
+        self._unregister_total = counter("uri_router_unregister_total", "Total unregistration operations")
+
+        # Active routes gauge
+        self._active_routes = gauge("uri_router_active_routes", "Active registered routes count")
+
+        # Cache metrics
+        self._cache_hits = counter("uri_router_cache_hits_total", "Cache hits")
+        self._cache_misses = counter("uri_router_cache_misses_total", "Cache misses")
+        self._cache_evictions = counter("uri_router_cache_evictions_total", "Cache evictions")
+
+        # Calculate initial active route count
+        total_routes = sum(len(domain_routes) for domain_routes in self.routes.values())
+        self._active_routes.set(total_routes)
 
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
@@ -82,7 +213,11 @@ class URIRouter:
 
     def resolve(self, uri: str) -> Callable | None:
         """
-        解析 BOS-URI 并返回可调用对象
+        解析 BOS-URI 并返回可调用对象 (增强版)
+
+        - 性能监控
+        - 快速路径缓存
+        - 指标收集
 
         URI 格式: bos://{domain}/{resource}/{action}
 
@@ -102,33 +237,73 @@ class URIRouter:
             ValueError: URI 格式错误
             KeyError: 资源不存在
         """
-        # 验证 URI 格式
-        if not uri.startswith("bos://"):
-            raise ValueError(f"Invalid URI scheme. Expected 'bos://', got '{uri}'")
+        start_time = time.time()
 
-        # 解析 URI
-        path = uri[6:]  # 移除 'bos://'
-        parts = path.split("/")
+        # Try fast path cache first
+        cached_result = self._route_cache.get(uri)
+        if cached_result is not None:
+            self._cache_hits.inc()
+            self._resolve_success.inc()
+            duration_ms = (time.time() - start_time) * 1000
+            self._resolve_duration.observe(duration_ms)
+            return cached_result
 
-        if len(parts) < 2:
-            raise ValueError(f"Invalid URI format: {uri}. Expected bos://domain/resource[/action]")
+        self._cache_misses.inc()
 
-        domain = parts[0]
-        resource = parts[1]
+        # Increment total resolve counter
+        self._resolve_total.inc()
 
-        # 验证 domain
-        if domain not in self.routes:
-            raise KeyError(f"Unknown domain: {domain}")
+        try:
+            # 验证 URI 格式
+            if not uri.startswith("bos://"):
+                raise ValueError(f"Invalid URI scheme. Expected 'bos://', got '{uri}'")
 
-        # 查找资源
-        if resource not in self.routes[domain]:
-            raise KeyError(f"Resource '{resource}' not found in domain '{domain}'")
+            # 解析 URI
+            path = uri[6:]  # 移除 'bos://'
+            parts = path.split("/")
 
-        return self.routes[domain][resource]
+            if len(parts) < 2:
+                raise ValueError(f"Invalid URI format: {uri}. Expected bos://domain/resource[/action]")
+
+            domain = parts[0]
+            resource = parts[1]
+
+            # 验证 domain
+            if domain not in self.routes:
+                raise KeyError(f"Unknown domain: {domain}")
+
+            # 查找资源
+            if resource not in self.routes[domain]:
+                raise KeyError(f"Resource '{resource}' not found in domain '{domain}'")
+
+            handler = self.routes[domain][resource]
+
+            # Cache the result for fast path access
+            self._route_cache.put(uri, handler)
+
+            # Increment success counter
+            self._resolve_success.inc()
+
+            duration_ms = (time.time() - start_time) * 1000
+            self._resolve_duration.observe(duration_ms)
+
+            return handler
+
+        except Exception as e:
+            # Increment error counter
+            self._resolve_error.inc()
+
+            duration_ms = (time.time() - start_time) * 1000
+            self._resolve_duration.observe(duration_ms)
+
+            raise e
 
     def register(self, domain: str, resource: str, handler: Callable) -> None:
         """
-        注册新的 URI 处理器
+        注册新的 URI 处理器 (增强版)
+
+        - 更新指标
+        - 清除相关缓存条目
 
         Args:
             domain: 域名 (如 'agent', 'tool')
@@ -139,11 +314,26 @@ class URIRouter:
             self.routes[domain] = {}
 
         self.routes[domain][resource] = handler
+
+        # Update active routes count
+        total_routes = sum(len(domain_routes) for domain_routes in self.routes.values())
+        self._active_routes.set(total_routes)
+
+        # Clear any cached entries that might be affected
+        # In practice, you might want to be more selective about cache invalidation
+        self._route_cache.clear()
+
+        # Increment registration counter
+        self._register_total.inc()
+
         print(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
         """
-        注销 URI 处理器
+        注销 URI 处理器 (增强版)
+
+        - 更新指标
+        - 清除相关缓存条目
 
         Args:
             domain: 域名
@@ -159,6 +349,17 @@ class URIRouter:
             return False
 
         del self.routes[domain][resource]
+
+        # Update active routes count
+        total_routes = sum(len(domain_routes) for domain_routes in self.routes.values())
+        self._active_routes.set(total_routes)
+
+        # Clear any cached entries that might be affected
+        self._route_cache.clear()
+
+        # Increment unregistration counter
+        self._unregister_total.inc()
+
         print(f"[*] Unregistered: bos://{domain}/{resource}")
         return True
 
@@ -212,6 +413,42 @@ class URIRouter:
                 return handler(uri)
         except Exception as e:
             return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
+
+    def get_metrics(self) -> dict[str, Any]:
+        """
+        获取路由性能指标
+
+        Returns:
+            dict: 包含各种性能指标的数据
+        """
+        cache_stats = self._route_cache.get_stats()
+
+        return {
+            "uri_router": {
+                "resolve_total": self._resolve_total.get(),
+                "resolve_success": self._resolve_success.get(),
+                "resolve_error": self._resolve_error.get(),
+                "register_total": self._register_total.get(),
+                "unregister_total": self._unregister_total.get(),
+                "active_routes": self._active_routes.get(),
+                "cache": {
+                    "size": cache_stats["size"],
+                    "max_size": cache_stats["max_size"],
+                    "hits": self._cache_hits.get(),
+                    "misses": self._cache_misses.get(),
+                    "hit_rate": cache_stats["hit_rate"],
+                }
+            }
+        }
+
+    def get_route_cache_stats(self) -> dict[str, Any]:
+        """
+        获取路由缓存统计信息
+
+        Returns:
+            dict: 缓存统计信息
+        """
+        return self._route_cache.get_stats()
 
 
 # 全局单例

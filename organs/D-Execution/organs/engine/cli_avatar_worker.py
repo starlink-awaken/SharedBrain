@@ -25,9 +25,9 @@ Tags:
 ---
 """
 
+import asyncio
 import logging
 import os
-import subprocess
 import sys
 import threading
 import time
@@ -97,14 +97,14 @@ class CliAvatarWorker:
         self.registry.register(card)
 
         self._running = True
-        
+
         # Run the async polling loop in a new thread to not block the main event loop
         def run_async_loop():
             import asyncio
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
             loop.run_until_complete(self._polling_loop())
-            
+
         self._thread = threading.Thread(
             target=run_async_loop, daemon=True, name=f"CliAvatar-{self.worker_id}"
         )
@@ -142,8 +142,8 @@ class CliAvatarWorker:
         logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg['phase']}...")
 
         try:
-            import sys
             import asyncio
+            import sys
 
             from engine.context_injector import ContextInjector
 
@@ -151,8 +151,8 @@ class CliAvatarWorker:
             from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError  # noqa: F401
             from workspace_manager import WorkspaceManager
         except ImportError:
-            import sys
             import asyncio
+            import sys
 
             sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
             from engine.context_injector import ContextInjector

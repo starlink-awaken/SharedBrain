@@ -32,7 +32,6 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from base_membrane import BaseMembrane
-from bos_agent_router_bridge import agent_send
 
 
 # --- AgentOrchestratorInterface (契约接口) ---
@@ -104,19 +103,19 @@ class ArterialOrchestrator(BaseMembrane):
     async def execute_symphony(self, vision_id: str):
         """Execute the full Symphony Protocol workflow"""
         print(f"🎵 [Orchestrator] Starting Symphony Protocol for Vision: {vision_id}")
-        
+
         # Phase 1: Anchoring
         await self._phase_anchoring(vision_id)
-        
+
         # Phase 2: Scaffolding
         await self._phase_scaffolding(vision_id)
-        
+
         # Phase 3: Implementation
         await self._phase_implementation(vision_id)
-        
+
         # Phase 4: Polishing
         await self._phase_polishing(vision_id)
-        
+
         print(f"🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")
 
     async def _phase_anchoring(self, vision_id: str):
@@ -126,31 +125,24 @@ class ArterialOrchestrator(BaseMembrane):
     async def _phase_scaffolding(self, vision_id: str):
         print(f"🏗️ [Phase 2: Scaffolding] Preparing workspaces for {vision_id}...")
         # Implement Holographic Blackboard (D-Memory)
-        import json
-        
+
         # Fetch vision content
         conn = sqlite3.connect(self.db_path)
         row = conn.execute("SELECT content FROM visions WHERE id = ?", (vision_id,)).fetchone()
         conn.close()
-        vision_text = row[0] if row else "Unknown Vision"
-        
+        row[0] if row else "Unknown Vision"
+
         # Create scaffold content
-        scaffold_content = {
-            "vision_id": vision_id,
-            "vision_text": vision_text,
-            "status": "SCAFFOLDING_COMPLETE",
-            "instructions": "Follow the architectural guidelines in SOUL.md."
-        }
-        
+
         # Write to D-Memory via BOS-URI (simulated here by directly writing to HoloMemory if available, or just logging)
         # In a real microkernel setup, this would be routed via bos://memory/workspace/{vision_id}/scaffold
         print(f"📝 [Orchestrator] Writing scaffold to Holographic Blackboard: bos://memory/workspace/{vision_id}/scaffold")
-        
-        # For now, we will simulate the memory write. 
+
+        # For now, we will simulate the memory write.
         # To fully integrate, we would need to call the D-Memory organ.
         # Since D-Memory might not be initialized in this process, we just log it.
         # A robust implementation would use a proper BOS-URI client.
-        
+
         await asyncio.sleep(0.1)
 
     async def _phase_implementation(self, vision_id: str):
@@ -255,7 +247,7 @@ class ArterialOrchestrator(BaseMembrane):
             (vision_id, vision_id),
         ).fetchall()
         conn.close()
-        
+
         # 使用 asyncio.gather 并发分发任务
         tasks_to_run = [self._send_single_task(tid, summary, cap) for tid, summary, cap in tasks]
         if tasks_to_run:

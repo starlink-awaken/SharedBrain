@@ -202,6 +202,7 @@ class KnowledgeExtractor(BaseMembrane):
 
         import re
         import uuid
+
         import numpy as np
         try:
             from synapse_ollama import OllamaSynapse
@@ -215,12 +216,12 @@ class KnowledgeExtractor(BaseMembrane):
                     if len(word) < 2: continue
                     res = synapse.get_embeddings(model="bge-m3", prompt=word)
                     if res["status"] != "success": continue
-                    
+
                     word_vec = np.array(res["embedding"])
                     for entity_type in entity_types:
                         type_res = synapse.get_embeddings(model="bge-m3", prompt=entity_type)
                         if type_res["status"] != "success": continue
-                        
+
                         type_vec = np.array(type_res["embedding"])
                         similarity = np.dot(word_vec, type_vec) / (np.linalg.norm(word_vec) * np.linalg.norm(type_vec))
 

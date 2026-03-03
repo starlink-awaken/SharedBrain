@@ -17,7 +17,6 @@ import sqlite3
 import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any
 
 # Configure logging
 logger = logging.getLogger(__name__)

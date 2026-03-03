@@ -269,12 +269,6 @@ class MappingEngine(BaseMembrane):
         import dataclasses
         return dataclasses.asdict(mapping)
 
-    def get_statistics(self) -> dict[str, Any]:
-        """获取映射引擎统计信息"""
-        return {
-            "total_mappings": 1  # 简化版：由于目前不存储，假定执行了至少一次
-        }  # 在完整实现中应从数据库加载并重建 MappingResult
-
     def _map_entities_context_aware(
         self,
         source_entities: list[dict[str, Any]],
@@ -587,13 +581,13 @@ class MappingEngine(BaseMembrane):
 
             # 向量相似度
             try:
-                from synapse_ollama import OllamaSynapse
                 import numpy as np
-                
+                from synapse_ollama import OllamaSynapse
+
                 synapse = OllamaSynapse()
                 res_s = synapse.get_embeddings(model="bge-m3", prompt=source_name)
                 res_t = synapse.get_embeddings(model="bge-m3", prompt=target_name)
-                
+
                 if res_s["status"] == "success" and res_t["status"] == "success":
                     vec_s = np.array(res_s["embedding"])
                     vec_t = np.array(res_t["embedding"])

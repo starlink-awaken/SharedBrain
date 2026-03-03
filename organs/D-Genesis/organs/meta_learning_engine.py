@@ -372,19 +372,10 @@ class MetaLearningEngine(BaseMembrane):
 
     def meta_update(self, distribution_id: str, policy_id: str) -> dict[str, Any]:
         """对指定的分布进行元更新"""
-        tasks = self.task_distributions.get(distribution_id)
-        if not tasks:
-            raise ValueError(f"Distribution {distribution_id} not found")
-        
-        # 简化版实现
-        return {"status": "success", "meta_loss": 0.05, "tasks_updated": len(tasks)}
-
-    def meta_update(self, distribution_id: str, policy_id: str) -> dict[str, Any]:
-        """对指定的分布进行元更新"""
         tasks = self.distributions.get(distribution_id)
         if not tasks:
             raise ValueError(f"Distribution {distribution_id} not found")
-        
+
         # 简化版实现
         return {"status": "success", "meta_loss": 0.05, "tasks_updated": len(tasks)}
 
@@ -615,9 +606,9 @@ class MetaLearningEngine(BaseMembrane):
         self, distribution_id: str, policy_id: str, result: dict[str, Any], losses: list[float]
     ):
         """保存训练历史到数据库"""
+        import json
         import sqlite3
         import uuid
-        import json
 
         db_path = str(
             Path(self.metadata_path).parent.parent
