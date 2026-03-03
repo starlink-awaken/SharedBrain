@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -59,7 +58,8 @@ def _find_event_db() -> Path | None:
 def _ensure_event_table(db_path: Path) -> None:
     try:
         with sqlite3.connect(str(db_path)) as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     timestamp TEXT NOT NULL,
@@ -67,7 +67,8 @@ def _ensure_event_table(db_path: Path) -> None:
                     source TEXT NOT NULL,
                     payload TEXT
                 )
-            """)
+            """
+            )
             conn.commit()
     except Exception:
         pass
@@ -149,10 +150,13 @@ class _CausalityResonanceEngine:
 
         _ensure_event_table(db_path)
 
-        payload = json.dumps({
-            "source": source_path,
-            "label": event_label,
-        }, ensure_ascii=False)
+        payload = json.dumps(
+            {
+                "source": source_path,
+                "label": event_label,
+            },
+            ensure_ascii=False,
+        )
 
         try:
             with sqlite3.connect(str(db_path)) as conn:

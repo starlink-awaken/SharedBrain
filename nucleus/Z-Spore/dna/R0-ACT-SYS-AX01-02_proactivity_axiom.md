@@ -35,7 +35,7 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Proactivity ≝ 
+Proactivity ≝
     ∀ action ∈ System: Complete(action) → Suggest_Next_State(Levels=3)
 Life_Metrics ≝ Visualize(Growth_Vector)
 Constraint: "[!!] (Action_Generates_Future)"

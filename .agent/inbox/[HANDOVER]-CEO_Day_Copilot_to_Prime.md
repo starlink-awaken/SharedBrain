@@ -9,8 +9,8 @@
 
 # 🏢 CEO Day HANDOVER — Copilot → @Prime
 
-**日期**: CEO Day (Phase 4 持续)  
-**执行者**: GitHub Copilot CLI (游骑兵/缝合者)  
+**日期**: CEO Day (Phase 4 持续)
+**执行者**: GitHub Copilot CLI (游骑兵/缝合者)
 **系统快照**: 219/219 tests passing | 2 commits landed | 0 P0 open
 
 ---
@@ -26,12 +26,12 @@
 | test_immunity_sandbox::test_immunity | WorkspaceSandbox 无限路径递归 + 缺 get_diffs() | 添加 _COPY_EXCLUDE_DIRS + get_diffs() 别名 |
 
 ### [DONE] P0①: EU 计费操作类型 Bug (Commit 425279b1)
-**文件**: `nucleus/Z-Spore/init/base_membrane.py`  
-**问题**: `_deduct_metabolic_tax` 硬编码 "MEMBRANE_CROSS"，导致所有操作按 0.5 EU 计费（SCPU_FULL_INFERENCE 本应 10 EU）  
+**文件**: `nucleus/Z-Spore/init/base_membrane.py`
+**问题**: `_deduct_metabolic_tax` 硬编码 "MEMBRANE_CROSS"，导致所有操作按 0.5 EU 计费（SCPU_FULL_INFERENCE 本应 10 EU）
 **修复**: 使用实际 `action_type`，`_KNOWN_OPERATIONS` frozenset 与 EnergyLedger.TAX_RATES 对齐，未知类型回退 MEMBRANE_CROSS
 
 ### [DONE] P0②: TL0-TL5 威胁等级状态机 (Commit 425279b1)
-**文件**: `organs/D-Immunity/organs/immunity_guard.py`  
+**文件**: `organs/D-Immunity/organs/immunity_guard.py`
 **新增方法**:
 - `respond_to_threat(agent_id, event, args, threat_level) → str` — 按 TL 分级响应
 - `enter_safe_mode(reason) → None` — 写 safe_mode.flag 文件
@@ -41,7 +41,7 @@
 - `_check_escalation()` — 自动触发升级检查
 
 ### [DONE] T4.5: 类型注解补全 (Commit 425279b1)
-**文件**: `nucleus/Z-Spore/init/base_membrane.py`  
+**文件**: `nucleus/Z-Spore/init/base_membrane.py`
 - 添加 `from typing import Any`
 - 所有模块级函数 + BaseMembrane 方法完整类型签名
 - immunity_guard.py `args: tuple` → `args: tuple[Any, ...]`
@@ -76,14 +76,14 @@ mypy:      base_membrane.py 已清理 12 errors → 0 in modified code
 
 ### D-Memory 归档连通 (优先级: P2)
 - WorkspaceSandbox.get_diffs() 输出目前未写入 D-Memory
-- 建议: sandbox 完成后 → `MemoryOrgan.archive(diff)` 
+- 建议: sandbox 完成后 → `MemoryOrgan.archive(diff)`
 
 ---
 
 ## 🔑 关键技术笔记
 
 1. **Z-Spore/engine/ 目录**: 包含 3 个 symlink 指向 D-Execution。若重组目录结构务必保持 symlink 一致性。
-2. **BaseMembrane 递归保护**: `_deduct_metabolic_tax` 有 `energy_ledger` 路径检测防止无限递归，勿删。  
+2. **BaseMembrane 递归保护**: `_deduct_metabolic_tax` 有 `energy_ledger` 路径检测防止无限递归，勿删。
 3. **SafeMode flag 路径**: `organs/D-Immunity/data/safe_mode.flag` — 进程重启后不会自动清除，需人工或 @Prime 解除。
 4. **ImmunityGuard 类级状态**: `_current_system_tl` 和 `_safe_mode_active` 是类变量（跨实例共享），这是设计意图。
 

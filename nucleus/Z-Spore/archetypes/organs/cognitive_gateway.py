@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -35,19 +34,22 @@ from base_membrane import BaseMembrane
 @dataclass
 class LLMNode:
     model_id: str
-    synapse_id: str    # 顶层: 物理通道 (cli, api, web)
-    provider_id: str   # 中层: 供应商 (anthropic, google, proxy)
-    iq_level: float    # 底层: 智力本质 (1-10)
+    synapse_id: str  # 顶层: 物理通道 (cli, api, web)
+    provider_id: str  # 中层: 供应商 (anthropic, google, proxy)
+    iq_level: float  # 底层: 智力本质 (1-10)
     cost_per_1k: float
     is_free: bool
     specialties: list[str]
     quota_remains: float = 1.0
     latency_ms: int = 100
 
+
 class CognitiveGateway(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="Z-Microkernel/organs/cognitive_gateway.py")
-        self.db_path = db_path or os.environ.get("BOS_COGNITIVE_DB", "Z-Microkernel/data/cognitive.db")
+        self.db_path = db_path or os.environ.get(
+            "BOS_COGNITIVE_DB", "Z-Microkernel/data/cognitive.db"
+        )
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self.initialize()
 
@@ -59,7 +61,8 @@ class CognitiveGateway(BaseMembrane):
 
     def initialize(self) -> None:
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS cognitive_pools (
                 model_id      TEXT PRIMARY KEY,
                 synapse_id    TEXT NOT NULL,
@@ -72,7 +75,8 @@ class CognitiveGateway(BaseMembrane):
                 latency_avg   REAL NOT NULL DEFAULT 100,
                 status        TEXT NOT NULL DEFAULT 'ONLINE',
                 last_update   REAL NOT NULL
-            );""")
+            );"""
+            )
             conn.commit()
             self._sync_leviathan_assets(conn)
 
@@ -85,17 +89,22 @@ class CognitiveGateway(BaseMembrane):
             ("qwen-turbo", "qoder-cli", "aliyun", 7.0, 0.02, 0, '["general", "fast"]'),
             ("llama3-70b", "synapse-ollama", "local-gpu", 8.5, 0.0, 1, '["reasoning", "privacy"]'),
             ("opencode", "opencode-cli", "free-proxy", 6.5, 0.0, 1, '["format", "general"]'),
-            ("kimi-long", "kimi-cli", "moonshot", 7.5, 0.0, 1, '["long-context", "write"]')
+            ("kimi-long", "kimi-cli", "moonshot", 7.5, 0.0, 1, '["long-context", "write"]'),
         ]
         for a in assets:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT OR REPLACE INTO cognitive_pools
             (model_id, synapse_id, provider_id, iq_level, cost_per_1k, is_free, specialties, last_update)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (*a, time.time()))
+            """,
+                (*a, time.time()),
+            )
         conn.commit()
 
-    def call(self, prompt: str, iq_req: float = 5.0, spec: str = "general", **kwargs) -> dict[str, Any]:
+    def call(
+        self, prompt: str, iq_req: float = 5.0, spec: str = "general", **kwargs
+    ) -> dict[str, Any]:
         """[利维坦套利入口]"""
         print(f"📡 [CognitiveGateway] 意图匹配中: IQ >= {iq_req}, Spec={spec}")
 
@@ -104,13 +113,15 @@ class CognitiveGateway(BaseMembrane):
         if not best_node:
             return {"status": "error", "message": "Resource Depleted or Requirements Unmet."}
 
-        print(f"  🎯 [Arbitrage] 路径选定: {best_node['synapse_id']} -> {best_node['provider_id']} -> {best_node['model_id']}")
+        print(
+            f"  🎯 [Arbitrage] 路径选定: {best_node['synapse_id']} -> {best_node['provider_id']} -> {best_node['model_id']}"
+        )
 
         # 物理调用逻辑 (对接 SynapseHub)
         return {
             "status": "success",
             "content": f"Output from {best_node['model_id']}",
-            "metadata": {"path": f"{best_node['synapse_id']}/{best_node['model_id']}", "cost": 0.0}
+            "metadata": {"path": f"{best_node['synapse_id']}/{best_node['model_id']}", "cost": 0.0},
         }
 
     def _arbitrage_match(self, iq_req: float, spec: str, priority: int) -> dict | None:
@@ -121,26 +132,31 @@ class CognitiveGateway(BaseMembrane):
             for row in rows:
                 n = dict(row)
                 # Round 1: 硬性过滤
-                if n['iq_level'] < iq_req: continue
-                if n['quota_remains'] < 0.05: continue
-                if spec not in json.loads(n['specialties']) and spec != "general": continue
+                if n["iq_level"] < iq_req:
+                    continue
+                if n["quota_remains"] < 0.05:
+                    continue
+                if spec not in json.loads(n["specialties"]) and spec != "general":
+                    continue
 
                 # Round 2: 评分公式
                 # Score = (IQ对齐 * 0.5) + (经济权重 * 0.3) + (实时可用性 * 0.2)
-                iq_score = min(n['iq_level'] / iq_req, 1.0) * 50
-                cost_score = 40 if n['is_free'] else (10 / (n['cost_per_1k'] + 1))
-                avail_score = n['quota_remains'] * 10
+                iq_score = min(n["iq_level"] / iq_req, 1.0) * 50
+                cost_score = 40 if n["is_free"] else (10 / (n["cost_per_1k"] + 1))
+                avail_score = n["quota_remains"] * 10
 
                 total_score = iq_score + cost_score + avail_score
                 candidates.append((total_score, n))
 
-        if not candidates: return None
+        if not candidates:
+            return None
         # 按得分降序排列
         candidates.sort(key=lambda x: x[0], reverse=True)
         return candidates[0][1]
 
     def validate_internal_state(self) -> bool:
         return True
+
 
 Gateway = CognitiveGateway()
 

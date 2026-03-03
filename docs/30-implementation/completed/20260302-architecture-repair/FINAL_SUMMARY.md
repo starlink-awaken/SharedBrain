@@ -25,7 +25,7 @@ Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.m
 **目标**: 创建智能的硬编码路径扫描器，使用 AST 分析避免误报
 
 **成果**:
-- 创建了 `tools/scripts/scan_hardcoded_paths.py`，支持 text/json/markdown 三种输出格式
+- 创建了 `bin/devtools/scan_hardcoded_paths.py`，支持 text/json/markdown 三种输出格式
 - 扫描发现 13 个 error 级别硬编码路径
 - 修复了 7 个关键文件中的硬编码路径问题
 
@@ -163,7 +163,7 @@ def think(
 
 ### 代码变更
 - **新增文件**: 5
-  - `tools/scripts/scan_hardcoded_paths.py`
+  - `bin/devtools/scan_hardcoded_paths.py`
   - `hardcoded_paths_report.md`
   - `P1.1_ast_path_scanner_summary.md`
   - `P1.2_base_membrane_refactor_summary.md`
@@ -257,13 +257,13 @@ export BOS_AGENT_ID=your-agent-id
 ### AST 路径扫描器
 ```bash
 # 扫描 nucleus 目录
-python3 tools/scripts/scan_hardcoded_paths.py nucleus/
+python3 bin/devtools/scan_hardcoded_paths.py nucleus/
 
 # 生成 JSON 报告
-python3 tools/scripts/scan_hardcoded_paths.py nucleus/ --format json --output report.json
+python3 bin/devtools/scan_hardcoded_paths.py nucleus/ --format json --output report.json
 
 # 预提交 hook 模式
-python3 tools/scripts/scan_hardcoded_paths.py nucleus/ --fail-on-issues --min-severity error
+python3 bin/devtools/scan_hardcoded_paths.py nucleus/ --fail-on-issues --min-severity error
 ```
 
 ### Bootstrap 脚本
@@ -400,7 +400,7 @@ python3 nucleus/Z-Spore/bootstrap.py
 - `hardcoded_paths_report.md` - 硬编码路径扫描报告
 
 ### 工具和脚本
-- `tools/scripts/scan_hardcoded_paths.py` - AST 路径扫描器
+- `bin/devtools/scan_hardcoded_paths.py` - AST 路径扫描器
 - `nucleus/Z-Spore/bootstrap.py` - 自举脚本
 
 ---

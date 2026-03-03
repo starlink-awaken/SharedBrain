@@ -148,17 +148,17 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 ## 文档类型与标准
 
 ### 1. 技术文档 (Technical Documentation)
-**类型**: Document  
-**位置**: 各层级目录  
-**标准**: 
+**类型**: Document
+**位置**: 各层级目录
+**标准**:
 - 技术准确
 - 示例完整
 - API 文档化
 - 版本标注
 
 ### 2. 协议文档 (Protocol Documentation)
-**类型**: Protocol  
-**位置**: `02-Law/02-protocols/`  
+**类型**: Protocol
+**位置**: `02-Law/02-protocols/`
 **标准**:
 - 流程清晰
 - 步骤明确
@@ -166,8 +166,8 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 - 可执行
 
 ### 3. 标准文档 (Standard Documentation)
-**类型**: Standard  
-**位置**: `02-Law/03-standards/`  
+**类型**: Standard
+**位置**: `02-Law/03-standards/`
 **标准**:
 - 规范明确
 - 示例充分
@@ -175,8 +175,8 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 - 可执行
 
 ### 4. 知识文档 (Knowledge Documentation)
-**类型**: Knowledge  
-**位置**: `05-Memory/01-knowledge/`  
+**类型**: Knowledge
+**位置**: `05-Memory/01-knowledge/`
 **标准**:
 - 结构化
 - 可检索
@@ -447,5 +447,5 @@ Constraint: REQUIRED | OPTIONAL | SEALED  # 可选
 
 ---
 
-_"文档是系统的镜子，应与系统同步演化。"_  
+_"文档是系统的镜子，应与系统同步演化。"_
 _"好的文档是用户体验的一部分。"_

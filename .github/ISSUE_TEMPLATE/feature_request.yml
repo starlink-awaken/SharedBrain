@@ -15,7 +15,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for proposing an evolution for SharedBrain B-OS. 
+        Thanks for proposing an evolution for SharedBrain B-OS.
         **CRITICAL**: All feature requests must align with the `Active-Zero` learning philosophy and respect the 7-Chakra architecture.
   - type: textarea
     id: problem

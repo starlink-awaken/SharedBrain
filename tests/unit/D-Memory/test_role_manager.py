@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,24 +14,30 @@ import tempfile
 import unittest
 
 # Add D-Memory organs to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Memory/organs')))
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Memory/organs"))
+)
 
 from role_manager import RoleManager
 from role_profile import RoleType
 
 
 class TestRoleManager(unittest.TestCase):
-
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()
-        self.db_path = os.path.join(self.test_dir, 'test_roles_mgr.db')
+        self.db_path = os.path.join(self.test_dir, "test_roles_mgr.db")
 
         # Initialize schema
-        schema_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Memory/data/schema/roles_schema.sql'))
+        schema_path = os.path.abspath(
+            os.path.join(
+                os.path.dirname(__file__), "../../../organs/D-Memory/data/schema/roles_schema.sql"
+            )
+        )
         with open(schema_path) as f:
             schema_sql = f.read()
 
         import sqlite3
+
         conn = sqlite3.connect(self.db_path)
         conn.executescript(schema_sql)
         conn.close()
@@ -47,15 +52,15 @@ class TestRoleManager(unittest.TestCase):
                 "communication_style": "Direct",
                 "decision_making": "Logic",
                 "expertise_areas": ["System"],
-                "work_style": "Deep"
+                "work_style": "Deep",
             },
             "permissions": {
                 "access_level": 9,
                 "allowed_operations": ["all"],
                 "resource_quota": {},
-                "domain_access": ["all"]
+                "domain_access": ["all"],
             },
-            "metadata": {"dept": "Core"}
+            "metadata": {"dept": "Core"},
         }
 
     def tearDown(self):
@@ -118,12 +123,13 @@ class TestRoleManager(unittest.TestCase):
             name="Developer",
             role_type=RoleType.DEVELOPER,
             personality=self.role_data["personality"],
-            permissions=self.role_data["permissions"]
+            permissions=self.role_data["permissions"],
         )
 
         results = self.manager.search_roles("Arch")
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].name, "Architect")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

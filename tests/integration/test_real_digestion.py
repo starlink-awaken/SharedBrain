@@ -40,5 +40,6 @@ def run_real_digestion():
         print(f"      预估能量: {p.estimated_eu} EU")
         print(f"      依赖项: {deps_str}")
 
+
 if __name__ == "__main__":
     run_real_digestion()

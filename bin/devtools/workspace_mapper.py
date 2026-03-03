@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -49,19 +48,38 @@ class WorkspaceMapper:
                             if sub_item.is_dir() and not sub_item.name.startswith("."):
                                 if self._is_project(sub_item):
                                     self._probe_project(sub_item)
-                    except Exception: pass
+                    except Exception:
+                        pass
 
         self._save_results()
 
     def _is_project(self, p: Path):
-        markers = ["package.json", "Cargo.toml", "requirements.txt", "pyproject.toml", ".git", "README.md", "Makefile", "SOUL.md", "INDEX.md"]
+        markers = [
+            "package.json",
+            "Cargo.toml",
+            "requirements.txt",
+            "pyproject.toml",
+            ".git",
+            "README.md",
+            "Makefile",
+            "SOUL.md",
+            "INDEX.md",
+        ]
         return any((p / m).exists() for m in markers)
 
     def _probe_project(self, p: Path):
         file_count = 0
         languages = set()
         marker = None
-        markers = ["package.json", "Cargo.toml", "requirements.txt", "pyproject.toml", ".git", "README.md", "Makefile"]
+        markers = [
+            "package.json",
+            "Cargo.toml",
+            "requirements.txt",
+            "pyproject.toml",
+            ".git",
+            "README.md",
+            "Makefile",
+        ]
         for m in markers:
             if (p / m).exists():
                 marker = m
@@ -69,39 +87,54 @@ class WorkspaceMapper:
 
         try:
             for root, _dirs, files in os.walk(p):
-                if any(x in root for x in [".git", "node_modules", "__pycache__", "dist", "build", ".venv"]): continue
+                if any(
+                    x in root
+                    for x in [".git", "node_modules", "__pycache__", "dist", "build", ".venv"]
+                ):
+                    continue
                 for f in files:
                     file_count += 1
                     ext = Path(f).suffix
                     if ext in [".py", ".ts", ".js", ".go", ".rs", ".md", ".json", ".yaml"]:
                         languages.add(ext)
-        except Exception: pass
+        except Exception:
+            pass
 
-        self.projects.append({
-            "name": p.name,
-            "path": str(p),
-            "marker": marker or "dir",
-            "file_count": file_count,
-            "languages": list(languages),
-            "last_modified": time.ctime(p.stat().st_mtime),
-            "status": "QUEUED"
-        })
+        self.projects.append(
+            {
+                "name": p.name,
+                "path": str(p),
+                "marker": marker or "dir",
+                "file_count": file_count,
+                "languages": list(languages),
+                "last_modified": time.ctime(p.stat().st_mtime),
+                "status": "QUEUED",
+            }
+        )
         print(f"  [+] 识别项目: {p.name}")
 
     def _save_results(self):
-        with open(self.map_file_json, 'w', encoding='utf-8') as f:
-            json.dump({"projects": self.projects, "updated_at": time.time()}, f, ensure_ascii=False, indent=2)
+        with open(self.map_file_json, "w", encoding="utf-8") as f:
+            json.dump(
+                {"projects": self.projects, "updated_at": time.time()},
+                f,
+                ensure_ascii=False,
+                indent=2,
+            )
 
-        with open(self.map_file_md, 'w', encoding='utf-8') as f:
+        with open(self.map_file_md, "w", encoding="utf-8") as f:
             f.write("# 🗺️ 全域工作空间认知图谱 (Workspace Cognitive Map)\n\n")
             f.write(f"最后更新: {time.strftime('%Y-%m-%d %H:%M:%S')}\n\n")
             f.write("| 项目名称 | 核心标识 | 文件数 | 语言 | 状态 |\n")
             f.write("| :--- | :--- | :--- | :--- | :--- |\n")
             for p in self.projects:
-                langs = ",".join(p['languages'][:3])
-                f.write(f"| {p['name']} | {p['marker']} | {p['file_count']} | {langs} | {p['status']} |\n")
+                langs = ",".join(p["languages"][:3])
+                f.write(
+                    f"| {p['name']} | {p['marker']} | {p['file_count']} | {langs} | {p['status']} |\n"
+                )
 
         print(f"✅ [Mapper] 扫描完成。识别到 {len(self.projects)} 个项目。")
+
 
 if __name__ == "__main__":
     mapper = WorkspaceMapper()

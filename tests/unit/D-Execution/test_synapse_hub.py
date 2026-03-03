@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -67,7 +66,7 @@ class MockSynapseHub:
             return {"status": "error", "message": f"Tool {tool_id} not registered."}
 
         spec = self.drivers[tool_id]
-        actions = spec.get('actions', {})
+        actions = spec.get("actions", {})
         if action not in actions:
             return {"status": "error", "message": f"Action {action} not defined for {tool_id}."}
 
@@ -103,16 +102,14 @@ def mock_hub():
             "binary_path": "echo",
             "actions": {
                 "hello": {"command": "echo 'Hello'", "desc": "Say hello"},
-                "message": {"command": "echo {{msg}}", "desc": "Echo message"}
-            }
+                "message": {"command": "echo {{msg}}", "desc": "Echo message"},
+            },
         },
         "pwd": {
             "tool_id": "pwd",
             "binary_path": "pwd",
-            "actions": {
-                "current": {"command": "pwd", "desc": "Print working directory"}
-            }
-        }
+            "actions": {"current": {"command": "pwd", "desc": "Print working directory"}},
+        },
     }
     return MockSynapseHub(drivers=drivers)
 
@@ -213,10 +210,10 @@ actions:
         with open(config_file) as stream:
             spec = yaml.safe_load(stream)
 
-        assert spec['tool_id'] == 'test-tool'
-        assert spec['binary_path'] == 'echo'
-        assert 'test.echo' in spec['capabilities']
-        assert 'hello' in spec['actions']
+        assert spec["tool_id"] == "test-tool"
+        assert spec["binary_path"] == "echo"
+        assert "test.echo" in spec["capabilities"]
+        assert "hello" in spec["actions"]
 
 
 # ════════════════════════════════════════════════════════════════
@@ -231,40 +228,40 @@ class TestToolCall:
         """调用已注册工具"""
         result = mock_hub.call("echo", "hello")
 
-        assert result['status'] == 'success'
-        assert 'Mock result' in result['data']
+        assert result["status"] == "success"
+        assert "Mock result" in result["data"]
 
     def test_call_unregistered_tool(self, mock_hub):
         """调用未注册工具"""
         result = mock_hub.call("nonexistent", "action")
 
-        assert result['status'] == 'error'
-        assert 'not registered' in result['message']
+        assert result["status"] == "error"
+        assert "not registered" in result["message"]
 
     def test_call_undefined_action(self, mock_hub):
         """调用未定义动作"""
         result = mock_hub.call("echo", "nonexistent")
 
-        assert result['status'] == 'error'
-        assert 'not defined' in result['message']
+        assert result["status"] == "error"
+        assert "not defined" in result["message"]
 
     def test_call_with_params(self, mock_hub):
         """带参数调用"""
         result = mock_hub.call("echo", "message", {"msg": "Hello World"})
 
-        assert result['status'] == 'success'
+        assert result["status"] == "success"
 
     def test_call_with_empty_params(self, mock_hub):
         """空参数调用"""
         result = mock_hub.call("echo", "hello", {})
 
-        assert result['status'] == 'success'
+        assert result["status"] == "success"
 
     def test_call_with_none_params(self, mock_hub):
         """None 参数调用"""
         result = mock_hub.call("echo", "hello", None)
 
-        assert result['status'] == 'success'
+        assert result["status"] == "success"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -281,8 +278,8 @@ class TestOutputParsing:
         result = mock_hub._parse_output(json_stdout)
 
         assert isinstance(result, dict)
-        assert result['key'] == 'value'
-        assert result['number'] == 42
+        assert result["key"] == "value"
+        assert result["number"] == 42
 
     def test_parse_json_list(self, mock_hub):
         """解析 JSON 列表"""
@@ -291,31 +288,31 @@ class TestOutputParsing:
 
         assert isinstance(result, list)
         assert result[0] == 1
-        assert result[3] == 'four'
+        assert result[3] == "four"
 
     def test_parse_plain_text(self, mock_hub):
         """解析纯文本输出"""
-        plain_stdout = 'Hello World'
+        plain_stdout = "Hello World"
         result = mock_hub._parse_output(plain_stdout)
 
         assert isinstance(result, str)
-        assert result == 'Hello World'
+        assert result == "Hello World"
 
     def test_parse_text_with_whitespace(self, mock_hub):
         """解析带空白的文本"""
-        plain_stdout = '  Hello World  \n'
+        plain_stdout = "  Hello World  \n"
         result = mock_hub._parse_output(plain_stdout)
 
         assert isinstance(result, str)
-        assert result == 'Hello World'
+        assert result == "Hello World"
 
     def test_parse_empty_output(self, mock_hub):
         """解析空输出"""
-        empty_stdout = ''
+        empty_stdout = ""
         result = mock_hub._parse_output(empty_stdout)
 
         assert isinstance(result, str)
-        assert result == ''
+        assert result == ""
 
     def test_parse_invalid_json(self, mock_hub):
         """解析无效 JSON"""
@@ -360,8 +357,8 @@ class TestIntegration:
         result = mock_hub.call("echo", "hello")
 
         # 2. 验证结果
-        assert result['status'] == 'success'
-        assert 'data' in result
+        assert result["status"] == "success"
+        assert "data" in result
 
     def test_error_handling_flow(self, mock_hub):
         """错误处理流程"""
@@ -369,18 +366,18 @@ class TestIntegration:
         result = mock_hub.call("nonexistent", "action")
 
         # 2. 验证错误处理
-        assert result['status'] == 'error'
-        assert 'message' in result
+        assert result["status"] == "error"
+        assert "message" in result
 
     def test_multiple_tools_workflow(self, mock_hub):
         """多工具工作流"""
         # 1. 调用第一个工具
         result1 = mock_hub.call("echo", "hello")
-        assert result1['status'] == 'success'
+        assert result1["status"] == "success"
 
         # 2. 调用第二个工具
         result2 = mock_hub.call("pwd", "current")
-        assert result2['status'] == 'success'
+        assert result2["status"] == "success"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -436,12 +433,13 @@ actions:
 
         # 模拟加载
         import yaml
+
         drivers = {}
         for f in tmp_archetype_dir.glob("*.yaml"):
             with open(f) as stream:
                 spec = yaml.safe_load(stream)
-                if spec and spec.get('tool_id'):
-                    drivers[spec['tool_id']] = spec
+                if spec and spec.get("tool_id"):
+                    drivers[spec["tool_id"]] = spec
 
         elapsed_ms = (time.perf_counter() - start) * 1000
 

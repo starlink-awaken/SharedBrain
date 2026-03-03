@@ -6,7 +6,7 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 
 # Contributing to SharedBrain (B-OS)
 
-Welcome, Creator. We are thrilled that you want to contribute to the evolution of SharedBrain B-OS. 
+Welcome, Creator. We are thrilled that you want to contribute to the evolution of SharedBrain B-OS.
 
 Before you write code, you **must** read and understand our digital life constitution: `SOUL.md`. This is not a standard web application; it is a microkernel fractal OS.
 
@@ -19,7 +19,7 @@ B-OS is built on a highly decoupled Microkernel architecture.
 
 ## 2. Strict Boundary: The BaseMembrane
 
-All extensions, sub-systems, and Agent actions must respect the **BaseMembrane**. 
+All extensions, sub-systems, and Agent actions must respect the **BaseMembrane**.
 * Do not attempt to bypass BaseMembrane APIs to save time.
 * Every physical action must be accounted for in the `EnergyLedger` (EU cost).
 * Treat the membrane as a secure wall that only allows explicit, validated data to pass through.

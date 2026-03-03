@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -30,6 +29,7 @@ from typing import Any
 @dataclass
 class MetricSnapshot:
     """指标快照"""
+
     name: str
     type: str
     value: float
@@ -64,12 +64,7 @@ class Counter:
 
     def snapshot(self) -> MetricSnapshot:
         """创建快照"""
-        return MetricSnapshot(
-            name=self.name,
-            type="counter",
-            value=self.get(),
-            labels=self.labels
-        )
+        return MetricSnapshot(name=self.name, type="counter", value=self.get(), labels=self.labels)
 
 
 class Gauge:
@@ -104,12 +99,7 @@ class Gauge:
 
     def snapshot(self) -> MetricSnapshot:
         """创建快照"""
-        return MetricSnapshot(
-            name=self.name,
-            type="gauge",
-            value=self.get(),
-            labels=self.labels
-        )
+        return MetricSnapshot(name=self.name, type="gauge", value=self.get(), labels=self.labels)
 
 
 class Histogram:
@@ -120,7 +110,7 @@ class Histogram:
         name: str,
         description: str = "",
         labels: dict[str, str] = None,
-        buckets: list[float] = None
+        buckets: list[float] = None,
     ):
         self.name = name
         self.description = description
@@ -178,10 +168,7 @@ class Histogram:
     def snapshot(self) -> MetricSnapshot:
         """创建快照"""
         return MetricSnapshot(
-            name=self.name,
-            type="histogram",
-            value=self.get_avg(),
-            labels=self.labels
+            name=self.name, type="histogram", value=self.get_avg(), labels=self.labels
         )
 
     def get_stats(self) -> dict[str, Any]:
@@ -237,7 +224,13 @@ class MetricsRegistry:
                 self._metrics[name] = Gauge(name, description, labels)
             return self._metrics[name]
 
-    def histogram(self, name: str, description: str = "", labels: dict[str, str] = None, buckets: list[float] = None) -> Histogram:
+    def histogram(
+        self,
+        name: str,
+        description: str = "",
+        labels: dict[str, str] = None,
+        buckets: list[float] = None,
+    ) -> Histogram:
         """获取或创建直方图"""
         with self._lock:
             if name not in self._metrics:
@@ -258,13 +251,13 @@ class MetricsRegistry:
         """清除所有指标"""
         with self._lock:
             for metric in self._metrics.values():
-                if hasattr(metric, '_values'):
+                if hasattr(metric, "_values"):
                     with metric._lock:
                         metric._values.clear()
                         metric._count = 0
                         metric._sum = 0.0
                         metric._bucket_counts = dict.fromkeys(metric.buckets, 0)
-                elif hasattr(metric, '_value'):
+                elif hasattr(metric, "_value"):
                     with metric._lock:
                         metric._value = 0
 
@@ -288,7 +281,9 @@ def gauge(name: str, description: str = "", labels: dict[str, str] = None) -> Ga
     return _global_registry.gauge(name, description, labels)
 
 
-def histogram(name: str, description: str = "", labels: dict[str, str] = None, buckets: list[float] = None) -> Histogram:
+def histogram(
+    name: str, description: str = "", labels: dict[str, str] = None, buckets: list[float] = None
+) -> Histogram:
     """创建直方图的便捷函数"""
     return _global_registry.histogram(name, description, labels, buckets)
 
@@ -297,9 +292,9 @@ def print_metrics() -> None:
     """打印所有指标"""
     snapshots = _global_registry.get_all()
 
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("📊 指标快照")
-    print("="*80)
+    print("=" * 80)
 
     for snapshot in snapshots:
         labels_str = ", ".join([f"{k}={v}" for k, v in snapshot.labels.items()])
@@ -325,10 +320,10 @@ def print_metrics() -> None:
             print(f"    P95: {stats['p95']:.4f}")
             print(f"    P99: {stats['p99']:.4f}")
 
-    print("\n" + "="*80 + "\n")
+    print("\n" + "=" * 80 + "\n")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # 示例：使用指标系统
 
     # 创建指标

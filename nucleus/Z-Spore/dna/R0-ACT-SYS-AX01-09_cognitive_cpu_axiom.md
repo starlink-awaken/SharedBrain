@@ -49,10 +49,10 @@ Tags:
 
 ```logic
 S_CPU ≝ { Mode_Possession, Mode_Autonomous }
-Function(Process_Semantics) ≝ 
-    If Mode == Possession: 
-        Delegate_To(Possessing_Agent) 
-    Else: 
+Function(Process_Semantics) ≝
+    If Mode == Possession:
+        Delegate_To(Possessing_Agent)
+    Else:
         Call(Internal_LLM_Provider)
 
 □ (Deep_Task ⊢ requires(S_CPU))

@@ -1,8 +1,8 @@
 # 记忆管理系统详细设计
 
-**版本**: 1.0.0  
-**作者**: @Kiro  
-**日期**: 2026-03-02  
+**版本**: 1.0.0
+**作者**: @Kiro
+**日期**: 2026-03-02
 **状态**: 详细设计，待审批
 
 ---
@@ -235,11 +235,11 @@ class VectorContent:
     # 任务意图
     task_intent: str  # "实现用户认证功能"
     intent_vector: List[float]  # 768 维向量
-    
+
     # 执行经验
     execution_experience: Dict  # {"task": "...", "result": "...", "lessons": "..."}
     experience_vector: List[float]
-    
+
     # 规则内容
     rule_content: str  # Rule-R 的完整描述
     rule_vector: List[float]
@@ -250,12 +250,12 @@ class VectorContent:
 ```python
 class ConsensusMemorySynchronizer:
     """共识记忆同步器 - 保持三种存储的一致性"""
-    
+
     def on_primary_update(self, event: UpdateEvent):
         """主存储更新时触发"""
         # 1. 更新知识图谱
         self._update_knowledge_graph(event)
-        
+
         # 2. 更新向量数据库
         self._update_vector_store(event)
 ```
@@ -305,32 +305,32 @@ class ConsensusMemorySynchronizer:
 ```python
 class MemoryManager(BaseMembrane):
     """记忆管理器 - 六层记忆的统一接口"""
-    
+
     def __init__(self):
         super().__init__(metadata_path="D-Execution/organs/memory_manager.py")
         self.transient_stores = {}  # {agent_id: dict}
         self.private_dbs = {}  # {agent_id: sqlite_connection}
         self.shared_dbs = {}  # {task_id: sqlite_connection}
-        
+
         # 多模态存储组件
         self.knowledge_graph = KnowledgeGraphManager()
         self.vector_store = VectorStoreManager()
-    
+
     # === 基因记忆接口 ===
-    
+
     def read_genetic(self, agent_id: str) -> Dict:
         """读取基因记忆（Agent 原型）"""
         from archetypes import ArchetypeLoader
         return ArchetypeLoader.load(agent_id)
-    
+
     # === 写入接口 ===
-    
+
     def write_transient(self, agent_id: str, key: str, value: Any) -> None:
         """写入临时记忆"""
         if agent_id not in self.transient_stores:
             self.transient_stores[agent_id] = {}
         self.transient_stores[agent_id][key] = value
-    
+
     def write_private(self, agent_id: str, key: str, value: Any) -> None:
         """写入私有记忆"""
         db = self._get_private_db(agent_id)
@@ -339,8 +339,8 @@ class MemoryManager(BaseMembrane):
             (key, json.dumps(value), time.time(), time.time(), 1)
         )
         db.commit()
-    
-    def write_shared(self, task_id: str, key: str, value: Any, 
+
+    def write_shared(self, task_id: str, key: str, value: Any,
                     writer_agent: str) -> None:
         """写入共享记忆"""
         db = self._get_shared_db(task_id)
@@ -349,30 +349,30 @@ class MemoryManager(BaseMembrane):
             (key, json.dumps(value), writer_agent, time.time(), time.time())
         )
         db.commit()
-    
-    def write_consensus(self, key: str, value: Any, proof: Dict, 
+
+    def write_consensus(self, key: str, value: Any, proof: Dict,
                        use_multimodal: bool = True) -> None:
         """写入共识记忆（需要审计证明，支持多模态）"""
         # 验证 proof
         if not self._verify_proof(proof):
             raise ValueError("Invalid proof for consensus memory")
-        
+
         # 1. 写入主存储（D-Memory）
         from memory_ledger import MemoryLedger
         MemoryLedger.record_consensus(key, value, proof)
-        
+
         # 2. 如果启用多模态，同步到知识图谱和向量数据库
         if use_multimodal:
             self._sync_to_knowledge_graph(key, value, "consensus")
             self._sync_to_vector_store(key, value, "consensus")
-    
+
     # === 读取接口（增强版，支持多模态） ===
-    
-    def read_memory(self, agent_id: str, task_id: Optional[str], 
+
+    def read_memory(self, agent_id: str, task_id: Optional[str],
                    key: str, mode: str = "auto") -> Optional[Any]:
         """
         读取记忆（自动查找合适的层级）
-        
+
         mode:
             - "auto": 自动选择（默认）
             - "exact": 精确查询
@@ -383,7 +383,7 @@ class MemoryManager(BaseMembrane):
         if agent_id in self.transient_stores:
             if key in self.transient_stores[agent_id]:
                 return self.transient_stores[agent_id][key]
-        
+
         # 2. 尝试共享记忆（如果有 task_id）
         if task_id:
             db = self._get_shared_db(task_id)
@@ -392,7 +392,7 @@ class MemoryManager(BaseMembrane):
             ).fetchone()
             if result:
                 return json.loads(result[0])
-        
+
         # 3. 尝试私有记忆
         db = self._get_private_db(agent_id)
         result = db.execute(
@@ -400,7 +400,7 @@ class MemoryManager(BaseMembrane):
         ).fetchone()
         if result:
             return json.loads(result[0])
-        
+
         # 4. 尝试共识记忆（支持多模态）
         if mode == "semantic":
             # 语义检索
@@ -412,14 +412,14 @@ class MemoryManager(BaseMembrane):
             # 精确查询
             from memory_ledger import MemoryLedger
             return MemoryLedger.query_consensus(key)
-    
+
     # === 清理接口 ===
-    
+
     def clear_transient(self, agent_id: str) -> None:
         """清理临时记忆"""
         if agent_id in self.transient_stores:
             del self.transient_stores[agent_id]
-    
+
     def clear_shared(self, task_id: str) -> None:
         """清理共享记忆"""
         if task_id in self.shared_dbs:
@@ -437,7 +437,7 @@ class MemoryManager(BaseMembrane):
 ```python
 class KnowledgeGraphManager:
     """知识图谱管理器 - 封装 MCP Knowledge Graph 工具"""
-    
+
     def __init__(self):
         # 使用现有的 MCP Knowledge Graph 工具
         from mcp_knowledge_graph import (
@@ -450,8 +450,8 @@ class KnowledgeGraphManager:
         self.mcp_create_relations = mcp_create_relations
         self.mcp_search_nodes = mcp_search_nodes
         self.mcp_open_nodes = mcp_open_nodes
-    
-    def create_entity(self, name: str, entity_type: str, 
+
+    def create_entity(self, name: str, entity_type: str,
                      observations: List[str]) -> None:
         """创建实体节点"""
         self.mcp_create_entities([{
@@ -459,8 +459,8 @@ class KnowledgeGraphManager:
             "entityType": entity_type,
             "observations": observations
         }])
-    
-    def create_relation(self, from_entity: str, to_entity: str, 
+
+    def create_relation(self, from_entity: str, to_entity: str,
                        relation_type: str) -> None:
         """创建关系"""
         self.mcp_create_relations([{
@@ -468,21 +468,21 @@ class KnowledgeGraphManager:
             "to": to_entity,
             "relationType": relation_type
         }])
-    
-    def query_neighbors(self, entity_name: str, 
+
+    def query_neighbors(self, entity_name: str,
                        relation_type: Optional[str] = None) -> Dict:
         """查询邻居节点"""
         result = self.mcp_open_nodes([entity_name])
-        
+
         if relation_type and result:
             filtered_relations = [
                 r for r in result.get("relations", [])
                 if r.get("type") == relation_type
             ]
             result["relations"] = filtered_relations
-        
+
         return result
-    
+
     def search(self, query: str) -> List[Dict]:
         """语义搜索节点"""
         return self.mcp_search_nodes(query)
@@ -493,11 +493,11 @@ class KnowledgeGraphManager:
 ```python
 class VectorStoreManager:
     """向量数据库管理器 - 使用 ChromaDB 或 FAISS"""
-    
+
     def __init__(self, storage_path: str = "/tmp/sharedbrain/vectors/"):
         self.storage_path = storage_path
         os.makedirs(storage_path, exist_ok=True)
-        
+
         # 初始化向量数据库（使用 ChromaDB）
         try:
             import chromadb
@@ -512,7 +512,7 @@ class VectorStoreManager:
             self.vectors = {}
             self.backend = "memory"
             print("⚠️  ChromaDB not available, using in-memory storage")
-    
+
     def embed(self, text: str) -> List[float]:
         """文本向量化"""
         try:
@@ -528,7 +528,7 @@ class VectorStoreManager:
             vector = [float(b) / 255.0 for b in hash_bytes]
             vector = vector * (768 // len(vector) + 1)
             return vector[:768]
-    
+
     def add(self, id: str, vector: List[float], metadata: Dict) -> None:
         """添加向量"""
         if self.backend == "chromadb":
@@ -542,19 +542,19 @@ class VectorStoreManager:
                 "vector": vector,
                 "metadata": metadata
             }
-    
-    def search(self, query: str, top_k: int = 5, 
+
+    def search(self, query: str, top_k: int = 5,
               filter_metadata: Optional[Dict] = None) -> List[Dict]:
         """语义检索"""
         query_vector = self.embed(query)
-        
+
         if self.backend == "chromadb":
             results = self.collection.query(
                 query_embeddings=[query_vector],
                 n_results=top_k,
                 where=filter_metadata
             )
-            
+
             formatted_results = []
             for i in range(len(results['ids'][0])):
                 formatted_results.append({
@@ -566,17 +566,17 @@ class VectorStoreManager:
         else:
             # 简单的余弦相似度搜索
             import numpy as np
-            
+
             similarities = []
             for id, data in self.vectors.items():
                 if filter_metadata:
                     match = all(
-                        data["metadata"].get(k) == v 
+                        data["metadata"].get(k) == v
                         for k, v in filter_metadata.items()
                     )
                     if not match:
                         continue
-                
+
                 vec = np.array(data["vector"])
                 query_vec = np.array(query_vector)
                 similarity = np.dot(vec, query_vec) / (
@@ -587,14 +587,14 @@ class VectorStoreManager:
                     "similarity": float(similarity),
                     "metadata": data["metadata"]
                 })
-            
+
             similarities.sort(key=lambda x: x["similarity"], reverse=True)
             return similarities[:top_k]
 ```
 
 ---
 
-**[Kiro 签名]**  
-文档创建日期: 2026-03-02  
-版本: 1.0.0  
+**[Kiro 签名]**
+文档创建日期: 2026-03-02
+版本: 1.0.0
 状态: 待审批

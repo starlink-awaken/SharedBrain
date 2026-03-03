@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,9 +23,7 @@ class TestIntentParticle(unittest.TestCase):
     def test_serialization_cycle(self):
         """测试粒子序列化与反序列化的物理完整性"""
         p = IntentParticle(
-            intent="Test intent",
-            estimated_eu=2.5,
-            required_capabilities=["test.cap"]
+            intent="Test intent", estimated_eu=2.5, required_capabilities=["test.cap"]
         )
 
         # 1. 转换为字典
@@ -45,14 +42,12 @@ class TestIntentParticle(unittest.TestCase):
 
     def test_dependency_readiness(self):
         """测试依赖就绪检查逻辑"""
-        p = IntentParticle(
-            intent="Child task",
-            dependencies=["INTENT-1", "INTENT-2"]
-        )
+        p = IntentParticle(intent="Child task", dependencies=["INTENT-1", "INTENT-2"])
 
         self.assertFalse(p.is_ready(["INTENT-1"]))
         self.assertTrue(p.is_ready(["INTENT-1", "INTENT-2"]))
         self.assertTrue(p.is_ready(["INTENT-1", "INTENT-2", "INTENT-3"]))
+
 
 if __name__ == "__main__":
     unittest.main()

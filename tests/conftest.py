@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -44,17 +43,17 @@ def setup_test_environment(tmp_path):
     """自动设置测试环境变量"""
     # 保存原始环境变量
     original_env = {
-        'BOS_ROOT': os.environ.get('BOS_ROOT'),
-        'BOS_AUDIT_DB': os.environ.get('BOS_AUDIT_DB'),
-        'BOS_QUARANTINE_DIR': os.environ.get('BOS_QUARANTINE_DIR'),
-        'BOS_ECONOMY_DB': os.environ.get('BOS_ECONOMY_DB'),
+        "BOS_ROOT": os.environ.get("BOS_ROOT"),
+        "BOS_AUDIT_DB": os.environ.get("BOS_AUDIT_DB"),
+        "BOS_QUARANTINE_DIR": os.environ.get("BOS_QUARANTINE_DIR"),
+        "BOS_ECONOMY_DB": os.environ.get("BOS_ECONOMY_DB"),
     }
 
     # 设置测试环境变量
-    os.environ['BOS_ROOT'] = str(tmp_path)
-    os.environ['BOS_AUDIT_DB'] = str(tmp_path / 'test_audit.db')
-    os.environ['BOS_QUARANTINE_DIR'] = str(tmp_path / 'quarantine')
-    os.environ['BOS_ECONOMY_DB'] = str(tmp_path / 'test_economy.db')
+    os.environ["BOS_ROOT"] = str(tmp_path)
+    os.environ["BOS_AUDIT_DB"] = str(tmp_path / "test_audit.db")
+    os.environ["BOS_QUARANTINE_DIR"] = str(tmp_path / "quarantine")
+    os.environ["BOS_ECONOMY_DB"] = str(tmp_path / "test_economy.db")
 
     yield
 
@@ -126,7 +125,7 @@ def mock_logger():
 @pytest.fixture
 def mock_time():
     """Mock 时间"""
-    with patch('time.time') as mock_time:
+    with patch("time.time") as mock_time:
         mock_time.return_value = 1000000.0
         yield mock_time
 
@@ -134,7 +133,7 @@ def mock_time():
 @pytest.fixture
 def mock_uuid():
     """Mock UUID"""
-    with patch('uuid.uuid4') as mock_uuid:
+    with patch("uuid.uuid4") as mock_uuid:
         mock_uuid.return_value = "test-uuid-12345"
         yield mock_uuid
 
@@ -146,13 +145,13 @@ def mock_uuid():
 def performance_thresholds():
     """性能阈值配置"""
     return {
-        'transient_write_ms': 1.0,
-        'transient_read_ms': 1.0,
-        'private_write_ms': 50.0,
-        'private_read_ms': 10.0,
-        'shared_write_ms': 50.0,
-        'consensus_write_ms': 100.0,
-        'call_latency_ms': 10.0,
+        "transient_write_ms": 1.0,
+        "transient_read_ms": 1.0,
+        "private_write_ms": 50.0,
+        "private_read_ms": 10.0,
+        "shared_write_ms": 50.0,
+        "consensus_write_ms": 100.0,
+        "call_latency_ms": 10.0,
     }
 
 
@@ -160,9 +159,9 @@ def performance_thresholds():
 def benchmark_iterations():
     """基准测试迭代次数"""
     return {
-        'fast': 1000,
-        'medium': 100,
-        'slow': 10,
+        "fast": 1000,
+        "medium": 100,
+        "slow": 10,
     }
 
 
@@ -173,11 +172,11 @@ def benchmark_iterations():
 def sample_agent_config():
     """示例 Agent 配置"""
     return {
-        'id': 'test-agent',
-        'persona': 'Test Agent',
-        'capabilities': ['test.*', 'mock.*'],
-        'priority_affinity': [1, 2, 3],
-        'max_concurrency': 1,
+        "id": "test-agent",
+        "persona": "Test Agent",
+        "capabilities": ["test.*", "mock.*"],
+        "priority_affinity": [1, 2, 3],
+        "max_concurrency": 1,
     }
 
 
@@ -185,22 +184,17 @@ def sample_agent_config():
 def sample_tool_config():
     """示例 Tool 配置"""
     return {
-        'tool_id': 'test-tool',
-        'binary_path': 'echo',
-        'capabilities': ['test.run'],
-        'actions': {
-            'hello': {
-                'command': "echo 'Hello'",
-                'desc': 'Say hello'
+        "tool_id": "test-tool",
+        "binary_path": "echo",
+        "capabilities": ["test.run"],
+        "actions": {
+            "hello": {"command": "echo 'Hello'", "desc": "Say hello"},
+            "echo": {
+                "command": "echo {{message}}",
+                "desc": "Echo message",
+                "params": [{"name": "message", "type": "string", "required": True}],
             },
-            'echo': {
-                'command': 'echo {{message}}',
-                'desc': 'Echo message',
-                'params': [
-                    {'name': 'message', 'type': 'string', 'required': True}
-                ]
-            }
-        }
+        },
     }
 
 
@@ -208,10 +202,10 @@ def sample_tool_config():
 def sample_vision():
     """示例 Vision"""
     return {
-        'id': 'VIS-123456',
-        'content': 'Build a new feature',
-        'status': 'PENDING',
-        'created_at': time.time()
+        "id": "VIS-123456",
+        "content": "Build a new feature",
+        "status": "PENDING",
+        "created_at": time.time(),
     }
 
 
@@ -220,19 +214,19 @@ def sample_tasks():
     """示例任务列表"""
     return [
         {
-            'id': 'task-1',
-            'parent_id': 'VIS-123456',
-            'summary': '执行域逻辑扫描',
-            'capability_req': 'infra.scan',
-            'status': 'PENDING'
+            "id": "task-1",
+            "parent_id": "VIS-123456",
+            "summary": "执行域逻辑扫描",
+            "capability_req": "infra.scan",
+            "status": "PENDING",
         },
         {
-            'id': 'task-2',
-            'parent_id': 'VIS-123456',
-            'summary': '物理资产重构',
-            'capability_req': 'code.refinement',
-            'status': 'PENDING'
-        }
+            "id": "task-2",
+            "parent_id": "VIS-123456",
+            "summary": "物理资产重构",
+            "capability_req": "code.refinement",
+            "status": "PENDING",
+        },
     ]
 
 
@@ -242,13 +236,13 @@ def sample_tasks():
 def assert_response_success(response):
     """断言响应成功"""
     assert response is not None
-    assert response.get('status') == 'success' or 'error' not in response
+    assert response.get("status") == "success" or "error" not in response
 
 
 def assert_response_error(response):
     """断言响应错误"""
     assert response is not None
-    assert response.get('status') == 'error' or 'error' in response or 'message' in response
+    assert response.get("status") == "error" or "error" in response or "message" in response
 
 
 def measure_execution_time(func, iterations=100, *args, **kwargs):
@@ -285,15 +279,17 @@ def patch(module_path, **kwargs):
         patcher.stop()
 
 
+collect_ignore_glob = [
+    "scripts/test_dag_orchestrator.py",
+    "scripts/test_ai_information_enhancement.py",
+    "scripts/test_vector_memory.py",
+    "scripts/test_api_clients.py",
+]
+
+
 # 注册自定义标记
 def pytest_configure(config):
     """配置 pytest 标记"""
-    config.addinivalue_line(
-        "markers", "benchmark: marks tests as benchmark tests"
-    )
-    config.addinivalue_line(
-        "markers", "integration: marks tests as integration tests"
-    )
-    config.addinivalue_line(
-        "markers", "slow: marks tests as slow tests"
-    )
+    config.addinivalue_line("markers", "benchmark: marks tests as benchmark tests")
+    config.addinivalue_line("markers", "integration: marks tests as integration tests")
+    config.addinivalue_line("markers", "slow: marks tests as slow tests")

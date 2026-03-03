@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -47,6 +46,7 @@ def load_module(name: str, path: str):
     spec.loader.exec_module(mod)
     return mod
 
+
 # 加载依赖
 base_membrane_mod = load_module("base_membrane", "Z-Microkernel/organs/base_membrane.py")
 BaseMembrane = base_membrane_mod.BaseMembrane
@@ -58,6 +58,7 @@ AgentDaemonBase = agent_daemon_mod.AgentDaemonBase
 @dataclass
 class KiroTaskResult:
     """Kiro 任务结果数据结构"""
+
     task_id: str
     success: bool
     content: str
@@ -73,11 +74,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
     """
 
     def __init__(
-        self,
-        kiro_cli_path: str = "kiro",
-        timeout: int = 300,
-        sandbox_env: bool = True,
-        **kwargs
+        self, kiro_cli_path: str = "kiro", timeout: int = 300, sandbox_env: bool = True, **kwargs
     ):
         """
         初始化 Kiro 适配器。
@@ -95,9 +92,9 @@ class KiroAdapterDaemon(AgentDaemonBase):
                 "theoretical.modeling",
                 "mathematical.proof",
                 "edge.case.analysis",
-                "protocol.design"
+                "protocol.design",
             ],
-            **kwargs
+            **kwargs,
         )
 
         self.kiro_cli_path = kiro_cli_path
@@ -141,18 +138,10 @@ class KiroAdapterDaemon(AgentDaemonBase):
 
             with self._results_lock:
                 self._results[task_id] = KiroTaskResult(
-                    task_id=task_id,
-                    success=True,
-                    content=result,
-                    timestamp=time.time()
+                    task_id=task_id, success=True, content=result, timestamp=time.time()
                 )
 
-            return {
-                "success": True,
-                "task_id": task_id,
-                "result": result,
-                "timestamp": time.time()
-            }
+            return {"success": True, "task_id": task_id, "result": result, "timestamp": time.time()}
 
         except subprocess.TimeoutExpired:
             error_msg = f"Kiro CLI timeout after {self.timeout}s"
@@ -162,7 +151,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
                     success=False,
                     content="",
                     error=error_msg,
-                    timestamp=time.time()
+                    timestamp=time.time(),
                 )
             return {"success": False, "error": error_msg, "task_id": task_id}
 
@@ -174,7 +163,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
                     success=False,
                     content="",
                     error=error_msg,
-                    timestamp=time.time()
+                    timestamp=time.time(),
                 )
             return {"success": False, "error": error_msg, "task_id": task_id}
 
@@ -194,7 +183,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
             "jsonrpc": "2.0",
             "method": method,
             "params": params,
-            "id": int(time.time() * 1000)
+            "id": int(time.time() * 1000),
         }
         input_json = json.dumps(input_data)
 
@@ -209,7 +198,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
             text=True,
             timeout=self.timeout,
             env=env,
-            cwd=os.getcwd()
+            cwd=os.getcwd(),
         )
 
         if result.returncode != 0:
@@ -321,7 +310,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
                         "success": result.success,
                         "content": result.content,
                         "error": result.error,
-                        "task_id": task_id
+                        "task_id": task_id,
                     }
 
             # 检查响应文件
@@ -340,11 +329,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
             time.sleep(self.poll_interval)
 
         # 超时
-        return {
-            "success": False,
-            "error": f"Poll timeout after {timeout}s",
-            "task_id": task_id
-        }
+        return {"success": False, "error": f"Poll timeout after {timeout}s", "task_id": task_id}
 
     def get_result(self, task_id: str) -> KiroTaskResult | None:
         """获取缓存的任务结果"""
@@ -361,11 +346,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
         """
         # 检查 CLI
         try:
-            subprocess.run(
-                [self.kiro_cli_path, "--version"],
-                capture_output=True,
-                timeout=5
-            )
+            subprocess.run([self.kiro_cli_path, "--version"], capture_output=True, timeout=5)
             # 即使返回非零，只要能执行就算通过
             cli_ok = True
         except (subprocess.TimeoutExpired, FileNotFoundError):
@@ -380,6 +361,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
 # ─────────────────────────────────────────────────────────────
 # 兼容旧版 BaseAdapterDaemon 接口
 # ─────────────────────────────────────────────────────────────
+
 
 class BaseAdapterDaemon:
     """兼容层：旧版适配器基类接口"""

@@ -62,7 +62,9 @@ class MetabolicLock(BaseMembrane):
 
         return True, "PASS", "DAG_VALID"
 
-    def validate_energy_budget(self, particles: list, current_balance: float) -> tuple[bool, str, str]:
+    def validate_energy_budget(
+        self, particles: list, current_balance: float
+    ) -> tuple[bool, str, str]:
         """验证任务粒子群的能量总预算。
 
         Args:
@@ -75,10 +77,18 @@ class MetabolicLock(BaseMembrane):
         total_estimated = sum(p.estimated_eu for p in particles)
 
         if total_estimated > current_balance:
-            return False, "FATAL", f"Energy bankruptcy: Total required {total_estimated} EU > Balance {current_balance} EU."
+            return (
+                False,
+                "FATAL",
+                f"Energy bankruptcy: Total required {total_estimated} EU > Balance {current_balance} EU.",
+            )
 
         if total_estimated > current_balance * 0.5:
-            return True, "WARNING", f"High energy consumption: Total required {total_estimated} EU (> 50% Balance)."
+            return (
+                True,
+                "WARNING",
+                f"High energy consumption: Total required {total_estimated} EU (> 50% Balance).",
+            )
 
         return True, "PASS", "BUDGET_OK"
 

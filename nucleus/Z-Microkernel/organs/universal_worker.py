@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -42,6 +41,7 @@ def _auto_ignite():
     else:
         sys.path.insert(0, os.path.join(root, "nucleus/Z-Microkernel/organs"))
 
+
 _auto_ignite()
 
 from agent_daemon_base import AgentDaemonBase
@@ -49,6 +49,7 @@ from agent_daemon_base import AgentDaemonBase
 # 导入 Worker Profile 模型
 try:
     from worker_profile import WORKER_REGISTRY, get_worker_profile
+
     HAS_WORKER_PROFILE = True
 except ImportError:
     print("⚠️ [UniversalWorker] worker_profile.py not found, using simplified mode")
@@ -82,7 +83,7 @@ class UniversalWorker(AgentDaemonBase):
             persona=config.get("persona", config.get("archetype", "Generic Worker")),
             capabilities=capabilities,
             heartbeat_interval=config.get("heartbeat_interval", 10.0),
-            poll_interval=config.get("poll_interval", 2.0)
+            poll_interval=config.get("poll_interval", 2.0),
         )
 
         self.config = config
@@ -136,7 +137,7 @@ class UniversalWorker(AgentDaemonBase):
             "status": "FORWARDED",
             "endpoint": self.endpoint,
             "agent_id": self.agent_id,
-            "timestamp": time.time()
+            "timestamp": time.time(),
         }
 
 
@@ -154,7 +155,7 @@ class WorkerManager:
         if not self.config_path.exists():
             raise FileNotFoundError(f"Config file not found: {self.config_path}")
 
-        with open(self.config_path, encoding='utf-8') as f:
+        with open(self.config_path, encoding="utf-8") as f:
             return yaml.safe_load(f)
 
     def start_all(self):
@@ -169,7 +170,9 @@ class WorkerManager:
             self.workers.append(worker)
 
             # 在独立线程中启动每个 worker
-            thread = threading.Thread(target=worker.run, daemon=True, name=f"Worker-{worker.agent_id}")
+            thread = threading.Thread(
+                target=worker.run, daemon=True, name=f"Worker-{worker.agent_id}"
+            )
             thread.start()
             self.threads.append(thread)
             print(f"[+] {worker.agent_id} started in background thread")
@@ -190,8 +193,7 @@ class WorkerManager:
     def start_worker(self, worker_id: str):
         """启动单个 worker"""
         worker_config = next(
-            (w for w in self.config.get("workers", []) if w.get("id") == worker_id),
-            None
+            (w for w in self.config.get("workers", []) if w.get("id") == worker_id), None
         )
 
         if not worker_config:
@@ -217,20 +219,19 @@ class WorkerManager:
 
     def get_status(self) -> dict[str, Any]:
         """获取所有 workers 的状态"""
-        status = {
-            "total_workers": len(self.workers),
-            "workers": []
-        }
+        status = {"total_workers": len(self.workers), "workers": []}
 
         for worker in self.workers:
-            status["workers"].append({
-                "id": worker.agent_id,
-                "persona": worker.persona,
-                "running": worker.running,
-                "current_load": worker.current_load,
-                "max_concurrency": worker.max_concurrency,
-                "instance_id": worker.instance_id
-            })
+            status["workers"].append(
+                {
+                    "id": worker.agent_id,
+                    "persona": worker.persona,
+                    "running": worker.running,
+                    "current_load": worker.current_load,
+                    "max_concurrency": worker.max_concurrency,
+                    "instance_id": worker.instance_id,
+                }
+            )
 
         return status
 
@@ -242,17 +243,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--config",
         default="Z-Microkernel/config/workers.yaml",
-        help="Path to workers.yaml config file"
+        help="Path to workers.yaml config file",
     )
-    parser.add_argument(
-        "--worker",
-        help="Start only specific worker by ID"
-    )
-    parser.add_argument(
-        "--status",
-        action="store_true",
-        help="Show worker status"
-    )
+    parser.add_argument("--worker", help="Start only specific worker by ID")
+    parser.add_argument("--status", action="store_true", help="Show worker status")
 
     args = parser.parse_args()
 
@@ -266,7 +260,7 @@ if __name__ == "__main__":
         print(f"{'='*60}")
         print(f"Total Workers: {status['total_workers']}")
         print()
-        for w in status['workers']:
+        for w in status["workers"]:
             print(f"  {w['id']}")
             print(f"    Persona: {w['persona']}")
             print(f"    Running: {w['running']}")

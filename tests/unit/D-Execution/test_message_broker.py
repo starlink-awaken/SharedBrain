@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -12,14 +11,17 @@ import os
 import sys
 import unittest
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Execution/organs/communication')))
+sys.path.append(
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../../../organs/D-Execution/organs/communication")
+    )
+)
 
 from message_broker import MessageBroker
 from role_message import MessagePriority, MessageType, RoleMessage
 
 
 class TestMessageBroker(unittest.TestCase):
-
     def setUp(self):
         self.broker = MessageBroker()
         self.sender = "role-sender"
@@ -33,11 +35,7 @@ class TestMessageBroker(unittest.TestCase):
         self.broker.unregister_role(self.receiver)
 
     def test_send_receive_p2p(self):
-        msg = RoleMessage.create(
-            sender_id=self.sender,
-            content="Hello",
-            target_id=self.receiver
-        )
+        msg = RoleMessage.create(sender_id=self.sender, content="Hello", target_id=self.receiver)
         success = self.broker.send(msg)
         self.assertTrue(success)
 
@@ -50,13 +48,13 @@ class TestMessageBroker(unittest.TestCase):
             sender_id=self.sender,
             content="Low",
             target_id=self.receiver,
-            priority=MessagePriority.LOW
+            priority=MessagePriority.LOW,
         )
         high_msg = RoleMessage.create(
             sender_id=self.sender,
             content="High",
             target_id=self.receiver,
-            priority=MessagePriority.HIGH
+            priority=MessagePriority.HIGH,
         )
 
         # Send Low first
@@ -78,7 +76,7 @@ class TestMessageBroker(unittest.TestCase):
             sender_id=self.sender,
             content="Broadcast",
             target_id=None,
-            msg_type=MessageType.BROADCAST
+            msg_type=MessageType.BROADCAST,
         )
 
         self.broker.send(broadcast_msg)
@@ -95,5 +93,6 @@ class TestMessageBroker(unittest.TestCase):
         r3 = self.broker.receive(self.sender, timeout=0.1)
         self.assertIsNone(r3)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

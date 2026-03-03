@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -37,9 +36,7 @@ class BosConfig:
 
     @classmethod
     def daemon_url(cls) -> str:
-        return os.environ.get(
-            "BOS_DAEMON_URL", f"http://{cls.DAEMON_HOST}:{cls.DAEMON_PORT}"
-        )
+        return os.environ.get("BOS_DAEMON_URL", f"http://{cls.DAEMON_HOST}:{cls.DAEMON_PORT}")
 
     # ── External services ─────────────────────────────────────────────────
     OLLAMA_URL: str = os.environ.get("BOS_OLLAMA_URL", "http://localhost:11434")
@@ -51,7 +48,9 @@ class BosConfig:
     HIFI_PATH: str = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
     MEMORY_DB: str = os.environ.get("BOS_MEMORY_DB", "organs/D-Memory/data/ACT-memory.db")
     ECONOMY_DB: str = os.environ.get("BOS_ECONOMY_DB", "organs/D-Economy/data/ACT-metabolic.db")
-    COGNITIVE_DB: str = os.environ.get("BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db")
+    COGNITIVE_DB: str = os.environ.get(
+        "BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db"
+    )
     AUDIT_DB: str = os.environ.get("BOS_AUDIT_DB", "organs/D-Immunity/data/ACT-audit.db")
     TASK_DB: str = os.environ.get("BOS_TASK_DB", "organs/D-Execution/data/task_state.db")
 
@@ -60,9 +59,7 @@ class BosConfig:
     WORKSPACE_DIR: Path = Path(os.environ.get("BOS_WORKSPACE_DIR", "/tmp/sharedbrain/workspaces"))
     SHARED_DIR: Path = Path(os.environ.get("BOS_SHARED_DIR", "/tmp/sharedbrain/shared"))
     STAGING_DIR: Path = Path(os.environ.get("BOS_STAGING_DIR", "/tmp/sharedbrain/staging"))
-    QUARANTINE_DIR: Path = Path(
-        os.environ.get("BOS_QUARANTINE_DIR", "/tmp/sharedbrain/quarantine")
-    )
+    QUARANTINE_DIR: Path = Path(os.environ.get("BOS_QUARANTINE_DIR", "/tmp/sharedbrain/quarantine"))
 
     # ── Sandbox limits ────────────────────────────────────────────────────
     AGENT_QUOTA_BYTES: int = int(
@@ -71,9 +68,7 @@ class BosConfig:
     MAX_SANDBOXES: int = int(os.environ.get("BOS_MAX_SANDBOXES", "20"))
 
     # ── Security / identity ───────────────────────────────────────────────
-    SOVEREIGN_KEY: str = os.environ.get(
-        "SHAREDBRAIN_SOVEREIGN_KEY", "sharedbrain-default-key"
-    )
+    SOVEREIGN_KEY: str = os.environ.get("SHAREDBRAIN_SOVEREIGN_KEY", "sharedbrain-default-key")
     USER_CIRCLE: str | None = os.environ.get("SHAREDBRAIN_USER_CIRCLE")
     DEFAULT_ROLE: str = os.environ.get("BOS_DEFAULT_ROLE", "developer")
     AGENT_ROLE: str | None = os.environ.get("BOS_AGENT_ROLE")

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -64,15 +63,18 @@ def tmp_db_path(tmp_path):
 def db_schema(tmp_db_path):
     """创建数据库 schema"""
     conn = sqlite3.connect(tmp_db_path)
-    conn.execute("""
+    conn.execute(
+        """
         CREATE TABLE IF NOT EXISTS visions (
             id TEXT PRIMARY KEY,
             content TEXT NOT NULL,
             status TEXT NOT NULL,
             created_at REAL NOT NULL
         )
-    """)
-    conn.execute("""
+    """
+    )
+    conn.execute(
+        """
         CREATE TABLE IF NOT EXISTS tasks (
             id TEXT PRIMARY KEY,
             parent_id TEXT,
@@ -81,7 +83,8 @@ def db_schema(tmp_db_path):
             status TEXT NOT NULL,
             created_at REAL NOT NULL
         )
-    """)
+    """
+    )
     conn.commit()
     conn.close()
     return tmp_db_path
@@ -118,12 +121,12 @@ class TestTaskDecompositionLogic:
         # 模拟拆解逻辑
         main_tasks = [
             {"summary": "执行域逻辑扫描", "cap": "infra.scan"},
-            {"summary": "物理资产重构", "cap": "code.refinement"}
+            {"summary": "物理资产重构", "cap": "code.refinement"},
         ]
 
         assert len(main_tasks) == 2
-        assert all('summary' in t for t in main_tasks)
-        assert all('cap' in t for t in main_tasks)
+        assert all("summary" in t for t in main_tasks)
+        assert all("cap" in t for t in main_tasks)
 
     def test_decompose_creates_subtasks(self):
         """拆解创建子任务"""
@@ -151,10 +154,7 @@ class TestCapabilityRouting:
     def test_mock_registry_find_best_agent(self):
         """Mock Registry 查找最佳 Agent"""
         registry = MockCapabilityRegistry()
-        request = MockTaskRequest(
-            task_id="task-123",
-            required_capabilities=["infra.scan"]
-        )
+        request = MockTaskRequest(task_id="task-123", required_capabilities=["infra.scan"])
 
         instance_id = registry.find_best_agent(request)
         assert instance_id == "agent-instance-001"
@@ -162,10 +162,7 @@ class TestCapabilityRouting:
     def test_mock_registry_submit_task(self):
         """Mock Registry 提交任务"""
         registry = MockCapabilityRegistry()
-        request = MockTaskRequest(
-            task_id="task-123",
-            required_capabilities=["code.refinement"]
-        )
+        request = MockTaskRequest(task_id="task-123", required_capabilities=["code.refinement"])
 
         result = registry.submit_task(request)
         assert result == "task-submitted-001"
@@ -195,19 +192,17 @@ class TestDatabaseOperations:
         vision_id = f"VIS-{int(time.time())}"
         conn.execute(
             "INSERT INTO visions (id, content, status, created_at) VALUES (?, ?, ?, ?)",
-            (vision_id, "Test Vision", "PENDING", time.time())
+            (vision_id, "Test Vision", "PENDING", time.time()),
         )
         conn.commit()
 
         # 验证插入
-        row = conn.execute(
-            "SELECT * FROM visions WHERE id = ?", (vision_id,)
-        ).fetchone()
+        row = conn.execute("SELECT * FROM visions WHERE id = ?", (vision_id,)).fetchone()
         conn.close()
 
         assert row is not None
-        assert row['content'] == "Test Vision"
-        assert row['status'] == 'PENDING'
+        assert row["content"] == "Test Vision"
+        assert row["status"] == "PENDING"
 
     def test_insert_task(self, db_schema):
         """插入 Task 记录"""
@@ -217,19 +212,17 @@ class TestDatabaseOperations:
         vision_id = "VIS-123"
         conn.execute(
             "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (task_id, vision_id, "Test Task", "test.cap", "PENDING", time.time())
+            (task_id, vision_id, "Test Task", "test.cap", "PENDING", time.time()),
         )
         conn.commit()
 
         # 验证插入
-        row = conn.execute(
-            "SELECT * FROM tasks WHERE id = ?", (task_id,)
-        ).fetchone()
+        row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
         conn.close()
 
         assert row is not None
-        assert row['parent_id'] == vision_id
-        assert row['capability_req'] == 'test.cap'
+        assert row["parent_id"] == vision_id
+        assert row["capability_req"] == "test.cap"
 
     def test_update_vision_status(self, db_schema):
         """更新 Vision 状态"""
@@ -240,7 +233,7 @@ class TestDatabaseOperations:
         # 插入
         conn.execute(
             "INSERT INTO visions (id, content, status, created_at) VALUES (?, ?, ?, ?)",
-            (vision_id, "Test", "PENDING", time.time())
+            (vision_id, "Test", "PENDING", time.time()),
         )
 
         # 更新
@@ -248,12 +241,10 @@ class TestDatabaseOperations:
         conn.commit()
 
         # 验证
-        row = conn.execute(
-            "SELECT status FROM visions WHERE id = ?", (vision_id,)
-        ).fetchone()
+        row = conn.execute("SELECT status FROM visions WHERE id = ?", (vision_id,)).fetchone()
         conn.close()
 
-        assert row['status'] == 'DECOMPOSED'
+        assert row["status"] == "DECOMPOSED"
 
     def test_query_tasks_by_parent(self, db_schema):
         """按父 ID 查询任务"""
@@ -265,14 +256,12 @@ class TestDatabaseOperations:
             task_id = str(uuid.uuid4())
             conn.execute(
                 "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                (task_id, vision_id, f"Task {i}", "test.cap", "PENDING", time.time())
+                (task_id, vision_id, f"Task {i}", "test.cap", "PENDING", time.time()),
             )
         conn.commit()
 
         # 查询
-        tasks = conn.execute(
-            "SELECT * FROM tasks WHERE parent_id = ?", (vision_id,)
-        ).fetchall()
+        tasks = conn.execute("SELECT * FROM tasks WHERE parent_id = ?", (vision_id,)).fetchall()
         conn.close()
 
         assert len(tasks) == 5
@@ -295,20 +284,20 @@ class TestIntegrationLogic:
         vision_id = f"VIS-{int(time.time())}"
         conn.execute(
             "INSERT INTO visions (id, content, status, created_at) VALUES (?, ?, ?, ?)",
-            (vision_id, "Build Feature", "PENDING", time.time())
+            (vision_id, "Build Feature", "PENDING", time.time()),
         )
 
         # 2. 拆解为任务
         main_tasks = [
             {"summary": "扫描", "cap": "infra.scan"},
-            {"summary": "重构", "cap": "code.refinement"}
+            {"summary": "重构", "cap": "code.refinement"},
         ]
 
         for t in main_tasks:
             task_id = str(uuid.uuid4())
             conn.execute(
                 "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                (task_id, vision_id, t['summary'], t['cap'], "PENDING", time.time())
+                (task_id, vision_id, t["summary"], t["cap"], "PENDING", time.time()),
             )
 
         # 3. 更新 Vision 状态
@@ -316,15 +305,13 @@ class TestIntegrationLogic:
         conn.commit()
 
         # 4. 验证
-        vision = conn.execute(
-            "SELECT status FROM visions WHERE id = ?", (vision_id,)
-        ).fetchone()
+        vision = conn.execute("SELECT status FROM visions WHERE id = ?", (vision_id,)).fetchone()
         tasks = conn.execute(
             "SELECT COUNT(*) FROM tasks WHERE parent_id = ?", (vision_id,)
         ).fetchone()[0]
         conn.close()
 
-        assert vision['status'] == 'DECOMPOSED'
+        assert vision["status"] == "DECOMPOSED"
         assert tasks == 2
 
     def test_task_with_subtasks(self, db_schema):
@@ -335,7 +322,7 @@ class TestIntegrationLogic:
         main_task_id = str(uuid.uuid4())
         conn.execute(
             "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (main_task_id, "VIS-123", "Main Task", "code.refinement", "PENDING", time.time())
+            (main_task_id, "VIS-123", "Main Task", "code.refinement", "PENDING", time.time()),
         )
 
         # 创建子任务
@@ -344,7 +331,7 @@ class TestIntegrationLogic:
             sub_id = str(uuid.uuid4())
             conn.execute(
                 "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                (sub_id, main_task_id, sub_summary, "code.refinement", "PENDING", time.time())
+                (sub_id, main_task_id, sub_summary, "code.refinement", "PENDING", time.time()),
             )
         conn.commit()
 
@@ -403,7 +390,7 @@ class TestPerformance:
             task_id = str(uuid.uuid4())
             conn.execute(
                 "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                (task_id, "VIS-123", f"Task {i}", "test.cap", "PENDING", time.time())
+                (task_id, "VIS-123", f"Task {i}", "test.cap", "PENDING", time.time()),
             )
         conn.commit()
         conn.close()

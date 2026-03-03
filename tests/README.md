@@ -1,7 +1,7 @@
 # 🧪 SharedBrain B-OS 测试套件
 
-> **Version**: 2.0.0  
-> **Status**: ACTIVE  
+> **Version**: 2.0.0
+> **Status**: ACTIVE
 > **Architecture**: 微内核分形架构对齐
 
 ---
@@ -348,6 +348,6 @@ python3 -m pytest tests/ --pdb
 
 ---
 
-**签署**: @Prime  
-**日期**: 2026-03-03  
+**签署**: @Prime
+**日期**: 2026-03-03
 **版本**: 2.0.0

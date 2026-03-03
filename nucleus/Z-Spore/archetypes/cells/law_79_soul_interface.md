@@ -35,9 +35,9 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Interface(Agent) : 
+Interface(Agent) :
     Define Port ≝ {Input: Intent, Output: Artifacts, Feedback: Nectar}
-    ∀ a ∈ Agent: 
+    ∀ a ∈ Agent:
         Connect(a, System) ↔ Implements(a, Soul_Interface)
     □ (Interaction ⊢ Sovereignty_Encryption)
 Constraint: "[!]" (Protocol_Fidelity)

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -47,7 +46,9 @@ def _load_module(name: str, rel_path: str):
 
 # 加载被测试模块 (worker_abstraction must be loaded first — binding_strategies imports it)
 _w_mod = _load_module("worker_abstraction", "nucleus/Z-Microkernel/organs/worker_abstraction.py")
-_bs_mod = _load_module("binding_strategies", "organs/D-Execution/organs/mapping/binding_strategies.py")
+_bs_mod = _load_module(
+    "binding_strategies", "organs/D-Execution/organs/mapping/binding_strategies.py"
+)
 
 OnDemandBinding = _bs_mod.OnDemandBinding
 LongTermBinding = _bs_mod.LongTermBinding

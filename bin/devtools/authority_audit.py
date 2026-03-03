@@ -20,7 +20,7 @@ This tool audits the Authority field in markdown files to ensure:
 5. Upstream files comply with their own constraints
 
 Usage:
-    python tools/authority_audit.py [options]
+    python bin/devtools/authority_audit.py [options]
 
 Options:
     --format    Output format: text, tree, json (default: text)
@@ -39,6 +39,7 @@ from pathlib import Path
 @dataclass
 class FileInfo:
     """Information about a file with YAML frontmatter."""
+
     path: str
     relative_path: str
     type: str = ""
@@ -54,6 +55,7 @@ class FileInfo:
 @dataclass
 class AuditResult:
     """Result of authority audit."""
+
     total_files: int = 0
     files_with_frontmatter: int = 0
     files_with_authority: int = 0
@@ -62,9 +64,15 @@ class AuditResult:
     circular_dependencies: list[list[str]] = field(default_factory=list)
     orphan_nodes: list[str] = field(default_factory=list)
     authority_chains: dict[str, list[str]] = field(default_factory=dict)
-    invalid_constraints: list[tuple[str, str, str]] = field(default_factory=list)  # (file, constraint, reason)
-    authority_conflicts: list[tuple[str, list[str]]] = field(default_factory=list)  # (file, conflicting_authorities)
-    constraint_violations: list[tuple[str, str, str]] = field(default_factory=list)  # (file, upstream_constraint, violation_desc)
+    invalid_constraints: list[tuple[str, str, str]] = field(
+        default_factory=list
+    )  # (file, constraint, reason)
+    authority_conflicts: list[tuple[str, list[str]]] = field(
+        default_factory=list
+    )  # (file, conflicting_authorities)
+    constraint_violations: list[tuple[str, str, str]] = field(
+        default_factory=list
+    )  # (file, upstream_constraint, violation_desc)
     graphviz_path: str = ""  # Path to generated graphviz visualization
 
 
@@ -84,7 +92,7 @@ class AuthorityAuditor:
 
         for md_file in self.root_dir.rglob("*.md"):
             # Skip hidden files and common ignore patterns
-            if any(part.startswith('.') for part in md_file.parts):
+            if any(part.startswith(".") for part in md_file.parts):
                 continue
 
             self._parse_file(md_file)
@@ -99,19 +107,19 @@ class AuthorityAuditor:
     def _parse_file(self, file_path: Path) -> None:
         """Parse YAML frontmatter from a markdown file."""
         try:
-            content = file_path.read_text(encoding='utf-8')
+            content = file_path.read_text(encoding="utf-8")
         except Exception as e:
             print(f"⚠️  Failed to read {file_path}: {e}")
             return
 
         # Check for YAML frontmatter
-        frontmatter_match = re.match(r'^---\n(.*?)\n---', content, re.DOTALL)
+        frontmatter_match = re.match(r"^---\n(.*?)\n---", content, re.DOTALL)
         has_frontmatter = frontmatter_match is not None
 
         file_info = FileInfo(
             path=str(file_path),
             relative_path=str(file_path.relative_to(self.root_dir)),
-            has_frontmatter=has_frontmatter
+            has_frontmatter=has_frontmatter,
         )
 
         if has_frontmatter:
@@ -121,19 +129,19 @@ class AuthorityAuditor:
 
     def _parse_frontmatter(self, frontmatter: str, file_info: FileInfo) -> None:
         """Parse YAML frontmatter fields."""
-        lines = frontmatter.split('\n')
+        lines = frontmatter.split("\n")
         in_authority_block = False
 
         for _i, line in enumerate(lines):
             line = line.rstrip()
 
             # Detect authority list block
-            if line.strip().startswith('Authority:'):
+            if line.strip().startswith("Authority:"):
                 in_authority_block = True
                 # Check if inline (same line)
-                if ':' in line:
-                    value = line.split(':', 1)[1].strip()
-                    if value and value != '[':
+                if ":" in line:
+                    value = line.split(":", 1)[1].strip()
+                    if value and value != "[":
                         # Inline single or comma-separated
                         self._parse_authority_value(value, file_info)
                         in_authority_block = False
@@ -142,12 +150,12 @@ class AuthorityAuditor:
             # Parse list items under Authority:
             if in_authority_block:
                 stripped = line.strip()
-                if stripped.startswith('-'):
+                if stripped.startswith("-"):
                     # List item
                     value = stripped[1:].strip().strip("'").strip('"')
                     if value:
                         file_info.authority.append(value)
-                elif not stripped or stripped.startswith('#'):
+                elif not stripped or stripped.startswith("#"):
                     # Empty line or comment
                     continue
                 else:
@@ -157,7 +165,7 @@ class AuthorityAuditor:
                 continue
 
             # Parse regular YAML key-value pairs
-            if ':' in line:
+            if ":" in line:
                 self._parse_yaml_line(line, file_info)
 
         # Mark file as having authority if any were parsed
@@ -169,19 +177,19 @@ class AuthorityAuditor:
         value = value.strip()
 
         # Handle empty or None
-        if not value or value in ['', '[]', 'null']:
+        if not value or value in ["", "[]", "null"]:
             return
 
         # Handle list format: [item1, item2]
-        if value.startswith('[') and value.endswith(']'):
-            items = value[1:-1].split(',')
+        if value.startswith("[") and value.endswith("]"):
+            items = value[1:-1].split(",")
             for item in items:
                 item = item.strip().strip("'").strip('"')
                 if item:
                     file_info.authority.append(item)
         # Handle comma-separated: item1, item2
-        elif ',' in value:
-            items = value.split(',')
+        elif "," in value:
+            items = value.split(",")
             for item in items:
                 item = item.strip().strip("'").strip('"')
                 if item:
@@ -193,33 +201,33 @@ class AuthorityAuditor:
     def _parse_yaml_line(self, line: str, file_info: FileInfo) -> None:
         """Parse a single YAML key-value line."""
         line = line.strip()
-        if ':' not in line:
+        if ":" not in line:
             return
 
-        key, value = line.split(':', 1)
+        key, value = line.split(":", 1)
         key = key.strip()
         value = value.strip().strip("'").strip('"')
 
-        if key == 'Type':
+        if key == "Type":
             file_info.type = value
-        elif key == 'Status':
+        elif key == "Status":
             file_info.status = value
-        elif key == 'Authority':
+        elif key == "Authority":
             # Handled separately in _parse_frontmatter
             pass
-        elif key == 'Layer':
+        elif key == "Layer":
             file_info.layer = value
-        elif key == 'Constraint':
+        elif key == "Constraint":
             file_info.constraint = value
 
     def _resolve_authority_path(self, authority: str, from_file: str) -> str | None:
         """Resolve an authority reference to an actual file path."""
         # Handle SELF
-        if authority.upper() == 'SELF':
+        if authority.upper() == "SELF":
             return None  # Root node
 
         # Remove directory prefix if present (e.g., "Z-Spore/dna/")
-        filename = authority.split('/')[-1]
+        filename = authority.split("/")[-1]
 
         # Try exact match
         if filename in self.file_index:
@@ -306,7 +314,7 @@ class AuthorityAuditor:
         for file_path, file_info in self.files.items():
             if not file_info.has_authority:
                 roots.add(file_path)
-            elif any(auth.upper() == 'SELF' for auth in file_info.authority):
+            elif any(auth.upper() == "SELF" for auth in file_info.authority):
                 roots.add(file_path)
 
         return list(roots)
@@ -320,6 +328,7 @@ class AuthorityAuditor:
 
         # BFS from all roots
         from collections import deque
+
         for root in roots:
             queue = deque([root])
             while queue:
@@ -363,7 +372,7 @@ class AuthorityAuditor:
             authority = file_info.authority[0]
             resolved = self._resolve_authority_path(authority, current)
 
-            if not resolved or authority.upper() == 'SELF':
+            if not resolved or authority.upper() == "SELF":
                 break
 
             current = resolved
@@ -382,7 +391,7 @@ class AuthorityAuditor:
                 # Rule 1: Authorities should be from similar layers
                 layers = set()
                 for auth in file_info.authority:
-                    auth_file_info = self.files.get(auth.split('/')[-1])
+                    auth_file_info = self.files.get(auth.split("/")[-1])
                     if auth_file_info and auth_file_info.layer:
                         layers.add(auth_file_info.layer)
 
@@ -392,7 +401,7 @@ class AuthorityAuditor:
                     layer_nums = []
                     for layer in layers:
                         # Extract layer number (e.g., "L0" -> 0, "D" -> 0)
-                        match = re.search(r'[LD]-?(\d+)?', layer)
+                        match = re.search(r"[LD]-?(\d+)?", layer)
                         if match:
                             num = match.group(1)
                             layer_nums.append(int(num) if num else 0)
@@ -404,7 +413,10 @@ class AuthorityAuditor:
                 auth_types = []
                 for auth in file_info.authority:
                     # Extract type from filename (e.g., "AX01" -> axiom, "ST01" -> standard)
-                    type_match = re.search(r'-(AX|ST|GN|CE|CT|LG|ON|PH|VS|RM|PT|HER|ACT|SYS|CO|GE|XX|PR|AD|SE|AU|MT|OP|TO|SC|TE|WR|WA|AR|TR|SE|US|SY)[0-9]+', auth)
+                    type_match = re.search(
+                        r"-(AX|ST|GN|CE|CT|LG|ON|PH|VS|RM|PT|HER|ACT|SYS|CO|GE|XX|PR|AD|SE|AU|MT|OP|TO|SC|TE|WR|WA|AR|TR|SE|US|SY)[0-9]+",
+                        auth,
+                    )
                     if type_match:
                         auth_type = type_match.group(1)
                         if auth_type in auth_types:
@@ -442,27 +454,49 @@ class AuthorityAuditor:
                 constraint = upstream_info.constraint
 
                 # Rule: [!!] means critical constraint, file must not have relaxed constraint
-                if '[!!]' in constraint:
+                if "[!!]" in constraint:
                     # Check if current file has weaker constraint
-                    if '[?]' in file_info.constraint or file_info.constraint.strip() == '':
-                        violations.append((file_path, constraint, "Critical upstream constraint not respected"))
-                    elif '[!!]' not in file_info.constraint and file_info.constraint:
-                        violations.append((file_path, constraint, "Upstream critical constraint requires at least [!]"))
+                    if "[?]" in file_info.constraint or file_info.constraint.strip() == "":
+                        violations.append(
+                            (file_path, constraint, "Critical upstream constraint not respected")
+                        )
+                    elif "[!!]" not in file_info.constraint and file_info.constraint:
+                        violations.append(
+                            (
+                                file_path,
+                                constraint,
+                                "Upstream critical constraint requires at least [!]",
+                            )
+                        )
 
                 # Rule: Type-specific constraints
                 # If upstream is Genesis, file should follow Genesis rules
-                if 'genesis' in upstream_info.type.lower():
-                    if file_info.layer and file_info.layer != 'L0':
-                        violations.append((file_path, constraint, "Genesis-derived files should be in L0 layer"))
+                if "genesis" in upstream_info.type.lower():
+                    if file_info.layer and file_info.layer != "L0":
+                        violations.append(
+                            (file_path, constraint, "Genesis-derived files should be in L0 layer")
+                        )
 
                 # Rule: Document standard constraints
-                if 'document_standard' in upstream_path.lower():
+                if "document_standard" in upstream_path.lower():
                     # Check if file has formalism summary and constraint matrix
-                    file_content = Path(file_info.path).read_text(encoding='utf-8')
-                    if '## 0. 形式化摘要' not in file_content:
-                        violations.append((file_path, constraint, "Missing formalism summary (required by document standard)"))
-                    elif '## 1. 约束矩阵' not in file_content:
-                        violations.append((file_path, constraint, "Missing constraint matrix (required by document standard)"))
+                    file_content = Path(file_info.path).read_text(encoding="utf-8")
+                    if "## 0. 形式化摘要" not in file_content:
+                        violations.append(
+                            (
+                                file_path,
+                                constraint,
+                                "Missing formalism summary (required by document standard)",
+                            )
+                        )
+                    elif "## 1. 约束矩阵" not in file_content:
+                        violations.append(
+                            (
+                                file_path,
+                                constraint,
+                                "Missing constraint matrix (required by document standard)",
+                            )
+                        )
 
         if violations:
             print(f"⚠️  Found {len(violations)} constraint violations")
@@ -482,15 +516,15 @@ class AuthorityAuditor:
             return ""
 
         # Create graph
-        dot = Digraph(comment='Authority Graph', format='png')
+        dot = Digraph(comment="Authority Graph", format="png")
 
         # Add nodes and edges
         for file_path, file_info in self.files.items():
             if file_info.has_authority:
                 # Style based on file type
                 node_color = self._get_node_color(file_info.type, file_info.layer)
-                label = file_info.relative_path.split('/')[-1][:30]  # Shorten label
-                dot.node(file_path, label=label, color=node_color, shape='box')
+                label = file_info.relative_path.split("/")[-1][:30]  # Shorten label
+                dot.node(file_path, label=label, color=node_color, shape="box")
 
                 # Add edges to authorities
                 for authority in file_info.authority:
@@ -498,16 +532,18 @@ class AuthorityAuditor:
                     if resolved:
                         # Check if resolved is a file in our graph
                         if resolved in self.files:
-                            dot.edge(file_path, resolved, label='authority')
-                        elif authority.upper() == 'SELF':
+                            dot.edge(file_path, resolved, label="authority")
+                        elif authority.upper() == "SELF":
                             # Self authority - add as special root node
                             root_id = f"SELF_{file_path}"
-                            dot.node(root_id, label='SELF', color='red', shape='ellipse', style='filled')
-                            dot.edge(file_path, root_id, label='root')
+                            dot.node(
+                                root_id, label="SELF", color="red", shape="ellipse", style="filled"
+                            )
+                            dot.edge(file_path, root_id, label="root")
 
         # Render graph
         try:
-            output_file = dot.render(output_path, cleanup=True, format='png')
+            output_file = dot.render(output_path, cleanup=True, format="png")
             print(f"✓ Graphviz visualization saved to: {output_file}")
             return output_file
         except Exception as e:
@@ -517,15 +553,15 @@ class AuthorityAuditor:
     def _get_node_color(self, file_type: str, layer: str) -> str:
         """Get node color based on file type and layer."""
         type_colors = {
-            'Domain': 'lightblue',
-            'DNA': 'lightgreen',
-            'Gene': 'lightgreen',
-            'Law': 'lightyellow',
-            'Cell': 'lightcoral',
-            'Architecture': 'lavender',
-            'Implementation': 'lightcyan',
+            "Domain": "lightblue",
+            "DNA": "lightgreen",
+            "Gene": "lightgreen",
+            "Law": "lightyellow",
+            "Cell": "lightcoral",
+            "Architecture": "lavender",
+            "Implementation": "lightcyan",
         }
-        return type_colors.get(file_type, 'white')
+        return type_colors.get(file_type, "white")
 
     def auto_fix_broken_references(self) -> list[str]:
         """Attempt to auto-fix broken authority references."""
@@ -539,7 +575,7 @@ class AuthorityAuditor:
                 continue
 
             # Try to find similar files
-            auth_filename = authority.split('/')[-1]
+            auth_filename = authority.split("/")[-1]
             similar_files = [f for f in self.files if auth_filename.lower() in f.lower()]
 
             if len(similar_files) == 1:
@@ -551,9 +587,9 @@ class AuthorityAuditor:
             elif len(similar_files) > 1:
                 # Multiple matches - pick the most likely
                 # Prefer files in same directory structure
-                auth_parts = authority.split('/')
+                auth_parts = authority.split("/")
                 for similar in similar_files:
-                    similar_parts = similar.split('/')
+                    similar_parts = similar.split("/")
                     # Match directory structure
                     if auth_parts[:-1] == similar_parts[:-1]:
                         self._update_authority(file_info.path, similar)
@@ -571,18 +607,16 @@ class AuthorityAuditor:
     def _update_authority(self, file_path: str, new_authority: str) -> None:
         """Update Authority field in a file."""
         try:
-            content = Path(file_path).read_text(encoding='utf-8')
+            content = Path(file_path).read_text(encoding="utf-8")
 
             # Find and replace Authority field
             import re
+
             new_content = re.sub(
-                r'(^Authority:\s*)([^\n]*)',
-                rf'\g<1>{new_authority}',
-                content,
-                flags=re.MULTILINE
+                r"(^Authority:\s*)([^\n]*)", rf"\g<1>{new_authority}", content, flags=re.MULTILINE
             )
 
-            Path(file_path).write_text(new_content, encoding='utf-8')
+            Path(file_path).write_text(new_content, encoding="utf-8")
         except Exception as e:
             print(f"⚠️  Failed to update authority in {file_path}: {e}")
 
@@ -601,7 +635,8 @@ class AuthorityAuditor:
 
         # 3. Check missing authority
         result.missing_authority = [
-            path for path, info in self.files.items()
+            path
+            for path, info in self.files.items()
             if info.has_frontmatter and not info.has_authority
         ]
 
@@ -609,7 +644,7 @@ class AuthorityAuditor:
         for file_path, file_info in self.files.items():
             if file_info.has_authority:
                 for authority in file_info.authority:
-                    if authority.upper() != 'SELF':
+                    if authority.upper() != "SELF":
                         resolved = self._resolve_authority_path(authority, file_path)
                         if not resolved:
                             result.broken_references.append((file_path, authority))
@@ -646,19 +681,25 @@ def print_result(result: AuditResult, format: str = "text", verbose: bool = Fals
         _print_tree_result(result, verbose)
     elif format == "json":
         import json
-        print(json.dumps({
-            "total_files": result.total_files,
-            "files_with_frontmatter": result.files_with_frontmatter,
-            "files_with_authority": result.files_with_authority,
-            "missing_authority": result.missing_authority,
-            "broken_references": result.broken_references,
-            "circular_dependencies": result.circular_dependencies,
-            "orphan_nodes": result.orphan_nodes,
-            "authority_chains": result.authority_chains,
-            "authority_conflicts": result.authority_conflicts,
-            "constraint_violations": result.constraint_violations,
-            "graphviz_path": result.graphviz_path
-        }, indent=2))
+
+        print(
+            json.dumps(
+                {
+                    "total_files": result.total_files,
+                    "files_with_frontmatter": result.files_with_frontmatter,
+                    "files_with_authority": result.files_with_authority,
+                    "missing_authority": result.missing_authority,
+                    "broken_references": result.broken_references,
+                    "circular_dependencies": result.circular_dependencies,
+                    "orphan_nodes": result.orphan_nodes,
+                    "authority_chains": result.authority_chains,
+                    "authority_conflicts": result.authority_conflicts,
+                    "constraint_violations": result.constraint_violations,
+                    "graphviz_path": result.graphviz_path,
+                },
+                indent=2,
+            )
+        )
 
 
 def _print_text_result(result: AuditResult, verbose: bool) -> None:
@@ -722,9 +763,16 @@ def _print_text_result(result: AuditResult, verbose: bool) -> None:
     if result.graphviz_path:
         print(f"\n📊 Graphviz visualization: {result.graphviz_path}")
 
-    if not any([result.missing_authority, result.broken_references,
-                result.circular_dependencies, result.orphan_nodes,
-                result.authority_conflicts, result.constraint_violations]):
+    if not any(
+        [
+            result.missing_authority,
+            result.broken_references,
+            result.circular_dependencies,
+            result.orphan_nodes,
+            result.authority_conflicts,
+            result.constraint_violations,
+        ]
+    ):
         print("\n  ✅ No issues found!")
 
     if verbose:
@@ -781,16 +829,27 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser(description="Audit Authority fields in markdown files")
-    parser.add_argument("--format", choices=["text", "tree", "json"], default="text",
-                        help="Output format (default: text)")
+    parser.add_argument(
+        "--format",
+        choices=["text", "tree", "json"],
+        default="text",
+        help="Output format (default: text)",
+    )
     parser.add_argument("--filter", help="Filter specific path or pattern")
     parser.add_argument("--verbose", action="store_true", help="Show detailed information")
     parser.add_argument("--fix", action="store_true", help="Auto-fix broken references")
     parser.add_argument("--graphviz", action="store_true", help="Generate Graphviz visualization")
-    parser.add_argument("--graphviz-output", default="authority_graph",
-                        help="Output path for Graphviz (default: authority_graph)")
-    parser.add_argument("--conflicts", action="store_true", help="Detect and show authority conflicts")
-    parser.add_argument("--constraints", action="store_true", help="Validate constraint propagation")
+    parser.add_argument(
+        "--graphviz-output",
+        default="authority_graph",
+        help="Output path for Graphviz (default: authority_graph)",
+    )
+    parser.add_argument(
+        "--conflicts", action="store_true", help="Detect and show authority conflicts"
+    )
+    parser.add_argument(
+        "--constraints", action="store_true", help="Validate constraint propagation"
+    )
 
     args = parser.parse_args()
 
@@ -816,14 +875,16 @@ def main():
     print_result(result, args.format, args.verbose)
 
     # Exit with error code if issues found
-    has_issues = any([
-        result.missing_authority,
-        result.broken_references,
-        result.circular_dependencies,
-        result.orphan_nodes,
-        result.authority_conflicts,
-        result.constraint_violations
-    ])
+    has_issues = any(
+        [
+            result.missing_authority,
+            result.broken_references,
+            result.circular_dependencies,
+            result.orphan_nodes,
+            result.authority_conflicts,
+            result.constraint_violations,
+        ]
+    )
 
     sys.exit(1 if has_issues else 0)
 

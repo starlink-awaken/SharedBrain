@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,28 +28,33 @@ from enum import Enum
 
 class WorkerType(Enum):
     """Worker 类型"""
-    CLAUDE = "claude"           # Claude Worker
-    GPT = "gpt"                 # GPT Worker
-    GEMINI = "gemini"           # Gemini Worker
-    LOCAL = "local"             # 本地 Worker
-    CUSTOM = "custom"           # 自定义 Worker
+
+    CLAUDE = "claude"  # Claude Worker
+    GPT = "gpt"  # GPT Worker
+    GEMINI = "gemini"  # Gemini Worker
+    LOCAL = "local"  # 本地 Worker
+    CUSTOM = "custom"  # 自定义 Worker
+
 
 class WorkerStatus(Enum):
     """Worker 状态"""
-    IDLE = "idle"               # 空闲
-    BUSY = "busy"               # 忙碌
-    OVERLOADED = "overloaded"   # 过载
-    OFFLINE = "offline"         # 离线
-    MAINTENANCE = "maintenance" # 维护中
+
+    IDLE = "idle"  # 空闲
+    BUSY = "busy"  # 忙碌
+    OVERLOADED = "overloaded"  # 过载
+    OFFLINE = "offline"  # 离线
+    MAINTENANCE = "maintenance"  # 维护中
+
 
 @dataclass
 class WorkerCapability:
     """Worker 能力描述"""
-    max_context_length: int     # 最大上下文长度
+
+    max_context_length: int  # 最大上下文长度
     supported_languages: list[str]  # 支持的语言
-    special_skills: list[str]   # 特殊技能
-    performance_tier: int       # 性能等级 (1-10)
-    cost_per_eu: float          # 每 EU 成本
+    special_skills: list[str]  # 特殊技能
+    performance_tier: int  # 性能等级 (1-10)
+    cost_per_eu: float  # 每 EU 成本
 
     def to_dict(self) -> dict:
         return {
@@ -58,22 +62,24 @@ class WorkerCapability:
             "supported_languages": self.supported_languages,
             "special_skills": self.special_skills,
             "performance_tier": self.performance_tier,
-            "cost_per_eu": self.cost_per_eu
+            "cost_per_eu": self.cost_per_eu,
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> 'WorkerCapability':
+    def from_dict(cls, data: dict) -> "WorkerCapability":
         return cls(**data)
+
 
 @dataclass
 class WorkerMetrics:
     """Worker 指标"""
-    cpu_usage: float            # CPU 使用率
-    memory_usage: float         # 内存使用率
-    active_sessions: int        # 活跃会话数
-    avg_response_time: float    # 平均响应时间
-    error_rate: float           # 错误率
-    uptime: float               # 运行时间
+
+    cpu_usage: float  # CPU 使用率
+    memory_usage: float  # 内存使用率
+    active_sessions: int  # 活跃会话数
+    avg_response_time: float  # 平均响应时间
+    error_rate: float  # 错误率
+    uptime: float  # 运行时间
 
     def to_dict(self) -> dict:
         return {
@@ -82,12 +88,13 @@ class WorkerMetrics:
             "active_sessions": self.active_sessions,
             "avg_response_time": self.avg_response_time,
             "error_rate": self.error_rate,
-            "uptime": self.uptime
+            "uptime": self.uptime,
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> 'WorkerMetrics':
+    def from_dict(cls, data: dict) -> "WorkerMetrics":
         return cls(**data)
+
 
 class WorkerAbstract(ABC):
     """Worker 抽象基类"""
@@ -136,7 +143,7 @@ class WorkerAbstract(ABC):
         # Normalize sessions (assuming 10 is max capacity for simple scoring)
         session_score = min(self.metrics.active_sessions / 10, 1.0)
 
-        return (cpu_score * 0.4 + memory_score * 0.3 + session_score * 0.3)
+        return cpu_score * 0.4 + memory_score * 0.3 + session_score * 0.3
 
     def to_dict(self) -> dict:
         return {
@@ -145,5 +152,5 @@ class WorkerAbstract(ABC):
             "status": self.status.value,
             "capability": self.capability.to_dict() if self.capability else None,
             "metrics": self.metrics.to_dict() if self.metrics else None,
-            "last_heartbeat": self.last_heartbeat
+            "last_heartbeat": self.last_heartbeat,
         }

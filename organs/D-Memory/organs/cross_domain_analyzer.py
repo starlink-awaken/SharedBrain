@@ -39,13 +39,14 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 
 @dataclass
 class DomainRelation:
     """域关联关系"""
+
     source_domain: str
     target_domain: str
     relation_type: str  # 'flow', 'dependency', 'reference', 'inheritance'
@@ -57,6 +58,7 @@ class DomainRelation:
 @dataclass
 class InformationFlow:
     """信息流"""
+
     source_id: str
     source_domain: str
     target_id: str
@@ -77,7 +79,9 @@ class CrossDomainAnalyzer(BaseMembrane):
             db_path: 数据库路径
         """
         super().__init__(metadata_path="Z-Microkernel/organs/cross_domain_analyzer.py")
-        self.db_path = db_path or os.environ.get("BOS_MICROKERNEL_DB", "nucleus/Z-Microkernel/data/microkernel.db")
+        self.db_path = db_path or os.environ.get(
+            "BOS_MICROKERNEL_DB", "nucleus/Z-Microkernel/data/microkernel.db"
+        )
         self._relations: dict[str, DomainRelation] = {}
         self._flows: list[InformationFlow] = []
         self._domain_graph: dict[str, set[str]] = {}  # domain -> connected domains
@@ -93,7 +97,8 @@ class CrossDomainAnalyzer(BaseMembrane):
     def initialize(self) -> None:
         """初始化数据库表"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS domain_relations (
                 id TEXT PRIMARY KEY,
                 source_domain TEXT NOT NULL,
@@ -102,9 +107,11 @@ class CrossDomainAnalyzer(BaseMembrane):
                 strength REAL NOT NULL,
                 last_updated REAL NOT NULL,
                 metadata TEXT
-            );""")
+            );"""
+            )
 
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS information_flows (
                 id TEXT PRIMARY KEY,
                 source_id TEXT NOT NULL,
@@ -114,9 +121,11 @@ class CrossDomainAnalyzer(BaseMembrane):
                 flow_type TEXT NOT NULL,
                 timestamp REAL NOT NULL,
                 metadata TEXT
-            );""")
+            );"""
+            )
 
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS cross_domain_queries (
                 id TEXT PRIMARY KEY,
                 query_text TEXT NOT NULL,
@@ -124,7 +133,8 @@ class CrossDomainAnalyzer(BaseMembrane):
                 results TEXT NOT NULL,
                 execution_time_ms REAL NOT NULL,
                 timestamp REAL NOT NULL
-            );""")
+            );"""
+            )
 
             conn.commit()
 
@@ -141,15 +151,15 @@ class CrossDomainAnalyzer(BaseMembrane):
 
         # 定义已知关系（基于架构知识）
         known_relations = [
-            ('D-Execution', 'D-Economy', 'dependency', 0.9),
-            ('D-Execution', 'D-Memory', 'dependency', 0.8),
-            ('D-Execution', 'D-Immunity', 'reference', 0.6),
-            ('D-Economy', 'D-Memory', 'reference', 0.7),
-            ('D-Economy', 'D-Excretion', 'flow', 0.5),
-            ('D-Memory', 'D-Genesis', 'dependency', 0.7),
-            ('D-Immunity', 'D-Execution', 'reference', 0.6),
-            ('D-Genesis', 'D-Execution', 'flow', 0.8),
-            ('D-Excretion', 'D-Memory', 'flow', 0.5),
+            ("D-Execution", "D-Economy", "dependency", 0.9),
+            ("D-Execution", "D-Memory", "dependency", 0.8),
+            ("D-Execution", "D-Immunity", "reference", 0.6),
+            ("D-Economy", "D-Memory", "reference", 0.7),
+            ("D-Economy", "D-Excretion", "flow", 0.5),
+            ("D-Memory", "D-Genesis", "dependency", 0.7),
+            ("D-Immunity", "D-Execution", "reference", 0.6),
+            ("D-Genesis", "D-Execution", "flow", 0.8),
+            ("D-Excretion", "D-Memory", "flow", 0.5),
         ]
 
         relations = []
@@ -168,7 +178,7 @@ class CrossDomainAnalyzer(BaseMembrane):
                     target_domain=target,
                     relation_type=relation_type,
                     strength=strength,
-                    last_updated=time.time()
+                    last_updated=time.time(),
                 )
                 self._relations[relation_id] = relation
 
@@ -184,9 +194,15 @@ class CrossDomainAnalyzer(BaseMembrane):
 
         return relations
 
-    def record_flow(self, source_id: str, source_domain: str,
-                   target_id: str, target_domain: str,
-                   flow_type: str, metadata: dict[str, Any] = None) -> None:
+    def record_flow(
+        self,
+        source_id: str,
+        source_domain: str,
+        target_id: str,
+        target_domain: str,
+        flow_type: str,
+        metadata: dict[str, Any] = None,
+    ) -> None:
         """
         记录信息流
 
@@ -199,7 +215,10 @@ class CrossDomainAnalyzer(BaseMembrane):
             metadata: 元数据
         """
         import hashlib
-        flow_id = hashlib.md5(f"{source_id}_{target_id}_{flow_type}_{time.time()}".encode()).hexdigest()
+
+        flow_id = hashlib.md5(
+            f"{source_id}_{target_id}_{flow_type}_{time.time()}".encode()
+        ).hexdigest()
 
         flow = InformationFlow(
             source_id=source_id,
@@ -208,7 +227,7 @@ class CrossDomainAnalyzer(BaseMembrane):
             target_domain=target_domain,
             flow_type=flow_type,
             timestamp=time.time(),
-            metadata=metadata or {}
+            metadata=metadata or {},
         )
 
         self._flows.append(flow)
@@ -219,12 +238,23 @@ class CrossDomainAnalyzer(BaseMembrane):
 
         # 保存到数据库
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT INTO information_flows
             (id, source_id, source_domain, target_id, target_domain, flow_type, timestamp, metadata)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (flow_id, source_id, source_domain, target_id, target_domain,
-                  flow_type, flow.timestamp, json.dumps(flow.metadata)))
+            """,
+                (
+                    flow_id,
+                    source_id,
+                    source_domain,
+                    target_id,
+                    target_domain,
+                    flow_type,
+                    flow.timestamp,
+                    json.dumps(flow.metadata),
+                ),
+            )
             conn.commit()
 
         # 更新关联强度
@@ -249,9 +279,9 @@ class CrossDomainAnalyzer(BaseMembrane):
             relation = DomainRelation(
                 source_domain=source_domain,
                 target_domain=target_domain,
-                relation_type='flow',
+                relation_type="flow",
                 strength=0.1,
-                last_updated=time.time()
+                last_updated=time.time(),
             )
             self._relations[relation_id] = relation
             self._save_relation(relation)
@@ -265,17 +295,27 @@ class CrossDomainAnalyzer(BaseMembrane):
         relation_id = f"{relation.source_domain}_{relation.target_domain}_{relation.relation_type}"
 
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT OR REPLACE INTO domain_relations
             (id, source_domain, target_domain, relation_type, strength, last_updated, metadata)
             VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (relation_id, relation.source_domain, relation.target_domain,
-                  relation.relation_type, relation.strength, relation.last_updated,
-                  json.dumps(relation.metadata)))
+            """,
+                (
+                    relation_id,
+                    relation.source_domain,
+                    relation.target_domain,
+                    relation.relation_type,
+                    relation.strength,
+                    relation.last_updated,
+                    json.dumps(relation.metadata),
+                ),
+            )
             conn.commit()
 
-    def query_across_domains(self, query: str, domains: list[str] = None,
-                              limit: int = 10) -> list[dict[str, Any]]:
+    def query_across_domains(
+        self, query: str, domains: list[str] = None, limit: int = 10
+    ) -> list[dict[str, Any]]:
         """
         跨域查询
 
@@ -288,12 +328,19 @@ class CrossDomainAnalyzer(BaseMembrane):
             List[Dict]: 查询结果
         """
         import hashlib
+
         query_id = hashlib.md5(f"{query}_{time.time()}".encode()).hexdigest()
 
         # 如果没有指定域，使用所有域
         if domains is None:
-            domains = ['D-Execution', 'D-Economy', 'D-Memory',
-                      'D-Immunity', 'D-Genesis', 'D-Excretion']
+            domains = [
+                "D-Execution",
+                "D-Economy",
+                "D-Memory",
+                "D-Immunity",
+                "D-Genesis",
+                "D-Excretion",
+            ]
 
         start_time = time.time()
 
@@ -305,27 +352,38 @@ class CrossDomainAnalyzer(BaseMembrane):
 
         for domain in domains:
             # 模拟查询结果
-            results.append({
-                'domain': domain,
-                'type': 'mock',
-                'data': f"Mock result for '{query}' in {domain}",
-                'confidence': 0.5 + (hash(domain) % 50) / 100
-            })
+            results.append(
+                {
+                    "domain": domain,
+                    "type": "mock",
+                    "data": f"Mock result for '{query}' in {domain}",
+                    "confidence": 0.5 + (hash(domain) % 50) / 100,
+                }
+            )
 
         # 按置信度排序
-        results.sort(key=lambda r: r['confidence'], reverse=True)
+        results.sort(key=lambda r: r["confidence"], reverse=True)
         results = results[:limit]
 
         execution_time = (time.time() - start_time) * 1000
 
         # 保存查询记录
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT INTO cross_domain_queries
             (id, query_text, domains_involved, results, execution_time_ms, timestamp)
             VALUES (?, ?, ?, ?, ?, ?)
-            """, (query_id, query, json.dumps(domains), json.dumps(results),
-                  execution_time, time.time()))
+            """,
+                (
+                    query_id,
+                    query,
+                    json.dumps(domains),
+                    json.dumps(results),
+                    execution_time,
+                    time.time(),
+                ),
+            )
             conn.commit()
 
         return results
@@ -337,18 +395,11 @@ class CrossDomainAnalyzer(BaseMembrane):
         Returns:
             Dict: 域关系图
         """
-        graph = {
-            'nodes': [],
-            'edges': []
-        }
+        graph = {"nodes": [], "edges": []}
 
         # 添加节点
         for domain in self._domain_graph.keys():
-            graph['nodes'].append({
-                'id': domain,
-                'label': domain,
-                'type': 'domain'
-            })
+            graph["nodes"].append({"id": domain, "label": domain, "type": "domain"})
 
         # 添加边
         seen_edges = set()
@@ -360,12 +411,14 @@ class CrossDomainAnalyzer(BaseMembrane):
                     relation = self._find_relation(source, target)
                     strength = relation.strength if relation else 0.5
 
-                    graph['edges'].append({
-                        'source': source,
-                        'target': target,
-                        'strength': strength,
-                        'type': relation.relation_type if relation else 'unknown'
-                    })
+                    graph["edges"].append(
+                        {
+                            "source": source,
+                            "target": target,
+                            "strength": strength,
+                            "type": relation.relation_type if relation else "unknown",
+                        }
+                    )
                     seen_edges.add(edge_key)
 
         return graph
@@ -387,7 +440,7 @@ class CrossDomainAnalyzer(BaseMembrane):
             Dict: 流模式分析结果
         """
         if not self._flows:
-            return {'error': 'No flow records available'}
+            return {"error": "No flow records available"}
 
         # 按流类型分组
         flow_type_stats: dict[str, dict] = {}
@@ -395,20 +448,20 @@ class CrossDomainAnalyzer(BaseMembrane):
         for flow in self._flows:
             if flow.flow_type not in flow_type_stats:
                 flow_type_stats[flow.flow_type] = {
-                    'count': 0,
-                    'source_domains': set(),
-                    'target_domains': set()
+                    "count": 0,
+                    "source_domains": set(),
+                    "target_domains": set(),
                 }
 
             stats = flow_type_stats[flow.flow_type]
-            stats['count'] += 1
-            stats['source_domains'].add(flow.source_domain)
-            stats['target_domains'].add(flow.target_domain)
+            stats["count"] += 1
+            stats["source_domains"].add(flow.source_domain)
+            stats["target_domains"].add(flow.target_domain)
 
         # 转换集合为列表
         for stats in flow_type_stats.values():
-            stats['source_domains'] = list(stats['source_domains'])
-            stats['target_domains'] = list(stats['target_domains'])
+            stats["source_domains"] = list(stats["source_domains"])
+            stats["target_domains"] = list(stats["target_domains"])
 
         # 统计最活跃的域对
         domain_pair_counts: dict[tuple, int] = {}
@@ -419,16 +472,12 @@ class CrossDomainAnalyzer(BaseMembrane):
         top_pairs = sorted(domain_pair_counts.items(), key=lambda x: x[1], reverse=True)[:10]
 
         return {
-            'total_flows': len(self._flows),
-            'flow_type_stats': flow_type_stats,
-            'top_domain_pairs': [
-                {
-                    'source_domain': pair[0],
-                    'target_domain': pair[1],
-                    'flow_count': count
-                }
+            "total_flows": len(self._flows),
+            "flow_type_stats": flow_type_stats,
+            "top_domain_pairs": [
+                {"source_domain": pair[0], "target_domain": pair[1], "flow_count": count}
                 for pair, count in top_pairs
-            ]
+            ],
         }
 
     def get_analysis_report(self) -> dict[str, Any]:
@@ -448,16 +497,16 @@ class CrossDomainAnalyzer(BaseMembrane):
         low_strength_relations = [r for r in relations if r.strength <= 0.3]
 
         return {
-            'domain_graph': graph,
-            'relations': {
-                'total': len(relations),
-                'high_strength': len(high_strength_relations),
-                'medium_strength': len(medium_strength_relations),
-                'low_strength': len(low_strength_relations),
-                'by_type': self._group_relations_by_type(relations)
+            "domain_graph": graph,
+            "relations": {
+                "total": len(relations),
+                "high_strength": len(high_strength_relations),
+                "medium_strength": len(medium_strength_relations),
+                "low_strength": len(low_strength_relations),
+                "by_type": self._group_relations_by_type(relations),
             },
-            'flow_patterns': flow_patterns,
-            'integration_score': self._calculate_integration_score(relations)
+            "flow_patterns": flow_patterns,
+            "integration_score": self._calculate_integration_score(relations),
         }
 
     def _group_relations_by_type(self, relations: list[DomainRelation]) -> dict[str, dict]:
@@ -467,15 +516,15 @@ class CrossDomainAnalyzer(BaseMembrane):
         for relation in relations:
             if relation.relation_type not in grouped:
                 grouped[relation.relation_type] = {
-                    'count': 0,
-                    'total_strength': 0.0,
-                    'avg_strength': 0.0
+                    "count": 0,
+                    "total_strength": 0.0,
+                    "avg_strength": 0.0,
                 }
 
             stats = grouped[relation.relation_type]
-            stats['count'] += 1
-            stats['total_strength'] += relation.strength
-            stats['avg_strength'] = stats['total_strength'] / stats['count']
+            stats["count"] += 1
+            stats["total_strength"] += relation.strength
+            stats["avg_strength"] = stats["total_strength"] / stats["count"]
 
         return grouped
 

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -10,7 +9,7 @@
 
 import re
 
-with open('nucleus/Z-Microkernel/organs/mcp_server/server.py') as f:
+with open("nucleus/Z-Microkernel/organs/mcp_server/server.py") as f:
     content = f.read()
 
 # Add imports for D-Memory Gateway at the top
@@ -31,7 +30,7 @@ try:
 except ImportError:
     pass
 """
-content = re.sub(r'from typing import.*?import uuid', imports, content, flags=re.DOTALL)
+content = re.sub(r"from typing import.*?import uuid", imports, content, flags=re.DOTALL)
 
 # Inject the MCP tools for memory reading and writing
 mcp_memory_tools = """
@@ -67,7 +66,7 @@ def write_memory(uri: str, token: str, content: str) -> str:
 
 def run():
 """
-content = content.replace('def run():', mcp_memory_tools)
+content = content.replace("def run():", mcp_memory_tools)
 
-with open('nucleus/Z-Microkernel/organs/mcp_server/server.py', 'w') as f:
+with open("nucleus/Z-Microkernel/organs/mcp_server/server.py", "w") as f:
     f.write(content)

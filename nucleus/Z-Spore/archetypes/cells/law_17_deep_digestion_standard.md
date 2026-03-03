@@ -36,7 +36,7 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Digestion_Process(Legacy_File) : 
+Digestion_Process(Legacy_File) :
     Step 1: Ingestion ⊢ Read(Legacy_File) ∧ Extract_Semantic_Core
     Step 2: Breakdown ⊢ Categorize(Core, {Rule, Action, Trait, Garbage})
     Step 3: Absorption ⊢ Store(Core, Triad_Memory) ∧ Apoptosis(Legacy_File)

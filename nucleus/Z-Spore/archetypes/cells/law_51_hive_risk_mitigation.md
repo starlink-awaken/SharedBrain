@@ -48,7 +48,7 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 - **元指令强制**: L0 基因中包含 `Never_Override_Prime_Directives` 硬约束。
 
 ## 2. 针对 S-02 (主权握手 MITM)
-- **双向主权验证**: 
+- **双向主权验证**:
   - 握手前必须通过 `Sovereign Bridge` 进行物理环境指纹比对。
   - 使用端到端非对称加密，私钥存储在 `HSM (硬件安全模块)` 模拟层中。
 

@@ -39,13 +39,14 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 
 @dataclass
 class EnergyRecord:
     """能量消耗记录"""
+
     timestamp: float
     operation: str
     energy_cost: float
@@ -56,6 +57,7 @@ class EnergyRecord:
 @dataclass
 class OptimizationSuggestion:
     """优化建议"""
+
     type: str  # 'cache', 'batch', 'async', 'compression'
     priority: str  # 'high', 'medium', 'low'
     message: str
@@ -75,7 +77,9 @@ class EnergyOptimizer(BaseMembrane):
             db_path: 数据库路径
         """
         super().__init__(metadata_path="D-Economy/organs/energy_optimizer.py")
-        self.db_path = db_path or os.environ.get("BOS_ECONOMY_DB", "organs/D-Economy/data/economy.db")
+        self.db_path = db_path or os.environ.get(
+            "BOS_ECONOMY_DB", "organs/D-Economy/data/economy.db"
+        )
         self._records: list[EnergyRecord] = []
         self._suggestions: list[OptimizationSuggestion] = []
         self._total_saved_energy = 0.0
@@ -91,7 +95,8 @@ class EnergyOptimizer(BaseMembrane):
     def initialize(self) -> None:
         """初始化数据库表"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS energy_records (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 timestamp REAL NOT NULL,
@@ -99,9 +104,11 @@ class EnergyOptimizer(BaseMembrane):
                 energy_cost REAL NOT NULL,
                 duration_ms REAL NOT NULL,
                 metadata TEXT
-            );""")
+            );"""
+            )
 
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS optimization_suggestions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 type TEXT NOT NULL,
@@ -113,9 +120,11 @@ class EnergyOptimizer(BaseMembrane):
                 created_at REAL NOT NULL,
                 implemented INTEGER NOT NULL DEFAULT 0,
                 implemented_at REAL
-            );""")
+            );"""
+            )
 
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS energy_savings (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 suggestion_id INTEGER NOT NULL,
@@ -124,14 +133,20 @@ class EnergyOptimizer(BaseMembrane):
                 saved_energy REAL NOT NULL,
                 saved_at REAL NOT NULL,
                 FOREIGN KEY (suggestion_id) REFERENCES optimization_suggestions(id)
-            );""")
+            );"""
+            )
 
             conn.commit()
 
         print("[*] EnergyOptimizer initialized")
 
-    def record_energy_consumption(self, operation: str, energy_cost: float,
-                                   duration_ms: float, metadata: dict[str, Any] = None) -> None:
+    def record_energy_consumption(
+        self,
+        operation: str,
+        energy_cost: float,
+        duration_ms: float,
+        metadata: dict[str, Any] = None,
+    ) -> None:
         """
         记录能量消耗
 
@@ -146,7 +161,7 @@ class EnergyOptimizer(BaseMembrane):
             operation=operation,
             energy_cost=energy_cost,
             duration_ms=duration_ms,
-            metadata=metadata or {}
+            metadata=metadata or {},
         )
 
         self._records.append(record)
@@ -157,12 +172,20 @@ class EnergyOptimizer(BaseMembrane):
 
         # 保存到数据库
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT INTO energy_records
             (timestamp, operation, energy_cost, duration_ms, metadata)
             VALUES (?, ?, ?, ?, ?)
-            """, (record.timestamp, record.operation, record.energy_cost,
-                  record.duration_ms, json.dumps(record.metadata)))
+            """,
+                (
+                    record.timestamp,
+                    record.operation,
+                    record.energy_cost,
+                    record.duration_ms,
+                    json.dumps(record.metadata),
+                ),
+            )
             conn.commit()
 
     def analyze_consumption_patterns(self) -> dict[str, Any]:
@@ -173,7 +196,7 @@ class EnergyOptimizer(BaseMembrane):
             Dict: 消耗模式分析结果
         """
         if not self._records:
-            return {'error': 'No energy records available'}
+            return {"error": "No energy records available"}
 
         # 按操作分组
         operation_stats: dict[str, dict] = {}
@@ -181,50 +204,42 @@ class EnergyOptimizer(BaseMembrane):
         for record in self._records:
             if record.operation not in operation_stats:
                 operation_stats[record.operation] = {
-                    'count': 0,
-                    'total_cost': 0.0,
-                    'total_duration': 0.0,
-                    'avg_cost': 0.0,
-                    'avg_duration': 0.0
+                    "count": 0,
+                    "total_cost": 0.0,
+                    "total_duration": 0.0,
+                    "avg_cost": 0.0,
+                    "avg_duration": 0.0,
                 }
 
             stats = operation_stats[record.operation]
-            stats['count'] += 1
-            stats['total_cost'] += record.energy_cost
-            stats['total_duration'] += record.duration_ms
-            stats['avg_cost'] = stats['total_cost'] / stats['count']
-            stats['avg_duration'] = stats['total_duration'] / stats['count']
+            stats["count"] += 1
+            stats["total_cost"] += record.energy_cost
+            stats["total_duration"] += record.duration_ms
+            stats["avg_cost"] = stats["total_cost"] / stats["count"]
+            stats["avg_duration"] = stats["total_duration"] / stats["count"]
 
         # 识别高能耗操作
         high_cost_ops = sorted(
-            operation_stats.items(),
-            key=lambda x: x[1]['total_cost'],
-            reverse=True
+            operation_stats.items(), key=lambda x: x[1]["total_cost"], reverse=True
         )[:10]
 
         # 识别频繁操作
-        frequent_ops = sorted(
-            operation_stats.items(),
-            key=lambda x: x[1]['count'],
-            reverse=True
-        )[:10]
+        frequent_ops = sorted(operation_stats.items(), key=lambda x: x[1]["count"], reverse=True)[
+            :10
+        ]
 
         # 总体统计
         total_cost = sum(r.energy_cost for r in self._records)
         total_duration = sum(r.duration_ms for r in self._records)
 
         return {
-            'total_records': len(self._records),
-            'total_energy_cost': total_cost,
-            'total_duration_ms': total_duration,
-            'average_cost_per_operation': total_cost / len(self._records),
-            'high_cost_operations': [
-                {'operation': op, **stats} for op, stats in high_cost_ops
-            ],
-            'frequent_operations': [
-                {'operation': op, **stats} for op, stats in frequent_ops
-            ],
-            'operation_count': len(operation_stats)
+            "total_records": len(self._records),
+            "total_energy_cost": total_cost,
+            "total_duration_ms": total_duration,
+            "average_cost_per_operation": total_cost / len(self._records),
+            "high_cost_operations": [{"operation": op, **stats} for op, stats in high_cost_ops],
+            "frequent_operations": [{"operation": op, **stats} for op, stats in frequent_ops],
+            "operation_count": len(operation_stats),
         }
 
     def generate_suggestions(self) -> list[OptimizationSuggestion]:
@@ -236,64 +251,74 @@ class EnergyOptimizer(BaseMembrane):
         """
         patterns = self.analyze_consumption_patterns()
 
-        if 'error' in patterns:
+        if "error" in patterns:
             return []
 
         suggestions = []
 
         # 建议 1: 高能耗操作应该使用缓存
-        high_cost_ops = patterns['high_cost_operations'][:5]
+        high_cost_ops = patterns["high_cost_operations"][:5]
         for op_stat in high_cost_ops:
-            if op_stat['count'] >= 5 and op_stat['avg_cost'] > 5.0:
-                potential_saving = op_stat['total_cost'] * 0.5  # 假设可节省50%
-                suggestions.append(OptimizationSuggestion(
-                    type='cache',
-                    priority='high',
-                    message=f"操作 '{op_stat['operation']}' 执行 {op_stat['count']} 次，平均消耗 {op_stat['avg_cost']:.2f} EU，建议添加缓存",
-                    potential_saving_eu=potential_saving,
-                    affected_operations=[op_stat['operation']],
-                    implementation_hint=f"在 CognitiveGateway 中为 '{op_stat['operation']}' 添加智能缓存"
-                ))
+            if op_stat["count"] >= 5 and op_stat["avg_cost"] > 5.0:
+                potential_saving = op_stat["total_cost"] * 0.5  # 假设可节省50%
+                suggestions.append(
+                    OptimizationSuggestion(
+                        type="cache",
+                        priority="high",
+                        message=f"操作 '{op_stat['operation']}' 执行 {op_stat['count']} 次，平均消耗 {op_stat['avg_cost']:.2f} EU，建议添加缓存",
+                        potential_saving_eu=potential_saving,
+                        affected_operations=[op_stat["operation"]],
+                        implementation_hint=f"在 CognitiveGateway 中为 '{op_stat['operation']}' 添加智能缓存",
+                    )
+                )
 
         # 建议 2: 频繁操作应该批量处理
-        frequent_ops = patterns['frequent_operations'][:5]
+        frequent_ops = patterns["frequent_operations"][:5]
         for op_stat in frequent_ops:
-            if op_stat['count'] >= 20 and op_stat['avg_cost'] < 2.0:
-                potential_saving = op_stat['total_cost'] * 0.3  # 假设可节省30%
-                suggestions.append(OptimizationSuggestion(
-                    type='batch',
-                    priority='medium',
-                    message=f"操作 '{op_stat['operation']}' 执行 {op_stat['count']} 次，建议批量处理以减少开销",
-                    potential_saving_eu=potential_saving,
-                    affected_operations=[op_stat['operation']],
-                    implementation_hint=f"将 '{op_stat['operation']}' 的多次调用合并为批量操作"
-                ))
+            if op_stat["count"] >= 20 and op_stat["avg_cost"] < 2.0:
+                potential_saving = op_stat["total_cost"] * 0.3  # 假设可节省30%
+                suggestions.append(
+                    OptimizationSuggestion(
+                        type="batch",
+                        priority="medium",
+                        message=f"操作 '{op_stat['operation']}' 执行 {op_stat['count']} 次，建议批量处理以减少开销",
+                        potential_saving_eu=potential_saving,
+                        affected_operations=[op_stat["operation"]],
+                        implementation_hint=f"将 '{op_stat['operation']}' 的多次调用合并为批量操作",
+                    )
+                )
 
         # 建议 3: 长时间操作应该异步化
-        for op_stat in patterns['high_cost_operations']:
-            if op_stat['avg_duration'] > 1000:  # > 1秒
-                potential_saving = op_stat['total_cost'] * 0.2  # 假设可节省20%
-                suggestions.append(OptimizationSuggestion(
-                    type='async',
-                    priority='medium',
-                    message=f"操作 '{op_stat['operation']}' 平均耗时 {op_stat['avg_duration']:.0f}ms，建议异步执行",
-                    potential_saving_eu=potential_saving,
-                    affected_operations=[op_stat['operation']],
-                    implementation_hint=f"使用 asyncio 将 '{op_stat['operation']}' 改为异步执行"
-                ))
+        for op_stat in patterns["high_cost_operations"]:
+            if op_stat["avg_duration"] > 1000:  # > 1秒
+                potential_saving = op_stat["total_cost"] * 0.2  # 假设可节省20%
+                suggestions.append(
+                    OptimizationSuggestion(
+                        type="async",
+                        priority="medium",
+                        message=f"操作 '{op_stat['operation']}' 平均耗时 {op_stat['avg_duration']:.0f}ms，建议异步执行",
+                        potential_saving_eu=potential_saving,
+                        affected_operations=[op_stat["operation"]],
+                        implementation_hint=f"使用 asyncio 将 '{op_stat['operation']}' 改为异步执行",
+                    )
+                )
 
         # 建议 4: 大数据量操作应该压缩
-        for op_stat in patterns['high_cost_operations']:
-            if 'size' in str(op_stat.get('operation', '')) or 'data' in str(op_stat.get('operation', '')):
-                potential_saving = op_stat['total_cost'] * 0.15  # 假设可节省15%
-                suggestions.append(OptimizationSuggestion(
-                    type='compression',
-                    priority='low',
-                    message=f"操作 '{op_stat['operation']}' 可能涉及大数据量，建议使用压缩",
-                    potential_saving_eu=potential_saving,
-                    affected_operations=[op_stat['operation']],
-                    implementation_hint=f"对 '{op_stat['operation']}' 的数据使用 gzip 压缩"
-                ))
+        for op_stat in patterns["high_cost_operations"]:
+            if "size" in str(op_stat.get("operation", "")) or "data" in str(
+                op_stat.get("operation", "")
+            ):
+                potential_saving = op_stat["total_cost"] * 0.15  # 假设可节省15%
+                suggestions.append(
+                    OptimizationSuggestion(
+                        type="compression",
+                        priority="low",
+                        message=f"操作 '{op_stat['operation']}' 可能涉及大数据量，建议使用压缩",
+                        potential_saving_eu=potential_saving,
+                        affected_operations=[op_stat["operation"]],
+                        implementation_hint=f"对 '{op_stat['operation']}' 的数据使用 gzip 压缩",
+                    )
+                )
 
         # 保存建议到数据库
         self._save_suggestions(suggestions)
@@ -305,18 +330,28 @@ class EnergyOptimizer(BaseMembrane):
         """保存建议到数据库"""
         with self._get_connection() as conn:
             for suggestion in suggestions:
-                conn.execute("""
+                conn.execute(
+                    """
                 INSERT INTO optimization_suggestions
                 (type, priority, message, potential_saving_eu, affected_operations,
                  implementation_hint, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, (suggestion.type, suggestion.priority, suggestion.message,
-                      suggestion.potential_saving_eu, json.dumps(suggestion.affected_operations),
-                      suggestion.implementation_hint, time.time()))
+                """,
+                    (
+                        suggestion.type,
+                        suggestion.priority,
+                        suggestion.message,
+                        suggestion.potential_saving_eu,
+                        json.dumps(suggestion.affected_operations),
+                        suggestion.implementation_hint,
+                        time.time(),
+                    ),
+                )
             conn.commit()
 
-    def record_savings(self, suggestion_id: int, original_cost: float,
-                       optimized_cost: float) -> float:
+    def record_savings(
+        self, suggestion_id: int, original_cost: float, optimized_cost: float
+    ) -> float:
         """
         记录节省的能量
 
@@ -332,18 +367,24 @@ class EnergyOptimizer(BaseMembrane):
         self._total_saved_energy += saved_energy
 
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT INTO energy_savings
             (suggestion_id, original_cost, optimized_cost, saved_energy, saved_at)
             VALUES (?, ?, ?, ?, ?)
-            """, (suggestion_id, original_cost, optimized_cost, saved_energy, time.time()))
+            """,
+                (suggestion_id, original_cost, optimized_cost, saved_energy, time.time()),
+            )
 
             # 标记建议为已实现
-            conn.execute("""
+            conn.execute(
+                """
             UPDATE optimization_suggestions
             SET implemented = 1, implemented_at = ?
             WHERE id = ?
-            """, (time.time(), suggestion_id))
+            """,
+                (time.time(), suggestion_id),
+            )
 
             conn.commit()
 
@@ -362,64 +403,73 @@ class EnergyOptimizer(BaseMembrane):
 
         # 获取已实现的建议
         with self._get_connection() as conn:
-            implemented_suggestions = conn.execute("""
+            implemented_suggestions = conn.execute(
+                """
             SELECT * FROM optimization_suggestions
             WHERE implemented = 1
             ORDER BY implemented_at DESC
             LIMIT 10
-            """).fetchall()
+            """
+            ).fetchall()
 
-            total_savings = conn.execute("""
+            total_savings = (
+                conn.execute(
+                    """
             SELECT SUM(saved_energy) as total
             FROM energy_savings
-            """).fetchone()['total'] or 0
+            """
+                ).fetchone()["total"]
+                or 0
+            )
 
         # 按优先级分组建议
         suggestions_by_priority = {
-            'high': [s for s in suggestions if s.priority == 'high'],
-            'medium': [s for s in suggestions if s.priority == 'medium'],
-            'low': [s for s in suggestions if s.priority == 'low']
+            "high": [s for s in suggestions if s.priority == "high"],
+            "medium": [s for s in suggestions if s.priority == "medium"],
+            "low": [s for s in suggestions if s.priority == "low"],
         }
 
         total_potential_saving = sum(s.potential_saving_eu for s in suggestions)
 
         return {
-            'consumption_patterns': patterns,
-            'suggestions': [
+            "consumption_patterns": patterns,
+            "suggestions": [
                 {
-                    'type': s.type,
-                    'priority': s.priority,
-                    'message': s.message,
-                    'potential_saving_eu': s.potential_saving_eu,
-                    'affected_operations': s.affected_operations,
-                    'implementation_hint': s.implementation_hint
+                    "type": s.type,
+                    "priority": s.priority,
+                    "message": s.message,
+                    "potential_saving_eu": s.potential_saving_eu,
+                    "affected_operations": s.affected_operations,
+                    "implementation_hint": s.implementation_hint,
                 }
                 for s in suggestions
             ],
-            'suggestions_by_priority': {
+            "suggestions_by_priority": {
                 priority: [
                     {
-                        'type': s.type,
-                        'message': s.message,
-                        'potential_saving_eu': s.potential_saving_eu
+                        "type": s.type,
+                        "message": s.message,
+                        "potential_saving_eu": s.potential_saving_eu,
                     }
                     for s in priority_suggestions
                 ]
                 for priority, priority_suggestions in suggestions_by_priority.items()
             },
-            'implemented_suggestions': [
+            "implemented_suggestions": [
                 {
-                    'id': s['id'],
-                    'type': s['type'],
-                    'message': s['message'],
-                    'potential_saving_eu': s['potential_saving_eu'],
-                    'implemented_at': s['implemented_at']
+                    "id": s["id"],
+                    "type": s["type"],
+                    "message": s["message"],
+                    "potential_saving_eu": s["potential_saving_eu"],
+                    "implemented_at": s["implemented_at"],
                 }
                 for s in implemented_suggestions
             ],
-            'total_potential_saving_eu': total_potential_saving,
-            'total_actual_saving_eu': total_savings,
-            'optimization_rate': (total_savings / total_potential_saving) if total_potential_saving > 0 else 0
+            "total_potential_saving_eu": total_potential_saving,
+            "total_actual_saving_eu": total_savings,
+            "optimization_rate": (total_savings / total_potential_saving)
+            if total_potential_saving > 0
+            else 0,
         }
 
     def clear_old_records(self, days: int = 7) -> int:
@@ -435,10 +485,13 @@ class EnergyOptimizer(BaseMembrane):
         cutoff_time = time.time() - (days * 24 * 3600)
 
         with self._get_connection() as conn:
-            cursor = conn.execute("""
+            cursor = conn.execute(
+                """
             DELETE FROM energy_records
             WHERE timestamp < ?
-            """, (cutoff_time,))
+            """,
+                (cutoff_time,),
+            )
             deleted_count = cursor.rowcount
             conn.commit()
 

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,17 +14,18 @@ import tempfile
 import unittest
 
 # Add paths
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Immunity/organs')))
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Immunity/organs"))
+)
 
 from permission_checker import RolePermissionManager
 from role_permissions import Action, Effect, RolePolicy
 
 
 class TestRolePermissions(unittest.TestCase):
-
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()
-        self.db_path = os.path.join(self.test_dir, 'test_perms.db')
+        self.db_path = os.path.join(self.test_dir, "test_perms.db")
         self.manager = RolePermissionManager(self.db_path)
 
         # Setup basic policy
@@ -42,17 +42,27 @@ class TestRolePermissions(unittest.TestCase):
 
     def test_basic_check(self):
         # Allowed explicitly
-        self.assertTrue(self.manager.check_permission(self.role_id, Action.READ.value, "memory:working"))
-        self.assertTrue(self.manager.check_permission(self.role_id, Action.READ.value, "memory:episodic"))
+        self.assertTrue(
+            self.manager.check_permission(self.role_id, Action.READ.value, "memory:working")
+        )
+        self.assertTrue(
+            self.manager.check_permission(self.role_id, Action.READ.value, "memory:episodic")
+        )
 
         # Denied explicitly
-        self.assertFalse(self.manager.check_permission(self.role_id, Action.WRITE.value, "memory:episodic"))
+        self.assertFalse(
+            self.manager.check_permission(self.role_id, Action.WRITE.value, "memory:episodic")
+        )
 
         # Allowed explicitly specific
-        self.assertTrue(self.manager.check_permission(self.role_id, Action.WRITE.value, "memory:working"))
+        self.assertTrue(
+            self.manager.check_permission(self.role_id, Action.WRITE.value, "memory:working")
+        )
 
         # Implicit deny (not in policy)
-        self.assertFalse(self.manager.check_permission(self.role_id, Action.DELETE.value, "memory:working"))
+        self.assertFalse(
+            self.manager.check_permission(self.role_id, Action.DELETE.value, "memory:working")
+        )
 
     def test_inheritance(self):
         child_role = "role-child-1"
@@ -62,16 +72,25 @@ class TestRolePermissions(unittest.TestCase):
         self.manager.save_policy(child_policy)
 
         # Check inherited allow
-        self.assertTrue(self.manager.check_permission(child_role, Action.READ.value, "memory:working"))
+        self.assertTrue(
+            self.manager.check_permission(child_role, Action.READ.value, "memory:working")
+        )
 
         # Check inherited deny
-        self.assertFalse(self.manager.check_permission(child_role, Action.WRITE.value, "memory:episodic"))
+        self.assertFalse(
+            self.manager.check_permission(child_role, Action.WRITE.value, "memory:episodic")
+        )
 
         # Check child specific
-        self.assertTrue(self.manager.check_permission(child_role, Action.EXECUTE.value, "process:main"))
+        self.assertTrue(
+            self.manager.check_permission(child_role, Action.EXECUTE.value, "process:main")
+        )
 
         # Check implicit deny propagated
-        self.assertFalse(self.manager.check_permission(child_role, Action.DELETE.value, "memory:working"))
+        self.assertFalse(
+            self.manager.check_permission(child_role, Action.DELETE.value, "memory:working")
+        )
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

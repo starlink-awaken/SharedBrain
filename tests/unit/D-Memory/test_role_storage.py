@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,29 +15,35 @@ import unittest
 from datetime import datetime
 
 # Add D-Memory organs to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Memory/organs')))
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Memory/organs"))
+)
 
 from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
 from role_storage import DuplicateRoleError, RoleStorage
 
 
 class TestRoleStorage(unittest.TestCase):
-
     def setUp(self):
         # Create a temporary directory for the database
         self.test_dir = tempfile.mkdtemp()
-        self.db_path = os.path.join(self.test_dir, 'test_roles.db')
+        self.db_path = os.path.join(self.test_dir, "test_roles.db")
 
         # Initialize storage
         self.storage = RoleStorage(self.db_path)
 
         # Create schema manually since we don't have the migration script hooked up in the class
         # But we can use the schema file
-        schema_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Memory/data/schema/roles_schema.sql'))
+        schema_path = os.path.abspath(
+            os.path.join(
+                os.path.dirname(__file__), "../../../organs/D-Memory/data/schema/roles_schema.sql"
+            )
+        )
         with open(schema_path) as f:
             schema_sql = f.read()
 
         import sqlite3
+
         conn = sqlite3.connect(self.db_path)
         conn.executescript(schema_sql)
         conn.close()
@@ -49,20 +54,17 @@ class TestRoleStorage(unittest.TestCase):
             communication_style="Direct",
             decision_making="Logic",
             expertise_areas=["Code"],
-            work_style="Fast"
+            work_style="Fast",
         )
         self.permissions = Permissions(
-            access_level=5,
-            allowed_operations=["read"],
-            resource_quota={},
-            domain_access=["all"]
+            access_level=5, allowed_operations=["read"], resource_quota={}, domain_access=["all"]
         )
         self.state = RoleState(
             current_task=None,
             active_worker=None,
             last_active=datetime.now(),
             session_count=0,
-            status="active"
+            status="active",
         )
         self.profile = RoleProfile(
             role_id="dev-001",
@@ -74,7 +76,7 @@ class TestRoleStorage(unittest.TestCase):
             personality=self.personality,
             permissions=self.permissions,
             state=self.state,
-            metadata={}
+            metadata={},
         )
 
     def tearDown(self):
@@ -126,5 +128,6 @@ class TestRoleStorage(unittest.TestCase):
         deleted_roles = self.storage.list_roles(status="deleted")
         self.assertEqual(len(deleted_roles), 1)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -116,7 +115,7 @@ class TestToolDispatcherInitialization:
     def test_initialization_loads_archetypes(self, tmp_archetype_dir):
         """初始化应加载原型"""
         dispatcher = ToolDispatcher(archetype_dir=str(tmp_archetype_dir))
-        assert 'test-tool' in dispatcher.tools
+        assert "test-tool" in dispatcher.tools
 
     def test_initialization_nonexistent_dir(self, tmp_path):
         """不存在的目录应正常处理"""
@@ -131,8 +130,8 @@ class TestToolDispatcherArchetypes:
     def test_load_single_tool(self, tmp_archetype_dir):
         """加载单个工具"""
         dispatcher = ToolDispatcher(archetype_dir=str(tmp_archetype_dir))
-        assert 'test-tool' in dispatcher.tools
-        assert dispatcher.tools['test-tool']['tool_id'] == 'test-tool'
+        assert "test-tool" in dispatcher.tools
+        assert dispatcher.tools["test-tool"]["tool_id"] == "test-tool"
 
     def test_load_multiple_tools(self, tmp_archetype_dir):
         """加载多个工具"""
@@ -148,8 +147,8 @@ actions:
         (tmp_archetype_dir / "tool_two.yaml").write_text(tool2_config)
 
         dispatcher = ToolDispatcher(archetype_dir=str(tmp_archetype_dir))
-        assert 'test-tool' in dispatcher.tools
-        assert 'tool-two' in dispatcher.tools
+        assert "test-tool" in dispatcher.tools
+        assert "tool-two" in dispatcher.tools
 
     def test_load_multi_document_yaml(self, tmp_archetype_dir):
         """加载多文档 YAML"""
@@ -169,8 +168,8 @@ actions:
         (tmp_archetype_dir / "multi.yaml").write_text(multi_doc)
 
         dispatcher = ToolDispatcher(archetype_dir=str(tmp_archetype_dir))
-        assert 'tool-a' in dispatcher.tools
-        assert 'tool-b' in dispatcher.tools
+        assert "tool-a" in dispatcher.tools
+        assert "tool-b" in dispatcher.tools
 
     def test_load_invalid_yaml_skipped(self, tmp_archetype_dir):
         """无效的 YAML 文件应被跳过"""
@@ -179,13 +178,13 @@ actions:
 
         # 不应抛出异常
         dispatcher = ToolDispatcher(archetype_dir=str(tmp_archetype_dir))
-        assert 'test-tool' in dispatcher.tools  # 有效工具仍应加载
+        assert "test-tool" in dispatcher.tools  # 有效工具仍应加载
 
     def test_tool_capabilities(self, tmp_archetype_dir):
         """工具能力应正确加载"""
         dispatcher = ToolDispatcher(archetype_dir=str(tmp_archetype_dir))
-        tool = dispatcher.tools['test-tool']
-        assert 'test.echo' in tool.get('capabilities', [])
+        tool = dispatcher.tools["test-tool"]
+        assert "test.echo" in tool.get("capabilities", [])
 
 
 class TestToolDispatcherCall:
@@ -193,34 +192,34 @@ class TestToolDispatcherCall:
 
     def test_call_echo_action(self, dispatcher):
         """调用 echo 动作"""
-        result = dispatcher.call('test-tool', 'hello', {})
+        result = dispatcher.call("test-tool", "hello", {})
         assert result is not None
         # 检查结果包含预期字段
-        assert 'data' in result or 'stdout' in result or 'status' in result
+        assert "data" in result or "stdout" in result or "status" in result
 
     def test_call_with_params(self, dispatcher):
         """带参数调用"""
-        result = dispatcher.call('test-tool', 'echo', {'message': 'Hello World'})
+        result = dispatcher.call("test-tool", "echo", {"message": "Hello World"})
         assert result is not None
 
     def test_call_nonexistent_tool(self, dispatcher):
         """调用不存在的工具"""
-        result = dispatcher.call('nonexistent-tool', 'action', {})
+        result = dispatcher.call("nonexistent-tool", "action", {})
         assert result is not None
         # 错误结果应包含 status 或 error 字段
-        assert result.get('status') == 'error' or 'error' in result or 'message' in result
+        assert result.get("status") == "error" or "error" in result or "message" in result
 
     def test_call_nonexistent_action(self, dispatcher):
         """调用不存在的动作"""
-        result = dispatcher.call('test-tool', 'nonexistent', {})
+        result = dispatcher.call("test-tool", "nonexistent", {})
         assert result is not None
         # 错误结果应包含 status 或 error 字段
-        assert result.get('status') == 'error' or 'error' in result or 'message' in result
+        assert result.get("status") == "error" or "error" in result or "message" in result
 
     def test_call_missing_required_param(self, dispatcher):
         """缺少必需参数"""
         # echo 动作需要 message 参数
-        result = dispatcher.call('test-tool', 'echo', {})
+        result = dispatcher.call("test-tool", "echo", {})
         # 应处理参数缺失情况
         assert result is not None
 
@@ -238,13 +237,13 @@ class TestToolDispatcherListTools:
     def test_get_tool_info(self, tmp_archetype_dir):
         """获取工具信息"""
         dispatcher = ToolDispatcher(archetype_dir=str(tmp_archetype_dir))
-        info = dispatcher.get_tool_info('test-tool')
+        info = dispatcher.get_tool_info("test-tool")
         assert info is not None
-        assert info['tool_id'] == 'test-tool'
+        assert info["tool_id"] == "test-tool"
 
     def test_get_tool_info_nonexistent(self, dispatcher):
         """获取不存在的工具信息"""
-        info = dispatcher.get_tool_info('nonexistent')
+        info = dispatcher.get_tool_info("nonexistent")
         assert info is None
 
 
@@ -278,7 +277,7 @@ class TestPerformance:
 
         start = time.perf_counter()
         for _ in range(10):
-            dispatcher.call('test-tool', 'hello', {})
+            dispatcher.call("test-tool", "hello", {})
         avg_ms = (time.perf_counter() - start) * 1000 / 10
 
         # echo 命令应该很快

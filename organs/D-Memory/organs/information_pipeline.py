@@ -38,7 +38,7 @@ import sys
 import time
 from typing import Any
 
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 
@@ -68,7 +68,8 @@ class InformationPipeline(BaseMembrane):
     def initialize(self) -> None:
         """初始化数据库表"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS information_sources (
                 source_id TEXT PRIMARY KEY,
                 source_type TEXT NOT NULL,
@@ -76,9 +77,11 @@ class InformationPipeline(BaseMembrane):
                 last_sync REAL NOT NULL,
                 status TEXT NOT NULL DEFAULT 'ACTIVE',
                 metadata TEXT
-            );""")
+            );"""
+            )
 
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS information_logs (
                 log_id TEXT PRIMARY KEY,
                 source_id TEXT NOT NULL,
@@ -88,7 +91,8 @@ class InformationPipeline(BaseMembrane):
                 energy_cost REAL NOT NULL,
                 timestamp REAL NOT NULL,
                 FOREIGN KEY (source_id) REFERENCES information_sources(source_id)
-            );""")
+            );"""
+            )
 
             conn.commit()
 
@@ -114,29 +118,23 @@ class InformationPipeline(BaseMembrane):
         start_time = time.time()
 
         try:
-            source_type = source.get('type')
-            source_path = source.get('path')
+            source_type = source.get("type")
+            source_path = source.get("path")
 
             if not source_type or not source_path:
-                return {
-                    "status": "error",
-                    "message": "Source type and path are required"
-                }
+                return {"status": "error", "message": "Source type and path are required"}
 
             # 根据类型获取信息
-            if source_type == 'document':
+            if source_type == "document":
                 data = self._acquire_document(source_path)
-            elif source_type == 'code':
+            elif source_type == "code":
                 data = self._acquire_code(source_path)
-            elif source_type == 'api':
-                data = self._acquire_api(source_path, source.get('params', {}))
-            elif source_type == 'web':
+            elif source_type == "api":
+                data = self._acquire_api(source_path, source.get("params", {}))
+            elif source_type == "web":
                 data = self._acquire_web(source_path)
             else:
-                return {
-                    "status": "error",
-                    "message": f"Unknown source type: {source_type}"
-                }
+                return {"status": "error", "message": f"Unknown source type: {source_type}"}
 
             # 计算数据大小和能量成本
             data_size = len(str(data))
@@ -155,38 +153,31 @@ class InformationPipeline(BaseMembrane):
                     "source_type": source_type,
                     "source_path": source_path,
                     "data_size": data_size,
-                    "acquisition_time": duration
+                    "acquisition_time": duration,
                 },
-                "energy_cost": energy_cost
+                "energy_cost": energy_cost,
             }
 
         except Exception as e:
             print(f"❌ [Pipeline] Acquisition failed: {e}")
-            return {
-                "status": "error",
-                "message": str(e)
-            }
+            return {"status": "error", "message": str(e)}
 
     def _acquire_document(self, path: str) -> str:
         """从文档获取信息"""
-        full_path = os.path.join(os.environ.get('BOS_ROOT', ''), path)
-        with open(full_path, encoding='utf-8') as f:
+        full_path = os.path.join(os.environ.get("BOS_ROOT", ""), path)
+        with open(full_path, encoding="utf-8") as f:
             return f.read()
 
     def _acquire_code(self, path: str) -> str:
         """从代码文件获取信息"""
-        full_path = os.path.join(os.environ.get('BOS_ROOT', ''), path)
-        with open(full_path, encoding='utf-8', errors='ignore') as f:
+        full_path = os.path.join(os.environ.get("BOS_ROOT", ""), path)
+        with open(full_path, encoding="utf-8", errors="ignore") as f:
             return f.read()
 
     def _acquire_api(self, endpoint: str, params: dict) -> dict:
         """从 API 获取信息（简化实现）"""
         # 实际应该调用真实的 API
-        return {
-            "endpoint": endpoint,
-            "params": params,
-            "note": "需要实现真实 API 调用"
-        }
+        return {"endpoint": endpoint, "params": params, "note": "需要实现真实 API 调用"}
 
     def _acquire_web(self, url: str) -> str:
         """从 Web 获取信息（简化实现）"""
@@ -227,17 +218,17 @@ class InformationPipeline(BaseMembrane):
         score = 0.0
 
         # 检查数据大小
-        data_size = len(str(data.get('data', '')))
+        data_size = len(str(data.get("data", "")))
         if data_size > 100:
             score += 0.3
 
         # 检查元数据完整性
-        metadata = data.get('metadata', {})
-        if metadata.get('source_type'):
+        metadata = data.get("metadata", {})
+        if metadata.get("source_type"):
             score += 0.3
-        if metadata.get('source_path'):
+        if metadata.get("source_path"):
             score += 0.2
-        if metadata.get('acquisition_time'):
+        if metadata.get("acquisition_time"):
             score += 0.2
 
         return min(score, 1.0)
@@ -268,18 +259,11 @@ class InformationPipeline(BaseMembrane):
 
             print(f"✅ [Pipeline] Distributed to {len(delivered)} recipients")
 
-            return {
-                "status": "success",
-                "delivered": delivered,
-                "failed": failed
-            }
+            return {"status": "success", "delivered": delivered, "failed": failed}
 
         except Exception as e:
             print(f"❌ [Pipeline] Distribution failed: {e}")
-            return {
-                "status": "error",
-                "message": str(e)
-            }
+            return {"status": "error", "message": str(e)}
 
     def _calculate_energy_cost(self, data_size: int) -> float:
         """
@@ -298,10 +282,13 @@ class InformationPipeline(BaseMembrane):
         log_id = hashlib.md5(f"{source['path']}_{time.time()}".encode()).hexdigest()
 
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT INTO information_logs (log_id, source_id, action, data_size, quality_score, energy_cost, timestamp)
             VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (log_id, source['path'], 'acquire', data_size, 1.0, energy_cost, time.time()))
+            """,
+                (log_id, source["path"], "acquire", data_size, 1.0, energy_cost, time.time()),
+            )
             conn.commit()
 
     def _log_filtering(self, data: dict, quality_score: float, passed: bool) -> None:
@@ -325,19 +312,21 @@ class InformationPipeline(BaseMembrane):
                 - average_quality: 平均质量分数
         """
         with self._get_connection() as conn:
-            stats = conn.execute("""
+            stats = conn.execute(
+                """
             SELECT
                 COUNT(*) as total_acquisitions,
                 SUM(energy_cost) as total_energy_cost,
                 AVG(quality_score) as average_quality
             FROM information_logs
             WHERE action = 'acquire'
-            """).fetchone()
+            """
+            ).fetchone()
 
         return {
-            "total_acquisitions": stats['total_acquisitions'] or 0,
-            "total_energy_cost": stats['total_energy_cost'] or 0.0,
-            "average_quality": stats['average_quality'] or 0.0
+            "total_acquisitions": stats["total_acquisitions"] or 0,
+            "total_energy_cost": stats["total_energy_cost"] or 0.0,
+            "average_quality": stats["average_quality"] or 0.0,
         }
 
     def validate_internal_state(self) -> bool:

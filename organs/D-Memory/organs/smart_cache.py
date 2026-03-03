@@ -39,13 +39,14 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 
 @dataclass
 class CacheEntry:
     """缓存条目"""
+
     key: str
     value: Any
     size_bytes: int
@@ -100,7 +101,8 @@ class SmartCacheManager(BaseMembrane):
     def initialize(self) -> None:
         """初始化数据库表"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS cache_entries (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL,
@@ -110,9 +112,11 @@ class SmartCacheManager(BaseMembrane):
                 access_count INTEGER NOT NULL DEFAULT 0,
                 hit_count INTEGER NOT NULL DEFAULT 0,
                 miss_count INTEGER NOT NULL DEFAULT 0
-            );""")
+            );"""
+            )
 
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS cache_statistics (
                 timestamp REAL NOT NULL,
                 total_entries INTEGER NOT NULL,
@@ -120,14 +124,17 @@ class SmartCacheManager(BaseMembrane):
                 hit_count INTEGER NOT NULL,
                 miss_count INTEGER NOT NULL,
                 hit_rate REAL NOT NULL
-            );""")
+            );"""
+            )
 
             conn.commit()
 
         # 从数据库加载缓存
         self._load_cache()
 
-        print(f"[*] SmartCacheManager initialized (max_size: {self.max_size_bytes / 1024 / 1024:.1f}MB)")
+        print(
+            f"[*] SmartCacheManager initialized (max_size: {self.max_size_bytes / 1024 / 1024:.1f}MB)"
+        )
 
     def _load_cache(self) -> None:
         """从数据库加载缓存"""
@@ -136,23 +143,25 @@ class SmartCacheManager(BaseMembrane):
                 rows = conn.execute("SELECT * FROM cache_entries").fetchall()
                 for row in rows:
                     try:
-                        value = json.loads(row['value'])
+                        value = json.loads(row["value"])
                         entry = CacheEntry(
-                            key=row['key'],
+                            key=row["key"],
                             value=value,
-                            size_bytes=row['size_bytes'],
-                            created_at=row['created_at'],
-                            last_accessed=row['last_accessed'],
-                            access_count=row['access_count'],
-                            hit_count=row['hit_count'],
-                            miss_count=row['miss_count']
+                            size_bytes=row["size_bytes"],
+                            created_at=row["created_at"],
+                            last_accessed=row["last_accessed"],
+                            access_count=row["access_count"],
+                            hit_count=row["hit_count"],
+                            miss_count=row["miss_count"],
                         )
                         self._cache[entry.key] = entry
                         self._total_size += entry.size_bytes
                     except Exception as e:
                         print(f"⚠️ [Cache] Failed to load entry {row['key']}: {e}")
 
-            print(f"📦 [Cache] Loaded {len(self._cache)} entries ({self._total_size / 1024 / 1024:.2f}MB)")
+            print(
+                f"📦 [Cache] Loaded {len(self._cache)} entries ({self._total_size / 1024 / 1024:.2f}MB)"
+            )
         except Exception as e:
             print(f"⚠️ [Cache] Failed to load cache: {e}")
 
@@ -200,7 +209,7 @@ class SmartCacheManager(BaseMembrane):
             print(f"❌ [Cache] Failed to serialize value for key '{key}': {e}")
             return False
 
-        size_bytes = len(serialized.encode('utf-8'))
+        size_bytes = len(serialized.encode("utf-8"))
 
         # 如果键已存在，更新
         if key in self._cache:
@@ -219,7 +228,7 @@ class SmartCacheManager(BaseMembrane):
             size_bytes=size_bytes,
             created_at=time.time(),
             last_accessed=time.time(),
-            access_count=1
+            access_count=1,
         )
 
         self._cache[key] = entry
@@ -293,12 +302,23 @@ class SmartCacheManager(BaseMembrane):
         try:
             serialized = json.dumps(entry.value)
             with self._get_connection() as conn:
-                conn.execute("""
+                conn.execute(
+                    """
                 INSERT OR REPLACE INTO cache_entries
                 (key, value, size_bytes, created_at, last_accessed, access_count, hit_count, miss_count)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, (entry.key, serialized, entry.size_bytes, entry.created_at,
-                      entry.last_accessed, entry.access_count, entry.hit_count, entry.miss_count))
+                """,
+                    (
+                        entry.key,
+                        serialized,
+                        entry.size_bytes,
+                        entry.created_at,
+                        entry.last_accessed,
+                        entry.access_count,
+                        entry.hit_count,
+                        entry.miss_count,
+                    ),
+                )
                 conn.commit()
         except Exception as e:
             print(f"⚠️ [Cache] Failed to save entry {entry.key}: {e}")
@@ -307,11 +327,14 @@ class SmartCacheManager(BaseMembrane):
         """更新缓存条目"""
         try:
             with self._get_connection() as conn:
-                conn.execute("""
+                conn.execute(
+                    """
                 UPDATE cache_entries
                 SET last_accessed = ?, access_count = ?, hit_count = ?
                 WHERE key = ?
-                """, (entry.last_accessed, entry.access_count, entry.hit_count, entry.key))
+                """,
+                    (entry.last_accessed, entry.access_count, entry.hit_count, entry.key),
+                )
                 conn.commit()
         except Exception as e:
             print(f"⚠️ [Cache] Failed to update entry {entry.key}: {e}")
@@ -331,23 +354,23 @@ class SmartCacheManager(BaseMembrane):
         top_entries = sorted_entries[:10] if sorted_entries else []
 
         return {
-            'total_entries': len(self._cache),
-            'total_size_bytes': self._total_size,
-            'total_size_mb': self._total_size / 1024 / 1024,
-            'max_size_mb': self.max_size_bytes / 1024 / 1024,
-            'utilization': self._total_size / self.max_size_bytes,
-            'hit_count': self._hit_count,
-            'miss_count': self._miss_count,
-            'hit_rate': hit_rate,
-            'top_entries': [
+            "total_entries": len(self._cache),
+            "total_size_bytes": self._total_size,
+            "total_size_mb": self._total_size / 1024 / 1024,
+            "max_size_mb": self.max_size_bytes / 1024 / 1024,
+            "utilization": self._total_size / self.max_size_bytes,
+            "hit_count": self._hit_count,
+            "miss_count": self._miss_count,
+            "hit_rate": hit_rate,
+            "top_entries": [
                 {
-                    'key': e.key,
-                    'size_bytes': e.size_bytes,
-                    'access_count': e.access_count,
-                    'score': e.score
+                    "key": e.key,
+                    "size_bytes": e.size_bytes,
+                    "access_count": e.access_count,
+                    "score": e.score,
                 }
                 for e in top_entries
-            ]
+            ],
         }
 
     def get_optimization_suggestions(self) -> list[dict[str, Any]]:
@@ -361,43 +384,51 @@ class SmartCacheManager(BaseMembrane):
         stats = self.get_statistics()
 
         # 建议 1: 缓存利用率低
-        if stats['utilization'] < 0.5:
-            suggestions.append({
-                'type': 'increase_cache_size',
-                'priority': 'low',
-                'message': f"缓存利用率低 ({stats['utilization']:.1%})，可以考虑减少缓存大小以节省内存",
-                'current_size_mb': stats['total_size_mb'],
-                'max_size_mb': stats['max_size_mb']
-            })
+        if stats["utilization"] < 0.5:
+            suggestions.append(
+                {
+                    "type": "increase_cache_size",
+                    "priority": "low",
+                    "message": f"缓存利用率低 ({stats['utilization']:.1%})，可以考虑减少缓存大小以节省内存",
+                    "current_size_mb": stats["total_size_mb"],
+                    "max_size_mb": stats["max_size_mb"],
+                }
+            )
 
         # 建议 2: 缓存利用率高
-        if stats['utilization'] > 0.9:
-            suggestions.append({
-                'type': 'increase_cache_size',
-                'priority': 'high',
-                'message': f"缓存利用率高 ({stats['utilization']:.1%})，建议增加缓存大小以提高命中率",
-                'current_size_mb': stats['total_size_mb'],
-                'max_size_mb': stats['max_size_mb']
-            })
+        if stats["utilization"] > 0.9:
+            suggestions.append(
+                {
+                    "type": "increase_cache_size",
+                    "priority": "high",
+                    "message": f"缓存利用率高 ({stats['utilization']:.1%})，建议增加缓存大小以提高命中率",
+                    "current_size_mb": stats["total_size_mb"],
+                    "max_size_mb": stats["max_size_mb"],
+                }
+            )
 
         # 建议 3: 命中率低
-        if stats['hit_rate'] < 0.7:
-            suggestions.append({
-                'type': 'improve_cache_strategy',
-                'priority': 'high',
-                'message': f"缓存命中率低 ({stats['hit_rate']:.1%})，建议调整缓存策略或增加缓存时间",
-                'hit_rate': stats['hit_rate']
-            })
+        if stats["hit_rate"] < 0.7:
+            suggestions.append(
+                {
+                    "type": "improve_cache_strategy",
+                    "priority": "high",
+                    "message": f"缓存命中率低 ({stats['hit_rate']:.1%})，建议调整缓存策略或增加缓存时间",
+                    "hit_rate": stats["hit_rate"],
+                }
+            )
 
         # 建议 4: 大数据量条目
         large_entries = [e for e in self._cache.values() if e.size_bytes > 1024 * 100]  # > 100KB
         if len(large_entries) > 5:
-            suggestions.append({
-                'type': 'optimize_large_entries',
-                'priority': 'medium',
-                'message': f"发现 {len(large_entries)} 个大数据量条目（>100KB），建议优化或拆分",
-                'large_entries_count': len(large_entries)
-            })
+            suggestions.append(
+                {
+                    "type": "optimize_large_entries",
+                    "priority": "medium",
+                    "message": f"发现 {len(large_entries)} 个大数据量条目（>100KB），建议优化或拆分",
+                    "large_entries_count": len(large_entries),
+                }
+            )
 
         return suggestions
 

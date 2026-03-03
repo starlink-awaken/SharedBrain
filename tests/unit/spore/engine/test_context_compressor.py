@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -27,12 +26,12 @@ class TestContextCompressor(unittest.TestCase):
             "nodes": {
                 "node1": {"name": "Node 1", "type": "File", "summary": "Summary 1"},
                 "node2": {"name": "Node 2", "type": "Directory", "summary": "Summary 2"},
-                "node3": {"name": "Node 3", "type": "File", "summary": "Summary 3"}
+                "node3": {"name": "Node 3", "type": "File", "summary": "Summary 3"},
             },
             "edges": [
                 {"source": "node1", "target": "node2", "type": "contains"},
-                {"source": "node2", "target": "node3", "type": "contains"}
-            ]
+                {"source": "node2", "target": "node3", "type": "contains"},
+            ],
         }
         self.compressor = ContextCompressor(graph=self.mock_graph)
 
@@ -87,6 +86,7 @@ class TestContextCompressor(unittest.TestCase):
         c = ContextCompressor(graph_path="nonexistent.json")
         self.assertEqual(c.graph, {"nodes": {}, "edges": []})
         self.assertFalse(c.validate_internal_state())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,11 +20,13 @@ def _auto_ignite():
         os.path.join(root, "nucleus/Z-Microkernel/organs"),
         os.path.join(root, "nucleus/Z-Microkernel/organs/sovereign_shield"),
         os.path.join(root, "nucleus/Z-Spore/engine"),
-        os.path.join(root, "organs/D-Economy/organs")
+        os.path.join(root, "organs/D-Economy/organs"),
     ]
     for p in paths:
         if os.path.exists(p) and p not in sys.path:
             sys.path.append(p)
+
+
 _auto_ignite()
 
 from bos_agent_router_bridge import agent_send
@@ -43,11 +44,13 @@ class Phagocyte:
     def _init_ledger(self):
         if not self.ledger_path.exists():
             self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.ledger_path, 'w', encoding='utf-8') as f:
-                f.write("# 📑 全域资产消化账本 (Digestion Ledger)\n\n| 时间 | 来源 | 状态 | 目标槽位 | 备注 |\n| :--- | :--- | :--- | :--- | :--- |\n")
+            with open(self.ledger_path, "w", encoding="utf-8") as f:
+                f.write(
+                    "# 📑 全域资产消化账本 (Digestion Ledger)\n\n| 时间 | 来源 | 状态 | 目标槽位 | 备注 |\n| :--- | :--- | :--- | :--- | :--- |\n"
+                )
 
     def log_digestion(self, source, status, target="-", note=""):
-        with open(self.ledger_path, 'a', encoding='utf-8') as f:
+        with open(self.ledger_path, "a", encoding="utf-8") as f:
             t = time.strftime("%Y-%m-%d %H:%M:%S")
             f.write(f"| {t} | {source} | {status} | {target} | {note} |\n")
 
@@ -61,7 +64,7 @@ class Phagocyte:
 
 **授权声明**: 该任务由 @Prime 直接下授，属于系统级全域资产消化 (TSK-601)，授权 Worker 进行法则层面的迁移与重构。
 """
-        agent_send('Prime', 'Claude-Worker', 3, f'【全域吞噬】Batch {batch_id}', content)
+        agent_send("Prime", "Claude-Worker", 3, f"【全域吞噬】Batch {batch_id}", content)
         return True
 
     def dispatch_batch(self, targets, batch_id, sovereign_key=None):
@@ -74,7 +77,11 @@ class Phagocyte:
                 return False
 
             for t in targets:
-                self.log_digestion(t, "DISPATCHED", note=f"Batch {batch_id} (Auth: {'Yes' if sovereign_key else 'No'})")
+                self.log_digestion(
+                    t,
+                    "DISPATCHED",
+                    note=f"Batch {batch_id} (Auth: {'Yes' if sovereign_key else 'No'})",
+                )
             return True
         except Exception as e:
             print(f"❌ 分发过程异常: {e}")
@@ -124,13 +131,20 @@ class Phagocyte:
             limit -= len(all_potential)
 
         if limit > 0:
+
             def scan(p):
-                if not p.exists(): return
+                if not p.exists():
+                    return
                 for root, _, files in os.walk(p):
-                    if any(x in root for x in [".git", "__pycache__", "node_modules"]): continue
+                    if any(x in root for x in [".git", "__pycache__", "node_modules"]):
+                        continue
                     for f in files:
                         full_p = str(Path(root) / f)
-                        if f.endswith((".py", ".md", ".yaml", ".json")) and full_p not in processed and full_p not in blocked_items:
+                        if (
+                            f.endswith((".py", ".md", ".yaml", ".json"))
+                            and full_p not in processed
+                            and full_p not in blocked_items
+                        ):
                             all_potential.append(full_p)
 
             scan(excretion_data_dir)
@@ -146,17 +160,21 @@ class Phagocyte:
 
         batch_size = 10
         for i in range(0, len(targets), batch_size):
-            batch = targets[i:i+batch_size]
+            batch = targets[i : i + batch_size]
             b_id = f"AUTO-{int(time.time())}-{i}"
             print(f"📦 正在分发 Batch {i//batch_size + 1} ({b_id})...")
             self.dispatch_batch(batch, b_id, sovereign_key=sov_key)
 
         print("✅ 完成本轮分发调度。")
 
+
 if __name__ == "__main__":
     import argparse
+
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sovereign", action="store_true", help="Use sovereign key to bypass audit")
+    parser.add_argument(
+        "--sovereign", action="store_true", help="Use sovereign key to bypass audit"
+    )
     parser.add_argument("--limit", type=int, default=100)
     args = parser.parse_args()
 

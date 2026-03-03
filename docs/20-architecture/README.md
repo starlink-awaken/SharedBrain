@@ -74,8 +74,8 @@ Constraint: "[!!]" (Architecture_Standard: All views documented, decisions track
 ```markdown
 # ADR-XXX: 决策标题
 
-**状态**：已接受 / 已废弃 / 已替代  
-**日期**：YYYY-MM-DD  
+**状态**：已接受 / 已废弃 / 已替代
+**日期**：YYYY-MM-DD
 **决策者**：架构师名称
 
 ## 背景
@@ -114,5 +114,5 @@ Constraint: "[!!]" (Architecture_Standard: All views documented, decisions track
 
 ---
 
-**维护者**：架构团队  
+**维护者**：架构团队
 **更新频率**：月度/季度

@@ -14,7 +14,7 @@ Summary: '任务编排执行官 - 负责任务的计划、验证、代谢、执�
 ## 0. 形式化摘要 ≝
 
 ```logic
-Orchestrate(Intent) : 
+Orchestrate(Intent) :
     Step 1: Planning(Intent) ⊢ Sequence(Action)
     Step 2: Verification(Action) ⊢ (Immune_Check ∧ Personality_Match)
     Step 3: Metabolism(Action) ⊢ EU_Allocation

@@ -46,6 +46,7 @@ class TestMetabolicLock(unittest.TestCase):
         self.assertFalse(is_valid)
         self.assertEqual(level, "FATAL")
         self.assertIn("Circular dependency detected", reason)
+
     def test_validate_missing_dependency(self):
         """测试缺失依赖的拦截"""
         p1 = IntentParticle(id="P1", intent="Task 1", dependencies=["NONEXISTENT"])
@@ -59,7 +60,7 @@ class TestMetabolicLock(unittest.TestCase):
         """测试能量预算充足"""
         particles = [
             IntentParticle(id="P1", estimated_eu=10.0),
-            IntentParticle(id="P2", estimated_eu=20.0)
+            IntentParticle(id="P2", estimated_eu=20.0),
         ]
         # 假设余额 100
         is_ok, level, reason = self.lock.validate_energy_budget(particles, current_balance=100.0)
@@ -68,22 +69,20 @@ class TestMetabolicLock(unittest.TestCase):
 
     def test_energy_budget_warning(self):
         """测试高能耗预警 (消耗 > 50% 余额)"""
-        particles = [
-            IntentParticle(id="P1", estimated_eu=60.0)
-        ]
+        particles = [IntentParticle(id="P1", estimated_eu=60.0)]
         is_ok, level, reason = self.lock.validate_energy_budget(particles, current_balance=100.0)
-        self.assertTrue(is_ok) # 依然允许，但给出警告
+        self.assertTrue(is_ok)  # 依然允许，但给出警告
         self.assertEqual(level, "WARNING")
         self.assertIn("High energy consumption", reason)
 
     def test_energy_budget_fatal(self):
         """测试能量破产 (消耗 > 余额)"""
-        particles = [
-            IntentParticle(id="P1", estimated_eu=150.0)
-        ]
+        particles = [IntentParticle(id="P1", estimated_eu=150.0)]
         is_ok, level, reason = self.lock.validate_energy_budget(particles, current_balance=100.0)
         self.assertFalse(is_ok)
         self.assertEqual(level, "FATAL")
         self.assertIn("Energy bankruptcy", reason)
+
+
 if __name__ == "__main__":
     unittest.main()

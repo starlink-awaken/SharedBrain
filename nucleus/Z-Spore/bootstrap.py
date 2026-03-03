@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -34,17 +33,34 @@ except ImportError:
     class Counter:
         def __init__(self, *args, **kwargs):
             self._value = 0
-        def inc(self, val=1): self._value += val
-        def get(self): return self._value
+
+        def inc(self, val=1):
+            self._value += val
+
+        def get(self):
+            return self._value
 
     class Histogram:
         def __init__(self, *args, **kwargs):
             self._values = []
-        def observe(self, val): self._values.append(val)
+
+        def observe(self, val):
+            self._values.append(val)
+
         def get_stats(self):
             if not self._values:
-                return {"count": 0, "sum": 0, "avg": 0, "min": 0, "max": 0, "p90": 0, "p95": 0, "p99": 0}
+                return {
+                    "count": 0,
+                    "sum": 0,
+                    "avg": 0,
+                    "min": 0,
+                    "max": 0,
+                    "p90": 0,
+                    "p95": 0,
+                    "p99": 0,
+                }
             import statistics
+
             sorted_vals = sorted(self._values)
             return {
                 "count": len(self._values),
@@ -57,9 +73,14 @@ except ImportError:
                 "p99": sorted_vals[int(len(sorted_vals) * 0.99)] if len(sorted_vals) > 0 else 0,
             }
 
-    def counter(*args, **kwargs): return Counter(*args, **kwargs)
-    def histogram(*args, **kwargs): return Histogram(*args, **kwargs)
-    def get_registry(): return None
+    def counter(*args, **kwargs):
+        return Counter(*args, **kwargs)
+
+    def histogram(*args, **kwargs):
+        return Histogram(*args, **kwargs)
+
+    def get_registry():
+        return None
 
 
 class LinkManager:
@@ -84,49 +105,35 @@ class LinkManager:
     def _init_metrics(self) -> None:
         """初始化指标"""
         self._link_operations = counter(
-            "link_manager_operations_total",
-            "Total link operations",
-            {"component": "link_manager"}
+            "link_manager_operations_total", "Total link operations", {"component": "link_manager"}
         )
         self._link_creates = counter(
-            "link_manager_creates_total",
-            "Total links created",
-            {"component": "link_manager"}
+            "link_manager_creates_total", "Total links created", {"component": "link_manager"}
         )
         self._link_updates = counter(
-            "link_manager_updates_total",
-            "Total links updated",
-            {"component": "link_manager"}
+            "link_manager_updates_total", "Total links updated", {"component": "link_manager"}
         )
         self._link_verifies = counter(
-            "link_manager_verifies_total",
-            "Total link verifications",
-            {"component": "link_manager"}
+            "link_manager_verifies_total", "Total link verifications", {"component": "link_manager"}
         )
         self._verifies_from_cache = counter(
-            "link_manager_cache_hits_total",
-            "Total cache hits",
-            {"component": "link_manager"}
+            "link_manager_cache_hits_total", "Total cache hits", {"component": "link_manager"}
         )
         self._link_failures = counter(
-            "link_manager_failures_total",
-            "Total link failures",
-            {"component": "link_manager"}
+            "link_manager_failures_total", "Total link failures", {"component": "link_manager"}
         )
         self._link_skips = counter(
-            "link_manager_skips_total",
-            "Total links skipped",
-            {"component": "link_manager"}
+            "link_manager_skips_total", "Total links skipped", {"component": "link_manager"}
         )
         self._link_duration = histogram(
             "link_manager_operation_duration_ms",
             "Link operation duration in milliseconds",
-            {"component": "link_manager"}
+            {"component": "link_manager"},
         )
         self._verify_duration = histogram(
             "link_manager_verify_duration_ms",
             "Link verification duration in milliseconds",
-            {"component": "link_manager"}
+            {"component": "link_manager"},
         )
 
     def verify_symlink(self, dst_abs: Path, src_abs: Path, use_cache: bool = True) -> bool:
@@ -190,14 +197,14 @@ class LinkManager:
     def clear_cache(self) -> None:
         """清除验证缓存"""
         self._verification_cache.clear()
-        if hasattr(self, '_verifies_from_cache'):
+        if hasattr(self, "_verifies_from_cache"):
             self._verifies_from_cache = 0
 
     def get_cache_stats(self) -> dict:
         """获取缓存统计信息"""
         return {
             "size": len(self._verification_cache),
-            "cache_hits": getattr(self, '_verifies_from_cache', 0),
+            "cache_hits": getattr(self, "_verifies_from_cache", 0),
             "ttl_seconds": self._cache_ttl,
         }
 
@@ -246,7 +253,9 @@ class LinkManager:
                     try:
                         dst_abs.unlink()
                     except OSError as e:
-                        print(f"  ❌ [Error] Failed to remove broken link {dst}: {e}", file=sys.stderr)
+                        print(
+                            f"  ❌ [Error] Failed to remove broken link {dst}: {e}", file=sys.stderr
+                        )
                         self.stats["failed"] += 1
                         self._link_failures.inc()
                         duration = (time.perf_counter() - start_time) * 1000
@@ -319,7 +328,10 @@ class LinkManager:
         for src, dst in mappings:
             success = self.create_or_update_link(src, dst)
             if success:
-                if self.stats["created"] > results["created"] + results["updated"] + results["verified"]:
+                if (
+                    self.stats["created"]
+                    > results["created"] + results["updated"] + results["verified"]
+                ):
                     results["created"] += 1
                 elif self.stats["verified"] > results["verified"]:
                     results["verified"] += 1
@@ -334,9 +346,9 @@ class LinkManager:
 
     def print_summary(self) -> None:
         """打印操作摘要"""
-        print("\n" + "="*60)
+        print("\n" + "=" * 60)
         print("📊 [LinkManager] 操作摘要")
-        print("="*60)
+        print("=" * 60)
         print(f"  总处理数: {self.stats['total']}")
         print(f"  新建链接: {self.stats['created']}")
         print(f"  更新链接: {self.stats['updated']}")
@@ -347,17 +359,19 @@ class LinkManager:
         # 打印缓存统计
         cache_stats = self.get_cache_stats()
         print("\n📈 [LinkManager] 缓存统计")
-        print("-"*60)
+        print("-" * 60)
         print(f"  缓存大小: {cache_stats['size']} 项")
         print(f"  缓存命中: {cache_stats['cache_hits']} 次")
         print(f"  缓存TTL: {cache_stats['ttl_seconds']} 秒")
 
         # 打印性能指标（如果可用）
-        if hasattr(self, '_link_duration') and hasattr(self._link_duration, '_values'):
-            duration_stats = self._link_duration.get_stats() if hasattr(self._link_duration, 'get_stats') else {}
-            if duration_stats.get('count', 0) > 0:
+        if hasattr(self, "_link_duration") and hasattr(self._link_duration, "_values"):
+            duration_stats = (
+                self._link_duration.get_stats() if hasattr(self._link_duration, "get_stats") else {}
+            )
+            if duration_stats.get("count", 0) > 0:
                 print("\n⚡ [LinkManager] 性能指标")
-                print("-"*60)
+                print("-" * 60)
                 print(f"  操作总数: {duration_stats['count']}")
                 print(f"  平均耗时: {duration_stats['avg']*1000:.2f} ms")
                 print(f"  最小耗时: {duration_stats['min']*1000:.2f} ms")
@@ -365,10 +379,12 @@ class LinkManager:
                 print(f"  P95 耗时: {duration_stats.get('p95', 0)*1000:.2f} ms")
                 print(f"  P99 耗时: {duration_stats.get('p99', 0)*1000:.2f} ms")
 
-        print("="*60 + "\n")
+        print("=" * 60 + "\n")
 
         if self.stats["failed"] > 0:
-            print(f"⚠️  警告: {self.stats['failed']} 个链接创建失败，请检查错误信息。", file=sys.stderr)
+            print(
+                f"⚠️  警告: {self.stats['failed']} 个链接创建失败，请检查错误信息。", file=sys.stderr
+            )
 
 
 def genesis_reboot():
@@ -384,11 +400,11 @@ def genesis_reboot():
     # 核心路径定义
     SPORE_ROOT = WORKSPACE / "nucleus/Z-Spore"
 
-    print("\n" + "🌀"*40)
+    print("\n" + "🌀" * 40)
     print("🌌 [Z-Spore] 正在启动解剖学架构自举 (Genesis Cycle v5.1)...")
     print(f"🏠 工作目录: {WORKSPACE}")
     print(f"🧬 Spore 根目录: {SPORE_ROOT}")
-    print("🌀"*40 + "\n")
+    print("🌀" * 40 + "\n")
 
     # 验证 SPORE_ROOT 是否存在
     if not SPORE_ROOT.exists():
@@ -423,11 +439,10 @@ def genesis_reboot():
         ("engine/copilot_worker.py", "nucleus/Z-Microkernel/organs/copilot_worker.py"),
         ("engine/leviathan_dashboard.py", "nucleus/Z-Microkernel/organs/leviathan_dashboard.py"),
         ("engine/compute_harvester.py", "nucleus/Z-Microkernel/organs/compute_harvester.py"),
-
         # --- 器官层 (Organs) ---
         ("engine/primordial_toolkit.py", "organs/D-Genesis/organs/primordial_toolkit.py"),
         ("engine/resource_telemetry.py", "organs/D-Immunity/organs/resource_telemetry.py"),
-        ("engine/sync_usage_to_eu.py", "organs/D-Economy/organs/sync_usage_to_eu.py")
+        ("engine/sync_usage_to_eu.py", "organs/D-Economy/organs/sync_usage_to_eu.py"),
     ]
 
     print("🔗 [Step 1] 开始创建/更新符号链接...")

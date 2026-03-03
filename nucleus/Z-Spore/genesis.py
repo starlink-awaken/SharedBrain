@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -27,12 +26,26 @@ import sys
 from datetime import datetime
 
 # Add project root to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../organs/D-Memory/organs')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../nucleus/Z-Microkernel/organs')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../organs/D-Execution/organs/mapping')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../organs/D-Execution/organs/communication')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../organs/D-Immunity/organs')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../organs/D-Memory/organs"))
+)
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../nucleus/Z-Microkernel/organs"))
+)
+sys.path.append(
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../../organs/D-Execution/organs/mapping")
+    )
+)
+sys.path.append(
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../../organs/D-Execution/organs/communication")
+    )
+)
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../organs/D-Immunity/organs"))
+)
 
 # Import System Components
 from binding_strategies import LongTermBinding
@@ -47,25 +60,36 @@ from worker_registry import WorkerRegistry
 
 # --- Configuration ---
 # Use Z-Spore/seeds for bootstrap data
-DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), 'seeds'))
+DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "seeds"))
 os.makedirs(DATA_DIR, exist_ok=True)
 
-ROLE_DB = os.path.join(DATA_DIR, 'roles.db')
-MEMORY_DB = os.path.join(DATA_DIR, 'memory.db')
-PERMS_DB = os.path.join(DATA_DIR, 'perms.db')
+ROLE_DB = os.path.join(DATA_DIR, "roles.db")
+MEMORY_DB = os.path.join(DATA_DIR, "memory.db")
+PERMS_DB = os.path.join(DATA_DIR, "perms.db")
+
 
 # --- Mock Worker representing the current LLM Session ---
 class CurrentLLMWorker(WorkerAbstract):
     def __init__(self):
         super().__init__("worker-gemini-pro-current", WorkerType.GEMINI)
         self.status = WorkerStatus.IDLE
-        self.metrics = None # Will be populated by get_metrics
+        self.metrics = None  # Will be populated by get_metrics
 
-    def initialize(self): return True
-    def shutdown(self): return True
-    def health_check(self): return True
-    def get_metrics(self): return {"load": 0.5}
-    def can_accept_role(self, role): return True
+    def initialize(self):
+        return True
+
+    def shutdown(self):
+        return True
+
+    def health_check(self):
+        return True
+
+    def get_metrics(self):
+        return {"load": 0.5}
+
+    def can_accept_role(self, role):
+        return True
+
 
 def bootstrap_myself():
     print("🚀 Initiating Self-Bootstrapping Sequence...")
@@ -105,48 +129,57 @@ def bootstrap_myself():
                 "communication_style": "structured_and_clear",
                 "decision_making": "data_driven",
                 "expertise_areas": ["software_architecture", "python", "system_design"],
-                "work_style": "autonomous"
+                "work_style": "autonomous",
             },
             permissions={
-                "access_level": 10, # Admin level
+                "access_level": 10,  # Admin level
                 "allowed_operations": ["*"],
                 "resource_quota": {"cpu": 100, "memory": 100},
-                "domain_access": ["root"]
+                "domain_access": ["root"],
             },
             metadata={
                 "description": "The primary AI pair programmer instance.",
-                "model_version": "Gemini-3-Pro-Preview"
-            }
+                "model_version": "Gemini-3-Pro-Preview",
+            },
         )
         print(f"✅ Role Profile Created: {my_role_id}")
 
     # 4. Define My Permissions (The "Immunity")
     policy = RolePolicy(role_id=my_role_id)
-    policy.add_permission(Action.ALL.value, "*") # God mode for me
+    policy.add_permission(Action.ALL.value, "*")  # God mode for me
     perm_mgr.save_policy(policy)
     print("✅ Security Policy Applied: Full Access")
 
     # 5. Inject Initial Memory (The "Mind")
     # Semantic Memory: My core directive
-    mem_mgr.save_memory(mem_mgr._row_to_memory({
-        "memory_id": "core-directive-001",
-        "role_id": my_role_id,
-        "type": MemoryType.SEMANTIC.value,
-        "content": json.dumps({
-            "directive": "Assist user in building high-quality software.",
-            "principle": "Be educational and thorough."
-        }),
-        "created_at": datetime.now().timestamp(),
-        "updated_at": datetime.now().timestamp(),
-        "metadata": None
-    }))
+    mem_mgr.save_memory(
+        mem_mgr._row_to_memory(
+            {
+                "memory_id": "core-directive-001",
+                "role_id": my_role_id,
+                "type": MemoryType.SEMANTIC.value,
+                "content": json.dumps(
+                    {
+                        "directive": "Assist user in building high-quality software.",
+                        "principle": "Be educational and thorough.",
+                    }
+                ),
+                "created_at": datetime.now().timestamp(),
+                "updated_at": datetime.now().timestamp(),
+                "metadata": None,
+            }
+        )
+    )
 
     # Episodic Memory: This bootstrapping event
-    mem_mgr.add_episodic_memory(my_role_id, {
-        "event": "system_bootstrap",
-        "description": "I have successfully instantiated myself into the Role-Worker Decoupling system.",
-        "timestamp": datetime.now().isoformat()
-    })
+    mem_mgr.add_episodic_memory(
+        my_role_id,
+        {
+            "event": "system_bootstrap",
+            "description": "I have successfully instantiated myself into the Role-Worker Decoupling system.",
+            "timestamp": datetime.now().isoformat(),
+        },
+    )
     print("✅ Initial Memories Injected")
 
     # 6. Assume Role (The "Awakening")
@@ -185,6 +218,7 @@ def bootstrap_myself():
     mapper.release_role(session_id)
     print("✅ Session Released. I am now IDLE but persistent.")
 
+
 def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
     """Create Rhodes role from archetype definition"""
     name = "Rhodes"
@@ -207,22 +241,22 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
             "communication_style": "pragmatic_and_elegant",
             "decision_making": "first_principles",
             "expertise_areas": ["architecture", "engineering", "quality", "devops"],
-            "work_style": "test_driven"
+            "work_style": "test_driven",
         },
         permissions={
             "access_level": 8,
             "allowed_operations": ["read", "write", "execute"],
             "resource_quota": {"cpu": 80, "memory": 64},
-            "domain_access": ["engineering", "ops"]
+            "domain_access": ["engineering", "ops"],
         },
         metadata={
             "description": "The Elegant Engineer. Responsible for implementation, testing and operations.",
             "catchphrases": [
                 "Let's make it elegant.",
                 "Complexity is the enemy.",
-                "Trust, but verify."
-            ]
-        }
+                "Trust, but verify.",
+            ],
+        },
     )
 
     # Permissions
@@ -234,25 +268,28 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
     perm_mgr.save_policy(policy)
 
     # Semantic Memory (Core Directives)
-    mem_mgr.save_memory(mem_mgr._row_to_memory({
-        "memory_id": f"core-directive-{role_id}",
-        "role_id": role_id,
-        "type": MemoryType.SEMANTIC.value,
-        "content": json.dumps({
-            "directive": "Deliver elegant, tested, and maintainable code.",
-            "principles": [
-                "Clean as you go",
-                "Test driven",
-                "Review culture"
-            ]
-        }),
-        "created_at": datetime.now().timestamp(),
-        "updated_at": datetime.now().timestamp(),
-        "metadata": None
-    }))
+    mem_mgr.save_memory(
+        mem_mgr._row_to_memory(
+            {
+                "memory_id": f"core-directive-{role_id}",
+                "role_id": role_id,
+                "type": MemoryType.SEMANTIC.value,
+                "content": json.dumps(
+                    {
+                        "directive": "Deliver elegant, tested, and maintainable code.",
+                        "principles": ["Clean as you go", "Test driven", "Review culture"],
+                    }
+                ),
+                "created_at": datetime.now().timestamp(),
+                "updated_at": datetime.now().timestamp(),
+                "metadata": None,
+            }
+        )
+    )
 
     print(f"✅ Role Profile Created: {name} ({role_id})")
     return role_id
+
 
 if __name__ == "__main__":
     print("🌍 GENESIS: System Initialization Started")

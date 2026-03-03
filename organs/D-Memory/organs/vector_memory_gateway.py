@@ -19,6 +19,7 @@ except ImportError:
 
 logger = logging.getLogger("bos.memory.vector_gateway")
 
+
 class VectorMemoryGateway:
     def __init__(self):
         self.secret_key = os.environ.get("BOS_MEMORY_SECRET", "dev_secret_key_123").encode()
@@ -36,14 +37,14 @@ class VectorMemoryGateway:
             if SentenceTransformer is None:
                 raise RuntimeError("sentence-transformers not installed.")
             logger.info("🧠 Loading lightweight local embedding model (all-MiniLM-L6-v2)...")
-            self._model = SentenceTransformer('all-MiniLM-L6-v2')
+            self._model = SentenceTransformer("all-MiniLM-L6-v2")
         return self._model
 
     def _get_table(self, role: str):
         if lancedb is None:
             raise RuntimeError("lancedb not installed.")
 
-        safe_role = role.lower().replace(' ', '_').replace('-', '_')
+        safe_role = role.lower().replace(" ", "_").replace("-", "_")
 
         if safe_role not in self._db_cache:
             db_path = os.path.join(self.base_dir, safe_role)
@@ -52,13 +53,16 @@ class VectorMemoryGateway:
             # Define schema if table doesn't exist
             if "memories" not in db.table_names():
                 import pyarrow as pa
+
                 # The model all-MiniLM-L6-v2 produces 384-dimensional vectors
-                schema = pa.schema([
-                    pa.field("id", pa.string()),
-                    pa.field("vector", pa.list_(pa.float32(), 384)),
-                    pa.field("content", pa.string()),
-                    pa.field("timestamp", pa.float64())
-                ])
+                schema = pa.schema(
+                    [
+                        pa.field("id", pa.string()),
+                        pa.field("vector", pa.list_(pa.float32(), 384)),
+                        pa.field("content", pa.string()),
+                        pa.field("timestamp", pa.float64()),
+                    ]
+                )
                 table = db.create_table("memories", schema=schema)
             else:
                 table = db.open_table("memories")
@@ -75,7 +79,7 @@ class VectorMemoryGateway:
         self.active_tokens[token] = {
             "worker_id": worker_id,
             "role": role,
-            "expiry": time.time() + 3600
+            "expiry": time.time() + 3600,
         }
         return token
 
@@ -86,7 +90,9 @@ class VectorMemoryGateway:
         # Ensure table exists
         self._get_table(role)
 
-        logger.info(f"🔑 [D-Memory-VSS] Issued vector cryptographic pass for {worker_id} (Role: {role})")
+        logger.info(
+            f"🔑 [D-Memory-VSS] Issued vector cryptographic pass for {worker_id} (Role: {role})"
+        )
         return uri, token
 
     def _verify_token(self, token: str, uri: str) -> dict:
@@ -98,7 +104,9 @@ class VectorMemoryGateway:
             del self.active_tokens[token]
             raise PermissionError("Memory token expired.")
 
-        expected_uri = f"bos://memory/vss/{session['role'].lower().replace(' ', '_').replace('-', '_')}"
+        expected_uri = (
+            f"bos://memory/vss/{session['role'].lower().replace(' ', '_').replace('-', '_')}"
+        )
         if not uri.startswith(expected_uri):
             raise PermissionError("Token does not grant access to this memory URI.")
 
@@ -114,12 +122,7 @@ class VectorMemoryGateway:
         mem_id = uuid.uuid4().hex[:8]
         table = self._get_table(session["role"])
 
-        table.add([{
-            "id": mem_id,
-            "vector": vector,
-            "content": content,
-            "timestamp": time.time()
-        }])
+        table.add([{"id": mem_id, "vector": vector, "content": content, "timestamp": time.time()}])
 
         return mem_id
 
@@ -139,16 +142,19 @@ class VectorMemoryGateway:
             # Format results
             formatted = []
             for r in results:
-                formatted.append({
-                    "id": r["id"],
-                    "content": r["content"],
-                    "timestamp": r["timestamp"],
-                    "distance": r.get("_distance", 0.0)
-                })
+                formatted.append(
+                    {
+                        "id": r["id"],
+                        "content": r["content"],
+                        "timestamp": r["timestamp"],
+                        "distance": r.get("_distance", 0.0),
+                    }
+                )
             return formatted
         except Exception as e:
             logger.error(f"Search failed: {e}")
             return []
+
 
 # Global singleton
 global_vector_gateway = VectorMemoryGateway()

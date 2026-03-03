@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -56,6 +55,7 @@ class TestOrgan(BaseMembrane):
         result = self.auditor.audit_file_naming(invalid_path)
         self.assertFalse(result.is_valid)
         self.assertIn("包含下划线", result.error_msg)
+
 
 if __name__ == "__main__":
     unittest.main()

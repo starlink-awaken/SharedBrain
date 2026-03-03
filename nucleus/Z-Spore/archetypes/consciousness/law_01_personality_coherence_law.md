@@ -34,9 +34,9 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Identity_Stability(System) : 
+Identity_Stability(System) :
     Let Ego_Base = Read(Z-Core/L1-Intent/rules/vision-seed.md)
-    ∀ change ∈ System_Evolution: 
+    ∀ change ∈ System_Evolution:
         Correlation(change, Ego_Base) ≥ 0.95
     □ (Self_Evolution ⊢ ¬Personality_Drift)
 Constraint: "[!!]" (Axiomatic_Identity_Anchor)

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -10,7 +9,7 @@
 
 import re
 
-with open('organs/D-Execution/organs/agent_orchestrator.py') as f:
+with open("organs/D-Execution/organs/agent_orchestrator.py") as f:
     content = f.read()
 
 imports = """
@@ -24,7 +23,12 @@ try:
 except ImportError:
     pass
 """
-content = re.sub(r'import logging\nfrom typing import Dict, Any.*?from Z_Microkernel\.organs\.capability_registry import CapabilityRegistry, TaskRequest\n    from Z_Microkernel\.organs\.bos_agent_router_bridge import agent_send\nexcept ImportError:\n    pass\n', imports, content, flags=re.DOTALL)
+content = re.sub(
+    r"import logging\nfrom typing import Dict, Any.*?from Z_Microkernel\.organs\.capability_registry import CapabilityRegistry, TaskRequest\n    from Z_Microkernel\.organs\.bos_agent_router_bridge import agent_send\nexcept ImportError:\n    pass\n",
+    imports,
+    content,
+    flags=re.DOTALL,
+)
 
 
 replacement = """
@@ -42,7 +46,12 @@ replacement = """
                 worker = CliAvatarWorker(
 """
 
-content = re.sub(r'                from engine\.cli_avatar_worker import CliAvatarWorker.*?                worker = CliAvatarWorker\(', replacement, content, flags=re.DOTALL)
+content = re.sub(
+    r"                from engine\.cli_avatar_worker import CliAvatarWorker.*?                worker = CliAvatarWorker\(",
+    replacement,
+    content,
+    flags=re.DOTALL,
+)
 
-with open('organs/D-Execution/organs/agent_orchestrator.py', 'w') as f:
+with open("organs/D-Execution/organs/agent_orchestrator.py", "w") as f:
     f.write(content)

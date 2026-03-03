@@ -28,6 +28,7 @@ from pathlib import Path
 @dataclass
 class PathIssue:
     """Represents a hardcoded path issue found in the code."""
+
     file_path: str
     line_number: int
     column_number: int
@@ -51,48 +52,48 @@ class HardcodedPathScanner(ast.NodeVisitor):
 
     # Patterns that indicate a path string
     PATH_PATTERNS = [
-        r'^[A-Za-z]:[/\\]',  # Windows absolute path (C:\, D:\)
-        r'^/',  # Unix absolute path
-        r'^\./',  # Relative path starting with ./
-        r'^\.\./',  # Parent directory reference
-        r'^\w+[/\\]',  # Relative path without explicit ./
-        r'/Volumes/',  # macOS mounted volumes
-        r'/home/',  # Linux home directory
-        r'/Users/',  # macOS home directory
-        r'/tmp/',  # Temporary directory
-        r'/var/',  # Variable data
+        r"^[A-Za-z]:[/\\]",  # Windows absolute path (C:\, D:\)
+        r"^/",  # Unix absolute path
+        r"^\./",  # Relative path starting with ./
+        r"^\.\./",  # Parent directory reference
+        r"^\w+[/\\]",  # Relative path without explicit ./
+        r"/Volumes/",  # macOS mounted volumes
+        r"/home/",  # Linux home directory
+        r"/Users/",  # macOS home directory
+        r"/tmp/",  # Temporary directory
+        r"/var/",  # Variable data
     ]
 
     # Patterns that should be excluded (false positives)
     EXCLUDE_PATTERNS = [
-        r'^https?://',  # URLs
-        r'^file://',  # File URLs
-        r'^data://',  # Data URLs
-        r'^\w+://',  # Any other protocol
-        r'^\./__pycache__/',  # Standard __pycache__ reference
-        r'^\.git/',  # Standard .git reference
-        r'^\.venv/',  # Virtual environment
-        r'^venv/',  # Virtual environment
-        r'^env/',  # Virtual environment
-        r'^\.mypy_cache/',  # Type checker cache
-        r'^node_modules/',  # Node.js modules
-        r'^dist/',  # Distribution directory
-        r'^build/',  # Build directory
+        r"^https?://",  # URLs
+        r"^file://",  # File URLs
+        r"^data://",  # Data URLs
+        r"^\w+://",  # Any other protocol
+        r"^\./__pycache__/",  # Standard __pycache__ reference
+        r"^\.git/",  # Standard .git reference
+        r"^\.venv/",  # Virtual environment
+        r"^venv/",  # Virtual environment
+        r"^env/",  # Virtual environment
+        r"^\.mypy_cache/",  # Type checker cache
+        r"^node_modules/",  # Node.js modules
+        r"^dist/",  # Distribution directory
+        r"^build/",  # Build directory
     ]
 
     # File paths to exclude
     EXCLUDE_FILES = {
-        '__pycache__',
-        'test_',
-        '_test',
-        'conftest',
-        '.pyc',
+        "__pycache__",
+        "test_",
+        "_test",
+        "conftest",
+        ".pyc",
     }
 
     def __init__(self, file_path: str, source_code: str):
         self.file_path = file_path
         self.source_code = source_code
-        self.lines = source_code.split('\n')
+        self.lines = source_code.split("\n")
         self.issues: list[PathIssue] = []
 
     def _is_path_string(self, value: str) -> bool:
@@ -114,7 +115,7 @@ class HardcodedPathScanner(ast.NodeVisitor):
 
     def _get_context(self, node: ast.AST) -> str:
         """Get the source code context around the node."""
-        line_num = getattr(node, 'lineno', 1) - 1
+        line_num = getattr(node, "lineno", 1) - 1
 
         # Get the full line
         if 0 <= line_num < len(self.lines):
@@ -128,19 +129,19 @@ class HardcodedPathScanner(ast.NodeVisitor):
 
             # Determine severity based on path patterns
             severity = "error"
-            if any(pattern in value for pattern in [
-                '/Volumes/', '/home/', '/Users/', '/tmp/', '/var/'
-            ]):
+            if any(
+                pattern in value for pattern in ["/Volumes/", "/home/", "/Users/", "/tmp/", "/var/"]
+            ):
                 severity = "error"
-            elif value.startswith('./') or value.startswith('../'):
+            elif value.startswith("./") or value.startswith("../"):
                 severity = "warning"
             else:
                 severity = "warning"
 
             issue = PathIssue(
                 file_path=self.file_path,
-                line_number=getattr(node, 'lineno', 0),
-                column_number=getattr(node, 'col_offset', 0),
+                line_number=getattr(node, "lineno", 0),
+                column_number=getattr(node, "col_offset", 0),
                 path_string=value,
                 context=context,
                 severity=severity,
@@ -164,7 +165,7 @@ class HardcodedPathScanner(ast.NodeVisitor):
                 # Skip f-strings with expressions, as they might be legitimate path construction
                 return
 
-        full_string = ''.join(parts)
+        full_string = "".join(parts)
         if full_string:
             self._check_string_value(node, full_string)
 
@@ -180,7 +181,7 @@ class HardcodedPathScanner(ast.NodeVisitor):
         else:
             func_name = None
 
-        if func_name in ['open', 'Path', 'pathlib.Path', 'os.path.join', 'join']:
+        if func_name in ["open", "Path", "pathlib.Path", "os.path.join", "join"]:
             # Check string arguments
             for arg in node.args:
                 if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
@@ -197,7 +198,7 @@ def should_scan_file(file_path: Path) -> bool:
             return False
 
     # Only scan Python files
-    if file_path.suffix != '.py':
+    if file_path.suffix != ".py":
         return False
 
     return True
@@ -212,7 +213,7 @@ def scan_directory(root_dir: Path) -> list[PathIssue]:
         return all_issues
 
     # Find all Python files
-    python_files = list(root_dir.rglob('*.py'))
+    python_files = list(root_dir.rglob("*.py"))
 
     for file_path in python_files:
         # Convert to relative path for better readability
@@ -222,7 +223,7 @@ def scan_directory(root_dir: Path) -> list[PathIssue]:
             continue
 
         try:
-            with open(file_path, encoding='utf-8') as f:
+            with open(file_path, encoding="utf-8") as f:
                 source_code = f.read()
 
             # Parse the AST
@@ -263,7 +264,7 @@ def print_report(issues: list[PathIssue], format: str = "text") -> None:
                 by_severity[issue.severity] = []
             by_severity[issue.severity].append(issue)
 
-        for severity in ['error', 'warning', 'info']:
+        for severity in ["error", "warning", "info"]:
             if severity not in by_severity:
                 continue
 
@@ -280,7 +281,9 @@ def print_report(issues: list[PathIssue], format: str = "text") -> None:
         warning_count = sum(1 for i in issues if i.severity == "warning")
         info_count = sum(1 for i in issues if i.severity == "info")
 
-        print(f"Found {len(issues)} issue(s): {error_count} errors, {warning_count} warnings, {info_count} info\n")
+        print(
+            f"Found {len(issues)} issue(s): {error_count} errors, {warning_count} warnings, {info_count} info\n"
+        )
 
         for issue in issues:
             severity_symbol = {
@@ -297,35 +300,23 @@ def print_report(issues: list[PathIssue], format: str = "text") -> None:
 
 def main() -> int:
     """Main entry point."""
-    parser = argparse.ArgumentParser(
-        description="Scan Python code for hardcoded paths"
-    )
-    parser.add_argument(
-        "directory",
-        type=Path,
-        help="Directory to scan"
-    )
+    parser = argparse.ArgumentParser(description="Scan Python code for hardcoded paths")
+    parser.add_argument("directory", type=Path, help="Directory to scan")
     parser.add_argument(
         "--format",
         choices=["text", "json", "markdown"],
         default="text",
-        help="Output format (default: text)"
+        help="Output format (default: text)",
     )
+    parser.add_argument("--output", type=Path, help="Write report to file instead of stdout")
     parser.add_argument(
-        "--output",
-        type=Path,
-        help="Write report to file instead of stdout"
-    )
-    parser.add_argument(
-        "--fail-on-issues",
-        action="store_true",
-        help="Exit with error code if issues are found"
+        "--fail-on-issues", action="store_true", help="Exit with error code if issues are found"
     )
     parser.add_argument(
         "--min-severity",
         choices=["error", "warning", "info"],
         default="info",
-        help="Minimum severity level to report (default: info)"
+        help="Minimum severity level to report (default: info)",
     )
 
     args = parser.parse_args()
@@ -336,16 +327,13 @@ def main() -> int:
     # Filter by minimum severity
     severity_order = {"error": 0, "warning": 1, "info": 2}
     min_level = severity_order[args.min_severity]
-    filtered_issues = [
-        i for i in issues
-        if severity_order[i.severity] <= min_level
-    ]
+    filtered_issues = [i for i in issues if severity_order[i.severity] <= min_level]
 
     # Generate report
-    print_report.__wrapped__ if hasattr(print_report, '__wrapped__') else print_report
+    print_report.__wrapped__ if hasattr(print_report, "__wrapped__") else print_report
 
     if args.output:
-        with open(args.output, 'w', encoding='utf-8') as f:
+        with open(args.output, "w", encoding="utf-8") as f:
             original_stdout = sys.stdout
             sys.stdout = f
             try:

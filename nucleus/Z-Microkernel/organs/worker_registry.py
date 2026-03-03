@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,6 +28,7 @@ from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
 
 # Configure logging
 logger = logging.getLogger(__name__)
+
 
 class WorkerRegistry:
     """Worker 注册表"""
@@ -105,9 +105,9 @@ class WorkerRegistry:
         with self._lock:
             return self._workers.get(worker_id)
 
-    def list_workers(self,
-                     worker_type: WorkerType | None = None,
-                     status: WorkerStatus | None = None) -> list[WorkerAbstract]:
+    def list_workers(
+        self, worker_type: WorkerType | None = None, status: WorkerStatus | None = None
+    ) -> list[WorkerAbstract]:
         """列出 Workers"""
         with self._lock:
             workers = list(self._workers.values())
@@ -128,8 +128,8 @@ class WorkerRegistry:
             candidates = list(self._workers.values())
 
         for worker in candidates:
-            # 检查状态
-            if worker.status not in [WorkerStatus.IDLE, WorkerStatus.BUSY]:
+            # 检查状态 (compare by value for cross-module enum compatibility)
+            if worker.status.value not in [WorkerStatus.IDLE.value, WorkerStatus.BUSY.value]:
                 continue
 
             # 检查健康 (simple check based on last status, deep check is async)

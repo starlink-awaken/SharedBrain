@@ -21,14 +21,15 @@ import sys
 import threading
 import time
 
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-sys.path.insert(0, os.path.join(project_root, 'nucleus'))
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(project_root, "nucleus"))
 
 try:
     from Z_Microkernel.organs.bos_agent_router_bridge import agent_ack, agent_receive, agent_send
     from Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry
 except ImportError:
     import importlib
+
     bridge = importlib.import_module("Z-Microkernel.organs.bos_agent_router_bridge")
     registry_mod = importlib.import_module("Z-Microkernel.organs.capability_registry")
     agent_send = bridge.agent_send
@@ -38,6 +39,7 @@ except ImportError:
     AgentCard = registry_mod.AgentCard
 
 registry = CapabilityRegistry()
+
 
 def run_passive_worker(worker_id, persona, capabilities):
     print(f"[{worker_id}] Starting passive worker loop as persona: {persona}")
@@ -49,7 +51,7 @@ def run_passive_worker(worker_id, persona, capabilities):
         persona=persona,
         capabilities=capabilities,
         max_concurrency=5,
-        endpoint="sqlite_bus"
+        endpoint="sqlite_bus",
     )
     registry.register(card)
 
@@ -62,18 +64,18 @@ def run_passive_worker(worker_id, persona, capabilities):
             messages = agent_receive(target=worker_id)
             for msg in messages:
                 print(f"[{worker_id}] Received Task from {msg['source']}: {msg['summary']}")
-                time.sleep(1) # Simulate execution
+                time.sleep(1)  # Simulate execution
 
                 # Acknowledge receipt
-                agent_ack(msg['id'])
+                agent_ack(msg["id"])
 
                 # Reply
                 agent_send(
                     source=worker_id,
-                    target=msg['source'],
-                    phase=msg['phase'],
+                    target=msg["source"],
+                    phase=msg["phase"],
                     summary=f"Result: {msg['summary']}",
-                    content=f"{worker_id} successfully executed the task."
+                    content=f"{worker_id} successfully executed the task.",
                 )
                 print(f"[{worker_id}] Replied to {msg['source']}.")
 
@@ -82,25 +84,34 @@ def run_passive_worker(worker_id, persona, capabilities):
             print(f"[{worker_id}] Error: {e}")
             time.sleep(2)
 
+
 if __name__ == "__main__":
     print("Initializing Passive Workers Daemon with CapabilityRegistry...")
     # Clean DBs for clean demo
-    db_path = os.path.expanduser('~/.bos-mcp/messages.db')
-    if os.path.exists(db_path): os.remove(db_path)
-    if os.path.exists(registry.db_path): os.remove(registry.db_path)
+    db_path = os.path.expanduser("~/.bos-mcp/messages.db")
+    if os.path.exists(db_path):
+        os.remove(db_path)
+    if os.path.exists(registry.db_path):
+        os.remove(registry.db_path)
 
     # Init schemas
     bridge._ensure_db()
     registry.initialize()
 
     workforce = [
-        {"id": "inst_architect_01", "persona": "Rhodes", "caps": ["infra.scan", "architecture.design"]},
-        {"id": "inst_coder_01", "persona": "CodeSmith", "caps": ["code.refinement", "code.write"]}
+        {
+            "id": "inst_architect_01",
+            "persona": "Rhodes",
+            "caps": ["infra.scan", "architecture.design"],
+        },
+        {"id": "inst_coder_01", "persona": "CodeSmith", "caps": ["code.refinement", "code.write"]},
     ]
 
     threads = []
     for w in workforce:
-        t = threading.Thread(target=run_passive_worker, args=(w["id"], w["persona"], w["caps"]), daemon=True)
+        t = threading.Thread(
+            target=run_passive_worker, args=(w["id"], w["persona"], w["caps"]), daemon=True
+        )
         t.start()
         threads.append(t)
 

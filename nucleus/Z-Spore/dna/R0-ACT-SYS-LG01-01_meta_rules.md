@@ -34,7 +34,7 @@ Tags:
 
 ```logic
 META_RULES : Rule ⊂ Constraint
-∀ action ∈ System: 
+∀ action ∈ System:
     □ (Metabolism(action) ≤ Available_Energy) ∧
     □ (Priority(action) ≥ Context_Threshold)
 □ (Execution ↔ Reflection ↔ Mutation)

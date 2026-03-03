@@ -37,7 +37,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 
@@ -51,13 +51,13 @@ class NPMAPIClient(BaseMembrane):
         super().__init__(metadata_path="D-Execution/organs/npm_api_client.py")
         self.base_url = "https://registry.npmjs.org"
         self.default_headers = {
-            'Accept': 'application/vnd.npm.install-v1+json',
-            'User-Agent': 'SharedBrain-BOS/1.0'
+            "Accept": "application/vnd.npm.install-v1+json",
+            "User-Agent": "SharedBrain-BOS/1.0",
         }
 
         print("[*] NPMAPIClient initialized")
 
-    def _make_request(self, endpoint: str, version: str = 'latest') -> dict[str, Any]:
+    def _make_request(self, endpoint: str, version: str = "latest") -> dict[str, Any]:
         """
         发送 HTTP 请求到 NPM API
 
@@ -69,37 +69,27 @@ class NPMAPIClient(BaseMembrane):
             Dict: API 响应数据
         """
         url = f"{self.base_url}/{endpoint}"
-        if version != 'latest':
+        if version != "latest":
             url = f"{url}/{version}"
 
         req = urllib.request.Request(url, headers=self.default_headers)
 
         try:
             with urllib.request.urlopen(req, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
-                return {
-                    'status': 'success',
-                    'data': data
-                }
+                data = json.loads(response.read().decode("utf-8"))
+                return {"status": "success", "data": data}
 
         except urllib.error.HTTPError as e:
             try:
-                error_data = json.loads(e.read().decode('utf-8')) if e.code >= 400 else {}
+                error_data = json.loads(e.read().decode("utf-8")) if e.code >= 400 else {}
             except json.JSONDecodeError:
                 error_data = {}
-            return {
-                'status': 'error',
-                'message': error_data.get('message', str(e)),
-                'code': e.code
-            }
+            return {"status": "error", "message": error_data.get("message", str(e)), "code": e.code}
 
         except Exception as e:
-            return {
-                'status': 'error',
-                'message': str(e)
-            }
+            return {"status": "error", "message": str(e)}
 
-    def get_package(self, package_name: str, version: str = 'latest') -> dict[str, Any]:
+    def get_package(self, package_name: str, version: str = "latest") -> dict[str, Any]:
         """
         获取包信息
 
@@ -123,15 +113,15 @@ class NPMAPIClient(BaseMembrane):
             List[str]: 版本列表
         """
         result = self._make_request(package_name)
-        if result['status'] != 'success':
+        if result["status"] != "success":
             return []
 
-        versions = list(result['data'].get('versions', {}).keys())
+        versions = list(result["data"].get("versions", {}).keys())
         # 按版本号排序（降序）
         versions.sort(reverse=True)
         return versions
 
-    def get_dependencies(self, package_name: str, version: str = 'latest') -> dict[str, str]:
+    def get_dependencies(self, package_name: str, version: str = "latest") -> dict[str, str]:
         """
         获取依赖信息
 
@@ -143,17 +133,18 @@ class NPMAPIClient(BaseMembrane):
             Dict[str, str]: 依赖字典（包名 -> 版本要求）
         """
         result = self.get_package(package_name, version)
-        if result['status'] != 'success':
+        if result["status"] != "success":
             return {}
 
         # 获取指定版本的依赖
-        version_data = result['data'].get('versions', {}).get(version, {})
-        dependencies = version_data.get('dependencies', {})
+        version_data = result["data"].get("versions", {}).get(version, {})
+        dependencies = version_data.get("dependencies", {})
 
         return dependencies
 
-    def get_all_dependencies(self, package_name: str, version: str = 'latest',
-                           depth: int = 0, max_depth: int = 5) -> dict[str, Any]:
+    def get_all_dependencies(
+        self, package_name: str, version: str = "latest", depth: int = 0, max_depth: int = 5
+    ) -> dict[str, Any]:
         """
         获取完整的依赖树
 
@@ -176,13 +167,13 @@ class NPMAPIClient(BaseMembrane):
         tree = {}
         for dep_name, dep_version in dependencies.items():
             tree[dep_name] = {
-                'version': dep_version,
-                'dependencies': self.get_all_dependencies(
+                "version": dep_version,
+                "dependencies": self.get_all_dependencies(
                     dep_name,
-                    dep_version.replace('^', '').replace('~', '').replace('>=', ''),
+                    dep_version.replace("^", "").replace("~", "").replace(">=", ""),
                     depth + 1,
-                    max_depth
-                )
+                    max_depth,
+                ),
             }
 
         return tree
@@ -200,37 +191,23 @@ class NPMAPIClient(BaseMembrane):
             Dict: 搜索结果
         """
         url = f"{self.base_url}/-/v1/search"
-        params = {
-            'text': query,
-            'size': size,
-            'from': from_
-        }
-        query_string = '&'.join([f"{k}={v}" for k, v in params.items()])
+        params = {"text": query, "size": size, "from": from_}
+        query_string = "&".join([f"{k}={v}" for k, v in params.items()])
         full_url = f"{url}?{query_string}"
 
         req = urllib.request.Request(full_url, headers=self.default_headers)
 
         try:
             with urllib.request.urlopen(req, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
-                return {
-                    'status': 'success',
-                    'data': data
-                }
+                data = json.loads(response.read().decode("utf-8"))
+                return {"status": "success", "data": data}
 
         except urllib.error.HTTPError as e:
-            error_data = json.loads(e.read().decode('utf-8')) if e.code >= 400 else {}
-            return {
-                'status': 'error',
-                'message': error_data.get('message', str(e)),
-                'code': e.code
-            }
+            error_data = json.loads(e.read().decode("utf-8")) if e.code >= 400 else {}
+            return {"status": "error", "message": error_data.get("message", str(e)), "code": e.code}
 
         except Exception as e:
-            return {
-                'status': 'error',
-                'message': str(e)
-            }
+            return {"status": "error", "message": str(e)}
 
     def get_package_stats(self, package_name: str) -> dict[str, Any]:
         """
@@ -243,26 +220,26 @@ class NPMAPIClient(BaseMembrane):
             Dict: 统计信息
         """
         result = self.get_package(package_name)
-        if result['status'] != 'success':
+        if result["status"] != "success":
             return {}
 
-        data = result['data']
+        data = result["data"]
         return {
-            'name': data.get('name'),
-            'version': data.get('dist-tags', {}).get('latest'),
-            'versions_count': len(data.get('versions', {})),
-            'description': data.get('description'),
-            'keywords': data.get('keywords', []),
-            'author': data.get('author', {}).get('name'),
-            'license': data.get('license'),
-            'repository': data.get('repository', {}).get('url'),
-            'homepage': data.get('homepage'),
-            'last_modified': data.get('time', {}).get('modified')
+            "name": data.get("name"),
+            "version": data.get("dist-tags", {}).get("latest"),
+            "versions_count": len(data.get("versions", {})),
+            "description": data.get("description"),
+            "keywords": data.get("keywords", []),
+            "author": data.get("author", {}).get("name"),
+            "license": data.get("license"),
+            "repository": data.get("repository", {}).get("url"),
+            "homepage": data.get("homepage"),
+            "last_modified": data.get("time", {}).get("modified"),
         }
 
     def validate_internal_state(self) -> bool:
         """验证内部状态"""
-        return self.base_url.startswith('https://registry.npmjs.org')
+        return self.base_url.startswith("https://registry.npmjs.org")
 
 
 # 全局单例

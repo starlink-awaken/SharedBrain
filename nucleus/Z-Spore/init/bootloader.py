@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -38,7 +37,7 @@ def ignition():
         "organs/D-Memory/organs",
         "organs/D-Economy/organs",
         "organs/D-Execution/organs",
-        "organs/D-Excretion/organs"
+        "organs/D-Excretion/organs",
     ]
 
     for rel_path in subsystem_organs:
@@ -49,6 +48,7 @@ def ignition():
 
     # 环境验证
     # print("🔥 [Ignition] 微内核点火成功。系统进入全息运行态。")
+
 
 if __name__ == "__main__":
     ignition()

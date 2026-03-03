@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,6 +27,7 @@ try:
 except ImportError:
     print("Warning: mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
     import sys
+
     sys.exit(1)
 
 # Centralize the SQLite DB path for the entire B-OS Swarm
@@ -36,20 +36,31 @@ DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
 # Initialize FastMCP server
 mcp = FastMCP("bos-agent-router")
 
-def _get_connection() -> sqlite3.Connection:
+
+import random
+
+
+def _get_connection(max_retries=5) -> sqlite3.Connection:
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+
+    for attempt in range(max_retries):
+        try:
+            # We set a high timeout and force WAL mode for better concurrency
+            conn = sqlite3.connect(DB_PATH, timeout=10.0)
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.row_factory = sqlite3.Row
+            return conn
+        except sqlite3.OperationalError as e:
+            if "locked" in str(e) and attempt < max_retries - 1:
+                sleep_time = (2**attempt) * 0.1 + random.uniform(0, 0.1)
+                time.sleep(sleep_time)
+                continue
+            raise  # If it's not a lock, or we ran out of retries, crash loud.
+
 
 @mcp.tool()
 def agent_send(
-    source: str,
-    target: str,
-    phase: int,
-    summary: str,
-    content: str,
-    constraints: str = ""
+    source: str, target: str, phase: int, summary: str, content: str, constraints: str = ""
 ) -> str:
     """
     Send a HANDOVER message to another agent via the B-OS inbox.
@@ -57,36 +68,56 @@ def agent_send(
     msg_id = f"msg_{uuid.uuid4().hex[:8]}"
 
     with _get_connection() as conn:
-        conn.execute('''
+        conn.execute(
+            """
             INSERT INTO messages (id, source, target, phase, summary, content, constraints, status, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
-        ''', (msg_id, source, target, phase, summary, content, constraints, time.time()))
+        """,
+            (msg_id, source, target, phase, summary, content, constraints, time.time()),
+        )
 
     return f"Message routed to {target}. Message ID: {msg_id}"
+
 
 @mcp.tool()
 def agent_receive(target: str, mark_read: bool = True) -> str:
     """
-    Read all pending inbox messages addressed to you.
+    Read pending messages that have ALL their dependencies met.
+    Uses atomic transaction to prevent race conditions.
     """
+    messages = []
     with _get_connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute(
-            "SELECT * FROM messages WHERE target = ? AND status = 'pending' ORDER BY created_at ASC",
-            (target,)
-        )
-        messages = [dict(row) for row in cursor.fetchall()]
-
-        if not messages:
-            return f"Notice: No pending messages for '{target}'."
-
-        if mark_read:
-            msg_ids = [m["id"] for m in messages]
+        conn.execute("BEGIN EXCLUSIVE")
+        try:
+            cursor = conn.cursor()
+            # The Mathematically Sound Query: Find pending messages where NO dependencies exist that are NOT processed.
             cursor.execute(
-                f"UPDATE messages SET status = 'read' WHERE id IN ({','.join(['?']*len(msg_ids))})",
-                msg_ids
+                """
+                SELECT m.* FROM messages m
+                WHERE m.status = 'pending' AND m.target = ?
+                AND NOT EXISTS (
+                    SELECT 1 FROM message_dependencies d
+                    JOIN messages dep ON d.depends_on_id = dep.id
+                    WHERE d.message_id = m.id AND dep.status != 'processed'
+                )
+                ORDER BY m.created_at ASC
+            """,
+                (target,),
             )
+
+            rows = cursor.fetchall()
+            messages = [dict(row) for row in rows]
+
+            if mark_read and messages:
+                msg_ids = [m["id"] for m in messages]
+                cursor.execute(
+                    f"UPDATE messages SET status = 'read' WHERE id IN ({','.join(['?']*len(msg_ids))})",
+                    msg_ids,
+                )
             conn.commit()
+        except Exception as e:
+            conn.rollback()
+            raise e
 
     # Format beautifully for the LLM client
     output = [f"Inbox for [{target}]: {len(messages)} new message(s)"]
@@ -95,7 +126,7 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
         output.append(f"From:  {m['source']}")
         output.append(f"Phase: Symphony Phase {m['phase']}")
         output.append(f"Task:  {m['summary']}")
-        if m['constraints']:
+        if m["constraints"]:
             output.append(f"Constraints: {m['constraints']}")
         output.append(f"\nContent:\n{m['content']}")
 
@@ -103,35 +134,80 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
 
 
 try:
+    import os
+    import sys
+
+    _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+    sys.path.insert(0, _project_root)
     from organs.D_Genesis.organs.evolution_forge import global_forge  # noqa: F401
 except ImportError:
     pass
 
+
 @mcp.tool()
-def agent_ack(message_id: str, consumed_eu: float = 0.0, final_content: str = "") -> str:
-
+def agent_ack(
+    message_id: str, consumed_eu: float = 0.0, final_content: str = "", failed: bool = False
+) -> str:
     """
-    Mark a message as fully processed.
+    Mark a message as processed. If failed=True, marks it as 'failed' and cascades 'cancelled' to dependents.
     """
-
     with _get_connection() as conn:
-        # Check source first to evaluate ROI
-        cursor = conn.execute("SELECT source, content FROM messages WHERE id = ?", (message_id,))
-        row = cursor.fetchone()
-        if row:
-            source = row['source']
-            content_to_eval = final_content if final_content else row['content']
-            try:
-                from organs.D_Genesis.organs.evolution_forge import global_forge
-                global_forge.evaluate_and_update_roster(message_id, source, content_to_eval, consumed_eu)
-            except Exception:
-                pass
+        conn.execute("BEGIN EXCLUSIVE")
+        try:
+            cursor = conn.execute(
+                "SELECT source, content FROM messages WHERE id = ?", (message_id,)
+            )
+            row = cursor.fetchone()
+            if row:
+                source = row["source"]
+                content_to_eval = final_content if final_content else row["content"]
+                if global_forge and not failed:
+                    try:
+                        global_forge.evaluate_and_update_roster(
+                            message_id, source, content_to_eval, consumed_eu
+                        )
+                    except Exception:
+                        pass
 
-        cursor = conn.execute("UPDATE messages SET status = 'processed' WHERE id = ?", (message_id,))
+            new_status = "failed" if failed else "processed"
+            cursor = conn.execute(
+                "UPDATE messages SET status = ? WHERE id = ?", (new_status, message_id)
+            )
 
-        if cursor.rowcount == 0:
-            return f"Error: Message ID '{message_id}' not found."
-    return f"Success: Message '{message_id}' marked as processed."
+            if cursor.rowcount == 0:
+                conn.rollback()
+                return f"Error: Message ID '{message_id}' not found."
+
+            # Fail-Fast Cascade: If this node failed, all downstream nodes mathematically CANNOT run.
+            if failed:
+                _cascade_cancel(conn, message_id)
+
+            conn.commit()
+            return f"Success: Message '{message_id}' marked as {new_status}."
+        except Exception as e:
+            conn.rollback()
+            return f"Error: {e}"
+
+
+def _cascade_cancel(conn, failed_msg_id: str):
+    """Recursively cancels all messages that depend on a failed message."""
+    cursor = conn.cursor()
+    # Find immediate dependents
+    cursor.execute(
+        "SELECT message_id FROM message_dependencies WHERE depends_on_id = ?", (failed_msg_id,)
+    )
+    dependents = [row["message_id"] for row in cursor.fetchall()]
+
+    for dep_id in dependents:
+        # Mark as cancelled if it is currently pending or read
+        cursor.execute(
+            "UPDATE messages SET status = 'cancelled' WHERE id = ? AND status IN ('pending', 'read')",
+            (dep_id,),
+        )
+        if cursor.rowcount > 0:
+            # Recurse down the graph
+            _cascade_cancel(conn, dep_id)
+
 
 @mcp.tool()
 def workflow_status() -> str:
@@ -142,11 +218,15 @@ def workflow_status() -> str:
         cursor = conn.cursor()
 
         # Get pending count by target
-        cursor.execute("SELECT target, COUNT(*) as count FROM messages WHERE status IN ('pending', 'read') GROUP BY target")
-        pending_stats = {row['target']: row['count'] for row in cursor.fetchall()}
+        cursor.execute(
+            "SELECT target, COUNT(*) as count FROM messages WHERE status IN ('pending', 'read') GROUP BY target"
+        )
+        pending_stats = {row["target"]: row["count"] for row in cursor.fetchall()}
 
         # Get recently processed
-        cursor.execute("SELECT id, source, target, summary FROM messages WHERE status = 'processed' ORDER BY created_at DESC LIMIT 5")
+        cursor.execute(
+            "SELECT id, source, target, summary FROM messages WHERE status = 'processed' ORDER BY created_at DESC LIMIT 5"
+        )
         recent = [dict(r) for r in cursor.fetchall()]
 
     output = ["=== B-OS Symphony Workflow Status ==="]
@@ -171,6 +251,7 @@ def read_memory(uri: str, token: str) -> str:
     """Read long-term memory for your specific role. Requires cryptographic token."""
     try:
         from organs.D_Memory.organs.memory_gateway import global_memory_gateway
+
         memories = global_memory_gateway.read_memory(uri, token)
         if not memories:
             return "No memories found."
@@ -184,22 +265,55 @@ def read_memory(uri: str, token: str) -> str:
     except Exception as e:
         return f"Error: {e}"
 
+
 @mcp.tool()
 def write_memory(uri: str, token: str, content: str) -> str:
     """Write to your role's long-term memory. Requires cryptographic token."""
     try:
-        from organs.D_Memory.organs.memory_gateway import global_memory_gateway
-        mem_id = global_memory_gateway.write_memory(uri, token, content)
-        return f"Memory successfully crystallized. ID: {mem_id}"
+        if "vss" in uri:
+            from organs.D_Memory.organs.vector_memory_gateway import global_vector_gateway
+
+            mem_id = global_vector_gateway.write_memory(uri, token, content)
+            return f"Vector Memory successfully crystallized. ID: {mem_id}"
+        else:
+            from organs.D_Memory.organs.memory_gateway import global_memory_gateway
+
+            mem_id = global_memory_gateway.write_memory(uri, token, content)
+            return f"Memory successfully crystallized. ID: {mem_id}"
     except PermissionError as e:
         return f"CRITICAL SECURITY ALERT: {e}"
     except Exception as e:
         return f"Error: {e}"
 
-def run():
 
+@mcp.tool()
+def search_memory(uri: str, token: str, query: str, limit: int = 3) -> str:
+    """
+    Perform a semantic vector search on your long-term memory.
+    Requires cryptographic token. Use this to find relevant past experiences or codebase context.
+    """
+    try:
+        from organs.D_Memory.organs.vector_memory_gateway import global_vector_gateway
+
+        memories = global_vector_gateway.search_memory(uri, token, query, limit)
+        if not memories:
+            return f"No relevant memories found for query: '{query}'."
+
+        output = [f"--- Semantic Search Results for: '{query}' ---"]
+        for m in memories:
+            score = round((1.0 - m["distance"]) * 100, 2)  # rough percentage
+            output.append(f"[{m['timestamp']}] [Match: {score}%] {m['content']}")
+        return "\n".join(output)
+    except PermissionError as e:
+        return f"CRITICAL SECURITY ALERT: {e}"
+    except Exception as e:
+        return f"Error: {e}"
+
+
+def run():
     # The FastMCP run method automatically hooks into stdio for external CLI callers
     mcp.run()
+
 
 if __name__ == "__main__":
     run()

@@ -20,10 +20,10 @@ class TestTokenLedger(unittest.TestCase):
         # 强制设置余额为 20000.0 (避免代谢降级拦截)
         current = self.ledger.get_balance()
         self.ledger.credit_eu(20000.0 - current, memo="Setup balance")
+
     def tearDown(self):
         if os.path.exists(self.test_db):
             os.remove(self.test_db)
-
 
     def test_deduct_usage_fixed_tax(self):
         """测试基础固定税率扣费"""
@@ -52,10 +52,11 @@ class TestTokenLedger(unittest.TestCase):
         self.ledger.credit_eu(-(current - 0.1), memo="Near zero")
         print(f"DEBUG: Balance after credit: {self.ledger.get_balance()}")
 
-        usage = {"prompt_tokens": 200} # 需要 0.2
+        usage = {"prompt_tokens": 200}  # 需要 0.2
         print(f"DEBUG: Expected tax: {200 * 0.001}")
         with self.assertRaises(InsufficientEnergyError):
             self.ledger.deduct_usage("agent-1", "SCPU_INFERENCE", usage=usage)
+
 
 if __name__ == "__main__":
     unittest.main()

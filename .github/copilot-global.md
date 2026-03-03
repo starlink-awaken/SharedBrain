@@ -61,8 +61,8 @@
 # Skills 集成指南（39个）
 
 ## Superpowers 工作流
-brainstorming → writing-plans → subagent-driven-development → 
-test-driven-development → systematic-debugging → 
+brainstorming → writing-plans → subagent-driven-development →
+test-driven-development → systematic-debugging →
 requesting-code-review → verification-before-completion
 
 ## WellAlly Health 组合
@@ -77,11 +77,11 @@ mental-health-analyzer + sleep-analyzer + fitness-analyzer
 
 ## 跨领域协作
 ### AI健康游戏
-ai-ml-senior-engineer → health-trend-analyzer → 
+ai-ml-senior-engineer → health-trend-analyzer →
 game-developer → nextjs-react-typescript
 
 ### 智能育儿助手
-family-health-analyzer + nutrition-analyzer + 
+family-health-analyzer + nutrition-analyzer +
 sleep-analyzer + ai-analyzer + documentation-templates
 
 ## 性能优化

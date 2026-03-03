@@ -43,7 +43,7 @@ Authority ≡ SELF
 ```yaml
 Membrane:
   Inheritance: "Base_Protocol_v1" # 继承的底层协议
-  Authority: 
+  Authority:
     Primary: "Path/To/Creator"
     Secondary: ["Path/To/Related", "Path/To/Constraint"]
   Interfaces:

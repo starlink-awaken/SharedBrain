@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -394,4 +393,6 @@ class TestRegressionDetection:
         threshold_ms = baseline_ms * 1.2
 
         assert elapsed_ms < threshold_ms, f"性能回归：{elapsed_ms:.3f}ms > {threshold_ms:.3f}ms"
-        print(f"\n📊 Regression Check (Transient Write): {elapsed_ms:.3f}ms < {threshold_ms:.3f}ms ✅")
+        print(
+            f"\n📊 Regression Check (Transient Write): {elapsed_ms:.3f}ms < {threshold_ms:.3f}ms ✅"
+        )

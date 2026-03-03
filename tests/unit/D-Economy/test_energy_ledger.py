@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -71,7 +70,7 @@ def ledger(tmp_path, tmp_db_path, monkeypatch):
     ledger = EnergyLedger(db_path=tmp_db_path)
     yield ledger
     # 清理
-    if hasattr(ledger, 'close'):
+    if hasattr(ledger, "close"):
         ledger.close()
 
 
@@ -94,13 +93,11 @@ class TestEnergyLedgerInitialization:
         """初始化应创建数据库表"""
         # 验证表存在
         with ledger._get_connection() as conn:
-            tables = conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
-            table_names = [t['name'] for t in tables]
-            assert 'eu_ledger' in table_names
-            assert 'eu_balance_snapshot' in table_names
-            assert 'eu_loan_registry' in table_names
+            tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            table_names = [t["name"] for t in tables]
+            assert "eu_ledger" in table_names
+            assert "eu_balance_snapshot" in table_names
+            assert "eu_loan_registry" in table_names
 
     def test_initialization_injects_genesis_nectar(self, ledger):
         """初始化应注入创世 Nectar"""
@@ -121,13 +118,11 @@ class TestEnergyLedgerInitialization:
     def test_initialization_creates_indexes(self, ledger):
         """初始化应创建索引"""
         with ledger._get_connection() as conn:
-            indexes = conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='index'"
-            ).fetchall()
-            index_names = [i['name'] for i in indexes]
-            assert 'idx_ledger_agent' in index_names
-            assert 'idx_ledger_time' in index_names
-            assert 'idx_ledger_op' in index_names
+            indexes = conn.execute("SELECT name FROM sqlite_master WHERE type='index'").fetchall()
+            index_names = [i["name"] for i in indexes]
+            assert "idx_ledger_agent" in index_names
+            assert "idx_ledger_time" in index_names
+            assert "idx_ledger_op" in index_names
 
 
 class TestGetBalance:
@@ -173,15 +168,15 @@ class TestCreditEu:
         ledger.credit_eu(5_000.0, "Test memo")
         history = ledger.get_ledger_history(limit=1)
         assert len(history) == 1
-        assert history[0]['operation'] == 'CREDIT'
-        assert history[0]['amount'] == 5_000.0
-        assert history[0]['memo'] == 'Test memo'
+        assert history[0]["operation"] == "CREDIT"
+        assert history[0]["amount"] == 5_000.0
+        assert history[0]["memo"] == "Test memo"
 
     def test_credit_eu_default_memo(self, ledger):
         """默认备注应为 'Nectar injection'"""
         ledger.credit_eu(1_000.0)
         history = ledger.get_ledger_history(limit=1)
-        assert history[0]['memo'] == 'Nectar injection'
+        assert history[0]["memo"] == "Nectar injection"
 
     def test_credit_eu_negative_amount(self, ledger):
         """负数充值应允许 (用于回扣)"""
@@ -221,10 +216,10 @@ class TestDeductEu:
         ledger.deduct_eu("agent-001", "DB_WRITE", ref_id="tx-001")
         history = ledger.get_ledger_history(agent_id="agent-001", limit=1)
         assert len(history) == 1
-        assert history[0]['agent_id'] == 'agent-001'
-        assert history[0]['operation'] == 'DB_WRITE'
-        assert history[0]['ref_id'] == 'tx-001'
-        assert history[0]['amount'] < 0  # 扣除为负
+        assert history[0]["agent_id"] == "agent-001"
+        assert history[0]["operation"] == "DB_WRITE"
+        assert history[0]["ref_id"] == "tx-001"
+        assert history[0]["amount"] < 0  # 扣除为负
 
     def test_deduct_eu_different_operations(self, ledger):
         """不同操作应有不同税率"""
@@ -345,9 +340,7 @@ class TestEmergencyLoan:
 
         # 检查借贷记录 (可能有没有触发借贷)
         with ledger._get_connection() as conn:
-            loans = conn.execute(
-                "SELECT * FROM eu_loan_registry"
-            ).fetchall()
+            loans = conn.execute("SELECT * FROM eu_loan_registry").fetchall()
             # 至少验证查询成功
             assert len(loans) >= 0
 
@@ -378,9 +371,7 @@ class TestEmergencyLoan:
 
         # 检查借贷金额
         with ledger._get_connection() as conn:
-            loans = conn.execute(
-                "SELECT amount FROM eu_loan_registry"
-            ).fetchall()
+            loans = conn.execute("SELECT amount FROM eu_loan_registry").fetchall()
             # 验证查询成功，可能有也可能没有借贷
             assert len(loans) >= 0
 
@@ -411,7 +402,7 @@ class TestLedgerHistory:
 
         history = ledger.get_ledger_history(agent_id="agent-001", limit=10)
         assert len(history) == 2
-        assert all(h['agent_id'] == 'agent-001' for h in history)
+        assert all(h["agent_id"] == "agent-001" for h in history)
 
     def test_get_ledger_history_limit(self, ledger):
         """限制返回数量"""
@@ -428,7 +419,7 @@ class TestLedgerHistory:
         ledger.deduct_eu("agent-001", "DB_READ")
 
         history = ledger.get_ledger_history(agent_id="agent-001", limit=10)
-        ids = [h['id'] for h in history]
+        ids = [h["id"] for h in history]
         assert ids == sorted(ids, reverse=True)
 
 
@@ -478,6 +469,7 @@ class TestConcurrency:
     def test_concurrent_deductions(self, ledger):
         """并发扣除不应导致数据损坏"""
         import threading
+
         errors = []
 
         def deduct_many(thread_id: int):

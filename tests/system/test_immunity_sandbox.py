@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,6 +17,10 @@ os.environ["BOS_ROOT"] = str(BOS_ROOT)
 
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Immunity/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
+
+# Ensure we load workspace_sandbox from the correct path (organs/D-Execution/organs),
+# not a cached version from another test module.
+sys.modules.pop("workspace_sandbox", None)
 
 from syntax_auditor import SyntaxAuditor
 from workspace_sandbox import WorkspaceSandbox
@@ -55,6 +58,7 @@ def test_immunity():
     # Clean up old sandbox if exists
     if Path(sandbox.workspace_path).exists():
         import shutil
+
         shutil.rmtree(Path(sandbox.workspace_path))
 
     with sandbox:
@@ -69,6 +73,7 @@ def test_immunity():
     print(f"\nSandbox Exit Diffs Captured: {list(diffs.keys())}")
 
     print("------------------------------------")
+
 
 if __name__ == "__main__":
     test_immunity()

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,13 +14,13 @@ import tempfile
 import unittest
 
 # Add paths
-base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../'))
+base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../"))
 sys.path.append(base_path)
-sys.path.append(os.path.join(base_path, 'organs/D-Memory/organs'))
-sys.path.append(os.path.join(base_path, 'nucleus/Z-Microkernel/organs'))
-sys.path.append(os.path.join(base_path, 'organs/D-Execution/organs/mapping'))
-sys.path.append(os.path.join(base_path, 'organs/D-Execution/organs/communication'))
-sys.path.append(os.path.join(base_path, 'organs/D-Immunity/organs'))
+sys.path.append(os.path.join(base_path, "organs/D-Memory/organs"))
+sys.path.append(os.path.join(base_path, "nucleus/Z-Microkernel/organs"))
+sys.path.append(os.path.join(base_path, "organs/D-Execution/organs/mapping"))
+sys.path.append(os.path.join(base_path, "organs/D-Execution/organs/communication"))
+sys.path.append(os.path.join(base_path, "organs/D-Immunity/organs"))
 
 from binding_strategies import OnDemandBinding
 from message_broker import MessageBroker
@@ -36,21 +35,30 @@ from worker_registry import WorkerRegistry
 
 
 class MockWorker(WorkerAbstract):
-    def initialize(self): return True
-    def shutdown(self): return True
-    def health_check(self): return True
-    def get_metrics(self): return None
-    def can_accept_role(self, role): return True
+    def initialize(self):
+        return True
+
+    def shutdown(self):
+        return True
+
+    def health_check(self):
+        return True
+
+    def get_metrics(self):
+        return None
+
+    def can_accept_role(self, role):
+        return True
+
 
 class TestEndToEndRoleSystem(unittest.TestCase):
-
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()
 
         # 1. Setup DBs
-        self.role_db = os.path.join(self.test_dir, 'roles.db')
-        self.memory_db = os.path.join(self.test_dir, 'memory.db')
-        self.perms_db = os.path.join(self.test_dir, 'perms.db')
+        self.role_db = os.path.join(self.test_dir, "roles.db")
+        self.memory_db = os.path.join(self.test_dir, "memory.db")
+        self.perms_db = os.path.join(self.test_dir, "perms.db")
 
         # 2. Init Managers
         self.role_mgr = RoleManager(self.role_db)
@@ -63,10 +71,7 @@ class TestEndToEndRoleSystem(unittest.TestCase):
         self.registry.register(self.worker)
 
         self.mapper = RoleWorkerMapper(
-            self.role_mgr,
-            self.registry,
-            OnDemandBinding(),
-            self.mem_mgr
+            self.role_mgr, self.registry, OnDemandBinding(), self.mem_mgr
         )
 
         # 4. Init Message Broker
@@ -85,14 +90,14 @@ class TestEndToEndRoleSystem(unittest.TestCase):
                 "communication_style": "direct",
                 "decision_making": "analytical",
                 "expertise_areas": ["coding"],
-                "work_style": "independent"
+                "work_style": "independent",
             },
             permissions={
                 "access_level": 5,
                 "allowed_operations": ["read", "write"],
                 "resource_quota": {"cpu": 10},
-                "domain_access": ["dev"]
-            }
+                "domain_access": ["dev"],
+            },
         )
 
         # 2. Define Permissions
@@ -145,5 +150,6 @@ class TestEndToEndRoleSystem(unittest.TestCase):
         # Episodic should remain
         self.assertEqual(len(context.recent_episodic), 1)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

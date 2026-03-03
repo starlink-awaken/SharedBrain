@@ -52,10 +52,10 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 
 ## 2. 封装与通信原则
 1. **职责黑盒**: 角色外部不可见内部实现（规则、工具），仅通过意图消息进行交互。
-2. **蜂巢事件总线 (Traceability)**: 
+2. **蜂巢事件总线 (Traceability)**:
    - 消息协议升级: `(TraceID, Sender, Receiver, Intent, Payload, ContextHash)`。
    - 所有跨界通信必须通过总线发布/订阅，实现“通信即审计”。
-3. **物理隔离**: 
+3. **物理隔离**:
    - **基类层 (L2)**: 存储受保护的 Prompt 与规则。
    - **实例层 (L3/L4)**: 子体运行在隔离沙箱，内存与上下文不向上污染基类。
 

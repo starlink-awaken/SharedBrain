@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -32,6 +31,7 @@ from pydantic import BaseModel, Field
 
 class PlatformType(str, Enum):
     """平台类型"""
+
     IDE = "IDE"
     CLI = "CLI"
     PLUGIN = "PLUGIN"
@@ -43,6 +43,7 @@ class PlatformType(str, Enum):
 
 class Layer(str, Enum):
     """层级"""
+
     L0 = "L0"
     L1 = "L1"
     L2 = "L2"
@@ -52,6 +53,7 @@ class Layer(str, Enum):
 
 class PermissionLevel(str, Enum):
     """权限级别"""
+
     OWN = "OWN"  # 完全控制
     GRD = "GRD"  # guard 保护
     OPR = "OPR"  # 操作权限
@@ -115,6 +117,7 @@ class BaseWorkerProfile(BaseModel):
 
 class ClaudeWorkerProfile(BaseWorkerProfile):
     """Claude Worker 专用 Profile"""
+
     worker_id: str = "claude-code"
     carrier: str = "Claude Code"
     trust_score: int = 60
@@ -135,17 +138,14 @@ class ClaudeWorkerProfile(BaseWorkerProfile):
 
 class KiroWorkerProfile(BaseWorkerProfile):
     """Kiro Worker 专用 Profile"""
+
     worker_id: str = "kiro-cli"
     carrier: str = "Kiro IDE"
     trust_score: int = 60
     platform_type: PlatformType = PlatformType.IDE
 
     capabilities: dict[str, int] = Field(
-        default_factory=lambda: {
-            "theoretical": 5,
-            "modeling": 5,
-            "algorithm": 4
-        }
+        default_factory=lambda: {"theoretical": 5, "modeling": 5, "algorithm": 4}
     )
 
     archetype: str = "Theoretical Model Designer"
@@ -154,18 +154,14 @@ class KiroWorkerProfile(BaseWorkerProfile):
 
 class GeminiWorkerProfile(BaseWorkerProfile):
     """Gemini Worker 专用 Profile"""
+
     worker_id: str = "gemini-cli"
     carrier: str = "Gemini CLI"
     trust_score: int = 60
     platform_type: PlatformType = PlatformType.CLI
 
     capabilities: dict[str, int] = Field(
-        default_factory=lambda: {
-            "architecture": 5,
-            "scaffolding": 5,
-            "physical": 5,
-            "interface": 4
-        }
+        default_factory=lambda: {"architecture": 5, "scaffolding": 5, "physical": 5, "interface": 4}
     )
 
     archetype: str = "Architect & Guardian"
@@ -174,6 +170,7 @@ class GeminiWorkerProfile(BaseWorkerProfile):
 
 class OpenCodeWorkerProfile(BaseWorkerProfile):
     """OpenCode Worker 专用 Profile"""
+
     worker_id: str = "opencode"
     carrier: str = "OpenCode"
     trust_score: int = 55
@@ -184,7 +181,7 @@ class OpenCodeWorkerProfile(BaseWorkerProfile):
             "documentation": 5,
             "formatting": 5,
             "quick-fix": 4,
-            "syntax-sugar": 4
+            "syntax-sugar": 4,
         }
     )
 
@@ -194,6 +191,7 @@ class OpenCodeWorkerProfile(BaseWorkerProfile):
 
 class GenericWorkerProfile(BaseWorkerProfile):
     """通用兜底 Worker Profile"""
+
     worker_id: str = "generic"
     platform_type: PlatformType = PlatformType.ANY
     trust_score: int = 40
@@ -215,7 +213,6 @@ WORKER_REGISTRY: dict[str, type] = {
     "gemini-cli": GeminiWorkerProfile,
     "opencode": OpenCodeWorkerProfile,
     "qodercli": GenericWorkerProfile,  # 使用通用 Profile
-
     # IDE Workers
     "kiro": KiroWorkerProfile,
     "cursor": GenericWorkerProfile,
@@ -224,10 +221,8 @@ WORKER_REGISTRY: dict[str, type] = {
     "trae": GenericWorkerProfile,
     "trae-cn": GenericWorkerProfile,
     "openclaw": OpenCodeWorkerProfile,
-
     # Terminal IDE
     "warp": GenericWorkerProfile,
-
     # Plugin/Assistant Workers
     "copilot": GenericWorkerProfile,
     "codebuddy": GenericWorkerProfile,
@@ -236,7 +231,6 @@ WORKER_REGISTRY: dict[str, type] = {
     "droid": GenericWorkerProfile,
     "codex": GenericWorkerProfile,
     "kilocode": GenericWorkerProfile,
-
     # Fallback
     "generic": GenericWorkerProfile,
 }

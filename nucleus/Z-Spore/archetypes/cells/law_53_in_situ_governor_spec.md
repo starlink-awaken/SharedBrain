@@ -65,11 +65,11 @@ class InSituGovernor:
         # 1. Check Rule-I (High Priority Interrupts)
         if interrupt_manager.has_int0():
             return ActionStatus.PREEMPTED
-            
+
         # 2. Layer Compliance
         if not self.validate_layer(target_layer):
             raise GovernanceViolation("Cross-layer violation detected")
-            
+
         # 3. Resource Check
         if health_manager.current_load() > 0.95:
             return ActionStatus.DEGRADED

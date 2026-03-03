@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -13,12 +12,24 @@ import sys
 import unittest
 from unittest.mock import MagicMock
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../nucleus')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../nucleus/Z-Microkernel')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../nucleus/Z-Microkernel/organs')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../organs/D-Execution/organs/mapping')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../organs/D-Memory/organs')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../nucleus")))
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../nucleus/Z-Microkernel"))
+)
+sys.path.append(
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../../../../nucleus/Z-Microkernel/organs")
+    )
+)
+sys.path.append(
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../../../../organs/D-Execution/organs/mapping")
+    )
+)
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../organs/D-Memory/organs"))
+)
 
 from binding_strategies import OnDemandBinding
 from role_worker_mapper import RoleWorkerMapper
@@ -36,6 +47,7 @@ class MockRoleManager:
     def update_role(self, role_id, updates):
         pass
 
+
 class MockWorkerRegistry:
     def find_available_workers(self, role_profile):
         return []
@@ -43,15 +55,25 @@ class MockWorkerRegistry:
     def get_worker(self, worker_id):
         return None
 
+
 class MockWorker(WorkerAbstract):
-    def initialize(self): return True
-    def shutdown(self): return True
-    def health_check(self): return True
-    def get_metrics(self): return None
-    def can_accept_role(self, role): return True
+    def initialize(self):
+        return True
+
+    def shutdown(self):
+        return True
+
+    def health_check(self):
+        return True
+
+    def get_metrics(self):
+        return None
+
+    def can_accept_role(self, role):
+        return True
+
 
 class TestRoleWorkerMapper(unittest.TestCase):
-
     def setUp(self):
         self.role_manager = MockRoleManager()
         self.worker_registry = MockWorkerRegistry()
@@ -82,5 +104,6 @@ class TestRoleWorkerMapper(unittest.TestCase):
         self.assertTrue(success)
         self.assertNotIn(session_id, self.mapper._sessions)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

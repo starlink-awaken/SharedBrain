@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -10,7 +9,7 @@
 
 import re
 
-with open('nucleus/Z-Microkernel/organs/mcp_server/server.py') as f:
+with open("nucleus/Z-Microkernel/organs/mcp_server/server.py") as f:
     content = f.read()
 
 # Add imports for D-Genesis Evolution Forge
@@ -23,7 +22,7 @@ except ImportError:
 @mcp.tool()
 def agent_ack(message_id: str, consumed_eu: float = 0.0, final_content: str = "") -> str:
 """
-content = re.sub(r'@mcp\.tool\(\)\ndef agent_ack\(message_id: str\) -> str:', imports, content)
+content = re.sub(r"@mcp\.tool\(\)\ndef agent_ack\(message_id: str\) -> str:", imports, content)
 
 ack_logic = """
     with _get_connection() as conn:
@@ -41,7 +40,12 @@ ack_logic = """
 
         cursor = conn.execute("UPDATE messages SET status = 'processed' WHERE id = ?", (message_id,))
 """
-content = re.sub(r'    with _get_connection\(\) as conn:\n        cursor = conn\.execute\("UPDATE messages SET status = \'processed\' WHERE id = \?", \(message_id,\)\)', ack_logic, content, flags=re.DOTALL)
+content = re.sub(
+    r'    with _get_connection\(\) as conn:\n        cursor = conn\.execute\("UPDATE messages SET status = \'processed\' WHERE id = \?", \(message_id,\)\)',
+    ack_logic,
+    content,
+    flags=re.DOTALL,
+)
 
-with open('nucleus/Z-Microkernel/organs/mcp_server/server.py', 'w') as f:
+with open("nucleus/Z-Microkernel/organs/mcp_server/server.py", "w") as f:
     f.write(content)

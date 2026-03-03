@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -36,6 +35,7 @@ class MembraneGateway:
     def _get_toolkit(self):
         if self._toolkit is None:
             from primordial_toolkit import Toolkit
+
             self._toolkit = Toolkit
         return self._toolkit
 
@@ -44,8 +44,11 @@ class MembraneGateway:
         if self._ledger is None:
             try:
                 # 尝试从 D-Economy 加载
-                sys.path.append(os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Economy/organs"))
+                sys.path.append(
+                    os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Economy/organs")
+                )
                 from energy_ledger import Ledger
+
                 self._ledger = Ledger
             except Exception:
                 print("⚠️ [Gateway] 警告: 无法连接 EnergyLedger，代谢税暂缓征收。")
@@ -53,17 +56,21 @@ class MembraneGateway:
 
     # --- 1. URI 路由 ---
     def _resolve_uri(self, uri):
-        if not uri.startswith("bos://"): return None
+        if not uri.startswith("bos://"):
+            return None
         parts = uri.replace("bos://", "").split("/")
         layer, domain = parts[0], parts[1]
-        if layer == 'l4': return f"D-{domain.capitalize()}/organs/{parts[2].split(':')[0]}.py"
-        elif layer == 'l0': return f"Z-Core/L0-Genome/rules/{parts[2].split(':')[0]}.md"
+        if layer == "l4":
+            return f"D-{domain.capitalize()}/organs/{parts[2].split(':')[0]}.py"
+        elif layer == "l0":
+            return f"Z-Core/L0-Genome/rules/{parts[2].split(':')[0]}.md"
         return None
 
     # --- 2. 物理调用 ---
     def call(self, uri, interface_name=None, **kwargs):
         target_node_rel = self._resolve_uri(uri)
-        if not target_node_rel: return None
+        if not target_node_rel:
+            return None
 
         print(f"🌀 [Omni-Bus] 路由请求: {uri}")
 
@@ -86,12 +93,15 @@ class MembraneGateway:
         else:
             print("  💸 [Tollbooth] 代谢税征收失败: 账本未就绪。")
 
-    def _audit_call(self, path, meta): return True
+    def _audit_call(self, path, meta):
+        return True
 
     def publish(self, event_type, payload):
         print(f"\n📢 [EventBus] 释放激素: [{event_type}]")
         if event_type in self.subscribers:
-            for uri in self.subscribers[event_type]: self.call(uri, payload=payload)
+            for uri in self.subscribers[event_type]:
+                self.call(uri, payload=payload)
+
 
 Gateway = MembraneGateway()
 

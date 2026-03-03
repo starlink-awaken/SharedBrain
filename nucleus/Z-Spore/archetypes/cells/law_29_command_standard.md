@@ -279,8 +279,8 @@ All new commands must:
 
 ---
 
-**Last Updated**: 2026-02-19  
-**Authority**: SOUL.md § 4.2 (Operational Protocols)  
+**Last Updated**: 2026-02-19
+**Authority**: SOUL.md § 4.2 (Operational Protocols)
 **Constraint**: NON-NEGOTIABLE (Constitutional requirement)
 
 ### V5.2 扩展指令 (Implementation Phase)

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -80,13 +79,13 @@ class AgentDaemonBase(abc.ABC):
         # 实际生产中应从 bos_agent_router_bridge 导入，若无则使用外部注入。
         try:
             from bos_agent_router_bridge import agent_ack, agent_receive
+
             self._mcp_receive = agent_receive
             self._mcp_ack = agent_ack
         except ImportError:
             # 默认空函数，允许外部通过属性注入或测试 Mock
             self._mcp_receive = lambda target: []
             self._mcp_ack = lambda msg_id: True
-
 
     @abc.abstractmethod
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:

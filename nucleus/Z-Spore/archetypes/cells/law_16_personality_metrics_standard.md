@@ -36,7 +36,7 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Measure_Coherence(Action, Baseline) : 
+Measure_Coherence(Action, Baseline) :
     Let Vector_A ≝ Embed(Action.Intent)
     Let Vector_B ≝ Embed(Baseline.Traits)
     Result ≝ Cosine_Similarity(Vector_A, Vector_B)

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,32 +32,34 @@ class TestCognitiveInjection(unittest.TestCase):
 
         # 注入一个 mock 节点
         with self.gateway._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT INTO cognitive_pools (model_id, synapse_id, provider_id, iq_level, cost_per_1k, specialties, last_update)
             VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, ("gpt-4o", "synapse-openai", "openai", 9.0, 0.03, "general", 0))
+            """,
+                ("gpt-4o", "synapse-openai", "openai", 9.0, 0.03, "general", 0),
+            )
             conn.commit()
 
     def tearDown(self):
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
 
-    @patch("synapse_hub.Hub.call")
+    @patch("cognitive_gateway.Hub.call")
     @patch("context_compressor.ContextCompressor.compress")
     def test_injection_logic(self, mock_compress, mock_hub_call):
         """测试上下文注入逻辑"""
         mock_compress.return_value = "COMPRESSED_CONTEXT"
         mock_hub_call.return_value = {"status": "success", "data": "Reply"}
 
-        res = self.gateway.call(
-            prompt="Tell me about the project",
-            seed_node_ids=["node1"]
-        )
+        # Disable semantic indexer to isolate seed-based injection
+        with patch.object(self.gateway, "_indexer", None):
+            res = self.gateway.call(prompt="Tell me about the project", seed_node_ids=["node1"])
 
         self.assertEqual(res["status"], "success")
 
         # 验证 compress 被调用
-        mock_compress.assert_called_with(["node1"])
+        mock_compress.assert_called_with(["node1"], depth=1)
 
         # 验证 Hub.call 收到的 prompt 包含注入的内容
         args, _ = mock_hub_call.call_args
@@ -66,16 +67,19 @@ class TestCognitiveInjection(unittest.TestCase):
         self.assertIn("COMPRESSED_CONTEXT", actual_prompt)
         self.assertIn("Tell me about the project", actual_prompt)
 
-    @patch("synapse_hub.Hub.call")
+    @patch("cognitive_gateway.Hub.call")
     def test_no_injection_if_no_seeds(self, mock_hub_call):
         """测试无种子节点时不注入"""
         mock_hub_call.return_value = {"status": "success", "data": "Reply"}
 
-        self.gateway.call(prompt="Hello")
+        # Disable indexer to isolate seed-injection behavior
+        with patch.object(self.gateway, "_indexer", None):
+            self.gateway.call(prompt="Hello")
 
         args, _ = mock_hub_call.call_args
         actual_prompt = args[2]["prompt"]
         self.assertEqual(actual_prompt, "Hello")
+
 
 if __name__ == "__main__":
     unittest.main()

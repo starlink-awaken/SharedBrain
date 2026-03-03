@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -41,7 +40,7 @@ class TestEnvResolver(TestCase):
 
         # 设置测试环境变量
         self.test_bos_root = tempfile.mkdtemp()
-        os.environ['BOS_ROOT'] = self.test_bos_root
+        os.environ["BOS_ROOT"] = self.test_bos_root
 
     def tearDown(self):
         """每个测试后的清理"""
@@ -49,12 +48,13 @@ class TestEnvResolver(TestCase):
         EnvResolver._instance = None
 
         # 清理环境变量
-        if 'BOS_ROOT' in os.environ:
-            del os.environ['BOS_ROOT']
+        if "BOS_ROOT" in os.environ:
+            del os.environ["BOS_ROOT"]
 
         # 清理临时目录
         import shutil
-        if hasattr(self, 'test_bos_root') and os.path.exists(self.test_bos_root):
+
+        if hasattr(self, "test_bos_root") and os.path.exists(self.test_bos_root):
             shutil.rmtree(self.test_bos_root)
 
     def test_singleton_pattern(self):
@@ -68,8 +68,8 @@ class TestEnvResolver(TestCase):
     def test_bos_root_required(self):
         """测试 BOS_ROOT 环境变量是必需的"""
         # 删除 BOS_ROOT
-        if 'BOS_ROOT' in os.environ:
-            del os.environ['BOS_ROOT']
+        if "BOS_ROOT" in os.environ:
+            del os.environ["BOS_ROOT"]
 
         # 重置单例
         EnvResolver._instance = None
@@ -78,8 +78,8 @@ class TestEnvResolver(TestCase):
         with self.assertRaises(ValueError) as context:
             EnvResolver()
 
-        self.assertIn('BOS_ROOT', str(context.exception))
-        self.assertIn('environment variable', str(context.exception).lower())
+        self.assertIn("BOS_ROOT", str(context.exception))
+        self.assertIn("environment variable", str(context.exception).lower())
 
     def test_get_root(self):
         """测试获取根目录"""
@@ -110,14 +110,14 @@ PATHS:
         resolver = EnvResolver()
 
         # 测试路径解析
-        test_path = resolver.resolve('TEST_PATH')
+        test_path = resolver.resolve("TEST_PATH")
         self.assertIsInstance(test_path, Path)
-        self.assertTrue(test_path.match('*/test/directory'))
+        self.assertTrue(test_path.match("*/test/directory"))
 
     def test_resolve_from_env(self):
         """测试从环境变量解析路径"""
         # 设置环境变量
-        os.environ['CUSTOM_PATH'] = '/custom/directory'
+        os.environ["CUSTOM_PATH"] = "/custom/directory"
 
         # 重置单例
         EnvResolver._instance = None
@@ -125,11 +125,11 @@ PATHS:
         resolver = EnvResolver()
 
         # 测试路径解析
-        custom_path = resolver.resolve('CUSTOM_PATH')
-        self.assertEqual(custom_path, Path('/custom/directory'))
+        custom_path = resolver.resolve("CUSTOM_PATH")
+        self.assertEqual(custom_path, Path("/custom/directory"))
 
         # 清理
-        del os.environ['CUSTOM_PATH']
+        del os.environ["CUSTOM_PATH"]
 
     def test_resolve_failure(self):
         """测试路径解析失败的情况"""
@@ -137,9 +137,9 @@ PATHS:
 
         # 应该抛出异常
         with self.assertRaises(Exception) as context:
-            resolver.resolve('NON_EXISTENT_PATH')
+            resolver.resolve("NON_EXISTENT_PATH")
 
-        self.assertIn('Unable to resolve', str(context.exception))
+        self.assertIn("Unable to resolve", str(context.exception))
 
     def test_get_threshold(self):
         """测试获取阈值"""
@@ -160,15 +160,15 @@ THRESHOLD:
         resolver = EnvResolver()
 
         # 测试获取阈值
-        max_retries = resolver.get_threshold('MAX_RETRIES')
+        max_retries = resolver.get_threshold("MAX_RETRIES")
         self.assertEqual(max_retries, 5)
 
-        timeout = resolver.get_threshold('TIMEOUT')
+        timeout = resolver.get_threshold("TIMEOUT")
         self.assertEqual(timeout, 30)
 
         # 测试默认值
-        nonexistent = resolver.get_threshold('NON_EXISTENT', 'default_value')
-        self.assertEqual(nonexistent, 'default_value')
+        nonexistent = resolver.get_threshold("NON_EXISTENT", "default_value")
+        self.assertEqual(nonexistent, "default_value")
 
     def test_yaml_config_priority(self):
         """测试 YAML 配置优先级高于 JSON"""
@@ -198,8 +198,8 @@ PATHS:
         resolver = EnvResolver()
 
         # 应该使用 YAML 配置
-        priority_path = resolver.resolve('PRIORITY')
-        self.assertTrue(priority_path.match('*/yaml'))
+        priority_path = resolver.resolve("PRIORITY")
+        self.assertTrue(priority_path.match("*/yaml"))
 
     def test_fallback_to_empty_config(self):
         """测试没有配置文件时使用空配置"""
@@ -235,7 +235,7 @@ class TestEnvResolverEdgeCases(TestCase):
 
         # 设置测试环境变量
         self.test_bos_root = tempfile.mkdtemp()
-        os.environ['BOS_ROOT'] = self.test_bos_root
+        os.environ["BOS_ROOT"] = self.test_bos_root
 
     def tearDown(self):
         """每个测试后的清理"""
@@ -243,17 +243,18 @@ class TestEnvResolverEdgeCases(TestCase):
         EnvResolver._instance = None
 
         # 清理环境变量
-        if 'BOS_ROOT' in os.environ:
-            del os.environ['BOS_ROOT']
+        if "BOS_ROOT" in os.environ:
+            del os.environ["BOS_ROOT"]
 
         # 清理临时目录
         import shutil
-        if hasattr(self, 'test_bos_root') and os.path.exists(self.test_bos_root):
+
+        if hasattr(self, "test_bos_root") and os.path.exists(self.test_bos_root):
             shutil.rmtree(self.test_bos_root)
 
     def test_bos_root_with_trailing_slash(self):
         """测试 BOS_ROOT 带尾部斜杠"""
-        os.environ['BOS_ROOT'] = self.test_bos_root + '/'
+        os.environ["BOS_ROOT"] = self.test_bos_root + "/"
 
         # 重置单例
         EnvResolver._instance = None
@@ -266,7 +267,7 @@ class TestEnvResolverEdgeCases(TestCase):
 
     def test_bos_root_with_relative_path(self):
         """测试 BOS_ROOT 使用相对路径"""
-        os.environ['BOS_ROOT'] = '.'
+        os.environ["BOS_ROOT"] = "."
 
         # 重置单例
         EnvResolver._instance = None
@@ -293,6 +294,7 @@ class TestEnvResolverEdgeCases(TestCase):
         self.assertIsNotNone(resolver)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import unittest
+
     unittest.main()

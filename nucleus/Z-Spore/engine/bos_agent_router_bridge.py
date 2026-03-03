@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -36,6 +35,7 @@ import uuid
 
 DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
 
+
 def agent_receive(target):
     """从 SQLite 模拟读取发给 target 的 pending 消息"""
     if not os.path.exists(DB_PATH):
@@ -47,17 +47,11 @@ def agent_receive(target):
         cursor = conn.cursor()
         cursor.execute(
             "SELECT id, source, content, phase, summary FROM messages WHERE target=? AND status IN ('pending', 'read')",
-            (target,)
+            (target,),
         )
         rows = cursor.fetchall()
         for r in rows:
-            msg = {
-                "id": r[0],
-                "source": r[1],
-                "content": r[2],
-                "phase": r[3],
-                "summary": r[4]
-            }
+            msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
             try:
                 msg["content"] = json.loads(r[2])
             except Exception:
@@ -71,6 +65,7 @@ def agent_receive(target):
         print(f"[Bridge Error] {e}")
 
     return messages
+
 
 def agent_ack(msg_id):
     """将消息标记为 processed"""
@@ -88,6 +83,7 @@ def agent_ack(msg_id):
         print(f"[Bridge Error] {e}")
         return False
 
+
 def agent_send(source, target, phase, summary, content, constraints=""):
     """模拟发送消息"""
     msg_id = str(uuid.uuid4())
@@ -96,7 +92,17 @@ def agent_send(source, target, phase, summary, content, constraints=""):
         cursor = conn.cursor()
         cursor.execute(
             "INSERT INTO messages (id, source, target, phase, summary, content, constraints, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (msg_id, source, target, phase, summary, json.dumps(content) if isinstance(content, dict) else str(content), constraints, 'pending', time.time())
+            (
+                msg_id,
+                source,
+                target,
+                phase,
+                summary,
+                json.dumps(content) if isinstance(content, dict) else str(content),
+                constraints,
+                "pending",
+                time.time(),
+            ),
         )
         conn.commit()
         conn.close()

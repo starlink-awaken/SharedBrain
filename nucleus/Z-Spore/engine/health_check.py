@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,6 +32,7 @@ from typing import Any
 
 class HealthStatus(Enum):
     """健康状态枚举"""
+
     HEALTHY = "healthy"
     DEGRADED = "degraded"
     UNHEALTHY = "unhealthy"
@@ -42,6 +42,7 @@ class HealthStatus(Enum):
 @dataclass
 class HealthCheck:
     """单个健康检查结果"""
+
     name: str
     status: HealthStatus
     message: str = ""
@@ -53,6 +54,7 @@ class HealthCheck:
 @dataclass
 class HealthReport:
     """整体健康报告"""
+
     status: HealthStatus
     checks: list[HealthCheck]
     timestamp: float = field(default_factory=time.time)
@@ -102,9 +104,7 @@ class HealthChecker:
         """运行单个健康检查"""
         if name not in self._checks:
             return HealthCheck(
-                name=name,
-                status=HealthStatus.UNKNOWN,
-                message=f"Check '{name}' not found"
+                name=name, status=HealthStatus.UNKNOWN, message=f"Check '{name}' not found"
             )
 
         return self._checks[name]()
@@ -125,9 +125,7 @@ class HealthChecker:
         total_duration = (time.perf_counter() - start_time) * 1000
 
         report = HealthReport(
-            status=overall_status,
-            checks=checks,
-            total_duration_ms=total_duration
+            status=overall_status, checks=checks, total_duration_ms=total_duration
         )
 
         self._last_report = report
@@ -183,11 +181,11 @@ def check_env_resolver() -> HealthCheck:
                 name="env_resolver",
                 status=HealthStatus.UNHEALTHY,
                 message=f"BOS_ROOT directory does not exist: {root}",
-                details={"root": str(root)}
+                details={"root": str(root)},
             )
 
         # 检查配置
-        cache_stats = resolver.get_cache_stats() if hasattr(resolver, 'get_cache_stats') else {}
+        cache_stats = resolver.get_cache_stats() if hasattr(resolver, "get_cache_stats") else {}
         is_active = True
 
         duration_ms = (time.perf_counter() - start_time) * 1000
@@ -201,7 +199,7 @@ def check_env_resolver() -> HealthCheck:
                 "cache_size": cache_stats.get("size", 0),
                 "cached_keys": cache_stats.get("keys", []),
             },
-            duration_ms=duration_ms
+            duration_ms=duration_ms,
         )
 
     except Exception as e:
@@ -209,7 +207,7 @@ def check_env_resolver() -> HealthCheck:
             name="env_resolver",
             status=HealthStatus.UNHEALTHY,
             message=f"EnvResolver check failed: {str(e)}",
-            duration_ms=(time.perf_counter() - start_time) * 1000
+            duration_ms=(time.perf_counter() - start_time) * 1000,
         )
 
 
@@ -224,7 +222,7 @@ def check_filesystem() -> HealthCheck:
                 name="filesystem",
                 status=HealthStatus.UNHEALTHY,
                 message="BOS_ROOT environment variable not set",
-                duration_ms=(time.perf_counter() - start_time) * 1000
+                duration_ms=(time.perf_counter() - start_time) * 1000,
             )
 
         root_path = Path(bos_root)
@@ -235,7 +233,7 @@ def check_filesystem() -> HealthCheck:
                 name="filesystem",
                 status=HealthStatus.UNHEALTHY,
                 message=f"BOS_ROOT directory does not exist: {bos_root}",
-                duration_ms=(time.perf_counter() - start_time) * 1000
+                duration_ms=(time.perf_counter() - start_time) * 1000,
             )
 
         # 检查写入权限
@@ -253,11 +251,12 @@ def check_filesystem() -> HealthCheck:
                 status=HealthStatus.UNHEALTHY,
                 message=f"No write permission in BOS_ROOT: {bos_root}",
                 details={"root": bos_root},
-                duration_ms=(time.perf_counter() - start_time) * 1000
+                duration_ms=(time.perf_counter() - start_time) * 1000,
             )
 
         # 检查磁盘空间
         import shutil
+
         usage = shutil.disk_usage(root_path)
         free_gb = usage.free / (1024**3)
         total_gb = usage.total / (1024**3)
@@ -282,7 +281,7 @@ def check_filesystem() -> HealthCheck:
                 "usage_percent": f"{usage_percent:.1f}",
                 "writeable": writeable,
             },
-            duration_ms=duration_ms
+            duration_ms=duration_ms,
         )
 
     except Exception as e:
@@ -290,7 +289,7 @@ def check_filesystem() -> HealthCheck:
             name="filesystem",
             status=HealthStatus.UNHEALTHY,
             message=f"Filesystem check failed: {str(e)}",
-            duration_ms=(time.perf_counter() - start_time) * 1000
+            duration_ms=(time.perf_counter() - start_time) * 1000,
         )
 
 
@@ -315,11 +314,7 @@ def check_sandbox() -> HealthCheck:
         duration_ms = (time.perf_counter() - start_time) * 1000
 
         return HealthCheck(
-            name="sandbox",
-            status=status,
-            message=message,
-            details=stats,
-            duration_ms=duration_ms
+            name="sandbox", status=status, message=message, details=stats, duration_ms=duration_ms
         )
 
     except Exception as e:
@@ -327,7 +322,7 @@ def check_sandbox() -> HealthCheck:
             name="sandbox",
             status=HealthStatus.UNHEALTHY,
             message=f"Sandbox check failed: {str(e)}",
-            duration_ms=(time.perf_counter() - start_time) * 1000
+            duration_ms=(time.perf_counter() - start_time) * 1000,
         )
 
 
@@ -345,7 +340,7 @@ def check_database() -> HealthCheck:
                 status=HealthStatus.DEGRADED,
                 message="Threat database does not exist yet",
                 details={"path": db_path},
-                duration_ms=(time.perf_counter() - start_time) * 1000
+                duration_ms=(time.perf_counter() - start_time) * 1000,
             )
 
         # 尝试连接和查询
@@ -366,7 +361,7 @@ def check_database() -> HealthCheck:
                 status=HealthStatus.DEGRADED,
                 message="Security events table does not exist",
                 details={"path": db_path},
-                duration_ms=(time.perf_counter() - start_time) * 1000
+                duration_ms=(time.perf_counter() - start_time) * 1000,
             )
 
         duration_ms = (time.perf_counter() - start_time) * 1000
@@ -376,7 +371,7 @@ def check_database() -> HealthCheck:
             status=HealthStatus.HEALTHY,
             message="Database is operational",
             details={"path": db_path, "tables": ["security_events"]},
-            duration_ms=duration_ms
+            duration_ms=duration_ms,
         )
 
     except Exception as e:
@@ -384,7 +379,7 @@ def check_database() -> HealthCheck:
             name="database",
             status=HealthStatus.UNHEALTHY,
             message=f"Database check failed: {str(e)}",
-            duration_ms=(time.perf_counter() - start_time) * 1000
+            duration_ms=(time.perf_counter() - start_time) * 1000,
         )
 
 
@@ -406,16 +401,16 @@ def print_health_report(report: HealthReport) -> None:
         HealthStatus.UNKNOWN: "❓",
     }
 
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("🏥 B-OS 健康检查报告")
-    print("="*80)
+    print("=" * 80)
     print(f"整体状态: {status_emoji.get(report.status, '❓')} {report.status.value.upper()}")
     print(f"检查时间: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(report.timestamp))}")
     print(f"总耗时: {report.total_duration_ms:.2f} ms")
-    print("-"*80)
+    print("-" * 80)
 
     for check in report.checks:
-        emoji = status_emoji.get(check.status, '❓')
+        emoji = status_emoji.get(check.status, "❓")
         print(f"\n{emoji} {check.name.upper()}: {check.status.value}")
         print(f"   消息: {check.message}")
         print(f"   耗时: {check.duration_ms:.2f} ms")
@@ -430,10 +425,10 @@ def print_health_report(report: HealthReport) -> None:
                 else:
                     print(f"     {key}: {value}")
 
-    print("\n" + "="*80 + "\n")
+    print("\n" + "=" * 80 + "\n")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # 示例：运行健康检查
     register_default_checks()
     checker = get_health_checker()

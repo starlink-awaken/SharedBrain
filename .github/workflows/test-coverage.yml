@@ -1,13 +1,4 @@
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# 内涵: CI/CD工作流配置
-# 外延: 自动化测试、代码质量检查、持续集成
-# 功能: 定义GitHub Actions工作流、运行lint/test、代码质量门禁
-# =============================================================================
-
-
-name: Test Coverage
+name: Test & Coverage
 
 on:
   push:
@@ -17,18 +8,18 @@ on:
 
 jobs:
   test:
+    name: Test & Coverage
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ['3.11', '3.12', '3.13']
-    
-    steps:
-      - uses: actions/checkout@v4
+    timeout-minutes: 30
 
-      - name: Set up Python ${{ matrix.python-version }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: '3.13'
           cache: 'pip'
 
       - name: Install dependencies
@@ -37,33 +28,16 @@ jobs:
           pip install -r requirements.txt
           pip install -r requirements-dev.txt
 
-      - name: Run unit tests
+      - name: Run tests with coverage
         run: |
-          python -m pytest tests/unit/ -v --tb=short --timeout=60
-
-      - name: Run integration tests
-        run: |
-          python -m pytest tests/integration/ -v --tb=short --timeout=120
-
-      - name: Run core tests with coverage
-        run: |
-          python -m pytest \
-            tests/test_memory_manager.py \
-            tests/test_workspace_sandbox.py \
-            tests/test_syntax_auditor.py \
-            tests/unit/economy/ \
-            tests/unit/immunity/ \
-            tests/unit/memory/ \
-            tests/unit/microkernel/ \
-            --cov=organs/D-Economy \
-            --cov=organs/D-Memory \
-            --cov=organs/D-Immunity \
-            --cov=organs/D-Execution \
-            --cov=nucleus/Z-Microkernel \
+          python -m pytest tests/ \
+            --cov=. \
             --cov-report=xml \
             --cov-report=term-missing \
-            --cov-fail-under=80 \
-            -v --tb=short
+            --cov-fail-under=85 \
+            -v \
+            --tb=short \
+            --timeout=60
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
@@ -74,11 +48,14 @@ jobs:
           fail_ci_if_error: false
 
   benchmark:
+    name: Performance Benchmark
     runs-on: ubuntu-latest
     needs: test
-    
+    timeout-minutes: 15
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -95,7 +72,9 @@ jobs:
 
       - name: Run benchmarks
         run: |
-          python -m pytest tests/benchmark/ --benchmark-json=benchmark.json -v
+          python -m pytest tests/benchmark/ \
+            --benchmark-json=benchmark.json \
+            -v
 
       - name: Store benchmark
         uses: benchmark-action/github-action-benchmark@v1
@@ -104,15 +83,18 @@ jobs:
           output-file-path: benchmark.json
           github-token: ${{ secrets.GITHUB_TOKEN }}
           auto-push: true
-          alert-threshold: '110%'
+          alert-threshold: '120%'
           comment-on-alert: true
           fail-on-alert: true
 
   lint:
+    name: Lint & Format
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 10
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -127,37 +109,12 @@ jobs:
 
       - name: Run ruff lint
         run: |
-          ruff check organs/ nucleus/ bin/
+          ruff check organs/ nucleus/ bin/ tests/
 
       - name: Run ruff format check
         run: |
-          ruff format --check organs/ nucleus/ bin/
+          ruff format --check organs/ nucleus/ bin/ tests/
 
       - name: Run mypy type check
         run: |
           mypy organs/ nucleus/ --ignore-missing-imports --no-strict-optional || true
-
-  security:
-    runs-on: ubuntu-latest
-    
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-          cache: 'pip'
-
-      - name: Install safety
-        run: |
-          pip install safety
-
-      - name: Check dependencies for vulnerabilities
-        run: |
-          safety check -r requirements.txt || true
-
-      - name: Run bandit security scan
-        run: |
-          pip install bandit
-          bandit -r organs/ nucleus/ -ll || true

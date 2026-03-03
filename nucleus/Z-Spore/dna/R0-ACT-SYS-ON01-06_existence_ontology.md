@@ -38,7 +38,7 @@ Tags:
 Entity ≝ Matter | Gene | Cell | Organ | Subsystem | Life
 
 // 2. 关系定义 (Relations)
-Relation(x, y) ≝ 
+Relation(x, y) ≝
       DifferentiatesTo(x, y)   // 分化 (如 Gene -> Cell)
     | Composes(x, y)           // 组成 (如 Cell -> Organ -> Subsystem)
     | Regulates(x, y)          // 调控 (如 Law -> Organ)

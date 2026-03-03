@@ -11,8 +11,10 @@ Summary: '冲突仲裁器 (ConflictArbitrator)：负责解决多 Agent 协作中
 ---
 """
 import os
-from typing import List, Tuple, Optional, Any
+from typing import Any, Optional
+
 from base_membrane import BaseMembrane
+
 
 class ConflictArbitrator(BaseMembrane):
     """冲突仲裁引擎 - 系统的社会契约与主权决策中心"""
@@ -20,26 +22,27 @@ class ConflictArbitrator(BaseMembrane):
     def __init__(self, role_manager=None):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/arbitrator.py")
         self.role_manager = role_manager
-        
+
         if self.role_manager is None:
             try:
                 # 尝试从 D-Memory 导入角色管理器（此处假设存在单例或类）
                 sys.path.insert(0, os.path.join(os.getcwd(), "organs/D-Memory/organs"))
                 from role_profile_manager import RoleManager
+
                 self.role_manager = RoleManager
             except ImportError:
                 self.role_manager = None
 
-    def resolve(self, uri: str, agent_ids: List[str]) -> Tuple[Optional[str], str]:
+    def resolve(self, uri: str, agent_ids: list[str]) -> tuple[Optional[str], str]:
         """
         仲裁资源冲突。
-        
+
         Args:
             uri: 冲突资源的 URI
             agent_ids: 竞争该资源的 Agent ID 列表
-            
+
         Returns:
-            (winner_id, action) 
+            (winner_id, action)
             winner_id: 获胜者 ID (None 表示需要外部干预)
             action: 建议操作 (GRANT, DELEGATE_TO_PRIME, REJECT_ALL)
         """
@@ -47,11 +50,11 @@ class ConflictArbitrator(BaseMembrane):
 
         # 1. 核心保护公理: nucleus/ 资源的修改强制委派给造物主
         if "bos://nucleus/" in uri or "/nucleus/" in uri:
-            print(f"🚨 [Arbitrator] 检测到核心区域修改请求，强制委派至 @Prime")
+            print("🚨 [Arbitrator] 检测到核心区域修改请求，强制委派至 @Prime")
             return None, "DELEGATE_TO_PRIME"
 
         if not self.role_manager:
-            print(f"⚠️ [Arbitrator] RoleManager 不可用，默认委派至 @Prime")
+            print("⚠️ [Arbitrator] RoleManager 不可用，默认委派至 @Prime")
             return None, "DELEGATE_TO_PRIME"
 
         # 2. 获取所有竞争者的权限档案
@@ -69,7 +72,7 @@ class ConflictArbitrator(BaseMembrane):
 
         # 4. 判定胜出
         top_winner = competitors[0]
-        
+
         # 检查是否存在同级竞争 (Tie)
         if len(competitors) > 1 and competitors[1][1] == top_winner[1]:
             print(f"⚖️ [Arbitrator] 检测到同级别竞争 ({top_winner[1]} 级)，触发主权委派")
@@ -78,7 +81,35 @@ class ConflictArbitrator(BaseMembrane):
         print(f"✅ [Arbitrator] 仲裁完成: 胜出者 {top_winner[0]} (Level {top_winner[1]})")
         return top_winner[0], "GRANT"
 
+    def create_arbitration_request(self, uri: str, agent_ids: list[str], reason: str) -> Any:
+        """
+        创建特殊的仲裁请求意图粒子，向上层委派决策。
+
+        Args:
+            uri: 冲突资源的 URI
+            agent_ids: 相关 Agent ID 列表
+            reason: 触发委派的原因
+
+        Returns:
+            IntentParticle 实例
+        """
+        try:
+            from intent_particle import IntentParticle
+
+            intent_text = f"Arbitration Request: Resolve conflict for {uri}. Trigger: {reason}"
+            particle = IntentParticle(
+                intent=intent_text,
+                priority=10,
+                payload={"target_uri": uri, "competitors": agent_ids, "reason": reason},
+            )
+            print(f"🔔 [Arbitrator] 已生成主权委派请求粒子: {particle.id}")
+            return particle
+        except ImportError:
+            print("⚠️ [Arbitrator] IntentParticle 模块不可用，无法生成请求")
+            return None
+
     def validate_internal_state(self) -> bool:
         return True
+
 
 import sys

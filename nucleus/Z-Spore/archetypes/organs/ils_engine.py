@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -152,16 +151,12 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                 import sys
 
                 sys.path.append(str(self._root_dir / "08-infrastructure/03-core/Cost"))
-                sys.path.append(
-                    str(self._root_dir / "08-infrastructure/02-systems/matrix")
-                )
+                sys.path.append(str(self._root_dir / "08-infrastructure/02-systems/matrix"))
                 from energy_ledger import EnergyLedger  # type: ignore[import]
                 from taste_scanner import TasteScanner  # type: ignore[import]
 
                 self.ledger = EnergyLedger(
-                    db_path=str(
-                        self._root_dir / "07-memory/02-state/energy_ledger.db"
-                    )
+                    db_path=str(self._root_dir / "07-memory/02-state/energy_ledger.db")
                 )
                 self.taste_scanner = TasteScanner()
             except ImportError as e:
@@ -267,9 +262,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
             )
             raise
 
-    def finalize_action(
-        self, actor: str, target: str, result: str, content: str | None = None
-    ):
+    def finalize_action(self, actor: str, target: str, result: str, content: str | None = None):
         """
         RFC-011: Post-action hook to apply Aesthetic Economy rebates.
         """
@@ -380,13 +373,9 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                         )
 
                     if "min" in field_spec and field_value < field_spec["min"]:
-                        errors.append(
-                            f"Field '{field_name}' below minimum: {field_spec['min']}"
-                        )
+                        errors.append(f"Field '{field_name}' below minimum: {field_spec['min']}")
                     if "max" in field_spec and field_value > field_spec["max"]:
-                        errors.append(
-                            f"Field '{field_name}' above maximum: {field_spec['max']}"
-                        )
+                        errors.append(f"Field '{field_name}' above maximum: {field_spec['max']}")
 
         valid = len(errors) == 0
         result = ValidationResult(
@@ -435,9 +424,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
         # 3. Dynamic Factor: S5 Precedent (Cedar)
         cedar_report = None
         if self.cedar:
-            cedar_report = self.cedar.assess(
-                intent.actor, intent.operation, intent.target_path
-            )
+            cedar_report = self.cedar.assess(intent.actor, intent.operation, intent.target_path)
             risk_score += cedar_report.get("precedent_score", 0.0)
             if cedar_report.get("precedent_score", 0) > 0:
                 factors.append("historical_violations_detected")
@@ -630,14 +617,10 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
             actor_layer = context.get("actor_layer", 4)
             if actor_layer == 0:
                 return True
-            return (
-                context.get("priority", 2) <= 1 or context.get("actor") == "@Prime"
-            )
+            return context.get("priority", 2) <= 1 or context.get("actor") == "@Prime"
         return True
 
-    def grant_elevation(
-        self, actor: str, layer: str, duration_sec: int = 300
-    ) -> tuple[bool, str]:
+    def grant_elevation(self, actor: str, layer: str, duration_sec: int = 300) -> tuple[bool, str]:
         """Grant temporary privilege elevation if CCI > 0.95."""
         if self.cedar:
             cci = self.cedar.get_success_rate(actor)

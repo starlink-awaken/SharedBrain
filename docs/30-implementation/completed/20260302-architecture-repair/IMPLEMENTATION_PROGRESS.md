@@ -26,7 +26,7 @@ Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.m
 **状态**: 已完成
 
 **文件**:
-- `tools/scripts/scan_hardcoded_paths.py` (新增)
+- `bin/devtools/scan_hardcoded_paths.py` (新增)
 - `hardcoded_paths_report.md` (新增)
 - `P1.1_ast_path_scanner_summary.md` (新增)
 
@@ -450,7 +450,7 @@ os.environ['BOS_ROOT'] = '/path/to/SharedBrain'
 - `hardcoded_paths_report.md` - 硬编码路径扫描报告
 
 ### 工具脚本
-- `tools/scripts/scan_hardcoded_paths.py` - AST 路径扫描器
+- `bin/devtools/scan_hardcoded_paths.py` - AST 路径扫描器
 
 ---
 

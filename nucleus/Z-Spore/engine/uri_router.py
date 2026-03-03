@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -45,10 +44,10 @@ class URIRouter:
         注册所有可路由的 organ 和资源
         """
         self.routes: dict[str, dict[str, Callable]] = {
-            'agent': {},
-            'tool': {},
-            'execution': {},
-            'microkernel': {}
+            "agent": {},
+            "tool": {},
+            "execution": {},
+            "microkernel": {},
         }
 
         # 自动注册 D-Execution organs
@@ -59,19 +58,22 @@ class URIRouter:
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
         try:
-            sys.path.insert(0, 'D-Execution/organs')
+            sys.path.insert(0, "D-Execution/organs")
 
             # 注册 ExecutionCoordinator
             from execution_coordinator import Coordinator
-            self.register('execution', 'coordinator', Coordinator.call)
+
+            self.register("execution", "coordinator", Coordinator.call)
 
             # 注册 AgentOrchestrator
             from agent_orchestrator import Orchestrator
-            self.register('agent', 'orchestrator', Orchestrator)
+
+            self.register("agent", "orchestrator", Orchestrator)
 
             # 注册 ToolDispatcher
             from tool_dispatcher import Dispatcher
-            self.register('tool', 'dispatcher', Dispatcher.call)
+
+            self.register("tool", "dispatcher", Dispatcher.call)
 
             print("[*] D-Execution organs registered")
 
@@ -106,7 +108,7 @@ class URIRouter:
 
         # 解析 URI
         path = uri[6:]  # 移除 'bos://'
-        parts = path.split('/')
+        parts = path.split("/")
 
         if len(parts) < 2:
             raise ValueError(f"Invalid URI format: {uri}. Expected bos://domain/resource[/action]")
@@ -189,15 +191,17 @@ class URIRouter:
             result: 调用结果
         """
         # 特殊处理: 如果是 execution coordinator，直接调用
-        if uri.startswith("bos://execution/") or uri.startswith("bos://agent/") or uri.startswith("bos://tool/"):
+        if (
+            uri.startswith("bos://execution/")
+            or uri.startswith("bos://agent/")
+            or uri.startswith("bos://tool/")
+        ):
             try:
                 from execution_coordinator import Coordinator
+
                 return Coordinator.call(uri, params)
             except Exception as e:
-                return {
-                    "status": "error",
-                    "message": f"Failed to call URI: {str(e)}"
-                }
+                return {"status": "error", "message": f"Failed to call URI: {str(e)}"}
 
         # 否则解析并调用
         try:
@@ -207,10 +211,7 @@ class URIRouter:
             else:
                 return handler(uri)
         except Exception as e:
-            return {
-                "status": "error",
-                "message": f"Failed to resolve URI: {str(e)}"
-            }
+            return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
 
 
 # 全局单例

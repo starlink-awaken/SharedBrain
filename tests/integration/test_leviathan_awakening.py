@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -54,10 +53,12 @@ class TestLeviathanAwakening(unittest.TestCase):
         # 2. 能力撮合 (使用 Mock RoleManager)
         mock_rm = MagicMock()
         mock_rm.list_roles.return_value = [
-            MagicMock(role_id="arch-1", personality=MagicMock(expertise_areas=["infra.*", "hifi.*"]))
+            MagicMock(
+                role_id="arch-1", personality=MagicMock(expertise_areas=["infra.*", "hifi.*"])
+            )
         ]
         matcher = CapabilityMatcher(mock_rm)
-        match = matcher.match(sub_particles[0]) # 第一个是架构扫描
+        match = matcher.match(sub_particles[0])  # 第一个是架构扫描
         self.assertIsNotNone(match)
         self.assertEqual(match.role_id, "arch-1")
         print(f"✅ [2/4] 能力撮合成功: {sub_particles[0].id} -> {match.role_id}")
@@ -86,6 +87,7 @@ class TestLeviathanAwakening(unittest.TestCase):
 
         # 清理
         os.remove(legacy_path)
+
 
 if __name__ == "__main__":
     unittest.main()

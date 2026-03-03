@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -37,12 +36,14 @@ import uuid
 
 DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
 
+
 def _ensure_db():
     """Ensure the DB and required tables exist"""
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute('''
+    cursor.execute(
+        """
         CREATE TABLE IF NOT EXISTS messages (
             id TEXT PRIMARY KEY,
             source TEXT,
@@ -54,8 +55,10 @@ def _ensure_db():
             status TEXT,
             created_at REAL
         )
-    ''')
-    cursor.execute('''
+    """
+    )
+    cursor.execute(
+        """
         CREATE TABLE IF NOT EXISTS nodes (
             id TEXT PRIMARY KEY,
             role TEXT,
@@ -63,12 +66,15 @@ def _ensure_db():
             status TEXT,
             last_heartbeat REAL
         )
-    ''')
+    """
+    )
     conn.commit()
     conn.close()
 
+
 # Initialize DB on load
 _ensure_db()
+
 
 def agent_receive(target):
     """从 SQLite 读取发给 target 的 pending 消息"""
@@ -78,17 +84,11 @@ def agent_receive(target):
         cursor = conn.cursor()
         cursor.execute(
             "SELECT id, source, content, phase, summary FROM messages WHERE target=? AND status IN ('pending', 'read')",
-            (target,)
+            (target,),
         )
         rows = cursor.fetchall()
         for r in rows:
-            msg = {
-                "id": r[0],
-                "source": r[1],
-                "content": r[2],
-                "phase": r[3],
-                "summary": r[4]
-            }
+            msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
             try:
                 msg["content"] = json.loads(r[2])
             except Exception:
@@ -103,6 +103,7 @@ def agent_receive(target):
 
     return messages
 
+
 def agent_ack(msg_id):
     """将消息标记为 processed"""
     try:
@@ -116,6 +117,7 @@ def agent_ack(msg_id):
         print(f"[Bridge Error] {e}")
         return False
 
+
 def agent_send(source, target, phase, summary, content, constraints=""):
     """发送消息"""
     msg_id = str(uuid.uuid4())
@@ -125,7 +127,17 @@ def agent_send(source, target, phase, summary, content, constraints=""):
         content_str = json.dumps(content) if isinstance(content, dict) else str(content)
         cursor.execute(
             "INSERT INTO messages (id, source, target, phase, summary, content, constraints, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (msg_id, source, target, phase, summary, content_str, constraints, 'pending', time.time())
+            (
+                msg_id,
+                source,
+                target,
+                phase,
+                summary,
+                content_str,
+                constraints,
+                "pending",
+                time.time(),
+            ),
         )
         conn.commit()
         conn.close()
@@ -134,9 +146,11 @@ def agent_send(source, target, phase, summary, content, constraints=""):
         print(f"[Bridge Error] {e}")
         return None
 
+
 # ==========================================
 # Swarm Mode Extensions (Discovery & Registry)
 # ==========================================
+
 
 def register_node(node_id, role, node_type="passive"):
     """
@@ -157,7 +171,7 @@ def register_node(node_id, role, node_type="passive"):
                 status='online',
                 last_heartbeat=excluded.last_heartbeat
             """,
-            (node_id, role, node_type, now)
+            (node_id, role, node_type, now),
         )
         conn.commit()
         conn.close()
@@ -166,16 +180,20 @@ def register_node(node_id, role, node_type="passive"):
         print(f"[Registry Error] {e}")
         return False
 
+
 def heartbeat(node_id):
     """更新节点的心跳时间"""
     try:
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
-        cursor.execute("UPDATE nodes SET last_heartbeat=?, status='online' WHERE id=?", (time.time(), node_id))
+        cursor.execute(
+            "UPDATE nodes SET last_heartbeat=?, status='online' WHERE id=?", (time.time(), node_id)
+        )
         conn.commit()
         conn.close()
     except Exception:
         pass
+
 
 def get_online_nodes(timeout_seconds=30):
     """查询当前活跃的节点 (30秒内有心跳的)"""
@@ -184,15 +202,12 @@ def get_online_nodes(timeout_seconds=30):
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
         cutoff = time.time() - timeout_seconds
-        cursor.execute("SELECT id, role, node_type, status FROM nodes WHERE last_heartbeat > ?", (cutoff,))
+        cursor.execute(
+            "SELECT id, role, node_type, status FROM nodes WHERE last_heartbeat > ?", (cutoff,)
+        )
         rows = cursor.fetchall()
         for r in rows:
-            active_nodes.append({
-                "id": r[0],
-                "role": r[1],
-                "type": r[2],
-                "status": r[3]
-            })
+            active_nodes.append({"id": r[0], "role": r[1], "type": r[2], "status": r[3]})
         conn.close()
     except Exception as e:
         print(f"[Registry Error] {e}")

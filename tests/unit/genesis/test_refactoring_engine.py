@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -27,11 +26,7 @@ class TestRefactoringEngine(unittest.TestCase):
     def test_apply_l3_organ_template(self):
         """测试 L3 器官模板应用"""
         legacy_code = "def my_func(): pass"
-        metadata = {
-            "name": "Test Organ",
-            "owner": "@Tester",
-            "summary": "Testing refactor"
-        }
+        metadata = {"name": "Test Organ", "owner": "@Tester", "summary": "Testing refactor"}
 
         refactored = self.engine.apply_template("l3_organ", legacy_code, metadata)
 
@@ -44,6 +39,7 @@ class TestRefactoringEngine(unittest.TestCase):
         """测试未知模板的处理"""
         with self.assertRaises(ValueError):
             self.engine.apply_template("unknown", "code", {})
+
 
 if __name__ == "__main__":
     unittest.main()

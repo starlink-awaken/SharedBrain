@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -12,35 +11,27 @@ import os
 import sys
 import time
 
-project_root = os.path.abspath('.')
-sys.path.insert(0, os.path.join(project_root, 'organs', 'D-Execution', 'organs'))
-sys.path.insert(0, os.path.join(project_root, 'nucleus'))
+project_root = os.path.abspath(".")
+sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
+sys.path.insert(0, os.path.join(project_root, "nucleus"))
+sys.path.insert(0, os.path.join(project_root, "nucleus", "Z-Microkernel", "organs"))
 
-# Need capability_registry available
-# Need bos_agent_router_bridge available
-from agent_orchestrator import ArterialOrchestrator
-from Z_Microkernel.organs.bos_agent_router_bridge import agent_receive
 
-print("Starting Orchestrator to test On-Demand Spawning...")
-orch = ArterialOrchestrator()
-# Make sure registry is empty so it forces a dynamic spawn
-orch._registry.initialize()
-orch._registry._db.execute("DELETE FROM active_agents")
-orch._registry._db.commit()
+def test_ondemand_spawning():
+    """Integration test: on-demand worker spawning via ArterialOrchestrator."""
+    from agent_orchestrator import ArterialOrchestrator  # noqa: E402
+    from Z_Microkernel.organs.bos_agent_router_bridge import agent_receive  # noqa: E402
 
-vid = orch.receive_vision("Just do some coding")
-orch.decompose_vision(vid)
-print("Dispatching (should trigger dynamic spawn)...")
-orch.dispatch_tasks(vid)
+    orch = ArterialOrchestrator()
+    orch._registry.initialize()
+    with orch._registry._get_connection() as _conn:
+        _conn.execute("DELETE FROM agents")
+        _conn.commit()
 
-print("Waiting 3 seconds to see if the dynamic worker starts, receives the task, and finishes...")
-time.sleep(3)
+    vid = orch.receive_vision("Just do some coding")
+    orch.decompose_vision(vid)
+    orch.dispatch_tasks(vid)
 
-print("Checking inbox for Orchestrator...")
-res = agent_receive("Orchestrator")
-for r in res:
-    print(f"Reply: {r['summary']} - {r['content']}")
-
-# Wait for dynamic worker to die
-time.sleep(13)
-print("Done.")
+    time.sleep(3)
+    res = agent_receive("Orchestrator")
+    assert isinstance(res, list)

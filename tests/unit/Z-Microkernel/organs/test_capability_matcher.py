@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -46,15 +45,15 @@ class TestCapabilityMatcher(unittest.TestCase):
                     communication_style="direct",
                     decision_making="analytical",
                     expertise_areas=["infra.design", "security.audit"],
-                    work_style="focused"
+                    work_style="focused",
                 ),
                 permissions=Permissions(
                     access_level=10,
                     allowed_operations=["*"],
                     resource_quota={},
-                    domain_access=["*"]
+                    domain_access=["*"],
                 ),
-                state=RoleState(None, None, datetime.now(), 0, "active")
+                state=RoleState(None, None, datetime.now(), 0, "active"),
             ),
             RoleProfile(
                 role_id="developer-1",
@@ -68,24 +67,23 @@ class TestCapabilityMatcher(unittest.TestCase):
                     communication_style="technical",
                     decision_making="pragmatic",
                     expertise_areas=["code.python", "db.sqlite"],
-                    work_style="sprints"
+                    work_style="sprints",
                 ),
                 permissions=Permissions(
                     access_level=5,
                     allowed_operations=["read", "write"],
                     resource_quota={},
-                    domain_access=["D-Execution"]
+                    domain_access=["D-Execution"],
                 ),
-                state=RoleState(None, None, datetime.now(), 0, "active")
-            )
+                state=RoleState(None, None, datetime.now(), 0, "active"),
+            ),
         ]
         self.role_manager.list_roles.return_value = self.roles
 
     def test_match_exact_capability(self):
         """测试精确能力匹配"""
         particle = IntentParticle(
-            intent="Design the infrastructure",
-            required_capabilities=["infra.design"]
+            intent="Design the infrastructure", required_capabilities=["infra.design"]
         )
 
         match = self.matcher.match(particle)
@@ -95,8 +93,7 @@ class TestCapabilityMatcher(unittest.TestCase):
     def test_match_multiple_capabilities(self):
         """测试多重能力匹配（必须全部满足）"""
         particle = IntentParticle(
-            intent="Fix python database bug",
-            required_capabilities=["code.python", "db.sqlite"]
+            intent="Fix python database bug", required_capabilities=["code.python", "db.sqlite"]
         )
 
         match = self.matcher.match(particle)
@@ -105,24 +102,19 @@ class TestCapabilityMatcher(unittest.TestCase):
 
     def test_match_fails_if_unmet(self):
         """测试匹配失败情况"""
-        particle = IntentParticle(
-            intent="Unknown task",
-            required_capabilities=["quantum.physics"]
-        )
+        particle = IntentParticle(intent="Unknown task", required_capabilities=["quantum.physics"])
 
         match = self.matcher.match(particle)
         self.assertIsNone(match)
 
     def test_match_by_glob(self):
         """测试通配符匹配"""
-        particle = IntentParticle(
-            intent="Audit something",
-            required_capabilities=["security.*"]
-        )
+        particle = IntentParticle(intent="Audit something", required_capabilities=["security.*"])
 
         match = self.matcher.match(particle)
         self.assertIsNotNone(match)
         self.assertEqual(match.role_id, "architect-1")
+
 
 if __name__ == "__main__":
     unittest.main()

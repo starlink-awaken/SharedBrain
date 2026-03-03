@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -10,7 +9,7 @@
 
 import re
 
-with open('organs/D-Execution/organs/engine/cli_avatar_worker.py') as f:
+with open("organs/D-Execution/organs/engine/cli_avatar_worker.py") as f:
     content = f.read()
 
 # Replace the old _execute_cli_task with the new HCI-aware version
@@ -81,7 +80,12 @@ replacement = """
             agent_send(source=self.worker_id, target=msg['source'], phase=msg['phase'], summary="Error", content=str(e))
 """
 
-new_content = re.sub(r'    def _execute_cli_task\(self, msg: dict\):.*?(?=\nif __name__ == "__main__":)', replacement, content, flags=re.DOTALL)
+new_content = re.sub(
+    r'    def _execute_cli_task\(self, msg: dict\):.*?(?=\nif __name__ == "__main__":)',
+    replacement,
+    content,
+    flags=re.DOTALL,
+)
 
-with open('organs/D-Execution/organs/engine/cli_avatar_worker.py', 'w') as f:
+with open("organs/D-Execution/organs/engine/cli_avatar_worker.py", "w") as f:
     f.write(new_content)

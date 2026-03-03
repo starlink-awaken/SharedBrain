@@ -2,6 +2,10 @@
 requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+
 [tool.setuptools.packages.find]
 # RFC-014: Only discover lib/ (proper Python package with __init__.py).
 # Directories like 08-infrastructure use hyphens which Python cannot use as package names;
@@ -40,7 +44,19 @@ classifiers = [
 ]
 
 requires-python = ">=3.10"
-dependencies = ["pyyaml>=6.0"]
+dependencies = [
+    "pyyaml>=6.0.1",
+    "jsonschema>=4.17.3",
+    "psutil>=5.9.5",
+    "fastapi>=0.95.2",
+    "mcp[cli]>=1.3.0",
+    "lancedb>=0.5.0",
+    "sentence-transformers>=2.3.0",
+    "numpy<2.0.0",
+    "transformers<4.40.0",
+    "tree-sitter>=0.21.0",
+    "tree-sitter-python>=0.21.0"
+]
 
 [project.scripts]
 bos-mcp = "nucleus.Z_Microkernel.organs.mcp_server.server:run"
@@ -112,3 +128,25 @@ markers = [
     "slow: marks tests as slow tests",
     "e2e: marks tests as end-to-end tests",
 ]
+
+[tool.coverage.run]
+branch = true
+source = ["organs/", "nucleus/"]
+omit = [
+    "tests/*",
+    "*/migrations/*",
+    "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+fail_under = 85
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "def __repr__",
+    "if __name__ == .__main__.:",
+]
+
+[tool.coverage.html]
+directory = "htmlcov"

@@ -21,7 +21,7 @@ REQUIRED_FIELDS = ["Type", "Status", "Version", "Owner", "Layer", "Constraint", 
 
 def extract_yaml_block(content: str) -> dict[str, str] | None:
     """Extract YAML frontmatter block from content."""
-    yaml_pattern = r'^---\n(.*?)\n---'
+    yaml_pattern = r"^---\n(.*?)\n---"
     match = re.search(yaml_pattern, content, re.DOTALL)
     if not match:
         return None
@@ -31,18 +31,18 @@ def extract_yaml_block(content: str) -> dict[str, str] | None:
     current_key = None
     current_value = []
 
-    for line in yaml_text.split('\n'):
+    for line in yaml_text.split("\n"):
         stripped = line.strip()
-        if ':' in stripped and not stripped.startswith('-'):
+        if ":" in stripped and not stripped.startswith("-"):
             # Save previous key-value pair
             if current_key:
-                metadata[current_key] = '\n'.join(current_value) if current_value else ''
+                metadata[current_key] = "\n".join(current_value) if current_value else ""
 
             # Start new key-value pair
-            key, value = stripped.split(':', 1)
+            key, value = stripped.split(":", 1)
             current_key = key.strip()
             current_value = [value.strip()] if value.strip() else []
-        elif stripped.startswith('-') and current_key:
+        elif stripped.startswith("-") and current_key:
             # List item for current key
             current_value.append(stripped)
         elif stripped and current_key:
@@ -51,14 +51,14 @@ def extract_yaml_block(content: str) -> dict[str, str] | None:
 
     # Save last key-value pair
     if current_key:
-        metadata[current_key] = '\n'.join(current_value) if current_value else ''
+        metadata[current_key] = "\n".join(current_value) if current_value else ""
 
     return metadata
 
 
 def has_formal_summary(content: str) -> bool:
     """Check if file has formal summary."""
-    return bool(re.search(r'##.*形式化摘要.*≝', content))
+    return bool(re.search(r"##.*形式化摘要.*≝", content))
 
 
 def infer_layer_from_path(file_path: Path) -> str | None:
@@ -81,7 +81,7 @@ def infer_layer_from_path(file_path: Path) -> str | None:
 
 def scan_file(file_path: Path) -> dict:
     """Scan a single file and return analysis."""
-    content = file_path.read_text(encoding='utf-8')
+    content = file_path.read_text(encoding="utf-8")
 
     # Check YAML
     metadata = extract_yaml_block(content)
@@ -176,9 +176,15 @@ def main():
     print("📊 SUMMARY")
     print("=" * 80)
     print(f"Total files:          {len(results)}")
-    print(f"Fully compliant:      {len(fully_compliant)} ({len(fully_compliant)/len(results)*100:.1f}%)")
-    print(f"Partially compliant:  {len(partially_compliant)} ({len(partially_compliant)/len(results)*100:.1f}%)")
-    print(f"Non-compliant:        {len(non_compliant)} ({len(non_compliant)/len(results)*100:.1f}%)")
+    print(
+        f"Fully compliant:      {len(fully_compliant)} ({len(fully_compliant)/len(results)*100:.1f}%)"
+    )
+    print(
+        f"Partially compliant:  {len(partially_compliant)} ({len(partially_compliant)/len(results)*100:.1f}%)"
+    )
+    print(
+        f"Non-compliant:        {len(non_compliant)} ({len(non_compliant)/len(results)*100:.1f}%)"
+    )
 
     # Field statistics
     all_missing: dict[str, int] = {}

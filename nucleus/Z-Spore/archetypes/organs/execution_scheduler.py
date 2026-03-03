@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -53,7 +52,9 @@ class ExecutionScheduler(BaseMembrane):
 
     def __init__(self, db_path: str = None, sandbox_root: str = None):
         super().__init__(metadata_path="D-Execution/organs/execution_scheduler.py")
-        self.db_path = db_path or os.environ.get("BOS_TASK_DB", "organs/D-Execution/data/task_state.db")
+        self.db_path = db_path or os.environ.get(
+            "BOS_TASK_DB", "organs/D-Execution/data/task_state.db"
+        )
         self.sandbox_root = sandbox_root or os.environ.get(
             "BOS_SANDBOX_DIR", "organs/D-Execution/data/sandboxes/"
         )
@@ -78,7 +79,8 @@ class ExecutionScheduler(BaseMembrane):
     def initialize(self) -> None:
         """初始化调度器数据库。"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS tasks (
                 task_id       TEXT    PRIMARY KEY,
                 agent_id      TEXT    NOT NULL,
@@ -94,7 +96,8 @@ class ExecutionScheduler(BaseMembrane):
                 finished_at   REAL,
                 retry_count   INTEGER NOT NULL DEFAULT 0,
                 error_log     TEXT
-            );""")
+            );"""
+            )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_priority ON tasks(priority);")
             conn.commit()

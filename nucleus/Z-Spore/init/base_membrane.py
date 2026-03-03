@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -76,6 +75,7 @@ except ImportError:
             self._lock.release()
             return False
 
+
 # --- [TSK-404] 智力审计沙盒 (Capability-Aware Sandbox) ---
 _sandbox_active = False
 
@@ -134,6 +134,7 @@ class _SandboxManager:
                 "idle_time": time.time() - cls._last_active if not cls._active else 0,
             }
 
+
 def _report_threat(event_type: str, source: str, detail: str, level: int = 1) -> None:
     """物理记录安全威胁"""
     db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/threats.db")
@@ -141,19 +142,23 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
         conn = sqlite3.connect(db_path)
         conn.execute(
             "INSERT INTO security_events (event_type, source_node, detail, threat_level) VALUES (?, ?, ?, ?)",
-            (event_type, source, detail, level)
+            (event_type, source, detail, level),
         )
         conn.commit()
         conn.close()
-    except Exception: pass
+    except Exception:
+        pass
+
 
 def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
-    if not _sandbox_active: return
+    if not _sandbox_active:
+        return
 
     # 物理拦截逻辑
     if event in ("subprocess.Popen", "os.system", "os.exec", "os.posix_spawn"):
         is_authorized = False
         import traceback
+
         stack = traceback.extract_stack()
         for frame in stack:
             f_path = frame.filename
@@ -164,14 +169,19 @@ def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
         if not is_authorized:
             detail = f"Blocked {event} with args {args}"
             print(f"🛑 [Membrane Sandbox] 非法调用拦截: {detail}")
-            _report_threat("UNAUTHORIZED_SYSCALL", os.environ.get("BOS_AGENT_ID", "UNKNOWN"), detail, level=3)
+            _report_threat(
+                "UNAUTHORIZED_SYSCALL", os.environ.get("BOS_AGENT_ID", "UNKNOWN"), detail, level=3
+            )
             raise PermissionError(f"Unauthorized execution of {event}. Incident reported.")
 
-if not hasattr(sys, '_membrane_hook_installed'):
+
+if not hasattr(sys, "_membrane_hook_installed"):
     try:
         sys.addaudithook(membrane_audit_hook)
         sys._membrane_hook_installed = True  # type: ignore[attr-defined]
-    except Exception: pass
+    except Exception:
+        pass
+
 
 class BaseMembrane(ABC):
     def __init__(self, metadata_path: str) -> None:
@@ -183,7 +193,8 @@ class BaseMembrane(ABC):
         global _sandbox_active
         _sandbox_active = True
 
-    def ping(self) -> str: return "pong"
+    def ping(self) -> str:
+        return "pong"
 
     def _constraint_check(self, action_type: str) -> bool:
         """[核心] 每一笔物理动作都必须经过代谢与审计"""
@@ -192,10 +203,17 @@ class BaseMembrane(ABC):
         return True
 
     # 标准 EU 操作类型集合（与 EnergyLedger.TAX_RATES 对齐）
-    _KNOWN_OPERATIONS = frozenset({
-        "MEMBRANE_CROSS", "SCPU_SUMMARY", "SCPU_FULL_INFERENCE",
-        "DB_WRITE", "DB_READ", "EVOLUTION_COMMIT", "GENESIS_REBOOT",
-    })
+    _KNOWN_OPERATIONS = frozenset(
+        {
+            "MEMBRANE_CROSS",
+            "SCPU_SUMMARY",
+            "SCPU_FULL_INFERENCE",
+            "DB_WRITE",
+            "DB_READ",
+            "EVOLUTION_COMMIT",
+            "GENESIS_REBOOT",
+        }
+    )
 
     def _deduct_metabolic_tax(self, action_type: str) -> None:
         """执行物理级 EU 扣费，使用 action_type 匹配正确税率。"""
@@ -215,6 +233,7 @@ class BaseMembrane(ABC):
 
             # 动态加载账本以解耦
             from energy_ledger import EnergyLedger
+
             ledger = EnergyLedger()
             ledger.deduct_eu(self._agent_id, operation, ref_id=action_type)
         except Exception as e:
@@ -222,4 +241,5 @@ class BaseMembrane(ABC):
             print(f"⚠️ [Membrane] 代谢扣费失败 op={operation}: {e}")
 
     @abstractmethod
-    def validate_internal_state(self) -> None: pass
+    def validate_internal_state(self) -> None:
+        pass

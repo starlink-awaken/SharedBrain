@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -11,18 +10,20 @@
 import os
 import sys
 
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-sys.path.insert(0, os.path.join(project_root, 'nucleus'))
-sys.path.insert(0, os.path.join(project_root, 'organs', 'D-Execution', 'organs'))
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(project_root, "nucleus"))
+sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
 
 try:
     import importlib
+
     bridge = importlib.import_module("Z-Microkernel.organs.bos_agent_router_bridge")
     registry_mod = importlib.import_module("Z-Microkernel.organs.capability_registry")
     from agent_orchestrator import ArterialOrchestrator
 except Exception as e:
     print(f"Error initializing tools: {e}")
     sys.exit(1)
+
 
 def discover_swarm(role_id="Avatar-OpenCode"):
     """
@@ -42,9 +43,12 @@ def discover_swarm(role_id="Avatar-OpenCode"):
     else:
         output.append(f"Found {len(agents)} active nodes in the Swarm:")
         for a in agents:
-            output.append(f" - [{a['instance_id']}] Persona: {a['persona']} | Capabilities: {a['capabilities']}")
+            output.append(
+                f" - [{a['instance_id']}] Persona: {a['persona']} | Capabilities: {a['capabilities']}"
+            )
 
     return "\n".join(output)
+
 
 def execute_vision(vision_text: str, role_id="Avatar-OpenCode") -> str:
     """
@@ -60,7 +64,10 @@ def execute_vision(vision_text: str, role_id="Avatar-OpenCode") -> str:
     orchestrator.decompose_vision(vision_id)
     orchestrator.dispatch_tasks(vision_id)
 
-    return f"✅ Vision [{vision_id}] accepted and decomposed. Tasks have been dispatched to the Swarm."
+    return (
+        f"✅ Vision [{vision_id}] accepted and decomposed. Tasks have been dispatched to the Swarm."
+    )
+
 
 def check_inbox(role_id="Orchestrator") -> str:
     """
@@ -82,12 +89,14 @@ def check_inbox(role_id="Orchestrator") -> str:
         output.append(f"Summary: {r['summary']}")
         output.append(f"Content: {r['content']}")
         # Mark as processed
-        bridge.agent_ack(r['id'])
+        bridge.agent_ack(r["id"])
 
     return "\n".join(output)
 
+
 if __name__ == "__main__":
     import argparse
+
     parser = argparse.ArgumentParser(description="Avatar Swarm Interface")
     parser.add_argument("command", choices=["discover", "vision", "inbox"])
     parser.add_argument("--text", help="Vision text to execute", default="")

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -32,6 +31,7 @@ from typing import Any
 @dataclass
 class BenchmarkResult:
     """基准测试结果"""
+
     name: str
     iterations: int
     total_time: float
@@ -55,6 +55,7 @@ class BenchmarkResult:
 
 def benchmark(name: str, iterations: int = 1000):
     """基准测试装饰器"""
+
     def decorator(func: Callable) -> Callable:
         @wraps(func)
         def wrapper(*args, **kwargs) -> BenchmarkResult:
@@ -90,11 +91,13 @@ def benchmark(name: str, iterations: int = 1000):
                 min_time=min_time,
                 max_time=max_time,
                 std_dev=std_dev,
-                operations_per_sec=ops_per_sec
+                operations_per_sec=ops_per_sec,
             )
 
             return result
+
         return wrapper
+
     return decorator
 
 
@@ -110,9 +113,9 @@ class PerformanceBenchmark:
 
     def print_summary(self) -> None:
         """打印测试摘要"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("📊 性能基准测试摘要")
-        print("="*80)
+        print("=" * 80)
 
         for result in self.results:
             print(f"\n测试: {result.name}")
@@ -124,7 +127,7 @@ class PerformanceBenchmark:
             print(f"  标准差: {result.std_dev*1000:.4f} ms")
             print(f"  吞吐量: {result.operations_per_sec:.2f} ops/sec")
 
-        print("\n" + "="*80 + "\n")
+        print("\n" + "=" * 80 + "\n")
 
     def to_dict(self) -> list[dict[str, Any]]:
         """转换为字典列表"""
@@ -143,7 +146,7 @@ class PerformanceBenchmark:
         ]
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # 示例：测试字典访问性能
     benchmark_suite = PerformanceBenchmark()
 
@@ -155,6 +158,7 @@ if __name__ == '__main__':
     @benchmark("path_resolution", 1000)
     def test_path_resolution():
         from pathlib import Path
+
         p = Path("/tmp/test")
         return p / "subdir" / "file.txt"
 

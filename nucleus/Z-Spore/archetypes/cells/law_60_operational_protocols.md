@@ -236,8 +236,8 @@ When finishing work:
 
 ---
 
-**Last Updated**: 2026-02-21  
-**Authority**: SOUL.md § 4.2  
+**Last Updated**: 2026-02-21
+**Authority**: SOUL.md § 4.2
 **Constraint**: RECOMMENDED (Process optimization)
 
 ## 元机制族引用

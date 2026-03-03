@@ -132,8 +132,10 @@ SharedBrain/
 │   └── D-Excretion/      # 清理与归档
 ├── tests/                # 测试套件
 ├── docs/                 # 文档
-├── bin/                  # 入口点和守护进程
-├── tools/                # 工具脚本
+├── bin/                  # 入口点、守护进程、开发工具
+│   ├── ops/              # 运维脚本
+│   ├── devtools/         # 开发工具（元数据修复、扫描工具等）
+│   └── examples/         # 使用示例
 ├── support/              # 支持资产
 └── Plans/                # 战略规划
 ```

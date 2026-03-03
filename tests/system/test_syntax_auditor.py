@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,16 +24,17 @@ import pytest
 # 动态加载模块
 def load_module(name, rel_path):
     """从相对路径加载Python模块"""
-    abs_path = os.path.join(os.path.dirname(__file__), '..', '..', rel_path)
+    abs_path = os.path.join(os.path.dirname(__file__), "..", "..", rel_path)
     spec = importlib.util.spec_from_file_location(name, abs_path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
 
+
 # 加载 audit_result 和 syntax_auditor
-audit_result_mod = load_module('audit_result', 'organs/D-Immunity/organs/audit_result.py')
-syntax_auditor_mod = load_module('syntax_auditor', 'organs/D-Immunity/organs/syntax_auditor.py')
+audit_result_mod = load_module("audit_result", "organs/D-Immunity/organs/audit_result.py")
+syntax_auditor_mod = load_module("syntax_auditor", "organs/D-Immunity/organs/syntax_auditor.py")
 
 AuditResult = audit_result_mod.AuditResult
 SyntaxAuditor = syntax_auditor_mod.SyntaxAuditor
@@ -42,6 +42,7 @@ SyntaxAuditor = syntax_auditor_mod.SyntaxAuditor
 # ════════════════════════════════════════════════════════════════
 # AuditResult 测试
 # ════════════════════════════════════════════════════════════════
+
 
 class TestAuditResult:
     """测试 AuditResult 数据类"""
@@ -75,9 +76,11 @@ class TestAuditResult:
         assert "Missing parenthesis" in str_repr
         assert "syntax" in str_repr
 
+
 # ════════════════════════════════════════════════════════════════
 # SyntaxAuditor 测试
 # ════════════════════════════════════════════════════════════════
+
 
 class TestSyntaxAuditor:
     """测试 SyntaxAuditor 功能"""
@@ -175,7 +178,7 @@ class TestSyntaxAuditor:
     # 语言检测测试
     def test_language_detection_json(self, auditor):
         """测试自动检测 JSON 语言"""
-        data = '[1, 2, 3]'
+        data = "[1, 2, 3]"
         result = auditor.audit(payload=data)
         assert result.is_valid is True
 
@@ -247,7 +250,9 @@ class TestSyntaxAuditor:
         result = auditor.audit(payload=large_data)
         assert result.is_valid is True
 
+
 if __name__ == "__main__":
     # 简单运行测试
     import sys
+
     sys.exit(pytest.main([__file__, "-v"]))

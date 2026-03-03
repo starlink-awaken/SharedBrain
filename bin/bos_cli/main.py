@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,42 +17,51 @@ import urllib.request
 DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
 
 # Inject project root for local tool imports
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, project_root)
-sys.path.insert(0, os.path.join(project_root, 'nucleus'))
-sys.path.insert(0, os.path.join(project_root, 'organs', 'D-Execution', 'organs'))
+sys.path.insert(0, os.path.join(project_root, "nucleus"))
+sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
+
 
 def _get_bridge():
     """Lazily load the bridge to avoid slowing down other CLI commands if not needed."""
     try:
         import importlib
+
         bridge = importlib.import_module("Z-Microkernel.organs.bos_agent_router_bridge")
         return bridge
     except Exception as e:
         print(f"Error loading Swarm messaging bridge: {e}", file=sys.stderr)
         sys.exit(1)
 
+
 def _get_registry():
     try:
         import importlib
+
         registry_mod = importlib.import_module("Z-Microkernel.organs.capability_registry")
         return registry_mod.CapabilityRegistry()
     except Exception as e:
         print(f"Error loading Capability Registry: {e}", file=sys.stderr)
         sys.exit(1)
 
+
 def _get_orchestrator():
     try:
         import os
         import sys
+
         sys.path.insert(0, os.path.join(project_root, "nucleus", "Z-Microkernel", "organs"))
         from agent_orchestrator import ArterialOrchestrator
+
         return ArterialOrchestrator()
     except Exception as e:
         print(f"Error loading Agent Orchestrator: {e}", file=sys.stderr)
         sys.exit(1)
 
+
 # --- Original Commands ---
+
 
 def get_status():
     req = urllib.request.Request(f"{DAEMON_URL}/status", method="GET")
@@ -65,6 +73,7 @@ def get_status():
         print(f"Error from daemon: {e.code} {e.reason}", file=sys.stderr)
     except urllib.error.URLError as e:
         print(f"Failed to connect to daemon: {e}", file=sys.stderr)
+
 
 def make_call(uri, payload_str):
     payload = {}
@@ -83,7 +92,9 @@ def make_call(uri, payload_str):
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
 
+
 # --- Swarm Commands ---
+
 
 def swarm_discover(role_id):
     bridge = _get_bridge()
@@ -100,7 +111,10 @@ def swarm_discover(role_id):
     else:
         print(f"Found {len(agents)} active nodes in the Swarm:")
         for a in agents:
-            print(f" - [{a['instance_id']}] Persona: {a['persona']} | Capabilities: {a['capabilities']}")
+            print(
+                f" - [{a['instance_id']}] Persona: {a['persona']} | Capabilities: {a['capabilities']}"
+            )
+
 
 def swarm_vision(role_id, vision_text):
     bridge = _get_bridge()
@@ -115,6 +129,7 @@ def swarm_vision(role_id, vision_text):
 
     print(f"\n✅ Vision [{vision_id}] accepted and decomposed.")
     print("Tasks have been dispatched to the Swarm based on capabilities.")
+
 
 def swarm_inbox(role_id):
     bridge = _get_bridge()
@@ -133,7 +148,8 @@ def swarm_inbox(role_id):
         print(f"\nFrom: {r['source']}")
         print(f"Summary: {r['summary']}")
         print(f"Content: {r['content']}")
-        bridge.agent_ack(r['id'])
+        bridge.agent_ack(r["id"])
+
 
 def main():
     parser = argparse.ArgumentParser(description="B-OS CLI Client")
@@ -155,14 +171,24 @@ def main():
     swarm_subparsers = swarm_parser.add_subparsers(dest="swarm_cmd", required=True)
 
     swarm_discover_cmd = swarm_subparsers.add_parser("discover", help="Discover online Swarm nodes")
-    swarm_discover_cmd.add_argument("--role", default="Avatar-CLI", help="Your active Avatar Role ID")
+    swarm_discover_cmd.add_argument(
+        "--role", default="Avatar-CLI", help="Your active Avatar Role ID"
+    )
 
     swarm_vision_cmd = swarm_subparsers.add_parser("vision", help="Dispatch a Vision to the Swarm")
     swarm_vision_cmd.add_argument("text", help="The vision/task description")
-    swarm_vision_cmd.add_argument("--role", default="Avatar-CLI", help="Your active Avatar Role ID (for Orchestrator it expects 'Orchestrator' as return addr currently)")
+    swarm_vision_cmd.add_argument(
+        "--role",
+        default="Avatar-CLI",
+        help="Your active Avatar Role ID (for Orchestrator it expects 'Orchestrator' as return addr currently)",
+    )
 
-    swarm_inbox_cmd = swarm_subparsers.add_parser("inbox", help="Check your messages from the Swarm")
-    swarm_inbox_cmd.add_argument("--role", default="Orchestrator", help="Your active Avatar Role ID")
+    swarm_inbox_cmd = swarm_subparsers.add_parser(
+        "inbox", help="Check your messages from the Swarm"
+    )
+    swarm_inbox_cmd.add_argument(
+        "--role", default="Orchestrator", help="Your active Avatar Role ID"
+    )
 
     args = parser.parse_args()
 
@@ -180,6 +206,7 @@ def main():
             swarm_vision("Orchestrator", args.text)
         elif args.swarm_cmd == "inbox":
             swarm_inbox(args.role)
+
 
 if __name__ == "__main__":
     main()

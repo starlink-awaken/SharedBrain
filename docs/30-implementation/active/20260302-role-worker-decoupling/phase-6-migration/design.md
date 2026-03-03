@@ -59,15 +59,15 @@ from datetime import datetime
 
 class DataExporter:
     """数据导出器"""
-    
+
     def __init__(self, source_db: str):
         self.source_db = source_db
-    
+
     def export_roles(self, batch_size: int = 100) -> Iterator[List[Dict]]:
         """导出角色数据（批量）"""
         conn = sqlite3.connect(self.source_db)
         cursor = conn.cursor()
-        
+
         offset = 0
         while True:
             cursor.execute(
@@ -75,27 +75,27 @@ class DataExporter:
                 (batch_size, offset)
             )
             rows = cursor.fetchall()
-            
+
             if not rows:
                 break
-            
+
             # 转换为字典
             batch = []
             for row in rows:
                 batch.append(self._row_to_dict(row))
-            
+
             yield batch
             offset += batch_size
-        
+
         conn.close()
-    
+
     def export_to_file(self, output_file: str):
         """导出到文件"""
         with open(output_file, 'w') as f:
             for batch in self.export_roles():
                 for item in batch:
                     f.write(json.dumps(item) + '\n')
-    
+
     def _row_to_dict(self, row) -> Dict:
         """行转字典"""
         # 实现转换逻辑
@@ -103,10 +103,10 @@ class DataExporter:
 
 class DataTransformer:
     """数据转换器"""
-    
+
     def __init__(self):
         self.transformation_rules = {}
-    
+
     def transform_role(self, old_role: Dict) -> Dict:
         """转换角色数据"""
         # 旧格式 -> 新格式
@@ -122,9 +122,9 @@ class DataTransformer:
             'state': self._extract_state(old_role),
             'metadata': old_role.get('metadata', {})
         }
-        
+
         return new_role
-    
+
     def _map_role_type(self, old_type: str) -> str:
         """映射角色类型"""
         type_mapping = {
@@ -134,7 +134,7 @@ class DataTransformer:
             # ...
         }
         return type_mapping.get(old_type, 'custom')
-    
+
     def _extract_personality(self, old_role: Dict) -> Dict:
         """提取人格特征"""
         return {
@@ -144,7 +144,7 @@ class DataTransformer:
             'expertise_areas': old_role.get('skills', []),
             'work_style': 'collaborative'
         }
-    
+
     def _extract_permissions(self, old_role: Dict) -> Dict:
         """提取权限"""
         return {
@@ -155,7 +155,7 @@ class DataTransformer:
             },
             'domain_access': ['all']
         }
-    
+
     def _extract_state(self, old_role: Dict) -> Dict:
         """提取状态"""
         return {
@@ -168,15 +168,15 @@ class DataTransformer:
 
 class DataImporter:
     """数据导入器"""
-    
+
     def __init__(self, target_db: str):
         self.target_db = target_db
-    
+
     def import_roles(self, roles: List[Dict]) -> int:
         """导入角色数据"""
         conn = sqlite3.connect(self.target_db)
         cursor = conn.cursor()
-        
+
         imported_count = 0
         for role in roles:
             try:
@@ -202,88 +202,88 @@ class DataImporter:
                 imported_count += 1
             except Exception as e:
                 print(f"Failed to import role {role['role_id']}: {e}")
-        
+
         conn.commit()
         conn.close()
-        
+
         return imported_count
-    
+
     def import_from_file(self, input_file: str) -> int:
         """从文件导入"""
         roles = []
         with open(input_file, 'r') as f:
             for line in f:
                 roles.append(json.loads(line))
-        
+
         return self.import_roles(roles)
 
 class DataValidator:
     """数据验证器"""
-    
+
     def __init__(self, source_db: str, target_db: str):
         self.source_db = source_db
         self.target_db = target_db
-    
+
     def validate_count(self) -> bool:
         """验证数据量"""
         source_count = self._count_records(self.source_db, 'roles')
         target_count = self._count_records(self.target_db, 'role_profiles')
-        
+
         return source_count == target_count
-    
+
     def validate_integrity(self) -> List[str]:
         """验证数据完整性"""
         errors = []
-        
+
         # 检查必填字段
         conn = sqlite3.connect(self.target_db)
         cursor = conn.cursor()
-        
+
         cursor.execute("""
             SELECT role_id FROM role_profiles
             WHERE name IS NULL OR type IS NULL
         """)
-        
+
         invalid_roles = cursor.fetchall()
         if invalid_roles:
             errors.append(f"Found {len(invalid_roles)} roles with missing required fields")
-        
+
         conn.close()
-        
+
         return errors
-    
+
     def validate_consistency(self) -> List[str]:
         """验证数据一致性"""
         errors = []
-        
+
         # 对比源数据和目标数据
         source_conn = sqlite3.connect(self.source_db)
         target_conn = sqlite3.connect(self.target_db)
-        
+
         source_cursor = source_conn.cursor()
         target_cursor = target_conn.cursor()
-        
+
         # 抽样检查
         source_cursor.execute("SELECT id, name FROM roles LIMIT 100")
         source_samples = source_cursor.fetchall()
-        
+
         for role_id, name in source_samples:
             target_cursor.execute(
                 "SELECT name FROM role_profiles WHERE role_id = ?",
                 (role_id,)
             )
             target_row = target_cursor.fetchone()
-            
+
             if not target_row:
                 errors.append(f"Role {role_id} not found in target")
             elif target_row[0] != name:
                 errors.append(f"Role {role_id} name mismatch")
-        
+
         source_conn.close()
         target_conn.close()
-        
+
         return errors
-    
+
     def _count_records(self, db_path: str, table: str) -> int:
         """统计记录数"""
         conn = sqlite3.connect(db_path)
@@ -299,58 +299,58 @@ class DataValidator:
 ```python
 class DualWriteManager:
     """双写管理器"""
-    
+
     def __init__(self, old_storage, new_storage):
         self.old_storage = old_storage
         self.new_storage = new_storage
         self.dual_write_enabled = False
         self.write_errors = []
-    
+
     def enable_dual_write(self):
         """启用双写"""
         self.dual_write_enabled = True
-    
+
     def disable_dual_write(self):
         """禁用双写"""
         self.dual_write_enabled = False
-    
+
     def write(self, data: Dict) -> bool:
         """双写数据"""
         if not self.dual_write_enabled:
             # 只写新系统
             return self.new_storage.write(data)
-        
+
         # 双写模式
         old_success = False
         new_success = False
-        
+
         try:
             old_success = self.old_storage.write(data)
         except Exception as e:
             self.write_errors.append(('old', str(e)))
-        
+
         try:
             new_success = self.new_storage.write(data)
         except Exception as e:
             self.write_errors.append(('new', str(e)))
-        
+
         # 至少一个成功即可
         return old_success or new_success
-    
+
     def verify_consistency(self) -> List[str]:
         """验证一致性"""
         errors = []
-        
+
         # 对比新旧系统数据
         old_data = self.old_storage.read_all()
         new_data = self.new_storage.read_all()
-        
+
         for key in old_data:
             if key not in new_data:
                 errors.append(f"Key {key} missing in new system")
             elif old_data[key] != new_data[key]:
                 errors.append(f"Key {key} data mismatch")
-        
+
         return errors
 ```
 
@@ -385,44 +385,44 @@ SELECT * FROM role_profiles WHERE type = 'architect' AND status = 'active';
 ```python
 class QueryCache:
     """查询缓存"""
-    
+
     def __init__(self, max_size: int = 1000, ttl: int = 300):
         self.max_size = max_size
         self.ttl = ttl  # 秒
         self._cache: Dict[str, tuple] = {}  # key -> (data, timestamp)
-    
+
     def get(self, query: str, params: tuple) -> Optional[Any]:
         """获取缓存"""
         cache_key = self._make_key(query, params)
-        
+
         if cache_key in self._cache:
             data, timestamp = self._cache[cache_key]
-            
+
             # 检查过期
             if (datetime.now().timestamp() - timestamp) < self.ttl:
                 return data
             else:
                 del self._cache[cache_key]
-        
+
         return None
-    
+
     def put(self, query: str, params: tuple, data: Any):
         """放入缓存"""
         cache_key = self._make_key(query, params)
-        
+
         # LRU 淘汰
         if len(self._cache) >= self.max_size:
             oldest_key = min(self._cache.items(), key=lambda x: x[1][1])[0]
             del self._cache[oldest_key]
-        
+
         self._cache[cache_key] = (data, datetime.now().timestamp())
-    
+
     def invalidate(self, pattern: str):
         """使缓存失效"""
         keys_to_delete = [k for k in self._cache.keys() if pattern in k]
         for key in keys_to_delete:
             del self._cache[key]
-    
+
     def _make_key(self, query: str, params: tuple) -> str:
         """生成缓存键"""
         import hashlib
@@ -443,7 +443,7 @@ def get_role_with_details(role_id: str):
 # 优化后：单次 JOIN 查询
 def get_role_with_details_optimized(role_id: str):
     result = db.query("""
-        SELECT 
+        SELECT
             rp.*,
             GROUP_CONCAT(DISTINCT rperm.permission_id) as permissions,
             GROUP_CONCAT(DISTINCT rrel.to_role) as relationships
@@ -460,15 +460,15 @@ def save_roles_batch(roles: List[Dict]):
     """批量保存（使用事务）"""
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
-    
+
     try:
         cursor.execute("BEGIN TRANSACTION")
-        
+
         for role in roles:
             cursor.execute("""
                 INSERT INTO role_profiles (...) VALUES (...)
             """, role_values)
-        
+
         cursor.execute("COMMIT")
     except Exception as e:
         cursor.execute("ROLLBACK")
@@ -492,28 +492,28 @@ def process_roles_parallel(roles: List[str], max_workers: int = 4):
 ```python
 class MultiLevelCache:
     """多级缓存"""
-    
+
     def __init__(self):
         self.l1_cache = {}  # 内存缓存（热数据）
         self.l2_cache = {}  # 内存缓存（温数据）
         self.l1_max_size = 100
         self.l2_max_size = 1000
-    
+
     def get(self, key: str) -> Optional[Any]:
         """获取数据"""
         # L1 缓存
         if key in self.l1_cache:
             return self.l1_cache[key]
-        
+
         # L2 缓存
         if key in self.l2_cache:
             value = self.l2_cache[key]
             # 提升到 L1
             self._promote_to_l1(key, value)
             return value
-        
+
         return None
-    
+
     def put(self, key: str, value: Any):
         """放入缓存"""
         # 直接放入 L1
@@ -522,13 +522,13 @@ class MultiLevelCache:
             evicted_key = list(self.l1_cache.keys())[0]
             self.l2_cache[evicted_key] = self.l1_cache[evicted_key]
             del self.l1_cache[evicted_key]
-            
+
             # L2 满了则淘汰
             if len(self.l2_cache) >= self.l2_max_size:
                 del self.l2_cache[list(self.l2_cache.keys())[0]]
-        
+
         self.l1_cache[key] = value
-    
+
     def _promote_to_l1(self, key: str, value: Any):
         """提升到 L1"""
         del self.l2_cache[key]
@@ -540,7 +540,7 @@ class MultiLevelCache:
 ```python
 class PerformanceMonitor:
     """性能监控器"""
-    
+
     def __init__(self):
         self.metrics = {
             'query_time': [],
@@ -548,11 +548,11 @@ class PerformanceMonitor:
             'cpu_usage': [],
             'cache_hit_rate': []
         }
-    
+
     def record_query_time(self, duration: float):
         """记录查询时间"""
         self.metrics['query_time'].append(duration)
-    
+
     def get_statistics(self) -> Dict:
         """获取统计信息"""
         return {
@@ -561,7 +561,7 @@ class PerformanceMonitor:
             'p95_query_time': self._percentile(self.metrics['query_time'], 95),
             'p99_query_time': self._percentile(self.metrics['query_time'], 99)
         }
-    
+
     def _percentile(self, data: List[float], p: int) -> float:
         """计算百分位数"""
         sorted_data = sorted(data)
@@ -570,7 +570,7 @@ class PerformanceMonitor:
 
 class AlertManager:
     """告警管理器"""
-    
+
     def __init__(self, monitor: PerformanceMonitor):
         self.monitor = monitor
         self.thresholds = {
@@ -578,17 +578,17 @@ class AlertManager:
             'p95_query_time': 200,  # ms
             'cache_hit_rate': 0.8
         }
-    
+
     def check_alerts(self) -> List[str]:
         """检查告警"""
         alerts = []
         stats = self.monitor.get_statistics()
-        
+
         for metric, threshold in self.thresholds.items():
             if metric in stats:
                 if stats[metric] > threshold:
                     alerts.append(f"{metric} exceeded threshold: {stats[metric]} > {threshold}")
-        
+
         return alerts
 ```
 
@@ -637,6 +637,6 @@ class AlertManager:
 
 ---
 
-**文档版本**：v1.0  
-**创建日期**：2026-03-02  
+**文档版本**：v1.0
+**创建日期**：2026-03-02
 **作者**：克里斯 (Chris)

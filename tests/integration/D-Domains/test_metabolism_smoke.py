@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -57,7 +56,9 @@ def test_metabolism_smoke():
     conn.close()
     assert len(rows) > 0, "No particles persisted to DB"
 
+
 if __name__ == "__main__":
     # Use pytest if called directly to ensure proper reporting
     import pytest
+
     sys.exit(pytest.main([__file__]))

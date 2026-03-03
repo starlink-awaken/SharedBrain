@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -10,17 +9,17 @@
 
 import re
 
-with open('organs/D-Execution/organs/engine/cli_avatar_worker.py') as f:
+with open("organs/D-Execution/organs/engine/cli_avatar_worker.py") as f:
     content = f.read()
 
 # Make sure metabolism is imported
-if 'from engine.context_injector import ContextInjector' in content:
+if "from engine.context_injector import ContextInjector" in content:
     content = content.replace(
-        'from engine.context_injector import ContextInjector',
-        'from engine.context_injector import ContextInjector\n            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError'
+        "from engine.context_injector import ContextInjector",
+        "from engine.context_injector import ContextInjector\n            import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__)))); from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError",
     )
-elif 'import logging' in content:
-    content = content.replace('import logging', 'import logging\nimport traceback\n')
+elif "import logging" in content:
+    content = content.replace("import logging", "import logging\nimport traceback\n")
 
 # Inject the MetabolicMonitor around the subprocess
 replacement = """
@@ -75,9 +74,8 @@ new_content = re.sub(
     r'        try:\n            logger\.info\(f"\[self\.worker_id\] Spawning \{self\.cli_command\[0\]\}.*?            agent_send\(.*?\)',
     replacement,
     content,
-    flags=re.DOTALL
+    flags=re.DOTALL,
 )
 
-with open('organs/D-Execution/organs/engine/cli_avatar_worker.py', 'w') as f:
+with open("organs/D-Execution/organs/engine/cli_avatar_worker.py", "w") as f:
     f.write(new_content)
-

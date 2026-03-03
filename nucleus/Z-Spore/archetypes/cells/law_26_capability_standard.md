@@ -389,8 +389,8 @@ AGENT wants to modify system_config.yaml
 
 ---
 
-**Last Updated**: 2026-02-19  
-**Authority**: SOUL.md § 1.2, § 2.1  
+**Last Updated**: 2026-02-19
+**Authority**: SOUL.md § 1.2, § 2.1
 **Constraint**: NON-NEGOTIABLE (Constitutional requirement)
 
 ### V5.2 战略权限扩展

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -12,10 +11,16 @@ import os
 import sys
 import unittest
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../nucleus')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../nucleus/Z-Microkernel')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../nucleus/Z-Microkernel/organs')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../nucleus")))
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../nucleus/Z-Microkernel"))
+)
+sys.path.append(
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../../../../nucleus/Z-Microkernel/organs")
+    )
+)
 
 from worker_abstraction import (
     WorkerAbstract,
@@ -41,7 +46,7 @@ class MockWorker(WorkerAbstract):
             supported_languages=["python", "typescript"],
             special_skills=[],
             performance_tier=5,
-            cost_per_eu=0.01
+            cost_per_eu=0.01,
         )
 
         # Default metrics
@@ -51,7 +56,7 @@ class MockWorker(WorkerAbstract):
             active_sessions=0,
             avg_response_time=0.5,
             error_rate=0.0,
-            uptime=100.0
+            uptime=100.0,
         )
 
     def initialize(self) -> bool:
@@ -72,8 +77,8 @@ class MockWorker(WorkerAbstract):
         # Simple mock logic
         return True
 
-class TestWorkerAbstraction(unittest.TestCase):
 
+class TestWorkerAbstraction(unittest.TestCase):
     def setUp(self):
         self.worker = MockWorker("mock-001", WorkerType.CUSTOM)
 
@@ -94,8 +99,8 @@ class TestWorkerAbstraction(unittest.TestCase):
         score = self.worker.get_load_score()
         self.assertAlmostEqual(score, 0.71)
 
-class TestWorkerRegistry(unittest.TestCase):
 
+class TestWorkerRegistry(unittest.TestCase):
     def setUp(self):
         self.registry = WorkerRegistry()
         self.worker1 = MockWorker("w1", WorkerType.CLAUDE)
@@ -148,5 +153,6 @@ class TestWorkerRegistry(unittest.TestCase):
         self.assertEqual(len(available), 1)
         self.assertEqual(available[0].worker_id, "w2")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

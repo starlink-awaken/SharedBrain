@@ -1,8 +1,8 @@
 # Git Worktree 混合策略分析
 
-**版本**: 1.0.0  
-**作者**: @Kiro  
-**日期**: 2026-03-02  
+**版本**: 1.0.0
+**作者**: @Kiro
+**日期**: 2026-03-02
 **状态**: 分析报告
 
 ---
@@ -40,27 +40,27 @@
 ```python
 def should_use_worktree(task_info: Dict) -> bool:
     """判断是否使用 Git Worktree"""
-    
+
     # 1. 项目必须是 Git 仓库
     if not is_git_repo():
         return False
-    
+
     # 2. 任务时长 > 1 天
     if task_info.get("estimated_duration_hours", 0) > 24:
         return True
-    
+
     # 3. 任务类型是 feature（而非 bugfix）
     if task_info.get("type") == "feature":
         return True
-    
+
     # 4. 需要 checkpoint（可恢复）
     if task_info.get("requires_checkpoint", False):
         return True
-    
+
     # 5. 涉及文件数量 > 10 个
     if len(task_info.get("files", [])) > 10:
         return True
-    
+
     return False
 ```
 
@@ -85,47 +85,47 @@ def should_use_worktree(task_info: Dict) -> bool:
 ```python
 class WorktreeWorkspace(BaseMembrane):
     """Git Worktree 工作空间"""
-    
+
     def __init__(self, agent_id: str, task_id: str):
         super().__init__(metadata_path="D-Execution/organs/worktree_workspace.py")
         self.agent_id = agent_id
         self.task_id = task_id
-        
+
         self.branch_name = f"task/{task_id}/{agent_id}"
         self.worktree_path = f"/tmp/sharedbrain/worktrees/{task_id}_{agent_id}/"
-    
+
     def enter(self) -> None:
         """创建 Git Worktree"""
         self._constraint_check(f"enter_worktree: {self.agent_id}/{self.task_id}")
-        
+
         # 1. 创建分支
         subprocess.run(
             ["git", "branch", self.branch_name],
             check=True
         )
-        
+
         # 2. 创建 Worktree
         subprocess.run(
             ["git", "worktree", "add", self.worktree_path, self.branch_name],
             check=True
         )
-        
+
         # 3. 切换工作目录
         os.chdir(self.worktree_path)
-        
+
         print(f"✅ Entered worktree: {self.worktree_path}")
-    
+
     def exit(self) -> str:
         """提交并返回 staging_id"""
         self._constraint_check(f"exit_worktree: {self.agent_id}/{self.task_id}")
-        
+
         # 1. 提交所有修改
         subprocess.run(["git", "add", "."], check=True)
         subprocess.run(
             ["git", "commit", "-m", f"Task {self.task_id} by {self.agent_id}"],
             check=True
         )
-        
+
         # 2. 生成 diff
         diff_output = subprocess.run(
             ["git", "diff", "HEAD~1", "HEAD"],
@@ -133,16 +133,16 @@ class WorktreeWorkspace(BaseMembrane):
             text=True,
             check=True
         ).stdout
-        
+
         # 3. 创建 Staging
         staging_id = f"staging_{int(time.time())}_{self.agent_id}"
         staging_dir = f"/tmp/sharedbrain/staging/{staging_id}/"
         os.makedirs(staging_dir, exist_ok=True)
-        
+
         # 4. 保存 diff 和元数据
         with open(os.path.join(staging_dir, "diff.patch"), "w") as f:
             f.write(diff_output)
-        
+
         metadata = {
             "agent_id": self.agent_id,
             "task_id": self.task_id,
@@ -152,13 +152,13 @@ class WorktreeWorkspace(BaseMembrane):
         }
         with open(os.path.join(staging_dir, "metadata.json"), "w") as f:
             json.dump(metadata, f, indent=2)
-        
+
         # 5. 切换回主工作空间
         os.chdir(os.getcwd())
-        
+
         print(f"✅ Exited worktree, staging: {staging_id}")
         return staging_id
-    
+
     def cleanup(self) -> None:
         """清理 Worktree 和分支"""
         # 1. 删除 Worktree
@@ -166,13 +166,13 @@ class WorktreeWorkspace(BaseMembrane):
             ["git", "worktree", "remove", self.worktree_path],
             check=True
         )
-        
+
         # 2. 删除分支
         subprocess.run(
             ["git", "branch", "-D", self.branch_name],
             check=True
         )
-        
+
         print(f"✅ Cleaned up worktree: {self.worktree_path}")
 ```
 
@@ -183,11 +183,11 @@ class WorktreeWorkspace(BaseMembrane):
 ```python
 class WorkspaceManager(BaseMembrane):
     """工作空间管理器 - 统一接口"""
-    
-    def create_workspace(self, agent_id: str, task_id: str, 
+
+    def create_workspace(self, agent_id: str, task_id: str,
                         task_info: Dict, mode: str = "auto") -> Workspace:
         """创建工作空间（自动选择类型）"""
-        
+
         if mode == "auto":
             # 自动判断
             use_worktree = self._should_use_worktree(task_info)
@@ -197,7 +197,7 @@ class WorkspaceManager(BaseMembrane):
             use_worktree = False
         else:
             raise ValueError(f"Invalid mode: {mode}")
-        
+
         if use_worktree:
             print(f"📦 Creating Git Worktree workspace for task {task_id}")
             return WorktreeWorkspace(agent_id, task_id)
@@ -205,7 +205,7 @@ class WorkspaceManager(BaseMembrane):
             print(f"📦 Creating Sandbox workspace for task {task_id}")
             writable_files = task_info.get("files", [])
             return WorkspaceSandbox(agent_id, task_id, writable_files)
-    
+
     def _should_use_worktree(self, task_info: Dict) -> bool:
         """判断是否使用 Git Worktree"""
         # 实现判断逻辑（见上文）
@@ -280,7 +280,7 @@ task/{task_id}/{agent_id}
 
 ---
 
-**[Kiro 签名]**  
-文档创建日期: 2026-03-02  
-版本: 1.0.0  
+**[Kiro 签名]**
+文档创建日期: 2026-03-02
+版本: 1.0.0
 状态: 分析完成

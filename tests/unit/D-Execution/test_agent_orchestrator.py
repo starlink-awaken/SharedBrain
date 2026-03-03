@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -54,7 +53,9 @@ def _load_module(name: str, rel_path: str):
 
 # 加载被测试模块
 _ao_mod = _load_module("agent_orchestrator", "organs/D-Execution/organs/agent_orchestrator.py")
-_aoi_mod = _load_module("agent_orchestrator_impl", "organs/D-Execution/organs/agent_orchestrator_impl.py")
+_aoi_mod = _load_module(
+    "agent_orchestrator_impl", "organs/D-Execution/organs/agent_orchestrator_impl.py"
+)
 
 ArterialOrchestrator = _ao_mod.ArterialOrchestrator
 AgentOrchestrator = _aoi_mod.AgentOrchestrator
@@ -73,7 +74,7 @@ def tmp_db_path(tmp_path):
 @pytest.fixture
 def orchestrator(tmp_db_path, monkeypatch):
     """创建 ArterialOrchestrator 实例"""
-    monkeypatch.setattr(ArterialOrchestrator, 'db_path', tmp_db_path)
+    monkeypatch.setattr(ArterialOrchestrator, "db_path", tmp_db_path)
     orch = ArterialOrchestrator()
     orch.db_path = tmp_db_path
     yield orch
@@ -108,13 +109,13 @@ class TestArterialOrchestratorInitialization:
         """初始化应创建 CapabilityRegistry"""
         orch = ArterialOrchestrator()
         # Registry 可能可用或不可用，取决于环境
-        assert hasattr(orch, '_registry')
+        assert hasattr(orch, "_registry")
 
     def test_initialization_sets_paths(self):
         """初始化应设置数据库路径"""
         orch = ArterialOrchestrator()
-        assert hasattr(orch, 'db_path')
-        assert hasattr(orch, 'hifi_path')
+        assert hasattr(orch, "db_path")
+        assert hasattr(orch, "hifi_path")
 
 
 # ════════════════════════════════════════════════════════════════
@@ -136,14 +137,12 @@ class TestVisionManagement:
         # 验证数据库记录
         conn = sqlite3.connect(orchestrator.db_path)
         conn.row_factory = sqlite3.Row
-        row = conn.execute(
-            "SELECT * FROM visions WHERE id = ?", (vision_id,)
-        ).fetchone()
+        row = conn.execute("SELECT * FROM visions WHERE id = ?", (vision_id,)).fetchone()
         conn.close()
 
         assert row is not None
-        assert row['content'] == vision_content
-        assert row['status'] == 'PENDING'
+        assert row["content"] == vision_content
+        assert row["status"] == "PENDING"
 
     def test_receive_vision_multiple(self, orchestrator):
         """接收多个愿景"""
@@ -187,14 +186,12 @@ class TestTaskDecomposition:
         # 验证任务已创建
         conn = sqlite3.connect(orchestrator.db_path)
         conn.row_factory = sqlite3.Row
-        tasks = conn.execute(
-            "SELECT * FROM tasks WHERE parent_id = ?", (vision_id,)
-        ).fetchall()
+        tasks = conn.execute("SELECT * FROM tasks WHERE parent_id = ?", (vision_id,)).fetchall()
         conn.close()
 
         assert len(tasks) > 0
         # 验证至少有一个任务
-        assert any(t['capability_req'] == 'infra.scan' for t in tasks)
+        assert any(t["capability_req"] == "infra.scan" for t in tasks)
 
     def test_decompose_vision_creates_subtasks(self, orchestrator):
         """拆解应创建子任务"""
@@ -211,15 +208,15 @@ class TestTaskDecomposition:
         ).fetchall()
 
         # 获取子任务（如果有）
-        all_task_ids = [t['id'] for t in main_tasks]
+        all_task_ids = [t["id"] for t in main_tasks]
         subtasks = conn.execute(
             f"SELECT * FROM tasks WHERE parent_id IN ({','.join('?' * len(all_task_ids))})",
-            all_task_ids
+            all_task_ids,
         ).fetchall()
         conn.close()
 
         # code.refinement 任务应有子任务
-        refinement_tasks = [t for t in main_tasks if t['capability_req'] == 'code.refinement']
+        refinement_tasks = [t for t in main_tasks if t["capability_req"] == "code.refinement"]
         if refinement_tasks:
             assert len(subtasks) > 0
 
@@ -230,12 +227,10 @@ class TestTaskDecomposition:
 
         conn = sqlite3.connect(orchestrator.db_path)
         conn.row_factory = sqlite3.Row
-        row = conn.execute(
-            "SELECT status FROM visions WHERE id = ?", (vision_id,)
-        ).fetchone()
+        row = conn.execute("SELECT status FROM visions WHERE id = ?", (vision_id,)).fetchone()
         conn.close()
 
-        assert row['status'] == 'DECOMPOSED'
+        assert row["status"] == "DECOMPOSED"
 
     def test_decompose_nonexistent_vision(self, orchestrator):
         """拆解不存在的愿景"""
@@ -262,14 +257,12 @@ class TestTaskAssignment:
 
         conn = sqlite3.connect(orchestrator.db_path)
         conn.row_factory = sqlite3.Row
-        task = conn.execute(
-            "SELECT * FROM tasks LIMIT 1"
-        ).fetchone()
+        task = conn.execute("SELECT * FROM tasks LIMIT 1").fetchone()
         conn.close()
 
         if task and orchestrator._registry is not None:
             # 尝试解析目标
-            target = orchestrator._resolve_target(task['id'], task['capability_req'])
+            target = orchestrator._resolve_target(task["id"], task["capability_req"])
             # 可能返回 None（如果没有匹配的 Agent）
             assert target is None or isinstance(target, str)
 
@@ -305,9 +298,9 @@ class TestAgentOrchestrator:
 
         assert isinstance(tasks, list)
         assert len(tasks) > 0
-        assert all('id' in t for t in tasks)
-        assert all('target_capability' in t for t in tasks)
-        assert all('summary' in t for t in tasks)
+        assert all("id" in t for t in tasks)
+        assert all("target_capability" in t for t in tasks)
+        assert all("summary" in t for t in tasks)
 
     def test_assign_worker(self):
         """分配 Worker"""
@@ -337,8 +330,8 @@ class TestAgentOrchestrator:
         result = orch.track_session(session_id)
 
         assert isinstance(result, dict)
-        assert result['session_id'] == session_id
-        assert result['status'] == 'ACTIVE'
+        assert result["session_id"] == session_id
+        assert result["status"] == "ACTIVE"
 
     def test_validate_internal_state(self):
         """验证内部状态"""
@@ -386,16 +379,14 @@ class TestIntegration:
         # 3. 验证任务已创建
         conn = sqlite3.connect(orchestrator.db_path)
         conn.row_factory = sqlite3.Row
-        vision = conn.execute(
-            "SELECT * FROM visions WHERE id = ?", (vision_id,)
-        ).fetchone()
+        vision = conn.execute("SELECT * FROM visions WHERE id = ?", (vision_id,)).fetchone()
 
         tasks = conn.execute(
             "SELECT COUNT(*) FROM tasks WHERE parent_id = ?", (vision_id,)
         ).fetchone()[0]
         conn.close()
 
-        assert vision['status'] == 'DECOMPOSED'
+        assert vision["status"] == "DECOMPOSED"
         assert tasks > 0
 
 

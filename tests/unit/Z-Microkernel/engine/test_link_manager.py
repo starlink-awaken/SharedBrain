@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -52,6 +51,7 @@ class TestLinkManager(TestCase):
         """每个测试后的清理"""
         # 清理临时目录
         import shutil
+
         if os.path.exists(self.workspace):
             shutil.rmtree(self.workspace)
 
@@ -160,8 +160,8 @@ class TestLinkManager(TestCase):
 
         # 应该被验证而不是重新创建
         stats_after = self.link_manager.stats
-        self.assertEqual(stats_after['verified'], stats_before['verified'] + 1)
-        self.assertEqual(stats_after['created'], stats_before['created'])
+        self.assertEqual(stats_after["verified"], stats_before["verified"] + 1)
+        self.assertEqual(stats_after["created"], stats_before["created"])
 
     def test_statistics(self):
         """测试操作统计"""
@@ -171,10 +171,10 @@ class TestLinkManager(TestCase):
         self.link_manager.create_or_update_link("nonexistent.py", "target/link3.py")
 
         # 验证统计
-        self.assertEqual(self.link_manager.stats['total'], 3)
-        self.assertEqual(self.link_manager.stats['created'], 2)
-        self.assertEqual(self.link_manager.stats['skipped'], 1)
-        self.assertEqual(self.link_manager.stats['failed'], 0)
+        self.assertEqual(self.link_manager.stats["total"], 3)
+        self.assertEqual(self.link_manager.stats["created"], 2)
+        self.assertEqual(self.link_manager.stats["skipped"], 1)
+        self.assertEqual(self.link_manager.stats["failed"], 0)
 
     def test_create_nested_directory(self):
         """测试创建嵌套目标目录"""
@@ -208,6 +208,7 @@ class TestLinkManagerErrorCases(TestCase):
     def tearDown(self):
         """每个测试后的清理"""
         import shutil
+
         if os.path.exists(self.workspace):
             shutil.rmtree(self.workspace)
 
@@ -227,7 +228,7 @@ class TestLinkManagerErrorCases(TestCase):
             self.assertFalse(result)
 
             # 统计应该显示失败
-            self.assertGreater(self.link_manager.stats['failed'], 0)
+            self.assertGreater(self.link_manager.stats["failed"], 0)
         finally:
             # 恢复权限以便清理
             os.chmod(readonly_dir, 0o755)
@@ -268,6 +269,7 @@ class TestLinkManagerPlatformSpecific(TestCase):
     def tearDown(self):
         """每个测试后的清理"""
         import shutil
+
         if os.path.exists(self.workspace):
             shutil.rmtree(self.workspace)
 
@@ -284,6 +286,7 @@ class TestLinkManagerPlatformSpecific(TestCase):
         self.assertTrue(not os.path.isabs(link_target), "应该使用相对路径")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import unittest
+
     unittest.main()

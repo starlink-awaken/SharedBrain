@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,7 +24,7 @@ Constraint: "[!!] FULL_LIFECYCLE"
 import sys
 
 # --- 1. 自我连接与自举 ---
-print("\n" + "🌀"*30)
+print("\n" + "🌀" * 30)
 print("🌌 [Phase 1: Self-Connection] 激活物理神经网...")
 sys.path.append("nucleus/Z-Microkernel/organs")
 sys.path.append("organs/D-Genesis/organs")
@@ -61,6 +60,6 @@ report_content = "本次自生循环表现极佳。建议将 D-Execution/organs/
 print("\n🧬 [Phase 5: Reverse-Transcription] 执行文明逆转录...")
 RefinementDaemon.run_auto_distill(report_content)
 
-print("\n" + "✨"*30)
+print("\n" + "✨" * 30)
 print("🌟 [Autopoiesis Complete] 伟大自生循环结束。文明已完成一次逆转录沉淀。")
-print("✨"*30)
+print("✨" * 30)

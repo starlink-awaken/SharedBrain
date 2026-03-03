@@ -37,7 +37,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 
@@ -50,10 +50,7 @@ class PyPIAPIClient(BaseMembrane):
         """
         super().__init__(metadata_path="D-Execution/organs/pypi_api_client.py")
         self.base_url = "https://pypi.org/pypi"
-        self.default_headers = {
-            'Accept': 'application/json',
-            'User-Agent': 'SharedBrain-BOS/1.0'
-        }
+        self.default_headers = {"Accept": "application/json", "User-Agent": "SharedBrain-BOS/1.0"}
 
         print("[*] PyPIAPIClient initialized")
 
@@ -72,25 +69,15 @@ class PyPIAPIClient(BaseMembrane):
 
         try:
             with urllib.request.urlopen(req, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
-                return {
-                    'status': 'success',
-                    'data': data
-                }
+                data = json.loads(response.read().decode("utf-8"))
+                return {"status": "success", "data": data}
 
         except urllib.error.HTTPError as e:
-            error_data = json.loads(e.read().decode('utf-8')) if e.code >= 400 else {}
-            return {
-                'status': 'error',
-                'message': error_data.get('message', str(e)),
-                'code': e.code
-            }
+            error_data = json.loads(e.read().decode("utf-8")) if e.code >= 400 else {}
+            return {"status": "error", "message": error_data.get("message", str(e)), "code": e.code}
 
         except Exception as e:
-            return {
-                'status': 'error',
-                'message': str(e)
-            }
+            return {"status": "error", "message": str(e)}
 
     def get_package(self, package_name: str) -> dict[str, Any]:
         """
@@ -115,10 +102,10 @@ class PyPIAPIClient(BaseMembrane):
             List[str]: 版本列表
         """
         result = self.get_package(package_name)
-        if result['status'] != 'success':
+        if result["status"] != "success":
             return []
 
-        versions = list(result['data'].get('releases', {}).keys())
+        versions = list(result["data"].get("releases", {}).keys())
         # 按版本号排序（降序）
         versions.sort(reverse=True)
         return versions
@@ -135,17 +122,17 @@ class PyPIAPIClient(BaseMembrane):
             Dict: 包信息
         """
         result = self.get_package(package_name)
-        if result['status'] != 'success':
+        if result["status"] != "success":
             return {}
 
-        data = result['data']
+        data = result["data"]
 
         # 如果未指定版本，使用最新版本
         if version is None:
-            version = data.get('info', {}).get('version')
+            version = data.get("info", {}).get("version")
 
         # 获取指定版本的信息
-        releases = data.get('releases', {})
+        releases = data.get("releases", {})
         if version not in releases:
             return {}
 
@@ -157,24 +144,24 @@ class PyPIAPIClient(BaseMembrane):
         latest_upload = version_data[-1] if version_data else {}
 
         return {
-            'name': data.get('info', {}).get('name'),
-            'version': version,
-            'author': data.get('info', {}).get('author'),
-            'author_email': data.get('info', {}).get('author_email'),
-            'maintainer': data.get('info', {}).get('maintainer'),
-            'maintainer_email': data.get('info', {}).get('maintainer_email'),
-            'home_page': data.get('info', {}).get('home_page'),
-            'license': data.get('info', {}).get('license'),
-            'summary': data.get('info', {}).get('summary'),
-            'description': data.get('info', {}).get('description'),
-            'keywords': data.get('info', {}).get('keywords'),
-            'platform': data.get('info', {}).get('platform'),
-            'requires_python': data.get('info', {}).get('requires_python'),
-            'upload_time': latest_upload.get('upload_time'),
-            'python_version': latest_upload.get('python_version'),
-            'filename': latest_upload.get('filename'),
-            'size': latest_upload.get('size'),
-            'packagetype': latest_upload.get('packagetype')
+            "name": data.get("info", {}).get("name"),
+            "version": version,
+            "author": data.get("info", {}).get("author"),
+            "author_email": data.get("info", {}).get("author_email"),
+            "maintainer": data.get("info", {}).get("maintainer"),
+            "maintainer_email": data.get("info", {}).get("maintainer_email"),
+            "home_page": data.get("info", {}).get("home_page"),
+            "license": data.get("info", {}).get("license"),
+            "summary": data.get("info", {}).get("summary"),
+            "description": data.get("info", {}).get("description"),
+            "keywords": data.get("info", {}).get("keywords"),
+            "platform": data.get("info", {}).get("platform"),
+            "requires_python": data.get("info", {}).get("requires_python"),
+            "upload_time": latest_upload.get("upload_time"),
+            "python_version": latest_upload.get("python_version"),
+            "filename": latest_upload.get("filename"),
+            "size": latest_upload.get("size"),
+            "packagetype": latest_upload.get("packagetype"),
         }
 
     def get_dependencies(self, package_name: str, version: str = None) -> dict[str, str]:
@@ -189,28 +176,28 @@ class PyPIAPIClient(BaseMembrane):
             Dict[str, str]: 依赖字典（包名 -> 版本要求）
         """
         result = self.get_package(package_name)
-        if result['status'] != 'success':
+        if result["status"] != "success":
             return {}
 
         # 如果未指定版本，使用最新版本
         if version is None:
-            version = result['data'].get('info', {}).get('version')
+            version = result["data"].get("info", {}).get("version")
 
         # 获取依赖信息
-        info = result['data'].get('info', {})
-        requires_dist = info.get('requires_dist', [])
+        info = result["data"].get("info", {})
+        requires_dist = info.get("requires_dist", [])
 
         dependencies = {}
         if requires_dist:
             for req in requires_dist:
                 # 简化处理：提取包名和版本要求
                 # 例如: "requests>=2.25.0,<3.0.0" -> {"requests": ">=2.25.0,<3.0.0"}
-                parts = req.split(';')
+                parts = req.split(";")
                 main_req = parts[0]
 
                 # 提取包名
-                package = main_req.split('>')[0].split('<')[0].split('=')[0].split('[')[0].strip()
-                dependencies[package] = main_req[len(package):].strip()
+                package = main_req.split(">")[0].split("<")[0].split("=")[0].split("[")[0].strip()
+                dependencies[package] = main_req[len(package) :].strip()
 
         return dependencies
 
@@ -227,18 +214,18 @@ class PyPIAPIClient(BaseMembrane):
         """
         # 简化实现：返回包信息中的基本统计
         result = self.get_package(package_name)
-        if result['status'] != 'success':
+        if result["status"] != "success":
             return {}
 
-        data = result['data']
-        info = data.get('info', {})
+        data = result["data"]
+        info = data.get("info", {})
 
         return {
-            'name': info.get('name'),
-            'version': info.get('version'),
-            'classifiers': info.get('classifiers', []),
-            'requires_python': info.get('requires_python'),
-            'note': '详细下载统计需要使用 BigQuery API，此处仅提供基本信息'
+            "name": info.get("name"),
+            "version": info.get("version"),
+            "classifiers": info.get("classifiers", []),
+            "requires_python": info.get("requires_python"),
+            "note": "详细下载统计需要使用 BigQuery API，此处仅提供基本信息",
         }
 
     def search_packages(self, query: str, page: int = 1, per_page: int = 20) -> dict[str, Any]:
@@ -254,37 +241,23 @@ class PyPIAPIClient(BaseMembrane):
             Dict: 搜索结果
         """
         url = f"{self.base_url}/search"
-        params = {
-            'q': query,
-            'page': page,
-            'per_page': per_page
-        }
-        query_string = '&'.join([f"{k}={v}" for k, v in params.items()])
+        params = {"q": query, "page": page, "per_page": per_page}
+        query_string = "&".join([f"{k}={v}" for k, v in params.items()])
         full_url = f"{url}?{query_string}"
 
         req = urllib.request.Request(full_url, headers=self.default_headers)
 
         try:
             with urllib.request.urlopen(req, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
-                return {
-                    'status': 'success',
-                    'data': data
-                }
+                data = json.loads(response.read().decode("utf-8"))
+                return {"status": "success", "data": data}
 
         except urllib.error.HTTPError as e:
-            error_data = json.loads(e.read().decode('utf-8')) if e.code >= 400 else {}
-            return {
-                'status': 'error',
-                'message': error_data.get('message', str(e)),
-                'code': e.code
-            }
+            error_data = json.loads(e.read().decode("utf-8")) if e.code >= 400 else {}
+            return {"status": "error", "message": error_data.get("message", str(e)), "code": e.code}
 
         except Exception as e:
-            return {
-                'status': 'error',
-                'message': str(e)
-            }
+            return {"status": "error", "message": str(e)}
 
     def get_package_stats(self, package_name: str) -> dict[str, Any]:
         """
@@ -297,31 +270,35 @@ class PyPIAPIClient(BaseMembrane):
             Dict: 统计信息
         """
         result = self.get_package(package_name)
-        if result['status'] != 'success':
+        if result["status"] != "success":
             return {}
 
-        data = result['data']
-        info = data.get('info', {})
-        releases = data.get('releases', {})
+        data = result["data"]
+        info = data.get("info", {})
+        releases = data.get("releases", {})
 
         return {
-            'name': info.get('name'),
-            'version': info.get('version'),
-            'versions_count': len(releases),
-            'author': info.get('author'),
-            'maintainer': info.get('maintainer'),
-            'license': info.get('license'),
-            'summary': info.get('summary'),
-            'home_page': info.get('home_page'),
-            'requires_python': info.get('requires_python'),
-            'keywords': info.get('keywords'),
-            'first_release': min([r[0].get('upload_time') for r in releases.values() if r]) if releases else None,
-            'last_release': max([r[-1].get('upload_time') for r in releases.values() if r]) if releases else None
+            "name": info.get("name"),
+            "version": info.get("version"),
+            "versions_count": len(releases),
+            "author": info.get("author"),
+            "maintainer": info.get("maintainer"),
+            "license": info.get("license"),
+            "summary": info.get("summary"),
+            "home_page": info.get("home_page"),
+            "requires_python": info.get("requires_python"),
+            "keywords": info.get("keywords"),
+            "first_release": min([r[0].get("upload_time") for r in releases.values() if r])
+            if releases
+            else None,
+            "last_release": max([r[-1].get("upload_time") for r in releases.values() if r])
+            if releases
+            else None,
         }
 
     def validate_internal_state(self) -> bool:
         """验证内部状态"""
-        return self.base_url.startswith('https://pypi.org/pypi')
+        return self.base_url.startswith("https://pypi.org/pypi")
 
 
 # 全局单例

@@ -39,7 +39,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-sys.path.insert(0, 'nucleus/Z-Microkernel/organs')
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 
@@ -54,7 +54,9 @@ class PerceptionManager(BaseMembrane):
             db_path: 数据库路径
         """
         super().__init__(metadata_path="D-Execution/organs/perception_manager.py")
-        self.db_path = db_path or os.environ.get("BOS_EXECUTION_DB", "organs/D-Execution/data/execution.db")
+        self.db_path = db_path or os.environ.get(
+            "BOS_EXECUTION_DB", "organs/D-Execution/data/execution.db"
+        )
         self._monitors: dict[str, dict] = {}  # path -> monitor_config
         self._events: list[dict] = []  # 事件队列
         self._max_events = 1000  # 最大事件数量
@@ -72,7 +74,8 @@ class PerceptionManager(BaseMembrane):
     def initialize(self) -> None:
         """初始化数据库表"""
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS perception_monitors (
                 monitor_id TEXT PRIMARY KEY,
                 path TEXT NOT NULL,
@@ -80,16 +83,19 @@ class PerceptionManager(BaseMembrane):
                 status TEXT NOT NULL DEFAULT 'ACTIVE',
                 created_at REAL NOT NULL,
                 last_triggered REAL
-            );""")
+            );"""
+            )
 
-            conn.execute("""
+            conn.execute(
+                """
             CREATE TABLE IF NOT EXISTS perception_events (
                 event_id TEXT PRIMARY KEY,
                 event_type TEXT NOT NULL,
                 event_data TEXT NOT NULL,
                 source TEXT NOT NULL,
                 timestamp REAL NOT NULL
-            );""")
+            );"""
+            )
 
             conn.commit()
 
@@ -107,23 +113,27 @@ class PerceptionManager(BaseMembrane):
             str: 监控 ID
         """
         import hashlib
+
         monitor_id = hashlib.md5(f"{path}_{time.time()}".encode()).hexdigest()
 
         # 注册监控
         self._monitors[monitor_id] = {
-            'path': path,
-            'callback': callback,
-            'status': 'ACTIVE',
-            'created_at': time.time(),
-            'last_triggered': None
+            "path": path,
+            "callback": callback,
+            "status": "ACTIVE",
+            "created_at": time.time(),
+            "last_triggered": None,
         }
 
         # 记录到数据库
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT INTO perception_monitors (monitor_id, path, callback, status, created_at)
             VALUES (?, ?, ?, ?, ?)
-            """, (monitor_id, path, str(callback), 'ACTIVE', time.time()))
+            """,
+                (monitor_id, path, str(callback), "ACTIVE", time.time()),
+            )
             conn.commit()
 
         print(f"✅ [Perception] Started monitoring: {path}")
@@ -149,24 +159,27 @@ class PerceptionManager(BaseMembrane):
 
         # 停止 watchdog 观察者（如果存在）
         monitor = self._monitors[monitor_id]
-        if 'observer' in monitor:
+        if "observer" in monitor:
             try:
-                monitor['observer'].stop()
-                monitor['observer'].join(timeout=5)
+                monitor["observer"].stop()
+                monitor["observer"].join(timeout=5)
                 print(f"⏸️ [Perception] Stopped watchdog observer: {monitor_id}")
             except Exception as e:
                 print(f"⚠️ [Perception] Failed to stop observer: {e}")
 
         # 停止监控
-        self._monitors[monitor_id]['status'] = 'INACTIVE'
+        self._monitors[monitor_id]["status"] = "INACTIVE"
 
         # 更新数据库
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             UPDATE perception_monitors
             SET status = 'INACTIVE'
             WHERE monitor_id = ?
-            """, (monitor_id,))
+            """,
+                (monitor_id,),
+            )
             conn.commit()
 
         print(f"⏸️ [Perception] Stopped monitoring: {monitor_id}")
@@ -193,6 +206,7 @@ class PerceptionManager(BaseMembrane):
             str: 监控 ID
         """
         import hashlib
+
         monitor_id = hashlib.md5(f"{path}_{time.time()}".encode()).hexdigest()
 
         try:
@@ -200,7 +214,13 @@ class PerceptionManager(BaseMembrane):
             from watchdog.observers import Observer
 
             class FileChangeHandler(FileSystemEventHandler):
-                def __init__(self, manager: 'PerceptionManager', monitor_id: str, path: str, callback: Callable):
+                def __init__(
+                    self,
+                    manager: "PerceptionManager",
+                    monitor_id: str,
+                    path: str,
+                    callback: Callable,
+                ):
                     self.manager = manager
                     self.monitor_id = monitor_id
                     self.path = path
@@ -209,59 +229,59 @@ class PerceptionManager(BaseMembrane):
                 def on_created(self, event):
                     if not event.is_directory:
                         self.manager.trigger_event(
-                            'file_created',
+                            "file_created",
                             {
-                                'path': event.src_path,
-                                'monitor_id': self.monitor_id,
-                                'monitor_path': self.path
+                                "path": event.src_path,
+                                "monitor_id": self.monitor_id,
+                                "monitor_path": self.path,
                             },
-                            source=f'watchdog:{self.monitor_id}'
+                            source=f"watchdog:{self.monitor_id}",
                         )
                         if self.callback:
-                            self.callback('created', event.src_path)
+                            self.callback("created", event.src_path)
 
                 def on_modified(self, event):
                     if not event.is_directory:
                         self.manager.trigger_event(
-                            'file_modified',
+                            "file_modified",
                             {
-                                'path': event.src_path,
-                                'monitor_id': self.monitor_id,
-                                'monitor_path': self.path
+                                "path": event.src_path,
+                                "monitor_id": self.monitor_id,
+                                "monitor_path": self.path,
                             },
-                            source=f'watchdog:{self.monitor_id}'
+                            source=f"watchdog:{self.monitor_id}",
                         )
                         if self.callback:
-                            self.callback('modified', event.src_path)
+                            self.callback("modified", event.src_path)
 
                 def on_deleted(self, event):
                     if not event.is_directory:
                         self.manager.trigger_event(
-                            'file_deleted',
+                            "file_deleted",
                             {
-                                'path': event.src_path,
-                                'monitor_id': self.monitor_id,
-                                'monitor_path': self.path
+                                "path": event.src_path,
+                                "monitor_id": self.monitor_id,
+                                "monitor_path": self.path,
                             },
-                            source=f'watchdog:{self.monitor_id}'
+                            source=f"watchdog:{self.monitor_id}",
                         )
                         if self.callback:
-                            self.callback('deleted', event.src_path)
+                            self.callback("deleted", event.src_path)
 
                 def on_moved(self, event):
                     if not event.is_directory:
                         self.manager.trigger_event(
-                            'file_moved',
+                            "file_moved",
                             {
-                                'src_path': event.src_path,
-                                'dest_path': event.dest_path,
-                                'monitor_id': self.monitor_id,
-                                'monitor_path': self.path
+                                "src_path": event.src_path,
+                                "dest_path": event.dest_path,
+                                "monitor_id": self.monitor_id,
+                                "monitor_path": self.path,
                             },
-                            source=f'watchdog:{self.monitor_id}'
+                            source=f"watchdog:{self.monitor_id}",
                         )
                         if self.callback:
-                            self.callback('moved', event.src_path, event.dest_path)
+                            self.callback("moved", event.src_path, event.dest_path)
 
             # 创建观察者
             observer = Observer()
@@ -272,17 +292,20 @@ class PerceptionManager(BaseMembrane):
             observer.start()
 
             # 保存观察者引用
-            self._monitors[monitor_id]['observer'] = observer
-            self._monitors[monitor_id]['event_handler'] = event_handler
-            self._monitors[monitor_id]['status'] = 'ACTIVE_WATCHING'
+            self._monitors[monitor_id]["observer"] = observer
+            self._monitors[monitor_id]["event_handler"] = event_handler
+            self._monitors[monitor_id]["status"] = "ACTIVE_WATCHING"
 
             # 更新数据库
             with self._get_connection() as conn:
-                conn.execute("""
+                conn.execute(
+                    """
                 UPDATE perception_monitors
                 SET status = 'ACTIVE_WATCHING'
                 WHERE monitor_id = ?
-                """, (monitor_id,))
+                """,
+                    (monitor_id,),
+                )
                 conn.commit()
 
             print(f"🚀 [Perception] Started async monitoring with watchdog: {path}")
@@ -309,63 +332,65 @@ class PerceptionManager(BaseMembrane):
             List[Dict]: 发现的资源列表
         """
         resources = []
-        bos_root = os.environ.get('BOS_ROOT', '')
+        bos_root = os.environ.get("BOS_ROOT", "")
 
         try:
-            if resource_type == 'document':
+            if resource_type == "document":
                 # 发现 Markdown 文档
                 for root, dirs, files in os.walk(bos_root):
-                    dirs[:] = [d for d in dirs if d not in ['.git', '__pycache__', '.venv', 'node_modules']]
+                    dirs[:] = [
+                        d for d in dirs if d not in [".git", "__pycache__", ".venv", "node_modules"]
+                    ]
                     for file in files:
-                        if file.endswith('.md'):
+                        if file.endswith(".md"):
                             full_path = os.path.join(root, file)
                             relative_path = os.path.relpath(full_path, bos_root)
-                            resources.append({
-                                'type': 'document',
-                                'path': relative_path,
-                                'size': os.path.getsize(full_path)
-                            })
+                            resources.append(
+                                {
+                                    "type": "document",
+                                    "path": relative_path,
+                                    "size": os.path.getsize(full_path),
+                                }
+                            )
                             if len(resources) >= 50:  # 限制结果数量
                                 break
                     if len(resources) >= 50:
                         break
 
-            elif resource_type == 'code':
+            elif resource_type == "code":
                 # 发现 Python 代码
                 for root, dirs, files in os.walk(bos_root):
-                    dirs[:] = [d for d in dirs if d not in ['.git', '__pycache__', '.venv', 'node_modules']]
+                    dirs[:] = [
+                        d for d in dirs if d not in [".git", "__pycache__", ".venv", "node_modules"]
+                    ]
                     for file in files:
-                        if file.endswith('.py'):
+                        if file.endswith(".py"):
                             full_path = os.path.join(root, file)
                             relative_path = os.path.relpath(full_path, bos_root)
-                            resources.append({
-                                'type': 'code',
-                                'path': relative_path,
-                                'size': os.path.getsize(full_path)
-                            })
+                            resources.append(
+                                {
+                                    "type": "code",
+                                    "path": relative_path,
+                                    "size": os.path.getsize(full_path),
+                                }
+                            )
                             if len(resources) >= 50:
                                 break
                     if len(resources) >= 50:
                         break
 
-            elif resource_type == 'api':
+            elif resource_type == "api":
                 # 发现 API 配置（简化实现）
                 # 实际应该扫描配置文件或代码中的 API 定义
-                resources.append({
-                    'type': 'api',
-                    'name': 'GitHub API',
-                    'endpoint': 'https://api.github.com'
-                })
-                resources.append({
-                    'type': 'api',
-                    'name': 'NPM API',
-                    'endpoint': 'https://registry.npmjs.org'
-                })
-                resources.append({
-                    'type': 'api',
-                    'name': 'PyPI API',
-                    'endpoint': 'https://pypi.org/pypi'
-                })
+                resources.append(
+                    {"type": "api", "name": "GitHub API", "endpoint": "https://api.github.com"}
+                )
+                resources.append(
+                    {"type": "api", "name": "NPM API", "endpoint": "https://registry.npmjs.org"}
+                )
+                resources.append(
+                    {"type": "api", "name": "PyPI API", "endpoint": "https://pypi.org/pypi"}
+                )
 
             print(f"🔍 [Perception] Discovered {len(resources)} {resource_type} resources")
 
@@ -374,7 +399,7 @@ class PerceptionManager(BaseMembrane):
 
         return resources
 
-    def trigger_event(self, event_type: str, event_data: dict, source: str = 'unknown') -> str:
+    def trigger_event(self, event_type: str, event_data: dict, source: str = "unknown") -> str:
         """
         触发事件
 
@@ -387,29 +412,35 @@ class PerceptionManager(BaseMembrane):
             str: 事件 ID
         """
         import hashlib
-        event_id = hashlib.md5(f"{event_type}_{time.time()}_{json.dumps(event_data)}".encode()).hexdigest()
+
+        event_id = hashlib.md5(
+            f"{event_type}_{time.time()}_{json.dumps(event_data)}".encode()
+        ).hexdigest()
 
         # 添加到事件队列
         event = {
-            'event_id': event_id,
-            'event_type': event_type,
-            'event_data': event_data,
-            'source': source,
-            'timestamp': time.time()
+            "event_id": event_id,
+            "event_type": event_type,
+            "event_data": event_data,
+            "source": source,
+            "timestamp": time.time(),
         }
 
         self._events.append(event)
 
         # 限制事件队列大小
         if len(self._events) > self._max_events:
-            self._events = self._events[-self._max_events // 2:]
+            self._events = self._events[-self._max_events // 2 :]
 
         # 记录到数据库
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
             INSERT INTO perception_events (event_id, event_type, event_data, source, timestamp)
             VALUES (?, ?, ?, ?, ?)
-            """, (event_id, event_type, json.dumps(event_data), source, time.time()))
+            """,
+                (event_id, event_type, json.dumps(event_data), source, time.time()),
+            )
             conn.commit()
 
         print(f"⚡ [Perception] Event triggered: {event_type}")
@@ -437,7 +468,7 @@ class PerceptionManager(BaseMembrane):
             List[Dict]: 事件列表
         """
         if event_type:
-            return [e for e in self._events if e['event_type'] == event_type][-limit:]
+            return [e for e in self._events if e["event_type"] == event_type][-limit:]
         else:
             return self._events[-limit:]
 
@@ -453,13 +484,13 @@ class PerceptionManager(BaseMembrane):
         """
         events_by_type = {}
         for event in self._events:
-            event_type = event['event_type']
+            event_type = event["event_type"]
             events_by_type[event_type] = events_by_type.get(event_type, 0) + 1
 
         return {
-            'active_monitors': len([m for m in self._monitors.values() if m['status'] == 'ACTIVE']),
-            'total_events': len(self._events),
-            'events_by_type': events_by_type
+            "active_monitors": len([m for m in self._monitors.values() if m["status"] == "ACTIVE"]),
+            "total_events": len(self._events),
+            "events_by_type": events_by_type,
         }
 
     def validate_internal_state(self) -> bool:

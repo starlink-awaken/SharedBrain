@@ -38,7 +38,7 @@ class TestDynamicDigestion(unittest.TestCase):
                 {"intent": "扫描内存泄漏", "caps": ["infra.scan"], "eu": 0.5, "deps": []},
                 {"intent": "重写内存管理逻辑", "caps": ["code.python"], "eu": 2.0, "deps": [0]}
             ]
-            """
+            """,
         }
 
         # 2. 摄入
@@ -51,6 +51,7 @@ class TestDynamicDigestion(unittest.TestCase):
         self.assertEqual(len(sub_particles), 2)
         self.assertEqual(sub_particles[1].dependencies[0], sub_particles[0].id)
         self.assertIn("infra.scan", sub_particles[0].required_capabilities)
+
 
 if __name__ == "__main__":
     unittest.main()

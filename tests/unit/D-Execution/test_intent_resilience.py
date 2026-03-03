@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -54,6 +53,7 @@ class TestIntentResilience(unittest.TestCase):
             p.stage = MetabolicStage.ABSORBED
 
         self.assertEqual(p.stage, MetabolicStage.ABSORBED)
+
 
 if __name__ == "__main__":
     unittest.main()

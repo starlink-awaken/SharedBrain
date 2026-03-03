@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,6 +28,7 @@ from base_membrane import BaseMembrane
 # from role_manager import RoleManager
 # from role_profile import RoleProfile
 # from intent_particle import IntentParticle
+
 
 class CapabilityMatcher(BaseMembrane):
     """能力撮合器 - 智力资源的精准匹配引擎"""
@@ -85,7 +85,7 @@ class CapabilityMatcher(BaseMembrane):
                     matched = True
                     break
             if not matched:
-                return 0.0 # 强制性需求未满足
+                return 0.0  # 强制性需求未满足
 
         # 基础分：1.0 (表示全部满足)
         # 额外加分：如果 expertise 包含更具体的匹配
@@ -110,4 +110,3 @@ class CapabilityMatcher(BaseMembrane):
             如果角色管理器已初始化则返回 True。
         """
         return self.role_manager is not None
-

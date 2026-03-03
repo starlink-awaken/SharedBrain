@@ -1,8 +1,8 @@
 # Intent Metabolism System (IMS) 架构设计
 
-**版本**: 1.0.0  
-**作者**: @Kiro  
-**日期**: 2026-03-02  
+**版本**: 1.0.0
+**作者**: @Kiro
+**日期**: 2026-03-02
 **状态**: 架构推演完成，待审批
 
 ---
@@ -47,10 +47,10 @@
 
 ### 符合的物理法则
 
-✅ **Rule-R (资源守恒)**: 任务分配前检查 EU 余额  
-✅ **Rule-F (意图摄食)**: 任务作为"食物"，获取负熵  
-✅ **Rule-S (递归自省)**: 执行经验反向传播到 L2  
-✅ **Rule-C (连续性法则)**: 任务状态持久化  
+✅ **Rule-R (资源守恒)**: 任务分配前检查 EU 余额
+✅ **Rule-F (意图摄食)**: 任务作为"食物"，获取负熵
+✅ **Rule-S (递归自省)**: 执行经验反向传播到 L2
+✅ **Rule-C (连续性法则)**: 任务状态持久化
 ✅ **Rule-E (进化扩散法则)**: 成功模式通过原型库扩散
 
 ---
@@ -119,10 +119,10 @@
 class IntentDigestor(BaseMembrane):
     def ingest(self, intent: str, context: Dict) -> str:
         """摄入外部任务，返回 root_particle_id"""
-        
+
     def digest(self, particle_id: str) -> List[str]:
         """消化任务，分解为子任务，返回 sub_particle_ids"""
-        
+
     def build_dag(self, root_particle_id: str) -> TaskDAG:
         """构建任务依赖图"""
 ```
@@ -142,10 +142,10 @@ class IntentDigestor(BaseMembrane):
 class CapabilityMatcher(BaseMembrane):
     def match(self, particle: IntentParticle) -> Optional[str]:
         """为任务粒子匹配最佳 Agent"""
-        
+
     def score_agent(self, particle: IntentParticle, agent_id: str) -> float:
         """计算 Agent 匹配分数（Symphony 算法）"""
-        
+
     def assign(self, particle_id: str, agent_id: str) -> bool:
         """分配任务给 Agent，通过 A2A 协议发送"""
 ```
@@ -165,13 +165,13 @@ class CapabilityMatcher(BaseMembrane):
 class MetabolicMonitor(BaseMembrane):
     def track(self, particle_id: str, event: LifecycleEvent) -> None:
         """追踪任务生命周期事件"""
-        
+
     def get_status(self, particle_id: str) -> ParticleStatus:
         """获取任务粒子状态"""
-        
+
     def trigger_dependents(self, particle_id: str) -> List[str]:
         """触发依赖此任务的其他任务"""
-        
+
     def sediment_experience(self, particle_id: str) -> None:
         """将执行经验沉淀到 D-Memory"""
 ```
@@ -186,38 +186,38 @@ class MetabolicMonitor(BaseMembrane):
 @dataclass
 class IntentParticle:
     """意图粒子 - 任务的物质化表示"""
-    
+
     # 身份
     id: str
     parent_id: Optional[str]
-    
+
     # 意图
     intent: str  # 任务描述
     intent_hash: str  # 用于去重和检索
-    
+
     # 生命周期
     lifecycle_stage: LifecycleStage
     birth_time: float
     death_time: Optional[float]
-    
+
     # 能量
     energy_cost: float  # EU 消耗预估
     energy_yield: float  # Nectar 产出预估
     actual_cost: Optional[float]  # 实际消耗
     actual_yield: Optional[float]  # 实际产出
-    
+
     # 能力
     required_capabilities: List[str]
     symphony_phase: int  # 1-4
-    
+
     # 依赖
     dependencies: List[str]  # 依赖的其他粒子 ID
     dependents: List[str]  # 依赖此粒子的其他粒子 ID
-    
+
     # 分配
     assigned_agent: Optional[str]
     assignment_time: Optional[float]
-    
+
     # 上下文
     metabolic_context: Dict  # 执行上下文
     risk_assessment: Optional[Dict]  # 风险评估结果
@@ -229,7 +229,7 @@ class IntentParticle:
 ```python
 class LifecycleStage(Enum):
     """任务粒子的生命周期阶段"""
-    
+
     INGESTED = "ingested"  # 已摄入
     DIGESTING = "digesting"  # 消化中（分解）
     ABSORBED = "absorbed"  # 已吸收（已分配）
@@ -244,14 +244,14 @@ class LifecycleStage(Enum):
 @dataclass
 class TaskDAG:
     """任务依赖图"""
-    
+
     root_id: str
     nodes: Dict[str, IntentParticle]
     edges: List[Tuple[str, str]]  # (from_id, to_id)
-    
+
     def topological_sort(self) -> List[List[str]]:
         """拓扑排序，返回可并行执行的批次"""
-        
+
     def get_ready_tasks(self) -> List[str]:
         """获取所有依赖已满足的任务"""
 ```
@@ -354,7 +354,7 @@ EnergyLedger.reward_nectar(agent_id, nectar, particle.id)
 ```python
 class MetabolicRegulator:
     """代谢调节器 - 根据能量状态调整任务摄入速率"""
-    
+
     def regulate_intake_rate(self) -> float:
         """返回当前推荐的任务摄入速率 (tasks/min)"""
         system_energy = EnergyLedger.get_system_balance()
@@ -431,20 +431,20 @@ if particle.lifecycle_stage == LifecycleStage.EXCRETED:
 ```python
 class MetabolicPatternLearner:
     """学习高效的代谢路径"""
-    
+
     def learn(self):
         # 从 D-Memory 检索执行历史
         histories = MemoryLedger.query_recent_executions(limit=1000)
-        
+
         # 识别高效模式
         efficient_patterns = [
-            h for h in histories 
+            h for h in histories
             if h.energy_efficiency > 1.5
         ]
-        
+
         # 聚类分析
         clusters = self.cluster_by_intent_type(efficient_patterns)
-        
+
         # 为每个聚类生成"最佳实践"
         for cluster in clusters:
             best_practice = self.extract_best_practice(cluster)
@@ -457,12 +457,12 @@ class MetabolicPatternLearner:
 ```python
 class CoordinationStrategyOptimizer:
     """优化任务分配策略"""
-    
+
     def optimize(self):
         # Active-Zero 学习
         # Explore: 尝试新的分配策略
         # Exploit: 使用已知最优策略
-        
+
         if random.random() < self.exploration_rate:
             # 探索：随机调整 Symphony 协议参数
             new_params = self.mutate_symphony_params()
@@ -470,7 +470,7 @@ class CoordinationStrategyOptimizer:
         else:
             # 利用：使用当前最优参数
             self.apply_params(self.best_params)
-        
+
         # 根据反馈更新最优参数
         if self.current_performance > self.best_performance:
             self.best_params = self.current_params
@@ -481,18 +481,18 @@ class CoordinationStrategyOptimizer:
 ```python
 class L2PropagationEngine:
     """将 L4 经验反向传播到 L2 规则"""
-    
+
     def propagate(self):
         # 识别普遍有效的模式
         universal_patterns = self.identify_universal_patterns()
-        
+
         for pattern in universal_patterns:
             # 生成 RFC 提案
             rfc = self.generate_rfc(pattern)
-            
+
             # 提交到 RFC 流程
             RFCManager.submit(rfc)
-            
+
             # 如果通过，更新 L2 规则
             if rfc.status == "APPROVED":
                 self.update_l2_rule(rfc)
@@ -648,33 +648,33 @@ class L2PropagationEngine:
 
 ### 与微内核分形架构的一致性: 95%
 
-✅ 每个组件都是独立的 Organ，继承 BaseMembrane  
-✅ 通过 BOS-URI 访问，符合全息拓扑路由  
-✅ 配置驱动，原型库扩展  
+✅ 每个组件都是独立的 Organ，继承 BaseMembrane
+✅ 通过 BOS-URI 访问，符合全息拓扑路由
+✅ 配置驱动，原型库扩展
 ⚠️ 需要确保不引入中心化的单点
 
 ### 与物理法则的一致性: 100%
 
-✅ Rule-R: 任务分配前检查 EU，符合资源守恒  
-✅ Rule-F: 任务作为"意图摄食"，获取负熵  
-✅ Rule-S: 执行经验反向传播到 L2，递归自省  
-✅ Rule-C: 任务状态持久化，连续性法则  
+✅ Rule-R: 任务分配前检查 EU，符合资源守恒
+✅ Rule-F: 任务作为"意图摄食"，获取负熵
+✅ Rule-S: 执行经验反向传播到 L2，递归自省
+✅ Rule-C: 任务状态持久化，连续性法则
 ✅ Rule-E: 成功模式通过原型库扩散，进化扩散
 
 ### 与 6 大功能域的一致性: 90%
 
-✅ D-Execution: 自然的职责扩展  
-✅ D-Economy: 深度集成能量系统  
-✅ D-Memory: 经验指导任务分配  
-✅ D-Immunity: 前置风险评估  
-✅ D-Genesis: 能力演化  
-✅ D-Excretion: 失败任务处理  
+✅ D-Execution: 自然的职责扩展
+✅ D-Economy: 深度集成能量系统
+✅ D-Memory: 经验指导任务分配
+✅ D-Immunity: 前置风险评估
+✅ D-Genesis: 能力演化
+✅ D-Excretion: 失败任务处理
 ⚠️ 需要定义清晰的接口契约
 
 ### 与 Symphony 协议的一致性: 100%
 
-✅ Phase 1-4 直接映射到任务分配  
-✅ 能力匹配算法基于 Symphony 打分  
+✅ Phase 1-4 直接映射到任务分配
+✅ 能力匹配算法基于 Symphony 打分
 ✅ 协议本身可以演化
 
 ---
@@ -721,9 +721,8 @@ class L2PropagationEngine:
 
 ---
 
-**[Kiro 签名]**  
-Version: 1.0.0  
-Date: 2026-03-02  
-Status: Architecture Design Complete, Pending Approval  
+**[Kiro 签名]**
+Version: 1.0.0
+Date: 2026-03-02
+Status: Architecture Design Complete, Pending Approval
 Commitment: 符合 SOUL 哲学，为 SharedBrain 的长期演化奠定基础
-

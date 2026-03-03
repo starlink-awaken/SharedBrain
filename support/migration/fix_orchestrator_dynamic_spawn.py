@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -10,7 +9,7 @@
 
 import re
 
-with open('organs/D-Execution/organs/agent_orchestrator.py') as f:
+with open("organs/D-Execution/organs/agent_orchestrator.py") as f:
     content = f.read()
 
 replacement = """
@@ -79,7 +78,12 @@ replacement = """
         return None
 """
 
-new_content = re.sub(r'    def _resolve_target\(self, task_id: str, capability: str\) -> str \| None:.*?(?=    def dispatch_tasks)', replacement, content, flags=re.DOTALL)
+new_content = re.sub(
+    r"    def _resolve_target\(self, task_id: str, capability: str\) -> str \| None:.*?(?=    def dispatch_tasks)",
+    replacement,
+    content,
+    flags=re.DOTALL,
+)
 
-with open('organs/D-Execution/organs/agent_orchestrator.py', 'w') as f:
+with open("organs/D-Execution/organs/agent_orchestrator.py", "w") as f:
     f.write(new_content)

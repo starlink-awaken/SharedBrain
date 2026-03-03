@@ -1,8 +1,8 @@
 # IMS 补充设计 - 执行摘要
 
-**版本**: 2.0.0  
-**日期**: 2026-03-02  
-**推演者**: @Kiro  
+**版本**: 2.0.0
+**日期**: 2026-03-02
+**推演者**: @Kiro
 **状态**: 补充设计完成（含基因记忆和多模态存储），待审批
 
 ---
@@ -140,34 +140,34 @@ Layer 3: 行为审计 (Behavioral) - 运行时检查，效果如何？
 1. IntentDigestor 分解任务
    ├─ 确定需要修改的文件
    └─ 初始化 SharedMemory
-   
+
 2. WorkspaceManager 创建 Sandbox
    ├─ 复制可写文件（Copy-on-Write）
    └─ 符号链接只读文件
-   
+
 3. Agent 在 Sandbox 中执行
    ├─ 使用 TransientMemory（临时）
    ├─ 使用 PrivateMemory（个人经验）
    └─ 使用 SharedMemory（协作）
-   
+
 4. Agent 完成，提交到 Staging
    ├─ 收集修改的文件
    ├─ 生成 diff
    └─ 清理 TransientMemory
-   
+
 5. AuditEngine 三层审计
    ├─ Syntax Audit（语法）
    ├─ Semantic Audit（语义）
    └─ Behavioral Audit（行为）
-   
+
 6. 审计结果处理
    ├─ Approved → 合并到 Master
    ├─ Requires Approval → 人工审批
    └─ Rejected → 返回 Agent 修复
-   
+
 7. 合并到 Master（原子性）
    └─ 记录到 ConsensusMemory
-   
+
 8. 清理
    ├─ 清理 Sandbox（延迟）
    └─ 清理 SharedMemory
@@ -309,12 +309,12 @@ Layer 3: 行为审计 (Behavioral) - 运行时检查，效果如何？
 
 ---
 
-**[Kiro 签名]**  
-补充设计完成日期: 2026-03-02  
-更新日期: 2026-03-02（加入基因记忆和多模态存储）  
-推演耗时: 12 + 8 = 20 个思考步骤  
-哲学一致性: 100%  
-架构一致性: 95%  
+**[Kiro 签名]**
+补充设计完成日期: 2026-03-02
+更新日期: 2026-03-02（加入基因记忆和多模态存储）
+推演耗时: 12 + 8 = 20 个思考步骤
+哲学一致性: 100%
+架构一致性: 95%
 推荐度: ⭐⭐⭐⭐⭐
 
 **等待 @Prime 的审批和指示。**

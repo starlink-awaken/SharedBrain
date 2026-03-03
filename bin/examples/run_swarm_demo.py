@@ -17,8 +17,8 @@ import time
 import uuid
 
 # Ensure the root of the project is in the path
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-sys.path.insert(0, os.path.join(project_root, 'nucleus'))
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(project_root, "nucleus"))
 
 try:
     microkernel = importlib.import_module("Z-Microkernel.organs.bos_agent_router_bridge")
@@ -29,16 +29,18 @@ except Exception as e:
     print(f"Failed to import routing bridge: {e}")
     sys.exit(1)
 
+
 def setup_db():
     """Ensure the SQLite DB and table exist for the demo."""
-    db_path = os.path.expanduser('~/.bos-mcp/messages.db')
+    db_path = os.path.expanduser("~/.bos-mcp/messages.db")
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
     if os.path.exists(db_path):
         os.remove(db_path)
 
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
-    cursor.execute('''
+    cursor.execute(
+        """
         CREATE TABLE IF NOT EXISTS messages (
             id TEXT PRIMARY KEY,
             source TEXT,
@@ -50,15 +52,18 @@ def setup_db():
             status TEXT,
             created_at REAL
         )
-    ''')
+    """
+    )
     conn.commit()
     conn.close()
     print(f"Cleaned up and initialized message DB at {db_path}")
+
 
 def print_step(title):
     print(f"\n{'='*50}")
     print(f"[{time.strftime('%H:%M:%S')}] {title}")
     print(f"{'='*50}")
+
 
 def simulate_passive_worker(role_name, required_phase):
     print(f"[{role_name}] Online and waiting for Phase {required_phase} tasks...")
@@ -70,10 +75,10 @@ def simulate_passive_worker(role_name, required_phase):
         for msg in messages:
             print(f"[{role_name}] Received task: {msg['summary']}")
             print(f"[{role_name}] Executing logic for Phase {required_phase}...")
-            time.sleep(1) # Thinking...
+            time.sleep(1)  # Thinking...
 
             # Ack the message
-            agent_ack(msg['id'])
+            agent_ack(msg["id"])
 
             # Simulate worker sending result back to the Master
             result_msg = f"Phase {required_phase} completed. Output ready."
@@ -82,11 +87,12 @@ def simulate_passive_worker(role_name, required_phase):
                 target="Sisyphus",
                 phase=required_phase,
                 summary=f"{role_name} Output",
-                content=result_msg
+                content=result_msg,
             )
             print(f"[{role_name}] Sent results back to Master.")
     else:
         print(f"[{role_name}] No messages received.")
+
 
 def main():
     print_step("INIT: Microkernel & Registry Setup")
@@ -103,7 +109,9 @@ def main():
     print("OpenCode Session Initialized.")
     master_id = "Sisyphus"
     print(f"Binding process to Master Role: {master_id}")
-    print(f"[{master_id}] Logged in successfully. Inheriting traits, permissions, and memory constraints.")
+    print(
+        f"[{master_id}] Logged in successfully. Inheriting traits, permissions, and memory constraints."
+    )
 
     # 3. Project Creation & Discovery
     print_step("3. Sisyphus: Project Initialization & Discovery")
@@ -118,7 +126,7 @@ def main():
         target="Rhodes",
         phase=1,
         summary="Design system architecture",
-        content="Please design the database schema for the new user module."
+        content="Please design the database schema for the new user module.",
     )
     print(f"[{master_id}] Message sent. ID: {msg_id_1}")
 
@@ -132,7 +140,7 @@ def main():
     responses = agent_receive(target=master_id)
     for r in responses:
         print(f"[{master_id}] Inbox Message: {r['summary']} - {r['content']}")
-        agent_ack(r['id'])
+        agent_ack(r["id"])
 
     print(f"[{master_id}] Reviewing architecture... Approved. Sending to CodeSmith.")
     msg_id_2 = agent_send(
@@ -140,7 +148,7 @@ def main():
         target="CodeSmith",
         phase=2,
         summary="Implement architecture",
-        content="Here is the schema from Rhodes. Please write the SQL setup scripts."
+        content="Here is the schema from Rhodes. Please write the SQL setup scripts.",
     )
     print(f"[{master_id}] Message sent. ID: {msg_id_2}")
 
@@ -153,10 +161,11 @@ def main():
     time.sleep(0.5)
     final_responses = agent_receive(target=master_id)
     for r in final_responses:
-         print(f"[{master_id}] Inbox Message: {r['summary']} - {r['content']}")
-         agent_ack(r['id'])
+        print(f"[{master_id}] Inbox Message: {r['summary']} - {r['content']}")
+        agent_ack(r["id"])
 
     print(f"[{master_id}] All phases complete. Closing Workspace {task_id}.")
+
 
 if __name__ == "__main__":
     main()

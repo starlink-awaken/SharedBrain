@@ -31,7 +31,6 @@ MISSING_AUTHORITY_FIXES = {
     "docs/sessions/P1.1_ast_path_scanner_summary.md": "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md",
     "docs/sessions/P1.5_cognitive_bus_api_improvement_summary.md": "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md",
     "docs/sessions/hardcoded_paths_report.md": "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md",
-
     # docs/90-internal/
     "docs/90-internal/CLEANUP_LOG.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
     "docs/90-internal/DIGESTION_LEDGER.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
@@ -42,7 +41,6 @@ MISSING_AUTHORITY_FIXES = {
     "docs/90-internal/WORKSPACE_COGNITIVE_MAP.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
     "docs/90-internal/testing/TESTING_STANDARDS.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
     "docs/90-internal/testing/TESTING_WORKFLOW.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
-
     # docs/99-analysis/
     "docs/99-analysis/README.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
     "docs/99-analysis/architecture-overview.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
@@ -63,7 +61,6 @@ MISSING_AUTHORITY_FIXES = {
     "docs/99-analysis/quick-reference.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
     "docs/99-analysis/startup-flow.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
     "docs/99-analysis/symphony-protocol.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
-
     # conductor/
     "conductor/index.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
     "conductor/tracks.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
@@ -72,11 +69,9 @@ MISSING_AUTHORITY_FIXES = {
     "conductor/tech-stack.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
     "conductor/product-guidelines.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
     "conductor/code_styleguides/python.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md",
-
     # Special files
     "nucleus/Z-Core/L1-Intent/COMPUTE_FRAMEWORK.md": "SELF",
     "nucleus/Z-Core/L1-Intent/HIVE_WISDOM.md": "SELF",
-
     # organs/D-Genesis/rules/
     "organs/D-Genesis/organs/R3-ACT-GEN-meta-rules-v6-draft.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md",
     "organs/D-Genesis/organs/R3-ACT-GEN-new_agents.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md",
@@ -87,17 +82,13 @@ MISSING_AUTHORITY_FIXES = {
     "organs/D-Genesis/rules/R2-HER-GEN-system-hygiene-standard.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md",
     "organs/D-Genesis/rules/R2-HER-GEN-system-interface-standard.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md",
     "organs/D-Genesis/rules/R2-HER-GEN-system-layering.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md",
-
     # organs/D-Excretion/rules/
     "organs/D-Excretion/rules/R2-HER-EXC-08-digital-oblivion-axiom.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md",
     "organs/D-Excretion/rules/R2-HER-EXC-retention-trash.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md",
-
     # organs/D-Immunity/
     "organs/D-Immunity/SECURITY.md": "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-04_membrane_specification.md",
-
     # tests/
     "tests/INDEX.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md",
-
     # Root level
     "AGENTS.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md",
     "CONTRIBUTING.md": "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md",
@@ -106,19 +97,64 @@ MISSING_AUTHORITY_FIXES = {
 
 BROKEN_REFERENCE_FIXES = [
     # (file_path, old_authority, new_authority)
-    ("nucleus/Z-Core/L2-Law/README.md", "nucleus/Z-Core/L0-Genome/", "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md"),
-    ("nucleus/Z-Core/L1-Intent/README.md", "nucleus/Z-Core/L0-Genome/", "nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md"),
-    ("nucleus/Z-Core/L2-Law/rules/R2-ACT-SYS-AX01-00_Truth_Seeking_Protocol.md", "SOUL.md Axiom (S2), (S6)", "SOUL.md"),
-    ("organs/D-Genesis/rules/R2-HER-GEN-creation-protocol.md", "02-Law/01-constitution/charter.md", "nucleus/Z-Core/L2-Law/rules/R2-ACT-SYS-CT01-law_08_charter.md"),
-    ("organs/D-Genesis/rules/R2-HER-GEN-semantic-filesystem.md", "00-soul/02-morphogenesis/03-agent-ontology.md", "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md"),
-    ("organs/D-Genesis/rules/R2-HER-GEN-system-interface-standard.md", "00-soul/02-morphogenesis/03-agent-ontology.md", "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md"),
-    ("organs/D-Genesis/rules/R2-HER-GEN-system-hygiene-standard.md", "00-soul/02-morphogenesis/03-agent-ontology.md", "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md"),
-    ("organs/D-Genesis/rules/R2-HER-GEN-system-layering.md", "00-soul/02-morphogenesis/03-agent-ontology.md", "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md"),
-    ("organs/D-Genesis/rules/R2-HER-GEN-b-os-physiological-systems-mapping.md", "00-soul/02-morphogenesis/03-agent-ontology.md", "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md"),
-    ("organs/D-Genesis/rules/R2-HER-GEN-03-system-entropy-standard.md", "00-soul/02-morphogenesis/03-agent-ontology.md", "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md"),
-    ("nucleus/Z-Core/L1-Intent/COMPUTE_FRAMEWORK.md", "Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md", "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md"),
+    (
+        "nucleus/Z-Core/L2-Law/README.md",
+        "nucleus/Z-Core/L0-Genome/",
+        "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md",
+    ),
+    (
+        "nucleus/Z-Core/L1-Intent/README.md",
+        "nucleus/Z-Core/L0-Genome/",
+        "nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md",
+    ),
+    (
+        "nucleus/Z-Core/L2-Law/rules/R2-ACT-SYS-AX01-00_Truth_Seeking_Protocol.md",
+        "SOUL.md Axiom (S2), (S6)",
+        "SOUL.md",
+    ),
+    (
+        "organs/D-Genesis/rules/R2-HER-GEN-creation-protocol.md",
+        "02-Law/01-constitution/charter.md",
+        "nucleus/Z-Core/L2-Law/rules/R2-ACT-SYS-CT01-law_08_charter.md",
+    ),
+    (
+        "organs/D-Genesis/rules/R2-HER-GEN-semantic-filesystem.md",
+        "00-soul/02-morphogenesis/03-agent-ontology.md",
+        "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md",
+    ),
+    (
+        "organs/D-Genesis/rules/R2-HER-GEN-system-interface-standard.md",
+        "00-soul/02-morphogenesis/03-agent-ontology.md",
+        "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md",
+    ),
+    (
+        "organs/D-Genesis/rules/R2-HER-GEN-system-hygiene-standard.md",
+        "00-soul/02-morphogenesis/03-agent-ontology.md",
+        "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md",
+    ),
+    (
+        "organs/D-Genesis/rules/R2-HER-GEN-system-layering.md",
+        "00-soul/02-morphogenesis/03-agent-ontology.md",
+        "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md",
+    ),
+    (
+        "organs/D-Genesis/rules/R2-HER-GEN-b-os-physiological-systems-mapping.md",
+        "00-soul/02-morphogenesis/03-agent-ontology.md",
+        "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md",
+    ),
+    (
+        "organs/D-Genesis/rules/R2-HER-GEN-03-system-entropy-standard.md",
+        "00-soul/02-morphogenesis/03-agent-ontology.md",
+        "nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ON01-02_agent_ontology.md",
+    ),
+    (
+        "nucleus/Z-Core/L1-Intent/COMPUTE_FRAMEWORK.md",
+        "Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md",
+        "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md",
+    ),
     ("AGENTS.md", "path/to/rule.md", "nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md"),
 ]
+
 
 def add_authority_field(file_path: str, authority: str) -> bool:
     """Add Authority field to a file missing it."""
@@ -128,10 +164,10 @@ def add_authority_field(file_path: str, authority: str) -> bool:
             print(f"⚠️  File not found: {file_path}")
             return False
 
-        content = full_path.read_text(encoding='utf-8')
+        content = full_path.read_text(encoding="utf-8")
 
         # Check if frontmatter exists
-        if not content.startswith('---'):
+        if not content.startswith("---"):
             # Add frontmatter with Authority
             new_content = f"""---
 Type: Markdown
@@ -142,25 +178,26 @@ Authority: {authority}
 {content}"""
         else:
             # Add Authority after frontmatter opening
-            lines = content.split('\n')
+            lines = content.split("\n")
             insert_pos = 1
 
             # Find first key-value pair
             for i, line in enumerate(lines[1:], 1):
-                if ':' in line and not line.startswith('#'):
+                if ":" in line and not line.startswith("#"):
                     insert_pos = i
                     break
 
             # Insert Authority field
             lines.insert(insert_pos, f"Authority: {authority}")
-            new_content = '\n'.join(lines)
+            new_content = "\n".join(lines)
 
-        full_path.write_text(new_content, encoding='utf-8')
+        full_path.write_text(new_content, encoding="utf-8")
         print(f"✓ Added Authority to {file_path}")
         return True
     except Exception as e:
         print(f"✗ Failed to add Authority to {file_path}: {e}")
         return False
+
 
 def fix_broken_reference(file_path: str, old_authority: str, new_authority: str) -> bool:
     """Fix a broken Authority reference."""
@@ -170,11 +207,11 @@ def fix_broken_reference(file_path: str, old_authority: str, new_authority: str)
             print(f"⚠️  File not found: {file_path}")
             return False
 
-        content = full_path.read_text(encoding='utf-8')
+        content = full_path.read_text(encoding="utf-8")
 
         # Replace broken reference
         # Handle multi-line Authority blocks
-        if 'Authority:' in content:
+        if "Authority:" in content:
             # Simple replacement
             pattern = r'(Authority:\s*)([^\n\'"]*)'
 
@@ -187,7 +224,7 @@ def fix_broken_reference(file_path: str, old_authority: str, new_authority: str)
             new_content = re.sub(pattern, replace_func, content, flags=re.MULTILINE)
 
             if new_content != content:
-                full_path.write_text(new_content, encoding='utf-8')
+                full_path.write_text(new_content, encoding="utf-8")
                 print(f"✓ Fixed reference in {file_path}")
                 return True
             else:
@@ -198,6 +235,7 @@ def fix_broken_reference(file_path: str, old_authority: str, new_authority: str)
     except Exception as e:
         print(f"✗ Failed to fix reference in {file_path}: {e}")
         return False
+
 
 def main():
     """Main function to apply all fixes."""
@@ -226,6 +264,7 @@ def main():
     print("1. Run authority audit to verify: python bin/devtools/authority_audit.py")
     print("2. Review results to ensure all issues are resolved")
     print("=" * 80)
+
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -38,23 +37,27 @@ class MockEnergyLedger:
         cost = 1.0  # 简化成本
         if self.balance >= cost:
             self.balance -= cost
-            self.transactions.append({
-                'agent_id': agent_id,
-                'operation': operation,
-                'amount': -cost,
-                'balance_after': self.balance
-            })
+            self.transactions.append(
+                {
+                    "agent_id": agent_id,
+                    "operation": operation,
+                    "amount": -cost,
+                    "balance_after": self.balance,
+                }
+            )
             return self.balance
         raise ValueError("Insufficient balance")
 
     def credit_eu(self, amount, memo=""):
         self.balance += amount
-        self.transactions.append({
-            'agent_id': '@Prime',
-            'operation': 'CREDIT',
-            'amount': amount,
-            'balance_after': self.balance
-        })
+        self.transactions.append(
+            {
+                "agent_id": "@Prime",
+                "operation": "CREDIT",
+                "amount": amount,
+                "balance_after": self.balance,
+            }
+        )
         return self.balance
 
 
@@ -65,16 +68,13 @@ class MockImmunityGuard:
         self.threats = []
 
     def log_threat(self, agent_id, event, args, level):
-        self.threats.append({
-            'agent_id': agent_id,
-            'event': event,
-            'level': level,
-            'timestamp': time.time()
-        })
+        self.threats.append(
+            {"agent_id": agent_id, "event": event, "level": level, "timestamp": time.time()}
+        )
 
     def get_violation_score(self, agent_id):
-        agent_threats = [t for t in self.threats if t['agent_id'] == agent_id]
-        return sum(t['level'] ** 2 for t in agent_threats)
+        agent_threats = [t for t in self.threats if t["agent_id"] == agent_id]
+        return sum(t["level"] ** 2 for t in agent_threats)
 
 
 class MockTaskRegistry:
@@ -85,16 +85,16 @@ class MockTaskRegistry:
 
     def create_task(self, task_id, summary, capability_req):
         self.tasks[task_id] = {
-            'id': task_id,
-            'summary': summary,
-            'capability_req': capability_req,
-            'status': 'PENDING'
+            "id": task_id,
+            "summary": summary,
+            "capability_req": capability_req,
+            "status": "PENDING",
         }
         return task_id
 
     def update_task_status(self, task_id, status):
         if task_id in self.tasks:
-            self.tasks[task_id]['status'] = status
+            self.tasks[task_id]["status"] = status
 
 
 # ════════════════════════════════════════════════════════════════
@@ -116,30 +116,30 @@ class TestMultiAgentCollaboration:
         tasks = [
             {"id": "task-1", "summary": "扫描", "cap": "infra.scan"},
             {"id": "task-2", "summary": "重构", "cap": "code.refinement"},
-            {"id": "task-3", "summary": "审计", "cap": "audit.arch"}
+            {"id": "task-3", "summary": "审计", "cap": "audit.arch"},
         ]
 
         # 3. 分配给 Agent
         agent_assignments = {
             "task-1": "agent-scanner-001",
             "task-2": "agent-refiner-001",
-            "task-3": "agent-auditor-001"
+            "task-3": "agent-auditor-001",
         }
 
         # 4. 执行任务
         task_results = {}
         for task in tasks:
-            task_results[task['id']] = {
-                'status': 'COMPLETED',
-                'agent': agent_assignments[task['id']],
-                'result': f"Completed {task['summary']}"
+            task_results[task["id"]] = {
+                "status": "COMPLETED",
+                "agent": agent_assignments[task["id"]],
+                "result": f"Completed {task['summary']}",
             }
 
         # 验证
         assert vision_id.startswith("VIS-")
         assert len(tasks) == 3
         assert len(agent_assignments) == 3
-        assert all(r['status'] == 'COMPLETED' for r in task_results.values())
+        assert all(r["status"] == "COMPLETED" for r in task_results.values())
 
     def test_concurrent_agent_execution(self):
         """并发 Agent 执行"""
@@ -151,19 +151,15 @@ class TestMultiAgentCollaboration:
         # 模拟并发执行
         for agent in agents:
             # 每个 Agent 执行独立任务
-            result = {
-                'agent': agent,
-                'task': f"task-for-{agent}",
-                'status': 'COMPLETED'
-            }
+            result = {"agent": agent, "task": f"task-for-{agent}", "status": "COMPLETED"}
             results.append(result)
 
         # 验证所有 Agent 都完成
         assert len(results) == 3
-        assert all(r['status'] == 'COMPLETED' for r in results)
+        assert all(r["status"] == "COMPLETED" for r in results)
 
         # 验证无冲突
-        agent_ids = [r['agent'] for r in results]
+        agent_ids = [r["agent"] for r in results]
         assert len(set(agent_ids)) == len(agent_ids)  # 无重复
 
 
@@ -194,8 +190,8 @@ class TestEconomyMetabolismFlow:
 
         # 验证交易记录
         for _i, tx in enumerate(ledger.transactions):
-            assert tx['amount'] < 0
-            assert tx['operation'] == 'TASK_EXECUTION'
+            assert tx["amount"] < 0
+            assert tx["operation"] == "TASK_EXECUTION"
 
     def test_reward_distribution_after_task_completion(self):
         """任务完成后奖励分配"""
@@ -326,7 +322,7 @@ class TestFullSystemIntegration:
         tasks.update_task_status(task_id, "COMPLETED")
 
         # 验证
-        assert tasks.tasks[task_id]['status'] == 'COMPLETED'
+        assert tasks.tasks[task_id]["status"] == "COMPLETED"
         # 初始 100,000 - 1 (扣除) + 50 (奖励) = 100,049
         assert ledger.get_balance() == 100_049.0
 
@@ -345,7 +341,7 @@ class TestFullSystemIntegration:
         assert len(ledger.transactions) == len(agents) * 2  # 扣除 + 奖励
 
         # 验证余额变化
-        expected_change = sum(t['amount'] for t in ledger.transactions)
+        expected_change = sum(t["amount"] for t in ledger.transactions)
         assert ledger.get_balance() == 100_000.0 + expected_change
 
     def test_immunity_intervention_during_execution(self):
@@ -408,7 +404,9 @@ class TestPerformanceIntegration:
         def execute_tasks(thread_id: int):
             try:
                 for i in range(50):
-                    ledger.deduct_eu(f"agent-{thread_id}", "TASK_EXECUTION", f"task-{thread_id}-{i}")
+                    ledger.deduct_eu(
+                        f"agent-{thread_id}", "TASK_EXECUTION", f"task-{thread_id}-{i}"
+                    )
             except Exception as e:
                 errors.append(e)
 

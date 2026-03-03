@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -14,27 +13,28 @@ import unittest
 from datetime import datetime
 
 # Add D-Memory organs to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Memory/organs')))
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Memory/organs"))
+)
 
 from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
 
 
 class TestRoleProfile(unittest.TestCase):
-
     def setUp(self):
         self.personality = Personality(
             traits=["Rational", "Strategic"],
             communication_style="Professional",
             decision_making="Data-driven",
             expertise_areas=["Architecture", "System Design"],
-            work_style="Structured"
+            work_style="Structured",
         )
 
         self.permissions = Permissions(
             access_level=9,
             allowed_operations=["read", "write", "execute"],
             resource_quota={"eu_daily": 10000},
-            domain_access=["all"]
+            domain_access=["all"],
         )
 
         self.state = RoleState(
@@ -42,7 +42,7 @@ class TestRoleProfile(unittest.TestCase):
             active_worker=None,
             last_active=datetime.now(),
             session_count=0,
-            status="idle"
+            status="idle",
         )
 
         self.profile = RoleProfile(
@@ -55,7 +55,7 @@ class TestRoleProfile(unittest.TestCase):
             personality=self.personality,
             permissions=self.permissions,
             state=self.state,
-            metadata={"department": "Engineering"}
+            metadata={"department": "Engineering"},
         )
 
     def test_validation(self):
@@ -86,5 +86,6 @@ class TestRoleProfile(unittest.TestCase):
         self.assertEqual(new_profile.personality.traits, self.profile.personality.traits)
         self.assertEqual(new_profile.created_at, self.profile.created_at)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

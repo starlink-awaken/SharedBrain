@@ -142,5 +142,5 @@ Constraint: "[!!]" (Project_Tracking: All projects tracked, outcomes documented)
 
 ---
 
-**维护者**：开发团队、项目经理  
+**维护者**：开发团队、项目经理
 **更新频率**：每日/每周

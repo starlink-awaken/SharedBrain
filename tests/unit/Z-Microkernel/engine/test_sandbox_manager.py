@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -291,6 +290,7 @@ class TestSandboxManagerEdgeCases(TestCase):
         self.assertFalse(_SandboxManager.is_active())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import unittest
+
     unittest.main()

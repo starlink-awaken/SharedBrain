@@ -67,7 +67,7 @@
 新模型：
   角色 (Role) = 身份 + 人格 + 记忆 + 权限 + 知识
   Worker = 执行能力 + 计算资源
-  
+
   关系：角色 --登录--> Worker --执行--> 任务
 ```
 
@@ -84,7 +84,7 @@ class RoleProfile:
     role_id: str              # 唯一标识：chris-architect-001
     name: str                 # 显示名称：克里斯
     type: RoleType            # 角色类型：ARCHITECT | DEVELOPER | ANALYST
-    
+
     # 人格特征
     personality: {
         traits: List[str]     # 特质：理性、战略思维、系统化
@@ -92,7 +92,7 @@ class RoleProfile:
         decision_making: str  # 决策风格：数据驱动、长期视角
         expertise_areas: List[str]  # 专长领域
     }
-    
+
     # 记忆系统
     memory: {
         working_memory: Dict  # 工作记忆（短期）
@@ -100,7 +100,7 @@ class RoleProfile:
         semantic_memory: Dict # 语义记忆（知识）
         procedural_memory: Dict # 程序记忆（技能）
     }
-    
+
     # 权限与能力
     permissions: {
         access_level: int     # 访问级别：1-10
@@ -108,7 +108,7 @@ class RoleProfile:
         resource_quota: Dict  # 资源配额
         domain_access: List[str]  # 可访问的域
     }
-    
+
     # 知识库
     knowledge: {
         domain_knowledge: Dict  # 领域知识
@@ -116,7 +116,7 @@ class RoleProfile:
         relationships: Dict     # 与其他角色的关系
         learned_patterns: List  # 学习到的模式
     }
-    
+
     # 状态信息
     state: {
         current_task: Optional[str]  # 当前任务
@@ -140,15 +140,15 @@ class Worker:
         tools: List[str]      # 可用工具
         performance: Dict     # 性能指标
     }
-    
+
     # 当前状态
     current_role: Optional[RoleProfile]  # 当前扮演的角色
     session_id: str                      # 会话 ID
-    
+
     def assume_role(self, role: RoleProfile):
         """承担角色 - 加载角色的记忆、权限、人格"""
         pass
-    
+
     def release_role(self):
         """释放角色 - 保存状态，清理资源"""
         pass
@@ -159,7 +159,7 @@ class Worker:
 ```python
 class RoleWorkerMapper:
     """管理角色与 Worker 的动态映射"""
-    
+
     def assign_worker(self, role_id: str, task: Task) -> Worker:
         """为角色分配最合适的 Worker"""
         # 1. 根据任务类型选择 Worker 类型
@@ -167,14 +167,14 @@ class RoleWorkerMapper:
         # 3. 考虑成本和性能平衡
         # 4. 返回最优 Worker
         pass
-    
+
     def migrate_role(self, role_id: str, from_worker: str, to_worker: str):
         """将角色从一个 Worker 迁移到另一个"""
         # 1. 保存当前状态
         # 2. 在新 Worker 上恢复状态
         # 3. 验证迁移成功
         pass
-    
+
     def load_balance(self):
         """负载均衡 - 重新分配角色到 Worker"""
         pass
@@ -305,14 +305,14 @@ class MemorySyncManager:
         # 2. 初始化工作记忆
         # 3. 恢复上次会话状态
         pass
-    
+
     def on_role_release(self, role: RoleProfile, worker: Worker):
         """角色登出时保存记忆"""
         # 1. 持久化工作记忆
         # 2. 更新长期记忆
         # 3. 清理 Worker 状态
         pass
-    
+
     def sync_memory(self, role: RoleProfile):
         """定期同步记忆"""
         # 增量同步，避免数据丢失
@@ -466,21 +466,21 @@ class StateMigration:
         with transaction():
             # 1. 锁定角色状态
             lock_role(role_id)
-            
+
             # 2. 从源 Worker 导出状态
             state = from_worker.export_state(role_id)
-            
+
             # 3. 持久化到数据库（checkpoint）
             save_checkpoint(role_id, state)
-            
+
             # 4. 在目标 Worker 导入状态
             to_worker.import_state(role_id, state)
-            
+
             # 5. 验证状态一致性
             if not verify_state(role_id, from_worker, to_worker):
                 rollback()
                 raise MigrationError()
-            
+
             # 6. 释放锁
             unlock_role(role_id)
 ```
@@ -501,10 +501,10 @@ class MemoryLoader:
         # 1. 加载核心记忆（必需）
         core_memory = load_core_memory(role_id)
         worker.load(core_memory)
-        
+
         # 2. 异步加载扩展记忆
         async_load_extended_memory(role_id, worker)
-        
+
         # 3. 建立懒加载索引
         setup_lazy_loading(role_id, worker)
 ```
@@ -522,21 +522,21 @@ class RoleAuthenticator:
         # 1. 验证 Worker 身份
         if not verify_worker_identity(worker):
             raise AuthenticationError("Invalid worker")
-        
+
         # 2. 验证角色凭证
         if not verify_role_credentials(role_id, credentials):
             raise AuthenticationError("Invalid role credentials")
-        
+
         # 3. 检查角色-Worker 兼容性
         if not check_compatibility(role_id, worker):
             raise AuthenticationError("Incompatible worker")
-        
+
         # 4. 生成会话令牌
         token = generate_session_token(role_id, worker.id)
-        
+
         # 5. 记录审计日志
         audit_log(f"Role {role_id} assumed by Worker {worker.id}")
-        
+
         return token
 ```
 
@@ -634,14 +634,14 @@ class RoleEvolution:
         # 1. 提取经验中的知识
         knowledge = extract_knowledge(experience)
         role.knowledge.update(knowledge)
-        
+
         # 2. 更新决策模式
         if experience['outcome'] == 'success':
             reinforce_decision_pattern(role, experience['decision'])
-        
+
         # 3. 调整人格特征
         adjust_personality(role, experience['feedback'])
-        
+
         # 4. 持久化变更
         role.save()
 ```
@@ -667,10 +667,10 @@ class LoadBalancer:
     def balance_load(self):
         # 1. 评估当前负载
         load_metrics = self.get_load_metrics()
-        
+
         # 2. 识别过载的 Worker
         overloaded = [w for w in workers if w.load > 0.8]
-        
+
         # 3. 为过载 Worker 上的角色寻找新 Worker
         for worker in overloaded:
             for role in worker.active_roles:
@@ -702,7 +702,7 @@ class RoleRelationship:
         self.trust_level = 0.5  # 初始信任度
         self.interaction_count = 0
         self.collaboration_history = []
-    
+
     def update_trust(self, outcome: str):
         """根据协作结果更新信任度"""
         if outcome == 'success':
@@ -716,15 +716,15 @@ class RoleSocialNetwork:
         """为任务推荐最合适的协作者"""
         # 1. 根据任务类型筛选候选角色
         candidates = self.find_roles_by_expertise(task.required_skills)
-        
+
         # 2. 考虑信任关系
-        trusted = [r for r in candidates 
+        trusted = [r for r in candidates
                    if self.get_trust(role.id, r.id) > 0.7]
-        
+
         # 3. 考虑当前负载
-        available = [r for r in trusted 
+        available = [r for r in trusted
                      if r.current_load < 0.8]
-        
+
         # 4. 返回最佳匹配
         return max(available, key=lambda r: self.match_score(r, task))
 ```
@@ -747,10 +747,10 @@ class RoleSocialNetwork:
 ```
 角色 (Role) = 灵魂 (Soul)
   - 身份、记忆、人格、知识
-  
+
 Worker = 身体 (Body)
   - 执行能力、感知能力、行动能力
-  
+
 角色-Worker 绑定 = 灵魂附体 (Embodiment)
   - 灵魂通过身体与世界交互
   - 身体损坏不影响灵魂
@@ -981,9 +981,9 @@ L4 (Execution) - Worker 执行层
 
 ---
 
-**文档版本**：v1.0  
-**创建日期**：2026-03-02  
-**作者**：克里斯 (Chris) - 架构师  
+**文档版本**：v1.0
+**创建日期**：2026-03-02
+**作者**：克里斯 (Chris) - 架构师
 **状态**：待审核
 
 **审核清单**：
@@ -992,4 +992,3 @@ L4 (Execution) - Worker 执行层
 - [ ] 风险评估完成
 - [ ] 团队共识达成
 - [ ] 实施计划批准
-

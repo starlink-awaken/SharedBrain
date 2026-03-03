@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,15 +15,16 @@ import time
 
 logger = logging.getLogger("bos_daemon.swarm")
 
+
 def start_swarm_standby_workers():
     """
     启动并挂起默认的群体被动 Worker (Passive Workers)。
     这包括普通的基于 API 轮询的 Worker，以及包装外部 CLI 的 CliAvatarWorker。
     """
     try:
-        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-        sys.path.insert(0, os.path.join(project_root, 'nucleus'))
-        sys.path.insert(0, os.path.join(project_root, 'organs', 'D-Execution', 'organs'))
+        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        sys.path.insert(0, os.path.join(project_root, "nucleus"))
+        sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
 
         from bos_agent_router_bridge import agent_ack, agent_receive, agent_send
         from capability_registry import AgentCard, CapabilityRegistry
@@ -43,7 +43,7 @@ def start_swarm_standby_workers():
             persona=persona,
             capabilities=capabilities,
             max_concurrency=5,
-            endpoint="sqlite_bus"
+            endpoint="sqlite_bus",
         )
         registry.register(card)
 
@@ -52,15 +52,17 @@ def start_swarm_standby_workers():
                 registry.heartbeat(worker_id, {"current_load": 0})
                 messages = agent_receive(target=worker_id)
                 for msg in messages:
-                    logger.info(f"[{worker_id}] Received Task from {msg['source']}: {msg['summary']}")
-                    time.sleep(1) # Simulate execution
-                    agent_ack(msg['id'])
+                    logger.info(
+                        f"[{worker_id}] Received Task from {msg['source']}: {msg['summary']}"
+                    )
+                    time.sleep(1)  # Simulate execution
+                    agent_ack(msg["id"])
                     agent_send(
                         source=worker_id,
-                        target=msg['source'],
-                        phase=msg['phase'],
+                        target=msg["source"],
+                        phase=msg["phase"],
                         summary=f"Result: {msg['summary']}",
-                        content=f"{worker_id} successfully executed the task."
+                        content=f"{worker_id} successfully executed the task.",
                     )
                     logger.info(f"[{worker_id}] Replied to {msg['source']}.")
                 time.sleep(3)
@@ -70,14 +72,18 @@ def start_swarm_standby_workers():
 
     # 1. Start the standard API-driven passive workers
     api_workforce = [
-        {"id": "builtin_architect", "persona": "B-OS Architect", "caps": ["infra.scan", "architecture.design"]}
+        {
+            "id": "builtin_architect",
+            "persona": "B-OS Architect",
+            "caps": ["infra.scan", "architecture.design"],
+        }
     ]
     for w in api_workforce:
         t = threading.Thread(
             target=_run_passive_worker,
             args=(w["id"], w["persona"], w["caps"]),
             daemon=True,
-            name=f"SwarmThread-{w['id']}"
+            name=f"SwarmThread-{w['id']}",
         )
         t.start()
 
@@ -88,7 +94,7 @@ def start_swarm_standby_workers():
             "id": "external_coder_cli",
             "cmd": ["echo", "[CLI Avatar Output] Action:"],
             "persona": "External CLI Coder",
-            "caps": ["code.write", "code.refinement"]
+            "caps": ["code.write", "code.refinement"],
         }
     ]
 
@@ -101,11 +107,10 @@ def start_swarm_standby_workers():
             worker_id=cw["id"],
             cli_command=cw["cmd"],
             persona=cw["persona"],
-            capabilities=cw["caps"]
+            capabilities=cw["caps"],
         )
         worker.start()
         _cli_workers.append(worker)
         logger.info(f"[{cw['id']}] (Swarm) CLI Avatar Worker online as persona: {cw['persona']}")
 
     logger.info("🌟 Swarm Standby Workforce successfully initialized (Hybrid Mode).")
-

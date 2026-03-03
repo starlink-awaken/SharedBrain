@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -189,13 +188,14 @@ def _boot_os() -> None:
         }
         logger.warning(f"  ⚠️  CapabilityRegistry 唤醒失败: {exc}")
 
-
     # ── 6. 群体系统待命 (Swarm Standby) ───────────────────────────────────────
     try:
         import os
         import sys
+
         sys.path.insert(0, os.path.dirname(__file__))
         from swarm_standby import start_swarm_standby_workers
+
         start_swarm_standby_workers()
         _os_state["components"]["SwarmStandby"] = {"status": "online"}
         logger.info("  ✅ [SwarmStandby] 在线。被动群体 Worker 矩阵已上线。")

@@ -36,9 +36,9 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Law_To_Organs(Standards) : 
+Law_To_Organs(Standards) :
     Let S = Read(02-Law/03-standards)
-    ∀ s ∈ S: 
+    ∀ s ∈ S:
         Implement_Logic(s) ⊢ Generate(03-Organs/Scripts)
     Activate(Energy_Ledger) ∧ Activate(Context_Bus)
 Constraint: "[!]" (Functionality_Completeness)

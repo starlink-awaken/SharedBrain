@@ -24,7 +24,7 @@
 
 ## 3. Worker 减负机制 (Cognitive Offloading)
 1. **纯净执行**: Worker Prompt 不再需要包含几千字的法则。只需要包含："你被 Sovereign Shield 保护。提交你的 Action，通过即可执行。"
-2. **职责分离**: 
+2. **职责分离**:
    - **Worker (如 Claude-Worker)**: 专注于任务求解 (How to do)。
    - **Interceptor / Keeper**: 专注于规则校验 (Is it legal to do)。
 3. **动态演化**: 当新的 RFC (L2-Law) 合入后，`RuleMatrixCompiler` 自动重新编译，拦截器即刻生效，Worker 零感知更新。

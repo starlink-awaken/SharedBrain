@@ -147,6 +147,7 @@ def cmd_clear(args):
 
     try:
         from nucleus.Z_Spore.engine.env_resolver import EnvResolver
+
         resolver = EnvResolver()
         resolver.clear_cache()
         print("✅ EnvResolver 缓存已清除")
@@ -169,20 +170,21 @@ def cmd_clear(args):
 
 def cmd_stats(args):
     """显示统计信息"""
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("📊 B-OS 统计信息")
-    print("="*80)
+    print("=" * 80)
 
     # EnvResolver 统计
     try:
         from nucleus.Z_Spore.engine.env_resolver import EnvResolver
+
         resolver = EnvResolver()
 
         print("\n📁 EnvResolver 统计:")
-        print("-"*80)
+        print("-" * 80)
         print(f"  根目录: {resolver.get_root()}")
 
-        if hasattr(resolver, 'get_cache_stats'):
+        if hasattr(resolver, "get_cache_stats"):
             cache_stats = resolver.get_cache_stats()
             print(f"  缓存大小: {cache_stats['size']} 项")
             print(f"  缓存键: {', '.join(cache_stats.get('keys', []))}")
@@ -193,23 +195,24 @@ def cmd_stats(args):
     # _SandboxManager 统计
     try:
         from nucleus.Z_Spore.init.base_membrane import _SandboxManager
+
         sandbox_stats = _SandboxManager.get_stats()
 
         print("\n🧱 SandboxManager 统计:")
-        print("-"*80)
+        print("-" * 80)
         print(f"  激活状态: {sandbox_stats['active']}")
         print(f"  引用计数: {sandbox_stats['ref_count']}")
         print(f"  总激活次数: {sandbox_stats['activate_count']}")
         print(f"  总停用次数: {sandbox_stats['deactivate_count']}")
 
-        idle_time = sandbox_stats.get('idle_time', 0)
+        idle_time = sandbox_stats.get("idle_time", 0)
         if idle_time > 0:
             print(f"  空闲时间: {idle_time:.1f} 秒")
 
     except Exception as e:
         print(f"\n⚠️  SandboxManager 统计获取失败: {e}")
 
-    print("\n" + "="*80 + "\n")
+    print("\n" + "=" * 80 + "\n")
 
 
 def main():
@@ -224,36 +227,29 @@ def main():
   %(prog)s benchmark            # 运行性能基准测试
   %(prog)s clear                # 清除指标和缓存
   %(prog)s stats                # 显示统计信息
-        """
+        """,
     )
 
-    subparsers = parser.add_subparsers(dest='command', help='可用命令')
+    subparsers = parser.add_subparsers(dest="command", help="可用命令")
 
     # metrics 命令
-    subparsers.add_parser('metrics', help='显示当前指标')
+    subparsers.add_parser("metrics", help="显示当前指标")
 
     # health 命令
-    health_parser = subparsers.add_parser('health', help='运行健康检查')
+    health_parser = subparsers.add_parser("health", help="运行健康检查")
+    health_parser.add_argument("--watch", "-w", action="store_true", help="持续监控模式")
     health_parser.add_argument(
-        '--watch', '-w',
-        action='store_true',
-        help='持续监控模式'
-    )
-    health_parser.add_argument(
-        '--interval', '-i',
-        type=int,
-        default=60,
-        help='检查间隔（秒，默认60）'
+        "--interval", "-i", type=int, default=60, help="检查间隔（秒，默认60）"
     )
 
     # benchmark 命令
-    subparsers.add_parser('benchmark', help='运行性能基准测试')
+    subparsers.add_parser("benchmark", help="运行性能基准测试")
 
     # clear 命令
-    subparsers.add_parser('clear', help='清除指标和缓存')
+    subparsers.add_parser("clear", help="清除指标和缓存")
 
     # stats 命令
-    subparsers.add_parser('stats', help='显示统计信息')
+    subparsers.add_parser("stats", help="显示统计信息")
 
     # 解析参数
     args = parser.parse_args()
@@ -264,11 +260,11 @@ def main():
 
     # 执行对应命令
     command_map = {
-        'metrics': cmd_metrics,
-        'health': cmd_health,
-        'benchmark': cmd_benchmark,
-        'clear': cmd_clear,
-        'stats': cmd_stats,
+        "metrics": cmd_metrics,
+        "health": cmd_health,
+        "benchmark": cmd_benchmark,
+        "clear": cmd_clear,
+        "stats": cmd_stats,
     }
 
     command_func = command_map.get(args.command)
@@ -278,5 +274,5 @@ def main():
         parser.print_help()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -91,13 +90,11 @@ class TestImmunityGuardInitialization:
     def test_initialization_creates_tables(self, guard):
         """初始化应创建数据库表"""
         with guard._get_connection() as conn:
-            tables = conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
-            table_names = [t['name'] for t in tables]
-            assert 'audit_logs' in table_names
-            assert 'repair_tokens' in table_names
-            assert 'quarantine_registry' in table_names
+            tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            table_names = [t["name"] for t in tables]
+            assert "audit_logs" in table_names
+            assert "repair_tokens" in table_names
+            assert "quarantine_registry" in table_names
 
     def test_initialization_creates_directories(self, guard, tmp_quarantine_dir):
         """初始化应创建隔离区目录"""
@@ -117,24 +114,20 @@ class TestThreatDetection:
         guard.log_threat("agent-001", "INFO_EVENT", ("arg1",), 1)
 
         with guard._get_connection() as conn:
-            row = conn.execute(
-                "SELECT * FROM audit_logs WHERE agent_id = 'agent-001'"
-            ).fetchone()
+            row = conn.execute("SELECT * FROM audit_logs WHERE agent_id = 'agent-001'").fetchone()
             assert row is not None
-            assert row['event'] == 'INFO_EVENT'
-            assert row['threat_level'] == 1
+            assert row["event"] == "INFO_EVENT"
+            assert row["threat_level"] == 1
 
     def test_log_threat_critical_level(self, guard):
         """记录 CRITICAL 级别威胁"""
         guard.log_threat("agent-bad", "CRITICAL_EVENT", (), 5)
 
         with guard._get_connection() as conn:
-            row = conn.execute(
-                "SELECT * FROM audit_logs WHERE agent_id = 'agent-bad'"
-            ).fetchone()
-            assert row['threat_level'] == 5
+            row = conn.execute("SELECT * FROM audit_logs WHERE agent_id = 'agent-bad'").fetchone()
+            assert row["threat_level"] == 5
             # action_taken 可能是 KILL 或 PENALTY_REQUIRED，取决于实现
-            assert row['action_taken'] in ('KILL', 'PENALTY_REQUIRED')
+            assert row["action_taken"] in ("KILL", "PENALTY_REQUIRED")
 
     def test_log_threat_levels(self, guard):
         """测试不同威胁级别"""
@@ -153,10 +146,9 @@ class TestThreatDetection:
         for event, level in threat_levels:
             with guard._get_connection() as conn:
                 row = conn.execute(
-                    "SELECT threat_level FROM audit_logs WHERE agent_id = ?",
-                    (f"agent-{event}",)
+                    "SELECT threat_level FROM audit_logs WHERE agent_id = ?", (f"agent-{event}",)
                 ).fetchone()
-                assert row['threat_level'] == level
+                assert row["threat_level"] == level
 
     def test_log_threat_with_args(self, guard):
         """记录带参数的威胁事件"""
@@ -167,7 +159,7 @@ class TestThreatDetection:
             row = conn.execute(
                 "SELECT args FROM audit_logs WHERE agent_id = 'agent-hacker'"
             ).fetchone()
-            assert row['args'] is not None
+            assert row["args"] is not None
 
 
 class TestViolationScore:
@@ -238,11 +230,10 @@ class TestQuarantine:
 
         with guard._get_connection() as conn:
             row = conn.execute(
-                "SELECT * FROM quarantine_registry WHERE original_path = ?",
-                (str(evil_file),)
+                "SELECT * FROM quarantine_registry WHERE original_path = ?", (str(evil_file),)
             ).fetchone()
             assert row is not None
-            assert row['reason'] == 'virus_detected'
+            assert row["reason"] == "virus_detected"
 
     def test_quarantine_nonexistent_file(self, guard):
         """隔离不存在的文件应失败"""
@@ -326,12 +317,11 @@ class TestRepairTokens:
 
         with guard._get_connection() as conn:
             row = conn.execute(
-                "SELECT * FROM repair_tokens WHERE token_id = ?",
-                (token_id,)
+                "SELECT * FROM repair_tokens WHERE token_id = ?", (token_id,)
             ).fetchone()
             assert row is not None
-            assert row['agent_id'] == 'agent-fixer'
-            assert row['revoked'] == 0
+            assert row["agent_id"] == "agent-fixer"
+            assert row["revoked"] == 0
 
     def test_revoke_repair_token(self, guard):
         """撤销修复令牌"""
@@ -342,10 +332,9 @@ class TestRepairTokens:
 
         with guard._get_connection() as conn:
             row = conn.execute(
-                "SELECT * FROM repair_tokens WHERE token_id = ?",
-                (token_id,)
+                "SELECT * FROM repair_tokens WHERE token_id = ?", (token_id,)
             ).fetchone()
-            assert row['revoked'] == 1
+            assert row["revoked"] == 1
 
     def test_revoke_nonexistent_token(self, guard):
         """撤销不存在的令牌"""
@@ -360,8 +349,7 @@ class TestRepairTokens:
         # 验证令牌已创建
         with guard._get_connection() as conn:
             row = conn.execute(
-                "SELECT * FROM repair_tokens WHERE token_id = ?",
-                (token_id,)
+                "SELECT * FROM repair_tokens WHERE token_id = ?", (token_id,)
             ).fetchone()
             assert row is not None
 
@@ -436,6 +424,7 @@ class TestConcurrency:
     def test_concurrent_threat_logging(self, guard):
         """并发记录威胁不应导致数据损坏"""
         import threading
+
         errors = []
 
         def log_many(thread_id: int):

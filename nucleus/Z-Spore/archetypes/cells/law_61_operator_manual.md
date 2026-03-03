@@ -625,8 +625,8 @@ EOF
 
 ---
 
-**Last Updated**: 2026-02-19  
-**Authority**: SOUL.md § 2.1, § 4.2  
+**Last Updated**: 2026-02-19
+**Authority**: SOUL.md § 2.1, § 4.2
 **Constraint**: REQUIRED (For BOARD/ADMIN operations)
 
 ## 元机制族引用

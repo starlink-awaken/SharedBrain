@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,16 +14,17 @@ import tempfile
 import unittest
 
 # Add paths
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../organs/D-Memory/organs')))
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Memory/organs"))
+)
 
 from role_memory_manager import RoleMemoryManager
 
 
 class TestRoleMemoryManager(unittest.TestCase):
-
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()
-        self.db_path = os.path.join(self.test_dir, 'test_role_mem.db')
+        self.db_path = os.path.join(self.test_dir, "test_role_mem.db")
         self.manager = RoleMemoryManager(self.db_path)
 
         self.role_id = "role-test-1"
@@ -60,5 +60,6 @@ class TestRoleMemoryManager(unittest.TestCase):
         context = self.manager.load_context(self.role_id)
         self.assertEqual(len(context.working_memory), 0)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

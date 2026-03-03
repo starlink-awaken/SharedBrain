@@ -1,8 +1,8 @@
 # 安全、可靠性、资源管理增强设计摘要
 
-**版本**: 1.0.0  
-**作者**: @Kiro  
-**日期**: 2026-03-02  
+**版本**: 1.0.0
+**作者**: @Kiro
+**日期**: 2026-03-02
 **状态**: 设计摘要
 
 ---
@@ -131,14 +131,14 @@ PERMISSIONS = {
 def enforce_quota(agent_id: str) -> bool:
     """强制配额"""
     usage = get_resource_usage(agent_id)
-    
+
     if usage["disk"] > 1 * GB:
         return False
     if usage["memory"] > 512 * MB:
         return False
     if usage["connections"] > 10:
         return False
-    
+
     return True
 ```
 
@@ -291,7 +291,7 @@ def enforce_quota(agent_id: str) -> bool:
 
 ---
 
-**[Kiro 签名]**  
-文档创建日期: 2026-03-02  
-版本: 1.0.0  
+**[Kiro 签名]**
+文档创建日期: 2026-03-02
+版本: 1.0.0
 状态: 设计完成

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -93,6 +92,7 @@ class OllamaSynapse(BaseMembrane):
                 },
             }
         return {"status": "error", "message": res.get("message", "Unknown error")}
+
     def sync_to_gateway(self):
         """将本地发现的模型同步至 CognitiveGateway"""
         models = self.discover_models()
@@ -102,6 +102,7 @@ class OllamaSynapse(BaseMembrane):
         try:
             # 动态加载 Gateway
             import sys
+
             sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
             from cognitive_gateway import Gateway
 
@@ -125,16 +126,15 @@ class OllamaSynapse(BaseMembrane):
                     "model_id": f"ollama-{name}",
                     "provider": "ollama-local",
                     "iq_score": iq,
-                    "cost_per_1k": 0.0, # 本地算力对 EU 免费
-                    "latency_avg": 500, # 预估延迟
+                    "cost_per_1k": 0.0,  # 本地算力对 EU 免费
+                    "latency_avg": 500,  # 预估延迟
                     "quota_remains": 1.0,
                     "is_free": 1,
-                    "specialties": specs
+                    "specialties": specs,
                 }
                 Gateway.register_model(card)
         except Exception as e:
             print(f"[!] OllamaSynapse failed to sync with Gateway: {e}")
-
 
     def validate_internal_state(self) -> bool:
         """检查 Ollama 服务是否在线"""

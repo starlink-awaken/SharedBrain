@@ -1,0 +1,505 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Builder'
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: D-Genesis
+Constraint: "[!!] LEARNING_ORCHESTRATOR"
+Summary: '学习编排器 - 协调和管理所有学习引擎'
+Tags:
+- learning
+- orchestration
+- rl
+- meta-learning
+"""
+import sys
+from pathlib import Path
+from typing import Dict, List, Optional, Any, Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+import json
+
+# 注入路径
+sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
+
+from base_membrane import BaseMembrane
+
+@dataclass
+class LearningTask:
+    """学习任务"""
+    task_id: str
+    task_type: str  # 'exploration', 'rl', 'meta_learning'
+    state: Dict[str, Any]
+    reward: Optional[float] = None
+    done: bool = False
+    metadata: Dict[str, Any] = field(default_factory=dict)
+
+@dataclass
+class LearningPolicy:
+    """学习策略"""
+    policy_id: str
+    task_id: str
+    parameters: Dict[str, Any]
+    performance: float = 0.0
+    created_at: float = field(default_factory=lambda: datetime.now().timestamp())
+
+@dataclass
+class LearningSession:
+    """学习会话"""
+    session_id: str
+    task_id: str
+    start_time: float
+    end_time: Optional[float] = None
+    total_steps: int = 0
+    total_reward: float = 0.0
+    status: str = "running"  # running, completed, failed
+
+class LearningOrchestrator(BaseMembrane):
+    """学习编排器 - 协调和管理所有学习引擎"""
+    
+    def __init__(self, metadata_path: str):
+        super().__init__(metadata_path=metadata_path)
+        
+        # 学习引擎
+        self.exploration_engine = None
+        self.rl_engine = None
+        self.meta_learning_engine = None
+        
+        # 任务管理
+        self.active_tasks: Dict[str, LearningTask] = {}
+        self.completed_tasks: List[str] = []
+        
+        # 策略管理
+        self.policies: Dict[str, LearningPolicy] = {}
+        
+        # 会话管理
+        self.active_sessions: Dict[str, LearningSession] = {}
+        
+        # 统计
+        self.total_tasks = 0
+        self.total_rewards = 0.0
+        self.total_steps = 0
+        
+        # 初始化数据库
+        self._init_db()
+        
+    def _init_db(self):
+        """初始化数据库"""
+        import sqlite3
+        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        
+        conn = sqlite3.connect(db_path)
+        conn.execute("PRAGMA journal_mode=WAL")
+        
+        # 任务表
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS learning_tasks (
+                task_id TEXT PRIMARY KEY,
+                task_type TEXT NOT NULL,
+                state TEXT NOT NULL,
+                reward REAL,
+                done BOOLEAN,
+                metadata TEXT,
+                created_at REAL,
+                updated_at REAL
+            )
+        """)
+        
+        # 策略表
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS learning_policies (
+                policy_id TEXT PRIMARY KEY,
+                task_id TEXT NOT NULL,
+                parameters TEXT NOT NULL,
+                performance REAL,
+                created_at REAL,
+                updated_at REAL
+            )
+        """)
+        
+        # 会话表
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS learning_sessions (
+                session_id TEXT PRIMARY KEY,
+                task_id TEXT NOT NULL,
+                start_time REAL NOT NULL,
+                end_time REAL,
+                total_steps INTEGER,
+                total_reward REAL,
+                status TEXT
+            )
+        """)
+        
+        conn.commit()
+        conn.close()
+        
+    def register_exploration_engine(self, engine):
+        """注册探索引擎"""
+        self.exploration_engine = engine
+        self._log(f"Exploration engine registered: {type(engine).__name__}")
+        
+    def register_rl_engine(self, engine):
+        """注册强化学习引擎"""
+        self.rl_engine = engine
+        self._log(f"RL engine registered: {type(engine).__name__}")
+        
+    def register_meta_learning_engine(self, engine):
+        """注册元学习引擎"""
+        self.meta_learning_engine = engine
+        self._log(f"Meta-learning engine registered: {type(engine).__name__}")
+        
+    def create_task(
+        self,
+        task_id: str,
+        task_type: str,
+        state: Dict[str, Any],
+        metadata: Dict[str, Any] = None
+    ) -> LearningTask:
+        """
+        创建学习任务
+        
+        Args:
+            task_id: 任务ID
+            task_type: 任务类型
+            state: 初始状态
+            metadata: 元数据
+            
+        Returns:
+            学习任务
+        """
+        task = LearningTask(
+            task_id=task_id,
+            task_type=task_type,
+            state=state,
+            metadata=metadata or {}
+        )
+        
+        self.active_tasks[task_id] = task
+        self.total_tasks += 1
+        
+        # 保存到数据库
+        self._save_task(task)
+        
+        self._log(f"Task created: {task_id} (type: {task_type})")
+        return task
+        
+    def execute_task(
+        self,
+        task_id: str,
+        steps: int = 1
+    ) -> Dict[str, Any]:
+        """
+        执行学习任务
+        
+        Args:
+            task_id: 任务ID
+            steps: 执行步数
+            
+        Returns:
+            执行结果
+        """
+        if task_id not in self.active_tasks:
+            return {"error": f"Task not found: {task_id}"}
+            
+        task = self.active_tasks[task_id]
+        
+        results = []
+        total_reward = 0.0
+        
+        for _ in range(steps):
+            if task.done:
+                break
+                
+            # 根据任务类型选择引擎
+            if task.task_type == "exploration":
+                if self.exploration_engine:
+                    result = self._execute_exploration_task(task)
+                else:
+                    result = {"error": "Exploration engine not registered"}
+                    
+            elif task.task_type == "rl":
+                if self.rl_engine:
+                    result = self._execute_rl_task(task)
+                else:
+                    result = {"error": "RL engine not registered"}
+                    
+            elif task.task_type == "meta_learning":
+                if self.meta_learning_engine:
+                    result = self._execute_meta_learning_task(task)
+                else:
+                    result = {"error": "Meta-learning engine not registered"}
+                    
+            else:
+                result = {"error": f"Unknown task type: {task.task_type}"}
+                
+            if "error" in result:
+                results.append(result)
+                continue
+                
+            results.append(result)
+            total_reward += result.get("reward", 0.0)
+            
+            # 更新任务状态
+            if "next_state" in result:
+                task.state = result["next_state"]
+            task.reward = result.get("reward")
+            task.done = result.get("done", False)
+            
+            if task.done:
+                break
+                
+        # 更新统计
+        self.total_steps += len(results)
+        self.total_rewards += total_reward
+        
+        # 更新数据库
+        self._update_task(task)
+        
+        return {
+            "task_id": task_id,
+            "steps": len(results),
+            "total_reward": total_reward,
+            "done": task.done,
+            "results": results
+        }
+        
+    def _execute_exploration_task(self, task: LearningTask) -> Dict[str, Any]:
+        """执行探索任务"""
+        # 获取可用动作
+        arms = task.state.get("arms", [])
+        
+        if not arms:
+            return {"error": "No arms available"}
+            
+        # 选择动作
+        selected_arm = self.exploration_engine.select_action_ucb(arms)
+        
+        # 模拟奖励（实际应用中应该从环境获取）
+        import random
+        reward = random.random()
+        
+        # 更新探索引擎
+        self.exploration_engine.update_reward(selected_arm, reward)
+        
+        return {
+            "action": selected_arm,
+            "reward": reward,
+            "done": False,
+            "next_state": task.state
+        }
+        
+    def _execute_rl_task(self, task: LearningTask) -> Dict[str, Any]:
+        """执行强化学习任务"""
+        # 选择动作
+        action = self.rl_engine.select_action(task.task_id, task.state)
+        
+        if action is None:
+            return {"error": "No action available"}
+            
+        # 模拟奖励和下一个状态（实际应用中应该从环境获取）
+        import random
+        reward = random.random()
+        next_state = task.state.copy()
+        next_state["step"] = next_state.get("step", 0) + 1
+        done = next_state["step"] >= task.state.get("max_steps", 100)
+        
+        # 添加经验并训练
+        self.rl_engine.add_experience(
+            task_id=task.task_id,
+            state=task.state,
+            action=action,
+            reward=reward,
+            next_state=next_state,
+            done=done
+        )
+        
+        return {
+            "action": action,
+            "reward": reward,
+            "done": done,
+            "next_state": next_state
+        }
+        
+    def _execute_meta_learning_task(self, task: LearningTask) -> Dict[str, Any]:
+        """执行元学习任务"""
+        # 简化实现：从支持集适应
+        support_set = task.state.get("support_set", [])
+        
+        if not support_set:
+            return {"error": "No support set available"}
+            
+        # 适应新任务
+        adapted_params = self.meta_learning_engine.adapt_to_new_task(
+            policy_id=task.task_id,
+            support_set=support_set
+        )
+        
+        # 模拟奖励
+        import random
+        reward = random.random()
+        
+        return {
+            "reward": reward,
+            "done": False,
+            "next_state": task.state,
+            "adapted_params": adapted_params
+        }
+        
+    def get_policy(self, task_id: str) -> Optional[LearningPolicy]:
+        """获取任务的学习策略"""
+        return self.policies.get(task_id)
+        
+    def save_policy(self, policy: LearningPolicy):
+        """保存学习策略"""
+        self.policies[policy.policy_id] = policy
+        self._save_policy(policy)
+        
+    def create_session(
+        self,
+        task_id: str
+    ) -> LearningSession:
+        """
+        创建学习会话
+        
+        Args:
+            task_id: 任务ID
+            
+        Returns:
+            学习会话
+        """
+        import uuid
+        session_id = str(uuid.uuid4())
+        
+        session = LearningSession(
+            session_id=session_id,
+            task_id=task_id,
+            start_time=datetime.now().timestamp()
+        )
+        
+        self.active_sessions[session_id] = session
+        self._save_session(session)
+        
+        self._log(f"Session created: {session_id} for task: {task_id}")
+        return session
+        
+    def get_statistics(self) -> Dict[str, Any]:
+        """获取学习统计"""
+        return {
+            "total_tasks": self.total_tasks,
+            "active_tasks": len(self.active_tasks),
+            "completed_tasks": len(self.completed_tasks),
+            "total_rewards": self.total_rewards,
+            "total_steps": self.total_steps,
+            "policies": len(self.policies),
+            "active_sessions": len(self.active_sessions)
+        }
+        
+    def _save_task(self, task: LearningTask):
+        """保存任务到数据库"""
+        import sqlite3
+        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        
+        conn = sqlite3.connect(db_path)
+        now = datetime.now().timestamp()
+        
+        conn.execute("""
+            INSERT OR REPLACE INTO learning_tasks 
+            (task_id, task_type, state, reward, done, metadata, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, COALESCE((SELECT created_at FROM learning_tasks WHERE task_id = ?), ?), ?)
+        """, (
+            task.task_id,
+            task.task_type,
+            json.dumps(task.state),
+            task.reward,
+            task.done,
+            json.dumps(task.metadata),
+            task.task_id,
+            now,
+            now
+        ))
+        
+        conn.commit()
+        conn.close()
+        
+    def _update_task(self, task: LearningTask):
+        """更新任务"""
+        import sqlite3
+        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        
+        conn = sqlite3.connect(db_path)
+        now = datetime.now().timestamp()
+        
+        conn.execute("""
+            UPDATE learning_tasks
+            SET state = ?, reward = ?, done = ?, updated_at = ?
+            WHERE task_id = ?
+        """, (
+            json.dumps(task.state),
+            task.reward,
+            task.done,
+            now,
+            task.task_id
+        ))
+        
+        conn.commit()
+        conn.close()
+        
+    def _save_policy(self, policy: LearningPolicy):
+        """保存策略到数据库"""
+        import sqlite3
+        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        
+        conn = sqlite3.connect(db_path)
+        now = datetime.now().timestamp()
+        
+        conn.execute("""
+            INSERT OR REPLACE INTO learning_policies
+            (policy_id, task_id, parameters, performance, created_at, updated_at)
+            VALUES (?, ?, ?, ?, COALESCE((SELECT created_at FROM learning_policies WHERE policy_id = ?), ?), ?)
+        """, (
+            policy.policy_id,
+            policy.task_id,
+            json.dumps(policy.parameters),
+            policy.performance,
+            policy.policy_id,
+            policy.created_at,
+            now
+        ))
+        
+        conn.commit()
+        conn.close()
+        
+    def _save_session(self, session: LearningSession):
+        """保存会话到数据库"""
+        import sqlite3
+        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        
+        conn = sqlite3.connect(db_path)
+        
+        conn.execute("""
+            INSERT OR REPLACE INTO learning_sessions
+            (session_id, task_id, start_time, end_time, total_steps, total_reward, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
+            session.session_id,
+            session.task_id,
+            session.start_time,
+            session.end_time,
+            session.total_steps,
+            session.total_reward,
+            session.status
+        ))
+        
+        conn.commit()
+        conn.close()
+        
+    def _log(self, message: str):
+        """记录日志"""
+        print(f"[LearningOrchestrator] {message}")
+        
+    def ping(self) -> bool:
+        """健康检查"""
+        return True

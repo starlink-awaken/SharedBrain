@@ -6,8 +6,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 
 # 📁 Tests 目录索引
 
-> **更新日期**: 2026-03-03  
-> **测试总数**: 44 个 Python 文件  
+> **更新日期**: 2026-03-03
+> **测试总数**: 44 个 Python 文件
 > **架构**: 微内核分形架构对齐
 
 ---
@@ -230,6 +230,6 @@ python3 -m pytest tests/ -W "error::ResourceWarning"
 
 ---
 
-**签署**: @Developer  
-**日期**: 2026-03-03  
+**签署**: @Developer
+**日期**: 2026-03-03
 **版本**: 2.0.0

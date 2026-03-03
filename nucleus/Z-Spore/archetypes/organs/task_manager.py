@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,12 +27,12 @@ class TaskManager:
 
     def _init_registry(self):
         if not os.path.exists(self.registry_path):
-            with open(self.registry_path, 'w', encoding='utf-8') as f:
+            with open(self.registry_path, "w", encoding="utf-8") as f:
                 json.dump({"active_tasks": {}, "archived_tasks": []}, f, indent=4)
 
     def create_task(self, task_name, intent, assigned_to="@Prime"):
         """[!] 物理生成一个新任务"""
-        with open(self.registry_path, encoding='utf-8') as f:
+        with open(self.registry_path, encoding="utf-8") as f:
             reg = json.load(f)
 
         task_id = f"TASK_{int(time.time())}"
@@ -44,10 +43,10 @@ class TaskManager:
             "assigned_to": assigned_to,
             "created_at": time.time(),
             "commits": [],
-            "reflection": None
+            "reflection": None,
         }
 
-        with open(self.registry_path, 'w', encoding='utf-8') as f:
+        with open(self.registry_path, "w", encoding="utf-8") as f:
             json.dump(reg, f, indent=4)
 
         print(f"📋 [Task Manager] 任务已创建: {task_id} - {task_name}")
@@ -55,16 +54,14 @@ class TaskManager:
 
     def commit_task_change(self, task_id, causality_id, description):
         """[!!] 记录任务的一次重大变更 (对应 Rule-E 的提交要求)"""
-        with open(self.registry_path, encoding='utf-8') as f:
+        with open(self.registry_path, encoding="utf-8") as f:
             reg = json.load(f)
 
         if task_id in reg["active_tasks"]:
-            reg["active_tasks"][task_id]["commits"].append({
-                "causality_id": causality_id,
-                "description": description,
-                "timestamp": time.time()
-            })
-            with open(self.registry_path, 'w', encoding='utf-8') as f:
+            reg["active_tasks"][task_id]["commits"].append(
+                {"causality_id": causality_id, "description": description, "timestamp": time.time()}
+            )
+            with open(self.registry_path, "w", encoding="utf-8") as f:
                 json.dump(reg, f, indent=4)
             print(f"✅ [Task Manager] 任务 {task_id} 追加 Commit: {description}")
             return True
@@ -72,7 +69,7 @@ class TaskManager:
 
     def finish_and_reflect(self, task_id, reflection_summary, next_iteration_proposal):
         """[!!] 闭环任务并强制复盘 (Rule-E)"""
-        with open(self.registry_path, encoding='utf-8') as f:
+        with open(self.registry_path, encoding="utf-8") as f:
             reg = json.load(f)
 
         if task_id in reg["active_tasks"]:
@@ -81,13 +78,13 @@ class TaskManager:
             task["reflection"] = {
                 "summary": reflection_summary,
                 "proposal": next_iteration_proposal,
-                "timestamp": time.time()
+                "timestamp": time.time(),
             }
             reg["archived_tasks"].append(task)
 
             self._prune_context_if_needed(reg["archived_tasks"])
 
-            with open(self.registry_path, 'w', encoding='utf-8') as f:
+            with open(self.registry_path, "w", encoding="utf-8") as f:
                 json.dump(reg, f, indent=4)
 
             print(f"🧠 [Task Manager] 任务 {task_id} 已闭环。")
@@ -108,5 +105,6 @@ class TaskManager:
             pruned = archived_tasks[:-50]
             archived_tasks[:] = archived_tasks[-50:]
             print(f"✂️ [Task Manager] 执行上下文裁剪，移除了 {len(pruned)} 个旧任务记录以释放资源。")
+
 
 TM = TaskManager()

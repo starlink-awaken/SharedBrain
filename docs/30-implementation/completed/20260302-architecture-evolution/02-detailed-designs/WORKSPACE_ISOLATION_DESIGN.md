@@ -1,8 +1,8 @@
 # 工作空间隔离系统详细设计
 
-**版本**: 1.0.0  
-**作者**: @Kiro  
-**日期**: 2026-03-02  
+**版本**: 1.0.0
+**作者**: @Kiro
+**日期**: 2026-03-02
 **状态**: 详细设计，待审批
 
 ---
@@ -126,83 +126,83 @@ master_workspace = os.getcwd()  # 项目根目录
 ```python
 class WorkspaceSandbox(BaseMembrane):
     """工作空间沙盒 - Agent 的"细胞膜""""
-    
+
     def __init__(self, agent_id: str, task_id: str, writable_files: List[str]):
         super().__init__(metadata_path="D-Execution/organs/workspace_sandbox.py")
         self.agent_id = agent_id
         self.task_id = task_id
         self.writable_files = writable_files
-        
+
         self.master_workspace = os.getcwd()
         self.private_workspace = f"/tmp/sharedbrain/workspaces/{agent_id}/{task_id}/"
         self.shared_workspace = f"/tmp/sharedbrain/shared/{task_id}/"
-    
+
     def enter(self) -> None:
         """进入沙盒 - 创建私有工作空间"""
         self._constraint_check(f"enter_sandbox: {self.agent_id}/{self.task_id}")
-        
+
         # 1. 创建私有目录
         os.makedirs(self.private_workspace, exist_ok=True)
-        
+
         # 2. 创建共享目录（如果不存在）
         os.makedirs(self.shared_workspace, exist_ok=True)
-        
+
         # 3. 复制可写文件（Copy-on-Write）
         for file_path in self.writable_files:
             src = os.path.join(self.master_workspace, file_path)
             dst = os.path.join(self.private_workspace, file_path)
-            
+
             # 创建目录
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            
+
             # 复制文件
             if os.path.exists(src):
                 shutil.copy2(src, dst)
-        
+
         # 4. 创建只读符号链接（其他文件）
         for root, dirs, files in os.walk(self.master_workspace):
             for file in files:
                 rel_path = os.path.relpath(os.path.join(root, file), self.master_workspace)
-                
+
                 # 跳过已复制的文件
                 if rel_path in self.writable_files:
                     continue
-                
+
                 # 创建符号链接
                 src = os.path.join(self.master_workspace, rel_path)
                 dst = os.path.join(self.private_workspace, rel_path)
-                
+
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 if not os.path.exists(dst):
                     os.symlink(src, dst)
-        
+
         # 5. 切换工作目录
         os.chdir(self.private_workspace)
-        
+
         print(f"✅ Entered sandbox: {self.private_workspace}")
-    
+
     def exit(self) -> str:
         """退出沙盒 - 提交修改到 Staging"""
         self._constraint_check(f"exit_sandbox: {self.agent_id}/{self.task_id}")
-        
+
         # 1. 收集修改的文件
         modified_files = self._get_modified_files()
-        
+
         # 2. 创建 Staging
         staging_id = f"staging_{int(time.time())}_{self.agent_id}"
         staging_dir = f"/tmp/sharedbrain/staging/{staging_id}/"
         os.makedirs(staging_dir, exist_ok=True)
-        
+
         # 3. 复制修改的文件到 Staging
         changes_dir = os.path.join(staging_dir, "changes")
         os.makedirs(changes_dir, exist_ok=True)
-        
+
         for file_path in modified_files:
             src = os.path.join(self.private_workspace, file_path)
             dst = os.path.join(changes_dir, file_path)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copy2(src, dst)
-        
+
         # 4. 生成元数据
         metadata = {
             "agent_id": self.agent_id,
@@ -212,26 +212,26 @@ class WorkspaceSandbox(BaseMembrane):
         }
         with open(os.path.join(staging_dir, "metadata.json"), "w") as f:
             json.dump(metadata, f, indent=2)
-        
+
         # 5. 生成 diff
         self._generate_diff(staging_dir, modified_files)
-        
+
         # 6. 切换回主工作空间
         os.chdir(self.master_workspace)
-        
+
         print(f"✅ Exited sandbox, staging: {staging_id}")
         return staging_id
-    
+
     def _get_modified_files(self) -> List[str]:
         """获取修改的文件列表"""
         modified = []
         for file_path in self.writable_files:
             private_file = os.path.join(self.private_workspace, file_path)
             master_file = os.path.join(self.master_workspace, file_path)
-            
+
             if not os.path.exists(private_file):
                 continue
-            
+
             # 比较文件内容
             if not os.path.exists(master_file):
                 # 新文件
@@ -240,16 +240,16 @@ class WorkspaceSandbox(BaseMembrane):
                 # 检查是否修改
                 if not filecmp.cmp(private_file, master_file, shallow=False):
                     modified.append(file_path)
-        
+
         return modified
-    
+
     def _generate_diff(self, staging_dir: str, modified_files: List[str]) -> None:
         """生成 diff 文件"""
         diff_lines = []
         for file_path in modified_files:
             private_file = os.path.join(self.private_workspace, file_path)
             master_file = os.path.join(self.master_workspace, file_path)
-            
+
             if not os.path.exists(master_file):
                 # 新文件
                 with open(private_file, "r") as f:
@@ -263,7 +263,7 @@ class WorkspaceSandbox(BaseMembrane):
                     text=True
                 )
                 diff_lines.append(result.stdout)
-        
+
         with open(os.path.join(staging_dir, "diff.patch"), "w") as f:
             f.write("\n".join(diff_lines))
 ```
@@ -293,12 +293,12 @@ class WorkspaceSandbox(BaseMembrane):
 ```python
 class ConflictResolver(BaseMembrane):
     """冲突解决器"""
-    
+
     def detect_conflicts(self, staging_ids: List[str]) -> List[Dict]:
         """检测冲突"""
         conflicts = []
         file_to_stagings = {}
-        
+
         # 1. 收集每个文件被哪些 staging 修改
         for staging_id in staging_ids:
             metadata = self._load_metadata(staging_id)
@@ -306,7 +306,7 @@ class ConflictResolver(BaseMembrane):
                 if file_path not in file_to_stagings:
                     file_to_stagings[file_path] = []
                 file_to_stagings[file_path].append(staging_id)
-        
+
         # 2. 检测冲突
         for file_path, stagings in file_to_stagings.items():
             if len(stagings) > 1:
@@ -317,9 +317,9 @@ class ConflictResolver(BaseMembrane):
                     "stagings": stagings,
                     "type": conflict_type
                 })
-        
+
         return conflicts
-    
+
     def _analyze_conflict(self, file_path: str, staging_ids: List[str]) -> str:
         """分析冲突类型"""
         # 读取所有版本
@@ -330,20 +330,20 @@ class ConflictResolver(BaseMembrane):
                 os.path.join(staging_dir, "changes", file_path)
             )
             versions.append(file_content)
-        
+
         # 尝试 3-way merge
         try:
             merged = self._three_way_merge(file_path, versions)
             return "auto_mergeable"
         except MergeConflict:
             return "manual"
-    
+
     def auto_merge(self, file_path: str, staging_ids: List[str]) -> str:
         """自动合并"""
         # 实现 3-way merge 算法
         # 返回合并后的内容
         pass
-    
+
     def request_manual_resolution(self, conflict: Dict) -> None:
         """请求人工解决冲突"""
         # 通知用户或触发 Agent 协商
@@ -392,7 +392,7 @@ def enforce_size_limit(agent_id: str, task_id: str) -> bool:
     """强制大小限制"""
     workspace_dir = f"/tmp/sharedbrain/workspaces/{agent_id}/{task_id}/"
     size = check_workspace_size(workspace_dir)
-    
+
     if size > MAX_WORKSPACE_SIZE:
         # 拒绝任务或触发清理
         return False
@@ -401,7 +401,7 @@ def enforce_size_limit(agent_id: str, task_id: str) -> bool:
 
 ---
 
-**[Kiro 签名]**  
-文档创建日期: 2026-03-02  
-版本: 1.0.0  
+**[Kiro 签名]**
+文档创建日期: 2026-03-02
+版本: 1.0.0
 状态: 待审批

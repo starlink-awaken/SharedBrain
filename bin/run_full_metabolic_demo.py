@@ -1,7 +1,5 @@
 import os
 import sys
-import json
-import time
 from pathlib import Path
 
 # --- 🚀 B-OS 神经接驳 ---
@@ -19,16 +17,17 @@ for p in _DEP_PATHS:
     if str(p) not in sys.path:
         sys.path.append(str(p))
 
-from intent_digestor import Digestor
 from capability_matcher import CapabilityMatcher
-from metabolic_monitor import MetabolicMonitor
+from intent_digestor import Digestor
 from intent_particle import MetabolicStage
+from metabolic_monitor import MetabolicMonitor
 from role_manager import RoleManager
 
+
 def run_demo():
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("🧬 [Leviathan Awakening] SharedBrain 全生命周期代谢演示")
-    print("="*60 + "\n")
+    print("=" * 60 + "\n")
 
     # --- Step 1: 摄入 (Ingestion) ---
     print("🍽️  [Phase 1: 摄入] 正在向利维坦投喂原始意图...")
@@ -48,7 +47,7 @@ def run_demo():
     role_db = BOS_ROOT / "organs/D-Memory/data/role_profiles.db"
     rm = RoleManager(db_path=str(role_db))
     matcher = CapabilityMatcher(rm)
-    
+
     for i, p in enumerate(sub_particles):
         match = matcher.match(p)
         role_name = match.name if match else "Unassigned (Developer Default)"
@@ -60,21 +59,26 @@ def run_demo():
     # --- Step 4: 结算 (Settlement) ---
     print("\n💰 [Phase 4: 结算] 模拟物理执行后的能量反馈...")
     # 我们实例化一个真实的监控器
-    from energy_ledger import Ledger
-    monitor = MetabolicMonitor(Ledger)
-    
+    from energy_ledger import EnergyLedger
+
+    ledger = EnergyLedger()
+    monitor = MetabolicMonitor(ledger)
+
     for p in sub_particles:
         # 模拟物理执行成功
         p.stage = MetabolicStage.SYNTHESIZED
-        p.actual_eu = p.estimated_eu * 0.9 # 实事求是：通常会有小偏差
-        
+        p.actual_eu = p.estimated_eu * 0.9  # 实事求是：通常会有小偏差
+
         success = monitor.settle(p)
         if success:
-            print(f"   ✅ 粒子 {p.id} 已合成。扣除 {p.actual_eu:.2f} EU, 奖励 {p.expected_nectar:.2f} Nectar")
+            print(
+                f"   ✅ 粒子 {p.id} 已合成。扣除 {p.actual_eu:.2f} EU, 奖励 {p.expected_nectar:.2f} Nectar"
+            )
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("✨ [Leviathan Awakening] 演示结束。利维坦呼吸平稳，系统熵值已更新。")
-    print("="*60 + "\n")
+    print("=" * 60 + "\n")
+
 
 if __name__ == "__main__":
     run_demo()
