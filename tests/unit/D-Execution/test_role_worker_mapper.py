@@ -42,6 +42,7 @@ class MockRoleManager:
         role.role_id = role_id
         role.state = MagicMock()
         role.state.session_count = 0
+        role.permissions = {}
         return role
 
     def update_role(self, role_id, updates):

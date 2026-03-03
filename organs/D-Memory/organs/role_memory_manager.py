@@ -25,7 +25,7 @@ import json
 import logging
 import sqlite3
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
@@ -47,8 +47,10 @@ class RoleMemoryManager:
         """Ensure memory tables exist"""
         with sqlite3.connect(self.db_path) as conn:
             try:
-                # We assume role_memory_schema.sql is applied or we create here manually for standalone
-                # For simplicity, we create the table if not exists inline here as a fallback or ensuring logic
+                # Enable foreign keys and WAL mode
+                conn.execute("PRAGMA foreign_keys = ON;")
+                conn.execute("PRAGMA journal_mode = WAL;")
+
                 conn.execute(
                     """
                     CREATE TABLE IF NOT EXISTS role_memories (
@@ -58,12 +60,14 @@ class RoleMemoryManager:
                         content TEXT NOT NULL,
                         created_at REAL NOT NULL,
                         updated_at REAL NOT NULL,
-                        metadata TEXT
+                        metadata TEXT,
+                        FOREIGN KEY (role_id) REFERENCES role_profiles(role_id)
                     )
                 """
                 )
                 conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_role ON role_memories(role_id)")
                 conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_type ON role_memories(type)")
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_updated ON role_memories(updated_at)")
                 conn.commit()
             except Exception as e:
                 logger.error(f"Failed to init memory db: {e}")
@@ -159,8 +163,8 @@ class RoleMemoryManager:
             role_id=role_id,
             type=MemoryType.WORKING,
             content=content,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc),
             metadata=metadata or {},
         )
         return self.save_memory(item)
@@ -173,8 +177,8 @@ class RoleMemoryManager:
             role_id=role_id,
             type=MemoryType.EPISODIC,
             content=content,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc),
             metadata=metadata or {},
         )
         return self.save_memory(item)
@@ -198,7 +202,7 @@ class RoleMemoryManager:
             role_id=data["role_id"],
             type=MemoryType(data["type"]),
             content=json.loads(data["content"]),
-            created_at=datetime.fromtimestamp(data["created_at"]),
-            updated_at=datetime.fromtimestamp(data["updated_at"]),
+            created_at=datetime.fromtimestamp(data["created_at"], tz=timezone.utc),
+            updated_at=datetime.fromtimestamp(data["updated_at"], tz=timezone.utc),
             metadata=json.loads(data["metadata"]) if data["metadata"] else {},
         )

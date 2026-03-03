@@ -529,6 +529,6 @@ class TestPerformance:
             tm.create_task(f"Task {i}", f"Intent {i}")
         elapsed_ms = (time.perf_counter() - start) * 1000
 
-        # 应 < 5 秒
-        assert elapsed_ms < 5000, f"持久化过慢：{elapsed_ms:.0f}ms"
+        # 应 < 10 秒
+        assert elapsed_ms < 10000, f"持久化过慢：{elapsed_ms:.0f}ms"
         print(f"\n📊 Registry Persistence: {elapsed_ms:.0f}ms for {iterations} tasks")

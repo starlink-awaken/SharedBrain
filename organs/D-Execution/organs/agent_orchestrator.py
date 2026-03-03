@@ -22,7 +22,7 @@ Summary: '智能体编排器 v4.2 (Surgery 2)：消除硬编码路由，接入 C
 # 🎭 智能体编排器 v4.2 (Arterial Orchestrator)
 # 职责: 负责意图的物理拆解、任务落盘、以及基于总线的物理指派。
 
-import concurrent.futures
+import asyncio
 import os
 import sqlite3
 import sys
@@ -101,6 +101,42 @@ class ArterialOrchestrator(BaseMembrane):
         print(f"🎭 [Orchestrator] 已接纳新愿景: {vision_id}")
         return vision_id
 
+    def execute_symphony(self, vision_id: str):
+        """Execute the full Symphony Protocol workflow"""
+        print(f"🎵 [Orchestrator] Starting Symphony Protocol for Vision: {vision_id}")
+        
+        # Phase 1: Anchoring
+        self._phase_anchoring(vision_id)
+        
+        # Phase 2: Scaffolding
+        self._phase_scaffolding(vision_id)
+        
+        # Phase 3: Implementation
+        self._phase_implementation(vision_id)
+        
+        # Phase 4: Polishing
+        self._phase_polishing(vision_id)
+        
+        print(f"🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")
+
+    def _phase_anchoring(self, vision_id: str):
+        print(f"⚓ [Phase 1: Anchoring] Decomposing vision {vision_id}...")
+        self.decompose_vision(vision_id)
+
+    def _phase_scaffolding(self, vision_id: str):
+        print(f"🏗️ [Phase 2: Scaffolding] Preparing workspaces for {vision_id}...")
+        # TODO: Implement Holographic Blackboard (D-Memory)
+        time.sleep(0.1)
+
+    def _phase_implementation(self, vision_id: str):
+        print(f"⚙️ [Phase 3: Implementation] Dispatching tasks for {vision_id}...")
+        self.dispatch_tasks(vision_id)
+
+    def _phase_polishing(self, vision_id: str):
+        print(f"✨ [Phase 4: Polishing] Reviewing artifacts for {vision_id}...")
+        # TODO: Implement Polishing logic
+        time.sleep(0.1)
+
     def decompose_vision(self, vision_id: str):
         # [PATCH-01] True Semantic Vision Parser (keyword-semantic matcher)
         conn = sqlite3.connect(self.db_path)
@@ -167,6 +203,22 @@ class ArterialOrchestrator(BaseMembrane):
         except Exception:
             return None
 
+    def _send_single_task(self, tid: str, summary: str, cap: str) -> bool:
+        target = self._resolve_target(tid, cap)
+        if target:
+            print(f"📡 [Orchestrator] 发射物理任务: {summary} → {target}")
+            # 动态导入以便测试 patch
+            import bos_agent_router_bridge
+            bos_agent_router_bridge.agent_send(
+                source="Orchestrator",
+                target=target,
+                phase=3,
+                summary=f"【ARTERIAL】{summary}",
+                content=f"TaskID: {tid}\nPayload: Execute {summary}.",
+            )
+            return True
+        return False
+
     def dispatch_tasks(self, vision_id: str):
         """将拆解后的任务正式发送至消息总线 (Phase 4: Parallel Execution)"""
         conn = sqlite3.connect(self.db_path)
@@ -175,25 +227,14 @@ class ArterialOrchestrator(BaseMembrane):
             (vision_id, vision_id),
         ).fetchall()
         conn.close()
-
-        def _send_single_task(tid, summary, cap):
-            target = self._resolve_target(tid, cap)
-            if target:
-                print(f"📡 [Orchestrator] 发射物理任务: {summary} → {target}")
-                agent_send(
-                    source="Orchestrator",
-                    target=target,
-                    phase=3,
-                    summary=f"【ARTERIAL】{summary}",
-                    content=f"TaskID: {tid}\nPayload: Execute {summary}.",
-                )
-                return True
-            return False
-
-        # 使用线程池并行分发 (Surgery 9: Parallel Symphony)
+        
+        # 使用 ThreadPoolExecutor 并行分发任务 (Surgery 9: Parallel Symphony)
+        import concurrent.futures
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-            futures = [executor.submit(_send_single_task, tid, summary, cap) for tid, summary, cap in tasks]
+            futures = [executor.submit(self._send_single_task, tid, summary, cap) for tid, summary, cap in tasks]
             concurrent.futures.wait(futures)
+            success_count = sum(1 for f in futures if f.result())
+            print(f"✅ [Orchestrator] Successfully dispatched {success_count}/{len(tasks)} tasks.")
 
     def validate_internal_state(self) -> bool:
         return True

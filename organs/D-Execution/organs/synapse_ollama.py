@@ -38,6 +38,7 @@ class OllamaSynapse(BaseMembrane):
         super().__init__(metadata_path="D-Execution/organs/synapse_ollama.py")
         self.host = host
         self.api_generate = f"{host}/api/generate"
+        self.api_embeddings = f"{host}/api/embeddings"
         self.api_tags = f"{host}/api/tags"
 
     def _http_request(self, url: str, data: dict | None = None) -> dict:
@@ -90,6 +91,25 @@ class OllamaSynapse(BaseMembrane):
                     "tokens": res.get("eval_count", 0),
                     "latency_ms": duration_ms,
                 },
+            }
+        return {"status": "error", "message": res.get("message", "Unknown error")}
+
+    def get_embeddings(self, model: str, prompt: str) -> dict[str, Any]:
+        """生成向量嵌入"""
+        self._constraint_check(f"embeddings: {model}")
+
+        payload = {
+            "model": model,
+            "prompt": prompt,
+        }
+
+        res = self._http_request(self.api_embeddings, payload)
+
+        if "embedding" in res:
+            return {
+                "status": "success",
+                "embedding": res["embedding"],
+                "metadata": {"model": model},
             }
         return {"status": "error", "message": res.get("message", "Unknown error")}
 

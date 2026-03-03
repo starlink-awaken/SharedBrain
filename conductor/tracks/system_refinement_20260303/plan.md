@@ -39,7 +39,7 @@ Replace regex/keyword mocks with real vector-based logic.
 ## Phase 4: Full System Validation
 Final sweep to ensure stability and coverage.
 
-- [ ] Task: Verify 100% Test Pass and Coverage.
+- [~] Task: Verify 100% Test Pass and Coverage.
     - [ ] Run full test suite `./venv/bin/pytest tests/`.
     - [ ] Generate coverage report and ensure >80% for modified modules.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4' (Protocol in workflow.md)

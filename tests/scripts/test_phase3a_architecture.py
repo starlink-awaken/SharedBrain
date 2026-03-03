@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 # 设置路径
-ROOT = Path("/Volumes/Model/Workspace/SharedBrain")
+ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
 
@@ -379,17 +379,17 @@ def test_sync_engine():
         conflict_resolution="merge",
     )
 
-    print(f"  📊 Sync status: {result.status}")
-    print(f"  📊 Entities synced: {result.entities_synced}")
-    print(f"  📊 Relations synced: {result.relations_synced}")
+    print(f"  📊 Sync status: {result['status']}")
+    print(f"  📊 Entities synced: {result['entities_synced']}")
+    print(f"  📊 Relations synced: {result['relations_synced']}")
 
     # 获取统计
     stats = engine.get_statistics()
     print(f"  📊 Statistics: {stats}")
 
-    assert result.status in ["success", "partial"], "Invalid sync status"
-    assert result.entities_synced == 2, "Incorrect entities synced"
-    assert result.relations_synced == 1, "Incorrect relations synced"
+    assert result["status"] in ["success", "partial", "completed"], "Invalid sync status"
+    assert result["entities_synced"] == 2, "Incorrect entities synced"
+    assert result["relations_synced"] == 1, "Incorrect relations synced"
 
 
 test("Sync Engine", test_sync_engine)

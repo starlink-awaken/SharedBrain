@@ -39,7 +39,7 @@ class TestParallelOrchestration(unittest.TestCase):
             os.remove(self.db_path)
 
     @patch("agent_orchestrator.ArterialOrchestrator._resolve_target")
-    @patch("agent_orchestrator.agent_send")
+    @patch("bos_agent_router_bridge.agent_send")
     def test_dispatch_tasks_parallel(self, mock_agent_send, mock_resolve_target):
         """测试任务的并行分发"""
         from threading import Lock

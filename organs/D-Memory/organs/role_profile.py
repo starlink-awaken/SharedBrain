@@ -21,7 +21,7 @@ Layer: L3
 # 目的: 定义角色类型、人格特征、权限和状态的数据结构
 
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 
@@ -71,13 +71,18 @@ class RoleState:
 
     current_task: str | None  # 当前任务
     active_worker: str | None  # 当前 Worker
-    last_active: datetime  # 最后活跃时间
+    last_active: datetime  # 最后活跃时间（应该是 UTC）
     session_count: int  # 会话计数
     status: str  # 状态: active/idle/hibernated
 
     def to_dict(self) -> dict:
         data = asdict(self)
-        data["last_active"] = self.last_active.isoformat()
+        # 确保使用 UTC 时间
+        if self.last_active.tzinfo is None:
+            last_active = self.last_active.replace(tzinfo=timezone.utc)
+        else:
+            last_active = self.last_active.astimezone(timezone.utc)
+        data["last_active"] = last_active.isoformat()
         return data
 
 
@@ -126,10 +131,21 @@ class RoleProfile:
         permissions = Permissions(**data["permissions"])
 
         state_data = data["state"]
+        # 解析为 UTC 时间
+        last_active_str = state_data["last_active"]
+        if last_active_str.endswith('Z'):
+            last_active = datetime.fromisoformat(last_active_str.replace('Z', '+00:00'))
+        elif '+' in last_active_str or last_active_str.count('-') > 2:
+            # 已包含时区信息
+            last_active = datetime.fromisoformat(last_active_str)
+        else:
+            # 无时区信息，假设为 UTC
+            last_active = datetime.fromisoformat(last_active_str).replace(tzinfo=timezone.utc)
+
         state = RoleState(
             current_task=state_data.get("current_task"),
             active_worker=state_data.get("active_worker"),
-            last_active=datetime.fromisoformat(state_data["last_active"]),
+            last_active=last_active,
             session_count=state_data.get("session_count", 0),
             status=state_data.get("status", "idle"),
         )

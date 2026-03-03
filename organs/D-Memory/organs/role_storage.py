@@ -25,7 +25,7 @@ import logging
 import sqlite3
 import threading
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 
 from role_profile import RoleProfile, RoleType
 
@@ -67,6 +67,10 @@ class RoleStorage:
         with self._lock:
             with sqlite3.connect(self.db_path) as conn:
                 try:
+                    # Enable foreign keys and WAL mode
+                    conn.execute("PRAGMA foreign_keys = ON;")
+                    conn.execute("PRAGMA journal_mode = WAL;")
+
                     conn.execute(
                         """
                         CREATE TABLE IF NOT EXISTS role_profiles (
@@ -100,10 +104,13 @@ class RoleStorage:
                             role_id TEXT NOT NULL,
                             operation TEXT NOT NULL,
                             timestamp REAL NOT NULL,
-                            details TEXT
+                            details TEXT,
+                            FOREIGN KEY (role_id) REFERENCES role_profiles(role_id)
                         )
                     """
                     )
+                    conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_role ON role_audit_log(role_id)")
+                    conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON role_audit_log(timestamp)")
                     conn.commit()
                 except Exception as e:
                     logger.error(f"Failed to init role db: {e}")
@@ -174,7 +181,7 @@ class RoleStorage:
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
                     """,
-                        (profile.role_id, "CREATE", datetime.now().timestamp()),
+                        (profile.role_id, "CREATE", datetime.now(timezone.utc).timestamp()),
                     )
 
                     conn.commit()
@@ -249,7 +256,7 @@ class RoleStorage:
                             profile.name,
                             profile.type.value,
                             profile.version,
-                            datetime.now().isoformat(),
+                            datetime.now(timezone.utc).isoformat(),
                             json.dumps(profile.personality.to_dict()),
                             json.dumps(profile.permissions.to_dict()),
                             json.dumps(profile.state.to_dict()),
@@ -266,7 +273,7 @@ class RoleStorage:
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
                     """,
-                        (profile.role_id, "UPDATE", datetime.now().timestamp()),
+                        (profile.role_id, "UPDATE", datetime.now(timezone.utc).timestamp()),
                     )
 
                     conn.commit()
@@ -310,7 +317,7 @@ class RoleStorage:
                                 updated_at = ?
                             WHERE role_id = ?
                         """,
-                            (new_state_json, datetime.now().isoformat(), role_id),
+                            (new_state_json, datetime.now(timezone.utc).isoformat(), role_id),
                         )
 
                     # Log audit
@@ -319,7 +326,7 @@ class RoleStorage:
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
                     """,
-                        (role_id, "DELETE", datetime.now().timestamp()),
+                        (role_id, "DELETE", datetime.now(timezone.utc).timestamp()),
                     )
 
                     conn.commit()

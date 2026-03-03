@@ -43,4 +43,4 @@ Authority ≡ SELF
 - **根系骨架文档**：必须全大写。例如 `README.md`, `IMPLEMENTATION_PLAN.md`。
 
 ## 3. 详细规范映射
-详细规则已实体化在物理层面的 `docs/50-reference/standards/naming-convention.md` 中。
+详细规则已实体化在物理层面的 `docs/50-reference/standards/01-naming-convention.md` 中。

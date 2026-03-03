@@ -119,9 +119,9 @@ class KnowledgeGraphEngine(BaseMembrane):
         import sqlite3
 
         db_path = str(
-            Path(self._metadata_path).parent.parent
+            Path(self.metadata_path).parent.parent
             / "data"
-            / (Path(self._metadata_path).stem + ".db")
+            / (Path(self.metadata_path).stem + ".db")
         )
 
         conn = sqlite3.connect(db_path)
@@ -463,9 +463,9 @@ class KnowledgeGraphEngine(BaseMembrane):
         import sqlite3
 
         db_path = str(
-            Path(self._metadata_path).parent.parent
+            Path(self.metadata_path).parent.parent
             / "data"
-            / (Path(self._metadata_path).stem + ".db")
+            / (Path(self.metadata_path).stem + ".db")
         )
 
         conn = sqlite3.connect(db_path)
@@ -502,9 +502,9 @@ class KnowledgeGraphEngine(BaseMembrane):
         import sqlite3
 
         db_path = str(
-            Path(self._metadata_path).parent.parent
+            Path(self.metadata_path).parent.parent
             / "data"
-            / (Path(self._metadata_path).stem + ".db")
+            / (Path(self.metadata_path).stem + ".db")
         )
 
         conn = sqlite3.connect(db_path)

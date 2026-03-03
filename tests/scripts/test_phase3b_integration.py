@@ -362,8 +362,8 @@ def test_context_aware_mapping():
     mapping_id = mapper.create_mapping(
         source_domain="D-Execution",
         target_domain="D-Memory",
-        source_entities=source_entities,
-        source_relations=source_relations,
+        source_knowledge={"entities": source_entities, "relations": source_relations},
+        target_knowledge={},
         context=context
     )
     print(f"  📊 Mapping created: {mapping_id}")

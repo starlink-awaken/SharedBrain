@@ -114,9 +114,8 @@ class TestSymphonyGammaFull(unittest.TestCase):
         vision_id = self.orchestrator.receive_vision("Parallel Symphony Test")
         self.orchestrator.decompose_vision(vision_id)
 
-        with patch("agent_orchestrator.agent_send") as mock_send, \
-             patch("agent_orchestrator.ArterialOrchestrator._resolve_target") as mock_res:
-            mock_res.return_value = "worker-swarm"
+        with patch("bos_agent_router_bridge.agent_send") as mock_send, \
+             patch.object(self.orchestrator, "_resolve_target", return_value="worker-swarm") as mock_res:
             self.orchestrator.dispatch_tasks(vision_id)
             # 验证分发次数
             self.assertTrue(mock_send.call_count >= 2)

@@ -61,7 +61,7 @@ class SyntaxAuditor(BaseMembrane):
     语法审计器（静态分析层）。
 
     支持Python（ast.parse）、JSON和YAML的语法检查。
-    新增文件命名约定审计（基于L0-Aesthetics-Naming.md）。
+    新增文件命名约定审计（基于R0-ACT-SYS-ST01-07_naming_convention.md）。
     """
 
     def __init__(self):

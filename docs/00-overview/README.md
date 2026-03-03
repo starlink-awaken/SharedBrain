@@ -51,8 +51,8 @@ Constraint: "[!]" (Hierarchical_Accessibility)
 
 ## 快速导航
 
-- [产品概述](product-overview.md) - 了解 SharedBrain 是什么
-- [快速开始](quick-start.md) - 5 分钟上手指南
+- [产品概述](01-product-overview.md) - 了解 SharedBrain 是什么
+- [快速开始](02-quick-start.md) - 5 分钟上手指南
 - [文档结构](#文档结构) - 了解文档组织方式
 
 ## 文档结构
@@ -128,7 +128,7 @@ docs/
 
 ## 文档贡献
 
-- 遵循 [命名规范](../50-reference/standards/naming-convention.md)
+- 遵循 [命名规范](../50-reference/standards/01-naming-convention.md)
 - 使用 Markdown 格式
 - 保持文档简洁清晰
 - 及时更新过时内容

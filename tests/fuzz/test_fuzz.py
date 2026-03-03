@@ -211,9 +211,9 @@ class TestInjectionMutation:
         """模板注入变异"""
         mutation = InjectionMutation()
 
-        results = [mutation.mutate("test") for _ in range(20)]
+        results = [mutation.mutate("test") for _ in range(100)]
 
-        template_payloads = ["{{", "${", "##{"]
+        template_payloads = ["{{", "${", "#{"]
         assert any(any(p in str(r) for p in template_payloads) for r in results)
 
 

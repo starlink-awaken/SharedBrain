@@ -20,7 +20,7 @@ Layer: L3
 # 👨‍💼 角色管理器 (Role Manager)
 # 目的: 提供角色操作的统一 API，结合存储和缓存层
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from role_cache import RoleCache
 from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
@@ -92,14 +92,14 @@ class RoleManager:
                 name=name,
                 type=role_type,
                 version="1.0.0",
-                created_at=datetime.now(),
-                updated_at=datetime.now(),
+                created_at=datetime.now(timezone.utc),
+                updated_at=datetime.now(timezone.utc),
                 personality=Personality(**personality),
                 permissions=Permissions(**permissions),
                 state=RoleState(
                     current_task=None,
                     active_worker=None,
-                    last_active=datetime.now(),
+                    last_active=datetime.now(timezone.utc),
                     session_count=0,
                     status="active",
                 ),
@@ -127,17 +127,23 @@ class RoleManager:
         """
         Get a role profile by ID.
         Checks cache first, then storage.
+        Uses double-check locking to prevent race conditions.
         """
-        # 1. Check Cache
+        # 1. Check Cache (first check - no lock)
         profile = self.cache.get(role_id)
         if profile:
             return profile
 
-        # 2. Check Storage
-        profile = self.storage.get(role_id)
-        if profile:
-            # 3. Update Cache
-            self.cache.put(role_id, profile)
+        # 2. Acquire lock and check cache again (double-check)
+        with self.cache._lock:
+            profile = self.cache.get(role_id)
+            if profile:
+                return profile
+
+            # 3. Load from Storage
+            profile = self.storage.get(role_id)
+            if profile:
+                self.cache.put(role_id, profile)
 
         return profile
 

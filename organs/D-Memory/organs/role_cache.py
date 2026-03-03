@@ -21,7 +21,7 @@ Layer: L3
 # 目的: 实现角色配置文件的 LRU 缓存，提高访问性能
 
 from collections import OrderedDict
-from threading import Lock
+from threading import RLock
 
 from role_profile import RoleProfile
 
@@ -34,7 +34,7 @@ class RoleCache:
     def __init__(self, max_size: int = 100):
         self.max_size = max_size
         self._cache: OrderedDict[str, RoleProfile] = OrderedDict()
-        self._lock = Lock()
+        self._lock = RLock()
         self._hits = 0
         self._misses = 0
 

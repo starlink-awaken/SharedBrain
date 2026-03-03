@@ -205,7 +205,7 @@ nucleus/
 - `Z-Core/L0-Genome/` - 基因组层治理
 - `.agent/workflows/` - 关键工作流定义
 
-**参考**: `docs/50-reference/standards/naming-convention.md` 和 `nucleus/Z-Core/laws/L0-Aesthetics-Naming.md`
+**参考**: `docs/50-reference/standards/01-naming-convention.md` 和 `nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-07_naming_convention.md`
 
 ---
 
@@ -574,7 +574,7 @@ fix(t4.6): ruff 自动修复 1958 个问题 + 修复 19 个损坏的符号链接
 
 - `SOUL.md` - 宪法基础和哲学
 - `docs/00-overview/README.md` - 项目概览和启动指南
-- `docs/NAMING_CONVENTION.md` - 详细的命名规则
+- `docs/50-reference/standards/01-naming-convention.md` - 详细的命名规则
 - `docs/30-user-guides/31-holo-swarm-manual.md` - 群体智能网络操作手册
 - `docs/50-reference/deep-dive/` - 架构深度剖析 (Deep Dive)
 - `nucleus/Z-Core/L0-Genome/` - 系统本体论和世界观

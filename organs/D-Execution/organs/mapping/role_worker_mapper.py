@@ -25,7 +25,7 @@ import logging
 import os
 import sys
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from threading import Lock
 from typing import Any, Protocol, runtime_checkable
 
@@ -39,8 +39,17 @@ else:
 
 
 from binding_strategies import BindingStrategy
-from worker_abstraction import WorkerStatus
+from worker_abstraction import WorkerAbstract, WorkerStatus
 from worker_registry import WorkerRegistry
+
+# Import session storage
+try:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../D-Memory/organs")))
+    from session_storage import RoleWorkerSession as SessionStorageSession, SessionStorage
+except ImportError:
+    # Fallback: define in-memory session
+    SessionStorageSession = None
+    SessionStorage = None
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -54,7 +63,7 @@ class IRoleManager(Protocol):
 
 @runtime_checkable
 class IRoleMemoryManager(Protocol):
-    def load_context(self, role_id: str) -> None: ...
+    def load_context(self, role_id: str) -> Any: ...
     def clear_working_memory(self, role_id: str) -> None: ...
 
 
@@ -76,17 +85,18 @@ class RoleNotFoundError(MappingError):
     pass
 
 
-@dataclass
-class RoleWorkerSession:
-    """角色-Worker 会话"""
-
-    session_id: str
-    role_id: str
-    worker_id: str
-    started_at: datetime
-    last_active: datetime
-    state_snapshot: dict | None = None
-    memory_context_loaded: bool = False
+# Fallback dataclass if session_storage is not available
+if SessionStorageSession is None:
+    @dataclass
+    class RoleWorkerSession:
+        """角色-Worker 会话（内存版）"""
+        session_id: str
+        role_id: str
+        worker_id: str
+        started_at: datetime
+        last_active: datetime
+        state_snapshot: dict | None = None
+        memory_context_loaded: bool = False
 
 
 class RoleWorkerMapper:
@@ -98,12 +108,14 @@ class RoleWorkerMapper:
         worker_registry: WorkerRegistry,
         strategy: BindingStrategy,
         memory_manager: IRoleMemoryManager | None = None,
+        session_storage: SessionStorage | None = None,
     ):
         self.role_manager = role_manager
         self.worker_registry = worker_registry
         self.strategy = strategy
         self.memory_manager = memory_manager
-        self._sessions: dict[str, RoleWorkerSession] = {}
+        self.session_storage = session_storage
+        self._sessions: dict[str, RoleWorkerSession] = {}  # In-memory cache
         self._lock = Lock()
 
     def assume_role(self, role_id: str, context: dict | None = None) -> str:
@@ -117,10 +129,28 @@ class RoleWorkerMapper:
             if not role_profile:
                 raise RoleNotFoundError(f"Role {role_id} not found")
 
-            # 2. Find available workers
+            # 2. Find available workers based on role permissions
+            if hasattr(role_profile, 'permissions'):
+                perms = role_profile.permissions
+                if isinstance(perms, dict):
+                    required_capabilities = perms.get("allowed_operations", [])
+                else:
+                    required_capabilities = getattr(perms, "allowed_operations", [])
+            else:
+                required_capabilities = []
             available_workers = self.worker_registry.find_available_workers(role_profile)
-            if not available_workers:
-                raise NoAvailableWorkerError("No available workers")
+
+            # Filter by capabilities
+            if required_capabilities:
+                matched_workers = [
+                    w for w in available_workers
+                    if any(w.matches_capability(cap) for cap in required_capabilities[:1])  # 简化：只检查第一个能力
+                ]
+            else:
+                matched_workers = available_workers
+
+            if not matched_workers:
+                raise NoAvailableWorkerError("No available workers matching role requirements")
 
             # 3. Select worker
             worker = self.strategy.select_worker(role_profile, available_workers)
@@ -141,20 +171,47 @@ class RoleWorkerMapper:
 
             # 5. Create session
             session_id = self._generate_session_id(role_id, worker.worker_id)
-            session = RoleWorkerSession(
-                session_id=session_id,
-                role_id=role_id,
-                worker_id=worker.worker_id,
-                started_at=datetime.now(),
-                last_active=datetime.now(),
-                memory_context_loaded=memory_loaded,
-            )
+            now = datetime.now(timezone.utc)
+
+            if self.session_storage:
+                session = SessionStorageSession(
+                    session_id=session_id,
+                    role_id=role_id,
+                    worker_id=worker.worker_id,
+                    started_at=now,
+                    last_active=now,
+                    state_snapshot={
+                        "current_task": context.get("task_id") if context else None,
+                    },
+                    memory_context_dump={"loaded": memory_loaded},
+                    status="active",
+                )
+                # Persist to storage
+                try:
+                    self.session_storage.create(session)
+                except SessionStorageError as e:
+                    logger.error(f"Failed to persist session: {e}")
+            else:
+                # Fallback to in-memory
+                session = RoleWorkerSession(
+                    session_id=session_id,
+                    role_id=role_id,
+                    worker_id=worker.worker_id,
+                    started_at=now,
+                    last_active=now,
+                    state_snapshot={
+                        "current_task": context.get("task_id") if context else None,
+                    },
+                    memory_context_loaded=memory_loaded,
+                )
+
+            # Keep in-memory cache for fast access
             self._sessions[session_id] = session
 
-            # 6. Update worker status (simplified)
-            # In a real implementation, worker might handle multiple sessions
+            # 6. Update worker status
             if worker.status == WorkerStatus.IDLE:
                 worker.status = WorkerStatus.BUSY
+                self.worker_registry.update_worker_status(worker.instance_id, WorkerStatus.BUSY)
 
             # 7. Update role state
             try:
@@ -163,10 +220,10 @@ class RoleWorkerMapper:
                     {
                         "state": {
                             "current_task": context.get("task_id") if context else None,
-                            "active_worker": worker.worker_id,
+                            "active_worker": worker.instance_id,
                             "status": "active",
-                            "last_active": datetime.now(),
-                            "session_count": role_profile.state.session_count + 1,
+                            "last_active": datetime.now(timezone.utc),
+                            "session_count": getattr(role_profile.state, 'session_count', 0) + 1,
                         }
                     },
                 )
@@ -182,52 +239,69 @@ class RoleWorkerMapper:
         """
         Role logs out from Worker.
         """
-        with self._lock:
-            # 1. Get session
-            session = self._sessions.get(session_id)
-            if not session:
-                return False
+        try:
+            with self._lock:
+                # 1. Get session
+                session = self._sessions.get(session_id)
+                if not session:
+                    return False
 
-            # 2. Save memory context / Clear transient
-            if self.memory_manager and session.memory_context_loaded:
+                # 2. Get worker
+                worker = self.worker_registry.get_worker(session.worker_id)
+
+                # 3. Update worker status
+                if worker and worker.status == WorkerStatus.BUSY:
+                    worker.status = WorkerStatus.IDLE
+                    self.worker_registry.update_worker_status(worker.instance_id, WorkerStatus.IDLE)
+
+                # 4. Clear working memory
+                if self.memory_manager and session.memory_context_loaded:
+                    try:
+                        self.memory_manager.clear_working_memory(session.role_id)
+                        logger.info(f"Cleared working memory for role {session.role_id}")
+                    except Exception as e:
+                        logger.error(f"Failed to clear working memory: {e}")
+
+                # 5. Update role state
                 try:
-                    # In a real scenario, we'd pull updated state from worker
-                    # Here we just clear working memory as it's transient
-                    self.memory_manager.clear_working_memory(session.role_id)
-                    logger.info(f"Cleared working memory for role {session.role_id}")
+                    role_profile = self.role_manager.get_role(session.role_id)
+                    if role_profile:
+                        self.role_manager.update_role(
+                            session.role_id,
+                            {
+                                "state": {
+                                    "current_task": None,
+                                    "active_worker": None,
+                                    "status": "idle",
+                                    "last_active": datetime.now(timezone.utc),
+                                    "session_count": getattr(role_profile.state, 'session_count', 0),
+                                }
+                            },
+                        )
                 except Exception as e:
-                    logger.error(f"Failed to clear working memory: {e}")
+                    logger.error(f"Failed to update role state on release: {e}")
 
-            # 3. Get worker
-            worker = self.worker_registry.get_worker(session.worker_id)
-            if worker:
-                # Update worker status if needed (simplified)
-                # Ideally we check if it has other sessions
-                worker.status = WorkerStatus.IDLE
+                # 6. End session in storage
+                if self.session_storage:
+                    try:
+                        self.session_storage.end_session(session_id)
+                    except SessionStorageError as e:
+                        logger.error(f"Failed to end session in storage: {e}")
 
-            # 4. Update role state
-            try:
-                role_profile = self.role_manager.get_role(session.role_id)
-                if role_profile:
-                    self.role_manager.update_role(
-                        session.role_id,
-                        {
-                            "state": {
-                                "current_task": None,
-                                "active_worker": None,
-                                "status": "idle",
-                                "last_active": datetime.now(),
-                                "session_count": role_profile.state.session_count,
-                            }
-                        },
-                    )
-            except Exception as e:
-                logger.error(f"Failed to update role state on release: {e}")
-
-            # 5. Clear session
-            del self._sessions[session_id]
-            logger.info(f"Session {session_id} released")
-            return True
+                # 7. Clear session from cache
+                del self._sessions[session_id]
+                logger.info(f"Session {session_id} released")
+                return True
+        except Exception as e:
+            logger.error(f"Error releasing role session {session_id}: {e}")
+            # Ensure session is cleaned up even on error
+            self._sessions.pop(session_id, None)
+            return False
+        except Exception as e:
+            logger.error(f"Error releasing role session {session_id}: {e}")
+            # Ensure session is cleaned up even on error
+            self._sessions.pop(session_id, None)
+            return False
 
     def _generate_session_id(self, role_id: str, worker_id: str) -> str:
         """Generate session ID"""

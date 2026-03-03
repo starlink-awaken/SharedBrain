@@ -50,6 +50,9 @@ class MockWorker(WorkerAbstract):
     def can_accept_role(self, role):
         return True
 
+    def matches_capability(self, capability: str) -> bool:
+        return True
+
 
 class TestEndToEndRoleSystem(unittest.TestCase):
     def setUp(self):
