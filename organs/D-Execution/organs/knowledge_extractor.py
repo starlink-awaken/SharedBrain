@@ -23,7 +23,7 @@ sys.path.insert(
 )
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
 
-from base_membrane import BaseMembrane
+from base_membrane import BaseMembrane  # type: ignore[import]
 
 
 @dataclass
