@@ -31,7 +31,7 @@
 - [x] Task: Enable Parallel Execution in Orchestrator [a2ceb1b]
     - [x] Write integration tests for non-dependent particle execution
     - [x] Update `ArterialOrchestrator` to dispatch parallel `IntentParticles`
-- [ ] Task: Final System Smoke Test
-    - [ ] Create `tests/system/test_symphony_gamma_full.py`
-    - [ ] Verify: Multiple Agents -> Overlapping Intents -> Locking -> Arbitration -> Parallel Execution -> Settle
+- [x] Task: Final System Smoke Test [9ec5c7f]
+    - [x] Create `tests/system/test_symphony_gamma_full.py`
+    - [x] Verify: Multiple Agents -> Overlapping Intents -> Locking -> Arbitration -> Parallel Execution -> Settle
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Distributed Symphony' (Protocol in workflow.md)
