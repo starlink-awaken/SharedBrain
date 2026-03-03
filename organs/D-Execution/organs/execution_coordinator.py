@@ -65,6 +65,14 @@ class ExecutionCoordinator(BaseMembrane):
         self.tool_dispatcher = tool_dispatcher
         self.execution_log: list[dict[str, Any]] = []
 
+        # 注入资源锁注册表 (Surgery 7: Semantic Locking)
+        try:
+            from resource_lock import ResourceLockRegistry
+
+            self.lock_registry = ResourceLockRegistry()
+        except ImportError:
+            self.lock_registry = None
+
         print("[*] ExecutionCoordinator initialized")
 
     def call(self, uri: str, params: dict[str, Any] = None) -> Any:
@@ -213,7 +221,17 @@ class ExecutionCoordinator(BaseMembrane):
         Returns:
             result: 工具调用结果
         """
-        # 记录调用来源
+        # 1. 语义锁检查 (Phase 1 Evolution)
+        uri = f"bos://tool/{tool_id}/{action}"
+        if hasattr(self, "lock_registry") and self.lock_registry:
+            lock = self.lock_registry.get_lock(uri)
+            if lock and lock["agent_id"] != agent_id:
+                return {
+                    "status": "error",
+                    "message": f"Resource is locked by another agent: {lock['agent_id']}",
+                }
+
+        # 2. 记录调用来源
         log_entry = {
             "timestamp": time.time(),
             "type": "agent_call_tool",
