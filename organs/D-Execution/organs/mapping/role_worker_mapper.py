@@ -85,8 +85,10 @@ class RoleNotFoundError(MappingError):
     pass
 
 
-# Fallback dataclass if session_storage is not available
-if SessionStorageSession is None:
+# Use SessionStorage's RoleWorkerSession if available, otherwise fallback to in-memory version
+if SessionStorageSession is not None:
+    RoleWorkerSession = SessionStorageSession
+else:
     @dataclass
     class RoleWorkerSession:
         """角色-Worker 会话（内存版）"""
@@ -96,7 +98,8 @@ if SessionStorageSession is None:
         started_at: datetime
         last_active: datetime
         state_snapshot: dict | None = None
-        memory_context_loaded: bool = False
+        memory_context_dump: dict | None = None
+        status: str = "active"
 
 
 class RoleWorkerMapper:
@@ -192,7 +195,7 @@ class RoleWorkerMapper:
                 except SessionStorageError as e:
                     logger.error(f"Failed to persist session: {e}")
             else:
-                # Fallback to in-memory
+                # Fallback to in-memory - use memory_context_dump for consistency
                 session = RoleWorkerSession(
                     session_id=session_id,
                     role_id=role_id,
@@ -202,7 +205,8 @@ class RoleWorkerMapper:
                     state_snapshot={
                         "current_task": context.get("task_id") if context else None,
                     },
-                    memory_context_loaded=memory_loaded,
+                    memory_context_dump={"loaded": memory_loaded},
+                    status="active",
                 )
 
             # Keep in-memory cache for fast access
