@@ -128,25 +128,23 @@ def main():
 
     from tests.factories import MemoryFactory
 
-    # 记录到情景记忆
-    episodic = MemoryFactory.episodic_memory(
-        {
-            "task_id": task.task_id,
-            "agent_id": agent.agent_id,
-            "result": "success",
-            "phases": len(execution_log),
-        }
-    )
+    # 记录到情景记忆 (使用 create 方法)
+    episodic = MemoryFactory.create(layer="private")
+    episodic.entries = {
+        "task_id": task.task_id,
+        "agent_id": agent.agent_id,
+        "result": "success",
+        "phases": len(execution_log),
+    }
     print(f"  ✅ 情景记忆：{episodic.layer} 层")
 
     # 记录到私有记忆
-    private = MemoryFactory.private_memory(
-        {
-            "agent_id": agent.agent_id,
-            "earnings": 99.0,  # 100 - 1
-            "completed_tasks": 1,
-        }
-    )
+    private = MemoryFactory.create(layer="private")
+    private.entries = {
+        "agent_id": agent.agent_id,
+        "earnings": 99.0,  # 100 - 1
+        "completed_tasks": 1,
+    }
     print(f"  ✅ 私有记忆：{private.layer} 层")
 
     # 步骤 6: 免疫扫描
