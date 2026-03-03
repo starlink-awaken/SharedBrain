@@ -26,90 +26,90 @@ def print_step(step: int, text: str):
 
 def main():
     print_header("🖥️ SharedBrain B-OS 基础 CLI 操作演示")
-    
+
     # 步骤 1: BOS-URI 路由演示
     print_step(1, "BOS-URI 路由演示")
-    
+
     from tests.contracts import BOSURIContractValidator
-    
+
     validator = BOSURIContractValidator()
-    
+
     test_uris = [
         "bos://agent/kiro-cli/start",
         "bos://tool/docker/ps",
         "bos://execution/status",
         "bos://economy/ledger/balance",
     ]
-    
+
     for uri in test_uris:
         result = validator.validate_uri_format(uri)
         status = "✅" if result.passed else "❌"
         print(f"  {status} {uri}")
-    
+
     # 步骤 2: 细胞膜契约验证
     print_step(2, "细胞膜契约验证")
-    
+
     from tests.contracts import MembraneContractValidator
-    
+
     validator = MembraneContractValidator()
-    
+
     # 验证示例代码
-    sample_code = '''
+    sample_code = """
 class MyOrgan(BaseMembrane):
     def __init__(self):
         self._constraint_check("init")
-    
+
     def process(self, data):
         if not data:
             raise ValueError("No data")
         return self._process(data)
-'''
-    
+"""
+
     result = validator.validate(sample_code, "MyOrgan")
     print(f"  验证结果：{'✅ 通过' if result.passed else '⚠️ 有警告'}")
     print(f"  违反项：{len(result.violations)}")
-    
+
     # 步骤 3: 数据工厂演示
     print_step(3, "测试数据工厂演示")
-    
+
     from tests.factories import (
         AgentCardFactory,
-        TaskRequestFactory,
         EconomyFactory,
-        MemoryFactory,
         ImmunityFactory,
+        MemoryFactory,
+        TaskRequestFactory,
     )
-    
+
     # 生成各种测试数据
     agent = AgentCardFactory.create()
     print(f"  ✅ Agent: {agent.agent_id}")
-    
+
     task = TaskRequestFactory.create()
     print(f"  ✅ Task: {task.task_id}")
-    
+
     economy = EconomyFactory.with_transactions(5)
     print(f"  ✅ Economy: {len(economy.transactions)} 交易")
-    
+
     memory = MemoryFactory.private_memory({"key": "value"})
     print(f"  ✅ Memory: {memory.layer} 层")
-    
+
     immunity = ImmunityFactory.suspicious_agent(3)
     print(f"  ✅ Immunity: 评分={immunity.violation_score}")
-    
+
     # 步骤 4: 契约测试演示
     print_step(4, "契约测试演示")
-    
+
     from tests.contracts import (
-        SymphonyContractValidator,
         MetabolicContractValidator,
+        SymphonyContractValidator,
     )
-    
+
     # 交响乐契约
     symphony = SymphonyContractValidator()
     phases = ["anchoring", "scaffolding", "implementation", "polishing"]
     result = symphony.validate_phase_sequence(phases)
     print(f"  ✅ 交响乐协议：{'通过' if result.passed else '失败'}")
-    
+
     # 代谢契约
     metabolic = MetabolicContractValidator()
     result = metabolic.validate(
@@ -117,18 +117,20 @@ class MyOrgan(BaseMembrane):
         transactions=[
             {"type": "debit", "amount": -1.0, "timestamp": time.time()},
             {"type": "credit", "amount": 100.0, "timestamp": time.time()},
-        ]
+        ],
     )
     print(f"  ✅ 代谢契约：{'通过' if result.passed else '失败'}")
-    
+
     # 总结
     print_header("✅ CLI 操作演示完成")
-    print("""
+    print(
+        """
 下一步:
   1. 运行 demo_03_first_task.py - 第一个任务执行
   2. 查看 demos/02-core-scenarios/ - 核心场景
   3. 运行 ./RUN_ALL.sh - 运行所有 Demo
-""")
+"""
+    )
 
 
 if __name__ == "__main__":

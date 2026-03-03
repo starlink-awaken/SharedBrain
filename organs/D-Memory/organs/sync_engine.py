@@ -14,47 +14,57 @@ Tags:
 - conflict
 - version
 """
-import sys
-from pathlib import Path
-from typing import Dict, List, Optional, Any
-from dataclasses import dataclass
+
 import json
+import sys
 import time
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 # 注入路径
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+sys.path.insert(
+    0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+)
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
 
 from base_membrane import BaseMembrane
 
+
 @dataclass
 class SyncNode:
     """同步节点（RAFT 共识）"""
+
     node_id: str
     role: str  # "leader", "follower", "candidate"
     term: int
-    voted_for: Optional[str]
-    log: List[Dict[str, Any]]
+    voted_for: str | None
+    log: list[dict[str, Any]]
     commit_index: int
     last_applied: int
-    next_index: Dict[str, int]
-    match_index: Dict[str, int]
+    next_index: dict[str, int]
+    match_index: dict[str, int]
+
 
 @dataclass
 class Conflict:
     """冲突"""
+
     conflict_id: str
     type: str  # 'entity_conflict', 'relation_conflict', 'version_conflict'
     entity_id: str
-    existing_data: Dict[str, Any]
-    new_data: Dict[str, Any]
+    existing_data: dict[str, Any]
+    new_data: dict[str, Any]
     resolved: bool = False
     resolution: str = None
     timestamp: float = None
 
+
 @dataclass
 class SyncResult:
     """同步结果"""
+
     sync_id: str
     source_domain: str
     target_domain: str
@@ -66,12 +76,13 @@ class SyncResult:
     timestamp: float = None
     consensus_achieved: bool = False  # RAFT 共识达成标志
 
+
 class SyncEngine(BaseMembrane):
     """知识同步引擎 - 支持冲突检测、解决和 RAFT 共识"""
-    
+
     def __init__(self, metadata_path: str):
         super().__init__(metadata_path=metadata_path)
-        
+
         # 同步节点
         self.node: SyncNode = SyncNode(
             node_id=str(uuid.uuid4()),
@@ -82,33 +93,38 @@ class SyncEngine(BaseMembrane):
             commit_index=0,
             last_applied=0,
             next_index={},
-            match_index={}
+            match_index={},
         )
-        
+
         # 冲突记录
-        self.conflicts: Dict[str, Conflict] = {}
-        
+        self.conflicts: dict[str, Conflict] = {}
+
         # 同步历史
-        self.sync_history: List[SyncResult] = []
-        
+        self.sync_history: list[SyncResult] = []
+
         # 统计
         self.total_syncs = 0
         self.total_conflicts = 0
         self.conflicts_resolved = 0
-        
+
         # RAFT 定时器
         self.election_timeout = 5.0
         self.heartbeat_interval = 1.0
         self.last_heartbeat = time.time()
-        
+
         # 初始化数据库
         self._init_db()
-        
+
     def _init_db(self):
         """初始化数据库"""
         import sqlite3
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
-        
+
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
+
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
 
@@ -157,13 +173,13 @@ class SyncEngine(BaseMembrane):
 
         conn.commit()
         conn.close()
-        
-def sync_knowledge(
+
+    def sync_knowledge(
         self,
         source_domain: str,
         target_domain: str,
-        knowledge: Dict[str, Any],
-        conflict_resolution: str = "merge"
+        knowledge: dict[str, Any],
+        conflict_resolution: str = "merge",
     ) -> SyncResult:
         """
         同步知识到目标域（支持 RAFT 共识）
@@ -183,7 +199,9 @@ def sync_knowledge(
             return self._request_leader_sync(sync_id, source_domain, target_domain, knowledge)
 
         # Leader 处理同步请求
-        result = self._process_sync(sync_id, source_domain, target_domain, knowledge, conflict_resolution)
+        result = self._process_sync(
+            sync_id, source_domain, target_domain, knowledge, conflict_resolution
+        )
 
         # 更新节点状态
         self.node.last_heartbeat = time.time()
@@ -196,8 +214,8 @@ def sync_knowledge(
         sync_id: str,
         source_domain: str,
         target_domain: str,
-        knowledge: Dict[str, Any],
-        conflict_resolution: str
+        knowledge: dict[str, Any],
+        conflict_resolution: str,
     ) -> SyncResult:
         """处理同步请求"""
         conflicts_resolved = 0
@@ -237,22 +255,20 @@ def sync_knowledge(
             entities_synced=entities_synced,
             relations_synced=relations_synced,
             timestamp=time.time(),
-            consensus_achieved=self._check_consensus()
+            consensus_achieved=self._check_consensus(),
         )
 
         self.total_syncs += 1
         self._save_result(result)
 
-        self._log(f"Sync completed: {sync_id} (conflicts: {len(conflicts)}, resolved: {conflicts_resolved})")
+        self._log(
+            f"Sync completed: {sync_id} (conflicts: {len(conflicts)}, resolved: {conflicts_resolved})"
+        )
 
         return result
 
     def _request_leader_sync(
-        self,
-        sync_id: str,
-        source_domain: str,
-        target_domain: str,
-        knowledge: Dict[str, Any]
+        self, sync_id: str, source_domain: str, target_domain: str, knowledge: dict[str, Any]
     ) -> SyncResult:
         """Follower 请求 Leader 同步"""
         self._log(f"Sync request forwarded to leader: {sync_id}")
@@ -269,7 +285,7 @@ def sync_knowledge(
             entities_synced=0,
             relations_synced=0,
             timestamp=time.time(),
-            consensus_achieved=False
+            consensus_achieved=False,
         )
 
     def _check_consensus(self) -> bool:
@@ -303,67 +319,61 @@ def sync_knowledge(
         self._save_node()
 
         return True
-        
+
     def batch_sync(
-        self,
-        sync_tasks: List[Dict[str, Any]],
-        conflict_resolution: str = "merge"
-    ) -> Dict[str, Any]:
+        self, sync_tasks: list[dict[str, Any]], conflict_resolution: str = "merge"
+    ) -> dict[str, Any]:
         """
         批量同步
-        
+
         Args:
             sync_tasks: 同步任务列表
             conflict_resolution: 冲突解决策略
-            
+
         Returns:
             批量同步结果
         """
         results = []
-        
+
         for task in sync_tasks:
             result = self.sync_knowledge(
-                task["source_domain"],
-                task["target_domain"],
-                task["knowledge"],
-                conflict_resolution
+                task["source_domain"], task["target_domain"], task["knowledge"], conflict_resolution
             )
             results.append(result)
-            
+
         return {
             "total": len(results),
             "successful": sum(1 for r in results if r.status == "success"),
             "partial": sum(1 for r in results if r.status == "partial"),
             "failed": sum(1 for r in results if r.status == "failed"),
-            "results": results
+            "results": results,
         }
-        
+
     def _detect_conflicts(
-        self,
-        target_domain: str,
-        new_knowledge: Dict[str, Any]
-    ) -> List[Conflict]:
+        self, target_domain: str, new_knowledge: dict[str, Any]
+    ) -> list[Conflict]:
         """
         检测知识冲突
-        
+
         Args:
             target_domain: 目标域
             new_knowledge: 新知识
-            
+
         Returns:
             冲突列表
         """
         import uuid
+
         conflicts = []
-        
+
         # 检查实体冲突
         if "entities" in new_knowledge:
             for entity in new_knowledge["entities"]:
                 entity_id = entity["entity_id"]
-                
+
                 # 模拟：检查是否已存在
                 existing = None  # 实际需要查询 KnowledgeGraphEngine
-                
+
                 if existing and existing != entity:
                     conflict = Conflict(
                         conflict_id=str(uuid.uuid4()),
@@ -371,18 +381,18 @@ def sync_knowledge(
                         entity_id=entity_id,
                         existing_data=existing,
                         new_data=entity,
-                        timestamp=time.time()
+                        timestamp=time.time(),
                     )
                     conflicts.append(conflict)
-                    
+
         # 检查关系冲突
         if "relations" in new_knowledge:
             for relation in new_knowledge["relations"]:
                 relation_id = relation["relation_id"]
-                
+
                 # 模拟：检查是否已存在
                 existing = None  # 实际需要查询 KnowledgeGraphEngine
-                
+
                 if existing and existing != relation:
                     conflict = Conflict(
                         conflict_id=str(uuid.uuid4()),
@@ -390,77 +400,67 @@ def sync_knowledge(
                         entity_id=relation_id,
                         existing_data=existing,
                         new_data=relation,
-                        timestamp=time.time()
+                        timestamp=time.time(),
                     )
                     conflicts.append(conflict)
-                    
+
         self.total_conflicts += len(conflicts)
-        
+
         return conflicts
-        
+
     def _resolve_conflicts(
-        self,
-        conflicts: List[Conflict],
-        knowledge: Dict[str, Any],
-        strategy: str
-    ) -> Dict[str, Any]:
+        self, conflicts: list[Conflict], knowledge: dict[str, Any], strategy: str
+    ) -> dict[str, Any]:
         """
         解决冲突
-        
+
         Args:
             conflicts: 冲突列表
             knowledge: 知识字典
             strategy: 解决策略
-            
+
         Returns:
             解决后的知识
         """
         resolved_knowledge = knowledge.copy()
-        
+
         for conflict in conflicts:
             if strategy == "merge":
                 # 合并策略：合并现有和新数据
-                merged = self._merge_data(
-                    conflict.existing_data,
-                    conflict.new_data
-                )
+                merged = self._merge_data(conflict.existing_data, conflict.new_data)
                 conflict.resolved = True
                 conflict.resolution = "merged"
-                
+
                 # 更新知识
                 self._update_knowledge(resolved_knowledge, conflict, merged)
-                
+
             elif strategy == "override":
                 # 覆盖策略：使用新数据
                 conflict.resolved = True
                 conflict.resolution = "overridden"
-                
+
             elif strategy == "keep_existing":
                 # 保留策略：使用现有数据
                 conflict.resolved = True
                 conflict.resolution = "kept_existing"
-                
+
                 # 从知识中移除新数据
                 self._remove_from_knowledge(resolved_knowledge, conflict)
-                
+
             else:
                 # 未知策略：标记为未解决
                 conflict.resolved = False
-                
+
             if conflict.resolved:
                 self.conflicts_resolved += 1
                 self._save_conflict(conflict)
-                
+
         return resolved_knowledge
-        
-    def _merge_data(
-        self,
-        existing: Dict[str, Any],
-        new: Dict[str, Any]
-    ) -> Dict[str, Any]:
+
+    def _merge_data(self, existing: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
         """合并两个数据字典"""
         merged = existing.copy()
-        
+
         for key, value in new.items():
             if key in merged:
                 # 如果都是字典，递归合并
@@ -471,14 +471,11 @@ def sync_knowledge(
                     merged[key] = value
             else:
                 merged[key] = value
-                
+
         return merged
-        
+
     def _update_knowledge(
-        self,
-        knowledge: Dict[str, Any],
-        conflict: Conflict,
-        merged_data: Dict[str, Any]
+        self, knowledge: dict[str, Any], conflict: Conflict, merged_data: dict[str, Any]
     ):
         """更新知识字典"""
         if conflict.type == "entity_conflict":
@@ -486,99 +483,116 @@ def sync_knowledge(
                 if entity["entity_id"] == conflict.entity_id:
                     entity.update(merged_data)
                     break
-                    
+
         elif conflict.type == "relation_conflict":
             for relation in knowledge.get("relations", []):
                 if relation["relation_id"] == conflict.entity_id:
                     relation.update(merged_data)
                     break
-                    
-    def _remove_from_knowledge(
-        self,
-        knowledge: Dict[str, Any],
-        conflict: Conflict
-    ):
+
+    def _remove_from_knowledge(self, knowledge: dict[str, Any], conflict: Conflict):
         """从知识中移除冲突数据"""
         if conflict.type == "entity_conflict":
             knowledge["entities"] = [
-                e for e in knowledge.get("entities", [])
-                if e["entity_id"] != conflict.entity_id
+                e for e in knowledge.get("entities", []) if e["entity_id"] != conflict.entity_id
             ]
-            
+
         elif conflict.type == "relation_conflict":
             knowledge["relations"] = [
-                r for r in knowledge.get("relations", [])
-                if r["relation_id"] != conflict.entity_id
+                r for r in knowledge.get("relations", []) if r["relation_id"] != conflict.entity_id
             ]
-            
-def get_statistics(self) -> Dict[str, Any]:
+
+    def get_statistics(self) -> dict[str, Any]:
         """获取统计信息"""
         return {
             "total_syncs": self.total_syncs,
             "total_conflicts": self.total_conflicts,
             "total_resolutions": self.total_resolutions,
-            "resolution_rate": self.total_resolutions / self.total_conflicts if self.total_conflicts > 0 else 0,
+            "resolution_rate": self.total_resolutions / self.total_conflicts
+            if self.total_conflicts > 0
+            else 0,
             "node_role": self.node.role,
             "node_term": self.node.term,
             "commit_index": self.node.commit_index,
             "last_heartbeat": self.node.last_heartbeat,
         }
-        
+
     def _save_conflict(self, conflict: Conflict):
         """保存冲突到数据库"""
         import sqlite3
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
-        
+
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
+
         conn = sqlite3.connect(db_path)
-        
-        conn.execute("""
+
+        conn.execute(
+            """
             INSERT OR REPLACE INTO sync_conflicts
             (conflict_id, type, entity_id, existing_data, new_data, resolved, resolution, timestamp)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            conflict.conflict_id,
-            conflict.type,
-            conflict.entity_id,
-            json.dumps(conflict.existing_data),
-            json.dumps(conflict.new_data),
-            conflict.resolved,
-            conflict.resolution,
-            conflict.timestamp
-        ))
-        
+        """,
+            (
+                conflict.conflict_id,
+                conflict.type,
+                conflict.entity_id,
+                json.dumps(conflict.existing_data),
+                json.dumps(conflict.new_data),
+                conflict.resolved,
+                conflict.resolution,
+                conflict.timestamp,
+            ),
+        )
+
         conn.commit()
         conn.close()
-        
+
     def _save_sync_history(self, sync_result: SyncResult):
         """保存同步历史到数据库"""
         import sqlite3
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
-        
+
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
+
         conn = sqlite3.connect(db_path)
-        
-        conn.execute("""
+
+        conn.execute(
+            """
             INSERT INTO sync_history
             (sync_id, source_domain, target_domain, status, conflicts_resolved, conflicts_remaining, entities_synced, relations_synced, timestamp)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            sync_result.sync_id,
-            sync_result.source_domain,
-            sync_result.target_domain,
-            sync_result.status,
-            sync_result.conflicts_resolved,
-            sync_result.conflicts_remaining,
-            sync_result.entities_synced,
-            sync_result.relations_synced,
-            sync_result.timestamp
-        ))
-        
+        """,
+            (
+                sync_result.sync_id,
+                sync_result.source_domain,
+                sync_result.target_domain,
+                sync_result.status,
+                sync_result.conflicts_resolved,
+                sync_result.conflicts_remaining,
+                sync_result.entities_synced,
+                sync_result.relations_synced,
+                sync_result.timestamp,
+            ),
+        )
+
         conn.commit()
         conn.close()
 
     def _save_node(self):
         """保存节点状态到数据库"""
         import sqlite3
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
 

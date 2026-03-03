@@ -14,13 +14,13 @@ Tags:
 - reinforcement
 - q-learning
 """
+
 import json
 import sys
 import time
-from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 
@@ -36,6 +36,7 @@ from base_membrane import BaseMembrane
 @dataclass
 class Transition:
     """经验回放转换"""
+
     state: dict[str, Any]
     action: str
     reward: float
@@ -43,9 +44,11 @@ class Transition:
     done: bool
     timestamp: float
 
+
 @dataclass
 class RLTask:
     """强化学习任务"""
+
     task_id: str
     state_space: list[str]
     action_space: list[str]
@@ -55,13 +58,16 @@ class RLTask:
     created_at: float
     algorithm: str = "q_learning"  # "q_learning" or "policy_gradient"
 
+
 @dataclass
 class Policy:
     """策略网络（简化版 Policy Gradient）"""
+
     task_id: str
-    policy_params: Dict[str, np.ndarray]  # 策略参数
+    policy_params: dict[str, np.ndarray]  # 策略参数
     baseline: float  # 基线值，用于减少方差
     created_at: float
+
 
 class ReinforcementLearningEngine(BaseMembrane):
     """强化学习引擎 - 支持 Q-Learning、Policy Gradient 和 Experience Replay"""
@@ -70,16 +76,16 @@ class ReinforcementLearningEngine(BaseMembrane):
         super().__init__(metadata_path=metadata_path)
 
         # 任务注册表
-        self.tasks: Dict[str, RLTask] = {}
+        self.tasks: dict[str, RLTask] = {}
 
         # Q表（键: task_id -> 键: state -> 键: action -> Q值）
-        self.q_tables: Dict[str, Dict[str, Dict[str, float]]] = {}
+        self.q_tables: dict[str, dict[str, dict[str, float]]] = {}
 
         # 策略网络（Policy Gradient）
-        self.policies: Dict[str, Policy] = {}
+        self.policies: dict[str, Policy] = {}
 
         # 经验回放缓冲区
-        self.replay_buffer: List[Transition] = []
+        self.replay_buffer: list[Transition] = []
         self.buffer_size = 10000
         self.batch_size = 32
         self.training_frequency = 10
@@ -95,12 +101,17 @@ class ReinforcementLearningEngine(BaseMembrane):
     def _init_db(self):
         """初始化数据库"""
         import sqlite3
-        import numpy as np
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
-        
+
+
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
+
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
-        
+
         # 任务表
         conn.execute(
             """
@@ -205,7 +216,9 @@ class ReinforcementLearningEngine(BaseMembrane):
         # 保存到数据库
         self._save_task(task)
 
-        self._log(f"Task registered: {task_id} (state_space: {len(state_space)}, action_space: {len(action_space)}, algorithm: {algorithm})")
+        self._log(
+            f"Task registered: {task_id} (state_space: {len(state_space)}, action_space: {len(action_space)}, algorithm: {algorithm})"
+        )
 
     def add_experience(
         self,
@@ -247,7 +260,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         if self.step_count % self.training_frequency == 0:
             self.train_from_buffer(task_id)
 
-def train_from_buffer(self, task_id: str) -> dict[str, Any]:
+    def train_from_buffer(self, task_id: str) -> dict[str, Any]:
         """
         从回放缓冲区训练
 
@@ -340,12 +353,17 @@ def train_from_buffer(self, task_id: str) -> dict[str, Any]:
         # 更新策略参数（简化版）
         total_loss = 0
         for i, transition in enumerate(batch):
-            state_features = np.array(list(transition.state.values())) if transition.state else np.array([0])
+            state_features = (
+                np.array(list(transition.state.values())) if transition.state else np.array([0])
+            )
             action_probs = self._compute_action_probabilities(task_id, transition.state)
 
             # 计算梯度（简化版）
             action_index = task.action_space.index(transition.action)
-            grad = -(advantages[i] * np.eye(len(task.action_space))[action_index]) / action_probs[action_index]
+            grad = (
+                -(advantages[i] * np.eye(len(task.action_space))[action_index])
+                / action_probs[action_index]
+            )
 
             # 更新权重
             if policy.policy_params and "weights" in policy.policy_params:
@@ -366,7 +384,7 @@ def train_from_buffer(self, task_id: str) -> dict[str, Any]:
             "baseline": policy.baseline,
         }
 
-def select_action(self, task_id: str, state: dict[str, Any]) -> str:
+    def select_action(self, task_id: str, state: dict[str, Any]) -> str:
         """
         选择动作
 
@@ -435,12 +453,17 @@ def select_action(self, task_id: str, state: dict[str, Any]) -> str:
         # 创建简化的策略参数（如果不存在）
         if not policy.policy_params:
             policy.policy_params = {
-                "weights": np.random.randn(state_features.shape[0] if state_features.shape[0] > 0 else 1, action_space_size) * 0.01
+                "weights": np.random.randn(
+                    state_features.shape[0] if state_features.shape[0] > 0 else 1, action_space_size
+                )
+                * 0.01
             }
 
         # 计算动作得分
         weights = policy.policy_params["weights"]
-        scores = np.dot(state_features.T if state_features.shape[0] > 1 else state_features, weights)
+        scores = np.dot(
+            state_features.T if state_features.shape[0] > 1 else state_features, weights
+        )
 
         # Softmax 归一化
         exp_scores = np.exp(scores - np.max(scores))  # 数值稳定性
@@ -448,7 +471,7 @@ def select_action(self, task_id: str, state: dict[str, Any]) -> str:
 
         return action_probs
 
-    def get_policy(self, task_id: str) -> Optional[dict]:
+    def get_policy(self, task_id: str) -> dict | None:
         """
         获取任务的学习策略
 
@@ -464,10 +487,12 @@ def select_action(self, task_id: str, state: dict[str, Any]) -> str:
         agent = self.q_agents[task_id]
         return agent.get_policy()
 
-def get_statistics(self) -> Dict[str, Any]:
+    def get_statistics(self) -> dict[str, Any]:
         """获取统计信息"""
         q_learning_tasks = sum(1 for t in self.tasks.values() if t.algorithm == "q_learning")
-        policy_gradient_tasks = sum(1 for t in self.tasks.values() if t.algorithm == "policy_gradient")
+        policy_gradient_tasks = sum(
+            1 for t in self.tasks.values() if t.algorithm == "policy_gradient"
+        )
 
         return {
             "total_tasks": len(self.tasks),
@@ -479,11 +504,15 @@ def get_statistics(self) -> Dict[str, Any]:
             "buffer_utilization": len(self.replay_buffer) / self.buffer_size,
         }
 
-    def _save_task(self, agent: QLearningAgent):
+    def _save_task(self, agent: Any):
         """保存任务到数据库"""
         import sqlite3
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
 
@@ -514,7 +543,11 @@ def get_statistics(self) -> Dict[str, Any]:
         import sqlite3
         import uuid
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
 
@@ -543,7 +576,11 @@ def get_statistics(self) -> Dict[str, Any]:
         """保存Q表到数据库"""
         import sqlite3
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         if task_id not in self.q_agents:
             return
@@ -564,60 +601,68 @@ def get_statistics(self) -> Dict[str, Any]:
                 )
 
         conn.commit()
-                conn.close()
-        
-            def _init_policy(self, task_id: str, state_space: list[str], action_space: list[str]):
-                """初始化策略网络"""
-                policy = Policy(
-                    task_id=task_id,
-                    policy_params={},
-                    baseline=0.0,
-                    created_at=time.time(),
-                )
-                self.policies[task_id] = policy
-                self._save_policy(task_id)
-        
-            def _save_policy(self, task_id: str):
-                """保存策略到数据库"""
-                import sqlite3
-        
-                policy = self.policies.get(task_id)
-                if not policy:
-                    return
-        
-                db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
-        
-                conn = sqlite3.connect(db_path)
-        
-                # 序列化策略参数
-                policy_params_json = json.dumps({k: v.tolist() for k, v in policy.policy_params.items()}) if policy.policy_params else "{}"
-        
-                conn.execute(
-                    """
-                    INSERT OR REPLACE INTO rl_policies
-                    (task_id, policy_params, baseline, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?)
-                """,
-                    (
-                        policy.task_id,
-                        policy_params_json,
-                        policy.baseline,
-                        policy.created_at,
-                        time.time(),
-                    ),
-                )
-        
-                conn.commit()
-                conn.close()
-        
-            def _log(self, message: str):
-                """记录日志"""
-                print(f"[ReinforcementLearningEngine] {message}")
-        
-            def ping(self) -> bool:
-                """健康检查"""
-                return True
-        
-            def validate_internal_state(self) -> None:
-                """验证内部状态"""
-                pass
+        conn.close()
+
+    def _init_policy(self, task_id: str, state_space: list[str], action_space: list[str]):
+        """初始化策略网络"""
+        policy = Policy(
+            task_id=task_id,
+            policy_params={},
+            baseline=0.0,
+            created_at=time.time(),
+        )
+        self.policies[task_id] = policy
+        self._save_policy(task_id)
+
+    def _save_policy(self, task_id: str):
+        """保存策略到数据库"""
+        import sqlite3
+
+        policy = self.policies.get(task_id)
+        if not policy:
+            return
+
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
+
+        conn = sqlite3.connect(db_path)
+
+        # 序列化策略参数
+        policy_params_json = (
+            json.dumps({k: v.tolist() for k, v in policy.policy_params.items()})
+            if policy.policy_params
+            else "{}"
+        )
+
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO rl_policies
+            (task_id, policy_params, baseline, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?)
+        """,
+            (
+                policy.task_id,
+                policy_params_json,
+                policy.baseline,
+                policy.created_at,
+                time.time(),
+            ),
+        )
+
+        conn.commit()
+        conn.close()
+
+    def _log(self, message: str):
+        """记录日志"""
+        print(f"[ReinforcementLearningEngine] {message}")
+
+    def ping(self) -> bool:
+        """健康检查"""
+        return True
+
+    def validate_internal_state(self) -> None:
+        """验证内部状态"""
+        pass

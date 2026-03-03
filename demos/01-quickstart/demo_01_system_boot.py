@@ -8,7 +8,6 @@ Demo 01: 系统启动演示
 """
 
 import sys
-import time
 from pathlib import Path
 
 # 添加项目路径
@@ -30,16 +29,16 @@ def print_step(step: int, text: str):
 def main():
     """主函数"""
     print_header("🚀 SharedBrain B-OS 系统启动演示")
-    
+
     # 步骤 1: 验证 Python 环境
     print_step(1, "验证 Python 环境")
     print(f"  Python 版本：{sys.version}")
-    print(f"  ✅ Python 环境正确")
-    
+    print("  ✅ Python 环境正确")
+
     # 步骤 2: 检查项目结构
     print_step(2, "检查项目结构")
     root = Path(__file__).parent.parent.parent
-    
+
     required_dirs = [
         "nucleus/Z-Spore",
         "nucleus/Z-Core",
@@ -49,51 +48,54 @@ def main():
         "organs/D-Immunity",
         "organs/D-Memory",
     ]
-    
+
     for dir_path in required_dirs:
         full_path = root / dir_path
         exists = "✅" if full_path.exists() else "❌"
         print(f"  {exists} {dir_path}")
-    
+
     # 步骤 3: 导入核心模块
     print_step(3, "导入核心模块")
-    
+
     try:
         from tests.factories import AgentCardFactory, EconomyFactory
+
         print("  ✅ 测试数据工厂")
     except ImportError as e:
         print(f"  ❌ 测试数据工厂：{e}")
-    
+
     try:
         from tests.contracts import MembraneContractValidator
+
         print("  ✅ 契约测试框架")
     except ImportError as e:
         print(f"  ❌ 契约测试框架：{e}")
-    
+
     # 步骤 4: 演示基础功能
     print_step(4, "演示基础功能")
-    
+
     # 创建 Agent Card
     from tests.factories import AgentCardFactory
-    agent = AgentCardFactory.create(
-        agent_id="demo-agent-001",
-        persona="Demo Agent"
-    )
+
+    agent = AgentCardFactory.create(agent_id="demo-agent-001", persona="Demo Agent")
     print(f"  ✅ 创建 Agent: {agent.agent_id}")
-    
+
     # 创建经济数据
     from tests.factories import EconomyFactory
+
     economy = EconomyFactory.create(initial_balance=100000.0)
     print(f"  ✅ 创建经济账户：余额={economy.initial_balance} EU")
-    
+
     # 步骤 5: 总结
     print_header("✅ 系统启动演示完成")
-    print("""
+    print(
+        """
 下一步:
   1. 运行 demo_02_basic_cli.py - 基础 CLI 操作
   2. 运行 demo_03_first_task.py - 第一个任务执行
   3. 查看 demos/README.md - 完整文档
-""")
+"""
+    )
 
 
 if __name__ == "__main__":

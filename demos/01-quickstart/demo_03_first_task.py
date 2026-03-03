@@ -26,152 +26,147 @@ def print_step(step: int, text: str):
 
 def main():
     print_header("📋 SharedBrain B-OS 第一个任务执行演示")
-    
+
     # 步骤 1: 创建任务
     print_step(1, "创建任务")
-    
-    from tests.factories import TaskRequestFactory, AgentCardFactory
-    
+
+    from tests.factories import AgentCardFactory, TaskRequestFactory
+
     # 创建 Agent
     agent = AgentCardFactory.create(
         agent_id="demo-executor",
         persona="Task Executor",
-        capabilities=["task.execute", "result.report"]
+        capabilities=["task.execute", "result.report"],
     )
     print(f"  ✅ Agent: {agent.agent_id}")
     print(f"     能力：{agent.capabilities}")
-    
+
     # 创建任务
     task = TaskRequestFactory.create(
         required_capabilities=["task.execute"],
-        priority=1  # 高优先级
+        priority=1,  # 高优先级
     )
     print(f"  ✅ Task: {task.task_id}")
     print(f"     优先级：{task.priority}")
-    
+
     # 步骤 2: 任务分配
     print_step(2, "任务分配")
-    
+
     # 模拟任务分配
     assignment = {
         "task_id": task.task_id,
         "agent_id": agent.agent_id,
         "assigned_at": time.time(),
-        "status": "assigned"
+        "status": "assigned",
     }
-    print(f"  ✅ 任务已分配")
+    print("  ✅ 任务已分配")
     print(f"     Task: {assignment['task_id']}")
     print(f"     Agent: {assignment['agent_id']}")
-    
+
     # 步骤 3: 任务执行
     print_step(3, "任务执行")
-    
+
     # 模拟执行过程
     execution_log = []
-    
+
     # 阶段 1: Anchoring
-    execution_log.append({
-        "phase": "anchoring",
-        "status": "completed",
-        "timestamp": time.time()
-    })
-    print(f"  ✅ Phase 1 - Anchoring: 完成")
-    
+    execution_log.append({"phase": "anchoring", "status": "completed", "timestamp": time.time()})
+    print("  ✅ Phase 1 - Anchoring: 完成")
+
     # 阶段 2: Scaffolding
-    execution_log.append({
-        "phase": "scaffolding",
-        "status": "completed",
-        "timestamp": time.time()
-    })
-    print(f"  ✅ Phase 2 - Scaffolding: 完成")
-    
+    execution_log.append({"phase": "scaffolding", "status": "completed", "timestamp": time.time()})
+    print("  ✅ Phase 2 - Scaffolding: 完成")
+
     # 阶段 3: Implementation
-    execution_log.append({
-        "phase": "implementation",
-        "status": "completed",
-        "timestamp": time.time()
-    })
-    print(f"  ✅ Phase 3 - Implementation: 完成")
-    
+    execution_log.append(
+        {"phase": "implementation", "status": "completed", "timestamp": time.time()}
+    )
+    print("  ✅ Phase 3 - Implementation: 完成")
+
     # 阶段 4: Polishing
-    execution_log.append({
-        "phase": "polishing",
-        "status": "completed",
-        "timestamp": time.time()
-    })
-    print(f"  ✅ Phase 4 - Polishing: 完成")
-    
+    execution_log.append({"phase": "polishing", "status": "completed", "timestamp": time.time()})
+    print("  ✅ Phase 4 - Polishing: 完成")
+
     # 步骤 4: 经济代谢
     print_step(4, "经济代谢")
-    
+
     from tests.factories import EconomyFactory
-    
+
     # 创建经济账户
     economy = EconomyFactory.create(initial_balance=100000.0)
-    
+
     # 扣除执行费用
-    economy.transactions.append({
-        "type": "debit",
-        "amount": -1.0,
-        "agent_id": agent.agent_id,
-        "operation": "TASK_EXECUTION",
-        "timestamp": time.time()
-    })
-    
+    economy.transactions.append(
+        {
+            "type": "debit",
+            "amount": -1.0,
+            "agent_id": agent.agent_id,
+            "operation": "TASK_EXECUTION",
+            "timestamp": time.time(),
+        }
+    )
+
     # 奖励完成 Nectar
-    economy.transactions.append({
-        "type": "credit",
-        "amount": 100.0,
-        "agent_id": agent.agent_id,
-        "memo": "Task completion reward",
-        "timestamp": time.time()
-    })
-    
+    economy.transactions.append(
+        {
+            "type": "credit",
+            "amount": 100.0,
+            "agent_id": agent.agent_id,
+            "memo": "Task completion reward",
+            "timestamp": time.time(),
+        }
+    )
+
     final_balance = economy.initial_balance + sum(t["amount"] for t in economy.transactions)
     print(f"  ✅ 初始余额：{economy.initial_balance} EU")
-    print(f"  ✅ 执行费用：-1.0 EU")
-    print(f"  ✅ 完成奖励：+100.0 EU")
+    print("  ✅ 执行费用：-1.0 EU")
+    print("  ✅ 完成奖励：+100.0 EU")
     print(f"  ✅ 最终余额：{final_balance} EU")
-    
+
     # 步骤 5: 记忆记录
     print_step(5, "记忆记录")
-    
+
     from tests.factories import MemoryFactory
-    
+
     # 记录到情景记忆
-    episodic = MemoryFactory.episodic_memory({
-        "task_id": task.task_id,
-        "agent_id": agent.agent_id,
-        "result": "success",
-        "phases": len(execution_log)
-    })
+    episodic = MemoryFactory.episodic_memory(
+        {
+            "task_id": task.task_id,
+            "agent_id": agent.agent_id,
+            "result": "success",
+            "phases": len(execution_log),
+        }
+    )
     print(f"  ✅ 情景记忆：{episodic.layer} 层")
-    
+
     # 记录到私有记忆
-    private = MemoryFactory.private_memory({
-        "agent_id": agent.agent_id,
-        "earnings": 99.0,  # 100 - 1
-        "completed_tasks": 1
-    })
+    private = MemoryFactory.private_memory(
+        {
+            "agent_id": agent.agent_id,
+            "earnings": 99.0,  # 100 - 1
+            "completed_tasks": 1,
+        }
+    )
     print(f"  ✅ 私有记忆：{private.layer} 层")
-    
+
     # 步骤 6: 免疫扫描
     print_step(6, "免疫扫描")
-    
+
     from tests.factories import ImmunityFactory
-    
+
     # 扫描执行过程
     immunity = ImmunityFactory.clean_agent()
     print(f"  ✅ 免疫评分：{immunity.violation_score} (越低越好)")
     print(f"  ✅ 威胁数量：{len(immunity.threats)}")
-    
+
     # 总结
     print_header("✅ 任务执行演示完成")
-    
-    print("""
+
+    print(
+        f"""
 任务执行摘要:
-  - Task ID: {task_id}
-  - Agent ID: {agent_id}
+  - Task ID: {task.task_id}
+  - Agent ID: {agent.agent_id}
   - 执行阶段：4/4 完成
   - 经济代谢：+99 EU
   - 记忆记录：2 层
@@ -181,10 +176,8 @@ def main():
   1. 查看 demos/02-core-scenarios/ - 核心场景
   2. 运行 demos/RUN_ALL.sh - 运行所有 Demo
   3. 查看 demos/README.md - 完整文档
-""".format(
-        task_id=task.task_id,
-        agent_id=agent.agent_id
-    ))
+"""
+    )
 
 
 if __name__ == "__main__":

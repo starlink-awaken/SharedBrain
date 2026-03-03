@@ -104,7 +104,11 @@ class KnowledgeGraphEngine(BaseMembrane):
         """初始化数据库"""
         import sqlite3
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -444,7 +448,11 @@ class KnowledgeGraphEngine(BaseMembrane):
         """保存实体到数据库"""
         import sqlite3
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
 
@@ -479,7 +487,11 @@ class KnowledgeGraphEngine(BaseMembrane):
         """保存关系到数据库"""
         import sqlite3
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
 
@@ -509,15 +521,15 @@ class KnowledgeGraphEngine(BaseMembrane):
     def _log(self, message: str):
         """记录日志"""
         print(f"[KnowledgeGraphEngine] {message}")
-        
+
     def ping(self) -> bool:
         """健康检查"""
         return True
-        
+
     def validate_internal_state(self) -> None:
         """验证内部状态"""
         pass
-            
+
         def validate_internal_state(self) -> None:
             """验证内部状态"""
             pass

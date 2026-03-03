@@ -1,7 +1,7 @@
 # 🚀 SharedBrain B-OS Demo 体系
 
-> **版本**: 1.0.0  
-> **状态**: Production Ready  
+> **版本**: 1.0.0
+> **状态**: Production Ready
 > **最后更新**: 2026-03-03
 
 ---
@@ -273,7 +273,7 @@ cat baseline/performance_baseline.json
 
 ---
 
-**签署**: @Developer  
-**日期**: 2026-03-03  
-**版本**: 1.0.0  
+**签署**: @Developer
+**日期**: 2026-03-03
+**版本**: 1.0.0
 **状态**: Production Ready

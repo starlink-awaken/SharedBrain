@@ -237,7 +237,11 @@ class MetaLearningEngine(BaseMembrane):
         """初始化数据库"""
         import sqlite3
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -329,7 +333,7 @@ class MetaLearningEngine(BaseMembrane):
             inner_lr=inner_lr,
             outer_lr=meta_lr,
             performance=0.0,
-            created_at=time.time()
+            created_at=time.time(),
         )
 
         self.meta_policies[policy_id] = policy
@@ -384,7 +388,7 @@ class MetaLearningEngine(BaseMembrane):
 
         # MAML 训练循环
         losses = []
-        best_loss = float('inf')
+        best_loss = float("inf")
         patience = 10
         patience_counter = 0
 
@@ -433,7 +437,10 @@ class MetaLearningEngine(BaseMembrane):
         }
 
     def adapt_to_new_task(
-        self, policy_id: str, support_set: list[dict[str, Any]], adaptation_steps: Optional[int] = None
+        self,
+        policy_id: str,
+        support_set: list[dict[str, Any]],
+        adaptation_steps: Optional[int] = None,
     ) -> Optional[dict[str, np.ndarray]]:
         """
         适应新任务（few-shot learning）
@@ -503,7 +510,11 @@ class MetaLearningEngine(BaseMembrane):
         """保存策略到数据库"""
         import sqlite3
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
 
@@ -534,7 +545,11 @@ class MetaLearningEngine(BaseMembrane):
         """保存任务到数据库"""
         import sqlite3
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
 
@@ -562,7 +577,11 @@ class MetaLearningEngine(BaseMembrane):
         import sqlite3
         import uuid
 
-        db_path = str(Path(self._metadata_path).parent.parent / "data" / (Path(self._metadata_path).stem + ".db"))
+        db_path = str(
+            Path(self._metadata_path).parent.parent
+            / "data"
+            / (Path(self._metadata_path).stem + ".db")
+        )
 
         conn = sqlite3.connect(db_path)
 
@@ -588,11 +607,11 @@ class MetaLearningEngine(BaseMembrane):
     def _log(self, message: str):
         """记录日志"""
         print(f"[MetaLearningEngine] {message}")
-        
+
     def ping(self) -> bool:
         """健康检查"""
         return True
-        
+
     def validate_internal_state(self) -> None:
         """验证内部状态"""
         pass
