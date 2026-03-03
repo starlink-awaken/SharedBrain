@@ -9,7 +9,7 @@ SharedBrain B-OS E2E 测试框架
 
 import time
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
 # ── E2E 测试结果 ─────────────────────────────────────────────────
 
@@ -23,7 +23,7 @@ class E2EResult:
     duration: float = 0.0
     steps_passed: int = 0
     steps_failed: int = 0
-    error: Optional[str] = None
+    error: str | None = None
     details: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -82,7 +82,7 @@ class UserJourneyTest(E2ETest):
             self.context[name] = result
             return result
         except Exception as e:
-            raise Exception(f"Step '{name}' failed: {e}")
+            raise Exception(f"Step '{name}' failed: {e}") from e
 
     def run(self) -> E2EResult:
         """运行用户旅程"""
@@ -177,8 +177,8 @@ class DataFlowValidator:
             return True
 
         # 验证数据在各检查点间保持一致
-        first_data = self.checkpoints[0]["data"]
-        for checkpoint in self.checkpoints[1:]:
+        first_data = self.checkpoints[0]["data"]  # noqa: F841
+        for _ in self.checkpoints[1:]:
             # 简化验证逻辑
             pass
 

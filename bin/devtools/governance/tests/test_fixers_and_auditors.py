@@ -212,13 +212,13 @@ async def test_orchestrator_integration():
     # Test fix operation (dry run)
     print("\n🔧 Testing fix operation (dry run)...")
     fix_result = await orchestrator.fix_issues(test_issues, dry_run=True, auto_fix=False)
-    print(f"   Fixes attempted: {len(fix_result.fix_results)}")
-    print(f"   Successful fixes: {sum(1 for r in fix_result.fix_results if r.success)}")
-    print(f"   Failed fixes: {sum(1 for r in fix_result.fix_results if not r.success)}")
+    print(f"   Fixes attempted: {len(fix_result.fixes_applied)}")
+    print(f"   Successful fixes: {len(fix_result.issues_fixed)}")
+    print(f"   Failed fixes: {len(fix_result.issues_failed)}")
 
-    if fix_result.fix_results:
+    if fix_result.fixes_applied:
         print("\n   Fix results:")
-        for result in fix_result.fix_results:
+        for result in fix_result.fixes_applied:
             print(f"      - {result.issue_id}: {'✅' if result.success else '❌'}")
             if result.changes_made:
                 print(f"        Changes: {result.changes_made}")
@@ -228,7 +228,9 @@ async def test_orchestrator_integration():
     # Check audit records
     print("\n📋 Checking audit records...")
     action_auditor = ActionAuditor()
-    records = action_auditor.query()
+    from bin.devtools.governance.auditors import AuditFilters
+
+    records = action_auditor.query(AuditFilters())
     print(f"   Total audit records: {len(records)}")
 
 
