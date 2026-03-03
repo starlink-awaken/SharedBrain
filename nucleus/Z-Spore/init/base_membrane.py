@@ -231,6 +231,9 @@ class BaseMembrane(IOrgan):
         """IOrgan.shutdown implementation"""
         self.status = "SHUTDOWN"
 
+    def _constraint_check(self, operation: str = "unknown") -> None:
+        """进行约束检查并扣除代谢税"""
+        self._deduct_metabolic_tax(0.1)
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
         """扣除代谢能量税（每次操作调用）"""
         self.energy_consumed += amount
