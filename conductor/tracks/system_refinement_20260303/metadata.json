@@ -1,0 +1,8 @@
+{
+  "track_id": "system_refinement_20260303",
+  "type": "bug",
+  "status": "new",
+  "created_at": "2026-03-03T12:00:00Z",
+  "updated_at": "2026-03-03T12:00:00Z",
+  "description": "修复测试和复盘中发现的问题：能量账本闭环、Schema 演进、算法深度及持久化标准化。"
+}

@@ -1,0 +1,45 @@
+# Implementation Plan: System Refinement
+
+## Phase 1: Data Persistence and Schema Standardization
+Ensure all organs have a solid physical storage foundation.
+
+- [ ] Task: Standardize `BaseMembrane` and subclasses metadata initialization.
+    - [ ] Write tests verifying `metadata_path` and `data/` directory presence for each domain.
+    - [ ] Implement automatic `data/` directory creation in `BaseMembrane.__init__`.
+- [ ] Task: Standardize `_init_db` pattern across all SQL-backed Organs.
+    - [ ] Create a utility or base method for schema evolution (safe column adding).
+    - [ ] Apply this pattern to `D-Genesis`, `D-Memory`, and `D-Execution` databases.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
+
+## Phase 2: Metabolic Energy Loop Closure
+Connect the physical action to the economic ledger.
+
+- [ ] Task: Implement `bos://economy/ledger/consume` in `EnergyLedger`.
+    - [ ] Write integration tests for deducting EU via URI call.
+    - [ ] Implement the `consume` action in `D-Economy/organs/energy_ledger.py`.
+- [ ] Task: Integrate Energy Reporting in `BaseMembrane`.
+    - [ ] Write tests verifying `BaseMembrane` calls the economy endpoint upon constraint check.
+    - [ ] Update `BaseMembrane._deduct_metabolic_tax` to perform the `bos://` call.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
+
+## Phase 3: Semantic Algorithmic Depth
+Replace regex/keyword mocks with real vector-based logic.
+
+- [ ] Task: Integrate Vector Embedding Synapse.
+    - [ ] Write tests for a standalone Embedding service call (Ollama wrapper).
+    - [ ] Implement or refine `synapse_ollama` to support embedding generation.
+- [ ] Task: Refactor `KnowledgeExtractor` for Semantic Similarity.
+    - [ ] Write tests for entity extraction using semantic similarity thresholds.
+    - [ ] Implement vector-based matching in `_extract_entities_semantic`.
+- [ ] Task: Refactor `MappingEngine` for Semantic Context.
+    - [ ] Write tests for cross-domain mapping using embedding distance.
+    - [ ] Implement vector-based confidence scoring in `MappingEngine`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
+
+## Phase 4: Full System Validation
+Final sweep to ensure stability and coverage.
+
+- [ ] Task: Verify 100% Test Pass and Coverage.
+    - [ ] Run full test suite `./venv/bin/pytest tests/`.
+    - [ ] Generate coverage report and ensure >80% for modified modules.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4' (Protocol in workflow.md)
