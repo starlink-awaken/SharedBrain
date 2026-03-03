@@ -1,27 +1,18 @@
-from __future__ import annotations
-
 """
+---
 Type: Infrastructure
 Status: ACTIVE
 Version: 0.0.0
 Owner: '@Sisyphus'
 Layer: L0-L2
 Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/_shield_mixin.py'
+Summary: "Auto-added metadata for nucleus/Z-Microkernel/organs/_shield_mixin.py"
 Tags:
 - auto-metadata
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Microkernel_Component ≡ System_Bus
-# 内涵 ≝ {Routing, Scheduling, Communication}
-# 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
-# 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
-# =============================================================================
+---
 """
 
-# duplicated from __future__ import annotations removed
+from __future__ import annotations
 
 import base64
 import hashlib
