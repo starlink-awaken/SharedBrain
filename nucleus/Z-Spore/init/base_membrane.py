@@ -288,4 +288,30 @@ class BaseMembrane(IOrgan):
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
         """扣除代谢能量税（每次操作调用）"""
         self.energy_consumed += amount
-        # TODO: 将消费记录上报给 D-Economy
+        # 将消费记录上报给 D-Economy (Metabolic Loop Closure)
+        self._report_to_economy(amount)
+
+    def _report_to_economy(self, amount: float) -> None:
+        """上报能量消耗到 D-Economy"""
+        try:
+            # 避免循环依赖
+            from execution_coordinator import Coordinator
+            
+            # 使用 bos:// 寻址调用
+            uri = "bos://economy/ledger/consume"
+            params = {
+                "account": self.organ_name,
+                "agent_id": self.organ_id,
+                "amount": amount,
+                "operation": "MEMBRANE_TAX",
+                "reason": f"Automatic metabolic tax for {self.organ_name}"
+            }
+            
+            # 异步/不阻塞调用 (当前简化为同步，但在完整系统中应使用消息总线)
+            # 我们直接使用 Coordinator.call，它内部会解析 bos://
+            Coordinator.call(uri, params)
+            
+        except Exception as e:
+            # 能量上报失败不应中断主业务流程，仅做记录
+            if os.environ.get("BOS_DEBUG"):
+                print(f"⚠️ [BaseMembrane] Failed to report energy: {e}")

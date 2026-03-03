@@ -133,6 +133,8 @@ class ExecutionCoordinator(BaseMembrane):
                 result = self._handle_tool_call(resource, action, params)
             elif domain == "execution":
                 result = self._handle_execution_call(resource, params)
+            elif domain == "economy":
+                result = self._handle_economy_call(resource, action, params)
             else:
                 result = {"status": "error", "message": f"Unknown domain: {domain}"}
 
@@ -205,6 +207,23 @@ class ExecutionCoordinator(BaseMembrane):
 
         else:
             return {"status": "error", "message": f"Unknown execution resource: {resource}"}
+
+    def _handle_economy_call(self, resource: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
+        """处理 Economy 相关的调用"""
+        try:
+            # 动态导入以避免循环依赖
+            sys.path.insert(0, "organs/D-Economy/organs")
+            from energy_ledger import EnergyLedger
+            
+            # 当前使用单例或新实例 (简化版：假设 Ledger 是无状态或有自己持久化的)
+            ledger = EnergyLedger()
+            
+            if resource == "ledger":
+                return ledger.call(action, params)
+            else:
+                return {"status": "error", "message": f"Unknown economy resource: {resource}"}
+        except Exception as e:
+            return {"status": "error", "message": f"Economy bridge error: {str(e)}"}
 
     def agent_call_tool(
         self, agent_id: str, tool_id: str, action: str, params: dict[str, Any] = None
