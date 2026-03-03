@@ -4,9 +4,9 @@
 - [x] Task: Create `ResourceLockRegistry` [3e5b667]
     - [x] Write unit tests for lock acquisition, lease expiry, and release
     - [x] Implement `ResourceLockRegistry` in `nucleus/Z-Microkernel/organs/resource_lock.py`
-- [ ] Task: Integrate Lock into URI Router
-    - [ ] Write tests for `bos://` lock enforcement
-    - [ ] Update `URIRouter.resolve` or `CognitiveGateway` to check for active locks before allowing write-mode calls
+- [x] Task: Integrate Lock into URI Router [15432d8]
+    - [x] Write tests for `bos://` lock enforcement
+    - [x] Update `URIRouter.resolve` or `CognitiveGateway` to check for active locks before allowing write-mode calls
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Semantic Locking' (Protocol in workflow.md)
 
 ## Phase 2: Conflict Arbitration (Sovereign Decision)
