@@ -340,13 +340,22 @@ class TestForbiddenPatterns:
 
     def test_no_exec_usage(self):
         """禁止使用 exec()"""
+        import re
+
+        # Match bare exec() calls; exclude asyncio.create_subprocess_exec and similar stdlib patterns
+        _FORBIDDEN_EXEC = re.compile(r"(?<![a-zA-Z0-9_])exec\s*\(")
+        _ALLOWED_PATTERNS = re.compile(
+            r"(create_subprocess_exec|subprocess\.exec|os\.exec[vl]|execfile)"
+        )
         forbidden_files = []
 
         for py_file in find_python_files("organs"):
             try:
                 content = py_file.read_text(encoding="utf-8")
-                if "exec(" in content:
-                    forbidden_files.append(str(py_file))
+                for line in content.splitlines():
+                    if _FORBIDDEN_EXEC.search(line) and not _ALLOWED_PATTERNS.search(line):
+                        forbidden_files.append(str(py_file))
+                        break
             except Exception:
                 pass
 

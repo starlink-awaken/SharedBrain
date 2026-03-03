@@ -127,6 +127,8 @@ markers = [
     "integration: marks tests as integration tests",
     "slow: marks tests as slow tests",
     "e2e: marks tests as end-to-end tests",
+    "ollama: marks tests that require a running Ollama instance (skip in CI by default)",
+    "requires_daemon: marks tests that require a running B-OS daemon (skip in CI by default)",
 ]
 
 [tool.coverage.run]

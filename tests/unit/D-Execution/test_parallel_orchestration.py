@@ -70,8 +70,9 @@ class TestParallelOrchestration(unittest.TestCase):
         mock_agent_send.side_effect = slow_send
 
         start_time = time.time()
-        # 调用分发逻辑
-        self.orchestrator.dispatch_tasks(vision_id)
+        # 调用分发逻辑（dispatch_tasks 是协程，需要 asyncio.run）
+        import asyncio
+        asyncio.run(self.orchestrator.dispatch_tasks(vision_id))
         end_time = time.time()
 
         duration = end_time - start_time

@@ -88,6 +88,29 @@ def run_passive_worker(worker_id, persona, capabilities):
 if __name__ == "__main__":
     print("Initializing Passive Workers Daemon with CapabilityRegistry...")
     # Clean DBs for clean demo
+    db_path = os.environ.get("BOS_MESSAGES_DB", os.path.expanduser("~/.bos-mcp/messages.db"))
+    if os.path.exists(db_path):
+        os.remove(db_path)
+    reg_path = os.environ.get("BOS_REGISTRY_DB", registry.db_path)
+    if os.path.exists(reg_path):
+        os.remove(reg_path)
+
+    # Init schemas
+    try:
+        from Z_Microkernel.organs.bos_agent_router_bridge import _ensure_db as ensure_db_func
+
+        ensure_db_func()
+    except ImportError:
+        try:
+            import sys
+            import os
+
+            sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
+            from bos_agent_router_bridge import _ensure_db as ensure_db_func
+
+            ensure_db_func()
+        except Exception:
+            pass
     db_path = os.path.expanduser("~/.bos-mcp/messages.db")
     if os.path.exists(db_path):
         os.remove(db_path)
