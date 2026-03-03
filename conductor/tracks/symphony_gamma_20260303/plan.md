@@ -19,9 +19,9 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Conflict Arbitration' (Protocol in workflow.md)
 
 ## Phase 3: Metabolic Redistribution (Energy Strategy)
-- [ ] Task: Implement Redistribution Strategies
-    - [ ] Write tests for `FIXED`, `BIDDING`, and `POOLING` logic
-    - [ ] Implement `EnergyDistributor` in `organs/D-Economy/organs/energy_distributor.py`
+- [x] Task: Implement Redistribution Strategies [7865002]
+    - [x] Write tests for `FIXED`, `BIDDING`, and `POOLING` logic
+    - [x] Implement `EnergyDistributor` in `organs/D-Economy/organs/energy_distributor.py`
 - [ ] Task: Link Redistribution to Particle Lifecycle
     - [ ] Write integration tests for multi-child energy budgeting
     - [ ] Update `IntentDigestor` to apply the chosen strategy during sub-task creation
