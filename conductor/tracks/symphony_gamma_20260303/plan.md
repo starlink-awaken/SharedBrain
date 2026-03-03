@@ -18,14 +18,14 @@
     - [x] Create `Arbitration_Request` IntentParticle pattern to notify @Prime
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Conflict Arbitration' (Protocol in workflow.md)
 
-## Phase 3: Metabolic Redistribution (Energy Strategy)
+## Phase 3: Metabolic Redistribution (Energy Strategy) [checkpoint: 6c0aa7c]
 - [x] Task: Implement Redistribution Strategies [7865002]
     - [x] Write tests for `FIXED`, `BIDDING`, and `POOLING` logic
     - [x] Implement `EnergyDistributor` in `organs/D-Economy/organs/energy_distributor.py`
 - [x] Task: Link Redistribution to Particle Lifecycle [de1bee9]
     - [x] Write integration tests for multi-child energy budgeting
     - [x] Update `IntentDigestor` to apply the chosen strategy during sub-task creation
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Metabolic Redistribution' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Metabolic Redistribution' (Protocol in workflow.md)
 
 ## Phase 4: Distributed Symphony (Execution)
 - [ ] Task: Enable Parallel Execution in Orchestrator
