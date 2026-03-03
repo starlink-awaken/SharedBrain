@@ -1,15 +1,15 @@
 # Implementation Plan: System Refinement
 
-## Phase 1: Data Persistence and Schema Standardization
+## Phase 1: Data Persistence and Schema Standardization [checkpoint: 1b26df0]
 Ensure all organs have a solid physical storage foundation.
 
-- [ ] Task: Standardize `BaseMembrane` and subclasses metadata initialization.
+- [x] Task: Standardize `BaseMembrane` and subclasses metadata initialization. [73cbb2e]
     - [ ] Write tests verifying `metadata_path` and `data/` directory presence for each domain.
     - [ ] Implement automatic `data/` directory creation in `BaseMembrane.__init__`.
-- [ ] Task: Standardize `_init_db` pattern across all SQL-backed Organs.
+- [x] Task: Standardize `_init_db` pattern across all SQL-backed Organs. [2052e65]
     - [ ] Create a utility or base method for schema evolution (safe column adding).
     - [ ] Apply this pattern to `D-Genesis`, `D-Memory`, and `D-Execution` databases.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
 ## Phase 2: Metabolic Energy Loop Closure
 Connect the physical action to the economic ledger.
