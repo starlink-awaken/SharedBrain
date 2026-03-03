@@ -574,43 +574,52 @@ class MappingEngine(BaseMembrane):
     def _calculate_entity_similarity(
         self, source_entity: dict[str, Any], target_entity: dict[str, Any], mapping_type: str
     ) -> float:
-        """计算实体相似度"""
+        """计算实体相似度 (Phase 3: Vector-based Similarity)"""
         if mapping_type == "semantic":
-            # 基于名称相似度
-            source_name = source_entity.get("name", "").lower()
-            target_name = target_entity.get("name", "").lower()
+            source_name = source_entity.get("name", "")
+            target_name = target_entity.get("name", "")
 
-            # 简单的字符串相似度
-            if source_name == target_name:
+            if not source_name or not target_name:
+                return 0.0
+
+            if source_name.lower() == target_name.lower():
                 return 1.0
-            elif source_name in target_name or target_name in source_name:
+
+            # 向量相似度
+            try:
+                from synapse_ollama import OllamaSynapse
+                import numpy as np
+                
+                synapse = OllamaSynapse()
+                res_s = synapse.get_embeddings(model="bge-m3", prompt=source_name)
+                res_t = synapse.get_embeddings(model="bge-m3", prompt=target_name)
+                
+                if res_s["status"] == "success" and res_t["status"] == "success":
+                    vec_s = np.array(res_s["embedding"])
+                    vec_t = np.array(res_t["embedding"])
+                    similarity = np.dot(vec_s, vec_t) / (np.linalg.norm(vec_s) * np.linalg.norm(vec_t))
+                    return float(similarity)
+            except Exception:
+                pass
+
+            # Fallback to string matching
+            if source_name.lower() in target_name.lower() or target_name.lower() in source_name.lower():
                 return 0.7
-            else:
-                return 0.3
+            return 0.1
 
         elif mapping_type == "structural":
-            # 基于类型相似度
             source_type = source_entity.get("entity_type", "UNKNOWN")
             target_type = target_entity.get("entity_type", "UNKNOWN")
-
-            if source_type == target_type:
-                return 0.8
-            else:
-                return 0.2
+            return 0.8 if source_type == target_type else 0.2
 
         elif mapping_type == "context":
-            # 基于属性相似度
             source_props = set(source_entity.get("properties", {}).keys())
             target_props = set(target_entity.get("properties", {}).keys())
-
             if source_props and target_props:
-                intersection = source_props & target_props
-                union = source_props | target_props
-                return len(intersection) / len(union)
-            else:
-                return 0.5
+                return len(source_props & target_props) / len(source_props | target_props)
+            return 0.0
 
-        return 0.5
+        return 0.0
 
     def _calculate_relation_similarity(
         self, source_relation: dict[str, Any], target_relation: dict[str, Any], mapping_type: str
