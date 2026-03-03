@@ -31,14 +31,15 @@ The compiler gracefully handles malformed markdown or missing schema blocks.
 """
 
 import json
-import re
-import yaml
-from pathlib import Path
-import sys
-from typing import Dict, List, Any, Optional
 import logging
-
+import re
+import sys
 from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -47,7 +48,7 @@ logger = logging.getLogger(__name__)
 class RuleMatrixCompiler:
     """Compiler for L2-Law Markdown files."""
 
-    def __init__(self, law_dir: Path, output_file: Path, evidence_file: Optional[Path] = None):
+    def __init__(self, law_dir: Path, output_file: Path, evidence_file: Path | None = None):
         """
         Initialize compiler.
 
@@ -61,7 +62,7 @@ class RuleMatrixCompiler:
         self.evidence_file = evidence_file
         self.rules = {}  # Compiled rules dictionary
 
-    def scan_law_files(self) -> List[Path]:
+    def scan_law_files(self) -> list[Path]:
         """Scan for all Markdown files in law directory."""
         if not self.law_dir.exists():
             raise FileNotFoundError(f"Law directory not found: {self.law_dir}")
@@ -70,7 +71,7 @@ class RuleMatrixCompiler:
         logger.info(f"Found {len(md_files)} Markdown files in {self.law_dir}")
         return md_files
 
-    def parse_file(self, file_path: Path) -> Dict[str, Any]:
+    def parse_file(self, file_path: Path) -> dict[str, Any]:
         """
         Parse a single Markdown file and extract structured information.
 
@@ -94,7 +95,7 @@ class RuleMatrixCompiler:
             "excerpt": self.get_excerpt(content, 200),  # First 200 chars as excerpt
         }
 
-    def extract_yaml_frontmatter(self, content: str) -> Dict[str, Any]:
+    def extract_yaml_frontmatter(self, content: str) -> dict[str, Any]:
         """
         Extract YAML frontmatter block between --- delimiters.
 
@@ -155,7 +156,7 @@ class RuleMatrixCompiler:
                     metadata['Tags'] = tags
             return metadata
 
-    def extract_constraints(self, content: str) -> List[Dict[str, Any]]:
+    def extract_constraints(self, content: str) -> list[dict[str, Any]]:
         """
         Extract constraints from markdown content.
 
@@ -227,7 +228,7 @@ class RuleMatrixCompiler:
 
         return constraints
 
-    def extract_json_schemas(self, content: str) -> List[Dict[str, Any]]:
+    def extract_json_schemas(self, content: str) -> list[dict[str, Any]]:
         """
         Extract JSON schema blocks from markdown.
 
@@ -252,7 +253,7 @@ class RuleMatrixCompiler:
 
         return schemas
 
-    def extract_classification(self, filename: str) -> Dict[str, str]:
+    def extract_classification(self, filename: str) -> dict[str, str]:
         """
         Extract classification from filename.
 
@@ -316,7 +317,7 @@ class RuleMatrixCompiler:
 
         return "\n".join(excerpt_lines[:5])  # Limit to 5 lines
 
-    def compile(self) -> Dict[str, Any]:
+    def compile(self) -> dict[str, Any]:
         """Compile all law files into rule matrix."""
         md_files = self.scan_law_files()
 
@@ -351,7 +352,7 @@ class RuleMatrixCompiler:
 
         return compiled
 
-    def save(self, compiled_data: Dict[str, Any]) -> None:
+    def save(self, compiled_data: dict[str, Any]) -> None:
         """Save compiled data to output file."""
         # Ensure output directory exists
         self.output_file.parent.mkdir(parents=True, exist_ok=True)
