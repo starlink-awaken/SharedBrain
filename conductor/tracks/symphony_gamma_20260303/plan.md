@@ -22,9 +22,9 @@
 - [x] Task: Implement Redistribution Strategies [7865002]
     - [x] Write tests for `FIXED`, `BIDDING`, and `POOLING` logic
     - [x] Implement `EnergyDistributor` in `organs/D-Economy/organs/energy_distributor.py`
-- [ ] Task: Link Redistribution to Particle Lifecycle
-    - [ ] Write integration tests for multi-child energy budgeting
-    - [ ] Update `IntentDigestor` to apply the chosen strategy during sub-task creation
+- [x] Task: Link Redistribution to Particle Lifecycle [de1bee9]
+    - [x] Write integration tests for multi-child energy budgeting
+    - [x] Update `IntentDigestor` to apply the chosen strategy during sub-task creation
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Metabolic Redistribution' (Protocol in workflow.md)
 
 ## Phase 4: Distributed Symphony (Execution)
