@@ -87,7 +87,7 @@ def main() -> int:
         f.write("Modified files:\n")
         for m in modified:
             f.write(m + "\n")
-        f.write("\nTotal modified: %d\n" % len(modified))
+        f.write(f"\nTotal modified: {len(modified)}\n")
 
     print(f"Modified {len(modified)} files. Evidence written to {out_file}")
     for m in modified:

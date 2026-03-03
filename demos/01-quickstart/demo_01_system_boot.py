@@ -65,11 +65,17 @@ def main():
         print(f"  ❌ 测试数据工厂：{e}")
 
     try:
-        from tests.contracts import MembraneContractValidator
+        # 契约测试框架在测试环境可用；在演示中我们不强制依赖
+        import importlib
 
-        print("  ✅ 契约测试框架")
-    except ImportError as e:
-        print(f"  ❌ 契约测试框架：{e}")
+        if importlib.util.find_spec("tests.contracts"):
+            from tests.contracts import MembraneContractValidator  # noqa: F401
+
+            print("  ✅ 契约测试框架")
+        else:
+            print("  ⚠️ 契约测试框架未安装；跳过")
+    except Exception as e:
+        print(f"  ❌ 契约测试框架检查失败：{e}")
 
     # 步骤 4: 演示基础功能
     print_step(4, "演示基础功能")

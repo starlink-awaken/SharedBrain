@@ -8,14 +8,14 @@ Summary: '知识提取器 - 从源域提取可迁移的知识'
 """
 
 import json
+import re
+import sqlite3
 import sys
 import time
-import re
 import uuid
-import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # 注入路径（保留项目约定）
 sys.path.insert(
@@ -256,7 +256,7 @@ class KnowledgeExtractor(BaseMembrane):
 
     def _infer_relation_type(
         self, text: str, entity1: dict[str, Any], entity2: dict[str, Any]
-    ) -> Optional[str]:
+    ) -> str | None:
         """推断关系类型（语义推理）"""
         context = text.lower()
         if "works for" in context or "employee of" in context:

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 Type: Infrastructure
 Status: ACTIVE
@@ -19,7 +21,7 @@ Tags:
 # =============================================================================
 """
 
-from __future__ import annotations
+# duplicated from __future__ import annotations removed
 
 import base64
 import hashlib

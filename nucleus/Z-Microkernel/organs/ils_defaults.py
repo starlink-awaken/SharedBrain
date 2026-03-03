@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 Type: Infrastructure
 Status: ACTIVE
@@ -19,7 +21,7 @@ Tags:
 # =============================================================================
 """
 
-from __future__ import annotations
+# duplicated from __future__ import annotations removed
 
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
 from .ils_types import ActionIntent, Event
