@@ -35,6 +35,11 @@ class WitnessMixin:
     WITNESS pillar mixin: audit trail and event recording.
     """
 
+    # Attribute stubs for static type checkers and mixin consumers.
+    # These are populated by the integrating class at runtime.
+    event_logger: Any | None = None
+    _event_cache: list[Event] = []
+
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------
