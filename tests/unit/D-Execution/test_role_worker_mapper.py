@@ -56,8 +56,15 @@ class MockWorkerRegistry:
     def get_worker(self, worker_id):
         return None
 
+    def update_worker_status(self, worker_id, status):
+        pass
+
 
 class MockWorker(WorkerAbstract):
+    def __init__(self, worker_id, worker_type):
+        super().__init__(worker_id, worker_type)
+        self.instance_id = worker_id
+
     def initialize(self):
         return True
 

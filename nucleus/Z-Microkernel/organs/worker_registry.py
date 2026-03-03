@@ -105,6 +105,15 @@ class WorkerRegistry:
         with self._lock:
             return self._workers.get(worker_id)
 
+    def update_worker_status(self, worker_id: str, status: WorkerStatus) -> bool:
+        """更新 Worker 状态"""
+        with self._lock:
+            if worker_id not in self._workers:
+                return False
+            self._workers[worker_id].status = status
+            logger.info(f"Worker {worker_id} status updated to {status}")
+            return True
+
     def list_workers(
         self, worker_type: WorkerType | None = None, status: WorkerStatus | None = None
     ) -> list[WorkerAbstract]:

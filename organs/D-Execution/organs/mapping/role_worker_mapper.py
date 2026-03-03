@@ -215,7 +215,7 @@ class RoleWorkerMapper:
             # 6. Update worker status
             if worker.status == WorkerStatus.IDLE:
                 worker.status = WorkerStatus.BUSY
-                self.worker_registry.update_worker_status(worker.instance_id, WorkerStatus.BUSY)
+                self.worker_registry.update_worker_status(worker.worker_id, WorkerStatus.BUSY)
 
             # 7. Update role state
             try:
@@ -224,7 +224,7 @@ class RoleWorkerMapper:
                     {
                         "state": {
                             "current_task": context.get("task_id") if context else None,
-                            "active_worker": worker.instance_id,
+                            "active_worker": worker.worker_id,
                             "status": "active",
                             "last_active": datetime.now(timezone.utc),
                             "session_count": getattr(role_profile.state, 'session_count', 0) + 1,
@@ -256,7 +256,7 @@ class RoleWorkerMapper:
                 # 3. Update worker status
                 if worker and worker.status == WorkerStatus.BUSY:
                     worker.status = WorkerStatus.IDLE
-                    self.worker_registry.update_worker_status(worker.instance_id, WorkerStatus.IDLE)
+                    self.worker_registry.update_worker_status(worker.worker_id, WorkerStatus.IDLE)
 
                 # 4. Clear working memory
                 if self.memory_manager and session.memory_context_loaded:
