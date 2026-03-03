@@ -128,9 +128,7 @@ class PathScanner(BaseScanner):
         py_files = [
             f
             for f in py_files
-            if "test" not in f.name
-            and f.parent.name != "tests"
-            and "hooks" not in str(f)
+            if "test" not in f.name and f.parent.name != "tests" and "hooks" not in str(f)
         ]
 
         return py_files

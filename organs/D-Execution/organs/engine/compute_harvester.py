@@ -22,9 +22,12 @@ Constraint: "[!!] COMPUTE_ASSET_HARVESTER"
 # 职责: 从物理系统（cc-switch, antigravity, ollama, codexbar）中抓取实时资产元数据，并同步至认知网关。
 
 import json
+import logging
 import os
 import sqlite3
 import subprocess
+
+_log = logging.getLogger(__name__)
 
 
 class ComputeHarvester:
@@ -116,7 +119,7 @@ class ComputeHarvester:
                         }
                     )
         except Exception:
-            pass
+            _log.debug("Failed to harvest Ollama nodes", exc_info=True)
         return nodes
 
     def _harvest_cc_switch(self):
@@ -141,7 +144,7 @@ class ComputeHarvester:
                 )
             conn.close()
         except Exception:
-            pass
+            _log.debug("Failed to harvest CC-Switch nodes", exc_info=True)
         return nodes
 
     def _harvest_antigravity(self):
@@ -165,7 +168,7 @@ class ComputeHarvester:
                         }
                     )
         except Exception:
-            pass
+            _log.debug("Failed to harvest Antigravity nodes", exc_info=True)
         return nodes
 
     def _sync_to_gateway(self, nodes):

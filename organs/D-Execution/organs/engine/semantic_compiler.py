@@ -23,9 +23,12 @@ Constraint: "[!!] GRAPH_SEMANTIC_COMPILER"
 
 import ast
 import json
+import logging
 import os
 import re
 from pathlib import Path
+
+_log = logging.getLogger(__name__)
 
 
 class SemanticCompilerV3:
@@ -126,7 +129,7 @@ class SemanticCompilerV3:
                 self.graph["edges"].append({"from": auth_path, "to": rel_path, "type": "GOVERNS"})
 
         except Exception:
-            pass
+            _log.debug("Failed to compile semantic graph for file", exc_info=True)
 
     def _generate_formal_abstract(self, path: str, content: str) -> str:
         """生成极简逻辑摘要 (Fact-Based)"""

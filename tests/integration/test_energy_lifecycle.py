@@ -31,6 +31,7 @@ class TestEnergyLifecycle(unittest.TestCase):
         self.digestor = IntentDigestor(db_path=self.db_path)
         # 注入真实的分配器（但可以使用 mock ledger）
         from unittest.mock import MagicMock
+
         self.mock_ledger = MagicMock()
         self.mock_ledger.get_balance.return_value = 1000.0
         self.distributor = EnergyDistributor(ledger=self.mock_ledger)
@@ -38,8 +39,10 @@ class TestEnergyLifecycle(unittest.TestCase):
 
     def test_digestion_with_pooling(self):
         """测试使用 POOLING 策略进行消化"""
-        root = self.digestor.ingest("Test pooling strategy", context={"metabolic_strategy": "POOLING"})
-        root.estimated_eu = 20.0 # 强制设置一个预算
+        root = self.digestor.ingest(
+            "Test pooling strategy", context={"metabolic_strategy": "POOLING"}
+        )
+        root.estimated_eu = 20.0  # 强制设置一个预算
 
         # 执行消化 (静态模式)
         sub_particles = self.digestor.digest(root, use_llm=False)
@@ -62,6 +65,7 @@ class TestEnergyLifecycle(unittest.TestCase):
         # 由于没有提供 explicit_shares，应退化为均分
         expected_share = 10.0 / len(sub_particles)
         self.assertEqual(sub_particles[0].estimated_eu, expected_share)
+
 
 if __name__ == "__main__":
     unittest.main()

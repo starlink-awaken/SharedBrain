@@ -19,6 +19,7 @@ Constraint: "[!!] INTENT_DIGESTOR_SCAFFOLDING"
 Summary: '意图消化器 (IntentDigestor)：负责将原始意图拆解为 IntentParticle 群落。'
 ---
 """
+
 import json
 import os
 import re
@@ -58,6 +59,7 @@ class IntentDigestor(BaseMembrane):
             if economy_path not in sys.path:
                 sys.path.append(economy_path)
             from energy_distributor import EnergyDistributor
+
             self.energy_distributor = EnergyDistributor()
         except ImportError:
             self.energy_distributor = None

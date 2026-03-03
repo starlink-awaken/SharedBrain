@@ -40,8 +40,8 @@ print(f"  Routes: {len(app.routes)}")
 # Check routes
 print("\nAvailable routes:")
 for route in app.routes:
-    if hasattr(route, 'path') and hasattr(route, 'methods'):
-        methods = ', '.join(route.methods) if route.methods else 'N/A'
+    if hasattr(route, "path") and hasattr(route, "methods"):
+        methods = ", ".join(route.methods) if route.methods else "N/A"
         print(f"  {methods:10} {route.path}")
 
 print("\n✓ Dashboard server ready!")

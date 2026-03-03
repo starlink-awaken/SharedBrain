@@ -19,6 +19,7 @@ Layer: L4
 Constraint: "[!!] METABOLIC_CORE"
 ---
 """
+
 import sqlite3
 
 from base_membrane import BaseMembrane

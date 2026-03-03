@@ -20,13 +20,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-# 注入路径
-sys.path.insert(
-    0, str(Path("/Volumes/Model/Workspace/SharedBrain") / "nucleus" / "Z-Microkernel" / "organs")
-)
-sys.path.insert(
-    0, str(Path("/Volumes/Model/Workspace/SharedBrain") / "nucleus" / "Z-Spore" / "init")
-)
+# 注入路径（动态计算项目根目录，避免硬编码路径）
+_BOS_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+sys.path.insert(0, str(_BOS_ROOT / "nucleus" / "Z-Microkernel" / "organs"))
+sys.path.insert(0, str(_BOS_ROOT / "nucleus" / "Z-Spore" / "init"))
 
 from base_membrane import BaseMembrane
 

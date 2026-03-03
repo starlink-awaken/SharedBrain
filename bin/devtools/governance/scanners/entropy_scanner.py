@@ -84,7 +84,9 @@ class EntropyScanner(BaseScanner):
 
     def __init__(self):
         super().__init__(name="entropy_scanner")
-        self.issues: list[tuple[str, str, str, float | None]] = []  # (issue_type, severity, description, metric)
+        self.issues: list[
+            tuple[str, str, str, float | None]
+        ] = []  # (issue_type, severity, description, metric)
         self.dependency_graph = DependencyGraph()
         self.module_files: dict[str, list[Path]] = defaultdict(list)
 

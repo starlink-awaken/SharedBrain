@@ -4,9 +4,15 @@
 import sys
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.skip(
+    reason="diagnostic script — run manually for URIRouter metrics validation"
+)
+
 # Add paths
-BOS_ROOT = Path(__file__).parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))
+BOS_ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 
 from metrics import get_registry, print_metrics
 from uri_router import URIRouter
@@ -42,7 +48,7 @@ def test_uri_router_metrics():
         try:
             router.resolve("bos://test/resource1")
         except Exception as e:
-            print(f"  Resolve attempt {i+1}: {e}")
+            print(f"  Resolve attempt {i + 1}: {e}")
 
     # Test 3: Unregister
     print("\n[3] Testing unregister()...")
@@ -54,7 +60,7 @@ def test_uri_router_metrics():
         try:
             router.resolve("bos://agent/test-agent")
         except Exception as e:
-            print(f"  Resolve attempt {i+1}: {e}")
+            print(f"  Resolve attempt {i + 1}: {e}")
 
     # Print metrics
     print("\n" + "=" * 80)

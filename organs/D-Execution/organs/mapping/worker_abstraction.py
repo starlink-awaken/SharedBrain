@@ -132,8 +132,8 @@ class WorkerAbstract:
             # 更新平均响应时间
             n = self._metrics.total_completed
             self._metrics.avg_response_time = (
-                (self._metrics.avg_response_time * (n - 1) + response_time) / n
-            )
+                self._metrics.avg_response_time * (n - 1) + response_time
+            ) / n
         else:
             self._metrics.total_failed += 1
 

@@ -19,6 +19,7 @@ Constraint: "[!!] INTENT_PARTICLE_STRICT_DEFINITION"
 Summary: '意图粒子 (IntentParticle) 核心定义：SharedBrain 代谢系统的最小智力单位。'
 ---
 """
+
 import time
 import uuid
 from dataclasses import dataclass, field

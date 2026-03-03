@@ -34,12 +34,14 @@ class TestEnergyDistributor(unittest.TestCase):
         # 显式指定分配：子粒子 A 占 6.0, B 占 4.0
         children = [
             IntentParticle(parent_id=parent.id, intent="Child A"),
-            IntentParticle(parent_id=parent.id, intent="Child B")
+            IntentParticle(parent_id=parent.id, intent="Child B"),
         ]
 
         explicit_shares = {children[0].id: 6.0, children[1].id: 4.0}
 
-        self.distributor.distribute(parent, children, strategy="FIXED", explicit_shares=explicit_shares)
+        self.distributor.distribute(
+            parent, children, strategy="FIXED", explicit_shares=explicit_shares
+        )
 
         self.assertEqual(children[0].estimated_eu, 6.0)
         self.assertEqual(children[1].estimated_eu, 4.0)
@@ -49,7 +51,7 @@ class TestEnergyDistributor(unittest.TestCase):
         parent = IntentParticle(intent="Root", estimated_eu=10.0)
         children = [
             IntentParticle(parent_id=parent.id, intent="Child A"),
-            IntentParticle(parent_id=parent.id, intent="Child B")
+            IntentParticle(parent_id=parent.id, intent="Child B"),
         ]
 
         self.distributor.distribute(parent, children, strategy="POOLING")
@@ -108,7 +110,7 @@ class TestEnergyDistributor(unittest.TestCase):
         parent = IntentParticle(intent="Root", estimated_eu=10.0)
         children = [
             IntentParticle(parent_id=parent.id, intent="A"),
-            IntentParticle(parent_id=parent.id, intent="B")
+            IntentParticle(parent_id=parent.id, intent="B"),
         ]
         self.distributor.distribute(parent, children, strategy="FIXED", explicit_shares=None)
         self.assertEqual(children[0].estimated_eu, 5.0)
@@ -135,7 +137,9 @@ class TestEnergyDistributor(unittest.TestCase):
         # 如果环境中有 EnergyLedger，它会被自动加载
         if dist.ledger:
             from energy_ledger import EnergyLedger
+
             self.assertIsInstance(dist.ledger, EnergyLedger)
+
 
 if __name__ == "__main__":
     unittest.main()

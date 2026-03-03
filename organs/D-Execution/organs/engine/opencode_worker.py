@@ -80,7 +80,7 @@ class OpenCodeWorker(AgentDaemonBase):
             report_content += "\n".join([f"  - `{f}`" for f in file_list[:50]])  # 仅展示前50项
 
             if len(file_list) > 50:
-                report_content += f"\n\n... 还有 {len(file_list)-50} 项未显示。"
+                report_content += f"\n\n... 还有 {len(file_list) - 50} 项未显示。"
 
             return {
                 "status": "SUCCESS",

@@ -67,6 +67,7 @@ def test_check_permission_sacred_path(guard):
         assert len(rows) >= 1
         assert "SACRED_VIOLATION" in rows[0]["event"]
 
+
 def test_initialization(guard):
     assert os.path.exists(guard.db_path)
     assert os.path.exists(guard.quarantine_dir)

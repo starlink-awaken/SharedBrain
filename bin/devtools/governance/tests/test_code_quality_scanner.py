@@ -21,7 +21,10 @@ def test_code_quality_scanner():
     scanner = CodeQualityScanner()
 
     # Create scan context (scan a specific file to avoid long scans)
-    context = ScanContext(changed_files=["bin/devtools/governance/tests/test_metadata_scanner.py"], risk_threshold="low")
+    context = ScanContext(
+        changed_files=["bin/devtools/governance/tests/test_metadata_scanner.py"],
+        risk_threshold="low",
+    )
 
     # Run scan
     issues = scanner.scan(context)

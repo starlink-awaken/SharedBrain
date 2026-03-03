@@ -26,14 +26,12 @@ class RoleMatchResult:
     matched_materials: list
     is_fallback: bool = False
 
+
 class SemanticMatcher:
     def __init__(self):
         self.semantic_needs = {}
         self.semantic_index = SemanticIndex()
-        self.fallback_map = {
-            "needs.arch.audit": "axiom-weaver",
-            "needs.sec.audit": "omega-auditor"
-        }
+        self.fallback_map = {"needs.arch.audit": "axiom-weaver", "needs.sec.audit": "omega-auditor"}
         print("SemanticMatcher initialized")
 
     def match_role_for_need(self, need_id, threshold=0.85):

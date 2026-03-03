@@ -17,6 +17,7 @@ BOS-URI 跨域调用链集成测试 (P6④)
 - 未知域/资源返回正确错误
 - 完整 URI 三段式解析 (domain/resource/action)
 """
+
 import sys
 from pathlib import Path
 

@@ -22,11 +22,14 @@ Constraint: "[!!] EU_USAGE_SYNC_ACTIVE"
 # 职责: 将物理世界的 Token 消耗与 Quota 减少，映射为 B-OS 内部的 EU 代谢损耗。
 
 import json
+import logging
 import os
 import subprocess
 import time
 
 from base_membrane import BaseMembrane
+
+_log = logging.getLogger(__name__)
 
 
 class UsageToEUSyncer(BaseMembrane):
@@ -106,7 +109,7 @@ class UsageToEUSyncer(BaseMembrane):
                 ref_id=f"delta_{delta:.2f}%",
             )
         except Exception:
-            pass
+            _log.debug("Failed to sync EU for provider %s", provider, exc_info=True)
 
     def validate_internal_state(self) -> bool:
         return True

@@ -10,6 +10,7 @@ Constraint: "[!!] ENERGY_CONSERVATION_AXIOM"
 Summary: '能量分配器 (EnergyDistributor)：负责在意图粒子 DAG 中分配与重新平衡 EU 预算。'
 ---
 """
+
 from typing import Any
 
 from base_membrane import BaseMembrane
@@ -25,11 +26,18 @@ class EnergyDistributor(BaseMembrane):
         if self.ledger is None:
             try:
                 from energy_ledger import EnergyLedger
+
                 self.ledger = EnergyLedger()
             except ImportError:
                 self.ledger = None
 
-    def distribute(self, parent: Any, children: list[Any], strategy: str = "POOLING", explicit_shares: dict[str, float] | None = None) -> bool:
+    def distribute(
+        self,
+        parent: Any,
+        children: list[Any],
+        strategy: str = "POOLING",
+        explicit_shares: dict[str, float] | None = None,
+    ) -> bool:
         """
         在子粒子间分配父粒子的预算。
 
@@ -46,7 +54,9 @@ class EnergyDistributor(BaseMembrane):
             return True
 
         total_budget = parent.estimated_eu
-        print(f"🔋 [Economy] 正在执行能量分配 ({strategy}): 总预算 {total_budget} EU -> {len(children)} 个子粒子")
+        print(
+            f"🔋 [Economy] 正在执行能量分配 ({strategy}): 总预算 {total_budget} EU -> {len(children)} 个子粒子"
+        )
 
         if strategy == "FIXED":
             if not explicit_shares:
@@ -67,7 +77,7 @@ class EnergyDistributor(BaseMembrane):
             # 1. 收集出价
             bids = []
             for child in children:
-                bid = child.payload.get("bid_eu", 1.0) # 默认出价 1.0
+                bid = child.payload.get("bid_eu", 1.0)  # 默认出价 1.0
                 bids.append(bid)
 
             total_bids = sum(bids)

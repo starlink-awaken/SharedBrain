@@ -10,6 +10,7 @@ Constraint: "[!!] HYBRID_COGNITIVE_RETRIEVAL"
 Summary: '认知网关 (Cognitive Gateway) v4.0：支持混合检索（物理拓扑 + 语义向量），实现高精度智力插管。'
 ---
 """
+
 import os
 import sqlite3
 import sys

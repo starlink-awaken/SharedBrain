@@ -102,8 +102,8 @@ if __name__ == "__main__":
         ensure_db_func()
     except ImportError:
         try:
-            import sys
             import os
+            import sys
 
             sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
             from bos_agent_router_bridge import _ensure_db as ensure_db_func
@@ -111,13 +111,43 @@ if __name__ == "__main__":
             ensure_db_func()
         except Exception:
             pass
-    db_path = os.path.expanduser("~/.bos-mcp/messages.db")
+
+    registry.initialize()
     if os.path.exists(db_path):
         os.remove(db_path)
     if os.path.exists(registry.db_path):
         os.remove(registry.db_path)
 
     # Init schemas
+    try:
+        from Z_Microkernel.organs.bos_agent_router_bridge import _ensure_db as ensure_db_func
+
+        ensure_db_func()
+    except ImportError:
+        try:
+            import os, sys
+
+            sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
+            from bos_agent_router_bridge import _ensure_db as ensure_db_func
+
+            ensure_db_func()
+        except Exception:
+            pass
+    try:
+        from Z_Microkernel.organs.bos_agent_router_bridge import _ensure_db as ensure_db_func
+
+        ensure_db_func()
+    except ImportError:
+        try:
+            import os
+            import sys
+
+            sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
+            from bos_agent_router_bridge import _ensure_db as ensure_db_func
+
+            ensure_db_func()
+        except Exception:
+            pass
     bridge._ensure_db()
     registry.initialize()
 

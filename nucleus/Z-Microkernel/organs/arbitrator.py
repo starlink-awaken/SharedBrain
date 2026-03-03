@@ -10,6 +10,7 @@ Constraint: "[!!] CONFLICT_ARBITRATION_SOVEREIGN"
 Summary: '冲突仲裁器 (ConflictArbitrator)：负责解决多 Agent 协作中的并发锁定冲突或逻辑分歧。'
 ---
 """
+
 import os
 import sys
 from typing import Any

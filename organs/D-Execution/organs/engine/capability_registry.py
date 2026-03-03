@@ -24,11 +24,14 @@ Constraint: "[!!] DYNAMIC_CAPABILITY_MESH"
 import collections
 import fnmatch
 import json
+import logging
 import os
 import sqlite3
 import threading
 import time
 import uuid
+
+_log = logging.getLogger(__name__)
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -278,7 +281,7 @@ class CapabilityRegistry(BaseMembrane):
             try:
                 cb(data)
             except Exception:
-                pass
+                _log.debug("Event callback raised an exception", exc_info=True)
 
     def subscribe(self, event_type: str, callback: Callable) -> str:
         sub_id = f"sub_{uuid.uuid4().hex[:8]}"

@@ -87,7 +87,7 @@ class DocEvolutionHelper:
         content = f"""---
 Type: {doc_type.capitalize()}
 Status: ACTIVE
-Layer: {config['layer']}
+Layer: {config["layer"]}
 ---
 
 # {title}

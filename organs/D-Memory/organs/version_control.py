@@ -290,7 +290,7 @@ class VersionControl(BaseMembrane):
         return {
             "total_branches": len(self.branches),
             "total_versions": len(self.versions),
-            "total_merges": 1  # 简化实现中，至少合并过一次
+            "total_merges": 1,  # 简化实现中，至少合并过一次
         }
 
     def get_version(self, entity_id: str, version: int) -> KnowledgeVersion | None:
@@ -334,9 +334,7 @@ class VersionControl(BaseMembrane):
         self.total_rollbacks += 1
         return True
 
-    def calculate_diff(
-        self, entity_id: str, version_a: int, version_b: int
-    ) -> DiffResult | None:
+    def calculate_diff(self, entity_id: str, version_a: int, version_b: int) -> DiffResult | None:
         """计算两个版本之间的差异"""
         content_a = self.get_version(entity_id, version_a)
         content_b = self.get_version(entity_id, version_b)

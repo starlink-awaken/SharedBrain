@@ -253,8 +253,8 @@ class KnowledgeExtractor(BaseMembrane):
         except ImportError:
             pass
 
-        # 2. 如果向量匹配没有结果，走基于模式的 Fallback (确保兼容性)
-        if not entities:
+        # 2. 如果向量匹配结果不足（<2个实体无法提取关系），走基于模式的 Fallback
+        if len(entities) < 2:
             for entity_type in entity_types:
                 if entity_type == "Person":
                     matches = re.finditer(r"\b([A-Z][a-z]+)\b", text)

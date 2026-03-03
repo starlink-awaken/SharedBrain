@@ -112,11 +112,14 @@ class TestPhagocyteAutomation(unittest.TestCase):
         with open(test_file, "w") as f:
             f.write("legacy code")
 
-        with patch.object(
-            self.phagocyte._refactor_engine, "apply_template", return_value="refactored code"
-        ) as mock_apply, patch.object(
-            self.phagocyte._auditor, "audit", return_value=MagicMock(is_valid=True)
-        ) as mock_audit:
+        with (
+            patch.object(
+                self.phagocyte._refactor_engine, "apply_template", return_value="refactored code"
+            ) as mock_apply,
+            patch.object(
+                self.phagocyte._auditor, "audit", return_value=MagicMock(is_valid=True)
+            ) as mock_audit,
+        ):
             success = self.phagocyte.synthesize(test_file, {"name": "Test"})
 
             self.assertTrue(success)
@@ -131,12 +134,15 @@ class TestPhagocyteAutomation(unittest.TestCase):
         with open(test_file, "w") as f:
             f.write("legacy code")
 
-        with patch.object(
-            self.phagocyte._refactor_engine, "apply_template", return_value="broken code"
-        ), patch.object(
-            self.phagocyte._auditor,
-            "audit",
-            return_value=MagicMock(is_valid=False, error_msg="Syntax error"),
+        with (
+            patch.object(
+                self.phagocyte._refactor_engine, "apply_template", return_value="broken code"
+            ),
+            patch.object(
+                self.phagocyte._auditor,
+                "audit",
+                return_value=MagicMock(is_valid=False, error_msg="Syntax error"),
+            ),
         ):
             success = self.phagocyte.synthesize(test_file, {"name": "Test"})
 

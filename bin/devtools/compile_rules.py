@@ -102,7 +102,7 @@ class RuleMatrixCompiler:
         Returns empty dict if not found.
         """
         # Match pattern: ---\nYAML content\n---
-        pattern = r'^---\s*\n(.*?)\n---\s*\n'
+        pattern = r"^---\s*\n(.*?)\n---\s*\n"
         match = re.search(pattern, content, re.DOTALL | re.MULTILINE)
 
         if not match:
@@ -120,7 +120,7 @@ class RuleMatrixCompiler:
         except yaml.YAMLError as e:
             logger.warning(f"YAML parsing error, falling back to simple parser: {e}")
             # Fallback to simple key-value parser
-            lines = yaml_content.split('\n')
+            lines = yaml_content.split("\n")
             current_key = None
             current_value = []
             for line in lines:
@@ -128,32 +128,34 @@ class RuleMatrixCompiler:
                 if not line.strip():
                     continue
                 # Check for key: value pattern
-                key_match = re.match(r'^(\w+):\s*(.*)$', line)
+                key_match = re.match(r"^(\w+):\s*(.*)$", line)
                 if key_match:
                     # Save previous key-value pair
                     if current_key is not None:
-                        metadata[current_key] = '\n'.join(current_value).strip()
+                        metadata[current_key] = "\n".join(current_value).strip()
                     current_key = key_match.group(1)
-                    current_value = [key_match.group(2).strip()] if key_match.group(2).strip() else []
+                    current_value = (
+                        [key_match.group(2).strip()] if key_match.group(2).strip() else []
+                    )
                 else:
                     # Continuation line for previous key
                     if current_key is not None:
                         current_value.append(line.strip())
             # Save last key-value pair
             if current_key is not None:
-                metadata[current_key] = '\n'.join(current_value).strip()
+                metadata[current_key] = "\n".join(current_value).strip()
             # Convert Tags string to list if it looks like a list
-            if 'Tags' in metadata and isinstance(metadata['Tags'], str):
-                tags_str = metadata['Tags']
+            if "Tags" in metadata and isinstance(metadata["Tags"], str):
+                tags_str = metadata["Tags"]
                 # Parse bullet points or comma separated
-                if tags_str.startswith('-'):
+                if tags_str.startswith("-"):
                     tags = []
-                    for tag_line in tags_str.split('\n'):
-                        if tag_line.strip().startswith('-'):
+                    for tag_line in tags_str.split("\n"):
+                        if tag_line.strip().startswith("-"):
                             tag = tag_line.strip()[1:].strip()
                             if tag:
                                 tags.append(tag)
-                    metadata['Tags'] = tags
+                    metadata["Tags"] = tags
             return metadata
 
     def extract_constraints(self, content: str) -> list[dict[str, Any]]:

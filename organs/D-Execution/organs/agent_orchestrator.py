@@ -37,16 +37,13 @@ from base_membrane import BaseMembrane
 # --- AgentOrchestratorInterface (契约接口) ---
 class AgentOrchestratorInterface(ABC):
     @abstractmethod
-    def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
-        ...
+    def decompose_task(self, requirement: str) -> list[dict[str, Any]]: ...
 
     @abstractmethod
-    def assign_worker(self, task_id: str, capabilities: list[str]) -> str:
-        ...
+    def assign_worker(self, task_id: str, capabilities: list[str]) -> str: ...
 
     @abstractmethod
-    def track_session(self, session_id: str) -> dict[str, Any]:
-        ...
+    def track_session(self, session_id: str) -> dict[str, Any]: ...
 
 
 # --- 微内核依赖注入 (Surgery 2: Dynamic Capability Routing) ---

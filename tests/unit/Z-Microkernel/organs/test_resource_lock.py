@@ -110,5 +110,6 @@ class TestResourceLock(unittest.TestCase):
         success = self.registry.release("bos://nothing", "any-agent")
         self.assertTrue(success)
 
+
 if __name__ == "__main__":
     unittest.main()

@@ -120,9 +120,10 @@ class MigrationValidator:
         """Check row counts match"""
         logger.info("Validating row counts...")
         try:
-            with sqlite3.connect(self.source_db) as src_conn, sqlite3.connect(
-                self.target_db
-            ) as tgt_conn:
+            with (
+                sqlite3.connect(self.source_db) as src_conn,
+                sqlite3.connect(self.target_db) as tgt_conn,
+            ):
                 for src_table, tgt_table in table_map.items():
                     src_count = src_conn.execute(f"SELECT COUNT(*) FROM {src_table}").fetchone()[0]
                     tgt_count = tgt_conn.execute(f"SELECT COUNT(*) FROM {tgt_table}").fetchone()[0]

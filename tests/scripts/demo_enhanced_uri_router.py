@@ -4,8 +4,24 @@ Test script to validate the enhanced URIRouter functionality
 """
 
 import sys
+from pathlib import Path
 
-sys.path.append('/Volumes/Model/Workspace/SharedBrain/nucleus/Z-Microkernel/organs')
+import pytest
+
+pytestmark = pytest.mark.skip(
+    reason="diagnostic script — run manually for enhanced URIRouter validation"
+)
+
+# Use dynamic path; load from canonical location
+_MICROKERNEL_PATH = str(
+    Path(__file__).resolve().parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"
+)
+if _MICROKERNEL_PATH not in sys.path:
+    sys.path.insert(0, _MICROKERNEL_PATH)
+
+# Remove stale cached module so we always get the enhanced version
+if "uri_router" in sys.modules:
+    del sys.modules["uri_router"]
 
 from uri_router import URIRouter
 
@@ -38,22 +54,26 @@ def test_enhanced_features():
     # Check metrics after registration
     metrics_after_reg = router.get_metrics()
     print(f"   Routes after registration: {router.list_routes()}")
-    print(f"   Metrics after registration: resolve_total={metrics_after_reg['uri_router']['resolve_total']}, "
-          f"register_total={metrics_after_reg['uri_router']['register_total']}")
+    print(
+        f"   Metrics after registration: resolve_total={metrics_after_reg['uri_router']['resolve_total']}, "
+        f"register_total={metrics_after_reg['uri_router']['register_total']}"
+    )
 
     # Test 3: Test route resolution with performance monitoring
     print("\n[3] Testing route resolution with performance monitoring...")
     for i in range(3):
         try:
             result = router.resolve("bos://test/handler1")
-            print(f"   Resolution attempt {i+1}: Success - {type(result).__name__}")
+            print(f"   Resolution attempt {i + 1}: Success - {type(result).__name__}")
         except Exception as e:
-            print(f"   Resolution attempt {i+1}: Failed - {e}")
+            print(f"   Resolution attempt {i + 1}: Failed - {e}")
 
     # Check metrics after resolution
     metrics_after_resolve = router.get_metrics()
-    print(f"   Metrics after resolution: resolve_total={metrics_after_resolve['uri_router']['resolve_total']}, "
-          f"resolve_success={metrics_after_resolve['uri_router']['resolve_success']}")
+    print(
+        f"   Metrics after resolution: resolve_total={metrics_after_resolve['uri_router']['resolve_total']}, "
+        f"resolve_success={metrics_after_resolve['uri_router']['resolve_success']}"
+    )
 
     # Test 4: Test fast path caching
     print("\n[4] Testing fast path caching...")
@@ -64,14 +84,14 @@ def test_enhanced_features():
         try:
             router.resolve("bos://cache/test-handler")
         except Exception as e:
-            print(f"   Cache resolve attempt {i+1}: Failed - {e}")
+            print(f"   Cache resolve attempt {i + 1}: Failed - {e}")
 
     cache_stats_after = router.get_route_cache_stats()
     print(f"   Cache stats after resolves: {cache_stats_after}")
 
     # Test 5: Test error handling and error metrics
     print("\n[5] Testing error handling and error metrics...")
-    initial_error_count = metrics_after_resolve['uri_router']['resolve_error']
+    initial_error_count = metrics_after_resolve["uri_router"]["resolve_error"]
     try:
         router.resolve("bos://nonexistent/domain")  # This should raise an error
         print("   ERROR: Expected exception was not raised")
@@ -79,7 +99,9 @@ def test_enhanced_features():
         print(f"   Correctly caught exception: {type(e).__name__}: {e}")
 
     metrics_after_error = router.get_metrics()
-    print(f"   Error metrics: {initial_error_count} -> {metrics_after_error['uri_router']['resolve_error']}")
+    print(
+        f"   Error metrics: {initial_error_count} -> {metrics_after_error['uri_router']['resolve_error']}"
+    )
 
     # Test 6: Test unregistration and metrics
     print("\n[6] Testing route unregistration...")
@@ -88,7 +110,9 @@ def test_enhanced_features():
 
     metrics_after_unreg = router.get_metrics()
     print(f"   Routes after unregistration: {router.list_routes()}")
-    print(f"   Unregistration metrics: unregister_total={metrics_after_unreg['uri_router']['unregister_total']}")
+    print(
+        f"   Unregistration metrics: unregister_total={metrics_after_unreg['uri_router']['unregister_total']}"
+    )
 
     # Final metrics summary
     final_metrics = router.get_metrics()

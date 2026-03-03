@@ -66,20 +66,16 @@ logger = logging.getLogger(__name__)
 # Define protocols for dependencies to decouple from concrete implementations
 @runtime_checkable
 class IRoleManager(Protocol):
-    def get_role(self, role_id: str) -> Any:
-        ...
+    def get_role(self, role_id: str) -> Any: ...
 
-    def update_role(self, role_id: str, updates: dict) -> bool:
-        ...
+    def update_role(self, role_id: str, updates: dict) -> bool: ...
 
 
 @runtime_checkable
 class IRoleMemoryManager(Protocol):
-    def load_context(self, role_id: str) -> Any:
-        ...
+    def load_context(self, role_id: str) -> Any: ...
 
-    def clear_working_memory(self, role_id: str) -> None:
-        ...
+    def clear_working_memory(self, role_id: str) -> None: ...
 
 
 class MappingError(Exception):
@@ -278,8 +274,8 @@ class RoleWorkerMapper:
                     worker.status = WorkerStatus.IDLE
                     self.worker_registry.update_worker_status(worker.worker_id, WorkerStatus.IDLE)
 
-                # 4. Clear working memory
-                if self.memory_manager and session.memory_context_loaded:
+                # 4. Clear working memory (always clear if memory manager is available)
+                if self.memory_manager:
                     try:
                         self.memory_manager.clear_working_memory(session.role_id)
                         logger.info(f"Cleared working memory for role {session.role_id}")

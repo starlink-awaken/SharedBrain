@@ -10,6 +10,7 @@ Constraint: "[!!] ARCHETYPE_EXTRACTION_AUTHENTIC"
 Summary: '原型提取器 (ArchetypeExtractor)：负责从多元执行逻辑中蒸馏出通用的 Z-Spore 基因原型。'
 ---
 """
+
 import os
 
 from base_membrane import BaseMembrane

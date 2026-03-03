@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(project_root, "nucleus/Z-Microkernel/organs"))
 
 try:
     import bos_agent_router_bridge
+
     agent_send = bos_agent_router_bridge.agent_send
     agent_receive = bos_agent_router_bridge.agent_receive
     agent_ack = bos_agent_router_bridge.agent_ack
@@ -63,9 +64,9 @@ def setup_db():
 
 
 def print_step(title):
-    print(f"\n{'='*50}")
+    print(f"\n{'=' * 50}")
     print(f"[{time.strftime('%H:%M:%S')}] {title}")
-    print(f"{'='*50}")
+    print(f"{'=' * 50}")
 
 
 def simulate_passive_worker(role_name, required_phase):

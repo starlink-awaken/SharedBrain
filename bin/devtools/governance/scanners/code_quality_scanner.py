@@ -113,9 +113,7 @@ class CodeQualityScanner(BaseScanner):
         py_files = [
             f
             for f in py_files
-            if "test" not in f.name
-            and f.parent.name != "tests"
-            and "hooks" not in str(f)
+            if "test" not in f.name and f.parent.name != "tests" and "hooks" not in str(f)
         ]
 
         return [str(f) for f in py_files]
@@ -145,14 +143,18 @@ class CodeQualityScanner(BaseScanner):
             type="code_quality",
             severity=severity,
             file_path=ruff_issue.get("filename", ""),
-            line_number=ruff_issue.get("location", {}).get("row", 0) if isinstance(ruff_issue.get("location"), dict) else ruff_issue.get("row", 0),
+            line_number=ruff_issue.get("location", {}).get("row", 0)
+            if isinstance(ruff_issue.get("location"), dict)
+            else ruff_issue.get("row", 0),
             description=f"{code}: {message}",
             suggestion=message,
             context={
                 "ruff_code": code,
                 "ruff_message": message,
                 "ruff_category": category,
-                "column": ruff_issue.get("location", {}).get("column", 0) if isinstance(ruff_issue.get("location"), dict) else ruff_issue.get("column", 0),
+                "column": ruff_issue.get("location", {}).get("column", 0)
+                if isinstance(ruff_issue.get("location"), dict)
+                else ruff_issue.get("column", 0),
             },
         )
 
@@ -161,7 +163,14 @@ class CodeQualityScanner(BaseScanner):
         # Ruff categories: F, E, W, I, N, UP, B, C4, SIM, TID, ARG, PLC, PLE, PLR, PLW, PYI, PT, Q, RET, RSE, S, SLF, T10, T20, YTT
         critical_categories = []
         high_categories = ["F", "E", "S"]  # PyFlakes, pycodestyle Errors, Security
-        medium_categories = ["W", "B", "UP", "ARG", "PLE", "PLR"]  # Warnings, Bugbear, PyUpgrade, etc.
+        medium_categories = [
+            "W",
+            "B",
+            "UP",
+            "ARG",
+            "PLE",
+            "PLR",
+        ]  # Warnings, Bugbear, PyUpgrade, etc.
 
         if ruff_category in critical_categories:
             return "critical"

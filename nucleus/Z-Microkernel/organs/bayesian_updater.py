@@ -24,7 +24,9 @@ class BayesianUpdater:
 
     def _init_db(self):
         conn = sqlite3.connect(self.perf_db)
-        conn.execute("CREATE TABLE IF NOT EXISTS performance_log (id INTEGER, role_id TEXT, score REAL)")
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS performance_log (id INTEGER, role_id TEXT, score REAL)"
+        )
         conn.commit()
         conn.close()
 

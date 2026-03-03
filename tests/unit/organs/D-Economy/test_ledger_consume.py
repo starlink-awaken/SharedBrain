@@ -20,6 +20,7 @@ def ledger(tmp_path):
     (tmp_path / "organs" / "D-Economy" / "data").mkdir(parents=True, exist_ok=True)
     return EnergyLedger(db_path=db_path)
 
+
 def test_ledger_consume_action(ledger):
     """测试 bos://economy/ledger/consume 动作"""
     # 初始余额
@@ -27,7 +28,9 @@ def test_ledger_consume_action(ledger):
     consume_amount = 5.0
 
     # 执行扣费
-    result = ledger.call("consume", {"account": "system", "amount": consume_amount, "reason": "test consumption"})
+    result = ledger.call(
+        "consume", {"account": "system", "amount": consume_amount, "reason": "test consumption"}
+    )
 
     assert result["success"] is True
     assert result["amount"] == consume_amount
@@ -36,9 +39,12 @@ def test_ledger_consume_action(ledger):
     new_balance = ledger.get_balance()
     assert new_balance == initial_balance - consume_amount
 
+
 def test_ledger_consume_insufficient_funds(ledger):
     """测试余额不足时的情况"""
     # 尝试扣除巨额费用
-    result = ledger.call("consume", {"account": "system", "amount": 1000000.0, "reason": "huge consumption"})
+    result = ledger.call(
+        "consume", {"account": "system", "amount": 1000000.0, "reason": "huge consumption"}
+    )
     assert result["success"] is False
     assert "Insufficient" in result["message"]

@@ -25,8 +25,7 @@ class TestURILocking(unittest.TestCase):
         self.mock_dispatcher = MagicMock()
 
         self.coordinator = ExecutionCoordinator(
-            agent_orchestrator=self.mock_orchestrator,
-            tool_dispatcher=self.mock_dispatcher
+            agent_orchestrator=self.mock_orchestrator, tool_dispatcher=self.mock_dispatcher
         )
         # 手动注入 lock_registry
         self.coordinator.lock_registry = self.lock_registry
@@ -161,6 +160,7 @@ class TestURILocking(unittest.TestCase):
         res = self.coordinator.call("bos://execution/log")
         self.assertEqual(res["status"], "success")
         self.assertEqual(len(res["logs"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

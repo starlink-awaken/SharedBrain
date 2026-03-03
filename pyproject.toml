@@ -133,7 +133,7 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source = ["organs/", "nucleus/"]
+source = ["bos/", "organs/", "nucleus/"]
 omit = [
     "tests/*",
     "*/migrations/*",

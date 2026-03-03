@@ -31,6 +31,7 @@ from .scanners import Scanner
 @dataclass
 class ScanResult:
     """Result of a scan operation."""
+
     action_id: str
     issues: list[Issue]
     scanners_run: list[str]
@@ -41,6 +42,7 @@ class ScanResult:
 @dataclass
 class FixOperationResult:
     """Result of a fix operation."""
+
     action_id: str
     issues_fixed: list[str]  # Issue IDs
     issues_failed: list[str]  # Issue IDs

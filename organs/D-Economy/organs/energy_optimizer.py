@@ -31,6 +31,7 @@ Energy Optimizer - 能量优化器
 日期: 2026-03-03
 状态: 生产就绪
 """
+
 import json
 import os
 import sqlite3

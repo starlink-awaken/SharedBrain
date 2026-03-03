@@ -17,6 +17,7 @@ Instead of manually routing tasks, it uses the actual `AgentOrchestrator`
 from D-Execution, which relies on `CapabilityRegistry` to find our passive
 workers and sends messages over the `bos-agent-router` (SQLite bus).
 """
+
 import os
 import sys
 import time

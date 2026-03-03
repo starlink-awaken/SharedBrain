@@ -16,6 +16,7 @@ Owner: '@Prime'
 Summary: 'B-OS Built-in MCP Server (FastMCP)'
 ---
 """
+
 import os
 import sqlite3
 import time
@@ -117,7 +118,7 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
             if mark_read and messages:
                 msg_ids = [m["id"] for m in messages]
                 cursor.execute(
-                    f"UPDATE messages SET status = 'read' WHERE id IN ({','.join(['?']*len(msg_ids))})",
+                    f"UPDATE messages SET status = 'read' WHERE id IN ({','.join(['?'] * len(msg_ids))})",
                     msg_ids,
                 )
             conn.commit()

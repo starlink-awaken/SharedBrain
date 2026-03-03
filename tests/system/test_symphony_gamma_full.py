@@ -36,7 +36,8 @@ class TestSymphonyGammaFull(unittest.TestCase):
         self.test_task_db = "/tmp/system_symphony_tasks.db"
 
         for db in [self.test_lock_db, self.test_task_db]:
-            if os.path.exists(db): os.remove(db)
+            if os.path.exists(db):
+                os.remove(db)
 
         self.lock_registry = ResourceLockRegistry(db_path=self.test_lock_db)
 
@@ -52,7 +53,8 @@ class TestSymphonyGammaFull(unittest.TestCase):
 
     def tearDown(self):
         for db in [self.test_lock_db, self.test_task_db]:
-            if os.path.exists(db): os.remove(db)
+            if os.path.exists(db):
+                os.remove(db)
 
     def test_full_symphony_gamma_cycle(self):
         """测试分布式协作与冲突仲裁全链路"""
@@ -76,20 +78,35 @@ class TestSymphonyGammaFull(unittest.TestCase):
         # 2. 自动仲裁校验 (Arbitration)
         print("⚖️ [Step 3] 触发权限冲突仲裁 (Architect vs Developer)")
         arch_role = RoleProfile(
-            role_id="arch-1", name="Architect", type=RoleType.ARCHITECT,
-            version="1.0.0", created_at=datetime.now(), updated_at=datetime.now(),
+            role_id="arch-1",
+            name="Architect",
+            type=RoleType.ARCHITECT,
+            version="1.0.0",
+            created_at=datetime.now(),
+            updated_at=datetime.now(),
             personality=Personality([], "", "", [], ""),
-            permissions=Permissions(access_level=10, allowed_operations=[], resource_quota={}, domain_access=[]),
-            state=RoleState(None, None, datetime.now(), 0, "active")
+            permissions=Permissions(
+                access_level=10, allowed_operations=[], resource_quota={}, domain_access=[]
+            ),
+            state=RoleState(None, None, datetime.now(), 0, "active"),
         )
         dev_role = RoleProfile(
-            role_id="dev-1", name="Developer", type=RoleType.DEVELOPER,
-            version="1.0.0", created_at=datetime.now(), updated_at=datetime.now(),
+            role_id="dev-1",
+            name="Developer",
+            type=RoleType.DEVELOPER,
+            version="1.0.0",
+            created_at=datetime.now(),
+            updated_at=datetime.now(),
             personality=Personality([], "", "", [], ""),
-            permissions=Permissions(access_level=5, allowed_operations=[], resource_quota={}, domain_access=[]),
-            state=RoleState(None, None, datetime.now(), 0, "active")
+            permissions=Permissions(
+                access_level=5, allowed_operations=[], resource_quota={}, domain_access=[]
+            ),
+            state=RoleState(None, None, datetime.now(), 0, "active"),
         )
-        self.mock_role_manager.get_role.side_effect = lambda rid: {"arch-1": arch_role, "dev-1": dev_role}.get(rid)
+        self.mock_role_manager.get_role.side_effect = lambda rid: {
+            "arch-1": arch_role,
+            "dev-1": dev_role,
+        }.get(rid)
 
         winner, action = self.arbitrator.resolve(uri, ["arch-1", "dev-1"])
         self.assertEqual(winner, "arch-1")
@@ -98,14 +115,18 @@ class TestSymphonyGammaFull(unittest.TestCase):
 
         # 3. 主权委派校验 (Sovereignty)
         print("🚨 [Step 4] 触发同级冲突 -> 委派至 @Prime")
-        winner, action = self.arbitrator.resolve(uri, ["dev-1", "dev-other"]) # dev-other 不存在，但在实现中同级会触发
+        winner, action = self.arbitrator.resolve(
+            uri, ["dev-1", "dev-other"]
+        )  # dev-other 不存在，但在实现中同级会触发
         # 修正：我们需要两个真实角色来触发同级
         self.mock_role_manager.get_role.side_effect = lambda rid: dev_role
         winner, action = self.arbitrator.resolve(uri, ["dev-1", "dev-2"])
         self.assertIsNone(winner)
         self.assertEqual(action, "DELEGATE_TO_PRIME")
 
-        request = self.arbitrator.create_arbitration_request(uri, ["dev-1", "dev-2"], "Equal Priority")
+        request = self.arbitrator.create_arbitration_request(
+            uri, ["dev-1", "dev-2"], "Equal Priority"
+        )
         self.assertIsInstance(request, IntentParticle)
         print("✅ [Sovereignty] 复杂冲突成功委派至主权意图粒子")
 
@@ -114,13 +135,17 @@ class TestSymphonyGammaFull(unittest.TestCase):
         vision_id = self.orchestrator.receive_vision("Parallel Symphony Test")
         self.orchestrator.decompose_vision(vision_id)
 
-        with patch("bos_agent_router_bridge.agent_send") as mock_send, \
-             patch.object(self.orchestrator, "_resolve_target", return_value="worker-swarm"):
+        with (
+            patch("bos_agent_router_bridge.agent_send") as mock_send,
+            patch.object(self.orchestrator, "_resolve_target", return_value="worker-swarm"),
+        ):
             import asyncio
+
             asyncio.run(self.orchestrator.dispatch_tasks(vision_id))
             # 验证分发次数
             self.assertTrue(mock_send.call_count >= 2)
         print("✅ [Parallelism] 任务群落异步分发校验通过")
+
 
 if __name__ == "__main__":
     unittest.main()

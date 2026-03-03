@@ -133,9 +133,9 @@ class RoleProfile:
         state_data = data["state"]
         # 解析为 UTC 时间
         last_active_str = state_data["last_active"]
-        if last_active_str.endswith('Z'):
-            last_active = datetime.fromisoformat(last_active_str.replace('Z', '+00:00'))
-        elif '+' in last_active_str or last_active_str.count('-') > 2:
+        if last_active_str.endswith("Z"):
+            last_active = datetime.fromisoformat(last_active_str.replace("Z", "+00:00"))
+        elif "+" in last_active_str or last_active_str.count("-") > 2:
             # 已包含时区信息
             last_active = datetime.fromisoformat(last_active_str)
         else:

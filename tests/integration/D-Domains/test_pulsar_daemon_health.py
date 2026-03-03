@@ -16,6 +16,7 @@ Neural-Pulsar Daemon 健康检查测试 (P5④)
 - /routes 返回正确 BOS-URI 路由表
 - /call 能通过 BOS-URI 调用 execution/coordinator
 """
+
 import importlib.util
 import os
 import sys
@@ -62,6 +63,7 @@ def test_client(daemon_app):
         yield client
 
 
+@pytest.mark.requires_daemon
 class TestDaemonHealth:
     def test_status_healthy(self, test_client):
         """/status 应报告 healthy=true"""

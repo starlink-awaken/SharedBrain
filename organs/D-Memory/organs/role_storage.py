@@ -109,8 +109,12 @@ class RoleStorage:
                         )
                     """
                     )
-                    conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_role ON role_audit_log(role_id)")
-                    conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON role_audit_log(timestamp)")
+                    conn.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_audit_role ON role_audit_log(role_id)"
+                    )
+                    conn.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON role_audit_log(timestamp)"
+                    )
                     conn.commit()
                 except Exception as e:
                     logger.error(f"Failed to init role db: {e}")

@@ -27,6 +27,7 @@ from .. import AuditRecord, GovernanceAction, Issue
 @dataclass
 class AuditFilters:
     """Filters for querying audit records."""
+
     action_type: str | None = None
     auditor: str | None = None
     compliance: bool | None = None
@@ -81,7 +82,9 @@ class BaseAuditor(ABC):
         """Get auditor name."""
         return self.name
 
-    def check_compliance(self, action: GovernanceAction, issues: list[Issue]) -> tuple[bool, list[str]]:
+    def check_compliance(
+        self, action: GovernanceAction, issues: list[Issue]
+    ) -> tuple[bool, list[str]]:
         """Check if an action complies with governance policies."""
         violations = []
 
@@ -89,8 +92,6 @@ class BaseAuditor(ABC):
         if action.type == "fix":
             critical_issues = [i for i in issues if i.severity == "critical"]
             if critical_issues:
-                violations.append(
-                    f"Auto-fix attempted on {len(critical_issues)} critical issue(s)"
-                )
+                violations.append(f"Auto-fix attempted on {len(critical_issues)} critical issue(s)")
 
         return (len(violations) == 0, violations)

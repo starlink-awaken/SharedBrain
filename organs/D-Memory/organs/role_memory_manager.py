@@ -67,7 +67,9 @@ class RoleMemoryManager:
                 )
                 conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_role ON role_memories(role_id)")
                 conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_type ON role_memories(type)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_updated ON role_memories(updated_at)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_mem_updated ON role_memories(updated_at)"
+                )
                 conn.commit()
             except Exception as e:
                 logger.error(f"Failed to init memory db: {e}")

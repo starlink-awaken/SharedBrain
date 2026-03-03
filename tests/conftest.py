@@ -293,3 +293,41 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "benchmark: marks tests as benchmark tests")
     config.addinivalue_line("markers", "integration: marks tests as integration tests")
     config.addinivalue_line("markers", "slow: marks tests as slow tests")
+    config.addinivalue_line(
+        "markers",
+        "ollama: marks tests that require a running Ollama instance (skip in CI by default)",
+    )
+    config.addinivalue_line(
+        "markers",
+        "requires_daemon: marks tests that require a running B-OS daemon (skip in CI by default)",
+    )
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip ollama and requires_daemon tests unless explicitly requested."""
+    import urllib.request
+
+    # Check Ollama availability once
+    _ollama_available = False
+    try:
+        urllib.request.urlopen("http://localhost:11434", timeout=1)
+        _ollama_available = True
+    except Exception:
+        pass
+
+    # Check daemon availability once
+    _daemon_available = False
+    try:
+        urllib.request.urlopen("http://localhost:7420/health", timeout=1)
+        _daemon_available = True
+    except Exception:
+        pass
+
+    skip_ollama = pytest.mark.skip(reason="Requires Ollama (not running); use -m ollama to run")
+    skip_daemon = pytest.mark.skip(reason="Requires B-OS daemon; use -m requires_daemon to run")
+
+    for item in items:
+        if "ollama" in item.keywords and not _ollama_available:
+            item.add_marker(skip_ollama)
+        if "requires_daemon" in item.keywords and not _daemon_available:
+            item.add_marker(skip_daemon)

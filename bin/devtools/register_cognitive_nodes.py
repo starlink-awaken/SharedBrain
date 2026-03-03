@@ -16,6 +16,7 @@ Owner: '@Sage'
 Summary: 物理并网脚本 - 将本地与免费模型注册到认知网关。
 ---
 """
+
 import os
 import sqlite3
 import time

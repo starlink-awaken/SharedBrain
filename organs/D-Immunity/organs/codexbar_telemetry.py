@@ -47,7 +47,7 @@ class CodexBarTelemetry(BaseMembrane):
         for node_id, quota in blood_sugar.items():
             # 物理操作：更新注册中心元数据
             # 这里简化为直接打印逻辑
-            print(f"  🔗 [Sync] 节点 {node_id} 剩余额度: {int(quota*100)}%")
+            print(f"  🔗 [Sync] 节点 {node_id} 剩余额度: {int(quota * 100)}%")
         return True
 
     def validate_internal_state(self):

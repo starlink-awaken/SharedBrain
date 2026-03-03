@@ -101,7 +101,7 @@ def normalize_layer(layer: str | None) -> str:
         # Extract the last part (highest level)
         parts = layer.split("-")
         if parts[-1] in ["Genome", "Intent", "Law"]:
-            return f"L{len(parts)-1}-{parts[-1]}"
+            return f"L{len(parts) - 1}-{parts[-1]}"
         # If it's something like "L0-L2", default to L2-Law
         return "L2-Law"
     return layer_map.get(layer, layer)
@@ -236,7 +236,7 @@ def fix_yaml_metadata(file_path: Path) -> bool:
         yaml_lines.append(f"Constraint: {constraint}")
 
     if "Summary" in existing_metadata and "---" not in existing_metadata["Summary"]:
-        yaml_lines.append(f'Summary: {existing_metadata["Summary"]}')
+        yaml_lines.append(f"Summary: {existing_metadata['Summary']}")
     else:
         yaml_lines.append(f"Summary: {summary}")
 

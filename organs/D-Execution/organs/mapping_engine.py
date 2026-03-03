@@ -29,6 +29,7 @@ Tags:
 - semantic
 """
 import json
+import logging
 import sys
 import time
 from dataclasses import dataclass
@@ -36,6 +37,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+_log = logging.getLogger(__name__)
 
 # 注入路径
 sys.path.insert(
@@ -599,7 +602,7 @@ class MappingEngine(BaseMembrane):
                     )
                     return float(similarity)
             except Exception:
-                pass
+                _log.debug("Vector similarity computation failed; using fallback", exc_info=True)
 
             # Fallback to string matching
             if (

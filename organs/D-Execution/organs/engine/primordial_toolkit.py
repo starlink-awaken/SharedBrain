@@ -30,11 +30,14 @@ Constraint: "[!!] HOLOGRAPHIC_SSOT_STABLE"
 # 职责: 物理转录 SSOT、批量影子推理(TSK-401)、全域 Authority 自愈、高保真细胞膜校验。
 
 import datetime
+import logging
 import os
 import re
 from pathlib import Path
 
 import yaml
+
+_log = logging.getLogger(__name__)
 
 
 class PrimordialSoil:
@@ -57,7 +60,7 @@ class PrimordialSoil:
 
                 self._bus = Bus
             except Exception:
-                pass
+                _log.debug("CognitiveBus not available; proceeding without it", exc_info=True)
 
     # --- 1. 元数据与 Frontmatter (SSOT) ---
     def get_node_metadata(self, rel_path):
@@ -69,7 +72,7 @@ class PrimordialSoil:
             fm_match = re.search(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL)
             return yaml.safe_load(fm_match.group(1)) or {}
         except Exception:
-            pass
+            _log.debug("Failed to parse frontmatter for %s", rel_path, exc_info=True)
         return {}
 
     def _complete_metadata(self, rel_path, meta, content, defer_cognition=False):

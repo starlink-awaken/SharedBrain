@@ -20,6 +20,7 @@ def extractor(tmp_path):
     (tmp_path / "organs" / "D-Execution" / "data").mkdir(parents=True, exist_ok=True)
     return KnowledgeExtractor(metadata_path="organs/D-Execution/organs/knowledge_extractor.py")
 
+
 def test_extract_entities_semantic_similarity(extractor):
     """测试基于语义相似度的实体提取"""
     text = "The CEO of Google visited the new campus."
@@ -27,10 +28,7 @@ def test_extract_entities_semantic_similarity(extractor):
 
     # 模拟向量嵌入返回
     # 假设 "Google" 的嵌入与 "Organization" 模式高度相似
-    mock_embeddings = {
-        "status": "success",
-        "embedding": [0.9, 0.1, 0.1]
-    }
+    mock_embeddings = {"status": "success", "embedding": [0.9, 0.1, 0.1]}
 
     with patch("synapse_ollama.OllamaSynapse.get_embeddings", return_value=mock_embeddings):
         # 暂时手动触发内部私有方法以便精确测试

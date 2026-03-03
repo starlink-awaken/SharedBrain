@@ -21,10 +21,13 @@ Tags:
 # 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
 # =============================================================================
 
+import logging
 import queue
 import threading
 from collections import defaultdict
 from collections.abc import Callable
+
+_log = logging.getLogger(__name__)
 
 from role_message import RoleMessage
 
@@ -64,7 +67,7 @@ class MessageBroker:
             try:
                 listener(message)
             except Exception:
-                pass
+                _log.debug("Global listener raised an exception", exc_info=True)
 
         if message.target_role_id:
             # Point-to-Point

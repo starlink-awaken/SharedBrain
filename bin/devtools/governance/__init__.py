@@ -25,6 +25,7 @@ from typing import Any
 @dataclass
 class Issue:
     """Represents a governance issue found by a scanner."""
+
     id: str  # Unique ID
     scanner: str  # Scanner that found it
     type: str  # Issue type
@@ -40,6 +41,7 @@ class Issue:
 @dataclass
 class ScanContext:
     """Context for scanning operations."""
+
     changed_files: list[str] = field(default_factory=list)
     policies: dict[str, Policy] = field(default_factory=dict)
     risk_threshold: str = "medium"
@@ -49,6 +51,7 @@ class ScanContext:
 @dataclass
 class FixResult:
     """Result of a fix operation."""
+
     success: bool
     issue_id: str
     fixer: str
@@ -61,6 +64,7 @@ class FixResult:
 @dataclass
 class GovernanceAction:
     """Represents a governance action (scan, fix, audit)."""
+
     id: str
     type: str  # scan, fix, audit
     scanner_or_fixer: str
@@ -75,6 +79,7 @@ class GovernanceAction:
 @dataclass
 class AuditRecord:
     """Audit record for governance actions."""
+
     id: str
     action_id: str
     auditor: str
@@ -88,6 +93,7 @@ class AuditRecord:
 @dataclass
 class Policy:
     """Governance policy configuration."""
+
     id: str
     name: str
     description: str
@@ -102,6 +108,7 @@ class Policy:
 @dataclass
 class Diagnosis:
     """Diagnosis result for an issue."""
+
     issue: Issue
     impact_score: float
     affected_files: list[str]
@@ -114,6 +121,7 @@ class Diagnosis:
 @dataclass
 class FixSuggestion:
     """Suggested fix for an issue."""
+
     type: str  # auto, semi-auto, manual
     description: str
     code_diff: str | None

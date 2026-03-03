@@ -177,13 +177,13 @@ def main():
     print("=" * 80)
     print(f"Total files:          {len(results)}")
     print(
-        f"Fully compliant:      {len(fully_compliant)} ({len(fully_compliant)/len(results)*100:.1f}%)"
+        f"Fully compliant:      {len(fully_compliant)} ({len(fully_compliant) / len(results) * 100:.1f}%)"
     )
     print(
-        f"Partially compliant:  {len(partially_compliant)} ({len(partially_compliant)/len(results)*100:.1f}%)"
+        f"Partially compliant:  {len(partially_compliant)} ({len(partially_compliant) / len(results) * 100:.1f}%)"
     )
     print(
-        f"Non-compliant:        {len(non_compliant)} ({len(non_compliant)/len(results)*100:.1f}%)"
+        f"Non-compliant:        {len(non_compliant)} ({len(non_compliant) / len(results) * 100:.1f}%)"
     )
 
     # Field statistics
@@ -195,7 +195,7 @@ def main():
     if all_missing:
         print("\n📈 Missing Fields Statistics:")
         for field, count in sorted(all_missing.items(), key=lambda x: x[1], reverse=True):
-            print(f"  {field}: {count} ({count/len(partially_compliant)*100:.1f}%)")
+            print(f"  {field}: {count} ({count / len(partially_compliant) * 100:.1f}%)")
 
 
 if __name__ == "__main__":

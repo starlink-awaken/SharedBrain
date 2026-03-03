@@ -13,6 +13,7 @@ class MockOrgan(BaseMembrane):
     def __init__(self, metadata_path):
         super().__init__(metadata_path=metadata_path)
 
+
 def test_membrane_reports_energy_consumption():
     """测试 BaseMembrane 是否会通过总线报告能量消耗"""
     metadata_rel_path = "organs/D-Test/organs/test.py"
@@ -29,4 +30,4 @@ def test_membrane_reports_energy_consumption():
         # 验证是否调用了报告方法
         mock_report.assert_called_once()
         args, _ = mock_report.call_args
-        assert args[0] > 0 # 消耗额度大于 0
+        assert args[0] > 0  # 消耗额度大于 0

@@ -296,7 +296,7 @@ class SymphonyContractValidator(ContractValidator):
             if phase_indices[i] > phase_indices[i + 1]:
                 result.add_violation(
                     rule_id="S1",
-                    message=f"阶段顺序错误：{self.PHASES[phase_indices[i]]} 应在 {self.PHASES[phase_indices[i+1]]} 之后",
+                    message=f"阶段顺序错误：{self.PHASES[phase_indices[i]]} 应在 {self.PHASES[phase_indices[i + 1]]} 之后",
                     severity="error",
                 )
 

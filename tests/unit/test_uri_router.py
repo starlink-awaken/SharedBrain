@@ -183,8 +183,14 @@ def test_metrics_collection():
     updated_metrics = router.get_metrics()
 
     # Check that metrics were updated appropriately
-    assert updated_metrics["uri_router"]["register_total"] > initial_metrics["uri_router"]["register_total"]
-    assert updated_metrics["uri_router"]["resolve_total"] > initial_metrics["uri_router"]["resolve_total"]
+    assert (
+        updated_metrics["uri_router"]["register_total"]
+        > initial_metrics["uri_router"]["register_total"]
+    )
+    assert (
+        updated_metrics["uri_router"]["resolve_total"]
+        > initial_metrics["uri_router"]["resolve_total"]
+    )
     # At least one successful resolve (the valid resource)
     assert updated_metrics["uri_router"]["resolve_success"] >= 1
 
@@ -211,7 +217,10 @@ def test_fast_path_cache_hit():
     assert second_resolution == test_handler
 
     # Verify cache hit occurred
-    assert final_stats["hits"] > initial_stats["hits"] or final_stats["misses"] > initial_stats["misses"]
+    assert (
+        final_stats["hits"] > initial_stats["hits"]
+        or final_stats["misses"] > initial_stats["misses"]
+    )
 
 
 def test_fast_path_cache_miss():

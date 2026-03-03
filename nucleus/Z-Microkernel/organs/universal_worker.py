@@ -255,9 +255,9 @@ if __name__ == "__main__":
     if args.status:
         # 显示状态
         status = manager.get_status()
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print("Worker Status")
-        print(f"{'='*60}")
+        print(f"{'=' * 60}")
         print(f"Total Workers: {status['total_workers']}")
         print()
         for w in status["workers"]:

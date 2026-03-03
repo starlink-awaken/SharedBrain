@@ -27,6 +27,7 @@ import sqlite3
 import sys
 import time
 import uuid
+from pathlib import Path
 from typing import Any
 
 # Import Interface
@@ -199,12 +200,16 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                         "[D-Immunity] TL4 violation: Unauthorized network access blocked."
                     )
 
-            # TL3: SACRED 路径写保护
+            # TL3: SACRED 路径写保护 (仅保护项目根目录内的路径)
             if event == "open" and len(args) >= 2:
                 path, mode = args[0], args[1] if len(args) > 1 else "r"
                 if mode and ("w" in mode or "a" in mode):
+                    _project_root = os.environ.get(
+                        "BOS_ROOT", str(Path(__file__).parent.parent.parent.parent)
+                    )
+                    _abs_path = str(Path(path).resolve()) if path else ""
                     for sacred in SACRED_PATHS:
-                        if sacred in str(path):
+                        if sacred in str(path) and _abs_path.startswith(_project_root):
                             # 检查是否有有效的修复令牌
                             if not self._has_valid_repair_token(agent_id, str(path)):
                                 self.log_threat(agent_id, event, (path, mode), threat_level=3)

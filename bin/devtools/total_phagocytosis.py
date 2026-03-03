@@ -162,7 +162,7 @@ class Phagocyte:
         for i in range(0, len(targets), batch_size):
             batch = targets[i : i + batch_size]
             b_id = f"AUTO-{int(time.time())}-{i}"
-            print(f"📦 正在分发 Batch {i//batch_size + 1} ({b_id})...")
+            print(f"📦 正在分发 Batch {i // batch_size + 1} ({b_id})...")
             self.dispatch_batch(batch, b_id, sovereign_key=sov_key)
 
         print("✅ 完成本轮分发调度。")

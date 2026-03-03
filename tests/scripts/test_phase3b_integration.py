@@ -14,6 +14,8 @@ Phase 3b: 核心功能集成测试
 import sys
 from pathlib import Path
 
+import pytest
+
 # 设置路径
 ROOT = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
@@ -34,13 +36,16 @@ def run_test(name, func):
     except Exception as e:
         print(f"❌ FAILED: {str(e)}")
         import traceback
+
         traceback.print_exc()
         return False
+
 
 # ==================== 测试 1: Policy Gradient ====================
 print("\n" + "=" * 60)
 print("Testing Policy Gradient (Reinforcement Learning)")
 print("=" * 60)
+
 
 def test_policy_gradient():
     """测试 Policy Gradient 算法"""
@@ -49,7 +54,7 @@ def test_policy_gradient():
     # 动态加载模块
     spec = importlib.util.spec_from_file_location(
         "reinforcement_learning_engine",
-        str(ROOT / "organs" / "D-Genesis" / "organs" / "reinforcement_learning_engine.py")
+        str(ROOT / "organs" / "D-Genesis" / "organs" / "reinforcement_learning_engine.py"),
     )
     rl_engine = importlib.util.module_from_spec(spec)
     sys.modules["reinforcement_learning_engine"] = rl_engine
@@ -70,7 +75,7 @@ def test_policy_gradient():
         learning_rate=0.01,
         discount_factor=0.99,
         epsilon=0.0,  # Policy Gradient 不使用 epsilon-greedy
-        algorithm="policy_gradient"
+        algorithm="policy_gradient",
     )
 
     # 添加经验
@@ -79,7 +84,7 @@ def test_policy_gradient():
         action = "action_a" if i % 2 == 0 else "action_b"
         reward = 1.0 if i % 2 == 0 else -1.0
         next_state = {"state": i + 1}
-        done = (i == 19)
+        done = i == 19
 
         engine.add_experience("pg_task", state, action, reward, next_state, done)
 
@@ -98,6 +103,7 @@ def test_policy_gradient():
     assert result["status"] == "success", "Training failed"
     assert stats["policy_gradient_tasks"] == 1, "Policy Gradient task not registered"
 
+
 run_test("Policy Gradient", test_policy_gradient)
 
 # ==================== 测试 2: MAML 优化循环 ====================
@@ -105,13 +111,14 @@ print("\n" + "=" * 60)
 print("Testing MAML Optimization Loop (Meta-Learning)")
 print("=" * 60)
 
+
 def test_maml_optimization():
     """测试 MAML 优化循环"""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
         "meta_learning_engine",
-        str(ROOT / "organs" / "D-Genesis" / "organs" / "meta_learning_engine.py")
+        str(ROOT / "organs" / "D-Genesis" / "organs" / "meta_learning_engine.py"),
     )
     meta_engine = importlib.util.module_from_spec(spec)
     sys.modules["meta_learning_engine"] = meta_engine
@@ -120,9 +127,7 @@ def test_maml_optimization():
     MetaLearningEngine = meta_engine.MetaLearningEngine
 
     # 创建引擎
-    engine = MetaLearningEngine(
-        metadata_path="organs/D-Genesis/organs/meta_learning_engine.py"
-    )
+    engine = MetaLearningEngine(metadata_path="organs/D-Genesis/organs/meta_learning_engine.py")
 
     # 注册元策略
     engine.register_meta_policy(
@@ -131,19 +136,17 @@ def test_maml_optimization():
         output_dim=2,
         meta_lr=0.01,
         inner_lr=0.1,
-        inner_steps=5
+        inner_steps=5,
     )
 
     # 创建任务分布
     tasks = []
     for _i in range(5):
         support_set = [
-            {"features": np.random.randn(10), "label": np.random.randn(2)}
-            for _ in range(5)
+            {"features": np.random.randn(10), "label": np.random.randn(2)} for _ in range(5)
         ]
         query_set = [
-            {"features": np.random.randn(10), "label": np.random.randn(2)}
-            for _ in range(3)
+            {"features": np.random.randn(10), "label": np.random.randn(2)} for _ in range(3)
         ]
         tasks.append(engine.create_task(support_set, query_set))
 
@@ -152,10 +155,7 @@ def test_maml_optimization():
 
     # 元训练（MAML 优化循环）
     result = engine.meta_train(
-        policy_id="maml_policy",
-        distribution_id=distribution_id,
-        epochs=10,
-        batch_size=3
+        policy_id="maml_policy", distribution_id=distribution_id, epochs=10, batch_size=3
     )
     print(f"  📊 Meta training result: {result}")
 
@@ -167,6 +167,7 @@ def test_maml_optimization():
     assert "best_loss" in result, "Best loss not in result"
     assert "converged" in result, "Convergence status not in result"
 
+
 run_test("MAML Optimization", test_maml_optimization)
 
 # ==================== 测试 3: RAFT 共识协议 ====================
@@ -174,13 +175,13 @@ print("\n" + "=" * 60)
 print("Testing RAFT Consensus Protocol (Sync Engine)")
 print("=" * 60)
 
+
 def test_raft_consensus():
     """测试 RAFT 共识协议"""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "sync_engine",
-        str(ROOT / "organs" / "D-Memory" / "organs" / "sync_engine.py")
+        "sync_engine", str(ROOT / "organs" / "D-Memory" / "organs" / "sync_engine.py")
     )
     sync_engine = importlib.util.module_from_spec(spec)
     sys.modules["sync_engine"] = sync_engine
@@ -189,9 +190,7 @@ def test_raft_consensus():
     SyncEngine = sync_engine.SyncEngine
 
     # 创建引擎
-    engine = SyncEngine(
-        metadata_path="organs/D-Memory/organs/sync_engine.py"
-    )
+    engine = SyncEngine(metadata_path="organs/D-Memory/organs/sync_engine.py")
 
     # 启动选举
     elected = engine.start_election()
@@ -204,7 +203,7 @@ def test_raft_consensus():
     # 同步知识
     knowledge = {
         "entities": [{"entity_id": "e1", "type": "Person", "name": "Alice"}],
-        "relations": [{"relation_id": "r1", "type": "knows", "source": "e1", "target": "e2"}]
+        "relations": [{"relation_id": "r1", "type": "knows", "source": "e1", "target": "e2"}],
     }
     result = engine.sync_knowledge("D-Execution", "D-Memory", knowledge)
     print(f"  📊 Sync result: {result}")
@@ -217,6 +216,7 @@ def test_raft_consensus():
     assert result["consensus_achieved"], "Consensus not achieved"
     assert stats["node_role"] == "leader", "Node is not leader"
 
+
 run_test("RAFT Consensus", test_raft_consensus)
 
 # ==================== 测试 4: 知识分支管理 ====================
@@ -224,13 +224,13 @@ print("\n" + "=" * 60)
 print("Testing Branch Management (Version Control)")
 print("=" * 60)
 
+
 def test_branch_management():
     """测试知识分支管理"""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "version_control",
-        str(ROOT / "organs" / "D-Memory" / "organs" / "version_control.py")
+        "version_control", str(ROOT / "organs" / "D-Memory" / "organs" / "version_control.py")
     )
     vc = importlib.util.module_from_spec(spec)
     sys.modules["version_control"] = vc
@@ -239,15 +239,11 @@ def test_branch_management():
     VersionControl = vc.VersionControl
 
     # 创建版本控制
-    vc = VersionControl(
-        metadata_path="organs/D-Memory/organs/version_control.py"
-    )
+    vc = VersionControl(metadata_path="organs/D-Memory/organs/version_control.py")
 
     # 创建主分支版本
     v1 = vc.create_version(
-        entity_id="entity1",
-        content={"name": "Alice", "age": 30},
-        created_by="system"
+        entity_id="entity1", content={"name": "Alice", "age": 30}, created_by="system"
     )
     print(f"  📊 Version 1: {v1}")
 
@@ -260,7 +256,7 @@ def test_branch_management():
         entity_id="entity1",
         content={"name": "Alice", "age": 31},
         created_by="user",
-        branch_id=branch_id
+        branch_id=branch_id,
     )
     print(f"  📊 Version 2 (branch): {v2}")
 
@@ -275,6 +271,7 @@ def test_branch_management():
     assert stats["total_branches"] == 1, "Branch not created"
     assert stats["total_merges"] == 1, "Merge not performed"
 
+
 run_test("Branch Management", test_branch_management)
 
 # ==================== 测试 5: 语义推理能力 ====================
@@ -282,13 +279,15 @@ print("\n" + "=" * 60)
 print("Testing Semantic Reasoning (Knowledge Extractor)")
 print("=" * 60)
 
+
+@pytest.mark.ollama
 def test_semantic_reasoning():
     """测试语义推理能力"""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
         "knowledge_extractor",
-        str(ROOT / "organs" / "D-Execution" / "organs" / "knowledge_extractor.py")
+        str(ROOT / "organs" / "D-Execution" / "organs" / "knowledge_extractor.py"),
     )
     extractor = importlib.util.module_from_spec(spec)
     sys.modules["knowledge_extractor"] = extractor
@@ -297,12 +296,12 @@ def test_semantic_reasoning():
     KnowledgeExtractor = extractor.KnowledgeExtractor
 
     # 创建提取器
-    extractor = KnowledgeExtractor(
-        metadata_path="organs/D-Execution/organs/knowledge_extractor.py"
-    )
+    extractor = KnowledgeExtractor(metadata_path="organs/D-Execution/organs/knowledge_extractor.py")
 
     # 提取知识
-    text = "Alice works for Google Inc, which is located in Mountain View. Bob is a partner of Alice."
+    text = (
+        "Alice works for Google Inc, which is located in Mountain View. Bob is a partner of Alice."
+    )
     result = extractor.extract_from_text(text, "D-Execution")
     print(f"  📊 Extraction result: {result}")
 
@@ -320,6 +319,7 @@ def test_semantic_reasoning():
     assert len(result["relations"]) > 0, "No relations extracted"
     assert len(result["inferences"]) > 0, "No inferences made"
 
+
 run_test("Semantic Reasoning", test_semantic_reasoning)
 
 # ==================== 测试 6: 上下文感知映射 ====================
@@ -327,13 +327,13 @@ print("\n" + "=" * 60)
 print("Testing Context-Aware Mapping (Mapping Engine)")
 print("=" * 60)
 
+
 def test_context_aware_mapping():
     """测试上下文感知映射"""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "mapping_engine",
-        str(ROOT / "organs" / "D-Execution" / "organs" / "mapping_engine.py")
+        "mapping_engine", str(ROOT / "organs" / "D-Execution" / "organs" / "mapping_engine.py")
     )
     mapper = importlib.util.module_from_spec(spec)
     sys.modules["mapping_engine"] = mapper
@@ -342,29 +342,20 @@ def test_context_aware_mapping():
     MappingEngine = mapper.MappingEngine
 
     # 创建映射引擎
-    mapper = MappingEngine(
-        metadata_path="organs/D-Execution/organs/mapping_engine.py"
-    )
+    mapper = MappingEngine(metadata_path="organs/D-Execution/organs/mapping_engine.py")
 
     # 创建映射（带上下文）
-    source_entities = [
-        {"entity_id": "e1", "type": "Person", "text": "Alice"}
-    ]
-    source_relations = [
-        {"relation_id": "r1", "type": "works_for", "source": "e1", "target": "e2"}
-    ]
+    source_entities = [{"entity_id": "e1", "type": "Person", "text": "Alice"}]
+    source_relations = [{"relation_id": "r1", "type": "works_for", "source": "e1", "target": "e2"}]
 
-    context = {
-        "confidence_boost": 0.1,
-        "domain_similarity": 0.8
-    }
+    context = {"confidence_boost": 0.1, "domain_similarity": 0.8}
 
     mapping_id = mapper.create_mapping(
         source_domain="D-Execution",
         target_domain="D-Memory",
         source_knowledge={"entities": source_entities, "relations": source_relations},
         target_knowledge={},
-        context=context
+        context=context,
     )
     print(f"  📊 Mapping created: {mapping_id}")
 
@@ -378,6 +369,7 @@ def test_context_aware_mapping():
 
     assert mapping_details["avg_confidence"] > 0, "Confidence too low"
     assert stats["total_mappings"] == 1, "Mapping not created"
+
 
 run_test("Context-Aware Mapping", test_context_aware_mapping)
 

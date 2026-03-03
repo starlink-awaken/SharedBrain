@@ -14,6 +14,7 @@ class MockOrgan(BaseMembrane):
     def __init__(self, metadata_path):
         super().__init__(metadata_path=metadata_path)
 
+
 def test_membrane_data_directory_auto_creation(tmp_path):
     """测试 BaseMembrane 是否会自动创建 data/ 目录"""
     # 设置模拟的 BOS_ROOT
@@ -31,6 +32,7 @@ def test_membrane_data_directory_auto_creation(tmp_path):
     # 断言目录已创建
     assert expected_data_dir.exists()
     assert expected_data_dir.is_dir()
+
 
 def test_membrane_metadata_path_assignment():
     """测试 metadata_path 是否正确赋值"""

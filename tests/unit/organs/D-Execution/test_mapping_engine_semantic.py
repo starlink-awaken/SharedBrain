@@ -20,6 +20,7 @@ def mapper(tmp_path):
     (tmp_path / "organs" / "D-Execution" / "data").mkdir(parents=True, exist_ok=True)
     return MappingEngine(metadata_path="organs/D-Execution/organs/mapping_engine.py")
 
+
 def test_mapping_semantic_similarity(mapper):
     """测试跨域实体的语义映射"""
     source_entities = [{"entity_id": "U1", "name": "User", "type": "Entity"}]
@@ -28,12 +29,16 @@ def test_mapping_semantic_similarity(mapper):
     # 模拟向量嵌入返回
     # 假设 User 和 Account 的相似度为 0.85
     def mock_get_embeddings(model, prompt):
-        if "User" in prompt: return {"status": "success", "embedding": [1.0, 0.0]}
-        if "Account" in prompt: return {"status": "success", "embedding": [0.85, 0.15]}
+        if "User" in prompt:
+            return {"status": "success", "embedding": [1.0, 0.0]}
+        if "Account" in prompt:
+            return {"status": "success", "embedding": [0.85, 0.15]}
         return {"status": "error"}
 
     with patch("synapse_ollama.OllamaSynapse.get_embeddings", side_effect=mock_get_embeddings):
-        mappings = mapper._map_entities_context_aware(source_entities, target_entities, "semantic", {})
+        mappings = mapper._map_entities_context_aware(
+            source_entities, target_entities, "semantic", {}
+        )
 
         assert len(mappings) == 1
         assert mappings[0].confidence > 0.8

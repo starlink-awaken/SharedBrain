@@ -21,6 +21,7 @@ from semantic_matcher import SemanticMatcher
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class WorkflowEngineV4:
     def __init__(self):
         self.matcher = SemanticMatcher()
@@ -30,11 +31,12 @@ class WorkflowEngineV4:
 
     def execute_workflow(self, wf_def):
         logger.info(f"Executing workflow: {wf_def.get('id')}")
-        for node in wf_def.get('nodes', []):
-            need = node.get('semantic_need_id')
+        for node in wf_def.get("nodes", []):
+            need = node.get("semantic_need_id")
             result = self.matcher.match_role_for_need(need)
             self.updater.record_performance(result.role_id, [], 0.9)
         logger.info("Workflow Completed.")
+
 
 # 测试入口
 if __name__ == "__main__":

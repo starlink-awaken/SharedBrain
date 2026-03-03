@@ -16,11 +16,10 @@ from synapse_ollama import OllamaSynapse
 def synapse():
     return OllamaSynapse(host="http://localhost:11434")
 
+
 def test_ollama_embeddings_success(synapse):
     """测试 Ollama 向量嵌入生成"""
-    mock_res = {
-        "embedding": [0.1, 0.2, 0.3]
-    }
+    mock_res = {"embedding": [0.1, 0.2, 0.3]}
 
     with patch.object(synapse, "_http_request", return_value=mock_res) as mock_http:
         result = synapse.get_embeddings("bge-m3", "test text")
@@ -31,6 +30,7 @@ def test_ollama_embeddings_success(synapse):
         # 验证 URL
         args, _ = mock_http.call_args
         assert "/api/embeddings" in args[0]
+
 
 def test_ollama_embeddings_error(synapse):
     """测试 Ollama 向量嵌入失败"""

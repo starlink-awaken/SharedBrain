@@ -43,6 +43,7 @@ class TestParallelOrchestration(unittest.TestCase):
     def test_dispatch_tasks_parallel(self, mock_agent_send, mock_resolve_target):
         """测试任务的并行分发"""
         from threading import Lock
+
         call_count = [0]
         count_lock = Lock()
 
@@ -55,7 +56,7 @@ class TestParallelOrchestration(unittest.TestCase):
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
                     "INSERT INTO tasks (id, parent_id, summary, capability_req, status) VALUES (?,?,?,?,?)",
-                    (tid, vision_id, f"Summary {i}", "test.cap", "PENDING")
+                    (tid, vision_id, f"Summary {i}", "test.cap", "PENDING"),
                 )
 
         mock_resolve_target.return_value = "worker-1"
@@ -72,6 +73,7 @@ class TestParallelOrchestration(unittest.TestCase):
         start_time = time.time()
         # 调用分发逻辑（dispatch_tasks 是协程，需要 asyncio.run）
         import asyncio
+
         asyncio.run(self.orchestrator.dispatch_tasks(vision_id))
         end_time = time.time()
 
@@ -92,6 +94,7 @@ class TestParallelOrchestration(unittest.TestCase):
         self.orchestrator._registry = None
         target = self.orchestrator._resolve_target("task-1", "cap")
         self.assertIsNone(target)
+
 
 if __name__ == "__main__":
     unittest.main()
