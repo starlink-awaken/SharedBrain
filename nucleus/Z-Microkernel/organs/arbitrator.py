@@ -1,0 +1,84 @@
+"""
+---
+Type: Organ
+Status: ALPHA
+Version: 1.0.0
+Owner: '@Architect'
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L2
+Constraint: "[!!] CONFLICT_ARBITRATION_SOVEREIGN"
+Summary: '冲突仲裁器 (ConflictArbitrator)：负责解决多 Agent 协作中的并发锁定冲突或逻辑分歧。'
+---
+"""
+import os
+from typing import List, Tuple, Optional, Any
+from base_membrane import BaseMembrane
+
+class ConflictArbitrator(BaseMembrane):
+    """冲突仲裁引擎 - 系统的社会契约与主权决策中心"""
+
+    def __init__(self, role_manager=None):
+        super().__init__(metadata_path="nucleus/Z-Microkernel/organs/arbitrator.py")
+        self.role_manager = role_manager
+        
+        if self.role_manager is None:
+            try:
+                # 尝试从 D-Memory 导入角色管理器（此处假设存在单例或类）
+                sys.path.insert(0, os.path.join(os.getcwd(), "organs/D-Memory/organs"))
+                from role_profile_manager import RoleManager
+                self.role_manager = RoleManager
+            except ImportError:
+                self.role_manager = None
+
+    def resolve(self, uri: str, agent_ids: List[str]) -> Tuple[Optional[str], str]:
+        """
+        仲裁资源冲突。
+        
+        Args:
+            uri: 冲突资源的 URI
+            agent_ids: 竞争该资源的 Agent ID 列表
+            
+        Returns:
+            (winner_id, action) 
+            winner_id: 获胜者 ID (None 表示需要外部干预)
+            action: 建议操作 (GRANT, DELEGATE_TO_PRIME, REJECT_ALL)
+        """
+        print(f"⚖️ [Arbitrator] 正在仲裁资源冲突: {uri} (Agents: {agent_ids})")
+
+        # 1. 核心保护公理: nucleus/ 资源的修改强制委派给造物主
+        if "bos://nucleus/" in uri or "/nucleus/" in uri:
+            print(f"🚨 [Arbitrator] 检测到核心区域修改请求，强制委派至 @Prime")
+            return None, "DELEGATE_TO_PRIME"
+
+        if not self.role_manager:
+            print(f"⚠️ [Arbitrator] RoleManager 不可用，默认委派至 @Prime")
+            return None, "DELEGATE_TO_PRIME"
+
+        # 2. 获取所有竞争者的权限档案
+        competitors = []
+        for aid in agent_ids:
+            role = self.role_manager.get_role(aid)
+            if role:
+                competitors.append((aid, role.permissions.access_level))
+
+        if not competitors:
+            return None, "REJECT_ALL"
+
+        # 3. 排序竞争者 (按 access_level 降序)
+        competitors.sort(key=lambda x: x[1], reverse=True)
+
+        # 4. 判定胜出
+        top_winner = competitors[0]
+        
+        # 检查是否存在同级竞争 (Tie)
+        if len(competitors) > 1 and competitors[1][1] == top_winner[1]:
+            print(f"⚖️ [Arbitrator] 检测到同级别竞争 ({top_winner[1]} 级)，触发主权委派")
+            return None, "DELEGATE_TO_PRIME"
+
+        print(f"✅ [Arbitrator] 仲裁完成: 胜出者 {top_winner[0]} (Level {top_winner[1]})")
+        return top_winner[0], "GRANT"
+
+    def validate_internal_state(self) -> bool:
+        return True
+
+import sys
