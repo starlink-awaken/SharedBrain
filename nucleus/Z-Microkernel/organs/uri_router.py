@@ -155,11 +155,11 @@ class URIRouter:
         # Initialize metrics (depends on routes being initialized)
         self._setup_metrics()
 
+        # Initialize fast path cache (needed before auto-registration as register() clears it)
+        self._route_cache = LRUCache(max_size=128)
+
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
-
-        # Initialize fast path cache
-        self._route_cache = LRUCache(max_size=128)
 
         print(
             "[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection"

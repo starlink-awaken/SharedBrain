@@ -43,7 +43,7 @@ def test_metrics_classes():
     active_routes.set(3)
 
     # Resolve some URIs
-    for i in range(5):
+    for _i in range(5):
         resolve_total.inc()
         start_time = time.perf_counter()
         time.sleep(0.001)  # Simulate work
@@ -54,7 +54,7 @@ def test_metrics_classes():
     active_routes.set(2)
 
     # More resolves
-    for i in range(3):
+    for _i in range(3):
         resolve_total.inc()
         start_time = time.perf_counter()
         time.sleep(0.002)  # Simulate work
@@ -137,7 +137,7 @@ def test_uri_router_import():
         spec = importlib.util.spec_from_file_location(
             "uri_router_mod", str(BOS_ROOT / "nucleus/Z-Spore/engine/uri_router.py")
         )
-        uri_router_mod = importlib.util.module_from_spec(spec)
+        importlib.util.module_from_spec(spec)
 
         # Don't execute the module yet - just verify it loads
         print("✓ URIRouter module can be loaded")

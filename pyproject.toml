@@ -70,6 +70,7 @@ target-version = "py310"
 # Exclude governance metadata files with YAML frontmatter (not pure Python)
 exclude = [
     "organs/*/organs/main_controller.py",
+    "demos/",
 ]
 
 [tool.ruff.lint]

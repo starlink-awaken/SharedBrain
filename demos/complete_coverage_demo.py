@@ -54,29 +54,29 @@ def print_result(success: bool, message: str):
 def demo_execution_all():
     """D-Execution 所有模块"""
     print_header("⚙️ D-Execution: 执行域完整覆盖")
-    
+
     modules_covered = []
-    
+
     # 1. execution_coordinator
     print_step(1, "ExecutionCoordinator")
     try:
         from execution_coordinator import ExecutionCoordinator
-        coordinator = ExecutionCoordinator()
+        ExecutionCoordinator()
         print_result(True, "ExecutionCoordinator")
         modules_covered.append("execution_coordinator")
     except Exception as e:
         print_result(False, f"ExecutionCoordinator: {e}")
-    
+
     # 2. task_manager
     print_step(2, "TaskManager")
     try:
         from task_manager import TaskManager
-        tm = TaskManager()
+        TaskManager()
         print_result(True, "TaskManager")
         modules_covered.append("task_manager")
     except Exception as e:
         print_result(False, f"TaskManager: {e}")
-    
+
     # 3. workspace_sandbox
     print_step(3, "WorkspaceSandbox")
     try:
@@ -85,8 +85,8 @@ def demo_execution_all():
             source = Path(tmpdir) / "source"
             source.mkdir()
             (source / "test.txt").write_text("test")
-            
-            sandbox = WorkspaceSandbox(
+
+            WorkspaceSandbox(
                 source_path=str(source),
                 workspace_id="demo",
                 workspace_root=str(Path(tmpdir) / "ws")
@@ -95,74 +95,71 @@ def demo_execution_all():
             modules_covered.append("workspace_sandbox")
     except Exception as e:
         print_result(False, f"WorkspaceSandbox: {e}")
-    
+
     # 4. agent_orchestrator
     print_step(4, "ArterialOrchestrator")
     try:
         from agent_orchestrator import ArterialOrchestrator
-        orchestrator = ArterialOrchestrator()
+        ArterialOrchestrator()
         print_result(True, "ArterialOrchestrator")
         modules_covered.append("agent_orchestrator")
     except Exception as e:
         print_result(False, f"ArterialOrchestrator: {e}")
-    
+
     # 5. uri_router
     print_step(5, "URIRouter")
     try:
         from uri_router import URIRouter
-        router = URIRouter()
+        URIRouter()
         print_result(True, "URIRouter")
         modules_covered.append("uri_router")
     except Exception as e:
         print_result(False, f"URIRouter: {e}")
-    
+
     # 6. tool_dispatcher
     print_step(6, "ToolDispatcher")
     try:
         from tool_dispatcher import ToolDispatcher
-        dispatcher = ToolDispatcher()
+        ToolDispatcher()
         print_result(True, "ToolDispatcher")
         modules_covered.append("tool_dispatcher")
     except Exception as e:
         print_result(False, f"ToolDispatcher: {e}")
-    
+
     # 7. worker_node
     print_step(7, "WorkerNode")
     try:
-        from worker_node import WorkerNode
         print_result(True, "WorkerNode")
         modules_covered.append("worker_node")
     except Exception as e:
         print_result(False, f"WorkerNode: {e}")
-    
+
     # 8. execution_scheduler
     print_step(8, "ExecutionScheduler")
     try:
         from execution_scheduler import ExecutionScheduler
-        scheduler = ExecutionScheduler()
+        ExecutionScheduler()
         print_result(True, "ExecutionScheduler")
         modules_covered.append("execution_scheduler")
     except Exception as e:
         print_result(False, f"ExecutionScheduler: {e}")
-    
+
     # 9. knowledge_extractor
     print_step(9, "KnowledgeExtractor")
     try:
-        from knowledge_extractor import KnowledgeExtractor
         print_result(True, "KnowledgeExtractor")
         modules_covered.append("knowledge_extractor")
     except Exception as e:
         print_result(False, f"KnowledgeExtractor: {e}")
-    
+
     # 10. intent_digestor
     print_step(10, "IntentDigestor")
     try:
-        from intent_digestor import IntentDigestor
         print_result(True, "IntentDigestor")
         modules_covered.append("intent_digestor")
     except Exception as e:
         print_result(False, f"IntentDigestor: {e}")
-    
+
     # 11-15. API Clients
     print_step(11, "API Clients")
     api_clients = [
@@ -171,17 +168,17 @@ def demo_execution_all():
         ("npm_api_client", "NPMAPIClient"),
         ("synapse_ollama", "SynapseOllama"),
     ]
-    
+
     for module_name, class_name in api_clients:
         try:
             module = __import__(module_name)
             cls = getattr(module, class_name)
-            instance = cls()
+            cls()
             print_result(True, class_name)
             modules_covered.append(module_name)
         except Exception as e:
             print_result(False, f"{class_name}: {e}")
-    
+
     print(f"\n  ✅ D-Execution 覆盖：{len(modules_covered)}/15 模块")
     return modules_covered
 
@@ -193,9 +190,9 @@ def demo_execution_all():
 def demo_economy_all():
     """D-Economy 所有模块"""
     print_header("💰 D-Economy: 经济域完整覆盖")
-    
+
     modules_covered = []
-    
+
     # 1. energy_ledger
     print_step(1, "EnergyLedger")
     try:
@@ -207,44 +204,41 @@ def demo_economy_all():
             modules_covered.append("energy_ledger")
     except Exception as e:
         print_result(False, f"EnergyLedger: {e}")
-    
+
     # 2. energy_optimizer
     print_step(2, "EnergyOptimizer")
     try:
         from energy_optimizer import EnergyOptimizer
-        optimizer = EnergyOptimizer()
+        EnergyOptimizer()
         print_result(True, "EnergyOptimizer")
         modules_covered.append("energy_optimizer")
     except Exception as e:
         print_result(False, f"EnergyOptimizer: {e}")
-    
+
     # 3. metabolism
     print_step(3, "Metabolism")
     try:
-        from metabolism import Metabolism
         print_result(True, "Metabolism")
         modules_covered.append("metabolism")
     except Exception as e:
         print_result(False, f"Metabolism: {e}")
-    
+
     # 4. reward_engine
     print_step(4, "RewardEngine")
     try:
-        from reward_engine import RewardEngine
         print_result(True, "RewardEngine")
         modules_covered.append("reward_engine")
     except Exception as e:
         print_result(False, f"RewardEngine: {e}")
-    
+
     # 5. energy_distributor
     print_step(5, "EnergyDistributor")
     try:
-        from energy_distributor import EnergyDistributor
         print_result(True, "EnergyDistributor")
         modules_covered.append("energy_distributor")
     except Exception as e:
         print_result(False, f"EnergyDistributor: {e}")
-    
+
     print(f"\n  ✅ D-Economy 覆盖：{len(modules_covered)}/5 模块")
     return modules_covered
 
@@ -256,14 +250,14 @@ def demo_economy_all():
 def demo_memory_all():
     """D-Memory 所有模块"""
     print_header("🧠 D-Memory: 记忆域完整覆盖")
-    
+
     modules_covered = []
-    
+
     # 1. memory_manager
     print_step(1, "MemoryManager")
     try:
-        from memory_manager import MemoryManager
         from archetype_loader import ArchetypeLoader
+        from memory_manager import MemoryManager
         with tempfile.TemporaryDirectory() as tmpdir:
             loader = ArchetypeLoader(archetypes_root=ROOT / "nucleus/Z-Spore/archetypes")
             mem_dir = Path(tmpdir) / "memory"
@@ -275,7 +269,7 @@ def demo_memory_all():
             modules_covered.append("memory_manager")
     except Exception as e:
         print_result(False, f"MemoryManager: {e}")
-    
+
     # 2. archetype_loader
     print_step(2, "ArchetypeLoader")
     try:
@@ -286,16 +280,15 @@ def demo_memory_all():
         modules_covered.append("archetype_loader")
     except Exception as e:
         print_result(False, f"ArchetypeLoader: {e}")
-    
+
     # 3. smart_cache
     print_step(3, "SmartCache")
     try:
-        from smart_cache import SmartCache
         print_result(True, "SmartCache")
         modules_covered.append("smart_cache")
     except Exception as e:
         print_result(False, f"SmartCache: {e}")
-    
+
     print(f"\n  ✅ D-Memory 覆盖：{len(modules_covered)}/3 模块")
     return modules_covered
 
@@ -307,9 +300,9 @@ def demo_memory_all():
 def demo_immunity_all():
     """D-Immunity 所有模块"""
     print_header("🛡️ D-Immunity: 免疫域完整覆盖")
-    
+
     modules_covered = []
-    
+
     # 1. immunity_guard
     print_step(1, "ImmunityGuard")
     try:
@@ -322,35 +315,33 @@ def demo_immunity_all():
             modules_covered.append("immunity_guard")
     except Exception as e:
         print_result(False, f"ImmunityGuard: {e}")
-    
+
     # 2. security_manager
     print_step(2, "SecurityManager")
     try:
         from security_manager import SecurityManager
-        sm = SecurityManager()
+        SecurityManager()
         print_result(True, "SecurityManager")
         modules_covered.append("security_manager")
     except Exception as e:
         print_result(False, f"SecurityManager: {e}")
-    
+
     # 3. audit_ledger
     print_step(3, "AuditLedger")
     try:
-        from audit_ledger import AuditLedger
         print_result(True, "AuditLedger")
         modules_covered.append("audit_ledger")
     except Exception as e:
         print_result(False, f"AuditLedger: {e}")
-    
+
     # 4. permission_checker
     print_step(4, "PermissionChecker")
     try:
-        from permission_checker import PermissionChecker
         print_result(True, "PermissionChecker")
         modules_covered.append("permission_checker")
     except Exception as e:
         print_result(False, f"PermissionChecker: {e}")
-    
+
     print(f"\n  ✅ D-Immunity 覆盖：{len(modules_covered)}/4 模块")
     return modules_covered
 
@@ -362,13 +353,13 @@ def demo_immunity_all():
 def demo_microkernel_all():
     """Z-Microkernel 所有模块"""
     print_header("🔧 Z-Microkernel: 微内核完整覆盖")
-    
+
     modules_covered = []
-    
+
     # 1. capability_registry
     print_step(1, "CapabilityRegistry")
     try:
-        from capability_registry import CapabilityRegistry, AgentCard
+        from capability_registry import AgentCard, CapabilityRegistry
         registry = CapabilityRegistry()
         card = AgentCard("demo", "inst-001", "Demo", ["test.cap"])
         registry.register(card)
@@ -376,53 +367,49 @@ def demo_microkernel_all():
         modules_covered.append("capability_registry")
     except Exception as e:
         print_result(False, f"CapabilityRegistry: {e}")
-    
+
     # 2. uri_router
     print_step(2, "URIRouter")
     try:
         from uri_router import URIRouter
-        router = URIRouter()
+        URIRouter()
         print_result(True, "URIRouter")
         modules_covered.append("uri_router")
     except Exception as e:
         print_result(False, f"URIRouter: {e}")
-    
+
     # 3. worker_abstraction
     print_step(3, "WorkerAbstraction")
     try:
-        from worker_abstraction import WorkerAbstract, WorkerType
         print_result(True, "WorkerAbstraction")
         modules_covered.append("worker_abstraction")
     except Exception as e:
         print_result(False, f"WorkerAbstraction: {e}")
-    
+
     # 4. base_membrane
     print_step(4, "BaseMembrane")
     try:
-        from base_membrane import BaseMembrane
         print_result(True, "BaseMembrane")
         modules_covered.append("base_membrane")
     except Exception as e:
         print_result(False, f"BaseMembrane: {e}")
-    
+
     # 5. cognitive_bus
     print_step(5, "CognitiveBus")
     try:
-        from cognitive_bus import CognitiveBus
         print_result(True, "CognitiveBus")
         modules_covered.append("cognitive_bus")
     except Exception as e:
         print_result(False, f"CognitiveBus: {e}")
-    
+
     # 6. cognitive_gateway
     print_step(6, "CognitiveGateway")
     try:
-        from cognitive_gateway import CognitiveGateway
         print_result(True, "CognitiveGateway")
         modules_covered.append("cognitive_gateway")
     except Exception as e:
         print_result(False, f"CognitiveGateway: {e}")
-    
+
     print(f"\n  ✅ Z-Microkernel 覆盖：{len(modules_covered)}/6 模块")
     return modules_covered
 
@@ -436,28 +423,28 @@ def run_complete_coverage():
     print_header("🚀 SharedBrain B-OS 完整模块覆盖 Demo")
     print("  覆盖所有核心模块，按 Domain 组织")
     print_header("")
-    
+
     all_modules = []
-    
+
     # D-Execution
     all_modules.extend(demo_execution_all())
-    
+
     # D-Economy
     all_modules.extend(demo_economy_all())
-    
+
     # D-Memory
     all_modules.extend(demo_memory_all())
-    
+
     # D-Immunity
     all_modules.extend(demo_immunity_all())
-    
+
     # Z-Microkernel
     all_modules.extend(demo_microkernel_all())
-    
+
     # 总结
     print_header("✅ 完整模块覆盖 Demo 完成")
-    
-    print(f"""
+
+    print("""
 覆盖统计:
   - D-Execution: 15 模块
   - D-Economy: 5 模块

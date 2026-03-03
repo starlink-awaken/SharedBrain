@@ -76,33 +76,65 @@ class HealthCheck(BaseMembrane):
             initial_status=HealthStatus.HEALTHY,
         )
 
+    def _parse_status(self, status: HealthStatus | str) -> HealthStatus:
+        """将字符串或枚举状态解析为 HealthStatus 枚举"""
+        if isinstance(status, HealthStatus):
+            return status
+        if isinstance(status, str):
+            status_map = {
+                "healthy": HealthStatus.HEALTHY,
+                "degraded": HealthStatus.DEGRADED,
+                "unhealthy": HealthStatus.UNHEALTHY,
+                "unknown": HealthStatus.UNKNOWN,
+            }
+            normalized = status.lower()
+            if normalized in status_map:
+                return status_map[normalized]
+            raise ValueError(f"Unknown status string: {status}")
+        raise TypeError(f"Status must be HealthStatus or str, got {type(status)}")
+
     def register_component(
         self,
         name: str,
         version: str = "unknown",
-        initial_status: HealthStatus = HealthStatus.UNKNOWN,
+        initial_status: HealthStatus | str = HealthStatus.UNKNOWN,
     ) -> None:
-        """注册一个组件用于监控"""
+        """注册一个组件用于监控
+
+        Args:
+            name: 组件名称
+            version: 组件版本
+            initial_status: 初始状态，可以是 HealthStatus 枚举或字符串
+                          ('healthy', 'degraded', 'unhealthy', 'unknown')
+        """
         with self._lock:
             self._components[name] = ComponentInfo(
                 name=name,
-                status=initial_status,
+                status=self._parse_status(initial_status),
                 version=version,
             )
 
     def update_component_status(
         self,
         name: str,
-        status: HealthStatus,
+        status: HealthStatus | str,
         error_message: str | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> bool:
-        """更新组件状态"""
+        """更新组件状态
+
+        Args:
+            name: 组件名称
+            status: 新状态，可以是 HealthStatus 枚举或字符串
+                   ('healthy', 'degraded', 'unhealthy', 'unknown')
+            error_message: 可选的错误信息
+            metadata: 可选的元数据更新
+        """
         with self._lock:
             component = self._components.get(name)
             if not component:
                 return False
-            component.status = status
+            component.status = self._parse_status(status)
             component.last_check = time.time()
             component.error_message = error_message
             if metadata:

@@ -64,8 +64,8 @@ def test_uri_router_performance():
         uri = "bos://execution/coordinator"
         path = uri[6:]  # 移除 'bos://'
         parts = path.split("/")
-        domain = parts[0]
-        resource = parts[1]
+        parts[0]
+        parts[1]
 
     # 运行所有测试
     benchmark_suite.add_result(test_resolve_baseline())

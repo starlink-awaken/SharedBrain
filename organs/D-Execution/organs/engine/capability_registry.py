@@ -79,6 +79,17 @@ class CapabilityRegistry(BaseMembrane):
         self.db_path = db_path or os.environ.get(
             "BOS_REGISTRY_DB", "nucleus/Z-Microkernel/data/registry.db"
         )
+        db_dir = os.path.dirname(self.db_path)
+        if db_dir:
+            os.makedirs(db_dir, exist_ok=True)
+
+        self._subscriptions: dict[str, list[Callable]] = collections.defaultdict(list)
+        self._lock = threading.RLock()
+        self.initialize()
+        super().__init__(metadata_path="Z-Microkernel/organs/capability_registry.py")
+        self.db_path = db_path or os.environ.get(
+            "BOS_REGISTRY_DB", "nucleus/Z-Microkernel/data/registry.db"
+        )
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
 
         self._subscriptions: dict[str, list[Callable]] = collections.defaultdict(list)

@@ -115,7 +115,7 @@ class TestSymphonyGammaFull(unittest.TestCase):
         self.orchestrator.decompose_vision(vision_id)
 
         with patch("bos_agent_router_bridge.agent_send") as mock_send, \
-             patch.object(self.orchestrator, "_resolve_target", return_value="worker-swarm") as mock_res:
+             patch.object(self.orchestrator, "_resolve_target", return_value="worker-swarm"):
             self.orchestrator.dispatch_tasks(vision_id)
             # 验证分发次数
             self.assertTrue(mock_send.call_count >= 2)
