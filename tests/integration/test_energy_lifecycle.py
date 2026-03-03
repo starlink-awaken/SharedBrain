@@ -10,7 +10,6 @@
 import os
 import sys
 import unittest
-import sqlite3
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
@@ -19,16 +18,16 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Economy/organs"))
 
-from intent_digestor import IntentDigestor
-from intent_particle import IntentParticle, MetabolicStage
 from energy_distributor import EnergyDistributor
+from intent_digestor import IntentDigestor
+
 
 class TestEnergyLifecycle(unittest.TestCase):
     def setUp(self):
         self.db_path = "/tmp/test_tasks_energy.db"
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
-        
+
         self.digestor = IntentDigestor(db_path=self.db_path)
         # 注入真实的分配器（但可以使用 mock ledger）
         from unittest.mock import MagicMock
@@ -41,10 +40,10 @@ class TestEnergyLifecycle(unittest.TestCase):
         """测试使用 POOLING 策略进行消化"""
         root = self.digestor.ingest("Test pooling strategy", context={"metabolic_strategy": "POOLING"})
         root.estimated_eu = 20.0 # 强制设置一个预算
-        
+
         # 执行消化 (静态模式)
         sub_particles = self.digestor.digest(root, use_llm=False)
-        
+
         self.assertTrue(len(sub_particles) > 0)
         # 验证总预算是否被平分
         expected_share = 20.0 / len(sub_particles)
@@ -58,7 +57,7 @@ class TestEnergyLifecycle(unittest.TestCase):
         # 我们测试其退化模式（均分）或者修改 digestor 以支持 explicit_shares
         root = self.digestor.ingest("Test fixed strategy", context={"metabolic_strategy": "FIXED"})
         root.estimated_eu = 10.0
-        
+
         sub_particles = self.digestor.digest(root, use_llm=False)
         # 由于没有提供 explicit_shares，应退化为均分
         expected_share = 10.0 / len(sub_particles)

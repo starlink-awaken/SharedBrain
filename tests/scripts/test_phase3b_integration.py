@@ -19,8 +19,9 @@ ROOT = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
 
+
 import numpy as np
-import json
+
 
 def run_test(name, func):
     """运行测试"""
@@ -28,7 +29,7 @@ def run_test(name, func):
     print("-" * 60)
     try:
         func()
-        print(f"✅ PASSED")
+        print("✅ PASSED")
         return True
     except Exception as e:
         print(f"❌ FAILED: {str(e)}")
@@ -135,7 +136,7 @@ def test_maml_optimization():
 
     # 创建任务分布
     tasks = []
-    for i in range(5):
+    for _i in range(5):
         support_set = [
             {"features": np.random.randn(10), "label": np.random.randn(2)}
             for _ in range(5)

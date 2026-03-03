@@ -79,7 +79,7 @@ class PolicyAuditor(BaseAuditor):
         severity_order = {"critical": 4, "high": 3, "medium": 2, "low": 1}
 
         # Check against all applicable policies
-        for policy_name, policy in self.policies.items():
+        for _policy_name, policy in self.policies.items():
             # Check if policy applies to this scanner
             if policy.scanner != "all" and action.scanner_or_fixer != policy.scanner:
                 continue

@@ -1,3 +1,14 @@
+"""
+Type: Infrastructure
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L0-L2
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/_witness_mixin.py'
+Tags:
+- auto-metadata
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -6,8 +17,8 @@
 # 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
 # 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
 # =============================================================================
+"""
 
-"""WitnessMixin — WITNESS pillar: audit trail and event recording."""
 from __future__ import annotations
 
 import time
@@ -19,11 +30,7 @@ from .ils_types import Event, EventType
 
 class WitnessMixin:
     """
-    WITNESS pillar mixin: audit event creation and in-process log management.
-
-    Assumes the consuming class exposes:
-      - ``self.event_logger`` — an :class:`EventLoggerPlugin` instance (optional)
-      - ``self._event_cache`` — a ``list[Event]`` (initialised in ``__init__``)
+    WITNESS pillar mixin: audit trail and event recording.
     """
 
     # ------------------------------------------------------------------
@@ -86,9 +93,6 @@ class WitnessMixin:
     ) -> None:
         """
         Public alias for :meth:`_log_event`.
-
-        Preferred for calls originating *outside* the ILS engine internals
-        (e.g. RFC implementations, elevation grants).
         """
         self._log_event(event_type, actor, action, target, status, details)
 

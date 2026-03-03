@@ -1,10 +1,24 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Execution/organs/transfer_orchestrator.py'
+Tags:
+- auto-metadata
+---
+"""
+
 import json
 import sys
 import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # 注入路径
 sys.path.insert(
@@ -27,8 +41,8 @@ class TransferTask:
     knowledge: dict[str, Any]
     status: str
     progress: float = 0.0
-    result: Optional[dict[str, Any]] = None
-    error: Optional[str] = None
+    result: dict[str, Any] | None = None
+    error: str | None = None
     created_at: float = None
     updated_at: float = None
 
@@ -148,7 +162,7 @@ class TransferOrchestrator(BaseMembrane):
 
         return task_id
 
-    def execute_transfer(self, task_id: str) -> Optional[TransferResult]:
+    def execute_transfer(self, task_id: str) -> TransferResult | None:
         """执行迁移任务"""
 
         if task_id not in self.tasks:
@@ -249,7 +263,7 @@ class TransferOrchestrator(BaseMembrane):
 
         return results
 
-    def get_task(self, task_id: str) -> Optional[TransferTask]:
+    def get_task(self, task_id: str) -> TransferTask | None:
         """获取迁移任务"""
         return self.tasks.get(task_id)
 

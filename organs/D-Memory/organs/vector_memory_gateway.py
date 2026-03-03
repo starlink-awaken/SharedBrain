@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Memory/organs/vector_memory_gateway.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 D-Memory: Holographic Vector Memory Gateway
 Upgrades the cryptographic gateway to use LanceDB for semantic RAG retrieval,
 powered by a lightweight local sentence-transformer.
@@ -23,8 +37,24 @@ logger = logging.getLogger("bos.memory.vector_gateway")
 class VectorMemoryGateway:
     def __init__(self):
         self.secret_key = os.environ.get("BOS_MEMORY_SECRET", "dev_secret_key_123").encode()
-        self.base_dir = os.path.expanduser("~/.bos-mcp/vector_memories")
-        os.makedirs(self.base_dir, exist_ok=True)
+
+        # Use BOS_ROOT environment variable if available, otherwise assume we are in organs/D-Memory/organs
+        from pathlib import Path
+
+        bos_root = os.environ.get("BOS_ROOT")
+        if not bos_root:
+            # Fallback: resolve from current file location
+            # current: organs/D-Memory/organs/vector_memory_gateway.py
+            # root: ../../../
+            bos_root = str(Path(__file__).parent.parent.parent.parent.resolve())
+
+        # Use a directory within the workspace for data, avoiding permission issues with ~/.bos-mcp
+        self.base_dir = os.path.join(bos_root, "organs", "D-Memory", "data", "vector_memories")
+
+        try:
+            os.makedirs(self.base_dir, exist_ok=True)
+        except Exception as e:
+            logger.error(f"Failed to create vector memory directory at {self.base_dir}: {e}")
 
         self.active_tokens = {}
 

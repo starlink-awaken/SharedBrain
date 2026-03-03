@@ -1,0 +1,43 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L0-L2
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/workflow_engine_v4.py'
+Tags:
+- auto-metadata
+---
+"""
+
+import logging
+
+from bayesian_updater import BayesianUpdater
+from crystallization_engine import CrystallizationEngine
+from semantic_matcher import SemanticMatcher
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+class WorkflowEngineV4:
+    def __init__(self):
+        self.matcher = SemanticMatcher()
+        self.updater = BayesianUpdater()
+        self.engine = CrystallizationEngine()
+        logger.info("WorkflowEngine V4 initialized")
+
+    def execute_workflow(self, wf_def):
+        logger.info(f"Executing workflow: {wf_def.get('id')}")
+        for node in wf_def.get('nodes', []):
+            need = node.get('semantic_need_id')
+            result = self.matcher.match_role_for_need(need)
+            self.updater.record_performance(result.role_id, [], 0.9)
+        logger.info("Workflow Completed.")
+
+# 测试入口
+if __name__ == "__main__":
+    engine = WorkflowEngineV4()
+    wf = {"id": "test_v4", "nodes": [{"semantic_need_id": "needs.arch.audit"}]}
+    engine.execute_workflow(wf)

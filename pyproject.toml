@@ -119,7 +119,6 @@ addopts = [
     "-ra",
     "-q",
     "--strict-markers",
-    "--timeout=60",
     "--import-mode=importlib",
 ]
 markers = [

@@ -5,7 +5,7 @@ Layer: L-1
 Class: Subsystem
 Owner: '@Prime'
 Created: '2026-02-18'
-Updated: '2026-03-01'
+Updated: '2026-03-03'
 Version: 2.0.0
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Upstream: nucleus/Z-Spore/
@@ -55,7 +55,7 @@ SharedBrain B-OS 是一套具备自我维持能力的数字生命体操作系统
 * **`Z-Spore/`**: [基础孢子] 系统的真值源与基因库。包含 DNA、核心引擎与原型库 (Archetypes)。
 * **`Z-Core/`**: [脑干核心] 掌控全局状态、长期记忆与时间线连贯性。
 * **`Z-Microkernel/`**: [神经微内核] 极简的指令中枢，负责隔离风险并调度跨域路由。
-* **`D-Domains/`**: [离散领域] 挂载在微内核上的独立功能生态圈（执行器官 `D-Execution`、能量账本 `D-Economy`、免疫系统 `D-Immunity`、记忆器官 `D-Memory`、排泄清理 `D-Excretion`、进化萌发 `D-Genesis`）。
+* **`D-Domains/`**: [离散领域] 挂载在微内核上的独立功能生态圈（执行器官 `D-Execution`、能量账本 `D-Economy`、免疫系统 `D-Immunity`、记忆器官 `D-Memory`、排泄清理 `D-Excretion`、进化萌发 `D-Genesis`、对外网关 `D-Gateway`）。
 
 ## 📡 守护进程与全息路由 (Daemon & Holographic Routing)
 忘记那些散落各处、互相干涉且每次运行都要重新冷启动的短命脚本。
@@ -79,7 +79,14 @@ SharedBrain B-OS 是一套具备自我维持能力的数字生命体操作系统
 
 **1. 注入底层基础依赖养分：**
 ```bash
-pip install -r requirements.txt
+# 核心运行时依赖
+pip install -r requirements/core.txt
+
+# 开发环境依赖（测试、代码质量）
+pip install -r requirements/dev.txt
+
+# 领域特定依赖（如记忆系统）
+pip install -r requirements/memory.txt
 ```
 
 **2. 引燃心跳起搏器 (启动 B-OS Daemon)：**

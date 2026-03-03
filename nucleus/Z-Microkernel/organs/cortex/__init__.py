@@ -1,3 +1,14 @@
+"""
+Type: Infrastructure
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L0-L2
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/cortex/__init__.py'
+Tags:
+- auto-metadata
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -6,9 +17,11 @@
 # 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
 # 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
 # =============================================================================
-
 """
-cortex — B-OS 中枢神经系统 (Central Nervous System)
+
+from __future__ import annotations
+
+"""cortex — B-OS 中枢神经系统 (Central Nervous System)
 
 正式家园: Z-Microkernel/organs/cortex/
 根目录 cortex/ 是指向此目录的 symlink (SSOT)。
@@ -18,7 +31,6 @@ cortex — B-OS 中枢神经系统 (Central Nervous System)
   residual_extractor — ResidualExtractor (RFC-007)
   hybrid.router      — ModelRouter stub (test_chat_sse.py 使用)
 """
-from __future__ import annotations
 
 
 class Cortex:

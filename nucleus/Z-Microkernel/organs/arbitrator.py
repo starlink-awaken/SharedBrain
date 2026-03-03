@@ -12,7 +12,7 @@ Summary: '冲突仲裁器 (ConflictArbitrator)：负责解决多 Agent 协作中
 """
 import os
 import sys
-from typing import Any, Optional
+from typing import Any
 
 from base_membrane import BaseMembrane
 
@@ -34,7 +34,7 @@ class ConflictArbitrator(BaseMembrane):
             except ImportError:
                 self.role_manager = None
 
-    def resolve(self, uri: str, agent_ids: list[str]) -> tuple[Optional[str], str]:
+    def resolve(self, uri: str, agent_ids: list[str]) -> tuple[str | None, str]:
         """
         仲裁资源冲突。
 

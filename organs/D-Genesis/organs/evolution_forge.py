@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Genesis/organs/evolution_forge.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -69,7 +83,7 @@ class AsyncWriteQueue:
             # Use transaction to lock once for the whole batch
             conn.execute("BEGIN EXCLUSIVE")
 
-            for msg_id, source, content, consumed_eu, roi in batch:
+            for msg_id, source, _content, consumed_eu, roi in batch:
                 # 1. Update message record
                 cursor.execute(
                     "UPDATE messages SET energy_consumed=?, roi_score=? WHERE id=?",
@@ -128,7 +142,7 @@ class AsyncWriteQueue:
             try:
                 conn.rollback()
                 conn.close()
-            except:
+            except Exception:
                 pass
 
 

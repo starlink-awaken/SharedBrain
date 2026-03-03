@@ -17,17 +17,15 @@ Tags:
 
 from __future__ import annotations
 
-import asyncio
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any
 
-from . import Issue, ScanContext, GovernanceAction, Diagnosis, FixResult, AuditRecord, Policy
-from .scanners import Scanner
-from .fixers import Fixer
+from . import AuditRecord, Diagnosis, FixResult, GovernanceAction, Issue, Policy, ScanContext
 from .auditors import Auditor
+from .fixers import Fixer
+from .scanners import Scanner
 
 
 @dataclass

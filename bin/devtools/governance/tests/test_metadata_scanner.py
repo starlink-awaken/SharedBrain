@@ -50,5 +50,5 @@ def test_metadata_scanner():
 
 if __name__ == "__main__":
     issues = test_metadata_scanner()
-    print(f"\n🎉 Test completed!")
+    print("\n🎉 Test completed!")
     sys.exit(0 if not issues else 1)

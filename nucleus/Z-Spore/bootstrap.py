@@ -240,7 +240,15 @@ class LinkManager:
             return False
 
         # 检查是否需要更新
-        if dst_abs.exists():
+        try:
+            target_exists = dst_abs.exists()
+        except OSError as e:
+            print(f"  ❌ [Error] Failed to check target {dst}: {e}", file=sys.stderr)
+            self.stats["failed"] += 1
+            self._link_failures.inc()
+            return False
+
+        if target_exists:
             if dst_abs.is_symlink():
                 if self.verify_symlink(dst_abs, src_abs):
                     print(f"  ✓ [Verify] {dst} -> {src}")

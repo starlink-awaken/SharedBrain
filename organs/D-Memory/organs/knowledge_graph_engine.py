@@ -2,6 +2,20 @@
 ---
 Type: Organ
 Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Memory/organs/knowledge_graph_engine.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
+---
+Type: Organ
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sage'
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
@@ -20,7 +34,7 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 
@@ -41,7 +55,7 @@ class Entity:
     entity_type: str
     name: str
     properties: dict[str, Any]
-    embedding: Optional[np.ndarray] = None
+    embedding: np.ndarray | None = None
     domain: str = "unknown"
     created_at: float = None
     updated_at: float = None
@@ -168,7 +182,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         entity_type: str,
         name: str,
         properties: dict[str, Any],
-        embedding: Optional[np.ndarray] = None,
+        embedding: np.ndarray | None = None,
         domain: str = "unknown",
     ) -> str:
         """
@@ -258,7 +272,7 @@ class KnowledgeGraphEngine(BaseMembrane):
 
         return relation_id
 
-    def get_entity(self, entity_id: str) -> Optional[Entity]:
+    def get_entity(self, entity_id: str) -> Entity | None:
         """
         获取实体
 
@@ -270,7 +284,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         """
         return self.entities.get(entity_id)
 
-    def get_relation(self, relation_id: str) -> Optional[Relation]:
+    def get_relation(self, relation_id: str) -> Relation | None:
         """
         获取关系
 

@@ -27,7 +27,6 @@ if TYPE_CHECKING:
 
 from . import BaseScanner, Issue
 
-
 # Required fields for different file types
 REQUIRED_FIELDS = {
     "organs": ["Type", "Status", "Version", "Owner", "Layer", "Constraint", "Summary", "Tags"],

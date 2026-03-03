@@ -162,7 +162,6 @@ class CodeQualityScanner(BaseScanner):
         critical_categories = []
         high_categories = ["F", "E", "S"]  # PyFlakes, pycodestyle Errors, Security
         medium_categories = ["W", "B", "UP", "ARG", "PLE", "PLR"]  # Warnings, Bugbear, PyUpgrade, etc.
-        low_categories = ["I", "N", "C4", "SIM", "TID", "PLC", "PLW", "PYI", "PT", "Q", "RET", "RSE", "SLF", "T10", "T20", "YTT"]
 
         if ruff_category in critical_categories:
             return "critical"

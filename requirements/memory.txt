@@ -1,0 +1,10 @@
+# D-Memory Specific Dependencies
+# ==========================================
+-r ../core.txt
+
+# Vector Database
+lancedb>=0.5.0
+
+# NLP & Embeddings
+# sentence-transformers>=2.7.0  # Temporarily disabled due to environment constraints
+# torch>=2.0.0

@@ -10,8 +10,8 @@
 import os
 import sys
 import unittest
-from unittest.mock import MagicMock
 from pathlib import Path
+from unittest.mock import MagicMock
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
@@ -21,6 +21,7 @@ sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
 from energy_distributor import EnergyDistributor
 from intent_particle import IntentParticle
+
 
 class TestEnergyDistributor(unittest.TestCase):
     def setUp(self):
@@ -35,11 +36,11 @@ class TestEnergyDistributor(unittest.TestCase):
             IntentParticle(parent_id=parent.id, intent="Child A"),
             IntentParticle(parent_id=parent.id, intent="Child B")
         ]
-        
+
         explicit_shares = {children[0].id: 6.0, children[1].id: 4.0}
-        
+
         self.distributor.distribute(parent, children, strategy="FIXED", explicit_shares=explicit_shares)
-        
+
         self.assertEqual(children[0].estimated_eu, 6.0)
         self.assertEqual(children[1].estimated_eu, 4.0)
 
@@ -50,9 +51,9 @@ class TestEnergyDistributor(unittest.TestCase):
             IntentParticle(parent_id=parent.id, intent="Child A"),
             IntentParticle(parent_id=parent.id, intent="Child B")
         ]
-        
+
         self.distributor.distribute(parent, children, strategy="POOLING")
-        
+
         # 10.0 / 2 = 5.0
         self.assertEqual(children[0].estimated_eu, 5.0)
         self.assertEqual(children[1].estimated_eu, 5.0)
@@ -62,13 +63,13 @@ class TestEnergyDistributor(unittest.TestCase):
         parent = IntentParticle(intent="Root", estimated_eu=10.0)
         child_a = IntentParticle(parent_id=parent.id, intent="Complex task")
         child_b = IntentParticle(parent_id=parent.id, intent="Simple task")
-        
+
         # 模拟竞价：A 认为自己需要 8.0, B 认为自己需要 2.0 (总和刚巧为 10)
         child_a.payload["bid_eu"] = 8.0
         child_b.payload["bid_eu"] = 2.0
-        
+
         self.distributor.distribute(parent, [child_a, child_b], strategy="BIDDING")
-        
+
         self.assertEqual(child_a.estimated_eu, 8.0)
         self.assertEqual(child_b.estimated_eu, 2.0)
 
@@ -77,13 +78,13 @@ class TestEnergyDistributor(unittest.TestCase):
         parent = IntentParticle(intent="Root", estimated_eu=10.0)
         child_a = IntentParticle(parent_id=parent.id, intent="Task A")
         child_b = IntentParticle(parent_id=parent.id, intent="Task B")
-        
+
         # 总竞价 15.0 > 父级预算 10.0
         child_a.payload["bid_eu"] = 10.0
         child_b.payload["bid_eu"] = 5.0
-        
+
         self.distributor.distribute(parent, [child_a, child_b], strategy="BIDDING")
-        
+
         # A 应分得 10 * (10/15) = 6.66...
         self.assertAlmostEqual(child_a.estimated_eu, 6.666666666666667)
         # B 应分得 10 * (5/15) = 3.33...
@@ -119,11 +120,11 @@ class TestEnergyDistributor(unittest.TestCase):
         child_b = IntentParticle(parent_id=parent.id, intent="B")
         child_a.payload["bid_eu"] = 0.0
         child_b.payload["bid_eu"] = 0.0
-        
+
         # 将默认 1.0 改为 0.0 手动注入，或者修改实现逻辑
         self.distributor.distribute(parent, [child_a, child_b], strategy="BIDDING")
         # 默认出价是 1.0，所以这里我们要确保逻辑处理了全 0 情况
-        
+
     def test_validate_internal_state(self):
         """测试自检逻辑"""
         self.assertTrue(self.distributor.validate_internal_state())

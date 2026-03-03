@@ -232,7 +232,7 @@ class MetadataFixer(BaseFixer):
         """Infer tags from file path and name."""
         tags = []
         filename = file_path.name.lower()
-        path_str = str(file_path).lower()
+        str(file_path).lower()
 
         # Layer-based default tags
         layer = self._infer_layer(file_path)

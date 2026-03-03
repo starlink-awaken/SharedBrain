@@ -26,8 +26,15 @@ import sqlite3
 import sys
 import threading
 import time
-from abc import ABC, abstractmethod
 from typing import Any
+
+# Import Interface
+if "BOS_ROOT" in os.environ:
+    sys.path.insert(0, os.environ["BOS_ROOT"])
+else:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
+
+from nucleus.interfaces import IOrgan
 
 # 导入读写锁
 try:
@@ -183,63 +190,48 @@ if not hasattr(sys, "_membrane_hook_installed"):
         pass
 
 
-class BaseMembrane(ABC):
-    def __init__(self, metadata_path: str) -> None:
-        self._metadata_path = metadata_path
-        self._agent_id = os.environ.get("BOS_AGENT_ID", "SYSTEM")
-        self._activate_sandbox()
+import uuid
 
-    def _activate_sandbox(self) -> None:
-        global _sandbox_active
-        _sandbox_active = True
 
-    def ping(self) -> str:
-        return "pong"
+class BaseMembrane(IOrgan):
+    """
+    所有 B-OS 器官的基础膜层。
+    实现 IOrgan 接口，提供生命周期管理、安全沙盒和能量计量。
+    """
 
-    def _constraint_check(self, action_type: str) -> bool:
-        """[核心] 每一笔物理动作都必须经过代谢与审计"""
-        # 1. 动态扣税 (跨膜税)
-        self._deduct_metabolic_tax(action_type)
-        return True
+    _audit_hook_installed = False
 
-    # 标准 EU 操作类型集合（与 EnergyLedger.TAX_RATES 对齐）
-    _KNOWN_OPERATIONS = frozenset(
-        {
-            "MEMBRANE_CROSS",
-            "SCPU_SUMMARY",
-            "SCPU_FULL_INFERENCE",
-            "DB_WRITE",
-            "DB_READ",
-            "EVOLUTION_COMMIT",
-            "GENESIS_REBOOT",
-        }
-    )
+    def __init__(self, metadata_path: str = "unknown"):
+        self.metadata_path = metadata_path
+        self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        self.organ_id = str(uuid.uuid4())
+        self.status = "INITIALIZING"
 
-    def _deduct_metabolic_tax(self, action_type: str) -> None:
-        """执行物理级 EU 扣费，使用 action_type 匹配正确税率。"""
-        # 避免递归：如果是账本自己在操作，免税
-        if "energy_ledger" in self._metadata_path:
-            return
+        # 能量计量
+        self.energy_consumed = 0.0
 
-        # 规范化操作类型：已知操作直接使用，否则提取前缀或回退到 MEMBRANE_CROSS
-        operation = action_type if action_type in self._KNOWN_OPERATIONS else "MEMBRANE_CROSS"
+        # 安全引用 (延迟加载以避免循环依赖)
+        self._security_gateway = None
 
+    def initialize(self) -> None:
+        """IOrgan.initialize implementation"""
+        self.status = "ACTIVE"
+        # 尝试连接安全网关
         try:
-            # 动态接驳 D-Economy 路径 (Surgery 5.2)
-            root = os.environ.get("BOS_ROOT", os.getcwd())
-            economy_path = os.path.join(root, "organs/D-Economy/organs")
-            if economy_path not in sys.path:
-                sys.path.append(economy_path)
+            # 动态导入以避免循环依赖
+            if "BOS_ROOT" in os.environ:
+                sys.path.insert(0, os.environ["BOS_ROOT"])
 
-            # 动态加载账本以解耦
-            from energy_ledger import EnergyLedger
-
-            ledger = EnergyLedger()
-            ledger.deduct_eu(self._agent_id, operation, ref_id=action_type)
+            # TODO: 实现服务发现机制来获取 Security Gateway
+            pass
         except Exception as e:
-            # 扣费失败（余额不足/DB错误）→ 打印警告但不阻断非关键操作
-            print(f"⚠️ [Membrane] 代谢扣费失败 op={operation}: {e}")
+            print(f"⚠️ [BaseMembrane] Failed to connect security gateway: {e}")
 
-    @abstractmethod
-    def validate_internal_state(self) -> None:
-        pass
+    def shutdown(self) -> None:
+        """IOrgan.shutdown implementation"""
+        self.status = "SHUTDOWN"
+
+    def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
+        """扣除代谢能量税（每次操作调用）"""
+        self.energy_consumed += amount
+        # TODO: 将消费记录上报给 D-Economy

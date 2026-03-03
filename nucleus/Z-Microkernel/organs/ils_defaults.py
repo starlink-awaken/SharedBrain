@@ -1,3 +1,14 @@
+"""
+Type: Infrastructure
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L0-L2
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/ils_defaults.py'
+Tags:
+- auto-metadata
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -6,8 +17,8 @@
 # 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
 # 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
 # =============================================================================
+"""
 
-"""ILS Default plugin implementations — used when no custom plugins are injected."""
 from __future__ import annotations
 
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin

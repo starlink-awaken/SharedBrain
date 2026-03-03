@@ -50,6 +50,23 @@ def guard(tmp_path):
     return ImmunityGuard(db_path=str(db_file))
 
 
+def test_check_permission_sacred_path(guard):
+    """Test ISecurity.check_permission implementation for sacred paths"""
+    # Test blocked access
+    assert guard.check_permission("test_user", "write", "Z-Spore/dna/core.md") is False
+    assert guard.check_permission("test_user", "delete", "Z-Core/L0-Genome/axiom.md") is False
+
+    # Test allowed access
+    assert guard.check_permission("test_user", "read", "Z-Spore/dna/core.md") is True
+    assert guard.check_permission("test_user", "write", "organs/D-Execution/data/temp.txt") is True
+
+    # Verify audit log
+    with guard._get_connection() as conn:
+        cursor = conn.execute("SELECT * FROM audit_logs WHERE threat_level = 5")
+        rows = cursor.fetchall()
+        assert len(rows) >= 1
+        assert "SACRED_VIOLATION" in rows[0]["event"]
+
 def test_initialization(guard):
     assert os.path.exists(guard.db_path)
     assert os.path.exists(guard.quarantine_dir)

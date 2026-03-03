@@ -1,27 +1,23 @@
 """
----
 Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Builder'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: D-Execution
-Constraint: "[!!] KNOWLEDGE_EXTRACTOR"
 Summary: '知识提取器 - 从源域提取可迁移的知识'
-Tags:
-- extraction
-- mining
-- patterns
-- nlp
 """
+
 import json
 import sys
 import time
+import re
+import uuid
+import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
-# 注入路径
+# 注入路径（保留项目约定）
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
@@ -39,7 +35,7 @@ class ExtractedEntity:
     type: str
     properties: dict[str, Any]
     confidence: float = 1.0
-    context: dict[str, Any] = None
+    context: dict[str, Any] | None = None
 
 
 @dataclass
@@ -52,7 +48,7 @@ class ExtractedRelation:
     type: str
     properties: dict[str, Any]
     confidence: float = 1.0
-    context: dict[str, Any] = None
+    context: dict[str, Any] | None = None
 
 
 @dataclass
@@ -86,8 +82,6 @@ class KnowledgeExtractor(BaseMembrane):
 
     def _init_db(self):
         """初始化数据库"""
-        import sqlite3
-
         db_path = str(
             Path(self._metadata_path).parent.parent
             / "data"
@@ -97,7 +91,6 @@ class KnowledgeExtractor(BaseMembrane):
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
 
-        # 实体表
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS extracted_entities (
@@ -113,7 +106,6 @@ class KnowledgeExtractor(BaseMembrane):
         """
         )
 
-        # 关系表
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS extracted_relations (
@@ -130,7 +122,6 @@ class KnowledgeExtractor(BaseMembrane):
         """
         )
 
-        # 模式表
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS extracted_patterns (
@@ -145,7 +136,6 @@ class KnowledgeExtractor(BaseMembrane):
         """
         )
 
-        # 提取历史表
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS extraction_history (
@@ -162,24 +152,10 @@ class KnowledgeExtractor(BaseMembrane):
         conn.commit()
         conn.close()
 
-def extract_from_text(
-        self, text: str, source_domain: str, entity_types: list[str] = None
+    def extract_from_text(
+        self, text: str, source_domain: str, entity_types: list[str] | None = None
     ) -> dict[str, Any]:
-        """
-        从文本中提取知识（支持语义推理）
-
-        Args:
-            text: 输入文本
-            source_domain: 源域
-            entity_types: 实体类型列表
-
-        Returns:
-            提取结果
-        """
-        import uuid
-
-        extraction_id = str(uuid.uuid4())
-
+        """从文本中提取知识（支持语义推理）"""
         if entity_types is None:
             entity_types = ["Person", "Organization", "Location"]
 
@@ -195,10 +171,13 @@ def extract_from_text(
         # 4. 语义推理
         inferences = self._perform_semantic_reasoning(entities, relations, patterns)
 
+        extraction_id = str(uuid.uuid4())
         # 保存到数据库
-        self._save_extraction(
-            extraction_id, source_domain, entities, relations, patterns
-        )
+        try:
+            self._save_extraction(extraction_id, source_domain, entities, relations, patterns)
+        except Exception:
+            # 保守策略：不要因为数据库问题中断主流程
+            pass
 
         self.total_extractions += 1
 
@@ -219,13 +198,10 @@ def extract_from_text(
         self, text: str, entity_types: list[str]
     ) -> list[dict[str, Any]]:
         """语义实体提取（增强版）"""
-        entities = []
+        entities: list[dict[str, Any]] = []
 
-        # 简化版：基于规则的提取
         for entity_type in entity_types:
             if entity_type == "Person":
-                # 提取人名
-                import re
                 matches = re.finditer(r"([A-Z][a-z]+ [A-Z][a-z]+)", text)
                 for match in matches:
                     entities.append(
@@ -238,7 +214,6 @@ def extract_from_text(
                         }
                     )
             elif entity_type == "Organization":
-                # 提取组织名
                 matches = re.finditer(r"([A-Z][a-z]+ (Inc|Corp|LLC|Company))", text)
                 for match in matches:
                     entities.append(
@@ -257,17 +232,13 @@ def extract_from_text(
         self, text: str, entities: list[dict[str, Any]]
     ) -> list[dict[str, Any]]:
         """语义关系提取（增强版）"""
-        relations = []
+        relations: list[dict[str, Any]] = []
 
-        # 简化版：基于实体的关系提取
         for i, entity1 in enumerate(entities):
             for entity2 in entities[i + 1 :]:
-                # 检查实体是否在文本中相邻
                 idx1 = text.find(entity1["text"])
                 idx2 = text.find(entity2["text"])
-
                 if idx1 != -1 and idx2 != -1 and abs(idx1 - idx2) < 100:
-                    # 推断关系
                     relation_type = self._infer_relation_type(text, entity1, entity2)
                     if relation_type:
                         relations.append(
@@ -288,8 +259,6 @@ def extract_from_text(
     ) -> Optional[str]:
         """推断关系类型（语义推理）"""
         context = text.lower()
-
-        # 基于关键词推断
         if "works for" in context or "employee of" in context:
             return "works_for"
         elif "located in" in context or "based in" in context:
@@ -298,16 +267,14 @@ def extract_from_text(
             return "founded_by"
         elif "partner of" in context or "collaborates with" in context:
             return "partner_of"
-
         return None
 
     def _extract_patterns_semantic(
         self, text: str, entities: list[dict[str, Any]], relations: list[dict[str, Any]]
     ) -> list[dict[str, Any]]:
         """语义模式提取（增强版）"""
-        patterns = []
+        patterns: list[dict[str, Any]] = []
 
-        # 提取三元组模式
         for relation in relations:
             pattern = {
                 "pattern_id": str(uuid.uuid4()),
@@ -327,42 +294,31 @@ def extract_from_text(
         patterns: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
         """执行语义推理"""
-        inferences = []
-
-        # 简化版：基于传递关系的推理
+        inferences: list[dict[str, Any]] = []
         for relation in relations:
             if relation["type"] == "works_for":
-                # 推断：如果 A works_for B，B 是 Organization
                 source_entity = next(
                     (e for e in entities if e["entity_id"] == relation["source"]), None
                 )
-                if source_entity and source_entity["type"] == "Person":
+                if source_entity and source_entity.get("type") == "Person":
                     inferences.append(
                         {
                             "inference_id": str(uuid.uuid4()),
                             "type": "role_inference",
-                            "content": f"{source_entity['text']} is an employee",
+                            "content": f"{source_entity.get('text')} is an employee",
                             "confidence": 0.7,
                         }
                     )
-
         return inferences
 
     def _extract_entities_from_text(
         self, text: str, entity_types: list[str], source_domain: str
     ) -> list[ExtractedEntity]:
         """从文本中提取实体（简化版）"""
-        import re
-        import uuid
-
-        entities = []
-
-        # 简化的实体提取：提取大写单词
         potential_entities = re.findall(r"\b[A-Z][a-zA-Z]+\b", text)
-
+        entities: list[ExtractedEntity] = []
         for i, entity_name in enumerate(set(potential_entities)):
             entity_type = entity_types[i % len(entity_types)] if entity_types else "UNKNOWN"
-
             entity = ExtractedEntity(
                 entity_id=str(uuid.uuid4()),
                 name=entity_name,
@@ -371,25 +327,16 @@ def extract_from_text(
                 confidence=0.8,
                 context={"source_domain": source_domain},
             )
-
             entities.append(entity)
-
         return entities
 
     def _extract_relations_from_text(
         self, text: str, entities: list[ExtractedEntity], source_domain: str
     ) -> list[ExtractedRelation]:
         """从文本中提取关系（简化版）"""
-        import uuid
-
-        relations = []
-
-        # 简化的关系提取：基于实体共现
-        entity_names = [e.name for e in entities]
-
+        relations: list[ExtractedRelation] = []
         for i, entity_a in enumerate(entities):
             for entity_b in entities[i + 1 :]:
-                # 检查是否在同一个句子中
                 if entity_a.name in text and entity_b.name in text:
                     relation = ExtractedRelation(
                         relation_id=str(uuid.uuid4()),
@@ -402,9 +349,7 @@ def extract_from_text(
                         confidence=0.6,
                         context={"source_domain": source_domain},
                     )
-
                     relations.append(relation)
-
         return relations
 
     def _extract_patterns_from_text(
@@ -415,20 +360,13 @@ def extract_from_text(
         source_domain: str,
     ) -> list[ExtractedPattern]:
         """从文本中提取模式（简化版）"""
-        import uuid
-
-        patterns = []
-
-        # 简化的模式提取：基于实体类型分布
-        type_counts = {}
+        patterns: list[ExtractedPattern] = []
+        type_counts: dict[str, int] = {}
         for entity in entities:
-            if entity.type in type_counts:
-                type_counts[entity.type] += 1
-            else:
-                type_counts[entity.type] = 1
+            type_counts[entity.type] = type_counts.get(entity.type, 0) + 1
 
         for entity_type, count in type_counts.items():
-            if count >= 2:  # 至少出现2次才算模式
+            if count >= 2:
                 pattern = ExtractedPattern(
                     pattern_id=str(uuid.uuid4()),
                     name=f"{entity_type}_pattern",
@@ -440,9 +378,7 @@ def extract_from_text(
                     ],
                     confidence=0.7,
                 )
-
                 patterns.append(pattern)
-
         return patterns
 
     def get_statistics(self) -> dict[str, Any]:
@@ -462,16 +398,12 @@ def extract_from_text(
 
     def _save_entity(self, entity: ExtractedEntity, source_domain: str):
         """保存实体到数据库"""
-        import sqlite3
-
         db_path = str(
             Path(self._metadata_path).parent.parent
             / "data"
             / (Path(self._metadata_path).stem + ".db")
         )
-
         conn = sqlite3.connect(db_path)
-
         conn.execute(
             """
             INSERT OR REPLACE INTO extracted_entities
@@ -489,22 +421,17 @@ def extract_from_text(
                 time.time(),
             ),
         )
-
         conn.commit()
         conn.close()
 
     def _save_relation(self, relation: ExtractedRelation, source_domain: str):
         """保存关系到数据库"""
-        import sqlite3
-
         db_path = str(
             Path(self._metadata_path).parent.parent
             / "data"
             / (Path(self._metadata_path).stem + ".db")
         )
-
         conn = sqlite3.connect(db_path)
-
         conn.execute(
             """
             INSERT OR REPLACE INTO extracted_relations
@@ -523,22 +450,17 @@ def extract_from_text(
                 time.time(),
             ),
         )
-
         conn.commit()
         conn.close()
 
     def _save_pattern(self, pattern: ExtractedPattern, source_domain: str):
         """保存模式到数据库"""
-        import sqlite3
-
         db_path = str(
             Path(self._metadata_path).parent.parent
             / "data"
             / (Path(self._metadata_path).stem + ".db")
         )
-
         conn = sqlite3.connect(db_path)
-
         conn.execute(
             """
             INSERT OR REPLACE INTO extracted_patterns
@@ -555,22 +477,17 @@ def extract_from_text(
                 time.time(),
             ),
         )
-
         conn.commit()
         conn.close()
 
     def _save_extraction_history(self, history: dict[str, Any]):
         """保存提取历史到数据库"""
-        import sqlite3
-
         db_path = str(
             Path(self._metadata_path).parent.parent
             / "data"
             / (Path(self._metadata_path).stem + ".db")
         )
-
         conn = sqlite3.connect(db_path)
-
         conn.execute(
             """
             INSERT INTO extraction_history
@@ -586,7 +503,6 @@ def extract_from_text(
                 history["timestamp"],
             ),
         )
-
         conn.commit()
         conn.close()
 

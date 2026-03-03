@@ -12,23 +12,23 @@ import sys
 import unittest
 from unittest.mock import MagicMock
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../nucleus")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../nucleus")))
 sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../nucleus/Z-Microkernel"))
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../nucleus/Z-Microkernel"))
 )
 sys.path.append(
     os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "../../../../nucleus/Z-Microkernel/organs")
+        os.path.join(os.path.dirname(__file__), "../../../nucleus/Z-Microkernel/organs")
     )
 )
 sys.path.append(
     os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "../../../../organs/D-Execution/organs/mapping")
+        os.path.join(os.path.dirname(__file__), "../../../organs/D-Execution/organs/mapping")
     )
 )
 sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../organs/D-Memory/organs"))
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Memory/organs"))
 )
 
 from binding_strategies import OnDemandBinding

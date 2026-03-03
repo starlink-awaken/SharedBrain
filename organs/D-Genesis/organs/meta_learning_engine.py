@@ -2,6 +2,20 @@
 ---
 Type: Organ
 Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Genesis/organs/meta_learning_engine.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
+---
+Type: Organ
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Builder'
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
@@ -19,7 +33,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 
@@ -440,8 +454,8 @@ class MetaLearningEngine(BaseMembrane):
         self,
         policy_id: str,
         support_set: list[dict[str, Any]],
-        adaptation_steps: Optional[int] = None,
-    ) -> Optional[dict[str, np.ndarray]]:
+        adaptation_steps: int | None = None,
+    ) -> dict[str, np.ndarray] | None:
         """
         适应新任务（few-shot learning）
 
@@ -485,7 +499,7 @@ class MetaLearningEngine(BaseMembrane):
 
         return adapted_params
 
-    def get_policy(self, policy_id: str) -> Optional[MetaPolicy]:
+    def get_policy(self, policy_id: str) -> MetaPolicy | None:
         """
         获取元策略
 
@@ -596,7 +610,7 @@ class MetaLearningEngine(BaseMembrane):
                 policy_id,
                 distribution_id,
                 epochs,
-                json.dumps([float(l) for l in losses]),
+                json.dumps([float(loss) for loss in losses]),
                 time.time(),
             ),
         )

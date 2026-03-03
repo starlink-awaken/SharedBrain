@@ -206,7 +206,7 @@ class TestE2EIntegration:
         # 记录数据流
         journey.step("record", lambda: validator.record("journey_start", {}))
 
-        result = journey.run()
+        journey.run()
 
         # 验证数据流记录
         assert len(validator.checkpoints) >= 1

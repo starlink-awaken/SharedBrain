@@ -59,11 +59,11 @@ QuickStartWorkflow ≜ Sequence(
 
 ## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
 
-| 标识 | 描述 | 级别 |
-| :--- | :--- | :--- |
-| **[!!]** | **完整性约束**: 安装步骤必须可复现且无遗漏。 | MANDATORY |
-| **[!]** | **灵魂握手**: 所有 Agent 必须完成6阶段觉醒流程。 | MANDATORY |
-| **[!]** | **能量合规**: 所有操作必须遵守 EU 经济系统约束。 | MANDATORY |
+| 标识     | 描述                                             | 级别      |
+| :------- | :----------------------------------------------- | :-------- |
+| **[!!]** | **完整性约束**: 安装步骤必须可复现且无遗漏。     | MANDATORY |
+| **[!]**  | **灵魂握手**: 所有 Agent 必须完成6阶段觉醒流程。 | MANDATORY |
+| **[!]**  | **能量合规**: 所有操作必须遵守 EU 经济系统约束。 | MANDATORY |
 
 ## 前置要求
 
@@ -94,8 +94,11 @@ cd SharedBrain
 ### 2. 环境准备
 
 ```bash
-# 安装 Python 依赖
-pip install -r requirements.txt
+# 安装核心依赖
+pip install -r requirements/core.txt
+
+# 安装开发工具（可选）
+pip install -r requirements/dev.txt
 
 # 验证安装
 python3 --version

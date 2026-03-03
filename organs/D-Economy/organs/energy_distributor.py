@@ -10,8 +10,10 @@ Constraint: "[!!] ENERGY_CONSERVATION_AXIOM"
 Summary: '能量分配器 (EnergyDistributor)：负责在意图粒子 DAG 中分配与重新平衡 EU 预算。'
 ---
 """
-from typing import List, Dict, Optional, Any
+from typing import Any
+
 from base_membrane import BaseMembrane
+
 
 class EnergyDistributor(BaseMembrane):
     """能量分配引擎 - 系统的资源正义与代谢平衡中心"""
@@ -19,7 +21,7 @@ class EnergyDistributor(BaseMembrane):
     def __init__(self, ledger=None):
         super().__init__(metadata_path="organs/D-Economy/organs/energy_distributor.py")
         self.ledger = ledger
-        
+
         if self.ledger is None:
             try:
                 from energy_ledger import EnergyLedger
@@ -27,16 +29,16 @@ class EnergyDistributor(BaseMembrane):
             except ImportError:
                 self.ledger = None
 
-    def distribute(self, parent: Any, children: List[Any], strategy: str = "POOLING", explicit_shares: Optional[Dict[str, float]] = None) -> bool:
+    def distribute(self, parent: Any, children: list[Any], strategy: str = "POOLING", explicit_shares: dict[str, float] | None = None) -> bool:
         """
         在子粒子间分配父粒子的预算。
-        
+
         Args:
             parent: 父级 IntentParticle
             children: 子级 IntentParticle 列表
             strategy: 分配策略 (FIXED, BIDDING, POOLING)
             explicit_shares: 当 strategy=FIXED 时，显式指定每个 ID 的金额
-            
+
         Returns:
             是否分配成功
         """
@@ -67,7 +69,7 @@ class EnergyDistributor(BaseMembrane):
             for child in children:
                 bid = child.payload.get("bid_eu", 1.0) # 默认出价 1.0
                 bids.append(bid)
-            
+
             total_bids = sum(bids)
             if total_bids == 0:
                 # 均分

@@ -9,7 +9,6 @@
 # 功能 ⊢ {ExecuteCommand, ParseArgs, SystemOperation}
 # =============================================================================
 
-import importlib
 import os
 import sqlite3
 import sys
@@ -17,14 +16,16 @@ import time
 import uuid
 
 # Ensure the root of the project is in the path
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 sys.path.insert(0, os.path.join(project_root, "nucleus"))
+sys.path.insert(0, os.path.join(project_root, "nucleus/Z-Microkernel/organs"))
 
 try:
-    microkernel = importlib.import_module("Z-Microkernel.organs.bos_agent_router_bridge")
-    agent_send = microkernel.agent_send
-    agent_receive = microkernel.agent_receive
-    agent_ack = microkernel.agent_ack
+    import bos_agent_router_bridge
+    agent_send = bos_agent_router_bridge.agent_send
+    agent_receive = bos_agent_router_bridge.agent_receive
+    agent_ack = bos_agent_router_bridge.agent_ack
+    DB_PATH = bos_agent_router_bridge.DB_PATH
 except Exception as e:
     print(f"Failed to import routing bridge: {e}")
     sys.exit(1)
@@ -32,10 +33,12 @@ except Exception as e:
 
 def setup_db():
     """Ensure the SQLite DB and table exist for the demo."""
-    db_path = os.path.expanduser("~/.bos-mcp/messages.db")
+    # We use the path defined in the bridge to ensure consistency
+    db_path = DB_PATH
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
-    if os.path.exists(db_path):
-        os.remove(db_path)
+    # We don't remove the DB to avoid breaking running system
+    # if os.path.exists(db_path):
+    #    os.remove(db_path)
 
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()

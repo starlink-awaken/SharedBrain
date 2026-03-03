@@ -91,7 +91,7 @@ class FormatFixer(BaseFixer):
 
         # Try to format with black
         try:
-            result = subprocess.run(
+            subprocess.run(
                 ["black", str(file_path)],
                 capture_output=True,
                 text=True,

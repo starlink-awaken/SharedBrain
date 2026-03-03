@@ -10,9 +10,9 @@
 import os
 import sys
 import unittest
-from unittest.mock import MagicMock
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
+from unittest.mock import MagicMock
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
@@ -20,13 +20,14 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Memory/organs"))
 
 from arbitrator import ConflictArbitrator
-from role_profile import RoleProfile, RoleType, Personality, Permissions, RoleState
+from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
+
 
 class TestConflictArbitrator(unittest.TestCase):
     def setUp(self):
         self.mock_role_manager = MagicMock()
         self.arbitrator = ConflictArbitrator(role_manager=self.mock_role_manager)
-        
+
         # 定义测试角色
         self.architect_role = RoleProfile(
             role_id="arch-1", name="Architect", type=RoleType.ARCHITECT,
@@ -35,7 +36,7 @@ class TestConflictArbitrator(unittest.TestCase):
             permissions=Permissions(access_level=10, allowed_operations=[], resource_quota={}, domain_access=[]),
             state=RoleState(None, None, datetime.now(), 0, "active")
         )
-        
+
         self.developer_role = RoleProfile(
             role_id="dev-1", name="Developer", type=RoleType.DEVELOPER,
             version="1.0.0", created_at=datetime.now(), updated_at=datetime.now(),
@@ -50,7 +51,7 @@ class TestConflictArbitrator(unittest.TestCase):
             "arch-1": self.architect_role,
             "dev-1": self.developer_role
         }.get(rid)
-        
+
         # 建筑师 vs 开发者 -> 建筑师赢
         winner_id, action = self.arbitrator.resolve("bos://core/logic", ["arch-1", "dev-1"])
         self.assertEqual(winner_id, "arch-1")
@@ -66,12 +67,12 @@ class TestConflictArbitrator(unittest.TestCase):
             permissions=Permissions(access_level=5, allowed_operations=[], resource_quota={}, domain_access=[]),
             state=RoleState(None, None, datetime.now(), 0, "active")
         )
-        
+
         self.mock_role_manager.get_role.side_effect = lambda rid: {
             "dev-1": self.developer_role,
             "dev-2": dev2
         }.get(rid)
-        
+
         # 两个级别相同的开发者冲突 -> 委派给造物主
         winner_id, action = self.arbitrator.resolve("bos://core/logic", ["dev-1", "dev-2"])
         self.assertIsNone(winner_id)
@@ -80,7 +81,7 @@ class TestConflictArbitrator(unittest.TestCase):
     def test_nucleus_protection(self):
         """测试对核心代码 (nucleus/) 的强制委派"""
         self.mock_role_manager.get_role.return_value = self.architect_role
-        
+
         # 即使是建筑师，修改 nucleus 核心也需要委派（系统级风险管控）
         winner_id, action = self.arbitrator.resolve("bos://nucleus/Z-Core/dna", ["arch-1"])
         self.assertIsNone(winner_id)

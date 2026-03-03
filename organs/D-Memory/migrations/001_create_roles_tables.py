@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Memory/migrations/001_create_roles_tables.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================

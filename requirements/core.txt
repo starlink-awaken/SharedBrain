@@ -1,0 +1,22 @@
+# SharedBrain Core Dependencies
+# ==========================================
+# 1. Logic & Processing
+pyyaml>=6.0.1
+jsonschema>=4.17.3
+jinja2>=3.1.2
+
+# 2. Database & Storage
+# sqlite3 is part of the standard library
+
+# 3. System & Networking
+psutil>=5.9.5
+requests>=2.32.0
+uvicorn>=0.22.0
+fastapi>=0.95.2
+websockets>=11.0.3
+watchdog>=3.0.0
+
+# 4. Utilities
+cryptography>=41.0.0
+python-dotenv>=1.0.0
+numpy>=1.24.0

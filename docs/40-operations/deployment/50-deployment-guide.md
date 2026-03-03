@@ -128,7 +128,13 @@ python3 -m venv venv
 source venv/bin/activate
 
 # 安装依赖
-pip install -r requirements.txt
+# 推荐使用 Python 3.10+ 环境
+
+# 核心运行时
+pip install -r requirements/core.txt
+
+# 如果需要向量记忆功能
+pip install -r requirements/memory.txt
 
 # 配置环境变量
 cp .env.example .env

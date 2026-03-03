@@ -1,0 +1,36 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L0-L2
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/bayesian_updater.py'
+Tags:
+- auto-metadata
+---
+"""
+
+import sqlite3
+
+
+class BayesianUpdater:
+    def __init__(self):
+        self.weights = {}
+        self.perf_db = "nucleus/Z-Microkernel/data/performance.db"
+        self._init_db()
+        print("BayesianUpdater initialized")
+
+    def _init_db(self):
+        conn = sqlite3.connect(self.perf_db)
+        conn.execute("CREATE TABLE IF NOT EXISTS performance_log (id INTEGER, role_id TEXT, score REAL)")
+        conn.commit()
+        conn.close()
+
+    def record_performance(self, role_id, mat_ids, score):
+        print(f"Recording perf: {role_id} -> {score}")
+        conn = sqlite3.connect(self.perf_db)
+        conn.execute("INSERT INTO performance_log (role_id, score) VALUES (?, ?)", (role_id, score))
+        conn.commit()
+        conn.close()

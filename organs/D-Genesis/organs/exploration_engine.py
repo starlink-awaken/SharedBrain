@@ -2,6 +2,20 @@
 ---
 Type: Organ
 Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Genesis/organs/exploration_engine.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
+---
+Type: Organ
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Builder'
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
@@ -18,7 +32,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 
@@ -133,7 +147,7 @@ class ExplorationEngine(BaseMembrane):
 
         self._log(f"Arm registered: {arm_id} (initial_value: {initial_value})")
 
-    def select_action(self, arms: list[str] = None) -> Optional[str]:
+    def select_action(self, arms: list[str] = None) -> str | None:
         """选择动作（使用默认策略）"""
         if arms is None:
             arms = list(self.arms.keys())
@@ -151,7 +165,7 @@ class ExplorationEngine(BaseMembrane):
             self._log(f"Unknown strategy: {self.strategy}, using UCB")
             return self.select_action_ucb(arms)
 
-    def select_action_ucb(self, arms: list[str]) -> Optional[str]:
+    def select_action_ucb(self, arms: list[str]) -> str | None:
         """UCB (Upper Confidence Bound) 策略"""
         if not arms:
             return None
@@ -177,7 +191,7 @@ class ExplorationEngine(BaseMembrane):
 
         return best_arm
 
-    def select_action_thompson(self, arms: list[str]) -> Optional[str]:
+    def select_action_thompson(self, arms: list[str]) -> str | None:
         """Thompson Sampling 策略"""
         if not arms:
             return None
@@ -199,7 +213,7 @@ class ExplorationEngine(BaseMembrane):
 
         return best_arm
 
-    def select_action_epsilon_greedy(self, arms: list[str], epsilon: float = None) -> Optional[str]:
+    def select_action_epsilon_greedy(self, arms: list[str], epsilon: float = None) -> str | None:
         """Epsilon-Greedy 策略"""
         if epsilon is None:
             epsilon = self.epsilon
@@ -255,7 +269,7 @@ class ExplorationEngine(BaseMembrane):
         self._update_arm(arm)
         self._save_action(action)
 
-    def get_arm_stats(self, arm_id: str) -> Optional[dict[str, Any]]:
+    def get_arm_stats(self, arm_id: str) -> dict[str, Any] | None:
         """获取臂的统计信息"""
         if arm_id not in self.arms:
             return None

@@ -29,6 +29,14 @@ import time
 import uuid
 from typing import Any
 
+# Import Interface
+if "BOS_ROOT" in os.environ:
+    sys.path.insert(0, os.environ["BOS_ROOT"])
+else:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
+
+from nucleus.interfaces import ISecurity
+
 # 必须继承基础物理沙盒膜
 try:
     from base_membrane import BaseMembrane
@@ -60,7 +68,7 @@ WHITELIST = {
 }
 
 
-class ImmunityGuard(BaseMembrane):
+class ImmunityGuard(BaseMembrane, ISecurity):
     """B-OS 免疫层的物理执行器官"""
 
     # 类级别审计钩子状态
@@ -84,6 +92,24 @@ class ImmunityGuard(BaseMembrane):
         if not ImmunityGuard._audit_hook_installed:
             self._install_audit_hook()
             ImmunityGuard._audit_hook_installed = True
+
+    def check_permission(self, subject: Any, action: str, resource: str) -> bool:
+        """
+        Implementation of ISecurity.check_permission.
+        Checks if the subject (e.g., Role ID or Worker ID) has permission to perform action on resource.
+        """
+        # TODO: Connect to RolePermission module for fine-grained checks
+        # For now, implementing a basic check
+
+        # 1. System-level sacred paths check
+        if action in ["write", "delete", "modify"]:
+            for sacred in SACRED_PATHS:
+                if sacred in resource:
+                    self.log_threat(subject, f"SACRED_VIOLATION:{action}", (resource,), threat_level=5)
+                    return False
+
+        # 2. Basic allow
+        return True
 
     def _get_connection(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, timeout=10)

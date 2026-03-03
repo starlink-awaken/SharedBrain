@@ -1,3 +1,16 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Economy/organs/main_controller.py'
+Tags:
+- auto-metadata
+---
+
 ---
 Type: Organ
 Layer: L4
@@ -10,6 +23,8 @@ Tags:
 - organ
 - differentiated
 ---
+"""
+
 
 ## 0. 形式化摘要 ≝
 

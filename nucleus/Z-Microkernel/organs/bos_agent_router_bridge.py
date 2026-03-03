@@ -33,43 +33,59 @@ import os
 import sqlite3
 import time
 import uuid
+from pathlib import Path
 
-DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
+# Use BOS_ROOT environment variable if available, otherwise assume we are in nucleus/Z-Microkernel/organs
+BOS_ROOT = os.environ.get("BOS_ROOT")
+if not BOS_ROOT:
+    # Fallback: resolve from current file location
+    # current: nucleus/Z-Microkernel/organs/bos_agent_router_bridge.py
+    # root: ../../../
+    BOS_ROOT = str(Path(__file__).parent.parent.parent.parent.resolve())
+
+# CONFIG: Load paths from environment or default to standard locations
+# This allows overriding the data directory for testing or different deployments
+DATA_DIR = os.environ.get("BOS_DATA_DIR", os.path.join(BOS_ROOT, "organs", "D-Execution", "data"))
+BRIDGE_DATA_DIR = os.path.join(DATA_DIR, "bos_mcp")
+DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BRIDGE_DATA_DIR, "messages.db"))
 
 
 def _ensure_db():
     """Ensure the DB and required tables exist"""
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    cursor = conn.cursor()
-    cursor.execute(
+    try:
+        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS messages (
+                id TEXT PRIMARY KEY,
+                source TEXT,
+                target TEXT,
+                phase INTEGER,
+                summary TEXT,
+                content TEXT,
+                constraints TEXT,
+                status TEXT,
+                created_at REAL
+            )
         """
-        CREATE TABLE IF NOT EXISTS messages (
-            id TEXT PRIMARY KEY,
-            source TEXT,
-            target TEXT,
-            phase INTEGER,
-            summary TEXT,
-            content TEXT,
-            constraints TEXT,
-            status TEXT,
-            created_at REAL
         )
-    """
-    )
-    cursor.execute(
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS nodes (
+                id TEXT PRIMARY KEY,
+                role TEXT,
+                node_type TEXT,
+                status TEXT,
+                last_heartbeat REAL
+            )
         """
-        CREATE TABLE IF NOT EXISTS nodes (
-            id TEXT PRIMARY KEY,
-            role TEXT,
-            node_type TEXT,
-            status TEXT,
-            last_heartbeat REAL
         )
-    """
-    )
-    conn.commit()
-    conn.close()
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"⚠️ [Bridge] Failed to initialize MCP DB at {DB_PATH}: {e}")
 
 
 # Initialize DB on load

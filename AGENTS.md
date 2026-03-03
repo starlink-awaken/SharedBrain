@@ -9,7 +9,7 @@ Summary: 'SharedBrain B-OS 智能体生存指南，为 AI 智能体提供必备�
 
 > **用途**: 为在 SharedBrain B-OS 代码库中工作的 AI 智能体提供必备知识
 > **版本**: 1.0.0
-> **最后更新**: 2026-03-02
+> **最后更新**: 2026-03-03
 
 ---
 
@@ -23,6 +23,7 @@ Operation_Mode ≡ Symphony_Protocol(Anchoring, Scaffolding, Implementation, Pol
 Resource_Access ≡ BOS_URI_Protocol(bos://domain/resource/action)
 Metadata_Requirement ≡ ∀python_file: Has_YAML_Frontmatter(file)
 Testing_Protocol ≡ pytest + ruff + mypy + bandit + safety
+Interface_Alignment ≡ Implement(nucleus.interfaces) ∧ Dependency_Injection
 ```
 
 ## 项目概览
@@ -31,17 +32,19 @@ Testing_Protocol ≡ pytest + ruff + mypy + bandit + safety
 
 **核心理念**: 系统的存在是为了对抗熵增、维护自身并服务于其创造者 (@Prime)。所有行为都源自 `SOUL.md` 和元公理（Prime Axiom）。
 
-**架构**: 7-轮脉微内核分形结构，包含三个核层和六个器官域：
+**架构**: 7-轮脉微内核分形结构，包含三个核层和七个器官域：
 
 - **Z-Spore/**: 生命种子（DNA、原型库、引擎）
 - **Z-Core/**: 绝对治理层（L0-Genome、L1-Intent、L2-Law）
 - **Z-Microkernel/**: 神经微内核（路由、编排、认知总线）
+- **nucleus/interfaces/**: 核心抽象接口定义 (IOrgan, IWorker, IRole, ISecurity)
 - **organs/D-Execution/**: 任务执行和智能体编排
 - **organs/D-Economy/**: 能量账本和代谢追踪
 - **organs/D-Memory/**: 角色记忆和知识存储
 - **organs/D-Immunity/**: 安全、审计、隔离、语法验证
 - **organs/D-Genesis/**: 系统演化和创造
 - **organs/D-Excretion/**: 清理、归档、熵减
+- **organs/D-Gateway/**: 外部服务网关 (MCP Server, API Bridge)
 
 ---
 
@@ -49,12 +52,14 @@ Testing_Protocol ≡ pytest + ruff + mypy + bandit + safety
 
 ### 安装
 ```bash
-pip install -r requirements.txt
-```
+# 核心依赖
+pip install -r requirements/core.txt
 
-### 开发依赖
-```bash
-pip install -r requirements-dev.txt
+# 开发依赖
+pip install -r requirements/dev.txt
+
+# 领域特定依赖 (如 Memory)
+pip install -r requirements/memory.txt
 ```
 
 ### 运行系统
@@ -186,6 +191,7 @@ nucleus/
 - `00-09`: 产品概览、快速开始
 - `10-19`: 概念、术语
 - `20-29`: 架构设计
+- `25`: 实现详情与迁移记录
 - `30-39`: 用户指南
 - `40-49`: 开发者指南
 - `50-59`: 运维部署
@@ -199,7 +205,7 @@ nucleus/
 - `Z-Core/L0-Genome/` - 基因组层治理
 - `.agent/workflows/` - 关键工作流定义
 
-**参考**: `docs/NAMING_CONVENTION.md` 和 `nucleus/Z-Core/laws/L0-Aesthetics-Naming.md`
+**参考**: `docs/50-reference/standards/naming-convention.md` 和 `nucleus/Z-Core/laws/L0-Aesthetics-Naming.md`
 
 ---
 
@@ -418,13 +424,13 @@ ignore = [
 
 ## 环境变量
 
-| 变量 | 用途 | 默认值 |
-|------|------|--------|
-| `BOS_ROOT` | B-OS 的根目录 | 从文件路径派生 |
-| `BOS_AGENT_ID` | 当前 worker/agent 标识符 | "SYSTEM" |
-| `BOS_ARCHETYPE_DIR` | 原型库路径 | "Z-Spore/archetypes/" |
-| `BOS_AUDIT_DB` | 免疫审计数据库 | "organs/D-Immunity/data/audit_log.db" |
-| `BOS_QUARANTINE_DIR` | 威胁的隔离目录 | "organs/D-Immunity/data/quarantine/" |
+| 变量                 | 用途                     | 默认值                                |
+| -------------------- | ------------------------ | ------------------------------------- |
+| `BOS_ROOT`           | B-OS 的根目录            | 从文件路径派生                        |
+| `BOS_AGENT_ID`       | 当前 worker/agent 标识符 | "SYSTEM"                              |
+| `BOS_ARCHETYPE_DIR`  | 原型库路径               | "Z-Spore/archetypes/"                 |
+| `BOS_AUDIT_DB`       | 免疫审计数据库           | "organs/D-Immunity/data/audit_log.db" |
+| `BOS_QUARANTINE_DIR` | 威胁的隔离目录           | "organs/D-Immunity/data/quarantine/"  |
 
 ---
 
@@ -567,28 +573,28 @@ fix(t4.6): ruff 自动修复 1958 个问题 + 修复 19 个损坏的符号链接
 ## 延伸阅读
 
 - `SOUL.md` - 宪法基础和哲学
-- `README.md` - 项目概览和启动指南
+- `docs/00-overview/README.md` - 项目概览和启动指南
 - `docs/NAMING_CONVENTION.md` - 详细的命名规则
-- `nucleus/Z-Core/laws/L0-Aesthetics-Naming.md` - 命名公理
-- `organs/D-Execution/rules/symphony_protocol.md` - 多智能体编排
+- `docs/30-user-guides/31-holo-swarm-manual.md` - 群体智能网络操作手册
+- `docs/50-reference/deep-dive/` - 架构深度剖析 (Deep Dive)
 - `nucleus/Z-Core/L0-Genome/` - 系统本体论和世界观
-- `docs/deep-understanding/` - 架构深度剖析
+- `organs/D-Execution/rules/symphony_protocol.md` - 多智能体编排
 
 ---
 
 ## 智能体快速参考
 
-| 我需要什么 | 在哪里找到 |
-|-----------|-----------|
-| **添加 worker** | `nucleus/Z-Spore/archetypes/workers/` |
-| **路由请求** | `BOS-URI: bos://domain/resource/action` |
-| **思考/推理** | `CognitiveBus.think(prompt)` |
-| **安全执行代码** | 继承 `BaseMembrane` |
+| 我需要什么       | 在哪里找到                                   |
+| ---------------- | -------------------------------------------- |
+| **添加 worker**  | `nucleus/Z-Spore/archetypes/workers/`        |
+| **路由请求**     | `BOS-URI: bos://domain/resource/action`      |
+| **思考/推理**    | `CognitiveBus.think(prompt)`                 |
+| **安全执行代码** | 继承 `BaseMembrane`                          |
 | **存储任务数据** | SQLite 在 `organs/D-Execution/data/tasks.db` |
-| **检查安全** | `D-Immunity` 中的 `ImmunityGuard` |
-| **追踪能量** | `D-Economy` 中的 `EnergyLedger` |
-| **存储知识** | `D-Memory` 中的 `HoloMemory` |
-| **清理工件** | `D-Excretion` 中的 `Lysosome` |
+| **检查安全**     | `D-Immunity` 中的 `ImmunityGuard`            |
+| **追踪能量**     | `D-Economy` 中的 `EnergyLedger`              |
+| **存储知识**     | `D-Memory` 中的 `HoloMemory`                 |
+| **清理工件**     | `D-Excretion` 中的 `Lysosome`                |
 
 ---
 

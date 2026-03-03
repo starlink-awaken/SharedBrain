@@ -8,13 +8,13 @@
 # =============================================================================
 
 import os
-import sys
-import unittest
-import time
 import sqlite3
+import sys
+import time
+import unittest
 import uuid
-from unittest.mock import MagicMock, patch
 from pathlib import Path
+from unittest.mock import patch
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
@@ -23,12 +23,13 @@ sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
 from agent_orchestrator import ArterialOrchestrator
 
+
 class TestParallelOrchestration(unittest.TestCase):
     def setUp(self):
         self.db_path = "/tmp/test_parallel_tasks.db"
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
-        
+
         self.orchestrator = ArterialOrchestrator()
         self.orchestrator.db_path = self.db_path
         self.orchestrator._ensure_schema()
@@ -56,26 +57,26 @@ class TestParallelOrchestration(unittest.TestCase):
                     "INSERT INTO tasks (id, parent_id, summary, capability_req, status) VALUES (?,?,?,?,?)",
                     (tid, vision_id, f"Summary {i}", "test.cap", "PENDING")
                 )
-        
+
         mock_resolve_target.return_value = "worker-1"
-        
+
         # 模拟 agent_send 耗时（例如网络 IO）
         def slow_send(*args, **kwargs):
             time.sleep(0.5)
             with count_lock:
                 call_count[0] += 1
             return str(uuid.uuid4())
-        
+
         mock_agent_send.side_effect = slow_send
-        
+
         start_time = time.time()
         # 调用分发逻辑
         self.orchestrator.dispatch_tasks(vision_id)
         end_time = time.time()
-        
+
         duration = end_time - start_time
         print(f"⏱️ Dispatch duration: {duration:.2f}s")
-        
+
         # 如果是串行，耗时应 > 2.5s (5 * 0.5)
         # 如果是并行，耗时应显著小于 2.5s (理论上接近 0.5s + 开销)
         self.assertLess(duration, 2.0, "Tasks should be dispatched in parallel")

@@ -3,4 +3,4 @@
 # Allows executing ./bos from the root directory
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-exec python3 "$SCRIPT_DIR/bin/bos_shell.py" "$@"
+exec python3 "$SCRIPT_DIR/bin/ops/bos_shell.py" "$@"

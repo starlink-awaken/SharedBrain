@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Execution/organs/structural_merger.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 D-Execution: Structural Merger
 Provides AST-aware Safe File Merging to prevent git-style text conflicts
 from breaking Python syntax when multiple agents edit the same file.

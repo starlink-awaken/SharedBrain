@@ -19,14 +19,12 @@ Tags:
 
 from __future__ import annotations
 
-import asyncio
-import json
 import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -34,11 +32,11 @@ from fastapi.templating import Jinja2Templates
 # Add parent directories to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
-from bin.devtools.governance import Issue, ScanContext
-from bin.devtools.governance.orchestrator import GovernanceOrchestrator, ScanResult
+from bin.devtools.governance import ScanContext
 from bin.devtools.governance.auditors import AuditFilters
 from bin.devtools.governance.auditors.action_auditor import ActionAuditor
 from bin.devtools.governance.auditors.policy_auditor import PolicyAuditor
+from bin.devtools.governance.orchestrator import GovernanceOrchestrator
 
 # Create FastAPI app
 app = FastAPI(
@@ -110,7 +108,7 @@ async def run_scan(scan_data: dict[str, Any]):
     scanner_names = scan_data.get("scanners", [])
     paths = scan_data.get("paths", ["."])
     dry_run = scan_data.get("dry_run", True)
-    auto_fix = scan_data.get("auto_fix", False)
+    scan_data.get("auto_fix", False)
 
     # Create scan context
     context = ScanContext(
@@ -165,7 +163,7 @@ async def fix_issues(fix_data: dict[str, Any]):
 
     # Load issues from scan results (simplified - in production, use database)
     issues = []
-    for issue_id in issue_ids:
+    for _issue_id in issue_ids:
         # In production, load from database
         # For now, return error
         pass

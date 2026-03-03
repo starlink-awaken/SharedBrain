@@ -2,6 +2,20 @@
 ---
 Type: Organ
 Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Execution/organs/mapping_engine.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
+---
+Type: Organ
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Builder'
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
@@ -176,7 +190,7 @@ class MappingEngine(BaseMembrane):
         source_knowledge: dict[str, Any],
         target_knowledge: dict[str, Any],
         mapping_type: str = "semantic",
-        context: Optional[Dict[str, Any]] = None
+        context: dict[str, Any] | None = None,
     ) -> MappingResult:
         """
         创建域之间的知识映射（支持上下文感知）
@@ -198,7 +212,10 @@ class MappingEngine(BaseMembrane):
 
         # 1. 映射实体
         entity_mappings = self._map_entities_context_aware(
-            source_knowledge.get("entities", []), target_knowledge.get("entities", []), mapping_type, context
+            source_knowledge.get("entities", []),
+            target_knowledge.get("entities", []),
+            mapping_type,
+            context,
         )
 
         # 2. 映射关系
@@ -207,7 +224,7 @@ class MappingEngine(BaseMembrane):
             target_knowledge.get("relations", []),
             mapping_type,
             entity_mappings,
-            context
+            context,
         )
 
         # 计算平均置信度
@@ -248,7 +265,7 @@ class MappingEngine(BaseMembrane):
         source_entities: list[dict[str, Any]],
         target_entities: list[dict[str, Any]],
         mapping_type: str,
-        context: Optional[Dict[str, Any]]
+        context: dict[str, Any] | None,
     ) -> list[EntityMapping]:
         """上下文感知的实体映射"""
         import uuid
@@ -264,8 +281,8 @@ class MappingEngine(BaseMembrane):
             best_confidence = 0.0
 
             for target_entity in target_entities:
-                target_id = target_entity.get("entity_id")
-                target_type = target_entity.get("entity_type", "UNKNOWN")
+                target_entity.get("entity_id")
+                target_entity.get("entity_type", "UNKNOWN")
 
                 # 计算匹配度（带上下文）
                 confidence = self._calculate_entity_similarity_context_aware(
@@ -300,15 +317,21 @@ class MappingEngine(BaseMembrane):
         return mappings
 
     def _calculate_entity_similarity_context_aware(
-        self, source_entity: dict[str, Any], target_entity: dict[str, Any], mapping_type: str, context: Optional[Dict[str, Any]]
+        self,
+        source_entity: dict[str, Any],
+        target_entity: dict[str, Any],
+        mapping_type: str,
+        context: dict[str, Any] | None,
     ) -> float:
         """计算实体相似度（上下文感知）"""
-        base_similarity = self._calculate_entity_similarity(source_entity, target_entity, mapping_type)
+        base_similarity = self._calculate_entity_similarity(
+            source_entity, target_entity, mapping_type
+        )
 
         # 上下文调整
         if context:
             context_boost = context.get("confidence_boost", 0.0)
-            base_similarity *= (1.0 + context_boost)
+            base_similarity *= 1.0 + context_boost
 
         return min(base_similarity, 1.0)
 
@@ -318,7 +341,7 @@ class MappingEngine(BaseMembrane):
         target_relations: list[dict[str, Any]],
         mapping_type: str,
         entity_mappings: list[EntityMapping],
-        context: Optional[Dict[str, Any]]
+        context: dict[str, Any] | None,
     ) -> list[RelationMapping]:
         """上下文感知的关系映射"""
         import uuid
@@ -346,8 +369,8 @@ class MappingEngine(BaseMembrane):
             best_confidence = 0.0
 
             for target_relation in target_relations:
-                target_id = target_relation.get("relation_id")
-                target_type = target_relation.get("relation_type", "UNKNOWN")
+                target_relation.get("relation_id")
+                target_relation.get("relation_type", "UNKNOWN")
                 target_source = target_relation.get("source_entity")
                 target_target = target_relation.get("target_entity")
 
@@ -388,15 +411,21 @@ class MappingEngine(BaseMembrane):
         return mappings
 
     def _calculate_relation_similarity_context_aware(
-        self, source_relation: dict[str, Any], target_relation: dict[str, Any], mapping_type: str, context: Optional[Dict[str, Any]]
+        self,
+        source_relation: dict[str, Any],
+        target_relation: dict[str, Any],
+        mapping_type: str,
+        context: dict[str, Any] | None,
     ) -> float:
         """计算关系相似度（上下文感知）"""
-        base_similarity = self._calculate_relation_similarity(source_relation, target_relation, mapping_type)
+        base_similarity = self._calculate_relation_similarity(
+            source_relation, target_relation, mapping_type
+        )
 
         # 上下文调整
         if context:
             context_boost = context.get("confidence_boost", 0.0)
-            base_similarity *= (1.0 + context_boost)
+            base_similarity *= 1.0 + context_boost
 
         return min(base_similarity, 1.0)
 
@@ -420,8 +449,8 @@ class MappingEngine(BaseMembrane):
             best_confidence = 0.0
 
             for target_entity in target_entities:
-                target_id = target_entity.get("entity_id")
-                target_type = target_entity.get("entity_type", "UNKNOWN")
+                target_entity.get("entity_id")
+                target_entity.get("entity_type", "UNKNOWN")
 
                 # 计算匹配度
                 confidence = self._calculate_entity_similarity(
@@ -487,8 +516,8 @@ class MappingEngine(BaseMembrane):
             best_confidence = 0.0
 
             for target_relation in target_relations:
-                target_id = target_relation.get("relation_id")
-                target_type = target_relation.get("relation_type", "UNKNOWN")
+                target_relation.get("relation_id")
+                target_relation.get("relation_type", "UNKNOWN")
                 target_source = target_relation.get("source_entity")
                 target_target = target_relation.get("target_entity")
 

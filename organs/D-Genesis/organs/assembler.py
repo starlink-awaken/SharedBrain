@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Genesis/organs/assembler.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 D-Genesis: The Assembler
 Dynamically constructs RoleProfiles by pulling components from the Orthogonal Material Library.
 """
@@ -110,7 +124,7 @@ class RoleAssembler:
         for mat in all_materials:
             if "conflicts_with" in mat:
                 conflicts = set(mat["conflicts_with"])
-                current_ids = set([m["id"] for m in all_materials])
+                current_ids = {m["id"] for m in all_materials}
                 intersection = conflicts.intersection(current_ids)
                 if intersection:
                     logger.error(

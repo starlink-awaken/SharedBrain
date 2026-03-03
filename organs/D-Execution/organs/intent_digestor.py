@@ -50,7 +50,7 @@ class IntentDigestor(BaseMembrane):
         self.db_path = db_path
         self.gateway = Gateway
         self.lock = MetabolicLock() if MetabolicLock else None
-        
+
         # 注入能量分配器 (Surgery 8: Metabolic Strategy)
         try:
             root = os.environ.get("BOS_ROOT", os.getcwd())

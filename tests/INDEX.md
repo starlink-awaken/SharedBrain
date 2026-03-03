@@ -71,8 +71,8 @@ tests/
 │   ├── test_architecture_loop.py                # 架构环路测试
 │   ├── test_avatar.py                           # Avatar 测试
 │   ├── test_cognitive_bus.py                    # 认知总线 (8 测试)
-│   ├── test_immunity_guard.py                   # 免疫守卫 (8 测试)
-│   ├── test_immunity_sandbox.py                 # 免疫沙盒
+│   ├── test_immunity_guard.py                   # 免疫守卫 (9 测试)
+│   ├── test_immunity_sandbox.py                 # 免疫沙盒 (4 测试)
 │   ├── test_memory_manager.py                   # 记忆管理器 (68 测试)
 │   ├── test_security_manager.py                 # 安全管理器 (9 测试)
 │   ├── test_syntax_auditor.py                   # 语法审计器 (27 测试)

@@ -27,7 +27,7 @@ Authority ≡ SELF
 > 熵增始于命名的混乱。物理世界法则 Rule-A（对称美学）要求所有节点在创造新实体（文件/目录）时，必须遵循绝对的秩序。
 
 ## 1. 核心铁律 (Core Axiom)
-所有被唤醒的 Z-Class Worker 在执行涉及文件读写、创建新目录或文档的任务时，**必须**严格遵守 `docs/NAMING_CONVENTION.md` 中定义的命名规范。
+所有被唤醒的 Z-Class Worker 在执行涉及文件读写、创建新目录或文档的任务时，**必须**严格遵守 `docs/50-reference/standards/naming-convention.md` 中定义的命名规范。
 任何违反此规范的文件创建动作，都将被视为产生“熵增”，并在审计系统（Syntax Auditor）被视为违规。
 
 ## 2. 潜意识映射 (Subconscious Mapping)

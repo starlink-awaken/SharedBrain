@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Execution/organs/mapping/role_worker_mapper.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -8,18 +22,40 @@
 # =============================================================================
 
 import logging
+import os
+import sys
 from dataclasses import dataclass
 from datetime import datetime
 from threading import Lock
+from typing import Any, Protocol, runtime_checkable
+
+# Import interfaces
+# We need to add the project root to sys.path to import from nucleus
+if "BOS_ROOT" in os.environ:
+    sys.path.insert(0, os.environ["BOS_ROOT"])
+else:
+    # Fallback to relative path
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../../")))
+
 
 from binding_strategies import BindingStrategy
-from role_manager import RoleManager
-from role_memory_manager import RoleMemoryManager
 from worker_abstraction import WorkerStatus
 from worker_registry import WorkerRegistry
 
 # Configure logging
 logger = logging.getLogger(__name__)
+
+
+# Define protocols for dependencies to decouple from concrete implementations
+@runtime_checkable
+class IRoleManager(Protocol):
+    def get_role(self, role_id: str) -> Any: ...
+    def update_role(self, role_id: str, updates: dict) -> bool: ...
+
+@runtime_checkable
+class IRoleMemoryManager(Protocol):
+    def load_context(self, role_id: str) -> None: ...
+    def clear_working_memory(self, role_id: str) -> None: ...
 
 
 class MappingError(Exception):
@@ -58,10 +94,10 @@ class RoleWorkerMapper:
 
     def __init__(
         self,
-        role_manager: RoleManager,
+        role_manager: IRoleManager,
         worker_registry: WorkerRegistry,
         strategy: BindingStrategy,
-        memory_manager: RoleMemoryManager | None = None,
+        memory_manager: IRoleMemoryManager | None = None,
     ):
         self.role_manager = role_manager
         self.worker_registry = worker_registry
@@ -129,7 +165,7 @@ class RoleWorkerMapper:
                             "current_task": context.get("task_id") if context else None,
                             "active_worker": worker.worker_id,
                             "status": "active",
-                            "last_active": datetime.now().isoformat(),
+                            "last_active": datetime.now(),
                             "session_count": role_profile.state.session_count + 1,
                         }
                     },
@@ -180,7 +216,7 @@ class RoleWorkerMapper:
                                 "current_task": None,
                                 "active_worker": None,
                                 "status": "idle",
-                                "last_active": datetime.now().isoformat(),
+                                "last_active": datetime.now(),
                                 "session_count": role_profile.state.session_count,
                             }
                         },

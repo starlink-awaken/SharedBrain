@@ -51,7 +51,7 @@ async def test_all_scanners():
     scan_result = await orchestrator.scan(context)
     issues = scan_result.issues
 
-    print(f"\n📊 Scan completed!")
+    print("\n📊 Scan completed!")
     print(f"   Total issues found: {len(issues)}")
     print(f"   Scanners run: {', '.join(scan_result.scanners_run)}")
     print(f"   Scan duration: {scan_result.scan_duration:.2f}s")

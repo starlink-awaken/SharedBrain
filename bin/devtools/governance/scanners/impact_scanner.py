@@ -18,6 +18,7 @@ Tags:
 
 from __future__ import annotations
 
+import ast
 import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -150,7 +151,9 @@ class ImpactScanner(BaseScanner):
 
         return None
 
-    def _calculate_single_impact(self, file_path: str, referrers: dict[str, set[str]], visited: set[str]) -> float:
+    def _calculate_single_impact(
+        self, file_path: str, referrers: dict[str, set[str]], visited: set[str]
+    ) -> float:
         """Calculate impact score for a single file."""
         if file_path in visited:
             return 0.0

@@ -2,6 +2,20 @@
 ---
 Type: Organ
 Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Genesis/organs/learning_orchestrator.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
+---
+Type: Organ
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Builder'
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
@@ -19,7 +33,7 @@ import sys
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # 注入路径
 sys.path.insert(
@@ -37,7 +51,7 @@ class LearningTask:
     task_id: str
     task_type: str  # 'exploration', 'rl', 'meta_learning'
     state: dict[str, Any]
-    reward: Optional[float] = None
+    reward: float | None = None
     done: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
 
@@ -60,7 +74,7 @@ class LearningSession:
     session_id: str
     task_id: str
     start_time: float
-    end_time: Optional[float] = None
+    end_time: float | None = None
     total_steps: int = 0
     total_reward: float = 0.0
     status: str = "running"  # running, completed, failed
@@ -345,7 +359,7 @@ class LearningOrchestrator(BaseMembrane):
             "adapted_params": adapted_params,
         }
 
-    def get_policy(self, task_id: str) -> Optional[LearningPolicy]:
+    def get_policy(self, task_id: str) -> LearningPolicy | None:
         """获取任务的学习策略"""
         return self.policies.get(task_id)
 

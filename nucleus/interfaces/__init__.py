@@ -1,0 +1,77 @@
+"""
+---
+Type: Interface
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Architect'
+Layer: Z-Microkernel
+Summary: "SharedBrain B-OS Core Interfaces Definition"
+---
+"""
+# SharedBrain Core Interfaces
+# This package defines the abstract base classes (ABC) for the system's core components.
+# D-Domains MUST implement these interfaces and AVOID direct cross-domain dependencies.
+
+from abc import ABC, abstractmethod
+from typing import Any
+
+
+class IOrgan(ABC):
+    """Base interface for all Organs"""
+
+    @abstractmethod
+    def initialize(self) -> None:
+        """Initialize the organ"""
+        pass
+
+    @abstractmethod
+    def shutdown(self) -> None:
+        """Shutdown the organ"""
+        pass
+
+
+class IWorker(ABC):
+    """Interface for Compute Workers (Body)"""
+
+    @property
+    @abstractmethod
+    def worker_id(self) -> str:
+        pass
+
+    @abstractmethod
+    def execute(self, task: dict[str, Any]) -> dict[str, Any]:
+        pass
+
+
+class IRole(ABC):
+    """Interface for Roles (Soul)"""
+
+    @property
+    @abstractmethod
+    def role_id(self) -> str:
+        pass
+
+    @property
+    @abstractmethod
+    def permissions(self) -> Any:
+        pass
+
+
+class IMemory(ABC):
+    """Interface for Memory Systems"""
+
+    @abstractmethod
+    def store(self, key: str, value: Any, context: dict | None = None) -> bool:
+        pass
+
+    @abstractmethod
+    def retrieve(self, query: str, context: dict | None = None) -> Any:
+        pass
+
+
+class ISecurity(ABC):
+    """Interface for Security & Immunity"""
+
+    @abstractmethod
+    def check_permission(self, subject: Any, action: str, resource: str) -> bool:
+        pass
