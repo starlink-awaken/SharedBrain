@@ -187,10 +187,22 @@ class CliAvatarWorker:
                 stderr=asyncio.subprocess.PIPE,
             )
 
+            # Start Metabolic Monitor (Rule-R)
+            try:
+                from D_Economy.organs.metabolism import MetabolicMonitor
+                monitor = MetabolicMonitor(process.pid, self.worker_id, budget_eu=300.0)
+                monitor.start()
+            except ImportError:
+                logger.warning(f"[{self.worker_id}] MetabolicMonitor not available. Skipping Rule-R enforcement.")
+                monitor = None
+
             stdout_bytes, stderr_bytes = await process.communicate()
             stdout = stdout_bytes.decode('utf-8') if stdout_bytes else ""
             stderr = stderr_bytes.decode('utf-8') if stderr_bytes else ""
             duration = time.time() - start_time
+
+            if monitor:
+                monitor.stop()
 
             if process.returncode == 0:
                 logger.info(f"[{self.worker_id}] Execution successful ({duration:.2f}s).")
@@ -200,7 +212,6 @@ class CliAvatarWorker:
             else:
                 logger.warning(f"[{self.worker_id}] Execution failed (Code: {process.returncode}).")
                 result_content = f"EXECUTION FAILED.\nSTDOUT: {stdout}\nSTDERR: {stderr}"
-
             agent_send(
                 source=self.worker_id,
                 target=msg["source"],
