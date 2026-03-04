@@ -30,7 +30,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
-from typing import Any, Optional
+from typing import Any
 
 # Import interfaces
 sys.path.insert(
@@ -77,7 +77,7 @@ class ExecutionContext:
     """执行上下文"""
 
     role_id: str
-    role_profile: Optional[Any]  # RoleProfile
+    role_profile: Any | None  # RoleProfile
     session_id: str
     memory_context: dict[str, Any]
     eu_budget: float
@@ -92,8 +92,8 @@ class ExecutionResult:
     output: Any
     consumed_eu: float
     execution_time: float
-    synapse_id: Optional[str]
-    error: Optional[str] = None
+    synapse_id: str | None
+    error: str | None = None
 
 
 class RoleExecutionEngine:
@@ -419,7 +419,7 @@ class RoleExecutionEngine:
             "timestamp": time.time(),
         }
 
-    def get_session_info(self, session_id: str) -> Optional[dict[str, Any]]:
+    def get_session_info(self, session_id: str) -> dict[str, Any] | None:
         """获取会话信息"""
         with self._lock:
             exec_context = self._active_sessions.get(session_id)
@@ -481,7 +481,7 @@ class SimpleRoleExecutor:
 
 
 # 全局执行引擎实例
-_global_engine: Optional[RoleExecutionEngine] = None
+_global_engine: RoleExecutionEngine | None = None
 
 
 def get_role_execution_engine(

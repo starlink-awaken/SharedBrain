@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from threading import RLock
-from typing import Any, Optional
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "interfaces"))
 from synapse import AgentCard, ISynapseWorker
@@ -256,7 +256,7 @@ class SynapseRegistry:
         logger.warning(f"🛡️ Synapse quarantined: {synapse_id}")
         return True
 
-    def get_synapse(self, synapse_id: str) -> Optional[SynapseRecord]:
+    def get_synapse(self, synapse_id: str) -> SynapseRecord | None:
         """
         获取突触记录
 
@@ -269,7 +269,7 @@ class SynapseRegistry:
         with self._lock:
             return self._synapses.get(synapse_id)
 
-    def get_instance(self, synapse_id: str) -> Optional[ISynapseWorker]:
+    def get_instance(self, synapse_id: str) -> ISynapseWorker | None:
         """
         获取突触实例（用于直接调用）
 
@@ -345,7 +345,7 @@ class SynapseRegistry:
         eu_budget: float,
         required_capabilities: list[str] = None,
         strategy: str = "cost_optimized",
-    ) -> Optional[SynapseRecord]:
+    ) -> SynapseRecord | None:
         """
         为任务选择最佳突触
 
@@ -556,7 +556,7 @@ class SynapseRegistry:
 
 
 # 全局注册表实例
-_global_registry: Optional[SynapseRegistry] = None
+_global_registry: SynapseRegistry | None = None
 
 
 def get_synapse_registry(db_path: str = None) -> SynapseRegistry:
