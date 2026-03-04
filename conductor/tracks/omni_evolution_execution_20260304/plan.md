@@ -13,17 +13,17 @@
     - [x] 编写混沌测试用例模拟数据库并发写入
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 物理层大扫除' (Protocol in workflow.md)
 
-## Phase 2: 协作与寻址闭环 (Synergy & Routing Closure)
-- [ ] Task: 实现 BOSUri 对象与解析器
-    - [ ] 定义 Pydantic 模型 `BOSUri`
-    - [ ] 替换 `URIRouter` 与 `ExecutionCoordinator` 的解析逻辑
-- [ ] Task: 开发 Structural Merger 器官
-    - [ ] 实现 `D-Execution/organs/structural_merger.py`
-    - [ ] 在 `WorkspaceSandbox.exit()` 流程中插入合并逻辑
-- [ ] Task: 集成 @Devil 审计网关
-    - [ ] 在 Symphony 协议配置中注入 `@Devil` 逻辑
-    - [ ] 编写测试模拟拒绝不合规的合并请求
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 协作与寻址闭环' (Protocol in workflow.md)
+## Phase 2: 协作与寻址闭环 (Synergy & Routing Closure) [checkpoint: 55749d5]
+- [x] Task: 实现 BOSUri 对象与解析器 [179274e]
+    - [x] 定义 Pydantic 模型 `BOSUri`
+    - [x] 替换 `URIRouter` 与 `ExecutionCoordinator` 的解析逻辑
+- [x] Task: 开发 Structural Merger 器官 [8d77613]
+    - [x] 实现 `D-Execution/organs/structural_merger.py`
+    - [x] 在 `WorkspaceSandbox.exit()` 流程中插入合并逻辑
+- [x] Task: 集成 @Devil 审计网关 [cfe66d2]
+    - [x] 在 Symphony 协议配置中注入 `@Devil` 逻辑
+    - [x] 编写测试模拟拒绝不合规的合并请求
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 协作与寻址闭环' (Protocol in workflow.md)
 
 ## Phase 3: 韧性神经与治理蒸馏 (Resilience & Law Distillation)
 - [ ] Task: 实装持久化角色状态
