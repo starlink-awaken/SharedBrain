@@ -13,10 +13,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 架构与现状深度评估' (Protocol in workflow.md)
 
 ## Phase 2: 架构设计文档输出 (Architecture Documentation)
-- [ ] Task: 撰写多器官协同数据流图与接口规范
-    - [ ] 更新 BOS-URI 契约协议草案
-- [ ] Task: 制定 D-Domains 与 Z-Microkernel 解耦设计方案
-- [ ] Task: 统筹 90+ 法规层的重组逻辑 (Rule 层优化)
+- [x] Task: 撰写多器官协同数据流图与接口规范 [05c5ac8]
+    - [x] 更新 BOS-URI 契约协议草案
+- [x] Task: 制定 D-Domains 与 Z-Microkernel 解耦设计方案 [b9fbf8d]
+- [x] Task: 统筹 90+ 法规层的重组逻辑 (Rule 层优化) [b4c4c2f]
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: 架构设计文档输出' (Protocol in workflow.md)
 
 ## Phase 3: 实施路线图与修复清单编排 (Roadmap & Fix Recommendations)
