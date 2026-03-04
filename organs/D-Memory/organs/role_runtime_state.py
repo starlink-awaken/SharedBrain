@@ -10,12 +10,12 @@
 """
 ---
 Type: Infrastructure
-Status: EXPERIMENTAL
-Version: 1.0.0
+Status: ACTIVE
+Version: 1.1.0
 Owner: '@Devil'
 Layer: L3
-Constraint: "[!!] NEW_COMPONENT"
-Summary: 'Role 运行时状态 - 独立存储角色运行时状态，支持故障转移'
+Constraint: "[!!] PERSISTENT_ROLE_STATE"
+Summary: 'Role 运行时状态 - 独立存储角色运行时状态，支持故障转移与持久化'
 Tags:
 - role
 - runtime
@@ -126,7 +126,7 @@ class RoleRuntimeStateStorage:
 
 
 # =============================================================================
-# 内存缓存实现（默认）
+# 内存缓存实现
 # =============================================================================
 
 
@@ -151,4 +151,91 @@ class InMemoryRoleRuntimeStateStorage(RoleRuntimeStateStorage):
 
     def get_version(self, role_id: str) -> int:
         state = self._states.get(role_id)
+        return state.version if state else 0
+
+
+# =============================================================================
+# SQLite 持久化实现
+# =============================================================================
+
+
+class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
+    """基于 SQLite 的角色运行时状态持久化存储"""
+
+    def __init__(self, db_path: str = "organs/D-Memory/data/role_state.db"):
+        import os
+        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+
+        self.db_path = os.path.abspath(os.path.join(os.environ.get("BOS_ROOT", "."), db_path))
+        self._init_db()
+
+    def _init_db(self):
+        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+
+        schema = """
+        CREATE TABLE IF NOT EXISTS role_runtime_state (
+            role_id TEXT PRIMARY KEY,
+            current_worker TEXT,
+            current_task_id TEXT,
+            session_id TEXT,
+            last_active TEXT,
+            binding_strategy TEXT,
+            accumulated_load REAL,
+            version INTEGER
+        );
+        """
+        PersistenceProvider.initialize_db(self.db_path, schema)
+
+    def get(self, role_id: str) -> RoleRuntimeState | None:
+        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+
+        conn = PersistenceProvider.get_connection(self.db_path)
+        try:
+            row = conn.execute("SELECT * FROM role_runtime_state WHERE role_id = ?", (role_id,)).fetchone()
+            if not row:
+                return None
+            return RoleRuntimeState.from_dict(dict(row))
+        finally:
+            conn.close()
+
+    def save(self, state: RoleRuntimeState) -> bool:
+        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+
+        conn = PersistenceProvider.get_connection(self.db_path)
+        data = state.to_dict()
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    INSERT INTO role_runtime_state 
+                    (role_id, current_worker, current_task_id, session_id, last_active, binding_strategy, accumulated_load, version)
+                    VALUES (:role_id, :current_worker, :current_task_id, :session_id, :last_active, :binding_strategy, :accumulated_load, :version)
+                    ON CONFLICT(role_id) DO UPDATE SET
+                        current_worker=excluded.current_worker,
+                        current_task_id=excluded.current_task_id,
+                        session_id=excluded.session_id,
+                        last_active=excluded.last_active,
+                        binding_strategy=excluded.binding_strategy,
+                        accumulated_load=excluded.accumulated_load,
+                        version=excluded.version
+                    """,
+                    data,
+                )
+            return True
+        finally:
+            conn.close()
+
+    def delete(self, role_id: str) -> bool:
+        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+
+        conn = PersistenceProvider.get_connection(self.db_path)
+        try:
+            with conn:
+                res = conn.execute("DELETE FROM role_runtime_state WHERE role_id = ?", (role_id,))
+                return res.rowcount > 0
+        finally:
+            conn.close()
+
+    def get_version(self, role_id: str) -> int:
+        state = self.get(role_id)
         return state.version if state else 0
