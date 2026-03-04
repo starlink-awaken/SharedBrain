@@ -1,37 +1,36 @@
-# 规格说明 (Specification): SharedBrain B-OS 战略迭代与全域演进方案
+# 规格说明 (Specification): SharedBrain B-OS 战略迭代与全域演进实装
 
 ## 1. 概述 (Overview)
-本方案基于 2026-03-04 的架构审计报告，旨在通过系统性的重构与功能补齐，将 SharedBrain B-OS 从目前的“基础骨架”推向具备自愈、自进化能力的“数字生命体”。演进路径将严格遵循 Rule-A (对称美学) 与 Rule-R (能量守恒)，确保架构优雅且严谨。
+本次 Track 旨在全面实装《SharedBrain B-OS 全域演进白皮书》中定义的战略蓝图。我们将通过物理层重构、功能补全以及治理优化，将系统推向具备高韧性、高并发冲突处理能力及初步自进化潜力的“数字生命”完全体。
 
-## 2. 功能需求与演进策略 (Strategic Evolution)
+## 2. 核心功能需求 (Functional Requirements)
 
-### 2.1 底层清理与稳固 (P0: Foundation Hardening)
-- **SSOT 归一化**: 物理消除 `nucleus/Z-Core/L0-Genome` 与 `nucleus/Z-Spore/dna` 的重复，通过软链接或只读映射建立唯一的基因真值源。
-- **内脏归整**: 清理 `organs/` 下所有重复的 `D_` 目录，统一使用 `D-` 命名规范，并更新全量引用，消除“幻影器官”。
+### 2.1 物理层激进重构 (P0)
+- **SSOT 符号链接化**: 物理删除 `nucleus/Z-Core/L0-Genome` 中的所有冗余文件，强制替换为指向 `nucleus/Z-Spore/dna` 的相对符号链接。
+- **器官命名空间归一化**: 强制合并所有 `D_` 前缀目录至 `D-` 命名空间，并执行全局代码重构以适配新的导入路径。
+- **原子持久化迁移**: 将所有器官数据库驱动升级为支持 WAL (Write-Ahead Logging) 模式，并配置全局 `busy_timeout`。
 
-### 2.2 功能断层闭环 (P1: Loop Closure)
-- **Symphony 物理闭环**: 实现 `D-Execution` 的 `structural_merger.py` (合并器器官)，支持基于 AST 的代码差异提取与冲突自动仲裁。
-- **持久化状态机**: 将 `RoleRuntimeState` 升级为基于 SQLite 的持久化存储，确保系统重启后 Agent 的任务上下文、会话进度不丢失。
+### 2.2 协作与寻址闭环 (P1)
+- **Structural Merger (合并器)**: 实现基于 AST 或统一补丁机制的代码冲突自动仲裁器官。
+- **@Devil 审计网关**: 在 Symphony 协议的 Convergence 阶段集成 `@Devil` 人格，执行 ruthlessness 架构审查。
+- **BOSUri 对象化**: 将所有基于字符串切割的路由逻辑替换为严谨的 `BOSUri` 模型类，并引入 Pydantic 校验。
 
-### 2.3 治理与性能优化 (P2: Governance Optimization)
-- **法律精简 (Law Distillation)**: 将 90+ 条碎片化法律压缩为核心宪法+动态策略层，引入“规则缓存”降低 PreAudit 延迟。
-- **物理 EU 映射**: 在 `BaseMembrane` 中引入真实的系统资源监控 (CPU/IO)，使能量代谢 (EU) 与物理开销挂钩。
+### 2.3 韧性与治理蒸馏 (P2)
+- **持久化角色状态**: 实现基于 SQLite 的 `RoleRuntimeStateStorage`，确保 Daemon 重启后任务会话无感恢复。
+- **法律五大协议精简**: 执行“吞噬与合成”逻辑，将 180+ 法律文件提炼为五个核心域协议。
+- **高性能审计缓存**: 在微内核层实现规则匹配缓存，显著降低 PreAudit 神经延迟。
 
-### 2.4 长远愿景 (Long-term Vision)
-- **初步自愈能力**: 系统监控审计链，能自动回滚非授权的 SACRED 路径篡改。
-- **基因自动进化**: `D-Genesis` 能够自动从历史成功任务中提取“技能原型”并将其编码回 DNA。
-- **全域分布式协同**: 重构 `URIRouter` 为分布式 DHT 或 Gossip 协议，支持跨节点的 `bos://` 透明寻址。
+### 2.4 分布式演进原型 (P3)
+- **全域突触 (Universal Synapse)**: 实现基于 DHT 的分布式寻址原型，支持跨节点调用。
+- **自进化闭环**: 设计并验证 `D-Genesis` 自动回馈 DNA 的“技能提取”回路。
 
-## 3. 审美与质量标准 (Aesthetics & Quality)
-- **Rule-A (Symmetry)**: 保持器官间交互的对称性，所有跨膜调用必须经过标准化上报。
-- **严谨意志**: 所有核心 DNA 变更必须附带形式化验证描述或详尽的契约测试。
-- **代码整洁**: 消除所有硬编码路径，逻辑必须通过配置或环境解析器动态发现。
+## 3. 验收标准 (Acceptance Criteria)
+- **物理验证**: `ls -la` 检查无冗余物理文件，`tree` 检查无 `D_` 目录。
+- **高强度闭环验证**: 
+    - 模拟 3 个 Agent 并发修改同一 DNA，系统能自动完成冲突合并。
+    - 模拟任务执行期间执行 `kill -9` 杀死 Daemon，重启后 Agent 必须能够 100% 接续任务。
+- **性能验证**: 审计匹配速度提升 >50%。
 
-## 4. 验收标准 (Acceptance Criteria)
-- 成功消除所有重复目录且系统通过 E2E 测试。
-- 模拟 Daemon 崩溃重启，Agent 能够自动接续未完成的任务。
-- 规则匹配性能提升 40% 以上。
-- 交付包含“全域分布式”演进蓝图的技术白皮书。
-
-## 5. 范围外 (Out of Scope)
-- 具体的分布式集群部署实施（本 Track 仅负责架构设计与原型验证）。
+## 4. 范围外 (Out of Scope)
+- 生产环境的集群部署运维工具。
+- 超出五大主协议范围的细碎法律条文迁移（由 D-Excretion 后续处理）。

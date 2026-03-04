@@ -1,37 +1,44 @@
-# 实施计划 (Implementation Plan): SharedBrain B-OS 战略迭代与全域演进
+# 实施计划 (Implementation Plan): SharedBrain B-OS 战略迭代与全域演进实装
 
-## Phase 1: 物理层大扫除 (Physical Layer Cleanup)
-- [ ] Task: 物理清理重复的功能域目录
-    - [ ] 备份当前 `organs/`
-    - [ ] 编写脚本自动合并 `D_` 到 `D-` 目录
-    - [ ] 全局搜索并替换所有的 `D_` 引用为 `D-`
-- [ ] Task: 建立单真值源基因组 (SSOT)
-    - [ ] 删除 `nucleus/Z-Core/L0-Genome/` 下的冗余物理文件
-    - [ ] 建立指向 `nucleus/Z-Spore/dna/` 的符号链接
+## Phase 1: 物理层大扫除 (Physical Layer Hardening)
+- [ ] Task: 建立物理 SSOT 链接
+    - [ ] 编写 `fix_ssot_links.sh` 自动替换 L0-Genome 文件
+    - [ ] 验证 `rule_validator.py` 在软链接下的兼容性
+- [ ] Task: 整合功能域命名空间
+    - [ ] 备份所有 `D_` 和 `D-` 目录
+    - [ ] 执行合并操作并物理删除 `D_` 目录
+    - [ ] 全局搜索替换引用 (regex: `organs\.D_` -> `organs.D-`)
+- [ ] Task: 启用 SQLite WAL 模式
+    - [ ] 重构 `BaseMembrane` 的连接管理逻辑
+    - [ ] 编写混沌测试用例模拟数据库并发写入
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: 物理层大扫除' (Protocol in workflow.md)
 
-## Phase 2: 核心功能补完 (Core Functionality Closure)
-- [ ] Task: 实现 D-Execution 合并器 (Structural Merger)
-    - [ ] 实现 `structural_merger.py` 处理代码冲突
-    - [ ] 集成到 Symphony Protocol 的 `Polishing` 阶段
-- [ ] Task: 实现角色状态持久化 (Role Persistence)
-    - [ ] 开发 `SQLiteRoleRuntimeStateStorage`
-    - [ ] 替换 `D-Memory` 中的内存实现，并添加崩溃恢复测试
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 核心功能补完' (Protocol in workflow.md)
+## Phase 2: 协作与寻址闭环 (Synergy & Routing Closure)
+- [ ] Task: 实现 BOSUri 对象与解析器
+    - [ ] 定义 Pydantic 模型 `BOSUri`
+    - [ ] 替换 `URIRouter` 与 `ExecutionCoordinator` 的解析逻辑
+- [ ] Task: 开发 Structural Merger 器官
+    - [ ] 实现 `D-Execution/organs/structural_merger.py`
+    - [ ] 在 `WorkspaceSandbox.exit()` 流程中插入合并逻辑
+- [ ] Task: 集成 @Devil 审计网关
+    - [ ] 在 Symphony 协议配置中注入 `@Devil` 逻辑
+    - [ ] 编写测试模拟拒绝不合规的合并请求
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: 协作与寻址闭环' (Protocol in workflow.md)
 
-## Phase 3: 治理系统升级 (Governance System Upgrade)
-- [ ] Task: 法律压缩与规则缓存
-    - [ ] 将 90+ L2 法律重组为分层架构
-    - [ ] 在 `URIRouter` 审计链中引入缓存机制
-- [ ] Task: 物理 EU 映射实现
-    - [ ] 在 `BaseMembrane` 中引入 psutil 或类似机制监控物理资源
-    - [ ] 更新 `EnergyLedger` 以支持基于真实负载的 EU 扣除
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 治理系统升级' (Protocol in workflow.md)
+## Phase 3: 韧性神经与治理蒸馏 (Resilience & Law Distillation)
+- [ ] Task: 实装持久化角色状态
+    - [ ] 实现 `SQLiteRoleRuntimeStateStorage`
+    - [ ] 编写“Daemon 崩溃重启”混沌测试确保任务恢复
+- [ ] Task: 法律蒸馏与重组
+    - [ ] 创建五个核心域协议模板
+    - [ ] 使用 `D-Genesis` 逻辑将 180+ 规则归并入主协议
+- [ ] Task: 审计性能优化
+    - [ ] 实现规则前缀树 (Trie) 或哈希缓存以优化匹配性能
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: 韧性神经与治理蒸馏' (Protocol in workflow.md)
 
-## Phase 4: 未来演进原型 (Future Evolution Prototype)
-- [ ] Task: 分布式寻址原型验证
-    - [ ] 设计分布式 `URIRouter` 技术方案
-    - [ ] 实现简单的多节点心跳与路由发现原型
-- [ ] Task: 自愈与进化闭环设计
-    - [ ] 撰写自愈回路协议草案
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 未来演进原型' (Protocol in workflow.md)
+## Phase 4: 全域演进原型 (Future Fractal Prototype)
+- [ ] Task: 全域寻址原型 (DHT Routing)
+    - [ ] 实现基于 P2P 的服务发现原型
+- [ ] Task: 技能提取闭环实装
+    - [ ] 连通 `D-Execution` 与 `D-Genesis` 的 DNA 回馈回路
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: 全域演进原型' (Protocol in workflow.md)
