@@ -130,20 +130,37 @@ class ArterialOrchestrator(BaseMembrane):
         conn = sqlite3.connect(self.db_path)
         row = conn.execute("SELECT content FROM visions WHERE id = ?", (vision_id,)).fetchone()
         conn.close()
-        row[0] if row else "Unknown Vision"
+        vision_text = row[0] if row else "Unknown Vision"
 
         # Create scaffold content
+        import json
+        scaffold_content = {
+            "vision_id": vision_id,
+            "vision_text": vision_text,
+            "status": "SCAFFOLDING_COMPLETE",
+            "instructions": "Follow the architectural guidelines in SOUL.md."
+        }
+        scaffold_json = json.dumps(scaffold_content, indent=2)
 
-        # Write to D-Memory via BOS-URI (simulated here by directly writing to HoloMemory if available, or just logging)
-        # In a real microkernel setup, this would be routed via bos://memory/workspace/{vision_id}/scaffold
-        print(
-            f"📝 [Orchestrator] Writing scaffold to Holographic Blackboard: bos://memory/workspace/{vision_id}/scaffold"
-        )
+        # Write to D-Memory via BOS-URI
+        uri = f"bos://memory/workspace/{vision_id}/scaffold"
+        print(f"📝 [Orchestrator] Writing scaffold to Holographic Blackboard: {uri}")
 
-        # For now, we will simulate the memory write.
-        # To fully integrate, we would need to call the D-Memory organ.
-        # Since D-Memory might not be initialized in this process, we just log it.
-        # A robust implementation would use a proper BOS-URI client.
+        try:
+            import sys
+            import os
+            _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+            if _project_root not in sys.path:
+                sys.path.insert(0, _project_root)
+            _memory_path = os.path.join(_project_root, "organs", "D-Memory", "organs")
+            if _memory_path not in sys.path:
+                sys.path.insert(0, _memory_path)
+            from holo_memory import HoloMemory
+            memory = HoloMemory()
+            memory.write(key=uri, value=scaffold_json, sacred=True)
+            memory.consolidate(uri)
+        except Exception as e:
+            print(f"⚠️ [Orchestrator] Failed to write scaffold to HoloMemory: {e}")
 
         await asyncio.sleep(0.1)
 
