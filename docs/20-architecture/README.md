@@ -37,6 +37,9 @@ Constraint: "[!!]" (System_View_Complete: Four views documented, consistency ver
 
 - [系统架构](20-system-architecture.md) - 整体系统架构
 - [规则矩阵架构](22-rule-matrix-architecture.md) - 规则矩阵设计
+- [战略评估 (2026-03-04)](Strategic_Assessment.md) - 宏观愿景与演进可行性评估
+- [战役评估 (2026-03-04)](Campaign_Assessment.md) - 多 Agent 协作与跨域集成评估
+- [战术评估 (2026-03-04)](Tactical_Assessment.md) - 代码实现与技术债深度评估
 
 ## 架构视图
 
