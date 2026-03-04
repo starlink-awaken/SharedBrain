@@ -270,26 +270,36 @@ class URIRouter:
             domain = parsed.domain
             resource = parsed.resource
 
-            # 验证 domain
-            if domain not in self.routes:
-                raise KeyError(f"Unknown domain: {domain}")
+            # 1. 优先查找本地路由
+            if domain in self.routes and resource in self.routes[domain]:
+                handler = self.routes[domain][resource]
+                self._route_cache.put(uri, handler)
+                self._resolve_success.inc()
+                duration_ms = (time.time() - start_time) * 1000
+                self._resolve_duration.observe(duration_ms)
+                return handler
 
-            # 查找资源
-            if resource not in self.routes[domain]:
-                raise KeyError(f"Resource '{resource}' not found in domain '{domain}'")
+            # 2. 本地未找到，尝试分布式发现
+            from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
+            remote_nodes = Discovery.lookup(uri)
+            if remote_nodes:
+                # 简单实现：取第一个节点进行负载均衡（或轮询）
+                node = remote_nodes[0]
+                endpoint = node["endpoint"]
+                
+                # 定义一个 HTTP 代理处理器
+                def http_proxy_handler(_uri: str, _params: dict = None) -> Any:
+                    from nucleus.Z_Microkernel.engine.http_rpc_relay import HttpRPCRelay
+                    return HttpRPCRelay.call_remote_sync(endpoint, _uri, _params)
+                
+                # 记录缓存并返回
+                self._route_cache.put(uri, http_proxy_handler)
+                self._resolve_success.inc()
+                print(f"📡 [Router] Routed {uri} to remote node: {node['node_id']} ({endpoint})")
+                return http_proxy_handler
 
-            handler = self.routes[domain][resource]
-
-            # Cache the result for fast path access
-            self._route_cache.put(uri, handler)
-
-            # Increment success counter
-            self._resolve_success.inc()
-
-            duration_ms = (time.time() - start_time) * 1000
-            self._resolve_duration.observe(duration_ms)
-
-            return handler
+            # 3. 彻底未找到
+            raise KeyError(f"Resource '{resource}' not found locally or in discovery for domain '{domain}'")
 
         except Exception as e:
             # Increment error counter

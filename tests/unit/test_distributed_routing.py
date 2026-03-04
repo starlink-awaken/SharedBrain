@@ -1,0 +1,48 @@
+# test_distributed_routing.py
+import unittest
+import os
+import shutil
+import time
+from unittest.mock import MagicMock, patch
+from nucleus.Z_Microkernel.organs.uri_router import URIRouter
+from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
+
+class TestDistributedRouting(unittest.TestCase):
+    """测试跨节点的分布式路由分发"""
+
+    def setUp(self):
+        self.test_root = "tmp_dist_test"
+        os.makedirs(self.test_root, exist_ok=True)
+        os.environ["BOS_ROOT"] = os.path.abspath(self.test_root)
+        
+        # 重新初始化路由器
+        self.router = URIRouter()
+        self.router._route_cache.clear()
+
+    def tearDown(self):
+        if os.path.exists(self.test_root):
+            shutil.rmtree(self.test_root)
+
+    @patch("nucleus.Z_Microkernel.engine.http_rpc_relay.HttpRPCRelay.call_remote_sync")
+    def test_remote_routing_logic(self, mock_relay):
+        # 1. 在 Discovery 注册一个虚假的远端服务
+        target_uri = "bos://remote-organ/action"
+        remote_endpoint = "http://192.168.1.100:8080"
+        
+        print(f"📡 模拟远端服务注册: {target_uri} -> {remote_endpoint}")
+        Discovery.register(target_uri, remote_endpoint)
+        
+        # 2. 设置 Mock 响应
+        mock_relay.return_value = {"status": "success", "data": "remote_result"}
+        
+        # 3. 发起调用
+        print(f"📡 发起跨节点调用: {target_uri}")
+        result = self.router.call(target_uri, {"key": "val"})
+        
+        # 4. 验证是否调用了中继器
+        mock_relay.assert_called_once_with(remote_endpoint, target_uri, {"key": "val"})
+        self.assertEqual(result["data"], "remote_result")
+        print("✅ 成功验证分布式路由中继逻辑。")
+
+if __name__ == "__main__":
+    unittest.main()
