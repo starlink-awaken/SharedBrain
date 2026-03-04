@@ -23,11 +23,11 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 - **AI Agents / Workers**: The internal autonomous entities that execute tasks, consume energy, and evolve the system.
 
 ## Key Features & Capabilities
-1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, and risk isolation.
+1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, and atomic state persistence (WAL) to ensure resilience across crashes.
 2. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level intents into materialized, trackable IntentParticles.
 3. **Cognitive Injection & Compression**: Employs the Semantic Compiler to compress the system's holographic graph into high-density context, reducing hallucination during Worker task initialization.
 4. **Autonomous Phagocytosis**: A self-evolving loop that automatically scans and refactors legacy assets into L3 organs, validated by D-Immunity semantic audits.
-5. **Distributed Social Coordination**: A multi-agent governance layer featuring pessimistic semantic locking (BOS-URI Lock) and automated conflict arbitration to ensure collaborative integrity.
+5. **Distributed Social Coordination**: A multi-agent governance layer featuring pessimistic semantic locking (BOS-URI Lock) and automated structural merging of multi-agent code proposals to ensure collaborative integrity.
 6. **D-Domains (Organs)**:
    - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping.
    - **D-Economy**: Resource management, metabolic budget redistribution, and closed-loop metabolic energy ledger (automatic EU deduction from BaseMembrane).
