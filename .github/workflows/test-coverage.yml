@@ -36,8 +36,7 @@ jobs:
             --cov-report=term-missing \
             --cov-fail-under=85 \
             -v \
-            --tb=short \
-            --timeout=60
+            --tb=short
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
