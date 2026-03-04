@@ -263,7 +263,7 @@ class PersistentRateLimiter:
             统计信息字典
         """
         try:
-            with sqlite3.connect(self.db_path, timeout=5) as conn:
+            with self._get_connection(timeout=5) as conn:
                 stats = {}
 
                 # 总记录数
