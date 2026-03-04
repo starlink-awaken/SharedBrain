@@ -7,10 +7,30 @@ import os
 import time
 import sqlite3
 from datetime import datetime
+import plotext as plt
+
+class Plot(Static):
+    """一个简单的绘图组件，包装 plotext"""
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.data_points = []
+
+    def update_plot(self, new_val: float):
+        self.data_points.append(new_val)
+        if len(self.data_points) > 50:
+            self.data_points.pop(0)
+        
+        plt.clf()
+        plt.theme('dark')
+        plt.plot(self.data_points, color='yellow')
+        plt.title("EU Consumption Trend")
+        # 强制设置输出尺寸以匹配组件
+        plt.plotsize(self.size.width - 4, self.size.height - 4)
+        self.update(plt.build())
 
 class BOSDashboard(App):
     """
-    SharedBrain B-OS 全息生命体征面板 (TUI)。
+    SharedBrain B-OS 全息生命体征面板 (TUI v2)。
     """
     TITLE = "SharedBrain B-OS: Holographic Dashboard"
     CSS = """
@@ -36,15 +56,13 @@ class BOSDashboard(App):
         color: #00ff00;
         text-style: bold;
     }
-    #eu-stat {
-        height: 5;
+    #eu-plot {
+        height: 15;
         color: #ffff00;
     }
-    #immune-log {
+    #immune-log, #trace-stream {
         height: 1fr;
-    }
-    #trace-stream {
-        height: 1fr;
+        font-size: 80%;
     }
     """
 
@@ -56,60 +74,80 @@ class BOSDashboard(App):
                 yield Label("Node: [LOCALHOST]", id="node-info")
                 yield Label("Uptime: 0s", id="uptime-info")
                 yield Static("", classes="panel", id="cpu-mem-info")
+                yield Static("🔋 ENERGY BAL", classes="title")
+                yield Label("0.00 EU", id="eu-balance-label")
             with Vertical(id="main-content"):
-                yield Static("⚡ ENERGY METABOLISM (EU)", classes="title")
-                yield Static("Current Balance: Loading...", id="eu-stat", classes="panel")
-                yield Static("🛡️ IMMUNE DEFENSE MONITOR", classes="title")
-                yield Log(id="immune-log", classes="panel")
-                yield Static("🧠 NEURAL TRACE STREAM", classes="title")
-                yield Log(id="trace-stream", classes="panel")
+                yield Static("⚡ METABOLISM CHART", classes="title")
+                yield Plot(id="eu-plot", classes="panel")
+                
+                with Horizontal():
+                    with Vertical():
+                        yield Static("🛡️ IMMUNE LOG", classes="title")
+                        yield Log(id="immune-log", classes="panel")
+                    with Vertical():
+                        yield Static("🧠 NEURAL TRACES", classes="title")
+                        yield Log(id="trace-stream", classes="panel")
         yield Footer()
 
     def on_mount(self) -> None:
-        """应用启动时启动定时器"""
         self.start_time = time.time()
+        self.last_immune_id = 0
+        self.last_trace_id = 0
         self.set_interval(1.0, self.update_stats)
         self.set_interval(2.0, self.refresh_data)
 
     def update_stats(self) -> None:
-        """更新系统级指标"""
         uptime = int(time.time() - self.start_time)
         self.query_one("#uptime-info").update(f"Uptime: {uptime}s")
-        
         cpu = psutil.cpu_percent()
         mem = psutil.virtual_memory().percent
         self.query_one("#cpu-mem-info").update(f"CPU: {cpu}%\nMEM: {mem}%")
 
     def refresh_data(self) -> None:
-        """从数据库刷新业务数据"""
         root = os.environ.get("BOS_ROOT", ".")
         
-        # 1. 刷新 EU 余额
+        # 1. 刷新 EU 与 绘图
         try:
             db_path = os.path.join(root, "organs/D-Economy/data/ACT-metabolic.db")
             if os.path.exists(db_path):
                 conn = sqlite3.connect(db_path)
-                cursor = conn.execute("SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1")
-                row = cursor.fetchone()
+                row = conn.execute("SELECT balance_after, amount FROM eu_ledger ORDER BY id DESC LIMIT 1").fetchone()
                 if row:
-                    self.query_one("#eu-stat").update(f"Current Balance: {row[0]:.2f} EU")
+                    self.query_one("#eu-balance-label").update(f"{row[0]:.2f} EU")
+                    # 更新折线图（使用消耗增量）
+                    self.query_one("#eu-plot").update_plot(abs(row[1]))
                 conn.close()
-        except Exception as e:
-            self.query_one("#eu-stat").update(f"EU Error: {str(e)}")
+        except Exception:
+            pass
 
-        # 2. 刷新免疫日志
+        # 2. 刷新免疫日志 (增量)
         try:
             db_path = os.path.join(root, "organs/D-Immunity/data/audit_log.db")
             if os.path.exists(db_path):
                 conn = sqlite3.connect(db_path)
-                # 只获取最新的 5 条
-                rows = conn.execute("SELECT timestamp, agent_id, event, threat_level FROM audit_logs ORDER BY id DESC LIMIT 5").fetchall()
+                rows = conn.execute("SELECT id, timestamp, agent_id, event, threat_level FROM audit_logs WHERE id > ? ORDER BY id ASC", (self.last_immune_id,)).fetchall()
                 log_widget = self.query_one("#immune-log")
-                # 为简化，每次清空并重新添加（实际应增量）
-                # log_widget.clear() 
-                for row in reversed(rows):
-                    t = datetime.fromtimestamp(row[0]).strftime("%H:%M:%S")
-                    log_widget.write(f"[{t}] TL{row[3]} | {row[1]} -> {row[2]}")
+                for row in rows:
+                    t = datetime.fromtimestamp(row[1]).strftime("%H:%M:%S")
+                    color = "red" if row[4] >= 4 else "yellow" if row[4] >= 3 else "white"
+                    log_widget.write(f"[{t}] [bold {color}]TL{row[4]}[/] {row[2]} -> {row[3]}")
+                    self.last_immune_id = row[0]
+                conn.close()
+        except Exception:
+            pass
+
+        # 3. 刷新 Trace 流 (增量)
+        try:
+            db_path = os.path.join(root, "organs/D-Memory/data/traces.db")
+            if os.path.exists(db_path):
+                conn = sqlite3.connect(db_path)
+                rows = conn.execute("SELECT id, timestamp, uri, duration_ms, status FROM neural_traces WHERE id > ? ORDER BY id ASC", (self.last_trace_id,)).fetchall()
+                trace_widget = self.query_one("#trace-stream")
+                for row in rows:
+                    t = datetime.fromtimestamp(row[1]).strftime("%H:%M:%S")
+                    status_icon = "✅" if row[4] == "success" else "❌"
+                    trace_widget.write(f"[{t}] {status_icon} {row[2]} ({row[3]:.1f}ms)")
+                    self.last_trace_id = row[0]
                 conn.close()
         except Exception:
             pass
