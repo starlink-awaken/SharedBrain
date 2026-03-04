@@ -46,7 +46,7 @@ def convert_workers_to_unified():
                             print(f"Error parsing YAML in {file_path}: {e}")
 
     # 保存统一配置
-    output_file = Path("configs/unified/converted_workers.yaml")
+    output_file = Path("nucleus/Z-Spore/archetypes/synapses/unified/converted_workers.yaml")
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_file, "w", encoding="utf-8") as f:

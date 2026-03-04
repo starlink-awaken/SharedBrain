@@ -9,10 +9,10 @@ Summary: "Message Janitor for TTL enforcement and dead letter cleanup"
 ---
 """
 
-import sqlite3
-import time
-import threading
 import os
+import sqlite3
+import threading
+import time
 
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
@@ -60,9 +60,9 @@ class MessageJanitor:
             # For safety, we only delete pending or read messages that have expired.
             cursor.execute(
                 """
-                DELETE FROM messages 
-                WHERE ttl > 0 
-                AND (created_at + ttl) < ? 
+                DELETE FROM messages
+                WHERE ttl > 0
+                AND (created_at + ttl) < ?
                 AND status IN ('pending', 'read')
                 """,
                 (now,),
@@ -73,7 +73,7 @@ class MessageJanitor:
             twenty_four_hours_ago = now - (24 * 3600)
             cursor.execute(
                 """
-                DELETE FROM messages 
+                DELETE FROM messages
                 WHERE created_at < ?
                 """,
                 (twenty_four_hours_ago,),

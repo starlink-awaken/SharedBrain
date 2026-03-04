@@ -190,10 +190,10 @@ def agent_send_envelope(envelope) -> str:
 
     now = time.time()
     source_history = agent_send_envelope._rate_limits[envelope.source]
-    
+
     # Clean up old entries
     agent_send_envelope._rate_limits[envelope.source] = [t for t in source_history if now - t < 60]
-    
+
     if len(agent_send_envelope._rate_limits[envelope.source]) >= 100:
         print(f"🚫 [Rate Limit] Source '{envelope.source}' exceeded 100 messages/min. Rejecting envelope.")
         return None
@@ -205,6 +205,7 @@ def agent_send_envelope(envelope) -> str:
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")
         cursor = conn.cursor()
+        payload_str = (
             json.dumps(envelope.payload)
             if isinstance(envelope.payload, dict)
             else str(envelope.payload)

@@ -221,6 +221,7 @@ class SynapseRegistry:
 
         logger.info(f"Synapse unregistered: {synapse_id}")
         return True
+
     def quarantine_synapse(self, synapse_id: str) -> bool:
         """
         隔离突触实例（由D-Immunity调用）

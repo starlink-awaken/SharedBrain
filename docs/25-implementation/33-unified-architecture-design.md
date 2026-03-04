@@ -914,3 +914,9 @@ legacy_config:
 5. **转换层** - 在新旧配置格式之间平滑过渡
 
 这种设计允许现有的AI编码工具配置能够充分利用新架构的强大功能，同时保持与现有系统的兼容性。
+
+## 6. Implementation Steps
+
+1.  **Phase 1: Configuration Consolidation**
+    *   Migrate all worker configs to `nucleus/Z-Spore/archetypes/synapses/unified/`.
+    *   Create a conversion script (`bin/devtools/convert_configs.py`) to automate the process.

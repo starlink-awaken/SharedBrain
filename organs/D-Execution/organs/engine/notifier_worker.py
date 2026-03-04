@@ -1,0 +1,142 @@
+"""
+---
+Type: Worker
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Architect'
+Layer: L3
+Summary: "Notifier Worker for Passive/Output scenarios (e.g., Slack, Discord)"
+---
+"""
+
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from typing import Any
+
+# Inject paths
+BOS_ROOT = os.environ.get("BOS_ROOT")
+if not BOS_ROOT or not os.path.isabs(BOS_ROOT):
+    BOS_ROOT = os.getcwd()
+sys.path.append(os.path.join(BOS_ROOT, "nucleus/interfaces"))
+sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
+sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
+
+from agent_daemon_base import AgentDaemonBase
+from synapse import AgentCard as SynapseAgentCard
+from synapse import ISynapseWorker, MessageEnvelope, Receipt
+
+
+class NotifierWorker(AgentDaemonBase, ISynapseWorker):
+    def __init__(
+        self, agent_id: str, persona: str, capabilities: list[str], webhook_url: str = None
+    ):
+        super().__init__(
+            agent_id=agent_id,
+            persona=persona,
+            capabilities=capabilities,
+            heartbeat_interval=10.0,
+            poll_interval=2.0,
+        )
+        self.webhook_url = webhook_url
+
+    def describe(self) -> SynapseAgentCard:
+        return SynapseAgentCard(
+            capabilities=self.capabilities,
+            cost_class="low",
+            mode="passive",  # Passive because it mainly receives commands to output
+            max_eu_budget=10.0,
+        )
+
+    def accept(self, envelope: MessageEnvelope) -> Receipt:
+        if envelope.eu_budget > self.describe().max_eu_budget:
+            raise ValueError("EU budget exceeds maximum allowed for this worker.")
+        if hasattr(self, "current_eu") and self.current_eu < envelope.eu_budget:
+            raise ValueError(f"Insufficient EU. Need {envelope.eu_budget}, have {self.current_eu}")
+        return Receipt(envelope_id=envelope.id)
+
+    def heartbeat(self) -> dict[str, Any]:
+        return {
+            "load": self.current_load,
+            "health": "healthy",
+            "remaining_eu": getattr(self, "current_eu", 100.0),
+            "webhook_configured": bool(self.webhook_url),
+        }
+
+    def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
+        """
+        Process task: Send a notification.
+        """
+        print(f"📢 [{self.agent_id}] Processing notification task...")
+
+        message = task_payload.get("message")
+        if not message:
+            return {
+                "status": "ERROR",
+                "error": "No message provided in task payload.",
+                "worker_type": "NotifierWorker",
+            }
+
+        # If no webhook is configured, just print to console (mock mode)
+        if not self.webhook_url:
+            print(f"🔔 [MOCK NOTIFICATION]: {message}")
+            return {
+                "status": "SUCCESS",
+                "result": "Message logged to console (Mock Mode).",
+                "worker_type": "NotifierWorker",
+            }
+
+        # Send to actual webhook (e.g., Slack/Discord)
+        try:
+            data = json.dumps({"text": message}).encode("utf-8")
+            req = urllib.request.Request(
+                self.webhook_url,
+                data=data,
+                headers={"Content-Type": "application/json", "User-Agent": "B-OS NotifierWorker"},
+            )
+            with urllib.request.urlopen(req, timeout=5) as response:
+                if response.status in [200, 204]:
+                    return {
+                        "status": "SUCCESS",
+                        "result": "Notification sent successfully.",
+                        "worker_type": "NotifierWorker",
+                    }
+                else:
+                    return {
+                        "status": "ERROR",
+                        "error": f"Webhook returned status {response.status}",
+                        "worker_type": "NotifierWorker",
+                    }
+        except urllib.error.URLError as e:
+            print(f"❌ [{self.agent_id}] Error sending notification: {e}")
+            return {"status": "ERROR", "error": str(e), "worker_type": "NotifierWorker"}
+        except Exception as e:
+            return {
+                "status": "ERROR",
+                "error": f"Unexpected error: {str(e)}",
+                "worker_type": "NotifierWorker",
+            }
+
+    def _execute_task_in_sandbox(self, payload, msg_id, summary):
+        """Override to bypass file sandbox for notifier."""
+        import time
+
+        start_t = time.time()
+        result = self.process_task(payload)
+        return result, (time.time() - start_t) * 1000
+
+
+if __name__ == "__main__":
+    worker = NotifierWorker(
+        agent_id="notifier_slack_01",
+        persona="You are a system notification agent.",
+        capabilities=["notify.slack", "notify.discord"],
+        webhook_url=None,  # Set to actual URL for real usage
+    )
+    print(f"🚀 Starting NotifierWorker: {worker.agent_id}")
+    try:
+        worker.run()
+    except KeyboardInterrupt:
+        print("\nWorker stopped.")

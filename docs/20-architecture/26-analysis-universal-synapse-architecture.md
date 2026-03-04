@@ -1,7 +1,7 @@
 # Strategic Architectural Review: Universal Synapse Architecture
 
-**Date**: 2026-03-04  
-**Reviewer**: Sisyphus-Junior (@Senior Engineer)  
+**Date**: 2026-03-04
+**Reviewer**: Sisyphus-Junior (@Senior Engineer)
 **Scope**: Integration of PAI implementation (MessageEnvelope, HitlWorker, SensorWorker, EU Metabolism) with Prime architecture (SynapseRegistry, SynapseRouter, RoleExecutionEngine).
 
 ---
@@ -93,38 +93,38 @@ The integration between **PAI** (providing base worker classes, message bus, and
 ## 5. High‑Level Implementation Plan
 
 ### Phase 1 – Immediate Improvements (1‑2 weeks)
-1. **Add SQLite Indexes and Connection Pooling**  
-   - Modify `bos_agent_router_bridge.py` to create indexes on critical columns.  
-   - Implement a simple connection pool (context manager).  
-2. **Implement Message Cleanup**  
-   - Add a background thread that deletes expired (`ttl`) and processed messages older than 24 h.  
-3. **Unify Registries (Proof of Concept)**  
-   - Create a new `UnifiedRegistry` that can register both `ISynapseWorker` and `AgentDaemonBase`.  
+1. **Add SQLite Indexes and Connection Pooling**
+   - Modify `bos_agent_router_bridge.py` to create indexes on critical columns.
+   - Implement a simple connection pool (context manager).
+2. **Implement Message Cleanup**
+   - Add a background thread that deletes expired (`ttl`) and processed messages older than 24 h.
+3. **Unify Registries (Proof of Concept)**
+   - Create a new `UnifiedRegistry` that can register both `ISynapseWorker` and `AgentDaemonBase`.
    - Update existing workers to use the unified registry (optional registration).
 
 ### Phase 2 – Energy Ledger Integration (2‑3 weeks)
-1. **Connect to D-Economy**  
-   - Modify `AgentDaemonBase` to query `EnergyLedger` for EU balance instead of local `current_eu`.  
-   - Update `accept()` to reserve EU from the ledger (transactional).  
-2. **Update Routing Strategies**  
-   - Extend `SynapseRouter` to consider ledger balance when selecting workers.  
-3. **Add EU Replenishment**  
+1. **Connect to D-Economy**
+   - Modify `AgentDaemonBase` to query `EnergyLedger` for EU balance instead of local `current_eu`.
+   - Update `accept()` to reserve EU from the ledger (transactional).
+2. **Update Routing Strategies**
+   - Extend `SynapseRouter` to consider ledger balance when selecting workers.
+3. **Add EU Replenishment**
    - Define a simple replenishment policy (e.g., +10 EU per minute of idle time).
 
 ### Phase 3 – Event‑Driven Messaging (3‑4 weeks)
-1. **Introduce Asyncio Event Loop**  
-   - Refactor `AgentDaemonBase.run()` to use `asyncio` and non‑blocking message reception.  
-2. **Add Notification Mechanism**  
-   - Implement a simple `MessageNotifier` that signals workers when new messages arrive.  
-3. **Benchmark and Compare**  
+1. **Introduce Asyncio Event Loop**
+   - Refactor `AgentDaemonBase.run()` to use `asyncio` and non‑blocking message reception.
+2. **Add Notification Mechanism**
+   - Implement a simple `MessageNotifier` that signals workers when new messages arrive.
+3. **Benchmark and Compare**
    - Measure latency and CPU usage before/after the change.
 
 ### Phase 4 – Advanced Features (Future)
-1. **Worker Supervisor**  
-   - Build a monitoring daemon that restarts failed workers and scales based on load.  
-2. **Distributed Messaging Backend**  
-   - Implement a Redis‑backed message bus for multi‑node deployments.  
-3. **Adaptive Routing Learning**  
+1. **Worker Supervisor**
+   - Build a monitoring daemon that restarts failed workers and scales based on load.
+2. **Distributed Messaging Backend**
+   - Implement a Redis‑backed message bus for multi‑node deployments.
+3. **Adaptive Routing Learning**
    - Use historical task success/failure data to improve routing decisions.
 
 ---

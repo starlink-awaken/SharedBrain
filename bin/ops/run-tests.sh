@@ -1,6 +1,6 @@
 #!/bin/bash
 # SharedBrain B-OS 快速测试脚本
-# 用法：./scripts/run-tests.sh [--fast|--coverage|--e2e]
+# 用法：./bin/ops/run-tests.sh [--fast|--coverage|--e2e]
 
 set -e
 

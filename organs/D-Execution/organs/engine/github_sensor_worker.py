@@ -1,0 +1,165 @@
+"""
+---
+Type: Worker
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Architect'
+Layer: L3
+Summary: "GitHub Monitor Sensor Worker for Event-driven scenarios"
+---
+"""
+
+import json
+import os
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from typing import Any
+
+# Inject paths
+BOS_ROOT = os.environ.get("BOS_ROOT")
+if not BOS_ROOT or not os.path.isabs(BOS_ROOT):
+    BOS_ROOT = os.getcwd()
+sys.path.append(os.path.join(BOS_ROOT, "nucleus/interfaces"))
+sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
+sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
+
+from agent_daemon_base import AgentDaemonBase
+from synapse import AgentCard as SynapseAgentCard
+from synapse import ISynapseWorker, MessageEnvelope, Receipt
+
+
+class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker):
+    def __init__(
+        self, agent_id: str, persona: str, capabilities: list[str], repo: str, token: str = None
+    ):
+        super().__init__(
+            agent_id=agent_id,
+            persona=persona,
+            capabilities=capabilities,
+            heartbeat_interval=15.0,
+            poll_interval=5.0,
+        )
+        self.repo = repo
+        self.token = token
+        self._sensor_thread = None
+        self._last_checked_time = time.time()
+        self._seen_events = set()
+
+    def describe(self) -> SynapseAgentCard:
+        return SynapseAgentCard(
+            capabilities=self.capabilities, cost_class="low", mode="active", max_eu_budget=20.0
+        )
+
+    def accept(self, envelope: MessageEnvelope) -> Receipt:
+        if envelope.eu_budget > self.describe().max_eu_budget:
+            raise ValueError("EU budget exceeds maximum allowed for this worker.")
+        if hasattr(self, "current_eu") and self.current_eu < envelope.eu_budget:
+            raise ValueError(f"Insufficient EU. Need {envelope.eu_budget}, have {self.current_eu}")
+        return Receipt(envelope_id=envelope.id)
+
+    def heartbeat(self) -> dict[str, Any]:
+        return {
+            "load": self.current_load,
+            "health": "healthy",
+            "remaining_eu": getattr(self, "current_eu", 100.0),
+            "repo_watched": self.repo,
+        }
+
+    def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
+        """Process incoming configuration tasks (e.g., change repo)."""
+        if "repo" in task_payload:
+            self.repo = task_payload["repo"]
+            return {
+                "status": "SUCCESS",
+                "result": f"Now watching {self.repo}",
+                "worker_type": "GitHubSensorWorker",
+            }
+        return {
+            "status": "SUCCESS",
+            "result": "Config updated.",
+            "worker_type": "GitHubSensorWorker",
+        }
+
+    def _fetch_github_events(self):
+        url = f"https://api.github.com/repos/{self.repo}/events"
+        headers = {"Accept": "application/vnd.github.v3+json"}
+        if self.token:
+            headers["Authorization"] = f"token {self.token}"
+
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as response:
+                if response.status == 200:
+                    data = json.loads(response.read().decode())
+                    return data
+        except urllib.error.URLError as e:
+            print(f"⚠️ [{self.agent_id}] GitHub API Error: {e}")
+        return []
+
+    def _sensor_loop(self):
+        """Background loop to monitor GitHub events."""
+        print(f"👁️ [{self.agent_id}] Monitoring GitHub Repo: {self.repo}")
+
+        while self.running:
+            try:
+                events = self._fetch_github_events()
+                for event in events:
+                    event_id = event.get("id")
+                    if event_id and event_id not in self._seen_events:
+                        self._seen_events.add(event_id)
+
+                        # Only process new events (simple heuristic)
+                        # created_at = event.get("created_at")
+
+                        event_type = event.get("type")
+                        if event_type in ["PushEvent", "PullRequestEvent", "IssuesEvent"]:
+                            print(
+                                f"🚨 [{self.agent_id}] Detected GitHub Event: {event_type} on {self.repo}"
+                            )
+
+                            # Emit EVENT to the Orchestrator
+                            envelope = MessageEnvelope(
+                                source=self.agent_id,
+                                target="Orchestrator",
+                                type="EVENT",
+                                payload={
+                                    "event_type": f"github_{event_type.lower()}",
+                                    "repo": self.repo,
+                                    "actor": event.get("actor", {}).get("login"),
+                                    "details": event.get("payload", {}),
+                                },
+                                eu_budget=5.0,
+                            )
+                            self._mcp_send_envelope(envelope)
+
+                # Keep seen events set manageable
+                if len(self._seen_events) > 1000:
+                    self._seen_events.clear()
+
+            except Exception as e:
+                print(f"❌ [{self.agent_id}] Sensor error: {e}")
+
+            time.sleep(60.0)  # Poll every 60 seconds to avoid rate limits
+
+    def run(self):
+        self.running = True
+        self._sensor_thread = threading.Thread(target=self._sensor_loop, daemon=True)
+        self._sensor_thread.start()
+        super().run()
+
+
+if __name__ == "__main__":
+    worker = GitHubSensorWorker(
+        agent_id="github_sensor_01",
+        persona="You are a GitHub event monitor.",
+        capabilities=["sensor.github"],
+        repo="octocat/Hello-World",  # Example repo
+    )
+    print(f"🚀 Starting GitHubSensorWorker: {worker.agent_id}")
+    try:
+        worker.run()
+    except KeyboardInterrupt:
+        print("\nWorker stopped.")

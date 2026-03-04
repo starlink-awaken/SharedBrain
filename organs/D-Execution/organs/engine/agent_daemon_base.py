@@ -65,7 +65,9 @@ class AgentDaemonBase(abc.ABC):
 
         # Validate BOS_ROOT
         if not os.path.isabs(self.root):
-            print("CRITICAL: BOS_ROOT is not absolute. Falling back to os.getcwd(). This is a security risk.")
+            print(
+                "CRITICAL: BOS_ROOT is not absolute. Falling back to os.getcwd(). This is a security risk."
+            )
             self.root = os.getcwd()
 
         from bos_agent_router_bridge import (

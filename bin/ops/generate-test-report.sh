@@ -1,6 +1,6 @@
 #!/bin/bash
 # SharedBrain B-OS 测试报告生成脚本
-# 用法：./scripts/generate-test-report.sh [--open]
+# 用法：./bin/ops/generate-test-report.sh [--open]
 
 set -e
 
