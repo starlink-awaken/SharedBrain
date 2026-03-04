@@ -225,7 +225,7 @@ class RoleWorkerMapper:
                     state_snapshot={
                         "current_task": context.get("task_id") if context else None,
                     },
-                    memory_context_dump={"loaded": memory_loaded},
+                    memory_context_loaded=memory_loaded,
                     status="active",
                 )
 
