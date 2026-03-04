@@ -38,11 +38,13 @@ class StructuralMerger:
             src = staging_path / rel_path
             dst = self.master_root / rel_path
             
+            print(f"DEBUG: Processing {rel_path_str}, src exists: {src.exists()}, dst exists: {dst.exists()}")
             if not src.exists():
                 continue
 
             # 只有 Python 文件尝试 AST 合并
             if rel_path.suffix == ".py" and dst.exists():
+                print(f"DEBUG: Attempting AST merge for {dst}")
                 merge_res = self._ast_merge(dst, src)
                 if merge_res["success"]:
                     dst.write_text(merge_res["content"], encoding="utf-8")
@@ -51,6 +53,7 @@ class StructuralMerger:
                     results["conflicts"].append({"path": rel_path_str, "reason": merge_res["reason"]})
             else:
                 # 非 Python 文件或新文件，直接覆盖（简单模式）
+                print(f"DEBUG: Direct copy merge for {dst}")
                 try:
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(src, dst)
