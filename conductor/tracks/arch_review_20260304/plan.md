@@ -25,7 +25,7 @@
 - [x] Task: Draft the `Tactical_Assessment.md` document in `docs/20-architecture/`.
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Tactical Assessment (战术视角)' (Protocol in workflow.md)
 
-## Phase 5: Final Review & Report Consolidation
+## Phase 5: Final Review & Report Consolidation [checkpoint: cfe66d2]
 - [x] Task: Review all three documents for consistency, objectivity, and actionable recommendations.
 - [x] Task: Ensure links and index files in `docs/20-architecture/` are updated to reference the new assessments.
-- [ ] Task: Conductor - User Manual Verification 'Phase 5: Final Review & Report Consolidation' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 5: Final Review & Report Consolidation' (Protocol in workflow.md)
