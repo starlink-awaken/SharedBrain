@@ -1,13 +1,13 @@
 # 实施计划 (Implementation Plan): 架构能力突破 - 视界、智能、物理与代谢
 
-## Phase 1: 视界突破 - 全息 TUI 面板 (Holographic TUI)
+## Phase 1: 视界突破 - 全息 TUI 面板 (Holographic TUI) [checkpoint: c5d726f]
 - [x] Task: TUI 基础框架搭建 [3ea23c5]
     - [x] 引入 `textual` 依赖并在 `bin/devtools/health_dashboard.py` 中初始化应用。
     - [x] 布局设计：左侧菜单，右侧三分屏 (EU 账本、Trace 流、免疫日志)。
 - [x] Task: 实时数据流接入 [3ea23c5]
     - [x] 开发数据库轮询机制，实时读取 SQLite `traces.db` 和 `audit_log.db`。
     - [x] 实现基于 `plotext` 的 EU 趋势折线图组件。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 视界突破 - 全息 TUI 面板' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 视界突破 - 全息 TUI 面板' (Protocol in workflow.md)
 
 ## Phase 2: 智能突破 - 真实自主演化 (True Genesis Loop)
 - [ ] Task: LLM 修复能力接入
