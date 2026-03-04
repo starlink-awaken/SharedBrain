@@ -13,11 +13,11 @@
 - [x] Task: Draft the `Strategic_Assessment.md` document in `docs/20-architecture/`.
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Strategic Assessment (战略视角)' (Protocol in workflow.md)
 
-## Phase 3: Campaign Assessment (战役视角)
+## Phase 3: Campaign Assessment (战役视角) [checkpoint: e5396ea]
 - [x] Task: Evaluate the multi-agent coordination (Symphony Protocol) and interaction between D-Domains (D-Economy, D-Immunity, D-Execution).
 - [x] Task: Identify campaign-level defects, such as bottlenecks or structural issues in cross-domain communication.
 - [x] Task: Draft the `Campaign_Assessment.md` document in `docs/20-architecture/`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Campaign Assessment (战役视角)' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Campaign Assessment (战役视角)' (Protocol in workflow.md)
 
 ## Phase 4: Tactical Assessment (战术视角)
 - [ ] Task: Conduct a code-level review to validate findings and evaluate the concrete implementation of routing, metabolism, and locks.
