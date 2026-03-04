@@ -24,8 +24,8 @@
     - [x] 编写 `test_distributed_routing.py` 验证路由中继链.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 物理突破 - 多脑互联' (Protocol in workflow.md)
 
-## Phase 4: 代谢突破 - 数字遗忘引擎 (D-Excretion)
+## Phase 4: 代谢突破 - 数字遗忘引擎 (D-Excretion) [checkpoint: 77ed20d]
 - [x] Task: 数据库与存储 GC [3ea23c5]
     - [x] 实现 `D-Excretion/organs/garbage_collector.py`。
-    - [x] 编写 SQL 删除旧 Trace 记录，并成功验证 `.trash/` 物理打包逻辑。
+    - [x] 编写 SQL 删除旧 Trace 记录，并成功验证 `.trash/` 物理打包逻辑.
 - [x] Task: Conductor - User Manual Verification 'Phase 4: 代谢突破 - 数字遗忘引擎' (Protocol in workflow.md)
