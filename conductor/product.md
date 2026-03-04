@@ -30,7 +30,7 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 5. **Distributed Social Coordination**: A multi-agent governance layer featuring pessimistic semantic locking (BOS-URI Lock) and automated conflict arbitration to ensure collaborative integrity.
 6. **D-Domains (Organs)**:
    - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping.
-   - **D-Economy**: Resource management, metabolic budget redistribution (Fixed/Bidding/Pooling), and token-aware energy ledger.
+   - **D-Economy**: Resource management, metabolic budget redistribution, and closed-loop metabolic energy ledger (automatic EU deduction from BaseMembrane).
    - **D-Immunity**: Semantic auditing and physical boundary enforcement to isolate threats.
    - **D-Memory**: Multi-tiered knowledge retention and semantic indexing.
    - **D-Genesis**: Archetype extraction and system evolution.
