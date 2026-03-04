@@ -32,7 +32,7 @@ import yaml
 
 def _load_base_membrane():
     root = os.environ.get("BOS_ROOT", os.getcwd())
-    bm_path = Path(root) / "nucleus" / "Z-Microkernel" / "organs" / "base_membrane.py"
+    bm_path = Path(root) / "nucleus" / "Z-Spore" / "init" / "base_membrane.py"
     spec = importlib.util.spec_from_file_location("_bos_base_membrane", str(bm_path))
     if spec is None or spec.loader is None:
         raise ImportError("failed_to_load_base_membrane")

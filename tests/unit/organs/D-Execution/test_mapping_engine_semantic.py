@@ -1,16 +1,31 @@
-import os
+import importlib.util
 import sys
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-# --- B-OS 神经接驳 ---
-BOS_ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Spore" / "init"))
-sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Execution" / "organs"))
+import numpy
 
-from mapping_engine import MappingEngine
+# ── 强制加载模块 (解决路径冲突) ──────────────────────────────────
+
+def load_module_from_path(name, path):
+    spec = importlib.util.spec_from_file_location(name, str(path))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load module {name} from {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+root_path = Path.cwd()
+me_path = root_path / "organs/D-Execution/organs/mapping_engine.py"
+
+if me_path.exists():
+    MappingEngine = load_module_from_path("mapping_engine", me_path).MappingEngine
+else:
+    # Fallback
+    from mapping_engine import MappingEngine
 
 
 @pytest.fixture

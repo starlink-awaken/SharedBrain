@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 # --- B-OS 神经接驳 ---
-BOS_ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
+BOS_ROOT = Path.cwd()
 sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Spore" / "init"))
 sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Economy" / "organs"))
 

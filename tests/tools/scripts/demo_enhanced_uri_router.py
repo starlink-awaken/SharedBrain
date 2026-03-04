@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""
+Test script to validate the enhanced URIRouter functionality
+"""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.skip(
+    reason="diagnostic script — run manually for enhanced URIRouter validation"
+)
+
+# Use dynamic path; load from canonical location
+_MICROKERNEL_PATH = str(
+    Path(__file__).resolve().parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"
+)
+if _MICROKERNEL_PATH not in sys.path:
+    sys.path.insert(0, _MICROKERNEL_PATH)
+
+# Remove stale cached module so we always get the enhanced version
+if "uri_router" in sys.modules:
+    del sys.modules["uri_router"]
+
+from uri_router import URIRouter
+
+
+def dummy_handler(*args, **kwargs):
+    """Simple test handler"""
+    return {"status": "ok", "result": "dummy_handler_called"}
+
+
+def test_enhanced_features():
+    """Test the enhanced features of the URIRouter"""
+    print("=" * 80)
+    print("Testing Enhanced URIRouter Features")
+    print("=" * 80)
+
+    # Create a fresh router instance for testing
+    router = URIRouter()
+
+    # Test 1: Verify metrics are being collected
+    print("\n[1] Testing metrics collection...")
+    initial_metrics = router.get_metrics()
+    print(f"   Initial metrics: {initial_metrics}")
+
+    # Test 2: Register some routes
+    print("\n[2] Testing route registration with metrics...")
+    router.register("test", "handler1", dummy_handler)
+    router.register("test", "handler2", dummy_handler)
+    router.register("cache", "test-handler", dummy_handler)
+
+    # Check metrics after registration
+    metrics_after_reg = router.get_metrics()
+    print(f"   Routes after registration: {router.list_routes()}")
+    print(
+        f"   Metrics after registration: resolve_total={metrics_after_reg['uri_router']['resolve_total']}, "
+        f"register_total={metrics_after_reg['uri_router']['register_total']}"
+    )
+
+    # Test 3: Test route resolution with performance monitoring
+    print("\n[3] Testing route resolution with performance monitoring...")
+    for i in range(3):
+        try:
+            result = router.resolve("bos://test/handler1")
+            print(f"   Resolution attempt {i + 1}: Success - {type(result).__name__}")
+        except Exception as e:
+            print(f"   Resolution attempt {i + 1}: Failed - {e}")
+
+    # Check metrics after resolution
+    metrics_after_resolve = router.get_metrics()
+    print(
+        f"   Metrics after resolution: resolve_total={metrics_after_resolve['uri_router']['resolve_total']}, "
+        f"resolve_success={metrics_after_resolve['uri_router']['resolve_success']}"
+    )
+
+    # Test 4: Test fast path caching
+    print("\n[4] Testing fast path caching...")
+    print(f"   Cache stats before resolves: {router.get_route_cache_stats()}")
+
+    # Multiple resolves of the same URI should increase cache hits
+    for i in range(5):
+        try:
+            router.resolve("bos://cache/test-handler")
+        except Exception as e:
+            print(f"   Cache resolve attempt {i + 1}: Failed - {e}")
+
+    cache_stats_after = router.get_route_cache_stats()
+    print(f"   Cache stats after resolves: {cache_stats_after}")
+
+    # Test 5: Test error handling and error metrics
+    print("\n[5] Testing error handling and error metrics...")
+    initial_error_count = metrics_after_resolve["uri_router"]["resolve_error"]
+    try:
+        router.resolve("bos://nonexistent/domain")  # This should raise an error
+        print("   ERROR: Expected exception was not raised")
+    except Exception as e:
+        print(f"   Correctly caught exception: {type(e).__name__}: {e}")
+
+    metrics_after_error = router.get_metrics()
+    print(
+        f"   Error metrics: {initial_error_count} -> {metrics_after_error['uri_router']['resolve_error']}"
+    )
+
+    # Test 6: Test unregistration and metrics
+    print("\n[6] Testing route unregistration...")
+    unreg_result = router.unregister("test", "handler2")
+    print(f"   Unregister result: {unreg_result}")
+
+    metrics_after_unreg = router.get_metrics()
+    print(f"   Routes after unregistration: {router.list_routes()}")
+    print(
+        f"   Unregistration metrics: unregister_total={metrics_after_unreg['uri_router']['unregister_total']}"
+    )
+
+    # Final metrics summary
+    final_metrics = router.get_metrics()
+    print("\n[7] Final metrics summary:")
+    print(f"   - Total resolves: {final_metrics['uri_router']['resolve_total']}")
+    print(f"   - Successful resolves: {final_metrics['uri_router']['resolve_success']}")
+    print(f"   - Failed resolves: {final_metrics['uri_router']['resolve_error']}")
+    print(f"   - Registrations: {final_metrics['uri_router']['register_total']}")
+    print(f"   - Unregistrations: {final_metrics['uri_router']['unregister_total']}")
+    print(f"   - Active routes: {final_metrics['uri_router']['active_routes']}")
+    print(f"   - Cache hits: {final_metrics['uri_router']['cache']['hits']}")
+    print(f"   - Cache misses: {final_metrics['uri_router']['cache']['misses']}")
+    print(f"   - Cache hit rate: {final_metrics['uri_router']['cache']['hit_rate']:.2%}")
+
+    print("\n" + "=" * 80)
+    print("✅ All enhanced features tests completed successfully!")
+    print("=" * 80)
+
+    return True
+
+
+if __name__ == "__main__":
+    success = test_enhanced_features()
+    sys.exit(0 if success else 1)

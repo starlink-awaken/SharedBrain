@@ -1,8 +1,24 @@
 # test_holographic_routing.py
-import unittest
 import os
-import time
-from nucleus.Z_Microkernel.engine.distributed_discovery import DistributedDiscovery
+import unittest
+import sys
+import importlib.util
+from pathlib import Path
+
+# Set BOS_ROOT before importing any modules that use it
+ROOT = Path(__file__).parent.parent.parent  # From tests/unit/ -> tests/ -> project root
+os.environ["BOS_ROOT"] = str(ROOT)
+
+# Setup paths and load modules directly
+distributed_discovery_path = ROOT / "nucleus/Z-Microkernel/engine/distributed_discovery.py"
+
+# Load module directly
+spec = importlib.util.spec_from_file_location("distributed_discovery", str(distributed_discovery_path))
+module = importlib.util.module_from_spec(spec)
+sys.modules["distributed_discovery"] = module
+spec.loader.exec_module(module)
+
+from distributed_discovery import DistributedDiscovery
 
 class TestHolographicRouting(unittest.TestCase):
     """测试全域寻址与分布式发现"""

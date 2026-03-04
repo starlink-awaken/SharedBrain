@@ -12,8 +12,9 @@ Summary: '原型提取器 (ArchetypeExtractor)：负责从多元执行逻辑中�
 """
 
 import os
+from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 
 class ArchetypeExtractor(BaseMembrane):
@@ -31,8 +32,42 @@ class ArchetypeExtractor(BaseMembrane):
     输出必须仅包含 Python 代码，不含任何解释。
     """
 
+    FIX_AXIOM = """
+    [FIX_AXIOM]
+    你作为 SharedBrain 的免疫修复专家。系统报告了一个异常。
+    请分析 Trace 信息和源代码，生成一个精准的 Python 代码补丁。
+
+    要求:
+    1. 必须解决报错根源。
+    2. 保持架构美学 Rule-A。
+    3. 输出必须是符合合并器要求的 JSON 格式：{"added_functions": [], "modified_functions": {"func_name": "new_code_body"}}
+    """
+
     def __init__(self):
         super().__init__(metadata_path="organs/D-Genesis/organs/archetype_extractor.py")
+
+    def generate_fix_patch(self, error_context: str, source_code: str, gateway=None) -> dict[str, Any]:
+        """为报错的代码生成修复补丁"""
+        if not gateway:
+            try:
+                from cognitive_gateway import Gateway
+                gateway = Gateway
+            except ImportError:
+                return {"status": "error", "message": "Gateway unavailable"}
+
+        print(f"🔧 [Genesis] 正在分析故障并生成修复补丁...")
+        prompt = f"{self.FIX_AXIOM}\n\nError Trace:\n{error_context}\n\nSource Code:\n{source_code}"
+
+        response = gateway.call(prompt, iq_req=8.0, spec="immunologist")
+
+        if response.get("status") == "success":
+            try:
+                import json
+                # 尝试解析 LLM 返回的 JSON 补丁
+                return json.loads(response["content"])
+            except Exception:
+                return {"status": "error", "message": "Invalid patch format from LLM"}
+        return {"status": "error", "message": response.get("message")}
 
     def distill_archetype(self, sample_codes: list[str], component_name: str, gateway=None) -> str:
         """从多个代码样本中蒸馏原型。
