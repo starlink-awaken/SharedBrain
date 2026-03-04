@@ -23,7 +23,7 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 - **AI Agents / Workers**: The internal autonomous entities that execute tasks, consume energy, and evolve the system.
 
 ## Key Features & Capabilities
-1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, and atomic state persistence (WAL) to ensure resilience across crashes.
+1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, atomic state persistence (WAL), and holographic neural traceability (Full-chain Trace/Span tracking).
 2. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level intents into materialized, trackable IntentParticles.
 3. **Cognitive Injection & Compression**: Employs the Semantic Compiler to compress the system's holographic graph into high-density context, reducing hallucination during Worker task initialization.
 4. **Autonomous Phagocytosis**: A self-evolving loop that automatically scans and refactors legacy assets into L3 organs, validated by D-Immunity semantic audits.
@@ -31,7 +31,7 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 6. **D-Domains (Organs)**:
    - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping. Featuring AST-based structural merging and Skill Extraction loops.
    - **D-Economy**: Resource management with physical grounding (CPU/IO mapping) and metabolic starvation circuit breakers.
-   - **D-Immunity**: Semantic auditing and physical boundary enforcement to isolate threats.
+   - **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring dynamic agent freezing and auto-triggering self-heal loops based on violation frequency.
    - **D-Memory**: Multi-tiered knowledge retention and semantic indexing.
    - **D-Genesis**: Archetype extraction and system evolution.
    - **D-Excretion**: Garbage collection and history archiving.
