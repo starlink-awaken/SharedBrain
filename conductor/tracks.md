@@ -15,7 +15,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 阅读 readme.me 和 soul.md 阅读 docs 目录 理解当前项目，深度思考并梳理架构缺陷，从战略战役 战术视角做评估，给出报告**
+- [x] **Track: 阅读 readme.me 和 soul.md 阅读 docs 目录 理解当前项目，深度思考并梳理架构缺陷，从战略战役 战术视角做评估，给出报告**
 *Link: [./tracks/arch_review_20260304/](./tracks/arch_review_20260304/)*
 
 ---
