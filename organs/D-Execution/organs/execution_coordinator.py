@@ -32,6 +32,7 @@ Execution Coordinator - 执行协调器
 
 import sys
 import time
+import os
 from typing import Any
 
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
@@ -109,9 +110,11 @@ class ExecutionCoordinator(BaseMembrane):
         except Exception as e:
             return {"status": "error", "message": f"URI Parse Error: {str(e)}"}
 
+        start_time = time.time()
+        
         # 记录执行日志
         log_entry = {
-            "timestamp": time.time(),
+            "timestamp": start_time,
             "uri": uri,
             "domain": domain,
             "resource": resource,
@@ -129,6 +132,10 @@ class ExecutionCoordinator(BaseMembrane):
                 result = self._handle_execution_call(resource, params)
             elif domain == "economy":
                 result = self._handle_economy_call(resource, action, params)
+            elif domain == "genesis":
+                # Delegate directly to genesis via local import for test/prototype
+                from organs.D_Genesis.organs.evolution_forge import global_forge
+                result = global_forge._handle_archetype_distill(params or {})
             else:
                 result = {"status": "error", "message": f"Unknown domain: {domain}"}
 
@@ -139,6 +146,27 @@ class ExecutionCoordinator(BaseMembrane):
             result = {"status": "error", "message": str(e)}
             log_entry["result"] = result
             log_entry["status"] = "error"
+
+        # 记录全链路追踪
+        try:
+            from nucleus.Z_Microkernel.engine.trace_provider import Tracer
+            duration_ms = (time.time() - start_time) * 1000
+            
+            # 使用 parent_span_id（如果 params 中显式传递），否则为 None
+            parent_span_id = params.get("_parent_span_id") if isinstance(params, dict) else None
+            
+            Tracer.record_span(
+                trace_id=parsed.trace_id,
+                span_id=parsed.span_id,
+                parent_span_id=parent_span_id,
+                uri=uri,
+                status=result.get("status", "unknown"),
+                duration_ms=duration_ms,
+                agent_id=os.environ.get("BOS_AGENT_ID", "UNKNOWN"),
+                metadata={"action": action}
+            )
+        except ImportError:
+            pass
 
         # 保存日志
         self.execution_log.append(log_entry)

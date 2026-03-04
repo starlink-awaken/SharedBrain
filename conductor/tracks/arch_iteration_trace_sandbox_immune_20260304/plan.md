@@ -1,12 +1,12 @@
 # 实施计划 (Implementation Plan): 架构迭代 - 神经追踪、沙盒强化与自愈回路
 
 ## Phase 1: 神经追踪与可观测性 (Neural Traceability)
-- [ ] Task: 升级 BOSUri 协议支持 Trace 传播
-    - [ ] 修改 `nucleus/interfaces/bos_uri.py` 支持 trace_id 和 span_id 的传递。
-- [ ] Task: 实装分层追踪存储
-    - [ ] 创建 `nucleus/Z-Microkernel/engine/trace_provider.py`，实现 SQLite 与 InMemory 存储策略及切换逻辑。
-    - [ ] 在 `URIRouter` 的 `resolve/call` 中插入拦截与上报逻辑。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 神经追踪与可观测性' (Protocol in workflow.md)
+- [x] Task: 升级 BOSUri 协议支持 Trace 传播
+    - [x] 修改 `nucleus/interfaces/bos_uri.py` 支持 trace_id 和 span_id 的传递。
+- [x] Task: 实装分层追踪存储
+    - [x] 创建 `nucleus/Z-Microkernel/engine/trace_provider.py`，实现 SQLite 与 InMemory 存储策略及切换逻辑。
+    - [x] 在 `URIRouter` 的 `resolve/call` 中插入拦截与上报逻辑。
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 神经追踪与可观测性' (Protocol in workflow.md)
 
 ## Phase 2: 执行沙盒硬隔离 (Sandbox Hardening)
 - [ ] Task: 重构工具调度器的执行引擎
