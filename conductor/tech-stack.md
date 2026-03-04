@@ -19,8 +19,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Facilitates parallel agent dispatching while maintaining atomic resource integrity via lease-based BOS-URI locks.
 
 ## Data & Persistence
-*   **Database:** SQLite
-    *   *Rationale:* Lightweight, file-based persistence ideal for local, decoupled domains like `D-Memory` and `D-Economy` without requiring external database servers.
+*   **Database:** SQLite (>= 3.38)
+    *   *Rationale:* Lightweight, file-based persistence ideal for local, decoupled domains like `D-Memory` and `D-Economy` (requires `unixepoch` support).
 *   **Semantic Indexing:** bge-m3 Vector Embeddings (via Ollama)
     *   *Rationale:* Provides high-dimensional semantic search capability for hybrid context retrieval.
 
