@@ -25,16 +25,16 @@
     - [x] 编写测试模拟拒绝不合规的合并请求
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 协作与寻址闭环' (Protocol in workflow.md)
 
-## Phase 3: 韧性神经与治理蒸馏 (Resilience & Law Distillation)
-- [ ] Task: 实装持久化角色状态
-    - [ ] 实现 `SQLiteRoleRuntimeStateStorage`
-    - [ ] 编写“Daemon 崩溃重启”混沌测试确保任务恢复
-- [ ] Task: 法律蒸馏与重组
-    - [ ] 创建五个核心域协议模板
-    - [ ] 使用 `D-Genesis` 逻辑将 180+ 规则归并入主协议
-- [ ] Task: 审计性能优化
-    - [ ] 实现规则前缀树 (Trie) 或哈希缓存以优化匹配性能
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 韧性神经与治理蒸馏' (Protocol in workflow.md)
+## Phase 3: 韧性神经与治理蒸馏 (Resilience & Law Distillation) [checkpoint: c7ae6df]
+- [x] Task: 实装持久化角色状态 [1f6615e]
+    - [x] 实现 `SQLiteRoleRuntimeStateStorage`
+    - [x] 编写“Daemon 崩溃重启”混沌测试确保任务恢复
+- [x] Task: 法律蒸馏与重组 [55749d5]
+    - [x] 创建五个核心域协议模板
+    - [x] 使用物理归档逻辑将 180+ 规则归并入主协议索引
+- [x] Task: 审计性能优化 [cfe66d2]
+    - [x] 实现规则前缀树 (Trie) 或哈希缓存以优化匹配性能
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 韧性神经与治理蒸馏' (Protocol in workflow.md)
 
 ## Phase 4: 全域演进原型 (Future Fractal Prototype)
 - [ ] Task: 全域寻址原型 (DHT Routing)
