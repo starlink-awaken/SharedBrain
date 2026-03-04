@@ -53,12 +53,12 @@ class ExecutionCoordinator(BaseMembrane):
 
         # 延迟导入以避免循环依赖
         if agent_orchestrator is None:
-            from agent_orchestrator import Orchestrator
+            from organs.D_Execution.organs.agent_orchestrator import Orchestrator
 
             agent_orchestrator = Orchestrator
 
         if tool_dispatcher is None:
-            from tool_dispatcher import Dispatcher
+            from organs.D_Execution.organs.tool_dispatcher import Dispatcher
 
             tool_dispatcher = Dispatcher
 
@@ -68,7 +68,7 @@ class ExecutionCoordinator(BaseMembrane):
 
         # 注入资源锁注册表 (Surgery 7: Semantic Locking)
         try:
-            from resource_lock import ResourceLockRegistry
+            from organs.D_Execution.organs.resource_lock import ResourceLockRegistry
 
             self.lock_registry = ResourceLockRegistry()
         except ImportError:

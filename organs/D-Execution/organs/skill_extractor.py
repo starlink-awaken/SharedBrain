@@ -1,0 +1,55 @@
+# skill_extractor.py
+import time
+from typing import Any
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+class SkillExtractor(BaseMembrane):
+    """
+    技能提取器 (SkillExtractor)：
+    负责从成功的任务执行历史中提取潜在的技能原型，并将其回馈给 D-Genesis。
+    """
+
+    def __init__(self):
+        super().__init__(metadata_path="D-Execution/organs/skill_extractor.py")
+
+    def _handle_extract_from_task(self, params: dict[str, Any]) -> dict[str, Any]:
+        """
+        从特定任务记录中提取技能并回馈给 Genesis。
+        """
+        task_id = params.get("task_id")
+        task_content = params.get("content")
+        task_type = params.get("type", "generic")
+
+        if not task_id or not task_content:
+            return {"status": "error", "message": "Missing task_id or content"}
+
+        print(f"🧠 [SkillExtractor] 检测到高价值任务: {task_id}。启动技能回馈回路...")
+
+        # 通过 bos:// 协议将技能数据发送给 D-Genesis
+        try:
+            # 使用基于包的导入
+            from organs.D_Execution.organs.execution_coordinator import Coordinator
+            
+            genesis_uri = "bos://genesis/archetype/distill"
+            genesis_params = {
+                "component_name": f"skill_{task_type}_{int(time.time())}",
+                "sample_codes": [task_content],
+                "metadata": {
+                    "source_task": task_id,
+                    "extracted_at": time.time()
+                }
+            }
+            
+            # 执行跨域调用
+            receipt = Coordinator.call(genesis_uri, genesis_params)
+            
+            return {
+                "status": "success",
+                "message": "Skill feedback loop triggered",
+                "genesis_receipt": receipt
+            }
+        except Exception as e:
+            return {"status": "error", "message": f"Feedback loop failure: {str(e)}"}
+
+# 全局单例
+Extractor = SkillExtractor()
