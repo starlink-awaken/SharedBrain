@@ -1,6 +1,6 @@
 # 实施计划 (Implementation Plan): 架构迭代 - 神经追踪、沙盒强化与自愈回路
 
-## Phase 1: 神经追踪与可观测性 (Neural Traceability)
+## Phase 1: 神经追踪与可观测性 (Neural Traceability) [checkpoint: ed7e157]
 - [x] Task: 升级 BOSUri 协议支持 Trace 传播
     - [x] 修改 `nucleus/interfaces/bos_uri.py` 支持 trace_id 和 span_id 的传递。
 - [x] Task: 实装分层追踪存储
