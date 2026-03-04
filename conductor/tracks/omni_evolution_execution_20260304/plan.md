@@ -1,17 +1,17 @@
 # 实施计划 (Implementation Plan): SharedBrain B-OS 战略迭代与全域演进实装
 
-## Phase 1: 物理层大扫除 (Physical Layer Hardening)
-- [ ] Task: 建立物理 SSOT 链接
-    - [ ] 编写 `fix_ssot_links.sh` 自动替换 L0-Genome 文件
-    - [ ] 验证 `rule_validator.py` 在软链接下的兼容性
-- [ ] Task: 整合功能域命名空间
-    - [ ] 备份所有 `D_` 和 `D-` 目录
-    - [ ] 执行合并操作并物理删除 `D_` 目录
-    - [ ] 全局搜索替换引用 (regex: `organs\.D_` -> `organs.D-`)
-- [ ] Task: 启用 SQLite WAL 模式
-    - [ ] 重构 `BaseMembrane` 的连接管理逻辑
-    - [ ] 编写混沌测试用例模拟数据库并发写入
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 物理层大扫除' (Protocol in workflow.md)
+## Phase 1: 物理层大扫除 (Physical Layer Hardening) [checkpoint: 3c93760]
+- [x] Task: 建立物理 SSOT 链接 [afd94fc]
+    - [x] 编写 `fix_ssot_links.sh` 自动替换 L0-Genome 文件
+    - [x] 验证 `rule_validator.py` 在软链接下的兼容性
+- [x] Task: 整合功能域命名空间 [5be6e4e]
+    - [x] 备份所有 `D_` 和 `D-` 目录
+    - [x] 执行合并操作并物理删除 `D_` 目录
+    - [x] 建立 Python 兼容的 `D_` 软链接并验证引用兼容性
+- [x] Task: 启用 SQLite WAL 模式 [3d47392]
+    - [x] 重构 `BaseMembrane` 的连接管理逻辑
+    - [x] 编写混沌测试用例模拟数据库并发写入
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 物理层大扫除' (Protocol in workflow.md)
 
 ## Phase 2: 协作与寻址闭环 (Synergy & Routing Closure)
 - [ ] Task: 实现 BOSUri 对象与解析器
