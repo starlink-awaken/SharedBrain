@@ -9,7 +9,7 @@
     - [x] 实现基于 `plotext` 的 EU 趋势折线图组件。
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 视界突破 - 全息 TUI 面板' (Protocol in workflow.md)
 
-## Phase 2: 智能突破 - 真实自主演化 (True Genesis Loop)
+## Phase 2: 智能突破 - 真实自主演化 (True Genesis Loop) [checkpoint: 731c1e0]
 - [x] Task: LLM 修复能力接入 [c254d1b]
     - [x] 在 `ArchetypeExtractor` 中调用 `SynapseHub` 生成 `diff.patch`。
 - [x] Task: 动态风险合并网关 [c254d1b]
