@@ -293,15 +293,79 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             )
             return bool(cursor.fetchone()[0] > 0)
 
+    # 免疫响应配置
+    _violation_window_s: float = 300.0
+    _freeze_threshold: int = 3  # 5分钟内 3 次违规即冻结
+    _auto_heal_threshold: int = 5 # 5分钟内 5 次违规且涉及代码则触发自愈
+
+    def _get_agent_violation_count(self, agent_id: str, window_s: float) -> int:
+        """获取特定 Agent 在时间窗口内的违规次数"""
+        cutoff = time.time() - window_s
+        with self._get_connection() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) FROM audit_logs WHERE agent_id = ? AND timestamp >= ? AND threat_level >= 3",
+                (agent_id, cutoff)
+            ).fetchone()
+            return row[0] if row else 0
+
+    def _apply_dynamic_strategy(self, agent_id: str, last_event: str, last_args: Any):
+        """根据违规频次执行动态惩罚策略"""
+        count = self._get_agent_violation_count(agent_id, self._violation_window_s)
+        
+        if count >= self._auto_heal_threshold:
+            # 策略 B: 全自动修正 (如果是代码相关错误)
+            if any(kw in last_event.lower() for kw in ["open", "write", "compile", "dna"]):
+                self._trigger_auto_heal(agent_id, last_event, last_args)
+        
+        if count >= self._freeze_threshold:
+            # 策略 A: 阻断与冻结
+            self._freeze_agent(agent_id, reason=f"High violation frequency: {count} events in 5m")
+
+    def _freeze_agent(self, agent_id: str, duration: int = 600, reason: str = ""):
+        """冻结 Agent 的执行权限"""
+        frozen_file = os.path.abspath(os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/frozen_agents.db"))
+        # 确保目录存在
+        os.makedirs(os.path.dirname(frozen_file), exist_ok=True)
+        
+        # 使用持久化提供者记录冻结状态
+        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        schema = "CREATE TABLE IF NOT EXISTS frozen_agents (agent_id TEXT PRIMARY KEY, expires_at REAL, reason TEXT)"
+        PersistenceProvider.initialize_db(frozen_file, schema)
+        
+        with PersistenceProvider.get_connection(frozen_file) as conn:
+            conn.execute(
+                "INSERT INTO frozen_agents (agent_id, expires_at, reason) VALUES (?, ?, ?) "
+                "ON CONFLICT(agent_id) DO UPDATE SET expires_at=excluded.expires_at",
+                (agent_id, time.time() + duration, reason)
+            )
+        print(f"❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
+
+    def _trigger_auto_heal(self, agent_id: str, event: str, args: Any):
+        """触发 D-Genesis 的自愈演化回路"""
+        print(f"🧬 [Immunity] High-frequency violations detected for {agent_id}. Triggering Auto-Evolution loop...")
+        try:
+            # 通过内部总线发起自愈请求
+            from organs.D_Execution.organs.execution_coordinator import Coordinator
+            uri = "bos://genesis/archetype/distill" # 借用蒸馏接口模拟自愈请求
+            params = {
+                "component_name": f"auto_fix_{agent_id}_{int(time.time())}",
+                "sample_codes": [str(args)],
+                "metadata": {"reason": "Frequent security violation", "event": event}
+            }
+            Coordinator.call(uri, params)
+        except Exception as e:
+            print(f"⚠️ [Immunity] Failed to trigger auto-heal: {e}")
+
     def log_threat(
         self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int
     ) -> None:
-        """记录威胁事件至 D-Immunity/data/audit_log.db。"""
+        """记录威胁事件并触发动态策略检查"""
         action = "LOGGED"
         if threat_level >= 4:
             action = "PENALTY_REQUIRED"
         elif threat_level >= 2:
             action = "WARNED"
+            
         with self._get_connection() as conn:
             conn.execute(
                 """
@@ -311,6 +375,11 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 (agent_id, event, str(args), threat_level, action),
             )
             conn.commit()
+            
+        # 触发动态惩罚逻辑
+        if threat_level >= 3 and agent_id != "SYSTEM":
+            self._apply_dynamic_strategy(agent_id, event, args)
+
 
     def get_audit_log(self, limit: int = 100) -> list[dict]:
         """获取审计日志"""
