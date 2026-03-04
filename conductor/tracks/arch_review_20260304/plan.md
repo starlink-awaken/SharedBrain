@@ -2,9 +2,9 @@
 
 ## Phase 1: Information Gathering & Code Reading
 - [x] Task: Read `README.md`, `SOUL.md`, and top-level `docs/` files to establish baseline knowledge.
-- [ ] Task: Read and analyze core implementation files in `nucleus/` (Z-Microkernel, Z-Core).
-- [ ] Task: Read and analyze core implementation files in `organs/` (D-Economy, cognitive routing, tool dispatcher, etc.).
-- [ ] Task: Synthesize initial findings and map the current architecture.
+- [x] Task: Read and analyze core implementation files in `nucleus/` (Z-Microkernel, Z-Core).
+- [x] Task: Read and analyze core implementation files in `organs/` (D-Economy, cognitive routing, tool dispatcher, etc.).
+- [x] Task: Synthesize initial findings and map the current architecture.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Information Gathering & Code Reading' (Protocol in workflow.md)
 
 ## Phase 2: Strategic Assessment (战略视角)
