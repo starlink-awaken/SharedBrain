@@ -16,12 +16,12 @@
     - [x] 升级 `@Devil` 逻辑，根据拦截的 Threat Level 决定是自动调用 `StructuralMerger` 还是将补丁放入 Staging 并发出通知。
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 智能突破 - 真实自主演化' (Protocol in workflow.md)
 
-## Phase 3: 物理突破 - 多脑互联 (Distributed HTTP Nodes)
+## Phase 3: 物理突破 - 多脑互联 (Distributed HTTP Nodes) [checkpoint: 7f1a51e]
 - [x] Task: HTTP RPC 中继器实装 [3ea23c5]
     - [x] 在 `nucleus/Z-Microkernel/engine/http_rpc_relay.py` 中实现 HTTP Client 转发。
     - [x] 更新 `URIRouter.resolve`，集成 `Discovery.lookup` 逻辑，实现透明代理转发。
 - [x] Task: 跨进程连通性验证 [3ea23c5]
-    - [x] 编写 `test_distributed_routing.py` 验证路由中继链。
+    - [x] 编写 `test_distributed_routing.py` 验证路由中继链.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 物理突破 - 多脑互联' (Protocol in workflow.md)
 
 ## Phase 4: 代谢突破 - 数字遗忘引擎 (D-Excretion)
