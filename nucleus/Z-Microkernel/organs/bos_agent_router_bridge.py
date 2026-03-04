@@ -55,6 +55,8 @@ def _ensure_db():
     try:
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
         conn = sqlite3.connect(DB_PATH)
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=NORMAL")
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -179,10 +181,30 @@ def agent_send(source, target, phase, summary, content, constraints=""):
 
 def agent_send_envelope(envelope) -> str:
     """Send a MessageEnvelope"""
+    import time
+    from collections import defaultdict
+
+    # Simple in-memory rate limiter (100 messages per minute per source)
+    if not hasattr(agent_send_envelope, "_rate_limits"):
+        agent_send_envelope._rate_limits = defaultdict(list)
+
+    now = time.time()
+    source_history = agent_send_envelope._rate_limits[envelope.source]
+    
+    # Clean up old entries
+    agent_send_envelope._rate_limits[envelope.source] = [t for t in source_history if now - t < 60]
+    
+    if len(agent_send_envelope._rate_limits[envelope.source]) >= 100:
+        print(f"🚫 [Rate Limit] Source '{envelope.source}' exceeded 100 messages/min. Rejecting envelope.")
+        return None
+
+    agent_send_envelope._rate_limits[envelope.source].append(now)
+
     try:
         conn = sqlite3.connect(DB_PATH)
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=NORMAL")
         cursor = conn.cursor()
-        payload_str = (
             json.dumps(envelope.payload)
             if isinstance(envelope.payload, dict)
             else str(envelope.payload)
@@ -209,6 +231,9 @@ def agent_send_envelope(envelope) -> str:
         conn.commit()
         conn.close()
         return envelope.id
+    except sqlite3.OperationalError as e:
+        print(f"⚠️ [Bridge Error] Database locked or unavailable: {e}")
+        return None
     except Exception as e:
         print(f"[Bridge Error] {e}")
         return None

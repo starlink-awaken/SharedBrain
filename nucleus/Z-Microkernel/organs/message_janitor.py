@@ -1,0 +1,105 @@
+"""
+---
+Type: Daemon
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@SecurityLead'
+Layer: Z-Microkernel
+Summary: "Message Janitor for TTL enforcement and dead letter cleanup"
+---
+"""
+
+import sqlite3
+import time
+import threading
+import os
+
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
+
+
+class MessageJanitor:
+    def __init__(self, interval_seconds: int = 60):
+        self.interval = interval_seconds
+        self.running = False
+        self._thread = None
+
+    def start(self):
+        if self.running:
+            return
+        self.running = True
+        self._thread = threading.Thread(target=self._run_loop, daemon=True)
+        self._thread.start()
+        print(f"🧹 [MessageJanitor] Started. Cleaning every {self.interval}s.")
+
+    def stop(self):
+        self.running = False
+        if self._thread:
+            self._thread.join(timeout=2)
+        print("🧹 [MessageJanitor] Stopped.")
+
+    def _run_loop(self):
+        while self.running:
+            try:
+                self.cleanup()
+            except Exception as e:
+                print(f"❌ [MessageJanitor] Error during cleanup: {e}")
+            time.sleep(self.interval)
+
+    def cleanup(self):
+        """Perform TTL enforcement and dead letter cleanup."""
+        now = time.time()
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            # Enable WAL mode for concurrency
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA synchronous=NORMAL")
+            cursor = conn.cursor()
+
+            # 1. TTL Enforcement (delete messages where created_at + ttl < now AND ttl > 0 AND status != 'processed')
+            # For safety, we only delete pending or read messages that have expired.
+            cursor.execute(
+                """
+                DELETE FROM messages 
+                WHERE ttl > 0 
+                AND (created_at + ttl) < ? 
+                AND status IN ('pending', 'read')
+                """,
+                (now,),
+            )
+            ttl_deleted = cursor.rowcount
+
+            # 2. Dead Letter Cleanup (delete any message older than 24 hours, regardless of status)
+            twenty_four_hours_ago = now - (24 * 3600)
+            cursor.execute(
+                """
+                DELETE FROM messages 
+                WHERE created_at < ?
+                """,
+                (twenty_four_hours_ago,),
+            )
+            dead_deleted = cursor.rowcount
+
+            conn.commit()
+            conn.close()
+
+            total_deleted = ttl_deleted + dead_deleted
+            if total_deleted > 0:
+                print(
+                    f"🧹 [MessageJanitor] Cleaned up {total_deleted} messages (TTL: {ttl_deleted}, Dead: {dead_deleted})."
+                )
+
+        except sqlite3.OperationalError as e:
+            print(f"⚠️ [MessageJanitor] Database locked or unavailable: {e}")
+        except Exception as e:
+            print(f"❌ [MessageJanitor] Unexpected error: {e}")
+
+
+if __name__ == "__main__":
+    janitor = MessageJanitor(interval_seconds=10)  # Faster interval for testing
+    janitor.start()
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        janitor.stop()

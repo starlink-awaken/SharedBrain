@@ -221,6 +221,39 @@ class SynapseRegistry:
 
         logger.info(f"Synapse unregistered: {synapse_id}")
         return True
+    def quarantine_synapse(self, synapse_id: str) -> bool:
+        """
+        隔离突触实例（由D-Immunity调用）
+
+        Args:
+            synapse_id: 突触ID
+
+        Returns:
+            True if successfully quarantined
+        """
+        with self._lock:
+            if synapse_id not in self._synapses:
+                return False
+
+            record = self._synapses[synapse_id]
+            record.status = SynapseStatus.OFFLINE
+            record.metadata["quarantined"] = True
+
+            # Skip persistence for in-memory database
+            if self.db_path == ":memory:":
+                logger.warning(f"🛡️ Synapse quarantined: {synapse_id}")
+                return True
+
+            # 更新数据库状态
+            with sqlite3.connect(self.db_path, timeout=10) as conn:
+                conn.execute(
+                    "UPDATE synapses SET status = ?, metadata = ? WHERE synapse_id = ?",
+                    (SynapseStatus.OFFLINE.value, json.dumps(record.metadata), synapse_id),
+                )
+                conn.commit()
+
+        logger.warning(f"🛡️ Synapse quarantined: {synapse_id}")
+        return True
 
     def get_synapse(self, synapse_id: str) -> Optional[SynapseRecord]:
         """

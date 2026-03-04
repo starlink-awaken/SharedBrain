@@ -386,9 +386,7 @@ class SynapseRouter:
             # 调用突触的accept方法
             receipt = instance.accept(envelope)
 
-            if receipt.status == "accepted":
-                logger.info(f"Message {envelope.id} dispatched to {synapse_id}")
-                return True, {
+            if receipt.status == "ACCEPTED":
                     "status": "dispatched",
                     "synapse_id": synapse_id,
                     "receipt_id": receipt.envelope_id,
