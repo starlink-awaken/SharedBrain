@@ -1,24 +1,23 @@
 # structural_merger.py
-import difflib
+import ast
 import json
 import os
+import shutil
+from collections import OrderedDict
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 class StructuralMerger:
     """
-    D-Execution 执行域的合并器器官。
-    负责将沙盒中的 SandboxDiff 合并回 Master 工作空间。
-    支持 3-way merge 逻辑与 @Devil 审计集成占位。
+    D-Execution 执行域的高级合并器器官 (v2.0)。
+    支持基于 AST 的 Python 代码结构化合并。
     """
 
     def __init__(self, master_root: Optional[Path] = None):
         self.master_root = master_root or Path(os.environ.get("BOS_ROOT", os.getcwd()))
 
     def merge_staging(self, staging_path: Path) -> dict[str, Any]:
-        """
-        处理 Staging 区域的合并请求。
-        """
+        """处理 Staging 区域的合并请求，优先使用 AST 合并"""
         meta_file = staging_path / ".diff_meta.json"
         if not meta_file.exists():
             return {"status": "error", "message": "Missing diff metadata in staging"}
@@ -27,41 +26,82 @@ class StructuralMerger:
             meta = json.load(f)
 
         results = {
-            "task_id": meta["task_id"],
+            "task_id": meta.get("task_id", "unknown"),
             "merged": [],
             "conflicts": [],
-            "deleted": []
+            "skipped": []
         }
 
-        # 1. 处理新增与修改的文件
-        for rel_path in meta.get("added_files", []) + meta.get("modified_files", []):
+        # 遍历 Staging 中的所有变更文件
+        for rel_path_str in meta.get("added_files", []) + meta.get("modified_files", []):
+            rel_path = Path(rel_path_str)
             src = staging_path / rel_path
             dst = self.master_root / rel_path
             
             if not src.exists():
                 continue
 
-            # 执行简单的覆盖合并（此处未来可扩展为 AST 合并）
-            try:
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                import shutil
-                shutil.copy2(src, dst)
-                results["merged"].append(rel_path)
-            except Exception as e:
-                results["conflicts"].append({"path": rel_path, "error": str(e)})
-
-        # 2. 处理删除文件
-        deleted_file = staging_path / ".deleted_files.json"
-        if deleted_file.exists():
-            with open(deleted_file, "r") as f:
-                to_delete = json.load(f)
-                for rel_path in to_delete:
-                    dst = self.master_root / rel_path
-                    if dst.exists():
-                        dst.unlink()
-                        results["deleted"].append(rel_path)
+            # 只有 Python 文件尝试 AST 合并
+            if rel_path.suffix == ".py" and dst.exists():
+                merge_res = self._ast_merge(dst, src)
+                if merge_res["success"]:
+                    dst.write_text(merge_res["content"], encoding="utf-8")
+                    results["merged"].append(rel_path_str)
+                else:
+                    results["conflicts"].append({"path": rel_path_str, "reason": merge_res["reason"]})
+            else:
+                # 非 Python 文件或新文件，直接覆盖（简单模式）
+                try:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src, dst)
+                    results["merged"].append(rel_path_str)
+                except Exception as e:
+                    results["conflicts"].append({"path": rel_path_str, "error": str(e)})
 
         return {"status": "success", "data": results}
 
-# 全局单例占位
+    def _ast_merge(self, base_file: Path, new_file: Path) -> dict[str, Any]:
+        """
+        执行基于 AST 的增量合并 (Union Strategy)。
+        """
+        try:
+            base_content = base_file.read_text(encoding="utf-8")
+            new_content = new_file.read_text(encoding="utf-8")
+            
+            base_tree = ast.parse(base_content)
+            new_tree = ast.parse(new_content)
+
+            # 获取 base 中的所有节点 ID 映射
+            base_nodes = OrderedDict()
+            other_nodes = [] # 存储 import 等非结构化节点
+            
+            for node in base_tree.body:
+                if isinstance(node, (ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)):
+                    base_nodes[self._node_id(node)] = node
+                else:
+                    other_nodes.append(node)
+
+            # 获取 new 中的结构化节点
+            for node in new_tree.body:
+                if isinstance(node, (ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)):
+                    nid = self._node_id(node)
+                    # 只有当新节点的内容与 base 不同时才执行替换/增加
+                    # 此处简化为直接覆盖/增加
+                    base_nodes[nid] = node
+
+            # 重新组装 final body
+            base_tree.body = other_nodes + list(base_nodes.values())
+            
+            merged_code = ast.unparse(base_tree)
+            return {"success": True, "content": merged_code}
+        except Exception as e:
+            return {"success": False, "reason": f"AST Merge Error: {str(e)}"}
+
+    def _node_id(self, node: ast.AST) -> str:
+        """生成节点的唯一标识（函数名/类名）"""
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)):
+            return f"{type(node).__name__}:{node.name}"
+        return str(hash(ast.dump(node)))
+
+# 全局单例
 Merger = StructuralMerger()
