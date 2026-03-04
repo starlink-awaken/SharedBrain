@@ -16,12 +16,12 @@
     - [x] 测试跨目录读取和恶意死循环脚本的隔离效果。
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 执行沙盒硬隔离' (Protocol in workflow.md)
 
-## Phase 3: 免疫自愈智能路由 (Immune Response Loop)
+## Phase 3: 免疫自愈智能路由 (Immune Response Loop) [checkpoint: d4472fc]
 - [x] Task: 升级 Immunity Guard 状态机 [3ea23c5]
-    - [x] 在 `organs/D-Immunity/organs/immunity_guard.py` 中增加对单 Agent 违规频次的滑动窗口统计。
+    - [x] 在 `organs/D-Immunity/organs/immunity_guard.py` 中增加对单 Agent 违规频次的滑动窗口统计.
 - [x] Task: 实装动态响应策略 [3ea23c5]
-    - [x] 实现阻断冻结逻辑 (写入 `frozen_agents.db`)。
-    - [x] 实现自动向 D-Genesis 发起错误修复任务 (调用 `bos://genesis/archetype/distill`)。
+    - [x] 实现阻断冻结逻辑 (写入 `frozen_agents.db`).
+    - [x] 实现自动向 D-Genesis 发起错误修复任务 (调用 `bos://genesis/archetype/distill`).
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 免疫自愈智能路由' (Protocol in workflow.md)
 
 ## Phase 4: 综合混沌与压力验证 (Chaos & Stress E2E)
