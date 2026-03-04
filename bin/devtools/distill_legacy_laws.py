@@ -29,23 +29,36 @@ def distill():
         
         for protocol, keywords in MAPPING_ORDER:
             if any(kw in name for kw in keywords) or any(kw in content_lower for kw in keywords):
+                # 提取完整的正文内容（去除 YAML frontmatter）
                 content_body = content
                 frontmatter_match = re.search(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL | re.MULTILINE)
                 if frontmatter_match:
                     content_body = content[frontmatter_match.end():].strip()
                 
+                # 清洗无意义的形式化占位符 (e.g., "Something ≝ { ... }")
+                content_body = re.sub(r"^[A-Za-z0-9_]+\s*≝\s*\{\s*\.\.\.\s*\}\s*$", "", content_body, flags=re.MULTILINE)
+                # 清洗空的代码块 ```\n\n```
+                content_body = re.sub(r"```[a-z]*\s*\n\s*```", "", content_body)
+                
+                # 建立一个清晰的子标题
                 header = f"### 源自: {file_path.name}\n"
-                content_map[protocol].append(header + content_body + "\n\n---\n")
+                
+                # 直接添加完整正文
+                content_map[protocol].append(header + content_body.strip() + "\n\n---\n")
                 assigned = True
                 break
         
         if not assigned:
-            # 默认归入交响乐协议
+            # 默认归入交响乐协议，同样保留完整内容并清洗
             content_body = content
             frontmatter_match = re.search(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL | re.MULTILINE)
             if frontmatter_match:
                 content_body = content[frontmatter_match.end():].strip()
-            content_map["symphony_collective_protocol.md"].append(f"### [未分类/通用] 源自: {file_path.name}\n{content_body}\n\n---\n")
+                
+            content_body = re.sub(r"^[A-Za-z0-9_]+\s*≝\s*\{\s*\.\.\.\s*\}\s*$", "", content_body, flags=re.MULTILINE)
+            content_body = re.sub(r"```[a-z]*\s*\n\s*```", "", content_body)
+            
+            content_map["symphony_collective_protocol.md"].append(f"### [未分类/通用] 源自: {file_path.name}\n{content_body.strip()}\n\n---\n")
 
     # 写入目标文件
     for protocol, fragments in content_map.items():
