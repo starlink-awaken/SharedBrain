@@ -1,14 +1,6 @@
 {
-<<<<<<< Updated upstream
   "memory_create_latency": 0.003357167006470263,
   "agent_create_latency": 0.00377279199892655,
   "test_metric": 100.0,
   "economy_create_latency": 0.02012167009525001
 }
-=======
-  "memory_create_latency": 0.013059316901490092,
-  "agent_create_latency": 0.014452888863161206,
-  "economy_create_latency": 0.08173431968316436,
-  "test_metric": 100.0
-}
->>>>>>> Stashed changes
