@@ -15,5 +15,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [x] **Track: 架构迭代 - 神经追踪、沙盒强化与自愈回路**
-*Link: [./tracks/arch_iteration_trace_sandbox_immune_20260304/](./tracks/arch_iteration_trace_sandbox_immune_20260304/)*
+- [x] **Track: SharedBrain B-OS 全域演进端到端实装**
+*Link: [./tracks/omni_evolution_e2e_20260304/](./tracks/omni_evolution_e2e_20260304/)*
