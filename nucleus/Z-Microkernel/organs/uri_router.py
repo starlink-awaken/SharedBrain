@@ -26,6 +26,8 @@ from collections.abc import Callable
 from threading import RLock
 from typing import Any
 
+from nucleus.interfaces.bos_uri import BOSUri
+
 try:
     from metrics import counter, gauge, histogram
 except ImportError:
@@ -263,21 +265,10 @@ class URIRouter:
         self._resolve_total.inc()
 
         try:
-            # 验证 URI 格式
-            if not uri.startswith("bos://"):
-                raise ValueError(f"Invalid URI scheme. Expected 'bos://', got '{uri}'")
-
-            # 解析 URI
-            path = uri[6:]  # 移除 'bos://'
-            parts = path.split("/")
-
-            if len(parts) < 2:
-                raise ValueError(
-                    f"Invalid URI format: {uri}. Expected bos://domain/resource[/action]"
-                )
-
-            domain = parts[0]
-            resource = parts[1]
+            # 使用 BOSUri 进行严谨解析
+            parsed = BOSUri.parse(uri)
+            domain = parsed.domain
+            resource = parsed.resource
 
             # 验证 domain
             if domain not in self.routes:

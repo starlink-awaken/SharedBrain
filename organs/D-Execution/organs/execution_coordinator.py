@@ -98,23 +98,16 @@ class ExecutionCoordinator(BaseMembrane):
         # 执行代谢检查
         self._constraint_check(f"uri_call: {uri}")
 
-        # 解析 URI
-        if not uri.startswith("bos://"):
-            return {
-                "status": "error",
-                "message": f"Invalid URI scheme. Expected 'bos://', got '{uri}'",
-            }
+        try:
+            # 使用 BOSUri 进行严谨解析
+            from nucleus.interfaces.bos_uri import BOSUri
+            parsed = BOSUri.parse(uri)
+            domain = parsed.domain
+            resource = parsed.resource
+            action = parsed.action
 
-        # 移除 bos:// 前缀
-        path = uri[6:]
-        parts = path.split("/")
-
-        if len(parts) < 2:
-            return {"status": "error", "message": f"Invalid URI format: {uri}"}
-
-        domain = parts[0]
-        resource = parts[1]
-        action = parts[2] if len(parts) > 2 else None
+        except Exception as e:
+            return {"status": "error", "message": f"URI Parse Error: {str(e)}"}
 
         # 记录执行日志
         log_entry = {
