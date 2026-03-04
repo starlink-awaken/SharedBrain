@@ -19,11 +19,11 @@
 - [x] Task: Draft the `Campaign_Assessment.md` document in `docs/20-architecture/`.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Campaign Assessment (战役视角)' (Protocol in workflow.md)
 
-## Phase 4: Tactical Assessment (战术视角)
+## Phase 4: Tactical Assessment (战术视角) [checkpoint: 370918f]
 - [x] Task: Conduct a code-level review to validate findings and evaluate the concrete implementation of routing, metabolism, and locks.
 - [x] Task: Identify tactical defects, such as missing validations, inefficient algorithms, or technical debt.
 - [x] Task: Draft the `Tactical_Assessment.md` document in `docs/20-architecture/`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Tactical Assessment (战术视角)' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Tactical Assessment (战术视角)' (Protocol in workflow.md)
 
 ## Phase 5: Final Review & Report Consolidation
 - [ ] Task: Review all three documents for consistency, objectivity, and actionable recommendations.
