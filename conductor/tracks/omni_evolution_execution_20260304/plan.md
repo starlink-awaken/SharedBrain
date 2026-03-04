@@ -36,9 +36,11 @@
     - [x] 实现规则前缀树 (Trie) 或哈希缓存以优化匹配性能
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 韧性神经与治理蒸馏' (Protocol in workflow.md)
 
-## Phase 4: 全域演进原型 (Future Fractal Prototype)
-- [ ] Task: 全域寻址原型 (DHT Routing)
-    - [ ] 实现基于 P2P 的服务发现原型
-- [ ] Task: 技能提取闭环实装
-    - [ ] 连通 `D-Execution` 与 `D-Genesis` 的 DNA 回馈回路
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 全域演进原型' (Protocol in workflow.md)
+## Phase 4: 全域演进原型 (Future Fractal Prototype) [checkpoint: 75e82e7]
+- [x] Task: 全域寻址原型 (DHT Routing) [5168d9f]
+    - [x] 实现基于 SQLite 共享注册表的分布式发现原型
+    - [x] 验证多节点服务注册与寻址逻辑
+- [x] Task: 技能提取闭环实装 [5168d9f]
+    - [x] 连通 `D-Execution` 与 `D-Genesis` 的 DNA 回馈回路
+    - [x] 实装 `SkillExtractor` 并通过集成测试验证闭环
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 全域演进原型' (Protocol in workflow.md)
