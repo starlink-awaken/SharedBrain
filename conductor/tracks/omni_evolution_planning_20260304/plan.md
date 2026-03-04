@@ -1,9 +1,9 @@
 # 实施计划 (Implementation Plan): SharedBrain B-OS 长期战略全域规划
 
 ## Phase 1: 架构与现状深度评估 (Architecture & Gap Assessment)
-- [ ] Task: 梳理现存 Z-Spore/Z-Core (SSOT) 真值源漂移逻辑
-    - [ ] 分析同步脚本 `bin/devtools/sync_ssot.py` 与验证层
-    - [ ] 撰写 SSOT 清理及软链接重构或强制同步方案
+- [x] Task: 梳理现存 Z-Spore/Z-Core (SSOT) 真值源漂移逻辑
+    - [x] 分析同步脚本 `bin/devtools/sync_ssot.py` 与验证层
+    - [~] 撰写 SSOT 清理及软链接重构或强制同步方案
 - [ ] Task: 深入评估 D-Execution 沙盒与 Symphony Protocol 缺陷
     - [ ] 调研沙盒差异 (Diffing) 方案，规划 `@Devil` 审查者集成设计
 - [ ] Task: 规划微内核与记忆域/免疫域扩展
