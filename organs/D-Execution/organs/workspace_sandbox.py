@@ -336,12 +336,33 @@ class WorkspaceSandbox(BaseMembrane):
         return self._diff_summary or {}
 
     def get_diff_patch(self, file_path: str) -> str | None:
-        """获取特定文件的差异补丁（未来实现）。
+        """获取特定文件的差异补丁。
 
-        目前返回None，未来可以集成 diff 库。
+        使用 difflib 生成统一差异格式 (Unified Diff)。
         """
-        # TODO: 使用 difflib 生成统一差异格式
-        return None
+        import difflib
+        
+        if file_path not in self._modified_files:
+            return None
+            
+        src_file = os.path.join(self.source_path, file_path)
+        dst_file = os.path.join(self.workspace_path, file_path)
+        
+        try:
+            with open(src_file, 'r', encoding='utf-8') as f1, open(dst_file, 'r', encoding='utf-8') as f2:
+                src_lines = f1.readlines()
+                dst_lines = f2.readlines()
+                
+            diff = difflib.unified_diff(
+                src_lines, dst_lines,
+                fromfile=f"a/{file_path}",
+                tofile=f"b/{file_path}",
+                lineterm=''
+            )
+            return ''.join(diff)
+        except Exception as e:
+            logger.error(f"生成差异补丁失败 {file_path}: {e}")
+            return None
 
     def validate_internal_state(self):
         """验证内部状态（BaseMembrane 要求）。"""

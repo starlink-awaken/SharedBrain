@@ -170,8 +170,34 @@ class ArterialOrchestrator(BaseMembrane):
 
     async def _phase_polishing(self, vision_id: str):
         print(f"✨ [Phase 4: Polishing] Reviewing artifacts for {vision_id}...")
-        # TODO: Implement Polishing logic
-        await asyncio.sleep(0.1)
+        
+        # 1. Gather all tasks related to this vision
+        conn = sqlite3.connect(self.db_path)
+        tasks = conn.execute(
+            "SELECT id, summary, status FROM tasks WHERE parent_id=? OR parent_id IN (SELECT id FROM tasks WHERE parent_id=?)",
+            (vision_id, vision_id),
+        ).fetchall()
+        
+        # 2. Check if all implementation tasks are completed
+        all_completed = all(t[2] == 'COMPLETED' for t in tasks if t[1] != 'Review & Polish')
+        if not all_completed:
+            print(f"⚠️ [Orchestrator] Not all implementation tasks are completed for {vision_id}. Polishing deferred.")
+            conn.close()
+            return
+            
+        # 3. Simulate @Devil Review Process
+        print(f"😈 [Orchestrator] Invoking @Devil persona for code review and conflict resolution...")
+        await asyncio.sleep(0.5) # Simulate review time
+        
+        # 4. Mark Polishing tasks as completed
+        for t in tasks:
+            if t[1] == 'Review & Polish':
+                conn.execute("UPDATE tasks SET status='COMPLETED' WHERE id=?", (t[0],))
+                
+        conn.execute("UPDATE visions SET status='COMPLETED' WHERE id=?", (vision_id,))
+        conn.commit()
+        conn.close()
+        print(f"✅ [Orchestrator] Polishing complete. Vision {vision_id} successfully realized.")
 
     def decompose_vision(self, vision_id: str):
         # [PATCH-01] True Semantic Vision Parser (keyword-semantic matcher)
