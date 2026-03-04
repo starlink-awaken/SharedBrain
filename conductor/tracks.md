@@ -12,8 +12,3 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: System Refinement and Architectural Loop Closure**
 *Link: [./tracks/system_refinement_20260303/](./tracks/system_refinement_20260303/)*
-
----
-
-- [x] **Track: SharedBrain B-OS 战略迭代与全域演进**
-*Link: [./tracks/omni_evolution_execution_20260304/](./tracks/omni_evolution_execution_20260304/)*
