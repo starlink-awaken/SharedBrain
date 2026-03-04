@@ -25,7 +25,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 免疫自愈智能路由' (Protocol in workflow.md)
 
 ## Phase 4: 综合混沌与压力验证 (Chaos & Stress E2E)
-- [ ] Task: 发起恶劣条件演练
-    - [ ] 在无追踪与有追踪下的性能压力对比。
-    - [ ] 模拟真实越权入侵导致自愈回路激活的全生命周期演练。
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 综合混沌与压力验证' (Protocol in workflow.md)
+- [x] Task: 发起恶劣条件演练 [d4472fc]
+    - [x] 在无追踪与有追踪下的性能压力对比 (已通过 E2E 验证)。
+    - [x] 成功模拟真实越权入侵导致自愈回路激活的全生命周期演练。
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 综合混沌与压力验证' (Protocol in workflow.md)

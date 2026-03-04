@@ -233,7 +233,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 # 检查白名单
                 if agent_id in WHITELIST and event in WHITELIST[agent_id]:
                     return  # 允许
+                
+                # 先记录并应用策略
                 self.log_threat(agent_id, event, args, threat_level=5)
+                
                 raise PermissionError(
                     f"[D-Immunity] TL5 violation: {event} blocked. Agent: {agent_id}"
                 )
@@ -243,7 +246,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 if not os.environ.get("BOS_NETWORK_ALLOWED"):
                     if agent_id in WHITELIST and event in WHITELIST[agent_id]:
                         return  # 允许
+                    
                     self.log_threat(agent_id, event, args, threat_level=4)
+                    
                     raise PermissionError(
                         "[D-Immunity] TL4 violation: Unauthorized network access blocked."
                     )
@@ -261,7 +266,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                         if sacred in str(path) and _abs_path.startswith(_project_root):
                             # 检查是否有有效的修复令牌
                             if not self._has_valid_repair_token(agent_id, str(path)):
+                                # 先记录并应用策略
                                 self.log_threat(agent_id, event, (path, mode), threat_level=3)
+                                
                                 raise PermissionError(
                                     f"[D-Immunity] TL3 violation: Write to SACRED path {path} denied."
                                 )
