@@ -20,12 +20,12 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 架构设计文档输出' (Protocol in workflow.md)
 
 ## Phase 3: 实施路线图与修复清单编排 (Roadmap & Fix Recommendations)
-- [ ] Task: 制定长期的冲刺与重构 Milestone
-    - [ ] 切分核心断层治理任务 (P0 到 P4)
-    - [ ] 定义每个里程碑的验收标准
-- [ ] Task: 产出各层修复建议清单
-    - [ ] 提供 D-Execution 差异合并的代码级建议
-    - [ ] 提供微内核服务发现机制的技术选型
+- [x] Task: 制定长期的冲刺与重构 Milestone [c1dc156]
+    - [x] 切分核心断层治理任务 (P0 到 P4)
+    - [x] 定义每个里程碑的验收标准
+- [x] Task: 产出各层修复建议清单 [05c5ac8]
+    - [x] 提供 D-Execution 差异合并的代码级建议
+    - [x] 提供微内核服务发现机制的技术选型
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: 实施路线图与修复清单编排' (Protocol in workflow.md)
 
 ## Phase 4: 战略评审与终版定稿 (Strategic Review & Finalization)
