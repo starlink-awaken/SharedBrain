@@ -15,5 +15,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 架构迭代 - 神经追踪、沙盒强化与自愈回路**
+- [x] **Track: 架构迭代 - 神经追踪、沙盒强化与自愈回路**
 *Link: [./tracks/arch_iteration_trace_sandbox_immune_20260304/](./tracks/arch_iteration_trace_sandbox_immune_20260304/)*
