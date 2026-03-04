@@ -52,7 +52,7 @@ class MNode:
     ttl: float = 3600.0
     sacred: bool = False
     tags: list[str] = field(default_factory=list)
-
+    vector: Any = None  # numpy array
     def calculate_weight(self, now: float, lambda_val: float = 0.0001) -> float:
         if self.sacred:
             return 1.0
@@ -113,7 +113,8 @@ class HoloMemory(BaseMembrane):
                 last_accessed REAL    NOT NULL,
                 access_count  INTEGER NOT NULL DEFAULT 0,
                 sacred        INTEGER NOT NULL DEFAULT 0,
-                tags          TEXT    NOT NULL DEFAULT '[]'
+                tags          TEXT    NOT NULL DEFAULT '[]',
+                vector        BLOB
             );"""
             )
             conn.execute(
@@ -122,6 +123,14 @@ class HoloMemory(BaseMembrane):
                 key        TEXT  NOT NULL,
                 deleted_at REAL  NOT NULL DEFAULT (unixepoch('now', 'subsec')),
                 reason     TEXT  NOT NULL
+            );"""
+            )
+            conn.execute(
+                """
+            CREATE VIRTUAL TABLE IF NOT EXISTS ltm_fts USING fts5(
+                key UNINDEXED,
+                value,
+                tags
             );"""
             )
             conn.execute(
@@ -219,11 +228,27 @@ class HoloMemory(BaseMembrane):
             self._add_tombstone(key, "ttl_expired_low_weight")
             return False
 
+        # Generate embedding if not present
+        if node.vector is None:
+            try:
+                import sys
+                import os
+                _memory_path = os.path.join(os.environ.get("BOS_ROOT", os.getcwd()), "organs", "D-Memory", "organs")
+                if _memory_path not in sys.path:
+                    sys.path.insert(0, _memory_path)
+                from embedding_engine import EmbeddingEngine
+                engine = EmbeddingEngine()
+                node.vector = engine.get_embedding(node.value)
+            except ImportError:
+                pass
+                
+        vector_blob = node.vector.tobytes() if node.vector is not None else None
+
         with self._get_connection() as conn:
             conn.execute(
                 """
-            INSERT OR REPLACE INTO ltm_nodes (key, value, importance, entropy, created_at, last_accessed, access_count, sacred, tags)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT OR REPLACE INTO ltm_nodes (key, value, importance, entropy, created_at, last_accessed, access_count, sacred, tags, vector)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
                 (
                     node.key,
@@ -235,7 +260,15 @@ class HoloMemory(BaseMembrane):
                     node.access_count,
                     1 if node.sacred else 0,
                     json.dumps(node.tags),
+                    vector_blob,
                 ),
+            )
+            
+            # Update FTS
+            conn.execute("DELETE FROM ltm_fts WHERE key = ?", (node.key,))
+            conn.execute(
+                "INSERT INTO ltm_fts (key, value, tags) VALUES (?, ?, ?)",
+                (node.key, node.value, " ".join(node.tags))
             )
             conn.commit()
         return True
@@ -259,8 +292,10 @@ class HoloMemory(BaseMembrane):
 
         if found:
             self._add_tombstone(key, "explicit")
+            with self._get_connection() as conn:
+                conn.execute("DELETE FROM ltm_fts WHERE key = ?", (key,))
+                conn.commit()
         return found
-
     def run_gc(self) -> dict[str, Any]:
         """垃圾回收。"""
         start_time = time.time()
@@ -315,6 +350,94 @@ class HoloMemory(BaseMembrane):
             res = conn.execute("PRAGMA integrity_check").fetchone()[0]
             return res == "ok"
 
+    def keyword_search(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
+        """Full-text search using FTS5."""
+        with self._get_connection() as conn:
+            # Use simple query syntax for FTS5
+            # Replace spaces with AND to match all words
+            fts_query = " AND ".join([f'"{w}"' for w in query.split() if w.strip()])
+            if not fts_query:
+                return []
+                
+            try:
+                rows = conn.execute(
+                    """
+                    SELECT n.key, n.value, n.importance, n.entropy, n.sacred, f.rank 
+                    FROM ltm_fts f 
+                    JOIN ltm_nodes n ON f.key = n.key 
+                    WHERE ltm_fts MATCH ? 
+                    ORDER BY f.rank 
+                    LIMIT ?
+                    """,
+                    (fts_query, limit)
+                ).fetchall()
+            except sqlite3.OperationalError as e:
+                print(f"⚠️ [HoloMemory] FTS search error: {e}")
+                return []
+                
+            # Update access count
+            if rows:
+                now = time.time()
+                for r in rows:
+                    conn.execute("UPDATE ltm_nodes SET last_accessed = ?, access_count = access_count + 1 WHERE key = ?", (now, r["key"]))
+                conn.commit()
+                
+            return [dict(r) for r in rows]
+
+    def semantic_search(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
+        """Vector similarity search using sentence-transformers."""
+        try:
+            import sys
+            import os
+            _memory_path = os.path.join(os.environ.get("BOS_ROOT", os.getcwd()), "organs", "D-Memory", "organs")
+            if _memory_path not in sys.path:
+                sys.path.insert(0, _memory_path)
+            from embedding_engine import EmbeddingEngine
+            import numpy as np
+        except ImportError:
+            print("⚠️ [HoloMemory] semantic_search requires numpy and embedding_engine.")
+            return []
+            
+        engine = EmbeddingEngine()
+        query_vec = engine.get_embedding(query)
+        if query_vec is None:
+            return []
+            
+        with self._get_connection() as conn:
+            rows = conn.execute("SELECT key, value, vector, importance, entropy, sacred FROM ltm_nodes WHERE vector IS NOT NULL").fetchall()
+            
+        results = []
+        for r in rows:
+            vec_bytes = r["vector"]
+            if not vec_bytes:
+                continue
+            node_vec = np.frombuffer(vec_bytes, dtype=np.float32)
+            
+            # Cosine similarity
+            norm_q = np.linalg.norm(query_vec)
+            norm_n = np.linalg.norm(node_vec)
+            if norm_q == 0 or norm_n == 0:
+                continue
+            similarity = np.dot(query_vec, node_vec) / (norm_q * norm_n)
+            
+            # Convert sqlite3.Row to dict and remove vector to save memory in response
+            r_dict = dict(r)
+            del r_dict["vector"]
+            r_dict["similarity"] = float(similarity)
+            results.append((similarity, r_dict))
+            
+        results.sort(key=lambda x: x[0], reverse=True)
+        top_results = [r[1] for r in results[:limit]]
+        
+        # Update access count
+        if top_results:
+            now = time.time()
+            with self._get_connection() as conn:
+                for r in top_results:
+                    conn.execute("UPDATE ltm_nodes SET last_accessed = ?, access_count = access_count + 1 WHERE key = ?", (now, r["key"]))
+                conn.commit()
+                
+        return top_results
 
 if __name__ == "__main__":
     pass
