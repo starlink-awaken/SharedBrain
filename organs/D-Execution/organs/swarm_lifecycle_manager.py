@@ -91,6 +91,39 @@ try:
 except ImportError:
     _HAS_SYNAPSE_REGISTRY = False
 
+try:
+    from nucleus.Z_Microkernel.organs.metabolic_watchdog import MetabolicWatchdog
+
+    _HAS_WATCHDOG = True
+except ImportError:
+    _HAS_WATCHDOG = False
+
+try:
+    from organs.D_Economy.organs.nectar_engine import NectarEngine
+    from organs.D_Genesis.organs.crystallization_gate import CrystallizationGate
+
+    _HAS_REWARD_ENGINES = True
+except ImportError:
+    try:
+        from organs.D_Economy.organs.nectar_engine import NectarEngine  # type: ignore[no-redef]
+        from organs.D_Genesis.organs.crystallization_gate import CrystallizationGate  # type: ignore[no-redef]
+
+        _HAS_REWARD_ENGINES = True
+    except Exception:
+        _HAS_REWARD_ENGINES = False
+
+try:
+    from organs.D_Execution.organs.engine.swarm_result_collector import SwarmResultCollector
+
+    _HAS_RESULT_COLLECTOR = True
+except ImportError:
+    try:
+        from engine.swarm_result_collector import SwarmResultCollector  # type: ignore[no-redef]
+
+        _HAS_RESULT_COLLECTOR = True
+    except ImportError:
+        _HAS_RESULT_COLLECTOR = False
+
 logger = logging.getLogger(__name__)
 
 # ─── Valid state transitions ───────────────────────────────────────────────────
@@ -152,8 +185,36 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             except Exception as exc:
                 logger.warning(f"[SwarmLifecycleManager] SynapseRegistry unavailable: {exc}")
 
+        # MetabolicWatchdog integration (optional)
+        self._watchdog: Any | None = None
+        if _HAS_WATCHDOG:
+            try:
+                self._watchdog = MetabolicWatchdog()
+                self._watchdog.set_state_callback(self.update_state)
+                self._watchdog.start()
+                logger.info("[SwarmLifecycleManager] MetabolicWatchdog started.")
+            except Exception as exc:
+                logger.warning(f"[SwarmLifecycleManager] MetabolicWatchdog unavailable: {exc}")
+                self._watchdog = None
+
+        # NectarEngine + CrystallizationGate integration (optional)
+        self._nectar_engine: Any | None = None
+        self._crystal_gate: Any | None = None
+        if _HAS_REWARD_ENGINES:
+            try:
+                self._nectar_engine = NectarEngine()
+                self._crystal_gate = CrystallizationGate()
+                logger.info("[SwarmLifecycleManager] NectarEngine + CrystallizationGate ready.")
+            except Exception as exc:
+                logger.warning(f"[SwarmLifecycleManager] Reward engines unavailable: {exc}")
+                self._nectar_engine = None
+                self._crystal_gate = None
+
         # Callbacks: worker_id → callable, invoked on state change
         self._state_change_callbacks: list[Callable[[str, WorkerState, WorkerState], None]] = []
+
+        # Result collector — started in initialize()
+        self._result_collector: "SwarmResultCollector | None" = None
 
         self.initialize()
 
@@ -161,10 +222,24 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     def initialize(self) -> None:
         super().initialize()
+        # Start the result collector so workers can write back TaskResults
+        if _HAS_RESULT_COLLECTOR:
+            try:
+                self._result_collector = SwarmResultCollector(
+                    result_callback=self._safe_record_task_result
+                )
+                self._result_collector.start()
+            except Exception as exc:
+                logger.warning(
+                    "[SwarmLifecycleManager] SwarmResultCollector failed to start: %s", exc
+                )
         logger.info("[SwarmLifecycleManager] Initialized.")
 
     def shutdown(self) -> None:
         """Reap all active workers on shutdown."""
+        if self._result_collector is not None:
+            self._result_collector.stop()
+            self._result_collector = None
         with self._lock:
             active_ids = [
                 wid for wid, h in self._workers.items() if h.state not in (WorkerState.REAPED,)
@@ -174,6 +249,12 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 self.reap_by_id(wid, reason="SwarmLifecycleManager.shutdown")
             except Exception as exc:
                 logger.warning(f"[SwarmLifecycleManager] Shutdown reap error for {wid}: {exc}")
+        # Stop the watchdog daemon thread
+        if self._watchdog is not None:
+            try:
+                self._watchdog.shutdown()
+            except Exception as exc:
+                logger.debug(f"[SwarmLifecycleManager] Watchdog shutdown error: {exc}")
         super().shutdown()
 
     # ─── ISwarmLifecycle implementation ──────────────────────────────────────
@@ -258,6 +339,13 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             f"reason='{reason}'"
         )
 
+        # Unwatch from MetabolicWatchdog BEFORE process termination (prevents kill race)
+        if self._watchdog is not None:
+            try:
+                self._watchdog.unwatch(worker_id)
+            except Exception as exc:
+                logger.debug(f"[SwarmLifecycleManager] Watchdog.unwatch skipped: {exc}")
+
         # Terminate the subprocess
         try:
             self._hatcher.terminate(worker_id, reason=reason)
@@ -279,6 +367,39 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         with self._lock:
             self._bundles[worker_id] = bundle
 
+        # Calculate and distribute nectar rewards
+        if self._nectar_engine is not None and bundle.task_results:
+            try:
+                total_nectar = 0.0
+                for result in bundle.task_results:
+                    task_budget = result.eu_consumed * 1.5  # estimate from consumed EU
+                    nectar = self._nectar_engine.calculate_reward(result, task_budget)
+                    total_nectar += nectar
+                if total_nectar > 0:
+                    self._nectar_engine.distribute(worker_id, total_nectar)
+                    bundle.nectar_earned = total_nectar
+                    logger.info(
+                        f"[SwarmLifecycleManager] 💰 Nectar {total_nectar:.1f} EU "
+                        f"distributed to '{worker_id}'"
+                    )
+            except Exception as exc:
+                logger.warning(f"[SwarmLifecycleManager] Nectar calculation skipped: {exc}")
+
+        # Evaluate worker bundle for crystallization
+        if self._crystal_gate is not None:
+            try:
+                omega = self._crystal_gate.evaluate(bundle)
+                if self._crystal_gate.scorer.meets_threshold(bundle):
+                    proposal = self._crystal_gate.propose(bundle)
+                    committed = self._crystal_gate.commit_with_bundle(proposal, bundle)
+                    if committed:
+                        logger.info(
+                            f"[SwarmLifecycleManager] 💎 Worker '{worker_id}' "
+                            f"crystallized (Ω={omega:.3f})"
+                        )
+            except Exception as exc:
+                logger.warning(f"[SwarmLifecycleManager] Crystallization skipped: {exc}")
+
         logger.info(
             f"[SwarmLifecycleManager] ✅ Worker '{worker_id}' reaped. "
             f"tasks={bundle.total_tasks} success={bundle.successful_tasks} "
@@ -299,6 +420,23 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 state machine.
         """
         self._transition_state(worker_id, new_state, _from=None)
+
+    def _safe_record_task_result(self, result: TaskResult) -> None:
+        """Callback shim used by :class:`SwarmResultCollector`.
+
+        Wraps :meth:`record_task_result` and downgrades
+        :class:`WorkerNotFoundError` to a debug log so CLI workers that were
+        spawned outside of this manager (e.g. standalone ``CliAvatarWorker``
+        processes) do not cause unhandled exceptions in the collector thread.
+        """
+        try:
+            self.record_task_result(result)
+        except WorkerNotFoundError:
+            logger.debug(
+                "[SwarmLifecycleManager] TaskResult for unregistered worker '%s' "
+                "received via bus — ignored (CLI worker not tracked by this manager).",
+                result.worker_id,
+            )
 
     def record_task_result(self, result: TaskResult) -> None:
         """Append a completed TaskResult to the worker's accumulating bundle data.
@@ -418,6 +556,16 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         with self._lock:
             self._workers.pop(placeholder_id, None)
             self._workers[handle.worker_id] = handle
+
+        # Wire watchdog monitoring for this worker
+        if self._watchdog is not None:
+            try:
+                self._watchdog.watch(handle)
+            except Exception as exc:
+                logger.warning(
+                    f"[SwarmLifecycleManager] Watchdog.watch failed for "
+                    f"'{handle.worker_id}': {exc}"
+                )
 
         logger.info(
             f"[SwarmLifecycleManager] ✅ Spawned worker='{handle.worker_id}' "

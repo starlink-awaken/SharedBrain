@@ -15,12 +15,22 @@ import time
 
 logger = logging.getLogger("bos_daemon.swarm")
 
+# Daemon-level SwarmLifecycleManager singleton
+_swarm_manager = None
+_cli_workers = []
+
+
+def get_lifecycle_manager():
+    """Return the daemon-level SwarmLifecycleManager singleton."""
+    return _swarm_manager
+
 
 def start_swarm_standby_workers():
     """
     启动并挂起默认的群体被动 Worker (Passive Workers)。
     这包括普通的基于 API 轮询的 Worker，以及包装外部 CLI 的 CliAvatarWorker。
     """
+    global _swarm_manager, _cli_workers
     try:
         project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
         sys.path.insert(0, os.path.join(project_root, "nucleus"))
@@ -87,6 +97,14 @@ def start_swarm_standby_workers():
         )
         t.start()
 
+    # NEW: Initialize SwarmLifecycleManager as daemon-level singleton
+    try:
+        from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
+        _swarm_manager = SwarmLifecycleManager()
+        logger.info("🧬 SwarmLifecycleManager initialized and ready for on-demand hatching.")
+    except Exception as e:
+        logger.warning(f"SwarmLifecycleManager unavailable: {e}")
+
     # 2. Start the CLI-Avatar (Process-Possessed) Workers
     # For demonstration in the OS, we wrap a safe read-only CLI or echo.
     cli_workforce = [
@@ -98,8 +116,7 @@ def start_swarm_standby_workers():
         }
     ]
 
-    # Store references to avoid garbage collection
-    global _cli_workers
+    # Store references to avoid garbage collection (global declared at top of function)
     _cli_workers = []
 
     for cw in cli_workforce:

@@ -23,6 +23,7 @@ Summary: '智能体编排器 v4.2 (Surgery 2)：消除硬编码路由，接入 C
 # 职责: 负责意图的物理拆解、任务落盘、以及基于总线的物理指派。
 
 import asyncio
+import logging
 import os
 import sqlite3
 import sys
@@ -32,6 +33,8 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from base_membrane import BaseMembrane
+
+logger = logging.getLogger("bos.arterial_orchestrator")
 
 
 # --- AgentOrchestratorInterface (契约接口) ---
@@ -69,6 +72,13 @@ class ArterialOrchestrator(BaseMembrane):
         # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)
         self._registry = CapabilityRegistry() if CapabilityRegistry is not None else None
         self._ensure_schema()
+        # SemanticOrchestrator — lazy wiring for enhanced vision decomposition
+        self._semantic_orchestrator = None
+        try:
+            from semantic_orchestrator import SemanticOrchestrator
+            self._semantic_orchestrator = SemanticOrchestrator()
+        except ImportError:
+            pass
 
     def _ensure_schema(self) -> None:
         """确保数据库 schema 存在（幂等）"""
@@ -200,6 +210,16 @@ class ArterialOrchestrator(BaseMembrane):
         print(f"✅ [Orchestrator] Polishing complete. Vision {vision_id} successfully realized.")
 
     def decompose_vision(self, vision_id: str):
+        """Decompose a vision into tasks. Uses SemanticOrchestrator if available."""
+        if self._semantic_orchestrator is not None:
+            try:
+                tasks = self._semantic_orchestrator.decompose_vision_compat(vision_id)
+                if tasks:
+                    logger.info(f"[Orchestrator] SemanticOrchestrator decomposed {len(tasks)} tasks for vision {vision_id}")
+                    return tasks
+            except Exception as exc:
+                logger.warning(f"[Orchestrator] SemanticOrchestrator failed, falling back: {exc}")
+        # Original legacy decompose logic follows...
         # [PATCH-01] True Semantic Vision Parser (keyword-semantic matcher)
         conn = sqlite3.connect(self.db_path)
         row = conn.execute("SELECT content FROM visions WHERE id = ?", (vision_id,)).fetchone()

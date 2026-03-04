@@ -223,8 +223,25 @@ class Hatcher(BaseMembrane):
         env = self._build_env(env_whitelist)
         capabilities: list[str] = spore_config.get("capabilities", [])
         worker_id = f"worker_{spore_config.get('id', 'unknown')}_{uuid.uuid4().hex[:8]}"
+        spore_id = spore_config.get("id", "unknown")
 
         logger.info(f"[Hatcher] Spawning worker={worker_id} cmd={cmd[0]!r} …")
+
+        # ── EU pre-deduction from EnergyLedger (non-blocking; failure is non-fatal) ─
+        try:
+            from organs.D_Economy.organs.energy_ledger import EnergyLedger
+            _ledger = EnergyLedger()
+            _ledger.call(
+                "consume",
+                {
+                    "agent_id": worker_id,
+                    "amount": eu_budget,
+                    "reason": f"swarm_hatch:{spore_id}",
+                },
+            )
+            logger.info(f"[Hatcher] Pre-deducted {eu_budget} EU for worker '{worker_id}'")
+        except Exception as exc:
+            logger.warning(f"[Hatcher] EU pre-deduction skipped (non-fatal): {exc}")
 
         # ── Launch process ────────────────────────────────────────────────────
         try:

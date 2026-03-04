@@ -151,6 +151,78 @@ def swarm_inbox(role_id):
         bridge.agent_ack(r["id"])
 
 
+def _get_lifecycle_manager():
+    """Get SwarmLifecycleManager from the running daemon via HTTP."""
+    # Since manager runs in daemon, we use the BOS-URI call interface
+    return None  # CLI talks to daemon via HTTP, not direct import
+
+
+def swarm_spawn(capability: str, eu_budget: float, task_prompt: str):
+    """Spawn a worker via daemon BOS-URI call."""
+    data = json.dumps({
+        "uri": "bos://execution/swarm/spawn",
+        "payload": {"capability": capability, "eu_budget": eu_budget, "task_prompt": task_prompt}
+    }).encode()
+    req = urllib.request.Request(f"{DAEMON_URL}/call", data=data,
+                                  headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req) as response:
+            result = json.loads(response.read().decode())
+            worker_id = result.get("result", {}).get("worker_id", "unknown")
+            print(f"✅ Spawned worker: {worker_id}")
+            print(json.dumps(result, indent=2))
+    except Exception as e:
+        # Fallback: try direct SwarmLifecycleManager import
+        try:
+            sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
+            from swarm_lifecycle_manager import SwarmLifecycleManager
+            mgr = SwarmLifecycleManager()
+            handle = mgr.spawn(capability, eu_budget=eu_budget, task_prompt=task_prompt)
+            print(f"✅ Spawned worker: {handle.worker_id} (pid={handle.pid})")
+            print(f"   Spore: {handle.spore_id} | EU Budget: {handle.eu_budget}")
+            mgr.shutdown()
+        except Exception as e2:
+            print(f"Error spawning worker: {e2}", file=sys.stderr)
+
+
+def swarm_radar():
+    """Show all active workers and their metabolic status."""
+    try:
+        sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
+        from swarm_lifecycle_manager import SwarmLifecycleManager
+        mgr = SwarmLifecycleManager()
+        handles = mgr.list_active()
+        print("\n=== 🌐 B-OS Swarm Radar ===")
+        if not handles:
+            print("No active workers.")
+        else:
+            for h in handles:
+                eu_pct = (1 - h.eu_consumed / h.eu_budget) * 100 if h.eu_budget > 0 else 0
+                print(f" 🔵 {h.worker_id}")
+                print(f"    Spore: {h.spore_id} | PID: {h.pid} | State: {h.state.value}")
+                print(f"    EU: {h.eu_consumed:.0f}/{h.eu_budget:.0f} ({eu_pct:.0f}% remaining)")
+                print(f"    Caps: {', '.join(h.capabilities)}")
+        mgr.shutdown()
+    except Exception as e:
+        print(f"Error reading swarm state: {e}", file=sys.stderr)
+
+
+def swarm_reap(worker_id: str):
+    """Force-reap a worker by ID."""
+    try:
+        sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
+        from swarm_lifecycle_manager import SwarmLifecycleManager
+        mgr = SwarmLifecycleManager()
+        bundle = mgr.reap_by_id(worker_id, reason="manual_reap_cli")
+        print(f"✅ Reaped worker: {worker_id}")
+        print(f"   Tasks: {bundle.total_tasks} total, {bundle.successful_tasks} successful")
+        print(f"   EU consumed: {bundle.total_eu_consumed:.1f}")
+        print(f"   Nectar earned: {bundle.nectar_earned:.1f}")
+        mgr.shutdown()
+    except Exception as e:
+        print(f"Error reaping worker '{worker_id}': {e}", file=sys.stderr)
+
+
 def main():
     parser = argparse.ArgumentParser(description="B-OS CLI Client")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -190,6 +262,19 @@ def main():
         "--role", default="Orchestrator", help="Your active Avatar Role ID"
     )
 
+    # spawn
+    swarm_spawn_cmd = swarm_subparsers.add_parser("spawn", help="Spawn an on-demand worker")
+    swarm_spawn_cmd.add_argument("capability", help="Required capability (e.g. code.generation.python)")
+    swarm_spawn_cmd.add_argument("--budget", type=float, default=1000.0, help="EU budget")
+    swarm_spawn_cmd.add_argument("--task", default="", help="Task prompt for the worker")
+
+    # radar
+    swarm_subparsers.add_parser("radar", help="Show active workers and EU status")
+
+    # reap
+    swarm_reap_cmd = swarm_subparsers.add_parser("reap", help="Force-reap a worker by ID")
+    swarm_reap_cmd.add_argument("worker_id", help="Worker ID to reap")
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -206,6 +291,12 @@ def main():
             swarm_vision("Orchestrator", args.text)
         elif args.swarm_cmd == "inbox":
             swarm_inbox(args.role)
+        elif args.swarm_cmd == "spawn":
+            swarm_spawn(args.capability, args.budget, args.task)
+        elif args.swarm_cmd == "radar":
+            swarm_radar()
+        elif args.swarm_cmd == "reap":
+            swarm_reap(args.worker_id)
 
 
 if __name__ == "__main__":

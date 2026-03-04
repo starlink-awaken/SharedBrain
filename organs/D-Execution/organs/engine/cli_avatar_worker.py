@@ -289,6 +289,35 @@ class CliAvatarWorker(ISynapseWorker):
                 content=result_content,
             )
 
+            # ── Notify SwarmResultCollector so WorkerBundle.task_results is populated ──
+            import json as _json
+
+            _task_result_payload = _json.dumps(
+                {
+                    "type": "TASK_RESULT",
+                    "task_id": msg["id"],
+                    "worker_id": self.worker_id,
+                    "success": process.returncode == 0,
+                    "output": stdout[:5000],  # cap at 5 k chars
+                    "eu_consumed": 0.0,  # MetabolicMonitor feeds the real value externally
+                    "duration_s": round(duration, 3),
+                    "quality_score": 0.0,  # re-scored by QualityJudge in collector
+                    "error": "" if process.returncode == 0 else f"exit code {process.returncode}",
+                }
+            )
+            try:
+                agent_send(
+                    source=self.worker_id,
+                    target="swarm_result_collector",
+                    phase=msg.get("phase", "P0"),
+                    summary=f"TaskResult from {self.worker_id}",
+                    content=_task_result_payload,
+                )
+            except Exception as _rc_exc:
+                logger.debug(
+                    f"[{self.worker_id}] SwarmResultCollector notify failed (non-fatal): {_rc_exc}"
+                )
+
         except Exception as e:
             logger.error(f"[{self.worker_id}] Failed to spawn CLI: {e}")
             agent_send(

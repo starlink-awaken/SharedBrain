@@ -1,0 +1,189 @@
+"""
+---
+Type: Engine Component
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: nucleus/interfaces/swarm.py
+Layer: L3
+Summary: 'SwarmResultCollector — Polls message bus for TaskResult messages from workers and feeds them into SwarmLifecycleManager.'
+---
+"""
+
+import json
+import logging
+import threading
+import time
+from typing import Callable
+
+logger = logging.getLogger(__name__)
+
+_POLL_INTERVAL_S = 2.0  # mirrors message bus polling cadence
+
+
+class SwarmResultCollector:
+    """Polls the 'swarm_result_collector' inbox on the message bus and routes
+    inbound TaskResult payloads to a registered callback (typically
+    ``SwarmLifecycleManager.record_task_result``).
+
+    The collector runs as a lightweight daemon thread so it adds no
+    observable latency to the hot path.
+
+    Message contract expected on the bus:
+    ``content`` must be a JSON string with at minimum:
+    ``{"type": "TASK_RESULT", "task_id": "...", "worker_id": "...",
+       "success": true, "output": "...", "eu_consumed": 0.0,
+       "duration_s": 0.0, "quality_score": 0.0, "error": ""}``
+    """
+
+    INBOX_TARGET = "swarm_result_collector"
+
+    def __init__(self, result_callback: Callable) -> None:
+        """
+        Args:
+            result_callback: Invoked with a fully-constructed :class:`TaskResult`
+                             each time a worker sends a result.  Expected to be
+                             ``SwarmLifecycleManager.record_task_result`` but any
+                             callable accepting a single TaskResult works.
+        """
+        self._callback = result_callback
+        self._running = False
+        self._thread: threading.Thread | None = None
+        # Lazy-loaded bridge tuple (agent_receive, agent_ack)
+        self._bridge: tuple | None = None
+
+    # ─── Public API ──────────────────────────────────────────────────────────
+
+    def start(self) -> None:
+        """Start the background polling thread.  Idempotent — safe to call
+        multiple times; subsequent calls are no-ops."""
+        if self._running:
+            return
+        self._running = True
+        self._thread = threading.Thread(
+            target=self._poll_loop,
+            daemon=True,
+            name="SwarmResultCollector",
+        )
+        self._thread.start()
+        logger.info("[SwarmResultCollector] Started — polling inbox '%s'.", self.INBOX_TARGET)
+
+    def stop(self) -> None:
+        """Signal the polling thread to exit.  Does not block on join."""
+        self._running = False
+        logger.info("[SwarmResultCollector] Stop requested.")
+
+    # ─── Internal ────────────────────────────────────────────────────────────
+
+    def _get_bridge(self) -> tuple | None:
+        """Lazily import the message-bus bridge.  Returns (agent_receive,
+        agent_ack) or ``None`` when the bridge is unavailable."""
+        if self._bridge is not None:
+            return self._bridge
+        for import_path in (
+            "Z_Microkernel.organs.bos_agent_router_bridge",
+            "bos_agent_router_bridge",
+        ):
+            try:
+                import importlib
+
+                mod = importlib.import_module(import_path)
+                self._bridge = (mod.agent_receive, mod.agent_ack)
+                logger.debug("[SwarmResultCollector] Bridge resolved via '%s'.", import_path)
+                return self._bridge
+            except ImportError:
+                continue
+        logger.warning("[SwarmResultCollector] Message-bus bridge unavailable — will retry.")
+        return None
+
+    def _poll_loop(self) -> None:
+        """Main daemon loop: poll → parse → dispatch → ack."""
+        while self._running:
+            try:
+                bridge = self._get_bridge()
+                if bridge is not None:
+                    agent_receive, agent_ack = bridge
+                    messages = agent_receive(target=self.INBOX_TARGET)
+                    for msg in messages:
+                        try:
+                            self._handle_message(msg)
+                        except Exception as exc:
+                            logger.warning(
+                                "[SwarmResultCollector] Error handling message %s: %s",
+                                msg.get("id", "?"),
+                                exc,
+                            )
+                        finally:
+                            # Always ack so stale messages don't clog the inbox
+                            try:
+                                agent_ack(msg["id"])
+                            except Exception:
+                                pass
+            except Exception as exc:
+                logger.debug("[SwarmResultCollector] Poll error: %s", exc)
+            time.sleep(_POLL_INTERVAL_S)
+
+    def _handle_message(self, msg: dict) -> None:
+        """Parse an inbound bus message and invoke the result callback.
+
+        Accepts both ``str`` (JSON) and pre-parsed ``dict`` in ``msg["content"]``.
+        Silently ignores messages that do not carry a ``"TASK_RESULT"`` type
+        so unrelated traffic routed to this inbox is benign.
+        """
+        # Resolve TaskResult – deferred import to avoid circular dependencies
+        try:
+            from nucleus.interfaces.swarm import TaskResult
+        except ImportError:
+            import os
+            import sys
+
+            sys.path.insert(
+                0,
+                os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")),
+            )
+            from nucleus.interfaces.swarm import TaskResult
+
+        content = msg.get("content", "")
+        payload: dict = {}
+
+        if isinstance(content, dict):
+            payload = content
+        elif isinstance(content, str) and content.strip().startswith("{"):
+            try:
+                payload = json.loads(content)
+            except json.JSONDecodeError as exc:
+                logger.debug("[SwarmResultCollector] JSON parse error: %s", exc)
+                return
+
+        if payload.get("type") != "TASK_RESULT":
+            # Not a TaskResult message — ignore silently
+            return
+
+        result = TaskResult(
+            task_id=payload.get("task_id") or msg.get("id", "unknown"),
+            worker_id=payload.get("worker_id") or msg.get("source", "unknown"),
+            success=bool(payload.get("success", False)),
+            output=str(payload.get("output", msg.get("summary", ""))),
+            eu_consumed=float(payload.get("eu_consumed", 0.0)),
+            duration_s=float(payload.get("duration_s", 0.0)),
+            quality_score=float(payload.get("quality_score", 0.0)),
+            error=str(payload.get("error", "")),
+        )
+
+        logger.info(
+            "[SwarmResultCollector] TaskResult received — worker='%s' success=%s eu=%.2f",
+            result.worker_id,
+            result.success,
+            result.eu_consumed,
+        )
+
+        try:
+            self._callback(result)
+        except Exception as exc:
+            # Non-fatal: the callback may raise WorkerNotFoundError for CLI
+            # workers that were not hatched through SwarmLifecycleManager.
+            logger.warning(
+                "[SwarmResultCollector] Callback rejected TaskResult for '%s': %s",
+                result.worker_id,
+                exc,
+            )
