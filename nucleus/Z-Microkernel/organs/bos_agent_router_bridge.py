@@ -180,25 +180,37 @@ def agent_send(source, target, phase, summary, content, constraints=""):
 
 
 def agent_send_envelope(envelope) -> str:
-    """Send a MessageEnvelope"""
+    """Send a MessageEnvelope with persistent rate limiting"""
     import time
-    from collections import defaultdict
 
-    # Simple in-memory rate limiter (100 messages per minute per source)
-    if not hasattr(agent_send_envelope, "_rate_limits"):
-        agent_send_envelope._rate_limits = defaultdict(list)
-
-    now = time.time()
-    source_history = agent_send_envelope._rate_limits[envelope.source]
-
-    # Clean up old entries
-    agent_send_envelope._rate_limits[envelope.source] = [t for t in source_history if now - t < 60]
-
-    if len(agent_send_envelope._rate_limits[envelope.source]) >= 100:
-        print(f"🚫 [Rate Limit] Source '{envelope.source}' exceeded 100 messages/min. Rejecting envelope.")
-        return None
-
-    agent_send_envelope._rate_limits[envelope.source].append(now)
+    # 使用持久化限流器（支持多进程共享）
+    try:
+        # 动态导入避免循环依赖
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).parent))
+        from persistent_rate_limiter import get_rate_limiter
+        
+        limiter = get_rate_limiter()
+        allowed, info = limiter.check_limit(
+            source=envelope.source,
+            target=envelope.target,
+            eu_budget=envelope.eu_budget
+        )
+        
+        if not allowed:
+            print(
+                f"🚫 [Rate Limit] Source '{envelope.source}' rate limited. "
+                f"Reason: {info['reason']}. Retry after: {info.get('retry_after', 60)}s"
+            )
+            return None
+            
+    except ImportError:
+        # 限流器不可用，继续发送
+        pass
+    except Exception as e:
+        # 限流器故障时记录警告但允许发送（fail-open）
+        print(f"⚠️ [Rate Limiter] Error: {e}. Allowing message.")
 
     try:
         conn = sqlite3.connect(DB_PATH)

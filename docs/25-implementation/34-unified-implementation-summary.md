@@ -256,17 +256,8 @@ class ComponentFactory:
 
 ### 5.1 配置文件组织
 
-```
-configs/
-├── unified/                 # 统一配置目录
-│   ├── ai_coding_tools.yaml # AI编码工具配置
-│   ├── converted_workers.yaml # 转换的Worker配置
-│   ├── converted_synapses.yaml # 转换的Synapse配置
-│   └── custom_extensions.yaml # 自定义扩展配置
-└── legacy/                 # 保留原始配置（用于参考）
-    ├── workers/
-    └── synapses/
-```
+*   `bin/devtools/convert_configs.py`: A script to convert legacy worker configs to the unified format.
+*   `nucleus/Z-Spore/archetypes/synapses/unified/converted_workers.yaml`: The output of the conversion script.
 
 ### 5.2 启动流程
 
