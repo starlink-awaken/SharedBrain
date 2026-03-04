@@ -223,11 +223,12 @@ class CliAvatarWorker(ISynapseWorker):
             from workspace_manager import WorkspaceManager
 
         # 1. Allocate Physical Sandbox (Workdir)
-        wm = WorkspaceManager()
+        # Pass a default workspace_root if the environment variable is not set
+        workspace_root = os.environ.get("BOS_WORKSPACE_ROOT", ".runtime/workspaces")
+        wm = WorkspaceManager(workspace_root=workspace_root)
         # For dynamic workers, we create a layer 1/2 sandbox based on task_id
         task_id = msg["id"]
         sandbox_path = wm.allocate_agent_workspace(self.worker_id, task_id)
-
         # 2. Inject Holo-Context via ENV
         env = ContextInjector.prepare_environment(self.persona, sandbox_path)
 
