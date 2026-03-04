@@ -1,0 +1,31 @@
+# 实施计划 (Implementation Plan): 架构能力突破 - 视界、智能、物理与代谢
+
+## Phase 1: 视界突破 - 全息 TUI 面板 (Holographic TUI)
+- [x] Task: TUI 基础框架搭建 [3ea23c5]
+    - [x] 引入 `textual` 依赖并在 `bin/devtools/health_dashboard.py` 中初始化应用。
+    - [x] 布局设计：左侧菜单，右侧三分屏 (EU 账本、Trace 流、免疫日志)。
+- [ ] Task: 实时数据流接入
+    - [ ] 开发数据库轮询或 Pub/Sub 机制，实时读取 SQLite `traces.db` 和 `audit_log.db`。
+    - [ ] 实现 EU 折线图组件。
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: 视界突破 - 全息 TUI 面板' (Protocol in workflow.md)
+
+## Phase 2: 智能突破 - 真实自主演化 (True Genesis Loop)
+- [ ] Task: LLM 修复能力接入
+    - [ ] 在 `ArchetypeExtractor` 中调用 `SynapseHub` 生成 `diff.patch`。
+- [ ] Task: 动态风险合并网关
+    - [ ] 升级 `@Devil` 逻辑，根据拦截的 Threat Level 决定是自动调用 `StructuralMerger` 还是将补丁放入 Staging 并发出通知。
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: 智能突破 - 真实自主演化' (Protocol in workflow.md)
+
+## Phase 3: 物理突破 - 多脑互联 (Distributed HTTP Nodes)
+- [ ] Task: HTTP RPC 中继器实装
+    - [ ] 在 `nucleus/Z-Microkernel/engine/` 实现 HTTP Client/Server 封装。
+    - [ ] 更新 `URIRouter` 的 `resolve` 方法，如果发现远端节点提供服务，则返回一个 HTTP 代理 Callable。
+- [ ] Task: 跨进程连通性验证
+    - [ ] 编写测试：节点 A 扣除节点 B 的 EU。
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: 物理突破 - 多脑互联' (Protocol in workflow.md)
+
+## Phase 4: 代谢突破 - 数字遗忘引擎 (D-Excretion)
+- [ ] Task: 数据库与存储 GC
+    - [ ] 实现 `D-Excretion/organs/garbage_collector.py`。
+    - [ ] 编写 SQL 删除旧 Trace 记录，并打包旧的 `.trash/` 文件为压缩包。
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: 代谢突破 - 数字遗忘引擎' (Protocol in workflow.md)
