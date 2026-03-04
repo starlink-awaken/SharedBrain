@@ -1,0 +1,35 @@
+# 实施计划 (Implementation Plan): SharedBrain B-OS 长期战略全域规划
+
+## Phase 1: 架构与现状深度评估 (Architecture & Gap Assessment)
+- [ ] Task: 梳理现存 Z-Spore/Z-Core (SSOT) 真值源漂移逻辑
+    - [ ] 分析同步脚本 `bin/devtools/sync_ssot.py` 与验证层
+    - [ ] 撰写 SSOT 清理及软链接重构或强制同步方案
+- [ ] Task: 深入评估 D-Execution 沙盒与 Symphony Protocol 缺陷
+    - [ ] 调研沙盒差异 (Diffing) 方案，规划 `@Devil` 审查者集成设计
+- [ ] Task: 规划微内核与记忆域/免疫域扩展
+    - [ ] 设计状态机原子持久化 (WAL)
+    - [ ] 制定角色访问控制 (RBAC) 改进方案
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: 架构与现状深度评估' (Protocol in workflow.md)
+
+## Phase 2: 架构设计文档输出 (Architecture Documentation)
+- [ ] Task: 撰写多器官协同数据流图与接口规范
+    - [ ] 更新 BOS-URI 契约协议草案
+- [ ] Task: 制定 D-Domains 与 Z-Microkernel 解耦设计方案
+- [ ] Task: 统筹 90+ 法规层的重组逻辑 (Rule 层优化)
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: 架构设计文档输出' (Protocol in workflow.md)
+
+## Phase 3: 实施路线图与修复清单编排 (Roadmap & Fix Recommendations)
+- [ ] Task: 制定长期的冲刺与重构 Milestone
+    - [ ] 切分核心断层治理任务 (P0 到 P4)
+    - [ ] 定义每个里程碑的验收标准
+- [ ] Task: 产出各层修复建议清单
+    - [ ] 提供 D-Execution 差异合并的代码级建议
+    - [ ] 提供微内核服务发现机制的技术选型
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: 实施路线图与修复清单编排' (Protocol in workflow.md)
+
+## Phase 4: 战略评审与终版定稿 (Strategic Review & Finalization)
+- [ ] Task: 方案可行性评估与风险审计
+    - [ ] 使用 Rule-R 能量法则和 Rule-A 架构美学准则审查所有计划
+- [ ] Task: 方案文档格式化归档
+    - [ ] 输出统一的演进白皮书与 Roadmap 文档
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: 战略评审与终版定稿' (Protocol in workflow.md)
