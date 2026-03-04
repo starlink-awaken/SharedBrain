@@ -157,6 +157,7 @@ class RuleValidator:
 
         # 扫描其他可能的规则位置
         potential_dirs = [
+            self.root / "nucleus" / "Z-Core" / "L2-Law" / "distilled",
             self.root / "docs",
             self.root / "governance",
             self.root / "policy",
@@ -166,6 +167,9 @@ class RuleValidator:
             if potential_dir.exists():
                 print(f"  扫描 {potential_dir}...")
                 for md_file in sorted(potential_dir.rglob("*.md")):
+                    # 忽略 trash 和归档目录
+                    if ".trash" in str(md_file) or "archive" in str(md_file).lower():
+                        continue
                     if self._is_rule_file(md_file):
                         self._scan_single_file(md_file, source=str(md_file.parent))
 
