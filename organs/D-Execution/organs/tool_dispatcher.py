@@ -145,16 +145,30 @@ class ToolDispatcher(BaseMembrane):
         for key, value in (params or {}).items():
             final_cmd = final_cmd.replace(f"{{{{{key}}}}}", str(value))
 
-        print(f"⚙️ [ToolDispatcher] Executing: {final_cmd}")
+        print(f"⚙️ [ToolDispatcher] Executing (Restricted): {final_cmd}")
 
-        # 执行命令
+        # 执行命令 (Restricted Subprocess)
         try:
+            # 1. 设置工作目录隔离
+            sandbox_dir = params.get("_sandbox_dir") if params else None
+            
+            # 2. 进程限制 (Unix only)
+            def preexec_limits():
+                import os
+                try:
+                    os.nice(10) # 降低优先级
+                    # 若需极致安全，可使用 resource 模块限制内存 (需注意跨平台兼容性)
+                except Exception:
+                    pass
+
             result = subprocess.run(
                 final_cmd,
                 shell=True,
                 capture_output=True,
                 text=True,
-                timeout=spec.get("timeout", 300),
+                timeout=spec.get("timeout", 60), # 默认缩短超时至 60s
+                cwd=sandbox_dir,
+                preexec_fn=preexec_limits if sys.platform != "win32" else None
             )
 
             return {
@@ -166,7 +180,7 @@ class ToolDispatcher(BaseMembrane):
         except subprocess.TimeoutExpired:
             return {
                 "status": "error",
-                "message": f"Command timeout after {spec.get('timeout', 300)}s",
+                "message": f"Command timeout after {spec.get('timeout', 60)}s. Prevented potential hang.",
                 "exit_code": 124,
             }
         except Exception as e:

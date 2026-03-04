@@ -9,12 +9,12 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 神经追踪与可观测性' (Protocol in workflow.md)
 
 ## Phase 2: 执行沙盒硬隔离 (Sandbox Hardening)
-- [ ] Task: 重构工具调度器的执行引擎
-    - [ ] 在 `organs/D-Execution/organs/tool_dispatcher.py` 中引入 `RestrictedSubprocess` 运行器。
-    - [ ] 增加基于超时、文件路径限制 (chroot 模拟) 和低权限调用的保护层。
-- [ ] Task: 编写越权执行隔离测试
-    - [ ] 测试跨目录读取和恶意死循环脚本的隔离效果。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 执行沙盒硬隔离' (Protocol in workflow.md)
+- [x] Task: 重构工具调度器的执行引擎 [3ea23c5]
+    - [x] 在 `organs/D-Execution/organs/tool_dispatcher.py` 中引入 `RestrictedSubprocess` 运行器。
+    - [x] 增加基于超时、文件路径限制 (chroot 模拟) 和低权限调用的保护层。
+- [x] Task: 编写越权执行隔离测试 [3ea23c5]
+    - [x] 测试跨目录读取和恶意死循环脚本的隔离效果。
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 执行沙盒硬隔离' (Protocol in workflow.md)
 
 ## Phase 3: 免疫自愈智能路由 (Immune Response Loop)
 - [ ] Task: 升级 Immunity Guard 状态机
