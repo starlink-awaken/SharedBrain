@@ -1,0 +1,53 @@
+# =============================================================================
+# nucleus/Z-Spore/archetypes/workers/swarm_spores.yaml
+# Swarm spore templates for on-demand worker hatching.
+#
+# Schema per spore:
+#   id                    — unique spore identifier (used by SporeRegistry)
+#   name                  — human-readable label
+#   handler_type          — "cli_subprocess" | "internal_thread"
+#   cli_command_template  — shell command with {TASK_PROMPT} placeholder (cli_subprocess only)
+#   capabilities          — glob patterns matched against task capability requests
+#   cost_class            — "low" | "medium" | "high"
+#   default_eu_budget     — default EU allocated per hatch when caller provides none
+#   max_instances         — hard cap on simultaneous live workers of this spore type
+#   hatch_timeout_s       — seconds to wait for process start confirmation
+#   heartbeat_interval_s  — expected heartbeat cadence (watchdog uses this)
+#   env_whitelist         — environment variable names passed to the subprocess
+# =============================================================================
+
+spores:
+  - id: claude-cli-swarm
+    name: "Claude CLI Swarm Worker"
+    handler_type: cli_subprocess
+    cli_command_template: "claude --dangerously-skip-permissions -p '{TASK_PROMPT}'"
+    capabilities:
+      - "code.generation.*"
+      - "code.review.*"
+      - "code.debug.*"
+      - "text.analysis.*"
+    cost_class: high
+    default_eu_budget: 5000.0
+    max_instances: 3
+    hatch_timeout_s: 30
+    heartbeat_interval_s: 10.0
+    env_whitelist:
+      - BOS_ROOT
+      - BOS_AGENT_ID
+      - BOS_ROLE_CONTEXT
+
+  - id: internal-llm-swarm
+    name: "Internal LLM Swarm Worker"
+    handler_type: internal_thread
+    capabilities:
+      - "text.generation.*"
+      - "text.summarization.*"
+      - "reasoning.*"
+    cost_class: medium
+    default_eu_budget: 1000.0
+    max_instances: 5
+    hatch_timeout_s: 5
+    heartbeat_interval_s: 5.0
+    env_whitelist:
+      - BOS_ROOT
+      - BOS_AGENT_ID

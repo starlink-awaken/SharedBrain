@@ -1,0 +1,550 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution_Organ ≡ Swarm_Lifecycle_Manager
+# 内涵 ≝ {Spawn, Track, Reap, StateTransition}
+# 外延 ≝ {m | m ∈ D-Execution ∧ manages(m, WorkerLifecycle)}
+# 功能 ⊢ {SpawnWorkers, TrackState, ReapWorkers, ThreadSafeStateMachine}
+# =============================================================================
+
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: nucleus/interfaces/swarm.py
+Layer: L3
+Constraint: "[!!] THREAD_SAFE_STATE_MACHINE. ALL MUTATIONS UNDER RLOCK."
+Summary: 'SwarmLifecycleManager — Capability-based Worker spawner and state machine.
+  Integrates SporeRegistry, Hatcher, and SynapseRegistry into a single facade.'
+Tags:
+- swarm
+- lifecycle
+- manager
+- organ
+---
+"""
+
+import logging
+import os
+import sys
+import time
+import uuid
+from collections.abc import Callable
+from threading import RLock
+from typing import Any
+
+# ─── sys.path injection ───────────────────────────────────────────────────────
+try:
+    _project_root = os.environ.get("BOS_ROOT")
+    if not _project_root:
+        _current = os.path.dirname(os.path.abspath(__file__))
+        while _current != "/":
+            if os.path.exists(os.path.join(_current, "nucleus")) and os.path.exists(
+                os.path.join(_current, "organs")
+            ):
+                _project_root = _current
+                break
+            _current = os.path.dirname(_current)
+    if _project_root and _project_root not in sys.path:
+        sys.path.insert(0, _project_root)
+except Exception:
+    pass
+
+from nucleus.interfaces.swarm import (
+    ISwarmLifecycle,
+    TaskResult,
+    WorkerBundle,
+    WorkerHandle,
+    WorkerState,
+)
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+# ─── Lazy imports (avoid hard dependency on optional organs) ──────────────────
+try:
+    from organs.D_Execution.organs.engine.spore_registry import (  # noqa: F401
+        SporeNotFoundError,
+        SporeRegistry,
+    )
+except ImportError:
+    from engine.spore_registry import SporeRegistry  # type: ignore[no-redef]
+
+    SporeNotFoundError = Exception  # type: ignore[assignment,misc]  # noqa: N818
+
+try:
+    from organs.D_Execution.organs.engine.hatcher import (  # noqa: F401
+        Hatcher,
+        HatchError,
+        HatchTimeoutError,
+    )
+except ImportError:
+    from engine.hatcher import Hatcher  # type: ignore[no-redef]
+
+    HatchError = Exception  # type: ignore[assignment,misc]
+    HatchTimeoutError = Exception  # type: ignore[assignment,misc]
+
+try:
+    from nucleus.Z_Microkernel.organs.synapse_registry import get_synapse_registry
+
+    _HAS_SYNAPSE_REGISTRY = True
+except ImportError:
+    _HAS_SYNAPSE_REGISTRY = False
+
+logger = logging.getLogger(__name__)
+
+# ─── Valid state transitions ───────────────────────────────────────────────────
+_VALID_TRANSITIONS: dict[WorkerState, set[WorkerState]] = {
+    WorkerState.SPORE: {WorkerState.HATCHING},
+    WorkerState.HATCHING: {WorkerState.ACTIVE, WorkerState.REAPED},
+    WorkerState.ACTIVE: {WorkerState.STARVING, WorkerState.CRYSTALLIZING, WorkerState.REAPED},
+    WorkerState.STARVING: {WorkerState.REAPED, WorkerState.ACTIVE},
+    WorkerState.CRYSTALLIZING: {WorkerState.REAPED},
+    WorkerState.REAPED: set(),  # terminal
+}
+
+
+class InvalidTransitionError(RuntimeError):
+    """Raised when a requested state transition is not permitted."""
+
+
+class WorkerNotFoundError(LookupError):
+    """Raised when a worker_id is not in the active registry."""
+
+
+class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
+    """
+    Thread-safe state machine for Swarm Worker lifecycle management.
+
+    Responsibilities:
+    - Translate capability requests → spore templates via SporeRegistry.
+    - Delegate process spawning to Hatcher.
+    - Maintain an internal ``{worker_id: WorkerHandle}`` registry under RLock.
+    - Register/unregister live workers with SynapseRegistry for discovery.
+    - Enforce the WorkerState machine transitions.
+
+    Usage::
+
+        manager = SwarmLifecycleManager()
+        handle = manager.spawn("code.generation.python", eu_budget=5000.0, task_prompt="Write a sort")
+        bundle = manager.reap(handle.worker_id)
+    """
+
+    def __init__(
+        self,
+        spore_registry: SporeRegistry | None = None,
+        hatcher: Hatcher | None = None,
+    ) -> None:
+        super().__init__(metadata_path="D-Execution/organs/swarm_lifecycle_manager.py")
+        self._lock = RLock()
+        self._workers: dict[str, WorkerHandle] = {}
+        self._bundles: dict[str, WorkerBundle] = {}
+
+        # Injected or auto-instantiated dependencies
+        self._spore_registry = spore_registry or SporeRegistry()
+        self._hatcher = hatcher or Hatcher()
+
+        # SynapseRegistry integration (optional)
+        self._synapse_registry = None
+        if _HAS_SYNAPSE_REGISTRY:
+            try:
+                self._synapse_registry = get_synapse_registry()
+            except Exception as exc:
+                logger.warning(f"[SwarmLifecycleManager] SynapseRegistry unavailable: {exc}")
+
+        # Callbacks: worker_id → callable, invoked on state change
+        self._state_change_callbacks: list[Callable[[str, WorkerState, WorkerState], None]] = []
+
+        self.initialize()
+
+    # ─── IOrgan lifecycle ─────────────────────────────────────────────────────
+
+    def initialize(self) -> None:
+        super().initialize()
+        logger.info("[SwarmLifecycleManager] Initialized.")
+
+    def shutdown(self) -> None:
+        """Reap all active workers on shutdown."""
+        with self._lock:
+            active_ids = [
+                wid for wid, h in self._workers.items() if h.state not in (WorkerState.REAPED,)
+            ]
+        for wid in active_ids:
+            try:
+                self.reap_by_id(wid, reason="SwarmLifecycleManager.shutdown")
+            except Exception as exc:
+                logger.warning(f"[SwarmLifecycleManager] Shutdown reap error for {wid}: {exc}")
+        super().shutdown()
+
+    # ─── ISwarmLifecycle implementation ──────────────────────────────────────
+
+    def hatch(self, spore_id: str, task_prompt: str, eu_budget: float) -> WorkerHandle:
+        """Spawn a worker directly by spore_id (ISwarmLifecycle contract).
+
+        Prefer :meth:`spawn` for capability-based lookup.
+        """
+        spore_config = self._spore_registry.get_spore(spore_id)
+        if eu_budget <= 0:
+            eu_budget = float(spore_config.get("default_eu_budget", 1000.0))
+        return self._do_hatch(spore_config, task_prompt, eu_budget)
+
+    def reap(self, handle: WorkerHandle, reason: str = "explicit_reap") -> WorkerBundle:
+        """Terminate worker referenced by handle (ISwarmLifecycle contract)."""
+        return self.reap_by_id(handle.worker_id, reason=reason)
+
+    def list_active(self) -> list[WorkerHandle]:
+        """Return all workers in ACTIVE or STARVING state."""
+        with self._lock:
+            return [
+                h
+                for h in self._workers.values()
+                if h.state in (WorkerState.ACTIVE, WorkerState.STARVING)
+            ]
+
+    # ─── Extended public API ──────────────────────────────────────────────────
+
+    def spawn(
+        self,
+        capability: str,
+        eu_budget: float,
+        task_prompt: str,
+        cost_class: str | None = None,
+    ) -> WorkerHandle:
+        """Find the best spore by capability and hatch a new Worker.
+
+        Args:
+            capability:  Dot-separated capability string, e.g.
+                         ``"code.generation.python"``.
+            eu_budget:   Maximum EU the worker may consume.  If ≤ 0, the
+                         spore's ``default_eu_budget`` is used.
+            task_prompt: Initial task description passed to the worker CLI.
+            cost_class:  Optional cost-class constraint for spore selection.
+
+        Returns:
+            A live :class:`WorkerHandle` in ``ACTIVE`` state.
+
+        Raises:
+            SporeNotFoundError: No spore matches the capability.
+            HatchError:         Subprocess exited immediately.
+            HatchTimeoutError:  Subprocess did not start within timeout.
+        """
+        spore_config = self._spore_registry.find_spore_by_capability(
+            capability, cost_class=cost_class
+        )
+        if eu_budget <= 0:
+            eu_budget = float(spore_config.get("default_eu_budget", 1000.0))
+        return self._do_hatch(spore_config, task_prompt, eu_budget)
+
+    def reap_by_id(self, worker_id: str, reason: str = "explicit_reap") -> WorkerBundle:
+        """Terminate a worker by ID and return its lifecycle bundle.
+
+        Args:
+            worker_id: Worker to terminate.
+            reason:    Human-readable reason (for logs and post-mortem).
+
+        Returns:
+            :class:`WorkerBundle` with all accumulated task results.
+
+        Raises:
+            WorkerNotFoundError: If worker_id is unknown.
+        """
+        with self._lock:
+            handle = self._workers.get(worker_id)
+        if handle is None:
+            raise WorkerNotFoundError(f"[SwarmLifecycleManager] Worker '{worker_id}' not found.")
+
+        logger.info(
+            f"[SwarmLifecycleManager] Reaping worker='{worker_id}' state={handle.state.value} "
+            f"reason='{reason}'"
+        )
+
+        # Terminate the subprocess
+        try:
+            self._hatcher.terminate(worker_id, reason=reason)
+        except KeyError:
+            logger.debug(
+                f"[SwarmLifecycleManager] Hatcher doesn't own '{worker_id}' — may be internal_thread"
+            )
+        except Exception as exc:
+            logger.warning(f"[SwarmLifecycleManager] Terminate error for '{worker_id}': {exc}")
+
+        # Transition state
+        self._transition_state(worker_id, WorkerState.REAPED, _from=None)
+
+        # Unregister from SynapseRegistry
+        self._synapse_unregister(worker_id)
+
+        # Build and cache bundle
+        bundle = self._build_bundle(worker_id)
+        with self._lock:
+            self._bundles[worker_id] = bundle
+
+        logger.info(
+            f"[SwarmLifecycleManager] ✅ Worker '{worker_id}' reaped. "
+            f"tasks={bundle.total_tasks} success={bundle.successful_tasks} "
+            f"eu={bundle.total_eu_consumed:.1f}"
+        )
+        return bundle
+
+    def update_state(self, worker_id: str, new_state: WorkerState) -> None:
+        """Transition a worker to a new state (callable by external monitors).
+
+        Args:
+            worker_id: Target worker.
+            new_state: Desired next state.
+
+        Raises:
+            WorkerNotFoundError:  If worker_id is unknown.
+            InvalidTransitionError: If the transition is not permitted by the
+                state machine.
+        """
+        self._transition_state(worker_id, new_state, _from=None)
+
+    def record_task_result(self, result: TaskResult) -> None:
+        """Append a completed TaskResult to the worker's accumulating bundle data.
+
+        Args:
+            result: Completed TaskResult from the execution layer.
+
+        Raises:
+            WorkerNotFoundError: If result.worker_id is unknown.
+        """
+        with self._lock:
+            if result.worker_id not in self._workers:
+                raise WorkerNotFoundError(
+                    f"[SwarmLifecycleManager] Worker '{result.worker_id}' not found "
+                    f"when recording task result."
+                )
+            handle = self._workers[result.worker_id]
+            handle.eu_consumed += result.eu_consumed
+            handle.last_heartbeat = time.time()
+
+            # Accumulate into pre-bundle list stored on the handle (as metadata)
+            if not hasattr(handle, "_task_results"):
+                object.__setattr__(handle, "_task_results", [])
+            handle._task_results.append(result)  # type: ignore[attr-defined]
+
+        logger.debug(
+            f"[SwarmLifecycleManager] Task result recorded for '{result.worker_id}': "
+            f"success={result.success} eu={result.eu_consumed:.2f}"
+        )
+
+    def touch_heartbeat(self, worker_id: str) -> None:
+        """Update last_heartbeat timestamp for a worker (called by the worker itself).
+
+        Args:
+            worker_id: Worker whose heartbeat should be refreshed.
+        """
+        with self._lock:
+            handle = self._workers.get(worker_id)
+            if handle:
+                handle.last_heartbeat = time.time()
+
+    def register_state_change_callback(
+        self, callback: Callable[[str, WorkerState, WorkerState], None]
+    ) -> None:
+        """Register a callable invoked on every state transition.
+
+        Signature: ``callback(worker_id: str, old_state: WorkerState, new_state: WorkerState)``
+        """
+        with self._lock:
+            self._state_change_callbacks.append(callback)
+
+    def get_handle(self, worker_id: str) -> WorkerHandle:
+        """Retrieve a live WorkerHandle by ID.
+
+        Raises:
+            WorkerNotFoundError: If not found.
+        """
+        with self._lock:
+            handle = self._workers.get(worker_id)
+        if handle is None:
+            raise WorkerNotFoundError(f"[SwarmLifecycleManager] Worker '{worker_id}' not found.")
+        return handle
+
+    def all_handles(self) -> dict[str, WorkerHandle]:
+        """Return a snapshot copy of the internal workers dict."""
+        with self._lock:
+            return dict(self._workers)
+
+    # ─── Internal helpers ─────────────────────────────────────────────────────
+
+    def _do_hatch(
+        self,
+        spore_config: dict[str, Any],
+        task_prompt: str,
+        eu_budget: float,
+    ) -> WorkerHandle:
+        """Common hatch path: register handle, run watchdog hooks."""
+        spore_id = spore_config.get("id", "unknown")
+
+        # Enforce max_instances per spore type
+        max_instances = int(spore_config.get("max_instances", 99))
+        with self._lock:
+            current = sum(
+                1
+                for h in self._workers.values()
+                if h.spore_id == spore_id
+                and h.state in (WorkerState.HATCHING, WorkerState.ACTIVE, WorkerState.STARVING)
+            )
+        if current >= max_instances:
+            raise RuntimeError(
+                f"[SwarmLifecycleManager] Max instances ({max_instances}) reached for "
+                f"spore='{spore_id}'. Cannot hatch another worker."
+            )
+
+        # Register a placeholder in HATCHING state
+        placeholder_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
+        placeholder = WorkerHandle(
+            worker_id=placeholder_id,
+            spore_id=spore_id,
+            pid=-1,
+            state=WorkerState.HATCHING,
+            eu_budget=eu_budget,
+        )
+        with self._lock:
+            self._workers[placeholder_id] = placeholder
+
+        try:
+            handle = self._hatcher.hatch(spore_config, task_prompt, eu_budget)
+        except Exception as exc:
+            # Remove failed placeholder and propagate
+            with self._lock:
+                self._workers.pop(placeholder_id, None)
+            logger.error(f"[SwarmLifecycleManager] Hatch failed for spore='{spore_id}': {exc}")
+            raise
+
+        # Replace placeholder with the real handle
+        with self._lock:
+            self._workers.pop(placeholder_id, None)
+            self._workers[handle.worker_id] = handle
+
+        logger.info(
+            f"[SwarmLifecycleManager] ✅ Spawned worker='{handle.worker_id}' "
+            f"spore='{spore_id}' pid={handle.pid}"
+        )
+        return handle
+
+    def _transition_state(
+        self,
+        worker_id: str,
+        new_state: WorkerState,
+        _from: WorkerState | None,
+    ) -> None:
+        """Apply a state transition under the RLock and fire callbacks."""
+        with self._lock:
+            handle = self._workers.get(worker_id)
+            if handle is None:
+                raise WorkerNotFoundError(
+                    f"[SwarmLifecycleManager] Cannot transition unknown worker='{worker_id}'"
+                )
+            old_state = handle.state
+
+            # Validate transition
+            allowed = _VALID_TRANSITIONS.get(old_state, set())
+            if new_state not in allowed:
+                raise InvalidTransitionError(
+                    f"[SwarmLifecycleManager] Invalid transition: "
+                    f"{old_state.value} → {new_state.value} for worker='{worker_id}'"
+                )
+
+            handle.state = new_state
+            callbacks = list(self._state_change_callbacks)
+
+        logger.info(
+            f"[SwarmLifecycleManager] Worker '{worker_id}' {old_state.value} → {new_state.value}"
+        )
+
+        # Fire callbacks outside the lock to avoid deadlocks
+        for cb in callbacks:
+            try:
+                cb(worker_id, old_state, new_state)
+            except Exception as exc:
+                logger.warning(f"[SwarmLifecycleManager] State-change callback error: {exc}")
+
+    def _synapse_unregister(self, worker_id: str) -> None:
+        """Unregister worker from SynapseRegistry if it was registered there."""
+        if self._synapse_registry is None:
+            return
+        try:
+            # SynapseRegistry stores synapse_id on the worker (if it implements ISynapseWorker)
+            # For raw WorkerHandles, we use worker_id as a best-effort lookup
+            self._synapse_registry.unregister(worker_id)
+        except Exception as exc:
+            logger.debug(
+                f"[SwarmLifecycleManager] SynapseRegistry unregister skipped for "
+                f"'{worker_id}': {exc}"
+            )
+
+    def _build_bundle(self, worker_id: str) -> WorkerBundle:
+        """Assemble a WorkerBundle from accumulated task results."""
+        with self._lock:
+            handle = self._workers[worker_id]
+            task_results: list[TaskResult] = getattr(handle, "_task_results", [])
+
+        total_eu = sum(r.eu_consumed for r in task_results)
+        total_tasks = len(task_results)
+        successful = sum(1 for r in task_results if r.success)
+        (sum(r.quality_score for r in task_results) / total_tasks if total_tasks > 0 else 0.0)
+
+        return WorkerBundle(
+            handle=handle,
+            task_results=list(task_results),
+            total_eu_consumed=total_eu,
+            total_tasks=total_tasks,
+            successful_tasks=successful,
+            nectar_earned=0.0,  # Nectar calculation is delegated to INectarEngine
+        )
+
+    # ─── BaseMembrane.call dispatch ───────────────────────────────────────────
+
+    def _handle_spawn(self, params: dict[str, Any]) -> dict[str, Any]:
+        capability = params.get("capability", "")
+        eu_budget = float(params.get("eu_budget", 0))
+        task_prompt = params.get("task_prompt", "")
+        cost_class = params.get("cost_class")
+        handle = self.spawn(capability, eu_budget, task_prompt, cost_class=cost_class)
+        return {
+            "status": "ok",
+            "worker_id": handle.worker_id,
+            "pid": handle.pid,
+            "state": handle.state.value,
+        }
+
+    def _handle_reap(self, params: dict[str, Any]) -> dict[str, Any]:
+        worker_id = params.get("worker_id", "")
+        reason = params.get("reason", "api_request")
+        bundle = self.reap_by_id(worker_id, reason=reason)
+        return {
+            "status": "ok",
+            "worker_id": worker_id,
+            "total_tasks": bundle.total_tasks,
+            "successful_tasks": bundle.successful_tasks,
+            "total_eu_consumed": bundle.total_eu_consumed,
+        }
+
+    def _handle_update_state(self, params: dict[str, Any]) -> dict[str, Any]:
+        worker_id = params.get("worker_id", "")
+        new_state_str = params.get("new_state", "")
+        try:
+            new_state = WorkerState(new_state_str)
+        except ValueError:
+            return {"status": "error", "message": f"Unknown state: {new_state_str}"}
+        self.update_state(worker_id, new_state)
+        return {"status": "ok", "worker_id": worker_id, "new_state": new_state_str}
+
+    def _handle_list_active(self, params: dict[str, Any]) -> dict[str, Any]:
+        handles = self.list_active()
+        return {
+            "status": "ok",
+            "workers": [
+                {
+                    "worker_id": h.worker_id,
+                    "spore_id": h.spore_id,
+                    "state": h.state.value,
+                    "pid": h.pid,
+                    "eu_remaining": h.eu_remaining,
+                }
+                for h in handles
+            ],
+        }

@@ -1,0 +1,300 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Genesis_Organ ≡ Crystallization_Gate
+# 内涵 ≝ {OmegaEvaluation, ProposalCreation, PermissionGate, ArchetypeCommit}
+# 外延 ≝ {g | g ∈ D-Genesis ∧ gates(g, Crystallization)}
+# 功能 ⊢ {Evaluate, Propose, Commit, SHA256Dedup}
+# =============================================================================
+
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Engineer'
+Authority: D-Genesis/rules/crystallization_protocol_v1.md
+Layer: L3
+Constraint: "[!!] CRYSTALLIZATION_GATE_PERMISSION"
+Summary: 'Crystallization Gate — Implements ICrystallizationEngine.
+  evaluate() → Ω score via PerformanceScorer.
+  propose() → CrystalProposal with SHA256 fingerprint and target YAML path.
+  commit() → ImmunityGuard permission check (skipped for fast-track ≥0.90)
+             then ArchetypeWriter.write().
+  FAST_TRACK (Ω ≥ 0.90) bypasses guard.'
+Tags:
+- crystallization
+- gate
+- genesis
+- swarm
+---
+"""
+
+import hashlib
+import os
+import sys
+
+# ── sys.path injection ────────────────────────────────────────────────────────
+try:
+    _project_root = os.environ.get("BOS_ROOT")
+    if not _project_root:
+        _current = os.path.dirname(os.path.abspath(__file__))
+        while _current != "/":
+            if os.path.exists(os.path.join(_current, "nucleus")) and os.path.exists(
+                os.path.join(_current, "organs")
+            ):
+                _project_root = _current
+                break
+            _current = os.path.dirname(_current)
+    if _project_root and _project_root not in sys.path:
+        sys.path.insert(0, _project_root)
+except Exception:
+    pass
+
+from nucleus.interfaces.swarm import (
+    CrystalProposal,
+    ICrystallizationEngine,
+    WorkerBundle,
+)
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
+# ── Optional ImmunityGuard ────────────────────────────────────────────────────
+try:
+    from organs.D_Immunity.organs.immunity_guard import ImmunityGuard as _ImmunityGuard
+
+    _guard: _ImmunityGuard | None = _ImmunityGuard()
+except Exception:
+    _guard = None
+
+from organs.D_Genesis.organs.archetype_writer import ArchetypeWriter, Writer
+from organs.D_Genesis.organs.performance_scorer import (
+    FAST_TRACK_THRESHOLD,
+    PerformanceScorer,
+    Scorer,
+)
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Archetypes root (relative to BOS_ROOT)
+_ARCHETYPE_BASE: str = "nucleus/Z-Spore/archetypes/workers"
+
+
+def _build_fingerprint(bundle: WorkerBundle) -> str:
+    """SHA-256 fingerprint for deduplication.
+
+    Hash components:
+        - spore_id
+        - sorted capability list (for canonical ordering)
+        - top-3 task patterns (task_id prefixes, sorted)
+    """
+    spore_id = bundle.handle.spore_id
+    caps = sorted(bundle.handle.capabilities)
+
+    # Top task patterns = unique prefixes (first 8 chars) of task_ids
+    task_patterns = sorted({r.task_id[:8] for r in bundle.task_results if r.task_id})[:3]
+
+    raw = "|".join([spore_id] + caps + task_patterns)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+class CrystallizationGate(
+    ICrystallizationEngine,
+    BaseMembrane if BaseMembrane is not object else object,  # type: ignore[misc]
+):
+    """Gate that evaluates, proposes, and commits Worker crystallizations.
+
+    Lifecycle:
+        1. ``evaluate(bundle)``  — compute Ω and return score.
+        2. ``propose(bundle)``   — build a CrystalProposal if Ω ≥ threshold.
+        3. ``commit(proposal)``  — check permissions, then write YAML archetype.
+
+    Fast-track (Ω ≥ 0.90): the ImmunityGuard permission check is bypassed.
+    """
+
+    def __init__(
+        self,
+        scorer: PerformanceScorer | None = None,
+        writer: ArchetypeWriter | None = None,
+    ) -> None:
+        if BaseMembrane is not object:
+            super().__init__(metadata_path="D-Genesis/organs/crystallization_gate.py")  # type: ignore[call-arg]
+
+        self._scorer: PerformanceScorer = scorer or Scorer
+        self._writer: ArchetypeWriter = writer or Writer
+
+    # ── ICrystallizationEngine ────────────────────────────────────────────────
+
+    def evaluate(self, bundle: WorkerBundle) -> float:
+        """Compute the Omega score for a completed WorkerBundle.
+
+        Args:
+            bundle: Fully populated WorkerBundle after reap.
+
+        Returns:
+            Omega ∈ [0.0, 1.0].
+        """
+        return self._scorer.score(bundle)
+
+    def propose(self, bundle: WorkerBundle) -> CrystalProposal:
+        """Build a CrystalProposal if the bundle meets promotion thresholds.
+
+        Args:
+            bundle: WorkerBundle to evaluate.
+
+        Returns:
+            CrystalProposal — check ``.approved`` to confirm eligibility.
+        """
+        omega = self._scorer.score(bundle)
+        meets = self._scorer.meets_threshold(bundle)
+        fingerprint = _build_fingerprint(bundle)
+
+        target_path = f"{_ARCHETYPE_BASE}/crystallized_{fingerprint[:8]}.yaml"
+
+        # Build component scores for the proposal
+        completion_rate = (
+            bundle.successful_tasks / bundle.total_tasks if bundle.total_tasks > 0 else 0.0
+        )
+        eu_efficiency = (
+            bundle.successful_tasks / bundle.total_eu_consumed
+            if bundle.total_eu_consumed > 0
+            else 0.0
+        )
+        quality_scores = [r.quality_score for r in bundle.task_results if r.quality_score > 0]
+        avg_quality = sum(quality_scores) / len(quality_scores) if quality_scores else 0.0
+
+        proposal = CrystalProposal(
+            worker_id=bundle.handle.worker_id,
+            spore_id=bundle.handle.spore_id,
+            omega_score=omega,
+            completion_rate=completion_rate,
+            eu_efficiency=eu_efficiency,
+            quality_score=avg_quality,
+            min_tasks_met=meets,
+            approved=meets,
+            target_path=target_path,
+            fingerprint=fingerprint,
+        )
+        return proposal
+
+    def commit(self, proposal: CrystalProposal) -> bool:
+        """Write the approved proposal as a permanent archetype on disk.
+
+        Args:
+            proposal: An approved CrystalProposal (``proposal.approved == True``).
+
+        Returns:
+            True if crystallization succeeded, False otherwise.
+
+        Raises:
+            ValueError:      If ``proposal.approved`` is False.
+            PermissionError: If target_path is outside the allowed archetypes tree.
+        """
+        if not proposal.approved:
+            raise ValueError(
+                f"CrystalProposal {proposal.proposal_id} is not approved "
+                f"(omega={proposal.omega_score:.3f}). Cannot commit."
+            )
+
+        # ── Validate target path is within archetypes tree ────────────────────
+        root = _project_root or ""
+        abs_target = os.path.normpath(os.path.join(root, proposal.target_path))
+        abs_allowed = os.path.normpath(os.path.join(root, _ARCHETYPE_BASE))
+        if not abs_target.startswith(abs_allowed):
+            raise PermissionError(
+                f"Target path '{proposal.target_path}' is outside the "
+                f"allowed archetypes tree '{_ARCHETYPE_BASE}'."
+            )
+
+        # ── Fast-track: skip guard for Ω ≥ 0.90 ──────────────────────────────
+        fast_track = proposal.omega_score >= FAST_TRACK_THRESHOLD
+
+        if not fast_track and _guard is not None:
+            try:
+                allowed = _guard.check_permission(
+                    subject=proposal.worker_id,
+                    action="write",
+                    resource=proposal.target_path,
+                )
+                if not allowed:
+                    print(
+                        f"🛑 [CrystallizationGate] ImmunityGuard denied write for "
+                        f"worker={proposal.worker_id} path={proposal.target_path}"
+                    )
+                    return False
+            except Exception as exc:
+                # Guard unavailable — log and proceed cautiously (non-fast-track)
+                if os.environ.get("BOS_DEBUG"):
+                    print(f"⚠️ [CrystallizationGate] Guard check error: {exc}")
+                # Fail safe: deny commit if guard throws
+                return False
+
+        # ── Delegate to ArchetypeWriter ───────────────────────────────────────
+        try:
+            written_path = self._writer.write(proposal, bundle=None)  # type: ignore[arg-type]
+            print(
+                f"✨ [CrystallizationGate] Crystallized worker={proposal.worker_id} "
+                f"omega={proposal.omega_score:.3f} → {written_path}"
+            )
+            return True
+        except Exception as exc:
+            print(f"❌ [CrystallizationGate] Write failed: {exc}")
+            return False
+
+    def commit_with_bundle(self, proposal: CrystalProposal, bundle: WorkerBundle) -> bool:
+        """Extended commit that passes the full bundle to the ArchetypeWriter.
+
+        Prefer this over ``commit()`` when the WorkerBundle is available,
+        so the YAML archetype includes capability and task-pattern metadata.
+
+        Args:
+            proposal: Approved CrystalProposal.
+            bundle:   Original WorkerBundle for metadata enrichment.
+
+        Returns:
+            True if crystallization succeeded.
+        """
+        if not proposal.approved:
+            raise ValueError(f"CrystalProposal {proposal.proposal_id} is not approved.")
+
+        abs_target = os.path.normpath(os.path.join(_project_root or "", proposal.target_path))
+        abs_allowed = os.path.normpath(os.path.join(_project_root or "", _ARCHETYPE_BASE))
+        if not abs_target.startswith(abs_allowed):
+            raise PermissionError(
+                f"Target path '{proposal.target_path}' is outside the " f"allowed archetypes tree."
+            )
+
+        fast_track = proposal.omega_score >= FAST_TRACK_THRESHOLD
+
+        if not fast_track and _guard is not None:
+            try:
+                allowed = _guard.check_permission(
+                    subject=proposal.worker_id,
+                    action="write",
+                    resource=proposal.target_path,
+                )
+                if not allowed:
+                    return False
+            except Exception:
+                return False
+
+        try:
+            written_path = self._writer.write(proposal, bundle)
+            print(
+                f"✨ [CrystallizationGate] Crystallized worker={proposal.worker_id} "
+                f"omega={proposal.omega_score:.3f} → {written_path}"
+            )
+            return True
+        except Exception as exc:
+            print(f"❌ [CrystallizationGate] Write failed: {exc}")
+            return False
+
+    def validate_internal_state(self) -> bool:  # type: ignore[override]
+        return True
+
+
+# Global singleton
+Gate = CrystallizationGate()

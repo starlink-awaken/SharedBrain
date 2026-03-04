@@ -1,0 +1,279 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Economy_Organ ≡ Reward_Calculator
+# 内涵 ≝ {NectarFormula, ConservationConstraint, EnergyDeposit}
+# 外延 ≝ {n | n ∈ D-Economy ∧ rewards(n, Workers)}
+# 功能 ⊢ {CalculateNectar, DistributeReward, TrackConservation}
+# =============================================================================
+
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Engineer'
+Authority: D-Economy/rules/metabolic_law_v1.md
+Layer: L3
+Constraint: "[!!] NECTAR_CONSERVATION_AXIOM"
+Summary: 'Nectar Engine — Five-factor reward formula with conservation constraint.
+  Nectar = min(Base×Q×C×T×U, budget×0.5). Session nectar ≤ session_eu×0.70.
+  Zero reward if quality < 0.3 or eu_consumed > budget×2.'
+Tags:
+- nectar
+- reward
+- economy
+- swarm
+---
+"""
+
+import math
+import os
+import sys
+import threading
+
+# ── sys.path injection ────────────────────────────────────────────────────────
+try:
+    _project_root = os.environ.get("BOS_ROOT")
+    if not _project_root:
+        _current = os.path.dirname(os.path.abspath(__file__))
+        while _current != "/":
+            if os.path.exists(os.path.join(_current, "nucleus")) and os.path.exists(
+                os.path.join(_current, "organs")
+            ):
+                _project_root = _current
+                break
+            _current = os.path.dirname(_current)
+    if _project_root and _project_root not in sys.path:
+        sys.path.insert(0, _project_root)
+except Exception:
+    pass
+
+from nucleus.interfaces.swarm import INectarEngine, TaskResult
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
+# ── EnergyLedger (optional — graceful degradation) ────────────────────────────
+try:
+    from organs.D_Economy.organs.energy_ledger import EnergyLedger as _EnergyLedger
+
+    _ledger: _EnergyLedger | None = _EnergyLedger()
+except Exception:
+    _ledger = None
+
+# ── QualityJudge (optional) ───────────────────────────────────────────────────
+try:
+    from organs.D_Economy.organs.quality_judge import QualityJudge as _QualityJudge
+
+    _judge: _QualityJudge | None = _QualityJudge()
+except Exception:
+    _judge = None
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+class NectarEngine(
+    INectarEngine,
+    BaseMembrane if BaseMembrane is not object else object,  # type: ignore[misc]
+):
+    """Five-factor Nectar reward engine implementing INectarEngine.
+
+    Formula::
+
+        Base = task_budget × 0.25
+        Q    = quality_score ∈ [0, 1.5]          (capped at 1.5)
+        C    = min(log₂(1 + depth × tokens/1000) + 1,  3.0)
+        T    = timeliness ∈ [0.5, 1.2]
+        U    = min(1.0 / max(eu_consumed / eu_budget, 0.5),  1.2)
+        Nectar = min(Base × Q × C × T × U,  budget × 0.5)
+
+    Conservation: total session nectar ≤ total_eu_consumed × 0.70
+    """
+
+    # Conservation ratio ceiling
+    CONSERVATION_RATIO: float = 0.70
+
+    def __init__(self) -> None:
+        if BaseMembrane is not object:
+            super().__init__(metadata_path="D-Economy/organs/nectar_engine.py")  # type: ignore[call-arg]
+
+        self._lock = threading.Lock()
+        self._session_nectar: float = 0.0
+        self._session_eu: float = 0.0
+
+    # ── INectarEngine ─────────────────────────────────────────────────────────
+
+    def calculate_reward(self, result: TaskResult, task_budget: float) -> float:
+        """Compute Nectar reward for a completed task.
+
+        Args:
+            result:      Completed TaskResult.
+            task_budget: Original EU budget for this task.
+
+        Returns:
+            Nectar reward ≥ 0.0.
+        """
+        # ── Quality gate ─────────────────────────────────────────────────────
+        q_raw = result.quality_score
+        if q_raw <= 0.0 and _judge is not None:
+            # Re-score if quality wasn't set
+            try:
+                q_raw = _judge.judge(result, eu_budget=12.0)
+            except Exception:
+                q_raw = 0.0
+
+        # Zero-reward guards
+        if q_raw < 0.3:
+            return 0.0
+        if task_budget > 0 and result.eu_consumed > task_budget * 2.0:
+            return 0.0
+
+        # ── Factor Q ─────────────────────────────────────────────────────────
+        Q = min(q_raw * 1.5, 1.5)  # scale + cap at 1.5 for excellent work
+
+        # ── Factor C (complexity) ─────────────────────────────────────────────
+        tokens = len((result.output or "").split())  # rough token proxy
+        depth = 1  # default depth
+        C = min(math.log2(1.0 + depth * tokens / 1000.0) + 1.0, 3.0)
+
+        # ── Factor T (timeliness) ─────────────────────────────────────────────
+        eu_budget = task_budget
+        if eu_budget > 0 and result.eu_consumed > eu_budget:
+            overage = result.eu_consumed / eu_budget
+            T = max(0.5, 1.0 - (overage - 1.0) * 0.5)
+        else:
+            T = 1.0
+        T = max(0.5, min(1.2, T))
+
+        # ── Factor U (efficiency) ─────────────────────────────────────────────
+        if eu_budget > 0:
+            ratio = max(result.eu_consumed / eu_budget, 0.5)
+            U = min(1.0 / ratio, 1.2)
+        else:
+            U = 1.0
+
+        # ── Base ─────────────────────────────────────────────────────────────
+        Base = task_budget * 0.25
+
+        raw_nectar = Base * Q * C * T * U
+        budget_cap = task_budget * 0.5
+
+        nectar = min(raw_nectar, budget_cap)
+        nectar = max(0.0, nectar)
+
+        # ── Conservation constraint ───────────────────────────────────────────
+        with self._lock:
+            projected_total = self._session_nectar + nectar
+            if self._session_eu > 0:
+                ceiling = self._session_eu * self.CONSERVATION_RATIO
+                if projected_total > ceiling:
+                    nectar = max(0.0, ceiling - self._session_nectar)
+
+            # Record toward session totals (EU side tracks separately)
+            self._session_eu += result.eu_consumed
+
+        return nectar
+
+    def distribute(self, worker_id: str, nectar: float) -> None:
+        """Credit Nectar to a worker's ledger account.
+
+        Args:
+            worker_id: Recipient worker identifier.
+            nectar:    Amount of Nectar (EU) to credit.
+
+        Raises:
+            ValueError: If nectar < 0.
+        """
+        if nectar < 0:
+            raise ValueError(f"nectar must be ≥ 0, got {nectar}")
+        if nectar == 0.0:
+            return
+
+        with self._lock:
+            self._session_nectar += nectar
+
+        # ── Deposit into EnergyLedger ─────────────────────────────────────────
+        if _ledger is not None:
+            try:
+                self._ledger_deposit(worker_id, nectar)
+            except Exception as exc:
+                if os.environ.get("BOS_DEBUG"):
+                    print(f"⚠️ [NectarEngine] Ledger deposit failed for {worker_id}: {exc}")
+
+    # ── Session metrics ───────────────────────────────────────────────────────
+
+    @property
+    def session_nectar(self) -> float:
+        """Total Nectar distributed this session."""
+        with self._lock:
+            return self._session_nectar
+
+    @property
+    def session_eu(self) -> float:
+        """Total EU consumed across all judged tasks this session."""
+        with self._lock:
+            return self._session_eu
+
+    @property
+    def conservation_ratio(self) -> float:
+        """Current nectar/EU ratio for this session."""
+        with self._lock:
+            if self._session_eu <= 0:
+                return 0.0
+            return self._session_nectar / self._session_eu
+
+    def reset_session(self) -> None:
+        """Reset session accumulators (e.g., at session boundary)."""
+        with self._lock:
+            self._session_nectar = 0.0
+            self._session_eu = 0.0
+
+    # ── Internal helpers ──────────────────────────────────────────────────────
+
+    def _ledger_deposit(self, worker_id: str, amount: float) -> None:
+        """Write a deposit entry to the EnergyLedger SQLite DB.
+
+        Uses the same DB connection pattern as EnergyLedger._handle_consume
+        but inserts a positive amount (reward / income transaction).
+        """
+        if _ledger is None:
+            return
+        try:
+            from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+
+            conn = PersistenceProvider.get_connection(_ledger.db_path)
+            try:
+                with conn:
+                    row = conn.execute(
+                        "SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1"
+                    ).fetchone()
+                    current = row["balance_after"] if row else 0.0
+                    new_balance = current + amount
+                    conn.execute(
+                        "INSERT INTO eu_ledger "
+                        "(agent_id, operation, amount, balance_after, memo) "
+                        "VALUES (?, ?, ?, ?, ?)",
+                        (
+                            worker_id,
+                            "NECTAR_REWARD",
+                            amount,
+                            new_balance,
+                            f"Nectar distribution to {worker_id}",
+                        ),
+                    )
+            finally:
+                conn.close()
+        except Exception as exc:
+            if os.environ.get("BOS_DEBUG"):
+                print(f"⚠️ [NectarEngine] _ledger_deposit error: {exc}")
+
+    def validate_internal_state(self) -> bool:  # type: ignore[override]
+        return self._session_nectar >= 0.0 and self._session_eu >= 0.0
+
+
+# Global singleton
+Nectar = NectarEngine()
