@@ -13,6 +13,10 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 ## Frameworks & Services
 *   **Backend Framework:** FastAPI / Uvicorn
     *   *Rationale:* Provides a high-performance, asynchronous foundation for the `bos_daemon` to serve as the system's heartbeat and API gateway.
+*   **Networking:** httpx (HTTP/RPC)
+    *   *Rationale:* Enables transparent cross-node `bos://` URI routing and distributed task execution.
+*   **TUI Framework:** Textual & Plotext
+    *   *Rationale:* Powers the Holographic Dashboard for real-time visualization of life-signs (EU, Traces, Immune Logs).
 *   **Architecture Pattern:** Microkernel / Multi-Agent System (Symphony Protocol)
     *   *Rationale:* Enables high modularity, fault isolation, and specialized agent collaboration.
 *   **Concurrency Management:** Python ThreadPoolExecutor & SQLite Pessimistic Locking
