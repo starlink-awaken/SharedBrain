@@ -27,9 +27,3 @@ __pycache__/
 .smart-env/
 .synapse/
 
-# Backups & Archives
-99-backup/
-Archive/
-backups/
-11-backups/
-09-output/02-archive/

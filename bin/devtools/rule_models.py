@@ -8,7 +8,7 @@ Week 2-3 交付物: 配置验证层
 
 import re
 from enum import Enum
-from typing import Optional
+from typing import Any, Optional
 
 from pydantic import (
     BaseModel,
@@ -109,7 +109,7 @@ class RuleMetadata(BaseModel):
 
     @field_validator("Version", mode="before")
     @classmethod
-    def normalize_version(cls, v: any | None) -> str | None:
+    def normalize_version(cls, v: Any | None) -> str | None:
         """归一化版本号为字符串"""
         if v is None:
             return v
@@ -205,3 +205,24 @@ class ValidationBatchResult:
             "with_errors": self.with_errors,
             "with_warnings": self.with_warnings,
         }
+
+class CapabilityConfig(BaseModel):
+    """能力配置"""
+    name: str
+    description: str | None = None
+    permissions: list[str] = Field(default_factory=list)
+
+class ToolConfig(BaseModel):
+    """工具配置"""
+    name: str
+    description: str | None = None
+    capabilities: list[str] = Field(default_factory=list)
+
+class AgentConfig(BaseModel):
+    """Agent 配置"""
+    id: str
+    name: str
+    role: str
+    description: str | None = None
+    capabilities: list[str] = Field(default_factory=list)
+    tools: list[str] = Field(default_factory=list)

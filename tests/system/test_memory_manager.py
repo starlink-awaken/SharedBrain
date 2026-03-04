@@ -13,7 +13,6 @@
 目标覆盖率: > 80%
 """
 
-import importlib.util
 import json
 import sys
 import threading
@@ -22,27 +21,20 @@ from pathlib import Path
 
 import pytest
 
-# ── 动态加载模块（与项目现有测试风格一致）──────────────────────
+# ── 标准导入 ─────────────────────────────────────────────────
 
-
-def _load_module(name: str, rel_path: str):
-    """从相对路径动态加载模块"""
-    abs_path = Path(__file__).parent.parent.parent / rel_path
-    spec = importlib.util.spec_from_file_location(name, str(abs_path))
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
-# 先加载 archetype_loader（memory_manager 依赖它）
-_al_mod = _load_module("archetype_loader", "organs/D-Memory/organs/archetype_loader.py")
-ArchetypeLoader = _al_mod.ArchetypeLoader
-get_archetype_loader = _al_mod.get_archetype_loader
-
-_mm_mod = _load_module("memory_manager", "organs/D-Memory/organs/memory_manager.py")
-MemoryManager = _mm_mod.MemoryManager
-_ConnectionPool = _mm_mod._ConnectionPool
+# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
+try:
+    from archetype_loader import ArchetypeLoader, get_archetype_loader
+    from memory_manager import MemoryManager, _ConnectionPool
+except ImportError:
+    # 兼容性回退
+    root_path = Path(__file__).parent.parent.parent.parent
+    memory_path = root_path / "organs/D-Memory/organs"
+    if str(memory_path) not in sys.path:
+        sys.path.insert(0, str(memory_path))
+    from archetype_loader import ArchetypeLoader, get_archetype_loader
+    from memory_manager import MemoryManager, _ConnectionPool
 
 
 # ── 共享 Fixture ─────────────────────────────────────────────────

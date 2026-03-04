@@ -9,6 +9,37 @@ class DevilAuditGate:
     在代码合并前执行 ruthlessness 审查，模拟架构品味与合规性检查。
     """
 
+    def evaluate_auto_convergence(self, diff_data: dict[str, Any], threat_level: int) -> dict[str, Any]:
+        """
+        评估是否可以执行“自动收敛”（无监督合并）。
+        依据: Threat Level 和 变更范围。
+        """
+        modified_files = diff_data.get("modified_files", [])
+        
+        # 1. 物理防线检查：涉及核心层必须人工干预
+        core_files = [f for f in modified_files if "nucleus/" in f or "Z-Spore" in f]
+        if core_files:
+            return {
+                "strategy": "MANUAL",
+                "reason": f"[@Devil] 变更涉及系统核心: {core_files}。禁止自动合并。",
+                "target": "STAGING"
+            }
+
+        # 2. 威胁等级检查
+        if threat_level >= 4:
+            return {
+                "strategy": "MANUAL",
+                "reason": f"[@Devil] 当前环境威胁等级过高 (TL{threat_level})。代码演化需人类授权。",
+                "target": "STAGING"
+            }
+
+        # 3. 默认允许自动闭环
+        return {
+            "strategy": "AUTO",
+            "reason": "[@Devil] 变更位于功能域边缘，风险受控。执行自动收敛。",
+            "target": "MASTER"
+        }
+
     def audit_change(self, agent_id: str, diff_data: dict[str, Any]) -> dict[str, Any]:
         """
         审计变更请求。

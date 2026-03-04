@@ -45,7 +45,6 @@ class RoleWorkerSession:
         started_at: datetime,
         last_active: datetime,
         state_snapshot: dict | None = None,
-        memory_context_loaded: bool = False,
         status: str = "active",
         memory_context_loaded: bool = False,
     ):
@@ -55,7 +54,6 @@ class RoleWorkerSession:
         self.started_at = started_at
         self.last_active = last_active
         self.state_snapshot = state_snapshot or {}
-        self.memory_context_loaded = memory_context_loaded
         self.status = status
         self.memory_context_loaded = memory_context_loaded
 

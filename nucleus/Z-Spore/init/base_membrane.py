@@ -39,10 +39,19 @@ from nucleus.interfaces import IOrgan
 # 导入读写锁
 try:
     from ..engine.rwlock import RWLock
+    from ..engine.persistence_provider import PersistenceProvider
 except ImportError:
     # 测试环境的回退：使用普通互斥锁
     import threading
     from contextlib import AbstractContextManager as ContextManager
+    
+    # 模拟 PersistenceProvider
+    class PersistenceProvider:
+        @staticmethod
+        def get_connection(db_path, timeout=5.0):
+            conn = sqlite3.connect(db_path, timeout=timeout)
+            conn.execute("PRAGMA journal_mode=WAL")
+            return conn
 
     class RWLock:  # type: ignore[misc]
         """简化的读写锁回退实现（使用互斥锁）"""
@@ -86,6 +95,22 @@ except ImportError:
 # --- [TSK-404] 智力审计沙盒 (Capability-Aware Sandbox) ---
 _sandbox_active = False
 
+class _AuditCacheManager:
+    """基于哈希的审计结果缓存，减少重复校验开销"""
+    _cache: dict[str, bool] = {}
+    _lock = threading.Lock()
+
+    @classmethod
+    def check(cls, key: str) -> bool | None:
+        with cls._lock:
+            return cls._cache.get(key)
+
+    @classmethod
+    def update(cls, key: str, result: bool):
+        with cls._lock:
+            if len(cls._cache) > 1000: # LRU 简易版：容量限制
+                cls._cache.clear()
+            cls._cache[key] = result
 
 class _SandboxManager:
     """线程安全的引用计数沙盒管理器（使用读写锁优化）"""
@@ -146,15 +171,16 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
     """物理记录安全威胁"""
     db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/threats.db")
     try:
-        conn = sqlite3.connect(db_path)
-        conn.execute(
-            "INSERT INTO security_events (event_type, source_node, detail, threat_level) VALUES (?, ?, ?, ?)",
-            (event_type, source, detail, level),
-        )
-        conn.commit()
+        conn = PersistenceProvider.get_connection(db_path)
+        with conn:
+            conn.execute(
+                "INSERT INTO security_events (event_type, source_node, detail, threat_level) VALUES (?, ?, ?, ?)",
+                (event_type, source, detail, level),
+            )
         conn.close()
-    except Exception:
-        pass
+    except Exception as e:
+        if os.environ.get("BOS_DEBUG"):
+            print(f"⚠️ [BaseMembrane] Failed to report threat: {e}")
 
 
 def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
@@ -163,6 +189,13 @@ def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
 
     # 物理拦截逻辑
     if event in ("subprocess.Popen", "os.system", "os.exec", "os.posix_spawn"):
+        # 尝试从缓存获取
+        import hashlib
+        cache_key = hashlib.md5(f"{event}:{args}".encode()).hexdigest()
+        cached_res = _AuditCacheManager.check(cache_key)
+        if cached_res is True:
+            return
+
         is_authorized = False
         import traceback
 
@@ -180,6 +213,9 @@ def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
                 "UNAUTHORIZED_SYSCALL", os.environ.get("BOS_AGENT_ID", "UNKNOWN"), detail, level=3
             )
             raise PermissionError(f"Unauthorized execution of {event}. Incident reported.")
+        
+        # 更新缓存
+        _AuditCacheManager.update(cache_key, is_authorized)
 
 
 if not hasattr(sys, "_membrane_hook_installed"):
@@ -292,22 +328,44 @@ class BaseMembrane(IOrgan):
     _reporting_energy = False
 
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
-        """扣除代谢能量税（每次操作调用）"""
-        self.energy_consumed += amount
+        """扣除代谢能量税（基于物理资源开销动态调整）"""
+        
+        # 基础税率
+        tax = amount
+        
+        # 动态调整：基于 CPU 负载和进程资源使用
+        try:
+            import os
+            import resource
+            
+            # 1. 获取系统平均负载 (1分钟)
+            load1, _, _ = os.getloadavg()
+            # 2. 获取当前进程的资源使用 (用户态+内核态 CPU 时间)
+            usage = resource.getrusage(resource.RUSAGE_SELF)
+            cpu_time = usage.ru_utime + usage.ru_stime
+            
+            # 动态罚分公式：基础税 * (1 + 系统负载因子 + 资源密集度因子)
+            # 简化版：负载越高，扣费越狠
+            multiplier = 1.0 + (load1 / 4.0) + (cpu_time / 1000.0)
+            tax = round(amount * multiplier, 4)
+        except (ImportError, AttributeError, OSError):
+            pass
+
+        self.energy_consumed += tax
 
         # 防止递归上报 (Metabolic Loop Recursion Guard)
         if not BaseMembrane._reporting_energy:
             BaseMembrane._reporting_energy = True
             try:
-                self._report_to_economy(amount)
+                self._report_to_economy(tax)
             finally:
                 BaseMembrane._reporting_energy = False
 
     def _report_to_economy(self, amount: float) -> None:
         """上报能量消耗到 D-Economy"""
         try:
-            # 避免循环依赖
-            from execution_coordinator import Coordinator
+            # 使用标准化导入
+            from organs.D_Execution.organs.execution_coordinator import Coordinator
 
             # 使用 bos:// 寻址调用
             uri = "bos://economy/ledger/consume"
@@ -315,12 +373,10 @@ class BaseMembrane(IOrgan):
                 "account": self.organ_name,
                 "agent_id": self.organ_id,
                 "amount": amount,
-                "operation": "MEMBRANE_TAX",
-                "reason": f"Automatic metabolic tax for {self.organ_name}",
+                "operation": "MEMBRANE_PHYSICAL_TAX",
+                "reason": f"Dynamic metabolic tax for {self.organ_name}",
             }
 
-            # 异步/不阻塞调用 (当前简化为同步，但在完整系统中应使用消息总线)
-            # 我们直接使用 Coordinator.call，它内部会解析 bos://
             Coordinator.call(uri, params)
 
         except Exception as e:

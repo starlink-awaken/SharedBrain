@@ -223,12 +223,14 @@ class CliAvatarWorker(ISynapseWorker):
             from workspace_manager import WorkspaceManager
 
         # 1. Allocate Physical Sandbox (Workdir)
-        # Pass a default workspace_root if the environment variable is not set
-        workspace_root = os.environ.get("BOS_WORKSPACE_ROOT", ".runtime/workspaces")
-        wm = WorkspaceManager(workspace_root=workspace_root)
+        from pathlib import Path
+        master_path = Path(os.environ.get("BOS_ROOT", os.getcwd()))
+        wm = WorkspaceManager(master_path=master_path)
         # For dynamic workers, we create a layer 1/2 sandbox based on task_id
         task_id = msg["id"]
-        sandbox_path = wm.allocate_agent_workspace(self.worker_id, task_id)
+        sandbox = wm.create_sandbox(self.worker_id, task_id)
+        sandbox.enter()
+        sandbox_path = str(sandbox.private_path)
         # 2. Inject Holo-Context via ENV
         env = ContextInjector.prepare_environment(self.persona, sandbox_path)
 
@@ -273,7 +275,8 @@ class CliAvatarWorker(ISynapseWorker):
             if process.returncode == 0:
                 logger.info(f"[{self.worker_id}] Execution successful ({duration:.2f}s).")
                 # Clean up sandbox
-                wm.cleanup_workspace(self.worker_id, task_id)
+                sandbox.exit()
+                sandbox.cleanup()
                 result_content = "Process exited successfully. Output:\n" + stdout[-1000:]
             else:
                 logger.warning(f"[{self.worker_id}] Execution failed (Code: {process.returncode}).")

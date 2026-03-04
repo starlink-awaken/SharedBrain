@@ -1,34 +1,34 @@
-# SharedBrain B-OS: Strategic Evolution Roadmap (2026)
+# SharedBrain B-OS：战略演进路线图 (2026)
 
-## 1. Vision Cycle: From "Software" to "Digital Life"
-This roadmap defines the transition of B-OS from a single-host agent orchestrator to a resilient, self-healing fractal system.
+## 1. 愿景周期：从“软件”到“数字生命”
+本路线图定义了 B-OS 从单机 Agent 编排器向弹性、自愈的分形系统的转变。
 
-## 2. Milestone 1: Hardened Base (Month 1) - Focus: Entropy Reduction
-The goal is to eliminate physical redundancy and standardize persistence.
-- **M1.1: Physical SSOT**: Replace `L0-Genome` duplicates with relative symlinks.
-- **M1.2: Organ Consolidation**: Force-merge `D_` and `D-` namespaces. Update all imports.
-- **M1.3: Persistence Standardization**: Migrate Energy Ledger and Audit Logs to WAL mode.
-- **Gate**: Zero-redundancy filesystem check + WAL recovery stress test.
+## 2. 里程碑 1：基座加固 (第 1 个月) - 重点：熵减
+目标是消除物理冗余并标准化持久层。
+- **M1.1: 物理 SSOT**：用相对符号链接替换 `L0-Genome` 中的副本。
+- **M1.2: 器官整合**：强制合并 `D_` 和 `D-` 命名空间。更新所有导入。
+- **M1.3: 持久化标准化**：将能量账本和审计日志迁移到 WAL 模式。
+- **关卡**：零冗余文件系统检查 + WAL 恢复压力测试。
 
-## 3. Milestone 2: Symphony Closure (Month 2) - Focus: Collaborative Integrity
-Bringing the Symphony Protocol to a physical conclusion.
-- **M2.1: Structural Merger**: Develop the `D-Execution` merger organ to handle `diff.patch` aggregation.
-- **M2.2: @Devil Audit**: Implement the "Symphony Convergence Gate" using the `@Devil` persona.
-- **M2.3: Contract Enforcement**: Replace string-splitting in `URIRouter` with a robust `BOSUri` object and Pydantic validation.
-- **Gate**: Automated merge of 3 conflicting parallel agent chains.
+## 3. 里程碑 2：Symphony 闭环 (第 2 个月) - 重点：协作完整性
+将 Symphony 协议推向物理终结。
+- **M2.1: 结构化合并器**：开发 `D-Execution` 合并器官以处理 `diff.patch` 聚合。
+- **M2.2: @Devil 审计**：使用 `@Devil` 人格实现“Symphony 收敛关卡”。
+- **M2.3: 契约强制**：用健壮的 `BOSUri` 对象和 Pydantic 验证替换 `URIRouter` 中的字符串分割。
+- **关卡**：自动合并 3 个冲突的并行 Agent 链。
 
-## 4. Milestone 3: Resilient Intelligence (Month 3) - Focus: Cognitive Continuity
-Ensuring agents never "forget" and the system remains lean.
-- **M3.1: Persistent Roles**: Graduate `RoleRuntimeState` to SQLite-backed storage.
-- **M3.2: Law Distillation**: Compress 180+ fragmented laws into the "5 Major Protocols."
-- **M3.3: High-Performance Audit**: Implement a rule-cache in `BaseMembrane` to reduce neural latency.
-- **Gate**: 100% mission recovery after a forced daemon SIGKILL.
+## 4. 里程碑 3：弹性智能 (第 3 个月) - 重点：认知连续性
+确保 Agent 永不“遗忘”，并保持系统精简。
+- **M3.1: 持久化角色**：将 `RoleRuntimeState` 升级为基于 SQLite 的存储。
+- **M3.2: 法律提炼**：将 180+ 条碎片化的法律压缩为“5 大协议”。
+- **M3.3: 高性能审计**：在 `BaseMembrane` 中实现规则缓存以减少神经延迟。
+- **关卡**：强制守护进程 SIGKILL 后 100% 任务恢复。
 
-## 5. Milestone 4: Future Fractal (Month 4+) - Focus: Universal Expansion
-Preparing for multi-node deployment.
-- **M4.1: Distributed Routing**: Prototype DHT-based `URIRouter` for cross-host `bos://` calls.
-- **M4.2: Automated Genesis**: Trigger `D-Genesis` to extract DNA archetypes from successful Symphony executions.
-- **Gate**: Cross-node "Hello World" task execution via holographic routing.
+## 5. 里程碑 4：未来分形 (第 4 个月+) - 重点：通用扩展
+为多节点部署做准备。
+- **M4.1: 分布式路由**：为跨主机 `bos://` 调用设计基于 DHT 的 `URIRouter` 原型。
+- **M4.2: 自动创世**：触发 `D-Genesis` 从成功的 Symphony 执行中提取 DNA 原型。
+- **关卡**：通过全息路由执行跨节点“Hello World”任务。
 
-## 6. Budget (EU Allocation)
-Strategic evolution tasks are granted a **Special Metabolic Subsidy** of 50,000 EU, managed by `@Prime`.
+## 6. 预算 (EU 分配)
+战略演进任务获得 50,000 EU 的**特殊代谢补贴**，由 `@Prime` 管理。

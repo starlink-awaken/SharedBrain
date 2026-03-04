@@ -1,3 +1,4 @@
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -12,360 +13,421 @@
 Type: Organ
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Prime'
-Authority: D-Execution/rules/workspace_isolation.md
+Owner: '@Sisyphus'
+Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
 Layer: L3
-Constraint: "[!!] SANDBOXED_WORKSPACE_NO_ESCAPE"
-Summary: 'Workspace Sandbox for task isolation to prevent concurrent file conflicts.'
+Constraint: "[!] COPY_ON_WRITE_SANDBOX_PROTOCOL"
+Summary: 'WorkspaceSandbox: Copy-on-Write 工作空间沙盒，支持 Agent 独立工作空间隔离'
 ---
-
-Workspace Sandbox - 工作空间沙盒
-
-职责:
-- 为任务提供隔离的工作空间，防止并发文件冲突
-- 实现 Copy-on-Write（或简单目录复制）到隔离的 .runtime/workspaces/ 目录
-- 跟踪修改的文件并在退出时生成差异
-- 实现符号链接逃逸预防（安全）
-
-作者: Alpha Phase Task A2
-日期: 2026-03-02
-状态: 生产就绪
 """
+# 🏗️ 工作空间沙盒 (WorkspaceSandbox)
+# 职责: 为每个 Agent/Task 创建隔离的 Copy-on-Write 工作空间
+#
+# 五层工作空间架构:
+#   Layer 0: Master Workspace  - 项目根目录（只读）
+#   Layer 1: Agent Private     - /tmp/sharedbrain/workspaces/{agent_id}/{task_id}/
+#   Layer 2: Task Shared       - /tmp/sharedbrain/shared/{task_id}/
+#   Layer 3: Audit Staging     - /tmp/sharedbrain/staging/{staging_id}/
+#   Layer 4: Master Update     - 审计通过后原子性合并回 Layer 0
 
 import hashlib
-import logging
+import json
 import os
 import shutil
-import sys
+import time
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 # 导入基础细胞膜协议
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-from base_membrane import BaseMembrane
+import sys
+# 尝试标准导入路径
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    # 回退到硬编码路径
+    sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+    from base_membrane import BaseMembrane
 
-logger = logging.getLogger(__name__)
+# 基础目录（支持环境变量覆盖）
+_BASE_WORKSPACE_DIR = Path(os.environ.get("BOS_WORKSPACE_DIR", "/tmp/sharedbrain/workspaces"))
+_BASE_SHARED_DIR = Path(os.environ.get("BOS_SHARED_DIR", "/tmp/sharedbrain/shared"))
+_BASE_STAGING_DIR = Path(os.environ.get("BOS_STAGING_DIR", "/tmp/sharedbrain/staging"))
+
+# 磁盘配额：每个 Agent 最多 1GB
+_AGENT_DISK_QUOTA_BYTES = int(os.environ.get("BOS_AGENT_QUOTA_BYTES", str(1 * 1024 * 1024 * 1024)))
+
+# 符号链接安全检查：允许的根目录前缀
+_ALLOWED_SYMLINK_ROOTS: list[str] = [
+    str(Path.home()),
+    "/tmp",
+    "/var/folders",
+    "/private/tmp",
+    os.environ.get("BOS_ROOT", os.getcwd()),
+    "/opt/homebrew",
+]
+
+
+@dataclass
+class SandboxDiff:
+    """沙盒与 Master 之间的差异记录"""
+
+    staging_id: str
+    agent_id: str
+    task_id: str
+    created_at: float = field(default_factory=time.time)
+    added_files: list[str] = field(default_factory=list)
+    modified_files: list[str] = field(default_factory=list)
+    deleted_files: list[str] = field(default_factory=list)
+    patch_content: str = ""  # unified diff 格式
+
+    @property
+    def has_changes(self) -> bool:
+        return bool(self.added_files or self.modified_files or self.deleted_files)
+
+    def to_dict(self) -> dict:
+        return {
+            "staging_id": self.staging_id,
+            "agent_id": self.agent_id,
+            "task_id": self.task_id,
+            "created_at": self.created_at,
+            "added_files": self.added_files,
+            "modified_files": self.modified_files,
+            "deleted_files": self.deleted_files,
+            "patch_content": self.patch_content,
+        }
+
+
+class SandboxSecurityError(Exception):
+    """沙盒安全违规异常"""
+
+    pass
+
+
+class DiskQuotaExceededError(Exception):
+    """磁盘配额超限异常"""
+
+    pass
+
+
+def _is_safe_symlink(link_path: Path, target_path: Path) -> bool:
+    """
+    检查符号链接目标是否安全（防止沙盒逃逸）。
+    目标必须在允许的根目录列表内。
+    """
+    try:
+        resolved = target_path.resolve()
+        target_str = str(resolved)
+        return any(target_str.startswith(root) for root in _ALLOWED_SYMLINK_ROOTS)
+    except (OSError, RuntimeError):
+        return False
+
+
+def _get_dir_size(path: Path) -> int:
+    """递归计算目录大小（字节）"""
+    total = 0
+    try:
+        for entry in path.rglob("*"):
+            if entry.is_file(follow_symlinks=False):
+                try:
+                    total += entry.stat(follow_symlinks=False).st_size
+                except OSError:
+                    pass
+    except OSError:
+        pass
+    return total
+
+
+def _file_hash(path: Path) -> str:
+    """计算文件 SHA256 哈希（用于变更检测）"""
+    h = hashlib.sha256()
+    try:
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                h.update(chunk)
+    except OSError:
+        return ""
+    return h.hexdigest()
 
 
 class WorkspaceSandbox(BaseMembrane):
-    """工作空间沙盒上下文管理器。
+    """
+    Copy-on-Write 工作空间沙盒。
 
-    将源目录复制到隔离的工作空间，跟踪修改，并在退出时生成差异。
-    防止符号链接逃逸，确保安全隔离。
+    使用方式（推荐上下文管理器）：
+        sandbox = WorkspaceSandbox(agent_id="agent-001", task_id="task-001",
+                                   master_path=Path("/project"))
+        with sandbox:
+            # 在 sandbox.private_path 中工作
+            (sandbox.private_path / "new_file.py").write_text("print('hello')")
+        # 退出时自动生成 diff 并提交到 Staging
 
-    示例:
-        with WorkspaceSandbox('/path/to/source') as sandbox:
-            # 在 sandbox.workspace_path 中工作
-            with open(os.path.join(sandbox.workspace_path, 'file.txt'), 'w') as f:
-                f.write('modified')
-        # 退出时自动生成差异
-        print(sandbox.diff_summary)
+    或手动管理：
+        sandbox.enter()
+        try:
+            ...
+            diff = sandbox.exit()
+        except Exception:
+            sandbox.cleanup()
     """
 
     def __init__(
         self,
-        source_path: str,
-        workspace_id: str | None = None,
-        workspace_root: str = ".runtime/workspaces",
-        copy_method: str = "copy",  # "copy" 或 "cow" (未来实现)
-        track_changes: bool = True,
-        prevent_symlink_escape: bool = True,
+        agent_id: str,
+        task_id: str,
+        master_path: Path,
+        writable_patterns: list[str] | None = None,
+        base_workspace_dir: Path | None = None,
+        base_staging_dir: Path | None = None,
+        quota_bytes: int = _AGENT_DISK_QUOTA_BYTES,
+        security_manager: Any | None = None,
     ):
-        """初始化沙盒。
-
+        """
         Args:
-            source_path: 源目录路径
-            workspace_id: 工作空间ID，如果为None则自动生成
-            workspace_root: 工作空间根目录，默认为 .runtime/workspaces
-            copy_method: 复制方法，目前仅支持 "copy"
-            track_changes: 是否跟踪文件修改
-            prevent_symlink_escape: 是否防止符号链接逃逸
+            agent_id: Agent 标识符
+            task_id: 任务标识符
+            master_path: Master Workspace 路径（Layer 0，只读）
+            writable_patterns: 可写文件的 glob 模式列表（None 表示全部可写）
+            base_workspace_dir: 私有工作空间基础目录
+            base_staging_dir: Staging 基础目录
+            quota_bytes: 磁盘配额（字节）
         """
         super().__init__(metadata_path="organs/D-Execution/organs/workspace_sandbox.py")
-        self.source_path = os.path.abspath(source_path)
-        if not os.path.exists(self.source_path):
-            raise ValueError(f"源目录不存在: {self.source_path}")
+        
+        self.agent_id = agent_id
+        self.task_id = task_id
+        self.master_path = master_path.resolve()
+        self.writable_patterns = writable_patterns
+        self.quota_bytes = quota_bytes
+        self._security = security_manager
 
-        self.workspace_root = os.path.abspath(workspace_root)
-        self.workspace_id = workspace_id or self._generate_workspace_id()
-        self.workspace_path = os.path.join(self.workspace_root, self.workspace_id)
-        self.copy_method = copy_method
-        self.track_changes = track_changes
-        self.prevent_symlink_escape = prevent_symlink_escape
+        # 私有工作空间路径（Layer 1）
+        ws_base = base_workspace_dir or _BASE_WORKSPACE_DIR
+        self.private_path = ws_base / agent_id / task_id
 
-        # 状态变量
-        self._original_hashes: dict[str, str] = {}  # 相对路径 -> 哈希
-        self._modified_files: set[str] = set()  # 相对路径集合
-        self._added_files: set[str] = set()  # 新增文件
-        self._deleted_files: set[str] = set()  # 删除的文件
-        self._diff_summary: dict[str, Any] | None = None
-        self._is_entered = False
+        # Staging 路径（Layer 3）
+        staging_base = base_staging_dir or _BASE_STAGING_DIR
+        self.staging_id = str(uuid.uuid4())[:8]
+        self.staging_path = staging_base / self.staging_id
 
-        logger.info(f"初始化沙盒: source={self.source_path}, workspace={self.workspace_path}")
+        # 沙盒状态
+        self._entered = False
+        self._snapshot: dict[str, str] = {}  # {rel_path: hash} 进入时的快照
 
-    def _generate_workspace_id(self) -> str:
-        """生成唯一的工作空间ID。"""
-        import random
-        import time
+    # ── 核心接口 ─────────────────────────────────────────────────
 
-        timestamp = int(time.time() * 1000)
-        rand = random.randint(0, 9999)
-        return f"ws_{timestamp}_{rand:04d}"
-
-    def _compute_file_hash(self, filepath: str) -> str:
-        """计算文件的哈希值。"""
-        hasher = hashlib.sha256()
-        try:
-            with open(filepath, "rb") as f:
-                for chunk in iter(lambda: f.read(4096), b""):
-                    hasher.update(chunk)
-            return hasher.hexdigest()
-        except Exception as e:
-            logger.warning(f"无法计算文件哈希 {filepath}: {e}")
-            return ""
-
-    def _collect_original_hashes(self, path: str, base_path: str):
-        """收集原始文件的哈希值。"""
-        for root, dirs, files in os.walk(path):
-            # 检查符号链接逃逸（如果启用）
-            if self.prevent_symlink_escape:
-                for d in dirs[:]:
-                    full_d = os.path.join(root, d)
-                    if os.path.islink(full_d):
-                        logger.warning(f"检测到符号链接目录，跳过: {full_d}")
-                        dirs.remove(d)
-
-            for file in files:
-                full_file = os.path.join(root, file)
-                # 跳过符号链接文件
-                if self.prevent_symlink_escape and os.path.islink(full_file):
-                    logger.warning(f"检测到符号链接文件，跳过: {full_file}")
-                    continue
-
-                rel_path = os.path.relpath(full_file, base_path)
-                try:
-                    hash_val = self._compute_file_hash(full_file)
-                    if hash_val:
-                        self._original_hashes[rel_path] = hash_val
-                except Exception as e:
-                    logger.warning(f"无法处理文件 {full_file}: {e}")
-
-    # 复制时排除的目录名（防止递归复制沙盒自身及无关目录）
-    _COPY_EXCLUDE_DIRS: frozenset[str] = frozenset(
-        {
-            ".runtime",
-            ".git",
-            ".venv",
-            "__pycache__",
-            ".pytest_cache",
-            "node_modules",
-            ".mypy_cache",
-            ".ruff_cache",
-        }
-    )
-
-    def _safe_copy_tree(self, src: str, dst: str):
-        """安全复制目录树，防止符号链接逃逸及递归路径爆炸。"""
-        abs_dst = os.path.abspath(dst)
-        if self.prevent_symlink_escape:
-            # 使用自定义复制逻辑跳过符号链接
-            for root, dirs, files in os.walk(src):
-                # 过滤符号链接目录、排除目录列表，以及目标目录自身（防止递归）
-                dirs[:] = [
-                    d
-                    for d in dirs
-                    if not os.path.islink(os.path.join(root, d))
-                    and d not in self._COPY_EXCLUDE_DIRS
-                    and not os.path.abspath(os.path.join(root, d)).startswith(abs_dst)
-                ]
-
-                rel_root = os.path.relpath(root, src)
-                dst_root = os.path.join(dst, rel_root)
-                os.makedirs(dst_root, exist_ok=True)
-
-                for file in files:
-                    src_file = os.path.join(root, file)
-                    dst_file = os.path.join(dst_root, file)
-
-                    if os.path.islink(src_file):
-                        logger.warning(f"跳过符号链接文件: {src_file}")
-                        continue
-
-                    try:
-                        shutil.copy2(src_file, dst_file)
-                    except PermissionError:
-                        logger.warning(f"跳过受保护文件 {src_file}: 免疫守卫阻止")
-                        continue
-                    except Exception as e:
-                        logger.error(f"复制文件失败 {src_file} -> {dst_file}: {e}")
-                        raise
-        else:
-            # 使用标准复制
-            shutil.copytree(src, dst, symlinks=False)
-
-    def __enter__(self):
-        """进入沙盒上下文。
-
-        复制源目录到工作空间，并开始跟踪更改。
+    def enter(self) -> "WorkspaceSandbox":
         """
-        if self._is_entered:
-            raise RuntimeError("沙盒已进入")
+        创建私有工作空间（Copy-on-Write）。
+        - 可写文件：复制到私有空间
+        - 只读文件：创建符号链接（节省磁盘）
+        """
+        if self._entered:
+            raise RuntimeError(f"沙盒已进入: {self.private_path}")
 
-        # 确保工作空间根目录存在
-        os.makedirs(self.workspace_root, exist_ok=True)
+        if self._security is not None:
+            self._security.check_permission(self.agent_id, "workspace", "execute")
 
-        # 如果工作空间已存在，清理它（安全措施）
-        if os.path.exists(self.workspace_path):
-            logger.warning(f"工作空间已存在，清理: {self.workspace_path}")
-            shutil.rmtree(self.workspace_path)
+        # 检查磁盘配额
+        self._check_quota()
 
-        # 复制源目录到工作空间
-        logger.info(f"复制 {self.source_path} -> {self.workspace_path}")
-        if self.copy_method == "copy":
-            self._safe_copy_tree(self.source_path, self.workspace_path)
-        else:
-            raise ValueError(f"不支持的复制方法: {self.copy_method}")
+        # 创建私有工作空间目录
+        self.private_path.mkdir(parents=True, exist_ok=True)
+        self.staging_path.mkdir(parents=True, exist_ok=True)
 
-        # 收集原始哈希值（用于跟踪更改）
-        if self.track_changes:
-            self._collect_original_hashes(self.workspace_path, self.workspace_path)
+        # CoW：复制/链接 Master 文件
+        if self.master_path.exists():
+            self._setup_cow(self.master_path, self.private_path)
 
-        self._is_entered = True
-        logger.info(f"沙盒已进入，工作空间位于: {self.workspace_path}")
+        # 记录进入时的文件快照
+        self._snapshot = self._take_snapshot(self.private_path)
+        self._entered = True
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        """退出沙盒上下文。
-
-        计算差异，生成报告，并清理（可选）。
+    def exit(self) -> SandboxDiff:
         """
-        if not self._is_entered:
-            return False
-
-        try:
-            if self.track_changes:
-                self._compute_diff()
-                self._log_diff_summary()
-
-            # 保留工作空间用于调试（未来可配置自动清理）
-            # shutil.rmtree(self.workspace_path)
-        except Exception as e:
-            logger.error(f"退出沙盒时出错: {e}")
-
-        self._is_entered = False
-        return False  # 不抑制异常
-
-    def _compute_diff(self):
-        """计算工作空间与原始状态的差异。"""
-        current_hashes = {}
-        for root, dirs, files in os.walk(self.workspace_path):
-            # 过滤符号链接目录
-            if self.prevent_symlink_escape:
-                dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root, d))]
-
-            for file in files:
-                full_file = os.path.join(root, file)
-                if self.prevent_symlink_escape and os.path.islink(full_file):
-                    continue
-
-                rel_path = os.path.relpath(full_file, self.workspace_path)
-                try:
-                    hash_val = self._compute_file_hash(full_file)
-                    if hash_val:
-                        current_hashes[rel_path] = hash_val
-                except Exception as e:
-                    logger.warning(f"无法计算文件哈希 {full_file}: {e}")
-
-        # 比较差异
-        original_files = set(self._original_hashes.keys())
-        current_files = set(current_hashes.keys())
-
-        self._added_files = current_files - original_files
-        self._deleted_files = original_files - current_files
-
-        self._modified_files = set()
-        for file in original_files & current_files:
-            if self._original_hashes[file] != current_hashes[file]:
-                self._modified_files.add(file)
-
-        # 构建差异摘要
-        self._diff_summary = {
-            "workspace_id": self.workspace_id,
-            "workspace_path": self.workspace_path,
-            "source_path": self.source_path,
-            "added_files": list(self._added_files),
-            "deleted_files": list(self._deleted_files),
-            "modified_files": list(self._modified_files),
-            "total_changes": len(self._added_files)
-            + len(self._deleted_files)
-            + len(self._modified_files),
-        }
-
-    def _log_diff_summary(self):
-        """记录差异摘要。"""
-        if not self._diff_summary:
-            return
-
-        summary = self._diff_summary
-        logger.info(f"沙盒差异摘要 [ID: {summary['workspace_id']}]:")
-        logger.info(f"  新增文件: {len(summary['added_files'])}")
-        logger.info(f"  删除文件: {len(summary['deleted_files'])}")
-        logger.info(f"  修改文件: {len(summary['modified_files'])}")
-        logger.info(f"  总更改: {summary['total_changes']}")
-
-        if summary["added_files"]:
-            logger.info("  新增文件列表:")
-            for f in sorted(summary["added_files"])[:10]:  # 最多显示10个
-                logger.info(f"    - {f}")
-            if len(summary["added_files"]) > 10:
-                logger.info(f"    ... 还有 {len(summary['added_files']) - 10} 个文件")
-
-        if summary["modified_files"]:
-            logger.info("  修改文件列表:")
-            for f in sorted(summary["modified_files"])[:10]:
-                logger.info(f"    - {f}")
-            if len(summary["modified_files"]) > 10:
-                logger.info(f"    ... 还有 {len(summary['modified_files']) - 10} 个文件")
-
-    @property
-    def diff_summary(self) -> dict[str, Any] | None:
-        """获取差异摘要。"""
-        return self._diff_summary
-
-    def get_diffs(self) -> dict[str, Any]:
-        """获取差异摘要（diff_summary 的便捷方法）。"""
-        return self._diff_summary or {}
-
-    def get_diff_patch(self, file_path: str) -> str | None:
-        """获取特定文件的差异补丁。
-
-        使用 difflib 生成统一差异格式 (Unified Diff)。
+        退出沙盒，检测变更并生成 diff，提交到 Staging。
+        Returns: SandboxDiff 对象
         """
-        import difflib
-        
-        if file_path not in self._modified_files:
-            return None
+        if not self._entered:
+            raise RuntimeError("沙盒尚未进入，请先调用 enter()")
+
+        if self._security is not None:
+            self._security.check_permission(self.agent_id, "workspace", "execute")
+
+        diff = self._generate_diff()
+        self._commit_to_staging(diff)
+        self._entered = False
+        return diff
+
+    def cleanup(self) -> None:
+        """清理私有工作空间（不提交变更）"""
+        self._entered = False
+        if self.private_path.exists():
+            shutil.rmtree(self.private_path, ignore_errors=True)
             
-        src_file = os.path.join(self.source_path, file_path)
-        dst_file = os.path.join(self.workspace_path, file_path)
+    def __enter__(self):
+        return self.enter()
         
-        try:
-            with open(src_file, 'r', encoding='utf-8') as f1, open(dst_file, 'r', encoding='utf-8') as f2:
-                src_lines = f1.readlines()
-                dst_lines = f2.readlines()
-                
-            diff = difflib.unified_diff(
-                src_lines, dst_lines,
-                fromfile=f"a/{file_path}",
-                tofile=f"b/{file_path}",
-                lineterm=''
-            )
-            return ''.join(diff)
-        except Exception as e:
-            logger.error(f"生成差异补丁失败 {file_path}: {e}")
-            return None
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type is None:
+            self.exit()
+        self.cleanup()
 
-    def validate_internal_state(self):
-        """验证内部状态（BaseMembrane 要求）。"""
-        if self._is_entered and not os.path.exists(self.workspace_path):
-            raise RuntimeError(f"工作空间目录不存在: {self.workspace_path}")
-        return True
+    # ── 内部方法 ─────────────────────────────────────────────────
+
+    def _check_quota(self) -> None:
+        """检查 Agent 的磁盘配额"""
+        agent_dir = self.private_path.parent
+        if agent_dir.exists():
+            used = _get_dir_size(agent_dir)
+            if used >= self.quota_bytes:
+                raise DiskQuotaExceededError(
+                    f"Agent {self.agent_id} 磁盘配额超限: "
+                    f"{used / 1024 / 1024:.1f}MB / {self.quota_bytes / 1024 / 1024:.0f}MB"
+                )
+
+    def _setup_cow(self, src_dir: Path, dst_dir: Path) -> None:
+        """
+        递归设置 Copy-on-Write：
+        - 可写文件 → 复制
+        - 只读文件 → 符号链接
+        """
+        for item in src_dir.iterdir():
+            dst_item = dst_dir / item.name
+
+            if item.is_symlink():
+                # 安全检查：验证符号链接目标
+                target = item.resolve()
+                if not _is_safe_symlink(item, target):
+                    raise SandboxSecurityError(f"不安全的符号链接: {item} → {target}")
+                # 重建符号链接
+                if dst_item.exists() or dst_item.is_symlink():
+                    dst_item.unlink()
+                os.symlink(target, dst_item)
+
+            elif item.is_dir():
+                dst_item.mkdir(exist_ok=True)
+                self._setup_cow(item, dst_item)
+
+            elif item.is_file():
+                if self._is_writable(item):
+                    # 可写文件：复制
+                    shutil.copy2(item, dst_item)
+                else:
+                    # 只读文件：符号链接
+                    if dst_item.exists() or dst_item.is_symlink():
+                        dst_item.unlink()
+                        dst_item.unlink()
+                    os.symlink(item.resolve(), dst_item)
+
+    def _is_writable(self, file_path: Path) -> bool:
+        """判断文件是否应该被复制（可写）"""
+        if self.writable_patterns is None:
+            return True
+        rel = str(file_path.relative_to(self.master_path))
+        return any(Path(rel).match(pattern) for pattern in self.writable_patterns)
+
+    def _take_snapshot(self, workspace: Path) -> dict[str, str]:
+        """
+        对工作空间拍摄快照：{相对路径: 文件哈希}
+        只记录真实文件（不跟随符号链接到外部）
+        """
+        snapshot: dict[str, str] = {}
+        if not workspace.exists():
+            return snapshot
+        for file_path in workspace.rglob("*"):
+            if file_path.is_file(follow_symlinks=False):
+                rel = str(file_path.relative_to(workspace))
+                snapshot[rel] = _file_hash(file_path)
+        return snapshot
+
+    def _get_modified_files(self) -> tuple[list[str], list[str], list[str]]:
+        """
+        检测工作空间变更。
+        Returns: (added, modified, deleted) 三个列表
+        """
+        current = self._take_snapshot(self.private_path)
+        old = self._snapshot
+
+        added = [f for f in current if f not in old]
+        deleted = [f for f in old if f not in current]
+        modified = [f for f in current if f in old and current[f] != old[f]]
+        return added, modified, deleted
+
+    def _generate_diff(self) -> SandboxDiff:
+        """生成 SandboxDiff 对象"""
+        added, modified, deleted = self._get_modified_files()
+
+        diff = SandboxDiff(
+            staging_id=self.staging_id,
+            agent_id=self.agent_id,
+            task_id=self.task_id,
+            added_files=added,
+            modified_files=modified,
+            deleted_files=deleted,
+        )
+
+        # 生成 unified diff patch（仅对文本文件）
+        patch_lines: list[str] = []
+        for rel_path in modified + added:
+            src_file = self.master_path / rel_path
+            dst_file = self.private_path / rel_path
+            patch = self._unified_diff(src_file, dst_file, rel_path)
+            if patch:
+                patch_lines.append(patch)
+
+        diff.patch_content = "\n".join(patch_lines)
+        return diff
+
+    def _unified_diff(self, src: Path, dst: Path, label: str) -> str:
+        """生成两个文件之间的 unified diff"""
+        try:
+            src_text = src.read_text(encoding="utf-8", errors="replace") if src.exists() else ""
+            dst_text = dst.read_text(encoding="utf-8", errors="replace") if dst.exists() else ""
+
+            if src_text == dst_text:
+                return ""
+
+            import difflib
+
+            diff = difflib.unified_diff(
+                src_text.splitlines(keepends=True),
+                dst_text.splitlines(keepends=True),
+                fromfile=f"a/{label}",
+                tofile=f"b/{label}",
+            )
+            return "".join(diff)
+        except (OSError, UnicodeDecodeError):
+            return f"# Binary or unreadable file: {label}\n"
+
+    def _commit_to_staging(self, diff: SandboxDiff) -> None:
+        """将变更文件提交到 Staging 区域"""
+        # 复制变更文件到 Staging
+        for rel_path in diff.added_files + diff.modified_files:
+            src = self.private_path / rel_path
+            dst = self.staging_path / rel_path
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if src.exists():
+                shutil.copy2(src, dst)
+
+        # 记录删除列表
+        if diff.deleted_files:
+            deleted_manifest = self.staging_path / ".deleted_files.json"
+            deleted_manifest.write_text(
+                json.dumps(diff.deleted_files, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+        # 保存 diff 元数据
+        meta_file = self.staging_path / ".diff_meta.json"
+        meta_file.write_text(
+            json.dumps(diff.to_dict(), ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+        # 保存 patch 文件
+        if diff.patch_content:
+            patch_file = self.staging_path / "diff.patch"
+            patch_file.write_text(diff.patch_content, encoding="utf-8")

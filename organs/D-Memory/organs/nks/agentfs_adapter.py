@@ -1,0 +1,1 @@
+# [请将 Phase 1.2 中的 AgentFSAdapter 完整代码复制到这里]

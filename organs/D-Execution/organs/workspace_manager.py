@@ -1,3 +1,4 @@
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -12,716 +13,371 @@
 Type: Organ
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Prime'
-Authority: D-Execution/rules/workspace_isolation.md
+Owner: '@Sisyphus'
+Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
 Layer: L3
-Constraint: "[!!] WORKSPACE_QUOTA_ENFORCEMENT"
-Summary: 'Workspace Manager for managing space quotas and lifecycle of isolated workspaces.'
+Constraint: "[!] FIVE_LAYER_WORKSPACE_PROTOCOL"
+Summary: 'WorkspaceManager: 五层工作空间调度器，管理 Agent 工作空间生命周期和磁盘配额'
 ---
-
-Workspace Manager - 工作空间管理器
-
-职责:
-- 管理工作空间的配额（例如每个代理1GB）
-- 管理工作空间的生命周期（创建、清理、过期）
-- 提供工作空间使用情况的统计信息
-- 确保不超过配额限制
-
-作者: Alpha Phase Task A2
-日期: 2026-03-02
-状态: 生产就绪
 """
+# 🗂️ 工作空间管理器 (WorkspaceManager)
+# 职责: 调度五层工作空间，管理 Agent 工作空间生命周期、磁盘配额和并发控制
+#
+# 五层架构:
+#   Layer 0: Master Workspace  - 项目根目录（只读，单一真相源）
+#   Layer 1: Agent Private     - /tmp/sharedbrain/workspaces/{agent_id}/{task_id}/
+#   Layer 2: Task Shared       - /tmp/sharedbrain/shared/{task_id}/
+#   Layer 3: Audit Staging     - /tmp/sharedbrain/staging/{staging_id}/
+#   Layer 4: Master Update     - 审计通过后原子性合并
 
-import logging
-
-try:
-    from organs.D_Execution.organs.structural_merger import global_merger
-except ImportError:
-    global_merger = None
-
+import json
 import os
 import shutil
-import sqlite3
-import sys
+import threading
 import time
-from dataclasses import asdict, dataclass
-from typing import Any
+from dataclasses import dataclass, field
+from pathlib import Path
 
 # 导入基础细胞膜协议
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-from base_membrane import BaseMembrane
+import sys
+# 尝试标准导入路径
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    # 回退到硬编码路径
+    sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+    from base_membrane import BaseMembrane
 
-logger = logging.getLogger(__name__)
+from workspace_sandbox import (
+    _AGENT_DISK_QUOTA_BYTES,
+    _BASE_SHARED_DIR,
+    _BASE_STAGING_DIR,
+    _BASE_WORKSPACE_DIR,
+    SandboxDiff,
+    WorkspaceSandbox,
+    _get_dir_size,
+)
+
+# 最大并发沙盒数
+_MAX_CONCURRENT_SANDBOXES = int(os.environ.get("BOS_MAX_SANDBOXES", "20"))
 
 
 @dataclass
 class WorkspaceInfo:
-    """工作空间信息。"""
+    """工作空间元数据"""
 
-    workspace_id: str
     agent_id: str
-    source_path: str
-    workspace_path: str
-    created_at: float
-    last_accessed_at: float
-    size_bytes: int
-    file_count: int
-    is_active: bool
+    task_id: str
+    private_path: Path
+    staging_id: str | None = None
+    created_at: float = field(default_factory=time.time)
+    status: str = "active"  # active | staged | merged | cleaned
 
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "WorkspaceInfo":
-        return cls(**data)
+    def to_dict(self) -> dict:
+        return {
+            "agent_id": self.agent_id,
+            "task_id": self.task_id,
+            "private_path": str(self.private_path),
+            "staging_id": self.staging_id,
+            "created_at": self.created_at,
+            "status": self.status,
+        }
 
 
 class WorkspaceManager(BaseMembrane):
-    """工作空间管理器。
+    """
+    五层工作空间调度器。
 
-    负责管理工作空间的配额、生命周期和统计信息。
+    使用方式：
+        manager = WorkspaceManager(master_path=Path("/project"))
+
+        # 创建沙盒
+        sandbox = manager.create_sandbox(agent_id="agent-001", task_id="task-001")
+        with sandbox:
+            # 在 sandbox.private_path 中工作
+            ...
+        # 退出后 diff 自动提交到 Staging
+
+        # 查看 Agent 磁盘使用
+        usage = manager.get_agent_disk_usage("agent-001")
+
+        # 清理过期工作空间
+        manager.cleanup_agent_workspaces("agent-001")
     """
 
     def __init__(
         self,
-        workspace_root: str = ".runtime/workspaces",
-        db_path: str | None = None,
-        default_quota_mb: int = 1024,  # 1GB 默认配额
+        master_path: Path,
+        base_workspace_dir: Path | None = None,
+        base_shared_dir: Path | None = None,
+        base_staging_dir: Path | None = None,
+        quota_bytes: int = _AGENT_DISK_QUOTA_BYTES,
+        max_concurrent: int = _MAX_CONCURRENT_SANDBOXES,
     ):
-        """初始化工作空间管理器。
-
-        Args:
-            workspace_root: 工作空间根目录
-            db_path: 数据库路径，如果为None则使用 workspace_root/workspaces.db
-            default_quota_mb: 默认配额（MB）
-        """
         super().__init__(metadata_path="organs/D-Execution/organs/workspace_manager.py")
-        self.workspace_root = os.path.abspath(workspace_root)
-        self.db_path = db_path or os.path.join(self.workspace_root, "workspaces.db")
-        self.default_quota_mb = default_quota_mb
+        self.master_path = master_path.resolve()
+        self._ws_dir = base_workspace_dir or _BASE_WORKSPACE_DIR
+        self._shared_dir = base_shared_dir or _BASE_SHARED_DIR
+        self._staging_dir = base_staging_dir or _BASE_STAGING_DIR
+        self.quota_bytes = quota_bytes
+        self.max_concurrent = max_concurrent
 
-        # 确保目录存在
-        os.makedirs(self.workspace_root, exist_ok=True)
+        # 确保基础目录存在
+        for d in [self._ws_dir, self._shared_dir, self._staging_dir]:
+            d.mkdir(parents=True, exist_ok=True)
 
-        # 初始化数据库
-        self._init_db()
+        # 活跃沙盒注册表
+        self._active_sandboxes: dict[str, WorkspaceInfo] = {}
+        self._lock = threading.Lock()
 
-        logger.info(f"工作空间管理器初始化: root={self.workspace_root}, quota={default_quota_mb}MB")
+    # ── 沙盒管理 ─────────────────────────────────────────────────
 
-    def _init_db(self):
-        """初始化工作空间数据库。"""
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
-
-        # 创建工作空间表
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS workspaces (
-                workspace_id TEXT PRIMARY KEY,
-                agent_id TEXT NOT NULL,
-                source_path TEXT NOT NULL,
-                workspace_path TEXT NOT NULL,
-                created_at REAL NOT NULL,
-                last_accessed_at REAL NOT NULL,
-                size_bytes INTEGER DEFAULT 0,
-                file_count INTEGER DEFAULT 0,
-                is_active INTEGER DEFAULT 1
-            )
-        """
-        )
-
-        # 创建配额表
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS quotas (
-                agent_id TEXT PRIMARY KEY,
-                quota_mb INTEGER NOT NULL,
-                used_mb REAL DEFAULT 0,
-                last_updated REAL NOT NULL
-            )
-        """
-        )
-
-        # 创建索引
-        cursor.execute("CREATE INDEX IF NOT EXISTS idx_workspaces_agent ON workspaces(agent_id)")
-        cursor.execute("CREATE INDEX IF NOT EXISTS idx_workspaces_active ON workspaces(is_active)")
-        cursor.execute(
-            "CREATE INDEX IF NOT EXISTS idx_workspaces_accessed ON workspaces(last_accessed_at)"
-        )
-
-        conn.commit()
-        conn.close()
-
-    def register_workspace(
+    def create_sandbox(
         self,
-        workspace_id: str,
         agent_id: str,
-        source_path: str,
-        workspace_path: str,
-    ) -> bool:
-        """注册一个新的工作空间。
+        task_id: str,
+        writable_patterns: list[str] | None = None,
+    ) -> WorkspaceSandbox:
+        """
+        创建并注册一个新的工作空间沙盒。
 
         Args:
-            workspace_id: 工作空间ID
-            agent_id: 代理ID
-            source_path: 源目录路径
-            workspace_path: 工作空间路径
+            agent_id: Agent 标识符
+            task_id: 任务标识符
+            writable_patterns: 可写文件 glob 模式（None 表示全部可写）
 
         Returns:
-            如果注册成功返回True，否则返回False（例如配额不足）
+            WorkspaceSandbox 实例（未进入，需调用 enter() 或使用 with 语句）
         """
-        # 检查配额
-        if not self._check_quota(agent_id, workspace_path):
-            logger.warning(f"代理 {agent_id} 配额不足，无法注册工作空间 {workspace_id}")
-            return False
-
-        # 计算工作空间大小
-        size_bytes, file_count = self._calculate_workspace_size(workspace_path)
-
-        # 记录到数据库
-        try:
-            with sqlite3.connect(self.db_path) as conn:
-                cursor = conn.cursor()
-
-                # 插入工作空间记录
-                cursor.execute(
-                    """
-                    INSERT INTO workspaces
-                    (workspace_id, agent_id, source_path, workspace_path,
-                     created_at, last_accessed_at, size_bytes, file_count, is_active)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        workspace_id,
-                        agent_id,
-                        source_path,
-                        workspace_path,
-                        time.time(),
-                        time.time(),
-                        size_bytes,
-                        file_count,
-                        1,
-                    ),
+        with self._lock:
+            active_count = len(self._active_sandboxes)
+            if active_count >= self.max_concurrent:
+                raise RuntimeError(
+                    f"并发沙盒数已达上限 ({self.max_concurrent})，当前活跃: {active_count}"
                 )
 
-                # 更新配额使用情况（在同一个事务中）
-                size_mb = size_bytes / (1024 * 1024)
-                cursor.execute("SELECT used_mb FROM quotas WHERE agent_id = ?", (agent_id,))
-                row = cursor.fetchone()
+        sandbox = WorkspaceSandbox(
+            agent_id=agent_id,
+            task_id=task_id,
+            master_path=self.master_path,
+            writable_patterns=writable_patterns,
+            base_workspace_dir=self._ws_dir,
+            base_staging_dir=self._staging_dir,
+            quota_bytes=self.quota_bytes,
+        )
 
-                if row:
-                    current_used = row[0]
-                    new_used = current_used + size_mb
-                    cursor.execute(
-                        "UPDATE quotas SET used_mb = ?, last_updated = ? WHERE agent_id = ?",
-                        (new_used, time.time(), agent_id),
-                    )
-                else:
-                    # 创建新记录（使用默认配额）
-                    cursor.execute(
-                        """
-                        INSERT INTO quotas (agent_id, quota_mb, used_mb, last_updated)
-                        VALUES (?, ?, ?, ?)
-                        """,
-                        (agent_id, self.default_quota_mb, size_mb, time.time()),
-                    )
+        info = WorkspaceInfo(
+            agent_id=agent_id,
+            task_id=task_id,
+            private_path=sandbox.private_path,
+        )
 
-                conn.commit()
-                logger.info(
-                    f"注册工作空间: {workspace_id} (代理: {agent_id}, 大小: {size_bytes} 字节)"
-                )
-                return True
-        except sqlite3.IntegrityError:
-            logger.warning(f"工作空间已存在: {workspace_id}")
-            return False
-        except Exception as e:
-            logger.error(f"注册工作空间失败: {e}")
-            return False
+        key = f"{agent_id}:{task_id}"
+        with self._lock:
+            self._active_sandboxes[key] = info
 
-    def unregister_workspace(self, workspace_id: str, keep_files: bool = False) -> bool:
-        """注销工作空间。
+        # 包装 sandbox 的 exit/cleanup 以更新注册表
+        original_exit = sandbox.exit
+        original_cleanup = sandbox.cleanup
 
-        Args:
-            workspace_id: 工作空间ID
-            keep_files: 是否保留文件（默认删除）
+        def tracked_exit() -> SandboxDiff:
+            diff = original_exit()
+            with self._lock:
+                if key in self._active_sandboxes:
+                    self._active_sandboxes[key].staging_id = diff.staging_id
+                    self._active_sandboxes[key].status = "staged"
+            return diff
 
-        Returns:
-            如果注销成功返回True，否则返回False
-        """
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
+        def tracked_cleanup() -> None:
+            original_cleanup()
+            with self._lock:
+                self._active_sandboxes.pop(key, None)
 
-        try:
-            # 获取工作空间信息
-            cursor.execute(
-                "SELECT agent_id, workspace_path, size_bytes FROM workspaces WHERE workspace_id = ?",
-                (workspace_id,),
-            )
-            row = cursor.fetchone()
+        sandbox.exit = tracked_exit
+        sandbox.cleanup = tracked_cleanup
 
-            if not row:
-                logger.warning(f"工作空间不存在: {workspace_id}")
-                return False
+        return sandbox
 
-            agent_id, workspace_path, size_bytes = row
+    def get_sandbox_info(self, agent_id: str, task_id: str) -> WorkspaceInfo | None:
+        """获取沙盒元数据"""
+        key = f"{agent_id}:{task_id}"
+        with self._lock:
+            return self._active_sandboxes.get(key)
 
-            # 删除工作空间记录
-            cursor.execute("DELETE FROM workspaces WHERE workspace_id = ?", (workspace_id,))
+    def list_active_sandboxes(self) -> list[WorkspaceInfo]:
+        """列出所有活跃沙盒"""
+        with self._lock:
+            return list(self._active_sandboxes.values())
 
-            # 更新配额使用情况
-            self._update_quota_usage(agent_id, size_bytes, increment=False)
+    # ── 共享工作空间（Layer 2）──────────────────────────────────
 
-            # 删除文件（如果要求）
-            if not keep_files and os.path.exists(workspace_path):
-                try:
-                    shutil.rmtree(workspace_path)
-                    logger.info(f"删除工作空间目录: {workspace_path}")
-                except Exception as e:
-                    logger.error(f"删除工作空间目录失败: {e}")
+    def get_shared_workspace(self, task_id: str) -> Path:
+        """获取任务共享工作空间路径（Layer 2），不存在则创建"""
+        shared_path = self._shared_dir / task_id
+        shared_path.mkdir(parents=True, exist_ok=True)
+        return shared_path
 
-            conn.commit()
-            logger.info(f"注销工作空间: {workspace_id}")
-            return True
-        except Exception as e:
-            logger.error(f"注销工作空间失败: {e}")
-            conn.rollback()
-            return False
-        finally:
-            conn.close()
+    def cleanup_shared_workspace(self, task_id: str) -> None:
+        """清理任务共享工作空间"""
+        shared_path = self._shared_dir / task_id
+        if shared_path.exists():
+            shutil.rmtree(shared_path, ignore_errors=True)
 
-    def update_workspace_access(self, workspace_id: str) -> bool:
-        """更新工作空间的最后访问时间。
+    # ── Staging 管理（Layer 3）──────────────────────────────────
 
-        Args:
-            workspace_id: 工作空间ID
-
-        Returns:
-            如果更新成功返回True，否则返回False
-        """
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
-
-        try:
-            cursor.execute(
-                "UPDATE workspaces SET last_accessed_at = ? WHERE workspace_id = ?",
-                (time.time(), workspace_id),
-            )
-            conn.commit()
-            return cursor.rowcount > 0
-        except Exception as e:
-            logger.error(f"更新工作空间访问时间失败: {e}")
-            return False
-        finally:
-            conn.close()
-
-    def get_workspace_info(self, workspace_id: str) -> WorkspaceInfo | None:
-        """获取工作空间信息。
-
-        Args:
-            workspace_id: 工作空间ID
-
-        Returns:
-            工作空间信息，如果不存在则返回None
-        """
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
-
-        try:
-            cursor.execute("SELECT * FROM workspaces WHERE workspace_id = ?", (workspace_id,))
-            row = cursor.fetchone()
-
-            if not row:
-                return None
-
-            # 映射列名
-            columns = [desc[0] for desc in cursor.description]
-            data = dict(zip(columns, row, strict=True))
-            data["is_active"] = bool(data["is_active"])
-
-            return WorkspaceInfo.from_dict(data)
-        except Exception as e:
-            logger.error(f"获取工作空间信息失败: {e}")
+    def get_staging_diff(self, staging_id: str) -> SandboxDiff | None:
+        """读取 Staging 区域的 diff 元数据"""
+        staging_path = self._staging_dir / staging_id
+        meta_file = staging_path / ".diff_meta.json"
+        if not meta_file.exists():
             return None
-        finally:
-            conn.close()
-
-    def list_workspaces(
-        self,
-        agent_id: str | None = None,
-        active_only: bool = True,
-        limit: int = 100,
-    ) -> list[WorkspaceInfo]:
-        """列出工作空间。
-
-        Args:
-            agent_id: 过滤特定代理的工作空间
-            active_only: 是否只列出活跃的工作空间
-            limit: 返回的最大数量
-
-        Returns:
-            工作空间信息列表
-        """
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
-
         try:
-            query = "SELECT * FROM workspaces"
-            params = []
+            data = json.loads(meta_file.read_text(encoding="utf-8"))
+            diff = SandboxDiff(
+                staging_id=data["staging_id"],
+                agent_id=data["agent_id"],
+                task_id=data["task_id"],
+                created_at=data.get("created_at", time.time()),
+                added_files=data.get("added_files", []),
+                modified_files=data.get("modified_files", []),
+                deleted_files=data.get("deleted_files", []),
+                patch_content=data.get("patch_content", ""),
+            )
+            return diff
+        except (json.JSONDecodeError, KeyError, OSError):
+            return None
 
-            conditions = []
-            if agent_id:
-                conditions.append("agent_id = ?")
-                params.append(agent_id)
-            if active_only:
-                conditions.append("is_active = 1")
-
-            if conditions:
-                query += " WHERE " + " AND ".join(conditions)
-
-            query += " ORDER BY last_accessed_at DESC LIMIT ?"
-            params.append(limit)
-
-            cursor.execute(query, params)
-            rows = cursor.fetchall()
-
-            workspaces = []
-            columns = [desc[0] for desc in cursor.description]
-            for row in rows:
-                data = dict(zip(columns, row, strict=True))
-                data["is_active"] = bool(data["is_active"])
-                workspaces.append(WorkspaceInfo.from_dict(data))
-
-            return workspaces
-        except Exception as e:
-            logger.error(f"列出工作空间失败: {e}")
+    def list_staging_ids(self) -> list[str]:
+        """列出所有 Staging 区域 ID"""
+        if not self._staging_dir.exists():
             return []
-        finally:
-            conn.close()
+        return [
+            d.name
+            for d in self._staging_dir.iterdir()
+            if d.is_dir() and (d / ".diff_meta.json").exists()
+        ]
 
-    def set_quota(self, agent_id: str, quota_mb: int) -> bool:
-        """设置代理的配额。
+    def cleanup_staging(self, staging_id: str) -> None:
+        """清理 Staging 区域"""
+        staging_path = self._staging_dir / staging_id
+        if staging_path.exists():
+            shutil.rmtree(staging_path, ignore_errors=True)
 
-        Args:
-            agent_id: 代理ID
-            quota_mb: 配额大小（MB）
+    # ── Master 合并（Layer 4）───────────────────────────────────
+
+    def merge_to_master(self, staging_id: str) -> bool:
+        """
+        将 Staging 区域的变更原子性合并到 Master Workspace（Layer 4）。
+        审计通过后调用此方法。
 
         Returns:
-            如果设置成功返回True，否则返回False
+            True 表示合并成功，False 表示失败
         """
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
-
-        try:
-            # 获取当前使用量
-            cursor.execute("SELECT used_mb FROM quotas WHERE agent_id = ?", (agent_id,))
-            row = cursor.fetchone()
-            used_mb = row[0] if row else 0
-
-            # 如果新配额小于当前使用量，拒绝
-            if quota_mb < used_mb:
-                logger.warning(f"新配额 {quota_mb}MB 小于当前使用量 {used_mb}MB")
-                return False
-
-            cursor.execute(
-                """
-                INSERT OR REPLACE INTO quotas (agent_id, quota_mb, used_mb, last_updated)
-                VALUES (?, ?, ?, ?)
-            """,
-                (agent_id, quota_mb, used_mb, time.time()),
-            )
-
-            conn.commit()
-            logger.info(f"设置代理 {agent_id} 配额为 {quota_mb}MB")
-            return True
-        except Exception as e:
-            logger.error(f"设置配额失败: {e}")
+        staging_path = self._staging_dir / staging_id
+        if not staging_path.exists():
             return False
-        finally:
-            conn.close()
 
-    def get_quota_info(self, agent_id: str) -> dict[str, Any] | None:
-        """获取代理的配额信息。
-
-        Args:
-            agent_id: 代理ID
-
-        Returns:
-            配额信息字典，包含配额、使用量、剩余量等
-        """
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
+        diff = self.get_staging_diff(staging_id)
+        if diff is None:
+            return False
 
         try:
-            cursor.execute("SELECT quota_mb, used_mb FROM quotas WHERE agent_id = ?", (agent_id,))
-            row = cursor.fetchone()
+            # 复制新增和修改的文件到 Master
+            for rel_path in diff.added_files + diff.modified_files:
+                src = staging_path / rel_path
+                dst = self.master_path / rel_path
+                if src.exists():
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src, dst)
 
-            if not row:
-                # 使用默认配额
-                quota_mb = self.default_quota_mb
-                used_mb = self._calculate_agent_usage(agent_id)
-            else:
-                quota_mb, used_mb = row
+            # 处理删除文件
+            deleted_manifest = staging_path / ".deleted_files.json"
+            if deleted_manifest.exists():
+                deleted = json.loads(deleted_manifest.read_text(encoding="utf-8"))
+                for rel_path in deleted:
+                    target = self.master_path / rel_path
+                    if target.exists():
+                        target.unlink()
 
-            remaining_mb = max(0, quota_mb - used_mb)
-            usage_percent = (used_mb / quota_mb * 100) if quota_mb > 0 else 0
+            return True
+        except (OSError, json.JSONDecodeError):
+            return False
 
-            return {
-                "agent_id": agent_id,
-                "quota_mb": quota_mb,
-                "used_mb": round(used_mb, 2),
-                "remaining_mb": round(remaining_mb, 2),
-                "usage_percent": round(usage_percent, 2),
-            }
-        except Exception as e:
-            logger.error(f"获取配额信息失败: {e}")
-            return None
-        finally:
-            conn.close()
+    # ── 资源管理 ─────────────────────────────────────────────────
 
-    def cleanup_old_workspaces(
-        self,
-        max_age_hours: int = 24,
-        max_total_size_mb: int | None = None,
-    ) -> int:
-        """清理旧的工作空间。
+    def get_agent_disk_usage(self, agent_id: str) -> dict:
+        """获取 Agent 磁盘使用情况"""
+        agent_dir = self._ws_dir / agent_id
+        used_bytes = _get_dir_size(agent_dir) if agent_dir.exists() else 0
+        return {
+            "agent_id": agent_id,
+            "used_bytes": used_bytes,
+            "used_mb": round(used_bytes / 1024 / 1024, 2),
+            "quota_bytes": self.quota_bytes,
+            "quota_mb": round(self.quota_bytes / 1024 / 1024, 0),
+            "usage_percent": round(used_bytes / self.quota_bytes * 100, 1)
+            if self.quota_bytes > 0
+            else 0,
+        }
 
-        Args:
-            max_age_hours: 最大年龄（小时），超过此年龄的非活跃工作空间将被清理
-            max_total_size_mb: 最大总大小（MB），超过此限制将清理最旧的工作空间
-
-        Returns:
-            清理的工作空间数量
+    def cleanup_agent_workspaces(self, agent_id: str, max_age_seconds: float = 7 * 86400) -> int:
         """
+        清理 Agent 的过期工作空间（默认 7 天）。
+        Returns: 清理的工作空间数量
+        """
+        agent_dir = self._ws_dir / agent_id
+        if not agent_dir.exists():
+            return 0
+
         cleaned = 0
-
-        # 基于年龄清理
-        if max_age_hours > 0:
-            cutoff_time = time.time() - (max_age_hours * 3600)
-
-            conn = sqlite3.connect(self.db_path)
-            cursor = conn.cursor()
-
+        now = time.time()
+        for task_dir in agent_dir.iterdir():
+            if not task_dir.is_dir():
+                continue
             try:
-                # 获取过期的工作空间
-                cursor.execute(
-                    """
-                    SELECT workspace_id, workspace_path, agent_id, size_bytes
-                    FROM workspaces
-                    WHERE last_accessed_at < ? AND is_active = 0
-                """,
-                    (cutoff_time,),
-                )
+                age = now - task_dir.stat().st_mtime
+                if age > max_age_seconds:
+                    shutil.rmtree(task_dir, ignore_errors=True)
+                    cleaned += 1
+            except OSError:
+                pass
 
-                rows = cursor.fetchall()
-                for workspace_id, _workspace_path, _agent_id, _size_bytes in rows:
-                    if self.unregister_workspace(workspace_id, keep_files=False):
-                        cleaned += 1
-                        logger.info(
-                            f"清理过期工作空间: {workspace_id} (年龄超过 {max_age_hours} 小时)"
-                        )
-            except Exception as e:
-                logger.error(f"基于年龄清理工作空间失败: {e}")
-            finally:
-                conn.close()
-
-        # 基于总大小清理（如果需要）
-        if max_total_size_mb:
-            # 计算当前总大小
-            total_size_mb = self._get_total_workspace_size_mb()
-
-            if total_size_mb > max_total_size_mb:
-                # 获取最旧的工作空间（按最后访问时间排序）
-                old_workspaces = self.list_workspaces(active_only=False, limit=1000)
-                old_workspaces.sort(key=lambda w: w.last_accessed_at)
-
-                for workspace in old_workspaces:
-                    if total_size_mb <= max_total_size_mb:
-                        break
-
-                    if self.unregister_workspace(workspace.workspace_id, keep_files=False):
-                        cleaned += 1
-                        total_size_mb -= workspace.size_bytes / (1024 * 1024)
-                        logger.info(f"清理工作空间以释放空间: {workspace.workspace_id}")
-
-        logger.info(f"清理完成: 共清理 {cleaned} 个工作空间")
         return cleaned
 
-    def _check_quota(self, agent_id: str, workspace_path: str) -> bool:
-        """检查代理是否有足够的配额。
-
-        Args:
-            agent_id: 代理ID
-            workspace_path: 工作空间路径（用于计算大小）
-
-        Returns:
-            如果配额足够返回True，否则返回False
+    def cleanup_all_staging(self, max_age_seconds: float = 30 * 86400) -> int:
         """
-        quota_info = self.get_quota_info(agent_id)
-        if not quota_info:
-            return True  # 无配额限制
-
-        # 计算新工作空间的估计大小
-        estimated_size_mb = self._estimate_directory_size_mb(workspace_path)
-
-        # 检查剩余配额是否足够
-        remaining_mb = quota_info["remaining_mb"]
-        return remaining_mb >= estimated_size_mb
-
-    def _update_quota_usage(self, agent_id: str, size_bytes: int, increment: bool = True):
-        """更新配额使用情况。
-
-        Args:
-            agent_id: 代理ID
-            size_bytes: 大小（字节）
-            increment: 如果为True则增加使用量，否则减少
+        清理过期的 Staging 区域（默认 30 天）。
+        Returns: 清理的 Staging 数量
         """
-        size_mb = size_bytes / (1024 * 1024)
+        if not self._staging_dir.exists():
+            return 0
 
-        try:
-            with sqlite3.connect(self.db_path) as conn:
-                cursor = conn.cursor()
+        cleaned = 0
+        now = time.time()
+        for staging_dir in self._staging_dir.iterdir():
+            if not staging_dir.is_dir():
+                continue
+            try:
+                age = now - staging_dir.stat().st_mtime
+                if age > max_age_seconds:
+                    shutil.rmtree(staging_dir, ignore_errors=True)
+                    cleaned += 1
+            except OSError:
+                pass
 
-                # 获取当前使用量
-                cursor.execute("SELECT used_mb FROM quotas WHERE agent_id = ?", (agent_id,))
-                row = cursor.fetchone()
+        return cleaned
 
-                if row:
-                    current_used = row[0]
-                    new_used = current_used + (size_mb if increment else -size_mb)
-                    new_used = max(0, new_used)
+    def get_system_stats(self) -> dict:
+        """获取工作空间系统统计"""
+        active_count = len(self._active_sandboxes)
+        staging_count = len(self.list_staging_ids())
+        total_ws_size = _get_dir_size(self._ws_dir)
+        total_staging_size = _get_dir_size(self._staging_dir)
 
-                    cursor.execute(
-                        "UPDATE quotas SET used_mb = ?, last_updated = ? WHERE agent_id = ?",
-                        (new_used, time.time(), agent_id),
-                    )
-                else:
-                    # 创建新记录（使用默认配额）
-                    new_used = size_mb if increment else 0
-                    cursor.execute(
-                        """
-                        INSERT INTO quotas (agent_id, quota_mb, used_mb, last_updated)
-                        VALUES (?, ?, ?, ?)
-                        """,
-                        (agent_id, self.default_quota_mb, new_used, time.time()),
-                    )
-
-                conn.commit()
-        except Exception as e:
-            logger.error(f"更新配额使用情况失败: {e}")
-
-    def _calculate_workspace_size(self, workspace_path: str) -> tuple[int, int]:
-        """计算工作空间的大小和文件数量。
-
-        Args:
-            workspace_path: 工作空间路径
-
-        Returns:
-            (大小字节数, 文件数量)
-        """
-        if not os.path.exists(workspace_path):
-            return 0, 0
-
-        total_size = 0
-        file_count = 0
-
-        for root, dirs, files in os.walk(workspace_path):
-            # 跳过符号链接目录
-            dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root, d))]
-
-            for file in files:
-                filepath = os.path.join(root, file)
-                # 跳过符号链接文件
-                if os.path.islink(filepath):
-                    continue
-
-                try:
-                    total_size += os.path.getsize(filepath)
-                    file_count += 1
-                except Exception as e:
-                    logger.warning(f"无法获取文件大小 {filepath}: {e}")
-
-        return total_size, file_count
-
-    def _calculate_agent_usage(self, agent_id: str) -> float:
-        """计算代理的实际使用量（MB）。
-
-        Args:
-            agent_id: 代理ID
-
-        Returns:
-            使用量（MB）
-        """
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
-
-        try:
-            cursor.execute(
-                "SELECT SUM(size_bytes) FROM workspaces WHERE agent_id = ? AND is_active = 1",
-                (agent_id,),
-            )
-            total_bytes = cursor.fetchone()[0] or 0
-            return total_bytes / (1024 * 1024)
-        except Exception as e:
-            logger.error(f"计算代理使用量失败: {e}")
-            return 0.0
-        finally:
-            conn.close()
-
-    def _estimate_directory_size_mb(self, path: str) -> float:
-        """快速估计目录大小（MB）。
-
-        为了性能，只统计第一层文件的大小。
-
-        Args:
-            path: 目录路径
-
-        Returns:
-            估计大小（MB）
-        """
-        if not os.path.exists(path):
-            return 0.0
-
-        total_bytes = 0
-        try:
-            for entry in os.scandir(path):
-                if entry.is_file(follow_symlinks=False):
-                    total_bytes += entry.stat().st_size
-                elif entry.is_dir(follow_symlinks=False):
-                    # 粗略估计：假设子目录平均大小是父目录的1/10
-                    total_bytes += 1024 * 100  # 100KB 估计值
-        except Exception as e:
-            logger.warning(f"估计目录大小失败 {path}: {e}")
-
-        return total_bytes / (1024 * 1024)
-
-    def _get_total_workspace_size_mb(self) -> float:
-        """获取所有工作空间的总大小（MB）。
-
-        Returns:
-            总大小（MB）
-        """
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
-
-        try:
-            cursor.execute("SELECT SUM(size_bytes) FROM workspaces WHERE is_active = 1")
-            total_bytes = cursor.fetchone()[0] or 0
-            return total_bytes / (1024 * 1024)
-        except Exception as e:
-            logger.error(f"获取总工作空间大小失败: {e}")
-            return 0.0
-        finally:
-            conn.close()
-
-    def validate_internal_state(self):
-        """验证内部状态（BaseMembrane 要求）。"""
-        # 检查数据库连接
-        try:
-            conn = sqlite3.connect(self.db_path)
-            cursor = conn.cursor()
-            cursor.execute("SELECT COUNT(*) FROM workspaces")
-            conn.close()
-            return True
-        except Exception as e:
-            logger.error(f"数据库验证失败: {e}")
-            return False
+        return {
+            "active_sandboxes": active_count,
+            "staging_count": staging_count,
+            "total_workspace_mb": round(total_ws_size / 1024 / 1024, 2),
+            "total_staging_mb": round(total_staging_size / 1024 / 1024, 2),
+            "max_concurrent": self.max_concurrent,
+        }

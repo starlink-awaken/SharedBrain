@@ -1,16 +1,10 @@
-pyyaml>=6.0.1
-jsonschema>=4.17.3
-jinja2>=3.1.2
-psutil>=5.9.5
-fastapi>=0.95.2
-websockets>=11.0.3
-cryptography>=41.0.0
-sentence-transformers>=2.7.0
-pytest>=7.0
-ruff>=0.1.0
-mypy>=1.0
-safety>=2.0
-bandit>=1.7
-sphinx>=7.0
-pre-commit
-black
+# SharedBrain B-OS Dependencies Entry Point
+# ==========================================
+# For core runtime dependencies:
+-r requirements/core.txt
+
+# For development dependencies, use:
+# pip install -r requirements/dev.txt
+
+# For memory domain dependencies (heavy ML), use:
+# pip install -r requirements/memory.txt

@@ -1,1 +1,57 @@
-../../../organs/D-Execution/organs/engine/resource_telemetry.py
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
+
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Gemini-CLI'
+Authority: Z-Core/L2-Law/rules/R2-ACT-SYS-PT01-hram_protocol.md
+Layer: L4
+Constraint: "[!!] TELEMETRY_SSOT"
+---
+"""
+# 🩸 算力血糖仪 (Resource Telemetry - RT-01)
+# 职责: 解析 codexbar CLI 输出，实时更新大模型集群的算力水位。
+
+import re
+
+from base_membrane import BaseMembrane
+
+
+class ResourceTelemetry(BaseMembrane):
+    def __init__(self):
+        super().__init__(metadata_path="D-Immunity/sensors/resource_telemetry.py")
+
+    def parse_codex_status(self, raw_output: str) -> dict:
+        """
+        解析 codex --status 的输出。
+        示例: "Session: 85% left [========  ]"
+        """
+        match = re.search(r"Session:\s+(\d+)%\s+left", raw_output)
+        if match:
+            return {"quota_remaining": int(match.group(1)) / 100.0}
+        return {"quota_remaining": 1.0}
+
+    def poll_all_nodes(self):
+        """[核心] 周期性探测所有已并网节点的生命体征"""
+        print("🩸 [Telemetry] 正在同步算力水位...")
+        # 此处模拟调用具体的 CLI 并回写 Gateway
+        # 实际逻辑将通过总线通知 CognitiveGateway
+        pass
+
+    def validate_internal_state(self) -> bool:
+        return True
+
+
+if __name__ == "__main__":
+    rt = ResourceTelemetry()
+    test_output = "Session: 42% left [=====     ]"
+    print(f"Parsed Quota: {rt.parse_codex_status(test_output)}")

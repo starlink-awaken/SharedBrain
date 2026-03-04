@@ -51,14 +51,7 @@ htmlcov/
 .conductor/
 .omc/
 .synapse/
-.obsidian/workspace.json
-.obsidian/app.json
-.obsidian/graph.json
-.obsidian/graph-view/
-.obsidian/appearance.json
-.obsidian/core-plugins.json
-.obsidian/community-plugins.json
-.obsidian/community-plugins.json.bak
+.obsidian/
 .smart-env/
 
 # SharedBrain New Topology
@@ -116,11 +109,14 @@ INTEGRATION_SUMMARY.md
 AGE_PROJECT_COMPLETE.md
 AGE_PROPOSAL_SUMMARY.md
 tool_integration_analysis.md
-Z-Spore/
 
 # Runtime databases (generated at runtime, not source)
 *.db
 *.sqlite
 *.sqlite3
+*.pid
 organs/*/data/*.db
 nucleus/*/data/*.db
+
+# Auto-generated .py directories (artifacts from some tools)
+organs/*.py/

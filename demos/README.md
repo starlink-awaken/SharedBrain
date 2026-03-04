@@ -1,8 +1,8 @@
 # 🚀 SharedBrain B-OS Demo 体系
 
-> **版本**: 1.0.0
+> **版本**: 1.1.0
 > **状态**: Production Ready
-> **最后更新**: 2026-03-03
+> **最后更新**: 2026-03-04
 
 ---
 
@@ -12,10 +12,9 @@
 demos/
 ├── README.md                        # 本文档
 ├── RUN_ALL.sh                       # 一键运行所有 Demo
-├── health_check.sh                  # 健康检查脚本
+├── archive/                         # 存档目录（临时/旧文件）
 │
 ├── 01-quickstart/                   # 快速开始
-│   ├── README.md
 │   ├── demo_01_system_boot.py       # 系统启动
 │   ├── demo_02_basic_cli.py         # 基础 CLI
 │   └── demo_03_first_task.py        # 第一个任务
@@ -23,27 +22,45 @@ demos/
 ├── 02-core-scenarios/               # 核心场景
 │   ├── README.md
 │   ├── demo_10_agent_lifecycle.py   # Agent 生命周期
-│   ├── demo_11_task_execution.py    # 任务执行
-│   ├── demo_12_economy_metabolism.py # 经济代谢
-│   ├── demo_13_memory_system.py     # 记忆系统
-│   └── demo_14_immunity_response.py # 免疫响应
+│   └── demo_11_14_core_scenarios.py # 核心场景集
 │
 ├── 03-advanced/                     # 高级功能
-│   ├── README.md
-│   ├── demo_20_multi_agent.py       # 多 Agent 协同
-│   ├── demo_21_symphony_protocol.py # 交响乐协议
-│   ├── demo_22_evolution_cycle.py   # 演化循环
-│   └── demo_23_chaos_resilience.py  # 混沌韧性
+│   └── demo_20_23_advanced.py       # 高级功能集
 │
 ├── 04-integration/                  # 集成测试
-│   ├── README.md
-│   ├── demo_30_full_lifecycle.py    # 完整生命周期
-│   └── demo_31_stress_test.py       # 压力测试
+│   └── demo_30_31_integration.py    # 集成测试集
 │
-└── 05-benchmark/                    # 性能基准
-    ├── README.md
-    ├── demo_40_latency.py           # 延迟基准
-    └── demo_41_throughput.py        # 吞吐量基准
+├── 05-benchmark/                    # 性能基准
+│   └── demo_40_41_benchmark.py      # 基准测试集
+│
+├── 06-business-scenarios/           # 业务场景
+│   ├── README.md
+│   ├── demo_50_54_business.py       # 业务场景集
+│   └── demo_50_54_business_real.py  # 业务场景真实实现
+│
+├── 07-industry-solutions/           # 行业解决方案
+│   └── demo_60_64_industry.py       # 行业解决方案集
+│
+├── 08-troubleshooting/              # 故障排查
+│   └── demo_70_74_troubleshooting.py # 故障排查集
+│
+├── 09-integrations/                 # 集成方案
+│   └── demo_80_84_integrations.py   # 集成方案集
+│
+├── 10-enterprise-solutions/        # 企业解决方案
+│   └── demo_90_94_enterprise.py     # 企业解决方案集
+│
+├── 11-startup-solutions/           # 初创企业解决方案
+│   └── demo_100_104_startup.py     # 初创企业方案集
+│
+├── 12-research-solutions/           # 研究解决方案
+│   └── demo_110_114_research.py     # 研究方案集
+│
+├── 13-government-solutions/        # 政府解决方案
+│   └── demo_120_124_government.py   # 政府方案集
+│
+└── 14-education-solutions/          # 教育解决方案
+    └── demo_130_134_education.py    # 教育方案集
 ```
 
 ---
@@ -52,44 +69,56 @@ demos/
 
 ### Level 1: 快速开始 (5-10 分钟)
 
-| Demo | 描述 | 运行时间 |
-|------|------|----------|
-| `demo_01_system_boot.py` | 系统启动演示 | 1 分钟 |
-| `demo_02_basic_cli.py` | 基础 CLI 操作 | 2 分钟 |
-| `demo_03_first_task.py` | 第一个任务执行 | 3 分钟 |
+|| Demo | 描述 | 运行时间 |
+||------|------|----------|
+|| `demo_01_system_boot.py` | 系统启动演示 | 1 分钟 |
+|| `demo_02_basic_cli.py` | 基础 CLI 操作 | 2 分钟 |
+|| `demo_03_first_task.py` | 第一个任务执行 | 3 分钟 |
 
 ### Level 2: 核心场景 (15-30 分钟)
 
-| Demo | 描述 | 运行时间 |
-|------|------|----------|
-| `demo_10_agent_lifecycle.py` | Agent 完整生命周期 | 5 分钟 |
-| `demo_11_task_execution.py` | 任务执行流程 | 5 分钟 |
-| `demo_12_economy_metabolism.py` | 经济代谢系统 | 5 分钟 |
-| `demo_13_memory_system.py` | 六层记忆系统 | 5 分钟 |
-| `demo_14_immunity_response.py` | 免疫系统响应 | 5 分钟 |
+|| Demo | 描述 | 运行时间 |
+||------|------|----------|
+|| `demo_10_agent_lifecycle.py` | Agent 完整生命周期 | 5 分钟 |
+|| `demo_11_14_core_scenarios.py` | 核心场景集（任务执行、经济代谢、记忆系统、免疫响应） | 20 分钟 |
 
 ### Level 3: 高级功能 (30-60 分钟)
 
-| Demo | 描述 | 运行时间 |
-|------|------|----------|
-| `demo_20_multi_agent.py` | 多 Agent 协同 | 10 分钟 |
-| `demo_21_symphony_protocol.py` | 交响乐协议 | 15 分钟 |
-| `demo_22_evolution_cycle.py` | 演化循环 | 15 分钟 |
-| `demo_23_chaos_resilience.py` | 混沌韧性测试 | 15 分钟 |
+|| Demo | 描述 | 运行时间 |
+||------|------|----------|
+|| `demo_20_23_advanced.py` | 高级功能集（多 Agent 协同、交响乐协议、演化循环、混沌韧性） | 45 分钟 |
 
 ### Level 4: 集成测试 (60+ 分钟)
 
-| Demo | 描述 | 运行时间 |
-|------|------|----------|
-| `demo_30_full_lifecycle.py` | 完整生命周期 | 30 分钟 |
-| `demo_31_stress_test.py` | 压力测试 | 30 分钟 |
+|| Demo | 描述 | 运行时间 |
+||------|------|----------|
+|| `demo_30_31_integration.py` | 集成测试集（完整生命周期、压力测试） | 60 分钟 |
 
 ### Level 5: 性能基准 (15-30 分钟)
 
-| Demo | 描述 | 运行时间 |
-|------|------|----------|
-| `demo_40_latency.py` | 延迟基准测试 | 10 分钟 |
-| `demo_41_throughput.py` | 吞吐量基准测试 | 10 分钟 |
+|| Demo | 描述 | 运行时间 |
+||------|------|----------|
+|| `demo_40_41_benchmark.py` | 基准测试集（延迟基准、吞吐量基准） | 20 分钟 |
+
+### Level 6: 业务场景 (30-60 分钟)
+
+|| Demo | 描述 | 运行时间 |
+||------|------|----------|
+|| `demo_50_54_business.py` | 业务场景集 | 30 分钟 |
+|| `demo_50_54_business_real.py` | 业务场景真实实现 | 40 分钟 |
+
+### Level 7: 行业解决方案 (60+ 分钟)
+
+|| Demo | 描述 | 运行时间 |
+||------|------|----------|
+|| `demo_60_64_industry.py` | 行业解决方案集 | 60 分钟 |
+|| `demo_70_74_troubleshooting.py` | 故障排查集 | 30 分钟 |
+|| `demo_80_84_integrations.py` | 集成方案集 | 45 分钟 |
+|| `demo_90_94_enterprise.py` | 企业解决方案集 | 60 分钟 |
+|| `demo_100_104_startup.py` | 初创企业解决方案集 | 50 分钟 |
+|| `demo_110_114_research.py` | 研究解决方案集 | 60 分钟 |
+|| `demo_120_124_government.py` | 政府解决方案集 | 60 分钟 |
+|| `demo_130_134_education.py` | 教育解决方案集 | 60 分钟 |
 
 ---
 
@@ -124,65 +153,41 @@ cd demos
 ./RUN_ALL.sh --all
 ```
 
-### 健康检查
-
-```bash
-# 运行健康检查
-./health_check.sh
-
-# 预期输出:
-# ✅ Python 版本正确
-# ✅ 依赖已安装
-# ✅ 目录结构完整
-# ✅ 配置文件有效
-```
-
 ---
 
 ## 📊 Demo 运维体系
 
 ### 监控指标
 
-| 指标 | 阈值 | 告警 |
-|------|------|------|
-| Demo 通过率 | >95% | <90% 告警 |
-| 平均运行时间 | < 预期 20% | >50% 告警 |
-| 内存使用 | <2GB | >4GB 告警 |
-| CPU 使用 | <80% | >95% 告警 |
-
-### 自动化运维
-
-```bash
-# 每日健康检查
-0 8 * * * /path/to/demos/health_check.sh
-
-# 每周完整测试
-0 2 * * 0 /path/to/demos/RUN_ALL.sh --all
-
-# 性能基准对比
-0 3 * * * /path/to/demos/05-benchmark/run_benchmark.sh
-```
+|| 指标 | 阈值 | 告警 |
+||------|------|------|
+|| Demo 通过率 | >95% | <90% 告警 |
+|| 平均运行时间 | < 预期 20% | >50% 告警 |
+|| 内存使用 | <2GB | >4GB 告警 |
+|| CPU 使用 | <80% | >95% 告警 |
 
 ### 问题排查
 
-| 问题 | 检查项 | 解决方案 |
-|------|--------|----------|
-| Demo 失败 | 依赖版本 | `pip install -r requirements.txt` |
-| 超时 | 系统负载 | 降低并发数 |
-| 内存溢出 | 内存限制 | 增加内存或减少数据量 |
-| 性能下降 | 基准对比 | 查看性能回归报告 |
+|| 问题 | 检查项 | 解决方案 |
+||------|--------|----------|
+|| Demo 失败 | 依赖版本 | `pip install -r requirements.txt` |
+|| 超时 | 系统负载 | 降低并发数 |
+|| 内存溢出 | 内存限制 | 增加内存或减少数据量 |
+|| 性能下降 | 基准对比 | 查看性能回归报告 |
 
 ---
 
 ## 📖 文档索引
 
-| 文档 | 路径 | 描述 |
-|------|------|------|
-| 快速开始 | `01-quickstart/README.md` | 5 分钟上手 |
-| 核心场景 | `02-core-scenarios/README.md` | 核心功能演示 |
-| 高级功能 | `03-advanced/README.md` | 高级特性 |
-| 集成测试 | `04-integration/README.md` | 集成测试套件 |
-| 性能基准 | `05-benchmark/README.md` | 性能基准测试 |
+|| 文档 | 路径 | 描述 |
+||------|------|------|
+|| 快速开始 | `01-quickstart/` | 5 分钟上手 |
+|| 核心场景 | `02-core-scenarios/` | 核心功能演示 |
+|| 高级功能 | `03-advanced/` | 高级特性 |
+|| 集成测试 | `04-integration/` | 集成测试套件 |
+|| 性能基准 | `05-benchmark/` | 性能基准测试 |
+|| 业务场景 | `06-business-scenarios/` | 业务场景应用 |
+|| 行业方案 | `07-14/` | 各行业解决方案 |
 
 ---
 
@@ -196,9 +201,6 @@ cd demos/01-quickstart
 python3 demo_01_system_boot.py
 python3 demo_02_basic_cli.py
 python3 demo_03_first_task.py
-
-# 2. 查看结果
-cat data/output/*.json
 ```
 
 ### 场景 2: 功能验证
@@ -206,10 +208,8 @@ cat data/output/*.json
 ```bash
 # 运行核心场景测试
 cd demos/02-core-scenarios
-./run_all.sh
-
-# 查看验证报告
-cat reports/validation_report.md
+python3 demo_10_agent_lifecycle.py
+python3 demo_11_14_core_scenarios.py
 ```
 
 ### 场景 3: 性能测试
@@ -217,11 +217,7 @@ cat reports/validation_report.md
 ```bash
 # 运行性能基准
 cd demos/05-benchmark
-python3 demo_40_latency.py
-python3 demo_41_throughput.py
-
-# 对比历史数据
-cat baseline/performance_history.json
+python3 demo_40_41_benchmark.py
 ```
 
 ### 场景 4: 回归测试
@@ -229,23 +225,16 @@ cat baseline/performance_history.json
 ```bash
 # 运行完整回归测试
 cd demos
-./RUN_ALL.sh --regression
-
-# 查看回归报告
-cat reports/regression_report.md
+./RUN_ALL.sh --all
 ```
 
 ---
 
 ## 🔧 运维脚本
 
-| 脚本 | 用途 | 频率 |
-|------|------|------|
-| `RUN_ALL.sh` | 运行所有 Demo | 按需 |
-| `health_check.sh` | 健康检查 | 每日 |
-| `cleanup.sh` | 清理临时文件 | 每周 |
-| `backup.sh` | 备份数据 | 每周 |
-| `report.sh` | 生成报告 | 每次运行后 |
+|| 脚本 | 用途 | 频率 |
+||------|------|------|
+|| `RUN_ALL.sh` | 运行所有 Demo | 按需 |
 
 ---
 
@@ -254,26 +243,13 @@ cat reports/regression_report.md
 ### 问题报告
 
 ```bash
-# 收集诊断信息
-./health_check.sh --diagnose > diagnosis.txt
-
 # 提交问题
 # https://github.com/starlink-awaken/SharedBrain/issues
-```
-
-### 性能反馈
-
-```bash
-# 提交性能数据
-cat reports/performance_report.json
-
-# 对比基准
-cat baseline/performance_baseline.json
 ```
 
 ---
 
 **签署**: @Developer
-**日期**: 2026-03-03
-**版本**: 1.0.0
+**日期**: 2026-03-04
+**版本**: 1.1.0
 **状态**: Production Ready

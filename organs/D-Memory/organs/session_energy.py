@@ -41,11 +41,14 @@ _organs_path = _parent
 
 # Try to import EnergyLedger
 try:
-    _econ_path = _parent.parent / "D-Economy" / "organs"
+    _econ_path = _parent.parent.parent / "D-Economy" / "organs"
     if str(_econ_path) not in _sys.path:
         _sys.path.insert(0, str(_econ_path))
     from energy_ledger import EnergyLedger
-except ImportError:
+except ImportError as e:
+    logger.error(f"Failed to import EnergyLedger: {e}")
+    import traceback
+    traceback.print_exc()
     EnergyLedger = None
 
 

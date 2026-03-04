@@ -2,6 +2,7 @@
 import os
 import re
 from pathlib import Path
+from datetime import datetime
 
 LEGACY_DIR = ".trash/legacy_laws"
 DISTILLED_DIR = "nucleus/Z-Core/L2-Law/distilled"
@@ -14,60 +15,104 @@ MAPPING_ORDER = [
     ("symphony_collective_protocol.md", ["execution", "agent", "orchestrator", "symphony", "tool", "worker", "s-cpu", "task", "orchestrate", "handshake"])
 ]
 
+FORMALISMS = {
+    "system_evolution_protocol.md": "Evolution_Protocol ≝ {Mutation, Genesis, Phagocytosis, Ratification}",
+    "metabolic_integrity_protocol.md": "Metabolic_Protocol ≝ {EU_Accounting, Taxation, Resource_Mapping, Starvation_Defense}",
+    "immune_defense_protocol.md": "Immune_Protocol ≝ {Syscall_Audit, RBAC, Sandbox_Isolation, Threat_Mitigation}",
+    "holographic_memory_protocol.md": "Memory_Protocol ≝ {State_Persistence, Context_Retention, Semantic_Index}",
+    "symphony_collective_protocol.md": "Symphony_Protocol ≝ {Agent_Orchestration, Task_Execution, Tool_Invocation, Convergence}"
+}
+
+def generate_frontmatter(filename: str) -> str:
+    title = filename.replace('_', ' ').replace('.md', '').title()
+    today = datetime.now().strftime("%Y-%m-%d")
+    return f"""---
+Type: Protocol
+Status: ACTIVE
+Version: 2.0.0
+Owner: '@Prime'
+Layer: L2-Law
+Constraint: '[!!] OMNI_EVOLUTION_DISTILLED'
+Summary: '{title} (Fully Distilled)'
+Tags:
+- distilled
+- protocol
+---
+"""
+
 def distill():
     legacy_files = list(Path(LEGACY_DIR).glob("*.md"))
-    content_map = {k[0]: [] for k in MAPPING_ORDER}
+    
+    # Structure: protocol_file -> { "toc": [], "content": [] }
+    content_map = {k[0]: {"toc": [], "content": []} for k in MAPPING_ORDER}
     
     print(f"🔍 扫描 {len(legacy_files)} 个旧法律文件...")
     
-    for file_path in legacy_files:
-        name = file_path.name.lower()
+    for file_path in sorted(legacy_files):
+        name = file_path.name
         content = file_path.read_text(encoding="utf-8")
         assigned = False
-        
         content_lower = content.lower()[:1500] 
         
+        # 判断是否为 Heritage
+        is_heritage = "-HER-" in name
+        
         for protocol, keywords in MAPPING_ORDER:
-            if any(kw in name for kw in keywords) or any(kw in content_lower for kw in keywords):
-                # 提取完整的正文内容（去除 YAML frontmatter）
+            if any(kw in name.lower() for kw in keywords) or any(kw in content_lower for kw in keywords):
+                # 提取正文
                 content_body = content
                 frontmatter_match = re.search(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL | re.MULTILINE)
                 if frontmatter_match:
                     content_body = content[frontmatter_match.end():].strip()
                 
-                # 清洗无意义的形式化占位符 (e.g., "Something ≝ { ... }")
+                # 清洗无意义占位符
                 content_body = re.sub(r"^[A-Za-z0-9_]+\s*≝\s*\{\s*\.\.\.\s*\}\s*$", "", content_body, flags=re.MULTILINE)
-                # 清洗空的代码块 ```\n\n```
                 content_body = re.sub(r"```[a-z]*\s*\n\s*```", "", content_body)
                 
-                # 建立一个清晰的子标题
-                header = f"### 源自: {file_path.name}\n"
+                # 构建标注与标题
+                her_badge = " ⚠️ [HERITAGE: 待重新消化]" if is_heritage else ""
+                anchor = re.sub(r"[^a-zA-Z0-9_-]", "", name.lower())
+                header = f"<a id='{anchor}'></a>\n### 源自: {name}{her_badge}\n"
                 
-                # 直接添加完整正文
-                content_map[protocol].append(header + content_body.strip() + "\n\n---\n")
+                content_map[protocol]["content"].append(header + content_body.strip() + "\n\n---\n")
+                content_map[protocol]["toc"].append(f"- [{name}{her_badge}](#{anchor})")
                 assigned = True
                 break
         
         if not assigned:
-            # 默认归入交响乐协议，同样保留完整内容并清洗
+            protocol = "symphony_collective_protocol.md"
             content_body = content
             frontmatter_match = re.search(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL | re.MULTILINE)
             if frontmatter_match:
                 content_body = content[frontmatter_match.end():].strip()
-                
             content_body = re.sub(r"^[A-Za-z0-9_]+\s*≝\s*\{\s*\.\.\.\s*\}\s*$", "", content_body, flags=re.MULTILINE)
             content_body = re.sub(r"```[a-z]*\s*\n\s*```", "", content_body)
             
-            content_map["symphony_collective_protocol.md"].append(f"### [未分类/通用] 源自: {file_path.name}\n{content_body.strip()}\n\n---\n")
+            her_badge = " ⚠️ [HERITAGE: 待重新消化]" if is_heritage else ""
+            anchor = re.sub(r"[^a-zA-Z0-9_-]", "", name.lower())
+            header = f"<a id='{anchor}'></a>\n### [未分类] 源自: {name}{her_badge}\n"
+            
+            content_map[protocol]["content"].append(header + content_body.strip() + "\n\n---\n")
+            content_map[protocol]["toc"].append(f"- [[未分类] {name}{her_badge}](#{anchor})")
 
     # 写入目标文件
-    for protocol, fragments in content_map.items():
+    Path(DISTILLED_DIR).mkdir(parents=True, exist_ok=True)
+    for protocol, data in content_map.items():
         target_path = Path(DISTILLED_DIR) / protocol
-        current_content = target_path.read_text(encoding="utf-8") if target_path.exists() else f"# {protocol.replace('_', ' ').title()}\n"
         
-        new_content = current_content + "\n## 蒸馏条文 (Distilled Clauses)\n\n" + "".join(fragments)
-        target_path.write_text(new_content, encoding="utf-8")
-        print(f"✅ 已填充 {protocol} (共 {len(fragments)} 条原始法律)")
+        title = protocol.replace('_', ' ').replace('.md', '').title()
+        formalism = FORMALISMS.get(protocol, "")
+        
+        final_doc = generate_frontmatter(protocol)
+        final_doc += f"\n# {title}\n\n"
+        final_doc += f"## 0. 形式化摘要 ≝\n```logic\n{formalism}\n```\n\n"
+        final_doc += f"## 目录 (Table of Contents)\n"
+        final_doc += "\n".join(data["toc"]) + "\n\n"
+        final_doc += f"## 聚合条文 (Aggregated Clauses)\n\n"
+        final_doc += "".join(data["content"])
+        
+        target_path.write_text(final_doc, encoding="utf-8")
+        print(f"✅ 已完美重构 {protocol} (共 {len(data['content'])} 条)")
 
 if __name__ == "__main__":
     distill()
