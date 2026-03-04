@@ -99,9 +99,6 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         Implementation of ISecurity.check_permission.
         Checks if the subject (e.g., Role ID or Worker ID) has permission to perform action on resource.
         """
-        # TODO: Connect to RolePermission module for fine-grained checks
-        # For now, implementing a basic check
-
         # 1. System-level sacred paths check
         if action in ["write", "delete", "modify"]:
             for sacred in SACRED_PATHS:
@@ -111,10 +108,52 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     )
                     return False
 
-        # 2. Basic allow
-        return True
+        # 2. Role-based Access Control (RBAC)
+        try:
+            import sys
+            import os
+            _project_root = os.environ.get("BOS_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
+            _memory_path = os.path.join(_project_root, "organs", "D-Memory", "organs")
+            if _memory_path not in sys.path:
+                sys.path.insert(0, _memory_path)
+                
+            from role_manager import RoleManager
+            # Initialize RoleManager with default DB path if not provided
+            db_path = os.path.join(_project_root, "organs", "D-Memory", "data", "roles.db")
+            role_manager = RoleManager(db_path=db_path)
+            
+            # Assume subject is a role_id for now
+            role_profile = role_manager.get_role(str(subject))
+            if role_profile:
+                permissions = role_profile.permissions
+                
+                # Check allowed operations
+                if action not in permissions.allowed_operations and "*" not in permissions.allowed_operations:
+                    self.log_threat(subject, f"RBAC_VIOLATION:UNAUTHORIZED_ACTION:{action}", (resource,), threat_level=3)
+                    return False
+                    
+                # Check domain access (simple prefix matching for now)
+                domain_allowed = False
+                for domain in permissions.domain_access:
+                    if domain == "*" or resource.startswith(domain):
+                        domain_allowed = True
+                        break
+                
+                if not domain_allowed:
+                    self.log_threat(subject, f"RBAC_VIOLATION:UNAUTHORIZED_DOMAIN:{resource}", (action,), threat_level=3)
+                    return False
+                    
+        except ImportError as e:
+            # If RoleManager is not available, fallback to basic allow but log a warning
+            print(f"⚠️ [D-Immunity] RoleManager not available for RBAC check: {e}")
+        except Exception as e:
+            print(f"⚠️ [D-Immunity] Error during RBAC check: {e}")
 
+        # 3. Basic allow if no RBAC violations
+        return True
     def _get_connection(self) -> sqlite3.Connection:
+        should_init = not os.path.exists(self.db_path) or os.path.getsize(self.db_path) == 0
+        
         conn = sqlite3.connect(self.db_path, timeout=30)
         conn.execute("PRAGMA busy_timeout=30000")
         conn.isolation_level = None  # Set to None to execute PRAGMA
@@ -125,50 +164,59 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         conn.isolation_level = ""  # Restore autocommit
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.row_factory = sqlite3.Row
+        
+        if should_init:
+            self._init_tables(conn)
+            
         return conn
+
+    def _init_tables(self, conn: sqlite3.Connection) -> None:
+        """Initialize DB tables."""
+        # 1. 审计日志表 (TL: Threat Level, 0-5)
+        conn.execute(
+            """
+        CREATE TABLE IF NOT EXISTS audit_logs (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp   REAL    NOT NULL DEFAULT (unixepoch('now', 'subsec')),
+            agent_id    TEXT    NOT NULL,
+            event       TEXT    NOT NULL,
+            args        TEXT,
+            threat_level INTEGER NOT NULL,
+            action_taken TEXT
+        );"""
+        )
+        # 2. 修复令牌表 (UUID based)
+        conn.execute(
+            """
+        CREATE TABLE IF NOT EXISTS repair_tokens (
+            token_id    TEXT PRIMARY KEY,
+            agent_id    TEXT NOT NULL,
+            target_path TEXT NOT NULL,
+            issued_at   REAL NOT NULL,
+            expires_at  REAL NOT NULL,
+            revoked     INTEGER NOT NULL DEFAULT 0
+        );"""
+        )
+        # 3. 隔离区记录表 (Quarantine)
+        conn.execute(
+            """
+        CREATE TABLE IF NOT EXISTS quarantine_registry (
+            id            INTEGER PRIMARY KEY AUTOINCREMENT,
+            original_path TEXT NOT NULL,
+            quarantine_id TEXT NOT NULL, -- uuid format filename
+            reason        TEXT NOT NULL,
+            timestamp     REAL NOT NULL DEFAULT (unixepoch('now', 'subsec'))
+        );"""
+        )
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_agent ON audit_logs(agent_id);")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_threat ON audit_logs(threat_level);")
+        conn.commit()
 
     def initialize(self) -> None:
         """初始化审计日志数据库。"""
         with self._get_connection() as conn:
-            # 1. 审计日志表 (TL: Threat Level, 0-5)
-            conn.execute(
-                """
-            CREATE TABLE IF NOT EXISTS audit_logs (
-                id          INTEGER PRIMARY KEY AUTOINCREMENT,
-                timestamp   REAL    NOT NULL DEFAULT (unixepoch('now', 'subsec')),
-                agent_id    TEXT    NOT NULL,
-                event       TEXT    NOT NULL,
-                args        TEXT,
-                threat_level INTEGER NOT NULL,
-                action_taken TEXT
-            );"""
-            )
-            # 2. 修复令牌表 (UUID based)
-            conn.execute(
-                """
-            CREATE TABLE IF NOT EXISTS repair_tokens (
-                token_id    TEXT PRIMARY KEY,
-                agent_id    TEXT NOT NULL,
-                target_path TEXT NOT NULL,
-                issued_at   REAL NOT NULL,
-                expires_at  REAL NOT NULL,
-                revoked     INTEGER NOT NULL DEFAULT 0
-            );"""
-            )
-            # 3. 隔离区记录表 (Quarantine)
-            conn.execute(
-                """
-            CREATE TABLE IF NOT EXISTS quarantine_registry (
-                id            INTEGER PRIMARY KEY AUTOINCREMENT,
-                original_path TEXT NOT NULL,
-                quarantine_id TEXT NOT NULL, -- uuid format filename
-                reason        TEXT NOT NULL,
-                timestamp     REAL NOT NULL DEFAULT (unixepoch('now', 'subsec'))
-            );"""
-            )
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_agent ON audit_logs(agent_id);")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_threat ON audit_logs(threat_level);")
-            conn.commit()
+            # Tables are initialized in _get_connection if needed
+            pass
 
     def _install_audit_hook(self) -> None:
         """
@@ -263,6 +311,12 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 (agent_id, event, str(args), threat_level, action),
             )
             conn.commit()
+
+    def get_audit_log(self, limit: int = 100) -> list[dict]:
+        """获取审计日志"""
+        with self._get_connection() as conn:
+            cursor = conn.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?", (limit,))
+            return [dict(row) for row in cursor.fetchall()]
 
     def deduct_eu(self, agent_id: str, operation: str, amount: float) -> None:
         """通过 L3 总线调用 D-Economy/EnergyLedger 扣除 EU（惩罚）。"""
