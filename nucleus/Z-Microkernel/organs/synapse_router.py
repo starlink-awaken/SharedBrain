@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from threading import Lock
-from typing import Any, Optional
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "interfaces"))
 from synapse import MessageEnvelope
@@ -221,7 +221,7 @@ class SynapseRouter:
             self._routing_rules[rule.task_type] = rule
         logger.debug(f"Registered routing rule for task type: {rule.task_type}")
 
-    def get_rule(self, task_type: str) -> Optional[RoutingRule]:
+    def get_rule(self, task_type: str) -> RoutingRule | None:
         """获取路由规则"""
         with self._lock:
             return self._routing_rules.get(task_type)
@@ -305,7 +305,7 @@ class SynapseRouter:
             "message": "All synapses failed to process the task",
         }
 
-    def _infer_rule(self, envelope: MessageEnvelope) -> Optional[RoutingRule]:
+    def _infer_rule(self, envelope: MessageEnvelope) -> RoutingRule | None:
         """基于消息内容推断路由规则"""
         payload = envelope.payload
         content = str(payload.get("content", "")).lower()
@@ -327,7 +327,7 @@ class SynapseRouter:
         )
 
     def _discover_candidates(
-        self, envelope: MessageEnvelope, rule: Optional[RoutingRule]
+        self, envelope: MessageEnvelope, rule: RoutingRule | None
     ) -> list[SynapseRecord]:
         """发现候选突触"""
         eu_budget = envelope.eu_budget
@@ -363,7 +363,7 @@ class SynapseRouter:
             return candidates
 
     def _dispatch(
-        self, record: SynapseRecord, envelope: MessageEnvelope, rule: Optional[RoutingRule]
+        self, record: SynapseRecord, envelope: MessageEnvelope, rule: RoutingRule | None
     ) -> tuple[bool, dict[str, Any]]:
         """
         分发消息到突触
@@ -387,6 +387,7 @@ class SynapseRouter:
             receipt = instance.accept(envelope)
 
             if receipt.status == "ACCEPTED":
+                return True, {
                     "status": "dispatched",
                     "synapse_id": synapse_id,
                     "receipt_id": receipt.envelope_id,
@@ -443,7 +444,7 @@ class SynapseRouter:
 
 
 # 全局路由器实例
-_global_router: Optional[SynapseRouter] = None
+_global_router: SynapseRouter | None = None
 
 
 def get_synapse_router(registry: SynapseRegistry = None) -> SynapseRouter:

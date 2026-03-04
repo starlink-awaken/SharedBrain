@@ -24,15 +24,13 @@ Tags:
 ---
 """
 
+# Configure logging
+import logging
 import os
 import sqlite3
 import threading
 import time
-from pathlib import Path
-from typing import Optional
 
-# Configure logging
-import logging
 logger = logging.getLogger(__name__)
 
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
@@ -42,26 +40,22 @@ DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
 class DistributedMessageJanitor:
     """
     分布式消息看门人 - 带Leader选举的TTL执行和死信清理
-    
+
     特性:
     1. Leader选举 - 只有一个实例执行清理，避免竞争
     2. 自动故障转移 - Leader失效后自动选举新Leader
     3. 协调清理 - 防止多实例重复清理相同消息
     4. 统计报告 - 清理结果的可观测性
     """
-    
+
     LEADER_LOCK_ID = 42  # 固定ID用于advisory lock
     LEADER_HEARTBEAT_INTERVAL = 30  # Leader心跳间隔（秒）
     LEADER_TIMEOUT = 60  # Leader失效超时（秒）
-    
-    def __init__(
-        self, 
-        interval_seconds: int = 60,
-        leader_lease_seconds: int = 60
-    ):
+
+    def __init__(self, interval_seconds: int = 60, leader_lease_seconds: int = 60):
         """
         初始化分布式看门人
-        
+
         Args:
             interval_seconds: 清理间隔（秒）
             leader_lease_seconds: Leader租约时长（秒）
@@ -69,11 +63,11 @@ class DistributedMessageJanitor:
         self.interval = interval_seconds
         self.leader_lease = leader_lease_seconds
         self.running = False
-        self._thread: Optional[threading.Thread] = None
+        self._thread: threading.Thread | None = None
         self._instance_id = f"{os.getpid()}_{threading.current_thread().ident}"
         self._is_leader = False
         self._leader_heartbeat_time = 0.0
-        
+
         # 统计信息
         self.stats = {
             "cleanup_runs": 0,
@@ -81,17 +75,18 @@ class DistributedMessageJanitor:
             "dead_cleaned": 0,
             "errors": 0,
             "leadership_acquired": 0,
-            "leadership_lost": 0
+            "leadership_lost": 0,
         }
-        
+
         logger.info(f"DistributedMessageJanitor initialized (instance: {self._instance_id})")
-    
+
     def _ensure_coordination_table(self):
         """确保协调表存在（用于Leader选举）"""
         try:
             with sqlite3.connect(DB_PATH, timeout=10) as conn:
                 conn.execute("PRAGMA journal_mode=WAL")
-                conn.execute("""
+                conn.execute(
+                    """
                     CREATE TABLE IF NOT EXISTS janitor_coordination (
                         lock_id INTEGER PRIMARY KEY,
                         leader_instance TEXT,
@@ -99,23 +94,24 @@ class DistributedMessageJanitor:
                         cleanup_count INTEGER DEFAULT 0,
                         created_at REAL DEFAULT (strftime('%s', 'now'))
                     )
-                """)
+                """
+                )
                 # 初始化锁记录
                 conn.execute(
                     """
                     INSERT OR IGNORE INTO janitor_coordination (lock_id, leader_instance, leader_heartbeat)
                     VALUES (?, '', 0)
                     """,
-                    (self.LEADER_LOCK_ID,)
+                    (self.LEADER_LOCK_ID,),
                 )
                 conn.commit()
         except Exception as e:
             logger.error(f"Error ensuring coordination table: {e}")
-    
+
     def _try_acquire_leadership(self) -> bool:
         """
         尝试获取Leader身份
-        
+
         Returns:
             True if successfully became leader
         """
@@ -123,7 +119,7 @@ class DistributedMessageJanitor:
             with sqlite3.connect(DB_PATH, timeout=5) as conn:
                 conn.execute("PRAGMA journal_mode=WAL")
                 now = time.time()
-                
+
                 # 尝试成为Leader的条件:
                 # 1. 当前无Leader (leader_instance = '')
                 # 2. 当前Leader已超时 (leader_heartbeat < now - LEADER_TIMEOUT)
@@ -143,18 +139,18 @@ class DistributedMessageJanitor:
                         now,
                         self.LEADER_LOCK_ID,
                         now - self.LEADER_TIMEOUT,
-                        self._instance_id  # 允许续租
-                    )
+                        self._instance_id,  # 允许续租
+                    ),
                 )
                 conn.commit()
-                
+
                 if cursor.rowcount > 0:
                     # 确认自己是Leader
                     leader = conn.execute(
                         "SELECT leader_instance FROM janitor_coordination WHERE lock_id = ?",
-                        (self.LEADER_LOCK_ID,)
+                        (self.LEADER_LOCK_ID,),
                     ).fetchone()
-                    
+
                     if leader and leader[0] == self._instance_id:
                         if not self._is_leader:
                             self._is_leader = True
@@ -162,27 +158,27 @@ class DistributedMessageJanitor:
                             logger.info(f"🎖️ [{self._instance_id}] Became Leader")
                         self._leader_heartbeat_time = now
                         return True
-                
+
                 # 不是Leader
                 if self._is_leader:
                     self._is_leader = False
                     self.stats["leadership_lost"] += 1
                     logger.info(f"👋 [{self._instance_id}] Lost Leadership")
-                
+
                 return False
-                
+
         except sqlite3.OperationalError as e:
             logger.warning(f"Database lock during leadership acquisition: {e}")
             return False
         except Exception as e:
             logger.error(f"Error acquiring leadership: {e}")
             return False
-    
+
     def _renew_leadership(self) -> bool:
         """续租Leader身份"""
         if not self._is_leader:
             return False
-        
+
         try:
             with sqlite3.connect(DB_PATH, timeout=5) as conn:
                 now = time.time()
@@ -192,10 +188,10 @@ class DistributedMessageJanitor:
                     SET leader_heartbeat = ?
                     WHERE lock_id = ? AND leader_instance = ?
                     """,
-                    (now, self.LEADER_LOCK_ID, self._instance_id)
+                    (now, self.LEADER_LOCK_ID, self._instance_id),
                 )
                 conn.commit()
-                
+
                 if cursor.rowcount > 0:
                     self._leader_heartbeat_time = now
                     return True
@@ -205,16 +201,16 @@ class DistributedMessageJanitor:
                     self.stats["leadership_lost"] += 1
                     logger.warning(f"👋 [{self._instance_id}] Leadership renewal failed")
                     return False
-                    
+
         except Exception as e:
             logger.error(f"Error renewing leadership: {e}")
             return False
-    
+
     def _release_leadership(self):
         """主动释放Leader身份"""
         if not self._is_leader:
             return
-        
+
         try:
             with sqlite3.connect(DB_PATH, timeout=5) as conn:
                 conn.execute(
@@ -223,26 +219,26 @@ class DistributedMessageJanitor:
                     SET leader_instance = '', leader_heartbeat = 0
                     WHERE lock_id = ? AND leader_instance = ?
                     """,
-                    (self.LEADER_LOCK_ID, self._instance_id)
+                    (self.LEADER_LOCK_ID, self._instance_id),
                 )
                 conn.commit()
-                
+
                 self._is_leader = False
                 logger.info(f"🚪 [{self._instance_id}] Released Leadership")
         except Exception as e:
             logger.error(f"Error releasing leadership: {e}")
-    
+
     def start(self):
         """启动看门人守护线程"""
         if self.running:
             return
-        
+
         self._ensure_coordination_table()
         self.running = True
         self._thread = threading.Thread(target=self._run_loop, daemon=True)
         self._thread.start()
         logger.info(f"🧹 [DistributedMessageJanitor] Started (instance: {self._instance_id})")
-    
+
     def stop(self):
         """停止看门人"""
         self.running = False
@@ -250,15 +246,15 @@ class DistributedMessageJanitor:
         if self._thread:
             self._thread.join(timeout=2)
         logger.info("🧹 [DistributedMessageJanitor] Stopped")
-    
+
     def _run_loop(self):
         """主运行循环"""
         last_cleanup = 0
         last_heartbeat = 0
-        
+
         while self.running:
             now = time.time()
-            
+
             try:
                 # 1. 尝试获取或续租Leader身份
                 if not self._is_leader:
@@ -268,36 +264,36 @@ class DistributedMessageJanitor:
                         # 续租失败，尝试重新获取
                         self._try_acquire_leadership()
                     last_heartbeat = now
-                
+
                 # 2. 只有Leader执行清理
                 if self._is_leader and now - last_cleanup > self.interval:
                     self._do_cleanup()
                     last_cleanup = now
-                
+
                 # 3. 非Leader定期检查是否有Leader
                 elif not self._is_leader and now - last_heartbeat > self.LEADER_TIMEOUT:
                     # 长时间没有Leader，尝试获取
                     self._try_acquire_leadership()
                     last_heartbeat = now
-                
+
             except Exception as e:
                 logger.error(f"Error in janitor loop: {e}")
                 self.stats["errors"] += 1
-            
+
             time.sleep(1)  # 每秒检查一次
-    
+
     def _do_cleanup(self):
         """执行清理（只有Leader会调用）"""
         now = time.time()
         ttl_deleted = 0
         dead_deleted = 0
-        
+
         try:
             with sqlite3.connect(DB_PATH, timeout=10) as conn:
                 conn.execute("PRAGMA journal_mode=WAL")
                 conn.execute("PRAGMA synchronous=NORMAL")
                 cursor = conn.cursor()
-                
+
                 # 1. TTL Enforcement
                 cursor.execute(
                     """
@@ -306,10 +302,10 @@ class DistributedMessageJanitor:
                     AND (created_at + ttl) < ?
                     AND status IN ('pending', 'read')
                     """,
-                    (now,)
+                    (now,),
                 )
                 ttl_deleted = cursor.rowcount
-                
+
                 # 2. Dead Letter Cleanup (24小时)
                 twenty_four_hours_ago = now - (24 * 3600)
                 cursor.execute(
@@ -318,10 +314,10 @@ class DistributedMessageJanitor:
                     WHERE created_at < ?
                     AND status IN ('processed', 'failed', 'cancelled')
                     """,
-                    (twenty_four_hours_ago,)
+                    (twenty_four_hours_ago,),
                 )
                 dead_deleted = cursor.rowcount
-                
+
                 # 3. 更新清理计数
                 conn.execute(
                     """
@@ -329,31 +325,31 @@ class DistributedMessageJanitor:
                     SET cleanup_count = cleanup_count + ?
                     WHERE lock_id = ?
                     """,
-                    (ttl_deleted + dead_deleted, self.LEADER_LOCK_ID)
+                    (ttl_deleted + dead_deleted, self.LEADER_LOCK_ID),
                 )
-                
+
                 conn.commit()
-                
+
                 self.stats["cleanup_runs"] += 1
                 self.stats["ttl_cleaned"] += ttl_deleted
                 self.stats["dead_cleaned"] += dead_deleted
-                
+
                 if ttl_deleted > 0 or dead_deleted > 0:
                     logger.info(
                         f"🧹 [Leader {self._instance_id}] Cleaned: "
                         f"{ttl_deleted} TTL, {dead_deleted} Dead"
                     )
-                
+
         except sqlite3.OperationalError as e:
             logger.warning(f"Database locked during cleanup: {e}")
         except Exception as e:
             logger.error(f"Error during cleanup: {e}")
             self.stats["errors"] += 1
-    
+
     def get_status(self) -> dict:
         """
         获取看门人状态
-        
+
         Returns:
             状态信息字典
         """
@@ -363,7 +359,7 @@ class DistributedMessageJanitor:
             "running": self.running,
             "stats": self.stats.copy(),
             "last_heartbeat": self._leader_heartbeat_time,
-            "leader_lease_seconds": self.leader_lease
+            "leader_lease_seconds": self.leader_lease,
         }
 
 
@@ -371,10 +367,10 @@ class DistributedMessageJanitor:
 def start_message_janitor(interval_seconds: int = 60) -> DistributedMessageJanitor:
     """
     启动消息看门人
-    
+
     Args:
         interval_seconds: 清理间隔（秒）
-        
+
     Returns:
         看门人实例
     """

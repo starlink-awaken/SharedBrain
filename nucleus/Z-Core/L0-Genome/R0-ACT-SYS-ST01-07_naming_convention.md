@@ -1,16 +1,15 @@
 ---
 Type: Standard
 Status: ACTIVE
-Layer: L-1
-Class: Axiom
-Owner: '@Prime'
-Created: '2026-03-02'
-Updated: '2026-03-02'
 Version: 1.0.0
-Description: "Enforces Rule-A (Aesthetics) by standardizing all file and directory naming across the system."
-
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Owner: '@Prime'
+Layer: L-1
+Constraint: [!!] Law 层文档定义系统行为规则，修改需要法律修订流程
 Summary: '命名规范 - 强制执行 Rule-A（对称美学），标准化所有节点命名的绝对秩序'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # 命名美学公理 (Naming Convention Axiom)

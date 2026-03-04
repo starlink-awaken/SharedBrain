@@ -1,29 +1,14 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!]'
-Membrane:
-  Protocol: Axiom_Contract_v1
-  Interfaces:
-  - name: enforce
-    hook: Z-Microkernel/organs/syscall_gateway.py
-    desc: 强制执行不可违背的逻辑红线。
-  Constraints:
-  - trigger: WRITE_ATTEMPT
-    action: BLOCK_UNLESS_PRIME
-    desc: 公理受最高级写保护。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Summary: '微内核分形架构公理 - 定义 Z-Core/Z-Microkernel/D-Domains 三层洋葱架构与全息命名规范'
 Tags:
-- gene
-- system-core
+- axiom
+- principle
 ---
 
 # 🌌 微内核分形架构公理 (Microkernel Fractal Axiom)

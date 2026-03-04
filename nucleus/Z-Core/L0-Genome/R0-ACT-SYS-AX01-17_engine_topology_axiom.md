@@ -1,19 +1,14 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] ENGINE_TOPOLOGY'
-Membrane:
-  Protocol: Engine_Spec_v1
-  Interfaces:
-  - name: verify_engine_integrity
-    desc: 检查当前工作空间的引擎组件是否完整且版本一致。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
 Summary: '核心引擎拓扑公理 - 定义系统运行所需的最小引擎组件集 (Toolkit/Compiler/Bus/Gateway/Distiller/Validator/Daemon) 及物理分布标准'
+Tags:
+- axiom
+- principle
 ---
 
 # 🧬 17-核心引擎拓扑公理 (Core Engine Topology Axiom)

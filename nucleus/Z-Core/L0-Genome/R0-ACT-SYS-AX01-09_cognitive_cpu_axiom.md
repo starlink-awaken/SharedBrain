@@ -1,43 +1,16 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] COGNITIVE_CPU'
-Membrane:
-  Protocol: Axiom_Contract_v1
-  Interfaces:
-  - name: enforce
-    hook: Z-Microkernel/organs/syscall_gateway.py
-    desc: 强制执行不可违背的逻辑红线。
-  - name: semantic_process
-    hook: Z-Microkernel/organs/cognitive_gateway.py
-    desc: 语义处理的统一入口，支持附身模式和自主模式切换。
-  - name: mode_switch
-    hook: Z-Microkernel/organs/cognitive_bus.py
-    desc: 认知模式切换接口 (Possession ↔ Autonomous)。
-  Constraints:
-  - trigger: WRITE_ATTEMPT
-    action: BLOCK_UNLESS_PRIME
-    desc: 公理受最高级写保护。
-  - trigger: SEMANTIC_TASK
-    action: route_to_s_cpu
-    desc: 所有语义任务必须路由至语义 CPU。
-  - trigger: MODE_SWITCH
-    action: validate_bridge_integrity
-    desc: 模式切换时验证桥接完整性。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Summary: '语义 CPU 与认知双模公理 - 定义 LLM 作为系统语义 CPU 的地位，支持附身模式和自主模式'
 Tags:
-- gene
-- system-core
+- axiom
 - cognitive
-- llm
+- intelligence
+- principle
 ---
 
 # 🧠 09-语义 CPU 与认知双模公理 (Semantic CPU & Dual-Cognition Axiom)

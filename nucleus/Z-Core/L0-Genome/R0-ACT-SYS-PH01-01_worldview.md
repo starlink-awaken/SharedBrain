@@ -1,28 +1,14 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!]'
-Membrane:
-  Protocol: Philosophy_Contract_v1
-  Interfaces:
-  - name: align_values
-    hook: D-Immunity/organs/reflection_engine.py
-    desc: 提供决策时的价值观对齐判准。
-  Constraints:
-  - trigger: COGNITIVE_TASK
-    action: check_philosophical_consistency
-    desc: 禁止产生违背系统三观的结论。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R0-ACT-SYS-PH01-01_worldview.md 的定义，主要涵盖 ---。
+Summary: 基因组 文档：PH01 01 worldview
 Tags:
-- gene
-- system-core
+- genome
+- ontology
 ---
 
 # 🌌 世界观 (Worldview)

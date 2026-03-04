@@ -11,7 +11,7 @@ This track addresses several architectural and functional gaps identified during
 
 ### 2. Standardized Data Persistence
 - **Requirement**: All Organs (D-Domains) must use a consistent pattern for identifying their metadata and managing their physical data storage.
-- **Implementation**: 
+- **Implementation**:
     - Ensure `metadata_path` is correctly initialized in all `BaseMembrane` subclasses.
     - Standardize the `data/` directory creation logic during Organ initialization (ensure it exists before SQLite connections).
 

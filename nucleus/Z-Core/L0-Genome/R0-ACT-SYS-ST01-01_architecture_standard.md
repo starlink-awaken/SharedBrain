@@ -1,28 +1,14 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!]'
-Membrane:
-  Protocol: Standard_Contract_v1
-  Interfaces:
-  - name: lint
-    hook: Z-Spore/engine/primordial_toolkit.py
-    desc: 根据此标准执行格式化或规范检查。
-  Constraints:
-  - trigger: POST_WRITE
-    action: audit_compliance
-    desc: 产出物必须 100% 符合此标准细则。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R0-ACT-SYS-ST01-01_architecture_standard.md 的定义，主要涵盖 ---。
+Summary: 基因组 文档：ST01 01 architecture standard
 Tags:
-- gene
-- system-core
+- genome
+- ontology
 ---
 
 # 🏛️ 系统架构标准 (Architecture Standard)

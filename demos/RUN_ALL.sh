@@ -50,20 +50,20 @@ cleanup() {
 
 health_check() {
     log_info "运行健康检查..."
-    
+
     if python3 --version | grep -q "3.1[0-9]"; then
         log_success "Python 版本正确"
     else
         log_error "Python 版本不正确 (需要 3.10+)"
         return 1
     fi
-    
+
     if python3 -c "import pytest" 2>/dev/null; then
         log_success "依赖已安装"
     else
         log_warning "依赖未完全安装，运行：pip install -r requirements.txt"
     fi
-    
+
     required_dirs=("01-quickstart" "02-core-scenarios" "03-advanced" "04-integration" "05-benchmark")
     for dir in "${required_dirs[@]}"; do
         if [ -d "$dir" ]; then
@@ -73,19 +73,19 @@ health_check() {
             return 1
         fi
     done
-    
+
     log_success "健康检查通过"
     return 0
 }
 
 main() {
     print_header "🚀 SharedBrain B-OS Demo 运行器"
-    
+
     LEVEL=""
     RUN_ALL=false
     DO_CLEAN=false
     DO_HEALTH=false
-    
+
     while [[ $# -gt 0 ]]; do
         case $1 in
             --level) LEVEL="$2"; shift 2 ;;
@@ -95,17 +95,17 @@ main() {
             *) echo "未知参数：$1"; exit 1 ;;
         esac
     done
-    
+
     if [ "$DO_HEALTH" = true ]; then
         health_check
         exit $?
     fi
-    
+
     [ "$DO_CLEAN" = true ] && cleanup
-    
+
     FAILED=0
     PASSED=0
-    
+
     if [ "$RUN_ALL" = true ]; then
         for level_dir in 01-quickstart 02-core-scenarios 03-advanced 04-integration 05-benchmark; do
             if [ -d "$level_dir" ]; then
@@ -124,7 +124,7 @@ main() {
             5) level_dir="05-benchmark" ;;
             *) log_error "无效级别：$LEVEL"; exit 1 ;;
         esac
-        
+
         if [ -d "$level_dir" ]; then
             log_info "运行级别：$level_dir"
             for demo in "$level_dir"/demo_*.py; do
@@ -140,11 +140,11 @@ main() {
             [ -f "$demo" ] && { run_demo "$demo" && ((PASSED++)) || ((FAILED++)); }
         done
     fi
-    
+
     print_header "📊 运行总结"
     echo "  通过：$PASSED"
     echo "  失败：$FAILED"
-    
+
     [ $FAILED -gt 0 ] && { log_error "有 $FAILED 个 Demo 失败"; exit 1; }
     log_success "所有 Demo 运行成功!"
 }

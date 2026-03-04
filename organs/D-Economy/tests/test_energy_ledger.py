@@ -65,9 +65,9 @@ class TestEnergyLedger:
             ledger.debit("@test_user", 100001.0, reason="test_debit")
             raise AssertionError("余额不足时应抛出InsufficientEnergyError")
         except Exception as e:
-            assert "InsufficientEnergyError" in str(e), (
-                f"应捕获InsufficientEnergyError，实际为{type(e)}"
-            )
+            assert "InsufficientEnergyError" in str(
+                e
+            ), f"应捕获InsufficientEnergyError，实际为{type(e)}"
 
     def test_tax_rates(self, ledger):
         """测试税费率计算"""

@@ -9,11 +9,11 @@ Summary: "End-to-End Swarm Demo: Scraper -> LLM -> HITL -> Notifier"
 ---
 """
 
-import sys
-import os
-import time
-import threading
 import builtins
+import os
+import sys
+import threading
+import time
 
 # Setup paths
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
@@ -27,15 +27,16 @@ os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
 os.environ["BOS_ROUTER_DB"] = os.path.join(BOS_ROOT, "messages.db")
 os.environ["BOS_AGENT_QUOTA_BYTES"] = str(100 * 1024 * 1024 * 1024)
 
-from bos_agent_router_bridge import agent_send_envelope, agent_receive_envelopes, _ensure_db
+from bos_agent_router_bridge import _ensure_db, agent_receive_envelopes, agent_send_envelope
 from capability_registry import CapabilityRegistry
-from nucleus.interfaces.synapse import MessageEnvelope
+from hitl_worker import HitlWorker
+from internal_llm_worker import InternalLlmWorker
+from notifier_worker import NotifierWorker
 
 # Import Workers
 from web_scraper_worker import WebScraperWorker
-from internal_llm_worker import InternalLlmWorker
-from hitl_worker import HitlWorker
-from notifier_worker import NotifierWorker
+
+from nucleus.interfaces.synapse import MessageEnvelope
 
 
 def start_workers():

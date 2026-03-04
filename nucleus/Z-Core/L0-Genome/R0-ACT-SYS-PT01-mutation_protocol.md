@@ -1,25 +1,12 @@
 ---
 Type: Protocol
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Layer: L0
-Class: Gene
 Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Owner: @Prime
+Layer: L0
+Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 规定了 B-OS 核心基因（DNA）修改的法定流程，确保演化的安全性与主权可控。
 Tags: ["gene", "evolution", "protocol"]
-Membrane:
-  Protocol: "Mutation_Protocol_v1"
-  Interfaces:
-    - name: "submit_proposal"
-      desc: "提交一份新的 DNA 突变提案。"
-    - name: "verify_mutation"
-      hook: "Z-Spore/bootstrap.py"
-      desc: "在影子空间执行创世自举，验证突变是否导致发育畸形。"
-  Constraints:
-    - trigger: "WRITE_DNA"
-      action: "check_prime_signature()"
-      on_fail: "ABORT_MUTATION"
 ---
 
 # 🧬 05-基因突变协议 (The Mutation Protocol)

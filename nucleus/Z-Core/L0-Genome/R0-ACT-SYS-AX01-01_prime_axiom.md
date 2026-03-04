@@ -1,28 +1,14 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: SELF
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!]'
-Membrane:
-  Protocol: Axiom_Contract_v1
-  Interfaces:
-  - name: enforce
-    hook: Z-Microkernel/organs/syscall_gateway.py
-    desc: 强制执行不可违背的逻辑红线。
-  Constraints:
-  - trigger: WRITE_ATTEMPT
-    action: BLOCK_UNLESS_PRIME
-    desc: 公理受最高级写保护。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: SELF
 Summary: '@Prime 最高权力公理 - 定义造物主的绝对权威与物化公理，规定所有产出必须真实可执行'
 Tags:
-- gene
-- system-core
+- axiom
+- principle
 ---
 
 # 🏛️ @Prime 公理声明 (PRIME AXIOM)

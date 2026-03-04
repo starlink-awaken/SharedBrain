@@ -188,23 +188,22 @@ def agent_send_envelope(envelope) -> str:
         # 动态导入避免循环依赖
         import sys
         from pathlib import Path
+
         sys.path.insert(0, str(Path(__file__).parent))
         from persistent_rate_limiter import get_rate_limiter
-        
+
         limiter = get_rate_limiter()
         allowed, info = limiter.check_limit(
-            source=envelope.source,
-            target=envelope.target,
-            eu_budget=envelope.eu_budget
+            source=envelope.source, target=envelope.target, eu_budget=envelope.eu_budget
         )
-        
+
         if not allowed:
             print(
                 f"🚫 [Rate Limit] Source '{envelope.source}' rate limited. "
                 f"Reason: {info['reason']}. Retry after: {info.get('retry_after', 60)}s"
             )
             return None
-            
+
     except ImportError:
         # 限流器不可用，继续发送
         pass

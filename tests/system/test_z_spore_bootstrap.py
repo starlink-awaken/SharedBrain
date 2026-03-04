@@ -127,12 +127,12 @@ def test_d_economy_energy_ledger_not_overwritten():
     assert ledger.exists(), "D-Economy/organs/energy_ledger.py must exist"
     content = ledger.read_text()
     # New implementation uses deduct_eu / credit_eu API names
-    assert "deduct_eu" in content or "charge" in content, (
-        "D-Economy EnergyLedger must implement deduct_eu/charge method (not economy_seed stub)"
-    )
-    assert "credit_eu" in content or "apply_rebate" in content, (
-        "D-Economy EnergyLedger must have credit_eu/apply_rebate method"
-    )
+    assert (
+        "deduct_eu" in content or "charge" in content
+    ), "D-Economy EnergyLedger must implement deduct_eu/charge method (not economy_seed stub)"
+    assert (
+        "credit_eu" in content or "apply_rebate" in content
+    ), "D-Economy EnergyLedger must have credit_eu/apply_rebate method"
     assert not ledger.is_symlink(), "D-Economy/organs/energy_ledger.py should NOT be a symlink"
 
 
@@ -142,9 +142,9 @@ def test_archetype_distiller_no_hardcoded_path():
     src = (engine_dir / "archetype_distiller.py").read_text()
     # Old pattern: def __init__(self, root_dir="/Volumes/...")
     # Acceptable: root_dir=None, then os.environ.get("BOS_ROOT", fallback)
-    assert 'def __init__(self, root_dir="/Volumes/' not in src, (
-        "archetype_distiller.py constructor must NOT have a hardcoded path as default parameter — use root_dir=None"
-    )
+    assert (
+        'def __init__(self, root_dir="/Volumes/' not in src
+    ), "archetype_distiller.py constructor must NOT have a hardcoded path as default parameter — use root_dir=None"
 
 
 def test_mutation_validator_no_hardcoded_path():
@@ -152,9 +152,9 @@ def test_mutation_validator_no_hardcoded_path():
     src = (engine_dir / "mutation_validator.py").read_text()
     # Old pattern: def __init__(self, root_dir="/Volumes/...")
     # Acceptable: root_dir=None, then os.environ.get("BOS_ROOT", fallback)
-    assert 'def __init__(self, root_dir="/Volumes/' not in src, (
-        "mutation_validator.py constructor must NOT have a hardcoded path as default parameter — use root_dir=None"
-    )
+    assert (
+        'def __init__(self, root_dir="/Volumes/' not in src
+    ), "mutation_validator.py constructor must NOT have a hardcoded path as default parameter — use root_dir=None"
 
 
 def test_no_life_compiler_in_genesis_reboot_engines():
@@ -180,9 +180,7 @@ def test_llm_adapter_symlink_exists():
         ok = True
     if (DEXEC_ENGINE / "llm_adapter.py").exists():
         ok = True
-    assert ok, (
-        "Z-Microkernel/organs/llm_adapter.py should be a symlink to Z-Spore/engine or present in D-Execution engine or microkernel organs"
-    )
+    assert ok, "Z-Microkernel/organs/llm_adapter.py should be a symlink to Z-Spore/engine or present in D-Execution engine or microkernel organs"
 
 
 def test_archetype_distiller_symlink_exists():
@@ -195,9 +193,7 @@ def test_archetype_distiller_symlink_exists():
         ok = True
     if (DEXEC_ENGINE / "archetype_distiller.py").exists():
         ok = True
-    assert ok, (
-        "Z-Microkernel/organs/archetype_distiller.py should be a symlink to Z-Spore/engine or present in D-Execution engine or microkernel organs"
-    )
+    assert ok, "Z-Microkernel/organs/archetype_distiller.py should be a symlink to Z-Spore/engine or present in D-Execution engine or microkernel organs"
 
 
 def test_llm_adapter_importable():

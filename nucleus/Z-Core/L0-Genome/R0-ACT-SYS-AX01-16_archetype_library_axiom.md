@@ -1,6 +1,7 @@
 ---
 Type: Axiom
 Status: ACTIVE
+Owner: SharedBrain
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Layer: L0
 Constraint: '[!!] ARCHETYPE_DISTILLATION'
