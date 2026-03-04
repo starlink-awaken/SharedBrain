@@ -10,11 +10,11 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 视界突破 - 全息 TUI 面板' (Protocol in workflow.md)
 
 ## Phase 2: 智能突破 - 真实自主演化 (True Genesis Loop)
-- [~] Task: LLM 修复能力接入
-    - [ ] 在 `ArchetypeExtractor` 中调用 `SynapseHub` 生成 `diff.patch`。
-- [~] Task: 动态风险合并网关
-    - [ ] 升级 `@Devil` 逻辑，根据拦截的 Threat Level 决定是自动调用 `StructuralMerger` 还是将补丁放入 Staging 并发出通知。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 智能突破 - 真实自主演化' (Protocol in workflow.md)
+- [x] Task: LLM 修复能力接入 [c254d1b]
+    - [x] 在 `ArchetypeExtractor` 中调用 `SynapseHub` 生成 `diff.patch`。
+- [x] Task: 动态风险合并网关 [c254d1b]
+    - [x] 升级 `@Devil` 逻辑，根据拦截的 Threat Level 决定是自动调用 `StructuralMerger` 还是将补丁放入 Staging 并发出通知。
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 智能突破 - 真实自主演化' (Protocol in workflow.md)
 
 ## Phase 3: 物理突破 - 多脑互联 (Distributed HTTP Nodes)
 - [ ] Task: HTTP RPC 中继器实装

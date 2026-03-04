@@ -50,7 +50,7 @@ class ArchetypeExtractor(BaseMembrane):
         """为报错的代码生成修复补丁"""
         if not gateway:
             try:
-                from cognitive_gateway import Gateway
+                from nucleus.Z_Microkernel.organs.cognitive_gateway import Gateway
                 gateway = Gateway
             except ImportError:
                 return {"status": "error", "message": "Gateway unavailable"}

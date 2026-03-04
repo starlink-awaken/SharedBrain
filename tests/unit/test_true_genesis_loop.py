@@ -10,16 +10,20 @@ class TestTrueGenesisLoop(unittest.TestCase):
     def setUp(self):
         self.extractor = ArchetypeExtractor()
 
-    @patch("cognitive_gateway.Gateway.call")
-    def test_generate_fix_and_evaluate(self, mock_gateway):
-        # 1. 模拟 LLM 返回一个 JSON 补丁
-        mock_gateway.return_value = {
+    def test_generate_fix_and_evaluate(self):
+        # 1. 模拟 LLM 网关
+        mock_gateway = MagicMock()
+        mock_gateway.call.return_value = {
             "status": "success",
             "content": '{"modified_functions": {"calculate_tax": "return amount * 0.2"}, "modified_files": ["organs/D-Economy/logic.py"]}'
         }
         
-        # 2. 调用补丁生成
-        patch_data = self.extractor.generate_fix_patch("ZeroDivisionError in calculate_tax", "def calculate_tax(amount): return amount / 0")
+        # 2. 调用补丁生成 (依赖注入)
+        patch_data = self.extractor.generate_fix_patch(
+            "ZeroDivisionError in calculate_tax", 
+            "def calculate_tax(amount): return amount / 0",
+            gateway=mock_gateway
+        )
         
         self.assertIn("modified_functions", patch_data)
         self.assertEqual(patch_data["modified_functions"]["calculate_tax"], "return amount * 0.2")
