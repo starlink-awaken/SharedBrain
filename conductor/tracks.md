@@ -35,5 +35,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 跨机突触联动 (Cross-Node Synapse Link)**
+- [x] **Track: 跨机突触联动 (Cross-Node Synapse Link)**
 *Link: [./tracks/cross_node_synapse_link_20260305/](./tracks/cross_node_synapse_link_20260305/)*
