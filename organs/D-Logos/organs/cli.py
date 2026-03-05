@@ -135,6 +135,7 @@ Examples:
     # meta-validate 命令
     meta_validate_parser = subparsers.add_parser("meta-validate", help="元验证 - 验证验证工具")
     meta_validate_parser.add_argument("--benchmark", type=str, choices=["tiny", "small", "medium"], default="tiny", help="基准测试套件 (默认: tiny)")
+    meta_validate_parser.add_argument("--ground-truth", type=str, default=None, help="基准真值JSON文件路径")
     meta_validate_parser.add_argument("--output", type=str, default="meta-validate-report.json", help="输出文件")
 
     # meta-evolve 命令

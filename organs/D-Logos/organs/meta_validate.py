@@ -698,6 +698,107 @@ class MetaValidateEngine:
             except Exception as e:
                 print(f"⚠️  加载基准真值失败: {e}")
 
+    def load_ground_truth_from_file(self, file_path: Path) -> int:
+        """从JSON文件加载基准真值注解
+
+        Args:
+            file_path: 包含注解的JSON文件路径
+
+        Returns:
+            加载的注解数量
+        """
+        import time
+
+        gt_file = Path(file_path)
+        if not gt_file.exists():
+            print(f"⚠️  文件不存在: {gt_file}")
+            return 0
+
+        try:
+            with open(gt_file, encoding="utf-8") as f:
+                data = json.load(f)
+
+            annotations = data.get("annotations", [])
+            loaded_count = 0
+
+            for ann in annotations:
+                # 创建 GroundTruth 对象
+                gt = GroundTruth(
+                    id=f"{data.get('id', 'GT')}-{ann.get('api_name', 'unknown')}",
+                    project=data.get("project", "D-Logos"),
+                    version=data.get("version", "1.0.0"),
+                    timestamp=data.get("timestamp", time.time()),
+                    files={ann.get("module", ""): ann.get("api_name", "")},
+                    expected_alignment={
+                        "api_name": ann.get("api_name", ""),
+                        "signature": ann.get("signature", ""),
+                        "description": ann.get("description", ""),
+                        "expected_behavior": ann.get("expected_behavior", {}),
+                        "validation_criteria": ann.get("validation_criteria", {}),
+                    },
+                    source=data.get("source", "human_audit"),
+                )
+                self.ground_truths[gt.id] = gt
+                loaded_count += 1
+
+            print(f"✅ 已从 {gt_file.name} 加载 {loaded_count} 个基准真值注解")
+            return loaded_count
+
+        except Exception as e:
+            print(f"⚠️  加载基准真值失败: {e}")
+            return 0
+
+    def validate_against_ground_truth(self, gt_id: str = None) -> dict:
+        """根据基准真值进行验证
+
+        Args:
+            gt_id: 可选的基准真值ID，如果为None则验证所有
+
+        Returns:
+            验证结果字典
+        """
+        if gt_id:
+            gts = {gt_id: self.ground_truths.get(gt_id)}
+        else:
+            gts = self.ground_truths
+
+        results = {
+            "total": len(gts),
+            "passed": 0,
+            "failed": 0,
+            "details": [],
+        }
+
+        for id_, gt in gts.items():
+            if gt is None:
+                continue
+
+            # 验证逻辑 - 检查expected_alignment是否包含必要的字段
+            expected = gt.expected_alignment
+            required_fields = ["api_name", "signature", "description"]
+
+            missing = [f for f in required_fields if not expected.get(f)]
+            if missing:
+                results["failed"] += 1
+                results["details"].append({
+                    "id": id_,
+                    "status": "failed",
+                    "reason": f"Missing fields: {missing}",
+                })
+            else:
+                results["passed"] += 1
+                results["details"].append({
+                    "id": id_,
+                    "status": "passed",
+                })
+
+        if results["total"] > 0:
+            results["accuracy"] = results["passed"] / results["total"]
+        else:
+            results["accuracy"] = 0.0
+
+        return results
+
     def _save_ground_truths(self):
         """保存基准真值"""
         gt_file = self.data_dir / "ground_truths.json"
