@@ -28,6 +28,10 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 *   **Semantic Indexing:** bge-m3 Vector Embeddings (via Ollama)
     *   *Rationale:* Provides high-dimensional semantic search capability for hybrid context retrieval.
 
+## Infrastructure & Tools
+*   **Version Control & Sandboxing:** Git (Worktree mechanism)
+    *   *Rationale:* Utilized for creating lightweight, isolated physical workspaces for long-running agent tasks, allowing for state snapshotting and "time-travel" rollbacks.
+
 ## Future/Potential Integrations (Inferred)
 *   **LLM Connectivity:** Multi-provider Synapse Hub (Ollama, LMStudio, Groq, DeepSeek) with real-time token-aware usage reporting.
 *   **Vector Storage:** Potential future integration for high-performance vector search (e.g., `sqlite-vec`).

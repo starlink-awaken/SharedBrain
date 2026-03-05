@@ -23,19 +23,22 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 - **AI Agents / Workers**: The internal autonomous entities that execute tasks, consume energy, and evolve the system.
 
 ## Key Features & Capabilities
-1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, atomic state persistence (WAL), and holographic neural traceability (Full-chain Trace/Span tracking).
+1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, atomic state persistence (WAL), and holographic neural traceability (Full-chain Trace/Span tracking). Featuring **Cognitive Shock** mechanisms to forcefully redirect agent reasoning on violation.
 2. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level intents into materialized, trackable IntentParticles.
 3. **Cognitive Injection & Compression**: Employs the Semantic Compiler to compress the system's holographic graph into high-density context, reducing hallucination during Worker task initialization.
 4. **Autonomous Phagocytosis**: A self-evolving loop that automatically scans and refactors legacy assets into L3 organs, validated by D-Immunity semantic audits.
 5. **Distributed Social Coordination**: A multi-agent governance layer featuring pessimistic semantic locking (BOS-URI Lock), automated structural merging of multi-agent code proposals (AST-level), and holographic distributed discovery for cross-node organ coordination.
 6. **D-Domains (Organs)**:
-   - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping. Featuring AST-based structural merging and Skill Extraction loops.
+   - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping. Featuring **Task Workspace Isolation (Git Worktree)**, AST-based structural merging, and **Cognitive Affordance** reshaping for high-fidelity agent-tool interaction.
    - **D-Economy**: Resource management with physical grounding (CPU/IO mapping) and metabolic starvation circuit breakers.
    - **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring dynamic agent freezing and auto-triggering self-heal loops based on violation frequency.
    - **D-Memory**: Multi-tiered knowledge retention and semantic indexing.
    - **D-Genesis**: Archetype extraction and system evolution.
    - **D-Excretion**: Garbage collection and history archiving.
 3. **B-OS Daemon & CLI**: A continuous heartbeat process (`bos_daemon`) serving API requests from a lightweight terminal client (`bos_cli`).
+
+## Additional Systems
+- **B-OS Arena**: A dedicated evaluation harness for benchmarking agent intelligence density. It supports **Static Corpus** testing and **Git Replay** of historical bugs, providing quantitative scores based on EU efficiency and Trace hop counts.
 
 ## Success Metrics
 - **System Coherence**: Maintenance of the microkernel fractal structure without architectural degradation.
