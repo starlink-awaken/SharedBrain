@@ -220,6 +220,16 @@ class APIGateway:
                 description="Soul Handshake for P2P nodes",
             )
         )
+        
+        self.register_route(
+            APIRoute(
+                path="/api/v1/tasks/dispatch",
+                methods=[HTTPMethod.POST],
+                handler=self.task_dispatch_handler,
+                auth_required=False,
+                description="Receive dispatched tasks from remote nodes"
+            )
+        )
 
     def register_route(self, route: APIRoute):
         """
