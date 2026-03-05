@@ -28,6 +28,13 @@ Compiles multi-dimensional context (Role, Rules, Memory, Project Consensus)
 into a dense, non-redundant payload for spawning external CLIs.
 """
 import os
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ContextInjector:
+    @staticmethod
+
 
 
 class ContextInjector:

@@ -24,6 +24,13 @@ Constraint: "[!!] TELEMETRY_SSOT"
 import re
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ResourceTelemetry(BaseMembrane):
+    def __init__(self):
+
 
 
 class ResourceTelemetry(BaseMembrane):
@@ -42,7 +49,7 @@ class ResourceTelemetry(BaseMembrane):
 
     def poll_all_nodes(self):
         """[核心] 周期性探测所有已并网节点的生命体征"""
-        print("🩸 [Telemetry] 正在同步算力水位...")
+        _log.info("🩸 [Telemetry] 正在同步算力水位...")
         # 此处模拟调用具体的 CLI 并回写 Gateway
         # 实际逻辑将通过总线通知 CognitiveGateway
         pass
@@ -54,4 +61,4 @@ class ResourceTelemetry(BaseMembrane):
 if __name__ == "__main__":
     rt = ResourceTelemetry()
     test_output = "Session: 42% left [=====     ]"
-    print(f"Parsed Quota: {rt.parse_codex_status(test_output)}")
+    _log.info("Parsed Quota: {rt.parse_codex_status(test_output)}")

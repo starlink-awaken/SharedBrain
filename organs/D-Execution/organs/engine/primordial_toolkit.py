@@ -109,7 +109,7 @@ class PrimordialSoil:
             else:
                 bus = self._get_bus()
                 if bus and os.environ.get("BOS_SKIP_COGNITION") != "True":
-                    print(f"    🧠 [Toolkit] 正在调用 S-CPU 生成深度摘要: {rel_path}")
+                    _log.info("    🧠 [Toolkit] 正在调用 S-CPU 生成深度摘要: {rel_path}")
                     prompt = f"请为以下代码或文档片段生成一句极简且深刻的 TL;DR 摘要（中文）：\n\n{content[:1000]}"
                     suggestion = bus.think(prompt)
                     meta["Summary"] = suggestion or f"Deep logic node for {Path(rel_path).name}."
@@ -135,13 +135,13 @@ class PrimordialSoil:
             return
         bus = self._get_bus()
         if not bus:
-            print("⚠️ [Toolkit] S-CPU 未就绪，使用占位符完成批量认知。")
+            _log.info("⚠️ [Toolkit] S-CPU 未就绪，使用占位符完成批量认知。")
             for path, _ in self.cognitive_queue:
                 self._update_summary_in_file(path, f"Logical node for {Path(path).name}.")
             self.cognitive_queue.clear()
             return
 
-        print(
+        _log.info(
             f"\n🧠 [Toolkit] 启动批量影子推理 (Batch Cognition)，处理节点数: {len(self.cognitive_queue)}"
         )
 
@@ -155,7 +155,7 @@ class PrimordialSoil:
             new_summary = f"Auto-distilled logic for {Path(path).name} via Shadow Reasoning."
             self._update_summary_in_file(path, new_summary)
 
-        print("✅ [Toolkit] 批量影子推理完成，元数据已回写。")
+        _log.info("✅ [Toolkit] 批量影子推理完成，元数据已回写。")
         self.cognitive_queue.clear()
 
     def _update_summary_in_file(self, rel_path, new_summary):

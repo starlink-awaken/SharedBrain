@@ -33,6 +33,12 @@ import json
 import os
 import urllib.error
 import urllib.request
+import logging
+
+_log = logging.getLogger(__name__)
+_MOCK_KEY_SENTINEL = "MOCK_KEY"
+
+
 
 _MOCK_KEY_SENTINEL = "MOCK_KEY"
 
@@ -49,7 +55,7 @@ class StandardAdapter:
 
     def chat(self, prompt: str, context: list | None = None, schema: dict | None = None) -> dict:
         """[原子] 发起模型对话。未配置 BOS_LLM_KEY 时返回 mock 响应。"""
-        print(f"📡 [LA-01] {self.model_name} — {'MOCK' if self.is_mock else 'LIVE'}")
+        _log.info("📡 [LA-01] {self.model_name} — {'MOCK' if self.is_mock else 'LIVE'}")
         if self.is_mock:
             return self._mock_response(prompt)
         return self._live_call(prompt, context, schema)

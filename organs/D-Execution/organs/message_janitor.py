@@ -13,6 +13,12 @@ import os
 import sqlite3
 import threading
 import time
+import logging
+
+_log = logging.getLogger(__name__)
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
+
 
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
@@ -30,20 +36,20 @@ class MessageJanitor:
         self.running = True
         self._thread = threading.Thread(target=self._run_loop, daemon=True)
         self._thread.start()
-        print(f"🧹 [MessageJanitor] Started. Cleaning every {self.interval}s.")
+        _log.info("🧹 [MessageJanitor] Started. Cleaning every {self.interval}s.")
 
     def stop(self):
         self.running = False
         if self._thread:
             self._thread.join(timeout=2)
-        print("🧹 [MessageJanitor] Stopped.")
+        _log.info("🧹 [MessageJanitor] Stopped.")
 
     def _run_loop(self):
         while self.running:
             try:
                 self.cleanup()
             except Exception as e:
-                print(f"❌ [MessageJanitor] Error during cleanup: {e}")
+                _log.info("❌ [MessageJanitor] Error during cleanup: {e}")
             time.sleep(self.interval)
 
     def cleanup(self):
@@ -85,14 +91,14 @@ class MessageJanitor:
 
             total_deleted = ttl_deleted + dead_deleted
             if total_deleted > 0:
-                print(
+                _log.info(
                     f"🧹 [MessageJanitor] Cleaned up {total_deleted} messages (TTL: {ttl_deleted}, Dead: {dead_deleted})."
                 )
 
         except sqlite3.OperationalError as e:
-            print(f"⚠️ [MessageJanitor] Database locked or unavailable: {e}")
+            _log.info("⚠️ [MessageJanitor] Database locked or unavailable: {e}")
         except Exception as e:
-            print(f"❌ [MessageJanitor] Unexpected error: {e}")
+            _log.info("❌ [MessageJanitor] Unexpected error: {e}")
 
 
 if __name__ == "__main__":

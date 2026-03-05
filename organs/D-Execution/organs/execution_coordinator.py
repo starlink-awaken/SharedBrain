@@ -26,8 +26,15 @@ import sys
 import time
 from typing import Any
 
+_log = logging.getLogger(__name__)
+from base_membrane import BaseMembrane
+
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class ExecutionCoordinator(BaseMembrane):
@@ -57,7 +64,7 @@ class ExecutionCoordinator(BaseMembrane):
         except ImportError:
             self.lock_registry = None
 
-        print("[*] ExecutionCoordinator (Async) initialized")
+        _log.info("[*] ExecutionCoordinator (Async) initialized")
 
     async def call(self, uri: str, params: dict[str, Any] = None) -> Any:
         """(Async) 通过 BOS-URI 调用资源"""
@@ -90,7 +97,7 @@ class ExecutionCoordinator(BaseMembrane):
                         sandbox_dir = ws_res.get("path")
                         params["_sandbox_dir"] = sandbox_dir
                 except Exception as e:
-                    print(f"⚠️ [Coordinator] Failed to allocate workspace for {task_id}: {e}")
+                    _log.info("⚠️ [Coordinator] Failed to allocate workspace for {task_id}: {e}")
 
         log_entry = {
             "timestamp": start_time,

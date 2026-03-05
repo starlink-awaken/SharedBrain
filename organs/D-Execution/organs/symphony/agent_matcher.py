@@ -21,6 +21,8 @@ Symphony Protocol Agent 匹配器
 import logging
 
 from .models import (
+
+_log = logging.getLogger(__name__)
     AgentCapability,
     AgentProfile,
     MatchResult,

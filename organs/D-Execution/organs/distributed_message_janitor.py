@@ -31,6 +31,9 @@ import sqlite3
 import threading
 import time
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())

@@ -44,6 +44,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+_log = logging.getLogger(__name__)
+BOS_ROOT = Path(__file__).parent.parent.parent.parent
+
 # Setup paths
 BOS_ROOT = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(BOS_ROOT))
@@ -66,6 +69,10 @@ from model_validator import ModelValidator, ValidationResult
 from output_reshaper import OutputReshaper, ReshapeResult, Strategy
 from snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
 from tool_dispatcher import ToolDispatcher
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class HarnessController:
@@ -511,16 +518,16 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.version:
-        print("Harness Controller v2.0.0")
+        _log.info("Harness Controller v2.0.0")
     elif args.health:
         controller = get_harness_controller()
         import json
 
-        print(json.dumps(controller.health_check(), indent=2))
+        _log.info(json.dumps(controller.health_check(), indent=2))
     elif args.stats:
         controller = get_harness_controller()
         import json
 
-        print(json.dumps(controller.get_stats(), indent=2))
+        _log.info(json.dumps(controller.get_stats(), indent=2))
     else:
         parser.print_help()

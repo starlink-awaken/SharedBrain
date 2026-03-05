@@ -14,6 +14,9 @@ Tags:
 
 from __future__ import annotations
 
+_log = logging.getLogger(__name__)
+Type: Infrastructure
+
 """
 Type: Infrastructure
 Status: ACTIVE
@@ -40,6 +43,10 @@ Tags:
 from abc import ABC, abstractmethod
 
 from .ils_types import ActionIntent, Event
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class AuthorizerPlugin(ABC):

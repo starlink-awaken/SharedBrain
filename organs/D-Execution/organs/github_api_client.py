@@ -39,8 +39,15 @@ import sys
 import time
 from typing import Any
 
+_log = logging.getLogger(__name__)
+from base_membrane import BaseMembrane
+
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class GitHubAPIClient(BaseMembrane):
@@ -66,7 +73,7 @@ class GitHubAPIClient(BaseMembrane):
         self.rate_limit_remaining = 5000
         self.rate_limit_reset = 0
 
-        print("[*] GitHubAPIClient initialized")
+        _log.info("[*] GitHubAPIClient initialized")
 
     def _make_request(
         self, endpoint: str, params: dict[str, Any] = None, method: str = "GET"
@@ -138,7 +145,7 @@ class GitHubAPIClient(BaseMembrane):
             wait_time = max(0, reset_time - current_time)
 
             if wait_time > 0:
-                print(f"⏳ [GitHub] Rate limit exceeded, waiting {wait_time} seconds...")
+                _log.info("⏳ [GitHub] Rate limit exceeded, waiting {wait_time} seconds...")
                 time.sleep(wait_time)
                 return True
 
@@ -225,7 +232,7 @@ class GitHubAPIClient(BaseMembrane):
             result = self.get_issues(owner, repo, state, per_page, page)
 
             if result["status"] != "success":
-                print(f"⚠️ [GitHub] Failed to fetch issues page {page}: {result.get('message')}")
+                _log.info("⚠️ [GitHub] Failed to fetch issues page {page}: {result.get('message')}")
                 break
 
             issues = result["data"]
@@ -268,7 +275,7 @@ class GitHubAPIClient(BaseMembrane):
             result = self.get_pull_requests(owner, repo, state, per_page, page)
 
             if result["status"] != "success":
-                print(f"⚠️ [GitHub] Failed to fetch PRs page {page}: {result.get('message')}")
+                _log.info("⚠️ [GitHub] Failed to fetch PRs page {page}: {result.get('message')}")
                 break
 
             prs = result["data"]

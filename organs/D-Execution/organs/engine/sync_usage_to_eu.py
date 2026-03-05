@@ -42,7 +42,7 @@ class UsageToEUSyncer(BaseMembrane):
 
     def run_sync_cycle(self):
         """[核心] 执行一次物理能耗对账"""
-        print("📉 [Syncer] 正在执行全域能耗对账...")
+        _log.info("📉 [Syncer] 正在执行全域能耗对账...")
 
         # 1. 从 codexbar 抓取最新数据
         raw_usage = self._fetch_physical_usage()
@@ -62,7 +62,7 @@ class UsageToEUSyncer(BaseMembrane):
 
             self.last_sync_data[provider] = used_pct
 
-        print(f"✅ [Syncer] 对账完成。本次共代谢: {total_deduction:.2f} EU")
+        _log.info("✅ [Syncer] 对账完成。本次共代谢: {total_deduction:.2f} EU")
 
     def _fetch_physical_usage(self):
         """调用 codexbar 获取真实数据"""
@@ -83,7 +83,7 @@ class UsageToEUSyncer(BaseMembrane):
                         # 简化逻辑：取第一个账号的 Primary 额度
                         usage_map[p] = data[0]["usage"]["primary"]
         except Exception as e:
-            print(f"⚠️ [Syncer] 物理探测失败: {e}")
+            _log.info("⚠️ [Syncer] 物理探测失败: {e}")
         return usage_map
 
     def _calculate_eu_tax(self, provider: str, delta_pct: float) -> float:

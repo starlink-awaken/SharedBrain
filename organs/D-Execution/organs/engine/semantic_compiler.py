@@ -45,7 +45,7 @@ class SemanticCompilerV3:
         }
 
     def compile_workspace(self):
-        print("📑 [Compiler v3.0] 启动全域语义图谱编译 (Multi-Layer Mode)...")
+        _log.info("📑 [Compiler v3.0] 启动全域语义图谱编译 (Multi-Layer Mode)...")
 
         # 1. 物理结构扫描 (Structural Layer)
         self._scan_structure()
@@ -67,7 +67,7 @@ class SemanticCompilerV3:
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(self.graph, f, ensure_ascii=False, indent=2)
 
-        print(
+        _log.info(
             f"✅ [Compiler v3.0] 编译完成。节点: {len(self.graph['nodes'])}, 关系: {len(self.graph['edges'])}"
         )
 

@@ -14,6 +14,9 @@ import sys
 import time
 from typing import Any
 
+_log = logging.getLogger(__name__)
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+
 # Inject paths
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 sys.path.append(os.path.join(BOS_ROOT, "nucleus/interfaces"))
@@ -24,6 +27,10 @@ from agent_daemon_base import AgentDaemonBase
 from llm_adapter import get_default_adapter
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # Import synapse registry
 try:
@@ -69,9 +76,9 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
         try:
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
-            print(f"✅ InternalLlmWorker registered with SynapseRegistry: {self.synapse_id}")
+            _log.info("✅ InternalLlmWorker registered with SynapseRegistry: {self.synapse_id}")
         except Exception as e:
-            print(f"⚠️ Failed to register with SynapseRegistry: {e}")
+            _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
     def _unregister_from_registry(self):
@@ -81,9 +88,9 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
         try:
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
-            print("✅ InternalLlmWorker unregistered from SynapseRegistry")
+            _log.info("✅ InternalLlmWorker unregistered from SynapseRegistry")
         except Exception as e:
-            print(f"⚠️ Failed to unregister from SynapseRegistry: {e}")
+            _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def _execute_task_in_sandbox(self, payload, msg_id, summary):
         """Override to bypass file sandbox for internal LLM worker."""
@@ -96,7 +103,7 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
         Process task using the internal LLM adapter.
         Also supports direct MessageEnvelope from SynapseRegistry.
         """
-        print(f"🧠 [{self.agent_id}] Processing task via LLM Adapter...")
+        _log.info("🧠 [{self.agent_id}] Processing task via LLM Adapter...")
 
         # Handle both direct payload and MessageEnvelope
         if isinstance(task_payload, MessageEnvelope):
@@ -137,7 +144,7 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
                 "handover": {"content": response, "summary": "LLM Task Completed"},
             }
         except Exception as e:
-            print(f"❌ [{self.agent_id}] Error calling LLM: {e}")
+            _log.info("❌ [{self.agent_id}] Error calling LLM: {e}")
             return {"status": "ERROR", "error": str(e), "worker_type": "InternalLlmWorker"}
 
     def shutdown(self):
@@ -152,10 +159,10 @@ if __name__ == "__main__":
         persona="You are a helpful internal AI assistant.",
         capabilities=["text.process", "code.review"],
     )
-    print(f"🚀 Starting InternalLlmWorker: {worker.agent_id}")
+    _log.info("🚀 Starting InternalLlmWorker: {worker.agent_id}")
     try:
         worker.run()
     except KeyboardInterrupt:
-        print("\nWorker stopped.")
+        _log.info("\nWorker stopped.")
     finally:
         worker.shutdown()

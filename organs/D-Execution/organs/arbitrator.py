@@ -16,6 +16,13 @@ import sys
 from typing import Any
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ConflictArbitrator(BaseMembrane):
+    """冲突仲裁引擎 - 系统的社会契约与主权决策中心"""
+
 
 
 class ConflictArbitrator(BaseMembrane):
@@ -48,15 +55,15 @@ class ConflictArbitrator(BaseMembrane):
             winner_id: 获胜者 ID (None 表示需要外部干预)
             action: 建议操作 (GRANT, DELEGATE_TO_PRIME, REJECT_ALL)
         """
-        print(f"⚖️ [Arbitrator] 正在仲裁资源冲突: {uri} (Agents: {agent_ids})")
+        _log.info("⚖️ [Arbitrator] 正在仲裁资源冲突: {uri} (Agents: {agent_ids})")
 
         # 1. 核心保护公理: nucleus/ 资源的修改强制委派给造物主
         if "bos://nucleus/" in uri or "/nucleus/" in uri:
-            print("🚨 [Arbitrator] 检测到核心区域修改请求，强制委派至 @Prime")
+            _log.info("🚨 [Arbitrator] 检测到核心区域修改请求，强制委派至 @Prime")
             return None, "DELEGATE_TO_PRIME"
 
         if not self.role_manager:
-            print("⚠️ [Arbitrator] RoleManager 不可用，默认委派至 @Prime")
+            _log.info("⚠️ [Arbitrator] RoleManager 不可用，默认委派至 @Prime")
             return None, "DELEGATE_TO_PRIME"
 
         # 2. 获取所有竞争者的权限档案
@@ -77,10 +84,10 @@ class ConflictArbitrator(BaseMembrane):
 
         # 检查是否存在同级竞争 (Tie)
         if len(competitors) > 1 and competitors[1][1] == top_winner[1]:
-            print(f"⚖️ [Arbitrator] 检测到同级别竞争 ({top_winner[1]} 级)，触发主权委派")
+            _log.info("⚖️ [Arbitrator] 检测到同级别竞争 ({top_winner[1]} 级)，触发主权委派")
             return None, "DELEGATE_TO_PRIME"
 
-        print(f"✅ [Arbitrator] 仲裁完成: 胜出者 {top_winner[0]} (Level {top_winner[1]})")
+        _log.info("✅ [Arbitrator] 仲裁完成: 胜出者 {top_winner[0]} (Level {top_winner[1]})")
         return top_winner[0], "GRANT"
 
     def create_arbitration_request(self, uri: str, agent_ids: list[str], reason: str) -> Any:
@@ -104,10 +111,10 @@ class ConflictArbitrator(BaseMembrane):
                 priority=10,
                 payload={"target_uri": uri, "competitors": agent_ids, "reason": reason},
             )
-            print(f"🔔 [Arbitrator] 已生成主权委派请求粒子: {particle.id}")
+            _log.info("🔔 [Arbitrator] 已生成主权委派请求粒子: {particle.id}")
             return particle
         except ImportError:
-            print("⚠️ [Arbitrator] IntentParticle 模块不可用，无法生成请求")
+            _log.info("⚠️ [Arbitrator] IntentParticle 模块不可用，无法生成请求")
             return None
 
     def validate_internal_state(self) -> bool:

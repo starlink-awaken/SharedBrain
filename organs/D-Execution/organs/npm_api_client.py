@@ -38,8 +38,15 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+_log = logging.getLogger(__name__)
+from base_membrane import BaseMembrane
+
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class NPMAPIClient(BaseMembrane):
@@ -56,7 +63,7 @@ class NPMAPIClient(BaseMembrane):
             "User-Agent": "SharedBrain-BOS/1.0",
         }
 
-        print("[*] NPMAPIClient initialized")
+        _log.info("[*] NPMAPIClient initialized")
 
     def _make_request(self, endpoint: str, version: str = "latest") -> dict[str, Any]:
         """

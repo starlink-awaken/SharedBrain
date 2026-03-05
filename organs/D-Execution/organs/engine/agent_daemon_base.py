@@ -31,6 +31,13 @@ import threading
 import time
 import traceback
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class AgentDaemonBase(abc.ABC):
+    def __init__(
+
 
 
 class AgentDaemonBase(abc.ABC):
@@ -65,7 +72,7 @@ class AgentDaemonBase(abc.ABC):
 
         # Validate BOS_ROOT
         if not os.path.isabs(self.root):
-            print(
+            _log.info(
                 "CRITICAL: BOS_ROOT is not absolute. Falling back to os.getcwd(). This is a security risk."
             )
             self.root = os.getcwd()
@@ -181,7 +188,7 @@ class AgentDaemonBase(abc.ABC):
                 else str(payload)
             )
 
-            print(f"[>] {self.agent_id} received: {summary}")
+            _log.info("[>] {self.agent_id} received: {summary}")
             time.time()
             try:
                 self.current_load += 1
@@ -196,11 +203,11 @@ class AgentDaemonBase(abc.ABC):
                     try:
                         self.accept(env)
                         self.current_eu -= env.eu_budget
-                        print(
+                        _log.info(
                             f"🔋 [Metabolism] Deducted {env.eu_budget} EU. Remaining: {self.current_eu}"
                         )
                     except ValueError as e:
-                        print(f"🚫 [EU Exhausted] Task {msg_id} rejected: {e}")
+                        _log.info("🚫 [EU Exhausted] Task {msg_id} rejected: {e}")
                         self._report_experience(msg_id, {"status": "REJECTED", "reason": str(e)}, 0)
                         self._mcp_ack(msg_id)
                         continue
@@ -210,7 +217,7 @@ class AgentDaemonBase(abc.ABC):
                     if not self._interceptor.audit_pre_action(
                         self.agent_id, "process_task", {"summary": summary, "payload": payload}
                     ):
-                        print(f"🚫 [Shield] Task {msg_id} blocked by pre-audit.")
+                        _log.info("🚫 [Shield] Task {msg_id} blocked by pre-audit.")
                         self._report_experience(
                             msg_id,
                             {"status": "BLOCKED", "reason": "Pre-Audit Failed"},
@@ -247,9 +254,9 @@ class AgentDaemonBase(abc.ABC):
                 self._report_experience(msg_id, result, duration, payload=payload)
 
                 self._mcp_ack(msg_id)
-                print(f"[+] Task {msg_id} done ({duration:.1f}ms).")
+                _log.info("[+] Task {msg_id} done ({duration:.1f}ms).")
             except Exception as e:
-                print(f"[!] Task {msg_id} error: {e}")
+                _log.info("[!] Task {msg_id} error: {e}")
                 self._report_experience(
                     msg_id, {"status": "ERROR", "message": str(e)}, 0, payload=payload
                 )
@@ -281,9 +288,9 @@ class AgentDaemonBase(abc.ABC):
             )
             conn.commit()
             conn.close()
-            print(f"📊 [Arterial] 任务状态已上链: {real_task_id} -> {status}")
+            _log.info("📊 [Arterial] 任务状态已上链: {real_task_id} -> {status}")
         except Exception as e:
-            print(f"⚠️ [Arterial] 反馈失败: {e}")
+            _log.info("⚠️ [Arterial] 反馈失败: {e}")
 
     def _get_workspace_manager(self):
         """获取工作空间管理器实例（懒加载）"""
@@ -328,7 +335,7 @@ class AgentDaemonBase(abc.ABC):
         )
         self.instance_id = registry.register(card)
         self.running = True
-        print(f"[*] {self.agent_id} [{self.instance_id}] is AWAKE.")
+        _log.info("[*] {self.agent_id} [{self.instance_id}] is AWAKE.")
 
         last_hb = 0
         try:

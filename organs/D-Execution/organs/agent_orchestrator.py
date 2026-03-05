@@ -34,6 +34,9 @@ from typing import Any
 
 from base_membrane import BaseMembrane
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger("bos.arterial_orchestrator")
 
 
@@ -60,7 +63,7 @@ try:
 except ImportError as _cap_err:
     CapabilityRegistry = None  # type: ignore
     TaskRequest = None  # type: ignore
-    print(f"⚠️ [Orchestrator] CapabilityRegistry 不可用，动态路由已降级: {_cap_err}")
+    _log.info("⚠️ [Orchestrator] CapabilityRegistry 不可用，动态路由已降级: {_cap_err}")
 
 
 class ArterialOrchestrator(BaseMembrane):
@@ -134,7 +137,7 @@ class ArterialOrchestrator(BaseMembrane):
         )
         conn.commit()
         conn.close()
-        print(f"🎭 [Orchestrator] 已接纳新愿景: {vision_id}")
+        _log.info("🎭 [Orchestrator] 已接纳新愿景: {vision_id}")
         return vision_id
 
     def _recruit_symphony_master(self, vision_id: str) -> str | None:
@@ -157,7 +160,7 @@ class ArterialOrchestrator(BaseMembrane):
 
     async def execute_symphony(self, vision_id: str):
         """Execute the full Symphony Protocol workflow controlled by a Master Role."""
-        print(f"🎵 [Orchestrator] Starting Symphony Protocol for Vision: {vision_id}")
+        _log.info("🎵 [Orchestrator] Starting Symphony Protocol for Vision: {vision_id}")
 
         # --- 招募 Master 角色进行全流程推进 (Phase 3 Task 1) ---
         self._master_worker = self._recruit_symphony_master(vision_id)
@@ -207,18 +210,18 @@ class ArterialOrchestrator(BaseMembrane):
                 memory = HoloMemory()
                 import json
                 memory.write(key=uri_report, value=json.dumps(review_report), sacred=True)
-                print(f"📝 [Orchestrator] Final Review report persisted to: {uri_report}")
+                _log.info("📝 [Orchestrator] Final Review report persisted to: {uri_report}")
             except Exception as e:
-                print(f"⚠️ [Orchestrator] Failed to persist review report: {e}")
+                _log.info("⚠️ [Orchestrator] Failed to persist review report: {e}")
 
-        print(f"🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")
+        _log.info("🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")
 
     async def _phase_anchoring(self, vision_id: str):
-        print(f"⚓ [Phase 1: Anchoring] Decomposing vision {vision_id}...")
+        _log.info("⚓ [Phase 1: Anchoring] Decomposing vision {vision_id}...")
         self.decompose_vision(vision_id)
 
     async def _phase_scaffolding(self, vision_id: str):
-        print(f"🏗️ [Phase 2: Scaffolding] Preparing workspaces for {vision_id}...")
+        _log.info("🏗️ [Phase 2: Scaffolding] Preparing workspaces for {vision_id}...")
         # Implement Holographic Blackboard (D-Memory)
 
         # Fetch vision content
@@ -239,7 +242,7 @@ class ArterialOrchestrator(BaseMembrane):
 
         # Write to D-Memory via BOS-URI
         uri = f"bos://memory/workspace/{vision_id}/scaffold"
-        print(f"📝 [Orchestrator] Writing scaffold to Holographic Blackboard: {uri}")
+        _log.info("📝 [Orchestrator] Writing scaffold to Holographic Blackboard: {uri}")
 
         try:
             _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -253,16 +256,16 @@ class ArterialOrchestrator(BaseMembrane):
             memory.write(key=uri, value=scaffold_json, sacred=True)
             memory.consolidate(uri)
         except Exception as e:
-            print(f"⚠️ [Orchestrator] Failed to write scaffold to HoloMemory: {e}")
+            _log.info("⚠️ [Orchestrator] Failed to write scaffold to HoloMemory: {e}")
 
         await asyncio.sleep(0.1)
 
     async def _phase_implementation(self, vision_id: str):
-        print(f"⚙️ [Phase 3: Implementation] Dispatching tasks for {vision_id}...")
+        _log.info("⚙️ [Phase 3: Implementation] Dispatching tasks for {vision_id}...")
         await self.dispatch_tasks(vision_id)
 
     async def _phase_polishing(self, vision_id: str):
-        print(f"✨ [Phase 4: Polishing] Reviewing artifacts for {vision_id}...")
+        _log.info("✨ [Phase 4: Polishing] Reviewing artifacts for {vision_id}...")
 
         # 1. Gather all tasks related to this vision
         conn = sqlite3.connect(self.db_path)
@@ -274,12 +277,12 @@ class ArterialOrchestrator(BaseMembrane):
         # 2. Check if all implementation tasks are completed
         all_completed = all(t[2] == 'COMPLETED' for t in tasks if t[1] != 'Review & Polish')
         if not all_completed:
-            print(f"⚠️ [Orchestrator] Not all implementation tasks are completed for {vision_id}. Polishing deferred.")
+            _log.info("⚠️ [Orchestrator] Not all implementation tasks are completed for {vision_id}. Polishing deferred.")
             conn.close()
             return
 
         # 3. Simulate @Devil Review Process
-        print("😈 [Orchestrator] Invoking @Devil persona for code review and conflict resolution...")
+        _log.info("😈 [Orchestrator] Invoking @Devil persona for code review and conflict resolution...")
         await asyncio.sleep(0.5) # Simulate review time
 
         # 4. Mark Polishing tasks as completed
@@ -290,7 +293,7 @@ class ArterialOrchestrator(BaseMembrane):
         conn.execute("UPDATE visions SET status='COMPLETED' WHERE id=?", (vision_id,))
         conn.commit()
         conn.close()
-        print(f"✅ [Orchestrator] Polishing complete. Vision {vision_id} successfully realized.")
+        _log.info("✅ [Orchestrator] Polishing complete. Vision {vision_id} successfully realized.")
 
     def decompose_vision(self, vision_id: str):
         """Decompose a vision into tasks. Uses SemanticOrchestrator if available."""
@@ -311,7 +314,7 @@ class ArterialOrchestrator(BaseMembrane):
         if not vision_text:
             return
 
-        print(f"🧠 [Orchestrator] Decomposing Vision semantically: '{vision_text}'")
+        _log.info("🧠 [Orchestrator] Decomposing Vision semantically: '{vision_text}'")
 
         vision_lower = vision_text.lower()
         tasks_to_create = []
@@ -356,7 +359,7 @@ class ArterialOrchestrator(BaseMembrane):
         conn.execute("UPDATE visions SET status = 'DECOMPOSED' WHERE id = ?", (vision_id,))
         conn.commit()
         conn.close()
-        print(f"✅ [Orchestrator] Vision decomposed into {len(tasks_to_create)} specialized tasks.")
+        _log.info("✅ [Orchestrator] Vision decomposed into {len(tasks_to_create)} specialized tasks.")
 
     def _resolve_target(self, task_id: str, capability: str) -> str | None:
         """将任务路由到能力匹配的 worker。Registry 不可用时返回 None。"""
@@ -368,13 +371,13 @@ class ArterialOrchestrator(BaseMembrane):
             req = TaskRequest(task_id=task_id, required_capabilities=[capability], priority=5)
             return self._registry.find_best_agent(req)
         except Exception as e:
-            print(f"Error resolving target: {e}")
+            _log.info("Error resolving target: {e}")
             return None
 
     async def _send_single_task(self, tid: str, summary: str, cap: str) -> bool:
         target = self._resolve_target(tid, cap)
         if target:
-            print(f"📡 [Orchestrator] 发射物理任务: {summary} → {target}")
+            _log.info("📡 [Orchestrator] 发射物理任务: {summary} → {target}")
             loop = asyncio.get_running_loop()
             import bos_agent_router_bridge
 
@@ -417,7 +420,7 @@ class ArterialOrchestrator(BaseMembrane):
         if tasks_to_run:
             results = await asyncio.gather(*tasks_to_run)
             success_count = sum(1 for r in results if r)
-            print(f"✅ [Orchestrator] Successfully dispatched {success_count}/{len(tasks)} tasks.")
+            _log.info("✅ [Orchestrator] Successfully dispatched {success_count}/{len(tasks)} tasks.")
 
     def get_status(self) -> dict[str, Any]:
         """获取编排器状态概览"""

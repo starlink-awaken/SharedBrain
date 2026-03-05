@@ -16,6 +16,9 @@ import threading
 import time
 from collections.abc import Callable
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 _POLL_INTERVAL_S = 2.0  # mirrors message bus polling cadence

@@ -29,6 +29,12 @@ from typing import Any
 
 from base_membrane import BaseMembrane
 from env_resolver import Config
+import logging
+
+_log = logging.getLogger(__name__)
+VALID_PERSONAS = frozenset(["@Builder", "@Devil", "@Sage", "@Keeper", "@Board"])
+
+
 
 VALID_PERSONAS = frozenset(["@Builder", "@Devil", "@Sage", "@Keeper", "@Board"])
 
@@ -53,7 +59,7 @@ class CognitiveBus(BaseMembrane):
         if persona_name not in VALID_PERSONAS:
             raise ValueError(f"Unknown persona '{persona_name}'. Valid: {sorted(VALID_PERSONAS)}")
         self.active_persona = persona_name
-        print(f"🎭 [CognitiveBus] 意识流已切换至: {persona_name}")
+        _log.info("🎭 [CognitiveBus] 意识流已切换至: {persona_name}")
 
     # --- 🛠️ 语义接口 (S-CPU Interfaces) ---
 
@@ -83,7 +89,7 @@ class CognitiveBus(BaseMembrane):
         示例:
             >>> bus = CognitiveBus(mode="Self")
             >>> result = bus.think("What is the meaning of life?")
-            >>> print(result["response"])
+            >>> _log.info(result["response"])
 
             >>> bus = CognitiveBus(mode="Possession")
             >>> bus.think("Execute this task")  # Prints request, returns None
@@ -92,11 +98,11 @@ class CognitiveBus(BaseMembrane):
         persona_prompt = f"[System Persona: {self.active_persona}]\n{prompt}"
 
         if self.mode == "Possession":
-            print("\n📡 [CognitiveBus] >>> MODE: POSSESSION <<<")
-            print(f"   [Persona]: {self.active_persona}")
-            print(f"   [Request]: {prompt}")
+            _log.info("\n📡 [CognitiveBus] >>> MODE: POSSESSION <<<")
+            _log.info("   [Persona]: {self.active_persona}")
+            _log.info("   [Request]: {prompt}")
             if schema:
-                print(f"   [Schema]: {schema}")
+                _log.info("   [Schema]: {schema}")
             # Possession 模式：打印请求并返回 None
             # 调用方应通过其他渠道（如 stdin/out）与外部 AI 交互
             return None
@@ -116,7 +122,7 @@ class CognitiveBus(BaseMembrane):
             "mode": self.mode,
         }
         if self.mode == "Possession":
-            print(f"📝 [CognitiveBus] SCRIBE → {intent[:60]}")
+            _log.info("📝 [CognitiveBus] SCRIBE → {intent[:60]}")
         return record
 
     def distill(self, raw_data: Any, focus: str = "Logic") -> dict[str, Any]:
@@ -125,7 +131,7 @@ class CognitiveBus(BaseMembrane):
         """
         self._constraint_check(f"DISTILL: {focus}")
         if self.mode == "Possession":
-            print(f"🔬 [CognitiveBus] DISTILL [focus={focus}] — awaiting host agent cognition")
+            _log.info("🔬 [CognitiveBus] DISTILL [focus={focus}] — awaiting host agent cognition")
             return {"focus": focus, "raw": raw_data, "distilled": None, "mode": "Possession"}
 
         # Self 模式：调用 LLM 进行语义压缩
@@ -141,14 +147,14 @@ class CognitiveBus(BaseMembrane):
         self, prompt: str, context: dict[str, Any] | None, schema: dict[str, Any] | None
     ) -> dict[str, Any]:
         """Self 模式的内部 LLM 调用 — 通过 llm_adapter.StandardAdapter 执行。"""
-        print(f"⚙️ [S-CPU] 发起 LLM 调用 [persona={self.active_persona}]...")
+        _log.info("⚙️ [S-CPU] 发起 LLM 调用 [persona={self.active_persona}]...")
         try:
             from llm_adapter import get_default_adapter
 
             adapter = get_default_adapter()
             return adapter.chat(prompt, context=context, schema=schema)
         except ImportError:
-            print("⚠️ [S-CPU] llm_adapter 不可用，降级至 mock 响应。")
+            _log.info("⚠️ [S-CPU] llm_adapter 不可用，降级至 mock 响应。")
             return {"status": "degraded", "response": f"[DEGRADED] {prompt[:60]}"}
 
 

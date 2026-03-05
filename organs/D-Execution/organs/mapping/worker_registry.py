@@ -31,6 +31,9 @@ import sys
 from threading import RLock
 from typing import Any
 
+_log = logging.getLogger(__name__)
+try:
+
 # Import base membrane
 try:
     from base_membrane import BaseMembrane
@@ -43,6 +46,8 @@ except ImportError:
     from base_membrane import BaseMembrane
 
 from worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
+
+_log = logging.getLogger(__name__)
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -443,7 +448,7 @@ if __name__ == "__main__":
 
     # Find
     available = registry.find_available_workers("code.refinement")
-    print(f"Available workers: {available}")
+    _log.info("Available workers: {available}")
 
     # Stats
-    print(f"Registry stats: {registry.get_stats()}")
+    _log.info("Registry stats: {registry.get_stats()}")

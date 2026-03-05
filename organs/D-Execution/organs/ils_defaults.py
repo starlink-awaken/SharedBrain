@@ -25,6 +25,12 @@ Tags:
 
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
 from .ils_types import ActionIntent, Event
+import logging
+
+_log = logging.getLogger(__name__)
+# ---------------------------------------------------------------------------
+# Read-only operations that are always permitted regardless of layer
+
 
 # ---------------------------------------------------------------------------
 # Read-only operations that are always permitted regardless of layer

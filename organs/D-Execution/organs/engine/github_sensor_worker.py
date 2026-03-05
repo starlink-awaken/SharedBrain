@@ -18,6 +18,9 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+_log = logging.getLogger(__name__)
+BOS_ROOT = os.environ.get("BOS_ROOT")
+
 # Inject paths
 BOS_ROOT = os.environ.get("BOS_ROOT")
 if not BOS_ROOT or not os.path.isabs(BOS_ROOT):
@@ -29,6 +32,10 @@ sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
 from agent_daemon_base import AgentDaemonBase
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker):
@@ -96,12 +103,12 @@ class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker):
                     data = json.loads(response.read().decode())
                     return data
         except urllib.error.URLError as e:
-            print(f"⚠️ [{self.agent_id}] GitHub API Error: {e}")
+            _log.info("⚠️ [{self.agent_id}] GitHub API Error: {e}")
         return []
 
     def _sensor_loop(self):
         """Background loop to monitor GitHub events."""
-        print(f"👁️ [{self.agent_id}] Monitoring GitHub Repo: {self.repo}")
+        _log.info("👁️ [{self.agent_id}] Monitoring GitHub Repo: {self.repo}")
 
         while self.running:
             try:
@@ -116,7 +123,7 @@ class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker):
 
                         event_type = event.get("type")
                         if event_type in ["PushEvent", "PullRequestEvent", "IssuesEvent"]:
-                            print(
+                            _log.info(
                                 f"🚨 [{self.agent_id}] Detected GitHub Event: {event_type} on {self.repo}"
                             )
 
@@ -140,7 +147,7 @@ class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker):
                     self._seen_events.clear()
 
             except Exception as e:
-                print(f"❌ [{self.agent_id}] Sensor error: {e}")
+                _log.info("❌ [{self.agent_id}] Sensor error: {e}")
 
             time.sleep(60.0)  # Poll every 60 seconds to avoid rate limits
 
@@ -158,8 +165,8 @@ if __name__ == "__main__":
         capabilities=["sensor.github"],
         repo="octocat/Hello-World",  # Example repo
     )
-    print(f"🚀 Starting GitHubSensorWorker: {worker.agent_id}")
+    _log.info("🚀 Starting GitHubSensorWorker: {worker.agent_id}")
     try:
         worker.run()
     except KeyboardInterrupt:
-        print("\nWorker stopped.")
+        _log.info("\nWorker stopped.")

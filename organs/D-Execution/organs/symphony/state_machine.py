@@ -23,6 +23,8 @@ from datetime import datetime
 from typing import Any
 
 from .models import (
+
+_log = logging.getLogger(__name__)
     StageHistoryEntry,
     StageInvariant,
     StageOutput,

@@ -23,6 +23,12 @@ Layer: L3
 import json
 import os
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+# 导入指标系统（可选，不存在时使用空操作替代）
+try:
+
 
 # 导入指标系统（可选，不存在时使用空操作替代）
 try:

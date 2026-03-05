@@ -38,8 +38,15 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+_log = logging.getLogger(__name__)
+from base_membrane import BaseMembrane
+
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class PyPIAPIClient(BaseMembrane):
@@ -53,7 +60,7 @@ class PyPIAPIClient(BaseMembrane):
         self.base_url = "https://pypi.org/pypi"
         self.default_headers = {"Accept": "application/json", "User-Agent": "SharedBrain-BOS/1.0"}
 
-        print("[*] PyPIAPIClient initialized")
+        _log.info("[*] PyPIAPIClient initialized")
 
     def _make_request(self, endpoint: str) -> dict[str, Any]:
         """

@@ -24,6 +24,10 @@ Tags:
 import os
 import sys
 
+_log = logging.getLogger(__name__)
+def _auto_ignite():
+    root = os.environ.get("BOS_ROOT", os.getcwd())
+
 
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -32,6 +36,10 @@ def _auto_ignite():
 
 _auto_ignite()
 from agent_daemon_base import AgentDaemonBase
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class KiroCLI(AgentDaemonBase):
@@ -46,7 +54,7 @@ class KiroCLI(AgentDaemonBase):
     def process_task(self, payload):
         payload.get("content", "")
         summary = payload.get("summary", "Task")
-        print(f"[{self.agent_id}] 🧠 Reasoning: {summary}")
+        _log.info("[{self.agent_id}] 🧠 Reasoning: {summary}")
         # 这里为了演示，我们先硬编码一个简单的动作，后续再换成 LLM 生成
         with open("support/trash/proof/Kiro.txt", "w") as f:
             f.write(f"I am Kiro. PID: {os.getpid()}\nTask: {summary}")

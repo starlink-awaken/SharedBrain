@@ -26,6 +26,9 @@ from threading import Lock, Thread
 
 from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
 
+_log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
+
 # Configure logging
 logger = logging.getLogger(__name__)
 

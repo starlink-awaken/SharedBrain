@@ -15,6 +15,9 @@ import threading
 import time
 from typing import Any
 
+_log = logging.getLogger(__name__)
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+
 # Inject paths
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 sys.path.append(os.path.join(BOS_ROOT, "nucleus/interfaces"))
@@ -24,6 +27,10 @@ sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
 from agent_daemon_base import AgentDaemonBase
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # Import synapse registry
 try:
@@ -82,7 +89,7 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker):
 
     def _sensor_loop(self):
         """Background loop to monitor the watch_dir for new files."""
-        print(f"👁️ [{self.agent_id}] Monitoring directory: {self.watch_dir}")
+        _log.info("👁️ [{self.agent_id}] Monitoring directory: {self.watch_dir}")
         os.makedirs(self.watch_dir, exist_ok=True)
 
         while self.running:
@@ -91,7 +98,7 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker):
                     if filename not in self._processed_files:
                         filepath = os.path.join(self.watch_dir, filename)
                         if os.path.isfile(filepath):
-                            print(f"🚨 [{self.agent_id}] Detected new file: {filename}")
+                            _log.info("🚨 [{self.agent_id}] Detected new file: {filename}")
 
                             # Read content
                             with open(filepath) as f:
@@ -113,7 +120,7 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker):
                             self._processed_files.add(filename)
 
             except Exception as e:
-                print(f"❌ [{self.agent_id}] Sensor error: {e}")
+                _log.info("❌ [{self.agent_id}] Sensor error: {e}")
 
             time.sleep(2.0)
 
@@ -124,9 +131,9 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker):
         try:
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
-            print(f"✅ SensorWorker registered with SynapseRegistry: {self.synapse_id}")
+            _log.info("✅ SensorWorker registered with SynapseRegistry: {self.synapse_id}")
         except Exception as e:
-            print(f"⚠️ Failed to register with SynapseRegistry: {e}")
+            _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
     def _unregister_from_registry(self):
@@ -136,9 +143,9 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker):
         try:
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
-            print("✅ SensorWorker unregistered from SynapseRegistry")
+            _log.info("✅ SensorWorker unregistered from SynapseRegistry")
         except Exception as e:
-            print(f"⚠️ Failed to unregister from SynapseRegistry: {e}")
+            _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def run(self):
         """Override run to start the sensor loop."""
@@ -161,10 +168,10 @@ if __name__ == "__main__":
         capabilities=["sensor.fs"],
         watch_dir=watch_dir,
     )
-    print(f"🚀 Starting SensorWorker: {worker.agent_id}")
+    _log.info("🚀 Starting SensorWorker: {worker.agent_id}")
     try:
         worker.run()
     except KeyboardInterrupt:
-        print("\nWorker stopped.")
+        _log.info("\nWorker stopped.")
     finally:
         worker.shutdown()

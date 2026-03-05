@@ -45,6 +45,8 @@ ExecutionController : Organ
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
 import sys, os
 from pathlib import Path
+
+_log = logging.getLogger(__name__)
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
     paths = [os.path.join(root, "nucleus/Z-Microkernel/organs"), os.path.join(root, "organs/D-Genesis/organs")]
@@ -55,11 +57,15 @@ _auto_ignite()
 
 from base_membrane import BaseMembrane
 from env_resolver import Config
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 class ExecutionController(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="D-Execution/organs/main_controller.py")
-        print(f"✨ [Organ] Execution Controller activated.")
+        _log.info("✨ [Organ] Execution Controller activated.")
 
     def validate_internal_state(self): return True
 

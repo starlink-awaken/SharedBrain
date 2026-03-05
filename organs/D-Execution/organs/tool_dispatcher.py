@@ -39,8 +39,15 @@ from typing import Any
 
 import yaml
 
+_log = logging.getLogger(__name__)
+from base_membrane import BaseMembrane
+
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class ToolDispatcher(BaseMembrane):
@@ -69,7 +76,7 @@ class ToolDispatcher(BaseMembrane):
         支持多文档 YAML 格式 (使用 --- 分隔)
         """
         if not self.archetype_dir.exists():
-            print(f"⚠️ [ToolDispatcher] Archetype directory not found: {self.archetype_dir}")
+            _log.info("⚠️ [ToolDispatcher] Archetype directory not found: {self.archetype_dir}")
             return
 
         loaded_count = 0
@@ -86,11 +93,11 @@ class ToolDispatcher(BaseMembrane):
                         if tool_id:
                             self.tools[tool_id] = spec
                             loaded_count += 1
-                            print(f"✅ [ToolDispatcher] Loaded tool: {tool_id}")
+                            _log.info("✅ [ToolDispatcher] Loaded tool: {tool_id}")
             except Exception as e:
-                print(f"❌ [ToolDispatcher] Failed to load {yaml_file.name}: {e}")
+                _log.info("❌ [ToolDispatcher] Failed to load {yaml_file.name}: {e}")
 
-        print(f"[*] ToolDispatcher initialized with {loaded_count} tools")
+        _log.info("[*] ToolDispatcher initialized with {loaded_count} tools")
 
     def call(self, tool_id: str, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
         """
@@ -145,7 +152,7 @@ class ToolDispatcher(BaseMembrane):
         for key, value in (params or {}).items():
             final_cmd = final_cmd.replace(f"{{{{{key}}}}}", str(value))
 
-        print(f"⚙️ [ToolDispatcher] Executing (Restricted): {final_cmd}")
+        _log.info("⚙️ [ToolDispatcher] Executing (Restricted): {final_cmd}")
 
         # 执行命令 (Restricted Subprocess)
         try:
@@ -190,7 +197,7 @@ class ToolDispatcher(BaseMembrane):
 
                 response = Reshaper.reshape(response, final_cmd)
             except ImportError as e:
-                print(f"⚠️ [ToolDispatcher] OutputReshaper not available: {e}")
+                _log.info("⚠️ [ToolDispatcher] OutputReshaper not available: {e}")
 
             return response
 

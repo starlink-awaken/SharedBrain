@@ -25,6 +25,13 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class WorkerType(Enum):
+    """Worker 类型"""
+
 
 
 class WorkerType(Enum):

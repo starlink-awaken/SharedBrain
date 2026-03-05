@@ -24,6 +24,12 @@ import fnmatch
 from typing import Any
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+# 延迟导入以避免循环依赖，或者假设调用者传入 RoleManager
+# from role_manager import RoleManager
+
 
 # 延迟导入以避免循环依赖，或者假设调用者传入 RoleManager
 # from role_manager import RoleManager

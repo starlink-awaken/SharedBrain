@@ -24,6 +24,10 @@ Tags:
 import os
 import sys
 
+_log = logging.getLogger(__name__)
+def _auto_ignite():
+    root = os.environ.get("BOS_ROOT", os.getcwd())
+
 
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -32,6 +36,10 @@ def _auto_ignite():
 
 _auto_ignite()
 from agent_daemon_base import AgentDaemonBase
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class CopilotWorker(AgentDaemonBase):
@@ -40,7 +48,7 @@ class CopilotWorker(AgentDaemonBase):
 
     def process_task(self, payload):
         summary = payload.get("summary", "Task")
-        print(f"[{self.agent_id}] 🧠 Auditing: {summary}")
+        _log.info("[{self.agent_id}] 🧠 Auditing: {summary}")
         with open("support/trash/proof/Copilot.txt", "w") as f:
             f.write(f"I am Copilot. PID: {os.getpid()}\nTask: {summary}")
         return {"status": "SUCCESS"}

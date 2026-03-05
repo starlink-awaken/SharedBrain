@@ -35,6 +35,9 @@ from collections.abc import Callable
 from threading import RLock
 from typing import Any
 
+_log = logging.getLogger(__name__)
+try:
+
 # ─── sys.path injection ───────────────────────────────────────────────────────
 try:
     _project_root = os.environ.get("BOS_ROOT")
@@ -53,6 +56,8 @@ except Exception:
     pass
 
 from nucleus.interfaces.swarm import (
+
+_log = logging.getLogger(__name__)
     ISwarmLifecycle,
     TaskResult,
     WorkerBundle,
@@ -60,6 +65,8 @@ from nucleus.interfaces.swarm import (
     WorkerState,
 )
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+_log = logging.getLogger(__name__)
 
 # ─── Lazy imports (avoid hard dependency on optional organs) ──────────────────
 try:

@@ -23,12 +23,16 @@ import logging
 from typing import Any
 
 from .models import (
+
+_log = logging.getLogger(__name__)
     SymphonyStage,
     Trigger,
     TriggerResult,
     TriggerType,
 )
 from .stage_manager import StageManager
+
+_log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)
 

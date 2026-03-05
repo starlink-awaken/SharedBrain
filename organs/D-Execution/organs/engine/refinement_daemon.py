@@ -26,9 +26,16 @@ import re
 import sys
 from pathlib import Path
 
+_log = logging.getLogger(__name__)
+sys.path.append(os.path.join(os.environ.get("BOS_ROOT", "."), "Z-Spore/engine"))
+
 # 注入路径
 sys.path.append(os.path.join(os.environ.get("BOS_ROOT", "."), "Z-Spore/engine"))
 from archetype_distiller import Distiller
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class RefinementDaemon:
@@ -37,18 +44,18 @@ class RefinementDaemon:
 
     def run_auto_distill(self, task_report):
         """根据报告内容，决定是否执行萃取"""
-        print("\n🧙 [RefinementDaemon] 正在扫描复盘报告中的演化线索...")
+        _log.info("\n🧙 [RefinementDaemon] 正在扫描复盘报告中的演化线索...")
 
         if "[🔥 ARCHE_CANDIDATE]" in str(task_report):
             match = re.search(r"path:([\w/\._-]+)\s+cat:(\w+)", str(task_report))
             if match:
                 src_path, category = match.groups()
-                print(f"  ✨ 识别到进化候选者: {src_path} -> {category}")
+                _log.info("  ✨ 识别到进化候选者: {src_path} -> {category}")
                 # 执行物理萃取
                 Distiller.distill(src_path, category)
                 return True
 
-        print("  └─ 本次循环未发现显著的通用演化资产。")
+        _log.info("  └─ 本次循环未发现显著的通用演化资产。")
         return False
 
 

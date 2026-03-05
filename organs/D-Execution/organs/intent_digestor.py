@@ -28,6 +28,12 @@ import sys
 
 from base_membrane import BaseMembrane
 from intent_particle import IntentParticle, MetabolicStage, VisionParticle
+import logging
+
+_log = logging.getLogger(__name__)
+# 注入神经网关 (Surgery 5: Dynamic Digestion)
+BOS_ROOT = os.environ.get("BOS_ROOT", ".")
+
 
 # 注入神经网关 (Surgery 5: Dynamic Digestion)
 BOS_ROOT = os.environ.get("BOS_ROOT", ".")
@@ -94,7 +100,7 @@ class IntentDigestor(BaseMembrane):
             )
             conn.commit()
         except Exception as e:
-            print(f"⚠️ [Digestor] Failed to init ledger: {e}")
+            _log.info("⚠️ [Digestor] Failed to init ledger: {e}")
         finally:
             conn.close()
 
@@ -108,7 +114,7 @@ class IntentDigestor(BaseMembrane):
         Returns:
             新创建并落盘的 IntentParticle 实例。
         """
-        print(f"🍽️ [Digestor] 正在摄入意图: {raw_intent[:50]}...")
+        _log.info("🍽️ [Digestor] 正在摄入意图: {raw_intent[:50]}...")
 
         particle = IntentParticle(
             intent=raw_intent, stage=MetabolicStage.INGESTED, context_snapshot=context or {}
@@ -127,7 +133,7 @@ class IntentDigestor(BaseMembrane):
         Returns:
             生成的子粒子列表。
         """
-        print(f"🧬 [Digestor] 正在执行语义消化: {root_particle.id}")
+        _log.info("🧬 [Digestor] 正在执行语义消化: {root_particle.id}")
 
         # 1. 更新根节点状态
         self._update_particle_stage(root_particle.id, MetabolicStage.DIGESTING)
@@ -147,7 +153,7 @@ class IntentDigestor(BaseMembrane):
             # 2.1.1 拓扑校验 (Fatal)
             is_valid, level, reason = self.lock.validate_dag(sub_particles)
             if not is_valid:
-                print(f"🛑 [Digestor] DAG 校验失败 ({level}): {reason}")
+                _log.info("🛑 [Digestor] DAG 校验失败 ({level}): {reason}")
                 self._update_particle_stage(root_particle.id, MetabolicStage.EXCRETED)
                 return []
 
@@ -165,13 +171,13 @@ class IntentDigestor(BaseMembrane):
 
                 is_ok, level, reason = self.lock.validate_energy_budget(sub_particles, balance)
                 if level == "FATAL":
-                    print(f"🛑 [Digestor] 能量审计失败 (FATAL): {reason}")
+                    _log.info("🛑 [Digestor] 能量审计失败 (FATAL): {reason}")
                     self._update_particle_stage(root_particle.id, MetabolicStage.EXCRETED)
                     return []
                 elif level == "WARNING":
-                    print(f"⚠️ [Digestor] 能量风险预警 (WARNING): {reason}")
+                    _log.info("⚠️ [Digestor] 能量风险预警 (WARNING): {reason}")
             except Exception as e:
-                print(f"⚠️ [Digestor] 能量审计跳过 (接驳异常): {e}")
+                _log.info("⚠️ [Digestor] 能量审计跳过 (接驳异常): {e}")
 
         # 2.2 能量再分配 (Phase 3 Evolution)
         # 在审计通过后，根据父粒子的实际配额进行重分配
@@ -182,7 +188,7 @@ class IntentDigestor(BaseMembrane):
         # 3. 物理落盘
         for p in sub_particles:
             self._persist_particle(p)
-            print(f"  └─ 孵化意图粒子: {p.id} ({p.intent})")
+            _log.info("  └─ 孵化意图粒子: {p.id} ({p.intent})")
 
         return sub_particles
 
@@ -195,7 +201,7 @@ class IntentDigestor(BaseMembrane):
         Returns:
             拆解后的子粒子列表。
         """
-        print("🧠 [Digestor] 正在启动本地算力进行动态拆解...")
+        _log.info("🧠 [Digestor] 正在启动本地算力进行动态拆解...")
 
         # 建立拆解公理 Prompt
         prompt = f"""
@@ -220,14 +226,14 @@ class IntentDigestor(BaseMembrane):
         response = self.gateway.call(prompt, iq_req=7.0, spec="architect", seed_node_ids=seeds)
 
         if response.get("status") != "success":
-            print("⚠️ [Digestor] 动态拆解失败，回退至静态模式")
+            _log.info("⚠️ [Digestor] 动态拆解失败，回退至静态模式")
             return self._static_decomposition(root)
 
         # [Evolution V2] 记录意图研磨本身的能耗 (Surgery 6.3)
         usage = response.get("metadata", {}).get("usage")
         if usage:
             root.usage = usage
-            print(f"📊 [Digestor] 意图研磨能耗已同步 (Tokens: {usage.get('total_tokens')})")
+            _log.info("📊 [Digestor] 意图研磨能耗已同步 (Tokens: {usage.get('total_tokens')})")
 
         try:
             # 兼容性解析: 检查响应内容类型 (Surgery 5.1)
@@ -266,7 +272,7 @@ class IntentDigestor(BaseMembrane):
             return particles
 
         except Exception as e:
-            print(f"⚠️ [Digestor] 响应解析失败: {e}. 响应内容: {response.get('content')[:100]}...")
+            _log.info("⚠️ [Digestor] 响应解析失败: {e}. 响应内容: {response.get('content')[:100]}...")
             return self._static_decomposition(root)
 
     def _vision_decomposition(self, root: VisionParticle) -> list[IntentParticle]:
@@ -296,7 +302,7 @@ class IntentDigestor(BaseMembrane):
             return particles
 
         except Exception as e:
-            print(f"⚠️ [Digestor] MetaEvolveEngine 拆解失败，降级到静态拆解: {e}")
+            _log.info("⚠️ [Digestor] MetaEvolveEngine 拆解失败，降级到静态拆解: {e}")
             # Fallback static decomposition
             p_arch = IntentParticle(
                 intent=f"[{root.vision_domain}] Architecture Design for {root.intent}",
@@ -413,10 +419,10 @@ class IntentDigestor(BaseMembrane):
 
         if p.retry_count >= p.max_retries:
             p.stage = MetabolicStage.EXCRETED
-            print(f"💀 [Digestor] 粒子 {p_id} 达到最大重试次数，已排泄。原因: {reason}")
+            _log.info("💀 [Digestor] 粒子 {p_id} 达到最大重试次数，已排泄。原因: {reason}")
         else:
             p.stage = MetabolicStage.ABSORBED  # 回退到已吸收状态
-            print(f"🔄 [Digestor] 粒子 {p_id} 失败，准备重试 ({p.retry_count}/{p.max_retries})。")
+            _log.info("🔄 [Digestor] 粒子 {p_id} 失败，准备重试 ({p.retry_count}/{p.max_retries})。")
 
         conn.execute(
             "UPDATE metabolic_particles SET stage = ?, retry_count = ?, failure_reason = ? WHERE id = ?",

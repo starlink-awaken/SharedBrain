@@ -25,6 +25,13 @@ import json
 import subprocess
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class GithubSynapse(BaseMembrane):
+    def __init__(self, binary_path: str = "gh"):
+
 
 
 class GithubSynapse(BaseMembrane):
@@ -96,4 +103,4 @@ class GithubSynapse(BaseMembrane):
 
 if __name__ == "__main__":
     synapse = GithubSynapse()
-    print(f"GitHub Synapse Online: {synapse.validate_internal_state()}")
+    _log.info("GitHub Synapse Online: {synapse.validate_internal_state()}")

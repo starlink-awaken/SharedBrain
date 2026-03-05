@@ -17,6 +17,13 @@ import time
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class SkillExtractor(BaseMembrane):
+    """
+
 
 
 class SkillExtractor(BaseMembrane):
@@ -39,7 +46,7 @@ class SkillExtractor(BaseMembrane):
         if not task_id or not task_content:
             return {"status": "error", "message": "Missing task_id or content"}
 
-        print(f"🧠 [SkillExtractor] 检测到高价值任务: {task_id}。启动技能回馈回路...")
+        _log.info("🧠 [SkillExtractor] 检测到高价值任务: {task_id}。启动技能回馈回路...")
 
         # 通过 bos:// 协议将技能数据发送给 D-Genesis
         try:

@@ -19,6 +19,12 @@ from typing import Any
 
 from base_membrane import BaseMembrane
 from synapse_hub import Hub
+import logging
+
+_log = logging.getLogger(__name__)
+# 注入 Spore 引擎组件 (Surgery 3 & 6: Cognitive Injection)
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+
 
 # 注入 Spore 引擎组件 (Surgery 3 & 6: Cognitive Injection)
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
@@ -123,7 +129,7 @@ class CognitiveGateway(BaseMembrane):
             prompt = f"{full_context}\n\nUSER_PROMPT: {prompt}"
 
         tool_id = best_node["synapse_id"].replace("synapse-", "")
-        print(f"🎯 [Arbitrage] 物理链路激活: {tool_id} -> {best_node['model_id']}")
+        _log.info("🎯 [Arbitrage] 物理链路激活: {tool_id} -> {best_node['model_id']}")
 
         # 3. 物理委派
         params = {"prompt": prompt, "model": best_node["model_id"]}
@@ -172,9 +178,9 @@ class CognitiveGateway(BaseMembrane):
             try:
                 topo_ctx = self._compressor.compress(seed_node_ids, depth=1)
                 all_contexts.append(topo_ctx)
-                print(f"💉 [Hybrid] 注入拓扑上下文 (Seeds: {len(seed_node_ids)})")
+                _log.info("💉 [Hybrid] 注入拓扑上下文 (Seeds: {len(seed_node_ids)})")
             except Exception as e:
-                print(f"⚠️ [Hybrid] 拓扑压缩失败: {e}")
+                _log.info("⚠️ [Hybrid] 拓扑压缩失败: {e}")
 
         # 2. 语义向量搜索 (L1 Context)
         if self._indexer:
@@ -187,9 +193,9 @@ class CognitiveGateway(BaseMembrane):
                     if self._compressor:
                         vector_ctx = self._compressor.compress(semantic_seeds, depth=0)
                         all_contexts.append(vector_ctx)
-                        print(f"💉 [Hybrid] 注入语义上下文 (Top-K: {len(semantic_seeds)})")
+                        _log.info("💉 [Hybrid] 注入语义上下文 (Top-K: {len(semantic_seeds)})")
             except Exception as e:
-                print(f"⚠️ [Hybrid] 向量检索失败: {e}")
+                _log.info("⚠️ [Hybrid] 向量检索失败: {e}")
 
         if not all_contexts:
             return None
@@ -214,7 +220,7 @@ class CognitiveGateway(BaseMembrane):
             cached = self._cache[cache_key]
             # 检查缓存是否过期（10分钟）
             if time.time() - cached["timestamp"] < 600:
-                print(f"💾 [External] 缓存命中: {cache_key[:8]}...")
+                _log.info("💾 [External] 缓存命中: {cache_key[:8]}...")
                 return cached["content"]
             else:
                 # 删除过期缓存
@@ -226,19 +232,19 @@ class CognitiveGateway(BaseMembrane):
         doc_ctx = self._retrieve_from_document(prompt)
         if doc_ctx:
             all_contexts.append(doc_ctx)
-            print("📄 [External] 注入文档上下文")
+            _log.info("📄 [External] 注入文档上下文")
 
         # 3. 代码检索
         code_ctx = self._retrieve_from_code(prompt)
         if code_ctx:
             all_contexts.append(code_ctx)
-            print("💻 [External] 注入代码上下文")
+            _log.info("💻 [External] 注入代码上下文")
 
         # 4. API 检索
         api_ctx = self._call_external_api(prompt)
         if api_ctx:
             all_contexts.append(api_ctx)
-            print("🌐 [External] 注入 API 上下文")
+            _log.info("🌐 [External] 注入 API 上下文")
 
         if not all_contexts:
             return None
@@ -309,7 +315,7 @@ class CognitiveGateway(BaseMembrane):
 
             return None
         except Exception as e:
-            print(f"⚠️ [External] 文档检索失败: {e}")
+            _log.info("⚠️ [External] 文档检索失败: {e}")
             return None
 
     def _extract_code_references(self, prompt: str) -> list[str]:
@@ -363,7 +369,7 @@ class CognitiveGateway(BaseMembrane):
 
             return None
         except Exception as e:
-            print(f"⚠️ [External] API 调用失败: {e}")
+            _log.info("⚠️ [External] API 调用失败: {e}")
             return None
 
     def _arbitrage_match(self, iq_req: float, spec: str) -> dict | None:

@@ -26,9 +26,14 @@ import re
 import sys
 from pathlib import Path
 
+_log = logging.getLogger(__name__)
+sys.path.append(str(Path(__file__).parent))
+
 # 加载工具箱
 sys.path.append(str(Path(__file__).parent))
 from primordial_toolkit import Toolkit
+
+_log = logging.getLogger(__name__)
 
 
 class LifeCompiler:
@@ -44,7 +49,7 @@ class LifeCompiler:
         Toolkit.set_root(workspace_root)
 
     def transcribe_genome(self):
-        print("🧬 [Compiler] 正在执行全息基因转录 (异步认知)...")
+        _log.info("🧬 [Compiler] 正在执行全息基因转录 (异步认知)...")
         self.l0_rules.mkdir(parents=True, exist_ok=True)
         for dna_file in self.spore_dna.glob("*.md"):
             content = dna_file.read_text(encoding="utf-8")
@@ -53,7 +58,7 @@ class LifeCompiler:
             )
 
     def express_intent(self):
-        print("🎯 [Compiler] 正在执行愿景表达...")
+        _log.info("🎯 [Compiler] 正在执行愿景表达...")
         Toolkit.write_hifi_node(
             "Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-bootstrap_vision.md",
             "# 🌟 原初愿景\n实现全息自洽。",
@@ -62,7 +67,7 @@ class LifeCompiler:
         )
 
     def legislate_laws(self):
-        print("⚖️ [Compiler] 正在执行原型分化 (Archetype Differentiation)...")
+        _log.info("⚖️ [Compiler] 正在执行原型分化 (Archetype Differentiation)...")
         self.l2_rules.mkdir(parents=True, exist_ok=True)
 
         if self.archetypes.exists():
@@ -92,10 +97,10 @@ class LifeCompiler:
                     Toolkit.write_hifi_node(
                         rel_target, distilled_content, meta, defer_cognition=True
                     )
-                    # print(f"  └─ 已分化原型: {new_name}")
+                    # _log.info("  └─ 已分化原型: {new_name}")
 
     def generate_portals(self):
-        print("🚪 [Compiler] 正在生成各层级 README 门户...")
+        _log.info("🚪 [Compiler] 正在生成各层级 README 门户...")
         for p in ["Z-Core", "Z-Core/L0-Genome", "Z-Core/L1-Intent", "Z-Core/L2-Law"]:
             Toolkit.write_hifi_node(
                 f"{p}/README.md",
@@ -105,12 +110,14 @@ class LifeCompiler:
             )
 
     def differentiate_domain(self, domain_name):
-        print(f"🌱 [Compiler] 正在分化领域 D-{domain_name}...")
+        _log.info("🌱 [Compiler] 正在分化领域 D-{domain_name}...")
         rel_path = f"D-{domain_name}/organs/main_controller.py"
         code = f"""
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
 import sys, os
 from pathlib import Path
+
+_log = logging.getLogger(__name__)
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", "{self.workspace}")
     paths = [os.path.join(root, "nucleus/Z-Microkernel/organs"), os.path.join(root, "organs/D-Genesis/organs")]
@@ -121,11 +128,15 @@ _auto_ignite()
 
 from base_membrane import BaseMembrane
 from env_resolver import Config
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 class {domain_name.capitalize()}Controller(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="{rel_path}")
-        print(f"✨ [Organ] {domain_name} Controller activated.")
+        _log.info("✨ [Organ] {domain_name} Controller activated.")
 
     def validate_internal_state(self): return True
 

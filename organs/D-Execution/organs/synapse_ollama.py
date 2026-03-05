@@ -29,6 +29,13 @@ import urllib.request
 from typing import Any
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class OllamaSynapse(BaseMembrane):
+    """B-OS 本地语义算力突触"""
+
 
 
 class OllamaSynapse(BaseMembrane):
@@ -154,7 +161,7 @@ class OllamaSynapse(BaseMembrane):
                 }
                 Gateway.register_model(card)
         except Exception as e:
-            print(f"[!] OllamaSynapse failed to sync with Gateway: {e}")
+            _log.info("[!] OllamaSynapse failed to sync with Gateway: {e}")
 
     def validate_internal_state(self) -> bool:
         """检查 Ollama 服务是否在线"""
@@ -167,6 +174,6 @@ class OllamaSynapse(BaseMembrane):
 
 if __name__ == "__main__":
     synapse = OllamaSynapse()
-    print(f"Ollama Synapse Online: {synapse.validate_internal_state()}")
+    _log.info("Ollama Synapse Online: {synapse.validate_internal_state()}")
     if synapse.validate_internal_state():
-        print(f"Models: {synapse.discover_models()}")
+        _log.info("Models: {synapse.discover_models()}")

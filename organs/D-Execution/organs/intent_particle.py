@@ -25,6 +25,13 @@ import uuid
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class MetabolicStage(Enum):
+    """意图代谢的生命周期阶段"""
+
 
 
 class MetabolicStage(Enum):

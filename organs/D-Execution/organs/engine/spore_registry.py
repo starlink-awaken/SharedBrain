@@ -34,6 +34,9 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
+_log = logging.getLogger(__name__)
+try:
+
 # ─── sys.path injection (mirrors cli_avatar_worker.py pattern) ────────────────
 try:
     _project_root = os.environ.get("BOS_ROOT")
@@ -58,6 +61,8 @@ except ImportError:
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
+_log = logging.getLogger(__name__)
+
 logger = logging.getLogger(__name__)
 
 # ─── Default spore YAML path (relative to BOS_ROOT) ──────────────────────────
@@ -77,7 +82,7 @@ class SporeRegistry(BaseMembrane):
     Typical usage:
         registry = SporeRegistry()
         spore = registry.find_spore_by_capability("code.generation.python")
-        print(spore["id"])  # → "claude-cli-swarm"
+        _log.info(spore["id"])  # → "claude-cli-swarm"
     """
 
     def __init__(self, spore_yaml_path: str | None = None):

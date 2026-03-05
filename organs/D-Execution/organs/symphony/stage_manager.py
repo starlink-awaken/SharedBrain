@@ -24,12 +24,16 @@ from datetime import datetime
 from typing import Any
 
 from .models import (
+
+_log = logging.getLogger(__name__)
     StageHistoryEntry,
     StageOutput,
     SymphonyStage,
     TransitionResult,
 )
 from .state_machine import SymphonyStateMachine
+
+_log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)
 

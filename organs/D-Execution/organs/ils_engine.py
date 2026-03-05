@@ -49,6 +49,8 @@ from ._witness_mixin import WitnessMixin
 from .ils_defaults import DefaultAuthorizer, DefaultEventLogger, DefaultHealthChecker
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
 from .ils_types import (
+
+_log = logging.getLogger(__name__)
     ActionIntent,
     AuthorizationError,
     AuthorizationResult,
@@ -147,7 +149,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
         except ImportError:
             pass
         except Exception as e:
-            print(f"WARNING: ProxyTrap activation failed in ILS: {e}")
+            _log.info("WARNING: ProxyTrap activation failed in ILS: {e}")
 
         # RFC-011: Initialize Aesthetic Economy components
         self.ledger = None
@@ -174,7 +176,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                 )
                 self.taste_scanner = TasteScanner()
             except ImportError as e:
-                print(f"WARNING: Aesthetic Economy components not loaded: {e}")
+                _log.info("WARNING: Aesthetic Economy components not loaded: {e}")
 
     def _load_elevations(self) -> dict[str, Any]:
         if not self._elevation_path.exists():
@@ -199,7 +201,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                 with open(self._layermap_path, encoding="utf-8") as f:
                     return yaml.safe_load(f)
         except Exception as e:
-            print(f"ERROR: Failed to load layermap: {e}")
+            _log.info("ERROR: Failed to load layermap: {e}")
         return {"layer_mapping": {}, "exceptions": {}}
 
     # ========================================================================
@@ -309,7 +311,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                     {"taste_score": score, "rebate": rebate},
                 )
             except Exception as e:
-                print(f"WARNING: Aesthetic Hook failed for {target}: {e}")
+                _log.info("WARNING: Aesthetic Hook failed for {target}: {e}")
 
     def verify_action(
         self,

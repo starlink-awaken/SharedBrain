@@ -16,6 +16,13 @@ import json
 import os
 
 import numpy as np
+import logging
+
+_log = logging.getLogger(__name__)
+
+class SemanticIndex:
+    def __init__(self, registry_path=None):
+
 
 
 class SemanticIndex:
@@ -25,7 +32,7 @@ class SemanticIndex:
         if registry_path and os.path.exists(registry_path):
             with open(registry_path) as f:
                 self.registry = json.load(f)
-            print(f"SemanticIndex loaded: {len(self.registry)} types")
+            _log.info("SemanticIndex loaded: {len(self.registry)} types")
 
     def add_material(self, mat_type, mat_id, embedding):
         if mat_type not in self.registry:

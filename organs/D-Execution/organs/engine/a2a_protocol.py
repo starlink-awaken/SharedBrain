@@ -28,6 +28,12 @@ import sys
 import time
 import uuid
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+# 必须继承基础物理沙盒膜
+try:
+
 
 # 必须继承基础物理沙盒膜
 try:
@@ -80,7 +86,7 @@ class A2AProtocol(BaseMembrane):
 
                 self._energy_ledger = EnergyLedger()
             except Exception as e:
-                print(f"[!] A2A failed to load EnergyLedger: {e}")
+                _log.info("[!] A2A failed to load EnergyLedger: {e}")
         return self._energy_ledger
 
     def _get_registry(self):
@@ -93,7 +99,7 @@ class A2AProtocol(BaseMembrane):
 
                 self._registry = CapabilityRegistry()
             except Exception as e:
-                print(f"[!] A2A failed to load CapabilityRegistry: {e}")
+                _log.info("[!] A2A failed to load CapabilityRegistry: {e}")
         return self._registry
         if not self._energy_ledger:
             try:
@@ -105,7 +111,7 @@ class A2AProtocol(BaseMembrane):
                 spec.loader.exec_module(mod)
                 self._energy_ledger = mod.EnergyLedger()
             except Exception as e:
-                print(f"[!] A2A failed to load EnergyLedger: {e}")
+                _log.info("[!] A2A failed to load EnergyLedger: {e}")
         return self._energy_ledger
 
     def _get_registry(self):
@@ -119,7 +125,7 @@ class A2AProtocol(BaseMembrane):
                 spec.loader.exec_module(mod)
                 self._registry = mod.CapabilityRegistry()
             except Exception as e:
-                print(f"[!] A2A failed to load CapabilityRegistry: {e}")
+                _log.info("[!] A2A failed to load CapabilityRegistry: {e}")
         return self._registry
 
     def initialize(self) -> None:

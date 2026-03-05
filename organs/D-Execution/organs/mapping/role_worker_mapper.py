@@ -29,6 +29,9 @@ from datetime import datetime, timezone
 from threading import Lock
 from typing import Any, Protocol, runtime_checkable
 
+_log = logging.getLogger(__name__)
+# We need to add the project root to sys.path to import from nucleus
+
 # Import interfaces
 # We need to add the project root to sys.path to import from nucleus
 if "BOS_ROOT" in os.environ:
@@ -41,6 +44,8 @@ else:
 from binding_strategies import BindingStrategy
 from worker_abstraction import WorkerStatus
 from worker_registry import WorkerRegistry
+
+_log = logging.getLogger(__name__)
 
 # Import session storage
 try:

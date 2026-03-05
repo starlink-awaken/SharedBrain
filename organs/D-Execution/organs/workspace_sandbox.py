@@ -34,6 +34,9 @@ import json
 import os
 import shutil
 
+_log = logging.getLogger(__name__)
+import sys
+
 # 导入基础细胞膜协议
 import sys
 import time
@@ -41,6 +44,10 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # 尝试标准导入路径
 try:
@@ -162,7 +169,7 @@ class WorkspaceSandbox(BaseMembrane):
                                    master_path=Path("/project"))
         with sandbox:
             # 在 sandbox.private_path 中工作
-            (sandbox.private_path / "new_file.py").write_text("print('hello')")
+            (sandbox.private_path / "new_file.py").write_text("_log.info('hello')")
         # 退出时自动生成 diff 并提交到 Staging
 
     或手动管理：

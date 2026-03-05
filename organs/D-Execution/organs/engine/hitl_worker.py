@@ -13,6 +13,9 @@ import os
 import sys
 from typing import Any
 
+_log = logging.getLogger(__name__)
+BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+
 # Inject paths
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 sys.path.append(os.path.join(BOS_ROOT, "nucleus/interfaces"))
@@ -22,6 +25,10 @@ sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
 from agent_daemon_base import AgentDaemonBase
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # Import synapse registry
 try:
@@ -66,9 +73,9 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker):
         try:
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
-            print(f"✅ HitlWorker registered with SynapseRegistry: {self.synapse_id}")
+            _log.info("✅ HitlWorker registered with SynapseRegistry: {self.synapse_id}")
         except Exception as e:
-            print(f"⚠️ Failed to register with SynapseRegistry: {e}")
+            _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
     def _unregister_from_registry(self):
@@ -78,22 +85,22 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker):
         try:
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
-            print("✅ HitlWorker unregistered from SynapseRegistry")
+            _log.info("✅ HitlWorker unregistered from SynapseRegistry")
         except Exception as e:
-            print(f"⚠️ Failed to unregister from SynapseRegistry: {e}")
+            _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         """
         Process task by asking human for input.
         """
-        print(f"\n🔔 [HITL Alert] {self.agent_id} requires human intervention!")
+        _log.info("\n🔔 [HITL Alert] {self.agent_id} requires human intervention!")
 
         prompt = task_payload.get("content", str(task_payload))
         summary = task_payload.get("summary", "No summary provided")
 
-        print(f"Task Summary: {summary}")
-        print(f"Task Details: {prompt}")
-        print("Please provide your input (or type 'reject' to fail the task):")
+        _log.info("Task Summary: {summary}")
+        _log.info("Task Details: {prompt}")
+        _log.info("Please provide your input (or type 'reject' to fail the task):")
 
         try:
             # In a real system, this might be an HTTP API or a Slack bot.
@@ -114,7 +121,7 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker):
                 "handover": {"content": user_input, "summary": "Human Input Provided"},
             }
         except Exception as e:
-            print(f"❌ [{self.agent_id}] Error getting human input: {e}")
+            _log.info("❌ [{self.agent_id}] Error getting human input: {e}")
             return {"status": "ERROR", "error": str(e), "worker_type": "HitlWorker"}
 
     def _execute_task_in_sandbox(self, payload, msg_id, summary):
@@ -137,15 +144,15 @@ if __name__ == "__main__":
         persona="You are a human-in-the-loop gateway.",
         capabilities=["human.approval", "human.input"],
     )
-    print(f"🚀 Starting HitlWorker: {worker.agent_id}")
+    _log.info("🚀 Starting HitlWorker: {worker.agent_id}")
     try:
         worker.run()
     except KeyboardInterrupt:
-        print("\nWorker stopped.")
+        _log.info("\nWorker stopped.")
     finally:
         worker.shutdown()
-    print(f"🚀 Starting HitlWorker: {worker.agent_id}")
+    _log.info("🚀 Starting HitlWorker: {worker.agent_id}")
     try:
         worker.run()
     except KeyboardInterrupt:
-        print("\nWorker stopped.")
+        _log.info("\nWorker stopped.")

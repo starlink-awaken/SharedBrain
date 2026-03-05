@@ -30,6 +30,12 @@ import yaml
 from agent_orchestrator import AgentOrchestratorInterface
 from base_membrane import BaseMembrane
 from capability_registry import CapabilityRegistry, TaskRequest
+import logging
+
+_log = logging.getLogger(__name__)
+ROOT = pathlib.Path(__file__).parent.parent.parent.parent  # SharedBrain root
+WORKERS_DIR = ROOT / "nucleus" / "Z-Spore" / "archetypes" / "workers"
+
 
 ROOT = pathlib.Path(__file__).parent.parent.parent.parent  # SharedBrain root
 WORKERS_DIR = ROOT / "nucleus" / "Z-Spore" / "archetypes" / "workers"
@@ -127,7 +133,7 @@ class AgentOrchestrator(BaseMembrane, AgentOrchestratorInterface):
 
     def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
         """将宏观意图拆解为可执行的原子任务序列 (基于 HRAM 套利请求)"""
-        print(f"🎭 [Orchestrator] 正在拆解意图: {requirement}")
+        _log.info("🎭 [Orchestrator] 正在拆解意图: {requirement}")
         tasks = [
             {"id": str(uuid.uuid4()), "target_capability": "infra.scan", "summary": "资产扫描"},
             {

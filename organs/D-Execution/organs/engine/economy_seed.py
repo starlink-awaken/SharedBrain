@@ -24,6 +24,13 @@ import sqlite3
 
 from base_membrane import BaseMembrane
 from env_resolver import Config
+import logging
+
+_log = logging.getLogger(__name__)
+
+class EnergyLedger(BaseMembrane):
+    def __init__(self):
+
 
 
 class EnergyLedger(BaseMembrane):
@@ -47,7 +54,7 @@ class EnergyLedger(BaseMembrane):
         c.execute("SELECT COUNT(*) FROM eu_balance")
         if c.fetchone()[0] == 0:
             c.execute("INSERT INTO eu_balance (id, balance) VALUES (1, 100000.0)")
-            print("💥 [Economy] 账本实例化完成，注入原初能量: 100000.0 EU")
+            _log.info("💥 [Economy] 账本实例化完成，注入原初能量: 100000.0 EU")
         conn.commit()
         conn.close()
 
@@ -66,7 +73,7 @@ class EnergyLedger(BaseMembrane):
         c.execute("UPDATE eu_balance SET balance = balance - ? WHERE id=1", (amount,))
         conn.commit()
         conn.close()
-        print(f"💸 [Economy] 消耗 {amount} EU -> {reason}")
+        _log.info("💸 [Economy] 消耗 {amount} EU -> {reason}")
         return True
 
 

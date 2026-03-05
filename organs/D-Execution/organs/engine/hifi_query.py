@@ -23,6 +23,13 @@ Summary: 'Hifi 图谱查询器：为 Worker 提供无需读取源码即可理解
 import json
 import os
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+
+class HifiQuery:
+    def __init__(
+
 
 
 class HifiQuery:
@@ -64,4 +71,4 @@ if __name__ == "__main__":
     # 事后反思：我是否降低了认知负担？是的，通过结构化查询代替了文件全量读取。
     query = HifiQuery()
     results = query.search_by_summary("Audit")
-    print(f"🔍 [Hifi] 匹配到 'Audit' 的节点: {results}")
+    _log.info("🔍 [Hifi] 匹配到 'Audit' 的节点: {results}")

@@ -29,6 +29,13 @@ from typing import Any
 
 import yaml
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class SynapseHub(BaseMembrane):
+    def __init__(self, archetype_dir: str = None):
+
 
 
 class SynapseHub(BaseMembrane):
@@ -45,7 +52,7 @@ class SynapseHub(BaseMembrane):
     def load_archetypes(self):
         """扫描并加载所有突触原型（支持多文档 YAML）"""
         if not self.archetype_dir.exists():
-            print(f"⚠️ [SynapseHub] 路径不存在: {self.archetype_dir}")
+            _log.info("⚠️ [SynapseHub] 路径不存在: {self.archetype_dir}")
             return
 
         for f in self.archetype_dir.glob("*.yaml"):
@@ -58,9 +65,9 @@ class SynapseHub(BaseMembrane):
                         tool_id = spec.get("tool_id")
                         if tool_id:
                             self.drivers[tool_id] = spec
-                            print(f"✅ [SynapseHub] 已挂载突触驱动: {tool_id}")
+                            _log.info("✅ [SynapseHub] 已挂载突触驱动: {tool_id}")
             except Exception as e:
-                print(f"❌ [SynapseHub] 加载原型失败 {f.name}: {e}")
+                _log.info("❌ [SynapseHub] 加载原型失败 {f.name}: {e}")
 
     def call(self, tool_id: str, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
         if tool_id not in self.drivers:
@@ -78,7 +85,7 @@ class SynapseHub(BaseMembrane):
         for k, v in (params or {}).items():
             final_cmd = final_cmd.replace(f"{{{{{k}}}}}", str(v))
 
-        print(f"⚙️ [SynapseHub] 执行指令: {final_cmd}")
+        _log.info("⚙️ [SynapseHub] 执行指令: {final_cmd}")
 
         try:
             result = subprocess.run(

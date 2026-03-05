@@ -777,7 +777,7 @@ class MappingEngine(BaseMembrane):
 
     def _log(self, message: str):
         """记录日志"""
-        print(f"[MappingEngine] {message}")
+        _log.info("[MappingEngine] {message}")
 
     def ping(self) -> bool:
         """健康检查"""

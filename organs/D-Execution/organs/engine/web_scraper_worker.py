@@ -15,6 +15,9 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+_log = logging.getLogger(__name__)
+BOS_ROOT = os.environ.get("BOS_ROOT")
+
 # Inject paths
 BOS_ROOT = os.environ.get("BOS_ROOT")
 if not BOS_ROOT or not os.path.isabs(BOS_ROOT):
@@ -26,6 +29,10 @@ sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
 from agent_daemon_base import AgentDaemonBase
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class WebScraperWorker(AgentDaemonBase, ISynapseWorker):
@@ -61,7 +68,7 @@ class WebScraperWorker(AgentDaemonBase, ISynapseWorker):
         """
         Process task: Fetch content from a URL.
         """
-        print(f"🕸️ [{self.agent_id}] Processing scraping task...")
+        _log.info("🕸️ [{self.agent_id}] Processing scraping task...")
 
         url = task_payload.get("url")
         if not url:
@@ -88,7 +95,7 @@ class WebScraperWorker(AgentDaemonBase, ISynapseWorker):
                     "handover": {"content": extracted, "summary": f"Scraped {url}"},
                 }
         except urllib.error.URLError as e:
-            print(f"❌ [{self.agent_id}] Error scraping {url}: {e}")
+            _log.info("❌ [{self.agent_id}] Error scraping {url}: {e}")
             return {"status": "ERROR", "error": str(e), "worker_type": "WebScraperWorker"}
         except Exception as e:
             return {
@@ -112,8 +119,8 @@ if __name__ == "__main__":
         persona="You are a web scraping agent.",
         capabilities=["web.scrape", "data.extract"],
     )
-    print(f"🚀 Starting WebScraperWorker: {worker.agent_id}")
+    _log.info("🚀 Starting WebScraperWorker: {worker.agent_id}")
     try:
         worker.run()
     except KeyboardInterrupt:
-        print("\nWorker stopped.")
+        _log.info("\nWorker stopped.")

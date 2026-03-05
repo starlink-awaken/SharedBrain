@@ -19,6 +19,11 @@ Symphony Protocol 模型测试
 from datetime import datetime
 
 from organs.D_Execution.organs.symphony.models import (
+import logging
+
+_log = logging.getLogger(__name__)
+    AgentProfile,
+
     AgentCapability,
     AgentProfile,
     MatchResult,

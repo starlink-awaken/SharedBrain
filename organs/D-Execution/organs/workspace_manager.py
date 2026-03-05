@@ -33,12 +33,17 @@ import json
 import os
 import shutil
 
+_log = logging.getLogger(__name__)
+import sys
+
 # 导入基础细胞膜协议
 import sys
 import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+
+_log = logging.getLogger(__name__)
 
 # 尝试标准导入路径
 try:
@@ -51,6 +56,10 @@ except ImportError:
     from base_membrane import BaseMembrane
 
 from workspace_sandbox import (
+import logging
+
+_log = logging.getLogger(__name__)
+
     _AGENT_DISK_QUOTA_BYTES,
     _BASE_SHARED_DIR,
     _BASE_STAGING_DIR,

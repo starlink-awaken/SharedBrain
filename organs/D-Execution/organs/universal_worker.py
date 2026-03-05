@@ -31,6 +31,10 @@ from typing import Any
 
 import yaml
 
+_log = logging.getLogger(__name__)
+# 自动挂载微内核路径
+def _auto_ignite():
+
 
 # 自动挂载微内核路径
 def _auto_ignite():
@@ -45,6 +49,10 @@ def _auto_ignite():
 _auto_ignite()
 
 from agent_daemon_base import AgentDaemonBase
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # 导入 Worker Profile 模型
 try:
@@ -52,7 +60,7 @@ try:
 
     HAS_WORKER_PROFILE = True
 except ImportError:
-    print("⚠️ [UniversalWorker] worker_profile.py not found, using simplified mode")
+    _log.info("⚠️ [UniversalWorker] worker_profile.py not found, using simplified mode")
     HAS_WORKER_PROFILE = False
 
 
@@ -92,10 +100,10 @@ class UniversalWorker(AgentDaemonBase):
         self.handler_type = config.get("handler", {}).get("type", "mcp_bridge")
         self.endpoint = config.get("handler", {}).get("endpoint", self.agent_id)
 
-        print(f"[*] {self.agent_id} initialized (trust_score: {self.trust_score})")
-        print(f"    Persona: {self.persona}")
-        print(f"    Capabilities: {', '.join(self.capabilities)}")
-        print(f"    Handler: {self.handler_type} -> {self.endpoint}")
+        _log.info("[*] {self.agent_id} initialized (trust_score: {self.trust_score})")
+        _log.info("    Persona: {self.persona}")
+        _log.info("    Capabilities: {', '.join(self.capabilities)}")
+        _log.info("    Handler: {self.handler_type} -> {self.endpoint}")
 
     def _extract_capabilities(self, config: dict) -> list[str]:
         """从配置中提取能力列表"""
@@ -114,9 +122,9 @@ class UniversalWorker(AgentDaemonBase):
 
         MCP 桥接模式：将任务转发到实际的 IDE/CLI 实例
         """
-        print(f"[>] {self.agent_id} processing task")
-        print(f"    Summary: {payload.get('summary', 'N/A')}")
-        print(f"    Phase: {payload.get('phase', 'N/A')}")
+        _log.info("[>] {self.agent_id} processing task")
+        _log.info("    Summary: {payload.get('summary', 'N/A')}")
+        _log.info("    Phase: {payload.get('phase', 'N/A')}")
 
         if self.handler_type == "mcp_bridge":
             return self._handle_mcp_bridge(payload)
@@ -130,7 +138,7 @@ class UniversalWorker(AgentDaemonBase):
         在这个模式下，daemon 只是一个"代理"
         实际的任务处理由 IDE/CLI 实例完成
         """
-        print(f"[→] Task forwarded to {self.endpoint}")
+        _log.info("[→] Task forwarded to {self.endpoint}")
 
         # 返回成功，表示任务已接收
         return {
@@ -160,9 +168,9 @@ class WorkerManager:
 
     def start_all(self):
         """启动所有配置的 workers"""
-        print(f"[*] Loading workers from {self.config_path}")
-        print(f"[*] Registry DB: {self.config.get('registry_db', 'N/A')}")
-        print(f"[*] MCP DB: {self.config.get('mcp_db', 'N/A')}")
+        _log.info("[*] Loading workers from {self.config_path}")
+        _log.info("[*] Registry DB: {self.config.get('registry_db', 'N/A')}")
+        _log.info("[*] MCP DB: {self.config.get('mcp_db', 'N/A')}")
         print()
 
         for worker_config in self.config.get("workers", []):
@@ -175,11 +183,11 @@ class WorkerManager:
             )
             thread.start()
             self.threads.append(thread)
-            print(f"[+] {worker.agent_id} started in background thread")
+            _log.info("[+] {worker.agent_id} started in background thread")
             print()
 
-        print(f"[*] All {len(self.workers)} workers started")
-        print("[*] Press Ctrl+C to stop all workers")
+        _log.info("[*] All {len(self.workers)} workers started")
+        _log.info("[*] Press Ctrl+C to stop all workers")
         print()
 
         # 主线程保持运行
@@ -187,7 +195,7 @@ class WorkerManager:
             while True:
                 time.sleep(1)
         except KeyboardInterrupt:
-            print("\n[*] Shutting down all workers...")
+            _log.info("\n[*] Shutting down all workers...")
             self.stop_all()
 
     def start_worker(self, worker_id: str):
@@ -197,7 +205,7 @@ class WorkerManager:
         )
 
         if not worker_config:
-            print(f"[!] Worker '{worker_id}' not found in config")
+            _log.info("[!] Worker '{worker_id}' not found in config")
             return None
 
         worker = UniversalWorker(worker_config)
@@ -208,14 +216,14 @@ class WorkerManager:
         thread.start()
         self.threads.append(thread)
 
-        print(f"[+] {worker.agent_id} started")
+        _log.info("[+] {worker.agent_id} started")
         return worker
 
     def stop_all(self):
         """停止所有 workers"""
         for worker in self.workers:
             worker.stop()
-        print("[*] All workers stopped")
+        _log.info("[*] All workers stopped")
 
     def get_status(self) -> dict[str, Any]:
         """获取所有 workers 的状态"""
@@ -255,16 +263,16 @@ if __name__ == "__main__":
     if args.status:
         # 显示状态
         status = manager.get_status()
-        print(f"\n{'=' * 60}")
-        print("Worker Status")
-        print(f"{'=' * 60}")
-        print(f"Total Workers: {status['total_workers']}")
+        _log.info("\n{'=' * 60}")
+        _log.info("Worker Status")
+        _log.info("{'=' * 60}")
+        _log.info("Total Workers: {status['total_workers']}")
         print()
         for w in status["workers"]:
-            print(f"  {w['id']}")
-            print(f"    Persona: {w['persona']}")
-            print(f"    Running: {w['running']}")
-            print(f"    Load: {w['current_load']}/{w['max_concurrency']}")
+            _log.info("  {w['id']}")
+            _log.info("    Persona: {w['persona']}")
+            _log.info("    Running: {w['running']}")
+            _log.info("    Load: {w['current_load']}/{w['max_concurrency']}")
             print()
     elif args.worker:
         # 启动单个 worker
@@ -274,7 +282,7 @@ if __name__ == "__main__":
                 while True:
                     time.sleep(1)
             except KeyboardInterrupt:
-                print("\n[*] Stopping worker...")
+                _log.info("\n[*] Stopping worker...")
                 worker.stop()
     else:
         # 启动所有 workers

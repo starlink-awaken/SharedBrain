@@ -23,6 +23,12 @@ Constraint: "[!!] ARTERIAL_DB_INIT"
 
 import os
 import sqlite3
+import logging
+
+_log = logging.getLogger(__name__)
+DB_PATH = "organs/D-Execution/data/tasks.db"
+
+
 
 DB_PATH = "organs/D-Execution/data/tasks.db"
 
@@ -64,7 +70,7 @@ def init_db():
 
     conn.commit()
     conn.close()
-    print(f"✅ [Arterial] 任务状态机数据库已就绪: {DB_PATH}")
+    _log.info("✅ [Arterial] 任务状态机数据库已就绪: {DB_PATH}")
 
 
 if __name__ == "__main__":

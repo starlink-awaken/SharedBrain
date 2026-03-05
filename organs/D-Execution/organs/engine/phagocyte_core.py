@@ -24,6 +24,9 @@ Constraint: "[!!] PHAGOCYTOSIS_LOOP_ACTIVE"
 import os
 import sys
 
+_log = logging.getLogger(__name__)
+BOS_ROOT = os.environ.get("BOS_ROOT", ".")
+
 # 环境接驳
 BOS_ROOT = os.environ.get("BOS_ROOT", ".")
 _DEP_PATHS = [
@@ -38,6 +41,10 @@ for p in _DEP_PATHS:
         sys.path.append(p)
 
 from energy_ledger import EnergyLedger
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # 注入意图代谢与重构组件 (Surgery 4: Phagocytosis Automation)
 try:
@@ -68,25 +75,25 @@ class PhagocyteCore:
         Args:
             trash_dir: 待扫描的遗留资产目录路径。
         """
-        print(f"🦠 [Phagocyte] 开始扫描待吞噬目录: {trash_dir}")
+        _log.info("🦠 [Phagocyte] 开始扫描待吞噬目录: {trash_dir}")
 
         if not os.path.exists(trash_dir):
-            print(f"⚠️ [Phagocyte] 目录不存在: {trash_dir}")
+            _log.info("⚠️ [Phagocyte] 目录不存在: {trash_dir}")
             return
 
         files = [f for f in os.listdir(trash_dir) if f.endswith(".py") or f.endswith(".md")]
 
         for f in files:
             file_path = os.path.join(trash_dir, f)
-            print(f"  🍴 发现待消化资产: {f}")
+            _log.info("  🍴 发现待消化资产: {f}")
 
             if self.digestor:
                 intent = f"吞噬并重构遗留资产: {file_path}"
                 root = self.digestor.ingest(intent)
                 self.digestor.digest(root)
-                print(f"  ✅ [Phagocyte] 已为 {f} 创建代谢粒子 {root.id}")
+                _log.info("  ✅ [Phagocyte] 已为 {f} 创建代谢粒子 {root.id}")
             else:
-                print(f"  ⚠️ [Phagocyte] Digestor 不可用，跳过 {f}")
+                _log.info("  ⚠️ [Phagocyte] Digestor 不可用，跳过 {f}")
 
     def synthesize(self, file_path: str, metadata: dict) -> bool:
         """执行物理合成：重构并审计。
@@ -98,10 +105,10 @@ class PhagocyteCore:
         Returns:
             合成与审计是否成功。
         """
-        print(f"🧬 [Phagocyte] 正在合成目标: {file_path}")
+        _log.info("🧬 [Phagocyte] 正在合成目标: {file_path}")
 
         if not self._refactor_engine or not self._auditor:
-            print("⚠️ [Phagocyte] 重构引擎或审计器不可用")
+            _log.info("⚠️ [Phagocyte] 重构引擎或审计器不可用")
             return False
 
         try:
@@ -116,14 +123,14 @@ class PhagocyteCore:
             # 2. 免疫审计
             result = self._auditor.audit(payload=refactored_code)
             if not result.is_valid:
-                print(f"🛡️ [Phagocyte] 免疫审计失败: {result.error_msg}")
+                _log.info("🛡️ [Phagocyte] 免疫审计失败: {result.error_msg}")
                 return False
 
             # 3. 物理落盘 (模拟，真实落盘应由 Executor 处理)
-            print(f"✅ [Phagocyte] 合成成功并已通过免疫审计: {file_path}")
+            _log.info("✅ [Phagocyte] 合成成功并已通过免疫审计: {file_path}")
             return True
         except Exception as e:
-            print(f"⚠️ [Phagocyte] 合成异常: {e}")
+            _log.info("⚠️ [Phagocyte] 合成异常: {e}")
             return False
 
     def digest_target(self, file_path: str) -> str | None:
@@ -135,17 +142,17 @@ class PhagocyteCore:
         Returns:
             根意图粒子的 ID，若失败则返回 None。
         """
-        print(f"\n🦠 [Phagocyte] 启动对 {file_path} 的吞噬循环...")
+        _log.info("\n🦠 [Phagocyte] 启动对 {file_path} 的吞噬循环...")
 
         if self.digestor:
             intent = f"吞噬并重构单一目标: {file_path}"
             root = self.digestor.ingest(intent)
             sub_particles = self.digestor.digest(root)
 
-            print(f"  ✅ [Phagocyte] 已为 {file_path} 孵化 {len(sub_particles)} 个代谢粒子")
+            _log.info("  ✅ [Phagocyte] 已为 {file_path} 孵化 {len(sub_particles)} 个代谢粒子")
             return root.id
         else:
-            print(f"  ⚠️ [Phagocyte] Digestor 不可用，无法消化 {file_path}")
+            _log.info("  ⚠️ [Phagocyte] Digestor 不可用，无法消化 {file_path}")
             return None
 
     def validate_internal_state(self) -> bool:

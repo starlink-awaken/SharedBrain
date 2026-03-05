@@ -25,6 +25,10 @@ import os
 import subprocess
 import sys
 
+_log = logging.getLogger(__name__)
+def _auto_ignite():
+    root = os.environ.get("BOS_ROOT", os.getcwd())
+
 
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -33,6 +37,10 @@ def _auto_ignite():
 
 _auto_ignite()
 from agent_daemon_base import AgentDaemonBase
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class OpenCodeWorker(AgentDaemonBase):
@@ -49,7 +57,7 @@ class OpenCodeWorker(AgentDaemonBase):
     def process_task(self, payload):
         summary = payload.get("summary", "Scanning Task")
         content = payload.get("content", "")
-        print(f"[{self.agent_id}] 🔍 Deep Scanning: {summary}")
+        _log.info("[{self.agent_id}] 🔍 Deep Scanning: {summary}")
 
         # 1. 动态提取路径 (从 Markdown 内容中解析绝对路径)
         import re
@@ -61,7 +69,7 @@ class OpenCodeWorker(AgentDaemonBase):
             return {"status": "ERROR", "message": f"Path not found: {target_path}"}
 
         # 2. 执行物理扫描 (Real Action)
-        print(f"[{self.agent_id}] 🚀 Scanning physical path: {target_path}")
+        _log.info("[{self.agent_id}] 🚀 Scanning physical path: {target_path}")
 
         try:
             # 限制扫描深度，避免内存爆炸

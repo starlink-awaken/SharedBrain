@@ -38,7 +38,7 @@ class ComputeHarvester:
 
     def harvest_all(self):
         """全量收割并同步"""
-        print("🚜 [Harvester] 启动全域算力资产抓取...")
+        _log.info("🚜 [Harvester] 启动全域算力资产抓取...")
         all_nodes = []
 
         # 1. 抓取 Ollama (本地物理大脑)
@@ -55,7 +55,7 @@ class ComputeHarvester:
 
         # 5. 同步至认知池
         self._sync_to_gateway(all_nodes)
-        print(f"✅ [Harvester] 成功收割 {len(all_nodes)} 个算力节点。")
+        _log.info("✅ [Harvester] 成功收割 {len(all_nodes)} 个算力节点。")
 
     def _harvest_trae(self):
         nodes = []

@@ -16,6 +16,9 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+_log = logging.getLogger(__name__)
+BOS_ROOT = os.environ.get("BOS_ROOT")
+
 # Inject paths
 BOS_ROOT = os.environ.get("BOS_ROOT")
 if not BOS_ROOT or not os.path.isabs(BOS_ROOT):
@@ -27,6 +30,10 @@ sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
 from agent_daemon_base import AgentDaemonBase
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class NotifierWorker(AgentDaemonBase, ISynapseWorker):
@@ -69,7 +76,7 @@ class NotifierWorker(AgentDaemonBase, ISynapseWorker):
         """
         Process task: Send a notification.
         """
-        print(f"📢 [{self.agent_id}] Processing notification task...")
+        _log.info("📢 [{self.agent_id}] Processing notification task...")
 
         message = task_payload.get("message")
         if not message:
@@ -81,7 +88,7 @@ class NotifierWorker(AgentDaemonBase, ISynapseWorker):
 
         # If no webhook is configured, just print to console (mock mode)
         if not self.webhook_url:
-            print(f"🔔 [MOCK NOTIFICATION]: {message}")
+            _log.info("🔔 [MOCK NOTIFICATION]: {message}")
             return {
                 "status": "SUCCESS",
                 "result": "Message logged to console (Mock Mode).",
@@ -110,7 +117,7 @@ class NotifierWorker(AgentDaemonBase, ISynapseWorker):
                         "worker_type": "NotifierWorker",
                     }
         except urllib.error.URLError as e:
-            print(f"❌ [{self.agent_id}] Error sending notification: {e}")
+            _log.info("❌ [{self.agent_id}] Error sending notification: {e}")
             return {"status": "ERROR", "error": str(e), "worker_type": "NotifierWorker"}
         except Exception as e:
             return {
@@ -135,8 +142,8 @@ if __name__ == "__main__":
         capabilities=["notify.slack", "notify.discord"],
         webhook_url=None,  # Set to actual URL for real usage
     )
-    print(f"🚀 Starting NotifierWorker: {worker.agent_id}")
+    _log.info("🚀 Starting NotifierWorker: {worker.agent_id}")
     try:
         worker.run()
     except KeyboardInterrupt:
-        print("\nWorker stopped.")
+        _log.info("\nWorker stopped.")

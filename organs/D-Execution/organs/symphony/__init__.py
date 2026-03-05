@@ -56,11 +56,15 @@ Symphony Protocol - 多 Agent 协同状态机
 """
 
 from .agent_matcher import (
+
+_log = logging.getLogger(__name__)
     AgentMatcher,
     create_agent_profile,
     create_task_requirement,
 )
 from .models import (
+
+_log = logging.getLogger(__name__)
     AgentCapability,
     AgentProfile,
     MatchResult,
@@ -77,6 +81,8 @@ from .models import (
     TriggerType,
 )
 from .stage_manager import (
+
+_log = logging.getLogger(__name__)
     AnchoringStageHelper,
     ImplementationStageHelper,
     PolishingStageHelper,
@@ -85,6 +91,8 @@ from .stage_manager import (
 )
 from .state_machine import SymphonyStateMachine
 from .trigger_engine import (
+
+_log = logging.getLogger(__name__)
     TriggerEngine,
     create_default_triggers,
     setup_trigger_engine,

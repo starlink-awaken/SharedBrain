@@ -18,6 +18,9 @@ from bayesian_updater import BayesianUpdater
 from crystallization_engine import CrystallizationEngine
 from semantic_matcher import SemanticMatcher
 
+_log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 

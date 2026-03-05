@@ -17,9 +17,16 @@ Symphony Protocol 状态机测试
 """
 
 from organs.D_Execution.organs.symphony.models import (
+
+_log = logging.getLogger(__name__)
     SymphonyStage,
 )
 from organs.D_Execution.organs.symphony.state_machine import SymphonyStateMachine
+import logging
+
+_log = logging.getLogger(__name__)
+    """测试状态机初始化"""
+
 
 
 class TestSymphonyStateMachineInitialization:

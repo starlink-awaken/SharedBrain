@@ -26,6 +26,13 @@ import re
 from pathlib import Path
 
 import yaml
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ArchetypeDistiller:
+    def __init__(self, root_dir=None):
+
 
 
 class ArchetypeDistiller:
@@ -36,10 +43,10 @@ class ArchetypeDistiller:
     def distill(self, source_rel_path, target_cat):
         source_p = self.root / source_rel_path
         if not source_p.exists():
-            print(f"❌ [Distiller] 找不到源文件: {source_rel_path}")
+            _log.info("❌ [Distiller] 找不到源文件: {source_rel_path}")
             return False
 
-        print(f"🧪 [Distiller] 正在萃取本质: {source_rel_path} -> {target_cat}")
+        _log.info("🧪 [Distiller] 正在萃取本质: {source_rel_path} -> {target_cat}")
         content = source_p.read_text(encoding="utf-8")
         root_str = str(self.root)
         distilled_content = content.replace(root_str, "{{BOS_ROOT}}")
@@ -73,9 +80,9 @@ class ArchetypeDistiller:
         target_p.parent.mkdir(parents=True, exist_ok=True)
         target_p.write_text(distilled_content, encoding="utf-8")
         try:
-            print(f"✅ [Distiller] 萃取完成: {target_p.relative_to(self.root)}")
+            _log.info("✅ [Distiller] 萃取完成: {target_p.relative_to(self.root)}")
         except Exception:
-            print(f"✅ [Distiller] 萃取完成 (跨域): {target_p}")
+            _log.info("✅ [Distiller] 萃取完成 (跨域): {target_p}")
         return True
 
 

@@ -32,6 +32,9 @@ import sys
 import threading
 import time
 
+_log = logging.getLogger(__name__)
+    project_root = os.environ.get("BOS_ROOT")
+
 try:
     project_root = os.environ.get("BOS_ROOT")
     if not project_root:
@@ -58,6 +61,8 @@ from Z_Microkernel.organs.capability_registry import CapabilityRegistry
 
 from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
 from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
+
+_log = logging.getLogger(__name__)
 
 # Import synapse registry
 try:
@@ -332,7 +337,7 @@ class CliAvatarWorker(ISynapseWorker):
 if __name__ == "__main__":
     # A quick standalone test for the CLI Avatar Worker
     logging.basicConfig(level=logging.INFO)
-    print("Testing CliAvatarWorker standalone mode...")
+    _log.info("Testing CliAvatarWorker standalone mode...")
 
     # We use 'echo' as a dummy CLI tool to test the wrapper
     # In reality, this would be ["claude-code", "--prompt"] or ["aider", "--message"]
@@ -346,10 +351,10 @@ if __name__ == "__main__":
     )
 
     worker.start()
-    print("Worker started. Press Ctrl+C to stop.")
+    _log.info("Worker started. Press Ctrl+C to stop.")
     try:
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
         worker.stop()
-        print("Worker stopped.")
+        _log.info("Worker stopped.")

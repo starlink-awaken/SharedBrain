@@ -14,6 +14,9 @@ Tags:
 
 from __future__ import annotations
 
+_log = logging.getLogger(__name__)
+Type: Infrastructure
+
 """
 Type: Infrastructure
 Status: ACTIVE
@@ -41,6 +44,10 @@ import time
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class DecisionEnum(str, Enum):

@@ -25,6 +25,13 @@ import json
 import os
 import re
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+
+class RuleMatrixCompiler:
+    def __init__(self, root_dir=None):
+
 
 
 class RuleMatrixCompiler:
@@ -45,7 +52,7 @@ class RuleMatrixCompiler:
         }
 
     def compile(self):
-        print("📜 [RuleMatrix] 启动规则矩阵物理降维萃取...")
+        _log.info("📜 [RuleMatrix] 启动规则矩阵物理降维萃取...")
         for rule_dir in self.rule_dirs:
             if not rule_dir.exists():
                 continue
@@ -59,8 +66,8 @@ class RuleMatrixCompiler:
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(self.matrix, f, ensure_ascii=False, indent=2)
 
-        print(f"✅ [RuleMatrix] 编译完成，萃取 {len(self.matrix['rules'])} 条核心法则。")
-        print(f"  └─ 存储坐标: {out_path.relative_to(self.root)}")
+        _log.info("✅ [RuleMatrix] 编译完成，萃取 {len(self.matrix['rules'])} 条核心法则。")
+        _log.info("  └─ 存储坐标: {out_path.relative_to(self.root)}")
 
     def _parse_rule_file(self, md_file: Path):
         content = md_file.read_text(encoding="utf-8", errors="ignore")

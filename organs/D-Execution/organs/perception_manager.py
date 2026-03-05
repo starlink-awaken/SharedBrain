@@ -40,8 +40,15 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+_log = logging.getLogger(__name__)
+from base_membrane import BaseMembrane
+
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class PerceptionManager(BaseMembrane):
@@ -107,7 +114,7 @@ class PerceptionManager(BaseMembrane):
 
             conn.commit()
 
-        print("[*] PerceptionManager initialized")
+        _log.info("[*] PerceptionManager initialized")
 
     def monitor_filesystem(self, path: str, callback: Callable = None) -> str:
         """
@@ -144,7 +151,7 @@ class PerceptionManager(BaseMembrane):
             )
             conn.commit()
 
-        print(f"✅ [Perception] Started monitoring: {path}")
+        _log.info("✅ [Perception] Started monitoring: {path}")
 
         # 如果没有运行监控任务，启动它
         if not self._is_running:
@@ -171,9 +178,9 @@ class PerceptionManager(BaseMembrane):
             try:
                 monitor["observer"].stop()
                 monitor["observer"].join(timeout=5)
-                print(f"⏸️ [Perception] Stopped watchdog observer: {monitor_id}")
+                _log.info("⏸️ [Perception] Stopped watchdog observer: {monitor_id}")
             except Exception as e:
-                print(f"⚠️ [Perception] Failed to stop observer: {e}")
+                _log.info("⚠️ [Perception] Failed to stop observer: {e}")
 
         # 停止监控
         self._monitors[monitor_id]["status"] = "INACTIVE"
@@ -190,13 +197,13 @@ class PerceptionManager(BaseMembrane):
             )
             conn.commit()
 
-        print(f"⏸️ [Perception] Stopped monitoring: {monitor_id}")
+        _log.info("⏸️ [Perception] Stopped monitoring: {monitor_id}")
         return True
 
     def _start_monitoring(self) -> None:
         """启动监控任务"""
         self._is_running = True
-        print("🚀 [Perception] Monitoring task started")
+        _log.info("🚀 [Perception] Monitoring task started")
 
         # 在实际实现中，这里应该使用异步监控
         # 简化实现：使用轮询
@@ -316,16 +323,16 @@ class PerceptionManager(BaseMembrane):
                 )
                 conn.commit()
 
-            print(f"🚀 [Perception] Started async monitoring with watchdog: {path}")
+            _log.info("🚀 [Perception] Started async monitoring with watchdog: {path}")
 
             return monitor_id
 
         except ImportError:
-            print("⚠️ [Perception] watchdog not installed, falling back to synchronous monitoring")
+            _log.info("⚠️ [Perception] watchdog not installed, falling back to synchronous monitoring")
             # 回退到同步监控
             return self.monitor_filesystem(path, callback)
         except Exception as e:
-            print(f"❌ [Perception] Async monitoring failed: {e}")
+            _log.info("❌ [Perception] Async monitoring failed: {e}")
             # 回退到同步监控
             return self.monitor_filesystem(path, callback)
 
@@ -400,10 +407,10 @@ class PerceptionManager(BaseMembrane):
                     {"type": "api", "name": "PyPI API", "endpoint": "https://pypi.org/pypi"}
                 )
 
-            print(f"🔍 [Perception] Discovered {len(resources)} {resource_type} resources")
+            _log.info("🔍 [Perception] Discovered {len(resources)} {resource_type} resources")
 
         except Exception as e:
-            print(f"❌ [Perception] Resource discovery failed: {e}")
+            _log.info("❌ [Perception] Resource discovery failed: {e}")
 
         return resources
 
@@ -451,7 +458,7 @@ class PerceptionManager(BaseMembrane):
             )
             conn.commit()
 
-        print(f"⚡ [Perception] Event triggered: {event_type}")
+        _log.info("⚡ [Perception] Event triggered: {event_type}")
 
         # 通知相关组件（简化实现）
         self._notify_recipients(event)
@@ -462,7 +469,7 @@ class PerceptionManager(BaseMembrane):
         """通知相关组件"""
         # 简化实现：打印日志
         # 实际应该根据事件类型和配置通知相应的 Agent 或 Tool
-        print(f"📢 [Perception] Notifying recipients for event: {event['event_type']}")
+        _log.info("📢 [Perception] Notifying recipients for event: {event['event_type']}")
 
     def get_events(self, event_type: str = None, limit: int = 100) -> list[dict]:
         """

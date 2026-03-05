@@ -31,6 +31,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+# Add path for worker abstraction
+_mapping_path = Path(__file__).parent.parent / "mapping"
+
 
 # Add path for worker abstraction
 _mapping_path = Path(__file__).parent.parent / "mapping"

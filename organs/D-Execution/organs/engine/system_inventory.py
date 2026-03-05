@@ -1,3 +1,5 @@
+import logging
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -30,14 +32,14 @@ class SystemInventory:
 
     def expose_to_agent(self):
         """生成一份格式化的清单，供 AI Agent 瞬间理解其可调用的物理力量"""
-        print("\n" + "🛠️" * 20)
-        print("🎒 B-OS 物理能力清单 (System Inventory)")
-        print("🛠️" * 20)
+        _log.info("\n" + "🛠️" * 20)
+        _log.info("🎒 B-OS 物理能力清单 (System Inventory)")
+        _log.info("🛠️" * 20)
         for name, info in self.capabilities.items():
-            print(f"\n[Capability: {name}]")
-            print(f"  └─ Description: {info['desc']}")
-            print(f"  └─ Interfaces: {', '.join(info['interfaces'])}")
-        print("\n" + "🛠️" * 20)
+            _log.info("\n[Capability: {name}]")
+            _log.info("  └─ Description: {info['desc']}")
+            _log.info("  └─ Interfaces: {', '.join(info['interfaces'])}")
+        _log.info("\n" + "🛠️" * 20)
 
 
 # 实例化

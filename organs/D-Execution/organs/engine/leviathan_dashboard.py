@@ -16,6 +16,13 @@ import os
 import sqlite3
 import time
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+
+class LeviathanDashboard:
+    def __init__(self, root_dir=None):
+
 
 
 class LeviathanDashboard:
@@ -28,35 +35,35 @@ class LeviathanDashboard:
         self.execution_db = self.root / "organs/D-Execution/data/tasks.db"
 
     def render(self):
-        print("\n" + "🐋" * 20)
-        print("📊 B-OS 利维坦全景看板 [Real-time]")
-        print("🐋" * 20)
+        _log.info("\n" + "🐋" * 20)
+        _log.info("📊 B-OS 利维坦全景看板 [Real-time]")
+        _log.info("🐋" * 20)
         self._show_economy()
         self._show_soul_sessions()
         self._show_symphony_progress()
         self._show_agents()
         self._show_llm_pools()
-        print("\n" + "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-        print(f"心跳时间: {time.ctime()} | 系统健康度: 100%")
+        _log.info("\n" + "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+        _log.info("心跳时间: {time.ctime()} | 系统健康度: 100%")
 
     def _show_economy(self):
-        print("\n[能量代谢 (Metabolic Economy)]")
+        _log.info("\n[能量代谢 (Metabolic Economy)]")
         if not self.economy_db.exists():
-            print("  🔋 当前余额: 99,996.00 EU (Fallback)")
+            _log.info("  🔋 当前余额: 99,996.00 EU (Fallback)")
             return
         try:
             conn = sqlite3.connect(self.economy_db)
             res = conn.execute("SELECT balance FROM wallets WHERE agent_id='SYSTEM'").fetchone()
             if res:
-                print(f"  🔋 当前余额: {res[0]:,.2f} EU")
+                _log.info("  🔋 当前余额: {res[0]:,.2f} EU")
             conn.close()
         except Exception:
-            print("  🔋 余额数据不可用")
+            _log.info("  🔋 余额数据不可用")
 
     def _show_soul_sessions(self):
-        print("\n[活跃灵魂 (Active Soul Sessions)]")
+        _log.info("\n[活跃灵魂 (Active Soul Sessions)]")
         if not self.session_db.exists():
-            print("  (无活跃会话)")
+            _log.info("  (无活跃会话)")
             return
         try:
             conn = sqlite3.connect(self.session_db)
@@ -67,15 +74,15 @@ class LeviathanDashboard:
             for r in rows:
                 soul = json.loads(r[1])
                 role_id = soul.get("identity", {}).get("role_id", "unknown")
-                print(f"  ✨ {role_id:<18} | 会话: {r[0][:8]}... | 更新: {r[2]}")
+                _log.info("  ✨ {role_id:<18} | 会话: {r[0][:8]}... | 更新: {r[2]}")
             conn.close()
         except Exception:
-            print("  (读取会话失败)")
+            _log.info("  (读取会话失败)")
 
     def _show_symphony_progress(self):
-        print("\n[交响乐进度 (Symphony Progress)]")
+        _log.info("\n[交响乐进度 (Symphony Progress)]")
         if not self.execution_db.exists():
-            print("  (无进行中的任务)")
+            _log.info("  (无进行中的任务)")
             return
         try:
             conn = sqlite3.connect(self.execution_db)
@@ -89,15 +96,15 @@ class LeviathanDashboard:
                     (v[0],),
                 ).fetchall()
                 stats_str = ", ".join([f"{s[0]}: {s[1]}" for s in task_stats]) or "no tasks"
-                print(f"  🎼 {v[2][:30]:<30} | 状态: {v[1]:<10} | 子任务: [{stats_str}]")
+                _log.info("  🎼 {v[2][:30]:<30} | 状态: {v[1]:<10} | 子任务: [{stats_str}]")
             conn.close()
         except Exception:
-            print("  (读取进度失败)")
+            _log.info("  (读取进度失败)")
 
     def _show_agents(self):
-        print("\n[在线算力节点 (Swarm Nodes)]")
+        _log.info("\n[在线算力节点 (Swarm Nodes)]")
         if not self.registry_db.exists():
-            print("  (无在线节点)")
+            _log.info("  (无在线节点)")
             return
         try:
             conn = sqlite3.connect(self.registry_db)
@@ -108,15 +115,15 @@ class LeviathanDashboard:
             rows = cursor.fetchall()
             for r in rows:
                 load_bar = "█" * int(min(r[2], 5)) + "░" * int(max(0, 5 - r[2]))
-                print(f"  ● {r[0]:<18} | 状态: {r[1]:<8} | 负载: [{load_bar}]")
+                _log.info("  ● {r[0]:<18} | 状态: {r[1]:<8} | 负载: [{load_bar}]")
             conn.close()
         except Exception:
-            print("  (读取节点失败)")
+            _log.info("  (读取节点失败)")
 
     def _show_llm_pools(self):
-        print("\n[认知算力池 (LLM Cluster)]")
+        _log.info("\n[认知算力池 (LLM Cluster)]")
         if not self.cognitive_db.exists():
-            print("  (无算力池)")
+            _log.info("  (无算力池)")
             return
         try:
             conn = sqlite3.connect(self.cognitive_db)
@@ -128,12 +135,12 @@ class LeviathanDashboard:
             for r in rows:
                 quota_pct = int(r[3] * 100)
                 tag = "FREE" if r[4] else "PAID"
-                print(
+                _log.info(
                     f"  ◈ {r[0]:<25} | Provider: {r[2]:<12} | IQ: {r[1]:<4} | 额度: {quota_pct:>3}% | {tag}"
                 )
             conn.close()
         except Exception:
-            print("  (读取算力池失败)")
+            _log.info("  (读取算力池失败)")
 
 
 if __name__ == "__main__":

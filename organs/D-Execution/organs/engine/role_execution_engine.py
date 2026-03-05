@@ -32,11 +32,16 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
+_log = logging.getLogger(__name__)
+sys.path.insert(
+
 # Import interfaces
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "interfaces")
 )
 from synapse import MessageEnvelope
+
+_log = logging.getLogger(__name__)
 
 # Import synapse registry and router
 sys.path.insert(
@@ -45,6 +50,8 @@ sys.path.insert(
 )
 from synapse_registry import SynapseRegistry, get_synapse_registry
 from synapse_router import SynapseRouter, get_synapse_router
+
+_log = logging.getLogger(__name__)
 
 # Import role components
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "D-Memory" / "organs"))

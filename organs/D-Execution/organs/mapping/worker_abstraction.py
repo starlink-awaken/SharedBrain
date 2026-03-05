@@ -27,6 +27,13 @@ Tags:
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class WorkerStatus(Enum):
+    """Worker 状态枚举"""
+
 
 
 class WorkerStatus(Enum):

@@ -29,6 +29,12 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+try:
+    from energy_ledger import EnergyLedger, InsufficientEnergyError
+
 
 try:
     from energy_ledger import EnergyLedger, InsufficientEnergyError

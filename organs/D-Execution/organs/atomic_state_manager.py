@@ -33,6 +33,9 @@ from enum import Enum
 from threading import Lock
 from typing import Any
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 
