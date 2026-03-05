@@ -12,8 +12,10 @@ sys.path.insert(0, os.environ["BOS_ROOT"])
 
 from nucleus.Z_Microkernel.organs.uri_router import Router
 from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
+from nucleus.Z_Microkernel.engine.session_manager import SessionManager
 
 app = FastAPI(title="SharedBrain B-OS Daemon")
+session_manager = SessionManager()
 
 class RpcRequest(BaseModel):
     uri: str
@@ -30,6 +32,31 @@ async def rpc_endpoint(req: RpcRequest):
         return result
     except Exception as e:
         return {"status": "error", "message": str(e)}
+
+class SessionCreateRequest(BaseModel):
+    soul_data: dict
+
+@app.post("/bos/session/create")
+async def create_session(req: SessionCreateRequest):
+    """
+    创建一个新的 Agent 会话（灵魂注入）
+    """
+    print(f"🎭 [Daemon] Creating session for role: {req.soul_data.get('identity', {}).get('role_id')}")
+    try:
+        session_id = session_manager.create_session(req.soul_data)
+        return {"status": "success", "session_id": session_id}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.get("/bos/session/{session_id}")
+async def get_session(session_id: str):
+    """
+    获取指定会话的信息
+    """
+    role = session_manager.get_current_role(session_id)
+    if role:
+        return {"status": "success", "soul": role.soul.__dict__}
+    return {"status": "error", "message": "Session not found"}
 
 async def heartbeat_loop():
     """定期向本地 Discovery DB 注册（广播）本节点的状态与能力"""
