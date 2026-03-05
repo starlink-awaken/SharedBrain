@@ -284,7 +284,7 @@ class URIRouter:
                 return http_proxy_handler
 
             # 3. 彻底未找到
-            raise KeyError(f"Resource '{resource}' not found locally or in discovery for domain '{domain}'")
+            raise KeyError(f"Resource '{resource}' not found in domain '{domain}'")
 
         except Exception as e:
             # Increment error counter
