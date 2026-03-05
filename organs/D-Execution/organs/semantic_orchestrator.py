@@ -181,7 +181,13 @@ class SemanticOrchestrator(BaseMembrane):
         self.default_eu_budget = default_eu_budget
 
         self._parser = VisionParser()
-        self._matcher = CapabilityMatcher()
+        
+        try:
+            from organs.D_Memory.organs.role_manager import RoleManager
+            role_mgr = RoleManager()
+            self._matcher = CapabilityMatcher(role_mgr)
+        except ImportError:
+            self._matcher = CapabilityMatcher(None) # Fallback
 
         # Ensure DB schema exists (idempotent)
         try:
