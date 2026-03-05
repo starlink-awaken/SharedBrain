@@ -10,8 +10,8 @@
 
 ## Phase 2: 愿景代谢与分形拆解 (Vision Metabolism & Fractal Breakdown)
 *遵循原则：分形与自举。深度融合 D-Logos 与现有的 IMS。*
-- [~] Task: 扩展 `Intent Metabolism System (IMS)`，复用其 IntentParticle 逻辑，实现顶层 `VisionParticle` 的解析。
-- [ ] Task: 对接 `D-Logos` 的元演化能力（MetaEvolve），将 `VisionParticle` 自动展开为分形的 `Symphony` 任务流（立项->架构->实现）。
+- [x] Task: 扩展 `Intent Metabolism System (IMS)`，复用其 IntentParticle 逻辑，实现顶层 `VisionParticle` 的解析。 [7fa575b]
+- [x] Task: 对接 `D-Logos` 的元演化能力（MetaEvolve），将 `VisionParticle` 自动展开为分形的 `Symphony` 任务流（立项->架构->实现）。 [b08383e]
 - [ ] Task: 升级 `SemanticOrchestrator`，使其能根据展开的任务 DAG，利用现有的 `CapabilityMatcher` 动态分化和招募虚拟角色（Role 分化）。
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: 愿景代谢与分形拆解' (Protocol in workflow.md)
 
