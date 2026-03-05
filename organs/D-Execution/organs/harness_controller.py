@@ -47,6 +47,7 @@ from typing import Any, Optional
 # Setup paths
 BOS_ROOT = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(BOS_ROOT))
+sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "core"))
 sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "interfaces"))
 sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "engine"))
