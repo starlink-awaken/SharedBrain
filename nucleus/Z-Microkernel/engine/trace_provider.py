@@ -38,63 +38,49 @@ class TraceProvider:
             timestamp REAL NOT NULL,
             metadata TEXT
         );
-        CREATE INDEX IF NOT EXISTS idx_trace_id ON neural_traces(trace_id);
+        -- 优化查询性能：针对 trace_id 和 timestamp 的复合索引
+        CREATE INDEX IF NOT EXISTS idx_trace_composite ON neural_traces(trace_id, timestamp);
+        CREATE INDEX IF NOT EXISTS idx_timestamp ON neural_traces(timestamp);
         """
         PersistenceProvider.initialize_db(self.db_path, schema)
 
     def record_span(self, trace_id: str, span_id: str, uri: str, status: str, duration_ms: float, agent_id: str = "UNKNOWN", parent_span_id: Optional[str] = None, metadata: Optional[Dict] = None):
         """记录一个调用跨度"""
-        record = {
-            "trace_id": trace_id,
-            "span_id": span_id,
-            "parent_span_id": parent_span_id,
-            "agent_id": agent_id,
-            "uri": uri,
-            "status": status,
-            "duration_ms": duration_ms,
-            "timestamp": time.time(),
-            "metadata": metadata or {}
-        }
-        
         if self.mode == "memory":
+            record = {
+                "trace_id": trace_id, "span_id": span_id, "parent_span_id": parent_span_id,
+                "agent_id": agent_id, "uri": uri, "status": status,
+                "duration_ms": duration_ms, "timestamp": time.time(), "metadata": metadata or {}
+            }
             with self._lock:
                 self._memory_store.append(record)
-                # 简单的大小限制
                 if len(self._memory_store) > 10000:
                     self._memory_store = self._memory_store[-5000:]
         else:
-            # 异步/批处理写入在生产环境中更佳，此处为原型简化为直接写入
-            self._write_sqlite(record)
+            # 性能调优：使用异步队列批量写入
+            self._write_async(trace_id, span_id, parent_span_id, agent_id, uri, status, duration_ms, metadata)
+
+    def _write_async(self, trace_id, span_id, parent_span_id, agent_id, uri, status, duration_ms, metadata):
+        import json
+        sql = """
+            INSERT INTO neural_traces 
+            (trace_id, span_id, parent_span_id, agent_id, uri, status, duration_ms, timestamp, metadata)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+        params = (
+            trace_id, span_id, parent_span_id, agent_id, uri, status,
+            duration_ms, time.time(), json.dumps(metadata or {})
+        )
+        queue = PersistenceProvider.get_async_queue(self.db_path)
+        queue.execute_async(sql, params)
 
     def _write_sqlite(self, record: dict):
-        import json
-        try:
-            conn = PersistenceProvider.get_connection(self.db_path)
-            with conn:
-                conn.execute(
-                    """
-                    INSERT INTO neural_traces 
-                    (trace_id, span_id, parent_span_id, agent_id, uri, status, duration_ms, timestamp, metadata)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        record["trace_id"], 
-                        record["span_id"], 
-                        record["parent_span_id"], 
-                        record["agent_id"], 
-                        record["uri"], 
-                        record["status"], 
-                        record["duration_ms"], 
-                        record["timestamp"],
-                        json.dumps(record["metadata"])
-                    )
-                )
-        except Exception as e:
-            if os.environ.get("BOS_DEBUG"):
-                print(f"⚠️ [TraceProvider] Failed to record span: {e}")
-        finally:
-            if 'conn' in locals():
-                conn.close()
+        """(已废弃) 保留以兼容旧调用，内部重定向至异步"""
+        self._write_async(
+            record["trace_id"], record["span_id"], record["parent_span_id"],
+            record["agent_id"], record["uri"], record["status"],
+            record["duration_ms"], record["metadata"]
+        )
 
 # 全局单例
 Tracer = TraceProvider(mode=os.environ.get("BOS_TRACE_MODE", "sqlite"))

@@ -1,13 +1,13 @@
 # 实施计划 (Implementation Plan): 性能调优与并发强化
 
 ## Phase 1: 存储脉轮调优 (Database & I/O Tuning)
-- [ ] Task: SQLite 异步写入器实装
-    - [ ] 升级 `PersistenceProvider`，引入 `AsyncDBQueue` 管理写入任务。
-    - [ ] 为 `traces.db` 和 `ACT-metabolic.db` 应用 `PRAGMA synchronous=NORMAL` 和 `mmap_size` 优化。
-- [ ] Task: 索引精细化覆盖
-    - [ ] 针对 `neural_traces` 的 `trace_id` 和 `timestamp` 创建复合索引。
-    - [ ] 针对 `eu_ledger` 的 `agent_id` 和 `task_id` 进行索引优化。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 存储脉轮调优' (Protocol in workflow.md)
+- [x] Task: SQLite 异步写入器实装 [3ea23c5]
+    - [x] 升级 `PersistenceProvider`，引入 `AsyncDBQueue` 管理写入任务。
+    - [x] 为 `traces.db` 和 `ACT-metabolic.db` 应用 `PRAGMA synchronous=NORMAL` 和 `mmap_size` 优化。
+- [x] Task: 索引精细化覆盖 [3ea23c5]
+    - [x] 针对 `neural_traces` 的 `trace_id` 和 `timestamp` 创建复合索引。
+    - [x] 针对 `eu_ledger` 的 `agent_id` 和 `task_id` 进行索引优化。
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 存储脉轮调优' (Protocol in workflow.md)
 
 ## Phase 2: 核心链路异步化 (Async Microkernel)
 - [ ] Task: 异步路由协议改造

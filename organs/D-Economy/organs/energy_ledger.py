@@ -62,7 +62,9 @@ class EnergyLedger(BaseMembrane):
             memo        TEXT,
             is_emergency INTEGER NOT NULL DEFAULT 0
         );
-        CREATE INDEX IF NOT EXISTS idx_ledger_agent ON eu_ledger(agent_id);
+        -- 优化性能：复合索引加速按 Agent 统计和按时间排序
+        CREATE INDEX IF NOT EXISTS idx_ledger_composite ON eu_ledger(agent_id, id DESC);
+        CREATE INDEX IF NOT EXISTS idx_ledger_timestamp ON eu_ledger(timestamp);
         """
         PersistenceProvider.initialize_db(self.db_path, schema)
         

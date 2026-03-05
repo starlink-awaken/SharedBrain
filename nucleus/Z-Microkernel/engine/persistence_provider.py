@@ -1,34 +1,121 @@
 # persistence_provider.py
 import sqlite3
 import os
-from typing import Optional
+import threading
+import queue
+import atexit
+from typing import Optional, List, Tuple, Callable
+
+class AsyncDBQueue:
+    """
+    异步数据库写入队列。
+    用于处理高频的非关键 INSERT 操作（如 Traces, Logs），通过批量写入消除 SQLite 锁竞争。
+    """
+    def __init__(self, db_path: str, batch_size: int = 50, flush_interval: float = 1.0):
+        self.db_path = db_path
+        self.batch_size = batch_size
+        self.flush_interval = flush_interval
+        self._queue = queue.Queue()
+        self._stop_event = threading.Event()
+        self._worker_thread = threading.Thread(target=self._worker_loop, daemon=True)
+        self._worker_thread.start()
+        atexit.register(self.shutdown)
+
+    def execute_async(self, sql: str, params: tuple):
+        """将写入任务放入队列"""
+        self._queue.put((sql, params))
+
+    def _worker_loop(self):
+        while not self._stop_event.is_set():
+            batch = []
+            try:
+                # 阻塞等待第一个任务，超时则进入下一次循环
+                task = self._queue.get(timeout=self.flush_interval)
+                batch.append(task)
+                # 非阻塞获取后续任务，直到达到 batch_size 或队列为空
+                while len(batch) < self.batch_size:
+                    try:
+                        batch.append(self._queue.get_nowait())
+                    except queue.Empty:
+                        break
+                        
+                if batch:
+                    self._flush_batch(batch)
+            except queue.Empty:
+                continue
+
+    def _flush_batch(self, batch: List[Tuple[str, tuple]]):
+        """批量执行写入"""
+        if not batch:
+            return
+        
+        try:
+            conn = PersistenceProvider.get_connection(self.db_path)
+            with conn:
+                for sql, params in batch:
+                    conn.execute(sql, params)
+            conn.close()
+        except Exception as e:
+            print(f"⚠️ [AsyncDBQueue] Failed to flush batch to {self.db_path}: {e}")
+
+    def shutdown(self):
+        """停止队列并强制刷入剩余数据"""
+        self._stop_event.set()
+        if self._worker_thread.is_alive():
+            self._worker_thread.join(timeout=2.0)
+            
+        # 清空剩余队列
+        batch = []
+        while not self._queue.empty():
+            try:
+                batch.append(self._queue.get_nowait())
+            except queue.Empty:
+                break
+        if batch:
+            self._flush_batch(batch)
+
 
 class PersistenceProvider:
     """
     提供标准化的 SQLite 持久化能力。
     强制启用 WAL 模式和 Busy Timeout 以增强并发安全性。
     """
+    
+    _async_queues: dict[str, AsyncDBQueue] = {}
+    _queue_lock = threading.Lock()
 
     @staticmethod
-    def get_connection(db_path: str, timeout: float = 5.0) -> sqlite3.Connection:
-        """获取启用了 WAL 模式的数据库连接"""
+    def get_connection(db_path: str, timeout: float = 10.0) -> sqlite3.Connection:
+        """获取启用了 WAL 模式和性能优化的数据库连接"""
         # 确保父目录存在
         os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
         
         conn = sqlite3.connect(db_path, timeout=timeout)
         conn.row_factory = sqlite3.Row
         
-        # 强制启用 WAL 模式 (Write-Ahead Logging)
-        # 允许读写并发，极大提升多 Agent 场景下的稳定性
+        # 并发与性能优化 PRAGMAs
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")
+        conn.execute("PRAGMA cache_size=-64000") # 64MB 缓存
+        conn.execute("PRAGMA mmap_size=268435456") # 256MB 内存映射
         
         return conn
 
     @staticmethod
+    def get_async_queue(db_path: str) -> AsyncDBQueue:
+        """获取或创建特定数据库的异步写入队列"""
+        with PersistenceProvider._queue_lock:
+            abs_path = os.path.abspath(db_path)
+            if abs_path not in PersistenceProvider._async_queues:
+                PersistenceProvider._async_queues[abs_path] = AsyncDBQueue(abs_path)
+            return PersistenceProvider._async_queues[abs_path]
+
+    @staticmethod
     def initialize_db(db_path: str, schema_sql: str) -> None:
         """初始化数据库架构"""
-        with sqlite3.connect(db_path) as conn:
-            conn.execute("PRAGMA journal_mode=WAL")
+        conn = PersistenceProvider.get_connection(db_path)
+        try:
             conn.executescript(schema_sql)
             conn.commit()
+        finally:
+            conn.close()
