@@ -112,6 +112,34 @@ class EnergyLedger(BaseMembrane):
         except Exception as e:
             return {"status": "error", "message": str(e)}
 
+    def deduct_usage(
+        self,
+        agent_id: str,
+        operation: str = "INTENT_EXECUTION",
+        ref_id: str = "",
+        usage: Optional[dict] = None,
+        cost_per_token: float = 0.001,
+    ) -> dict[str, Any]:
+        """按 token 用量扣费。usage = {prompt_tokens, completion_tokens}"""
+        usage = usage or {}
+        total_tokens = usage.get("prompt_tokens", 0) + usage.get("completion_tokens", 0)
+        amount = total_tokens * cost_per_token
+        return self._handle_consume({"agent_id": agent_id, "amount": amount, "operation": operation, "reason": f"usage ref={ref_id}"})
+
+    def deduct_eu(
+        self,
+        agent_id: str,
+        operation: str = "INTENT_EXECUTION",
+        ref_id: str = "",
+        amount: float = 1.0,
+    ) -> dict[str, Any]:
+        """按固定 EU 扣费。"""
+        return self._handle_consume({"agent_id": agent_id, "amount": amount, "operation": operation, "reason": f"deduct_eu ref={ref_id}"})
+
+    def credit_eu(self, amount: float, memo: str = "") -> dict[str, Any]:
+        """奖励 EU（负向扣除 = 增加余额）。"""
+        return self._handle_consume({"agent_id": "@System", "amount": -abs(amount), "operation": "NECTAR_REWARD", "reason": memo})
+
     def get_balance(self) -> float:
         with PersistenceProvider.get_connection(self.db_path) as conn:
             row = conn.execute("SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1").fetchone()
