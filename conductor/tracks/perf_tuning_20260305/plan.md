@@ -17,7 +17,7 @@
     - [x] 优化 `BOS-URI Lock`：实装两级锁架构（asyncio.Lock + SQLite WAL），支持更高并发的非阻塞锁等待。
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 核心链路异步化' (Protocol in workflow.md)
 
-## Phase 3: 计算与执行优化 (CPU & Subprocess Efficiency)
+## Phase 3: 计算与执行优化 (CPU & Subprocess Efficiency) [checkpoint: ec3998e]
 - [x] Task: ImmunityGuard 计算加速 [3ea23c5]
     - [x] 重构违规频次统计逻辑，使用内存 `deque` 维护滑动窗口，仅在窗口关闭时持久化。
 - [x] Task: 执行层响应优化 [3ea23c5]
