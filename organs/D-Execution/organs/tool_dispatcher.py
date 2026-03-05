@@ -171,20 +171,38 @@ class ToolDispatcher(BaseMembrane):
                 preexec_fn=preexec_limits if sys.platform != "win32" else None
             )
 
-            return {
+            # 构建初始返回对象
+            raw_data = self._parse_output(result.stdout)
+            response = {
                 "status": "success" if result.returncode == 0 else "error",
-                "data": self._parse_output(result.stdout),
+                "data": raw_data,
                 "stderr": result.stderr,
                 "exit_code": result.returncode,
+                "affordance": ""
             }
+            
+            # 引入输出整形器 (Cognitive Guardrails)
+            try:
+                # 动态导入，避免循环依赖
+                sys.path.insert(0, os.path.dirname(__file__))
+                from output_reshaper import Reshaper
+                response = Reshaper.reshape(response, final_cmd)
+            except ImportError as e:
+                print(f"⚠️ [ToolDispatcher] OutputReshaper not available: {e}")
+                
+            return response
+            
         except subprocess.TimeoutExpired:
             return {
                 "status": "error",
+                "data": "",
+                "stderr": "",
                 "message": f"Command timeout after {spec.get('timeout', 60)}s. Prevented potential hang.",
                 "exit_code": 124,
+                "affordance": "The command took too long and was killed. Consider simplifying the command, processing smaller batches, or increasing the timeout if this is a known long-running task."
             }
         except Exception as e:
-            return {"status": "error", "message": str(e), "exit_code": 1}
+            return {"status": "error", "message": str(e), "exit_code": 1, "data": "", "stderr": "", "affordance": "Check system environment or syntax."}
 
     def _parse_output(self, stdout: str) -> Any:
         """尝试解析 JSON 输出，否则返回原始文本"""
