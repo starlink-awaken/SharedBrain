@@ -50,7 +50,7 @@ from synapse_router import SynapseRouter, get_synapse_router
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "D-Memory" / "organs"))
 try:
     from role_manager import RoleManager
-    from role_profile import RoleProfile, RoleState, RoleType
+    from role_profile import RoleProfile, RoleState, RoleType  # noqa: F401
 
     HAS_ROLE_SYSTEM = True
 except ImportError:

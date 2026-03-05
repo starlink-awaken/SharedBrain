@@ -25,12 +25,12 @@ import pytest
 # ── 标准导入 ─────────────────────────────────────────────────
 
 try:
-    from workspace_manager import WorkspaceInfo, WorkspaceManager
+    from workspace_manager import WorkspaceInfo, WorkspaceManager  # noqa: F401
     from workspace_sandbox import (
         _AGENT_DISK_QUOTA_BYTES,
         DiskQuotaExceededError,
         SandboxDiff,
-        SandboxSecurityError,
+        SandboxSecurityError,  # noqa: F401
         WorkspaceSandbox,
         _file_hash,
         _get_dir_size,

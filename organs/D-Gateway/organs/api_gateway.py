@@ -17,6 +17,7 @@ Summary: 'D-Gateway RESTful API Gateway'
 import json
 import logging
 import re
+import socket
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
@@ -208,6 +209,16 @@ class APIGateway:
         self._enable_trailing_slash = enable_trailing_slash
         self._app = web.Application()
         self._setup_middleware()
+        # 注册核心系统路由
+        self.register_route(
+            APIRoute(
+                path="/api/v1/handshake",
+                methods=[HTTPMethod.POST],
+                handler=self.handshake_handler,
+                auth_required=False,  # 握手自备 Cluster Key 校验
+                description="Soul Handshake for P2P nodes",
+            )
+        )
 
     def register_route(self, route: APIRoute):
         """
@@ -397,6 +408,22 @@ class APIGateway:
             "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
             "Access-Control-Max-Age": "86400",
         }
+
+    async def handshake_handler(self, request: "APIRequest") -> APIResponse:
+        """处理来自其他节点的灵魂握手请求 (Phase 1 Task 2)"""
+        try:
+            from .soul_handshake import SoulHandshake
+
+            # 假设网关启动时设置了本地 Node ID
+            local_node_id = os.environ.get("BOS_NODE_ID", socket.gethostname())
+            handshaker = SoulHandshake(node_id=local_node_id)
+
+            result = handshaker.verify_handshake(request.body)
+            return APIResponse.ok(result, message="Handshake verified")
+        except ValueError as e:
+            return APIResponse.error(str(e), status_code=401, code="auth_failed")
+        except Exception as e:
+            return APIResponse.error(str(e), status_code=500)
 
     async def start(self, host: str = "0.0.0.0", port: int = 8080):
         """

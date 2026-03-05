@@ -64,7 +64,7 @@ def test_semantic_search(memory):
         pytest.skip("numpy not installed, skipping semantic search test")
 
     try:
-        import sentence_transformers
+        import sentence_transformers  # noqa: F401
     except ImportError:
         # Mock the EmbeddingEngine for this test
         from embedding_engine import EmbeddingEngine

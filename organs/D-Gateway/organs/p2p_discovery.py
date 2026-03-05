@@ -9,6 +9,7 @@ Constraint: '[!!] P2P_DISCOVERY'
 Summary: 'P2P 节点发现引擎 - 基于 UDP 广播'
 ---
 """
+import asyncio
 import json
 import logging
 import socket
@@ -16,7 +17,10 @@ import threading
 import time
 from typing import Any
 
+from .soul_handshake import SoulHandshake
+
 logger = logging.getLogger("bos.p2p_discovery")
+
 
 class P2PDiscovery:
     """
@@ -50,7 +54,9 @@ class P2PDiscovery:
         self._thread_broadcast = threading.Thread(target=self._broadcast_loop, daemon=True)
         self._thread_broadcast.start()
 
-        logger.info(f"📡 [P2PDiscovery] Node {self.node_id} started discovery engine on port {self.broadcast_port}")
+        logger.info(
+            f"📡 [P2PDiscovery] Node {self.node_id} started discovery engine on port {self.broadcast_port}"
+        )
 
     def stop(self):
         """停止 P2P 发现服务"""
@@ -74,11 +80,11 @@ class P2PDiscovery:
                     "action": "ANNOUNCE",
                     "node_id": self.node_id,
                     "service_port": self.port,
-                    "timestamp": time.time()
+                    "timestamp": time.time(),
                 }
-                msg = json.dumps(payload).encode('utf-8')
-                sock.sendto(msg, ('<broadcast>', self.broadcast_port))
-                sock.sendto(msg, ('127.255.255.255', self.broadcast_port)) # for local testing
+                msg = json.dumps(payload).encode("utf-8")
+                sock.sendto(msg, ("<broadcast>", self.broadcast_port))
+                sock.sendto(msg, ("127.255.255.255", self.broadcast_port))  # for local testing
             except Exception as e:
                 logger.debug(f"Broadcast error: {e}")
 
@@ -93,7 +99,7 @@ class P2PDiscovery:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
 
         try:
-            sock.bind(('', self.broadcast_port))
+            sock.bind(("", self.broadcast_port))
         except Exception as e:
             logger.error(f"P2P listen bind failed: {e}")
             return
@@ -103,18 +109,16 @@ class P2PDiscovery:
         while self.running:
             try:
                 data, addr = sock.recvfrom(1024)
-                msg = json.loads(data.decode('utf-8'))
+                msg = json.loads(data.decode("utf-8"))
 
                 if msg.get("action") == "ANNOUNCE":
                     remote_node_id = msg.get("node_id")
                     if remote_node_id and remote_node_id != self.node_id:
-                        with self.lock:
-                            # 记录或更新节点信息
-                            self.discovered_nodes[remote_node_id] = {
-                                "ip": addr[0],
-                                "port": msg.get("service_port"),
-                                "last_seen": time.time()
-                            }
+                        # 转换异步调用
+                        asyncio.run_coroutine_threadsafe(
+                            self._handle_new_node(remote_node_id, addr[0], msg.get("service_port")),
+                            asyncio.get_event_loop(),
+                        )
             except TimeoutError:
                 pass
             except json.JSONDecodeError:
@@ -123,6 +127,45 @@ class P2PDiscovery:
                 logger.debug(f"Listen error: {e}")
 
         sock.close()
+
+    async def _handle_new_node(self, node_id: str, ip: str, port: int):
+        """处理新发现的节点：发起灵魂握手"""
+        with self.lock:
+            if (
+                node_id in self.discovered_nodes
+                and self.discovered_nodes[node_id].get("handshake_status") == "COMPLETED"
+            ):
+                return  # Already done
+
+            self.discovered_nodes[node_id] = {
+                "ip": ip,
+                "port": port,
+                "last_seen": time.time(),
+                "handshake_status": "INITIATED",
+            }
+
+        # 异步发起握手
+        handshaker = SoulHandshake(node_id=self.node_id)
+        result = await handshaker.initiate_handshake(ip, port)
+
+        if result:
+            with self.lock:
+                self.discovered_nodes[node_id]["handshake_status"] = "COMPLETED"
+                self.discovered_nodes[node_id]["capabilities"] = result.get("capabilities")
+
+            # 注册到微内核 NodeRegistry
+            try:
+                import sys
+
+                root = os.environ.get("BOS_ROOT", os.getcwd())
+                kernel_path = os.path.join(root, "nucleus/Z-Microkernel/organs")
+                if kernel_path not in sys.path:
+                    sys.path.insert(0, kernel_path)
+                from node_registry import Registry
+
+                Registry.register_node(node_id, ip, port, result.get("capabilities"), verified=True)
+            except Exception as e:
+                logger.error(f"Failed to register node in Kernel: {e}")
 
     def get_discovered_nodes(self) -> dict[str, dict]:
         """获取当前发现的活跃节点 (滤除过期节点)"""

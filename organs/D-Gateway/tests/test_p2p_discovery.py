@@ -1,7 +1,5 @@
 import os
-import socket
 import sys
-import threading
 import time
 import unittest
 from pathlib import Path
@@ -17,6 +15,7 @@ try:
     from p2p_discovery import P2PDiscovery
 except ImportError:
     P2PDiscovery = None
+
 
 class TestP2PDiscovery(unittest.TestCase):
     def setUp(self):
@@ -44,6 +43,7 @@ class TestP2PDiscovery(unittest.TestCase):
         finally:
             node_a.stop()
             node_b.stop()
+
 
 if __name__ == "__main__":
     unittest.main()

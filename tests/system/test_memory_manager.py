@@ -25,8 +25,8 @@ import pytest
 
 # 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
 try:
-    from archetype_loader import ArchetypeLoader, get_archetype_loader
-    from memory_manager import MemoryManager, _ConnectionPool
+    from archetype_loader import ArchetypeLoader, get_archetype_loader  # noqa: F401
+    from memory_manager import MemoryManager, _ConnectionPool  # noqa: F401
 except ImportError:
     # 兼容性回退
     root_path = Path(__file__).parent.parent.parent.parent

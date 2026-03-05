@@ -43,7 +43,9 @@ class IWorker(ABC):
         pass
 
 
-from .role import IRole, Role, SoulSchema
+from .role import IRole as IRole
+from .role import Role as Role
+from .role import SoulSchema as SoulSchema
 
 
 class IMemory(ABC):

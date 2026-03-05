@@ -29,7 +29,7 @@ import pytest
 
 # 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
 try:
-    from base_membrane import BaseMembrane
+    from base_membrane import BaseMembrane  # noqa: F401
     from immunity_guard import ImmunityGuard
 except ImportError:
     # 兼容性回退
