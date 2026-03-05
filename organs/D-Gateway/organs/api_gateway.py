@@ -231,6 +231,16 @@ class APIGateway:
             )
         )
 
+        self.register_route(
+            APIRoute(
+                path="/api/v1/memory/fact_graph",
+                methods=[HTTPMethod.GET],
+                handler=self.fact_graph_query_handler,
+                auth_required=False,
+                description="Federated FactGraph Query"
+            )
+        )
+
     def register_route(self, route: APIRoute):
         """
         注册 API 路由
@@ -464,6 +474,40 @@ class APIGateway:
                 "result": "Remote execution simulated successfully",
                 "task_id": payload.get("task_id", "unknown")
             })
+        except Exception as e:
+            return APIResponse.error(str(e), status_code=500)
+
+
+    async def fact_graph_query_handler(self, request: 'APIRequest') -> APIResponse:
+        """处理远程节点发来的 FactGraph 查询请求 (Phase 3 Task 2)"""
+        import os
+        expected_key = os.environ.get('BOS_CLUSTER_KEY', 'DEFAULT_SECRET_KEY')
+        auth_header = request.headers.get('Authorization', '')
+        if auth_header != f"Bearer {expected_key}":
+            return APIResponse.error("Invalid Cluster Key", status_code=401)
+            
+        try:
+            # 简化：动态加载 D-Memory 的 fact_graph
+            import sys
+            root = os.environ.get("BOS_ROOT", os.getcwd())
+            memory_path = os.path.join(root, "organs/D-Memory/organs")
+            if memory_path not in sys.path:
+                sys.path.insert(0, memory_path)
+                
+            from fact_graph import FactGraph
+            fg = FactGraph()
+            
+            # 使用查询参数或 body 来做过滤
+            entity = request.query_params.get("entity", "")
+            
+            if entity:
+                results = fg.query_subgraph(entity, max_depth=1)
+            else:
+                results = {"nodes": [], "edges": []}
+                
+            logger.info(f"🧠 [FactGraph Federation] Query from remote for entity: {entity}")
+            return APIResponse.ok(results)
+            
         except Exception as e:
             return APIResponse.error(str(e), status_code=500)
 
