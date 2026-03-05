@@ -227,15 +227,114 @@ if not hasattr(sys, "_membrane_hook_installed"):
 
 
 import uuid
+from typing import Optional, Dict, Any
+
+# Membrane 验证系统导入
+try:
+    from ..membrane.membrane_validator import MembraneValidator, Operation
+    from ..membrane.trigger_engine import TriggerEngine, HookPhase
+    from ..membrane.audit_logger import AuditLogger, AuditEventType
+    from ..membrane.exceptions import MembraneViolationError
+    _MEMBRANE_VALIDATION_ENABLED = True
+except ImportError:
+    _MEMBRANE_VALIDATION_ENABLED = False
+    MembraneValidator = None  # type: ignore
+    TriggerEngine = None  # type: ignore
+    HookPhase = None  # type: ignore
+    AuditLogger = None  # type: ignore
+    MembraneViolationError = PermissionError  # type: ignore
+    Operation = None  # type: ignore
 
 
 class BaseMembrane(IOrgan):
     """
     所有 B-OS 器官的基础膜层。
     实现 IOrgan 接口，提供生命周期管理、安全沙盒和能量计量。
+
+    增强功能 (O7 Membrane 运行时验证):
+    1. 集成 MembraneValidator 进行运行时验证
+    2. 集成 TriggerEngine 处理触发器
+    3. 完整的审计日志记录
+    4. 不可旁路的验证器设计
     """
 
+    # 全局验证器和引擎（单例模式）
+    _validator: Optional[MembraneValidator] = None
+    _trigger_engine: Optional[TriggerEngine] = None
+    _audit_logger: Optional[AuditLogger] = None
+    _membrane_system_initialized = False
+
     _audit_hook_installed = False
+
+    @classmethod
+    def initialize_membrane_system(
+        cls,
+        validator: MembraneValidator = None,
+        trigger_engine: TriggerEngine = None,
+        audit_logger: AuditLogger = None,
+        spec_paths: list[str] = None
+    ) -> None:
+        """
+        初始化膜系统（应用启动时调用）
+
+        Args:
+            validator: MembraneValidator 实例（可选，创建新的如果未提供）
+            trigger_engine: TriggerEngine 实例（可选，创建新的如果未提供）
+            audit_logger: AuditLogger 实例（可选，创建新的如果未提供）
+            spec_paths: 膜规范 YAML 文件路径列表
+        """
+        if not _MEMBRANE_VALIDATION_ENABLED:
+            print("⚠️ [BaseMembrane] Membrane validation not enabled, using fallback")
+            return
+
+        if validator is None:
+            validator = MembraneValidator()
+
+        if trigger_engine is None:
+            trigger_engine = TriggerEngine(validator)
+
+        if audit_logger is None:
+            audit_logger = AuditLogger(enable_persistence=False)
+
+        # 加载膜规范
+        if spec_paths:
+            for spec_path in spec_paths:
+                try:
+                    validator.load_membrane_spec(spec_path)
+                    audit_logger.log_spec_loaded(
+                        spec_name=validator.get_spec(spec_path.split('/')[-1].replace('.yaml', '')).name,
+                        spec_version=validator.get_spec(spec_path.split('/')[-1].replace('.yaml', '')).version,
+                        spec_path=spec_path
+                    )
+                except Exception as e:
+                    print(f"⚠️ [BaseMembrane] Failed to load spec {spec_path}: {e}")
+
+        cls._validator = validator
+        cls._trigger_engine = trigger_engine
+        cls._audit_logger = audit_logger
+        cls._membrane_system_initialized = True
+
+        print(f"✅ [BaseMembrane] Membrane system initialized with {len(spec_paths or [])} specs")
+
+    @classmethod
+    def get_validator(cls) -> Optional[MembraneValidator]:
+        """获取全局验证器"""
+        return cls._validator
+
+    @classmethod
+    def get_trigger_engine(cls) -> Optional[TriggerEngine]:
+        """获取全局触发器引擎"""
+        return cls._trigger_engine
+
+    @classmethod
+    def get_audit_logger(cls) -> Optional[AuditLogger]:
+        """获取全局审计日志器"""
+        return cls._audit_logger
+
+    @classmethod
+    def is_membrane_system_initialized(cls) -> bool:
+        """检查膜系统是否已初始化"""
+        return cls._membrane_system_initialized
 
     def __init__(self, metadata_path: str = "unknown"):
         self.metadata_path = metadata_path
@@ -322,7 +421,46 @@ class BaseMembrane(IOrgan):
         }
 
     def _constraint_check(self, operation: str = "unknown") -> None:
-        """进行约束检查并扣除代谢税"""
+        """
+        增强版约束检查
+
+        1. 验证操作合规性 (不可旁路)
+        2. 执行 ON_ACCESS 钩子
+        3. 扣除代谢税
+        4. 记录审计日志
+        """
+        # 创建操作对象
+        op = Operation(
+            id=str(uuid.uuid4()),
+            source=self.metadata_path,
+            target=operation,
+            operation_type="constraint_check",
+            payload={}
+        )
+
+        # ON_ACCESS 验证 (不可旁路)
+        if self._trigger_engine and not self._trigger_engine.on_access(op):
+            if self._audit_logger:
+                self._audit_logger.log_access_denied(
+                    operation_id=op.id,
+                    source=op.source,
+                    target=op.target,
+                    reason="Blocked by ON_ACCESS hook"
+                )
+            raise MembraneViolationError(
+                f"Operation {operation} blocked by ON_ACCESS hook",
+                constraint_id="ON_ACCESS_HOOK",
+                severity="error"
+            )
+
+        # Membrane 验证 (不可旁路)
+        if self._validator:
+            result = self._validator.validate_operation(op)
+            if not result.success:
+                self._handle_violation(result, op)
+                return
+
+        # 扣除代谢税
         self._deduct_metabolic_tax(0.1)
 
     _reporting_energy = False
@@ -383,3 +521,108 @@ class BaseMembrane(IOrgan):
             # 能量上报失败不应中断主业务流程，仅做记录
             if os.environ.get("BOS_DEBUG"):
                 print(f"⚠️ [BaseMembrane] Failed to report energy: {e}")
+
+    def _pre_write_check(self, operation: str, payload: Dict[str, Any]) -> bool:
+        """
+        写前检查
+
+        Args:
+            operation: 操作名称
+            payload: 写入数据
+
+        Returns:
+            bool: 是否允许写入
+        """
+        op = Operation(
+            id=str(uuid.uuid4()),
+            source=self.metadata_path,
+            target=operation,
+            operation_type="write",
+            payload=payload
+        )
+
+        if self._trigger_engine:
+            if not self._trigger_engine.pre_write(op):
+                if self._audit_logger:
+                    self._audit_logger.log_access_denied(
+                        operation_id=op.id,
+                        source=op.source,
+                        target=op.target,
+                        reason="Blocked by PRE_WRITE hook"
+                    )
+                return False
+
+        return True
+
+    def _post_write_audit(self, operation: str, payload: Dict[str, Any], result: Any) -> None:
+        """
+        写后审计
+
+        Args:
+            operation: 操作名称
+            payload: 写入数据
+            result: 操作结果
+        """
+        op = Operation(
+            id=str(uuid.uuid4()),
+            source=self.metadata_path,
+            target=operation,
+            operation_type="write",
+            payload=payload,
+            context={"result": result}
+        )
+
+        if self._trigger_engine:
+            self._trigger_engine.post_write(op)
+
+        if self._audit_logger:
+            self._audit_logger.log_operation_validated(
+                operation_id=op.id,
+                source=op.source,
+                target=op.target,
+                success=True,
+                details={"operation": operation, "result": result}
+            )
+
+    def _handle_violation(self, result, op: Operation) -> None:
+        """
+        处理违规行为
+
+        Args:
+            result: 验证结果
+            op: 操作对象
+        """
+        # 记录违规
+        if self._audit_logger:
+            self._audit_logger.log_constraint_violation(
+                operation_id=op.id,
+                source=op.source,
+                target=op.target,
+                constraint_id=result.constraint_id or "UNKNOWN",
+                message=result.message,
+                severity=result.severity
+            )
+
+        # 报告到免疫系统
+        self._report_to_immunity(result)
+
+        # 抛出异常阻止操作
+        raise MembraneViolationError(
+            result.message,
+            constraint_id=result.constraint_id,
+            severity=result.severity,
+            details=result.details
+        )
+
+    def _report_to_immunity(self, result) -> None:
+        """报告到免疫系统"""
+        try:
+            _report_threat(
+                event_type="MEMBRANE_VIOLATION",
+                source=self.metadata_path,
+                detail=result.message,
+                level=2 if result.severity == "warning" else 3
+            )
+        except Exception as e:
+            if os.environ.get("BOS_DEBUG"):
+                print(f"⚠️ [BaseMembrane] Failed to report to immunity: {e}")

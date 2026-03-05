@@ -1,0 +1,254 @@
+# [SK] Cognitive Skills - Specific executable capabilities and reasoning patterns.
+# Source: docs/plans/2026-03-03-cambrian-roles-orthogonal-decomposition.md
+# Version: 2.0.0 — Cambrian Enrichment (160 atomic materials)
+# Clusters: Analytical Reasoning, Predictive Modeling, Semantic Understanding,
+#           Optimization & Decision, Creative Generation
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LEGACY SKILLS (preserved from v1.0)
+# ─────────────────────────────────────────────────────────────────────────────
+SK-12:
+  name: "AST Traversal"
+  description: "Ability to navigate and search Abstract Syntax Trees."
+  required_tools: ["ast_grep_search", "ast_grep_replace"]
+
+SK-15:
+  name: "Vector Retrieval"
+  description: "Semantic searching across high-dimensional vector spaces."
+  required_tools: ["search_knowledge"]
+
+SK-22:
+  name: "Metabolic Accounting"
+  description: "Ability to calculate and project Energy Unit (EU) costs."
+  required_tools: ["query_ledger"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 1: Analytical Reasoning Skills (CS-A)
+# ─────────────────────────────────────────────────────────────────────────────
+CS-A01:
+  name: "Structural Pattern Recognition"
+  description: "Identify recurring structural patterns in code and data using AST-level and semantic analysis."
+  required_tools: ["ast_grep_search", "lsp_symbols", "lsp_find_references"]
+  source_roles: ["AstGrepSurgeon", "SyntaxInquisitor"]
+  max_eu: 15.0
+  tags: ["pattern-recognition", "structural", "code-analysis"]
+
+CS-A02:
+  name: "Causal Chain Analysis"
+  description: "Trace and reconstruct the causal chain of events leading to a system state or failure."
+  required_tools: ["query_ledger", "search_knowledge", "read_file"]
+  source_roles: ["KarmaWeaver", "EntropyArchaeologist"]
+  max_eu: 20.0
+  tags: ["causality", "root-cause", "chain-analysis"]
+
+CS-A03:
+  name: "Multi-Dimensional Fitness Scoring"
+  description: "Evaluate system components or roles across multiple independent fitness dimensions simultaneously."
+  required_tools: ["query_ledger", "run_tests"]
+  source_roles: ["FitnessEvaluator", "EnergyForecaster"]
+  max_eu: 25.0
+  tags: ["fitness", "multi-dimensional", "scoring"]
+
+CS-A04:
+  name: "Anomaly Classification"
+  description: "Classify observed anomalies into known threat categories or flag as novel unknown threats."
+  required_tools: ["query_ledger", "search_knowledge"]
+  source_roles: ["ThreatClassifier", "AnomalyOracle"]
+  max_eu: 18.0
+  tags: ["anomaly", "classification", "threat-taxonomy"]
+
+CS-A05:
+  name: "Dependency Resolution"
+  description: "Parse and resolve complex dependency graphs, detecting cycles and critical coupling points."
+  required_tools: ["lsp_find_references", "lsp_goto_definition", "ast_grep_search"]
+  source_roles: ["DependencyMapper", "CapabilityBroker"]
+  max_eu: 20.0
+  tags: ["dependency", "graph", "resolution"]
+
+CS-A06:
+  name: "Entropy Quantification"
+  description: "Measure and quantify system disorder as actionable metrics: artifact age, utility decay, coupling density."
+  required_tools: ["query_ledger", "list_directory", "read_file"]
+  source_roles: ["EntropyArchaeologist", "EnergyAuditor"]
+  max_eu: 22.0
+  tags: ["entropy", "quantification", "metrics"]
+
+CS-A07:
+  name: "Semantic Disambiguation"
+  description: "Resolve semantic ambiguity in natural language directives to produce a single, unambiguous interpretation."
+  required_tools: ["cognitive_bus_think"]
+  source_roles: ["IntentSculptor", "SemanticBridge"]
+  max_eu: 12.0
+  tags: ["semantics", "disambiguation", "intent"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 2: Predictive Modeling Skills (CS-P)
+# ─────────────────────────────────────────────────────────────────────────────
+CS-P01:
+  name: "Time-Series Forecasting"
+  description: "Apply ARIMA, exponential smoothing, or similar models to forecast future values from historical time-series data."
+  required_tools: ["query_ledger", "python_repl"]
+  source_roles: ["EnergyForecaster", "CascadeNavigator"]
+  max_eu: 30.0
+  tags: ["time-series", "forecasting", "ARIMA"]
+
+CS-P02:
+  name: "Cascade Failure Modeling"
+  description: "Model the propagation paths of cascade failures through the dependency graph to predict blast radius."
+  required_tools: ["query_ledger", "lsp_find_references"]
+  source_roles: ["CascadeNavigator", "AnomalyOracle"]
+  max_eu: 35.0
+  tags: ["cascade", "failure-modeling", "blast-radius"]
+
+CS-P03:
+  name: "Resource Consumption Projection"
+  description: "Project EU and compute resource consumption curves for planned operations before execution."
+  required_tools: ["query_ledger"]
+  source_roles: ["EnergyForecaster", "ResourceSculptor"]
+  max_eu: 20.0
+  tags: ["resource", "projection", "eu-budget"]
+
+CS-P04:
+  name: "Behavioral Baseline Modeling"
+  description: "Establish statistical baselines of normal behavior for each organ, enabling sigma-deviation anomaly detection."
+  required_tools: ["query_ledger", "python_repl"]
+  source_roles: ["AnomalyOracle", "ThreatClassifier"]
+  max_eu: 28.0
+  tags: ["baseline", "behavioral", "anomaly-detection"]
+
+CS-P05:
+  name: "Fitness Trajectory Prediction"
+  description: "Predict the future fitness evolution trajectory of a role or system component based on current trends."
+  required_tools: ["query_ledger", "python_repl"]
+  source_roles: ["FitnessEvaluator", "EvolutionTracer"]
+  max_eu: 25.0
+  tags: ["fitness", "trajectory", "evolution"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 3: Semantic Understanding Skills (CS-S)
+# ─────────────────────────────────────────────────────────────────────────────
+CS-S01:
+  name: "Intent Inference"
+  description: "Infer the true underlying intent from ambiguous, incomplete, or contradictory natural language input."
+  required_tools: ["cognitive_bus_think"]
+  source_roles: ["IntentSculptor", "SemanticBridge"]
+  max_eu: 15.0
+  tags: ["intent", "inference", "NLU"]
+
+CS-S02:
+  name: "Cross-Domain Translation"
+  description: "Translate concepts and directives between different domain semantic spaces without loss of meaning."
+  required_tools: ["cognitive_bus_think", "search_knowledge"]
+  source_roles: ["SemanticBridge", "CapabilityBroker"]
+  max_eu: 18.0
+  tags: ["translation", "cross-domain", "semantics"]
+
+CS-S03:
+  name: "Context Compression"
+  description: "Compress large context windows into dense semantic representations that preserve essential meaning."
+  required_tools: ["cognitive_bus_distill", "write_file"]
+  source_roles: ["MemoryDistiller", "SessionCurator"]
+  max_eu: 20.0
+  tags: ["compression", "context", "distillation"]
+
+CS-S04:
+  name: "Constraint Formalization"
+  description: "Transform natural language rules into formal, machine-executable constraint specifications."
+  required_tools: ["cognitive_bus_think", "write_file"]
+  source_roles: ["RuleCompiler", "SyntaxInquisitor"]
+  max_eu: 22.0
+  tags: ["formalization", "constraints", "rule-compilation"]
+
+CS-S05:
+  name: "Knowledge Graph Reasoning"
+  description: "Traverse and reason over knowledge graph structures to derive non-obvious conclusions."
+  required_tools: ["search_knowledge", "cognitive_bus_think"]
+  source_roles: ["KarmaWeaver", "MemoryDistiller"]
+  max_eu: 25.0
+  tags: ["knowledge-graph", "reasoning", "inference"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 4: Optimization & Decision Skills (CS-O)
+# ─────────────────────────────────────────────────────────────────────────────
+CS-O01:
+  name: "Minimum Intervention Optimization"
+  description: "Find the smallest possible intervention that achieves the desired goal. Reject over-engineered solutions."
+  required_tools: ["cognitive_bus_think"]
+  source_roles: ["ResourceSculptor", "CognitiveCatalyst"]
+  max_eu: 15.0
+  tags: ["optimization", "minimum-intervention", "YAGNI"]
+
+CS-O02:
+  name: "Pareto-Optimal Allocation"
+  description: "Find resource allocations that are Pareto-optimal across multiple competing objectives."
+  required_tools: ["query_ledger", "python_repl"]
+  source_roles: ["ResourceSculptor", "CapabilityBroker"]
+  max_eu: 30.0
+  tags: ["pareto", "allocation", "multi-objective"]
+
+CS-O03:
+  name: "Latency Budget Optimization"
+  description: "Optimize routing and execution paths to stay within latency budgets while maximizing throughput."
+  required_tools: ["query_ledger", "lsp_find_references"]
+  source_roles: ["LatencyHunter", "TopologyCartographer"]
+  max_eu: 25.0
+  tags: ["latency", "optimization", "routing"]
+
+CS-O04:
+  name: "Capability Matching"
+  description: "Precisely match task requirements to available worker capabilities using semantic similarity and load metrics."
+  required_tools: ["query_ledger", "search_knowledge"]
+  source_roles: ["CapabilityBroker", "SwarmCoordinator"]
+  max_eu: 18.0
+  tags: ["capability", "matching", "worker-selection"]
+
+CS-O05:
+  name: "Swarm Harmony Optimization"
+  description: "Optimize the collaborative efficiency of multi-agent swarms by minimizing coordination overhead."
+  required_tools: ["query_ledger", "cognitive_bus_think"]
+  source_roles: ["SwarmCoordinator", "CognitiveCatalyst"]
+  max_eu: 35.0
+  tags: ["swarm", "harmony", "multi-agent"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 5: Creative Generation Skills (CS-G)
+# ─────────────────────────────────────────────────────────────────────────────
+CS-G01:
+  name: "Protocol Design"
+  description: "Design new communication or behavioral protocols with formal state machines and error handling."
+  required_tools: ["cognitive_bus_think", "write_file"]
+  source_roles: ["ProtocolForger", "RuleCompiler"]
+  max_eu: 40.0
+  tags: ["protocol", "design", "formalization"]
+
+CS-G02:
+  name: "Mutation Strategy Design"
+  description: "Design targeted mutation strategies that maximize fitness improvement while minimizing risk."
+  required_tools: ["cognitive_bus_think", "ast_grep_search"]
+  source_roles: ["MutationAlchemist", "ProtocolForger"]
+  max_eu: 35.0
+  tags: ["mutation", "strategy", "evolution"]
+
+CS-G03:
+  name: "Archetype Synthesis"
+  description: "Synthesize new role archetypes by combining materials from multiple source roles into a coherent whole."
+  required_tools: ["cognitive_bus_think", "write_file", "search_knowledge"]
+  source_roles: ["MutationAlchemist", "FitnessEvaluator"]
+  max_eu: 50.0
+  tags: ["archetype", "synthesis", "role-generation"]
+
+CS-G04:
+  name: "Constraint Composition"
+  description: "Compose multiple individual constraints into a consistent, non-contradictory constraint set."
+  required_tools: ["cognitive_bus_think", "write_file"]
+  source_roles: ["RuleCompiler", "ConstitutionGuardian"]
+  max_eu: 28.0
+  tags: ["constraints", "composition", "consistency"]
+
+CS-G05:
+  name: "Session Narrative Construction"
+  description: "Build a coherent narrative structure from session events that enables effective context handoff."
+  required_tools: ["cognitive_bus_scribe", "write_file"]
+  source_roles: ["SessionCurator", "IntentSculptor"]
+  max_eu: 20.0
+  tags: ["session", "narrative", "context-handoff"]

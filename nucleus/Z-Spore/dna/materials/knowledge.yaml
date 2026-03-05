@@ -1,0 +1,496 @@
+# [DK] Domain Knowledge - Pointers to specific systemic contexts and expertise domains.
+# Source: docs/plans/2026-03-03-cambrian-roles-orthogonal-decomposition.md
+# Version: 2.0.0 — Cambrian Enrichment (160 atomic materials)
+# Clusters: Code & Syntax, System Architecture, Security & Immunity,
+#           Economy & Energy, Cognitive & Memory, Evolution & Genesis, Semantic & Intent
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LEGACY KNOWLEDGE (preserved from v1.0)
+# ─────────────────────────────────────────────────────────────────────────────
+DK-02:
+  name: "B-OS Memory Model"
+  pointer: "bos://memory/core_architecture"
+
+DK-14:
+  name: "Rule-R Energy Ledger Protocol"
+  pointer: "nucleus/Z-Core/L2-Law/L2-Rule-R.md"
+
+DK-19:
+  name: "MCP Client Protocol"
+  pointer: "https://modelcontextprotocol.io"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 1: Code & Syntax Knowledge (DK-C)
+# ─────────────────────────────────────────────────────────────────────────────
+DK-C01:
+  name: "AST Theory"
+  description: "Abstract Syntax Tree structures for Python and TypeScript; visitor patterns; tree transformation algorithms."
+  pointer: "https://docs.python.org/3/library/ast.html"
+  specific_knowledge:
+    - "Python AST node types: Module, FunctionDef, ClassDef, Assign, Call, etc."
+    - "TypeScript AST via ts-morph or typescript compiler API"
+    - "Visitor pattern for AST traversal"
+    - "Tree transformation: replace, insert, delete nodes"
+    - "ast-grep pattern syntax: $VAR, $$$, metavariables"
+  source_roles: ["AstGrepSurgeon"]
+  tags: ["ast", "python", "typescript", "code-analysis"]
+
+DK-C02:
+  name: "Static Analysis"
+  description: "Linting rules (ruff, mypy); type inference; control flow analysis; data flow analysis."
+  pointer: "nucleus/Z-Core/L2-Law/"
+  specific_knowledge:
+    - "ruff rule codes: E, W, F, B, C, N, etc."
+    - "mypy type checking: strict mode, ignore comments, type stubs"
+    - "Control flow graph (CFG) construction"
+    - "Data flow analysis: reaching definitions, live variables"
+    - "pyproject.toml configuration for ruff and mypy"
+  source_roles: ["AstGrepSurgeon", "SyntaxInquisitor"]
+  tags: ["static-analysis", "linting", "type-checking"]
+
+DK-C03:
+  name: "Code Smell Taxonomy"
+  description: "Anti-patterns, code smells, technical debt indicators; refactoring patterns from Fowler's catalog."
+  pointer: "https://refactoring.guru/refactoring/smells"
+  specific_knowledge:
+    - "Bloaters: Long Method, Large Class, Primitive Obsession, Long Parameter List"
+    - "OO Abusers: Switch Statements, Temporary Field, Refused Bequest"
+    - "Change Preventers: Divergent Change, Shotgun Surgery, Parallel Inheritance"
+    - "Dispensables: Comments, Duplicate Code, Lazy Class, Dead Code"
+    - "Couplers: Feature Envy, Inappropriate Intimacy, Message Chains"
+  source_roles: ["AstGrepSurgeon", "MutationAlchemist"]
+  tags: ["code-smells", "anti-patterns", "refactoring"]
+
+DK-C04:
+  name: "Grammar Formalism"
+  description: "BNF/EBNF grammars; parser theory; formal language theory for rule compilation."
+  pointer: "nucleus/Z-Core/L2-Law/"
+  specific_knowledge:
+    - "BNF notation: terminals, non-terminals, production rules"
+    - "EBNF extensions: repetition, optionality, grouping"
+    - "LL(k) and LR(k) parsing strategies"
+    - "Recursive descent parsing implementation"
+    - "Formal language classes: regular, context-free, context-sensitive"
+  source_roles: ["SyntaxInquisitor", "RuleCompiler"]
+  tags: ["grammar", "parsing", "formal-languages"]
+
+DK-C05:
+  name: "Mutation Testing"
+  description: "Mutation operators; equivalent mutations; mutation score calculation for test suite quality."
+  pointer: "https://mutmut.readthedocs.io/"
+  specific_knowledge:
+    - "Mutation operators: AOR, ROR, COR, LCR, UOI, SDL"
+    - "Equivalent mutations: mutations that don't change behavior"
+    - "Mutation score = killed_mutants / total_mutants"
+    - "Surviving mutants indicate test suite weaknesses"
+    - "Higher-order mutations: combining multiple operators"
+  source_roles: ["MutationAlchemist", "FitnessEvaluator"]
+  tags: ["mutation-testing", "test-quality", "fitness"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 2: System Architecture Knowledge (DK-SA)
+# ─────────────────────────────────────────────────────────────────────────────
+DK-SA01:
+  name: "Microkernel Architecture"
+  description: "B-OS microkernel design patterns; organ isolation; BOS-URI routing; BaseMembrane contract."
+  pointer: "nucleus/Z-Microkernel/"
+  specific_knowledge:
+    - "BOS-URI protocol: bos://domain/resource/action"
+    - "BaseMembrane: sandbox interception, metabolic tax, audit hooks"
+    - "Organ isolation: each organ is a self-contained unit"
+    - "CognitiveBus: semantic routing between organs"
+    - "7-Chakra fractal: Z-Spore, Z-Core, Z-Microkernel, D-Domains"
+  source_roles: ["TopologyCartographer", "DependencyMapper"]
+  tags: ["microkernel", "bos-uri", "architecture"]
+
+DK-SA02:
+  name: "Graph Theory"
+  description: "Directed graphs; DAGs; cycle detection; shortest path algorithms; centrality measures."
+  pointer: "https://networkx.org/documentation/stable/"
+  specific_knowledge:
+    - "Directed Acyclic Graphs (DAGs) for dependency modeling"
+    - "Cycle detection: DFS-based Tarjan's algorithm"
+    - "Shortest path: Dijkstra, Bellman-Ford, A*"
+    - "Centrality: betweenness, closeness, PageRank"
+    - "Topological sort for dependency resolution order"
+  source_roles: ["TopologyCartographer", "DependencyMapper", "LatencyHunter"]
+  tags: ["graph-theory", "DAG", "algorithms"]
+
+DK-SA03:
+  name: "Distributed Systems"
+  description: "CAP theorem; consistency models; partition tolerance; distributed consensus for multi-organ coordination."
+  pointer: "https://martinfowler.com/articles/patterns-of-distributed-systems/"
+  specific_knowledge:
+    - "CAP theorem: Consistency, Availability, Partition Tolerance"
+    - "Eventual consistency vs. strong consistency trade-offs"
+    - "Raft consensus algorithm for leader election"
+    - "Two-phase commit for distributed transactions"
+    - "Idempotency keys for safe retry semantics"
+  source_roles: ["CascadeNavigator", "SwarmCoordinator"]
+  tags: ["distributed-systems", "CAP", "consensus"]
+
+DK-SA04:
+  name: "Fault Tolerance Patterns"
+  description: "Circuit breaker; bulkhead; retry with backoff; graceful degradation for cascade failure prevention."
+  pointer: "https://docs.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+  specific_knowledge:
+    - "Circuit breaker: CLOSED, OPEN, HALF-OPEN states"
+    - "Bulkhead: isolate failures to prevent cascade"
+    - "Exponential backoff with jitter for retries"
+    - "Graceful degradation: reduced functionality over total failure"
+    - "Health check endpoints and liveness probes"
+  source_roles: ["CascadeNavigator", "ResourceSculptor"]
+  tags: ["fault-tolerance", "circuit-breaker", "resilience"]
+
+DK-SA05:
+  name: "Performance Engineering"
+  description: "Latency percentiles (p50/p95/p99); throughput modeling; queueing theory for system optimization."
+  pointer: "bos://economy/ledger/metrics"
+  specific_knowledge:
+    - "Latency percentiles: p50 (median), p95, p99, p999"
+    - "Little's Law: L = λW (queue length = arrival rate × wait time)"
+    - "Amdahl's Law: speedup limits from parallelization"
+    - "Throughput vs. latency trade-off curves"
+    - "Profiling: flame graphs, call trees, hot paths"
+  source_roles: ["LatencyHunter", "EnergyForecaster"]
+  tags: ["performance", "latency", "throughput"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 3: Security & Immunity Knowledge (DK-SI)
+# ─────────────────────────────────────────────────────────────────────────────
+DK-SI01:
+  name: "Threat Modeling"
+  description: "STRIDE model; attack trees; threat taxonomy; zero-day classification for B-OS immunity."
+  pointer: "organs/D-Immunity/"
+  specific_knowledge:
+    - "STRIDE: Spoofing, Tampering, Repudiation, Info Disclosure, DoS, Elevation"
+    - "Attack trees: decompose threats into sub-threats"
+    - "CVSS scoring: Base, Temporal, Environmental metrics"
+    - "Zero-day classification: unknown vs. known threat patterns"
+    - "Threat actor profiles: insider, external, automated"
+  source_roles: ["ThreatClassifier", "AnomalyOracle"]
+  tags: ["threat-modeling", "STRIDE", "security"]
+
+DK-SI02:
+  name: "Behavioral Analysis"
+  description: "Statistical anomaly detection; baseline modeling; σ-deviation analysis for B-OS organs."
+  pointer: "organs/D-Immunity/"
+  specific_knowledge:
+    - "Z-score: (x - μ) / σ for deviation measurement"
+    - "EWMA (Exponentially Weighted Moving Average) for dynamic baselines"
+    - "Isolation Forest for unsupervised anomaly detection"
+    - "Mahalanobis distance for multivariate anomaly detection"
+    - "Threshold tuning: false positive vs. false negative trade-off"
+  source_roles: ["AnomalyOracle", "ThreatClassifier"]
+  tags: ["anomaly-detection", "statistics", "behavioral"]
+
+DK-SI03:
+  name: "Sandbox Technology"
+  description: "Process isolation; capability restrictions; audit hooks; Python sys.addaudithook for B-OS."
+  pointer: "nucleus/Z-Spore/init/"
+  specific_knowledge:
+    - "Python sys.addaudithook: intercept subprocess, os.system, file ops"
+    - "BaseMembrane: authorized_locations list for subprocess calls"
+    - "Capability restrictions: disable dangerous stdlib functions"
+    - "Quarantine directory: organs/D-Immunity/data/quarantine/"
+    - "Audit log: append-only SQLite at organs/D-Immunity/data/audit_log.db"
+  source_roles: ["SandboxWarden", "MutationAlchemist"]
+  tags: ["sandbox", "isolation", "audit-hooks"]
+
+DK-SI04:
+  name: "Constitutional Law"
+  description: "B-OS L0-Genome axioms; L2-Law rules; RFC process; amendment procedures."
+  pointer: "nucleus/Z-Core/L0-Genome/"
+  specific_knowledge:
+    - "Prime Axiom: system must maintain existence, align with @Prime, iterate"
+    - "Rule-A: symmetric aesthetics — code purity and architecture purity"
+    - "Rule-R: energy conservation — physical and computational resources"
+    - "L2-Law amendment: RFC process with @Prime approval"
+    - "Protected paths: Z-Spore/dna/, Z-Core/L0-Genome/, .agent/workflows/"
+  source_roles: ["ConstitutionGuardian", "SyntaxInquisitor"]
+  tags: ["constitutional-law", "axioms", "governance"]
+
+DK-SI05:
+  name: "Cryptographic Audit"
+  description: "Hash chains; append-only ledgers; tamper-evident logs; WAL-mode SQLite for B-OS audit."
+  pointer: "organs/D-Economy/"
+  specific_knowledge:
+    - "Hash chains: each record includes hash of previous record"
+    - "Append-only SQLite: no UPDATE or DELETE, only INSERT"
+    - "WAL mode: PRAGMA journal_mode=WAL for concurrent reads"
+    - "Tamper detection: verify hash chain integrity on read"
+    - "Merkle trees for efficient batch verification"
+  source_roles: ["EnergyAuditor", "KarmaWeaver"]
+  tags: ["cryptographic-audit", "append-only", "tamper-evident"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 4: Economy & Energy Knowledge (DK-E)
+# ─────────────────────────────────────────────────────────────────────────────
+DK-E01:
+  name: "EU Accounting"
+  description: "Energy Unit (EU) definition; metabolic tax; BaseMembrane._deduct_metabolic_tax(); budget allocation."
+  pointer: "organs/D-Economy/"
+  specific_knowledge:
+    - "EU = abstract unit of computational energy consumption"
+    - "Metabolic tax: every BaseMembrane operation deducts EU"
+    - "BaseMembrane._deduct_metabolic_tax(eu_cost) method"
+    - "Budget allocation: organs receive EU budgets per cycle"
+    - "EU ledger: append-only SQLite at organs/D-Economy/data/"
+  source_roles: ["EnergyForecaster", "EnergyAuditor"]
+  tags: ["eu-accounting", "metabolic-tax", "energy"]
+
+DK-E02:
+  name: "Karma Economics"
+  description: "Karma scoring algorithm; output-to-cost ratio; karma decay; routing weight influence."
+  pointer: "organs/D-Economy/"
+  specific_knowledge:
+    - "Karma score = Σ(output_quality × eu_efficiency) with time decay"
+    - "Output quality: scored 0.0-1.0 by orchestrator or peer review"
+    - "EU efficiency = value_delivered / eu_consumed"
+    - "Time decay: karma halves every N cycles (configurable)"
+    - "Routing weight: high karma → preferred for task assignment"
+  source_roles: ["KarmaWeaver", "EnergyAuditor"]
+  tags: ["karma", "economics", "routing-weight"]
+
+DK-E03:
+  name: "Resource Economics"
+  description: "Resource allocation models; Pareto efficiency; opportunity cost; resource contention resolution."
+  pointer: "organs/D-Economy/"
+  specific_knowledge:
+    - "Pareto efficiency: no reallocation improves one without harming another"
+    - "Opportunity cost: value of the best foregone alternative"
+    - "Resource contention: priority queues, fair-share scheduling"
+    - "Utilization targets: 70-80% for healthy headroom"
+    - "Burst capacity: reserve 20% for emergency operations"
+  source_roles: ["ResourceSculptor", "CapabilityBroker"]
+  tags: ["resource-economics", "pareto", "allocation"]
+
+DK-E04:
+  name: "Time-Series Analysis"
+  description: "ARIMA models; exponential smoothing; seasonality detection; anomaly detection in time series."
+  pointer: "https://otexts.com/fpp3/"
+  specific_knowledge:
+    - "ARIMA(p,d,q): autoregressive, integrated, moving average"
+    - "Exponential smoothing: simple, Holt, Holt-Winters"
+    - "Seasonality: daily, weekly, monthly patterns in EU consumption"
+    - "STL decomposition: trend + seasonal + residual"
+    - "Anomaly detection: residual > 3σ from expected"
+  source_roles: ["EnergyForecaster", "CascadeNavigator"]
+  tags: ["time-series", "ARIMA", "forecasting"]
+
+DK-E05:
+  name: "Budget Optimization"
+  description: "Linear programming; constraint satisfaction; multi-objective optimization for EU budget allocation."
+  pointer: "organs/D-Economy/"
+  specific_knowledge:
+    - "Linear programming: maximize/minimize objective subject to constraints"
+    - "Constraint satisfaction: find feasible solution in constraint space"
+    - "Multi-objective: Pareto front, weighted sum, epsilon-constraint"
+    - "scipy.optimize.linprog for LP in Python"
+    - "Budget constraints: total EU ≤ cycle_budget, per-organ limits"
+  source_roles: ["ResourceSculptor", "EnergyForecaster"]
+  tags: ["optimization", "linear-programming", "budget"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 5: Cognitive & Memory Knowledge (DK-M)
+# ─────────────────────────────────────────────────────────────────────────────
+DK-M01:
+  name: "Knowledge Representation"
+  description: "Knowledge graphs; ontologies; semantic networks; RDF/OWL concepts for D-Memory."
+  pointer: "organs/D-Memory/"
+  specific_knowledge:
+    - "Knowledge graph: nodes (entities) + edges (relationships)"
+    - "Ontology: formal specification of concepts and relationships"
+    - "RDF triples: subject-predicate-object"
+    - "OWL: Web Ontology Language for richer semantics"
+    - "SPARQL: query language for RDF knowledge graphs"
+  source_roles: ["MemoryDistiller", "KarmaWeaver"]
+  tags: ["knowledge-graph", "ontology", "RDF"]
+
+DK-M02:
+  name: "Information Compression"
+  description: "Semantic compression; lossy vs. lossless compression; information entropy for engram storage."
+  pointer: "organs/D-Memory/"
+  specific_knowledge:
+    - "Shannon entropy: H = -Σ p(x) log p(x)"
+    - "Lossless compression: Huffman, LZ77, DEFLATE"
+    - "Lossy semantic compression: preserve meaning, discard detail"
+    - "Compression ratio vs. fidelity trade-off"
+    - "Engram format: compressed semantic representation with provenance"
+  source_roles: ["MemoryDistiller", "SessionCurator"]
+  tags: ["compression", "entropy", "engram"]
+
+DK-M03:
+  name: "Retrieval Augmented Generation"
+  description: "Vector embeddings; semantic search; inverted indices; relevance scoring for D-Memory retrieval."
+  pointer: "organs/D-Memory/"
+  specific_knowledge:
+    - "Vector embeddings: sentence-transformers for semantic similarity"
+    - "Cosine similarity: measure semantic distance between embeddings"
+    - "Inverted index: term → document list for fast lookup"
+    - "BM25: probabilistic relevance scoring"
+    - "Hybrid search: combine vector similarity + keyword matching"
+  source_roles: ["MemoryDistiller", "ArchiveNavigator"]
+  tags: ["RAG", "vector-search", "embeddings"]
+
+DK-M04:
+  name: "Session Management"
+  description: "Context window management; session continuity; handoff protocols for multi-session workflows."
+  pointer: "organs/D-Memory/"
+  specific_knowledge:
+    - "Context window: maximum token capacity of LLM context"
+    - "Session state: current task, active decisions, pending actions"
+    - "Handoff package: compressed context for next session"
+    - "Session ID: unique identifier for provenance tracking"
+    - "Context pruning: remove low-relevance items when window fills"
+  source_roles: ["SessionCurator"]
+  tags: ["session-management", "context-window", "handoff"]
+
+DK-M05:
+  name: "Pattern Recognition Theory"
+  description: "Frequency analysis; co-occurrence patterns; temporal patterns; cross-domain resonance detection."
+  pointer: "organs/D-Memory/"
+  specific_knowledge:
+    - "Frequency analysis: count occurrences, identify high-frequency patterns"
+    - "Co-occurrence matrix: how often do items appear together"
+    - "Temporal patterns: sequences, periodicity, trend detection"
+    - "Cross-domain resonance: same pattern appearing in 3+ domains"
+    - "Pattern decay: patterns not seen in 90 days → DORMANT status"
+  source_roles: ["PatternHarvester", "SignalAmplifier"]
+  tags: ["pattern-recognition", "frequency-analysis", "resonance"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 6: Evolution & Genesis Knowledge (DK-EV)
+# ─────────────────────────────────────────────────────────────────────────────
+DK-EV01:
+  name: "Evolutionary Algorithms"
+  description: "Genetic algorithms; fitness landscapes; selection pressure; mutation operators for role evolution."
+  pointer: "organs/D-Genesis/"
+  specific_knowledge:
+    - "Genetic algorithm: selection, crossover, mutation, evaluation"
+    - "Fitness landscape: multi-dimensional space of fitness scores"
+    - "Selection pressure: how strongly fitness influences reproduction"
+    - "Mutation operators: point mutation, insertion, deletion, swap"
+    - "Elitism: preserve top-k individuals across generations"
+  source_roles: ["FitnessEvaluator", "MutationAlchemist"]
+  tags: ["evolutionary-algorithms", "genetic", "fitness"]
+
+DK-EV02:
+  name: "Protocol Design Theory"
+  description: "Protocol state machines; message formats; handshake sequences; error handling for B-OS protocols."
+  pointer: "organs/D-Genesis/"
+  specific_knowledge:
+    - "Protocol state machine: states, transitions, guards, actions"
+    - "Message format: header (type, version, id) + payload"
+    - "Handshake: SYN, SYN-ACK, ACK pattern"
+    - "Error handling: timeout, retry, fallback, abort"
+    - "Protocol versioning: backward compatibility requirements"
+  source_roles: ["ProtocolForger"]
+  tags: ["protocol-design", "state-machine", "handshake"]
+
+DK-EV03:
+  name: "Cambrian Protocol"
+  description: "Kiro Matrix; parent-child derivation; fitness threshold (θ=0.618); crystallization process."
+  pointer: "nucleus/Z-Core/L2-Law/rules/R2-ACT-SYS-CE01-law_91_cambrian_protocol.md"
+  specific_knowledge:
+    - "Kiro Matrix: 12 crystallized roles as parent archetypes"
+    - "Derivation methods: vertical specialization, horizontal fusion, diagonal mutation"
+    - "θ_survival = 0.618 (golden ratio): minimum fitness for crystallization"
+    - "Crystallization: role promoted to nucleus/Z-Spore/archetypes/roles/cambrian_generation/"
+    - "Culling: roles below threshold archived to D-Excretion"
+  source_roles: ["FitnessEvaluator", "EvolutionTracer"]
+  tags: ["cambrian-protocol", "kiro-matrix", "crystallization"]
+
+DK-EV04:
+  name: "Lineage Tracking"
+  description: "Version graphs; mutation chains; derivation depth; parent fitness inheritance for role genealogy."
+  pointer: "organs/D-Genesis/"
+  specific_knowledge:
+    - "Lineage graph: directed graph of parent → child relationships"
+    - "Derivation depth: number of hops from root role"
+    - "Maximum depth: 3 levels (BC-OB05 constraint)"
+    - "Parent fitness inheritance: child starts with parent_fitness × 0.8"
+    - "Lineage completeness: parent_id, depth, fitness, trigger_type required"
+  source_roles: ["EvolutionTracer"]
+  tags: ["lineage", "version-graph", "genealogy"]
+
+DK-EV05:
+  name: "Swarm Intelligence"
+  description: "Emergent behavior; stigmergy; collective decision-making; swarm optimization for multi-agent B-OS."
+  pointer: "organs/D-Execution/"
+  specific_knowledge:
+    - "Emergent behavior: complex patterns from simple local rules"
+    - "Stigmergy: indirect coordination via environment modification"
+    - "Ant Colony Optimization (ACO) for path finding"
+    - "Particle Swarm Optimization (PSO) for parameter tuning"
+    - "Quorum sensing: collective decision threshold in swarms"
+  source_roles: ["SwarmCoordinator", "CognitiveCatalyst"]
+  tags: ["swarm-intelligence", "emergent", "collective"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 7: Semantic & Intent Knowledge (DK-SM)
+# ─────────────────────────────────────────────────────────────────────────────
+DK-SM01:
+  name: "Natural Language Understanding"
+  description: "Intent classification; entity extraction; ambiguity resolution; confidence scoring for B-OS directives."
+  pointer: "nucleus/Z-Microkernel/"
+  specific_knowledge:
+    - "Intent classification: map utterance to one of N intent categories"
+    - "Named entity recognition (NER): extract roles, organs, URIs from text"
+    - "Ambiguity resolution: use context to select most probable interpretation"
+    - "Confidence scoring: probability of correct interpretation"
+    - "Clarification threshold: if confidence < 0.85, ask for clarification"
+  source_roles: ["IntentSculptor", "SemanticBridge"]
+  tags: ["NLU", "intent-classification", "NER"]
+
+DK-SM02:
+  name: "Formal Specification"
+  description: "Logic notation; predicate calculus; constraint languages; formal verification for B-OS laws."
+  pointer: "nucleus/Z-Core/L2-Law/"
+  specific_knowledge:
+    - "Predicate logic: ∀, ∃, ∧, ∨, ¬, →, ↔"
+    - "Temporal logic: LTL (Linear Temporal Logic) for behavioral specs"
+    - "Constraint languages: Z notation, Alloy, TLA+"
+    - "Formal verification: model checking, theorem proving"
+    - "B-OS logic notation: ≡, ≝, ⊢, ∈ as used in AGENTS.md"
+  source_roles: ["RuleCompiler", "ConstitutionGuardian"]
+  tags: ["formal-specification", "logic", "verification"]
+
+DK-SM03:
+  name: "Cross-Domain Ontology"
+  description: "Ontology alignment; concept mapping; semantic equivalence; translation fidelity for SemanticBridge."
+  pointer: "organs/D-Memory/"
+  specific_knowledge:
+    - "Ontology alignment: find equivalent concepts across ontologies"
+    - "Concept mapping: source concept → target concept with confidence"
+    - "Semantic equivalence: same meaning, different representation"
+    - "Translation fidelity score: 0.0 (no meaning preserved) to 1.0 (perfect)"
+    - "Semantic drift: meaning loss accumulated over multiple translations"
+  source_roles: ["SemanticBridge"]
+  tags: ["ontology", "concept-mapping", "translation-fidelity"]
+
+DK-SM04:
+  name: "Capability Taxonomy"
+  description: "Capability labels; capability inheritance; capability matching algorithms for CapabilityBroker."
+  pointer: "nucleus/Z-Spore/archetypes/"
+  specific_knowledge:
+    - "Capability label format: domain.action.target (e.g., code.analyze.ast)"
+    - "Capability inheritance: child role inherits parent capabilities"
+    - "Capability matching: exact match, prefix match, semantic similarity"
+    - "CapabilityRegistry: dynamic registration and lookup"
+    - "Capability gap: required capability not available in any worker"
+  source_roles: ["CapabilityBroker"]
+  tags: ["capability-taxonomy", "matching", "registry"]
+
+DK-SM05:
+  name: "Cognitive Load Theory"
+  description: "Working memory limits; chunking; cognitive offloading; attention management for CognitiveCatalyst."
+  pointer: "nucleus/Z-Microkernel/"
+  specific_knowledge:
+    - "Working memory: 7±2 chunks (Miller's Law)"
+    - "Chunking: group related items to reduce cognitive load"
+    - "Cognitive offloading: externalize information to reduce mental load"
+    - "Intrinsic load: inherent complexity of the task"
+    - "Extraneous load: unnecessary complexity from poor design"
+  source_roles: ["CognitiveCatalyst", "SessionCurator"]
+  tags: ["cognitive-load", "chunking", "attention"]

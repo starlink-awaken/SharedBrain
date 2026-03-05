@@ -1,0 +1,239 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "harness-v2-overview",
+    "title": "B-OS Harness V2 总览",
+    "tags": ["bos", "harness-v2"],
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 1,
+    "refresh": "10s",
+    "panels": [
+      {
+        "id": 1,
+        "gridPos": {"h": 4, "w": 24, "x": 0, "y": 0},
+        "type": "stat",
+        "title": "服务状态",
+        "targets": [
+          {
+            "expr": "up{job=\"harness\"}",
+            "legendFormat": "Harness",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "justifyMode": "center",
+          "textMode": "value_and_name"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}}},
+              {"type": "value", "options": {"1": {"text": "UP", "color": "green"}}}
+            ]
+          }
+        }
+      },
+      {
+        "id": 2,
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+        "type": "timeseries",
+        "title": "CPU 使用率",
+        "targets": [
+          {
+            "expr": "rate(process_cpu_seconds_total{job=\"harness\"}[5m]) * 100",
+            "legendFormat": "CPU %",
+            "refId": "A"
+          }
+        ],
+        "yAxes": [
+          {
+            "format": "percent",
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "thresholds": [
+          {"value": 80, "colorMode": "warning"},
+          {"value": 90, "colorMode": "critical"}
+        ]
+      },
+      {
+        "id": 3,
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+        "type": "timeseries",
+        "title": "内存使用",
+        "targets": [
+          {
+            "expr": "process_resident_memory_bytes{job=\"harness\"} / 1024 / 1024",
+            "legendFormat": "Memory (MB)",
+            "refId": "A"
+          }
+        ],
+        "yAxes": [
+          {
+            "format": "decbytes",
+            "min": 0
+          }
+        ],
+        "thresholds": [
+          {"value": 3221225472, "colorMode": "warning", "label": "3GB"},
+          {"value": 3758096384, "colorMode": "critical", "label": "3.5GB"}
+        ]
+      },
+      {
+        "id": 4,
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+        "type": "timeseries",
+        "title": "请求延迟 (P50/P90/P99)",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket{job=\"harness\"}[5m])) * 1000",
+            "legendFormat": "P50",
+            "refId": "A"
+          },
+          {
+            "expr": "histogram_quantile(0.90, rate(http_request_duration_seconds_bucket{job=\"harness\"}[5m])) * 1000",
+            "legendFormat": "P90",
+            "refId": "B"
+          },
+          {
+            "expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job=\"harness\"}[5m])) * 1000",
+            "legendFormat": "P99",
+            "refId": "C"
+          }
+        ],
+        "yAxes": [
+          {
+            "format": "ms",
+            "min": 0
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+        "type": "timeseries",
+        "title": "请求吞吐量",
+        "targets": [
+          {
+            "expr": "rate(http_requests_total{job=\"harness\"}[5m])",
+            "legendFormat": "Requests/s",
+            "refId": "A"
+          }
+        ],
+        "yAxes": [
+          {
+            "format": "reqps",
+            "min": 0
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+        "type": "timeseries",
+        "title": "错误率",
+        "targets": [
+          {
+            "expr": "rate(http_requests_total{status=~\"5..\",job=\"harness\"}[5m]) / rate(http_requests_total{job=\"harness\"}[5m]) * 100",
+            "legendFormat": "5xx Error Rate %",
+            "refId": "A"
+          }
+        ],
+        "yAxes": [
+          {
+            "format": "percent",
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "thresholds": [
+          {"value": 1, "colorMode": "warning"},
+          {"value": 5, "colorMode": "critical"}
+        ]
+      },
+      {
+        "id": 7,
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+        "type": "stat",
+        "title": "任务统计",
+        "targets": [
+          {
+            "expr": "bos_tasks_completed_total",
+            "legendFormat": "Completed",
+            "refId": "A"
+          },
+          {
+            "expr": "bos_tasks_failed_total",
+            "legendFormat": "Failed",
+            "refId": "B"
+          },
+          {
+            "expr": "bos_tasks_active",
+            "legendFormat": "Active",
+            "refId": "C"
+          }
+        ],
+        "options": {
+          "textMode": "all",
+          "colorMode": "value"
+        }
+      },
+      {
+        "id": 8,
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 28},
+        "type": "stat",
+        "title": "Agent 活跃度",
+        "targets": [
+          {
+            "expr": "bos_agents_active_count",
+            "legendFormat": "Active Agents",
+            "refId": "A"
+          },
+          {
+            "expr": "bos_agents_idle_count",
+            "legendFormat": "Idle Agents",
+            "refId": "B"
+          }
+        ],
+        "options": {
+          "textMode": "all",
+          "colorMode": "value"
+        }
+      },
+      {
+        "id": 9,
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 28},
+        "type": "timeseries",
+        "title": "EU 能量余额",
+        "targets": [
+          {
+            "expr": "bos_eu_balance",
+            "legendFormat": "EU Balance",
+            "refId": "A"
+          }
+        ],
+        "yAxes": [
+          {
+            "format": "short",
+            "min": 0
+          }
+        ],
+        "thresholds": [
+          {"value": 1000, "colorMode": "warning"},
+          {"value": 100, "colorMode": "critical"}
+        ]
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timepicker": {
+      "refresh_intervals": ["5s", "10s", "30s", "1m", "5m", "15m", "30m", "1h"]
+    }
+  }
+}

@@ -1,0 +1,528 @@
+"""
+Domain Bus - Inter-Domain Communication Bus
+
+Core implementation of the publish/subscribe and request/response
+messaging pattern for inter-domain communication.
+"""
+
+import asyncio
+import inspect
+import logging
+import threading
+import uuid
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, Future
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Set
+
+from .models import DomainMessage, MessageType, MessagePriority
+from .exceptions import (
+    DomainError,
+    DomainNotFoundError,
+    TimeoutError,
+    MessageDeliveryError,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class EventType(Enum):
+    """事件类型枚举"""
+
+    DOMAIN_EVENT = "domain_event"
+    COMMAND = "command"
+    QUERY = "query"
+    RESPONSE = "response"
+    ERROR = "error"
+
+
+@dataclass
+class Event:
+    """
+    域事件基类
+
+    Attributes:
+        id: 事件唯一标识
+        source_domain: 源域名称
+        target_domain: 目标域名称
+        event_type: 事件类型
+        payload: 事件载荷
+        timestamp: 事件创建时间
+        correlation_id: 关联 ID
+        causation_id: 原因 ID
+    """
+
+    id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    source_domain: str = ""
+    target_domain: str = ""
+    event_type: EventType = EventType.DOMAIN_EVENT
+    payload: Dict[str, Any] = field(default_factory=dict)
+    timestamp: datetime = field(default_factory=datetime.now)
+    correlation_id: Optional[str] = None
+    causation_id: Optional[str] = None
+
+    def to_message(self) -> DomainMessage:
+        """转换为 DomainMessage"""
+        return DomainMessage(
+            id=self.id,
+            source_domain=self.source_domain,
+            target_domain=self.target_domain,
+            message_type=MessageType(self.event_type.value),
+            payload=self.payload,
+            timestamp=self.timestamp,
+            correlation_id=self.correlation_id,
+            causation_id=self.causation_id,
+        )
+
+    @classmethod
+    def from_message(cls, message: DomainMessage) -> "Event":
+        """从 DomainMessage 创建"""
+        return cls(
+            id=message.id,
+            source_domain=message.source_domain,
+            target_domain=message.target_domain,
+            event_type=EventType(message.message_type.value),
+            payload=message.payload,
+            timestamp=message.timestamp,
+            correlation_id=message.correlation_id,
+            causation_id=message.causation_id,
+        )
+
+
+@dataclass
+class Subscription:
+    """
+    订阅凭证
+
+    Attributes:
+        id: 订阅唯一标识
+        domain: 订阅的域名称
+        handler: 事件处理函数
+        event_filter: 可选的事件类型过滤
+        active: 订阅是否活跃
+    """
+
+    id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    domain: str = ""
+    handler: Callable = None
+    event_filter: Optional[EventType] = None
+    active: bool = True
+
+
+@dataclass
+class Response:
+    """
+    响应对象
+
+    Attributes:
+        success: 请求是否成功
+        data: 响应数据
+        error: 错误信息
+        status_code: HTTP 风格的状态码
+        request_id: 关联的请求 ID
+    """
+
+    success: bool
+    data: Any = None
+    error: Optional[str] = None
+    status_code: int = 200
+    request_id: Optional[str] = None
+
+
+class IDomainBus:
+    """域总线接口定义"""
+
+    async def publish(self, domain: str, event: Event) -> bool:
+        """发布事件到指定域"""
+        raise NotImplementedError
+
+    def subscribe(
+        self, domain: str, handler: Callable, event_filter: Optional[EventType] = None
+    ) -> Subscription:
+        """订阅指定域事件"""
+        raise NotImplementedError
+
+    async def request(
+        self, domain: str, action: str, payload: Dict[str, Any], timeout: float = 30.0
+    ) -> Response:
+        """请求 - 响应模式"""
+        raise NotImplementedError
+
+    def unsubscribe(self, subscription: Subscription) -> bool:
+        """取消订阅"""
+        raise NotImplementedError
+
+    def get_event_history(
+        self, domain: Optional[str] = None, limit: int = 100
+    ) -> List[Event]:
+        """获取事件历史"""
+        raise NotImplementedError
+
+    def shutdown(self) -> None:
+        """关闭总线"""
+        raise NotImplementedError
+
+
+class DomainBus(IDomainBus):
+    """
+    域间通讯总线实现
+
+    职责:
+    1. 提供发布/订阅模式的事件通讯
+    2. 提供同步请求/响应模式
+    3. 维护域间调用的审计日志
+    4. 处理跨域异常和超时
+
+    线程安全：是
+    异步支持：是
+
+    Example:
+        >>> bus = DomainBus(max_workers=20)
+        >>>
+        >>> # 订阅域事件
+        >>> async def handler(event: Event):
+        ...     print(f"Received: {event.payload}")
+        >>> sub = bus.subscribe("memory", handler, EventType.COMMAND)
+        >>>
+        >>> # 发布事件
+        >>> event = Event(
+        ...     source_domain="execution",
+        ...     target_domain="memory",
+        ...     event_type=EventType.COMMAND,
+        ...     payload={"action": "store", "key": "task_123"}
+        ... )
+        >>> await bus.publish("memory", event)
+        >>>
+        >>> # 请求 - 响应
+        >>> response = await bus.request("memory", "get", {"key": "task_123"})
+        >>> if response.success:
+        ...     print(f"Got data: {response.data}")
+        >>>
+        >>> # 取消订阅
+        >>> bus.unsubscribe(sub)
+        >>>
+        >>> # 关闭总线
+        >>> bus.shutdown()
+    """
+
+    def __init__(
+        self,
+        max_workers: int = 10,
+        max_history: int = 1000,
+        default_timeout: float = 30.0,
+    ):
+        """
+        初始化 DomainBus
+
+        Args:
+            max_workers: 线程池最大工作线程数
+            max_history: 最大事件历史记录数
+            default_timeout: 默认请求超时时间 (秒)
+        """
+        self._subscriptions: Dict[str, List[Subscription]] = defaultdict(list)
+        self._lock = threading.RLock()
+        self._executor = ThreadPoolExecutor(max_workers=max_workers)
+        self._pending_requests: Dict[str, asyncio.Future] = {}
+        self._event_history: List[Event] = []
+        self._max_history = max_history
+        self._default_timeout = default_timeout
+        self._running = True
+        self._request_futures_lock = threading.RLock()
+
+        # 注册域的集合
+        self._registered_domains: Set[str] = set()
+
+    def register_domain(self, domain: str) -> None:
+        """
+        注册域
+
+        Args:
+            domain: 域名称
+        """
+        with self._lock:
+            self._registered_domains.add(domain)
+            logger.info(f"Registered domain: {domain}")
+
+    def unregister_domain(self, domain: str) -> None:
+        """
+        注销域
+
+        Args:
+            domain: 域名称
+        """
+        with self._lock:
+            self._registered_domains.discard(domain)
+            # 清理该域的所有订阅
+            self._subscriptions.pop(domain, None)
+            logger.info(f"Unregistered domain: {domain}")
+
+    def is_domain_registered(self, domain: str) -> bool:
+        """
+        检查域是否已注册
+
+        Args:
+            domain: 域名称
+
+        Returns:
+            bool: 域是否已注册
+        """
+        with self._lock:
+            return domain in self._registered_domains
+
+    def get_registered_domains(self) -> List[str]:
+        """获取所有已注册的域"""
+        with self._lock:
+            return list(self._registered_domains)
+
+    async def publish(self, domain: str, event: Event) -> bool:
+        """
+        发布事件到指定域
+
+        Args:
+            domain: 目标域名称
+            event: 事件对象
+
+        Returns:
+            bool: 发布是否成功
+        """
+        event.target_domain = domain
+
+        # 记录事件历史
+        self._record_event(event)
+
+        # 获取订阅者
+        handlers = self._get_handlers(domain, event.event_type)
+
+        if not handlers:
+            logger.debug(f"No subscribers for domain {domain}")
+            return True
+
+        # 异步分发事件
+        futures = []
+        for handler in handlers:
+            future = self._executor.submit(self._invoke_handler, handler, event)
+            futures.append(future)
+
+        # 等待所有处理完成
+        success = True
+        for future in futures:
+            try:
+                result = future.result(timeout=5.0)
+                if not result:
+                    success = False
+            except Exception as e:
+                logger.error(f"Handler failed: {e}")
+                success = False
+
+        return success
+
+    def subscribe(
+        self, domain: str, handler: Callable, event_filter: Optional[EventType] = None
+    ) -> Subscription:
+        """
+        订阅指定域事件
+
+        Args:
+            domain: 域名称
+            handler: 事件处理函数
+            event_filter: 可选的事件类型过滤
+
+        Returns:
+            Subscription: 订阅凭证
+        """
+        subscription = Subscription(
+            domain=domain,
+            handler=handler,
+            event_filter=event_filter,
+        )
+
+        with self._lock:
+            self._subscriptions[domain].append(subscription)
+
+        logger.info(f"Subscribed to domain {domain}")
+        return subscription
+
+    async def request(
+        self, domain: str, action: str, payload: Dict[str, Any], timeout: float = None
+    ) -> Response:
+        """
+        请求 - 响应模式调用
+
+        Args:
+            domain: 目标域名称
+            action: 动作名称
+            payload: 请求载荷
+            timeout: 超时时间 (秒)，默认使用 default_timeout
+
+        Returns:
+            Response: 响应对象
+        """
+        if timeout is None:
+            timeout = self._default_timeout
+
+        request_id = str(uuid.uuid4())
+        event = Event(
+            source_domain="client",
+            target_domain=domain,
+            event_type=EventType.QUERY,
+            payload={
+                "action": action,
+                "payload": payload,
+                "request_id": request_id,
+            },
+        )
+
+        # 创建响应 Future
+        loop = asyncio.get_event_loop()
+        response_future = loop.create_future()
+
+        with self._request_futures_lock:
+            self._pending_requests[request_id] = response_future
+
+        try:
+            # 发布请求
+            await self.publish(domain, event)
+
+            # 等待响应
+            try:
+                response = await asyncio.wait_for(response_future, timeout=timeout)
+                return response
+            except asyncio.TimeoutError:
+                return Response(
+                    success=False,
+                    error=f"Request timeout after {timeout}s",
+                    status_code=504,
+                    request_id=request_id,
+                )
+        finally:
+            # 清理
+            with self._request_futures_lock:
+                self._pending_requests.pop(request_id, None)
+
+    def unsubscribe(self, subscription: Subscription) -> bool:
+        """
+        取消订阅
+
+        Args:
+            subscription: 订阅凭证
+
+        Returns:
+            bool: 是否成功取消
+        """
+        with self._lock:
+            subscriptions = self._subscriptions.get(subscription.domain, [])
+            for i, sub in enumerate(subscriptions):
+                if sub.id == subscription.id:
+                    sub.active = False
+                    subscriptions.pop(i)
+                    logger.info(f"Unsubscribed from {subscription.domain}")
+                    return True
+        return False
+
+    def _get_handlers(
+        self, domain: str, event_type: EventType
+    ) -> List[Callable]:
+        """获取域的有效处理器列表"""
+        with self._lock:
+            subscriptions = self._subscriptions.get(domain, [])
+            return [
+                sub.handler
+                for sub in subscriptions
+                if sub.active and (sub.event_filter is None or sub.event_filter == event_type)
+            ]
+
+    def _invoke_handler(self, handler: Callable, event: Event) -> bool:
+        """调用处理器"""
+        try:
+            if inspect.iscoroutinefunction(handler):
+                loop = asyncio.new_event_loop()
+                try:
+                    loop.run_until_complete(handler(event))
+                finally:
+                    loop.close()
+            else:
+                handler(event)
+            return True
+        except Exception as e:
+            logger.error(f"Handler {handler.__name__} failed: {e}")
+            return False
+
+    def _record_event(self, event: Event) -> None:
+        """记录事件历史"""
+        with self._lock:
+            self._event_history.append(event)
+            if len(self._event_history) > self._max_history:
+                self._event_history = self._event_history[-self._max_history :]
+
+    def get_event_history(
+        self, domain: Optional[str] = None, limit: int = 100
+    ) -> List[Event]:
+        """
+        获取事件历史
+
+        Args:
+            domain: 可选的域名称过滤
+            limit: 最大返回数量
+
+        Returns:
+            List[Event]: 事件列表
+        """
+        with self._lock:
+            if domain is None:
+                return self._event_history[-limit:]
+            return [
+                e
+                for e in self._event_history[-limit:]
+                if e.target_domain == domain or e.source_domain == domain
+            ][-limit:]
+
+    def clear_event_history(self) -> None:
+        """清空事件历史"""
+        with self._lock:
+            self._event_history.clear()
+            logger.info("Event history cleared")
+
+    def handle_response(self, request_id: str, response: Response) -> None:
+        """
+        处理响应 (由响应方调用)
+
+        Args:
+            request_id: 请求 ID
+            response: 响应对象
+        """
+        with self._request_futures_lock:
+            if request_id in self._pending_requests:
+                future = self._pending_requests[request_id]
+                if not future.done():
+                    future.set_result(response)
+
+    def shutdown(self) -> None:
+        """关闭总线"""
+        self._running = False
+        self._executor.shutdown(wait=True)
+        logger.info("DomainBus shutdown complete")
+
+    def is_running(self) -> bool:
+        """检查总线是否运行中"""
+        return self._running
+
+    def get_stats(self) -> Dict[str, Any]:
+        """
+        获取总线统计信息
+
+        Returns:
+            Dict: 统计信息
+        """
+        with self._lock:
+            return {
+                "registered_domains": len(self._registered_domains),
+                "total_subscriptions": sum(
+                    len(subs) for subs in self._subscriptions.values()
+                ),
+                "event_history_size": len(self._event_history),
+                "pending_requests": len(self._pending_requests),
+                "max_history": self._max_history,
+                "max_workers": self._executor._max_workers,
+            }

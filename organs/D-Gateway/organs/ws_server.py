@@ -1,0 +1,529 @@
+# =============================================================================
+# D-Gateway WebSocket Server
+# =============================================================================
+# WebSocket server for real-time event pushing
+# =============================================================================
+
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Summary: 'D-Gateway WebSocket Event Server'
+---
+"""
+
+import asyncio
+import json
+import logging
+from typing import Dict, List, Set, Callable, Any, Optional
+from dataclasses import dataclass, field
+from datetime import datetime
+
+try:
+    import websockets
+    from websockets.server import WebSocketServerProtocol
+    WEBSOCKETS_AVAILABLE = True
+except ImportError:
+    WEBSOCKETS_AVAILABLE = False
+    logger = logging.getLogger(__name__)
+    logger.warning("websockets library not installed. WebSocket features disabled.")
+
+from .oauth2_server import OAuth2Server
+from .auth_models import AuthenticatedUser, AuthenticationError
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class WebSocketConnection:
+    """
+    WebSocket 连接信息
+
+    Attributes:
+        connection_id: 连接 ID
+        websocket: WebSocket 对象
+        user: 认证用户
+        connected_at: 连接时间
+        last_activity: 最后活动时间
+        channels: 订阅的频道
+    """
+    connection_id: int
+    websocket: WebSocketServerProtocol
+    user: AuthenticatedUser
+    connected_at: datetime = field(default_factory=datetime.now)
+    last_activity: datetime = field(default_factory=datetime.now)
+    channels: Set[str] = field(default_factory=set)
+
+    def update_activity(self):
+        """更新最后活动时间"""
+        self.last_activity = datetime.now()
+
+
+@dataclass
+class WebSocketEvent:
+    """
+    WebSocket 事件定义
+
+    Attributes:
+        type: 事件类型
+        data: 事件数据
+        channel: 频道 (可选)
+        timestamp: 时间戳
+    """
+    type: str
+    data: Dict[str, Any]
+    channel: Optional[str] = None
+    timestamp: datetime = field(default_factory=datetime.now)
+
+    def to_dict(self) -> Dict:
+        """转换为字典"""
+        return {
+            'type': self.type,
+            'data': self.data,
+            'channel': self.channel,
+            'timestamp': self.timestamp.isoformat()
+        }
+
+    def to_json(self) -> str:
+        """转换为 JSON 字符串"""
+        return json.dumps(self.to_dict())
+
+
+class WSServer:
+    """
+    WebSocket 服务器
+
+    功能:
+    1. 连接管理 - 维护客户端连接
+    2. 事件推送 - 广播和单播事件
+    3. 心跳检测 - 保持连接活跃
+    4. 认证集成 - WebSocket 握手认证
+    5. 频道订阅 - 基于频道的消息路由
+    """
+
+    def __init__(
+        self,
+        oauth2_server: OAuth2Server,
+        host: str = '0.0.0.0',
+        port: int = 8765,
+        ping_interval: int = 30,
+        ping_timeout: int = 10
+    ):
+        """
+        初始化 WebSocket 服务器
+
+        Args:
+            oauth2_server: OAuth2 服务器实例
+            host: 监听地址
+            port: 监听端口
+            ping_interval: 心跳间隔 (秒)
+            ping_timeout: 心跳超时 (秒)
+        """
+        self._oauth2_server = oauth2_server
+        self._host = host
+        self._port = port
+        self._ping_interval = ping_interval
+        self._ping_timeout = ping_timeout
+
+        # 连接存储
+        self._connections: Dict[int, WebSocketConnection] = {}
+        self._user_connections: Dict[str, Set[int]] = {}  # user_id -> connection_ids
+        self._channel_subscribers: Dict[str, Set[int]] = {}  # channel -> connection_ids
+
+        # 事件处理器
+        self._event_handlers: Dict[str, List[Callable]] = {}
+
+        # 运行状态
+        self._running = False
+        self._server = None
+
+    async def start(self):
+        """
+        启动 WebSocket 服务器
+
+        使用 websockets.serve 启动服务器，运行直到停止
+        """
+        if not WEBSOCKETS_AVAILABLE:
+            logger.error("websockets library not installed. Cannot start WebSocket server.")
+            raise RuntimeError("websockets library not installed")
+
+        self._running = True
+
+        self._server = await websockets.serve(
+            self._handle_connection,
+            self._host,
+            self._port,
+            ping_interval=self._ping_interval,
+            ping_timeout=self._ping_timeout,
+            subprotocols=["graphql-ws", "json"]
+        )
+
+        logger.info(f"WebSocket server started on ws://{self._host}:{self._port}")
+
+        # 运行直到停止
+        await self._server.wait_closed()
+
+    async def stop(self):
+        """停止 WebSocket 服务器"""
+        self._running = False
+
+        # 关闭所有连接
+        close_tasks = []
+        for conn_id in list(self._connections.keys()):
+            close_tasks.append(self._close_connection(conn_id, 1001, "Server shutting down"))
+
+        if close_tasks:
+            await asyncio.gather(*close_tasks, return_exceptions=True)
+
+        # 关闭服务器
+        if self._server:
+            self._server.close()
+            await self._server.wait_closed()
+
+        logger.info("WebSocket server stopped")
+
+    async def _handle_connection(self, websocket: WebSocketServerProtocol, path: str):
+        """
+        处理客户端连接
+
+        Args:
+            websocket: WebSocket 连接对象
+            path: 连接路径
+        """
+        connection_id = id(websocket)
+        connection: Optional[WebSocketConnection] = None
+
+        try:
+            # 1. 认证握手
+            auth_token = self._extract_auth_token(websocket)
+            if auth_token:
+                try:
+                    user = self._oauth2_server.validate_token(auth_token)
+
+                    connection = WebSocketConnection(
+                        connection_id=connection_id,
+                        websocket=websocket,
+                        user=user
+                    )
+
+                    # 注册连接
+                    self._register_connection(connection)
+
+                    logger.info(f"User {user.user_id} connected via WebSocket ({connection_id})")
+
+                    # 发送欢迎消息
+                    await self._send_message(
+                        websocket,
+                        WebSocketEvent(
+                            type='connected',
+                            data={
+                                'connection_id': connection_id,
+                                'user_id': user.user_id,
+                                'timestamp': datetime.now().isoformat()
+                            }
+                        )
+                    )
+
+                except AuthenticationError as e:
+                    logger.warning(f"WebSocket authentication failed: {e}")
+                    await websocket.close(1008, f"Authentication failed: {e}")
+                    return
+            else:
+                await websocket.close(1008, "Authentication required")
+                return
+
+            # 2. 处理消息
+            async for message in websocket:
+                await self._handle_message(connection, message)
+
+        except websockets.exceptions.ConnectionClosed as e:
+            logger.info(f"WebSocket connection closed naturally: {connection_id} (code={e.code})")
+        except Exception as e:
+            logger.exception(f"WebSocket error: {e}")
+        finally:
+            # 3. 清理连接
+            if connection:
+                self._cleanup_connection(connection_id)
+
+    async def _handle_message(self, connection: WebSocketConnection, message: str):
+        """
+        处理客户端消息
+
+        Args:
+            connection: WebSocket 连接
+            message: 消息内容
+        """
+        try:
+            data = json.loads(message)
+            event_type = data.get('type')
+
+            # 更新活动时间
+            connection.update_activity()
+
+            # 处理特殊事件类型
+            if event_type == 'subscribe':
+                channel = data.get('channel')
+                if channel:
+                    self._subscribe_to_channel(connection.connection_id, channel)
+                    await self._send_message(
+                        connection.websocket,
+                        WebSocketEvent(
+                            type='subscribed',
+                            data={'channel': channel}
+                        )
+                    )
+                return
+
+            if event_type == 'unsubscribe':
+                channel = data.get('channel')
+                if channel:
+                    self._unsubscribe_from_channel(connection.connection_id, channel)
+                    await self._send_message(
+                        connection.websocket,
+                        WebSocketEvent(
+                            type='unsubscribed',
+                            data={'channel': channel}
+                        )
+                    )
+                return
+
+            # 调用事件处理器
+            handlers = self._event_handlers.get(event_type, [])
+            for handler in handlers:
+                try:
+                    if asyncio.iscoroutinefunction(handler):
+                        await handler(connection, data)
+                    else:
+                        handler(connection, data)
+                except Exception as e:
+                    logger.exception(f"Event handler error: {e}")
+
+        except json.JSONDecodeError:
+            await self._send_message(
+                connection.websocket,
+                WebSocketEvent(
+                    type='error',
+                    data={'message': 'Invalid JSON', 'code': 'invalid_json'}
+                )
+            )
+
+    def _register_connection(self, connection: WebSocketConnection):
+        """注册连接"""
+        self._connections[connection.connection_id] = connection
+
+        # 注册用户连接映射
+        user_id = connection.user.user_id
+        if user_id not in self._user_connections:
+            self._user_connections[user_id] = set()
+        self._user_connections[user_id].add(connection.connection_id)
+
+    def _cleanup_connection(self, connection_id: int):
+        """清理连接"""
+        connection = self._connections.pop(connection_id, None)
+        if connection:
+            # 清理用户连接映射
+            user_id = connection.user.user_id
+            if user_id in self._user_connections:
+                self._user_connections[user_id].discard(connection_id)
+                if not self._user_connections[user_id]:
+                    del self._user_connections[user_id]
+
+            # 清理频道订阅
+            for channel in list(connection.channels):
+                self._unsubscribe_from_channel(connection_id, channel)
+
+            logger.info(f"WebSocket connection cleaned up: {connection_id}")
+
+    async def _close_connection(self, connection_id: int, code: int = 1000, reason: str = ""):
+        """关闭连接"""
+        connection = self._connections.get(connection_id)
+        if connection:
+            try:
+                await connection.websocket.close(code, reason)
+            except Exception as e:
+                logger.warning(f"Error closing connection {connection_id}: {e}")
+
+    def _extract_auth_token(self, websocket: WebSocketServerProtocol) -> Optional[str]:
+        """从握手请求提取令牌"""
+        headers = websocket.request_headers
+        auth_header = headers.get('Authorization', '')
+        if auth_header.startswith('Bearer '):
+            return auth_header[7:]
+        return None
+
+    async def _send_message(self, websocket: WebSocketServerProtocol, event: WebSocketEvent):
+        """发送消息"""
+        try:
+            await websocket.send(event.to_json())
+        except websockets.exceptions.ConnectionClosed:
+            pass
+        except Exception as e:
+            logger.warning(f"Error sending message: {e}")
+
+    # ========== 公共 API ==========
+
+    async def broadcast(self, event_type: str, data: Dict[str, Any], channel: Optional[str] = None):
+        """
+        广播事件给所有连接
+
+        Args:
+            event_type: 事件类型
+            data: 事件数据
+            channel: 频道 (可选，如果指定则只广播给该频道的订阅者)
+        """
+        event = WebSocketEvent(type=event_type, data=data, channel=channel)
+        message = event.to_json()
+
+        disconnected = []
+
+        if channel:
+            # 广播给频道订阅者
+            subscriber_ids = self._channel_subscribers.get(channel, set())
+            targets = [(cid, self._connections[cid]) for cid in subscriber_ids if cid in self._connections]
+        else:
+            # 广播给所有连接
+            targets = list(self._connections.items())
+
+        for connection_id, connection in targets:
+            try:
+                await connection.websocket.send(message)
+            except websockets.exceptions.ConnectionClosed:
+                disconnected.append(connection_id)
+            except Exception as e:
+                logger.warning(f"Error broadcasting to {connection_id}: {e}")
+
+        # 清理断开的连接
+        for connection_id in disconnected:
+            self._cleanup_connection(connection_id)
+
+    async def send_to_user(self, user_id: str, event_type: str, data: Dict[str, Any]):
+        """
+        发送事件给指定用户
+
+        Args:
+            user_id: 用户 ID
+            event_type: 事件类型
+            data: 事件数据
+        """
+        event = WebSocketEvent(type=event_type, data=data)
+        message = event.to_json()
+
+        connection_ids = self._user_connections.get(user_id, set())
+        disconnected = []
+
+        for connection_id in connection_ids:
+            connection = self._connections.get(connection_id)
+            if connection:
+                try:
+                    await connection.websocket.send(message)
+                except websockets.exceptions.ConnectionClosed:
+                    disconnected.append(connection_id)
+                except Exception as e:
+                    logger.warning(f"Error sending to user {user_id} conn {connection_id}: {e}")
+
+        # 清理断开的连接
+        for connection_id in disconnected:
+            self._cleanup_connection(connection_id)
+
+    async def send_to_channel(self, channel: str, event_type: str, data: Dict[str, Any]):
+        """
+        发送事件给指定频道
+
+        Args:
+            channel: 频道名称
+            event_type: 事件类型
+            data: 事件数据
+        """
+        event = WebSocketEvent(type=event_type, data=data, channel=channel)
+        message = event.to_json()
+
+        subscriber_ids = self._channel_subscribers.get(channel, set())
+        disconnected = []
+
+        for connection_id in subscriber_ids:
+            connection = self._connections.get(connection_id)
+            if connection:
+                try:
+                    await connection.websocket.send(message)
+                except websockets.exceptions.ConnectionClosed:
+                    disconnected.append(connection_id)
+                except Exception as e:
+                    logger.warning(f"Error sending to channel {channel} conn {connection_id}: {e}")
+
+        # 清理断开的连接
+        for connection_id in disconnected:
+            self._cleanup_connection(connection_id)
+
+    def _subscribe_to_channel(self, connection_id: int, channel: str):
+        """订阅频道"""
+        connection = self._connections.get(connection_id)
+        if connection:
+            connection.channels.add(channel)
+
+            if channel not in self._channel_subscribers:
+                self._channel_subscribers[channel] = set()
+            self._channel_subscribers[channel].add(connection_id)
+
+            logger.info(f"Connection {connection_id} subscribed to channel {channel}")
+
+    def _unsubscribe_from_channel(self, connection_id: int, channel: str):
+        """取消频道订阅"""
+        connection = self._connections.get(connection_id)
+        if connection:
+            connection.channels.discard(channel)
+
+            if channel in self._channel_subscribers:
+                self._channel_subscribers[channel].discard(connection_id)
+                if not self._channel_subscribers[channel]:
+                    del self._channel_subscribers[channel]
+
+    def register_handler(self, event_type: str, handler: Callable):
+        """
+        注册事件处理器
+
+        Args:
+            event_type: 事件类型
+            handler: 处理函数 (async 或 sync)
+        """
+        if event_type not in self._event_handlers:
+            self._event_handlers[event_type] = []
+        self._event_handlers[event_type].append(handler)
+
+    def get_connection_count(self) -> int:
+        """获取当前连接数"""
+        return len(self._connections)
+
+    def get_user_connections(self, user_id: str) -> int:
+        """获取用户的连接数"""
+        return len(self._user_connections.get(user_id, set()))
+
+    def get_channel_subscribers(self, channel: str) -> int:
+        """获取频道订阅者数量"""
+        return len(self._channel_subscribers.get(channel, set()))
+
+    def get_stats(self) -> Dict:
+        """获取服务器统计信息"""
+        return {
+            'total_connections': len(self._connections),
+            'unique_users': len(self._user_connections),
+            'total_channels': len(self._channel_subscribers),
+            'running': self._running
+        }
+
+
+# 全局单例 (可选)
+_global_ws_server: Optional[WSServer] = None
+
+
+def get_ws_server(oauth2_server: OAuth2Server = None) -> WSServer:
+    """获取全局 WebSocket 服务器实例"""
+    global _global_ws_server
+    if _global_ws_server is None:
+        from .oauth2_server import get_oauth2_server
+
+        _global_ws_server = WSServer(
+            oauth2_server=oauth2_server or get_oauth2_server()
+        )
+    return _global_ws_server

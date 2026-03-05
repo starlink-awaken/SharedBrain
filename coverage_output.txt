@@ -1,0 +1,178 @@
+..............................F..................................../opt/homebrew/lib/python3.14/site-packages/_pytest/unraisableexception.py:33: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x113171b70>
+  gc.collect()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/lib/python3.14/site-packages/_pytest/unraisableexception.py:33: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1131718a0>
+  gc.collect()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/main.py", line 318, in wrap_session
+    session.exitstatus = doit(config, session) or 0
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/main.py", line 372, in _main
+    config.hook.pytest_runtestloop(session=session)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/logging.py", line 801, in pytest_runtestloop
+    return (yield)  # Run all the tests.
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/terminal.py", line 707, in pytest_runtestloop
+    result = yield
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/pytest_cov/plugin.py", line 345, in pytest_runtestloop
+    result = yield
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/main.py", line 396, in pytest_runtestloop
+    item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/warnings.py", line 89, in pytest_runtest_protocol
+    return (yield)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/assertion/__init__.py", line 192, in pytest_runtest_protocol
+    return (yield)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+    return result.get_result()
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+    raise exc.with_traceback(tb)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+    res = yield
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/unittest.py", line 587, in pytest_runtest_protocol
+    return (yield)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/faulthandler.py", line 102, in pytest_runtest_protocol
+    return (yield)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/runner.py", line 118, in pytest_runtest_protocol
+    runtestprotocol(item, nextitem=nextitem)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/runner.py", line 137, in runtestprotocol
+    reports.append(call_and_report(item, "call", log))
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/runner.py", line 249, in call_and_report
+    report: TestReport = ihook.pytest_runtest_makereport(item=item, call=call)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/tmpdir.py", line 311, in pytest_runtest_makereport
+    rep = yield
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+    return result.get_result()
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+    raise exc.with_traceback(tb)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+    res = yield
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/skipping.py", line 280, in pytest_runtest_makereport
+    rep = yield
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/runner.py", line 377, in pytest_runtest_makereport
+    return TestReport.from_item_and_call(item, call)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/reports.py", line 438, in from_item_and_call
+    longrepr = _format_failed_longrepr(item, call, excinfo)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/reports.py", line 263, in _format_failed_longrepr
+    longrepr = item.repr_failure(excinfo)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/python.py", line 1762, in repr_failure
+    return self._repr_failure_py(excinfo, style=style)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/nodes.py", line 456, in _repr_failure_py
+    return excinfo.getrepr(
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/_code/code.py", line 765, in getrepr
+    return fmt.repr_excinfo(self)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/_code/code.py", line 1200, in repr_excinfo
+    reprtraceback = self.repr_traceback(excinfo_)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/_code/code.py", line 1133, in repr_traceback
+    self.repr_traceback_entry(entry, excinfo if last == entry else None)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/_code/code.py", line 1063, in repr_traceback_entry
+    source = self._getentrysource(entry)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/_code/code.py", line 901, in _getentrysource
+    source = entry.getsource(self.astcache)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/_code/code.py", line 299, in getsource
+    astnode, _, end = getstatementrange_ast(
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/_code/source.py", line 191, in getstatementrange_ast
+    astnode = ast.parse(content, "source", "exec")
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py", line 46, in parse
+    return compile(source, filename, mode, flags,
+  File "/Volumes/Model/Workspace/SharedBrain/organs/D_Immunity/organs/immunity_guard.py", line 278, in immunity_audit_hook
+    self.log_threat(agent_id, event, args, threat_level=2)
+  File "/Volumes/Model/Workspace/SharedBrain/organs/D_Immunity/organs/immunity_guard.py", line 376, in log_threat
+    with self._get_connection() as conn:
+  File "/Volumes/Model/Workspace/SharedBrain/organs/D_Immunity/organs/immunity_guard.py", line 157, in _get_connection
+    conn = sqlite3.connect(self.db_path, timeout=30)
+sqlite3.OperationalError: unable to open database file
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/homebrew/lib/python3.14/site-packages/pytest/__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/config/__init__.py", line 223, in console_main
+    code = main()
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/config/__init__.py", line 199, in main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/opt/homebrew/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/main.py", line 365, in pytest_cmdline_main
+    return wrap_session(config, _main)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/main.py", line 338, in wrap_session
+    config.notify_exception(excinfo, config.option)
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1218, in notify_exception
+    excrepr = excinfo.getrepr(
+  File "/opt/homebrew/lib/python3.14/site-packages/_pytest/_code/code.py", line 746, in getrepr
+    format_exception(
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/traceback.py", line 159, in format_exception
+    return list(te.format(chain=chain, colorize=colorize))
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/traceback.py", line 1510, in format
+    yield from _ctx.emit(exc.stack.format(colorize=colorize))
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/traceback.py", line 764, in format
+    formatted_frame = self.format_frame_summary(frame_summary, colorize=colorize)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/traceback.py", line 598, in format_frame_summary
+    show_carets = self._should_show_carets(start_offset, end_offset, all_lines, anchors)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/traceback.py", line 715, in _should_show_carets
+    tree = ast.parse('\n'.join(all_lines))
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py", line 46, in parse
+    return compile(source, filename, mode, flags,
+  File "/Volumes/Model/Workspace/SharedBrain/organs/D_Immunity/organs/immunity_guard.py", line 278, in immunity_audit_hook
+    self.log_threat(agent_id, event, args, threat_level=2)
+  File "/Volumes/Model/Workspace/SharedBrain/organs/D_Immunity/organs/immunity_guard.py", line 376, in log_threat
+    with self._get_connection() as conn:
+  File "/Volumes/Model/Workspace/SharedBrain/organs/D_Immunity/organs/immunity_guard.py", line 157, in _get_connection
+    conn = sqlite3.connect(self.db_path, timeout=30)
+sqlite3.OperationalError: unable to open database file
+
+1 failed, 66 passed, 2 warnings in 33.38s

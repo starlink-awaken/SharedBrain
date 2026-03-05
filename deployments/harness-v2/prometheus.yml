@@ -1,0 +1,48 @@
+# =============================================================================
+# Prometheus 配置 - Harness V2 监控
+# =============================================================================
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: harness-v2
+    replica: '{{.ExternalURL}}'
+
+# 告警规则
+rule_files:
+  - "harness_alerts.yml"
+
+# 抓取配置
+scrape_configs:
+  # Prometheus 自身监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Harness V2 核心服务
+  - job_name: 'harness'
+    static_configs:
+      - targets: ['harness:9090']
+    metrics_path: /metrics
+    scrape_interval: 10s
+    scrape_timeout: 5s
+
+    # 标签
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'harness-v2'
+
+  # Ollama LLM 服务
+  - job_name: 'ollama'
+    static_configs:
+      - targets: ['ollama:11434']
+    metrics_path: /metrics
+    scrape_interval: 30s
+
+# 告警管理 (可选 - 需要部署 alertmanager)
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets: ['alertmanager:9093']

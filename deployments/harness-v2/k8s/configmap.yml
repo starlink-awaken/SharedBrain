@@ -1,0 +1,98 @@
+# =============================================================================
+# Harness V2 ConfigMap
+# =============================================================================
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: harness-config
+  namespace: harness-v2
+data:
+  # Harness 核心配置
+  HARNESS_VERSION: "2.0.0"
+  HARNESS_ENV: "production"
+  
+  # LLM 配置
+  LLM_PROVIDER: "ollama"
+  TOKEN_THRESHOLD: "2000"
+  TRUNCATE_THRESHOLD: "5000"
+  LLM_TIMEOUT: "0.5"
+  
+  # 快照配置
+  SNAPSHOT_BACKEND: "auto"
+  SNAPSHOT_MAX_RECENT: "10"
+  SNAPSHOT_BASE_DIR: "/data/snapshots"
+  
+  # Arena 配置
+  ARENA_PARALLELISM: "4"
+  ARENA_SANDBOX_TYPE: "docker"
+  ARENA_TIMEOUT: "300"
+  ARENA_MEMORY_LIMIT: "512"
+  
+  # 可观测性
+  METRICS_PORT: "9090"
+  LOG_LEVEL: "INFO"
+  TRACING_ENABLED: "true"
+  
+  # 安全配置
+  SIGNATURE_VERIFICATION: "strict"
+  TRUSTED_REGISTRY_URL: "https://registry.harness.io"
+  
+  # BOS 集成
+  BOS_ROOT: "/app"
+  BOS_ARCHETYPE_DIR: "nucleus/Z-Spore/archetypes/"
+
+---
+# Harness YAML 配置文件
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: harness-yaml-config
+  namespace: harness-v2
+data:
+  default.yaml: |
+    harness:
+      version:
+        version: "2.0.0"
+        build_hash: "${BUILD_HASH:-unknown}"
+        build_date: "${BUILD_DATE:-unknown}"
+      
+      output_reshaper:
+        token_threshold: 2000
+        truncate_threshold: 5000
+        llm_provider: "ollama"
+        llm_timeout: 0.5
+        max_retries: 3
+      
+      snapshot_manager:
+        storage:
+          preferred_backend: "auto"
+          local_path: "/data/snapshots"
+        retention:
+          max_recent: 10
+          max_daily: 7
+          max_weekly: 4
+          max_monthly: 12
+        auto_snapshot: true
+        checkpoint_before_action: true
+      
+      arena:
+        parallelism: 4
+        sandbox_type: "docker"
+        timeout_seconds: 300
+        memory_limit_mb: 512
+        cpu_limit: 1.0
+        network_isolated: true
+        
+      observability:
+        metrics_port: 9090
+        log_level: "INFO"
+        tracing_enabled: true
+        prometheus_enabled: true
+        
+      security:
+        model_validation:
+          enabled: true
+          signature_verification: "strict"
+          hash_algorithm: "sha256"
+          trusted_registry_url: "https://registry.harness.io"

@@ -1,0 +1,111 @@
+# BOS-URI 统一 Schema 定义
+# 文档编号：O9-URI-SCHEMA-1.0.0
+
+$schema: "http://json-schema.org/draft-07/schema#"
+title: "BOS-URI Schema"
+description: "SharedBrain 统一资源标识符规范"
+version: "1.0.0"
+
+# URI 模式定义
+pattern: "bos://{ring}/{domain}/{organ}:{interface}"
+
+# 组件约束
+constraints:
+  ring:
+    type: string
+    enum: [R0, R1, R2, R3, R4, R5]
+    description: |
+      环层级定义:
+      - R0: 核心公理环 (Z-Core)
+      - R1: 意图层环 (Z-Core/L1-Intent)
+      - R2: 法律层环 (Z-Core/L2-Law)
+      - R3: 协议层环 (Z-Microkernel)
+      - R4: 功能域环 (D-Domains)
+      - R5: 工具/技能环 (Z-Spore/archetypes)
+
+  domain:
+    type: string
+    enum: [sys, l0, l1, l2, l3, l4]
+    description: |
+      域层级定义 (对应架构分层):
+      - sys: 系统级 (微内核核心)
+      - l0: 基因组层 (DNA 公理)
+      - l1: 意图层 (Intent)
+      - l2: 法律层 (Law/Governance)
+      - l3: 协议层 (Protocols)
+      - l4: 功能域层 (D-Domains)
+
+  organ:
+    type: string
+    pattern: "^[a-z][a-z0-9_]*$"
+    minLength: 3
+    maxLength: 64
+    not:
+      - enum: [sys, core, kernel, init, boot, test, tmp]
+    description: |
+      器官名称约束:
+      - 必须小写字母开头
+      - 可包含小写字母、数字、下划线
+      - 长度 3-64 字符
+      - 不可使用保留名称
+
+  interface:
+    type: string
+    pattern: "^[a-z][a-z0-9_]*$"
+    minLength: 3
+    maxLength: 64
+    description: |
+      接口名称约束:
+      - 必须小写字母开头
+      - 可包含小写字母、数字、下划线
+      - 长度 3-64 字符
+
+# 特殊 URI 模式
+special_patterns:
+  # 系统级 URI (微内核内部)
+  system:
+    pattern: "bos://R0/sys/{organ}:{interface}"
+    requires_authorization: true
+
+  # 协议级 URI (跨域通讯)
+  protocol:
+    pattern: "bos://R3/l3/{protocol}:{operation}"
+    requires_registration: true
+
+  # 功能域 URI (域内操作)
+  domain:
+    pattern: "bos://R4/l4/{domain}:{organ}:{interface}"
+    allows_wildcard: true
+
+# 路由优先级定义
+routing_priority:
+  exact_match: 100
+  prefix_match: 50
+  wildcard_match: 25
+  fallback: 10
+
+# 验证规则
+validation_rules:
+  - name: "no_trailing_slash"
+    description: "URI 不能以斜杠结尾"
+    pattern: ".*/$"
+    severity: error
+
+  - name: "no_double_colon"
+    description: "URI 不能包含双冒号"
+    pattern: "::"
+    severity: error
+
+  - name: "lowercase_preferred"
+    description: "推荐使用小写字母"
+    pattern: "[A-Z]"
+    severity: warning
+
+# 向后兼容配置
+compatibility:
+  legacy_prefixes:
+    - "bos:/"          # 单斜杠前缀
+    - "bos://"         # 标准前缀
+    - "sharedbrain://" # 旧版前缀
+  normalize_legacy: true
+  deprecation_warning: true

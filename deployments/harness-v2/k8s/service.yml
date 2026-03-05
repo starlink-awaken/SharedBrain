@@ -1,0 +1,48 @@
+# =============================================================================
+# Harness V2 Service
+# =============================================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: harness-v2
+  namespace: harness-v2
+  labels:
+    app: harness-v2
+spec:
+  type: ClusterIP
+  selector:
+    app: harness-v2
+  ports:
+    - name: api
+      port: 7420
+      targetPort: 7420
+      protocol: TCP
+    - name: metrics
+      port: 9090
+      targetPort: 9090
+      protocol: TCP
+
+---
+# LoadBalancer for external access (optional)
+apiVersion: v1
+kind: Service
+metadata:
+  name: harness-v2-lb
+  namespace: harness-v2
+  labels:
+    app: harness-v2
+  annotations:
+    # AWS NLB
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    # GCP
+    cloud.google.com/l4-rbs: "true"
+spec:
+  type: LoadBalancer
+  selector:
+    app: harness-v2
+  ports:
+    - name: api
+      port: 7420
+      targetPort: 7420
+      protocol: TCP

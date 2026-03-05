@@ -1,0 +1,1027 @@
+actions:
+  list_containers:
+    advanced_features: []
+    command: docker ps --format json
+    desc: 列出当前运行的容器
+    input_schema: {}
+    output_schema: {}
+  run_sandbox:
+    advanced_features: []
+    command: docker run --rm --network none -v {{input}}:/bos/input:ro -v {{output}}:/bos/output:rw
+      {{image}} {{cmd}}
+    desc: 在无网络沙盒中执行命令
+    input_schema: {}
+    output_schema: {}
+binary_path: docker
+capabilities: {}
+description: 'Converted from legacy synapse: docker'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Docker
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    list_containers:
+      command: docker ps --format json
+      desc: 列出当前运行的容器
+    run_sandbox:
+      command: docker run --rm --network none -v {{input}}:/bos/input:ro -v {{output}}:/bos/output:rw
+        {{image}} {{cmd}}
+      desc: 在无网络沙盒中执行命令
+  binary_path: docker
+  capabilities:
+  - infra.container
+  - infra.sandbox
+  timeout: 300
+  tool_id: docker
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: docker
+timeout: 300
+tool_id: docker
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  generate:
+    advanced_features: []
+    command: ollama run {{model}} '{{prompt}}'
+    desc: 在本地模型上执行单次生成
+    input_schema: {}
+    output_schema: {}
+  list_models:
+    advanced_features: []
+    command: ollama list
+    desc: 列出本地已拉取的模型
+    input_schema: {}
+    output_schema: {}
+binary_path: ollama
+capabilities:
+  coding:
+    implementation: 70
+description: 'Converted from legacy synapse: ollama'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Ollama
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    generate:
+      command: ollama run {{model}} '{{prompt}}'
+      desc: 在本地模型上执行单次生成
+    list_models:
+      command: ollama list
+      desc: 列出本地已拉取的模型
+  binary_path: ollama
+  capabilities:
+  - llm.local
+  - llm.generate
+  timeout: 60
+  tool_id: ollama
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: ollama
+timeout: 60
+tool_id: ollama
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  create_issue:
+    advanced_features: []
+    command: gh issue create --repo {{repo}} --title '{{title}}' --body '{{body}}'
+    desc: 在指定仓库创建 Issue
+    input_schema: {}
+    output_schema: {}
+  list_prs:
+    advanced_features: []
+    command: gh pr list --repo {{repo}} --limit {{limit}} --json number,title,author
+    desc: 列出指定仓库的 Pull Requests
+    input_schema: {}
+    output_schema: {}
+  view_issue:
+    advanced_features: []
+    command: gh issue view {{id}} --repo {{repo}} --json title,body,state
+    desc: 查看 Issue 详情
+    input_schema: {}
+    output_schema: {}
+binary_path: gh
+capabilities:
+  system:
+    shell: 60
+description: 'Converted from legacy synapse: gh'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Gh
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    create_issue:
+      command: gh issue create --repo {{repo}} --title '{{title}}' --body '{{body}}'
+      desc: 在指定仓库创建 Issue
+    list_prs:
+      command: gh pr list --repo {{repo}} --limit {{limit}} --json number,title,author
+      desc: 列出指定仓库的 Pull Requests
+    view_issue:
+      command: gh issue view {{id}} --repo {{repo}} --json title,body,state
+      desc: 查看 Issue 详情
+  binary_path: gh
+  capabilities:
+  - infra.git
+  - infra.pr
+  - infra.issue
+  timeout: 60
+  tool_id: gh
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: gh
+timeout: 60
+tool_id: gh
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  execute:
+    advanced_features: []
+    command: /bin/bash -c '{{command}}'
+    desc: Executes a standard bash command
+    input_schema: {}
+    output_schema: {}
+binary_path: /bin/bash
+capabilities:
+  system:
+    shell: 70
+description: 'Converted from legacy synapse: sys.shell'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Sys.Shell
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    execute:
+      command: /bin/bash -c '{{command}}'
+      desc: Executes a standard bash command
+  binary_path: /bin/bash
+  capabilities:
+  - system.execute
+  timeout: 10
+  tool_id: sys.shell
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: sys.shell
+timeout: 10
+tool_id: sys.shell
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  get_pricing:
+    advanced_features: []
+    command: sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db'
+      'SELECT * FROM model_pricing'
+    desc: 获取模型定价元数据
+    input_schema: {}
+    output_schema: {}
+  list_mcp_servers:
+    advanced_features: []
+    command: sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db'
+      'SELECT id, name, server_config FROM mcp_servers WHERE enabled_claude=1 OR enabled_gemini=1'
+    desc: 列出 cc-switch 中激活的 MCP 服务器配置
+    input_schema: {}
+    output_schema: {}
+binary_path: sqlite3
+capabilities: {}
+description: 'Converted from legacy synapse: cc-switch'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Cc Switch
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    get_pricing:
+      command: sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db'
+        'SELECT * FROM model_pricing'
+      desc: 获取模型定价元数据
+    list_mcp_servers:
+      command: sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db'
+        'SELECT id, name, server_config FROM mcp_servers WHERE enabled_claude=1 OR
+        enabled_gemini=1'
+      desc: 列出 cc-switch 中激活的 MCP 服务器配置
+  binary_path: sqlite3
+  capabilities:
+  - resource.discovery
+  - mcp.inventory
+  description: B-OS 资源切换与聚合数据库驱动
+  tool_id: cc-switch
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: cc-switch
+timeout: 300
+tool_id: cc-switch
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  list_accounts:
+    advanced_features: []
+    command: cat '/Users/xiamingxing/.antigravity_tools/accounts.json'
+    desc: 读取 Antigravity 账号全集
+    input_schema: {}
+    output_schema: {}
+binary_path: cat
+capabilities: {}
+description: 'Converted from legacy synapse: antigravity'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Antigravity
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    list_accounts:
+      command: cat '/Users/xiamingxing/.antigravity_tools/accounts.json'
+      desc: 读取 Antigravity 账号全集
+  binary_path: cat
+  capabilities:
+  - account.management
+  - token.telemetry
+  description: Antigravity Tools 账号与 Token 管理器
+  tool_id: antigravity
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: antigravity
+timeout: 300
+tool_id: antigravity
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  get_status:
+    advanced_features: []
+    command: codexbar --status
+    desc: 获取当前所有 Agent 的额度水位
+    input_schema: {}
+    output_schema: {}
+binary_path: codexbar
+capabilities: {}
+description: 'Converted from legacy synapse: codexbar'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Codexbar
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    get_status:
+      command: codexbar --status
+      desc: 获取当前所有 Agent 的额度水位
+  binary_path: codexbar
+  capabilities:
+  - telemetry.quota
+  - monitor
+  tool_id: codexbar
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: codexbar
+timeout: 300
+tool_id: codexbar
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  chat:
+    advanced_features: []
+    command: ollama run {{model}} '{{prompt}}'
+    desc: Action chat
+    input_schema: {}
+    output_schema: {}
+  generate:
+    advanced_features: []
+    command: ollama run {{model}} --format json '{{prompt}}'
+    desc: Action generate
+    input_schema: {}
+    output_schema: {}
+binary_path: ollamalocal
+capabilities: {}
+description: 'Converted from legacy synapse: synapse-ollama'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Synapse Ollama
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    chat:
+      command: ollama run {{model}} '{{prompt}}'
+    generate:
+      command: ollama run {{model}} --format json '{{prompt}}'
+  provider: Ollama-Local
+  timeout: 60
+  tool_id: synapse-ollama
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: synapse-ollama
+timeout: 60
+tool_id: synapse-ollama
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  chat:
+    advanced_features: []
+    command: "curl -s http://192.168.31.128:1234/v1/chat/completions \\\n-H 'Content-Type:\
+      \ application/json' \\\n-d '{\n  \"model\": \"glm-4.6v-flash\",\n  \"messages\"\
+      : [{\"role\": \"user\", \"content\": \"{{prompt}}\"}]\n}'\n"
+    desc: Action chat
+    input_schema: {}
+    output_schema: {}
+binary_path: glmlan
+capabilities: {}
+description: 'Converted from legacy synapse: synapse-glm-local'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Synapse Glm Local
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    chat:
+      command: "curl -s http://192.168.31.128:1234/v1/chat/completions \\\n-H 'Content-Type:\
+        \ application/json' \\\n-d '{\n  \"model\": \"glm-4.6v-flash\",\n  \"messages\"\
+        : [{\"role\": \"user\", \"content\": \"{{prompt}}\"}]\n}'\n"
+  provider: GLM-LAN
+  timeout: 30
+  tool_id: synapse-glm-local
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: synapse-glm-local
+timeout: 30
+tool_id: synapse-glm-local
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  chat:
+    advanced_features: []
+    command: "curl -s https://api.groq.com/openai/v1/chat/completions \\\n-H 'Content-Type:\
+      \ application/json' \\\n-H \"Authorization: Bearer $GROQ_API_KEY\" \\\n-d '{\n\
+      \  \"model\": \"{{model}}\",\n  \"messages\": [{\"role\": \"user\", \"content\"\
+      : \"{{prompt}}\"}]\n}'\n"
+    desc: Action chat
+    input_schema: {}
+    output_schema: {}
+binary_path: groqapi
+capabilities: {}
+description: 'Converted from legacy synapse: synapse-groq'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Synapse Groq
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    chat:
+      command: "curl -s https://api.groq.com/openai/v1/chat/completions \\\n-H 'Content-Type:\
+        \ application/json' \\\n-H \"Authorization: Bearer $GROQ_API_KEY\" \\\n-d\
+        \ '{\n  \"model\": \"{{model}}\",\n  \"messages\": [{\"role\": \"user\", \"\
+        content\": \"{{prompt}}\"}]\n}'\n"
+  provider: Groq-API
+  timeout: 30
+  tool_id: synapse-groq
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: synapse-groq
+timeout: 30
+tool_id: synapse-groq
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  chat:
+    advanced_features: []
+    command: "curl -s https://api.deepseek.com/v1/chat/completions \\\n-H 'Content-Type:\
+      \ application/json' \\\n-H \"Authorization: Bearer $DEEPSEEK_API_KEY\" \\\n\
+      -d '{\n  \"model\": \"{{model}}\",\n  \"messages\": [{\"role\": \"user\", \"\
+      content\": \"{{prompt}}\"}]\n}'\n"
+    desc: Action chat
+    input_schema: {}
+    output_schema: {}
+binary_path: deepseekapi
+capabilities: {}
+description: 'Converted from legacy synapse: synapse-deepseek'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Synapse Deepseek
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    chat:
+      command: "curl -s https://api.deepseek.com/v1/chat/completions \\\n-H 'Content-Type:\
+        \ application/json' \\\n-H \"Authorization: Bearer $DEEPSEEK_API_KEY\" \\\n\
+        -d '{\n  \"model\": \"{{model}}\",\n  \"messages\": [{\"role\": \"user\",\
+        \ \"content\": \"{{prompt}}\"}]\n}'\n"
+  provider: DeepSeek-API
+  timeout: 30
+  tool_id: synapse-deepseek
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: synapse-deepseek
+timeout: 30
+tool_id: synapse-deepseek
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  discover:
+    advanced_features: []
+    command: find {{path}} -type f -name '*.py' 2>/dev/null | head -20
+    desc: 发现指定路径下的 Python 文件
+    input_schema: {}
+    output_schema: {}
+  list_events:
+    advanced_features: []
+    command: python3 -c 'import os, json; events = []; print(json.dumps(events))'
+    desc: 列出已触发的事件
+    input_schema: {}
+    output_schema: {}
+  unwatch:
+    advanced_features: []
+    command: 'python3 -c ''print(f"Unwatching: {{path}}")'''
+    desc: 停止监控指定路径
+    input_schema: {}
+    output_schema: {}
+  watch:
+    advanced_features: []
+    command: 'python3 -c ''import sys, time, os; from pathlib import Path; path =
+      sys.argv[1]; print(f"Watching: {path}"); time.sleep(1); print("Watch started")''
+      {{path}}'
+    desc: 监控指定路径的文件变化
+    input_schema: {}
+    output_schema: {}
+binary_path: python3
+capabilities:
+  system:
+    fs: 70
+description: 'Converted from legacy synapse: fs_monitor'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Fs_Monitor
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    discover:
+      command: find {{path}} -type f -name '*.py' 2>/dev/null | head -20
+      desc: 发现指定路径下的 Python 文件
+    list_events:
+      command: python3 -c 'import os, json; events = []; print(json.dumps(events))'
+      desc: 列出已触发的事件
+    unwatch:
+      command: 'python3 -c ''print(f"Unwatching: {{path}}")'''
+      desc: 停止监控指定路径
+    watch:
+      command: 'python3 -c ''import sys, time, os; from pathlib import Path; path
+        = sys.argv[1]; print(f"Watching: {path}"); time.sleep(1); print("Watch started")''
+        {{path}}'
+      desc: 监控指定路径的文件变化
+  binary_path: python3
+  capabilities:
+  - fs.watch
+  - fs.discover
+  - fs.monitor
+  timeout: 120
+  tool_id: fs_monitor
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: fs_monitor
+timeout: 120
+tool_id: fs_monitor
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  delete:
+    advanced_features: []
+    command: 'curl -s -X DELETE ''{{url}}'' -H ''Content-Type: application/json'''
+    desc: 执行 HTTP DELETE 请求
+    input_schema: {}
+    output_schema: {}
+  get:
+    advanced_features: []
+    command: 'curl -s -X GET ''{{url}}'' -H ''Content-Type: application/json'''
+    desc: 执行 HTTP GET 请求
+    input_schema: {}
+    output_schema: {}
+  post:
+    advanced_features: []
+    command: 'curl -s -X POST ''{{url}}'' -H ''Content-Type: application/json'' -d
+      ''{{data}}'''
+    desc: 执行 HTTP POST 请求
+    input_schema: {}
+    output_schema: {}
+  put:
+    advanced_features: []
+    command: 'curl -s -X PUT ''{{url}}'' -H ''Content-Type: application/json'' -d
+      ''{{data}}'''
+    desc: 执行 HTTP PUT 请求
+    input_schema: {}
+    output_schema: {}
+binary_path: curl
+capabilities: {}
+description: 'Converted from legacy synapse: http_client'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Http_Client
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    delete:
+      command: 'curl -s -X DELETE ''{{url}}'' -H ''Content-Type: application/json'''
+      desc: 执行 HTTP DELETE 请求
+    get:
+      command: 'curl -s -X GET ''{{url}}'' -H ''Content-Type: application/json'''
+      desc: 执行 HTTP GET 请求
+    post:
+      command: 'curl -s -X POST ''{{url}}'' -H ''Content-Type: application/json''
+        -d ''{{data}}'''
+      desc: 执行 HTTP POST 请求
+    put:
+      command: 'curl -s -X PUT ''{{url}}'' -H ''Content-Type: application/json'' -d
+        ''{{data}}'''
+      desc: 执行 HTTP PUT 请求
+  binary_path: curl
+  capabilities:
+  - http.get
+  - http.post
+  - http.put
+  - http.delete
+  timeout: 30
+  tool_id: http_client
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: http_client
+timeout: 30
+tool_id: http_client
+type: converted_synapse
+version: 1.0.0
+
+---
+actions:
+  call_github:
+    advanced_features: []
+    command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+      "."), "organs/D-Execution/organs")); from github_api_client import GitHubAPIClient;
+      client = GitHubAPIClient(); result = client.get_repository({{endpoint}}.split("/")[0],
+      {{endpoint}}.split("/")[1]); print(json.dumps(result))'
+    desc: 调用 GitHub API（获取仓库信息）
+    input_schema: {}
+    output_schema: {}
+  call_github_issues:
+    advanced_features: []
+    command: 'python3 -c ''import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+      "."), "organs/D-Execution/organs")); from github_api_client import GitHubAPIClient;
+      client = GitHubAPIClient(); result = client.get_all_issues({{owner}}, {{repo}},
+      "open", {{max_count}}); print(json.dumps({"status": "success", "data": result}))'''
+    desc: 调用 GitHub API（获取 Issues）
+    input_schema: {}
+    output_schema: {}
+  call_github_prs:
+    advanced_features: []
+    command: 'python3 -c ''import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+      "."), "organs/D-Execution/organs")); from github_api_client import GitHubAPIClient;
+      client = GitHubAPIClient(); result = client.get_all_pull_requests({{owner}},
+      {{repo}}, "open", {{max_count}}); print(json.dumps({"status": "success", "data":
+      result}))'''
+    desc: 调用 GitHub API（获取 PRs）
+    input_schema: {}
+    output_schema: {}
+  call_npm:
+    advanced_features: []
+    command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+      "."), "organs/D-Execution/organs")); from npm_api_client import NPMAPIClient;
+      client = NPMAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'
+    desc: 调用 NPM API（获取包信息）
+    input_schema: {}
+    output_schema: {}
+  call_npm_search:
+    advanced_features: []
+    command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+      "."), "organs/D-Execution/organs")); from npm_api_client import NPMAPIClient;
+      client = NPMAPIClient(); result = client.search_packages({{query}}, {{size}});
+      print(json.dumps(result))'
+    desc: 调用 NPM API（搜索包）
+    input_schema: {}
+    output_schema: {}
+  call_npm_versions:
+    advanced_features: []
+    command: 'python3 -c ''import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+      "."), "organs/D-Execution/organs")); from npm_api_client import NPMAPIClient;
+      client = NPMAPIClient(); result = client.get_versions({{package}}); print(json.dumps({"status":
+      "success", "data": result}))'''
+    desc: 调用 NPM API（获取版本列表）
+    input_schema: {}
+    output_schema: {}
+  call_pypi:
+    advanced_features: []
+    command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+      "."), "organs/D-Execution/organs")); from pypi_api_client import PyPIAPIClient;
+      client = PyPIAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'
+    desc: 调用 PyPI API（获取包信息）
+    input_schema: {}
+    output_schema: {}
+  call_pypi_search:
+    advanced_features: []
+    command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+      "."), "organs/D-Execution/organs")); from pypi_api_client import PyPIAPIClient;
+      client = PyPIAPIClient(); result = client.search_packages({{query}}, {{page}},
+      {{per_page}}); print(json.dumps(result))'
+    desc: 调用 PyPI API（搜索包）
+    input_schema: {}
+    output_schema: {}
+  call_pypi_versions:
+    advanced_features: []
+    command: 'python3 -c ''import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+      "."), "organs/D-Execution/organs")); from pypi_api_client import PyPIAPIClient;
+      client = PyPIAPIClient(); result = client.get_versions({{package}}); print(json.dumps({"status":
+      "success", "data": result}))'''
+    desc: 调用 PyPI API（获取版本列表）
+    input_schema: {}
+    output_schema: {}
+binary_path: python3
+capabilities:
+  system:
+    shell: 60
+description: 'Converted from legacy synapse: api_integration'
+detailed_config:
+  cache_dir: ''
+  command_template: ''
+  config_file_path: ''
+  default_flags: []
+  workspace_isolation: false
+display_name: Api_Integration
+environment: {}
+error_handling:
+  circuit_breaker:
+    enabled: true
+    threshold: 5
+    timeout: 60
+  max_retry_attempts: 3
+  retry_on_failures: true
+legacy_config:
+  actions:
+    call_github:
+      command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+        "."), "organs/D-Execution/organs")); from github_api_client import GitHubAPIClient;
+        client = GitHubAPIClient(); result = client.get_repository({{endpoint}}.split("/")[0],
+        {{endpoint}}.split("/")[1]); print(json.dumps(result))'
+      desc: 调用 GitHub API（获取仓库信息）
+    call_github_issues:
+      command: 'python3 -c ''import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+        "."), "organs/D-Execution/organs")); from github_api_client import GitHubAPIClient;
+        client = GitHubAPIClient(); result = client.get_all_issues({{owner}}, {{repo}},
+        "open", {{max_count}}); print(json.dumps({"status": "success", "data": result}))'''
+      desc: 调用 GitHub API（获取 Issues）
+    call_github_prs:
+      command: 'python3 -c ''import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+        "."), "organs/D-Execution/organs")); from github_api_client import GitHubAPIClient;
+        client = GitHubAPIClient(); result = client.get_all_pull_requests({{owner}},
+        {{repo}}, "open", {{max_count}}); print(json.dumps({"status": "success", "data":
+        result}))'''
+      desc: 调用 GitHub API（获取 PRs）
+    call_npm:
+      command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+        "."), "organs/D-Execution/organs")); from npm_api_client import NPMAPIClient;
+        client = NPMAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'
+      desc: 调用 NPM API（获取包信息）
+    call_npm_search:
+      command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+        "."), "organs/D-Execution/organs")); from npm_api_client import NPMAPIClient;
+        client = NPMAPIClient(); result = client.search_packages({{query}}, {{size}});
+        print(json.dumps(result))'
+      desc: 调用 NPM API（搜索包）
+    call_npm_versions:
+      command: 'python3 -c ''import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+        "."), "organs/D-Execution/organs")); from npm_api_client import NPMAPIClient;
+        client = NPMAPIClient(); result = client.get_versions({{package}}); print(json.dumps({"status":
+        "success", "data": result}))'''
+      desc: 调用 NPM API（获取版本列表）
+    call_pypi:
+      command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+        "."), "organs/D-Execution/organs")); from pypi_api_client import PyPIAPIClient;
+        client = PyPIAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'
+      desc: 调用 PyPI API（获取包信息）
+    call_pypi_search:
+      command: python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+        "."), "organs/D-Execution/organs")); from pypi_api_client import PyPIAPIClient;
+        client = PyPIAPIClient(); result = client.search_packages({{query}}, {{page}},
+        {{per_page}}); print(json.dumps(result))'
+      desc: 调用 PyPI API（搜索包）
+    call_pypi_versions:
+      command: 'python3 -c ''import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get("BOS_ROOT",
+        "."), "organs/D-Execution/organs")); from pypi_api_client import PyPIAPIClient;
+        client = PyPIAPIClient(); result = client.get_versions({{package}}); print(json.dumps({"status":
+        "success", "data": result}))'''
+      desc: 调用 PyPI API（获取版本列表）
+  binary_path: python3
+  capabilities:
+  - api.github
+  - api.npm
+  - api.pypi
+  timeout: 60
+  tool_id: api_integration
+legacy_source: synapse
+monitoring:
+  health_check:
+    enabled: true
+    interval: 30
+    path: --version
+    timeout: 10
+resource_config:
+  cpu_limit: 30%
+  disk_limit: 500MB
+  memory_limit: 1GB
+  network_access: restricted
+synapse_id: api_integration
+timeout: 60
+tool_id: api_integration
+type: converted_synapse
+version: 1.0.0

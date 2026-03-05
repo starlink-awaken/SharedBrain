@@ -1,0 +1,73 @@
+# Worker 配置 Schema 定义
+
+worker_config:
+  # 必填字段
+  required_fields:
+    - name          # Worker 唯一标识
+    - role          # 所属角色 (如：@Phantom, @Prime)
+    - capabilities  # 能力列表
+
+  # 字段验证规则
+  validation_rules:
+    name:
+      type: string
+      pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$"
+      min_length: 1
+      max_length: 64
+
+    role:
+      type: string
+      pattern: "^@[a-zA-Z][a-zA-Z0-9_-]*$"
+
+    capabilities:
+      type: array
+      items:
+        type: string
+        pattern: "^[a-z]+\\.[a-z]+$"  # 如：llm.generate, infra.container
+      min_items: 1
+
+    synapse:
+      type: object
+      required: false
+      properties:
+        type:
+          type: string
+          enum: [ollama, openai, anthropic, mcp]
+        config:
+          type: object
+
+    constraints:
+      type: array
+      items:
+        type: string
+      default: []
+
+    metadata:
+      type: object
+      properties:
+        version:
+          type: string
+          pattern: "^\\d+\\.\\d+\\.\\d+$"
+        author:
+          type: string
+        created:
+          type: string
+          format: date-time
+        tags:
+          type: array
+          items:
+            type: string
+
+  # 顶层验证规则
+  top_level_rules:
+    - name: "unique_capabilities"
+      description: "能力列表不能重复"
+      check: "len(capabilities) == len(set(capabilities))"
+
+    - name: "role_capability_match"
+      description: "角色必须与其能力匹配"
+      check: "role in ALLOWED_ROLE_CAPABILITY_MAP.get(capabilities, [])"
+
+    - name: "synapse_required_for_llm"
+      description: "LLM 能力必须配置 synapse"
+      check: "not any('llm.' in cap for cap in capabilities) or synapse is not None"

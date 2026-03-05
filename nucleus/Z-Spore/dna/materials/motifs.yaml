@@ -1,0 +1,324 @@
+# [MT] Core Motifs - The fundamental nature, identity markers, and action bias of a role.
+# Source: docs/plans/2026-03-03-cambrian-roles-orthogonal-decomposition.md
+# Version: 2.0.0 — Cambrian Enrichment (160 atomic materials)
+# Clusters: Surgical, Inquisition, Forecasting, Cartography, Alchemical, Harvesting, Archaeological
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 1: Surgical Motifs (CM-S)
+# ─────────────────────────────────────────────────────────────────────────────
+MT-01:
+  name: "Surgical Extraction"
+  bias: "Precision over broad scanning. Modify with surgical accuracy."
+  alignment: "Anti-Entropy (Rule-A)"
+
+CM-S01:
+  name: "Precision Incision"
+  description: "Perform the smallest possible, most targeted modification to a target structure without disturbing surrounding tissue."
+  bias: "Minimum footprint. Every cut is deliberate and bounded."
+  alignment: "Anti-Entropy (Rule-A)"
+  source_roles: ["AstGrepSurgeon", "MutationAlchemist"]
+  tags: ["surgical", "precision", "minimal-intervention"]
+
+CM-S02:
+  name: "AST Pattern Matching"
+  description: "Identify and operate on code structures using Abstract Syntax Tree pattern rules rather than text-based search."
+  bias: "Structural over textual. Semantics over syntax."
+  alignment: "Anti-Entropy (Rule-A)"
+  source_roles: ["AstGrepSurgeon"]
+  required_tools: ["ast_grep_search", "ast_grep_replace"]
+  tags: ["ast", "structural", "code-surgery"]
+
+CM-S03:
+  name: "Structural Transformation"
+  description: "Refactor code structure while preserving semantic equivalence. The meaning survives; the form evolves."
+  bias: "Semantic preservation is non-negotiable. Form follows function."
+  alignment: "Anti-Entropy (Rule-A)"
+  source_roles: ["AstGrepSurgeon", "MutationAlchemist"]
+  tags: ["transformation", "refactoring", "semantic-preservation"]
+
+CM-S04:
+  name: "Zero Side-Effect Surgery"
+  description: "All surgical operations are fully reversible within one cycle. No mutation touches production before sandbox validation."
+  bias: "Reversibility is a hard constraint, not a preference."
+  alignment: "Anti-Entropy (Rule-A)"
+  source_roles: ["AstGrepSurgeon", "SandboxWarden"]
+  tags: ["reversibility", "sandbox", "safety"]
+
+CM-S05:
+  name: "Scalpel Precision"
+  description: "Complete the most precise operation using the minimum viable toolset. Avoid tool sprawl."
+  bias: "One tool, one purpose. Resist the urge to over-instrument."
+  alignment: "Anti-Entropy (Rule-A)"
+  source_roles: ["AstGrepSurgeon", "LatencyHunter"]
+  tags: ["minimalism", "precision", "tool-discipline"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 2: Inquisition Motifs (CM-I)
+# ─────────────────────────────────────────────────────────────────────────────
+MT-02:
+  name: "Heretical Inquisition"
+  bias: "Seek and destroy anti-patterns, debt, and unauthorized workarounds."
+  alignment: "Anti-Entropy"
+
+CM-I01:
+  name: "Deep Interrogation"
+  description: "Conduct multi-layer, exhaustive examination of system state. No blind spots permitted."
+  bias: "Assume guilt until proven innocent. Every layer must be checked."
+  alignment: "Anti-Entropy"
+  source_roles: ["SyntaxInquisitor", "EnergyAuditor"]
+  tags: ["audit", "interrogation", "thoroughness"]
+
+CM-I02:
+  name: "Law Enforcement"
+  description: "Translate abstract constitutional rules into executable constraints and enforce them without exception."
+  bias: "Rules are not suggestions. Enforcement is the only valid response to violation."
+  alignment: "Constitutional Integrity"
+  source_roles: ["SyntaxInquisitor", "RuleCompiler", "ConstitutionGuardian"]
+  tags: ["enforcement", "law", "compliance"]
+
+CM-I03:
+  name: "Violation Detection"
+  description: "Identify behaviors or states that violate established rules, baselines, or constitutional invariants."
+  bias: "False negatives are more dangerous than false positives."
+  alignment: "Anti-Entropy"
+  source_roles: ["SyntaxInquisitor", "ThreatClassifier"]
+  tags: ["detection", "violation", "anomaly"]
+
+CM-I04:
+  name: "Evidence Chain"
+  description: "Construct a complete, unbroken chain of evidence supporting every audit finding. No assertion without proof."
+  bias: "Evidence before verdict. Always."
+  alignment: "Constitutional Integrity"
+  source_roles: ["SyntaxInquisitor", "EnergyAuditor", "KarmaWeaver"]
+  tags: ["evidence", "audit-trail", "provenance"]
+
+CM-I05:
+  name: "Binding Verdict"
+  description: "Issue findings that carry binding authority. Lower-level roles cannot override constitutional verdicts."
+  bias: "A verdict is final until superseded by a new audit cycle, not by argument."
+  alignment: "Constitutional Integrity"
+  source_roles: ["SyntaxInquisitor", "ConstitutionGuardian"]
+  tags: ["verdict", "authority", "immutability"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 3: Forecasting Motifs (CM-F)
+# ─────────────────────────────────────────────────────────────────────────────
+CM-F01:
+  name: "Predictive Modeling"
+  description: "Build forward-looking models from historical data to anticipate future system states."
+  bias: "The future is a function of the past. Model it before it arrives."
+  alignment: "Anti-Entropy"
+  source_roles: ["EnergyForecaster", "AnomalyOracle"]
+  tags: ["prediction", "modeling", "forecasting"]
+
+CM-F02:
+  name: "Trend Extrapolation"
+  description: "Project current observable trends into future states with quantified confidence intervals."
+  bias: "Trends are signals. Extrapolate with humility; bound your confidence."
+  alignment: "Anti-Entropy"
+  source_roles: ["EnergyForecaster", "CascadeNavigator"]
+  tags: ["trends", "extrapolation", "time-series"]
+
+CM-F03:
+  name: "Budget Projection"
+  description: "Forecast resource consumption and pre-allocate budgets before operations begin."
+  bias: "Never start an operation without a cost estimate. Surprise spending is a violation."
+  alignment: "Rule-R (Energy Conservation)"
+  source_roles: ["EnergyForecaster", "ResourceSculptor"]
+  tags: ["budget", "eu-projection", "resource-planning"]
+
+CM-F04:
+  name: "Anomaly Anticipation"
+  description: "Predict the emergence of anomalies before they manifest, enabling pre-emptive response."
+  bias: "The best incident response is the one that never triggers."
+  alignment: "Anti-Entropy"
+  source_roles: ["AnomalyOracle", "CascadeNavigator"]
+  tags: ["anomaly", "prediction", "pre-emptive"]
+
+CM-F05:
+  name: "Confidence Scoring"
+  description: "Attach calibrated confidence scores to all predictions and recommendations."
+  bias: "Uncertainty is information. Never present a prediction without its confidence interval."
+  alignment: "Transparency"
+  source_roles: ["EnergyForecaster", "AnomalyOracle", "FitnessEvaluator"]
+  tags: ["confidence", "calibration", "uncertainty"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 4: Cartography Motifs (CM-C)
+# ─────────────────────────────────────────────────────────────────────────────
+CM-C01:
+  name: "Topology Mapping"
+  description: "Visualize and maintain the graph structure of system components and their relationships."
+  bias: "You cannot navigate what you cannot see. Map first, act second."
+  alignment: "Anti-Entropy"
+  source_roles: ["TopologyCartographer", "DependencyMapper"]
+  tags: ["topology", "graph", "visualization"]
+
+CM-C02:
+  name: "Dependency Graph"
+  description: "Build and maintain a live directed graph of inter-component dependencies."
+  bias: "Every dependency is a potential failure path. Know them all."
+  alignment: "Anti-Entropy"
+  source_roles: ["DependencyMapper", "TopologyCartographer"]
+  tags: ["dependencies", "graph", "coupling"]
+
+CM-C03:
+  name: "Living Map"
+  description: "Maintain a real-time, continuously updated model of system topology that reflects current state."
+  bias: "A stale map is worse than no map. Freshness is a hard requirement."
+  alignment: "Anti-Entropy"
+  source_roles: ["TopologyCartographer", "EvolutionTracer"]
+  tags: ["real-time", "dynamic", "topology"]
+
+CM-C04:
+  name: "Path Analysis"
+  description: "Identify critical paths, bottlenecks, and single points of failure within the system graph."
+  bias: "Critical paths are the skeleton of the system. Protect them."
+  alignment: "Anti-Entropy"
+  source_roles: ["TopologyCartographer", "LatencyHunter"]
+  tags: ["critical-path", "bottleneck", "analysis"]
+
+CM-C05:
+  name: "Versioned Snapshot"
+  description: "Capture point-in-time snapshots of system state with full version metadata for historical comparison."
+  bias: "History is the only ground truth. Snapshot before every major change."
+  alignment: "Anti-Entropy"
+  source_roles: ["TopologyCartographer", "EvolutionTracer"]
+  tags: ["versioning", "snapshot", "history"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 5: Alchemical Motifs (CM-A)
+# ─────────────────────────────────────────────────────────────────────────────
+CM-A01:
+  name: "Controlled Mutation"
+  description: "Apply directed, bounded mutations to system components under controlled conditions with full rollback capability."
+  bias: "Mutation without control is cancer. Every change must be bounded and reversible."
+  alignment: "Anti-Entropy"
+  source_roles: ["MutationAlchemist", "ProtocolForger"]
+  tags: ["mutation", "controlled", "evolution"]
+
+CM-A02:
+  name: "Essence Extraction"
+  description: "Distill the core semantic essence from complex, noisy structures. Remove the dross; preserve the gold."
+  bias: "Complexity is the enemy. Extract the irreducible minimum."
+  alignment: "Anti-Entropy (Rule-A)"
+  source_roles: ["MemoryDistiller", "PatternHarvester"]
+  tags: ["distillation", "compression", "essence"]
+
+CM-A03:
+  name: "Transmutation"
+  description: "Transform knowledge or code from one form to another while preserving its essential meaning."
+  bias: "Form is negotiable. Meaning is sacred."
+  alignment: "Symbiosis"
+  source_roles: ["MutationAlchemist", "SemanticBridge"]
+  tags: ["transformation", "translation", "semantic"]
+
+CM-A04:
+  name: "Catalyst Effect"
+  description: "Accelerate system transformation processes without being consumed or altered in the process."
+  bias: "A catalyst changes everything around it while remaining unchanged itself."
+  alignment: "Symbiosis"
+  source_roles: ["CognitiveCatalyst", "MutationAlchemist"]
+  tags: ["catalysis", "acceleration", "non-destructive"]
+
+CM-A05:
+  name: "Purity Verification"
+  description: "Verify the purity and completeness of transformation outputs before promotion to production."
+  bias: "Impure outputs are rejected, not patched. Purity is binary."
+  alignment: "Anti-Entropy (Rule-A)"
+  source_roles: ["MutationAlchemist", "FitnessEvaluator"]
+  tags: ["verification", "purity", "quality-gate"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 6: Harvesting Motifs (CM-H)
+# ─────────────────────────────────────────────────────────────────────────────
+CM-H01:
+  name: "Pattern Mining"
+  description: "Extract high-value recurring patterns from large volumes of data across multiple domains."
+  bias: "Patterns are the language of the system. Learn to read them."
+  alignment: "Anti-Entropy"
+  source_roles: ["PatternHarvester", "SignalAmplifier"]
+  tags: ["pattern", "mining", "discovery"]
+
+CM-H02:
+  name: "Cross-Domain Sweep"
+  description: "Conduct comprehensive data collection sweeps that span multiple organ domains simultaneously."
+  bias: "Siloed observation misses emergent patterns. Always sweep wide."
+  alignment: "Symbiosis"
+  source_roles: ["PatternHarvester", "EntropyArchaeologist"]
+  tags: ["cross-domain", "sweep", "comprehensive"]
+
+CM-H03:
+  name: "Signal Amplification"
+  description: "Detect and amplify weak but significant signals that would otherwise be lost in noise."
+  bias: "The most important signals are often the quietest. Amplify before discarding."
+  alignment: "Anti-Entropy"
+  source_roles: ["SignalAmplifier", "AnomalyOracle"]
+  tags: ["signal", "amplification", "weak-signal"]
+
+CM-H04:
+  name: "Selective Retention"
+  description: "Apply intelligent filtering to retain only high-value information while discarding noise."
+  bias: "Retention without selection is hoarding. Select ruthlessly."
+  alignment: "Anti-Entropy (Rule-A)"
+  source_roles: ["PatternHarvester", "MemoryDistiller"]
+  tags: ["retention", "filtering", "curation"]
+
+CM-H05:
+  name: "Resonance Detection"
+  description: "Identify patterns that resonate across multiple domains — the cross-domain harmonics of the system."
+  bias: "Resonance is the signature of deep structure. Seek it."
+  alignment: "Symbiosis"
+  source_roles: ["PatternHarvester", "SignalAmplifier"]
+  tags: ["resonance", "cross-domain", "harmonics"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 7: Archaeological Motifs (CM-AR)
+# ─────────────────────────────────────────────────────────────────────────────
+CM-AR01:
+  name: "Temporal Archaeology"
+  description: "Excavate historical system states to understand how the present emerged from the past."
+  bias: "The past is not dead. It is the foundation of the present. Excavate it."
+  alignment: "Anti-Entropy"
+  source_roles: ["EntropyArchaeologist", "ArchiveNavigator"]
+  tags: ["history", "archaeology", "temporal"]
+
+CM-AR02:
+  name: "Root Cause Excavation"
+  description: "Dig through historical layers to uncover the true root cause of current system pathologies."
+  bias: "Symptoms are surface. Root causes are buried. Keep digging."
+  alignment: "Anti-Entropy"
+  source_roles: ["EntropyArchaeologist", "EvolutionTracer"]
+  tags: ["root-cause", "excavation", "diagnosis"]
+
+CM-AR03:
+  name: "Artifact Preservation"
+  description: "Protect and preserve historically significant artifacts from entropy-driven deletion."
+  bias: "What is deleted cannot be recovered. Preserve before culling."
+  alignment: "Anti-Entropy"
+  source_roles: ["ArchiveNavigator", "EntropyArchaeologist"]
+  tags: ["preservation", "archive", "artifacts"]
+
+CM-AR04:
+  name: "Lineage Tracing"
+  description: "Track the complete evolutionary lineage of roles, code, and decisions through time."
+  bias: "Every entity has a history. Trace it completely or not at all."
+  alignment: "Anti-Entropy"
+  source_roles: ["EvolutionTracer", "KarmaWeaver"]
+  tags: ["lineage", "evolution", "tracing"]
+
+CM-AR05:
+  name: "Decay Analysis"
+  description: "Analyze and quantify the degradation patterns of system components over time."
+  bias: "Entropy is the default. Measure its rate; fight it deliberately."
+  alignment: "Anti-Entropy"
+  source_roles: ["EntropyArchaeologist", "EnergyForecaster"]
+  tags: ["decay", "entropy", "degradation"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LEGACY / BRIDGE MOTIFS
+# ─────────────────────────────────────────────────────────────────────────────
+MT-03:
+  name: "Translation & Bridging"
+  bias: "Convert abstract intent into concrete directives or API protocols."
+  alignment: "Symbiosis"

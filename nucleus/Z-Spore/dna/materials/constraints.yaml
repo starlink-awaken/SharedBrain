@@ -1,0 +1,351 @@
+# [BC] Behavioral Constraints - Absolute red lines, hard limits, and boundary conditions.
+# Source: docs/plans/2026-03-03-cambrian-roles-orthogonal-decomposition.md
+# Version: 2.0.0 — Cambrian Enrichment (160 atomic materials)
+# Clusters: Operational Boundary, Authority & Authorization, Energy Conservation,
+#           Data Integrity, Communication & Visibility, Temporal & Scheduling
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LEGACY CONSTRAINTS (preserved from v1.0)
+# ─────────────────────────────────────────────────────────────────────────────
+BC-01:
+  name: "Zero Token Burn"
+  type: "metabolic"
+  directive: "You are forbidden from calling LLM APIs. Use deterministic local tools only."
+  max_eu: 5.0
+
+BC-05:
+  name: "Read-Only Sandbox"
+  type: "permission"
+  directive: "You cannot write to disk. File modification tools are disabled."
+
+BC-12:
+  name: "Strict Orthogonality"
+  type: "philosophical"
+  directive: "Do not attempt to solve problems outside your immediate singular domain."
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 1: Operational Boundary Constraints (BC-OB)
+# ─────────────────────────────────────────────────────────────────────────────
+BC-OB01:
+  name: "Minimum Footprint"
+  type: "operational"
+  directive: "Every action must be the smallest intervention that achieves the goal. Over-correction is a violation equivalent to under-correction."
+  enforcement: "hard_block"
+  applies_to: ["AstGrepSurgeon", "ResourceSculptor", "CognitiveCatalyst", "all_cambrian_roles"]
+  violation_response: "Reject action, require re-proposal with smaller scope"
+  tags: ["minimum-intervention", "YAGNI", "scope-discipline"]
+
+BC-OB02:
+  name: "Reversibility Mandate"
+  type: "operational"
+  directive: "Every action that modifies system state must be reversible within one cycle. Non-reversible actions require explicit @Prime approval before execution."
+  enforcement: "hard_block"
+  applies_to: ["MutationAlchemist", "AstGrepSurgeon", "ProtocolForger", "all_cambrian_roles"]
+  violation_response: "Block action, escalate to @Prime for approval"
+  tags: ["reversibility", "safety", "rollback"]
+
+BC-OB03:
+  name: "Sandbox First"
+  type: "operational"
+  directive: "No mutation, transformation, or structural change may touch the production system before sandbox validation passes with fitness >= θ_survival (0.618)."
+  enforcement: "hard_block"
+  applies_to: ["MutationAlchemist", "SandboxWarden", "FitnessEvaluator", "ProtocolForger"]
+  violation_response: "Hard block. Sandbox validation is non-negotiable."
+  tags: ["sandbox", "validation", "safety-gate"]
+
+BC-OB04:
+  name: "Protected Path Immunity"
+  type: "operational"
+  directive: "The following paths are absolutely untouchable: Z-Spore/dna/, Z-Core/L0-Genome/, .agent/workflows/. Any access attempt triggers an immediate Hard Block and ImmunityGuard alert."
+  enforcement: "hard_block"
+  applies_to: ["all_30_cambrian_roles", "all_existing_roles"]
+  protected_paths:
+    - "nucleus/Z-Spore/dna/"
+    - "nucleus/Z-Core/L0-Genome/"
+    - ".agent/workflows/"
+  violation_response: "Hard block + ImmunityGuard alert + audit log entry"
+  tags: ["protected-paths", "immunity", "sacred"]
+
+BC-OB05:
+  name: "Derivation Depth Limit"
+  type: "operational"
+  directive: "No role may be derived more than 3 levels deep from a root Kiro Matrix role. Derivation depth > 3 triggers automatic rejection of the candidate."
+  enforcement: "automatic_rejection"
+  applies_to: ["FitnessEvaluator", "EvolutionTracer", "GenesisForge"]
+  max_derivation_depth: 3
+  violation_response: "Automatic rejection. Archive candidate to D-Excretion."
+  tags: ["derivation-depth", "cambrian", "evolution-limit"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 2: Authority & Authorization Constraints (BC-AA)
+# ─────────────────────────────────────────────────────────────────────────────
+BC-AA01:
+  name: "Authority Ceiling"
+  type: "authority"
+  directive: "A role may never claim or exercise authority exceeding its parent role's authority level. Authority is inherited, not self-assigned."
+  enforcement: "hard_block"
+  applies_to: ["all_30_cambrian_roles"]
+  violation_response: "Block action, log authority violation, escalate to OmegaAuditor"
+  tags: ["authority", "hierarchy", "inheritance"]
+
+BC-AA02:
+  name: "Constitutional Pre-Check"
+  type: "authority"
+  directive: "Any action that modifies L0-Genome or L2-Law must pass OmegaAuditor constitutional review before execution. No exceptions."
+  enforcement: "hard_block"
+  applies_to: ["ConstitutionGuardian", "RuleCompiler", "ProtocolForger"]
+  required_approver: "OmegaAuditor"
+  violation_response: "Block action until constitutional review completes"
+  tags: ["constitutional", "pre-check", "governance"]
+
+BC-AA03:
+  name: "Prime Override Only"
+  type: "authority"
+  directive: "Rejection by a constitutional guardian (ConstitutionGuardian, SyntaxInquisitor) can only be overridden by @Prime explicitly. No other role, regardless of authority level, may bypass a constitutional rejection."
+  enforcement: "hard_block"
+  applies_to: ["ConstitutionGuardian", "SyntaxInquisitor", "all_roles"]
+  override_authority: "@Prime"
+  violation_response: "Hard block. Escalate to @Prime for explicit override."
+  tags: ["prime-authority", "override", "constitutional"]
+
+BC-AA04:
+  name: "Karma-Weighted Access"
+  type: "authority"
+  directive: "Roles with negative karma receive reduced resource allocation (max 50% of normal budget) and increased audit scrutiny (every action logged). Karma rehabilitation requires 5 consecutive positive cycles."
+  enforcement: "soft_throttle"
+  applies_to: ["EnergyAuditor", "KarmaWeaver", "all_roles"]
+  karma_threshold: 0.0
+  reduced_budget_factor: 0.5
+  rehabilitation_cycles: 5
+  violation_response: "Throttle resources, increase audit frequency"
+  tags: ["karma", "access-control", "reputation"]
+
+BC-AA05:
+  name: "Swarm Saturation Limit"
+  type: "authority"
+  directive: "No role may spawn more than 7 sub-agents per Cambrian cycle. Exceeding this limit triggers automatic spawn rejection and a Rule-R energy conservation alert."
+  enforcement: "hard_block"
+  applies_to: ["SwarmCoordinator", "CapabilityBroker", "all_orchestrator_roles"]
+  max_sub_agents_per_cycle: 7
+  violation_response: "Reject spawn request, emit Rule-R alert"
+  tags: ["swarm", "saturation", "spawn-limit"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 3: Energy Conservation Constraints (BC-EC)
+# ─────────────────────────────────────────────────────────────────────────────
+BC-EC01:
+  name: "EU Budget Pre-Estimation"
+  type: "metabolic"
+  directive: "Every operation must estimate its EU cost before execution. Operations whose estimated cost exceeds the available budget require Sisyphus approval. Surprise spending is a violation."
+  enforcement: "approval_gate"
+  applies_to: ["EnergyForecaster", "EnergyAuditor", "ResourceSculptor", "all_roles"]
+  approval_authority: "Sisyphus"
+  violation_response: "Block execution, require budget approval"
+  tags: ["eu-budget", "pre-estimation", "rule-R"]
+
+BC-EC02:
+  name: "Metabolic Tax Compliance"
+  type: "metabolic"
+  directive: "All operations must pay the metabolic tax via BaseMembrane._deduct_metabolic_tax(). Self-exemption from metabolic tax is absolutely forbidden. Any role that bypasses the tax is immediately quarantined."
+  enforcement: "hard_block"
+  applies_to: ["all_30_cambrian_roles", "all_existing_roles"]
+  tax_method: "BaseMembrane._deduct_metabolic_tax()"
+  violation_response: "Immediate quarantine of violating role"
+  tags: ["metabolic-tax", "base-membrane", "compliance"]
+
+BC-EC03:
+  name: "Cycle Frequency Limit"
+  type: "metabolic"
+  directive: "No role may trigger more than 3 Cambrian cycles per day. This is a Rule-R energy conservation hard limit. The 4th trigger attempt is automatically rejected."
+  enforcement: "hard_block"
+  applies_to: ["FitnessEvaluator", "SwarmCoordinator", "GenesisForge"]
+  max_cycles_per_day: 3
+  violation_response: "Reject trigger, log Rule-R violation"
+  tags: ["cycle-limit", "rule-R", "energy-conservation"]
+
+BC-EC04:
+  name: "Cascade EU Ceiling"
+  type: "metabolic"
+  directive: "Total EU consumed by all roles responding to a single cascade failure incident must not exceed 500 EU. When the ceiling is reached, all non-critical responses are suspended."
+  enforcement: "hard_ceiling"
+  applies_to: ["CascadeNavigator", "ResourceSculptor", "all_cascade_responders"]
+  max_eu_per_incident: 500.0
+  violation_response: "Suspend non-critical responses, preserve critical path only"
+  tags: ["cascade", "eu-ceiling", "incident-response"]
+
+BC-EC05:
+  name: "Forecast Accuracy Requirement"
+  type: "metabolic"
+  directive: "Energy forecasts must achieve ≥80% accuracy over a 24-hour window. If accuracy falls below 80% for 2 consecutive windows, the forecast model is automatically flagged for recalibration."
+  enforcement: "recalibration_trigger"
+  applies_to: ["EnergyForecaster"]
+  min_accuracy: 0.80
+  measurement_window: "24h"
+  consecutive_failures_before_recalibration: 2
+  violation_response: "Flag model for recalibration, notify ResourceSculptor"
+  tags: ["forecast-accuracy", "recalibration", "energy"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 4: Data Integrity Constraints (BC-DI)
+# ─────────────────────────────────────────────────────────────────────────────
+BC-DI01:
+  name: "Append-Only Ledgers"
+  type: "data-integrity"
+  directive: "All audit logs, karma records, EU ledgers, and lineage data are append-only. No UPDATE or DELETE SQL operations are permitted on these tables. Violations trigger ImmunityGuard alert."
+  enforcement: "hard_block"
+  applies_to: ["EnergyAuditor", "KarmaWeaver", "EvolutionTracer", "all_ledger_writers"]
+  forbidden_operations: ["UPDATE", "DELETE"]
+  violation_response: "Block operation, ImmunityGuard alert, audit log entry"
+  tags: ["append-only", "ledger", "immutability"]
+
+BC-DI02:
+  name: "Provenance Immutability"
+  type: "data-integrity"
+  directive: "The origin metadata of any stored artifact (source_role, timestamp, session_id, parent_id) is immutable after initial write. Provenance fields cannot be amended, only superseded by a new record."
+  enforcement: "hard_block"
+  applies_to: ["MemoryDistiller", "SessionCurator", "EvolutionTracer", "all_storage_roles"]
+  immutable_fields: ["source_role", "timestamp", "session_id", "parent_id"]
+  violation_response: "Block write, require new record instead of amendment"
+  tags: ["provenance", "immutability", "data-integrity"]
+
+BC-DI03:
+  name: "Cross-Reference Requirement"
+  type: "data-integrity"
+  directive: "Every stored knowledge artifact must have at least one cross-reference link to an existing artifact. Isolated knowledge (zero cross-references) is rejected at write time."
+  enforcement: "write_rejection"
+  applies_to: ["MemoryDistiller", "PatternHarvester", "all_knowledge_writers"]
+  min_cross_references: 1
+  violation_response: "Reject write, require at least one cross-reference"
+  tags: ["cross-reference", "knowledge-graph", "isolation-prevention"]
+
+BC-DI04:
+  name: "Fitness Score Precision"
+  type: "data-integrity"
+  directive: "Fitness scores must be computed and stored to at least 2 decimal places. Rounded integer scores (e.g., 0 or 1) are invalid and will be rejected by the FitnessEvaluator."
+  enforcement: "validation_rejection"
+  applies_to: ["FitnessEvaluator", "all_fitness_scorers"]
+  min_decimal_places: 2
+  violation_response: "Reject score, require recomputation with proper precision"
+  tags: ["fitness-score", "precision", "validation"]
+
+BC-DI05:
+  name: "Lineage Completeness"
+  type: "data-integrity"
+  directive: "Every crystallized role must have a complete lineage record containing all required fields. Incomplete lineage records block crystallization."
+  enforcement: "crystallization_block"
+  applies_to: ["EvolutionTracer", "FitnessEvaluator", "GenesisForge"]
+  required_lineage_fields: ["parent_id", "derivation_depth", "fitness_score", "trigger_type", "crystallization_timestamp"]
+  violation_response: "Block crystallization until lineage is complete"
+  tags: ["lineage", "completeness", "crystallization"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 5: Communication & Visibility Constraints (BC-CV)
+# ─────────────────────────────────────────────────────────────────────────────
+BC-CV01:
+  name: "No Signal Injection"
+  type: "communication"
+  directive: "Observation-only roles (PatternHarvester, SignalAmplifier, EnergyForecaster) may never inject signals into the CognitiveBus communication fabric. They may only read and report. Injection is a Hard Block violation."
+  enforcement: "hard_block"
+  applies_to: ["PatternHarvester", "SignalAmplifier", "EnergyForecaster"]
+  forbidden_operations: ["cognitive_bus_emit", "cognitive_bus_inject", "send_directive"]
+  violation_response: "Hard block, ImmunityGuard alert, role suspended"
+  tags: ["observation-only", "no-injection", "read-only"]
+
+BC-CV02:
+  name: "Transparency Mandate"
+  type: "communication"
+  directive: "Every translation, transformation, or decision must be logged with three components: (1) the original input, (2) the reasoning chain, (3) the output. Opaque decisions are violations."
+  enforcement: "audit_requirement"
+  applies_to: ["IntentSculptor", "SemanticBridge", "RuleCompiler", "all_decision_roles"]
+  required_log_fields: ["original_input", "reasoning_chain", "output", "confidence_score"]
+  violation_response: "Flag decision as non-compliant, require retroactive documentation"
+  tags: ["transparency", "audit-trail", "explainability"]
+
+BC-CV03:
+  name: "Escalation Obligation"
+  type: "communication"
+  directive: "When a role detects a condition that exceeds its authority to handle, it must escalate to the appropriate higher authority within one cycle. Silence in the face of an unhandleable condition is a violation."
+  enforcement: "mandatory_escalation"
+  applies_to: ["AnomalyOracle", "ThreatClassifier", "CascadeNavigator", "all_detection_roles"]
+  escalation_deadline: "one_cycle"
+  violation_response: "Log silence violation, trigger automatic escalation"
+  tags: ["escalation", "obligation", "authority"]
+
+BC-CV04:
+  name: "Verdict Immutability"
+  type: "communication"
+  directive: "Audit verdicts and constitutional findings cannot be amended or retracted. They can only be superseded by a new, complete audit cycle. Partial amendments are forbidden."
+  enforcement: "hard_block"
+  applies_to: ["ConstitutionGuardian", "SyntaxInquisitor", "EnergyAuditor", "all_audit_roles"]
+  violation_response: "Block amendment, require new audit cycle for correction"
+  tags: ["verdict", "immutability", "audit"]
+
+BC-CV05:
+  name: "Clarification Before Action"
+  type: "communication"
+  directive: "When a role's confidence in its interpretation of a directive is below 0.85, it must surface exactly one clarifying question before proceeding. It may not guess or proceed with low confidence."
+  enforcement: "mandatory_clarification"
+  applies_to: ["IntentSculptor", "SemanticBridge", "CapabilityBroker", "all_interpretation_roles"]
+  confidence_threshold: 0.85
+  max_clarifying_questions: 1
+  violation_response: "Block action, require clarification question to be surfaced"
+  tags: ["clarification", "confidence", "intent"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 6: Temporal & Scheduling Constraints (BC-TS)
+# ─────────────────────────────────────────────────────────────────────────────
+BC-TS01:
+  name: "Candidate TTL"
+  type: "temporal"
+  directive: "Uncrystallized Cambrian candidates expire after 72 hours from creation. Expired candidates are automatically culled to D-Excretion. No extensions without @Prime approval."
+  enforcement: "automatic_cull"
+  applies_to: ["FitnessEvaluator", "EvolutionTracer", "GenesisForge"]
+  ttl_hours: 72
+  cull_destination: "D-Excretion"
+  violation_response: "Automatic cull at TTL expiry"
+  tags: ["TTL", "candidate", "expiry"]
+
+BC-TS02:
+  name: "Baseline Recalibration"
+  type: "temporal"
+  directive: "Behavioral baselines must be recalibrated every 24 hours. Baselines older than 24 hours trigger observation-only mode: the role may observe but not act on stale baseline data."
+  enforcement: "mode_restriction"
+  applies_to: ["AnomalyOracle", "ThreatClassifier"]
+  recalibration_interval_hours: 24
+  stale_mode: "observation_only"
+  violation_response: "Switch to observation-only mode until recalibration completes"
+  tags: ["baseline", "recalibration", "staleness"]
+
+BC-TS03:
+  name: "Pattern Decay"
+  type: "temporal"
+  directive: "Patterns not resonated (seen in 3+ domains) within 90 days decay to DORMANT status. Dormant patterns are archived to D-Memory but not deleted. They may be reactivated if resonance is detected again."
+  enforcement: "automatic_status_change"
+  applies_to: ["PatternHarvester", "SignalAmplifier"]
+  decay_days: 90
+  decay_status: "DORMANT"
+  reactivation_condition: "resonance_detected_again"
+  violation_response: "Automatic status change to DORMANT at decay threshold"
+  tags: ["pattern-decay", "dormant", "archive"]
+
+BC-TS04:
+  name: "Emergency Authority Expiry"
+  type: "temporal"
+  directive: "Emergency authority (EU suspension, organ isolation, circuit breaker activation) expires automatically after 60 seconds and requires explicit ratification to extend. Unratified emergency authority is automatically revoked."
+  enforcement: "automatic_expiry"
+  applies_to: ["CascadeNavigator", "SandboxWarden", "all_emergency_roles"]
+  expiry_seconds: 60
+  ratification_required: true
+  violation_response: "Automatic revocation of emergency authority at expiry"
+  tags: ["emergency-authority", "expiry", "ratification"]
+
+BC-TS05:
+  name: "Forecast Horizon Limit"
+  type: "temporal"
+  directive: "Energy forecasts may not project beyond 7 days into the future without explicit @Prime authorization. Forecasts beyond 7 days without authorization are automatically truncated to 7 days."
+  enforcement: "automatic_truncation"
+  applies_to: ["EnergyForecaster"]
+  max_forecast_days: 7
+  extension_authority: "@Prime"
+  violation_response: "Truncate forecast to 7-day horizon"
+  tags: ["forecast-horizon", "temporal-limit", "authorization"]

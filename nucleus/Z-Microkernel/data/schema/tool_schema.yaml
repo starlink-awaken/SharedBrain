@@ -1,0 +1,78 @@
+# Tool 配置 Schema 定义
+
+tool_config:
+  # 必填字段
+  required_fields:
+    - name          # Tool 唯一标识
+    - synapse       # 执行的突触类型
+    - interface     # 接口定义
+
+  # 字段验证规则
+  validation_rules:
+    name:
+      type: string
+      pattern: "^[a-z][a-z0-9_]*$"
+      min_length: 1
+      max_length: 48
+
+    synapse:
+      type: string
+      enum: [shell, python, http, grpc, mcp]
+
+    interface:
+      type: object
+      required: true
+      properties:
+        input:
+          type: object
+          properties:
+            schema:
+              type: object
+            required_fields:
+              type: array
+              items:
+                type: string
+        output:
+          type: object
+          properties:
+            schema:
+              type: object
+
+    actions:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          command:
+            type: string
+          description:
+            type: string
+          timeout:
+            type: integer
+            default: 30
+
+    permissions:
+      type: array
+      items:
+        type: string
+        enum: [read, write, execute, network, container]
+
+    metadata:
+      type: object
+      properties:
+        version:
+          type: string
+        author:
+          type: string
+
+  # 顶层验证规则
+  top_level_rules:
+    - name: "action_names_unique"
+      description: "Action 名称必须唯一"
+      check: "len(actions) == len(set(a['name'] for a in actions))"
+
+    - name: "permission_minimal"
+      description: "权限必须最小化"
+      check: "not ('write' in permissions and 'execute' in permissions) or justification_provided"

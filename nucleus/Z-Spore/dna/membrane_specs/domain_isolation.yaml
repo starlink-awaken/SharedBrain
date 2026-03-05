@@ -1,0 +1,67 @@
+# Membrane 规范示例 - 域间隔离
+name: domain_isolation_membrane
+version: 1.0.0
+authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+description: 域间隔离膜规范 - 禁止 L4 域直接调用
+
+constraints:
+  - id: MEM-001
+    name: no_direct_l4_call
+    type: dependency
+    rule: "no_direct_l4_call"
+    severity: error
+    message: "L4 域之间禁止直接调用，必须通过 DomainBus"
+
+  - id: MEM-002
+    name: naming_convention
+    type: naming
+    rule: "^[A-Z][a-zA-Z0-9_]*$"
+    severity: warning
+    message: "器官类名必须使用 PascalCase"
+
+  - id: MEM-003
+    name: metabolic_tax_required
+    type: resource
+    rule: "max_energy_per_call: 1.0"
+    severity: error
+    message: "每次调用必须扣除代谢税"
+
+triggers:
+  - id: TRG-001
+    name: log_cross_domain
+    trigger_type: on_access
+    condition: "source_layer != target_layer"
+    action: log_audit
+    priority: 10
+
+  - id: TRG-002
+    name: block_unauthorized
+    trigger_type: pre_write
+    condition: "not has_permission(context)"
+    action: block_operation
+    priority: 100
+
+  - id: TRG-003
+    name: audit_all_writes
+    trigger_type: post_write
+    condition: "True"
+    action: write_audit_log
+    priority: 1
+
+interfaces:
+  - name: ping
+    desc: 健康检查接口
+    schema:
+      input: {}
+      output: {status: string}
+
+  - name: health
+    desc: 详细健康状态
+    schema:
+      input: {}
+      output: {status: string, details: object}
+
+metadata:
+  created: 2026-03-04
+  author: D-Immunity Team
+  review_status: active
