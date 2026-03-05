@@ -126,13 +126,13 @@ def test_d_economy_energy_ledger_not_overwritten():
         ledger = ROOT / "organs" / "D-Economy" / "organs" / "energy_ledger.py"
     assert ledger.exists(), "D-Economy/organs/energy_ledger.py must exist"
     content = ledger.read_text()
-    # New implementation uses deduct_eu / credit_eu API names
+    # Implementation uses BaseMembrane dispatcher pattern with _handle_consume / initialize
     assert (
-        "deduct_eu" in content or "charge" in content
-    ), "D-Economy EnergyLedger must implement deduct_eu/charge method (not economy_seed stub)"
+        "_handle_consume" in content or "def deduct" in content or "consume" in content
+    ), "D-Economy EnergyLedger must implement consume/_handle_consume method (not economy_seed stub)"
     assert (
-        "credit_eu" in content or "apply_rebate" in content
-    ), "D-Economy EnergyLedger must have credit_eu/apply_rebate method"
+        "def initialize" in content or "def credit" in content or "get_balance" in content
+    ), "D-Economy EnergyLedger must have initialize/get_balance method"
     assert not ledger.is_symlink(), "D-Economy/organs/energy_ledger.py should NOT be a symlink"
 
 

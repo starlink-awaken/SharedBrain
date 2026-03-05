@@ -77,7 +77,7 @@ class ArterialOrchestrator(BaseMembrane):
         try:
             from semantic_orchestrator import SemanticOrchestrator
             self._semantic_orchestrator = SemanticOrchestrator()
-        except ImportError:
+        except Exception:
             pass
 
     def _ensure_schema(self) -> None:

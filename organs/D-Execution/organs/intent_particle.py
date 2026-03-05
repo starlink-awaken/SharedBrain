@@ -42,6 +42,9 @@ class MetabolicStage(Enum):
 class IntentParticle:
     """意图粒子 - 任务的物质化与全息表示"""
 
+    # --- 0. 粒子类型 (支持多态) ---
+    particle_type: str = "intent"
+
     # --- 1. 身份识别 ---
     id: str = field(default_factory=lambda: f"INTENT-{uuid.uuid4().hex[:8].upper()}")
     parent_id: str | None = None
@@ -102,16 +105,23 @@ class IntentParticle:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "IntentParticle":
-        """从字典还原粒子。
+        """从字典还原粒子 (支持多态还原)。
 
         Args:
             data: 包含粒子属性的字典。
 
         Returns:
-            还原后的 IntentParticle 实例。
+            还原后的 IntentParticle 或其子类实例。
         """
-        if "stage" in data:
+        # 处理枚举
+        if "stage" in data and isinstance(data["stage"], str):
             data["stage"] = MetabolicStage(data["stage"])
+
+        # 多态实例化
+        p_type = data.get("particle_type", "intent")
+        if p_type == "vision":
+            return VisionParticle(**data)
+
         return cls(**data)
 
     def is_ready(self, completed_ids: list[str]) -> bool:
@@ -124,3 +134,22 @@ class IntentParticle:
             如果所有依赖都已完成，则返回 True。
         """
         return all(dep in completed_ids for dep in self.dependencies)
+
+
+@dataclass
+class VisionParticle(IntentParticle):
+    """愿景粒子 - 顶层战略意图的物质化，负责代谢与分形拆解为子意图粒子。"""
+
+    # 强制覆盖基础类型
+    particle_type: str = "vision"
+
+    # --- 愿景专属特征 ---
+    vision_domain: str = "general"
+    strategic_goals: list[str] = field(default_factory=list)
+    success_criteria: list[str] = field(default_factory=list)
+
+    def __post_init__(self):
+        super().__post_init__()
+        if not self.id.startswith("VISION-"):
+            # 覆写默认生成的 INTENT- 前缀
+            self.id = self.id.replace("INTENT-", "VISION-")

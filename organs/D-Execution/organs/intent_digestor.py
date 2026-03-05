@@ -27,7 +27,7 @@ import sqlite3
 import sys
 
 from base_membrane import BaseMembrane
-from intent_particle import IntentParticle, MetabolicStage
+from intent_particle import IntentParticle, MetabolicStage, VisionParticle
 
 # 注入神经网关 (Surgery 5: Dynamic Digestion)
 BOS_ROOT = os.environ.get("BOS_ROOT", ".")
@@ -133,7 +133,11 @@ class IntentDigestor(BaseMembrane):
         self._update_particle_stage(root_particle.id, MetabolicStage.DIGESTING)
 
         # 2. 决策：动态还是静态
-        if use_llm and self.gateway:
+        from intent_particle import VisionParticle
+
+        if isinstance(root_particle, VisionParticle):
+            sub_particles = self._vision_decomposition(root_particle)
+        elif use_llm and self.gateway:
             sub_particles = self._dynamic_decomposition(root_particle)
         else:
             sub_particles = self._static_decomposition(root_particle)
@@ -264,6 +268,38 @@ class IntentDigestor(BaseMembrane):
         except Exception as e:
             print(f"⚠️ [Digestor] 响应解析失败: {e}. 响应内容: {response.get('content')[:100]}...")
             return self._static_decomposition(root)
+
+    def _vision_decomposition(self, root: VisionParticle) -> list[IntentParticle]:
+        """将顶层 VisionParticle 静态拆解为标准的生命周期任务。
+        通常包含：架构设计、核心实现、验收测试 等节点。
+        """
+        p_arch = IntentParticle(
+            intent=f"[{root.vision_domain}] Architecture Design for {root.intent}",
+            parent_id=root.id,
+            root_id=root.root_id,
+            estimated_eu=root.estimated_eu * 0.3,
+            required_capabilities=["architect", "planning"],
+        )
+
+        p_impl = IntentParticle(
+            intent=f"[{root.vision_domain}] Core Implementation for {root.intent}",
+            parent_id=root.id,
+            root_id=root.root_id,
+            dependencies=[p_arch.id],
+            estimated_eu=root.estimated_eu * 0.5,
+            required_capabilities=["coding", "engineering"],
+        )
+
+        p_test = IntentParticle(
+            intent=f"[{root.vision_domain}] Validation & Acceptance for {root.intent}",
+            parent_id=root.id,
+            root_id=root.root_id,
+            dependencies=[p_impl.id],
+            estimated_eu=root.estimated_eu * 0.2,
+            required_capabilities=["testing", "qa"],
+        )
+
+        return [p_arch, p_impl, p_test]
 
     def _static_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
         """静态拆解逻辑 (回退模式)。

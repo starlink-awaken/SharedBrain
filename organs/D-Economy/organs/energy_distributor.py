@@ -72,6 +72,9 @@ class EnergyDistributor(BaseMembrane):
             share = total_budget / len(children)
             for child in children:
                 child.estimated_eu = share
+        elif strategy == "NONE":
+            # 信任现有分配，不重新调整
+            pass
 
         elif strategy == "BIDDING":
             # 1. 收集出价
