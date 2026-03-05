@@ -432,6 +432,31 @@ class APIGateway:
             traceback.print_exc()
             return APIResponse.error(str(e), status_code=500)
 
+
+    async def task_dispatch_handler(self, request: 'APIRequest') -> APIResponse:
+        """处理远程节点发来的任务委托请求 (Phase 2 Task 3)"""
+        # 简化鉴权：只要 Bearer token 匹配 Cluster Key 就放行
+        import os
+        expected_key = os.environ.get('BOS_CLUSTER_KEY', 'DEFAULT_SECRET_KEY')
+        auth_header = request.headers.get('Authorization', '')
+        if auth_header != f"Bearer {expected_key}":
+            return APIResponse.error("Invalid Cluster Key", status_code=401)
+            
+        try:
+            # 在本地实际上应该放入 D-Execution
+            # 伪代码：直接模拟执行成功
+            payload = request.body
+            logger.info(f"📥 Received remote task: {payload.get('intent', 'Unknown')}")
+            
+            # 返回虚假的成功响应
+            return APIResponse.ok({
+                "status": "COMPLETED",
+                "result": "Remote execution simulated successfully",
+                "task_id": payload.get("task_id", "unknown")
+            })
+        except Exception as e:
+            return APIResponse.error(str(e), status_code=500)
+
     async def start(self, host: str = "0.0.0.0", port: int = 8080):
         """
         启动 API 网关

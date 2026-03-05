@@ -33,8 +33,8 @@ _log = logging.getLogger(__name__)
 class ComputeHarvester:
     def __init__(self, cognitive_db="nucleus/Z-Microkernel/data/cognitive.db"):
         self.cognitive_db = cognitive_db
-        self.cc_switch_db = "/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db"
-        self.antigravity_cfg = "/Users/xiamingxing/.antigravity_tools/accounts.json"
+        self.cc_switch_db = os.environ.get("BOS_CC_SWITCH_DB", "/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db")
+        self.antigravity_cfg = os.environ.get("BOS_ANTIGRAVITY_CFG", "/Users/xiamingxing/.antigravity_tools/accounts.json")
 
     def harvest_all(self):
         """全量收割并同步"""
