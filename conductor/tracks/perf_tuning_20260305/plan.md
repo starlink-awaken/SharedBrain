@@ -10,12 +10,12 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 存储脉轮调优' (Protocol in workflow.md)
 
 ## Phase 2: 核心链路异步化 (Async Microkernel)
-- [ ] Task: 异步路由协议改造
-    - [ ] 将 `URIRouter.resolve` 和 `URIRouter.call` 升级为异步方法。
-    - [ ] 更新 `ExecutionCoordinator.call` 支持异步调用流。
-- [ ] Task: 并发信号管理
-    - [ ] 优化 `BOS-URI Lock`：使用 `asyncio.Lock` 替换线程级 RLock，支持更高并发的非阻塞锁等待。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 核心链路异步化' (Protocol in workflow.md)
+- [x] Task: 异步路由协议改造 [3ea23c5]
+    - [x] 将 `URIRouter.resolve` 和 `URIRouter.call` 升级为异步方法。
+    - [x] 更新 `ExecutionCoordinator.call` 支持异步调用流。
+- [x] Task: 并发信号管理 [3ea23c5]
+    - [x] 优化 `BOS-URI Lock`：实装两级锁架构（asyncio.Lock + SQLite WAL），支持更高并发的非阻塞锁等待。
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 核心链路异步化' (Protocol in workflow.md)
 
 ## Phase 3: 计算与执行优化 (CPU & Subprocess Efficiency)
 - [ ] Task: ImmunityGuard 计算加速

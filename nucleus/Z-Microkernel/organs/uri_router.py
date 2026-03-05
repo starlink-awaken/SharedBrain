@@ -222,31 +222,9 @@ class URIRouter:
         except Exception as e:
             print(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
 
-    def resolve(self, uri: str) -> Callable | None:
+    async def resolve(self, uri: str) -> Callable | None:
         """
-        解析 BOS-URI 并返回可调用对象 (增强版)
-
-        - 性能监控
-        - 快速路径缓存
-        - 指标收集
-
-        URI 格式: bos://{domain}/{resource}/{action}
-
-        支持的 domain:
-        - agent: Agent Workers
-        - tool: CLI Tools
-        - execution: Execution Coordinator
-        - microkernel: Microkernel Organs
-
-        Args:
-            uri: BOS-URI 字符串
-
-        Returns:
-            callable: 可调用对象 (函数或方法)
-
-        Raises:
-            ValueError: URI 格式错误
-            KeyError: 资源不存在
+        (Async) 解析 BOS-URI 并返回可调用对象 (增强版)
         """
         start_time = time.time()
 
@@ -260,8 +238,6 @@ class URIRouter:
             return cached_result
 
         self._cache_misses.inc()
-
-        # Increment total resolve counter
         self._resolve_total.inc()
 
         try:
@@ -287,15 +263,15 @@ class URIRouter:
                 node = remote_nodes[0]
                 endpoint = node["endpoint"]
                 
-                # 定义一个 HTTP 代理处理器
-                def http_proxy_handler(_uri: str, _params: dict = None) -> Any:
+                # 定义一个异步 HTTP 代理处理器
+                async def http_proxy_handler(_uri: str, _params: dict = None) -> Any:
                     from nucleus.Z_Microkernel.engine.http_rpc_relay import HttpRPCRelay
-                    return HttpRPCRelay.call_remote_sync(endpoint, _uri, _params)
+                    return await HttpRPCRelay.call_remote(endpoint, _uri, _params)
                 
                 # 记录缓存并返回
                 self._route_cache.put(uri, http_proxy_handler)
                 self._resolve_success.inc()
-                print(f"📡 [Router] Routed {uri} to remote node: {node['node_id']} ({endpoint})")
+                print(f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint})")
                 return http_proxy_handler
 
             # 3. 彻底未找到
@@ -392,9 +368,9 @@ class URIRouter:
             result[domain] = list(resources.keys())
         return result
 
-    def call(self, uri: str, params: dict[str, Any] = None) -> Any:
+    async def call(self, uri: str, params: dict[str, Any] = None) -> Any:
         """
-        通过 URI 调用资源 (便捷方法)
+        (Async) 通过 URI 调用资源 (便捷方法)
 
         Args:
             uri: BOS-URI 字符串
@@ -410,19 +386,30 @@ class URIRouter:
             or uri.startswith("bos://tool/")
         ):
             try:
+                # 尝试从已注册的路由中直接获取，而不是硬编码导入
+                if uri.startswith("bos://execution/"):
+                    handler = await self.resolve("bos://execution/coordinator")
+                    return await handler(uri, params)
+                
                 from execution_coordinator import Coordinator
-
-                return Coordinator.call(uri, params)
+                return await Coordinator.call(uri, params)
             except Exception as e:
-                return {"status": "error", "message": f"Failed to call URI: {str(e)}"}
+                return {"status": "error", "message": f"Router.call execution error: {str(e)}"}
 
         # 否则解析并调用
         try:
-            handler = self.resolve(uri)
-            if params:
-                return handler(uri, params)
+            handler = await self.resolve(uri)
+            import inspect
+            if inspect.iscoroutinefunction(handler):
+                if params:
+                    return await handler(uri, params)
+                else:
+                    return await handler(uri)
             else:
-                return handler(uri)
+                if params:
+                    return handler(uri, params)
+                else:
+                    return handler(uri)
         except Exception as e:
             return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
 

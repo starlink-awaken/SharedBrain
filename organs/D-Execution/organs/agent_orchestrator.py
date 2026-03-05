@@ -336,6 +336,21 @@ class ArterialOrchestrator(BaseMembrane):
             success_count = sum(1 for r in results if r)
             print(f"✅ [Orchestrator] Successfully dispatched {success_count}/{len(tasks)} tasks.")
 
+    def get_status(self) -> dict[str, Any]:
+        """获取编排器状态概览"""
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        visions = conn.execute("SELECT id, status, created_at FROM visions ORDER BY created_at DESC LIMIT 5").fetchall()
+        tasks = conn.execute("SELECT id, summary, status, assigned_worker FROM tasks ORDER BY updated_at DESC LIMIT 10").fetchall()
+        conn.close()
+        
+        return {
+            "status": "ACTIVE",
+            "active_visions": [dict(v) for v in visions],
+            "recent_tasks": [dict(t) for t in tasks],
+            "agents": [] # 占位，暂不返回具体 agent 信息
+        }
+
     def validate_internal_state(self) -> bool:
         return True
 
