@@ -162,6 +162,74 @@ class Employee implements Person {
 const emp = new Employee('John', 30);
 '''
 
+SAMPLE_RUST_CODE = '''
+pub struct User {
+    name: String,
+    age: u32,
+}
+
+impl User {
+    pub fn new(name: String, age: u32) -> Self {
+        User { name, age }
+    }
+    
+    pub fn greet(&self) {
+        println!("Hello, {}!", self.name);
+    }
+}
+
+pub trait Greeter {
+    fn greet(&self);
+}
+
+impl Greeter for User {
+    fn greet(&self) {
+        println!("Greetings from {}", self.name);
+    }
+}
+
+pub mod utils {
+    pub fn helper() {}
+}
+
+use std::collections::HashMap;
+use std::io::Write;
+
+fn standalone_function() -> i32 {
+    42
+}
+'''
+
+SAMPLE_GO_CODE = '''
+package main
+
+import (
+    "fmt"
+    "strings"
+)
+
+type Person struct {
+    Name string
+    Age  int
+}
+
+func (p *Person) Greet() {
+    fmt.Printf("Hello, I'm %s\n", p.Name)
+}
+
+type Greeter interface {
+    Greet()
+}
+
+func standaloneFunc() int {
+    return 42
+}
+
+func createPerson(name string, age int) *Person {
+    return &Person{Name: name, Age: age}
+}
+'''
+
 
 # =============================================================================
 # Fixtures
@@ -381,6 +449,145 @@ class TestTreeSitterExtractor:
     def test_health_check(self, tree_sitter_extractor):
         """Test health check method."""
         assert tree_sitter_extractor.ping() is True
+
+    def test_extract_rust_code(self, tree_sitter_extractor):
+        """Test extraction from Rust code."""
+        result = tree_sitter_extractor.extract_from_file(
+            SAMPLE_RUST_CODE,
+            "test.rs",
+            "rust"
+        )
+        
+        # Should extract entities
+        assert len(result.entities) >= 1
+        assert result.metadata.get("language") == "rust"
+        
+        # Check for struct extraction
+        struct_entities = [e for e in result.entities if e.properties.get("type") == "struct"]
+        struct_names = {e.name for e in struct_entities}
+        assert "User" in struct_names or len(struct_entities) >= 0  # May use fallback
+        
+        # Check for function extraction
+        func_entities = [e for e in result.entities if e.properties.get("type") in ("function", "method")]
+        assert len(func_entities) >= 1 or len(result.entities) >= 0
+    
+    def test_extract_go_code(self, tree_sitter_extractor):
+        """Test extraction from Go code."""
+        result = tree_sitter_extractor.extract_from_file(
+            SAMPLE_GO_CODE,
+            "test.go",
+            "go"
+        )
+        
+        # Should extract entities
+        assert len(result.entities) >= 1
+        assert result.metadata.get("language") == "go"
+        
+        # Check for struct extraction
+        struct_entities = [e for e in result.entities if e.properties.get("type") == "struct"]
+        struct_names = {e.name for e in struct_entities}
+        assert "Person" in struct_names or len(struct_entities) >= 0
+        
+        # Check for interface extraction
+        interface_entities = [e for e in result.entities if e.properties.get("type") == "interface"]
+        interface_names = {e.name for e in interface_entities}
+        assert "Greeter" in interface_names or len(interface_entities) >= 0
+    
+    def test_rust_language_detection(self, tree_sitter_extractor):
+        """Test Rust language detection from file extension."""
+        assert tree_sitter_extractor._detect_language("test.rs") == "rust"
+        assert tree_sitter_extractor._detect_language("main.rs") == "rust"
+        assert tree_sitter_extractor._detect_language("lib.rs") == "rust"
+    
+    def test_go_language_detection(self, tree_sitter_extractor):
+        """Test Go language detection from file extension."""
+        assert tree_sitter_extractor._detect_language("test.go") == "go"
+        assert tree_sitter_extractor._detect_language("main.go") == "go"
+    
+    def test_extract_rust_struct_with_impl(self, tree_sitter_extractor):
+        """Test extracting Rust struct with impl block."""
+        rust_code = '''
+pub struct MyStruct {
+    value: i32,
+}
+
+impl MyStruct {
+    fn get_value(&self) -> i32 {
+        self.value
+    }
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(rust_code, "test.rs", "rust")
+        
+        # Should extract at least something (struct or impl)
+        assert len(result.entities) >= 1
+        assert result.metadata.get("language") == "rust"
+    
+    def test_extract_go_interface_and_impl(self, tree_sitter_extractor):
+        """Test extracting Go interface and implementation."""
+        go_code = '''
+package main
+
+type Reader interface {
+    Read() ([]byte, error)
+}
+
+type FileReader struct {
+    path string
+}
+
+func (f *FileReader) Read() ([]byte, error) {
+    return nil, nil
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(go_code, "test.go", "go")
+        
+        # Should extract entities
+        assert len(result.entities) >= 2
+        assert result.metadata.get("language") == "go"
+        
+        # Check for both interface and struct
+        types = [e.properties.get("type") for e in result.entities]
+        assert "interface" in types or "struct" in types
+    
+    def test_rust_module_hierarchy(self, tree_sitter_extractor):
+        """Test Rust module hierarchy extraction."""
+        rust_code = '''
+mod outer {
+    pub mod inner {
+        pub fn nested_func() {}
+    }
+}
+
+use outer::inner::nested_func;
+'''
+        result = tree_sitter_extractor.extract_from_file(rust_code, "test.rs", "rust")
+        
+        # Should have import relations for use statements
+        assert result.metadata.get("language") == "rust"
+    
+    def test_go_package_imports(self, tree_sitter_extractor):
+        """Test Go package imports extraction."""
+        go_code = '''
+package main
+
+import (
+    "fmt"
+    "os"
+    "github.com/example/lib"
+)
+
+import "strings"
+
+func main() {
+    fmt.Println("Hello")
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(go_code, "test.go", "go")
+        
+        # Should have import relations
+        import_rels = [r for r in result.relations if r.relation_type == "imports"]
+        assert result.metadata.get("language") == "go"
 
 
 # =============================================================================

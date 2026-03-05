@@ -95,6 +95,13 @@ from .impact_analyzer import (
     ImpactAnalyzer,
     ImpactReport
 )
+from .smart_test_selector import (
+    SmartTestSelector,
+    SelectionItem,
+    SelectionReport,
+    SelectionTestInfo,
+    SelectionHistoryRecord,
+)
 
 # Layer P: Policy Engine
 from .policy_parser import (
@@ -112,6 +119,24 @@ from .doc_extractor import DocExtractor, DocExtractionResult
 from .code_extractor import CodeExtractor, CodeExtractionResult
 from .tree_sitter_extractor import TreeSitterExtractor, TreeSitterExtractionResult
 from .axiom_extractor import AxiomExtractor, AxiomExtractionResult
+from .parallel_extractor import ParallelExtractor, BatchExtractionResult
+
+# Incremental Indexer
+from .incremental_indexer import (
+    IncrementalIndexer,
+    FileSignature,
+    IndexingResult
+)
+
+# Semantic Search
+from .semantic_search import (
+    SemanticSearchEngine,
+    EmbeddingManager,
+    EmbeddingCache,
+    SearchResult,
+    create_semantic_search_engine,
+    quick_search,
+)
 
 __all__ = [
     # Layer M
@@ -133,6 +158,13 @@ __all__ = [
     "ImpactAnalyzer",
     "ImpactReport",
 
+    # Smart Test Selector
+    # Layer 2
+    "SmartTestSelector",
+    "SelectionItem",
+    "SelectionReport",
+    "SelectionTestInfo",
+    "SelectionHistoryRecord",
     # Layer P
     "PolicyEngine",
     "SOULParser",
@@ -150,5 +182,22 @@ __all__ = [
     "TreeSitterExtractor",
     "TreeSitterExtractionResult",
     "AxiomExtractor",
-    "AxiomExtractionResult"
+    "AxiomExtractionResult",
+
+    # Parallel Processing
+    "ParallelExtractor",
+    "BatchExtractionResult",
+
+    # Incremental Indexer
+    "IncrementalIndexer",
+    "FileSignature",
+    "IndexingResult",
+
+    # Semantic Search
+    "SemanticSearchEngine",
+    "EmbeddingManager",
+    "EmbeddingCache",
+    "SearchResult",
+    "create_semantic_search_engine",
+    "quick_search",
 ]

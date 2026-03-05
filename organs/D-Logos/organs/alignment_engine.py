@@ -1,0 +1,553 @@
+#!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Architect'
+Layer: L3
+Constraint: "Strict alignment between documentation and implementation"
+Summary: "AlignmentEngine - unified interface for doc-code alignment verification"
+---
+"""
+
+import json
+import sys
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from pathlib import Path
+from typing import Optional
+
+# Inject nucleus paths
+sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+from base_membrane import BaseMembrane
+
+
+class AlignmentSeverity(Enum):
+    """对齐问题严重程度"""
+
+    CRITICAL = "critical"  # 严重（阻塞发布）
+    HIGH = "high"  # 高（需要尽快修复）
+    MEDIUM = "medium"  # 中（计划修复）
+    LOW = "low"  # 低（有空修复）
+
+
+class AlignmentCategory(Enum):
+    """对齐问题分类"""
+
+    API_MISMATCH = "api_mismatch"  # API 不匹配
+    PARAM_MISMATCH = "param_mismatch"  # 参数不匹配
+    RETURN_TYPE_MISMATCH = "return_type_mismatch"  # 返回值不匹配
+    DOC_OUTDATED = "doc_outdated"  # 文档过时
+    IMPLEMENTATION_MISSING = "implementation_missing"  # 实现缺失
+    DOC_ERROR = "doc_error"  # 文档错误
+    EXTRA_IMPLEMENTATION = "extra_implementation"  # 额外实现（文档未记录）
+
+
+@dataclass
+class AlignmentIssue:
+    """对齐问题"""
+
+    id: str  # 问题 ID
+    category: AlignmentCategory  # 问题分类
+    severity: AlignmentSeverity  # 严重程度
+
+    # 位置信息
+    doc_source: Optional[Path] = None
+    doc_line: Optional[int] = None
+    code_source: Optional[Path] = None
+    code_line: Optional[int] = None
+
+    # 描述
+    declaration_name: str = ""
+    description: str = ""
+    suggestion: str = ""
+
+    # 差异详情
+    param_diffs: list[dict] = field(default_factory=list)
+    return_diff: Optional[str] = None
+
+
+@dataclass
+class ScanResult:
+    """扫描结果"""
+
+    doc_ast_path: Path
+    impl_manifest_path: Path
+    doc_count: int
+    code_entity_count: int
+    scan_time: float
+
+
+@dataclass
+class EnhancedDiffReport:
+    """增强的差异报告"""
+
+    # 基础统计
+    total_declarations: int
+    total_entities: int
+    matched_count: int
+    unmatched_doc_count: int
+    alignment_rate: float
+
+    # Type A/B/C/D 统计（向后兼容）
+    diff_type_a: int
+    diff_type_b: int
+    diff_type_c: int
+    diff_type_d: int
+
+    # 增强统计
+    issues: list[AlignmentIssue]
+    by_severity: dict[str, int]
+    by_category: dict[str, int]
+
+    # 建议
+    recommendations: list[dict]
+
+
+class AlignmentEngine(BaseMembrane):
+    """对齐引擎"""
+
+    def __init__(self, root: Path = Path(".")):
+        super().__init__(metadata_path="organs/D-Logos/organs/alignment_engine.py")
+        self.root = root
+        self.output_dir = root / "output"
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+
+        # 延迟导入（避免循环依赖）
+        self._doc_extractor = None
+        self._impl_scanner = None
+        self._diff_analyzer = None
+
+    def scan(
+        self,
+        docs_dir: Optional[Path] = None,
+        code_dir: Optional[Path] = None,
+        skip_docs: bool = False,
+        skip_code: bool = False,
+    ) -> ScanResult:
+        """扫描文档和代码"""
+        import time
+
+        start_time = time.time()
+
+        docs_path = docs_dir or self.root / "docs"
+        code_path = code_dir or self.root
+
+        doc_ast_path = self.output_dir / "doc-ast.json"
+        impl_manifest_path = self.output_dir / "impl-manifest.json"
+
+        doc_count = 0
+        code_entity_count = 0
+
+        # 扫描文档
+        if not skip_docs:
+            print(f"📄 扫描文档目录: {docs_path}")
+            extractor = self._get_doc_extractor()
+            extractor.extract_from_directory(docs_path)
+            extractor.export_ast(doc_ast_path)
+            doc_count = len(extractor.documents)
+            print(f"  ✅ 文档扫描完成: {doc_count} 个文档")
+
+        # 扫描代码
+        if not skip_code:
+            print(f"🔍 扫描代码目录: {code_path}")
+            scanner = self._get_impl_scanner()
+            manifest = scanner.scan()
+            scanner.export_manifest(impl_manifest_path)
+            code_entity_count = (
+                len(manifest.modules)
+                + len(manifest.classes)
+                + len(manifest.functions)
+                + len(manifest.methods)
+            )
+            print(f"  ✅ 代码扫描完成: {code_entity_count} 个实体")
+
+        scan_time = time.time() - start_time
+
+        return ScanResult(
+            doc_ast_path=doc_ast_path,
+            impl_manifest_path=impl_manifest_path,
+            doc_count=doc_count,
+            code_entity_count=code_entity_count,
+            scan_time=scan_time,
+        )
+
+    def analyze(
+        self,
+        doc_ast_path: Optional[Path] = None,
+        impl_manifest_path: Optional[Path] = None,
+    ) -> EnhancedDiffReport:
+        """分析差异"""
+        doc_path = doc_ast_path or self.output_dir / "doc-ast.json"
+        impl_path = impl_manifest_path or self.output_dir / "impl-manifest.json"
+
+        if not doc_path.exists():
+            raise FileNotFoundError(f"文档 AST 不存在: {doc_path}")
+        if not impl_path.exists():
+            raise FileNotFoundError(f"实现清单不存在: {impl_path}")
+
+        print("🔍 分析文档-实现差异...")
+
+        # 使用现有的 DiffAnalyzer
+        analyzer = self._get_diff_analyzer()
+        report = analyzer.analyze(doc_path, impl_path)
+
+        # 转换为增强报告
+        enhanced = self._enhance_report(report)
+
+        print(f"  ✅ 分析完成:")
+        print(f"     对齐率: {enhanced.alignment_rate:.1f}%")
+        print(f"     问题数: {len(enhanced.issues)}")
+        print(f"     严重: {enhanced.by_severity.get('critical', 0)}")
+        print(f"     高: {enhanced.by_severity.get('high', 0)}")
+
+        return enhanced
+
+    def generate_report(
+        self,
+        output_path: Path,
+        format: str = "markdown",
+        enhanced_report: Optional[EnhancedDiffReport] = None,
+    ):
+        """生成报告"""
+        report = enhanced_report or self.analyze()
+
+        if format == "markdown":
+            content = self._generate_markdown_report(report)
+        elif format == "json":
+            content = self._generate_json_report(report)
+        elif format == "html":
+            content = self._generate_html_report(report)
+        else:
+            raise ValueError(f"不支持的格式: {format}")
+
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(content, encoding="utf-8")
+
+        print(f"✅ 报告已生成: {output_path}")
+
+    def verify(
+        self,
+        threshold: float = 90.0,
+        fail_on: str = "type_b",
+    ) -> bool:
+        """CI 验证模式"""
+        report = self.analyze()
+
+        # 检查对齐率
+        if report.alignment_rate < threshold:
+            print(
+                f"❌ 验证失败: 对齐率 {report.alignment_rate:.1f}% < 阈值 {threshold}%"
+            )
+            return False
+
+        # 检查失败条件
+        if fail_on == "any" and report.diff_type_a + report.diff_type_b + report.diff_type_c + report.diff_type_d > 0:
+            print(f"❌ 验证失败: 发现差异")
+            return False
+        elif fail_on == "type_b" and report.diff_type_b > 0:
+            print(f"❌ 验证失败: 发现 {report.diff_type_b} 个 Type B 差异 (实现缺失)")
+            return False
+        elif fail_on == "critical" and report.by_severity.get("critical", 0) > 0:
+            print(f"❌ 验证失败: 发现严重问题")
+            return False
+
+        print(f"✅ 验证通过: 对齐率 {report.alignment_rate:.1f}%")
+        return True
+
+    def _enhance_report(self, original_report) -> EnhancedDiffReport:
+        """增强原始报告"""
+        # 计算对齐率
+        alignment_rate = (
+            original_report.matched_count / max(1, original_report.total_declarations) * 100
+        )
+
+        # 转换 issues
+        issues = []
+        by_severity: dict[str, int] = {}
+        by_category: dict[str, int] = {}
+
+        for i, match in enumerate(original_report.matches):
+            if match.diff_type:
+                # 映射到新的分类和严重程度
+                category, severity = self._classify_issue(match)
+
+                issue = AlignmentIssue(
+                    id=f"ALIGN-{i:04d}",
+                    category=category,
+                    severity=severity,
+                    doc_source=Path(match.doc_source) if match.doc_source else None,
+                    doc_line=match.doc_line,
+                    code_source=Path(match.code_source) if match.code_source else None,
+                    code_line=match.code_line,
+                    declaration_name=match.doc_declaration_id,
+                    description=match.diff_description,
+                    suggestion=self._generate_suggestion(match),
+                )
+
+                issues.append(issue)
+
+                # 统计
+                sev_key = severity.value
+                cat_key = category.value
+                by_severity[sev_key] = by_severity.get(sev_key, 0) + 1
+                by_category[cat_key] = by_category.get(cat_key, 0) + 1
+
+        # 生成建议
+        recommendations = self._generate_recommendations(issues, alignment_rate)
+
+        return EnhancedDiffReport(
+            total_declarations=original_report.total_declarations,
+            total_entities=original_report.total_entities,
+            matched_count=original_report.matched_count,
+            unmatched_doc_count=original_report.unmatched_doc_count,
+            alignment_rate=alignment_rate,
+            diff_type_a=original_report.diff_type_a,
+            diff_type_b=original_report.diff_type_b,
+            diff_type_c=original_report.diff_type_c,
+            diff_type_d=original_report.diff_type_d,
+            issues=issues,
+            by_severity=by_severity,
+            by_category=by_category,
+            recommendations=recommendations,
+        )
+
+    def _classify_issue(self, match) -> tuple[AlignmentCategory, AlignmentSeverity]:
+        """分类问题"""
+        diff_type = match.diff_type.value if match.diff_type else ""
+
+        if diff_type == "type_a":
+            return AlignmentCategory.DOC_OUTDATED, AlignmentSeverity.MEDIUM
+        elif diff_type == "type_b":
+            return AlignmentCategory.IMPLEMENTATION_MISSING, AlignmentSeverity.CRITICAL
+        elif diff_type == "type_c":
+            return AlignmentCategory.DOC_ERROR, AlignmentSeverity.HIGH
+        elif diff_type == "type_d":
+            if match.param_mismatch:
+                return AlignmentCategory.PARAM_MISMATCH, AlignmentSeverity.HIGH
+            elif match.return_type_mismatch:
+                return AlignmentCategory.RETURN_TYPE_MISMATCH, AlignmentSeverity.HIGH
+            else:
+                return AlignmentCategory.API_MISMATCH, AlignmentSeverity.MEDIUM
+
+        return AlignmentCategory.API_MISMATCH, AlignmentSeverity.LOW
+
+    def _generate_suggestion(self, match) -> str:
+        """生成修复建议"""
+        diff_type = match.diff_type.value if match.diff_type else ""
+
+        if diff_type == "type_a":
+            return "更新文档以匹配当前实现"
+        elif diff_type == "type_b":
+            return "评估是否需要补充实现，或修正文档"
+        elif diff_type == "type_c":
+            return "重新描述或删除该文档声明"
+        elif diff_type == "type_d":
+            if match.param_mismatch:
+                return "对齐参数列表或更新文档"
+            elif match.return_type_mismatch:
+                return "对齐返回值类型或更新文档"
+            else:
+                return "重构代码或更新文档"
+
+        return "需要人工评估"
+
+    def _generate_recommendations(
+        self, issues: list[AlignmentIssue], alignment_rate: float
+    ) -> list[dict]:
+        """生成修复建议（按优先级排序）"""
+        recommendations = []
+
+        # 按严重程度排序
+        sorted_issues = sorted(
+            issues,
+            key=lambda x: {
+                "critical": 0,
+                "high": 1,
+                "medium": 2,
+                "low": 3,
+            }.get(x.severity.value, 99),
+        )
+
+        for issue in sorted_issues[:20]:  # 最多 20 个建议
+            recommendations.append({
+                "issue_id": issue.id,
+                "declaration_name": issue.declaration_name,
+                "category": issue.category.value,
+                "severity": issue.severity.value,
+                "description": issue.description,
+                "suggestion": issue.suggestion,
+                "doc_source": str(issue.doc_source) if issue.doc_source else None,
+                "doc_line": issue.doc_line,
+                "code_source": str(issue.code_source) if issue.code_source else None,
+                "code_line": issue.code_line,
+            })
+
+        # 总体建议
+        if alignment_rate < 90:
+            recommendations.insert(0, {
+                "issue_id": "OVERALL-001",
+                "declaration_name": "整体对齐率",
+                "category": "overall",
+                "severity": "high" if alignment_rate < 80 else "medium",
+                "description": f"对齐率 {alignment_rate:.1f}% 低于目标 90%",
+                "suggestion": "优先修复 Critical 和 High 级别的问题",
+            })
+
+        return recommendations
+
+    def _generate_markdown_report(self, report: EnhancedDiffReport) -> str:
+        """生成 Markdown 报告"""
+        lines = [
+            "# 文档-实现对齐报告 (增强版)",
+            "",
+            "## 总览",
+            "",
+            f"- **对齐率**: {report.alignment_rate:.1f}%",
+            f"- **文档声明**: {report.total_declarations}",
+            f"- **代码实体**: {report.total_entities}",
+            f"- **已匹配**: {report.matched_count}",
+            f"- **未匹配文档**: {report.unmatched_doc_count}",
+            "",
+            "## 差异分布 (兼容)",
+            "",
+            "| 类型 | 描述 | 数量 |",
+            "|------|------|------|",
+            f"| Type A | 文档过时，实现已变更 | {report.diff_type_a} |",
+            f"| Type B | 实现缺失，文档有定义 | {report.diff_type_b} |",
+            f"| Type C | 文档错误，需重新描述 | {report.diff_type_c} |",
+            f"| Type D | 实现偏差，需重构代码 | {report.diff_type_d} |",
+            "",
+            "## 问题统计 (增强)",
+            "",
+            "### 按严重程度",
+            "",
+        ]
+
+        for sev, count in report.by_severity.items():
+            lines.append(f"- **{sev}**: {count}")
+
+        lines.extend([
+            "",
+            "### 按分类",
+            "",
+        ])
+
+        for cat, count in report.by_category.items():
+            lines.append(f"- **{cat}**: {count}")
+
+        lines.extend([
+            "",
+            "## 问题详情 (前 20)",
+            "",
+        ])
+
+        for issue in report.issues[:20]:
+            lines.extend([
+                f"### {issue.id}: {issue.declaration_name}",
+                "",
+                f"- **分类**: {issue.category.value}",
+                f"- **严重程度**: {issue.severity.value}",
+                f"- **描述**: {issue.description}",
+                f"- **建议**: {issue.suggestion}",
+            ])
+            if issue.doc_source:
+                lines.append(f"- **文档位置**: {issue.doc_source}:{issue.doc_line or ''}")
+            if issue.code_source:
+                lines.append(f"- **代码位置**: {issue.code_source}:{issue.code_line or ''}")
+            lines.append("")
+
+        return "\n".join(lines)
+
+    def _generate_json_report(self, report: EnhancedDiffReport) -> str:
+        """生成 JSON 报告"""
+        data = {
+            "summary": {
+                "total_declarations": report.total_declarations,
+                "total_entities": report.total_entities,
+                "matched": report.matched_count,
+                "unmatched_doc": report.unmatched_doc_count,
+                "alignment_rate": report.alignment_rate,
+                "diff_type_a": report.diff_type_a,
+                "diff_type_b": report.diff_type_b,
+                "diff_type_c": report.diff_type_c,
+                "diff_type_d": report.diff_type_d,
+            },
+            "issues": [
+                {
+                    "id": issue.id,
+                    "category": issue.category.value,
+                    "severity": issue.severity.value,
+                    "declaration_name": issue.declaration_name,
+                    "description": issue.description,
+                    "suggestion": issue.suggestion,
+                    "doc_source": str(issue.doc_source) if issue.doc_source else None,
+                    "doc_line": issue.doc_line,
+                    "code_source": str(issue.code_source) if issue.code_source else None,
+                    "code_line": issue.code_line,
+                }
+                for issue in report.issues
+            ],
+            "by_severity": report.by_severity,
+            "by_category": report.by_category,
+            "recommendations": report.recommendations,
+        }
+        return json.dumps(data, indent=2, ensure_ascii=False)
+
+    def _generate_html_report(self, report: EnhancedDiffReport) -> str:
+        """生成 HTML 报告（简化版）"""
+        return f"""<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>文档-实现对齐报告 (增强版)</title>
+    <style>
+        body {{ font-family: Arial, sans-serif; margin: 40px; }}
+        .critical {{ color: #dc3545; }}
+        .high {{ color: #ffc107; }}
+        .medium {{ color: #fd7e14; }}
+        .low {{ color: #28a745; }}
+        table {{ border-collapse: collapse; width: 100%; margin: 20px 0; }}
+        th, td {{ border: 1px solid #ddd; padding: 8px; text-align: left; }}
+        th {{ background-color: #4CAF50; color: white; }}
+    </style>
+</head>
+<body>
+    <h1>文档-实现对齐报告 (增强版)</h1>
+    <h2>总览</h2>
+    <p><strong>对齐率</strong>: {report.alignment_rate:.1f}%</p>
+    <p><strong>文档声明</strong>: {report.total_declarations}</p>
+    <p><strong>代码实体</strong>: {report.total_entities}</p>
+    <p><strong>已匹配</strong>: {report.matched_count}</p>
+
+    <h2>问题统计</h2>
+    <p><strong>按严重程度</strong>: {', '.join(f'{k}: {v}' for k, v in report.by_severity.items())}</p>
+    <p><strong>按分类</strong>: {', '.join(f'{k}: {v}' for k, v in report.by_category.items())}</p>
+</body>
+</html>"""
+
+    def _get_doc_extractor(self):
+        """获取文档提取器（延迟加载）"""
+        if self._doc_extractor is None:
+            from .doc_extractor import DocStatementExtractor
+
+            self._doc_extractor = DocStatementExtractor()
+        return self._doc_extractor
+
+    def _get_impl_scanner(self):
+        """获取实现扫描器（延迟加载）"""
+        if self._impl_scanner is None:
+            from .impl_scanner import ImplementationScanner
+
+            self._impl_scanner = ImplementationScanner(self.root)
+        return self._impl_scanner
+
+    def _get_diff_analyzer(self):
+        """获取差异分析器（延迟加载）"""
+        if self._diff_analyzer is None:
+            from .diff_analyzer import DiffAnalyzer
+
+            self._diff_analyzer = DiffAnalyzer()
+        return self._diff_analyzer

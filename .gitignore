@@ -120,3 +120,4 @@ nucleus/*/data/*.db
 
 # Auto-generated .py directories (artifacts from some tools)
 organs/*.py/
+.aider*
