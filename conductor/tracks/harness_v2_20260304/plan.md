@@ -1,13 +1,13 @@
 # 实施计划 (Implementation Plan): Harness V2 - 深度确定性与认知护栏
 
-## Phase 1: 认知护栏 - 结构化环境启示 (Cognitive Affordances)
+## Phase 1: 认知护栏 - 结构化环境启示 (Cognitive Affordances) [checkpoint: 16c5922]
 - [x] Task: ToolDispatcher 输出契约升级 [commit_pending]
     - [x] 重构 `organs/D-Execution/organs/tool_dispatcher.py` 的返回值，强制返回包含 `status`, `stdout`, `stderr`, `affordance` 的 JSON。
 - [x] Task: 动态启示生成器 (Affordance Generator) [b5825df]
     - [x] 创建 `OutputReshaper` 模块。
     - [x] 实现针对常见错误（如 FileNotFoundError, SyntaxError）的正则匹配与建议生成。
     - [x] 实现超长输出的智能截断。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 认知护栏' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 认知护栏' (Protocol in workflow.md)
 
 ## Phase 2: 深度隔离 - 任务级沙盒与时空回溯 (Task Workspace)
 - [ ] Task: Git Worktree 管理器
