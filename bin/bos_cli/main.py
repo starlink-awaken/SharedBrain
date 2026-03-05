@@ -13,8 +13,10 @@ import os
 import sys
 import urllib.error
 import urllib.request
+import yaml
 
 DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
+SESSION_FILE = os.path.join(os.getcwd(), ".bos_session")
 
 # Inject project root for local tool imports
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -61,6 +63,45 @@ def _get_orchestrator():
 
 
 # --- Original Commands ---
+
+
+# --- Possession Commands ---
+
+
+def possess_role(soul_path):
+    """Load a soul file and create a session in the daemon."""
+    try:
+        with open(soul_path, "r") as f:
+            soul_data = yaml.safe_load(f)
+    except Exception as e:
+        print(f"❌ Failed to read soul file: {e}", file=sys.stderr)
+        return
+
+    data = json.dumps({"soul_data": soul_data}).encode("utf-8")
+    req = urllib.request.Request(
+        f"{DAEMON_URL}/bos/session/create",
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req) as response:
+            result = json.loads(response.read().decode())
+            if result.get("status") == "success":
+                session_id = result.get("session_id")
+                role_id = soul_data.get("identity", {}).get("role_id", "unknown")
+                
+                # Save local session context
+                with open(SESSION_FILE, "w") as f:
+                    json.dump({"session_id": session_id, "role_id": role_id}, f)
+                
+                print(f"🎭 [Possession] Successfully possessed role: {role_id}")
+                print(f"🔑 Session ID: {session_id}")
+            else:
+                print(f"❌ Daemon error: {result.get('message')}", file=sys.stderr)
+    except Exception as e:
+        print(f"❌ Failed to connect to daemon: {e}", file=sys.stderr)
 
 
 def get_status():
@@ -230,6 +271,10 @@ def main():
     # status
     subparsers.add_parser("status", help="Get OS health status")
 
+    # possess
+    possess_parser = subparsers.add_parser("possess", help="Possess a role by loading a soul file")
+    possess_parser.add_argument("soul_path", help="Path to the soul.yaml file")
+
     # call
     call_parser = subparsers.add_parser("call", help="Make a call to a URI")
     call_parser.add_argument("uri", help="The URI to call (e.g., bos://...)")
@@ -279,6 +324,8 @@ def main():
 
     if args.command == "status":
         get_status()
+    elif args.command == "possess":
+        possess_role(args.soul_path)
     elif args.command == "call":
         make_call(args.uri, args.payload)
     elif args.command == "start":
