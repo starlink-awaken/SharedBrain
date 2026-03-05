@@ -555,7 +555,7 @@ class _OperationContext:
 def get_harness_logger(
     name: str = "harness",
     level: int = logging.INFO,
-    output_file: Optional[Union[str, Path]] = None,
+    output_file: Optional[str | Path] = None,
     default_extra: Optional[dict[str, Any]] = None,
 ) -> HarnessLogger:
     """

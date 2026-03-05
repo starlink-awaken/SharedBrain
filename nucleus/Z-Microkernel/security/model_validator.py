@@ -114,7 +114,7 @@ class ModelValidator:
         trusted_registry_url: Optional[str] = None,
         signature_verification: str = "strict",
         hash_algorithm: str = "sha256",
-        cache_dir: Optional[Union[str, Path]] = None,
+        cache_dir: Optional[str | Path] = None,
         timeout_seconds: int = 30,
     ):
         """
@@ -158,7 +158,7 @@ class ModelValidator:
 
     def validate(
         self,
-        model_path: Union[str, Path],
+        model_path: str | Path,
         model_id: str,
         expected_hash: Optional[str] = None,
         skip_cache: bool = False,
@@ -396,7 +396,7 @@ class ModelValidator:
         # In production, would also send to security monitoring system
         # Example: send_to_siem(event)
 
-    def batch_validate(self, models: list[tuple[Union[str, Path], str]]) -> list[ValidationResult]:
+    def batch_validate(self, models: list[tuple[str | Path, str]]) -> list[ValidationResult]:
         """
         Validate multiple models in batch.
 
@@ -408,7 +408,7 @@ class ModelValidator:
         """
         return [self.validate(path, model_id) for path, model_id in models]
 
-    def compute_hash_only(self, file_path: Union[str, Path]) -> str:
+    def compute_hash_only(self, file_path: str | Path) -> str:
         """
         Compute hash without validation (for initial registration).
 
@@ -479,7 +479,7 @@ class ModelValidator:
         }
 
 
-def validate_model(model_path: Union[str, Path], model_id: str, **kwargs) -> ValidationResult:
+def validate_model(model_path: str | Path, model_id: str, **kwargs) -> ValidationResult:
     """
     Convenience function for one-off model validation.
 
@@ -495,7 +495,7 @@ def validate_model(model_path: Union[str, Path], model_id: str, **kwargs) -> Val
     return validator.validate(model_path, model_id)
 
 
-def compute_file_hash(file_path: Union[str, Path], algorithm: str = "sha256") -> str:
+def compute_file_hash(file_path: str | Path, algorithm: str = "sha256") -> str:
     """
     Compute hash of file without validation.
 

@@ -102,7 +102,7 @@ class SecurityManager(IOrgan):
         trusted_registry_url: Optional[str] = None,
         signature_verification: str = "strict",
         hash_algorithm: str = "sha256",
-        cache_dir: Optional[Union[str, Path]] = None,
+        cache_dir: Optional[str | Path] = None,
         timeout_seconds: int = 30,
     ):
         """
@@ -164,7 +164,7 @@ class SecurityManager(IOrgan):
 
     def validate(
         self,
-        artifact_path: Union[str, Path],
+        artifact_path: str | Path,
         artifact_id: str,
         expected_hash: Optional[str] = None,
         skip_cache: bool = False,
@@ -403,7 +403,7 @@ class SecurityManager(IOrgan):
             f.write(json.dumps(event) + "\n")
 
     def batch_validate(
-        self, artifacts: list[tuple[Union[str, Path], str]]
+        self, artifacts: list[tuple[str | Path, str]]
     ) -> list[ValidationResult]:
         """
         Validate multiple artifacts in batch.
@@ -416,7 +416,7 @@ class SecurityManager(IOrgan):
         """
         return [self.validate(path, artifact_id) for path, artifact_id in artifacts]
 
-    def compute_hash_only(self, file_path: Union[str, Path]) -> str:
+    def compute_hash_only(self, file_path: str | Path) -> str:
         """
         Compute hash without validation (for initial registration).
 
@@ -491,7 +491,7 @@ def get_security_manager(
     trusted_registry_url: Optional[str] = None,
     signature_verification: str = "strict",
     hash_algorithm: str = "sha256",
-    cache_dir: Optional[Union[str, Path]] = None,
+    cache_dir: Optional[str | Path] = None,
     timeout_seconds: int = 30,
 ) -> SecurityManager:
     """

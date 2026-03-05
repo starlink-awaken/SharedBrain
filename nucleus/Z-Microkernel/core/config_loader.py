@@ -68,7 +68,7 @@ class MicrokernelConfig:
 
     @classmethod
     def load(
-        cls, config_path: Optional[Union[str, Path]] = None, env_prefix: str = "MICROKERNEL_"
+        cls, config_path: Optional[str | Path] = None, env_prefix: str = "MICROKERNEL_"
     ) -> "MicrokernelConfig":
         """
         Load configuration from YAML file with environment variable override.
@@ -430,7 +430,7 @@ class ConfigLoader(IOrgan):
         self.status = "SHUTDOWN"
         print(f"[ConfigLoader] {self.organ_id} shutdown")
 
-    def load_config(self, config_path: Optional[Union[str, Path]] = None) -> MicrokernelConfig:
+    def load_config(self, config_path: Optional[str | Path] = None) -> MicrokernelConfig:
         """Load configuration from file."""
         return MicrokernelConfig.load(config_path)
 

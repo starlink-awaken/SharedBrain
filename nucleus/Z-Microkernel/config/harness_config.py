@@ -152,7 +152,7 @@ class HarnessConfig:
 
     @classmethod
     def load(
-        cls, config_path: Optional[Union[str, Path]] = None, env_prefix: str = "HARNESS_"
+        cls, config_path: Optional[str | Path] = None, env_prefix: str = "HARNESS_"
     ) -> "HarnessConfig":
         """
         Load configuration from YAML file with environment variable override.
@@ -473,7 +473,7 @@ class HarnessConfig:
 _config_instance: Optional[HarnessConfig] = None
 
 
-def get_config(config_path: Optional[Union[str, Path]] = None) -> HarnessConfig:
+def get_config(config_path: Optional[str | Path] = None) -> HarnessConfig:
     """
     Get global configuration instance (singleton).
 

@@ -18,13 +18,13 @@
 ## Phase 3: 蜂群协同与图谱耦合 (Swarm Symphony & FactGraph Coupling)
 *遵循原则：统一与易扩展。强制通过物理沙盒膜和结构化黑板通信。*
 - [x] Task: 基于现有的 `Symphony Protocol` (Anchoring, Scaffolding, Implementation, Polishing) 引入 `Master` 角色机制用于流程推进。 [c6dc2c3]
-- [ ] Task: 强化 `D-Memory` 的 `FactGraph`，实现异步通信契约：强制所有 Worker 角色将中间产物、经验和错误写入图谱（取代点对点聊天）。
-- [ ] Task: 升级 `bos://` 路由协议（结合最近完成的 P2P Neural Net），允许通过突触接入的外部 Agent 携带 `Soul` 令牌直接调用 B-OS 的器官。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 蜂群协同与图谱耦合' (Protocol in workflow.md)
+- [x] Task: 强化 `D-Memory` 的 `FactGraph`，实现异步通信契约：强制所有 Worker 角色将中间产物、经验和错误写入图谱（取代点对点聊天）。 [c6dc2c3]
+- [x] Task: 升级 `bos://` 路由协议（结合最近完成的 P2P Neural Net），允许通过突触接入的外部 Agent 携带 `Soul` 令牌直接调用 B-OS 的器官。 [c6dc2c3]
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 蜂群协同与图谱耦合' [checkpoint: c6dc2c3] (Protocol in workflow.md)
 
 ## Phase 4: 复盘、固化与回溯 (Retrospective, Evolution & Time-Travel)
 *遵循原则：突变、进化与回溯。复用 D-Genesis, D-Economy 和 Git Worktree。*
-- [ ] Task: 扩展 `B-OS Arena` 的复盘机制，在 Symphony 完成时，触发基于图谱事实的全局审议（Final Review）。
+- [~] Task: 扩展 `B-OS Arena` 的复盘机制，在 Symphony 完成时，触发基于图谱事实的全局审议（Final Review）。
 - [ ] Task: 复用 `D-Genesis` 的 `AutonomousEvolver`，将成功跑通的临时角色设定与架构规范抽取为 `Z-Spore` 下的静态 Archetype（知识固化）。
 - [ ] Task: 联动 `D-Economy`，基于 `EnergyLedger` 自动调整表现优异角色的权重参数。
 - [ ] Task: 结合 `Git Worktree`，确保在任何错误纠正阶段能够执行时间旅行（Time-Travel）回溯，保持系统完备性。
