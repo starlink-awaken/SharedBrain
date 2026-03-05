@@ -1,13 +1,13 @@
 # 实施计划 (Implementation Plan): 全域自主演化与知识图谱强化
 
-## Phase 1: 记忆深度层 - 结构化事实图谱 (Structured Blackboard)
-- [x] Task: 事实图谱架构实装 [commit_pending]
+## Phase 1: 记忆深度层 - 结构化事实图谱 (Structured Blackboard) [checkpoint: 7d009e0]
+- [x] Task: 事实图谱架构实装 [efa6d45]
     - [x] 在 `organs/D-Memory/organs/` 下实现 `fact_graph.py`。
     - [x] 创建 `fact_triples` 表，包含 `id`, `sub`, `pred`, `obj`, `metadata` (JSON)。
     - [x] 编写递归查询 (CTE) 接口，支持多层关系拉取。
-- [x] Task: D-Memory 接口升级 [commit_pending]
+- [x] Task: D-Memory 接口升级 [efa6d45]
     - [x] 将 `HoloMemory` 接入 `FactGraph`，支持从纯文本提取并存储事实。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 记忆深度层' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 记忆深度层' (Protocol in workflow.md)
 
 ## Phase 2: 智能进化层 - 自主演化闭环 (Genesis Recursion)
 - [ ] Task: 演化风险评估器
