@@ -1,3 +1,17 @@
+"""
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for compatibility.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """向后兼容配置
 
 为旧版 URI Router 接口提供适配层，确保平滑迁移。

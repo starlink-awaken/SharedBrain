@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for stage_manager.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Symphony Protocol 阶段管理器
 
 实现四阶段状态管理、阶段转换逻辑和状态查询 API。

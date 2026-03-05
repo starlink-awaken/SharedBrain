@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 60-troubleshooting-guide.md'
+Tags:
+- auto-metadata
+---
+
 # 故障排查指南
 
 > **文档类型**: P0 - 故障排查标准

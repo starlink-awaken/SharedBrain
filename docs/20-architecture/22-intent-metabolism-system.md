@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 22-intent-metabolism-system.md'
+Tags:
+- auto-metadata
+---
+
 # 🧠 意图代谢系统 (IMS) 深度解析
 
 ## 1. 架构定位

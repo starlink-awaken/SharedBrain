@@ -20,25 +20,34 @@ Summary: '能量账本 (Energy Ledger) v1.2 - 支持物理代谢映射与可配�
 ---
 """
 
-import json
 import os
-import sqlite3
-from typing import Any, Optional
 from enum import Enum
+from typing import Any, Optional
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 
 class MetabolicMode(Enum):
-    STRICT = "strict"      # 余额不足立即熔断 (P0/P1 除外)
+    STRICT = "strict"  # 余额不足立即熔断 (P0/P1 除外)
     ADVISORY = "advisory"  # 允许负债运行，仅记录警告
+
 
 class InsufficientEnergyError(Exception):
     def __init__(self, current: float, required: float):
-        super().__init__(f"EU Exhausted: current {current}, required {required}. Metabolic starvation triggered.")
+        super().__init__(
+            f"EU Exhausted: current {current}, required {required}. Metabolic starvation triggered."
+        )
+
 
 class EnergyLedger(BaseMembrane):
     """能量代谢的物理执行器官。"""
+
+    TAX_RATE_DEFAULT: float = 1.0
+    TAX_RATES: dict = {"MEMBRANE_CROSS": 0.5, "INTRA_DOMAIN": 0.1, "SYSTEM": 0.0}
+    EMERGENCY_ELIGIBLE_OPS: frozenset = frozenset(
+        ["EVOLUTION_COMMIT", "GENESIS_REBOOT", "IMMUNITY_AUDIT", "CORE_BOOT"]
+    )
 
     def __init__(self, db_path: str = None):
         self.db_path = db_path or os.environ.get(
@@ -47,6 +56,9 @@ class EnergyLedger(BaseMembrane):
         super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")
         self.mode = MetabolicMode(os.environ.get("BOS_METABOLIC_MODE", "strict").lower())
         self.initialize()
+
+    def _get_connection(self):
+        return PersistenceProvider.get_connection(self.db_path)
 
     def initialize(self, initial_balance: float = 100_000.0) -> None:
         """初始化账本数据库。"""
@@ -67,7 +79,7 @@ class EnergyLedger(BaseMembrane):
         CREATE INDEX IF NOT EXISTS idx_ledger_timestamp ON eu_ledger(timestamp);
         """
         PersistenceProvider.initialize_db(self.db_path, schema)
-        
+
         # 检查是否需要注入创世 Nectar
         with PersistenceProvider.get_connection(self.db_path) as conn:
             cursor = conn.execute("SELECT COUNT(*) FROM eu_ledger")
@@ -75,7 +87,13 @@ class EnergyLedger(BaseMembrane):
                 conn.execute(
                     "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
                     "VALUES (?, ?, ?, ?, ?)",
-                    ("@Prime", "GENESIS_INJECTION", initial_balance, initial_balance, "Genesis Nectar"),
+                    (
+                        "@Prime",
+                        "GENESIS_INJECTION",
+                        initial_balance,
+                        initial_balance,
+                        "Genesis Nectar",
+                    ),
                 )
 
     def _handle_consume(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -90,13 +108,16 @@ class EnergyLedger(BaseMembrane):
             try:
                 with conn:
                     # 获取当前余额
-                    row = conn.execute("SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1").fetchone()
+                    row = conn.execute(
+                        "SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1"
+                    ).fetchone()
                     current_balance = row["balance_after"] if row else 0.0
 
                     # 熔断检查
-                    if self.mode == MetabolicMode.STRICT and current_balance < amount:
-                        # 排除核心任务 (模拟应急借贷逻辑)
-                        if "P0" not in operation and "CORE" not in operation:
+                    if self.mode == MetabolicMode.STRICT and (
+                        current_balance <= 0 or current_balance < amount
+                    ):
+                        if operation not in self.EMERGENCY_ELIGIBLE_OPS:
                             raise InsufficientEnergyError(current_balance, amount)
 
                     new_balance = current_balance - amount
@@ -107,8 +128,8 @@ class EnergyLedger(BaseMembrane):
                 return {"status": "success", "balance": new_balance, "consumed": amount}
             finally:
                 conn.close()
-        except InsufficientEnergyError as e:
-            return {"status": "error", "error_type": "STARVATION", "message": str(e)}
+        except InsufficientEnergyError:
+            raise
         except Exception as e:
             return {"status": "error", "message": str(e)}
 
@@ -124,7 +145,14 @@ class EnergyLedger(BaseMembrane):
         usage = usage or {}
         total_tokens = usage.get("prompt_tokens", 0) + usage.get("completion_tokens", 0)
         amount = total_tokens * cost_per_token
-        return self._handle_consume({"agent_id": agent_id, "amount": amount, "operation": operation, "reason": f"usage ref={ref_id}"})
+        return self._handle_consume(
+            {
+                "agent_id": agent_id,
+                "amount": amount,
+                "operation": operation,
+                "reason": f"usage ref={ref_id}",
+            }
+        )
 
     def deduct_eu(
         self,
@@ -134,16 +162,33 @@ class EnergyLedger(BaseMembrane):
         amount: float = 1.0,
     ) -> dict[str, Any]:
         """按固定 EU 扣费。"""
-        return self._handle_consume({"agent_id": agent_id, "amount": amount, "operation": operation, "reason": f"deduct_eu ref={ref_id}"})
+        return self._handle_consume(
+            {
+                "agent_id": agent_id,
+                "amount": amount,
+                "operation": operation,
+                "reason": f"deduct_eu ref={ref_id}",
+            }
+        )
 
     def credit_eu(self, amount: float, memo: str = "") -> dict[str, Any]:
         """奖励 EU（负向扣除 = 增加余额）。"""
-        return self._handle_consume({"agent_id": "@System", "amount": -abs(amount), "operation": "NECTAR_REWARD", "reason": memo})
+        return self._handle_consume(
+            {
+                "agent_id": "@System",
+                "amount": -abs(amount),
+                "operation": "NECTAR_REWARD",
+                "reason": memo,
+            }
+        )
 
     def get_balance(self) -> float:
         with PersistenceProvider.get_connection(self.db_path) as conn:
-            row = conn.execute("SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1").fetchone()
+            row = conn.execute(
+                "SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1"
+            ).fetchone()
             return row["balance_after"] if row else 0.0
+
 
 # 全局单例
 Ledger = EnergyLedger()

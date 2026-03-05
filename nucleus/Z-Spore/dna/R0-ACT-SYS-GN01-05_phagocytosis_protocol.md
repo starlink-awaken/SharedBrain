@@ -1,29 +1,14 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] PHAGOCYTOSIS_LOOP'
-Membrane:
-  Protocol: Genesis_Contract_v1
-  Interfaces:
-  - name: differentiate
-    hook: Z-Spore/engine/life_compiler.py
-    desc: 执行基于此基因片段的物理分化。
-  Constraints:
-  - trigger: DURING_BIRTH
-    action: validate_topology_skeleton
-    desc: 分化产物必须符合拓扑标准。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
 Summary: '吞噬同化公理 - 定义系统吞噬历史资产或外部异物的标准流程 (逻辑拆解-语义重组-带膜注入)'
 Tags:
-- gene
-- system-core
+- protocol
+- standard
 ---
 
 # 🧬 05-吞噬同化公理 (Phagocytosis & Assimilation Axiom)

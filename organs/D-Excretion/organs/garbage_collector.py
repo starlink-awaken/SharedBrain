@@ -1,12 +1,28 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for garbage_collector.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # garbage_collector.py
 import os
-import sqlite3
-import time
 import shutil
+import sqlite3
 import tarfile
+import time
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any
+
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 
 class GarbageCollector(BaseMembrane):
     """
@@ -20,14 +36,10 @@ class GarbageCollector(BaseMembrane):
         self.archive_dir = self.root / "organs/D-Excretion/data/archives"
         self.archive_dir.mkdir(parents=True, exist_ok=True)
 
-    def run_gc_cycle(self, trace_retention_days: int = 30) -> Dict[str, Any]:
+    def run_gc_cycle(self, trace_retention_days: int = 30) -> dict[str, Any]:
         """运行一次完整的垃圾回收周期"""
         print("🧹 [Excretion] Starting GC cycle...")
-        results = {
-            "traces_purged": 0,
-            "trash_archived": 0,
-            "space_recovered_kb": 0
-        }
+        results = {"traces_purged": 0, "trash_archived": 0, "space_recovered_kb": 0}
 
         # 1. 清理旧 Trace
         results["traces_purged"] = self._purge_old_traces(trace_retention_days)
@@ -46,7 +58,7 @@ class GarbageCollector(BaseMembrane):
         db_path = self.root / "organs/D-Memory/data/traces.db"
         if not db_path.exists():
             return 0
-        
+
         cutoff = time.time() - (days * 86400)
         try:
             conn = sqlite3.connect(str(db_path))
@@ -68,21 +80,21 @@ class GarbageCollector(BaseMembrane):
         timestamp = int(time.time())
         archive_name = f"trash_oblivion_{timestamp}.tar.gz"
         archive_path = self.archive_dir / archive_name
-        
+
         count = 0
         try:
             with tarfile.open(archive_path, "w:gz") as tar:
                 for item in trash_dir.iterdir():
                     tar.add(item, arcname=item.name)
                     count += 1
-            
+
             # 清理原目录 (保留目录本身)
             for item in trash_dir.iterdir():
                 if item.is_dir():
                     shutil.rmtree(item)
                 else:
                     item.unlink()
-            
+
             return count
         except Exception as e:
             print(f"⚠️ [Excretion] Failed to archive trash: {e}")
@@ -93,7 +105,7 @@ class GarbageCollector(BaseMembrane):
         db_paths = [
             self.root / "organs/D-Memory/data/traces.db",
             self.root / "organs/D-Immunity/data/audit_log.db",
-            self.root / "organs/D-Economy/data/ACT-metabolic.db"
+            self.root / "organs/D-Economy/data/ACT-metabolic.db",
         ]
         for path in db_paths:
             if path.exists():
@@ -107,6 +119,7 @@ class GarbageCollector(BaseMembrane):
     def validate_internal_state(self) -> bool:
         return self.archive_dir.exists()
 
+
 if __name__ == "__main__":
     collector = GarbageCollector()
-    collector.run_gc_cycle(trace_retention_days=0) # 强制清理所有
+    collector.run_gc_cycle(trace_retention_days=0)  # 强制清理所有

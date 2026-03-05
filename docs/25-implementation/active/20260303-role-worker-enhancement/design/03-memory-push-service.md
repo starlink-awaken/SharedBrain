@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 03-memory-push-service.md'
+Tags:
+- auto-metadata
+---
+
 # MemoryPushService 方案
 
 > **状态**: 待设计

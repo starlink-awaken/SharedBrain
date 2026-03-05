@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for req_manager.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """需求管理器 (RequirementManager)
 
 管理需求文档的生命周期：
@@ -115,9 +129,7 @@ class RequirementManager:
         print(f"✅ 需求已创建: {req_id} - {title}")
         return req
 
-    def update_requirement(
-        self, req_id: str, **kwargs
-    ) -> Optional[Requirement]:
+    def update_requirement(self, req_id: str, **kwargs) -> Optional[Requirement]:
         """更新需求"""
         if req_id not in self.requirements:
             print(f"❌ 需求不存在: {req_id}")
@@ -134,9 +146,7 @@ class RequirementManager:
         print(f"✅ 需求已更新: {req_id}")
         return req
 
-    def link_to_code(
-        self, req_id: str, code_entity: str
-    ) -> bool:
+    def link_to_code(self, req_id: str, code_entity: str) -> bool:
         """关联需求到代码实体"""
         if req_id not in self.requirements:
             print(f"❌ 需求不存在: {req_id}")
@@ -150,9 +160,7 @@ class RequirementManager:
         print(f"✅ 需求 {req_id} 关联到代码: {code_entity}")
         return True
 
-    def link_to_test(
-        self, req_id: str, test_id: str
-    ) -> bool:
+    def link_to_test(self, req_id: str, test_id: str) -> bool:
         """关联需求到测试"""
         if req_id not in self.requirements:
             print(f"❌ 需求不存在: {req_id}")
@@ -166,9 +174,7 @@ class RequirementManager:
         print(f"✅ 需求 {req_id} 关联到测试: {test_id}")
         return True
 
-    def change_status(
-        self, req_id: str, new_status: RequirementStatus
-    ) -> Optional[Requirement]:
+    def change_status(self, req_id: str, new_status: RequirementStatus) -> Optional[Requirement]:
         """变更需求状态"""
         if req_id not in self.requirements:
             print(f"❌ 需求不存在: {req_id}")
@@ -182,9 +188,7 @@ class RequirementManager:
         print(f"✅ 需求 {req_id} 状态变更: {old_status.value} → {new_status.value}")
         return req
 
-    def analyze_impact(
-        self, req_id: str
-    ) -> dict:
+    def analyze_impact(self, req_id: str) -> dict:
         """分析需求变更的影响"""
         if req_id not in self.requirements:
             return {}
@@ -197,9 +201,7 @@ class RequirementManager:
             "related_code": req.related_code_entities,
             "related_tests": req.related_tests,
             "total_impact": (
-                len(req.child_ids)
-                + len(req.related_code_entities)
-                + len(req.related_tests)
+                len(req.child_ids) + len(req.related_code_entities) + len(req.related_tests)
             ),
         }
 
@@ -219,13 +221,9 @@ class RequirementManager:
         # 计算覆盖率
         total_reqs = len(self.requirements)
         implemented_reqs = sum(
-            1
-            for req in self.requirements.values()
-            if req.status == RequirementStatus.IMPLEMENTED
+            1 for req in self.requirements.values() if req.status == RequirementStatus.IMPLEMENTED
         )
-        coverage = (
-            implemented_reqs / total_reqs * 100 if total_reqs > 0 else 0.0
-        )
+        coverage = implemented_reqs / total_reqs * 100 if total_reqs > 0 else 0.0
 
         return TraceabilityMatrix(
             requirements=list(self.requirements.values()),
@@ -302,18 +300,12 @@ class RequirementManager:
                 "total": len(self.requirements),
                 "by_status": {
                     status.value: sum(
-                        1
-                        for req in self.requirements.values()
-                        if req.status == status
+                        1 for req in self.requirements.values() if req.status == status
                     )
                     for status in RequirementStatus
                 },
                 "by_type": {
-                    type.value: sum(
-                        1
-                        for req in self.requirements.values()
-                        if req.type == type
-                    )
+                    type.value: sum(1 for req in self.requirements.values() if req.type == type)
                     for type in RequirementType
                 },
             },

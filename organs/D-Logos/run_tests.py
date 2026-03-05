@@ -1,14 +1,27 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for run_tests.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """D-Logos 测试脚本 - 直接导入模块"""
 
-import sys
 import os
-import tempfile
 import shutil
+import tempfile
 from pathlib import Path
 
 # 切换到 organs 目录
-os.chdir('/Users/xiamingxing/Workspace/SharedBrain/organs')
+os.chdir("/Users/xiamingxing/Workspace/SharedBrain/organs")
 
 print("=" * 60)
 print("D-Logos 全面测试")
@@ -19,6 +32,7 @@ print("\n[1] 测试需求管理器...")
 try:
     # 直接导入模块文件
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("req_manager", "D-Logos/organs/req_manager.py")
     req_manager = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(req_manager)
@@ -55,12 +69,12 @@ try:
     # 测试关联代码
     manager1.link_to_code(req1.id, "module.function")
     assert "module.function" in req1.related_code_entities
-    print(f"  ✅ 关联代码")
+    print("  ✅ 关联代码")
 
     # 测试状态变更
     manager1.change_status(req1.id, RequirementStatus.REVIEW)
     assert req1.status == RequirementStatus.REVIEW
-    print(f"  ✅ 状态变更")
+    print("  ✅ 状态变更")
 
     # 测试追踪矩阵
     matrix = manager1.get_traceability_matrix()
@@ -73,12 +87,15 @@ try:
 except Exception as e:
     print(f"  ❌ 需求管理器测试失败: {e}")
     import traceback
+
     traceback.print_exc()
 
 # 2. 测试元验证引擎
 print("\n[2] 测试元验证引擎...")
 try:
-    spec = importlib.util.spec_from_file_location("meta_validate", "D-Logos/organs/meta_validate.py")
+    spec = importlib.util.spec_from_file_location(
+        "meta_validate", "D-Logos/organs/meta_validate.py"
+    )
     meta_validate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(meta_validate)
 
@@ -110,12 +127,12 @@ try:
 
     valid, errors = engine._verify_syntax(MockReport())
     assert valid == True
-    print(f"  ✅ 语法验证通过")
+    print("  ✅ 语法验证通过")
 
     # 测试逻辑验证
     valid, errors = engine._verify_logic(MockReport())
     assert valid == True
-    print(f"  ✅ 逻辑验证通过")
+    print("  ✅ 逻辑验证通过")
 
     # 测试置信度计算
     confidence = engine._calculate_confidence(True, True, True, 0, 0)
@@ -125,13 +142,14 @@ try:
     # 测试误报检测
     class MockIssue:
         description = "deprecated API"
+
     assert engine._is_likely_false_positive(MockIssue()) == True
-    print(f"  ✅ 误报检测通过")
+    print("  ✅ 误报检测通过")
 
     # 测试漏报检测
     entity = {"name": "public_api", "id": "api-1"}
     assert engine._is_likely_false_negative(entity) == True
-    print(f"  ✅ 漏报检测通过")
+    print("  ✅ 漏报检测通过")
 
     # 测试完整验证流程
     class FullMockReport:
@@ -150,6 +168,7 @@ try:
 except Exception as e:
     print(f"  ❌ 元验证引擎测试失败: {e}")
     import traceback
+
     traceback.print_exc()
 
 # 3. 测试元演化引擎
@@ -239,6 +258,7 @@ try:
 except Exception as e:
     print(f"  ❌ 元演化引擎测试失败: {e}")
     import traceback
+
     traceback.print_exc()
 
 # 4. 测试 CLI 模块
@@ -250,24 +270,26 @@ try:
 
     print("  ✅ 导入成功")
 
-    assert hasattr(cli, 'fix_type_a')
-    assert hasattr(cli, 'fix_type_c')
-    print(f"  ✅ CLI 函数存在")
+    assert hasattr(cli, "fix_type_a")
+    assert hasattr(cli, "fix_type_c")
+    print("  ✅ CLI 函数存在")
 
     import inspect
+
     sig = inspect.signature(cli.fix_type_a)
-    assert 'rec' in sig.parameters
-    print(f"  ✅ fix_type_a 函数签名正确")
+    assert "rec" in sig.parameters
+    print("  ✅ fix_type_a 函数签名正确")
 
     sig = inspect.signature(cli.fix_type_c)
-    assert 'rec' in sig.parameters
-    print(f"  ✅ fix_type_c 函数签名正确")
+    assert "rec" in sig.parameters
+    print("  ✅ fix_type_c 函数签名正确")
 
     print("  ✅ CLI 模块测试通过!")
 
 except Exception as e:
     print(f"  ❌ CLI 模块测试失败: {e}")
     import traceback
+
     traceback.print_exc()
 
 # 总结

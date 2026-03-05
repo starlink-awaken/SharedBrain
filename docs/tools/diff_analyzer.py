@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Component
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for diff_analyzer.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """差异分析器 (DiffAnalyzer)
 
 比对文档声明和代码实现:

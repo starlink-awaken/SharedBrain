@@ -1,10 +1,25 @@
+"""
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for distributed_discovery.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # distributed_discovery.py
 import os
-import sqlite3
-import time
 import socket
-from typing import Optional, List
+import time
+from typing import Optional
+
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+
 
 class DistributedDiscovery:
     """
@@ -16,7 +31,9 @@ class DistributedDiscovery:
 
     def __init__(self, node_id: Optional[str] = None):
         self.node_id = node_id or socket.gethostname()
-        self.db_path = os.path.abspath(os.path.join(os.environ.get("BOS_ROOT", "."), self.REGISTRY_DB))
+        self.db_path = os.path.abspath(
+            os.path.join(os.environ.get("BOS_ROOT", "."), self.REGISTRY_DB)
+        )
         self._init_db()
 
     def _init_db(self):
@@ -37,6 +54,7 @@ class DistributedDiscovery:
     def register(self, uri: str, endpoint: str, capabilities: dict = None, load_score: float = 0.0):
         """将本地器官注册到分布式总线"""
         import json
+
         conn = PersistenceProvider.get_connection(self.db_path)
         caps_str = json.dumps(capabilities) if capabilities else "{}"
         try:
@@ -47,13 +65,15 @@ class DistributedDiscovery:
                     "ON CONFLICT(uri, node_id) DO UPDATE SET "
                     "endpoint=excluded.endpoint, last_seen=excluded.last_seen, status='ALIVE', "
                     "capabilities=excluded.capabilities, load_score=excluded.load_score",
-                    (uri, self.node_id, endpoint, time.time(), "ALIVE", caps_str, load_score)
+                    (uri, self.node_id, endpoint, time.time(), "ALIVE", caps_str, load_score),
                 )
-            print(f"📡 [Discovery] Registered {uri} on node {self.node_id} (Load: {load_score:.2f})")
+            print(
+                f"📡 [Discovery] Registered {uri} on node {self.node_id} (Load: {load_score:.2f})"
+            )
         finally:
             conn.close()
 
-    def lookup(self, uri: str) -> List[dict]:
+    def lookup(self, uri: str) -> list[dict]:
         """寻找提供该 URI 服务的所有活跃节点，按负载分排序"""
         conn = PersistenceProvider.get_connection(self.db_path)
         # 认为 30秒内有心跳的节点为活跃
@@ -62,10 +82,11 @@ class DistributedDiscovery:
             "SELECT node_id, endpoint, capabilities, load_score FROM service_nodes "
             "WHERE uri = ? AND last_seen > ? AND status = 'ALIVE' "
             "ORDER BY load_score ASC",
-            (uri, threshold)
+            (uri, threshold),
         ).fetchall()
         conn.close()
         return [dict(r) for r in rows]
+
 
 # 全局单例
 Discovery = DistributedDiscovery()

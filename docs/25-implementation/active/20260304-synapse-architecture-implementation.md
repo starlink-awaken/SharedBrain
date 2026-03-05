@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 20260304-synapse-architecture-implementation.md'
+Tags:
+- auto-metadata
+---
+
 # 突触架构实现摘要
 
 **日期**: 2026-03-04

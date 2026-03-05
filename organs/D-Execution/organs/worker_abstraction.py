@@ -24,6 +24,7 @@ import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any
 
 
 class WorkerType(Enum):
@@ -144,6 +145,43 @@ class WorkerAbstract(ABC):
         session_score = min(self.metrics.active_sessions / 10, 1.0)
 
         return cpu_score * 0.4 + memory_score * 0.3 + session_score * 0.3
+
+    def _get_fact_graph(self):
+        """获取事实图谱单例 (Phase 3 Task 2)"""
+        try:
+            import os
+            import sys
+
+            root = os.environ.get("BOS_ROOT", os.getcwd())
+            memory_path = os.path.join(root, "organs/D-Memory/organs")
+            if memory_path not in sys.path:
+                sys.path.insert(0, memory_path)
+            from fact_graph import Graph
+
+            return Graph
+        except ImportError:
+            return None
+
+    def commit_artifact(self, task_id: str, name: str, content: Any):
+        """强制：将中间产物写入事实图谱"""
+        graph = self._get_fact_graph()
+        if graph:
+            return graph.record_artifact(task_id, name, content, self.worker_id)
+        return None
+
+    def commit_experience(self, task_id: str, experience: str, tags: list[str] = None):
+        """强制：将执行经验写入事实图谱"""
+        graph = self._get_fact_graph()
+        if graph:
+            return graph.record_experience(self.worker_id, task_id, experience, tags)
+        return None
+
+    def commit_error(self, task_id: str, error_msg: str):
+        """强制：将错误信息写入事实图谱"""
+        graph = self._get_fact_graph()
+        if graph:
+            return graph.record_error(task_id, error_msg, self.worker_id)
+        return None
 
     def to_dict(self) -> dict:
         return {

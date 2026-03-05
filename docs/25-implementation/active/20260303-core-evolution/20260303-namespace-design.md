@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 20260303-namespace-design.md'
+Tags:
+- auto-metadata
+---
+
 # SharedBrain B-OS Namespace Design (PEP 420)
 
 ## 1. Physical Structure

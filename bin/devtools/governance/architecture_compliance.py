@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for architecture_compliance.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 架构合规性检查工具
 
 集成到 CI/CD 流程，确保架构规则得到执行。

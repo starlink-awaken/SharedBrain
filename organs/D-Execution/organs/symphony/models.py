@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for models.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Symphony Protocol 数据模型定义
 
 包含所有核心数据类、枚举和类型定义。

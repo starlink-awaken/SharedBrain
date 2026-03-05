@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 24-autonomous-phagocytosis-loop.md'
+Tags:
+- auto-metadata
+---
+
 # 🦠 自主吞噬与重构循环 (Autonomous Phagocytosis)
 
 ## 1. 定义

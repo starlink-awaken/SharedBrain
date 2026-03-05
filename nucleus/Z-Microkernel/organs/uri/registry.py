@@ -1,3 +1,17 @@
+"""
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for registry.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """RouteRegistry - 统一路由注册表"""
 
 import re

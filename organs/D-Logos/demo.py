@@ -1,15 +1,28 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for demo.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """D-Logos 完整流程演示"""
 
-import sys
-import os
-import tempfile
-import shutil
-from pathlib import Path
 import importlib.util
+import os
+import shutil
+import tempfile
+from pathlib import Path
 
 # 切换到 organs 目录
-os.chdir('/Users/xiamingxing/Workspace/SharedBrain/organs')
+os.chdir("/Users/xiamingxing/Workspace/SharedBrain/organs")
 
 print("=" * 70)
 print("🎯 D-Logos 完整流程演示")
@@ -48,7 +61,7 @@ req1 = manager.create_requirement(
     req_type=RequirementType.FUNCTIONAL,
     description="实现基于 JWT 的用户认证系统，包括登录、注册、Token 刷新",
     priority="P0",
-    author="@Kiro"
+    author="@Kiro",
 )
 
 req2 = manager.create_requirement(
@@ -56,7 +69,7 @@ req2 = manager.create_requirement(
     req_type=RequirementType.FUNCTIONAL,
     description="自动检查文档与代码实现的一致性，生成对齐报告",
     priority="P1",
-    author="@Kiro"
+    author="@Kiro",
 )
 
 req3 = manager.create_requirement(
@@ -64,7 +77,7 @@ req3 = manager.create_requirement(
     req_type=RequirementType.NON_FUNCTIONAL,
     description="将 API 响应时间从 500ms 优化到 100ms 以内",
     priority="P2",
-    author="@Kiro"
+    author="@Kiro",
 )
 
 print(f"\n  共创建 {len(manager.requirements)} 个需求")
@@ -167,6 +180,7 @@ print(f"    套件: {benchmark.suite_name}")
 print(f"    测试数: {benchmark.total_tests}")
 print(f"    通过率: {benchmark.pass_rate:.1%}")
 
+
 # 模拟对齐报告验证
 class MockReport:
     id = "alignment-report-001"
@@ -175,9 +189,10 @@ class MockReport:
     matched_count = 95
     issues = []
 
+
 verification = meta_engine.verify_alignment_result(MockReport())
 
-print(f"\n  验证结果:")
+print("\n  验证结果:")
 print(f"    状态: {verification.status.value}")
 print(f"    置信度: {verification.confidence.score:.3f}")
 print(f"    精确率: {verification.confidence.precision:.3f}")
@@ -224,7 +239,7 @@ def authenticate(username, password, token=None):
 print("  分析代码变更...")
 semantics = evolve_engine.analyze_code_changes(before_code, after_code, "auth.py")
 
-print(f"\n  变更分析结果:")
+print("\n  变更分析结果:")
 print(f"    变更类型: {semantics.change_type.value}")
 print(f"    影响级别: {semantics.impact_level.value}")
 print(f"    置信度: {semantics.confidence:.2f}")
@@ -240,7 +255,7 @@ for i, sug in enumerate(suggestions[:3], 1):
 
 # 预测影响
 impact = evolve_engine.predict_impact(semantics)
-print(f"\n  影响预测:")
+print("\n  影响预测:")
 print(f"    预计工作量: {impact.estimated_effort}")
 print(f"    优先级: {impact.priority}")
 print(f"    受影响文档: {len(impact.affected_docs)} 个")
@@ -259,7 +274,8 @@ print("\n" + "=" * 70)
 print("✅ D-Logos 完整流程演示完成!")
 print("=" * 70)
 
-print("""
+print(
+    """
 📋 演示流程总结:
 
 1. 需求管理
@@ -279,4 +295,5 @@ print("""
    - 影响预测 (medium工作量, P1优先级)
 
 🎯 D-Logos 已达到生产就绪状态!
-""")
+"""
+)

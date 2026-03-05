@@ -1,16 +1,31 @@
+"""
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for persistence_provider.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # persistence_provider.py
-import sqlite3
-import os
-import threading
-import queue
 import atexit
-from typing import Optional, List, Tuple, Callable
+import os
+import queue
+import sqlite3
+import threading
+
 
 class AsyncDBQueue:
     """
     异步数据库写入队列。
     用于处理高频的非关键 INSERT 操作（如 Traces, Logs），通过批量写入消除 SQLite 锁竞争。
     """
+
     def __init__(self, db_path: str, batch_size: int = 50, flush_interval: float = 1.0):
         self.db_path = db_path
         self.batch_size = batch_size
@@ -38,17 +53,17 @@ class AsyncDBQueue:
                         batch.append(self._queue.get_nowait())
                     except queue.Empty:
                         break
-                        
+
                 if batch:
                     self._flush_batch(batch)
             except queue.Empty:
                 continue
 
-    def _flush_batch(self, batch: List[Tuple[str, tuple]]):
+    def _flush_batch(self, batch: list[tuple[str, tuple]]):
         """批量执行写入"""
         if not batch:
             return
-        
+
         try:
             conn = PersistenceProvider.get_connection(self.db_path)
             with conn:
@@ -63,7 +78,7 @@ class AsyncDBQueue:
         self._stop_event.set()
         if self._worker_thread.is_alive():
             self._worker_thread.join(timeout=2.0)
-            
+
         # 清空剩余队列
         batch = []
         while not self._queue.empty():
@@ -80,7 +95,7 @@ class PersistenceProvider:
     提供标准化的 SQLite 持久化能力。
     强制启用 WAL 模式和 Busy Timeout 以增强并发安全性。
     """
-    
+
     _async_queues: dict[str, AsyncDBQueue] = {}
     _queue_lock = threading.Lock()
 
@@ -89,16 +104,16 @@ class PersistenceProvider:
         """获取启用了 WAL 模式和性能优化的数据库连接"""
         # 确保父目录存在
         os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-        
+
         conn = sqlite3.connect(db_path, timeout=timeout)
         conn.row_factory = sqlite3.Row
-        
+
         # 并发与性能优化 PRAGMAs
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")
-        conn.execute("PRAGMA cache_size=-64000") # 64MB 缓存
-        conn.execute("PRAGMA mmap_size=268435456") # 256MB 内存映射
-        
+        conn.execute("PRAGMA cache_size=-64000")  # 64MB 缓存
+        conn.execute("PRAGMA mmap_size=268435456")  # 256MB 内存映射
+
         return conn
 
     @staticmethod

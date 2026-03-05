@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for tasks.md'
+Tags:
+- auto-metadata
+---
+
 # Phase 4: 权限与安全 - 任务清单
 
 **阶段目标**：实现基于角色的权限控制和安全机制

@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for ils_types.py'
+Tags:
+- auto-metadata
+---
+"""
+
 from __future__ import annotations
 
 """

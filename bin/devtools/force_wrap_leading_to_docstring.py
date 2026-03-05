@@ -1,4 +1,18 @@
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for force_wrap_leading_to_docstring.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Force-wrap everything from file start (after shebang) up to the first real Python
 statement into a single triple-quoted module docstring. This is aggressive but
 safe for our metadata sweep because it only touches leading documentation blocks

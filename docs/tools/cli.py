@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Component
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for cli.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """文档对齐 CLI 工具 - O6 战役
 
 Usage:

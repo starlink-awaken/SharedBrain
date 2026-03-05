@@ -1,7 +1,20 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for test_req_manager.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """需求管理器测试"""
 
-import json
 import sys
 import tempfile
 from pathlib import Path
@@ -11,9 +24,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from organs.D_Logos.organs.req_manager import (
     RequirementManager,
-    Requirement,
-    RequirementType,
     RequirementStatus,
+    RequirementType,
 )
 
 
@@ -28,6 +40,7 @@ class TestRequirementManager(TestCase):
     def tearDown(self):
         """清理测试"""
         import shutil
+
         shutil.rmtree(self.temp_dir)
 
     def test_create_requirement(self):
@@ -142,7 +155,8 @@ class TestRequirementManager(TestCase):
 
 
 if __name__ == "__main__":
-    import unittest
     import sys
+    import unittest
+
     sys.path.insert(0, str(Path(__file__).parent.parent.parent))
     unittest.main()

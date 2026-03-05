@@ -1,3 +1,17 @@
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for swarm_standby.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -100,6 +114,7 @@ def start_swarm_standby_workers():
     # NEW: Initialize SwarmLifecycleManager as daemon-level singleton
     try:
         from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
+
         _swarm_manager = SwarmLifecycleManager()
         logger.info("🧬 SwarmLifecycleManager initialized and ready for on-demand hatching.")
     except Exception as e:

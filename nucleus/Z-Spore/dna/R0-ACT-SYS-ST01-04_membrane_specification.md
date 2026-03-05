@@ -1,28 +1,14 @@
 ---
 Type: Standard
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] PHYSICAL_SPEC'
-Membrane:
-  Protocol: Standard_Contract_v1
-  Interfaces:
-  - name: lint
-    hook: Z-Spore/engine/primordial_toolkit.py
-    desc: 根据此标准执行格式化或规范检查。
-  Constraints:
-  - trigger: POST_WRITE
-    action: audit_compliance
-    desc: 产出物必须 100% 符合此标准细则。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
-Summary: 关于 R0-ACT-SYS-ST01-04_membrane_specification.md 的定义，主要涵盖 ---。
+Summary: 基因组 文档：ST01 04 membrane specification
 Tags:
-- gene
-- system-core
+- genome
+- ontology
 ---
 
 # 📐 04-物理细胞膜执行标准 (Physical Membrane Specification)

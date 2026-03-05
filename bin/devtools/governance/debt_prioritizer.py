@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for debt_prioritizer.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 技术债务优先级评估工具
 
 使用定量方法评估技术债务的优先级，帮助团队决定还债顺序。

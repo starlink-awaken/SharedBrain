@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for audit-system-design.md'
+Tags:
+- auto-metadata
+---
+
 # 审计机制详细设计
 
 **版本**: 1.0.0

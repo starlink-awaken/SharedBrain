@@ -1,0 +1,6 @@
+Task: 升级 SemanticOrchestrator，使其能根据展开的任务 DAG，利用现有的 CapabilityMatcher 动态分化和招募虚拟角色（Role 分化）。
+Summary:
+- 在 D-Execution/organs/semantic_orchestrator.py 增加了 `decompose_vision_particle` 方法。
+- 该方法会接收 VisionParticle，调用 IntentDigestor（内含 MetaEvolve 逻辑）进行 Symphony 任务流拆解。
+- 拆解出子粒子后，通过现有的 `CapabilityMatcher` 对子粒子需要的 `required_capabilities` 进行扫描，并将匹配到的虚拟角色 ID（如 W-ARCH-001）分配给粒子的 `assigned_worker`。
+- 增加了配套的 test_semantic_orchestrator_vision.py 测试覆盖。

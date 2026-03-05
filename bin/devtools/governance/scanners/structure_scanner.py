@@ -1,4 +1,18 @@
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for structure_scanner.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Structure Scanner
 ----------------
 Enforces Z-Spore directory structure and naming conventions.

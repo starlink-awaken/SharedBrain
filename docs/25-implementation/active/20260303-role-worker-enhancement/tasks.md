@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for tasks.md'
+Tags:
+- auto-metadata
+---
+
 # Role-Worker 协作机制增强 - 任务清单
 
 ## Phase 1: 数据模型重构

@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for report_generator.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 报告生成器
 
 负责生成日报、周报和架构治理报告。

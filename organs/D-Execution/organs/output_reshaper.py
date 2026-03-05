@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for output_reshaper.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # output_reshaper.py — thin shim, re-exports full core API + backward-compat Reshaper
 import importlib.util
 import re
@@ -52,25 +66,45 @@ class _LegacyReshaper:
         affordance = []
         if "git" in cmd_executed:
             if "not a git repository" in stderr_str:
-                affordance.append("This is not a git repository. Do you need to run 'git init' or 'cd' into the correct directory?")
+                affordance.append(
+                    "This is not a git repository. Do you need to run 'git init' or 'cd' into the correct directory?"
+                )
             elif "Merge conflict" in data_str or "Merge conflict" in stderr_str:
-                affordance.append("There are merge conflicts. You must resolve the files marked with conflicts and then run 'git add'.")
+                affordance.append(
+                    "There are merge conflicts. You must resolve the files marked with conflicts and then run 'git add'."
+                )
         if "python" in cmd_executed or "pytest" in cmd_executed:
             if "ModuleNotFoundError" in stderr_str:
                 m = re.search(r"ModuleNotFoundError: No module named '(.+)'", stderr_str)
                 if m:
-                    affordance.append(f"Missing Python module: {m.group(1)}. Consider using 'pip install {m.group(1)}' or check PYTHONPATH.")
+                    affordance.append(
+                        f"Missing Python module: {m.group(1)}. Consider using 'pip install {m.group(1)}' or check PYTHONPATH."
+                    )
             elif "SyntaxError" in stderr_str:
-                affordance.append("SyntaxError detected. Look closely at the file and line number mentioned in the traceback. Did you forget a colon or parenthesis?")
-        if ("ls" in cmd_executed or "cat" in cmd_executed) and "No such file or directory" in stderr_str:
-            affordance.append("File not found. Try using 'ls -la' to verify the current directory contents or check if you are in the correct working directory.")
+                affordance.append(
+                    "SyntaxError detected. Look closely at the file and line number mentioned in the traceback. Did you forget a colon or parenthesis?"
+                )
+        if (
+            "ls" in cmd_executed or "cat" in cmd_executed
+        ) and "No such file or directory" in stderr_str:
+            affordance.append(
+                "File not found. Try using 'ls -la' to verify the current directory contents or check if you are in the correct working directory."
+            )
         if response.get("status") == "error" and not affordance:
             if stderr_str:
-                affordance.append("The command failed. Read the stderr carefully. If the error is complex, consider breaking down the task into smaller probing commands.")
+                affordance.append(
+                    "The command failed. Read the stderr carefully. If the error is complex, consider breaking down the task into smaller probing commands."
+                )
             else:
-                affordance.append("The command exited with an error code but no stderr. Check if the command requires specific flags or inputs.")
+                affordance.append(
+                    "The command exited with an error code but no stderr. Check if the command requires specific flags or inputs."
+                )
 
-        response["affordance"] = " | ".join(affordance) if affordance else "Action completed successfully. Please proceed with your plan."
+        response["affordance"] = (
+            " | ".join(affordance)
+            if affordance
+            else "Action completed successfully. Please proceed with your plan."
+        )
         return response
 
     def _truncate(self, text: str) -> str:

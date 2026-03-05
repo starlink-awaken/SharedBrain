@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for adr_manager.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 ADR 管理工具
 
 用于创建、更新和查询架构决策记录 (ADR)。

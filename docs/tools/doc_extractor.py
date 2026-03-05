@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Component
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for doc_extractor.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """文档声明提取器 (DocStatementExtractor)
 
 从 Markdown 文档中提取架构声明:

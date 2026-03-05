@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 23-cognitive-injection-pipeline.md'
+Tags:
+- auto-metadata
+---
+
 # 💉 认知注入与上下文压缩流程 (Cognitive Injection)
 
 ## 1. 核心矛盾

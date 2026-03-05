@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 27-role-worker-decoupling.md'
+Tags:
+- auto-metadata
+---
+
 # 角色-Worker 解耦架构分析
 
 ## 执行摘要

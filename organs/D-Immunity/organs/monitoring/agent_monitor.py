@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for agent_monitor.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Agent 监控器
 
 负责监控 Agent 蜂群状态、任务队列深度、Synapse 连接健康度等关键指标。

@@ -1,7 +1,19 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 40-ssot-governance-strategy.md'
+Tags:
+- auto-metadata
+---
+
 # SSOT Governance Strategy: Z-Spore vs Z-Core
 
 ## 1. Current State Assessment
-The system currently uses a physical duplication strategy managed by `bin/devtools/sync_ssot.py`. 
+The system currently uses a physical duplication strategy managed by `bin/devtools/sync_ssot.py`.
 - **Risk**: Genetic drift occurs between manual sync intervals.
 - **Overhead**: 28+ files are physically stored twice, increasing entropy.
 
@@ -9,7 +21,7 @@ The system currently uses a physical duplication strategy managed by `bin/devtoo
 
 ### 2.1 Implementation: Relative Symlinking (Aesthetic Choice)
 Transform `nucleus/Z-Core/L0-Genome` into a directory of symlinks.
-- **Action**: 
+- **Action**:
   1. Remove all `.md` files in `L0-Genome`.
   2. For each file in `Z-Spore/dna/`, create a link: `ln -s ../../Z-Spore/dna/file.md file.md`.
   3. Keep the `.readonly` marker as a logical hint.

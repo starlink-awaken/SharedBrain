@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for p1-5-cognitive-bus-api-improvement-summary.md'
+Tags:
+- auto-metadata
+---
+
 # Cognitive Bus API Improvement Summary
 
 ## Overview

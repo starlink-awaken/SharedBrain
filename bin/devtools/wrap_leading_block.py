@@ -1,4 +1,18 @@
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for wrap_leading_block.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Wrap any leading non-code text (documentation, YAML, markdown) before the first
 real Python statement into a module-level triple-quoted docstring. Preserves shebang.
 

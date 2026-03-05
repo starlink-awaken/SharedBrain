@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for domain_bus.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Domain Bus - Inter-Domain Communication Bus
 
 Core implementation of the publish/subscribe and request/response

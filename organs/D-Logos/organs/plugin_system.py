@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for plugin_system.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """插件系统 (Plugin System)
 
 D-Logos 插件机制，支持多种文档格式处理。
@@ -35,11 +49,12 @@ Usage:
 
 import json
 import re
-import yaml
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
+
+import yaml
 
 
 @dataclass
@@ -163,8 +178,8 @@ class MarkdownProcessor(DocPlugin):
         }
 
         # 提取标题
-        heading_pattern = r'^(#{1,6})\s+(.+)$'
-        for line in content.split('\n'):
+        heading_pattern = r"^(#{1,6})\s+(.+)$"
+        for line in content.split("\n"):
             match = re.match(heading_pattern, line)
             if match:
                 level = len(match.group(1))
@@ -172,38 +187,38 @@ class MarkdownProcessor(DocPlugin):
                 result["headings"].append({"level": level, "text": text})
 
         # 提取代码块
-        code_block_pattern = r'```(\w*)\n([\s\S]*?)```'
+        code_block_pattern = r"```(\w*)\n([\s\S]*?)```"
         for match in re.finditer(code_block_pattern, content):
             language = match.group(1) or "text"
             code = match.group(2).strip()
             result["code_blocks"].append({"language": language, "code": code})
 
         # 提取链接
-        link_pattern = r'\[([^\]]+)\]\(([^\)]+)\)'
+        link_pattern = r"\[([^\]]+)\]\(([^\)]+)\)"
         for match in re.finditer(link_pattern, content):
             text = match.group(1)
             url = match.group(2)
             result["links"].append({"text": text, "url": url})
 
         # 提取列表
-        list_pattern = r'^[\s]*[-*+]\s+(.+)$|^[\s]*\d+\.\s+(.+)$'
-        for line in content.split('\n'):
+        list_pattern = r"^[\s]*[-*+]\s+(.+)$|^[\s]*\d+\.\s+(.+)$"
+        for line in content.split("\n"):
             match = re.match(list_pattern, line)
             if match:
                 item = match.group(1) or match.group(2)
                 result["lists"].append(item.strip())
 
         # 提取表格
-        table_pattern = r'\|(.+)\|'
+        table_pattern = r"\|(.+)\|"
         tables = []
         in_table = False
-        for line in content.split('\n'):
+        for line in content.split("\n"):
             if re.match(table_pattern, line):
                 if not in_table:
                     in_table = True
-                cells = [c.strip() for c in line.split('|')[1:-1]]
+                cells = [c.strip() for c in line.split("|")[1:-1]]
                 # 跳过分隔行
-                if all(c in ['---', ':--', '--:', ':-:'] for c in cells):
+                if all(c in ["---", ":--", "--:", ":-:"] for c in cells):
                     continue
                 tables.append(cells)
             else:
@@ -215,7 +230,7 @@ class MarkdownProcessor(DocPlugin):
             result["tables"].append(tables)
 
         # 提取强调文本
-        emphasis_pattern = r'(\*\*|__)(.+?)\1|(\*|_)(.+?)\3'
+        emphasis_pattern = r"(\*\*|__)(.+?)\1|(\*|_)(.+?)\3"
         for match in re.finditer(emphasis_pattern, content):
             if match.group(1):  # bold
                 result["emphasis"].append({"type": "bold", "text": match.group(2)})
@@ -259,89 +274,68 @@ class ReStructuredTextProcessor(DocPlugin):
         }
 
         # 提取标题（Title 和 Subtitle）
-        title_pattern = r'^([^\n]+)\n[=-~]{3,}\n'
+        title_pattern = r"^([^\n]+)\n[=-~]{3,}\n"
         for match in re.finditer(title_pattern, content):
             title = match.group(1).strip()
-            underline = match.group(0).split('\n')[1]
-            level = "title" if underline[0] == '=' else "subtitle"
+            underline = match.group(0).split("\n")[1]
+            level = "title" if underline[0] == "=" else "subtitle"
             result["sections"].append({"level": level, "title": title})
 
         # 提取章节标题
-        section_pattern = r'^([^\n]+)\n[=-~]{3,}\n'
-        lines = content.split('\n')
+        section_pattern = r"^([^\n]+)\n[=-~]{3,}\n"
+        lines = content.split("\n")
         for i, line in enumerate(lines):
             if i + 1 < len(lines):
                 next_line = lines[i + 1]
-                if re.match(r'^[=-~]{3,}$', next_line):
-                    result["sections"].append({
-                        "level": "section",
-                        "title": line.strip(),
-                        "underline": next_line[0]
-                    })
+                if re.match(r"^[=-~]{3,}$", next_line):
+                    result["sections"].append(
+                        {"level": "section", "title": line.strip(), "underline": next_line[0]}
+                    )
 
         # 提取代码块 (literal block :: 格式)
-        code_block_pattern = r'::\n\n(\s+)(.+?)(?:\n\n|\n[^ ])'
+        code_block_pattern = r"::\n\n(\s+)(.+?)(?:\n\n|\n[^ ])"
         for match in re.finditer(code_block_pattern, content):
             code = match.group(2).strip()
             result["code_blocks"].append({"type": "literal_block", "code": code})
 
         # 提取代码块 (code-block 指令格式)
-        code_directive_pattern = r'\.\. code-block:: (\w*)\n\n((?:    .*\n?)+)'
+        code_directive_pattern = r"\.\. code-block:: (\w*)\n\n((?:    .*\n?)+)"
         for match in re.finditer(code_directive_pattern, content):
             language = match.group(1) or "text"
             code = match.group(2).strip()
-            result["code_blocks"].append({
-                "type": "code-block",
-                "language": language,
-                "code": code
-            })
+            result["code_blocks"].append({"type": "code-block", "language": language, "code": code})
 
         # 提取内联代码
-        inline_code_pattern = r'``([^`]+)``'
+        inline_code_pattern = r"``([^`]+)``"
         for match in re.finditer(inline_code_pattern, content):
-            result["code_blocks"].append({
-                "type": "inline",
-                "code": match.group(1)
-            })
+            result["code_blocks"].append({"type": "inline", "code": match.group(1)})
 
         # 提取链接
-        link_pattern = r'`([^<]+)<([^>]+)>`_'
+        link_pattern = r"`([^<]+)<([^>]+)>`_"
         for match in re.finditer(link_pattern, content):
-            result["links"].append({
-                "text": match.group(1),
-                "url": match.group(2)
-            })
+            result["links"].append({"text": match.group(1), "url": match.group(2)})
 
         # 提取匿名链接
-        anon_link_pattern = r'`([^`]+)`__'
+        anon_link_pattern = r"`([^`]+)`__"
         for match in re.finditer(anon_link_pattern, content):
-            result["links"].append({
-                "text": match.group(1),
-                "url": "anonymous"
-            })
+            result["links"].append({"text": match.group(1), "url": "anonymous"})
 
         # 提取列表
-        bullet_pattern = r'^[\s]*[-*+]\s+(.+)$'
-        for line in content.split('\n'):
+        bullet_pattern = r"^[\s]*[-*+]\s+(.+)$"
+        for line in content.split("\n"):
             match = re.match(bullet_pattern, line)
             if match:
-                result["lists"].append({
-                    "type": "bullet",
-                    "item": match.group(1).strip()
-                })
+                result["lists"].append({"type": "bullet", "item": match.group(1).strip()})
 
         # 提取编号列表
-        numbered_pattern = r'^[\s]*\d+\.\s+(.+)$'
-        for line in content.split('\n'):
+        numbered_pattern = r"^[\s]*\d+\.\s+(.+)$"
+        for line in content.split("\n"):
             match = re.match(numbered_pattern, line)
             if match:
-                result["lists"].append({
-                    "type": "numbered",
-                    "item": match.group(1).strip()
-                })
+                result["lists"].append({"type": "numbered", "item": match.group(1).strip()})
 
         # 提取指令（directives）
-        directive_pattern = r'\.\. (\w+)::'
+        directive_pattern = r"\.\. (\w+)::"
         for match in re.finditer(directive_pattern, content):
             result["directives"].append(match.group(1))
 
@@ -655,16 +649,9 @@ class PluginManager:
                 else:
                     return {"error": f"Plugin '{plugin}' is disabled", "success": False}
 
-        return {
-            "error": f"No plugin found for extension '{extension}'",
-            "success": False
-        }
+        return {"error": f"No plugin found for extension '{extension}'", "success": False}
 
-    def process_content(
-        self,
-        content: str,
-        plugin_name: str | None = None
-    ) -> dict[str, Any]:
+    def process_content(self, content: str, plugin_name: str | None = None) -> dict[str, Any]:
         """处理文档内容
 
         Args:

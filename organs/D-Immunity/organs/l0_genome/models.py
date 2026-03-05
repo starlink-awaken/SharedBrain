@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for models.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 L0-Genome 规则数据模型
 
 定义规则引擎使用的核心数据类：

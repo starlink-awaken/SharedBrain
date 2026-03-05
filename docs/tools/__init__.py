@@ -1,3 +1,17 @@
+"""
+---
+Type: Component
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for __init__.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """文档对齐工具 - O6 战役
 
 提供文档 - 实现对齐自动化能力:

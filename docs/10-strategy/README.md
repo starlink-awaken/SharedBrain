@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for README.md'
+Tags:
+- auto-metadata
+---
+
 # 愿景文档
 
 本目录包含 SharedBrain 项目的长期愿景和方向文档。

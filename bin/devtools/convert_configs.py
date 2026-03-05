@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for convert_configs.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 配置转换脚本 - 将现有的Workers/Synapses配置转换为统一格式
 """
 

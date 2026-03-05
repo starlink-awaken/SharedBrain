@@ -1,11 +1,26 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for fact_graph.py'
+Tags:
+- auto-metadata
+---
+"""
+
+import json
 import os
 import sqlite3
-import json
-from typing import Any, Dict, List, Optional
-import uuid
 
 # Handle BaseMembrane import correctly
 import sys
+import uuid
+from typing import Any, Optional
+
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
 try:
@@ -15,12 +30,13 @@ except ImportError:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
+
 class FactGraph(BaseMembrane):
     """
     结构化事实图谱 (Fact Graph)
     利用 SQLite 实现轻量级 RDF (Triple) 存储与递归查询，提供大模型深度逻辑推理的知识图谱支持。
     """
-    
+
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="organs/D-Memory/organs/fact_graph.py")
         root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -55,7 +71,7 @@ class FactGraph(BaseMembrane):
             conn.executescript(schema)
             conn.commit()
 
-    def add_fact(self, sub: str, pred: str, obj: str, metadata: Dict[str, Any] = None) -> str:
+    def add_fact(self, sub: str, pred: str, obj: str, metadata: dict[str, Any] = None) -> str:
         """添加一条事实三元组"""
         fact_id = str(uuid.uuid4())
         meta_str = json.dumps(metadata) if metadata else "{}"
@@ -65,12 +81,14 @@ class FactGraph(BaseMembrane):
                 INSERT INTO fact_triples (id, sub, pred, obj, metadata)
                 VALUES (?, ?, ?, ?, ?)
                 """,
-                (fact_id, sub, pred, obj, meta_str)
+                (fact_id, sub, pred, obj, meta_str),
             )
             conn.commit()
         return fact_id
-        
-    def query(self, sub: Optional[str] = None, pred: Optional[str] = None, obj: Optional[str] = None) -> List[Dict[str, Any]]:
+
+    def query(
+        self, sub: Optional[str] = None, pred: Optional[str] = None, obj: Optional[str] = None
+    ) -> list[dict[str, Any]]:
         """基础查询：通过模式匹配获取三元组"""
         conditions = []
         params = []
@@ -83,15 +101,64 @@ class FactGraph(BaseMembrane):
         if obj:
             conditions.append("obj = ?")
             params.append(obj)
-            
+
         where_clause = " AND ".join(conditions) if conditions else "1=1"
         query = f"SELECT * FROM fact_triples WHERE {where_clause}"
-        
+
         with self._get_connection() as conn:
             rows = conn.execute(query, params).fetchall()
             return [dict(row) for row in rows]
 
-    def recursive_query(self, start_entity: str, max_depth: int = 3, direction: str = "forward") -> List[Dict[str, Any]]:
+    # --- 异步通信契约 (Phase 3 Task 2) ---
+
+    def record_artifact(
+        self, task_id: str, artifact_name: str, artifact_content: Any, worker_id: str = "system"
+    ) -> str:
+        """记录中间产物到事实图谱"""
+        metadata = {
+            "worker_id": worker_id,
+            "type": "artifact",
+            "artifact_name": artifact_name,
+            "content_summary": str(artifact_content)[:100] if artifact_content else "",
+        }
+        # (task_id) --[produces]--> (artifact_id)
+        artifact_id = f"ART-{uuid.uuid4().hex[:8].upper()}"
+        self.add_fact(task_id, "produces", artifact_id, metadata)
+
+        # 记录产物详情 (artifact_id) --[is]--> (content)
+        self.add_fact(artifact_id, "is", str(artifact_content), {"task_id": task_id})
+
+        return artifact_id
+
+    def record_experience(
+        self, worker_id: str, task_id: str, experience: str, tags: list[str] = None
+    ) -> str:
+        """记录执行经验到事实图谱"""
+        metadata = {"task_id": task_id, "type": "experience", "tags": tags or []}
+        # (worker_id) --[learned]--> (experience_id)
+        exp_id = f"EXP-{uuid.uuid4().hex[:8].upper()}"
+        self.add_fact(worker_id, "learned", exp_id, metadata)
+
+        # 记录经验内容
+        self.add_fact(exp_id, "description", experience, {"worker_id": worker_id})
+
+        return exp_id
+
+    def record_error(self, task_id: str, error_msg: str, worker_id: str = "system") -> str:
+        """记录错误信息到事实图谱"""
+        metadata = {"worker_id": worker_id, "type": "error"}
+        # (task_id) --[failed_with]--> (error_id)
+        err_id = f"ERR-{uuid.uuid4().hex[:8].upper()}"
+        self.add_fact(task_id, "failed_with", err_id, metadata)
+
+        # 记录错误详情
+        self.add_fact(err_id, "message", error_msg, {"task_id": task_id})
+
+        return err_id
+
+    def recursive_query(
+        self, start_entity: str, max_depth: int = 3, direction: str = "forward"
+    ) -> list[dict[str, Any]]:
         """
         利用 CTE 执行递归图查询，获取实体的深层依赖网络。
         direction: "forward" (找对象), "backward" (找主体), "both" (双向)
@@ -108,9 +175,9 @@ class FactGraph(BaseMembrane):
             FROM fact_triples
             WHERE {'sub' if direction in ('forward', 'both') else 'obj'} = ?
             {f"UNION SELECT 1, sub, pred, obj, obj || '<-' || sub FROM fact_triples WHERE obj = '{start_entity}'" if direction == 'both' else ""}
-            
+
             UNION ALL
-            
+
             -- 递归步
             SELECT gs.depth + 1, ft.sub, ft.pred, ft.obj, gs.path || '->' || ft.obj
             FROM fact_triples ft
@@ -119,7 +186,7 @@ class FactGraph(BaseMembrane):
         )
         SELECT * FROM graph_search ORDER BY depth;
         """
-        
+
         # 针对 backward 调整 CTE (简化的反向)
         if direction == "backward":
             cte_base = """
@@ -127,9 +194,9 @@ class FactGraph(BaseMembrane):
             graph_search(depth, sub, pred, obj, path) AS (
                 SELECT 1, sub, pred, obj, obj || '<-' || sub
                 FROM fact_triples WHERE obj = ?
-                
+
                 UNION ALL
-                
+
                 SELECT gs.depth + 1, ft.sub, ft.pred, ft.obj, gs.path || '<-' || ft.sub
                 FROM fact_triples ft
                 JOIN graph_search gs ON ft.obj = gs.sub
@@ -137,13 +204,14 @@ class FactGraph(BaseMembrane):
             )
             SELECT * FROM graph_search ORDER BY depth;
             """
-            
+
         with self._get_connection() as conn:
             rows = conn.execute(cte_base, (start_entity, max_depth)).fetchall()
             return [dict(row) for row in rows]
 
     def validate_internal_state(self) -> bool:
         return os.path.exists(self.db_path)
+
 
 # 全局单例
 Graph = FactGraph()

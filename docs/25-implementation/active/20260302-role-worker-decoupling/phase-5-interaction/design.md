@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for design.md'
+Tags:
+- auto-metadata
+---
+
 # Phase 5: 角色交互协议 - 设计文档
 
 ## 1. 架构设计

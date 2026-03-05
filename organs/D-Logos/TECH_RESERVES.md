@@ -1,3 +1,15 @@
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for TECH_RESERVES.md'
+Tags:
+- auto-metadata
+---
+
 # D-Logos 技术储备库
 
 **版本**: 1.0.0

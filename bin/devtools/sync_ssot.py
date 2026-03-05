@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for sync_ssot.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 SSOT 单向同步工具
 
 基于 architecture-evolution-master-plan-v2.0 中的设计

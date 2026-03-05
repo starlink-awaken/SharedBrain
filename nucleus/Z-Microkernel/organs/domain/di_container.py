@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for di_container.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Dependency Injection Container
 
 Manages service registration, resolution, and lifecycle.

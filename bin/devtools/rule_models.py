@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for rule_models.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 规则元数据 Pydantic 模型
 
 基于 architecture-evolution-master-plan-v2.0 中的设计
@@ -206,20 +220,26 @@ class ValidationBatchResult:
             "with_warnings": self.with_warnings,
         }
 
+
 class CapabilityConfig(BaseModel):
     """能力配置"""
+
     name: str
     description: str | None = None
     permissions: list[str] = Field(default_factory=list)
 
+
 class ToolConfig(BaseModel):
     """工具配置"""
+
     name: str
     description: str | None = None
     capabilities: list[str] = Field(default_factory=list)
 
+
 class AgentConfig(BaseModel):
     """Agent 配置"""
+
     id: str
     name: str
     role: str

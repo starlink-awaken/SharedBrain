@@ -6,6 +6,10 @@ Owner: '@Prime'
 Layer: L2-Law
 Constraint: '[!!] LAW_CONSOLIDATION_ENFORCED'
 Summary: '法律层重定向通知：180+ 碎片化法律已坍缩至五大主协议'
+Tags:
+- governance
+- law
+- rule
 ---
 
 # Law Redirection Notice (Evolutionary Node)

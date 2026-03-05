@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for violation_logger.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 违规审计日志记录器
 
 职责:

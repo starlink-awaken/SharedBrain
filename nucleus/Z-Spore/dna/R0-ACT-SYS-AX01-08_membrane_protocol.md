@@ -1,29 +1,14 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] HIFI_MEMBRANE'
-Membrane:
-  Protocol: Axiom_Contract_v1
-  Interfaces:
-  - name: enforce
-    hook: Z-Microkernel/organs/syscall_gateway.py
-    desc: 强制执行不可违背的逻辑红线。
-  Constraints:
-  - trigger: WRITE_ATTEMPT
-    action: BLOCK_UNLESS_PRIME
-    desc: 公理受最高级写保护。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
 Summary: '高保真细胞膜公理 - 细胞膜必须是可计算契约，包含物理挂钩/认知触发器/数据不变量'
 Tags:
-- gene
-- system-core
+- protocol
+- standard
 ---
 
 # 🧬 07-高保真细胞膜：可计算契约公理 (High-Fidelity Membrane Axiom)

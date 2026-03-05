@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for design.md'
+Tags:
+- auto-metadata
+---
+
 # Phase 4: 权限与安全 - 设计文档
 
 ## 1. 架构设计

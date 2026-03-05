@@ -1,3 +1,15 @@
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for knowledge-synthesizer.md'
+Tags:
+- auto-metadata
+---
+
 # 🧪 KnowledgeSynthesizer: The Alchemist of Cross-Domain Insight
 
 ## 0. 形式化摘要 ≝

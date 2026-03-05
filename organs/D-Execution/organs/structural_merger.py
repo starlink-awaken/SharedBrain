@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for structural_merger.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # structural_merger.py
 import ast
 import json
@@ -6,6 +20,7 @@ import shutil
 from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Optional
+
 
 class StructuralMerger:
     """
@@ -22,14 +37,14 @@ class StructuralMerger:
         if not meta_file.exists():
             return {"status": "error", "message": "Missing diff metadata in staging"}
 
-        with open(meta_file, "r") as f:
+        with open(meta_file) as f:
             meta = json.load(f)
 
         results = {
             "task_id": meta.get("task_id", "unknown"),
             "merged": [],
             "conflicts": [],
-            "skipped": []
+            "skipped": [],
         }
 
         # 遍历 Staging 中的所有变更文件
@@ -37,8 +52,10 @@ class StructuralMerger:
             rel_path = Path(rel_path_str)
             src = staging_path / rel_path
             dst = self.master_root / rel_path
-            
-            print(f"DEBUG: Processing {rel_path_str}, src exists: {src.exists()}, dst exists: {dst.exists()}")
+
+            print(
+                f"DEBUG: Processing {rel_path_str}, src exists: {src.exists()}, dst exists: {dst.exists()}"
+            )
             if not src.exists():
                 continue
 
@@ -50,7 +67,9 @@ class StructuralMerger:
                     dst.write_text(merge_res["content"], encoding="utf-8")
                     results["merged"].append(rel_path_str)
                 else:
-                    results["conflicts"].append({"path": rel_path_str, "reason": merge_res["reason"]})
+                    results["conflicts"].append(
+                        {"path": rel_path_str, "reason": merge_res["reason"]}
+                    )
             else:
                 # 非 Python 文件或新文件，直接覆盖（简单模式）
                 print(f"DEBUG: Direct copy merge for {dst}")
@@ -70,14 +89,14 @@ class StructuralMerger:
         try:
             base_content = base_file.read_text(encoding="utf-8")
             new_content = new_file.read_text(encoding="utf-8")
-            
+
             base_tree = ast.parse(base_content)
             new_tree = ast.parse(new_content)
 
             # 获取 base 中的所有节点 ID 映射
             base_nodes = OrderedDict()
-            other_nodes = [] # 存储 import 等非结构化节点
-            
+            other_nodes = []  # 存储 import 等非结构化节点
+
             for node in base_tree.body:
                 if isinstance(node, (ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)):
                     base_nodes[self._node_id(node)] = node
@@ -94,7 +113,7 @@ class StructuralMerger:
 
             # 重新组装 final body
             base_tree.body = other_nodes + list(base_nodes.values())
-            
+
             merged_code = ast.unparse(base_tree)
             return {"success": True, "content": merged_code}
         except Exception as e:
@@ -105,6 +124,7 @@ class StructuralMerger:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)):
             return f"{type(node).__name__}:{node.name}"
         return str(hash(ast.dump(node)))
+
 
 # 全局单例
 Merger = StructuralMerger()

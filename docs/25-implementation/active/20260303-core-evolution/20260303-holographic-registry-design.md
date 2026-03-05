@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 20260303-holographic-registry-design.md'
+Tags:
+- auto-metadata
+---
+
 # Holographic Registry Design
 
 ## 1. Overview

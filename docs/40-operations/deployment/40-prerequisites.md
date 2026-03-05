@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 40-prerequisites.md'
+Tags:
+- auto-metadata
+---
+
 # 环境要求和前置条件
 
 > **文档类型**: P0 - 生产部署前置条件

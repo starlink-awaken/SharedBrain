@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for __init__.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 nucleus.exceptions - SharedBrain 统一异常体系
 
 提供统一的异常层次结构、错误处理器和错误边界。

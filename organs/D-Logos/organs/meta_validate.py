@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for meta_validate.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """Meta-Validate - 元验证引擎
 
 验证"验证工具"的正确性：
@@ -12,11 +26,9 @@
 import json
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Optional, Any, Callable
-import hashlib
+from typing import Any, Optional
 
 
 class ValidationStatus(Enum):
@@ -219,7 +231,7 @@ class MetaValidateEngine:
         self.validation_history.append(verification)
         self._save_validation_history()
 
-        print(f"\n✅ 验证完成:")
+        print("\n✅ 验证完成:")
         print(f"  状态: {status.value}")
         print(f"  置信度: {confidence.score:.3f}")
         print(f"  精确率: {confidence.precision:.3f}")
@@ -302,7 +314,10 @@ class MetaValidateEngine:
             "tiny": [
                 {"name": "syntax_check_required_fields", "test": self._test_syntax_required_fields},
                 {"name": "syntax_check_optional_fields", "test": self._test_syntax_optional_fields},
-                {"name": "logic_check_matched_unmatched", "test": self._test_logic_matched_unmatched},
+                {
+                    "name": "logic_check_matched_unmatched",
+                    "test": self._test_logic_matched_unmatched,
+                },
                 {"name": "logic_check_alignment_rate", "test": self._test_logic_alignment_rate},
                 {"name": "false_positive_detection_deprecated", "test": self._test_fp_deprecated},
                 {"name": "false_positive_detection_optional", "test": self._test_fp_optional},
@@ -314,7 +329,10 @@ class MetaValidateEngine:
             "small": [
                 {"name": "syntax_check_required_fields", "test": self._test_syntax_required_fields},
                 {"name": "syntax_check_optional_fields", "test": self._test_syntax_optional_fields},
-                {"name": "logic_check_matched_unmatched", "test": self._test_logic_matched_unmatched},
+                {
+                    "name": "logic_check_matched_unmatched",
+                    "test": self._test_logic_matched_unmatched,
+                },
                 {"name": "logic_check_alignment_rate", "test": self._test_logic_alignment_rate},
                 {"name": "false_positive_detection_deprecated", "test": self._test_fp_deprecated},
                 {"name": "false_positive_detection_optional", "test": self._test_fp_optional},
@@ -327,8 +345,14 @@ class MetaValidateEngine:
                 {"name": "semantic_compare_missing", "test": self._test_semantic_missing},
                 {"name": "semantic_compare_extra", "test": self._test_semantic_extra},
                 {"name": "validation_verification_creation", "test": self._test_vv_creation},
-                {"name": "validation_verification_status_valid", "test": self._test_vv_status_valid},
-                {"name": "validation_verification_status_invalid", "test": self._test_vv_status_invalid},
+                {
+                    "name": "validation_verification_status_valid",
+                    "test": self._test_vv_status_valid,
+                },
+                {
+                    "name": "validation_verification_status_invalid",
+                    "test": self._test_vv_status_invalid,
+                },
                 {"name": "validation_history_save", "test": self._test_history_save},
                 {"name": "confidence_factors", "test": self._test_confidence_factors},
                 {"name": "f1_score_calculation", "test": self._test_f1_score},
@@ -338,13 +362,9 @@ class MetaValidateEngine:
 
         # 构建medium套件（small + 扩展）
         if suite_name == "medium":
-            benchmark_suites["medium"] = (
-                benchmark_suites["small"]
-                + [
-                    {"name": f"stress_test_{i}", "test": lambda: True}
-                    for i in range(150)
-                ]
-            )
+            benchmark_suites["medium"] = benchmark_suites["small"] + [
+                {"name": f"stress_test_{i}", "test": lambda: True} for i in range(150)
+            ]
 
         suite = benchmark_suites.get(suite_name, benchmark_suites["tiny"])
         total_tests = len(suite)
@@ -375,7 +395,7 @@ class MetaValidateEngine:
             duration=duration,
         )
 
-        print(f"✅ 基准测试完成:")
+        print("✅ 基准测试完成:")
         print(f"  总测试: {result.total_tests}")
         print(f"  通过: {result.passed_tests}")
         print(f"  失败: {result.failed_tests}")
@@ -386,51 +406,63 @@ class MetaValidateEngine:
 
     def _test_syntax_required_fields(self) -> bool:
         """测试语法检查：必填字段"""
+
         class MockReport:
             total_declarations = 10
             total_entities = 15
             matched_count = 8
+
         valid, _ = self._verify_syntax(MockReport())
         return valid
 
     def _test_syntax_optional_fields(self) -> bool:
         """测试语法检查：可选字段"""
+
         class MockReport:
             total_declarations = 10
             total_entities = 15
             matched_count = 8
             unmatched_doc_count = 2
+
         valid, _ = self._verify_syntax(MockReport())
         return valid
 
     def _test_logic_matched_unmatched(self) -> bool:
         """测试逻辑检查：matched + unmatched <= total"""
+
         class MockReport:
             total_declarations = 10
             matched_count = 8
             unmatched_doc_count = 2
+
         valid, _ = self._verify_logic(MockReport())
         return valid
 
     def _test_logic_alignment_rate(self) -> bool:
         """测试逻辑检查：对齐率计算"""
+
         class MockReport:
             total_declarations = 100
             matched_count = 90
             unmatched_doc_count = 5
+
         valid, _ = self._verify_logic(MockReport())
         return valid
 
     def _test_fp_deprecated(self) -> bool:
         """测试误报检测：deprecated"""
+
         class MockIssue:
             description = "deprecated API"
+
         return self._is_likely_false_positive(MockIssue())
 
     def _test_fp_optional(self) -> bool:
         """测试误报检测：optional"""
+
         class MockIssue:
             description = "optional parameter"
+
         return self._is_likely_false_positive(MockIssue())
 
     def _test_fn_public(self) -> bool:
@@ -780,17 +812,21 @@ class MetaValidateEngine:
             missing = [f for f in required_fields if not expected.get(f)]
             if missing:
                 results["failed"] += 1
-                results["details"].append({
-                    "id": id_,
-                    "status": "failed",
-                    "reason": f"Missing fields: {missing}",
-                })
+                results["details"].append(
+                    {
+                        "id": id_,
+                        "status": "failed",
+                        "reason": f"Missing fields: {missing}",
+                    }
+                )
             else:
                 results["passed"] += 1
-                results["details"].append({
-                    "id": id_,
-                    "status": "passed",
-                })
+                results["details"].append(
+                    {
+                        "id": id_,
+                        "status": "passed",
+                    }
+                )
 
         if results["total"] > 0:
             results["accuracy"] = results["passed"] / results["total"]

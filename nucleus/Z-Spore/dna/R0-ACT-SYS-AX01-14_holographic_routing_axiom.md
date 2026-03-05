@@ -1,25 +1,14 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] UNIFIED_ROUTING'
-Membrane:
-  Protocol: Routing_Contract_v1
-  Interfaces:
-  - name: resolve_uri
-    hook: Z-Microkernel/organs/uri_router.py
-    desc: 解析 bos:// 协议地址。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
 Summary: '全息拓扑路由与寻址公理 - 定义 BOS-URI 统一资源标识符，禁止直接文件路径调用'
 Tags:
-- gene
-- differentiated
+- axiom
+- principle
 ---
 
 # 🌐 14-全息拓扑路由与寻址公理 (Holographic Routing & Addressing Axiom)

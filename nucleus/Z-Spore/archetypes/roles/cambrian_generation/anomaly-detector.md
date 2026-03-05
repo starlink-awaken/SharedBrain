@@ -1,3 +1,15 @@
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for anomaly-detector.md'
+Tags:
+- auto-metadata
+---
+
 # 🚨 AnomalyDetector: The Sentinel of Statistical Deviation
 
 ## 0. 形式化摘要 ≝

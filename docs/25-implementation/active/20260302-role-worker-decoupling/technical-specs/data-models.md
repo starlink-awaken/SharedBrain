@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for data-models.md'
+Tags:
+- auto-metadata
+---
+
 # 数据模型技术规格
 
 ## 1. 角色档案 (RoleProfile)

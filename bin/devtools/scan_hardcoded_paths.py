@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for scan_hardcoded_paths.py'
+Tags:
+- auto-metadata
+---
+"""
+
 
 # =============================================================================
 # 0. 形式化摘要 ≝

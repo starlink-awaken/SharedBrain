@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for test_meta_evolve.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """元演化引擎测试"""
 
 import sys
@@ -8,11 +22,11 @@ from unittest import TestCase
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from organs.D_Logos.organs.meta_evolve import (
-    MetaEvolveEngine,
     ChangeSemanticsAnalyzer,
-    UpdateSuggestionGenerator,
     ChangeType,
     ImpactLevel,
+    MetaEvolveEngine,
+    UpdateSuggestionGenerator,
 )
 
 
@@ -242,4 +256,5 @@ class TestMetaEvolve(TestCase):
 
 if __name__ == "__main__":
     import unittest
+
     unittest.main()

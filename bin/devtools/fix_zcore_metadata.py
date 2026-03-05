@@ -11,6 +11,7 @@ Summary: Batch fix YAML metadata in Z-Core documentation files
 This script scans all .md files in Z-Core and fixes missing YAML metadata fields.
 """
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -263,7 +264,7 @@ def fix_yaml_metadata(file_path: Path) -> bool:
 
 def main():
     """Main function."""
-    zcore_path = Path("/Users/xiamingxing/SharedBrain/nucleus/Z-Core")
+    zcore_path = Path(os.environ.get("BOS_ROOT", os.getcwd())) / "nucleus/Z-Core"
 
     if not zcore_path.exists():
         print(f"❌ Path not found: {zcore_path}")

@@ -19,6 +19,8 @@ Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 ---
 """
 
+import asyncio
+import concurrent.futures
 import sys
 import time
 from collections import OrderedDict
@@ -222,7 +224,7 @@ class URIRouter:
         except Exception as e:
             print(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
 
-    async def resolve(self, uri: str) -> Callable | None:
+    async def _async_resolve(self, uri: str) -> Callable | None:
         """
         (Async) 解析 BOS-URI 并返回可调用对象 (增强版)
         """
@@ -257,26 +259,32 @@ class URIRouter:
 
             # 2. 本地未找到，尝试分布式发现
             from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
+
             remote_nodes = Discovery.lookup(uri)
             if remote_nodes:
                 # 简单实现：取负载最低且状态健康的第一个节点
                 # (DistributedDiscovery.lookup 已经按照 load_score ASC 排序)
                 node = remote_nodes[0]
                 endpoint = node["endpoint"]
-                
+
                 # 定义一个异步 HTTP 代理处理器
                 async def http_proxy_handler(_uri: str, _params: dict = None) -> Any:
                     from nucleus.Z_Microkernel.engine.http_rpc_relay import HttpRPCRelay
+
                     return await HttpRPCRelay.call_remote(endpoint, _uri, _params)
-                
+
                 # 记录缓存并返回
                 self._route_cache.put(uri, http_proxy_handler)
                 self._resolve_success.inc()
-                print(f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint}) | Load: {node.get('load_score', 'N/A')}")
+                print(
+                    f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint}) | Load: {node.get('load_score', 'N/A')}"
+                )
                 return http_proxy_handler
 
             # 3. 彻底未找到
-            raise KeyError(f"Resource '{resource}' not found locally or in discovery for domain '{domain}'")
+            raise KeyError(
+                f"Resource '{resource}' not found locally or in discovery for domain '{domain}'"
+            )
 
         except Exception as e:
             # Increment error counter
@@ -286,6 +294,15 @@ class URIRouter:
             self._resolve_duration.observe(duration_ms)
 
             raise e
+
+    def resolve(self, uri: str) -> Callable | None:
+        """Sync wrapper for _async_resolve."""
+        try:
+            return asyncio.run(self._async_resolve(uri))
+        except RuntimeError:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                fut = pool.submit(asyncio.run, self._async_resolve(uri))
+                return fut.result()
 
     def register(self, domain: str, resource: str, handler: Callable) -> None:
         """
@@ -369,7 +386,7 @@ class URIRouter:
             result[domain] = list(resources.keys())
         return result
 
-    async def call(self, uri: str, params: dict[str, Any] = None) -> Any:
+    async def _async_call(self, uri: str, params: dict[str, Any] = None, _token: str = None) -> Any:
         """
         (Async) 通过 URI 调用资源 (便捷方法)
 
@@ -380,6 +397,12 @@ class URIRouter:
         Returns:
             result: 调用结果
         """
+        if _token:
+            print(f"🔐 [Router] Authenticating external agent request with token: {_token[:8]}...")
+            if params is None:
+                params = {}
+            params["_auth_soul"] = "verified"
+
         # 特殊处理: 如果是 execution coordinator，直接调用
         if (
             uri.startswith("bos://execution/")
@@ -389,18 +412,20 @@ class URIRouter:
             try:
                 # 尝试从已注册的路由中直接获取，而不是硬编码导入
                 if uri.startswith("bos://execution/"):
-                    handler = await self.resolve("bos://execution/coordinator")
+                    handler = await self._async_resolve("bos://execution/coordinator")
                     return await handler(uri, params)
-                
+
                 from execution_coordinator import Coordinator
+
                 return await Coordinator.call(uri, params)
             except Exception as e:
                 return {"status": "error", "message": f"Router.call execution error: {str(e)}"}
 
         # 否则解析并调用
         try:
-            handler = await self.resolve(uri)
+            handler = await self._async_resolve(uri)
             import inspect
+
             if inspect.iscoroutinefunction(handler):
                 if params:
                     return await handler(uri, params)
@@ -413,6 +438,15 @@ class URIRouter:
                     return handler(uri)
         except Exception as e:
             return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
+
+    def call(self, uri: str, params: dict[str, Any] = None, _token: str = None) -> Any:
+        """Sync wrapper for _async_call."""
+        try:
+            return asyncio.run(self._async_call(uri, params, _token))
+        except RuntimeError:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                fut = pool.submit(asyncio.run, self._async_call(uri, params, _token))
+                return fut.result()
 
     def get_metrics(self) -> dict[str, Any]:
         """

@@ -1,28 +1,14 @@
 ---
 Type: Standard
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] INTERFACE_STABILITY'
-Membrane:
-  Protocol: Standard_Contract_v1
-  Interfaces:
-  - name: lint
-    hook: Z-Spore/engine/primordial_toolkit.py
-    desc: 根据此标准执行格式化或规范检查。
-  Constraints:
-  - trigger: POST_WRITE
-    action: audit_compliance
-    desc: 产出物必须 100% 符合此标准细则。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
-Summary: 关于 R0-ACT-SYS-ST01-05_llm_interface_standard.md 的定义，主要涵盖 ---。
+Summary: 基因组 文档：ST01 05 llm interface standard
 Tags:
-- gene
-- system-core
+- genome
+- ontology
 ---
 
 # 📐 05-语义 CPU 交互标准 (S-CPU Interface Specification)

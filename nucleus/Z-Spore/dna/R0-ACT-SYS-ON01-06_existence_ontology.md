@@ -1,27 +1,14 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] ONTOLOGY_GRAPH'
-Membrane:
-  Protocol: Generic_Contract_v1
-  Interfaces:
-  - name: read_logic
-    desc: 读取此节点的逻辑内容。
-  Constraints:
-  - trigger: INTEGRITY_CHECK
-    action: check_authority_chain
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R0-ACT-SYS-ON01-06_existence_ontology.md 的定义，主要涵盖 ---。
+Summary: 基因组 文档：ON01 06 existence ontology
 Tags:
-- gene
-- system-core
+- genome
+- ontology
 ---
 
 # 🕸️ 06-存在论与拓扑关系公理 (Existence Ontology & Topological Relations Axiom)

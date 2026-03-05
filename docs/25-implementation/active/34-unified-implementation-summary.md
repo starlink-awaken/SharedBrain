@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 34-unified-implementation-summary.md'
+Tags:
+- auto-metadata
+---
+
 # 共享大脑系统：统一AI编码工具链与突触架构实施方案
 
 ## 1. 方案概述

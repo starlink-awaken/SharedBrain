@@ -1,3 +1,15 @@
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for metabolic-regulator.md'
+Tags:
+- auto-metadata
+---
+
 # ⚗️ MetabolicRegulator: The Homeostasis of Computational Life
 
 ## 0. 形式化摘要 ≝

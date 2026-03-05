@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 25-architecture-verification.md'
+Tags:
+- auto-metadata
+---
+
 # 架构验证报告: 动态突触发现与角色执行
 
 **日期**: 2026-03-04

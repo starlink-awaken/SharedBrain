@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for metrics_collector.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 指标采集器
 
 负责采集系统级、应用级、业务级指标并存储到时序数据库。

@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 20260303-architecture-evolution-plan.md'
+Tags:
+- auto-metadata
+---
+
 # SharedBrain B-OS 架构与体系一致性演进计划 (Aggressive Strategy)
 
 > **版本**: 1.0.0

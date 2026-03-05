@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for interceptor.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 L0-Genome 规则拦截器
 
 职责:

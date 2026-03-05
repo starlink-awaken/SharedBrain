@@ -1,29 +1,14 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!]'
-Membrane:
-  Protocol: Axiom_Contract_v1
-  Interfaces:
-  - name: enforce
-    hook: Z-Microkernel/organs/syscall_gateway.py
-    desc: 强制执行不可违背的逻辑红线。
-  Constraints:
-  - trigger: WRITE_ATTEMPT
-    action: BLOCK_UNLESS_PRIME
-    desc: 公理受最高级写保护。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Summary: '全息分形节点公理 - 万物皆节点，每个文件都是有机数据节点，强制状态前缀和同构映射'
 Tags:
-- gene
-- system-core
+- axiom
+- principle
 ---
 
 # 🌌全息分形节点公理 (Omni-Node Fractal Axiom)

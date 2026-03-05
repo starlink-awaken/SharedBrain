@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for run_tests.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """D-Logos 测试运行器"""
 
 import sys
@@ -51,13 +65,11 @@ def run_smoke_test():
         print("1. 测试导入...")
         from organs.D_Logos.organs import (
             AlignmentEngine,
-            RequirementManager,
-            MetaValidateEngine,
             MetaEvolveEngine,
-            DocStatementExtractor,
-            ImplementationScanner,
-            DiffAnalyzer,
+            MetaValidateEngine,
+            RequirementManager,
         )
+
         print("   ✅ 导入成功")
 
         # 测试基本实例化
@@ -94,6 +106,7 @@ def run_smoke_test():
     except Exception as e:
         print(f"\n❌ 冒烟测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 

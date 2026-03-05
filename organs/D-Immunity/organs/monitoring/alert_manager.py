@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for alert_manager.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 告警管理器
 
 负责管理告警规则、评估告警条件和发送告警通知。

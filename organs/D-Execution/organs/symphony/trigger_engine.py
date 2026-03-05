@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for trigger_engine.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Symphony Protocol 触发器引擎
 
 实现阶段转换自动触发器、条件评估和动作执行。

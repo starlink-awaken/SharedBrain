@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for parser.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 URIParser - 统一 URI 解析器
 
 提供 BOS-URI 的标准化解析、验证、规范化和构建功能。

@@ -4,6 +4,16 @@ Thumbs.db
 .AppleDouble
 .LSOverride
 
+# Large data files
+*.db
+*.sqlite
+*.sqlite3
+*.tgz
+*.tar.gz
+*.zip
+output/*.json
+output/**/*.json
+
 # Build artifacts (Python / Node)
 *.egg-info/
 dist/

@@ -1,4 +1,18 @@
 """
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for trigger_engine.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 TriggerEngine 触发器引擎实现
 
 本模块实现了 Membrane 触发器引擎，负责：

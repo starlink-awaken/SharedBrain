@@ -1,16 +1,32 @@
-from textual.app import App, ComposeResult
-from textual.widgets import Header, Footer, Static, DataTable, Log, Label
-from textual.containers import Container, Horizontal, Vertical
-from textual.reactive import reactive
-import psutil
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for health_dashboard.py'
+Tags:
+- auto-metadata
+---
+"""
+
 import os
-import time
 import sqlite3
+import time
 from datetime import datetime
+
 import plotext as plt
+import psutil
+from textual.app import App, ComposeResult
+from textual.containers import Horizontal, Vertical
+from textual.widgets import Footer, Header, Label, Log, Static
+
 
 class Plot(Static):
     """一个简单的绘图组件，包装 plotext"""
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.data_points = []
@@ -19,19 +35,21 @@ class Plot(Static):
         self.data_points.append(new_val)
         if len(self.data_points) > 50:
             self.data_points.pop(0)
-        
+
         plt.clf()
-        plt.theme('dark')
-        plt.plot(self.data_points, color='yellow')
+        plt.theme("dark")
+        plt.plot(self.data_points, color="yellow")
         plt.title("EU Consumption Trend")
         # 强制设置输出尺寸以匹配组件
         plt.plotsize(self.size.width - 4, self.size.height - 4)
         self.update(plt.build())
 
+
 class BOSDashboard(App):
     """
     SharedBrain B-OS 全息生命体征面板 (TUI v2)。
     """
+
     TITLE = "SharedBrain B-OS: Holographic Dashboard"
     CSS = """
     Screen {
@@ -79,7 +97,7 @@ class BOSDashboard(App):
             with Vertical(id="main-content"):
                 yield Static("⚡ METABOLISM CHART", classes="title")
                 yield Plot(id="eu-plot", classes="panel")
-                
+
                 with Horizontal():
                     with Vertical():
                         yield Static("🛡️ IMMUNE LOG", classes="title")
@@ -105,13 +123,15 @@ class BOSDashboard(App):
 
     def refresh_data(self) -> None:
         root = os.environ.get("BOS_ROOT", ".")
-        
+
         # 1. 刷新 EU 与 绘图
         try:
             db_path = os.path.join(root, "organs/D-Economy/data/ACT-metabolic.db")
             if os.path.exists(db_path):
                 conn = sqlite3.connect(db_path)
-                row = conn.execute("SELECT balance_after, amount FROM eu_ledger ORDER BY id DESC LIMIT 1").fetchone()
+                row = conn.execute(
+                    "SELECT balance_after, amount FROM eu_ledger ORDER BY id DESC LIMIT 1"
+                ).fetchone()
                 if row:
                     self.query_one("#eu-balance-label").update(f"{row[0]:.2f} EU")
                     # 更新折线图（使用消耗增量）
@@ -125,7 +145,10 @@ class BOSDashboard(App):
             db_path = os.path.join(root, "organs/D-Immunity/data/audit_log.db")
             if os.path.exists(db_path):
                 conn = sqlite3.connect(db_path)
-                rows = conn.execute("SELECT id, timestamp, agent_id, event, threat_level FROM audit_logs WHERE id > ? ORDER BY id ASC", (self.last_immune_id,)).fetchall()
+                rows = conn.execute(
+                    "SELECT id, timestamp, agent_id, event, threat_level FROM audit_logs WHERE id > ? ORDER BY id ASC",
+                    (self.last_immune_id,),
+                ).fetchall()
                 log_widget = self.query_one("#immune-log")
                 for row in rows:
                     t = datetime.fromtimestamp(row[1]).strftime("%H:%M:%S")
@@ -141,7 +164,10 @@ class BOSDashboard(App):
             db_path = os.path.join(root, "organs/D-Memory/data/traces.db")
             if os.path.exists(db_path):
                 conn = sqlite3.connect(db_path)
-                rows = conn.execute("SELECT id, timestamp, uri, duration_ms, status FROM neural_traces WHERE id > ? ORDER BY id ASC", (self.last_trace_id,)).fetchall()
+                rows = conn.execute(
+                    "SELECT id, timestamp, uri, duration_ms, status FROM neural_traces WHERE id > ? ORDER BY id ASC",
+                    (self.last_trace_id,),
+                ).fetchall()
                 trace_widget = self.query_one("#trace-stream")
                 for row in rows:
                     t = datetime.fromtimestamp(row[1]).strftime("%H:%M:%S")
@@ -151,6 +177,7 @@ class BOSDashboard(App):
                 conn.close()
         except Exception:
             pass
+
 
 if __name__ == "__main__":
     app = BOSDashboard()

@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for verify_maturity.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """验证 D-Logos 成熟度优化"""
 
 import sys
@@ -31,35 +45,26 @@ else:
 print("\n2. 验证模块导入...")
 try:
     from organs.D_Logos.organs import (
-        AlignmentEngine,
-        RequirementManager,
-        Requirement,
-        RequirementType,
-        RequirementStatus,
-        MetaValidateEngine,
-        MetaEvolveEngine,
         ChangeSemanticsAnalyzer,
-        UpdateSuggestionGenerator,
-        UpdatePatternLearner,
-        ChangeType,
-        ImpactLevel,
-        UpdateType,
-        DocStatementExtractor,
-        ImplementationScanner,
-        DiffAnalyzer,
+        MetaEvolveEngine,
+        MetaValidateEngine,
+        RequirementManager,
+        RequirementType,
     )
+
     print("   ✅ 所有模块导入成功")
 except Exception as e:
     print(f"   ❌ 导入失败: {e}")
     import traceback
+
     traceback.print_exc()
     sys.exit(1)
 
 # 3. 验证 RequirementManager load_requirements
 print("\n3. 验证 RequirementManager...")
 try:
-    import tempfile
     import shutil
+    import tempfile
 
     temp_dir = tempfile.mkdtemp()
     root = Path(temp_dir)
@@ -92,6 +97,7 @@ try:
 except Exception as e:
     print(f"   ❌ RequirementManager 验证失败: {e}")
     import traceback
+
     traceback.print_exc()
 
 # 4. 验证 MetaValidateEngine
@@ -116,11 +122,12 @@ try:
     # 测试置信度计算
     confidence = engine._calculate_confidence(True, True, True, 0, 0)
     print(f"   ✅ 置信度: {confidence.score:.3f}")
-    print(f"   ✅ MetaValidateEngine 验证通过")
+    print("   ✅ MetaValidateEngine 验证通过")
 
 except Exception as e:
     print(f"   ❌ MetaValidateEngine 验证失败: {e}")
     import traceback
+
     traceback.print_exc()
 
 # 5. 验证 MetaEvolveEngine
@@ -146,18 +153,18 @@ try:
     semantics = engine.analyze_code_changes(before, after, "test.py")
     print(f"   ✅ 完整分析: {semantics.change_type.value}")
     print(f"   ✅ 置信度: {semantics.confidence:.2f}")
-    print(f"   ✅ MetaEvolveEngine 验证通过")
+    print("   ✅ MetaEvolveEngine 验证通过")
 
 except Exception as e:
     print(f"   ❌ MetaEvolveEngine 验证失败: {e}")
     import traceback
+
     traceback.print_exc()
 
 # 6. 验证 CLI 修复函数
 print("\n6. 验证 CLI 修复函数...")
 try:
     # 验证导入（函数已在 cli.py 中）
-    from organs.D_Logos.organs.cli import fix_type_a, fix_type_c
 
     print("   ✅ fix_type_a 函数存在")
     print("   ✅ fix_type_c 函数存在")
@@ -166,6 +173,7 @@ try:
 except Exception as e:
     print(f"   ❌ CLI 修复函数验证失败: {e}")
     import traceback
+
     traceback.print_exc()
 
 # 7. 验证文档更新

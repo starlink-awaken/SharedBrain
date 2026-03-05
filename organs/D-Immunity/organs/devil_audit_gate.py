@@ -1,7 +1,20 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for devil_audit_gate.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # devil_audit_gate.py
-import json
 from typing import Any
-from nucleus.interfaces.synapse import MessageEnvelope, Receipt
+
 
 class DevilAuditGate:
     """
@@ -25,23 +38,25 @@ class DevilAuditGate:
                 max_tl = max(max_tl, 1)  # 边缘应用/测试修改
         return max_tl
 
-    def evaluate_auto_convergence(self, diff_data: dict[str, Any], context_threat_level: int = 0) -> dict[str, Any]:
+    def evaluate_auto_convergence(
+        self, diff_data: dict[str, Any], context_threat_level: int = 0
+    ) -> dict[str, Any]:
         """
         评估是否可以执行“自动收敛”（无监督合并）。
         依据: 文件 ACL Threat Level 和 运行上下文 Threat Level。
         """
         modified_files = diff_data.get("modified_files", [])
-        
+
         # 1. ACL 深度检查
         acl_tl = self._calculate_acl_threat_level(modified_files)
         effective_tl = max(acl_tl, context_threat_level)
-        
+
         if effective_tl >= 4:
             return {
                 "strategy": "MANUAL",
                 "reason": f"[@Devil] 变更涉及核心防线或高危操作 (TL{effective_tl})。禁止自动合并。",
                 "target": "STAGING",
-                "assessed_tl": effective_tl
+                "assessed_tl": effective_tl,
             }
 
         # 3. 默认允许自动闭环
@@ -49,7 +64,7 @@ class DevilAuditGate:
             "strategy": "AUTO",
             "reason": f"[@Devil] 变更 (TL{effective_tl}) 风险受控。执行自动收敛。",
             "target": "MASTER",
-            "assessed_tl": effective_tl
+            "assessed_tl": effective_tl,
         }
 
     def audit_change(self, agent_id: str, diff_data: dict[str, Any]) -> dict[str, Any]:
@@ -70,7 +85,7 @@ class DevilAuditGate:
                 return {
                     "approved": False,
                     "reason": f"[@Devil] 发现硬编码路径: '{pattern}'。违反 Rule-A 寻址抽象公理。",
-                    "suggested_action": "REJECT"
+                    "suggested_action": "REJECT",
                 }
 
         # 2. 规模检查 (模拟)
@@ -78,14 +93,15 @@ class DevilAuditGate:
             return {
                 "approved": False,
                 "reason": "[@Devil] 变更规模过大（原子性不足）。请拆分为更小的任务。",
-                "suggested_action": "SPLIT"
+                "suggested_action": "SPLIT",
             }
 
         return {
             "approved": True,
             "reason": "[@Devil] 变更符合基本审美标准。批准合并。",
-            "suggested_action": "APPROVE"
+            "suggested_action": "APPROVE",
         }
+
 
 # 全局单例占位
 Devil = DevilAuditGate()

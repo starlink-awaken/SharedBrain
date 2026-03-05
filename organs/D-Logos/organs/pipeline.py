@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for pipeline.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """D-Logos Pipeline - 批量处理管道
 
 提供高效的批量文档-代码对齐处理能力:
@@ -15,19 +29,16 @@ import json
 import time
 import uuid
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
-from .alignment_engine import AlignmentEngine, EnhancedDiffReport
-from .diff_analyzer import DiffAnalyzer
-from .doc_extractor import DocStatementExtractor
-from .impl_scanner import ImplementationScanner
+from .alignment_engine import AlignmentEngine
 from .meta_evolve import MetaEvolveEngine
 from .meta_validate import MetaValidateEngine
-
 
 # ============================================================
 # 数据类型定义
@@ -36,6 +47,7 @@ from .meta_validate import MetaValidateEngine
 
 class StepStatus(Enum):
     """步骤执行状态"""
+
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -45,6 +57,7 @@ class StepStatus(Enum):
 
 class PipelineStatus(Enum):
     """管道执行状态"""
+
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -55,6 +68,7 @@ class PipelineStatus(Enum):
 @dataclass
 class StepResult:
     """步骤执行结果"""
+
     step_name: str
     status: StepStatus
     start_time: float
@@ -82,6 +96,7 @@ class StepResult:
 @dataclass
 class ProgressInfo:
     """进度信息"""
+
     total: int = 0
     completed: int = 0
     failed: int = 0
@@ -108,6 +123,7 @@ class ProgressInfo:
 @dataclass
 class PipelineState:
     """管道状态（用于断点续传）"""
+
     pipeline_id: str
     status: PipelineStatus
     start_time: float
@@ -131,8 +147,7 @@ class PipelineState:
             }
             self.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
             self.checkpoint_path.write_text(
-                json.dumps(data, indent=2, ensure_ascii=False),
-                encoding="utf-8"
+                json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
             )
 
     @classmethod
@@ -167,6 +182,7 @@ class PipelineState:
 @dataclass
 class BatchItem:
     """批量处理项"""
+
     id: str
     path: Path
     doc_path: Optional[Path] = None
@@ -182,16 +198,19 @@ class BatchItem:
         items = []
         for path in paths:
             item_id = str(uuid.uuid4())[:8]
-            items.append(cls(
-                id=item_id,
-                path=path,
-            ))
+            items.append(
+                cls(
+                    id=item_id,
+                    path=path,
+                )
+            )
         return items
 
 
 @dataclass
 class BatchResult:
     """批量处理结果"""
+
     total: int
     completed: int
     failed: int
@@ -368,10 +387,7 @@ class BatchScanStep(PipelineStep):
         results = []
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
-            future_to_item = {
-                executor.submit(self._scan_single, item): item
-                for item in self.items
-            }
+            future_to_item = {executor.submit(self._scan_single, item): item for item in self.items}
 
             for future in as_completed(future_to_item):
                 item = future_to_item[future]
@@ -564,8 +580,7 @@ class BatchAlignStep(PipelineStep):
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
             future_to_item = {
-                executor.submit(self._align_single, item): item
-                for item in self.items
+                executor.submit(self._align_single, item): item for item in self.items
             }
 
             for future in as_completed(future_to_item):
@@ -649,9 +664,15 @@ class ValidateStep(PipelineStep):
             result.status = StepStatus.COMPLETED
             result.output = {
                 "verified": verification.is_valid,
-                "confidence": verification.confidence_score.score if verification.confidence_score else 0,
-                "false_positives": len(verification.false_positives) if verification.false_positives else 0,
-                "false_negatives": len(verification.false_negatives) if verification.false_negatives else 0,
+                "confidence": verification.confidence_score.score
+                if verification.confidence_score
+                else 0,
+                "false_positives": len(verification.false_positives)
+                if verification.false_positives
+                else 0,
+                "false_negatives": len(verification.false_negatives)
+                if verification.false_negatives
+                else 0,
             }
             result.items_processed = 1
 
@@ -704,7 +725,8 @@ class BatchValidateStep(PipelineStep):
             completed = sum(1 for r in results if r.status == StepStatus.COMPLETED)
             failed = sum(1 for r in results if r.status == StepStatus.FAILED)
             passed = sum(
-                1 for r in results
+                1
+                for r in results
                 if r.result and hasattr(r.result, "is_valid") and r.result.is_valid
             )
 
@@ -736,8 +758,7 @@ class BatchValidateStep(PipelineStep):
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
             future_to_item = {
-                executor.submit(self._validate_single, item): item
-                for item in self.items
+                executor.submit(self._validate_single, item): item for item in self.items
             }
 
             for future in as_completed(future_to_item):
@@ -910,8 +931,7 @@ class BatchEvolveStep(PipelineStep):
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
             future_to_item = {
-                executor.submit(self._evolve_single, item): item
-                for item in self.items
+                executor.submit(self._evolve_single, item): item for item in self.items
             }
 
             for future in as_completed(future_to_item):
@@ -1005,7 +1025,9 @@ class Pipeline:
         max_workers: int = 4,
     ):
         self.root = Path(root)
-        self.checkpoint_dir = Path(checkpoint_dir) if checkpoint_dir else self.root / ".dlogos" / "checkpoints"
+        self.checkpoint_dir = (
+            Path(checkpoint_dir) if checkpoint_dir else self.root / ".dlogos" / "checkpoints"
+        )
         self.enable_checkpoint = enable_checkpoint
         self.max_workers = max_workers
 
@@ -1047,7 +1069,7 @@ class Pipeline:
         if resume and self._can_resume():
             self._state = self._load_checkpoint()
             if self._state and self._state.status == PipelineStatus.COMPLETED:
-                print(f"管道已完成，从头开始运行")
+                print("管道已完成，从头开始运行")
                 self._state = self._create_state()
         else:
             self._state = self._create_state()
@@ -1134,29 +1156,37 @@ class Pipeline:
         # 创建批量步骤
         batch_steps = []
         if "scan" in steps:
-            batch_steps.append(BatchScanStep(
-                items=items,
-                parallel=True,
-                max_workers=self.max_workers,
-            ))
+            batch_steps.append(
+                BatchScanStep(
+                    items=items,
+                    parallel=True,
+                    max_workers=self.max_workers,
+                )
+            )
         if "align" in steps:
-            batch_steps.append(BatchAlignStep(
-                items=items,
-                parallel=True,
-                max_workers=self.max_workers,
-            ))
+            batch_steps.append(
+                BatchAlignStep(
+                    items=items,
+                    parallel=True,
+                    max_workers=self.max_workers,
+                )
+            )
         if "validate" in steps:
-            batch_steps.append(BatchValidateStep(
-                items=items,
-                parallel=True,
-                max_workers=self.max_workers,
-            ))
+            batch_steps.append(
+                BatchValidateStep(
+                    items=items,
+                    parallel=True,
+                    max_workers=self.max_workers,
+                )
+            )
         if "evolve" in steps:
-            batch_steps.append(BatchEvolveStep(
-                items=items,
-                parallel=True,
-                max_workers=self.max_workers,
-            ))
+            batch_steps.append(
+                BatchEvolveStep(
+                    items=items,
+                    parallel=True,
+                    max_workers=self.max_workers,
+                )
+            )
 
         # 设置进度回调
         if progress_callback:
@@ -1252,10 +1282,7 @@ class Pipeline:
         if not self._state:
             return {}
 
-        return {
-            name: result.to_dict()
-            for name, result in self._state.steps.items()
-        }
+        return {name: result.to_dict() for name, result in self._state.steps.items()}
 
 
 # ============================================================
@@ -1272,12 +1299,14 @@ def create_scan_pipeline(
 ) -> Pipeline:
     """创建扫描管道"""
     pipeline = Pipeline(root, max_workers=max_workers)
-    pipeline.add_step(ScanStep(
-        docs_dir=Path(docs_dir) if docs_dir else None,
-        code_dir=Path(code_dir) if code_dir else None,
-        parallel=parallel,
-        max_workers=max_workers,
-    ))
+    pipeline.add_step(
+        ScanStep(
+            docs_dir=Path(docs_dir) if docs_dir else None,
+            code_dir=Path(code_dir) if code_dir else None,
+            parallel=parallel,
+            max_workers=max_workers,
+        )
+    )
     return pipeline
 
 
@@ -1292,12 +1321,14 @@ def create_full_pipeline(
 ) -> Pipeline:
     """创建完整管道（扫描→对齐→验证→演化）"""
     pipeline = Pipeline(root, max_workers=max_workers)
-    pipeline.add_step(ScanStep(
-        docs_dir=Path(docs_dir) if docs_dir else None,
-        code_dir=Path(code_dir) if code_dir else None,
-        parallel=parallel,
-        max_workers=max_workers,
-    ))
+    pipeline.add_step(
+        ScanStep(
+            docs_dir=Path(docs_dir) if docs_dir else None,
+            code_dir=Path(code_dir) if code_dir else None,
+            parallel=parallel,
+            max_workers=max_workers,
+        )
+    )
     pipeline.add_step(AlignStep())
     pipeline.add_step(ValidateStep(threshold=validate_threshold))
     pipeline.add_step(EvolveStep(auto_apply=evolve_auto_apply))

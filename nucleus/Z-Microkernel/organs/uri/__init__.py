@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for __init__.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 URI 统一解析器模块
 
 提供 BOS-URI 的标准化解析、验证、规范化和路由功能。

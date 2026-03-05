@@ -1,3 +1,15 @@
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for sisyphus.md'
+Tags:
+- auto-metadata
+---
+
 # [D-Genesis RFC] B-OS 意志代行者：西西里弗 (Sisyphus) - 角色设定公理
 ## 0. 形式化摘要 ≝
 

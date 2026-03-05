@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for impl_scanner.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """代码实现扫描器 (ImplementationScanner)
 
 扫描代码库验证实现:

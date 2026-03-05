@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for Microkernel_Decoupling_Design.md'
+Tags:
+- auto-metadata
+---
+
 # Microkernel & Domain Decoupling Design
 
 ## 1. Problem Statement

@@ -1,4 +1,18 @@
 """
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for exceptions.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Membrane 异常定义
 
 本模块定义了 Membrane 运行时验证相关的异常类：

@@ -1,3 +1,15 @@
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for semantic-cartographer.md'
+Tags:
+- auto-metadata
+---
+
 # 🗺️ SemanticCartographer: The Mapper of Meaning
 
 ## 0. 形式化摘要 ≝

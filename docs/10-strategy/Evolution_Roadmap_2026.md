@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for Evolution_Roadmap_2026.md'
+Tags:
+- auto-metadata
+---
+
 # SharedBrain B-OS：战略演进路线图 (2026)
 
 ## 1. 愿景周期：从“软件”到“数字生命”

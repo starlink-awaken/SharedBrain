@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for path-fix-summary.md'
+Tags:
+- auto-metadata
+---
+
 # 路径修复总结
 
 ## 修复日期

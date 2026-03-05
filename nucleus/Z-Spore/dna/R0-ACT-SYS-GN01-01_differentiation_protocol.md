@@ -1,28 +1,14 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!]'
-Membrane:
-  Protocol: Genesis_Contract_v1
-  Interfaces:
-  - name: differentiate
-    hook: Z-Spore/engine/life_compiler.py
-    desc: 执行基于此基因片段的物理分化。
-  Constraints:
-  - trigger: DURING_BIRTH
-    action: validate_topology_skeleton
-    desc: 分化产物必须符合拓扑标准。
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Summary: '遗传分化协议 - 定义从原型到实体的分化流程，包含级联分化/递归继承/逻辑重力机制'
 Tags:
-- gene
-- system-core
+- protocol
+- standard
 ---
 
 # 🧬 遗传分化协议 (The Differentiation Protocol) v6.0

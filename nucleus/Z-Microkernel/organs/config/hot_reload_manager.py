@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for hot_reload_manager.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 热重载管理器 v1.0.0
 负责配置变更后的组件重载
 """

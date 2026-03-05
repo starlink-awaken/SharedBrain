@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for version_control.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """Git Version Control for D-Logos
 
 提供基于git的轻量级版本控制功能，支持文档变更记录、历史查询、版本回滚和变更摘要生成。
@@ -31,6 +45,7 @@ from typing import Optional
 @dataclass
 class VersionCommit:
     """版本提交记录"""
+
     hash: str
     short_hash: str
     message: str
@@ -42,6 +57,7 @@ class VersionCommit:
 @dataclass
 class ChangeSummary:
     """变更摘要"""
+
     total_commits: int
     commits: list[dict]
     added_files: list[str]
@@ -77,12 +93,7 @@ class GitVC:
         if cwd is None:
             cwd = self.repo_path
 
-        result = subprocess.run(
-            ["git"] + args,
-            cwd=cwd,
-            capture_output=True,
-            text=True
-        )
+        result = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True)
 
         if result.returncode != 0 and "warning:" not in result.stderr.lower():
             raise RuntimeError(f"Git command failed: {result.stderr}")
@@ -96,19 +107,11 @@ class GitVC:
 
         # 检查是否是git仓库（直接使用subprocess，不通过_run_git避免抛出异常）
         result = subprocess.run(
-            ["git", "rev-parse", "--git-dir"],
-            cwd=self.repo_path,
-            capture_output=True,
-            text=True
+            ["git", "rev-parse", "--git-dir"], cwd=self.repo_path, capture_output=True, text=True
         )
         if result.returncode != 0:
             # 初始化新仓库
-            subprocess.run(
-                ["git", "init"],
-                cwd=self.repo_path,
-                capture_output=True,
-                text=True
-            )
+            subprocess.run(["git", "init"], cwd=self.repo_path, capture_output=True, text=True)
 
     def commit(self, message: str, files: Optional[list[str]] = None) -> str:
         """记录文档变更
@@ -186,14 +189,16 @@ class GitVC:
                     f.strip() for f in files_result.stdout.strip().split("\n") if f.strip()
                 ]
 
-                commits.append(VersionCommit(
-                    hash=hash_str,
-                    short_hash=short_hash,
-                    message=message,
-                    author=author,
-                    date=date,
-                    files_changed=files_changed
-                ))
+                commits.append(
+                    VersionCommit(
+                        hash=hash_str,
+                        short_hash=short_hash,
+                        message=message,
+                        author=author,
+                        date=date,
+                        files_changed=files_changed,
+                    )
+                )
 
         return commits
 
@@ -242,11 +247,7 @@ class GitVC:
             if len(parts) >= 3:
                 commit_hash, message, author = parts[:3]
                 commit_hashes.append(commit_hash)
-                commits_list.append({
-                    "hash": commit_hash[:8],
-                    "message": message,
-                    "author": author
-                })
+                commits_list.append({"hash": commit_hash[:8], "message": message, "author": author})
 
         # 统计文件变更
         added_files = []
@@ -316,7 +317,7 @@ class GitVC:
             commits=commits_list,
             added_files=added_files,
             modified_files=modified_files,
-            deleted_files=deleted_files
+            deleted_files=deleted_files,
         )
 
     def get_current_version(self) -> Optional[str]:

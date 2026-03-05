@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 50-deployment-guide.md'
+Tags:
+- auto-metadata
+---
+
 # SharedBrain 部署指南
 
 > **版本**: 2.0.0 | **更新日期**: 2026-03-02 | **面向**: 运维人员

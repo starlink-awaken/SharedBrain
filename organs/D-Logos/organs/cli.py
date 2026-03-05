@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for cli.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """文档对齐 CLI 工具 - D-Logos (逻各斯域)
 
 Usage:
@@ -97,7 +111,12 @@ Examples:
     align_parser = subparsers.add_parser("align", help="增强版对齐验证")
     align_parser.add_argument("--docs", type=str, default="docs", help="文档目录 (默认：docs)")
     align_parser.add_argument("--code", type=str, default=".", help="代码目录 (默认：.)")
-    align_parser.add_argument("--output", type=str, default="enhanced-report.md", help="输出报告 (默认：enhanced-report.md)")
+    align_parser.add_argument(
+        "--output",
+        type=str,
+        default="enhanced-report.md",
+        help="输出报告 (默认：enhanced-report.md)",
+    )
     align_parser.add_argument(
         "--format",
         choices=["markdown", "html", "json"],
@@ -113,9 +132,17 @@ Examples:
     # req create
     req_create_parser = req_subparsers.add_parser("create", help="创建需求")
     req_create_parser.add_argument("--title", type=str, required=True, help="需求标题")
-    req_create_parser.add_argument("--type", type=str, choices=["functional", "non_functional", "technical", "business"], default="functional", help="需求类型")
+    req_create_parser.add_argument(
+        "--type",
+        type=str,
+        choices=["functional", "non_functional", "technical", "business"],
+        default="functional",
+        help="需求类型",
+    )
     req_create_parser.add_argument("--desc", type=str, default="", help="需求描述")
-    req_create_parser.add_argument("--priority", type=str, choices=["P0", "P1", "P2"], default="P2", help="优先级")
+    req_create_parser.add_argument(
+        "--priority", type=str, choices=["P0", "P1", "P2"], default="P2", help="优先级"
+    )
     req_create_parser.add_argument("--author", type=str, help="作者")
 
     # req list
@@ -130,20 +157,34 @@ Examples:
 
     # req export
     req_export_parser = req_subparsers.add_parser("export", help="导出需求")
-    req_export_parser.add_argument("--output", type=str, default="requirements.json", help="输出文件")
+    req_export_parser.add_argument(
+        "--output", type=str, default="requirements.json", help="输出文件"
+    )
 
     # meta-validate 命令
     meta_validate_parser = subparsers.add_parser("meta-validate", help="元验证 - 验证验证工具")
-    meta_validate_parser.add_argument("--benchmark", type=str, choices=["tiny", "small", "medium"], default="tiny", help="基准测试套件 (默认: tiny)")
-    meta_validate_parser.add_argument("--ground-truth", type=str, default=None, help="基准真值JSON文件路径")
-    meta_validate_parser.add_argument("--output", type=str, default="meta-validate-report.json", help="输出文件")
+    meta_validate_parser.add_argument(
+        "--benchmark",
+        type=str,
+        choices=["tiny", "small", "medium"],
+        default="tiny",
+        help="基准测试套件 (默认: tiny)",
+    )
+    meta_validate_parser.add_argument(
+        "--ground-truth", type=str, default=None, help="基准真值JSON文件路径"
+    )
+    meta_validate_parser.add_argument(
+        "--output", type=str, default="meta-validate-report.json", help="输出文件"
+    )
 
     # meta-evolve 命令
     meta_evolve_parser = subparsers.add_parser("meta-evolve", help="元演化 - 智能文档更新")
     meta_evolve_parser.add_argument("--before", type=str, required=True, help="变更前代码文件")
     meta_evolve_parser.add_argument("--after", type=str, required=True, help="变更后代码文件")
     meta_evolve_parser.add_argument("--doc", type=str, help="相关文档文件")
-    meta_evolve_parser.add_argument("--output", type=str, default="meta-evolve-suggestions.json", help="输出文件")
+    meta_evolve_parser.add_argument(
+        "--output", type=str, default="meta-evolve-suggestions.json", help="输出文件"
+    )
 
     args = parser.parse_args()
 
@@ -539,15 +580,17 @@ def fix_type_a(rec: dict) -> bool:
             except Exception:
                 pass
 
-        history.append({
-            "timestamp": time.time(),
-            "type": "type_a",
-            "declaration": declaration_name,
-            "source": str(source_file),
-            "line": line_num,
-            "action": action,
-            "status": "suggested",
-        })
+        history.append(
+            {
+                "timestamp": time.time(),
+                "type": "type_a",
+                "declaration": declaration_name,
+                "source": str(source_file),
+                "line": line_num,
+                "action": action,
+                "status": "suggested",
+            }
+        )
 
         history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"  💾 已记录修复建议到: {history_file}")
@@ -589,13 +632,13 @@ def fix_type_c(rec: dict) -> bool:
             if "TODO" not in target_line and "FIXME" not in target_line:
                 marker = f"  <!-- FIXME: {description} -->"
                 lines.insert(line_num, marker)
-                print(f"  ✏️  已添加修正标记")
+                print("  ✏️  已添加修正标记")
 
                 # 写回文件
                 new_content = "\n".join(lines)
                 source_file.write_text(new_content, encoding="utf-8")
             else:
-                print(f"  ℹ️  文档已有标记")
+                print("  ℹ️  文档已有标记")
 
         # 记录修正历史
         corrections_file = source_file.parent / ".corrections.json"
@@ -606,17 +649,21 @@ def fix_type_c(rec: dict) -> bool:
             except Exception:
                 pass
 
-        corrections.append({
-            "timestamp": time.time(),
-            "type": "type_c",
-            "declaration": declaration_name,
-            "source": str(source_file),
-            "line": line_num,
-            "description": description,
-            "status": "marked",
-        })
+        corrections.append(
+            {
+                "timestamp": time.time(),
+                "type": "type_c",
+                "declaration": declaration_name,
+                "source": str(source_file),
+                "line": line_num,
+                "description": description,
+                "status": "marked",
+            }
+        )
 
-        corrections_file.write_text(json.dumps(corrections, indent=2, ensure_ascii=False), encoding="utf-8")
+        corrections_file.write_text(
+            json.dumps(corrections, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
         print(f"  💾 已记录修正历史到: {corrections_file}")
 
         return True
@@ -650,7 +697,7 @@ def run_align(args):
         impl_manifest_path=scan_result.impl_manifest_path,
     )
 
-    print(f"\n✅ 分析完成:")
+    print("\n✅ 分析完成:")
     print(f"  对齐率: {report.alignment_rate:.1f}%")
     print(f"  问题数: {len(report.issues)}")
     print(f"  严重问题: {report.by_severity.get('critical', 0)}")
@@ -671,7 +718,6 @@ def run_req(args):
     from req_manager import (
         RequirementManager,
         RequirementType,
-        RequirementStatus,
     )
 
     manager = RequirementManager(Path("."))
@@ -754,12 +800,12 @@ def run_meta_validate(args):
     with open(output, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
 
-    print(f"\n✅ 元验证完成:")
+    print("\n✅ 元验证完成:")
     print(f"  基准测试: {args.benchmark}")
     print(f"  通过率: {benchmark.pass_rate:.1%}")
 
     if ground_truth_result:
-        print(f"  基准真值验证:")
+        print("  基准真值验证:")
         print(f"    - 总数: {ground_truth_result['total']}")
         print(f"    - 通过: {ground_truth_result['passed']}")
         print(f"    - 准确率: {ground_truth_result['accuracy']:.1%}")
@@ -771,8 +817,6 @@ def run_meta_evolve(args):
     """运行元演化"""
     from meta_evolve import (
         MetaEvolveEngine,
-        CodeChange,
-        ChangeType,
     )
 
     print("\n🔄 运行元演化...")
@@ -844,7 +888,7 @@ def run_meta_evolve(args):
     with open(output, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
 
-    print(f"\n✅ 元演化完成:")
+    print("\n✅ 元演化完成:")
     print(f"  变更类型: {semantics.change_type.value}")
     print(f"  影响级别: {semantics.impact_level.value}")
     print(f"  置信度: {semantics.confidence:.2f}")
@@ -856,4 +900,5 @@ def run_meta_evolve(args):
 
 if __name__ == "__main__":
     import time
+
     main()

@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for doc_generator.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """文档生成器 (DocGenerator)
 
 基于代码 AST 自动生成文档模板，不调用外部 API。
@@ -99,11 +113,13 @@ class DocGenerator:
                     module.imports.append(alias.name)
             elif isinstance(node, ast.ImportFrom):
                 for alias in node.names:
-                    module.from_imports.append({
-                        "module": node.module or "",
-                        "name": alias.name,
-                        "asname": alias.asname,
-                    })
+                    module.from_imports.append(
+                        {
+                            "module": node.module or "",
+                            "name": alias.name,
+                            "asname": alias.asname,
+                        }
+                    )
 
         # 提取类和函数（顶层）
         for node in tree.body:
@@ -130,7 +146,9 @@ class DocGenerator:
 
         for root, _, files in os.walk(dir_path):
             # 跳过特殊目录
-            if any(skip in root for skip in ["__pycache__", ".git", ".venv", "venv", "node_modules"]):
+            if any(
+                skip in root for skip in ["__pycache__", ".git", ".venv", "venv", "node_modules"]
+            ):
                 continue
 
             for file in files:
@@ -185,11 +203,13 @@ class DocGenerator:
 
         # 位置参数
         for arg in args.args:
-            parameters.append({
-                "name": arg.arg,
-                "type": self._get_type_annotation(arg.annotation),
-                "default": None,
-            })
+            parameters.append(
+                {
+                    "name": arg.arg,
+                    "type": self._get_type_annotation(arg.annotation),
+                    "default": None,
+                }
+            )
 
         # 默认值
         defaults = list(args.defaults) if args.defaults else []
@@ -200,18 +220,22 @@ class DocGenerator:
 
         # *args 和 **kwargs
         if args.vararg:
-            parameters.append({
-                "name": f"*{args.vararg.arg}",
-                "type": self._get_type_annotation(args.vararg.annotation),
-                "default": None,
-            })
+            parameters.append(
+                {
+                    "name": f"*{args.vararg.arg}",
+                    "type": self._get_type_annotation(args.vararg.annotation),
+                    "default": None,
+                }
+            )
 
         if args.kwarg:
-            parameters.append({
-                "name": f"**{args.kwarg.arg}",
-                "type": self._get_type_annotation(args.kwarg.annotation),
-                "default": None,
-            })
+            parameters.append(
+                {
+                    "name": f"**{args.kwarg.arg}",
+                    "type": self._get_type_annotation(args.kwarg.annotation),
+                    "default": None,
+                }
+            )
 
         return parameters
 
@@ -305,7 +329,9 @@ class DocGenerator:
                     lines.append(f"- `import {imp}`")
                 for imp in module.from_imports:
                     if imp["asname"]:
-                        lines.append(f"- `from {imp['module']} import {imp['name']} as {imp['asname']}`")
+                        lines.append(
+                            f"- `from {imp['module']} import {imp['name']} as {imp['asname']}`"
+                        )
                     else:
                         lines.append(f"- `from {imp['module']} import {imp['name']}`")
                 lines.append("")
@@ -402,7 +428,7 @@ class DocGenerator:
             "",
             "## 概述",
             "",
-            f"本文档由 DocGenerator 自动生成，展示代码结构概览。",
+            "本文档由 DocGenerator 自动生成，展示代码结构概览。",
             "",
             "---",
             "",
@@ -432,7 +458,9 @@ class DocGenerator:
                 lines.append("**类**:")
                 for cls in module.classes:
                     methods = [m.name for m in cls.methods]
-                    lines.append(f"- `{cls.name}`" + (f" ({', '.join(methods)})" if methods else ""))
+                    lines.append(
+                        f"- `{cls.name}`" + (f" ({', '.join(methods)})" if methods else "")
+                    )
                 lines.append("")
 
             if module.functions:
@@ -457,7 +485,11 @@ class DocGenerator:
 
             if module.classes:
                 for i, cls in enumerate(module.classes):
-                    prefix = "  └── " if i == len(module.classes) - 1 and not module.functions else "  ├── "
+                    prefix = (
+                        "  └── "
+                        if i == len(module.classes) - 1 and not module.functions
+                        else "  ├── "
+                    )
                     tree_lines.append(f"{prefix}📦 {cls.name}")
 
                     for j, method in enumerate(cls.methods):

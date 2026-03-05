@@ -1,4 +1,18 @@
 """
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for state_machine.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Symphony Protocol 形式化状态机
 
 实现状态转换矩阵、不变量验证和形式化验证。

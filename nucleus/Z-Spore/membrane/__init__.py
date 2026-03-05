@@ -1,4 +1,18 @@
 """
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for __init__.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Membrane 模块初始化
 """
 

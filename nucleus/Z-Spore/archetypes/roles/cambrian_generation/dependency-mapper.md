@@ -1,3 +1,15 @@
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for dependency-mapper.md'
+Tags:
+- auto-metadata
+---
+
 # 🕸️ DependencyMapper: The Cartographer of System Coupling
 
 ## 0. 形式化摘要 ≝

@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for BOS-URI_Contract_Protocol.md'
+Tags:
+- auto-metadata
+---
+
 # BOS-URI Contract Protocol (v1.0)
 
 ## 1. Formal Definition ≝
@@ -24,7 +36,7 @@ Contract_Validation(URI, Params) ⊢ { Schema_Match, Permission_Match }
 ## 3. The "Holographic" Contract
 
 ### 3.1 Schema Enforcement (Redefining L2 Law)
-Every organ must register its BOS-URI interface with a formal schema (using Pydantic or TypedDict). 
+Every organ must register its BOS-URI interface with a formal schema (using Pydantic or TypedDict).
 - **Rule**: A `bos_call` with a mismatching schema must be blocked at the `URIRouter` level before hitting the organ membrane.
 
 ### 3.2 Standardized Response Model

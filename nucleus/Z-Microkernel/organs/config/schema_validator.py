@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for schema_validator.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 配置 Schema 验证器 v1.0.0
 负责验证 Worker 和 Tool 配置是否符合 Schema 定义
 """

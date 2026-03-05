@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for README.md'
+Tags:
+- auto-metadata
+---
+
 # 文档体系化建设：问题诊断与解决方案
 
 > **项目状态**: 诊断阶段

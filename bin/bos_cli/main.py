@@ -1,3 +1,17 @@
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for main.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -13,6 +27,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
+
 import yaml
 
 DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
@@ -71,7 +86,7 @@ def _get_orchestrator():
 def possess_role(soul_path):
     """Load a soul file and create a session in the daemon."""
     try:
-        with open(soul_path, "r") as f:
+        with open(soul_path) as f:
             soul_data = yaml.safe_load(f)
     except Exception as e:
         print(f"❌ Failed to read soul file: {e}", file=sys.stderr)
@@ -91,11 +106,11 @@ def possess_role(soul_path):
             if result.get("status") == "success":
                 session_id = result.get("session_id")
                 role_id = soul_data.get("identity", {}).get("role_id", "unknown")
-                
+
                 # Save local session context
                 with open(SESSION_FILE, "w") as f:
                     json.dump({"session_id": session_id, "role_id": role_id}, f)
-                
+
                 print(f"🎭 [Possession] Successfully possessed role: {role_id}")
                 print(f"🔑 Session ID: {session_id}")
             else:
@@ -200,23 +215,31 @@ def _get_lifecycle_manager():
 
 def swarm_spawn(capability: str, eu_budget: float, task_prompt: str):
     """Spawn a worker via daemon BOS-URI call."""
-    data = json.dumps({
-        "uri": "bos://execution/swarm/spawn",
-        "payload": {"capability": capability, "eu_budget": eu_budget, "task_prompt": task_prompt}
-    }).encode()
-    req = urllib.request.Request(f"{DAEMON_URL}/call", data=data,
-                                  headers={"Content-Type": "application/json"}, method="POST")
+    data = json.dumps(
+        {
+            "uri": "bos://execution/swarm/spawn",
+            "payload": {
+                "capability": capability,
+                "eu_budget": eu_budget,
+                "task_prompt": task_prompt,
+            },
+        }
+    ).encode()
+    req = urllib.request.Request(
+        f"{DAEMON_URL}/call", data=data, headers={"Content-Type": "application/json"}, method="POST"
+    )
     try:
         with urllib.request.urlopen(req) as response:
             result = json.loads(response.read().decode())
             worker_id = result.get("result", {}).get("worker_id", "unknown")
             print(f"✅ Spawned worker: {worker_id}")
             print(json.dumps(result, indent=2))
-    except Exception as e:
+    except Exception:
         # Fallback: try direct SwarmLifecycleManager import
         try:
             sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
             from swarm_lifecycle_manager import SwarmLifecycleManager
+
             mgr = SwarmLifecycleManager()
             handle = mgr.spawn(capability, eu_budget=eu_budget, task_prompt=task_prompt)
             print(f"✅ Spawned worker: {handle.worker_id} (pid={handle.pid})")
@@ -231,6 +254,7 @@ def swarm_radar():
     try:
         sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
         from swarm_lifecycle_manager import SwarmLifecycleManager
+
         mgr = SwarmLifecycleManager()
         handles = mgr.list_active()
         print("\n=== 🌐 B-OS Swarm Radar ===")
@@ -253,6 +277,7 @@ def swarm_reap(worker_id: str):
     try:
         sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
         from swarm_lifecycle_manager import SwarmLifecycleManager
+
         mgr = SwarmLifecycleManager()
         bundle = mgr.reap_by_id(worker_id, reason="manual_reap_cli")
         print(f"✅ Reaped worker: {worker_id}")
@@ -309,7 +334,9 @@ def main():
 
     # spawn
     swarm_spawn_cmd = swarm_subparsers.add_parser("spawn", help="Spawn an on-demand worker")
-    swarm_spawn_cmd.add_argument("capability", help="Required capability (e.g. code.generation.python)")
+    swarm_spawn_cmd.add_argument(
+        "capability", help="Required capability (e.g. code.generation.python)"
+    )
     swarm_spawn_cmd.add_argument("--budget", type=float, default=1000.0, help="EU budget")
     swarm_spawn_cmd.add_argument("--task", default="", help="Task prompt for the worker")
 

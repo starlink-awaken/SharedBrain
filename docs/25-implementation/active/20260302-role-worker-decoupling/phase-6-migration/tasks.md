@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for tasks.md'
+Tags:
+- auto-metadata
+---
+
 # Phase 6: 迁移与优化 - 任务清单
 
 **阶段目标**：完成系统迁移、性能优化和上线准备

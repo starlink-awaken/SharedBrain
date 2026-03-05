@@ -1,7 +1,23 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for skill_extractor.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # skill_extractor.py
 import time
 from typing import Any
+
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 
 class SkillExtractor(BaseMembrane):
     """
@@ -29,27 +45,25 @@ class SkillExtractor(BaseMembrane):
         try:
             # 使用基于包的导入
             from organs.D_Execution.organs.execution_coordinator import Coordinator
-            
+
             genesis_uri = "bos://genesis/archetype/distill"
             genesis_params = {
                 "component_name": f"skill_{task_type}_{int(time.time())}",
                 "sample_codes": [task_content],
-                "metadata": {
-                    "source_task": task_id,
-                    "extracted_at": time.time()
-                }
+                "metadata": {"source_task": task_id, "extracted_at": time.time()},
             }
-            
+
             # 执行跨域调用
             receipt = Coordinator.call(genesis_uri, genesis_params)
-            
+
             return {
                 "status": "success",
                 "message": "Skill feedback loop triggered",
-                "genesis_receipt": receipt
+                "genesis_receipt": receipt,
             }
         except Exception as e:
             return {"status": "error", "message": f"Feedback loop failure: {str(e)}"}
+
 
 # 全局单例
 Extractor = SkillExtractor()

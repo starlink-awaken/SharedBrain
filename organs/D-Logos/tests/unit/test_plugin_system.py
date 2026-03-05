@@ -1,7 +1,20 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for test_plugin_system.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """插件系统测试"""
 
-import json
 import os
 import sys
 import tempfile
@@ -14,15 +27,14 @@ sys.path.insert(0, str(ROOT))
 os.environ["PYTHONPATH"] = str(ROOT)
 
 from D_Logos.organs.plugin_system import (
-    DocPlugin,
-    PluginMetadata,
-    PluginRegistry,
-    PluginManager,
-    PluginPipeline,
+    JsonProcessor,
     MarkdownProcessor,
+    PluginManager,
+    PluginMetadata,
+    PluginPipeline,
+    PluginRegistry,
     ReStructuredTextProcessor,
     YamlProcessor,
-    JsonProcessor,
 )
 
 
@@ -258,10 +270,12 @@ class TestPluginPipeline(TestCase):
 
     def test_process_pipeline(self):
         """测试管道处理"""
-        pipeline = PluginPipeline([
-            MarkdownProcessor(),
-            JsonProcessor(),
-        ])
+        pipeline = PluginPipeline(
+            [
+                MarkdownProcessor(),
+                JsonProcessor(),
+            ]
+        )
 
         results = pipeline.process('{"key": "value"}')
         self.assertEqual(len(results), 2)
@@ -312,9 +326,7 @@ class TestPluginManager(TestCase):
 
     def test_process_file(self):
         """测试处理文件"""
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".md", delete=False
-        ) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write("# Test\n\nContent")
             temp_path = f.name
 

@@ -1,0 +1,55 @@
+"""
+D-Execution HarnessController 单元测试
+"""
+
+import sys
+import tempfile
+from pathlib import Path
+
+# Setup paths
+BOS_ROOT = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "core"))
+sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "engine"))
+sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "config"))
+sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "security"))
+sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Execution" / "organs"))
+
+import pytest
+from harness_controller import HarnessController, reset_harness_controller
+
+
+class TestHarnessController:
+    """测试 HarnessController"""
+
+    def test_controller_initialization(self):
+        """测试控制器初始化"""
+        reset_harness_controller()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            controller = HarnessController(
+                config_path=None,
+                snapshot_base_dir=tmpdir,
+                enable_metrics=False,
+                enable_logging=False,
+            )
+            assert controller.status == "ACTIVE"
+            assert controller.version == "2.0.0"
+            controller.shutdown()
+
+    def test_health_check(self):
+        """测试健康检查"""
+        reset_harness_controller()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            controller = HarnessController(
+                config_path=None,
+                snapshot_base_dir=tmpdir,
+                enable_metrics=False,
+                enable_logging=False,
+            )
+            health = controller.health_check()
+            assert "status" in health
+            assert "checks" in health
+            controller.shutdown()
+
+
+if __name__ == "__main__":
+    pytest.main([__file__, "-v"])

@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 45-detailed-deployment.md'
+Tags:
+- auto-metadata
+---
+
 # 详细部署步骤
 
 > **文档类型**: P0 - 生产部署指南

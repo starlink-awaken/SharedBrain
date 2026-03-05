@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 29-universal-synapse-architecture.md'
+Tags:
+- auto-metadata
+---
+
 # SharedBrain B-OS: Universal Synapse Architecture (USA)
 
 ## 1. 核心哲学 (Core Philosophy)

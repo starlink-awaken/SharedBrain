@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for README.md'
+Tags:
+- auto-metadata
+---
+
 # 运维层文档
 
 本目录包含系统部署、监控和维护的运维文档。

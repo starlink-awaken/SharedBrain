@@ -1,3 +1,17 @@
+"""
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for error_handler.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """错误处理器核心实现"""
 
 import logging

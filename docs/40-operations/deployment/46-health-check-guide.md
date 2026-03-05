@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 46-health-check-guide.md'
+Tags:
+- auto-metadata
+---
+
 # 健康检查验证指南
 
 > **文档类型**: P0 - 健康检查标准

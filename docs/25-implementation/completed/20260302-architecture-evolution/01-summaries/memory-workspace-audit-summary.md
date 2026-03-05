@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for memory-workspace-audit-summary.md'
+Tags:
+- auto-metadata
+---
+
 # IMS 补充设计 - 执行摘要
 
 **版本**: 2.0.0

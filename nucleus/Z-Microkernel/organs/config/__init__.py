@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for __init__.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 配置驱动原型库架构 v1.0.0
 
 提供配置热加载、Schema 验证、事件总线功能模块

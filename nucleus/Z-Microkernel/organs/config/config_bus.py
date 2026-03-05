@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for config_bus.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 配置变更总线 v1.0.0
 基于发布 - 订阅模式的事件总线
 """

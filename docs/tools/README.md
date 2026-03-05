@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for README.md'
+Tags:
+- auto-metadata
+---
+
 # 文档对齐工具 - O6 战役
 
 文档 - 实现对齐自动化工具，用于扫描文档和代码库，识别差异并生成修复建议。

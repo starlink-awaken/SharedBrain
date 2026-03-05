@@ -28,7 +28,13 @@ import os
 import sqlite3
 import time
 from dataclasses import dataclass, field
-from typing import Any, List, Dict
+from typing import Any, NamedTuple
+
+
+class _Tombstone(NamedTuple):
+    key: str
+    reason: str
+
 
 # 必须继承基础物理沙盒膜
 try:
@@ -42,10 +48,12 @@ except ImportError:
 try:
     from organs.D_Memory.organs.fact_graph import Graph
 except ImportError:
-    import sys
     import os
+    import sys
+
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
     from organs.D_Memory.organs.fact_graph import Graph
+
 
 @dataclass
 class MNode:
@@ -60,6 +68,7 @@ class MNode:
     sacred: bool = False
     tags: list[str] = field(default_factory=list)
     vector: Any = None  # numpy array
+
     def calculate_weight(self, now: float, lambda_val: float = 0.0001) -> float:
         if self.sacred:
             return 1.0
@@ -85,7 +94,7 @@ class HoloMemory(BaseMembrane):
             "BOS_MEMORY_DB", "organs/D-Memory/data/ACT-memory.db"
         )
         # Working Memory (WM) 存储字典
-        self.wm_store: dict[str, MNode] = {}
+        self._wm: dict[str, MNode] = {}
         # 确保目录存在（仅对文件路径，跳过内存数据库）
         if self.db_path != ":memory:":
             db_dir = os.path.dirname(self.db_path)
@@ -186,17 +195,17 @@ class HoloMemory(BaseMembrane):
             sacred=sacred,
             tags=tags or [],
         )
-        self.wm_store[key] = node
+        self._wm[key] = node
 
         # 容量管理
-        if len(self.wm_store) >= self.MAX_WM_SIZE:
+        if len(self._wm) >= self.MAX_WM_SIZE:
             self._batch_consolidate()
 
     def _batch_consolidate(self) -> None:
         """WM 容量达上限时，按权值排序固化前 CONSOLIDATE_BATCH_RATIO 的节点。"""
         now = time.time()
-        keys = list(self.wm_store.keys())
-        keys.sort(key=lambda k: self.wm_store[k].calculate_weight(now, self.LAMBDA), reverse=True)
+        keys = list(self._wm.keys())
+        keys.sort(key=lambda k: self._wm[k].calculate_weight(now, self.LAMBDA), reverse=True)
         cutoff = int(len(keys) * self.CONSOLIDATE_BATCH_RATIO)
         for k in keys[:cutoff]:
             self.consolidate(k)
@@ -204,7 +213,7 @@ class HoloMemory(BaseMembrane):
     def read(self, key: str) -> str | None:
         """读取记忆（WM 优先，Miss 则查 LTM）。"""
         now = time.time()
-        node = self.wm_store.get(key)
+        node = self._wm.get(key)
         if node:
             node.last_accessed = now
             node.access_count += 1
@@ -224,7 +233,7 @@ class HoloMemory(BaseMembrane):
 
     def consolidate(self, key: str) -> bool:
         """固化 WM 节点至 LTM。"""
-        node = self.wm_store.pop(key, None)
+        node = self._wm.pop(key, None)
         if not node:
             return False
 
@@ -238,17 +247,21 @@ class HoloMemory(BaseMembrane):
         # Generate embedding if not present
         if node.vector is None:
             try:
-                import sys
                 import os
-                _memory_path = os.path.join(os.environ.get("BOS_ROOT", os.getcwd()), "organs", "D-Memory", "organs")
+                import sys
+
+                _memory_path = os.path.join(
+                    os.environ.get("BOS_ROOT", os.getcwd()), "organs", "D-Memory", "organs"
+                )
                 if _memory_path not in sys.path:
                     sys.path.insert(0, _memory_path)
                 from embedding_engine import EmbeddingEngine
+
                 engine = EmbeddingEngine()
                 node.vector = engine.get_embedding(node.value)
             except ImportError:
                 pass
-                
+
         vector_blob = node.vector.tobytes() if node.vector is not None else None
 
         with self._get_connection() as conn:
@@ -270,12 +283,12 @@ class HoloMemory(BaseMembrane):
                     vector_blob,
                 ),
             )
-            
+
             # Update FTS
             conn.execute("DELETE FROM ltm_fts WHERE key = ?", (node.key,))
             conn.execute(
                 "INSERT INTO ltm_fts (key, value, tags) VALUES (?, ?, ?)",
-                (node.key, node.value, " ".join(node.tags))
+                (node.key, node.value, " ".join(node.tags)),
             )
             conn.commit()
         return True
@@ -288,7 +301,7 @@ class HoloMemory(BaseMembrane):
     def forget(self, key: str) -> bool:
         """显式遗忘。"""
         found = False
-        if self.wm_store.pop(key, None):
+        if self._wm.pop(key, None):
             found = True
 
         with self._get_connection() as conn:
@@ -303,6 +316,7 @@ class HoloMemory(BaseMembrane):
                 conn.execute("DELETE FROM ltm_fts WHERE key = ?", (key,))
                 conn.commit()
         return found
+
     def run_gc(self) -> dict[str, Any]:
         """垃圾回收。"""
         start_time = time.time()
@@ -350,7 +364,7 @@ class HoloMemory(BaseMembrane):
     def get_stats(self) -> dict[str, Any]:
         with self._get_connection() as conn:
             ltm_count = conn.execute("SELECT COUNT(*) FROM ltm_nodes").fetchone()[0]
-        return {"wm_size": len(self.wm_store), "ltm_size": ltm_count, "max_wm": self.MAX_WM_SIZE}
+        return {"wm_size": len(self._wm), "ltm_size": ltm_count, "max_wm": self.MAX_WM_SIZE}
 
     def validate_internal_state(self) -> bool:
         with self._get_connection() as conn:
@@ -358,7 +372,7 @@ class HoloMemory(BaseMembrane):
             return res == "ok"
 
     # --- 事实图谱 (Fact Graph) 集成 ---
-    
+
     def extract_and_store_facts(self, source_text: str, source_uri: str) -> int:
         """
         从文本中提取三元组并存入图谱。
@@ -378,10 +392,12 @@ class HoloMemory(BaseMembrane):
         except json.JSONDecodeError:
             # 如果不是 JSON，暂时回退（需要 LLM 抽取）
             pass
-            
+
         return facts_added
-        
-    def query_graph(self, start_entity: str, max_depth: int = 2, direction: str = "forward") -> List[Dict[str, Any]]:
+
+    def query_graph(
+        self, start_entity: str, max_depth: int = 2, direction: str = "forward"
+    ) -> list[dict[str, Any]]:
         """执行图谱的递归查询"""
         return Graph.recursive_query(start_entity, max_depth=max_depth, direction=direction)
 
@@ -393,86 +409,149 @@ class HoloMemory(BaseMembrane):
             fts_query = " AND ".join([f'"{w}"' for w in query.split() if w.strip()])
             if not fts_query:
                 return []
-                
+
             try:
                 rows = conn.execute(
                     """
-                    SELECT n.key, n.value, n.importance, n.entropy, n.sacred, f.rank 
-                    FROM ltm_fts f 
-                    JOIN ltm_nodes n ON f.key = n.key 
-                    WHERE ltm_fts MATCH ? 
-                    ORDER BY f.rank 
+                    SELECT n.key, n.value, n.importance, n.entropy, n.sacred, f.rank
+                    FROM ltm_fts f
+                    JOIN ltm_nodes n ON f.key = n.key
+                    WHERE ltm_fts MATCH ?
+                    ORDER BY f.rank
                     LIMIT ?
                     """,
-                    (fts_query, limit)
+                    (fts_query, limit),
                 ).fetchall()
             except sqlite3.OperationalError as e:
                 print(f"⚠️ [HoloMemory] FTS search error: {e}")
                 return []
-                
+
             # Update access count
             if rows:
                 now = time.time()
                 for r in rows:
-                    conn.execute("UPDATE ltm_nodes SET last_accessed = ?, access_count = access_count + 1 WHERE key = ?", (now, r["key"]))
+                    conn.execute(
+                        "UPDATE ltm_nodes SET last_accessed = ?, access_count = access_count + 1 WHERE key = ?",
+                        (now, r["key"]),
+                    )
                 conn.commit()
-                
+
             return [dict(r) for r in rows]
 
     def semantic_search(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
         """Vector similarity search using sentence-transformers."""
         try:
-            import sys
             import os
-            _memory_path = os.path.join(os.environ.get("BOS_ROOT", os.getcwd()), "organs", "D-Memory", "organs")
+            import sys
+
+            _memory_path = os.path.join(
+                os.environ.get("BOS_ROOT", os.getcwd()), "organs", "D-Memory", "organs"
+            )
             if _memory_path not in sys.path:
                 sys.path.insert(0, _memory_path)
-            from embedding_engine import EmbeddingEngine
             import numpy as np
+            from embedding_engine import EmbeddingEngine
         except ImportError:
             print("⚠️ [HoloMemory] semantic_search requires numpy and embedding_engine.")
             return []
-            
+
         engine = EmbeddingEngine()
         query_vec = engine.get_embedding(query)
         if query_vec is None:
             return []
-            
+
         with self._get_connection() as conn:
-            rows = conn.execute("SELECT key, value, vector, importance, entropy, sacred FROM ltm_nodes WHERE vector IS NOT NULL").fetchall()
-            
+            rows = conn.execute(
+                "SELECT key, value, vector, importance, entropy, sacred FROM ltm_nodes WHERE vector IS NOT NULL"
+            ).fetchall()
+
         results = []
         for r in rows:
             vec_bytes = r["vector"]
             if not vec_bytes:
                 continue
             node_vec = np.frombuffer(vec_bytes, dtype=np.float32)
-            
+
             # Cosine similarity
             norm_q = np.linalg.norm(query_vec)
             norm_n = np.linalg.norm(node_vec)
             if norm_q == 0 or norm_n == 0:
                 continue
             similarity = np.dot(query_vec, node_vec) / (norm_q * norm_n)
-            
+
             # Convert sqlite3.Row to dict and remove vector to save memory in response
             r_dict = dict(r)
             del r_dict["vector"]
             r_dict["similarity"] = float(similarity)
             results.append((similarity, r_dict))
-            
+
         results.sort(key=lambda x: x[0], reverse=True)
         top_results = [r[1] for r in results[:limit]]
-        
+
         # Update access count
         if top_results:
             now = time.time()
             with self._get_connection() as conn:
                 for r in top_results:
-                    conn.execute("UPDATE ltm_nodes SET last_accessed = ?, access_count = access_count + 1 WHERE key = ?", (now, r["key"]))
+                    conn.execute(
+                        "UPDATE ltm_nodes SET last_accessed = ?, access_count = access_count + 1 WHERE key = ?",
+                        (now, r["key"]),
+                    )
                 conn.commit()
-                
+
         return top_results
+
+    # --- Public test-friendly API ---
+
+    def wm_store(
+        self,
+        key: str,
+        value: str,
+        importance: float = 0.5,
+        sacred: bool = False,
+        ttl: float = 3600.0,
+    ) -> None:
+        """写入工作记忆，覆写时对低重要性旧节点执行 GC 墓碑化。"""
+        existing = self._wm.get(key)
+        if existing is not None and existing.importance < self.THETA_CONSOLIDATE:
+            self._add_tombstone(key, "GC_LOW_IMPORTANCE")
+        self.write(key, value, importance=importance, sacred=sacred, ttl=ttl)
+
+    def wm_retrieve(self, key: str) -> str | None:
+        """读取工作记忆。"""
+        return self.read(key)
+
+    def consolidate_to_ltm(self) -> None:
+        """将所有 WM 节点固化到 LTM。"""
+        keys = list(self._wm.keys())
+        for k in keys:
+            self.consolidate(k)
+
+    def is_consolidated(self, key: str) -> bool:
+        """如果 key 不在 WM 中（已固化或从未存在），返回 True。"""
+        return key not in self._wm
+
+    def forget_step(self) -> None:
+        """一次遗忘步骤：所有 WM 节点重要性衰减 0.1，access_count +1。"""
+        for node in self._wm.values():
+            node.importance = max(0.0, node.importance - 0.1)
+            node.access_count += 1
+
+    def get_node(self, key: str) -> MNode | None:
+        """返回 WM 中的 MNode，不存在则返回 None。"""
+        return self._wm.get(key)
+
+    def get_tombstone(self, key: str) -> "_Tombstone | None":
+        """查询最新墓碑记录。"""
+        with self._get_connection() as conn:
+            row = conn.execute(
+                "SELECT key, reason FROM ltm_tombstones WHERE key = ? ORDER BY deleted_at DESC LIMIT 1",
+                (key,),
+            ).fetchone()
+            if row:
+                return _Tombstone(key=row["key"], reason=row["reason"])
+        return None
+
 
 if __name__ == "__main__":
     pass

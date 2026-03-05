@@ -1,3 +1,17 @@
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for mcp_avatar_swarm_tools.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================

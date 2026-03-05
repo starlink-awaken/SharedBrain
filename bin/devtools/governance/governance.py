@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for governance.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 架构治理主入口
 
 提供统一的命令行接口用于：

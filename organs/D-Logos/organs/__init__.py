@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for __init__.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """D-Logos - 逻各斯域
 
 文档管理器官，负责文档基因组、对齐验证和 Agent 智能索引。
@@ -100,75 +114,14 @@ Usage:
 """
 
 from .alignment_engine import (
+    AlignmentCategory,
     AlignmentEngine,
     AlignmentIssue,
-    AlignmentCategory,
     AlignmentSeverity,
     EnhancedDiffReport,
     ScanResult,
 )
-from .pipeline import (
-    # Pipeline 基类和状态
-    Pipeline,
-    PipelineState,
-    PipelineStatus,
-    # 步骤类
-    PipelineStep,
-    ScanStep,
-    AlignStep,
-    ValidateStep,
-    EvolveStep,
-    # 批量步骤类
-    BatchScanStep,
-    BatchAlignStep,
-    BatchValidateStep,
-    BatchEvolveStep,
-    # 数据类型
-    StepStatus,
-    StepResult,
-    ProgressInfo,
-    BatchItem,
-    BatchResult,
-    # 便捷函数
-    create_scan_pipeline,
-    create_full_pipeline,
-    process_batch,
-)
-from .req_manager import (
-    RequirementManager,
-    Requirement,
-    RequirementStatus,
-    RequirementType,
-    TraceabilityMatrix,
-)
-from .meta_validate import (
-    MetaValidateEngine,
-    ValidationStatus,
-    FalsePositive,
-    FalseNegative,
-    GroundTruth,
-    BenchmarkResult,
-    ValidationVerification,
-    ConfidenceScore,
-)
-from .meta_evolve import (
-    MetaEvolveEngine,
-    ChangeSemanticsAnalyzer,
-    UpdateSuggestionGenerator,
-    UpdatePatternLearner,
-    ChangeType,
-    ImpactLevel,
-    UpdateType,
-    ChangeSemantics,
-    UpdateSuggestion,
-    UpdatePattern,
-    ImpactPrediction,
-    UpdateResult,
-    CodeChange,
-    DocumentUpdate,
-)
 from .diff_analyzer import DiffAnalyzer, DiffReport, DiffType, MatchConfidence, MatchResult
-from .version_control import GitVC, VersionCommit, ChangeSummary
 from .doc_extractor import (
     Declaration,
     DeclarationStatus,
@@ -183,24 +136,85 @@ from .doc_generator import (
     generate_doc,
 )
 from .impl_scanner import CodeEntity, ImplementationManifest, ImplementationScanner
+from .meta_evolve import (
+    ChangeSemantics,
+    ChangeSemanticsAnalyzer,
+    ChangeType,
+    CodeChange,
+    DocumentUpdate,
+    ImpactLevel,
+    ImpactPrediction,
+    MetaEvolveEngine,
+    UpdatePattern,
+    UpdatePatternLearner,
+    UpdateResult,
+    UpdateSuggestion,
+    UpdateSuggestionGenerator,
+    UpdateType,
+)
+from .meta_validate import (
+    BenchmarkResult,
+    ConfidenceScore,
+    FalseNegative,
+    FalsePositive,
+    GroundTruth,
+    MetaValidateEngine,
+    ValidationStatus,
+    ValidationVerification,
+)
+from .pipeline import (
+    AlignStep,
+    BatchAlignStep,
+    BatchEvolveStep,
+    BatchItem,
+    BatchResult,
+    # 批量步骤类
+    BatchScanStep,
+    BatchValidateStep,
+    EvolveStep,
+    # Pipeline 基类和状态
+    Pipeline,
+    PipelineState,
+    PipelineStatus,
+    # 步骤类
+    PipelineStep,
+    ProgressInfo,
+    ScanStep,
+    StepResult,
+    # 数据类型
+    StepStatus,
+    ValidateStep,
+    create_full_pipeline,
+    # 便捷函数
+    create_scan_pipeline,
+    process_batch,
+)
 from .plugin_system import (
     # 插件基类
     DocPlugin,
-    PluginMetadata,
-    # 插件注册与管理
-    PluginRegistry,
-    PluginManager,
-    PluginPipeline,
+    JsonProcessor,
     # 内置处理器
     MarkdownProcessor,
+    PluginManager,
+    PluginMetadata,
+    PluginPipeline,
+    # 插件注册与管理
+    PluginRegistry,
     ReStructuredTextProcessor,
     YamlProcessor,
-    JsonProcessor,
     # 便捷函数
     get_plugin_manager,
-    process_document,
     process_content,
+    process_document,
 )
+from .req_manager import (
+    Requirement,
+    RequirementManager,
+    RequirementStatus,
+    RequirementType,
+    TraceabilityMatrix,
+)
+from .version_control import ChangeSummary, GitVC, VersionCommit
 
 __all__ = [
     # Pipeline

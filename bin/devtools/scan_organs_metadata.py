@@ -11,6 +11,7 @@ Summary: Scan organs directory for YAML metadata issues
 This script scans all .md files in organs/ directory and reports YAML metadata issues.
 """
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -113,7 +114,7 @@ def scan_file(file_path: Path) -> dict:
 
 def main():
     """Main function."""
-    organs_path = Path("/Users/xiamingxing/SharedBrain/organs")
+    organs_path = Path(os.environ.get("BOS_ROOT", os.getcwd())) / "organs"
 
     if not organs_path.exists():
         print(f"❌ Path not found: {organs_path}")

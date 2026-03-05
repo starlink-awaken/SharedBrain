@@ -1,3 +1,17 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for metabolic_watchdog.py'
+Tags:
+- auto-metadata
+---
+"""
+
 # =============================================================================
 # Backward-compat re-export shim
 # =============================================================================
@@ -11,9 +25,9 @@
 from nucleus.Z_Microkernel.organs.metabolic_watchdog import (  # noqa: F401
     EU_STARVATION_THRESHOLD,
     HEARTBEAT_TIMEOUT_S,
-    MetabolicWatchdog,
     POLL_INTERVAL_S,
     SIGTERM_GRACE_S,
+    MetabolicWatchdog,
     _WorkerTrack,
 )
 

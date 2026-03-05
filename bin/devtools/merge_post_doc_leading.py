@@ -1,4 +1,18 @@
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for merge_post_doc_leading.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 If a file has a leading triple-quoted module docstring followed by stray markdown/YAML
 blocks before the first real python statement, merge that stray block into the docstring.
 

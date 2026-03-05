@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for test_meta_validate.py'
+Tags:
+- auto-metadata
+---
+"""
+
 """元验证引擎测试"""
 
 import sys
@@ -8,10 +22,10 @@ from unittest import TestCase
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from organs.D_Logos.organs.meta_validate import (
-    MetaValidateEngine,
     ConfidenceScore,
-    ValidationStatus,
     GroundTruth,
+    MetaValidateEngine,
+    ValidationStatus,
 )
 
 
@@ -168,13 +182,17 @@ class TestMetaValidate(TestCase):
 
         self.assertIsNotNone(result)
         self.assertIsNotNone(result.confidence)
-        self.assertIn(result.status, [
-            ValidationStatus.VALID,
-            ValidationStatus.PARTIAL,
-            ValidationStatus.INVALID,
-        ])
+        self.assertIn(
+            result.status,
+            [
+                ValidationStatus.VALID,
+                ValidationStatus.PARTIAL,
+                ValidationStatus.INVALID,
+            ],
+        )
 
 
 if __name__ == "__main__":
     import unittest
+
     unittest.main()

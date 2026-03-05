@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L1
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 42-resilience-governance-expansion.md'
+Tags:
+- auto-metadata
+---
+
 # Resilience & Governance Expansion: WAL and RBAC v2.0
 
 ## 1. Atomic State Persistence (WAL)
@@ -5,7 +17,7 @@ To achieve "Digital Life" durability, the microkernel must survive process crash
 
 ### 1.1 Standardized Persistence Layer
 - **Implementation**: Every L3 Infrastructure component (`BaseMembrane` subclasses) must use the `PersistenceProvider` mixin.
-- **SQLite Config**: 
+- **SQLite Config**:
   - `PRAGMA journal_mode=WAL;`
   - `PRAGMA synchronous=NORMAL;`
   - `PRAGMA busy_timeout=5000;`

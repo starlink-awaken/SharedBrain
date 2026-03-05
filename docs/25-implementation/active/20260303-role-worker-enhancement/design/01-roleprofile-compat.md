@@ -1,3 +1,15 @@
+---
+Type: Documentation
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for 01-roleprofile-compat.md'
+Tags:
+- auto-metadata
+---
+
 # RoleProfile 兼容修改方案
 
 ## 1. 问题分析

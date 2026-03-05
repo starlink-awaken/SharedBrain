@@ -21,24 +21,113 @@ Constraint: "[!!] REALIZED_ORCHESTRATOR"
 # 🎭 智能体编排器实现 (Agent Orchestrator Implementation)
 # 职责: 负责多智能体任务的拆解、指派与生命周期管理。
 
+import fnmatch
+import pathlib
 import uuid
 from typing import Any
 
+import yaml
 from agent_orchestrator import AgentOrchestratorInterface
 from base_membrane import BaseMembrane
 from capability_registry import CapabilityRegistry, TaskRequest
+
+ROOT = pathlib.Path(__file__).parent.parent.parent.parent  # SharedBrain root
+WORKERS_DIR = ROOT / "nucleus" / "Z-Spore" / "archetypes" / "workers"
+
+
+def _load_archetypes() -> dict:
+    """Load worker archetype definitions from YAML files, keyed by worker ID."""
+    archetypes: dict = {}
+    if not WORKERS_DIR.exists():
+        return archetypes
+    for yaml_file in sorted(WORKERS_DIR.glob("*.yaml")):
+        try:
+            with open(yaml_file, encoding="utf-8") as fh:
+                for doc in yaml.safe_load_all(fh):
+                    if not isinstance(doc, dict):
+                        continue
+                    # Skip files that use 'spores' key instead of worker dicts
+                    if "spores" in doc and "id" not in doc:
+                        continue
+                    # Skip dedicated workers
+                    if doc.get("type") == "dedicated":
+                        continue
+                    worker_id = doc.get("id")
+                    if worker_id:
+                        archetypes[worker_id] = doc
+        except Exception:
+            pass
+    return archetypes
 
 
 class AgentOrchestrator(BaseMembrane, AgentOrchestratorInterface):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator_impl.py")
         self.registry = CapabilityRegistry()
+        self.archetypes: dict = _load_archetypes()
+        # Track running agents: agent_id -> archetype dict
+        self._running: dict = {}
+
+    # ------------------------------------------------------------------
+    # Lifecycle management
+    # ------------------------------------------------------------------
+
+    def start_agent(self, agent_id: str) -> dict:
+        """Start an agent by ID. Raises ValueError if archetype not found."""
+        if agent_id not in self.archetypes:
+            raise ValueError(f"Unknown agent archetype: '{agent_id}'")
+        self._running[agent_id] = self.archetypes[agent_id]
+        return {"agent_id": agent_id, "status": "running"}
+
+    def stop_agent(self, agent_id: str) -> bool:
+        """Stop a running agent. Returns False if agent is not running."""
+        if agent_id not in self._running:
+            return False
+        del self._running[agent_id]
+        return True
+
+    def stop_all(self) -> None:
+        """Stop all running agents."""
+        self._running.clear()
+
+    def get_status(self) -> dict:
+        """Return aggregate status of all agents."""
+        running = len(self._running)
+        return {
+            "total": running,
+            "running": running,
+            "idle": 0,
+        }
+
+    # ------------------------------------------------------------------
+    # Capability / task routing
+    # ------------------------------------------------------------------
+
+    def _capability_matches(self, capability: str, pattern: str) -> bool:
+        """Return True if *capability* matches *pattern* (supports fnmatch wildcards)."""
+        return fnmatch.fnmatch(capability, pattern)
+
+    def assign_task(self, task: dict) -> str | None:
+        """Assign a task to a running agent that matches required capabilities.
+
+        Returns the agent_id of the matched agent, or None if no match found.
+        """
+        required: list[str] = task.get("capabilities", [])
+        for agent_id, archetype in self._running.items():
+            agent_caps: list[str] = archetype.get("capabilities", [])
+            for req_pattern in required:
+                for agent_cap in agent_caps:
+                    if self._capability_matches(agent_cap, req_pattern):
+                        return agent_id
+        return None
+
+    # ------------------------------------------------------------------
+    # Legacy / interface methods
+    # ------------------------------------------------------------------
 
     def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
         """将宏观意图拆解为可执行的原子任务序列 (基于 HRAM 套利请求)"""
         print(f"🎭 [Orchestrator] 正在拆解意图: {requirement}")
-        # 这里集成 CognitiveGateway 进行高阶拆解
-        # 目前先采用预定义模板进行逻辑贯通
         tasks = [
             {"id": str(uuid.uuid4()), "target_capability": "infra.scan", "summary": "资产扫描"},
             {
@@ -68,4 +157,7 @@ class AgentOrchestrator(BaseMembrane, AgentOrchestratorInterface):
         return True
 
 
-Orchestrator = AgentOrchestrator()
+try:
+    Orchestrator = AgentOrchestrator()
+except Exception:
+    Orchestrator = None  # type: ignore[assignment]

@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for demo_smart_test_selector.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Demo script for SmartTestSelector functionality.
 
 This demonstrates the key features of SmartTestSelector:
@@ -39,7 +53,8 @@ def create_mock_environment(temp_dir: str):
     organs_dir.mkdir(parents=True, exist_ok=True)
 
     # Create test files
-    (tests_dir / "test_auth.py").write_text("""
+    (tests_dir / "test_auth.py").write_text(
+        """
 def test_login():
     '''Test user login functionality'''
     pass
@@ -51,9 +66,11 @@ def test_logout():
 def test_invalid_credentials():
     '''Test login with invalid credentials'''
     pass
-""")
+"""
+    )
 
-    (tests_dir / "test_session.py").write_text("""
+    (tests_dir / "test_session.py").write_text(
+        """
 def test_create_session():
     '''Test session creation'''
     pass
@@ -61,30 +78,37 @@ def test_create_session():
 def test_destroy_session():
     '''Test session destruction'''
     pass
-""")
+"""
+    )
 
-    (tests_dir / "test_integration.py").write_text("""
+    (tests_dir / "test_integration.py").write_text(
+        """
 def test_full_auth_flow():
     '''Integration test: full authentication flow'''
     pass
-""")
+"""
+    )
 
     # Create source files
-    (organs_dir / "auth.py").write_text("""
+    (organs_dir / "auth.py").write_text(
+        """
 def login(username, password):
     pass
 
 def logout(session_id):
     pass
-""")
+"""
+    )
 
-    (organs_dir / "session.py").write_text("""
+    (organs_dir / "session.py").write_text(
+        """
 def create_session(user_id):
     pass
 
 def destroy_session(session_id):
     pass
-""")
+"""
+    )
 
     return temp_dir
 
@@ -251,7 +275,7 @@ def demo():
         print("7. TEST FAILURE PATTERN ANALYSIS")
         print("-" * 70)
         analysis = selector.analyze_test_failure_patterns("tests/test_auth.py")
-        print(f"Test: tests/test_auth.py")
+        print("Test: tests/test_auth.py")
         print(f"  Total runs: {analysis['total_runs']}")
         print(f"  Failures: {analysis['failures']}")
         print(f"  Failure rate: {analysis['failure_rate']:.1%}")

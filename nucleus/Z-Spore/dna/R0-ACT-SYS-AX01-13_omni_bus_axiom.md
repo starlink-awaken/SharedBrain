@@ -1,19 +1,14 @@
 ---
 Type: Axiom
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
-Protection: SACRED
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!] OMNI_BUS_ARCHITECTURE'
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Core/L0-Genome/README.md
 Summary: '全息总线与层级调控公理 - 定义 L3 微内核总线作为唯一通信路径，强制层级隔离和平级解耦'
 Tags:
-- gene
-- differentiated
+- axiom
+- principle
 ---
 
 # 🌀 13-全息总线与层级调控公理 (Omni-Bus & Hierarchical Regulation Axiom)

@@ -1,4 +1,18 @@
 """
+---
+Type: Kernel
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for domain_api.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Domain API Gateway
 
 Manages domain API specifications, versioning, and routing.

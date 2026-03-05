@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
 """
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L4
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for yaml_metadata_hook.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Pre-commit hook for YAML metadata validation.
 Checks all .md files for complete YAML frontmatter.
 """

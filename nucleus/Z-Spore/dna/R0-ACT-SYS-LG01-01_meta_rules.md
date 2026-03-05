@@ -1,26 +1,14 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+Version: 1.0.0
+Owner: @Prime
 Layer: L0
 Constraint: '[!!]'
-Membrane:
-  Protocol: Generic_Contract_v1
-  Interfaces:
-  - name: read_logic
-    desc: 读取此节点的逻辑内容。
-  Constraints:
-  - trigger: INTEGRITY_CHECK
-    action: check_authority_chain
-Class: Gene
-Created: '2026-03-01'
-Updated: '2026-03-01'
-Version: 1.0.0
-Upstream: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R0-ACT-SYS-LG01-01_meta_rules.md 的定义，主要涵盖 ---。
+Summary: 基因组 文档：LG01 01 meta rules
 Tags:
-- gene
-- system-core
+- genome
+- ontology
 ---
 
 # ⚖️ 元规则 (META RULES)

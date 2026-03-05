@@ -1,4 +1,18 @@
 """
+---
+Type: Gene
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L0
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for audit_logger.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 审计日志记录器
 
 本模块实现了 Membrane 审计日志记录器，负责：
