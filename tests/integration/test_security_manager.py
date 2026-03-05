@@ -21,7 +21,7 @@ try:
     from memory_manager import MemoryManager
 except ImportError:
     # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent
+    root_path = Path(__file__).parent.parent.parent  # 修复：3层而不是4层
     
     # organs/D-Immunity (for rbac.py, security_manager.py)
     immunity_root = root_path / "organs/D-Immunity"

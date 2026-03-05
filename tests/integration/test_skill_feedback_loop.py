@@ -1,21 +1,20 @@
 # test_skill_feedback_loop.py
 import unittest
 import os
-import shutil
-from unittest.mock import MagicMock, patch
-from organs.D_Execution.organs import Extractor
-from organs.D_Genesis.organs import global_forge
+from unittest.mock import patch
+from organs.D_Execution.organs.skill_extractor import SkillExtractor
+from organs.D_Genesis.organs.evolution_forge import global_forge
 
 class TestSkillFeedbackLoop(unittest.TestCase):
     """测试技能提取与 DNA 回馈闭环"""
 
     def setUp(self):
-        # 模拟 Coordinator.call
-        self.patcher = patch("organs.D_Execution.organs.Coordinator.call")
+        # 模拟 Coordinator.call - 使用正确的导入路径
+        self.patcher = patch("organs.D_Execution.organs.execution_coordinator.Coordinator.call")
         self.mock_coordinator_call = self.patcher.start()
         
         # 模拟 ArchetypeExtractor.distill_archetype
-        self.distill_patcher = patch("organs.D_Genesis.organs.ArchetypeExtractor.distill_archetype")
+        self.distill_patcher = patch("organs.D_Genesis.organs.archetype_extractor.ArchetypeExtractor.distill_archetype")
         self.mock_distill = self.distill_patcher.start()
         self.mock_distill.return_value = "def generic_skill(): pass"
 
@@ -46,7 +45,9 @@ class TestSkillFeedbackLoop(unittest.TestCase):
         }
         
         # 3. 触发提取器
-        result = Extractor._handle_extract_from_task(task_params)
+        # 3. 触发提取器（创建实例）
+        extractor = SkillExtractor()
+        result = extractor._handle_extract_from_task(task_params)
         
         # 4. 验证
         self.assertEqual(result["status"], "success")

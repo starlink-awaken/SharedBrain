@@ -182,6 +182,42 @@ class EnergyLedger(BaseMembrane):
             }
         )
 
+    
+    # --- 权重动态杠杆 (Phase 4 Task 3) ---
+    
+    def adjust_worker_leverage(self, worker_id: str, delta: float) -> bool:
+        """
+        联动 D-Economy，基于表现自动调整角色的权重参数（Nectar 倍率）。
+        delta: 权重变化量 (e.g., +0.1)
+        """
+        print(f"🔋 [Economy] 正在调整 Worker {worker_id} 的经济杠杆 (Delta: {delta})...")
+        try:
+            with self._get_connection() as conn:
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS worker_leverage (
+                        worker_id TEXT PRIMARY KEY,
+                        leverage_multiplier REAL DEFAULT 1.0,
+                        updated_at REAL
+                    )
+                """)
+                
+                # Use current time
+                import time
+                now = time.time()
+                
+                conn.execute("""
+                    INSERT INTO worker_leverage (worker_id, leverage_multiplier, updated_at)
+                    VALUES (?, 1.0 + ?, ?)
+                    ON CONFLICT(worker_id) DO UPDATE SET
+                        leverage_multiplier = leverage_multiplier + ?,
+                        updated_at = ?
+                """, (worker_id, delta, now, delta, now))
+                conn.commit()
+            return True
+        except Exception as e:
+            print(f"⚠️ [Economy] 杠杆调整失败: {e}")
+            return False
+
     def get_balance(self) -> float:
         with PersistenceProvider.get_connection(self.db_path) as conn:
             row = conn.execute(

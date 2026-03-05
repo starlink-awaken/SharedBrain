@@ -131,3 +131,4 @@ nucleus/*/data/*.db
 # Auto-generated .py directories (artifacts from some tools)
 organs/*.py/
 .aider*
+organs/D-Immunity/data/secure/.secret_key

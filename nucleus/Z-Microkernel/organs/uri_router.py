@@ -19,10 +19,9 @@ Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 ---
 """
 
-import asyncio
-import concurrent.futures
 import sys
 import time
+import asyncio
 from collections import OrderedDict
 from collections.abc import Callable
 from threading import RLock
@@ -225,7 +224,7 @@ class URIRouter:
         except Exception as e:
             print(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
 
-    async def _async_resolve(self, uri: str) -> Callable | None:
+    async def resolve(self, uri: str) -> Callable | None:
         """
         (Async) 解析 BOS-URI 并返回可调用对象 (增强版)
         """
@@ -245,17 +244,12 @@ class URIRouter:
 
         try:
             # 使用 BOSUri 进行严谨解析
-            try:
-                parsed = BOSUri.parse(uri)
-            except ValueError as ve:
-                raise ValueError(f"Invalid URI scheme: {ve}") from ve
+            parsed = BOSUri.parse(uri)
             domain = parsed.domain
             resource = parsed.resource
 
             # 1. 优先查找本地路由
-            if domain not in self.routes:
-                raise KeyError(f"Unknown domain '{domain}'")
-            if resource in self.routes[domain]:
+            if domain in self.routes and resource in self.routes[domain]:
                 handler = self.routes[domain][resource]
                 self._route_cache.put(uri, handler)
                 self._resolve_success.inc()
@@ -284,7 +278,7 @@ class URIRouter:
                 return http_proxy_handler
 
             # 3. 彻底未找到
-            raise KeyError(f"Resource '{resource}' not found in domain '{domain}'")
+            raise KeyError(f"Resource '{resource}' not found locally or in discovery for domain '{domain}'")
 
         except Exception as e:
             # Increment error counter
@@ -294,14 +288,6 @@ class URIRouter:
             self._resolve_duration.observe(duration_ms)
 
             raise e
-
-    def resolve(self, uri: str) -> Callable | None:
-        """Sync wrapper for _async_resolve."""
-        try:
-            return asyncio.run(self._async_resolve(uri))
-        except RuntimeError:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                return pool.submit(asyncio.run, self._async_resolve(uri)).result()
 
     def register(self, domain: str, resource: str, handler: Callable) -> None:
         """
@@ -385,7 +371,7 @@ class URIRouter:
             result[domain] = list(resources.keys())
         return result
 
-    async def _async_call(self, uri: str, params: dict[str, Any] = None, _token: str = None) -> Any:
+    async def call(self, uri: str, params: dict[str, Any] = None, _token: str = None) -> Any:
         """
         (Async) 通过 URI 调用资源 (增强版 - Phase 3 Task 3)
 
@@ -412,7 +398,7 @@ class URIRouter:
             try:
                 # 尝试从已注册的路由中直接获取，而不是硬编码导入
                 if uri.startswith("bos://execution/"):
-                    handler = await self._async_resolve("bos://execution/coordinator")
+                    handler = await self.resolve("bos://execution/coordinator")
                     return await handler(uri, params)
                 
                 from execution_coordinator import Coordinator
@@ -422,7 +408,7 @@ class URIRouter:
 
         # 否则解析并调用
         try:
-            handler = await self._async_resolve(uri)
+            handler = await self.resolve(uri)
             import inspect
             if inspect.iscoroutinefunction(handler):
                 if params:
@@ -436,14 +422,6 @@ class URIRouter:
                     return handler(uri)
         except Exception as e:
             return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
-
-    def call(self, uri: str, params: dict[str, Any] = None, _token: str = None) -> Any:
-        """Sync wrapper for _async_call."""
-        try:
-            return asyncio.run(self._async_call(uri, params, _token))
-        except RuntimeError:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                return pool.submit(asyncio.run, self._async_call(uri, params, _token)).result()
 
     def get_metrics(self) -> dict[str, Any]:
         """

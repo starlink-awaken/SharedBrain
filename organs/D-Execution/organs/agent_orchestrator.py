@@ -32,6 +32,8 @@ import uuid
 from abc import ABC, abstractmethod
 from typing import Any
 
+# 通过 sys.path 注入而非拷贝，保持与 Z-Microkernel 的强实时同步
+sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
 
 logger = logging.getLogger("bos.arterial_orchestrator")
@@ -53,8 +55,6 @@ class AgentOrchestratorInterface(ABC):
 
 
 # --- 微内核依赖注入 (Surgery 2: Dynamic Capability Routing) ---
-# 通过 sys.path 注入而非拷贝，保持与 Z-Microkernel 的强实时同步
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 try:
     from capability_registry import CapabilityRegistry, TaskRequest
 except ImportError as _cap_err:
@@ -72,15 +72,45 @@ class ArterialOrchestrator(BaseMembrane):
         # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)
         self._registry = CapabilityRegistry() if CapabilityRegistry is not None else None
         self._ensure_schema()
+        
         # SemanticOrchestrator — lazy wiring for enhanced vision decomposition
         self._semantic_orchestrator = None
+        
         # Symphony Master Registry — 负责全生命周期的节点推进 (Phase 3 Task 1)
         self._master_worker = None
+        
+        # B-OS Arena — 用于 Final Review 与 智力密度评估 (Phase 4 Task 1)
+        self._arena = None
+        # D-Genesis AutonomousEvolver — 用于知识固化 (Phase 4 Task 2)
+        self._evolver = None
+        try:
+            import sys
+            import os
+            root = os.environ.get("BOS_ROOT", os.getcwd())
+            genesis_path = os.path.join(root, "organs/D-Genesis/organs")
+            if genesis_path not in sys.path:
+                sys.path.insert(0, genesis_path)
+            from autonomous_evolver import Evolver
+            self._evolver = Evolver
+        except Exception as e:
+            logger.warning(f"⚠️ [Orchestrator] AutonomousEvolver 注入失败: {e}")
+
+        
         try:
             from semantic_orchestrator import SemanticOrchestrator
             self._semantic_orchestrator = SemanticOrchestrator()
         except Exception:
             pass
+            
+        try:
+            root = os.environ.get("BOS_ROOT", os.getcwd())
+            arena_path = os.path.join(root, "bin/devtools")
+            if arena_path not in sys.path:
+                sys.path.insert(0, arena_path)
+            from arena_engine import ArenaEngine
+            self._arena = ArenaEngine(agent_id="Orchestrator-Master")
+        except Exception as e:
+            logger.warning(f"⚠️ [Orchestrator] ArenaEngine 初始化失败: {e}")
 
     def _ensure_schema(self) -> None:
         """确保数据库 schema 存在（幂等）"""
@@ -151,6 +181,45 @@ class ArterialOrchestrator(BaseMembrane):
         
         # 记录 Master 的终态反馈
         logger.info(f"✅ [Orchestrator] Symphony Protocol finalized by Master: {self._master_worker}")
+
+        # --- 触发 B-OS Arena 全局审议 (Phase 4 Task 1) ---
+        if self._arena:
+            
+            review_report = self._arena.perform_final_review(vision_id)
+            
+
+            # --- 自动触发知识固化 (Phase 4 Task 2) ---
+            if self._evolver and review_report.get("verdict") == "PASSED":
+                self._evolver.solidify_knowledge_to_archetype(review_report)
+                
+            # --- 联动 D-Economy 调整权重 (Phase 4 Task 3) ---
+            try:
+                import sys
+                import os
+                root = os.environ.get("BOS_ROOT", os.getcwd())
+                economy_path = os.path.join(root, "organs/D-Economy/organs")
+                if economy_path not in sys.path:
+                    sys.path.insert(0, economy_path)
+                from energy_ledger import Ledger
+                
+                # 为 Master 和参与的 Worker 增加经济杠杆
+                if self._master_worker:
+                    delta = 0.1 if review_report.get("verdict") == "PASSED" else -0.05
+                    Ledger.adjust_worker_leverage(self._master_worker, delta)
+            except Exception as e:
+                logger.warning(f"⚠️ [Orchestrator] 经济杠杆调整失败: {e}")
+
+
+            # 将审议结果存入黑板 (D-Memory)
+            uri_report = f"bos://memory/workspace/{vision_id}/final_review"
+            try:
+                from holo_memory import HoloMemory
+                memory = HoloMemory()
+                import json
+                memory.write(key=uri_report, value=json.dumps(review_report), sacred=True)
+                print(f"📝 [Orchestrator] Final Review report persisted to: {uri_report}")
+            except Exception as e:
+                print(f"⚠️ [Orchestrator] Failed to persist review report: {e}")
 
         print(f"🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")
 
