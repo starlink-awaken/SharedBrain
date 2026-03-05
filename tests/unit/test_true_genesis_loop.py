@@ -30,13 +30,13 @@ class TestTrueGenesisLoop(unittest.TestCase):
         print("✅ 成功模拟 LLM 生成修复补丁。")
 
         # 3. 模拟 @Devil 执行风险评估 (低风险)
-        decision = Devil.evaluate_auto_convergence(patch_data, threat_level=2)
+        decision = Devil.evaluate_auto_convergence(patch_data, context_threat_level=2)
         self.assertEqual(decision["strategy"], "AUTO")
         print(f"✅ @Devil 批准自动收敛: {decision['reason']}")
 
         # 4. 模拟 @Devil 执行风险评估 (涉及核心层，高风险)
         patch_data_core = {"modified_files": ["nucleus/Z-Microkernel/core.py"]}
-        decision_core = Devil.evaluate_auto_convergence(patch_data_core, threat_level=2)
+        decision_core = Devil.evaluate_auto_convergence(patch_data_core, context_threat_level=2)
         self.assertEqual(decision_core["strategy"], "MANUAL")
         print(f"✅ @Devil 拦截核心层变更并要求人工 Review: {decision_core['reason']}")
 

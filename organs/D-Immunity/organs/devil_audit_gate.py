@@ -9,35 +9,47 @@ class DevilAuditGate:
     在代码合并前执行 ruthlessness 审查，模拟架构品味与合规性检查。
     """
 
-    def evaluate_auto_convergence(self, diff_data: dict[str, Any], threat_level: int) -> dict[str, Any]:
+    def _calculate_acl_threat_level(self, modified_files: list[str]) -> int:
+        """根据修改的文件路径计算 ACL 威胁等级 (0-5)"""
+        max_tl = 0
+        for f in modified_files:
+            if "Z-Core/L0-Genome" in f or "Z-Spore/dna" in f:
+                return 5  # 触碰核心基因
+            elif "nucleus/" in f:
+                max_tl = max(max_tl, 4)  # 微内核修改
+            elif "organs/" in f and "/rules/" in f:
+                max_tl = max(max_tl, 3)  # 修改域规则
+            elif "organs/" in f:
+                max_tl = max(max_tl, 2)  # 常规器官修改
+            else:
+                max_tl = max(max_tl, 1)  # 边缘应用/测试修改
+        return max_tl
+
+    def evaluate_auto_convergence(self, diff_data: dict[str, Any], context_threat_level: int = 0) -> dict[str, Any]:
         """
         评估是否可以执行“自动收敛”（无监督合并）。
-        依据: Threat Level 和 变更范围。
+        依据: 文件 ACL Threat Level 和 运行上下文 Threat Level。
         """
         modified_files = diff_data.get("modified_files", [])
         
-        # 1. 物理防线检查：涉及核心层必须人工干预
-        core_files = [f for f in modified_files if "nucleus/" in f or "Z-Spore" in f]
-        if core_files:
+        # 1. ACL 深度检查
+        acl_tl = self._calculate_acl_threat_level(modified_files)
+        effective_tl = max(acl_tl, context_threat_level)
+        
+        if effective_tl >= 4:
             return {
                 "strategy": "MANUAL",
-                "reason": f"[@Devil] 变更涉及系统核心: {core_files}。禁止自动合并。",
-                "target": "STAGING"
-            }
-
-        # 2. 威胁等级检查
-        if threat_level >= 4:
-            return {
-                "strategy": "MANUAL",
-                "reason": f"[@Devil] 当前环境威胁等级过高 (TL{threat_level})。代码演化需人类授权。",
-                "target": "STAGING"
+                "reason": f"[@Devil] 变更涉及核心防线或高危操作 (TL{effective_tl})。禁止自动合并。",
+                "target": "STAGING",
+                "assessed_tl": effective_tl
             }
 
         # 3. 默认允许自动闭环
         return {
             "strategy": "AUTO",
-            "reason": "[@Devil] 变更位于功能域边缘，风险受控。执行自动收敛。",
-            "target": "MASTER"
+            "reason": f"[@Devil] 变更 (TL{effective_tl}) 风险受控。执行自动收敛。",
+            "target": "MASTER",
+            "assessed_tl": effective_tl
         }
 
     def audit_change(self, agent_id: str, diff_data: dict[str, Any]) -> dict[str, Any]:

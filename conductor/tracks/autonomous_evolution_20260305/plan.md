@@ -10,10 +10,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 记忆深度层' (Protocol in workflow.md)
 
 ## Phase 2: 智能进化层 - 自主演化闭环 (Genesis Recursion)
-- [ ] Task: 演化风险评估器
-    - [ ] 实现 `EvolutionRiskEvaluator`，根据变更文件的 ACL 深度计算 Threat Level。
-- [ ] Task: 演化循环引擎
-    - [ ] 实现 `AutonomousEvolver`：Arena 失败用例 -> LLM 生成补丁 -> @Devil 审计 -> 动态热加载/替换。
+- [x] Task: 演化风险评估器 [commit_pending]
+    - [x] 实现 `EvolutionRiskEvaluator`，根据变更文件的 ACL 深度计算 Threat Level。
+- [x] Task: 演化循环引擎 [commit_pending]
+    - [x] 实现 `AutonomousEvolver`：Arena 失败用例 -> LLM 生成补丁 -> @Devil 审计 -> 动态热加载/替换。
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: 智能进化层' (Protocol in workflow.md)
 
 ## Phase 3: 物理扩张层 - 多脑 P2P 协议 (P2P Neural Net)
