@@ -9,7 +9,7 @@
     - [x] 针对 `eu_ledger` 的 `agent_id` 和 `task_id` 进行索引优化。
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 存储脉轮调优' (Protocol in workflow.md)
 
-## Phase 2: 核心链路异步化 (Async Microkernel)
+## Phase 2: 核心链路异步化 (Async Microkernel) [checkpoint: 907936f]
 - [x] Task: 异步路由协议改造 [3ea23c5]
     - [x] 将 `URIRouter.resolve` 和 `URIRouter.call` 升级为异步方法。
     - [x] 更新 `ExecutionCoordinator.call` 支持异步调用流。
