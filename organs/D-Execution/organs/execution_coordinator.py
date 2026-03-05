@@ -112,6 +112,21 @@ class ExecutionCoordinator(BaseMembrane):
 
         start_time = time.time()
         
+        # Task Workspace Injection (Harness V2)
+        sandbox_dir = None
+        task_id = None
+        if params and isinstance(params, dict):
+            task_id = params.get("_task_id")
+            if task_id:
+                try:
+                    from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
+                    ws_res = ws_manager.create_workspace(task_id)
+                    if ws_res.get("status") == "success":
+                        sandbox_dir = ws_res.get("path")
+                        params["_sandbox_dir"] = sandbox_dir # 传递给 ToolDispatcher
+                except Exception as e:
+                    print(f"⚠️ [Coordinator] Failed to allocate workspace for {task_id}: {e}")
+
         # 记录执行日志
         log_entry = {
             "timestamp": start_time,
@@ -120,6 +135,7 @@ class ExecutionCoordinator(BaseMembrane):
             "resource": resource,
             "action": action,
             "params": params,
+            "workspace": sandbox_dir
         }
 
         # 路由到对应的处理器
@@ -273,6 +289,18 @@ class ExecutionCoordinator(BaseMembrane):
                     "status": "error",
                     "message": f"Resource is locked by another agent: {lock['agent_id']}",
                 }
+
+        # Task Workspace Injection
+        if params and isinstance(params, dict):
+            task_id = params.get("_task_id")
+            if task_id and "_sandbox_dir" not in params:
+                try:
+                    from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
+                    ws_res = ws_manager.create_workspace(task_id)
+                    if ws_res.get("status") == "success":
+                        params["_sandbox_dir"] = ws_res.get("path")
+                except Exception:
+                    pass
 
         # 2. 记录调用来源
         log_entry = {

@@ -13,9 +13,9 @@
 - [x] Task: Git Worktree 管理器 [5ef9b1a]
     - [x] 创建 `nucleus/Z-Microkernel/engine/workspace_manager.py`。
     - [x] 封装 `git worktree add <path> <branch>` 与清理逻辑。
-- [ ] Task: D-Execution 环境挂载
-    - [ ] 升级 `Coordinator` 与 `AgentOrchestrator`，在分配复杂任务时，动态注入 Workspace 路径。
-    - [ ] 确保 `ToolDispatcher` 限制命令只能在该 Workspace 内执行。
+- [x] Task: D-Execution 环境挂载 [commit_pending]
+    - [x] 升级 `Coordinator` 与 `AgentOrchestrator`，在分配复杂任务时，动态注入 Workspace 路径。
+    - [x] 确保 `ToolDispatcher` 限制命令只能在该 Workspace 内执行。
 - [ ] Task: 认知冲击与回档机制
     - [ ] 升级 `ImmunityGuard`：当决定冻结或回档时，不仅清理 Worktree，还要向 Trace 注入特殊的 `CognitiveShock` 反馈流。
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: 深度隔离' (Protocol in workflow.md)
