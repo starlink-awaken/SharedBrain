@@ -22,3 +22,4 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: Harness V2 - 深度确定性与认知护栏**
 *Link: [./tracks/harness_v2_20260304/](./tracks/harness_v2_20260304/)*
+\n---\n\n- [ ] **Track: 全域自主演化与知识图谱强化 (Omni-Autonomous Evolution & Knowledge Graph)**\n*Link: [./tracks/autonomous_evolution_20260305/](./tracks/autonomous_evolution_20260305/)*\n
