@@ -26,12 +26,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from pathlib import Path as P
 
+_log = logging.getLogger(__name__)
+sys.path.insert(
+
 # Inject nucleus paths
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # Import GraphStore types
 try:
@@ -879,7 +886,7 @@ class SmartTestSelector(BaseMembrane):
 
         except Exception as e:
             if os.environ.get("BOS_DEBUG"):
-                print(f"⚠️ [SmartTestSelector] Failed to parse {file_path}: {e}")
+                _log.info("⚠️ [SmartTestSelector] Failed to parse {file_path}: {e}")
 
         # If no test functions found, treat the file itself as a test
         if not tests:

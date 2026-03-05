@@ -23,14 +23,23 @@ from dataclasses import dataclass, field
 from pathlib import Path as P
 from typing import Any
 
+_log = logging.getLogger(__name__)
+    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 
 from base_membrane import BaseMembrane
 
+_log = logging.getLogger(__name__)
+
 # Import GraphStore types
 from graph_store import Entity, GraphStore, Relation
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 @dataclass

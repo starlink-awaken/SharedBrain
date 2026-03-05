@@ -17,6 +17,9 @@ from __future__ import annotations
 
 import hashlib
 
+_log = logging.getLogger(__name__)
+import sys
+
 # Inject nucleus paths
 import sys
 import time
@@ -24,14 +27,22 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path as P
 
+_log = logging.getLogger(__name__)
+
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 
 from base_membrane import BaseMembrane
 
+_log = logging.getLogger(__name__)
+
 # Import from graph_store
 from .graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 @dataclass
@@ -362,7 +373,7 @@ class GraphusionEngine(BaseMembrane):
         candidates = self.graph_store.get_candidate_entities(source_file)
 
         if verbose:
-            print(f"Found {len(candidates)} candidate entities")
+            _log.info("Found {len(candidates)} candidate entities")
 
         # Phase 1: Fuse entities
         for candidate in candidates:
@@ -375,7 +386,7 @@ class GraphusionEngine(BaseMembrane):
                 result.entities_merged += 1
 
                 if verbose:
-                    print(f"  Merged: {candidate.name} -> {merged.name}")
+                    _log.info("  Merged: {candidate.name} -> {merged.name}")
             else:
                 # Create new canonical entity
                 new_entity = self.create_canonical_entity(candidate)
@@ -384,13 +395,13 @@ class GraphusionEngine(BaseMembrane):
                 result.entities_created += 1
 
                 if verbose:
-                    print(f"  Created: {new_entity.name}")
+                    _log.info("  Created: {new_entity.name}")
 
         # Phase 2: Fuse relations
         candidate_relations = self.graph_store.get_candidate_relations(source_file)
 
         if verbose:
-            print(f"Found {len(candidate_relations)} candidate relations")
+            _log.info("Found {len(candidate_relations)} candidate relations")
 
         for candidate_rel in candidate_relations:
             canonical_rel = self.resolve_relation(candidate_rel, entity_id_map)
@@ -401,11 +412,11 @@ class GraphusionEngine(BaseMembrane):
                 if existing and existing.created_at < canonical_rel.created_at:
                     result.relations_merged += 1
                     if verbose:
-                        print(f"  Merged relation: {candidate_rel.relation_type}")
+                        _log.info("  Merged relation: {candidate_rel.relation_type}")
                 else:
                     result.relations_created += 1
                     if verbose:
-                        print(f"  Created relation: {candidate_rel.relation_type}")
+                        _log.info("  Created relation: {candidate_rel.relation_type}")
 
         # Cleanup
         if source_file:

@@ -16,10 +16,17 @@ import json
 import os
 import sqlite3
 
+_log = logging.getLogger(__name__)
+import sys
+
 # Handle BaseMembrane import correctly
 import sys
 import uuid
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])

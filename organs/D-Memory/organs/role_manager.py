@@ -25,6 +25,13 @@ from datetime import datetime, timezone
 from role_cache import RoleCache
 from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
 from role_storage import RoleStorage, RoleStorageError
+import logging
+
+_log = logging.getLogger(__name__)
+
+class RoleManagerError(Exception):
+    """Base exception for RoleManager"""
+
 
 
 class RoleManagerError(Exception):

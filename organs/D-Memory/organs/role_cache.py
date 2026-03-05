@@ -24,6 +24,13 @@ from collections import OrderedDict
 from threading import RLock
 
 from role_profile import RoleProfile
+import logging
+
+_log = logging.getLogger(__name__)
+
+class RoleCache:
+    """
+
 
 
 class RoleCache:

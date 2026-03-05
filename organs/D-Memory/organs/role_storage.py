@@ -29,6 +29,9 @@ from datetime import datetime, timezone
 
 from role_profile import RoleProfile, RoleType
 
+_log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
+
 # Configure logging
 logger = logging.getLogger(__name__)
 

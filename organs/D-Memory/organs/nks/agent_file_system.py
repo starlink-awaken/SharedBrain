@@ -20,6 +20,9 @@ import hashlib
 import json
 import sqlite3
 
+_log = logging.getLogger(__name__)
+import sys
+
 # Inject nucleus paths
 import sys
 import time
@@ -28,11 +31,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from pathlib import Path as P
 
+_log = logging.getLogger(__name__)
+
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 @dataclass

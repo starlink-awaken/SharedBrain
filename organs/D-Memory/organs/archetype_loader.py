@@ -34,6 +34,12 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+import logging
+
+_log = logging.getLogger(__name__)
+# 项目根目录（支持环境变量覆盖）
+_PROJECT_ROOT = Path(os.environ.get("BOS_ROOT", str(Path(__file__).parent.parent.parent)))
+
 
 # 项目根目录（支持环境变量覆盖）
 _PROJECT_ROOT = Path(os.environ.get("BOS_ROOT", str(Path(__file__).parent.parent.parent)))

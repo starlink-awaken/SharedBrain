@@ -28,6 +28,12 @@ import sys
 from enum import Enum
 from pathlib import Path
 from typing import Protocol
+import logging
+
+_log = logging.getLogger(__name__)
+_parent = Path(__file__).parent
+if str(_parent) not in sys.path:
+
 
 _parent = Path(__file__).parent
 if str(_parent) not in sys.path:

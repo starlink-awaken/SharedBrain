@@ -39,8 +39,15 @@ import sys
 import time
 from typing import Any
 
+_log = logging.getLogger(__name__)
+from base_membrane import BaseMembrane
+
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class InformationPipeline(BaseMembrane):
@@ -104,7 +111,7 @@ class InformationPipeline(BaseMembrane):
 
             conn.commit()
 
-        print("[*] InformationPipeline initialized")
+        _log.info("[*] InformationPipeline initialized")
 
     def acquire(self, source: dict) -> dict[str, Any]:
         """
@@ -152,7 +159,7 @@ class InformationPipeline(BaseMembrane):
             self._log_acquisition(source, data_size, energy_cost)
 
             duration = time.time() - start_time
-            print(f"✅ [Pipeline] Acquired {data_size} bytes from {source_type} ({duration:.2f}s)")
+            _log.info("✅ [Pipeline] Acquired {data_size} bytes from {source_type} ({duration:.2f}s)")
 
             return {
                 "status": "success",
@@ -167,7 +174,7 @@ class InformationPipeline(BaseMembrane):
             }
 
         except Exception as e:
-            print(f"❌ [Pipeline] Acquisition failed: {e}")
+            _log.info("❌ [Pipeline] Acquisition failed: {e}")
             return {"status": "error", "message": str(e)}
 
     def _acquire_document(self, path: str) -> str:
@@ -265,12 +272,12 @@ class InformationPipeline(BaseMembrane):
                 self._log_distribution(info, recipient, True)
                 delivered.append(recipient)
 
-            print(f"✅ [Pipeline] Distributed to {len(delivered)} recipients")
+            _log.info("✅ [Pipeline] Distributed to {len(delivered)} recipients")
 
             return {"status": "success", "delivered": delivered, "failed": failed}
 
         except Exception as e:
-            print(f"❌ [Pipeline] Distribution failed: {e}")
+            _log.info("❌ [Pipeline] Distribution failed: {e}")
             return {"status": "error", "message": str(e)}
 
     def _calculate_energy_cost(self, data_size: int) -> float:
@@ -302,12 +309,12 @@ class InformationPipeline(BaseMembrane):
     def _log_filtering(self, data: dict, quality_score: float, passed: bool) -> None:
         """记录过滤日志"""
         # 简化实现：可以扩展为记录到数据库
-        print(f"🔍 [Pipeline] Filter: quality={quality_score:.2f}, passed={passed}")
+        _log.info("🔍 [Pipeline] Filter: quality={quality_score:.2f}, passed={passed}")
 
     def _log_distribution(self, info: dict, recipient: str, success: bool) -> None:
         """记录分发日志"""
         # 简化实现：可以扩展为记录到数据库
-        print(f"📤 [Pipeline] Distribute to {recipient}: {'success' if success else 'failed'}")
+        _log.info("📤 [Pipeline] Distribute to {recipient}: {'success' if success else 'failed'}")
 
     def get_statistics(self) -> dict[str, Any]:
         """

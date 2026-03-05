@@ -40,8 +40,15 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+_log = logging.getLogger(__name__)
+from base_membrane import BaseMembrane
+
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 @dataclass
@@ -140,7 +147,7 @@ class SmartCacheManager(BaseMembrane):
         # 从数据库加载缓存
         self._load_cache()
 
-        print(
+        _log.info(
             f"[*] SmartCacheManager initialized (max_size: {self.max_size_bytes / 1024 / 1024:.1f}MB)"
         )
 
@@ -165,13 +172,13 @@ class SmartCacheManager(BaseMembrane):
                         self._cache[entry.key] = entry
                         self._total_size += entry.size_bytes
                     except Exception as e:
-                        print(f"⚠️ [Cache] Failed to load entry {row['key']}: {e}")
+                        _log.info("⚠️ [Cache] Failed to load entry {row['key']}: {e}")
 
-            print(
+            _log.info(
                 f"📦 [Cache] Loaded {len(self._cache)} entries ({self._total_size / 1024 / 1024:.2f}MB)"
             )
         except Exception as e:
-            print(f"⚠️ [Cache] Failed to load cache: {e}")
+            _log.info("⚠️ [Cache] Failed to load cache: {e}")
 
     def get(self, key: str) -> Any | None:
         """
@@ -214,7 +221,7 @@ class SmartCacheManager(BaseMembrane):
         try:
             serialized = json.dumps(value)
         except Exception as e:
-            print(f"❌ [Cache] Failed to serialize value for key '{key}': {e}")
+            _log.info("❌ [Cache] Failed to serialize value for key '{key}': {e}")
             return False
 
         size_bytes = len(serialized.encode("utf-8"))
@@ -303,7 +310,7 @@ class SmartCacheManager(BaseMembrane):
                 conn.execute("DELETE FROM cache_entries WHERE key = ?", (entry.key,))
                 conn.commit()
 
-        print(f"🗑️ [Cache] Evicted {evicted_count} entries (freed {freed_space / 1024:.2f}KB)")
+        _log.info("🗑️ [Cache] Evicted {evicted_count} entries (freed {freed_space / 1024:.2f}KB)")
 
     def _save_entry(self, entry: CacheEntry) -> None:
         """保存缓存条目到数据库"""
@@ -329,7 +336,7 @@ class SmartCacheManager(BaseMembrane):
                 )
                 conn.commit()
         except Exception as e:
-            print(f"⚠️ [Cache] Failed to save entry {entry.key}: {e}")
+            _log.info("⚠️ [Cache] Failed to save entry {entry.key}: {e}")
 
     def _update_entry(self, entry: CacheEntry) -> None:
         """更新缓存条目"""
@@ -345,7 +352,7 @@ class SmartCacheManager(BaseMembrane):
                 )
                 conn.commit()
         except Exception as e:
-            print(f"⚠️ [Cache] Failed to update entry {entry.key}: {e}")
+            _log.info("⚠️ [Cache] Failed to update entry {entry.key}: {e}")
 
     def get_statistics(self) -> dict[str, Any]:
         """
@@ -449,7 +456,7 @@ class SmartCacheManager(BaseMembrane):
             conn.execute("DELETE FROM cache_entries")
             conn.commit()
 
-        print("🗑️ [Cache] Cache cleared")
+        _log.info("🗑️ [Cache] Cache cleared")
 
     def validate_internal_state(self) -> bool:
         """验证内部状态"""

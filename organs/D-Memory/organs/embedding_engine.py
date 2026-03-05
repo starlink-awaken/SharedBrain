@@ -15,6 +15,13 @@ Tags:
 import os
 
 import numpy as np
+import logging
+
+_log = logging.getLogger(__name__)
+
+class EmbeddingEngine:
+    _instance = None
+
 
 
 class EmbeddingEngine:
@@ -33,10 +40,10 @@ class EmbeddingEngine:
 
                 # Use a small, fast model by default
                 model_name = os.environ.get("BOS_EMBEDDING_MODEL", "all-MiniLM-L6-v2")
-                print(f"🧠 [EmbeddingEngine] Loading model {model_name}...")
+                _log.info("🧠 [EmbeddingEngine] Loading model {model_name}...")
                 self._model = SentenceTransformer(model_name)
             except ImportError:
-                print(
+                _log.info(
                     "⚠️ [EmbeddingEngine] sentence-transformers not installed. Embeddings disabled."
                 )
                 self._model = "DISABLED"

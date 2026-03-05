@@ -42,6 +42,12 @@ from pathlib import Path
 from typing import Any
 
 from archetype_loader import ArchetypeLoader, get_archetype_loader
+import logging
+
+_log = logging.getLogger(__name__)
+_sys.path.insert(0, "nucleus/Z-Microkernel/organs")
+try:
+
 
 _sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 try:

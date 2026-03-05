@@ -18,10 +18,15 @@ from __future__ import annotations
 import hashlib
 import re
 
+_log = logging.getLogger(__name__)
+import sys
+
 # Inject nucleus paths
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path as P
+
+_log = logging.getLogger(__name__)
 
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
@@ -29,8 +34,14 @@ sys.path.insert(
 
 from base_membrane import BaseMembrane
 
+_log = logging.getLogger(__name__)
+
 # Import from graph_store
 from .graph_store import CandidateEntity, CandidateRelation
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 @dataclass

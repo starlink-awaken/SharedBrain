@@ -24,6 +24,9 @@ import os
 import time
 import uuid
 
+_log = logging.getLogger(__name__)
+    import lancedb
+
 try:
     import lancedb
     from sentence_transformers import SentenceTransformer

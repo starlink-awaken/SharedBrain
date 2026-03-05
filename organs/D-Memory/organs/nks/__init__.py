@@ -43,6 +43,9 @@ from nks.doc_extractor import DocExtractor
 from nks.code_extractor import CodeExtractor
 from nks.axiom_extractor import AxiomExtractor
 
+_log = logging.getLogger(__name__)
+agentfs = AgentFileSystem(root_dir="/tmp/nks_store")
+
 # Initialize layers
 agentfs = AgentFileSystem(root_dir="/tmp/nks_store")
 graph_store = GraphStore(db_path="/tmp/nks_store/graph.db")
@@ -74,20 +77,30 @@ from .agent_file_system import AgentFileSystem, FileNode, OperationLog, Snapshot
 from .axiom_extractor import AxiomExtractionResult, AxiomExtractor
 from .code_extractor import CodeExtractionResult, CodeExtractor
 
+_log = logging.getLogger(__name__)
+
 # Extractors
 from .doc_extractor import DocExtractionResult, DocExtractor
+
+_log = logging.getLogger(__name__)
 
 # Layer S: Structure Graph
 from .graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
 from .graphusion_engine import ConflictResolution, EntityMatcher, FusionResult, GraphusionEngine
 from .impact_analyzer import ImpactAnalyzer, ImpactReport
 
+_log = logging.getLogger(__name__)
+
 # Incremental Indexer
 from .incremental_indexer import FileSignature, IncrementalIndexer, IndexingResult
 from .parallel_extractor import BatchExtractionResult, ParallelExtractor
 
+_log = logging.getLogger(__name__)
+
 # Layer P: Policy Engine
 from .policy_parser import (
+
+_log = logging.getLogger(__name__)
     AccessDecision,
     AccessLevel,
     AccessRequest,
@@ -99,6 +112,8 @@ from .policy_parser import (
 
 # Semantic Search
 from .semantic_search import (
+
+_log = logging.getLogger(__name__)
     EmbeddingCache,
     EmbeddingManager,
     SearchResult,
@@ -107,6 +122,8 @@ from .semantic_search import (
     quick_search,
 )
 from .smart_test_selector import (
+
+_log = logging.getLogger(__name__)
     SelectionHistoryRecord,
     SelectionItem,
     SelectionReport,
@@ -114,6 +131,8 @@ from .smart_test_selector import (
     SmartTestSelector,
 )
 from .tree_sitter_extractor import TreeSitterExtractionResult, TreeSitterExtractor
+
+_log = logging.getLogger(__name__)
 
 __all__ = [
     # Layer M

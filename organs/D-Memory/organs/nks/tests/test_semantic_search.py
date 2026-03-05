@@ -19,6 +19,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+_log = logging.getLogger(__name__)
+sys.path.insert(
+
 # Setup paths
 sys.path.insert(
     0,
@@ -34,6 +37,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np
 import pytest
 from graph_store import Entity, GraphStore, Relation
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 # Mock EmbeddingManager for testing (no model loading)

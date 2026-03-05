@@ -29,6 +29,13 @@ import sqlite3
 import time
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
+import logging
+
+_log = logging.getLogger(__name__)
+
+class _Tombstone(NamedTuple):
+    key: str
+
 
 
 class _Tombstone(NamedTuple):
@@ -423,7 +430,7 @@ class HoloMemory(BaseMembrane):
                     (fts_query, limit),
                 ).fetchall()
             except sqlite3.OperationalError as e:
-                print(f"⚠️ [HoloMemory] FTS search error: {e}")
+                _log.info("⚠️ [HoloMemory] FTS search error: {e}")
                 return []
 
             # Update access count
@@ -452,7 +459,7 @@ class HoloMemory(BaseMembrane):
             import numpy as np
             from embedding_engine import EmbeddingEngine
         except ImportError:
-            print("⚠️ [HoloMemory] semantic_search requires numpy and embedding_engine.")
+            _log.info("⚠️ [HoloMemory] semantic_search requires numpy and embedding_engine.")
             return []
 
         engine = EmbeddingEngine()

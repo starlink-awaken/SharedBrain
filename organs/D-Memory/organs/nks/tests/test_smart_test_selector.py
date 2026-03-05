@@ -19,6 +19,9 @@ import tempfile
 import time
 from pathlib import Path
 
+_log = logging.getLogger(__name__)
+sys.path.insert(
+
 # Inject paths
 sys.path.insert(
     0,
@@ -33,6 +36,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
 from smart_test_selector import (
+
+_log = logging.getLogger(__name__)
     SelectionItem,
     SelectionReport,
     SelectionTestInfo,
@@ -47,7 +52,7 @@ try:
     HAS_GRAPHSTORE = True
 except ImportError:
     HAS_GRAPHSTORE = False
-    print("⚠️ GraphStore not available, some tests will be skipped")
+    _log.info("⚠️ GraphStore not available, some tests will be skipped")
 
 
 @pytest.fixture
@@ -328,6 +333,10 @@ class TestClass:
         test_file.write_text(
             """
 import pytest
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 @pytest.fixture
 def setup():

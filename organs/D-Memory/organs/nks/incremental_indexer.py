@@ -26,13 +26,22 @@ from pathlib import Path
 from pathlib import Path as P
 from typing import Any
 
+_log = logging.getLogger(__name__)
+sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+
 # Inject nucleus paths
 sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
 
 from base_membrane import BaseMembrane
 
+_log = logging.getLogger(__name__)
+
 # Import from graph_store
 from .graph_store import GraphStore
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # Import from tree_sitter_extractor
 try:
@@ -168,7 +177,7 @@ class IncrementalIndexer(BaseMembrane):
                     sha256_hash.update(chunk)
         except OSError as e:
             if os.environ.get("BOS_DEBUG"):
-                print(f"⚠️ [IncrementalIndexer] Failed to hash {file_path}: {e}")
+                _log.info("⚠️ [IncrementalIndexer] Failed to hash {file_path}: {e}")
             return None
 
         return FileSignature(
@@ -367,7 +376,7 @@ class IncrementalIndexer(BaseMembrane):
                 error_msg = f"Error indexing {file_path}: {str(e)}"
                 result.errors.append(error_msg)
                 if os.environ.get("BOS_DEBUG"):
-                    print(f"⚠️ [IncrementalIndexer] {error_msg}")
+                    _log.info("⚠️ [IncrementalIndexer] {error_msg}")
 
         result.duration_seconds = time.time() - start_time
         return result
@@ -413,7 +422,7 @@ class IncrementalIndexer(BaseMembrane):
                 deleted_count += 1
 
                 if os.environ.get("BOS_DEBUG"):
-                    print(f"🗑️ [IncrementalIndexer] Cleaned up deleted file: {tracked_path}")
+                    _log.info("🗑️ [IncrementalIndexer] Cleaned up deleted file: {tracked_path}")
 
         return deleted_count
 
@@ -468,7 +477,7 @@ class IncrementalIndexer(BaseMembrane):
             conn.execute("DELETE FROM file_signatures")
 
         if os.environ.get("BOS_DEBUG"):
-            print("🔄 [IncrementalIndexer] Index reset - all signatures cleared")
+            _log.info("🔄 [IncrementalIndexer] Index reset - all signatures cleared")
 
         return True
 

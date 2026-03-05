@@ -18,6 +18,9 @@ import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
+_log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
+
 # Configure logging
 logger = logging.getLogger(__name__)
 

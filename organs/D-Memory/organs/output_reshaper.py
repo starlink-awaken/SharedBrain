@@ -43,6 +43,9 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+_log = logging.getLogger(__name__)
+if "BOS_ROOT" in os.environ:
+
 # Import Interface
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
@@ -50,6 +53,10 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
 
 from nucleus.interfaces import IOrgan
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # =============================================================================
 # 1. 常量定义
@@ -605,8 +612,8 @@ def reshape_output(
 
     Example:
         >>> result = reshape_output(long_text)
-        >>> print(result.compressed_output)
-        >>> print(f"Strategy: {result.strategy_used.value}")
+        >>> _log.info(result.compressed_output)
+        >>> _log.info("Strategy: {result.strategy_used.value}")
     """
     reshaper = OutputReshaper(llm_provider=llm_provider, **kwargs)
     return reshaper.reshape(output, context)

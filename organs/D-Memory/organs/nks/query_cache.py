@@ -26,6 +26,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+_log = logging.getLogger(__name__)
+sys.path.insert(
+
 # Inject nucleus paths
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
@@ -34,8 +37,14 @@ sys.path.insert(
 from base_membrane import BaseMembrane
 from graph_store import Entity, Relation
 
+_log = logging.getLogger(__name__)
+
 # Import GraphQueryEngine types
 from query_engine import CallGraphNode, CentralityScore, GraphQueryEngine, PathResult
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 @dataclass

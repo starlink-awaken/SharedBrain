@@ -16,6 +16,9 @@ Tags:
 """
 from __future__ import annotations
 
+_log = logging.getLogger(__name__)
+import sys
+
 # Inject nucleus paths
 import sys
 import threading
@@ -26,6 +29,8 @@ from dataclasses import dataclass, field
 from pathlib import Path as P
 from typing import Any
 
+_log = logging.getLogger(__name__)
+
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
@@ -34,6 +39,10 @@ sys.path.insert(
 )
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 try:
     import psutil

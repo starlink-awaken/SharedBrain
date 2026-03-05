@@ -30,11 +30,16 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+_log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
+
 # Configure logging
 logger = logging.getLogger(__name__)
 
 # Import EnergyLedger
 import sys as _sys
+
+_log = logging.getLogger(__name__)
 
 _parent = Path(__file__).parent
 _organs_path = _parent

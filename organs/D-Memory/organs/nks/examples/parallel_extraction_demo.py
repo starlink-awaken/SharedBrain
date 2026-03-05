@@ -20,10 +20,17 @@ import tempfile
 import time
 from pathlib import Path
 
+_log = logging.getLogger(__name__)
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+
 # Add parent of nks to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from nks.parallel_extractor import ParallelExtractor
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 def create_sample_files(directory: Path, count: int = 20) -> list[str]:
@@ -73,86 +80,86 @@ def helper_function_{i}(items: list) -> dict:
 
 def main():
     """Run the parallel extraction demo."""
-    print("=" * 60)
-    print("ParallelExtractor Demo - NKS Batch Processing")
-    print("=" * 60)
+    _log.info("=" * 60)
+    _log.info("ParallelExtractor Demo - NKS Batch Processing")
+    _log.info("=" * 60)
 
     # Create temporary directory with sample files
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_path = Path(tmp_dir)
 
-        print("\n1. Creating sample Python files...")
+        _log.info("\n1. Creating sample Python files...")
         file_paths = create_sample_files(tmp_path, count=20)
-        print(f"   Created {len(file_paths)} sample files")
+        _log.info("   Created {len(file_paths)} sample files")
 
         # Initialize extractor
-        print("\n2. Initializing ParallelExtractor...")
+        _log.info("\n2. Initializing ParallelExtractor...")
         extractor = ParallelExtractor(max_workers=4)
-        print(f"   Workers: {extractor.max_workers}")
-        print(f"   CPU count: {extractor.get_stats()['cpu_count']}")
+        _log.info("   Workers: {extractor.max_workers}")
+        _log.info("   CPU count: {extractor.get_stats()['cpu_count']}")
 
         # Run parallel extraction
-        print("\n3. Running parallel extraction...")
+        _log.info("\n3. Running parallel extraction...")
         start_time = time.time()
         result = extractor.extract_batch(file_paths, show_progress=True)
         parallel_time = time.time() - start_time
 
-        print("\n   Parallel Results:")
-        print(f"   - Files processed: {result.successful}/{result.total_files}")
-        print(f"   - Failed: {len(result.failed)}")
-        print(f"   - Entities extracted: {len(result.entities)}")
-        print(f"   - Relations extracted: {len(result.relations)}")
-        print(f"   - Duration: {result.duration_seconds:.2f}s")
-        print(f"   - Files/second: {result.total_files / result.duration_seconds:.1f}")
+        _log.info("\n   Parallel Results:")
+        _log.info("   - Files processed: {result.successful}/{result.total_files}")
+        _log.info("   - Failed: {len(result.failed)}")
+        _log.info("   - Entities extracted: {len(result.entities)}")
+        _log.info("   - Relations extracted: {len(result.relations)}")
+        _log.info("   - Duration: {result.duration_seconds:.2f}s")
+        _log.info("   - Files/second: {result.total_files / result.duration_seconds:.1f}")
 
         # Run sequential extraction for comparison
-        print("\n4. Running sequential extraction for comparison...")
+        _log.info("\n4. Running sequential extraction for comparison...")
         extractor.reset_stats()
 
         start_time = time.time()
         seq_result = extractor.extract_batch_sequential(file_paths, show_progress=False)
         sequential_time = time.time() - start_time
 
-        print("\n   Sequential Results:")
-        print(f"   - Duration: {sequential_time:.2f}s")
-        print(f"   - Files/second: {seq_result.total_files / sequential_time:.1f}")
+        _log.info("\n   Sequential Results:")
+        _log.info("   - Duration: {sequential_time:.2f}s")
+        _log.info("   - Files/second: {seq_result.total_files / sequential_time:.1f}")
 
         # Performance comparison
-        print("\n5. Performance Comparison:")
+        _log.info("\n5. Performance Comparison:")
         if parallel_time < sequential_time:
             speedup = sequential_time / parallel_time
-            print(f"   ✓ Parallel is {speedup:.1f}x faster")
+            _log.info("   ✓ Parallel is {speedup:.1f}x faster")
         else:
             overhead = parallel_time / sequential_time
-            print(f"   ℹ Sequential is {overhead:.1f}x faster (small file overhead)")
+            _log.info("   ℹ Sequential is {overhead:.1f}x faster (small file overhead)")
 
         # Show extracted entity types
-        print("\n6. Extracted Entity Summary:")
+        _log.info("\n6. Extracted Entity Summary:")
         entity_types: dict[str, int] = {}
         for entity in result.entities:
             etype = entity.properties.get("type", "unknown")
             entity_types[etype] = entity_types.get(etype, 0) + 1
 
         for etype, count in sorted(entity_types.items()):
-            print(f"   - {etype}: {count}")
+            _log.info("   - {etype}: {count}")
 
         # Show a sample entity
         if result.entities:
-            print("\n7. Sample Entity:")
+            _log.info("\n7. Sample Entity:")
             sample = result.entities[0]
-            print(f"   - Name: {sample.name}")
-            print(f"   - ID: {sample.entity_id}")
-            print(f"   - Type: {sample.properties.get('type', 'unknown')}")
-            print(f"   - Source: {sample.source_file}")
+            _log.info("   - Name: {sample.name}")
+            _log.info("   - ID: {sample.entity_id}")
+            _log.info("   - Type: {sample.properties.get('type', 'unknown')}")
+            _log.info("   - Source: {sample.source_file}")
 
         # Health check
-        print("\n8. Health Check:")
+        _log.info("\n8. Health Check:")
         healthy = extractor.ping()
-        print(f"   - Status: {'✓ HEALTHY' if healthy else '✗ UNHEALTHY'}")
+        _log.info("   - Status: {'✓ HEALTHY' if healthy else '✗ UNHEALTHY'}")
 
-    print("\n" + "=" * 60)
-    print("Demo complete!")
-    print("=" * 60)
+    _log.info("\n" + "=" * 60)
+    _log.info("Demo complete!")
+    _log.info("=" * 60)
 
 
 if __name__ == "__main__":

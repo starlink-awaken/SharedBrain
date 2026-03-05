@@ -16,6 +16,9 @@ Tags:
 """
 from __future__ import annotations
 
+_log = logging.getLogger(__name__)
+import sys
+
 # Inject nucleus paths
 import sys
 import time
@@ -24,6 +27,8 @@ from dataclasses import dataclass, field
 from multiprocessing import cpu_count
 from pathlib import Path as P
 from typing import Any, TypeVar
+
+_log = logging.getLogger(__name__)
 
 # Add parent of nks to path to allow 'import nks'
 nks_parent = str(P(__file__).parent.parent)
@@ -39,6 +44,10 @@ sys.path.insert(
 
 from base_membrane import BaseMembrane
 from graph_store import CandidateEntity, CandidateRelation
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # Optional tqdm for progress tracking
 try:
@@ -57,7 +66,7 @@ except ImportError:
             self.desc = desc
             self.n = 0
             if desc:
-                print(f"[{desc}] Starting batch of {total} items...")
+                _log.info("[{desc}] Starting batch of {total} items...")
 
         def update(self, n: int = 1) -> None:
             self.n += n
@@ -69,7 +78,7 @@ except ImportError:
             return self
 
         def __exit__(self, *args: Any) -> None:
-            print(f"[{self.desc}] Completed {self.n}/{self.total} items")
+            _log.info("[{self.desc}] Completed {self.n}/{self.total} items")
 
 
 # Type variable for extractor classes
@@ -284,7 +293,7 @@ class ParallelExtractor(BaseMembrane):
         >>> extractor = ParallelExtractor(max_workers=4)
         >>> files = ["a.py", "b.py", "c.py"]
         >>> result = extractor.extract_batch(files)
-        >>> print(f"Extracted {len(result.entities)} entities")
+        >>> _log.info("Extracted {len(result.entities)} entities")
     """
 
     def __init__(self, max_workers: int | None = None):

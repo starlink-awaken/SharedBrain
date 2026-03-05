@@ -30,6 +30,9 @@ from typing import Any
 
 from role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 
+_log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
+
 # Configure logging
 logger = logging.getLogger(__name__)
 

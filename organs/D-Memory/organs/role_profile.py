@@ -24,6 +24,13 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class RoleType(Enum):
+    """角色类型枚举"""
+
 
 
 class RoleType(Enum):

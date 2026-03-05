@@ -28,6 +28,13 @@ from pathlib import Path
 
 from base_membrane import BaseMembrane
 from cognitive_gateway import Gateway
+import logging
+
+_log = logging.getLogger(__name__)
+
+class KnowledgeDistiller(BaseMembrane):
+    def __init__(self):
+
 
 
 class KnowledgeDistiller(BaseMembrane):
@@ -39,7 +46,7 @@ class KnowledgeDistiller(BaseMembrane):
 
     def distill_intelligence(self, context: str, source_type: str = "general") -> str:
         """[核心] 执行语义提纯"""
-        print(f"🧠 [Distiller] 启动语义提纯 (Source: {source_type})...")
+        _log.info("🧠 [Distiller] 启动语义提纯 (Source: {source_type})...")
 
         prompt = f"""你是一个 B-OS 知识提纯专家。
 请分析以下原始内容，提取出具备“长期价值”的知识点、架构决策或演化模式。
@@ -59,7 +66,7 @@ class KnowledgeDistiller(BaseMembrane):
             self._save_knowledge(distilled_content, source_type)
             return distilled_content
         else:
-            print(f"❌ [Distiller] 提纯失败: {res.get('message')}")
+            _log.info("❌ [Distiller] 提纯失败: {res.get('message')}")
             return ""
 
     def _save_knowledge(self, content: str, source_type: str):
@@ -79,7 +86,7 @@ Source: {source_type}
             content = header + "\n" + content
 
         path.write_text(content, encoding="utf-8")
-        print(f"✅ [Distiller] 提纯产物已落盘: {path}")
+        _log.info("✅ [Distiller] 提纯产物已落盘: {path}")
 
     def validate_internal_state(self) -> bool:
         return True

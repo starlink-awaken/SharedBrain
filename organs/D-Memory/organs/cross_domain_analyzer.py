@@ -40,8 +40,15 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+_log = logging.getLogger(__name__)
+from base_membrane import BaseMembrane
+
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 @dataclass
@@ -146,7 +153,7 @@ class CrossDomainAnalyzer(BaseMembrane):
 
             conn.commit()
 
-        print("[*] CrossDomainAnalyzer initialized")
+        _log.info("[*] CrossDomainAnalyzer initialized")
 
     def discover_relations(self) -> list[DomainRelation]:
         """

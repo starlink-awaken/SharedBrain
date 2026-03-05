@@ -34,6 +34,9 @@ import sqlite3
 import time
 import uuid
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger("bos.memory.gateway")
 
 
