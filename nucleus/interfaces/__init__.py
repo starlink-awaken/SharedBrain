@@ -43,18 +43,7 @@ class IWorker(ABC):
         pass
 
 
-class IRole(ABC):
-    """Interface for Roles (Soul)"""
-
-    @property
-    @abstractmethod
-    def role_id(self) -> str:
-        pass
-
-    @property
-    @abstractmethod
-    def permissions(self) -> Any:
-        pass
+from .role import IRole, Role, SoulSchema
 
 
 class IMemory(ABC):
