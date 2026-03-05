@@ -3,8 +3,7 @@ Thread safety utilities - Mixins for thread-safe operations.
 """
 import asyncio
 import threading
-from contextlib import contextmanager
-from typing import Any
+from typing import Any, Generator, Iterator
 
 
 class ThreadSafeMixin:
@@ -17,12 +16,6 @@ class ThreadSafeMixin:
     @property
     def lock(self) -> threading.RLock:
         return self._lock
-
-    @contextmanager
-    def synchronized(self: Any) -> None:
-        """Context manager for synchronized access."""
-        with self._lock:
-            yield
 
 
 class AsyncSafeMixin:
@@ -38,12 +31,6 @@ class AsyncSafeMixin:
         if self._async_lock is None:
             self._async_lock = asyncio.Lock()
         return self._async_lock
-
-    @contextmanager
-    async def async_synchronized(self: Any) -> None:
-        """Async context manager for synchronized access."""
-        async with await self.async_lock:
-            yield
 
 
 class ReadWriteLock:
@@ -71,19 +58,3 @@ class ReadWriteLock:
 
     def release_write(self) -> None:
         pass  # No-op for single writer
-
-    @contextmanager
-    def read_lock(self) -> None:
-        self.acquire_read()
-        try:
-            yield
-        finally:
-            self.release_read()
-
-    @contextmanager
-    def write_lock(self) -> None:
-        self.acquire_write()
-        try:
-            yield
-        finally:
-            self.release_write()
