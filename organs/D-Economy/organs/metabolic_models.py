@@ -1,3 +1,9 @@
+import time
+_log = logging.getLogger(__name__)
+
+from pydantic import BaseModel, Field
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,10 +27,6 @@ Summary: 'MEMRL 代谢模型：基于 Intent-Experience-Utility (IEU) 三元组�
 """
 # 🔋 MEMRL 代谢模型 (Metabolic Models - MM-01)
 # 源自先祖逻辑: support/trash/excretion_audit/logic/memrl_engine.py
-
-import time
-
-from pydantic import BaseModel, Field
 
 
 class Intent(BaseModel):

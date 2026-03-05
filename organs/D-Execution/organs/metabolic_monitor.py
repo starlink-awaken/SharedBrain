@@ -1,3 +1,8 @@
+from base_membrane import BaseMembrane
+from intent_particle import IntentParticle, MetabolicStage
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,10 +24,6 @@ Constraint: "[!!] METABOLIC_MONITOR_SETTLEMENT"
 Summary: '代谢监控器 (MetabolicMonitor)：负责追踪意图粒子的生命周期，并触发能量结算。'
 ---
 """
-
-from base_membrane import BaseMembrane
-from intent_particle import IntentParticle, MetabolicStage
-import logging
 
 _log = logging.getLogger(__name__)
 

@@ -6,21 +6,23 @@ import json
 from pathlib import Path
 from aiohttp import web
 import socket
+_log = logging.getLogger(__name__)
+
+from organs.D_Gateway.organs.api_gateway import APIGateway, HTTPMethod, APIRoute, APIRequest, APIResponse
+from organs.D_Gateway.organs.oauth2_server import get_oauth2_server
+from organs.D_Gateway.organs.rate_limiter import get_rate_limiter
+from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery
+
+from node_registry import Registry
+
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
 sys.path.insert(0, str(BOS_ROOT))
 
 # Use the symlink-based package paths
-from organs.D_Gateway.organs.api_gateway import APIGateway, HTTPMethod, APIRoute, APIRequest, APIResponse
-from organs.D_Gateway.organs.oauth2_server import get_oauth2_server
-from organs.D_Gateway.organs.rate_limiter import get_rate_limiter
-from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery
-
 # Handle NodeRegistry
 sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-from node_registry import Registry
-
 class TestP2PHandshake(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         # 使用测试数据库

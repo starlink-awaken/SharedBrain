@@ -1,3 +1,10 @@
+import fnmatch
+from typing import Any
+
+from base_membrane import BaseMembrane
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,12 +26,6 @@ Constraint: "[!!] CAPABILITY_MATCHER_STRICT"
 Summary: '能力撮合器 (CapabilityMatcher)：负责将任务粒子的能力需求映射至最合适的角色档案。'
 ---
 """
-
-import fnmatch
-from typing import Any
-
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 # 延迟导入以避免循环依赖，或者假设调用者传入 RoleManager

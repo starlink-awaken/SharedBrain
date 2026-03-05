@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 ---
@@ -18,6 +19,7 @@ Tags:
 import sys
 from pathlib import Path
 from unittest import TestCase
+_log = logging.getLogger(__name__)
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 

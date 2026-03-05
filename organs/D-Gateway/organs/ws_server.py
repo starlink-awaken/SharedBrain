@@ -1,3 +1,16 @@
+import asyncio
+import json
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any
+_log = logging.getLogger(__name__)
+
+from .auth_models import AuthenticatedUser, AuthenticationError
+from .oauth2_server import OAuth2Server
+
+
 # =============================================================================
 # D-Gateway WebSocket Server
 # =============================================================================
@@ -14,14 +27,6 @@ Summary: 'D-Gateway WebSocket Event Server'
 ---
 """
 
-import asyncio
-import json
-import logging
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from datetime import datetime
-from typing import Any
-
 try:
     import websockets
     from websockets.server import WebSocketServerProtocol
@@ -31,9 +36,6 @@ except ImportError:
     WEBSOCKETS_AVAILABLE = False
     logger = logging.getLogger(__name__)
     logger.warning("websockets library not installed. WebSocket features disabled.")
-
-from .auth_models import AuthenticatedUser, AuthenticationError
-from .oauth2_server import OAuth2Server
 
 logger = logging.getLogger(__name__)
 

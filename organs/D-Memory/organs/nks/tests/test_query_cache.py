@@ -1,3 +1,15 @@
+from __future__ import annotations
+
+import sys
+import threading
+import time
+from pathlib import Path
+
+import pytest
+from query_cache import CacheEntry, CachingQueryEngine, QueryCache
+import logging
+
+
 """
 ---
 Type: Test
@@ -13,13 +25,6 @@ Tags:
 - nks
 ---
 """
-from __future__ import annotations
-
-import sys
-import threading
-import time
-from pathlib import Path
-
 _log = logging.getLogger(__name__)
 sys.path.insert(
 
@@ -34,10 +39,6 @@ sys.path.insert(
     ),
 )
 sys.path.insert(0, str(Path(__file__).parent.parent))
-
-import pytest
-from query_cache import CacheEntry, CachingQueryEngine, QueryCache
-import logging
 
 _log = logging.getLogger(__name__)
 

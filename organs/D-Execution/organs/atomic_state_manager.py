@@ -1,3 +1,13 @@
+import logging
+import time
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from threading import Lock
+from typing import Any
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,15 +33,6 @@ Tags:
 - state
 ---
 """
-
-import logging
-import time
-import uuid
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from threading import Lock
-from typing import Any
 
 _log = logging.getLogger(__name__)
 

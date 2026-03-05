@@ -1,3 +1,7 @@
+import os
+import logging
+
+
 """
 ---
 Type: Organ
@@ -27,9 +31,6 @@ Holographic Context Injection (HCI) Engine
 Compiles multi-dimensional context (Role, Rules, Memory, Project Consensus)
 into a dense, non-redundant payload for spawning external CLIs.
 """
-import os
-import logging
-
 _log = logging.getLogger(__name__)
 
 class ContextInjector:

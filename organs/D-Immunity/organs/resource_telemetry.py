@@ -1,3 +1,9 @@
+import re
+
+from base_membrane import BaseMembrane
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,11 +26,6 @@ Constraint: "[!!] TELEMETRY_SSOT"
 """
 # 🩸 算力血糖仪 (Resource Telemetry - RT-01)
 # 职责: 解析 codexbar CLI 输出，实时更新大模型集群的算力水位。
-
-import re
-
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

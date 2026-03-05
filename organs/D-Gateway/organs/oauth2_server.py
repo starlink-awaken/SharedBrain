@@ -1,3 +1,11 @@
+import secrets
+from datetime import datetime, timedelta
+_log = logging.getLogger(__name__)
+
+import jwt
+
+from .auth_models import (
+
 # =============================================================================
 # D-Gateway OAuth2 Server
 # =============================================================================
@@ -14,12 +22,6 @@ Summary: 'D-Gateway OAuth2 Authentication Server'
 ---
 """
 
-import secrets
-from datetime import datetime, timedelta
-
-import jwt
-
-from .auth_models import (
     AuthenticatedUser,
     AuthenticationError,
     AuthorizationError,

@@ -1,3 +1,8 @@
+import os
+import sys
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,10 +25,6 @@ Layer: L4
 # 🧪 测试细胞：细胞膜物理化演示 (Cellularized Demo Organ)
 
 # 接入微内核底座
-import os
-import sys
-import logging
-
 _log = logging.getLogger(__name__)
 try:
     # 尝试直接导入

@@ -1,3 +1,10 @@
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, MutableMapping
+from dataclasses import dataclass
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,12 +26,6 @@ Layer: L3
 """
 # 🛡️ RBAC 权限控制 (Role-Based Access Control)
 # 目的: 实现基于角色的访问控制系统，定义角色、资源、动作和权限策略
-
-from __future__ import annotations
-
-from collections.abc import Iterable, Mapping, MutableMapping
-from dataclasses import dataclass
-import logging
 
 _log = logging.getLogger(__name__)
 Role = str

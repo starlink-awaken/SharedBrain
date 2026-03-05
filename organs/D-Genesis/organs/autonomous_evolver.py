@@ -1,3 +1,11 @@
+import os
+import time
+from typing import Any
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+import logging
+
+
 """
 ---
 Type: Organ
@@ -11,13 +19,6 @@ Tags:
 - auto-metadata
 ---
 """
-
-import os
-import time
-from typing import Any
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 # Ensure BOS_ROOT is in path

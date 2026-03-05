@@ -1,3 +1,7 @@
+from dataclasses import dataclass
+import logging
+
+
 """
 ---
 Type: Organ
@@ -20,9 +24,6 @@ Tags:
 # 外延 ≝ {i | i ∈ D-Immunity ∧ protects(i, System)}
 # 功能 ⊢ {ScanThreats, DetectViolations, HealSystem}
 # =============================================================================
-
-from dataclasses import dataclass
-import logging
 
 _log = logging.getLogger(__name__)
 

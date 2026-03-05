@@ -1,3 +1,19 @@
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import sys
+import time
+from collections import deque
+from dataclasses import dataclass
+from pathlib import Path
+from pathlib import Path as P
+
+from base_membrane import BaseMembrane
+import logging
+
+
 """
 ---
 Type: Organ
@@ -14,18 +30,6 @@ Tags:
 - test-optimization
 ---
 """
-from __future__ import annotations
-
-import json
-import os
-import sqlite3
-import sys
-import time
-from collections import deque
-from dataclasses import dataclass
-from pathlib import Path
-from pathlib import Path as P
-
 _log = logging.getLogger(__name__)
 sys.path.insert(
 
@@ -33,9 +37,6 @@ sys.path.insert(
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
-
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

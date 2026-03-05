@@ -1,3 +1,12 @@
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import sys
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,11 +29,6 @@ Constraint: "[!!] MUTATION_SAFEGUARD"
 """
 # 🛡️ 突变验证器 (Mutation Validator - MV-01)
 # 职责: 物理执行 PT01 协议中的“影子验证”，确保基因突变不会导致系统发育畸形。
-
-import os
-import shutil
-import subprocess
-from pathlib import Path
 
 _log = logging.getLogger(__name__)
 class MutationValidator:
@@ -85,9 +89,6 @@ class MutationValidator:
         except Exception as e:
             return False, str(e)
 
-
-import sys
-import logging
 
 _log = logging.getLogger(__name__)
 

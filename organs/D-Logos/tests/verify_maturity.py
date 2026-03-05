@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 ---
@@ -17,6 +18,7 @@ Tags:
 
 import sys
 from pathlib import Path
+_log = logging.getLogger(__name__)
 
 # 添加项目根目录
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))

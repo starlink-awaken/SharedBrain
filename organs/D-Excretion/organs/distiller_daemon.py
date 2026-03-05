@@ -1,3 +1,12 @@
+import os
+import sys
+import time
+from pathlib import Path
+_log = logging.getLogger(__name__)
+
+from energy_ledger import Ledger
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,16 +28,9 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 ---
 """
 
-import os
-import sys
-import time
-from pathlib import Path
-
 # 导入内部器官
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.append(os.path.join(project_root, "nucleus/Z-Microkernel/organs"))
-
-from energy_ledger import Ledger
 
 
 class DistillerDaemon:

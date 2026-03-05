@@ -1,3 +1,9 @@
+import os
+import sqlite3
+import sys
+_log = logging.getLogger(__name__)
+
+
 """
 ---
 Type: Organ
@@ -20,10 +26,6 @@ Tags:
 # 外延 ≝ {m | m ∈ D-Memory ∧ persists(m, Knowledge)}
 # 功能 ⊢ {StoreMemories, RetrieveMemories, MaintainIndex}
 # =============================================================================
-
-import os
-import sqlite3
-import sys
 
 
 def migrate(db_path):

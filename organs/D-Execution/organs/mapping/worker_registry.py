@@ -1,3 +1,13 @@
+import json
+import logging
+import sqlite3
+import sys
+from threading import RLock
+from typing import Any
+
+from worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
+
+
 """
 ---
 Type: Infrastructure
@@ -24,13 +34,6 @@ Tags:
 # 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
 # =============================================================================
 
-import json
-import logging
-import sqlite3
-import sys
-from threading import RLock
-from typing import Any
-
 _log = logging.getLogger(__name__)
 try:
 
@@ -44,8 +47,6 @@ except ImportError:
         0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
     )
     from base_membrane import BaseMembrane
-
-from worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
 
 _log = logging.getLogger(__name__)
 

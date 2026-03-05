@@ -1,3 +1,11 @@
+import json
+import logging
+import sqlite3
+import time
+from pathlib import Path
+from typing import Any
+
+
 """
 ---
 Type: Organ
@@ -17,13 +25,6 @@ Tags:
 
 负责采集系统级、应用级、业务级指标并存储到时序数据库。
 """
-
-import json
-import logging
-import sqlite3
-import time
-from pathlib import Path
-from typing import Any
 
 _log = logging.getLogger(__name__)
 

@@ -1,3 +1,17 @@
+import logging
+import re
+import threading
+from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from .models import (
+
+from .signature_validator import SignatureValidator
+from .violation_logger import ViolationLogger
+
+
 """
 ---
 Type: Organ
@@ -22,16 +36,6 @@ L0-Genome 规则引擎核心实现
 4. 提供规则查询 API
 """
 
-import logging
-import re
-import threading
-from collections.abc import Callable
-from datetime import datetime
-from pathlib import Path
-from typing import Any
-
-from .models import (
-
 _log = logging.getLogger(__name__)
     Action,
     Rule,
@@ -40,9 +44,6 @@ _log = logging.getLogger(__name__)
     ValidationResult,
     ViolationSeverity,
 )
-from .signature_validator import SignatureValidator
-from .violation_logger import ViolationLogger
-
 _log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)

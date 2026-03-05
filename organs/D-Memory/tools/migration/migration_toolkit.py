@@ -1,3 +1,10 @@
+import json
+import logging
+import sqlite3
+from datetime import datetime
+_log = logging.getLogger(__name__)
+
+
 """
 ---
 Type: Organ
@@ -20,11 +27,6 @@ Tags:
 # 外延 ≝ {m | m ∈ D-Memory ∧ persists(m, Knowledge)}
 # 功能 ⊢ {StoreMemories, RetrieveMemories, MaintainIndex}
 # =============================================================================
-
-import json
-import logging
-import sqlite3
-from datetime import datetime
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")

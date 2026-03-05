@@ -1,3 +1,8 @@
+import logging
+
+from .models import (
+
+
 """
 ---
 Type: Organ
@@ -17,10 +22,6 @@ Symphony Protocol Agent 匹配器
 
 实现 Agent 能力画像、任务需求匹配和负载均衡算法。
 """
-
-import logging
-
-from .models import (
 
 _log = logging.getLogger(__name__)
     AgentCapability,

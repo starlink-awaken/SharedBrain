@@ -1,3 +1,11 @@
+import os
+import re
+from pathlib import Path
+
+import yaml
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,13 +28,6 @@ Constraint: "[!!] ARCHETYPE_DISTILLER"
 """
 # 🧪 原型萃取器 (Archetype Distiller - AD-01)
 # 职责: 物理执行“萃取”动作，将现役资产转化为符合 ST01-06 标准的无状态原型。
-
-import os
-import re
-from pathlib import Path
-
-import yaml
-import logging
 
 _log = logging.getLogger(__name__)
 

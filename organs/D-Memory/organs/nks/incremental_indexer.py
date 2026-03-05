@@ -1,3 +1,21 @@
+from __future__ import annotations
+
+import hashlib
+import os
+import sqlite3
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from pathlib import Path as P
+from typing import Any
+
+from base_membrane import BaseMembrane
+
+from .graph_store import GraphStore
+import logging
+
+
 """
 ---
 Type: Organ
@@ -14,32 +32,15 @@ Tags:
 - change-detection
 ---
 """
-from __future__ import annotations
-
-import hashlib
-import os
-import sqlite3
-import sys
-import time
-from dataclasses import dataclass, field
-from pathlib import Path
-from pathlib import Path as P
-from typing import Any
-
 _log = logging.getLogger(__name__)
 sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
 
 # Inject nucleus paths
 sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
 
-from base_membrane import BaseMembrane
-
 _log = logging.getLogger(__name__)
 
 # Import from graph_store
-from .graph_store import GraphStore
-import logging
-
 _log = logging.getLogger(__name__)
 
 

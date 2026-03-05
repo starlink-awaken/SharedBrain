@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from nks.parallel_extractor import ParallelExtractor
+import logging
+
+
 """
 ---
 Type: Example
@@ -13,21 +24,11 @@ Tags:
 - parallel-processing
 ---
 """
-from __future__ import annotations
-
-import sys
-import tempfile
-import time
-from pathlib import Path
-
 _log = logging.getLogger(__name__)
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 # Add parent of nks to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
-from nks.parallel_extractor import ParallelExtractor
-import logging
 
 _log = logging.getLogger(__name__)
 

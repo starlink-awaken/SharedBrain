@@ -1,3 +1,10 @@
+import sys, os
+from pathlib import Path
+from base_membrane import BaseMembrane
+from env_resolver import Config
+_log = logging.getLogger(__name__)
+
+
 """
 ---
 Type: Organ
@@ -43,8 +50,6 @@ EconomyController : Organ
 ```
 
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
-import sys, os
-from pathlib import Path
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
     paths = [os.path.join(root, "nucleus/Z-Microkernel/organs"), os.path.join(root, "organs/D-Genesis/organs")]
@@ -52,9 +57,6 @@ def _auto_ignite():
         if p not in sys.path: sys.path.append(p)
 _auto_ignite()
 # ----------------------------------------------
-
-from base_membrane import BaseMembrane
-from env_resolver import Config
 
 class EconomyController(BaseMembrane):
     def __init__(self):

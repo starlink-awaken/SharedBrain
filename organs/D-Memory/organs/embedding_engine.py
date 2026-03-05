@@ -1,3 +1,9 @@
+import os
+
+import numpy as np
+import logging
+
+
 """
 ---
 Type: Organ
@@ -11,11 +17,6 @@ Tags:
 - auto-metadata
 ---
 """
-
-import os
-
-import numpy as np
-import logging
 
 _log = logging.getLogger(__name__)
 

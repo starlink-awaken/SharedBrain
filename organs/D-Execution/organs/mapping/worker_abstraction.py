@@ -1,3 +1,9 @@
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+import logging
+
+
 """
 ---
 Type: Infrastructure
@@ -23,11 +29,6 @@ Tags:
 # 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
 # 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
 # =============================================================================
-
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

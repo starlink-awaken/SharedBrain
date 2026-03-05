@@ -1,3 +1,15 @@
+import json
+import sys
+import urllib.error
+import urllib.request
+from typing import Any
+
+from base_membrane import BaseMembrane
+
+from base_membrane import BaseMembrane
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -32,19 +44,8 @@ NPM API Client - NPM API 客户端
 状态: 生产就绪
 """
 
-import json
-import sys
-import urllib.error
-import urllib.request
-from typing import Any
-
 _log = logging.getLogger(__name__)
-from base_membrane import BaseMembrane
-
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-from base_membrane import BaseMembrane
-import logging
-
 _log = logging.getLogger(__name__)
 
 

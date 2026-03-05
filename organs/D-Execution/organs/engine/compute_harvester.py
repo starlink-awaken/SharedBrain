@@ -1,3 +1,10 @@
+import json
+import logging
+import os
+import sqlite3
+import subprocess
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,12 +27,6 @@ Constraint: "[!!] COMPUTE_ASSET_HARVESTER"
 """
 # 🚜 算力资产收割机 (Compute Asset Harvester - CH-01)
 # 职责: 从物理系统（cc-switch, antigravity, ollama, codexbar）中抓取实时资产元数据，并同步至认知网关。
-
-import json
-import logging
-import os
-import sqlite3
-import subprocess
 
 _log = logging.getLogger(__name__)
 

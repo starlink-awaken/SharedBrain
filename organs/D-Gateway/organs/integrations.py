@@ -1,3 +1,12 @@
+import hashlib
+import hmac
+import logging
+import time
+from collections.abc import Callable
+from typing import Any
+_log = logging.getLogger(__name__)
+
+
 # =============================================================================
 # D-Gateway External Service Integrations
 # =============================================================================
@@ -13,13 +22,6 @@ Owner: '@Prime'
 Summary: 'D-Gateway External Service Integrations'
 ---
 """
-
-import hashlib
-import hmac
-import logging
-import time
-from collections.abc import Callable
-from typing import Any
 
 try:
     import aiohttp

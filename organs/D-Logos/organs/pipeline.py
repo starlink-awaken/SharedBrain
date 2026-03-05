@@ -1,3 +1,20 @@
+import json
+import time
+import uuid
+from abc import ABC, abstractmethod
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+from typing import Any
+
+from .alignment_engine import AlignmentEngine
+from .meta_evolve import MetaEvolveEngine
+from .meta_validate import MetaValidateEngine
+import logging
+
+
 """
 ---
 Type: Organ
@@ -24,22 +41,6 @@ Tags:
 
 Phase 3.2 Task 6: 批量处理能力
 """
-
-import json
-import time
-import uuid
-from abc import ABC, abstractmethod
-from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
-from enum import Enum
-from pathlib import Path
-from typing import Any
-
-from .alignment_engine import AlignmentEngine
-from .meta_evolve import MetaEvolveEngine
-from .meta_validate import MetaValidateEngine
-import logging
 
 _log = logging.getLogger(__name__)
 # ============================================================

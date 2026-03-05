@@ -1,3 +1,8 @@
+import os
+from pathlib import Path
+import logging
+
+
 """
 ---
 Type: Infrastructure
@@ -32,10 +37,6 @@ Usage:
 All values are read from environment variables at import time.
 Override any value by setting the corresponding BOS_* / SHAREDBRAIN_* env var.
 """
-
-import os
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 # Project root: 3 levels up from nucleus/Z-Microkernel/organs/config.py

@@ -1,3 +1,14 @@
+import json
+import os
+import shutil
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+_log = logging.getLogger(__name__)
+
+from workspace_sandbox import (
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,15 +40,6 @@ Summary: 'WorkspaceManager: 五层工作空间调度器，管理 Agent 工作空
 #   Layer 3: Audit Staging     - /tmp/sharedbrain/staging/{staging_id}/
 #   Layer 4: Master Update     - 审计通过后原子性合并
 
-import json
-import os
-import shutil
-import threading
-import time
-from dataclasses import dataclass, field
-from pathlib import Path
-
-from workspace_sandbox import (
     _AGENT_DISK_QUOTA_BYTES,
     _BASE_SHARED_DIR,
     _BASE_STAGING_DIR,

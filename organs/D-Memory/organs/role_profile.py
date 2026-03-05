@@ -1,3 +1,10 @@
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,12 +26,6 @@ Layer: L3
 """
 # 👤 角色配置 (Role Profile)
 # 目的: 定义角色类型、人格特征、权限和状态的数据结构
-
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

@@ -1,3 +1,11 @@
+import json
+from typing import Any
+
+from base_membrane import BaseMembrane
+from env_resolver import Config
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,13 +31,6 @@ Constraint: "[!!] COGNITIVE_CENTER"
 # 🧠 语义总线 (Cognitive Bus - CB-01) v1.3.0
 # 职责: 物理实现"语义 CPU"的跨模式调度。
 # 合并历史: v1.1.2 (set_persona) + v1.0.1 (scribe/distill) → v1.2.0 → v1.3.0 (LLM 集成)
-
-import json
-from typing import Any
-
-from base_membrane import BaseMembrane
-from env_resolver import Config
-import logging
 
 _log = logging.getLogger(__name__)
 VALID_PERSONAS = frozenset(["@Builder", "@Devil", "@Sage", "@Keeper", "@Board"])

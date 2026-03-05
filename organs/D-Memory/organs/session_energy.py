@@ -1,3 +1,13 @@
+import logging
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from pathlib import Path
+from typing import Any
+
+import sys as _sys
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,13 +33,6 @@ Tags:
 ---
 """
 
-import logging
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from pathlib import Path
-from typing import Any
-
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
@@ -37,8 +40,6 @@ logger = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 # Import EnergyLedger
-import sys as _sys
-
 _log = logging.getLogger(__name__)
 
 _parent = Path(__file__).parent

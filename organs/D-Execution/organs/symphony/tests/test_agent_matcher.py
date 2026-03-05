@@ -1,3 +1,11 @@
+import pytest
+
+from organs.D_Execution.organs.symphony.agent_matcher import (
+
+from organs.D_Execution.organs.symphony.models import (
+import logging
+
+
 """
 ---
 Type: Organ
@@ -16,18 +24,11 @@ Tags:
 Symphony Protocol Agent 匹配器测试
 """
 
-import pytest
-
-from organs.D_Execution.organs.symphony.agent_matcher import (
-
 _log = logging.getLogger(__name__)
     AgentMatcher,
     create_agent_profile,
     create_task_requirement,
 )
-from organs.D_Execution.organs.symphony.models import (
-import logging
-
 _log = logging.getLogger(__name__)
 
     AgentCapability,

@@ -1,3 +1,9 @@
+import time
+from dataclasses import dataclass, field
+from typing import Any
+_log = logging.getLogger(__name__)
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,10 +26,6 @@ Summary: 'AuditResult: 审计结果数据结构，供三层审计器共用'
 """
 # 📋 审计结果数据结构 (AuditResult)
 # 职责: 定义统一的审计结果格式，供 SyntaxAuditor、SemanticAuditor、BehavioralAuditor 共用
-
-import time
-from dataclasses import dataclass, field
-from typing import Any
 
 
 @dataclass

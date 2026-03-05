@@ -1,3 +1,4 @@
+
 """
 ---
 Type: Organ
@@ -23,6 +24,7 @@ Tags:
 
 """Module for renaming required_caps to required_capabilities in metabolic ledger."""
 import sqlite3
+_log = logging.getLogger(__name__)
 
 
 def migrate():

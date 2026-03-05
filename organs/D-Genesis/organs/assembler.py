@@ -1,3 +1,7 @@
+import logging
+import os
+
+
 """
 ---
 Type: Organ
@@ -16,9 +20,6 @@ Tags:
 D-Genesis: The Assembler
 Dynamically constructs RoleProfiles by pulling components from the Orthogonal Material Library.
 """
-import logging
-import os
-
 _log = logging.getLogger(__name__)
 
 

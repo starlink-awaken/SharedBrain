@@ -1,3 +1,12 @@
+import json
+import re
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from pathlib import Path
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -23,14 +32,6 @@ Tags:
 
 输出：需求追踪矩阵 (Requirements Traceability Matrix)
 """
-
-import json
-import re
-from dataclasses import dataclass, field
-from datetime import datetime
-from enum import Enum
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 

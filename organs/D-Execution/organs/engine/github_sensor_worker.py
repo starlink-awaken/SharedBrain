@@ -1,3 +1,18 @@
+import json
+import os
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from typing import Any
+
+from agent_daemon_base import AgentDaemonBase
+from synapse import AgentCard as SynapseAgentCard
+from synapse import ISynapseWorker, MessageEnvelope, Receipt
+import logging
+
+
 """
 ---
 Type: Worker
@@ -9,15 +24,6 @@ Summary: "GitHub Monitor Sensor Worker for Event-driven scenarios"
 ---
 """
 
-import json
-import os
-import sys
-import threading
-import time
-import urllib.error
-import urllib.request
-from typing import Any
-
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT")
 
@@ -28,11 +34,6 @@ if not BOS_ROOT or not os.path.isabs(BOS_ROOT):
 sys.path.append(os.path.join(BOS_ROOT, "nucleus/interfaces"))
 sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
 sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
-
-from agent_daemon_base import AgentDaemonBase
-from synapse import AgentCard as SynapseAgentCard
-from synapse import ISynapseWorker, MessageEnvelope, Receipt
-import logging
 
 _log = logging.getLogger(__name__)
 

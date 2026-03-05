@@ -1,3 +1,10 @@
+import subprocess
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+import logging
+
+
 """
 ---
 Type: Organ
@@ -34,12 +41,6 @@ Usage:
     # 生成变更摘要
     changelog = vc.changelog(since="v1.0.0")
 """
-
-import subprocess
-from dataclasses import dataclass
-from datetime import datetime
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 

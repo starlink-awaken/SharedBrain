@@ -1,3 +1,11 @@
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+
+from .ils_types import ActionIntent, Event
+import logging
+
+
 """
 ---
 Type: Organ
@@ -11,8 +19,6 @@ Tags:
 - auto-metadata
 ---
 """
-
-from __future__ import annotations
 
 _log = logging.getLogger(__name__)
 Type: Infrastructure
@@ -39,11 +45,6 @@ Tags:
 """
 
 # duplicated from __future__ import annotations removed
-
-from abc import ABC, abstractmethod
-
-from .ils_types import ActionIntent, Event
-import logging
 
 _log = logging.getLogger(__name__)
 

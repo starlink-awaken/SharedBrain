@@ -1,3 +1,15 @@
+import os
+import sys
+import threading
+import time
+from typing import Any
+
+from agent_daemon_base import AgentDaemonBase
+from synapse import AgentCard as SynapseAgentCard
+from synapse import ISynapseWorker, MessageEnvelope, Receipt
+import logging
+
+
 """
 ---
 Type: Worker
@@ -9,12 +21,6 @@ Summary: "Sensor Adapter Worker implementing Universal Synapse Architecture"
 ---
 """
 
-import os
-import sys
-import threading
-import time
-from typing import Any
-
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 
@@ -23,11 +29,6 @@ BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 sys.path.append(os.path.join(BOS_ROOT, "nucleus/interfaces"))
 sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
 sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
-
-from agent_daemon_base import AgentDaemonBase
-from synapse import AgentCard as SynapseAgentCard
-from synapse import ISynapseWorker, MessageEnvelope, Receipt
-import logging
 
 _log = logging.getLogger(__name__)
 

@@ -1,3 +1,9 @@
+import threading
+import time
+from dataclasses import dataclass, field
+_log = logging.getLogger(__name__)
+
+
 # =============================================================================
 # D-Gateway Rate Limiter
 # =============================================================================
@@ -13,10 +19,6 @@ Owner: '@Prime'
 Summary: 'D-Gateway Token Bucket Rate Limiter'
 ---
 """
-
-import threading
-import time
-from dataclasses import dataclass, field
 
 
 @dataclass

@@ -1,3 +1,19 @@
+from __future__ import annotations
+_log = logging.getLogger(__name__)
+
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from graph_store import Entity, GraphStore, Relation
+from impact_analyzer import ImpactAnalyzer, ImpactReport
+from models import AgentProfile
+from nks_task_planner import (
+from query_engine import GraphQueryEngine
+
+
 """
 ---
 Type: Test
@@ -13,14 +29,6 @@ Tags:
 - d-execution
 ---
 """
-from __future__ import annotations
-
-import os
-import sys
-import tempfile
-import unittest
-from pathlib import Path
-
 # Setup path - use project root
 ROOT = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))
@@ -29,10 +37,6 @@ sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs"))
 sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs" / "symphony"))
 
-from graph_store import Entity, GraphStore, Relation
-from impact_analyzer import ImpactAnalyzer, ImpactReport
-from models import AgentProfile
-from nks_task_planner import (
     AgentContext,
     ExecutionStrategy,
     NKSTaskPlanner,
@@ -40,8 +44,6 @@ from nks_task_planner import (
     get_global_planner,
     reset_global_planner,
 )
-from query_engine import GraphQueryEngine
-
 
 class TestNKSTaskPlanner(unittest.TestCase):
     """Test suite for NKSTaskPlanner."""

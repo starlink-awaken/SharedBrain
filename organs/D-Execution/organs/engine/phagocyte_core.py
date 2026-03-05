@@ -1,3 +1,10 @@
+import os
+import sys
+
+from energy_ledger import EnergyLedger
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,9 +28,6 @@ Constraint: "[!!] PHAGOCYTOSIS_LOOP_ACTIVE"
 # 🦠 吞噬者核心 (The Phagocyte Core - PC-01)
 # 职责: 自动化驱动 [扫描 -> 提取 -> 重构 -> 归档] 的大动脉循环。
 
-import os
-import sys
-
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT", ".")
 
@@ -39,9 +43,6 @@ _DEP_PATHS = [
 for p in _DEP_PATHS:
     if p not in sys.path:
         sys.path.append(p)
-
-from energy_ledger import EnergyLedger
-import logging
 
 _log = logging.getLogger(__name__)
 

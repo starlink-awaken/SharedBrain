@@ -1,3 +1,14 @@
+import collections
+import json
+import math
+import os
+import sqlite3
+import time
+from dataclasses import dataclass, field
+from typing import Any, NamedTuple
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,16 +31,6 @@ Constraint: "[!!] HOLO_MEMORY_DUAL_STORE"
 """
 # 🧠 多模态记忆聚合与遗忘模型 (Holo-Memory)
 # 职责: 执行《Holo-Memory Protocol v1.0》的 WM/LTM 分级存储与 GC 遗忘机制。
-
-import collections
-import json
-import math
-import os
-import sqlite3
-import time
-from dataclasses import dataclass, field
-from typing import Any, NamedTuple
-import logging
 
 _log = logging.getLogger(__name__)
 

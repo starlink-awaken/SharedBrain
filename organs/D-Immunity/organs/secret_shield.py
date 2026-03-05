@@ -1,3 +1,11 @@
+import os
+from pathlib import Path
+
+from base_membrane import BaseMembrane
+from cryptography.fernet import Fernet
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,13 +29,6 @@ Summary: '机密护盾 (重构版)：使用 Fernet 对系统敏感数据（如 A
 """
 # 🛡️ 机密护盾 (Secret Shield - SS-01)
 # 源自先祖逻辑: MetaSharedBrain/08-infrastructure/03-core/Security/encryption.py
-
-import os
-from pathlib import Path
-
-from base_membrane import BaseMembrane
-from cryptography.fernet import Fernet
-import logging
 
 _log = logging.getLogger(__name__)
 

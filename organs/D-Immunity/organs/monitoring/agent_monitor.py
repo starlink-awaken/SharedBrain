@@ -1,3 +1,12 @@
+import logging
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+
+from .metrics_collector import MetricsCollector
+
+
 """
 ---
 Type: Organ
@@ -18,14 +27,6 @@ Agent 监控器
 负责监控 Agent 蜂群状态、任务队列深度、Synapse 连接健康度等关键指标。
 修复 DEFECT-M02: 8 项关键指标盲区
 """
-
-import logging
-import time
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any
-
-from .metrics_collector import MetricsCollector
 
 _log = logging.getLogger(__name__)
 

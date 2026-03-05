@@ -1,3 +1,8 @@
+import base64
+import hashlib
+import logging
+
+
 """
 ---
 Type: Organ
@@ -23,10 +28,6 @@ Tags:
 算法：RSA-2048 + SHA256
 密钥管理：通过密钥管理系统 (KMS)
 """
-
-import base64
-import hashlib
-import logging
 
 _log = logging.getLogger(__name__)
 

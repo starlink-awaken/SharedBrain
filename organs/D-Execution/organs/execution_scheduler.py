@@ -1,3 +1,14 @@
+import json
+import os
+import shutil
+import sqlite3
+import threading
+import time
+import uuid
+from typing import Any
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,16 +31,6 @@ Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
 """
 # ⚙️ 执行调度器 (Execution Scheduler)
 # 职责: 执行《Agent 进程管理与沙盒执行协议 v1.0》。管理任务并发状态机与沙盒隔离。
-
-import json
-import os
-import shutil
-import sqlite3
-import threading
-import time
-import uuid
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜

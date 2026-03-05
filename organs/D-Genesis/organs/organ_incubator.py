@@ -1,3 +1,10 @@
+import os
+import sys
+
+from os_proxy.syscall_gateway import SyscallGateway
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,17 +26,11 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 ---
 """
 
-import os
-import sys
-
 _log = logging.getLogger(__name__)
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 # 导入内部器官
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
-from os_proxy.syscall_gateway import SyscallGateway
-import logging
-
 _log = logging.getLogger(__name__)
 
 

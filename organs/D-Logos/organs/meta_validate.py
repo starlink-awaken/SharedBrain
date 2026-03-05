@@ -1,3 +1,12 @@
+import json
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+from typing import Any
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -22,14 +31,6 @@ Tags:
 
 输出：验证验证报告 (Validation of Validation Report)
 """
-
-import json
-import time
-from dataclasses import dataclass, field
-from enum import Enum
-from pathlib import Path
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

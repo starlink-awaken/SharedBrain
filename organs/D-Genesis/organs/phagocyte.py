@@ -1,3 +1,8 @@
+from env_resolver import Config
+from primordial_toolkit import Toolkit
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,10 +27,6 @@ Constraint: "[!!] SEMANTIC_UPGRADE_SSOT"
 """
 # 🦠 高保真吞噬细胞 (High-Fidelity Phagocyte - PG-01.3)
 # 职责: 语义同化历史资产，强制执行结构化 Frontmatter 细胞膜，确保 SSOT 唯一真值。
-
-from env_resolver import Config
-from primordial_toolkit import Toolkit
-import logging
 
 _log = logging.getLogger(__name__)
 

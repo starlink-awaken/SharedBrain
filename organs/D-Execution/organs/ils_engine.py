@@ -1,3 +1,22 @@
+import fnmatch
+import json
+import logging
+import os
+import time
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from ._shield_mixin import ShieldMixin
+from ._witness_mixin import WitnessMixin
+from .ils_defaults import DefaultAuthorizer, DefaultEventLogger, DefaultHealthChecker
+from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
+from .ils_types import (
+
+
 """
 ---
 Type: Infrastructure
@@ -31,24 +50,6 @@ Authority: 04-governance/03-standards/usgs-specification.md
 Layer: L2 (Governance)
 Split-from: ils_core.py lines 288-1344
 """
-
-import fnmatch
-import json
-import logging
-import os
-import time
-import uuid
-from datetime import datetime
-from pathlib import Path
-from typing import Any
-
-import yaml
-
-from ._shield_mixin import ShieldMixin
-from ._witness_mixin import WitnessMixin
-from .ils_defaults import DefaultAuthorizer, DefaultEventLogger, DefaultHealthChecker
-from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
-from .ils_types import (
 
 _log = logging.getLogger(__name__)
     ActionIntent,

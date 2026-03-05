@@ -1,3 +1,9 @@
+from abc import ABC, abstractmethod
+
+from worker_abstraction import WorkerAbstract, WorkerStatus
+import logging
+
+
 """
 ---
 Type: Organ
@@ -20,11 +26,6 @@ Tags:
 # 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
 # 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
 # =============================================================================
-
-from abc import ABC, abstractmethod
-
-from worker_abstraction import WorkerAbstract, WorkerStatus
-import logging
 
 _log = logging.getLogger(__name__)
 

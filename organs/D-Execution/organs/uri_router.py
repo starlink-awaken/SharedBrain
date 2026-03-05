@@ -1,3 +1,7 @@
+from abc import ABC, abstractmethod
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,9 +24,6 @@ Constraint: "[!!] URI_ROUTER_INTERFACE_ONLY"
 """
 # 🗺️ URI 路由接口 (URI Router Interface)
 # 职责: 负责 `bos://` 协议的逻辑寻址，实现从 [语义路径] 到 [物理实例] 的映射。
-
-from abc import ABC, abstractmethod
-import logging
 
 _log = logging.getLogger(__name__)
 

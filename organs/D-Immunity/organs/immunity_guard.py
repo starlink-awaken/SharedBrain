@@ -1,3 +1,16 @@
+import logging
+import os
+import shutil
+import sqlite3
+import sys
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from nucleus.interfaces import ISecurity
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,16 +34,6 @@ Constraint: "[!!] IMMUNITY_AUDIT_HOOK"
 # 🛡️ 免疫守卫 (Immunity Guard)
 # 职责: 执行《免疫层沙盒防线与异常调度协议 v1.0》的底层拦截与惩罚机制。
 
-import logging
-import os
-import shutil
-import sqlite3
-import sys
-import time
-import uuid
-from pathlib import Path
-from typing import Any
-
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
 
@@ -39,8 +42,6 @@ if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
 else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
-
-from nucleus.interfaces import ISecurity
 
 _log = logging.getLogger(__name__)
 

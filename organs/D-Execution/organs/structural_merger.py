@@ -1,3 +1,13 @@
+import ast
+import json
+import os
+import shutil
+from collections import OrderedDict
+from pathlib import Path
+from typing import Any
+import logging
+
+
 """
 ---
 Type: Organ
@@ -13,15 +23,6 @@ Tags:
 """
 
 # structural_merger.py
-import ast
-import json
-import os
-import shutil
-from collections import OrderedDict
-from pathlib import Path
-from typing import Any
-import logging
-
 _log = logging.getLogger(__name__)
 
 class StructuralMerger:

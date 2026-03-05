@@ -1,3 +1,16 @@
+import json
+import os
+import sys
+import time
+
+from env_resolver import Config
+
+from reflection_engine import RE
+
+from reflection_engine import RE
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,20 +33,8 @@ Layer: L4
 # 📋 任务管理器 (Task Manager)
 # 目的: 管理任务的创建、变更和生命周期，实现任务的物理化追踪
 
-import json
-import os
-import sys
-import time
-
-from env_resolver import Config
-
 _log = logging.getLogger(__name__)
-from reflection_engine import RE
-
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
-from reflection_engine import RE
-import logging
-
 _log = logging.getLogger(__name__)
 
 

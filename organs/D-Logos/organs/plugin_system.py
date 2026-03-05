@@ -1,3 +1,14 @@
+import json
+import re
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -46,16 +57,6 @@ Usage:
     pipeline = PluginPipeline([MarkdownProcessor(), YamlProcessor()])
     result = pipeline.process(content)
 """
-
-import json
-import re
-from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any
-
-import yaml
-import logging
 
 _log = logging.getLogger(__name__)
 

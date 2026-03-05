@@ -1,3 +1,16 @@
+import hashlib
+import os
+import sqlite3
+import sys
+import time
+from typing import Any
+
+from base_membrane import BaseMembrane
+
+from base_membrane import BaseMembrane
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -32,20 +45,8 @@ Information Pipeline - 信息流管道
 状态: 生产就绪
 """
 
-import hashlib
-import os
-import sqlite3
-import sys
-import time
-from typing import Any
-
 _log = logging.getLogger(__name__)
-from base_membrane import BaseMembrane
-
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-from base_membrane import BaseMembrane
-import logging
-
 _log = logging.getLogger(__name__)
 
 

@@ -1,3 +1,11 @@
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -26,13 +34,6 @@ Usage:
     python -m organs.D_Logos.organs.cli meta-validate # 元验证（验证验证工具）
     python -m organs.D_Logos.organs.cli meta-evolve   # 元演化（智能文档更新）
 """
-
-import argparse
-import json
-import sys
-import time
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 # 添加父目录到路径以便导入

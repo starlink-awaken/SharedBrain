@@ -1,3 +1,13 @@
+import json
+import logging
+import sqlite3
+import uuid
+from datetime import datetime, timezone
+from typing import Any
+
+from role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
+
+
 """
 ---
 Type: Organ
@@ -20,15 +30,6 @@ Tags:
 # 外延 ≝ {m | m ∈ D-Memory ∧ persists(m, Knowledge)}
 # 功能 ⊢ {StoreMemories, RetrieveMemories, MaintainIndex}
 # =============================================================================
-
-import json
-import logging
-import sqlite3
-import uuid
-from datetime import datetime, timezone
-from typing import Any
-
-from role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)

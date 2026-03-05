@@ -1,3 +1,14 @@
+import ast
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+
+import yaml
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,16 +30,6 @@ Constraint: "[!!] STATIC_SYNTAX_AUDIT_ONLY"
 Summary: '语法审计器 - 对Python、JSON、YAML进行静态语法分析，不执行任何代码。'
 ---
 """
-
-import ast
-import importlib.util
-import json
-import os
-import sys
-from pathlib import Path
-
-import yaml
-import logging
 
 _log = logging.getLogger(__name__)
 

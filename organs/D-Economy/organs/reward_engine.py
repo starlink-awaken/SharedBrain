@@ -1,3 +1,10 @@
+import sqlite3
+_log = logging.getLogger(__name__)
+
+from base_membrane import BaseMembrane
+from metabolic_models import Experience
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,11 +28,6 @@ Summary: '奖惩引擎 v2.0：基于 MEMRL 模型的价值反馈处理，实现�
 """
 # 🎁 奖惩引擎 v2.0 (Reward & Reputation Engine - RR-01)
 # 职责: 基于物理 Experience，动态计算 Utility 并调整 Worker 权重。
-
-import sqlite3
-
-from base_membrane import BaseMembrane
-from metabolic_models import Experience
 
 
 class RewardEngine(BaseMembrane):

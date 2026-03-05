@@ -1,3 +1,9 @@
+from typing import Any
+_log = logging.getLogger(__name__)
+
+from base_membrane import BaseMembrane
+
+
 """
 ---
 Type: Organ
@@ -10,10 +16,6 @@ Constraint: "[!!] ENERGY_CONSERVATION_AXIOM"
 Summary: '能量分配器 (EnergyDistributor)：负责在意图粒子 DAG 中分配与重新平衡 EU 预算。'
 ---
 """
-
-from typing import Any
-
-from base_membrane import BaseMembrane
 
 
 class EnergyDistributor(BaseMembrane):

@@ -1,3 +1,13 @@
+import logging
+import os
+import queue
+import sqlite3
+import threading
+from typing import Any
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,15 +28,6 @@ Constraint: "[!!] SYMPHONY_FEEDBACK_LOOP_ENABLED"
 Summary: 'D-Genesis: Evolution Forge. Implements ROI scoring and Skill Distillation.'
 ---
 """
-
-import logging
-import os
-import queue
-import sqlite3
-import threading
-from typing import Any
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

@@ -1,3 +1,11 @@
+import fnmatch
+import logging
+import os
+import re
+import sys
+from typing import Any
+
+
 """
 ---
 Type: Engine Component
@@ -21,13 +29,6 @@ Tags:
 # organs/D-Execution/organs/engine/capability_matcher.py
 # Three-tier capability matching: Glob → Jaccard → Nearest-Neighbour
 # ─────────────────────────────────────────────────────────────────────────────
-
-import fnmatch
-import logging
-import os
-import re
-import sys
-from typing import Any
 
 _log = logging.getLogger(__name__)
 try:

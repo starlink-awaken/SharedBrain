@@ -1,3 +1,14 @@
+import os
+import subprocess
+import sys as _sys
+import time
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+from base_membrane import BaseMembrane
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,16 +31,6 @@ Constraint: "[!!] SYNAPSE_EXECUTION_STRICT"
 """
 # 🔌 突触驱动基类 (Synapse Driver Base)
 # 职责: 为所有外部 CLI 工具提供统一的 I/O 交互、EU 计费、审计与沙盒环境。
-
-import os
-import subprocess
-import sys as _sys
-import time
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
-
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 try:

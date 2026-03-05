@@ -1,3 +1,14 @@
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from pathlib import Path
+from typing import Any
+
+import yaml
+import logging
+
+
 """
 ---
 Type: Organ
@@ -21,16 +32,6 @@ L0-Genome 规则数据模型
 - ValidationResult: 验证结果
 - Action: 动作定义
 """
-
-import uuid
-from dataclasses import dataclass, field
-from datetime import datetime
-from enum import Enum
-from pathlib import Path
-from typing import Any
-
-import yaml
-import logging
 
 _log = logging.getLogger(__name__)
 

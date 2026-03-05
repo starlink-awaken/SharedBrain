@@ -1,3 +1,11 @@
+import logging
+import sqlite3
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from threading import Lock
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,13 +30,6 @@ Tags:
 - protection
 ---
 """
-
-import logging
-import sqlite3
-import time
-from dataclasses import dataclass
-from pathlib import Path
-from threading import Lock
 
 _log = logging.getLogger(__name__)
 

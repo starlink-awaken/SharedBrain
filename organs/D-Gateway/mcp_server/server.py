@@ -1,3 +1,12 @@
+import os
+import sqlite3
+import time
+import uuid
+_log = logging.getLogger(__name__)
+
+import random
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,11 +26,6 @@ Summary: 'B-OS Built-in MCP Server (FastMCP)'
 ---
 """
 
-import os
-import sqlite3
-import time
-import uuid
-
 # In B-OS, we use the mcp library to expose our internal bus to external tools
 try:
     from mcp.server.fastmcp import FastMCP
@@ -37,8 +41,6 @@ DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
 # Initialize FastMCP server
 mcp = FastMCP("bos-agent-router")
 
-
-import random
 
 
 def _get_connection(max_retries=5) -> sqlite3.Connection:

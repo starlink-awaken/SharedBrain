@@ -1,3 +1,13 @@
+import sys
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from pathlib import Path
+from typing import Any, Protocol
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,15 +35,6 @@ Tags:
 """
 
 # 导入 TaskContext
-import sys
-import uuid
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from pathlib import Path
-from typing import Any, Protocol
-import logging
-
 _log = logging.getLogger(__name__)
 # Add path for task_context
 _task_context_path = Path(__file__).parent.parent / "D-Execution" / "organs"

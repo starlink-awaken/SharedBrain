@@ -1,3 +1,9 @@
+from organs.D_Execution.organs.symphony.models import (
+
+from organs.D_Execution.organs.symphony.stage_manager import (
+import logging
+
+
 """
 ---
 Type: Organ
@@ -16,15 +22,10 @@ Tags:
 Symphony Protocol 阶段管理器测试
 """
 
-from organs.D_Execution.organs.symphony.models import (
-
 _log = logging.getLogger(__name__)
     StageOutput,
     SymphonyStage,
 )
-from organs.D_Execution.organs.symphony.stage_manager import (
-import logging
-
 _log = logging.getLogger(__name__)
 
     AnchoringStageHelper,

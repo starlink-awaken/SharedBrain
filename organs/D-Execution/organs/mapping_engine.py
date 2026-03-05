@@ -1,3 +1,16 @@
+import json
+import logging
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from base_membrane import BaseMembrane
+
+
 """
 ---
 Type: Organ
@@ -28,16 +41,6 @@ Tags:
 - alignment
 - semantic
 """
-import json
-import logging
-import sys
-import time
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any
-
-import numpy as np
-
 _log = logging.getLogger(__name__)
 
 # 注入路径
@@ -45,8 +48,6 @@ sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
-
-from base_membrane import BaseMembrane
 
 
 @dataclass

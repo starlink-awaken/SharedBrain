@@ -1,3 +1,21 @@
+from __future__ import annotations
+
+import hashlib
+
+import sys
+
+import sys
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path as P
+
+from base_membrane import BaseMembrane
+
+from .graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
+import logging
+
+
 """
 ---
 Type: Organ
@@ -13,34 +31,17 @@ Tags:
 - entity-merging
 ---
 """
-from __future__ import annotations
-
-import hashlib
-
 _log = logging.getLogger(__name__)
-import sys
-
 # Inject nucleus paths
-import sys
-import time
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from pathlib import Path as P
-
 _log = logging.getLogger(__name__)
 
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 
-from base_membrane import BaseMembrane
-
 _log = logging.getLogger(__name__)
 
 # Import from graph_store
-from .graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
-import logging
-
 _log = logging.getLogger(__name__)
 
 

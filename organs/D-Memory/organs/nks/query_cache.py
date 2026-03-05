@@ -1,3 +1,22 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import threading
+import time
+from collections import OrderedDict
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from base_membrane import BaseMembrane
+from graph_store import Entity, Relation
+
+from query_engine import CallGraphNode, CentralityScore, GraphQueryEngine, PathResult
+import logging
+
+
 """
 ---
 Type: Organ
@@ -14,18 +33,6 @@ Tags:
 - performance
 ---
 """
-from __future__ import annotations
-
-import hashlib
-import json
-import sys
-import threading
-import time
-from collections import OrderedDict
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any
-
 _log = logging.getLogger(__name__)
 sys.path.insert(
 
@@ -34,15 +41,9 @@ sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 
-from base_membrane import BaseMembrane
-from graph_store import Entity, Relation
-
 _log = logging.getLogger(__name__)
 
 # Import GraphQueryEngine types
-from query_engine import CallGraphNode, CentralityScore, GraphQueryEngine, PathResult
-import logging
-
 _log = logging.getLogger(__name__)
 
 

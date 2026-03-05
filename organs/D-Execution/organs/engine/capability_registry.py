@@ -1,3 +1,18 @@
+import collections
+import fnmatch
+import json
+import logging
+import os
+import sqlite3
+import threading
+import time
+import uuid
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,21 +36,7 @@ Constraint: "[!!] DYNAMIC_CAPABILITY_MESH"
 # 🌐 能力注册中心与任务路由 (Capability Registry & Mesh)
 # 职责: 执行《分布式 Agent 注册与动态任务分发协议 v1.0》的注册、心跳、撮合与发布订阅。
 
-import collections
-import fnmatch
-import json
-import logging
-import os
-import sqlite3
-import threading
-import time
-import uuid
-
 _log = logging.getLogger(__name__)
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from typing import Any
-
 # 必须继承基础物理沙盒膜
 try:
     from base_membrane import BaseMembrane

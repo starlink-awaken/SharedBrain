@@ -1,3 +1,12 @@
+import logging
+import os
+import sqlite3
+import sys
+import time
+import uuid
+from typing import Any
+
+
 """
 ---
 Type: Organ
@@ -24,14 +33,6 @@ Tags:
 # organs/D-Execution/organs/semantic_orchestrator.py
 # SemanticOrchestrator — semantic decompose_vision() with worker assignment
 # ─────────────────────────────────────────────────────────────────────────────
-
-import logging
-import os
-import sqlite3
-import sys
-import time
-import uuid
-from typing import Any
 
 _log = logging.getLogger(__name__)
 try:

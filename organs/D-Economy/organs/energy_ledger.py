@@ -1,3 +1,12 @@
+import os
+from enum import Enum
+from typing import Any
+_log = logging.getLogger(__name__)
+
+from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,13 +28,6 @@ Constraint: "[!!] EU_LEDGER_ATOMICITY"
 Summary: '能量账本 (Energy Ledger) v1.2 - 支持物理代谢映射与可配置熔断'
 ---
 """
-
-import os
-from enum import Enum
-from typing import Any
-
-from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 
 class MetabolicMode(Enum):

@@ -1,3 +1,10 @@
+import logging
+import time
+from threading import Lock, Thread
+
+from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,12 +26,6 @@ Layer: L3
 """
 # 📝 Worker 注册表 (Worker Registry)
 # 目的: 注册、管理和监控 Worker 的健康状况
-
-import logging
-import time
-from threading import Lock, Thread
-
-from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)

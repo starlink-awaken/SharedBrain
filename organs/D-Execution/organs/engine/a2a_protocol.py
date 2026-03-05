@@ -1,3 +1,13 @@
+import importlib.util
+import json
+import os
+import sys
+import time
+import uuid
+from typing import Any
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,15 +30,6 @@ Constraint: "[!!] A2A_JSON_RPC_STRICT"
 """
 # 📨 A2A 集群通讯协议 (Agent-to-Agent Swarm Protocol)
 # 职责: 执行《A2A 异步 JSON-RPC 路由协议 v1.0》。管理 Agent 间消息封装、税费代扣与动态路由。
-
-import importlib.util
-import json
-import os
-import sys
-import time
-import uuid
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜

@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
+from .ils_types import ActionIntent, Event
+import logging
+
+
 """
 Type: Infrastructure
 Status: ACTIVE
@@ -22,10 +27,6 @@ Tags:
 """
 
 # duplicated from __future__ import annotations removed
-
-from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
-from .ils_types import ActionIntent, Event
-import logging
 
 _log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------

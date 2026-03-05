@@ -1,3 +1,12 @@
+import datetime
+import logging
+import os
+import re
+from pathlib import Path
+
+import yaml
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,14 +37,6 @@ Constraint: "[!!] HOLOGRAPHIC_SSOT_STABLE"
 """
 # 🌱 统一全息生命工具箱 (Unified Holographic Toolkit - PG-TK) v1.9.5
 # 职责: 物理转录 SSOT、批量影子推理(TSK-401)、全域 Authority 自愈、高保真细胞膜校验。
-
-import datetime
-import logging
-import os
-import re
-from pathlib import Path
-
-import yaml
 
 _log = logging.getLogger(__name__)
 

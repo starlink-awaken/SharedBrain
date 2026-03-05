@@ -1,3 +1,18 @@
+import json
+import os
+import sqlite3
+import sys as _sys
+import threading
+import time
+from collections.abc import Generator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+from archetype_loader import ArchetypeLoader, get_archetype_loader
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,20 +44,6 @@ Summary: 'MemoryManager: 六层记忆管理系统统一接口（Alpha 阶段实�
 #   Layer 3 - 共享记忆 (Shared):     SQLite per-task，任务完成后清理
 #   Layer 4 - 共识记忆 (Consensus):  D-Memory 域文件（Alpha 简化实现）
 #   Layer 5 - 集体记忆 (Collective): L2 规则文件，只读（Alpha 预留接口）
-
-import json
-import os
-import sqlite3
-import sys as _sys
-import threading
-import time
-from collections.abc import Generator
-from contextlib import contextmanager
-from pathlib import Path
-from typing import Any
-
-from archetype_loader import ArchetypeLoader, get_archetype_loader
-import logging
 
 _log = logging.getLogger(__name__)
 _sys.path.insert(0, "nucleus/Z-Microkernel/organs")

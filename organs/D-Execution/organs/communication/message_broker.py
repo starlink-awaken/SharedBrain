@@ -1,3 +1,12 @@
+import logging
+import queue
+import threading
+from collections import defaultdict
+from collections.abc import Callable
+
+from role_message import RoleMessage
+
+
 """
 ---
 Type: Organ
@@ -21,15 +30,7 @@ Tags:
 # 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
 # =============================================================================
 
-import logging
-import queue
-import threading
-from collections import defaultdict
-from collections.abc import Callable
-
 _log = logging.getLogger(__name__)
-
-from role_message import RoleMessage
 
 
 class MessageBroker:

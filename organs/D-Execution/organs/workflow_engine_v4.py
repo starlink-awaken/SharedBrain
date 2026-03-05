@@ -1,3 +1,10 @@
+import logging
+
+from bayesian_updater import BayesianUpdater
+from crystallization_engine import CrystallizationEngine
+from semantic_matcher import SemanticMatcher
+
+
 """
 ---
 Type: Infrastructure
@@ -11,12 +18,6 @@ Tags:
 - auto-metadata
 ---
 """
-
-import logging
-
-from bayesian_updater import BayesianUpdater
-from crystallization_engine import CrystallizationEngine
-from semantic_matcher import SemanticMatcher
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)

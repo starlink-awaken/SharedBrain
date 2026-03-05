@@ -1,3 +1,15 @@
+import hashlib
+import json
+import os
+import shutil
+import time
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+_log = logging.getLogger(__name__)
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,16 +40,6 @@ Summary: 'WorkspaceSandbox: Copy-on-Write 工作空间沙盒，支持 Agent 独�
 #   Layer 2: Task Shared       - /tmp/sharedbrain/shared/{task_id}/
 #   Layer 3: Audit Staging     - /tmp/sharedbrain/staging/{staging_id}/
 #   Layer 4: Master Update     - 审计通过后原子性合并回 Layer 0
-
-import hashlib
-import json
-import os
-import shutil
-import time
-import uuid
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any
 
 # 基础目录（支持环境变量覆盖）
 _BASE_WORKSPACE_DIR = Path(os.environ.get("BOS_WORKSPACE_DIR", "/tmp/sharedbrain/workspaces"))

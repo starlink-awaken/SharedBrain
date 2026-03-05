@@ -1,3 +1,10 @@
+import logging
+from datetime import datetime
+from typing import Any
+
+from .models import (
+
+
 """
 ---
 Type: Organ
@@ -17,12 +24,6 @@ Symphony Protocol 形式化状态机
 
 实现状态转换矩阵、不变量验证和形式化验证。
 """
-
-import logging
-from datetime import datetime
-from typing import Any
-
-from .models import (
 
 _log = logging.getLogger(__name__)
     StageHistoryEntry,

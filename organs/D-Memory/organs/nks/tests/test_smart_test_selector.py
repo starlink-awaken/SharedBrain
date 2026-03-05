@@ -1,3 +1,13 @@
+import os
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import pytest
+from smart_test_selector import (
+
+
 """
 ---
 Type: Test
@@ -13,12 +23,6 @@ Tags:
 - test-selection
 ---
 """
-import os
-import sys
-import tempfile
-import time
-from pathlib import Path
-
 _log = logging.getLogger(__name__)
 sys.path.insert(
 
@@ -33,9 +37,6 @@ sys.path.insert(
     ),
 )
 sys.path.insert(0, str(Path(__file__).parent.parent))
-
-import pytest
-from smart_test_selector import (
 
 _log = logging.getLogger(__name__)
     SelectionItem,

@@ -1,3 +1,11 @@
+import time
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,13 +27,6 @@ Layer: L3
 """
 # 🏗️ Worker 抽象层 (Worker Abstraction)
 # 目的: 定义 Worker 的抽象接口、类型、状态和能力描述
-
-import time
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from enum import Enum
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

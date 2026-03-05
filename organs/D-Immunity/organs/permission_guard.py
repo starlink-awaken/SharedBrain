@@ -1,3 +1,11 @@
+import logging
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,13 +31,6 @@ Tags:
 - quota
 ---
 """
-
-import logging
-import uuid
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any
 
 _log = logging.getLogger(__name__)
 

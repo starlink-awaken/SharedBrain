@@ -1,3 +1,9 @@
+import argparse
+from datetime import datetime
+from pathlib import Path
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -22,11 +28,6 @@ Tags:
 # 外延 ≝ {g | g ∈ D-Genesis ∧ evolves(g, System)}
 # 功能 ⊢ {EvolveSystem, CreateComponents, TransformStructure}
 # =============================================================================
-
-import argparse
-from datetime import datetime
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent.parent.parent

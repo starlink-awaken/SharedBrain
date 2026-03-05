@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 ---
@@ -18,6 +19,7 @@ Tags:
 import sys
 import unittest
 from pathlib import Path
+_log = logging.getLogger(__name__)
 
 # 添加项目根目录到路径
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))

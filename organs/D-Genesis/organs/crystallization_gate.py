@@ -1,3 +1,14 @@
+import hashlib
+import os
+import sys
+
+from nucleus.interfaces.swarm import (
+
+from organs.D_Genesis.organs.archetype_writer import ArchetypeWriter, Writer
+from organs.D_Genesis.organs.performance_scorer import (
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -30,10 +41,6 @@ Tags:
 ---
 """
 
-import hashlib
-import os
-import sys
-
 _log = logging.getLogger(__name__)
 try:
 
@@ -54,8 +61,6 @@ try:
 except Exception:
     pass
 
-from nucleus.interfaces.swarm import (
-
 _log = logging.getLogger(__name__)
     CrystalProposal,
     ICrystallizationEngine,
@@ -74,10 +79,6 @@ try:
     _guard: _ImmunityGuard | None = _ImmunityGuard()
 except Exception:
     _guard = None
-
-from organs.D_Genesis.organs.archetype_writer import ArchetypeWriter, Writer
-from organs.D_Genesis.organs.performance_scorer import (
-import logging
 
 _log = logging.getLogger(__name__)
 

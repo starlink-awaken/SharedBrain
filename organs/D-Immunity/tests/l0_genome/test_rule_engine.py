@@ -1,3 +1,18 @@
+import sys
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
+_log = logging.getLogger(__name__)
+
+import pytest
+
+from organs.D_Immunity.organs.l0_genome.interceptor import RuleInterceptor
+from organs.D_Immunity.organs.l0_genome.models import (
+from organs.D_Immunity.organs.l0_genome.rule_engine import RuleEngine
+from organs.D_Immunity.organs.l0_genome.signature_validator import SignatureValidator
+from organs.D_Immunity.organs.l0_genome.violation_logger import ViolationLogger
+
+
 """
 ---
 Type: Organ
@@ -25,18 +40,9 @@ L0-Genome 规则引擎单元测试
 覆盖率目标：> 80%
 """
 
-import sys
-import time
-from datetime import datetime, timedelta
-from pathlib import Path
-
-import pytest
-
 # 添加项目路径
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from organs.D_Immunity.organs.l0_genome.interceptor import RuleInterceptor
-from organs.D_Immunity.organs.l0_genome.models import (
     Action,
     ConstraintType,
     Rule,
@@ -45,10 +51,6 @@ from organs.D_Immunity.organs.l0_genome.models import (
     ValidationResult,
     ViolationSeverity,
 )
-from organs.D_Immunity.organs.l0_genome.rule_engine import RuleEngine
-from organs.D_Immunity.organs.l0_genome.signature_validator import SignatureValidator
-from organs.D_Immunity.organs.l0_genome.violation_logger import ViolationLogger
-
 
 class TestAction:
     """Action 数据类测试"""

@@ -1,3 +1,10 @@
+import json
+import os
+import shutil
+from pathlib import Path
+_log = logging.getLogger(__name__)
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,11 +25,6 @@ Layer: L3
 Constraint: "[!!] REALIZED_SUBSTANCE"
 ---
 """
-
-import json
-import os
-import shutil
-from pathlib import Path
 
 
 class Lysosome:

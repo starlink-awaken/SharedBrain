@@ -1,3 +1,8 @@
+from typing import Any
+
+from jinja2 import Template
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,10 +24,6 @@ Constraint: "[!!] REFACTORING_STRICT_TEMPLATES"
 Summary: '重构引擎 (RefactoringEngine)：负责将遗留资产映射为当前的 L3 架构模式。'
 ---
 """
-
-from typing import Any
-
-from jinja2 import Template
 
 _log = logging.getLogger(__name__)
 class RefactoringEngine:

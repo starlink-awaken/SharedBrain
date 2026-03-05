@@ -1,3 +1,11 @@
+import time
+import uuid
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,13 +27,6 @@ Constraint: "[!!] INTENT_PARTICLE_STRICT_DEFINITION"
 Summary: '意图粒子 (IntentParticle) 核心定义：SharedBrain 代谢系统的最小智力单位。'
 ---
 """
-
-import time
-import uuid
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

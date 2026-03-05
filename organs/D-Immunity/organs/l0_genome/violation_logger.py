@@ -1,3 +1,13 @@
+import json
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from .models import RuleViolation, ViolationSeverity
+import logging
+
+
 """
 ---
 Type: Organ
@@ -24,15 +34,6 @@ Tags:
 存储：SQLite 数据库 (默认)
 保留期：365 天 (可配置)
 """
-
-import json
-import sqlite3
-from datetime import datetime
-from pathlib import Path
-from typing import Any
-
-from .models import RuleViolation, ViolationSeverity
-import logging
 
 _log = logging.getLogger(__name__)
 

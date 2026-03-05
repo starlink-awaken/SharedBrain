@@ -1,3 +1,16 @@
+import asyncio
+import logging
+import os
+import sqlite3
+import sys
+import time
+import uuid
+from abc import ABC, abstractmethod
+from typing import Any
+
+from base_membrane import BaseMembrane
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,18 +34,6 @@ Summary: '智能体编排器 v4.2 (Surgery 2)：消除硬编码路由，接入 C
 """
 # 🎭 智能体编排器 v4.2 (Arterial Orchestrator)
 # 职责: 负责意图的物理拆解、任务落盘、以及基于总线的物理指派。
-
-import asyncio
-import logging
-import os
-import sqlite3
-import sys
-import time
-import uuid
-from abc import ABC, abstractmethod
-from typing import Any
-
-from base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

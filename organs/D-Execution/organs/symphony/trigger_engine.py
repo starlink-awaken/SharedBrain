@@ -1,3 +1,12 @@
+import asyncio
+import logging
+from typing import Any
+
+from .models import (
+
+from .stage_manager import StageManager
+
+
 """
 ---
 Type: Organ
@@ -18,20 +27,12 @@ Symphony Protocol 触发器引擎
 实现阶段转换自动触发器、条件评估和动作执行。
 """
 
-import asyncio
-import logging
-from typing import Any
-
-from .models import (
-
 _log = logging.getLogger(__name__)
     SymphonyStage,
     Trigger,
     TriggerResult,
     TriggerType,
 )
-from .stage_manager import StageManager
-
 _log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)

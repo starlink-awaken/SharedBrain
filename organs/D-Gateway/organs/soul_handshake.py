@@ -1,3 +1,12 @@
+import logging
+import os
+import time
+from typing import Any
+_log = logging.getLogger(__name__)
+
+import httpx
+
+
 """
 ---
 Type: Organ
@@ -9,13 +18,6 @@ Constraint: '[!!] SOUL_HANDSHAKE'
 Summary: 'Soul Handshake 协议实现 - 处理节点间认证与元数据交换'
 ---
 """
-import logging
-import os
-import time
-from typing import Any
-
-import httpx
-
 logger = logging.getLogger("bos.soul_handshake")
 
 class SoulHandshake:

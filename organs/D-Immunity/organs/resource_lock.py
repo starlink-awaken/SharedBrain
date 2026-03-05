@@ -1,3 +1,14 @@
+import asyncio
+import json
+import os
+import sqlite3
+import time
+from typing import Any
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+import logging
+
+
 """
 ---
 Type: Organ
@@ -10,16 +21,6 @@ Constraint: "[!!] PESSIMISTIC_SEMANTIC_LOCK"
 Summary: '资源锁注册表 (ResourceLockRegistry)：负责管理基于 BOS-URI 的语义锁，确保并发修改的一致性。'
 ---
 """
-
-import asyncio
-import json
-import os
-import sqlite3
-import time
-from typing import Any
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

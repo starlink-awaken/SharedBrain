@@ -1,3 +1,6 @@
+from nucleus.Z_Microkernel.organs.metabolic_watchdog import (  # noqa: F401
+_log = logging.getLogger(__name__)
+
 """
 ---
 Type: Organ
@@ -22,7 +25,6 @@ Tags:
 # DO NOT add new logic here — extend nucleus.Z_Microkernel.organs.metabolic_watchdog instead.
 # =============================================================================
 
-from nucleus.Z_Microkernel.organs.metabolic_watchdog import (  # noqa: F401
     EU_STARVATION_THRESHOLD,
     HEARTBEAT_TIMEOUT_S,
     POLL_INTERVAL_S,

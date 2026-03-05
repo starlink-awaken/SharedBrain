@@ -1,3 +1,19 @@
+import json
+import os
+import shutil
+
+import sys
+
+import sys
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from workspace_sandbox import (
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,20 +45,8 @@ Summary: 'WorkspaceManager: 五层工作空间调度器，管理 Agent 工作空
 #   Layer 3: Audit Staging     - /tmp/sharedbrain/staging/{staging_id}/
 #   Layer 4: Master Update     - 审计通过后原子性合并
 
-import json
-import os
-import shutil
-
 _log = logging.getLogger(__name__)
-import sys
-
 # 导入基础细胞膜协议
-import sys
-import threading
-import time
-from dataclasses import dataclass, field
-from pathlib import Path
-
 _log = logging.getLogger(__name__)
 
 # 尝试标准导入路径
@@ -54,9 +58,6 @@ except ImportError:
         0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
     )
     from base_membrane import BaseMembrane
-
-from workspace_sandbox import (
-import logging
 
 _log = logging.getLogger(__name__)
 

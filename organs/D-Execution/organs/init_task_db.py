@@ -1,3 +1,8 @@
+import os
+import sqlite3
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,10 +25,6 @@ Constraint: "[!!] ARTERIAL_DB_INIT"
 """
 # 🩸 大动脉任务数据库初始化 (Arterial Task DB)
 # 职责: 为任务全生命周期提供物理存储，支持“愿景到反馈”的完整追溯。
-
-import os
-import sqlite3
-import logging
 
 _log = logging.getLogger(__name__)
 DB_PATH = "organs/D-Execution/data/tasks.db"

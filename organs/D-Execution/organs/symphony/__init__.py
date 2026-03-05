@@ -1,3 +1,15 @@
+import logging
+
+from .agent_matcher import (
+
+from .models import (
+
+from .stage_manager import (
+
+from .state_machine import SymphonyStateMachine
+from .trigger_engine import (
+
+
 """
 ---
 Type: Organ
@@ -11,8 +23,6 @@ Tags:
 - auto-metadata
 ---
 """
-import logging
-
 """
 Symphony Protocol - 多 Agent 协同状态机
 
@@ -56,15 +66,11 @@ Symphony Protocol - 多 Agent 协同状态机
     ```
 """
 
-from .agent_matcher import (
-
 _log = logging.getLogger(__name__)
     AgentMatcher,
     create_agent_profile,
     create_task_requirement,
 )
-from .models import (
-
 _log = logging.getLogger(__name__)
     AgentCapability,
     AgentProfile,
@@ -81,8 +87,6 @@ _log = logging.getLogger(__name__)
     TriggerResult,
     TriggerType,
 )
-from .stage_manager import (
-
 _log = logging.getLogger(__name__)
     AnchoringStageHelper,
     ImplementationStageHelper,
@@ -90,9 +94,6 @@ _log = logging.getLogger(__name__)
     ScaffoldingStageHelper,
     StageManager,
 )
-from .state_machine import SymphonyStateMachine
-from .trigger_engine import (
-
 _log = logging.getLogger(__name__)
     TriggerEngine,
     create_default_triggers,

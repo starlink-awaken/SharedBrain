@@ -1,3 +1,15 @@
+import json
+import os
+import sqlite3
+import sys
+import time
+from dataclasses import dataclass, field
+from typing import Any
+_log = logging.getLogger(__name__)
+
+from base_membrane import BaseMembrane
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -32,17 +44,7 @@ Energy Optimizer - 能量优化器
 状态: 生产就绪
 """
 
-import json
-import os
-import sqlite3
-import sys
-import time
-from dataclasses import dataclass, field
-from typing import Any
-
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-from base_membrane import BaseMembrane
-
 
 @dataclass
 class EnergyRecord:

@@ -1,3 +1,14 @@
+import asyncio
+
+import pytest
+
+from organs.D_Execution.organs.symphony.models import (
+
+from organs.D_Execution.organs.symphony.stage_manager import StageManager
+from organs.D_Execution.organs.symphony.trigger_engine import (
+import logging
+
+
 """
 ---
 Type: Organ
@@ -16,21 +27,11 @@ Tags:
 Symphony Protocol 触发器引擎测试
 """
 
-import asyncio
-
-import pytest
-
-from organs.D_Execution.organs.symphony.models import (
-
 _log = logging.getLogger(__name__)
     SymphonyStage,
     Trigger,
     TriggerType,
 )
-from organs.D_Execution.organs.symphony.stage_manager import StageManager
-from organs.D_Execution.organs.symphony.trigger_engine import (
-import logging
-
 _log = logging.getLogger(__name__)
 
     TriggerEngine,

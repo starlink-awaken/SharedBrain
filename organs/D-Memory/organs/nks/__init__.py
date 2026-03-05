@@ -1,3 +1,27 @@
+import logging
+
+from .agent_file_system import AgentFileSystem, FileNode, OperationLog, Snapshot
+from .axiom_extractor import AxiomExtractionResult, AxiomExtractor
+from .code_extractor import CodeExtractionResult, CodeExtractor
+
+from .doc_extractor import DocExtractionResult, DocExtractor
+
+from .graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
+from .graphusion_engine import ConflictResolution, EntityMatcher, FusionResult, GraphusionEngine
+from .impact_analyzer import ImpactAnalyzer, ImpactReport
+
+from .incremental_indexer import FileSignature, IncrementalIndexer, IndexingResult
+from .parallel_extractor import BatchExtractionResult, ParallelExtractor
+
+from .policy_parser import (
+
+from .semantic_search import (
+
+from .smart_test_selector import (
+
+from .tree_sitter_extractor import TreeSitterExtractionResult, TreeSitterExtractor
+
+
 """
 ---
 Type: Organ
@@ -71,36 +95,19 @@ fusion_result = graphusion.fuse()
 decision = policy.check_file_access("@Builder", "read", "bos://organs/**")
 ```
 """
-import logging
-
 # Layer M: Memory Fabric
-from .agent_file_system import AgentFileSystem, FileNode, OperationLog, Snapshot
-from .axiom_extractor import AxiomExtractionResult, AxiomExtractor
-from .code_extractor import CodeExtractionResult, CodeExtractor
-
 _log = logging.getLogger(__name__)
 
 # Extractors
-from .doc_extractor import DocExtractionResult, DocExtractor
-
 _log = logging.getLogger(__name__)
 
 # Layer S: Structure Graph
-from .graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
-from .graphusion_engine import ConflictResolution, EntityMatcher, FusionResult, GraphusionEngine
-from .impact_analyzer import ImpactAnalyzer, ImpactReport
-
 _log = logging.getLogger(__name__)
 
 # Incremental Indexer
-from .incremental_indexer import FileSignature, IncrementalIndexer, IndexingResult
-from .parallel_extractor import BatchExtractionResult, ParallelExtractor
-
 _log = logging.getLogger(__name__)
 
 # Layer P: Policy Engine
-from .policy_parser import (
-
 _log = logging.getLogger(__name__)
     AccessDecision,
     AccessLevel,
@@ -112,8 +119,6 @@ _log = logging.getLogger(__name__)
 )
 
 # Semantic Search
-from .semantic_search import (
-
 _log = logging.getLogger(__name__)
     EmbeddingCache,
     EmbeddingManager,
@@ -122,8 +127,6 @@ _log = logging.getLogger(__name__)
     create_semantic_search_engine,
     quick_search,
 )
-from .smart_test_selector import (
-
 _log = logging.getLogger(__name__)
     SelectionHistoryRecord,
     SelectionItem,
@@ -131,8 +134,6 @@ _log = logging.getLogger(__name__)
     SelectionTestInfo,
     SmartTestSelector,
 )
-from .tree_sitter_extractor import TreeSitterExtractionResult, TreeSitterExtractor
-
 _log = logging.getLogger(__name__)
 
 __all__ = [

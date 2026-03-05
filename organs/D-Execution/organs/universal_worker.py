@@ -1,3 +1,16 @@
+import os
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from agent_daemon_base import AgentDaemonBase
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,15 +35,6 @@ Constraint: "[!!] CONFIGURATION_DRIVEN"
 # 职责: 基于配置文件动态创建和管理 worker 实例
 # 集成: worker_profile.py + agent_daemon_base.py
 
-import os
-import sys
-import threading
-import time
-from pathlib import Path
-from typing import Any
-
-import yaml
-
 _log = logging.getLogger(__name__)
 # 自动挂载微内核路径
 def _auto_ignite():
@@ -47,9 +51,6 @@ def _auto_ignite():
 
 
 _auto_ignite()
-
-from agent_daemon_base import AgentDaemonBase
-import logging
 
 _log = logging.getLogger(__name__)
 

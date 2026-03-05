@@ -1,3 +1,12 @@
+import os
+import json
+import logging
+import httpx
+import uuid
+from typing import Any, Dict, Optional
+_log = logging.getLogger(__name__)
+
+
 """
 ---
 Type: Organ
@@ -9,13 +18,6 @@ Constraint: '[!!] CROSS_NODE_ROUTING'
 Summary: '跨节点任务路由 - 基于 CapabilityRegistry 进行远端派发'
 ---
 """
-import os
-import json
-import logging
-import httpx
-import uuid
-from typing import Any, Dict, Optional
-
 logger = logging.getLogger("bos.cross_node_router")
 
 class CrossNodeRouter:

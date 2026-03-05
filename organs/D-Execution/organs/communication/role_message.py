@@ -1,3 +1,12 @@
+import json
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Any
+import logging
+
+
 """
 ---
 Type: Organ
@@ -20,14 +29,6 @@ Tags:
 # 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
 # 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
 # =============================================================================
-
-import json
-import uuid
-from dataclasses import dataclass, field
-from datetime import datetime
-from enum import Enum
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

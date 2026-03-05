@@ -1,3 +1,4 @@
+
 """
 ---
 Type: Organ
@@ -24,6 +25,7 @@ Tags:
 """Module for initializing the metabolic ledger schema."""
 import os
 import sqlite3
+_log = logging.getLogger(__name__)
 
 
 def migrate():

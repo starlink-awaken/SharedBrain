@@ -1,3 +1,11 @@
+import json
+import os
+import sqlite3
+import time
+from pathlib import Path
+import logging
+
+
 """
 ---
 Type: Infrastructure
@@ -10,13 +18,6 @@ Layer: L4
 """
 # 🐋 利维坦仪表板 (Leviathan Dashboard)
 # 目的: 实时显示 B-OS 系统状态、能量代谢、代理、会话和交响乐进度
-
-import json
-import os
-import sqlite3
-import time
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 

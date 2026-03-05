@@ -1,3 +1,13 @@
+import logging
+from collections.abc import Callable
+from datetime import datetime
+from typing import Any
+
+from .models import (
+
+from .state_machine import SymphonyStateMachine
+
+
 """
 ---
 Type: Organ
@@ -18,21 +28,12 @@ Symphony Protocol 阶段管理器
 实现四阶段状态管理、阶段转换逻辑和状态查询 API。
 """
 
-import logging
-from collections.abc import Callable
-from datetime import datetime
-from typing import Any
-
-from .models import (
-
 _log = logging.getLogger(__name__)
     StageHistoryEntry,
     StageOutput,
     SymphonyStage,
     TransitionResult,
 )
-from .state_machine import SymphonyStateMachine
-
 _log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)

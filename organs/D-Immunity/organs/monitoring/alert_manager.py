@@ -1,3 +1,11 @@
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from enum import Enum
+from typing import Any
+
+
 """
 ---
 Type: Organ
@@ -18,13 +26,6 @@ Tags:
 负责管理告警规则、评估告警条件和发送告警通知。
 修复 DEFECT-M01: AlertManager ↔ ImmunityGuard 集成
 """
-
-import logging
-from collections.abc import Callable
-from dataclasses import dataclass
-from datetime import datetime
-from enum import Enum
-from typing import Any
 
 _log = logging.getLogger(__name__)
 

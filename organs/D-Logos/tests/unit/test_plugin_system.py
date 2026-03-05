@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 ---
@@ -20,6 +21,7 @@ import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
+_log = logging.getLogger(__name__)
 
 # 设置 PYTHONPATH
 ROOT = Path(__file__).parent.parent.parent.parent

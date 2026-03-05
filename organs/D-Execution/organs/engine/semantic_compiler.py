@@ -1,3 +1,11 @@
+import ast
+import json
+import logging
+import os
+import re
+from pathlib import Path
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,13 +28,6 @@ Constraint: "[!!] GRAPH_SEMANTIC_COMPILER"
 """
 # 📑 形式化语义编译器 v3.0 (Graph-Based Semantic Compiler)
 # 职责: 深度解析代码、元数据与物理结构，生成多维关联的语义图谱 (.hifi)。
-
-import ast
-import json
-import logging
-import os
-import re
-from pathlib import Path
 
 _log = logging.getLogger(__name__)
 

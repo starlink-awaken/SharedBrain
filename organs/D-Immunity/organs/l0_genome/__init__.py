@@ -1,3 +1,12 @@
+import logging
+
+from .models import (
+
+from .rule_engine import RuleEngine
+from .signature_validator import SignatureValidator
+from .violation_logger import ViolationLogger
+
+
 """
 ---
 Type: Organ
@@ -11,8 +20,6 @@ Tags:
 - auto-metadata
 ---
 """
-import logging
-
 """
 L0-Genome 规则执行引擎
 
@@ -26,8 +33,6 @@ L0-Genome 规则执行引擎
 性能目标：验证延迟 < 10ms
 """
 
-from .models import (
-
 _log = logging.getLogger(__name__)
     Action,
     ConstraintType,
@@ -37,10 +42,6 @@ _log = logging.getLogger(__name__)
     ValidationResult,
     ViolationSeverity,
 )
-from .rule_engine import RuleEngine
-from .signature_validator import SignatureValidator
-from .violation_logger import ViolationLogger
-
 _log = logging.getLogger(__name__)
 
 __all__ = [

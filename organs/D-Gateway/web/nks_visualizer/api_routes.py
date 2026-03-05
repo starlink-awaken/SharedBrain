@@ -1,3 +1,9 @@
+import os
+_log = logging.getLogger(__name__)
+
+from flask import jsonify, request, send_from_directory
+
+
 """
 ---
 Type: Infrastructure
@@ -19,10 +25,6 @@ Tags:
 NKS Visualizer API Routes
 Add these routes to organs/D-Gateway/organs/api_server.py
 """
-
-import os
-
-from flask import jsonify, request, send_from_directory
 
 
 # NKS Visualizer static file routes

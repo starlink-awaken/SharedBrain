@@ -1,3 +1,26 @@
+import logging
+
+from .alignment_engine import (
+
+from .diff_analyzer import DiffAnalyzer, DiffReport, DiffType, MatchConfidence, MatchResult
+from .doc_extractor import (
+
+from .doc_generator import (
+
+from .impl_scanner import CodeEntity, ImplementationManifest, ImplementationScanner
+from .meta_evolve import (
+
+from .meta_validate import (
+
+from .pipeline import (
+
+from .plugin_system import (
+
+from .req_manager import (
+
+from .version_control import ChangeSummary, GitVC, VersionCommit
+
+
 """
 ---
 Type: Organ
@@ -11,8 +34,6 @@ Tags:
 - auto-metadata
 ---
 """
-import logging
-
 """D-Logos - 逻各斯域
 
 文档管理器官，负责文档基因组、对齐验证和 Agent 智能索引。
@@ -114,8 +135,6 @@ Usage:
     result = process_batch(items, root_path, steps=["scan", "align", "validate"])
 """
 
-from .alignment_engine import (
-
 _log = logging.getLogger(__name__)
     AlignmentCategory,
     AlignmentEngine,
@@ -124,9 +143,6 @@ _log = logging.getLogger(__name__)
     EnhancedDiffReport,
     ScanResult,
 )
-from .diff_analyzer import DiffAnalyzer, DiffReport, DiffType, MatchConfidence, MatchResult
-from .doc_extractor import (
-
 _log = logging.getLogger(__name__)
     Declaration,
     DeclarationStatus,
@@ -134,17 +150,12 @@ _log = logging.getLogger(__name__)
     DocStatementExtractor,
     DocumentAST,
 )
-from .doc_generator import (
-
 _log = logging.getLogger(__name__)
     DocGenerator,
     ParsedEntity,
     ParsedModule,
     generate_doc,
 )
-from .impl_scanner import CodeEntity, ImplementationManifest, ImplementationScanner
-from .meta_evolve import (
-
 _log = logging.getLogger(__name__)
     ChangeSemantics,
     ChangeSemanticsAnalyzer,
@@ -161,8 +172,6 @@ _log = logging.getLogger(__name__)
     UpdateSuggestionGenerator,
     UpdateType,
 )
-from .meta_validate import (
-
 _log = logging.getLogger(__name__)
     BenchmarkResult,
     ConfidenceScore,
@@ -173,8 +182,6 @@ _log = logging.getLogger(__name__)
     ValidationStatus,
     ValidationVerification,
 )
-from .pipeline import (
-
 _log = logging.getLogger(__name__)
     AlignStep,
     BatchAlignStep,
@@ -202,8 +209,6 @@ _log = logging.getLogger(__name__)
     create_scan_pipeline,
     process_batch,
 )
-from .plugin_system import (
-
 _log = logging.getLogger(__name__)
     # 插件基类
     DocPlugin,
@@ -222,8 +227,6 @@ _log = logging.getLogger(__name__)
     process_content,
     process_document,
 )
-from .req_manager import (
-
 _log = logging.getLogger(__name__)
     Requirement,
     RequirementManager,
@@ -231,8 +234,6 @@ _log = logging.getLogger(__name__)
     RequirementType,
     TraceabilityMatrix,
 )
-from .version_control import ChangeSummary, GitVC, VersionCommit
-
 _log = logging.getLogger(__name__)
 
 __all__ = [

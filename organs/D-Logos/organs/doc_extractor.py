@@ -1,3 +1,10 @@
+import re
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -23,12 +30,6 @@ Tags:
 
 输出：结构化 AST (Abstract Syntax Tree)
 """
-
-import re
-from dataclasses import dataclass, field
-from enum import Enum
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 try:

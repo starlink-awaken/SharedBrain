@@ -1,3 +1,15 @@
+import abc
+import json
+import os
+import sqlite3
+import sys
+import threading
+import time
+import traceback
+from typing import Any
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,25 +34,37 @@ Summary: 'Agent 守护进程基类 v1.3：集成大动脉反馈闭环，自动�
 # 🤖 Agent 守护进程基类 (Agent Daemon Base v1.3.0)
 # 职责: 提供注册、持活、任务监听、成果自动回执及物理经验反馈。
 
-import abc
-import json
-import os
-import sqlite3
-import sys
-import threading
-import time
-import traceback
-from typing import Any
-import logging
-
 _log = logging.getLogger(__name__)
 
-class AgentDaemonBase(abc.ABC):
-    def __init__(
+try:
+    from nucleus.interfaces.synapse import (
+        AgentCard as SynapseAgentCard,
+        ISynapseWorker,
+        MessageEnvelope,
+        Receipt,
+    )
+    _HAS_SYNAPSE = True
+except ImportError:
+    try:
+        import sys as _sys
+        import os as _os
+        _sys.path.insert(0, _os.path.join(_os.getcwd(), "nucleus/interfaces"))
+        from synapse import (
+            AgentCard as SynapseAgentCard,
+            ISynapseWorker,
+            MessageEnvelope,
+            Receipt,
+        )
+        _HAS_SYNAPSE = True
+    except ImportError:
+        ISynapseWorker = object
+        SynapseAgentCard = None
+        MessageEnvelope = None
+        Receipt = None
+        _HAS_SYNAPSE = False
 
 
-
-class AgentDaemonBase(abc.ABC):
+class AgentDaemonBase(abc.ABC, ISynapseWorker):
     def __init__(
         self,
         agent_id: str,

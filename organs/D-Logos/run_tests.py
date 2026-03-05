@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 ---
@@ -19,6 +20,7 @@ import os
 import shutil
 import tempfile
 from pathlib import Path
+_log = logging.getLogger(__name__)
 
 # 切换到 organs 目录
 os.chdir("/Users/xiamingxing/Workspace/SharedBrain/organs")

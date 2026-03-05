@@ -1,3 +1,10 @@
+import os
+import sqlite3
+import threading
+import time
+import logging
+
+
 """
 ---
 Type: Daemon
@@ -8,12 +15,6 @@ Layer: Z-Microkernel
 Summary: "Message Janitor for TTL enforcement and dead letter cleanup"
 ---
 """
-
-import os
-import sqlite3
-import threading
-import time
-import logging
 
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())

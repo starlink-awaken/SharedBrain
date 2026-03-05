@@ -1,3 +1,13 @@
+import sys
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from threading import Lock
+from typing import Any
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,15 +33,6 @@ Tags:
 - scoring
 ---
 """
-
-import sys
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from datetime import datetime, timezone
-from pathlib import Path
-from threading import Lock
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 # Add path for worker abstraction

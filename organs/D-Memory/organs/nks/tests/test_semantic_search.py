@@ -1,3 +1,15 @@
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import pytest
+from graph_store import Entity, GraphStore, Relation
+import logging
+
+
 """
 ---
 Type: Test
@@ -13,12 +25,6 @@ Tags:
 - semantic-search
 ---
 """
-from __future__ import annotations
-
-import sys
-import tempfile
-from pathlib import Path
-
 _log = logging.getLogger(__name__)
 sys.path.insert(
 
@@ -33,11 +39,6 @@ sys.path.insert(
     ),
 )
 sys.path.insert(0, str(Path(__file__).parent.parent))
-
-import numpy as np
-import pytest
-from graph_store import Entity, GraphStore, Relation
-import logging
 
 _log = logging.getLogger(__name__)
 

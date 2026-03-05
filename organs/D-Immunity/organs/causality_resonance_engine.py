@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+import json
+import os
+import re
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,16 +34,6 @@ Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
 #   1. verify_authority_chain(path) — 校验文件 frontmatter 的 Authority 溯源链是否合法。
 #   2. emit_ripple(path, event)     — 将一次物理写操作广播为系统事件，写入事件日志。
 # 层级: L3 (微内核原语)，仅供 SyscallGateway / CapabilityMesh / WorkerOrchestrator 调用。
-
-from __future__ import annotations
-
-import json
-import os
-import re
-import sqlite3
-from datetime import datetime
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))

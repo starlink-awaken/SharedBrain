@@ -1,3 +1,10 @@
+import os
+from typing import Any
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+import logging
+
+
 """
 ---
 Type: Organ
@@ -10,12 +17,6 @@ Constraint: "[!!] ARCHETYPE_EXTRACTION_AUTHENTIC"
 Summary: '原型提取器 (ArchetypeExtractor)：负责从多元执行逻辑中蒸馏出通用的 Z-Spore 基因原型。'
 ---
 """
-
-import os
-from typing import Any
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

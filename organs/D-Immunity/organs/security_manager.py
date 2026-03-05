@@ -1,3 +1,15 @@
+from __future__ import annotations
+
+import os
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from rbac import Decision, is_allowed
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,17 +31,6 @@ Layer: L3
 """
 # 🔐 安全管理器 (Security Manager)
 # 目的: 实现安全管理功能，包括权限检查、敏感信息检测和安全策略执行
-
-from __future__ import annotations
-
-import os
-import re
-from collections.abc import Mapping
-from dataclasses import dataclass
-from typing import Any
-
-from rbac import Decision, is_allowed
-import logging
 
 _log = logging.getLogger(__name__)
 _SENSITIVE_KEY_RE = re.compile(r"^(?:password|passphrase|api[_-]?key|secret|token)$", re.IGNORECASE)

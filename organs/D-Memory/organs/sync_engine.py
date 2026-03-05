@@ -1,3 +1,15 @@
+import json
+import sys
+import time
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from base_membrane import BaseMembrane
+import logging
+
+
 """
 ---
 Type: Organ
@@ -29,14 +41,6 @@ Tags:
 - version
 """
 
-import json
-import sys
-import time
-import uuid
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any
-
 _log = logging.getLogger(__name__)
 sys.path.insert(
 
@@ -45,9 +49,6 @@ sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
-
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

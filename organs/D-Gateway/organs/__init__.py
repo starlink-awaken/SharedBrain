@@ -1,3 +1,11 @@
+from .api_gateway import (
+from .auth_models import (
+from .integrations import (
+from .oauth2_server import (
+from .rate_limiter import (
+from .ws_server import (
+_log = logging.getLogger(__name__)
+
 # =============================================================================
 # D-Gateway Module
 # =============================================================================
@@ -48,7 +56,6 @@ Example usage:
     ))
 """
 
-from .api_gateway import (
     APIGateway,
     APIRequest,
     APIResponse,
@@ -56,7 +63,6 @@ from .api_gateway import (
     HTTPMethod,
     get_api_gateway,
 )
-from .auth_models import (
     AuthenticatedUser,
     AuthenticationError,
     AuthorizationError,
@@ -69,23 +75,19 @@ from .auth_models import (
     TokenRevokedError,
     TokenType,
 )
-from .integrations import (
     GitHubWebhookHandler,
     IntegrationHub,
     SlackBotHandler,
     get_integration_hub,
 )
-from .oauth2_server import (
     OAuth2Server,
     get_oauth2_server,
 )
-from .rate_limiter import (
     RateLimitConfig,
     RateLimiter,
     TokenBucket,
     get_rate_limiter,
 )
-from .ws_server import (
     WebSocketConnection,
     WebSocketEvent,
     WSServer,

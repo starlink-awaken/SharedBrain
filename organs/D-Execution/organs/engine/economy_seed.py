@@ -1,3 +1,10 @@
+import sqlite3
+
+from base_membrane import BaseMembrane
+from env_resolver import Config
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,12 +26,6 @@ Layer: L4
 Constraint: "[!!] METABOLIC_CORE"
 ---
 """
-
-import sqlite3
-
-from base_membrane import BaseMembrane
-from env_resolver import Config
-import logging
 
 _log = logging.getLogger(__name__)
 

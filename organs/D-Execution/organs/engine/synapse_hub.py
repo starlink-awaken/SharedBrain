@@ -1,3 +1,14 @@
+import json
+import os
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import yaml
+from base_membrane import BaseMembrane
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,16 +31,6 @@ Constraint: "[!!] SYNAPSE_HUB_PATH_FIXED"
 """
 # 🕸️ 通用突触中枢 (Synapse Hub - SH-01)
 # 职责: 动态加载 YAML 映射规范，将 20+ 种异构 CLI 工具转化为标准的 B-OS 接口。
-
-import json
-import os
-import subprocess
-from pathlib import Path
-from typing import Any
-
-import yaml
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

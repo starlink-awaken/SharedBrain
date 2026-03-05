@@ -1,3 +1,12 @@
+import ast
+import os
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -34,14 +43,6 @@ Usage:
     # 生成代码结构文档
     doc = generator.generate_code_structure(entities)
 """
-
-import ast
-import os
-from dataclasses import dataclass, field
-from datetime import datetime
-from pathlib import Path
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

@@ -1,3 +1,10 @@
+import json
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -20,12 +27,6 @@ Tags:
 - 分类差异类型 (Type A/B/C/D)
 - 生成差异报告
 """
-
-import json
-from dataclasses import dataclass, field
-from enum import Enum
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 

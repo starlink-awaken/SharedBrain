@@ -1,3 +1,11 @@
+import os
+import re
+import sys
+_log = logging.getLogger(__name__)
+
+from nucleus.interfaces.swarm import TaskResult
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -27,10 +35,6 @@ Tags:
 ---
 """
 
-import os
-import re
-import sys
-
 # ── sys.path injection ────────────────────────────────────────────────────────
 try:
     _project_root = os.environ.get("BOS_ROOT")
@@ -47,8 +51,6 @@ try:
         sys.path.insert(0, _project_root)
 except Exception:
     pass
-
-from nucleus.interfaces.swarm import TaskResult
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

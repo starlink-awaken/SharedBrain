@@ -1,3 +1,10 @@
+import json
+import logging
+import sqlite3
+
+from role_permissions import Effect, RolePolicy
+
+
 """
 ---
 Type: Organ
@@ -20,12 +27,6 @@ Tags:
 # 外延 ≝ {i | i ∈ D-Immunity ∧ protects(i, System)}
 # 功能 ⊢ {ScanThreats, DetectViolations, HealSystem}
 # =============================================================================
-
-import json
-import logging
-import sqlite3
-
-from role_permissions import Effect, RolePolicy
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)

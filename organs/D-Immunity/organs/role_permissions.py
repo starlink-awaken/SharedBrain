@@ -1,3 +1,9 @@
+import fnmatch
+from dataclasses import dataclass, field
+from enum import Enum
+import logging
+
+
 """
 ---
 Type: Organ
@@ -20,11 +26,6 @@ Tags:
 # 外延 ≝ {i | i ∈ D-Immunity ∧ protects(i, System)}
 # 功能 ⊢ {ScanThreats, DetectViolations, HealSystem}
 # =============================================================================
-
-import fnmatch
-from dataclasses import dataclass, field
-from enum import Enum
-import logging
 
 _log = logging.getLogger(__name__)
 

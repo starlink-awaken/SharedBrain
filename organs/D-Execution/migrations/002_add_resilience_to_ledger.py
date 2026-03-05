@@ -1,3 +1,4 @@
+
 """
 ---
 Type: Organ
@@ -23,6 +24,7 @@ Tags:
 
 """Module for updating the metabolic ledger schema with resilience columns."""
 import sqlite3
+_log = logging.getLogger(__name__)
 
 
 def migrate():

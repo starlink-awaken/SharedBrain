@@ -1,3 +1,9 @@
+import json
+import os
+from pathlib import Path
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,11 +25,6 @@ Constraint: "[!!] HIFI_QUERY_ACTIVE"
 Summary: 'Hifi 图谱查询器：为 Worker 提供无需读取源码即可理解系统结构与逻辑的接口。'
 ---
 """
-
-import json
-import os
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 

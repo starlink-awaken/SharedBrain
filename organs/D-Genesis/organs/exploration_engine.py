@@ -1,3 +1,15 @@
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from base_membrane import BaseMembrane
+import logging
+
+
 """
 ---
 Type: Organ
@@ -28,14 +40,6 @@ Tags:
 - rl
 - bandit
 """
-import sys
-import time
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any
-
-import numpy as np
-
 _log = logging.getLogger(__name__)
 sys.path.insert(
 
@@ -44,9 +48,6 @@ sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
-
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

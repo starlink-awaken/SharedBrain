@@ -1,3 +1,10 @@
+import json
+import os
+import urllib.error
+import urllib.request
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,12 +35,6 @@ Layer: L-∞ (Origin)
 #   BOS_LLM_KEY      — API 密钥 (默认: MOCK_KEY → 触发 mock 模式)
 #   BOS_LLM_BASE_URL — OpenAI-compatible endpoint (默认: https://api.openai.com/v1)
 #   BOS_LLM_MODEL    — 模型名称 (默认: gpt-4o-mini)
-
-import json
-import os
-import urllib.error
-import urllib.request
-import logging
 
 _log = logging.getLogger(__name__)
 _MOCK_KEY_SENTINEL = "MOCK_KEY"

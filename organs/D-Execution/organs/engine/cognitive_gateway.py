@@ -1,3 +1,14 @@
+import os
+import sqlite3
+import sys
+import time
+from typing import Any
+
+from base_membrane import BaseMembrane
+from synapse_hub import Hub
+import logging
+
+
 """
 ---
 Type: Organ
@@ -10,16 +21,6 @@ Constraint: "[!!] HYBRID_COGNITIVE_RETRIEVAL"
 Summary: '认知网关 (Cognitive Gateway) v4.0：支持混合检索（物理拓扑 + 语义向量），实现高精度智力插管。'
 ---
 """
-
-import os
-import sqlite3
-import sys
-import time
-from typing import Any
-
-from base_membrane import BaseMembrane
-from synapse_hub import Hub
-import logging
 
 _log = logging.getLogger(__name__)
 # 注入 Spore 引擎组件 (Surgery 3 & 6: Cognitive Injection)

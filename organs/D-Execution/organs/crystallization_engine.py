@@ -1,3 +1,7 @@
+import logging
+import os
+
+
 """
 ---
 Type: Infrastructure
@@ -11,9 +15,6 @@ Tags:
 - auto-metadata
 ---
 """
-
-import logging
-import os
 
 _log = logging.getLogger(__name__)
 

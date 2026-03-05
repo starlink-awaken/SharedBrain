@@ -1,3 +1,10 @@
+import logging
+
+from .alert_manager import AlertManager
+from .metrics_collector import MetricsCollector
+from .report_generator import ReportGenerator
+
+
 """
 ---
 Type: Organ
@@ -11,17 +18,11 @@ Tags:
 - auto-metadata
 ---
 """
-import logging
-
 """
 B-OS 监控指标系统
 
 提供系统级、应用级、业务级和架构级指标采集、告警和报告功能。
 """
-
-from .alert_manager import AlertManager
-from .metrics_collector import MetricsCollector
-from .report_generator import ReportGenerator
 
 _log = logging.getLogger(__name__)
     "MetricsCollector",

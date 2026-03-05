@@ -1,3 +1,21 @@
+import json
+import logging
+import re
+import socket
+import os
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+_log = logging.getLogger(__name__)
+
+from aiohttp import web
+
+from .auth_models import AuthenticatedUser, AuthenticationError
+from .oauth2_server import OAuth2Server
+from .rate_limiter import RateLimitConfig, RateLimiter
+
+
 # =============================================================================
 # D-Gateway API Gateway
 # =============================================================================
@@ -13,22 +31,6 @@ Owner: '@Prime'
 Summary: 'D-Gateway RESTful API Gateway'
 ---
 """
-
-import json
-import logging
-import re
-import socket
-import os
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any
-
-from aiohttp import web
-
-from .auth_models import AuthenticatedUser, AuthenticationError
-from .oauth2_server import OAuth2Server
-from .rate_limiter import RateLimitConfig, RateLimiter
 
 logger = logging.getLogger(__name__)
 

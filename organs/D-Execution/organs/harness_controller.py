@@ -1,3 +1,21 @@
+import os
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from harness_config import HarnessConfig
+from harness_logger import HarnessLogger
+from harness_metrics import HarnessMetrics
+from llm_provider import LLMConfig, LLMProviderFactory
+from model_validator import ModelValidator, ValidationResult
+from output_reshaper import OutputReshaper, ReshapeResult, Strategy
+from snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
+from tool_dispatcher import ToolDispatcher
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -37,13 +55,6 @@ Tags:
 #   - LLMProvider         → LLM抽象
 #   - Metrics/Logging     → 可观测性
 
-import os
-import sys
-import time
-from collections.abc import Callable
-from pathlib import Path
-from typing import Any
-
 _log = logging.getLogger(__name__)
 BOS_ROOT = Path(__file__).parent.parent.parent.parent
 
@@ -61,16 +72,6 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "logging"))
 sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Execution" / "organs"))
 
 # Import Harness V2 components
-from harness_config import HarnessConfig
-from harness_logger import HarnessLogger
-from harness_metrics import HarnessMetrics
-from llm_provider import LLMConfig, LLMProviderFactory
-from model_validator import ModelValidator, ValidationResult
-from output_reshaper import OutputReshaper, ReshapeResult, Strategy
-from snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
-from tool_dispatcher import ToolDispatcher
-import logging
-
 _log = logging.getLogger(__name__)
 
 

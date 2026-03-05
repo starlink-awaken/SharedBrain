@@ -1,3 +1,9 @@
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,11 +29,6 @@ Tags:
 - failover
 ---
 """
-
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

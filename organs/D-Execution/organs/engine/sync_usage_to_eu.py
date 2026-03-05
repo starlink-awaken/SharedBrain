@@ -1,3 +1,12 @@
+import json
+import logging
+import os
+import subprocess
+import time
+
+from base_membrane import BaseMembrane
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,14 +29,6 @@ Constraint: "[!!] EU_USAGE_SYNC_ACTIVE"
 """
 # 📉 能耗同步器 (Usage-to-EU Syncer)
 # 职责: 将物理世界的 Token 消耗与 Quota 减少，映射为 B-OS 内部的 EU 代谢损耗。
-
-import json
-import logging
-import os
-import subprocess
-import time
-
-from base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

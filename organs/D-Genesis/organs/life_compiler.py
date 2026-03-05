@@ -1,3 +1,8 @@
+import shutil
+from pathlib import Path
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,10 +33,6 @@ Constraint: "[!!] PRIMORDIAL_GENESIS"
 
 # 职责: 执行从 DNA (L0) -> 意图 (L1) -> 法则 (L2) -> 器官 (L4) 的全链路物理分化。
 # 升级: 引入蓝图模板机制 (Blueprint-aware)
-
-import shutil
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 

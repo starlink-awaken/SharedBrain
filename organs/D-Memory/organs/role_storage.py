@@ -1,3 +1,13 @@
+import json
+import logging
+import sqlite3
+import threading
+from contextlib import contextmanager
+from datetime import datetime, timezone
+
+from role_profile import RoleProfile, RoleType
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,15 +29,6 @@ Layer: L3
 """
 # 🗄️ 角色存储 (Role Storage)
 # 目的: 实现角色配置文件的 SQLite 持久化存储引擎
-
-import json
-import logging
-import sqlite3
-import threading
-from contextlib import contextmanager
-from datetime import datetime, timezone
-
-from role_profile import RoleProfile, RoleType
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)

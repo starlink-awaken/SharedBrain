@@ -1,3 +1,11 @@
+import logging
+from typing import Any
+
+from .models import Action, RuleViolation, ValidationResult
+from .rule_engine import RuleEngine
+from .violation_logger import ViolationLogger
+
+
 """
 ---
 Type: Organ
@@ -24,13 +32,6 @@ L0-Genome 规则拦截器
 集成点：nucleus/Z-Microkernel/organs/sovereign_shield/
 不可旁路：是 (集成到内核层)
 """
-
-import logging
-from typing import Any
-
-from .models import Action, RuleViolation, ValidationResult
-from .rule_engine import RuleEngine
-from .violation_logger import ViolationLogger
 
 _log = logging.getLogger(__name__)
 

@@ -1,3 +1,8 @@
+from base_membrane import BaseMembrane
+from env_resolver import Config
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,10 +26,6 @@ Constraint: "[!!] IMMUNE_REFLECTION"
 """
 # 🪞 反思引擎 (Reflection Engine - RE-02)
 # 职责: 任务闭环后的逻辑审计与语义蒸馏。
-
-from base_membrane import BaseMembrane
-from env_resolver import Config
-import logging
 
 _log = logging.getLogger(__name__)
 

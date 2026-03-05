@@ -1,3 +1,8 @@
+import os
+import sys
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,10 +25,6 @@ Constraint: "[!!] OMNI_BUS_ENFORCER"
 """
 # 🕸️ 细胞膜网关 (Membrane Gateway - MG-02.1)
 # 职责: 物理实现“Omni-Bus”协议，提供基于 bos:// URI 的路由、法律审计、代谢扣费与异步信号广播。
-
-import os
-import sys
-import logging
 
 _log = logging.getLogger(__name__)
 

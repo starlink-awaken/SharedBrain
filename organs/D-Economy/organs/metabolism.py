@@ -1,3 +1,11 @@
+import logging
+import threading
+import time
+_log = logging.getLogger(__name__)
+
+import psutil
+
+
 """
 ---
 Type: Organ
@@ -25,12 +33,6 @@ Tags:
 D-Economy: Metabolic Enforcement Engine
 Implements OS-level physical kill switches based on Energy Units (EU).
 """
-import logging
-import threading
-import time
-
-import psutil
-
 logger = logging.getLogger("bos.economy.metabolism")
 
 

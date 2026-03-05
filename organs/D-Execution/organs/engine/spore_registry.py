@@ -1,3 +1,14 @@
+import fnmatch
+import logging
+import os
+import sys
+from pathlib import Path
+from threading import RLock
+from typing import Any
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,14 +37,6 @@ Tags:
 ---
 """
 
-import fnmatch
-import logging
-import os
-import sys
-from pathlib import Path
-from threading import RLock
-from typing import Any
-
 _log = logging.getLogger(__name__)
 try:
 
@@ -58,8 +61,6 @@ try:
     import yaml
 except ImportError:
     yaml = None  # type: ignore[assignment]
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

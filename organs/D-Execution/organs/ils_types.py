@@ -1,3 +1,12 @@
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+import logging
+
+
 """
 ---
 Type: Organ
@@ -11,8 +20,6 @@ Tags:
 - auto-metadata
 ---
 """
-
-from __future__ import annotations
 
 _log = logging.getLogger(__name__)
 Type: Infrastructure
@@ -39,12 +46,6 @@ Tags:
 """
 
 # duplicated from __future__ import annotations removed
-
-import time
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

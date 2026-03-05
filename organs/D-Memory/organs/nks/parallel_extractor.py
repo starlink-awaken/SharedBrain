@@ -1,3 +1,20 @@
+from __future__ import annotations
+
+import sys
+
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import dataclass, field
+from multiprocessing import cpu_count
+from pathlib import Path as P
+from typing import Any, TypeVar
+
+from base_membrane import BaseMembrane
+from graph_store import CandidateEntity, CandidateRelation
+import logging
+
+
 """
 ---
 Type: Organ
@@ -14,20 +31,8 @@ Tags:
 - multiprocessing
 ---
 """
-from __future__ import annotations
-
 _log = logging.getLogger(__name__)
-import sys
-
 # Inject nucleus paths
-import sys
-import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass, field
-from multiprocessing import cpu_count
-from pathlib import Path as P
-from typing import Any, TypeVar
-
 _log = logging.getLogger(__name__)
 
 # Add parent of nks to path to allow 'import nks'
@@ -41,10 +46,6 @@ sys.path.insert(
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Spore" / "init")
 )
-
-from base_membrane import BaseMembrane
-from graph_store import CandidateEntity, CandidateRelation
-import logging
 
 _log = logging.getLogger(__name__)
 

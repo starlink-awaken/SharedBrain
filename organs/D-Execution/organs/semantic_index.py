@@ -1,3 +1,10 @@
+import json
+import os
+
+import numpy as np
+import logging
+
+
 """
 ---
 Type: Infrastructure
@@ -11,12 +18,6 @@ Tags:
 - auto-metadata
 ---
 """
-
-import json
-import os
-
-import numpy as np
-import logging
 
 _log = logging.getLogger(__name__)
 

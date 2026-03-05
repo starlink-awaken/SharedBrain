@@ -1,3 +1,16 @@
+from __future__ import annotations
+_log = logging.getLogger(__name__)
+
+import sys
+from pathlib import Path as P
+from typing import Any
+
+from base_membrane import BaseMembrane
+from graph_store import Entity, GraphStore
+from impact_analyzer import ImpactAnalyzer
+from query_engine import GraphQueryEngine
+
+
 """
 ---
 Type: Organ
@@ -13,20 +26,9 @@ Tags:
 - gateway
 ---
 """
-from __future__ import annotations
-
-import sys
-from pathlib import Path as P
-from typing import Any
-
 # Inject paths
 sys.path.insert(0, str(P(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(P(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs" / "nks"))
-
-from base_membrane import BaseMembrane
-from graph_store import Entity, GraphStore
-from impact_analyzer import ImpactAnalyzer
-from query_engine import GraphQueryEngine
 
 
 class NKSMCPBridge(BaseMembrane):

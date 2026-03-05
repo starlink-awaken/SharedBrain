@@ -1,3 +1,9 @@
+from dataclasses import dataclass
+
+from organs.semantic_index import SemanticIndex
+import logging
+
+
 """
 ---
 Type: Infrastructure
@@ -11,11 +17,6 @@ Tags:
 - auto-metadata
 ---
 """
-
-from dataclasses import dataclass
-
-from organs.semantic_index import SemanticIndex
-import logging
 
 _log = logging.getLogger(__name__)
 

@@ -1,3 +1,10 @@
+import json
+import os
+import re
+from pathlib import Path
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,12 +27,6 @@ Constraint: "[!!] RULE_MATRIX_COMPILER"
 """
 # 📜 动态规则矩阵编译器 (Rule Matrix Compiler - RMC-01)
 # 职责: 提取所有宪法与法则文档的元数据，生产动态化规则矩阵。
-
-import json
-import os
-import re
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 

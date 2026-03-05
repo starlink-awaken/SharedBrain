@@ -1,3 +1,12 @@
+import os
+import sys
+import time
+from pathlib import Path
+
+from nucleus.interfaces.swarm import CrystalProposal, WorkerBundle
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,11 +38,6 @@ Tags:
 ---
 """
 
-import os
-import sys
-import time
-from pathlib import Path
-
 _log = logging.getLogger(__name__)
 try:
 
@@ -53,9 +57,6 @@ try:
         sys.path.insert(0, _project_root)
 except Exception:
     pass
-
-from nucleus.interfaces.swarm import CrystalProposal, WorkerBundle
-import logging
 
 _log = logging.getLogger(__name__)
 

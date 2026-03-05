@@ -1,3 +1,9 @@
+import json
+import logging
+import time
+from typing import Any
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,11 +29,6 @@ Tags:
 - event-stream
 ---
 """
-
-import json
-import logging
-import time
-from typing import Any
 
 _log = logging.getLogger(__name__)
 

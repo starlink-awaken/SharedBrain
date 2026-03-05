@@ -1,3 +1,17 @@
+import logging
+import os
+import sys
+import time
+import uuid
+from collections.abc import Callable
+from threading import RLock
+from typing import Any
+
+from nucleus.interfaces.swarm import (
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,15 +40,6 @@ Tags:
 ---
 """
 
-import logging
-import os
-import sys
-import time
-import uuid
-from collections.abc import Callable
-from threading import RLock
-from typing import Any
-
 _log = logging.getLogger(__name__)
 try:
 
@@ -55,8 +60,6 @@ try:
 except Exception:
     pass
 
-from nucleus.interfaces.swarm import (
-
 _log = logging.getLogger(__name__)
     ISwarmLifecycle,
     TaskResult,
@@ -64,8 +67,6 @@ _log = logging.getLogger(__name__)
     WorkerHandle,
     WorkerState,
 )
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-
 _log = logging.getLogger(__name__)
 
 # ─── Lazy imports (avoid hard dependency on optional organs) ──────────────────

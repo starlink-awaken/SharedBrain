@@ -3,6 +3,8 @@ import sys
 import time
 import unittest
 from pathlib import Path
+_log = logging.getLogger(__name__)
+
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())

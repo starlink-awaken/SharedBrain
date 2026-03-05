@@ -1,3 +1,15 @@
+import fnmatch
+import pathlib
+import uuid
+from typing import Any
+
+import yaml
+from agent_orchestrator import AgentOrchestratorInterface
+from base_membrane import BaseMembrane
+from capability_registry import CapabilityRegistry, TaskRequest
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,17 +32,6 @@ Constraint: "[!!] REALIZED_ORCHESTRATOR"
 """
 # 🎭 智能体编排器实现 (Agent Orchestrator Implementation)
 # 职责: 负责多智能体任务的拆解、指派与生命周期管理。
-
-import fnmatch
-import pathlib
-import uuid
-from typing import Any
-
-import yaml
-from agent_orchestrator import AgentOrchestratorInterface
-from base_membrane import BaseMembrane
-from capability_registry import CapabilityRegistry, TaskRequest
-import logging
 
 _log = logging.getLogger(__name__)
 ROOT = pathlib.Path(__file__).parent.parent.parent.parent  # SharedBrain root

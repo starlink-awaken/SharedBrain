@@ -1,3 +1,11 @@
+import json
+import logging
+import sqlite3
+from datetime import datetime
+from enum import Enum
+from typing import Any
+
+
 """
 ---
 Type: Organ
@@ -20,13 +28,6 @@ Tags:
 # 外延 ≝ {i | i ∈ D-Immunity ∧ protects(i, System)}
 # 功能 ⊢ {ScanThreats, DetectViolations, HealSystem}
 # =============================================================================
-
-import json
-import logging
-import sqlite3
-from datetime import datetime
-from enum import Enum
-from typing import Any
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)

@@ -1,3 +1,10 @@
+import secrets
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+_log = logging.getLogger(__name__)
+
+
 # =============================================================================
 # D-Gateway Authentication Models
 # =============================================================================
@@ -13,11 +20,6 @@ Owner: '@Prime'
 Summary: 'D-Gateway OAuth2/JWT Authentication Models'
 ---
 """
-
-import secrets
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
-from enum import Enum
 
 
 class TokenType(Enum):

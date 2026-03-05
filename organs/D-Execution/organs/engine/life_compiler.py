@@ -1,3 +1,11 @@
+import os
+import re
+import sys
+from pathlib import Path
+
+from primordial_toolkit import Toolkit
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,18 +29,11 @@ Constraint: "[!!] ARCHETYPE_AWARE_COMPILER"
 # 🧬 全息原型编译器 (Archetype-Aware Compiler - LC-03.4.1)
 # 职责: 执行从 DNA -> Archetypes -> Live_Organs 的全链路物理分化，并支持异步认知批量处理(TSK-401)。
 
-import os
-import re
-import sys
-from pathlib import Path
-
 _log = logging.getLogger(__name__)
 sys.path.append(str(Path(__file__).parent))
 
 # 加载工具箱
 sys.path.append(str(Path(__file__).parent))
-from primordial_toolkit import Toolkit
-
 _log = logging.getLogger(__name__)
 
 

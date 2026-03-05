@@ -1,3 +1,19 @@
+import hashlib
+import json
+import os
+import shutil
+
+import sys
+
+import sys
+import time
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,23 +45,8 @@ Summary: 'WorkspaceSandbox: Copy-on-Write 工作空间沙盒，支持 Agent 独�
 #   Layer 3: Audit Staging     - /tmp/sharedbrain/staging/{staging_id}/
 #   Layer 4: Master Update     - 审计通过后原子性合并回 Layer 0
 
-import hashlib
-import json
-import os
-import shutil
-
 _log = logging.getLogger(__name__)
-import sys
-
 # 导入基础细胞膜协议
-import sys
-import time
-import uuid
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any
-import logging
-
 _log = logging.getLogger(__name__)
 
 

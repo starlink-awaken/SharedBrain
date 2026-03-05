@@ -1,3 +1,11 @@
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum, auto
+from typing import Any
+
+
 """
 ---
 Type: Organ
@@ -17,13 +25,6 @@ Symphony Protocol 数据模型定义
 
 包含所有核心数据类、枚举和类型定义。
 """
-
-import logging
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from datetime import datetime
-from enum import Enum, auto
-from typing import Any
 
 _log = logging.getLogger(__name__)
 

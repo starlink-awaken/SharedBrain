@@ -1,3 +1,10 @@
+import json
+import subprocess
+
+from base_membrane import BaseMembrane
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,12 +27,6 @@ Constraint: "[!!] GITHUB_SYNAPSE_ISOLATION"
 """
 # 🔌 GitHub 突触驱动 (GitHub Synapse Driver)
 # 职责: 封装 GitHub CLI (gh)，通过 A2A 总线向系统暴露 Git 托管能力。
-
-import json
-import subprocess
-
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

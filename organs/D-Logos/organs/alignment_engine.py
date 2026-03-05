@@ -1,3 +1,13 @@
+import json
+import sys
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+
+from base_membrane import BaseMembrane
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -11,12 +21,6 @@ Summary: "AlignmentEngine - unified interface for doc-code alignment verificatio
 ---
 """
 
-import json
-import sys
-from dataclasses import dataclass, field
-from enum import Enum
-from pathlib import Path
-
 _log = logging.getLogger(__name__)
 sys.path.insert(
 
@@ -24,9 +28,6 @@ sys.path.insert(
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
-from base_membrane import BaseMembrane
-import logging
-
 _log = logging.getLogger(__name__)
 
 

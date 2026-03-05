@@ -1,3 +1,13 @@
+import json
+import logging
+import os
+import re
+import sys
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+
 """
 ---
 Type: Engine Component
@@ -23,15 +33,6 @@ Tags:
 # organs/D-Execution/organs/engine/vision_parser.py
 # VisionParser: Vision text → list[TaskEnvelope]
 # ─────────────────────────────────────────────────────────────────────────────
-
-import json
-import logging
-import os
-import re
-import sys
-import uuid
-from dataclasses import dataclass, field
-from typing import Any
 
 _log = logging.getLogger(__name__)
 try:

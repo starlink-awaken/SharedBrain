@@ -1,3 +1,16 @@
+import logging
+import os
+import sys
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from threading import Lock
+from typing import Any, Protocol, runtime_checkable
+
+from binding_strategies import BindingStrategy
+from worker_abstraction import WorkerStatus
+from worker_registry import WorkerRegistry
+
+
 """
 ---
 Type: Organ
@@ -21,14 +34,6 @@ Tags:
 # 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
 # =============================================================================
 
-import logging
-import os
-import sys
-from dataclasses import dataclass
-from datetime import datetime, timezone
-from threading import Lock
-from typing import Any, Protocol, runtime_checkable
-
 _log = logging.getLogger(__name__)
 # We need to add the project root to sys.path to import from nucleus
 
@@ -40,10 +45,6 @@ else:
     # Fallback to relative path
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../../")))
 
-
-from binding_strategies import BindingStrategy
-from worker_abstraction import WorkerStatus
-from worker_registry import WorkerRegistry
 
 _log = logging.getLogger(__name__)
 

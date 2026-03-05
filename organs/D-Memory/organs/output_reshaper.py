@@ -1,3 +1,18 @@
+import concurrent.futures
+import os
+import re
+import sys
+import threading
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+
+from nucleus.interfaces import IOrgan
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -32,17 +47,6 @@ Tags:
 #   LLM_COMPRESSION  — 使用LLM智能压缩（中等长度）
 #   SMART_TRUNCATE   — 智能截断保留关键信息（超长输出）
 
-import concurrent.futures
-import os
-import re
-import sys
-import threading
-import time
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any
-
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
 
@@ -51,9 +55,6 @@ if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
 else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
-
-from nucleus.interfaces import IOrgan
-import logging
 
 _log = logging.getLogger(__name__)
 

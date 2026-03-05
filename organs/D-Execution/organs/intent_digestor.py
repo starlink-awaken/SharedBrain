@@ -1,3 +1,14 @@
+import json
+import os
+import re
+import sqlite3
+import sys
+
+from base_membrane import BaseMembrane
+from intent_particle import IntentParticle, MetabolicStage, VisionParticle
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,16 +30,6 @@ Constraint: "[!!] INTENT_DIGESTOR_SCAFFOLDING"
 Summary: '意图消化器 (IntentDigestor)：负责将原始意图拆解为 IntentParticle 群落。'
 ---
 """
-
-import json
-import os
-import re
-import sqlite3
-import sys
-
-from base_membrane import BaseMembrane
-from intent_particle import IntentParticle, MetabolicStage, VisionParticle
-import logging
 
 _log = logging.getLogger(__name__)
 # 注入神经网关 (Surgery 5: Dynamic Digestion)

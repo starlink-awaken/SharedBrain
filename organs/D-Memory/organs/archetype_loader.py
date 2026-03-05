@@ -1,3 +1,13 @@
+import collections
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+import yaml
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,15 +36,6 @@ Summary: 'ArchetypeLoader: 读取 Z-Spore 原型库，提供 Layer 0 基因记�
 #   synapses/*.yaml → Tool 原型
 #   cells/*.md      → Law/Rule 原型（解析 YAML frontmatter）
 #   skills/*.md     → Skill 原型
-
-import collections
-import os
-import re
-from pathlib import Path
-from typing import Any
-
-import yaml
-import logging
 
 _log = logging.getLogger(__name__)
 # 项目根目录（支持环境变量覆盖）

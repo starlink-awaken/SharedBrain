@@ -1,3 +1,10 @@
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Any
+import logging
+
+
 """
 ---
 Type: Organ
@@ -20,12 +27,6 @@ Tags:
 # 外延 ≝ {m | m ∈ D-Memory ∧ persists(m, Knowledge)}
 # 功能 ⊢ {StoreMemories, RetrieveMemories, MaintainIndex}
 # =============================================================================
-
-from dataclasses import dataclass, field
-from datetime import datetime
-from enum import Enum
-from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 

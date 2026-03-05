@@ -1,3 +1,7 @@
+import sqlite3
+import logging
+
+
 """
 ---
 Type: Infrastructure
@@ -11,9 +15,6 @@ Tags:
 - auto-metadata
 ---
 """
-
-import sqlite3
-import logging
 
 _log = logging.getLogger(__name__)
 

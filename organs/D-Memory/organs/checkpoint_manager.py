@@ -1,3 +1,20 @@
+import copy
+import json
+import sqlite3
+import sys
+
+import sys as _sys
+
+import sys as _sys
+import uuid
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Protocol
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,24 +40,8 @@ Tags:
 ---
 """
 
-import copy
-import json
-import sqlite3
-import sys
-
 _log = logging.getLogger(__name__)
-import sys as _sys
-
 # Import EnhancedSession
-import sys as _sys
-import uuid
-from contextlib import contextmanager
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any, Protocol
-import logging
-
 _log = logging.getLogger(__name__)
 
 

@@ -1,3 +1,14 @@
+import ast
+import json
+import subprocess
+import time
+from pathlib import Path
+_log = logging.getLogger(__name__)
+
+import yaml
+from audit_result import AuditResult
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,15 +34,6 @@ Summary: 'SyntaxAuditor: 快速语法检查器，支持 Python/JavaScript/TypeSc
 # 职责: 对 Staging 区域的代码文件执行快速语法检查，快速失败
 # 支持语言: Python, JavaScript, TypeScript, JSON, YAML
 # 原则: 语法错误立即拒绝，提供文件名、行号、错误信息
-
-import ast
-import json
-import subprocess
-import time
-from pathlib import Path
-
-import yaml
-from audit_result import AuditResult
 
 # 支持的文件扩展名映射
 _EXTENSION_MAP = {

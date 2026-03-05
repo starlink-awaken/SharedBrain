@@ -1,3 +1,10 @@
+import json
+import logging
+import threading
+import time
+from collections.abc import Callable
+
+
 """
 ---
 Type: Engine Component
@@ -9,12 +16,6 @@ Layer: L3
 Summary: 'SwarmResultCollector — Polls message bus for TaskResult messages from workers and feeds them into SwarmLifecycleManager.'
 ---
 """
-
-import json
-import logging
-import threading
-import time
-from collections.abc import Callable
 
 _log = logging.getLogger(__name__)
 

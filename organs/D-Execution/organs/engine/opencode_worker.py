@@ -1,3 +1,11 @@
+import os
+import subprocess
+import sys
+
+from agent_daemon_base import AgentDaemonBase
+import logging
+
+
 """
 ---
 Type: Infrastructure
@@ -21,10 +29,6 @@ Tags:
 # 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
 # =============================================================================
 
-import os
-import subprocess
-import sys
-
 _log = logging.getLogger(__name__)
 def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -36,9 +40,6 @@ def _auto_ignite():
 
 
 _auto_ignite()
-from agent_daemon_base import AgentDaemonBase
-import logging
-
 _log = logging.getLogger(__name__)
 
 

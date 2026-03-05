@@ -1,3 +1,10 @@
+import time
+from typing import Any
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+import logging
+
+
 """
 ---
 Type: Organ
@@ -13,12 +20,6 @@ Tags:
 """
 
 # skill_extractor.py
-import time
-from typing import Any
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-import logging
-
 _log = logging.getLogger(__name__)
 
 class SkillExtractor(BaseMembrane):

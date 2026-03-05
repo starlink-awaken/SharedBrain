@@ -1,3 +1,10 @@
+import logging
+import os
+import sqlite3
+import threading
+import time
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,12 +32,6 @@ Tags:
 """
 
 # Configure logging
-import logging
-import os
-import sqlite3
-import threading
-import time
-
 _log = logging.getLogger(__name__)
 
 

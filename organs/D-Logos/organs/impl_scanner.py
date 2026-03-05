@@ -1,3 +1,10 @@
+import ast
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+import logging
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -23,12 +30,6 @@ Tags:
 
 输出：实现清单 (Implementation Manifest)
 """
-
-import ast
-import json
-from dataclasses import dataclass, field
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 

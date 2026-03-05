@@ -1,3 +1,8 @@
+import ast
+from pathlib import Path
+_log = logging.getLogger(__name__)
+
+
 """
 ---
 Type: Test
@@ -15,9 +20,6 @@ Tags:
 """
 
 # Verify module can be parsed
-import ast
-from pathlib import Path
-
 
 def test_module_syntax():
     """Test that the module has valid Python syntax."""

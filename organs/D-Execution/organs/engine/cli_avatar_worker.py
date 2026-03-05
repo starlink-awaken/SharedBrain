@@ -1,3 +1,18 @@
+import asyncio
+import logging
+import os
+import sys
+import threading
+import time
+
+from Z_Microkernel.organs.bos_agent_router_bridge import agent_ack, agent_receive, agent_send
+from Z_Microkernel.organs.capability_registry import AgentCard as RegistryAgentCard
+from Z_Microkernel.organs.capability_registry import CapabilityRegistry
+
+from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
+from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,13 +40,6 @@ Tags:
 ---
 """
 
-import asyncio
-import logging
-import os
-import sys
-import threading
-import time
-
 _log = logging.getLogger(__name__)
     project_root = os.environ.get("BOS_ROOT")
 
@@ -55,13 +63,6 @@ except Exception:
 
 
 # Standard imports
-from Z_Microkernel.organs.bos_agent_router_bridge import agent_ack, agent_receive, agent_send
-from Z_Microkernel.organs.capability_registry import AgentCard as RegistryAgentCard
-from Z_Microkernel.organs.capability_registry import CapabilityRegistry
-
-from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
-from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
-
 _log = logging.getLogger(__name__)
 
 # Import synapse registry

@@ -1,3 +1,9 @@
+import json
+import os
+from pathlib import Path
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,11 +25,6 @@ Constraint: "[!!] ZERO_DEP_MATRIX_ENGINE"
 Summary: '利维坦矩阵引擎 (零依赖版)：使用原生 Python 实现图拓扑分析，负责相干性计算与架构审计。'
 ---
 """
-
-import json
-import os
-from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 

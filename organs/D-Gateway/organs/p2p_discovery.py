@@ -1,3 +1,16 @@
+import asyncio
+import json
+import logging
+import socket
+import threading
+import time
+import os
+from typing import Any
+_log = logging.getLogger(__name__)
+
+from .soul_handshake import SoulHandshake
+
+
 """
 ---
 Type: Organ
@@ -9,17 +22,6 @@ Constraint: '[!!] P2P_DISCOVERY'
 Summary: 'P2P 节点发现引擎 - 基于 UDP 广播'
 ---
 """
-import asyncio
-import json
-import logging
-import socket
-import threading
-import time
-import os
-from typing import Any
-
-from .soul_handshake import SoulHandshake
-
 logger = logging.getLogger("bos.p2p_discovery")
 
 

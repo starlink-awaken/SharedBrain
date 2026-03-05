@@ -1,3 +1,10 @@
+import os
+import sys
+
+from nucleus.interfaces.swarm import WorkerBundle
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,9 +35,6 @@ Tags:
 ---
 """
 
-import os
-import sys
-
 _log = logging.getLogger(__name__)
 try:
 
@@ -50,9 +54,6 @@ try:
         sys.path.insert(0, _project_root)
 except Exception:
     pass
-
-from nucleus.interfaces.swarm import WorkerBundle
-import logging
 
 _log = logging.getLogger(__name__)
 

@@ -1,3 +1,14 @@
+import os
+import sys
+import time
+from typing import Any
+
+from base_membrane import BaseMembrane
+
+from base_membrane import BaseMembrane
+import logging
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,18 +32,8 @@ Constraint: "[!!] EXECUTION_COORDINATOR_ASYNC"
 Execution Coordinator - 执行协调器 (异步增强版)
 """
 
-import os
-import sys
-import time
-from typing import Any
-
 _log = logging.getLogger(__name__)
-from base_membrane import BaseMembrane
-
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-from base_membrane import BaseMembrane
-import logging
-
 _log = logging.getLogger(__name__)
 
 

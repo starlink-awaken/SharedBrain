@@ -1,3 +1,17 @@
+import json
+import re
+import sqlite3
+import sys
+import time
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from base_membrane import BaseMembrane  # type: ignore[import]
+import logging
+
+
 """
 ---
 Type: Organ
@@ -21,16 +35,6 @@ Layer: D-Execution
 Summary: '知识提取器 - 从源域提取可迁移的知识'
 """
 
-import json
-import re
-import sqlite3
-import sys
-import time
-import uuid
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any
-
 _log = logging.getLogger(__name__)
 sys.path.insert(
 
@@ -39,9 +43,6 @@ sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
-
-from base_membrane import BaseMembrane  # type: ignore[import]
-import logging
 
 _log = logging.getLogger(__name__)
 

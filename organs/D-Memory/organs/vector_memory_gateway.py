@@ -1,3 +1,11 @@
+import hashlib
+import hmac
+import logging
+import os
+import time
+import uuid
+
+
 """
 ---
 Type: Organ
@@ -17,13 +25,6 @@ D-Memory: Holographic Vector Memory Gateway
 Upgrades the cryptographic gateway to use LanceDB for semantic RAG retrieval,
 powered by a lightweight local sentence-transformer.
 """
-import hashlib
-import hmac
-import logging
-import os
-import time
-import uuid
-
 _log = logging.getLogger(__name__)
     import lancedb
 

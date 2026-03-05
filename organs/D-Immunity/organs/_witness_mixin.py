@@ -1,5 +1,13 @@
 from __future__ import annotations
 
+import time
+import uuid
+from typing import Any
+
+from .ils_types import Event, EventType
+import logging
+
+
 """
 Type: Infrastructure
 Status: ACTIVE
@@ -22,13 +30,6 @@ Tags:
 """
 
 # duplicated from __future__ import annotations removed
-
-import time
-import uuid
-from typing import Any
-
-from .ils_types import Event, EventType
-import logging
 
 _log = logging.getLogger(__name__)
 

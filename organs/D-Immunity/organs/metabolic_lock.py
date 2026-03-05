@@ -1,3 +1,7 @@
+from base_membrane import BaseMembrane
+import logging
+
+
 """
 ---
 Type: Organ
@@ -10,9 +14,6 @@ Constraint: "[!!] METABOLIC_DAG_SAFETY"
 Summary: '代谢锁 (MetabolicLock)：负责对意图粒子拓扑与能量预算进行安全审计，拦截死锁与破产。'
 ---
 """
-
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

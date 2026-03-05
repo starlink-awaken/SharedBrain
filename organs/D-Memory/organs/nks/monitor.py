@@ -1,3 +1,20 @@
+from __future__ import annotations
+
+import sys
+
+import sys
+import threading
+import time
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path as P
+from typing import Any
+
+from base_membrane import BaseMembrane
+import logging
+
+
 """
 ---
 Type: Organ
@@ -14,21 +31,8 @@ Tags:
 - health-check
 ---
 """
-from __future__ import annotations
-
 _log = logging.getLogger(__name__)
-import sys
-
 # Inject nucleus paths
-import sys
-import threading
-import time
-from collections import deque
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from pathlib import Path as P
-from typing import Any
-
 _log = logging.getLogger(__name__)
 
 sys.path.insert(
@@ -37,9 +41,6 @@ sys.path.insert(
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Spore" / "init")
 )
-
-from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 
