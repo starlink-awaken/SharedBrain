@@ -1,1 +1,0 @@
-../../Z-Spore/engine/env_resolver.py

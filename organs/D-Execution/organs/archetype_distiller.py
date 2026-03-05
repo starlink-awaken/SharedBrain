@@ -1,1 +1,0 @@
-../../Z-Spore/engine/archetype_distiller.py

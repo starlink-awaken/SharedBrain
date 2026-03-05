@@ -1,1 +1,0 @@
-../../Z-Spore/engine/copilot_worker.py

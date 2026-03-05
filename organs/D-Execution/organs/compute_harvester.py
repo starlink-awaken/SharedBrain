@@ -1,1 +1,0 @@
-../../Z-Spore/engine/compute_harvester.py

@@ -1,1 +1,0 @@
-../../Z-Spore/init/bootloader.py

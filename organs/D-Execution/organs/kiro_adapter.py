@@ -1,1 +1,0 @@
-../../Z-Spore/engine/kiro_adapter.py

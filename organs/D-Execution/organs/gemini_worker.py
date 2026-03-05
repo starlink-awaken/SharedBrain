@@ -1,1 +1,0 @@
-../../Z-Spore/engine/gemini_worker.py

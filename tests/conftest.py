@@ -15,4 +15,3 @@ sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Spore/init"))
 for domain in ["D-Economy", "D-Execution", "D-Genesis", "D-Immunity", "D-Memory", "D-Excretion"]:
     sys.path.insert(0, str(PROJECT_ROOT / "organs" / domain / "organs"))
 
-print(f"Added {PROJECT_ROOT} to sys.path")
