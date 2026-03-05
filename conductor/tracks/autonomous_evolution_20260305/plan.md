@@ -16,10 +16,10 @@
     - [x] 实现 `AutonomousEvolver`：Arena 失败用例 -> LLM 生成补丁 -> @Devil 审计 -> 动态热加载/替换。
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 智能进化层' (Protocol in workflow.md)
 
-## Phase 3: 物理扩张层 - 多脑 P2P 协议 (P2P Neural Net)
-- [x] Task: 节点能力广播 [commit_pending]
+## Phase 3: 物理扩张层 - 多脑 P2P 协议 (P2P Neural Net) [checkpoint: bf6de3d]
+- [x] Task: 节点能力广播 [78605fe]
     - [x] 升级 `DistributedDiscovery`，实装基于 HTTP 的心跳与能力列表 (Capabilities) 交换。
-- [x] Task: 负载均衡路由器 [commit_pending]
+- [x] Task: 负载均衡路由器 [78605fe]
     - [x] 更新 `URIRouter` 的负载分发策略：结合节点 CPU/Memory 状态执行最优路径选择。
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 物理扩张层' (Protocol in workflow.md)
 
