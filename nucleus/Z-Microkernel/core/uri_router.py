@@ -16,9 +16,11 @@ Tags:
 ---
 """
 
-# 🚦 URIRouter - The URI routing system
+# URIRouter - The URI routing system
 # Purpose: Implement holographic topology routing with performance monitoring
 
+import logging
+import os
 import sys
 import time
 from collections import OrderedDict
@@ -27,7 +29,6 @@ from threading import RLock
 from typing import Any
 
 _log = logging.getLogger(__name__)
-if "BOS_ROOT" in os.environ:
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -36,10 +37,6 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
-import logging
-
-_log = logging.getLogger(__name__)
-
 
 
 class LRUCache:
@@ -124,7 +121,7 @@ class URIRouter(IOrgan):
             "tool": {},
             "execution": {},
             "microkernel": {},
-            "core": {},  # New core routes
+            "core": {},
         }
 
         # Initialize metrics (depends on routes being initialized)
@@ -146,12 +143,12 @@ class URIRouter(IOrgan):
     def initialize(self) -> None:
         """Initialize the URI router."""
         self.status = "ACTIVE"
-        _log.info("[URIRouter] {self.organ_id} initialized")
+        _log.info(f"[URIRouter] {self.organ_id} initialized")
 
     def shutdown(self) -> None:
         """Shutdown the URI router."""
         self.status = "SHUTDOWN"
-        _log.info("[URIRouter] {self.organ_id} shutdown")
+        _log.info(f"[URIRouter] {self.organ_id} shutdown")
 
     def _setup_metrics(self):
         """Setup performance metrics."""
@@ -182,7 +179,7 @@ class URIRouter(IOrgan):
             # Register core components that might have URI-callable methods
             _log.info("[*] Core organs registered")
         except Exception as e:
-            _log.info("⚠️ [URIRouter] Failed to auto-register core organs: {e}")
+            _log.warning(f"⚠️ [URIRouter] Failed to auto-register core organs: {e}")
 
     def resolve(self, uri: str) -> Callable | None:
         """
@@ -294,7 +291,7 @@ class URIRouter(IOrgan):
         # Increment registration counter
         self._register_total += 1
 
-        _log.info("✅ [URIRouter] Registered: bos://{domain}/{resource}")
+        _log.info(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
         """
@@ -328,7 +325,7 @@ class URIRouter(IOrgan):
         # Increment unregistration counter
         self._unregister_total += 1
 
-        _log.info("[*] Unregistered: bos://{domain}/{resource}")
+        _log.info(f"[*] Unregistered: bos://{domain}/{resource}")
         return True
 
     def list_routes(self) -> dict[str, Any]:
@@ -349,7 +346,7 @@ class URIRouter(IOrgan):
             result[domain] = list(resources.keys())
         return result
 
-    def call(self, uri: str, params: dict[str, Any] = None) -> Any:
+    def call(self, uri: str, params: dict[str, Any] | None = None) -> Any:
         """
         Call resource via URI (convenience method)
 
