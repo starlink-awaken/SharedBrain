@@ -1,6 +1,6 @@
 # 实施计划 (Implementation Plan): 性能调优与并发强化
 
-## Phase 1: 存储脉轮调优 (Database & I/O Tuning)
+## Phase 1: 存储脉轮调优 (Database & I/O Tuning) [checkpoint: 5782321]
 - [x] Task: SQLite 异步写入器实装 [3ea23c5]
     - [x] 升级 `PersistenceProvider`，引入 `AsyncDBQueue` 管理写入任务。
     - [x] 为 `traces.db` 和 `ACT-metabolic.db` 应用 `PRAGMA synchronous=NORMAL` 和 `mmap_size` 优化。
