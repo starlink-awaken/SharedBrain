@@ -19,6 +19,12 @@ class OutputReshaper:
         data_str = str(response.get("data", ""))
         stderr_str = str(response.get("stderr", ""))
         
+        # 性能优化：快速路径 (Fast Path)
+        # 如果输出很短且执行成功，直接返回，跳过复杂的正则扫描
+        if response.get("status") == "success" and len(data_str) < 1024 and not stderr_str:
+            response["affordance"] = "Action completed successfully. Please proceed with your plan."
+            return response
+
         # 1. 检查截断
         response["data"] = self._truncate(data_str)
         response["stderr"] = self._truncate(stderr_str)

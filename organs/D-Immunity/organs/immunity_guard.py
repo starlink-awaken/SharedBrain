@@ -27,8 +27,10 @@ import sqlite3
 import sys
 import time
 import uuid
+import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict
+from collections import deque
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -70,10 +72,15 @@ WHITELIST = {
 
 
 class ImmunityGuard(BaseMembrane, ISecurity):
-    """B-OS 免疫层的物理执行器官"""
+    """B-OS 免疫层的物理执行器官 (性能增强版)"""
 
     # 类级别审计钩子状态
     _audit_hook_installed: bool = False
+    
+    # 内存级滑动窗口 (Performance Tuning)
+    # 结构: { agent_id: deque([timestamp1, timestamp2, ...]) }
+    _violation_windows: Dict[str, deque] = {}
+    _window_lock = threading.Lock()
 
     def __init__(self, db_path: str | None = None):
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
@@ -84,8 +91,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             "BOS_QUARANTINE_DIR", "organs/D-Immunity/data/quarantine/"
         )
 
-        # 确保目录存在
-        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        if self.db_path != ":memory:":
+            os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         os.makedirs(self.quarantine_dir, exist_ok=True)
         self.initialize()
 
@@ -300,20 +307,21 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             )
             return bool(cursor.fetchone()[0] > 0)
 
-    # 免疫响应配置
-    _violation_window_s: float = 300.0
-    _freeze_threshold: int = 3  # 5分钟内 3 次违规即冻结
-    _auto_heal_threshold: int = 5 # 5分钟内 5 次违规且涉及代码则触发自愈
-
     def _get_agent_violation_count(self, agent_id: str, window_s: float) -> int:
-        """获取特定 Agent 在时间窗口内的违规次数"""
-        cutoff = time.time() - window_s
-        with self._get_connection() as conn:
-            row = conn.execute(
-                "SELECT COUNT(*) FROM audit_logs WHERE agent_id = ? AND timestamp >= ? AND threat_level >= 3",
-                (agent_id, cutoff)
-            ).fetchone()
-            return row[0] if row else 0
+        """(Performance Optimized) 获取特定 Agent 在时间窗口内的违规次数"""
+        now = time.time()
+        cutoff = now - window_s
+        
+        with ImmunityGuard._window_lock:
+            if agent_id not in ImmunityGuard._violation_windows:
+                return 0
+            
+            window = ImmunityGuard._violation_windows[agent_id]
+            # 清理过期记录
+            while window and window[0] < cutoff:
+                window.popleft()
+            
+            return len(window)
 
     def _apply_dynamic_strategy(self, agent_id: str, last_event: str, last_args: Any):
         """根据违规频次执行动态惩罚策略"""
@@ -339,53 +347,73 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         schema = "CREATE TABLE IF NOT EXISTS frozen_agents (agent_id TEXT PRIMARY KEY, expires_at REAL, reason TEXT)"
         PersistenceProvider.initialize_db(frozen_file, schema)
         
-        with PersistenceProvider.get_connection(frozen_file) as conn:
-            conn.execute(
-                "INSERT INTO frozen_agents (agent_id, expires_at, reason) VALUES (?, ?, ?) "
-                "ON CONFLICT(agent_id) DO UPDATE SET expires_at=excluded.expires_at",
-                (agent_id, time.time() + duration, reason)
-            )
-        print(f"❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
+        # 冻结状态也使用异步写入
+        queue = PersistenceProvider.get_async_queue(frozen_file)
+        sql = "INSERT INTO frozen_agents (agent_id, expires_at, reason) VALUES (?, ?, ?) ON CONFLICT(agent_id) DO UPDATE SET expires_at=excluded.expires_at"
+        queue.execute_async(sql, (agent_id, time.time() + duration, reason))
+        
+        print(f"❄️ [Immunity] Agent {agent_id} has been queued for FREEZING. Reason: {reason}")
 
     def _trigger_auto_heal(self, agent_id: str, event: str, args: Any):
         """触发 D-Genesis 的自愈演化回路"""
         print(f"🧬 [Immunity] High-frequency violations detected for {agent_id}. Triggering Auto-Evolution loop...")
         try:
-            # 通过内部总线发起自愈请求
+            # 通过内部总线发起自愈请求 (注意: Coordinator.call 现在是异步的)
             from organs.D_Execution.organs.execution_coordinator import Coordinator
-            uri = "bos://genesis/archetype/distill" # 借用蒸馏接口模拟自愈请求
+            uri = "bos://genesis/archetype/distill"
             params = {
                 "component_name": f"auto_fix_{agent_id}_{int(time.time())}",
                 "sample_codes": [str(args)],
                 "metadata": {"reason": "Frequent security violation", "event": event}
             }
-            Coordinator.call(uri, params)
+            # 此处我们在后台触发，不 await
+            import asyncio
+            try:
+                loop = asyncio.get_event_loop()
+                if loop.is_running():
+                    asyncio.create_task(Coordinator.call(uri, params))
+                else:
+                    asyncio.run(Coordinator.call(uri, params))
+            except Exception:
+                # 降级处理
+                pass
         except Exception as e:
             print(f"⚠️ [Immunity] Failed to trigger auto-heal: {e}")
 
     def log_threat(
         self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int
     ) -> None:
-        """记录威胁事件并触发动态策略检查"""
+        """记录威胁事件并触发动态策略检查 (Performance Optimized)"""
+        now = time.time()
+        
+        # 1. 更新内存滑动窗口 (仅针对 TL >= 3 的违规)
+        if threat_level >= 3 and agent_id != "SYSTEM":
+            with ImmunityGuard._window_lock:
+                if agent_id not in ImmunityGuard._violation_windows:
+                    ImmunityGuard._violation_windows[agent_id] = deque()
+                ImmunityGuard._violation_windows[agent_id].append(now)
+
+        # 2. 异步写入数据库
         action = "LOGGED"
         if threat_level >= 4:
             action = "PENALTY_REQUIRED"
         elif threat_level >= 2:
             action = "WARNED"
             
-        with self._get_connection() as conn:
-            conn.execute(
-                """
-            INSERT INTO audit_logs (agent_id, event, args, threat_level, action_taken)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-                (agent_id, event, str(args), threat_level, action),
-            )
-            conn.commit()
+        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        sql = """
+            INSERT INTO audit_logs (agent_id, event, args, threat_level, action_taken, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """
+        params = (agent_id, event, str(args), threat_level, action, now)
+        
+        queue = PersistenceProvider.get_async_queue(self.db_path)
+        queue.execute_async(sql, params)
             
-        # 触发动态惩罚逻辑
+        # 3. 触发动态惩罚逻辑
         if threat_level >= 3 and agent_id != "SYSTEM":
             self._apply_dynamic_strategy(agent_id, event, args)
+
 
 
     def get_audit_log(self, limit: int = 100) -> list[dict]:

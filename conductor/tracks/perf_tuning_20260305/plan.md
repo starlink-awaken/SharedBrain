@@ -18,11 +18,11 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 核心链路异步化' (Protocol in workflow.md)
 
 ## Phase 3: 计算与执行优化 (CPU & Subprocess Efficiency)
-- [ ] Task: ImmunityGuard 计算加速
-    - [ ] 重构违规频次统计逻辑，使用内存 `deque` 维护滑动窗口，仅在窗口关闭时持久化。
-- [ ] Task: 执行层响应优化
-    - [ ] 优化 `OutputReshaper`：增加“快速路径”，对长度 < 1KB 的输出直接返回，避免正则扫描。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 计算与执行优化' (Protocol in workflow.md)
+- [x] Task: ImmunityGuard 计算加速 [3ea23c5]
+    - [x] 重构违规频次统计逻辑，使用内存 `deque` 维护滑动窗口，仅在窗口关闭时持久化。
+- [x] Task: 执行层响应优化 [3ea23c5]
+    - [x] 优化 `OutputReshaper`：增加“快速路径”，对长度 < 1KB 的输出直接返回，避免正则扫描。
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 计算与执行优化' (Protocol in workflow.md)
 
 ## Phase 4: 极限压力验证 (Omni Stress Test)
 - [ ] Task: 编写全域压力测试脚本
