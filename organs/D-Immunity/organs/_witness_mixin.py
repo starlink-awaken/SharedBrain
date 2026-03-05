@@ -1,12 +1,25 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Immunity/organs/_witness_mixin.py'
+Tags:
+- auto-metadata
+---
+"""
+
 from __future__ import annotations
 
+import logging
 import time
 import uuid
 from typing import Any
 
 from .ils_types import Event, EventType
-import logging
-
 
 """
 Type: Infrastructure
@@ -32,10 +45,6 @@ Tags:
 # duplicated from __future__ import annotations removed
 
 _log = logging.getLogger(__name__)
-
-class WitnessMixin:
-    """
-
 
 
 class WitnessMixin:

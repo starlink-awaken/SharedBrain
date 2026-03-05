@@ -29,16 +29,13 @@ URI Router - BOS-URI 路由器
 日期: 2026-03-01
 状态: 生产就绪
 """
+
+import logging
 import sys
 from collections.abc import Callable
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-class URIRouter:
-    """BOS-URI 路由器 - 实现全息拓扑路由公理"""
-
 
 
 class URIRouter:
@@ -85,7 +82,7 @@ class URIRouter:
             _log.info("[*] D-Execution organs registered")
 
         except Exception as e:
-            _log.info("⚠️ [URIRouter] Failed to auto-register organs: {e}")
+            _log.warning(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
 
     def resolve(self, uri: str) -> Callable | None:
         """
@@ -146,7 +143,7 @@ class URIRouter:
             self.routes[domain] = {}
 
         self.routes[domain][resource] = handler
-        _log.info("✅ [URIRouter] Registered: bos://{domain}/{resource}")
+        _log.info(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
         """
@@ -166,7 +163,7 @@ class URIRouter:
             return False
 
         del self.routes[domain][resource]
-        _log.info("[*] Unregistered: bos://{domain}/{resource}")
+        _log.info(f"[*] Unregistered: bos://{domain}/{resource}")
         return True
 
     def list_routes(self) -> dict[str, Any]:
@@ -186,7 +183,7 @@ class URIRouter:
             result[domain] = list(resources.keys())
         return result
 
-    def call(self, uri: str, params: dict[str, Any] = None) -> Any:
+    def call(self, uri: str, params: dict[str, Any] | None = None) -> Any:
         """
         通过 URI 调用资源 (便捷方法)
 

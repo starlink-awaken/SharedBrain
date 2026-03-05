@@ -1,6 +1,21 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Memory/organs/version_control.py'
+Tags:
+- auto-metadata
+---
+"""
+
 from __future__ import annotations
 
 import json
+import logging
 import sqlite3
 import sys
 import time
@@ -10,8 +25,6 @@ from pathlib import Path
 from typing import Any
 
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 Type: Organ
@@ -30,8 +43,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-sys.path.insert(
-
 # 注入路径（项目约定）
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
@@ -39,7 +50,6 @@ sys.path.insert(
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
 
 _log = logging.getLogger(__name__)
-
 
 
 @dataclass

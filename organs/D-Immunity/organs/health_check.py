@@ -1,12 +1,25 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Immunity/organs/health_check.py'
+Tags:
+- auto-metadata
+---
+"""
+
 import importlib.util
+import logging
 import os
 import threading
 import time
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
-import logging
-
 
 r"""
 ---

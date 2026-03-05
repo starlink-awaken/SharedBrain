@@ -1,0 +1,144 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Architect'
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
+Layer: L2
+Constraint: "[!!] LLM_SYNAPSE_BRIDGE"
+Summary: 'Adapter wrapping StandardAdapter (LLM) as ISynapseWorker for unified Synapse routing.'
+Tags: ["llm", "synapse", "adapter", "bridge"]
+---
+"""
+# 🔌 LLM Synapse Adapter — bridges LLM capability into the Synapse bus
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+_log = logging.getLogger(__name__)
+
+try:
+    from nucleus.interfaces.synapse import (
+        AgentCard,
+        ISynapseWorker,
+        MessageEnvelope,
+        Receipt,
+    )
+except ImportError:
+    import os
+    import sys
+
+    sys.path.insert(0, os.path.join(os.getcwd(), "nucleus/interfaces"))
+    from synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt  # noqa: F401
+
+
+class LLMSynapseAdapter(ISynapseWorker):
+    """
+    Wraps the StandardAdapter (OpenAI-compatible LLM) as an ISynapseWorker.
+
+    This allows LLM capability to be:
+    - Registered in SynapseRegistry
+    - Routed via SynapseRouter (with circuit breaker)
+    - EU-budget tracked
+    - Health-monitored via heartbeat
+
+    Capabilities exposed:
+      - llm.chat        : single-turn chat completion
+      - llm.embed       : text embeddings (if provider supports)
+      - llm.mock        : always available in mock mode
+    """
+
+    DEFAULT_EU_BUDGET = 200.0
+    COST_PER_CALL = 1.0  # EU units per LLM call
+
+    def __init__(self, model_name: str | None = None, eu_budget: float = DEFAULT_EU_BUDGET):
+        try:
+            from llm_adapter import StandardAdapter
+        except ImportError:
+            import os
+            import sys
+
+            sys.path.insert(0, os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
+            from llm_adapter import StandardAdapter
+
+        self._adapter = StandardAdapter(model_name=model_name)
+        self._eu_remaining = eu_budget
+        self._call_count = 0
+        self._error_count = 0
+
+    # ── ISynapseWorker contract ───────────────────────────────────────────────
+
+    def describe(self) -> AgentCard:
+        capabilities = (
+            ["llm.chat", "llm.mock"] if self._adapter.is_mock else ["llm.chat", "llm.embed"]
+        )
+        return AgentCard(
+            capabilities=capabilities,
+            cost_class="high" if not self._adapter.is_mock else "low",
+            mode="active",
+            max_eu_budget=self._eu_remaining,
+        )
+
+    def accept(self, envelope: MessageEnvelope) -> Receipt:
+        if envelope.eu_budget > self._eu_remaining:
+            raise ValueError(
+                f"Insufficient EU for LLM call. Need {envelope.eu_budget}, "
+                f"have {self._eu_remaining}"
+            )
+        return Receipt(envelope_id=envelope.id, estimated_eu=self.COST_PER_CALL)
+
+    def heartbeat(self) -> dict[str, Any]:
+        return {
+            "agent_id": f"llm-synapse-{self._adapter.model_name}",
+            "health": "healthy",
+            "remaining_eu": self._eu_remaining,
+            "load": 0,
+            "is_mock": self._adapter.is_mock,
+            "model": self._adapter.model_name,
+            "call_count": self._call_count,
+            "error_count": self._error_count,
+        }
+
+    # ── Execution ─────────────────────────────────────────────────────────────
+
+    def process(self, envelope: MessageEnvelope) -> MessageEnvelope:
+        """
+        Process a MessageEnvelope with LLM capability.
+        Expects envelope.payload = {"prompt": str, "context": list | None}
+        Returns result envelope with {"response": str, "model": str, "usage": dict}
+        """
+        self.accept(envelope)  # EU check — raises ValueError if budget exceeded
+        prompt = envelope.payload.get("prompt", "")
+        context = envelope.payload.get("context")
+
+        try:
+            result = self._adapter.chat(prompt=prompt, context=context)
+            self._call_count += 1
+            self._eu_remaining -= self.COST_PER_CALL
+            return MessageEnvelope(
+                source="llm-synapse",
+                target=envelope.source,
+                type="RESULT",
+                payload=result,
+                eu_budget=0.0,
+            )
+        except Exception as e:
+            self._error_count += 1
+            _log.error(f"LLMSynapseAdapter error: {e}")
+            return MessageEnvelope(
+                source="llm-synapse",
+                target=envelope.source,
+                type="ERROR",
+                payload={"error": str(e), "model": self._adapter.model_name},
+                eu_budget=0.0,
+            )
+
+
+def create_llm_synapse(
+    model_name: str | None = None, eu_budget: float = 200.0
+) -> LLMSynapseAdapter:
+    """Factory function: create and return an LLMSynapseAdapter."""
+    return LLMSynapseAdapter(model_name=model_name, eu_budget=eu_budget)

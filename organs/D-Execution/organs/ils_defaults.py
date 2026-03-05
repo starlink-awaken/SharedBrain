@@ -1,9 +1,23 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Execution/organs/ils_defaults.py'
+Tags:
+- auto-metadata
+---
+"""
+
 from __future__ import annotations
+
+import logging
 
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
 from .ils_types import ActionIntent, Event
-import logging
-
 
 """
 Type: Infrastructure

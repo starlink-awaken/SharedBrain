@@ -1,8 +1,23 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for organs/D-Gateway/tests/test_p2p_discovery.py'
+Tags:
+- auto-metadata
+---
+"""
+
 import os
 import sys
 import time
 import unittest
 from pathlib import Path
+
 _log = logging.getLogger(__name__)
 
 

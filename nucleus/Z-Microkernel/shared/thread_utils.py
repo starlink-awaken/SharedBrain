@@ -1,4 +1,18 @@
 """
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 0.0.0
+Owner: '@Sisyphus'
+Layer: L0-L2
+Constraint: "[!!] AUTO_ADDED_METADATA"
+Summary: 'Auto-added metadata for nucleus/Z-Microkernel/shared/thread_utils.py'
+Tags:
+- auto-metadata
+---
+"""
+
+"""
 Thread safety utilities - Mixins for thread-safe operations.
 """
 import asyncio

@@ -1,5 +1,6 @@
 ---
 Type: Axiom
+Owner: @System
 Status: ACTIVE
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Layer: L0

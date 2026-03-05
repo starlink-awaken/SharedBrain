@@ -1,5 +1,6 @@
 import abc
 import json
+import logging
 import os
 import sqlite3
 import sys
@@ -7,8 +8,6 @@ import threading
 import time
 import traceback
 from typing import Any
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -39,22 +38,29 @@ _log = logging.getLogger(__name__)
 try:
     from nucleus.interfaces.synapse import (
         AgentCard as SynapseAgentCard,
+    )
+    from nucleus.interfaces.synapse import (
         ISynapseWorker,
         MessageEnvelope,
         Receipt,
     )
+
     _HAS_SYNAPSE = True
 except ImportError:
     try:
-        import sys as _sys
         import os as _os
+        import sys as _sys
+
         _sys.path.insert(0, _os.path.join(_os.getcwd(), "nucleus/interfaces"))
         from synapse import (
             AgentCard as SynapseAgentCard,
+        )
+        from synapse import (
             ISynapseWorker,
             MessageEnvelope,
             Receipt,
         )
+
         _HAS_SYNAPSE = True
     except ImportError:
         ISynapseWorker = object
@@ -64,7 +70,7 @@ except ImportError:
         _HAS_SYNAPSE = False
 
 
-class AgentDaemonBase(abc.ABC, ISynapseWorker):
+class AgentDaemonBase(ISynapseWorker):
     def __init__(
         self,
         agent_id: str,
@@ -130,6 +136,37 @@ class AgentDaemonBase(abc.ABC, ISynapseWorker):
     @abc.abstractmethod
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         pass
+
+    # ── ISynapseWorker contract ─────────────────────────────────────────
+    def describe(self) -> "SynapseAgentCard":
+        """Return ISynapseWorker capability card."""
+        if SynapseAgentCard is None:
+            return None  # type: ignore[return-value]
+        return SynapseAgentCard(
+            capabilities=self.capabilities,
+            cost_class="medium",
+            mode="active",
+            max_eu_budget=self.current_eu,
+        )
+
+    def accept(self, envelope: "MessageEnvelope") -> "Receipt":
+        """Validate EU budget and accept task."""
+        if Receipt is None:
+            return None  # type: ignore[return-value]
+        if envelope.eu_budget > self.current_eu:
+            raise ValueError(f"Insufficient EU. Need {envelope.eu_budget}, have {self.current_eu}")
+        return Receipt(envelope_id=envelope.id)
+
+    def heartbeat(self) -> dict[str, Any]:
+        """Return current agent health status."""
+        return {
+            "agent_id": self.agent_id,
+            "load": self.current_load,
+            "health": "healthy",
+            "remaining_eu": self.current_eu,
+        }
+
+    # ────────────────────────────────────────────────────────────────────
 
     def send_handover(self, target: str, summary: str, content: Any, phase: int = 4):
         return self._mcp_send(self.agent_id, target, phase, summary, content)
@@ -313,7 +350,7 @@ class AgentDaemonBase(abc.ABC, ISynapseWorker):
             conn.commit()
             conn.close()
             _log.info("📊 [Arterial] 任务状态已上链: {real_task_id} -> {status}")
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [Arterial] 反馈失败: {e}")
 
     def _get_workspace_manager(self):
@@ -348,16 +385,26 @@ class AgentDaemonBase(abc.ABC, ISynapseWorker):
         return self._syntax_auditor
 
     def run(self):
-        from capability_registry import AgentCard, CapabilityRegistry
+        from capability_registry import AgentCard as RegistryCard
+        from capability_registry import CapabilityRegistry
 
         registry = CapabilityRegistry()
-        card = AgentCard(
+        card = RegistryCard(
             agent_id=self.agent_id,
             agent_instance_id=None,
             persona=self.persona,
             capabilities=self.capabilities,
         )
         self.instance_id = registry.register(card)
+        # Also register with SynapseRegistry for unified routing
+        self._synapse_id = None
+        try:
+            from synapse_registry import get_synapse_registry
+
+            self._synapse_id = get_synapse_registry().register(self)
+            _log.info(f"[Synapse] {self.agent_id} registered as synapse: {self._synapse_id}")
+        except Exception:
+            pass  # SynapseRegistry optional - graceful degradation
         self.running = True
         _log.info("[*] {self.agent_id} [{self.instance_id}] is AWAKE.")
 
@@ -373,6 +420,13 @@ class AgentDaemonBase(abc.ABC, ISynapseWorker):
             pass
         finally:
             registry.deregister(self.instance_id)
+            if self._synapse_id:
+                try:
+                    from synapse_registry import get_synapse_registry
+
+                    get_synapse_registry().deregister(self._synapse_id)
+                except Exception:
+                    pass
 
 
 if __name__ == "__main__":

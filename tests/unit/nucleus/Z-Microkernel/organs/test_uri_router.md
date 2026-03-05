@@ -1,3 +1,11 @@
+---
+Type: Test
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Test'
+Summary: 'URI Router unit tests'
+---
+
 # Unit Test Suite for Enhanced URIRouter
 
 This test file provides comprehensive coverage for the enhanced URIRouter implementation, testing:
