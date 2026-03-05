@@ -722,6 +722,17 @@ def run_meta_validate(args):
 
     engine = MetaValidateEngine(Path("."))
 
+    # 如果提供了基准真值文件，先加载
+    ground_truth_result = None
+    if args.ground_truth:
+        gt_path = Path(args.ground_truth)
+        if gt_path.exists():
+            count = engine.load_ground_truth_from_file(gt_path)
+            print(f"  已加载 {count} 个基准真值注解")
+
+            # 运行基准真值验证
+            ground_truth_result = engine.validate_against_ground_truth()
+
     # 运行基准测试
     benchmark = engine.run_benchmark(args.benchmark)
 
@@ -736,6 +747,7 @@ def run_meta_validate(args):
             "pass_rate": benchmark.pass_rate,
             "duration": benchmark.duration,
         },
+        "ground_truth": ground_truth_result,
         "timestamp": time.time(),
     }
 
@@ -745,6 +757,13 @@ def run_meta_validate(args):
     print(f"\n✅ 元验证完成:")
     print(f"  基准测试: {args.benchmark}")
     print(f"  通过率: {benchmark.pass_rate:.1%}")
+
+    if ground_truth_result:
+        print(f"  基准真值验证:")
+        print(f"    - 总数: {ground_truth_result['total']}")
+        print(f"    - 通过: {ground_truth_result['passed']}")
+        print(f"    - 准确率: {ground_truth_result['accuracy']:.1%}")
+
     print(f"  报告: {output}")
 
 
