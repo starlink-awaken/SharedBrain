@@ -162,6 +162,64 @@ class Employee implements Person {
 const emp = new Employee('John', 30);
 '''
 
+SAMPLE_TYPESCRIPT_ADVANCED = '''
+@Component({
+  selector: 'app-root',
+  template: '<h1>Hello</h1>'
+})
+export class AppComponent implements OnInit, OnDestroy {
+  @Input() title: string;
+  
+  ngOnInit(): void { }
+  ngOnDestroy(): void { }
+}
+
+export interface OnInit {
+  ngOnInit(): void;
+}
+
+export interface OnDestroy {
+  ngOnDestroy(): void;
+}
+
+export type UserID = string | number;
+
+export enum Status {
+  Active = 'active',
+  Inactive = 'inactive',
+  Pending = 0
+}
+
+export abstract class BaseService<T> {
+  abstract fetch(id: UserID): Promise<T>;
+  
+  protected async request<U>(endpoint: string): Promise<U> {
+    return fetch(endpoint) as Promise<U>;
+  }
+}
+
+export class UserService extends BaseService<User> {
+  async fetch(id: UserID): Promise<User> {
+    return this.request<User>(`/users/${id}`);
+  }
+}
+
+export interface User {
+  id: UserID;
+  name: string;
+}
+
+export namespace App {
+  export interface Config {
+    apiUrl: string;
+  }
+}
+
+export interface ExtendedUser extends User {
+  email: string;
+}
+'''
+
 SAMPLE_RUST_CODE = '''
 pub struct User {
     name: String,
@@ -434,6 +492,204 @@ class TestTreeSitterExtractor:
         # which has limited capabilities - accept empty or partial results
         assert result.metadata.get("language") == "typescript"
         assert "extraction_method" in result.metadata
+
+    def test_extract_typescript_advanced(self, tree_sitter_extractor):
+        """Test extraction of advanced TypeScript features."""
+        result = tree_sitter_extractor.extract_from_file(
+            SAMPLE_TYPESCRIPT_ADVANCED,
+            "test.ts",
+            "typescript"
+        )
+        
+        # Should extract entities with proper metadata
+        assert result.metadata.get("language") == "typescript"
+        
+        # Check for various entity types
+        entity_types = {e.properties.get("type") for e in result.entities}
+        
+        # Should find at least classes (fallback regex catches these)
+        assert len(result.entities) >= 1
+
+    def test_extract_typescript_decorators(self, tree_sitter_extractor):
+        """Test extraction of TypeScript decorators."""
+        code = '''
+@Component({ selector: 'app' })
+@Injectable()
+class MyService {
+  @Input() value: string;
+  
+  @MethodDecorator()
+  doSomething(): void {}
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(code, "test.ts", "typescript")
+        
+        # Should extract the class
+        assert len(result.entities) >= 1
+        
+        # Check that class entity exists
+        class_entities = [e for e in result.entities if e.properties.get("type") == "class"]
+        assert len(class_entities) >= 1
+
+    def test_extract_typescript_interfaces(self, tree_sitter_extractor):
+        """Test extraction of TypeScript interfaces."""
+        code = '''
+interface Animal {
+  name: string;
+  speak(): void;
+}
+
+interface Dog extends Animal {
+  breed: string;
+}
+
+class Puppy implements Dog {
+  name: string;
+  breed: string;
+  speak(): void { console.log('woof'); }
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(code, "test.ts", "typescript")
+        
+        # Should extract entities
+        assert len(result.entities) >= 1
+
+    def test_extract_typescript_type_alias(self, tree_sitter_extractor):
+        """Test extraction of TypeScript type aliases."""
+        code = '''
+type StringOrNumber = string | number;
+type Callback<T> = (data: T) => void;
+type Point = { x: number; y: number };
+'''
+        result = tree_sitter_extractor.extract_from_file(code, "test.ts", "typescript")
+        
+        # Should extract or at least not crash
+        assert result.metadata.get("language") == "typescript"
+
+    def test_extract_typescript_enum(self, tree_sitter_extractor):
+        """Test extraction of TypeScript enums."""
+        code = '''
+enum Status {
+  Active = 'active',
+  Inactive = 'inactive'
+}
+
+const enum ConstEnum {
+  A, B, C
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(code, "test.ts", "typescript")
+        
+        # Should extract or at least not crash
+        assert result.metadata.get("language") == "typescript"
+
+    def test_extract_typescript_generics(self, tree_sitter_extractor):
+        """Test extraction of TypeScript generics."""
+        code = '''
+class Container<T> {
+  value: T;
+  constructor(val: T) { this.value = val; }
+}
+
+function identity<U>(arg: U): U {
+  return arg;
+}
+
+interface Repository<T, ID> {
+  find(id: ID): T;
+  save(entity: T): void;
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(code, "test.ts", "typescript")
+        
+        # Should extract entities
+        assert len(result.entities) >= 1
+
+    def test_extract_typescript_abstract_class(self, tree_sitter_extractor):
+        """Test extraction of TypeScript abstract classes and methods."""
+        code = '''
+abstract class Animal {
+  abstract makeSound(): void;
+  
+  move(): void {
+    console.log('moving');
+  }
+}
+
+class Dog extends Animal {
+  makeSound(): void {
+    console.log('bark');
+  }
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(code, "test.ts", "typescript")
+        
+        # Should extract entities
+        assert len(result.entities) >= 1
+
+    def test_extract_typescript_namespace(self, tree_sitter_extractor):
+        """Test extraction of TypeScript namespaces."""
+        code = '''
+namespace App {
+  export interface Config {
+    apiUrl: string;
+  }
+  
+  export class Service {
+    config: Config;
+  }
+}
+
+declare module 'external' {
+  export function helper(): void;
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(code, "test.ts", "typescript")
+        
+        # Should extract or at least not crash
+        assert result.metadata.get("language") == "typescript"
+
+    def test_extract_typescript_access_modifiers(self, tree_sitter_extractor):
+        """Test extraction of TypeScript access modifiers."""
+        code = '''
+class Example {
+  public publicProp: string;
+  private privateProp: number;
+  protected protectedProp: boolean;
+  readonly readOnlyProp: string = 'constant';
+  
+  public method(): void {}
+  private privateMethod(): void {}
+  protected abstract absMethod(): void;
+  static staticMethod(): void {}
+}
+'''
+        result = tree_sitter_extractor.extract_from_file(code, "test.ts", "typescript")
+        
+        # Should extract entities
+        assert len(result.entities) >= 1
+
+    def test_typescript_supported_languages_config(self, tree_sitter_extractor):
+        """Test that TypeScript is properly configured in SUPPORTED_LANGUAGES."""
+        config = tree_sitter_extractor.SUPPORTED_LANGUAGES.get('typescript')
+        assert config is not None
+        assert config['module'] == 'tree_sitter_typescript'
+        assert '.ts' in config['extensions']
+        assert '.tsx' in config['extensions']
+        
+        # Check entity types
+        entity_types = config.get('entity_types', {})
+        assert 'interface_declaration' in entity_types
+        assert 'type_alias_declaration' in entity_types
+        assert 'enum_declaration' in entity_types
+        assert 'namespace_declaration' in entity_types
+        assert 'abstract_class_declaration' in entity_types
+        
+        # Check relation types
+        relation_types = config.get('relation_types', {})
+        assert 'implements' in relation_types
+        assert 'extends' in relation_types
+        assert 'has_decorator' in relation_types
     
     def test_empty_code_handling(self, tree_sitter_extractor):
         """Test handling of empty code."""

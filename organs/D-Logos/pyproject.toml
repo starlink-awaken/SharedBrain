@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "d-logos"
+version = "2.1.0"
+description = "D-Logos (逻各斯域) - SharedBrain 文档管理器官"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    {name = "Kiro", email = "kiro@example.com"}
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[project.scripts]
+d-logos = "organs.D_Logos.organs.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["organs*"]

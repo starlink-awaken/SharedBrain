@@ -15,7 +15,9 @@ Tags:
 """
 from __future__ import annotations
 
+import sqlite3
 import sys
+import time
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path as P
@@ -100,6 +102,12 @@ class GraphQueryEngine(BaseMembrane):
         super().__init__(metadata_path=metadata_path)
 
         self._store = graph_store
+        
+        # Centrality cache for performance optimization
+        self._centrality_cache: dict[str, CentralityScore] = {}
+        self._centrality_cache_timestamp: float = 0
+        self._centrality_cache_ttl: float = 300  # 5 minutes
+        
         self._deduct_metabolic_tax(amount=3.0)
 
     # === Path Finding ===
@@ -440,25 +448,124 @@ class GraphQueryEngine(BaseMembrane):
 
     # === Centrality Analysis ===
 
-    def get_centrality_scores(
+    def _is_centrality_cache_valid(self) -> bool:
+        """Check if the centrality cache is still valid (not expired)."""
+        if not self._centrality_cache:
+            return False
+        return (time.time() - self._centrality_cache_timestamp) < self._centrality_cache_ttl
+
+    def _get_cached_centrality_scores(self, top_n: int) -> list[CentralityScore]:
+        """Get centrality scores from cache, sorted and limited to top_n."""
+        sorted_scores = sorted(
+            self._centrality_cache.values(),
+            key=lambda s: s.total_degree,
+            reverse=True
+        )
+        return sorted_scores[:top_n]
+
+    def _update_centrality_cache(self, scores: list[CentralityScore]) -> None:
+        """Update the centrality cache with new scores."""
+        self._centrality_cache = {score.entity_id: score for score in scores}
+        self._centrality_cache_timestamp = time.time()
+
+    def _calculate_centrality_optimized(
         self,
-        top_n: int = 50,
-        entity_types: list[str] | None = None,
+        entity_types: list[str] | None = None
     ) -> list[CentralityScore]:
         """
-        Calculate degree centrality for impact analysis.
-
-        Degree centrality = number of direct connections (in + out).
-        Higher scores indicate more impactful/central entities.
-
+        Optimized centrality calculation using aggregated SQL query.
+        
+        Instead of N+1 queries (one per entity), uses a single query to get
+        all degree counts, dramatically improving performance.
+        
         Args:
-            top_n: Return top N results
             entity_types: Optional filter for entity types
-
+            
         Returns:
-            List of CentralityScore, sorted by degree (descending)
+            List of CentralityScore for all entities
         """
-        scores: dict[str, CentralityScore] = {}
+        # Build the optimized query using a single aggregation
+        # This replaces N+1 queries with just 1 query
+        query = """
+            SELECT 
+                e.entity_id,
+                e.name,
+                COALESCE(out_counts.out_degree, 0) as out_degree,
+                COALESCE(in_counts.in_degree, 0) as in_degree
+            FROM entities e
+            LEFT JOIN (
+                SELECT source_id, COUNT(*) as out_degree
+                FROM relations
+                WHERE is_canonical = 1
+                GROUP BY source_id
+            ) out_counts ON e.entity_id = out_counts.source_id
+            LEFT JOIN (
+                SELECT target_id, COUNT(*) as in_degree
+                FROM relations
+                WHERE is_canonical = 1
+                GROUP BY target_id
+            ) in_counts ON e.entity_id = in_counts.target_id
+            WHERE e.is_canonical = 1
+        """
+        
+        params: list[Any] = []
+        
+        # Add entity type filter if specified
+        if entity_types:
+            # Build json_extract conditions for each type
+            type_conditions = " OR ".join(
+                ["json_extract(e.properties, '$.type') = ?"] * len(entity_types)
+            )
+            query += f" AND ({type_conditions})"
+            params.extend(entity_types)
+        
+        # Execute the optimized query
+        scores: list[CentralityScore] = []
+        try:
+            with self._store._get_connection() as conn:
+                rows = conn.execute(query, params).fetchall()
+                
+                total_entities = len(rows)
+                max_possible = max(total_entities - 1, 1)
+                
+                for row in rows:
+                    entity_id = row['entity_id']
+                    entity_name = row['name']
+                    out_degree = row['out_degree']
+                    in_degree = row['in_degree']
+                    total_degree = in_degree + out_degree
+                    
+                    # Normalize by max possible degree
+                    normalized_degree = total_degree / max_possible
+                    
+                    scores.append(CentralityScore(
+                        entity_id=entity_id,
+                        entity_name=entity_name,
+                        degree_centrality=normalized_degree,
+                        in_degree=in_degree,
+                        out_degree=out_degree,
+                        total_degree=total_degree,
+                    ))
+        except sqlite3.Error as e:
+            # Fall back to basic implementation if query fails
+            self._audit_log(
+                action="centrality_calculation_fallback",
+                target="query_engine",
+                details={"error": str(e)}
+            )
+            return self._calculate_centrality_fallback(entity_types)
+        
+        return scores
+
+    def _calculate_centrality_fallback(
+        self,
+        entity_types: list[str] | None = None
+    ) -> list[CentralityScore]:
+        """
+        Fallback centrality calculation (original implementation).
+        Used when optimized query fails.
+        """
+        scores: list[CentralityScore] = []
 
         # Get all entities
         if entity_types:
@@ -470,6 +577,8 @@ class GraphQueryEngine(BaseMembrane):
         else:
             all_entities = self._store.search_entities(name_pattern="%", limit=100000)
 
+        max_possible = max(len(all_entities) - 1, 1)
+        
         # Calculate degrees for each entity
         for entity in all_entities:
             outgoing = self._store.get_relations_for_entity(
@@ -483,36 +592,150 @@ class GraphQueryEngine(BaseMembrane):
             out_degree = len(outgoing)
             total_degree = in_degree + out_degree
 
-            # Normalize by max possible degree (n-1 where n is graph size)
-            max_possible = max(len(all_entities) - 1, 1)
             normalized_degree = total_degree / max_possible
 
-            scores[entity.entity_id] = CentralityScore(
+            scores.append(CentralityScore(
                 entity_id=entity.entity_id,
                 entity_name=entity.name,
                 degree_centrality=normalized_degree,
                 in_degree=in_degree,
                 out_degree=out_degree,
                 total_degree=total_degree,
-            )
+            ))
 
+        return scores
+
+    def get_centrality_scores(
+        self,
+        top_n: int = 50,
+        entity_types: list[str] | None = None,
+        use_cache: bool = True,
+    ) -> list[CentralityScore]:
+        """
+        Calculate degree centrality for impact analysis with caching.
+
+        Degree centrality = number of direct connections (in + out).
+        Higher scores indicate more impactful/central entities.
+
+        Args:
+            top_n: Return top N results
+            entity_types: Optional filter for entity types
+            use_cache: Whether to use cached results if available
+
+        Returns:
+            List of CentralityScore, sorted by degree (descending)
+        """
+        # Check cache first (only if no entity type filter - cache is for all entities)
+        if use_cache and entity_types is None and self._is_centrality_cache_valid():
+            self._deduct_metabolic_tax(amount=0.05)  # Minimal tax for cache hit
+            return self._get_cached_centrality_scores(top_n)
+
+        # Use optimized calculation
+        scores = self._calculate_centrality_optimized(entity_types)
+        
         # Sort by total degree (descending)
-        sorted_scores = sorted(scores.values(), key=lambda s: s.total_degree, reverse=True)
+        scores.sort(key=lambda s: s.total_degree, reverse=True)
+        
+        # Update cache (only if no entity type filter)
+        if entity_types is None:
+            self._update_centrality_cache(scores)
 
         self._deduct_metabolic_tax(amount=0.4)
-        return sorted_scores[:top_n]
+        return scores[:top_n]
 
-    def get_most_connected(self, top_n: int = 10) -> list[CentralityScore]:
+    def update_centrality_for_entity(self, entity_id: str) -> CentralityScore | None:
+        """
+        Update centrality for a single entity (after graph changes).
+        More efficient than full recalculation.
+        
+        Args:
+            entity_id: Entity ID to update
+            
+        Returns:
+            Updated CentralityScore or None if entity not found
+        """
+        entity = self._store.get_entity(entity_id)
+        if not entity:
+            return None
+        
+        # Get relations for this entity
+        outgoing = self._store.get_relations_for_entity(entity_id, direction="outgoing")
+        incoming = self._store.get_relations_for_entity(entity_id, direction="incoming")
+        
+        in_degree = len(incoming)
+        out_degree = len(outgoing)
+        total_degree = in_degree + out_degree
+        
+        # Get total entity count for normalization
+        stats = self._store.get_graph_stats()
+        total_entities = stats.get("canonical_entities", 1)
+        max_possible = max(total_entities - 1, 1)
+        normalized_degree = total_degree / max_possible
+        
+        score = CentralityScore(
+            entity_id=entity_id,
+            entity_name=entity.name,
+            degree_centrality=normalized_degree,
+            in_degree=in_degree,
+            out_degree=out_degree,
+            total_degree=total_degree,
+        )
+        
+        # Update cache if valid
+        if self._centrality_cache:
+            self._centrality_cache[entity_id] = score
+        
+        self._deduct_metabolic_tax(amount=0.1)
+        return score
+
+    def invalidate_centrality_cache(self) -> None:
+        """Invalidate cache when graph changes."""
+        self._centrality_cache.clear()
+        self._centrality_cache_timestamp = 0
+        self._audit_log(
+            action="centrality_cache_invalidate",
+            target="query_engine",
+            details={}
+        )
+
+    def precompute_centrality(self) -> list[CentralityScore]:
+        """
+        Precompute and store centrality scores in cache.
+        Useful for mostly-static codebases.
+        
+        Forces a full recalculation and updates the cache.
+        
+        Returns:
+            List of all centrality scores
+        """
+        scores = self._calculate_centrality_optimized()
+        scores.sort(key=lambda s: s.total_degree, reverse=True)
+        self._update_centrality_cache(scores)
+        
+        self._audit_log(
+            action="centrality_precompute",
+            target="query_engine",
+            details={"entity_count": len(scores)}
+        )
+        
+        return scores
+
+    def get_most_connected(
+        self,
+        top_n: int = 10,
+        use_cache: bool = True,
+    ) -> list[CentralityScore]:
         """
         Get the most connected entities in the graph.
 
         Args:
             top_n: Number of results to return
+            use_cache: Whether to use cached results if available
 
         Returns:
             List of top connected entities with scores
         """
-        return self.get_centrality_scores(top_n=top_n)
+        return self.get_centrality_scores(top_n=top_n, use_cache=use_cache)
 
     # === Advanced Queries ===
 
@@ -669,9 +892,15 @@ class GraphQueryEngine(BaseMembrane):
         except Exception:
             return False
 
-    def get_stats(self) -> dict[str, Any]:
+    def get_stats(
+        self,
+        use_cache: bool = True,
+    ) -> dict[str, Any]:
         """
         Get query engine statistics.
+
+        Args:
+            use_cache: Whether to use cached centrality scores if available
 
         Returns:
             Dictionary with graph stats and derived metrics
@@ -683,7 +912,7 @@ class GraphQueryEngine(BaseMembrane):
         leaves = self.find_leaf_functions()
         entries = self.find_entry_points()
 
-        top_connected = self.get_centrality_scores(top_n=5)
+        top_connected = self.get_centrality_scores(top_n=5, use_cache=use_cache)
 
         return {
             **base_stats,
@@ -693,6 +922,8 @@ class GraphQueryEngine(BaseMembrane):
             "top_connected": [
                 {"name": s.entity_name, "degree": s.total_degree} for s in top_connected
             ],
+            "centrality_cache_valid": self._is_centrality_cache_valid(),
+            "centrality_cache_size": len(self._centrality_cache),
         }
 
     def export_subgraph(

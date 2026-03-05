@@ -3,7 +3,7 @@
 ## Phase 1: 灵魂注入与态势感知 (Possession & Holographic Dashboard)
 *遵循原则：统一与收敛。复用现有的 TUI 和 Daemon 鉴权机制。*
 - [x] Task: 定义 `Soul` 配置文件 Schema，扩展 `nucleus/interfaces/role.py` 的现有结构，使其支持动态特征。 [d3a4f77]
-- [ ] Task: 在 `bos_cli` 现有的会话管理器中实装 `/possess <path_to_soul>` 命令，实现无缝的终端上下文切换。
+- [~] Task: 在 `bos_cli` 现有的会话管理器中实装 `/possess <path_to_soul>` 命令，实现无缝的终端上下文切换。
 - [ ] Task: 在 `bos_daemon` 中复用并扩展目前的 `SessionManager`，建立有状态的身份注册表（Identity Registry）。
 - [ ] Task: 升级基于 Textual/Plotext 的现存 Dashboard，接入 `Soul` 状态视图与当前项目的 Symphony 进度。
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: 灵魂注入与态势感知' (Protocol in workflow.md)

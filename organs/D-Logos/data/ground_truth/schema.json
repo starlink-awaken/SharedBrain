@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GroundTruth Annotation Schema",
+  "type": "object",
+  "description": "Schema for D-Logos ground truth annotations for API validation",
+  "required": ["id", "project", "version", "timestamp", "annotations", "source"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this ground truth dataset"
+    },
+    "project": {
+      "type": "string",
+      "description": "Project name (e.g., D-Logos)"
+    },
+    "version": {
+      "type": "string",
+      "description": "Project version"
+    },
+    "timestamp": {
+      "type": "number",
+      "description": "Unix timestamp of creation"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["human_audit", "benchmark", "synthetic"],
+      "description": "Source of the ground truth"
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["api_name", "module", "class_name", "expected_behavior", "validation_criteria"],
+        "properties": {
+          "api_name": {
+            "type": "string",
+            "description": "Name of the API/method"
+          },
+          "module": {
+            "type": "string",
+            "description": "Module path (e.g., organs.alignment_engine)"
+          },
+          "class_name": {
+            "type": "string",
+            "description": "Class name if API is a method, empty string for functions"
+          },
+          "signature": {
+            "type": "string",
+            "description": "Function/method signature"
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of API purpose"
+          },
+          "expected_behavior": {
+            "type": "object",
+            "description": "Expected behavior for validation",
+            "properties": {
+              "returns": {
+                "type": "string",
+                "description": "Expected return type or value"
+              },
+              "raises": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Expected exceptions"
+              },
+              "side_effects": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Expected side effects"
+              }
+            }
+          },
+          "validation_criteria": {
+            "type": "object",
+            "description": "Validation criteria for this API",
+            "properties": {
+              "syntax_required": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Required syntax elements"
+              },
+              "syntax_optional": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional syntax elements"
+              },
+              "logic_matched": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Logic patterns that should match"
+              },
+              "logic_unmatched": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Logic patterns that should not match"
+              },
+              "semantic_required": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Semantic elements required"
+              }
+            }
+          },
+          "test_cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "input": {"type": "string"},
+                "expected_output": {"type": "string"},
+                "should_pass": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

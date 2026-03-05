@@ -11,6 +11,14 @@ Phase 2 增强能力:
 - Meta-Validate: 元验证（验证验证工具）
 - Meta-Evolve: 元演化（智能文档更新）
 
+Phase 3.1 增强能力:
+- GitVC: 轻量级版本控制（基于git）
+- DocGenerator: 文档模板自动生成（基于AST）
+
+Phase 3.2 增强能力:
+- PluginSystem: 可扩展插件系统（Markdown, reStructuredText, YAML, JSON）
+- Pipeline: 批量处理管道（支持100+文件并行处理、失败隔离、进度追踪、断点续传）
+
 Usage:
     from organs.D_Logos.organs import (
         # 对齐引擎
@@ -24,6 +32,9 @@ Usage:
         MetaValidateEngine,
         # 元演化
         MetaEvolveEngine,
+        # 文档生成
+        DocGenerator,
+        generate_doc,
         # 原有工具链
         DocStatementExtractor,
         ImplementationScanner,
@@ -51,6 +62,41 @@ Usage:
     # 使用元演化
     meta_evolve = MetaEvolveEngine()
     semantics = meta_evolve.analyze_code_changes(old_code, new_code)
+
+    # 使用版本控制
+    vc = GitVC(repo_path="docs")
+    vc.commit(message="更新文档")
+    history = vc.history(limit=10)
+
+    # 使用插件系统
+    from organs import PluginManager, MarkdownProcessor
+
+    manager = PluginManager()
+    result = manager.process("path/to/file.md")
+
+    # 使用 Pipeline 组合插件
+    pipeline = manager.create_pipeline(["markdown", "yaml"])
+    results = pipeline.process(content)
+
+    # 使用批量处理管道
+    from organs import Pipeline, ScanStep, AlignStep, ValidateStep, EvolveStep
+
+    # 方式1: 链式调用
+    pipeline = (Pipeline(root_path)
+        .add_step(ScanStep())
+        .add_step(AlignStep())
+        .add_step(ValidateStep())
+        .add_step(EvolveStep()))
+    state = pipeline.run()
+
+    # 方式2: 使用便捷函数
+    pipeline = create_full_pipeline(root_path)
+    state = pipeline.run()
+
+    # 方式3: 批量处理100+文件
+    from organs import process_batch, BatchItem
+    items = BatchItem.from_paths(file_list)
+    result = process_batch(items, root_path, steps=["scan", "align", "validate"])
 """
 
 from .alignment_engine import (
@@ -60,6 +106,33 @@ from .alignment_engine import (
     AlignmentSeverity,
     EnhancedDiffReport,
     ScanResult,
+)
+from .pipeline import (
+    # Pipeline 基类和状态
+    Pipeline,
+    PipelineState,
+    PipelineStatus,
+    # 步骤类
+    PipelineStep,
+    ScanStep,
+    AlignStep,
+    ValidateStep,
+    EvolveStep,
+    # 批量步骤类
+    BatchScanStep,
+    BatchAlignStep,
+    BatchValidateStep,
+    BatchEvolveStep,
+    # 数据类型
+    StepStatus,
+    StepResult,
+    ProgressInfo,
+    BatchItem,
+    BatchResult,
+    # 便捷函数
+    create_scan_pipeline,
+    create_full_pipeline,
+    process_batch,
 )
 from .req_manager import (
     RequirementManager,
@@ -95,6 +168,7 @@ from .meta_evolve import (
     DocumentUpdate,
 )
 from .diff_analyzer import DiffAnalyzer, DiffReport, DiffType, MatchConfidence, MatchResult
+from .version_control import GitVC, VersionCommit, ChangeSummary
 from .doc_extractor import (
     Declaration,
     DeclarationStatus,
@@ -102,9 +176,54 @@ from .doc_extractor import (
     DocStatementExtractor,
     DocumentAST,
 )
+from .doc_generator import (
+    DocGenerator,
+    ParsedEntity,
+    ParsedModule,
+    generate_doc,
+)
 from .impl_scanner import CodeEntity, ImplementationManifest, ImplementationScanner
+from .plugin_system import (
+    # 插件基类
+    DocPlugin,
+    PluginMetadata,
+    # 插件注册与管理
+    PluginRegistry,
+    PluginManager,
+    PluginPipeline,
+    # 内置处理器
+    MarkdownProcessor,
+    ReStructuredTextProcessor,
+    YamlProcessor,
+    JsonProcessor,
+    # 便捷函数
+    get_plugin_manager,
+    process_document,
+    process_content,
+)
 
 __all__ = [
+    # Pipeline
+    "Pipeline",
+    "PipelineState",
+    "PipelineStatus",
+    "PipelineStep",
+    "ScanStep",
+    "AlignStep",
+    "ValidateStep",
+    "EvolveStep",
+    "BatchScanStep",
+    "BatchAlignStep",
+    "BatchValidateStep",
+    "BatchEvolveStep",
+    "StepStatus",
+    "StepResult",
+    "ProgressInfo",
+    "BatchItem",
+    "BatchResult",
+    "create_scan_pipeline",
+    "create_full_pipeline",
+    "process_batch",
     # Alignment Engine
     "AlignmentEngine",
     "AlignmentIssue",
@@ -158,4 +277,26 @@ __all__ = [
     "MatchConfidence",
     "MatchResult",
     "DiffReport",
+    # Doc Generator
+    "DocGenerator",
+    "ParsedEntity",
+    "ParsedModule",
+    "generate_doc",
+    # Version Control
+    "GitVC",
+    "VersionCommit",
+    "ChangeSummary",
+    # Plugin System
+    "DocPlugin",
+    "PluginMetadata",
+    "PluginRegistry",
+    "PluginManager",
+    "PluginPipeline",
+    "MarkdownProcessor",
+    "ReStructuredTextProcessor",
+    "YamlProcessor",
+    "JsonProcessor",
+    "get_plugin_manager",
+    "process_document",
+    "process_content",
 ]

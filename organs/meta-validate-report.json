@@ -1,0 +1,11 @@
+{
+  "benchmark": {
+    "suite": "tiny",
+    "total_tests": 10,
+    "passed_tests": 9,
+    "failed_tests": 1,
+    "pass_rate": 0.9,
+    "duration": 0.0002338886260986328
+  },
+  "timestamp": 1772688775.9915671
+}
