@@ -19,8 +19,10 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Powers the Holographic Dashboard for real-time visualization of life-signs (EU, Traces, Immune Logs).
 *   **Architecture Pattern:** Microkernel / Multi-Agent System (Symphony Protocol)
     *   *Rationale:* Enables high modularity, fault isolation, and specialized agent collaboration.
-*   **Concurrency Management:** Python ThreadPoolExecutor & SQLite Pessimistic Locking
-    *   *Rationale:* Facilitates parallel agent dispatching while maintaining atomic resource integrity via lease-based BOS-URI locks.
+*   **Concurrency Management:** Python asyncio & Two-level Resource Locking (asyncio.Lock + SQLite WAL)
+    *   *Rationale:* Facilitates high-concurrency agent dispatching while maintaining atomic resource integrity and non-blocking I/O.
+*   **Storage Chakras:** SQLite with AsyncDBQueue (Batch Writing)
+    *   *Rationale:* Eliminates "database is locked" errors during high-frequency trace and audit logging via background write-ahead queues.
 
 ## Data & Persistence
 *   **Database:** SQLite (>= 3.38)
