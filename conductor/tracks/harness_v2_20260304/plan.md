@@ -9,16 +9,16 @@
     - [x] 实现超长输出的智能截断。
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 认知护栏' (Protocol in workflow.md)
 
-## Phase 2: 深度隔离 - 任务级沙盒与时空回溯 (Task Workspace)
+## Phase 2: 深度隔离 - 任务级沙盒与时空回溯 (Task Workspace) [checkpoint: 7582254]
 - [x] Task: Git Worktree 管理器 [5ef9b1a]
     - [x] 创建 `nucleus/Z-Microkernel/engine/workspace_manager.py`。
     - [x] 封装 `git worktree add <path> <branch>` 与清理逻辑。
-- [x] Task: D-Execution 环境挂载 [commit_pending]
+- [x] Task: D-Execution 环境挂载 [ad3e2f0]
     - [x] 升级 `Coordinator` 与 `AgentOrchestrator`，在分配复杂任务时，动态注入 Workspace 路径。
     - [x] 确保 `ToolDispatcher` 限制命令只能在该 Workspace 内执行。
-- [x] Task: 认知冲击与回档机制 [commit_pending]
+- [x] Task: 认知冲击与回档机制 [afbc789]
     - [x] 升级 `ImmunityGuard`：当决定冻结或回档时，不仅清理 Worktree，还要向 Trace 注入特殊的 `CognitiveShock` 反馈流。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 深度隔离' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 深度隔离' (Protocol in workflow.md)
 
 ## Phase 3: 评估基座 - 内部演习场 (B-OS Arena)
 - [ ] Task: 演习引擎 (Arena Engine)
