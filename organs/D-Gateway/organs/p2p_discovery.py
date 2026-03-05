@@ -15,6 +15,7 @@ import logging
 import socket
 import threading
 import time
+import os
 from typing import Any
 
 from .soul_handshake import SoulHandshake
