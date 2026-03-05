@@ -160,8 +160,9 @@ class CapabilityMatcher:
     TIER1_CONFIDENCE_THRESHOLD: float = 0.9
     TIER2_SIMILARITY_THRESHOLD: float = 0.75
 
-    def __init__(self) -> None:
+    def __init__(self, role_manager: Any = None) -> None:
         self._registry: object | None = None
+        self.role_manager = role_manager
 
     # ── Private helpers ────────────────────────────────────────────────────────
 

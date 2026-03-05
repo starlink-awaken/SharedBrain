@@ -184,9 +184,11 @@ class SemanticOrchestrator(BaseMembrane):
         
         try:
             from organs.D_Memory.organs.role_manager import RoleManager
-            role_mgr = RoleManager()
+            # Use the seeded roles DB in Z-Spore
+            roles_db = os.path.join(_project_root, "nucleus/Z-Spore/seeds/roles.db")
+            role_mgr = RoleManager(db_path=roles_db)
             self._matcher = CapabilityMatcher(role_mgr)
-        except ImportError:
+        except (ImportError, TypeError):
             self._matcher = CapabilityMatcher(None) # Fallback
 
         # Ensure DB schema exists (idempotent)
