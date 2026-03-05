@@ -42,6 +42,13 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlparse
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ValidationStatus(Enum):
+    """Validation result status"""
+
 
 
 class ValidationStatus(Enum):
@@ -106,7 +113,7 @@ class ModelValidator:
         >>> validator = ModelValidator(trusted_registry_url="https://registry.example.com")
         >>> result = validator.validate("/path/to/model.pkl", model_id="my-model:v1.0")
         >>> if result.status == ValidationStatus.VALID:
-        ...     print("Model is safe to use")
+        ...     _log.info("Model is safe to use")
     """
 
     def __init__(

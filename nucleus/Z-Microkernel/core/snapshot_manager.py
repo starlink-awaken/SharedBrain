@@ -30,6 +30,9 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+_log = logging.getLogger(__name__)
+if "BOS_ROOT" in os.environ:
+
 # Import Interface
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
@@ -37,6 +40,10 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class StorageBackend(Enum):
@@ -145,12 +152,12 @@ class SnapshotManager(IOrgan):
     def initialize(self) -> None:
         """Initialize the snapshot manager."""
         self.status = "ACTIVE"
-        print(f"[SnapshotManager] {self.organ_id} initialized")
+        _log.info("[SnapshotManager] {self.organ_id} initialized")
 
     def shutdown(self) -> None:
         """Shutdown the snapshot manager."""
         self.status = "SHUTDOWN"
-        print(f"[SnapshotManager] {self.organ_id} shutdown")
+        _log.info("[SnapshotManager] {self.organ_id} shutdown")
 
     def _init_database(self) -> None:
         """Initialize SQLite metadata database"""

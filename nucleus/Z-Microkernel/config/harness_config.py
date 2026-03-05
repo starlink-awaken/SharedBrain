@@ -33,6 +33,13 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class OutputReshaperConfig:
+
 
 
 @dataclass

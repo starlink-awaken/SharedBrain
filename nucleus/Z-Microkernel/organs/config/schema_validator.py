@@ -24,6 +24,13 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ValidationSeverity(Enum):
+    """验证结果严重程度"""
+
 
 
 class ValidationSeverity(Enum):

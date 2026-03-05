@@ -34,6 +34,9 @@ from typing import Any
 
 from .models import DomainMessage, MessageType
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -190,7 +193,7 @@ class DomainBus(IDomainBus):
         >>>
         >>> # 订阅域事件
         >>> async def handler(event: Event):
-        ...     print(f"Received: {event.payload}")
+        ...     _log.info("Received: {event.payload}")
         >>> sub = bus.subscribe("memory", handler, EventType.COMMAND)
         >>>
         >>> # 发布事件
@@ -205,7 +208,7 @@ class DomainBus(IDomainBus):
         >>> # 请求 - 响应
         >>> response = await bus.request("memory", "get", {"key": "task_123"})
         >>> if response.success:
-        ...     print(f"Got data: {response.data}")
+        ...     _log.info("Got data: {response.data}")
         >>>
         >>> # 取消订阅
         >>> bus.unsubscribe(sub)

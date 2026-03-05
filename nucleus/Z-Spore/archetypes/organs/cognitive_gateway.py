@@ -29,6 +29,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class LLMNode:
+
 
 
 @dataclass
@@ -106,14 +113,14 @@ class CognitiveGateway(BaseMembrane):
         self, prompt: str, iq_req: float = 5.0, spec: str = "general", **kwargs
     ) -> dict[str, Any]:
         """[利维坦套利入口]"""
-        print(f"📡 [CognitiveGateway] 意图匹配中: IQ >= {iq_req}, Spec={spec}")
+        _log.info("📡 [CognitiveGateway] 意图匹配中: IQ >= {iq_req}, Spec={spec}")
 
         best_node = self._arbitrage_match(iq_req, spec, kwargs.get("priority", 2))
 
         if not best_node:
             return {"status": "error", "message": "Resource Depleted or Requirements Unmet."}
 
-        print(
+        _log.info(
             f"  🎯 [Arbitrage] 路径选定: {best_node['synapse_id']} -> {best_node['provider_id']} -> {best_node['model_id']}"
         )
 

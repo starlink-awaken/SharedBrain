@@ -12,8 +12,13 @@ Summary: "SharedBrain B-OS Core Interfaces Definition"
 # This package defines the abstract base classes (ABC) for the system's core components.
 # D-Domains MUST implement these interfaces and AVOID direct cross-domain dependencies.
 
+import logging
 from abc import ABC, abstractmethod
 from typing import Any
+
+_log = logging.getLogger(__name__)
+class IOrgan(ABC):
+    """Base interface for all Organs"""
 
 
 class IOrgan(ABC):
@@ -46,6 +51,10 @@ class IWorker(ABC):
 from .role import IRole as IRole
 from .role import Role as Role
 from .role import SoulSchema as SoulSchema
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class IMemory(ABC):

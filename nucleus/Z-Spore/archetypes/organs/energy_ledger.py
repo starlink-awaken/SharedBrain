@@ -23,6 +23,12 @@ Constraint: "[!!] EU_LEDGER_ATOMICITY"
 
 import os
 import sqlite3
+import logging
+
+_log = logging.getLogger(__name__)
+# 必须继承基础物理沙盒膜
+try:
+
 
 # 必须继承基础物理沙盒膜
 try:

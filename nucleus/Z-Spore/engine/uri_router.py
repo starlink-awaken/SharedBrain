@@ -32,6 +32,13 @@ URI Router - BOS-URI 路由器
 import sys
 from collections.abc import Callable
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class URIRouter:
+    """BOS-URI 路由器 - 实现全息拓扑路由公理"""
+
 
 
 class URIRouter:
@@ -53,7 +60,7 @@ class URIRouter:
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
 
-        print("[*] URIRouter initialized")
+        _log.info("[*] URIRouter initialized")
 
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
@@ -75,10 +82,10 @@ class URIRouter:
 
             self.register("tool", "dispatcher", Dispatcher.call)
 
-            print("[*] D-Execution organs registered")
+            _log.info("[*] D-Execution organs registered")
 
         except Exception as e:
-            print(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
+            _log.info("⚠️ [URIRouter] Failed to auto-register organs: {e}")
 
     def resolve(self, uri: str) -> Callable | None:
         """
@@ -139,7 +146,7 @@ class URIRouter:
             self.routes[domain] = {}
 
         self.routes[domain][resource] = handler
-        print(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
+        _log.info("✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
         """
@@ -159,7 +166,7 @@ class URIRouter:
             return False
 
         del self.routes[domain][resource]
-        print(f"[*] Unregistered: bos://{domain}/{resource}")
+        _log.info("[*] Unregistered: bos://{domain}/{resource}")
         return True
 
     def list_routes(self) -> dict[str, Any]:

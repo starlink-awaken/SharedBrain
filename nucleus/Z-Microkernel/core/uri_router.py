@@ -26,6 +26,9 @@ from collections.abc import Callable
 from threading import RLock
 from typing import Any
 
+_log = logging.getLogger(__name__)
+if "BOS_ROOT" in os.environ:
+
 # Import Interface
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
@@ -33,6 +36,10 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class LRUCache:
@@ -129,7 +136,7 @@ class URIRouter(IOrgan):
         # Auto-register core organs
         self._auto_register_core_organs()
 
-        print(
+        _log.info(
             "[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection"
         )
 
@@ -139,12 +146,12 @@ class URIRouter(IOrgan):
     def initialize(self) -> None:
         """Initialize the URI router."""
         self.status = "ACTIVE"
-        print(f"[URIRouter] {self.organ_id} initialized")
+        _log.info("[URIRouter] {self.organ_id} initialized")
 
     def shutdown(self) -> None:
         """Shutdown the URI router."""
         self.status = "SHUTDOWN"
-        print(f"[URIRouter] {self.organ_id} shutdown")
+        _log.info("[URIRouter] {self.organ_id} shutdown")
 
     def _setup_metrics(self):
         """Setup performance metrics."""
@@ -173,9 +180,9 @@ class URIRouter(IOrgan):
             sys.path.insert(0, "nucleus/Z-Microkernel/core")
 
             # Register core components that might have URI-callable methods
-            print("[*] Core organs registered")
+            _log.info("[*] Core organs registered")
         except Exception as e:
-            print(f"⚠️ [URIRouter] Failed to auto-register core organs: {e}")
+            _log.info("⚠️ [URIRouter] Failed to auto-register core organs: {e}")
 
     def resolve(self, uri: str) -> Callable | None:
         """
@@ -287,7 +294,7 @@ class URIRouter(IOrgan):
         # Increment registration counter
         self._register_total += 1
 
-        print(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
+        _log.info("✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
         """
@@ -321,7 +328,7 @@ class URIRouter(IOrgan):
         # Increment unregistration counter
         self._unregister_total += 1
 
-        print(f"[*] Unregistered: bos://{domain}/{resource}")
+        _log.info("[*] Unregistered: bos://{domain}/{resource}")
         return True
 
     def list_routes(self) -> dict[str, Any]:

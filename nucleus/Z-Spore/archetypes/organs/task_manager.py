@@ -28,8 +28,15 @@ import time
 
 from env_resolver import Config
 
+_log = logging.getLogger(__name__)
+from reflection_engine import RE
+
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from reflection_engine import RE
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class TaskManager:
@@ -63,7 +70,7 @@ class TaskManager:
         with open(self.registry_path, "w", encoding="utf-8") as f:
             json.dump(reg, f, indent=4)
 
-        print(f"📋 [Task Manager] 任务已创建: {task_id} - {task_name}")
+        _log.info("📋 [Task Manager] 任务已创建: {task_id} - {task_name}")
         return task_id
 
     def commit_task_change(self, task_id, causality_id, description):
@@ -77,7 +84,7 @@ class TaskManager:
             )
             with open(self.registry_path, "w", encoding="utf-8") as f:
                 json.dump(reg, f, indent=4)
-            print(f"✅ [Task Manager] 任务 {task_id} 追加 Commit: {description}")
+            _log.info("✅ [Task Manager] 任务 {task_id} 追加 Commit: {description}")
             return True
         return False
 
@@ -101,9 +108,9 @@ class TaskManager:
             with open(self.registry_path, "w", encoding="utf-8") as f:
                 json.dump(reg, f, indent=4)
 
-            print(f"🧠 [Task Manager] 任务 {task_id} 已闭环。")
-            print(f"   复盘结论: {reflection_summary}")
-            print(f"   迭代建议: {next_iteration_proposal}")
+            _log.info("🧠 [Task Manager] 任务 {task_id} 已闭环。")
+            _log.info("   复盘结论: {reflection_summary}")
+            _log.info("   迭代建议: {next_iteration_proposal}")
 
             # [!!] 触发复盘引擎
             RE.process_reflection(task_id, reflection_summary, next_iteration_proposal)
@@ -118,7 +125,7 @@ class TaskManager:
             # 裁剪掉最旧的 50 个任务
             pruned = archived_tasks[:-50]
             archived_tasks[:] = archived_tasks[-50:]
-            print(f"✂️ [Task Manager] 执行上下文裁剪，移除了 {len(pruned)} 个旧任务记录以释放资源。")
+            _log.info("✂️ [Task Manager] 执行上下文裁剪，移除了 {len(pruned)} 个旧任务记录以释放资源。")
 
 
 TM = TaskManager()

@@ -20,4 +20,4 @@ Layer: L1
 # 🌿 健康原型 (Healthy Archetype)
 # 目的: 健康检查原型，用于系统健康状态验证
 
-print("healthy")
+_log.info("healthy")

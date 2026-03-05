@@ -18,6 +18,9 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger("bos.node_registry")
 
 class NodeRegistry(BaseMembrane):

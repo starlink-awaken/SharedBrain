@@ -27,6 +27,13 @@ from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, Field
+import logging
+
+_log = logging.getLogger(__name__)
+
+class PlatformType(str, Enum):
+    """平台类型"""
+
 
 
 class PlatformType(str, Enum):
@@ -258,15 +265,15 @@ def get_worker_profile(worker_id: str, overrides: dict | None = None) -> BaseWor
 if __name__ == "__main__":
     # 测试基础配置
     base = BaseWorkerProfile(worker_id="test-worker")
-    print("基础配置:")
-    print(base.to_json())
+    _log.info("基础配置:")
+    _log.info(base.to_json())
 
     # 测试继承配置
     claude = ClaudeWorkerProfile()
-    print("\nClaude 配置:")
-    print(claude.to_json())
+    _log.info("\nClaude 配置:")
+    _log.info(claude.to_json())
 
     # 测试运行时覆盖
     override = ClaudeWorkerProfile(trust_score=70)
-    print("\n覆盖配置 (trust_score=70):")
-    print(override.to_json())
+    _log.info("\n覆盖配置 (trust_score=70):")
+    _log.info(override.to_json())

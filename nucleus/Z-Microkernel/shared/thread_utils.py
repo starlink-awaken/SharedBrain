@@ -3,7 +3,7 @@ Thread safety utilities - Mixins for thread-safe operations.
 """
 import asyncio
 import threading
-from typing import Any, Generator, Iterator
+from typing import Any
 
 
 class ThreadSafeMixin:

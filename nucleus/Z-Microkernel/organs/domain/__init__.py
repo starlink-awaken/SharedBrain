@@ -28,6 +28,8 @@ from .domain_bus import DomainBus, Event, EventType, Response, Subscription
 from .exceptions import DomainError, DomainNotFoundError, TimeoutError
 from .models import DomainMessage, MessagePriority, MessageType
 from .security import (
+
+_log = logging.getLogger(__name__)
     AuthLevel,
     AuthToken,
     DomainAuthenticator,

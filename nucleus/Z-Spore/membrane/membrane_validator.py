@@ -34,6 +34,8 @@ from typing import Any
 
 from .exceptions import InvalidSpecError
 from .models import (
+
+_log = logging.getLogger(__name__)
     Constraint,
     ConstraintType,
     MembraneSpec,

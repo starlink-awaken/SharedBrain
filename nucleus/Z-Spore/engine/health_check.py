@@ -28,6 +28,13 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class HealthStatus(Enum):
+    """健康状态枚举"""
+
 
 
 class HealthStatus(Enum):
@@ -404,31 +411,31 @@ def print_health_report(report: HealthReport) -> None:
         HealthStatus.UNKNOWN: "❓",
     }
 
-    print("\n" + "=" * 80)
-    print("🏥 B-OS 健康检查报告")
-    print("=" * 80)
-    print(f"整体状态: {status_emoji.get(report.status, '❓')} {report.status.value.upper()}")
-    print(f"检查时间: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(report.timestamp))}")
-    print(f"总耗时: {report.total_duration_ms:.2f} ms")
-    print("-" * 80)
+    _log.info("\n" + "=" * 80)
+    _log.info("🏥 B-OS 健康检查报告")
+    _log.info("=" * 80)
+    _log.info("整体状态: {status_emoji.get(report.status, '❓')} {report.status.value.upper()}")
+    _log.info("检查时间: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(report.timestamp))}")
+    _log.info("总耗时: {report.total_duration_ms:.2f} ms")
+    _log.info("-" * 80)
 
     for check in report.checks:
         emoji = status_emoji.get(check.status, "❓")
-        print(f"\n{emoji} {check.name.upper()}: {check.status.value}")
-        print(f"   消息: {check.message}")
-        print(f"   耗时: {check.duration_ms:.2f} ms")
+        _log.info("\n{emoji} {check.name.upper()}: {check.status.value}")
+        _log.info("   消息: {check.message}")
+        _log.info("   耗时: {check.duration_ms:.2f} ms")
 
         if check.details:
-            print("   详情:")
+            _log.info("   详情:")
             for key, value in check.details.items():
                 if isinstance(value, list):
-                    print(f"     {key}: {', '.join(map(str, value[:3]))}")
+                    _log.info("     {key}: {', '.join(map(str, value[:3]))}")
                     if len(value) > 3:
-                        print(f"       (and {len(value)-3} more...)")
+                        _log.info("       (and {len(value)-3} more...)")
                 else:
-                    print(f"     {key}: {value}")
+                    _log.info("     {key}: {value}")
 
-    print("\n" + "=" * 80 + "\n")
+    _log.info("\n" + "=" * 80 + "\n")
 
 
 if __name__ == "__main__":

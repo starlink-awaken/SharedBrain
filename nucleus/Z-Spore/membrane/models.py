@@ -29,6 +29,13 @@ from enum import Enum
 from typing import Any
 
 import yaml
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ConstraintType(Enum):
+    """约束类型"""
+
 
 
 class ConstraintType(Enum):

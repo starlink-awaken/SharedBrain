@@ -24,6 +24,13 @@ import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class MetricSnapshot:
+
 
 
 @dataclass
@@ -292,35 +299,35 @@ def print_metrics() -> None:
     """打印所有指标"""
     snapshots = _global_registry.get_all()
 
-    print("\n" + "=" * 80)
-    print("📊 指标快照")
-    print("=" * 80)
+    _log.info("\n" + "=" * 80)
+    _log.info("📊 指标快照")
+    _log.info("=" * 80)
 
     for snapshot in snapshots:
         labels_str = ", ".join([f"{k}={v}" for k, v in snapshot.labels.items()])
         labels_str = f" [{labels_str}]" if labels_str else ""
 
-        print(f"\n{snapshot.name}{labels_str}")
-        print(f"  类型: {snapshot.type}")
-        print(f"  值: {snapshot.value:.4f}")
-        print(f"  时间戳: {snapshot.timestamp:.3f}")
+        _log.info("\n{snapshot.name}{labels_str}")
+        _log.info("  类型: {snapshot.type}")
+        _log.info("  值: {snapshot.value:.4f}")
+        _log.info("  时间戳: {snapshot.timestamp:.3f}")
 
         # 打印直方图详情
         metric = _global_registry.get_by_name(snapshot.name)
         if isinstance(metric, Histogram):
             stats = metric.get_stats()
-            print("  统计:")
-            print(f"    总数: {stats['count']}")
-            print(f"    总和: {stats['sum']:.4f}")
-            print(f"    平均: {stats['avg']:.4f}")
-            print(f"    最小: {stats['min']:.4f}")
-            print(f"    最大: {stats['max']:.4f}")
-            print(f"    P50: {stats['p50']:.4f}")
-            print(f"    P90: {stats['p90']:.4f}")
-            print(f"    P95: {stats['p95']:.4f}")
-            print(f"    P99: {stats['p99']:.4f}")
+            _log.info("  统计:")
+            _log.info("    总数: {stats['count']}")
+            _log.info("    总和: {stats['sum']:.4f}")
+            _log.info("    平均: {stats['avg']:.4f}")
+            _log.info("    最小: {stats['min']:.4f}")
+            _log.info("    最大: {stats['max']:.4f}")
+            _log.info("    P50: {stats['p50']:.4f}")
+            _log.info("    P90: {stats['p90']:.4f}")
+            _log.info("    P95: {stats['p95']:.4f}")
+            _log.info("    P99: {stats['p99']:.4f}")
 
-    print("\n" + "=" * 80 + "\n")
+    _log.info("\n" + "=" * 80 + "\n")
 
 
 if __name__ == "__main__":

@@ -25,10 +25,17 @@ from pathlib import Path
 from threading import Event, Thread
 
 from watchdog.events import (
+
+_log = logging.getLogger(__name__)
     FileSystemEvent,
     FileSystemEventHandler,
 )
 from watchdog.observers import Observer
+import logging
+
+_log = logging.getLogger(__name__)
+    """变更类型"""
+
 
 
 class ChangeType(Enum):
@@ -148,7 +155,7 @@ class ConfigWatcher:
             raise NotADirectoryError(f"Not a directory: {directory}")
 
         self._watched_dirs.add(dir_path)
-        print(f"[ConfigWatcher] 添加监听目录：{directory}")
+        _log.info("[ConfigWatcher] 添加监听目录：{directory}")
 
         # 如果已在运行，重新创建 observer
         if self._running:
@@ -162,7 +169,7 @@ class ConfigWatcher:
             callback: 回调函数，接收 ConfigChangedEvent 参数
         """
         self._callbacks.append(callback)
-        print(f"[ConfigWatcher] 注册回调：{callback.__name__}")
+        _log.info("[ConfigWatcher] 注册回调：{callback.__name__}")
 
     def debounce(self, seconds: float):
         """
@@ -172,16 +179,16 @@ class ConfigWatcher:
             seconds: 防抖时间（秒）
         """
         self.debounce_seconds = seconds
-        print(f"[ConfigWatcher] 设置防抖时间：{seconds}s")
+        _log.info("[ConfigWatcher] 设置防抖时间：{seconds}s")
 
     def start(self):
         """启动监听"""
         if self._running:
-            print("[ConfigWatcher] 已在运行中")
+            _log.info("[ConfigWatcher] 已在运行中")
             return
 
         if not self._watched_dirs:
-            print("[ConfigWatcher] 没有监听目录，请先调用 watch()")
+            _log.info("[ConfigWatcher] 没有监听目录，请先调用 watch()")
             return
 
         # 创建处理器
@@ -190,7 +197,7 @@ class ConfigWatcher:
                 try:
                     callback(event)
                 except Exception as e:
-                    print(f"[ConfigWatcher] 回调执行失败：{callback.__name__}, 错误：{e}")
+                    _log.info("[ConfigWatcher] 回调执行失败：{callback.__name__}, 错误：{e}")
 
         self._handler = ConfigChangeHandler(handle_event)
         self._handler._debounce_seconds = self.debounce_seconds
@@ -202,7 +209,7 @@ class ConfigWatcher:
 
         self._observer.start()
         self._running = True
-        print(f"[ConfigWatcher] 启动监听，目录：{[str(d) for d in self._watched_dirs]}")
+        _log.info("[ConfigWatcher] 启动监听，目录：{[str(d) for d in self._watched_dirs]}")
 
     def stop(self):
         """停止监听"""
@@ -214,7 +221,7 @@ class ConfigWatcher:
             self._observer.join(timeout=5)
 
         self._running = False
-        print("[ConfigWatcher] 停止监听")
+        _log.info("[ConfigWatcher] 停止监听")
 
     def _restart_observer(self):
         """重新启动 observer"""

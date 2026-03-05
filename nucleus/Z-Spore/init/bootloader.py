@@ -9,6 +9,9 @@
 
 from env_resolver import Config
 
+_log = logging.getLogger(__name__)
+---
+
 """
 ---
 Type: Bootloader
@@ -23,6 +26,10 @@ Layer: L3
 
 import sys
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 def ignition():
@@ -44,10 +51,10 @@ def ignition():
         full_path = workspace / rel_path
         if full_path.exists() and str(full_path) not in sys.path:
             sys.path.append(str(full_path))
-            # print(f"🔌 [Ignition] 已接驳神经元: {rel_path}")
+            # _log.info("🔌 [Ignition] 已接驳神经元: {rel_path}")
 
     # 环境验证
-    # print("🔥 [Ignition] 微内核点火成功。系统进入全息运行态。")
+    # _log.info("🔥 [Ignition] 微内核点火成功。系统进入全息运行态。")
 
 
 if __name__ == "__main__":

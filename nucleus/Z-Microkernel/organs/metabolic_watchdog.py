@@ -37,6 +37,9 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+_log = logging.getLogger(__name__)
+if "BOS_ROOT" in os.environ:
+
 # ─── sys.path injection (mirrors base_membrane.py pattern) ───────────────────
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
@@ -47,12 +50,16 @@ else:
     )
 
 from nucleus.interfaces.swarm import (
+
+_log = logging.getLogger(__name__)
     IMetabolicMonitor,
     MetabolicReport,
     WorkerHandle,
     WorkerState,
 )
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+_log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)
 

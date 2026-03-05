@@ -26,6 +26,9 @@ from datetime import datetime
 from queue import Empty, Queue
 from typing import Any
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 

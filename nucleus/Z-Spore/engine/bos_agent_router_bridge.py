@@ -32,6 +32,12 @@ import os
 import sqlite3
 import time
 import uuid
+import logging
+
+_log = logging.getLogger(__name__)
+DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
+
+
 
 DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
 
@@ -62,7 +68,7 @@ def agent_receive(target):
         conn.commit()
         conn.close()
     except Exception as e:
-        print(f"[Bridge Error] {e}")
+        _log.info("[Bridge Error] {e}")
 
     return messages
 
@@ -80,7 +86,7 @@ def agent_ack(msg_id):
         conn.close()
         return True
     except Exception as e:
-        print(f"[Bridge Error] {e}")
+        _log.info("[Bridge Error] {e}")
         return False
 
 
@@ -108,5 +114,5 @@ def agent_send(source, target, phase, summary, content, constraints=""):
         conn.close()
         return msg_id
     except Exception as e:
-        print(f"[Bridge Error] {e}")
+        _log.info("[Bridge Error] {e}")
         return None

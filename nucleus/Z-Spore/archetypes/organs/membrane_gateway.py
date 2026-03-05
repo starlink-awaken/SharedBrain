@@ -23,6 +23,13 @@ Constraint: "[!!] OMNI_BUS_ENFORCER"
 
 import os
 import sys
+import logging
+
+_log = logging.getLogger(__name__)
+
+class MembraneGateway:
+    def __init__(self):
+
 
 
 class MembraneGateway:
@@ -51,7 +58,7 @@ class MembraneGateway:
 
                 self._ledger = Ledger
             except Exception:
-                print("⚠️ [Gateway] 警告: 无法连接 EnergyLedger，代谢税暂缓征收。")
+                _log.info("⚠️ [Gateway] 警告: 无法连接 EnergyLedger，代谢税暂缓征收。")
         return self._ledger
 
     # --- 1. URI 路由 ---
@@ -72,7 +79,7 @@ class MembraneGateway:
         if not target_node_rel:
             return None
 
-        print(f"🌀 [Omni-Bus] 路由请求: {uri}")
+        _log.info("🌀 [Omni-Bus] 路由请求: {uri}")
 
         # [TSK-402] 代谢实装：真正扣除 EU
         self._charge_metabolic_tax(uri)
@@ -91,13 +98,13 @@ class MembraneGateway:
             # 基础税费：跨域调用 10 EU
             ledger.consume(10.0, f"Neural Impulse: {uri}")
         else:
-            print("  💸 [Tollbooth] 代谢税征收失败: 账本未就绪。")
+            _log.info("  💸 [Tollbooth] 代谢税征收失败: 账本未就绪。")
 
     def _audit_call(self, path, meta):
         return True
 
     def publish(self, event_type, payload):
-        print(f"\n📢 [EventBus] 释放激素: [{event_type}]")
+        _log.info("\n📢 [EventBus] 释放激素: [{event_type}]")
         if event_type in self.subscribers:
             for uri in self.subscribers[event_type]:
                 self.call(uri, payload=payload)

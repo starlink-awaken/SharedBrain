@@ -18,6 +18,13 @@ import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class WorkspaceManager:
+    """
+
 
 
 class WorkspaceManager:
@@ -73,7 +80,7 @@ class WorkspaceManager:
                 cmd, cwd=str(self.root), capture_output=True, text=True, check=True
             )
 
-            print(
+            _log.info(
                 f"📦 [Workspace] Created isolated worktree for task '{task_id}' at {workspace_path}"
             )
             return {
@@ -104,9 +111,9 @@ class WorkspaceManager:
             cmd = ["git", "worktree", "remove", "-f", str(workspace_path)]
             try:
                 subprocess.run(cmd, cwd=str(self.root), capture_output=True, check=True)
-                print(f"🧹 [Workspace] Removed worktree for '{task_id}'")
+                _log.info("🧹 [Workspace] Removed worktree for '{task_id}'")
             except subprocess.CalledProcessError as e:
-                print(f"⚠️ [Workspace] git worktree remove failed: {e.stderr.strip()}")
+                _log.info("⚠️ [Workspace] git worktree remove failed: {e.stderr.strip()}")
                 # 退一步：手动物理删除目录
                 if force:
                     shutil.rmtree(workspace_path, ignore_errors=True)
@@ -126,7 +133,7 @@ class WorkspaceManager:
         将工作区重置到初始状态（认知回档）
         机制：物理上删除并重新创建。
         """
-        print(f"⏪ [Workspace] Rolling back task '{task_id}' to {to_commit}...")
+        _log.info("⏪ [Workspace] Rolling back task '{task_id}' to {to_commit}...")
         self.remove_workspace(task_id, force=True)
         return self.create_workspace(task_id, base_commit=to_commit)
 

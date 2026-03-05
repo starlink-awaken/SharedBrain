@@ -23,6 +23,13 @@ import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
+import logging
+
+_log = logging.getLogger(__name__)
+
+class URing(Enum):
+    """BOS 环层级定义 - 对应 R0-R5 环"""
+
 
 
 class URing(Enum):

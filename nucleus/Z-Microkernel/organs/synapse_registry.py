@@ -28,6 +28,9 @@ import json
 import logging
 import sqlite3
 
+_log = logging.getLogger(__name__)
+import sys
+
 # Import interfaces
 import sys
 import time
@@ -38,8 +41,12 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
+_log = logging.getLogger(__name__)
+
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "interfaces"))
 from synapse import AgentCard, ISynapseWorker
+
+_log = logging.getLogger(__name__)
 
 # Configure logging
 logger = logging.getLogger(__name__)

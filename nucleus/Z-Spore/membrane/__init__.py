@@ -18,6 +18,8 @@ Membrane 模块初始化
 
 from .audit_logger import AuditEvent, AuditEventType, AuditLogger
 from .exceptions import (
+
+_log = logging.getLogger(__name__)
     AccessDeniedError,
     ConstraintViolationError,
     InvalidSpecError,
@@ -28,6 +30,8 @@ from .exceptions import (
 )
 from .membrane_validator import MembraneValidator
 from .models import (
+
+_log = logging.getLogger(__name__)
     Constraint,
     ConstraintType,
     MembraneSpec,
@@ -37,6 +41,8 @@ from .models import (
     ValidationResult,
 )
 from .trigger_engine import HookPhase, TriggerEngine
+
+_log = logging.getLogger(__name__)
 
 __all__ = [
     # Models

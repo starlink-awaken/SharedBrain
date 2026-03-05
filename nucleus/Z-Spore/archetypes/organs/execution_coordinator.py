@@ -23,6 +23,13 @@ Constraint: "[!!] COORDINATOR_INTERFACE_ONLY"
 
 from abc import ABC, abstractmethod
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class IExecutionCoordinator(ABC):
+    @abstractmethod
+
 
 
 class IExecutionCoordinator(ABC):

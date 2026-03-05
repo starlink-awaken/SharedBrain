@@ -23,6 +23,13 @@ Constraint: "[!!] ORCHESTRATOR_INTERFACE_ONLY"
 
 from abc import ABC, abstractmethod
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class IAgentOrchestrator(ABC):
+    @abstractmethod
+
 
 
 class IAgentOrchestrator(ABC):

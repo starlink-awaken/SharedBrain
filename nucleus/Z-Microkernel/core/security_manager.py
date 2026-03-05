@@ -29,6 +29,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
+_log = logging.getLogger(__name__)
+if "BOS_ROOT" in os.environ:
+
 # Import Interface
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
@@ -36,6 +39,10 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class ValidationStatus(Enum):
@@ -146,12 +153,12 @@ class SecurityManager(IOrgan):
     def initialize(self) -> None:
         """Initialize the security manager."""
         self.status = "ACTIVE"
-        print(f"[SecurityManager] {self.organ_id} initialized")
+        _log.info("[SecurityManager] {self.organ_id} initialized")
 
     def shutdown(self) -> None:
         """Shutdown the security manager."""
         self.status = "SHUTDOWN"
-        print(f"[SecurityManager] {self.organ_id} shutdown")
+        _log.info("[SecurityManager] {self.organ_id} shutdown")
 
     def _load_pinned_certificates(self) -> None:
         """Load pinned certificates for known registries"""

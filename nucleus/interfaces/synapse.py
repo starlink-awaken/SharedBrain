@@ -14,6 +14,13 @@ import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class AgentCard:
+
 
 
 @dataclass

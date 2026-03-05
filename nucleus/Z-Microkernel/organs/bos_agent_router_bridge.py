@@ -34,6 +34,12 @@ import sqlite3
 import time
 import uuid
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+# Use BOS_ROOT environment variable if available, otherwise assume we are in nucleus/Z-Microkernel/organs
+BOS_ROOT = os.environ.get("BOS_ROOT")
+
 
 # Use BOS_ROOT environment variable if available, otherwise assume we are in nucleus/Z-Microkernel/organs
 BOS_ROOT = os.environ.get("BOS_ROOT")
@@ -101,7 +107,7 @@ def _ensure_db():
         conn.commit()
         conn.close()
     except Exception as e:
-        print(f"⚠️ [Bridge] Failed to initialize MCP DB at {DB_PATH}: {e}")
+        _log.info("⚠️ [Bridge] Failed to initialize MCP DB at {DB_PATH}: {e}")
 
 
 # Initialize DB on load
@@ -131,7 +137,7 @@ def agent_receive(target):
         conn.commit()
         conn.close()
     except Exception as e:
-        print(f"[Bridge Error] {e}")
+        _log.info("[Bridge Error] {e}")
 
     return messages
 
@@ -146,7 +152,7 @@ def agent_ack(msg_id):
         conn.close()
         return True
     except Exception as e:
-        print(f"[Bridge Error] {e}")
+        _log.info("[Bridge Error] {e}")
         return False
 
 
@@ -175,7 +181,7 @@ def agent_send(source, target, phase, summary, content, constraints=""):
         conn.close()
         return msg_id
     except Exception as e:
-        print(f"[Bridge Error] {e}")
+        _log.info("[Bridge Error] {e}")
         return None
 
 
@@ -198,7 +204,7 @@ def agent_send_envelope(envelope) -> str:
         )
 
         if not allowed:
-            print(
+            _log.info(
                 f"🚫 [Rate Limit] Source '{envelope.source}' rate limited. "
                 f"Reason: {info['reason']}. Retry after: {info.get('retry_after', 60)}s"
             )
@@ -209,7 +215,7 @@ def agent_send_envelope(envelope) -> str:
         pass
     except Exception as e:
         # 限流器故障时记录警告但允许发送（fail-open）
-        print(f"⚠️ [Rate Limiter] Error: {e}. Allowing message.")
+        _log.info("⚠️ [Rate Limiter] Error: {e}. Allowing message.")
 
     try:
         conn = sqlite3.connect(DB_PATH)
@@ -244,10 +250,10 @@ def agent_send_envelope(envelope) -> str:
         conn.close()
         return envelope.id
     except sqlite3.OperationalError as e:
-        print(f"⚠️ [Bridge Error] Database locked or unavailable: {e}")
+        _log.info("⚠️ [Bridge Error] Database locked or unavailable: {e}")
         return None
     except Exception as e:
-        print(f"[Bridge Error] {e}")
+        _log.info("[Bridge Error] {e}")
         return None
 
 
@@ -286,7 +292,7 @@ def agent_receive_envelopes(target) -> list:
         conn.commit()
         conn.close()
     except Exception as e:
-        print(f"[Bridge Error] {e}")
+        _log.info("[Bridge Error] {e}")
     return envelopes
 
 
@@ -320,7 +326,7 @@ def register_node(node_id, role, node_type="passive"):
         conn.close()
         return True
     except Exception as e:
-        print(f"[Registry Error] {e}")
+        _log.info("[Registry Error] {e}")
         return False
 
 
@@ -353,5 +359,5 @@ def get_online_nodes(timeout_seconds=30):
             active_nodes.append({"id": r[0], "role": r[1], "type": r[2], "status": r[3]})
         conn.close()
     except Exception as e:
-        print(f"[Registry Error] {e}")
+        _log.info("[Registry Error] {e}")
     return active_nodes

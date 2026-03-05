@@ -25,6 +25,13 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ErrorSeverity(Enum):
+    """错误严重程度"""
+
 
 
 class ErrorSeverity(Enum):

@@ -23,6 +23,13 @@ Constraint: "[!!] DISPATCHER_INTERFACE_ONLY"
 
 from abc import ABC, abstractmethod
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class IToolDispatcher(ABC):
+    @abstractmethod
+
 
 
 class IToolDispatcher(ABC):

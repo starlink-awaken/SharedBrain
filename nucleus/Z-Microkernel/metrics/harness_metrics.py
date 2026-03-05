@@ -31,6 +31,12 @@ import functools
 import time
 from collections.abc import Callable
 from typing import TypeVar
+import logging
+
+_log = logging.getLogger(__name__)
+# 尝试导入 prometheus_client，如果失败则使用模拟对象
+try:
+
 
 # 尝试导入 prometheus_client，如果失败则使用模拟对象
 try:

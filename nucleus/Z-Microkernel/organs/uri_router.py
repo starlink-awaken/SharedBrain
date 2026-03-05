@@ -27,6 +27,12 @@ from threading import RLock
 from typing import Any
 
 from nucleus.interfaces.bos_uri import BOSUri
+import logging
+
+_log = logging.getLogger(__name__)
+try:
+    from metrics import counter, gauge, histogram
+
 
 try:
     from metrics import counter, gauge, histogram
@@ -163,7 +169,7 @@ class URIRouter:
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
 
-        print(
+        _log.info(
             "[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection"
         )
 
@@ -217,10 +223,10 @@ class URIRouter:
 
             self.register("tool", "dispatcher", Dispatcher.call)
 
-            print("[*] D-Execution organs registered")
+            _log.info("[*] D-Execution organs registered")
 
         except Exception as e:
-            print(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
+            _log.info("⚠️ [URIRouter] Failed to auto-register organs: {e}")
 
     async def resolve(self, uri: str) -> Callable | None:
         """
@@ -274,7 +280,7 @@ class URIRouter:
                 # 记录缓存并返回
                 self._route_cache.put(uri, http_proxy_handler)
                 self._resolve_success.inc()
-                print(
+                _log.info(
                     f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint}) | Load: {node.get('load_score', 'N/A')}"
                 )
                 return http_proxy_handler
@@ -321,7 +327,7 @@ class URIRouter:
         # Increment registration counter
         self._register_total.inc()
 
-        print(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
+        _log.info("✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
         """
@@ -355,7 +361,7 @@ class URIRouter:
         # Increment unregistration counter
         self._unregister_total.inc()
 
-        print(f"[*] Unregistered: bos://{domain}/{resource}")
+        _log.info("[*] Unregistered: bos://{domain}/{resource}")
         return True
 
     def list_routes(self) -> dict[str, Any]:
@@ -388,7 +394,7 @@ class URIRouter:
             result: 调用结果
         """
         if _token:
-            print(f"🔐 [Router] Authenticating external agent request with token: {_token[:8]}...")
+            _log.info("🔐 [Router] Authenticating external agent request with token: {_token[:8]}...")
             if params is None:
                 params = {}
             params["_auth_soul"] = "verified"

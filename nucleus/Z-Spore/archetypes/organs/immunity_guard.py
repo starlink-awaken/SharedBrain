@@ -28,6 +28,12 @@ import sys
 import time
 import uuid
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+# 必须继承基础物理沙盒膜
+try:
+
 
 # 必须继承基础物理沙盒膜
 try:
@@ -232,14 +238,14 @@ class ImmunityGuard(BaseMembrane):
                 "energy_ledger", "organs/D-Economy/organs/energy_ledger.py"
             )
             if spec is None or spec.loader is None:
-                print("[!] ImmunityGuard: Could not load energy_ledger spec")
+                _log.info("[!] ImmunityGuard: Could not load energy_ledger spec")
                 return
             el_module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(el_module)
             ledger = el_module.EnergyLedger()
             ledger.deduct_eu(agent_id, f"PENALTY:{operation}", ref_id=f"AM:{amount}")
         except Exception as e:
-            print(f"[!] ImmunityGuard failed to deduct EU penalty: {e}")
+            _log.info("[!] ImmunityGuard failed to deduct EU penalty: {e}")
 
     def quarantine_organ(self, organ_path: str, reason: str) -> bool:
         """将有毒器官移动至 quarantine/ 目录。"""

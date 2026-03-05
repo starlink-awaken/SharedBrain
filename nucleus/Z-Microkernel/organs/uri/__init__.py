@@ -22,15 +22,15 @@ URI 统一解析器模块
     >>>
     >>> parser = URIParser()
     >>> parsed = parser.parse("bos://R3/l2/D-Immunity:audit")
-    >>> print(parsed.ring)
+    >>> _log.info(parsed.ring)
     URing.R3
-    >>> print(parsed.bos_uri)
+    >>> _log.info(parsed.bos_uri)
     bos://R3/l2/D-Immunity:audit
     >>>
     >>> registry = RouteRegistry()
     >>> registry.register("bos://R3/l2/*:*", "default_handler")
     >>> target = registry.resolve("bos://R3/l2/D-Immunity:audit")
-    >>> print(target)
+    >>> _log.info(target)
     Target(default_handler)
 
 模块结构:
@@ -42,6 +42,8 @@ URI 统一解析器模块
 """
 
 from .compatibility import (
+
+_log = logging.getLogger(__name__)
     COMPATIBILITY_CONFIG,
     LegacyRouterAdapter,
     UnifiedURIRouter,
@@ -50,6 +52,8 @@ from .compatibility import (
     reset_router,
 )
 from .exceptions import (
+
+_log = logging.getLogger(__name__)
     RouteConflictError,
     RouteNotFoundError,
     URIException,
@@ -60,6 +64,8 @@ from .exceptions import (
 from .parser import DomainTier, IURIParser, ParsedURI, URing, URIParser, ValidationResult
 from .registry import Conflict, IRouteRegistry, RouteEntry, RouteRegistry, Target
 from .validator import SchemaValidator
+
+_log = logging.getLogger(__name__)
 
 __all__ = [
     # Parser

@@ -18,6 +18,13 @@ import os
 import queue
 import sqlite3
 import threading
+import logging
+
+_log = logging.getLogger(__name__)
+
+class AsyncDBQueue:
+    """
+
 
 
 class AsyncDBQueue:
@@ -71,7 +78,7 @@ class AsyncDBQueue:
                     conn.execute(sql, params)
             conn.close()
         except Exception as e:
-            print(f"⚠️ [AsyncDBQueue] Failed to flush batch to {self.db_path}: {e}")
+            _log.info("⚠️ [AsyncDBQueue] Failed to flush batch to {self.db_path}: {e}")
 
     def shutdown(self):
         """停止队列并强制刷入剩余数据"""

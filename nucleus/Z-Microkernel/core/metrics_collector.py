@@ -26,6 +26,9 @@ from typing import TypeVar
 
 from prometheus_client import Counter, Gauge, Histogram
 
+_log = logging.getLogger(__name__)
+if "BOS_ROOT" in os.environ:
+
 # Import Interface
 if "BOS_ROOT" in os.environ:
     import os
@@ -39,6 +42,10 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # Define Prometheus metrics
 # Core system metrics
@@ -97,12 +104,12 @@ class MetricsCollector(IOrgan):
     def initialize(self) -> None:
         """Initialize the metrics collector."""
         self.status = "ACTIVE"
-        print(f"[MetricsCollector] {self.organ_id} initialized")
+        _log.info("[MetricsCollector] {self.organ_id} initialized")
 
     def shutdown(self) -> None:
         """Shutdown the metrics collector."""
         self.status = "SHUTDOWN"
-        print(f"[MetricsCollector] {self.organ_id} shutdown")
+        _log.info("[MetricsCollector] {self.organ_id} shutdown")
 
     def record_operation(self, component: str, operation: str) -> None:
         """Record an operation."""

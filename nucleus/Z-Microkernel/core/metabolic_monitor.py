@@ -28,6 +28,9 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
+_log = logging.getLogger(__name__)
+if "BOS_ROOT" in os.environ:
+
 # Import Interface
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
@@ -35,6 +38,10 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class ResourceType(Enum):
@@ -130,7 +137,7 @@ class MetabolicMonitor(IOrgan):
     def initialize(self) -> None:
         """Initialize the metabolic monitor."""
         self.status = "ACTIVE"
-        print(f"[MetabolicMonitor] {self.organ_id} initialized")
+        _log.info("[MetabolicMonitor] {self.organ_id} initialized")
 
     def shutdown(self) -> None:
         """Shutdown the metabolic monitor."""
@@ -138,7 +145,7 @@ class MetabolicMonitor(IOrgan):
         if self.monitor_thread and self.monitor_thread.is_alive():
             self.monitor_thread.join()
         self.status = "SHUTDOWN"
-        print(f"[MetabolicMonitor] {self.organ_id} shutdown")
+        _log.info("[MetabolicMonitor] {self.organ_id} shutdown")
 
     def start_monitoring(self) -> None:
         """Start background resource monitoring."""
@@ -166,7 +173,7 @@ class MetabolicMonitor(IOrgan):
                         break
                     time.sleep(1.0)
             except Exception as e:
-                print(f"[MetabolicMonitor] Error in monitoring loop: {e}")
+                _log.info("[MetabolicMonitor] Error in monitoring loop: {e}")
                 time.sleep(5)  # Wait a bit before trying again
 
     def _collect_resource_usage(self) -> None:

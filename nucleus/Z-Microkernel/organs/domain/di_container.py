@@ -26,6 +26,9 @@ from collections.abc import Callable
 from enum import Enum
 from typing import Any, TypeVar
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")

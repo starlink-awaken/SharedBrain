@@ -23,6 +23,12 @@ from functools import wraps
 
 from .parser import ParsedURI, URIParser
 from .registry import RouteRegistry, Target
+import logging
+
+_log = logging.getLogger(__name__)
+# 兼容性配置
+COMPATIBILITY_CONFIG = {
+
 
 # 兼容性配置
 COMPATIBILITY_CONFIG = {

@@ -28,6 +28,13 @@ import json
 import os
 import sys
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+
+# --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
+def _auto_ignite():
+
 
 
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
@@ -105,7 +112,7 @@ class RuleInterceptor:
         return matched[:5]
 
     def audit_pre_action(self, worker_id: str, action_name: str, context: dict) -> bool:
-        print(f"🛡️ [Shield] 拦截到动作请求: {worker_id} 申请执行 [{action_name}]")
+        _log.info("🛡️ [Shield] 拦截到动作请求: {worker_id} 申请执行 [{action_name}]")
 
         # --- 👑 主权密钥校验 (Sovereign Bypass) ---
         provided_key = context.get("kwargs", {}).get("sovereign_key")
@@ -114,17 +121,17 @@ class RuleInterceptor:
             with open(secret_path) as f:
                 master_key = f.read().strip()
                 if provided_key == master_key:
-                    print("  └─ 👑 [Sovereign] 检测到合法主权密钥，物理审计豁免。")
+                    _log.info("  └─ 👑 [Sovereign] 检测到合法主权密钥，物理审计豁免。")
                     return True
         # ------------------------------------------
 
         matched_rules = self._match_rules_for_action(action_name, context)
 
         if not matched_rules:
-            print("  └─ ⚪ 未匹配到特定约束，允许放行。")
+            _log.info("  └─ ⚪ 未匹配到特定约束，允许放行。")
             return True
 
-        print("  └─ 🔍 正在调用认知网格进行法则审计 (Free/Local Preferred)...")
+        _log.info("  └─ 🔍 正在调用认知网格进行法则审计 (Free/Local Preferred)...")
 
         rules_text = "\n".join(
             [f"- {r['id']}: {r.get('formal_logic', 'N/A')}" for r in matched_rules]
@@ -149,25 +156,25 @@ class RuleInterceptor:
             if res["status"] == "success":
                 content = res["content"]
                 if "REJECT" in str(content).upper():
-                    print(f"  └─ 🚫 审计拒绝: {content}")
+                    _log.info("  └─ 🚫 审计拒绝: {content}")
                     return False
                 else:
-                    print(f"  └─ 🟢 审计通过: [{res['metadata']['node']}] 判定合法。")
+                    _log.info("  └─ 🟢 审计通过: [{res['metadata']['node']}] 判定合法。")
                     return True
             else:
-                print(f"  └─ ⚠️ 审计算力异常 ({res['message']})，触发降级放行。")
+                _log.info("  └─ ⚠️ 审计算力异常 ({res['message']})，触发降级放行。")
                 return True
         except Exception as e:
-            print(f"  └─ ⚠️ 审计内部错误 ({e})，降级放行。")
+            _log.info("  └─ ⚠️ 审计内部错误 ({e})，降级放行。")
             return True
 
     def audit_post_action(self, worker_id: str, action_name: str, result: dict) -> bool:
-        print(f"🛡️ [Shield] 动作执行完毕，进行结果审计: [{action_name}]")
+        _log.info("🛡️ [Shield] 动作执行完毕，进行结果审计: [{action_name}]")
         if result.get("status") == "success":
-            print("  └─ 🟢 结果符合预期。")
+            _log.info("  └─ 🟢 结果符合预期。")
             return True
         else:
-            print("  └─ 🔴 结果异常。")
+            _log.info("  └─ 🔴 结果异常。")
             return False
 
 

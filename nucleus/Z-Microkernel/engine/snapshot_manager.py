@@ -39,6 +39,13 @@ from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class StorageBackend(Enum):
+    """存储后端类型枚举"""
+
 
 
 class StorageBackend(Enum):
@@ -1002,9 +1009,9 @@ if __name__ == "__main__":
     # 简单测试
     import tempfile
 
-    print("=" * 60)
-    print("🧪 SnapshotManager 性能测试")
-    print("=" * 60)
+    _log.info("=" * 60)
+    _log.info("🧪 SnapshotManager 性能测试")
+    _log.info("=" * 60)
 
     with tempfile.TemporaryDirectory() as tmpdir:
         # 创建测试数据
@@ -1021,39 +1028,39 @@ if __name__ == "__main__":
 
         # 检测后端
         backend = manager._detect_optimal_backend(str(test_data))
-        print(f"\n📊 检测到的存储后端: {backend.value}")
+        _log.info("\n📊 检测到的存储后端: {backend.value}")
 
         # 创建快照
-        print("\n📸 创建快照...")
+        _log.info("\n📸 创建快照...")
         snapshot = manager.create_snapshot(
             str(test_data),
             metadata={"test": True, "version": "1.0"},
         )
-        print(f"   快照 ID: {snapshot.snapshot_id}")
-        print(f"   使用后端: {snapshot.backend.value}")
-        print(f"   耗时: {snapshot.metadata.get('elapsed_seconds', 'N/A')}s")
-        print(f"   大小: {snapshot.size_bytes} bytes")
+        _log.info("   快照 ID: {snapshot.snapshot_id}")
+        _log.info("   使用后端: {snapshot.backend.value}")
+        _log.info("   耗时: {snapshot.metadata.get('elapsed_seconds', 'N/A')}s")
+        _log.info("   大小: {snapshot.size_bytes} bytes")
 
         # 列出快照
-        print("\n📋 快照列表:")
+        _log.info("\n📋 快照列表:")
         for snap in manager.list_snapshots():
-            print(f"   - {snap.snapshot_id} ({snap.backend.value}, {snap.size_bytes} bytes)")
+            _log.info("   - {snap.snapshot_id} ({snap.backend.value}, {snap.size_bytes} bytes)")
 
         # 获取统计
-        print("\n📈 统计信息:")
+        _log.info("\n📈 统计信息:")
         stats = manager.get_stats()
-        print(f"   总快照数: {stats['total_snapshots']}")
-        print(f"   总大小: {stats['total_size_mb']} MB")
+        _log.info("   总快照数: {stats['total_snapshots']}")
+        _log.info("   总大小: {stats['total_size_mb']} MB")
 
         # 清理测试
-        print("\n🧹 清理测试 (dry_run=True):")
+        _log.info("\n🧹 清理测试 (dry_run=True):")
         cleanup_result = manager.cleanup_old_snapshots(
             retention_days=0,
             keep_min_count=0,
             dry_run=True,
         )
-        print(f"   候选删除: {cleanup_result['candidates_count']} 个")
-        print(f"   可释放: {cleanup_result['freed_mb']} MB")
+        _log.info("   候选删除: {cleanup_result['candidates_count']} 个")
+        _log.info("   可释放: {cleanup_result['freed_mb']} MB")
 
-        print("\n✅ 测试完成!")
-    print("=" * 60)
+        _log.info("\n✅ 测试完成!")
+    _log.info("=" * 60)

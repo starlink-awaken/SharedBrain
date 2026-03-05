@@ -27,6 +27,13 @@ from pathlib import Path
 from .config_bus import ConfigBus, Event
 from .config_loader import Config, ConfigLoader, ValidationError
 from .config_watcher import ChangeType, ConfigChangedEvent
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ReloadStatus(Enum):
+    """重载状态"""
+
 
 
 class ReloadStatus(Enum):
@@ -95,7 +102,7 @@ class HotReloadManager:
             handler: 处理函数，接收 Config 参数
         """
         self._worker_handlers[worker_id] = handler
-        print(f"[HotReloadManager] 注册 Worker 处理器：{worker_id}")
+        _log.info("[HotReloadManager] 注册 Worker 处理器：{worker_id}")
 
     def register_tool_handler(self, tool_id: str, handler: Callable[[Config], None]):
         """
@@ -106,7 +113,7 @@ class HotReloadManager:
             handler: 处理函数，接收 Config 参数
         """
         self._tool_handlers[tool_id] = handler
-        print(f"[HotReloadManager] 注册 Tool 处理器：{tool_id}")
+        _log.info("[HotReloadManager] 注册 Tool 处理器：{tool_id}")
 
     def reload_worker(self, worker_id: str) -> ReloadResult:
         """
@@ -160,26 +167,26 @@ class HotReloadManager:
                 handler(config)
                 result.status = ReloadStatus.SUCCESS
                 result.metadata["config_checksum"] = config.checksum
-                print(f"[HotReloadManager] {component_type} 重载成功：{component_id}")
+                _log.info("[HotReloadManager] {component_type} 重载成功：{component_id}")
             else:
                 result.status = ReloadStatus.FAILED
                 result.error = f"No handler registered for {component_id}"
-                print(f"[HotReloadManager] 未找到处理器：{component_id}")
+                _log.info("[HotReloadManager] 未找到处理器：{component_id}")
 
         except ValidationError as e:
             result.status = ReloadStatus.FAILED
             result.error = str(e)
-            print(f"[HotReloadManager] 配置验证失败：{e}")
+            _log.info("[HotReloadManager] 配置验证失败：{e}")
 
         except FileNotFoundError as e:
             result.status = ReloadStatus.FAILED
             result.error = str(e)
-            print(f"[HotReloadManager] 配置文件未找到：{e}")
+            _log.info("[HotReloadManager] 配置文件未找到：{e}")
 
         except Exception as e:
             result.status = ReloadStatus.FAILED
             result.error = f"Unexpected error: {e}"
-            print(f"[HotReloadManager] 重载失败：{e}")
+            _log.info("[HotReloadManager] 重载失败：{e}")
 
         # 记录历史
         self._reload_history.append(result)
@@ -203,7 +210,7 @@ class HotReloadManager:
             event: 配置变更事件
         """
         self.config_bus.publish(Event(topic="config.changed", data=event.to_dict()))
-        print(f"[HotReloadManager] 广播配置变更：{event.path}")
+        _log.info("[HotReloadManager] 广播配置变更：{event.path}")
 
     def get_reload_history(self, limit: int = 10) -> list[ReloadResult]:
         """获取重载历史"""

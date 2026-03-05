@@ -22,6 +22,13 @@ Layer: L3
 
 import threading
 from contextlib import AbstractContextManager
+import logging
+
+_log = logging.getLogger(__name__)
+
+class RWLock:
+    """读写锁实现
+
 
 
 class RWLock:
@@ -131,12 +138,12 @@ if __name__ == "__main__":
 
     # 测试读锁
     with lock.read_lock():
-        print("Reading with read lock...")
+        _log.info("Reading with read lock...")
         # 其他读者可以同时访问
         with lock.read_lock():
-            print("Another reader can access simultaneously")
+            _log.info("Another reader can access simultaneously")
 
     # 测试写锁
     with lock.write_lock():
-        print("Writing with write lock...")
+        _log.info("Writing with write lock...")
         # 其他读者和写者都无法访问

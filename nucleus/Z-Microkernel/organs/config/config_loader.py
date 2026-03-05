@@ -26,6 +26,13 @@ from typing import Any
 import yaml
 
 from .schema_validator import SchemaValidator
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class Config:
+
 
 
 @dataclass
@@ -139,7 +146,7 @@ class ConfigLoader:
         # 检查缓存
         if not force_reload and config_path in self._cache:
             cached_config = self._cache[config_path]
-            print(f"[ConfigLoader] 使用缓存配置：{config_path}")
+            _log.info("[ConfigLoader] 使用缓存配置：{config_path}")
             return cached_config
 
         # 检查文件是否存在
@@ -147,7 +154,7 @@ class ConfigLoader:
             raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
         # 加载配置
-        print(f"[ConfigLoader] 加载配置：{config_path}")
+        _log.info("[ConfigLoader] 加载配置：{config_path}")
         config = Config.from_file(config_path)
 
         # 验证配置
@@ -163,7 +170,7 @@ class ConfigLoader:
         # 更新缓存
         self._cache[config_path] = config
 
-        print(f"[ConfigLoader] 配置加载成功：{config_path}")
+        _log.info("[ConfigLoader] 配置加载成功：{config_path}")
         return config
 
     def validate_config(self, config: dict, config_type: str) -> ValidationResult:
@@ -210,7 +217,7 @@ class ConfigLoader:
 
         for path, cached_config in list(self._cache.items()):
             if not path.exists():
-                print(f"[ConfigLoader] 配置文件已删除：{path}")
+                _log.info("[ConfigLoader] 配置文件已删除：{path}")
                 del self._cache[path]
                 reloaded = True
                 continue
@@ -220,7 +227,7 @@ class ConfigLoader:
             current_checksum = hashlib.sha256(current_content.encode("utf-8")).hexdigest()
 
             if current_checksum != cached_config.checksum:
-                print(f"[ConfigLoader] 检测到配置变更：{path}")
+                _log.info("[ConfigLoader] 检测到配置变更：{path}")
 
                 # 重新加载
                 config_type = cached_config.metadata.get("config_type", "worker")
@@ -232,14 +239,14 @@ class ConfigLoader:
                         new_config.metadata["config_type"] = config_type
                         new_config.metadata["validation"] = validation_result.to_dict()
                         self._cache[path] = new_config
-                        print(f"[ConfigLoader] 配置重载成功：{path}")
+                        _log.info("[ConfigLoader] 配置重载成功：{path}")
                         reloaded = True
                     else:
-                        print(f"[ConfigLoader] 配置重载验证失败：{path}")
+                        _log.info("[ConfigLoader] 配置重载验证失败：{path}")
                         # 保留旧配置，记录错误
 
                 except Exception as e:
-                    print(f"[ConfigLoader] 配置重载失败：{path}, 错误：{e}")
+                    _log.info("[ConfigLoader] 配置重载失败：{path}, 错误：{e}")
 
         return reloaded
 
@@ -253,7 +260,7 @@ class ConfigLoader:
     def clear_cache(self):
         """清空缓存"""
         self._cache.clear()
-        print("[ConfigLoader] 缓存已清空")
+        _log.info("[ConfigLoader] 缓存已清空")
 
     def list_loaded_configs(self) -> list[dict]:
         """列出所有已加载的配置"""

@@ -36,6 +36,13 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+def load_module(name: str, path: str):
+    spec = importlib.util.spec_from_file_location(name, path)
+
 
 
 def load_module(name: str, path: str):
@@ -380,7 +387,7 @@ class BaseAdapterDaemon:
 if __name__ == "__main__":
     # 自检测试
     daemon = KiroAdapterDaemon()
-    print("KiroAdapterDaemon initialized")
-    print(f"Agent ID: {daemon.agent_id}")
-    print(f"Capabilities: {daemon.capabilities}")
-    print(f"Validate: {daemon.validate_internal_state()}")
+    _log.info("KiroAdapterDaemon initialized")
+    _log.info("Agent ID: {daemon.agent_id}")
+    _log.info("Capabilities: {daemon.capabilities}")
+    _log.info("Validate: {daemon.validate_internal_state()}")

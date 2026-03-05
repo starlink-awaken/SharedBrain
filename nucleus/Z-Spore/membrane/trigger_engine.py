@@ -38,6 +38,9 @@ from typing import Any
 from .membrane_validator import MembraneValidator
 from .models import Operation
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 

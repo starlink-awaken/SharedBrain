@@ -36,6 +36,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+_log = logging.getLogger(__name__)
+# 1. 结构化日志格式化器
+
 # =============================================================================
 # 1. 结构化日志格式化器
 # =============================================================================

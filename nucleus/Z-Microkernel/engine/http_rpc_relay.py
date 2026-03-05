@@ -16,6 +16,13 @@ Tags:
 from typing import Any
 
 import httpx
+import logging
+
+_log = logging.getLogger(__name__)
+
+class HttpRPCRelay:
+    """
+
 
 
 class HttpRPCRelay:
@@ -32,7 +39,7 @@ class HttpRPCRelay:
         rpc_url = f"{endpoint.rstrip('/')}/bos/rpc"
         payload = {"uri": uri, "params": params or {}}
 
-        print(f"🌐 [RPC Relay] Forwarding {uri} to {rpc_url}")
+        _log.info("🌐 [RPC Relay] Forwarding {uri} to {rpc_url}")
 
         async with httpx.AsyncClient(timeout=10.0) as client:
             try:

@@ -17,6 +17,13 @@ import os
 import sqlite3
 
 import requests
+import logging
+
+_log = logging.getLogger(__name__)
+
+class VectorIndexer:
+    def __init__(self, hifi_path: str = "support/docs/full_system.hifi.json"):
+
 
 
 class VectorIndexer:
@@ -57,7 +64,7 @@ class VectorIndexer:
             )
             return response.json().get("embedding", [])
         except Exception as e:
-            print(f"⚠️ [Indexer] Embedding failed: {e}")
+            _log.info("⚠️ [Indexer] Embedding failed: {e}")
             return []
 
     def sync_index(self, limit: int = 5000):
@@ -66,10 +73,10 @@ class VectorIndexer:
         Args:
             limit: 本次运行处理的最大节点数。
         """
-        print(f"📑 [Indexer] 正在同步全域语义图谱 (Limit: {limit})...")
+        _log.info("📑 [Indexer] 正在同步全域语义图谱 (Limit: {limit})...")
 
         if not os.path.exists(self.hifi_path):
-            print(f"⚠️ [Indexer] Source graph missing: {self.hifi_path}")
+            _log.info("⚠️ [Indexer] Source graph missing: {self.hifi_path}")
             return
 
         with open(self.hifi_path, encoding="utf-8") as f:
@@ -107,11 +114,11 @@ class VectorIndexer:
                 indexed_count += 1
                 if indexed_count % 20 == 0:
                     conn.commit()
-                    print(f"  ⚡️ 物理同步中: {indexed_count} 节点已特征化...")
+                    _log.info("  ⚡️ 物理同步中: {indexed_count} 节点已特征化...")
 
         conn.commit()
         conn.close()
-        print(f"✅ [Indexer] 同步完成。总计处理节点: {indexed_count}")
+        _log.info("✅ [Indexer] 同步完成。总计处理节点: {indexed_count}")
 
     def search(self, query: str, top_k: int = 5) -> list[tuple[str, float, str]]:
         """语义搜索最相关的节点。

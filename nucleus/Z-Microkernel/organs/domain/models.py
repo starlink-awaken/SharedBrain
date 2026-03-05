@@ -23,6 +23,13 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class MessageType(Enum):
+    """消息类型枚举"""
+
 
 
 class MessageType(Enum):

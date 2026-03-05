@@ -24,6 +24,12 @@ import os
 import sys
 import time
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+# 导入指标系统
+try:
+
 
 # 导入指标系统
 try:
@@ -220,7 +226,7 @@ class LinkManager:
 
         # 检查源文件是否存在
         if not src_abs.exists():
-            print(f"  ⚠️  [Skip] Source missing: {src}", file=sys.stderr)
+            _log.info(f"  ⚠️  [Skip] Source missing: {src}", file=sys.stderr)
             self.stats["skipped"] += 1
             self._link_skips.inc()
             self._link_failures.inc()
@@ -232,7 +238,7 @@ class LinkManager:
         try:
             os.makedirs(dst_abs.parent, exist_ok=True)
         except OSError as e:
-            print(f"  ❌ [Error] Failed to create directory {dst_abs.parent}: {e}", file=sys.stderr)
+            _log.info(f"  ❌ [Error] Failed to create directory {dst_abs.parent}: {e}", file=sys.stderr)
             self.stats["failed"] += 1
             self._link_failures.inc()
             duration = (time.perf_counter() - start_time) * 1000
@@ -243,7 +249,7 @@ class LinkManager:
         try:
             target_exists = dst_abs.exists()
         except OSError as e:
-            print(f"  ❌ [Error] Failed to check target {dst}: {e}", file=sys.stderr)
+            _log.info(f"  ❌ [Error] Failed to check target {dst}: {e}", file=sys.stderr)
             self.stats["failed"] += 1
             self._link_failures.inc()
             return False
@@ -251,17 +257,17 @@ class LinkManager:
         if target_exists:
             if dst_abs.is_symlink():
                 if self.verify_symlink(dst_abs, src_abs):
-                    print(f"  ✓ [Verify] {dst} -> {src}")
+                    _log.info("  ✓ [Verify] {dst} -> {src}")
                     self.stats["verified"] += 1
                     duration = (time.perf_counter() - start_time) * 1000
                     self._link_duration.observe(duration)
                     return True
                 else:
-                    print(f"  🔄 [Update] Broken link detected: {dst}")
+                    _log.info("  🔄 [Update] Broken link detected: {dst}")
                     try:
                         dst_abs.unlink()
                     except OSError as e:
-                        print(
+                        _log.info(
                             f"  ❌ [Error] Failed to remove broken link {dst}: {e}", file=sys.stderr
                         )
                         self.stats["failed"] += 1
@@ -271,11 +277,11 @@ class LinkManager:
                         return False
             else:
                 # 普通文件，需要替换为符号链接
-                print(f"  🔄 [Replace] Regular file detected: {dst}")
+                _log.info("  🔄 [Replace] Regular file detected: {dst}")
                 try:
                     dst_abs.unlink()
                 except OSError as e:
-                    print(f"  ❌ [Error] Failed to remove regular file {dst}: {e}", file=sys.stderr)
+                    _log.info(f"  ❌ [Error] Failed to remove regular file {dst}: {e}", file=sys.stderr)
                     self.stats["failed"] += 1
                     self._link_failures.inc()
                     duration = (time.perf_counter() - start_time) * 1000
@@ -290,14 +296,14 @@ class LinkManager:
 
             # 验证链接是否创建成功
             if self.verify_symlink(dst_abs, src_abs, use_cache=False):
-                print(f"  🔗 [Link] {dst} -> {src}")
+                _log.info("  🔗 [Link] {dst} -> {src}")
                 self.stats["created"] += 1
                 self._link_creates.inc()
                 duration = (time.perf_counter() - start_time) * 1000
                 self._link_duration.observe(duration)
                 return True
             else:
-                print(f"  ❌ [Error] Link verification failed: {dst}", file=sys.stderr)
+                _log.info(f"  ❌ [Error] Link verification failed: {dst}", file=sys.stderr)
                 self.stats["failed"] += 1
                 self._link_failures.inc()
                 duration = (time.perf_counter() - start_time) * 1000
@@ -305,7 +311,7 @@ class LinkManager:
                 return False
 
         except OSError as e:
-            print(f"  ❌ [Error] Failed to create symlink {dst}: {e}", file=sys.stderr)
+            _log.info(f"  ❌ [Error] Failed to create symlink {dst}: {e}", file=sys.stderr)
             self.stats["failed"] += 1
             self._link_failures.inc()
             duration = (time.perf_counter() - start_time) * 1000
@@ -354,23 +360,23 @@ class LinkManager:
 
     def print_summary(self) -> None:
         """打印操作摘要"""
-        print("\n" + "=" * 60)
-        print("📊 [LinkManager] 操作摘要")
-        print("=" * 60)
-        print(f"  总处理数: {self.stats['total']}")
-        print(f"  新建链接: {self.stats['created']}")
-        print(f"  更新链接: {self.stats['updated']}")
-        print(f"  验证通过: {self.stats['verified']}")
-        print(f"  跳过:     {self.stats['skipped']}")
-        print(f"  失败:     {self.stats['failed']}")
+        _log.info("\n" + "=" * 60)
+        _log.info("📊 [LinkManager] 操作摘要")
+        _log.info("=" * 60)
+        _log.info("  总处理数: {self.stats['total']}")
+        _log.info("  新建链接: {self.stats['created']}")
+        _log.info("  更新链接: {self.stats['updated']}")
+        _log.info("  验证通过: {self.stats['verified']}")
+        _log.info("  跳过:     {self.stats['skipped']}")
+        _log.info("  失败:     {self.stats['failed']}")
 
         # 打印缓存统计
         cache_stats = self.get_cache_stats()
-        print("\n📈 [LinkManager] 缓存统计")
-        print("-" * 60)
-        print(f"  缓存大小: {cache_stats['size']} 项")
-        print(f"  缓存命中: {cache_stats['cache_hits']} 次")
-        print(f"  缓存TTL: {cache_stats['ttl_seconds']} 秒")
+        _log.info("\n📈 [LinkManager] 缓存统计")
+        _log.info("-" * 60)
+        _log.info("  缓存大小: {cache_stats['size']} 项")
+        _log.info("  缓存命中: {cache_stats['cache_hits']} 次")
+        _log.info("  缓存TTL: {cache_stats['ttl_seconds']} 秒")
 
         # 打印性能指标（如果可用）
         if hasattr(self, "_link_duration") and hasattr(self._link_duration, "_values"):
@@ -378,19 +384,19 @@ class LinkManager:
                 self._link_duration.get_stats() if hasattr(self._link_duration, "get_stats") else {}
             )
             if duration_stats.get("count", 0) > 0:
-                print("\n⚡ [LinkManager] 性能指标")
-                print("-" * 60)
-                print(f"  操作总数: {duration_stats['count']}")
-                print(f"  平均耗时: {duration_stats['avg']*1000:.2f} ms")
-                print(f"  最小耗时: {duration_stats['min']*1000:.2f} ms")
-                print(f"  最大耗时: {duration_stats['max']*1000:.2f} ms")
-                print(f"  P95 耗时: {duration_stats.get('p95', 0)*1000:.2f} ms")
-                print(f"  P99 耗时: {duration_stats.get('p99', 0)*1000:.2f} ms")
+                _log.info("\n⚡ [LinkManager] 性能指标")
+                _log.info("-" * 60)
+                _log.info("  操作总数: {duration_stats['count']}")
+                _log.info("  平均耗时: {duration_stats['avg']*1000:.2f} ms")
+                _log.info("  最小耗时: {duration_stats['min']*1000:.2f} ms")
+                _log.info("  最大耗时: {duration_stats['max']*1000:.2f} ms")
+                _log.info("  P95 耗时: {duration_stats.get('p95', 0)*1000:.2f} ms")
+                _log.info("  P99 耗时: {duration_stats.get('p99', 0)*1000:.2f} ms")
 
-        print("=" * 60 + "\n")
+        _log.info("=" * 60 + "\n")
 
         if self.stats["failed"] > 0:
-            print(
+            _log.info(
                 f"⚠️  警告: {self.stats['failed']} 个链接创建失败，请检查错误信息。", file=sys.stderr
             )
 
@@ -401,23 +407,23 @@ def genesis_reboot():
     # 如果未设置，假设当前工作目录的父目录或当前目录
     bos_root = os.environ.get("BOS_ROOT")
     if not bos_root:
-        print("⚠️  警告: BOS_ROOT 环境变量未设置，使用当前工作目录。", file=sys.stderr)
-        print("   建议设置: export BOS_ROOT=/path/to/SharedBrain", file=sys.stderr)
+        _log.info("⚠️  警告: BOS_ROOT 环境变量未设置，使用当前工作目录。", file=sys.stderr)
+        _log.info("   建议设置: export BOS_ROOT=/path/to/SharedBrain", file=sys.stderr)
     WORKSPACE = Path(bos_root) if bos_root else Path.cwd()
 
     # 核心路径定义
     SPORE_ROOT = WORKSPACE / "nucleus/Z-Spore"
 
-    print("\n" + "🌀" * 40)
-    print("🌌 [Z-Spore] 正在启动解剖学架构自举 (Genesis Cycle v5.1)...")
-    print(f"🏠 工作目录: {WORKSPACE}")
-    print(f"🧬 Spore 根目录: {SPORE_ROOT}")
-    print("🌀" * 40 + "\n")
+    _log.info("\n" + "🌀" * 40)
+    _log.info("🌌 [Z-Spore] 正在启动解剖学架构自举 (Genesis Cycle v5.1)...")
+    _log.info("🏠 工作目录: {WORKSPACE}")
+    _log.info("🧬 Spore 根目录: {SPORE_ROOT}")
+    _log.info("🌀" * 40 + "\n")
 
     # 验证 SPORE_ROOT 是否存在
     if not SPORE_ROOT.exists():
-        print(f"❌ [Error] Spore 根目录不存在: {SPORE_ROOT}", file=sys.stderr)
-        print("   请确保 BOS_ROOT 指向正确的 SharedBrain 根目录。", file=sys.stderr)
+        _log.info(f"❌ [Error] Spore 根目录不存在: {SPORE_ROOT}", file=sys.stderr)
+        _log.info("   请确保 BOS_ROOT 指向正确的 SharedBrain 根目录。", file=sys.stderr)
         sys.exit(1)
 
     # 创建链接管理器
@@ -453,7 +459,7 @@ def genesis_reboot():
         ("engine/sync_usage_to_eu.py", "organs/D-Economy/organs/sync_usage_to_eu.py"),
     ]
 
-    print("🔗 [Step 1] 开始创建/更新符号链接...")
+    _log.info("🔗 [Step 1] 开始创建/更新符号链接...")
 
     for src, dst in engines:
         link_manager.create_or_update_link(src, dst)
@@ -461,10 +467,10 @@ def genesis_reboot():
     link_manager.print_summary()
 
     if link_manager.stats["failed"] == 0 and link_manager.stats["skipped"] == 0:
-        print("✨ [Z-Spore] 全域解剖学神经接驳完成。系统已实现高保真分层。")
+        _log.info("✨ [Z-Spore] 全域解剖学神经接驳完成。系统已实现高保真分层。")
         return 0
     else:
-        print("⚠️  [Z-Spore] 神经接驳完成，但存在问题，请检查上述警告。", file=sys.stderr)
+        _log.info("⚠️  [Z-Spore] 神经接驳完成，但存在问题，请检查上述警告。", file=sys.stderr)
         return 1
 
 

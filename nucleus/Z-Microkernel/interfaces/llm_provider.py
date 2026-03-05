@@ -32,11 +32,11 @@ Usage Example:
     >>>
     >>> # Generate response
     >>> response = provider.generate("Hello, how are you?", max_tokens=100)
-    >>> print(response.text)
+    >>> _log.info(response.text)
     >>>
     >>> # Health check
     >>> if provider.health_check():
-    ...     print("Provider is healthy")
+    ...     _log.info("Provider is healthy")
 """
 
 import time
@@ -44,6 +44,13 @@ import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class LLMResponse:
+
 
 
 @dataclass
@@ -245,7 +252,7 @@ class OllamaProvider(LLMProvider):
         ...     temperature=0.8
         ... )
         >>> response = provider.generate("Explain quantum computing")
-        >>> print(response.text)
+        >>> _log.info(response.text)
     """
 
     provider_name: ClassVar[str] = "ollama"
@@ -462,7 +469,7 @@ class OpenAIProvider(LLMProvider):
         ...     temperature=0.7
         ... )
         >>> response = provider.generate("Explain quantum computing")
-        >>> print(response.text)
+        >>> _log.info(response.text)
     """
 
     provider_name: ClassVar[str] = "openai"
@@ -669,7 +676,7 @@ class LLMProviderFactory:
         >>> provider = factory.create("ollama", model="llama3.2")
         >>>
         >>> # List registered providers
-        >>> print(factory.list_providers())  # ['ollama', 'openai']
+        >>> _log.info(factory.list_providers())  # ['ollama', 'openai']
         >>>
         >>> # Register custom provider
         >>> factory.register("custom", MyCustomProvider)
@@ -976,20 +983,20 @@ if __name__ == "__main__":
     Run with: python llm_provider.py
     """
 
-    print("=" * 60)
-    print("LLM Provider Abstraction Layer - Usage Examples")
-    print("=" * 60)
+    _log.info("=" * 60)
+    _log.info("LLM Provider Abstraction Layer - Usage Examples")
+    _log.info("=" * 60)
 
     # Example 1: Basic Factory Usage
-    print("\n1. Factory Pattern - Creating Providers")
-    print("-" * 40)
+    _log.info("\n1. Factory Pattern - Creating Providers")
+    _log.info("-" * 40)
 
     factory = LLMProviderFactory()
-    print(f"Registered providers: {factory.list_providers()}")
+    _log.info("Registered providers: {factory.list_providers()}")
 
     # Example 2: Ollama Provider Configuration
-    print("\n2. Ollama Provider Configuration")
-    print("-" * 40)
+    _log.info("\n2. Ollama Provider Configuration")
+    _log.info("-" * 40)
 
     ollama_config = LLMConfig(
         model="llama3.2",
@@ -997,11 +1004,11 @@ if __name__ == "__main__":
         temperature=0.8,
         max_tokens=500,
     )
-    print(f"Config: model={ollama_config.model}, temp={ollama_config.temperature}")
+    _log.info("Config: model={ollama_config.model}, temp={ollama_config.temperature}")
 
     # Example 3: OpenAI Provider Configuration
-    print("\n3. OpenAI Provider Configuration")
-    print("-" * 40)
+    _log.info("\n3. OpenAI Provider Configuration")
+    _log.info("-" * 40)
 
     openai_config = LLMConfig(
         model="gpt-4",
@@ -1009,11 +1016,11 @@ if __name__ == "__main__":
         temperature=0.7,
         max_tokens=1000,
     )
-    print(f"Config: model={openai_config.model}, temp={openai_config.temperature}")
+    _log.info("Config: model={openai_config.model}, temp={openai_config.temperature}")
 
     # Example 4: Custom Provider Registration
-    print("\n4. Custom Provider Registration")
-    print("-" * 40)
+    _log.info("\n4. Custom Provider Registration")
+    _log.info("-" * 40)
 
     class MockProvider(LLMProvider):
         """Mock provider for testing."""
@@ -1042,27 +1049,27 @@ if __name__ == "__main__":
             return len(text) // 4
 
     factory.register("mock", MockProvider)
-    print(f"After registration: {factory.list_providers()}")
+    _log.info("After registration: {factory.list_providers()}")
 
     # Example 5: Router with Fallback
-    print("\n5. Router with Fallback Support")
-    print("-" * 40)
+    _log.info("\n5. Router with Fallback Support")
+    _log.info("-" * 40)
 
     router = LLMRouter(factory)
-    print("Router initialized (providers would be added here)")
-    print("Priority-based routing with automatic health-based fallback")
+    _log.info("Router initialized (providers would be added here)")
+    _log.info("Priority-based routing with automatic health-based fallback")
 
     # Example 6: Token Estimation
-    print("\n6. Token Estimation")
-    print("-" * 40)
+    _log.info("\n6. Token Estimation")
+    _log.info("-" * 40)
 
     test_text = "Hello, this is a test message for token estimation."
     provider = MockProvider()
     estimated = provider.estimate_tokens(test_text)
-    print(f"Text: '{test_text}'")
-    print(f"Estimated tokens: {estimated}")
+    _log.info("Text: '{test_text}'")
+    _log.info("Estimated tokens: {estimated}")
 
-    print("\n" + "=" * 60)
-    print("Examples complete. Import and use in your application:")
-    print("  from llm_provider import LLMProviderFactory, OllamaProvider")
-    print("=" * 60)
+    _log.info("\n" + "=" * 60)
+    _log.info("Examples complete. Import and use in your application:")
+    _log.info("  from llm_provider import LLMProviderFactory, OllamaProvider")
+    _log.info("=" * 60)

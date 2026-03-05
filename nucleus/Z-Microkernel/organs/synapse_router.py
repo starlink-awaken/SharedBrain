@@ -26,6 +26,9 @@ Tags:
 
 import logging
 
+_log = logging.getLogger(__name__)
+import sys
+
 # Import interfaces
 import sys
 import time
@@ -35,11 +38,17 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
+_log = logging.getLogger(__name__)
+
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "interfaces"))
 from synapse import MessageEnvelope
 
+_log = logging.getLogger(__name__)
+
 # Import registry
 from synapse_registry import SynapseRecord, SynapseRegistry, SynapseStatus, get_synapse_registry
+
+_log = logging.getLogger(__name__)
 
 # Configure logging
 logger = logging.getLogger(__name__)

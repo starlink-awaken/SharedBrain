@@ -24,6 +24,9 @@ from .config_watcher import ChangeType, ConfigChangedEvent, ConfigWatcher
 from .hot_reload_manager import HotReloadManager, ReloadResult, ReloadStatus
 from .schema_validator import SchemaValidator, ValidationError, ValidationResult, ValidationSeverity
 
+_log = logging.getLogger(__name__)
+    # Schema 验证器
+
 __all__ = [
     # Schema 验证器
     "SchemaValidator",

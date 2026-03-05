@@ -31,6 +31,9 @@ from .sovereign_shield import SovereignShield, get_sovereign_shield
 from .system_logger import SystemLogger, get_system_logger
 from .uri_router import URIRouter, get_uri_router
 
+_log = logging.getLogger(__name__)
+    # Core modules
+
 __all__ = [
     # Core modules
     "KernelCore",

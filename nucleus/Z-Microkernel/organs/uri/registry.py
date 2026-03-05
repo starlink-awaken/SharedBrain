@@ -23,6 +23,13 @@ from threading import RLock
 from typing import Optional
 
 from .exceptions import RouteConflictError
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class RouteEntry:
+
 
 
 @dataclass

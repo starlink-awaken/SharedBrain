@@ -26,6 +26,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from functools import wraps
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class BenchmarkResult:
+
 
 
 @dataclass
@@ -41,16 +48,16 @@ class BenchmarkResult:
     std_dev: float
     operations_per_sec: float
 
-    def print(self) -> None:
+    def _log.info(self) -> None:
         """打印基准测试结果"""
-        print(f"测试: {self.name}")
-        print(f"  迭代次数: {self.iterations}")
-        print(f"  总耗时: {self.total_time*1000:.2f} ms")
-        print(f"  平均耗时: {self.avg_time*1000:.4f} ms")
-        print(f"  最小耗时: {self.min_time*1000:.4f} ms")
-        print(f"  最大耗时: {self.max_time*1000:.4f} ms")
-        print(f"  标准差: {self.std_dev*1000:.4f} ms")
-        print(f"  吞吐量: {self.operations_per_sec:.2f} ops/sec")
+        _log.info("测试: {self.name}")
+        _log.info("  迭代次数: {self.iterations}")
+        _log.info("  总耗时: {self.total_time*1000:.2f} ms")
+        _log.info("  平均耗时: {self.avg_time*1000:.4f} ms")
+        _log.info("  最小耗时: {self.min_time*1000:.4f} ms")
+        _log.info("  最大耗时: {self.max_time*1000:.4f} ms")
+        _log.info("  标准差: {self.std_dev*1000:.4f} ms")
+        _log.info("  吞吐量: {self.operations_per_sec:.2f} ops/sec")
 
 
 def benchmark(name: str, iterations: int = 1000):
@@ -113,21 +120,21 @@ class PerformanceBenchmark:
 
     def print_summary(self) -> None:
         """打印测试摘要"""
-        print("\n" + "=" * 80)
-        print("📊 性能基准测试摘要")
-        print("=" * 80)
+        _log.info("\n" + "=" * 80)
+        _log.info("📊 性能基准测试摘要")
+        _log.info("=" * 80)
 
         for result in self.results:
-            print(f"\n测试: {result.name}")
-            print(f"  迭代次数: {result.iterations}")
-            print(f"  总耗时: {result.total_time*1000:.2f} ms")
-            print(f"  平均耗时: {result.avg_time*1000:.4f} ms")
-            print(f"  最小耗时: {result.min_time*1000:.4f} ms")
-            print(f"  最大耗时: {result.max_time*1000:.4f} ms")
-            print(f"  标准差: {result.std_dev*1000:.4f} ms")
-            print(f"  吞吐量: {result.operations_per_sec:.2f} ops/sec")
+            _log.info("\n测试: {result.name}")
+            _log.info("  迭代次数: {result.iterations}")
+            _log.info("  总耗时: {result.total_time*1000:.2f} ms")
+            _log.info("  平均耗时: {result.avg_time*1000:.4f} ms")
+            _log.info("  最小耗时: {result.min_time*1000:.4f} ms")
+            _log.info("  最大耗时: {result.max_time*1000:.4f} ms")
+            _log.info("  标准差: {result.std_dev*1000:.4f} ms")
+            _log.info("  吞吐量: {result.operations_per_sec:.2f} ops/sec")
 
-        print("\n" + "=" * 80 + "\n")
+        _log.info("\n" + "=" * 80 + "\n")
 
     def to_dict(self) -> list[dict[str, Any]]:
         """转换为字典列表"""

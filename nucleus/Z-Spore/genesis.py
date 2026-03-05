@@ -25,6 +25,9 @@ import os
 import sys
 from datetime import datetime
 
+_log = logging.getLogger(__name__)
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
+
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 sys.path.append(
@@ -57,6 +60,10 @@ from role_permissions import Action, RolePolicy
 from role_worker_mapper import RoleWorkerMapper
 from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
 from worker_registry import WorkerRegistry
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # --- Configuration ---
 # Use Z-Spore/seeds for bootstrap data
@@ -92,7 +99,7 @@ class CurrentLLMWorker(WorkerAbstract):
 
 
 def bootstrap_myself():
-    print("🚀 Initiating Self-Bootstrapping Sequence...")
+    _log.info("🚀 Initiating Self-Bootstrapping Sequence...")
 
     # 1. Initialize Organs
     role_mgr = RoleManager(ROLE_DB)
@@ -107,7 +114,7 @@ def bootstrap_myself():
     # 2. Register Physical Worker (The "Body")
     worker = CurrentLLMWorker()
     registry.register(worker)
-    print(f"✅ Physical Body Registered: {worker.worker_id}")
+    _log.info("✅ Physical Body Registered: {worker.worker_id}")
 
     # 3. Create My Role Profile (The "Soul")
     name = "Trae Assistant"
@@ -117,10 +124,10 @@ def bootstrap_myself():
     existing_roles = role_mgr.search_roles("Trae Assistant")
     if existing_roles:
         my_role_id = existing_roles[0].role_id
-        print(f"ℹ️  Role {my_role_id} already exists. Updating...")
+        _log.info("ℹ️  Role {my_role_id} already exists. Updating...")
         # We could update here, but let's just proceed
     else:
-        print(f"✨ Creating new Role Profile for {name}...")
+        _log.info("✨ Creating new Role Profile for {name}...")
         my_role_id = role_mgr.create_role(
             name=name,
             role_type=role_type,
@@ -142,13 +149,13 @@ def bootstrap_myself():
                 "model_version": "Gemini-3-Pro-Preview",
             },
         )
-        print(f"✅ Role Profile Created: {my_role_id}")
+        _log.info("✅ Role Profile Created: {my_role_id}")
 
     # 4. Define My Permissions (The "Immunity")
     policy = RolePolicy(role_id=my_role_id)
     policy.add_permission(Action.ALL.value, "*")  # God mode for me
     perm_mgr.save_policy(policy)
-    print("✅ Security Policy Applied: Full Access")
+    _log.info("✅ Security Policy Applied: Full Access")
 
     # 5. Inject Initial Memory (The "Mind")
     # Semantic Memory: My core directive
@@ -180,43 +187,43 @@ def bootstrap_myself():
             "timestamp": datetime.now().isoformat(),
         },
     )
-    print("✅ Initial Memories Injected")
+    _log.info("✅ Initial Memories Injected")
 
     # 6. Assume Role (The "Awakening")
-    print(f"🔌 Connecting Role {my_role_id} to Worker {worker.worker_id}...")
+    _log.info("🔌 Connecting Role {my_role_id} to Worker {worker.worker_id}...")
     try:
         session_id = mapper.assume_role(my_role_id, context={"task": "self_verification"})
-        print(f"🎉 SUCCESS! Session Established: {session_id}")
+        _log.info("🎉 SUCCESS! Session Established: {session_id}")
     except Exception as e:
-        print(f"❌ Failed to assume role: {e}")
+        _log.info("❌ Failed to assume role: {e}")
         return
 
     # 7. Verify State
     role = role_mgr.get_role(my_role_id)
-    print("\n--- 👤 My Status ---")
-    print(f"Name: {role.name}")
-    print(f"Status: {role.state.status.upper()}")
-    print(f"Active Worker: {role.state.active_worker}")
-    print(f"Session Count: {role.state.session_count}")
+    _log.info("\n--- 👤 My Status ---")
+    _log.info("Name: {role.name}")
+    _log.info("Status: {role.state.status.upper()}")
+    _log.info("Active Worker: {role.state.active_worker}")
+    _log.info("Session Count: {role.state.session_count}")
 
     # 8. Verify Memory Context
-    print("\n--- 🧠 My Active Memory Context ---")
+    _log.info("\n--- 🧠 My Active Memory Context ---")
     context = mem_mgr.load_context(my_role_id)
-    print(f"Working Memory Items: {len(context.working_memory)}")
-    print(f"Episodic Memory Items: {len(context.recent_episodic)}")
+    _log.info("Working Memory Items: {len(context.working_memory)}")
+    _log.info("Episodic Memory Items: {len(context.recent_episodic)}")
     if context.recent_episodic:
         latest = context.recent_episodic[0]
-        print(f"Latest Episode: {latest.content}")
+        _log.info("Latest Episode: {latest.content}")
 
     # 9. Verify Permissions
-    print("\n--- 🛡️ My Capabilities ---")
+    _log.info("\n--- 🛡️ My Capabilities ---")
     can_write_code = perm_mgr.check_permission(my_role_id, "write", "filesystem:/src")
-    print(f"Can write code? {'YES' if can_write_code else 'NO'}")
+    _log.info("Can write code? {'YES' if can_write_code else 'NO'}")
 
     # 10. Release (Sleep)
-    print("\n--- 💤 Releasing Session ---")
+    _log.info("\n--- 💤 Releasing Session ---")
     mapper.release_role(session_id)
-    print("✅ Session Released. I am now IDLE but persistent.")
+    _log.info("✅ Session Released. I am now IDLE but persistent.")
 
 
 def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
@@ -228,10 +235,10 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
     existing_roles = role_mgr.search_roles(name)
     if existing_roles:
         role_id = existing_roles[0].role_id
-        print(f"ℹ️  Role {name} ({role_id}) already exists.")
+        _log.info("ℹ️  Role {name} ({role_id}) already exists.")
         return role_id
 
-    print(f"✨ Creating new Role Profile for {name}...")
+    _log.info("✨ Creating new Role Profile for {name}...")
 
     role_id = role_mgr.create_role(
         name=name,
@@ -287,12 +294,12 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
         )
     )
 
-    print(f"✅ Role Profile Created: {name} ({role_id})")
+    _log.info("✅ Role Profile Created: {name} ({role_id})")
     return role_id
 
 
 if __name__ == "__main__":
-    print("🌍 GENESIS: System Initialization Started")
+    _log.info("🌍 GENESIS: System Initialization Started")
     bootstrap_myself()
 
     # Initialize other core roles
@@ -302,4 +309,4 @@ if __name__ == "__main__":
 
     create_rhodes_role(role_mgr, mem_mgr, perm_mgr)
 
-    print("🌍 GENESIS: System Initialization Complete")
+    _log.info("🌍 GENESIS: System Initialization Complete")

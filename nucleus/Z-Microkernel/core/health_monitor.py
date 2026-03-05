@@ -25,6 +25,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+_log = logging.getLogger(__name__)
+if "BOS_ROOT" in os.environ:
+
 # Import Interface
 if "BOS_ROOT" in os.environ:
     import os
@@ -38,6 +41,10 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 @dataclass
@@ -95,7 +102,7 @@ class HealthMonitor(IOrgan):
     def initialize(self) -> None:
         """Initialize the health monitor."""
         self.status = "ACTIVE"
-        print(f"[HealthMonitor] {self.organ_id} initialized")
+        _log.info("[HealthMonitor] {self.organ_id} initialized")
 
     def shutdown(self) -> None:
         """Shutdown the health monitor."""
@@ -103,7 +110,7 @@ class HealthMonitor(IOrgan):
         if self.monitor_thread and self.monitor_thread.is_alive():
             self.monitor_thread.join()
         self.status = "SHUTDOWN"
-        print(f"[HealthMonitor] {self.organ_id} shutdown")
+        _log.info("[HealthMonitor] {self.organ_id} shutdown")
 
     def register_health_check(
         self, component_name: str, check_func: Callable[[], dict[str, Any]]
@@ -221,7 +228,7 @@ class HealthMonitor(IOrgan):
                 if self.monitor_stop_event.wait(timeout=self.check_interval):
                     break
             except Exception as e:
-                print(f"[HealthMonitor] Error in monitoring loop: {e}")
+                _log.info("[HealthMonitor] Error in monitoring loop: {e}")
                 # Wait a bit before trying again
                 if self.monitor_stop_event.wait(timeout=5):
                     break

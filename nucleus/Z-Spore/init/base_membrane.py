@@ -23,10 +23,13 @@ Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
 
 import os
 import sqlite3
+import logging
 import sys
 import threading
 import time
 from typing import Any
+
+_log = logging.getLogger(__name__)
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -35,6 +38,8 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
 
 from nucleus.interfaces import IOrgan
+
+_log = logging.getLogger(__name__)
 
 # 导入读写锁
 try:
@@ -183,7 +188,7 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
         conn.close()
     except Exception as e:
         if os.environ.get("BOS_DEBUG"):
-            print(f"⚠️ [BaseMembrane] Failed to report threat: {e}")
+            _log.info("⚠️ [BaseMembrane] Failed to report threat: {e}")
 
 
 def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
@@ -212,7 +217,7 @@ def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
 
         if not is_authorized:
             detail = f"Blocked {event} with args {args}"
-            print(f"🛑 [Membrane Sandbox] 非法调用拦截: {detail}")
+            _log.info("🛑 [Membrane Sandbox] 非法调用拦截: {detail}")
             _report_threat(
                 "UNAUTHORIZED_SYSCALL", os.environ.get("BOS_AGENT_ID", "UNKNOWN"), detail, level=3
             )
@@ -232,6 +237,10 @@ if not hasattr(sys, "_membrane_hook_installed"):
 
 import uuid
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 # Membrane 验证系统导入
 try:
@@ -289,7 +298,7 @@ class BaseMembrane(IOrgan):
             spec_paths: 膜规范 YAML 文件路径列表
         """
         if not _MEMBRANE_VALIDATION_ENABLED:
-            print("⚠️ [BaseMembrane] Membrane validation not enabled, using fallback")
+            _log.info("⚠️ [BaseMembrane] Membrane validation not enabled, using fallback")
             return
 
         if validator is None:
@@ -316,14 +325,14 @@ class BaseMembrane(IOrgan):
                         spec_path=spec_path,
                     )
                 except Exception as e:
-                    print(f"⚠️ [BaseMembrane] Failed to load spec {spec_path}: {e}")
+                    _log.info("⚠️ [BaseMembrane] Failed to load spec {spec_path}: {e}")
 
         cls._validator = validator
         cls._trigger_engine = trigger_engine
         cls._audit_logger = audit_logger
         cls._membrane_system_initialized = True
 
-        print(f"✅ [BaseMembrane] Membrane system initialized with {len(spec_paths or [])} specs")
+        _log.info("✅ [BaseMembrane] Membrane system initialized with {len(spec_paths or [])} specs")
 
     @classmethod
     def get_validator(cls) -> MembraneValidator | None:
@@ -379,7 +388,7 @@ class BaseMembrane(IOrgan):
                     data_path = Path(root_path) / "organs" / domain_dir / "data"
                     data_path.mkdir(parents=True, exist_ok=True)
         except Exception as e:
-            print(f"⚠️ [BaseMembrane] Failed to create data directory: {e}")
+            _log.info("⚠️ [BaseMembrane] Failed to create data directory: {e}")
 
     def _safe_add_column(self, conn, table_name: str, column_name: str, column_def: str) -> None:
         """安全地为表添加列（如果不存在）"""
@@ -387,7 +396,7 @@ class BaseMembrane(IOrgan):
         columns = [row[1] for row in cursor.fetchall()]
         if column_name not in columns:
             conn.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_def}")
-            print(f"✅ [BaseMembrane] Added column {column_name} to table {table_name}")
+            _log.info("✅ [BaseMembrane] Added column {column_name} to table {table_name}")
 
     def initialize(self) -> None:
         """IOrgan.initialize implementation"""
@@ -401,7 +410,7 @@ class BaseMembrane(IOrgan):
             # TODO: 实现服务发现机制来获取 Security Gateway
             pass
         except Exception as e:
-            print(f"⚠️ [BaseMembrane] Failed to connect security gateway: {e}")
+            _log.info("⚠️ [BaseMembrane] Failed to connect security gateway: {e}")
 
     def shutdown(self) -> None:
         """IOrgan.shutdown implementation"""
@@ -533,7 +542,7 @@ class BaseMembrane(IOrgan):
         except Exception as e:
             # 能量上报失败不应中断主业务流程，仅做记录
             if os.environ.get("BOS_DEBUG"):
-                print(f"⚠️ [BaseMembrane] Failed to report energy: {e}")
+                _log.info("⚠️ [BaseMembrane] Failed to report energy: {e}")
 
     def _pre_write_check(self, operation: str, payload: dict[str, Any]) -> bool:
         """
@@ -638,4 +647,4 @@ class BaseMembrane(IOrgan):
             )
         except Exception as e:
             if os.environ.get("BOS_DEBUG"):
-                print(f"⚠️ [BaseMembrane] Failed to report to immunity: {e}")
+                _log.info("⚠️ [BaseMembrane] Failed to report to immunity: {e}")
