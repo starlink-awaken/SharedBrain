@@ -91,6 +91,10 @@ from .graphusion_engine import (
     EntityMatcher,
     ConflictResolution
 )
+from .impact_analyzer import (
+    ImpactAnalyzer,
+    ImpactReport
+)
 
 # Layer P: Policy Engine
 from .policy_parser import (
@@ -106,6 +110,7 @@ from .policy_parser import (
 # Extractors
 from .doc_extractor import DocExtractor, DocExtractionResult
 from .code_extractor import CodeExtractor, CodeExtractionResult
+from .tree_sitter_extractor import TreeSitterExtractor, TreeSitterExtractionResult
 from .axiom_extractor import AxiomExtractor, AxiomExtractionResult
 
 __all__ = [
@@ -125,6 +130,8 @@ __all__ = [
     "FusionResult",
     "EntityMatcher",
     "ConflictResolution",
+    "ImpactAnalyzer",
+    "ImpactReport",
 
     # Layer P
     "PolicyEngine",
@@ -140,6 +147,8 @@ __all__ = [
     "DocExtractionResult",
     "CodeExtractor",
     "CodeExtractionResult",
+    "TreeSitterExtractor",
+    "TreeSitterExtractionResult",
     "AxiomExtractor",
     "AxiomExtractionResult"
 ]

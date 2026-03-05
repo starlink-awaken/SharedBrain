@@ -438,6 +438,10 @@ class BaseMembrane(IOrgan):
         3. 扣除代谢税
         4. 记录审计日志
         """
+        if Operation is None:
+            # Fallback if MembraneValidator is not available
+            return
+
         # 创建操作对象
         op = Operation(
             id=str(uuid.uuid4()),
