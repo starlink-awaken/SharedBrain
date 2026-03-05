@@ -10,9 +10,9 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 认知护栏' (Protocol in workflow.md)
 
 ## Phase 2: 深度隔离 - 任务级沙盒与时空回溯 (Task Workspace)
-- [ ] Task: Git Worktree 管理器
-    - [ ] 创建 `nucleus/Z-Microkernel/engine/workspace_manager.py`。
-    - [ ] 封装 `git worktree add <path> <branch>` 与清理逻辑。
+- [x] Task: Git Worktree 管理器 [5ef9b1a]
+    - [x] 创建 `nucleus/Z-Microkernel/engine/workspace_manager.py`。
+    - [x] 封装 `git worktree add <path> <branch>` 与清理逻辑。
 - [ ] Task: D-Execution 环境挂载
     - [ ] 升级 `Coordinator` 与 `AgentOrchestrator`，在分配复杂任务时，动态注入 Workspace 路径。
     - [ ] 确保 `ToolDispatcher` 限制命令只能在该 Workspace 内执行。
