@@ -67,6 +67,7 @@ ERROR_KEYWORDS = ["error", "exception", "failed", "failure", "traceback", "fatal
 # 2. 枚举与数据类
 # =============================================================================
 
+
 class Strategy(Enum):
     """输出重塑策略枚举"""
 
@@ -104,6 +105,7 @@ class PerformanceMetrics:
 # =============================================================================
 # 3. 工具函数
 # =============================================================================
+
 
 def estimate_tokens(text: str, method: str = "approximation") -> int:
     """
@@ -148,6 +150,7 @@ def estimate_tokens(text: str, method: str = "approximation") -> int:
 # =============================================================================
 # 4. 主类实现
 # =============================================================================
+
 
 class OutputReshaper(IOrgan):
     """
@@ -324,9 +327,7 @@ class OutputReshaper(IOrgan):
         """
         if not self.llm_provider:
             # 无LLM提供商，降级到智能截断
-            return self._fallback_to_truncate(
-                output, original_tokens, "LLM provider not available"
-            )
+            return self._fallback_to_truncate(output, original_tokens, "LLM provider not available")
 
         # 构建prompt
         prompt = self._build_compression_prompt(output, context)
@@ -422,20 +423,24 @@ class OutputReshaper(IOrgan):
 
         # 添加错误行（如果有）
         if error_lines:
-            result_parts.extend([
-                "",
-                "=== ERROR LINES ===",
-                *error_lines[:20],  # 最多20行错误
-            ])
+            result_parts.extend(
+                [
+                    "",
+                    "=== ERROR LINES ===",
+                    *error_lines[:20],  # 最多20行错误
+                ]
+            )
 
-        result_parts.extend([
-            "",
-            "=== TAIL (last 20%) ===",
-            *tail,
-            "",
-            "[SUGGESTION] Output was truncated due to length. "
-            "If you need complete output, consider using pagination or filtering.",
-        ])
+        result_parts.extend(
+            [
+                "",
+                "=== TAIL (last 20%) ===",
+                *tail,
+                "",
+                "[SUGGESTION] Output was truncated due to length. "
+                "If you need complete output, consider using pagination or filtering.",
+            ]
+        )
 
         compressed_output = "\n".join(result_parts)
         compressed_tokens = estimate_tokens(compressed_output)
@@ -578,6 +583,7 @@ class OutputReshaper(IOrgan):
 # =============================================================================
 # 5. 便捷函数
 # =============================================================================
+
 
 def reshape_output(
     output: str,

@@ -4,20 +4,20 @@
 """
 
 import hashlib
-import json
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
 import yaml
 
-from .schema_validator import SchemaValidator, ValidationResult as SchemaValidationResult
+from .schema_validator import SchemaValidator
 
 
 @dataclass
 class Config:
     """配置对象"""
+
     path: Path
     data: dict
     checksum: str
@@ -25,10 +25,10 @@ class Config:
     metadata: dict = field(default_factory=dict)
 
     @classmethod
-    def from_file(cls, path: Path) -> 'Config':
+    def from_file(cls, path: Path) -> "Config":
         """从文件加载配置"""
-        content = path.read_text(encoding='utf-8')
-        checksum = hashlib.sha256(content.encode('utf-8')).hexdigest()
+        content = path.read_text(encoding="utf-8")
+        checksum = hashlib.sha256(content.encode("utf-8")).hexdigest()
         data = yaml.safe_load(content)
         return cls(path=path, data=data, checksum=checksum)
 
@@ -43,16 +43,18 @@ class Config:
 @dataclass
 class ValidationResult:
     """验证结果包装器"""
+
     valid: bool
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
-            'valid': self.valid,
-            'errors': self.errors,
-            'warnings': self.warnings,
+            "valid": self.valid,
+            "errors": self.errors,
+            "warnings": self.warnings,
         }
+
     """
     配置加载器
 
@@ -62,6 +64,7 @@ class ValidationResult:
     - 缓存已加载配置
     - 支持热重载
     """
+
 
 class ConfigLoader:
     """
@@ -87,7 +90,7 @@ class ConfigLoader:
             schema_dir: Schema 定义文件目录
         """
         self.root_dir = Path(root_dir) if root_dir else Path.cwd()
-        self.schema_dir = Path(schema_dir) if schema_dir else self.root_dir / 'schema'
+        self.schema_dir = Path(schema_dir) if schema_dir else self.root_dir / "schema"
 
         # 缓存：path -> Config
         self._cache: dict[Path, Config] = {}
@@ -140,8 +143,8 @@ class ConfigLoader:
             raise ValidationError(f"配置验证失败：{error_msg}")
 
         # 添加元数据
-        config.metadata['config_type'] = config_type
-        config.metadata['validation'] = validation_result.to_dict()
+        config.metadata["config_type"] = config_type
+        config.metadata["validation"] = validation_result.to_dict()
 
         # 更新缓存
         self._cache[config_path] = config
@@ -199,21 +202,21 @@ class ConfigLoader:
                 continue
 
             # 检查 checksum
-            current_content = path.read_text(encoding='utf-8')
-            current_checksum = hashlib.sha256(current_content.encode('utf-8')).hexdigest()
+            current_content = path.read_text(encoding="utf-8")
+            current_checksum = hashlib.sha256(current_content.encode("utf-8")).hexdigest()
 
             if current_checksum != cached_config.checksum:
                 print(f"[ConfigLoader] 检测到配置变更：{path}")
 
                 # 重新加载
-                config_type = cached_config.metadata.get('config_type', 'worker')
+                config_type = cached_config.metadata.get("config_type", "worker")
                 try:
                     new_config = Config.from_file(path)
                     validation_result = self.validate_config(new_config.data, config_type)
 
                     if validation_result.valid:
-                        new_config.metadata['config_type'] = config_type
-                        new_config.metadata['validation'] = validation_result.to_dict()
+                        new_config.metadata["config_type"] = config_type
+                        new_config.metadata["validation"] = validation_result.to_dict()
                         self._cache[path] = new_config
                         print(f"[ConfigLoader] 配置重载成功：{path}")
                         reloaded = True
@@ -242,10 +245,10 @@ class ConfigLoader:
         """列出所有已加载的配置"""
         return [
             {
-                'path': str(config.path),
-                'type': config.metadata.get('config_type', 'unknown'),
-                'loaded_at': config.loaded_at.isoformat(),
-                'checksum': config.checksum,
+                "path": str(config.path),
+                "type": config.metadata.get("config_type", "unknown"),
+                "loaded_at": config.loaded_at.isoformat(),
+                "checksum": config.checksum,
             }
             for config in self._cache.values()
         ]
@@ -260,6 +263,6 @@ class ValidationError(Exception):
 
     def to_dict(self) -> dict:
         return {
-            'message': str(self),
-            'errors': self.errors,
+            "message": str(self),
+            "errors": self.errors,
         }

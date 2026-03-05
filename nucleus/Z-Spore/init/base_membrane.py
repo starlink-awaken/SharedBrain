@@ -38,13 +38,13 @@ from nucleus.interfaces import IOrgan
 
 # 导入读写锁
 try:
-    from ..engine.rwlock import RWLock
     from ..engine.persistence_provider import PersistenceProvider
+    from ..engine.rwlock import RWLock
 except ImportError:
     # 测试环境的回退：使用普通互斥锁
     import threading
     from contextlib import AbstractContextManager as ContextManager
-    
+
     # 模拟 PersistenceProvider
     class PersistenceProvider:
         @staticmethod
@@ -95,8 +95,10 @@ except ImportError:
 # --- [TSK-404] 智力审计沙盒 (Capability-Aware Sandbox) ---
 _sandbox_active = False
 
+
 class _AuditCacheManager:
     """基于哈希的审计结果缓存，减少重复校验开销"""
+
     _cache: dict[str, bool] = {}
     _lock = threading.Lock()
 
@@ -108,9 +110,10 @@ class _AuditCacheManager:
     @classmethod
     def update(cls, key: str, result: bool):
         with cls._lock:
-            if len(cls._cache) > 1000: # LRU 简易版：容量限制
+            if len(cls._cache) > 1000:  # LRU 简易版：容量限制
                 cls._cache.clear()
             cls._cache[key] = result
+
 
 class _SandboxManager:
     """线程安全的引用计数沙盒管理器（使用读写锁优化）"""
@@ -191,6 +194,7 @@ def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
     if event in ("subprocess.Popen", "os.system", "os.exec", "os.posix_spawn"):
         # 尝试从缓存获取
         import hashlib
+
         cache_key = hashlib.md5(f"{event}:{args}".encode()).hexdigest()
         cached_res = _AuditCacheManager.check(cache_key)
         if cached_res is True:
@@ -213,7 +217,7 @@ def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
                 "UNAUTHORIZED_SYSCALL", os.environ.get("BOS_AGENT_ID", "UNKNOWN"), detail, level=3
             )
             raise PermissionError(f"Unauthorized execution of {event}. Incident reported.")
-        
+
         # 更新缓存
         _AuditCacheManager.update(cache_key, is_authorized)
 
@@ -227,14 +231,15 @@ if not hasattr(sys, "_membrane_hook_installed"):
 
 
 import uuid
-from typing import Optional, Dict, Any
+from typing import Any, Optional
 
 # Membrane 验证系统导入
 try:
-    from ..membrane.membrane_validator import MembraneValidator, Operation
-    from ..membrane.trigger_engine import TriggerEngine, HookPhase
-    from ..membrane.audit_logger import AuditLogger, AuditEventType
+    from ..membrane.audit_logger import AuditEventType, AuditLogger
     from ..membrane.exceptions import MembraneViolationError
+    from ..membrane.membrane_validator import MembraneValidator, Operation
+    from ..membrane.trigger_engine import HookPhase, TriggerEngine
+
     _MEMBRANE_VALIDATION_ENABLED = True
 except ImportError:
     _MEMBRANE_VALIDATION_ENABLED = False
@@ -272,7 +277,7 @@ class BaseMembrane(IOrgan):
         validator: MembraneValidator = None,
         trigger_engine: TriggerEngine = None,
         audit_logger: AuditLogger = None,
-        spec_paths: list[str] = None
+        spec_paths: list[str] = None,
     ) -> None:
         """
         初始化膜系统（应用启动时调用）
@@ -302,9 +307,13 @@ class BaseMembrane(IOrgan):
                 try:
                     validator.load_membrane_spec(spec_path)
                     audit_logger.log_spec_loaded(
-                        spec_name=validator.get_spec(spec_path.split('/')[-1].replace('.yaml', '')).name,
-                        spec_version=validator.get_spec(spec_path.split('/')[-1].replace('.yaml', '')).version,
-                        spec_path=spec_path
+                        spec_name=validator.get_spec(
+                            spec_path.split("/")[-1].replace(".yaml", "")
+                        ).name,
+                        spec_version=validator.get_spec(
+                            spec_path.split("/")[-1].replace(".yaml", "")
+                        ).version,
+                        spec_path=spec_path,
                     )
                 except Exception as e:
                     print(f"⚠️ [BaseMembrane] Failed to load spec {spec_path}: {e}")
@@ -435,7 +444,7 @@ class BaseMembrane(IOrgan):
             source=self.metadata_path,
             target=operation,
             operation_type="constraint_check",
-            payload={}
+            payload={},
         )
 
         # ON_ACCESS 验证 (不可旁路)
@@ -445,12 +454,12 @@ class BaseMembrane(IOrgan):
                     operation_id=op.id,
                     source=op.source,
                     target=op.target,
-                    reason="Blocked by ON_ACCESS hook"
+                    reason="Blocked by ON_ACCESS hook",
                 )
             raise MembraneViolationError(
                 f"Operation {operation} blocked by ON_ACCESS hook",
                 constraint_id="ON_ACCESS_HOOK",
-                severity="error"
+                severity="error",
             )
 
         # Membrane 验证 (不可旁路)
@@ -467,21 +476,21 @@ class BaseMembrane(IOrgan):
 
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
         """扣除代谢能量税（基于物理资源开销动态调整）"""
-        
+
         # 基础税率
         tax = amount
-        
+
         # 动态调整：基于 CPU 负载和进程资源使用
         try:
             import os
             import resource
-            
+
             # 1. 获取系统平均负载 (1分钟)
             load1, _, _ = os.getloadavg()
             # 2. 获取当前进程的资源使用 (用户态+内核态 CPU 时间)
             usage = resource.getrusage(resource.RUSAGE_SELF)
             cpu_time = usage.ru_utime + usage.ru_stime
-            
+
             # 动态罚分公式：基础税 * (1 + 系统负载因子 + 资源密集度因子)
             # 简化版：负载越高，扣费越狠
             multiplier = 1.0 + (load1 / 4.0) + (cpu_time / 1000.0)
@@ -522,7 +531,7 @@ class BaseMembrane(IOrgan):
             if os.environ.get("BOS_DEBUG"):
                 print(f"⚠️ [BaseMembrane] Failed to report energy: {e}")
 
-    def _pre_write_check(self, operation: str, payload: Dict[str, Any]) -> bool:
+    def _pre_write_check(self, operation: str, payload: dict[str, Any]) -> bool:
         """
         写前检查
 
@@ -538,7 +547,7 @@ class BaseMembrane(IOrgan):
             source=self.metadata_path,
             target=operation,
             operation_type="write",
-            payload=payload
+            payload=payload,
         )
 
         if self._trigger_engine:
@@ -548,13 +557,13 @@ class BaseMembrane(IOrgan):
                         operation_id=op.id,
                         source=op.source,
                         target=op.target,
-                        reason="Blocked by PRE_WRITE hook"
+                        reason="Blocked by PRE_WRITE hook",
                     )
                 return False
 
         return True
 
-    def _post_write_audit(self, operation: str, payload: Dict[str, Any], result: Any) -> None:
+    def _post_write_audit(self, operation: str, payload: dict[str, Any], result: Any) -> None:
         """
         写后审计
 
@@ -569,7 +578,7 @@ class BaseMembrane(IOrgan):
             target=operation,
             operation_type="write",
             payload=payload,
-            context={"result": result}
+            context={"result": result},
         )
 
         if self._trigger_engine:
@@ -581,7 +590,7 @@ class BaseMembrane(IOrgan):
                 source=op.source,
                 target=op.target,
                 success=True,
-                details={"operation": operation, "result": result}
+                details={"operation": operation, "result": result},
             )
 
     def _handle_violation(self, result, op: Operation) -> None:
@@ -600,7 +609,7 @@ class BaseMembrane(IOrgan):
                 target=op.target,
                 constraint_id=result.constraint_id or "UNKNOWN",
                 message=result.message,
-                severity=result.severity
+                severity=result.severity,
             )
 
         # 报告到免疫系统
@@ -611,7 +620,7 @@ class BaseMembrane(IOrgan):
             result.message,
             constraint_id=result.constraint_id,
             severity=result.severity,
-            details=result.details
+            details=result.details,
         )
 
     def _report_to_immunity(self, result) -> None:
@@ -621,7 +630,7 @@ class BaseMembrane(IOrgan):
                 event_type="MEMBRANE_VIOLATION",
                 source=self.metadata_path,
                 detail=result.message,
-                level=2 if result.severity == "warning" else 3
+                level=2 if result.severity == "warning" else 3,
             )
         except Exception as e:
             if os.environ.get("BOS_DEBUG"):

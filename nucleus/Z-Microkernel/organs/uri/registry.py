@@ -1,12 +1,12 @@
 """RouteRegistry - 统一路由注册表"""
 
 import re
-import fnmatch
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Callable, Optional, Any
 from threading import RLock
+from typing import Optional
 
 from .exceptions import RouteConflictError
 
@@ -14,6 +14,7 @@ from .exceptions import RouteConflictError
 @dataclass
 class RouteEntry:
     """路由条目"""
+
     pattern: str
     target: str
     handler: Optional[Callable]
@@ -24,18 +25,19 @@ class RouteEntry:
 
     def to_dict(self) -> dict:
         return {
-            'pattern': self.pattern,
-            'target': self.target,
-            'metadata': self.metadata,
-            'created_at': self.created_at.isoformat(),
-            'updated_at': self.updated_at.isoformat(),
-            'hit_count': self.hit_count
+            "pattern": self.pattern,
+            "target": self.target,
+            "metadata": self.metadata,
+            "created_at": self.created_at.isoformat(),
+            "updated_at": self.updated_at.isoformat(),
+            "hit_count": self.hit_count,
         }
 
 
 @dataclass
 class Conflict:
     """路由冲突信息"""
+
     pattern1: str
     pattern2: str
     conflict_type: str  # 'exact_duplicate', 'overlap', 'shadow'
@@ -46,7 +48,9 @@ class Conflict:
 class Target:
     """目标处理器信息"""
 
-    def __init__(self, identifier: str, handler: Optional[Callable], metadata: Optional[dict] = None):
+    def __init__(
+        self, identifier: str, handler: Optional[Callable], metadata: Optional[dict] = None
+    ):
         self.identifier = identifier
         self.handler = handler
         self.metadata = metadata or {}
@@ -87,7 +91,7 @@ class IRouteRegistry(ABC):
         pass
 
     @abstractmethod
-    def resolve(self, uri: str) -> Optional['Target']:
+    def resolve(self, uri: str) -> Optional["Target"]:
         """
         解析 URI 到目标处理器
 
@@ -136,7 +140,9 @@ class RouteRegistry(IRouteRegistry):
         self._lock = RLock()
         self._pattern_cache: dict[str, re.Pattern] = {}
 
-    def register(self, pattern: str, target: str, handler: Callable = None, metadata: dict = None) -> bool:
+    def register(
+        self, pattern: str, target: str, handler: Callable = None, metadata: dict = None
+    ) -> bool:
         """注册路由"""
         with self._lock:
             # 验证模式
@@ -146,18 +152,13 @@ class RouteRegistry(IRouteRegistry):
             # 检查冲突 - 只阻止精确重复
             conflicts = self._check_single_conflict(pattern)
             for conflict in conflicts:
-                if conflict.conflict_type == 'exact_duplicate':
-                    raise RouteConflictError(
-                        f"路由冲突：{conflict.description}"
-                    )
+                if conflict.conflict_type == "exact_duplicate":
+                    raise RouteConflictError(f"路由冲突：{conflict.description}")
                 # overlap 和 shadow 只是警告，不阻止注册
 
             # 创建条目
             entry = RouteEntry(
-                pattern=pattern,
-                target=target,
-                handler=handler,
-                metadata=metadata or {}
+                pattern=pattern, target=target, handler=handler, metadata=metadata or {}
             )
 
             # 注册
@@ -200,7 +201,7 @@ class RouteRegistry(IRouteRegistry):
         patterns = list(self._routes.keys())
 
         for i, p1 in enumerate(patterns):
-            for p2 in patterns[i+1:]:
+            for p2 in patterns[i + 1 :]:
                 conflict = self._check_pattern_pair(p1, p2)
                 if conflict:
                     conflicts.append(conflict)
@@ -218,11 +219,11 @@ class RouteRegistry(IRouteRegistry):
             return False
 
         # 必须以 bos:// 开头
-        if not pattern.startswith('bos://'):
+        if not pattern.startswith("bos://"):
             return False
 
         # 检查非法字符 (允许通配符和基本字符)
-        if not re.match(r'^bos://[a-z0-9_/*:.-]+$', pattern, re.IGNORECASE):
+        if not re.match(r"^bos://[a-z0-9_/*:.-]+$", pattern, re.IGNORECASE):
             return False
 
         return True
@@ -245,9 +246,9 @@ class RouteRegistry(IRouteRegistry):
             return Conflict(
                 pattern1=p1,
                 pattern2=p2,
-                conflict_type='exact_duplicate',
-                severity='error',
-                description=f"精确重复：{p1}"
+                conflict_type="exact_duplicate",
+                severity="error",
+                description=f"精确重复：{p1}",
             )
 
         # 重叠检测
@@ -255,9 +256,9 @@ class RouteRegistry(IRouteRegistry):
             return Conflict(
                 pattern1=p1,
                 pattern2=p2,
-                conflict_type='overlap',
-                severity='warning',
-                description=f"模式重叠：{p1} 和 {p2}"
+                conflict_type="overlap",
+                severity="warning",
+                description=f"模式重叠：{p1} 和 {p2}",
             )
 
         # 遮蔽检测
@@ -265,9 +266,9 @@ class RouteRegistry(IRouteRegistry):
             return Conflict(
                 pattern1=p1,
                 pattern2=p2,
-                conflict_type='shadow',
-                severity='warning',
-                description=f"模式遮蔽：{p1} 可能遮蔽 {p2}"
+                conflict_type="shadow",
+                severity="warning",
+                description=f"模式遮蔽：{p1} 可能遮蔽 {p2}",
             )
 
         return None
@@ -282,7 +283,7 @@ class RouteRegistry(IRouteRegistry):
         test_cases = [
             "bos://R3/l2/test:test",
             "bos://R4/l4/organ:interface",
-            "bos://R0/sys/core:init"
+            "bos://R0/sys/core:init",
         ]
 
         for test in test_cases:
@@ -295,8 +296,8 @@ class RouteRegistry(IRouteRegistry):
         """检查模式遮蔽"""
         # 如果 p1 是更通用的模式，可能遮蔽 p2
         # 例如：bos://R3/* 遮蔽 bos://R3/l2/*
-        if '*' in p1 and '*' not in p2:
-            return p2.startswith(p1.replace('*', ''))
+        if "*" in p1 and "*" not in p2:
+            return p2.startswith(p1.replace("*", ""))
         return False
 
     def _compile_pattern(self, pattern: str) -> re.Pattern:
@@ -312,10 +313,10 @@ class RouteRegistry(IRouteRegistry):
         regex = re.escape(pattern)
 
         # 通配符转换
-        regex = regex.replace(r'\*', '.*')
-        regex = regex.replace(r'\?', '.')
+        regex = regex.replace(r"\*", ".*")
+        regex = regex.replace(r"\?", ".")
 
-        return f'^{regex}$'
+        return f"^{regex}$"
 
     def _match_pattern(self, pattern: str, uri: str) -> bool:
         """匹配 URI 到模式"""

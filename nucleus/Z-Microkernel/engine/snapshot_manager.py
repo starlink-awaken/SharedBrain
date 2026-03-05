@@ -43,13 +43,15 @@ from typing import Any
 
 class StorageBackend(Enum):
     """存储后端类型枚举"""
-    REFLINK = "reflink"      # btrfs/zfs 的写时复制 (O(1) 时间)
-    HARDLINK = "hardlink"    # ext4 硬链接增量 (节省 inode)
-    COPY = "copy"            # 全拷贝兜底 (通用兼容)
+
+    REFLINK = "reflink"  # btrfs/zfs 的写时复制 (O(1) 时间)
+    HARDLINK = "hardlink"  # ext4 硬链接增量 (节省 inode)
+    COPY = "copy"  # 全拷贝兜底 (通用兼容)
 
 
 class SnapshotInfo:
     """快照元数据信息"""
+
     def __init__(
         self,
         snapshot_id: str,
@@ -58,7 +60,7 @@ class SnapshotInfo:
         backend: StorageBackend,
         created_at: datetime,
         size_bytes: int = 0,
-        metadata: dict[str, Any] | None = None
+        metadata: dict[str, Any] | None = None,
     ):
         self.snapshot_id = snapshot_id
         self.source_path = source_path
@@ -126,7 +128,7 @@ class OptimizedSnapshotManager:
 
         # 缓存检测到的后端
         self._detected_backend: StorageBackend | None = None
-        
+
         # 初始化时检测后端并暴露为属性
         self.backend = self._detect_optimal_backend(str(self.snapshot_base_dir))
 
@@ -312,10 +314,7 @@ class OptimizedSnapshotManager:
             else:
                 # 目录 reflink - 使用 cp -r --reflink
                 result = subprocess.run(
-                    [
-                        "cp", "-r", "--reflink=always",
-                        str(source_path), str(snapshot_path)
-                    ],
+                    ["cp", "-r", "--reflink=always", str(source_path), str(snapshot_path)],
                     capture_output=True,
                     timeout=30,
                 )
@@ -366,15 +365,19 @@ class OptimizedSnapshotManager:
                     link_dest_args = ["--link-dest", str(latest_path)]
 
             # 构建 rsync 命令
-            rsync_cmd = [
-                "rsync",
-                "-a",           # 归档模式（递归 + 保留属性）
-                "--delete",     # 删除目标中源没有的文件
-                "--stats",      # 显示统计信息
-            ] + link_dest_args + [
-                str(source_path) + "/",  # 源目录（末尾/表示复制内容）
-                str(snapshot_path) + "/",  # 目标目录
-            ]
+            rsync_cmd = (
+                [
+                    "rsync",
+                    "-a",  # 归档模式（递归 + 保留属性）
+                    "--delete",  # 删除目标中源没有的文件
+                    "--stats",  # 显示统计信息
+                ]
+                + link_dest_args
+                + [
+                    str(source_path) + "/",  # 源目录（末尾/表示复制内容）
+                    str(snapshot_path) + "/",  # 目标目录
+                ]
+            )
 
             result = subprocess.run(
                 rsync_cmd,
@@ -504,25 +507,19 @@ class OptimizedSnapshotManager:
             actual_backend = backend
 
             if backend == StorageBackend.REFLINK:
-                success, elapsed = self._create_reflink_snapshot(
-                    source_path_obj, snapshot_path
-                )
+                success, elapsed = self._create_reflink_snapshot(source_path_obj, snapshot_path)
                 # reflink 失败则降级到 hardlink
                 if not success:
                     actual_backend = StorageBackend.HARDLINK
 
             if actual_backend == StorageBackend.HARDLINK and not success:
-                success, elapsed = self._create_hardlink_snapshot(
-                    source_path_obj, snapshot_path
-                )
+                success, elapsed = self._create_hardlink_snapshot(source_path_obj, snapshot_path)
                 # hardlink 失败则降级到 copy
                 if not success:
                     actual_backend = StorageBackend.COPY
 
             if actual_backend == StorageBackend.COPY and not success:
-                success, elapsed = self._create_copy_snapshot(
-                    source_path_obj, snapshot_path
-                )
+                success, elapsed = self._create_copy_snapshot(source_path_obj, snapshot_path)
 
             if not success:
                 raise RuntimeError(f"Failed to create snapshot for: {source_path}")
@@ -539,11 +536,17 @@ class OptimizedSnapshotManager:
 
             # 检查性能目标
             if actual_backend == StorageBackend.REFLINK and elapsed > self.PERF_TARGET_REFLECT:
-                full_metadata["perf_warning"] = f"Reflink took {elapsed:.2f}s, target < {self.PERF_TARGET_REFLECT}s"
+                full_metadata[
+                    "perf_warning"
+                ] = f"Reflink took {elapsed:.2f}s, target < {self.PERF_TARGET_REFLECT}s"
             elif actual_backend == StorageBackend.HARDLINK and elapsed > self.PERF_TARGET_HARDLINK:
-                full_metadata["perf_warning"] = f"Hardlink took {elapsed:.2f}s, target < {self.PERF_TARGET_HARDLINK}s"
+                full_metadata[
+                    "perf_warning"
+                ] = f"Hardlink took {elapsed:.2f}s, target < {self.PERF_TARGET_HARDLINK}s"
             elif actual_backend == StorageBackend.COPY and elapsed > self.PERF_TARGET_COPY:
-                full_metadata["perf_warning"] = f"Copy took {elapsed:.2f}s, target < {self.PERF_TARGET_COPY}s"
+                full_metadata[
+                    "perf_warning"
+                ] = f"Copy took {elapsed:.2f}s, target < {self.PERF_TARGET_COPY}s"
 
             # 创建快照信息对象
             snapshot_info = SnapshotInfo(
@@ -717,6 +720,7 @@ class OptimizedSnapshotManager:
 
             # 按 source_path 分组统计
             from collections import defaultdict
+
             source_snapshots = defaultdict(list)
             for row in rows:
                 source_snapshots[row["source_path"]].append(row)
@@ -730,13 +734,15 @@ class OptimizedSnapshotManager:
                 for row in candidates:
                     created_at = datetime.fromisoformat(row["created_at"])
                     if created_at < cutoff_date:
-                        to_delete.append({
-                            "snapshot_id": row["snapshot_id"],
-                            "source_path": row["source_path"],
-                            "created_at": created_at,
-                            "size_bytes": row["size_bytes"],
-                            "snapshot_path": row["snapshot_path"],
-                        })
+                        to_delete.append(
+                            {
+                                "snapshot_id": row["snapshot_id"],
+                                "source_path": row["source_path"],
+                                "created_at": created_at,
+                                "size_bytes": row["size_bytes"],
+                                "snapshot_path": row["snapshot_path"],
+                            }
+                        )
 
             # 执行删除
             deleted_count = 0
@@ -764,10 +770,12 @@ class OptimizedSnapshotManager:
                             freed_bytes += item["size_bytes"]
 
                         except Exception as e:
-                            failed_deletions.append({
-                                "snapshot_id": item["snapshot_id"],
-                                "error": str(e),
-                            })
+                            failed_deletions.append(
+                                {
+                                    "snapshot_id": item["snapshot_id"],
+                                    "error": str(e),
+                                }
+                            )
 
                     conn.commit()
 
@@ -955,7 +963,9 @@ class OptimizedSnapshotManager:
                 "inactive_snapshots": overall["inactive_count"] or 0,
                 "total_size_bytes": overall["total_size"] or 0,
                 "total_size_mb": round((overall["total_size"] or 0) / (1024 * 1024), 2),
-                "detected_backend": self._detected_backend.value if self._detected_backend else "auto",
+                "detected_backend": self._detected_backend.value
+                if self._detected_backend
+                else "auto",
                 "snapshot_base_dir": str(self.snapshot_base_dir),
                 "backend_distribution": backend_stats,
             }

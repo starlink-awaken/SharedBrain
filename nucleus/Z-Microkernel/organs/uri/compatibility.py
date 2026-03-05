@@ -4,43 +4,39 @@
 """
 
 import warnings
+from collections.abc import Callable
 from functools import wraps
-from typing import Optional, Callable
+from typing import Optional
 
-from .parser import URIParser, ParsedURI
+from .parser import ParsedURI, URIParser
 from .registry import RouteRegistry, Target
-
 
 # 兼容性配置
 COMPATIBILITY_CONFIG = {
-    'enable_legacy_mode': True,  # 启用旧版接口
-    'deprecation_warnings': True,  # 显示弃用警告
-    'migration_deadline': '2026-04-04',  # 迁移截止日期
-
+    "enable_legacy_mode": True,  # 启用旧版接口
+    "deprecation_warnings": True,  # 显示弃用警告
+    "migration_deadline": "2026-04-04",  # 迁移截止日期
     # 旧版前缀支持
-    'legacy_prefixes': {
-        'bos:/': 'bos://',
-        'sharedbrain://': 'bos://'
-    },
-
+    "legacy_prefixes": {"bos:/": "bos://", "sharedbrain://": "bos://"},
     # 接口别名
-    'method_aliases': {
-        'resolve_uri': 'resolve',
-        'register_route': 'register',
-        'unregister_route': 'unregister'
-    }
+    "method_aliases": {
+        "resolve_uri": "resolve",
+        "register_route": "register",
+        "unregister_route": "unregister",
+    },
 }
 
 
 def deprecated(func):
     """弃用装饰器"""
+
     @wraps(func)
     def wrapper(*args, **kwargs):
-        if COMPATIBILITY_CONFIG['deprecation_warnings']:
+        if COMPATIBILITY_CONFIG["deprecation_warnings"]:
             warnings.warn(
                 f"{func.__name__} is deprecated, will be removed after {COMPATIBILITY_CONFIG['migration_deadline']}",
                 DeprecationWarning,
-                stacklevel=2
+                stacklevel=2,
             )
         return func(*args, **kwargs)
 

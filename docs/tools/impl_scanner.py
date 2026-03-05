@@ -14,7 +14,7 @@ import ast
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 
 @dataclass
@@ -22,15 +22,15 @@ class CodeEntity:
     """代码实体"""
 
     # 基本信息
-    id: str                          # 唯一标识符
-    entity_type: str                 # 实体类型 (module, class, function, method)
-    name: str                        # 名称
-    qualified_name: str              # 限定名 (e.g., "module.Class.method")
+    id: str  # 唯一标识符
+    entity_type: str  # 实体类型 (module, class, function, method)
+    name: str  # 名称
+    qualified_name: str  # 限定名 (e.g., "module.Class.method")
 
     # 位置信息
-    source_file: Path               # 源文件
-    line_number: int                # 行号
-    end_line: Optional[int] = None   # 结束行
+    source_file: Path  # 源文件
+    line_number: int  # 行号
+    end_line: Optional[int] = None  # 结束行
 
     # 签名信息
     parameters: list[dict] = field(default_factory=list)
@@ -49,7 +49,7 @@ class CodeEntity:
     is_async: bool = False
     is_abstract: bool = False
     is_private: bool = False
-    status: str = "active"          # active, deprecated, stub
+    status: str = "active"  # active, deprecated, stub
 
 
 @dataclass
@@ -72,8 +72,9 @@ class ImplementationScanner:
         self.entities: list[CodeEntity] = []
         self.manifest: Optional[ImplementationManifest] = None
 
-    def scan(self, include_patterns: list[str] = None,
-             exclude_patterns: list[str] = None) -> ImplementationManifest:
+    def scan(
+        self, include_patterns: list[str] = None, exclude_patterns: list[str] = None
+    ) -> ImplementationManifest:
         """扫描代码库"""
         print(f"🔍 扫描代码库：{self.root}")
 
@@ -127,7 +128,11 @@ class ImplementationScanner:
 
                 # 构建导入图
                 if entity.imports:
-                    module_name = entity.qualified_name.split(".")[0] if "." in entity.qualified_name else entity.qualified_name
+                    module_name = (
+                        entity.qualified_name.split(".")[0]
+                        if "." in entity.qualified_name
+                        else entity.qualified_name
+                    )
                     if module_name not in imports_map:
                         imports_map[module_name] = []
                     imports_map[module_name].extend(entity.imports)
@@ -141,7 +146,7 @@ class ImplementationScanner:
             imports_map=imports_map,
         )
 
-        print(f"✅ 扫描完成:")
+        print("✅ 扫描完成:")
         print(f"  模块：{len(modules)}")
         print(f"  类：{len(classes)}")
         print(f"  函数：{len(functions)}")
@@ -206,8 +211,9 @@ class ImplementationScanner:
 
         return entities
 
-    def _scan_class(self, node: ast.ClassDef, source_file: Path,
-                    qualified_prefix: str) -> CodeEntity:
+    def _scan_class(
+        self, node: ast.ClassDef, source_file: Path, qualified_prefix: str
+    ) -> CodeEntity:
         """扫描类定义"""
         base_classes = []
         for base in node.bases:
@@ -225,7 +231,7 @@ class ImplementationScanner:
             qualified_name=f"{qualified_prefix}{node.name}",
             source_file=source_file,
             line_number=node.lineno,
-            end_line=node.end_lineno if hasattr(node, 'end_lineno') else None,
+            end_line=node.end_lineno if hasattr(node, "end_lineno") else None,
             base_classes=base_classes,
             decorators=[self._get_decorator_name(d) for d in node.decorator_list],
             docstring=docstring,
@@ -233,8 +239,9 @@ class ImplementationScanner:
             is_private=node.name.startswith("_"),
         )
 
-    def _scan_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef,
-                       source_file: Path, qualified_prefix: str) -> CodeEntity:
+    def _scan_function(
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef, source_file: Path, qualified_prefix: str
+    ) -> CodeEntity:
         """扫描函数定义"""
         return CodeEntity(
             id=f"func_{node.name}",
@@ -243,7 +250,7 @@ class ImplementationScanner:
             qualified_name=f"{qualified_prefix}{node.name}",
             source_file=source_file,
             line_number=node.lineno,
-            end_line=node.end_lineno if hasattr(node, 'end_lineno') else None,
+            end_line=node.end_lineno if hasattr(node, "end_lineno") else None,
             parameters=self._extract_parameters(node),
             return_type=self._extract_return_type(node),
             decorators=[self._get_decorator_name(d) for d in node.decorator_list],
@@ -252,8 +259,9 @@ class ImplementationScanner:
             is_private=node.name.startswith("_"),
         )
 
-    def _scan_method(self, node: ast.FunctionDef | ast.AsyncFunctionDef,
-                     source_file: Path, qualified_prefix: str) -> CodeEntity:
+    def _scan_method(
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef, source_file: Path, qualified_prefix: str
+    ) -> CodeEntity:
         """扫描方法定义"""
         return CodeEntity(
             id=f"method_{qualified_prefix}_{node.name}",
@@ -262,15 +270,16 @@ class ImplementationScanner:
             qualified_name=f"{qualified_prefix}.{node.name}",
             source_file=source_file,
             line_number=node.lineno,
-            end_line=node.end_lineno if hasattr(node, 'end_lineno') else None,
+            end_line=node.end_lineno if hasattr(node, "end_lineno") else None,
             parameters=self._extract_parameters(node),
             return_type=self._extract_return_type(node),
             decorators=[self._get_decorator_name(d) for d in node.decorator_list],
             docstring=ast.get_docstring(node),
             is_async=isinstance(node, ast.AsyncFunctionDef),
             is_private=node.name.startswith("_"),
-            is_abstract=any(d.id == "abstractmethod" for d in node.decorator_list
-                           if isinstance(d, ast.Name)),
+            is_abstract=any(
+                d.id == "abstractmethod" for d in node.decorator_list if isinstance(d, ast.Name)
+            ),
         )
 
     def _extract_imports(self, tree: ast.AST) -> list[str]:
@@ -293,7 +302,7 @@ class ImplementationScanner:
         # 普通参数
         for arg in node.args.args:
             param = {"name": arg.arg}
-            if hasattr(arg, 'annotation') and arg.annotation:
+            if hasattr(arg, "annotation") and arg.annotation:
                 try:
                     param["type"] = ast.unparse(arg.annotation)
                 except Exception:
@@ -303,7 +312,7 @@ class ImplementationScanner:
         # *args
         if node.args.vararg:
             param = {"name": f"*{node.args.vararg.arg}", "variadic": True}
-            if hasattr(node.args.vararg, 'annotation') and node.args.vararg.annotation:
+            if hasattr(node.args.vararg, "annotation") and node.args.vararg.annotation:
                 try:
                     param["type"] = ast.unparse(node.args.vararg.annotation)
                 except Exception:
@@ -313,7 +322,7 @@ class ImplementationScanner:
         # **kwargs
         if node.args.kwarg:
             param = {"name": f"**{node.args.kwarg.arg}", "variadic": True}
-            if hasattr(node.args.kwarg, 'annotation') and node.args.kwarg.annotation:
+            if hasattr(node.args.kwarg, "annotation") and node.args.kwarg.annotation:
                 try:
                     param["type"] = ast.unparse(node.args.kwarg.annotation)
                 except Exception:
@@ -324,7 +333,7 @@ class ImplementationScanner:
 
     def _extract_return_type(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> Optional[str]:
         """提取返回类型"""
-        if hasattr(node, 'returns') and node.returns:
+        if hasattr(node, "returns") and node.returns:
             try:
                 return ast.unparse(node.returns)
             except Exception:

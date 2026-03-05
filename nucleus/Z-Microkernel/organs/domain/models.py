@@ -4,15 +4,16 @@ Domain Communication Models
 Core data models for inter-domain communication.
 """
 
-from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
-from enum import Enum
 import uuid
+from dataclasses import dataclass, field
 from datetime import datetime
+from enum import Enum
+from typing import Any, Optional
 
 
 class MessageType(Enum):
     """消息类型枚举"""
+
     EVENT = "event"
     COMMAND = "command"
     QUERY = "query"
@@ -22,6 +23,7 @@ class MessageType(Enum):
 
 class MessagePriority(Enum):
     """消息优先级枚举"""
+
     LOW = 0
     NORMAL = 1
     HIGH = 2
@@ -46,16 +48,17 @@ class DomainMessage:
         metadata: 额外元数据
         ttl_seconds: 消息生存时间 (秒)
     """
+
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     source_domain: str = ""
     target_domain: str = ""
     message_type: MessageType = MessageType.EVENT
     priority: MessagePriority = MessagePriority.NORMAL
-    payload: Dict[str, Any] = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
     timestamp: datetime = field(default_factory=datetime.now)
     correlation_id: Optional[str] = None
     causation_id: Optional[str] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     ttl_seconds: int = 300
 
     def __post_init__(self):
@@ -63,7 +66,7 @@ class DomainMessage:
         if isinstance(self.timestamp, str):
             self.timestamp = datetime.fromisoformat(self.timestamp)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "id": self.id,
@@ -80,7 +83,7 @@ class DomainMessage:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "DomainMessage":
+    def from_dict(cls, data: dict[str, Any]) -> "DomainMessage":
         """从字典创建"""
         return cls(
             id=data.get("id", str(uuid.uuid4())),
@@ -89,7 +92,9 @@ class DomainMessage:
             message_type=MessageType(data.get("message_type", "event")),
             priority=MessagePriority(data.get("priority", 1)),
             payload=data.get("payload", {}),
-            timestamp=datetime.fromisoformat(data["timestamp"]) if "timestamp" in data else datetime.now(),
+            timestamp=datetime.fromisoformat(data["timestamp"])
+            if "timestamp" in data
+            else datetime.now(),
             correlation_id=data.get("correlation_id"),
             causation_id=data.get("causation_id"),
             metadata=data.get("metadata", {}),
@@ -120,17 +125,18 @@ class DomainMessage:
 @dataclass
 class DomainRegistration:
     """域注册信息"""
+
     domain_id: str
     name: str
     version: str
     description: str = ""
     owner: str = ""
-    endpoints: Dict[str, str] = field(default_factory=dict)
+    endpoints: dict[str, str] = field(default_factory=dict)
     capabilities: list = field(default_factory=list)
     registered_at: datetime = field(default_factory=datetime.now)
     is_active: bool = True
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "domain_id": self.domain_id,
@@ -148,6 +154,7 @@ class DomainRegistration:
 @dataclass
 class ServiceDefinition:
     """服务定义"""
+
     service_id: str
     domain_id: str
     name: str
@@ -158,7 +165,7 @@ class ServiceDefinition:
     parameters: list = field(default_factory=list)
     return_type: str = "any"
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "service_id": self.service_id,

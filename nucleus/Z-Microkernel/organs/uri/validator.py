@@ -1,9 +1,10 @@
 """URI Schema 验证器"""
 
 import re
-import yaml
 from pathlib import Path
 from typing import Optional
+
+import yaml
 
 
 class SchemaValidator:
@@ -25,19 +26,19 @@ class SchemaValidator:
         if not path.exists():
             return self._default_schema()
 
-        with open(path, 'r') as f:
+        with open(path) as f:
             return yaml.safe_load(f)
 
     def _default_schema(self) -> dict:
         """默认 Schema"""
         return {
-            'pattern': r'^bos://(R[0-5])/(sys|l[0-4])/([a-z][a-z0-9_-]*)(:([a-z][a-z0-9_-]*))?$',
-            'constraints': {
-                'ring': {'enum': ['R0', 'R1', 'R2', 'R3', 'R4', 'R5']},
-                'domain': {'enum': ['sys', 'l0', 'l1', 'l2', 'l3', 'l4']},
-                'organ': {'pattern': r'^[a-z][a-z0-9_-]*$', 'maxLength': 64},
-                'interface': {'pattern': r'^[a-z][a-z0-9_-]*$', 'maxLength': 64}
-            }
+            "pattern": r"^bos://(R[0-5])/(sys|l[0-4])/([a-z][a-z0-9_-]*)(:([a-z][a-z0-9_-]*))?$",
+            "constraints": {
+                "ring": {"enum": ["R0", "R1", "R2", "R3", "R4", "R5"]},
+                "domain": {"enum": ["sys", "l0", "l1", "l2", "l3", "l4"]},
+                "organ": {"pattern": r"^[a-z][a-z0-9_-]*$", "maxLength": 64},
+                "interface": {"pattern": r"^[a-z][a-z0-9_-]*$", "maxLength": 64},
+            },
         }
 
     def validate_uri(self, uri: str) -> tuple[bool, list[str]]:
@@ -50,13 +51,13 @@ class SchemaValidator:
         errors = []
 
         # 基础格式验证
-        pattern = self._schema.get('pattern', '')
+        pattern = self._schema.get("pattern", "")
         if not re.match(pattern, uri):
             errors.append(f"URI 不符合基础模式：{pattern}")
             return False, errors
 
         # 约束验证
-        constraints = self._schema.get('constraints', {})
+        constraints = self._schema.get("constraints", {})
         parsed = self._parse_uri(uri)
 
         for field, value in parsed.items():
@@ -68,7 +69,7 @@ class SchemaValidator:
 
     def _parse_uri(self, uri: str) -> dict:
         """解析 URI 为字典"""
-        pattern = r'^bos://(?P<ring>R[0-5])/(?P<domain>sys|l[0-4])/(?P<organ>[a-z][a-z0-9_-]*)(?::(?P<interface>[a-z][a-z0-9_-]*))?$'
+        pattern = r"^bos://(?P<ring>R[0-5])/(?P<domain>sys|l[0-4])/(?P<organ>[a-z][a-z0-9_-]*)(?::(?P<interface>[a-z][a-z0-9_-]*))?$"
         match = re.match(pattern, uri)
         if not match:
             return {}
@@ -79,22 +80,22 @@ class SchemaValidator:
         errors = []
 
         # 枚举约束
-        if 'enum' in constraints:
-            if value not in constraints['enum']:
+        if "enum" in constraints:
+            if value not in constraints["enum"]:
                 errors.append(f"{field} 必须是以下值之一：{constraints['enum']}")
 
         # 模式约束
-        if 'pattern' in constraints:
-            if not re.match(constraints['pattern'], value):
+        if "pattern" in constraints:
+            if not re.match(constraints["pattern"], value):
                 errors.append(f"{field} 不符合模式：{constraints['pattern']}")
 
         # 长度约束
-        if 'maxLength' in constraints:
-            if len(value) > constraints['maxLength']:
+        if "maxLength" in constraints:
+            if len(value) > constraints["maxLength"]:
                 errors.append(f"{field} 长度不能超过 {constraints['maxLength']}")
 
-        if 'minLength' in constraints:
-            if len(value) < constraints['minLength']:
+        if "minLength" in constraints:
+            if len(value) < constraints["minLength"]:
                 errors.append(f"{field} 长度不能小于 {constraints['minLength']}")
 
         return errors

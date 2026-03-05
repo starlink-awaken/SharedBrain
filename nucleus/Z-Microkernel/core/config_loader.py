@@ -23,7 +23,7 @@ import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Optional, Union
+from typing import Any, Optional, Union
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -46,30 +46,29 @@ class MicrokernelConfig:
     """
 
     # Environment variable mappings for override
-    ENV_MAPPINGS: Dict[str, tuple] = field(default_factory=lambda: {
-        # General settings
-        "MICROKERNEL_DEBUG": ("debug",),
-        "MICROKERNEL_LOG_LEVEL": ("log_level",),
-
-        # Core settings
-        "CORE_THREAD_POOL_SIZE": ("core", "thread_pool_size"),
-        "CORE_MAX_WORKERS": ("core", "max_workers"),
-    })
+    ENV_MAPPINGS: dict[str, tuple] = field(
+        default_factory=lambda: {
+            # General settings
+            "MICROKERNEL_DEBUG": ("debug",),
+            "MICROKERNEL_LOG_LEVEL": ("log_level",),
+            # Core settings
+            "CORE_THREAD_POOL_SIZE": ("core", "thread_pool_size"),
+            "CORE_MAX_WORKERS": ("core", "max_workers"),
+        }
+    )
 
     debug: bool = False
     log_level: str = "INFO"
 
     # Core settings
-    core: Dict[str, Any] = field(default_factory=dict)
+    core: dict[str, Any] = field(default_factory=dict)
 
     _config_path: Optional[Path] = field(default=None, repr=False)
-    _raw_config: Dict[str, Any] = field(default_factory=dict, repr=False)
+    _raw_config: dict[str, Any] = field(default_factory=dict, repr=False)
 
     @classmethod
     def load(
-        cls,
-        config_path: Optional[Union[str, Path]] = None,
-        env_prefix: str = "MICROKERNEL_"
+        cls, config_path: Optional[Union[str, Path]] = None, env_prefix: str = "MICROKERNEL_"
     ) -> "MicrokernelConfig":
         """
         Load configuration from YAML file with environment variable override.
@@ -113,11 +112,10 @@ class MicrokernelConfig:
             import yaml
         except ImportError:
             raise ImportError(
-                "PyYAML is required for configuration loading. "
-                "Install with: pip install pyyaml"
+                "PyYAML is required for configuration loading. " "Install with: pip install pyyaml"
             )
 
-        with open(config_path, "r", encoding="utf-8") as f:
+        with open(config_path, encoding="utf-8") as f:
             content = f.read()
 
         # Expand environment variables in YAML content
@@ -138,7 +136,7 @@ class MicrokernelConfig:
         - ${VAR:-default} - Default value if not set
         - ${VAR:=default} - Set and use default if not set
         """
-        pattern = r'\$\{([^}]+)\}'
+        pattern = r"\$\{([^}]+)\}"
 
         def expand_match(match: re.Match) -> str:
             var_expr = match.group(1)
@@ -163,7 +161,7 @@ class MicrokernelConfig:
 
         return re.sub(pattern, expand_match, content)
 
-    def _apply_yaml_values(self, config: Dict[str, Any]) -> None:
+    def _apply_yaml_values(self, config: dict[str, Any]) -> None:
         """Apply YAML configuration values to dataclass fields"""
         for section_name, section_config in config.items():
             if not hasattr(self, section_name):
@@ -181,7 +179,7 @@ class MicrokernelConfig:
 
             self._recursive_set(section_obj, section_config)
 
-    def _recursive_set(self, obj: Any, config: Dict[str, Any]) -> None:
+    def _recursive_set(self, obj: Any, config: dict[str, Any]) -> None:
         """Recursively set configuration values on object"""
         for key, value in config.items():
             if not hasattr(obj, key):
@@ -190,7 +188,7 @@ class MicrokernelConfig:
             current_val = getattr(obj, key)
 
             # Recurse into nested dataclasses
-            if hasattr(current_val, '__dataclass_fields__'):
+            if hasattr(current_val, "__dataclass_fields__"):
                 if isinstance(value, dict):
                     self._recursive_set(current_val, value)
             else:
@@ -280,7 +278,7 @@ class MicrokernelConfig:
                 continue
 
             # Parse MICROKERNEL_SECTION_SUBSECTION_KEY format
-            parts = key[len("MICROKERNEL_"):].lower().split("_")
+            parts = key[len("MICROKERNEL_") :].lower().split("_")
             if len(parts) < 2:
                 continue
 
@@ -361,13 +359,14 @@ class MicrokernelConfig:
         else:
             setattr(obj, parts[-1], value)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert configuration to dictionary"""
         from dataclasses import asdict
+
         result = asdict(self)
         # Remove non-serializable fields
-        result.pop('_config_path', None)
-        result.pop('_raw_config', None)
+        result.pop("_config_path", None)
+        result.pop("_raw_config", None)
         return result
 
     def validate(self) -> tuple[bool, list[str]]:
@@ -403,7 +402,7 @@ class ConfigLoader(IOrgan):
     - Provide access to configuration
     """
 
-    def __init__(self, config: Optional[Dict[str, any]] = None):
+    def __init__(self, config: Optional[dict[str, any]] = None):
         """
         Initialize the ConfigLoader.
 
@@ -436,6 +435,6 @@ class ConfigLoader(IOrgan):
         return MicrokernelConfig.load(config_path)
 
 
-def get_config_loader(config: Optional[Dict[str, any]] = None) -> ConfigLoader:
+def get_config_loader(config: Optional[dict[str, any]] = None) -> ConfigLoader:
     """Get a ConfigLoader instance."""
     return ConfigLoader(config)

@@ -3,13 +3,14 @@
 基于发布 - 订阅模式的事件总线
 """
 
+import logging
 import threading
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Callable, Optional
-from queue import Queue, Empty
-import logging
+from queue import Empty, Queue
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +18,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Event:
     """事件对象"""
+
     topic: str
     data: Any
     timestamp: datetime = field(default_factory=datetime.now)
@@ -24,10 +26,10 @@ class Event:
 
     def to_dict(self) -> dict:
         return {
-            'topic': self.topic,
-            'data': self.data,
-            'timestamp': self.timestamp.isoformat(),
-            'source': self.source,
+            "topic": self.topic,
+            "data": self.data,
+            "timestamp": self.timestamp.isoformat(),
+            "source": self.source,
         }
 
 
@@ -146,7 +148,7 @@ class ConfigBus:
 
         # 支持通配符订阅
         with self._lock:
-            wildcard_subs = self._subscriptions.get('*', [])
+            wildcard_subs = self._subscriptions.get("*", [])
 
         for subscription in subscriptions + wildcard_subs:
             if not subscription.cancelled:

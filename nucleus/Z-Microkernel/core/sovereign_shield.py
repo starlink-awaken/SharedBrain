@@ -24,8 +24,9 @@ import importlib.util
 import json
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Optional
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -167,7 +168,7 @@ class SovereignShield(IOrgan):
     - Audit system operations
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    def __init__(self, config: Optional[dict[str, Any]] = None):
         """
         Initialize the SovereignShield.
 
@@ -197,6 +198,7 @@ class SovereignShield(IOrgan):
 
     def intercept(self, action_name: str):
         """Decorator to intercept actions."""
+
         def decorator(func: Callable) -> Callable:
             @functools.wraps(func)
             def wrapper(self_inner, *args, **kwargs):
@@ -219,6 +221,7 @@ class SovereignShield(IOrgan):
 
 def sovereign_audit(action_name: str):
     """Helper function to apply sovereign audit to a function."""
+
     def decorator(func):
         @functools.wraps(func)
         def wrapper(self, *args, **kwargs):
@@ -239,6 +242,6 @@ def sovereign_audit(action_name: str):
     return decorator
 
 
-def get_sovereign_shield(config: Optional[Dict[str, Any]] = None) -> SovereignShield:
+def get_sovereign_shield(config: Optional[dict[str, Any]] = None) -> SovereignShield:
     """Get a SovereignShield instance."""
     return SovereignShield(config)

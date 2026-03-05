@@ -4,14 +4,14 @@ Symphony Protocol Agent 匹配器
 实现 Agent 能力画像、任务需求匹配和负载均衡算法。
 """
 
-from typing import Dict, List, Optional, Set, Tuple
 import logging
+from typing import Optional
 
 from .models import (
-    AgentProfile,
-    TaskRequirement,
     AgentCapability,
+    AgentProfile,
     MatchResult,
+    TaskRequirement,
 )
 
 logger = logging.getLogger(__name__)
@@ -41,22 +41,20 @@ class AgentMatcher:
             AgentCapability.TEST_WRITING: 0.20,
             AgentCapability.ARCHITECTURE_DESIGN: 0.15,
             AgentCapability.DEBUGGING: 0.10,
-            AgentCapability.DOCUMENTATION: 0.10
+            AgentCapability.DOCUMENTATION: 0.10,
         }
 
         # 匹配评分权重
         self._score_weights = {
-            'capability': 0.50,      # 能力匹配度 50%
-            'performance': 0.25,     # 历史绩效 25%
-            'load': 0.15,            # 负载均衡 15%
-            'specialization': 0.10   # 专业匹配 10%
+            "capability": 0.50,  # 能力匹配度 50%
+            "performance": 0.25,  # 历史绩效 25%
+            "load": 0.15,  # 负载均衡 15%
+            "specialization": 0.10,  # 专业匹配 10%
         }
 
     def match(
-        self,
-        task: TaskRequirement,
-        agents: List[AgentProfile]
-    ) -> Tuple[AgentProfile, MatchResult]:
+        self, task: TaskRequirement, agents: list[AgentProfile]
+    ) -> tuple[AgentProfile, MatchResult]:
         """
         为任务匹配最佳 Agent
 
@@ -89,22 +87,21 @@ class AgentMatcher:
             task_id=task.task_id,
             agent_id=best_agent.agent_id,
             score=best_score,
-            score_breakdown=best_breakdown
+            score_breakdown=best_breakdown,
         )
 
         logger.info(
-            f"Agent 匹配：{task.task_id} -> {best_agent.agent_id} "
-            f"(score: {best_score:.3f})"
+            f"Agent 匹配：{task.task_id} -> {best_agent.agent_id} " f"(score: {best_score:.3f})"
         )
 
         return best_agent, result
 
     def match_multiple(
         self,
-        tasks: List[TaskRequirement],
-        agents: List[AgentProfile],
-        max_assignments_per_agent: int = 3
-    ) -> Dict[str, List[Tuple[str, float]]]:
+        tasks: list[TaskRequirement],
+        agents: list[AgentProfile],
+        max_assignments_per_agent: int = 3,
+    ) -> dict[str, list[tuple[str, float]]]:
         """
         为多个任务匹配 Agent（考虑负载均衡）
 
@@ -117,9 +114,7 @@ class AgentMatcher:
             任务 ID 到 (Agent ID, 评分) 列表的映射
         """
         assignments = {}
-        agent_assignment_count: Dict[str, int] = {
-            a.agent_id: 0 for a in agents
-        }
+        agent_assignment_count: dict[str, int] = {a.agent_id: 0 for a in agents}
 
         # 按任务优先级排序（优先级高的先分配）
         sorted_tasks = sorted(tasks, key=lambda t: t.priority, reverse=True)
@@ -127,8 +122,7 @@ class AgentMatcher:
         for task in sorted_tasks:
             # 过滤掉已达到最大分配数的 Agent
             available_agents = [
-                a for a in agents
-                if agent_assignment_count[a.agent_id] < max_assignments_per_agent
+                a for a in agents if agent_assignment_count[a.agent_id] < max_assignments_per_agent
             ]
 
             if not available_agents:
@@ -148,10 +142,8 @@ class AgentMatcher:
         return assignments
 
     def _adjust_for_load(
-        self,
-        agents: List[AgentProfile],
-        assignment_count: Dict[str, int]
-    ) -> List[AgentProfile]:
+        self, agents: list[AgentProfile], assignment_count: dict[str, int]
+    ) -> list[AgentProfile]:
         """
         根据分配计数调整 Agent 负载
 
@@ -170,16 +162,14 @@ class AgentMatcher:
                 capabilities=agent.capabilities.copy(),
                 historical_performance=agent.historical_performance.copy(),
                 current_load=assignment_count.get(agent.agent_id, 0) / max(1, len(agents)),
-                specialization=agent.specialization
+                specialization=agent.specialization,
             )
             adjusted.append(adjusted_agent)
         return adjusted
 
     def _calculate_match_score(
-        self,
-        task: TaskRequirement,
-        agent: AgentProfile
-    ) -> Tuple[float, Dict[str, float]]:
+        self, task: TaskRequirement, agent: AgentProfile
+    ) -> tuple[float, dict[str, float]]:
         """
         计算匹配评分
 
@@ -210,26 +200,22 @@ class AgentMatcher:
 
         # 加权总分
         total_score = (
-            capability_score * self._score_weights['capability'] +
-            performance_score * self._score_weights['performance'] +
-            load_score * self._score_weights['load'] +
-            specialization_score * self._score_weights['specialization']
+            capability_score * self._score_weights["capability"]
+            + performance_score * self._score_weights["performance"]
+            + load_score * self._score_weights["load"]
+            + specialization_score * self._score_weights["specialization"]
         )
 
         breakdown = {
-            'capability': capability_score,
-            'performance': performance_score,
-            'load': load_score,
-            'specialization': specialization_score
+            "capability": capability_score,
+            "performance": performance_score,
+            "load": load_score,
+            "specialization": specialization_score,
         }
 
         return total_score, breakdown
 
-    def _calculate_capability_score(
-        self,
-        task: TaskRequirement,
-        agent: AgentProfile
-    ) -> float:
+    def _calculate_capability_score(self, task: TaskRequirement, agent: AgentProfile) -> float:
         """
         计算能力匹配度
 
@@ -280,11 +266,7 @@ class AgentMatcher:
 
         return min(1.0, avg_performance + trend_bonus)
 
-    def _calculate_specialization_score(
-        self,
-        task: TaskRequirement,
-        agent: AgentProfile
-    ) -> float:
+    def _calculate_specialization_score(self, task: TaskRequirement, agent: AgentProfile) -> float:
         """
         计算专业匹配评分
 
@@ -299,7 +281,7 @@ class AgentMatcher:
             return 0.5  # 无专业领域时返回中等评分
 
         # 检查任务是否需要该专业领域
-        task_domain = str(task.task_id).split('_')[0].lower()
+        task_domain = str(task.task_id).split("_")[0].lower()
         agent_domain = agent.specialization.lower()
 
         if task_domain == agent_domain:
@@ -310,10 +292,8 @@ class AgentMatcher:
             return 0.3  # 专业不相关
 
     def get_agent_ranking(
-        self,
-        task: TaskRequirement,
-        agents: List[AgentProfile]
-    ) -> List[Tuple[AgentProfile, float, Dict[str, float]]]:
+        self, task: TaskRequirement, agents: list[AgentProfile]
+    ) -> list[tuple[AgentProfile, float, dict[str, float]]]:
         """
         获取 Agent 排名
 
@@ -333,10 +313,8 @@ class AgentMatcher:
         return rankings
 
     def get_capability_gap(
-        self,
-        task: TaskRequirement,
-        agents: List[AgentProfile]
-    ) -> Dict[AgentCapability, float]:
+        self, task: TaskRequirement, agents: list[AgentProfile]
+    ) -> dict[AgentCapability, float]:
         """
         分析能力差距
 
@@ -353,10 +331,7 @@ class AgentMatcher:
         gaps = {}
         for capability in task.required_capabilities:
             # 找到该能力的最高水平
-            max_capability = max(
-                agent.capabilities.get(capability, 0.0)
-                for agent in agents
-            )
+            max_capability = max(agent.capabilities.get(capability, 0.0) for agent in agents)
             # 差距 = 1 - 最高水平
             gaps[capability] = 1.0 - max_capability
 
@@ -365,10 +340,9 @@ class AgentMatcher:
 
 # 工具函数
 
+
 def create_agent_profile(
-    agent_id: str,
-    capabilities: Dict[str, float],
-    specialization: Optional[str] = None
+    agent_id: str, capabilities: dict[str, float], specialization: Optional[str] = None
 ) -> AgentProfile:
     """
     创建 Agent 画像的工具函数
@@ -391,17 +365,12 @@ def create_agent_profile(
             logger.warning(f"未知的能力类型：{cap_str}")
 
     return AgentProfile(
-        agent_id=agent_id,
-        capabilities=converted_caps,
-        specialization=specialization
+        agent_id=agent_id, capabilities=converted_caps, specialization=specialization
     )
 
 
 def create_task_requirement(
-    task_id: str,
-    required_capabilities: List[str],
-    complexity: int = 5,
-    priority: int = 5
+    task_id: str, required_capabilities: list[str], complexity: int = 5, priority: int = 5
 ) -> TaskRequirement:
     """
     创建任务需求的工具函数
@@ -427,5 +396,5 @@ def create_task_requirement(
         task_id=task_id,
         required_capabilities=converted_caps,
         complexity=complexity,
-        priority=priority
+        priority=priority,
     )

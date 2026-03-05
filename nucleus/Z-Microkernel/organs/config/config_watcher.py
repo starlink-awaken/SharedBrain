@@ -3,27 +3,24 @@
 负责监听配置文件变更
 """
 
-import time
-from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from threading import Event, Thread
-from typing import Any, Callable, Optional
+from typing import Optional
 
-from watchdog.observers import Observer
 from watchdog.events import (
     FileSystemEvent,
     FileSystemEventHandler,
-    FileModifiedEvent,
-    FileCreatedEvent,
-    FileDeletedEvent,
 )
+from watchdog.observers import Observer
 
 
 class ChangeType(Enum):
     """变更类型"""
+
     CREATED = "created"
     MODIFIED = "modified"
     DELETED = "deleted"
@@ -32,6 +29,7 @@ class ChangeType(Enum):
 @dataclass
 class ConfigChangedEvent:
     """配置变更事件"""
+
     path: Path
     change_type: ChangeType
     timestamp: datetime = field(default_factory=datetime.now)
@@ -39,10 +37,10 @@ class ConfigChangedEvent:
 
     def to_dict(self) -> dict:
         return {
-            'path': str(self.path),
-            'change_type': self.change_type.value,
-            'timestamp': self.timestamp.isoformat(),
-            'data': self.data,
+            "path": str(self.path),
+            "change_type": self.change_type.value,
+            "timestamp": self.timestamp.isoformat(),
+            "data": self.data,
         }
 
 
@@ -78,15 +76,15 @@ class ConfigChangeHandler(FileSystemEventHandler):
         timer.start()
 
     def on_modified(self, event: FileSystemEvent):
-        if not event.is_directory and event.src_path.endswith(('.yaml', '.yml')):
+        if not event.is_directory and event.src_path.endswith((".yaml", ".yml")):
             self._debounce(Path(event.src_path), ChangeType.MODIFIED)
 
     def on_created(self, event: FileSystemEvent):
-        if not event.is_directory and event.src_path.endswith(('.yaml', '.yml')):
+        if not event.is_directory and event.src_path.endswith((".yaml", ".yml")):
             self._debounce(Path(event.src_path), ChangeType.CREATED)
 
     def on_deleted(self, event: FileSystemEvent):
-        if not event.is_directory and event.src_path.endswith(('.yaml', '.yml')):
+        if not event.is_directory and event.src_path.endswith((".yaml", ".yml")):
             self._debounce(Path(event.src_path), ChangeType.DELETED)
 
 

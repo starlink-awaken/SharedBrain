@@ -4,33 +4,32 @@
 测试 ErrorHandler, ErrorResponse, ErrorBoundary 和 Result 类型。
 """
 
-import pytest
 import logging
 from datetime import datetime
 
+import pytest
+
 from nucleus.Z_Microkernel.organs.exceptions import (
-    # 异常类
-    SharedBrainException,
-    InsufficientEnergyError,
-    QueueFullError,
-    OptimisticLockError,
     AuthorizationError,
-    ErrorSeverity,
+    # 错误边界
+    ErrorBoundary,
     ErrorCategory,
     ErrorContext,
-
     # 错误处理器
     ErrorHandler,
     ErrorResponse,
-    RecoveryStatus,
+    ErrorSeverity,
+    InsufficientEnergyError,
+    OptimisticLockError,
+    QueueFullError,
     RecoveryResult,
-
-    # 错误边界
-    ErrorBoundary,
+    RecoveryStatus,
     Result,
-    get_boundary,
+    # 异常类
+    SharedBrainException,
     boundary,
     error_from_exception,
+    get_boundary,
 )
 
 
@@ -48,7 +47,7 @@ class TestErrorResponse:
             severity=ErrorSeverity.ERROR,
             category=ErrorCategory.ARCHITECTURE,
             component="test_component",
-            operation="test_operation"
+            operation="test_operation",
         )
 
         assert response.error_id == "err-123"
@@ -68,7 +67,7 @@ class TestErrorResponse:
             category=ErrorCategory.RESOURCE,
             component="test",
             operation="test_op",
-            details={"key": "value"}
+            details={"key": "value"},
         )
 
         result = response.to_dict()
@@ -89,10 +88,11 @@ class TestErrorResponse:
             severity=ErrorSeverity.ERROR,
             category=ErrorCategory.EXECUTION,
             component="test",
-            operation="test_op"
+            operation="test_op",
         )
 
         import json
+
         json_str = response.to_json()
 
         assert isinstance(json_str, str)
@@ -105,10 +105,7 @@ class TestRecoveryResult:
 
     def test_create_success_result(self):
         """测试创建成功恢复结果"""
-        result = RecoveryResult(
-            status=RecoveryStatus.SUCCESS,
-            message="Recovery successful"
-        )
+        result = RecoveryResult(status=RecoveryStatus.SUCCESS, message="Recovery successful")
 
         assert result.is_success is True
         assert result.can_retry is False
@@ -118,7 +115,7 @@ class TestRecoveryResult:
         result = RecoveryResult(
             status=RecoveryStatus.PARTIAL,
             message="Partial recovery",
-            actions_taken=["Action 1", "Action 2"]
+            actions_taken=["Action 1", "Action 2"],
         )
 
         assert result.is_success is False
@@ -127,9 +124,7 @@ class TestRecoveryResult:
     def test_create_failed_result_with_retry(self):
         """测试创建失败恢复结果（可重试）"""
         result = RecoveryResult(
-            status=RecoveryStatus.FAILED,
-            message="Recovery failed",
-            retry_after=5.0
+            status=RecoveryStatus.FAILED, message="Recovery failed", retry_after=5.0
         )
 
         assert result.is_success is False
@@ -159,8 +154,8 @@ class TestErrorHandler:
                 operation="test_op",
                 severity=ErrorSeverity.ERROR,
                 category=ErrorCategory.RESOURCE,
-                error_code="RES_ENERGY_001"
-            )
+                error_code="RES_ENERGY_001",
+            ),
         )
 
         response = handler.handle(exc)
@@ -224,10 +219,7 @@ class TestErrorHandler:
         handler = ErrorHandler()
 
         def custom_strategy(exc: SharedBrainException) -> RecoveryResult:
-            return RecoveryResult(
-                status=RecoveryStatus.SUCCESS,
-                message="Custom recovery"
-            )
+            return RecoveryResult(status=RecoveryStatus.SUCCESS, message="Custom recovery")
 
         handler.register_recovery_strategy(AuthorizationError, custom_strategy)
 
@@ -465,6 +457,7 @@ class TestBoundaryDecorator:
 
     def test_boundary_decorator_success(self):
         """测试 boundary 装饰器（成功情况）"""
+
         @boundary("test_success")
         def success_func():
             return "ok"
@@ -476,6 +469,7 @@ class TestBoundaryDecorator:
 
     def test_boundary_decorator_error(self):
         """测试 boundary 装饰器（错误情况）"""
+
         @boundary("test_error")
         def fail_func():
             raise InsufficientEnergyError("Error")

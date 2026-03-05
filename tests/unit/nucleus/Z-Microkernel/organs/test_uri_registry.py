@@ -9,20 +9,15 @@ RouteRegistry 单元测试
 - 线程安全
 """
 
-import pytest
 import sys
 import threading
 import time
 
-sys.path.insert(0, '/Volumes/Model/Workspace/SharedBrain')
+import pytest
 
-from nucleus.Z_Microkernel.organs.uri import (
-    RouteRegistry,
-    RouteEntry,
-    Target,
-    Conflict,
-    RouteConflictError
-)
+sys.path.insert(0, "/Volumes/Model/Workspace/SharedBrain")
+
+from nucleus.Z_Microkernel.organs.uri import RouteConflictError, RouteEntry, RouteRegistry, Target
 
 
 class SampleHandler:
@@ -170,20 +165,16 @@ class TestRouteRegistryConflictDetection:
         conflict = self.registry._check_pattern_pair("bos://R3/l2/test:api", "bos://R3/l2/test:api")
 
         assert conflict is not None
-        assert conflict.conflict_type == 'exact_duplicate'
+        assert conflict.conflict_type == "exact_duplicate"
 
     def test_detect_overlap_conflict(self):
         """测试检测重叠冲突"""
         # 手动创建重叠模式
         self.registry._routes["bos://R3/*"] = RouteEntry(
-            pattern="bos://R3/*",
-            target="handler1",
-            handler=None
+            pattern="bos://R3/*", target="handler1", handler=None
         )
         self.registry._routes["bos://R3/l2/*"] = RouteEntry(
-            pattern="bos://R3/l2/*",
-            target="handler2",
-            handler=None
+            pattern="bos://R3/l2/*", target="handler2", handler=None
         )
 
         conflicts = self.registry.detect_conflicts()
@@ -278,16 +269,16 @@ class TestRouteEntry:
             pattern="bos://R3/l2/test:api",
             target="test_handler",
             handler=None,
-            metadata={"version": "1.0"}
+            metadata={"version": "1.0"},
         )
 
         result = entry.to_dict()
 
-        assert result['pattern'] == "bos://R3/l2/test:api"
-        assert result['target'] == "test_handler"
-        assert result['metadata'] == {"version": "1.0"}
-        assert 'created_at' in result
-        assert 'hit_count' in result
+        assert result["pattern"] == "bos://R3/l2/test:api"
+        assert result["target"] == "test_handler"
+        assert result["metadata"] == {"version": "1.0"}
+        assert "created_at" in result
+        assert "hit_count" in result
 
 
 class TestTarget:

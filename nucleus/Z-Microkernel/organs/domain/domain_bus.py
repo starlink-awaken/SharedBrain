@@ -11,19 +11,14 @@ import logging
 import threading
 import uuid
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor, Future
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Set
+from typing import Any, Optional
 
-from .models import DomainMessage, MessageType, MessagePriority
-from .exceptions import (
-    DomainError,
-    DomainNotFoundError,
-    TimeoutError,
-    MessageDeliveryError,
-)
+from .models import DomainMessage, MessageType
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +53,7 @@ class Event:
     source_domain: str = ""
     target_domain: str = ""
     event_type: EventType = EventType.DOMAIN_EVENT
-    payload: Dict[str, Any] = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
     timestamp: datetime = field(default_factory=datetime.now)
     correlation_id: Optional[str] = None
     causation_id: Optional[str] = None
@@ -145,7 +140,7 @@ class IDomainBus:
         raise NotImplementedError
 
     async def request(
-        self, domain: str, action: str, payload: Dict[str, Any], timeout: float = 30.0
+        self, domain: str, action: str, payload: dict[str, Any], timeout: float = 30.0
     ) -> Response:
         """请求 - 响应模式"""
         raise NotImplementedError
@@ -154,9 +149,7 @@ class IDomainBus:
         """取消订阅"""
         raise NotImplementedError
 
-    def get_event_history(
-        self, domain: Optional[str] = None, limit: int = 100
-    ) -> List[Event]:
+    def get_event_history(self, domain: Optional[str] = None, limit: int = 100) -> list[Event]:
         """获取事件历史"""
         raise NotImplementedError
 
@@ -221,18 +214,18 @@ class DomainBus(IDomainBus):
             max_history: 最大事件历史记录数
             default_timeout: 默认请求超时时间 (秒)
         """
-        self._subscriptions: Dict[str, List[Subscription]] = defaultdict(list)
+        self._subscriptions: dict[str, list[Subscription]] = defaultdict(list)
         self._lock = threading.RLock()
         self._executor = ThreadPoolExecutor(max_workers=max_workers)
-        self._pending_requests: Dict[str, asyncio.Future] = {}
-        self._event_history: List[Event] = []
+        self._pending_requests: dict[str, asyncio.Future] = {}
+        self._event_history: list[Event] = []
         self._max_history = max_history
         self._default_timeout = default_timeout
         self._running = True
         self._request_futures_lock = threading.RLock()
 
         # 注册域的集合
-        self._registered_domains: Set[str] = set()
+        self._registered_domains: set[str] = set()
 
     def register_domain(self, domain: str) -> None:
         """
@@ -271,7 +264,7 @@ class DomainBus(IDomainBus):
         with self._lock:
             return domain in self._registered_domains
 
-    def get_registered_domains(self) -> List[str]:
+    def get_registered_domains(self) -> list[str]:
         """获取所有已注册的域"""
         with self._lock:
             return list(self._registered_domains)
@@ -345,7 +338,7 @@ class DomainBus(IDomainBus):
         return subscription
 
     async def request(
-        self, domain: str, action: str, payload: Dict[str, Any], timeout: float = None
+        self, domain: str, action: str, payload: dict[str, Any], timeout: float = None
     ) -> Response:
         """
         请求 - 响应模式调用
@@ -421,9 +414,7 @@ class DomainBus(IDomainBus):
                     return True
         return False
 
-    def _get_handlers(
-        self, domain: str, event_type: EventType
-    ) -> List[Callable]:
+    def _get_handlers(self, domain: str, event_type: EventType) -> list[Callable]:
         """获取域的有效处理器列表"""
         with self._lock:
             subscriptions = self._subscriptions.get(domain, [])
@@ -456,9 +447,7 @@ class DomainBus(IDomainBus):
             if len(self._event_history) > self._max_history:
                 self._event_history = self._event_history[-self._max_history :]
 
-    def get_event_history(
-        self, domain: Optional[str] = None, limit: int = 100
-    ) -> List[Event]:
+    def get_event_history(self, domain: Optional[str] = None, limit: int = 100) -> list[Event]:
         """
         获取事件历史
 
@@ -508,7 +497,7 @@ class DomainBus(IDomainBus):
         """检查总线是否运行中"""
         return self._running
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """
         获取总线统计信息
 
@@ -518,9 +507,7 @@ class DomainBus(IDomainBus):
         with self._lock:
             return {
                 "registered_domains": len(self._registered_domains),
-                "total_subscriptions": sum(
-                    len(subs) for subs in self._subscriptions.values()
-                ),
+                "total_subscriptions": sum(len(subs) for subs in self._subscriptions.values()),
                 "event_history_size": len(self._event_history),
                 "pending_requests": len(self._pending_requests),
                 "max_history": self._max_history,

@@ -4,11 +4,12 @@ Symphony Protocol 数据模型定义
 包含所有核心数据类、枚举和类型定义。
 """
 
-from enum import Enum, auto
-from dataclasses import dataclass, field
-from typing import Dict, List, Set, Optional, Callable, Any
-from datetime import datetime
 import logging
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum, auto
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -23,15 +24,17 @@ class SymphonyStage(Enum):
     - 不变量 (Invariant)
     - 输出产物 (Output Artifact)
     """
-    ANCHORING = auto()      # S1: 上下文强制注入，基准真理锁定
-    SCAFFOLDING = auto()    # S2: 架构边界推导，接口契约生成
-    IMPLEMENTATION = auto() # S3: Agent 并行注入，冲突检测
-    POLISHING = auto()      # S4: 自博弈审查，测试验证
-    COMPLETE = auto()       # S5: 完成
+
+    ANCHORING = auto()  # S1: 上下文强制注入，基准真理锁定
+    SCAFFOLDING = auto()  # S2: 架构边界推导，接口契约生成
+    IMPLEMENTATION = auto()  # S3: Agent 并行注入，冲突检测
+    POLISHING = auto()  # S4: 自博弈审查，测试验证
+    COMPLETE = auto()  # S5: 完成
 
 
 class StageTransition(Enum):
     """阶段转换定义"""
+
     S1_TO_S2 = "ANCHORING_TO_SCAFFOLDING"
     S2_TO_S3 = "SCAFFOLDING_TO_IMPLEMENTATION"
     S3_TO_S4 = "IMPLEMENTATION_TO_POLISHING"
@@ -49,8 +52,9 @@ class TransitionCondition:
         threshold: 阈值
         description: 条件描述
     """
+
     name: str
-    predicate: Callable[[Dict], bool]
+    predicate: Callable[[dict], bool]
     threshold: float = 0.95
     description: str = ""
 
@@ -62,8 +66,9 @@ class StageInvariant:
 
     在阶段执行期间必须始终保持的条件
     """
+
     name: str
-    predicate: Callable[[Dict], bool]
+    predicate: Callable[[dict], bool]
     violation_action: str = "ABORT"  # ABORT, WARN, IGNORE
 
 
@@ -78,10 +83,11 @@ class StageOutput:
         metadata: 元数据
         quality_metrics: 质量指标
     """
+
     stage: SymphonyStage
-    artifacts: List[Dict] = field(default_factory=list)
-    metadata: Dict[str, Any] = field(default_factory=dict)
-    quality_metrics: Dict[str, float] = field(default_factory=dict)
+    artifacts: list[dict] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
+    quality_metrics: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -98,11 +104,12 @@ class TransitionResult:
         message: 转换消息
         timestamp: 转换时间
     """
+
     success: bool
     from_stage: Optional[SymphonyStage]
     to_stage: Optional[SymphonyStage]
-    conditions_met: List[str] = field(default_factory=list)
-    conditions_failed: List[str] = field(default_factory=list)
+    conditions_met: list[str] = field(default_factory=list)
+    conditions_failed: list[str] = field(default_factory=list)
     message: str = ""
     timestamp: datetime = field(default_factory=datetime.now)
 
@@ -119,6 +126,7 @@ class StageHistoryEntry:
         output: 阶段输出
         notes: 备注
     """
+
     stage: SymphonyStage
     entered_at: datetime
     exited_at: Optional[datetime] = None
@@ -128,8 +136,10 @@ class StageHistoryEntry:
 
 # Agent 能力匹配相关模型
 
+
 class AgentCapability(Enum):
     """Agent 能力类型"""
+
     CODE_GENERATION = "code_generation"
     CODE_REVIEW = "code_review"
     TEST_WRITING = "test_writing"
@@ -153,9 +163,10 @@ class AgentProfile:
         current_load: 当前负载 (0-1)
         specialization: 专业领域
     """
+
     agent_id: str
-    capabilities: Dict[AgentCapability, float] = field(default_factory=dict)
-    historical_performance: Dict[str, float] = field(default_factory=dict)
+    capabilities: dict[AgentCapability, float] = field(default_factory=dict)
+    historical_performance: dict[str, float] = field(default_factory=dict)
     current_load: float = 0.0
     specialization: Optional[str] = None
 
@@ -178,8 +189,9 @@ class TaskRequirement:
         priority: 优先级 (1-10)
         estimated_effort: 预估工时 (小时)
     """
+
     task_id: str
-    required_capabilities: Set[AgentCapability]
+    required_capabilities: set[AgentCapability]
     complexity: int = 5
     priority: int = 5
     estimated_effort: float = 4.0
@@ -187,12 +199,14 @@ class TaskRequirement:
 
 # 触发器相关模型
 
+
 class TriggerType(Enum):
     """触发器类型"""
-    CONDITION_MET = "condition_met"      # 条件满足
-    TIMEOUT = "timeout"                  # 超时触发
-    MANUAL = "manual"                    # 手动触发
-    EXTERNAL_EVENT = "external_event"    # 外部事件
+
+    CONDITION_MET = "condition_met"  # 条件满足
+    TIMEOUT = "timeout"  # 超时触发
+    MANUAL = "manual"  # 手动触发
+    EXTERNAL_EVENT = "external_event"  # 外部事件
 
 
 @dataclass
@@ -209,10 +223,11 @@ class Trigger:
         priority: 优先级
         enabled: 是否启用
     """
+
     id: str
     name: str
     trigger_type: TriggerType
-    condition: Callable[[Dict], bool]
+    condition: Callable[[dict], bool]
     action: Callable[[], Any]
     priority: int = 0
     enabled: bool = True
@@ -230,6 +245,7 @@ class TriggerResult:
         message: 执行消息
         timestamp: 执行时间
     """
+
     trigger_id: str
     triggered: bool
     action_result: Optional[Any] = None
@@ -248,7 +264,8 @@ class MatchResult:
         score: 匹配评分
         score_breakdown: 评分明细
     """
+
     task_id: str
     agent_id: str
     score: float
-    score_breakdown: Dict[str, float] = field(default_factory=dict)
+    score_breakdown: dict[str, float] = field(default_factory=dict)

@@ -28,102 +28,60 @@ Examples:
     python -m docs.tools.cli diff --output diff-report.json
     python -m docs.tools.cli report --input diff-report.json --format markdown
     python -m docs.tools.cli verify --threshold 90 --fail-on type_b
-        """
+        """,
     )
     subparsers = parser.add_subparsers(dest="command", help="可用命令")
 
     # scan 命令
     scan_parser = subparsers.add_parser("scan", help="扫描文档和代码")
-    scan_parser.add_argument(
-        "--docs", type=str, default="docs",
-        help="文档目录 (默认：docs)"
-    )
-    scan_parser.add_argument(
-        "--code", type=str, default=".",
-        help="代码目录 (默认：.)"
-    )
-    scan_parser.add_argument(
-        "--output", type=str, default="output",
-        help="输出目录 (默认：output)"
-    )
-    scan_parser.add_argument(
-        "--skip-code", action="store_true",
-        help="跳过代码扫描，只扫描文档"
-    )
-    scan_parser.add_argument(
-        "--skip-docs", action="store_true",
-        help="跳过文档扫描，只扫描代码"
-    )
+    scan_parser.add_argument("--docs", type=str, default="docs", help="文档目录 (默认：docs)")
+    scan_parser.add_argument("--code", type=str, default=".", help="代码目录 (默认：.)")
+    scan_parser.add_argument("--output", type=str, default="output", help="输出目录 (默认：output)")
+    scan_parser.add_argument("--skip-code", action="store_true", help="跳过代码扫描，只扫描文档")
+    scan_parser.add_argument("--skip-docs", action="store_true", help="跳过文档扫描，只扫描代码")
 
     # diff 命令
     diff_parser = subparsers.add_parser("diff", help="生成差异报告")
+    diff_parser.add_argument("--doc-ast", type=str, help="文档 AST 文件路径")
+    diff_parser.add_argument("--impl-manifest", type=str, help="实现清单文件路径")
     diff_parser.add_argument(
-        "--doc-ast", type=str,
-        help="文档 AST 文件路径"
-    )
-    diff_parser.add_argument(
-        "--impl-manifest", type=str,
-        help="实现清单文件路径"
-    )
-    diff_parser.add_argument(
-        "--output", type=str, default="diff-report.json",
-        help="输出文件 (默认：diff-report.json)"
+        "--output", type=str, default="diff-report.json", help="输出文件 (默认：diff-report.json)"
     )
 
     # report 命令
     report_parser = subparsers.add_parser("report", help="生成人类可读报告")
+    report_parser.add_argument("--input", type=str, required=True, help="差异报告 JSON 文件")
     report_parser.add_argument(
-        "--input", type=str, required=True,
-        help="差异报告 JSON 文件"
+        "--output", type=str, default="diff-report.md", help="输出 Markdown 文件"
     )
     report_parser.add_argument(
-        "--output", type=str, default="diff-report.md",
-        help="输出 Markdown 文件"
-    )
-    report_parser.add_argument(
-        "--format", choices=["markdown", "html", "json"],
+        "--format",
+        choices=["markdown", "html", "json"],
         default="markdown",
-        help="输出格式 (默认：markdown)"
+        help="输出格式 (默认：markdown)",
     )
 
     # fix 命令
     fix_parser = subparsers.add_parser("fix", help="自动修复差异")
+    fix_parser.add_argument("--input", type=str, required=True, help="差异报告 JSON 文件")
     fix_parser.add_argument(
-        "--input", type=str, required=True,
-        help="差异报告 JSON 文件"
+        "--type", choices=["A", "B", "C", "D", "all"], default="A", help="修复的差异类型 (默认：A)"
     )
-    fix_parser.add_argument(
-        "--type", choices=["A", "B", "C", "D", "all"],
-        default="A",
-        help="修复的差异类型 (默认：A)"
-    )
-    fix_parser.add_argument(
-        "--dry-run", action="store_true",
-        help="试运行，不实际修改"
-    )
-    fix_parser.add_argument(
-        "--yes", "-y", action="store_true",
-        help="自动确认所有操作"
-    )
+    fix_parser.add_argument("--dry-run", action="store_true", help="试运行，不实际修改")
+    fix_parser.add_argument("--yes", "-y", action="store_true", help="自动确认所有操作")
 
     # verify 命令 (CI 模式)
     verify_parser = subparsers.add_parser("verify", help="CI 验证模式")
+    verify_parser.add_argument("--threshold", type=int, default=90, help="对齐率阈值 (默认：90%%)")
     verify_parser.add_argument(
-        "--threshold", type=int, default=90,
-        help="对齐率阈值 (默认：90%%)"
-    )
-    verify_parser.add_argument(
-        "--fail-on", choices=["any", "type_b", "type_d"],
+        "--fail-on",
+        choices=["any", "type_b", "type_d"],
         default="type_b",
-        help="失败条件 (默认：type_b)"
+        help="失败条件 (默认：type_b)",
     )
+    verify_parser.add_argument("--input", type=str, help="差异报告 JSON 文件 (如不提供则重新扫描)")
     verify_parser.add_argument(
-        "--input", type=str,
-        help="差异报告 JSON 文件 (如不提供则重新扫描)"
-    )
-    verify_parser.add_argument(
-        "--output", type=str, default="verify-result.json",
-        help="验证结果输出"
+        "--output", type=str, default="verify-result.json", help="验证结果输出"
     )
 
     args = parser.parse_args()
@@ -180,7 +138,9 @@ def run_diff(args):
     from diff_analyzer import DiffAnalyzer
 
     doc_ast = Path(args.doc_ast) if args.doc_ast else Path("output/doc-ast.json")
-    impl_manifest = Path(args.impl_manifest) if args.impl_manifest else Path("output/impl-manifest.json")
+    impl_manifest = (
+        Path(args.impl_manifest) if args.impl_manifest else Path("output/impl-manifest.json")
+    )
     output = Path(args.output)
 
     if not doc_ast.exists():
@@ -197,12 +157,14 @@ def run_diff(args):
     report = analyzer.analyze(doc_ast, impl_manifest)
     analyzer.export_report(report, output)
 
-    alignment_rate = (report.matched_count / max(1, report.total_declarations) * 100)
+    alignment_rate = report.matched_count / max(1, report.total_declarations) * 100
 
-    print(f"\n✅ 差异分析完成:")
+    print("\n✅ 差异分析完成:")
     print(f"  对齐率：{alignment_rate:.1f}%")
-    print(f"  差异分布：A={report.diff_type_a}, B={report.diff_type_b}, "
-          f"C={report.diff_type_c}, D={report.diff_type_d}")
+    print(
+        f"  差异分布：A={report.diff_type_a}, B={report.diff_type_b}, "
+        f"C={report.diff_type_c}, D={report.diff_type_d}"
+    )
     print(f"  报告：{output}")
 
 
@@ -215,7 +177,7 @@ def run_report(args):
         print(f"错误：输入文件不存在：{input_path}")
         sys.exit(1)
 
-    with open(input_path, "r", encoding="utf-8") as f:
+    with open(input_path, encoding="utf-8") as f:
         data = json.load(f)
 
     if args.format == "markdown":
@@ -238,7 +200,7 @@ def run_fix(args):
         print(f"错误：输入文件不存在：{input_path}")
         sys.exit(1)
 
-    with open(input_path, "r", encoding="utf-8") as f:
+    with open(input_path, encoding="utf-8") as f:
         data = json.load(f)
 
     diff_type = args.type
@@ -247,7 +209,8 @@ def run_fix(args):
 
     # 筛选需要修复的项目
     to_fix = [
-        rec for rec in data.get("recommendations", [])
+        rec
+        for rec in data.get("recommendations", [])
         if diff_type == "all" or rec["diff_type"] == f"type_{diff_type.lower()}"
     ]
 
@@ -289,7 +252,7 @@ def run_verify(args):
 
     # 如果提供了输入文件，直接使用
     if args.input and Path(args.input).exists():
-        with open(args.input, "r", encoding="utf-8") as f:
+        with open(args.input, encoding="utf-8") as f:
             data = json.load(f)
         summary = data["summary"]
     else:
@@ -322,7 +285,10 @@ def run_verify(args):
             "diff_type_b": report.diff_type_b,
             "diff_type_c": report.diff_type_c,
             "diff_type_d": report.diff_type_d,
-            "total_diffs": report.diff_type_a + report.diff_type_b + report.diff_type_c + report.diff_type_d,
+            "total_diffs": report.diff_type_a
+            + report.diff_type_b
+            + report.diff_type_c
+            + report.diff_type_d,
             "alignment_rate": f"{(report.matched_count / max(1, report.total_declarations) * 100):.1f}%",
         }
 
@@ -385,21 +351,22 @@ def generate_markdown_report(data: dict) -> str:
 
     # 按优先级排序
     sorted_recs = sorted(
-        recommendations,
-        key=lambda x: {"P0": 0, "P1": 1, "P2": 2}.get(x.get("priority", "P2"), 99)
+        recommendations, key=lambda x: {"P0": 0, "P1": 1, "P2": 2}.get(x.get("priority", "P2"), 99)
     )
 
     for rec in sorted_recs:
-        lines.extend([
-            f"### {rec['declaration_name']}",
-            "",
-            f"- **类型**: {rec['diff_type']}",
-            f"- **优先级**: {rec.get('priority', 'N/A')}",
-            f"- **操作**: {rec['action']}",
-            f"- **位置**: {rec['source']}:{rec['line']}",
-            f"- **描述**: {rec['description']}",
-            "",
-        ])
+        lines.extend(
+            [
+                f"### {rec['declaration_name']}",
+                "",
+                f"- **类型**: {rec['diff_type']}",
+                f"- **优先级**: {rec.get('priority', 'N/A')}",
+                f"- **操作**: {rec['action']}",
+                f"- **位置**: {rec['source']}:{rec['line']}",
+                f"- **描述**: {rec['description']}",
+                "",
+            ]
+        )
 
     return "\n".join(lines)
 

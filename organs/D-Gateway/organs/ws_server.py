@@ -17,21 +17,23 @@ Summary: 'D-Gateway WebSocket Event Server'
 import asyncio
 import json
 import logging
-from typing import Dict, List, Set, Callable, Any, Optional
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any, Optional
 
 try:
     import websockets
     from websockets.server import WebSocketServerProtocol
+
     WEBSOCKETS_AVAILABLE = True
 except ImportError:
     WEBSOCKETS_AVAILABLE = False
     logger = logging.getLogger(__name__)
     logger.warning("websockets library not installed. WebSocket features disabled.")
 
-from .oauth2_server import OAuth2Server
 from .auth_models import AuthenticatedUser, AuthenticationError
+from .oauth2_server import OAuth2Server
 
 logger = logging.getLogger(__name__)
 
@@ -49,12 +51,13 @@ class WebSocketConnection:
         last_activity: 最后活动时间
         channels: 订阅的频道
     """
+
     connection_id: int
     websocket: WebSocketServerProtocol
     user: AuthenticatedUser
     connected_at: datetime = field(default_factory=datetime.now)
     last_activity: datetime = field(default_factory=datetime.now)
-    channels: Set[str] = field(default_factory=set)
+    channels: set[str] = field(default_factory=set)
 
     def update_activity(self):
         """更新最后活动时间"""
@@ -72,18 +75,19 @@ class WebSocketEvent:
         channel: 频道 (可选)
         timestamp: 时间戳
     """
+
     type: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
     channel: Optional[str] = None
     timestamp: datetime = field(default_factory=datetime.now)
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         """转换为字典"""
         return {
-            'type': self.type,
-            'data': self.data,
-            'channel': self.channel,
-            'timestamp': self.timestamp.isoformat()
+            "type": self.type,
+            "data": self.data,
+            "channel": self.channel,
+            "timestamp": self.timestamp.isoformat(),
         }
 
     def to_json(self) -> str:
@@ -106,10 +110,10 @@ class WSServer:
     def __init__(
         self,
         oauth2_server: OAuth2Server,
-        host: str = '0.0.0.0',
+        host: str = "0.0.0.0",
         port: int = 8765,
         ping_interval: int = 30,
-        ping_timeout: int = 10
+        ping_timeout: int = 10,
     ):
         """
         初始化 WebSocket 服务器
@@ -128,12 +132,12 @@ class WSServer:
         self._ping_timeout = ping_timeout
 
         # 连接存储
-        self._connections: Dict[int, WebSocketConnection] = {}
-        self._user_connections: Dict[str, Set[int]] = {}  # user_id -> connection_ids
-        self._channel_subscribers: Dict[str, Set[int]] = {}  # channel -> connection_ids
+        self._connections: dict[int, WebSocketConnection] = {}
+        self._user_connections: dict[str, set[int]] = {}  # user_id -> connection_ids
+        self._channel_subscribers: dict[str, set[int]] = {}  # channel -> connection_ids
 
         # 事件处理器
-        self._event_handlers: Dict[str, List[Callable]] = {}
+        self._event_handlers: dict[str, list[Callable]] = {}
 
         # 运行状态
         self._running = False
@@ -157,7 +161,7 @@ class WSServer:
             self._port,
             ping_interval=self._ping_interval,
             ping_timeout=self._ping_timeout,
-            subprotocols=["graphql-ws", "json"]
+            subprotocols=["graphql-ws", "json"],
         )
 
         logger.info(f"WebSocket server started on ws://{self._host}:{self._port}")
@@ -203,9 +207,7 @@ class WSServer:
                     user = self._oauth2_server.validate_token(auth_token)
 
                     connection = WebSocketConnection(
-                        connection_id=connection_id,
-                        websocket=websocket,
-                        user=user
+                        connection_id=connection_id, websocket=websocket, user=user
                     )
 
                     # 注册连接
@@ -217,13 +219,13 @@ class WSServer:
                     await self._send_message(
                         websocket,
                         WebSocketEvent(
-                            type='connected',
+                            type="connected",
                             data={
-                                'connection_id': connection_id,
-                                'user_id': user.user_id,
-                                'timestamp': datetime.now().isoformat()
-                            }
-                        )
+                                "connection_id": connection_id,
+                                "user_id": user.user_id,
+                                "timestamp": datetime.now().isoformat(),
+                            },
+                        ),
                     )
 
                 except AuthenticationError as e:
@@ -257,35 +259,29 @@ class WSServer:
         """
         try:
             data = json.loads(message)
-            event_type = data.get('type')
+            event_type = data.get("type")
 
             # 更新活动时间
             connection.update_activity()
 
             # 处理特殊事件类型
-            if event_type == 'subscribe':
-                channel = data.get('channel')
+            if event_type == "subscribe":
+                channel = data.get("channel")
                 if channel:
                     self._subscribe_to_channel(connection.connection_id, channel)
                     await self._send_message(
                         connection.websocket,
-                        WebSocketEvent(
-                            type='subscribed',
-                            data={'channel': channel}
-                        )
+                        WebSocketEvent(type="subscribed", data={"channel": channel}),
                     )
                 return
 
-            if event_type == 'unsubscribe':
-                channel = data.get('channel')
+            if event_type == "unsubscribe":
+                channel = data.get("channel")
                 if channel:
                     self._unsubscribe_from_channel(connection.connection_id, channel)
                     await self._send_message(
                         connection.websocket,
-                        WebSocketEvent(
-                            type='unsubscribed',
-                            data={'channel': channel}
-                        )
+                        WebSocketEvent(type="unsubscribed", data={"channel": channel}),
                     )
                 return
 
@@ -304,9 +300,8 @@ class WSServer:
             await self._send_message(
                 connection.websocket,
                 WebSocketEvent(
-                    type='error',
-                    data={'message': 'Invalid JSON', 'code': 'invalid_json'}
-                )
+                    type="error", data={"message": "Invalid JSON", "code": "invalid_json"}
+                ),
             )
 
     def _register_connection(self, connection: WebSocketConnection):
@@ -348,8 +343,8 @@ class WSServer:
     def _extract_auth_token(self, websocket: WebSocketServerProtocol) -> Optional[str]:
         """从握手请求提取令牌"""
         headers = websocket.request_headers
-        auth_header = headers.get('Authorization', '')
-        if auth_header.startswith('Bearer '):
+        auth_header = headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
             return auth_header[7:]
         return None
 
@@ -364,7 +359,7 @@ class WSServer:
 
     # ========== 公共 API ==========
 
-    async def broadcast(self, event_type: str, data: Dict[str, Any], channel: Optional[str] = None):
+    async def broadcast(self, event_type: str, data: dict[str, Any], channel: Optional[str] = None):
         """
         广播事件给所有连接
 
@@ -381,7 +376,9 @@ class WSServer:
         if channel:
             # 广播给频道订阅者
             subscriber_ids = self._channel_subscribers.get(channel, set())
-            targets = [(cid, self._connections[cid]) for cid in subscriber_ids if cid in self._connections]
+            targets = [
+                (cid, self._connections[cid]) for cid in subscriber_ids if cid in self._connections
+            ]
         else:
             # 广播给所有连接
             targets = list(self._connections.items())
@@ -398,7 +395,7 @@ class WSServer:
         for connection_id in disconnected:
             self._cleanup_connection(connection_id)
 
-    async def send_to_user(self, user_id: str, event_type: str, data: Dict[str, Any]):
+    async def send_to_user(self, user_id: str, event_type: str, data: dict[str, Any]):
         """
         发送事件给指定用户
 
@@ -427,7 +424,7 @@ class WSServer:
         for connection_id in disconnected:
             self._cleanup_connection(connection_id)
 
-    async def send_to_channel(self, channel: str, event_type: str, data: Dict[str, Any]):
+    async def send_to_channel(self, channel: str, event_type: str, data: dict[str, Any]):
         """
         发送事件给指定频道
 
@@ -503,13 +500,13 @@ class WSServer:
         """获取频道订阅者数量"""
         return len(self._channel_subscribers.get(channel, set()))
 
-    def get_stats(self) -> Dict:
+    def get_stats(self) -> dict:
         """获取服务器统计信息"""
         return {
-            'total_connections': len(self._connections),
-            'unique_users': len(self._user_connections),
-            'total_channels': len(self._channel_subscribers),
-            'running': self._running
+            "total_connections": len(self._connections),
+            "unique_users": len(self._user_connections),
+            "total_channels": len(self._channel_subscribers),
+            "running": self._running,
         }
 
 
@@ -523,7 +520,5 @@ def get_ws_server(oauth2_server: OAuth2Server = None) -> WSServer:
     if _global_ws_server is None:
         from .oauth2_server import get_oauth2_server
 
-        _global_ws_server = WSServer(
-            oauth2_server=oauth2_server or get_oauth2_server()
-        )
+        _global_ws_server = WSServer(oauth2_server=oauth2_server or get_oauth2_server())
     return _global_ws_server

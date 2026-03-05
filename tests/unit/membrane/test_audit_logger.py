@@ -1,18 +1,15 @@
-# -*- coding: utf-8 -*-
 """
 AuditLogger 单元测试
 """
 
-import pytest
-import tempfile
-import os
 import json
+import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from nucleus.Z_Spore.membrane.audit_logger import (
-    AuditLogger, AuditEvent, AuditEventType
-)
+import pytest
+
+from nucleus.Z_Spore.membrane.audit_logger import AuditEvent, AuditEventType, AuditLogger
 
 
 class TestAuditEventType:
@@ -41,7 +38,7 @@ class TestAuditEvent:
             target="D_Memory",
             operation_id="op_001",
             details={"key": "value"},
-            result="success"
+            result="success",
         )
 
         assert event.id == "audit_001"
@@ -57,32 +54,32 @@ class TestAuditEvent:
             timestamp=datetime(2026, 3, 4, 10, 0, 0),
             source="D_Execution",
             target="D_Memory",
-            operation_id="op_002"
+            operation_id="op_002",
         )
 
         event_dict = event.to_dict()
 
-        assert event_dict['id'] == "audit_002"
-        assert event_dict['event_type'] == "constraint_violation"
-        assert event_dict['timestamp'] == "2026-03-04T10:00:00"
+        assert event_dict["id"] == "audit_002"
+        assert event_dict["event_type"] == "constraint_violation"
+        assert event_dict["timestamp"] == "2026-03-04T10:00:00"
 
     def test_audit_event_from_dict(self):
         """测试从字典创建审计事件"""
         data = {
-            'id': 'audit_003',
-            'event_type': 'trigger_executed',
-            'timestamp': '2026-03-04T11:00:00',
-            'source': 'D_Execution',
-            'target': 'D_Memory',
-            'operation_id': 'op_003',
-            'result': 'success'
+            "id": "audit_003",
+            "event_type": "trigger_executed",
+            "timestamp": "2026-03-04T11:00:00",
+            "source": "D_Execution",
+            "target": "D_Memory",
+            "operation_id": "op_003",
+            "result": "success",
         }
 
         event = AuditEvent.from_dict(data)
 
-        assert event.id == 'audit_003'
+        assert event.id == "audit_003"
         assert event.event_type == AuditEventType.TRIGGER_EXECUTED
-        assert event.result == 'success'
+        assert event.result == "success"
 
     def test_audit_event_to_json(self):
         """测试审计事件转 JSON"""
@@ -92,14 +89,14 @@ class TestAuditEvent:
             timestamp=datetime(2026, 3, 4, 12, 0, 0),
             source="/path/to/spec",
             target="test_spec",
-            operation_id="spec_load"
+            operation_id="spec_load",
         )
 
         json_str = event.to_json()
         parsed = json.loads(json_str)
 
-        assert parsed['id'] == "audit_json"
-        assert parsed['event_type'] == "spec_loaded"
+        assert parsed["id"] == "audit_json"
+        assert parsed["event_type"] == "spec_loaded"
 
     def test_audit_event_from_json(self):
         """测试从 JSON 创建审计事件"""
@@ -133,10 +130,7 @@ class TestAuditLogger:
 
     def test_logger_initialization_with_persistence(self, temp_log_dir):
         """测试持久化日志记录器初始化"""
-        logger = AuditLogger(
-            log_dir=temp_log_dir,
-            enable_persistence=True
-        )
+        logger = AuditLogger(log_dir=temp_log_dir, enable_persistence=True)
 
         assert logger._enable_persistence is True
         assert logger._log_dir == Path(temp_log_dir)
@@ -149,7 +143,7 @@ class TestAuditLogger:
             timestamp=datetime.now(),
             source="D_Execution",
             target="D_Memory",
-            operation_id="op_test"
+            operation_id="op_test",
         )
 
         logger_no_persistence.log(event)
@@ -165,12 +159,10 @@ class TestAuditLogger:
             source="D_Execution",
             target="D_Memory",
             success=True,
-            details={"duration_ms": 5}
+            details={"duration_ms": 5},
         )
 
-        events = logger_no_persistence.get_events(
-            event_type=AuditEventType.OPERATION_VALIDATED
-        )
+        events = logger_no_persistence.get_events(event_type=AuditEventType.OPERATION_VALIDATED)
 
         assert len(events) == 1
         assert events[0].operation_id == "op_validated"
@@ -184,15 +176,13 @@ class TestAuditLogger:
             target="D_Memory",
             constraint_id="MEM-001",
             message="Test violation",
-            severity="error"
+            severity="error",
         )
 
-        events = logger_no_persistence.get_events(
-            event_type=AuditEventType.CONSTRAINT_VIOLATION
-        )
+        events = logger_no_persistence.get_events(event_type=AuditEventType.CONSTRAINT_VIOLATION)
 
         assert len(events) == 1
-        assert events[0].details['constraint_id'] == "MEM-001"
+        assert events[0].details["constraint_id"] == "MEM-001"
         assert events[0].result == "failure"
 
     def test_log_trigger_executed(self, logger_no_persistence):
@@ -202,46 +192,35 @@ class TestAuditLogger:
             source="D_Execution",
             target="D_Memory",
             success=True,
-            result="triggered"
+            result="triggered",
         )
 
-        events = logger_no_persistence.get_events(
-            event_type=AuditEventType.TRIGGER_EXECUTED
-        )
+        events = logger_no_persistence.get_events(event_type=AuditEventType.TRIGGER_EXECUTED)
 
         assert len(events) == 1
-        assert events[0].details['result'] == "triggered"
+        assert events[0].details["result"] == "triggered"
 
     def test_log_hook_executed(self, logger_no_persistence):
         """测试记录钩子执行事件"""
         logger_no_persistence.log_hook_executed(
-            hook_name="audit_logger",
-            phase="on_access",
-            operation_id="op_hook",
-            success=True
+            hook_name="audit_logger", phase="on_access", operation_id="op_hook", success=True
         )
 
-        events = logger_no_persistence.get_events(
-            event_type=AuditEventType.HOOK_EXECUTED
-        )
+        events = logger_no_persistence.get_events(event_type=AuditEventType.HOOK_EXECUTED)
 
         assert len(events) == 1
-        assert events[0].details['phase'] == "on_access"
+        assert events[0].details["phase"] == "on_access"
 
     def test_log_spec_loaded(self, logger_no_persistence):
         """测试记录规范加载事件"""
         logger_no_persistence.log_spec_loaded(
-            spec_name="test_spec",
-            spec_version="1.0.0",
-            spec_path="/path/to/spec.yaml"
+            spec_name="test_spec", spec_version="1.0.0", spec_path="/path/to/spec.yaml"
         )
 
-        events = logger_no_persistence.get_events(
-            event_type=AuditEventType.SPEC_LOADED
-        )
+        events = logger_no_persistence.get_events(event_type=AuditEventType.SPEC_LOADED)
 
         assert len(events) == 1
-        assert events[0].details['version'] == "1.0.0"
+        assert events[0].details["version"] == "1.0.0"
 
     def test_log_access_denied(self, logger_no_persistence):
         """测试记录访问拒绝事件"""
@@ -249,51 +228,35 @@ class TestAuditLogger:
             operation_id="op_denied",
             source="D_Execution",
             target="D_Memory",
-            reason="No permission"
+            reason="No permission",
         )
 
-        events = logger_no_persistence.get_events(
-            event_type=AuditEventType.ACCESS_DENIED
-        )
+        events = logger_no_persistence.get_events(event_type=AuditEventType.ACCESS_DENIED)
 
         assert len(events) == 1
-        assert events[0].details['reason'] == "No permission"
+        assert events[0].details["reason"] == "No permission"
 
     def test_get_events_filter_by_type(self, logger_no_persistence):
         """测试按类型过滤事件"""
-        logger_no_persistence.log_operation_validated(
-            "op1", "src1", "tgt1", True
-        )
+        logger_no_persistence.log_operation_validated("op1", "src1", "tgt1", True)
         logger_no_persistence.log_constraint_violation(
             "op2", "src2", "tgt2", "MEM-001", "violation"
         )
-        logger_no_persistence.log_operation_validated(
-            "op3", "src3", "tgt3", True
-        )
+        logger_no_persistence.log_operation_validated("op3", "src3", "tgt3", True)
 
         # 只获取操作验证事件
-        events = logger_no_persistence.get_events(
-            event_type=AuditEventType.OPERATION_VALIDATED
-        )
+        events = logger_no_persistence.get_events(event_type=AuditEventType.OPERATION_VALIDATED)
         assert len(events) == 2
 
         # 只获取约束违反事件
-        events = logger_no_persistence.get_events(
-            event_type=AuditEventType.CONSTRAINT_VIOLATION
-        )
+        events = logger_no_persistence.get_events(event_type=AuditEventType.CONSTRAINT_VIOLATION)
         assert len(events) == 1
 
     def test_get_events_filter_by_result(self, logger_no_persistence):
         """测试按结果过滤事件"""
-        logger_no_persistence.log_operation_validated(
-            "op1", "src1", "tgt1", True
-        )
-        logger_no_persistence.log_operation_validated(
-            "op2", "src2", "tgt2", False
-        )
-        logger_no_persistence.log_operation_validated(
-            "op3", "src3", "tgt3", True
-        )
+        logger_no_persistence.log_operation_validated("op1", "src1", "tgt1", True)
+        logger_no_persistence.log_operation_validated("op2", "src2", "tgt2", False)
+        logger_no_persistence.log_operation_validated("op3", "src3", "tgt3", True)
 
         # 只获取成功事件
         events = logger_no_persistence.get_events(result="success")
@@ -315,7 +278,7 @@ class TestAuditLogger:
             timestamp=past,
             source="src",
             target="tgt",
-            operation_id="op1"
+            operation_id="op1",
         )
         event2 = AuditEvent(
             id="event_now",
@@ -323,7 +286,7 @@ class TestAuditLogger:
             timestamp=now,
             source="src",
             target="tgt",
-            operation_id="op2"
+            operation_id="op2",
         )
 
         logger_no_persistence.log(event1)
@@ -337,9 +300,7 @@ class TestAuditLogger:
     def test_get_events_limit(self, logger_no_persistence):
         """测试事件数量限制"""
         for i in range(100):
-            logger_no_persistence.log_operation_validated(
-                f"op_{i}", "src", "tgt", True
-            )
+            logger_no_persistence.log_operation_validated(f"op_{i}", "src", "tgt", True)
 
         events = logger_no_persistence.get_events(limit=10)
         assert len(events) == 10
@@ -347,9 +308,7 @@ class TestAuditLogger:
     def test_clear_events(self, logger_no_persistence):
         """测试清除事件"""
         for i in range(10):
-            logger_no_persistence.log_operation_validated(
-                f"op_{i}", "src", "tgt", True
-            )
+            logger_no_persistence.log_operation_validated(f"op_{i}", "src", "tgt", True)
 
         count = logger_no_persistence.clear_events()
 
@@ -368,17 +327,10 @@ class TestAuditLogger:
 
     def test_persistence_write_event(self, temp_log_dir):
         """测试持久化写入事件"""
-        logger = AuditLogger(
-            log_dir=temp_log_dir,
-            enable_persistence=True,
-            max_events=100
-        )
+        logger = AuditLogger(log_dir=temp_log_dir, enable_persistence=True, max_events=100)
 
         logger.log_operation_validated(
-            operation_id="op_persist",
-            source="D_Execution",
-            target="D_Memory",
-            success=True
+            operation_id="op_persist", source="D_Execution", target="D_Memory", success=True
         )
 
         # 检查日志文件是否存在
@@ -386,18 +338,16 @@ class TestAuditLogger:
         assert len(log_files) >= 1
 
         # 检查文件内容
-        with open(log_files[0], 'r') as f:
+        with open(log_files[0]) as f:
             line = f.readline()
             event_data = json.loads(line)
-            assert event_data['operation_id'] == "op_persist"
+            assert event_data["operation_id"] == "op_persist"
 
     def test_export_events(self, logger_no_persistence, tmp_path):
         """测试导出事件"""
         # 创建一些事件
         for i in range(5):
-            logger_no_persistence.log_operation_validated(
-                f"op_{i}", "src", "tgt", True
-            )
+            logger_no_persistence.log_operation_validated(f"op_{i}", "src", "tgt", True)
 
         output_file = tmp_path / "exported_events.jsonl"
         count = logger_no_persistence.export_events(str(output_file))
@@ -406,7 +356,7 @@ class TestAuditLogger:
         assert output_file.exists()
 
         # 验证导出内容
-        with open(output_file, 'r') as f:
+        with open(output_file) as f:
             lines = f.readlines()
             assert len(lines) == 5
 
@@ -418,8 +368,7 @@ class TestAuditLogger:
 
         output_file = tmp_path / "exported_filtered.jsonl"
         count = logger_no_persistence.export_events(
-            str(output_file),
-            event_type=AuditEventType.OPERATION_VALIDATED
+            str(output_file), event_type=AuditEventType.OPERATION_VALIDATED
         )
 
         assert count == 2

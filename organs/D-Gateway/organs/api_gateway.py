@@ -14,23 +14,26 @@ Summary: 'D-Gateway RESTful API Gateway'
 ---
 """
 
-from aiohttp import web
-from typing import Dict, List, Optional, Callable, Any, Set
+import json
+import logging
+import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-import re
-import logging
-import json
+from typing import Any, Optional
 
-from .oauth2_server import OAuth2Server
-from .rate_limiter import RateLimiter, RateLimitConfig
+from aiohttp import web
+
 from .auth_models import AuthenticatedUser, AuthenticationError
+from .oauth2_server import OAuth2Server
+from .rate_limiter import RateLimitConfig, RateLimiter
 
 logger = logging.getLogger(__name__)
 
 
 class HTTPMethod(Enum):
     """HTTP 方法"""
+
     GET = "GET"
     POST = "POST"
     PUT = "PUT"
@@ -55,25 +58,22 @@ class APIRoute:
         tags: 路由标签 (用于文档)
         description: 路由描述
     """
+
     path: str
-    methods: List[HTTPMethod]
+    methods: list[HTTPMethod]
     handler: Callable
     auth_required: bool = True
-    scopes: Set[str] = field(default_factory=set)
+    scopes: set[str] = field(default_factory=set)
     rate_limit: Optional[RateLimitConfig] = None
-    tags: List[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
     description: str = ""
 
     def __post_init__(self):
         # 编译路径正则表达式
-        self._path_pattern = re.sub(
-            r'\{(\w+)\}',
-            r'(?P<\1>[^/]+)',
-            self.path
-        )
-        self._compiled_pattern = re.compile(f'^{self._path_pattern}$')
+        self._path_pattern = re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", self.path)
+        self._compiled_pattern = re.compile(f"^{self._path_pattern}$")
 
-    def match(self, path: str) -> Optional[Dict[str, str]]:
+    def match(self, path: str) -> Optional[dict[str, str]]:
         """
         匹配路径
 
@@ -104,17 +104,18 @@ class APIRequest:
         authenticated_user: 认证用户
         path_params: 路径参数
     """
+
     method: HTTPMethod
     path: str
-    headers: Dict[str, str]
-    query_params: Dict[str, str] = field(default_factory=dict)
-    body: Optional[Dict] = None
+    headers: dict[str, str]
+    query_params: dict[str, str] = field(default_factory=dict)
+    body: Optional[dict] = None
     client_ip: str = ""
     authenticated_user: Optional[AuthenticatedUser] = None
-    path_params: Dict[str, str] = field(default_factory=dict)
+    path_params: dict[str, str] = field(default_factory=dict)
 
     @classmethod
-    def from_aiohttp(cls, request: web.Request) -> 'APIRequest':
+    def from_aiohttp(cls, request: web.Request) -> "APIRequest":
         """从 aiohttp 请求创建"""
         return cls(
             method=HTTPMethod[request.method],
@@ -122,8 +123,8 @@ class APIRequest:
             headers=dict(request.headers),
             query_params=dict(request.query),
             client_ip=request.remote or "",
-            authenticated_user=request.get('user'),
-            path_params=request.get('path_params', {})
+            authenticated_user=request.get("user"),
+            path_params=request.get("path_params", {}),
         )
 
 
@@ -137,49 +138,37 @@ class APIResponse:
         body: 响应体
         headers: 响应头
     """
+
     status_code: int
     body: Any
-    headers: Dict[str, str] = field(default_factory=dict)
+    headers: dict[str, str] = field(default_factory=dict)
 
     @classmethod
-    def ok(cls, data: Any, status_code: int = 200, message: str = "OK") -> 'APIResponse':
+    def ok(cls, data: Any, status_code: int = 200, message: str = "OK") -> "APIResponse":
         """成功响应"""
         return cls(
-            status_code=status_code,
-            body={
-                'success': True,
-                'message': message,
-                'data': data
-            }
+            status_code=status_code, body={"success": True, "message": message, "data": data}
         )
 
     @classmethod
     def error(
-        cls,
-        message: str,
-        status_code: int = 400,
-        code: str = None,
-        details: Dict = None
-    ) -> 'APIResponse':
+        cls, message: str, status_code: int = 400, code: str = None, details: dict = None
+    ) -> "APIResponse":
         """错误响应"""
         body = {
-            'success': False,
-            'message': message,
+            "success": False,
+            "message": message,
         }
         if code:
-            body['code'] = code
+            body["code"] = code
         if details:
-            body['details'] = details
+            body["details"] = details
 
         return cls(status_code=status_code, body=body)
 
     def to_aiohttp_response(self) -> web.Response:
         """转换为 aiohttp 响应"""
-        return web.json_response(
-            self.body,
-            status=self.status_code,
-            headers=self.headers
-        )
+        return web.json_response(self.body, status=self.status_code, headers=self.headers)
 
 
 class APIGateway:
@@ -200,8 +189,8 @@ class APIGateway:
         self,
         oauth2_server: OAuth2Server,
         rate_limiter: RateLimiter,
-        cors_origins: List[str] = None,
-        enable_trailing_slash: bool = True
+        cors_origins: list[str] = None,
+        enable_trailing_slash: bool = True,
     ):
         """
         初始化 API 网关
@@ -214,8 +203,8 @@ class APIGateway:
         """
         self._oauth2_server = oauth2_server
         self._rate_limiter = rate_limiter
-        self._routes: Dict[str, APIRoute] = {}
-        self._cors_origins = cors_origins or ['*']
+        self._routes: dict[str, APIRoute] = {}
+        self._cors_origins = cors_origins or ["*"]
         self._enable_trailing_slash = enable_trailing_slash
         self._app = web.Application()
         self._setup_middleware()
@@ -231,29 +220,22 @@ class APIGateway:
 
         # 为 aiohttp 注册路由处理器
         for method in route.methods:
-            self._app.router.add_route(
-                method.value,
-                route.path,
-                self._create_handler(route)
-            )
+            self._app.router.add_route(method.value, route.path, self._create_handler(route))
 
     def _create_handler(self, route: APIRoute) -> Callable:
         """创建 aiohttp 处理器"""
+
         async def handler(request: web.Request) -> web.Response:
             # 1. 限流检查
             if route.rate_limit:
                 client_ip = request.remote or "unknown"
                 allowed = self._rate_limiter.is_allowed(
-                    client_ip=client_ip,
-                    route_path=route.path,
-                    config=route.rate_limit
+                    client_ip=client_ip, route_path=route.path, config=route.rate_limit
                 )
 
                 if not allowed:
                     return APIResponse.error(
-                        "Too Many Requests",
-                        status_code=429,
-                        code='rate_limit_exceeded'
+                        "Too Many Requests", status_code=429, code="rate_limit_exceeded"
                     ).to_aiohttp_response()
 
             # 2. 认证检查
@@ -263,44 +245,44 @@ class APIGateway:
                     return APIResponse.error(
                         "Unauthorized",
                         status_code=401,
-                        code='missing_token',
-                        details={'message': 'Missing authentication token'}
+                        code="missing_token",
+                        details={"message": "Missing authentication token"},
                     ).to_aiohttp_response()
 
                 try:
                     user = self._oauth2_server.validate_token(token)
-                    request['user'] = user
+                    request["user"] = user
 
                     # 3. 范围检查
                     if route.scopes and not route.scopes.issubset(user.scopes):
                         return APIResponse.error(
                             "Forbidden",
                             status_code=403,
-                            code='insufficient_scope',
-                            details={'message': 'Insufficient scope'}
+                            code="insufficient_scope",
+                            details={"message": "Insufficient scope"},
                         ).to_aiohttp_response()
 
                 except AuthenticationError as e:
                     return APIResponse.error(
                         "Unauthorized",
                         status_code=401,
-                        code=e.code or 'authentication_failed',
-                        details={'message': str(e)}
+                        code=e.code or "authentication_failed",
+                        details={"message": str(e)},
                     ).to_aiohttp_response()
 
             # 4. 提取路径参数
             path_params = route.match(request.path) or {}
-            request['path_params'] = path_params
+            request["path_params"] = path_params
 
             # 5. 解析请求体
             body = None
-            if request.method in ['POST', 'PUT', 'PATCH']:
+            if request.method in ["POST", "PUT", "PATCH"]:
                 try:
                     body = await request.json()
                 except json.JSONDecodeError:
                     try:
                         text = await request.text()
-                        body = {'raw': text}
+                        body = {"raw": text}
                     except Exception:
                         body = {}
 
@@ -326,8 +308,8 @@ class APIGateway:
                 return APIResponse.error(
                     "Internal Server Error",
                     status_code=500,
-                    code='internal_error',
-                    details={'message': str(e)}
+                    code="internal_error",
+                    details={"message": str(e)},
                 ).to_aiohttp_response()
 
         return handler
@@ -347,17 +329,15 @@ class APIGateway:
                 return APIResponse.error(
                     "Internal Server Error",
                     status_code=500,
-                    code='internal_error',
-                    details={'message': str(e)}
+                    code="internal_error",
+                    details={"message": str(e)},
                 ).to_aiohttp_response()
 
         @web.middleware
         async def cors_middleware(request: web.Request, handler):
             """CORS 中间件"""
-            if request.method == 'OPTIONS':
-                return web.Response(
-                    headers=self._get_cors_headers()
-                )
+            if request.method == "OPTIONS":
+                return web.Response(headers=self._get_cors_headers())
 
             response = await handler(request)
             for key, value in self._get_cors_headers().items():
@@ -368,30 +348,28 @@ class APIGateway:
         @web.middleware
         async def request_logging_middleware(request: web.Request, handler):
             """请求日志中间件"""
-            start_time = aiohttp.web.time.time() if hasattr(aiohttp.web, 'time') else time.time()
+            start_time = aiohttp.web.time.time() if hasattr(aiohttp.web, "time") else time.time()
 
             try:
                 response = await handler(request)
 
                 elapsed = (time.time() - start_time) * 1000  # ms
                 logger.info(
-                    f"{request.method} {request.path} - "
-                    f"{response.status} - {elapsed:.2f}ms"
+                    f"{request.method} {request.path} - " f"{response.status} - {elapsed:.2f}ms"
                 )
 
                 return response
-            except Exception as e:
+            except Exception:
                 logger.exception(f"Request failed: {request.method} {request.path}")
                 raise
 
-        import aiohttp
         import time
 
-        self._app.middlewares.extend([
-            error_middleware,
-            cors_middleware,
-            request_logging_middleware
-        ])
+        import aiohttp
+
+        self._app.middlewares.extend(
+            [error_middleware, cors_middleware, request_logging_middleware]
+        )
 
     def _find_route(self, path: str, method: str) -> Optional[APIRoute]:
         """查找匹配的路由"""
@@ -404,21 +382,23 @@ class APIGateway:
 
     def _extract_token(self, request: web.Request) -> Optional[str]:
         """从请求头提取令牌"""
-        auth_header = request.headers.get('Authorization', '')
-        if auth_header.startswith('Bearer '):
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
             return auth_header[7:]
         return None
 
-    def _get_cors_headers(self) -> Dict[str, str]:
+    def _get_cors_headers(self) -> dict[str, str]:
         """获取 CORS 头"""
         return {
-            'Access-Control-Allow-Origin': self._cors_origins[0] if len(self._cors_origins) == 1 else '*',
-            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-            'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
-            'Access-Control-Max-Age': '86400',
+            "Access-Control-Allow-Origin": self._cors_origins[0]
+            if len(self._cors_origins) == 1
+            else "*",
+            "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
+            "Access-Control-Max-Age": "86400",
         }
 
-    async def start(self, host: str = '0.0.0.0', port: int = 8080):
+    async def start(self, host: str = "0.0.0.0", port: int = 8080):
         """
         启动 API 网关
 
@@ -442,7 +422,7 @@ class APIGateway:
         """获取底层 aiohttp 应用"""
         return self._app
 
-    def get_openapi_spec(self) -> Dict:
+    def get_openapi_spec(self) -> dict:
         """
         获取 OpenAPI 3.0 规范
 
@@ -450,25 +430,19 @@ class APIGateway:
             OpenAPI 规范字典
         """
         spec = {
-            'openapi': '3.0.0',
-            'info': {
-                'title': 'SharedBrain Gateway API',
-                'version': '1.0.0',
-                'description': 'D-Gateway RESTful API'
+            "openapi": "3.0.0",
+            "info": {
+                "title": "SharedBrain Gateway API",
+                "version": "1.0.0",
+                "description": "D-Gateway RESTful API",
             },
-            'servers': [
-                {'url': '/api/v1'}
-            ],
-            'paths': {},
-            'components': {
-                'securitySchemes': {
-                    'BearerAuth': {
-                        'type': 'http',
-                        'scheme': 'bearer',
-                        'bearerFormat': 'JWT'
-                    }
+            "servers": [{"url": "/api/v1"}],
+            "paths": {},
+            "components": {
+                "securitySchemes": {
+                    "BearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
                 }
-            }
+            },
         }
 
         # 添加路径
@@ -477,25 +451,25 @@ class APIGateway:
 
             for method in route.methods:
                 method_spec = {
-                    'summary': route.description or f'{method.value} {route.path}',
-                    'tags': route.tags,
-                    'responses': {
-                        '200': {'description': 'Success'},
-                        '400': {'description': 'Bad Request'},
-                        '401': {'description': 'Unauthorized'},
-                        '403': {'description': 'Forbidden'},
-                        '404': {'description': 'Not Found'},
-                        '429': {'description': 'Too Many Requests'},
-                        '500': {'description': 'Internal Server Error'}
-                    }
+                    "summary": route.description or f"{method.value} {route.path}",
+                    "tags": route.tags,
+                    "responses": {
+                        "200": {"description": "Success"},
+                        "400": {"description": "Bad Request"},
+                        "401": {"description": "Unauthorized"},
+                        "403": {"description": "Forbidden"},
+                        "404": {"description": "Not Found"},
+                        "429": {"description": "Too Many Requests"},
+                        "500": {"description": "Internal Server Error"},
+                    },
                 }
 
                 if route.auth_required:
-                    method_spec['security'] = [{'BearerAuth': route.scopes}]
+                    method_spec["security"] = [{"BearerAuth": route.scopes}]
 
                 path_spec[method.value.lower()] = method_spec
 
-            spec['paths'][route.path] = path_spec
+            spec["paths"][route.path] = path_spec
 
         return spec
 
@@ -505,8 +479,7 @@ _global_api_gateway: Optional[APIGateway] = None
 
 
 def get_api_gateway(
-    oauth2_server: OAuth2Server = None,
-    rate_limiter: RateLimiter = None
+    oauth2_server: OAuth2Server = None, rate_limiter: RateLimiter = None
 ) -> APIGateway:
     """获取全局 API 网关实例"""
     global _global_api_gateway
@@ -516,6 +489,6 @@ def get_api_gateway(
 
         _global_api_gateway = APIGateway(
             oauth2_server=oauth2_server or get_oauth2_server(),
-            rate_limiter=rate_limiter or get_rate_limiter()
+            rate_limiter=rate_limiter or get_rate_limiter(),
         )
     return _global_api_gateway

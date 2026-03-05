@@ -3,6 +3,7 @@ Symphony Protocol Agent 匹配器测试
 """
 
 import pytest
+
 from organs.D_Execution.organs.symphony.agent_matcher import (
     AgentMatcher,
     create_agent_profile,
@@ -21,10 +22,10 @@ class TestAgentMatcherInitialization:
     def test_initial_state(self):
         """测试初始状态"""
         matcher = AgentMatcher()
-        assert matcher._score_weights['capability'] == 0.50
-        assert matcher._score_weights['performance'] == 0.25
-        assert matcher._score_weights['load'] == 0.15
-        assert matcher._score_weights['specialization'] == 0.10
+        assert matcher._score_weights["capability"] == 0.50
+        assert matcher._score_weights["performance"] == 0.25
+        assert matcher._score_weights["load"] == 0.15
+        assert matcher._score_weights["specialization"] == 0.10
 
 
 class TestAgentMatcherMatch:
@@ -37,12 +38,11 @@ class TestAgentMatcherMatch:
         agent = AgentProfile(
             agent_id="agent_001",
             capabilities={AgentCapability.CODE_GENERATION: 0.9},
-            current_load=0.3
+            current_load=0.3,
         )
 
         task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task_001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         matched_agent, result = matcher.match(task, [agent])
@@ -60,18 +60,17 @@ class TestAgentMatcherMatch:
             AgentProfile(
                 agent_id="agent_low",
                 capabilities={AgentCapability.CODE_GENERATION: 0.3},
-                current_load=0.8
+                current_load=0.8,
             ),
             AgentProfile(
                 agent_id="agent_high",
                 capabilities={AgentCapability.CODE_GENERATION: 0.9},
-                current_load=0.2
+                current_load=0.2,
             ),
         ]
 
         task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task_001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         matched_agent, result = matcher.match(task, agents)
@@ -84,8 +83,7 @@ class TestAgentMatcherMatch:
         matcher = AgentMatcher()
 
         task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task_001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         with pytest.raises(ValueError, match="Agent 池为空"):
@@ -99,18 +97,17 @@ class TestAgentMatcherMatch:
             AgentProfile(
                 agent_id="agent_general",
                 capabilities={AgentCapability.CODE_GENERATION: 0.8},
-                specialization=None
+                specialization=None,
             ),
             AgentProfile(
                 agent_id="agent_specialist",
                 capabilities={AgentCapability.CODE_GENERATION: 0.8},
-                specialization="code"  # 与 task_id 前缀匹配
+                specialization="code",  # 与 task_id 前缀匹配
             ),
         ]
 
         task = TaskRequirement(
-            task_id="code_task_001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="code_task_001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         matched_agent, result = matcher.match(task, agents)
@@ -128,45 +125,35 @@ class TestAgentMatcherScoreCalculation:
 
         agent = AgentProfile(
             agent_id="agent_001",
-            capabilities={
-                AgentCapability.CODE_GENERATION: 0.9,
-                AgentCapability.TEST_WRITING: 0.7
-            }
+            capabilities={AgentCapability.CODE_GENERATION: 0.9, AgentCapability.TEST_WRITING: 0.7},
         )
 
         task = TaskRequirement(
             task_id="task_001",
-            required_capabilities={
-                AgentCapability.CODE_GENERATION,
-                AgentCapability.TEST_WRITING
-            }
+            required_capabilities={AgentCapability.CODE_GENERATION, AgentCapability.TEST_WRITING},
         )
 
         score, breakdown = matcher._calculate_match_score(task, agent)
 
-        assert 'capability' in breakdown
-        assert 'performance' in breakdown
-        assert 'load' in breakdown
-        assert 'specialization' in breakdown
-        assert breakdown['capability'] == 0.8  # (0.9 + 0.7) / 2
+        assert "capability" in breakdown
+        assert "performance" in breakdown
+        assert "load" in breakdown
+        assert "specialization" in breakdown
+        assert breakdown["capability"] == 0.8  # (0.9 + 0.7) / 2
 
     def test_capability_score_empty_requirements(self):
         """测试空需求的能力评分"""
         matcher = AgentMatcher()
 
         agent = AgentProfile(
-            agent_id="agent_001",
-            capabilities={AgentCapability.CODE_GENERATION: 0.9}
+            agent_id="agent_001", capabilities={AgentCapability.CODE_GENERATION: 0.9}
         )
 
-        task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="task_001", required_capabilities=set())
 
         score, breakdown = matcher._calculate_match_score(task, agent)
 
-        assert breakdown['capability'] == 0.5  # 默认中等评分
+        assert breakdown["capability"] == 0.5  # 默认中等评分
 
     def test_performance_score(self):
         """测试绩效评分"""
@@ -175,145 +162,95 @@ class TestAgentMatcherScoreCalculation:
         agent = AgentProfile(
             agent_id="agent_001",
             capabilities={},
-            historical_performance={
-                'task_1': 0.8,
-                'task_2': 0.9,
-                'task_3': 0.85
-            }
+            historical_performance={"task_1": 0.8, "task_2": 0.9, "task_3": 0.85},
         )
 
-        task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="task_001", required_capabilities=set())
 
         score, breakdown = matcher._calculate_match_score(task, agent)
 
-        assert breakdown['performance'] > 0.8
+        assert breakdown["performance"] > 0.8
 
     def test_performance_score_empty(self):
         """测试空绩效的评分"""
         matcher = AgentMatcher()
 
-        agent = AgentProfile(
-            agent_id="agent_001",
-            capabilities={}
-        )
+        agent = AgentProfile(agent_id="agent_001", capabilities={})
 
-        task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="task_001", required_capabilities=set())
 
         score, breakdown = matcher._calculate_match_score(task, agent)
 
-        assert breakdown['performance'] == 0.5  # 默认中等评分
+        assert breakdown["performance"] == 0.5  # 默认中等评分
 
     def test_load_score(self):
         """测试负载评分"""
         matcher = AgentMatcher()
 
-        agent_low_load = AgentProfile(
-            agent_id="agent_low",
-            capabilities={},
-            current_load=0.1
-        )
+        agent_low_load = AgentProfile(agent_id="agent_low", capabilities={}, current_load=0.1)
 
-        agent_high_load = AgentProfile(
-            agent_id="agent_high",
-            capabilities={},
-            current_load=0.9
-        )
+        agent_high_load = AgentProfile(agent_id="agent_high", capabilities={}, current_load=0.9)
 
-        task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="task_001", required_capabilities=set())
 
         _, low_breakdown = matcher._calculate_match_score(task, agent_low_load)
         _, high_breakdown = matcher._calculate_match_score(task, agent_high_load)
 
         # 低负载应该有更高的负载评分
-        assert low_breakdown['load'] > high_breakdown['load']
-        assert low_breakdown['load'] == 0.9  # 1.0 - 0.1
-        assert high_breakdown['load'] == 0.1  # 1.0 - 0.9
+        assert low_breakdown["load"] > high_breakdown["load"]
+        assert low_breakdown["load"] == 0.9  # 1.0 - 0.1
+        assert high_breakdown["load"] == 0.1  # 1.0 - 0.9
 
     def test_specialization_score_perfect_match(self):
         """测试专业完全匹配"""
         matcher = AgentMatcher()
 
-        agent = AgentProfile(
-            agent_id="agent_001",
-            capabilities={},
-            specialization="code"
-        )
+        agent = AgentProfile(agent_id="agent_001", capabilities={}, specialization="code")
 
-        task = TaskRequirement(
-            task_id="code_task_001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="code_task_001", required_capabilities=set())
 
         _, breakdown = matcher._calculate_match_score(task, agent)
 
-        assert breakdown['specialization'] == 1.0
+        assert breakdown["specialization"] == 1.0
 
     def test_specialization_score_partial_match(self):
         """测试专业部分匹配"""
         matcher = AgentMatcher()
 
         agent = AgentProfile(
-            agent_id="agent_001",
-            capabilities={},
-            specialization="code_generation"
+            agent_id="agent_001", capabilities={}, specialization="code_generation"
         )
 
-        task = TaskRequirement(
-            task_id="code_task_001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="code_task_001", required_capabilities=set())
 
         _, breakdown = matcher._calculate_match_score(task, agent)
 
         # 部分相关
-        assert breakdown['specialization'] == 0.7
+        assert breakdown["specialization"] == 0.7
 
     def test_specialization_score_no_match(self):
         """测试专业不匹配"""
         matcher = AgentMatcher()
 
-        agent = AgentProfile(
-            agent_id="agent_001",
-            capabilities={},
-            specialization="documentation"
-        )
+        agent = AgentProfile(agent_id="agent_001", capabilities={}, specialization="documentation")
 
-        task = TaskRequirement(
-            task_id="code_task_001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="code_task_001", required_capabilities=set())
 
         _, breakdown = matcher._calculate_match_score(task, agent)
 
-        assert breakdown['specialization'] == 0.3
+        assert breakdown["specialization"] == 0.3
 
     def test_specialization_score_empty(self):
         """测试无专业领域的评分"""
         matcher = AgentMatcher()
 
-        agent = AgentProfile(
-            agent_id="agent_001",
-            capabilities={},
-            specialization=None
-        )
+        agent = AgentProfile(agent_id="agent_001", capabilities={}, specialization=None)
 
-        task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="task_001", required_capabilities=set())
 
         _, breakdown = matcher._calculate_match_score(task, agent)
 
-        assert breakdown['specialization'] == 0.5  # 默认中等评分
+        assert breakdown["specialization"] == 0.5  # 默认中等评分
 
 
 class TestAgentMatcherMultipleTasks:
@@ -327,12 +264,12 @@ class TestAgentMatcherMultipleTasks:
             AgentProfile(
                 agent_id="agent_001",
                 capabilities={AgentCapability.CODE_GENERATION: 0.9},
-                current_load=0.0
+                current_load=0.0,
             ),
             AgentProfile(
                 agent_id="agent_002",
                 capabilities={AgentCapability.CODE_GENERATION: 0.8},
-                current_load=0.0
+                current_load=0.0,
             ),
         ]
 
@@ -340,26 +277,26 @@ class TestAgentMatcherMultipleTasks:
             TaskRequirement(
                 task_id="task_001",
                 required_capabilities={AgentCapability.CODE_GENERATION},
-                priority=10
+                priority=10,
             ),
             TaskRequirement(
                 task_id="task_002",
                 required_capabilities={AgentCapability.CODE_GENERATION},
-                priority=5
+                priority=5,
             ),
             TaskRequirement(
                 task_id="task_003",
                 required_capabilities={AgentCapability.CODE_GENERATION},
-                priority=8
+                priority=8,
             ),
         ]
 
         assignments = matcher.match_multiple(tasks, agents, max_assignments_per_agent=2)
 
         assert len(assignments) == 3
-        assert 'task_001' in assignments
-        assert 'task_002' in assignments
-        assert 'task_003' in assignments
+        assert "task_001" in assignments
+        assert "task_002" in assignments
+        assert "task_003" in assignments
 
     def test_match_multiple_with_limit(self):
         """测试带限制的匹配"""
@@ -373,9 +310,15 @@ class TestAgentMatcherMultipleTasks:
         ]
 
         tasks = [
-            TaskRequirement(task_id="task_001", required_capabilities={AgentCapability.CODE_GENERATION}),
-            TaskRequirement(task_id="task_002", required_capabilities={AgentCapability.CODE_GENERATION}),
-            TaskRequirement(task_id="task_003", required_capabilities={AgentCapability.CODE_GENERATION}),
+            TaskRequirement(
+                task_id="task_001", required_capabilities={AgentCapability.CODE_GENERATION}
+            ),
+            TaskRequirement(
+                task_id="task_002", required_capabilities={AgentCapability.CODE_GENERATION}
+            ),
+            TaskRequirement(
+                task_id="task_003", required_capabilities={AgentCapability.CODE_GENERATION}
+            ),
         ]
 
         # 限制每个 Agent 最多 1 个任务
@@ -408,8 +351,7 @@ class TestAgentMatcherRanking:
         ]
 
         task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task_001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         rankings = matcher.get_agent_ranking(task, agents)
@@ -440,8 +382,7 @@ class TestAgentMatcherGapAnalysis:
         ]
 
         task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task_001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         gaps = matcher.get_capability_gap(task, agents)
@@ -455,8 +396,7 @@ class TestAgentMatcherGapAnalysis:
         matcher = AgentMatcher()
 
         task = TaskRequirement(
-            task_id="task_001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task_001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         gaps = matcher.get_capability_gap(task, [])
@@ -471,11 +411,8 @@ class TestUtilityFunctions:
         """测试创建 Agent 画像"""
         profile = create_agent_profile(
             agent_id="agent_001",
-            capabilities={
-                'code_generation': 0.9,
-                'code_review': 0.7
-            },
-            specialization="backend"
+            capabilities={"code_generation": 0.9, "code_review": 0.7},
+            specialization="backend",
         )
 
         assert profile.agent_id == "agent_001"
@@ -488,22 +425,22 @@ class TestUtilityFunctions:
         profile = create_agent_profile(
             agent_id="agent_001",
             capabilities={
-                'code_generation': 0.9,
-                'invalid_capability': 0.5  # 无效能力
-            }
+                "code_generation": 0.9,
+                "invalid_capability": 0.5,  # 无效能力
+            },
         )
 
         assert profile.agent_id == "agent_001"
         assert AgentCapability.CODE_GENERATION in profile.capabilities
-        assert 'invalid_capability' not in profile.capabilities
+        assert "invalid_capability" not in profile.capabilities
 
     def test_create_task_requirement(self):
         """测试创建任务需求"""
         task = create_task_requirement(
             task_id="task_001",
-            required_capabilities=['code_generation', 'test_writing'],
+            required_capabilities=["code_generation", "test_writing"],
             complexity=7,
-            priority=8
+            priority=8,
         )
 
         assert task.task_id == "task_001"
@@ -515,10 +452,9 @@ class TestUtilityFunctions:
     def test_create_task_requirement_invalid_capability(self):
         """测试创建任务需求（含无效能力）"""
         task = create_task_requirement(
-            task_id="task_001",
-            required_capabilities=['code_generation', 'invalid_capability']
+            task_id="task_001", required_capabilities=["code_generation", "invalid_capability"]
         )
 
         assert task.task_id == "task_001"
         assert AgentCapability.CODE_GENERATION in task.required_capabilities
-        assert 'invalid_capability' not in task.required_capabilities
+        assert "invalid_capability" not in task.required_capabilities

@@ -19,20 +19,22 @@ Tags:
 # 💚 HealthMonitor - The health monitoring system
 # Purpose: Monitor system health and provide health checks
 
-import time
 import threading
-from datetime import datetime
-from typing import Any, Dict, List, Optional, Callable
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any, Optional
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
     import os
     import sys
+
     sys.path.insert(0, os.environ["BOS_ROOT"])
 else:
     import os
     import sys
+
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
@@ -41,9 +43,10 @@ from nucleus.interfaces import IOrgan
 @dataclass
 class HealthCheckResult:
     """Result of a health check"""
+
     component: str
     status: str  # 'healthy', 'degraded', 'unhealthy'
-    details: Dict[str, Any]
+    details: dict[str, Any]
     timestamp: float
     duration_ms: float
 
@@ -59,7 +62,7 @@ class HealthMonitor(IOrgan):
     - Trigger alerts for unhealthy components
     """
 
-    def __init__(self, config: Optional[Dict[str, any]] = None):
+    def __init__(self, config: Optional[dict[str, any]] = None):
         """
         Initialize the HealthMonitor.
 
@@ -77,10 +80,10 @@ class HealthMonitor(IOrgan):
         self.health_threshold = self.config.get("health_threshold", 0.7)  # 70% healthy
 
         # Registered health check functions
-        self.health_checks: Dict[str, Callable[[], Dict[str, Any]]] = {}
+        self.health_checks: dict[str, Callable[[], dict[str, Any]]] = {}
 
         # Health history
-        self.health_history: List[HealthCheckResult] = []
+        self.health_history: list[HealthCheckResult] = []
 
         # Threading for background monitoring
         self.monitor_thread: Optional[threading.Thread] = None
@@ -102,7 +105,9 @@ class HealthMonitor(IOrgan):
         self.status = "SHUTDOWN"
         print(f"[HealthMonitor] {self.organ_id} shutdown")
 
-    def register_health_check(self, component_name: str, check_func: Callable[[], Dict[str, Any]]) -> None:
+    def register_health_check(
+        self, component_name: str, check_func: Callable[[], dict[str, Any]]
+    ) -> None:
         """Register a health check function for a component."""
         self.health_checks[component_name] = check_func
 
@@ -121,7 +126,7 @@ class HealthMonitor(IOrgan):
                 status="unknown",
                 details={"error": f"No health check registered for {component_name}"},
                 timestamp=time.time(),
-                duration_ms=(time.time() - start_time) * 1000
+                duration_ms=(time.time() - start_time) * 1000,
             )
 
         try:
@@ -135,10 +140,7 @@ class HealthMonitor(IOrgan):
 
         except Exception as e:
             status = "unhealthy"
-            details = {
-                "error": str(e),
-                "traceback": __import__('traceback').format_exc()
-            }
+            details = {"error": str(e), "traceback": __import__("traceback").format_exc()}
 
         duration_ms = (time.time() - start_time) * 1000
 
@@ -147,7 +149,7 @@ class HealthMonitor(IOrgan):
             status=status,
             details=details,
             timestamp=time.time(),
-            duration_ms=duration_ms
+            duration_ms=duration_ms,
         )
 
         # Store in history (keep last 100 checks)
@@ -157,14 +159,14 @@ class HealthMonitor(IOrgan):
 
         return result
 
-    def run_all_health_checks(self) -> Dict[str, HealthCheckResult]:
+    def run_all_health_checks(self) -> dict[str, HealthCheckResult]:
         """Run all registered health checks."""
         results = {}
         for component in self.health_checks:
             results[component] = self.run_single_health_check(component)
         return results
 
-    def get_health_status(self) -> Dict[str, Any]:
+    def get_health_status(self) -> dict[str, Any]:
         """Get aggregated health status."""
         all_results = self.run_all_health_checks()
 
@@ -185,11 +187,14 @@ class HealthMonitor(IOrgan):
             "healthy_components": healthy_count,
             "unhealthy_components": total_count - healthy_count,
             "timestamp": time.time(),
-            "results": {comp: {
-                "status": result.status,
-                "details": result.details,
-                "duration_ms": result.duration_ms
-            } for comp, result in all_results.items()}
+            "results": {
+                comp: {
+                    "status": result.status,
+                    "details": result.details,
+                    "duration_ms": result.duration_ms,
+                }
+                for comp, result in all_results.items()
+            },
         }
 
     def start_monitoring(self) -> None:
@@ -229,7 +234,9 @@ class HealthMonitor(IOrgan):
                 return result
         return None
 
-    def get_health_history(self, component_name: Optional[str] = None, limit: int = 10) -> List[HealthCheckResult]:
+    def get_health_history(
+        self, component_name: Optional[str] = None, limit: int = 10
+    ) -> list[HealthCheckResult]:
         """Get health check history."""
         if component_name:
             history = [r for r in self.health_history if r.component == component_name]
@@ -239,6 +246,6 @@ class HealthMonitor(IOrgan):
         return history[-limit:]
 
 
-def get_health_monitor(config: Optional[Dict[str, any]] = None) -> HealthMonitor:
+def get_health_monitor(config: Optional[dict[str, any]] = None) -> HealthMonitor:
     """Get a HealthMonitor instance."""
     return HealthMonitor(config)

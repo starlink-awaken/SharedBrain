@@ -4,68 +4,60 @@
 测试所有异常类的继承关系、上下文携带和序列化功能。
 """
 
-import pytest
 from datetime import datetime
 
 from nucleus.Z_Microkernel.organs.exceptions import (
-    # 基类
-    SharedBrainException,
-    ErrorContext,
-    ErrorSeverity,
-    ErrorCategory,
-
+    A2AProtocolError,
     # Architecture Exceptions
     ArchitectureException,
-    LayerViolationException,
-    MembraneException,
-    ProtocolException,
-    RuleViolationException,
-
-    # Resource Exceptions
-    ResourceException,
-    InsufficientEnergyError,
-    QueueFullError,
-    StorageException,
-    DiskQuotaExceededError,
-    SessionStorageError,
-    LockException,
-    OptimisticLockError,
-    WorkerLockError,
-    StarvationError,
-
-    # Security Exceptions
-    SecurityException,
     AuthorizationError,
-    PermissionException,
-    SandboxSecurityError,
-
-    # Validation Exceptions
-    ValidationException,
-    URIException,
-    URIFormatError,
-    URISchemaViolation,
-    URIParseError,
-    ValidationError,
-    SchemaViolationException,
-
-    # Execution Exceptions
-    ExecutionException,
-    WorkerException,
-    TaskException,
-    SchedulerException,
-    MappingError,
-
     # Communication Exceptions
     CommunicationException,
-    A2AProtocolError,
-    MessageDeliveryError,
-    RoutingException,
-
+    DiskQuotaExceededError,
+    ErrorCategory,
+    ErrorContext,
+    ErrorSeverity,
+    # Execution Exceptions
+    ExecutionException,
+    InitializationError,
+    InsufficientEnergyError,
+    LayerViolationException,
     # Lifecycle Exceptions
     LifecycleException,
-    InitializationError,
+    LockException,
+    MappingError,
+    MembraneException,
+    MessageDeliveryError,
+    OptimisticLockError,
+    PermissionException,
+    ProtocolException,
+    QueueFullError,
+    # Resource Exceptions
+    ResourceException,
+    RoutingException,
+    RuleViolationException,
+    SandboxSecurityError,
+    SchedulerException,
+    SchemaViolationException,
+    # Security Exceptions
+    SecurityException,
+    SessionStorageError,
+    # 基类
+    SharedBrainException,
     ShutdownError,
+    StarvationError,
     StateTransitionError,
+    StorageException,
+    TaskException,
+    URIException,
+    URIFormatError,
+    URIParseError,
+    URISchemaViolation,
+    ValidationError,
+    # Validation Exceptions
+    ValidationException,
+    WorkerException,
+    WorkerLockError,
 )
 
 
@@ -80,7 +72,7 @@ class TestErrorContext:
             operation="test_operation",
             severity=ErrorSeverity.ERROR,
             category=ErrorCategory.ARCHITECTURE,
-            error_code="TEST_001"
+            error_code="TEST_001",
         )
 
         assert context.component == "test_component"
@@ -101,7 +93,7 @@ class TestErrorContext:
             error_code="SEC_AUTH_001",
             details={"user_id": "user123", "action": "delete"},
             correlation_id="corr-123",
-            causation_id="cause-456"
+            causation_id="cause-456",
         )
 
         assert context.details["user_id"] == "user123"
@@ -117,7 +109,7 @@ class TestErrorContext:
             severity=ErrorSeverity.WARNING,
             category=ErrorCategory.RESOURCE,
             error_code="RES_ENERGY_001",
-            details={"balance": 50, "required": 100}
+            details={"balance": 50, "required": 100},
         )
 
         result = context.to_dict()
@@ -157,7 +149,7 @@ class TestSharedBrainException:
             operation="test_op",
             severity=ErrorSeverity.ERROR,
             category=ErrorCategory.EXECUTION,
-            error_code="TEST_001"
+            error_code="TEST_001",
         )
         exc = SharedBrainException("Error with context", context=context)
 
@@ -210,8 +202,8 @@ class TestArchitectureExceptions:
                 operation="layer_check",
                 severity=ErrorSeverity.CRITICAL,
                 category=ErrorCategory.ARCHITECTURE,
-                error_code="ARCH_LAYER_001"
-            ).with_context(actor_layer=3, target_layer=1)
+                error_code="ARCH_LAYER_001",
+            ).with_context(actor_layer=3, target_layer=1),
         )
 
         assert isinstance(exc, ArchitectureException)
@@ -252,8 +244,8 @@ class TestResourceExceptions:
                 operation="consume",
                 severity=ErrorSeverity.ERROR,
                 category=ErrorCategory.RESOURCE,
-                error_code="RES_ENERGY_001"
-            ).with_context(balance=50, required=100)
+                error_code="RES_ENERGY_001",
+            ).with_context(balance=50, required=100),
         )
 
         assert isinstance(exc, ResourceException)
@@ -305,8 +297,8 @@ class TestSecurityExceptions:
                 operation="authorize",
                 severity=ErrorSeverity.CRITICAL,
                 category=ErrorCategory.SECURITY,
-                error_code="SEC_AUTH_001"
-            ).with_context(user_id="user123", action="delete")
+                error_code="SEC_AUTH_001",
+            ).with_context(user_id="user123", action="delete"),
         )
 
         assert isinstance(exc, SecurityException)
@@ -434,39 +426,57 @@ class TestExceptionInheritance:
         """测试所有异常都继承自 SharedBrainException"""
         all_exceptions = [
             # Architecture
-            ArchitectureException, LayerViolationException,
-            MembraneException, ProtocolException, RuleViolationException,
-
+            ArchitectureException,
+            LayerViolationException,
+            MembraneException,
+            ProtocolException,
+            RuleViolationException,
             # Resource
-            ResourceException, InsufficientEnergyError, QueueFullError,
-            StorageException, DiskQuotaExceededError, SessionStorageError,
-            LockException, OptimisticLockError, WorkerLockError, StarvationError,
-
+            ResourceException,
+            InsufficientEnergyError,
+            QueueFullError,
+            StorageException,
+            DiskQuotaExceededError,
+            SessionStorageError,
+            LockException,
+            OptimisticLockError,
+            WorkerLockError,
+            StarvationError,
             # Security
-            SecurityException, AuthorizationError, PermissionException,
+            SecurityException,
+            AuthorizationError,
+            PermissionException,
             SandboxSecurityError,
-
             # Validation
-            ValidationException, URIException, URIFormatError,
-            URISchemaViolation, URIParseError, ValidationError,
+            ValidationException,
+            URIException,
+            URIFormatError,
+            URISchemaViolation,
+            URIParseError,
+            ValidationError,
             SchemaViolationException,
-
             # Execution
-            ExecutionException, WorkerException, TaskException,
-            SchedulerException, MappingError,
-
+            ExecutionException,
+            WorkerException,
+            TaskException,
+            SchedulerException,
+            MappingError,
             # Communication
-            CommunicationException, A2AProtocolError,
-            MessageDeliveryError, RoutingException,
-
+            CommunicationException,
+            A2AProtocolError,
+            MessageDeliveryError,
+            RoutingException,
             # Lifecycle
-            LifecycleException, InitializationError,
-            ShutdownError, StateTransitionError,
+            LifecycleException,
+            InitializationError,
+            ShutdownError,
+            StateTransitionError,
         ]
 
         for exc_class in all_exceptions:
-            assert issubclass(exc_class, SharedBrainException), \
-                f"{exc_class.__name__} does not inherit from SharedBrainException"
+            assert issubclass(
+                exc_class, SharedBrainException
+            ), f"{exc_class.__name__} does not inherit from SharedBrainException"
 
     def test_exception_categories_match_hierarchy(self):
         """测试异常类别与层次结构匹配"""

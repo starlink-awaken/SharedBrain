@@ -11,20 +11,20 @@ datasources:
     url: http://prometheus:9090
     isDefault: true
     editable: false
-    
+
     # 健康检查
     jsonData:
       timeInterval: "5s"
       httpMethod: POST
       manageAlerts: true
       prometheusType: Prometheus
-      
+
   - name: Jaeger
     type: jaeger
     access: proxy
     url: http://jaeger:16686
     editable: false
-    
+
     jsonData:
       tracesToLogs:
         datasourceUid: "prometheus"

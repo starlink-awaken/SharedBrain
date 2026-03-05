@@ -14,11 +14,10 @@ Summary: 'D-Gateway Token Bucket Rate Limiter'
 ---
 """
 
+import threading
 import time
 from dataclasses import dataclass, field
-from typing import Dict, Optional, List
-from collections import defaultdict
-import threading
+from typing import Optional
 
 
 @dataclass
@@ -32,6 +31,7 @@ class RateLimitConfig:
         requests_per_hour: 每小时请求数
         burst: 突发请求数
     """
+
     requests_per_second: Optional[int] = None
     requests_per_minute: Optional[int] = None
     requests_per_hour: Optional[int] = None
@@ -45,13 +45,13 @@ class RateLimitConfig:
             (limit_value, limit_type) 元组
         """
         if self.requests_per_second:
-            return (self.requests_per_second, 'second')
+            return (self.requests_per_second, "second")
         elif self.requests_per_minute:
-            return (self.requests_per_minute, 'minute')
+            return (self.requests_per_minute, "minute")
         elif self.requests_per_hour:
-            return (self.requests_per_hour, 'hour')
+            return (self.requests_per_hour, "hour")
         else:
-            return (100, 'minute')  # 默认限制
+            return (100, "minute")  # 默认限制
 
 
 @dataclass
@@ -65,6 +65,7 @@ class TokenBucket:
     - 桶满时令牌溢出
     - 无令牌时请求被拒绝
     """
+
     capacity: int  # 桶容量 (最大令牌数)
     tokens: float  # 当前令牌数
     refill_rate: float  # 每秒补充令牌数
@@ -146,7 +147,7 @@ class RateLimiter:
         Args:
             cleanup_interval: 清理过期桶的间隔 (秒)
         """
-        self._buckets: Dict[str, TokenBucket] = {}
+        self._buckets: dict[str, TokenBucket] = {}
         self._lock = threading.Lock()
         self._cleanup_interval = cleanup_interval
         self._last_cleanup = time.time()
@@ -156,9 +157,11 @@ class RateLimiter:
 
     def _start_cleanup_thread(self):
         """启动后台清理线程"""
+
         def cleanup_loop():
             while True:
                 import time
+
                 time.sleep(self._cleanup_interval)
                 self._cleanup_old_buckets()
 
@@ -178,12 +181,7 @@ class RateLimiter:
             for key in keys_to_delete:
                 del self._buckets[key]
 
-    def is_allowed(
-        self,
-        client_ip: str,
-        route_path: str,
-        config: RateLimitConfig
-    ) -> bool:
+    def is_allowed(self, client_ip: str, route_path: str, config: RateLimitConfig) -> bool:
         """
         检查请求是否允许
 
@@ -207,11 +205,7 @@ class RateLimiter:
         # 尝试消费令牌
         return bucket.consume()
 
-    def _get_or_create_bucket(
-        self,
-        key: str,
-        config: RateLimitConfig
-    ) -> TokenBucket:
+    def _get_or_create_bucket(self, key: str, config: RateLimitConfig) -> TokenBucket:
         """
         获取或创建令牌桶
 
@@ -227,10 +221,10 @@ class RateLimiter:
                 # 选择最严格的限制
                 limit_value, limit_type = config.get_primary_limit()
 
-                if limit_type == 'second':
+                if limit_type == "second":
                     capacity = limit_value + config.burst
                     refill_rate = float(limit_value)
-                elif limit_type == 'minute':
+                elif limit_type == "minute":
                     capacity = limit_value + config.burst
                     refill_rate = limit_value / 60.0
                 else:  # hour
@@ -240,12 +234,12 @@ class RateLimiter:
                 self._buckets[key] = TokenBucket(
                     capacity=capacity,
                     tokens=capacity,  # 初始满桶
-                    refill_rate=refill_rate
+                    refill_rate=refill_rate,
                 )
 
             return self._buckets[key]
 
-    def get_bucket_info(self, client_ip: str, route_path: str) -> Optional[Dict]:
+    def get_bucket_info(self, client_ip: str, route_path: str) -> Optional[dict]:
         """
         获取限流桶信息
 
@@ -261,9 +255,9 @@ class RateLimiter:
             bucket = self._buckets.get(key)
             if bucket:
                 return {
-                    'available_tokens': bucket.get_available_tokens(),
-                    'capacity': bucket.capacity,
-                    'refill_rate': bucket.refill_rate
+                    "available_tokens": bucket.get_available_tokens(),
+                    "capacity": bucket.capacity,
+                    "refill_rate": bucket.refill_rate,
                 }
         return None
 

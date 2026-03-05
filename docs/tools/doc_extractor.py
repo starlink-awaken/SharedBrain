@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 try:
     import yaml
@@ -24,19 +24,21 @@ except ImportError:
 
 class DeclarationType(Enum):
     """声明类型"""
-    COMPONENT = "component"      # 组件（类、模块）
-    INTERFACE = "interface"      # 接口（方法签名）
-    PROTOCOL = "protocol"        # 协议（触发器、状态机）
-    CONFIG = "config"           # 配置（YAML schema）
-    CONSTRAINT = "constraint"   # 约束（规则、限制）
-    EVENT = "event"             # 事件（触发条件）
+
+    COMPONENT = "component"  # 组件（类、模块）
+    INTERFACE = "interface"  # 接口（方法签名）
+    PROTOCOL = "protocol"  # 协议（触发器、状态机）
+    CONFIG = "config"  # 配置（YAML schema）
+    CONSTRAINT = "constraint"  # 约束（规则、限制）
+    EVENT = "event"  # 事件（触发条件）
 
 
 class DeclarationStatus(Enum):
     """声明状态"""
-    DEFINED = "defined"          # 已定义
-    DEPRECATED = "deprecated"    # 已弃用
-    PROPOSED = "proposed"       # 提议中
+
+    DEFINED = "defined"  # 已定义
+    DEPRECATED = "deprecated"  # 已弃用
+    PROPOSED = "proposed"  # 提议中
 
 
 @dataclass
@@ -44,15 +46,15 @@ class Declaration:
     """架构声明"""
 
     # 基本信息
-    id: str                      # 唯一标识符 (e.g., "SymphonyStageManager")
-    type: DeclarationType        # 声明类型
-    status: DeclarationStatus    # 状态
-    source_file: Path           # 源文件路径
-    line_number: int            # 行号
+    id: str  # 唯一标识符 (e.g., "SymphonyStageManager")
+    type: DeclarationType  # 声明类型
+    status: DeclarationStatus  # 状态
+    source_file: Path  # 源文件路径
+    line_number: int  # 行号
 
     # 内容信息
-    name: str                   # 名称
-    description: str            # 描述
+    name: str  # 名称
+    description: str  # 描述
     parent: Optional[str] = None  # 父级声明 (用于嵌套结构)
 
     # 接口信息 (针对 interface 类型)
@@ -76,7 +78,7 @@ class Declaration:
 
     # 原始内容
     raw_content: str = ""
-    context_before: str = ""    # 上下文（用于定位）
+    context_before: str = ""  # 上下文（用于定位）
     context_after: str = ""
 
 
@@ -183,8 +185,9 @@ class DocStatementExtractor:
                     pass
         return {}
 
-    def _extract_class_declarations(self, content: str, lines: list[str],
-                                     source_file: Path) -> list[Declaration]:
+    def _extract_class_declarations(
+        self, content: str, lines: list[str], source_file: Path
+    ) -> list[Declaration]:
         """提取类/组件声明"""
         declarations = []
 
@@ -210,16 +213,17 @@ class DocStatementExtractor:
                         name=class_name,
                         description=self._extract_description(lines, i),
                         raw_content=line,
-                        context_before="\n".join(lines[max(0, i-3):i]),
-                        context_after="\n".join(lines[i+1:min(len(lines), i+10)]),
+                        context_before="\n".join(lines[max(0, i - 3) : i]),
+                        context_after="\n".join(lines[i + 1 : min(len(lines), i + 10)]),
                     )
                     declarations.append(decl)
                     break
 
         return declarations
 
-    def _extract_interface_declarations(self, content: str, lines: list[str],
-                                         source_file: Path) -> list[Declaration]:
+    def _extract_interface_declarations(
+        self, content: str, lines: list[str], source_file: Path
+    ) -> list[Declaration]:
         """提取接口声明"""
         declarations = []
 
@@ -253,8 +257,9 @@ class DocStatementExtractor:
 
         return declarations
 
-    def _extract_protocol_declarations(self, content: str, lines: list[str],
-                                        source_file: Path) -> list[Declaration]:
+    def _extract_protocol_declarations(
+        self, content: str, lines: list[str], source_file: Path
+    ) -> list[Declaration]:
         """提取协议声明（触发器、状态机）"""
         declarations = []
 
@@ -279,11 +284,13 @@ class DocStatementExtractor:
                     trigger_condition = match.group(2).strip()
                     trigger_action = match.group(3).strip()
 
-                    current_triggers.append({
-                        "name": trigger_name,
-                        "condition": trigger_condition,
-                        "action": trigger_action,
-                    })
+                    current_triggers.append(
+                        {
+                            "name": trigger_name,
+                            "condition": trigger_condition,
+                            "action": trigger_action,
+                        }
+                    )
                 elif line.strip().startswith("|---"):
                     # 表格分隔线，继续
                     pass
@@ -299,7 +306,7 @@ class DocStatementExtractor:
                             name="Protocol Triggers",
                             description="协议触发器定义",
                             triggers=current_triggers,
-                            raw_content="\n".join(lines[trigger_start_line:i+1]),
+                            raw_content="\n".join(lines[trigger_start_line : i + 1]),
                         )
                         declarations.append(decl)
                         current_triggers = []
@@ -307,8 +314,9 @@ class DocStatementExtractor:
 
         return declarations
 
-    def _extract_config_declarations(self, content: str, lines: list[str],
-                                      source_file: Path) -> list[Declaration]:
+    def _extract_config_declarations(
+        self, content: str, lines: list[str], source_file: Path
+    ) -> list[Declaration]:
         """提取配置声明（YAML schema）"""
         declarations = []
 
@@ -328,7 +336,7 @@ class DocStatementExtractor:
                         type=DeclarationType.CONFIG,
                         status=DeclarationStatus.DEFINED,
                         source_file=source_file,
-                        line_number=content[:match.start()].count("\n") + 1,
+                        line_number=content[: match.start()].count("\n") + 1,
                         name="Configuration Schema",
                         description="配置 Schema 定义",
                         constraints=[str(k) for k in config_data.keys()],
@@ -340,8 +348,9 @@ class DocStatementExtractor:
 
         return declarations
 
-    def _extract_constraint_declarations(self, content: str, lines: list[str],
-                                          source_file: Path) -> list[Declaration]:
+    def _extract_constraint_declarations(
+        self, content: str, lines: list[str], source_file: Path
+    ) -> list[Declaration]:
         """提取约束声明"""
         declarations = []
 
@@ -416,10 +425,12 @@ class DocStatementExtractor:
             param = param.strip()
             if ":" in param:
                 name, type_hint = param.split(":", 1)
-                parameters.append({
-                    "name": name.strip(),
-                    "type": type_hint.strip(),
-                })
+                parameters.append(
+                    {
+                        "name": name.strip(),
+                        "type": type_hint.strip(),
+                    }
+                )
             elif param:
                 parameters.append({"name": param.strip()})
 
@@ -428,7 +439,7 @@ class DocStatementExtractor:
     def export_ast(self, output_path: Path):
         """导出 AST 到 JSON"""
         import json
-        from datetime import datetime, date
+        from datetime import date, datetime
 
         def serialize_value(val):
             """序列化特殊类型"""

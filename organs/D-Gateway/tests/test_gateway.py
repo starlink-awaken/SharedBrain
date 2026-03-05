@@ -14,50 +14,48 @@ Summary: 'D-Gateway Unit Tests'
 ---
 """
 
+import asyncio
+import hashlib
+import hmac
+import json
+import time
 import unittest
 import unittest.mock
-import time
-import jwt
-import asyncio
-import hmac
-import hashlib
-import json
 from datetime import datetime, timedelta
-from typing import Dict, Any
+
+from organs.D_Gateway.organs.api_gateway import (
+    APIGateway,
+    APIResponse,
+    APIRoute,
+    HTTPMethod,
+)
 
 # Import D-Gateway components
 from organs.D_Gateway.organs.auth_models import (
-    OAuth2Client,
-    OAuth2Token,
     AuthenticatedUser,
-    JWTClaims,
-    GrantType,
     AuthenticationError,
     AuthorizationError,
-    TokenRevokedError,
-    TokenExpiredError,
+    GrantType,
     InvalidTokenError,
+    JWTClaims,
+    OAuth2Client,
+    OAuth2Token,
+    TokenExpiredError,
+    TokenRevokedError,
 )
-
-from organs.D_Gateway.organs.oauth2_server import OAuth2Server
-from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, TokenBucket, RateLimiter
-from organs.D_Gateway.organs.api_gateway import (
-    HTTPMethod,
-    APIRoute,
-    APIResponse,
-    APIGateway,
-)
-from organs.D_Gateway.organs.ws_server import WebSocketEvent, WSServer
 from organs.D_Gateway.organs.integrations import (
     GitHubWebhookHandler,
-    SlackBotHandler,
     IntegrationHub,
+    SlackBotHandler,
 )
-
+from organs.D_Gateway.organs.oauth2_server import OAuth2Server
+from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter, TokenBucket
+from organs.D_Gateway.organs.ws_server import WebSocketEvent, WSServer
 
 # =============================================================================
 # Test: Auth Models
 # =============================================================================
+
 
 class TestAuthModels(unittest.TestCase):
     """测试认证模型"""
@@ -89,7 +87,7 @@ class TestAuthModels(unittest.TestCase):
             access_token="access-123",
             refresh_token="refresh-456",
             expires_in=3600,
-            scope="read write"
+            scope="read write",
         )
 
         self.assertEqual(token.access_token, "access-123")
@@ -116,7 +114,7 @@ class TestAuthModels(unittest.TestCase):
         expired_token = OAuth2Token(
             access_token="test",
             expires_in=-1,  # 已过期
-            issued_at=datetime.now() - timedelta(hours=1)
+            issued_at=datetime.now() - timedelta(hours=1),
         )
         self.assertTrue(expired_token.is_expired)
 
@@ -125,11 +123,11 @@ class TestAuthModels(unittest.TestCase):
         token = OAuth2Token(access_token="test", refresh_token="refresh", scope="read")
         data = token.to_dict()
 
-        self.assertEqual(data['access_token'], "test")
-        self.assertEqual(data['refresh_token'], "refresh")
-        self.assertEqual(data['token_type'], "Bearer")
-        self.assertEqual(data['scope'], "read")
-        self.assertIn('expires_in', data)
+        self.assertEqual(data["access_token"], "test")
+        self.assertEqual(data["refresh_token"], "refresh")
+        self.assertEqual(data["token_type"], "Bearer")
+        self.assertEqual(data["scope"], "read")
+        self.assertIn("expires_in", data)
 
     def test_jwt_claims_creation(self):
         """ISC-3: JWTClaims dataclass with iss, sub, aud, exp, iat, jti fields"""
@@ -140,7 +138,7 @@ class TestAuthModels(unittest.TestCase):
             aud="client-456",
             exp=exp,
             scope="read write",
-            roles=["admin", "user"]
+            roles=["admin", "user"],
         )
 
         self.assertEqual(claims.iss, "sharedbrain-gateway")
@@ -156,12 +154,12 @@ class TestAuthModels(unittest.TestCase):
         claims = JWTClaims(iss="test", sub="user", aud="client", exp=exp)
         data = claims.to_dict()
 
-        self.assertEqual(data['iss'], "test")
-        self.assertEqual(data['sub'], "user")
-        self.assertEqual(data['aud'], "client")
-        self.assertIn('exp', data)
-        self.assertIn('iat', data)
-        self.assertIn('jti', data)
+        self.assertEqual(data["iss"], "test")
+        self.assertEqual(data["sub"], "user")
+        self.assertEqual(data["aud"], "client")
+        self.assertIn("exp", data)
+        self.assertIn("iat", data)
+        self.assertIn("jti", data)
 
     def test_authenticated_user_has_permission(self):
         """AuthenticatedUser permission check"""
@@ -169,7 +167,7 @@ class TestAuthModels(unittest.TestCase):
             user_id="user-123",
             username="testuser",
             email="test@example.com",
-            permissions={"read", "write"}
+            permissions={"read", "write"},
         )
 
         self.assertTrue(user.has_permission("read"))
@@ -182,7 +180,7 @@ class TestAuthModels(unittest.TestCase):
             user_id="user-123",
             username="testuser",
             email="test@example.com",
-            scopes={"read", "write"}
+            scopes={"read", "write"},
         )
 
         self.assertTrue(user.has_scope("read"))
@@ -218,22 +216,21 @@ class TestAuthModels(unittest.TestCase):
 # Test: OAuth2 Server
 # =============================================================================
 
+
 class TestOAuth2Server(unittest.TestCase):
     """测试 OAuth2 服务器"""
 
     def setUp(self):
         """测试前准备"""
         self.server = OAuth2Server(
-            jwt_secret="test-secret-key",
-            jwt_issuer="test-gateway",
-            access_token_lifetime=3600
+            jwt_secret="test-secret-key", jwt_issuer="test-gateway", access_token_lifetime=3600
         )
 
         # 注册测试客户端
         self.client = OAuth2Client(
             client_name="Test Client",
             grant_types=[GrantType.CLIENT_CREDENTIALS, GrantType.AUTHORIZATION_CODE],
-            scopes={"read", "write"}
+            scopes={"read", "write"},
         )
         self.server.register_client(self.client)
 
@@ -262,7 +259,7 @@ class TestOAuth2Server(unittest.TestCase):
             client_id=self.client.client_id,
             client_secret=self.client.client_secret,
             grant_type=GrantType.CLIENT_CREDENTIALS,
-            scope="read write"
+            scope="read write",
         )
 
         self.assertIsNotNone(token.access_token)
@@ -277,7 +274,7 @@ class TestOAuth2Server(unittest.TestCase):
             self.server.issue_token(
                 client_id="invalid-client",
                 client_secret="wrong-secret",
-                grant_type=GrantType.CLIENT_CREDENTIALS
+                grant_type=GrantType.CLIENT_CREDENTIALS,
             )
 
         self.assertEqual(context.exception.code, "invalid_client")
@@ -288,7 +285,7 @@ class TestOAuth2Server(unittest.TestCase):
             self.server.issue_token(
                 client_id=self.client.client_id,
                 client_secret="wrong-secret",
-                grant_type=GrantType.CLIENT_CREDENTIALS
+                grant_type=GrantType.CLIENT_CREDENTIALS,
             )
 
         self.assertEqual(context.exception.code, "invalid_client")
@@ -301,7 +298,7 @@ class TestOAuth2Server(unittest.TestCase):
             self.server.issue_token(
                 client_id=self.client.client_id,
                 client_secret=self.client.client_secret,
-                grant_type=GrantType.CLIENT_CREDENTIALS
+                grant_type=GrantType.CLIENT_CREDENTIALS,
             )
 
         self.assertEqual(context.exception.code, "client_inactive")
@@ -313,7 +310,7 @@ class TestOAuth2Server(unittest.TestCase):
                 client_id=self.client.client_id,
                 client_secret=self.client.client_secret,
                 grant_type=GrantType.CLIENT_CREDENTIALS,
-                scope="admin"  # 超出客户端范围
+                scope="admin",  # 超出客户端范围
             )
 
         self.assertEqual(context.exception.code, "invalid_scope")
@@ -321,15 +318,9 @@ class TestOAuth2Server(unittest.TestCase):
     def test_issue_token_auth_code(self):
         """ISC-6: OAuth2Server.issue_token() implements authorization_code grant"""
         # 创建授权码
-        user = AuthenticatedUser(
-            user_id="user-123",
-            username="testuser",
-            email="test@example.com"
-        )
+        user = AuthenticatedUser(user_id="user-123", username="testuser", email="test@example.com")
         code = self.server.generate_authorization_code(
-            client_id=self.client.client_id,
-            user=user,
-            scope="read write"
+            client_id=self.client.client_id, user=user, scope="read write"
         )
 
         # 使用授权码换取令牌
@@ -337,7 +328,7 @@ class TestOAuth2Server(unittest.TestCase):
             client_id=self.client.client_id,
             client_secret=self.client.client_secret,
             grant_type=GrantType.AUTHORIZATION_CODE,
-            code=code
+            code=code,
         )
 
         self.assertIsNotNone(token.access_token)
@@ -349,7 +340,7 @@ class TestOAuth2Server(unittest.TestCase):
         token = self.server.issue_token(
             client_id=self.client.client_id,
             client_secret=self.client.client_secret,
-            grant_type=GrantType.CLIENT_CREDENTIALS
+            grant_type=GrantType.CLIENT_CREDENTIALS,
         )
 
         # 验证令牌
@@ -370,18 +361,16 @@ class TestOAuth2Server(unittest.TestCase):
         # 创建已过期服务器
         expired_server = OAuth2Server(
             jwt_secret="test-secret",
-            access_token_lifetime=-1  # 立即过期
+            access_token_lifetime=-1,  # 立即过期
         )
 
-        client = OAuth2Client(
-            grant_types=[GrantType.CLIENT_CREDENTIALS]
-        )
+        client = OAuth2Client(grant_types=[GrantType.CLIENT_CREDENTIALS])
         expired_server.register_client(client)
 
         token = expired_server.issue_token(
             client_id=client.client_id,
             client_secret=client.client_secret,
-            grant_type=GrantType.CLIENT_CREDENTIALS
+            grant_type=GrantType.CLIENT_CREDENTIALS,
         )
 
         # 等待令牌过期
@@ -396,7 +385,7 @@ class TestOAuth2Server(unittest.TestCase):
         token = self.server.issue_token(
             client_id=self.client.client_id,
             client_secret=self.client.client_secret,
-            grant_type=GrantType.CLIENT_CREDENTIALS
+            grant_type=GrantType.CLIENT_CREDENTIALS,
         )
 
         # 刷新令牌
@@ -418,7 +407,7 @@ class TestOAuth2Server(unittest.TestCase):
         token = self.server.issue_token(
             client_id=self.client.client_id,
             client_secret=self.client.client_secret,
-            grant_type=GrantType.CLIENT_CREDENTIALS
+            grant_type=GrantType.CLIENT_CREDENTIALS,
         )
 
         # 吊销令牌
@@ -433,19 +422,21 @@ class TestOAuth2Server(unittest.TestCase):
         clients = self.server.list_clients()
 
         self.assertEqual(len(clients), 1)
-        self.assertEqual(clients[0]['client_name'], "Test Client")
-        self.assertNotIn('client_secret', clients[0])  # 敏感信息不应暴露
+        self.assertEqual(clients[0]["client_name"], "Test Client")
+        self.assertNotIn("client_secret", clients[0])  # 敏感信息不应暴露
 
 
 # =============================================================================
 # Test: API Gateway
 # =============================================================================
 
+
 class TestAPIGateway(unittest.TestCase):
     """测试 API 网关"""
 
     def test_api_route_creation(self):
         """ISC-12: APIRoute dataclass with path, methods, handler, auth_required fields"""
+
         async def dummy_handler(request):
             return {"status": "ok"}
 
@@ -454,7 +445,7 @@ class TestAPIGateway(unittest.TestCase):
             methods=[HTTPMethod.GET],
             handler=dummy_handler,
             auth_required=True,
-            scopes={"read"}
+            scopes={"read"},
         )
 
         self.assertEqual(route.path, "/api/v1/test")
@@ -464,19 +455,18 @@ class TestAPIGateway(unittest.TestCase):
 
     def test_api_route_match(self):
         """ISC-13: APIRoute.match() extracts path parameters via regex"""
+
         async def dummy_handler(request):
             return {}
 
         route = APIRoute(
-            path="/api/v1/users/{user_id}",
-            methods=[HTTPMethod.GET],
-            handler=dummy_handler
+            path="/api/v1/users/{user_id}", methods=[HTTPMethod.GET], handler=dummy_handler
         )
 
         # 匹配路径
         params = route.match("/api/v1/users/123")
         self.assertIsNotNone(params)
-        self.assertEqual(params['user_id'], "123")
+        self.assertEqual(params["user_id"], "123")
 
         # 不匹配路径
         result = route.match("/api/v1/posts/123")
@@ -485,10 +475,7 @@ class TestAPIGateway(unittest.TestCase):
     def test_rate_limit_config(self):
         """ISC-14: RateLimitConfig dataclass with requests_per_second/minute/hour"""
         config = RateLimitConfig(
-            requests_per_second=10,
-            requests_per_minute=100,
-            requests_per_hour=1000,
-            burst=20
+            requests_per_second=10, requests_per_minute=100, requests_per_hour=1000, burst=20
         )
 
         self.assertEqual(config.requests_per_second, 10)
@@ -499,7 +486,7 @@ class TestAPIGateway(unittest.TestCase):
         # 获取主要限制
         limit_value, limit_type = config.get_primary_limit()
         self.assertEqual(limit_value, 10)
-        self.assertEqual(limit_type, 'second')
+        self.assertEqual(limit_type, "second")
 
     def test_api_request_creation(self):
         """ISC-15: APIRequest dataclass with method, path, headers, query_params"""
@@ -509,7 +496,7 @@ class TestAPIGateway(unittest.TestCase):
             method=HTTPMethod.GET,
             path="/api/v1/test",
             headers={"Content-Type": "application/json"},
-            query_params={"page": "1", "limit": "10"}
+            query_params={"page": "1", "limit": "10"},
         )
 
         self.assertEqual(request.method, HTTPMethod.GET)
@@ -519,29 +506,21 @@ class TestAPIGateway(unittest.TestCase):
 
     def test_api_response_ok(self):
         """ISC-16: APIResponse class with ok() factory method"""
-        response = APIResponse.ok(
-            data={"result": "success"},
-            status_code=200,
-            message="OK"
-        )
+        response = APIResponse.ok(data={"result": "success"}, status_code=200, message="OK")
 
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.body['success'])
-        self.assertEqual(response.body['message'], "OK")
-        self.assertEqual(response.body['data'], {"result": "success"})
+        self.assertTrue(response.body["success"])
+        self.assertEqual(response.body["message"], "OK")
+        self.assertEqual(response.body["data"], {"result": "success"})
 
     def test_api_response_error(self):
         """ISC-16: APIResponse class with error() factory method"""
-        response = APIResponse.error(
-            message="Bad request",
-            status_code=400,
-            code="invalid_input"
-        )
+        response = APIResponse.error(message="Bad request", status_code=400, code="invalid_input")
 
         self.assertEqual(response.status_code, 400)
-        self.assertFalse(response.body['success'])
-        self.assertEqual(response.body['message'], "Bad request")
-        self.assertEqual(response.body['code'], "invalid_input")
+        self.assertFalse(response.body["success"])
+        self.assertEqual(response.body["message"], "Bad request")
+        self.assertEqual(response.body["code"], "invalid_input")
 
     def test_api_gateway_registration(self):
         """ISC-17: APIGateway class with register_route method"""
@@ -552,11 +531,7 @@ class TestAPIGateway(unittest.TestCase):
         async def dummy_handler(request):
             return {}
 
-        route = APIRoute(
-            path="/api/v1/test",
-            methods=[HTTPMethod.GET],
-            handler=dummy_handler
-        )
+        route = APIRoute(path="/api/v1/test", methods=[HTTPMethod.GET], handler=dummy_handler)
 
         gateway.register_route(route)
 
@@ -567,6 +542,7 @@ class TestAPIGateway(unittest.TestCase):
 # =============================================================================
 # Test: Rate Limiter
 # =============================================================================
+
 
 class TestRateLimiter(unittest.TestCase):
     """测试限流器"""
@@ -607,11 +583,11 @@ class TestRateLimiter(unittest.TestCase):
         config = RateLimitConfig(requests_per_second=10, burst=5)
 
         # 首次请求应该允许
-        self.assertTrue(rate_limiter.is_allowed(
-            client_ip="192.168.1.1",
-            route_path="/api/v1/test",
-            config=config
-        ))
+        self.assertTrue(
+            rate_limiter.is_allowed(
+                client_ip="192.168.1.1", route_path="/api/v1/test", config=config
+            )
+        )
 
     def test_rate_limiter_rate_limit(self):
         """ISC-46: TestAPIGateway validates rate_limit returns 429"""
@@ -639,9 +615,9 @@ class TestRateLimiter(unittest.TestCase):
         info = rate_limiter.get_bucket_info("192.168.1.1", "/api/test")
 
         self.assertIsNotNone(info)
-        self.assertIn('available_tokens', info)
-        self.assertIn('capacity', info)
-        self.assertIn('refill_rate', info)
+        self.assertIn("available_tokens", info)
+        self.assertIn("capacity", info)
+        self.assertIn("refill_rate", info)
 
     def test_rate_limiter_reset(self):
         """RateLimiter reset_bucket method"""
@@ -655,23 +631,20 @@ class TestRateLimiter(unittest.TestCase):
         rate_limiter.reset_bucket("127.0.0.1", "/test")
 
         info = rate_limiter.get_bucket_info("127.0.0.1", "/test")
-        self.assertEqual(info['available_tokens'], info['capacity'])
+        self.assertEqual(info["available_tokens"], info["capacity"])
 
 
 # =============================================================================
 # Test: WebSocket Server
 # =============================================================================
 
+
 class TestWebSocketServer(unittest.TestCase):
     """测试 WebSocket 服务器"""
 
     def test_websocket_event_creation(self):
         """WebSocketEvent dataclass"""
-        event = WebSocketEvent(
-            type="message",
-            data={"content": "Hello"},
-            channel="general"
-        )
+        event = WebSocketEvent(type="message", data={"content": "Hello"}, channel="general")
 
         self.assertEqual(event.type, "message")
         self.assertEqual(event.data["content"], "Hello")
@@ -680,27 +653,21 @@ class TestWebSocketServer(unittest.TestCase):
 
     def test_websocket_event_to_dict(self):
         """WebSocketEvent to_dict method"""
-        event = WebSocketEvent(
-            type="notification",
-            data={"status": "ok"}
-        )
+        event = WebSocketEvent(type="notification", data={"status": "ok"})
         data = event.to_dict()
 
-        self.assertEqual(data['type'], "notification")
-        self.assertEqual(data['data']['status'], "ok")
-        self.assertIn('timestamp', data)
+        self.assertEqual(data["type"], "notification")
+        self.assertEqual(data["data"]["status"], "ok")
+        self.assertIn("timestamp", data)
 
     def test_websocket_event_to_json(self):
         """WebSocketEvent to_json method"""
-        event = WebSocketEvent(
-            type="event",
-            data={"key": "value"}
-        )
+        event = WebSocketEvent(type="event", data={"key": "value"})
         json_str = event.to_json()
 
         # 验证是有效的 JSON
         parsed = json.loads(json_str)
-        self.assertEqual(parsed['type'], "event")
+        self.assertEqual(parsed["type"], "event")
 
 
 class TestWSServerMock(unittest.TestCase):
@@ -711,10 +678,7 @@ class TestWSServerMock(unittest.TestCase):
         self.oauth_server = OAuth2Server(jwt_secret="test-secret")
 
         # 注册测试客户端
-        client = OAuth2Client(
-            grant_types=[GrantType.CLIENT_CREDENTIALS],
-            scopes={"read", "write"}
-        )
+        client = OAuth2Client(grant_types=[GrantType.CLIENT_CREDENTIALS], scopes={"read", "write"})
         self.oauth_server.register_client(client)
 
     def test_ws_server_stats(self):
@@ -724,10 +688,10 @@ class TestWSServerMock(unittest.TestCase):
         server = WSServer(self.oauth_server, port=0)  # 不实际启动
 
         stats = server.get_stats()
-        self.assertIn('total_connections', stats)
-        self.assertIn('unique_users', stats)
-        self.assertIn('total_channels', stats)
-        self.assertIn('running', stats)
+        self.assertIn("total_connections", stats)
+        self.assertIn("unique_users", stats)
+        self.assertIn("total_channels", stats)
+        self.assertIn("running", stats)
 
     def test_ws_server_connection_count(self):
         """WSServer get_connection_count method"""
@@ -738,6 +702,7 @@ class TestWSServerMock(unittest.TestCase):
 # =============================================================================
 # Test: Integrations
 # =============================================================================
+
 
 class TestGitHubWebhookHandler(unittest.TestCase):
     """测试 GitHub Webhook 处理器"""
@@ -750,11 +715,10 @@ class TestGitHubWebhookHandler(unittest.TestCase):
         """ISC-33: GitHubWebhookHandler.verify_signature() validates HMAC"""
         payload = b'{"action": "opened"}'
         sig_basestring = f"push.{payload.decode()}"
-        expected_sig = 'sha256=' + hmac.new(
-            self.handler._secret,
-            sig_basestring.encode(),
-            hashlib.sha256
-        ).hexdigest()
+        expected_sig = (
+            "sha256="
+            + hmac.new(self.handler._secret, sig_basestring.encode(), hashlib.sha256).hexdigest()
+        )
 
         result = self.handler.verify_signature(payload, expected_sig, "push")
         self.assertTrue(result)
@@ -770,57 +734,45 @@ class TestGitHubWebhookHandler(unittest.TestCase):
     def test_handle_push(self):
         """ISC-35: GitHubWebhookHandler._handle_push() extracts repo, branch"""
         payload = {
-            'repository': {'full_name': 'owner/repo'},
-            'ref': 'refs/heads/main',
-            'commits': [
-                {'id': 'abc123', 'message': 'Commit 1'},
-                {'id': 'def456', 'message': 'Commit 2'}
+            "repository": {"full_name": "owner/repo"},
+            "ref": "refs/heads/main",
+            "commits": [
+                {"id": "abc123", "message": "Commit 1"},
+                {"id": "def456", "message": "Commit 2"},
             ],
-            'pusher': {'name': 'testuser'}
+            "pusher": {"name": "testuser"},
         }
 
-        result = asyncio.run(
-            self.handler._handle_push(payload)
-        )
+        result = asyncio.run(self.handler._handle_push(payload))
 
-        self.assertEqual(result['event'], 'push')
-        self.assertEqual(result['repo'], 'owner/repo')
-        self.assertEqual(result['branch'], 'main')
-        self.assertEqual(result['commits_count'], 2)
-        self.assertEqual(result['pusher'], 'testuser')
+        self.assertEqual(result["event"], "push")
+        self.assertEqual(result["repo"], "owner/repo")
+        self.assertEqual(result["branch"], "main")
+        self.assertEqual(result["commits_count"], 2)
+        self.assertEqual(result["pusher"], "testuser")
 
     def test_handle_pull_request(self):
         """ISC-36: GitHubWebhookHandler._handle_pull_request() extracts action"""
         payload = {
-            'action': 'opened',
-            'number': 123,
-            'repository': {'full_name': 'owner/repo'},
-            'pull_request': {
-                'title': 'Test PR',
-                'user': {'login': 'pr-author'}
-            }
+            "action": "opened",
+            "number": 123,
+            "repository": {"full_name": "owner/repo"},
+            "pull_request": {"title": "Test PR", "user": {"login": "pr-author"}},
         }
 
-        result = asyncio.run(
-            self.handler._handle_pull_request(payload)
-        )
+        result = asyncio.run(self.handler._handle_pull_request(payload))
 
-        self.assertEqual(result['event'], 'pull_request')
-        self.assertEqual(result['action'], 'opened')
-        self.assertEqual(result['repo'], 'owner/repo')
-        self.assertEqual(result['pr_number'], 123)
+        self.assertEqual(result["event"], "pull_request")
+        self.assertEqual(result["action"], "opened")
+        self.assertEqual(result["repo"], "owner/repo")
+        self.assertEqual(result["pr_number"], 123)
 
     def test_handle_webhook_unknown_event(self):
         """GitHubWebhookHandler handles unknown event type"""
-        result = asyncio.run(
-            self.handler.handle_webhook(
-                event_type="unknown_event",
-                payload={}
-            )
-        )
+        result = asyncio.run(self.handler.handle_webhook(event_type="unknown_event", payload={}))
 
-        self.assertEqual(result['status'], 'ignored')
-        self.assertIn('Unknown event type', result['reason'])
+        self.assertEqual(result["status"], "ignored")
+        self.assertIn("Unknown event type", result["reason"])
 
 
 class TestSlackBotHandler(unittest.TestCase):
@@ -829,8 +781,7 @@ class TestSlackBotHandler(unittest.TestCase):
     def setUp(self):
         """测试前准备"""
         self.handler = SlackBotHandler(
-            bot_token="xoxb-test-token",
-            signing_secret="test-signing-secret"
+            bot_token="xoxb-test-token", signing_secret="test-signing-secret"
         )
 
     def test_verify_signature_timestamp_expired(self):
@@ -844,17 +795,12 @@ class TestSlackBotHandler(unittest.TestCase):
 
     def test_handle_url_verification(self):
         """ISC-39: SlackBotHandler.handle_event() handles url_verification"""
-        event = {
-            'type': 'url_verification',
-            'challenge': 'test-challenge'
-        }
+        event = {"type": "url_verification", "challenge": "test-challenge"}
 
-        result = asyncio.run(
-            self.handler.handle_event(event)
-        )
+        result = asyncio.run(self.handler.handle_event(event))
 
         # url_verification returns the challenge directly
-        self.assertEqual(result['challenge'], 'test-challenge')
+        self.assertEqual(result["challenge"], "test-challenge")
 
 
 class TestIntegrationHub(unittest.TestCase):
@@ -886,20 +832,15 @@ class TestIntegrationHub(unittest.TestCase):
         """IntegrationHub process_event handles unknown source"""
         hub = IntegrationHub()
 
-        result = asyncio.run(
-            hub.process_event(
-                source="unknown",
-                event_type="test",
-                payload={}
-            )
-        )
+        result = asyncio.run(hub.process_event(source="unknown", event_type="test", payload={}))
 
-        self.assertEqual(result['status'], 'unknown_source')
+        self.assertEqual(result["status"], "unknown_source")
 
 
 # =============================================================================
 # Integration Tests
 # =============================================================================
+
 
 class TestIntegration(unittest.TestCase):
     """集成测试"""
@@ -913,7 +854,7 @@ class TestIntegration(unittest.TestCase):
         client = OAuth2Client(
             client_name="Integration Test Client",
             grant_types=[GrantType.CLIENT_CREDENTIALS],
-            scopes={"read", "write", "admin"}
+            scopes={"read", "write", "admin"},
         )
         server.register_client(client)
 
@@ -922,7 +863,7 @@ class TestIntegration(unittest.TestCase):
             client_id=client.client_id,
             client_secret=client.client_secret,
             grant_type=GrantType.CLIENT_CREDENTIALS,
-            scope="read write"
+            scope="read write",
         )
 
         # 验证令牌
@@ -949,10 +890,7 @@ class TestIntegration(unittest.TestCase):
         gateway = APIGateway(oauth_server, rate_limiter)
 
         # 注册客户端
-        client = OAuth2Client(
-            grant_types=[GrantType.CLIENT_CREDENTIALS],
-            scopes={"read"}
-        )
+        client = OAuth2Client(grant_types=[GrantType.CLIENT_CREDENTIALS], scopes={"read"})
         oauth_server.register_client(client)
 
         # 创建测试路由
@@ -963,7 +901,7 @@ class TestIntegration(unittest.TestCase):
             path="/api/v1/status",
             methods=[HTTPMethod.GET],
             handler=status_handler,
-            auth_required=False  # 公开端点
+            auth_required=False,  # 公开端点
         )
         gateway.register_route(route)
 
@@ -976,7 +914,7 @@ class TestIntegration(unittest.TestCase):
             methods=[HTTPMethod.GET],
             handler=protected_handler,
             auth_required=True,
-            scopes={"read"}
+            scopes={"read"},
         )
         gateway.register_route(protected_route)
 
@@ -989,7 +927,7 @@ class TestIntegration(unittest.TestCase):
 # Test Runner
 # =============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # 创建测试套件
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()

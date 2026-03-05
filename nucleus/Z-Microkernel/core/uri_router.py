@@ -371,7 +371,9 @@ class URIRouter(IOrgan):
         """
         cache_stats = self._route_cache.get_stats()
 
-        avg_duration = self._resolve_duration_sum / self._resolve_count if self._resolve_count > 0 else 0.0
+        avg_duration = (
+            self._resolve_duration_sum / self._resolve_count if self._resolve_count > 0 else 0.0
+        )
 
         return {
             "uri_router": {

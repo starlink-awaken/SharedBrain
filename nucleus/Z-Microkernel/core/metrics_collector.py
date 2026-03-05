@@ -21,17 +21,21 @@ Tags:
 
 import functools
 import time
-from typing import Callable, Dict, Optional, TypeVar
-from prometheus_client import Counter, Histogram, Gauge
+from collections.abc import Callable
+from typing import Optional, TypeVar
+
+from prometheus_client import Counter, Gauge, Histogram
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
     import os
     import sys
+
     sys.path.insert(0, os.environ["BOS_ROOT"])
 else:
     import os
     import sys
+
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
@@ -39,28 +43,22 @@ from nucleus.interfaces import IOrgan
 # Define Prometheus metrics
 # Core system metrics
 CORE_REQUESTS = Counter(
-    "microkernel_core_requests_total",
-    "Total number of core requests",
-    ["component", "operation"]
+    "microkernel_core_requests_total", "Total number of core requests", ["component", "operation"]
 )
 
 CORE_LATENCY = Histogram(
     "microkernel_core_latency_seconds",
     "Latency of core operations in seconds",
     ["component"],
-    buckets=[0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0, 5.0]
+    buckets=[0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0, 5.0],
 )
 
 CORE_OPERATIONS = Counter(
-    "microkernel_core_operations_total",
-    "Total number of operations",
-    ["component", "operation"]
+    "microkernel_core_operations_total", "Total number of operations", ["component", "operation"]
 )
 
 HEALTH_STATUS = Gauge(
-    "microkernel_health_status",
-    "Health status of the microkernel components",
-    ["component"]
+    "microkernel_health_status", "Health status of the microkernel components", ["component"]
 )
 
 # Type variable definition
@@ -78,7 +76,7 @@ class MetricsCollector(IOrgan):
     - Monitor system health
     """
 
-    def __init__(self, config: Optional[Dict[str, any]] = None):
+    def __init__(self, config: Optional[dict[str, any]] = None):
         """
         Initialize the MetricsCollector.
 
@@ -126,7 +124,7 @@ class MetricsCollector(IOrgan):
 def measure_latency(
     histogram: Histogram,
     label_value: Optional[str] = None,
-    label_getter: Optional[Callable[..., str]] = None
+    label_getter: Optional[Callable[..., str]] = None,
 ) -> Callable[[F], F]:
     """
     Decorator to measure function execution time
@@ -139,6 +137,7 @@ def measure_latency(
     Returns:
         Decorated function
     """
+
     def decorator(func: F) -> F:
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
@@ -166,13 +165,14 @@ def measure_latency(
                     histogram.observe(duration)
 
         return wrapper  # type: ignore[return-value]
+
     return decorator
 
 
 def count_requests(
     counter: Counter,
     label_values: Optional[dict] = None,
-    label_getter: Optional[Callable[..., dict]] = None
+    label_getter: Optional[Callable[..., dict]] = None,
 ) -> Callable[[F], F]:
     """
     Decorator to count function calls
@@ -185,6 +185,7 @@ def count_requests(
     Returns:
         Decorated function
     """
+
     def decorator(func: F) -> F:
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
@@ -209,6 +210,7 @@ def count_requests(
                     counter.inc()
 
         return wrapper  # type: ignore[return-value]
+
     return decorator
 
 
@@ -235,6 +237,6 @@ class LatencyContext:
                 self.histogram.observe(duration)
 
 
-def get_metrics_collector(config: Optional[Dict[str, any]] = None) -> MetricsCollector:
+def get_metrics_collector(config: Optional[dict[str, any]] = None) -> MetricsCollector:
     """Get a MetricsCollector instance."""
     return MetricsCollector(config)

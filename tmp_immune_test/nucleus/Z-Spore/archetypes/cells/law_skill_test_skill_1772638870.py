@@ -1,1 +1,2 @@
-def generic_skill(): pass
+def generic_skill():
+    pass

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 TriggerEngine 触发器引擎实现
 
@@ -17,18 +16,20 @@ TriggerEngine 触发器引擎实现
 
 import logging
 import threading
+from collections.abc import Callable
+from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional
-from dataclasses import dataclass, field
+from typing import Any, Optional
 
-from .models import Operation
 from .membrane_validator import MembraneValidator
+from .models import Operation
 
 logger = logging.getLogger(__name__)
 
 
 class HookPhase(Enum):
     """钩子阶段"""
+
     ON_ACCESS = "on_access"
     PRE_WRITE = "pre_write"
     POST_WRITE = "post_write"
@@ -38,6 +39,7 @@ class HookPhase(Enum):
 @dataclass
 class HookRegistration:
     """钩子注册信息"""
+
     phase: HookPhase
     handler: Callable
     priority: int = 0
@@ -69,11 +71,11 @@ class TriggerEngine:
             validator: MembraneValidator 实例
         """
         self._validator = validator
-        self._hooks: Dict[HookPhase, List[HookRegistration]] = {
+        self._hooks: dict[HookPhase, list[HookRegistration]] = {
             HookPhase.ON_ACCESS: [],
             HookPhase.PRE_WRITE: [],
             HookPhase.POST_WRITE: [],
-            HookPhase.TRIGGER: []
+            HookPhase.TRIGGER: [],
         }
         self._lock = threading.RLock()
 
@@ -127,10 +129,9 @@ class TriggerEngine:
         Example:
             >>> engine.post_write(op)  # 记录审计日志
         """
-        self._execute_phase_hooks(HookPhase.POST_WRITE, operation,
-                                  allow_reject=False)
+        self._execute_phase_hooks(HookPhase.POST_WRITE, operation, allow_reject=False)
 
-    def trigger(self, condition: str, context: Dict) -> bool:
+    def trigger(self, condition: str, context: dict) -> bool:
         """
         条件触发器
 
@@ -155,9 +156,13 @@ class TriggerEngine:
         result = self._validator.execute_trigger(condition, context)
         return result is not None
 
-    def register_hook(self, phase: HookPhase, handler: Callable,
-                      priority: int = 0,
-                      filter_condition: Optional[str] = None) -> None:
+    def register_hook(
+        self,
+        phase: HookPhase,
+        handler: Callable,
+        priority: int = 0,
+        filter_condition: Optional[str] = None,
+    ) -> None:
         """
         注册钩子
 
@@ -173,10 +178,7 @@ class TriggerEngine:
             >>> engine.register_hook(HookPhase.POST_WRITE, audit_logger, priority=10)
         """
         registration = HookRegistration(
-            phase=phase,
-            handler=handler,
-            priority=priority,
-            filter_condition=filter_condition
+            phase=phase, handler=handler, priority=priority, filter_condition=filter_condition
         )
 
         with self._lock:
@@ -185,8 +187,10 @@ class TriggerEngine:
             # 按优先级排序
             hooks.sort(key=lambda h: h.priority, reverse=True)
 
-        logger.debug(f"Registered hook {handler.__name__} for phase {phase.value} "
-                     f"with priority {priority}")
+        logger.debug(
+            f"Registered hook {handler.__name__} for phase {phase.value} "
+            f"with priority {priority}"
+        )
 
     def unregister_hooks(self, phase: HookPhase, handler: Callable = None) -> int:
         """
@@ -232,8 +236,9 @@ class TriggerEngine:
                 return sum(len(hooks) for hooks in self._hooks.values())
             return len(self._hooks[phase])
 
-    def _execute_phase_hooks(self, phase: HookPhase, operation: Operation,
-                             allow_reject: bool = True) -> bool:
+    def _execute_phase_hooks(
+        self, phase: HookPhase, operation: Operation, allow_reject: bool = True
+    ) -> bool:
         """
         执行阶段钩子
 
@@ -256,9 +261,7 @@ class TriggerEngine:
         for hook in hooks:
             # 检查过滤条件
             if hook.filter_condition:
-                if not self._validator.check_trigger_condition(
-                    hook.filter_condition, context
-                ):
+                if not self._validator.check_trigger_condition(hook.filter_condition, context):
                     continue
 
             try:
@@ -276,7 +279,7 @@ class TriggerEngine:
 
         return True
 
-    def _build_context(self, operation: Operation) -> Dict[str, Any]:
+    def _build_context(self, operation: Operation) -> dict[str, Any]:
         """
         构建上下文
 
@@ -292,5 +295,5 @@ class TriggerEngine:
             "target": operation.target,
             "operation_type": operation.operation_type,
             "payload": operation.payload,
-            "timestamp": operation.timestamp.isoformat()
+            "timestamp": operation.timestamp.isoformat(),
         }

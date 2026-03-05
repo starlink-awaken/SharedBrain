@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Membrane 异常定义
 
@@ -13,6 +12,7 @@ Membrane 异常定义
 
 class MembraneException(Exception):
     """Membrane 相关异常的基类"""
+
     pass
 
 
@@ -23,8 +23,9 @@ class MembraneViolationError(MembraneException):
     当操作违反 Membrane 约束时抛出此异常
     """
 
-    def __init__(self, message: str, constraint_id: str = None,
-                 severity: str = "error", details: dict = None):
+    def __init__(
+        self, message: str, constraint_id: str = None, severity: str = "error", details: dict = None
+    ):
         super().__init__(message)
         self.constraint_id = constraint_id
         self.severity = severity
@@ -42,19 +43,19 @@ class ConstraintViolationError(MembraneViolationError):
     当特定约束检查失败时抛出此异常
     """
 
-    def __init__(self, constraint_id: str, constraint_name: str,
-                 message: str, details: dict = None):
+    def __init__(
+        self, constraint_id: str, constraint_name: str, message: str, details: dict = None
+    ):
         super().__init__(
-            message=message,
-            constraint_id=constraint_id,
-            severity="error",
-            details=details or {}
+            message=message, constraint_id=constraint_id, severity="error", details=details or {}
         )
         self.constraint_name = constraint_name
 
     def __str__(self) -> str:
-        return (f"ConstraintViolationError: {self.constraint_name} "
-                f"({self.constraint_id}): {self.message}")
+        return (
+            f"ConstraintViolationError: {self.constraint_name} "
+            f"({self.constraint_id}): {self.message}"
+        )
 
 
 class TriggerExecutionError(MembraneException):
@@ -100,7 +101,7 @@ class AccessDeniedError(MembraneViolationError):
             message=f"Access denied from {source} to {target}: {reason}",
             constraint_id="ACCESS_CONTROL",
             severity="error",
-            details={"source": source, "target": target, "reason": reason}
+            details={"source": source, "target": target, "reason": reason},
         )
 
 
@@ -111,16 +112,14 @@ class ResourceLimitExceededError(MembraneViolationError):
     当操作超出资源限制时抛出此异常
     """
 
-    def __init__(self, resource_type: str, current_value: float,
-                 limit: float):
+    def __init__(self, resource_type: str, current_value: float, limit: float):
         super().__init__(
-            message=f"Resource limit exceeded: {resource_type} "
-                    f"({current_value} > {limit})",
+            message=f"Resource limit exceeded: {resource_type} " f"({current_value} > {limit})",
             constraint_id="RESOURCE_LIMIT",
             severity="error",
             details={
                 "resource_type": resource_type,
                 "current_value": current_value,
-                "limit": limit
-            }
+                "limit": limit,
+            },
         )

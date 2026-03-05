@@ -10,9 +10,8 @@
 密钥管理：通过密钥管理系统 (KMS)
 """
 
-import hashlib
 import base64
-from pathlib import Path
+import hashlib
 from typing import Optional
 
 
@@ -30,9 +29,7 @@ class SignatureValidator:
     """
 
     def __init__(
-        self,
-        public_key_path: Optional[str] = None,
-        private_key_path: Optional[str] = None
+        self, public_key_path: Optional[str] = None, private_key_path: Optional[str] = None
     ):
         self._public_key = None
         self._private_key = None
@@ -40,10 +37,10 @@ class SignatureValidator:
 
         # 尝试加载 cryptography 库
         try:
-            from cryptography.hazmat.primitives import hashes, serialization
-            from cryptography.hazmat.primitives.asymmetric import rsa, padding
-            from cryptography.hazmat.backends import default_backend
             from cryptography.exceptions import InvalidSignature
+            from cryptography.hazmat.backends import default_backend
+            from cryptography.hazmat.primitives import hashes, serialization
+            from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
             self._cryptography_available = True
             self._hashes = hashes
@@ -68,10 +65,9 @@ class SignatureValidator:
         if not self._cryptography_available:
             return None
 
-        with open(path, 'rb') as f:
+        with open(path, "rb") as f:
             return self._serialization.load_pem_public_key(
-                f.read(),
-                backend=self._default_backend()
+                f.read(), backend=self._default_backend()
             )
 
     def _load_private_key(self, path: str):
@@ -79,11 +75,9 @@ class SignatureValidator:
         if not self._cryptography_available:
             return None
 
-        with open(path, 'rb') as f:
+        with open(path, "rb") as f:
             return self._serialization.load_pem_private_key(
-                f.read(),
-                password=None,
-                backend=self._default_backend()
+                f.read(), password=None, backend=self._default_backend()
             )
 
     def sign(self, content: bytes) -> str:
@@ -99,24 +93,20 @@ class SignatureValidator:
         if not self._private_key:
             if not self._cryptography_available:
                 # 降级模式：使用简单哈希
-                return base64.b64encode(
-                    hashlib.sha256(content).digest()
-                ).decode('utf-8')
+                return base64.b64encode(hashlib.sha256(content).digest()).decode("utf-8")
             # 没有私钥但有 cryptography 时，生成一个简单哈希作为降级
-            return base64.b64encode(
-                hashlib.sha256(content).digest()
-            ).decode('utf-8')
+            return base64.b64encode(hashlib.sha256(content).digest()).decode("utf-8")
 
         signature = self._private_key.sign(
             content,
             self._padding.PSS(
                 mgf=self._padding.MGF1(self._hashes.SHA256()),
-                salt_length=self._padding.PSS.MAX_LENGTH
+                salt_length=self._padding.PSS.MAX_LENGTH,
             ),
-            self._hashes.SHA256()
+            self._hashes.SHA256(),
         )
 
-        return base64.b64encode(signature).decode('utf-8')
+        return base64.b64encode(signature).decode("utf-8")
 
     def verify(self, content: bytes, signature: str) -> bool:
         """
@@ -132,14 +122,12 @@ class SignatureValidator:
         if not self._public_key:
             if not self._cryptography_available:
                 # 降级模式：使用简单哈希验证
-                expected_signature = base64.b64encode(
-                    hashlib.sha256(content).digest()
-                ).decode('utf-8')
+                expected_signature = base64.b64encode(hashlib.sha256(content).digest()).decode(
+                    "utf-8"
+                )
                 return expected_signature == signature
             # 没有公钥但有 cryptography 时，使用简单哈希验证
-            expected_signature = base64.b64encode(
-                hashlib.sha256(content).digest()
-            ).decode('utf-8')
+            expected_signature = base64.b64encode(hashlib.sha256(content).digest()).decode("utf-8")
             return expected_signature == signature
 
         try:
@@ -150,9 +138,9 @@ class SignatureValidator:
                 content,
                 self._padding.PSS(
                     mgf=self._padding.MGF1(self._hashes.SHA256()),
-                    salt_length=self._padding.PSS.MAX_LENGTH
+                    salt_length=self._padding.PSS.MAX_LENGTH,
                 ),
-                self._hashes.SHA256()
+                self._hashes.SHA256(),
             )
 
             return True
@@ -169,12 +157,12 @@ class SignatureValidator:
             yaml_path: YAML 文件路径
             signature_path: 签名文件路径
         """
-        with open(yaml_path, 'rb') as f:
+        with open(yaml_path, "rb") as f:
             content = f.read()
 
         signature = self.sign(content)
 
-        with open(signature_path, 'w') as f:
+        with open(signature_path, "w") as f:
             f.write(signature)
 
     def verify_yaml_file(self, yaml_path: str, signature_path: str) -> bool:
@@ -188,19 +176,15 @@ class SignatureValidator:
         Returns:
             验证是否通过
         """
-        with open(yaml_path, 'rb') as f:
+        with open(yaml_path, "rb") as f:
             content = f.read()
 
-        with open(signature_path, 'r') as f:
+        with open(signature_path) as f:
             signature = f.read()
 
         return self.verify(content, signature)
 
-    def generate_key_pair(
-        self,
-        private_key_path: str,
-        public_key_path: str
-    ):
+    def generate_key_pair(self, private_key_path: str, public_key_path: str):
         """
         生成新的密钥对
 
@@ -209,34 +193,34 @@ class SignatureValidator:
             public_key_path: 公钥保存路径
         """
         if not self._cryptography_available:
-            raise RuntimeError(
-                "cryptography 库不可用，无法生成密钥对"
-            )
+            raise RuntimeError("cryptography 库不可用，无法生成密钥对")
 
         # 生成私钥
         private_key = self._rsa.generate_private_key(
-            public_exponent=65537,
-            key_size=2048,
-            backend=self._default_backend()
+            public_exponent=65537, key_size=2048, backend=self._default_backend()
         )
 
         # 保存私钥
-        with open(private_key_path, 'wb') as f:
-            f.write(private_key.private_bytes(
-                encoding=self._serialization.Encoding.PEM,
-                format=self._serialization.PrivateFormat.PKCS8,
-                encryption_algorithm=self._serialization.NoEncryption()
-            ))
+        with open(private_key_path, "wb") as f:
+            f.write(
+                private_key.private_bytes(
+                    encoding=self._serialization.Encoding.PEM,
+                    format=self._serialization.PrivateFormat.PKCS8,
+                    encryption_algorithm=self._serialization.NoEncryption(),
+                )
+            )
 
         # 生成公钥
         public_key = private_key.public_key()
 
         # 保存公钥
-        with open(public_key_path, 'wb') as f:
-            f.write(public_key.public_bytes(
-                encoding=self._serialization.Encoding.PEM,
-                format=self._serialization.PublicFormat.SubjectPublicKeyInfo
-            ))
+        with open(public_key_path, "wb") as f:
+            f.write(
+                public_key.public_bytes(
+                    encoding=self._serialization.Encoding.PEM,
+                    format=self._serialization.PublicFormat.SubjectPublicKeyInfo,
+                )
+            )
 
         # 加载密钥
         self._private_key = private_key

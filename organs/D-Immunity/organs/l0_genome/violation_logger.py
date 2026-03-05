@@ -11,13 +11,13 @@
 保留期：365 天 (可配置)
 """
 
-import sqlite3
 import json
-from pathlib import Path
+import sqlite3
 from datetime import datetime
-from typing import List, Optional, Dict, Any
+from pathlib import Path
+from typing import Any, Optional
 
-from .models import RuleViolation, ViolationSeverity, Action
+from .models import RuleViolation, ViolationSeverity
 
 
 class ViolationLogger:
@@ -44,7 +44,8 @@ class ViolationLogger:
         conn = sqlite3.connect(str(self._db_path))
         cursor = conn.cursor()
 
-        cursor.execute('''
+        cursor.execute(
+            """
             CREATE TABLE IF NOT EXISTS violations (
                 id TEXT PRIMARY KEY,
                 rule_id TEXT NOT NULL,
@@ -58,27 +59,36 @@ class ViolationLogger:
                 handled INTEGER DEFAULT 0,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
-        ''')
+        """
+        )
 
-        cursor.execute('''
+        cursor.execute(
+            """
             CREATE INDEX IF NOT EXISTS idx_violations_time
             ON violations(violation_time)
-        ''')
+        """
+        )
 
-        cursor.execute('''
+        cursor.execute(
+            """
             CREATE INDEX IF NOT EXISTS idx_violations_severity
             ON violations(severity)
-        ''')
+        """
+        )
 
-        cursor.execute('''
+        cursor.execute(
+            """
             CREATE INDEX IF NOT EXISTS idx_violations_rule
             ON violations(rule_id)
-        ''')
+        """
+        )
 
-        cursor.execute('''
+        cursor.execute(
+            """
             CREATE INDEX IF NOT EXISTS idx_violations_actor
             ON violations(actor)
-        ''')
+        """
+        )
 
         conn.commit()
         conn.close()
@@ -98,30 +108,35 @@ class ViolationLogger:
         action_params = None
         if violation.action:
             action_type = type(violation.action).__name__
-            action_params = json.dumps({
-                'type': violation.action.type,
-                'path': violation.action.path,
-                'actor': violation.action.actor,
-                'intent': violation.action.intent,
-            })
+            action_params = json.dumps(
+                {
+                    "type": violation.action.type,
+                    "path": violation.action.path,
+                    "actor": violation.action.actor,
+                    "intent": violation.action.intent,
+                }
+            )
 
-        cursor.execute('''
+        cursor.execute(
+            """
             INSERT INTO violations
             (id, rule_id, action_type, action_params, actor,
              violation_time, severity, message, context, handled)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (
-            violation.id,
-            violation.rule_id,
-            action_type,
-            action_params,
-            violation.actor,
-            violation.violation_time.isoformat(),
-            violation.severity.value,
-            violation.message,
-            json.dumps(violation.context),
-            1 if violation.handled else 0
-        ))
+        """,
+            (
+                violation.id,
+                violation.rule_id,
+                action_type,
+                action_params,
+                violation.actor,
+                violation.violation_time.isoformat(),
+                violation.severity.value,
+                violation.message,
+                json.dumps(violation.context),
+                1 if violation.handled else 0,
+            ),
+        )
 
         conn.commit()
         conn.close()
@@ -132,8 +147,8 @@ class ViolationLogger:
         end_time: Optional[datetime] = None,
         severity: Optional[ViolationSeverity] = None,
         actor: Optional[str] = None,
-        limit: int = 100
-    ) -> List[RuleViolation]:
+        limit: int = 100,
+    ) -> list[RuleViolation]:
         """
         获取历史违规记录
 
@@ -188,17 +203,15 @@ class ViolationLogger:
                 severity=ViolationSeverity(row[6]),
                 message=row[7] or "",
                 context=json.loads(row[8]) if row[8] else {},
-                handled=bool(row[9])
+                handled=bool(row[9]),
             )
             violations.append(violation)
 
         return violations
 
     def get_statistics(
-        self,
-        start_time: Optional[datetime] = None,
-        end_time: Optional[datetime] = None
-    ) -> Dict[str, Any]:
+        self, start_time: Optional[datetime] = None, end_time: Optional[datetime] = None
+    ) -> dict[str, Any]:
         """
         获取违规统计
 
@@ -225,43 +238,38 @@ class ViolationLogger:
             params.append(end_time.isoformat())
 
         stats = {
-            'total': 0,
-            'by_severity': {},
-            'by_actor': {},
-            'by_rule': {},
+            "total": 0,
+            "by_severity": {},
+            "by_actor": {},
+            "by_rule": {},
         }
 
         # 总数
         cursor.execute(base_query, params)
-        stats['total'] = cursor.fetchone()[0]
+        stats["total"] = cursor.fetchone()[0]
 
         # 按严重程度统计
         severity_query = base_query.replace("COUNT(*)", "severity, COUNT(*)") + " GROUP BY severity"
         cursor.execute(severity_query, params)
-        stats['by_severity'] = {
-            ViolationSeverity(row[0]).value: row[1]
-            for row in cursor.fetchall()
-            if row[0]
+        stats["by_severity"] = {
+            ViolationSeverity(row[0]).value: row[1] for row in cursor.fetchall() if row[0]
         }
 
         # 按执行者统计
         actor_query = base_query.replace("COUNT(*)", "actor, COUNT(*)") + " GROUP BY actor"
         cursor.execute(actor_query, params)
-        stats['by_actor'] = {row[0]: row[1] for row in cursor.fetchall() if row[0]}
+        stats["by_actor"] = {row[0]: row[1] for row in cursor.fetchall() if row[0]}
 
         # 按规则统计
         rule_query = base_query.replace("COUNT(*)", "rule_id, COUNT(*)") + " GROUP BY rule_id"
         cursor.execute(rule_query, params)
-        stats['by_rule'] = {row[0]: row[1] for row in cursor.fetchall() if row[0]}
+        stats["by_rule"] = {row[0]: row[1] for row in cursor.fetchall() if row[0]}
 
         conn.close()
         return stats
 
     def export_audit_report(
-        self,
-        start_time: datetime,
-        end_time: datetime,
-        output_path: str
+        self, start_time: datetime, end_time: datetime, output_path: str
     ) -> str:
         """
         导出审计报告
@@ -274,21 +282,14 @@ class ViolationLogger:
         Returns:
             报告文件路径
         """
-        violations = self.get_history(
-            start_time=start_time,
-            end_time=end_time,
-            limit=10000
-        )
+        violations = self.get_history(start_time=start_time, end_time=end_time, limit=10000)
 
-        stats = self.get_statistics(
-            start_time=start_time,
-            end_time=end_time
-        )
+        stats = self.get_statistics(start_time=start_time, end_time=end_time)
 
         output = Path(output_path)
         output.parent.mkdir(parents=True, exist_ok=True)
 
-        with open(output, 'w', encoding='utf-8') as f:
+        with open(output, "w", encoding="utf-8") as f:
             f.write("=" * 80 + "\n")
             f.write("L0-Genome 规则违规审计报告\n")
             f.write("=" * 80 + "\n\n")
@@ -303,12 +304,12 @@ class ViolationLogger:
             f.write(f"总违规数：{stats['total']}\n\n")
 
             f.write("按严重程度:\n")
-            for severity, count in stats['by_severity'].items():
+            for severity, count in stats["by_severity"].items():
                 f.write(f"  {severity}: {count}\n")
             f.write("\n")
 
             f.write("按执行者:\n")
-            for actor, count in stats['by_actor'].items():
+            for actor, count in stats["by_actor"].items():
                 f.write(f"  {actor}: {count}\n")
             f.write("\n")
 
@@ -333,9 +334,12 @@ class ViolationLogger:
         conn = sqlite3.connect(str(self._db_path))
         cursor = conn.cursor()
 
-        cursor.execute('''
+        cursor.execute(
+            """
             UPDATE violations SET handled = 1 WHERE id = ?
-        ''', (violation_id,))
+        """,
+            (violation_id,),
+        )
 
         conn.commit()
         conn.close()
@@ -349,10 +353,13 @@ class ViolationLogger:
         conn = sqlite3.connect(str(self._db_path))
         cursor = conn.cursor()
 
-        cursor.execute('''
+        cursor.execute(
+            """
             DELETE FROM violations
             WHERE violation_time < ? AND handled = 1
-        ''', (cutoff_time.isoformat(),))
+        """,
+            (cutoff_time.isoformat(),),
+        )
 
         deleted_count = cursor.rowcount
         conn.commit()

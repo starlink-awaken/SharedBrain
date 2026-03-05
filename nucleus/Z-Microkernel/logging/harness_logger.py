@@ -33,20 +33,20 @@ import logging
 import sys
 import time
 from datetime import datetime, timezone
-from typing import Any, Optional, Dict, Union
 from pathlib import Path
-
+from typing import Any, Optional, Union
 
 # =============================================================================
 # 1. 结构化日志格式化器
 # =============================================================================
 
+
 class StructuredLogFormatter(logging.Formatter):
     """
     JSON格式的结构化日志格式化器
-    
+
     将日志记录转换为JSON格式，包含标准字段和自定义extra字段
-    
+
     Example Output:
         {
             "timestamp": "2024-01-15T10:30:00.123456+00:00",
@@ -59,15 +59,13 @@ class StructuredLogFormatter(logging.Formatter):
             "extra": {"strategy": "compact", "tokens_saved": 1024}
         }
     """
-    
+
     def __init__(
-        self,
-        indent: Optional[int] = None,
-        default_extra: Optional[Dict[str, Any]] = None
+        self, indent: Optional[int] = None, default_extra: Optional[dict[str, Any]] = None
     ):
         """
         初始化格式化器
-        
+
         Args:
             indent: JSON缩进（None表示紧凑格式）
             default_extra: 默认添加到每个日志记录的额外字段
@@ -75,14 +73,14 @@ class StructuredLogFormatter(logging.Formatter):
         super().__init__()
         self.indent = indent
         self.default_extra = default_extra or {}
-    
+
     def format(self, record: logging.LogRecord) -> str:
         """
         将日志记录格式化为JSON字符串
-        
+
         Args:
             record: 日志记录对象
-        
+
         Returns:
             JSON格式的日志字符串
         """
@@ -98,37 +96,54 @@ class StructuredLogFormatter(logging.Formatter):
                 "function": record.funcName,
             },
         }
-        
+
         # 添加异常信息（如果有）
         if record.exc_info:
             log_data["exception"] = self.formatException(record.exc_info)
-        
+
         # 添加栈信息（如果有）
         if record.stack_info:
             log_data["stack"] = record.stack_info
-        
+
         # 合并默认extra字段
         extra_data = dict(self.default_extra)
-        
+
         # 从record中提取extra字段（非标准属性）
         standard_attrs = {
-            'name', 'msg', 'args', 'levelname', 'levelno', 'pathname',
-            'filename', 'module', 'exc_info', 'exc_text', 'stack_info',
-            'lineno', 'funcName', 'created', 'msecs', 'relativeCreated',
-            'thread', 'threadName', 'processName', 'process', 'getMessage'
+            "name",
+            "msg",
+            "args",
+            "levelname",
+            "levelno",
+            "pathname",
+            "filename",
+            "module",
+            "exc_info",
+            "exc_text",
+            "stack_info",
+            "lineno",
+            "funcName",
+            "created",
+            "msecs",
+            "relativeCreated",
+            "thread",
+            "threadName",
+            "processName",
+            "process",
+            "getMessage",
         }
-        
+
         for attr, value in record.__dict__.items():
-            if attr not in standard_attrs and not attr.startswith('_'):
+            if attr not in standard_attrs and not attr.startswith("_"):
                 extra_data[attr] = value
-        
+
         # 如果有extra字段，添加到日志
         if extra_data:
             log_data["extra"] = extra_data
-        
+
         # 输出JSON
         return json.dumps(log_data, ensure_ascii=False, indent=self.indent, default=str)
-    
+
     def _format_timestamp(self, timestamp: float) -> str:
         """格式化时间戳为ISO 8601格式"""
         dt = datetime.fromtimestamp(timestamp, tz=timezone.utc)
@@ -139,27 +154,28 @@ class StructuredLogFormatter(logging.Formatter):
 # 2. Harness 专用日志记录器
 # =============================================================================
 
+
 class HarnessLogger:
     """
     Harness系统专用结构化日志记录器
-    
+
     提供针对Reshape、Snapshot、Rollback等操作的专用日志方法
-    
+
     Example:
         logger = HarnessLogger("harness.reshaper")
         logger.reshape_event("completed", strategy="compact", tokens_saved=1024)
     """
-    
+
     def __init__(
         self,
         name: str = "harness",
         level: int = logging.INFO,
         handler: Optional[logging.Handler] = None,
-        default_extra: Optional[Dict[str, Any]] = None
+        default_extra: Optional[dict[str, Any]] = None,
     ):
         """
         初始化Harness日志记录器
-        
+
         Args:
             name: 日志记录器名称
             level: 日志级别
@@ -169,33 +185,33 @@ class HarnessLogger:
         self.logger = logging.getLogger(name)
         self.logger.setLevel(level)
         self.logger.handlers = []  # 清除现有处理器
-        
+
         # 创建处理器
         if handler is None:
             handler = logging.StreamHandler(sys.stdout)
-        
+
         # 设置格式化器
         formatter = StructuredLogFormatter(default_extra=default_extra)
         handler.setFormatter(formatter)
         self.logger.addHandler(handler)
-        
+
         # 防止日志向上传播
         self.logger.propagate = False
-        
+
         self.name = name
         self.default_extra = default_extra or {}
-    
+
     def _log_with_extra(
         self,
         level: int,
         message: str,
         event_type: str,
-        extra: Optional[Dict[str, Any]] = None,
-        **kwargs
+        extra: Optional[dict[str, Any]] = None,
+        **kwargs,
     ) -> None:
         """
         内部方法：记录带extra字段的日志
-        
+
         Args:
             level: 日志级别
             message: 日志消息
@@ -209,14 +225,14 @@ class HarnessLogger:
         if extra:
             merged_extra.update(extra)
         merged_extra.update(kwargs)
-        
+
         # 创建LogRecord并记录
         self.logger.log(level, message, extra=merged_extra)
-    
+
     # =========================================================================
     # 2.1 Reshape 事件方法
     # =========================================================================
-    
+
     def reshape_event(
         self,
         status: str,
@@ -226,12 +242,12 @@ class HarnessLogger:
         duration_ms: Optional[float] = None,
         input_tokens: Optional[int] = None,
         output_tokens: Optional[int] = None,
-        extra: Optional[Dict[str, Any]] = None,
-        level: int = logging.INFO
+        extra: Optional[dict[str, Any]] = None,
+        level: int = logging.INFO,
     ) -> None:
         """
         记录Reshape操作事件
-        
+
         Args:
             status: 状态 (started/completed/failed)
             strategy: 压缩策略
@@ -256,11 +272,11 @@ class HarnessLogger:
             input_tokens=input_tokens,
             output_tokens=output_tokens,
         )
-    
+
     # =========================================================================
     # 2.2 Snapshot 事件方法
     # =========================================================================
-    
+
     def snapshot_event(
         self,
         action: str,
@@ -269,13 +285,13 @@ class HarnessLogger:
         size_bytes: Optional[int] = None,
         duration_ms: Optional[float] = None,
         parent_snapshot: Optional[str] = None,
-        metadata: Optional[Dict[str, Any]] = None,
-        extra: Optional[Dict[str, Any]] = None,
-        level: int = logging.INFO
+        metadata: Optional[dict[str, Any]] = None,
+        extra: Optional[dict[str, Any]] = None,
+        level: int = logging.INFO,
     ) -> None:
         """
         记录Snapshot操作事件
-        
+
         Args:
             action: 操作类型 (created/loaded/deleted/listed)
             snapshot_id: Snapshot标识符
@@ -300,11 +316,11 @@ class HarnessLogger:
             parent_snapshot=parent_snapshot,
             metadata=metadata or {},
         )
-    
+
     # =========================================================================
     # 2.3 Rollback 事件方法
     # =========================================================================
-    
+
     def rollback_event(
         self,
         status: str,
@@ -315,12 +331,12 @@ class HarnessLogger:
         affected_components: Optional[list] = None,
         duration_ms: Optional[float] = None,
         reason: Optional[str] = None,
-        extra: Optional[Dict[str, Any]] = None,
-        level: int = logging.INFO
+        extra: Optional[dict[str, Any]] = None,
+        level: int = logging.INFO,
     ) -> None:
         """
         记录Rollback操作事件
-        
+
         Args:
             status: 状态 (initiated/completed/failed)
             trigger: 触发原因 (manual/auto/error)
@@ -347,11 +363,11 @@ class HarnessLogger:
             duration_ms=duration_ms,
             reason=reason,
         )
-    
+
     # =========================================================================
     # 2.4 Arena 事件方法
     # =========================================================================
-    
+
     def arena_event(
         self,
         status: str,
@@ -361,12 +377,12 @@ class HarnessLogger:
         duration_ms: Optional[float] = None,
         passed: Optional[bool] = None,
         failures: Optional[list] = None,
-        extra: Optional[Dict[str, Any]] = None,
-        level: int = logging.INFO
+        extra: Optional[dict[str, Any]] = None,
+        level: int = logging.INFO,
     ) -> None:
         """
         记录Arena测试事件
-        
+
         Args:
             status: 状态 (started/completed/failed)
             test_id: 测试标识符
@@ -391,50 +407,46 @@ class HarnessLogger:
             passed=passed,
             failures=failures or [],
         )
-    
+
     # =========================================================================
     # 2.5 通用日志方法
     # =========================================================================
-    
-    def debug(self, message: str, extra: Optional[Dict[str, Any]] = None, **kwargs) -> None:
+
+    def debug(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
         """记录DEBUG级别日志"""
         self._log_with_extra(logging.DEBUG, message, "generic", extra, **kwargs)
-    
-    def info(self, message: str, extra: Optional[Dict[str, Any]] = None, **kwargs) -> None:
+
+    def info(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
         """记录INFO级别日志"""
         self._log_with_extra(logging.INFO, message, "generic", extra, **kwargs)
-    
-    def warning(self, message: str, extra: Optional[Dict[str, Any]] = None, **kwargs) -> None:
+
+    def warning(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
         """记录WARNING级别日志"""
         self._log_with_extra(logging.WARNING, message, "generic", extra, **kwargs)
-    
+
     def error(
-        self,
-        message: str,
-        exc_info: bool = False,
-        extra: Optional[Dict[str, Any]] = None,
-        **kwargs
+        self, message: str, exc_info: bool = False, extra: Optional[dict[str, Any]] = None, **kwargs
     ) -> None:
         """记录ERROR级别日志"""
         if exc_info:
             self.logger.exception(message, extra={**(extra or {}), **kwargs})
         else:
             self._log_with_extra(logging.ERROR, message, "generic", extra, **kwargs)
-    
-    def critical(self, message: str, extra: Optional[Dict[str, Any]] = None, **kwargs) -> None:
+
+    def critical(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
         """记录CRITICAL级别日志"""
         self._log_with_extra(logging.CRITICAL, message, "generic", extra, **kwargs)
-    
+
     def log_event(
         self,
         event_type: str,
         source: str,
-        metadata: Optional[Dict[str, Any]] = None,
-        level: int = logging.INFO
+        metadata: Optional[dict[str, Any]] = None,
+        level: int = logging.INFO,
     ) -> None:
         """
         记录通用事件（供 HarnessController 使用）
-        
+
         Args:
             event_type: 事件类型标识
             source: 事件来源组件
@@ -446,24 +458,24 @@ class HarnessLogger:
             message=f"Event: {event_type} from {source}",
             event_type=event_type,
             extra=metadata,
-            source=source
+            source=source,
         )
-    
+
     # =========================================================================
     # 2.6 上下文管理器（用于追踪操作生命周期）
     # =========================================================================
-    
+
     def operation_context(
         self,
         operation_name: str,
         event_type: str = "operation",
-        extra: Optional[Dict[str, Any]] = None,
+        extra: Optional[dict[str, Any]] = None,
         log_start: bool = True,
-        log_end: bool = True
+        log_end: bool = True,
     ):
         """
         操作上下文管理器，自动记录操作开始和结束
-        
+
         Example:
             with logger.operation_context("heavy_computation", "compute"):
                 result = compute()
@@ -473,15 +485,15 @@ class HarnessLogger:
 
 class _OperationContext:
     """操作上下文管理器实现"""
-    
+
     def __init__(
         self,
         logger: HarnessLogger,
         operation_name: str,
         event_type: str,
-        extra: Optional[Dict[str, Any]],
+        extra: Optional[dict[str, Any]],
         log_start: bool,
-        log_end: bool
+        log_end: bool,
     ):
         self.logger = logger
         self.operation_name = operation_name
@@ -490,7 +502,7 @@ class _OperationContext:
         self.log_start = log_start
         self.log_end = log_end
         self.start_time: Optional[float] = None
-    
+
     def __enter__(self):
         self.start_time = time.perf_counter() * 1000
         if self.log_start:
@@ -498,13 +510,13 @@ class _OperationContext:
                 logging.INFO,
                 f"Operation {self.operation_name} started",
                 self.event_type,
-                {**self.extra, "operation": self.operation_name, "phase": "start"}
+                {**self.extra, "operation": self.operation_name, "phase": "start"},
             )
         return self
-    
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         duration_ms = (time.perf_counter() * 1000) - self.start_time if self.start_time else None
-        
+
         if exc_type is not None:
             # 发生异常
             self.logger._log_with_extra(
@@ -518,7 +530,7 @@ class _OperationContext:
                     "duration_ms": duration_ms,
                     "error": str(exc_val),
                     "error_type": exc_type.__name__ if exc_type else None,
-                }
+                },
             )
         elif self.log_end:
             # 正常完成
@@ -531,7 +543,7 @@ class _OperationContext:
                     "operation": self.operation_name,
                     "phase": "end",
                     "duration_ms": duration_ms,
-                }
+                },
             )
 
 
@@ -539,37 +551,33 @@ class _OperationContext:
 # 3. 便捷工厂函数
 # =============================================================================
 
+
 def get_harness_logger(
     name: str = "harness",
     level: int = logging.INFO,
     output_file: Optional[Union[str, Path]] = None,
-    default_extra: Optional[Dict[str, Any]] = None
+    default_extra: Optional[dict[str, Any]] = None,
 ) -> HarnessLogger:
     """
     获取配置好的HarnessLogger实例
-    
+
     Args:
         name: 日志记录器名称
         level: 日志级别
         output_file: 输出文件路径（None时输出到stdout）
         default_extra: 默认额外字段
-    
+
     Returns:
         配置好的HarnessLogger实例
     """
     handler: logging.Handler
-    
+
     if output_file:
         handler = logging.FileHandler(output_file)
     else:
         handler = logging.StreamHandler(sys.stdout)
-    
-    return HarnessLogger(
-        name=name,
-        level=level,
-        handler=handler,
-        default_extra=default_extra
-    )
+
+    return HarnessLogger(name=name, level=level, handler=handler, default_extra=default_extra)
 
 
 # =============================================================================

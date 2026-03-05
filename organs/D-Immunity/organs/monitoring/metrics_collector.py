@@ -4,13 +4,12 @@
 负责采集系统级、应用级、业务级指标并存储到时序数据库。
 """
 
-import sqlite3
-import time
 import json
 import logging
-from typing import Dict, Any, Optional, List
-from datetime import datetime
+import sqlite3
+import time
 from pathlib import Path
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +44,8 @@ class MetricsCollector:
         cursor = conn.cursor()
 
         # 创建指标数据表
-        cursor.execute("""
+        cursor.execute(
+            """
             CREATE TABLE IF NOT EXISTS metrics (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 timestamp REAL NOT NULL,
@@ -55,7 +55,8 @@ class MetricsCollector:
                 labels TEXT,
                 created_at REAL DEFAULT (strftime('%s', 'now'))
             )
-        """)
+        """
+        )
 
         # 创建索引
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_metrics_name_ts ON metrics(name, timestamp)")
@@ -71,7 +72,7 @@ class MetricsCollector:
         name: str,
         value: float,
         metric_type: str = "gauge",
-        labels: Optional[Dict[str, str]] = None
+        labels: Optional[dict[str, str]] = None,
     ) -> None:
         """
         记录指标数据
@@ -92,7 +93,7 @@ class MetricsCollector:
             INSERT INTO metrics (timestamp, name, type, value, labels)
             VALUES (?, ?, ?, ?, ?)
             """,
-            (time.time(), name, metric_type, value, labels_json)
+            (time.time(), name, metric_type, value, labels_json),
         )
 
         conn.commit()
@@ -105,8 +106,8 @@ class MetricsCollector:
         name: str,
         start_time: Optional[float] = None,
         end_time: Optional[float] = None,
-        labels: Optional[Dict[str, str]] = None
-    ) -> List[Dict[str, Any]]:
+        labels: Optional[dict[str, str]] = None,
+    ) -> list[dict[str, Any]]:
         """
         查询指标数据
 
@@ -143,7 +144,7 @@ class MetricsCollector:
                 "timestamp": row[0],
                 "name": row[1],
                 "value": row[2],
-                "labels": json.loads(row[3]) if row[3] else {}
+                "labels": json.loads(row[3]) if row[3] else {},
             }
             for row in rows
         ]
@@ -168,7 +169,7 @@ class MetricsCollector:
             ORDER BY timestamp DESC
             LIMIT 1
             """,
-            (name,)
+            (name,),
         )
         row = cursor.fetchone()
 
@@ -176,11 +177,7 @@ class MetricsCollector:
 
         return row[0] if row else None
 
-    def get_average(
-        self,
-        name: str,
-        duration_seconds: int = 300
-    ) -> Optional[float]:
+    def get_average(self, name: str, duration_seconds: int = 300) -> Optional[float]:
         """
         获取指标平均值
 
@@ -201,7 +198,7 @@ class MetricsCollector:
             SELECT AVG(value) FROM metrics
             WHERE name = ? AND timestamp >= ?
             """,
-            (name, start_time)
+            (name, start_time),
         )
         row = cursor.fetchone()
 
@@ -224,10 +221,7 @@ class MetricsCollector:
 
         cutoff_time = time.time() - (retention_days * 24 * 60 * 60)
 
-        cursor.execute(
-            "DELETE FROM metrics WHERE timestamp < ?",
-            (cutoff_time,)
-        )
+        cursor.execute("DELETE FROM metrics WHERE timestamp < ?", (cutoff_time,))
         deleted = cursor.rowcount
 
         conn.commit()
@@ -236,7 +230,7 @@ class MetricsCollector:
         logger.info(f"清理了 {deleted} 条过期指标数据")
         return deleted
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """
         获取采集器状态
 
@@ -264,7 +258,7 @@ class MetricsCollector:
             "db_path": self._db_path,
             "total_metrics": total_count,
             "metrics_breakdown": metrics_breakdown,
-            "latest_timestamp": latest_timestamp
+            "latest_timestamp": latest_timestamp,
         }
 
 

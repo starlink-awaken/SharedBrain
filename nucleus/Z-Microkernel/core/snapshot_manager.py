@@ -28,7 +28,7 @@ import time
 from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -41,13 +41,15 @@ from nucleus.interfaces import IOrgan
 
 class StorageBackend(Enum):
     """Storage backend types"""
-    REFLINK = "reflink"      # btrfs/zfs copy-on-write (O(1) time)
-    HARDLINK = "hardlink"    # ext4 hard link incremental (saves inodes)
-    COPY = "copy"            # Full copy fallback (universal compatibility)
+
+    REFLINK = "reflink"  # btrfs/zfs copy-on-write (O(1) time)
+    HARDLINK = "hardlink"  # ext4 hard link incremental (saves inodes)
+    COPY = "copy"  # Full copy fallback (universal compatibility)
 
 
 class SnapshotInfo:
     """Snapshot metadata info"""
+
     def __init__(
         self,
         snapshot_id: str,
@@ -56,7 +58,7 @@ class SnapshotInfo:
         backend: StorageBackend,
         created_at: datetime,
         size_bytes: int = 0,
-        metadata: Optional[Dict[str, Any]] = None
+        metadata: Optional[dict[str, Any]] = None,
     ):
         self.snapshot_id = snapshot_id
         self.source_path = source_path
@@ -66,7 +68,7 @@ class SnapshotInfo:
         self.size_bytes = size_bytes
         self.metadata = metadata or {}
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "snapshot_id": self.snapshot_id,
             "source_path": self.source_path,
@@ -329,10 +331,7 @@ class SnapshotManager(IOrgan):
             else:
                 # Directory reflink - use cp -r --reflink
                 result = subprocess.run(
-                    [
-                        "cp", "-r", "--reflink=always",
-                        str(source_path), str(snapshot_path)
-                    ],
+                    ["cp", "-r", "--reflink=always", str(source_path), str(snapshot_path)],
                     capture_output=True,
                     timeout=30,
                 )
@@ -383,15 +382,19 @@ class SnapshotManager(IOrgan):
                     link_dest_args = ["--link-dest", str(latest_path)]
 
             # Build rsync command
-            rsync_cmd = [
-                "rsync",
-                "-a",           # Archive mode (recursive + preserve attributes)
-                "--delete",     # Delete files in dest not in source
-                "--stats",      # Show statistics
-            ] + link_dest_args + [
-                str(source_path) + "/",  # Source dir (trailing / means copy contents)
-                str(snapshot_path) + "/",  # Dest dir
-            ]
+            rsync_cmd = (
+                [
+                    "rsync",
+                    "-a",  # Archive mode (recursive + preserve attributes)
+                    "--delete",  # Delete files in dest not in source
+                    "--stats",  # Show statistics
+                ]
+                + link_dest_args
+                + [
+                    str(source_path) + "/",  # Source dir (trailing / means copy contents)
+                    str(snapshot_path) + "/",  # Dest dir
+                ]
+            )
 
             result = subprocess.run(
                 rsync_cmd,
@@ -479,7 +482,7 @@ class SnapshotManager(IOrgan):
         source_path: str,
         snapshot_id: Optional[str] = None,
         backend: Optional[StorageBackend] = None,
-        metadata: Optional[Dict[str, Any]] = None,
+        metadata: Optional[dict[str, Any]] = None,
     ) -> SnapshotInfo:
         """
         Create snapshot (automatically select optimal strategy)
@@ -521,25 +524,19 @@ class SnapshotManager(IOrgan):
             actual_backend = backend
 
             if backend == StorageBackend.REFLINK:
-                success, elapsed = self._create_reflink_snapshot(
-                    source_path_obj, snapshot_path
-                )
+                success, elapsed = self._create_reflink_snapshot(source_path_obj, snapshot_path)
                 # Fallback to hardlink if reflink fails
                 if not success:
                     actual_backend = StorageBackend.HARDLINK
 
             if actual_backend == StorageBackend.HARDLINK and not success:
-                success, elapsed = self._create_hardlink_snapshot(
-                    source_path_obj, snapshot_path
-                )
+                success, elapsed = self._create_hardlink_snapshot(source_path_obj, snapshot_path)
                 # Fallback to copy if hardlink fails
                 if not success:
                     actual_backend = StorageBackend.COPY
 
             if actual_backend == StorageBackend.COPY and not success:
-                success, elapsed = self._create_copy_snapshot(
-                    source_path_obj, snapshot_path
-                )
+                success, elapsed = self._create_copy_snapshot(source_path_obj, snapshot_path)
 
             if not success:
                 raise RuntimeError(f"Failed to create snapshot for: {source_path}")
@@ -556,11 +553,17 @@ class SnapshotManager(IOrgan):
 
             # Check performance targets
             if actual_backend == StorageBackend.REFLINK and elapsed > self.PERF_TARGET_REFLECT:
-                full_metadata["perf_warning"] = f"Reflink took {elapsed:.2f}s, target < {self.PERF_TARGET_REFLECT}s"
+                full_metadata[
+                    "perf_warning"
+                ] = f"Reflink took {elapsed:.2f}s, target < {self.PERF_TARGET_REFLECT}s"
             elif actual_backend == StorageBackend.HARDLINK and elapsed > self.PERF_TARGET_HARDLINK:
-                full_metadata["perf_warning"] = f"Hardlink took {elapsed:.2f}s, target < {self.PERF_TARGET_HARDLINK}s"
+                full_metadata[
+                    "perf_warning"
+                ] = f"Hardlink took {elapsed:.2f}s, target < {self.PERF_TARGET_HARDLINK}s"
             elif actual_backend == StorageBackend.COPY and elapsed > self.PERF_TARGET_COPY:
-                full_metadata["perf_warning"] = f"Copy took {elapsed:.2f}s, target < {self.PERF_TARGET_COPY}s"
+                full_metadata[
+                    "perf_warning"
+                ] = f"Copy took {elapsed:.2f}s, target < {self.PERF_TARGET_COPY}s"
 
             # Create snapshot info object
             snapshot_info = SnapshotInfo(
@@ -603,7 +606,7 @@ class SnapshotManager(IOrgan):
         snapshot_id: str,
         target_path: Optional[str] = None,
         force: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Rollback to specified snapshot state
 
@@ -699,7 +702,7 @@ class SnapshotManager(IOrgan):
         retention_days: Optional[int] = None,
         keep_min_count: int = 3,
         dry_run: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Clean up expired snapshots (retention policy)
 
@@ -734,6 +737,7 @@ class SnapshotManager(IOrgan):
 
             # Group by source_path
             from collections import defaultdict
+
             source_snapshots = defaultdict(list)
             for row in rows:
                 source_snapshots[row["source_path"]].append(row)
@@ -747,13 +751,15 @@ class SnapshotManager(IOrgan):
                 for row in candidates:
                     created_at = datetime.fromisoformat(row["created_at"])
                     if created_at < cutoff_date:
-                        to_delete.append({
-                            "snapshot_id": row["snapshot_id"],
-                            "source_path": row["source_path"],
-                            "created_at": created_at,
-                            "size_bytes": row["size_bytes"],
-                            "snapshot_path": row["snapshot_path"],
-                        })
+                        to_delete.append(
+                            {
+                                "snapshot_id": row["snapshot_id"],
+                                "source_path": row["source_path"],
+                                "created_at": created_at,
+                                "size_bytes": row["size_bytes"],
+                                "snapshot_path": row["snapshot_path"],
+                            }
+                        )
 
             # Execute deletion
             deleted_count = 0
@@ -781,10 +787,12 @@ class SnapshotManager(IOrgan):
                             freed_bytes += item["size_bytes"]
 
                         except Exception as e:
-                            failed_deletions.append({
-                                "snapshot_id": item["snapshot_id"],
-                                "error": str(e),
-                            })
+                            failed_deletions.append(
+                                {
+                                    "snapshot_id": item["snapshot_id"],
+                                    "error": str(e),
+                                }
+                            )
 
                     conn.commit()
 
@@ -874,7 +882,7 @@ class SnapshotManager(IOrgan):
         finally:
             conn.close()
 
-    def delete_snapshot(self, snapshot_id: str, permanent: bool = False) -> Dict[str, Any]:
+    def delete_snapshot(self, snapshot_id: str, permanent: bool = False) -> dict[str, Any]:
         """
         Delete snapshot
 
@@ -937,7 +945,7 @@ class SnapshotManager(IOrgan):
         finally:
             conn.close()
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """Get snapshot manager statistics"""
         conn = self._get_connection()
         try:
@@ -972,7 +980,9 @@ class SnapshotManager(IOrgan):
                 "inactive_snapshots": overall["inactive_count"] or 0,
                 "total_size_bytes": overall["total_size"] or 0,
                 "total_size_mb": round((overall["total_size"] or 0) / (1024 * 1024), 2),
-                "detected_backend": self._detected_backend.value if self._detected_backend else "auto",
+                "detected_backend": self._detected_backend.value
+                if self._detected_backend
+                else "auto",
                 "snapshot_base_dir": str(self.snapshot_base_dir),
                 "backend_distribution": backend_stats,
             }
@@ -981,10 +991,7 @@ class SnapshotManager(IOrgan):
             conn.close()
 
 
-def get_snapshot_manager(
-    snapshot_base_dir: Optional[str] = None,
-    **kwargs
-) -> SnapshotManager:
+def get_snapshot_manager(snapshot_base_dir: Optional[str] = None, **kwargs) -> SnapshotManager:
     """
     Get snapshot manager instance (factory function)
 

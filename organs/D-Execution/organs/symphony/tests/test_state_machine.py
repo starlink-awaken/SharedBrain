@@ -2,14 +2,10 @@
 Symphony Protocol 状态机测试
 """
 
-import pytest
-from datetime import datetime
-from organs.D_Execution.organs.symphony.state_machine import SymphonyStateMachine
 from organs.D_Execution.organs.symphony.models import (
     SymphonyStage,
-    TransitionResult,
-    StageOutput,
 )
+from organs.D_Execution.organs.symphony.state_machine import SymphonyStateMachine
 
 
 class TestSymphonyStateMachineInitialization:
@@ -22,13 +18,13 @@ class TestSymphonyStateMachineInitialization:
 
     def test_initial_state_with_context(self):
         """测试带初始上下文的状态机"""
-        initial_context = {'task': 'test_task', 'value': 42}
+        initial_context = {"task": "test_task", "value": 42}
         machine = SymphonyStateMachine(initial_context=initial_context)
 
         assert machine.get_current_stage() is None
         context = machine.get_context()
-        assert context['task'] == 'test_task'
-        assert context['value'] == 42
+        assert context["task"] == "test_task"
+        assert context["value"] == 42
 
 
 class TestSymphonyStateMachineTransitions:
@@ -37,7 +33,7 @@ class TestSymphonyStateMachineTransitions:
     def test_initial_to_anchoring(self):
         """测试初始状态到 ANCHORING"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
 
         result = machine.transition(SymphonyStage.ANCHORING)
 
@@ -56,15 +52,13 @@ class TestSymphonyStateMachineTransitions:
     def test_anchoring_to_scaffolding_success(self):
         """测试 ANCHORING 到 SCAFFOLDING（成功）"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
         machine.transition(SymphonyStage.ANCHORING)
 
         # 满足转换条件
-        machine.update_context({
-            'context_completeness': 0.96,
-            'ambiguities': [],
-            'truth_locked': True
-        })
+        machine.update_context(
+            {"context_completeness": 0.96, "ambiguities": [], "truth_locked": True}
+        )
 
         result = machine.transition(SymphonyStage.SCAFFOLDING)
 
@@ -75,15 +69,17 @@ class TestSymphonyStateMachineTransitions:
     def test_anchoring_to_scaffolding_failure(self):
         """测试 ANCHORING 到 SCAFFOLDING（失败）"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
         machine.transition(SymphonyStage.ANCHORING)
 
         # 不满足转换条件
-        machine.update_context({
-            'context_completeness': 0.5,
-            'ambiguities': [{'desc': 'unclear requirement'}],
-            'truth_locked': False
-        })
+        machine.update_context(
+            {
+                "context_completeness": 0.5,
+                "ambiguities": [{"desc": "unclear requirement"}],
+                "truth_locked": False,
+            }
+        )
 
         result = machine.transition(SymphonyStage.SCAFFOLDING)
 
@@ -93,47 +89,43 @@ class TestSymphonyStateMachineTransitions:
     def test_full_lifecycle(self):
         """测试完整生命周期"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
 
         # ANCHORING
         result = machine.transition(SymphonyStage.ANCHORING)
         assert result.success is True
 
-        machine.update_context({
-            'context_completeness': 0.96,
-            'ambiguities': [],
-            'truth_locked': True
-        })
+        machine.update_context(
+            {"context_completeness": 0.96, "ambiguities": [], "truth_locked": True}
+        )
 
         # SCAFFOLDING
         result = machine.transition(SymphonyStage.SCAFFOLDING)
         assert result.success is True
 
-        machine.update_context({
-            'architecture': {'layers': ['A', 'B', 'C']},
-            'contract_signed': True,
-            'dependency_graph': {'nodes': []}
-        })
+        machine.update_context(
+            {
+                "architecture": {"layers": ["A", "B", "C"]},
+                "contract_signed": True,
+                "dependency_graph": {"nodes": []},
+            }
+        )
 
         # IMPLEMENTATION
         result = machine.transition(SymphonyStage.IMPLEMENTATION)
         assert result.success is True
 
-        machine.update_context({
-            'code_completion_rate': 0.96,
-            'code_coverage': 0.85,
-            'critical_issues': 0
-        })
+        machine.update_context(
+            {"code_completion_rate": 0.96, "code_coverage": 0.85, "critical_issues": 0}
+        )
 
         # POLISHING
         result = machine.transition(SymphonyStage.POLISHING)
         assert result.success is True
 
-        machine.update_context({
-            'tests_passed': True,
-            'performance_score': 0.92,
-            'self_review_score': 0.88
-        })
+        machine.update_context(
+            {"tests_passed": True, "performance_score": 0.92, "self_review_score": 0.88}
+        )
 
         # COMPLETE
         result = machine.transition(SymphonyStage.COMPLETE)
@@ -147,7 +139,7 @@ class TestSymphonyStateMachineCanTransition:
     def test_can_transition_initial(self):
         """测试初始状态的合法转换"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
 
         assert machine.can_transition(SymphonyStage.ANCHORING) is True
         assert machine.can_transition(SymphonyStage.SCAFFOLDING) is False
@@ -155,18 +147,16 @@ class TestSymphonyStateMachineCanTransition:
     def test_can_transition_anchoring(self):
         """测试 ANCHORING 状态的合法转换"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
         machine.transition(SymphonyStage.ANCHORING)
 
         # 条件不满足时
         assert machine.can_transition(SymphonyStage.SCAFFOLDING) is False
 
         # 条件满足时
-        machine.update_context({
-            'context_completeness': 0.96,
-            'ambiguities': [],
-            'truth_locked': True
-        })
+        machine.update_context(
+            {"context_completeness": 0.96, "ambiguities": [], "truth_locked": True}
+        )
         assert machine.can_transition(SymphonyStage.SCAFFOLDING) is True
 
 
@@ -176,11 +166,9 @@ class TestSymphonyStateMachineInvariants:
     def test_validate_invariants_no_violations(self):
         """测试不变量验证（无违反）"""
         machine = SymphonyStateMachine()
-        machine.update_context({
-            'task': 'test_task',
-            'context_frozen': True,
-            'truth_contradiction': False
-        })
+        machine.update_context(
+            {"task": "test_task", "context_frozen": True, "truth_contradiction": False}
+        )
         machine.transition(SymphonyStage.ANCHORING)
 
         violations = machine.validate_invariants()
@@ -189,11 +177,13 @@ class TestSymphonyStateMachineInvariants:
     def test_validate_invariants_with_violations(self):
         """测试不变量验证（有违反）"""
         machine = SymphonyStateMachine()
-        machine.update_context({
-            'task': 'test_task',
-            'context_frozen': False,  # 违反 context_immutable
-            'truth_contradiction': True  # 违反 truth_consistent
-        })
+        machine.update_context(
+            {
+                "task": "test_task",
+                "context_frozen": False,  # 违反 context_immutable
+                "truth_contradiction": True,  # 违反 truth_consistent
+            }
+        )
         machine.transition(SymphonyStage.ANCHORING)
 
         violations = machine.validate_invariants()
@@ -208,14 +198,12 @@ class TestSymphonyStateMachineHistory:
     def test_transition_history(self):
         """测试转换历史"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
 
         machine.transition(SymphonyStage.ANCHORING)
-        machine.update_context({
-            'context_completeness': 0.96,
-            'ambiguities': [],
-            'truth_locked': True
-        })
+        machine.update_context(
+            {"context_completeness": 0.96, "ambiguities": [], "truth_locked": True}
+        )
         machine.transition(SymphonyStage.SCAFFOLDING)
 
         history = machine.get_history()
@@ -227,14 +215,12 @@ class TestSymphonyStateMachineHistory:
     def test_stage_history(self):
         """测试阶段历史"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
 
         machine.transition(SymphonyStage.ANCHORING)
-        machine.update_context({
-            'context_completeness': 0.96,
-            'ambiguities': [],
-            'truth_locked': True
-        })
+        machine.update_context(
+            {"context_completeness": 0.96, "ambiguities": [], "truth_locked": True}
+        )
         machine.transition(SymphonyStage.SCAFFOLDING)
 
         stage_history = machine.get_stage_history()
@@ -259,7 +245,7 @@ class TestSymphonyStateMachineValidTransitions:
     def test_get_valid_transitions_anchoring(self):
         """测试 ANCHORING 状态的合法转换"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
         machine.transition(SymphonyStage.ANCHORING)
 
         valid = machine.get_valid_transitions()
@@ -274,7 +260,7 @@ class TestSymphonyStateMachineReset:
     def test_reset(self):
         """测试重置"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
         machine.transition(SymphonyStage.ANCHORING)
 
         machine.reset()
@@ -286,15 +272,15 @@ class TestSymphonyStateMachineReset:
     def test_reset_with_new_context(self):
         """测试带新上下文的重置"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'old_task'})
+        machine.update_context({"task": "old_task"})
         machine.transition(SymphonyStage.ANCHORING)
 
-        machine.reset({'task': 'new_task', 'value': 100})
+        machine.reset({"task": "new_task", "value": 100})
 
         assert machine.get_current_stage() is None
         context = machine.get_context()
-        assert context['task'] == 'new_task'
-        assert context['value'] == 100
+        assert context["task"] == "new_task"
+        assert context["value"] == 100
 
 
 class TestSymphonyStateMachineContext:
@@ -304,22 +290,22 @@ class TestSymphonyStateMachineContext:
         """测试上下文更新"""
         machine = SymphonyStateMachine()
 
-        machine.update_context({'key1': 'value1'})
-        machine.update_context({'key2': 'value2'})
+        machine.update_context({"key1": "value1"})
+        machine.update_context({"key2": "value2"})
 
         context = machine.get_context()
-        assert context['key1'] == 'value1'
-        assert context['key2'] == 'value2'
+        assert context["key1"] == "value1"
+        assert context["key2"] == "value2"
 
     def test_update_context_overwrite(self):
         """测试上下文覆盖"""
         machine = SymphonyStateMachine()
 
-        machine.update_context({'key': 'old_value'})
-        machine.update_context({'key': 'new_value'})
+        machine.update_context({"key": "old_value"})
+        machine.update_context({"key": "new_value"})
 
         context = machine.get_context()
-        assert context['key'] == 'new_value'
+        assert context["key"] == "new_value"
 
 
 class TestSymphonyStateMachineComplete:
@@ -333,24 +319,26 @@ class TestSymphonyStateMachineComplete:
     def test_is_complete_true(self):
         """测试完成状态"""
         machine = SymphonyStateMachine()
-        machine.update_context({'task': 'test_task'})
+        machine.update_context({"task": "test_task"})
 
         # 快速推进到 COMPLETE
         machine.transition(SymphonyStage.ANCHORING)
-        machine.update_context({
-            'context_completeness': 0.96,
-            'ambiguities': [],
-            'truth_locked': True,
-            'architecture': {},
-            'contract_signed': True,
-            'dependency_graph': {},
-            'code_completion_rate': 0.96,
-            'code_coverage': 0.85,
-            'critical_issues': 0,
-            'tests_passed': True,
-            'performance_score': 0.92,
-            'self_review_score': 0.88
-        })
+        machine.update_context(
+            {
+                "context_completeness": 0.96,
+                "ambiguities": [],
+                "truth_locked": True,
+                "architecture": {},
+                "contract_signed": True,
+                "dependency_graph": {},
+                "code_completion_rate": 0.96,
+                "code_coverage": 0.85,
+                "critical_issues": 0,
+                "tests_passed": True,
+                "performance_score": 0.92,
+                "self_review_score": 0.88,
+            }
+        )
         machine.transition(SymphonyStage.SCAFFOLDING)
         machine.transition(SymphonyStage.IMPLEMENTATION)
         machine.transition(SymphonyStage.POLISHING)

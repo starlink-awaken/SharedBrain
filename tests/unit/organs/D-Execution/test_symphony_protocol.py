@@ -9,40 +9,40 @@ Symphony Protocol 单元测试套件
 - agent_matcher.py: Agent 匹配器
 """
 
-import pytest
 from datetime import datetime
-from typing import Dict, Any
 
-# 导入被测试模块
-from organs.D_Execution.organs.symphony.models import (
-    SymphonyStage,
-    StageTransition,
-    TransitionCondition,
-    StageInvariant,
-    StageOutput,
-    TransitionResult,
-    StageHistoryEntry,
-    AgentCapability,
-    AgentProfile,
-    TaskRequirement,
-    TriggerType,
-    Trigger,
-    TriggerResult,
-    MatchResult,
-)
-from organs.D_Execution.organs.symphony.state_machine import SymphonyStateMachine
-from organs.D_Execution.organs.symphony.trigger_engine import TriggerEngine, create_default_triggers, setup_trigger_engine
-from organs.D_Execution.organs.symphony.stage_manager import StageManager
+import pytest
+
 from organs.D_Execution.organs.symphony.agent_matcher import (
     AgentMatcher,
     create_agent_profile,
     create_task_requirement,
 )
 
+# 导入被测试模块
+from organs.D_Execution.organs.symphony.models import (
+    AgentCapability,
+    AgentProfile,
+    StageOutput,
+    StageTransition,
+    SymphonyStage,
+    TaskRequirement,
+    TransitionResult,
+    Trigger,
+    TriggerType,
+)
+from organs.D_Execution.organs.symphony.stage_manager import StageManager
+from organs.D_Execution.organs.symphony.state_machine import SymphonyStateMachine
+from organs.D_Execution.organs.symphony.trigger_engine import (
+    TriggerEngine,
+    create_default_triggers,
+    setup_trigger_engine,
+)
 
 # ============================================================================
 # models.py 单元测试
 # ============================================================================
+
 
 class TestSymphonyStage:
     """SymphonyStage 枚举测试"""
@@ -123,9 +123,7 @@ class TestAgentProfile:
             AgentCapability.TEST_WRITING: 0.8,
         }
         profile = AgentProfile(
-            agent_id="agent-002",
-            capabilities=capabilities,
-            specialization="backend"
+            agent_id="agent-002", capabilities=capabilities, specialization="backend"
         )
 
         assert len(profile.capabilities) == 3
@@ -155,8 +153,7 @@ class TestTaskRequirement:
     def test_task_requirement_creation(self):
         """测试任务需求创建"""
         task = TaskRequirement(
-            task_id="task-001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task-001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         assert task.task_id == "task-001"
@@ -175,7 +172,7 @@ class TestTaskRequirement:
             },
             complexity=8,
             priority=10,
-            estimated_effort=16.0
+            estimated_effort=16.0,
         )
 
         assert task.complexity == 8
@@ -201,7 +198,7 @@ class TestStageOutput:
             stage=SymphonyStage.SCAFFOLDING,
             artifacts=[{"type": "architecture", "content": "layers"}],
             metadata={"author": "architect"},
-            quality_metrics={"completeness": 0.95}
+            quality_metrics={"completeness": 0.95},
         )
 
         assert len(output.artifacts) == 1
@@ -219,7 +216,7 @@ class TestTransitionResult:
             from_stage=SymphonyStage.ANCHORING,
             to_stage=SymphonyStage.SCAFFOLDING,
             conditions_met=["context_completeness", "truth_locked"],
-            message="成功转换到 SCAFFOLDING"
+            message="成功转换到 SCAFFOLDING",
         )
 
         assert result.success is True
@@ -235,7 +232,7 @@ class TestTransitionResult:
             from_stage=SymphonyStage.ANCHORING,
             to_stage=SymphonyStage.SCAFFOLDING,
             conditions_failed=["truth_locked"],
-            message="转换条件未满足"
+            message="转换条件未满足",
         )
 
         assert result.success is False
@@ -245,6 +242,7 @@ class TestTransitionResult:
 # ============================================================================
 # state_machine.py 单元测试
 # ============================================================================
+
 
 class TestSymphonyStateMachine:
     """SymphonyStateMachine 状态机测试"""
@@ -299,12 +297,14 @@ class TestSymphonyStateMachine:
         sm = SymphonyStateMachine()
 
         # 满足 ANCHORING -> SCAFFOLDING 的条件
-        sm.update_context({
-            "task": {"id": "test-001"},
-            "context_completeness": 0.96,
-            "ambiguities": [],
-            "truth_locked": True
-        })
+        sm.update_context(
+            {
+                "task": {"id": "test-001"},
+                "context_completeness": 0.96,
+                "ambiguities": [],
+                "truth_locked": True,
+            }
+        )
 
         # 先转换到 ANCHORING
         sm.transition(SymphonyStage.ANCHORING)
@@ -319,12 +319,14 @@ class TestSymphonyStateMachine:
         """测试条件不满足时无法转换到 SCAFFOLDING"""
         sm = SymphonyStateMachine()
 
-        sm.update_context({
-            "task": {"id": "test-001"},
-            "context_completeness": 0.5,  # 低于 0.95 阈值
-            "ambiguities": [{"desc": "模糊需求"}],  # 有未解决的模糊性
-            "truth_locked": False
-        })
+        sm.update_context(
+            {
+                "task": {"id": "test-001"},
+                "context_completeness": 0.5,  # 低于 0.95 阈值
+                "ambiguities": [{"desc": "模糊需求"}],  # 有未解决的模糊性
+                "truth_locked": False,
+            }
+        )
 
         sm.transition(SymphonyStage.ANCHORING)
         result = sm.transition(SymphonyStage.SCAFFOLDING)
@@ -342,12 +344,14 @@ class TestSymphonyStateMachine:
         assert sm.can_transition(SymphonyStage.SCAFFOLDING) is False
 
         # 满足条件后可以转换
-        sm.update_context({
-            "task": {"id": "test-001"},
-            "context_completeness": 0.96,
-            "ambiguities": [],
-            "truth_locked": True
-        })
+        sm.update_context(
+            {
+                "task": {"id": "test-001"},
+                "context_completeness": 0.96,
+                "ambiguities": [],
+                "truth_locked": True,
+            }
+        )
 
         assert sm.can_transition(SymphonyStage.ANCHORING) is True
 
@@ -437,6 +441,7 @@ class TestSymphonyStateMachine:
 # trigger_engine.py 单元测试
 # ============================================================================
 
+
 class TestTriggerEngine:
     """TriggerEngine 触发器引擎测试"""
 
@@ -457,7 +462,7 @@ class TestTriggerEngine:
             name="测试触发器",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "executed"
+            action=lambda: "executed",
         )
 
         engine.register_trigger(trigger)
@@ -473,7 +478,7 @@ class TestTriggerEngine:
             name="测试触发器",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "executed"
+            action=lambda: "executed",
         )
 
         engine.register_trigger(trigger)
@@ -490,7 +495,7 @@ class TestTriggerEngine:
             name="测试触发器",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "executed"
+            action=lambda: "executed",
         )
 
         engine.register_trigger(trigger)
@@ -516,7 +521,7 @@ class TestTriggerEngine:
             name="测试触发器",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: ctx.get("activate", False),
-            action=lambda: triggered.append("executed")
+            action=lambda: triggered.append("executed"),
         )
 
         engine.register_trigger(trigger)
@@ -537,7 +542,7 @@ class TestTriggerEngine:
             name="测试触发器",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: ctx.get("activate", False),
-            action=lambda: "executed"
+            action=lambda: "executed",
         )
 
         engine.register_trigger(trigger)
@@ -557,7 +562,7 @@ class TestTriggerEngine:
             name="测试触发器",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,  # 条件总是满足
-            action=lambda: "executed"
+            action=lambda: "executed",
         )
 
         engine.register_trigger(trigger)
@@ -580,7 +585,7 @@ class TestTriggerEngine:
                 trigger_type=TriggerType.CONDITION_MET,
                 condition=lambda ctx: True,
                 action=lambda i=i: execution_order.append(i),
-                priority=i
+                priority=i,
             )
             engine.register_trigger(trigger)
 
@@ -593,21 +598,25 @@ class TestTriggerEngine:
         """测试获取状态"""
         engine = TriggerEngine()
 
-        engine.register_trigger(Trigger(
-            id="trigger-1",
-            name="触发器 1",
-            trigger_type=TriggerType.CONDITION_MET,
-            condition=lambda ctx: True,
-            action=lambda: None
-        ))
-        engine.register_trigger(Trigger(
-            id="trigger-2",
-            name="触发器 2",
-            trigger_type=TriggerType.CONDITION_MET,
-            condition=lambda ctx: True,
-            action=lambda: None,
-            enabled=False
-        ))
+        engine.register_trigger(
+            Trigger(
+                id="trigger-1",
+                name="触发器 1",
+                trigger_type=TriggerType.CONDITION_MET,
+                condition=lambda ctx: True,
+                action=lambda: None,
+            )
+        )
+        engine.register_trigger(
+            Trigger(
+                id="trigger-2",
+                name="触发器 2",
+                trigger_type=TriggerType.CONDITION_MET,
+                condition=lambda ctx: True,
+                action=lambda: None,
+                enabled=False,
+            )
+        )
 
         status = engine.get_status()
 
@@ -625,7 +634,7 @@ class TestTriggerEngine:
             name="测试触发器",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "executed"
+            action=lambda: "executed",
         )
 
         engine.register_trigger(trigger)
@@ -643,7 +652,7 @@ class TestTriggerEngine:
             name="测试触发器",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "executed"
+            action=lambda: "executed",
         )
 
         engine.register_trigger(trigger)
@@ -680,15 +689,11 @@ class TestCreateDefaultTriggers:
         triggers = create_default_triggers(stage_manager)
 
         # 测试 anchoring_to_scaffolding 条件
-        ctx_complete = {
-            "context_completeness": 0.96,
-            "ambiguities": [],
-            "truth_locked": True
-        }
+        ctx_complete = {"context_completeness": 0.96, "ambiguities": [], "truth_locked": True}
         ctx_incomplete = {
             "context_completeness": 0.5,
             "ambiguities": ["ambiguity"],
-            "truth_locked": False
+            "truth_locked": False,
         }
 
         anchoring_trigger = triggers[0]
@@ -712,6 +717,7 @@ class TestSetupTriggerEngine:
 # ============================================================================
 # stage_manager.py 单元测试
 # ============================================================================
+
 
 class TestStageManager:
     """StageManager 阶段管理器测试"""
@@ -743,11 +749,7 @@ class TestStageManager:
         sm.start({"id": "test-001"})
 
         # 满足转换条件
-        sm.update_context({
-            "context_completeness": 0.96,
-            "ambiguities": [],
-            "truth_locked": True
-        })
+        sm.update_context({"context_completeness": 0.96, "ambiguities": [], "truth_locked": True})
 
         result = sm.transition_to(SymphonyStage.SCAFFOLDING)
 
@@ -771,11 +773,7 @@ class TestStageManager:
 
         assert sm.can_transition_to(SymphonyStage.SCAFFOLDING) is False
 
-        sm.update_context({
-            "context_completeness": 0.96,
-            "ambiguities": [],
-            "truth_locked": True
-        })
+        sm.update_context({"context_completeness": 0.96, "ambiguities": [], "truth_locked": True})
 
         assert sm.can_transition_to(SymphonyStage.SCAFFOLDING) is True
 
@@ -846,6 +844,7 @@ class TestStageManager:
 # agent_matcher.py 单元测试
 # ============================================================================
 
+
 class TestAgentMatcher:
     """AgentMatcher 匹配器测试"""
 
@@ -868,12 +867,11 @@ class TestAgentMatcher:
             AgentProfile(
                 agent_id="agent-002",
                 capabilities={AgentCapability.CODE_GENERATION: 0.5},
-            )
+            ),
         ]
 
         task = TaskRequirement(
-            task_id="task-001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task-001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         agent, result = matcher.match(task, agents)
@@ -886,8 +884,7 @@ class TestAgentMatcher:
         matcher = AgentMatcher()
 
         task = TaskRequirement(
-            task_id="task-001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task-001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         with pytest.raises(ValueError, match="Agent 池为空"):
@@ -903,9 +900,21 @@ class TestAgentMatcher:
         ]
 
         tasks = [
-            TaskRequirement(task_id="task-001", required_capabilities={AgentCapability.CODE_GENERATION}, priority=10),
-            TaskRequirement(task_id="task-002", required_capabilities={AgentCapability.CODE_GENERATION}, priority=5),
-            TaskRequirement(task_id="task-003", required_capabilities={AgentCapability.CODE_GENERATION}, priority=1),
+            TaskRequirement(
+                task_id="task-001",
+                required_capabilities={AgentCapability.CODE_GENERATION},
+                priority=10,
+            ),
+            TaskRequirement(
+                task_id="task-002",
+                required_capabilities={AgentCapability.CODE_GENERATION},
+                priority=5,
+            ),
+            TaskRequirement(
+                task_id="task-003",
+                required_capabilities={AgentCapability.CODE_GENERATION},
+                priority=1,
+            ),
         ]
 
         assignments = matcher.match_multiple(tasks, agents, max_assignments_per_agent=2)
@@ -922,12 +931,11 @@ class TestAgentMatcher:
             capabilities={
                 AgentCapability.CODE_GENERATION: 0.9,
                 AgentCapability.TEST_WRITING: 0.7,
-            }
+            },
         )
 
         task = TaskRequirement(
-            task_id="task-001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task-001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         score = matcher._calculate_capability_score(task, agent)
@@ -943,15 +951,12 @@ class TestAgentMatcher:
             capabilities={
                 AgentCapability.CODE_GENERATION: 0.9,
                 AgentCapability.TEST_WRITING: 0.7,
-            }
+            },
         )
 
         task = TaskRequirement(
             task_id="task-001",
-            required_capabilities={
-                AgentCapability.CODE_GENERATION,
-                AgentCapability.TEST_WRITING
-            }
+            required_capabilities={AgentCapability.CODE_GENERATION, AgentCapability.TEST_WRITING},
         )
 
         score = matcher._calculate_capability_score(task, agent)
@@ -975,7 +980,7 @@ class TestAgentMatcher:
 
         agent = AgentProfile(
             agent_id="agent-001",
-            historical_performance={"task-1": 0.9, "task-2": 0.8, "task-3": 0.95}
+            historical_performance={"task-1": 0.9, "task-2": 0.8, "task-3": 0.95},
         )
 
         score = matcher._calculate_performance_score(agent)
@@ -986,15 +991,9 @@ class TestAgentMatcher:
         """测试专业匹配评分（匹配）"""
         matcher = AgentMatcher()
 
-        agent = AgentProfile(
-            agent_id="agent-001",
-            specialization="backend"
-        )
+        agent = AgentProfile(agent_id="agent-001", specialization="backend")
 
-        task = TaskRequirement(
-            task_id="backend_task-001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="backend_task-001", required_capabilities=set())
 
         score = matcher._calculate_specialization_score(task, agent)
 
@@ -1004,15 +1003,9 @@ class TestAgentMatcher:
         """测试专业匹配评分（不匹配）"""
         matcher = AgentMatcher()
 
-        agent = AgentProfile(
-            agent_id="agent-001",
-            specialization="backend"
-        )
+        agent = AgentProfile(agent_id="agent-001", specialization="backend")
 
-        task = TaskRequirement(
-            task_id="frontend_task-001",
-            required_capabilities=set()
-        )
+        task = TaskRequirement(task_id="frontend_task-001", required_capabilities=set())
 
         score = matcher._calculate_specialization_score(task, agent)
 
@@ -1029,8 +1022,7 @@ class TestAgentMatcher:
         ]
 
         task = TaskRequirement(
-            task_id="task-001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task-001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         ranking = matcher.get_agent_ranking(task, agents)
@@ -1048,8 +1040,7 @@ class TestAgentMatcher:
         ]
 
         task = TaskRequirement(
-            task_id="task-001",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task-001", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
         gaps = matcher.get_capability_gap(task, agents)
@@ -1069,7 +1060,7 @@ class TestCreateAgentProfile:
                 "code_generation": 0.9,
                 "code_review": 0.7,
             },
-            specialization="backend"
+            specialization="backend",
         )
 
         assert profile.agent_id == "agent-001"
@@ -1084,7 +1075,7 @@ class TestCreateAgentProfile:
             capabilities={
                 "code_generation": 0.9,
                 "invalid_capability": 0.5,  # 无效的能力
-            }
+            },
         )
 
         # 只包含有效的能力
@@ -1101,7 +1092,7 @@ class TestCreateTaskRequirement:
             task_id="task-001",
             required_capabilities=["code_generation", "code_review"],
             complexity=8,
-            priority=10
+            priority=10,
         )
 
         assert task.task_id == "task-001"
@@ -1126,6 +1117,7 @@ class TestCreateTaskRequirement:
 # 集成测试
 # ============================================================================
 
+
 class TestSymphonyProtocolIntegration:
     """Symphony Protocol 集成测试"""
 
@@ -1139,38 +1131,32 @@ class TestSymphonyProtocolIntegration:
         assert sm.get_current_stage() == SymphonyStage.ANCHORING
 
         # 3. Anchoring -> Scaffolding
-        sm.update_context({
-            "context_completeness": 0.96,
-            "ambiguities": [],
-            "truth_locked": True
-        })
+        sm.update_context({"context_completeness": 0.96, "ambiguities": [], "truth_locked": True})
         result = sm.transition_to(SymphonyStage.SCAFFOLDING)
         assert result.success is True
 
         # 4. Scaffolding -> Implementation
-        sm.update_context({
-            "architecture": {"layers": ["presentation", "business", "data"]},
-            "contract_signed": True,
-            "dependency_graph": {"nodes": ["A", "B"]}
-        })
+        sm.update_context(
+            {
+                "architecture": {"layers": ["presentation", "business", "data"]},
+                "contract_signed": True,
+                "dependency_graph": {"nodes": ["A", "B"]},
+            }
+        )
         result = sm.transition_to(SymphonyStage.IMPLEMENTATION)
         assert result.success is True
 
         # 5. Implementation -> Polishing
-        sm.update_context({
-            "code_completion_rate": 0.96,
-            "code_coverage": 0.85,
-            "critical_issues": 0
-        })
+        sm.update_context(
+            {"code_completion_rate": 0.96, "code_coverage": 0.85, "critical_issues": 0}
+        )
         result = sm.transition_to(SymphonyStage.POLISHING)
         assert result.success is True
 
         # 6. Polishing -> Complete
-        sm.update_context({
-            "tests_passed": True,
-            "performance_score": 0.92,
-            "self_review_score": 0.88
-        })
+        sm.update_context(
+            {"tests_passed": True, "performance_score": 0.92, "self_review_score": 0.88}
+        )
         result = sm.transition_to(SymphonyStage.COMPLETE)
         assert result.success is True
         assert sm.is_complete() is True

@@ -8,8 +8,9 @@ import inspect
 import logging
 import threading
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Type, TypeVar
+from typing import Any, Optional, TypeVar
 
 logger = logging.getLogger(__name__)
 
@@ -28,9 +29,7 @@ class IDIContainer(ABC):
     """依赖注入容器接口"""
 
     @abstractmethod
-    def register(
-        self, service: str, impl: Any, lifecycle: Lifecycle = Lifecycle.TRANSIENT
-    ) -> None:
+    def register(self, service: str, impl: Any, lifecycle: Lifecycle = Lifecycle.TRANSIENT) -> None:
         """注册服务"""
         pass
 
@@ -124,10 +123,10 @@ class DIContainer(IDIContainer):
     """
 
     def __init__(self):
-        self._services: Dict[str, Any] = {}
-        self._lifecycle: Dict[str, Lifecycle] = {}
-        self._singletons: Dict[str, Any] = {}
-        self._scoped_services: Dict[str, Dict[str, Any]] = {}
+        self._services: dict[str, Any] = {}
+        self._lifecycle: dict[str, Lifecycle] = {}
+        self._singletons: dict[str, Any] = {}
+        self._scoped_services: dict[str, dict[str, Any]] = {}
         self._lock = threading.RLock()
         self._current_scope: Optional[str] = None
         self._disposed = False
@@ -183,9 +182,7 @@ class DIContainer(IDIContainer):
         """
         return self.register(service, factory, lifecycle)
 
-    def register_instance(
-        self, service: str, instance: Any
-    ) -> "DIContainer":
+    def register_instance(self, service: str, instance: Any) -> "DIContainer":
         """
         注册实例
 
@@ -232,14 +229,10 @@ class DIContainer(IDIContainer):
 
             if lifecycle == Lifecycle.SCOPED:
                 if self._current_scope is None:
-                    raise RuntimeError(
-                        "Scoped service resolved outside of scope"
-                    )
+                    raise RuntimeError("Scoped service resolved outside of scope")
                 scope_services = self._scoped_services.get(self._current_scope, {})
                 if service not in scope_services:
-                    scope_services[service] = self._create_instance(
-                        self._services[service]
-                    )
+                    scope_services[service] = self._create_instance(self._services[service])
                     self._scoped_services[self._current_scope] = scope_services
                 return scope_services[service]
 
@@ -364,7 +357,7 @@ class DIContainer(IDIContainer):
             # 已经是实例
             return impl
 
-    def _autowire(self, cls: Type) -> Any:
+    def _autowire(self, cls: type) -> Any:
         """
         自动依赖注入
 
@@ -390,12 +383,12 @@ class DIContainer(IDIContainer):
 
         return cls(**kwargs)
 
-    def get_registered_services(self) -> List[str]:
+    def get_registered_services(self) -> list[str]:
         """获取所有已注册的服务"""
         with self._lock:
             return list(self._services.keys())
 
-    def get_service_info(self, service: str) -> Optional[Dict[str, Any]]:
+    def get_service_info(self, service: str) -> Optional[dict[str, Any]]:
         """
         获取服务信息
 
@@ -416,7 +409,7 @@ class DIContainer(IDIContainer):
                 "has_instance": service in self._singletons,
             }
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """
         获取容器统计信息
 

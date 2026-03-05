@@ -6,11 +6,13 @@ Manages domain API specifications, versioning, and routing.
 
 import logging
 import threading
-import yaml
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Optional
+
+import yaml
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +37,7 @@ class APIParameter:
     description: str = ""
     default: Any = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "name": self.name,
@@ -53,13 +55,13 @@ class APIEndpoint:
     path: str
     method: APIMethod = APIMethod.GET
     handler: Optional[Callable] = None
-    parameters: List[APIParameter] = field(default_factory=list)
+    parameters: list[APIParameter] = field(default_factory=list)
     description: str = ""
-    tags: List[str] = field(default_factory=list)
-    required_permissions: List[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
+    required_permissions: list[str] = field(default_factory=list)
     rate_limit: Optional[int] = None  # 每秒请求数限制
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "path": self.path,
@@ -78,7 +80,7 @@ class APISpec:
 
     domain: str
     version: str
-    endpoints: List[APIEndpoint] = field(default_factory=list)
+    endpoints: list[APIEndpoint] = field(default_factory=list)
     description: str = ""
     contact: str = ""
     license: str = ""
@@ -89,7 +91,7 @@ class APISpec:
         self.endpoints.append(endpoint)
         return self
 
-    def to_openapi(self) -> Dict[str, Any]:
+    def to_openapi(self) -> dict[str, Any]:
         """导出为 OpenAPI 格式"""
         paths = {}
         for endpoint in self.endpoints:
@@ -152,7 +154,7 @@ class APISpec:
         """导出为 YAML 格式"""
         return yaml.dump(self.to_openapi(), default_flow_style=False, sort_keys=False)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "domain": self.domain,
@@ -182,7 +184,7 @@ class IDomainAPI(ABC):
         pass
 
     @abstractmethod
-    def list_domains(self) -> List[str]:
+    def list_domains(self) -> list[str]:
         """获取所有注册的域"""
         pass
 
@@ -230,8 +232,8 @@ class DomainAPI(IDomainAPI):
     """
 
     def __init__(self):
-        self._api_specs: Dict[str, Dict[str, APISpec]] = {}
-        self._routes: Dict[str, Callable] = {}
+        self._api_specs: dict[str, dict[str, APISpec]] = {}
+        self._routes: dict[str, Callable] = {}
         self._lock = threading.RLock()
 
     def register_api(self, domain: str, spec: APISpec) -> None:
@@ -301,12 +303,12 @@ class DomainAPI(IDomainAPI):
 
             return self._api_specs[domain][version]
 
-    def list_domains(self) -> List[str]:
+    def list_domains(self) -> list[str]:
         """获取所有注册的域"""
         with self._lock:
             return list(self._api_specs.keys())
 
-    def list_versions(self, domain: str) -> List[str]:
+    def list_versions(self, domain: str) -> list[str]:
         """
         获取域的所有 API 版本
 
@@ -321,7 +323,7 @@ class DomainAPI(IDomainAPI):
                 return []
             return list(self._api_specs[domain].keys())
 
-    def export_openapi(self, domain: str, version: Optional[str] = None) -> Dict:
+    def export_openapi(self, domain: str, version: Optional[str] = None) -> dict:
         """
         导出域的 OpenAPI 文档
 
@@ -363,9 +365,7 @@ class DomainAPI(IDomainAPI):
 
         return spec.to_yaml()
 
-    def route_request(
-        self, method: str, path: str, payload: Dict[str, Any]
-    ) -> Any:
+    def route_request(self, method: str, path: str, payload: dict[str, Any]) -> Any:
         """
         路由请求到对应的处理器
 
@@ -442,7 +442,7 @@ class DomainAPI(IDomainAPI):
 
         return None
 
-    def _get_latest_version(self, versions: List[str]) -> str:
+    def _get_latest_version(self, versions: list[str]) -> str:
         """获取最新版本号"""
         if not versions:
             return ""
@@ -455,7 +455,7 @@ class DomainAPI(IDomainAPI):
 
         return max(versions, key=version_key)
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """
         获取 API 网关统计信息
 

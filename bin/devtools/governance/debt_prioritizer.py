@@ -9,17 +9,16 @@ Priority = (Impact × 0.35) + (Risk × 0.25) + (Urgency × 0.25) + (Visibility �
 """
 
 import json
-import yaml
-import sys
-from pathlib import Path
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-from typing import List, Dict, Any, Optional
+from dataclasses import dataclass, field
 from datetime import datetime
+from enum import Enum
+from pathlib import Path
+from typing import Any, Optional
 
 
 class DebtCategory(Enum):
     """债务类别"""
+
     ARCHITECTURE = "architecture"
     CODE_QUALITY = "code_quality"
     TEST = "test"
@@ -31,6 +30,7 @@ class DebtCategory(Enum):
 
 class DebtStatus(Enum):
     """债务状态"""
+
     OPEN = "open"
     IN_PROGRESS = "in_progress"
     RESOLVED = "resolved"
@@ -39,15 +39,17 @@ class DebtStatus(Enum):
 
 class UrgencyLevel(Enum):
     """紧急程度"""
+
     CRITICAL = 4  # 关键 - 立即处理
-    HIGH = 3      # 高 - 本迭代
-    MEDIUM = 2    # 中 - 下迭代
-    LOW = 1       # 低 - backlog
+    HIGH = 3  # 高 - 本迭代
+    MEDIUM = 2  # 中 - 下迭代
+    LOW = 1  # 低 - backlog
 
 
 @dataclass
 class TechnicalDebt:
     """技术债务条目"""
+
     id: str
     title: str
     category: str
@@ -57,8 +59,8 @@ class TechnicalDebt:
 
     # 评估维度
     impact_score: float = 0.0  # 1-10
-    risk_score: float = 0.0    # 1-10
-    urgency_score: float = 0.0 # 1-10
+    risk_score: float = 0.0  # 1-10
+    urgency_score: float = 0.0  # 1-10
     visibility_score: float = 0.0  # 1-10
 
     # 估计
@@ -67,8 +69,8 @@ class TechnicalDebt:
     owner: Optional[str] = None
 
     # 元数据
-    created_date: str = field(default_factory=lambda: datetime.now().strftime('%Y-%m-%d'))
-    related_links: List[str] = field(default_factory=list)
+    created_date: str = field(default_factory=lambda: datetime.now().strftime("%Y-%m-%d"))
+    related_links: list[str] = field(default_factory=list)
 
     # 计算字段
     priority_score: float = field(default=0.0, init=False)
@@ -83,54 +85,54 @@ class TechnicalDebt:
         归一化到 0-100 分
         """
         self.priority_score = (
-            self.impact_score * 0.35 +
-            self.risk_score * 0.25 +
-            self.urgency_score * 0.25 +
-            self.visibility_score * 0.15
+            self.impact_score * 0.35
+            + self.risk_score * 0.25
+            + self.urgency_score * 0.25
+            + self.visibility_score * 0.15
         ) * 10  # 归一化到 0-100
 
         return self.priority_score
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> 'TechnicalDebt':
+    def from_dict(cls, data: dict[str, Any]) -> "TechnicalDebt":
         """从字典创建债务对象"""
         return cls(
-            id=data.get('id', ''),
-            title=data.get('title', ''),
-            category=data.get('category', DebtCategory.CODE_QUALITY.value),
-            description=data.get('description', ''),
-            status=data.get('status', DebtStatus.OPEN.value),
-            priority=data.get('priority', 'P2'),
-            impact_score=float(data.get('impact_score', 5.0)),
-            risk_score=float(data.get('risk_score', 5.0)),
-            urgency_score=float(data.get('urgency_score', 5.0)),
-            visibility_score=float(data.get('visibility_score', 5.0)),
-            estimated_cost=float(data.get('estimated_cost', 0.0)),
-            target_date=data.get('target_date'),
-            owner=data.get('owner'),
-            created_date=data.get('created_date', datetime.now().strftime('%Y-%m-%d')),
-            related_links=data.get('related_links', [])
+            id=data.get("id", ""),
+            title=data.get("title", ""),
+            category=data.get("category", DebtCategory.CODE_QUALITY.value),
+            description=data.get("description", ""),
+            status=data.get("status", DebtStatus.OPEN.value),
+            priority=data.get("priority", "P2"),
+            impact_score=float(data.get("impact_score", 5.0)),
+            risk_score=float(data.get("risk_score", 5.0)),
+            urgency_score=float(data.get("urgency_score", 5.0)),
+            visibility_score=float(data.get("visibility_score", 5.0)),
+            estimated_cost=float(data.get("estimated_cost", 0.0)),
+            target_date=data.get("target_date"),
+            owner=data.get("owner"),
+            created_date=data.get("created_date", datetime.now().strftime("%Y-%m-%d")),
+            related_links=data.get("related_links", []),
         )
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
-            'id': self.id,
-            'title': self.title,
-            'category': self.category,
-            'description': self.description,
-            'status': self.status,
-            'priority': self.priority,
-            'impact_score': self.impact_score,
-            'risk_score': self.risk_score,
-            'urgency_score': self.urgency_score,
-            'visibility_score': self.visibility_score,
-            'estimated_cost': self.estimated_cost,
-            'priority_score': self.priority_score,
-            'target_date': self.target_date,
-            'owner': self.owner,
-            'created_date': self.created_date,
-            'related_links': self.related_links
+            "id": self.id,
+            "title": self.title,
+            "category": self.category,
+            "description": self.description,
+            "status": self.status,
+            "priority": self.priority,
+            "impact_score": self.impact_score,
+            "risk_score": self.risk_score,
+            "urgency_score": self.urgency_score,
+            "visibility_score": self.visibility_score,
+            "estimated_cost": self.estimated_cost,
+            "priority_score": self.priority_score,
+            "target_date": self.target_date,
+            "owner": self.owner,
+            "created_date": self.created_date,
+            "related_links": self.related_links,
         }
 
 
@@ -140,7 +142,7 @@ class DebtPrioritizer:
     """
 
     def __init__(self):
-        self._debts: List[TechnicalDebt] = []
+        self._debts: list[TechnicalDebt] = []
 
     def add_debt(self, debt: TechnicalDebt):
         """添加债务"""
@@ -153,48 +155,48 @@ class DebtPrioritizer:
         if not path.exists():
             return 0
 
-        content = path.read_text(encoding='utf-8')
+        content = path.read_text(encoding="utf-8")
 
         # 简单解析 Markdown 格式的债务登记册
         current_debt = None
-        lines = content.split('\n')
+        lines = content.split("\n")
 
         for line in lines:
-            if line.startswith('### TD-'):
+            if line.startswith("### TD-"):
                 # 新债务开始
                 if current_debt:
                     self.add_debt(current_debt)
 
-                title = line.replace('### ', '').strip()
+                title = line.replace("### ", "").strip()
                 current_debt = TechnicalDebt(
-                    id=title.split(':')[0].strip(),
-                    title=title.split(':')[1].strip() if ':' in title else title,
+                    id=title.split(":")[0].strip(),
+                    title=title.split(":")[1].strip() if ":" in title else title,
                     category=DebtCategory.CODE_QUALITY.value,
-                    description='',
+                    description="",
                     status=DebtStatus.OPEN.value,
-                    priority='P2'
+                    priority="P2",
                 )
 
-            elif current_debt and line.startswith('| **状态** |'):
+            elif current_debt and line.startswith("| **状态** |"):
                 # 解析状态
-                status = line.split('|')[1].strip()
+                status = line.split("|")[1].strip()
                 current_debt.status = status.lower()
 
-            elif current_debt and line.startswith('| **优先级** |'):
+            elif current_debt and line.startswith("| **优先级** |"):
                 # 解析优先级
-                priority = line.split('|')[1].strip()
+                priority = line.split("|")[1].strip()
                 current_debt.priority = priority
 
-            elif current_debt and line.startswith('| **类别** |'):
+            elif current_debt and line.startswith("| **类别** |"):
                 # 解析类别
-                category = line.split('|')[1].strip()
-                current_debt.category = category.lower().replace('债务', '')
+                category = line.split("|")[1].strip()
+                current_debt.category = category.lower().replace("债务", "")
 
-            elif current_debt and line.startswith('| **估计成本** |'):
+            elif current_debt and line.startswith("| **估计成本** |"):
                 # 解析估计成本
-                cost_str = line.split('|')[1].strip()
+                cost_str = line.split("|")[1].strip()
                 try:
-                    current_debt.estimated_cost = float(cost_str.replace('人天', '').strip())
+                    current_debt.estimated_cost = float(cost_str.replace("人天", "").strip())
                 except ValueError:
                     pass
 
@@ -204,19 +206,15 @@ class DebtPrioritizer:
 
         return len(self._debts)
 
-    def get_ranked_debts(self) -> List[TechnicalDebt]:
+    def get_ranked_debts(self) -> list[TechnicalDebt]:
         """获取排序后的债务列表"""
-        return sorted(
-            self._debts,
-            key=lambda d: d.priority_score,
-            reverse=True
-        )
+        return sorted(self._debts, key=lambda d: d.priority_score, reverse=True)
 
-    def get_critical_debts(self, threshold: float = 70.0) -> List[TechnicalDebt]:
+    def get_critical_debts(self, threshold: float = 70.0) -> list[TechnicalDebt]:
         """获取关键债务（优先级>=threshold）"""
         return [d for d in self._debts if d.priority_score >= threshold]
 
-    def get_open_debts(self) -> List[TechnicalDebt]:
+    def get_open_debts(self) -> list[TechnicalDebt]:
         """获取未解决的债务"""
         return [d for d in self._debts if d.status == DebtStatus.OPEN.value]
 
@@ -226,18 +224,22 @@ class DebtPrioritizer:
             return sum(d.estimated_cost for d in self._debts if d.status == status_filter)
         return sum(d.estimated_cost for d in self._debts)
 
-    def generate_report(self, format: str = 'text') -> str:
+    def generate_report(self, format: str = "text") -> str:
         """生成优先级报告"""
-        if format == 'json':
-            return json.dumps({
-                'summary': {
-                    'total_debts': len(self._debts),
-                    'total_cost': self.get_total_cost(),
-                    'critical_count': len(self.get_critical_debts()),
-                    'open_count': len(self.get_open_debts())
+        if format == "json":
+            return json.dumps(
+                {
+                    "summary": {
+                        "total_debts": len(self._debts),
+                        "total_cost": self.get_total_cost(),
+                        "critical_count": len(self.get_critical_debts()),
+                        "open_count": len(self.get_open_debts()),
+                    },
+                    "debts": [d.to_dict() for d in self.get_ranked_debts()],
                 },
-                'debts': [d.to_dict() for d in self.get_ranked_debts()]
-            }, indent=2, ensure_ascii=False)
+                indent=2,
+                ensure_ascii=False,
+            )
 
         # 文本格式
         lines = []
@@ -268,8 +270,10 @@ class DebtPrioritizer:
             lines.append(f"   Category: {debt.category}")
             lines.append(f"   Status: {debt.status.upper()} | Priority: {debt.priority}")
             lines.append(f"   Priority Score: {debt.priority_score:.1f}")
-            lines.append(f"   Scores: Impact={debt.impact_score}/10 | Risk={debt.risk_score}/10 | "
-                        f"Urgency={debt.urgency_score}/10 | Visibility={debt.visibility_score}/10")
+            lines.append(
+                f"   Scores: Impact={debt.impact_score}/10 | Risk={debt.risk_score}/10 | "
+                f"Urgency={debt.urgency_score}/10 | Visibility={debt.visibility_score}/10"
+            )
             lines.append(f"   Estimated Cost: {debt.estimated_cost} 人天")
             if debt.target_date:
                 lines.append(f"   Target Date: {debt.target_date}")
@@ -288,15 +292,18 @@ def main():
     """命令行入口"""
     import argparse
 
-    parser = argparse.ArgumentParser(description='技术债务优先级评估工具')
-    parser.add_argument('register_path', nargs='?',
-                        default='docs/90-internal/governance/debt/README.md',
-                        help='债务登记册路径 (default: docs/90-internal/governance/debt/README.md)')
-    parser.add_argument('--format', '-f', choices=['text', 'json'], default='text',
-                        help='输出格式 (default: text)')
-    parser.add_argument('--output', '-o', help='输出文件路径 (default: stdout)')
-    parser.add_argument('--add', action='store_true',
-                        help='添加新债务（交互模式）')
+    parser = argparse.ArgumentParser(description="技术债务优先级评估工具")
+    parser.add_argument(
+        "register_path",
+        nargs="?",
+        default="docs/90-internal/governance/debt/README.md",
+        help="债务登记册路径 (default: docs/90-internal/governance/debt/README.md)",
+    )
+    parser.add_argument(
+        "--format", "-f", choices=["text", "json"], default="text", help="输出格式 (default: text)"
+    )
+    parser.add_argument("--output", "-o", help="输出文件路径 (default: stdout)")
+    parser.add_argument("--add", action="store_true", help="添加新债务（交互模式）")
 
     args = parser.parse_args()
 
@@ -305,17 +312,17 @@ def main():
     # 加载债务登记册
     count = prioritizer.load_from_markdown(args.register_path)
 
-    if args.format == 'json':
-        report = prioritizer.generate_report('json')
+    if args.format == "json":
+        report = prioritizer.generate_report("json")
     else:
-        report = prioritizer.generate_report('text')
+        report = prioritizer.generate_report("text")
 
     if args.output:
-        Path(args.output).write_text(report, encoding='utf-8')
+        Path(args.output).write_text(report, encoding="utf-8")
         print(f"Report written to {args.output}")
     else:
         print(report)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

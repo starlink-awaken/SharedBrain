@@ -21,8 +21,7 @@ Tags:
 import logging
 import os
 import sys
-from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -44,7 +43,7 @@ class KernelCore(IOrgan):
     - Coordinate with other core components
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    def __init__(self, config: Optional[dict[str, Any]] = None):
         """
         Initialize the KernelCore.
 
@@ -81,17 +80,17 @@ class KernelCore(IOrgan):
         """Get a registered core service."""
         return self.core_services.get(name)
 
-    def health_check(self) -> Dict[str, Any]:
+    def health_check(self) -> dict[str, Any]:
         """Perform a health check of the kernel core."""
         return {
             "status": self.status,
             "organ_id": self.organ_id,
             "organ_name": self.organ_name,
             "core_services_count": len(self.core_services),
-            "timestamp": __import__('time').time()
+            "timestamp": __import__("time").time(),
         }
 
 
-def get_kernel_core(config: Optional[Dict[str, Any]] = None) -> KernelCore:
+def get_kernel_core(config: Optional[dict[str, Any]] = None) -> KernelCore:
     """Get a KernelCore instance."""
     return KernelCore(config)

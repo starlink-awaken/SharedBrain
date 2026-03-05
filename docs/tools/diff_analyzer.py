@@ -16,19 +16,21 @@ from typing import Optional
 
 class DiffType(Enum):
     """差异类型"""
-    TYPE_A = "type_a"       # 文档过时，实现已变更
-    TYPE_B = "type_b"       # 实现缺失，文档有定义
-    TYPE_C = "type_c"       # 文档错误，需重新描述
-    TYPE_D = "type_d"       # 实现偏差，需重构代码
+
+    TYPE_A = "type_a"  # 文档过时，实现已变更
+    TYPE_B = "type_b"  # 实现缺失，文档有定义
+    TYPE_C = "type_c"  # 文档错误，需重新描述
+    TYPE_D = "type_d"  # 实现偏差，需重构代码
 
 
 class MatchConfidence(Enum):
     """匹配置信度"""
-    EXACT = "exact"         # 完全匹配
-    HIGH = "high"           # 高置信度
-    MEDIUM = "medium"       # 中等置信度
-    LOW = "low"             # 低置信度
-    NO_MATCH = "no_match"   # 无匹配
+
+    EXACT = "exact"  # 完全匹配
+    HIGH = "high"  # 高置信度
+    MEDIUM = "medium"  # 中等置信度
+    LOW = "low"  # 低置信度
+    NO_MATCH = "no_match"  # 无匹配
 
 
 @dataclass
@@ -93,10 +95,10 @@ class DiffAnalyzer:
         print("🔍 分析文档 - 实现差异...")
 
         # 加载数据
-        with open(doc_ast_path, "r", encoding="utf-8") as f:
+        with open(doc_ast_path, encoding="utf-8") as f:
             doc_data = json.load(f)
 
-        with open(impl_manifest_path, "r", encoding="utf-8") as f:
+        with open(impl_manifest_path, encoding="utf-8") as f:
             impl_data = json.load(f)
 
         # 构建索引
@@ -136,7 +138,7 @@ class DiffAnalyzer:
             recommendations=recommendations,
         )
 
-        print(f"✅ 分析完成:")
+        print("✅ 分析完成:")
         print(f"  文档声明：{report.total_declarations}")
         print(f"  代码实体：{report.total_entities}")
         print(f"  已匹配：{report.matched_count}")
@@ -201,7 +203,10 @@ class DiffAnalyzer:
 
         # 策略 2: 模糊匹配（包含关系）
         for entity_id, entity in code_entities.items():
-            if doc_name.lower() in entity["name"].lower() or entity["name"].lower() in doc_name.lower():
+            if (
+                doc_name.lower() in entity["name"].lower()
+                or entity["name"].lower() in doc_name.lower()
+            ):
                 # 检查接口差异
                 param_mismatch = self._check_param_mismatch(doc_decl, entity)
                 return_mismatch = self._check_return_mismatch(doc_decl, entity)
@@ -269,7 +274,9 @@ class DiffAnalyzer:
             confidence=MatchConfidence.NO_MATCH,
             match_reason="未找到匹配的代码实体",
             diff_type=diff_type,
-            diff_description="文档有定义但代码未实现" if diff_type == DiffType.TYPE_B else "文档描述可能错误",
+            diff_description="文档有定义但代码未实现"
+            if diff_type == DiffType.TYPE_B
+            else "文档描述可能错误",
         )
 
     def _has_semantic_relation(self, doc_name: str, entity_name: str) -> bool:
@@ -304,7 +311,9 @@ class DiffAnalyzer:
                 doc_type = doc_param.get("type", "")
                 code_type = code_params[param_name].get("type", "")
                 if doc_type and code_type and doc_type != code_type:
-                    mismatches.append(f"参数 '{param_name}' 类型不匹配：文档={doc_type}, 实现={code_type}")
+                    mismatches.append(
+                        f"参数 '{param_name}' 类型不匹配：文档={doc_type}, 实现={code_type}"
+                    )
 
         return mismatches
 

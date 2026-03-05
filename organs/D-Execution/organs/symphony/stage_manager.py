@@ -4,16 +4,16 @@ Symphony Protocol 阶段管理器
 实现四阶段状态管理、阶段转换逻辑和状态查询 API。
 """
 
-from typing import Dict, List, Optional, Any, Callable
-from datetime import datetime
 import logging
+from collections.abc import Callable
+from datetime import datetime
+from typing import Any, Optional
 
 from .models import (
-    SymphonyStage,
-    StageTransition,
-    TransitionResult,
-    StageOutput,
     StageHistoryEntry,
+    StageOutput,
+    SymphonyStage,
+    TransitionResult,
 )
 from .state_machine import SymphonyStateMachine
 
@@ -31,7 +31,7 @@ class StageManager:
     4. 追踪历史记录
     """
 
-    def __init__(self, initial_context: Optional[Dict[str, Any]] = None):
+    def __init__(self, initial_context: Optional[dict[str, Any]] = None):
         """
         初始化阶段管理器
 
@@ -39,14 +39,14 @@ class StageManager:
             initial_context: 初始上下文
         """
         self._state_machine = SymphonyStateMachine(initial_context)
-        self._callbacks: Dict[str, List[Callable]] = {
-            'on_enter': [],
-            'on_exit': [],
-            'on_transition': [],
-            'on_complete': []
+        self._callbacks: dict[str, list[Callable]] = {
+            "on_enter": [],
+            "on_exit": [],
+            "on_transition": [],
+            "on_complete": [],
         }
 
-    def start(self, task: Dict[str, Any]) -> TransitionResult:
+    def start(self, task: dict[str, Any]) -> TransitionResult:
         """
         启动 Symphony Protocol
 
@@ -57,16 +57,13 @@ class StageManager:
             转换结果
         """
         # 设置初始上下文
-        self._state_machine.update_context({
-            'task': task,
-            'started_at': datetime.now().isoformat()
-        })
+        self._state_machine.update_context({"task": task, "started_at": datetime.now().isoformat()})
 
         # 转换到 ANCHORING 阶段
         result = self._state_machine.transition(SymphonyStage.ANCHORING)
 
         if result.success:
-            self._notify_callbacks('on_enter', SymphonyStage.ANCHORING)
+            self._notify_callbacks("on_enter", SymphonyStage.ANCHORING)
             logger.info(f"Symphony Protocol 已启动，任务：{task.get('id', 'unknown')}")
 
         return result
@@ -89,20 +86,20 @@ class StageManager:
                 success=False,
                 from_stage=current,
                 to_stage=stage,
-                message=f"无法转换到 {stage.name}，条件未满足"
+                message=f"无法转换到 {stage.name}，条件未满足",
             )
 
         # 执行转换
         result = self._state_machine.transition(stage)
 
         if result.success:
-            self._notify_callbacks('on_exit', current)
-            self._notify_callbacks('on_enter', stage)
-            self._notify_callbacks('on_transition', current, stage)
+            self._notify_callbacks("on_exit", current)
+            self._notify_callbacks("on_enter", stage)
+            self._notify_callbacks("on_transition", current, stage)
 
             # 检查是否完成
             if stage == SymphonyStage.COMPLETE:
-                self._notify_callbacks('on_complete')
+                self._notify_callbacks("on_complete")
 
         return result
 
@@ -121,15 +118,15 @@ class StageManager:
         """检查是否已完成"""
         return self._state_machine.is_complete()
 
-    def get_transition_history(self) -> List[TransitionResult]:
+    def get_transition_history(self) -> list[TransitionResult]:
         """获取转换历史"""
         return self._state_machine.get_history()
 
-    def get_stage_history(self) -> List[StageHistoryEntry]:
+    def get_stage_history(self) -> list[StageHistoryEntry]:
         """获取阶段历史"""
         return self._state_machine.get_stage_history()
 
-    def update_context(self, updates: Dict[str, Any]) -> None:
+    def update_context(self, updates: dict[str, Any]) -> None:
         """
         更新上下文
 
@@ -138,7 +135,7 @@ class StageManager:
         """
         self._state_machine.update_context(updates)
 
-    def get_context(self) -> Dict[str, Any]:
+    def get_context(self) -> dict[str, Any]:
         """获取当前上下文"""
         return self._state_machine.get_context()
 
@@ -151,7 +148,7 @@ class StageManager:
         """
         self._state_machine.set_stage_output(output)
 
-    def validate_invariants(self) -> List[str]:
+    def validate_invariants(self) -> list[str]:
         """
         验证当前阶段的不变量
 
@@ -160,7 +157,7 @@ class StageManager:
         """
         return self._state_machine.validate_invariants()
 
-    def get_valid_transitions(self) -> List[SymphonyStage]:
+    def get_valid_transitions(self) -> list[SymphonyStage]:
         """获取所有合法的转换目标"""
         return self._state_machine.get_valid_transitions()
 
@@ -168,11 +165,7 @@ class StageManager:
         """检查是否可以转换到指定阶段"""
         return self._state_machine.can_transition(stage)
 
-    def register_callback(
-        self,
-        event: str,
-        callback: Callable
-    ) -> None:
+    def register_callback(self, event: str, callback: Callable) -> None:
         """
         注册回调函数
 
@@ -192,7 +185,7 @@ class StageManager:
             except Exception as e:
                 logger.error(f"回调执行失败 [{event}]: {e}")
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """
         获取当前状态摘要
 
@@ -203,15 +196,15 @@ class StageManager:
         context = self._state_machine.get_context()
 
         return {
-            'current_stage': current_stage.name if current_stage else "NOT_STARTED",
-            'is_complete': self.is_complete(),
-            'valid_transitions': [s.name for s in self.get_valid_transitions()],
-            'context_keys': list(context.keys()),
-            'transition_count': len(self.get_transition_history()),
-            'invariant_violations': self.validate_invariants()
+            "current_stage": current_stage.name if current_stage else "NOT_STARTED",
+            "is_complete": self.is_complete(),
+            "valid_transitions": [s.name for s in self.get_valid_transitions()],
+            "context_keys": list(context.keys()),
+            "transition_count": len(self.get_transition_history()),
+            "invariant_violations": self.validate_invariants(),
         }
 
-    def reset(self, initial_context: Optional[Dict[str, Any]] = None) -> None:
+    def reset(self, initial_context: Optional[dict[str, Any]] = None) -> None:
         """重置状态机"""
         self._state_machine.reset(initial_context)
         logger.info("StageManager 已重置")
@@ -219,56 +212,55 @@ class StageManager:
 
 # 阶段助手类，提供各阶段的具体操作
 
+
 class AnchoringStageHelper:
     """Anchoring 阶段助手"""
 
     def __init__(self, stage_manager: StageManager):
         self._stage_manager = stage_manager
 
-    def inject_context(self, context_elements: Dict[str, Any]) -> float:
+    def inject_context(self, context_elements: dict[str, Any]) -> float:
         """注入上下文并返回完整度评分"""
         self._stage_manager.update_context(context_elements)
         return self._calculate_completeness()
 
-    def lock_truth_baseline(self, facts: Dict, constraints: Dict) -> None:
+    def lock_truth_baseline(self, facts: dict, constraints: dict) -> None:
         """锁定基准真理"""
-        self._stage_manager.update_context({
-            'truth_baseline': {
-                'facts': facts,
-                'constraints': constraints,
-                'locked_at': datetime.now().isoformat()
-            },
-            'truth_locked': True
-        })
+        self._stage_manager.update_context(
+            {
+                "truth_baseline": {
+                    "facts": facts,
+                    "constraints": constraints,
+                    "locked_at": datetime.now().isoformat(),
+                },
+                "truth_locked": True,
+            }
+        )
 
-    def resolve_ambiguities(self, ambiguities: List[Dict]) -> Dict:
+    def resolve_ambiguities(self, ambiguities: list[dict]) -> dict:
         """解决模糊性"""
-        self._stage_manager.update_context({
-            'ambiguities': ambiguities,
-            'ambiguities_resolved': len(ambiguities) == 0
-        })
+        self._stage_manager.update_context(
+            {"ambiguities": ambiguities, "ambiguities_resolved": len(ambiguities) == 0}
+        )
         return {
-            'total': len(ambiguities),
-            'resolved': len([a for a in ambiguities if a.get('resolved')])
+            "total": len(ambiguities),
+            "resolved": len([a for a in ambiguities if a.get("resolved")]),
         }
 
     def _calculate_completeness(self) -> float:
         """计算上下文完整度"""
         context = self._stage_manager.get_context()
-        required = [
-            'task', 'success_criteria', 'constraints',
-            'available_resources', 'timeline'
-        ]
+        required = ["task", "success_criteria", "constraints", "available_resources", "timeline"]
         present = sum(1 for key in required if key in context)
         return present / len(required) if required else 0.0
 
-    def check_exit_conditions(self) -> Dict[str, bool]:
+    def check_exit_conditions(self) -> dict[str, bool]:
         """检查退出条件"""
         context = self._stage_manager.get_context()
         return {
-            'context_completeness': context.get('context_completeness', 0) >= 0.95,
-            'ambiguities_resolved': len(context.get('ambiguities', [])) == 0,
-            'truth_locked': context.get('truth_locked', False)
+            "context_completeness": context.get("context_completeness", 0) >= 0.95,
+            "ambiguities_resolved": len(context.get("ambiguities", [])) == 0,
+            "truth_locked": context.get("truth_locked", False),
         }
 
 
@@ -278,37 +270,36 @@ class ScaffoldingStageHelper:
     def __init__(self, stage_manager: StageManager):
         self._stage_manager = stage_manager
 
-    def derive_architecture(self, architecture: Dict) -> None:
+    def derive_architecture(self, architecture: dict) -> None:
         """推导架构"""
-        self._stage_manager.update_context({
-            'architecture': architecture,
-            'architecture_layers': len(architecture.get('layers', []))
-        })
+        self._stage_manager.update_context(
+            {
+                "architecture": architecture,
+                "architecture_layers": len(architecture.get("layers", [])),
+            }
+        )
 
-    def generate_contracts(self, contracts: List[Dict]) -> None:
+    def generate_contracts(self, contracts: list[dict]) -> None:
         """生成接口契约"""
-        self._stage_manager.update_context({
-            'contracts': contracts,
-            'contract_count': len(contracts)
-        })
+        self._stage_manager.update_context(
+            {"contracts": contracts, "contract_count": len(contracts)}
+        )
 
-    def build_dependency_graph(self, graph: Dict) -> None:
+    def build_dependency_graph(self, graph: dict) -> None:
         """构建依赖图"""
-        self._stage_manager.update_context({
-            'dependency_graph': graph
-        })
+        self._stage_manager.update_context({"dependency_graph": graph})
 
     def sign_contract(self) -> None:
         """签署契约"""
-        self._stage_manager.update_context({'contract_signed': True})
+        self._stage_manager.update_context({"contract_signed": True})
 
-    def check_exit_conditions(self) -> Dict[str, bool]:
+    def check_exit_conditions(self) -> dict[str, bool]:
         """检查退出条件"""
         context = self._stage_manager.get_context()
         return {
-            'architecture_defined': context.get('architecture') is not None,
-            'contract_signed': context.get('contract_signed', False),
-            'dependency_graph_built': context.get('dependency_graph') is not None
+            "architecture_defined": context.get("architecture") is not None,
+            "contract_signed": context.get("contract_signed", False),
+            "dependency_graph_built": context.get("dependency_graph") is not None,
         }
 
 
@@ -320,27 +311,25 @@ class ImplementationStageHelper:
 
     def update_code_completion(self, rate: float) -> None:
         """更新代码完成率"""
-        self._stage_manager.update_context({'code_completion_rate': rate})
+        self._stage_manager.update_context({"code_completion_rate": rate})
 
     def update_code_coverage(self, coverage: float) -> None:
         """更新代码覆盖率"""
-        self._stage_manager.update_context({'code_coverage': coverage})
+        self._stage_manager.update_context({"code_coverage": coverage})
 
     def report_issues(self, critical: int, major: int, minor: int) -> None:
         """报告问题"""
-        self._stage_manager.update_context({
-            'critical_issues': critical,
-            'major_issues': major,
-            'minor_issues': minor
-        })
+        self._stage_manager.update_context(
+            {"critical_issues": critical, "major_issues": major, "minor_issues": minor}
+        )
 
-    def check_exit_conditions(self) -> Dict[str, bool]:
+    def check_exit_conditions(self) -> dict[str, bool]:
         """检查退出条件"""
         context = self._stage_manager.get_context()
         return {
-            'code_complete': context.get('code_completion_rate', 0) >= 0.95,
-            'code_coverage': context.get('code_coverage', 0) >= 0.80,
-            'no_critical_issues': context.get('critical_issues', 0) == 0
+            "code_complete": context.get("code_completion_rate", 0) >= 0.95,
+            "code_coverage": context.get("code_coverage", 0) >= 0.80,
+            "no_critical_issues": context.get("critical_issues", 0) == 0,
         }
 
 
@@ -352,25 +341,23 @@ class PolishingStageHelper:
 
     def report_test_results(self, passed: bool, total: int, failed: int) -> None:
         """报告测试结果"""
-        self._stage_manager.update_context({
-            'tests_passed': passed,
-            'total_tests': total,
-            'failed_tests': failed
-        })
+        self._stage_manager.update_context(
+            {"tests_passed": passed, "total_tests": total, "failed_tests": failed}
+        )
 
     def report_performance_score(self, score: float) -> None:
         """报告性能评分"""
-        self._stage_manager.update_context({'performance_score': score})
+        self._stage_manager.update_context({"performance_score": score})
 
     def report_self_review_score(self, score: float) -> None:
         """报告自审评分"""
-        self._stage_manager.update_context({'self_review_score': score})
+        self._stage_manager.update_context({"self_review_score": score})
 
-    def check_exit_conditions(self) -> Dict[str, bool]:
+    def check_exit_conditions(self) -> dict[str, bool]:
         """检查退出条件"""
         context = self._stage_manager.get_context()
         return {
-            'all_tests_passed': context.get('tests_passed', False),
-            'performance_benchmark': context.get('performance_score', 0) >= 0.90,
-            'self_review_passed': context.get('self_review_score', 0) >= 0.85
+            "all_tests_passed": context.get("tests_passed", False),
+            "performance_benchmark": context.get("performance_score", 0) >= 0.90,
+            "self_review_passed": context.get("self_review_score", 0) >= 0.85,
         }

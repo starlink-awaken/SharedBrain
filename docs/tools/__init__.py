@@ -22,9 +22,15 @@ Usage:
     report = analyzer.analyze(doc_ast_path, impl_manifest_path)
 """
 
-from .doc_extractor import DocStatementExtractor, Declaration, DeclarationType, DeclarationStatus, DocumentAST
-from .impl_scanner import ImplementationScanner, CodeEntity, ImplementationManifest
-from .diff_analyzer import DiffAnalyzer, DiffType, MatchConfidence, MatchResult, DiffReport
+from .diff_analyzer import DiffAnalyzer, DiffReport, DiffType, MatchConfidence, MatchResult
+from .doc_extractor import (
+    Declaration,
+    DeclarationStatus,
+    DeclarationType,
+    DocStatementExtractor,
+    DocumentAST,
+)
+from .impl_scanner import CodeEntity, ImplementationManifest, ImplementationScanner
 
 __all__ = [
     # Doc Extractor

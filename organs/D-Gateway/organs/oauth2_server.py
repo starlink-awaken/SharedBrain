@@ -14,22 +14,23 @@ Summary: 'D-Gateway OAuth2 Authentication Server'
 ---
 """
 
-import jwt
-from datetime import datetime, timedelta
-from typing import Optional, Dict, List, Set
 import secrets
+from datetime import datetime, timedelta
+from typing import Optional
+
+import jwt
 
 from .auth_models import (
-    OAuth2Client,
-    OAuth2Token,
     AuthenticatedUser,
-    JWTClaims,
-    GrantType,
     AuthenticationError,
     AuthorizationError,
-    TokenRevokedError,
-    TokenExpiredError,
+    GrantType,
     InvalidTokenError,
+    JWTClaims,
+    OAuth2Client,
+    OAuth2Token,
+    TokenExpiredError,
+    TokenRevokedError,
 )
 
 
@@ -53,7 +54,7 @@ class OAuth2Server:
         jwt_secret: Optional[str] = None,
         jwt_issuer: str = "sharedbrain-gateway",
         access_token_lifetime: int = 3600,
-        refresh_token_lifetime: int = 86400 * 7  # 7 天
+        refresh_token_lifetime: int = 86400 * 7,  # 7 天
     ):
         """
         初始化 OAuth2 服务器
@@ -68,10 +69,10 @@ class OAuth2Server:
         self._jwt_issuer = jwt_issuer
         self._access_token_lifetime = access_token_lifetime
         self._refresh_token_lifetime = refresh_token_lifetime
-        self._clients: Dict[str, OAuth2Client] = {}
-        self._tokens: Dict[str, OAuth2Token] = {}
-        self._revoked_tokens: Set[str] = set()
-        self._authorization_codes: Dict[str, Dict] = {}
+        self._clients: dict[str, OAuth2Client] = {}
+        self._tokens: dict[str, OAuth2Token] = {}
+        self._revoked_tokens: set[str] = set()
+        self._authorization_codes: dict[str, dict] = {}
 
     def register_client(self, client: OAuth2Client):
         """
@@ -94,7 +95,7 @@ class OAuth2Server:
         """
         return self._clients.get(client_id)
 
-    def list_clients(self) -> List[Dict]:
+    def list_clients(self) -> list[dict]:
         """
         列出所有客户端
 
@@ -110,7 +111,7 @@ class OAuth2Server:
         grant_type: GrantType,
         scope: Optional[str] = None,
         user: Optional[AuthenticatedUser] = None,
-        code: Optional[str] = None
+        code: Optional[str] = None,
     ) -> OAuth2Token:
         """
         签发令牌
@@ -133,19 +134,18 @@ class OAuth2Server:
         # 1. 验证客户端
         client = self.get_client(client_id)
         if not client:
-            raise AuthenticationError("Invalid client_id", code='invalid_client')
+            raise AuthenticationError("Invalid client_id", code="invalid_client")
 
         if not client.verify_secret(client_secret):
-            raise AuthenticationError("Invalid client_secret", code='invalid_client')
+            raise AuthenticationError("Invalid client_secret", code="invalid_client")
 
         if not client.active:
-            raise AuthenticationError("Client is not active", code='client_inactive')
+            raise AuthenticationError("Client is not active", code="client_inactive")
 
         # 2. 验证授权类型
         if grant_type not in client.grant_types:
             raise AuthorizationError(
-                f"Grant type {grant_type.value} not allowed",
-                code='unsupported_grant_type'
+                f"Grant type {grant_type.value} not allowed", code="unsupported_grant_type"
             )
 
         # 3. 根据授权类型处理
@@ -156,38 +156,34 @@ class OAuth2Server:
         elif grant_type == GrantType.REFRESH_TOKEN:
             raise AuthorizationError(
                 "Use refresh_access_token endpoint for refresh_token grant",
-                code='method_not_allowed'
+                code="method_not_allowed",
             )
         else:
             raise AuthorizationError(
-                f"Unsupported grant type: {grant_type.value}",
-                code='unsupported_grant_type'
+                f"Unsupported grant type: {grant_type.value}", code="unsupported_grant_type"
             )
 
     def _issue_token_auth_code(
-        self,
-        client: OAuth2Client,
-        code: Optional[str],
-        scope: Optional[str]
+        self, client: OAuth2Client, code: Optional[str], scope: Optional[str]
     ) -> OAuth2Token:
         """Authorization Code Flow 签发令牌"""
         if not code:
-            raise AuthorizationError("Authorization code required", code='invalid_request')
+            raise AuthorizationError("Authorization code required", code="invalid_request")
 
         # 验证授权码
         code_data = self._authorization_codes.get(code)
         if not code_data:
-            raise AuthorizationError("Invalid authorization code", code='invalid_grant')
+            raise AuthorizationError("Invalid authorization code", code="invalid_grant")
 
-        if code_data['client_id'] != client.client_id:
-            raise AuthorizationError("Authorization code client mismatch", code='invalid_grant')
+        if code_data["client_id"] != client.client_id:
+            raise AuthorizationError("Authorization code client mismatch", code="invalid_grant")
 
-        if code_data.get('expired', False):
-            raise AuthorizationError("Authorization code expired", code='invalid_grant')
+        if code_data.get("expired", False):
+            raise AuthorizationError("Authorization code expired", code="invalid_grant")
 
         # 使用授权码中的用户和范围
-        user = code_data.get('user')
-        scope = code_data.get('scope', scope)
+        user = code_data.get("user")
+        scope = code_data.get("scope", scope)
 
         # 删除已使用的授权码 (一次性使用)
         del self._authorization_codes[code]
@@ -195,16 +191,14 @@ class OAuth2Server:
         return self._create_token(client, scope, user)
 
     def _issue_token_client_credentials(
-        self,
-        client: OAuth2Client,
-        scope: Optional[str]
+        self, client: OAuth2Client, scope: Optional[str]
     ) -> OAuth2Token:
         """Client Credentials Flow 签发令牌"""
         # 验证范围
         if scope:
             requested_scopes = set(scope.split())
             if not requested_scopes.issubset(client.scopes):
-                raise AuthorizationError("Invalid scope", code='invalid_scope')
+                raise AuthorizationError("Invalid scope", code="invalid_scope")
         else:
             scope = " ".join(client.scopes)
 
@@ -212,10 +206,7 @@ class OAuth2Server:
         return self._create_token(client, scope, user=None)
 
     def _create_token(
-        self,
-        client: OAuth2Client,
-        scope: str,
-        user: Optional[AuthenticatedUser]
+        self, client: OAuth2Client, scope: str, user: Optional[AuthenticatedUser]
     ) -> OAuth2Token:
         """创建 JWT 令牌"""
         now = datetime.now()
@@ -228,7 +219,7 @@ class OAuth2Server:
             roles=user.roles if user else [],
             username=user.username if user else None,
             email=user.email if user else None,
-            expires_in=self._access_token_lifetime
+            expires_in=self._access_token_lifetime,
         )
 
         # 生成刷新令牌
@@ -236,10 +227,7 @@ class OAuth2Server:
 
         # 创建令牌对象
         token = OAuth2Token(
-            access_token=access_token,
-            refresh_token=refresh_token,
-            scope=scope,
-            issued_at=now
+            access_token=access_token, refresh_token=refresh_token, scope=scope, issued_at=now
         )
 
         # 存储刷新令牌映射
@@ -263,7 +251,7 @@ class OAuth2Server:
         # 1. 验证刷新令牌
         token = self._tokens.get(refresh_token)
         if not token:
-            raise AuthenticationError("Invalid refresh token", code='invalid_grant')
+            raise AuthenticationError("Invalid refresh token", code="invalid_grant")
 
         if token.is_expired:
             raise TokenExpiredError("Refresh token expired")
@@ -273,24 +261,25 @@ class OAuth2Server:
 
         # 3. 从访问令牌中提取 audience (client_id)
         import jwt
+
         try:
             payload = jwt.decode(
                 token.access_token,
                 self._jwt_secret,
-                algorithms=['HS256'],
+                algorithms=["HS256"],
                 issuer=self._jwt_issuer,
-                options={'verify_aud': False, 'verify_exp': False}
+                options={"verify_aud": False, "verify_exp": False},
             )
-            client_id = payload.get('aud')
+            client_id = payload.get("aud")
         except Exception:
             client_id = None
 
         if not client_id:
-            raise AuthenticationError("Cannot extract client from token", code='server_error')
+            raise AuthenticationError("Cannot extract client from token", code="server_error")
 
         client = self.get_client(client_id)
         if not client:
-            raise AuthenticationError("Client not found", code='server_error')
+            raise AuthenticationError("Client not found", code="server_error")
 
         # 4. 签发新令牌 (使用相同的范围)
         return self._create_token(client, token.scope, user=None)
@@ -317,9 +306,9 @@ class OAuth2Server:
             payload = jwt.decode(
                 token,
                 self._jwt_secret,
-                algorithms=['HS256'],
+                algorithms=["HS256"],
                 issuer=self._jwt_issuer,
-                options={'verify_aud': False}  # 禁用 audience 验证
+                options={"verify_aud": False},  # 禁用 audience 验证
             )
         except jwt.ExpiredSignatureError:
             raise TokenExpiredError()
@@ -328,11 +317,11 @@ class OAuth2Server:
 
         # 3. 构建认证用户
         return AuthenticatedUser(
-            user_id=payload['sub'],
-            username=payload.get('username', payload['sub']),
-            email=payload.get('email', ''),
-            roles=payload.get('roles', []),
-            scopes=set(payload.get('scope', '').split()) if payload.get('scope') else set()
+            user_id=payload["sub"],
+            username=payload.get("username", payload["sub"]),
+            email=payload.get("email", ""),
+            roles=payload.get("roles", []),
+            scopes=set(payload.get("scope", "").split()) if payload.get("scope") else set(),
         )
 
     def revoke_token(self, token: str):
@@ -351,7 +340,7 @@ class OAuth2Server:
         client_id: str,
         user: AuthenticatedUser,
         scope: Optional[str] = None,
-        redirect_uri: Optional[str] = None
+        redirect_uri: Optional[str] = None,
     ) -> str:
         """
         生成授权码 (用于 Authorization Code Flow)
@@ -369,22 +358,24 @@ class OAuth2Server:
 
         # 存储授权码信息 (5 分钟有效期)
         self._authorization_codes[code] = {
-            'client_id': client_id,
-            'user': user,
-            'scope': scope,
-            'redirect_uri': redirect_uri,
-            'created_at': datetime.now(),
-            'expired': False
+            "client_id": client_id,
+            "user": user,
+            "scope": scope,
+            "redirect_uri": redirect_uri,
+            "created_at": datetime.now(),
+            "expired": False,
         }
 
         # 5 分钟后过期
         def expire_code():
             import threading
+
             def _expire():
                 import time
+
                 time.sleep(300)  # 5 分钟
                 if code in self._authorization_codes:
-                    self._authorization_codes[code]['expired'] = True
+                    self._authorization_codes[code]["expired"] = True
 
             thread = threading.Thread(target=_expire, daemon=True)
             thread.start()
@@ -398,10 +389,10 @@ class OAuth2Server:
         subject: str,
         audience: str,
         scope: str,
-        roles: List[str],
+        roles: list[str],
         expires_in: int,
         username: Optional[str] = None,
-        email: Optional[str] = None
+        email: Optional[str] = None,
     ) -> str:
         """生成 JWT 令牌"""
         now = datetime.now()
@@ -412,22 +403,18 @@ class OAuth2Server:
             exp=now + timedelta(seconds=expires_in),
             iat=now,
             scope=scope,
-            roles=roles
+            roles=roles,
         )
 
         payload = claims.to_dict()
 
         # 添加额外字段
         if username:
-            payload['username'] = username
+            payload["username"] = username
         if email:
-            payload['email'] = email
+            payload["email"] = email
 
-        return jwt.encode(
-            payload,
-            self._jwt_secret,
-            algorithm='HS256'
-        )
+        return jwt.encode(payload, self._jwt_secret, algorithm="HS256")
 
     def get_jwt_secret(self) -> str:
         """获取 JWT 密钥 (用于与其他服务共享)"""
@@ -439,14 +426,10 @@ _global_oauth2_server: Optional[OAuth2Server] = None
 
 
 def get_oauth2_server(
-    jwt_secret: Optional[str] = None,
-    jwt_issuer: str = "sharedbrain-gateway"
+    jwt_secret: Optional[str] = None, jwt_issuer: str = "sharedbrain-gateway"
 ) -> OAuth2Server:
     """获取全局 OAuth2 服务器实例"""
     global _global_oauth2_server
     if _global_oauth2_server is None:
-        _global_oauth2_server = OAuth2Server(
-            jwt_secret=jwt_secret,
-            jwt_issuer=jwt_issuer
-        )
+        _global_oauth2_server = OAuth2Server(jwt_secret=jwt_secret, jwt_issuer=jwt_issuer)
     return _global_oauth2_server

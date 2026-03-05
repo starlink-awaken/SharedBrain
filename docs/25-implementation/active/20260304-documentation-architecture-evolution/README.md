@@ -423,7 +423,7 @@ docs/
       "ai_priority": 1
     },
     {
-      "name": "系统架构", 
+      "name": "系统架构",
       "path": "docs/20-architecture/",
       "entry": "20-system-architecture.md",
       "ai_priority": 2

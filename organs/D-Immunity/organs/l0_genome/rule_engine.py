@@ -8,24 +8,24 @@ L0-Genome 规则引擎核心实现
 4. 提供规则查询 API
 """
 
-import threading
-import re
 import logging
+import re
+import threading
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Callable, Any
+from typing import Any, Optional
 
 from .models import (
+    Action,
     Rule,
     RuleLayer,
-    ConstraintType,
-    ViolationSeverity,
     RuleViolation,
     ValidationResult,
-    Action,
+    ViolationSeverity,
 )
-from .violation_logger import ViolationLogger
 from .signature_validator import SignatureValidator
+from .violation_logger import ViolationLogger
 
 logger = logging.getLogger(__name__)
 
@@ -45,14 +45,14 @@ class RuleEngine:
     """
 
     def __init__(self, rules_directory: str = "organs/D-Immunity/data/rules"):
-        self._rules: Dict[str, Rule] = {}
+        self._rules: dict[str, Rule] = {}
         self._rules_directory = Path(rules_directory)
-        self._violations: List[RuleViolation] = []
+        self._violations: list[RuleViolation] = []
         self._lock = threading.RLock()
         self._signature_validator = SignatureValidator()
         self._violation_logger = ViolationLogger()
         self._initialized = False
-        self._condition_cache: Dict[str, Callable[[Action], bool]] = {}
+        self._condition_cache: dict[str, Callable[[Action], bool]] = {}
 
     def initialize(self):
         """初始化规则引擎"""
@@ -68,7 +68,7 @@ class RuleEngine:
 
         logger.info(f"规则引擎初始化完成，已加载 {len(self._rules)} 条规则")
 
-    def load_rules(self) -> List[Rule]:
+    def load_rules(self) -> list[Rule]:
         """
         加载所有规则
 
@@ -137,8 +137,8 @@ class RuleEngine:
             try:
                 # 创建安全的评估上下文
                 eval_context = {
-                    'action': action,
-                    'FORBIDDEN_TARGETS': rule.forbidden_targets,
+                    "action": action,
+                    "FORBIDDEN_TARGETS": rule.forbidden_targets,
                 }
 
                 # 使用简单的字符串匹配和评估
@@ -152,7 +152,7 @@ class RuleEngine:
 
         self._condition_cache[rule.id] = condition_func
 
-    def _evaluate_condition(self, condition: str, context: Dict[str, Any]) -> bool:
+    def _evaluate_condition(self, condition: str, context: dict[str, Any]) -> bool:
         """
         评估条件表达式
 
@@ -164,35 +164,28 @@ class RuleEngine:
         """
         try:
             # 处理 'in' 操作符
-            in_match = re.search(
-                r"action\.type\s+in\s+\[(.*?)\]",
-                condition
-            )
+            in_match = re.search(r"action\.type\s+in\s+\[(.*?)\]", condition)
             if in_match:
-                values = [v.strip().strip("'\"") for v in in_match.group(1).split(',')]
-                action = context['action']
+                values = [v.strip().strip("'\"") for v in in_match.group(1).split(",")]
+                action = context["action"]
                 return action.type in values
 
             # 处理 '==' 操作符
-            eq_match = re.search(
-                r"action\.type\s*==\s*['\"](.+?)['\"]",
-                condition
-            )
+            eq_match = re.search(r"action\.type\s*==\s*['\"](.+?)['\"]", condition)
             if eq_match:
                 value = eq_match.group(1)
-                action = context['action']
+                action = context["action"]
                 return action.type == value
 
             # 处理 'matches' 操作符
             matches_match = re.search(
-                r"action\.(intent|path)\s+matches\s+['\"](.+?)['\"]",
-                condition
+                r"action\.(intent|path)\s+matches\s+['\"](.+?)['\"]", condition
             )
             if matches_match:
                 field = matches_match.group(1)
                 pattern = matches_match.group(2)
-                action = context['action']
-                value = getattr(action, field, '') or ''
+                action = context["action"]
+                value = getattr(action, field, "") or ""
                 return bool(re.search(pattern, value))
 
             # 默认返回 False (无匹配条件)
@@ -234,10 +227,10 @@ class RuleEngine:
                             severity=rule.severity,
                             message=f"违反规则 [{rule.name}]: {rule.description}",
                             context={
-                                'rule_name': rule.name,
-                                'rule_layer': rule.layer.value,
-                                'constraint_type': rule.constraint_type.value,
-                            }
+                                "rule_name": rule.name,
+                                "rule_layer": rule.layer.value,
+                                "constraint_type": rule.constraint_type.value,
+                            },
                         )
 
                         result.add_violation(violation)
@@ -247,7 +240,7 @@ class RuleEngine:
 
                         logger.warning(
                             f"规则违规：{rule.name} by {action.actor}",
-                            extra={'violation': violation}
+                            extra={"violation": violation},
                         )
 
                 except Exception as e:
@@ -260,20 +253,17 @@ class RuleEngine:
         with self._lock:
             return self._rules.get(rule_id)
 
-    def get_rules_by_layer(self, layer: RuleLayer) -> List[Rule]:
+    def get_rules_by_layer(self, layer: RuleLayer) -> list[Rule]:
         """按层级获取规则"""
         with self._lock:
-            return [
-                rule for rule in self._rules.values()
-                if rule.layer == layer
-            ]
+            return [rule for rule in self._rules.values() if rule.layer == layer]
 
     def get_violations(
         self,
         start_time: Optional[datetime] = None,
         end_time: Optional[datetime] = None,
-        severity: Optional[ViolationSeverity] = None
-    ) -> List[RuleViolation]:
+        severity: Optional[ViolationSeverity] = None,
+    ) -> list[RuleViolation]:
         """
         获取违规记录
 
@@ -286,9 +276,7 @@ class RuleEngine:
             违规记录列表
         """
         return self._violation_logger.get_history(
-            start_time=start_time,
-            end_time=end_time,
-            severity=severity
+            start_time=start_time, end_time=end_time, severity=severity
         )
 
     def clear_violations(self):

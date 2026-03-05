@@ -1,14 +1,14 @@
 """全局错误边界实现"""
 
-from typing import Callable, Any, Optional, TypeVar, Generic
+import functools
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from threading import local
-import functools
+from typing import Any, Generic, Optional, TypeVar
 
-from .exceptions import SharedBrainException, ExecutionException
+from .exceptions import ExecutionException, SharedBrainException
 
-
-T = TypeVar('T')
+T = TypeVar("T")
 
 
 @dataclass
@@ -25,6 +25,7 @@ class Result(Generic[T]):
         ... else:
         ...     handle_error(result.error)
     """
+
     success: bool
     value: Optional[T] = None
     error: Optional[SharedBrainException] = None
@@ -35,14 +36,14 @@ class Result(Generic[T]):
         return self.success
 
     @classmethod
-    def ok(cls, value: T, **metadata) -> 'Result[T]':
+    def ok(cls, value: T, **metadata) -> "Result[T]":
         return cls(success=True, value=value, metadata=metadata)
 
     @classmethod
-    def err(cls, error: SharedBrainException, **metadata) -> 'Result[T]':
+    def err(cls, error: SharedBrainException, **metadata) -> "Result[T]":
         return cls(success=False, error=error, metadata=metadata)
 
-    def map(self, fn: Callable[[T], Any]) -> 'Result':
+    def map(self, fn: Callable[[T], Any]) -> "Result":
         """映射成功结果"""
         if self.success:
             try:
@@ -66,6 +67,7 @@ class Result(Generic[T]):
 
 class _ThreadLocalState(local):
     """线程本地状态"""
+
     def __init__(self):
         self._exceptions: list[SharedBrainException] = []
         self._error_handler: Optional[Callable] = None
@@ -96,11 +98,7 @@ class ErrorBoundary:
         self._error_handlers: list[Callable[[SharedBrainException], Any]] = []
 
     def execute(
-        self,
-        fn: Callable[..., T],
-        *args,
-        default: Optional[T] = None,
-        **kwargs
+        self, fn: Callable[..., T], *args, default: Optional[T] = None, **kwargs
     ) -> Result[T]:
         """
         在边界内执行函数
@@ -185,10 +183,7 @@ def error_from_exception(e: Exception) -> SharedBrainException:
     Returns:
         SharedBrainException: 包装后的异常
     """
-    return ExecutionException(
-        message=str(e),
-        cause=e
-    ).with_context(
+    return ExecutionException(message=str(e), cause=e).with_context(
         original_exception=e.__class__.__name__
     )
 
@@ -202,10 +197,13 @@ def boundary(name: str = "default"):
         ... def api_handler(request):
         ...     return process_request(request)
     """
+
     def decorator(fn: Callable) -> Callable:
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
             boundary_instance = get_boundary(name)
             return boundary_instance.execute(fn, *args, **kwargs)
+
         return wrapper
+
     return decorator

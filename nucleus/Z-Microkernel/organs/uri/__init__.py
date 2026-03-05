@@ -27,60 +27,56 @@ URI 统一解析器模块
     - exceptions: 异常类定义
 """
 
-from .parser import URIParser, IURIParser, ParsedURI, URing, DomainTier, ValidationResult
-from .registry import RouteRegistry, IRouteRegistry, RouteEntry, Target, Conflict
-from .validator import SchemaValidator
 from .compatibility import (
+    COMPATIBILITY_CONFIG,
     LegacyRouterAdapter,
     UnifiedURIRouter,
+    deprecated,
     get_router,
     reset_router,
-    deprecated,
-    COMPATIBILITY_CONFIG
 )
 from .exceptions import (
+    RouteConflictError,
+    RouteNotFoundError,
     URIException,
     URIFormatError,
-    URISchemaViolation,
     URIParseError,
-    RouteConflictError,
-    RouteNotFoundError
+    URISchemaViolation,
 )
+from .parser import DomainTier, IURIParser, ParsedURI, URing, URIParser, ValidationResult
+from .registry import Conflict, IRouteRegistry, RouteEntry, RouteRegistry, Target
+from .validator import SchemaValidator
 
 __all__ = [
     # Parser
-    'URIParser',
-    'IURIParser',
-    'ParsedURI',
-    'URing',
-    'DomainTier',
-    'ValidationResult',
-
+    "URIParser",
+    "IURIParser",
+    "ParsedURI",
+    "URing",
+    "DomainTier",
+    "ValidationResult",
     # Registry
-    'RouteRegistry',
-    'IRouteRegistry',
-    'RouteEntry',
-    'Target',
-    'Conflict',
-
+    "RouteRegistry",
+    "IRouteRegistry",
+    "RouteEntry",
+    "Target",
+    "Conflict",
     # Validator
-    'SchemaValidator',
-
+    "SchemaValidator",
     # Compatibility
-    'LegacyRouterAdapter',
-    'UnifiedURIRouter',
-    'get_router',
-    'reset_router',
-    'deprecated',
-    'COMPATIBILITY_CONFIG',
-
+    "LegacyRouterAdapter",
+    "UnifiedURIRouter",
+    "get_router",
+    "reset_router",
+    "deprecated",
+    "COMPATIBILITY_CONFIG",
     # Exceptions
-    'URIException',
-    'URIFormatError',
-    'URISchemaViolation',
-    'URIParseError',
-    'RouteConflictError',
-    'RouteNotFoundError',
+    "URIException",
+    "URIFormatError",
+    "URISchemaViolation",
+    "URIParseError",
+    "RouteConflictError",
+    "RouteNotFoundError",
 ]
 
-__version__ = '1.0.0'
+__version__ = "1.0.0"

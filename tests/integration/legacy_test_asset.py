@@ -1,1 +1,2 @@
-def old_style(): pass
+def old_style():
+    pass

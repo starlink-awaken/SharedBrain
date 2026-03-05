@@ -4,16 +4,15 @@ Symphony Protocol 触发器引擎
 实现阶段转换自动触发器、条件评估和动作执行。
 """
 
-from typing import Dict, List, Optional, Any, Callable
-from datetime import datetime
 import asyncio
 import logging
+from typing import Any, Optional
 
 from .models import (
     SymphonyStage,
     Trigger,
-    TriggerType,
     TriggerResult,
+    TriggerType,
 )
 from .stage_manager import StageManager
 
@@ -39,8 +38,8 @@ class TriggerEngine:
             stage_manager: 阶段管理器实例
         """
         self._stage_manager = stage_manager
-        self._triggers: Dict[str, Trigger] = {}
-        self._history: List[TriggerResult] = []
+        self._triggers: dict[str, Trigger] = {}
+        self._history: list[TriggerResult] = []
         self._running = False
         self._monitor_task: Optional[asyncio.Task] = None
 
@@ -81,7 +80,7 @@ class TriggerEngine:
             self._triggers[trigger_id].enabled = False
             logger.info(f"触发器已禁用：{trigger_id}")
 
-    def evaluate_and_trigger(self, context: Optional[Dict[str, Any]] = None) -> List[TriggerResult]:
+    def evaluate_and_trigger(self, context: Optional[dict[str, Any]] = None) -> list[TriggerResult]:
         """
         评估所有触发器并执行
 
@@ -101,11 +100,7 @@ class TriggerEngine:
                 context = {}
 
         # 按优先级排序
-        sorted_triggers = sorted(
-            self._triggers.values(),
-            key=lambda t: t.priority,
-            reverse=True
-        )
+        sorted_triggers = sorted(self._triggers.values(), key=lambda t: t.priority, reverse=True)
 
         for trigger in sorted_triggers:
             if not trigger.enabled:
@@ -122,14 +117,14 @@ class TriggerEngine:
                         trigger_id=trigger.id,
                         triggered=True,
                         action_result=action_result,
-                        message=f"触发器 {trigger.name} 已触发"
+                        message=f"触发器 {trigger.name} 已触发",
                     )
                     logger.info(f"触发器已触发：{trigger.name}")
                 else:
                     result = TriggerResult(
                         trigger_id=trigger.id,
                         triggered=False,
-                        message=f"触发器 {trigger.name} 条件未满足"
+                        message=f"触发器 {trigger.name} 条件未满足",
                     )
 
                 results.append(result)
@@ -137,11 +132,11 @@ class TriggerEngine:
 
             except Exception as e:
                 logger.error(f"触发器 {trigger.name} 执行失败：{e}")
-                results.append(TriggerResult(
-                    trigger_id=trigger.id,
-                    triggered=False,
-                    message=f"触发器执行失败：{e}"
-                ))
+                results.append(
+                    TriggerResult(
+                        trigger_id=trigger.id, triggered=False, message=f"触发器执行失败：{e}"
+                    )
+                )
 
         return results
 
@@ -149,11 +144,11 @@ class TriggerEngine:
         """获取触发器"""
         return self._triggers.get(trigger_id)
 
-    def get_all_triggers(self) -> List[Trigger]:
+    def get_all_triggers(self) -> list[Trigger]:
         """获取所有触发器"""
         return list(self._triggers.values())
 
-    def get_history(self) -> List[TriggerResult]:
+    def get_history(self) -> list[TriggerResult]:
         """获取触发历史"""
         return self._history.copy()
 
@@ -198,12 +193,10 @@ class TriggerEngine:
         Returns:
             监控任务
         """
-        self._monitor_task = asyncio.create_task(
-            self.start_monitoring(interval)
-        )
+        self._monitor_task = asyncio.create_task(self.start_monitoring(interval))
         return self._monitor_task
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """
         获取触发器引擎状态
 
@@ -211,16 +204,16 @@ class TriggerEngine:
             状态字典
         """
         return {
-            'total_triggers': len(self._triggers),
-            'enabled_triggers': sum(1 for t in self._triggers.values() if t.enabled),
-            'disabled_triggers': sum(1 for t in self._triggers.values() if not t.enabled),
-            'is_running': self._running,
-            'history_count': len(self._history),
-            'trigger_names': list(self._triggers.keys())
+            "total_triggers": len(self._triggers),
+            "enabled_triggers": sum(1 for t in self._triggers.values() if t.enabled),
+            "disabled_triggers": sum(1 for t in self._triggers.values() if not t.enabled),
+            "is_running": self._running,
+            "history_count": len(self._history),
+            "trigger_names": list(self._triggers.keys()),
         }
 
 
-def create_default_triggers(stage_manager: StageManager) -> List[Trigger]:
+def create_default_triggers(stage_manager: StageManager) -> list[Trigger]:
     """
     创建默认的 Symphony 阶段转换触发器
 
@@ -237,55 +230,52 @@ def create_default_triggers(stage_manager: StageManager) -> List[Trigger]:
             name="Anchoring 完成 → Scaffolding 开始",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: (
-                ctx.get('context_completeness', 0) >= 0.95 and
-                len(ctx.get('ambiguities', [])) == 0 and
-                ctx.get('truth_locked', False) is True
+                ctx.get("context_completeness", 0) >= 0.95
+                and len(ctx.get("ambiguities", [])) == 0
+                and ctx.get("truth_locked", False) is True
             ),
             action=lambda: stage_manager.transition_to(SymphonyStage.SCAFFOLDING),
-            priority=100
+            priority=100,
         ),
-
         # Scaffolding -> Implementation
         Trigger(
             id="scaffolding_to_implementation",
             name="Scaffolding 完成 → Implementation 开始",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: (
-                ctx.get('architecture') is not None and
-                ctx.get('contract_signed', False) is True and
-                ctx.get('dependency_graph') is not None
+                ctx.get("architecture") is not None
+                and ctx.get("contract_signed", False) is True
+                and ctx.get("dependency_graph") is not None
             ),
             action=lambda: stage_manager.transition_to(SymphonyStage.IMPLEMENTATION),
-            priority=100
+            priority=100,
         ),
-
         # Implementation -> Polishing
         Trigger(
             id="implementation_to_polishing",
             name="Implementation 完成 → Polishing 开始",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: (
-                ctx.get('code_completion_rate', 0) >= 0.95 and
-                ctx.get('code_coverage', 0) >= 0.80 and
-                ctx.get('critical_issues', 0) == 0
+                ctx.get("code_completion_rate", 0) >= 0.95
+                and ctx.get("code_coverage", 0) >= 0.80
+                and ctx.get("critical_issues", 0) == 0
             ),
             action=lambda: stage_manager.transition_to(SymphonyStage.POLISHING),
-            priority=100
+            priority=100,
         ),
-
         # Polishing -> Complete
         Trigger(
             id="polishing_to_complete",
             name="Polishing 完成 → Complete",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: (
-                ctx.get('tests_passed', False) is True and
-                ctx.get('performance_score', 0) >= 0.90 and
-                ctx.get('self_review_score', 0) >= 0.85
+                ctx.get("tests_passed", False) is True
+                and ctx.get("performance_score", 0) >= 0.90
+                and ctx.get("self_review_score", 0) >= 0.85
             ),
             action=lambda: stage_manager.transition_to(SymphonyStage.COMPLETE),
-            priority=100
-        )
+            priority=100,
+        ),
     ]
 
     return triggers

@@ -19,14 +19,14 @@ Tags:
 # 📈 MetabolicMonitor - The metabolic monitoring system
 # Purpose: Monitor resource consumption and metabolic rates in the microkernel
 
-import logging
 import os
 import sys
 import threading
 import time
-from typing import Any, Dict, Optional, Callable
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any, Optional
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -39,6 +39,7 @@ from nucleus.interfaces import IOrgan
 
 class ResourceType(Enum):
     """Types of resources that can be monitored"""
+
     CPU = "cpu"
     MEMORY = "memory"
     DISK = "disk"
@@ -49,23 +50,25 @@ class ResourceType(Enum):
 @dataclass
 class ResourceUsage:
     """Current resource usage for a process/component"""
+
     resource_type: ResourceType
     current_usage: float  # Current usage percentage or absolute value
-    peak_usage: float     # Peak usage recorded
+    peak_usage: float  # Peak usage recorded
     average_usage: float  # Average usage over time window
-    timestamp: float      # Time of measurement
-    unit: str             # Unit of measurement (%, MB, GB, etc.)
-    threshold: float      # Warning threshold
+    timestamp: float  # Time of measurement
+    unit: str  # Unit of measurement (%, MB, GB, etc.)
+    threshold: float  # Warning threshold
 
 
 @dataclass
 class MetabolicRate:
     """Metabolic rate calculation for a process/component"""
+
     resource_type: ResourceType
     rate_per_second: float  # Rate of resource consumption per second
-    window_start: float     # Start time of measurement window
-    window_end: float       # End time of measurement window
-    total_consumed: float   # Total consumed in this window
+    window_start: float  # Start time of measurement window
+    window_end: float  # End time of measurement window
+    total_consumed: float  # Total consumed in this window
 
 
 class MetabolicMonitor(IOrgan):
@@ -80,7 +83,7 @@ class MetabolicMonitor(IOrgan):
     - Support auto-scaling decisions
     """
 
-    def __init__(self, config: Optional[Dict[str, any]] = None):
+    def __init__(self, config: Optional[dict[str, any]] = None):
         """
         Initialize the MetabolicMonitor.
 
@@ -98,13 +101,17 @@ class MetabolicMonitor(IOrgan):
         self.history_window = self.config.get("history_window", 300)  # seconds (5 minutes)
         self.cpu_threshold = self.config.get("cpu_threshold", 80.0)  # percent
         self.memory_threshold = self.config.get("memory_threshold", 85.0)  # percent
-        self.eu_starvation_threshold = self.config.get("eu_starvation_threshold", 0.10)  # 10% remaining
+        self.eu_starvation_threshold = self.config.get(
+            "eu_starvation_threshold", 0.10
+        )  # 10% remaining
 
         # Resource usage tracking
-        self.resource_usage: Dict[str, ResourceUsage] = {}  # component_id -> usage
-        self.metabolic_rates: Dict[str, MetabolicRate] = {}  # component_id -> rate
-        self.usage_history: Dict[str, list] = {}  # component_id -> list of ResourceUsage
-        self.eu_balances: Dict[str, Dict[str, float]] = {}  # component_id -> {budget, consumed, remaining}
+        self.resource_usage: dict[str, ResourceUsage] = {}  # component_id -> usage
+        self.metabolic_rates: dict[str, MetabolicRate] = {}  # component_id -> rate
+        self.usage_history: dict[str, list] = {}  # component_id -> list of ResourceUsage
+        self.eu_balances: dict[
+            str, dict[str, float]
+        ] = {}  # component_id -> {budget, consumed, remaining}
 
         # Callback for threshold alerts
         self.threshold_callback: Optional[Callable[[str, ResourceType, float], None]] = None
@@ -173,11 +180,7 @@ class MetabolicMonitor(IOrgan):
             # CPU usage
             cpu_percent = psutil.cpu_percent(interval=1)
             self.update_resource_usage(
-                "system_cpu",
-                ResourceType.CPU,
-                cpu_percent,
-                "percent",
-                self.cpu_threshold
+                "system_cpu", ResourceType.CPU, cpu_percent, "percent", self.cpu_threshold
             )
 
             # Memory usage
@@ -188,11 +191,17 @@ class MetabolicMonitor(IOrgan):
                 ResourceType.MEMORY,
                 memory_percent,
                 "percent",
-                self.memory_threshold
+                self.memory_threshold,
             )
 
-    def update_resource_usage(self, component_id: str, resource_type: ResourceType,
-                             current_usage: float, unit: str, threshold: float = 100.0) -> None:
+    def update_resource_usage(
+        self,
+        component_id: str,
+        resource_type: ResourceType,
+        current_usage: float,
+        unit: str,
+        threshold: float = 100.0,
+    ) -> None:
         """Update resource usage for a component."""
         with self._lock:
             # Update current usage
@@ -200,11 +209,16 @@ class MetabolicMonitor(IOrgan):
             new_usage = ResourceUsage(
                 resource_type=resource_type,
                 current_usage=current_usage,
-                peak_usage=max(current_usage, self.resource_usage.get(component_id, ResourceUsage(resource_type, 0, 0, 0, 0, "", 0)).peak_usage),
+                peak_usage=max(
+                    current_usage,
+                    self.resource_usage.get(
+                        component_id, ResourceUsage(resource_type, 0, 0, 0, 0, "", 0)
+                    ).peak_usage,
+                ),
                 average_usage=self._calculate_average(component_id, resource_type, current_usage),
                 timestamp=current_ts,
                 unit=unit,
-                threshold=threshold
+                threshold=threshold,
             )
             self.resource_usage[component_id] = new_usage
 
@@ -216,8 +230,7 @@ class MetabolicMonitor(IOrgan):
             # Trim history to window size
             cutoff_time = current_ts - self.history_window
             self.usage_history[component_id] = [
-                usage for usage in self.usage_history[component_id]
-                if usage.timestamp > cutoff_time
+                usage for usage in self.usage_history[component_id] if usage.timestamp > cutoff_time
             ]
 
             # Calculate metabolic rate
@@ -228,13 +241,16 @@ class MetabolicMonitor(IOrgan):
                 if self.threshold_callback:
                     self.threshold_callback(component_id, resource_type, current_usage)
 
-    def _calculate_average(self, component_id: str, resource_type: ResourceType, current_value: float) -> float:
+    def _calculate_average(
+        self, component_id: str, resource_type: ResourceType, current_value: float
+    ) -> float:
         """Calculate average usage for a component over the history window."""
         if component_id not in self.usage_history:
             return current_value
 
         recent_usages = [
-            usage.current_usage for usage in self.usage_history[component_id]
+            usage.current_usage
+            for usage in self.usage_history[component_id]
             if usage.resource_type == resource_type
         ][-10:]  # Use last 10 measurements for average
 
@@ -243,13 +259,15 @@ class MetabolicMonitor(IOrgan):
 
         return sum(recent_usages) / len(recent_usages)
 
-    def _calculate_metabolic_rate(self, component_id: str, resource_type: ResourceType,
-                                 current_usage: float, timestamp: float) -> None:
+    def _calculate_metabolic_rate(
+        self, component_id: str, resource_type: ResourceType, current_usage: float, timestamp: float
+    ) -> None:
         """Calculate the metabolic rate for a component."""
         # Get the previous measurement to calculate rate
         if component_id in self.usage_history and len(self.usage_history[component_id]) >= 2:
-            history = [u for u in self.usage_history[component_id]
-                      if u.resource_type == resource_type]
+            history = [
+                u for u in self.usage_history[component_id] if u.resource_type == resource_type
+            ]
             if len(history) >= 2:
                 prev_usage = history[-2]
                 curr_usage = history[-1]
@@ -262,7 +280,7 @@ class MetabolicMonitor(IOrgan):
                         rate_per_second=rate,
                         window_start=prev_usage.timestamp,
                         window_end=curr_usage.timestamp,
-                        total_consumed=curr_usage.current_usage
+                        total_consumed=curr_usage.current_usage,
                     )
                     self.metabolic_rates[component_id] = metabolic_rate
 
@@ -274,7 +292,7 @@ class MetabolicMonitor(IOrgan):
                 self.eu_balances[component_id] = {
                     "budget": initial_budget,
                     "consumed": 0.0,
-                    "remaining": initial_budget
+                    "remaining": initial_budget,
                 }
 
     def unregister_component(self, component_id: str) -> None:
@@ -301,14 +319,16 @@ class MetabolicMonitor(IOrgan):
                 # Not enough EU remaining
                 return False
 
-    def get_eu_balance(self, component_id: str) -> Optional[Dict[str, float]]:
+    def get_eu_balance(self, component_id: str) -> Optional[dict[str, float]]:
         """Get EU balance for a component."""
         with self._lock:
             if component_id in self.eu_balances:
                 balances = self.eu_balances[component_id].copy()
                 # Calculate percentage remaining
                 if balances["budget"] > 0:
-                    balances["percent_remaining"] = (balances["remaining"] / balances["budget"]) * 100
+                    balances["percent_remaining"] = (
+                        balances["remaining"] / balances["budget"]
+                    ) * 100
                     balances["percent_consumed"] = (balances["consumed"] / balances["budget"]) * 100
                 else:
                     balances["percent_remaining"] = 100.0
@@ -334,7 +354,9 @@ class MetabolicMonitor(IOrgan):
         with self._lock:
             return self.metabolic_rates.get(component_id)
 
-    def get_usage_history(self, component_id: str, resource_type: Optional[ResourceType] = None) -> list:
+    def get_usage_history(
+        self, component_id: str, resource_type: Optional[ResourceType] = None
+    ) -> list:
         """Get usage history for a component."""
         with self._lock:
             if component_id not in self.usage_history:
@@ -343,27 +365,31 @@ class MetabolicMonitor(IOrgan):
             if resource_type is None:
                 return self.usage_history[component_id]
             else:
-                return [usage for usage in self.usage_history[component_id]
-                       if usage.resource_type == resource_type]
+                return [
+                    usage
+                    for usage in self.usage_history[component_id]
+                    if usage.resource_type == resource_type
+                ]
 
     def set_threshold_callback(self, callback: Callable[[str, ResourceType, float], None]) -> None:
         """Set callback for threshold alerts."""
         self.threshold_callback = callback
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """Get the status of the metabolic monitor."""
         with self._lock:
             return {
                 "status": self.status,
                 "monitored_components": len(self.resource_usage),
-                "active_monitoring": self.monitor_thread is not None and self.monitor_thread.is_alive(),
+                "active_monitoring": self.monitor_thread is not None
+                and self.monitor_thread.is_alive(),
                 "cpu_threshold": self.cpu_threshold,
                 "memory_threshold": self.memory_threshold,
                 "eu_starvation_threshold": self.eu_starvation_threshold,
-                "timestamp": time.time()
+                "timestamp": time.time(),
             }
 
 
-def get_metabolic_monitor(config: Optional[Dict[str, any]] = None) -> MetabolicMonitor:
+def get_metabolic_monitor(config: Optional[dict[str, any]] = None) -> MetabolicMonitor:
     """Get a MetabolicMonitor instance."""
     return MetabolicMonitor(config)

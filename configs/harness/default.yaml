@@ -22,22 +22,22 @@ harness:
   output_reshaper:
     # Token阈值: 超过此阈值时触发重塑
     token_threshold: 2000
-    
+
     # LLM提供商: ollama | openai | anthropic | local
     llm_provider: "${LLM_PROVIDER:-ollama}"
-    
+
     # Ollama基础URL
     ollama_base_url: "${OLLAMA_BASE_URL:-http://localhost:11434}"
-    
+
     # OpenAI配置
     openai_api_key: "${OPENAI_API_KEY:-}"  # 从环境变量读取，为空字符串表示未设置
     openai_base_url: "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
     openai_model: "${OPENAI_MODEL:-gpt-4o-mini}"
-    
+
     # 重试配置
     max_retries: 3
     timeout_seconds: 30
-    
+
     # 输出截断配置
     truncation_strategy: "smart"  # smart | head | tail | middle
     preserve_ratio: 0.8  # 保留原始内容的比例
@@ -51,44 +51,44 @@ harness:
     storage:
       # 首选后端: auto | local | s3 | gcs | azure
       preferred_backend: "${SNAPSHOT_BACKEND:-auto}"
-      
+
       # 本地存储路径
       local_path: "${SNAPSHOT_LOCAL_PATH:-/tmp/harness/snapshots}"
-      
+
       # S3配置 (当backend为s3时使用)
       s3_bucket: "${S3_BUCKET:-}"
       s3_region: "${AWS_REGION:-us-east-1}"
       s3_prefix: "${S3_PREFIX:-harness/snapshots}"
-      
+
       # GCS配置 (当backend为gcs时使用)
       gcs_bucket: "${GCS_BUCKET:-}"
       gcs_prefix: "${GCS_PREFIX:-harness/snapshots}"
-      
+
       # Azure Blob配置
       azure_container: "${AZURE_CONTAINER:-}"
       azure_prefix: "${AZURE_PREFIX:-harness/snapshots}"
-    
+
     # 保留策略
     retention:
       # 最近快照保留数量
       max_recent: 5
-      
+
       # 每日快照保留数量
       max_daily: 7
-      
+
       # 每周快照保留数量
       max_weekly: 4
-      
+
       # 每月快照保留数量
       max_monthly: 12
-      
+
       # 自动清理间隔 (小时)
       cleanup_interval_hours: 24
-    
+
     # 自动快照配置
     auto_snapshot: true
     snapshot_on_error: true
-    
+
     # 压缩配置
     compression_enabled: true
     compression_algorithm: "zstd"  # zstd | gzip | lz4
@@ -101,32 +101,32 @@ harness:
   arena:
     # 并行度配置
     parallelism: "${ARENA_PARALLELISM:-4}"
-    
+
     # 沙箱类型: docker | podman | kata | gvisor | firecracker | none
     sandbox_type: "${ARENA_SANDBOX_TYPE:-docker}"
-    
+
     # 执行超时 (秒)
     timeout_seconds: "${ARENA_TIMEOUT:-300}"
-    
+
     # 资源限制
     memory_limit_mb: "${ARENA_MEMORY_LIMIT:-512}"
     cpu_limit: "${ARENA_CPU_LIMIT:-1.0}"
     disk_limit_mb: "${ARENA_DISK_LIMIT:-1024}"
-    
+
     # 网络配置
     network_isolated: "${ARENA_NETWORK_ISOLATED:-true}"
     allowed_hosts: []  # 当network_isolated为false时允许的域名列表
-    
+
     # 镜像配置
     default_image: "${ARENA_IMAGE:-harness-sandbox:latest}"
     image_pull_policy: "if-not-present"  # always | if-not-present | never
-    
+
     # 安全配置
     seccomp_profile: "default"  # default | custom | none
     apparmor_profile: "docker-default"
     read_only_rootfs: true
     no_new_privileges: true
-    
+
     # 卷挂载配置
     allowed_mounts: []
     # 示例:
@@ -142,35 +142,35 @@ harness:
   observability:
     # 指标端口
     metrics_port: "${METRICS_PORT:-9090}"
-    
+
     # 健康检查端口
     health_port: "${HEALTH_PORT:-9091}"
-    
+
     # 日志级别: DEBUG | INFO | WARNING | ERROR | CRITICAL
     log_level: "${LOG_LEVEL:-INFO}"
-    
+
     # 日志格式: json | text
     log_format: "${LOG_FORMAT:-json}"
-    
+
     # 分布式追踪
     tracing_enabled: "${TRACING_ENABLED:-true}"
     jaeger_endpoint: "${JAEGER_ENDPOINT:-http://localhost:14268/api/traces}"
     jaeger_service_name: "${JAEGER_SERVICE_NAME:-harness}"
     trace_sample_rate: "${TRACE_SAMPLE_RATE:-0.1}"
-    
+
     # Prometheus指标
     prometheus_enabled: "${PROMETHEUS_ENABLED:-true}"
     prometheus_path: "/metrics"
-    
+
     # 性能分析
     profiling_enabled: "${PROFILING_ENABLED:-false}"
     profiling_port: "${PROFILING_PORT:-6060}"
-    
+
     # 告警配置
     alerting:
       enabled: "${ALERTING_ENABLED:-false}"
       webhook_url: "${ALERTING_WEBHOOK_URL:-}"
-      
+
     # 日志收集
     log_collection:
       enabled: "${LOG_COLLECTION_ENABLED:-false}"
@@ -187,7 +187,7 @@ harness:
       trusted_registry_url: "${TRUSTED_REGISTRY_URL:-https://registry.harness.io}"
       signature_verification: "${SIGNATURE_VERIFICATION:-strict}"  # strict | relaxed | disabled
       hash_algorithm: "sha256"
-      
+
     # 供应链安全
     supply_chain:
       sbom_verification: "${SBOM_VERIFICATION:-true}"
@@ -205,12 +205,12 @@ harness:
     # 连接池
     connection_pool_size: "${CONNECTION_POOL_SIZE:-100}"
     connection_pool_max_overflow: "${CONNECTION_POOL_MAX_OVERFLOW:-10}"
-    
+
     # 缓存
     cache_enabled: "${CACHE_ENABLED:-true}"
     cache_ttl_seconds: "${CACHE_TTL_SECONDS:-300}"
     cache_max_size: "${CACHE_MAX_SIZE:-1000}"
-    
+
     # 批处理
     batch_size: "${BATCH_SIZE:-100}"
     batch_timeout_ms: "${BATCH_TIMEOUT_MS:-100}"
@@ -221,12 +221,12 @@ harness:
   development:
     # 调试模式
     debug: "${HARNESS_DEBUG:-false}"
-    
+
     # 热重载
     hot_reload: "${HOT_RELOAD:-false}"
-    
+
     # 详细日志
     verbose_logging: "${VERBOSE_LOGGING:-false}"
-    
+
     # 模拟模式 (不实际执行沙箱)
     mock_mode: "${MOCK_MODE:-false}"

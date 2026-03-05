@@ -6,9 +6,9 @@
 
 import json
 import logging
-from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -37,11 +37,8 @@ class ReportGenerator:
         self._output_dir.mkdir(parents=True, exist_ok=True)
 
     def generate_daily_report(
-        self,
-        metrics_collector,
-        alert_manager,
-        date: Optional[str] = None
-    ) -> Dict[str, Any]:
+        self, metrics_collector, alert_manager, date: Optional[str] = None
+    ) -> dict[str, Any]:
         """
         生成每日运维报告
 
@@ -68,16 +65,16 @@ class ReportGenerator:
             "summary": {
                 "uptime": "24h",
                 "health_score": self._calculate_health_score(metrics_collector),
-                "alerts": alert_manager.get_status()
+                "alerts": alert_manager.get_status(),
             },
             "metrics": {
                 "avg_cpu": metrics_collector.get_average("system.cpu.percent") or 0,
                 "avg_memory": metrics_collector.get_average("system.memory.percent") or 0,
                 "total_tasks": metrics_collector.get_latest("biz.task.active_count") or 0,
-                "task_success_rate": self._calculate_task_success_rate(metrics_collector)
+                "task_success_rate": self._calculate_task_success_rate(metrics_collector),
             },
             "incidents": alert_manager.get_history(limit=50),
-            "recommendations": self._generate_recommendations(metrics_collector, alert_manager)
+            "recommendations": self._generate_recommendations(metrics_collector, alert_manager),
         }
 
         # 保存报告
@@ -86,11 +83,8 @@ class ReportGenerator:
         return report
 
     def generate_weekly_governance_report(
-        self,
-        metrics_collector,
-        alert_manager,
-        week_start: Optional[str] = None
-    ) -> Dict[str, Any]:
+        self, metrics_collector, alert_manager, week_start: Optional[str] = None
+    ) -> dict[str, Any]:
         """
         生成每周治理报告
 
@@ -114,14 +108,11 @@ class ReportGenerator:
             "debt_changes": {
                 "new": 0,
                 "resolved": 0,
-                "total": metrics_collector.get_latest("arch.debt.total") or 0
+                "total": metrics_collector.get_latest("arch.debt.total") or 0,
             },
-            "compliance_violations": {
-                "error": 0,
-                "warning": 0
-            },
+            "compliance_violations": {"error": 0, "warning": 0},
             "test_coverage_trend": self._get_coverage_trend(metrics_collector),
-            "recommendations": []
+            "recommendations": [],
         }
 
         # 保存报告
@@ -153,7 +144,7 @@ class ReportGenerator:
 
         return (completed / total) * 100
 
-    def _get_coverage_trend(self, metrics_collector) -> List[float]:
+    def _get_coverage_trend(self, metrics_collector) -> list[float]:
         """获取覆盖率趋势 (最近 7 天)"""
         trend = []
         for i in range(7):
@@ -163,11 +154,7 @@ class ReportGenerator:
             trend.append(coverage)
         return list(reversed(trend))
 
-    def _generate_recommendations(
-        self,
-        metrics_collector,
-        alert_manager
-    ) -> List[str]:
+    def _generate_recommendations(self, metrics_collector, alert_manager) -> list[str]:
         """生成运维建议"""
         recommendations = []
 
@@ -190,7 +177,7 @@ class ReportGenerator:
 
         return recommendations
 
-    def _save_report(self, report: Dict[str, Any], filename: str) -> None:
+    def _save_report(self, report: dict[str, Any], filename: str) -> None:
         """保存报告"""
         output_path = self._output_dir / filename
 
@@ -199,16 +186,16 @@ class ReportGenerator:
 
         logger.info(f"报告已保存：{output_path}")
 
-    def list_reports(self) -> List[str]:
+    def list_reports(self) -> list[str]:
         """列出所有报告"""
         return [f.name for f in self._output_dir.glob("*.json")]
 
-    def get_report(self, filename: str) -> Optional[Dict[str, Any]]:
+    def get_report(self, filename: str) -> Optional[dict[str, Any]]:
         """获取指定报告"""
         report_path = self._output_dir / filename
 
         if not report_path.exists():
             return None
 
-        with open(report_path, "r", encoding="utf-8") as f:
+        with open(report_path, encoding="utf-8") as f:
             return json.load(f)

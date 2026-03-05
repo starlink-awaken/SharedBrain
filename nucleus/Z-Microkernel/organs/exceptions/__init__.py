@@ -23,159 +23,139 @@ nucleus.exceptions - SharedBrain 统一异常体系
     ...     return "success"
 """
 
-from .exceptions import (
-    # 基础类型
-    SharedBrainException,
-    ErrorContext,
-    ErrorSeverity,
-    ErrorCategory,
-
-    # Architecture Exceptions
-    ArchitectureException,
-    LayerViolationException,
-    MembraneException,
-    ProtocolException,
-    RuleViolationException,
-
-    # Resource Exceptions
-    ResourceException,
-    InsufficientEnergyError,
-    QueueFullError,
-    StorageException,
-    DiskQuotaExceededError,
-    SessionStorageError,
-    LockException,
-    OptimisticLockError,
-    WorkerLockError,
-    StarvationError,
-
-    # Security Exceptions
-    SecurityException,
-    AuthorizationError,
-    PermissionException,
-    SandboxSecurityError,
-
-    # Validation Exceptions
-    ValidationException,
-    URIException,
-    URIFormatError,
-    URISchemaViolation,
-    URIParseError,
-    ValidationError,
-    SchemaViolationException,
-
-    # Execution Exceptions
-    ExecutionException,
-    WorkerException,
-    TaskException,
-    SchedulerException,
-    MappingError,
-
-    # Communication Exceptions
-    CommunicationException,
-    A2AProtocolError,
-    MessageDeliveryError,
-    RoutingException,
-
-    # Lifecycle Exceptions
-    LifecycleException,
-    InitializationError,
-    ShutdownError,
-    StateTransitionError,
-)
-
-from .error_handler import (
-    ErrorHandler,
-    ErrorResponse,
-    RecoveryStatus,
-    RecoveryResult,
-)
-
 from .error_boundary import (
     ErrorBoundary,
     Result,
-    get_boundary,
     boundary,
     error_from_exception,
+    get_boundary,
 )
-
+from .error_handler import (
+    ErrorHandler,
+    ErrorResponse,
+    RecoveryResult,
+    RecoveryStatus,
+)
 from .exception_factory import (
     ExceptionFactory,
+)
+from .exceptions import (
+    A2AProtocolError,
+    # Architecture Exceptions
+    ArchitectureException,
+    AuthorizationError,
+    # Communication Exceptions
+    CommunicationException,
+    DiskQuotaExceededError,
+    ErrorCategory,
+    ErrorContext,
+    ErrorSeverity,
+    # Execution Exceptions
+    ExecutionException,
+    InitializationError,
+    InsufficientEnergyError,
+    LayerViolationException,
+    # Lifecycle Exceptions
+    LifecycleException,
+    LockException,
+    MappingError,
+    MembraneException,
+    MessageDeliveryError,
+    OptimisticLockError,
+    PermissionException,
+    ProtocolException,
+    QueueFullError,
+    # Resource Exceptions
+    ResourceException,
+    RoutingException,
+    RuleViolationException,
+    SandboxSecurityError,
+    SchedulerException,
+    SchemaViolationException,
+    # Security Exceptions
+    SecurityException,
+    SessionStorageError,
+    # 基础类型
+    SharedBrainException,
+    ShutdownError,
+    StarvationError,
+    StateTransitionError,
+    StorageException,
+    TaskException,
+    URIException,
+    URIFormatError,
+    URIParseError,
+    URISchemaViolation,
+    ValidationError,
+    # Validation Exceptions
+    ValidationException,
+    WorkerException,
+    WorkerLockError,
 )
 
 __all__ = [
     # 基础类型
-    'SharedBrainException',
-    'ErrorContext',
-    'ErrorSeverity',
-    'ErrorCategory',
-
+    "SharedBrainException",
+    "ErrorContext",
+    "ErrorSeverity",
+    "ErrorCategory",
     # Architecture Exceptions
-    'ArchitectureException',
-    'LayerViolationException',
-    'MembraneException',
-    'ProtocolException',
-    'RuleViolationException',
-
+    "ArchitectureException",
+    "LayerViolationException",
+    "MembraneException",
+    "ProtocolException",
+    "RuleViolationException",
     # Resource Exceptions
-    'ResourceException',
-    'InsufficientEnergyError',
-    'QueueFullError',
-    'StorageException',
-    'DiskQuotaExceededError',
-    'SessionStorageError',
-    'LockException',
-    'OptimisticLockError',
-    'WorkerLockError',
-    'StarvationError',
-
+    "ResourceException",
+    "InsufficientEnergyError",
+    "QueueFullError",
+    "StorageException",
+    "DiskQuotaExceededError",
+    "SessionStorageError",
+    "LockException",
+    "OptimisticLockError",
+    "WorkerLockError",
+    "StarvationError",
     # Security Exceptions
-    'SecurityException',
-    'AuthorizationError',
-    'PermissionException',
-    'SandboxSecurityError',
-
+    "SecurityException",
+    "AuthorizationError",
+    "PermissionException",
+    "SandboxSecurityError",
     # Validation Exceptions
-    'ValidationException',
-    'URIException',
-    'URIFormatError',
-    'URISchemaViolation',
-    'URIParseError',
-    'ValidationError',
-    'SchemaViolationException',
-
+    "ValidationException",
+    "URIException",
+    "URIFormatError",
+    "URISchemaViolation",
+    "URIParseError",
+    "ValidationError",
+    "SchemaViolationException",
     # Execution Exceptions
-    'ExecutionException',
-    'WorkerException',
-    'TaskException',
-    'SchedulerException',
-    'MappingError',
-
+    "ExecutionException",
+    "WorkerException",
+    "TaskException",
+    "SchedulerException",
+    "MappingError",
     # Communication Exceptions
-    'CommunicationException',
-    'A2AProtocolError',
-    'MessageDeliveryError',
-    'RoutingException',
-
+    "CommunicationException",
+    "A2AProtocolError",
+    "MessageDeliveryError",
+    "RoutingException",
     # Lifecycle Exceptions
-    'LifecycleException',
-    'InitializationError',
-    'ShutdownError',
-    'StateTransitionError',
-
+    "LifecycleException",
+    "InitializationError",
+    "ShutdownError",
+    "StateTransitionError",
     # Error Handler
-    'ErrorHandler',
-    'ErrorResponse',
-    'RecoveryStatus',
-    'RecoveryResult',
-
+    "ErrorHandler",
+    "ErrorResponse",
+    "RecoveryStatus",
+    "RecoveryResult",
     # Error Boundary
-    'ErrorBoundary',
-    'Result',
-    'get_boundary',
-    'boundary',
-    'error_from_exception',
-
+    "ErrorBoundary",
+    "Result",
+    "get_boundary",
+    "boundary",
+    "error_from_exception",
     # Exception Factory
-    'ExceptionFactory',
+    "ExceptionFactory",
 ]

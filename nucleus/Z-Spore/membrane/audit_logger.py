@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 审计日志记录器
 
@@ -11,19 +10,19 @@
 
 import json
 import logging
-import os
 import threading
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional
-from dataclasses import dataclass, field, asdict
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
 
 class AuditEventType(Enum):
     """审计事件类型"""
+
     OPERATION_VALIDATED = "operation_validated"
     CONSTRAINT_VIOLATION = "constraint_violation"
     TRIGGER_EXECUTED = "trigger_executed"
@@ -38,51 +37,52 @@ class AuditEventType(Enum):
 @dataclass
 class AuditEvent:
     """审计事件"""
+
     id: str
     event_type: AuditEventType
     timestamp: datetime
     source: str
     target: str
     operation_id: str
-    details: Dict[str, Any] = field(default_factory=dict)
+    details: dict[str, Any] = field(default_factory=dict)
     result: str = "success"  # success, failure, warning
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
-            'id': self.id,
-            'event_type': self.event_type.value,
-            'timestamp': self.timestamp.isoformat(),
-            'source': self.source,
-            'target': self.target,
-            'operation_id': self.operation_id,
-            'details': self.details,
-            'result': self.result,
-            'metadata': self.metadata
+            "id": self.id,
+            "event_type": self.event_type.value,
+            "timestamp": self.timestamp.isoformat(),
+            "source": self.source,
+            "target": self.target,
+            "operation_id": self.operation_id,
+            "details": self.details,
+            "result": self.result,
+            "metadata": self.metadata,
         }
 
     @classmethod
-    def from_dict(cls, data: Dict) -> 'AuditEvent':
+    def from_dict(cls, data: dict) -> "AuditEvent":
         """从字典创建"""
-        timestamp = data.get('timestamp', datetime.now())
+        timestamp = data.get("timestamp", datetime.now())
         if isinstance(timestamp, str):
             timestamp = datetime.fromisoformat(timestamp)
 
-        event_type = data.get('event_type', 'custom')
+        event_type = data.get("event_type", "custom")
         if isinstance(event_type, str):
             event_type = AuditEventType(event_type)
 
         return cls(
-            id=data.get('id', ''),
+            id=data.get("id", ""),
             event_type=event_type,
             timestamp=timestamp,
-            source=data.get('source', ''),
-            target=data.get('target', ''),
-            operation_id=data.get('operation_id', ''),
-            details=data.get('details', {}),
-            result=data.get('result', 'success'),
-            metadata=data.get('metadata', {})
+            source=data.get("source", ""),
+            target=data.get("target", ""),
+            operation_id=data.get("operation_id", ""),
+            details=data.get("details", {}),
+            result=data.get("result", "success"),
+            metadata=data.get("metadata", {}),
         )
 
     def to_json(self) -> str:
@@ -90,7 +90,7 @@ class AuditEvent:
         return json.dumps(self.to_dict(), ensure_ascii=False)
 
     @classmethod
-    def from_json(cls, json_str: str) -> 'AuditEvent':
+    def from_json(cls, json_str: str) -> "AuditEvent":
         """从 JSON 字符串创建"""
         return cls.from_dict(json.loads(json_str))
 
@@ -108,8 +108,9 @@ class AuditLogger:
     线程安全：是
     """
 
-    def __init__(self, log_dir: str = None, max_events: int = 10000,
-                 enable_persistence: bool = False):
+    def __init__(
+        self, log_dir: str = None, max_events: int = 10000, enable_persistence: bool = False
+    ):
         """
         初始化审计日志记录器
 
@@ -118,7 +119,7 @@ class AuditLogger:
             max_events: 内存中保留的最大事件数量
             enable_persistence: 是否启用持久化
         """
-        self._events: List[AuditEvent] = []
+        self._events: list[AuditEvent] = []
         self._lock = threading.RLock()
         self._max_events = max_events
         self._enable_persistence = enable_persistence
@@ -129,8 +130,9 @@ class AuditLogger:
             self._log_dir.mkdir(parents=True, exist_ok=True)
             self._rotate_log_file()
 
-        logger.info(f"AuditLogger initialized (persistence={enable_persistence}, "
-                    f"log_dir={log_dir})")
+        logger.info(
+            f"AuditLogger initialized (persistence={enable_persistence}, " f"log_dir={log_dir})"
+        )
 
     def log(self, event: AuditEvent) -> None:
         """
@@ -144,7 +146,7 @@ class AuditLogger:
 
             # 限制内存中的事件数量
             if len(self._events) > self._max_events:
-                self._events = self._events[-self._max_events // 2:]
+                self._events = self._events[-self._max_events // 2 :]
 
             # 持久化
             if self._enable_persistence and self._current_log_file:
@@ -153,9 +155,9 @@ class AuditLogger:
         # 异步日志记录到 logging 系统
         self._log_to_logging(event)
 
-    def log_operation_validated(self, operation_id: str, source: str,
-                                 target: str, success: bool,
-                                 details: Dict = None) -> None:
+    def log_operation_validated(
+        self, operation_id: str, source: str, target: str, success: bool, details: dict = None
+    ) -> None:
         """记录操作验证事件"""
         event = AuditEvent(
             id=f"audit_{operation_id}_{datetime.now().timestamp()}",
@@ -165,13 +167,19 @@ class AuditLogger:
             target=target,
             operation_id=operation_id,
             details=details or {},
-            result="success" if success else "failure"
+            result="success" if success else "failure",
         )
         self.log(event)
 
-    def log_constraint_violation(self, operation_id: str, source: str,
-                                  target: str, constraint_id: str,
-                                  message: str, severity: str = "error") -> None:
+    def log_constraint_violation(
+        self,
+        operation_id: str,
+        source: str,
+        target: str,
+        constraint_id: str,
+        message: str,
+        severity: str = "error",
+    ) -> None:
         """记录约束违反事件"""
         event = AuditEvent(
             id=f"audit_violation_{operation_id}_{datetime.now().timestamp()}",
@@ -180,18 +188,14 @@ class AuditLogger:
             source=source,
             target=target,
             operation_id=operation_id,
-            details={
-                "constraint_id": constraint_id,
-                "message": message,
-                "severity": severity
-            },
-            result="failure"
+            details={"constraint_id": constraint_id, "message": message, "severity": severity},
+            result="failure",
         )
         self.log(event)
 
-    def log_trigger_executed(self, trigger_id: str, source: str,
-                              target: str, success: bool,
-                              result: Any = None) -> None:
+    def log_trigger_executed(
+        self, trigger_id: str, source: str, target: str, success: bool, result: Any = None
+    ) -> None:
         """记录触发器执行事件"""
         event = AuditEvent(
             id=f"audit_trigger_{trigger_id}_{datetime.now().timestamp()}",
@@ -201,12 +205,13 @@ class AuditLogger:
             target=target,
             operation_id=trigger_id,
             details={"result": str(result)} if result else {},
-            result="success" if success else "failure"
+            result="success" if success else "failure",
         )
         self.log(event)
 
-    def log_hook_executed(self, hook_name: str, phase: str,
-                           operation_id: str, success: bool) -> None:
+    def log_hook_executed(
+        self, hook_name: str, phase: str, operation_id: str, success: bool
+    ) -> None:
         """记录钩子执行事件"""
         event = AuditEvent(
             id=f"audit_hook_{hook_name}_{datetime.now().timestamp()}",
@@ -216,12 +221,11 @@ class AuditLogger:
             target=hook_name,
             operation_id=operation_id,
             details={"phase": phase},
-            result="success" if success else "failure"
+            result="success" if success else "failure",
         )
         self.log(event)
 
-    def log_spec_loaded(self, spec_name: str, spec_version: str,
-                         spec_path: str) -> None:
+    def log_spec_loaded(self, spec_name: str, spec_version: str, spec_path: str) -> None:
         """记录规范加载事件"""
         event = AuditEvent(
             id=f"audit_spec_{spec_name}_{datetime.now().timestamp()}",
@@ -231,12 +235,11 @@ class AuditLogger:
             target=spec_name,
             operation_id="spec_load",
             details={"version": spec_version, "path": spec_path},
-            result="success"
+            result="success",
         )
         self.log(event)
 
-    def log_access_denied(self, operation_id: str, source: str,
-                           target: str, reason: str) -> None:
+    def log_access_denied(self, operation_id: str, source: str, target: str, reason: str) -> None:
         """记录访问拒绝事件"""
         event = AuditEvent(
             id=f"audit_access_denied_{operation_id}_{datetime.now().timestamp()}",
@@ -246,17 +249,20 @@ class AuditLogger:
             target=target,
             operation_id=operation_id,
             details={"reason": reason},
-            result="failure"
+            result="failure",
         )
         self.log(event)
 
-    def get_events(self, event_type: AuditEventType = None,
-                    since: datetime = None,
-                    until: datetime = None,
-                    source: str = None,
-                    target: str = None,
-                    result: str = None,
-                    limit: int = 100) -> List[AuditEvent]:
+    def get_events(
+        self,
+        event_type: AuditEventType = None,
+        since: datetime = None,
+        until: datetime = None,
+        source: str = None,
+        target: str = None,
+        result: str = None,
+        limit: int = 100,
+    ) -> list[AuditEvent]:
         """
         查询审计事件
 
@@ -294,7 +300,7 @@ class AuditLogger:
 
         return events
 
-    def get_all_events(self) -> List[AuditEvent]:
+    def get_all_events(self) -> list[AuditEvent]:
         """获取所有事件"""
         with self._lock:
             return list(self._events)
@@ -311,8 +317,7 @@ class AuditLogger:
             self._events.clear()
             return count
 
-    def export_events(self, output_path: str,
-                       event_type: AuditEventType = None) -> int:
+    def export_events(self, output_path: str, event_type: AuditEventType = None) -> int:
         """
         导出事件到文件
 
@@ -325,9 +330,9 @@ class AuditLogger:
         """
         events = self.get_events(event_type=event_type, limit=100000)
 
-        with open(output_path, 'w', encoding='utf-8') as f:
+        with open(output_path, "w", encoding="utf-8") as f:
             for event in events:
-                f.write(event.to_json() + '\n')
+                f.write(event.to_json() + "\n")
 
         return len(events)
 
@@ -340,16 +345,18 @@ class AuditLogger:
     def _write_event(self, event: AuditEvent) -> None:
         """写入事件到日志文件"""
         try:
-            with open(self._current_log_file, 'a', encoding='utf-8') as f:
-                f.write(event.to_json() + '\n')
+            with open(self._current_log_file, "a", encoding="utf-8") as f:
+                f.write(event.to_json() + "\n")
         except Exception as e:
             logger.error(f"Failed to write audit event: {e}")
 
     def _log_to_logging(self, event: AuditEvent) -> None:
         """记录到 Python logging 系统"""
-        log_message = (f"[AUDIT] {event.event_type.value}: "
-                       f"{event.source} -> {event.target} "
-                       f"(op={event.operation_id}, result={event.result})")
+        log_message = (
+            f"[AUDIT] {event.event_type.value}: "
+            f"{event.source} -> {event.target} "
+            f"(op={event.operation_id}, result={event.result})"
+        )
 
         if event.result == "failure":
             logger.warning(log_message)

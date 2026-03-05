@@ -1,22 +1,22 @@
-# -*- coding: utf-8 -*-
 """
 MembraneValidator 单元测试
 """
 
-import pytest
-import tempfile
 import os
+import tempfile
 from datetime import datetime
-from pathlib import Path
+
 import yaml
 
-from nucleus.Z_Spore.membrane.models import (
-    Constraint, ConstraintType, Trigger, TriggerType,
-    MembraneSpec, ValidationResult, Operation
-)
 from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator
-from nucleus.Z_Spore.membrane.exceptions import (
-    InvalidSpecError, MembraneViolationError
+from nucleus.Z_Spore.membrane.models import (
+    Constraint,
+    ConstraintType,
+    MembraneSpec,
+    Operation,
+    Trigger,
+    TriggerType,
+    ValidationResult,
 )
 
 
@@ -30,7 +30,7 @@ class TestOperation:
             source="D_Execution/task_manager",
             target="D_Memory/memory_manager",
             operation_type="call",
-            payload={"action": "store"}
+            payload={"action": "store"},
         )
 
         assert op.id == "op_001"
@@ -43,36 +43,32 @@ class TestOperation:
     def test_operation_to_dict(self):
         """测试操作对象转字典"""
         op = Operation(
-            id="op_001",
-            source="D_Execution",
-            target="D_Memory",
-            operation_type="call",
-            payload={}
+            id="op_001", source="D_Execution", target="D_Memory", operation_type="call", payload={}
         )
 
         op_dict = op.to_dict()
 
-        assert op_dict['id'] == "op_001"
-        assert op_dict['source'] == "D_Execution"
-        assert op_dict['operation_type'] == "call"
-        assert 'timestamp' in op_dict
+        assert op_dict["id"] == "op_001"
+        assert op_dict["source"] == "D_Execution"
+        assert op_dict["operation_type"] == "call"
+        assert "timestamp" in op_dict
 
     def test_operation_from_dict(self):
         """测试从字典创建操作对象"""
         data = {
-            'id': 'op_002',
-            'source': 'D_Execution',
-            'target': 'D_Memory',
-            'operation_type': 'write',
-            'payload': {'key': 'value'},
-            'timestamp': '2026-03-04T10:00:00'
+            "id": "op_002",
+            "source": "D_Execution",
+            "target": "D_Memory",
+            "operation_type": "write",
+            "payload": {"key": "value"},
+            "timestamp": "2026-03-04T10:00:00",
         }
 
         op = Operation.from_dict(data)
 
-        assert op.id == 'op_002'
-        assert op.operation_type == 'write'
-        assert op.payload == {'key': 'value'}
+        assert op.id == "op_002"
+        assert op.operation_type == "write"
+        assert op.payload == {"key": "value"}
 
 
 class TestConstraint:
@@ -86,7 +82,7 @@ class TestConstraint:
             constraint_type=ConstraintType.DEPENDENCY,
             rule="no_direct_l4_call",
             severity="error",
-            message="L4 域之间禁止直接调用"
+            message="L4 域之间禁止直接调用",
         )
 
         assert constraint.id == "MEM-001"
@@ -101,14 +97,14 @@ class TestConstraint:
             id="MEM-002",
             name="naming_convention",
             constraint_type=ConstraintType.NAMING,
-            rule="^[A-Z][a-zA-Z0-9_]*$"
+            rule="^[A-Z][a-zA-Z0-9_]*$",
         )
 
         constraint_dict = constraint.to_dict()
 
-        assert constraint_dict['id'] == "MEM-002"
-        assert constraint_dict['type'] == "naming"
-        assert constraint_dict['rule'] == "^[A-Z][a-zA-Z0-9_]*$"
+        assert constraint_dict["id"] == "MEM-002"
+        assert constraint_dict["type"] == "naming"
+        assert constraint_dict["rule"] == "^[A-Z][a-zA-Z0-9_]*$"
 
 
 class TestTrigger:
@@ -122,7 +118,7 @@ class TestTrigger:
             trigger_type=TriggerType.ON_ACCESS,
             condition="source_layer != target_layer",
             action="log_audit",
-            priority=10
+            priority=10,
         )
 
         assert trigger.id == "TRG-001"
@@ -137,14 +133,14 @@ class TestTrigger:
             name="block_unauthorized",
             trigger_type=TriggerType.PRE_WRITE,
             condition="not has_permission",
-            action="block"
+            action="block",
         )
 
         trigger_dict = trigger.to_dict()
 
-        assert trigger_dict['id'] == "TRG-002"
-        assert trigger_dict['trigger_type'] == "pre_write"
-        assert trigger_dict['action'] == "block"
+        assert trigger_dict["id"] == "TRG-002"
+        assert trigger_dict["trigger_type"] == "pre_write"
+        assert trigger_dict["action"] == "block"
 
 
 class TestMembraneSpec:
@@ -153,82 +149,73 @@ class TestMembraneSpec:
     def test_spec_from_dict(self):
         """测试从字典创建规范"""
         data = {
-            'name': 'test_membrane',
-            'version': '1.0.0',
-            'authority': 'test_authority',
-            'constraints': [
+            "name": "test_membrane",
+            "version": "1.0.0",
+            "authority": "test_authority",
+            "constraints": [
+                {"id": "MEM-001", "name": "test_constraint", "type": "naming", "rule": "^[A-Z].*"}
+            ],
+            "triggers": [
                 {
-                    'id': 'MEM-001',
-                    'name': 'test_constraint',
-                    'type': 'naming',
-                    'rule': '^[A-Z].*'
+                    "id": "TRG-001",
+                    "name": "test_trigger",
+                    "trigger_type": "on_access",
+                    "condition": "True",
+                    "action": "log",
                 }
             ],
-            'triggers': [
-                {
-                    'id': 'TRG-001',
-                    'name': 'test_trigger',
-                    'trigger_type': 'on_access',
-                    'condition': 'True',
-                    'action': 'log'
-                }
-            ]
         }
 
         spec = MembraneSpec.from_dict(data)
 
-        assert spec.name == 'test_membrane'
-        assert spec.version == '1.0.0'
+        assert spec.name == "test_membrane"
+        assert spec.version == "1.0.0"
         assert len(spec.constraints) == 1
         assert len(spec.triggers) == 1
-        assert spec.constraints[0].id == 'MEM-001'
-        assert spec.triggers[0].id == 'TRG-001'
+        assert spec.constraints[0].id == "MEM-001"
+        assert spec.triggers[0].id == "TRG-001"
 
     def test_spec_from_yaml(self):
         """测试从 YAML 文件加载规范"""
         yaml_content = {
-            'name': 'yaml_membrane',
-            'version': '2.0.0',
-            'authority': 'yaml_authority',
-            'constraints': [
+            "name": "yaml_membrane",
+            "version": "2.0.0",
+            "authority": "yaml_authority",
+            "constraints": [
                 {
-                    'id': 'MEM-YAML-001',
-                    'name': 'yaml_constraint',
-                    'type': 'dependency',
-                    'rule': 'no_direct_l4_call'
+                    "id": "MEM-YAML-001",
+                    "name": "yaml_constraint",
+                    "type": "dependency",
+                    "rule": "no_direct_l4_call",
                 }
             ],
-            'triggers': []
+            "triggers": [],
         }
 
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
             yaml.dump(yaml_content, f)
             yaml_path = f.name
 
         try:
             spec = MembraneSpec.from_yaml(yaml_path)
 
-            assert spec.name == 'yaml_membrane'
-            assert spec.version == '2.0.0'
+            assert spec.name == "yaml_membrane"
+            assert spec.version == "2.0.0"
             assert len(spec.constraints) == 1
-            assert spec.constraints[0].id == 'MEM-YAML-001'
+            assert spec.constraints[0].id == "MEM-YAML-001"
         finally:
             os.unlink(yaml_path)
 
     def test_spec_to_dict(self):
         """测试规范转字典"""
-        spec = MembraneSpec(
-            name='dict_membrane',
-            version='1.0.0',
-            authority='test'
-        )
+        spec = MembraneSpec(name="dict_membrane", version="1.0.0", authority="test")
 
         spec_dict = spec.to_dict()
 
-        assert spec_dict['name'] == 'dict_membrane'
-        assert spec_dict['version'] == '1.0.0'
-        assert isinstance(spec_dict['constraints'], list)
-        assert isinstance(spec_dict['triggers'], list)
+        assert spec_dict["name"] == "dict_membrane"
+        assert spec_dict["version"] == "1.0.0"
+        assert isinstance(spec_dict["constraints"], list)
+        assert isinstance(spec_dict["triggers"], list)
 
 
 class TestValidationResult:
@@ -245,10 +232,7 @@ class TestValidationResult:
     def test_failure_result(self):
         """测试失败验证结果"""
         result = ValidationResult(
-            success=False,
-            constraint_id="MEM-001",
-            message="Constraint violated",
-            severity="error"
+            success=False, constraint_id="MEM-001", message="Constraint violated", severity="error"
         )
 
         assert result.success is False
@@ -258,17 +242,14 @@ class TestValidationResult:
     def test_result_to_dict(self):
         """测试验证结果转字典"""
         result = ValidationResult(
-            success=False,
-            constraint_id="MEM-001",
-            message="Test failure",
-            details={"key": "value"}
+            success=False, constraint_id="MEM-001", message="Test failure", details={"key": "value"}
         )
 
         result_dict = result.to_dict()
 
-        assert result_dict['success'] is False
-        assert result_dict['constraint_id'] == "MEM-001"
-        assert result_dict['details'] == {"key": "value"}
+        assert result_dict["success"] is False
+        assert result_dict["constraint_id"] == "MEM-001"
+        assert result_dict["details"] == {"key": "value"}
 
 
 class TestMembraneValidator:
@@ -286,28 +267,24 @@ class TestMembraneValidator:
         validator = MembraneValidator()
 
         spec_data = {
-            'name': 'test_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [],
-            'triggers': []
+            "name": "test_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [],
+            "triggers": [],
         }
 
         spec = validator.load_membrane_spec_from_dict(spec_data)
 
-        assert spec.name == 'test_spec'
-        assert 'test_spec' in validator.get_loaded_specs()
+        assert spec.name == "test_spec"
+        assert "test_spec" in validator.get_loaded_specs()
 
     def test_validate_operation_no_specs(self):
         """测试无规范时的验证"""
         validator = MembraneValidator()
 
         op = Operation(
-            id="op_001",
-            source="D_Execution",
-            target="D_Memory",
-            operation_type="call",
-            payload={}
+            id="op_001", source="D_Execution", target="D_Memory", operation_type="call", payload={}
         )
 
         result = validator.validate_operation(op)
@@ -321,20 +298,20 @@ class TestMembraneValidator:
 
         # 加载包含命名约束的规范
         spec_data = {
-            'name': 'naming_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "naming_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
                 {
-                    'id': 'MEM-NAMING-001',
-                    'name': 'naming_convention',
-                    'type': 'naming',
-                    'rule': r'^[A-Z][a-zA-Z0-9_]*$',
-                    'severity': 'error',
-                    'message': 'Must use PascalCase'
+                    "id": "MEM-NAMING-001",
+                    "name": "naming_convention",
+                    "type": "naming",
+                    "rule": r"^[A-Z][a-zA-Z0-9_]*$",
+                    "severity": "error",
+                    "message": "Must use PascalCase",
                 }
             ],
-            'triggers': []
+            "triggers": [],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
@@ -345,7 +322,7 @@ class TestMembraneValidator:
             source="TaskManager",
             target="MemoryManager",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         result = validator.validate_operation(op_valid)
@@ -357,7 +334,7 @@ class TestMembraneValidator:
             source="task_manager",  # snake_case，不符合 PascalCase
             target="MemoryManager",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         result = validator.validate_operation(op_invalid)
@@ -370,20 +347,20 @@ class TestMembraneValidator:
 
         # 加载包含依赖约束的规范
         spec_data = {
-            'name': 'dependency_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "dependency_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
                 {
-                    'id': 'MEM-DEP-001',
-                    'name': 'no_direct_l4_call',
-                    'type': 'dependency',
-                    'rule': 'no_direct_l4_call',
-                    'severity': 'error',
-                    'message': 'L4 域之间禁止直接调用'
+                    "id": "MEM-DEP-001",
+                    "name": "no_direct_l4_call",
+                    "type": "dependency",
+                    "rule": "no_direct_l4_call",
+                    "severity": "error",
+                    "message": "L4 域之间禁止直接调用",
                 }
             ],
-            'triggers': []
+            "triggers": [],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
@@ -394,7 +371,7 @@ class TestMembraneValidator:
             source="D_Execution/task_manager",
             target="D_Memory/memory_manager",
             operation_type="direct_call",
-            payload={}
+            payload={},
         )
 
         result = validator.validate_operation(op_l4_to_l4)
@@ -407,7 +384,7 @@ class TestMembraneValidator:
             source="Z-Microkernel/core",
             target="D_Memory/memory_manager",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         result = validator.validate_operation(op_l3_to_l4)
@@ -419,20 +396,20 @@ class TestMembraneValidator:
 
         # 加载包含资源限制约束的规范
         spec_data = {
-            'name': 'resource_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "resource_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
                 {
-                    'id': 'MEM-RES-001',
-                    'name': 'energy_limit',
-                    'type': 'resource',
-                    'rule': 'max_energy_per_call: 1.0',
-                    'severity': 'error',
-                    'message': 'Energy limit exceeded'
+                    "id": "MEM-RES-001",
+                    "name": "energy_limit",
+                    "type": "resource",
+                    "rule": "max_energy_per_call: 1.0",
+                    "severity": "error",
+                    "message": "Energy limit exceeded",
                 }
             ],
-            'triggers': []
+            "triggers": [],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
@@ -443,7 +420,7 @@ class TestMembraneValidator:
             source="D_Execution",
             target="D_Memory",
             operation_type="call",
-            payload={'energy': 0.5}
+            payload={"energy": 0.5},
         )
 
         result = validator.validate_operation(op_valid)
@@ -455,7 +432,7 @@ class TestMembraneValidator:
             source="D_Execution",
             target="D_Memory",
             operation_type="call",
-            payload={'energy': 2.0}
+            payload={"energy": 2.0},
         )
 
         result = validator.validate_operation(op_invalid)
@@ -467,11 +444,7 @@ class TestMembraneValidator:
         validator = MembraneValidator()
 
         # 直接测试条件表达式
-        context = {
-            "source_layer": "L4",
-            "target_layer": "L3",
-            "operation": "direct_call"
-        }
+        context = {"source_layer": "L4", "target_layer": "L3", "operation": "direct_call"}
 
         # 测试 True 条件
         assert validator.check_trigger_condition("True", context) is True
@@ -487,28 +460,25 @@ class TestMembraneValidator:
 
         # 加载包含触发器的规范
         spec_data = {
-            'name': 'trigger_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [],
-            'triggers': [
+            "name": "trigger_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [],
+            "triggers": [
                 {
-                    'id': 'TRG-CROSS-LAYER',
-                    'name': 'cross_layer_check',
-                    'trigger_type': 'on_access',
-                    'condition': 'source_layer != target_layer',
-                    'action': 'log',
-                    'enabled': True
+                    "id": "TRG-CROSS-LAYER",
+                    "name": "cross_layer_check",
+                    "trigger_type": "on_access",
+                    "condition": "source_layer != target_layer",
+                    "action": "log",
+                    "enabled": True,
                 }
-            ]
+            ],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
 
-        context = {
-            "source_layer": "L4",
-            "target_layer": "L3"
-        }
+        context = {"source_layer": "L4", "target_layer": "L3"}
 
         # 测试条件满足
         assert validator.check_trigger_condition("TRG-CROSS-LAYER", context) is True
@@ -551,19 +521,19 @@ class TestMembraneValidator:
 
         # 加载规范并制造违规
         spec_data = {
-            'name': 'violation_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "violation_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
                 {
-                    'id': 'MEM-VIO-001',
-                    'name': 'test_violation',
-                    'type': 'naming',
-                    'rule': r'^[A-Z].*$',
-                    'severity': 'error'
+                    "id": "MEM-VIO-001",
+                    "name": "test_violation",
+                    "type": "naming",
+                    "rule": r"^[A-Z].*$",
+                    "severity": "error",
                 }
             ],
-            'triggers': []
+            "triggers": [],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
@@ -574,7 +544,7 @@ class TestMembraneValidator:
             source="lowercase_source",
             target="Target",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         result = validator.validate_operation(op)
@@ -591,28 +561,19 @@ class TestMembraneValidator:
 
         # 先制造一些违规
         spec_data = {
-            'name': 'clear_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
-                {
-                    'id': 'MEM-CLR-001',
-                    'name': 'test',
-                    'type': 'naming',
-                    'rule': r'^[A-Z].*$'
-                }
+            "name": "clear_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
+                {"id": "MEM-CLR-001", "name": "test", "type": "naming", "rule": r"^[A-Z].*$"}
             ],
-            'triggers': []
+            "triggers": [],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
 
         op = Operation(
-            id="op_clear",
-            source="lowercase",
-            target="Target",
-            operation_type="call",
-            payload={}
+            id="op_clear", source="lowercase", target="Target", operation_type="call", payload={}
         )
 
         validator.validate_operation(op)
@@ -626,23 +587,17 @@ class TestMembraneValidator:
     def test_thread_safety(self):
         """测试线程安全性"""
         import threading
-        import time
 
         validator = MembraneValidator()
 
         spec_data = {
-            'name': 'thread_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
-                {
-                    'id': 'MEM-THR-001',
-                    'name': 'thread_test',
-                    'type': 'naming',
-                    'rule': r'^[A-Z].*$'
-                }
+            "name": "thread_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
+                {"id": "MEM-THR-001", "name": "thread_test", "type": "naming", "rule": r"^[A-Z].*$"}
             ],
-            'triggers': []
+            "triggers": [],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
@@ -658,7 +613,7 @@ class TestMembraneValidator:
                         source="Source",
                         target="Target",
                         operation_type="call",
-                        payload={}
+                        payload={},
                     )
                     result = validator.validate_operation(op)
                     results.append((thread_id, result.success))
@@ -685,20 +640,20 @@ class TestMembraneValidator:
         validator = MembraneValidator()
 
         spec_data = {
-            'name': 'get_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [],
-            'triggers': []
+            "name": "get_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [],
+            "triggers": [],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
 
         # 获取存在的规范
-        spec = validator.get_spec('get_spec')
+        spec = validator.get_spec("get_spec")
         assert spec is not None
-        assert spec.name == 'get_spec'
+        assert spec.name == "get_spec"
 
         # 获取不存在的规范
-        spec_none = validator.get_spec('non_existent')
+        spec_none = validator.get_spec("non_existent")
         assert spec_none is None

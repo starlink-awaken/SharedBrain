@@ -9,21 +9,21 @@ URIParser 单元测试
 - 异常处理
 """
 
-import pytest
 import sys
-import os
+
+import pytest
 
 # 添加项目根目录到路径
-sys.path.insert(0, '/Volumes/Model/Workspace/SharedBrain')
+sys.path.insert(0, "/Volumes/Model/Workspace/SharedBrain")
 
 from nucleus.Z_Microkernel.organs.uri import (
-    URIParser,
-    ParsedURI,
-    URing,
     DomainTier,
-    ValidationResult,
+    ParsedURI,
     URIFormatError,
-    URISchemaViolation
+    URing,
+    URIParser,
+    URISchemaViolation,
+    ValidationResult,
 )
 
 
@@ -99,7 +99,7 @@ class TestURIParserParse:
             None,
             "bos://R6/l2/test:test",  # 无效的环层级
             "bos://R3/l5/test:test",  # 无效的域层级
-            "sharedbrain://test",     # 错误的前缀
+            "sharedbrain://test",  # 错误的前缀
         ]
 
         for uri in invalid_uris:
@@ -263,7 +263,7 @@ class TestParsedURI:
             organ="test",
             interface="api",
             raw_uri="bos://R3/l2/test:api",
-            normalized_uri="bos://r3/l2/test:api"
+            normalized_uri="bos://r3/l2/test:api",
         )
 
         # 尝试修改应该抛出异常
@@ -278,7 +278,7 @@ class TestParsedURI:
             organ="test",
             interface="api",
             raw_uri="bos://R3/l2/test:api",
-            normalized_uri="bos://r3/l2/test:api"
+            normalized_uri="bos://r3/l2/test:api",
         )
 
         assert parsed.bos_uri == "bos://R3/l2/test:api"

@@ -1,31 +1,30 @@
 """异常工厂 - 简化异常创建"""
 
-from typing import Optional, Any
 from .exceptions import (
-    SharedBrainException,
+    # Communication
+    A2AProtocolError,
+    # Security
+    AuthorizationError,
+    DiskQuotaExceededError,
+    # Lifecycle
+    InitializationError,
+    # Resource
+    InsufficientEnergyError,
     # Architecture
     LayerViolationException,
     MembraneException,
     ProtocolException,
-    RuleViolationException,
-    # Resource
-    InsufficientEnergyError,
     QueueFullError,
-    DiskQuotaExceededError,
-    # Security
-    AuthorizationError,
+    RuleViolationException,
     SandboxSecurityError,
+    SharedBrainException,
+    TaskException,
     # Validation
     URIFormatError,
     URISchemaViolation,
     ValidationError,
     # Execution
     WorkerException,
-    TaskException,
-    # Communication
-    A2AProtocolError,
-    # Lifecycle
-    InitializationError,
 )
 
 

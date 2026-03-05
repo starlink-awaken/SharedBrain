@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Membrane 性能基准测试
 
@@ -8,18 +7,16 @@ Membrane 性能基准测试
 - 触发器响应时间 < 10ms
 """
 
-import pytest
 import time
-from datetime import datetime
-from unittest.mock import Mock
 
-from nucleus.Z_Spore.membrane.models import (
-    Operation, MembraneSpec, Constraint, ConstraintType,
-    Trigger, TriggerType
-)
-from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator
-from nucleus.Z_Spore.membrane.trigger_engine import TriggerEngine, HookPhase
+import pytest
+
 from nucleus.Z_Spore.membrane.audit_logger import AuditLogger
+from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator
+from nucleus.Z_Spore.membrane.models import (
+    Operation,
+)
+from nucleus.Z_Spore.membrane.trigger_engine import HookPhase, TriggerEngine
 
 
 class TestMembranePerformance:
@@ -31,38 +28,33 @@ class TestMembranePerformance:
         validator = MembraneValidator()
 
         spec_data = {
-            'name': 'perf_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "perf_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
+                {"id": "MEM-001", "name": "naming", "type": "naming", "rule": r"^[A-Z].*$"},
                 {
-                    'id': 'MEM-001',
-                    'name': 'naming',
-                    'type': 'naming',
-                    'rule': r'^[A-Z].*$'
+                    "id": "MEM-002",
+                    "name": "dependency",
+                    "type": "dependency",
+                    "rule": "no_direct_l4_call",
                 },
                 {
-                    'id': 'MEM-002',
-                    'name': 'dependency',
-                    'type': 'dependency',
-                    'rule': 'no_direct_l4_call'
+                    "id": "MEM-003",
+                    "name": "resource",
+                    "type": "resource",
+                    "rule": "max_energy_per_call: 1.0",
                 },
+            ],
+            "triggers": [
                 {
-                    'id': 'MEM-003',
-                    'name': 'resource',
-                    'type': 'resource',
-                    'rule': 'max_energy_per_call: 1.0'
+                    "id": "TRG-001",
+                    "name": "cross_layer",
+                    "trigger_type": "on_access",
+                    "condition": "source_layer != target_layer",
+                    "action": "log",
                 }
             ],
-            'triggers': [
-                {
-                    'id': 'TRG-001',
-                    'name': 'cross_layer',
-                    'trigger_type': 'on_access',
-                    'condition': 'source_layer != target_layer',
-                    'action': 'log'
-                }
-            ]
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
@@ -80,7 +72,7 @@ class TestMembranePerformance:
             source="D_Execution/TaskManager",
             target="D_Memory/MemoryManager",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         # 预热
@@ -99,7 +91,7 @@ class TestMembranePerformance:
         max_latency = max(latencies)
         p95_latency = sorted(latencies)[94]
 
-        print(f"\n验证延迟基准测试:")
+        print("\n验证延迟基准测试:")
         print(f"  平均延迟：{avg_latency:.3f}ms")
         print(f"  最大延迟：{max_latency:.3f}ms")
         print(f"  P95 延迟：{p95_latency:.3f}ms")
@@ -109,16 +101,14 @@ class TestMembranePerformance:
 
     def test_trigger_response_time(self, validator_with_spec, engine_with_validator):
         """测试触发器响应时间 < 10ms"""
+
         # 注册触发器处理器
         def trigger_handler(context):
             return "ok"
 
         validator_with_spec.register_trigger_handler("TRG-001", trigger_handler)
 
-        context = {
-            "source_layer": "L4",
-            "target_layer": "L3"
-        }
+        context = {"source_layer": "L4", "target_layer": "L3"}
 
         # 预热
         for _ in range(10):
@@ -135,7 +125,7 @@ class TestMembranePerformance:
         avg_latency = sum(latencies) / len(latencies)
         max_latency = max(latencies)
 
-        print(f"\n触发器响应时间基准测试:")
+        print("\n触发器响应时间基准测试:")
         print(f"  平均响应时间：{avg_latency:.3f}ms")
         print(f"  最大响应时间：{max_latency:.3f}ms")
 
@@ -143,6 +133,7 @@ class TestMembranePerformance:
 
     def test_hook_execution_overhead(self, validator_with_spec, engine_with_validator):
         """测试钩子执行开销"""
+
         # 注册多个钩子
         def hook1(op):
             return True
@@ -158,11 +149,7 @@ class TestMembranePerformance:
         engine_with_validator.register_hook(HookPhase.ON_ACCESS, hook3, priority=3)
 
         op = Operation(
-            id="hook_op",
-            source="D_Execution",
-            target="D_Memory",
-            operation_type="call",
-            payload={}
+            id="hook_op", source="D_Execution", target="D_Memory", operation_type="call", payload={}
         )
 
         # 预热
@@ -179,7 +166,7 @@ class TestMembranePerformance:
 
         avg_latency = sum(latencies) / len(latencies)
 
-        print(f"\n钩子执行开销基准测试 (3 个钩子):")
+        print("\n钩子执行开销基准测试 (3 个钩子):")
         print(f"  平均执行时间：{avg_latency:.3f}ms")
 
         assert avg_latency < 5, f"钩子执行时间 {avg_latency:.3f}ms > 5ms"
@@ -190,6 +177,7 @@ class TestMembranePerformance:
 
         模拟一个业务操作，比较有/无验证的开销差异
         """
+
         def business_operation():
             """模拟业务操作"""
             time.sleep(0.001)  # 1ms 业务逻辑
@@ -211,7 +199,7 @@ class TestMembranePerformance:
             source="D_Execution",
             target="D_Memory",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         validated_times = []
@@ -226,7 +214,7 @@ class TestMembranePerformance:
 
         overhead = ((validated_avg - baseline_avg) / baseline_avg) * 100
 
-        print(f"\n验证开销百分比测试:")
+        print("\n验证开销百分比测试:")
         print(f"  业务操作基线：{baseline_avg:.3f}ms")
         print(f"  含验证操作：{validated_avg:.3f}ms")
         print(f"  验证开销：{overhead:.2f}%")
@@ -243,7 +231,7 @@ class TestMembranePerformance:
             source="D_Execution/TaskManager",
             target="D_Memory/MemoryManager",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         # 测量 1 秒内的验证次数
@@ -256,7 +244,7 @@ class TestMembranePerformance:
 
         throughput = count / 1.0  # ops/sec
 
-        print(f"\n吞吐量基准测试:")
+        print("\n吞吐量基准测试:")
         print(f"  验证吞吐量：{throughput:.0f} ops/sec")
 
         # 至少应该达到 1000 ops/sec
@@ -265,28 +253,28 @@ class TestMembranePerformance:
     def test_spec_loading_performance(self):
         """测试规范加载性能"""
         spec_data = {
-            'name': 'load_test_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "load_test_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
                 {
-                    'id': f'MEM-{i:03d}',
-                    'name': f'constraint_{i}',
-                    'type': 'naming',
-                    'rule': r'^[A-Z].*$'
+                    "id": f"MEM-{i:03d}",
+                    "name": f"constraint_{i}",
+                    "type": "naming",
+                    "rule": r"^[A-Z].*$",
                 }
                 for i in range(100)  # 100 个约束
             ],
-            'triggers': [
+            "triggers": [
                 {
-                    'id': f'TRG-{i:03d}',
-                    'name': f'trigger_{i}',
-                    'trigger_type': 'on_access',
-                    'condition': 'True',
-                    'action': 'log'
+                    "id": f"TRG-{i:03d}",
+                    "name": f"trigger_{i}",
+                    "trigger_type": "on_access",
+                    "condition": "True",
+                    "action": "log",
                 }
                 for i in range(50)  # 50 个触发器
-            ]
+            ],
         }
 
         # 测量加载时间
@@ -300,14 +288,13 @@ class TestMembranePerformance:
 
         avg_latency = sum(latencies) / len(latencies)
 
-        print(f"\n规范加载性能测试 (100 约束/50 触发器):")
+        print("\n规范加载性能测试 (100 约束/50 触发器):")
         print(f"  平均加载时间：{avg_latency:.3f}ms")
 
         assert avg_latency < 100, f"加载时间 {avg_latency:.3f}ms > 100ms"
 
     def test_memory_efficiency(self, validator_with_spec):
         """测试内存效率"""
-        import sys
 
         # 制造大量违规记录
         op = Operation(
@@ -315,7 +302,7 @@ class TestMembranePerformance:
             source="lowercase_source",  # 故意违反命名规范
             target="D_Memory",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         for _ in range(1000):
@@ -323,7 +310,7 @@ class TestMembranePerformance:
 
         violations = validator_with_spec.get_violations()
 
-        print(f"\n内存效率测试:")
+        print("\n内存效率测试:")
         print(f"  违规记录数量：{len(violations)}")
 
         # 验证器应该限制历史记录数量
@@ -338,7 +325,7 @@ class TestMembranePerformance:
             source="D_Execution",
             target="D_Memory",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         results = []
@@ -367,7 +354,7 @@ class TestMembranePerformance:
 
         elapsed = time.perf_counter() - start
 
-        print(f"\n并发验证性能测试 (10 线程 x100 次):")
+        print("\n并发验证性能测试 (10 线程 x100 次):")
         print(f"  总耗时：{elapsed*1000:.2f}ms")
         print(f"  总验证数：{len(results)}")
         print(f"  吞吐量：{len(results)/elapsed:.0f} ops/sec")
@@ -397,9 +384,7 @@ class TestAuditLoggerPerformance:
 
         avg_latency = sum(latencies) / len(latencies)
 
-        print(f"\n审计日志记录延迟测试:")
+        print("\n审计日志记录延迟测试:")
         print(f"  平均延迟：{avg_latency:.3f}ms")
 
         assert avg_latency < 5, f"日志记录延迟 {avg_latency:.3f}ms > 5ms"
-
-

@@ -2,18 +2,20 @@
 Symphony Protocol 触发器引擎测试
 """
 
-import pytest
 import asyncio
-from organs.D_Execution.organs.symphony.trigger_engine import (
-    TriggerEngine,
-    create_default_triggers,
-    setup_trigger_engine,
-)
-from organs.D_Execution.organs.symphony.stage_manager import StageManager
+
+import pytest
+
 from organs.D_Execution.organs.symphony.models import (
     SymphonyStage,
     Trigger,
     TriggerType,
+)
+from organs.D_Execution.organs.symphony.stage_manager import StageManager
+from organs.D_Execution.organs.symphony.trigger_engine import (
+    TriggerEngine,
+    create_default_triggers,
+    setup_trigger_engine,
 )
 
 
@@ -25,7 +27,7 @@ class TestTriggerEngineInitialization:
         engine = TriggerEngine()
         assert len(engine.get_all_triggers()) == 0
         assert len(engine.get_history()) == 0
-        assert engine.get_status()['is_running'] is False
+        assert engine.get_status()["is_running"] is False
 
     def test_initial_with_stage_manager(self):
         """测试带阶段管理器初始化"""
@@ -46,7 +48,7 @@ class TestTriggerEngineRegistration:
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "result"
+            action=lambda: "result",
         )
 
         engine.register_trigger(trigger)
@@ -62,7 +64,7 @@ class TestTriggerEngineRegistration:
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "result"
+            action=lambda: "result",
         )
 
         engine.register_trigger(trigger)
@@ -79,7 +81,7 @@ class TestTriggerEngineRegistration:
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "result"
+            action=lambda: "result",
         )
 
         engine.register_trigger(trigger)
@@ -112,14 +114,14 @@ class TestTriggerEngineEvaluation:
             id="test_trigger",
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
-            condition=lambda ctx: ctx.get('value', 0) >= 0.5,
-            action=action
+            condition=lambda ctx: ctx.get("value", 0) >= 0.5,
+            action=action,
         )
 
         engine.register_trigger(trigger)
 
         # 条件满足
-        results = engine.evaluate_and_trigger({'value': 0.6})
+        results = engine.evaluate_and_trigger({"value": 0.6})
 
         assert len(results) == 1
         assert results[0].triggered is True
@@ -134,14 +136,14 @@ class TestTriggerEngineEvaluation:
             id="test_trigger",
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
-            condition=lambda ctx: ctx.get('value', 0) >= 0.5,
-            action=lambda: "result"
+            condition=lambda ctx: ctx.get("value", 0) >= 0.5,
+            action=lambda: "result",
         )
 
         engine.register_trigger(trigger)
 
         # 条件不满足
-        results = engine.evaluate_and_trigger({'value': 0.3})
+        results = engine.evaluate_and_trigger({"value": 0.3})
 
         assert len(results) == 1
         assert results[0].triggered is False
@@ -157,7 +159,7 @@ class TestTriggerEngineEvaluation:
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
             action=lambda: execution_order.append("high"),
-            priority=100
+            priority=100,
         )
 
         trigger_low = Trigger(
@@ -166,7 +168,7 @@ class TestTriggerEngineEvaluation:
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
             action=lambda: execution_order.append("low"),
-            priority=50
+            priority=50,
         )
 
         engine.register_trigger(trigger_high)
@@ -187,7 +189,7 @@ class TestTriggerEngineEvaluation:
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
             action=lambda: "result",
-            enabled=False
+            enabled=False,
         )
 
         engine.register_trigger(trigger)
@@ -207,7 +209,7 @@ class TestTriggerEngineEvaluation:
             name="Failing Trigger",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=failing_action
+            action=failing_action,
         )
 
         engine.register_trigger(trigger)
@@ -230,7 +232,7 @@ class TestTriggerEngineHistory:
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "result"
+            action=lambda: "result",
         )
 
         engine.register_trigger(trigger)
@@ -249,7 +251,7 @@ class TestTriggerEngineHistory:
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: "result"
+            action=lambda: "result",
         )
 
         engine.register_trigger(trigger)
@@ -266,30 +268,34 @@ class TestTriggerEngineStatus:
         """测试获取状态"""
         engine = TriggerEngine()
 
-        engine.register_trigger(Trigger(
-            id="enabled_trigger",
-            name="Enabled",
-            trigger_type=TriggerType.CONDITION_MET,
-            condition=lambda ctx: True,
-            action=lambda: "result"
-        ))
+        engine.register_trigger(
+            Trigger(
+                id="enabled_trigger",
+                name="Enabled",
+                trigger_type=TriggerType.CONDITION_MET,
+                condition=lambda ctx: True,
+                action=lambda: "result",
+            )
+        )
 
-        engine.register_trigger(Trigger(
-            id="disabled_trigger",
-            name="Disabled",
-            trigger_type=TriggerType.CONDITION_MET,
-            condition=lambda ctx: True,
-            action=lambda: "result",
-            enabled=False
-        ))
+        engine.register_trigger(
+            Trigger(
+                id="disabled_trigger",
+                name="Disabled",
+                trigger_type=TriggerType.CONDITION_MET,
+                condition=lambda ctx: True,
+                action=lambda: "result",
+                enabled=False,
+            )
+        )
 
         status = engine.get_status()
 
-        assert status['total_triggers'] == 2
-        assert status['enabled_triggers'] == 1
-        assert status['disabled_triggers'] == 1
-        assert 'enabled_trigger' in status['trigger_names']
-        assert 'disabled_trigger' in status['trigger_names']
+        assert status["total_triggers"] == 2
+        assert status["enabled_triggers"] == 1
+        assert status["disabled_triggers"] == 1
+        assert "enabled_trigger" in status["trigger_names"]
+        assert "disabled_trigger" in status["trigger_names"]
 
 
 class TestDefaultTriggers:
@@ -331,15 +337,13 @@ class TestTriggerEngineWithStageManager:
             engine.register_trigger(trigger)
 
         # 启动
-        manager.start(task={'id': 'task_001'})
+        manager.start(task={"id": "task_001"})
         assert manager.get_current_stage() == SymphonyStage.ANCHORING
 
         # 满足条件
-        manager.update_context({
-            'context_completeness': 0.96,
-            'ambiguities': [],
-            'truth_locked': True
-        })
+        manager.update_context(
+            {"context_completeness": 0.96, "ambiguities": [], "truth_locked": True}
+        )
 
         # 触发转换
         results = engine.evaluate_and_trigger()
@@ -359,23 +363,25 @@ class TestTriggerEngineWithStageManager:
             engine.register_trigger(trigger)
 
         # 启动
-        manager.start(task={'id': 'task_001'})
+        manager.start(task={"id": "task_001"})
 
         # 设置所有条件
-        manager.update_context({
-            'context_completeness': 0.96,
-            'ambiguities': [],
-            'truth_locked': True,
-            'architecture': {'layers': ['A', 'B', 'C']},
-            'contract_signed': True,
-            'dependency_graph': {'nodes': []},
-            'code_completion_rate': 0.96,
-            'code_coverage': 0.85,
-            'critical_issues': 0,
-            'tests_passed': True,
-            'performance_score': 0.92,
-            'self_review_score': 0.88
-        })
+        manager.update_context(
+            {
+                "context_completeness": 0.96,
+                "ambiguities": [],
+                "truth_locked": True,
+                "architecture": {"layers": ["A", "B", "C"]},
+                "contract_signed": True,
+                "dependency_graph": {"nodes": []},
+                "code_completion_rate": 0.96,
+                "code_coverage": 0.85,
+                "critical_issues": 0,
+                "tests_passed": True,
+                "performance_score": 0.92,
+                "self_review_score": 0.88,
+            }
+        )
 
         # 触发所有转换
         engine.evaluate_and_trigger()
@@ -398,7 +404,7 @@ class TestTriggerEngineAsync:
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: True,
-            action=lambda: trigger_count.append(1)
+            action=lambda: trigger_count.append(1),
         )
 
         engine.register_trigger(trigger)

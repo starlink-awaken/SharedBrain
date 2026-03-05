@@ -23,18 +23,21 @@ import json
 import socket
 import threading
 import time
-from typing import Any, Dict, Optional, Callable
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any, Optional
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
     import os
     import sys
+
     sys.path.insert(0, os.environ["BOS_ROOT"])
 else:
     import os
     import sys
+
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
@@ -42,6 +45,7 @@ from nucleus.interfaces import IOrgan
 
 class MessageType(Enum):
     """Types of messages that can be sent via the domain bus"""
+
     REQUEST = "request"
     RESPONSE = "response"
     EVENT = "event"
@@ -51,12 +55,13 @@ class MessageType(Enum):
 @dataclass
 class BusMessage:
     """A message on the domain bus"""
+
     msg_id: str
     msg_type: MessageType
     source_domain: str
     target_domain: str
     operation: str
-    payload: Dict[str, Any]
+    payload: dict[str, Any]
     timestamp: float = time.time()
     correlation_id: Optional[str] = None
     timeout: Optional[float] = None
@@ -73,7 +78,7 @@ class DomainBusClient(IOrgan):
     - Handle message routing and correlation
     """
 
-    def __init__(self, config: Optional[Dict[str, any]] = None):
+    def __init__(self, config: Optional[dict[str, any]] = None):
         """
         Initialize the DomainBusClient.
 
@@ -93,11 +98,11 @@ class DomainBusClient(IOrgan):
         self.response_timeout = self.config.get("response_timeout", 30.0)
 
         # Message handlers
-        self.message_handlers: Dict[str, Callable[[BusMessage], Any]] = {}
+        self.message_handlers: dict[str, Callable[[BusMessage], Any]] = {}
 
         # Pending requests
-        self.pending_requests: Dict[str, threading.Condition] = {}
-        self.pending_responses: Dict[str, BusMessage] = {}
+        self.pending_requests: dict[str, threading.Condition] = {}
+        self.pending_responses: dict[str, BusMessage] = {}
 
         # Socket connection
         self.socket: Optional[socket.socket] = None
@@ -138,7 +143,9 @@ class DomainBusClient(IOrgan):
 
             return True
         except Exception as e:
-            print(f"[DomainBusClient] Failed to connect to bus at {self.bus_address}:{self.bus_port} - {e}")
+            print(
+                f"[DomainBusClient] Failed to connect to bus at {self.bus_address}:{self.bus_port} - {e}"
+            )
             return False
 
     def _receive_messages(self) -> None:
@@ -155,23 +162,23 @@ class DomainBusClient(IOrgan):
                         break
 
                     # Parse message
-                    message_str = data.decode('utf-8').strip()
+                    message_str = data.decode("utf-8").strip()
                     if message_str:
                         # Handle multiple messages that might come in one recv
-                        for msg_line in message_str.split('\n'):
+                        for msg_line in message_str.split("\n"):
                             if msg_line.strip():
                                 try:
                                     msg_data = json.loads(msg_line)
                                     message = BusMessage(
-                                        msg_id=msg_data['msg_id'],
-                                        msg_type=MessageType(msg_data['msg_type']),
-                                        source_domain=msg_data['source_domain'],
-                                        target_domain=msg_data['target_domain'],
-                                        operation=msg_data['operation'],
-                                        payload=msg_data['payload'],
-                                        timestamp=msg_data.get('timestamp', time.time()),
-                                        correlation_id=msg_data.get('correlation_id'),
-                                        timeout=msg_data.get('timeout')
+                                        msg_id=msg_data["msg_id"],
+                                        msg_type=MessageType(msg_data["msg_type"]),
+                                        source_domain=msg_data["source_domain"],
+                                        target_domain=msg_data["target_domain"],
+                                        operation=msg_data["operation"],
+                                        payload=msg_data["payload"],
+                                        timestamp=msg_data.get("timestamp", time.time()),
+                                        correlation_id=msg_data.get("correlation_id"),
+                                        timeout=msg_data.get("timeout"),
                                     )
 
                                     self._handle_received_message(message)
@@ -207,11 +214,13 @@ class DomainBusClient(IOrgan):
                             handler_thread = threading.Thread(
                                 target=self.message_handlers[handler_key],
                                 args=(message,),
-                                daemon=True
+                                daemon=True,
                             )
                             handler_thread.start()
                         except Exception as e:
-                            print(f"[DomainBusClient] Error executing handler for {handler_key}: {e}")
+                            print(
+                                f"[DomainBusClient] Error executing handler for {handler_key}: {e}"
+                            )
                     else:
                         print(f"[DomainBusClient] No handler for operation: {handler_key}")
 
@@ -224,7 +233,9 @@ class DomainBusClient(IOrgan):
         if operation in self.message_handlers:
             del self.message_handlers[operation]
 
-    def send_message(self, target_domain: str, operation: str, payload: Dict[str, Any]) -> Optional[BusMessage]:
+    def send_message(
+        self, target_domain: str, operation: str, payload: dict[str, Any]
+    ) -> Optional[BusMessage]:
         """Send a message to another domain."""
         if not self.socket:
             print("[DomainBusClient] Not connected to bus")
@@ -237,28 +248,38 @@ class DomainBusClient(IOrgan):
             source_domain=self.domain_id,
             target_domain=target_domain,
             operation=operation,
-            payload=payload
+            payload=payload,
         )
 
         try:
-            message_json = json.dumps({
-                'msg_id': message.msg_id,
-                'msg_type': message.msg_type.value,
-                'source_domain': message.source_domain,
-                'target_domain': message.target_domain,
-                'operation': message.operation,
-                'payload': message.payload,
-                'timestamp': message.timestamp
-            }) + '\n'
+            message_json = (
+                json.dumps(
+                    {
+                        "msg_id": message.msg_id,
+                        "msg_type": message.msg_type.value,
+                        "source_domain": message.source_domain,
+                        "target_domain": message.target_domain,
+                        "operation": message.operation,
+                        "payload": message.payload,
+                        "timestamp": message.timestamp,
+                    }
+                )
+                + "\n"
+            )
 
-            self.socket.sendall(message_json.encode('utf-8'))
+            self.socket.sendall(message_json.encode("utf-8"))
             return message
         except Exception as e:
             print(f"[DomainBusClient] Error sending message: {e}")
             return None
 
-    def send_request(self, target_domain: str, operation: str, payload: Dict[str, Any],
-                     timeout: Optional[float] = None) -> Optional[Dict[str, Any]]:
+    def send_request(
+        self,
+        target_domain: str,
+        operation: str,
+        payload: dict[str, Any],
+        timeout: Optional[float] = None,
+    ) -> Optional[dict[str, Any]]:
         """Send a request and wait for a response."""
         message = self.send_message(target_domain, operation, payload)
         if not message:
@@ -286,7 +307,7 @@ class DomainBusClient(IOrgan):
             if correlation_id in self.pending_requests:
                 del self.pending_requests[correlation_id]
 
-    def send_event(self, target_domain: str, operation: str, payload: Dict[str, Any]) -> bool:
+    def send_event(self, target_domain: str, operation: str, payload: dict[str, Any]) -> bool:
         """Send an event that doesn't expect a response."""
         message = BusMessage(
             msg_id=f"evt_{self.domain_id}_{int(time.time() * 1000000)}",
@@ -294,31 +315,36 @@ class DomainBusClient(IOrgan):
             source_domain=self.domain_id,
             target_domain=target_domain,
             operation=operation,
-            payload=payload
+            payload=payload,
         )
 
         try:
-            message_json = json.dumps({
-                'msg_id': message.msg_id,
-                'msg_type': message.msg_type.value,
-                'source_domain': message.source_domain,
-                'target_domain': message.target_domain,
-                'operation': message.operation,
-                'payload': message.payload,
-                'timestamp': message.timestamp
-            }) + '\n'
+            message_json = (
+                json.dumps(
+                    {
+                        "msg_id": message.msg_id,
+                        "msg_type": message.msg_type.value,
+                        "source_domain": message.source_domain,
+                        "target_domain": message.target_domain,
+                        "operation": message.operation,
+                        "payload": message.payload,
+                        "timestamp": message.timestamp,
+                    }
+                )
+                + "\n"
+            )
 
-            self.socket.sendall(message_json.encode('utf-8'))
+            self.socket.sendall(message_json.encode("utf-8"))
             return True
         except Exception as e:
             print(f"[DomainBusClient] Error sending event: {e}")
             return False
 
-    def broadcast_event(self, operation: str, payload: Dict[str, Any]) -> bool:
+    def broadcast_event(self, operation: str, payload: dict[str, Any]) -> bool:
         """Broadcast an event to all domains."""
         return self.send_event("*", operation, payload)
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """Get the status of the domain bus client."""
         return {
             "status": self.status,
@@ -328,10 +354,10 @@ class DomainBusClient(IOrgan):
             "bus_port": self.bus_port,
             "handlers_registered": len(self.message_handlers),
             "pending_requests": len(self.pending_requests),
-            "timestamp": time.time()
+            "timestamp": time.time(),
         }
 
 
-def get_domain_bus_client(config: Optional[Dict[str, any]] = None) -> DomainBusClient:
+def get_domain_bus_client(config: Optional[dict[str, any]] = None) -> DomainBusClient:
     """Get a DomainBusClient instance."""
     return DomainBusClient(config)

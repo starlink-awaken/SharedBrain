@@ -93,7 +93,7 @@ done
 # 检查依赖
 check_dependencies() {
     log_info "检查依赖..."
-    
+
     if [[ "$DEPLOY_MODE" == "docker-compose" ]]; then
         if ! command -v docker &> /dev/null; then
             log_error "Docker 未安装"
@@ -113,45 +113,45 @@ check_dependencies() {
             exit 1
         fi
     fi
-    
+
     log_success "依赖检查通过"
 }
 
 # 构建镜像
 build_image() {
     log_info "构建 Docker 镜像..."
-    
+
     cd "${PROJECT_ROOT}"
-    
+
     docker build \
         -f deployments/harness-v2/Dockerfile \
         -t sharedbrain/harness:${VERSION} \
         -t sharedbrain/harness:latest \
         .
-    
+
     log_success "镜像构建完成: sharedbrain/harness:${VERSION}"
 }
 
 # Docker Compose 部署
 deploy_docker_compose() {
     log_info "使用 Docker Compose 部署..."
-    
+
     cd "${SCRIPT_DIR}"
-    
+
     if [[ "$DELETE_DEPLOY" == true ]]; then
         log_warn "删除现有部署..."
         docker-compose down -v
         log_success "部署已删除"
         return
     fi
-    
+
     # 启动服务
     docker-compose up -d
-    
+
     # 等待服务就绪
     log_info "等待服务就绪..."
     sleep 10
-    
+
     # 健康检查
     if docker-compose ps | grep -q "healthy"; then
         log_success "部署成功!"
@@ -170,30 +170,30 @@ deploy_docker_compose() {
 # K8s 部署
 deploy_k8s() {
     log_info "使用 Kubernetes 部署..."
-    
+
     cd "${SCRIPT_DIR}/k8s"
-    
+
     if [[ "$DELETE_DEPLOY" == true ]]; then
         log_warn "删除现有部署..."
         kubectl delete -f . --ignore-not-found=true
         log_success "部署已删除"
         return
     fi
-    
+
     # 创建命名空间
     kubectl apply -f namespace.yml
-    
+
     # 应用配置
     kubectl apply -f configmap.yml
     kubectl apply -f pvc.yml
     kubectl apply -f deployment.yml
     kubectl apply -f service.yml
     kubectl apply -f hpa.yml
-    
+
     # 等待部署就绪
     log_info "等待部署就绪..."
     kubectl rollout status deployment/harness-v2 -n ${NAMESPACE} --timeout=300s
-    
+
     log_success "部署成功!"
     echo ""
     echo "查看状态:"
@@ -210,13 +210,13 @@ main() {
     log_info "Harness V2 部署脚本"
     log_info "模式: ${DEPLOY_MODE}, 环境: ${ENVIRONMENT}, 版本: ${VERSION}"
     echo ""
-    
+
     check_dependencies
-    
+
     if [[ "$BUILD_IMAGE" == true ]]; then
         build_image
     fi
-    
+
     case "$DEPLOY_MODE" in
         docker-compose)
             deploy_docker_compose

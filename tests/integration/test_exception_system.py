@@ -4,29 +4,26 @@ O10 异常体系集成测试
 测试异常体系在实际使用场景中的表现。
 """
 
-import pytest
 import logging
 from datetime import datetime
 
 from nucleus.Z_Microkernel.organs.exceptions import (
-    # 基础类型
-    SharedBrainException,
-    ErrorContext,
-    ErrorSeverity,
+    AuthorizationError,
+    ErrorBoundary,
     ErrorCategory,
+    ErrorContext,
+    ErrorHandler,
+    ErrorSeverity,
     ExceptionFactory,
     # 异常类
     InsufficientEnergyError,
-    AuthorizationError,
     LayerViolationException,
-    URIFormatError,
-    QueueFullError,
-    # 错误处理
-    ErrorHandler,
-    ErrorBoundary,
     Result,
-    get_boundary,
+    # 基础类型
+    SharedBrainException,
+    URIFormatError,
     boundary,
+    get_boundary,
 )
 
 
@@ -37,14 +34,12 @@ class TestExceptionSystemIntegration:
         """测试完整的异常工作流"""
         # 1. 创建异常
         exc = ExceptionFactory.insufficient_energy(
-            "Operation {op} needs {need} EU",
-            op="compute",
-            need=100
+            "Operation {op} needs {need} EU", op="compute", need=100
         )
 
         # 2. 验证异常类型和上下文
         assert isinstance(exc, InsufficientEnergyError)
-        assert isinstance(exc, ResourceException) if 'ResourceException' in globals() else True
+        assert isinstance(exc, ResourceException) if "ResourceException" in globals() else True
         assert exc.context.details["need"] == 100
         assert exc.context.details["op"] == "compute"
 
@@ -129,6 +124,7 @@ class TestExceptionSystemIntegration:
 
     def test_boundary_decorator_integration(self):
         """测试边界装饰器集成"""
+
         @boundary("decorator_test")
         def successful_func(x, y):
             return x + y
@@ -163,8 +159,8 @@ class TestExceptionSystemIntegration:
                 category=ErrorCategory.SECURITY,
                 error_code="TEST_001",
                 details={"user_id": "123"},
-                correlation_id="corr-abc"
-            )
+                correlation_id="corr-abc",
+            ),
         )
 
         context_dict = exc.context.to_dict()
@@ -179,17 +175,15 @@ class TestExceptionSystemIntegration:
 
     def test_exception_to_dict_serialization(self):
         """测试异常序列化"""
-        exc = ExceptionFactory.insufficient_energy(
-            "Need {need} EU",
-            need=100
-        )
+        exc = ExceptionFactory.insufficient_energy("Need {need} EU", need=100)
 
         exc_dict = exc.to_dict()
 
         assert exc_dict["type"] == "InsufficientEnergyError"
         assert exc_dict["message"] == "Need 100 EU"
-        assert exc_dict["context"]["error_code"] == "INSUFFICIENCYENERGYERROR" or \
-               exc_dict["context"]["error_code"].startswith("RES_")
+        assert exc_dict["context"]["error_code"] == "INSUFFICIENCYENERGYERROR" or exc_dict[
+            "context"
+        ]["error_code"].startswith("RES_")
         assert exc_dict["cause"] is None
 
     def test_handler_logging_integration(self):
@@ -216,7 +210,7 @@ class TestExceptionSystemIntegration:
                     "User {user} needs {need} EU, balance {balance}",
                     user=user_id,
                     need=amount,
-                    balance=balance
+                    balance=balance,
                 )
             return "allocated"
 
@@ -239,9 +233,7 @@ class TestExceptionFactoryUsage:
     def test_factory_layer_violation(self):
         """测试工厂创建层级违规异常"""
         exc = ExceptionFactory.layer_violation(
-            "Layer {from_layer} cannot access Layer {to_layer}",
-            from_layer=3,
-            to_layer=1
+            "Layer {from_layer} cannot access Layer {to_layer}", from_layer=3, to_layer=1
         )
 
         assert isinstance(exc, LayerViolationException)
@@ -254,7 +246,7 @@ class TestExceptionFactoryUsage:
             "User {user} not allowed to {action} resource {resource}",
             user="alice",
             action="delete",
-            resource="document_123"
+            resource="document_123",
         )
 
         assert isinstance(exc, AuthorizationError)
@@ -266,7 +258,7 @@ class TestExceptionFactoryUsage:
         exc = ExceptionFactory.uri_format(
             "URI '{uri}' has invalid format, expected {expected}",
             uri="invalid",
-            expected="bos://R0/sys/organ:interface"
+            expected="bos://R0/sys/organ:interface",
         )
 
         assert isinstance(exc, URIFormatError)

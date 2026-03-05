@@ -26,7 +26,7 @@ import tempfile
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Optional, Union
 from urllib.parse import urljoin, urlparse
 
 # Import Interface
@@ -40,6 +40,7 @@ from nucleus.interfaces import IOrgan
 
 class ValidationStatus(Enum):
     """Validation result status"""
+
     VALID = "valid"
     INVALID = "invalid"
     UNKNOWN = "unknown"
@@ -49,6 +50,7 @@ class ValidationStatus(Enum):
 
 class ValidationSeverity(Enum):
     """Validation failure severity"""
+
     INFO = "info"
     WARNING = "warning"
     CRITICAL = "critical"
@@ -57,28 +59,30 @@ class ValidationSeverity(Enum):
 @dataclass
 class ValidationResult:
     """Model validation result"""
+
     status: ValidationStatus
     model_id: str
     computed_hash: str
     expected_hash: Optional[str] = None
     signature_valid: bool = False
     message: str = ""
-    details: Dict[str, Any] = field(default_factory=dict)
+    details: dict[str, Any] = field(default_factory=dict)
     severity: ValidationSeverity = ValidationSeverity.INFO
-    timestamp: float = field(default_factory=lambda: __import__('time').time())
+    timestamp: float = field(default_factory=lambda: __import__("time").time())
 
 
 @dataclass
 class ModelMetadata:
     """Model metadata from registry"""
+
     model_id: str
     version: str
     signature: str
     hash_algorithm: str = "sha256"
     signed_by: Optional[str] = None
     signing_date: Optional[str] = None
-    certificate_chain: List[str] = field(default_factory=list)
-    dependencies: List[Dict[str, str]] = field(default_factory=list)
+    certificate_chain: list[str] = field(default_factory=list)
+    dependencies: list[dict[str, str]] = field(default_factory=list)
     sbom_hash: Optional[str] = None
 
 
@@ -99,7 +103,7 @@ class SecurityManager(IOrgan):
         signature_verification: str = "strict",
         hash_algorithm: str = "sha256",
         cache_dir: Optional[Union[str, Path]] = None,
-        timeout_seconds: int = 30
+        timeout_seconds: int = 30,
     ):
         """
         Initialize security manager.
@@ -130,10 +134,10 @@ class SecurityManager(IOrgan):
         self.cache_dir.mkdir(parents=True, exist_ok=True)
 
         # Validation cache
-        self._validation_cache: Dict[str, ValidationResult] = {}
+        self._validation_cache: dict[str, ValidationResult] = {}
 
         # Certificate pinning for known registries
-        self._pinned_certificates: Dict[str, str] = {}
+        self._pinned_certificates: dict[str, str] = {}
         self._load_pinned_certificates()
 
         # Initialize
@@ -163,7 +167,7 @@ class SecurityManager(IOrgan):
         artifact_path: Union[str, Path],
         artifact_id: str,
         expected_hash: Optional[str] = None,
-        skip_cache: bool = False
+        skip_cache: bool = False,
     ) -> ValidationResult:
         """
         Validate artifact signature against trusted registry.
@@ -190,7 +194,7 @@ class SecurityManager(IOrgan):
                 model_id=artifact_id,
                 computed_hash="",
                 message=f"Artifact file not found: {artifact_path}",
-                severity=ValidationSeverity.CRITICAL
+                severity=ValidationSeverity.CRITICAL,
             )
 
         # Check cache
@@ -208,7 +212,7 @@ class SecurityManager(IOrgan):
                 model_id=artifact_id,
                 computed_hash=computed_hash,
                 message="Signature verification disabled",
-                severity=ValidationSeverity.WARNING
+                severity=ValidationSeverity.WARNING,
             )
             self._validation_cache[cache_key] = result
             return result
@@ -225,7 +229,7 @@ class SecurityManager(IOrgan):
                         model_id=artifact_id,
                         computed_hash=computed_hash,
                         message=f"Failed to fetch from registry: {e}",
-                        severity=ValidationSeverity.CRITICAL
+                        severity=ValidationSeverity.CRITICAL,
                     )
                     self._validation_cache[cache_key] = result
                     return result
@@ -240,7 +244,9 @@ class SecurityManager(IOrgan):
                 model_id=artifact_id,
                 computed_hash=computed_hash,
                 message="No expected hash available for comparison",
-                severity=ValidationSeverity.WARNING if self.signature_verification == "relaxed" else ValidationSeverity.CRITICAL
+                severity=ValidationSeverity.WARNING
+                if self.signature_verification == "relaxed"
+                else ValidationSeverity.CRITICAL,
             )
         elif computed_hash.lower() == expected_hash.lower():
             result = ValidationResult(
@@ -250,7 +256,7 @@ class SecurityManager(IOrgan):
                 expected_hash=expected_hash,
                 signature_valid=True,
                 message="Artifact signature verified successfully",
-                severity=ValidationSeverity.INFO
+                severity=ValidationSeverity.INFO,
             )
         else:
             # Hash mismatch - potential tampering
@@ -265,9 +271,9 @@ class SecurityManager(IOrgan):
                     "threat_type": "supply_chain_attack",
                     "recommendation": "Do not use this artifact. Contact security team.",
                     "computed": computed_hash[:16] + "...",
-                    "expected": expected_hash[:16] + "..."
+                    "expected": expected_hash[:16] + "...",
                 },
-                severity=ValidationSeverity.CRITICAL
+                severity=ValidationSeverity.CRITICAL,
             )
 
             # Log security event
@@ -313,8 +319,8 @@ class SecurityManager(IOrgan):
             ConnectionError: If registry is unreachable
             ValueError: If response format is invalid
         """
-        import urllib.request
         import ssl
+        import urllib.request
 
         # Parse artifact ID
         if ":" not in artifact_id:
@@ -324,8 +330,7 @@ class SecurityManager(IOrgan):
 
         # Build registry URL
         registry_url = urljoin(
-            self.trusted_registry_url,
-            f"/api/v1/artifacts/{name}/versions/{version}"
+            self.trusted_registry_url, f"/api/v1/artifacts/{name}/versions/{version}"
         )
 
         # Create SSL context with certificate pinning
@@ -342,14 +347,12 @@ class SecurityManager(IOrgan):
                 registry_url,
                 headers={
                     "Accept": "application/json",
-                    "User-Agent": "Microkernel-SecurityManager/1.0"
-                }
+                    "User-Agent": "Microkernel-SecurityManager/1.0",
+                },
             )
 
             with urllib.request.urlopen(
-                request,
-                context=ssl_context,
-                timeout=self.timeout_seconds
+                request, context=ssl_context, timeout=self.timeout_seconds
             ) as response:
                 if response.status == 404:
                     return None
@@ -368,7 +371,7 @@ class SecurityManager(IOrgan):
                     signing_date=data.get("signing_date"),
                     certificate_chain=data.get("certificate_chain", []),
                     dependencies=data.get("dependencies", []),
-                    sbom_hash=data.get("sbom_hash")
+                    sbom_hash=data.get("sbom_hash"),
                 )
 
         except urllib.error.HTTPError as e:
@@ -391,7 +394,7 @@ class SecurityManager(IOrgan):
             "computed_hash": result.computed_hash,
             "expected_hash": result.expected_hash,
             "severity": result.severity.value,
-            "timestamp": result.timestamp
+            "timestamp": result.timestamp,
         }
 
         # Write to audit log
@@ -400,9 +403,8 @@ class SecurityManager(IOrgan):
             f.write(json.dumps(event) + "\n")
 
     def batch_validate(
-        self,
-        artifacts: List[tuple[Union[str, Path], str]]
-    ) -> List[ValidationResult]:
+        self, artifacts: list[tuple[Union[str, Path], str]]
+    ) -> list[ValidationResult]:
         """
         Validate multiple artifacts in batch.
 
@@ -444,7 +446,7 @@ class SecurityManager(IOrgan):
         trusted_hashes[artifact_id] = {
             "hash": hash_value,
             "algorithm": self.hash_algorithm,
-            "added_at": __import__('time').time()
+            "added_at": __import__("time").time(),
         }
 
         with open(trusted_hashes_path, "w") as f:
@@ -475,13 +477,13 @@ class SecurityManager(IOrgan):
         """Clear validation cache"""
         self._validation_cache.clear()
 
-    def get_cache_stats(self) -> Dict[str, int]:
+    def get_cache_stats(self) -> dict[str, int]:
         """Get cache statistics"""
         return {
             "memory_entries": len(self._validation_cache),
-            "cache_dir_size": sum(
-                1 for _ in self.cache_dir.iterdir()
-            ) if self.cache_dir.exists() else 0
+            "cache_dir_size": sum(1 for _ in self.cache_dir.iterdir())
+            if self.cache_dir.exists()
+            else 0,
         }
 
 
@@ -490,7 +492,7 @@ def get_security_manager(
     signature_verification: str = "strict",
     hash_algorithm: str = "sha256",
     cache_dir: Optional[Union[str, Path]] = None,
-    timeout_seconds: int = 30
+    timeout_seconds: int = 30,
 ) -> SecurityManager:
     """
     Get a SecurityManager instance.
@@ -510,5 +512,5 @@ def get_security_manager(
         signature_verification=signature_verification,
         hash_algorithm=hash_algorithm,
         cache_dir=cache_dir,
-        timeout_seconds=timeout_seconds
+        timeout_seconds=timeout_seconds,
     )

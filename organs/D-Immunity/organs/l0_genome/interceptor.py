@@ -12,7 +12,7 @@ L0-Genome 规则拦截器
 """
 
 import logging
-from typing import Optional, Any
+from typing import Any, Optional
 
 from .models import Action, RuleViolation, ValidationResult
 from .rule_engine import RuleEngine
@@ -77,20 +77,20 @@ class RuleInterceptor:
             logger.warning(
                 f"规则验证失败：{result.message}",
                 extra={
-                    'action': {
-                        'type': action.type,
-                        'path': action.path,
-                        'actor': action.actor,
+                    "action": {
+                        "type": action.type,
+                        "path": action.path,
+                        "actor": action.actor,
                     },
-                    'violations': [
+                    "violations": [
                         {
-                            'rule_id': v.rule_id,
-                            'severity': v.severity.value,
-                            'message': v.message,
+                            "rule_id": v.rule_id,
+                            "severity": v.severity.value,
+                            "message": v.message,
                         }
                         for v in result.violations
                     ],
-                }
+                },
             )
 
         return result
@@ -112,14 +112,14 @@ class RuleInterceptor:
 
         if not result.is_valid:
             return {
-                'success': False,
-                'error': 'Rule Violation',
-                'message': result.message,
-                'violations': [
+                "success": False,
+                "error": "Rule Violation",
+                "message": result.message,
+                "violations": [
                     {
-                        'rule_id': v.rule_id,
-                        'severity': v.severity.value,
-                        'message': v.message,
+                        "rule_id": v.rule_id,
+                        "severity": v.severity.value,
+                        "message": v.message,
                     }
                     for v in result.violations
                 ],
@@ -155,11 +155,7 @@ class URIRouteRuleInterceptor:
     不可旁路：是
     """
 
-    def __init__(
-        self,
-        rule_engine: RuleEngine,
-        enabled: bool = True
-    ):
+    def __init__(self, rule_engine: RuleEngine, enabled: bool = True):
         self._rule_engine = rule_engine
         self._enabled = enabled
         self._interceptor = RuleInterceptor(rule_engine)
@@ -174,8 +170,8 @@ class URIRouteRuleInterceptor:
         Returns:
             包装后的路由器
         """
-        original_route = getattr(router, 'route', None)
-        original_resolve = getattr(router, 'resolve_uri', None)
+        original_route = getattr(router, "route", None)
+        original_resolve = getattr(router, "resolve_uri", None)
 
         if not original_route and not original_resolve:
             logger.warning("路由器没有 route 或 resolve_uri 方法，无法包装")
@@ -192,7 +188,7 @@ class URIRouteRuleInterceptor:
             if not validation_result.is_valid:
                 logger.warning(
                     f"规则验证失败：{validation_result.message}",
-                    extra={'action': action, 'violations': validation_result.violations}
+                    extra={"action": action, "violations": validation_result.violations},
                 )
 
                 # 返回 403 拒绝响应
@@ -203,33 +199,33 @@ class URIRouteRuleInterceptor:
 
         # 包装 route 方法
         if original_route:
-            setattr(router, 'route', wrapped_route)
+            router.route = wrapped_route
 
         return router
 
     def _extract_action(self, request: Any) -> Action:
         """从 HTTP 请求提取动作"""
         return Action(
-            type=getattr(request, 'method', 'UNKNOWN'),
-            path=getattr(request, 'path', '/'),
-            params=getattr(request, 'params', {}),
-            body=getattr(request, 'body', None),
-            actor=getattr(request, 'headers', {}).get('X-Actor-ID', 'unknown'),
-            intent=getattr(request, 'headers', {}).get('X-Intent', None),
+            type=getattr(request, "method", "UNKNOWN"),
+            path=getattr(request, "path", "/"),
+            params=getattr(request, "params", {}),
+            body=getattr(request, "body", None),
+            actor=getattr(request, "headers", {}).get("X-Actor-ID", "unknown"),
+            intent=getattr(request, "headers", {}).get("X-Intent", None),
         )
 
     def _create_forbidden_response(self, validation_result: ValidationResult) -> dict:
         """创建 403 拒绝响应"""
         return {
-            'status': 403,
-            'body': {
-                'error': 'Rule Violation',
-                'message': validation_result.message,
-                'violations': [
+            "status": 403,
+            "body": {
+                "error": "Rule Violation",
+                "message": validation_result.message,
+                "violations": [
                     {
-                        'rule_id': v.rule_id,
-                        'severity': v.severity.value,
-                        'message': v.message,
+                        "rule_id": v.rule_id,
+                        "severity": v.severity.value,
+                        "message": v.message,
                     }
                     for v in validation_result.violations
                 ],

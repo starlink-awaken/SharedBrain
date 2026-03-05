@@ -6,11 +6,11 @@ import pytest
 import yaml
 
 from nucleus.Z_Microkernel.organs.domain.domain_api import (
-    DomainAPI,
-    APISpec,
     APIEndpoint,
-    APIParameter,
     APIMethod,
+    APIParameter,
+    APISpec,
+    DomainAPI,
 )
 
 

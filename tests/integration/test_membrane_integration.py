@@ -1,21 +1,21 @@
-# -*- coding: utf-8 -*-
 """
 BaseMembrane 集成测试
 
 测试 Membrane 验证系统与 BaseMembrane 的集成
 """
 
-import pytest
 import os
 import sys
+
+import pytest
 
 # 添加项目路径
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
 
-from nucleus.Z_Spore.membrane.models import Operation
-from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator
-from nucleus.Z_Spore.membrane.trigger_engine import TriggerEngine, HookPhase
 from nucleus.Z_Spore.membrane.audit_logger import AuditLogger
+from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator
+from nucleus.Z_Spore.membrane.models import Operation
+from nucleus.Z_Spore.membrane.trigger_engine import HookPhase, TriggerEngine
 
 
 class TestBaseMembraneIntegration:
@@ -31,19 +31,19 @@ class TestBaseMembraneIntegration:
 
         # 加载规范 - 使用更宽松的命名规则，只检查操作名称
         spec_data = {
-            'name': 'integration_test_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "integration_test_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
                 {
-                    'id': 'MEM-INT-001',
-                    'name': 'operation_naming',
-                    'type': 'naming',
-                    'rule': r'.*[A-Z][a-zA-Z0-9_]*$',  # 更宽松的规则
-                    'severity': 'warning'
+                    "id": "MEM-INT-001",
+                    "name": "operation_naming",
+                    "type": "naming",
+                    "rule": r".*[A-Z][a-zA-Z0-9_]*$",  # 更宽松的规则
+                    "severity": "warning",
                 }
             ],
-            'triggers': []
+            "triggers": [],
         }
         validator.load_membrane_spec_from_dict(spec_data)
 
@@ -56,7 +56,7 @@ class TestBaseMembraneIntegration:
             validator=validator,
             trigger_engine=trigger_engine,
             audit_logger=audit_logger,
-            spec_paths=[]
+            spec_paths=[],
         )
 
         yield BaseMembrane
@@ -199,14 +199,19 @@ class TestBaseMembraneIntegration:
             organ._constraint_check("AnyOperation")
         except MembraneViolationError as e:
             # 验证异常信息
-            assert "violates naming rule" in str(e) or "naming" in str(e).lower() or "constraint" in str(e).lower()
+            assert (
+                "violates naming rule" in str(e)
+                or "naming" in str(e).lower()
+                or "constraint" in str(e).lower()
+            )
 
         # 检查违规是否被记录
         audit_logger = BaseMembrane.get_audit_logger()
         all_events = audit_logger.get_all_events()
         violation_count = sum(
-            1 for e in all_events
-            if 'violation' in str(e.event_type.name).lower() or e.result == 'failure'
+            1
+            for e in all_events
+            if "violation" in str(e.event_type.name).lower() or e.result == "failure"
         )
         assert violation_count >= 1
 
@@ -220,18 +225,18 @@ class TestMembraneValidatorStandalone:
 
         # 加载规范
         spec_data = {
-            'name': 'standalone_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "standalone_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
                 {
-                    'id': 'MEM-001',
-                    'name': 'no_l4_call',
-                    'type': 'dependency',
-                    'rule': 'no_direct_l4_call'
+                    "id": "MEM-001",
+                    "name": "no_l4_call",
+                    "type": "dependency",
+                    "rule": "no_direct_l4_call",
                 }
             ],
-            'triggers': []
+            "triggers": [],
         }
         validator.load_membrane_spec_from_dict(spec_data)
 
@@ -241,7 +246,7 @@ class TestMembraneValidatorStandalone:
             source="D_Execution/task_manager",
             target="D_Memory/memory_manager",
             operation_type="direct_call",
-            payload={}
+            payload={},
         )
 
         result = validator.validate_operation(op)
@@ -265,11 +270,7 @@ class TestMembraneValidatorStandalone:
 
         # 执行钩子
         op = Operation(
-            id="hook_test_op",
-            source="src",
-            target="tgt",
-            operation_type="test",
-            payload={}
+            id="hook_test_op", source="src", target="tgt", operation_type="test", payload={}
         )
 
         result = engine.on_access(op)
@@ -286,26 +287,21 @@ class TestMembraneValidatorStandalone:
 
         # 加载规范
         spec_data = {
-            'name': 'full_stack_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "full_stack_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
+                {"id": "MEM-001", "name": "naming", "type": "naming", "rule": r"^[A-Z].*$"}
+            ],
+            "triggers": [
                 {
-                    'id': 'MEM-001',
-                    'name': 'naming',
-                    'type': 'naming',
-                    'rule': r'^[A-Z].*$'
+                    "id": "TRG-001",
+                    "name": "audit_all",
+                    "trigger_type": "post_write",
+                    "condition": "True",
+                    "action": "log",
                 }
             ],
-            'triggers': [
-                {
-                    'id': 'TRG-001',
-                    'name': 'audit_all',
-                    'trigger_type': 'post_write',
-                    'condition': 'True',
-                    'action': 'log'
-                }
-            ]
         }
         validator.load_membrane_spec_from_dict(spec_data)
 
@@ -313,9 +309,9 @@ class TestMembraneValidatorStandalone:
         def audit_action(context):
             audit_logger.log_trigger_executed(
                 trigger_id="TRG-001",
-                source=context.get('source', ''),
-                target=context.get('target', ''),
-                success=True
+                source=context.get("source", ""),
+                target=context.get("target", ""),
+                success=True,
             )
             return "logged"
 
@@ -324,10 +320,7 @@ class TestMembraneValidatorStandalone:
         # 注册钩子
         def access_log_hook(op):
             audit_logger.log_hook_executed(
-                hook_name="access_log",
-                phase="on_access",
-                operation_id=op.id,
-                success=True
+                hook_name="access_log", phase="on_access", operation_id=op.id, success=True
             )
             return True
 
@@ -339,7 +332,7 @@ class TestMembraneValidatorStandalone:
             source="ValidSource",
             target="ValidTarget",
             operation_type="call",
-            payload={}
+            payload={},
         )
 
         # ON_ACCESS

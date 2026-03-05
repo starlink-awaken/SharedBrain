@@ -7,20 +7,19 @@ Inter-domain security layer for authentication and encryption.
 import hashlib
 import hmac
 import logging
-import os
 import secrets
-import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Optional
 
 try:
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives import hashes, serialization
-    from cryptography.hazmat.primitives.asymmetric import rsa, padding
+    from cryptography.hazmat.primitives.asymmetric import padding, rsa
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
     from cryptography.x509 import load_pem_x509_certificate
+
     CRYPTO_AVAILABLE = True
 except ImportError:
     CRYPTO_AVAILABLE = False
@@ -30,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 class AuthLevel(Enum):
     """认证级别"""
+
     NONE = "none"
     DOMAIN = "domain"  # 域级别认证
     SERVICE = "service"  # 服务级别认证
@@ -38,6 +38,7 @@ class AuthLevel(Enum):
 
 class EncryptionMode(Enum):
     """加密模式"""
+
     NONE = "none"
     SYMMETRIC = "symmetric"  # AES-256
     ASYMMETRIC = "asymmetric"  # RSA
@@ -46,13 +47,14 @@ class EncryptionMode(Enum):
 @dataclass
 class DomainCredentials:
     """域凭证"""
+
     domain_id: str
     domain_name: str
     secret_key: str
     public_key: Optional[str] = None
     private_key: Optional[str] = None
     certificate: Optional[str] = None
-    allowed_domains: List[str] = field(default_factory=list)
+    allowed_domains: list[str] = field(default_factory=list)
     auth_level: AuthLevel = AuthLevel.DOMAIN
     created_at: datetime = field(default_factory=datetime.now)
     expires_at: Optional[datetime] = None
@@ -74,13 +76,14 @@ class DomainCredentials:
 @dataclass
 class AuthToken:
     """认证令牌"""
+
     token_id: str
     domain_id: str
     target_domain: str
     issued_at: datetime
     expires_at: datetime
     signature: str
-    payload: Dict[str, Any] = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
     is_revoked: bool = False
 
     def is_valid(self) -> bool:
@@ -95,6 +98,7 @@ class AuthToken:
 @dataclass
 class EncryptedMessage:
     """加密消息"""
+
     ciphertext: bytes
     nonce: bytes
     auth_tag: bytes
@@ -106,12 +110,12 @@ class EncryptedMessage:
     def to_bytes(self) -> bytes:
         """转换为字节流"""
         return (
-            self.ciphertext +
-            self.nonce +
-            self.auth_tag +
-            self.sender_domain.encode() +
-            self.receiver_domain.encode() +
-            int(self.timestamp.timestamp()).to_bytes(8, 'big')
+            self.ciphertext
+            + self.nonce
+            + self.auth_tag
+            + self.sender_domain.encode()
+            + self.receiver_domain.encode()
+            + int(self.timestamp.timestamp()).to_bytes(8, "big")
         )
 
 
@@ -142,18 +146,18 @@ class DomainAuthenticator:
     """
 
     def __init__(self, token_lifetime_hours: int = 24):
-        self._credentials: Dict[str, DomainCredentials] = {}
-        self._tokens: Dict[str, AuthToken] = {}
-        self._revoked_tokens: Set[str] = set()
+        self._credentials: dict[str, DomainCredentials] = {}
+        self._tokens: dict[str, AuthToken] = {}
+        self._revoked_tokens: set[str] = set()
         self._token_lifetime = timedelta(hours=token_lifetime_hours)
-        self._lock = __import__('threading').RLock()
+        self._lock = __import__("threading").RLock()
 
     def register_domain(
         self,
         domain_id: str,
         domain_name: str,
         secret_key: str = None,
-        allowed_domains: List[str] = None,
+        allowed_domains: list[str] = None,
         auth_level: AuthLevel = AuthLevel.DOMAIN,
     ) -> DomainCredentials:
         """
@@ -204,7 +208,7 @@ class DomainAuthenticator:
         self,
         source_domain_id: str,
         target_domain_id: str,
-        payload: Dict[str, Any] = None,
+        payload: dict[str, Any] = None,
     ) -> Optional[AuthToken]:
         """
         颁发认证令牌
@@ -237,7 +241,9 @@ class DomainAuthenticator:
             expires_at = now + self._token_lifetime
 
             # 生成签名
-            signature_data = f"{token_id}:{source_domain_id}:{target_domain_id}:{expires_at.isoformat()}"
+            signature_data = (
+                f"{token_id}:{source_domain_id}:{target_domain_id}:{expires_at.isoformat()}"
+            )
             signature = hmac.new(
                 credentials.secret_key.encode(),
                 signature_data.encode(),
@@ -323,9 +329,7 @@ class DomainAuthenticator:
         with self._lock:
             now = datetime.now()
             expired = [
-                token_id
-                for token_id, token in self._tokens.items()
-                if now > token.expires_at
+                token_id for token_id, token in self._tokens.items() if now > token.expires_at
             ]
 
             for token_id in expired:
@@ -337,7 +341,7 @@ class DomainAuthenticator:
 
             return len(expired)
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """获取认证器统计信息"""
         with self._lock:
             return {
@@ -380,9 +384,9 @@ class DomainEncryptor:
         if not CRYPTO_AVAILABLE:
             logger.warning("cryptography library not available, encryption disabled")
 
-        self._domain_keys: Dict[str, bytes] = {}  # domain_id -> secret key
-        self._shared_keys: Dict[str, bytes] = {}  # "domain1:domain2" -> shared key
-        self._lock = __import__('threading').RLock()
+        self._domain_keys: dict[str, bytes] = {}  # domain_id -> secret key
+        self._shared_keys: dict[str, bytes] = {}  # "domain1:domain2" -> shared key
+        self._lock = __import__("threading").RLock()
 
     def setup_domain_key(self, domain_id: str, key: bytes = None) -> bytes:
         """
@@ -444,9 +448,7 @@ class DomainEncryptor:
                 ).derive(key1 + key2)
             else:
                 # Fallback: simple hash-based derivation
-                shared_key = hashlib.sha256(
-                    key1 + key2 + key_pair_id.encode()
-                ).digest()
+                shared_key = hashlib.sha256(key1 + key2 + key_pair_id.encode()).digest()
 
             self._shared_keys[key_pair_id] = shared_key
             logger.debug(f"Established shared key for {domain1} <-> {domain2}")
@@ -482,10 +484,7 @@ class DomainEncryptor:
         else:
             # Fallback: simple XOR encryption (NOT SECURE, for testing only)
             nonce = secrets.token_bytes(12)
-            ciphertext = bytes(
-                p ^ shared_key[i % len(shared_key)]
-                for i, p in enumerate(plaintext)
-            )
+            ciphertext = bytes(p ^ shared_key[i % len(shared_key)] for i, p in enumerate(plaintext))
 
         return EncryptedMessage(
             ciphertext=ciphertext,
@@ -525,8 +524,7 @@ class DomainEncryptor:
         else:
             # Fallback: simple XOR decryption
             plaintext = bytes(
-                c ^ shared_key[i % len(shared_key)]
-                for i, c in enumerate(encrypted.ciphertext)
+                c ^ shared_key[i % len(shared_key)] for i, c in enumerate(encrypted.ciphertext)
             )
 
         return plaintext
@@ -542,7 +540,7 @@ class DomainEncryptor:
                 return True
             return False
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """获取加密器统计信息"""
         with self._lock:
             return {
@@ -580,7 +578,7 @@ class SecureDomainBus:
         self.encryptor = DomainEncryptor()
         self._require_auth = True
         self._require_encryption = False
-        self._lock = __import__('threading').RLock()
+        self._lock = __import__("threading").RLock()
 
     def configure_security(
         self,
@@ -596,15 +594,13 @@ class SecureDomainBus:
         """
         self._require_auth = require_auth
         self._require_encryption = require_encryption
-        logger.info(
-            f"Security configured: auth={require_auth}, encryption={require_encryption}"
-        )
+        logger.info(f"Security configured: auth={require_auth}, encryption={require_encryption}")
 
     def register_domain(
         self,
         domain_id: str,
         domain_name: str,
-        allowed_domains: List[str] = None,
+        allowed_domains: list[str] = None,
     ) -> DomainCredentials:
         """注册域并设置密钥"""
         credentials = self.authenticator.register_domain(
@@ -653,6 +649,7 @@ class SecureDomainBus:
         # 加密
         if encrypt and event.payload:
             import json
+
             plaintext = json.dumps(event.payload).encode()
             encrypted = self.encryptor.encrypt(source_domain, target_domain, plaintext)
             event.payload = {
@@ -663,7 +660,7 @@ class SecureDomainBus:
 
         return await self.bus.publish(target_domain, event)
 
-    def decrypt_payload(self, event: Any, source_domain: str, target_domain: str) -> Dict[str, Any]:
+    def decrypt_payload(self, event: Any, source_domain: str, target_domain: str) -> dict[str, Any]:
         """
         解密消息载荷
 
@@ -693,15 +690,13 @@ class SecureDomainBus:
                 timestamp=datetime.now(),
             )
 
-            plaintext = self.encryptor.decrypt(
-                target_domain, source_domain, encrypted
-            )
+            plaintext = self.encryptor.decrypt(target_domain, source_domain, encrypted)
             return json.loads(plaintext)
         except Exception as e:
             logger.error(f"Decryption failed: {e}")
             return event.payload
 
-    def get_security_stats(self) -> Dict[str, Any]:
+    def get_security_stats(self) -> dict[str, Any]:
         """获取安全统计信息"""
         return {
             "require_auth": self._require_auth,

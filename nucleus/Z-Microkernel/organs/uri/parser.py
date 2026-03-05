@@ -14,6 +14,7 @@ from typing import Optional
 
 class URing(Enum):
     """BOS 环层级定义 - 对应 R0-R5 环"""
+
     R0 = "R0"  # 核心公理环
     R1 = "R1"  # 意图层环
     R2 = "R2"  # 法律层环
@@ -24,17 +25,19 @@ class URing(Enum):
 
 class DomainTier(Enum):
     """域层级定义 - 对应 L0-L4 架构"""
-    SYS = "sys"      # 系统级 (L0)
-    L0 = "l0"        # 基因组层
-    L1 = "l1"        # 意图层
-    L2 = "l2"        # 法律层
-    L3 = "l3"        # 协议层
-    L4 = "l4"        # 功能域层
+
+    SYS = "sys"  # 系统级 (L0)
+    L0 = "l0"  # 基因组层
+    L1 = "l1"  # 意图层
+    L2 = "l2"  # 法律层
+    L3 = "l3"  # 协议层
+    L4 = "l4"  # 功能域层
 
 
 @dataclass(frozen=True)
 class ParsedURI:
     """解析后的 URI 结构"""
+
     ring: URing
     domain: DomainTier
     organ: str
@@ -51,21 +54,18 @@ class ParsedURI:
 @dataclass
 class ValidationResult:
     """URI 验证结果"""
+
     is_valid: bool
     errors: list[str]
     warnings: list[str]
 
     @classmethod
-    def success(cls) -> 'ValidationResult':
+    def success(cls) -> "ValidationResult":
         return cls(is_valid=True, errors=[], warnings=[])
 
     @classmethod
-    def failure(cls, errors: list[str], warnings: list[str] = None) -> 'ValidationResult':
-        return cls(
-            is_valid=False,
-            errors=errors,
-            warnings=warnings or []
-        )
+    def failure(cls, errors: list[str], warnings: list[str] = None) -> "ValidationResult":
+        return cls(is_valid=False, errors=errors, warnings=warnings or [])
 
 
 class IURIParser(ABC):
@@ -152,18 +152,18 @@ class URIParser(IURIParser):
 
     # URI 模式定义
     URI_PATTERN = re.compile(
-        r'^bos://'
-        r'(?P<ring>R[0-5])/'           # 环层级：R0-R5
-        r'(?P<domain>(sys|l[0-4]))/'   # 域层级：sys, l0-l4
-        r'(?P<organ>[a-z][a-z0-9_-]*)'  # 器官名：小写，字母开头，支持中划线
-        r'(:(?P<interface>[a-z][a-z0-9_-]*|__default__))?$',  # 接口名：可选，支持中划线或__default__
-        re.IGNORECASE
+        r"^bos://"
+        r"(?P<ring>R[0-5])/"  # 环层级：R0-R5
+        r"(?P<domain>(sys|l[0-4]))/"  # 域层级：sys, l0-l4
+        r"(?P<organ>[a-z][a-z0-9_-]*)"  # 器官名：小写，字母开头，支持中划线
+        r"(:(?P<interface>[a-z][a-z0-9_-]*|__default__))?$",  # 接口名：可选，支持中划线或__default__
+        re.IGNORECASE,
     )
 
     # 命名约束
     ORGAN_MAX_LENGTH = 64
     INTERFACE_MAX_LENGTH = 64
-    RESERVED_NAMES = {'sys', 'core', 'kernel', 'init', 'boot'}
+    RESERVED_NAMES = {"sys", "core", "kernel", "init", "boot"}
 
     def __init__(self, schema_path: Optional[str] = None):
         """
@@ -195,10 +195,10 @@ class URIParser(IURIParser):
             )
 
         # 提取组件
-        ring_str = match.group('ring').upper()
-        domain_str = match.group('domain').lower()
-        organ = match.group('organ')
-        interface = match.group('interface') or '__default__'
+        ring_str = match.group("ring").upper()
+        domain_str = match.group("domain").lower()
+        organ = match.group("organ")
+        interface = match.group("interface") or "__default__"
 
         # 转换为枚举
         try:
@@ -220,7 +220,7 @@ class URIParser(IURIParser):
             organ=organ,
             interface=interface,
             raw_uri=uri,
-            normalized_uri=normalized
+            normalized_uri=normalized,
         )
 
     def validate(self, uri: str) -> ValidationResult:
@@ -268,27 +268,27 @@ class URIParser(IURIParser):
 
         # 统一小写（bos:// 前缀保留）- 支持大小写不敏感
         uri_lower = uri.lower()
-        if uri_lower.startswith('bos://'):
-            prefix = 'bos://'
+        if uri_lower.startswith("bos://"):
+            prefix = "bos://"
             rest = uri[6:].lower()
             # 移除冗余斜杠，但保留第一个斜杠作为分隔符
-            rest = rest.lstrip('/')
+            rest = rest.lstrip("/")
             # 将多个连续斜杠替换为单个
-            rest = re.sub(r'/+', '/', rest)
+            rest = re.sub(r"/+", "/", rest)
             uri = prefix + rest
         else:
             uri = uri_lower
             # 移除冗余斜杠
-            uri = re.sub(r'/+', '/', uri)
+            uri = re.sub(r"/+", "/", uri)
 
         # 确保格式正确 - 检查最后一部分是否有接口
         # 格式：bos://ring/domain/organ:interface
         # 需要检查 / 之后的部分是否有:
-        parts = uri.split('/')
-        last_part = parts[-1] if parts else ''
-        if ':' not in last_part:
+        parts = uri.split("/")
+        last_part = parts[-1] if parts else ""
+        if ":" not in last_part:
             # 如果没有接口部分，添加默认接口
-            uri = uri + ':__default__'
+            uri = uri + ":__default__"
 
         return uri
 
@@ -298,19 +298,19 @@ class URIParser(IURIParser):
 
         # 验证组件
         ring_upper = ring.upper()
-        if not re.match(r'^R[0-5]$', ring_upper):
+        if not re.match(r"^R[0-5]$", ring_upper):
             raise URISchemaViolation(f"无效的环层级：{ring}")
 
         domain_lower = domain.lower()
-        if domain_lower not in {'sys', 'l0', 'l1', 'l2', 'l3', 'l4'}:
+        if domain_lower not in {"sys", "l0", "l1", "l2", "l3", "l4"}:
             raise URISchemaViolation(f"无效的域层级：{domain}")
 
         organ_lower = organ.lower()
-        if not re.match(r'^[a-z][a-z0-9_-]*$', organ_lower):
+        if not re.match(r"^[a-z][a-z0-9_-]*$", organ_lower):
             raise URISchemaViolation(f"无效的器官名：{organ}")
 
         interface_lower = interface.lower()
-        if not re.match(r'^[a-z][a-z0-9_-]*$', interface_lower):
+        if not re.match(r"^[a-z][a-z0-9_-]*$", interface_lower):
             raise URISchemaViolation(f"无效的接口名：{interface}")
 
         return f"bos://{ring_upper}/{domain_lower}/{organ_lower}:{interface_lower}"
@@ -319,24 +319,26 @@ class URIParser(IURIParser):
         """加载 Schema 定义"""
         # 默认 Schema
         schema = {
-            'pattern': r'^bos://(R[0-5])/(sys|l[0-4])/([a-z][a-z0-9_]*)(:([a-z][a-z0-9_]*))?$',
-            'constraints': {
-                'ring': {'enum': ['R0', 'R1', 'R2', 'R3', 'R4', 'R5']},
-                'domain': {'enum': ['sys', 'l0', 'l1', 'l2', 'l3', 'l4']},
-                'organ': {'pattern': r'^[a-z][a-z0-9_]*$', 'maxLength': 64},
-                'interface': {'pattern': r'^[a-z][a-z0-9_]*$', 'maxLength': 64}
-            }
+            "pattern": r"^bos://(R[0-5])/(sys|l[0-4])/([a-z][a-z0-9_]*)(:([a-z][a-z0-9_]*))?$",
+            "constraints": {
+                "ring": {"enum": ["R0", "R1", "R2", "R3", "R4", "R5"]},
+                "domain": {"enum": ["sys", "l0", "l1", "l2", "l3", "l4"]},
+                "organ": {"pattern": r"^[a-z][a-z0-9_]*$", "maxLength": 64},
+                "interface": {"pattern": r"^[a-z][a-z0-9_]*$", "maxLength": 64},
+            },
         }
 
         # 如果指定了自定义 Schema 路径，加载并合并
         if self._schema_path:
             try:
                 import yaml
-                with open(self._schema_path, 'r') as f:
+
+                with open(self._schema_path) as f:
                     custom_schema = yaml.safe_load(f)
                     schema = self._merge_schema(schema, custom_schema)
             except Exception as e:
                 import warnings
+
                 warnings.warn(f"无法加载自定义 Schema: {e}")
 
         return schema
@@ -360,9 +362,9 @@ class URIParser(IURIParser):
             raise URISchemaViolation(f"器官名 '{organ}' 是保留名称，不可使用")
 
         # 检查非法前缀 - 但允许__default__ 作为默认接口
-        if organ.startswith('_') or (interface.startswith('_') and interface != '__default__'):
+        if organ.startswith("_") or (interface.startswith("_") and interface != "__default__"):
             raise URISchemaViolation("名称不能以下划线开头")
 
         # 检查下划线结尾 - 但允许__default__ 作为默认接口
-        if (organ.endswith('_') or (interface.endswith('_') and interface != '__default__')):
+        if organ.endswith("_") or (interface.endswith("_") and interface != "__default__"):
             raise URISchemaViolation("名称不能以下划线结尾")

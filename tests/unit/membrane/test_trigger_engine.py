@@ -1,15 +1,13 @@
-# -*- coding: utf-8 -*-
 """
 TriggerEngine 单元测试
 """
 
-import pytest
-from datetime import datetime
-from unittest.mock import Mock, MagicMock
 
-from nucleus.Z_Spore.membrane.models import Operation
+import pytest
+
 from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator
-from nucleus.Z_Spore.membrane.trigger_engine import TriggerEngine, HookPhase, HookRegistration
+from nucleus.Z_Spore.membrane.models import Operation
+from nucleus.Z_Spore.membrane.trigger_engine import HookPhase, HookRegistration, TriggerEngine
 
 
 class TestHookPhase:
@@ -34,7 +32,7 @@ class TestHookRegistration:
             phase=HookPhase.PRE_WRITE,
             handler=handler,
             priority=10,
-            filter_condition="source == 'admin'"
+            filter_condition="source == 'admin'",
         )
 
         assert registration.phase == HookPhase.PRE_WRITE
@@ -63,7 +61,7 @@ class TestTriggerEngine:
             source="D_Execution/task_manager",
             target="D_Memory/memory_manager",
             operation_type="call",
-            payload={"key": "value"}
+            payload={"key": "value"},
         )
 
     def test_engine_initialization(self, validator, engine):
@@ -89,6 +87,7 @@ class TestTriggerEngine:
 
     def test_on_access_hook_reject(self, engine, sample_operation):
         """测试 ON_ACCESS 钩子拒绝"""
+
         def reject_handler(op):
             return False
 
@@ -116,6 +115,7 @@ class TestTriggerEngine:
 
     def test_pre_write_hook_reject(self, engine, sample_operation):
         """测试 PRE_WRITE 钩子拒绝"""
+
         def reject_handler(op):
             return False
 
@@ -145,15 +145,15 @@ class TestTriggerEngine:
         execution_order = []
 
         def low_priority_handler(op):
-            execution_order.append('low')
+            execution_order.append("low")
             return True
 
         def high_priority_handler(op):
-            execution_order.append('high')
+            execution_order.append("high")
             return True
 
         def medium_priority_handler(op):
-            execution_order.append('medium')
+            execution_order.append("medium")
             return True
 
         engine.register_hook(HookPhase.ON_ACCESS, low_priority_handler, priority=1)
@@ -163,7 +163,7 @@ class TestTriggerEngine:
         engine.on_access(sample_operation)
 
         # 优先级高的先执行
-        assert execution_order == ['high', 'medium', 'low']
+        assert execution_order == ["high", "medium", "low"]
 
     def test_hook_filter_condition(self, engine, sample_operation):
         """测试钩子过滤条件"""
@@ -176,22 +176,19 @@ class TestTriggerEngine:
 
         # 注册带过滤条件的钩子
         engine.register_hook(
-            HookPhase.ON_ACCESS,
-            conditional_handler,
-            filter_condition="source_layer == 'L4'"
+            HookPhase.ON_ACCESS, conditional_handler, filter_condition="source_layer == 'L4'"
         )
 
         # 条件满足
         context_l4 = {"source_layer": "L4"}
-        assert engine._validator.check_trigger_condition(
-            "source_layer == 'L4'", context_l4) is True
+        assert engine._validator.check_trigger_condition("source_layer == 'L4'", context_l4) is True
 
         # 条件不满足
         context_l3 = {"source_layer": "L3"}
-        assert engine._validator.check_trigger_condition(
-            "source_layer == 'L3'", context_l3) is True
-        assert engine._validator.check_trigger_condition(
-            "source_layer == 'L4'", context_l3) is False
+        assert engine._validator.check_trigger_condition("source_layer == 'L3'", context_l3) is True
+        assert (
+            engine._validator.check_trigger_condition("source_layer == 'L4'", context_l3) is False
+        )
 
     def test_trigger_execution(self, validator, engine):
         """测试触发器执行"""
@@ -206,19 +203,19 @@ class TestTriggerEngine:
 
         # 加载包含触发器的规范
         spec_data = {
-            'name': 'trigger_test_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [],
-            'triggers': [
+            "name": "trigger_test_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [],
+            "triggers": [
                 {
-                    'id': 'test_trigger',
-                    'name': 'test',
-                    'trigger_type': 'on_access',
-                    'condition': 'action == "write"',
-                    'action': 'log'
+                    "id": "test_trigger",
+                    "name": "test",
+                    "trigger_type": "on_access",
+                    "condition": 'action == "write"',
+                    "action": "log",
                 }
-            ]
+            ],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
@@ -235,19 +232,19 @@ class TestTriggerEngine:
         validator.register_trigger_handler("test_trigger", lambda ctx: "ok")
 
         spec_data = {
-            'name': 'trigger_test_spec2',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [],
-            'triggers': [
+            "name": "trigger_test_spec2",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [],
+            "triggers": [
                 {
-                    'id': 'test_trigger',
-                    'name': 'test',
-                    'trigger_type': 'on_access',
-                    'condition': 'action == "write"',
-                    'action': 'log'
+                    "id": "test_trigger",
+                    "name": "test",
+                    "trigger_type": "on_access",
+                    "condition": 'action == "write"',
+                    "action": "log",
                 }
-            ]
+            ],
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
@@ -299,6 +296,7 @@ class TestTriggerEngine:
 
     def test_hook_exception_handling(self, engine, sample_operation):
         """测试钩子异常处理"""
+
         def error_handler(op):
             raise Exception("Handler error")
 
@@ -310,6 +308,7 @@ class TestTriggerEngine:
 
     def test_hook_exception_handling_post_write(self, engine, sample_operation):
         """测试 POST_WRITE 钩子异常处理"""
+
         def error_handler(op):
             raise Exception("Handler error")
 
@@ -322,12 +321,12 @@ class TestTriggerEngine:
         """测试上下文构建"""
         context = engine._build_context(sample_operation)
 
-        assert context['operation_id'] == "op_test"
-        assert context['source'] == "D_Execution/task_manager"
-        assert context['target'] == "D_Memory/memory_manager"
-        assert context['operation_type'] == "call"
-        assert context['payload'] == {"key": "value"}
-        assert 'timestamp' in context
+        assert context["operation_id"] == "op_test"
+        assert context["source"] == "D_Execution/task_manager"
+        assert context["target"] == "D_Memory/memory_manager"
+        assert context["operation_type"] == "call"
+        assert context["payload"] == {"key": "value"}
+        assert "timestamp" in context
 
     def test_multiple_hooks_same_phase(self, engine, sample_operation):
         """测试同一阶段的多个钩子"""
@@ -392,6 +391,7 @@ class TestTriggerEngine:
 
         def register_and_execute(thread_id):
             try:
+
                 def handler(op):
                     return True
 
@@ -428,26 +428,21 @@ class TestTriggerEngineIntegration:
 
         # 加载规范
         spec_data = {
-            'name': 'integration_spec',
-            'version': '1.0.0',
-            'authority': 'test',
-            'constraints': [
+            "name": "integration_spec",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [
+                {"id": "MEM-INT-001", "name": "naming", "type": "naming", "rule": r"^[A-Z].*$"}
+            ],
+            "triggers": [
                 {
-                    'id': 'MEM-INT-001',
-                    'name': 'naming',
-                    'type': 'naming',
-                    'rule': r'^[A-Z].*$'
+                    "id": "TRG-INT-001",
+                    "name": "audit",
+                    "trigger_type": "post_write",
+                    "condition": "True",
+                    "action": "log",
                 }
             ],
-            'triggers': [
-                {
-                    'id': 'TRG-INT-001',
-                    'name': 'audit',
-                    'trigger_type': 'post_write',
-                    'condition': 'True',
-                    'action': 'log'
-                }
-            ]
         }
 
         validator.load_membrane_spec_from_dict(spec_data)
@@ -456,10 +451,7 @@ class TestTriggerEngineIntegration:
         audit_log = []
 
         def audit_handler(op):
-            audit_log.append({
-                'operation': op.id,
-                'source': op.source
-            })
+            audit_log.append({"operation": op.id, "source": op.source})
             return True
 
         engine.register_hook(HookPhase.POST_WRITE, audit_handler)
@@ -470,7 +462,7 @@ class TestTriggerEngineIntegration:
             source="ValidSource",
             target="ValidTarget",
             operation_type="write",
-            payload={}
+            payload={},
         )
 
         # ON_ACCESS
@@ -484,4 +476,4 @@ class TestTriggerEngineIntegration:
 
         # 验证审计日志
         assert len(audit_log) == 1
-        assert audit_log[0]['operation'] == "op_integration"
+        assert audit_log[0]["operation"] == "op_integration"

@@ -2,22 +2,21 @@
 Symphony Protocol 模型测试
 """
 
-import pytest
 from datetime import datetime
+
 from organs.D_Execution.organs.symphony.models import (
-    SymphonyStage,
-    StageTransition,
-    TransitionCondition,
-    StageInvariant,
-    TransitionResult,
-    StageOutput,
     AgentCapability,
     AgentProfile,
-    TaskRequirement,
-    TriggerType,
-    Trigger,
-    TriggerResult,
     MatchResult,
+    StageInvariant,
+    StageOutput,
+    StageTransition,
+    SymphonyStage,
+    TaskRequirement,
+    TransitionCondition,
+    TransitionResult,
+    Trigger,
+    TriggerType,
 )
 
 
@@ -62,9 +61,9 @@ class TestTransitionCondition:
         """测试条件创建"""
         condition = TransitionCondition(
             name="test_condition",
-            predicate=lambda ctx: ctx.get('value', 0) >= 0.5,
+            predicate=lambda ctx: ctx.get("value", 0) >= 0.5,
             threshold=0.5,
-            description="测试条件"
+            description="测试条件",
         )
 
         assert condition.name == "test_condition"
@@ -75,11 +74,11 @@ class TestTransitionCondition:
         """测试条件评估"""
         condition = TransitionCondition(
             name="test_condition",
-            predicate=lambda ctx: ctx.get('value', 0) >= 0.5,
+            predicate=lambda ctx: ctx.get("value", 0) >= 0.5,
         )
 
-        assert condition.predicate({'value': 0.6}) is True
-        assert condition.predicate({'value': 0.4}) is False
+        assert condition.predicate({"value": 0.6}) is True
+        assert condition.predicate({"value": 0.4}) is False
         assert condition.predicate({}) is False
 
 
@@ -90,8 +89,8 @@ class TestStageInvariant:
         """测试不变量创建"""
         invariant = StageInvariant(
             name="test_invariant",
-            predicate=lambda ctx: ctx.get('stable', False),
-            violation_action="WARN"
+            predicate=lambda ctx: ctx.get("stable", False),
+            violation_action="WARN",
         )
 
         assert invariant.name == "test_invariant"
@@ -101,11 +100,11 @@ class TestStageInvariant:
         """测试不变量评估"""
         invariant = StageInvariant(
             name="test_invariant",
-            predicate=lambda ctx: ctx.get('stable', False),
+            predicate=lambda ctx: ctx.get("stable", False),
         )
 
-        assert invariant.predicate({'stable': True}) is True
-        assert invariant.predicate({'stable': False}) is False
+        assert invariant.predicate({"stable": True}) is True
+        assert invariant.predicate({"stable": False}) is False
 
 
 class TestTransitionResult:
@@ -118,7 +117,7 @@ class TestTransitionResult:
             from_stage=SymphonyStage.ANCHORING,
             to_stage=SymphonyStage.SCAFFOLDING,
             conditions_met=["condition1", "condition2"],
-            message="成功转换"
+            message="成功转换",
         )
 
         assert result.success is True
@@ -134,7 +133,7 @@ class TestTransitionResult:
             from_stage=SymphonyStage.ANCHORING,
             to_stage=SymphonyStage.SCAFFOLDING,
             conditions_failed=["condition1"],
-            message="条件未满足"
+            message="条件未满足",
         )
 
         assert result.success is False
@@ -148,15 +147,15 @@ class TestStageOutput:
         """测试阶段输出创建"""
         output = StageOutput(
             stage=SymphonyStage.ANCHORING,
-            artifacts=[{'type': 'document', 'name': 'context.md'}],
-            metadata={'author': 'test'},
-            quality_metrics={'completeness': 0.95}
+            artifacts=[{"type": "document", "name": "context.md"}],
+            metadata={"author": "test"},
+            quality_metrics={"completeness": 0.95},
         )
 
         assert output.stage == SymphonyStage.ANCHORING
         assert len(output.artifacts) == 1
-        assert output.metadata['author'] == 'test'
-        assert output.quality_metrics['completeness'] == 0.95
+        assert output.metadata["author"] == "test"
+        assert output.quality_metrics["completeness"] == 0.95
 
 
 class TestAgentCapability:
@@ -177,12 +176,9 @@ class TestAgentProfile:
         """测试 Agent 画像创建"""
         profile = AgentProfile(
             agent_id="agent_001",
-            capabilities={
-                AgentCapability.CODE_GENERATION: 0.9,
-                AgentCapability.CODE_REVIEW: 0.7
-            },
+            capabilities={AgentCapability.CODE_GENERATION: 0.9, AgentCapability.CODE_REVIEW: 0.7},
             current_load=0.3,
-            specialization="backend"
+            specialization="backend",
         )
 
         assert profile.agent_id == "agent_001"
@@ -194,10 +190,7 @@ class TestAgentProfile:
         """测试综合能力评分"""
         profile = AgentProfile(
             agent_id="agent_001",
-            capabilities={
-                AgentCapability.CODE_GENERATION: 0.9,
-                AgentCapability.CODE_REVIEW: 0.7
-            }
+            capabilities={AgentCapability.CODE_GENERATION: 0.9, AgentCapability.CODE_REVIEW: 0.7},
         )
 
         expected_score = (0.9 + 0.7) / 2
@@ -216,13 +209,10 @@ class TestTaskRequirement:
         """测试任务需求创建"""
         task = TaskRequirement(
             task_id="task_001",
-            required_capabilities={
-                AgentCapability.CODE_GENERATION,
-                AgentCapability.TEST_WRITING
-            },
+            required_capabilities={AgentCapability.CODE_GENERATION, AgentCapability.TEST_WRITING},
             complexity=7,
             priority=8,
-            estimated_effort=6.0
+            estimated_effort=6.0,
         )
 
         assert task.task_id == "task_001"
@@ -251,10 +241,10 @@ class TestTrigger:
             id="trigger_001",
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
-            condition=lambda ctx: ctx.get('value', 0) >= 0.5,
+            condition=lambda ctx: ctx.get("value", 0) >= 0.5,
             action=lambda: "action_result",
             priority=100,
-            enabled=True
+            enabled=True,
         )
 
         assert trigger.id == "trigger_001"
@@ -269,12 +259,12 @@ class TestTrigger:
             id="trigger_001",
             name="Test Trigger",
             trigger_type=TriggerType.CONDITION_MET,
-            condition=lambda ctx: ctx.get('value', 0) >= 0.5,
-            action=lambda: "result"
+            condition=lambda ctx: ctx.get("value", 0) >= 0.5,
+            action=lambda: "result",
         )
 
-        assert trigger.condition({'value': 0.6}) is True
-        assert trigger.condition({'value': 0.4}) is False
+        assert trigger.condition({"value": 0.6}) is True
+        assert trigger.condition({"value": 0.4}) is False
 
 
 class TestMatchResult:
@@ -287,11 +277,11 @@ class TestMatchResult:
             agent_id="agent_001",
             score=0.85,
             score_breakdown={
-                'capability': 0.9,
-                'performance': 0.8,
-                'load': 0.85,
-                'specialization': 0.8
-            }
+                "capability": 0.9,
+                "performance": 0.8,
+                "load": 0.85,
+                "specialization": 0.8,
+            },
         )
 
         assert result.task_id == "task_001"

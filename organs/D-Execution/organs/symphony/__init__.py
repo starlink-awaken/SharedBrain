@@ -41,78 +41,74 @@ Symphony Protocol - 多 Agent 协同状态机
     ```
 """
 
+from .agent_matcher import (
+    AgentMatcher,
+    create_agent_profile,
+    create_task_requirement,
+)
 from .models import (
-    SymphonyStage,
-    StageTransition,
-    TransitionCondition,
-    StageInvariant,
-    TransitionResult,
-    StageOutput,
-    StageHistoryEntry,
     AgentCapability,
     AgentProfile,
+    MatchResult,
+    StageHistoryEntry,
+    StageInvariant,
+    StageOutput,
+    StageTransition,
+    SymphonyStage,
     TaskRequirement,
-    TriggerType,
+    TransitionCondition,
+    TransitionResult,
     Trigger,
     TriggerResult,
-    MatchResult,
+    TriggerType,
 )
-
-from .state_machine import SymphonyStateMachine
-
 from .stage_manager import (
-    StageManager,
     AnchoringStageHelper,
-    ScaffoldingStageHelper,
     ImplementationStageHelper,
     PolishingStageHelper,
+    ScaffoldingStageHelper,
+    StageManager,
 )
-
+from .state_machine import SymphonyStateMachine
 from .trigger_engine import (
     TriggerEngine,
     create_default_triggers,
     setup_trigger_engine,
 )
 
-from .agent_matcher import (
-    AgentMatcher,
-    create_agent_profile,
-    create_task_requirement,
-)
-
 __all__ = [
     # Enums
-    'SymphonyStage',
-    'StageTransition',
-    'AgentCapability',
-    'TriggerType',
+    "SymphonyStage",
+    "StageTransition",
+    "AgentCapability",
+    "TriggerType",
     # Data Classes
-    'TransitionCondition',
-    'StageInvariant',
-    'TransitionResult',
-    'StageOutput',
-    'StageHistoryEntry',
-    'AgentProfile',
-    'TaskRequirement',
-    'Trigger',
-    'TriggerResult',
-    'MatchResult',
+    "TransitionCondition",
+    "StageInvariant",
+    "TransitionResult",
+    "StageOutput",
+    "StageHistoryEntry",
+    "AgentProfile",
+    "TaskRequirement",
+    "Trigger",
+    "TriggerResult",
+    "MatchResult",
     # Core Classes
-    'SymphonyStateMachine',
-    'StageManager',
-    'TriggerEngine',
-    'AgentMatcher',
+    "SymphonyStateMachine",
+    "StageManager",
+    "TriggerEngine",
+    "AgentMatcher",
     # Stage Helpers
-    'AnchoringStageHelper',
-    'ScaffoldingStageHelper',
-    'ImplementationStageHelper',
-    'PolishingStageHelper',
+    "AnchoringStageHelper",
+    "ScaffoldingStageHelper",
+    "ImplementationStageHelper",
+    "PolishingStageHelper",
     # Factory Functions
-    'create_default_triggers',
-    'setup_trigger_engine',
-    'create_agent_profile',
-    'create_task_requirement',
+    "create_default_triggers",
+    "setup_trigger_engine",
+    "create_agent_profile",
+    "create_task_requirement",
 ]
 
-__version__ = '1.0.0'
-__author__ = 'SharedBrain Team'
+__version__ = "1.0.0"
+__author__ = "SharedBrain Team"

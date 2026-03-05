@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Membrane 验证器核心实现
 
@@ -12,21 +11,21 @@ Membrane 验证器核心实现
 可扩展：支持自定义约束处理器
 """
 
-import re
 import logging
+import re
 import threading
-import importlib
-from typing import Any, Callable, Dict, List, Optional
+from collections.abc import Callable
 from datetime import datetime
-from pathlib import Path
+from typing import Any, Optional
 
+from .exceptions import InvalidSpecError
 from .models import (
-    Constraint, ConstraintType, Trigger, TriggerType,
-    MembraneSpec, ValidationResult, Operation
-)
-from .exceptions import (
-    MembraneViolationError, ConstraintViolationError,
-    InvalidSpecError
+    Constraint,
+    ConstraintType,
+    MembraneSpec,
+    Operation,
+    Trigger,
+    ValidationResult,
 )
 
 logger = logging.getLogger(__name__)
@@ -47,10 +46,10 @@ class MembraneValidator:
     """
 
     def __init__(self):
-        self._specs: Dict[str, MembraneSpec] = {}
-        self._constraint_handlers: Dict[ConstraintType, Callable] = {}
-        self._trigger_handlers: Dict[str, Callable] = {}
-        self._violations: List[ValidationResult] = []
+        self._specs: dict[str, MembraneSpec] = {}
+        self._constraint_handlers: dict[ConstraintType, Callable] = {}
+        self._trigger_handlers: dict[str, Callable] = {}
+        self._violations: list[ValidationResult] = []
         self._lock = threading.RLock()
         self._register_builtin_handlers()
 
@@ -81,7 +80,7 @@ class MembraneValidator:
         logger.info(f"Loaded membrane spec: {spec.name} v{spec.version}")
         return spec
 
-    def load_membrane_spec_from_dict(self, spec_data: Dict) -> MembraneSpec:
+    def load_membrane_spec_from_dict(self, spec_data: dict) -> MembraneSpec:
         """
         从字典加载膜规范
 
@@ -126,10 +125,7 @@ class MembraneValidator:
 
         if not applicable_specs:
             # 没有适用规范，默认放行
-            return ValidationResult(
-                success=True,
-                message="No applicable membrane spec"
-            )
+            return ValidationResult(success=True, message="No applicable membrane spec")
 
         # 验证所有适用约束
         for spec in applicable_specs:
@@ -140,7 +136,7 @@ class MembraneValidator:
 
         return ValidationResult(success=True, message="Operation validated")
 
-    def check_trigger_condition(self, trigger: str, context: Dict) -> bool:
+    def check_trigger_condition(self, trigger: str, context: dict) -> bool:
         """
         检查触发器条件
 
@@ -172,7 +168,7 @@ class MembraneValidator:
 
         return self._evaluate_condition(trigger_obj.condition, context)
 
-    def get_violations(self, since: Optional[datetime] = None) -> List[ValidationResult]:
+    def get_violations(self, since: Optional[datetime] = None) -> list[ValidationResult]:
         """
         获取违规记录
 
@@ -185,8 +181,9 @@ class MembraneValidator:
         with self._lock:
             if since is None:
                 return list(self._violations)
-            return [v for v in self._violations
-                    if v.details.get('timestamp', datetime.min) >= since]
+            return [
+                v for v in self._violations if v.details.get("timestamp", datetime.min) >= since
+            ]
 
     def clear_violations(self) -> int:
         """
@@ -200,8 +197,9 @@ class MembraneValidator:
             self._violations.clear()
             return count
 
-    def register_constraint_handler(self, constraint_type: ConstraintType,
-                                    handler: Callable) -> None:
+    def register_constraint_handler(
+        self, constraint_type: ConstraintType, handler: Callable
+    ) -> None:
         """
         注册自定义约束处理器
 
@@ -223,7 +221,7 @@ class MembraneValidator:
         self._trigger_handlers[trigger_id] = handler
         logger.info(f"Registered trigger handler for {trigger_id}")
 
-    def execute_trigger(self, trigger_id: str, context: Dict) -> Any:
+    def execute_trigger(self, trigger_id: str, context: dict) -> Any:
         """
         执行触发器
 
@@ -245,7 +243,7 @@ class MembraneValidator:
             logger.error(f"Trigger {trigger_id} failed: {e}")
             return None
 
-    def get_loaded_specs(self) -> List[str]:
+    def get_loaded_specs(self) -> list[str]:
         """获取已加载的规范名称列表"""
         with self._lock:
             return list(self._specs.keys())
@@ -271,7 +269,7 @@ class MembraneValidator:
         self._constraint_handlers[ConstraintType.RESOURCE_LIMIT] = self._check_resource
         self._constraint_handlers[ConstraintType.TEMPORAL] = self._check_temporal
 
-    def _get_applicable_specs(self, source: str, target: str) -> List[MembraneSpec]:
+    def _get_applicable_specs(self, source: str, target: str) -> list[MembraneSpec]:
         """
         获取适用的膜规范
 
@@ -281,8 +279,7 @@ class MembraneValidator:
         with self._lock:
             return list(self._specs.values())
 
-    def _validate_constraints(self, spec: MembraneSpec,
-                              op: Operation) -> ValidationResult:
+    def _validate_constraints(self, spec: MembraneSpec, op: Operation) -> ValidationResult:
         """验证操作是否符合规范约束"""
         for constraint in spec.constraints:
             if not constraint.enabled:
@@ -299,8 +296,7 @@ class MembraneValidator:
 
         return ValidationResult(success=True)
 
-    def _check_naming(self, constraint: Constraint,
-                      op: Operation) -> ValidationResult:
+    def _check_naming(self, constraint: Constraint, op: Operation) -> ValidationResult:
         """
         命名约束检查
 
@@ -312,19 +308,18 @@ class MembraneValidator:
                 success=False,
                 constraint_id=constraint.id,
                 message=f"Source '{op.source}' violates naming rule: {constraint.message}",
-                severity=constraint.severity
+                severity=constraint.severity,
             )
         if not re.match(pattern, op.target):
             return ValidationResult(
                 success=False,
                 constraint_id=constraint.id,
                 message=f"Target '{op.target}' violates naming rule: {constraint.message}",
-                severity=constraint.severity
+                severity=constraint.severity,
             )
         return ValidationResult(success=True)
 
-    def _check_dependency(self, constraint: Constraint,
-                          op: Operation) -> ValidationResult:
+    def _check_dependency(self, constraint: Constraint, op: Operation) -> ValidationResult:
         """
         依赖约束检查
 
@@ -340,13 +335,12 @@ class MembraneValidator:
                     constraint_id=constraint.id,
                     message="L4 域之间禁止直接调用，必须通过 DomainBus",
                     severity=constraint.severity,
-                    details={"source": op.source, "target": op.target}
+                    details={"source": op.source, "target": op.target},
                 )
 
         return ValidationResult(success=True)
 
-    def _check_access(self, constraint: Constraint,
-                      op: Operation) -> ValidationResult:
+    def _check_access(self, constraint: Constraint, op: Operation) -> ValidationResult:
         """
         访问控制检查
 
@@ -366,13 +360,12 @@ class MembraneValidator:
                     constraint_id=constraint.id,
                     message=f"Access denied by rule: {constraint.message}",
                     severity=constraint.severity,
-                    details={"target": op.target}
+                    details={"target": op.target},
                 )
 
         return ValidationResult(success=True)
 
-    def _check_resource(self, constraint: Constraint,
-                        op: Operation) -> ValidationResult:
+    def _check_resource(self, constraint: Constraint, op: Operation) -> ValidationResult:
         """
         资源限制检查
 
@@ -385,23 +378,22 @@ class MembraneValidator:
         # 解析资源限制规则
         if "max_energy_per_call" in rule:
             # 提取限制值
-            match = re.search(r'max_energy_per_call:\s*([\d.]+)', rule)
+            match = re.search(r"max_energy_per_call:\s*([\d.]+)", rule)
             if match:
                 limit = float(match.group(1))
-                current = op.payload.get('energy', 0)
+                current = op.payload.get("energy", 0)
                 if current > limit:
                     return ValidationResult(
                         success=False,
                         constraint_id=constraint.id,
                         message=f"Resource limit exceeded: energy {current} > {limit}",
                         severity=constraint.severity,
-                        details={"resource": "energy", "current": current, "limit": limit}
+                        details={"resource": "energy", "current": current, "limit": limit},
                     )
 
         return ValidationResult(success=True)
 
-    def _check_temporal(self, constraint: Constraint,
-                        op: Operation) -> ValidationResult:
+    def _check_temporal(self, constraint: Constraint, op: Operation) -> ValidationResult:
         """
         时间约束检查
 
@@ -420,7 +412,7 @@ class MembraneValidator:
                         return t
         return None
 
-    def _evaluate_condition(self, condition: str, context: Dict) -> bool:
+    def _evaluate_condition(self, condition: str, context: dict) -> bool:
         """
         评估条件表达式
 
@@ -451,11 +443,13 @@ class MembraneValidator:
     def _record_violation(self, result: ValidationResult) -> None:
         """记录违规"""
         with self._lock:
-            result.details['timestamp'] = datetime.now()
+            result.details["timestamp"] = datetime.now()
             self._violations.append(result)
 
             # 限制历史记录数量
             if len(self._violations) > 10000:
                 self._violations = self._violations[-5000:]
 
-            logger.warning(f"Membrane violation recorded: {result.constraint_id} - {result.message}")
+            logger.warning(
+                f"Membrane violation recorded: {result.constraint_id} - {result.message}"
+            )

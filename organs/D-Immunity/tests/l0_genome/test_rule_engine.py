@@ -11,28 +11,29 @@ L0-Genome 规则引擎单元测试
 覆盖率目标：> 80%
 """
 
-import pytest
+import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-import sys
+
+import pytest
 
 # 添加项目路径
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from organs.D_Immunity.organs.l0_genome.interceptor import RuleInterceptor
 from organs.D_Immunity.organs.l0_genome.models import (
+    Action,
+    ConstraintType,
     Rule,
     RuleLayer,
-    ConstraintType,
-    ViolationSeverity,
     RuleViolation,
     ValidationResult,
-    Action,
+    ViolationSeverity,
 )
 from organs.D_Immunity.organs.l0_genome.rule_engine import RuleEngine
-from organs.D_Immunity.organs.l0_genome.interceptor import RuleInterceptor, URIRouteRuleInterceptor
-from organs.D_Immunity.organs.l0_genome.violation_logger import ViolationLogger
 from organs.D_Immunity.organs.l0_genome.signature_validator import SignatureValidator
+from organs.D_Immunity.organs.l0_genome.violation_logger import ViolationLogger
 
 
 class TestAction:
@@ -40,11 +41,7 @@ class TestAction:
 
     def test_action_creation(self):
         """测试创建动作"""
-        action = Action(
-            type="DELETE",
-            path="/api/data",
-            actor="test_agent"
-        )
+        action = Action(type="DELETE", path="/api/data", actor="test_agent")
 
         assert action.type == "DELETE"
         assert action.path == "/api/data"
@@ -60,7 +57,7 @@ class TestAction:
             params={"key": "value"},
             body={"data": "test"},
             actor="agent_001",
-            intent="create_resource"
+            intent="create_resource",
         )
 
         assert action.params["key"] == "value"
@@ -79,7 +76,7 @@ class TestRule:
             constraint_type=ConstraintType.FORBIDDEN,
             condition="action.type == 'DELETE'",
             severity=ViolationSeverity.HIGH,
-            description="Test forbidden rule"
+            description="Test forbidden rule",
         )
 
         assert rule.name == "Test Rule"
@@ -130,9 +127,7 @@ class TestValidationResult:
         """测试添加违规记录"""
         result = ValidationResult()
         violation = RuleViolation(
-            rule_id="RULE-001",
-            message="Test violation",
-            severity=ViolationSeverity.HIGH
+            rule_id="RULE-001", message="Test violation", severity=ViolationSeverity.HIGH
         )
 
         result.add_violation(violation)
@@ -164,7 +159,7 @@ class TestRuleEngine:
             name="Test Rule",
             layer=RuleLayer.L0,
             constraint_type=ConstraintType.FORBIDDEN,
-            condition="action.type == 'DELETE'"
+            condition="action.type == 'DELETE'",
         )
 
         rule_engine.register_rule(rule)
@@ -179,12 +174,12 @@ class TestRuleEngine:
             name="Forbidden DELETE",
             layer=RuleLayer.L0,
             constraint_type=ConstraintType.FORBIDDEN,
-            condition="action.type == 'DELETE'"
+            condition="action.type == 'DELETE'",
         )
         rule_engine.register_rule(rule)
 
         # 验证 READ 操作 (应该通过)
-        action = Action(type='READ', path='/data')
+        action = Action(type="READ", path="/data")
         result = rule_engine.validate_action(action)
 
         assert result.is_valid is True
@@ -197,12 +192,12 @@ class TestRuleEngine:
             name="Forbidden DELETE",
             layer=RuleLayer.L0,
             constraint_type=ConstraintType.FORBIDDEN,
-            condition="action.type == 'DELETE'"
+            condition="action.type == 'DELETE'",
         )
         rule_engine.register_rule(rule)
 
         # 验证 DELETE 操作 (应该失败)
-        action = Action(type='DELETE', path='/data')
+        action = Action(type="DELETE", path="/data")
         result = rule_engine.validate_action(action)
 
         assert result.is_valid is False
@@ -216,13 +211,13 @@ class TestRuleEngine:
             name="L0 Rule",
             layer=RuleLayer.L0,
             constraint_type=ConstraintType.FORBIDDEN,
-            condition="action.type == 'DELETE'"
+            condition="action.type == 'DELETE'",
         )
         l4_rule = Rule(
             name="L4 Rule",
             layer=RuleLayer.L4,
             constraint_type=ConstraintType.CONDITIONAL,
-            condition="action.type == 'UPDATE'"
+            condition="action.type == 'UPDATE'",
         )
 
         rule_engine.register_rule(l0_rule)
@@ -253,7 +248,7 @@ class TestRuleEnginePerformance:
                 name=f"Rule {i}",
                 layer=RuleLayer.L4,
                 constraint_type=ConstraintType.CONDITIONAL,
-                condition=f"action.type == 'ACTION_{i}'"
+                condition=f"action.type == 'ACTION_{i}'",
             )
             engine.register_rule(rule)
 
@@ -261,7 +256,7 @@ class TestRuleEnginePerformance:
 
     def test_validation_latency(self, loaded_engine):
         """测试验证延迟 (< 10ms)"""
-        action = Action(type='READ', path='/data')
+        action = Action(type="READ", path="/data")
 
         start_time = time.perf_counter()
 
@@ -291,7 +286,7 @@ class TestRuleInterceptor:
             name="Forbidden Action",
             layer=RuleLayer.L0,
             constraint_type=ConstraintType.FORBIDDEN,
-            condition="action.type == 'FORBIDDEN'"
+            condition="action.type == 'FORBIDDEN'",
         )
         engine.register_rule(rule)
 
@@ -303,7 +298,7 @@ class TestRuleInterceptor:
 
     def test_intercept_allowed_action(self, interceptor):
         """测试拦截允许的操作"""
-        action = Action(type='ALLOWED', path='/data')
+        action = Action(type="ALLOWED", path="/data")
         result = interceptor.intercept(action)
 
         assert result.is_valid is True
@@ -311,7 +306,7 @@ class TestRuleInterceptor:
 
     def test_intercept_forbidden_action(self, interceptor):
         """测试拦截禁止的操作"""
-        action = Action(type='FORBIDDEN', path='/data')
+        action = Action(type="FORBIDDEN", path="/data")
         result = interceptor.intercept(action)
 
         assert result.is_valid is False
@@ -319,19 +314,19 @@ class TestRuleInterceptor:
 
     def test_before_route_returns_none_on_valid(self, interceptor):
         """测试路由前拦截 - 允许时返回 None"""
-        action = Action(type='ALLOWED', path='/data')
+        action = Action(type="ALLOWED", path="/data")
         result = interceptor.before_route(action)
 
         assert result is None
 
     def test_before_route_returns_response_on_invalid(self, interceptor):
         """测试路由前拦截 - 违规时返回拒绝响应"""
-        action = Action(type='FORBIDDEN', path='/data')
+        action = Action(type="FORBIDDEN", path="/data")
         result = interceptor.before_route(action)
 
         assert result is not None
-        assert result['success'] is False
-        assert result['error'] == 'Rule Violation'
+        assert result["success"] is False
+        assert result["error"] == "Rule Violation"
 
     def test_disable_interceptor(self, interceptor):
         """测试禁用拦截器"""
@@ -339,7 +334,7 @@ class TestRuleInterceptor:
         assert interceptor.enabled is False
 
         # 禁用后应该允许所有操作
-        action = Action(type='FORBIDDEN', path='/data')
+        action = Action(type="FORBIDDEN", path="/data")
         result = interceptor.intercept(action)
 
         assert result.is_valid is True
@@ -367,7 +362,7 @@ class TestViolationLogger:
             rule_id="RULE-001",
             actor="test_agent",
             message="Test violation",
-            severity=ViolationSeverity.HIGH
+            severity=ViolationSeverity.HIGH,
         )
 
         logger.log(violation)
@@ -387,7 +382,7 @@ class TestViolationLogger:
                 rule_id=f"RULE-{i}",
                 actor=f"agent_{i}",
                 severity=ViolationSeverity.HIGH if i % 2 == 0 else ViolationSeverity.LOW,
-                message=f"Violation {i}"
+                message=f"Violation {i}",
             )
             logger.log(violation)
 
@@ -407,24 +402,20 @@ class TestViolationLogger:
                 rule_id=f"RULE-{i % 3}",
                 actor=f"agent_{i % 2}",
                 severity=ViolationSeverity.HIGH if i % 2 == 0 else ViolationSeverity.LOW,
-                message=f"Violation {i}"
+                message=f"Violation {i}",
             )
             logger.log(violation)
 
         stats = logger.get_statistics()
 
-        assert stats['total'] == 10
+        assert stats["total"] == 10
         # 统计信息使用 severity.value（小写）
-        assert 'high' in stats['by_severity'] or 'HIGH' in stats['by_severity']
-        assert 'low' in stats['by_severity'] or 'LOW' in stats['by_severity']
+        assert "high" in stats["by_severity"] or "HIGH" in stats["by_severity"]
+        assert "low" in stats["by_severity"] or "LOW" in stats["by_severity"]
 
     def test_mark_handled(self, logger):
         """测试标记为已处理"""
-        violation = RuleViolation(
-            rule_id="RULE-001",
-            actor="test_agent",
-            message="Test violation"
-        )
+        violation = RuleViolation(rule_id="RULE-001", actor="test_agent", message="Test violation")
         logger.log(violation)
 
         # 标记为已处理
@@ -441,7 +432,7 @@ class TestViolationLogger:
             rule_id="RULE-001",
             actor="test_agent",
             message="Test violation",
-            severity=ViolationSeverity.HIGH
+            severity=ViolationSeverity.HIGH,
         )
         logger.log(violation)
 
@@ -451,9 +442,7 @@ class TestViolationLogger:
         end_time = datetime.now() + timedelta(days=1)
 
         result_path = logger.export_audit_report(
-            start_time=start_time,
-            end_time=end_time,
-            output_path=str(report_path)
+            start_time=start_time, end_time=end_time, output_path=str(report_path)
         )
 
         assert Path(result_path).exists()
@@ -505,10 +494,7 @@ metadata:
         assert signature_file.exists()
 
         # 验证签名
-        is_valid = validator.verify_yaml_file(
-            str(yaml_file),
-            str(signature_file)
-        )
+        is_valid = validator.verify_yaml_file(str(yaml_file), str(signature_file))
         assert is_valid is True
 
     def test_verify_tampered_file(self, validator, tmp_path):
@@ -527,10 +513,7 @@ metadata:
         # 篡改文件
         yaml_file.write_text(yaml_content + "\n# Tampered")
 
-        is_valid = validator.verify_yaml_file(
-            str(yaml_file),
-            str(signature_file)
-        )
+        is_valid = validator.verify_yaml_file(str(yaml_file), str(signature_file))
         assert is_valid is False
 
     def test_generate_key_pair(self, validator, tmp_path):
@@ -541,18 +524,14 @@ metadata:
         private_key_path = tmp_path / "private.pem"
         public_key_path = tmp_path / "public.pem"
 
-        validator.generate_key_pair(
-            str(private_key_path),
-            str(public_key_path)
-        )
+        validator.generate_key_pair(str(private_key_path), str(public_key_path))
 
         assert private_key_path.exists()
         assert public_key_path.exists()
 
         # 使用生成的密钥测试签名
         validator_with_keys = SignatureValidator(
-            public_key_path=str(public_key_path),
-            private_key_path=str(private_key_path)
+            public_key_path=str(public_key_path), private_key_path=str(private_key_path)
         )
 
         content = b"Test content"
@@ -583,7 +562,7 @@ class TestIntegration:
             layer=RuleLayer.L0,
             constraint_type=ConstraintType.FORBIDDEN,
             condition="action.type in ['DELETE', 'SYSTEM_CALL']",
-            severity=ViolationSeverity.CRITICAL
+            severity=ViolationSeverity.CRITICAL,
         )
         engine.register_rule(rule)
 
@@ -591,12 +570,12 @@ class TestIntegration:
         interceptor = RuleInterceptor(engine)
 
         # 4. 测试允许的操作
-        allowed_action = Action(type='READ', path='/data')
+        allowed_action = Action(type="READ", path="/data")
         result = interceptor.intercept(allowed_action)
         assert result.is_valid is True
 
         # 5. 测试禁止的操作
-        forbidden_action = Action(type='DELETE', path='/data')
+        forbidden_action = Action(type="DELETE", path="/data")
         result = interceptor.intercept(forbidden_action)
         assert result.is_valid is False
         assert len(result.violations) > 0

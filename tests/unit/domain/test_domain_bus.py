@@ -3,11 +3,9 @@ Tests for Domain Bus
 """
 
 import asyncio
-import pytest
 import threading
-import time
-from datetime import datetime, timedelta
-from unittest.mock import Mock, MagicMock, AsyncMock
+
+import pytest
 
 from nucleus.Z_Microkernel.organs.domain.domain_bus import (
     DomainBus,
@@ -459,10 +457,7 @@ class TestDomainBusAsync:
         bus.subscribe("memory", handler)
 
         # 并发发送多个请求
-        tasks = [
-            bus.request("memory", "get", {"key": f"test_{i}"})
-            for i in range(5)
-        ]
+        tasks = [bus.request("memory", "get", {"key": f"test_{i}"}) for i in range(5)]
         responses = await asyncio.gather(*tasks)
 
         assert len(responses) == 5

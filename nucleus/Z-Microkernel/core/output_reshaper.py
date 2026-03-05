@@ -55,6 +55,7 @@ ERROR_KEYWORDS = ["error", "exception", "failed", "failure", "traceback", "fatal
 # Enums and Data Classes
 # =============================================================================
 
+
 class Strategy(Enum):
     """Output reshaping strategy enum"""
 
@@ -92,6 +93,7 @@ class PerformanceMetrics:
 # =============================================================================
 # Helper Functions
 # =============================================================================
+
 
 def estimate_tokens(text: str, method: str = "approximation") -> int:
     """
@@ -136,6 +138,7 @@ def estimate_tokens(text: str, method: str = "approximation") -> int:
 # =============================================================================
 # Main Class Implementation
 # =============================================================================
+
 
 class OutputReshaper(IOrgan):
     """
@@ -312,9 +315,7 @@ class OutputReshaper(IOrgan):
         """
         if not self.llm_provider:
             # No LLM provider, downgrade to intelligent truncation
-            return self._fallback_to_truncate(
-                output, original_tokens, "LLM provider not available"
-            )
+            return self._fallback_to_truncate(output, original_tokens, "LLM provider not available")
 
         # Build prompt
         prompt = self._build_compression_prompt(output, context)
@@ -410,20 +411,24 @@ class OutputReshaper(IOrgan):
 
         # Add error lines if any
         if error_lines:
-            result_parts.extend([
-                "",
-                "=== ERROR LINES ===",
-                *error_lines[:20],  # Max 20 error lines
-            ])
+            result_parts.extend(
+                [
+                    "",
+                    "=== ERROR LINES ===",
+                    *error_lines[:20],  # Max 20 error lines
+                ]
+            )
 
-        result_parts.extend([
-            "",
-            "=== TAIL (last 20%) ===",
-            *tail,
-            "",
-            "[SUGGESTION] Output was truncated due to length. "
-            "If you need complete output, consider using pagination or filtering.",
-        ])
+        result_parts.extend(
+            [
+                "",
+                "=== TAIL (last 20%) ===",
+                *tail,
+                "",
+                "[SUGGESTION] Output was truncated due to length. "
+                "If you need complete output, consider using pagination or filtering.",
+            ]
+        )
 
         compressed_output = "\n".join(result_parts)
         compressed_tokens = estimate_tokens(compressed_output)

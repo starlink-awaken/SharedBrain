@@ -4,10 +4,10 @@
 > *"A role is not a monolith. It is a composition. Every role is an assembly
 > of orthogonal materials — and the materials are reusable across all roles."*
 
-**Document Type:** Conceptual Framework  
-**Version:** 1.0.0  
-**Authority:** Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md  
-**Generated:** 2026-03-03  
+**Document Type:** Conceptual Framework
+**Version:** 1.0.0
+**Authority:** Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+**Generated:** 2026-03-03
 **Status:** ACTIVE — Phase 4 Cambrian Crystallization
 
 ---
@@ -352,5 +352,5 @@ Across all 40 roles (12 Gen1 + 28 Cambrian analyzed):
 
 ---
 
-*Framework authored by GenesisForge + ArchetypeDistiller, 2026-03-03*  
+*Framework authored by GenesisForge + ArchetypeDistiller, 2026-03-03*
 *Commissioned by @Prime — Phase 4: Cambrian Crystallization*

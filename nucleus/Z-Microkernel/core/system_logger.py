@@ -22,10 +22,9 @@ Tags:
 import json
 import logging
 import sys
-import time
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional, Union
 from pathlib import Path
+from typing import Any, Optional, Union
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -41,7 +40,9 @@ class StructuredLogFormatter(logging.Formatter):
     JSON format structured log formatter
     """
 
-    def __init__(self, indent: Optional[int] = None, default_extra: Optional[Dict[str, Any]] = None):
+    def __init__(
+        self, indent: Optional[int] = None, default_extra: Optional[dict[str, Any]] = None
+    ):
         """
         Initialize formatter
 
@@ -89,14 +90,31 @@ class StructuredLogFormatter(logging.Formatter):
 
         # Extract extra fields from record (non-standard attributes)
         standard_attrs = {
-            'name', 'msg', 'args', 'levelname', 'levelno', 'pathname',
-            'filename', 'module', 'exc_info', 'exc_text', 'stack_info',
-            'lineno', 'funcName', 'created', 'msecs', 'relativeCreated',
-            'thread', 'threadName', 'processName', 'process', 'getMessage'
+            "name",
+            "msg",
+            "args",
+            "levelname",
+            "levelno",
+            "pathname",
+            "filename",
+            "module",
+            "exc_info",
+            "exc_text",
+            "stack_info",
+            "lineno",
+            "funcName",
+            "created",
+            "msecs",
+            "relativeCreated",
+            "thread",
+            "threadName",
+            "processName",
+            "process",
+            "getMessage",
         }
 
         for attr, value in record.__dict__.items():
-            if attr not in standard_attrs and not attr.startswith('_'):
+            if attr not in standard_attrs and not attr.startswith("_"):
                 extra_data[attr] = value
 
         # Add extra fields if available
@@ -124,7 +142,7 @@ class SystemLogger(IOrgan):
         name: str = "system",
         level: int = logging.INFO,
         handler: Optional[logging.Handler] = None,
-        default_extra: Optional[Dict[str, Any]] = None
+        default_extra: Optional[dict[str, Any]] = None,
     ):
         """
         Initialize System Logger
@@ -177,8 +195,8 @@ class SystemLogger(IOrgan):
         level: int,
         message: str,
         event_type: str,
-        extra: Optional[Dict[str, Any]] = None,
-        **kwargs
+        extra: Optional[dict[str, Any]] = None,
+        **kwargs,
     ) -> None:
         """
         Internal method: Log with extra fields
@@ -200,24 +218,20 @@ class SystemLogger(IOrgan):
         # Create and log LogRecord
         self.logger.log(level, message, extra=merged_extra)
 
-    def debug(self, message: str, extra: Optional[Dict[str, Any]] = None, **kwargs) -> None:
+    def debug(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
         """Log DEBUG level message"""
         self._log_with_extra(logging.DEBUG, message, "generic", extra, **kwargs)
 
-    def info(self, message: str, extra: Optional[Dict[str, Any]] = None, **kwargs) -> None:
+    def info(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
         """Log INFO level message"""
         self._log_with_extra(logging.INFO, message, "generic", extra, **kwargs)
 
-    def warning(self, message: str, extra: Optional[Dict[str, Any]] = None, **kwargs) -> None:
+    def warning(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
         """Log WARNING level message"""
         self._log_with_extra(logging.WARNING, message, "generic", extra, **kwargs)
 
     def error(
-        self,
-        message: str,
-        exc_info: bool = False,
-        extra: Optional[Dict[str, Any]] = None,
-        **kwargs
+        self, message: str, exc_info: bool = False, extra: Optional[dict[str, Any]] = None, **kwargs
     ) -> None:
         """Log ERROR level message"""
         if exc_info:
@@ -225,7 +239,7 @@ class SystemLogger(IOrgan):
         else:
             self._log_with_extra(logging.ERROR, message, "generic", extra, **kwargs)
 
-    def critical(self, message: str, extra: Optional[Dict[str, Any]] = None, **kwargs) -> None:
+    def critical(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
         """Log CRITICAL level message"""
         self._log_with_extra(logging.CRITICAL, message, "generic", extra, **kwargs)
 
@@ -234,7 +248,7 @@ def get_system_logger(
     name: str = "system",
     level: int = logging.INFO,
     output_file: Optional[Union[str, Path]] = None,
-    default_extra: Optional[Dict[str, Any]] = None
+    default_extra: Optional[dict[str, Any]] = None,
 ) -> SystemLogger:
     """
     Get a configured SystemLogger instance
@@ -255,9 +269,4 @@ def get_system_logger(
     else:
         handler = logging.StreamHandler(sys.stdout)
 
-    return SystemLogger(
-        name=name,
-        level=level,
-        handler=handler,
-        default_extra=default_extra
-    )
+    return SystemLogger(name=name, level=level, handler=handler, default_extra=default_extra)

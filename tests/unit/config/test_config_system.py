@@ -3,19 +3,25 @@
 测试 SchemaValidator, ConfigLoader, ConfigWatcher, HotReloadManager, ConfigBus
 """
 
-import pytest
 import tempfile
 import time
 from pathlib import Path
-from datetime import datetime
 
-from nucleus.Z_Microkernel.organs.config.schema_validator import (
-    SchemaValidator, ValidationResult, ValidationError, ValidationSeverity
+import pytest
+
+from nucleus.Z_Microkernel.organs.config.config_bus import ConfigBus, Event
+from nucleus.Z_Microkernel.organs.config.config_loader import ConfigLoader
+from nucleus.Z_Microkernel.organs.config.config_loader import (
+    ValidationError as ConfigValidationError,
 )
-from nucleus.Z_Microkernel.organs.config.config_loader import ConfigLoader, Config, ValidationError as ConfigValidationError
-from nucleus.Z_Microkernel.organs.config.config_watcher import ConfigWatcher, ConfigChangedEvent, ChangeType
+from nucleus.Z_Microkernel.organs.config.config_watcher import (
+    ChangeType,
+    ConfigWatcher,
+)
 from nucleus.Z_Microkernel.organs.config.hot_reload_manager import HotReloadManager, ReloadStatus
-from nucleus.Z_Microkernel.organs.config.config_bus import ConfigBus, Event, Subscription
+from nucleus.Z_Microkernel.organs.config.schema_validator import (
+    SchemaValidator,
+)
 
 
 class TestSchemaValidator:
@@ -24,12 +30,13 @@ class TestSchemaValidator:
     def setup_method(self):
         """设置测试环境"""
         self.temp_dir = tempfile.mkdtemp()
-        self.schema_dir = Path(self.temp_dir) / 'schema'
+        self.schema_dir = Path(self.temp_dir) / "schema"
         self.schema_dir.mkdir()
 
         # 创建简单的 Worker Schema
-        self.worker_schema_path = self.schema_dir / 'worker.yaml'
-        self.worker_schema_path.write_text("""
+        self.worker_schema_path = self.schema_dir / "worker.yaml"
+        self.worker_schema_path.write_text(
+            """
 worker_config:
   required_fields:
     - name
@@ -57,19 +64,20 @@ worker_config:
     - name: "unique_capabilities"
       description: "能力列表不能重复"
       check: "len(capabilities) == len(set(capabilities))"
-""")
+"""
+        )
 
         self.validator = SchemaValidator(self.worker_schema_path)
 
     def test_valid_config(self):
         """测试有效配置验证"""
         config = {
-            'name': 'test_worker',
-            'role': '@Test',
-            'capabilities': ['test.execute', 'test.run']
+            "name": "test_worker",
+            "role": "@Test",
+            "capabilities": ["test.execute", "test.run"],
         }
 
-        result = self.validator.validate_config(config, 'worker')
+        result = self.validator.validate_config(config, "worker")
 
         assert result.valid is True
         assert len(result.errors) == 0
@@ -77,63 +85,63 @@ worker_config:
     def test_missing_required_field(self):
         """测试缺失必填字段"""
         config = {
-            'name': 'test_worker',
-            'role': '@Test'
+            "name": "test_worker",
+            "role": "@Test",
             # missing capabilities
         }
 
-        result = self.validator.validate_config(config, 'worker')
+        result = self.validator.validate_config(config, "worker")
 
         assert result.valid is False
-        assert any('capabilities' in e.field for e in result.errors)
+        assert any("capabilities" in e.field for e in result.errors)
 
     def test_invalid_name_pattern(self):
         """测试无效 name 模式"""
         config = {
-            'name': '123_invalid',  # 不能以数字开头
-            'role': '@Test',
-            'capabilities': ['test.execute']
+            "name": "123_invalid",  # 不能以数字开头
+            "role": "@Test",
+            "capabilities": ["test.execute"],
         }
 
-        result = self.validator.validate_config(config, 'worker')
+        result = self.validator.validate_config(config, "worker")
 
         assert result.valid is False
-        assert any('name' in e.field and 'pattern' in e.message for e in result.errors)
+        assert any("name" in e.field and "pattern" in e.message for e in result.errors)
 
     def test_invalid_role_pattern(self):
         """测试无效 role 模式"""
         config = {
-            'name': 'test_worker',
-            'role': 'Test',  # 缺少 @ 前缀
-            'capabilities': ['test.execute']
+            "name": "test_worker",
+            "role": "Test",  # 缺少 @ 前缀
+            "capabilities": ["test.execute"],
         }
 
-        result = self.validator.validate_config(config, 'worker')
+        result = self.validator.validate_config(config, "worker")
 
         assert result.valid is False
-        assert any('role' in e.field for e in result.errors)
+        assert any("role" in e.field for e in result.errors)
 
     def test_duplicate_capabilities(self):
         """测试重复能力（顶层规则）"""
         config = {
-            'name': 'test_worker',
-            'role': '@Test',
-            'capabilities': ['test.execute', 'test.execute']
+            "name": "test_worker",
+            "role": "@Test",
+            "capabilities": ["test.execute", "test.execute"],
         }
 
-        result = self.validator.validate_config(config, 'worker')
+        result = self.validator.validate_config(config, "worker")
 
         assert result.valid is False
-        assert any('unique_capabilities' in (e.rule or '') for e in result.errors)
+        assert any("unique_capabilities" in (e.rule or "") for e in result.errors)
 
     def test_invalid_config_type(self):
         """测试无效配置类型"""
-        config = {'name': 'test'}
+        config = {"name": "test"}
 
-        result = self.validator.validate_config(config, 'invalid_type')
+        result = self.validator.validate_config(config, "invalid_type")
 
         assert result.valid is False
-        assert any('Unknown config type' in e.message for e in result.errors)
+        assert any("Unknown config type" in e.message for e in result.errors)
 
 
 class TestConfigLoader:
@@ -142,14 +150,15 @@ class TestConfigLoader:
     def setup_method(self):
         """设置测试环境"""
         self.temp_dir = tempfile.mkdtemp()
-        self.config_dir = Path(self.temp_dir) / 'workers'
-        self.schema_dir = Path(self.temp_dir) / 'schema'
+        self.config_dir = Path(self.temp_dir) / "workers"
+        self.schema_dir = Path(self.temp_dir) / "schema"
         self.config_dir.mkdir()
         self.schema_dir.mkdir()
 
         # 创建 Schema
-        self.schema_path = self.schema_dir / 'worker.yaml'
-        self.schema_path.write_text("""
+        self.schema_path = self.schema_dir / "worker.yaml"
+        self.schema_path.write_text(
+            """
 worker_config:
   required_fields:
     - name
@@ -165,35 +174,38 @@ worker_config:
       type: array
       items:
         type: string
-""")
+"""
+        )
 
         # 创建测试配置
-        self.test_config_path = self.config_dir / 'test_worker.yaml'
-        self.test_config_path.write_text("""
+        self.test_config_path = self.config_dir / "test_worker.yaml"
+        self.test_config_path.write_text(
+            """
 name: test_worker
 role: "@Test"
 capabilities:
   - test.execute
-""")
+"""
+        )
 
     def test_load_config(self):
         """测试加载配置"""
         loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
-        config = loader.load_config('workers/test_worker.yaml', 'worker')
+        config = loader.load_config("workers/test_worker.yaml", "worker")
 
-        assert config['name'] == 'test_worker'
-        assert config['role'] == '@Test'
-        assert 'test.execute' in config['capabilities']
+        assert config["name"] == "test_worker"
+        assert config["role"] == "@Test"
+        assert "test.execute" in config["capabilities"]
 
     def test_cache(self):
         """测试缓存"""
         loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
 
         # 第一次加载
-        config1 = loader.load_config('workers/test_worker.yaml', 'worker')
+        config1 = loader.load_config("workers/test_worker.yaml", "worker")
 
         # 第二次加载（应使用缓存）
-        config2 = loader.load_config('workers/test_worker.yaml', 'worker')
+        config2 = loader.load_config("workers/test_worker.yaml", "worker")
 
         assert config1 is config2  # 同一对象
         assert config1.checksum == config2.checksum
@@ -203,77 +215,83 @@ capabilities:
         loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
 
         # 第一次加载
-        config1 = loader.load_config('workers/test_worker.yaml', 'worker')
+        config1 = loader.load_config("workers/test_worker.yaml", "worker")
 
         # 修改文件
-        self.test_config_path.write_text("""
+        self.test_config_path.write_text(
+            """
 name: test_worker_updated
 role: "@Test"
 capabilities:
   - test.execute
-""")
+"""
+        )
 
         # 强制重新加载
-        config2 = loader.load_config('workers/test_worker.yaml', 'worker', force_reload=True)
+        config2 = loader.load_config("workers/test_worker.yaml", "worker", force_reload=True)
 
         assert config1 is not config2
-        assert config2['name'] == 'test_worker_updated'
+        assert config2["name"] == "test_worker_updated"
 
     def test_file_not_found(self):
         """测试文件不存在"""
         loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
 
         with pytest.raises(FileNotFoundError):
-            loader.load_config('workers/nonexistent.yaml', 'worker')
+            loader.load_config("workers/nonexistent.yaml", "worker")
 
     def test_validation_error(self):
         """测试验证错误"""
         # 创建无效配置（缺少必填字段）
-        invalid_config_path = self.config_dir / 'invalid_worker.yaml'
-        invalid_config_path.write_text("""
+        invalid_config_path = self.config_dir / "invalid_worker.yaml"
+        invalid_config_path.write_text(
+            """
 name: invalid_worker
 # missing role and capabilities
-""")
+"""
+        )
 
         loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
 
         with pytest.raises(ConfigValidationError):
-            loader.load_config('workers/invalid_worker.yaml', 'worker')
+            loader.load_config("workers/invalid_worker.yaml", "worker")
 
     def test_hot_reload(self):
         """测试热重载"""
         loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
 
         # 初始加载
-        config1 = loader.load_config('workers/test_worker.yaml', 'worker')
+        config1 = loader.load_config("workers/test_worker.yaml", "worker")
 
         # 修改文件
-        self.test_config_path.write_text("""
+        self.test_config_path.write_text(
+            """
 name: test_worker_v2
 role: "@Test"
 capabilities:
   - test.execute
   - test.validate
-""")
+"""
+        )
 
         # 热重载
         reloaded = loader.hot_reload()
 
         assert reloaded is True
-        cached = loader.get_cached_config('workers/test_worker.yaml')
+        cached = loader.get_cached_config("workers/test_worker.yaml")
         assert cached is not None
-        assert cached['name'] == 'test_worker_v2'
+        assert cached["name"] == "test_worker_v2"
 
     def test_list_loaded_configs(self):
         """测试列出已加载配置"""
         loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
-        loader.load_config('workers/test_worker.yaml', 'worker')
+        loader.load_config("workers/test_worker.yaml", "worker")
 
         configs = loader.list_loaded_configs()
 
         assert len(configs) == 1
-        assert 'test_worker.yaml' in configs[0]['path']
-        assert configs[0]['type'] == 'worker'
+        assert "test_worker.yaml" in configs[0]["path"]
+        assert configs[0]["type"] == "worker"
 
 
 class TestConfigWatcher:
@@ -282,7 +300,7 @@ class TestConfigWatcher:
     def test_watch_and_callback(self):
         """测试监听和回调"""
         temp_dir = tempfile.mkdtemp()
-        config_file = Path(temp_dir) / 'test.yaml'
+        config_file = Path(temp_dir) / "test.yaml"
 
         events_received = []
 
@@ -293,7 +311,7 @@ class TestConfigWatcher:
 
         try:
             # 创建文件
-            config_file.write_text('test: value')
+            config_file.write_text("test: value")
             time.sleep(0.3)  # 等待防抖
 
             assert len(events_received) > 0
@@ -305,10 +323,10 @@ class TestConfigWatcher:
     def test_modify_detection(self):
         """测试修改检测"""
         temp_dir = tempfile.mkdtemp()
-        config_file = Path(temp_dir) / 'test.yaml'
+        config_file = Path(temp_dir) / "test.yaml"
 
         # 先创建文件
-        config_file.write_text('test: value1')
+        config_file.write_text("test: value1")
         time.sleep(0.2)
 
         events_received = []
@@ -320,7 +338,7 @@ class TestConfigWatcher:
 
         try:
             # 修改文件
-            config_file.write_text('test: value2')
+            config_file.write_text("test: value2")
             time.sleep(0.3)
 
             assert len(events_received) > 0
@@ -331,7 +349,7 @@ class TestConfigWatcher:
     def test_multiple_callbacks(self):
         """测试多个回调"""
         temp_dir = tempfile.mkdtemp()
-        config_file = Path(temp_dir) / 'test.yaml'
+        config_file = Path(temp_dir) / "test.yaml"
 
         callback1_events = []
         callback2_events = []
@@ -343,7 +361,7 @@ class TestConfigWatcher:
         watcher.start()
 
         try:
-            config_file.write_text('test: value')
+            config_file.write_text("test: value")
             time.sleep(0.3)
 
             assert len(callback1_events) > 0
@@ -358,16 +376,19 @@ class TestHotReloadManager:
     def setup_method(self):
         """设置测试环境"""
         self.temp_dir = tempfile.mkdtemp()
-        self.config_dir_worker = Path(self.temp_dir) / 'worker'  # 单数形式，与 HotReloadManager 一致
-        self.config_dir_tool = Path(self.temp_dir) / 'tool'  # 单数形式
-        self.schema_dir = Path(self.temp_dir) / 'schema'
+        self.config_dir_worker = (
+            Path(self.temp_dir) / "worker"
+        )  # 单数形式，与 HotReloadManager 一致
+        self.config_dir_tool = Path(self.temp_dir) / "tool"  # 单数形式
+        self.schema_dir = Path(self.temp_dir) / "schema"
         self.config_dir_worker.mkdir()
         self.config_dir_tool.mkdir()
         self.schema_dir.mkdir()
 
         # 创建 Schema
-        self.schema_path = self.schema_dir / 'worker.yaml'
-        self.schema_path.write_text("""
+        self.schema_path = self.schema_dir / "worker.yaml"
+        self.schema_path.write_text(
+            """
 worker_config:
   required_fields:
     - name
@@ -383,11 +404,13 @@ worker_config:
       type: array
       items:
         type: string
-""")
+"""
+        )
 
         # 创建 Tool Schema
-        self.tool_schema_path = self.schema_dir / 'tool.yaml'
-        self.tool_schema_path.write_text("""
+        self.tool_schema_path = self.schema_dir / "tool.yaml"
+        self.tool_schema_path.write_text(
+            """
 tool_config:
   required_fields:
     - name
@@ -401,26 +424,31 @@ tool_config:
       type: string
     interface:
       type: object
-""")
+"""
+        )
 
         # 创建测试配置 - worker
-        self.test_config_path = self.config_dir_worker / 'test.yaml'
-        self.test_config_path.write_text("""
+        self.test_config_path = self.config_dir_worker / "test.yaml"
+        self.test_config_path.write_text(
+            """
 name: test
 role: "@Test"
 capabilities:
   - test.run
-""")
+"""
+        )
 
         # 创建测试配置 - tool
-        self.tool_config_path = self.config_dir_tool / 'test_tool.yaml'
-        self.tool_config_path.write_text("""
+        self.tool_config_path = self.config_dir_tool / "test_tool.yaml"
+        self.tool_config_path.write_text(
+            """
 name: test_tool
 synapse: shell
 interface:
   input: {}
   output: {}
-""")
+"""
+        )
 
     def test_reload_worker(self):
         """测试重载 Worker"""
@@ -430,13 +458,14 @@ interface:
 
         # 注册处理器
         handler_called = []
+
         def handler(config):
             handler_called.append(config)
 
-        manager.register_worker_handler('test', handler)
+        manager.register_worker_handler("test", handler)
 
         # 执行重载
-        result = manager.reload_worker('test')
+        result = manager.reload_worker("test")
 
         assert result.status == ReloadStatus.SUCCESS
         assert len(handler_called) == 1
@@ -448,8 +477,9 @@ interface:
         manager = HotReloadManager(config_loader, config_bus)
 
         # 创建 Tool Schema
-        tool_schema_path = self.schema_dir / 'tool.yaml'
-        tool_schema_path.write_text("""
+        tool_schema_path = self.schema_dir / "tool.yaml"
+        tool_schema_path.write_text(
+            """
 tool_config:
   required_fields:
     - name
@@ -463,17 +493,19 @@ tool_config:
       type: string
     interface:
       type: object
-""")
+"""
+        )
 
         # 注册处理器
         handler_called = []
+
         def handler(config):
             handler_called.append(config)
 
-        manager.register_tool_handler('test_tool', handler)
+        manager.register_tool_handler("test_tool", handler)
 
         # 执行重载
-        result = manager.reload_tool('test_tool')
+        result = manager.reload_tool("test_tool")
 
         assert result.status == ReloadStatus.SUCCESS
         assert len(handler_called) == 1
@@ -485,11 +517,11 @@ tool_config:
         manager = HotReloadManager(config_loader, config_bus)
 
         # 不注册处理器，直接重载
-        result = manager.reload_worker('test')
+        result = manager.reload_worker("test")
 
         # 配置存在但没有处理器
         assert result.status == ReloadStatus.FAILED
-        assert 'No handler registered' in result.error
+        assert "No handler registered" in result.error
 
     def test_reload_statistics(self):
         """测试重载统计"""
@@ -498,18 +530,18 @@ tool_config:
         manager = HotReloadManager(config_loader, config_bus)
 
         # 注册处理器
-        manager.register_worker_handler('test', lambda config: None)
+        manager.register_worker_handler("test", lambda config: None)
 
         # 多次重载
-        manager.reload_worker('test')
-        manager.reload_worker('test')
-        manager.reload_worker('test')  # 改用存在的配置
+        manager.reload_worker("test")
+        manager.reload_worker("test")
+        manager.reload_worker("test")  # 改用存在的配置
 
         stats = manager.get_reload_statistics()
 
-        assert stats['total'] == 3
-        assert stats['success'] == 3  # 全部成功
-        assert abs(stats['success_rate'] - 1.0) < 0.01
+        assert stats["total"] == 3
+        assert stats["success"] == 3  # 全部成功
+        assert abs(stats["success_rate"] - 1.0) < 0.01
 
 
 class TestConfigBus:
@@ -524,11 +556,11 @@ class TestConfigBus:
         def handler(event):
             events_received.append(event)
 
-        bus.subscribe('test.topic', handler)
-        bus.publish(Event(topic='test.topic', data={'key': 'value'}))
+        bus.subscribe("test.topic", handler)
+        bus.publish(Event(topic="test.topic", data={"key": "value"}))
 
         assert len(events_received) == 1
-        assert events_received[0].data == {'key': 'value'}
+        assert events_received[0].data == {"key": "value"}
 
     def test_once_subscription(self):
         """测试一次性订阅"""
@@ -539,15 +571,15 @@ class TestConfigBus:
         def handler(event):
             events_received.append(event)
 
-        bus.subscribe('test.topic', handler, once=True)
+        bus.subscribe("test.topic", handler, once=True)
 
         # 第一次发布
-        bus.publish(Event(topic='test.topic', data={'msg': 'first'}))
+        bus.publish(Event(topic="test.topic", data={"msg": "first"}))
         # 第二次发布
-        bus.publish(Event(topic='test.topic', data={'msg': 'second'}))
+        bus.publish(Event(topic="test.topic", data={"msg": "second"}))
 
         assert len(events_received) == 1
-        assert events_received[0].data['msg'] == 'first'
+        assert events_received[0].data["msg"] == "first"
 
     def test_wildcard_subscription(self):
         """测试通配符订阅"""
@@ -562,11 +594,11 @@ class TestConfigBus:
         def specific_handler(event):
             specific_events.append(event)
 
-        bus.subscribe('*', wildcard_handler)
-        bus.subscribe('test.topic', specific_handler)
+        bus.subscribe("*", wildcard_handler)
+        bus.subscribe("test.topic", specific_handler)
 
-        bus.publish(Event(topic='test.topic', data={'msg': 'test'}))
-        bus.publish(Event(topic='other.topic', data={'msg': 'other'}))
+        bus.publish(Event(topic="test.topic", data={"msg": "test"}))
+        bus.publish(Event(topic="other.topic", data={"msg": "other"}))
 
         assert len(wildcard_events) == 2
         assert len(specific_events) == 1
@@ -580,38 +612,38 @@ class TestConfigBus:
         def handler(event):
             events_received.append(event)
 
-        subscription = bus.subscribe('test.topic', handler)
-        bus.publish(Event(topic='test.topic', data={'msg': 'before'}))
+        subscription = bus.subscribe("test.topic", handler)
+        bus.publish(Event(topic="test.topic", data={"msg": "before"}))
 
         subscription.cancel()
-        bus.publish(Event(topic='test.topic', data={'msg': 'after'}))
+        bus.publish(Event(topic="test.topic", data={"msg": "after"}))
 
         assert len(events_received) == 1
-        assert events_received[0].data['msg'] == 'before'
+        assert events_received[0].data["msg"] == "before"
 
     def test_get_subscriber_count(self):
         """测试获取订阅者数量"""
         bus = ConfigBus(async_mode=False)
 
-        bus.subscribe('test.topic', lambda e: None)
-        bus.subscribe('test.topic', lambda e: None)
-        bus.subscribe('other.topic', lambda e: None)
+        bus.subscribe("test.topic", lambda e: None)
+        bus.subscribe("test.topic", lambda e: None)
+        bus.subscribe("other.topic", lambda e: None)
 
-        assert bus.get_subscriber_count('test.topic') == 2
-        assert bus.get_subscriber_count('other.topic') == 1
+        assert bus.get_subscriber_count("test.topic") == 2
+        assert bus.get_subscriber_count("other.topic") == 1
 
     def test_list_topics(self):
         """测试列出主题"""
         bus = ConfigBus(async_mode=False)
 
-        bus.subscribe('topic1', lambda e: None)
-        bus.subscribe('topic2', lambda e: None)
-        bus.subscribe('topic1', lambda e: None)
+        bus.subscribe("topic1", lambda e: None)
+        bus.subscribe("topic2", lambda e: None)
+        bus.subscribe("topic1", lambda e: None)
 
         topics = bus.list_topics()
 
-        assert 'topic1' in topics
-        assert 'topic2' in topics
+        assert "topic1" in topics
+        assert "topic2" in topics
         assert len(topics) == 2
 
 
@@ -621,14 +653,15 @@ class TestIntegration:
     def setup_method(self):
         """设置测试环境"""
         self.temp_dir = tempfile.mkdtemp()
-        self.config_dir = Path(self.temp_dir) / 'worker'  # 单数形式
-        self.schema_dir = Path(self.temp_dir) / 'schema'
+        self.config_dir = Path(self.temp_dir) / "worker"  # 单数形式
+        self.schema_dir = Path(self.temp_dir) / "schema"
         self.config_dir.mkdir()
         self.schema_dir.mkdir()
 
         # 创建 Schema
-        self.schema_path = self.schema_dir / 'worker.yaml'
-        self.schema_path.write_text("""
+        self.schema_path = self.schema_dir / "worker.yaml"
+        self.schema_path.write_text(
+            """
 worker_config:
   required_fields:
     - name
@@ -644,18 +677,21 @@ worker_config:
       type: array
       items:
         type: string
-""")
+"""
+        )
 
     def test_full_hot_reload_flow(self):
         """测试完整热重载流程"""
         # 创建配置
-        config_path = self.config_dir / 'worker.yaml'
-        config_path.write_text("""
+        config_path = self.config_dir / "worker.yaml"
+        config_path.write_text(
+            """
 name: test_worker
 role: "@Test"
 capabilities:
   - test.run
-""")
+"""
+        )
 
         # 初始化组件
         config_bus = ConfigBus(async_mode=False)
@@ -664,6 +700,7 @@ capabilities:
 
         # 注册处理器 - 使用完整路径
         handler_configs = []
+
         def handler(config):
             handler_configs.append(config)
 
@@ -671,23 +708,26 @@ capabilities:
 
         # 订阅配置变更事件
         events_received = []
+
         def on_config_changed(event):
             events_received.append(event)
 
-        config_bus.subscribe('config.changed', on_config_changed)
+        config_bus.subscribe("config.changed", on_config_changed)
 
         # 初始加载
-        config = config_loader.load_config('worker/worker.yaml', 'worker')
-        assert config['name'] == 'test_worker'
+        config = config_loader.load_config("worker/worker.yaml", "worker")
+        assert config["name"] == "test_worker"
 
         # 修改配置
-        config_path.write_text("""
+        config_path.write_text(
+            """
 name: test_worker_v2
 role: "@Test"
 capabilities:
   - test.run
   - test.validate
-""")
+"""
+        )
 
         # 热重载
         config_loader.hot_reload()
@@ -695,7 +735,7 @@ capabilities:
 
         # 验证
         assert len(handler_configs) >= 1
-        assert handler_configs[0]['name'] == 'test_worker_v2'
+        assert handler_configs[0]["name"] == "test_worker_v2"
         assert len(events_received) >= 1
 
 

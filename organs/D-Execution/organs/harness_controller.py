@@ -40,8 +40,9 @@ Tags:
 import os
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Optional, Union
+from typing import Any, Optional
 
 # Setup paths
 BOS_ROOT = Path(__file__).parent.parent.parent.parent
@@ -56,20 +57,20 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "logging"))
 sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Execution" / "organs"))
 
 # Import Harness V2 components
-from output_reshaper import OutputReshaper, ReshapeResult, Strategy
-from snapshot_manager import OptimizedSnapshotManager, SnapshotInfo, StorageBackend
-from llm_provider import LLMProviderFactory, LLMResponse, LLMConfig
 from harness_config import HarnessConfig
-from model_validator import ModelValidator, ValidationResult, ValidationStatus
-from harness_metrics import HarnessMetrics
 from harness_logger import HarnessLogger
+from harness_metrics import HarnessMetrics
+from llm_provider import LLMConfig, LLMProviderFactory
+from model_validator import ModelValidator, ValidationResult
+from output_reshaper import OutputReshaper, ReshapeResult, Strategy
+from snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
 from tool_dispatcher import ToolDispatcher
 
 
 class HarnessController:
     """
     Harness V2 控制器
-    
+
     提供统一的接口来访问所有 Harness V2 组件:
     1. 工具调用 (通过 ToolDispatcher)
     2. 输出整形 (通过 OutputReshaper)
@@ -78,7 +79,7 @@ class HarnessController:
     5. 配置管理 (通过 HarnessConfig)
     6. 可观测性 (通过 Metrics + Logger)
     """
-    
+
     def __init__(
         self,
         config_path: Optional[str] = None,
@@ -88,7 +89,7 @@ class HarnessController:
     ):
         """
         初始化 Harness 控制器
-        
+
         Args:
             config_path: 配置文件路径 (默认: configs/harness/default.yaml)
             snapshot_base_dir: 快照存储根目录
@@ -98,13 +99,13 @@ class HarnessController:
         self.metadata_path = "nucleus/Z-Microkernel/organs/harness_controller.py"
         self.version = "2.0.0"
         self.status = "INITIALIZING"
-        
+
         # 1. 加载配置
         self.config = HarnessConfig.load(config_path) if config_path else HarnessConfig()
-        
+
         # 2. 初始化工具调度器
         self.tool_dispatcher = ToolDispatcher()
-        
+
         # 3. 初始化输出整形器
         llm_provider = self._create_llm_provider()
         self.output_reshaper = OutputReshaper(
@@ -114,35 +115,34 @@ class HarnessController:
             llm_timeout=0.5,
             enable_metrics=enable_metrics,
         )
-        
+
         # 4. 初始化快照管理器
         snapshot_dir = snapshot_base_dir or self.config.get(
-            "snapshot_manager.storage.local_path", 
-            "/tmp/harness/snapshots"
+            "snapshot_manager.storage.local_path", "/tmp/harness/snapshots"
         )
         self.snapshot_manager = OptimizedSnapshotManager(base_path=snapshot_dir)
-        
+
         # 5. 初始化模型验证器
         self.model_validator = ModelValidator(
             signature_verification="strict",
             cache_dir=os.path.join(snapshot_dir, "validation_cache"),
         )
-        
+
         # 6. 初始化可观测性
         self.metrics = HarnessMetrics() if enable_metrics else None
         self.logger = HarnessLogger() if enable_logging else None
-        
+
         # 7. 性能追踪
         self._call_count = 0
         self._total_latency_ms = 0.0
-        
+
         self.status = "ACTIVE"
         self._log_event("harness_initialized", {"version": self.version})
-    
+
     def _create_llm_provider(self) -> Optional[Callable[[str], str]]:
         """创建LLM Provider函数"""
         provider_type = self.config.get("output_reshaper.llm_provider", "ollama")
-        
+
         try:
             factory = LLMProviderFactory()
             config = LLMConfig(
@@ -151,17 +151,17 @@ class HarnessController:
                 timeout=30,
             )
             provider = factory.create(provider_type, config=config)
-            
+
             # 返回一个可调用的函数
             def llm_call(prompt: str) -> str:
                 response = provider.generate(prompt, max_tokens=500)
                 return response.text
-            
+
             return llm_call
         except Exception as e:
             self._log_event("llm_provider_init_failed", {"error": str(e)})
             return None
-    
+
     def _log_event(self, event_type: str, metadata: dict[str, Any]) -> None:
         """记录事件"""
         if self.logger:
@@ -170,11 +170,11 @@ class HarnessController:
                 source="harness_controller",
                 metadata=metadata,
             )
-    
+
     # ========================================================================
     # 核心API: 工具调用 (带输出整形)
     # ========================================================================
-    
+
     def call_tool(
         self,
         tool_id: str,
@@ -185,19 +185,19 @@ class HarnessController:
     ) -> dict[str, Any]:
         """
         调用工具并自动整形输出
-        
+
         Args:
             tool_id: 工具ID
             action: 动作名称
             params: 参数字典
             reshape_output: 是否启用输出整形
             max_output_tokens: 最大输出token数
-            
+
         Returns:
             调用结果，包含整形后的输出
         """
         start_time = time.time()
-        
+
         # 1. 创建快照 (如果启用)
         snapshot_id = None
         if self.config.get("snapshot_manager.auto_snapshot", False):
@@ -205,7 +205,7 @@ class HarnessController:
             if workspace:
                 snap_result = self.snapshot_manager.create_snapshot(workspace)
                 snapshot_id = snap_result.snapshot_id
-        
+
         # 2. 调用工具
         try:
             result = self.tool_dispatcher.call(tool_id, action, params)
@@ -215,7 +215,7 @@ class HarnessController:
                 "message": str(e),
                 "exit_code": 1,
             }
-        
+
         # 3. 输出整形 (如果启用)
         if reshape_output and result.get("data"):
             output_str = str(result["data"])
@@ -228,12 +228,12 @@ class HarnessController:
                     "original_tokens": reshape_result.original_tokens,
                     "compressed_tokens": reshape_result.compressed_tokens,
                 }
-        
+
         # 4. 记录指标
         latency_ms = (time.time() - start_time) * 1000
         self._call_count += 1
         self._total_latency_ms += latency_ms
-        
+
         if self.metrics:
             self.metrics.record_tool_call(
                 tool_id=tool_id,
@@ -241,21 +241,24 @@ class HarnessController:
                 status=result.get("status", "unknown"),
                 latency_ms=latency_ms,
             )
-        
-        self._log_event("tool_called", {
-            "tool_id": tool_id,
-            "action": action,
-            "status": result.get("status"),
-            "latency_ms": latency_ms,
-            "snapshot_id": snapshot_id,
-        })
-        
+
+        self._log_event(
+            "tool_called",
+            {
+                "tool_id": tool_id,
+                "action": action,
+                "status": result.get("status"),
+                "latency_ms": latency_ms,
+                "snapshot_id": snapshot_id,
+            },
+        )
+
         return result
-    
+
     # ========================================================================
     # 核心API: 快照管理
     # ========================================================================
-    
+
     def create_snapshot(
         self,
         source_path: str,
@@ -263,24 +266,27 @@ class HarnessController:
     ) -> SnapshotInfo:
         """
         创建快照
-        
+
         Args:
             source_path: 源路径
             metadata: 元数据
-            
+
         Returns:
             快照信息
         """
         result = self.snapshot_manager.create_snapshot(source_path, metadata=metadata)
-        
-        self._log_event("snapshot_created", {
-            "snapshot_id": result.snapshot_id,
-            "source_path": source_path,
-            "backend": result.backend.value,
-        })
-        
+
+        self._log_event(
+            "snapshot_created",
+            {
+                "snapshot_id": result.snapshot_id,
+                "source_path": source_path,
+                "backend": result.backend.value,
+            },
+        )
+
         return result
-    
+
     def rollback(
         self,
         snapshot_id: str,
@@ -289,29 +295,32 @@ class HarnessController:
     ) -> dict[str, Any]:
         """
         回滚到快照
-        
+
         Args:
             snapshot_id: 快照ID
             target_path: 目标路径
             force: 是否强制覆盖
-            
+
         Returns:
             回滚结果
         """
         result = self.snapshot_manager.rollback(snapshot_id, target_path, force)
-        
-        self._log_event("rollback_executed", {
-            "snapshot_id": snapshot_id,
-            "target_path": target_path,
-            "success": result.get("success"),
-        })
-        
+
+        self._log_event(
+            "rollback_executed",
+            {
+                "snapshot_id": snapshot_id,
+                "target_path": target_path,
+                "success": result.get("success"),
+            },
+        )
+
         return result
-    
+
     # ========================================================================
     # 核心API: 模型验证
     # ========================================================================
-    
+
     def validate_model(
         self,
         model_path: str,
@@ -320,30 +329,33 @@ class HarnessController:
     ) -> ValidationResult:
         """
         验证模型签名
-        
+
         Args:
             model_path: 模型路径
             model_id: 模型ID
             expected_hash: 预期哈希 (可选)
-            
+
         Returns:
             验证结果
         """
         result = self.model_validator.validate(model_path, model_id, expected_hash)
-        
-        self._log_event("model_validated", {
-            "model_id": model_id,
-            "model_path": model_path,
-            "status": result.status.value,
-            "signature_valid": result.signature_valid,
-        })
-        
+
+        self._log_event(
+            "model_validated",
+            {
+                "model_id": model_id,
+                "model_path": model_path,
+                "status": result.status.value,
+                "signature_valid": result.signature_valid,
+            },
+        )
+
         return result
-    
+
     # ========================================================================
     # 核心API: 输出整形
     # ========================================================================
-    
+
     def reshape_output(
         self,
         output: str,
@@ -351,28 +363,28 @@ class HarnessController:
     ) -> ReshapeResult:
         """
         整形输出
-        
+
         Args:
             output: 原始输出
             force_strategy: 强制策略 (passthrough/llm_compression/smart_truncate)
-            
+
         Returns:
             整形结果
         """
         strategy = None
         if force_strategy:
             strategy = Strategy(force_strategy)
-        
+
         return self.output_reshaper.reshape(output, force_strategy=strategy)
-    
+
     # ========================================================================
     # 核心API: 健康检查
     # ========================================================================
-    
+
     def health_check(self) -> dict[str, Any]:
         """
         健康检查
-        
+
         Returns:
             健康状态报告
         """
@@ -383,7 +395,7 @@ class HarnessController:
             "snapshot_manager": self.snapshot_manager is not None,
             "model_validator": self.model_validator is not None,
         }
-        
+
         return {
             "status": "healthy" if all(checks.values()) else "degraded",
             "version": self.version,
@@ -392,7 +404,7 @@ class HarnessController:
             "call_count": self._call_count,
             "avg_latency_ms": self._total_latency_ms / max(1, self._call_count),
         }
-    
+
     def get_stats(self) -> dict[str, Any]:
         """获取统计信息"""
         return {
@@ -418,22 +430,22 @@ def get_harness_controller(
 ) -> HarnessController:
     """
     获取全局 HarnessController 实例 (单例)
-    
+
     Args:
         config_path: 配置文件路径
         snapshot_base_dir: 快照存储根目录
-        
+
     Returns:
         HarnessController 实例
     """
     global _harness_controller
-    
+
     if _harness_controller is None:
         _harness_controller = HarnessController(
             config_path=config_path,
             snapshot_base_dir=snapshot_base_dir,
         )
-    
+
     return _harness_controller
 
 
@@ -446,6 +458,7 @@ def reset_harness_controller() -> None:
 # =============================================================================
 # 便捷函数
 # =============================================================================
+
 
 def call_tool(
     tool_id: str,
@@ -488,23 +501,25 @@ def reshape_output(output: str, **kwargs) -> ReshapeResult:
 
 if __name__ == "__main__":
     import argparse
-    
+
     parser = argparse.ArgumentParser(description="Harness V2 Controller")
     parser.add_argument("--version", action="store_true", help="显示版本")
     parser.add_argument("--health", action="store_true", help="健康检查")
     parser.add_argument("--stats", action="store_true", help="显示统计")
-    
+
     args = parser.parse_args()
-    
+
     if args.version:
-        print(f"Harness Controller v2.0.0")
+        print("Harness Controller v2.0.0")
     elif args.health:
         controller = get_harness_controller()
         import json
+
         print(json.dumps(controller.health_check(), indent=2))
     elif args.stats:
         controller = get_harness_controller()
         import json
+
         print(json.dumps(controller.get_stats(), indent=2))
     else:
         parser.print_help()

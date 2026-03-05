@@ -3,22 +3,24 @@
 import logging
 import traceback
 import uuid
-from typing import Callable, Optional, Any
-from datetime import datetime
 from collections import defaultdict
+from collections.abc import Callable
+from datetime import datetime
+from typing import Optional
 
 from .exceptions import (
-    SharedBrainException,
-    ErrorSeverity,
     ErrorCategory,
-    QueueFullError,
+    ErrorSeverity,
     InsufficientEnergyError,
     OptimisticLockError,
+    QueueFullError,
+    SharedBrainException,
 )
 
 
 class RecoveryStatus:
     """恢复状态"""
+
     SUCCESS = "success"
     PARTIAL = "partial"
     FAILED = "failed"
@@ -36,7 +38,7 @@ class RecoveryResult:
         message: str,
         actions_taken: list = None,
         remaining_issues: list = None,
-        retry_after: Optional[float] = None
+        retry_after: Optional[float] = None,
     ):
         self.status = status
         self.message = message
@@ -74,7 +76,7 @@ class ErrorResponse:
         details: dict = None,
         recovery_suggestions: list = None,
         correlation_id: str = None,
-        stack_trace: str = None
+        stack_trace: str = None,
     ):
         self.error_id = error_id
         self.error_code = error_code
@@ -92,23 +94,24 @@ class ErrorResponse:
 
     def to_dict(self) -> dict:
         return {
-            'error_id': self.error_id,
-            'error_code': self.error_code,
-            'error_type': self.error_type,
-            'message': self.message,
-            'timestamp': self.timestamp.isoformat(),
-            'severity': self.severity.value,
-            'category': self.category.value,
-            'component': self.component,
-            'operation': self.operation,
-            'details': self.details,
-            'recovery_suggestions': self.recovery_suggestions,
-            'correlation_id': self.correlation_id,
-            'stack_trace': self.stack_trace
+            "error_id": self.error_id,
+            "error_code": self.error_code,
+            "error_type": self.error_type,
+            "message": self.message,
+            "timestamp": self.timestamp.isoformat(),
+            "severity": self.severity.value,
+            "category": self.category.value,
+            "component": self.component,
+            "operation": self.operation,
+            "details": self.details,
+            "recovery_suggestions": self.recovery_suggestions,
+            "correlation_id": self.correlation_id,
+            "stack_trace": self.stack_trace,
         }
 
     def to_json(self) -> str:
         import json
+
         return json.dumps(self.to_dict(), indent=2)
 
 
@@ -199,7 +202,7 @@ class ErrorHandler:
         if not strategy:
             return RecoveryResult(
                 status=RecoveryStatus.NOT_ATTEMPTED,
-                message=f"No recovery strategy for {exc_type.__name__}"
+                message=f"No recovery strategy for {exc_type.__name__}",
             )
 
         try:
@@ -209,7 +212,7 @@ class ErrorHandler:
                 status=RecoveryStatus.FAILED,
                 message=f"Recovery failed: {str(recovery_error)}",
                 actions_taken=[],
-                remaining_issues=[str(recovery_error)]
+                remaining_issues=[str(recovery_error)],
             )
 
     def log(self, exception: SharedBrainException, context: dict = None):
@@ -221,11 +224,11 @@ class ErrorHandler:
             context: 额外上下文
         """
         log_context = {
-            'error_code': exception.context.error_code,
-            'component': exception.context.component,
-            'operation': exception.context.operation,
-            'severity': exception.context.severity.value,
-            **(context or {})
+            "error_code": exception.context.error_code,
+            "component": exception.context.component,
+            "operation": exception.context.operation,
+            "severity": exception.context.severity.value,
+            **(context or {}),
         }
 
         log_method = self._get_log_method(exception.context.severity)
@@ -235,9 +238,7 @@ class ErrorHandler:
             log_method(f"Caused by: {exception.cause}", extra=log_context)
 
     def register_recovery_strategy(
-        self,
-        exception_type: type,
-        strategy: Callable[[SharedBrainException], RecoveryResult]
+        self, exception_type: type, strategy: Callable[[SharedBrainException], RecoveryResult]
     ):
         """
         注册恢复策略
@@ -257,7 +258,7 @@ class ErrorHandler:
                 status=RecoveryStatus.PARTIAL,
                 message="Queue is full, retry after delay",
                 actions_taken=["Scheduled retry"],
-                retry_after=5.0  # 5 秒后重试
+                retry_after=5.0,  # 5 秒后重试
             )
 
         self.register_recovery_strategy(QueueFullError, recover_queue_full)
@@ -268,7 +269,7 @@ class ErrorHandler:
                 status=RecoveryStatus.PARTIAL,
                 message="Insufficient energy, requesting allocation",
                 actions_taken=["Triggered energy allocation request"],
-                retry_after=10.0
+                retry_after=10.0,
             )
 
         self.register_recovery_strategy(InsufficientEnergyError, recover_insufficient_energy)
@@ -279,7 +280,7 @@ class ErrorHandler:
                 status=RecoveryStatus.PARTIAL,
                 message="Optimistic lock failed, retry with fresh state",
                 actions_taken=["Refreshed state", "Scheduled retry"],
-                retry_after=1.0
+                retry_after=1.0,
             )
 
         self.register_recovery_strategy(OptimisticLockError, recover_optimistic_lock)
@@ -298,35 +299,34 @@ class ErrorHandler:
             operation=exception.context.operation,
             details=exception.context.details,
             correlation_id=exception.context.correlation_id,
-            stack_trace=traceback.format_exc() if exception.cause else None
+            stack_trace=traceback.format_exc() if exception.cause else None,
         )
 
     def _log_exception(self, exception: SharedBrainException, error_id: str):
         """记录异常"""
         extra = {
-            'error_id': error_id,
-            'error_code': exception.context.error_code,
-            'component': exception.context.component,
-            'operation': exception.context.operation,
-            'severity': exception.context.severity.value
+            "error_id": error_id,
+            "error_code": exception.context.error_code,
+            "component": exception.context.component,
+            "operation": exception.context.operation,
+            "severity": exception.context.severity.value,
         }
 
         if exception.context.severity == ErrorSeverity.CRITICAL:
             self._logger.critical(
                 f"[{error_id}] {exception.context.error_code}: {exception.message}",
                 extra=extra,
-                exc_info=True
+                exc_info=True,
             )
         elif exception.context.severity == ErrorSeverity.ERROR:
             self._logger.error(
                 f"[{error_id}] {exception.context.error_code}: {exception.message}",
                 extra=extra,
-                exc_info=True
+                exc_info=True,
             )
         else:
             self._logger.warning(
-                f"[{error_id}] {exception.context.error_code}: {exception.message}",
-                extra=extra
+                f"[{error_id}] {exception.context.error_code}: {exception.message}", extra=extra
             )
 
     def _get_log_method(self, severity: ErrorSeverity) -> Callable:
@@ -337,7 +337,7 @@ class ErrorHandler:
             ErrorSeverity.WARNING: self._logger.warning,
             ErrorSeverity.ERROR: self._logger.error,
             ErrorSeverity.CRITICAL: self._logger.critical,
-            ErrorSeverity.FATAL: getattr(self._logger, 'fatal', self._logger.error)
+            ErrorSeverity.FATAL: getattr(self._logger, "fatal", self._logger.error),
         }
         return methods.get(severity, self._logger.error)
 
@@ -346,9 +346,9 @@ class ErrorHandler:
         self._logger.critical(
             f"ALERT: Error threshold exceeded for {error_code}",
             extra={
-                'alert_type': 'error_threshold',
-                'error_code': error_code,
-                'exception_type': exception.__class__.__name__
-            }
+                "alert_type": "error_threshold",
+                "error_code": error_code,
+                "exception_type": exception.__class__.__name__,
+            },
         )
         # 这里可以集成外部告警系统（如 PagerDuty, Slack 等）

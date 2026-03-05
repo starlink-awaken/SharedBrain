@@ -14,16 +14,16 @@ Summary: 'D-Gateway OAuth2/JWT Authentication Models'
 ---
 """
 
+import secrets
 from dataclasses import dataclass, field
-from typing import List, Dict, Optional, Set
 from datetime import datetime, timedelta
 from enum import Enum
-import secrets
-import hashlib
+from typing import Optional
 
 
 class TokenType(Enum):
     """令牌类型"""
+
     ACCESS_TOKEN = "access_token"
     REFRESH_TOKEN = "refresh_token"
     ID_TOKEN = "id_token"
@@ -31,6 +31,7 @@ class TokenType(Enum):
 
 class GrantType(Enum):
     """授权类型"""
+
     AUTHORIZATION_CODE = "authorization_code"
     CLIENT_CREDENTIALS = "client_credentials"
     REFRESH_TOKEN = "refresh_token"
@@ -50,12 +51,13 @@ class OAuth2Client:
         scopes: 允许的范围
         active: 是否激活
     """
+
     client_id: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     client_secret: str = field(default_factory=lambda: secrets.token_urlsafe(64))
     client_name: str = ""
-    redirect_uris: List[str] = field(default_factory=list)
-    grant_types: List[GrantType] = field(default_factory=list)
-    scopes: Set[str] = field(default_factory=set)
+    redirect_uris: list[str] = field(default_factory=list)
+    grant_types: list[GrantType] = field(default_factory=list)
+    scopes: set[str] = field(default_factory=set)
     active: bool = True
     created_at: datetime = field(default_factory=datetime.now)
 
@@ -64,16 +66,16 @@ class OAuth2Client:
         # Simple string comparison (in production, use hashed secrets)
         return secrets.compare_digest(self.client_secret, secret)
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         """转换为字典 (不包含敏感信息)"""
         return {
-            'client_id': self.client_id,
-            'client_name': self.client_name,
-            'redirect_uris': self.redirect_uris,
-            'grant_types': [gt.value for gt in self.grant_types],
-            'scopes': list(self.scopes),
-            'active': self.active,
-            'created_at': self.created_at.isoformat()
+            "client_id": self.client_id,
+            "client_name": self.client_name,
+            "redirect_uris": self.redirect_uris,
+            "grant_types": [gt.value for gt in self.grant_types],
+            "scopes": list(self.scopes),
+            "active": self.active,
+            "created_at": self.created_at.isoformat(),
         }
 
 
@@ -90,6 +92,7 @@ class OAuth2Token:
         scope: 授权范围
         issued_at: 签发时间
     """
+
     access_token: str
     token_type: str = "Bearer"
     expires_in: int = 3600  # 默认 1 小时
@@ -107,14 +110,14 @@ class OAuth2Token:
         """检查是否过期"""
         return datetime.now() >= self.expires_at
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         """转换为字典 (用于 JSON 响应)"""
         return {
-            'access_token': self.access_token,
-            'token_type': self.token_type,
-            'expires_in': self.expires_in,
-            'refresh_token': self.refresh_token,
-            'scope': self.scope
+            "access_token": self.access_token,
+            "token_type": self.token_type,
+            "expires_in": self.expires_in,
+            "refresh_token": self.refresh_token,
+            "scope": self.scope,
         }
 
 
@@ -131,12 +134,13 @@ class AuthenticatedUser:
         permissions: 权限列表
         scopes: 授权范围
     """
+
     user_id: str
     username: str
     email: str
-    roles: List[str] = field(default_factory=list)
-    permissions: Set[str] = field(default_factory=set)
-    scopes: Set[str] = field(default_factory=set)
+    roles: list[str] = field(default_factory=list)
+    permissions: set[str] = field(default_factory=set)
+    scopes: set[str] = field(default_factory=set)
 
     def has_permission(self, permission: str) -> bool:
         """检查是否有指定权限"""
@@ -146,15 +150,15 @@ class AuthenticatedUser:
         """检查是否有指定范围"""
         return scope in self.scopes
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         """转换为字典"""
         return {
-            'user_id': self.user_id,
-            'username': self.username,
-            'email': self.email,
-            'roles': self.roles,
-            'permissions': list(self.permissions),
-            'scopes': list(self.scopes)
+            "user_id": self.user_id,
+            "username": self.username,
+            "email": self.email,
+            "roles": self.roles,
+            "permissions": list(self.permissions),
+            "scopes": list(self.scopes),
         }
 
 
@@ -173,6 +177,7 @@ class JWTClaims:
         scope: 授权范围
         roles: 角色列表
     """
+
     iss: str
     sub: str
     aud: str
@@ -180,63 +185,68 @@ class JWTClaims:
     iat: datetime = field(default_factory=datetime.now)
     jti: str = field(default_factory=lambda: secrets.token_urlsafe(16))
     scope: str = ""
-    roles: List[str] = field(default_factory=list)
+    roles: list[str] = field(default_factory=list)
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         """转换为字典"""
         return {
-            'iss': self.iss,
-            'sub': self.sub,
-            'aud': self.aud,
-            'exp': int(self.exp.timestamp()),
-            'iat': int(self.iat.timestamp()),
-            'jti': self.jti,
-            'scope': self.scope,
-            'roles': self.roles
+            "iss": self.iss,
+            "sub": self.sub,
+            "aud": self.aud,
+            "exp": int(self.exp.timestamp()),
+            "iat": int(self.iat.timestamp()),
+            "jti": self.jti,
+            "scope": self.scope,
+            "roles": self.roles,
         }
 
     @classmethod
-    def from_dict(cls, data: Dict) -> 'JWTClaims':
+    def from_dict(cls, data: dict) -> "JWTClaims":
         """从字典创建"""
         return cls(
-            iss=data['iss'],
-            sub=data['sub'],
-            aud=data['aud'],
-            exp=datetime.fromtimestamp(data['exp']),
-            iat=datetime.fromtimestamp(data.get('iat', datetime.now().timestamp())),
-            jti=data.get('jti', ''),
-            scope=data.get('scope', ''),
-            roles=data.get('roles', [])
+            iss=data["iss"],
+            sub=data["sub"],
+            aud=data["aud"],
+            exp=datetime.fromtimestamp(data["exp"]),
+            iat=datetime.fromtimestamp(data.get("iat", datetime.now().timestamp())),
+            jti=data.get("jti", ""),
+            scope=data.get("scope", ""),
+            roles=data.get("roles", []),
         )
 
 
 class AuthenticationError(Exception):
     """认证错误"""
+
     def __init__(self, message: str, code: str = None):
         super().__init__(message)
-        self.code = code or 'authentication_failed'
+        self.code = code or "authentication_failed"
 
 
 class AuthorizationError(Exception):
     """授权错误"""
+
     def __init__(self, message: str, code: str = None):
         super().__init__(message)
-        self.code = code or 'authorization_failed'
+        self.code = code or "authorization_failed"
 
 
 class TokenRevokedError(AuthenticationError):
     """令牌已被吊销"""
+
     def __init__(self, message: str = "Token has been revoked"):
-        super().__init__(message, code='token_revoked')
+        super().__init__(message, code="token_revoked")
 
 
 class TokenExpiredError(AuthenticationError):
     """令牌已过期"""
+
     def __init__(self, message: str = "Token has expired"):
-        super().__init__(message, code='token_expired')
+        super().__init__(message, code="token_expired")
 
 
 class InvalidTokenError(AuthenticationError):
     """无效令牌"""
+
     def __init__(self, message: str = "Invalid token"):
-        super().__init__(message, code='invalid_token')
+        super().__init__(message, code="invalid_token")

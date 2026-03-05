@@ -6,7 +6,6 @@ This script migrates existing microkernel organs to their respective D-Domains
 according to the O3 microkernel refactor plan.
 """
 
-import os
 import shutil
 from pathlib import Path
 
@@ -69,7 +68,6 @@ def migrate_organs():
         "opencode_worker.py": "D-Execution",  # symlink
         "refinement_daemon.py": "D-Execution",  # symlink
         "synapse_hub.py": "D-Execution",  # symlink
-
         # Immunity/Security-related organs -> D-Immunity
         "cognitive_gateway.py": "D-Immunity",
         "_shield_mixin.py": "D-Immunity",
@@ -80,14 +78,11 @@ def migrate_organs():
         "redis_backends.py": "D-Immunity",
         "resource_lock.py": "D-Immunity",
         "metabolic_lock.py": "D-Immunity",
-
         # Memory-related organs -> D-Memory
         "output_reshaper.py": "D-Memory",  # symlink to new core module
         "config.py": "D-Memory",
-
         # Economy-related organs -> D-Economy
         "metabolic_watchdog.py": "D-Economy",
-
         # Genesis-related organs -> D-Genesis
         "primordial_toolkit.py": "D-Genesis",  # symlink
     }
@@ -130,29 +125,28 @@ def update_imports_and_references(moved_files):
     core_modules_dir = Path("nucleus/Z-Microkernel/core")
 
     for core_module in core_modules_dir.glob("*.py"):
-        content = core_module.read_text(encoding='utf-8')
+        content = core_module.read_text(encoding="utf-8")
 
         # Update imports for moved organs
         for moved_file, target_domain in moved_files:
-            organ_name = moved_file.replace('.py', '')
+            organ_name = moved_file.replace(".py", "")
             # Replace import references
             content = content.replace(
                 f"from nucleus.Z_Microkernel.organs.{organ_name}",
-                f"from organs.{target_domain}.organs.{organ_name}"
+                f"from organs.{target_domain}.organs.{organ_name}",
             ).replace(
-                f"import {organ_name}",
-                f"from organs.{target_domain}.organs import {organ_name}"
+                f"import {organ_name}", f"from organs.{target_domain}.organs import {organ_name}"
             )
 
         # Write updated content back
-        core_module.write_text(content, encoding='utf-8')
+        core_module.write_text(content, encoding="utf-8")
 
     print("Updated core module imports")
 
 
 def create_migration_report(moved_files):
     """Create a report of the migration."""
-    report_content = f"""# Migration Report for O3 Microkernel Refactor
+    report_content = """# Migration Report for O3 Microkernel Refactor
 
 ## Overview
 This report details the migration of microkernel organs to their respective D-Domains
@@ -194,7 +188,7 @@ The following organs remain in the microkernel as core components:
 """
 
     report_path = Path("MIGRATION_REPORT.md")
-    report_path.write_text(report_content, encoding='utf-8')
+    report_path.write_text(report_content, encoding="utf-8")
     print(f"Migration report created at {report_path}")
 
 
