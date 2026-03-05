@@ -259,7 +259,8 @@ class URIRouter:
             from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
             remote_nodes = Discovery.lookup(uri)
             if remote_nodes:
-                # 简单实现：取第一个节点进行负载均衡（或轮询）
+                # 简单实现：取负载最低且状态健康的第一个节点
+                # (DistributedDiscovery.lookup 已经按照 load_score ASC 排序)
                 node = remote_nodes[0]
                 endpoint = node["endpoint"]
                 
@@ -271,7 +272,7 @@ class URIRouter:
                 # 记录缓存并返回
                 self._route_cache.put(uri, http_proxy_handler)
                 self._resolve_success.inc()
-                print(f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint})")
+                print(f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint}) | Load: {node.get('load_score', 'N/A')}")
                 return http_proxy_handler
 
             # 3. 彻底未找到

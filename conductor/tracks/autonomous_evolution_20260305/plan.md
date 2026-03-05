@@ -17,11 +17,11 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 智能进化层' (Protocol in workflow.md)
 
 ## Phase 3: 物理扩张层 - 多脑 P2P 协议 (P2P Neural Net)
-- [ ] Task: 节点能力广播
-    - [ ] 升级 `DistributedDiscovery`，实装基于 HTTP 的心跳与能力列表 (Capabilities) 交换。
-- [ ] Task: 负载均衡路由器
-    - [ ] 更新 `URIRouter` 的负载分发策略：结合节点 CPU/Memory 状态执行最优路径选择。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 物理扩张层' (Protocol in workflow.md)
+- [x] Task: 节点能力广播 [commit_pending]
+    - [x] 升级 `DistributedDiscovery`，实装基于 HTTP 的心跳与能力列表 (Capabilities) 交换。
+- [x] Task: 负载均衡路由器 [commit_pending]
+    - [x] 更新 `URIRouter` 的负载分发策略：结合节点 CPU/Memory 状态执行最优路径选择。
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 物理扩张层' (Protocol in workflow.md)
 
 ## Phase 4: 全生命周期综合验证
 - [ ] Task: 自我进化压力测试
