@@ -19,6 +19,7 @@ Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 ---
 """
 
+import logging
 import sys
 import time
 from collections import OrderedDict
@@ -26,13 +27,9 @@ from collections.abc import Callable
 from threading import RLock
 from typing import Any
 
-from nucleus.interfaces.bos_uri import BOSUri
-import logging
-
 _log = logging.getLogger(__name__)
-try:
-    from metrics import counter, gauge, histogram
 
+from nucleus.interfaces.bos_uri import BOSUri
 
 try:
     from metrics import counter, gauge, histogram
@@ -226,12 +223,10 @@ class URIRouter:
             _log.info("[*] D-Execution organs registered")
 
         except Exception as e:
-            _log.info("⚠️ [URIRouter] Failed to auto-register organs: {e}")
+            _log.warning(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
 
     async def resolve(self, uri: str) -> Callable | None:
-        """
-        (Async) 解析 BOS-URI 并返回可调用对象 (增强版)
-        """
+        """(Async) 解析 BOS-URI 并返回可调用对象 (增强版)"""
         start_time = time.time()
 
         # Try fast path cache first
@@ -267,7 +262,6 @@ class URIRouter:
             remote_nodes = Discovery.lookup(uri)
             if remote_nodes:
                 # 简单实现：取负载最低且状态健康的第一个节点
-                # (DistributedDiscovery.lookup 已经按照 load_score ASC 排序)
                 node = remote_nodes[0]
                 endpoint = node["endpoint"]
 
@@ -321,13 +315,12 @@ class URIRouter:
         self._active_routes.set(total_routes)
 
         # Clear any cached entries that might be affected
-        # In practice, you might want to be more selective about cache invalidation
         self._route_cache.clear()
 
         # Increment registration counter
         self._register_total.inc()
 
-        _log.info("✅ [URIRouter] Registered: bos://{domain}/{resource}")
+        _log.info(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
         """
@@ -361,7 +354,7 @@ class URIRouter:
         # Increment unregistration counter
         self._unregister_total.inc()
 
-        _log.info("[*] Unregistered: bos://{domain}/{resource}")
+        _log.info(f"[*] Unregistered: bos://{domain}/{resource}")
         return True
 
     def list_routes(self) -> dict[str, Any]:
@@ -381,7 +374,7 @@ class URIRouter:
             result[domain] = list(resources.keys())
         return result
 
-    async def call(self, uri: str, params: dict[str, Any] = None, _token: str = None) -> Any:
+    async def call(self, uri: str, params: dict[str, Any] | None = None, _token: str | None = None) -> Any:
         """
         (Async) 通过 URI 调用资源 (增强版 - Phase 3 Task 3)
 
@@ -394,7 +387,7 @@ class URIRouter:
             result: 调用结果
         """
         if _token:
-            _log.info("🔐 [Router] Authenticating external agent request with token: {_token[:8]}...")
+            _log.info(f"🔐 [Router] Authenticating external agent request with token: {_token[:8]}...")
             if params is None:
                 params = {}
             params["_auth_soul"] = "verified"
