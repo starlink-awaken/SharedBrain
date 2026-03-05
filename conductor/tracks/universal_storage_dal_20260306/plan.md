@@ -1,7 +1,7 @@
 # 实施计划 (Implementation Plan): 存储统一抽象与分布式架构演进
 
 ## Phase 1: 长期架构推演与核心抽象层设计 (Architecture & DAL Abstraction)
-- [ ] Task: 撰写并提交存储架构重构白皮书/RFC，详细推演从单机 SQLite 走向多模态分布式的战略路径及接口设计规范。
+- [x] Task: 撰写并提交存储架构重构白皮书/RFC，详细推演从单机 SQLite 走向多模态分布式的战略路径及接口设计规范。
 - [ ] Task: 在 `nucleus/Z-Microkernel/interfaces` 中建立统一数据访问接口 (IRelationalProvider, IKVProvider, IBlobProvider)。
 - [ ] Task: 建立抽象模型的防御性测试用例，确保接口对连接池、超时和基础 CRUD 进行了合理的协议约定。
 - [ ] Task: 编写通用的自定义异常类（如 `StorageConnectionError`, `EntityNotFoundError`），切断对特定底层库异常的依赖。
@@ -25,4 +25,3 @@
 - [ ] Task: 执行 `run_all_tests` 及 P2P 多节点沙盘模拟 (`demo_p2p_swarm.py`)，深度验证在更换底盘后，跨节点事实联邦、Agent 指派等高阶层功能依旧健壮可用。
 - [ ] Task: 清理项目中残留的临时文件建表逻辑、冗余 `import sqlite3` 以及不一致的路径处理。
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: 全局联通可用与分布式健壮性验证' (Protocol in workflow.md)
-
