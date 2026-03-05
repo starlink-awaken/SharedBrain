@@ -28,7 +28,7 @@ import os
 import sqlite3
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, List, Dict
 
 # 必须继承基础物理沙盒膜
 try:
@@ -39,6 +39,13 @@ except ImportError:
     sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
     from base_membrane import BaseMembrane
 
+try:
+    from organs.D_Memory.organs.fact_graph import Graph
+except ImportError:
+    import sys
+    import os
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
+    from organs.D_Memory.organs.fact_graph import Graph
 
 @dataclass
 class MNode:
@@ -349,6 +356,34 @@ class HoloMemory(BaseMembrane):
         with self._get_connection() as conn:
             res = conn.execute("PRAGMA integrity_check").fetchone()[0]
             return res == "ok"
+
+    # --- 事实图谱 (Fact Graph) 集成 ---
+    
+    def extract_and_store_facts(self, source_text: str, source_uri: str) -> int:
+        """
+        从文本中提取三元组并存入图谱。
+        注意：此处为快速落地，目前支持处理预格式化的 JSON 数组 `[{"sub": "A", "pred": "B", "obj": "C"}]`。
+        如果接入真实的 LLM Gateway，可以在此进行 NLP 抽取。
+        """
+        facts_added = 0
+        try:
+            # 尝试作为 JSON 解析
+            data = json.loads(source_text)
+            if isinstance(data, list):
+                for item in data:
+                    if "sub" in item and "pred" in item and "obj" in item:
+                        metadata = {"source_uri": source_uri, **item.get("metadata", {})}
+                        Graph.add_fact(item["sub"], item["pred"], item["obj"], metadata)
+                        facts_added += 1
+        except json.JSONDecodeError:
+            # 如果不是 JSON，暂时回退（需要 LLM 抽取）
+            pass
+            
+        return facts_added
+        
+    def query_graph(self, start_entity: str, max_depth: int = 2, direction: str = "forward") -> List[Dict[str, Any]]:
+        """执行图谱的递归查询"""
+        return Graph.recursive_query(start_entity, max_depth=max_depth, direction=direction)
 
     def keyword_search(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
         """Full-text search using FTS5."""
