@@ -24,8 +24,8 @@
 
 ## Phase 4: 复盘、固化与回溯 (Retrospective, Evolution & Time-Travel)
 *遵循原则：突变、进化与回溯。复用 D-Genesis, D-Economy 和 Git Worktree。*
-- [~] Task: 扩展 `B-OS Arena` 的复盘机制，在 Symphony 完成时，触发基于图谱事实的全局审议（Final Review）。
-- [ ] Task: 复用 `D-Genesis` 的 `AutonomousEvolver`，将成功跑通的临时角色设定与架构规范抽取为 `Z-Spore` 下的静态 Archetype（知识固化）。
-- [ ] Task: 联动 `D-Economy`，基于 `EnergyLedger` 自动调整表现优异角色的权重参数。
-- [ ] Task: 结合 `Git Worktree`，确保在任何错误纠正阶段能够执行时间旅行（Time-Travel）回溯，保持系统完备性。
+- [x] Task: 扩展 `B-OS Arena` 的复盘机制，在 Symphony 完成时，触发基于图谱事实的全局审议（Final Review）。 [0814672]
+- [x] Task: 复用 `D-Genesis` 的 `AutonomousEvolver`，将成功跑通的临时角色设定与架构规范抽取为 `Z-Spore` 下的静态 Archetype（知识固化）。 [0814672]
+- [x] Task: 联动 `D-Economy`，基于 `EnergyLedger` 自动调整表现优异角色的权重参数。 [0814672]
+- [x] Task: 结合 `Git Worktree`，确保在任何错误纠正阶段能够执行时间旅行（Time-Travel）回溯，保持系统完备性。 [0814672]
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: 复盘、固化与回溯' (Protocol in workflow.md)
