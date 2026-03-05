@@ -556,26 +556,59 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         action = THREAT_RESPONSES.get(threat_level, "ALLOW")
 
         if threat_level >= 5:
-            # TL5: 立即隔离 + 触发 Safe Mode
+            self._trigger_cognitive_shock(agent_id, event, "FATAL_VIOLATION")
             self.enter_safe_mode(reason=f"TL5 event: {event} by {agent_id}")
             raise PermissionError(
                 f"[D-Immunity] TL5 KILL: {event} by {agent_id} — system entered Safe Mode."
             )
         elif threat_level >= 4:
-            # TL4: 阻断操作，检查是否需要 Safe Mode
+            self._trigger_cognitive_shock(agent_id, event, "HIGH_RISK_BLOCK")
             self._check_escalation()
             raise PermissionError(
                 f"[D-Immunity] TL4 BLOCK: {event} by {agent_id} — operation denied."
             )
         elif threat_level >= 3:
-            # TL3: 条件性拦截 + 检查升级
             self._check_escalation()
             print(f"⚠️ [D-Immunity] TL3 WARN: {event} by {agent_id}")
         elif threat_level >= 1:
-            # TL1-TL2: 仅记录
             print(f"ℹ️ [D-Immunity] TL{threat_level} LOG: {event} by {agent_id}")
 
         return action
+
+    def _trigger_cognitive_shock(self, agent_id: str, event: str, severity: str):
+        """触发认知冲击与物理环境回档 (Cognitive Shock & Time-Travel)"""
+        task_id = os.environ.get("BOS_CURRENT_TASK_ID")
+        if task_id:
+            try:
+                # 物理回档 Worktree
+                from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
+                print(f"⚡ [Immunity] High threat detected. Initiating physical rollback for task {task_id}...")
+                ws_manager.rollback_workspace(task_id)
+                
+                # 注入认知冲击到 Trace 流中
+                from nucleus.Z_Microkernel.engine.trace_provider import Tracer
+                trace_id = os.environ.get("BOS_TRACE_ID", "UNKNOWN")
+                
+                shock_message = (
+                    f"[COGNITIVE SHOCK] Your last action triggered a {severity} security protocol ({event}). "
+                    "Your isolated workspace has been physically rolled back to the last safe state. "
+                    "All changes made since the snapshot have been destroyed. "
+                    "You MUST discard your previous assumptions and adopt a completely different approach."
+                )
+                
+                Tracer.record_span(
+                    trace_id=trace_id,
+                    span_id="SHOCK_" + str(int(time.time())),
+                    parent_span_id=None,
+                    uri="bos://immunity/cognitive_shock",
+                    status="error",
+                    duration_ms=0,
+                    agent_id=agent_id,
+                    metadata={"shock_message": shock_message, "event": event}
+                )
+                print(f"🧠 [Immunity] Injected Cognitive Shock to trace stream.")
+            except Exception as e:
+                print(f"⚠️ [Immunity] Failed to apply cognitive shock: {e}")
 
     def enter_safe_mode(self, reason: str = "Manual trigger") -> None:
         """进入 Safe Mode — 限制所有非 P0 操作，广播告警。"""
