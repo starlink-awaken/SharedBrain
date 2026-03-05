@@ -11,6 +11,7 @@ Tags:
 - auto-metadata
 ---
 """
+import logging
 
 """
 B-OS 监控指标系统

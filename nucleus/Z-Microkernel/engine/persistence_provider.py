@@ -23,15 +23,7 @@ import logging
 _log = logging.getLogger(__name__)
 
 class AsyncDBQueue:
-    """
-
-
-
-class AsyncDBQueue:
-    """
-    异步数据库写入队列。
-    用于处理高频的非关键 INSERT 操作（如 Traces, Logs），通过批量写入消除 SQLite 锁竞争。
-    """
+    """异步数据库写入队列。用于处理高频的非关键 INSERT 操作，通过批量写入消除 SQLite 锁竞争。"""
 
     def __init__(self, db_path: str, batch_size: int = 50, flush_interval: float = 1.0):
         self.db_path = db_path

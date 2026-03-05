@@ -115,11 +115,12 @@ class P2PDiscovery:
                 if msg.get("action") == "ANNOUNCE":
                     remote_node_id = msg.get("node_id")
                     if remote_node_id and remote_node_id != self.node_id:
-                        # 转换异步调用
-                        asyncio.run_coroutine_threadsafe(
-                            self._handle_new_node(remote_node_id, addr[0], msg.get("service_port")),
-                            asyncio.get_event_loop(),
-                        )
+                        import threading
+                        def run_handshake():
+                            loop = asyncio.new_event_loop()
+                            loop.run_until_complete(self._handle_new_node(remote_node_id, addr[0], msg.get("service_port")))
+                            loop.close()
+                        threading.Thread(target=run_handshake, daemon=True).start()
             except TimeoutError:
                 pass
             except json.JSONDecodeError:

@@ -71,6 +71,7 @@ fusion_result = graphusion.fuse()
 decision = policy.check_file_access("@Builder", "read", "bos://organs/**")
 ```
 """
+import logging
 
 # Layer M: Memory Fabric
 from .agent_file_system import AgentFileSystem, FileNode, OperationLog, Snapshot

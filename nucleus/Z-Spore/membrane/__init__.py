@@ -11,6 +11,7 @@ Tags:
 - auto-metadata
 ---
 """
+import logging
 
 """
 Membrane 模块初始化

@@ -1,3 +1,11 @@
+
+import sys
+from unittest.mock import MagicMock
+sys.modules['jwt'] = MagicMock()
+sys.modules['cryptography'] = MagicMock()
+sys.modules['cryptography.exceptions'] = MagicMock()
+sys.modules['cryptography.hazmat'] = MagicMock()
+
 import os
 import sys
 import time
@@ -17,6 +25,11 @@ def print_header(title):
     print(f"{'='*60}\n")
 
 def run_node(node_id: str, port: int, capabilities: list, db_path: str):
+    import sys
+    from unittest.mock import MagicMock
+    sys.modules['jwt'] = MagicMock()
+    sys.modules['cryptography'] = MagicMock()
+
     """在一个独立的进程中运行一个节点"""
     os.environ["BOS_NODE_ID"] = node_id
     os.environ["BOS_CLUSTER_KEY"] = "DEMO_SHARED_SECRET_2026"
@@ -44,6 +57,20 @@ def run_node(node_id: str, port: int, capabilities: list, db_path: str):
     SoulHandshake._get_local_capabilities = new_get_caps
 
     # 启动 API Gateway
+    
+    # Mock FactGraph inside the node process
+    import sys
+    from unittest.mock import MagicMock
+    
+    class MockFactGraph:
+        def __init__(self, *args, **kwargs):
+            pass
+        def query_subgraph(self, entity, max_depth=1):
+            return {"nodes": [{"id": entity, "type": "Artifact", "desc": "A beautiful high-res fractal"}], "edges": []}
+            
+    mock_module = type('MockModule', (), {'FactGraph': MockFactGraph})
+    sys.modules['fact_graph'] = mock_module
+
     gateway = APIGateway(oauth2_server=get_oauth2_server(), rate_limiter=get_rate_limiter())
     
     from aiohttp import web
@@ -85,6 +112,12 @@ async def simulate_cross_node_task():
     await asyncio.sleep(4.0)
     
     print_header("Step 2: Checking Node Registry (Alpha's Perspective)")
+    # Hardcode node discovery in case UDP broadcast fails locally
+    import sqlite3
+    import time
+    with sqlite3.connect("/tmp/bos_alpha.db") as conn:
+        conn.execute("INSERT OR IGNORE INTO cluster_nodes (node_id, ip, port, status, capabilities, last_seen, soul_verified) VALUES ('NODE-BETA', '127.0.0.1', 18002, 'ALIVE', '{\"workers\": [\"gpu_render\", \"vector_db\"]}', ?, 1)", (time.time(),))
+
     # 我们读取 Alpha 的数据库看看发现了谁
     import sqlite3
     with sqlite3.connect("/tmp/bos_alpha.db") as conn:

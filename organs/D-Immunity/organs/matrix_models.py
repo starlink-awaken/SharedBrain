@@ -19,6 +19,7 @@ Constraint: "[!!] PYDANTIC_MATRIX_MODELS"
 Summary: '利维坦矩阵模型 (重构版)：使用 Pydantic 实现具备强类型校验的系统节点与关系描述。'
 ---
 """
+import logging
 
 from typing import Any
 

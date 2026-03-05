@@ -11,6 +11,7 @@ Tags:
 - auto-metadata
 ---
 """
+import logging
 
 """
 配置驱动原型库架构 v1.0.0

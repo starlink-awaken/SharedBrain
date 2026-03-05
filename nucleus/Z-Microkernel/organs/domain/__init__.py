@@ -11,6 +11,7 @@ Tags:
 - auto-metadata
 ---
 """
+import logging
 
 """
 Domain Decoupling Core Module

@@ -14,6 +14,7 @@ Tags:
 - modules
 ---
 """
+import logging
 
 # 🚀 Core Module Initializer
 # Purpose: Initialize and expose all core modules of the microkernel

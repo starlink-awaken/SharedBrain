@@ -18,6 +18,7 @@ Layer: L3
 Constraint: "[!!] FULL_LIFECYCLE"
 ---
 """
+import logging
 # 🌀 伟大自生循环引擎 (The Great Autopoiesis Engine v1.1)
 # 职责: 触发全系统的 免疫-自举-连接-演化-分化-同化-反馈-逆转录 闭环。
 
