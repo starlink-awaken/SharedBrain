@@ -1,0 +1,69 @@
+"""
+SQLite utilities - Shared connection creation and management.
+"""
+import sqlite3
+from typing import Any
+
+
+def create_connection(
+    db_path: str,
+    timeout: int = 30,
+    busy_timeout: int = 30000,
+    journal_mode: str = "DELETE",
+    synchronous: str = "NORMAL",
+) -> sqlite3.Connection:
+    """
+    Create a SQLite connection with optimized PRAGMA settings.
+
+    Args:
+        db_path: Path to the SQLite database file
+        timeout: Connection timeout in seconds
+        busy_timeout: Busy timeout in milliseconds
+        journal_mode: Journal mode (DELETE, WAL, MEMORY, etc.)
+        synchronous: Synchronous mode (OFF, NORMAL, FULL, EXTRA)
+
+    Returns:
+        Configured sqlite3.Connection
+    """
+    conn = sqlite3.connect(db_path, timeout=timeout)
+    conn.execute(f"PRAGMA busy_timeout={busy_timeout}")
+    conn.execute(f"PRAGMA journal_mode={journal_mode}")
+    conn.execute(f"PRAGMA synchronous={synchronous}")
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def create_connection_ro(
+    db_path: str,
+    timeout: int = 30,
+) -> sqlite3.Connection:
+    """
+    Create a read-only SQLite connection.
+
+    Args:
+        db_path: Path to the SQLite database file
+        timeout: Connection timeout in seconds
+
+    Returns:
+        Read-only sqlite3.Connection
+    """
+    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=timeout)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+class ConnectionContext:
+    """Context manager for SQLite connections."""
+
+    def __init__(self, db_path: str, **kwargs: Any):
+        self.db_path = db_path
+        self.kwargs = kwargs
+        self.conn: sqlite3.Connection | None = None
+
+    def __enter__(self) -> sqlite3.Connection:
+        self.conn = create_connection(self.db_path, **self.kwargs)
+        return self.conn
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        if self.conn:
+            self.conn.close()
