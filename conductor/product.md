@@ -14,7 +14,7 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 
 ## Core Value Proposition
 - **Self-Sustaining Architecture**: Unlike traditional software, B-OS is designed as a living entity with metabolic (D-Economy), immune (D-Immunity), and memory (D-Memory) systems.
-- **Holographic Routing**: Employs a decentralized `bos://` URI protocol to decouple resources from their physical locations.
+- **Holographic Routing**: Employs a decentralized `bos://` URI protocol to decouple resources from their physical locations, featuring a **P2P Neural Net** for automatic node discovery and transparent load balancing across machines.
 - **Agentic Symphony**: Enforces structured multi-agent collaboration via the Symphony Protocol (Anchoring, Scaffolding, Implementation, Polishing) rather than chaotic chatroom environments.
 - **Absolute Core Stability**: Centralized truth and axiomatic rules reside in `Z-Core` and `Z-Spore`, protecting the system's foundational DNA.
 
@@ -32,8 +32,8 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
    - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping. Featuring **Task Workspace Isolation (Git Worktree)**, AST-based structural merging, and **Cognitive Affordance** reshaping for high-fidelity agent-tool interaction.
    - **D-Economy**: Resource management with physical grounding (CPU/IO mapping) and metabolic starvation circuit breakers.
    - **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring dynamic agent freezing and auto-triggering self-heal loops based on violation frequency.
-   - **D-Memory**: Multi-tiered knowledge retention and semantic indexing.
-   - **D-Genesis**: Archetype extraction and system evolution.
+   - **D-Memory**: Multi-tiered knowledge retention including a **Structured Blackboard (Fact Graph)** for deep logical reasoning and semantic indexing.
+   - **D-Genesis**: Archetype extraction and **Autonomous Evolution (Genesis Recursion)** driven by Arena feedback and @Devil auditing.
    - **D-Excretion**: Garbage collection and history archiving.
 3. **B-OS Daemon & CLI**: A continuous heartbeat process (`bos_daemon`) serving API requests from a lightweight terminal client (`bos_cli`).
 
