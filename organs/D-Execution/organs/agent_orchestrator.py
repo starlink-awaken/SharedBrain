@@ -72,19 +72,19 @@ class ArterialOrchestrator(BaseMembrane):
         # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)
         self._registry = CapabilityRegistry() if CapabilityRegistry is not None else None
         self._ensure_schema()
-        
+
         # --- Symphony 协调与治理组件 (Phase 3 & 4) ---
         self._semantic_orchestrator = None
         self._master_worker = None
         self._arena = None
         self._evolver = None
-        
+
         try:
             from semantic_orchestrator import SemanticOrchestrator
             self._semantic_orchestrator = SemanticOrchestrator()
         except Exception:
             pass
-            
+
         # 初始化 Arena 引擎 (Phase 4 Task 1)
         try:
             root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -95,7 +95,7 @@ class ArterialOrchestrator(BaseMembrane):
             self._arena = ArenaEngine(agent_id="Orchestrator-Master")
         except Exception as e:
             logger.warning(f"⚠️ [Orchestrator] ArenaEngine 初始化失败: {e}")
-            
+
         # 注入 AutonomousEvolver — 用于知识固化 (Phase 4 Task 2)
         try:
             root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -150,15 +150,15 @@ class ArterialOrchestrator(BaseMembrane):
                     return master.worker_id
             except Exception as e:
                 logger.error(f"⚠️ [Orchestrator] Failed to recruit Master: {e}")
-        
+
         # Fallback to local system proxy
-        logger.warning(f"⚠️ [Orchestrator] No virtual Master found, using System Proxy.")
+        logger.warning("⚠️ [Orchestrator] No virtual Master found, using System Proxy.")
         return "W-SYSTEM-PROXY"
 
     async def execute_symphony(self, vision_id: str):
         """Execute the full Symphony Protocol workflow controlled by a Master Role."""
         print(f"🎵 [Orchestrator] Starting Symphony Protocol for Vision: {vision_id}")
-        
+
         # --- 招募 Master 角色进行全流程推进 (Phase 3 Task 1) ---
         self._master_worker = self._recruit_symphony_master(vision_id)
 
@@ -173,18 +173,18 @@ class ArterialOrchestrator(BaseMembrane):
 
         # Phase 4: Polishing (Master 验收复盘)
         await self._phase_polishing(vision_id)
-        
+
         # 记录 Master 的终态反馈
         logger.info(f"✅ [Orchestrator] Symphony Protocol finalized by Master: {self._master_worker}")
 
         # --- 触发 B-OS Arena 全局审议 (Phase 4 Task 1) ---
         if self._arena:
             review_report = self._arena.perform_final_review(vision_id)
-            
+
             # --- 自动触发知识固化 (Phase 4 Task 2) ---
             if self._evolver and review_report.get("verdict") == "PASSED":
                 self._evolver.solidify_knowledge_to_archetype(review_report)
-                
+
             # --- 联动 D-Economy 调整权重 (Phase 4 Task 3) ---
             try:
                 root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -192,7 +192,7 @@ class ArterialOrchestrator(BaseMembrane):
                 if economy_path not in sys.path:
                     sys.path.insert(0, economy_path)
                 from energy_ledger import Ledger
-                
+
                 # 为 Master 和参与的 Worker 增加经济杠杆
                 if self._master_worker:
                     delta = 0.1 if review_report.get("verdict") == "PASSED" else -0.05
@@ -263,30 +263,30 @@ class ArterialOrchestrator(BaseMembrane):
 
     async def _phase_polishing(self, vision_id: str):
         print(f"✨ [Phase 4: Polishing] Reviewing artifacts for {vision_id}...")
-        
+
         # 1. Gather all tasks related to this vision
         conn = sqlite3.connect(self.db_path)
         tasks = conn.execute(
             "SELECT id, summary, status FROM tasks WHERE parent_id=? OR parent_id IN (SELECT id FROM tasks WHERE parent_id=?)",
             (vision_id, vision_id),
         ).fetchall()
-        
+
         # 2. Check if all implementation tasks are completed
         all_completed = all(t[2] == 'COMPLETED' for t in tasks if t[1] != 'Review & Polish')
         if not all_completed:
             print(f"⚠️ [Orchestrator] Not all implementation tasks are completed for {vision_id}. Polishing deferred.")
             conn.close()
             return
-            
+
         # 3. Simulate @Devil Review Process
-        print(f"😈 [Orchestrator] Invoking @Devil persona for code review and conflict resolution...")
+        print("😈 [Orchestrator] Invoking @Devil persona for code review and conflict resolution...")
         await asyncio.sleep(0.5) # Simulate review time
-        
+
         # 4. Mark Polishing tasks as completed
         for t in tasks:
             if t[1] == 'Review & Polish':
                 conn.execute("UPDATE tasks SET status='COMPLETED' WHERE id=?", (t[0],))
-                
+
         conn.execute("UPDATE visions SET status='COMPLETED' WHERE id=?", (vision_id,))
         conn.commit()
         conn.close()
@@ -426,7 +426,7 @@ class ArterialOrchestrator(BaseMembrane):
         visions = conn.execute("SELECT id, status, created_at FROM visions ORDER BY created_at DESC LIMIT 5").fetchall()
         tasks = conn.execute("SELECT id, summary, status, assigned_worker FROM tasks ORDER BY updated_at DESC LIMIT 10").fetchall()
         conn.close()
-        
+
         return {
             "status": "ACTIVE",
             "active_visions": [dict(v) for v in visions],
