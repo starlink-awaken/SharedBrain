@@ -17,4 +17,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: SharedBrain B-OS 全域演进端到端实装**
 *Link: [./tracks/omni_evolution_e2e_20260304/](./tracks/omni_evolution_e2e_20260304/)*
-\n---\n\n- [ ] **Track: Harness V2 - 深度确定性与认知护栏**\n*Link: [./tracks/harness_v2_20260304/](./tracks/harness_v2_20260304/)*\n
+
+---
+
+- [x] **Track: Harness V2 - 深度确定性与认知护栏**
+*Link: [./tracks/harness_v2_20260304/](./tracks/harness_v2_20260304/)*
