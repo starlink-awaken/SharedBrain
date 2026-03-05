@@ -28,9 +28,15 @@ class TestP2PHandshake(unittest.IsolatedAsyncioTestCase):
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
         
+        
         # 强制 NodeRegistry 使用测试数据库
         from node_registry import NodeRegistry
         self.registry = NodeRegistry(db_path=self.db_path)
+        
+        # We need to monkey-patch the singleton to make sure P2PDiscovery uses the same db
+        import node_registry
+        node_registry.Registry = self.registry
+
         
         # 设置集群密钥
         os.environ["BOS_CLUSTER_KEY"] = "test-secret"
