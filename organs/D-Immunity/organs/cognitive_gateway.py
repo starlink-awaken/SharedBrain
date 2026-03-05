@@ -1,1 +1,0 @@
-../../Z-Spore/engine/cognitive_gateway.py

@@ -99,7 +99,7 @@ class DocGenerator:
         try:
             tree = ast.parse(content, filename=str(file_path))
         except SyntaxError as e:
-            raise ValueError(f"Syntax error in {file_path}: {e}")
+            raise ValueError(f"Syntax error in {file_path}: {e}") from e
 
         module = ParsedModule(
             path=file_path,

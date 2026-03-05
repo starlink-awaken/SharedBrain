@@ -197,7 +197,7 @@ class HarnessConfig:
         except ImportError:
             raise ImportError(
                 "PyYAML is required for configuration loading. " "Install with: pip install pyyaml"
-            )
+            ) from None
 
         with open(config_path, encoding="utf-8") as f:
             content = f.read()

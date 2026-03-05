@@ -21,7 +21,7 @@ Layer: L3
 # 目的: 实现读写锁机制，允许多个读者同时访问，写者需要独占访问，优化并发性能
 
 import threading
-from typing import ContextManager
+from contextlib import AbstractContextManager
 
 
 class RWLock:
@@ -86,11 +86,11 @@ class RWLock:
         finally:
             self._write_ready.release()
 
-    def read_lock(self) -> ContextManager:
+    def read_lock(self) -> AbstractContextManager:
         """读锁上下文管理器"""
         return _ReadLockContext(self)
 
-    def write_lock(self) -> ContextManager:
+    def write_lock(self) -> AbstractContextManager:
         """写锁上下文管理器"""
         return _WriteLockContext(self)
 

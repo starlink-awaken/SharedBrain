@@ -217,12 +217,12 @@ class URIParser(IURIParser):
         try:
             ring = URing(ring_str)
         except ValueError:
-            raise URISchemaViolation(f"无效的环层级：{ring_str}")
+            raise URISchemaViolation(f"无效的环层级：{ring_str}") from None
 
         try:
             domain = DomainTier(domain_str)
         except ValueError:
-            raise URISchemaViolation(f"无效的域层级：{domain_str}")
+            raise URISchemaViolation(f"无效的域层级：{domain_str}") from None
 
         # 验证命名约束
         self._validate_naming_constraints(organ, interface)

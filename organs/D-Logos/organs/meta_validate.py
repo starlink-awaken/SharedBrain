@@ -572,9 +572,9 @@ class MetaValidateEngine:
 
         # 检查必填字段
         required_fields = ["total_declarations", "total_entities", "matched_count"]
-        for field in required_fields:
-            if not hasattr(report, field):
-                errors.append(f"缺少必填字段: {field}")
+        for req_field in required_fields:
+            if not hasattr(report, req_field):
+                errors.append(f"缺少必填字段: {req_field}")
 
         return len(errors) == 0, errors
 

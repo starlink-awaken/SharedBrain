@@ -377,9 +377,9 @@ class SecurityManager(IOrgan):
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
-            raise ConnectionError(f"Registry HTTP error: {e.code}")
+            raise ConnectionError(f"Registry HTTP error: {e.code}") from e
         except Exception as e:
-            raise ConnectionError(f"Failed to fetch from registry: {e}")
+            raise ConnectionError(f"Failed to fetch from registry: {e}") from e
 
     def _report_security_event(self, result: ValidationResult) -> None:
         """

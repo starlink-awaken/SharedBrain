@@ -14,6 +14,10 @@ from pathlib import Path
 
 import pytest
 
+# ── 模块级路径常量 ─────────────────────────────────────────────────
+ROOT = Path(__file__).parents[5]
+DEXEC_ENGINE = ROOT / "organs" / "D-Execution" / "organs" / "engine"
+
 # ── 标准导入 ─────────────────────────────────────────────────
 
 try:

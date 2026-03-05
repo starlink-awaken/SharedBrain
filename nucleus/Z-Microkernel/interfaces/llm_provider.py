@@ -280,7 +280,7 @@ class OllamaProvider(LLMProvider):
         except ImportError:
             raise RuntimeError(
                 "OllamaProvider requires 'requests' package. " "Install with: pip install requests"
-            )
+            ) from None
 
     def shutdown(self) -> None:
         """Close HTTP session."""
@@ -370,11 +370,11 @@ class OllamaProvider(LLMProvider):
             )
 
         except requests.exceptions.ConnectionError as e:
-            raise ConnectionError(f"Cannot connect to Ollama at {self._base_url}: {e}")
+            raise ConnectionError(f"Cannot connect to Ollama at {self._base_url}: {e}") from e
         except requests.exceptions.Timeout:
-            raise TimeoutError(f"Ollama request timed out after {self.config.timeout}s")
+            raise TimeoutError(f"Ollama request timed out after {self.config.timeout}s") from None
         except requests.exceptions.HTTPError as e:
-            raise RuntimeError(f"Ollama API error: {e}")
+            raise RuntimeError(f"Ollama API error: {e}") from e
 
     def health_check(self) -> bool:
         """
@@ -499,7 +499,7 @@ class OpenAIProvider(LLMProvider):
         except ImportError:
             raise RuntimeError(
                 "OpenAIProvider requires 'openai' package. " "Install with: pip install openai"
-            )
+            ) from None
 
     def shutdown(self) -> None:
         """Cleanup OpenAI client."""
@@ -577,11 +577,11 @@ class OpenAIProvider(LLMProvider):
         except Exception as e:
             error_msg = str(e).lower()
             if "connection" in error_msg:
-                raise ConnectionError(f"Cannot connect to OpenAI API: {e}")
+                raise ConnectionError(f"Cannot connect to OpenAI API: {e}") from e
             elif "timeout" in error_msg:
-                raise TimeoutError(f"OpenAI API request timed out: {e}")
+                raise TimeoutError(f"OpenAI API request timed out: {e}") from e
             else:
-                raise RuntimeError(f"OpenAI API error: {e}")
+                raise RuntimeError(f"OpenAI API error: {e}") from e
 
     def health_check(self) -> bool:
         """

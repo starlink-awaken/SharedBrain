@@ -13,6 +13,8 @@ Tags:
 ---
 """
 
+from __future__ import annotations
+
 """
 NKS Demo - Enhanced Neural Knowledge System
 
@@ -27,14 +29,13 @@ Usage:
     python3 bin/examples/nks_demo.py
 """
 
-from __future__ import annotations
-
 import hashlib
 import os
 import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 # =============================================================================
 # Setup paths for B-OS imports

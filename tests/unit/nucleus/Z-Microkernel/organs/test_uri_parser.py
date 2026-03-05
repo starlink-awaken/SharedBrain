@@ -267,7 +267,7 @@ class TestParsedURI:
         )
 
         # 尝试修改应该抛出异常
-        with pytest.raises(Exception):  # frozen dataclass raises FrozenInstanceError
+        with pytest.raises(Exception):  # noqa: B017  # frozen dataclass raises FrozenInstanceError
             parsed.organ = "modified"
 
     def test_parsed_uri_bos_uri_property(self):

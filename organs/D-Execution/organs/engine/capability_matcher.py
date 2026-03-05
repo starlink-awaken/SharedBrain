@@ -27,6 +27,7 @@ import logging
 import os
 import re
 import sys
+from typing import Any
 
 # ── sys.path bootstrap (mirrors cli_avatar_worker.py pattern) ─────────────────
 try:

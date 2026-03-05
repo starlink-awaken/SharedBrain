@@ -310,9 +310,9 @@ class OAuth2Server:
                 options={"verify_aud": False},  # 禁用 audience 验证
             )
         except jwt.ExpiredSignatureError:
-            raise TokenExpiredError()
+            raise TokenExpiredError() from None
         except jwt.InvalidTokenError as e:
-            raise InvalidTokenError(f"Invalid token: {e}")
+            raise InvalidTokenError(f"Invalid token: {e}") from e
 
         # 3. 构建认证用户
         return AuthenticatedUser(

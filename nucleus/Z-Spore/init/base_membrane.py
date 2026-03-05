@@ -235,7 +235,7 @@ from typing import Any
 
 # Membrane 验证系统导入
 try:
-    from ..membrane.audit_logger import AuditEventType, AuditLogger
+    from ..membrane.audit_logger import AuditLogger
     from ..membrane.exceptions import MembraneViolationError
     from ..membrane.membrane_validator import MembraneValidator, Operation
     from ..membrane.trigger_engine import HookPhase, TriggerEngine

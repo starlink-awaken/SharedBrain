@@ -86,7 +86,7 @@ class MembraneValidator:
         try:
             spec = MembraneSpec.from_yaml(spec_path)
         except Exception as e:
-            raise InvalidSpecError(spec_path, str(e))
+            raise InvalidSpecError(spec_path, str(e)) from e
 
         with self._lock:
             self._specs[spec.name] = spec

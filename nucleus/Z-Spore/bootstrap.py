@@ -99,7 +99,7 @@ class LinkManager:
         }
         self._init_metrics()
         # 验证缓存：{dst_abs_str: (src_abs_str, is_valid, timestamp)}
-        self._verification_cache: Dict[str, tuple[str, bool, float]] = {}
+        self._verification_cache: dict[str, tuple[str, bool, float]] = {}
         self._cache_ttl = 60.0  # 缓存TTL：60秒
 
     def _init_metrics(self) -> None:
