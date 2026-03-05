@@ -27,3 +27,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 全域自主演化与知识图谱强化 (Omni-Autonomous Evolution & Knowledge Graph)**
 *Link: [./tracks/autonomous_evolution_20260305/](./tracks/autonomous_evolution_20260305/)*
+
+---
+
+- [~] **Track: 深度项目治理与蜂群演进 (Deep Governance & Swarm Evolution)**
+*Link: [./tracks/deep_governance_20260305/](./tracks/deep_governance_20260305/)*
