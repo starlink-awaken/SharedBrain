@@ -1,0 +1,35 @@
+# =============================================================================
+# Alertmanager Docker Compose Service
+# 修复 DEFECT-D04: Alertmanager 未集成
+# =============================================================================
+
+  # Alertmanager 告警管理
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: harness-alertmanager
+    restart: unless-stopped
+
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+
+    ports:
+      - "9093:9093"  # Alertmanager UI
+
+    networks:
+      - harness-network
+
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+      - '--web.external-url=http://localhost:9093'
+      - '--cluster.listen-address='
+
+    depends_on:
+      - prometheus
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"

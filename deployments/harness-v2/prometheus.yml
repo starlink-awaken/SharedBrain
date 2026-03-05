@@ -41,8 +41,8 @@ scrape_configs:
     metrics_path: /metrics
     scrape_interval: 30s
 
-# 告警管理 (可选 - 需要部署 alertmanager)
-# alerting:
-#   alertmanagers:
-#     - static_configs:
-#         - targets: ['alertmanager:9093']
+# 告警管理
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']

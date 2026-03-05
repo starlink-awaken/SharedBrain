@@ -1,0 +1,110 @@
+# =============================================================================
+# Alertmanager Configuration
+# 修复 DEFECT-D04: Alertmanager 未集成
+# =============================================================================
+
+global:
+  # 全局配置
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.example.com:587'
+  smtp_from: 'alertmanager@example.com'
+  smtp_auth_username: 'alertmanager@example.com'
+  smtp_auth_password: '${SMTP_PASSWORD}'
+
+# 路由配置
+route:
+  receiver: 'default-receiver'
+  group_by: ['alertname', 'severity']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+  # 根据严重程度路由
+  routes:
+    # P0 - Critical: 立即通知
+    - match:
+        severity: critical
+      receiver: 'critical-receiver'
+      continue: true
+      group_wait: 10s
+      repeat_interval: 1h
+
+    # P1 - Warning: 5 分钟内通知
+    - match:
+        severity: warning
+      receiver: 'warning-receiver'
+      group_wait: 5m
+      repeat_interval: 4h
+
+    # P2 - Info: 汇总通知
+    - match:
+        severity: info
+      receiver: 'info-receiver'
+      group_wait: 30m
+      repeat_interval: 12h
+
+# 接收器配置
+receivers:
+  # 默认接收器
+  - name: 'default-receiver'
+    webhook_configs:
+      - url: 'http://localhost:5001/webhook'
+        send_resolved: true
+
+  # P0 - Critical 接收器 (多渠道通知)
+  - name: 'critical-receiver'
+    webhook_configs:
+      - url: 'http://harness-v2:7420/alerts/critical'
+        send_resolved: true
+    email_configs:
+      - to: 'oncall@example.com'
+        subject: '【P0-Critical】{{ .GroupLabels.alertname }}'
+        html: |
+          <h2>告警通知</h2>
+          <p><strong>告警名称:</strong> {{ .GroupLabels.alertname }}</p>
+          <p><strong>严重程度:</strong> {{ .GroupLabels.severity }}</p>
+          <p><strong>告警内容:</strong></p>
+          {{ range .Alerts }}
+            <ul>
+              <li>{{ .Annotations.summary }}</li>
+              <li>{{ .Annotations.description }}</li>
+            </ul>
+          {{ end }}
+        send_resolved: true
+
+  # P1 - Warning 接收器
+  - name: 'warning-receiver'
+    webhook_configs:
+      - url: 'http://harness-v2:7420/alerts/warning'
+        send_resolved: true
+    email_configs:
+      - to: 'team@example.com'
+        subject: '【P1-Warning】{{ .GroupLabels.alertname }}'
+        send_resolved: true
+
+  # P3 - Info 接收器 (仅记录)
+  - name: 'info-receiver'
+    webhook_configs:
+      - url: 'http://harness-v2:7420/alerts/info'
+        send_resolved: true
+
+# 告警抑制规则
+inhibit_rules:
+  # 如果 ServiceDown 触发，抑制相关的性能告警
+  - source_match:
+      severity: 'critical'
+      alertname: 'ServiceDown'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname']
+
+  # 如果数据库宕机，抑制数据库连接数告警
+  - source_match:
+      alertname: 'DatabaseDown'
+    target_match:
+      alertname: 'DatabaseConnectionHigh'
+    equal: ['severity']
+
+# 告警模板
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'

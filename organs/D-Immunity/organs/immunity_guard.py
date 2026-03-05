@@ -21,16 +21,15 @@ Constraint: "[!!] IMMUNITY_AUDIT_HOOK"
 # 🛡️ 免疫守卫 (Immunity Guard)
 # 职责: 执行《免疫层沙盒防线与异常调度协议 v1.0》的底层拦截与惩罚机制。
 
+import logging
 import os
 import shutil
 import sqlite3
 import sys
 import time
 import uuid
-import threading
 from pathlib import Path
-from typing import Any, Dict
-from collections import deque
+from typing import Any
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -39,6 +38,8 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
 
 from nucleus.interfaces import ISecurity
+
+logger = logging.getLogger(__name__)
 
 # 必须继承基础物理沙盒膜
 try:
@@ -72,15 +73,10 @@ WHITELIST = {
 
 
 class ImmunityGuard(BaseMembrane, ISecurity):
-    """B-OS 免疫层的物理执行器官 (性能增强版)"""
+    """B-OS 免疫层的物理执行器官"""
 
     # 类级别审计钩子状态
     _audit_hook_installed: bool = False
-    
-    # 内存级滑动窗口 (Performance Tuning)
-    # 结构: { agent_id: deque([timestamp1, timestamp2, ...]) }
-    _violation_windows: Dict[str, deque] = {}
-    _window_lock = threading.Lock()
 
     def __init__(self, db_path: str | None = None):
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
@@ -91,8 +87,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             "BOS_QUARANTINE_DIR", "organs/D-Immunity/data/quarantine/"
         )
 
-        if self.db_path != ":memory:":
-            os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        # 确保目录存在
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         os.makedirs(self.quarantine_dir, exist_ok=True)
         self.initialize()
 
@@ -117,39 +113,57 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         # 2. Role-based Access Control (RBAC)
         try:
-            import sys
             import os
-            _project_root = os.environ.get("BOS_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
+            import sys
+
+            _project_root = os.environ.get(
+                "BOS_ROOT",
+                os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")),
+            )
             _memory_path = os.path.join(_project_root, "organs", "D-Memory", "organs")
             if _memory_path not in sys.path:
                 sys.path.insert(0, _memory_path)
-                
+
             from role_manager import RoleManager
+
             # Initialize RoleManager with default DB path if not provided
             db_path = os.path.join(_project_root, "organs", "D-Memory", "data", "roles.db")
             role_manager = RoleManager(db_path=db_path)
-            
+
             # Assume subject is a role_id for now
             role_profile = role_manager.get_role(str(subject))
             if role_profile:
                 permissions = role_profile.permissions
-                
+
                 # Check allowed operations
-                if action not in permissions.allowed_operations and "*" not in permissions.allowed_operations:
-                    self.log_threat(subject, f"RBAC_VIOLATION:UNAUTHORIZED_ACTION:{action}", (resource,), threat_level=3)
+                if (
+                    action not in permissions.allowed_operations
+                    and "*" not in permissions.allowed_operations
+                ):
+                    self.log_threat(
+                        subject,
+                        f"RBAC_VIOLATION:UNAUTHORIZED_ACTION:{action}",
+                        (resource,),
+                        threat_level=3,
+                    )
                     return False
-                    
+
                 # Check domain access (simple prefix matching for now)
                 domain_allowed = False
                 for domain in permissions.domain_access:
                     if domain == "*" or resource.startswith(domain):
                         domain_allowed = True
                         break
-                
+
                 if not domain_allowed:
-                    self.log_threat(subject, f"RBAC_VIOLATION:UNAUTHORIZED_DOMAIN:{resource}", (action,), threat_level=3)
+                    self.log_threat(
+                        subject,
+                        f"RBAC_VIOLATION:UNAUTHORIZED_DOMAIN:{resource}",
+                        (action,),
+                        threat_level=3,
+                    )
                     return False
-                    
+
         except ImportError as e:
             # If RoleManager is not available, fallback to basic allow but log a warning
             print(f"⚠️ [D-Immunity] RoleManager not available for RBAC check: {e}")
@@ -158,9 +172,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         # 3. Basic allow if no RBAC violations
         return True
+
     def _get_connection(self) -> sqlite3.Connection:
         should_init = not os.path.exists(self.db_path) or os.path.getsize(self.db_path) == 0
-        
+
         conn = sqlite3.connect(self.db_path, timeout=30)
         conn.execute("PRAGMA busy_timeout=30000")
         conn.isolation_level = None  # Set to None to execute PRAGMA
@@ -171,10 +186,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         conn.isolation_level = ""  # Restore autocommit
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.row_factory = sqlite3.Row
-        
+
         if should_init:
             self._init_tables(conn)
-            
+
         return conn
 
     def _init_tables(self, conn: sqlite3.Connection) -> None:
@@ -221,7 +236,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
     def initialize(self) -> None:
         """初始化审计日志数据库。"""
-        with self._get_connection() as conn:
+        with self._get_connection():
             # Tables are initialized in _get_connection if needed
             pass
 
@@ -240,10 +255,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 # 检查白名单
                 if agent_id in WHITELIST and event in WHITELIST[agent_id]:
                     return  # 允许
-                
+
                 # 先记录并应用策略
                 self.log_threat(agent_id, event, args, threat_level=5)
-                
+
                 raise PermissionError(
                     f"[D-Immunity] TL5 violation: {event} blocked. Agent: {agent_id}"
                 )
@@ -253,9 +268,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 if not os.environ.get("BOS_NETWORK_ALLOWED"):
                     if agent_id in WHITELIST and event in WHITELIST[agent_id]:
                         return  # 允许
-                    
+
                     self.log_threat(agent_id, event, args, threat_level=4)
-                    
+
                     raise PermissionError(
                         "[D-Immunity] TL4 violation: Unauthorized network access blocked."
                     )
@@ -275,7 +290,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                             if not self._has_valid_repair_token(agent_id, str(path)):
                                 # 先记录并应用策略
                                 self.log_threat(agent_id, event, (path, mode), threat_level=3)
-                                
+
                                 raise PermissionError(
                                     f"[D-Immunity] TL3 violation: Write to SACRED path {path} denied."
                                 )
@@ -307,114 +322,120 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             )
             return bool(cursor.fetchone()[0] > 0)
 
+    # 免疫响应配置
+    _violation_window_s: float = 300.0
+    _freeze_threshold: int = 3  # 5分钟内 3 次违规即冻结
+    _auto_heal_threshold: int = 5  # 5分钟内 5 次违规且涉及代码则触发自愈
+
     def _get_agent_violation_count(self, agent_id: str, window_s: float) -> int:
-        """(Performance Optimized) 获取特定 Agent 在时间窗口内的违规次数"""
-        now = time.time()
-        cutoff = now - window_s
-        
-        with ImmunityGuard._window_lock:
-            if agent_id not in ImmunityGuard._violation_windows:
-                return 0
-            
-            window = ImmunityGuard._violation_windows[agent_id]
-            # 清理过期记录
-            while window and window[0] < cutoff:
-                window.popleft()
-            
-            return len(window)
+        """获取特定 Agent 在时间窗口内的违规次数"""
+        cutoff = time.time() - window_s
+        with self._get_connection() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) FROM audit_logs WHERE agent_id = ? AND timestamp >= ? AND threat_level >= 3",
+                (agent_id, cutoff),
+            ).fetchone()
+            return row[0] if row else 0
 
     def _apply_dynamic_strategy(self, agent_id: str, last_event: str, last_args: Any):
         """根据违规频次执行动态惩罚策略"""
         count = self._get_agent_violation_count(agent_id, self._violation_window_s)
-        
+
         if count >= self._auto_heal_threshold:
             # 策略 B: 全自动修正 (如果是代码相关错误)
             if any(kw in last_event.lower() for kw in ["open", "write", "compile", "dna"]):
                 self._trigger_auto_heal(agent_id, last_event, last_args)
-        
+
         if count >= self._freeze_threshold:
             # 策略 A: 阻断与冻结
             self._freeze_agent(agent_id, reason=f"High violation frequency: {count} events in 5m")
 
     def _freeze_agent(self, agent_id: str, duration: int = 600, reason: str = ""):
         """冻结 Agent 的执行权限"""
-        frozen_file = os.path.abspath(os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/frozen_agents.db"))
+        frozen_file = os.path.abspath(
+            os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/frozen_agents.db")
+        )
         # 确保目录存在
         os.makedirs(os.path.dirname(frozen_file), exist_ok=True)
-        
+
         # 使用持久化提供者记录冻结状态
         from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+
         schema = "CREATE TABLE IF NOT EXISTS frozen_agents (agent_id TEXT PRIMARY KEY, expires_at REAL, reason TEXT)"
         PersistenceProvider.initialize_db(frozen_file, schema)
-        
-        # 冻结状态也使用异步写入
-        queue = PersistenceProvider.get_async_queue(frozen_file)
-        sql = "INSERT INTO frozen_agents (agent_id, expires_at, reason) VALUES (?, ?, ?) ON CONFLICT(agent_id) DO UPDATE SET expires_at=excluded.expires_at"
-        queue.execute_async(sql, (agent_id, time.time() + duration, reason))
-        
-        print(f"❄️ [Immunity] Agent {agent_id} has been queued for FREEZING. Reason: {reason}")
+
+        with PersistenceProvider.get_connection(frozen_file) as conn:
+            conn.execute(
+                "INSERT INTO frozen_agents (agent_id, expires_at, reason) VALUES (?, ?, ?) "
+                "ON CONFLICT(agent_id) DO UPDATE SET expires_at=excluded.expires_at",
+                (agent_id, time.time() + duration, reason),
+            )
+        print(f"❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
 
     def _trigger_auto_heal(self, agent_id: str, event: str, args: Any):
         """触发 D-Genesis 的自愈演化回路"""
-        print(f"🧬 [Immunity] High-frequency violations detected for {agent_id}. Triggering Auto-Evolution loop...")
+        print(
+            f"🧬 [Immunity] High-frequency violations detected for {agent_id}. Triggering Auto-Evolution loop..."
+        )
         try:
-            # 通过内部总线发起自愈请求 (注意: Coordinator.call 现在是异步的)
+            # 通过内部总线发起自愈请求
             from organs.D_Execution.organs.execution_coordinator import Coordinator
-            uri = "bos://genesis/archetype/distill"
+
+            uri = "bos://genesis/archetype/distill"  # 借用蒸馏接口模拟自愈请求
             params = {
                 "component_name": f"auto_fix_{agent_id}_{int(time.time())}",
                 "sample_codes": [str(args)],
-                "metadata": {"reason": "Frequent security violation", "event": event}
+                "metadata": {"reason": "Frequent security violation", "event": event},
             }
-            # 此处我们在后台触发，不 await
-            import asyncio
-            try:
-                loop = asyncio.get_event_loop()
-                if loop.is_running():
-                    asyncio.create_task(Coordinator.call(uri, params))
-                else:
-                    asyncio.run(Coordinator.call(uri, params))
-            except Exception:
-                # 降级处理
-                pass
+            Coordinator.call(uri, params)
         except Exception as e:
             print(f"⚠️ [Immunity] Failed to trigger auto-heal: {e}")
 
     def log_threat(
         self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int
     ) -> None:
-        """记录威胁事件并触发动态策略检查 (Performance Optimized)"""
-        now = time.time()
-        
-        # 1. 更新内存滑动窗口 (仅针对 TL >= 3 的违规)
-        if threat_level >= 3 and agent_id != "SYSTEM":
-            with ImmunityGuard._window_lock:
-                if agent_id not in ImmunityGuard._violation_windows:
-                    ImmunityGuard._violation_windows[agent_id] = deque()
-                ImmunityGuard._violation_windows[agent_id].append(now)
-
-        # 2. 异步写入数据库
+        """记录威胁事件并触发动态策略检查"""
         action = "LOGGED"
         if threat_level >= 4:
             action = "PENALTY_REQUIRED"
         elif threat_level >= 2:
             action = "WARNED"
-            
-        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
-        sql = """
-            INSERT INTO audit_logs (agent_id, event, args, threat_level, action_taken, timestamp)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """
-        params = (agent_id, event, str(args), threat_level, action, now)
-        
-        queue = PersistenceProvider.get_async_queue(self.db_path)
-        queue.execute_async(sql, params)
-            
-        # 3. 触发动态惩罚逻辑
+
+        with self._get_connection() as conn:
+            conn.execute(
+                """
+            INSERT INTO audit_logs (agent_id, event, args, threat_level, action_taken)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+                (agent_id, event, str(args), threat_level, action),
+            )
+            conn.commit()
+
+        # 触发动态惩罚逻辑
         if threat_level >= 3 and agent_id != "SYSTEM":
             self._apply_dynamic_strategy(agent_id, event, args)
 
+        # 集成 AlertManager - 触发告警 (修复 DEFECT-M01)
+        try:
+            from .monitoring.alert_manager import AlertManager, ImmunityAlertBridge
 
+            # 获取或创建 AlertManager 单例
+            if not hasattr(ImmunityGuard, "_alert_bridge"):
+                alert_manager = AlertManager()
+                ImmunityGuard._alert_bridge = ImmunityAlertBridge(alert_manager)
+
+            # 通知桥接
+            ImmunityGuard._alert_bridge.on_threat_detected(
+                agent_id=agent_id,
+                event=event,
+                args=args,
+                threat_level=threat_level,
+                action_taken=action,
+            )
+        except ImportError as e:
+            logger.debug(f"AlertManager 集成不可用：{e}")
+        except Exception as e:
+            logger.error(f"触发告警失败：{e}")
 
     def get_audit_log(self, limit: int = 100) -> list[dict]:
         """获取审计日志"""
@@ -584,59 +605,26 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         action = THREAT_RESPONSES.get(threat_level, "ALLOW")
 
         if threat_level >= 5:
-            self._trigger_cognitive_shock(agent_id, event, "FATAL_VIOLATION")
+            # TL5: 立即隔离 + 触发 Safe Mode
             self.enter_safe_mode(reason=f"TL5 event: {event} by {agent_id}")
             raise PermissionError(
                 f"[D-Immunity] TL5 KILL: {event} by {agent_id} — system entered Safe Mode."
             )
         elif threat_level >= 4:
-            self._trigger_cognitive_shock(agent_id, event, "HIGH_RISK_BLOCK")
+            # TL4: 阻断操作，检查是否需要 Safe Mode
             self._check_escalation()
             raise PermissionError(
                 f"[D-Immunity] TL4 BLOCK: {event} by {agent_id} — operation denied."
             )
         elif threat_level >= 3:
+            # TL3: 条件性拦截 + 检查升级
             self._check_escalation()
             print(f"⚠️ [D-Immunity] TL3 WARN: {event} by {agent_id}")
         elif threat_level >= 1:
+            # TL1-TL2: 仅记录
             print(f"ℹ️ [D-Immunity] TL{threat_level} LOG: {event} by {agent_id}")
 
         return action
-
-    def _trigger_cognitive_shock(self, agent_id: str, event: str, severity: str):
-        """触发认知冲击与物理环境回档 (Cognitive Shock & Time-Travel)"""
-        task_id = os.environ.get("BOS_CURRENT_TASK_ID")
-        if task_id:
-            try:
-                # 物理回档 Worktree
-                from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
-                print(f"⚡ [Immunity] High threat detected. Initiating physical rollback for task {task_id}...")
-                ws_manager.rollback_workspace(task_id)
-                
-                # 注入认知冲击到 Trace 流中
-                from nucleus.Z_Microkernel.engine.trace_provider import Tracer
-                trace_id = os.environ.get("BOS_TRACE_ID", "UNKNOWN")
-                
-                shock_message = (
-                    f"[COGNITIVE SHOCK] Your last action triggered a {severity} security protocol ({event}). "
-                    "Your isolated workspace has been physically rolled back to the last safe state. "
-                    "All changes made since the snapshot have been destroyed. "
-                    "You MUST discard your previous assumptions and adopt a completely different approach."
-                )
-                
-                Tracer.record_span(
-                    trace_id=trace_id,
-                    span_id="SHOCK_" + str(int(time.time())),
-                    parent_span_id=None,
-                    uri="bos://immunity/cognitive_shock",
-                    status="error",
-                    duration_ms=0,
-                    agent_id=agent_id,
-                    metadata={"shock_message": shock_message, "event": event}
-                )
-                print(f"🧠 [Immunity] Injected Cognitive Shock to trace stream.")
-            except Exception as e:
-                print(f"⚠️ [Immunity] Failed to apply cognitive shock: {e}")
 
     def enter_safe_mode(self, reason: str = "Manual trigger") -> None:
         """进入 Safe Mode — 限制所有非 P0 操作，广播告警。"""
