@@ -120,7 +120,7 @@ class ExecutionCoordinator(BaseMembrane):
             if task_id:
                 try:
                     from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
-                    ws_res = ws_manager.create_workspace(task_id)
+                    ws_res = ws_manager.get_or_create_workspace(task_id)
                     if ws_res.get("status") == "success":
                         sandbox_dir = ws_res.get("path")
                         params["_sandbox_dir"] = sandbox_dir # 传递给 ToolDispatcher
@@ -296,7 +296,7 @@ class ExecutionCoordinator(BaseMembrane):
             if task_id and "_sandbox_dir" not in params:
                 try:
                     from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
-                    ws_res = ws_manager.create_workspace(task_id)
+                    ws_res = ws_manager.get_or_create_workspace(task_id)
                     if ws_res.get("status") == "success":
                         params["_sandbox_dir"] = ws_res.get("path")
                 except Exception:

@@ -21,10 +21,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 深度隔离' (Protocol in workflow.md)
 
 ## Phase 3: 评估基座 - 内部演习场 (B-OS Arena)
-- [ ] Task: 演习引擎 (Arena Engine)
-    - [ ] 在 `bin/devtools/` 建立 `arena_runner.py`。
-    - [ ] 实现静态缺陷代码库的自动加载机制 (注入 Workspace)。
-- [ ] Task: 多维评分器 (Scoring System)
-    - [ ] 关联 `metabolic.db` 与 `traces.db`，读取特定 Task ID 的 EU 消耗与 Trace 跳数。
-    - [ ] 产出类似 SWE-bench 风格的测试报告。
+- [x] Task: 演习引擎 (Arena Engine) [3ea23c5]
+    - [x] 在 `bin/devtools/` 建立 `arena_runner.py`。
+    - [x] 实现静态缺陷代码库的自动加载机制 (注入 Workspace)。
+- [x] Task: 多维评分器 (Scoring System) [3ea23c5]
+    - [x] 关联 `metabolic.db` 与 `traces.db`，读取特定 Task ID 的 EU 消耗与 Trace 跳数。
+    - [x] 产出类似 SWE-bench 风格的测试报告。
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: 评估基座' (Protocol in workflow.md)

@@ -17,6 +17,23 @@ class WorkspaceManager:
         self.workspaces_dir = self.root / ".runtime" / "workspaces"
         self.workspaces_dir.mkdir(parents=True, exist_ok=True)
         
+    def get_or_create_workspace(self, task_id: str, base_commit: str = "HEAD") -> Dict[str, Any]:
+        """
+        获取或创建专属 Git Worktree
+        如果已存在则直接返回，否则创建。
+        """
+        branch_name = f"task_{task_id}"
+        workspace_path = self.workspaces_dir / branch_name
+        
+        if workspace_path.exists():
+            return {
+                "status": "success",
+                "path": str(workspace_path),
+                "branch": branch_name,
+                "message": "Attached to existing workspace"
+            }
+        return self.create_workspace(task_id, base_commit)
+
     def create_workspace(self, task_id: str, base_commit: str = "HEAD") -> Dict[str, Any]:
         """
         为指定任务创建一个专属的 Git Worktree
