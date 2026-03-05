@@ -1,0 +1,8 @@
+{
+  "track_id": "cross_node_synapse_link_20260305",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-03-05T21:00:00Z",
+  "updated_at": "2026-03-05T21:00:00Z",
+  "description": "跨机突触联动 (Cross-Node Synapse Link): Utilize D-Gateway P2P capabilities to enable distributed SharedBrain swarm collaboration across multiple machines."
+}
