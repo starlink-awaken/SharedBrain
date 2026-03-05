@@ -3,6 +3,19 @@ Type: Test
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Test'
+Layer: L0
+Constraint: "[!!] TEST"
+Summary: 'URI Router unit tests'
+Tags:
+- test
+- uri
+- router
+---
+
+Type: Test
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Test'
 Summary: 'URI Router unit tests'
 ---
 
