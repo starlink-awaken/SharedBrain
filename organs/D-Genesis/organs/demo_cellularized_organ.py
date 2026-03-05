@@ -22,6 +22,12 @@ Layer: L4
 # 接入微内核底座
 import os
 import sys
+import logging
+
+_log = logging.getLogger(__name__)
+try:
+    # 尝试直接导入
+
 
 try:
     # 尝试直接导入
@@ -66,17 +72,17 @@ class DemoCellularizedOrgan(BaseMembrane):
     @constraint(trigger="PRE_UPDATE", action_desc="确保代谢消耗不导致能量穿仓。")
     def consume_energy(self, amount):
         if amount > self.balance:
-            print("❌ [Constraint Fail] 能量不足！")
+            _log.info("❌ [Constraint Fail] 能量不足！")
             return False
         self.balance -= amount
-        print(f"✅ 代谢成功，剩余能量: {self.balance}")
+        _log.info("✅ 代谢成功，剩余能量: {self.balance}")
         return True
 
 
 if __name__ == "__main__":
     cell = DemoCellularizedOrgan()
     # 模拟外部调用接口
-    print(f"Calling interface: {cell.get_status()}")
+    _log.info("Calling interface: {cell.get_status()}")
     # 模拟内部受限操作
     cell.consume_energy(200)
     cell.consume_energy(2000)

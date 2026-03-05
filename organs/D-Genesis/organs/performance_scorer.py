@@ -31,6 +31,9 @@ Tags:
 import os
 import sys
 
+_log = logging.getLogger(__name__)
+try:
+
 # ── sys.path injection ────────────────────────────────────────────────────────
 try:
     _project_root = os.environ.get("BOS_ROOT")
@@ -49,6 +52,10 @@ except Exception:
     pass
 
 from nucleus.interfaces.swarm import WorkerBundle
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

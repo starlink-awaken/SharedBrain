@@ -24,6 +24,13 @@ Constraint: "[!!] TELEMETRY_SSOT"
 import random
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class CodexBarTelemetry(BaseMembrane):
+    def __init__(self):
+
 
 
 class CodexBarTelemetry(BaseMembrane):
@@ -32,7 +39,7 @@ class CodexBarTelemetry(BaseMembrane):
 
     def sense_blood_sugar(self):
         """[原子] 模拟抓取 codexbar 状态"""
-        print("🩸 [Telemetry] 正在感知全域算力水位 (codexbar)...")
+        _log.info("🩸 [Telemetry] 正在感知全域算力水位 (codexbar)...")
         # 模拟数据
         telemetry_data = {
             "codex-cli": random.uniform(0.8, 1.0),
@@ -47,7 +54,7 @@ class CodexBarTelemetry(BaseMembrane):
         for node_id, quota in blood_sugar.items():
             # 物理操作：更新注册中心元数据
             # 这里简化为直接打印逻辑
-            print(f"  🔗 [Sync] 节点 {node_id} 剩余额度: {int(quota * 100)}%")
+            _log.info("  🔗 [Sync] 节点 {node_id} 剩余额度: {int(quota * 100)}%")
         return True
 
     def validate_internal_state(self):

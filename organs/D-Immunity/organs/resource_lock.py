@@ -19,6 +19,13 @@ import time
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ResourceLockRegistry(BaseMembrane):
+    """资源锁注册表 - 系统的并发冲突控制中心 (Async 增强版)"""
+
 
 
 class ResourceLockRegistry(BaseMembrane):
@@ -113,7 +120,7 @@ class ResourceLockRegistry(BaseMembrane):
                     conn.commit()
                     return True
                 except Exception as e:
-                    print(f"⚠️ [ResourceLock] Acquisition error: {e}")
+                    _log.info("⚠️ [ResourceLock] Acquisition error: {e}")
                     return False
 
     async def release(self, uri: str, agent_id: str) -> bool:
@@ -138,7 +145,7 @@ class ResourceLockRegistry(BaseMembrane):
                         return True
                     return False
                 except Exception as e:
-                    print(f"⚠️ [ResourceLock] Release error: {e}")
+                    _log.info("⚠️ [ResourceLock] Release error: {e}")
                     return False
 
     def get_lock(self, uri: str) -> dict[str, Any] | None:

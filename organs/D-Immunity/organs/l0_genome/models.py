@@ -30,6 +30,13 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+import logging
+
+_log = logging.getLogger(__name__)
+
+class RuleLayer(Enum):
+    """规则层级"""
+
 
 
 class RuleLayer(Enum):

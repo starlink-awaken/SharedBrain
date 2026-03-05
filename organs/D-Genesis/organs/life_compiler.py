@@ -31,6 +31,13 @@ Constraint: "[!!] PRIMORDIAL_GENESIS"
 
 import shutil
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+
+class LifeCompiler:
+    def __init__(self, workspace_root, agent_id="@Sage"):
+
 
 
 class LifeCompiler:
@@ -46,16 +53,16 @@ class LifeCompiler:
 
     def transcribe_genome(self):
         """[Phase 1] 基因转录"""
-        print("🧬 [Compiler] 执行基因转录 (Transcription)...")
+        _log.info("🧬 [Compiler] 执行基因转录 (Transcription)...")
         self.l0_rules.mkdir(parents=True, exist_ok=True)
         # 仅复制 .md 文件到 rules，忽略目录
         for dna_file in self.spore_dna.glob("*.md"):
             shutil.copy(dna_file, self.l0_rules / dna_file.name)
-            print(f"  └─ 已注入基因片段: {dna_file.name}")
+            _log.info("  └─ 已注入基因片段: {dna_file.name}")
 
     def express_intent(self):
         """[Phase 2] 意图表达"""
-        print("🎯 [Compiler] 执行意图表达 (Expression L0 -> L1)...")
+        _log.info("🎯 [Compiler] 执行意图表达 (Expression L0 -> L1)...")
         self.l1_rules.mkdir(parents=True, exist_ok=True)
         target = self.l1_rules / "R1-ACT-SYS-VS01-bootstrap_vision.md"
         if not target.exists():
@@ -69,11 +76,11 @@ Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
 驱动公理：R0-ACT-SYS-AX01-01_prime_axiom
 """
             target.write_text(content, encoding="utf-8")
-            print(f"  └─ 已分化愿景: {target.name}")
+            _log.info("  └─ 已分化愿景: {target.name}")
 
     def legislate_laws(self):
         """[Phase 3] 法则立法：基于 Blueprint 模板分化 L2 宪法"""
-        print("⚖️ [Compiler] 执行法则立法 (Legislation L1 -> L2)...")
+        _log.info("⚖️ [Compiler] 执行法则立法 (Legislation L1 -> L2)...")
         self.l2_rules.mkdir(parents=True, exist_ok=True)
 
         # 优先使用模板
@@ -81,7 +88,7 @@ Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
             for tp in self.spore_templates.glob("*.md"):
                 new_name = f"R2-ACT-SYS-CT01-{tp.name.replace('_blueprint', '')}"
                 shutil.copy(tp, self.l2_rules / new_name)
-                print(f"  └─ 已基于模板分化法典: {new_name}")
+                _log.info("  └─ 已基于模板分化法典: {new_name}")
 
         # 兜底生成协议
         laws = ["access_control", "data_integrity"]
@@ -92,7 +99,7 @@ Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
 
     def differentiate_domain(self, domain_name):
         """[Phase 4] 领域分化"""
-        print(f"🌱 [Compiler] 执行领域分化 (Differentiation -> D-{domain_name})...")
+        _log.info("🌱 [Compiler] 执行领域分化 (Differentiation -> D-{domain_name})...")
         domain_root = self.workspace / f"D-{domain_name}"
         for sub in ["rules", "organs", "data"]:
             (domain_root / sub).mkdir(parents=True, exist_ok=True)

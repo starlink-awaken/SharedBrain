@@ -27,6 +27,9 @@ import sqlite3
 
 from role_permissions import Effect, RolePolicy
 
+_log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
+
 # Configure logging
 logger = logging.getLogger(__name__)
 

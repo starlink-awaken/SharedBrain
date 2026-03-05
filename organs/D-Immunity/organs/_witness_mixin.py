@@ -28,6 +28,13 @@ import uuid
 from typing import Any
 
 from .ils_types import Event, EventType
+import logging
+
+_log = logging.getLogger(__name__)
+
+class WitnessMixin:
+    """
+
 
 
 class WitnessMixin:

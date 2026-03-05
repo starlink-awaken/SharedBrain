@@ -30,6 +30,13 @@ import time
 from pathlib import Path
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class AuditLedger(BaseMembrane):
+    def __init__(self, db_path: str = "organs/D-Immunity/data/audit.db"):
+
 
 
 class AuditLedger(BaseMembrane):
@@ -98,7 +105,7 @@ class AuditLedger(BaseMembrane):
         )
         conn.commit()
         conn.close()
-        print(f"📜 [Audit] Action logged: {action} by {actor} (Chain Integrity: OK)")
+        _log.info("📜 [Audit] Action logged: {action} by {actor} (Chain Integrity: OK)")
 
     def _get_last_hash(self) -> str:
         conn = sqlite3.connect(self.db_path)

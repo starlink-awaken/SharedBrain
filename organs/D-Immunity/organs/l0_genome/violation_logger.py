@@ -32,6 +32,13 @@ from pathlib import Path
 from typing import Any
 
 from .models import RuleViolation, ViolationSeverity
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ViolationLogger:
+    """
+
 
 
 class ViolationLogger:

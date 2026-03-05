@@ -39,6 +39,13 @@ import subprocess
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class VersionCommit:
+
 
 
 @dataclass

@@ -30,6 +30,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 

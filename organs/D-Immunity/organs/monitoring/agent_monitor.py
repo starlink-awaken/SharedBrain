@@ -27,6 +27,9 @@ from typing import Any
 
 from .metrics_collector import MetricsCollector
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 

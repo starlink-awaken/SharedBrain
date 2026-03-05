@@ -29,6 +29,12 @@ from dataclasses import dataclass
 from typing import Any
 
 from rbac import Decision, is_allowed
+import logging
+
+_log = logging.getLogger(__name__)
+_SENSITIVE_KEY_RE = re.compile(r"^(?:password|passphrase|api[_-]?key|secret|token)$", re.IGNORECASE)
+_SENSITIVE_INLINE_RE = re.compile(
+
 
 _SENSITIVE_KEY_RE = re.compile(r"^(?:password|passphrase|api[_-]?key|secret|token)$", re.IGNORECASE)
 _SENSITIVE_INLINE_RE = re.compile(

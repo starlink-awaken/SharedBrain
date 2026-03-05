@@ -17,11 +17,18 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
+_log = logging.getLogger(__name__)
+sys.path.insert(
+
 # Inject nucleus paths
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 )
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class AlignmentSeverity(Enum):
@@ -143,16 +150,16 @@ class AlignmentEngine(BaseMembrane):
 
         # 扫描文档
         if not skip_docs:
-            print(f"📄 扫描文档目录: {docs_path}")
+            _log.info("📄 扫描文档目录: {docs_path}")
             extractor = self._get_doc_extractor()
             extractor.extract_from_directory(docs_path)
             extractor.export_ast(doc_ast_path)
             doc_count = len(extractor.documents)
-            print(f"  ✅ 文档扫描完成: {doc_count} 个文档")
+            _log.info("  ✅ 文档扫描完成: {doc_count} 个文档")
 
         # 扫描代码
         if not skip_code:
-            print(f"🔍 扫描代码目录: {code_path}")
+            _log.info("🔍 扫描代码目录: {code_path}")
             scanner = self._get_impl_scanner()
             manifest = scanner.scan()
             scanner.export_manifest(impl_manifest_path)
@@ -162,7 +169,7 @@ class AlignmentEngine(BaseMembrane):
                 + len(manifest.functions)
                 + len(manifest.methods)
             )
-            print(f"  ✅ 代码扫描完成: {code_entity_count} 个实体")
+            _log.info("  ✅ 代码扫描完成: {code_entity_count} 个实体")
 
         scan_time = time.time() - start_time
 
@@ -188,7 +195,7 @@ class AlignmentEngine(BaseMembrane):
         if not impl_path.exists():
             raise FileNotFoundError(f"实现清单不存在: {impl_path}")
 
-        print("🔍 分析文档-实现差异...")
+        _log.info("🔍 分析文档-实现差异...")
 
         # 使用现有的 DiffAnalyzer
         analyzer = self._get_diff_analyzer()
@@ -197,11 +204,11 @@ class AlignmentEngine(BaseMembrane):
         # 转换为增强报告
         enhanced = self._enhance_report(report)
 
-        print("  ✅ 分析完成:")
-        print(f"     对齐率: {enhanced.alignment_rate:.1f}%")
-        print(f"     问题数: {len(enhanced.issues)}")
-        print(f"     严重: {enhanced.by_severity.get('critical', 0)}")
-        print(f"     高: {enhanced.by_severity.get('high', 0)}")
+        _log.info("  ✅ 分析完成:")
+        _log.info("     对齐率: {enhanced.alignment_rate:.1f}%")
+        _log.info("     问题数: {len(enhanced.issues)}")
+        _log.info("     严重: {enhanced.by_severity.get('critical', 0)}")
+        _log.info("     高: {enhanced.by_severity.get('high', 0)}")
 
         return enhanced
 
@@ -226,7 +233,7 @@ class AlignmentEngine(BaseMembrane):
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(content, encoding="utf-8")
 
-        print(f"✅ 报告已生成: {output_path}")
+        _log.info("✅ 报告已生成: {output_path}")
 
     def verify(
         self,
@@ -238,7 +245,7 @@ class AlignmentEngine(BaseMembrane):
 
         # 检查对齐率
         if report.alignment_rate < threshold:
-            print(f"❌ 验证失败: 对齐率 {report.alignment_rate:.1f}% < 阈值 {threshold}%")
+            _log.info("❌ 验证失败: 对齐率 {report.alignment_rate:.1f}% < 阈值 {threshold}%")
             return False
 
         # 检查失败条件
@@ -247,16 +254,16 @@ class AlignmentEngine(BaseMembrane):
             and report.diff_type_a + report.diff_type_b + report.diff_type_c + report.diff_type_d
             > 0
         ):
-            print("❌ 验证失败: 发现差异")
+            _log.info("❌ 验证失败: 发现差异")
             return False
         elif fail_on == "type_b" and report.diff_type_b > 0:
-            print(f"❌ 验证失败: 发现 {report.diff_type_b} 个 Type B 差异 (实现缺失)")
+            _log.info("❌ 验证失败: 发现 {report.diff_type_b} 个 Type B 差异 (实现缺失)")
             return False
         elif fail_on == "critical" and report.by_severity.get("critical", 0) > 0:
-            print("❌ 验证失败: 发现严重问题")
+            _log.info("❌ 验证失败: 发现严重问题")
             return False
 
-        print(f"✅ 验证通过: 对齐率 {report.alignment_rate:.1f}%")
+        _log.info("✅ 验证通过: 对齐率 {report.alignment_rate:.1f}%")
         return True
 
     def _enhance_report(self, original_report) -> EnhancedDiffReport:

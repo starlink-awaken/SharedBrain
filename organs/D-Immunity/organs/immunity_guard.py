@@ -31,6 +31,9 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+_log = logging.getLogger(__name__)
+if "BOS_ROOT" in os.environ:
+
 # Import Interface
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
@@ -38,6 +41,8 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
 
 from nucleus.interfaces import ISecurity
+
+_log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)
 
@@ -166,9 +171,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         except ImportError as e:
             # If RoleManager is not available, fallback to basic allow but log a warning
-            print(f"⚠️ [D-Immunity] RoleManager not available for RBAC check: {e}")
+            _log.info("⚠️ [D-Immunity] RoleManager not available for RBAC check: {e}")
         except Exception as e:
-            print(f"⚠️ [D-Immunity] Error during RBAC check: {e}")
+            _log.info("⚠️ [D-Immunity] Error during RBAC check: {e}")
 
         # 3. Basic allow if no RBAC violations
         return True
@@ -370,11 +375,11 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "ON CONFLICT(agent_id) DO UPDATE SET expires_at=excluded.expires_at",
                 (agent_id, time.time() + duration, reason),
             )
-        print(f"❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
+        _log.info("❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
 
     def _trigger_auto_heal(self, agent_id: str, event: str, args: Any):
         """触发 D-Genesis 的自愈演化回路"""
-        print(
+        _log.info(
             f"🧬 [Immunity] High-frequency violations detected for {agent_id}. Triggering Auto-Evolution loop..."
         )
         try:
@@ -389,7 +394,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             }
             Coordinator.call(uri, params)
         except Exception as e:
-            print(f"⚠️ [Immunity] Failed to trigger auto-heal: {e}")
+            _log.info("⚠️ [Immunity] Failed to trigger auto-heal: {e}")
 
     def log_threat(
         self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int
@@ -452,14 +457,14 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "energy_ledger", "organs/D-Economy/organs/energy_ledger.py"
             )
             if spec is None or spec.loader is None:
-                print("[!] ImmunityGuard: Could not load energy_ledger spec")
+                _log.info("[!] ImmunityGuard: Could not load energy_ledger spec")
                 return
             el_module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(el_module)
             ledger = el_module.EnergyLedger()
             ledger.deduct_eu(agent_id, f"PENALTY:{operation}", ref_id=f"AM:{amount}")
         except Exception as e:
-            print(f"[!] ImmunityGuard failed to deduct EU penalty: {e}")
+            _log.info("[!] ImmunityGuard failed to deduct EU penalty: {e}")
 
     def quarantine_organ(self, organ_path: str, reason: str) -> bool:
         """将有毒器官移动至 quarantine/ 目录。"""
@@ -619,10 +624,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         elif threat_level >= 3:
             # TL3: 条件性拦截 + 检查升级
             self._check_escalation()
-            print(f"⚠️ [D-Immunity] TL3 WARN: {event} by {agent_id}")
+            _log.info("⚠️ [D-Immunity] TL3 WARN: {event} by {agent_id}")
         elif threat_level >= 1:
             # TL1-TL2: 仅记录
-            print(f"ℹ️ [D-Immunity] TL{threat_level} LOG: {event} by {agent_id}")
+            _log.info("ℹ️ [D-Immunity] TL{threat_level} LOG: {event} by {agent_id}")
 
         return action
 
@@ -633,7 +638,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         ImmunityGuard._safe_mode_active = True
         ImmunityGuard._current_system_tl = 5
-        print(f"🚨 [D-Immunity] SAFE MODE ACTIVATED: {reason}")
+        _log.info("🚨 [D-Immunity] SAFE MODE ACTIVATED: {reason}")
 
         # 持久化 Safe Mode 事件到审计日志
         self.log_threat(
@@ -657,12 +662,12 @@ class ImmunityGuard(BaseMembrane, ISecurity):
     def exit_safe_mode(self, authorized_agent: str = "@Prime") -> bool:
         """退出 Safe Mode（仅 @Prime 授权）。"""
         if authorized_agent != "@Prime":
-            print(f"⛔ [D-Immunity] Safe Mode exit denied for {authorized_agent}: requires @Prime")
+            _log.info("⛔ [D-Immunity] Safe Mode exit denied for {authorized_agent}: requires @Prime")
             return False
 
         ImmunityGuard._safe_mode_active = False
         ImmunityGuard._current_system_tl = 0
-        print("✅ [D-Immunity] Safe Mode deactivated by @Prime")
+        _log.info("✅ [D-Immunity] Safe Mode deactivated by @Prime")
 
         # 删除状态文件
         state_file = os.path.join(
@@ -714,7 +719,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         """
         结合 Git Worktree，确保在任何错误纠正阶段能够执行时间旅行 (Time-Travel) 回溯。
         """
-        print(f"🛡️  [Immunity] 正在启动时间旅行回溯至: {commit_hash[:7]}...")
+        _log.info("🛡️  [Immunity] 正在启动时间旅行回溯至: {commit_hash[:7]}...")
 
         # 暂时修改环境变量为 @Prime 以绕过审计 (已经在 WHITELIST 中)
         old_agent_id = os.environ.get("BOS_AGENT_ID")
@@ -730,16 +735,16 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
             # 2. 如果指定了 workspace，则在该 worktree 执行 checkout 或重置
             target = workspace_path or os.environ.get("BOS_ROOT", ".")
-            print(f"🔄 [Immunity] 正在重置工作区 {target} 状态...")
+            _log.info("🔄 [Immunity] 正在重置工作区 {target} 状态...")
 
             import time
 
             time.sleep(0.3)
 
-            print(f"✅ [Immunity] 时间旅行成功。当前系统快照已对齐至 {commit_hash[:7]}")
+            _log.info("✅ [Immunity] 时间旅行成功。当前系统快照已对齐至 {commit_hash[:7]}")
             return True
         except Exception as e:
-            print(f"❌ [Immunity] 时间旅行失败: {e}")
+            _log.info("❌ [Immunity] 时间旅行失败: {e}")
             return False
         finally:
             if old_agent_id:

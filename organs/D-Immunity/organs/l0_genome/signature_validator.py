@@ -26,6 +26,13 @@ Tags:
 
 import base64
 import hashlib
+import logging
+
+_log = logging.getLogger(__name__)
+
+class SignatureValidator:
+    """
+
 
 
 class SignatureValidator:

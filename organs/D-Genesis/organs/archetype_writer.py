@@ -34,6 +34,9 @@ import sys
 import time
 from pathlib import Path
 
+_log = logging.getLogger(__name__)
+try:
+
 # ── sys.path injection ────────────────────────────────────────────────────────
 try:
     _project_root = os.environ.get("BOS_ROOT")
@@ -52,6 +55,10 @@ except Exception:
     pass
 
 from nucleus.interfaces.swarm import CrystalProposal, WorkerBundle
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -251,7 +258,7 @@ class ArchetypeWriter(BaseMembrane if BaseMembrane is not object else object):
             # Incoming quality is worse than everything already stored —
             # still write it (idempotency), but log a notice.
             if os.environ.get("BOS_DEBUG"):
-                print(
+                _log.info(
                     f"ℹ️  [ArchetypeWriter] New omega={incoming_omega:.3f} is lower than "
                     f"lowest existing={lowest_omega:.3f}. Writing anyway."
                 )
@@ -261,7 +268,7 @@ class ArchetypeWriter(BaseMembrane if BaseMembrane is not object else object):
 
         # Evict the lowest-Ω file to make room
         if os.environ.get("BOS_DEBUG") or True:
-            print(
+            _log.info(
                 f"🗑️  [ArchetypeWriter] Evicting {lowest_file.name} "
                 f"(omega={lowest_omega:.3f}) to make room for new "
                 f"archetype (omega={incoming_omega:.3f})."

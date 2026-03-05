@@ -28,6 +28,13 @@ import sys
 from pathlib import Path
 
 import yaml
+import logging
+
+_log = logging.getLogger(__name__)
+
+def _load_base_membrane():
+    root = os.environ.get("BOS_ROOT", os.getcwd())
+
 
 
 def _load_base_membrane():
@@ -243,7 +250,7 @@ class SyntaxAuditor(BaseMembrane):
             return "json"
 
         # 尝试Python：检查常见关键字
-        python_keywords = ["def ", "class ", "import ", "from ", "print(", "if __name__"]
+        python_keywords = ["def ", "class ", "import ", "from ", "_log.info(", "if __name__"]
         for keyword in python_keywords:
             if keyword in content:
                 return "python"
@@ -306,35 +313,35 @@ Auditor = SyntaxAuditor()
 
 if __name__ == "__main__":
     # 事前自审：是否遵守了静态分析原则？是的，没有使用exec/eval。
-    print("🧪 语法审计器自测开始...")
+    _log.info("🧪 语法审计器自测开始...")
 
     auditor = SyntaxAuditor()
 
     # 测试有效用例
-    valid_python = "print('hello')"
+    valid_python = "_log.info('hello')"
     result = auditor.audit(payload=valid_python)
-    print(f"Python有效测试: {result}")
+    _log.info("Python有效测试: {result}")
 
     valid_json = '{"key": "value"}'
     result = auditor.audit(payload=valid_json)
-    print(f"JSON有效测试: {result}")
+    _log.info("JSON有效测试: {result}")
 
     valid_yaml = "key: value"
     result = auditor.audit(payload=valid_yaml)
-    print(f"YAML有效测试: {result}")
+    _log.info("YAML有效测试: {result}")
 
     # 测试无效用例
-    invalid_python = "print('hello'"
+    invalid_python = "_log.info('hello'"
     result = auditor.audit(payload=invalid_python)
-    print(f"Python无效测试: {result}")
+    _log.info("Python无效测试: {result}")
 
     invalid_json = '{"key": "value"}'
     result = auditor.audit(payload=invalid_json)
-    print(f"JSON无效测试: {result}")
+    _log.info("JSON无效测试: {result}")
 
     invalid_yaml = ": invalid"
     result = auditor.audit(payload=invalid_yaml)
-    print(f"YAML无效测试: {result}")
+    _log.info("YAML无效测试: {result}")
 
     # 测试文件路径
     import tempfile
@@ -343,11 +350,11 @@ if __name__ == "__main__":
         f.write('{"test": 123}')
         f.flush()
         result = auditor.audit(file_path=f.name)
-        print(f"文件路径测试: {result}")
+        _log.info("文件路径测试: {result}")
         os.unlink(f.name)
 
     # 测试文件命名审计
-    print("\n📁 文件命名审计测试:")
+    _log.info("\n📁 文件命名审计测试:")
     test_cases = [
         ("README.md", True),
         ("readme.md", False),  # 小写
@@ -361,6 +368,6 @@ if __name__ == "__main__":
     for path, expected in test_cases:
         result = auditor.audit_file_naming(path)
         status = "✅" if result.is_valid == expected else "❌"
-        print(f"{status} {path}: valid={result.is_valid}, expected={expected}")
+        _log.info("{status} {path}: valid={result.is_valid}, expected={expected}")
 
-    print("✅ 语法审计器自测完成。")
+    _log.info("✅ 语法审计器自测完成。")

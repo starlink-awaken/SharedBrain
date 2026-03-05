@@ -32,6 +32,12 @@ import json
 import sys
 import time
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+# 添加父目录到路径以便导入
+sys.path.insert(0, str(Path(__file__).parent))
+
 
 # 添加父目录到路径以便导入
 sys.path.insert(0, str(Path(__file__).parent))
@@ -223,24 +229,24 @@ def run_scan(args):
     output_dir.mkdir(parents=True, exist_ok=True)
 
     if not args.skip_docs:
-        print(f"\n📄 扫描文档目录：{docs_dir}")
+        _log.info("\n📄 扫描文档目录：{docs_dir}")
         doc_extractor = DocStatementExtractor()
         doc_extractor.extract_from_directory(docs_dir)
         doc_extractor.export_ast(output_dir / "doc-ast.json")
-        print(f"  文档 AST: {output_dir / 'doc-ast.json'}")
+        _log.info("  文档 AST: {output_dir / 'doc-ast.json'}")
     else:
-        print("\n⏭️  跳过文档扫描")
+        _log.info("\n⏭️  跳过文档扫描")
 
     if not args.skip_code:
-        print(f"\n🔍 扫描代码目录：{code_dir}")
+        _log.info("\n🔍 扫描代码目录：{code_dir}")
         impl_scanner = ImplementationScanner(code_dir)
         impl_scanner.scan()
         impl_scanner.export_manifest(output_dir / "impl-manifest.json")
-        print(f"  实现清单：{output_dir / 'impl-manifest.json'}")
+        _log.info("  实现清单：{output_dir / 'impl-manifest.json'}")
     else:
-        print("\n⏭️  跳过代码扫描")
+        _log.info("\n⏭️  跳过代码扫描")
 
-    print("\n✅ 扫描完成")
+    _log.info("\n✅ 扫描完成")
 
 
 def run_diff(args):
@@ -254,13 +260,13 @@ def run_diff(args):
     output = Path(args.output)
 
     if not doc_ast.exists():
-        print(f"错误：文档 AST 文件不存在：{doc_ast}")
-        print("请先运行：python -m docs.tools.cli scan")
+        _log.info("错误：文档 AST 文件不存在：{doc_ast}")
+        _log.info("请先运行：python -m docs.tools.cli scan")
         sys.exit(1)
 
     if not impl_manifest.exists():
-        print(f"错误：实现清单文件不存在：{impl_manifest}")
-        print("请先运行：python -m docs.tools.cli scan")
+        _log.info("错误：实现清单文件不存在：{impl_manifest}")
+        _log.info("请先运行：python -m docs.tools.cli scan")
         sys.exit(1)
 
     analyzer = DiffAnalyzer()
@@ -269,13 +275,13 @@ def run_diff(args):
 
     alignment_rate = report.matched_count / max(1, report.total_declarations) * 100
 
-    print("\n✅ 差异分析完成:")
-    print(f"  对齐率：{alignment_rate:.1f}%")
-    print(
+    _log.info("\n✅ 差异分析完成:")
+    _log.info("  对齐率：{alignment_rate:.1f}%")
+    _log.info(
         f"  差异分布：A={report.diff_type_a}, B={report.diff_type_b}, "
         f"C={report.diff_type_c}, D={report.diff_type_d}"
     )
-    print(f"  报告：{output}")
+    _log.info("  报告：{output}")
 
 
 def run_report(args):
@@ -284,7 +290,7 @@ def run_report(args):
     output = Path(args.output)
 
     if not input_path.exists():
-        print(f"错误：输入文件不存在：{input_path}")
+        _log.info("错误：输入文件不存在：{input_path}")
         sys.exit(1)
 
     with open(input_path, encoding="utf-8") as f:
@@ -299,7 +305,7 @@ def run_report(args):
     elif args.format == "json":
         output.write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
-    print(f"✅ 报告已生成：{output}")
+    _log.info("✅ 报告已生成：{output}")
 
 
 def run_fix(args):
@@ -307,7 +313,7 @@ def run_fix(args):
     input_path = Path(args.input)
 
     if not input_path.exists():
-        print(f"错误：输入文件不存在：{input_path}")
+        _log.info("错误：输入文件不存在：{input_path}")
         sys.exit(1)
 
     with open(input_path, encoding="utf-8") as f:
@@ -325,33 +331,33 @@ def run_fix(args):
     ]
 
     if not to_fix:
-        print("无需修复的项目")
+        _log.info("无需修复的项目")
         return
 
-    print(f"发现 {len(to_fix)} 个需要修复的项目:")
+    _log.info("发现 {len(to_fix)} 个需要修复的项目:")
     for rec in to_fix:
-        print(f"  - {rec['declaration_name']}: {rec['action']} ({rec['diff_type']})")
+        _log.info("  - {rec['declaration_name']}: {rec['action']} ({rec['diff_type']})")
 
     if not auto_confirm and not dry_run:
         confirm = input("\n确认执行修复？[y/N]: ")
         if confirm.lower() != "y":
-            print("已取消")
+            _log.info("已取消")
             return
 
     # 执行修复
     fixed_count = 0
     for rec in to_fix:
         if dry_run:
-            print(f"  [DRY RUN] 修复 {rec['declaration_name']}")
+            _log.info("  [DRY RUN] 修复 {rec['declaration_name']}")
         else:
             success = apply_fix(rec)
             if success:
                 fixed_count += 1
-                print(f"  ✅ 修复 {rec['declaration_name']}")
+                _log.info("  ✅ 修复 {rec['declaration_name']}")
             else:
-                print(f"  ❌ 修复失败 {rec['declaration_name']}")
+                _log.info("  ❌ 修复失败 {rec['declaration_name']}")
 
-    print(f"\n修复完成：{fixed_count}/{len(to_fix)}")
+    _log.info("\n修复完成：{fixed_count}/{len(to_fix)}")
 
 
 def run_verify(args):
@@ -367,7 +373,7 @@ def run_verify(args):
         summary = data["summary"]
     else:
         # 否则重新扫描和分析
-        print("🔍 运行扫描...")
+        _log.info("🔍 运行扫描...")
         output_dir = Path(".doc-alignment-output")
         output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -407,22 +413,22 @@ def run_verify(args):
 
     # 检查对齐率
     if alignment_rate_value < threshold:
-        print(f"❌ 验证失败：对齐率 {summary['alignment_rate']}% < 阈值 {threshold}%")
+        _log.info("❌ 验证失败：对齐率 {summary['alignment_rate']}% < 阈值 {threshold}%")
         sys.exit(1)
 
     # 检查失败条件
     fail_on = args.fail_on
     if fail_on == "any" and summary["total_diffs"] > 0:
-        print(f"❌ 验证失败：发现 {summary['total_diffs']} 个差异")
+        _log.info("❌ 验证失败：发现 {summary['total_diffs']} 个差异")
         sys.exit(1)
     elif fail_on == "type_b" and summary["diff_type_b"] > 0:
-        print(f"❌ 验证失败：发现 {summary['diff_type_b']} 个 Type B 差异 (实现缺失)")
+        _log.info("❌ 验证失败：发现 {summary['diff_type_b']} 个 Type B 差异 (实现缺失)")
         sys.exit(1)
     elif fail_on == "type_d" and summary["diff_type_d"] > 0:
-        print(f"❌ 验证失败：发现 {summary['diff_type_d']} 个 Type D 差异 (实现偏差)")
+        _log.info("❌ 验证失败：发现 {summary['diff_type_d']} 个 Type D 差异 (实现偏差)")
         sys.exit(1)
 
-    print(f"✅ 验证通过：对齐率 {summary['alignment_rate']}%")
+    _log.info("✅ 验证通过：对齐率 {summary['alignment_rate']}%")
 
     # 输出结果
     output_path = Path(args.output)
@@ -544,7 +550,7 @@ def fix_type_a(rec: dict) -> bool:
     """修复 Type A 差异 (更新文档)"""
     source_file = Path(rec["source"])
     if not source_file.exists():
-        print(f"  ⚠️  源文件不存在: {source_file}")
+        _log.info("  ⚠️  源文件不存在: {source_file}")
         return False
 
     try:
@@ -556,20 +562,20 @@ def fix_type_a(rec: dict) -> bool:
         line_num = rec.get("line", 1)
         action = rec.get("action", "update")
 
-        print(f"  📄 定位文档: {source_file}:{line_num}")
-        print(f"     声明: {declaration_name}")
-        print(f"     操作: {action}")
+        _log.info("  📄 定位文档: {source_file}:{line_num}")
+        _log.info("     声明: {declaration_name}")
+        _log.info("     操作: {action}")
 
         # 查找声明位置
         lines = content.split("\n")
         if line_num > 0 and line_num <= len(lines):
             target_line = lines[line_num - 1]
-            print(f"     当前内容: {target_line.strip()[:80]}")
+            _log.info("     当前内容: {target_line.strip()[:80]}")
 
         # 生成更新建议（实际更新需要更复杂的逻辑）
         suggestion = rec.get("description", "")
         if suggestion:
-            print(f"     建议: {suggestion}")
+            _log.info("     建议: {suggestion}")
 
         # 记录修复历史
         history_file = source_file.parent / ".fix-history.json"
@@ -593,13 +599,13 @@ def fix_type_a(rec: dict) -> bool:
         )
 
         history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"  💾 已记录修复建议到: {history_file}")
+        _log.info("  💾 已记录修复建议到: {history_file}")
 
         # 返回 True 表示处理完成（注意：这只是建议记录，实际文档更新需要人工或更复杂的自动化）
         return True
 
     except Exception as e:
-        print(f"  ❌ 修复失败: {e}")
+        _log.info("  ❌ 修复失败: {e}")
         return False
 
 
@@ -607,7 +613,7 @@ def fix_type_c(rec: dict) -> bool:
     """修复 Type C 差异 (修正文档)"""
     source_file = Path(rec["source"])
     if not source_file.exists():
-        print(f"  ⚠️  源文件不存在: {source_file}")
+        _log.info("  ⚠️  源文件不存在: {source_file}")
         return False
 
     try:
@@ -619,9 +625,9 @@ def fix_type_c(rec: dict) -> bool:
         line_num = rec.get("line", 1)
         description = rec.get("description", "")
 
-        print(f"  📄 定位文档: {source_file}:{line_num}")
-        print(f"     声明: {declaration_name}")
-        print(f"     问题: {description}")
+        _log.info("  📄 定位文档: {source_file}:{line_num}")
+        _log.info("     声明: {declaration_name}")
+        _log.info("     问题: {description}")
 
         # 标记文档为待修正
         lines = content.split("\n")
@@ -632,13 +638,13 @@ def fix_type_c(rec: dict) -> bool:
             if "TODO" not in target_line and "FIXME" not in target_line:
                 marker = f"  <!-- FIXME: {description} -->"
                 lines.insert(line_num, marker)
-                print("  ✏️  已添加修正标记")
+                _log.info("  ✏️  已添加修正标记")
 
                 # 写回文件
                 new_content = "\n".join(lines)
                 source_file.write_text(new_content, encoding="utf-8")
             else:
-                print("  ℹ️  文档已有标记")
+                _log.info("  ℹ️  文档已有标记")
 
         # 记录修正历史
         corrections_file = source_file.parent / ".corrections.json"
@@ -664,12 +670,12 @@ def fix_type_c(rec: dict) -> bool:
         corrections_file.write_text(
             json.dumps(corrections, indent=2, ensure_ascii=False), encoding="utf-8"
         )
-        print(f"  💾 已记录修正历史到: {corrections_file}")
+        _log.info("  💾 已记录修正历史到: {corrections_file}")
 
         return True
 
     except Exception as e:
-        print(f"  ❌ 修正失败: {e}")
+        _log.info("  ❌ 修正失败: {e}")
         return False
 
 
@@ -677,7 +683,7 @@ def run_align(args):
     """运行增强版对齐验证"""
     from alignment_engine import AlignmentEngine
 
-    print("\n🔍 运行增强版对齐验证...")
+    _log.info("\n🔍 运行增强版对齐验证...")
 
     engine = AlignmentEngine(Path("."))
 
@@ -687,9 +693,9 @@ def run_align(args):
         code_dir=Path(args.code),
     )
 
-    print(f"  文档数: {scan_result.doc_count}")
-    print(f"  代码实体数: {scan_result.code_entity_count}")
-    print(f"  扫描时间: {scan_result.scan_time:.2f}s")
+    _log.info("  文档数: {scan_result.doc_count}")
+    _log.info("  代码实体数: {scan_result.code_entity_count}")
+    _log.info("  扫描时间: {scan_result.scan_time:.2f}s")
 
     # 分析
     report = engine.analyze(
@@ -697,11 +703,11 @@ def run_align(args):
         impl_manifest_path=scan_result.impl_manifest_path,
     )
 
-    print("\n✅ 分析完成:")
-    print(f"  对齐率: {report.alignment_rate:.1f}%")
-    print(f"  问题数: {len(report.issues)}")
-    print(f"  严重问题: {report.by_severity.get('critical', 0)}")
-    print(f"  高优先级: {report.by_severity.get('high', 0)}")
+    _log.info("\n✅ 分析完成:")
+    _log.info("  对齐率: {report.alignment_rate:.1f}%")
+    _log.info("  问题数: {len(report.issues)}")
+    _log.info("  严重问题: {report.by_severity.get('critical', 0)}")
+    _log.info("  高优先级: {report.by_severity.get('high', 0)}")
 
     # 生成报告
     engine.generate_report(
@@ -710,7 +716,7 @@ def run_align(args):
         enhanced_report=report,
     )
 
-    print(f"\n✅ 增强报告已生成: {args.output}")
+    _log.info("\n✅ 增强报告已生成: {args.output}")
 
 
 def run_req(args):
@@ -738,33 +744,33 @@ def run_req(args):
             priority=args.priority,
         )
         manager.save_requirements()
-        print(f"✅ 需求已创建: {req.id} - {req.title}")
+        _log.info("✅ 需求已创建: {req.id} - {req.title}")
 
     elif args.req_command == "list":
-        print("\n📋 需求列表:")
+        _log.info("\n📋 需求列表:")
         for _req_id, req in manager.requirements.items():
             status_str = f"[{req.status.value.upper()}]"
-            print(f"  {status_str} {req.id}: {req.title} ({req.type.value})")
-        print(f"\n总计: {len(manager.requirements)} 个需求")
+            _log.info("  {status_str} {req.id}: {req.title} ({req.type.value})")
+        _log.info("\n总计: {len(manager.requirements)} 个需求")
 
     elif args.req_command == "link":
         success = manager.link_to_code(args.req, args.code)
         manager.save_requirements()
         if success:
-            print(f"✅ 需求 {args.req} 已关联到代码: {args.code}")
+            _log.info("✅ 需求 {args.req} 已关联到代码: {args.code}")
 
     elif args.req_command == "export":
         manager.export_json(Path(args.output))
 
     else:
-        print("请指定需求管理命令: create, list, link, export")
+        _log.info("请指定需求管理命令: create, list, link, export")
 
 
 def run_meta_validate(args):
     """运行元验证"""
     from meta_validate import MetaValidateEngine
 
-    print("\n🔍 运行元验证...")
+    _log.info("\n🔍 运行元验证...")
 
     engine = MetaValidateEngine(Path("."))
 
@@ -774,7 +780,7 @@ def run_meta_validate(args):
         gt_path = Path(args.ground_truth)
         if gt_path.exists():
             count = engine.load_ground_truth_from_file(gt_path)
-            print(f"  已加载 {count} 个基准真值注解")
+            _log.info("  已加载 {count} 个基准真值注解")
 
             # 运行基准真值验证
             ground_truth_result = engine.validate_against_ground_truth()
@@ -800,17 +806,17 @@ def run_meta_validate(args):
     with open(output, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
 
-    print("\n✅ 元验证完成:")
-    print(f"  基准测试: {args.benchmark}")
-    print(f"  通过率: {benchmark.pass_rate:.1%}")
+    _log.info("\n✅ 元验证完成:")
+    _log.info("  基准测试: {args.benchmark}")
+    _log.info("  通过率: {benchmark.pass_rate:.1%}")
 
     if ground_truth_result:
-        print("  基准真值验证:")
-        print(f"    - 总数: {ground_truth_result['total']}")
-        print(f"    - 通过: {ground_truth_result['passed']}")
-        print(f"    - 准确率: {ground_truth_result['accuracy']:.1%}")
+        _log.info("  基准真值验证:")
+        _log.info("    - 总数: {ground_truth_result['total']}")
+        _log.info("    - 通过: {ground_truth_result['passed']}")
+        _log.info("    - 准确率: {ground_truth_result['accuracy']:.1%}")
 
-    print(f"  报告: {output}")
+    _log.info("  报告: {output}")
 
 
 def run_meta_evolve(args):
@@ -819,17 +825,17 @@ def run_meta_evolve(args):
         MetaEvolveEngine,
     )
 
-    print("\n🔄 运行元演化...")
+    _log.info("\n🔄 运行元演化...")
 
     # 读取代码文件
     before_path = Path(args.before)
     after_path = Path(args.after)
 
     if not before_path.exists():
-        print(f"错误: 文件不存在: {before_path}")
+        _log.info("错误: 文件不存在: {before_path}")
         sys.exit(1)
     if not after_path.exists():
-        print(f"错误: 文件不存在: {after_path}")
+        _log.info("错误: 文件不存在: {after_path}")
         sys.exit(1)
 
     before_code = before_path.read_text(encoding="utf-8")
@@ -888,14 +894,14 @@ def run_meta_evolve(args):
     with open(output, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
 
-    print("\n✅ 元演化完成:")
-    print(f"  变更类型: {semantics.change_type.value}")
-    print(f"  影响级别: {semantics.impact_level.value}")
-    print(f"  置信度: {semantics.confidence:.2f}")
-    print(f"  建议数: {len(suggestions)}")
-    print(f"  预计工作量: {impact.estimated_effort}")
-    print(f"  优先级: {impact.priority}")
-    print(f"  输出: {output}")
+    _log.info("\n✅ 元演化完成:")
+    _log.info("  变更类型: {semantics.change_type.value}")
+    _log.info("  影响级别: {semantics.impact_level.value}")
+    _log.info("  置信度: {semantics.confidence:.2f}")
+    _log.info("  建议数: {len(suggestions)}")
+    _log.info("  预计工作量: {impact.estimated_effort}")
+    _log.info("  优先级: {impact.priority}")
+    _log.info("  输出: {output}")
 
 
 if __name__ == "__main__":

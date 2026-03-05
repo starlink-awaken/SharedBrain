@@ -26,6 +26,8 @@ L0-Genome 规则执行引擎
 """
 
 from .models import (
+
+_log = logging.getLogger(__name__)
     Action,
     ConstraintType,
     Rule,
@@ -37,6 +39,8 @@ from .models import (
 from .rule_engine import RuleEngine
 from .signature_validator import SignatureValidator
 from .violation_logger import ViolationLogger
+
+_log = logging.getLogger(__name__)
 
 __all__ = [
     "Rule",

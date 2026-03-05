@@ -41,6 +41,13 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class ParsedEntity:
+
 
 
 @dataclass
@@ -159,7 +166,7 @@ class DocGenerator:
                         modules.append(module)
                     except Exception as e:
                         # 跳过无法解析的文件
-                        print(f"Warning: Failed to parse {file_path}: {e}")
+                        _log.info("Warning: Failed to parse {file_path}: {e}")
                         continue
 
         return modules

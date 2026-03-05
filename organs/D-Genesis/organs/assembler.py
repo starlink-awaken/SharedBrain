@@ -19,6 +19,9 @@ Dynamically constructs RoleProfiles by pulling components from the Orthogonal Ma
 import logging
 import os
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger("bos.genesis.assembler")
 
 

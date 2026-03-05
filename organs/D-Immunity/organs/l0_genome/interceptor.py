@@ -32,6 +32,9 @@ from .models import Action, RuleViolation, ValidationResult
 from .rule_engine import RuleEngine
 from .violation_logger import ViolationLogger
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 

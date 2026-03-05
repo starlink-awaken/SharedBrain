@@ -28,6 +28,9 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger("bos.genesis.forge")
 
 
@@ -132,7 +135,7 @@ class EvolutionForge(BaseMembrane):
         if not component_name or not sample_codes:
             return {"status": "error", "message": "Missing component_name or sample_codes"}
 
-        print(f"🧬 [Genesis] 接收到技能回馈: {component_name}。启动原型提取...")
+        _log.info("🧬 [Genesis] 接收到技能回馈: {component_name}。启动原型提取...")
 
         try:
             from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor

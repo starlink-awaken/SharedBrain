@@ -17,6 +17,12 @@ import time
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+# Ensure BOS_ROOT is in path
+if "BOS_ROOT" not in os.environ:
+
 
 # Ensure BOS_ROOT is in path
 if "BOS_ROOT" not in os.environ:
@@ -36,7 +42,7 @@ class AutonomousEvolver(BaseMembrane):
         self, case_id: str, error_context: str, source_code: str
     ) -> dict[str, Any]:
         """处理一个失败的演习用例并尝试演化修复"""
-        print(f"🧬 [Genesis] Evolver analyzing failed case: {case_id}")
+        _log.info("🧬 [Genesis] Evolver analyzing failed case: {case_id}")
 
         # 1. 提取原型补丁
         try:
@@ -54,7 +60,7 @@ class AutonomousEvolver(BaseMembrane):
             from organs.D_Immunity.organs.devil_audit_gate import Devil
 
             decision = Devil.evaluate_auto_convergence(patch_data, context_threat_level=2)
-            print(f"⚖️ [@Devil] Decision: {decision['strategy']} - {decision['reason']}")
+            _log.info("⚖️ [@Devil] Decision: {decision['strategy']} - {decision['reason']}")
 
             if decision["strategy"] == "MANUAL":
                 return {
@@ -78,7 +84,7 @@ class AutonomousEvolver(BaseMembrane):
                 return {"status": "error", "message": "Patch data missing file context"}
 
             # 这里的合并逻辑仅作结构演示，真实环境下需执行真正的 AST 合并
-            print(f"🔧 [Genesis] Auto-merging patch into {file_to_patch}")
+            _log.info("🔧 [Genesis] Auto-merging patch into {file_to_patch}")
             return {"status": "success", "message": "Evolution applied successfully."}
 
         except ImportError as e:
@@ -93,10 +99,10 @@ class AutonomousEvolver(BaseMembrane):
         vision_id = review_report.get("vision_id", "UNKNOWN")
         score = review_report.get("metrics", {}).get("holographic_score", 0.0)
 
-        print(f"🧬 [Genesis] 正在固化愿景 {vision_id} 的知识到 Archetype (Score: {score})...")
+        _log.info("🧬 [Genesis] 正在固化愿景 {vision_id} 的知识到 Archetype (Score: {score})...")
 
         if score < 2.0:
-            print(f"⚠️ [Genesis] 智力密度分值过低 ({score})，跳过固化。")
+            _log.info("⚠️ [Genesis] 智力密度分值过低 ({score})，跳过固化。")
             return {"status": "skipped", "reason": "score_too_low"}
 
         try:
@@ -123,13 +129,13 @@ class AutonomousEvolver(BaseMembrane):
             with open(output_file, "w") as f:
                 json.dump(archetype_data, f, indent=4)
 
-            print(
+            _log.info(
                 f"✅ [Genesis] 知识已成功固化至: nucleus/Z-Spore/archetypes/history/{archetype_name}.json"
             )
             return {"status": "success", "archetype_id": archetype_name, "path": output_file}
 
         except Exception as e:
-            print(f"❌ [Genesis] 知识固化失败: {e}")
+            _log.info("❌ [Genesis] 知识固化失败: {e}")
             return {"status": "error", "message": str(e)}
 
     def validate_internal_state(self) -> bool:

@@ -59,7 +59,7 @@ Usage:
     engine = AlignmentEngine()
     engine.scan(docs_dir="docs", code_dir=".")
     report = engine.analyze()
-    print(f"对齐率: {report.alignment_rate}%")
+    _log.info("对齐率: {report.alignment_rate}%")
 
     # 使用需求管理
     manager = RequirementManager(Path("."))
@@ -114,6 +114,8 @@ Usage:
 """
 
 from .alignment_engine import (
+
+_log = logging.getLogger(__name__)
     AlignmentCategory,
     AlignmentEngine,
     AlignmentIssue,
@@ -123,6 +125,8 @@ from .alignment_engine import (
 )
 from .diff_analyzer import DiffAnalyzer, DiffReport, DiffType, MatchConfidence, MatchResult
 from .doc_extractor import (
+
+_log = logging.getLogger(__name__)
     Declaration,
     DeclarationStatus,
     DeclarationType,
@@ -130,6 +134,8 @@ from .doc_extractor import (
     DocumentAST,
 )
 from .doc_generator import (
+
+_log = logging.getLogger(__name__)
     DocGenerator,
     ParsedEntity,
     ParsedModule,
@@ -137,6 +143,8 @@ from .doc_generator import (
 )
 from .impl_scanner import CodeEntity, ImplementationManifest, ImplementationScanner
 from .meta_evolve import (
+
+_log = logging.getLogger(__name__)
     ChangeSemantics,
     ChangeSemanticsAnalyzer,
     ChangeType,
@@ -153,6 +161,8 @@ from .meta_evolve import (
     UpdateType,
 )
 from .meta_validate import (
+
+_log = logging.getLogger(__name__)
     BenchmarkResult,
     ConfidenceScore,
     FalseNegative,
@@ -163,6 +173,8 @@ from .meta_validate import (
     ValidationVerification,
 )
 from .pipeline import (
+
+_log = logging.getLogger(__name__)
     AlignStep,
     BatchAlignStep,
     BatchEvolveStep,
@@ -190,6 +202,8 @@ from .pipeline import (
     process_batch,
 )
 from .plugin_system import (
+
+_log = logging.getLogger(__name__)
     # 插件基类
     DocPlugin,
     JsonProcessor,
@@ -208,6 +222,8 @@ from .plugin_system import (
     process_document,
 )
 from .req_manager import (
+
+_log = logging.getLogger(__name__)
     Requirement,
     RequirementManager,
     RequirementStatus,
@@ -215,6 +231,8 @@ from .req_manager import (
     TraceabilityMatrix,
 )
 from .version_control import ChangeSummary, GitVC, VersionCommit
+
+_log = logging.getLogger(__name__)
 
 __all__ = [
     # Pipeline

@@ -22,6 +22,13 @@ Tags:
 # =============================================================================
 
 from dataclasses import dataclass
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class AuditResult:
+
 
 
 @dataclass

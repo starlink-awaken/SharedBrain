@@ -27,6 +27,13 @@ from pathlib import Path
 
 from base_membrane import BaseMembrane
 from cryptography.fernet import Fernet
+import logging
+
+_log = logging.getLogger(__name__)
+
+class SecretShield(BaseMembrane):
+    def __init__(self, key_path: str = ".secret_key"):
+
 
 
 class SecretShield(BaseMembrane):
@@ -40,7 +47,7 @@ class SecretShield(BaseMembrane):
         if not self.key_file.exists():
             key = Fernet.generate_key()
             self.key_file.write_bytes(key)
-            print(f"🛡️ [Shield] 已生成新的物理秘钥: {self.key_file}")
+            _log.info("🛡️ [Shield] 已生成新的物理秘钥: {self.key_file}")
         else:
             key = self.key_file.read_bytes()
         return Fernet(key)
@@ -64,5 +71,5 @@ if __name__ == "__main__":
     # 动作是否真实？是的，生成物理秘钥文件并进行加解密测试。
     secret = "sk-antigravity-test-12345"
     token = Shield.seal(secret)
-    print(f"🔒 [Shield] 已加密: {token[:20]}...")
-    print(f"🔓 [Shield] 已还原: {Shield.reveal(token)}")
+    _log.info("🔒 [Shield] 已加密: {token[:20]}...")
+    _log.info("🔓 [Shield] 已还原: {Shield.reveal(token)}")

@@ -55,6 +55,13 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class PluginMetadata:
+
 
 
 @dataclass

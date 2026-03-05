@@ -39,6 +39,12 @@ from typing import Any
 from .alignment_engine import AlignmentEngine
 from .meta_evolve import MetaEvolveEngine
 from .meta_validate import MetaValidateEngine
+import logging
+
+_log = logging.getLogger(__name__)
+# ============================================================
+# 数据类型定义
+
 
 # ============================================================
 # 数据类型定义
@@ -1069,7 +1075,7 @@ class Pipeline:
         if resume and self._can_resume():
             self._state = self._load_checkpoint()
             if self._state and self._state.status == PipelineStatus.COMPLETED:
-                print("管道已完成，从头开始运行")
+                _log.info("管道已完成，从头开始运行")
                 self._state = self._create_state()
         else:
             self._state = self._create_state()
@@ -1089,12 +1095,12 @@ class Pipeline:
                 if step.name in self._state.steps:
                     prev_result = self._state.steps[step.name]
                     if prev_result.status == StepStatus.COMPLETED:
-                        print(f"跳过步骤: {step.name} (已完成)")
+                        _log.info("跳过步骤: {step.name} (已完成)")
                         continue
 
-                print(f"\n{'='*50}")
-                print(f"执行步骤: {step.name}")
-                print(f"{'='*50}")
+                _log.info("\n{'='*50}")
+                _log.info("执行步骤: {step.name}")
+                _log.info("{'='*50}")
 
                 # 执行步骤
                 result = step.execute(context, self._state.progress)
@@ -1109,8 +1115,8 @@ class Pipeline:
 
                 # 检查失败
                 if result.status == StepStatus.FAILED:
-                    print(f"步骤失败: {step.name}")
-                    print(f"错误: {result.error}")
+                    _log.info("步骤失败: {step.name}")
+                    _log.info("错误: {result.error}")
                     self._state.status = PipelineStatus.FAILED
                     break
 
@@ -1126,7 +1132,7 @@ class Pipeline:
         except Exception as e:
             self._state.status = PipelineStatus.FAILED
             self._state.metadata["error"] = str(e)
-            print(f"管道执行出错: {e}")
+            _log.info("管道执行出错: {e}")
 
         # 最终保存
         if self.enable_checkpoint:
@@ -1201,7 +1207,7 @@ class Pipeline:
             result = step.execute(context, progress)
 
             if result.status == StepStatus.FAILED:
-                print(f"批量步骤失败: {step.name}")
+                _log.info("批量步骤失败: {step.name}")
                 break
 
         duration = time.time() - start_time
@@ -1266,11 +1272,11 @@ class Pipeline:
 
         try:
             state = PipelineState.load(checkpoints[0])
-            print(f"从检查点恢复: {state.pipeline_id}")
-            print(f"状态: {state.status.value}")
+            _log.info("从检查点恢复: {state.pipeline_id}")
+            _log.info("状态: {state.status.value}")
             return state
         except Exception as e:
-            print(f"加载检查点失败: {e}")
+            _log.info("加载检查点失败: {e}")
             return None
 
     def get_progress(self) -> ProgressInfo:

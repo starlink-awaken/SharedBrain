@@ -31,6 +31,8 @@ from pathlib import Path
 from typing import Any
 
 from .models import (
+
+_log = logging.getLogger(__name__)
     Action,
     Rule,
     RuleLayer,
@@ -40,6 +42,8 @@ from .models import (
 )
 from .signature_validator import SignatureValidator
 from .violation_logger import ViolationLogger
+
+_log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)
 

@@ -28,6 +28,13 @@ import ast
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+
+@dataclass
+class CodeEntity:
+
 
 
 @dataclass
@@ -89,7 +96,7 @@ class ImplementationScanner:
         self, include_patterns: list[str] = None, exclude_patterns: list[str] = None
     ) -> ImplementationManifest:
         """扫描代码库"""
-        print(f"🔍 扫描代码库：{self.root}")
+        _log.info("🔍 扫描代码库：{self.root}")
 
         if include_patterns is None:
             include_patterns = ["**/*.py"]
@@ -117,7 +124,7 @@ class ImplementationScanner:
                 if not any(file_path.match(exc) for exc in exclude_patterns):
                     python_files.append(file_path)
 
-        print(f"  找到 {len(python_files)} 个 Python 文件")
+        _log.info("  找到 {len(python_files)} 个 Python 文件")
 
         # 扫描每个文件
         modules = []
@@ -159,11 +166,11 @@ class ImplementationScanner:
             imports_map=imports_map,
         )
 
-        print("✅ 扫描完成:")
-        print(f"  模块：{len(modules)}")
-        print(f"  类：{len(classes)}")
-        print(f"  函数：{len(functions)}")
-        print(f"  方法：{len(methods)}")
+        _log.info("✅ 扫描完成:")
+        _log.info("  模块：{len(modules)}")
+        _log.info("  类：{len(classes)}")
+        _log.info("  函数：{len(functions)}")
+        _log.info("  方法：{len(methods)}")
 
         return self.manifest
 
@@ -175,7 +182,7 @@ class ImplementationScanner:
             content = file_path.read_text(encoding="utf-8")
             tree = ast.parse(content, filename=str(file_path))
         except Exception as e:
-            print(f"  ⚠️  解析失败：{file_path} - {e}")
+            _log.info("  ⚠️  解析失败：{file_path} - {e}")
             return entities
 
         # 模块级信息
@@ -446,4 +453,4 @@ class ImplementationScanner:
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
-        print(f"✅ 实现清单已导出：{output_path}")
+        _log.info("✅ 实现清单已导出：{output_path}")

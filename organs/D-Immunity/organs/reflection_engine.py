@@ -24,6 +24,13 @@ Constraint: "[!!] IMMUNE_REFLECTION"
 
 from base_membrane import BaseMembrane
 from env_resolver import Config
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ReflectionEngine(BaseMembrane):
+    def __init__(self):
+
 
 
 class ReflectionEngine(BaseMembrane):
@@ -35,7 +42,7 @@ class ReflectionEngine(BaseMembrane):
         return True
 
     def process_reflection(self, task_id, summary, proposal):
-        print(f"🪞 [ReflectionEngine] 正在蒸馏任务 {task_id} 的经验...")
+        _log.info("🪞 [ReflectionEngine] 正在蒸馏任务 {task_id} 的经验...")
         # 简化版逻辑
         return True
 

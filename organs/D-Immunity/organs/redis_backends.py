@@ -29,6 +29,9 @@ import logging
 import time
 from typing import Any
 
+_log = logging.getLogger(__name__)
+
+
 logger = logging.getLogger(__name__)
 
 # 尝试导入redis，如果不存在则提供降级方案

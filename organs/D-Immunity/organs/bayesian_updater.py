@@ -13,6 +13,13 @@ Tags:
 """
 
 import sqlite3
+import logging
+
+_log = logging.getLogger(__name__)
+
+class BayesianUpdater:
+    def __init__(self):
+
 
 
 class BayesianUpdater:
@@ -20,7 +27,7 @@ class BayesianUpdater:
         self.weights = {}
         self.perf_db = "nucleus/Z-Microkernel/data/performance.db"
         self._init_db()
-        print("BayesianUpdater initialized")
+        _log.info("BayesianUpdater initialized")
 
     def _init_db(self):
         conn = sqlite3.connect(self.perf_db)
@@ -31,7 +38,7 @@ class BayesianUpdater:
         conn.close()
 
     def record_performance(self, role_id, mat_ids, score):
-        print(f"Recording perf: {role_id} -> {score}")
+        _log.info("Recording perf: {role_id} -> {score}")
         conn = sqlite3.connect(self.perf_db)
         conn.execute("INSERT INTO performance_log (role_id, score) VALUES (?, ?)", (role_id, score))
         conn.commit()

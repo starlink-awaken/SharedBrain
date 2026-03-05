@@ -34,6 +34,9 @@ import hashlib
 import os
 import sys
 
+_log = logging.getLogger(__name__)
+try:
+
 # ── sys.path injection ────────────────────────────────────────────────────────
 try:
     _project_root = os.environ.get("BOS_ROOT")
@@ -52,6 +55,8 @@ except Exception:
     pass
 
 from nucleus.interfaces.swarm import (
+
+_log = logging.getLogger(__name__)
     CrystalProposal,
     ICrystallizationEngine,
     WorkerBundle,
@@ -72,6 +77,10 @@ except Exception:
 
 from organs.D_Genesis.organs.archetype_writer import ArchetypeWriter, Writer
 from organs.D_Genesis.organs.performance_scorer import (
+import logging
+
+_log = logging.getLogger(__name__)
+
     FAST_TRACK_THRESHOLD,
     PerformanceScorer,
     Scorer,
@@ -220,7 +229,7 @@ class CrystallizationGate(
                     resource=proposal.target_path,
                 )
                 if not allowed:
-                    print(
+                    _log.info(
                         f"🛑 [CrystallizationGate] ImmunityGuard denied write for "
                         f"worker={proposal.worker_id} path={proposal.target_path}"
                     )
@@ -228,20 +237,20 @@ class CrystallizationGate(
             except Exception as exc:
                 # Guard unavailable — log and proceed cautiously (non-fast-track)
                 if os.environ.get("BOS_DEBUG"):
-                    print(f"⚠️ [CrystallizationGate] Guard check error: {exc}")
+                    _log.info("⚠️ [CrystallizationGate] Guard check error: {exc}")
                 # Fail safe: deny commit if guard throws
                 return False
 
         # ── Delegate to ArchetypeWriter ───────────────────────────────────────
         try:
             written_path = self._writer.write(proposal, bundle=None)  # type: ignore[arg-type]
-            print(
+            _log.info(
                 f"✨ [CrystallizationGate] Crystallized worker={proposal.worker_id} "
                 f"omega={proposal.omega_score:.3f} → {written_path}"
             )
             return True
         except Exception as exc:
-            print(f"❌ [CrystallizationGate] Write failed: {exc}")
+            _log.info("❌ [CrystallizationGate] Write failed: {exc}")
             return False
 
     def commit_with_bundle(self, proposal: CrystalProposal, bundle: WorkerBundle) -> bool:
@@ -283,13 +292,13 @@ class CrystallizationGate(
 
         try:
             written_path = self._writer.write(proposal, bundle)
-            print(
+            _log.info(
                 f"✨ [CrystallizationGate] Crystallized worker={proposal.worker_id} "
                 f"omega={proposal.omega_score:.3f} → {written_path}"
             )
             return True
         except Exception as exc:
-            print(f"❌ [CrystallizationGate] Write failed: {exc}")
+            _log.info("❌ [CrystallizationGate] Write failed: {exc}")
             return False
 
     def validate_internal_state(self) -> bool:  # type: ignore[override]

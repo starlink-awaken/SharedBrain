@@ -25,6 +25,13 @@ Constraint: "[!!] SEMANTIC_UPGRADE_SSOT"
 
 from env_resolver import Config
 from primordial_toolkit import Toolkit
+import logging
+
+_log = logging.getLogger(__name__)
+
+class Phagocyte:
+    def __init__(self, agent_id="@Sage"):
+
 
 
 class Phagocyte:
@@ -36,7 +43,7 @@ class Phagocyte:
     def ingest_legacy_dir(self, legacy_dir_rel):
         legacy_path = self.config.get_root() / legacy_dir_rel
         all_files = [f for f in legacy_path.rglob("*.md") if not f.name.endswith(".bak")]
-        print(f"🦠 [Phagocyte] 开始深度同化任务。资产总数: {len(all_files)}")
+        _log.info("🦠 [Phagocyte] 开始深度同化任务。资产总数: {len(all_files)}")
         for f in all_files:
             self.digest_file(f)
 
@@ -53,7 +60,7 @@ class Phagocyte:
         if "Membrane" in meta and "Protocol" in meta["Membrane"]:
             return
 
-        print(f"  🧠 [S-CPU] 正在重塑逻辑边界 (SSOT): {target_rel}")
+        _log.info("  🧠 [S-CPU] 正在重塑逻辑边界 (SSOT): {target_rel}")
 
         # 发起认知请求 (模拟同步返回高保真描述)
         # 实际生产中此处调用 Bus.think

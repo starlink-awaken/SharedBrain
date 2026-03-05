@@ -22,10 +22,17 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 import os
 import sys
 
+_log = logging.getLogger(__name__)
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+
 # 导入内部器官
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from entropy_monitor import Monitor
 from os_proxy.syscall_gateway import SyscallGateway
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class GeneStitcher:
@@ -36,14 +43,14 @@ class GeneStitcher:
 
     def heal_system(self, batch_size=100):
         """[!!] 扫描并修复系统的逻辑断链"""
-        print("🧬 [Gene Stitcher] 正在扫描全脉轮逻辑断链...")
+        _log.info("🧬 [Gene Stitcher] 正在扫描全脉轮逻辑断链...")
         broken_files = Monitor._check_broken_authority_chains()
 
         if not broken_files:
-            print("✅ [Gene Stitcher] 未发现逻辑断链，系统相干性良好。")
+            _log.info("✅ [Gene Stitcher] 未发现逻辑断链，系统相干性良好。")
             return
 
-        print(f"🕵️ [Gene Stitcher] 发现 {len(broken_files)} 处断链。启动批量缝合...")
+        _log.info("🕵️ [Gene Stitcher] 发现 {len(broken_files)} 处断链。启动批量缝合...")
 
         # 处理第一批
         batch = broken_files[:batch_size]
@@ -58,7 +65,7 @@ class GeneStitcher:
 
         if commit_list:
             result = self.gateway.bulk_commit(commit_list, "HEAL_LOGIC_BREAKS")
-            print(result)
+            _log.info(result)
 
     def _generate_fixed_content(self, file_path):
         """[!] 为单个文件生成符合 V5.0 标准的修复内容"""

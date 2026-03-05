@@ -24,6 +24,10 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+_log = logging.getLogger(__name__)
+class Node(BaseModel):
+    id: str
+
 
 class Node(BaseModel):
     id: str
@@ -58,4 +62,4 @@ class ComplianceEdge(Edge):
 if __name__ == "__main__":
     # 事后反思：我是否完成了物理对齐？是的，定义了核心数据结构并升级为 Pydantic。
     test_node = Node(id="test", layer="L3", type="test_node")
-    print(f"✅ [Models] 测试节点实例化成功: {test_node.id}")
+    _log.info("✅ [Models] 测试节点实例化成功: {test_node.id}")

@@ -25,6 +25,13 @@ import json
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+
+class DiffType(Enum):
+    """差异类型"""
+
 
 
 class DiffType(Enum):
@@ -105,7 +112,7 @@ class DiffAnalyzer:
 
     def analyze(self, doc_ast_path: Path, impl_manifest_path: Path) -> DiffReport:
         """分析文档和实现的差异"""
-        print("🔍 分析文档 - 实现差异...")
+        _log.info("🔍 分析文档 - 实现差异...")
 
         # 加载数据
         with open(doc_ast_path, encoding="utf-8") as f:
@@ -119,7 +126,7 @@ class DiffAnalyzer:
         code_entities = self._build_code_index(impl_data)
 
         # 执行匹配
-        print("  执行匹配...")
+        _log.info("  执行匹配...")
         for _doc_id, doc_decl in doc_declarations.items():
             match = self._find_match(doc_decl, code_entities)
             self.matches.append(match)
@@ -151,12 +158,12 @@ class DiffAnalyzer:
             recommendations=recommendations,
         )
 
-        print("✅ 分析完成:")
-        print(f"  文档声明：{report.total_declarations}")
-        print(f"  代码实体：{report.total_entities}")
-        print(f"  已匹配：{report.matched_count}")
-        print(f"  未匹配文档：{report.unmatched_doc_count}")
-        print(f"  差异分布：A={diff_type_a}, B={diff_type_b}, C={diff_type_c}, D={diff_type_d}")
+        _log.info("✅ 分析完成:")
+        _log.info("  文档声明：{report.total_declarations}")
+        _log.info("  代码实体：{report.total_entities}")
+        _log.info("  已匹配：{report.matched_count}")
+        _log.info("  未匹配文档：{report.unmatched_doc_count}")
+        _log.info("  差异分布：A={diff_type_a}, B={diff_type_b}, C={diff_type_c}, D={diff_type_d}")
 
         return report
 
@@ -420,4 +427,4 @@ class DiffAnalyzer:
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
-        print(f"✅ 差异报告已导出：{output_path}")
+        _log.info("✅ 差异报告已导出：{output_path}")

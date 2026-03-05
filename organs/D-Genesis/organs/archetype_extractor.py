@@ -15,6 +15,13 @@ import os
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ArchetypeExtractor(BaseMembrane):
+    """原型提取引擎 - 系统的自我抽象与基因沉淀中心"""
+
 
 
 class ArchetypeExtractor(BaseMembrane):
@@ -58,7 +65,7 @@ class ArchetypeExtractor(BaseMembrane):
             except ImportError:
                 return {"status": "error", "message": "Gateway unavailable"}
 
-        print("🔧 [Genesis] 正在分析故障并生成修复补丁...")
+        _log.info("🔧 [Genesis] 正在分析故障并生成修复补丁...")
         prompt = f"{self.FIX_AXIOM}\n\nError Trace:\n{error_context}\n\nSource Code:\n{source_code}"
 
         response = gateway.call(prompt, iq_req=8.0, spec="immunologist")
@@ -92,7 +99,7 @@ class ArchetypeExtractor(BaseMembrane):
             except ImportError:
                 return "# [!] Gateway unavailable for distillation"
 
-        print(f"🧬 [Genesis] 正在为 {component_name} 执行基因蒸馏...")
+        _log.info("🧬 [Genesis] 正在为 {component_name} 执行基因蒸馏...")
         samples_combined = "\n---\n".join(sample_codes)
         prompt = f"{self.DISTILLATION_AXIOM}\n\nComponent: {component_name}\nSamples:\n{samples_combined}"
 
@@ -122,10 +129,10 @@ class ArchetypeExtractor(BaseMembrane):
             os.makedirs(target_path.parent, exist_ok=True)
             with open(target_path, "w", encoding="utf-8") as f:
                 f.write(archetype_code)
-            print(f"✅ [Genesis] 新基因原型已入库: {target_path}")
+            _log.info("✅ [Genesis] 新基因原型已入库: {target_path}")
             return True
         except Exception as e:
-            print(f"❌ [Genesis] 基因入库失败: {e}")
+            _log.info("❌ [Genesis] 基因入库失败: {e}")
             return False
 
     def validate_internal_state(self) -> bool:

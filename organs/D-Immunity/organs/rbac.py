@@ -24,6 +24,12 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, MutableMapping
 from dataclasses import dataclass
+import logging
+
+_log = logging.getLogger(__name__)
+Role = str
+Resource = str
+
 
 Role = str
 Resource = str

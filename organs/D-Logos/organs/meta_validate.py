@@ -29,6 +29,13 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
+import logging
+
+_log = logging.getLogger(__name__)
+
+class ValidationStatus(Enum):
+    """验证状态"""
+
 
 
 class ValidationStatus(Enum):
@@ -178,17 +185,17 @@ class MetaValidateEngine:
         ground_truth: GroundTruth | None = None,
     ) -> ValidationVerification:
         """验证对齐结果"""
-        print("\n🔍 验证对齐结果...")
+        _log.info("\n🔍 验证对齐结果...")
 
         verification_id = f"VFV-{int(time.time())}"
 
         # Level 1: 语法验证
         syntax_valid, syntax_errors = self._verify_syntax(alignment_report)
-        print(f"  语法验证: {'✅ 通过' if syntax_valid else '❌ 失败'}")
+        _log.info("  语法验证: {'✅ 通过' if syntax_valid else '❌ 失败'}")
 
         # Level 2: 逻辑验证
         logic_valid, logic_errors = self._verify_logic(alignment_report)
-        print(f"  逻辑验证: {'✅ 通过' if logic_valid else '❌ 失败'}")
+        _log.info("  逻辑验证: {'✅ 通过' if logic_valid else '❌ 失败'}")
 
         # Level 3: 语义验证（如果有基准真值）
         semantic_valid = True
@@ -199,7 +206,7 @@ class MetaValidateEngine:
             semantic_valid, false_positives, false_negatives = self._verify_semantic(
                 alignment_report, ground_truth
             )
-            print(f"  语义验证: {'✅ 通过' if semantic_valid else '❌ 失败'}")
+            _log.info("  语义验证: {'✅ 通过' if semantic_valid else '❌ 失败'}")
 
         # 计算置信度
         confidence = self._calculate_confidence(
@@ -231,13 +238,13 @@ class MetaValidateEngine:
         self.validation_history.append(verification)
         self._save_validation_history()
 
-        print("\n✅ 验证完成:")
-        print(f"  状态: {status.value}")
-        print(f"  置信度: {confidence.score:.3f}")
-        print(f"  精确率: {confidence.precision:.3f}")
-        print(f"  召回率: {confidence.recall:.3f}")
-        print(f"  误报: {len(false_positives)}")
-        print(f"  漏报: {len(false_negatives)}")
+        _log.info("\n✅ 验证完成:")
+        _log.info("  状态: {status.value}")
+        _log.info("  置信度: {confidence.score:.3f}")
+        _log.info("  精确率: {confidence.precision:.3f}")
+        _log.info("  召回率: {confidence.recall:.3f}")
+        _log.info("  误报: {len(false_positives)}")
+        _log.info("  漏报: {len(false_negatives)}")
 
         return verification
 
@@ -246,7 +253,7 @@ class MetaValidateEngine:
         alignment_report: Any,
     ) -> list[FalsePositive]:
         """检测误报"""
-        print("\n🔍 检测误报...")
+        _log.info("\n🔍 检测误报...")
 
         false_positives = []
 
@@ -267,7 +274,7 @@ class MetaValidateEngine:
                 )
                 false_positives.append(fp)
 
-        print(f"  发现 {len(false_positives)} 个可能的误报")
+        _log.info("  发现 {len(false_positives)} 个可能的误报")
         return false_positives
 
     def detect_false_negatives(
@@ -276,7 +283,7 @@ class MetaValidateEngine:
         declarations: list,
     ) -> list[FalseNegative]:
         """检测漏报"""
-        print("\n🔍 检测漏报...")
+        _log.info("\n🔍 检测漏报...")
 
         false_negatives = []
 
@@ -300,12 +307,12 @@ class MetaValidateEngine:
                     )
                     false_negatives.append(fn)
 
-        print(f"  发现 {len(false_negatives)} 个可能的漏报")
+        _log.info("  发现 {len(false_negatives)} 个可能的漏报")
         return false_negatives
 
     def run_benchmark(self, suite_name: str = "tiny") -> BenchmarkResult:
         """运行基准测试"""
-        print(f"\n🧪 运行基准测试: {suite_name}")
+        _log.info("\n🧪 运行基准测试: {suite_name}")
 
         start_time = time.time()
 
@@ -395,12 +402,12 @@ class MetaValidateEngine:
             duration=duration,
         )
 
-        print("✅ 基准测试完成:")
-        print(f"  总测试: {result.total_tests}")
-        print(f"  通过: {result.passed_tests}")
-        print(f"  失败: {result.failed_tests}")
-        print(f"  通过率: {result.pass_rate:.1%}")
-        print(f"  耗时: {result.duration:.2f}s")
+        _log.info("✅ 基准测试完成:")
+        _log.info("  总测试: {result.total_tests}")
+        _log.info("  通过: {result.passed_tests}")
+        _log.info("  失败: {result.failed_tests}")
+        _log.info("  通过率: {result.pass_rate:.1%}")
+        _log.info("  耗时: {result.duration:.2f}s")
 
         return result
 
@@ -564,7 +571,7 @@ class MetaValidateEngine:
         """添加基准真值"""
         self.ground_truths[ground_truth.id] = ground_truth
         self._save_ground_truths()
-        print(f"✅ 已添加基准真值: {ground_truth.id}")
+        _log.info("✅ 已添加基准真值: {ground_truth.id}")
 
     def _verify_syntax(self, report: Any) -> tuple[bool, list[str]]:
         """语法验证"""
@@ -597,7 +604,7 @@ class MetaValidateEngine:
         ground_truth: GroundTruth,
     ) -> tuple[bool, list[FalsePositive], list[FalseNegative]]:
         """语义验证"""
-        print("  执行语义验证...")
+        _log.info("  执行语义验证...")
         false_positives = []
         false_negatives = []
 
@@ -655,9 +662,9 @@ class MetaValidateEngine:
         match_rate = match_count / max(1, total_issues)
 
         valid = match_rate >= 0.7
-        print(f"  语义匹配率: {match_rate:.1%} ({match_count}/{total_issues})")
-        print(f"  误报: {len(false_positives)}")
-        print(f"  漏报: {len(false_negatives)}")
+        _log.info("  语义匹配率: {match_rate:.1%} ({match_count}/{total_issues})")
+        _log.info("  误报: {len(false_positives)}")
+        _log.info("  漏报: {len(false_negatives)}")
 
         return valid, false_positives, false_negatives
 
@@ -726,9 +733,9 @@ class MetaValidateEngine:
                 with open(gt_file, encoding="utf-8") as f:
                     data = json.load(f)
                     # 简化加载
-                    print(f"✅ 已加载 {len(data.get('ground_truths', []))} 个基准真值")
+                    _log.info("✅ 已加载 {len(data.get('ground_truths', []))} 个基准真值")
             except Exception as e:
-                print(f"⚠️  加载基准真值失败: {e}")
+                _log.info("⚠️  加载基准真值失败: {e}")
 
     def load_ground_truth_from_file(self, file_path: Path) -> int:
         """从JSON文件加载基准真值注解
@@ -743,7 +750,7 @@ class MetaValidateEngine:
 
         gt_file = Path(file_path)
         if not gt_file.exists():
-            print(f"⚠️  文件不存在: {gt_file}")
+            _log.info("⚠️  文件不存在: {gt_file}")
             return 0
 
         try:
@@ -773,11 +780,11 @@ class MetaValidateEngine:
                 self.ground_truths[gt.id] = gt
                 loaded_count += 1
 
-            print(f"✅ 已从 {gt_file.name} 加载 {loaded_count} 个基准真值注解")
+            _log.info("✅ 已从 {gt_file.name} 加载 {loaded_count} 个基准真值注解")
             return loaded_count
 
         except Exception as e:
-            print(f"⚠️  加载基准真值失败: {e}")
+            _log.info("⚠️  加载基准真值失败: {e}")
             return 0
 
     def validate_against_ground_truth(self, gt_id: str = None) -> dict:

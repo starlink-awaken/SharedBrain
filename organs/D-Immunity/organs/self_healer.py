@@ -27,6 +27,13 @@ import re
 from pathlib import Path
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
+class SelfHealer(BaseMembrane):
+    def __init__(self):
+
 
 
 class SelfHealer(BaseMembrane):
@@ -40,7 +47,7 @@ class SelfHealer(BaseMembrane):
         if not full_path.exists():
             return
 
-        print(f"🦾 [Healer] 正在扫描并自愈: {rel_path}")
+        _log.info("🦾 [Healer] 正在扫描并自愈: {rel_path}")
         content = full_path.read_text(encoding="utf-8", errors="ignore")
         original_content = content
 
@@ -56,9 +63,9 @@ class SelfHealer(BaseMembrane):
 
         if content != original_content:
             full_path.write_text(content, encoding="utf-8")
-            print(f"  ✅ [Fixed] {rel_path} 物理状态已对齐。")
+            _log.info("  ✅ [Fixed] {rel_path} 物理状态已对齐。")
         else:
-            print(f"  💤 {rel_path} 状态健康，无需自愈。")
+            _log.info("  💤 {rel_path} 状态健康，无需自愈。")
 
     def validate_internal_state(self) -> bool:
         return True

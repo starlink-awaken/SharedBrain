@@ -28,6 +28,9 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
+_log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
+
 # Configure logging
 logger = logging.getLogger(__name__)
 

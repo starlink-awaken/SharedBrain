@@ -32,6 +32,12 @@ import re
 import sqlite3
 from datetime import datetime
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+_BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
+_EVENT_DB_CANDIDATES = [
+
 
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
 _EVENT_DB_CANDIDATES = [

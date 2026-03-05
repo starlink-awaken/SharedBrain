@@ -26,6 +26,12 @@ Tags:
 import argparse
 from datetime import datetime
 from pathlib import Path
+import logging
+
+_log = logging.getLogger(__name__)
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -83,7 +89,7 @@ Layer: {layer}
 ---
 """
     filepath.write_text(content, encoding="utf-8")
-    print(f"✅ Created: {filepath.relative_to(ROOT)}")
+    _log.info("✅ Created: {filepath.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

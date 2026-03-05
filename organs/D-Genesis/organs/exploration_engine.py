@@ -36,6 +36,9 @@ from typing import Any
 
 import numpy as np
 
+_log = logging.getLogger(__name__)
+sys.path.insert(
+
 # 注入路径
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
@@ -43,6 +46,10 @@ sys.path.insert(
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
 
 from base_membrane import BaseMembrane
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 @dataclass
@@ -417,7 +424,7 @@ class ExplorationEngine(BaseMembrane):
 
     def _log(self, message: str):
         """记录日志"""
-        print(f"[ExplorationEngine] {message}")
+        _log.info("[ExplorationEngine] {message}")
 
     def ping(self) -> bool:
         """健康检查"""

@@ -22,6 +22,9 @@ from .alert_manager import AlertManager
 from .metrics_collector import MetricsCollector
 from .report_generator import ReportGenerator
 
+_log = logging.getLogger(__name__)
+    "MetricsCollector",
+
 __all__ = [
     "MetricsCollector",
     "AlertManager",

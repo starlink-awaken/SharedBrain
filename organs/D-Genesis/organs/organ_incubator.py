@@ -22,9 +22,16 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 import os
 import sys
 
+_log = logging.getLogger(__name__)
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+
 # 导入内部器官
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from os_proxy.syscall_gateway import SyscallGateway
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 
 class OrganIncubator:
@@ -35,7 +42,7 @@ class OrganIncubator:
 
     def incubate_organ(self, chakra, organ_name, purpose, code_template=""):
         """[!!] 在指定脉轮孵化一个新的 Python 器官"""
-        print(f"🧪 [Incubator] 正在为 {chakra} 孵化器官: {organ_name}...")
+        _log.info("🧪 [Incubator] 正在为 {chakra} 孵化器官: {organ_name}...")
 
         target_dir = f"03-Organs/{chakra}"
         if not os.path.exists(target_dir):
@@ -51,7 +58,7 @@ class OrganIncubator:
 
         # 使用 Syscall Gateway 进行物理分化
         result = self.gateway.commit(file_path, full_code, f"INCUBATE_{organ_name.upper()}")
-        print(result)
+        _log.info(result)
         return result
 
 
