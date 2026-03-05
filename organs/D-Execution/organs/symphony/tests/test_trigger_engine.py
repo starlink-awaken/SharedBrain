@@ -424,7 +424,7 @@ class TestTriggerEngineAsync:
         engine.register_trigger(trigger)
 
         # 启动监控任务
-        task = await engine.start_monitoring_task(interval=0.1)
+        await engine.start_monitoring_task(interval=0.1)
 
         # 等待一段时间
         await asyncio.sleep(0.3)

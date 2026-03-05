@@ -231,7 +231,7 @@ if not hasattr(sys, "_membrane_hook_installed"):
 
 
 import uuid
-from typing import Any, Optional
+from typing import Any
 
 # Membrane 验证系统导入
 try:
@@ -264,9 +264,9 @@ class BaseMembrane(IOrgan):
     """
 
     # 全局验证器和引擎（单例模式）
-    _validator: Optional[MembraneValidator] = None
-    _trigger_engine: Optional[TriggerEngine] = None
-    _audit_logger: Optional[AuditLogger] = None
+    _validator: MembraneValidator | None = None
+    _trigger_engine: TriggerEngine | None = None
+    _audit_logger: AuditLogger | None = None
     _membrane_system_initialized = False
 
     _audit_hook_installed = False
@@ -326,17 +326,17 @@ class BaseMembrane(IOrgan):
         print(f"✅ [BaseMembrane] Membrane system initialized with {len(spec_paths or [])} specs")
 
     @classmethod
-    def get_validator(cls) -> Optional[MembraneValidator]:
+    def get_validator(cls) -> MembraneValidator | None:
         """获取全局验证器"""
         return cls._validator
 
     @classmethod
-    def get_trigger_engine(cls) -> Optional[TriggerEngine]:
+    def get_trigger_engine(cls) -> TriggerEngine | None:
         """获取全局触发器引擎"""
         return cls._trigger_engine
 
     @classmethod
-    def get_audit_logger(cls) -> Optional[AuditLogger]:
+    def get_audit_logger(cls) -> AuditLogger | None:
         """获取全局审计日志器"""
         return cls._audit_logger
 

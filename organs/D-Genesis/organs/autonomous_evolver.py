@@ -69,7 +69,7 @@ class AutonomousEvolver(BaseMembrane):
         try:
             from organs.D_Execution.organs.structural_merger import StructuralMerger
 
-            merger = StructuralMerger()
+            StructuralMerger()
             # 简化版：这里假设补丁里带有目标文件路径和更改内容
             # 在实际工程中，需要将 JSON 映射到具体的文件
             file_to_patch = patch_data.get("modified_files", ["unknown.py"])[0]
@@ -83,46 +83,50 @@ class AutonomousEvolver(BaseMembrane):
         except ImportError as e:
             return {"status": "error", "message": f"Merger failed: {e}"}
 
-    
     # --- 知识固化与 Archetype 提取 (Phase 4 Task 2) ---
-    
+
     def solidify_knowledge_to_archetype(self, review_report: dict) -> dict:
         """
         将成功跑通的任务经验、架构规范固化为 Z-Spore 下的 Archetype。
         """
         vision_id = review_report.get("vision_id", "UNKNOWN")
         score = review_report.get("metrics", {}).get("holographic_score", 0.0)
-        
+
         print(f"🧬 [Genesis] 正在固化愿景 {vision_id} 的知识到 Archetype (Score: {score})...")
-        
+
         if score < 2.0:
             print(f"⚠️ [Genesis] 智力密度分值过低 ({score})，跳过固化。")
             return {"status": "skipped", "reason": "score_too_low"}
-            
+
         try:
             # 1. 构造 Archetype 目录
             archetype_name = f"archetype_{vision_id.lower().replace('-', '_')}"
-            z_spore_path = os.path.join(os.environ.get("BOS_ROOT", "."), "nucleus/Z-Spore/archetypes/history")
+            z_spore_path = os.path.join(
+                os.environ.get("BOS_ROOT", "."), "nucleus/Z-Spore/archetypes/history"
+            )
             os.makedirs(z_spore_path, exist_ok=True)
-            
+
             # 2. 生成元数据文件
             archetype_data = {
                 "id": archetype_name,
                 "origin_vision": vision_id,
-                "solidification_time": time.time() if 'time' in globals() else None,
+                "solidification_time": time.time() if "time" in globals() else None,
                 "performance_score": score,
                 "knowledge_tags": ["auto_solidified", "phase4_evolution"],
-                "review_metrics": review_report.get("metrics", {})
+                "review_metrics": review_report.get("metrics", {}),
             }
-            
+
             output_file = os.path.join(z_spore_path, f"{archetype_name}.json")
             import json
-            with open(output_file, 'w') as f:
+
+            with open(output_file, "w") as f:
                 json.dump(archetype_data, f, indent=4)
-                
-            print(f"✅ [Genesis] 知识已成功固化至: nucleus/Z-Spore/archetypes/history/{archetype_name}.json")
+
+            print(
+                f"✅ [Genesis] 知识已成功固化至: nucleus/Z-Spore/archetypes/history/{archetype_name}.json"
+            )
             return {"status": "success", "archetype_id": archetype_name, "path": output_file}
-            
+
         except Exception as e:
             print(f"❌ [Genesis] 知识固化失败: {e}")
             return {"status": "error", "message": str(e)}

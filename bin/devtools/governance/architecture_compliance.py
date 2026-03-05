@@ -30,7 +30,7 @@ import sys
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 
@@ -51,8 +51,8 @@ class Violation:
     rule_name: str
     severity: Severity
     message: str
-    file: Optional[str] = None
-    line: Optional[int] = None
+    file: str | None = None
+    line: int | None = None
 
     def __str__(self) -> str:
         location = f"{self.file}:{self.line}" if self.file else "N/A"
@@ -131,7 +131,7 @@ class DependencyAnalyzer:
         self._import_map = import_map
         return import_map
 
-    def get_file_layer(self, file_path: str) -> Optional[str]:
+    def get_file_layer(self, file_path: str) -> str | None:
         """确定文件所属层级"""
         for layer, path_prefix in self._layer_map.items():
             if file_path.startswith(path_prefix):
@@ -270,7 +270,7 @@ class ArchitectureComplianceChecker:
     整合所有检查器，执行完整的架构合规性检查。
     """
 
-    def __init__(self, codebase_path: str, rules_path: Optional[str] = None):
+    def __init__(self, codebase_path: str, rules_path: str | None = None):
         self.codebase_path = Path(codebase_path)
         self.rules_path = Path(rules_path) if rules_path else None
         self._rules: list[ArchitectureRule] = []

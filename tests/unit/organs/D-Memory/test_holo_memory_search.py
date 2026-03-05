@@ -1,7 +1,7 @@
-import os
 import sys
-import pytest
 from pathlib import Path
+
+import pytest
 
 # ── 标准导入 ─────────────────────────────────────────────────
 
@@ -16,11 +16,12 @@ except ImportError:
         sys.path.insert(0, str(memory_path))
     from holo_memory import HoloMemory
 
+
 @pytest.fixture
 def memory(tmp_path):
     # Use a temporary database for testing
     test_db = str(tmp_path / "test_memory.db")
-    
+
     mem = HoloMemory(db_path=test_db)
     yield mem
     # Cleanup handled by tmp_path
@@ -57,18 +58,17 @@ def test_semantic_search(memory):
     memory.consolidate("bos://test/banana")
 
     # If sentence-transformers or numpy is not installed, we can mock the EmbeddingEngine
-    import sys
     try:
         import numpy as np
     except ImportError:
         pytest.skip("numpy not installed, skipping semantic search test")
-        
+
     try:
         import sentence_transformers
     except ImportError:
         # Mock the EmbeddingEngine for this test
         from embedding_engine import EmbeddingEngine
-        
+
         class MockModel:
             def encode(self, text):
                 # Simple deterministic mock embedding
@@ -78,13 +78,13 @@ def test_semantic_search(memory):
                     return np.array([0.0, 1.0, 0.0], dtype=np.float32)
                 else:
                     return np.array([0.0, 0.0, 1.0], dtype=np.float32)
-                    
+
         engine = EmbeddingEngine()
         engine._model = MockModel()
-        
+
     # Semantic search for "fruit"
     results = memory.semantic_search("fruit", limit=2)
-    
+
     if not results:
         pytest.fail("Semantic search returned empty results even with mock")
     assert len(results) == 2

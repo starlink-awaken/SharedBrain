@@ -46,16 +46,19 @@ class ArchetypeExtractor(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Genesis/organs/archetype_extractor.py")
 
-    def generate_fix_patch(self, error_context: str, source_code: str, gateway=None) -> dict[str, Any]:
+    def generate_fix_patch(
+        self, error_context: str, source_code: str, gateway=None
+    ) -> dict[str, Any]:
         """为报错的代码生成修复补丁"""
         if not gateway:
             try:
                 from nucleus.Z_Microkernel.organs.cognitive_gateway import Gateway
+
                 gateway = Gateway
             except ImportError:
                 return {"status": "error", "message": "Gateway unavailable"}
 
-        print(f"🔧 [Genesis] 正在分析故障并生成修复补丁...")
+        print("🔧 [Genesis] 正在分析故障并生成修复补丁...")
         prompt = f"{self.FIX_AXIOM}\n\nError Trace:\n{error_context}\n\nSource Code:\n{source_code}"
 
         response = gateway.call(prompt, iq_req=8.0, spec="immunologist")
@@ -63,6 +66,7 @@ class ArchetypeExtractor(BaseMembrane):
         if response.get("status") == "success":
             try:
                 import json
+
                 # 尝试解析 LLM 返回的 JSON 补丁
                 return json.loads(response["content"])
             except Exception:

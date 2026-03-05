@@ -29,7 +29,7 @@ import json
 import sqlite3
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from .models import RuleViolation, ViolationSeverity
 
@@ -157,10 +157,10 @@ class ViolationLogger:
 
     def get_history(
         self,
-        start_time: Optional[datetime] = None,
-        end_time: Optional[datetime] = None,
-        severity: Optional[ViolationSeverity] = None,
-        actor: Optional[str] = None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+        severity: ViolationSeverity | None = None,
+        actor: str | None = None,
         limit: int = 100,
     ) -> list[RuleViolation]:
         """
@@ -224,7 +224,7 @@ class ViolationLogger:
         return violations
 
     def get_statistics(
-        self, start_time: Optional[datetime] = None, end_time: Optional[datetime] = None
+        self, start_time: datetime | None = None, end_time: datetime | None = None
     ) -> dict[str, Any]:
         """
         获取违规统计

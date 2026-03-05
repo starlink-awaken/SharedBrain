@@ -17,21 +17,24 @@ Tags:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any, Optional
 
 # Inject nucleus paths
 import sys
-from pathlib import Path as P
+from dataclasses import dataclass, field
+from enum import Enum
 from pathlib import Path
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+from pathlib import Path as P
+
+sys.path.insert(
+    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+)
 
 from base_membrane import BaseMembrane
 
 
 class AccessLevel(Enum):
     """RBAC access levels."""
+
     NONE = 0
     READ = 1
     WRITE = 2
@@ -41,6 +44,7 @@ class AccessLevel(Enum):
 @dataclass
 class Role:
     """Represents a system role with permissions."""
+
     role_name: str
     access_level: AccessLevel
     allowed_paths: list[str] = field(default_factory=list)
@@ -51,6 +55,7 @@ class Role:
 @dataclass
 class PolicyRule:
     """Represents an executable policy rule."""
+
     rule_id: str
     rule_type: str  # 'R0-ACT', 'R5-ACT', etc.
     description: str
@@ -63,6 +68,7 @@ class PolicyRule:
 @dataclass
 class AccessRequest:
     """Represents an access request for authorization."""
+
     requester_role: str
     operation: str  # 'read', 'write', 'delete', 'execute'
     target_path: str
@@ -72,9 +78,10 @@ class AccessRequest:
 @dataclass
 class AccessDecision:
     """Represents an authorization decision."""
+
     allowed: bool
     reason: str
-    rule_id: Optional[str] = None
+    rule_id: str | None = None
     access_level: AccessLevel = AccessLevel.NONE
     metadata: dict = field(default_factory=dict)
 
@@ -108,7 +115,7 @@ class SOULParser:
         rules = []
 
         # Find all code blocks marked as 'rule'
-        pattern = r'```rule\s*\n(.*?)```'
+        pattern = r"```rule\s*\n(.*?)```"
         matches = re.findall(pattern, content, re.DOTALL)
 
         for match in matches:
@@ -118,21 +125,21 @@ class SOULParser:
 
         return rules
 
-    def _parse_single_rule(self, block: str) -> Optional[PolicyRule]:
+    def _parse_single_rule(self, block: str) -> PolicyRule | None:
         """Parse a single rule block."""
         fields = {}
 
-        for line in block.split('\n'):
+        for line in block.split("\n"):
             line = line.strip()
-            if ':' in line:
-                key, value = line.split(':', 1)
+            if ":" in line:
+                key, value = line.split(":", 1)
                 fields[key.strip().lower()] = value.strip()
 
-        rule_id = fields.get('rule-id', fields.get('rule_id', ''))
-        rule_type = fields.get('type', 'generic')
-        description = fields.get('description', '')
-        pattern = fields.get('pattern', '*')
-        action = fields.get('action', 'allow')
+        rule_id = fields.get("rule-id", fields.get("rule_id", ""))
+        rule_type = fields.get("type", "generic")
+        description = fields.get("description", "")
+        pattern = fields.get("pattern", "*")
+        action = fields.get("action", "allow")
 
         if not rule_id:
             return None
@@ -143,7 +150,7 @@ class SOULParser:
             description=description,
             pattern=pattern,
             action=action,
-            target_paths=[pattern]
+            target_paths=[pattern],
         )
 
     def parse_rbac_section(self, content: str) -> dict[str, Role]:
@@ -166,7 +173,7 @@ class SOULParser:
 
         # Find role definitions
         # Stop at any markdown header (## or ###) to avoid capturing rule blocks
-        role_pattern = r'###\s*(@\w+)\s*\n.*?Access:\s*(\w+)\s*\n.*?Paths:\s*(.+?)\s*\n.*?Operations:\s*(.+?)(?=\n##|\n###|\Z)'
+        role_pattern = r"###\s*(@\w+)\s*\n.*?Access:\s*(\w+)\s*\n.*?Paths:\s*(.+?)\s*\n.*?Operations:\s*(.+?)(?=\n##|\n###|\Z)"
         matches = re.findall(role_pattern, content, re.DOTALL)
 
         for match in matches:
@@ -177,14 +184,14 @@ class SOULParser:
             except KeyError:
                 level = AccessLevel.READ
 
-            paths = [p.strip() for p in paths_str.split(',')]
-            operations = [o.strip() for o in ops_str.split(',')]
+            paths = [p.strip() for p in paths_str.split(",")]
+            operations = [o.strip() for o in ops_str.split(",")]
 
             roles[role_name] = Role(
                 role_name=role_name,
                 access_level=level,
                 allowed_paths=paths,
-                allowed_operations=operations
+                allowed_operations=operations,
             )
 
         return roles
@@ -198,7 +205,7 @@ class PolicyEngine(BaseMembrane):
     Parses SOUL.md to generate executable rules and evaluates access requests.
     """
 
-    def __init__(self, soul_path: Optional[str] = None):
+    def __init__(self, soul_path: str | None = None):
         """
         Initialize PolicyEngine.
 
@@ -228,7 +235,7 @@ class PolicyEngine(BaseMembrane):
             self._load_default_policies()
             return
 
-        with open(self.soul_path, 'r', encoding='utf-8') as f:
+        with open(self.soul_path, encoding="utf-8") as f:
             content = f.read()
 
         self.rules = self.parser.parse_rule_block(content)
@@ -237,20 +244,22 @@ class PolicyEngine(BaseMembrane):
     def _load_default_policies(self):
         """Load default fallback policies."""
         # Default deny-all rule
-        self.rules.append(PolicyRule(
-            rule_id="DEFAULT-DENY",
-            rule_type="default",
-            description="Default deny all access",
-            pattern="**",
-            action="deny"
-        ))
+        self.rules.append(
+            PolicyRule(
+                rule_id="DEFAULT-DENY",
+                rule_type="default",
+                description="Default deny all access",
+                pattern="**",
+                action="deny",
+            )
+        )
 
         # Default roles
         self.roles["@SYSTEM"] = Role(
             role_name="@SYSTEM",
             access_level=AccessLevel.ADMIN,
             allowed_paths=["bos://**"],
-            allowed_operations=["read", "write", "delete", "execute"]
+            allowed_operations=["read", "write", "delete", "execute"],
         )
 
     def add_rule(self, rule: PolicyRule):
@@ -271,17 +280,17 @@ class PolicyEngine(BaseMembrane):
         """
         # Convert glob pattern to regex
         # Important: replace ** first to avoid replacing the * in the regex replacement
-        regex_pattern = pattern.replace('**', '##WILDCARD##')  # Temporary placeholder
-        regex_pattern = regex_pattern.replace('*', '[^/]*')  # Replace single *
-        regex_pattern = regex_pattern.replace('##WILDCARD##', '.*')  # Replace **
+        regex_pattern = pattern.replace("**", "##WILDCARD##")  # Temporary placeholder
+        regex_pattern = regex_pattern.replace("*", "[^/]*")  # Replace single *
+        regex_pattern = regex_pattern.replace("##WILDCARD##", ".*")  # Replace **
         regex_pattern = f"^{regex_pattern}$"
 
         return re.match(regex_pattern, target) is not None
 
-    def _get_role(self, role_name: str) -> Optional[Role]:
+    def _get_role(self, role_name: str) -> Role | None:
         """Get a role by name."""
         # Normalize role name
-        if not role_name.startswith('@'):
+        if not role_name.startswith("@"):
             role_name = f"@{role_name}"
 
         return self.roles.get(role_name)
@@ -303,15 +312,15 @@ class PolicyEngine(BaseMembrane):
             return AccessDecision(
                 allowed=False,
                 reason=f"Unknown role: {request.requester_role}",
-                access_level=AccessLevel.NONE
+                access_level=AccessLevel.NONE,
             )
 
         # Check operation access level
         operation_levels = {
-            'read': AccessLevel.READ,
-            'write': AccessLevel.WRITE,
-            'delete': AccessLevel.WRITE,
-            'execute': AccessLevel.ADMIN
+            "read": AccessLevel.READ,
+            "write": AccessLevel.WRITE,
+            "delete": AccessLevel.WRITE,
+            "execute": AccessLevel.ADMIN,
         }
 
         required_level = operation_levels.get(request.operation.lower(), AccessLevel.READ)
@@ -320,7 +329,7 @@ class PolicyEngine(BaseMembrane):
             return AccessDecision(
                 allowed=False,
                 reason=f"Insufficient access level: {role.access_level.name} < {required_level.name}",
-                access_level=role.access_level
+                access_level=role.access_level,
             )
 
         # Check path permissions
@@ -334,7 +343,7 @@ class PolicyEngine(BaseMembrane):
             return AccessDecision(
                 allowed=False,
                 reason=f"Path not allowed: {request.target_path}",
-                access_level=role.access_level
+                access_level=role.access_level,
             )
 
         # Check operation permissions
@@ -342,7 +351,7 @@ class PolicyEngine(BaseMembrane):
             return AccessDecision(
                 allowed=False,
                 reason=f"Operation not allowed: {request.operation}",
-                access_level=role.access_level
+                access_level=role.access_level,
             )
 
         # Check policy rules
@@ -353,7 +362,7 @@ class PolicyEngine(BaseMembrane):
                         allowed=False,
                         reason=f"Denied by rule: {rule.rule_id}",
                         rule_id=rule.rule_id,
-                        access_level=role.access_level
+                        access_level=role.access_level,
                     )
                 elif rule.action == "audit":
                     # Allow but log
@@ -362,21 +371,14 @@ class PolicyEngine(BaseMembrane):
                         reason=f"Allowed (audited by rule: {rule.rule_id})",
                         rule_id=rule.rule_id,
                         access_level=role.access_level,
-                        metadata={"audited": True}
+                        metadata={"audited": True},
                     )
 
         # Default allow if no deny rules matched
-        return AccessDecision(
-            allowed=True,
-            reason="Access granted",
-            access_level=role.access_level
-        )
+        return AccessDecision(allowed=True, reason="Access granted", access_level=role.access_level)
 
     def check_file_access(
-        self,
-        requester_role: str,
-        operation: str,
-        file_path: str
+        self, requester_role: str, operation: str, file_path: str
     ) -> AccessDecision:
         """
         Convenience method for file access checks.
@@ -390,18 +392,13 @@ class PolicyEngine(BaseMembrane):
             AccessDecision
         """
         request = AccessRequest(
-            requester_role=requester_role,
-            operation=operation,
-            target_path=file_path
+            requester_role=requester_role, operation=operation, target_path=file_path
         )
 
         return self.authorize(request)
 
     def check_graph_access(
-        self,
-        requester_role: str,
-        operation: str,
-        entity_id: Optional[str] = None
+        self, requester_role: str, operation: str, entity_id: str | None = None
     ) -> AccessDecision:
         """
         Convenience method for knowledge graph access checks.
@@ -414,14 +411,12 @@ class PolicyEngine(BaseMembrane):
         Returns:
             AccessDecision
         """
-        target = f"bos://D-Memory/graph"
+        target = "bos://D-Memory/graph"
         if entity_id:
             target = f"{target}/entities/{entity_id}"
 
         request = AccessRequest(
-            requester_role=requester_role,
-            operation=operation,
-            target_path=target
+            requester_role=requester_role, operation=operation, target_path=target
         )
 
         return self.authorize(request)
@@ -432,7 +427,7 @@ class PolicyEngine(BaseMembrane):
             "rules_count": len(self.rules),
             "roles_count": len(self.roles),
             "roles": {name: role.access_level.name for name, role in self.roles.items()},
-            "rule_types": {}
+            "rule_types": {},
         }
 
     def ping(self) -> bool:

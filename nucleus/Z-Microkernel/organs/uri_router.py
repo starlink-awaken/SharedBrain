@@ -21,7 +21,6 @@ Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 
 import sys
 import time
-import asyncio
 from collections import OrderedDict
 from collections.abc import Callable
 from threading import RLock
@@ -201,7 +200,6 @@ class URIRouter:
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
         try:
-            import os
             sys.path.insert(0, "organs/D-Execution/organs")
 
             # 注册 ExecutionCoordinator
@@ -259,26 +257,32 @@ class URIRouter:
 
             # 2. 本地未找到，尝试分布式发现
             from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
+
             remote_nodes = Discovery.lookup(uri)
             if remote_nodes:
                 # 简单实现：取负载最低且状态健康的第一个节点
                 # (DistributedDiscovery.lookup 已经按照 load_score ASC 排序)
                 node = remote_nodes[0]
                 endpoint = node["endpoint"]
-                
+
                 # 定义一个异步 HTTP 代理处理器
                 async def http_proxy_handler(_uri: str, _params: dict = None) -> Any:
                     from nucleus.Z_Microkernel.engine.http_rpc_relay import HttpRPCRelay
+
                     return await HttpRPCRelay.call_remote(endpoint, _uri, _params)
-                
+
                 # 记录缓存并返回
                 self._route_cache.put(uri, http_proxy_handler)
                 self._resolve_success.inc()
-                print(f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint}) | Load: {node.get('load_score', 'N/A')}")
+                print(
+                    f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint}) | Load: {node.get('load_score', 'N/A')}"
+                )
                 return http_proxy_handler
 
             # 3. 彻底未找到
-            raise KeyError(f"Resource '{resource}' not found locally or in discovery for domain '{domain}'")
+            raise KeyError(
+                f"Resource '{resource}' not found locally or in discovery for domain '{domain}'"
+            )
 
         except Exception as e:
             # Increment error counter
@@ -400,8 +404,9 @@ class URIRouter:
                 if uri.startswith("bos://execution/"):
                     handler = await self.resolve("bos://execution/coordinator")
                     return await handler(uri, params)
-                
+
                 from execution_coordinator import Coordinator
+
                 return await Coordinator.call(uri, params)
             except Exception as e:
                 return {"status": "error", "message": f"Router.call execution error: {str(e)}"}
@@ -410,6 +415,7 @@ class URIRouter:
         try:
             handler = await self.resolve(uri)
             import inspect
+
             if inspect.iscoroutinefunction(handler):
                 if params:
                     return await handler(uri, params)

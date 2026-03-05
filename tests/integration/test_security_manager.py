@@ -15,28 +15,28 @@ import pytest
 # ── 标准导入 ─────────────────────────────────────────────────
 
 try:
-    from rbac import is_allowed
-    from security_manager import SecurityManager
     from archetype_loader import ArchetypeLoader
     from memory_manager import MemoryManager
+    from rbac import is_allowed
+    from security_manager import SecurityManager
 except ImportError:
     # 兼容性回退
     root_path = Path(__file__).parent.parent.parent  # 修复：3层而不是4层
-    
+
     # organs/D-Immunity (for rbac.py, security_manager.py)
     immunity_root = root_path / "organs/D-Immunity"
     if str(immunity_root) not in sys.path:
         sys.path.insert(0, str(immunity_root))
-        
+
     # organs/D-Memory/organs (for archetype_loader, memory_manager)
     memory_path = root_path / "organs/D-Memory/organs"
     if str(memory_path) not in sys.path:
         sys.path.insert(0, str(memory_path))
-        
-    from rbac import is_allowed
-    from security_manager import SecurityManager
+
     from archetype_loader import ArchetypeLoader
     from memory_manager import MemoryManager
+    from rbac import is_allowed
+    from security_manager import SecurityManager
 
 
 class TestRBAC:

@@ -7,11 +7,10 @@
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 
-import os
 import sys
 import unittest
-from unittest.mock import MagicMock
 from pathlib import Path
+from unittest.mock import MagicMock
 
 # ── 标准导入 ─────────────────────────────────────────────────
 
@@ -23,7 +22,7 @@ try:
 except ImportError:
     # 兼容性回退
     root_path = Path(__file__).parent.parent.parent.parent.parent
-    
+
     # nucleus/Z-Microkernel/organs
     microkernel_path = root_path / "nucleus/Z-Microkernel/organs"
     if str(microkernel_path) not in sys.path:
@@ -38,7 +37,7 @@ except ImportError:
     mapping_path = root_path / "organs/D-Execution/organs/mapping"
     if str(mapping_path) not in sys.path:
         sys.path.insert(0, str(mapping_path))
-        
+
     from mapping.binding_strategies import OnDemandBinding
     from mapping.role_worker_mapper import RoleWorkerMapper
     from worker_abstraction import WorkerAbstract, WorkerType

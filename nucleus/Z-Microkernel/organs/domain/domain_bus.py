@@ -30,7 +30,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 from .models import DomainMessage, MessageType
 
@@ -69,8 +69,8 @@ class Event:
     event_type: EventType = EventType.DOMAIN_EVENT
     payload: dict[str, Any] = field(default_factory=dict)
     timestamp: datetime = field(default_factory=datetime.now)
-    correlation_id: Optional[str] = None
-    causation_id: Optional[str] = None
+    correlation_id: str | None = None
+    causation_id: str | None = None
 
     def to_message(self) -> DomainMessage:
         """转换为 DomainMessage"""
@@ -116,7 +116,7 @@ class Subscription:
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     domain: str = ""
     handler: Callable = None
-    event_filter: Optional[EventType] = None
+    event_filter: EventType | None = None
     active: bool = True
 
 
@@ -135,9 +135,9 @@ class Response:
 
     success: bool
     data: Any = None
-    error: Optional[str] = None
+    error: str | None = None
     status_code: int = 200
-    request_id: Optional[str] = None
+    request_id: str | None = None
 
 
 class IDomainBus:
@@ -148,7 +148,7 @@ class IDomainBus:
         raise NotImplementedError
 
     def subscribe(
-        self, domain: str, handler: Callable, event_filter: Optional[EventType] = None
+        self, domain: str, handler: Callable, event_filter: EventType | None = None
     ) -> Subscription:
         """订阅指定域事件"""
         raise NotImplementedError
@@ -163,7 +163,7 @@ class IDomainBus:
         """取消订阅"""
         raise NotImplementedError
 
-    def get_event_history(self, domain: Optional[str] = None, limit: int = 100) -> list[Event]:
+    def get_event_history(self, domain: str | None = None, limit: int = 100) -> list[Event]:
         """获取事件历史"""
         raise NotImplementedError
 
@@ -326,7 +326,7 @@ class DomainBus(IDomainBus):
         return success
 
     def subscribe(
-        self, domain: str, handler: Callable, event_filter: Optional[EventType] = None
+        self, domain: str, handler: Callable, event_filter: EventType | None = None
     ) -> Subscription:
         """
         订阅指定域事件
@@ -461,7 +461,7 @@ class DomainBus(IDomainBus):
             if len(self._event_history) > self._max_history:
                 self._event_history = self._event_history[-self._max_history :]
 
-    def get_event_history(self, domain: Optional[str] = None, limit: int = 100) -> list[Event]:
+    def get_event_history(self, domain: str | None = None, limit: int = 100) -> list[Event]:
         """
         获取事件历史
 

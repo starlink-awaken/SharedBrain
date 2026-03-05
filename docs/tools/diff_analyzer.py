@@ -25,7 +25,6 @@ import json
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Optional
 
 
 class DiffType(Enum):
@@ -56,21 +55,21 @@ class MatchResult:
     doc_source: str
     doc_line: int
 
-    code_entity_id: Optional[str] = None
-    code_entity_type: Optional[str] = None
-    code_source: Optional[str] = None
-    code_line: Optional[int] = None
+    code_entity_id: str | None = None
+    code_entity_type: str | None = None
+    code_source: str | None = None
+    code_line: int | None = None
 
     confidence: MatchConfidence = MatchConfidence.NO_MATCH
     match_reason: str = ""
 
     # 差异信息
-    diff_type: Optional[DiffType] = None
+    diff_type: DiffType | None = None
     diff_description: str = ""
 
     # 接口差异详情
     param_mismatch: list[str] = field(default_factory=list)
-    return_type_mismatch: Optional[str] = None
+    return_type_mismatch: str | None = None
     missing_methods: list[str] = field(default_factory=list)
     extra_methods: list[str] = field(default_factory=list)
 
@@ -121,7 +120,7 @@ class DiffAnalyzer:
 
         # 执行匹配
         print("  执行匹配...")
-        for doc_id, doc_decl in doc_declarations.items():
+        for _doc_id, doc_decl in doc_declarations.items():
             match = self._find_match(doc_decl, code_entities)
             self.matches.append(match)
 
@@ -188,7 +187,7 @@ class DiffAnalyzer:
         doc_type = doc_decl["type"]
 
         # 策略 1: 精确名称匹配
-        for entity_id, entity in code_entities.items():
+        for _entity_id, entity in code_entities.items():
             if entity["name"] == doc_name:
                 # 检查接口差异
                 param_mismatch = self._check_param_mismatch(doc_decl, entity)
@@ -216,7 +215,7 @@ class DiffAnalyzer:
                 )
 
         # 策略 2: 模糊匹配（包含关系）
-        for entity_id, entity in code_entities.items():
+        for _entity_id, entity in code_entities.items():
             if (
                 doc_name.lower() in entity["name"].lower()
                 or entity["name"].lower() in doc_name.lower()
@@ -251,7 +250,7 @@ class DiffAnalyzer:
         # 策略 3: 检查是否是协议/约束类型（可能没有直接代码对应）
         if doc_type in ["protocol", "constraint", "config"]:
             # 对于这些类型，尝试在代码中查找相关关键词
-            for entity_id, entity in code_entities.items():
+            for _entity_id, entity in code_entities.items():
                 entity_name = entity.get("name", "").lower()
                 doc_name_lower = doc_name.lower()
 
@@ -331,7 +330,7 @@ class DiffAnalyzer:
 
         return mismatches
 
-    def _check_return_mismatch(self, doc_decl: dict, code_entity: dict) -> Optional[str]:
+    def _check_return_mismatch(self, doc_decl: dict, code_entity: dict) -> str | None:
         """检查返回值类型不匹配"""
         doc_return = doc_decl.get("return_type", "")
         code_return = code_entity.get("return_type", "")

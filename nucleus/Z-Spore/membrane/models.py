@@ -26,7 +26,7 @@ Membrane 数据模型定义
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 
@@ -182,7 +182,7 @@ class ValidationResult:
     """验证结果"""
 
     success: bool
-    constraint_id: Optional[str] = None
+    constraint_id: str | None = None
     message: str = ""
     severity: str = "info"
     details: dict[str, Any] = field(default_factory=dict)

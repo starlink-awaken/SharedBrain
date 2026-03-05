@@ -20,7 +20,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 try:
     import websockets
@@ -78,7 +78,7 @@ class WebSocketEvent:
 
     type: str
     data: dict[str, Any]
-    channel: Optional[str] = None
+    channel: str | None = None
     timestamp: datetime = field(default_factory=datetime.now)
 
     def to_dict(self) -> dict:
@@ -197,7 +197,7 @@ class WSServer:
             path: 连接路径
         """
         connection_id = id(websocket)
-        connection: Optional[WebSocketConnection] = None
+        connection: WebSocketConnection | None = None
 
         try:
             # 1. 认证握手
@@ -340,7 +340,7 @@ class WSServer:
             except Exception as e:
                 logger.warning(f"Error closing connection {connection_id}: {e}")
 
-    def _extract_auth_token(self, websocket: WebSocketServerProtocol) -> Optional[str]:
+    def _extract_auth_token(self, websocket: WebSocketServerProtocol) -> str | None:
         """从握手请求提取令牌"""
         headers = websocket.request_headers
         auth_header = headers.get("Authorization", "")
@@ -359,7 +359,7 @@ class WSServer:
 
     # ========== 公共 API ==========
 
-    async def broadcast(self, event_type: str, data: dict[str, Any], channel: Optional[str] = None):
+    async def broadcast(self, event_type: str, data: dict[str, Any], channel: str | None = None):
         """
         广播事件给所有连接
 
@@ -511,7 +511,7 @@ class WSServer:
 
 
 # 全局单例 (可选)
-_global_ws_server: Optional[WSServer] = None
+_global_ws_server: WSServer | None = None
 
 
 def get_ws_server(oauth2_server: OAuth2Server = None) -> WSServer:

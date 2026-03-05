@@ -85,7 +85,10 @@ class TestSubscription:
 
     def test_subscription_creation(self):
         """测试订阅创建"""
-        handler = lambda e: None
+
+        def handler(e):
+            return None
+
         sub = Subscription(
             domain="memory",
             handler=handler,
@@ -100,7 +103,10 @@ class TestSubscription:
 
     def test_subscription_default_values(self):
         """测试订阅默认值"""
-        handler = lambda e: None
+
+        def handler(e):
+            return None
+
         sub = Subscription(domain="test", handler=handler)
 
         assert sub.event_filter is None
@@ -461,7 +467,7 @@ class TestDomainBusAsync:
         responses = await asyncio.gather(*tasks)
 
         assert len(responses) == 5
-        for i, response in enumerate(responses):
+        for _i, response in enumerate(responses):
             assert response.success is True
 
         bus.shutdown()

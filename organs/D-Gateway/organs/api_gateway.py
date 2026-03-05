@@ -20,7 +20,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 from aiohttp import web
 
@@ -64,7 +64,7 @@ class APIRoute:
     handler: Callable
     auth_required: bool = True
     scopes: set[str] = field(default_factory=set)
-    rate_limit: Optional[RateLimitConfig] = None
+    rate_limit: RateLimitConfig | None = None
     tags: list[str] = field(default_factory=list)
     description: str = ""
 
@@ -73,7 +73,7 @@ class APIRoute:
         self._path_pattern = re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", self.path)
         self._compiled_pattern = re.compile(f"^{self._path_pattern}$")
 
-    def match(self, path: str) -> Optional[dict[str, str]]:
+    def match(self, path: str) -> dict[str, str] | None:
         """
         匹配路径
 
@@ -109,9 +109,9 @@ class APIRequest:
     path: str
     headers: dict[str, str]
     query_params: dict[str, str] = field(default_factory=dict)
-    body: Optional[dict] = None
+    body: dict | None = None
     client_ip: str = ""
-    authenticated_user: Optional[AuthenticatedUser] = None
+    authenticated_user: AuthenticatedUser | None = None
     path_params: dict[str, str] = field(default_factory=dict)
 
     @classmethod
@@ -371,7 +371,7 @@ class APIGateway:
             [error_middleware, cors_middleware, request_logging_middleware]
         )
 
-    def _find_route(self, path: str, method: str) -> Optional[APIRoute]:
+    def _find_route(self, path: str, method: str) -> APIRoute | None:
         """查找匹配的路由"""
         for route in self._routes.values():
             if method in [m.value for m in route.methods]:
@@ -380,7 +380,7 @@ class APIGateway:
                     return route
         return None
 
-    def _extract_token(self, request: web.Request) -> Optional[str]:
+    def _extract_token(self, request: web.Request) -> str | None:
         """从请求头提取令牌"""
         auth_header = request.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):
@@ -475,7 +475,7 @@ class APIGateway:
 
 
 # 全局单例 (可选)
-_global_api_gateway: Optional[APIGateway] = None
+_global_api_gateway: APIGateway | None = None
 
 
 def get_api_gateway(

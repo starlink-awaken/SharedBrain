@@ -28,7 +28,7 @@ import time
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 
 class ValidationStatus(Enum):
@@ -175,7 +175,7 @@ class MetaValidateEngine:
     def verify_alignment_result(
         self,
         alignment_report: Any,
-        ground_truth: Optional[GroundTruth] = None,
+        ground_truth: GroundTruth | None = None,
     ) -> ValidationVerification:
         """验证对齐结果"""
         print("\n🔍 验证对齐结果...")
@@ -282,7 +282,7 @@ class MetaValidateEngine:
 
         # 简单规则：检查是否有未匹配的代码实体
         declared_ids = {d.get("id") for d in declarations}
-        code_ids = {e.get("id") for e in code_entities}
+        {e.get("id") for e in code_entities}
 
         # 未在文档中声明的代码实体可能是漏报
         for entity in code_entities:

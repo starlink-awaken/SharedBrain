@@ -23,7 +23,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -120,8 +120,8 @@ class TransitionResult:
     """
 
     success: bool
-    from_stage: Optional[SymphonyStage]
-    to_stage: Optional[SymphonyStage]
+    from_stage: SymphonyStage | None
+    to_stage: SymphonyStage | None
     conditions_met: list[str] = field(default_factory=list)
     conditions_failed: list[str] = field(default_factory=list)
     message: str = ""
@@ -143,8 +143,8 @@ class StageHistoryEntry:
 
     stage: SymphonyStage
     entered_at: datetime
-    exited_at: Optional[datetime] = None
-    output: Optional[StageOutput] = None
+    exited_at: datetime | None = None
+    output: StageOutput | None = None
     notes: str = ""
 
 
@@ -182,7 +182,7 @@ class AgentProfile:
     capabilities: dict[AgentCapability, float] = field(default_factory=dict)
     historical_performance: dict[str, float] = field(default_factory=dict)
     current_load: float = 0.0
-    specialization: Optional[str] = None
+    specialization: str | None = None
 
     def get_overall_score(self) -> float:
         """获取综合能力评分"""
@@ -262,7 +262,7 @@ class TriggerResult:
 
     trigger_id: str
     triggered: bool
-    action_result: Optional[Any] = None
+    action_result: Any | None = None
     message: str = ""
     timestamp: datetime = field(default_factory=datetime.now)
 

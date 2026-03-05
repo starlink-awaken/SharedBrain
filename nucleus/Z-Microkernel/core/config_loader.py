@@ -23,7 +23,7 @@ import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -63,12 +63,12 @@ class MicrokernelConfig:
     # Core settings
     core: dict[str, Any] = field(default_factory=dict)
 
-    _config_path: Optional[Path] = field(default=None, repr=False)
+    _config_path: Path | None = field(default=None, repr=False)
     _raw_config: dict[str, Any] = field(default_factory=dict, repr=False)
 
     @classmethod
     def load(
-        cls, config_path: Optional[str | Path] = None, env_prefix: str = "MICROKERNEL_"
+        cls, config_path: str | Path | None = None, env_prefix: str = "MICROKERNEL_"
     ) -> "MicrokernelConfig":
         """
         Load configuration from YAML file with environment variable override.
@@ -402,7 +402,7 @@ class ConfigLoader(IOrgan):
     - Provide access to configuration
     """
 
-    def __init__(self, config: Optional[dict[str, any]] = None):
+    def __init__(self, config: dict[str, any] | None = None):
         """
         Initialize the ConfigLoader.
 
@@ -430,11 +430,11 @@ class ConfigLoader(IOrgan):
         self.status = "SHUTDOWN"
         print(f"[ConfigLoader] {self.organ_id} shutdown")
 
-    def load_config(self, config_path: Optional[str | Path] = None) -> MicrokernelConfig:
+    def load_config(self, config_path: str | Path | None = None) -> MicrokernelConfig:
         """Load configuration from file."""
         return MicrokernelConfig.load(config_path)
 
 
-def get_config_loader(config: Optional[dict[str, any]] = None) -> ConfigLoader:
+def get_config_loader(config: dict[str, any] | None = None) -> ConfigLoader:
     """Get a ConfigLoader instance."""
     return ConfigLoader(config)

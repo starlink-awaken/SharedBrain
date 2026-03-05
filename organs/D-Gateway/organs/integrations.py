@@ -19,7 +19,7 @@ import hmac
 import logging
 import time
 from collections.abc import Callable
-from typing import Any, Optional
+from typing import Any
 
 try:
     import aiohttp
@@ -563,7 +563,7 @@ class IntegrationHub:
         self._integrations[name] = handler
         logger.info(f"Registered integration: {name}")
 
-    def get_integration(self, name: str) -> Optional[Any]:
+    def get_integration(self, name: str) -> Any | None:
         """获取集成处理器"""
         return self._integrations.get(name)
 
@@ -603,7 +603,7 @@ class IntegrationHub:
 
 
 # 全局单例
-_global_integration_hub: Optional[IntegrationHub] = None
+_global_integration_hub: IntegrationHub | None = None
 
 
 def get_integration_hub() -> IntegrationHub:

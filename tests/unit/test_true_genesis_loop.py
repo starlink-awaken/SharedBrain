@@ -1,8 +1,10 @@
 # test_true_genesis_loop.py
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
+
 from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor
 from organs.D_Immunity.organs.devil_audit_gate import Devil
+
 
 class TestTrueGenesisLoop(unittest.TestCase):
     """测试真实的大模型演化闭环（逻辑验证）"""
@@ -15,16 +17,16 @@ class TestTrueGenesisLoop(unittest.TestCase):
         mock_gateway = MagicMock()
         mock_gateway.call.return_value = {
             "status": "success",
-            "content": '{"modified_functions": {"calculate_tax": "return amount * 0.2"}, "modified_files": ["organs/D-Economy/logic.py"]}'
+            "content": '{"modified_functions": {"calculate_tax": "return amount * 0.2"}, "modified_files": ["organs/D-Economy/logic.py"]}',
         }
-        
+
         # 2. 调用补丁生成 (依赖注入)
         patch_data = self.extractor.generate_fix_patch(
-            "ZeroDivisionError in calculate_tax", 
+            "ZeroDivisionError in calculate_tax",
             "def calculate_tax(amount): return amount / 0",
-            gateway=mock_gateway
+            gateway=mock_gateway,
         )
-        
+
         self.assertIn("modified_functions", patch_data)
         self.assertEqual(patch_data["modified_functions"]["calculate_tax"], "return amount * 0.2")
         print("✅ 成功模拟 LLM 生成修复补丁。")
@@ -39,6 +41,7 @@ class TestTrueGenesisLoop(unittest.TestCase):
         decision_core = Devil.evaluate_auto_convergence(patch_data_core, context_threat_level=2)
         self.assertEqual(decision_core["strategy"], "MANUAL")
         print(f"✅ @Devil 拦截核心层变更并要求人工 Review: {decision_core['reason']}")
+
 
 if __name__ == "__main__":
     unittest.main()

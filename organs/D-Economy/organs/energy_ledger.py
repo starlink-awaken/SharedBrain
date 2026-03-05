@@ -22,7 +22,7 @@ Summary: '能量账本 (Energy Ledger) v1.2 - 支持物理代谢映射与可配�
 
 import os
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -138,7 +138,7 @@ class EnergyLedger(BaseMembrane):
         agent_id: str,
         operation: str = "INTENT_EXECUTION",
         ref_id: str = "",
-        usage: Optional[dict] = None,
+        usage: dict | None = None,
         cost_per_token: float = 0.001,
     ) -> dict[str, Any]:
         """按 token 用量扣费。usage = {prompt_tokens, completion_tokens}"""
@@ -182,9 +182,8 @@ class EnergyLedger(BaseMembrane):
             }
         )
 
-    
     # --- 权重动态杠杆 (Phase 4 Task 3) ---
-    
+
     def adjust_worker_leverage(self, worker_id: str, delta: float) -> bool:
         """
         联动 D-Economy，基于表现自动调整角色的权重参数（Nectar 倍率）。
@@ -193,25 +192,31 @@ class EnergyLedger(BaseMembrane):
         print(f"🔋 [Economy] 正在调整 Worker {worker_id} 的经济杠杆 (Delta: {delta})...")
         try:
             with self._get_connection() as conn:
-                conn.execute("""
+                conn.execute(
+                    """
                     CREATE TABLE IF NOT EXISTS worker_leverage (
                         worker_id TEXT PRIMARY KEY,
                         leverage_multiplier REAL DEFAULT 1.0,
                         updated_at REAL
                     )
-                """)
-                
+                """
+                )
+
                 # Use current time
                 import time
+
                 now = time.time()
-                
-                conn.execute("""
+
+                conn.execute(
+                    """
                     INSERT INTO worker_leverage (worker_id, leverage_multiplier, updated_at)
                     VALUES (?, 1.0 + ?, ?)
                     ON CONFLICT(worker_id) DO UPDATE SET
                         leverage_multiplier = leverage_multiplier + ?,
                         updated_at = ?
-                """, (worker_id, delta, now, delta, now))
+                """,
+                    (worker_id, delta, now, delta, now),
+                )
                 conn.commit()
             return True
         except Exception as e:

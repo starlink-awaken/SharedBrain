@@ -20,7 +20,7 @@ Symphony Protocol 触发器引擎
 
 import asyncio
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from .models import (
     SymphonyStage,
@@ -44,7 +44,7 @@ class TriggerEngine:
     4. 记录触发历史
     """
 
-    def __init__(self, stage_manager: Optional[StageManager] = None):
+    def __init__(self, stage_manager: StageManager | None = None):
         """
         初始化触发器引擎
 
@@ -55,7 +55,7 @@ class TriggerEngine:
         self._triggers: dict[str, Trigger] = {}
         self._history: list[TriggerResult] = []
         self._running = False
-        self._monitor_task: Optional[asyncio.Task] = None
+        self._monitor_task: asyncio.Task | None = None
 
     def set_stage_manager(self, stage_manager: StageManager) -> None:
         """设置阶段管理器"""
@@ -94,7 +94,7 @@ class TriggerEngine:
             self._triggers[trigger_id].enabled = False
             logger.info(f"触发器已禁用：{trigger_id}")
 
-    def evaluate_and_trigger(self, context: Optional[dict[str, Any]] = None) -> list[TriggerResult]:
+    def evaluate_and_trigger(self, context: dict[str, Any] | None = None) -> list[TriggerResult]:
         """
         评估所有触发器并执行
 
@@ -154,7 +154,7 @@ class TriggerEngine:
 
         return results
 
-    def get_trigger(self, trigger_id: str) -> Optional[Trigger]:
+    def get_trigger(self, trigger_id: str) -> Trigger | None:
         """获取触发器"""
         return self._triggers.get(trigger_id)
 

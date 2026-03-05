@@ -26,7 +26,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -83,7 +83,7 @@ class MetabolicMonitor(IOrgan):
     - Support auto-scaling decisions
     """
 
-    def __init__(self, config: Optional[dict[str, any]] = None):
+    def __init__(self, config: dict[str, any] | None = None):
         """
         Initialize the MetabolicMonitor.
 
@@ -114,10 +114,10 @@ class MetabolicMonitor(IOrgan):
         ] = {}  # component_id -> {budget, consumed, remaining}
 
         # Callback for threshold alerts
-        self.threshold_callback: Optional[Callable[[str, ResourceType, float], None]] = None
+        self.threshold_callback: Callable[[str, ResourceType, float], None] | None = None
 
         # Threading for background monitoring
-        self.monitor_thread: Optional[threading.Thread] = None
+        self.monitor_thread: threading.Thread | None = None
         self.monitor_stop_event = threading.Lock()
         self._stop_flag = False
 
@@ -284,7 +284,7 @@ class MetabolicMonitor(IOrgan):
                     )
                     self.metabolic_rates[component_id] = metabolic_rate
 
-    def register_component(self, component_id: str, initial_budget: Optional[float] = None) -> None:
+    def register_component(self, component_id: str, initial_budget: float | None = None) -> None:
         """Register a component for metabolic monitoring."""
         with self._lock:
             # Initialize EU tracking if budget provided
@@ -319,7 +319,7 @@ class MetabolicMonitor(IOrgan):
                 # Not enough EU remaining
                 return False
 
-    def get_eu_balance(self, component_id: str) -> Optional[dict[str, float]]:
+    def get_eu_balance(self, component_id: str) -> dict[str, float] | None:
         """Get EU balance for a component."""
         with self._lock:
             if component_id in self.eu_balances:
@@ -344,18 +344,18 @@ class MetabolicMonitor(IOrgan):
 
         return balance["percent_remaining"] < (self.eu_starvation_threshold * 100)
 
-    def get_resource_usage(self, component_id: str) -> Optional[ResourceUsage]:
+    def get_resource_usage(self, component_id: str) -> ResourceUsage | None:
         """Get current resource usage for a component."""
         with self._lock:
             return self.resource_usage.get(component_id)
 
-    def get_metabolic_rate(self, component_id: str) -> Optional[MetabolicRate]:
+    def get_metabolic_rate(self, component_id: str) -> MetabolicRate | None:
         """Get metabolic rate for a component."""
         with self._lock:
             return self.metabolic_rates.get(component_id)
 
     def get_usage_history(
-        self, component_id: str, resource_type: Optional[ResourceType] = None
+        self, component_id: str, resource_type: ResourceType | None = None
     ) -> list:
         """Get usage history for a component."""
         with self._lock:
@@ -390,6 +390,6 @@ class MetabolicMonitor(IOrgan):
             }
 
 
-def get_metabolic_monitor(config: Optional[dict[str, any]] = None) -> MetabolicMonitor:
+def get_metabolic_monitor(config: dict[str, any] | None = None) -> MetabolicMonitor:
     """Get a MetabolicMonitor instance."""
     return MetabolicMonitor(config)

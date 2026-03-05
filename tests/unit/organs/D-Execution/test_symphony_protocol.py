@@ -405,7 +405,7 @@ class TestSymphonyStateMachine:
         sm.set_stage_output(output)
 
         # 验证输出已设置（通过阶段历史）
-        history = sm.get_stage_history()
+        sm.get_stage_history()
         # 注意：当前实现中需要转换阶段才会记录历史
         # 这里主要测试方法调用不会出错
 

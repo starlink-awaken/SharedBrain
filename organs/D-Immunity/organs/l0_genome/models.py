@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 
@@ -81,9 +81,9 @@ class Action:
     type: str = ""
     path: str = ""
     params: dict[str, Any] = field(default_factory=dict)
-    body: Optional[dict[str, Any]] = None
+    body: dict[str, Any] | None = None
     actor: str = "unknown"
-    intent: Optional[str] = None
+    intent: str | None = None
 
     @classmethod
     def from_request(cls, request: Any) -> "Action":
@@ -127,7 +127,7 @@ class Rule:
     on_violation: list[dict[str, Any]] = field(default_factory=list)
     severity: ViolationSeverity = ViolationSeverity.MEDIUM
     enabled: bool = True
-    signature: Optional[str] = None
+    signature: str | None = None
     created_at: datetime = field(default_factory=datetime.now)
     updated_at: datetime = field(default_factory=datetime.now)
     description: str = ""
@@ -227,7 +227,7 @@ class RuleViolation:
 
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     rule_id: str = ""
-    action: Optional[Action] = None
+    action: Action | None = None
     actor: str = ""
     violation_time: datetime = field(default_factory=datetime.now)
     severity: ViolationSeverity = ViolationSeverity.MEDIUM

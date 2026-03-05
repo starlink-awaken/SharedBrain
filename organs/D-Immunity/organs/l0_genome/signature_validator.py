@@ -26,7 +26,6 @@ Tags:
 
 import base64
 import hashlib
-from typing import Optional
 
 
 class SignatureValidator:
@@ -42,9 +41,7 @@ class SignatureValidator:
     密钥管理：通过密钥管理系统 (KMS)
     """
 
-    def __init__(
-        self, public_key_path: Optional[str] = None, private_key_path: Optional[str] = None
-    ):
+    def __init__(self, public_key_path: str | None = None, private_key_path: str | None = None):
         self._public_key = None
         self._private_key = None
         self._cryptography_available = False

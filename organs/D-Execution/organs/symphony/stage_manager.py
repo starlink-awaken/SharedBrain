@@ -21,7 +21,7 @@ Symphony Protocol 阶段管理器
 import logging
 from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from .models import (
     StageHistoryEntry,
@@ -45,7 +45,7 @@ class StageManager:
     4. 追踪历史记录
     """
 
-    def __init__(self, initial_context: Optional[dict[str, Any]] = None):
+    def __init__(self, initial_context: dict[str, Any] | None = None):
         """
         初始化阶段管理器
 
@@ -117,7 +117,7 @@ class StageManager:
 
         return result
 
-    def get_current_stage(self) -> Optional[SymphonyStage]:
+    def get_current_stage(self) -> SymphonyStage | None:
         """获取当前阶段"""
         return self._state_machine.get_current_stage()
 
@@ -218,7 +218,7 @@ class StageManager:
             "invariant_violations": self.validate_invariants(),
         }
 
-    def reset(self, initial_context: Optional[dict[str, Any]] = None) -> None:
+    def reset(self, initial_context: dict[str, Any] | None = None) -> None:
         """重置状态机"""
         self._state_machine.reset(initial_context)
         logger.info("StageManager 已重置")

@@ -26,7 +26,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -63,8 +63,8 @@ class BusMessage:
     operation: str
     payload: dict[str, Any]
     timestamp: float = time.time()
-    correlation_id: Optional[str] = None
-    timeout: Optional[float] = None
+    correlation_id: str | None = None
+    timeout: float | None = None
 
 
 class DomainBusClient(IOrgan):
@@ -78,7 +78,7 @@ class DomainBusClient(IOrgan):
     - Handle message routing and correlation
     """
 
-    def __init__(self, config: Optional[dict[str, any]] = None):
+    def __init__(self, config: dict[str, any] | None = None):
         """
         Initialize the DomainBusClient.
 
@@ -105,8 +105,8 @@ class DomainBusClient(IOrgan):
         self.pending_responses: dict[str, BusMessage] = {}
 
         # Socket connection
-        self.socket: Optional[socket.socket] = None
-        self.receive_thread: Optional[threading.Thread] = None
+        self.socket: socket.socket | None = None
+        self.receive_thread: threading.Thread | None = None
         self.running = False
         self.receive_lock = threading.Lock()
 
@@ -235,7 +235,7 @@ class DomainBusClient(IOrgan):
 
     def send_message(
         self, target_domain: str, operation: str, payload: dict[str, Any]
-    ) -> Optional[BusMessage]:
+    ) -> BusMessage | None:
         """Send a message to another domain."""
         if not self.socket:
             print("[DomainBusClient] Not connected to bus")
@@ -278,8 +278,8 @@ class DomainBusClient(IOrgan):
         target_domain: str,
         operation: str,
         payload: dict[str, Any],
-        timeout: Optional[float] = None,
-    ) -> Optional[dict[str, Any]]:
+        timeout: float | None = None,
+    ) -> dict[str, Any] | None:
         """Send a request and wait for a response."""
         message = self.send_message(target_domain, operation, payload)
         if not message:
@@ -358,6 +358,6 @@ class DomainBusClient(IOrgan):
         }
 
 
-def get_domain_bus_client(config: Optional[dict[str, any]] = None) -> DomainBusClient:
+def get_domain_bus_client(config: dict[str, any] | None = None) -> DomainBusClient:
     """Get a DomainBusClient instance."""
     return DomainBusClient(config)

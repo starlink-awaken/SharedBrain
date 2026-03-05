@@ -11,10 +11,10 @@ Layer: L4
 # 🐋 利维坦仪表板 (Leviathan Dashboard)
 # 目的: 实时显示 B-OS 系统状态、能量代谢、代理、会话和交响乐进度
 
+import json
 import os
 import sqlite3
 import time
-import json
 from pathlib import Path
 
 
@@ -60,7 +60,9 @@ class LeviathanDashboard:
             return
         try:
             conn = sqlite3.connect(self.session_db)
-            cursor = conn.execute("SELECT session_id, soul_data, updated_at FROM sessions ORDER BY updated_at DESC LIMIT 5")
+            cursor = conn.execute(
+                "SELECT session_id, soul_data, updated_at FROM sessions ORDER BY updated_at DESC LIMIT 5"
+            )
             rows = cursor.fetchall()
             for r in rows:
                 soul = json.loads(r[1])
@@ -77,11 +79,14 @@ class LeviathanDashboard:
             return
         try:
             conn = sqlite3.connect(self.execution_db)
-            cursor = conn.execute("SELECT id, status, content FROM visions ORDER BY created_at DESC LIMIT 3")
+            cursor = conn.execute(
+                "SELECT id, status, content FROM visions ORDER BY created_at DESC LIMIT 3"
+            )
             visions = cursor.fetchall()
             for v in visions:
                 task_stats = conn.execute(
-                    "SELECT status, count(*) FROM tasks WHERE parent_id = ? GROUP BY status", (v[0],)
+                    "SELECT status, count(*) FROM tasks WHERE parent_id = ? GROUP BY status",
+                    (v[0],),
                 ).fetchall()
                 stats_str = ", ".join([f"{s[0]}: {s[1]}" for s in task_stats]) or "no tasks"
                 print(f"  🎼 {v[2][:30]:<30} | 状态: {v[1]:<10} | 子任务: [{stats_str}]")
@@ -97,7 +102,9 @@ class LeviathanDashboard:
         try:
             conn = sqlite3.connect(self.registry_db)
             cursor = conn.cursor()
-            cursor.execute("SELECT agent_id, status, current_load FROM agents WHERE status='ONLINE'")
+            cursor.execute(
+                "SELECT agent_id, status, current_load FROM agents WHERE status='ONLINE'"
+            )
             rows = cursor.fetchall()
             for r in rows:
                 load_bar = "█" * int(min(r[2], 5)) + "░" * int(max(0, 5 - r[2]))

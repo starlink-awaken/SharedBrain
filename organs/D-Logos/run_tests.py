@@ -126,12 +126,12 @@ try:
         matched_count = 8
 
     valid, errors = engine._verify_syntax(MockReport())
-    assert valid == True
+    assert valid
     print("  ✅ 语法验证通过")
 
     # 测试逻辑验证
     valid, errors = engine._verify_logic(MockReport())
-    assert valid == True
+    assert valid
     print("  ✅ 逻辑验证通过")
 
     # 测试置信度计算
@@ -143,12 +143,12 @@ try:
     class MockIssue:
         description = "deprecated API"
 
-    assert engine._is_likely_false_positive(MockIssue()) == True
+    assert engine._is_likely_false_positive(MockIssue())
     print("  ✅ 误报检测通过")
 
     # 测试漏报检测
     entity = {"name": "public_api", "id": "api-1"}
-    assert engine._is_likely_false_negative(entity) == True
+    assert engine._is_likely_false_negative(entity)
     print("  ✅ 漏报检测通过")
 
     # 测试完整验证流程
@@ -238,7 +238,7 @@ try:
     # 测试影响级别评估
     impact, breaking = analyzer._assess_impact(ChangeType.API_REMOVE, [])
     assert impact == ImpactLevel.BREAKING
-    assert breaking == True
+    assert breaking
     print(f"  ✅ 影响级别: {impact.value} (破坏性: {breaking})")
 
     # 测试完整分析

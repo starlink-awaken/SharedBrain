@@ -31,17 +31,16 @@ sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs" / "symphony"))
 
 from graph_store import Entity, GraphStore, Relation
 from impact_analyzer import ImpactAnalyzer, ImpactReport
-from query_engine import GraphQueryEngine
+from models import AgentProfile
 from nks_task_planner import (
-    NKSTaskPlanner,
-    TaskAnalysis,
     AgentContext,
     ExecutionStrategy,
-    create_planner_with_default_nks,
+    NKSTaskPlanner,
+    TaskAnalysis,
     get_global_planner,
     reset_global_planner,
 )
-from models import AgentProfile
+from query_engine import GraphQueryEngine
 
 
 class TestNKSTaskPlanner(unittest.TestCase):
@@ -122,6 +121,7 @@ class TestNKSTaskPlanner(unittest.TestCase):
     def tearDown(self):
         """Clean up test database."""
         import shutil
+
         shutil.rmtree(self.temp_dir, ignore_errors=True)
         reset_global_planner()
 
@@ -182,9 +182,7 @@ class TestNKSTaskPlanner(unittest.TestCase):
             ),
         ]
 
-        suggestions = self.planner.suggest_agents_for_task(
-            affected_entities, available_agents
-        )
+        suggestions = self.planner.suggest_agents_for_task(affected_entities, available_agents)
 
         self.assertIsInstance(suggestions, list)
         self.assertEqual(len(suggestions), 2)
@@ -275,11 +273,13 @@ class TestNKSTaskPlanner(unittest.TestCase):
 
     def test_bos_uri_analyze_task(self):
         """Test BOS-URI analyze_task handler."""
-        result = self.planner._handle_analyze_task({
-            "task_description": "Test task",
-            "modified_files": ["organs/D-Memory/organs/db.py"],
-            "change_type": "modify",
-        })
+        result = self.planner._handle_analyze_task(
+            {
+                "task_description": "Test task",
+                "modified_files": ["organs/D-Memory/organs/db.py"],
+                "change_type": "modify",
+            }
+        )
 
         self.assertEqual(result["status"], "success")
         self.assertIn("analysis", result)
@@ -290,42 +290,50 @@ class TestNKSTaskPlanner(unittest.TestCase):
         # Add entities to store first
         self.store.add_entity(self.test_entities["db_connect"])
 
-        result = self.planner._handle_suggest_agents({
-            "entity_ids": ["db_connect"],
-            "available_agents": [
-                {"agent_id": "agent_1", "capabilities": {"code_generation": 0.8}},
-            ],
-        })
+        result = self.planner._handle_suggest_agents(
+            {
+                "entity_ids": ["db_connect"],
+                "available_agents": [
+                    {"agent_id": "agent_1", "capabilities": {"code_generation": 0.8}},
+                ],
+            }
+        )
 
         self.assertEqual(result["status"], "success")
         self.assertIn("suggestions", result)
 
     def test_bos_uri_select_tests(self):
         """Test BOS-URI select_tests handler."""
-        result = self.planner._handle_select_tests({
-            "modified_files": ["organs/D-Memory/organs/db.py"],
-            "impact_report": {"risk_score": 0.5, "suggested_tests": []},
-        })
+        result = self.planner._handle_select_tests(
+            {
+                "modified_files": ["organs/D-Memory/organs/db.py"],
+                "impact_report": {"risk_score": 0.5, "suggested_tests": []},
+            }
+        )
 
         self.assertEqual(result["status"], "success")
         self.assertIn("test_files", result)
 
     def test_bos_uri_get_context(self):
         """Test BOS-URI get_context handler."""
-        result = self.planner._handle_get_context({
-            "agent_id": "test_agent",
-            "task_files": ["organs/D-Memory/organs/db.py"],
-        })
+        result = self.planner._handle_get_context(
+            {
+                "agent_id": "test_agent",
+                "task_files": ["organs/D-Memory/organs/db.py"],
+            }
+        )
 
         self.assertEqual(result["status"], "success")
         self.assertIn("context", result)
 
     def test_bos_uri_determine_strategy(self):
         """Test BOS-URI determine_strategy handler."""
-        result = self.planner._handle_determine_strategy({
-            "risk_score": 0.8,
-            "affected_files_count": 5,
-        })
+        result = self.planner._handle_determine_strategy(
+            {
+                "risk_score": 0.8,
+                "affected_files_count": 5,
+            }
+        )
 
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["strategy"], "careful")
@@ -401,7 +409,10 @@ class TestNKSTaskPlanner(unittest.TestCase):
         )
 
         # High risk should trigger careful or sequential strategy
-        self.assertIn(analysis.execution_strategy, [ExecutionStrategy.CAREFUL.value, ExecutionStrategy.SEQUENTIAL.value])
+        self.assertIn(
+            analysis.execution_strategy,
+            [ExecutionStrategy.CAREFUL.value, ExecutionStrategy.SEQUENTIAL.value],
+        )
 
 
 class TestExecutionStrategy(unittest.TestCase):

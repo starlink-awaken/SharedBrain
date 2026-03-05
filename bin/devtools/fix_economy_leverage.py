@@ -1,17 +1,16 @@
 import os
-import re
 
-path = 'organs/D-Economy/organs/energy_ledger.py'
+path = "organs/D-Economy/organs/energy_ledger.py"
 if not os.path.exists(path):
     print("EnergyLedger not found, checking alternative paths...")
-    path = 'organs/D-Economy/energy_ledger.py'
+    path = "organs/D-Economy/energy_ledger.py"
 
-with open(path, 'r') as f:
+with open(path) as f:
     content = f.read()
 
 weight_leverage_code = """
     # --- 权重动态杠杆 (Phase 4 Task 3) ---
-    
+
     def adjust_worker_leverage(self, worker_id: str, delta: float) -> bool:
         \"\"\"
         联动 D-Economy，基于表现自动调整角色的权重参数（Nectar 倍率）。
@@ -27,11 +26,11 @@ weight_leverage_code = """
                         updated_at REAL
                     )
                 \"\"\")
-                
+
                 # Use current time
                 import time
                 now = time.time()
-                
+
                 conn.execute(\"\"\"
                     INSERT INTO worker_leverage (worker_id, leverage_multiplier, updated_at)
                     VALUES (?, 1.0 + ?, ?)
@@ -48,7 +47,9 @@ weight_leverage_code = """
 
 if "def adjust_worker_leverage" not in content:
     insertion_point = content.rfind("def")
-    content = content[:insertion_point] + weight_leverage_code + "\n    " + content[insertion_point:]
-    with open(path, 'w') as f:
+    content = (
+        content[:insertion_point] + weight_leverage_code + "\n    " + content[insertion_point:]
+    )
+    with open(path, "w") as f:
         f.write(content)
     print(f"Updated EnergyLedger at {path}")

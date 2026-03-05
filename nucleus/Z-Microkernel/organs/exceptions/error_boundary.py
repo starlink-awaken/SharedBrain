@@ -18,7 +18,7 @@ import functools
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from threading import local
-from typing import Any, Generic, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 
 from .exceptions import ExecutionException, SharedBrainException
 
@@ -41,8 +41,8 @@ class Result(Generic[T]):
     """
 
     success: bool
-    value: Optional[T] = None
-    error: Optional[SharedBrainException] = None
+    value: T | None = None
+    error: SharedBrainException | None = None
     metadata: dict = field(default_factory=dict)
 
     @property
@@ -84,7 +84,7 @@ class _ThreadLocalState(local):
 
     def __init__(self):
         self._exceptions: list[SharedBrainException] = []
-        self._error_handler: Optional[Callable] = None
+        self._error_handler: Callable | None = None
 
 
 class ErrorBoundary:
@@ -111,9 +111,7 @@ class ErrorBoundary:
         self._state = _ThreadLocalState()
         self._error_handlers: list[Callable[[SharedBrainException], Any]] = []
 
-    def execute(
-        self, fn: Callable[..., T], *args, default: Optional[T] = None, **kwargs
-    ) -> Result[T]:
+    def execute(self, fn: Callable[..., T], *args, default: T | None = None, **kwargs) -> Result[T]:
         """
         在边界内执行函数
 

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,19 +32,22 @@ Summary: 'WorkspaceManager: 五层工作空间调度器，管理 Agent 工作空
 import json
 import os
 import shutil
+
+# 导入基础细胞膜协议
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# 导入基础细胞膜协议
-import sys
 # 尝试标准导入路径
 try:
     from base_membrane import BaseMembrane
 except ImportError:
     # 回退到硬编码路径
-    sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+    sys.path.insert(
+        0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+    )
     from base_membrane import BaseMembrane
 
 from workspace_sandbox import (

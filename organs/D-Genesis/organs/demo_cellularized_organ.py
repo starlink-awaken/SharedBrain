@@ -20,8 +20,9 @@ Layer: L4
 # 🧪 测试细胞：细胞膜物理化演示 (Cellularized Demo Organ)
 
 # 接入微内核底座
-import sys
 import os
+import sys
+
 try:
     # 尝试直接导入
     from base_membrane import BaseMembrane
@@ -31,15 +32,19 @@ except ImportError:
     sys.path.append(os.path.join(root, "nucleus/Z-Microkernel/organs"))
     from base_membrane import BaseMembrane
 
+
 # 模拟装饰器
 def interface(**kwargs):
     def decorator(func):
         return func
+
     return decorator
+
 
 def constraint(**kwargs):
     def decorator(func):
         return func
+
     return decorator
 
 

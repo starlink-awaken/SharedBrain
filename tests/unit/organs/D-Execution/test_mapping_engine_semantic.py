@@ -5,9 +5,8 @@ from unittest.mock import patch
 
 import pytest
 
-import numpy
-
 # ── 强制加载模块 (解决路径冲突) ──────────────────────────────────
+
 
 def load_module_from_path(name, path):
     spec = importlib.util.spec_from_file_location(name, str(path))
@@ -17,6 +16,7 @@ def load_module_from_path(name, path):
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+
 
 root_path = Path.cwd()
 me_path = root_path / "organs/D-Execution/organs/mapping_engine.py"

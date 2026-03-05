@@ -74,10 +74,10 @@ def run_smoke_test():
 
         # 测试基本实例化
         print("2. 测试实例化...")
-        engine1 = AlignmentEngine(Path("."))
+        AlignmentEngine(Path("."))
         print("   ✅ AlignmentEngine 实例化成功")
 
-        engine2 = RequirementManager(Path("."))
+        RequirementManager(Path("."))
         print("   ✅ RequirementManager 实例化成功")
 
         engine3 = MetaValidateEngine(Path("."))

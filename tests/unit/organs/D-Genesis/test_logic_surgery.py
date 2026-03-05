@@ -1,12 +1,7 @@
-import os
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-
-import pytest
-
-import jinja2
 
 # ── 标准导入 ─────────────────────────────────────────────────
 
@@ -16,7 +11,7 @@ try:
 except ImportError:
     # 兼容性回退
     root_path = Path(__file__).parent.parent.parent.parent.parent
-    
+
     # nucleus/Z-Microkernel/organs
     microkernel_path = root_path / "nucleus/Z-Microkernel/organs"
     if str(microkernel_path) not in sys.path:
@@ -26,7 +21,7 @@ except ImportError:
     genesis_path = root_path / "organs/D-Genesis/organs"
     if str(genesis_path) not in sys.path:
         sys.path.insert(0, str(genesis_path))
-        
+
     from refactoring_engine import RefactoringEngine
 
 

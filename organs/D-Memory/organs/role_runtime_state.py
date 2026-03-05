@@ -164,7 +164,6 @@ class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
 
     def __init__(self, db_path: str = "organs/D-Memory/data/role_state.db"):
         import os
-        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
 
         self.db_path = os.path.abspath(os.path.join(os.environ.get("BOS_ROOT", "."), db_path))
         self._init_db()
@@ -191,7 +190,9 @@ class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
 
         conn = PersistenceProvider.get_connection(self.db_path)
         try:
-            row = conn.execute("SELECT * FROM role_runtime_state WHERE role_id = ?", (role_id,)).fetchone()
+            row = conn.execute(
+                "SELECT * FROM role_runtime_state WHERE role_id = ?", (role_id,)
+            ).fetchone()
             if not row:
                 return None
             return RoleRuntimeState.from_dict(dict(row))
@@ -207,7 +208,7 @@ class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
             with conn:
                 conn.execute(
                     """
-                    INSERT INTO role_runtime_state 
+                    INSERT INTO role_runtime_state
                     (role_id, current_worker, current_task_id, session_id, last_active, binding_strategy, accumulated_load, version)
                     VALUES (:role_id, :current_worker, :current_task_id, :session_id, :last_active, :binding_strategy, :accumulated_load, :version)
                     ON CONFLICT(role_id) DO UPDATE SET

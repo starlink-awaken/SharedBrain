@@ -22,7 +22,7 @@ Tags:
 import functools
 import time
 from collections.abc import Callable
-from typing import Optional, TypeVar
+from typing import TypeVar
 
 from prometheus_client import Counter, Gauge, Histogram
 
@@ -76,7 +76,7 @@ class MetricsCollector(IOrgan):
     - Monitor system health
     """
 
-    def __init__(self, config: Optional[dict[str, any]] = None):
+    def __init__(self, config: dict[str, any] | None = None):
         """
         Initialize the MetricsCollector.
 
@@ -123,8 +123,8 @@ class MetricsCollector(IOrgan):
 
 def measure_latency(
     histogram: Histogram,
-    label_value: Optional[str] = None,
-    label_getter: Optional[Callable[..., str]] = None,
+    label_value: str | None = None,
+    label_getter: Callable[..., str] | None = None,
 ) -> Callable[[F], F]:
     """
     Decorator to measure function execution time
@@ -171,8 +171,8 @@ def measure_latency(
 
 def count_requests(
     counter: Counter,
-    label_values: Optional[dict] = None,
-    label_getter: Optional[Callable[..., dict]] = None,
+    label_values: dict | None = None,
+    label_getter: Callable[..., dict] | None = None,
 ) -> Callable[[F], F]:
     """
     Decorator to count function calls
@@ -219,10 +219,10 @@ class LatencyContext:
     Context manager for precise timing control
     """
 
-    def __init__(self, histogram: Histogram, label: Optional[str] = None):
+    def __init__(self, histogram: Histogram, label: str | None = None):
         self.histogram = histogram
         self.label = label
-        self.start_time: Optional[float] = None
+        self.start_time: float | None = None
 
     def __enter__(self):
         self.start_time = time.perf_counter()
@@ -237,6 +237,6 @@ class LatencyContext:
                 self.histogram.observe(duration)
 
 
-def get_metrics_collector(config: Optional[dict[str, any]] = None) -> MetricsCollector:
+def get_metrics_collector(config: dict[str, any] | None = None) -> MetricsCollector:
     """Get a MetricsCollector instance."""
     return MetricsCollector(config)

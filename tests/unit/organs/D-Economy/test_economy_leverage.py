@@ -1,10 +1,9 @@
 import os
+import sqlite3
 import sys
+import tempfile
 import unittest
 from pathlib import Path
-import tempfile
-import sqlite3
-import time
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
@@ -13,6 +12,7 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Economy/organs"))
 
 from energy_ledger import EnergyLedger
+
 
 class TestEconomyLeverage(unittest.TestCase):
     def setUp(self):
@@ -27,16 +27,21 @@ class TestEconomyLeverage(unittest.TestCase):
         worker_id = "W-MASTER-TEST"
         # 1. 第一次调整
         self.ledger.adjust_worker_leverage(worker_id, 0.1)
-        
+
         with sqlite3.connect(self.db_path) as conn:
-            row = conn.execute("SELECT leverage_multiplier FROM worker_leverage WHERE worker_id=?", (worker_id,)).fetchone()
+            row = conn.execute(
+                "SELECT leverage_multiplier FROM worker_leverage WHERE worker_id=?", (worker_id,)
+            ).fetchone()
             self.assertAlmostEqual(row[0], 1.1)
-            
+
         # 2. 连续调整 (累加)
         self.ledger.adjust_worker_leverage(worker_id, 0.2)
         with sqlite3.connect(self.db_path) as conn:
-            row = conn.execute("SELECT leverage_multiplier FROM worker_leverage WHERE worker_id=?", (worker_id,)).fetchone()
+            row = conn.execute(
+                "SELECT leverage_multiplier FROM worker_leverage WHERE worker_id=?", (worker_id,)
+            ).fetchone()
             self.assertAlmostEqual(row[0], 1.3)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -30,12 +30,12 @@ try:
 except ImportError:
     # 兼容性回退
     root_path = Path(__file__).parent.parent.parent.parent.parent.parent
-    
+
     # nucleus/Z-Spore (bootstrap.py is here)
     z_spore_path = root_path / "nucleus/Z-Spore"
     if str(z_spore_path) not in sys.path:
         sys.path.insert(0, str(z_spore_path))
-        
+
     from bootstrap import LinkManager
 
 

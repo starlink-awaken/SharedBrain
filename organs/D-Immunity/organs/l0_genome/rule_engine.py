@@ -28,7 +28,7 @@ import threading
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from .models import (
     Action,
@@ -262,7 +262,7 @@ class RuleEngine:
 
         return result
 
-    def get_rule(self, rule_id: str) -> Optional[Rule]:
+    def get_rule(self, rule_id: str) -> Rule | None:
         """获取指定规则"""
         with self._lock:
             return self._rules.get(rule_id)
@@ -274,9 +274,9 @@ class RuleEngine:
 
     def get_violations(
         self,
-        start_time: Optional[datetime] = None,
-        end_time: Optional[datetime] = None,
-        severity: Optional[ViolationSeverity] = None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+        severity: ViolationSeverity | None = None,
     ) -> list[RuleViolation]:
         """
         获取违规记录

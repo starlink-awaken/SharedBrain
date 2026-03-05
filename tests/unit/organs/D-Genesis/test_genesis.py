@@ -11,8 +11,9 @@ Tags:
 - auto-metadata
 ---
 """
-import sys
 import os
+import sys
+
 sys.path.insert(0, "organs/D-Genesis/organs")
 
 
@@ -30,7 +31,6 @@ Genesis 单元测试
 测试系统引导与原型提取基因重组
 """
 
-import os
 import tempfile
 
 import pytest

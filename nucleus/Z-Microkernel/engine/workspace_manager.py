@@ -17,7 +17,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 
 class WorkspaceManager:
@@ -26,7 +26,7 @@ class WorkspaceManager:
     基于 Git Worktree 提供轻量级的环境隔离与快速重置能力。
     """
 
-    def __init__(self, root_dir: Optional[str] = None):
+    def __init__(self, root_dir: str | None = None):
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd())).absolute()
         self.workspaces_dir = self.root / ".runtime" / "workspaces"
         self.workspaces_dir.mkdir(parents=True, exist_ok=True)

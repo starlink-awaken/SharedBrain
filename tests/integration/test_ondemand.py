@@ -23,6 +23,7 @@ os.environ["BOS_ROOT"] = project_root
 def test_ondemand_spawning():
     """Integration test: on-demand worker spawning via ArterialOrchestrator."""
     from agent_orchestrator import ArterialOrchestrator  # noqa: E402
+
     from nucleus.Z_Microkernel.organs.bos_agent_router_bridge import agent_receive  # noqa: E402
 
     orch = ArterialOrchestrator()
@@ -32,7 +33,7 @@ def test_ondemand_spawning():
         _conn.commit()
 
     import asyncio
-    
+
     vid = orch.receive_vision("Just do some coding")
     orch.decompose_vision(vid)
     # dispatch_tasks is async, need to run it

@@ -26,7 +26,7 @@ import tempfile
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any
 from urllib.parse import urljoin, urlparse
 
 # Import Interface
@@ -63,7 +63,7 @@ class ValidationResult:
     status: ValidationStatus
     model_id: str
     computed_hash: str
-    expected_hash: Optional[str] = None
+    expected_hash: str | None = None
     signature_valid: bool = False
     message: str = ""
     details: dict[str, Any] = field(default_factory=dict)
@@ -79,11 +79,11 @@ class ModelMetadata:
     version: str
     signature: str
     hash_algorithm: str = "sha256"
-    signed_by: Optional[str] = None
-    signing_date: Optional[str] = None
+    signed_by: str | None = None
+    signing_date: str | None = None
     certificate_chain: list[str] = field(default_factory=list)
     dependencies: list[dict[str, str]] = field(default_factory=list)
-    sbom_hash: Optional[str] = None
+    sbom_hash: str | None = None
 
 
 class SecurityManager(IOrgan):
@@ -99,10 +99,10 @@ class SecurityManager(IOrgan):
 
     def __init__(
         self,
-        trusted_registry_url: Optional[str] = None,
+        trusted_registry_url: str | None = None,
         signature_verification: str = "strict",
         hash_algorithm: str = "sha256",
-        cache_dir: Optional[str | Path] = None,
+        cache_dir: str | Path | None = None,
         timeout_seconds: int = 30,
     ):
         """
@@ -166,7 +166,7 @@ class SecurityManager(IOrgan):
         self,
         artifact_path: str | Path,
         artifact_id: str,
-        expected_hash: Optional[str] = None,
+        expected_hash: str | None = None,
         skip_cache: bool = False,
     ) -> ValidationResult:
         """
@@ -305,7 +305,7 @@ class SecurityManager(IOrgan):
 
         return hash_obj.hexdigest()
 
-    def _fetch_from_registry(self, artifact_id: str) -> Optional[ModelMetadata]:
+    def _fetch_from_registry(self, artifact_id: str) -> ModelMetadata | None:
         """
         Fetch artifact metadata from trusted registry.
 
@@ -402,9 +402,7 @@ class SecurityManager(IOrgan):
         with open(audit_log_path, "a") as f:
             f.write(json.dumps(event) + "\n")
 
-    def batch_validate(
-        self, artifacts: list[tuple[str | Path, str]]
-    ) -> list[ValidationResult]:
+    def batch_validate(self, artifacts: list[tuple[str | Path, str]]) -> list[ValidationResult]:
         """
         Validate multiple artifacts in batch.
 
@@ -452,7 +450,7 @@ class SecurityManager(IOrgan):
         with open(trusted_hashes_path, "w") as f:
             json.dump(trusted_hashes, f, indent=2)
 
-    def get_trusted_hash(self, artifact_id: str) -> Optional[str]:
+    def get_trusted_hash(self, artifact_id: str) -> str | None:
         """
         Get manually added trusted hash.
 
@@ -488,10 +486,10 @@ class SecurityManager(IOrgan):
 
 
 def get_security_manager(
-    trusted_registry_url: Optional[str] = None,
+    trusted_registry_url: str | None = None,
     signature_verification: str = "strict",
     hash_algorithm: str = "sha256",
-    cache_dir: Optional[str | Path] = None,
+    cache_dir: str | Path | None = None,
     timeout_seconds: int = 30,
 ) -> SecurityManager:
     """

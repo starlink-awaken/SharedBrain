@@ -1,8 +1,10 @@
-import unittest
 import os
 import shutil
+import unittest
 from pathlib import Path
+
 from organs.D_Memory.organs.holo_memory import HoloMemory
+
 
 class TestHoloMemoryGraph(unittest.TestCase):
     def setUp(self):
@@ -11,7 +13,7 @@ class TestHoloMemoryGraph(unittest.TestCase):
             shutil.rmtree(self.test_root)
         self.test_root.mkdir()
         os.environ["BOS_ROOT"] = str(self.test_root)
-        
+
         self.memory = HoloMemory()
 
     def tearDown(self):
@@ -20,14 +22,15 @@ class TestHoloMemoryGraph(unittest.TestCase):
 
     def test_extract_and_query(self):
         json_facts = '[{"sub": "B-OS", "pred": "has_organ", "obj": "D-Memory"}, {"sub": "D-Memory", "pred": "has_component", "obj": "FactGraph"}]'
-        
+
         added = self.memory.extract_and_store_facts(json_facts, "bos://test/doc1")
         self.assertEqual(added, 2)
-        
+
         res = self.memory.query_graph("B-OS", max_depth=2)
         paths = [r["path"] for r in res]
         self.assertIn("B-OS->D-Memory", paths)
         self.assertIn("B-OS->D-Memory->FactGraph", paths)
+
 
 if __name__ == "__main__":
     unittest.main()

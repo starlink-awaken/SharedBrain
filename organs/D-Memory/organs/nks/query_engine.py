@@ -23,7 +23,9 @@ from dataclasses import dataclass, field
 from pathlib import Path as P
 from typing import Any
 
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+sys.path.insert(
+    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+)
 
 from base_membrane import BaseMembrane
 
@@ -102,12 +104,12 @@ class GraphQueryEngine(BaseMembrane):
         super().__init__(metadata_path=metadata_path)
 
         self._store = graph_store
-        
+
         # Centrality cache for performance optimization
         self._centrality_cache: dict[str, CentralityScore] = {}
         self._centrality_cache_timestamp: float = 0
         self._centrality_cache_ttl: float = 300  # 5 minutes
-        
+
         self._deduct_metabolic_tax(amount=3.0)
 
     # === Path Finding ===
@@ -376,9 +378,7 @@ class GraphQueryEngine(BaseMembrane):
 
             # Exclude patterns
             if exclude_patterns:
-                should_exclude = any(
-                    pattern in entity.name for pattern in exclude_patterns
-                )
+                should_exclude = any(pattern in entity.name for pattern in exclude_patterns)
                 if should_exclude:
                     continue
 
@@ -401,14 +401,10 @@ class GraphQueryEngine(BaseMembrane):
         leaves: list[Entity] = []
 
         # Search for functions
-        functions = self._store.search_entities(
-            property_filter={"type": "function"}, limit=100000
-        )
+        functions = self._store.search_entities(property_filter={"type": "function"}, limit=100000)
 
         for func in functions:
-            outgoing = self._store.get_relations_for_entity(
-                func.entity_id, direction="outgoing"
-            )
+            outgoing = self._store.get_relations_for_entity(func.entity_id, direction="outgoing")
             # Filter to only call-type relations
             call_relations = [
                 r for r in outgoing if r.relation_type in ("calls", "calls_async", "invokes")
@@ -428,14 +424,10 @@ class GraphQueryEngine(BaseMembrane):
         """
         entries: list[Entity] = []
 
-        functions = self._store.search_entities(
-            property_filter={"type": "function"}, limit=100000
-        )
+        functions = self._store.search_entities(property_filter={"type": "function"}, limit=100000)
 
         for func in functions:
-            incoming = self._store.get_relations_for_entity(
-                func.entity_id, direction="incoming"
-            )
+            incoming = self._store.get_relations_for_entity(func.entity_id, direction="incoming")
             # Filter to only call-type relations
             call_relations = [
                 r for r in incoming if r.relation_type in ("calls", "calls_async", "invokes")
@@ -457,9 +449,7 @@ class GraphQueryEngine(BaseMembrane):
     def _get_cached_centrality_scores(self, top_n: int) -> list[CentralityScore]:
         """Get centrality scores from cache, sorted and limited to top_n."""
         sorted_scores = sorted(
-            self._centrality_cache.values(),
-            key=lambda s: s.total_degree,
-            reverse=True
+            self._centrality_cache.values(), key=lambda s: s.total_degree, reverse=True
         )
         return sorted_scores[:top_n]
 
@@ -469,25 +459,24 @@ class GraphQueryEngine(BaseMembrane):
         self._centrality_cache_timestamp = time.time()
 
     def _calculate_centrality_optimized(
-        self,
-        entity_types: list[str] | None = None
+        self, entity_types: list[str] | None = None
     ) -> list[CentralityScore]:
         """
         Optimized centrality calculation using aggregated SQL query.
-        
+
         Instead of N+1 queries (one per entity), uses a single query to get
         all degree counts, dramatically improving performance.
-        
+
         Args:
             entity_types: Optional filter for entity types
-            
+
         Returns:
             List of CentralityScore for all entities
         """
         # Build the optimized query using a single aggregation
         # This replaces N+1 queries with just 1 query
         query = """
-            SELECT 
+            SELECT
                 e.entity_id,
                 e.name,
                 COALESCE(out_counts.out_degree, 0) as out_degree,
@@ -507,9 +496,9 @@ class GraphQueryEngine(BaseMembrane):
             ) in_counts ON e.entity_id = in_counts.target_id
             WHERE e.is_canonical = 1
         """
-        
+
         params: list[Any] = []
-        
+
         # Add entity type filter if specified
         if entity_types:
             # Build json_extract conditions for each type
@@ -518,48 +507,49 @@ class GraphQueryEngine(BaseMembrane):
             )
             query += f" AND ({type_conditions})"
             params.extend(entity_types)
-        
+
         # Execute the optimized query
         scores: list[CentralityScore] = []
         try:
             with self._store._get_connection() as conn:
                 rows = conn.execute(query, params).fetchall()
-                
+
                 total_entities = len(rows)
                 max_possible = max(total_entities - 1, 1)
-                
+
                 for row in rows:
-                    entity_id = row['entity_id']
-                    entity_name = row['name']
-                    out_degree = row['out_degree']
-                    in_degree = row['in_degree']
+                    entity_id = row["entity_id"]
+                    entity_name = row["name"]
+                    out_degree = row["out_degree"]
+                    in_degree = row["in_degree"]
                     total_degree = in_degree + out_degree
-                    
+
                     # Normalize by max possible degree
                     normalized_degree = total_degree / max_possible
-                    
-                    scores.append(CentralityScore(
-                        entity_id=entity_id,
-                        entity_name=entity_name,
-                        degree_centrality=normalized_degree,
-                        in_degree=in_degree,
-                        out_degree=out_degree,
-                        total_degree=total_degree,
-                    ))
+
+                    scores.append(
+                        CentralityScore(
+                            entity_id=entity_id,
+                            entity_name=entity_name,
+                            degree_centrality=normalized_degree,
+                            in_degree=in_degree,
+                            out_degree=out_degree,
+                            total_degree=total_degree,
+                        )
+                    )
         except sqlite3.Error as e:
             # Fall back to basic implementation if query fails
             self._audit_log(
                 action="centrality_calculation_fallback",
                 target="query_engine",
-                details={"error": str(e)}
+                details={"error": str(e)},
             )
             return self._calculate_centrality_fallback(entity_types)
-        
+
         return scores
 
     def _calculate_centrality_fallback(
-        self,
-        entity_types: list[str] | None = None
+        self, entity_types: list[str] | None = None
     ) -> list[CentralityScore]:
         """
         Fallback centrality calculation (original implementation).
@@ -578,15 +568,11 @@ class GraphQueryEngine(BaseMembrane):
             all_entities = self._store.search_entities(name_pattern="%", limit=100000)
 
         max_possible = max(len(all_entities) - 1, 1)
-        
+
         # Calculate degrees for each entity
         for entity in all_entities:
-            outgoing = self._store.get_relations_for_entity(
-                entity.entity_id, direction="outgoing"
-            )
-            incoming = self._store.get_relations_for_entity(
-                entity.entity_id, direction="incoming"
-            )
+            outgoing = self._store.get_relations_for_entity(entity.entity_id, direction="outgoing")
+            incoming = self._store.get_relations_for_entity(entity.entity_id, direction="incoming")
 
             in_degree = len(incoming)
             out_degree = len(outgoing)
@@ -594,14 +580,16 @@ class GraphQueryEngine(BaseMembrane):
 
             normalized_degree = total_degree / max_possible
 
-            scores.append(CentralityScore(
-                entity_id=entity.entity_id,
-                entity_name=entity.name,
-                degree_centrality=normalized_degree,
-                in_degree=in_degree,
-                out_degree=out_degree,
-                total_degree=total_degree,
-            ))
+            scores.append(
+                CentralityScore(
+                    entity_id=entity.entity_id,
+                    entity_name=entity.name,
+                    degree_centrality=normalized_degree,
+                    in_degree=in_degree,
+                    out_degree=out_degree,
+                    total_degree=total_degree,
+                )
+            )
 
         return scores
 
@@ -632,10 +620,10 @@ class GraphQueryEngine(BaseMembrane):
 
         # Use optimized calculation
         scores = self._calculate_centrality_optimized(entity_types)
-        
+
         # Sort by total degree (descending)
         scores.sort(key=lambda s: s.total_degree, reverse=True)
-        
+
         # Update cache (only if no entity type filter)
         if entity_types is None:
             self._update_centrality_cache(scores)
@@ -647,31 +635,31 @@ class GraphQueryEngine(BaseMembrane):
         """
         Update centrality for a single entity (after graph changes).
         More efficient than full recalculation.
-        
+
         Args:
             entity_id: Entity ID to update
-            
+
         Returns:
             Updated CentralityScore or None if entity not found
         """
         entity = self._store.get_entity(entity_id)
         if not entity:
             return None
-        
+
         # Get relations for this entity
         outgoing = self._store.get_relations_for_entity(entity_id, direction="outgoing")
         incoming = self._store.get_relations_for_entity(entity_id, direction="incoming")
-        
+
         in_degree = len(incoming)
         out_degree = len(outgoing)
         total_degree = in_degree + out_degree
-        
+
         # Get total entity count for normalization
         stats = self._store.get_graph_stats()
         total_entities = stats.get("canonical_entities", 1)
         max_possible = max(total_entities - 1, 1)
         normalized_degree = total_degree / max_possible
-        
+
         score = CentralityScore(
             entity_id=entity_id,
             entity_name=entity.name,
@@ -680,11 +668,11 @@ class GraphQueryEngine(BaseMembrane):
             out_degree=out_degree,
             total_degree=total_degree,
         )
-        
+
         # Update cache if valid
         if self._centrality_cache:
             self._centrality_cache[entity_id] = score
-        
+
         self._deduct_metabolic_tax(amount=0.1)
         return score
 
@@ -692,32 +680,28 @@ class GraphQueryEngine(BaseMembrane):
         """Invalidate cache when graph changes."""
         self._centrality_cache.clear()
         self._centrality_cache_timestamp = 0
-        self._audit_log(
-            action="centrality_cache_invalidate",
-            target="query_engine",
-            details={}
-        )
+        self._audit_log(action="centrality_cache_invalidate", target="query_engine", details={})
 
     def precompute_centrality(self) -> list[CentralityScore]:
         """
         Precompute and store centrality scores in cache.
         Useful for mostly-static codebases.
-        
+
         Forces a full recalculation and updates the cache.
-        
+
         Returns:
             List of all centrality scores
         """
         scores = self._calculate_centrality_optimized()
         scores.sort(key=lambda s: s.total_degree, reverse=True)
         self._update_centrality_cache(scores)
-        
+
         self._audit_log(
             action="centrality_precompute",
             target="query_engine",
-            details={"entity_count": len(scores)}
+            details={"entity_count": len(scores)},
         )
-        
+
         return scores
 
     def get_most_connected(
@@ -780,13 +764,10 @@ class GraphQueryEngine(BaseMembrane):
                     target_entity = self._store.get_entity(target_id)
                     if target_entity:
                         cycle_path = path + [
-                            PathNode(
-                                entity=target_entity, edge=rel, depth=len(path)
-                            )
+                            PathNode(entity=target_entity, edge=rel, depth=len(path))
                         ]
                         total_weight = sum(
-                            node.edge.confidence if node.edge else 1.0
-                            for node in cycle_path[1:]
+                            node.edge.confidence if node.edge else 1.0 for node in cycle_path[1:]
                         )
                         cycles.append(
                             PathResult(
@@ -800,9 +781,7 @@ class GraphQueryEngine(BaseMembrane):
                     if target_entity:
                         new_visited = visited | {target_id}
                         new_path = path + [
-                            PathNode(
-                                entity=target_entity, edge=rel, depth=len(path)
-                            )
+                            PathNode(entity=target_entity, edge=rel, depth=len(path))
                         ]
                         dfs(target_id, new_path, new_visited)
 
@@ -842,15 +821,11 @@ class GraphQueryEngine(BaseMembrane):
             if relation_types and rel.relation_type not in relation_types:
                 continue
 
-            if direction == "outgoing" or (
-                direction == "both" and rel.source_id == entity_id
-            ):
+            if direction == "outgoing" or (direction == "both" and rel.source_id == entity_id):
                 target = self._store.get_entity(rel.target_id)
                 if target:
                     results.append((target, rel))
-            elif direction == "incoming" or (
-                direction == "both" and rel.target_id == entity_id
-            ):
+            elif direction == "incoming" or (direction == "both" and rel.target_id == entity_id):
                 source = self._store.get_entity(rel.source_id)
                 if source:
                     results.append((source, rel))

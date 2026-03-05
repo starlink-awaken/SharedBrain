@@ -24,7 +24,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 
@@ -68,12 +68,12 @@ class APIEndpoint:
 
     path: str
     method: APIMethod = APIMethod.GET
-    handler: Optional[Callable] = None
+    handler: Callable | None = None
     parameters: list[APIParameter] = field(default_factory=list)
     description: str = ""
     tags: list[str] = field(default_factory=list)
     required_permissions: list[str] = field(default_factory=list)
-    rate_limit: Optional[int] = None  # 每秒请求数限制
+    rate_limit: int | None = None  # 每秒请求数限制
 
     def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
@@ -188,7 +188,7 @@ class IDomainAPI(ABC):
         pass
 
     @abstractmethod
-    def get_public_api(self, domain: str) -> Optional[APISpec]:
+    def get_public_api(self, domain: str) -> APISpec | None:
         """获取域的公开 API"""
         pass
 
@@ -272,7 +272,7 @@ class DomainAPI(IDomainAPI):
 
             logger.info(f"Registered API for domain {domain} v{spec.version}")
 
-    def get_public_api(self, domain: str) -> Optional[APISpec]:
+    def get_public_api(self, domain: str) -> APISpec | None:
         """
         获取域的公开 API (最新版本)
 
@@ -337,7 +337,7 @@ class DomainAPI(IDomainAPI):
                 return []
             return list(self._api_specs[domain].keys())
 
-    def export_openapi(self, domain: str, version: Optional[str] = None) -> dict:
+    def export_openapi(self, domain: str, version: str | None = None) -> dict:
         """
         导出域的 OpenAPI 文档
 
@@ -358,7 +358,7 @@ class DomainAPI(IDomainAPI):
 
         return spec.to_openapi()
 
-    def export_openapi_yaml(self, domain: str, version: Optional[str] = None) -> str:
+    def export_openapi_yaml(self, domain: str, version: str | None = None) -> str:
         """
         导出域的 OpenAPI YAML 文档
 
@@ -402,7 +402,7 @@ class DomainAPI(IDomainAPI):
         handler = self._routes[route_key]
         return handler(payload)
 
-    def unregister_api(self, domain: str, version: Optional[str] = None) -> bool:
+    def unregister_api(self, domain: str, version: str | None = None) -> bool:
         """
         注销域 API
 
@@ -433,7 +433,7 @@ class DomainAPI(IDomainAPI):
 
             return True
 
-    def get_endpoint(self, domain: str, path: str, method: str) -> Optional[APIEndpoint]:
+    def get_endpoint(self, domain: str, path: str, method: str) -> APIEndpoint | None:
         """
         获取域的端点定义
 

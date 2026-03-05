@@ -1,7 +1,7 @@
 import os
+import subprocess
 import sys
 import unittest
-import subprocess
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
@@ -11,6 +11,7 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Immunity/organs"))
 
 from immunity_guard import ImmunityGuard
+
 
 class TestTimeTravel(unittest.TestCase):
     def setUp(self):
@@ -24,9 +25,11 @@ class TestTimeTravel(unittest.TestCase):
         try:
             head_hash = subprocess.check_output(["git", "rev-parse", "HEAD"]).decode().strip()
         finally:
-            if old_id: os.environ["BOS_AGENT_ID"] = old_id
-            else: os.environ.pop("BOS_AGENT_ID", None)
-            
+            if old_id:
+                os.environ["BOS_AGENT_ID"] = old_id
+            else:
+                os.environ.pop("BOS_AGENT_ID", None)
+
         res = self.guard.perform_time_travel(head_hash)
         self.assertTrue(res)
 
@@ -34,6 +37,7 @@ class TestTimeTravel(unittest.TestCase):
         """测试使用无效的 commit hash 执行时间旅行"""
         res = self.guard.perform_time_travel("invalid-hash-12345")
         self.assertFalse(res)
+
 
 if __name__ == "__main__":
     unittest.main()

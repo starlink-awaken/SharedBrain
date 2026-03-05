@@ -27,18 +27,16 @@ sys.path.insert(
         / "nucleus"
         / "Z-Microkernel"
         / "organs"
-    )
+    ),
 )
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
-
 from smart_test_selector import (
-    SmartTestSelector,
-    SelectionHistoryRecord,
-    SelectionTestInfo,
     SelectionItem,
     SelectionReport,
+    SelectionTestInfo,
+    SmartTestSelector,
 )
 
 # Try to import GraphStore
@@ -143,9 +141,9 @@ class TestTestSelection:
         os.environ["BOS_ROOT"] = temp_dir
         tests_dir = Path(temp_dir) / "tests"
         tests_dir.mkdir(parents=True, exist_ok=True)
-        
+
         selector._test_discovery_cache = None
-        
+
         # Select with no strategies - should return empty
         report = selector.select_tests(changed_files=[], strategies=[])
 
@@ -162,13 +160,15 @@ class TestTestSelection:
 
         # Create a test file
         test_file = tests_dir / "test_auth.py"
-        test_file.write_text("""
+        test_file.write_text(
+            """
 def test_login():
     pass
 
 def test_logout():
     pass
-""")
+"""
+        )
 
         # Create a selector with the mock environment
         selector._test_discovery_cache = None
@@ -192,10 +192,12 @@ def test_logout():
         # Create multiple test files
         for i in range(5):
             test_file = tests_dir / f"test_module_{i}.py"
-            test_file.write_text(f"""
+            test_file.write_text(
+                f"""
 def test_function_{i}():
     pass
-""")
+"""
+            )
 
         selector._test_discovery_cache = None
 
@@ -296,7 +298,8 @@ class TestTestDiscovery:
 
         # Create test files
         test_file = tests_dir / "test_module.py"
-        test_file.write_text("""
+        test_file.write_text(
+            """
 def test_function_one():
     pass
 
@@ -306,7 +309,8 @@ def test_function_two():
 class TestClass:
     def test_method(self):
         pass
-""")
+"""
+        )
 
         selector._test_discovery_cache = None
         tests = selector.discover_tests(test_directory="tests")
@@ -321,7 +325,8 @@ class TestClass:
         tests_dir.mkdir(parents=True, exist_ok=True)
 
         test_file = tests_dir / "test_example.py"
-        test_file.write_text("""
+        test_file.write_text(
+            """
 import pytest
 
 @pytest.fixture
@@ -337,7 +342,8 @@ def test_with_decorator():
 class TestSuite:
     def test_method(self):
         pass
-""")
+"""
+        )
 
         tests = selector._parse_test_file(test_file, Path(temp_dir))
 
@@ -414,9 +420,7 @@ class TestParallelGroups:
 
         assert len(groups) > 0
         # Tests from same file should be in same group
-        assert any(
-            len([s for s in g if s.test_file == "tests/test_a.py"]) == 2 for g in groups
-        )
+        assert any(len([s for s in g if s.test_file == "tests/test_a.py"]) == 2 for g in groups)
 
 
 class TestRiskBasedSelection:

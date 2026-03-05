@@ -16,7 +16,6 @@ Tags:
 
 import re
 from pathlib import Path
-from typing import Optional
 
 import yaml
 
@@ -30,7 +29,7 @@ class SchemaValidator:
 
     DEFAULT_SCHEMA_PATH = "nucleus/Z-Microkernel/schema/uri_schema.yaml"
 
-    def __init__(self, schema_path: Optional[str] = None):
+    def __init__(self, schema_path: str | None = None):
         self._schema_path = schema_path or self.DEFAULT_SCHEMA_PATH
         self._schema = self._load_schema()
 

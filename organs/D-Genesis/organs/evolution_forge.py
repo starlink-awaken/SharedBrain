@@ -25,15 +25,18 @@ import queue
 import sqlite3
 import threading
 from typing import Any
+
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 logger = logging.getLogger("bos.genesis.forge")
+
 
 class AsyncWriteQueue:
     """
     Phase 1 Fix: The Excretion Queue.
     Serializes mass SQLite writes during evolutionary death-waves to prevent 'database is locked'.
     """
+
     def __init__(self, db_path):
         self.db_path = db_path
         self.q = queue.Queue()
@@ -63,7 +66,6 @@ class AsyncWriteQueue:
                 self._flush_batch(batch)
 
     def _flush_batch(self, batch):
-        import datetime
         try:
             conn = sqlite3.connect(self.db_path, timeout=30.0)
             conn.execute("PRAGMA journal_mode=WAL")
@@ -85,7 +87,11 @@ class AsyncWriteQueue:
                     lifetime_energy, avg_roi, task_count = 0.0, 0.0, 0
                 new_lifetime = lifetime_energy + consumed_eu
                 new_task_count = task_count + 1
-                new_avg = (avg_roi * lifetime_energy + roi * consumed_eu) / new_lifetime if new_lifetime > 0 else roi
+                new_avg = (
+                    (avg_roi * lifetime_energy + roi * consumed_eu) / new_lifetime
+                    if new_lifetime > 0
+                    else roi
+                )
                 cursor.execute(
                     "INSERT INTO evolution_metrics (role_name, lifetime_energy, average_roi, task_count) VALUES (?, ?, ?, ?) ON CONFLICT(role_name) DO UPDATE SET lifetime_energy=excluded.lifetime_energy, average_roi=excluded.average_roi, task_count=excluded.task_count",
                     (source, new_lifetime, round(new_avg, 2), new_task_count),
@@ -95,12 +101,22 @@ class AsyncWriteQueue:
         except Exception as e:
             logger.error(f"❌ [D-Genesis] Batch write failed: {e}")
 
+
 class EvolutionForge(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Genesis/organs/evolution_forge.py")
         self.db_path = os.path.expanduser("~/.bos-mcp/messages.db")
         self.roles_dir = os.path.abspath(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "nucleus", "Z-Spore", "archetypes", "roles")
+            os.path.join(
+                os.path.dirname(__file__),
+                "..",
+                "..",
+                "..",
+                "nucleus",
+                "Z-Spore",
+                "archetypes",
+                "roles",
+            )
         )
         os.makedirs(self.roles_dir, exist_ok=True)
         self.writer_queue = AsyncWriteQueue(self.db_path)
@@ -112,22 +128,23 @@ class EvolutionForge(BaseMembrane):
         """
         component_name = params.get("component_name")
         sample_codes = params.get("sample_codes", [])
-        
+
         if not component_name or not sample_codes:
             return {"status": "error", "message": "Missing component_name or sample_codes"}
 
         print(f"🧬 [Genesis] 接收到技能回馈: {component_name}。启动原型提取...")
-        
+
         try:
             from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor
+
             extractor = ArchetypeExtractor()
-            
+
             # 1. 蒸馏原型
             archetype_code = extractor.distill_archetype(sample_codes, component_name)
-            
+
             # 2. 提交至 Z-Spore
             success = extractor.commit_archetype(archetype_code, component_name)
-            
+
             if success:
                 return {"status": "success", "archetype_name": component_name}
             else:
@@ -139,15 +156,22 @@ class EvolutionForge(BaseMembrane):
         if "EXECUTION FAILED" in content or "StarvationError" in content:
             return 0.0
         base_value = 10.0
-        if "{" in content and "}" in content: base_value += 20.0
-        if "def " in content or "class " in content or "import " in content: base_value += 30.0
-        if "✅" in content or "success" in content.lower(): base_value += 40.0
-        if consumed_eu <= 0: consumed_eu = 0.5
+        if "{" in content and "}" in content:
+            base_value += 20.0
+        if "def " in content or "class " in content or "import " in content:
+            base_value += 30.0
+        if "✅" in content or "success" in content.lower():
+            base_value += 40.0
+        if consumed_eu <= 0:
+            consumed_eu = 0.5
         return round(base_value / consumed_eu, 2)
 
-    def evaluate_and_update_roster(self, msg_id: str, source: str, content: str, consumed_eu: float):
+    def evaluate_and_update_roster(
+        self, msg_id: str, source: str, content: str, consumed_eu: float
+    ):
         roi = self._calculate_roi(content, consumed_eu)
         self.writer_queue.submit(msg_id, source, content, consumed_eu, roi)
+
 
 # Singleton for use in orchestrator
 global_forge = EvolutionForge()

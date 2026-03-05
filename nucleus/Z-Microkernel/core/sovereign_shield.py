@@ -26,7 +26,7 @@ import os
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -168,7 +168,7 @@ class SovereignShield(IOrgan):
     - Audit system operations
     """
 
-    def __init__(self, config: Optional[dict[str, Any]] = None):
+    def __init__(self, config: dict[str, Any] | None = None):
         """
         Initialize the SovereignShield.
 
@@ -242,6 +242,6 @@ def sovereign_audit(action_name: str):
     return decorator
 
 
-def get_sovereign_shield(config: Optional[dict[str, Any]] = None) -> SovereignShield:
+def get_sovereign_shield(config: dict[str, Any] | None = None) -> SovereignShield:
     """Get a SovereignShield instance."""
     return SovereignShield(config)

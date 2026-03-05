@@ -3,21 +3,17 @@ Tests for GraphStore (Layer S: Knowledge Graph Storage)
 
 Tests entity CRUD, relation CRUD, candidate management, and queries.
 """
+import shutil
 import sys
 import tempfile
-import shutil
 from pathlib import Path
 
 # Add project paths
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs"))
-
-from nks.graph_store import (
-    GraphStore,
-    Entity,
-    Relation,
-    CandidateEntity,
-    CandidateRelation
+sys.path.insert(
+    0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs")
 )
+
+from nks.graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
 
 
 class TestGraphStore:
@@ -32,7 +28,7 @@ class TestGraphStore:
     @classmethod
     def teardown_class(cls):
         """Cleanup test environment."""
-        if hasattr(cls, 'temp_dir') and Path(cls.temp_dir).exists():
+        if hasattr(cls, "temp_dir") and Path(cls.temp_dir).exists():
             shutil.rmtree(cls.temp_dir)
 
     def test_01_initialization(self):
@@ -58,7 +54,7 @@ class TestGraphStore:
             name="Test Entity",
             properties={"type": "test", "value": 42},
             source_files=["test.md"],
-            is_canonical=True
+            is_canonical=True,
         )
         result = graph_store.add_entity(entity)
         assert result is True, "Add entity should succeed"
@@ -83,18 +79,22 @@ class TestGraphStore:
         graph_store = GraphStore(db_path=str(self.db_path))
 
         # Create entities
-        graph_store.add_entity(Entity(
-            entity_id="e1",
-            name="Python",
-            properties={"type": "language"},
-            source_files=["code.py"]
-        ))
-        graph_store.add_entity(Entity(
-            entity_id="e2",
-            name="Python Programming",
-            properties={"type": "topic"},
-            source_files=["doc.md"]
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="e1",
+                name="Python",
+                properties={"type": "language"},
+                source_files=["code.py"],
+            )
+        )
+        graph_store.add_entity(
+            Entity(
+                entity_id="e2",
+                name="Python Programming",
+                properties={"type": "topic"},
+                source_files=["doc.md"],
+            )
+        )
 
         # Search
         results = graph_store.search_entities(name_pattern="%python%")
@@ -107,18 +107,22 @@ class TestGraphStore:
         graph_store = GraphStore(db_path=str(self.db_path))
 
         # Create entities with different types
-        graph_store.add_entity(Entity(
-            entity_id="type_a",
-            name="Entity A",
-            properties={"type": "class", "language": "python"},
-            source_files=["a.py"]
-        ))
-        graph_store.add_entity(Entity(
-            entity_id="type_b",
-            name="Entity B",
-            properties={"type": "function", "language": "python"},
-            source_files=["b.py"]
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="type_a",
+                name="Entity A",
+                properties={"type": "class", "language": "python"},
+                source_files=["a.py"],
+            )
+        )
+        graph_store.add_entity(
+            Entity(
+                entity_id="type_b",
+                name="Entity B",
+                properties={"type": "function", "language": "python"},
+                source_files=["b.py"],
+            )
+        )
 
         # Search by property
         results = graph_store.search_entities(property_filter={"type": "class"})
@@ -131,8 +135,12 @@ class TestGraphStore:
         graph_store = GraphStore(db_path=str(self.db_path))
 
         # Create entities first
-        graph_store.add_entity(Entity(entity_id="r_source", name="Source", properties={}, source_files=[]))
-        graph_store.add_entity(Entity(entity_id="r_target", name="Target", properties={}, source_files=[]))
+        graph_store.add_entity(
+            Entity(entity_id="r_source", name="Source", properties={}, source_files=[])
+        )
+        graph_store.add_entity(
+            Entity(entity_id="r_target", name="Target", properties={}, source_files=[])
+        )
 
         # Create relation
         relation = Relation(
@@ -141,7 +149,7 @@ class TestGraphStore:
             target_id="r_target",
             relation_type="depends_on",
             properties={"strength": 0.8},
-            source_files=["test.md"]
+            source_files=["test.md"],
         )
         result = graph_store.add_relation(relation)
         assert result is True, "Add relation should succeed"
@@ -163,22 +171,26 @@ class TestGraphStore:
         graph_store.add_entity(Entity(entity_id="c", name="C", properties={}, source_files=[]))
 
         # Create relations: A -> B -> C
-        graph_store.add_relation(Relation(
-            relation_id="ab",
-            source_id="a",
-            target_id="b",
-            relation_type="links_to",
-            properties={},
-            source_files=[]
-        ))
-        graph_store.add_relation(Relation(
-            relation_id="bc",
-            source_id="b",
-            target_id="c",
-            relation_type="links_to",
-            properties={},
-            source_files=[]
-        ))
+        graph_store.add_relation(
+            Relation(
+                relation_id="ab",
+                source_id="a",
+                target_id="b",
+                relation_type="links_to",
+                properties={},
+                source_files=[],
+            )
+        )
+        graph_store.add_relation(
+            Relation(
+                relation_id="bc",
+                source_id="b",
+                target_id="c",
+                relation_type="links_to",
+                properties={},
+                source_files=[],
+            )
+        )
 
         # Query B's relations (both directions)
         relations = graph_store.get_relations_for_entity("b", direction="both")
@@ -199,7 +211,7 @@ class TestGraphStore:
             entity_id="cand_1",
             name="Candidate Entity",
             properties={"type": "candidate"},
-            source_file="test.md"
+            source_file="test.md",
         )
         result = graph_store.add_candidate_entity(candidate)
         assert result is True, "Add candidate should succeed"
@@ -221,7 +233,7 @@ class TestGraphStore:
             target_id="cand_2",
             relation_type="cand_relates",
             properties={},
-            source_file="test.md"
+            source_file="test.md",
         )
         result = graph_store.add_candidate_relation(relation)
         assert result is True, "Add candidate relation should succeed"
@@ -237,18 +249,12 @@ class TestGraphStore:
         graph_store = GraphStore(db_path=str(self.db_path))
 
         # Add candidates from different sources
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="c1",
-            name="C1",
-            properties={},
-            source_file="file1.md"
-        ))
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="c2",
-            name="C2",
-            properties={},
-            source_file="file2.md"
-        ))
+        graph_store.add_candidate_entity(
+            CandidateEntity(entity_id="c1", name="C1", properties={}, source_file="file1.md")
+        )
+        graph_store.add_candidate_entity(
+            CandidateEntity(entity_id="c2", name="C2", properties={}, source_file="file2.md")
+        )
 
         # Filter
         candidates = graph_store.get_candidate_entities(source_file="file1.md")
@@ -261,12 +267,9 @@ class TestGraphStore:
         graph_store = GraphStore(db_path=str(self.db_path))
 
         # Add candidates
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="c1",
-            name="C1",
-            properties={},
-            source_file="test.md"
-        ))
+        graph_store.add_candidate_entity(
+            CandidateEntity(entity_id="c1", name="C1", properties={}, source_file="test.md")
+        )
 
         # Clear all
         graph_store.clear_candidates()
@@ -282,15 +285,17 @@ class TestGraphStore:
 
         # Try to create relation with non-existent entities
         try:
-            graph_store.add_relation(Relation(
-                relation_id="invalid_rel",
-                source_id="nonexistent",
-                target_id="also_nonexistent",
-                relation_type="test",
-                properties={},
-                source_files=[]
-            ))
-            assert False, "Should raise ValueError for invalid relation"
+            graph_store.add_relation(
+                Relation(
+                    relation_id="invalid_rel",
+                    source_id="nonexistent",
+                    target_id="also_nonexistent",
+                    relation_type="test",
+                    properties={},
+                    source_files=[],
+                )
+            )
+            raise AssertionError("Should raise ValueError for invalid relation")
         except ValueError as e:
             assert "not found" in str(e).lower(), "Error should mention missing entity"
             print("  ✓ Relation validation works")
@@ -302,27 +307,28 @@ class TestGraphStore:
 
         # Create test data
         for i in range(5):
-            graph_store.add_entity(Entity(
-                entity_id=f"stat_e{i}",
-                name=f"Entity {i}",
-                properties={},
-                source_files=[]
-            ))
+            graph_store.add_entity(
+                Entity(entity_id=f"stat_e{i}", name=f"Entity {i}", properties={}, source_files=[])
+            )
 
         for i in range(3):
-            graph_store.add_relation(Relation(
-                relation_id=f"stat_r{i}",
-                source_id="stat_e0",
-                target_id=f"stat_e{i+1}",
-                relation_type="test",
-                properties={},
-                source_files=[]
-            ))
+            graph_store.add_relation(
+                Relation(
+                    relation_id=f"stat_r{i}",
+                    source_id="stat_e0",
+                    target_id=f"stat_e{i+1}",
+                    relation_type="test",
+                    properties={},
+                    source_files=[],
+                )
+            )
 
         stats = graph_store.get_graph_stats()
         assert stats["canonical_entities"] >= 5, "Should have at least 5 entities"
         assert stats["canonical_relations"] >= 3, "Should have at least 3 relations"
-        print(f"  ✓ Statistics: {stats['canonical_entities']} entities, {stats['canonical_relations']} relations")
+        print(
+            f"  ✓ Statistics: {stats['canonical_entities']} entities, {stats['canonical_relations']} relations"
+        )
 
     def test_13_entity_source_tracking(self):
         """Test 2.13: Source file tracking for entities."""
@@ -334,7 +340,7 @@ class TestGraphStore:
             entity_id="multi_source",
             name="Multi Source",
             properties={},
-            source_files=["file1.md", "file2.md", "file3.py"]
+            source_files=["file1.md", "file2.md", "file3.py"],
         )
         graph_store.add_entity(entity)
 
@@ -350,21 +356,25 @@ class TestGraphStore:
         graph_store = GraphStore(db_path=str(db_path))
 
         # Add entity with same ID (should update)
-        graph_store.add_entity(Entity(
-            entity_id="dup",
-            name="Entity 1",
-            properties={"v": 1},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="dup",
+                name="Entity 1",
+                properties={"v": 1},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
-        graph_store.add_entity(Entity(
-            entity_id="dup",
-            name="Entity 2",  # Different name
-            properties={"v": 2},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="dup",
+                name="Entity 2",  # Different name
+                properties={"v": 2},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
         # Should have updated
         entity = graph_store.get_entity("dup")
@@ -380,25 +390,29 @@ class TestGraphStore:
         graph_store = GraphStore(db_path=str(db_path))
 
         # Add entity
-        graph_store.add_entity(Entity(
-            entity_id="self",
-            name="Self Entity",
-            properties={},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="self",
+                name="Self Entity",
+                properties={},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
         # Add self-relation
-        graph_store.add_relation(Relation(
-            relation_id="self_ref",
-            source_id="self",
-            target_id="self",
-            relation_type="refers_to",
-            properties={},
-            source_files=[],
-            confidence=1.0,
-            is_canonical=True
-        ))
+        graph_store.add_relation(
+            Relation(
+                relation_id="self_ref",
+                source_id="self",
+                target_id="self",
+                relation_type="refers_to",
+                properties={},
+                source_files=[],
+                confidence=1.0,
+                is_canonical=True,
+            )
+        )
 
         # Verify
         rels = graph_store.get_relations_for_entity("self")
@@ -414,47 +428,55 @@ class TestGraphStore:
         graph_store = GraphStore(db_path=str(db_path))
 
         # Create A -> B -> C -> A
-        for i, name in enumerate(["A", "B", "C"]):
-            graph_store.add_entity(Entity(
-                entity_id=name,
-                name=f"Entity {name}",
+        for _i, name in enumerate(["A", "B", "C"]):
+            graph_store.add_entity(
+                Entity(
+                    entity_id=name,
+                    name=f"Entity {name}",
+                    properties={},
+                    source_files=[],
+                    is_canonical=True,
+                )
+            )
+
+        graph_store.add_relation(
+            Relation(
+                relation_id="r1",
+                source_id="A",
+                target_id="B",
+                relation_type="points_to",
                 properties={},
                 source_files=[],
-                is_canonical=True
-            ))
+                confidence=1.0,
+                is_canonical=True,
+            )
+        )
 
-        graph_store.add_relation(Relation(
-            relation_id="r1",
-            source_id="A",
-            target_id="B",
-            relation_type="points_to",
-            properties={},
-            source_files=[],
-            confidence=1.0,
-            is_canonical=True
-        ))
+        graph_store.add_relation(
+            Relation(
+                relation_id="r2",
+                source_id="B",
+                target_id="C",
+                relation_type="points_to",
+                properties={},
+                source_files=[],
+                confidence=1.0,
+                is_canonical=True,
+            )
+        )
 
-        graph_store.add_relation(Relation(
-            relation_id="r2",
-            source_id="B",
-            target_id="C",
-            relation_type="points_to",
-            properties={},
-            source_files=[],
-            confidence=1.0,
-            is_canonical=True
-        ))
-
-        graph_store.add_relation(Relation(
-            relation_id="r3",
-            source_id="C",
-            target_id="A",
-            relation_type="points_to",
-            properties={},
-            source_files=[],
-            confidence=1.0,
-            is_canonical=True
-        ))
+        graph_store.add_relation(
+            Relation(
+                relation_id="r3",
+                source_id="C",
+                target_id="A",
+                relation_type="points_to",
+                properties={},
+                source_files=[],
+                confidence=1.0,
+                is_canonical=True,
+            )
+        )
 
         # Verify all relations exist
         assert len(graph_store.get_relations_for_entity("A")) == 2, "A should have 2 relations"
@@ -473,29 +495,33 @@ class TestGraphStore:
         # Create 1000 entities
         start = time.time()
         for i in range(1000):
-            graph_store.add_entity(Entity(
-                entity_id=f"entity_{i}",
-                name=f"Entity {i}",
-                properties={"index": i},
-                source_files=[],
-                is_canonical=True
-            ))
+            graph_store.add_entity(
+                Entity(
+                    entity_id=f"entity_{i}",
+                    name=f"Entity {i}",
+                    properties={"index": i},
+                    source_files=[],
+                    is_canonical=True,
+                )
+            )
 
         entity_time = time.time() - start
 
         # Create 500 relations
         start = time.time()
         for i in range(500):
-            graph_store.add_relation(Relation(
-                relation_id=f"rel_{i}",
-                source_id=f"entity_{i}",
-                target_id=f"entity_{(i + 1) % 1000}",
-                relation_type="connected",
-                properties={},
-                source_files=[],
-                confidence=0.8,
-                is_canonical=True
-            ))
+            graph_store.add_relation(
+                Relation(
+                    relation_id=f"rel_{i}",
+                    source_id=f"entity_{i}",
+                    target_id=f"entity_{(i + 1) % 1000}",
+                    relation_type="connected",
+                    properties={},
+                    source_files=[],
+                    confidence=0.8,
+                    is_canonical=True,
+                )
+            )
 
         rel_time = time.time() - start
 
@@ -509,8 +535,10 @@ class TestGraphStore:
         assert rel_time < 5.0, "Should insert 500 relations in < 5s"
         assert query_time < 1.0, "Should query entity in < 1s"
 
-        print(f"  ✓ Large graph: 1000 entities in {entity_time:.2f}s, "
-              f"500 relations in {rel_time:.2f}s, query in {query_time:.3f}s")
+        print(
+            f"  ✓ Large graph: 1000 entities in {entity_time:.2f}s, "
+            f"500 relations in {rel_time:.2f}s, query in {query_time:.3f}s"
+        )
 
     def test_18_relation_with_no_target(self):
         """Test 2.18: Relation to non-existent target (edge case)."""
@@ -519,28 +547,28 @@ class TestGraphStore:
         graph_store = GraphStore(db_path=str(db_path))
 
         # Add entity
-        graph_store.add_entity(Entity(
-            entity_id="source",
-            name="Source",
-            properties={},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="source", name="Source", properties={}, source_files=[], is_canonical=True
+            )
+        )
 
         # Try to add relation to non-existent target
         # This should fail and raise an error
         try:
-            graph_store.add_relation(Relation(
-                relation_id="orphan",
-                source_id="source",
-                target_id="nonexistent",  # Doesn't exist
-                relation_type="points_to",
-                properties={},
-                source_files=[],
-                confidence=0.9,
-                is_canonical=True
-            ))
-            assert False, "Should raise exception for non-existent target"
+            graph_store.add_relation(
+                Relation(
+                    relation_id="orphan",
+                    source_id="source",
+                    target_id="nonexistent",  # Doesn't exist
+                    relation_type="points_to",
+                    properties={},
+                    source_files=[],
+                    confidence=0.9,
+                    is_canonical=True,
+                )
+            )
+            raise AssertionError("Should raise exception for non-existent target")
         except ValueError as e:
             assert "not found" in str(e).lower(), "Error should mention entity not found"
 
@@ -590,6 +618,7 @@ def run_tests():
             failed += 1
             print(f"  ✗ Failed: {e}")
             import traceback
+
             traceback.print_exc()
 
     # Teardown

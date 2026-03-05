@@ -22,7 +22,7 @@ import json
 import logging
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ class ReportGenerator:
     3. 生成架构合规报告
     """
 
-    def __init__(self, output_dir: Optional[str] = None):
+    def __init__(self, output_dir: str | None = None):
         """
         初始化报告生成器
 
@@ -51,7 +51,7 @@ class ReportGenerator:
         self._output_dir.mkdir(parents=True, exist_ok=True)
 
     def generate_daily_report(
-        self, metrics_collector, alert_manager, date: Optional[str] = None
+        self, metrics_collector, alert_manager, date: str | None = None
     ) -> dict[str, Any]:
         """
         生成每日运维报告
@@ -69,7 +69,7 @@ class ReportGenerator:
 
         # 计算时间范围
         end_time = datetime.now()
-        start_time = end_time - timedelta(days=1)
+        end_time - timedelta(days=1)
 
         # 收集指标摘要
         report = {
@@ -97,7 +97,7 @@ class ReportGenerator:
         return report
 
     def generate_weekly_governance_report(
-        self, metrics_collector, alert_manager, week_start: Optional[str] = None
+        self, metrics_collector, alert_manager, week_start: str | None = None
     ) -> dict[str, Any]:
         """
         生成每周治理报告
@@ -162,7 +162,7 @@ class ReportGenerator:
         """获取覆盖率趋势 (最近 7 天)"""
         trend = []
         for i in range(7):
-            days_ago = i * 24 * 60 * 60
+            i * 24 * 60 * 60
             # 简化处理，实际应该查询历史数据
             coverage = metrics_collector.get_latest("arch.test.coverage") or 85
             trend.append(coverage)
@@ -204,7 +204,7 @@ class ReportGenerator:
         """列出所有报告"""
         return [f.name for f in self._output_dir.glob("*.json")]
 
-    def get_report(self, filename: str) -> Optional[dict[str, Any]]:
+    def get_report(self, filename: str) -> dict[str, Any] | None:
         """获取指定报告"""
         report_path = self._output_dir / filename
 

@@ -1,4 +1,3 @@
-
 """
 Naming Convention Scanner
 =========================
@@ -26,16 +25,40 @@ CORE_ORGAN_RE = re.compile(r"^[A-Z]-[A-Z][a-zA-Z0-9]+$")  # Z-Core, D-Memory
 
 # Whitelists
 ALLOWED_FILENAMES = {
-    "README.md", "LICENSE", "Makefile", "Dockerfile", "CODEOWNERS",
-    ".gitignore", ".dockerignore", ".env", ".env.example",
-    "pyproject.toml", "requirements.txt", "setup.py",
-    "AUTHORS", "CONTRIBUTING.md", "CHANGELOG.md", "SECURITY.md",
-    "CODE_OF_CONDUCT.md"
+    "README.md",
+    "LICENSE",
+    "Makefile",
+    "Dockerfile",
+    "CODEOWNERS",
+    ".gitignore",
+    ".dockerignore",
+    ".env",
+    ".env.example",
+    "pyproject.toml",
+    "requirements.txt",
+    "setup.py",
+    "AUTHORS",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
 }
 
 IGNORED_DIRS = {
-    ".git", ".github", ".vscode", ".idea", "__pycache__", "venv", ".venv", "node_modules",
-    "dist", "build", "egg-info", ".sisyphus", "output", "refactor"
+    ".git",
+    ".github",
+    ".vscode",
+    ".idea",
+    "__pycache__",
+    "venv",
+    ".venv",
+    "node_modules",
+    "dist",
+    "build",
+    "egg-info",
+    ".sisyphus",
+    "output",
+    "refactor",
 }
 
 # Allow migration files like 001_init.py
@@ -43,38 +66,42 @@ MIGRATION_RE = re.compile(r"^\d+_[a-z0-9_]+$")
 
 ROOT = Path(os.environ.get("BOS_ROOT", os.getcwd()))
 
+
 def check_directory(path: Path) -> list[str]:
     violations = []
     name = path.name
-    
+
     if name in IGNORED_DIRS:
         return []
-    
+
     if name.startswith("."):
         return []  # Allow hidden dirs
-        
+
     if KEBAB_CASE_RE.match(name):
         return []
-        
+
     if CORE_ORGAN_RE.match(name):
         return []
-        
+
     # Check for specific L0-Genome style (L0-Genome, R0-Rule)
     if re.match(r"^[LR]\d+-[A-Z][a-zA-Z0-9]+$", name):
         return []
 
-    violations.append(f"[DIR] {path.relative_to(ROOT)}: '{name}' does not match kebab-case or core/organ patterns")
+    violations.append(
+        f"[DIR] {path.relative_to(ROOT)}: '{name}' does not match kebab-case or core/organ patterns"
+    )
     return violations
+
 
 def check_file(path: Path) -> list[str]:
     violations = []
     name = path.name
     stem = path.stem
     ext = path.suffix
-    
+
     if name in ALLOWED_FILENAMES:
         return []
-        
+
     if name.startswith("."):
         return []
 
@@ -93,23 +120,24 @@ def check_file(path: Path) -> list[str]:
             # Relaxed check for versioned files like 20260302-something.md
             # They match kebab-case if we treat numbers as words
             violations.append(f"[FILE] {path.relative_to(ROOT)}: '{name}' should be kebab-case")
-            
+
     return violations
+
 
 def main():
     print(f"Scanning {ROOT} for naming violations...")
     all_violations = []
-    
+
     for root, dirs, files in os.walk(ROOT):
         # Prune ignored dirs
         dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]
-        
+
         root_path = Path(root)
-        
+
         # Check current directory name (skip root itself)
         if root_path != ROOT:
             all_violations.extend(check_directory(root_path))
-            
+
         for file in files:
             file_path = root_path / file
             all_violations.extend(check_file(file_path))
@@ -123,6 +151,7 @@ def main():
     else:
         print("\nNo naming violations found. Great job!")
         sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

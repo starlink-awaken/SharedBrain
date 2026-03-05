@@ -20,49 +20,46 @@ NKS Visualizer API Routes
 Add these routes to organs/D-Gateway/organs/api_server.py
 """
 
-from flask import jsonify, request, send_from_directory
 import os
+
+from flask import jsonify, request, send_from_directory
+
 
 # NKS Visualizer static file routes
 def register_nks_visualizer_routes(app, nks_bridge=None):
     """
     Register NKS Visualizer routes with Flask app
-    
+
     Args:
         app: Flask application instance
         nks_bridge: NKS MCP Bridge instance (optional)
     """
-    
+
     # Get visualizer directory path
-    visualizer_dir = os.path.join(
-        os.path.dirname(__file__), 
-        '..', 'web', 'nks_visualizer'
-    )
-    
-    @app.route('/nks_visualizer/')
+    visualizer_dir = os.path.join(os.path.dirname(__file__), "..", "web", "nks_visualizer")
+
+    @app.route("/nks_visualizer/")
     def nks_visualizer_index():
         """Serve the main visualizer page"""
-        return send_from_directory(visualizer_dir, 'index.html')
-    
-    @app.route('/nks_visualizer/<path:path>')
+        return send_from_directory(visualizer_dir, "index.html")
+
+    @app.route("/nks_visualizer/<path:path>")
     def nks_visualizer_static(path):
         """Serve static files (CSS, JS, etc.)"""
         return send_from_directory(visualizer_dir, path)
-    
-    @app.route('/api/nks/health')
+
+    @app.route("/api/nks/health")
     def nks_health():
         """Health check endpoint"""
-        return jsonify({
-            "status": "ok",
-            "service": "nks",
-            "bridge_connected": nks_bridge is not None
-        })
-    
-    @app.route('/api/nks/call_graph', methods=['POST'])
+        return jsonify(
+            {"status": "ok", "service": "nks", "bridge_connected": nks_bridge is not None}
+        )
+
+    @app.route("/api/nks/call_graph", methods=["POST"])
     def nks_call_graph():
         """
         Get call graph for a function
-        
+
         Request body:
         {
             "function_name": "process_request",
@@ -72,27 +69,26 @@ def register_nks_visualizer_routes(app, nks_bridge=None):
         """
         if nks_bridge is None:
             return jsonify({"error": "NKS Bridge not available"}), 503
-        
+
         data = request.json or {}
-        function_name = data.get('function_name', 'main')
-        depth = data.get('depth', 2)
-        direction = data.get('direction', 'both')
-        
+        function_name = data.get("function_name", "main")
+        depth = data.get("depth", 2)
+        direction = data.get("direction", "both")
+
         try:
-            result = nks_bridge.execute_tool('nks_get_call_graph', {
-                'function_name': function_name,
-                'depth': depth,
-                'direction': direction
-            })
+            result = nks_bridge.execute_tool(
+                "nks_get_call_graph",
+                {"function_name": function_name, "depth": depth, "direction": direction},
+            )
             return jsonify(result)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
-    
-    @app.route('/api/nks/search')
+
+    @app.route("/api/nks/search")
     def nks_search():
         """
         Search for entities
-        
+
         Query parameters:
         - q: Search query
         - type: Entity type filter (optional)
@@ -100,57 +96,56 @@ def register_nks_visualizer_routes(app, nks_bridge=None):
         """
         if nks_bridge is None:
             return jsonify({"error": "NKS Bridge not available"}), 503
-        
-        query = request.args.get('q', '')
-        entity_type = request.args.get('type')
-        limit = int(request.args.get('limit', 20))
-        
+
+        query = request.args.get("q", "")
+        entity_type = request.args.get("type")
+        limit = int(request.args.get("limit", 20))
+
         try:
-            result = nks_bridge.execute_tool('nks_query_entity', {
-                'name_pattern': f'%{query}%' if query else '%',
-                'entity_type': entity_type,
-                'limit': limit
-            })
+            result = nks_bridge.execute_tool(
+                "nks_query_entity",
+                {
+                    "name_pattern": f"%{query}%" if query else "%",
+                    "entity_type": entity_type,
+                    "limit": limit,
+                },
+            )
             return jsonify(result)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
-    
-    @app.route('/api/nks/entity/<entity_id>')
+
+    @app.route("/api/nks/entity/<entity_id>")
     def nks_entity_details(entity_id):
         """Get entity details"""
         if nks_bridge is None:
             return jsonify({"error": "NKS Bridge not available"}), 503
-        
+
         try:
-            result = nks_bridge.execute_tool('nks_get_entity_details', {
-                'entity_id': entity_id
-            })
+            result = nks_bridge.execute_tool("nks_get_entity_details", {"entity_id": entity_id})
             return jsonify(result)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
-    
-    @app.route('/api/nks/entity/<entity_id>/source')
+
+    @app.route("/api/nks/entity/<entity_id>/source")
     def nks_entity_source(entity_id):
         """Get entity source code"""
         if nks_bridge is None:
             return jsonify({"error": "NKS Bridge not available"}), 503
-        
+
         try:
-            result = nks_bridge.execute_tool('nks_get_entity_source', {
-                'entity_id': entity_id
-            })
+            result = nks_bridge.execute_tool("nks_get_entity_source", {"entity_id": entity_id})
             return jsonify(result)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
-    
-    @app.route('/api/nks/stats')
+
+    @app.route("/api/nks/stats")
     def nks_stats():
         """Get NKS statistics"""
         if nks_bridge is None:
             return jsonify({"error": "NKS Bridge not available"}), 503
-        
+
         try:
-            result = nks_bridge.execute_tool('nks_get_stats', {})
+            result = nks_bridge.execute_tool("nks_get_stats", {})
             return jsonify(result)
         except Exception as e:
             return jsonify({"error": str(e)}), 500

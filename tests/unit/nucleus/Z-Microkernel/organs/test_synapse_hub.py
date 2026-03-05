@@ -19,10 +19,7 @@ Synapse Hub 完整单元测试
 目标覆盖率：85%+
 """
 
-import importlib
 import json
-import sys
-from pathlib import Path
 
 import pytest
 

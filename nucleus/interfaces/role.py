@@ -9,9 +9,11 @@ Summary: "Role and Soul Interfaces for B-OS"
 ---
 """
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
 from dataclasses import dataclass, field
+from typing import Any
+
 
 class IRole(ABC):
     """Interface for Roles (Soul)"""
@@ -26,15 +28,17 @@ class IRole(ABC):
     def permissions(self) -> Any:
         pass
 
+
 @dataclass
 class SoulSchema:
     """
     Schema for Soul configuration.
     Defines the identity, characteristics, and capabilities of a role.
     """
-    identity: Dict[str, str] = field(default_factory=dict)
-    characteristics: Dict[str, Any] = field(default_factory=dict)
-    capabilities: List[str] = field(default_factory=list)
+
+    identity: dict[str, str] = field(default_factory=dict)
+    characteristics: dict[str, Any] = field(default_factory=dict)
+    capabilities: list[str] = field(default_factory=list)
     version: str = "1.0.0"
 
     def __post_init__(self):
@@ -44,16 +48,18 @@ class SoulSchema:
         if "constraints" not in self.characteristics:
             self.characteristics["constraints"] = []
 
+
 class Role(IRole):
     """
     Concrete implementation of Role supporting Soul injection and dynamic features.
     """
-    def __init__(self, soul_data: Dict[str, Any]):
+
+    def __init__(self, soul_data: dict[str, Any]):
         self.soul = SoulSchema(
             identity=soul_data.get("identity", {}),
             characteristics=soul_data.get("characteristics", {}),
             capabilities=soul_data.get("capabilities", []),
-            version=soul_data.get("version", "1.0.0")
+            version=soul_data.get("version", "1.0.0"),
         )
 
     @property
@@ -66,7 +72,7 @@ class Role(IRole):
         return self.soul.characteristics.get("constraints", [])
 
     @property
-    def capabilities(self) -> List[str]:
+    def capabilities(self) -> list[str]:
         return self.soul.capabilities
 
     def update_trait(self, key: str, value: Any):

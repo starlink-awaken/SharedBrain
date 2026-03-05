@@ -25,7 +25,7 @@ import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 try:
     from cryptography.hazmat.primitives import hashes, serialization
@@ -65,13 +65,13 @@ class DomainCredentials:
     domain_id: str
     domain_name: str
     secret_key: str
-    public_key: Optional[str] = None
-    private_key: Optional[str] = None
-    certificate: Optional[str] = None
+    public_key: str | None = None
+    private_key: str | None = None
+    certificate: str | None = None
     allowed_domains: list[str] = field(default_factory=list)
     auth_level: AuthLevel = AuthLevel.DOMAIN
     created_at: datetime = field(default_factory=datetime.now)
-    expires_at: Optional[datetime] = None
+    expires_at: datetime | None = None
     is_active: bool = True
 
     def is_expired(self) -> bool:
@@ -213,7 +213,7 @@ class DomainAuthenticator:
             logger.info(f"Unregistered domain: {domain_id}")
             return True
 
-    def get_credentials(self, domain_id: str) -> Optional[DomainCredentials]:
+    def get_credentials(self, domain_id: str) -> DomainCredentials | None:
         """获取域凭证"""
         with self._lock:
             return self._credentials.get(domain_id)
@@ -223,7 +223,7 @@ class DomainAuthenticator:
         source_domain_id: str,
         target_domain_id: str,
         payload: dict[str, Any] = None,
-    ) -> Optional[AuthToken]:
+    ) -> AuthToken | None:
         """
         颁发认证令牌
 
@@ -422,7 +422,7 @@ class DomainEncryptor:
         logger.info(f"Setup key for domain: {domain_id}")
         return key
 
-    def get_domain_key(self, domain_id: str) -> Optional[bytes]:
+    def get_domain_key(self, domain_id: str) -> bytes | None:
         """获取域密钥"""
         with self._lock:
             return self._domain_keys.get(domain_id)

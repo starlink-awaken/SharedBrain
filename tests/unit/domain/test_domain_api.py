@@ -56,7 +56,10 @@ class TestAPIEndpoint:
 
     def test_endpoint_creation(self):
         """测试端点创建"""
-        handler = lambda x: x
+
+        def handler(x):
+            return x
+
         endpoint = APIEndpoint(
             path="/users",
             method=APIMethod.POST,

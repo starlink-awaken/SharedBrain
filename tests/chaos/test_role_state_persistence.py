@@ -1,9 +1,13 @@
 # test_role_state_persistence.py
-import unittest
 import os
-import shutil
+import unittest
 from datetime import datetime, timezone
-from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState, SQLiteRoleRuntimeStateStorage
+
+from organs.D_Memory.organs.role_runtime_state import (
+    RoleRuntimeState,
+    SQLiteRoleRuntimeStateStorage,
+)
+
 
 class TestRoleStatePersistence(unittest.TestCase):
     """测试角色状态持久化与崩溃恢复"""
@@ -15,7 +19,7 @@ class TestRoleStatePersistence(unittest.TestCase):
         self.full_db_path = os.path.join(root, self.DB_PATH)
         if os.path.exists(self.full_db_path):
             os.remove(self.full_db_path)
-        
+
         self.storage = SQLiteRoleRuntimeStateStorage(db_path=self.DB_PATH)
 
     def test_save_and_recover(self):
@@ -27,16 +31,16 @@ class TestRoleStatePersistence(unittest.TestCase):
             current_task_id="task-101",
             session_id="session-xyz",
             last_active=datetime.now(timezone.utc),
-            version=5
+            version=5,
         )
-        
+
         # 1. 保存状态
         self.storage.save(state)
-        
+
         # 2. 模拟“重启”：创建一个新的存储实例，指向同一个 DB
         new_storage = SQLiteRoleRuntimeStateStorage(db_path=self.DB_PATH)
         recovered = new_storage.get(role_id)
-        
+
         # 3. 验证数据一致性
         self.assertIsNotNone(recovered)
         self.assertEqual(recovered.current_worker, "gemini-cli")
@@ -49,14 +53,15 @@ class TestRoleStatePersistence(unittest.TestCase):
         role_id = "test-executor"
         state1 = RoleRuntimeState(role_id=role_id, current_task_id="T1")
         self.storage.save(state1)
-        
+
         state2 = RoleRuntimeState(role_id=role_id, current_task_id="T2", version=2)
         self.storage.save(state2)
-        
+
         updated = self.storage.get(role_id)
         self.assertEqual(updated.current_task_id, "T2")
         self.assertEqual(updated.version, 2)
-        print(f"✅ 状态更新 (Upsert) 成功")
+        print("✅ 状态更新 (Upsert) 成功")
+
 
 if __name__ == "__main__":
     unittest.main()

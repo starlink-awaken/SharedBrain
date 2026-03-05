@@ -6,10 +6,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
-
-import requests
-
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
 sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))

@@ -1,11 +1,12 @@
 # test_async_lock_stress.py
-import unittest
 import asyncio
 import os
 import shutil
-import time
+import unittest
 from pathlib import Path
+
 from organs.D_Immunity.organs.resource_lock import ResourceLockRegistry
+
 
 class TestAsyncLockStress(unittest.TestCase):
     """压力测试：验证异步资源锁在高并发下的原子性与性能"""
@@ -16,7 +17,7 @@ class TestAsyncLockStress(unittest.TestCase):
             shutil.rmtree(self.test_root)
         self.test_root.mkdir()
         os.environ["BOS_ROOT"] = str(self.test_root)
-        
+
         # 确保数据库路径正确
         self.db_path = self.test_root / "nucleus/Z-Microkernel/data/resource_locks.db"
         self.registry = ResourceLockRegistry(db_path=str(self.db_path))
@@ -48,15 +49,16 @@ class TestAsyncLockStress(unittest.TestCase):
 
         loop = asyncio.get_event_loop()
         winners = loop.run_until_complete(run_test())
-        
-        print(f"📊 [LockStress] 参与抢锁 Agent 数: 20")
+
+        print("📊 [LockStress] 参与抢锁 Agent 数: 20")
         print(f"📊 [LockStress] 成功获得过锁的 Agent 数: {len(winners)}")
-        
+
         # 由于我们加了 memory lock 和 DB 事务，且每个 agent 拿到后都会 release
         # 在 gather 下，由于协程调度的特性，可能会有多个 agent 轮流拿到（如果执行够快）
         # 但在任意时刻，只有一个 agent 应该持有锁
         self.assertGreater(len(winners), 0)
         print("✅ 成功验证异步锁的原子性。")
+
 
 if __name__ == "__main__":
     unittest.main()

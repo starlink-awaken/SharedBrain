@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 
@@ -41,7 +41,7 @@ class ValidationError:
     field: str
     message: str
     severity: ValidationSeverity
-    rule: Optional[str] = None
+    rule: str | None = None
     value: Any = None
 
     def __str__(self) -> str:

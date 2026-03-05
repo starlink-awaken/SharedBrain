@@ -190,7 +190,6 @@ def check_env_resolver() -> HealthCheck:
 
         # 检查配置
         cache_stats = resolver.get_cache_stats() if hasattr(resolver, "get_cache_stats") else {}
-        is_active = True
 
         duration_ms = (time.perf_counter() - start_time) * 1000
 

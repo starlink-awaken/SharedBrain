@@ -24,7 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from queue import Empty, Queue
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ class Event:
     topic: str
     data: Any
     timestamp: datetime = field(default_factory=datetime.now)
-    source: Optional[str] = None
+    source: str | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -105,7 +105,7 @@ class ConfigBus:
 
         # 后台线程
         self._running = False
-        self._worker_thread: Optional[threading.Thread] = None
+        self._worker_thread: threading.Thread | None = None
 
         # 锁
         self._lock = threading.Lock()

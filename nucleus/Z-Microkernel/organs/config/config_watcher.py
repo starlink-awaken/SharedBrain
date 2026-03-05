@@ -23,7 +23,6 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from threading import Event, Thread
-from typing import Optional
 
 from watchdog.events import (
     FileSystemEvent,
@@ -47,7 +46,7 @@ class ConfigChangedEvent:
     path: Path
     change_type: ChangeType
     timestamp: datetime = field(default_factory=datetime.now)
-    data: Optional[dict] = None
+    data: dict | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -123,7 +122,7 @@ class ConfigWatcher:
         self.debounce_seconds = debounce_seconds
 
         # Observer 实例
-        self._observer: Optional[Observer] = None
+        self._observer: Observer | None = None
 
         # 监听的目录
         self._watched_dirs: set[Path] = set()
@@ -133,7 +132,7 @@ class ConfigWatcher:
 
         # 运行状态
         self._running = False
-        self._handler: Optional[ConfigChangeHandler] = None
+        self._handler: ConfigChangeHandler | None = None
 
     def watch(self, directory: str):
         """

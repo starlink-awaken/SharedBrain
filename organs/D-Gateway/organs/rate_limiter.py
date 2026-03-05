@@ -17,7 +17,6 @@ Summary: 'D-Gateway Token Bucket Rate Limiter'
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass
@@ -32,9 +31,9 @@ class RateLimitConfig:
         burst: 突发请求数
     """
 
-    requests_per_second: Optional[int] = None
-    requests_per_minute: Optional[int] = None
-    requests_per_hour: Optional[int] = None
+    requests_per_second: int | None = None
+    requests_per_minute: int | None = None
+    requests_per_hour: int | None = None
     burst: int = 10
 
     def get_primary_limit(self) -> tuple:
@@ -239,7 +238,7 @@ class RateLimiter:
 
             return self._buckets[key]
 
-    def get_bucket_info(self, client_ip: str, route_path: str) -> Optional[dict]:
+    def get_bucket_info(self, client_ip: str, route_path: str) -> dict | None:
         """
         获取限流桶信息
 
@@ -284,7 +283,7 @@ class RateLimiter:
 
 
 # 全局单例 (可选)
-_global_rate_limiter: Optional[RateLimiter] = None
+_global_rate_limiter: RateLimiter | None = None
 
 
 def get_rate_limiter() -> RateLimiter:

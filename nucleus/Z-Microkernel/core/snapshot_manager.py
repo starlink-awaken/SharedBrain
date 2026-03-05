@@ -28,7 +28,7 @@ import time
 from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -58,7 +58,7 @@ class SnapshotInfo:
         backend: StorageBackend,
         created_at: datetime,
         size_bytes: int = 0,
-        metadata: Optional[dict[str, Any]] = None,
+        metadata: dict[str, Any] | None = None,
     ):
         self.snapshot_id = snapshot_id
         self.source_path = source_path
@@ -131,7 +131,7 @@ class SnapshotManager(IOrgan):
         self._lock = threading.RLock()
 
         # Cache detected backend
-        self._detected_backend: Optional[StorageBackend] = None
+        self._detected_backend: StorageBackend | None = None
 
         # Initialize and expose detected backend as property
         self.backend = self._detect_optimal_backend(str(self.snapshot_base_dir))
@@ -448,7 +448,7 @@ class SnapshotManager(IOrgan):
             elapsed = time.time() - start_time
             return False, elapsed
 
-    def _get_latest_snapshot_for_source(self, source_path: str) -> Optional[SnapshotInfo]:
+    def _get_latest_snapshot_for_source(self, source_path: str) -> SnapshotInfo | None:
         """Get most recent snapshot for given source path"""
         conn = self._get_connection()
         try:
@@ -480,9 +480,9 @@ class SnapshotManager(IOrgan):
     def create_snapshot(
         self,
         source_path: str,
-        snapshot_id: Optional[str] = None,
-        backend: Optional[StorageBackend] = None,
-        metadata: Optional[dict[str, Any]] = None,
+        snapshot_id: str | None = None,
+        backend: StorageBackend | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> SnapshotInfo:
         """
         Create snapshot (automatically select optimal strategy)
@@ -604,7 +604,7 @@ class SnapshotManager(IOrgan):
     def rollback(
         self,
         snapshot_id: str,
-        target_path: Optional[str] = None,
+        target_path: str | None = None,
         force: bool = False,
     ) -> dict[str, Any]:
         """
@@ -698,8 +698,8 @@ class SnapshotManager(IOrgan):
 
     def cleanup_old_snapshots(
         self,
-        source_path: Optional[str] = None,
-        retention_days: Optional[int] = None,
+        source_path: str | None = None,
+        retention_days: int | None = None,
         keep_min_count: int = 3,
         dry_run: bool = False,
     ) -> dict[str, Any]:
@@ -813,7 +813,7 @@ class SnapshotManager(IOrgan):
 
     def list_snapshots(
         self,
-        source_path: Optional[str] = None,
+        source_path: str | None = None,
         active_only: bool = True,
     ) -> list[SnapshotInfo]:
         """
@@ -858,7 +858,7 @@ class SnapshotManager(IOrgan):
         finally:
             conn.close()
 
-    def get_snapshot(self, snapshot_id: str) -> Optional[SnapshotInfo]:
+    def get_snapshot(self, snapshot_id: str) -> SnapshotInfo | None:
         """Get detailed info for specified snapshot"""
         conn = self._get_connection()
         try:
@@ -991,7 +991,7 @@ class SnapshotManager(IOrgan):
             conn.close()
 
 
-def get_snapshot_manager(snapshot_base_dir: Optional[str] = None, **kwargs) -> SnapshotManager:
+def get_snapshot_manager(snapshot_base_dir: str | None = None, **kwargs) -> SnapshotManager:
     """
     Get snapshot manager instance (factory function)
 

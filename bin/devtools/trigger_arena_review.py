@@ -1,7 +1,5 @@
-import re
-
-path = 'organs/D-Execution/organs/agent_orchestrator.py'
-with open(path, 'r') as f:
+path = "organs/D-Execution/organs/agent_orchestrator.py"
+with open(path) as f:
     content = f.read()
 
 # 1. 在 ArterialOrchestrator.__init__ 中初始化 ArenaEngine
@@ -21,7 +19,9 @@ new_init_arena = """
             logger.warning(f"⚠️ [Orchestrator] ArenaEngine 初始化失败: {e}")
 """
 
-content = content.replace("self._master_worker = None", "self._master_worker = None" + new_init_arena)
+content = content.replace(
+    "self._master_worker = None", "self._master_worker = None" + new_init_arena
+)
 
 # 2. 在 execute_symphony 结束处触发 review
 final_trigger_code = """
@@ -41,8 +41,11 @@ final_trigger_code = """
 
         print(f"🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")"""
 
-content = content.replace("        print(f\"🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}\")", final_trigger_code)
+content = content.replace(
+    '        print(f"🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")',
+    final_trigger_code,
+)
 
-with open(path, 'w') as f:
+with open(path, "w") as f:
     f.write(content)
 print("Updated ArterialOrchestrator to trigger Arena Final Review")

@@ -24,7 +24,7 @@ import threading
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from enum import Enum
-from typing import Any, Optional, TypeVar
+from typing import Any, TypeVar
 
 logger = logging.getLogger(__name__)
 
@@ -142,7 +142,7 @@ class DIContainer(IDIContainer):
         self._singletons: dict[str, Any] = {}
         self._scoped_services: dict[str, dict[str, Any]] = {}
         self._lock = threading.RLock()
-        self._current_scope: Optional[str] = None
+        self._current_scope: str | None = None
         self._disposed = False
 
     def register(
@@ -301,7 +301,7 @@ class DIContainer(IDIContainer):
                         logger.error(f"Error disposing {service}: {e}")
 
             # 清理作用域服务
-            for scope, services in list(self._scoped_services.items()):
+            for _scope, services in list(self._scoped_services.items()):
                 for service, instance in list(services.items()):
                     if hasattr(instance, "dispose"):
                         try:
@@ -402,7 +402,7 @@ class DIContainer(IDIContainer):
         with self._lock:
             return list(self._services.keys())
 
-    def get_service_info(self, service: str) -> Optional[dict[str, Any]]:
+    def get_service_info(self, service: str) -> dict[str, Any] | None:
         """
         获取服务信息
 
@@ -451,7 +451,7 @@ class ScopedLifecycleManager(LifecycleManager):
     def __init__(self, container: DIContainer, scope: str):
         self._container = container
         self._scope = scope
-        self._previous_scope: Optional[str] = None
+        self._previous_scope: str | None = None
 
     def __enter__(self) -> "ScopedLifecycleManager":
         self._previous_scope = self._container._current_scope

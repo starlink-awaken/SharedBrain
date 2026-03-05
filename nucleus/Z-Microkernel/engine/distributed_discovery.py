@@ -16,7 +16,6 @@ Tags:
 import os
 import socket
 import time
-from typing import Optional
 
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
 
@@ -29,7 +28,7 @@ class DistributedDiscovery:
 
     REGISTRY_DB = "nucleus/Z-Microkernel/data/discovery.db"
 
-    def __init__(self, node_id: Optional[str] = None):
+    def __init__(self, node_id: str | None = None):
         self.node_id = node_id or socket.gethostname()
         self.db_path = os.path.abspath(
             os.path.join(os.environ.get("BOS_ROOT", "."), self.REGISTRY_DB)

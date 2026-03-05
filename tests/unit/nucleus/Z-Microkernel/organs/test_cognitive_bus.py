@@ -11,39 +11,44 @@
 
 import sys
 from pathlib import Path
+
 import pytest
 
 # ── 标准导入 ─────────────────────────────────────────────────
 
 try:
     # 尝试从 engine 包导入 (如果 organs/D-Execution/organs 在 sys.path)
-    from engine.cognitive_bus import CognitiveBus, Bus
+    from engine.cognitive_bus import Bus, CognitiveBus
 except ImportError:
     # 兼容性回退
     root_path = Path(__file__).parent.parent.parent.parent
-    
+
     # organs/D-Execution/organs/engine
     engine_path = root_path / "organs/D-Execution/organs/engine"
     if str(engine_path) not in sys.path:
         sys.path.insert(0, str(engine_path))
-        
-    from cognitive_bus import CognitiveBus, Bus
+
+    from cognitive_bus import Bus, CognitiveBus
+
 
 def test_cognitive_bus_importable():
     assert CognitiveBus is not None
     assert Bus is not None
 
+
 def test_version_at_least_1_2():
-    import re
     # Check version in the source file of the imported class
     import inspect
+    import re
+
     src_file = inspect.getfile(CognitiveBus)
     src = Path(src_file).read_text()
-    
+
     m = re.search(r"Version:\s+(\d+\.\d+)", src)
     assert m, "Version field not found"
     major, minor = int(m.group(1).split(".")[0]), int(m.group(1).split(".")[1])
     assert (major, minor) >= (1, 2), f"Expected >= v1.2, got v{m.group(1)}"
+
 
 def test_set_persona_valid(tmp_path, monkeypatch):
     monkeypatch.setenv("BOS_ROOT", str(tmp_path))
@@ -53,11 +58,13 @@ def test_set_persona_valid(tmp_path, monkeypatch):
     bus.set_persona("@Sage")
     assert bus.active_persona == "@Sage"
 
+
 def test_set_persona_invalid(tmp_path, monkeypatch):
     monkeypatch.setenv("BOS_ROOT", str(tmp_path))
     bus = CognitiveBus()
     with pytest.raises(ValueError, match="Unknown persona"):
         bus.set_persona("@Ghost")
+
 
 def test_think_possession_mode_returns_none(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("BOS_ROOT", str(tmp_path))

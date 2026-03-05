@@ -26,7 +26,9 @@ class TestHookRegistration:
 
     def test_hook_registration_creation(self):
         """测试钩子注册信息创建"""
-        handler = lambda op: True
+
+        def handler(op):
+            return True
 
         registration = HookRegistration(
             phase=HookPhase.PRE_WRITE,

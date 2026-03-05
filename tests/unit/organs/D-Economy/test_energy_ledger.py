@@ -11,8 +11,9 @@ Tags:
 - auto-metadata
 ---
 """
-import sys
 import os
+import sys
+
 sys.path.insert(0, "organs/D-Economy/organs")
 
 
@@ -30,7 +31,6 @@ EnergyLedger 单元测试
 测试能量账本的核心功能
 """
 
-import os
 import tempfile
 
 import pytest
@@ -67,12 +67,12 @@ class TestEnergyLedger:
         # 测试余额不足
         # 手动设置余额为0
         with ledger._get_connection() as conn:
-             # Insert a record that sets balance to 0
-             conn.execute(
-                 "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) VALUES (?, ?, ?, ?, ?)",
-                 ("@system", "RESET", 0, 0, "test_reset")
-             )
-             conn.commit()
+            # Insert a record that sets balance to 0
+            conn.execute(
+                "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) VALUES (?, ?, ?, ?, ?)",
+                ("@system", "RESET", 0, 0, "test_reset"),
+            )
+            conn.commit()
 
         # 尝试扣费 (非应急操作，应失败)
         # UNKNOWN_OP不在EMERGENCY_ELIGIBLE_OPS中，且余额为0，应抛出异常
@@ -82,7 +82,11 @@ class TestEnergyLedger:
         except Exception as e:
             # Check for the exception class name in string representation if class not imported
             # Or better, check type name
-            assert "InsufficientEnergyError" in str(type(e).__name__) or "InsufficientEnergyError" in str(e), f"应捕获InsufficientEnergyError，实际为{type(e)}"
+            assert "InsufficientEnergyError" in str(
+                type(e).__name__
+            ) or "InsufficientEnergyError" in str(
+                e
+            ), f"应捕获InsufficientEnergyError，实际为{type(e)}"
 
     def test_tax_rates(self, ledger):
         """测试税费率计算"""
@@ -114,8 +118,8 @@ class TestEnergyLedger:
         with ledger._get_connection() as conn:
             history = conn.execute(
                 "SELECT * FROM eu_ledger WHERE agent_id = ? ORDER BY timestamp DESC LIMIT 10",
-                ("@test_user",)
+                ("@test_user",),
             ).fetchall()
-        
+
         assert len(history) >= 1
         assert history[0]["operation"] == "EVOLUTION_COMMIT"

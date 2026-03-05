@@ -742,7 +742,7 @@ def run_req(args):
 
     elif args.req_command == "list":
         print("\n📋 需求列表:")
-        for req_id, req in manager.requirements.items():
+        for _req_id, req in manager.requirements.items():
             status_str = f"[{req.status.value.upper()}]"
             print(f"  {status_str} {req.id}: {req.title} ({req.type.value})")
         print(f"\n总计: {len(manager.requirements)} 个需求")

@@ -30,7 +30,6 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Optional
 
 
 class RequirementStatus(Enum):
@@ -70,18 +69,18 @@ class Requirement:
     # 元数据
     created_at: float = field(default_factory=lambda: datetime.now().timestamp())
     updated_at: float = field(default_factory=lambda: datetime.now().timestamp())
-    author: Optional[str] = None
+    author: str | None = None
     priority: str = "P2"  # P0/P1/P2
 
     # 追踪
-    parent_id: Optional[str] = None  # 父需求 ID
+    parent_id: str | None = None  # 父需求 ID
     child_ids: list[str] = field(default_factory=list)  # 子需求 ID
     related_code_entities: list[str] = field(default_factory=list)  # 关联的代码实体
     related_tests: list[str] = field(default_factory=list)  # 关联的测试
 
     # 来源
-    source_file: Optional[Path] = None
-    source_line: Optional[int] = None
+    source_file: Path | None = None
+    source_line: int | None = None
 
 
 @dataclass
@@ -108,7 +107,7 @@ class RequirementManager:
         title: str,
         req_type: RequirementType,
         description: str,
-        author: Optional[str] = None,
+        author: str | None = None,
         priority: str = "P2",
     ) -> Requirement:
         """创建新需求"""
@@ -129,7 +128,7 @@ class RequirementManager:
         print(f"✅ 需求已创建: {req_id} - {title}")
         return req
 
-    def update_requirement(self, req_id: str, **kwargs) -> Optional[Requirement]:
+    def update_requirement(self, req_id: str, **kwargs) -> Requirement | None:
         """更新需求"""
         if req_id not in self.requirements:
             print(f"❌ 需求不存在: {req_id}")
@@ -174,7 +173,7 @@ class RequirementManager:
         print(f"✅ 需求 {req_id} 关联到测试: {test_id}")
         return True
 
-    def change_status(self, req_id: str, new_status: RequirementStatus) -> Optional[Requirement]:
+    def change_status(self, req_id: str, new_status: RequirementStatus) -> Requirement | None:
         """变更需求状态"""
         if req_id not in self.requirements:
             print(f"❌ 需求不存在: {req_id}")

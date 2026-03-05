@@ -11,8 +11,9 @@ Tags:
 - auto-metadata
 ---
 """
-import sys
 import os
+import sys
+
 sys.path.insert(0, "organs/D-Immunity/organs")
 
 
@@ -29,7 +30,6 @@ sys.path.insert(0, "organs/D-Immunity/organs")
 ImmunityGuard 单元测试
 测试沙盒隔离与威胁检测机制
 """
-import os
 import tempfile
 
 import pytest

@@ -22,7 +22,6 @@ ADR 管理工具
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 
 class ADRManager:
@@ -55,7 +54,7 @@ class ADRManager:
 
         return max(numbers) + 1 if numbers else 1
 
-    def create(self, title: str, author: Optional[str] = None) -> str:
+    def create(self, title: str, author: str | None = None) -> str:
         """创建新的 ADR"""
         number = self.get_next_number()
         adr_id = f"ADR-{number:04d}"
@@ -205,7 +204,7 @@ class ADRManager:
 
         return adrs
 
-    def show(self, adr_id: str) -> Optional[str]:
+    def show(self, adr_id: str) -> str | None:
         """显示指定 ADR 内容"""
         adr_file = self.adr_dir / f"{adr_id}.md"
 

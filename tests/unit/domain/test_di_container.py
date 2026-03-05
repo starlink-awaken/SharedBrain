@@ -340,10 +340,10 @@ class TestScopedLifecycleManager:
         """测试嵌套作用域"""
         container = DIContainer()
 
-        with container.lifecycle("outer") as outer:
+        with container.lifecycle("outer"):
             assert container._current_scope == "outer"
 
-            with container.lifecycle("inner") as inner:
+            with container.lifecycle("inner"):
                 assert container._current_scope == "inner"
 
             assert container._current_scope == "outer"
@@ -364,7 +364,7 @@ class TestScopedLifecycleManager:
 
         try:
             with container.lifecycle("scope") as scope:
-                service = scope.resolve("service")
+                scope.resolve("service")
                 raise ValueError("Test exception")
         except ValueError:
             pass

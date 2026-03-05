@@ -42,7 +42,7 @@ import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # Setup paths
 BOS_ROOT = Path(__file__).parent.parent.parent.parent
@@ -83,8 +83,8 @@ class HarnessController:
 
     def __init__(
         self,
-        config_path: Optional[str] = None,
-        snapshot_base_dir: Optional[str] = None,
+        config_path: str | None = None,
+        snapshot_base_dir: str | None = None,
         enable_metrics: bool = True,
         enable_logging: bool = True,
     ):
@@ -140,7 +140,7 @@ class HarnessController:
         self.status = "ACTIVE"
         self._log_event("harness_initialized", {"version": self.version})
 
-    def _create_llm_provider(self) -> Optional[Callable[[str], str]]:
+    def _create_llm_provider(self) -> Callable[[str], str] | None:
         """创建LLM Provider函数"""
         provider_type = self.config.get("output_reshaper.llm_provider", "ollama")
 
@@ -180,7 +180,7 @@ class HarnessController:
         self,
         tool_id: str,
         action: str,
-        params: Optional[dict[str, Any]] = None,
+        params: dict[str, Any] | None = None,
         reshape_output: bool = True,
         max_output_tokens: int = 2000,
     ) -> dict[str, Any]:
@@ -263,7 +263,7 @@ class HarnessController:
     def create_snapshot(
         self,
         source_path: str,
-        metadata: Optional[dict[str, Any]] = None,
+        metadata: dict[str, Any] | None = None,
     ) -> SnapshotInfo:
         """
         创建快照
@@ -291,7 +291,7 @@ class HarnessController:
     def rollback(
         self,
         snapshot_id: str,
-        target_path: Optional[str] = None,
+        target_path: str | None = None,
         force: bool = False,
     ) -> dict[str, Any]:
         """
@@ -326,7 +326,7 @@ class HarnessController:
         self,
         model_path: str,
         model_id: str,
-        expected_hash: Optional[str] = None,
+        expected_hash: str | None = None,
     ) -> ValidationResult:
         """
         验证模型签名
@@ -360,7 +360,7 @@ class HarnessController:
     def reshape_output(
         self,
         output: str,
-        force_strategy: Optional[str] = None,
+        force_strategy: str | None = None,
     ) -> ReshapeResult:
         """
         整形输出
@@ -422,12 +422,12 @@ class HarnessController:
 # 全局实例 (单例模式)
 # =============================================================================
 
-_harness_controller: Optional[HarnessController] = None
+_harness_controller: HarnessController | None = None
 
 
 def get_harness_controller(
-    config_path: Optional[str] = None,
-    snapshot_base_dir: Optional[str] = None,
+    config_path: str | None = None,
+    snapshot_base_dir: str | None = None,
 ) -> HarnessController:
     """
     获取全局 HarnessController 实例 (单例)
@@ -464,7 +464,7 @@ def reset_harness_controller() -> None:
 def call_tool(
     tool_id: str,
     action: str,
-    params: Optional[dict[str, Any]] = None,
+    params: dict[str, Any] | None = None,
     **kwargs,
 ) -> dict[str, Any]:
     """便捷函数: 调用工具"""

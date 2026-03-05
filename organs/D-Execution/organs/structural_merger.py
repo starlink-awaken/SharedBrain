@@ -19,7 +19,7 @@ import os
 import shutil
 from collections import OrderedDict
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 
 class StructuralMerger:
@@ -28,7 +28,7 @@ class StructuralMerger:
     支持基于 AST 的 Python 代码结构化合并。
     """
 
-    def __init__(self, master_root: Optional[Path] = None):
+    def __init__(self, master_root: Path | None = None):
         self.master_root = master_root or Path(os.environ.get("BOS_ROOT", os.getcwd()))
 
     def merge_staging(self, staging_path: Path) -> dict[str, Any]:

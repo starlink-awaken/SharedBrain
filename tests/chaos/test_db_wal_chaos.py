@@ -1,11 +1,11 @@
 # test_db_wal_chaos.py
-import unittest
 import os
 import threading
 import time
-import shutil
-from pathlib import Path
+import unittest
+
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+
 
 class TestDBWALChaos(unittest.TestCase):
     """混沌测试：验证 SQLite WAL 模式下的并发写入稳定性"""
@@ -17,7 +17,7 @@ class TestDBWALChaos(unittest.TestCase):
         self.db_path = os.path.join(root, self.TEST_DB)
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
-        
+
         # 初始化架构
         schema = """
         CREATE TABLE IF NOT EXISTS chaos_events (
@@ -69,19 +69,20 @@ class TestDBWALChaos(unittest.TestCase):
             t.join()
 
         duration = time.time() - start_time
-        
+
         # 验证所有线程成功
         self.assertEqual(len(results), thread_count)
         self.assertTrue(all(results), "部分线程写入失败（可能发生了锁死）")
-        
+
         # 验证记录总数
         conn = PersistenceProvider.get_connection(self.db_path)
         count = conn.execute("SELECT COUNT(*) FROM chaos_events").fetchone()[0]
         conn.close()
-        
+
         expected = thread_count * writes_per_thread
         print(f"✅ 并发测试通过: 成功写入 {count}/{expected} 条记录，耗时 {duration:.2f}s")
         self.assertEqual(count, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

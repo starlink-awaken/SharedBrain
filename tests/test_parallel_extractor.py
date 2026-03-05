@@ -46,10 +46,10 @@ def sample_python_files(tmp_path: Path) -> list[str]:
 
 class SampleClass{i}:
     """A sample class."""
-    
+
     def method_a(self):
         pass
-    
+
     def method_b(self):
         pass
 
@@ -188,16 +188,12 @@ class TestParallelExtractor:
         # Some files may succeed even with errors due to error handling
         assert len(result.failed) >= 0  # Graceful error handling
 
-    def test_extract_batch_parallel_vs_sequential(
-        self, sample_python_files: list[str]
-    ):
+    def test_extract_batch_parallel_vs_sequential(self, sample_python_files: list[str]):
         """Test that parallel and sequential extraction produce same results."""
         parallel_extractor = ParallelExtractor(max_workers=2)
 
         # Parallel extraction
-        parallel_result = parallel_extractor.extract_batch(
-            sample_python_files, show_progress=False
-        )
+        parallel_result = parallel_extractor.extract_batch(sample_python_files, show_progress=False)
 
         # Sequential extraction
         sequential_result = parallel_extractor.extract_batch_sequential(
@@ -230,7 +226,9 @@ class TestParallelExtractor:
         assert error is not None  # Should have error for non-existent file
         assert len(entities) == 0
 
-    def test_stats_tracking(self, parallel_extractor: ParallelExtractor, sample_python_files: list[str]):
+    def test_stats_tracking(
+        self, parallel_extractor: ParallelExtractor, sample_python_files: list[str]
+    ):
         """Test statistics tracking."""
         parallel_extractor.reset_stats()
 

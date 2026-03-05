@@ -37,17 +37,17 @@ import hashlib
 import json
 import os
 import random
-import sqlite3
 import sys
 import tempfile
 import time
 import tracemalloc
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
-from statistics import mean, median, stdev
-from typing import Any, Callable
+from statistics import mean, median
+from typing import Any
 
 # Setup paths
 ROOT = Path(__file__).parent.parent.parent
@@ -58,19 +58,16 @@ sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
 
 # NKS Imports
 from organs.D_Memory.organs.nks.graph_store import (
-    CandidateEntity,
-    CandidateRelation,
     Entity,
     GraphStore,
-    Relation,
 )
 from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 from organs.D_Memory.organs.nks.tree_sitter_extractor import TreeSitterExtractor
 
-
 # =============================================================================
 # Data Classes for Benchmark Results
 # =============================================================================
+
 
 @dataclass
 class SystemInfo:
@@ -158,8 +155,7 @@ class BenchmarkReport:
                 for k, v in self.indexing.items()
             },
             "queries": {
-                k: asdict(v) if isinstance(v, QueryResult) else v
-                for k, v in self.queries.items()
+                k: asdict(v) if isinstance(v, QueryResult) else v for k, v in self.queries.items()
             },
             "memory": asdict(self.memory),
         }
@@ -168,6 +164,7 @@ class BenchmarkReport:
 # =============================================================================
 # Benchmark Runner
 # =============================================================================
+
 
 class NKSBenchmark:
     """NKS Performance Benchmark Suite."""
@@ -190,8 +187,7 @@ class NKSBenchmark:
             f
             for f in self.python_files
             if not any(
-                part.startswith(".")
-                or part in ["__pycache__", "venv", ".venv", "node_modules"]
+                part.startswith(".") or part in ["__pycache__", "venv", ".venv", "node_modules"]
                 for part in f.parts
             )
         ]
@@ -273,9 +269,7 @@ class NKSBenchmark:
         elapsed = time.perf_counter() - start
         return result, elapsed
 
-    def benchmark_sequential_extraction(
-        self, sample_size: int | None = None
-    ) -> ExtractionResult:
+    def benchmark_sequential_extraction(self, sample_size: int | None = None) -> ExtractionResult:
         """Benchmark sequential extraction.
 
         Args:
@@ -298,9 +292,7 @@ class NKSBenchmark:
         for file_path in files:
             try:
                 content = file_path.read_text(encoding="utf-8", errors="ignore")
-                result = self.extractor.extract_from_file(
-                    content, str(file_path), "python"
-                )
+                result = self.extractor.extract_from_file(content, str(file_path), "python")
                 total_entities += len(result.entities)
                 total_relations += len(result.relations)
             except Exception as e:
@@ -394,9 +386,7 @@ class NKSBenchmark:
             for file_path in self.python_files:
                 try:
                     content = file_path.read_text(encoding="utf-8", errors="ignore")
-                    result = self.extractor.extract_from_file(
-                        content, str(file_path), "python"
-                    )
+                    result = self.extractor.extract_from_file(content, str(file_path), "python")
 
                     # Store entities
                     for candidate in result.entities:
@@ -446,9 +436,7 @@ class NKSBenchmark:
             for file_path in changed_files:
                 try:
                     content = file_path.read_text(encoding="utf-8", errors="ignore")
-                    result = self.extractor.extract_from_file(
-                        content, str(file_path), "python"
-                    )
+                    result = self.extractor.extract_from_file(content, str(file_path), "python")
 
                     # Store entities (simulating incremental update)
                     for candidate in result.entities:
@@ -930,8 +918,7 @@ def generate_markdown_report(report: BenchmarkReport) -> str:
     if report.extraction and "sequential" in report.extraction:
         seq = report.extraction["sequential"]
         lines.append(
-            f"- Sequential extraction: **{seq.files_per_sec} files/sec** "
-            f"({seq.time_s}s total)"
+            f"- Sequential extraction: **{seq.files_per_sec} files/sec** " f"({seq.time_s}s total)"
         )
 
     if report.extraction:
@@ -939,9 +926,7 @@ def generate_markdown_report(report: BenchmarkReport) -> str:
         if par_keys:
             best_par = max(par_keys, key=lambda k: report.extraction[k].speedup)
             par_result = report.extraction[best_par]
-            lines.append(
-                f"- Best parallel speedup: **{par_result.speedup}x** with {best_par}"
-            )
+            lines.append(f"- Best parallel speedup: **{par_result.speedup}x** with {best_par}")
 
     if report.indexing and "incremental_10pct" in report.indexing:
         incr = report.indexing["incremental_10pct"]
@@ -986,21 +971,11 @@ Examples:
     )
 
     # Benchmark selection
-    parser.add_argument(
-        "--all", action="store_true", help="Run all benchmarks"
-    )
-    parser.add_argument(
-        "--extraction", action="store_true", help="Run extraction benchmarks"
-    )
-    parser.add_argument(
-        "--indexing", action="store_true", help="Run indexing benchmarks"
-    )
-    parser.add_argument(
-        "--queries", action="store_true", help="Run query benchmarks"
-    )
-    parser.add_argument(
-        "--memory", action="store_true", help="Run memory benchmarks"
-    )
+    parser.add_argument("--all", action="store_true", help="Run all benchmarks")
+    parser.add_argument("--extraction", action="store_true", help="Run extraction benchmarks")
+    parser.add_argument("--indexing", action="store_true", help="Run indexing benchmarks")
+    parser.add_argument("--queries", action="store_true", help="Run query benchmarks")
+    parser.add_argument("--memory", action="store_true", help="Run memory benchmarks")
 
     # Options
     parser.add_argument(
@@ -1036,9 +1011,7 @@ Examples:
         metavar="FILE",
         help="Write Markdown report to FILE",
     )
-    parser.add_argument(
-        "--quiet", "-q", action="store_true", help="Suppress console output"
-    )
+    parser.add_argument("--quiet", "-q", action="store_true", help="Suppress console output")
 
     return parser
 

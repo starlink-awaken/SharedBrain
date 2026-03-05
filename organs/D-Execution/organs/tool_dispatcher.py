@@ -151,12 +151,13 @@ class ToolDispatcher(BaseMembrane):
         try:
             # 1. 设置工作目录隔离
             sandbox_dir = params.get("_sandbox_dir") if params else None
-            
+
             # 2. 进程限制 (Unix only)
             def preexec_limits():
                 import os
+
                 try:
-                    os.nice(10) # 降低优先级
+                    os.nice(10)  # 降低优先级
                     # 若需极致安全，可使用 resource 模块限制内存 (需注意跨平台兼容性)
                 except Exception:
                     pass
@@ -166,9 +167,9 @@ class ToolDispatcher(BaseMembrane):
                 shell=True,
                 capture_output=True,
                 text=True,
-                timeout=spec.get("timeout", 60), # 默认缩短超时至 60s
+                timeout=spec.get("timeout", 60),  # 默认缩短超时至 60s
                 cwd=sandbox_dir,
-                preexec_fn=preexec_limits if sys.platform != "win32" else None
+                preexec_fn=preexec_limits if sys.platform != "win32" else None,
             )
 
             # 构建初始返回对象
@@ -178,20 +179,21 @@ class ToolDispatcher(BaseMembrane):
                 "data": raw_data,
                 "stderr": result.stderr,
                 "exit_code": result.returncode,
-                "affordance": ""
+                "affordance": "",
             }
-            
+
             # 引入输出整形器 (Cognitive Guardrails)
             try:
                 # 动态导入，避免循环依赖
                 sys.path.insert(0, os.path.dirname(__file__))
                 from output_reshaper import Reshaper
+
                 response = Reshaper.reshape(response, final_cmd)
             except ImportError as e:
                 print(f"⚠️ [ToolDispatcher] OutputReshaper not available: {e}")
-                
+
             return response
-            
+
         except subprocess.TimeoutExpired:
             return {
                 "status": "error",
@@ -199,10 +201,17 @@ class ToolDispatcher(BaseMembrane):
                 "stderr": "",
                 "message": f"Command timeout after {spec.get('timeout', 60)}s. Prevented potential hang.",
                 "exit_code": 124,
-                "affordance": "The command took too long and was killed. Consider simplifying the command, processing smaller batches, or increasing the timeout if this is a known long-running task."
+                "affordance": "The command took too long and was killed. Consider simplifying the command, processing smaller batches, or increasing the timeout if this is a known long-running task.",
             }
         except Exception as e:
-            return {"status": "error", "message": str(e), "exit_code": 1, "data": "", "stderr": "", "affordance": "Check system environment or syntax."}
+            return {
+                "status": "error",
+                "message": str(e),
+                "exit_code": 1,
+                "data": "",
+                "stderr": "",
+                "affordance": "Check system environment or syntax.",
+            }
 
     def _parse_output(self, stdout: str) -> Any:
         """尝试解析 JSON 输出，否则返回原始文本"""

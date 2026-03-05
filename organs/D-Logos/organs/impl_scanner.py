@@ -28,7 +28,6 @@ import ast
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
 
 
 @dataclass
@@ -44,16 +43,16 @@ class CodeEntity:
     # 位置信息
     source_file: Path  # 源文件
     line_number: int  # 行号
-    end_line: Optional[int] = None  # 结束行
+    end_line: int | None = None  # 结束行
 
     # 签名信息
     parameters: list[dict] = field(default_factory=list)
-    return_type: Optional[str] = None
+    return_type: str | None = None
     decorators: list[str] = field(default_factory=list)
     base_classes: list[str] = field(default_factory=list)
 
     # 文档字符串
-    docstring: Optional[str] = None
+    docstring: str | None = None
 
     # 依赖信息
     imports: list[str] = field(default_factory=list)
@@ -84,7 +83,7 @@ class ImplementationScanner:
     def __init__(self, root: Path):
         self.root = root
         self.entities: list[CodeEntity] = []
-        self.manifest: Optional[ImplementationManifest] = None
+        self.manifest: ImplementationManifest | None = None
 
     def scan(
         self, include_patterns: list[str] = None, exclude_patterns: list[str] = None
@@ -345,7 +344,7 @@ class ImplementationScanner:
 
         return parameters
 
-    def _extract_return_type(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> Optional[str]:
+    def _extract_return_type(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> str | None:
         """提取返回类型"""
         if hasattr(node, "returns") and node.returns:
             try:

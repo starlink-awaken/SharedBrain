@@ -33,8 +33,8 @@ except ImportError:
     memory_path = root_path / "organs/D-Memory/organs"
     if str(memory_path) not in sys.path:
         sys.path.insert(0, str(memory_path))
-    from archetype_loader import ArchetypeLoader, get_archetype_loader
-    from memory_manager import MemoryManager, _ConnectionPool
+    from archetype_loader import ArchetypeLoader
+    from memory_manager import MemoryManager
 
 
 # ── 共享 Fixture ─────────────────────────────────────────────────

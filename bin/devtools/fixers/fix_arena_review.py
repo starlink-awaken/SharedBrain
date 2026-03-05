@@ -1,13 +1,13 @@
 import re
 
-path = 'bin/devtools/arena_engine.py'
-with open(path, 'r') as f:
+path = "bin/devtools/arena_engine.py"
+with open(path) as f:
     content = f.read()
 
 # 1. 增加对 FactGraph 的依赖注入 (Lazy)
 review_logic = """
     # --- 全局审议机制 (Phase 4 Task 1) ---
-    
+
     def _get_fact_graph(self):
         \"\"\"获取事实图谱单例\"\"\"
         try:
@@ -31,19 +31,19 @@ review_logic = """
         graph = self._get_fact_graph()
         if not graph:
             return {"status": "error", "message": "FactGraph not available"}
-            
+
         # 1. 获取该愿景下的所有事实 (递归查询产物链)
         facts = graph.recursive_query(start_entity=vision_id, max_depth=5, direction="forward")
-        
+
         # 2. 统计审议指标
         artifacts = [f for f in facts if f['pred'] == 'produces']
         experiences = [f for f in facts if f['pred'] == 'learned']
         errors = [f for f in facts if f['pred'] == 'failed_with']
-        
+
         # 3. 计算智力密度初稿 (基于图谱节点)
         # 智力密度 ≈ (产物数 + 经验数) / (1 + 错误数)
         score = (len(artifacts) * 2.0 + len(experiences) * 1.5) / (1.0 + len(errors))
-        
+
         review_report = {
             "vision_id": vision_id,
             "audit_timestamp": time.time(),
@@ -56,7 +56,7 @@ review_logic = """
             "verdict": "PASSED" if score > 1.0 else "NEEDS_IMPROVEMENT",
             "critical_path": [f"{f['sub']} --({f['pred']})--> {f['obj']}" for f in facts[:10]]
         }
-        
+
         print(f"✅ [Arena] 全局审议完成。分形分值: {review_report['metrics']['holographic_score']}")
         return review_report
 """
@@ -64,11 +64,11 @@ review_logic = """
 if "def perform_final_review" not in content:
     # 插入到 ArenaEngine 类中
     # 找到 class ArenaEngine: 的位置
-    match = re.search(r'class ArenaEngine:', content)
+    match = re.search(r"class ArenaEngine:", content)
     if match:
-        insertion_point = content.find('def', match.end())
+        insertion_point = content.find("def", match.end())
         content = content[:insertion_point] + review_logic + "\n    " + content[insertion_point:]
-        with open(path, 'w') as f:
+        with open(path, "w") as f:
             f.write(content)
         print("Updated ArenaEngine with Final Review logic")
     else:

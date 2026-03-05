@@ -70,73 +70,50 @@ decision = policy.check_file_access("@Builder", "read", "bos://organs/**")
 """
 
 # Layer M: Memory Fabric
-from .agent_file_system import (
-    AgentFileSystem,
-    FileNode,
-    OperationLog,
-    Snapshot
-)
+from .agent_file_system import AgentFileSystem, FileNode, OperationLog, Snapshot
+from .axiom_extractor import AxiomExtractionResult, AxiomExtractor
+from .code_extractor import CodeExtractionResult, CodeExtractor
+
+# Extractors
+from .doc_extractor import DocExtractionResult, DocExtractor
 
 # Layer S: Structure Graph
-from .graph_store import (
-    GraphStore,
-    Entity,
-    Relation,
-    CandidateEntity,
-    CandidateRelation
-)
-from .graphusion_engine import (
-    GraphusionEngine,
-    FusionResult,
-    EntityMatcher,
-    ConflictResolution
-)
-from .impact_analyzer import (
-    ImpactAnalyzer,
-    ImpactReport
-)
-from .smart_test_selector import (
-    SmartTestSelector,
-    SelectionItem,
-    SelectionReport,
-    SelectionTestInfo,
-    SelectionHistoryRecord,
-)
+from .graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
+from .graphusion_engine import ConflictResolution, EntityMatcher, FusionResult, GraphusionEngine
+from .impact_analyzer import ImpactAnalyzer, ImpactReport
+
+# Incremental Indexer
+from .incremental_indexer import FileSignature, IncrementalIndexer, IndexingResult
+from .parallel_extractor import BatchExtractionResult, ParallelExtractor
 
 # Layer P: Policy Engine
 from .policy_parser import (
-    PolicyEngine,
-    SOULParser,
+    AccessDecision,
     AccessLevel,
-    Role,
-    PolicyRule,
     AccessRequest,
-    AccessDecision
-)
-
-# Extractors
-from .doc_extractor import DocExtractor, DocExtractionResult
-from .code_extractor import CodeExtractor, CodeExtractionResult
-from .tree_sitter_extractor import TreeSitterExtractor, TreeSitterExtractionResult
-from .axiom_extractor import AxiomExtractor, AxiomExtractionResult
-from .parallel_extractor import ParallelExtractor, BatchExtractionResult
-
-# Incremental Indexer
-from .incremental_indexer import (
-    IncrementalIndexer,
-    FileSignature,
-    IndexingResult
+    PolicyEngine,
+    PolicyRule,
+    Role,
+    SOULParser,
 )
 
 # Semantic Search
 from .semantic_search import (
-    SemanticSearchEngine,
-    EmbeddingManager,
     EmbeddingCache,
+    EmbeddingManager,
     SearchResult,
+    SemanticSearchEngine,
     create_semantic_search_engine,
     quick_search,
 )
+from .smart_test_selector import (
+    SelectionHistoryRecord,
+    SelectionItem,
+    SelectionReport,
+    SelectionTestInfo,
+    SmartTestSelector,
+)
+from .tree_sitter_extractor import TreeSitterExtractionResult, TreeSitterExtractor
 
 __all__ = [
     # Layer M
@@ -144,7 +121,6 @@ __all__ = [
     "FileNode",
     "OperationLog",
     "Snapshot",
-
     # Layer S
     "GraphStore",
     "Entity",
@@ -157,7 +133,6 @@ __all__ = [
     "ConflictResolution",
     "ImpactAnalyzer",
     "ImpactReport",
-
     # Smart Test Selector
     # Layer 2
     "SmartTestSelector",
@@ -173,7 +148,6 @@ __all__ = [
     "PolicyRule",
     "AccessRequest",
     "AccessDecision",
-
     # Extractors
     "DocExtractor",
     "DocExtractionResult",
@@ -183,16 +157,13 @@ __all__ = [
     "TreeSitterExtractionResult",
     "AxiomExtractor",
     "AxiomExtractionResult",
-
     # Parallel Processing
     "ParallelExtractor",
     "BatchExtractionResult",
-
     # Incremental Indexer
     "IncrementalIndexer",
     "FileSignature",
     "IndexingResult",
-
     # Semantic Search
     "SemanticSearchEngine",
     "EmbeddingManager",

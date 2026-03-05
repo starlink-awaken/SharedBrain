@@ -31,7 +31,7 @@ class RouteEntry:
 
     pattern: str
     target: str
-    handler: Optional[Callable]
+    handler: Callable | None
     metadata: dict = field(default_factory=dict)
     created_at: datetime = field(default_factory=datetime.now)
     updated_at: datetime = field(default_factory=datetime.now)
@@ -62,9 +62,7 @@ class Conflict:
 class Target:
     """目标处理器信息"""
 
-    def __init__(
-        self, identifier: str, handler: Optional[Callable], metadata: Optional[dict] = None
-    ):
+    def __init__(self, identifier: str, handler: Callable | None, metadata: dict | None = None):
         self.identifier = identifier
         self.handler = handler
         self.metadata = metadata or {}
@@ -192,7 +190,7 @@ class RouteRegistry(IRouteRegistry):
                 return True
             return False
 
-    def resolve(self, uri: str) -> Optional[Target]:
+    def resolve(self, uri: str) -> Target | None:
         """解析 URI"""
         with self._lock:
             # 1. 精确匹配
@@ -253,7 +251,7 @@ class RouteRegistry(IRouteRegistry):
 
         return conflicts
 
-    def _check_pattern_pair(self, p1: str, p2: str) -> Optional[Conflict]:
+    def _check_pattern_pair(self, p1: str, p2: str) -> Conflict | None:
         """检查两个模式的冲突"""
         # 精确重复
         if p1 == p2:

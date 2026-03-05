@@ -24,7 +24,7 @@ SharedBrain 统一异常体系
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 
 class ErrorSeverity(Enum):
@@ -65,8 +65,8 @@ class ErrorContext:
     category: ErrorCategory
     error_code: str
     details: dict[str, Any] = field(default_factory=dict)
-    correlation_id: Optional[str] = None
-    causation_id: Optional[str] = None
+    correlation_id: str | None = None
+    causation_id: str | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -115,9 +115,7 @@ class SharedBrainException(Exception):
         cause: 原始异常（如果有）
     """
 
-    def __init__(
-        self, message: str, context: ErrorContext = None, cause: Optional[Exception] = None
-    ):
+    def __init__(self, message: str, context: ErrorContext = None, cause: Exception | None = None):
         super().__init__(message)
         self.message = message
         self.cause = cause

@@ -23,7 +23,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -62,7 +62,7 @@ class HealthMonitor(IOrgan):
     - Trigger alerts for unhealthy components
     """
 
-    def __init__(self, config: Optional[dict[str, any]] = None):
+    def __init__(self, config: dict[str, any] | None = None):
         """
         Initialize the HealthMonitor.
 
@@ -86,7 +86,7 @@ class HealthMonitor(IOrgan):
         self.health_history: list[HealthCheckResult] = []
 
         # Threading for background monitoring
-        self.monitor_thread: Optional[threading.Thread] = None
+        self.monitor_thread: threading.Thread | None = None
         self.monitor_stop_event = threading.Event()
 
         # Initialize
@@ -226,7 +226,7 @@ class HealthMonitor(IOrgan):
                 if self.monitor_stop_event.wait(timeout=5):
                     break
 
-    def get_component_health(self, component_name: str) -> Optional[HealthCheckResult]:
+    def get_component_health(self, component_name: str) -> HealthCheckResult | None:
         """Get health result for a specific component."""
         # Find the most recent health check for this component
         for result in reversed(self.health_history):
@@ -235,7 +235,7 @@ class HealthMonitor(IOrgan):
         return None
 
     def get_health_history(
-        self, component_name: Optional[str] = None, limit: int = 10
+        self, component_name: str | None = None, limit: int = 10
     ) -> list[HealthCheckResult]:
         """Get health check history."""
         if component_name:
@@ -246,6 +246,6 @@ class HealthMonitor(IOrgan):
         return history[-limit:]
 
 
-def get_health_monitor(config: Optional[dict[str, any]] = None) -> HealthMonitor:
+def get_health_monitor(config: dict[str, any] | None = None) -> HealthMonitor:
     """Get a HealthMonitor instance."""
     return HealthMonitor(config)

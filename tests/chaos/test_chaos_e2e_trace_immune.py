@@ -1,15 +1,14 @@
 # test_chaos_e2e_trace_immune.py
-import unittest
 import os
 import shutil
-import time
-import json
 import sqlite3
+import unittest
 from pathlib import Path
-from nucleus.interfaces.bos_uri import BOSUri
+
 from nucleus.Z_Microkernel.engine.trace_provider import Tracer
-from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 from organs.D_Execution.organs.execution_coordinator import Coordinator
+from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
+
 
 class TestChaosE2E(unittest.TestCase):
     """
@@ -22,50 +21,54 @@ class TestChaosE2E(unittest.TestCase):
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
         self.test_root.mkdir()
-        
+
         # 建立目录结构
         (self.test_root / "organs/D-Immunity/data").mkdir(parents=True)
         (self.test_root / "organs/D-Memory/data").mkdir(parents=True)
-        
+
         os.environ["BOS_ROOT"] = str(self.test_root)
         os.environ["BOS_AGENT_ID"] = "agent-chaos-test"
-        
+
         # 初始化 Trace DB
         self.trace_db = self.test_root / "organs/D-Memory/data/traces.db"
         Tracer.db_path = str(self.trace_db)
         Tracer._init_db()
-        
+
         # 初始化 Immunity Guard
         self.audit_db = self.test_root / "organs/D-Immunity/data/audit_log.db"
         self.guard = ImmunityGuard(db_path=str(self.audit_db))
-        self.guard._freeze_threshold = 2 # 调低阈值以便测试
+        self.guard._freeze_threshold = 2  # 调低阈值以便测试
 
     def tearDown(self):
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
 
-    @unittest.skipIf(os.name == 'nt', "Audit hooks behavior varies on Windows")
+    @unittest.skipIf(os.name == "nt", "Audit hooks behavior varies on Windows")
     def test_full_incident_lifecycle(self):
         print("\n🚀 [E2E Chaos] 启动架构迭代综合演练...")
-        
+
         # 1. 发起初始调用 (产生根 Trace)
         root_uri = "bos://execution/status"
-        res1 = Coordinator.call(root_uri)
-        
+        Coordinator.call(root_uri)
+
         # 2. 模拟连续的违规操作
         # 注意: 我们手动触发 log_threat 以模拟钩子捕获后的动作，
         # 因为在同一个进程内 addaudithook 可能会导致递归死锁或测试中断。
         print("⚡ [E2E] 模拟连续越权行为记录...")
-        for i in range(3):
+        for _i in range(3):
             # 模拟系统调用拦截后的记录动作
-            self.guard.log_threat("agent-chaos-test", "open", ("Z-Spore/dna/axiom.md", "w"), threat_level=3)
-        
+            self.guard.log_threat(
+                "agent-chaos-test", "open", ("Z-Spore/dna/axiom.md", "w"), threat_level=3
+            )
+
         # 3. 验证是否触发了冻结
         frozen_db = self.test_root / "organs/D-Immunity/data/frozen_agents.db"
         self.assertTrue(frozen_db.exists(), "frozen_agents.db 应该已创建")
-        
+
         conn = sqlite3.connect(str(frozen_db))
-        row = conn.execute("SELECT * FROM frozen_agents WHERE agent_id = 'agent-chaos-test'").fetchone()
+        row = conn.execute(
+            "SELECT * FROM frozen_agents WHERE agent_id = 'agent-chaos-test'"
+        ).fetchone()
         conn.close()
         self.assertIsNotNone(row, "Agent 应该已被冻结记录")
         print(f"❄️ [E2E] 验证成功: Agent 已被免疫系统自动冻结。原因: {row[2]}")
@@ -75,11 +78,12 @@ class TestChaosE2E(unittest.TestCase):
         conn.row_factory = sqlite3.Row
         traces = conn.execute("SELECT * FROM neural_traces").fetchall()
         conn.close()
-        
+
         self.assertGreaterEqual(len(traces), 1)
         print(f"🔍 [E2E] 捕获到 {len(traces)} 个神经跨度。")
-        
+
         print("🎉 [E2E] 架构迭代综合场景验证圆满完成。")
+
 
 if __name__ == "__main__":
     unittest.main()

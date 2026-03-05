@@ -18,13 +18,15 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass, field
-from typing import Any, Optional
 
 # Inject nucleus paths
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path as P
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+
+sys.path.insert(
+    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+)
 
 from base_membrane import BaseMembrane
 
@@ -35,6 +37,7 @@ from .graph_store import CandidateEntity, CandidateRelation
 @dataclass
 class AxiomExtractionResult:
     """Result of axiom extraction."""
+
     entities: list[CandidateEntity] = field(default_factory=list)
     relations: list[CandidateRelation] = field(default_factory=list)
     metadata: dict = field(default_factory=dict)
@@ -59,11 +62,7 @@ class AxiomExtractor(BaseMembrane):
         input_str = f"{source_file}:{name}"
         return hashlib.sha256(input_str.encode()).hexdigest()[:16]
 
-    def extract_from_axioms(
-        self,
-        content: str,
-        source_file: str
-    ) -> AxiomExtractionResult:
+    def extract_from_axioms(self, content: str, source_file: str) -> AxiomExtractionResult:
         """
         Extract entities and relations from axiom/rule files.
 
@@ -88,9 +87,9 @@ class AxiomExtractor(BaseMembrane):
                     "type": "rule",
                     "rule_type": rule_type,
                     "description": self._extract_description(rule_body),
-                    "constraints": self._extract_constraints(rule_body)
+                    "constraints": self._extract_constraints(rule_body),
                 },
-                source_file=source_file
+                source_file=source_file,
             )
 
         # Extract axiom definitions
@@ -100,30 +99,29 @@ class AxiomExtractor(BaseMembrane):
             entities[axiom_name] = CandidateEntity(
                 entity_id=entity_id,
                 name=axiom_name,
-                properties={
-                    "type": "axiom",
-                    "description": self._extract_description(axiom_body)
-                },
-                source_file=source_file
+                properties={"type": "axiom", "description": self._extract_description(axiom_body)},
+                source_file=source_file,
             )
 
         # Extract references/dependencies
         references = self._extract_references(content)
         for source_ref, target_ref, ref_type in references:
             if source_ref in entities and target_ref in entities:
-                result.relations.append(CandidateRelation(
-                    source_id=entities[source_ref].entity_id,
-                    target_id=entities[target_ref].entity_id,
-                    relation_type=ref_type,
-                    properties={},
-                    source_file=source_file
-                ))
+                result.relations.append(
+                    CandidateRelation(
+                        source_id=entities[source_ref].entity_id,
+                        target_id=entities[target_ref].entity_id,
+                        relation_type=ref_type,
+                        properties={},
+                        source_file=source_file,
+                    )
+                )
 
         result.entities = list(entities.values())
         result.metadata = {
             "rules_count": len(rules),
             "axioms_count": len(axioms),
-            "relations_count": len(result.relations)
+            "relations_count": len(result.relations),
         }
 
         return result
@@ -135,9 +133,9 @@ class AxiomExtractor(BaseMembrane):
         # Type: Constraint
         # or: def rule_xxx()
         patterns = [
-            r'Rule-ID:\s*([Rr]\d+-[A-Z]+-[A-Z]+-\d+)[\s\S]*?Type:\s*(\w+)',
-            r'def\s+(rule_\w+)[\s\S]*?(?=\ndef rule_|$)',
-            r'class\s+(\w*Rule)\s*:'
+            r"Rule-ID:\s*([Rr]\d+-[A-Z]+-[A-Z]+-\d+)[\s\S]*?Type:\s*(\w+)",
+            r"def\s+(rule_\w+)[\s\S]*?(?=\ndef rule_|$)",
+            r"class\s+(\w*Rule)\s*:",
         ]
 
         results = []
@@ -157,11 +155,7 @@ class AxiomExtractor(BaseMembrane):
 
     def _extract_axioms(self, content: str) -> list[tuple[str, str]]:
         """Extract axiom definitions."""
-        patterns = [
-            r'Axiom:\s*(\w+)',
-            r'class\s+(\w*Axiom)\s*:',
-            r'def\s+(axiom_\w+)\('
-        ]
+        patterns = [r"Axiom:\s*(\w+)", r"class\s+(\w*Axiom)\s*:", r"def\s+(axiom_\w+)\("]
 
         results = []
         for pattern in patterns:
@@ -178,7 +172,7 @@ class AxiomExtractor(BaseMembrane):
         references = []
 
         # Find mentions of other rules (e.g., "see R0-ACT-SYS-01")
-        pattern = r'(?:see|refers to|references|depends on)\s+([Rr]\d+-[A-Z]+-[A-Z]+-\d+)'
+        pattern = r"(?:see|refers to|references|depends on)\s+([Rr]\d+-[A-Z]+-[A-Z]+-\d+)"
         mentions = re.findall(pattern, content, re.IGNORECASE)
 
         for mention in mentions:
@@ -187,7 +181,7 @@ class AxiomExtractor(BaseMembrane):
             references.append(("unknown", mention, "references"))
 
         # Find import statements in Python
-        import_pattern = r'from\s+([^\s]+)\s+import|import\s+([^\s]+)'
+        import_pattern = r"from\s+([^\s]+)\s+import|import\s+([^\s]+)"
         imports = re.findall(import_pattern, content)
 
         for import_match in imports:
@@ -202,8 +196,8 @@ class AxiomExtractor(BaseMembrane):
         patterns = [
             r'"""([\s\S]*?)"""',
             r"'''([\s\S]*?)'''",
-            r'# Description:\s*(.+)',
-            r'#\s*(.+)(?=\n#|$)'
+            r"# Description:\s*(.+)",
+            r"#\s*(.+)(?=\n#|$)",
         ]
 
         for pattern in patterns:
@@ -221,10 +215,10 @@ class AxiomExtractor(BaseMembrane):
 
         # Look for constraint-like patterns
         patterns = [
-            r'constraint[:\s]+(.+)',
-            r'ensure[:\s]+(.+)',
-            r'assert\s+(.+)',
-            r'validate[:\s]+(.+)'
+            r"constraint[:\s]+(.+)",
+            r"ensure[:\s]+(.+)",
+            r"assert\s+(.+)",
+            r"validate[:\s]+(.+)",
         ]
 
         for pattern in patterns:
@@ -236,7 +230,7 @@ class AxiomExtractor(BaseMembrane):
     def _get_rule_body(self, content: str, rule_id: str) -> str:
         """Extract the body of a rule."""
         # Simple implementation - find content after rule ID
-        pattern = rf'{re.escape(rule_id)}[\s\S]*?(?=Rule-ID:|def rule_|class|\Z)'
+        pattern = rf"{re.escape(rule_id)}[\s\S]*?(?=Rule-ID:|def rule_|class|\Z)"
         match = re.search(pattern, content)
         if match:
             return match.group(0)
@@ -244,7 +238,7 @@ class AxiomExtractor(BaseMembrane):
 
     def _get_axiom_body(self, content: str, axiom_name: str) -> str:
         """Extract the body of an axiom."""
-        pattern = rf'{re.escape(axiom_name)}[\s\S]*?(?=Rule-ID:|def rule_|class|Axiom:|\Z)'
+        pattern = rf"{re.escape(axiom_name)}[\s\S]*?(?=Rule-ID:|def rule_|class|Axiom:|\Z)"
         match = re.search(pattern, content)
         if match:
             return match.group(0)

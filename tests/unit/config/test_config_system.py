@@ -261,7 +261,7 @@ name: invalid_worker
         loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
 
         # 初始加载
-        config1 = loader.load_config("workers/test_worker.yaml", "worker")
+        loader.load_config("workers/test_worker.yaml", "worker")
 
         # 修改文件
         self.test_config_path.write_text(

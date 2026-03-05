@@ -23,7 +23,6 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Optional
 
 from .config_bus import ConfigBus, Event
 from .config_loader import Config, ConfigLoader, ValidationError
@@ -47,7 +46,7 @@ class ReloadResult:
     component_id: str
     status: ReloadStatus
     timestamp: datetime = field(default_factory=datetime.now)
-    error: Optional[str] = None
+    error: str | None = None
     metadata: dict = field(default_factory=dict)
 
 

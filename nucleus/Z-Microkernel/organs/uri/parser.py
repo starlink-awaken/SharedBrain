@@ -23,7 +23,6 @@ import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
 
 
 class URing(Enum):
@@ -179,7 +178,7 @@ class URIParser(IURIParser):
     INTERFACE_MAX_LENGTH = 64
     RESERVED_NAMES = {"sys", "core", "kernel", "init", "boot"}
 
-    def __init__(self, schema_path: Optional[str] = None):
+    def __init__(self, schema_path: str | None = None):
         """
         初始化解析器
 
@@ -353,7 +352,7 @@ class URIParser(IURIParser):
             except Exception as e:
                 import warnings
 
-                warnings.warn(f"无法加载自定义 Schema: {e}")
+                warnings.warn(f"无法加载自定义 Schema: {e}", stacklevel=2)
 
         return schema
 

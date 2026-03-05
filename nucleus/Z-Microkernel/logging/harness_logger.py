@@ -34,7 +34,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any
 
 # =============================================================================
 # 1. 结构化日志格式化器
@@ -60,9 +60,7 @@ class StructuredLogFormatter(logging.Formatter):
         }
     """
 
-    def __init__(
-        self, indent: Optional[int] = None, default_extra: Optional[dict[str, Any]] = None
-    ):
+    def __init__(self, indent: int | None = None, default_extra: dict[str, Any] | None = None):
         """
         初始化格式化器
 
@@ -170,8 +168,8 @@ class HarnessLogger:
         self,
         name: str = "harness",
         level: int = logging.INFO,
-        handler: Optional[logging.Handler] = None,
-        default_extra: Optional[dict[str, Any]] = None,
+        handler: logging.Handler | None = None,
+        default_extra: dict[str, Any] | None = None,
     ):
         """
         初始化Harness日志记录器
@@ -206,7 +204,7 @@ class HarnessLogger:
         level: int,
         message: str,
         event_type: str,
-        extra: Optional[dict[str, Any]] = None,
+        extra: dict[str, Any] | None = None,
         **kwargs,
     ) -> None:
         """
@@ -236,13 +234,13 @@ class HarnessLogger:
     def reshape_event(
         self,
         status: str,
-        strategy: Optional[str] = None,
-        source_type: Optional[str] = None,
-        tokens_saved: Optional[int] = None,
-        duration_ms: Optional[float] = None,
-        input_tokens: Optional[int] = None,
-        output_tokens: Optional[int] = None,
-        extra: Optional[dict[str, Any]] = None,
+        strategy: str | None = None,
+        source_type: str | None = None,
+        tokens_saved: int | None = None,
+        duration_ms: float | None = None,
+        input_tokens: int | None = None,
+        output_tokens: int | None = None,
+        extra: dict[str, Any] | None = None,
         level: int = logging.INFO,
     ) -> None:
         """
@@ -280,13 +278,13 @@ class HarnessLogger:
     def snapshot_event(
         self,
         action: str,
-        snapshot_id: Optional[str] = None,
-        storage_type: Optional[str] = None,
-        size_bytes: Optional[int] = None,
-        duration_ms: Optional[float] = None,
-        parent_snapshot: Optional[str] = None,
-        metadata: Optional[dict[str, Any]] = None,
-        extra: Optional[dict[str, Any]] = None,
+        snapshot_id: str | None = None,
+        storage_type: str | None = None,
+        size_bytes: int | None = None,
+        duration_ms: float | None = None,
+        parent_snapshot: str | None = None,
+        metadata: dict[str, Any] | None = None,
+        extra: dict[str, Any] | None = None,
         level: int = logging.INFO,
     ) -> None:
         """
@@ -324,14 +322,14 @@ class HarnessLogger:
     def rollback_event(
         self,
         status: str,
-        trigger: Optional[str] = None,
-        agent_id: Optional[str] = None,
-        from_snapshot: Optional[str] = None,
-        to_snapshot: Optional[str] = None,
-        affected_components: Optional[list] = None,
-        duration_ms: Optional[float] = None,
-        reason: Optional[str] = None,
-        extra: Optional[dict[str, Any]] = None,
+        trigger: str | None = None,
+        agent_id: str | None = None,
+        from_snapshot: str | None = None,
+        to_snapshot: str | None = None,
+        affected_components: list | None = None,
+        duration_ms: float | None = None,
+        reason: str | None = None,
+        extra: dict[str, Any] | None = None,
         level: int = logging.INFO,
     ) -> None:
         """
@@ -371,13 +369,13 @@ class HarnessLogger:
     def arena_event(
         self,
         status: str,
-        test_id: Optional[str] = None,
-        test_type: Optional[str] = None,
-        agent_count: Optional[int] = None,
-        duration_ms: Optional[float] = None,
-        passed: Optional[bool] = None,
-        failures: Optional[list] = None,
-        extra: Optional[dict[str, Any]] = None,
+        test_id: str | None = None,
+        test_type: str | None = None,
+        agent_count: int | None = None,
+        duration_ms: float | None = None,
+        passed: bool | None = None,
+        failures: list | None = None,
+        extra: dict[str, Any] | None = None,
         level: int = logging.INFO,
     ) -> None:
         """
@@ -412,20 +410,20 @@ class HarnessLogger:
     # 2.5 通用日志方法
     # =========================================================================
 
-    def debug(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
+    def debug(self, message: str, extra: dict[str, Any] | None = None, **kwargs) -> None:
         """记录DEBUG级别日志"""
         self._log_with_extra(logging.DEBUG, message, "generic", extra, **kwargs)
 
-    def info(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
+    def info(self, message: str, extra: dict[str, Any] | None = None, **kwargs) -> None:
         """记录INFO级别日志"""
         self._log_with_extra(logging.INFO, message, "generic", extra, **kwargs)
 
-    def warning(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
+    def warning(self, message: str, extra: dict[str, Any] | None = None, **kwargs) -> None:
         """记录WARNING级别日志"""
         self._log_with_extra(logging.WARNING, message, "generic", extra, **kwargs)
 
     def error(
-        self, message: str, exc_info: bool = False, extra: Optional[dict[str, Any]] = None, **kwargs
+        self, message: str, exc_info: bool = False, extra: dict[str, Any] | None = None, **kwargs
     ) -> None:
         """记录ERROR级别日志"""
         if exc_info:
@@ -433,7 +431,7 @@ class HarnessLogger:
         else:
             self._log_with_extra(logging.ERROR, message, "generic", extra, **kwargs)
 
-    def critical(self, message: str, extra: Optional[dict[str, Any]] = None, **kwargs) -> None:
+    def critical(self, message: str, extra: dict[str, Any] | None = None, **kwargs) -> None:
         """记录CRITICAL级别日志"""
         self._log_with_extra(logging.CRITICAL, message, "generic", extra, **kwargs)
 
@@ -441,7 +439,7 @@ class HarnessLogger:
         self,
         event_type: str,
         source: str,
-        metadata: Optional[dict[str, Any]] = None,
+        metadata: dict[str, Any] | None = None,
         level: int = logging.INFO,
     ) -> None:
         """
@@ -469,7 +467,7 @@ class HarnessLogger:
         self,
         operation_name: str,
         event_type: str = "operation",
-        extra: Optional[dict[str, Any]] = None,
+        extra: dict[str, Any] | None = None,
         log_start: bool = True,
         log_end: bool = True,
     ):
@@ -491,7 +489,7 @@ class _OperationContext:
         logger: HarnessLogger,
         operation_name: str,
         event_type: str,
-        extra: Optional[dict[str, Any]],
+        extra: dict[str, Any] | None,
         log_start: bool,
         log_end: bool,
     ):
@@ -501,7 +499,7 @@ class _OperationContext:
         self.extra = extra or {}
         self.log_start = log_start
         self.log_end = log_end
-        self.start_time: Optional[float] = None
+        self.start_time: float | None = None
 
     def __enter__(self):
         self.start_time = time.perf_counter() * 1000
@@ -555,8 +553,8 @@ class _OperationContext:
 def get_harness_logger(
     name: str = "harness",
     level: int = logging.INFO,
-    output_file: Optional[str | Path] = None,
-    default_extra: Optional[dict[str, Any]] = None,
+    output_file: str | Path | None = None,
+    default_extra: dict[str, Any] | None = None,
 ) -> HarnessLogger:
     """
     获取配置好的HarnessLogger实例

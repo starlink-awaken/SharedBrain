@@ -1,12 +1,13 @@
 import importlib.util
-import sys
 import os
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
 # ── 强制加载模块 (解决路径冲突) ──────────────────────────────────
+
 
 def load_module_from_path(name, path):
     spec = importlib.util.spec_from_file_location(name, str(path))
@@ -16,6 +17,7 @@ def load_module_from_path(name, path):
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+
 
 root_path = Path.cwd()
 ke_path = root_path / "organs/D-Execution/organs/knowledge_extractor.py"

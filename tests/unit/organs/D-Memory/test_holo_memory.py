@@ -11,8 +11,9 @@ Tags:
 - auto-metadata
 ---
 """
-import sys
 import os
+import sys
+
 sys.path.insert(0, "organs/D-Memory/organs")
 
 
@@ -30,7 +31,6 @@ HoloMemory 单元测试
 测试多模态记忆聚合与遗忘模型
 """
 
-import os
 import tempfile
 
 import pytest

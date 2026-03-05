@@ -25,7 +25,6 @@ from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from pathlib import Path as P
-from typing import Optional
 
 # Inject nucleus paths
 sys.path.insert(
@@ -37,22 +36,23 @@ from base_membrane import BaseMembrane
 # Import GraphStore types
 try:
     from graph_store import Entity, GraphStore
-    from query_engine import GraphQueryEngine
     from impact_analyzer import ImpactAnalyzer, ImpactReport
+    from query_engine import GraphQueryEngine
 except ImportError:
     # Fallback for direct import
     sys.path.insert(0, str(P(__file__).parent))
     from graph_store import Entity, GraphStore
-    from query_engine import GraphQueryEngine
     from impact_analyzer import ImpactAnalyzer, ImpactReport
+    from query_engine import GraphQueryEngine
 
 
 @dataclass
 class SelectionTestInfo:
     """Information about a discovered test."""
+
     test_file: str
-    test_function: Optional[str]
-    test_class: Optional[str]
+    test_function: str | None
+    test_class: str | None
     line_number: int
     decorators: list[str]
     estimated_duration: float  # Seconds
@@ -63,8 +63,9 @@ class SelectionTestInfo:
 @dataclass
 class SelectionItem:
     """A selected test with selection metadata."""
+
     test_file: str
-    test_function: Optional[str]
+    test_function: str | None
     selection_reason: str  # Why this test was selected
     priority: int  # 1 (highest) to 5 (lowest)
     estimated_duration: float  # Seconds
@@ -75,6 +76,7 @@ class SelectionItem:
 @dataclass
 class SelectionReport:
     """Complete test selection report."""
+
     selected_tests: list[SelectionItem]
     total_tests_in_suite: int
     selection_ratio: float  # selected / total
@@ -129,13 +131,14 @@ class SelectionReport:
 @dataclass
 class SelectionHistoryRecord:
     """Test execution history record."""
+
     test_file: str
-    test_function: Optional[str]
+    test_function: str | None
     passed: bool
     duration: float
     timestamp: float
     changed_files: list[str]  # Files changed before this test run
-    failure_reason: Optional[str] = None
+    failure_reason: str | None = None
 
 
 class SmartTestSelector(BaseMembrane):
@@ -171,7 +174,7 @@ class SmartTestSelector(BaseMembrane):
         self,
         graph_store: GraphStore,
         query_engine: GraphQueryEngine,
-        test_history_db: Optional[str] = None,
+        test_history_db: str | None = None,
     ):
         """
         Initialize SmartTestSelector.
@@ -200,7 +203,7 @@ class SmartTestSelector(BaseMembrane):
         self._init_history_db()
 
         # Cache for discovered tests
-        self._test_discovery_cache: Optional[list[SelectionTestInfo]] = None
+        self._test_discovery_cache: list[SelectionTestInfo] | None = None
         self._test_patterns = self.DEFAULT_TEST_PATTERNS
 
         # Metabolic tax for initialization
@@ -215,7 +218,8 @@ class SmartTestSelector(BaseMembrane):
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA foreign_keys=ON")
 
-        conn.execute("""
+        conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS test_history (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 test_file TEXT NOT NULL,
@@ -226,25 +230,33 @@ class SmartTestSelector(BaseMembrane):
                 changed_files TEXT NOT NULL,
                 failure_reason TEXT
             )
-        """)
+        """
+        )
 
-        conn.execute("""
+        conn.execute(
+            """
             CREATE INDEX IF NOT EXISTS idx_test_history_file
             ON test_history(test_file)
-        """)
+        """
+        )
 
-        conn.execute("""
+        conn.execute(
+            """
             CREATE INDEX IF NOT EXISTS idx_test_history_timestamp
             ON test_history(timestamp)
-        """)
+        """
+        )
 
-        conn.execute("""
+        conn.execute(
+            """
             CREATE INDEX IF NOT EXISTS idx_test_history_passed
             ON test_history(passed)
-        """)
+        """
+        )
 
         # Entity coverage table
-        conn.execute("""
+        conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS entity_coverage (
                 entity_id TEXT NOT NULL,
                 test_file TEXT NOT NULL,
@@ -252,12 +264,15 @@ class SmartTestSelector(BaseMembrane):
                 coverage_type TEXT NOT NULL,  -- 'direct', 'indirect'
                 PRIMARY KEY (entity_id, test_file, test_function)
             )
-        """)
+        """
+        )
 
-        conn.execute("""
+        conn.execute(
+            """
             CREATE INDEX IF NOT EXISTS idx_coverage_entity
             ON entity_coverage(entity_id)
-        """)
+        """
+        )
 
         conn.commit()
         conn.close()
@@ -272,9 +287,9 @@ class SmartTestSelector(BaseMembrane):
     def select_tests(
         self,
         changed_files: list[str],
-        strategies: Optional[list[str]] = None,
-        max_tests: Optional[int] = None,
-        max_duration: Optional[float] = None,
+        strategies: list[str] | None = None,
+        max_tests: int | None = None,
+        max_duration: float | None = None,
         min_coverage: float = 0.8,
     ) -> SelectionReport:
         """
@@ -485,7 +500,8 @@ class SmartTestSelector(BaseMembrane):
                 # Get file name for pattern matching
                 file_name = Path(file_pattern).name
 
-                cursor = conn.execute("""
+                cursor = conn.execute(
+                    """
                     SELECT test_file, test_function, COUNT(*) as failure_count,
                            AVG(duration) as avg_duration
                     FROM test_history
@@ -496,7 +512,9 @@ class SmartTestSelector(BaseMembrane):
                     GROUP BY test_file, test_function
                     ORDER BY failure_count DESC
                     LIMIT 20
-                """, (f"%{file_pattern}%", f"%{file_name}%"))
+                """,
+                    (f"%{file_pattern}%", f"%{file_name}%"),
+                )
 
                 for row in cursor.fetchall():
                     # Higher priority for frequently failing tests
@@ -507,9 +525,8 @@ class SmartTestSelector(BaseMembrane):
                         test_function=row["test_function"],
                         selection_reason=f"Failed {row['failure_count']} times with similar changes",
                         priority=priority,
-                        estimated_duration=row["avg_duration"] or self._estimate_test_duration(
-                            row["test_file"]
-                        ),
+                        estimated_duration=row["avg_duration"]
+                        or self._estimate_test_duration(row["test_file"]),
                         coverage_score=0.8,
                         strategy="history",
                     )
@@ -566,9 +583,7 @@ class SmartTestSelector(BaseMembrane):
         current_time = time.time()
 
         # Sort by modification time
-        sorted_tests = sorted(
-            all_tests, key=lambda t: t.last_modified, reverse=True
-        )
+        sorted_tests = sorted(all_tests, key=lambda t: t.last_modified, reverse=True)
 
         # Select top 20% recently modified
         recent_count = max(1, len(sorted_tests) // 5)
@@ -601,8 +616,8 @@ class SmartTestSelector(BaseMembrane):
     def _rank_and_deduplicate(
         self,
         selections: list[SelectionItem],
-        max_tests: Optional[int],
-        max_duration: Optional[float],
+        max_tests: int | None,
+        max_duration: float | None,
     ) -> list[SelectionItem]:
         """Rank by priority and remove duplicates."""
         # Create unique key for each selection
@@ -618,8 +633,12 @@ class SmartTestSelector(BaseMembrane):
                     seen[key] = selection
                 elif selection.priority == existing.priority:
                     # Merge strategies and take higher coverage
-                    selection.selection_reason = f"{existing.selection_reason}; {selection.selection_reason}"
-                    selection.coverage_score = max(selection.coverage_score, existing.coverage_score)
+                    selection.selection_reason = (
+                        f"{existing.selection_reason}; {selection.selection_reason}"
+                    )
+                    selection.coverage_score = max(
+                        selection.coverage_score, existing.coverage_score
+                    )
                     seen[key] = selection
             else:
                 seen[key] = selection
@@ -676,8 +695,8 @@ class SmartTestSelector(BaseMembrane):
         current_selections: list[SelectionItem],
         changed_entities: list[Entity],
         min_coverage: float,
-        max_tests: Optional[int],
-        max_duration: Optional[float],
+        max_tests: int | None,
+        max_duration: float | None,
     ) -> list[SelectionItem]:
         """Ensure minimum coverage by adding more tests."""
         all_tests = self.discover_tests()
@@ -718,9 +737,7 @@ class SmartTestSelector(BaseMembrane):
 
         return current_selections
 
-    def _create_parallel_groups(
-        self, selections: list[SelectionItem]
-    ) -> list[list[SelectionItem]]:
+    def _create_parallel_groups(self, selections: list[SelectionItem]) -> list[list[SelectionItem]]:
         """Create groups of tests that can run in parallel."""
         # Group by test file first (tests in same file should run sequentially)
         file_groups: dict[str, list[SelectionItem]] = {}
@@ -731,9 +748,7 @@ class SmartTestSelector(BaseMembrane):
 
         # Create parallel groups based on estimated duration balance
         parallel_groups: list[list[SelectionItem]] = []
-        target_duration = sum(s.estimated_duration for s in selections) / max(
-            len(file_groups), 1
-        )
+        target_duration = sum(s.estimated_duration for s in selections) / max(len(file_groups), 1)
 
         current_group: list[SelectionItem] = []
         current_duration = 0.0
@@ -827,7 +842,7 @@ class SmartTestSelector(BaseMembrane):
             # Get file modification time
             last_modified = file_path.stat().st_mtime
 
-            current_class: Optional[str] = None
+            current_class: str | None = None
             decorators: list[str] = []
 
             for line_num, line in enumerate(lines, 1):
@@ -884,7 +899,8 @@ class SmartTestSelector(BaseMembrane):
         return tests
 
     def update_test_history(
-        self, test_results: dict[str, dict]  # test_file -> {passed, duration, timestamp}
+        self,
+        test_results: dict[str, dict],  # test_file -> {passed, duration, timestamp}
     ) -> bool:
         """
         Update test execution history for future selections.
@@ -953,7 +969,10 @@ class SmartTestSelector(BaseMembrane):
                     for test_file in tests_dir.rglob(pattern):
                         test_name = test_file.stem.lower()
                         # Check if test name contains entity name
-                        if entity_name in test_name or test_name.replace("test_", "") in entity_name:
+                        if (
+                            entity_name in test_name
+                            or test_name.replace("test_", "") in entity_name
+                        ):
                             test_files.add(str(test_file.relative_to(root_path)))
 
         return sorted(test_files)
@@ -961,7 +980,7 @@ class SmartTestSelector(BaseMembrane):
     def register_test_coverage(
         self,
         test_file: str,
-        test_function: Optional[str],
+        test_function: str | None,
         entity_ids: list[str],
         coverage_type: str = "direct",
     ) -> bool:
@@ -1031,9 +1050,9 @@ class SmartTestSelector(BaseMembrane):
                         failure_files[f] = failure_files.get(f, 0) + 1
 
             # Sort by frequency
-            common_failure_files = sorted(
-                failure_files.items(), key=lambda x: x[1], reverse=True
-            )[:10]
+            common_failure_files = sorted(failure_files.items(), key=lambda x: x[1], reverse=True)[
+                :10
+            ]
 
             return {
                 "total_runs": total_runs,

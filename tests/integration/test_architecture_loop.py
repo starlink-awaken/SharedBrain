@@ -17,12 +17,12 @@ os.environ["BOS_ROOT"] = str(BOS_ROOT)
 
 try:
     # 尝试从 engine 包导入 (如果 organs/D-Execution/organs 在 sys.path)
-    from engine.synapse_hub import SynapseHub
     from energy_ledger import EnergyLedger
+    from engine.synapse_hub import SynapseHub
 except ImportError:
     # 兼容性回退
     root_path = Path(__file__).parent.parent.parent.parent
-    
+
     # organs/D-Execution/organs/engine
     engine_path = root_path / "organs/D-Execution/organs/engine"
     if str(engine_path) not in sys.path:
@@ -32,9 +32,9 @@ except ImportError:
     economy_path = root_path / "organs/D-Economy/organs"
     if str(economy_path) not in sys.path:
         sys.path.insert(0, str(economy_path))
-        
-    from synapse_hub import SynapseHub
+
     from energy_ledger import EnergyLedger
+    from synapse_hub import SynapseHub
 
 
 def test_loop():

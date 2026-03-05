@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 
 class DebtCategory(Enum):
@@ -79,8 +79,8 @@ class TechnicalDebt:
 
     # 估计
     estimated_cost: float = 0.0  # 人天
-    target_date: Optional[str] = None
-    owner: Optional[str] = None
+    target_date: str | None = None
+    owner: str | None = None
 
     # 元数据
     created_date: str = field(default_factory=lambda: datetime.now().strftime("%Y-%m-%d"))
@@ -232,7 +232,7 @@ class DebtPrioritizer:
         """获取未解决的债务"""
         return [d for d in self._debts if d.status == DebtStatus.OPEN.value]
 
-    def get_total_cost(self, status_filter: Optional[str] = None) -> float:
+    def get_total_cost(self, status_filter: str | None = None) -> float:
         """获取总成本估算"""
         if status_filter:
             return sum(d.estimated_cost for d in self._debts if d.status == status_filter)
@@ -324,7 +324,7 @@ def main():
     prioritizer = DebtPrioritizer()
 
     # 加载债务登记册
-    count = prioritizer.load_from_markdown(args.register_path)
+    prioritizer.load_from_markdown(args.register_path)
 
     if args.format == "json":
         report = prioritizer.generate_report("json")

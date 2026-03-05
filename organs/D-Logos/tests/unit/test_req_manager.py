@@ -140,7 +140,7 @@ class TestRequirementManager(TestCase):
         """测试获取追踪矩阵"""
         manager = RequirementManager(self.root)
         req1 = manager.create_requirement("需求1", RequirementType.FUNCTIONAL, "d1")
-        req2 = manager.create_requirement("需求2", RequirementType.TECHNICAL, "d2")
+        manager.create_requirement("需求2", RequirementType.TECHNICAL, "d2")
 
         manager.link_to_code(req1.id, "func1")
         manager.link_to_code(req1.id, "func2")

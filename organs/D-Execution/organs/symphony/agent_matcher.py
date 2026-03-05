@@ -19,7 +19,6 @@ Symphony Protocol Agent 匹配器
 """
 
 import logging
-from typing import Optional
 
 from .models import (
     AgentCapability,
@@ -340,7 +339,7 @@ class AgentMatcher:
             能力差距字典
         """
         if not agents:
-            return {cap: 1.0 for cap in task.required_capabilities}
+            return dict.fromkeys(task.required_capabilities, 1.0)
 
         gaps = {}
         for capability in task.required_capabilities:
@@ -356,7 +355,7 @@ class AgentMatcher:
 
 
 def create_agent_profile(
-    agent_id: str, capabilities: dict[str, float], specialization: Optional[str] = None
+    agent_id: str, capabilities: dict[str, float], specialization: str | None = None
 ) -> AgentProfile:
     """
     创建 Agent 画像的工具函数

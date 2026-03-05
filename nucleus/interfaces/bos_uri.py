@@ -14,7 +14,6 @@ Tags:
 
 # bos_uri.py
 import uuid
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -28,7 +27,7 @@ class BOSUri(BaseModel):
     scheme: str = Field(default="bos", pattern="^bos$")
     domain: str = Field(..., description="功能域 (e.g., economy, execution)")
     resource: str = Field(..., description="特定器官或资源 (e.g., ledger, orchestrator)")
-    action: Optional[str] = Field(None, description="执行的语义动作 (e.g., consume, resolve)")
+    action: str | None = Field(None, description="执行的语义动作 (e.g., consume, resolve)")
     query: dict[str, str] = Field(default_factory=dict, description="可选查询参数")
 
     # 神经追踪元数据

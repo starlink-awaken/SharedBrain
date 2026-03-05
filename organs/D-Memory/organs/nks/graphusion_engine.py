@@ -16,31 +16,28 @@ Tags:
 from __future__ import annotations
 
 import hashlib
-import json
-import time
-from dataclasses import dataclass, field
-from typing import Any, Callable, Optional
 
 # Inject nucleus paths
 import sys
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path as P
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+
+sys.path.insert(
+    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+)
 
 from base_membrane import BaseMembrane
 
 # Import from graph_store
-from .graph_store import (
-    CandidateEntity,
-    CandidateRelation,
-    Entity,
-    GraphStore,
-    Relation
-)
+from .graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
 
 
 @dataclass
 class FusionResult:
     """Result of a fusion operation."""
+
     entities_merged: int = 0
     entities_created: int = 0
     relations_merged: int = 0
@@ -53,6 +50,7 @@ class FusionResult:
 @dataclass
 class ConflictResolution:
     """Record of a conflict resolution."""
+
     conflict_type: str  # 'entity_name', 'entity_property', 'relation'
     item_id: str
     description: str
@@ -64,18 +62,13 @@ class EntityMatcher:
     """Strategy for matching candidate entities to canonical entities."""
 
     @staticmethod
-    def exact_name_match(
-        candidate: CandidateEntity,
-        canonical: Entity
-    ) -> float:
+    def exact_name_match(candidate: CandidateEntity, canonical: Entity) -> float:
         """Exact name match returns 1.0."""
         return 1.0 if candidate.name.lower() == canonical.name.lower() else 0.0
 
     @staticmethod
     def fuzzy_name_match(
-        candidate: CandidateEntity,
-        canonical: Entity,
-        threshold: float = 0.8
+        candidate: CandidateEntity, canonical: Entity, threshold: float = 0.8
     ) -> float:
         """
         Fuzzy name match using Levenshtein-like comparison.
@@ -100,22 +93,20 @@ class EntityMatcher:
 
     @staticmethod
     def embedding_similarity(
-        candidate: CandidateEntity,
-        canonical: Entity,
-        threshold: float = 0.85
+        candidate: CandidateEntity, canonical: Entity, threshold: float = 0.85
     ) -> float:
         """Compare entity embeddings if available."""
-        if not candidate.embedding or 'embedding' not in canonical.properties:
+        if not candidate.embedding or "embedding" not in canonical.properties:
             return 0.0
 
         cand_emb = candidate.embedding
-        canon_emb = canonical.properties['embedding']
+        canon_emb = canonical.properties["embedding"]
 
         if len(cand_emb) != len(canon_emb):
             return 0.0
 
         # Cosine similarity
-        dot = sum(a * b for a, b in zip(cand_emb, canon_emb))
+        dot = sum(a * b for a, b in zip(cand_emb, canon_emb, strict=False))
         norm_a = sum(a * a for a in cand_emb) ** 0.5
         norm_b = sum(b * b for b in canon_emb) ** 0.5
 
@@ -153,21 +144,14 @@ class GraphusionEngine(BaseMembrane):
         """Generate a stable canonical entity ID from name."""
         return hashlib.sha256(name.lower().encode()).hexdigest()[:16]
 
-    def _generate_relation_id(
-        self,
-        source_id: str,
-        target_id: str,
-        relation_type: str
-    ) -> str:
+    def _generate_relation_id(self, source_id: str, target_id: str, relation_type: str) -> str:
         """Generate a stable relation ID."""
         input_str = f"{source_id}:{target_id}:{relation_type}"
         return hashlib.sha256(input_str.encode()).hexdigest()[:16]
 
     def find_best_match(
-        self,
-        candidate: CandidateEntity,
-        match_strategies: Optional[list[Callable]] = None
-    ) -> Optional[Entity]:
+        self, candidate: CandidateEntity, match_strategies: list[Callable] | None = None
+    ) -> Entity | None:
         """
         Find the best matching canonical entity for a candidate.
 
@@ -181,13 +165,12 @@ class GraphusionEngine(BaseMembrane):
         if match_strategies is None:
             match_strategies = [
                 self.matcher.exact_name_match,
-                lambda c, e: self.matcher.fuzzy_name_match(c, e, threshold=0.8)
+                lambda c, e: self.matcher.fuzzy_name_match(c, e, threshold=0.8),
             ]
 
         # Search canonical entities by name
         canonical_entities = self.graph_store.search_entities(
-            name_pattern=f"%{candidate.name}%",
-            limit=50
+            name_pattern=f"%{candidate.name}%", limit=50
         )
 
         best_match = None
@@ -203,11 +186,7 @@ class GraphusionEngine(BaseMembrane):
         # Return only if confidence is high enough
         return best_match if best_score >= 0.8 else None
 
-    def merge_entity(
-        self,
-        candidate: CandidateEntity,
-        canonical: Entity
-    ) -> Entity:
+    def merge_entity(self, candidate: CandidateEntity, canonical: Entity) -> Entity:
         """
         Merge a candidate entity into a canonical entity.
 
@@ -247,7 +226,7 @@ class GraphusionEngine(BaseMembrane):
             source_files=canonical.source_files,
             merged_from=canonical.merged_from,
             is_canonical=True,
-            created_at=canonical.created_at
+            created_at=canonical.created_at,
         )
 
         # Update in store
@@ -255,10 +234,7 @@ class GraphusionEngine(BaseMembrane):
 
         return merged
 
-    def create_canonical_entity(
-        self,
-        candidate: CandidateEntity
-    ) -> Entity:
+    def create_canonical_entity(self, candidate: CandidateEntity) -> Entity:
         """
         Create a new canonical entity from a candidate.
 
@@ -277,14 +253,12 @@ class GraphusionEngine(BaseMembrane):
             source_files=[candidate.source_file] if candidate.source_file else [],
             merged_from=[],
             is_canonical=True,
-            created_at=time.time()
+            created_at=time.time(),
         )
 
     def resolve_relation(
-        self,
-        candidate: CandidateRelation,
-        entity_id_map: dict[str, str]
-    ) -> Optional[Relation]:
+        self, candidate: CandidateRelation, entity_id_map: dict[str, str]
+    ) -> Relation | None:
         """
         Resolve a candidate relation to canonical entity IDs.
 
@@ -310,13 +284,14 @@ class GraphusionEngine(BaseMembrane):
 
         # Check if relation already exists
         existing_relations = self.graph_store.get_relations_for_entity(
-            source_canonical_id,
-            direction="outgoing"
+            source_canonical_id, direction="outgoing"
         )
 
         for existing in existing_relations:
-            if (existing.target_id == target_canonical_id and
-                existing.relation_type == candidate.relation_type):
+            if (
+                existing.target_id == target_canonical_id
+                and existing.relation_type == candidate.relation_type
+            ):
                 # Merge with existing
                 merged_properties = existing.properties.copy()
                 for key, value in candidate.properties.items():
@@ -339,7 +314,7 @@ class GraphusionEngine(BaseMembrane):
                     source_files=existing.source_files,
                     confidence=existing.confidence,
                     is_canonical=True,
-                    created_at=existing.created_at
+                    created_at=existing.created_at,
                 )
 
                 self.graph_store.add_relation(updated)
@@ -347,9 +322,7 @@ class GraphusionEngine(BaseMembrane):
 
         # Create new relation
         relation_id = self._generate_relation_id(
-            source_canonical_id,
-            target_canonical_id,
-            candidate.relation_type
+            source_canonical_id, target_canonical_id, candidate.relation_type
         )
 
         return Relation(
@@ -361,14 +334,14 @@ class GraphusionEngine(BaseMembrane):
             source_files=[candidate.source_file] if candidate.source_file else [],
             confidence=candidate.confidence,
             is_canonical=True,
-            created_at=time.time()
+            created_at=time.time(),
         )
 
     def fuse(
         self,
-        source_file: Optional[str] = None,
-        match_strategies: Optional[list[Callable]] = None,
-        verbose: bool = False
+        source_file: str | None = None,
+        match_strategies: list[Callable] | None = None,
+        verbose: bool = False,
     ) -> FusionResult:
         """
         Perform complete fusion of candidate entities and relations.
@@ -446,7 +419,7 @@ class GraphusionEngine(BaseMembrane):
         self,
         candidates: list[CandidateEntity],
         relations: list[CandidateRelation],
-        match_strategies: Optional[list[Callable]] = None
+        match_strategies: list[Callable] | None = None,
     ) -> FusionResult:
         """
         Fuse a batch of candidates (bypass GraphStore storage).

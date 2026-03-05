@@ -20,7 +20,6 @@ Tags:
 import warnings
 from collections.abc import Callable
 from functools import wraps
-from typing import Optional
 
 from .parser import ParsedURI, URIParser
 from .registry import RouteRegistry, Target
@@ -69,7 +68,7 @@ class LegacyRouterAdapter:
         self.registry = RouteRegistry()
 
     @deprecated
-    def resolve_uri(self, uri: str) -> Optional[str]:
+    def resolve_uri(self, uri: str) -> str | None:
         """兼容旧版 resolve_uri 接口"""
         target = self.registry.resolve(uri)
         return target.identifier if target else None
@@ -85,7 +84,7 @@ class LegacyRouterAdapter:
         return self.registry.unregister(pattern)
 
     # 新接口代理
-    def resolve(self, uri: str) -> Optional[Target]:
+    def resolve(self, uri: str) -> Target | None:
         """解析 URI 到目标处理器"""
         return self.registry.resolve(uri)
 
@@ -105,11 +104,11 @@ class UnifiedURIRouter:
     这是推荐使用的统一接口
     """
 
-    def __init__(self, schema_path: Optional[str] = None):
+    def __init__(self, schema_path: str | None = None):
         self.parser = URIParser(schema_path)
         self.registry = RouteRegistry()
 
-    def resolve(self, uri: str) -> Optional[Target]:
+    def resolve(self, uri: str) -> Target | None:
         """
         解析 URI 并返回目标处理器
 
@@ -127,7 +126,7 @@ class UnifiedURIRouter:
         # 解析并路由
         return self.registry.resolve(uri)
 
-    def register(self, pattern: str, target: str, handler: Optional[Callable] = None) -> bool:
+    def register(self, pattern: str, target: str, handler: Callable | None = None) -> bool:
         """注册路由"""
         return self.registry.register(pattern, target, handler)
 
@@ -154,7 +153,7 @@ class UnifiedURIRouter:
 
 
 # 默认路由器实例
-_default_router: Optional[UnifiedURIRouter] = None
+_default_router: UnifiedURIRouter | None = None
 
 
 def get_router() -> UnifiedURIRouter:

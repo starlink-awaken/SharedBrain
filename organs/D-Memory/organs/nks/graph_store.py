@@ -18,15 +18,18 @@ from __future__ import annotations
 import contextlib
 import json
 import sqlite3
-import time
-from dataclasses import dataclass, field
-from typing import Any, Generator, Optional
 
 # Inject nucleus paths
 import sys
-from pathlib import Path as P
+import time
+from collections.abc import Generator
+from dataclasses import dataclass, field
 from pathlib import Path
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+from pathlib import Path as P
+
+sys.path.insert(
+    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+)
 
 from base_membrane import BaseMembrane
 
@@ -34,6 +37,7 @@ from base_membrane import BaseMembrane
 @dataclass
 class Entity:
     """Represents a knowledge entity in the global graph."""
+
     entity_id: str  # Canonical entity ID
     name: str  # Canonical entity name
     properties: dict = field(default_factory=dict)
@@ -46,6 +50,7 @@ class Entity:
 @dataclass
 class Relation:
     """Represents a relationship between entities in the global graph."""
+
     relation_id: str
     source_id: str  # Canonical entity ID
     target_id: str  # Canonical entity ID
@@ -60,16 +65,18 @@ class Relation:
 @dataclass
 class CandidateEntity:
     """Candidate entity extracted from a source file."""
+
     entity_id: str  # Local ID within source file
     name: str
     properties: dict = field(default_factory=dict)
     source_file: str = ""
-    embedding: Optional[list[float]] = None
+    embedding: list[float] | None = None
 
 
 @dataclass
 class CandidateRelation:
     """Candidate relation extracted from a source file."""
+
     source_id: str  # Local entity ID
     target_id: str  # Local entity ID
     relation_type: str
@@ -114,7 +121,8 @@ class GraphStore(BaseMembrane):
         """Initialize database schema."""
         with self._get_connection() as conn:
             # Canonical entities table
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS entities (
                     entity_id TEXT PRIMARY KEY,
                     name TEXT NOT NULL,
@@ -124,10 +132,12 @@ class GraphStore(BaseMembrane):
                     is_canonical INTEGER NOT NULL DEFAULT 1,
                     created_at REAL NOT NULL
                 )
-            """)
+            """
+            )
 
             # Canonical relations table
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS relations (
                     relation_id TEXT PRIMARY KEY,
                     source_id TEXT NOT NULL,
@@ -141,10 +151,12 @@ class GraphStore(BaseMembrane):
                     FOREIGN KEY (source_id) REFERENCES entities(entity_id) ON DELETE CASCADE,
                     FOREIGN KEY (target_id) REFERENCES entities(entity_id) ON DELETE CASCADE
                 )
-            """)
+            """
+            )
 
             # Candidate entities table (for fusion input)
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS candidate_entities (
                     candidate_id TEXT PRIMARY KEY,
                     name TEXT NOT NULL,
@@ -153,10 +165,12 @@ class GraphStore(BaseMembrane):
                     embedding TEXT,
                     created_at REAL NOT NULL
                 )
-            """)
+            """
+            )
 
             # Candidate relations table
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS candidate_relations (
                     candidate_id TEXT PRIMARY KEY,
                     source_id TEXT NOT NULL,
@@ -167,16 +181,25 @@ class GraphStore(BaseMembrane):
                     source_file TEXT NOT NULL,
                     created_at REAL NOT NULL
                 )
-            """)
+            """
+            )
 
             # Indexes for efficient querying
             conn.execute("CREATE INDEX IF NOT EXISTS idx_entities_name ON entities(name)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_entities_canonical ON entities(is_canonical)")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_entities_canonical ON entities(is_canonical)"
+            )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_relations_source ON relations(source_id)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_relations_target ON relations(target_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_relations_type ON relations(relation_type)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_candidate_entities_file ON candidate_entities(source_file)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_candidate_relations_file ON candidate_relations(source_file)")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_relations_type ON relations(relation_type)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_candidate_entities_file ON candidate_entities(source_file)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_candidate_relations_file ON candidate_relations(source_file)"
+            )
 
     @contextlib.contextmanager
     def _transaction(self) -> Generator[sqlite3.Connection, None, None]:
@@ -205,22 +228,25 @@ class GraphStore(BaseMembrane):
             True if successful
         """
         with self._transaction() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO entities
                 (entity_id, name, properties, source_files, merged_from, is_canonical, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (
-                entity.entity_id,
-                entity.name,
-                json.dumps(entity.properties),
-                json.dumps(entity.source_files),
-                json.dumps(entity.merged_from),
-                1 if entity.is_canonical else 0,
-                entity.created_at
-            ))
+            """,
+                (
+                    entity.entity_id,
+                    entity.name,
+                    json.dumps(entity.properties),
+                    json.dumps(entity.source_files),
+                    json.dumps(entity.merged_from),
+                    1 if entity.is_canonical else 0,
+                    entity.created_at,
+                ),
+            )
         return True
 
-    def get_entity(self, entity_id: str) -> Optional[Entity]:
+    def get_entity(self, entity_id: str) -> Entity | None:
         """
         Get a canonical entity by ID.
 
@@ -232,23 +258,22 @@ class GraphStore(BaseMembrane):
         """
         with self._get_connection() as conn:
             row = conn.execute(
-                "SELECT * FROM entities WHERE entity_id = ?",
-                (entity_id,)
+                "SELECT * FROM entities WHERE entity_id = ?", (entity_id,)
             ).fetchone()
 
             if row:
                 return Entity(
-                    entity_id=row['entity_id'],
-                    name=row['name'],
-                    properties=json.loads(row['properties']),
-                    source_files=json.loads(row['source_files']),
-                    merged_from=json.loads(row['merged_from']),
-                    is_canonical=bool(row['is_canonical']),
-                    created_at=row['created_at']
+                    entity_id=row["entity_id"],
+                    name=row["name"],
+                    properties=json.loads(row["properties"]),
+                    source_files=json.loads(row["source_files"]),
+                    merged_from=json.loads(row["merged_from"]),
+                    is_canonical=bool(row["is_canonical"]),
+                    created_at=row["created_at"],
                 )
             return None
 
-    def find_entity_by_name(self, name: str) -> Optional[Entity]:
+    def find_entity_by_name(self, name: str) -> Entity | None:
         """
         Find a canonical entity by name.
 
@@ -260,27 +285,23 @@ class GraphStore(BaseMembrane):
         """
         with self._get_connection() as conn:
             row = conn.execute(
-                "SELECT * FROM entities WHERE name = ? AND is_canonical = 1",
-                (name,)
+                "SELECT * FROM entities WHERE name = ? AND is_canonical = 1", (name,)
             ).fetchone()
 
             if row:
                 return Entity(
-                    entity_id=row['entity_id'],
-                    name=row['name'],
-                    properties=json.loads(row['properties']),
-                    source_files=json.loads(row['source_files']),
-                    merged_from=json.loads(row['merged_from']),
-                    is_canonical=bool(row['is_canonical']),
-                    created_at=row['created_at']
+                    entity_id=row["entity_id"],
+                    name=row["name"],
+                    properties=json.loads(row["properties"]),
+                    source_files=json.loads(row["source_files"]),
+                    merged_from=json.loads(row["merged_from"]),
+                    is_canonical=bool(row["is_canonical"]),
+                    created_at=row["created_at"],
                 )
             return None
 
     def search_entities(
-        self,
-        name_pattern: Optional[str] = None,
-        property_filter: Optional[dict] = None,
-        limit: int = 100
+        self, name_pattern: str | None = None, property_filter: dict | None = None, limit: int = 100
     ) -> list[Entity]:
         """
         Search for canonical entities.
@@ -313,13 +334,13 @@ class GraphStore(BaseMembrane):
 
             return [
                 Entity(
-                    entity_id=row['entity_id'],
-                    name=row['name'],
-                    properties=json.loads(row['properties']),
-                    source_files=json.loads(row['source_files']),
-                    merged_from=json.loads(row['merged_from']),
-                    is_canonical=bool(row['is_canonical']),
-                    created_at=row['created_at']
+                    entity_id=row["entity_id"],
+                    name=row["name"],
+                    properties=json.loads(row["properties"]),
+                    source_files=json.loads(row["source_files"]),
+                    merged_from=json.loads(row["merged_from"]),
+                    is_canonical=bool(row["is_canonical"]),
+                    created_at=row["created_at"],
                 )
                 for row in rows
             ]
@@ -346,50 +367,48 @@ class GraphStore(BaseMembrane):
             raise ValueError(f"Target entity not found: {relation.target_id}")
 
         with self._transaction() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO relations
                 (relation_id, source_id, target_id, relation_type, properties, source_files, confidence, is_canonical, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                relation.relation_id,
-                relation.source_id,
-                relation.target_id,
-                relation.relation_type,
-                json.dumps(relation.properties),
-                json.dumps(relation.source_files),
-                relation.confidence,
-                1 if relation.is_canonical else 0,
-                relation.created_at
-            ))
+            """,
+                (
+                    relation.relation_id,
+                    relation.source_id,
+                    relation.target_id,
+                    relation.relation_type,
+                    json.dumps(relation.properties),
+                    json.dumps(relation.source_files),
+                    relation.confidence,
+                    1 if relation.is_canonical else 0,
+                    relation.created_at,
+                ),
+            )
         return True
 
-    def get_relation(self, relation_id: str) -> Optional[Relation]:
+    def get_relation(self, relation_id: str) -> Relation | None:
         """Get a canonical relation by ID."""
         with self._get_connection() as conn:
             row = conn.execute(
-                "SELECT * FROM relations WHERE relation_id = ?",
-                (relation_id,)
+                "SELECT * FROM relations WHERE relation_id = ?", (relation_id,)
             ).fetchone()
 
             if row:
                 return Relation(
-                    relation_id=row['relation_id'],
-                    source_id=row['source_id'],
-                    target_id=row['target_id'],
-                    relation_type=row['relation_type'],
-                    properties=json.loads(row['properties']),
-                    source_files=json.loads(row['source_files']),
-                    confidence=row['confidence'],
-                    is_canonical=bool(row['is_canonical']),
-                    created_at=row['created_at']
+                    relation_id=row["relation_id"],
+                    source_id=row["source_id"],
+                    target_id=row["target_id"],
+                    relation_type=row["relation_type"],
+                    properties=json.loads(row["properties"]),
+                    source_files=json.loads(row["source_files"]),
+                    confidence=row["confidence"],
+                    is_canonical=bool(row["is_canonical"]),
+                    created_at=row["created_at"],
                 )
             return None
 
-    def get_relations_for_entity(
-        self,
-        entity_id: str,
-        direction: str = "both"
-    ) -> list[Relation]:
+    def get_relations_for_entity(self, entity_id: str, direction: str = "both") -> list[Relation]:
         """
         Get all relations for an entity.
 
@@ -403,32 +422,33 @@ class GraphStore(BaseMembrane):
         with self._get_connection() as conn:
             if direction == "outgoing":
                 rows = conn.execute(
-                    "SELECT * FROM relations WHERE source_id = ? AND is_canonical = 1",
-                    (entity_id,)
+                    "SELECT * FROM relations WHERE source_id = ? AND is_canonical = 1", (entity_id,)
                 ).fetchall()
             elif direction == "incoming":
                 rows = conn.execute(
-                    "SELECT * FROM relations WHERE target_id = ? AND is_canonical = 1",
-                    (entity_id,)
+                    "SELECT * FROM relations WHERE target_id = ? AND is_canonical = 1", (entity_id,)
                 ).fetchall()
             else:  # both
-                rows = conn.execute("""
+                rows = conn.execute(
+                    """
                     SELECT * FROM relations
                     WHERE (source_id = ? OR target_id = ?)
                     AND is_canonical = 1
-                """, (entity_id, entity_id)).fetchall()
+                """,
+                    (entity_id, entity_id),
+                ).fetchall()
 
             return [
                 Relation(
-                    relation_id=row['relation_id'],
-                    source_id=row['source_id'],
-                    target_id=row['target_id'],
-                    relation_type=row['relation_type'],
-                    properties=json.loads(row['properties']),
-                    source_files=json.loads(row['source_files']),
-                    confidence=row['confidence'],
-                    is_canonical=bool(row['is_canonical']),
-                    created_at=row['created_at']
+                    relation_id=row["relation_id"],
+                    source_id=row["source_id"],
+                    target_id=row["target_id"],
+                    relation_type=row["relation_type"],
+                    properties=json.loads(row["properties"]),
+                    source_files=json.loads(row["source_files"]),
+                    confidence=row["confidence"],
+                    is_canonical=bool(row["is_canonical"]),
+                    created_at=row["created_at"],
                 )
                 for row in rows
             ]
@@ -438,92 +458,98 @@ class GraphStore(BaseMembrane):
     def add_candidate_entity(self, candidate: CandidateEntity) -> bool:
         """Add a candidate entity for fusion."""
         with self._transaction() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO candidate_entities
                 (candidate_id, name, properties, source_file, embedding, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
-            """, (
-                candidate.entity_id,
-                candidate.name,
-                json.dumps(candidate.properties),
-                candidate.source_file,
-                json.dumps(candidate.embedding) if candidate.embedding else None,
-                time.time()
-            ))
+            """,
+                (
+                    candidate.entity_id,
+                    candidate.name,
+                    json.dumps(candidate.properties),
+                    candidate.source_file,
+                    json.dumps(candidate.embedding) if candidate.embedding else None,
+                    time.time(),
+                ),
+            )
         return True
 
     def add_candidate_relation(self, candidate: CandidateRelation) -> bool:
         """Add a candidate relation for fusion."""
         with self._transaction() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO candidate_relations
                 (candidate_id, source_id, target_id, relation_type, properties, confidence, source_file, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                f"{candidate.source_id}_{candidate.target_id}_{candidate.relation_type}",
-                candidate.source_id,
-                candidate.target_id,
-                candidate.relation_type,
-                json.dumps(candidate.properties),
-                candidate.confidence,
-                candidate.source_file,
-                time.time()
-            ))
+            """,
+                (
+                    f"{candidate.source_id}_{candidate.target_id}_{candidate.relation_type}",
+                    candidate.source_id,
+                    candidate.target_id,
+                    candidate.relation_type,
+                    json.dumps(candidate.properties),
+                    candidate.confidence,
+                    candidate.source_file,
+                    time.time(),
+                ),
+            )
         return True
 
-    def get_candidate_entities(self, source_file: Optional[str] = None) -> list[CandidateEntity]:
+    def get_candidate_entities(self, source_file: str | None = None) -> list[CandidateEntity]:
         """Get candidate entities, optionally filtered by source file."""
         with self._get_connection() as conn:
             if source_file:
                 rows = conn.execute(
-                    "SELECT * FROM candidate_entities WHERE source_file = ?",
-                    (source_file,)
+                    "SELECT * FROM candidate_entities WHERE source_file = ?", (source_file,)
                 ).fetchall()
             else:
                 rows = conn.execute("SELECT * FROM candidate_entities").fetchall()
 
             return [
                 CandidateEntity(
-                    entity_id=row['candidate_id'],
-                    name=row['name'],
-                    properties=json.loads(row['properties']),
-                    source_file=row['source_file'],
-                    embedding=json.loads(row['embedding']) if row['embedding'] else None
+                    entity_id=row["candidate_id"],
+                    name=row["name"],
+                    properties=json.loads(row["properties"]),
+                    source_file=row["source_file"],
+                    embedding=json.loads(row["embedding"]) if row["embedding"] else None,
                 )
                 for row in rows
             ]
 
-    def get_candidate_relations(self, source_file: Optional[str] = None) -> list[CandidateRelation]:
+    def get_candidate_relations(self, source_file: str | None = None) -> list[CandidateRelation]:
         """Get candidate relations, optionally filtered by source file."""
         with self._get_connection() as conn:
             if source_file:
                 rows = conn.execute(
-                    "SELECT * FROM candidate_relations WHERE source_file = ?",
-                    (source_file,)
+                    "SELECT * FROM candidate_relations WHERE source_file = ?", (source_file,)
                 ).fetchall()
             else:
                 rows = conn.execute("SELECT * FROM candidate_relations").fetchall()
 
             return [
                 CandidateRelation(
-                    source_id=row['source_id'],
-                    target_id=row['target_id'],
-                    relation_type=row['relation_type'],
-                    properties=json.loads(row['properties']),
-                    confidence=row['confidence'],
-                    source_file=row['source_file']
+                    source_id=row["source_id"],
+                    target_id=row["target_id"],
+                    relation_type=row["relation_type"],
+                    properties=json.loads(row["properties"]),
+                    confidence=row["confidence"],
+                    source_file=row["source_file"],
                 )
                 for row in rows
             ]
 
     # === Utility Methods ===
 
-    def clear_candidates(self, source_file: Optional[str] = None) -> bool:
+    def clear_candidates(self, source_file: str | None = None) -> bool:
         """Clear candidate entities and relations."""
         with self._transaction() as conn:
             if source_file:
                 conn.execute("DELETE FROM candidate_entities WHERE source_file = ?", (source_file,))
-                conn.execute("DELETE FROM candidate_relations WHERE source_file = ?", (source_file,))
+                conn.execute(
+                    "DELETE FROM candidate_relations WHERE source_file = ?", (source_file,)
+                )
             else:
                 conn.execute("DELETE FROM candidate_entities")
                 conn.execute("DELETE FROM candidate_relations")
@@ -552,7 +578,7 @@ class GraphStore(BaseMembrane):
                 "canonical_entities": entity_count,
                 "canonical_relations": relation_count,
                 "candidate_entities": candidate_entity_count,
-                "candidate_relations": candidate_relation_count
+                "candidate_relations": candidate_relation_count,
             }
 
     def ping(self) -> bool:

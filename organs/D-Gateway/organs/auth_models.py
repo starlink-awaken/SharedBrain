@@ -18,7 +18,6 @@ import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Optional
 
 
 class TokenType(Enum):
@@ -96,7 +95,7 @@ class OAuth2Token:
     access_token: str
     token_type: str = "Bearer"
     expires_in: int = 3600  # 默认 1 小时
-    refresh_token: Optional[str] = None
+    refresh_token: str | None = None
     scope: str = ""
     issued_at: datetime = field(default_factory=datetime.now)
 

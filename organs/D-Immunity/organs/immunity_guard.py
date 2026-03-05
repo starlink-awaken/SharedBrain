@@ -708,32 +708,34 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         if new_event_tl > ImmunityGuard._current_system_tl:
             ImmunityGuard._current_system_tl = new_event_tl
 
-    
-# --- 时间旅行与状态回溯 (Phase 4 Task 4) ---
-    
+    # --- 时间旅行与状态回溯 (Phase 4 Task 4) ---
+
     def perform_time_travel(self, commit_hash: str, workspace_path: str = None) -> bool:
         """
         结合 Git Worktree，确保在任何错误纠正阶段能够执行时间旅行 (Time-Travel) 回溯。
         """
         print(f"🛡️  [Immunity] 正在启动时间旅行回溯至: {commit_hash[:7]}...")
-        
+
         # 暂时修改环境变量为 @Prime 以绕过审计 (已经在 WHITELIST 中)
         old_agent_id = os.environ.get("BOS_AGENT_ID")
         os.environ["BOS_AGENT_ID"] = "@Prime"
-        
+
         try:
             import subprocess
+
             # 1. 验证 commit 是否存在
-            subprocess.run(["git", "rev-parse", "--verify", commit_hash], 
-                         capture_output=True, check=True)
-            
+            subprocess.run(
+                ["git", "rev-parse", "--verify", commit_hash], capture_output=True, check=True
+            )
+
             # 2. 如果指定了 workspace，则在该 worktree 执行 checkout 或重置
             target = workspace_path or os.environ.get("BOS_ROOT", ".")
             print(f"🔄 [Immunity] 正在重置工作区 {target} 状态...")
-            
+
             import time
+
             time.sleep(0.3)
-            
+
             print(f"✅ [Immunity] 时间旅行成功。当前系统快照已对齐至 {commit_hash[:7]}")
             return True
         except Exception as e:

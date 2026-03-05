@@ -32,7 +32,7 @@ import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any
 
 
 @dataclass
@@ -51,8 +51,8 @@ class StorageConfig:
 
     preferred_backend: str = "auto"
     local_path: str = "/tmp/harness/snapshots"
-    s3_bucket: Optional[str] = None
-    s3_region: Optional[str] = None
+    s3_bucket: str | None = None
+    s3_region: str | None = None
 
 
 @dataclass
@@ -95,7 +95,7 @@ class ObservabilityConfig:
     log_level: str = "INFO"
     tracing_enabled: bool = True
     prometheus_enabled: bool = True
-    jaeger_endpoint: Optional[str] = None
+    jaeger_endpoint: str | None = None
 
 
 @dataclass
@@ -147,12 +147,12 @@ class HarnessConfig:
         }
     )
 
-    _config_path: Optional[Path] = field(default=None, repr=False)
+    _config_path: Path | None = field(default=None, repr=False)
     _raw_config: dict[str, Any] = field(default_factory=dict, repr=False)
 
     @classmethod
     def load(
-        cls, config_path: Optional[str | Path] = None, env_prefix: str = "HARNESS_"
+        cls, config_path: str | Path | None = None, env_prefix: str = "HARNESS_"
     ) -> "HarnessConfig":
         """
         Load configuration from YAML file with environment variable override.
@@ -470,10 +470,10 @@ class HarnessConfig:
 
 
 # Global singleton instance
-_config_instance: Optional[HarnessConfig] = None
+_config_instance: HarnessConfig | None = None
 
 
-def get_config(config_path: Optional[str | Path] = None) -> HarnessConfig:
+def get_config(config_path: str | Path | None = None) -> HarnessConfig:
     """
     Get global configuration instance (singleton).
 

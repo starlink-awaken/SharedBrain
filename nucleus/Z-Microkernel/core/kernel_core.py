@@ -21,7 +21,7 @@ Tags:
 import logging
 import os
 import sys
-from typing import Any, Optional
+from typing import Any
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -43,7 +43,7 @@ class KernelCore(IOrgan):
     - Coordinate with other core components
     """
 
-    def __init__(self, config: Optional[dict[str, Any]] = None):
+    def __init__(self, config: dict[str, Any] | None = None):
         """
         Initialize the KernelCore.
 
@@ -91,6 +91,6 @@ class KernelCore(IOrgan):
         }
 
 
-def get_kernel_core(config: Optional[dict[str, Any]] = None) -> KernelCore:
+def get_kernel_core(config: dict[str, Any] | None = None) -> KernelCore:
     """Get a KernelCore instance."""
     return KernelCore(config)

@@ -30,7 +30,7 @@ import re
 import threading
 from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from .exceptions import InvalidSpecError
 from .models import (
@@ -182,7 +182,7 @@ class MembraneValidator:
 
         return self._evaluate_condition(trigger_obj.condition, context)
 
-    def get_violations(self, since: Optional[datetime] = None) -> list[ValidationResult]:
+    def get_violations(self, since: datetime | None = None) -> list[ValidationResult]:
         """
         获取违规记录
 
@@ -262,7 +262,7 @@ class MembraneValidator:
         with self._lock:
             return list(self._specs.keys())
 
-    def get_spec(self, name: str) -> Optional[MembraneSpec]:
+    def get_spec(self, name: str) -> MembraneSpec | None:
         """
         获取指定名称的规范
 
@@ -417,7 +417,7 @@ class MembraneValidator:
         # 实际实现应该检查时间窗口
         return ValidationResult(success=True)
 
-    def _find_trigger(self, trigger: str) -> Optional[Trigger]:
+    def _find_trigger(self, trigger: str) -> Trigger | None:
         """查找触发器"""
         with self._lock:
             for spec in self._specs.values():

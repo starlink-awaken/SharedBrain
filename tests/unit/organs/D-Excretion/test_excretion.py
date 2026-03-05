@@ -11,8 +11,9 @@ Tags:
 - auto-metadata
 ---
 """
-import sys
 import os
+import sys
+
 sys.path.insert(0, "organs/D-Excretion/organs")
 
 
@@ -30,7 +31,6 @@ Excretion 单元测试
 测试归档、垃圾回收与知识蒸馏机制
 """
 
-import os
 import tempfile
 
 import pytest
@@ -75,7 +75,7 @@ class TestExcretion:
         # 测试check_full.txt文件
         check_file = "organs/D-Excretion/data/R6-ACT-EXC-check_full.txt"
         if not os.path.exists(check_file):
-             # create dummy file for testing if it doesn't exist
-             with open(check_file, 'w') as f:
-                 f.write("dummy")
+            # create dummy file for testing if it doesn't exist
+            with open(check_file, "w") as f:
+                f.write("dummy")
         assert os.path.exists(check_file), "自检输出文件应存在"

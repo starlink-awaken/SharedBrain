@@ -598,7 +598,7 @@ class OpenAIProvider(LLMProvider):
 
         try:
             # Make a minimal API call to verify credentials
-            models = self._client.models.list()
+            self._client.models.list()
             return True
         except Exception:
             return False
@@ -897,7 +897,7 @@ class LLMRouter:
 
         last_error: Exception | None = None
 
-        for name, (provider, _) in sorted_providers:
+        for _name, (provider, _) in sorted_providers:
             try:
                 # Check health before using
                 if not provider.health_check():

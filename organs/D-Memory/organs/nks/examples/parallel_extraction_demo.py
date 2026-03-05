@@ -23,7 +23,7 @@ from pathlib import Path
 # Add parent of nks to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from nks.parallel_extractor import ParallelExtractor, BatchExtractionResult
+from nks.parallel_extractor import ParallelExtractor
 
 
 def create_sample_files(directory: Path, count: int = 20) -> list[str]:
@@ -38,21 +38,21 @@ Sample module {i} - Demonstrates parallel extraction.
 
 class DataProcessor{i}:
     """A data processor class."""
-    
+
     def __init__(self, config: dict):
         self.config = config
-    
+
     def process(self, data: list) -> list:
         """Process the data."""
         return [item for item in data if item]
-    
+
     def validate(self, result: list) -> bool:
         """Validate the result."""
         return len(result) > 0
 
 class AdvancedProcessor{i}(DataProcessor{i}):
     """An advanced data processor with inheritance."""
-    
+
     def transform(self, data: list) -> list:
         """Transform the data before processing."""
         return [d.upper() if isinstance(d, str) else d for d in data]
@@ -97,7 +97,7 @@ def main():
         result = extractor.extract_batch(file_paths, show_progress=True)
         parallel_time = time.time() - start_time
 
-        print(f"\n   Parallel Results:")
+        print("\n   Parallel Results:")
         print(f"   - Files processed: {result.successful}/{result.total_files}")
         print(f"   - Failed: {len(result.failed)}")
         print(f"   - Entities extracted: {len(result.entities)}")
@@ -113,7 +113,7 @@ def main():
         seq_result = extractor.extract_batch_sequential(file_paths, show_progress=False)
         sequential_time = time.time() - start_time
 
-        print(f"\n   Sequential Results:")
+        print("\n   Sequential Results:")
         print(f"   - Duration: {sequential_time:.2f}s")
         print(f"   - Files/second: {seq_result.total_files / sequential_time:.1f}")
 

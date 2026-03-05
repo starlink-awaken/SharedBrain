@@ -30,7 +30,7 @@ Tags:
 import functools
 import time
 from collections.abc import Callable
-from typing import Optional, TypeVar
+from typing import TypeVar
 
 # 尝试导入 prometheus_client，如果失败则使用模拟对象
 try:
@@ -134,8 +134,8 @@ F = TypeVar("F", bound=Callable[..., any])
 
 def measure_latency(
     histogram: Histogram,
-    label_value: Optional[str] = None,
-    label_getter: Optional[Callable[..., str]] = None,
+    label_value: str | None = None,
+    label_getter: Callable[..., str] | None = None,
 ) -> Callable[[F], F]:
     """
     测量函数执行时间的装饰器
@@ -191,8 +191,8 @@ def measure_latency(
 
 def count_requests(
     counter: Counter,
-    label_values: Optional[dict] = None,
-    label_getter: Optional[Callable[..., dict]] = None,
+    label_values: dict | None = None,
+    label_getter: Callable[..., dict] | None = None,
 ) -> Callable[[F], F]:
     """
     计数函数调用次数的装饰器
@@ -310,10 +310,10 @@ class LatencyContext:
             result = perform_reshape()
     """
 
-    def __init__(self, histogram: Histogram, label: Optional[str] = None):
+    def __init__(self, histogram: Histogram, label: str | None = None):
         self.histogram = histogram
         self.label = label
-        self.start_time: Optional[float] = None
+        self.start_time: float | None = None
 
     def __enter__(self):
         self.start_time = time.perf_counter()

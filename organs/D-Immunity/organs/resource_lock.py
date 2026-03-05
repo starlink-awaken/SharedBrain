@@ -11,12 +11,12 @@ Summary: '资源锁注册表 (ResourceLockRegistry)：负责管理基于 BOS-URI
 ---
 """
 
+import asyncio
 import json
 import os
 import sqlite3
 import time
-import asyncio
-from typing import Any, Dict
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -30,7 +30,7 @@ class ResourceLockRegistry(BaseMembrane):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/resource_lock.py")
 
         # 内存级协程锁 (Fast Path)
-        self._memory_locks: Dict[str, asyncio.Lock] = {}
+        self._memory_locks: dict[str, asyncio.Lock] = {}
         self._registry_lock = asyncio.Lock()
 
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
@@ -75,7 +75,7 @@ class ResourceLockRegistry(BaseMembrane):
         """
         # 1. 先通过内存锁
         mem_lock = await self._get_uri_lock(uri)
-        
+
         # 2. 持久化层检查
         now = time.time()
         expires_at = now + lease_seconds
@@ -97,7 +97,7 @@ class ResourceLockRegistry(BaseMembrane):
                                 conn.commit()
                                 return True
                             else:
-                                return False # 锁已被占用
+                                return False  # 锁已被占用
                         else:
                             # 锁已过期
                             conn.execute(
@@ -124,7 +124,9 @@ class ResourceLockRegistry(BaseMembrane):
         async with mem_lock:
             with self._get_connection() as conn:
                 try:
-                    cursor = conn.execute("SELECT agent_id FROM resource_locks WHERE uri = ?", (uri,))
+                    cursor = conn.execute(
+                        "SELECT agent_id FROM resource_locks WHERE uri = ?", (uri,)
+                    )
                     row = cursor.fetchone()
 
                     if not row:
@@ -148,9 +150,9 @@ class ResourceLockRegistry(BaseMembrane):
                 row = cursor.fetchone()
                 if row and row["expires_at"] > now:
                     return dict(row)
-        except Exception: pass
+        except Exception:
+            pass
         return None
-
 
     def validate_internal_state(self) -> bool:
         """自检：数据库是否可连接"""

@@ -1,4 +1,3 @@
-
 """
 ---
 Type: Organ
@@ -28,11 +27,13 @@ D-Immunity Domain 测试配置
 
 import os
 import sys
-import pytest
 import tempfile
+
+import pytest
 
 # 添加项目根目录到Python路径
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
+
 
 @pytest.fixture
 def db_path():
@@ -42,6 +43,7 @@ def db_path():
     yield db_file
     if os.path.exists(db_file):
         os.remove(db_file)
+
 
 @pytest.fixture
 def create_test_db(db_path):

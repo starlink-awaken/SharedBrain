@@ -106,7 +106,9 @@ try:
 except ImportError:
     try:
         from organs.D_Economy.organs.nectar_engine import NectarEngine  # type: ignore[no-redef]
-        from organs.D_Genesis.organs.crystallization_gate import CrystallizationGate  # type: ignore[no-redef]
+        from organs.D_Genesis.organs.crystallization_gate import (
+            CrystallizationGate,  # type: ignore[no-redef]
+        )
 
         _HAS_REWARD_ENGINES = True
     except Exception:
@@ -214,7 +216,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self._state_change_callbacks: list[Callable[[str, WorkerState, WorkerState], None]] = []
 
         # Result collector — started in initialize()
-        self._result_collector: "SwarmResultCollector | None" = None
+        self._result_collector: SwarmResultCollector | None = None
 
         self.initialize()
 

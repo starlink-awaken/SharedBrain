@@ -3,16 +3,18 @@ Tests for AgentFileSystem (Layer M: Memory Fabric)
 
 Tests ACID transactions, file operations, operation logging, and snapshots.
 """
-import sys
-import time
-import tempfile
 import shutil
+import sys
+import tempfile
+import time
 from pathlib import Path
 
 # Add project paths
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs"))
+sys.path.insert(
+    0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs")
+)
 
-from nks.agent_file_system import AgentFileSystem, FileNode, OperationLog, Snapshot
+from nks.agent_file_system import AgentFileSystem
 
 
 class TestAgentFileSystem:
@@ -26,7 +28,7 @@ class TestAgentFileSystem:
     @classmethod
     def teardown_class(cls):
         """Cleanup test environment."""
-        if hasattr(cls, 'temp_dir') and Path(cls.temp_dir).exists():
+        if hasattr(cls, "temp_dir") and Path(cls.temp_dir).exists():
             shutil.rmtree(cls.temp_dir)
 
     def test_01_initialization(self):
@@ -54,7 +56,7 @@ class TestAgentFileSystem:
 
         # Read back
         read_content = agentfs.read_file("test.txt")
-        assert read_content == content.encode('utf-8'), "Content should match"
+        assert read_content == content.encode("utf-8"), "Content should match"
         print("  ✓ Read content matches")
 
         # Get metadata
@@ -146,8 +148,10 @@ class TestAgentFileSystem:
             # This tests that partial writes are rolled back
             with agentfs._begin_transaction() as conn:
                 # Simulate partial state
-                conn.execute("INSERT INTO files VALUES (?, ?, ?, ?, ?, ?, ?)",
-                           ("partial.txt", "hash123", 100, time.time(), time.time(), "text/plain", "{}"))
+                conn.execute(
+                    "INSERT INTO files VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    ("partial.txt", "hash123", 100, time.time(), time.time(), "text/plain", "{}"),
+                )
                 raise Exception("Simulated failure")
         except Exception:
             pass
@@ -224,6 +228,7 @@ class TestAgentFileSystem:
         agentfs = AgentFileSystem(root_dir=self.temp_dir)
 
         import threading
+
         results = []
 
         def write_file(num):
@@ -268,13 +273,9 @@ class TestAgentFileSystem:
         print("\n[1.13] Testing file metadata...")
         agentfs = AgentFileSystem(root_dir=self.temp_dir)
 
-        metadata = {
-            "author": "test_user",
-            "tags": ["tag1", "tag2"],
-            "custom": {"nested": "value"}
-        }
+        metadata = {"author": "test_user", "tags": ["tag1", "tag2"], "custom": {"nested": "value"}}
 
-        node = agentfs.write_file("meta_test.txt", "content", metadata=metadata)
+        agentfs.write_file("meta_test.txt", "content", metadata=metadata)
 
         # Verify metadata stored
         retrieved = agentfs.get_file_node("meta_test.txt")
@@ -320,7 +321,7 @@ class TestAgentFileSystem:
 
         for path in special_paths:
             content = agentfs.read_file(path)
-            metadata = agentfs.get_file_node(path)
+            agentfs.get_file_node(path)
             assert content == b"test content", f"Should handle {path}"
 
         print("  ✓ Special characters in paths work")
@@ -342,7 +343,7 @@ class TestAgentFileSystem:
         assert content == b"nested", "Deep file should be accessible"
 
         # Get metadata
-        metadata = agentfs.get_file_node(deep_path)
+        agentfs.get_file_node(deep_path)
 
         # List directory containing the file (not root directory)
         files = agentfs.list_files("a/b/c/d/e/f/g/h/i/j")
@@ -373,7 +374,9 @@ class TestAgentFileSystem:
         content = agentfs.read_file("test.txt")
         metadata = agentfs.get_file_node("test.txt")
         assert content == b"updated", "File should be updated"
-        assert metadata.modified_at > original_metadata.modified_at, "Modified time should increment"
+        assert (
+            metadata.modified_at > original_metadata.modified_at
+        ), "Modified time should increment"
 
         print("  ✓ File overwrite works")
 
@@ -386,7 +389,7 @@ class TestAgentFileSystem:
 
         try:
             agentfs.read_file("does_not_exist.txt")
-            assert False, "Should raise FileNotFoundError"
+            raise AssertionError("Should raise FileNotFoundError")
         except FileNotFoundError:
             print("  ✓ Non-existent file raises error")
 
@@ -400,6 +403,7 @@ class TestAgentFileSystem:
         # Write multiple versions
         v1_metadata = agentfs.write_file("version_test.txt", "version 1")
         import time
+
         time.sleep(0.01)  # Ensure different timestamps
         v2_metadata = agentfs.write_file("version_test.txt", "version 2")
         time.sleep(0.01)
@@ -490,6 +494,7 @@ def run_tests():
             failed += 1
             print(f"  ✗ Failed: {e}")
             import traceback
+
             traceback.print_exc()
 
     # Teardown

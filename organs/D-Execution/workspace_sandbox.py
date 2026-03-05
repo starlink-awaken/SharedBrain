@@ -235,7 +235,7 @@ class WorkspaceSandbox:
     def exit(self, auto_merge: bool = False) -> SandboxDiff:
         """
         退出沙盒，检测变更并生成 diff，提交到 Staging。
-        
+
         Args:
             auto_merge: 是否自动调用 Merger 进行物理合并。
         Returns: SandboxDiff 对象
@@ -248,11 +248,12 @@ class WorkspaceSandbox:
 
         diff = self._generate_diff()
         self._commit_to_staging(diff)
-        
+
         # 如果启用自动合并，调用 Merger
         if auto_merge and diff.has_changes:
             try:
                 from organs.structural_merger import Merger
+
                 Merger.merge_staging(self.staging_path)
             except ImportError:
                 pass

@@ -13,12 +13,12 @@ sys.path.insert(0, str(project_root / "organs" / "D-Memory" / "organs"))
 
 from nks import (
     AgentFileSystem,
+    AxiomExtractor,
+    CodeExtractor,
+    DocExtractor,
     GraphStore,
     GraphusionEngine,
     PolicyEngine,
-    DocExtractor,
-    CodeExtractor,
-    AxiomExtractor
 )
 
 
@@ -54,8 +54,8 @@ def test_nks_integration():
     # Test extractors
     print("\n[5/5] Testing Extractors...")
     doc_extractor = DocExtractor()
-    code_extractor = CodeExtractor()
-    axiom_extractor = AxiomExtractor()
+    CodeExtractor()
+    AxiomExtractor()
 
     print("  ✓ DocExtractor initialized")
     print("  ✓ CodeExtractor initialized")
@@ -152,5 +152,6 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n❌ Test failed: {e}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)

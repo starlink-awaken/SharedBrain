@@ -3,16 +3,18 @@ Tests for GraphusionEngine (Layer S: Knowledge Fusion)
 
 Tests entity matching, merging, relation resolution, and fusion workflow.
 """
+import shutil
 import sys
 import tempfile
-import shutil
 from pathlib import Path
 
 # Add project paths
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs"))
+sys.path.insert(
+    0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs")
+)
 
-from nks.graph_store import GraphStore, CandidateEntity, CandidateRelation, Entity, Relation
-from nks.graphusion_engine import GraphusionEngine, EntityMatcher, FusionResult
+from nks.graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
+from nks.graphusion_engine import GraphusionEngine
 
 
 class TestGraphusionEngine:
@@ -27,7 +29,7 @@ class TestGraphusionEngine:
     @classmethod
     def teardown_class(cls):
         """Cleanup test environment."""
-        if hasattr(cls, 'temp_dir') and Path(cls.temp_dir).exists():
+        if hasattr(cls, "temp_dir") and Path(cls.temp_dir).exists():
             shutil.rmtree(cls.temp_dir)
 
     def test_01_initialization(self):
@@ -48,20 +50,22 @@ class TestGraphusionEngine:
         engine = GraphusionEngine(graph_store)
 
         # Add canonical entity
-        graph_store.add_entity(Entity(
-            entity_id="canon_1",
-            name="Python",
-            properties={"type": "language"},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="canon_1",
+                name="Python",
+                properties={"type": "language"},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
         # Create candidate with same name
         candidate = CandidateEntity(
             entity_id="cand_1",
             name="Python",
             properties={"type": "candidate"},
-            source_file="test.md"
+            source_file="test.md",
         )
 
         match = engine.find_best_match(candidate)
@@ -77,20 +81,22 @@ class TestGraphusionEngine:
         engine = GraphusionEngine(graph_store)
 
         # Add canonical entity
-        graph_store.add_entity(Entity(
-            entity_id="canon_2",
-            name="Neural Network",
-            properties={},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="canon_2",
+                name="Neural Network",
+                properties={},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
         # Create candidate with similar name
         candidate = CandidateEntity(
             entity_id="cand_2",
             name="Neural Networks",  # Plural variation
             properties={},
-            source_file="test.md"
+            source_file="test.md",
         )
 
         match = engine.find_best_match(candidate)
@@ -110,13 +116,15 @@ class TestGraphusionEngine:
 
         # Create canonical entity with embedding
         embedding1 = [1.0, 0.0, 0.0, 0.0]
-        graph_store.add_entity(Entity(
-            entity_id="emb_1",
-            name="Entity with Embedding",
-            properties={"embedding": embedding1},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="emb_1",
+                name="Entity with Embedding",
+                properties={"embedding": embedding1},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
         # Create candidate with similar embedding
         embedding2 = [0.99, 0.01, 0.0, 0.0]
@@ -125,7 +133,7 @@ class TestGraphusionEngine:
             name="Candidate",
             properties={},
             source_file="test.md",
-            embedding=embedding2
+            embedding=embedding2,
         )
 
         match = engine.find_best_match(candidate)
@@ -149,7 +157,7 @@ class TestGraphusionEngine:
             properties={"type": "language", "version": "3"},
             source_files=["file1.md"],
             merged_from=[],
-            is_canonical=True
+            is_canonical=True,
         )
         graph_store.add_entity(canonical)
 
@@ -158,7 +166,7 @@ class TestGraphusionEngine:
             entity_id="merge_cand",
             name="Python",
             properties={"type": "language", "paradigm": "multi"},
-            source_file="file2.md"
+            source_file="file2.md",
         )
 
         # Merge
@@ -178,26 +186,27 @@ class TestGraphusionEngine:
         engine = GraphusionEngine(graph_store)
 
         # Create entities
-        graph_store.add_entity(Entity(
-            entity_id="rel_source",
-            name="Source",
-            properties={},
-            source_files=[],
-            is_canonical=True
-        ))
-        graph_store.add_entity(Entity(
-            entity_id="rel_target",
-            name="Target",
-            properties={},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="rel_source",
+                name="Source",
+                properties={},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
+        graph_store.add_entity(
+            Entity(
+                entity_id="rel_target",
+                name="Target",
+                properties={},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
         # Map candidate IDs to canonical IDs
-        entity_id_map = {
-            "cand_source": "rel_source",
-            "cand_target": "rel_target"
-        }
+        entity_id_map = {"cand_source": "rel_source", "cand_target": "rel_target"}
 
         # Resolve new relation
         candidate_rel = CandidateRelation(
@@ -205,7 +214,7 @@ class TestGraphusionEngine:
             target_id="cand_target",
             relation_type="depends_on",
             properties={},
-            source_file="test.md"
+            source_file="test.md",
         )
 
         resolved = engine.resolve_relation(candidate_rel, entity_id_map)
@@ -224,11 +233,17 @@ class TestGraphusionEngine:
         # Check for any existing relations
         existing_relations = graph_store.get_relations_for_entity("e1", direction="outgoing")
         if existing_relations:
-            print(f"  Warning: Found {len(existing_relations)} existing relations for e1 before test")
+            print(
+                f"  Warning: Found {len(existing_relations)} existing relations for e1 before test"
+            )
 
         # Create entities and existing relation
-        graph_store.add_entity(Entity(entity_id="e1", name="E1", properties={}, source_files=[], is_canonical=True))
-        graph_store.add_entity(Entity(entity_id="e2", name="E2", properties={}, source_files=[], is_canonical=True))
+        graph_store.add_entity(
+            Entity(entity_id="e1", name="E1", properties={}, source_files=[], is_canonical=True)
+        )
+        graph_store.add_entity(
+            Entity(entity_id="e2", name="E2", properties={}, source_files=[], is_canonical=True)
+        )
 
         existing_rel = Relation(
             relation_id="r1",
@@ -238,7 +253,7 @@ class TestGraphusionEngine:
             properties={"strength": 0.5},
             source_files=["file1.md"],
             confidence=0.5,  # Lower than candidate
-            is_canonical=True
+            is_canonical=True,
         )
         graph_store.add_relation(existing_rel)
 
@@ -250,7 +265,9 @@ class TestGraphusionEngine:
         all_e1_rels = graph_store.get_relations_for_entity("e1", direction="outgoing")
         print(f"  Found {len(all_e1_rels)} existing relations for e1 before resolve")
         for r in all_e1_rels:
-            print(f"    - {r.relation_id}: {r.source_id} -> {r.target_id} ({r.relation_type}), confidence={r.confidence}")
+            print(
+                f"    - {r.relation_id}: {r.source_id} -> {r.target_id} ({r.relation_type}), confidence={r.confidence}"
+            )
 
         # Resolve candidate that should merge
         entity_id_map = {"cand_e1": "e1", "cand_e2": "e2"}
@@ -260,7 +277,7 @@ class TestGraphusionEngine:
             relation_type="connects",
             properties={"strength": 0.8},
             confidence=0.8,  # Higher confidence than existing 0.5
-            source_file="file2.md"
+            source_file="file2.md",
         )
 
         resolved = engine.resolve_relation(candidate, entity_id_map)
@@ -279,12 +296,14 @@ class TestGraphusionEngine:
 
         # Add candidates without matching canonicals
         for i in range(3):
-            graph_store.add_candidate_entity(CandidateEntity(
-                entity_id=f"new_cand_{i}",
-                name=f"New Entity {i}",
-                properties={"type": "test"},
-                source_file="test.md"
-            ))
+            graph_store.add_candidate_entity(
+                CandidateEntity(
+                    entity_id=f"new_cand_{i}",
+                    name=f"New Entity {i}",
+                    properties={"type": "test"},
+                    source_file="test.md",
+                )
+            )
 
         # Fuse
         result = engine.fuse()
@@ -306,21 +325,25 @@ class TestGraphusionEngine:
         graph_store.clear_candidates()
 
         # Add canonical entity
-        graph_store.add_entity(Entity(
-            entity_id="merge_test",
-            name="Python",
-            properties={},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="merge_test",
+                name="Python",
+                properties={},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
         # Add matching candidate
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="match_cand",
-            name="Python",
-            properties={"new": "prop"},
-            source_file="test.md"
-        ))
+        graph_store.add_candidate_entity(
+            CandidateEntity(
+                entity_id="match_cand",
+                name="Python",
+                properties={"new": "prop"},
+                source_file="test.md",
+            )
+        )
 
         # Fuse
         result = engine.fuse()
@@ -336,25 +359,25 @@ class TestGraphusionEngine:
         engine = GraphusionEngine(graph_store)
 
         # Add entities and candidates
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="rel_cand_1",
-            name="Entity A",
-            properties={},
-            source_file="test.md"
-        ))
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="rel_cand_2",
-            name="Entity B",
-            properties={},
-            source_file="test.md"
-        ))
-        graph_store.add_candidate_relation(CandidateRelation(
-            source_id="rel_cand_1",
-            target_id="rel_cand_2",
-            relation_type="links",
-            properties={},
-            source_file="test.md"
-        ))
+        graph_store.add_candidate_entity(
+            CandidateEntity(
+                entity_id="rel_cand_1", name="Entity A", properties={}, source_file="test.md"
+            )
+        )
+        graph_store.add_candidate_entity(
+            CandidateEntity(
+                entity_id="rel_cand_2", name="Entity B", properties={}, source_file="test.md"
+            )
+        )
+        graph_store.add_candidate_relation(
+            CandidateRelation(
+                source_id="rel_cand_1",
+                target_id="rel_cand_2",
+                relation_type="links",
+                properties={},
+                source_file="test.md",
+            )
+        )
 
         # Fuse
         result = engine.fuse()
@@ -374,7 +397,7 @@ class TestGraphusionEngine:
                 entity_id=f"batch_{i}",
                 name=f"Batch Entity {i}",
                 properties={},
-                source_file="batch.md"
+                source_file="batch.md",
             )
             for i in range(5)
         ]
@@ -384,7 +407,9 @@ class TestGraphusionEngine:
 
         assert result.entities_created == 5, "Should create 5 entities"
         assert result.duration_seconds > 0, "Should measure duration"
-        print(f"  ✓ Batch fusion: {result.entities_created} entities in {result.duration_seconds:.3f}s")
+        print(
+            f"  ✓ Batch fusion: {result.entities_created} entities in {result.duration_seconds:.3f}s"
+        )
 
     def test_12_fusion_statistics(self):
         """Test 3.12: Fusion result statistics."""
@@ -396,25 +421,28 @@ class TestGraphusionEngine:
         graph_store.clear_candidates()
 
         # Setup for complex fusion
-        graph_store.add_entity(Entity(
-            entity_id="stat_canon",
-            name="Existing",
-            properties={},
-            source_files=[],
-            is_canonical=True
-        ))
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="stat_cand",
-            name="Existing",
-            properties={"extra": True},
-            source_file="stat.md"
-        ))
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="stat_new",
-            name="Unique New Entity",
-            properties={},
-            source_file="stat.md"
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="stat_canon",
+                name="Existing",
+                properties={},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
+        graph_store.add_candidate_entity(
+            CandidateEntity(
+                entity_id="stat_cand",
+                name="Existing",
+                properties={"extra": True},
+                source_file="stat.md",
+            )
+        )
+        graph_store.add_candidate_entity(
+            CandidateEntity(
+                entity_id="stat_new", name="Unique New Entity", properties={}, source_file="stat.md"
+            )
+        )
 
         # Fuse
         result = engine.fuse(verbose=True)
@@ -449,35 +477,42 @@ class TestGraphusionEngine:
         engine = GraphusionEngine(graph_store)
 
         # Add two similar canonical entities
-        graph_store.add_entity(Entity(
-            entity_id="canon1",
-            name="Neural Network",
-            properties={"type": "concept"},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="canon1",
+                name="Neural Network",
+                properties={"type": "concept"},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
-        graph_store.add_entity(Entity(
-            entity_id="canon2",
-            name="Neural Networks",
-            properties={"type": "variant"},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="canon2",
+                name="Neural Networks",
+                properties={"type": "variant"},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
         # Add candidate similar to both
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="cand",
-            name="Neural Net",  # Somewhat similar to both
-            properties={},
-            source_file="test.md"
-        ))
+        graph_store.add_candidate_entity(
+            CandidateEntity(
+                entity_id="cand",
+                name="Neural Net",  # Somewhat similar to both
+                properties={},
+                source_file="test.md",
+            )
+        )
 
         result = engine.fuse()
 
         # Should match one of them
-        assert result.entities_created == 0 or result.entities_created == 1, \
-            "Should either match or create"
+        assert (
+            result.entities_created == 0 or result.entities_created == 1
+        ), "Should either match or create"
         print("  ✓ Ambiguous matches handled")
 
     def test_15_confidence_tie(self):
@@ -489,22 +524,26 @@ class TestGraphusionEngine:
 
         # Add entity with embedding
         embedding = [1.0, 0.0, 0.0]
-        graph_store.add_entity(Entity(
-            entity_id="canon",
-            name="Entity",
-            properties={"embedding": embedding},
-            source_files=[],
-            is_canonical=True
-        ))
+        graph_store.add_entity(
+            Entity(
+                entity_id="canon",
+                name="Entity",
+                properties={"embedding": embedding},
+                source_files=[],
+                is_canonical=True,
+            )
+        )
 
         # Add candidate with identical embedding
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="cand",
-            name="Entity",
-            properties={},
-            source_file="test.md",
-            embedding=embedding[:]  # Copy
-        ))
+        graph_store.add_candidate_entity(
+            CandidateEntity(
+                entity_id="cand",
+                name="Entity",
+                properties={},
+                source_file="test.md",
+                embedding=embedding[:],  # Copy
+            )
+        )
 
         result = engine.fuse()
 
@@ -525,20 +564,17 @@ class TestGraphusionEngine:
                 entity_id="dup_1",
                 name="Duplicate Entity",
                 properties={"source": 1},
-                source_file="test.md"
+                source_file="test.md",
             ),
             CandidateEntity(
                 entity_id="dup_2",
                 name="Duplicate Entity",  # Same name
                 properties={"source": 2},
-                source_file="test.md"
+                source_file="test.md",
             ),
             CandidateEntity(
-                entity_id="unique",
-                name="Unique Entity",
-                properties={},
-                source_file="test.md"
-            )
+                entity_id="unique", name="Unique Entity", properties={}, source_file="test.md"
+            ),
         ]
 
         result = engine.fuse_batch(candidates, [])
@@ -555,12 +591,14 @@ class TestGraphusionEngine:
         engine = GraphusionEngine(graph_store)
 
         # Add candidate with empty name
-        graph_store.add_candidate_entity(CandidateEntity(
-            entity_id="no_name",
-            name="",  # Empty name
-            properties={"id": "test"},
-            source_file="test.md"
-        ))
+        graph_store.add_candidate_entity(
+            CandidateEntity(
+                entity_id="no_name",
+                name="",  # Empty name
+                properties={"id": "test"},
+                source_file="test.md",
+            )
+        )
 
         result = engine.fuse()
 
@@ -611,6 +649,7 @@ def run_tests():
             failed += 1
             print(f"  ✗ Failed: {e}")
             import traceback
+
             traceback.print_exc()
 
     # Teardown

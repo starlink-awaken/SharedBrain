@@ -21,7 +21,7 @@ import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 
@@ -93,8 +93,8 @@ class ConfigLoader:
 
     def __init__(
         self,
-        root_dir: Optional[Path] = None,
-        schema_dir: Optional[Path] = None,
+        root_dir: Path | None = None,
+        schema_dir: Path | None = None,
     ):
         """
         初始化配置加载器
@@ -243,7 +243,7 @@ class ConfigLoader:
 
         return reloaded
 
-    def get_cached_config(self, path: str) -> Optional[Config]:
+    def get_cached_config(self, path: str) -> Config | None:
         """获取缓存的配置"""
         config_path = Path(path)
         if not config_path.is_absolute():

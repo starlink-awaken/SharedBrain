@@ -101,7 +101,7 @@ def import_nks_components():
             PROJECT_ROOT / "nucleus" / "Z-Microkernel" / "organs" / "base_membrane.py"
         )
         if base_membrane_path.exists():
-            base_mod = load_module(base_membrane_path, "base_membrane")
+            load_module(base_membrane_path, "base_membrane")
 
         # Load graph_store
         gs_mod = load_module(nks_path / "graph_store.py", "nks.graph_store", "nks")
@@ -764,7 +764,7 @@ class NKSDemo:
 
             print(f"  📊 Call graph contains {len(call_graph)} nodes:")
 
-            for node_id, node in call_graph.items():
+            for _node_id, node in call_graph.items():
                 callers = len(node.callers)
                 callees = len(node.callees)
                 depth = node.depth
@@ -845,7 +845,7 @@ class NKSDemo:
         print_metric("Risk Level (delete)", delete_report._get_risk_level())
 
         # Print summary
-        summary = self.impact_analyzer.get_impact_summary(report)
+        self.impact_analyzer.get_impact_summary(report)
         print(f"\n  📝 Summary:\n    {report._generate_summary()}")
 
     @timing_decorator

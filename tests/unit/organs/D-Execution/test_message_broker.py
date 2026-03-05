@@ -7,7 +7,6 @@
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 
-import os
 import sys
 import unittest
 from pathlib import Path

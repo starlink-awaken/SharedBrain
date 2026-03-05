@@ -20,7 +20,7 @@ Symphony Protocol 形式化状态机
 
 import logging
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from .models import (
     StageHistoryEntry,
@@ -174,18 +174,18 @@ class SymphonyStateMachine:
         ],
     }
 
-    def __init__(self, initial_context: Optional[dict[str, Any]] = None):
+    def __init__(self, initial_context: dict[str, Any] | None = None):
         """
         初始化状态机
 
         Args:
             initial_context: 初始上下文
         """
-        self._current_stage: Optional[SymphonyStage] = None
+        self._current_stage: SymphonyStage | None = None
         self._history: list[TransitionResult] = []
         self._stage_history: list[StageHistoryEntry] = []
         self._context: dict[str, Any] = initial_context or {}
-        self._current_stage_entry: Optional[StageHistoryEntry] = None
+        self._current_stage_entry: StageHistoryEntry | None = None
 
     def can_transition(self, to_stage: SymphonyStage) -> bool:
         """
@@ -271,7 +271,7 @@ class SymphonyStateMachine:
 
         return result
 
-    def get_current_stage(self) -> Optional[SymphonyStage]:
+    def get_current_stage(self) -> SymphonyStage | None:
         """获取当前阶段"""
         return self._current_stage
 
@@ -349,7 +349,7 @@ class SymphonyStateMachine:
         """检查是否已完成"""
         return self._current_stage == SymphonyStage.COMPLETE
 
-    def reset(self, initial_context: Optional[dict[str, Any]] = None) -> None:
+    def reset(self, initial_context: dict[str, Any] | None = None) -> None:
         """
         重置状态机
 

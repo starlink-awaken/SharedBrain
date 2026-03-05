@@ -3,23 +3,17 @@ Tests for PolicyEngine (Layer P: Access Control)
 
 Tests RBAC, rule parsing, access authorization, and SOUL integration.
 """
+import shutil
 import sys
 import tempfile
-import shutil
 from pathlib import Path
 
 # Add project paths
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs"))
-
-from nks.policy_parser import (
-    PolicyEngine,
-    SOULParser,
-    AccessLevel,
-    Role,
-    PolicyRule,
-    AccessRequest,
-    AccessDecision
+sys.path.insert(
+    0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs")
 )
+
+from nks.policy_parser import AccessLevel, AccessRequest, PolicyEngine, PolicyRule, Role, SOULParser
 
 
 class TestPolicyEngine:
@@ -80,7 +74,7 @@ Action: audit
     @classmethod
     def teardown_class(cls):
         """Cleanup test environment."""
-        if hasattr(cls, 'temp_dir') and Path(cls.temp_dir).exists():
+        if hasattr(cls, "temp_dir") and Path(cls.temp_dir).exists():
             shutil.rmtree(cls.temp_dir)
 
     def test_01_initialization(self):
@@ -96,7 +90,9 @@ Action: audit
 
         # Debug: print parsed roles
         for role_name, role in engine.roles.items():
-            print(f"    Role: {role_name}, Level: {role.access_level.name}, Paths: {role.allowed_paths}")
+            print(
+                f"    Role: {role_name}, Level: {role.access_level.name}, Paths: {role.allowed_paths}"
+            )
 
     def test_02_soul_parser_rule_blocks(self):
         """Test 4.2: SOUL parser - rule blocks."""
@@ -134,14 +130,14 @@ Action: audit
         engine = PolicyEngine(soul_path=str(self.soul_path))
 
         request = AccessRequest(
-            requester_role="@SYSTEM",
-            operation="write",
-            target_path="bos://organs/test.txt"
+            requester_role="@SYSTEM", operation="write", target_path="bos://organs/test.txt"
         )
 
         decision = engine.authorize(request)
 
-        print(f"    Decision: allowed={decision.allowed}, reason={decision.reason}, level={decision.access_level.name}")
+        print(
+            f"    Decision: allowed={decision.allowed}, reason={decision.reason}, level={decision.access_level.name}"
+        )
         assert decision.allowed is True, "Admin should be allowed"
         assert decision.access_level == AccessLevel.ADMIN, "Should have ADMIN level"
         print("  ✓ Admin access granted")
@@ -152,9 +148,7 @@ Action: audit
         engine = PolicyEngine(soul_path=str(self.soul_path))
 
         request = AccessRequest(
-            requester_role="@Builder",
-            operation="write",
-            target_path="bos://organs/test.txt"
+            requester_role="@Builder", operation="write", target_path="bos://organs/test.txt"
         )
 
         decision = engine.authorize(request)
@@ -169,15 +163,15 @@ Action: audit
         engine = PolicyEngine(soul_path=str(self.soul_path))
 
         request = AccessRequest(
-            requester_role="@Guest",
-            operation="write",
-            target_path="bos://organs/test.txt"
+            requester_role="@Guest", operation="write", target_path="bos://organs/test.txt"
         )
 
         decision = engine.authorize(request)
 
         assert decision.allowed is False, "Guest should not write"
-        assert "insufficient" in decision.reason.lower(), "Reason should mention insufficient access"
+        assert (
+            "insufficient" in decision.reason.lower()
+        ), "Reason should mention insufficient access"
         print("  ✓ Guest write denied")
 
     def test_07_deny_rule_enforcement(self):
@@ -189,7 +183,7 @@ Action: audit
         request = AccessRequest(
             requester_role="@SYSTEM",  # Even admin should be blocked
             operation="read",
-            target_path="bos://Z-Spore/dna/secret.md"
+            target_path="bos://Z-Spore/dna/secret.md",
         )
 
         decision = engine.authorize(request)
@@ -205,9 +199,7 @@ Action: audit
         engine = PolicyEngine(soul_path=str(self.soul_path))
 
         request = AccessRequest(
-            requester_role="@Builder",
-            operation="read",
-            target_path="bos://nucleus/config.yaml"
+            requester_role="@Builder", operation="read", target_path="bos://nucleus/config.yaml"
         )
 
         decision = engine.authorize(request)
@@ -232,11 +224,7 @@ Action: audit
         ]
 
         for path, should_match, description in test_cases:
-            request = AccessRequest(
-                requester_role="@Builder",
-                operation="read",
-                target_path=path
-            )
+            request = AccessRequest(requester_role="@Builder", operation="read", target_path=path)
             decision = engine.authorize(request)
             # Normalize: check if allowed status matches expectation
             # (Builder can read organs/, not Z-Spore/dna/ or other/)
@@ -254,9 +242,7 @@ Action: audit
         engine = PolicyEngine(soul_path=str(self.soul_path))
 
         request = AccessRequest(
-            requester_role="@UnknownRole",
-            operation="read",
-            target_path="bos://organs/test.txt"
+            requester_role="@UnknownRole", operation="read", target_path="bos://organs/test.txt"
         )
 
         decision = engine.authorize(request)
@@ -274,17 +260,17 @@ Action: audit
             role_name="@Custom",
             access_level=AccessLevel.READ,
             allowed_paths=["bos://custom/**"],
-            allowed_operations=["read"]
+            allowed_operations=["read"],
         )
 
         engine.add_role(custom_role)
 
         assert "@Custom" in engine.roles, "Role should be added"
-        decision = engine.authorize(AccessRequest(
-            requester_role="@Custom",
-            operation="read",
-            target_path="bos://custom/test.txt"
-        ))
+        decision = engine.authorize(
+            AccessRequest(
+                requester_role="@Custom", operation="read", target_path="bos://custom/test.txt"
+            )
+        )
         assert decision.allowed is True, "Custom role should work"
         print("  ✓ Custom role works")
 
@@ -298,17 +284,19 @@ Action: audit
             rule_type="Security",
             description="Block custom path",
             pattern="bos://custom/sensitive/**",
-            action="deny"
+            action="deny",
         )
 
         engine.add_rule(custom_rule)
 
         assert any(r.rule_id == "CUSTOM-BLOCK" for r in engine.rules), "Rule should be added"
-        decision = engine.authorize(AccessRequest(
-            requester_role="@Custom",
-            operation="read",
-            target_path="bos://custom/sensitive/data.txt"
-        ))
+        decision = engine.authorize(
+            AccessRequest(
+                requester_role="@Custom",
+                operation="read",
+                target_path="bos://custom/sensitive/data.txt",
+            )
+        )
         assert decision.allowed is False, "Custom rule should enforce"
         print("  ✓ Custom rule works")
 
@@ -339,11 +327,9 @@ Action: audit
             ("execute", AccessLevel.ADMIN),
         ]
 
-        for operation, expected_level in test_cases:
+        for operation, _expected_level in test_cases:
             request = AccessRequest(
-                requester_role="@SYSTEM",
-                operation=operation,
-                target_path="bos://test"
+                requester_role="@SYSTEM", operation=operation, target_path="bos://test"
             )
             decision = engine.authorize(request)
             # SYSTEM has ADMIN, so all should be allowed
@@ -368,19 +354,19 @@ Action: audit
         """Test 4.16: Access by non-existent role (edge case)."""
         print("\n[4.16] Testing missing role...")
         soul_path = Path(self.temp_dir) / "missing_role.md"
-        soul_path.write_text("""
+        soul_path.write_text(
+            """
 ## Roles
 ### @Admin
 Access: ADMIN
 Paths: bos://**
 Operations: read,write,delete,execute
-""")
+"""
+        )
         engine = PolicyEngine(soul_path=str(soul_path))
 
         request = AccessRequest(
-            requester_role="@NonExistent",
-            operation="read",
-            target_path="bos://test.txt"
+            requester_role="@NonExistent", operation="read", target_path="bos://test.txt"
         )
 
         decision = engine.authorize(request)
@@ -396,22 +382,22 @@ Operations: read,write,delete,execute
         engine = PolicyEngine(soul_path=None)  # Use default
 
         # Add role with invalid pattern
-        engine.add_role(Role(
-            role_name="@Test",
-            access_level=AccessLevel.READ,
-            allowed_paths=["bos://***"],  # Invalid pattern
-            allowed_operations=["read"]
-        ))
+        engine.add_role(
+            Role(
+                role_name="@Test",
+                access_level=AccessLevel.READ,
+                allowed_paths=["bos://***"],  # Invalid pattern
+                allowed_operations=["read"],
+            )
+        )
 
         request = AccessRequest(
-            requester_role="@Test",
-            operation="read",
-            target_path="bos://test.txt"
+            requester_role="@Test", operation="read", target_path="bos://test.txt"
         )
 
         # Should not crash
         try:
-            decision = engine.authorize(request)
+            engine.authorize(request)
             print("  ✓ Invalid pattern handled")
         except Exception as e:
             print(f"  ✓ Invalid pattern raised: {type(e).__name__}")
@@ -420,7 +406,8 @@ Operations: read,write,delete,execute
         """Test 4.18: Conflicting permissions (edge case)."""
         print("\n[4.18] Testing permission conflict...")
         soul_path = Path(self.temp_dir) / "conflict.md"
-        soul_path.write_text("""
+        soul_path.write_text(
+            """
 ## Roles
 ### @Test
 Access: READ
@@ -435,13 +422,12 @@ Description: Conflicting rule
 Pattern: bos://test/**
 Action: deny
 ```
-""")
+"""
+        )
         engine = PolicyEngine(soul_path=str(soul_path))
 
         request = AccessRequest(
-            requester_role="@Test",
-            operation="read",
-            target_path="bos://test/file.txt"
+            requester_role="@Test", operation="read", target_path="bos://test/file.txt"
         )
 
         decision = engine.authorize(request)
@@ -457,11 +443,7 @@ Action: deny
         print("\n[4.19] Testing empty request...")
         engine = PolicyEngine(soul_path=None)
 
-        request = AccessRequest(
-            requester_role="",
-            operation="",
-            target_path=""
-        )
+        request = AccessRequest(requester_role="", operation="", target_path="")
 
         decision = engine.authorize(request)
 
@@ -473,7 +455,8 @@ Action: deny
         """Test 4.20: Multiple matching rules (edge case)."""
         print("\n[4.20] Testing multiple matching rules...")
         soul_path = Path(self.temp_dir) / "multi_rule.md"
-        soul_path.write_text("""
+        soul_path.write_text(
+            """
 ## Roles
 ### @Test
 Access: READ
@@ -494,13 +477,12 @@ Description: Second rule
 Pattern: bos://test/**
 Action: audit
 ```
-""")
+"""
+        )
         engine = PolicyEngine(soul_path=str(soul_path))
 
         request = AccessRequest(
-            requester_role="@Test",
-            operation="read",
-            target_path="bos://test/file.txt"
+            requester_role="@Test", operation="read", target_path="bos://test/file.txt"
         )
 
         decision = engine.authorize(request)
@@ -557,6 +539,7 @@ def run_tests():
             failed += 1
             print(f"  ✗ Failed: {e}")
             import traceback
+
             traceback.print_exc()
 
     # Teardown

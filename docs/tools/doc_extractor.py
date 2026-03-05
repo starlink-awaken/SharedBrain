@@ -28,7 +28,6 @@ import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Optional
 
 try:
     import yaml
@@ -69,11 +68,11 @@ class Declaration:
     # 内容信息
     name: str  # 名称
     description: str  # 描述
-    parent: Optional[str] = None  # 父级声明 (用于嵌套结构)
+    parent: str | None = None  # 父级声明 (用于嵌套结构)
 
     # 接口信息 (针对 interface 类型)
     parameters: list[dict] = field(default_factory=list)
-    return_type: Optional[str] = None
+    return_type: str | None = None
     exceptions: list[str] = field(default_factory=list)
 
     # 协议信息 (针对 protocol 类型)
@@ -86,9 +85,9 @@ class Declaration:
 
     # 元数据
     tags: list[str] = field(default_factory=list)
-    version: Optional[str] = None
-    created: Optional[str] = None
-    updated: Optional[str] = None
+    version: str | None = None
+    created: str | None = None
+    updated: str | None = None
 
     # 原始内容
     raw_content: str = ""
@@ -214,7 +213,7 @@ class DocStatementExtractor:
         ]
 
         for i, line in enumerate(lines):
-            for pattern, source_type in patterns:
+            for pattern, _source_type in patterns:
                 match = re.match(pattern, line.strip())
                 if match:
                     class_name = match.group(1)
@@ -408,7 +407,7 @@ class DocStatementExtractor:
         # 匹配 Markdown 链接
         link_pattern = r"\[([^\]]+)\]\(([^)]+)\)"
         for match in re.finditer(link_pattern, content):
-            link_text = match.group(1)
+            match.group(1)
             link_url = match.group(2)
             if link_url.endswith(".md") or link_url.startswith("./"):
                 references.append(link_url)

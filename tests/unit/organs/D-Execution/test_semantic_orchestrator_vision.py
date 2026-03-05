@@ -1,16 +1,17 @@
 import os
+import sqlite3
 import sys
+import tempfile
 import unittest
 from pathlib import Path
-import tempfile
-import sqlite3
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
-from semantic_orchestrator import SemanticOrchestrator
 from intent_particle import VisionParticle
+from semantic_orchestrator import SemanticOrchestrator
+
 
 class TestSemanticOrchestratorVision(unittest.TestCase):
     def setUp(self):
@@ -46,13 +47,13 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
         conn.close()
 
         self.orchestrator = SemanticOrchestrator(db_path=self.db_path)
-        
+
         # mock CapabilityMatcher to return a dummy worker
         class MockWorker:
             def __init__(self, wid, caps):
                 self.worker_id = wid
                 self.capabilities = caps
-                
+
         class MockMatcher:
             def match_from_registry(self, hint):
                 if "architect" in hint:
@@ -61,7 +62,7 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
                     return MockWorker("W-DEV-001", ["coding", "python"])
                 else:
                     return MockWorker("W-GEN-001", ["general"])
-                    
+
         self.orchestrator._matcher = MockMatcher()
 
     def tearDown(self):
@@ -74,7 +75,7 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
             context_snapshot={"metabolic_strategy": "NONE"},
             estimated_eu=50.0,
         )
-        
+
         # Need to insert the vision particle into DB first
         conn = sqlite3.connect(self.db_path)
         conn.execute(
@@ -83,18 +84,19 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
         )
         conn.commit()
         conn.close()
-        
+
         particles = self.orchestrator.decompose_vision_particle(vp)
-        
+
         self.assertTrue(len(particles) > 0, "Should decompose to symphony tasks")
-        
+
         # Find scaffolding task
         scaffolding_p = next(p for p in particles if "[Scaffolding]" in p.intent)
         self.assertEqual(scaffolding_p.assigned_worker, "W-ARCH-001")
-        
+
         # Find implementation task
         impl_p = next(p for p in particles if "[Implementation]" in p.intent)
         self.assertEqual(impl_p.assigned_worker, "W-DEV-001")
+
 
 if __name__ == "__main__":
     unittest.main()

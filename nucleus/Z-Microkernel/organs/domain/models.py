@@ -22,7 +22,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 
 class MessageType(Enum):
@@ -70,8 +70,8 @@ class DomainMessage:
     priority: MessagePriority = MessagePriority.NORMAL
     payload: dict[str, Any] = field(default_factory=dict)
     timestamp: datetime = field(default_factory=datetime.now)
-    correlation_id: Optional[str] = None
-    causation_id: Optional[str] = None
+    correlation_id: str | None = None
+    causation_id: str | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
     ttl_seconds: int = 300
 

@@ -20,7 +20,6 @@ import uuid
 from collections import defaultdict
 from collections.abc import Callable
 from datetime import datetime
-from typing import Optional
 
 from .exceptions import (
     ErrorCategory,
@@ -52,7 +51,7 @@ class RecoveryResult:
         message: str,
         actions_taken: list = None,
         remaining_issues: list = None,
-        retry_after: Optional[float] = None,
+        retry_after: float | None = None,
     ):
         self.status = status
         self.message = message
@@ -148,7 +147,7 @@ class ErrorHandler:
         ...     logger.error(response.message)
     """
 
-    def __init__(self, logger: Optional[logging.Logger] = None):
+    def __init__(self, logger: logging.Logger | None = None):
         self._logger = logger or logging.getLogger(__name__)
         self._recovery_strategies: dict[type, Callable] = {}
         self._error_counts: dict[str, int] = defaultdict(int)

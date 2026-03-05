@@ -40,7 +40,7 @@ import os
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 
 @dataclass
@@ -50,9 +50,9 @@ class ParsedEntity:
     name: str
     type: str  # "class", "function", "method"
     lineno: int
-    docstring: Optional[str] = None
+    docstring: str | None = None
     parameters: list[dict] = field(default_factory=list)
-    returns: Optional[str] = None
+    returns: str | None = None
     decorators: list[str] = field(default_factory=list)
     bases: list[str] = field(default_factory=list)
     methods: list["ParsedEntity"] = field(default_factory=list)
@@ -76,7 +76,7 @@ class DocGenerator:
     基于 Python AST 生成文档模板。
     """
 
-    def __init__(self, root_dir: Optional[Path] = None):
+    def __init__(self, root_dir: Path | None = None):
         """初始化文档生成器
 
         Args:
@@ -253,7 +253,7 @@ class DocGenerator:
         else:
             return ast.unparse(node)
 
-    def _get_type_annotation(self, node: Any) -> Optional[str]:
+    def _get_type_annotation(self, node: Any) -> str | None:
         """获取类型注解"""
         if node is None:
             return None
@@ -263,7 +263,7 @@ class DocGenerator:
         except Exception:
             return None
 
-    def _get_return_annotation(self, node: Any) -> Optional[str]:
+    def _get_return_annotation(self, node: Any) -> str | None:
         """获取返回类型注解"""
         return self._get_type_annotation(node)
 

@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -34,20 +33,23 @@ import hashlib
 import json
 import os
 import shutil
+
+# 导入基础细胞膜协议
+import sys
 import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-# 导入基础细胞膜协议
-import sys
 # 尝试标准导入路径
 try:
     from base_membrane import BaseMembrane
 except ImportError:
     # 回退到硬编码路径
-    sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+    sys.path.insert(
+        0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+    )
     from base_membrane import BaseMembrane
 
 # 基础目录（支持环境变量覆盖）
@@ -194,7 +196,7 @@ class WorkspaceSandbox(BaseMembrane):
             quota_bytes: 磁盘配额（字节）
         """
         super().__init__(metadata_path="organs/D-Execution/organs/workspace_sandbox.py")
-        
+
         self.agent_id = agent_id
         self.task_id = task_id
         self.master_path = master_path.resolve()
@@ -266,10 +268,10 @@ class WorkspaceSandbox(BaseMembrane):
         self._entered = False
         if self.private_path.exists():
             shutil.rmtree(self.private_path, ignore_errors=True)
-            
+
     def __enter__(self):
         return self.enter()
-        
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         if exc_type is None:
             self.exit()

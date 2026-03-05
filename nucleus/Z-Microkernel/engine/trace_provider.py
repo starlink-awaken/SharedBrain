@@ -16,7 +16,6 @@ Tags:
 import os
 import threading
 import time
-from typing import Optional
 
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
 
@@ -66,8 +65,8 @@ class TraceProvider:
         status: str,
         duration_ms: float,
         agent_id: str = "UNKNOWN",
-        parent_span_id: Optional[str] = None,
-        metadata: Optional[dict] = None,
+        parent_span_id: str | None = None,
+        metadata: dict | None = None,
     ):
         """记录一个调用跨度"""
         if self.mode == "memory":

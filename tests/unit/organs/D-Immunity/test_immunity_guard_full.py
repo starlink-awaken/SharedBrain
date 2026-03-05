@@ -34,7 +34,7 @@ try:
 except ImportError:
     # 兼容性回退
     root_path = Path(__file__).parent.parent.parent.parent.parent
-    
+
     # nucleus/Z-Microkernel/organs
     microkernel_path = root_path / "nucleus/Z-Microkernel/organs"
     if str(microkernel_path) not in sys.path:
@@ -44,8 +44,7 @@ except ImportError:
     immunity_path = root_path / "organs/D-Immunity/organs"
     if str(immunity_path) not in sys.path:
         sys.path.insert(0, str(immunity_path))
-        
-    from base_membrane import BaseMembrane
+
     from immunity_guard import ImmunityGuard
 
 

@@ -39,7 +39,6 @@ import subprocess
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 
 @dataclass
@@ -80,7 +79,7 @@ class GitVC:
         self.repo_path = Path(repo_path).resolve()
         self._ensure_git_repo()
 
-    def _run_git(self, args: list[str], cwd: Optional[Path] = None) -> subprocess.CompletedProcess:
+    def _run_git(self, args: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess:
         """执行git命令
 
         Args:
@@ -113,7 +112,7 @@ class GitVC:
             # 初始化新仓库
             subprocess.run(["git", "init"], cwd=self.repo_path, capture_output=True, text=True)
 
-    def commit(self, message: str, files: Optional[list[str]] = None) -> str:
+    def commit(self, message: str, files: list[str] | None = None) -> str:
         """记录文档变更
 
         Args:
@@ -146,7 +145,7 @@ class GitVC:
         result = self._run_git(["rev-parse", "HEAD"])
         return result.stdout.strip()
 
-    def history(self, limit: int = 10, file: Optional[str] = None) -> list[VersionCommit]:
+    def history(self, limit: int = 10, file: str | None = None) -> list[VersionCommit]:
         """查询变更历史
 
         Args:
@@ -216,7 +215,7 @@ class GitVC:
         # 使用git reset回滚到指定版本
         self._run_git(["reset", "--hard", commit_hash])
 
-    def changelog(self, since: Optional[str] = None, until: Optional[str] = None) -> ChangeSummary:
+    def changelog(self, since: str | None = None, until: str | None = None) -> ChangeSummary:
         """生成变更摘要
 
         Args:
@@ -320,7 +319,7 @@ class GitVC:
             deleted_files=deleted_files,
         )
 
-    def get_current_version(self) -> Optional[str]:
+    def get_current_version(self) -> str | None:
         """获取当前版本hash
 
         Returns:

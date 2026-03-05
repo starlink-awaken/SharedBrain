@@ -21,15 +21,19 @@ from pathlib import Path
 
 # Setup paths
 sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+    0,
+    str(
+        Path(__file__).parent.parent.parent.parent.parent.parent
+        / "nucleus"
+        / "Z-Microkernel"
+        / "organs"
+    ),
 )
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import numpy as np
 import pytest
-
 from graph_store import Entity, GraphStore, Relation
-from query_engine import GraphQueryEngine
 
 
 # Mock EmbeddingManager for testing (no model loading)
@@ -97,12 +101,13 @@ class MockEmbeddingManager:
 
 class MockEmbeddingCache:
     """Mock embedding cache."""
+
     def __init__(self):
         self._data: dict[str, np.ndarray] = {}
-    
+
     def get(self, entity: Entity) -> np.ndarray | None:
         return self._data.get(entity.entity_id)
-    
+
     def set(self, entity: Entity, embedding: np.ndarray) -> None:
         self._data[entity.entity_id] = embedding
 
@@ -320,15 +325,15 @@ class TestSemanticSearchEngine:
             entity_types=["class"],
             expand_graph=False,  # Disable expansion for clear test
         )
-        
+
         # Verify search returns results
         assert isinstance(results, list)
-        
+
         # All results should match the filter
         for result in results:
             entity_type = result.entity.properties.get("type")
             assert entity_type == "class", f"Expected 'class' but got '{entity_type}'"
-        
+
         # Test with module type
         results = search_engine.search(
             "utility",
@@ -336,7 +341,7 @@ class TestSemanticSearchEngine:
             entity_types=["module"],
             expand_graph=False,
         )
-        
+
         for result in results:
             entity_type = result.entity.properties.get("type")
             assert entity_type == "module"
@@ -407,12 +412,12 @@ class TestSemanticSearchEngine:
 
         # Compute expected score with default weights (vector=0.5, graph=0.3, popularity=0.2)
         expected = 0.8 * 0.5 + 0.5 * 0.3 + 0.3 * 0.2  # = 0.4 + 0.15 + 0.06 = 0.61
-        
+
         # Compute using the engine's method
         computed = (
-            result.vector_score * search_engine.weights["vector"] +
-            result.graph_score * search_engine.weights["graph"] +
-            result.popularity_score * search_engine.weights["popularity"]
+            result.vector_score * search_engine.weights["vector"]
+            + result.graph_score * search_engine.weights["graph"]
+            + result.popularity_score * search_engine.weights["popularity"]
         )
 
         assert abs(computed - expected) < 0.001
@@ -457,20 +462,24 @@ class TestBOSURIIntegration:
         store = GraphStore(db_path=db_path)
 
         # Add a test entity
-        store.add_entity(Entity(
-            entity_id="test",
-            name="TestEntity",
-            properties={"type": "function", "docstring": "Test function"},
-        ))
+        store.add_entity(
+            Entity(
+                entity_id="test",
+                name="TestEntity",
+                properties={"type": "function", "docstring": "Test function"},
+            )
+        )
 
         embeddings = MockEmbeddingManager()
         engine = SemanticSearchEngine(graph_store=store, embedding_manager=embeddings)
 
         # Test action handler
-        result = engine._handle_semantic_search({
-            "query": "test",
-            "top_k": 5,
-        })
+        result = engine._handle_semantic_search(
+            {
+                "query": "test",
+                "top_k": 5,
+            }
+        )
 
         assert result["status"] == "success"
         assert "results" in result

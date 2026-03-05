@@ -21,9 +21,9 @@ Constraint: "[!!] EXECUTION_COORDINATOR_ASYNC"
 Execution Coordinator - 执行协调器 (异步增强版)
 """
 
+import os
 import sys
 import time
-import os
 from typing import Any
 
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
@@ -38,10 +38,12 @@ class ExecutionCoordinator(BaseMembrane):
 
         if agent_orchestrator is None:
             from organs.D_Execution.organs.agent_orchestrator import Orchestrator
+
             agent_orchestrator = Orchestrator
 
         if tool_dispatcher is None:
             from organs.D_Execution.organs.tool_dispatcher import Dispatcher
+
             tool_dispatcher = Dispatcher
 
         self.agent_orchestrator = agent_orchestrator
@@ -50,6 +52,7 @@ class ExecutionCoordinator(BaseMembrane):
 
         try:
             from organs.D_Execution.organs.resource_lock import ResourceLockRegistry
+
             self.lock_registry = ResourceLockRegistry()
         except ImportError:
             self.lock_registry = None
@@ -63,6 +66,7 @@ class ExecutionCoordinator(BaseMembrane):
 
         try:
             from nucleus.interfaces.bos_uri import BOSUri
+
             parsed = BOSUri.parse(uri)
             domain = parsed.domain
             resource = parsed.resource
@@ -71,7 +75,7 @@ class ExecutionCoordinator(BaseMembrane):
             return {"status": "error", "message": f"URI Parse Error: {str(e)}"}
 
         start_time = time.time()
-        
+
         # Task Workspace Injection (Harness V2)
         sandbox_dir = None
         task_id = None
@@ -80,17 +84,22 @@ class ExecutionCoordinator(BaseMembrane):
             if task_id:
                 try:
                     from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
+
                     ws_res = ws_manager.get_or_create_workspace(task_id)
                     if ws_res.get("status") == "success":
                         sandbox_dir = ws_res.get("path")
-                        params["_sandbox_dir"] = sandbox_dir 
+                        params["_sandbox_dir"] = sandbox_dir
                 except Exception as e:
                     print(f"⚠️ [Coordinator] Failed to allocate workspace for {task_id}: {e}")
 
         log_entry = {
-            "timestamp": start_time, "uri": uri, "domain": domain,
-            "resource": resource, "action": action, "params": params,
-            "workspace": sandbox_dir
+            "timestamp": start_time,
+            "uri": uri,
+            "domain": domain,
+            "resource": resource,
+            "action": action,
+            "params": params,
+            "workspace": sandbox_dir,
         }
 
         try:
@@ -104,6 +113,7 @@ class ExecutionCoordinator(BaseMembrane):
                 result = await self._handle_economy_call(resource, action, params)
             elif domain == "genesis":
                 from organs.D_Genesis.organs.evolution_forge import global_forge
+
                 result = global_forge._handle_archetype_distill(params or {})
             else:
                 result = {"status": "error", "message": f"Unknown domain: {domain}"}
@@ -118,21 +128,30 @@ class ExecutionCoordinator(BaseMembrane):
         # 记录全链路追踪 (Async)
         try:
             from nucleus.Z_Microkernel.engine.trace_provider import Tracer
+
             duration_ms = (time.time() - start_time) * 1000
             parent_span_id = params.get("_parent_span_id") if isinstance(params, dict) else None
             Tracer.record_span(
-                trace_id=parsed.trace_id, span_id=parsed.span_id, parent_span_id=parent_span_id,
-                uri=uri, status=result.get("status", "unknown"), duration_ms=duration_ms,
-                agent_id=os.environ.get("BOS_AGENT_ID", "UNKNOWN"), metadata={"action": action}
+                trace_id=parsed.trace_id,
+                span_id=parsed.span_id,
+                parent_span_id=parent_span_id,
+                uri=uri,
+                status=result.get("status", "unknown"),
+                duration_ms=duration_ms,
+                agent_id=os.environ.get("BOS_AGENT_ID", "UNKNOWN"),
+                metadata={"action": action},
             )
-        except Exception: pass
+        except Exception:
+            pass
 
         self.execution_log.append(log_entry)
         if len(self.execution_log) > 1000:
             self.execution_log = self.execution_log[-1000:]
         return result
 
-    async def _handle_agent_call(self, agent_id: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
+    async def _handle_agent_call(
+        self, agent_id: str, action: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
         if action == "start":
             instance_id = self.agent_orchestrator.start_agent(agent_id)
             return {"status": "success", "instance_id": instance_id, "agent_id": agent_id}
@@ -142,50 +161,78 @@ class ExecutionCoordinator(BaseMembrane):
         elif action == "status":
             status = self.agent_orchestrator.get_status()
             agent_info = next((a for a in status["agents"] if a["id"] == agent_id), None)
-            return {"status": "success", "agent": agent_info} if agent_info else {"status": "error", "message": f"Agent '{agent_id}' not found"}
+            return (
+                {"status": "success", "agent": agent_info}
+                if agent_info
+                else {"status": "error", "message": f"Agent '{agent_id}' not found"}
+            )
         return {"status": "error", "message": f"Unknown agent action: {action}"}
 
-    async def _handle_tool_call(self, tool_id: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
+    async def _handle_tool_call(
+        self, tool_id: str, action: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
         return self.tool_dispatcher.call(tool_id, action, params)
 
     async def _handle_execution_call(self, resource: str, params: dict[str, Any]) -> dict[str, Any]:
         if resource == "status":
             agent_status = self.agent_orchestrator.get_status()
             tool_list = self.tool_dispatcher.list_tools()
-            return {"status": "success", "agents": agent_status, "tools": {"total": len(tool_list), "list": tool_list}, "execution_log_size": len(self.execution_log)}
+            return {
+                "status": "success",
+                "agents": agent_status,
+                "tools": {"total": len(tool_list), "list": tool_list},
+                "execution_log_size": len(self.execution_log),
+            }
         elif resource == "log":
             limit = params.get("limit", 100) if params else 100
             return {"status": "success", "logs": self.execution_log[-limit:]}
         return {"status": "error", "message": f"Unknown execution resource: {resource}"}
 
-    async def _handle_economy_call(self, resource: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
+    async def _handle_economy_call(
+        self, resource: str, action: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
         try:
             sys.path.insert(0, "organs/D-Economy/organs")
             from energy_ledger import Ledger
+
             if resource == "ledger":
                 return Ledger.call(action, params)
             return {"status": "error", "message": f"Unknown economy resource: {resource}"}
         except Exception as e:
             return {"status": "error", "message": f"Economy bridge error: {str(e)}"}
 
-    async def agent_call_tool(self, agent_id: str, tool_id: str, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
+    async def agent_call_tool(
+        self, agent_id: str, tool_id: str, action: str, params: dict[str, Any] = None
+    ) -> dict[str, Any]:
         uri = f"bos://tool/{tool_id}/{action}"
         if hasattr(self, "lock_registry") and self.lock_registry:
             lock = self.lock_registry.get_lock(uri)
             if lock and lock["agent_id"] != agent_id:
-                return {"status": "error", "message": f"Resource is locked by another agent: {lock['agent_id']}"}
+                return {
+                    "status": "error",
+                    "message": f"Resource is locked by another agent: {lock['agent_id']}",
+                }
 
         if params and isinstance(params, dict):
             task_id = params.get("_task_id")
             if task_id and "_sandbox_dir" not in params:
                 try:
                     from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
+
                     ws_res = ws_manager.get_or_create_workspace(task_id)
                     if ws_res.get("status") == "success":
                         params["_sandbox_dir"] = ws_res.get("path")
-                except Exception: pass
+                except Exception:
+                    pass
 
-        log_entry = {"timestamp": time.time(), "type": "agent_call_tool", "agent_id": agent_id, "tool_id": tool_id, "action": action, "params": params}
+        log_entry = {
+            "timestamp": time.time(),
+            "type": "agent_call_tool",
+            "agent_id": agent_id,
+            "tool_id": tool_id,
+            "action": action,
+            "params": params,
+        }
         result = self.tool_dispatcher.call(tool_id, action, params)
         log_entry["result"] = result
         log_entry["status"] = result.get("status", "unknown")
@@ -200,6 +247,7 @@ class ExecutionCoordinator(BaseMembrane):
 
     def validate_internal_state(self) -> bool:
         return self.agent_orchestrator is not None and self.tool_dispatcher is not None
+
 
 # 全局单例
 Coordinator = ExecutionCoordinator()

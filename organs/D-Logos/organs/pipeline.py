@@ -34,7 +34,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from .alignment_engine import AlignmentEngine
 from .meta_evolve import MetaEvolveEngine
@@ -75,7 +75,7 @@ class StepResult:
     end_time: float = 0.0
     duration: float = 0.0
     output: Any = None
-    error: Optional[str] = None
+    error: str | None = None
     items_processed: int = 0
     items_failed: int = 0
 
@@ -130,7 +130,7 @@ class PipelineState:
     end_time: float = 0.0
     steps: dict[str, StepResult] = field(default_factory=dict)
     progress: ProgressInfo = field(default_factory=ProgressInfo)
-    checkpoint_path: Optional[Path] = None
+    checkpoint_path: Path | None = None
     metadata: dict = field(default_factory=dict)
 
     def save(self):
@@ -185,11 +185,11 @@ class BatchItem:
 
     id: str
     path: Path
-    doc_path: Optional[Path] = None
-    code_path: Optional[Path] = None
+    doc_path: Path | None = None
+    code_path: Path | None = None
     metadata: dict = field(default_factory=dict)
     result: Any = None
-    error: Optional[str] = None
+    error: str | None = None
     status: StepStatus = StepStatus.PENDING
 
     @classmethod
@@ -239,8 +239,8 @@ class PipelineStep(ABC):
 
     def __init__(self, name: str):
         self.name = name
-        self._result: Optional[StepResult] = None
-        self._progress_callback: Optional[Callable[[ProgressInfo], None]] = None
+        self._result: StepResult | None = None
+        self._progress_callback: Callable[[ProgressInfo], None] | None = None
 
     @abstractmethod
     def execute(self, context: dict, progress: ProgressInfo) -> StepResult:
@@ -257,7 +257,7 @@ class PipelineStep(ABC):
             self._progress_callback(progress)
 
     @property
-    def result(self) -> Optional[StepResult]:
+    def result(self) -> StepResult | None:
         return self._result
 
 
@@ -266,8 +266,8 @@ class ScanStep(PipelineStep):
 
     def __init__(
         self,
-        docs_dir: Optional[Path] = None,
-        code_dir: Optional[Path] = None,
+        docs_dir: Path | None = None,
+        code_dir: Path | None = None,
         parallel: bool = True,
         max_workers: int = 4,
     ):
@@ -1032,7 +1032,7 @@ class Pipeline:
         self.max_workers = max_workers
 
         self._steps: list[PipelineStep] = []
-        self._state: Optional[PipelineState] = None
+        self._state: PipelineState | None = None
 
     def add_step(self, step: PipelineStep) -> "Pipeline":
         """添加步骤（支持链式调用）"""
@@ -1250,7 +1250,7 @@ class Pipeline:
 
         return True
 
-    def _load_checkpoint(self) -> Optional[PipelineState]:
+    def _load_checkpoint(self) -> PipelineState | None:
         """加载检查点"""
         if not self.checkpoint_dir.exists():
             return None

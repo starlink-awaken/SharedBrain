@@ -25,7 +25,6 @@ def fix_file(path: Path):
         return False
 
     original_text = text
-    modified = False
 
     # Pattern 1: Fix project root resolution using ../..
     # Matches: os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
@@ -42,7 +41,7 @@ def fix_file(path: Path):
     # This is a hard violation.
     # Split string to avoid self-matching
     target_user = "/Users" + "/xiamingxing"
-    target_full = target_user + "/SharedBrain"
+    target_user + "/SharedBrain"
 
     if target_user in text:
         # Use single quotes for the replacement to avoid nesting issues if original was double quoted

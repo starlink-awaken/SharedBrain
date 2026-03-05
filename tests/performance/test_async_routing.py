@@ -1,8 +1,9 @@
 # test_async_routing.py
-import unittest
 import asyncio
-import os
+import unittest
+
 from nucleus.Z_Microkernel.organs.uri_router import Router
+
 
 class TestAsyncRouting(unittest.TestCase):
     """验证核心微内核链路的异步化连通性"""
@@ -16,12 +17,13 @@ class TestAsyncRouting(unittest.TestCase):
 
         loop = asyncio.get_event_loop()
         result = loop.run_until_complete(run_test())
-        
+
         print(f"DEBUG: Result = {result}")
         print(f"✅ [Async] 响应成功: Status={result.get('status')}")
         self.assertEqual(result.get("status"), "success")
         self.assertIn("agents", result)
         self.assertIn("tools", result)
+
 
 if __name__ == "__main__":
     unittest.main()

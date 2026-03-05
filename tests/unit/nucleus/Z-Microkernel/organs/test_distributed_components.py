@@ -95,12 +95,12 @@ class TestDistributedMessageJanitor(unittest.TestCase):
         # Create two janitor instances with DIFFERENT IDs
         # (Mocking os.getpid/thread.ident is hard, so we manually set instance_id if possible
         # or rely on them running in same process but being different objects)
-        
+
         janitor1 = DistributedMessageJanitor(interval_seconds=1)
         # Ensure unique instance ID for test
         janitor1._instance_id = "janitor_1"
-        
-        janitor2 = DistributedMessageJanitor(interval_seconds=1) 
+
+        janitor2 = DistributedMessageJanitor(interval_seconds=1)
         janitor2._instance_id = "janitor_2"
 
         # Ensure coordination table exists
@@ -108,16 +108,16 @@ class TestDistributedMessageJanitor(unittest.TestCase):
 
         # Janitor 1 tries to become leader
         success1 = janitor1._try_acquire_leadership()
-        
+
         # Janitor 2 tries to become leader
         success2 = janitor2._try_acquire_leadership()
 
         # Only one should succeed
         self.assertTrue(
             (success1 and not success2) or (not success1 and success2),
-            f"Only one janitor should be leader (J1:{success1}, J2:{success2})"
+            f"Only one janitor should be leader (J1:{success1}, J2:{success2})",
         )
-        
+
         self.assertTrue(
             (janitor1._is_leader and not janitor2._is_leader)
             or (not janitor1._is_leader and janitor2._is_leader),
@@ -150,7 +150,9 @@ class TestIntegration(unittest.TestCase):
 
     def test_bridge_with_limiter(self):
         """Test bridge integration with rate limiter"""
-        sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "interfaces"))
+        sys.path.insert(
+            0, str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "interfaces")
+        )
         # Import bridge
         from bos_agent_router_bridge import agent_send_envelope
         from synapse import MessageEnvelope

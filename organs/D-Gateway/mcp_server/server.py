@@ -315,6 +315,8 @@ def search_memory(uri: str, token: str, query: str, limit: int = 3) -> str:
         return f"CRITICAL SECURITY ALERT: {e}"
     except Exception as e:
         return f"Error: {e}"
+
+
 @mcp.tool()
 def read_bos_memory(uri: str) -> str:
     """
@@ -322,16 +324,18 @@ def read_bos_memory(uri: str) -> str:
     URI format: bos://memory/workspace/{task_id}/{artifact_name}
     """
     try:
-        import sys
         import os
+        import sys
+
         _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
         if _project_root not in sys.path:
             sys.path.insert(0, _project_root)
         _memory_path = os.path.join(_project_root, "organs", "D-Memory", "organs")
         if _memory_path not in sys.path:
             sys.path.insert(0, _memory_path)
-        
+
         from holo_memory import HoloMemory
+
         memory = HoloMemory()
         content = memory.read(uri)
         if content is None:
@@ -340,6 +344,7 @@ def read_bos_memory(uri: str) -> str:
     except Exception as e:
         return f"Error reading BOS memory: {e}"
 
+
 @mcp.tool()
 def write_bos_memory(uri: str, content: str) -> str:
     """
@@ -347,16 +352,18 @@ def write_bos_memory(uri: str, content: str) -> str:
     URI format: bos://memory/workspace/{task_id}/{artifact_name}
     """
     try:
-        import sys
         import os
+        import sys
+
         _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
         if _project_root not in sys.path:
             sys.path.insert(0, _project_root)
         _memory_path = os.path.join(_project_root, "organs", "D-Memory", "organs")
         if _memory_path not in sys.path:
             sys.path.insert(0, _memory_path)
-            
+
         from holo_memory import HoloMemory
+
         memory = HoloMemory()
         # Write to working memory, then consolidate to LTM
         memory.write(key=uri, value=content, sacred=True)
@@ -364,6 +371,7 @@ def write_bos_memory(uri: str, content: str) -> str:
         return f"Successfully wrote artifact to {uri}"
     except Exception as e:
         return f"Error writing BOS memory: {e}"
+
 
 def run():
     # The FastMCP run method automatically hooks into stdio for external CLI callers

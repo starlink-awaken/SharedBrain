@@ -52,7 +52,7 @@ import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 
@@ -282,7 +282,6 @@ class ReStructuredTextProcessor(DocPlugin):
             result["sections"].append({"level": level, "title": title})
 
         # 提取章节标题
-        section_pattern = r"^([^\n]+)\n[=-~]{3,}\n"
         lines = content.split("\n")
         for i, line in enumerate(lines):
             if i + 1 < len(lines):
@@ -435,7 +434,7 @@ class PluginRegistry:
             raise KeyError(f"Plugin '{name}' is not registered")
         del self._plugins[name]
 
-    def get_plugin(self, name: str) -> Optional[DocPlugin]:
+    def get_plugin(self, name: str) -> DocPlugin | None:
         """获取插件
 
         Args:
@@ -603,7 +602,7 @@ class PluginManager:
             return True
         return False
 
-    def get_plugin(self, name: str) -> Optional[DocPlugin]:
+    def get_plugin(self, name: str) -> DocPlugin | None:
         """获取插件
 
         Args:
@@ -693,7 +692,7 @@ class PluginManager:
 
         return {"error": "No suitable plugin found", "success": False}
 
-    def create_pipeline(self, plugin_names: list[str]) -> Optional[PluginPipeline]:
+    def create_pipeline(self, plugin_names: list[str]) -> PluginPipeline | None:
         """创建插件管道
 
         Args:
@@ -714,7 +713,7 @@ class PluginManager:
 
 
 # 默认插件管理器实例
-_default_manager: Optional[PluginManager] = None
+_default_manager: PluginManager | None = None
 
 
 def get_plugin_manager() -> PluginManager:

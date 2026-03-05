@@ -181,9 +181,10 @@ class SemanticOrchestrator(BaseMembrane):
         self.default_eu_budget = default_eu_budget
 
         self._parser = VisionParser()
-        
+
         try:
             from organs.D_Memory.organs.role_manager import RoleManager
+
             # Use the seeded roles DB in Z-Spore
             roles_db = os.path.join(_project_root, "nucleus/Z-Spore/seeds/roles.db")
             if os.path.exists(os.path.dirname(roles_db)):
@@ -192,7 +193,7 @@ class SemanticOrchestrator(BaseMembrane):
             else:
                 self._matcher = CapabilityMatcher(None)
         except Exception:
-            self._matcher = CapabilityMatcher(None) # Fallback
+            self._matcher = CapabilityMatcher(None)  # Fallback
 
         # Ensure DB schema exists (idempotent)
         try:
@@ -289,28 +290,37 @@ class SemanticOrchestrator(BaseMembrane):
         """
         try:
             from intent_digestor import IntentDigestor
+
             digestor = IntentDigestor(db_path=self.db_path)
-            
+
             # 1. 使用 D-Logos 的元演化能力（已集成在 IntentDigestor 中）进行分形拆解
             sub_particles = digestor.digest(vision_particle, use_llm=True)
-            
+
             # 2. 动态分化和招募虚拟角色 (Role 分化)
             for p in sub_particles:
                 try:
                     # 将 required_capabilities 转为字符串提示，或者直接利用列表匹配
-                    caps_hint = ",".join(p.required_capabilities) if p.required_capabilities else "general"
+                    caps_hint = (
+                        ",".join(p.required_capabilities) if p.required_capabilities else "general"
+                    )
                     worker = self._matcher.match_from_registry(caps_hint)
-                    
+
                     if worker:
                         p.assigned_worker = worker.worker_id
                         p.assigned_role = worker.capabilities[0] if worker.capabilities else None
-                        logger.info(f"[SemanticOrchestrator] Assigned {worker.worker_id} to particle {p.id}")
+                        logger.info(
+                            f"[SemanticOrchestrator] Assigned {worker.worker_id} to particle {p.id}"
+                        )
                     else:
                         p.assigned_worker = "PENDING_ASSIGNMENT"
-                        logger.warning(f"[SemanticOrchestrator] No suitable worker for {p.id} ({caps_hint})")
+                        logger.warning(
+                            f"[SemanticOrchestrator] No suitable worker for {p.id} ({caps_hint})"
+                        )
                 except Exception as e:
-                    logger.error(f"[SemanticOrchestrator] Capability matching failed for {p.id}: {e}")
-                    
+                    logger.error(
+                        f"[SemanticOrchestrator] Capability matching failed for {p.id}: {e}"
+                    )
+
             return sub_particles
         except Exception as e:
             logger.error(f"[SemanticOrchestrator] Failed to decompose vision particle: {e}")

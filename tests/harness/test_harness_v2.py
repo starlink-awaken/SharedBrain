@@ -368,7 +368,7 @@ class TestIntegration:
         # 1. 加载配置
         from harness_config import HarnessConfig
 
-        config = HarnessConfig()
+        HarnessConfig()
 
         # 2. 创建OutputReshaper
         from output_reshaper import OutputReshaper

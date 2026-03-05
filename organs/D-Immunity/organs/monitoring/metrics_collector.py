@@ -23,7 +23,7 @@ import logging
 import sqlite3
 import time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ class MetricsCollector:
     4. 存储指标到时序数据库
     """
 
-    def __init__(self, db_path: Optional[str] = None):
+    def __init__(self, db_path: str | None = None):
         """
         初始化指标采集器
 
@@ -86,7 +86,7 @@ class MetricsCollector:
         name: str,
         value: float,
         metric_type: str = "gauge",
-        labels: Optional[dict[str, str]] = None,
+        labels: dict[str, str] | None = None,
     ) -> None:
         """
         记录指标数据
@@ -118,9 +118,9 @@ class MetricsCollector:
     def get_metrics(
         self,
         name: str,
-        start_time: Optional[float] = None,
-        end_time: Optional[float] = None,
-        labels: Optional[dict[str, str]] = None,
+        start_time: float | None = None,
+        end_time: float | None = None,
+        labels: dict[str, str] | None = None,
     ) -> list[dict[str, Any]]:
         """
         查询指标数据
@@ -163,7 +163,7 @@ class MetricsCollector:
             for row in rows
         ]
 
-    def get_latest(self, name: str) -> Optional[float]:
+    def get_latest(self, name: str) -> float | None:
         """
         获取指标最新值
 
@@ -191,7 +191,7 @@ class MetricsCollector:
 
         return row[0] if row else None
 
-    def get_average(self, name: str, duration_seconds: int = 300) -> Optional[float]:
+    def get_average(self, name: str, duration_seconds: int = 300) -> float | None:
         """
         获取指标平均值
 

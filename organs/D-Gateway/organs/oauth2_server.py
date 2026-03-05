@@ -16,7 +16,6 @@ Summary: 'D-Gateway OAuth2 Authentication Server'
 
 import secrets
 from datetime import datetime, timedelta
-from typing import Optional
 
 import jwt
 
@@ -51,7 +50,7 @@ class OAuth2Server:
 
     def __init__(
         self,
-        jwt_secret: Optional[str] = None,
+        jwt_secret: str | None = None,
         jwt_issuer: str = "sharedbrain-gateway",
         access_token_lifetime: int = 3600,
         refresh_token_lifetime: int = 86400 * 7,  # 7 天
@@ -83,7 +82,7 @@ class OAuth2Server:
         """
         self._clients[client.client_id] = client
 
-    def get_client(self, client_id: str) -> Optional[OAuth2Client]:
+    def get_client(self, client_id: str) -> OAuth2Client | None:
         """
         获取客户端信息
 
@@ -109,9 +108,9 @@ class OAuth2Server:
         client_id: str,
         client_secret: str,
         grant_type: GrantType,
-        scope: Optional[str] = None,
-        user: Optional[AuthenticatedUser] = None,
-        code: Optional[str] = None,
+        scope: str | None = None,
+        user: AuthenticatedUser | None = None,
+        code: str | None = None,
     ) -> OAuth2Token:
         """
         签发令牌
@@ -164,7 +163,7 @@ class OAuth2Server:
             )
 
     def _issue_token_auth_code(
-        self, client: OAuth2Client, code: Optional[str], scope: Optional[str]
+        self, client: OAuth2Client, code: str | None, scope: str | None
     ) -> OAuth2Token:
         """Authorization Code Flow 签发令牌"""
         if not code:
@@ -191,7 +190,7 @@ class OAuth2Server:
         return self._create_token(client, scope, user)
 
     def _issue_token_client_credentials(
-        self, client: OAuth2Client, scope: Optional[str]
+        self, client: OAuth2Client, scope: str | None
     ) -> OAuth2Token:
         """Client Credentials Flow 签发令牌"""
         # 验证范围
@@ -206,7 +205,7 @@ class OAuth2Server:
         return self._create_token(client, scope, user=None)
 
     def _create_token(
-        self, client: OAuth2Client, scope: str, user: Optional[AuthenticatedUser]
+        self, client: OAuth2Client, scope: str, user: AuthenticatedUser | None
     ) -> OAuth2Token:
         """创建 JWT 令牌"""
         now = datetime.now()
@@ -339,8 +338,8 @@ class OAuth2Server:
         self,
         client_id: str,
         user: AuthenticatedUser,
-        scope: Optional[str] = None,
-        redirect_uri: Optional[str] = None,
+        scope: str | None = None,
+        redirect_uri: str | None = None,
     ) -> str:
         """
         生成授权码 (用于 Authorization Code Flow)
@@ -391,8 +390,8 @@ class OAuth2Server:
         scope: str,
         roles: list[str],
         expires_in: int,
-        username: Optional[str] = None,
-        email: Optional[str] = None,
+        username: str | None = None,
+        email: str | None = None,
     ) -> str:
         """生成 JWT 令牌"""
         now = datetime.now()
@@ -422,11 +421,11 @@ class OAuth2Server:
 
 
 # 全局单例 (可选)
-_global_oauth2_server: Optional[OAuth2Server] = None
+_global_oauth2_server: OAuth2Server | None = None
 
 
 def get_oauth2_server(
-    jwt_secret: Optional[str] = None, jwt_issuer: str = "sharedbrain-gateway"
+    jwt_secret: str | None = None, jwt_issuer: str = "sharedbrain-gateway"
 ) -> OAuth2Server:
     """获取全局 OAuth2 服务器实例"""
     global _global_oauth2_server

@@ -14,13 +14,13 @@ Summary: "AlignmentEngine - unified interface for doc-code alignment verificatio
 import json
 import sys
 from dataclasses import dataclass, field
-from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Optional
 
 # Inject nucleus paths
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+sys.path.insert(
+    0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+)
 from base_membrane import BaseMembrane
 
 
@@ -54,10 +54,10 @@ class AlignmentIssue:
     severity: AlignmentSeverity  # 严重程度
 
     # 位置信息
-    doc_source: Optional[Path] = None
-    doc_line: Optional[int] = None
-    code_source: Optional[Path] = None
-    code_line: Optional[int] = None
+    doc_source: Path | None = None
+    doc_line: int | None = None
+    code_source: Path | None = None
+    code_line: int | None = None
 
     # 描述
     declaration_name: str = ""
@@ -66,7 +66,7 @@ class AlignmentIssue:
 
     # 差异详情
     param_diffs: list[dict] = field(default_factory=list)
-    return_diff: Optional[str] = None
+    return_diff: str | None = None
 
 
 @dataclass
@@ -122,8 +122,8 @@ class AlignmentEngine(BaseMembrane):
 
     def scan(
         self,
-        docs_dir: Optional[Path] = None,
-        code_dir: Optional[Path] = None,
+        docs_dir: Path | None = None,
+        code_dir: Path | None = None,
         skip_docs: bool = False,
         skip_code: bool = False,
     ) -> ScanResult:
@@ -176,8 +176,8 @@ class AlignmentEngine(BaseMembrane):
 
     def analyze(
         self,
-        doc_ast_path: Optional[Path] = None,
-        impl_manifest_path: Optional[Path] = None,
+        doc_ast_path: Path | None = None,
+        impl_manifest_path: Path | None = None,
     ) -> EnhancedDiffReport:
         """分析差异"""
         doc_path = doc_ast_path or self.output_dir / "doc-ast.json"
@@ -197,7 +197,7 @@ class AlignmentEngine(BaseMembrane):
         # 转换为增强报告
         enhanced = self._enhance_report(report)
 
-        print(f"  ✅ 分析完成:")
+        print("  ✅ 分析完成:")
         print(f"     对齐率: {enhanced.alignment_rate:.1f}%")
         print(f"     问题数: {len(enhanced.issues)}")
         print(f"     严重: {enhanced.by_severity.get('critical', 0)}")
@@ -209,7 +209,7 @@ class AlignmentEngine(BaseMembrane):
         self,
         output_path: Path,
         format: str = "markdown",
-        enhanced_report: Optional[EnhancedDiffReport] = None,
+        enhanced_report: EnhancedDiffReport | None = None,
     ):
         """生成报告"""
         report = enhanced_report or self.analyze()
@@ -238,20 +238,22 @@ class AlignmentEngine(BaseMembrane):
 
         # 检查对齐率
         if report.alignment_rate < threshold:
-            print(
-                f"❌ 验证失败: 对齐率 {report.alignment_rate:.1f}% < 阈值 {threshold}%"
-            )
+            print(f"❌ 验证失败: 对齐率 {report.alignment_rate:.1f}% < 阈值 {threshold}%")
             return False
 
         # 检查失败条件
-        if fail_on == "any" and report.diff_type_a + report.diff_type_b + report.diff_type_c + report.diff_type_d > 0:
-            print(f"❌ 验证失败: 发现差异")
+        if (
+            fail_on == "any"
+            and report.diff_type_a + report.diff_type_b + report.diff_type_c + report.diff_type_d
+            > 0
+        ):
+            print("❌ 验证失败: 发现差异")
             return False
         elif fail_on == "type_b" and report.diff_type_b > 0:
             print(f"❌ 验证失败: 发现 {report.diff_type_b} 个 Type B 差异 (实现缺失)")
             return False
         elif fail_on == "critical" and report.by_severity.get("critical", 0) > 0:
-            print(f"❌ 验证失败: 发现严重问题")
+            print("❌ 验证失败: 发现严重问题")
             return False
 
         print(f"✅ 验证通过: 对齐率 {report.alignment_rate:.1f}%")
@@ -372,29 +374,34 @@ class AlignmentEngine(BaseMembrane):
         )
 
         for issue in sorted_issues[:20]:  # 最多 20 个建议
-            recommendations.append({
-                "issue_id": issue.id,
-                "declaration_name": issue.declaration_name,
-                "category": issue.category.value,
-                "severity": issue.severity.value,
-                "description": issue.description,
-                "suggestion": issue.suggestion,
-                "doc_source": str(issue.doc_source) if issue.doc_source else None,
-                "doc_line": issue.doc_line,
-                "code_source": str(issue.code_source) if issue.code_source else None,
-                "code_line": issue.code_line,
-            })
+            recommendations.append(
+                {
+                    "issue_id": issue.id,
+                    "declaration_name": issue.declaration_name,
+                    "category": issue.category.value,
+                    "severity": issue.severity.value,
+                    "description": issue.description,
+                    "suggestion": issue.suggestion,
+                    "doc_source": str(issue.doc_source) if issue.doc_source else None,
+                    "doc_line": issue.doc_line,
+                    "code_source": str(issue.code_source) if issue.code_source else None,
+                    "code_line": issue.code_line,
+                }
+            )
 
         # 总体建议
         if alignment_rate < 90:
-            recommendations.insert(0, {
-                "issue_id": "OVERALL-001",
-                "declaration_name": "整体对齐率",
-                "category": "overall",
-                "severity": "high" if alignment_rate < 80 else "medium",
-                "description": f"对齐率 {alignment_rate:.1f}% 低于目标 90%",
-                "suggestion": "优先修复 Critical 和 High 级别的问题",
-            })
+            recommendations.insert(
+                0,
+                {
+                    "issue_id": "OVERALL-001",
+                    "declaration_name": "整体对齐率",
+                    "category": "overall",
+                    "severity": "high" if alignment_rate < 80 else "medium",
+                    "description": f"对齐率 {alignment_rate:.1f}% 低于目标 90%",
+                    "suggestion": "优先修复 Critical 和 High 级别的问题",
+                },
+            )
 
         return recommendations
 
@@ -429,30 +436,36 @@ class AlignmentEngine(BaseMembrane):
         for sev, count in report.by_severity.items():
             lines.append(f"- **{sev}**: {count}")
 
-        lines.extend([
-            "",
-            "### 按分类",
-            "",
-        ])
+        lines.extend(
+            [
+                "",
+                "### 按分类",
+                "",
+            ]
+        )
 
         for cat, count in report.by_category.items():
             lines.append(f"- **{cat}**: {count}")
 
-        lines.extend([
-            "",
-            "## 问题详情 (前 20)",
-            "",
-        ])
+        lines.extend(
+            [
+                "",
+                "## 问题详情 (前 20)",
+                "",
+            ]
+        )
 
         for issue in report.issues[:20]:
-            lines.extend([
-                f"### {issue.id}: {issue.declaration_name}",
-                "",
-                f"- **分类**: {issue.category.value}",
-                f"- **严重程度**: {issue.severity.value}",
-                f"- **描述**: {issue.description}",
-                f"- **建议**: {issue.suggestion}",
-            ])
+            lines.extend(
+                [
+                    f"### {issue.id}: {issue.declaration_name}",
+                    "",
+                    f"- **分类**: {issue.category.value}",
+                    f"- **严重程度**: {issue.severity.value}",
+                    f"- **描述**: {issue.description}",
+                    f"- **建议**: {issue.suggestion}",
+                ]
+            )
             if issue.doc_source:
                 lines.append(f"- **文档位置**: {issue.doc_source}:{issue.doc_line or ''}")
             if issue.code_source:

@@ -26,7 +26,7 @@ L0-Genome 规则拦截器
 """
 
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from .models import Action, RuleViolation, ValidationResult
 from .rule_engine import RuleEngine
@@ -109,7 +109,7 @@ class RuleInterceptor:
 
         return result
 
-    def before_route(self, action: Action) -> Optional[dict]:
+    def before_route(self, action: Action) -> dict | None:
         """
         路由前拦截
 

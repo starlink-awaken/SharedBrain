@@ -25,7 +25,7 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "organs" / "D-Memory" / "organs" / "nks"))
 
 from graph_store import Entity, GraphStore, Relation
-from query_engine import GraphQueryEngine, PathResult, CallGraphNode, CentralityScore
+from query_engine import GraphQueryEngine
 
 
 class TestGraphQueryEngine(unittest.TestCase):
@@ -131,6 +131,7 @@ class TestGraphQueryEngine(unittest.TestCase):
     def tearDown(self):
         """Clean up test database."""
         import shutil
+
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def test_initialization(self):
@@ -147,7 +148,9 @@ class TestGraphQueryEngine(unittest.TestCase):
         # Should find: A -> B -> C -> D
         shortest = paths[0]
         self.assertEqual(shortest.path_length, 3)
-        self.assertEqual(shortest.to_names(), ["function_a", "function_b", "function_c", "function_d"])
+        self.assertEqual(
+            shortest.to_names(), ["function_a", "function_b", "function_c", "function_d"]
+        )
 
     def test_find_paths_multiple(self):
         """Test finding multiple paths."""

@@ -601,7 +601,7 @@ class TestRateLimiter(unittest.TestCase):
 
         # 第二个请求可能失败 (取决于时间)
         # 由于令牌桶算法，快速连续请求会被限制
-        result = rate_limiter.is_allowed("127.0.0.1", "/test", config)
+        rate_limiter.is_allowed("127.0.0.1", "/test", config)
         # 注意：这个测试的结果取决于执行速度，所以只验证限流器在工作
 
     def test_rate_limiter_bucket_info(self):

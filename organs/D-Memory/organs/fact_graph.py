@@ -19,7 +19,7 @@ import sqlite3
 # Handle BaseMembrane import correctly
 import sys
 import uuid
-from typing import Any, Optional
+from typing import Any
 
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
@@ -87,7 +87,7 @@ class FactGraph(BaseMembrane):
         return fact_id
 
     def query(
-        self, sub: Optional[str] = None, pred: Optional[str] = None, obj: Optional[str] = None
+        self, sub: str | None = None, pred: str | None = None, obj: str | None = None
     ) -> list[dict[str, Any]]:
         """基础查询：通过模式匹配获取三元组"""
         conditions = []

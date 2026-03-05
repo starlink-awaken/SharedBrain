@@ -33,7 +33,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 from .membrane_validator import MembraneValidator
 from .models import Operation
@@ -57,7 +57,7 @@ class HookRegistration:
     phase: HookPhase
     handler: Callable
     priority: int = 0
-    filter_condition: Optional[str] = None
+    filter_condition: str | None = None
 
 
 class TriggerEngine:
@@ -175,7 +175,7 @@ class TriggerEngine:
         phase: HookPhase,
         handler: Callable,
         priority: int = 0,
-        filter_condition: Optional[str] = None,
+        filter_condition: str | None = None,
     ) -> None:
         """
         注册钩子

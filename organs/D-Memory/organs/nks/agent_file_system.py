@@ -18,18 +18,19 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
-import shutil
 import sqlite3
-import time
-from dataclasses import dataclass, field
-from datetime import datetime
-from pathlib import Path
-from typing import Any, Callable, Generator, Optional
 
 # Inject nucleus paths
 import sys
+import time
+from collections.abc import Generator
+from dataclasses import dataclass, field
+from pathlib import Path
 from pathlib import Path as P
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
+
+sys.path.insert(
+    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
+)
 
 from base_membrane import BaseMembrane
 
@@ -37,6 +38,7 @@ from base_membrane import BaseMembrane
 @dataclass
 class FileNode:
     """Represents a file in AgentFS."""
+
     path: str
     hash: str
     size: int
@@ -49,10 +51,11 @@ class FileNode:
 @dataclass
 class OperationLog:
     """Represents an ACID operation log entry."""
+
     op_id: str
     operation: str  # 'write', 'delete', 'create_dir', 'snapshot'
     path: str
-    snapshot_id: Optional[str] = None
+    snapshot_id: str | None = None
     timestamp: float = field(default_factory=time.time)
     metadata: dict = field(default_factory=dict)
 
@@ -60,6 +63,7 @@ class OperationLog:
 @dataclass
 class Snapshot:
     """Represents a system state snapshot."""
+
     snapshot_id: str
     timestamp: float
     description: str
@@ -75,7 +79,7 @@ class AgentFileSystem(BaseMembrane):
     and snapshot management for the Neural Knowledge System.
     """
 
-    def __init__(self, root_dir: str, db_path: Optional[str] = None):
+    def __init__(self, root_dir: str, db_path: str | None = None):
         """
         Initialize AgentFS.
 
@@ -109,7 +113,8 @@ class AgentFileSystem(BaseMembrane):
         """Initialize database schema."""
         with self._get_connection() as conn:
             # Files table
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS files (
                     path TEXT PRIMARY KEY,
                     hash TEXT NOT NULL,
@@ -119,10 +124,12 @@ class AgentFileSystem(BaseMembrane):
                     content_type TEXT NOT NULL,
                     metadata TEXT NOT NULL
                 )
-            """)
+            """
+            )
 
             # Operations log (for ACID)
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS operations (
                     op_id TEXT PRIMARY KEY,
                     operation TEXT NOT NULL,
@@ -131,10 +138,12 @@ class AgentFileSystem(BaseMembrane):
                     timestamp REAL NOT NULL,
                     metadata TEXT NOT NULL
                 )
-            """)
+            """
+            )
 
             # Snapshots table
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS snapshots (
                     snapshot_id TEXT PRIMARY KEY,
                     timestamp REAL NOT NULL,
@@ -142,11 +151,16 @@ class AgentFileSystem(BaseMembrane):
                     root_hash TEXT NOT NULL,
                     metadata TEXT NOT NULL
                 )
-            """)
+            """
+            )
 
             # Indexes
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_operations_snapshot ON operations(snapshot_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_operations_timestamp ON operations(timestamp)")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_operations_snapshot ON operations(snapshot_id)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_operations_timestamp ON operations(timestamp)"
+            )
 
     def _compute_hash(self, data: bytes) -> str:
         """Compute SHA256 hash of data."""
@@ -176,8 +190,8 @@ class AgentFileSystem(BaseMembrane):
         path: str,
         content: bytes | str,
         content_type: str = "application/octet-stream",
-        metadata: Optional[dict] = None,
-        op_id: Optional[str] = None
+        metadata: dict | None = None,
+        op_id: str | None = None,
     ) -> FileNode:
         """
         Write a file with ACID transaction support.
@@ -200,7 +214,7 @@ class AgentFileSystem(BaseMembrane):
             metadata = {}
 
         if isinstance(content, str):
-            content = content.encode('utf-8')
+            content = content.encode("utf-8")
 
         file_path = self.root_dir / path
         file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -213,44 +227,52 @@ class AgentFileSystem(BaseMembrane):
 
         with self._begin_transaction() as conn:
             # Write physical file
-            with open(file_path, 'wb') as f:
+            with open(file_path, "wb") as f:
                 f.write(content)
 
             # Update database
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO files
                 (path, hash, size, created_at, modified_at, content_type, metadata)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (
-                path,
-                file_hash,
-                len(content),
-                existing.created_at if existing else now,
-                now,
-                content_type,
-                json.dumps(metadata)
-            ))
+            """,
+                (
+                    path,
+                    file_hash,
+                    len(content),
+                    existing.created_at if existing else now,
+                    now,
+                    content_type,
+                    json.dumps(metadata),
+                ),
+            )
 
             # Log operation
             if op_id is None:
                 op_id = hashlib.sha256(f"{path}:{now}".encode()).hexdigest()[:16]
 
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT INTO operations
                 (op_id, operation, path, snapshot_id, timestamp, metadata)
                 VALUES (?, ?, ?, ?, ?, ?)
-            """, (
-                op_id,
-                'write',
-                path,
-                None,
-                now,
-                json.dumps({
-                    'old_hash': existing.hash if existing else None,
-                    'new_hash': file_hash,
-                    'size': len(content)
-                })
-            ))
+            """,
+                (
+                    op_id,
+                    "write",
+                    path,
+                    None,
+                    now,
+                    json.dumps(
+                        {
+                            "old_hash": existing.hash if existing else None,
+                            "new_hash": file_hash,
+                            "size": len(content),
+                        }
+                    ),
+                ),
+            )
 
         node = FileNode(
             path=path,
@@ -259,7 +281,7 @@ class AgentFileSystem(BaseMembrane):
             created_at=existing.created_at if existing else now,
             modified_at=now,
             content_type=content_type,
-            metadata=metadata
+            metadata=metadata,
         )
 
         return node
@@ -281,10 +303,10 @@ class AgentFileSystem(BaseMembrane):
         if not file_path.exists():
             raise FileNotFoundError(f"File not found: {path}")
 
-        with open(file_path, 'rb') as f:
+        with open(file_path, "rb") as f:
             return f.read()
 
-    def delete_file(self, path: str, op_id: Optional[str] = None) -> bool:
+    def delete_file(self, path: str, op_id: str | None = None) -> bool:
         """
         Delete a file with ACID transaction support.
 
@@ -317,22 +339,18 @@ class AgentFileSystem(BaseMembrane):
             if op_id is None:
                 op_id = hashlib.sha256(f"del:{path}:{now}".encode()).hexdigest()[:16]
 
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT INTO operations
                 (op_id, operation, path, snapshot_id, timestamp, metadata)
                 VALUES (?, ?, ?, ?, ?, ?)
-            """, (
-                op_id,
-                'delete',
-                path,
-                None,
-                now,
-                json.dumps({'deleted_hash': node.hash})
-            ))
+            """,
+                (op_id, "delete", path, None, now, json.dumps({"deleted_hash": node.hash})),
+            )
 
         return True
 
-    def get_file_node(self, path: str) -> Optional[FileNode]:
+    def get_file_node(self, path: str) -> FileNode | None:
         """
         Get file metadata without reading content.
 
@@ -343,20 +361,17 @@ class AgentFileSystem(BaseMembrane):
             FileNode or None if file doesn't exist
         """
         with self._get_connection() as conn:
-            row = conn.execute(
-                "SELECT * FROM files WHERE path = ?",
-                (path,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM files WHERE path = ?", (path,)).fetchone()
 
             if row:
                 return FileNode(
-                    path=row['path'],
-                    hash=row['hash'],
-                    size=row['size'],
-                    created_at=row['created_at'],
-                    modified_at=row['modified_at'],
-                    content_type=row['content_type'],
-                    metadata=json.loads(row['metadata'])
+                    path=row["path"],
+                    hash=row["hash"],
+                    size=row["size"],
+                    created_at=row["created_at"],
+                    modified_at=row["modified_at"],
+                    content_type=row["content_type"],
+                    metadata=json.loads(row["metadata"]),
                 )
             return None
 
@@ -372,7 +387,7 @@ class AgentFileSystem(BaseMembrane):
         """
         # Normalize directory path (remove trailing slash)
         if directory:
-            directory = directory.rstrip('/')
+            directory = directory.rstrip("/")
             # For non-root directory: match directory/% but exclude directory%/%/%
             pattern = f"{directory}/%"
             exclude_pattern = f"{directory}%/%/%"
@@ -382,31 +397,30 @@ class AgentFileSystem(BaseMembrane):
             exclude_pattern = "%/%/%"
 
         with self._get_connection() as conn:
-            rows = conn.execute("""
+            rows = conn.execute(
+                """
                 SELECT * FROM files
                 WHERE path LIKE ?
                 AND path NOT LIKE ?
                 ORDER BY path
-            """, (pattern, exclude_pattern)).fetchall()
+            """,
+                (pattern, exclude_pattern),
+            ).fetchall()
 
             return [
                 FileNode(
-                    path=row['path'],
-                    hash=row['hash'],
-                    size=row['size'],
-                    created_at=row['created_at'],
-                    modified_at=row['modified_at'],
-                    content_type=row['content_type'],
-                    metadata=json.loads(row['metadata'])
+                    path=row["path"],
+                    hash=row["hash"],
+                    size=row["size"],
+                    created_at=row["created_at"],
+                    modified_at=row["modified_at"],
+                    content_type=row["content_type"],
+                    metadata=json.loads(row["metadata"]),
                 )
                 for row in rows
             ]
 
-    def create_snapshot(
-        self,
-        description: str = "",
-        metadata: Optional[dict] = None
-    ) -> Snapshot:
+    def create_snapshot(self, description: str = "", metadata: dict | None = None) -> Snapshot:
         """
         Create a system state snapshot.
 
@@ -431,27 +445,24 @@ class AgentFileSystem(BaseMembrane):
             root_hash = hashlib.sha256(hash_input.encode()).hexdigest()
 
             # Create snapshot record
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT INTO snapshots
                 (snapshot_id, timestamp, description, root_hash, metadata)
                 VALUES (?, ?, ?, ?, ?)
-            """, (
-                snapshot_id,
-                now,
-                description,
-                root_hash,
-                json.dumps(metadata)
-            ))
+            """,
+                (snapshot_id, now, description, root_hash, json.dumps(metadata)),
+            )
 
         return Snapshot(
             snapshot_id=snapshot_id,
             timestamp=now,
             description=description,
             root_hash=root_hash,
-            metadata=metadata
+            metadata=metadata,
         )
 
-    def get_snapshot(self, snapshot_id: str) -> Optional[Snapshot]:
+    def get_snapshot(self, snapshot_id: str) -> Snapshot | None:
         """
         Get a snapshot by ID.
 
@@ -463,17 +474,16 @@ class AgentFileSystem(BaseMembrane):
         """
         with self._get_connection() as conn:
             row = conn.execute(
-                "SELECT * FROM snapshots WHERE snapshot_id = ?",
-                (snapshot_id,)
+                "SELECT * FROM snapshots WHERE snapshot_id = ?", (snapshot_id,)
             ).fetchone()
 
             if row:
                 return Snapshot(
-                    snapshot_id=row['snapshot_id'],
-                    timestamp=row['timestamp'],
-                    description=row['description'],
-                    root_hash=row['root_hash'],
-                    metadata=json.loads(row['metadata'])
+                    snapshot_id=row["snapshot_id"],
+                    timestamp=row["timestamp"],
+                    description=row["description"],
+                    root_hash=row["root_hash"],
+                    metadata=json.loads(row["metadata"]),
                 )
             return None
 
@@ -488,28 +498,28 @@ class AgentFileSystem(BaseMembrane):
             List of Snapshots
         """
         with self._get_connection() as conn:
-            rows = conn.execute("""
+            rows = conn.execute(
+                """
                 SELECT * FROM snapshots
                 ORDER BY timestamp DESC
                 LIMIT ?
-            """, (limit,)).fetchall()
+            """,
+                (limit,),
+            ).fetchall()
 
             return [
                 Snapshot(
-                    snapshot_id=row['snapshot_id'],
-                    timestamp=row['timestamp'],
-                    description=row['description'],
-                    root_hash=row['root_hash'],
-                    metadata=json.loads(row['metadata'])
+                    snapshot_id=row["snapshot_id"],
+                    timestamp=row["timestamp"],
+                    description=row["description"],
+                    root_hash=row["root_hash"],
+                    metadata=json.loads(row["metadata"]),
                 )
                 for row in rows
             ]
 
     def get_operations_log(
-        self,
-        since: Optional[float] = None,
-        snapshot_id: Optional[str] = None,
-        limit: int = 1000
+        self, since: float | None = None, snapshot_id: str | None = None, limit: int = 1000
     ) -> list[OperationLog]:
         """
         Get operations log for auditing.
@@ -541,12 +551,12 @@ class AgentFileSystem(BaseMembrane):
 
             return [
                 OperationLog(
-                    op_id=row['op_id'],
-                    operation=row['operation'],
-                    path=row['path'],
-                    snapshot_id=row['snapshot_id'],
-                    timestamp=row['timestamp'],
-                    metadata=json.loads(row['metadata'])
+                    op_id=row["op_id"],
+                    operation=row["operation"],
+                    path=row["path"],
+                    snapshot_id=row["snapshot_id"],
+                    timestamp=row["timestamp"],
+                    metadata=json.loads(row["metadata"]),
                 )
                 for row in rows
             ]

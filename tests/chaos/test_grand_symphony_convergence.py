@@ -1,10 +1,11 @@
 # test_grand_symphony_convergence.py
-import unittest
-import os
-import shutil
 import json
+import shutil
+import unittest
 from pathlib import Path
+
 from organs.D_Execution.organs.structural_merger import StructuralMerger
+
 
 class TestGrandSymphonyConvergence(unittest.TestCase):
     """
@@ -16,17 +17,19 @@ class TestGrandSymphonyConvergence(unittest.TestCase):
         self.test_root = Path("tmp_symphony_test")
         self.master_root = self.test_root / "master"
         self.staging_root = self.test_root / "staging"
-        
+
         # 清理并创建测试环境
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
         self.master_root.mkdir(parents=True)
         self.staging_root.mkdir(parents=True)
-        
+
         # 1. 准备 Base 文件
         self.base_file = self.master_root / "core_logic.py"
-        self.base_file.write_text("import os\n\ndef main_logic():\n    print('Base logic running')\n", encoding="utf-8")
-        
+        self.base_file.write_text(
+            "import os\n\ndef main_logic():\n    print('Base logic running')\n", encoding="utf-8"
+        )
+
         self.merger = StructuralMerger(master_root=self.master_root)
 
     def tearDown(self):
@@ -45,25 +48,25 @@ class TestGrandSymphonyConvergence(unittest.TestCase):
         contents = {
             "A": "import os\n\ndef main_logic():\n    print('Base logic running')\n\ndef add_user():\n    return 'User Added'\n",
             "B": "import os\n\ndef main_logic():\n    print('Base logic running')\n\ndef delete_user():\n    return 'User Deleted'\n",
-            "C": "import os\n\ndef main_logic():\n    print('Base logic running')\n    print('Modified by Agent C')\n"
+            "C": "import os\n\ndef main_logic():\n    print('Base logic running')\n    print('Modified by Agent C')\n",
         }
 
         for sid in sandboxes:
             staging_path = self.staging_root / f"task_{sid}"
             staging_path.mkdir(parents=True)
-            
+
             # 写入变更后的文件
             file_in_staging = staging_path / "core_logic.py"
             file_in_staging.write_text(contents[sid], encoding="utf-8")
-            
+
             # 写入元数据
             meta = {
                 "task_id": f"TASK-{sid}",
                 "modified_files": ["core_logic.py"],
-                "added_files": []
+                "added_files": [],
             }
             (staging_path / ".diff_meta.json").write_text(json.dumps(meta))
-            
+
             # 执行合并
             print(f"🎵 [Symphony] Merging changes from Agent {sid}...")
             res = self.merger.merge_staging(staging_path)
@@ -74,14 +77,15 @@ class TestGrandSymphonyConvergence(unittest.TestCase):
         print("\n--- Final Merged Content ---")
         print(final_content)
         print("----------------------------\n")
-        
+
         # 断言
         self.assertIn("def add_user():", final_content)
         self.assertIn("def delete_user():", final_content)
         self.assertIn("print('Modified by Agent C')", final_content)
         self.assertIn("import os", final_content)
-        
+
         print("✅ 大合奏协同验证成功：多 Agent 变更已无损收敛。")
+
 
 if __name__ == "__main__":
     unittest.main()

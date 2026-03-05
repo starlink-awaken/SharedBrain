@@ -12,47 +12,54 @@ import json
 import os
 import sqlite3
 import uuid
-from typing import Any, Dict, Optional
+from typing import Any
+
 from nucleus.interfaces.role import Role
+
 
 class SessionManager:
     """
-    SessionManager handles the lifecycle of Agent sessions, 
+    SessionManager handles the lifecycle of Agent sessions,
     including role possession and persistent state across restarts.
     """
-    def __init__(self, storage_path: Optional[str] = None):
+
+    def __init__(self, storage_path: str | None = None):
         if storage_path is None:
             # Default to a shared location in the workspace
             root = os.environ.get("BOS_ROOT", ".")
             storage_path = os.path.join(root, "nucleus/Z-Microkernel/data/sessions.db")
-        
+
         self.storage_path = storage_path
         self._init_db()
 
     def _init_db(self):
         os.makedirs(os.path.dirname(self.storage_path), exist_ok=True)
         with sqlite3.connect(self.storage_path) as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS sessions (
                     session_id TEXT PRIMARY KEY,
                     soul_data TEXT,
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
-            """)
+            """
+            )
 
-    def create_session(self, soul_data: Dict[str, Any]) -> str:
+    def create_session(self, soul_data: dict[str, Any]) -> str:
         session_id = str(uuid.uuid4())
         with sqlite3.connect(self.storage_path) as conn:
             conn.execute(
                 "INSERT INTO sessions (session_id, soul_data) VALUES (?, ?)",
-                (session_id, json.dumps(soul_data))
+                (session_id, json.dumps(soul_data)),
             )
         return session_id
 
-    def get_current_role(self, session_id: str) -> Optional[Role]:
+    def get_current_role(self, session_id: str) -> Role | None:
         with sqlite3.connect(self.storage_path) as conn:
-            cursor = conn.execute("SELECT soul_data FROM sessions WHERE session_id = ?", (session_id,))
+            cursor = conn.execute(
+                "SELECT soul_data FROM sessions WHERE session_id = ?", (session_id,)
+            )
             row = cursor.fetchone()
             if row:
                 return Role(json.loads(row[0]))
@@ -65,5 +72,5 @@ class SessionManager:
             with sqlite3.connect(self.storage_path) as conn:
                 conn.execute(
                     "UPDATE sessions SET soul_data = ?, updated_at = CURRENT_TIMESTAMP WHERE session_id = ?",
-                    (json.dumps(role.soul.__dict__), session_id)
+                    (json.dumps(role.soul.__dict__), session_id),
                 )
