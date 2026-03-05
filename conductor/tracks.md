@@ -22,3 +22,4 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: Harness V2 - 深度确定性与认知护栏**
 *Link: [./tracks/harness_v2_20260304/](./tracks/harness_v2_20260304/)*
+\n---\n\n- [ ] **Track: 性能调优与并发强化 (Performance & Concurrency Tuning)**\n*Link: [./tracks/perf_tuning_20260305/](./tracks/perf_tuning_20260305/)*\n

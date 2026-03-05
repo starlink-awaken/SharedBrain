@@ -1,0 +1,32 @@
+# 实施计划 (Implementation Plan): 性能调优与并发强化
+
+## Phase 1: 存储脉轮调优 (Database & I/O Tuning)
+- [ ] Task: SQLite 异步写入器实装
+    - [ ] 升级 `PersistenceProvider`，引入 `AsyncDBQueue` 管理写入任务。
+    - [ ] 为 `traces.db` 和 `ACT-metabolic.db` 应用 `PRAGMA synchronous=NORMAL` 和 `mmap_size` 优化。
+- [ ] Task: 索引精细化覆盖
+    - [ ] 针对 `neural_traces` 的 `trace_id` 和 `timestamp` 创建复合索引。
+    - [ ] 针对 `eu_ledger` 的 `agent_id` 和 `task_id` 进行索引优化。
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: 存储脉轮调优' (Protocol in workflow.md)
+
+## Phase 2: 核心链路异步化 (Async Microkernel)
+- [ ] Task: 异步路由协议改造
+    - [ ] 将 `URIRouter.resolve` 和 `URIRouter.call` 升级为异步方法。
+    - [ ] 更新 `ExecutionCoordinator.call` 支持异步调用流。
+- [ ] Task: 并发信号管理
+    - [ ] 优化 `BOS-URI Lock`：使用 `asyncio.Lock` 替换线程级 RLock，支持更高并发的非阻塞锁等待。
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: 核心链路异步化' (Protocol in workflow.md)
+
+## Phase 3: 计算与执行优化 (CPU & Subprocess Efficiency)
+- [ ] Task: ImmunityGuard 计算加速
+    - [ ] 重构违规频次统计逻辑，使用内存 `deque` 维护滑动窗口，仅在窗口关闭时持久化。
+- [ ] Task: 执行层响应优化
+    - [ ] 优化 `OutputReshaper`：增加“快速路径”，对长度 < 1KB 的输出直接返回，避免正则扫描。
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: 计算与执行优化' (Protocol in workflow.md)
+
+## Phase 4: 极限压力验证 (Omni Stress Test)
+- [ ] Task: 编写全域压力测试脚本
+    - [ ] 模拟 50+ 并发协程进行 `bos://` 密集调用。
+- [ ] Task: 性能对比分析
+    - [ ] 生成调优前后的延迟与吞吐量对比报告。
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: 极限压力验证' (Protocol in workflow.md)
