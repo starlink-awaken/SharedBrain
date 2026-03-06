@@ -84,6 +84,7 @@ from .exceptions import BosError as BosError  # noqa: E402
 from .exceptions import EntityNotFoundError as EntityNotFoundError  # noqa: E402
 from .exceptions import TransactionFailedError as TransactionFailedError  # noqa: E402
 from .role import IRole as IRole  # noqa: E402
+from .role import Permission as Permission  # noqa: E402
 from .role import Role as Role  # noqa: E402
 from .role import SoulSchema as SoulSchema  # noqa: E402
 
@@ -107,6 +108,7 @@ __all__ = [
     "IRole",
     "Role",
     "SoulSchema",
+    "Permission",
     # Exception hierarchy
     "BosError",
     "EntityNotFoundError",

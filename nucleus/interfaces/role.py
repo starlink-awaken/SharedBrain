@@ -46,8 +46,14 @@ class IRole(ABC):
 
     @abstractmethod
     def get_permissions(self) -> list[Permission]:
-        """Return structured permissions for this role."""
-        pass
+        """返回该角色所持有的所有结构化权限列表。
+
+        Returns:
+            list[Permission]: 当前角色的权限列表；若角色无任何权限则返回空列表。
+
+        Raises:
+            无 — 实现方不应抛出异常；无权限时应返回空列表而非 None。
+        """
 
 
 @dataclass
@@ -75,7 +81,22 @@ class Role(IRole):
     Concrete implementation of Role supporting Soul injection and dynamic features.
     """
 
-    def __init__(self, soul_data: dict[str, Any]):
+    def __init__(self, soul_data: dict[str, Any]) -> None:
+        """从 Soul 配置字典初始化 Role 实例。
+
+        Args:
+            soul_data: 包含角色配置的字典，支持以下键：
+
+                - ``identity`` (dict[str, str]): 身份信息，例如
+                  ``{"role_id": "conductor", "name": "Conductor"}``。
+                - ``characteristics`` (dict[str, Any]): 特性配置，
+                  可包含 ``constraints``（权限列表）和
+                  ``dynamic_traits``（运行时可变特性）。
+                - ``capabilities`` (list[str]): 该角色具备的能力标识列表。
+                - ``version`` (str): Soul 配置版本号，默认 ``'1.0.0'``。
+
+                缺失的键将使用 :class:`SoulSchema` 默认值填充，不会抛出异常。
+        """
         self.soul = SoulSchema(
             identity=soul_data.get("identity", {}),
             characteristics=soul_data.get("characteristics", {}),
@@ -109,6 +130,26 @@ class Role(IRole):
             except (TypeError, ValueError) as e:
                 _log.warning("Failed to parse permission %r: %s", item, e)
         return result
+
+    def has_permission(self, resource: str, action: str) -> bool:
+        """检查该角色是否具有对指定资源执行指定操作的权限。
+
+        遍历 :meth:`get_permissions` 返回的权限列表，若存在资源匹配
+        （精确匹配或通配符 ``'*'``）且 ``action`` 在该权限的 actions
+        列表中，则返回 ``True``。
+
+        Args:
+            resource: 目标资源路径或名称（支持通配符 ``'*'`` 匹配任意资源）。
+            action: 操作名称，例如 ``'read'``、``'write'``、``'execute'``。
+
+        Returns:
+            True 若角色持有匹配的 :class:`Permission`；否则 False。
+        """
+        for perm in self.get_permissions():
+            resource_match = perm.resource in ("*", resource)
+            if resource_match and action in perm.actions:
+                return True
+        return False
 
     @property
     def capabilities(self) -> list[str]:
