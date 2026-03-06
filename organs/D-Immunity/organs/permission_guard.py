@@ -14,7 +14,7 @@ Typical usage::
 
 ---
 Type: Security
-Status: EXPERIMENTAL
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Keeper'
 Layer: L3
@@ -29,6 +29,7 @@ Authority: AGENTS.md
 ---
 """
 
+import fnmatch
 import logging
 import time
 import uuid
@@ -119,15 +120,36 @@ class PermissionContext:
 
 
 class PermissionGuard:
-    """
-    权限守卫 - 统一权限检查和审计
+    """权限守卫 — 统一权限检查和审计。
 
     职责：
     1. 验证操作权限
-    2. 检查资源访问
+    2. 检查资源访问（支持通配符匹配）
     3. 执行资源配额
     4. 记录审计日志
+
+    RBAC 权限检查流程（5 步）：
+
+    1. **role_check** — 从 ``role_manager`` 获取角色权限定义（含 TTL 缓存）。
+    2. **quota_check** — 若 ``context.budget_eu`` 不为空，调用 ``economy_service``
+       验证 EU 配额是否充足；异常时降级为 DENIED。
+    3. **ttl_check** — 权限缓存 TTL（默认 300 s）到期后自动失效并重新拉取。
+    4. **audit** — 无论结果如何，将 :class:`AuditEvent` 写入内存队列
+       （最多 :attr:`_MAX_AUDIT_EVENTS` 条，LRU 淘汰最旧事件）
+       及可选的 ``audit_ledger``。
+    5. **return** — 返回 ``(PermissionResult, reason)`` 二元组。
+
+    通配符资源匹配语法（由 :meth:`_matches_resource` 提供）：
+
+    - ``"*"``          → 匹配任意资源
+    - ``"data/*"``     → 匹配所有 ``data/`` 前缀的资源
+    - ``"data/**.json"`` → 匹配 ``data/`` 下任意层级的 ``.json`` 文件
+
+    匹配由 :func:`fnmatch.fnmatch` 实现，``*`` 可跨目录层级匹配。
     """
+
+    _MAX_AUDIT_EVENTS: int = 10_000
+    """内存审计队列容量上限。超出时自动 LRU 淘汰最旧事件（deque maxlen 语义）。"""
 
     def __init__(
         self,
@@ -141,8 +163,8 @@ class PermissionGuard:
         self.economy_service = economy_service
         self.audit_ledger = audit_ledger
 
-        # 内存审计日志
-        self._audit_events: deque[AuditEvent] = deque(maxlen=10_000)
+        # 内存审计日志（超出 _MAX_AUDIT_EVENTS 时 LRU 淘汰最旧事件）
+        self._audit_events: deque[AuditEvent] = deque(maxlen=self._MAX_AUDIT_EVENTS)
 
         # 角色权限缓存
         self._permission_cache: dict[str, tuple[dict, float]] = {}
@@ -202,7 +224,11 @@ class PermissionGuard:
 
         # 4. 检查资源配额
         if context.budget_eu:
-            quota_allowed, quota_reason = self._check_quota(context.role_id, context.budget_eu)
+            try:
+                quota_allowed, quota_reason = self._check_quota(context.role_id, context.budget_eu)
+            except Exception as e:
+                _log.error("quota_check failed, defaulting to DENIED: %s", e)
+                return PermissionResult.DENIED, "quota check unavailable"
             if not quota_allowed:
                 self._log_quota_exceeded(context)
                 return PermissionResult.QUOTA_EXCEEDED, quota_reason or "EU quota exceeded"
@@ -237,6 +263,30 @@ class PermissionGuard:
 
         return None
 
+    @staticmethod
+    def _matches_resource(pattern: str, resource: str) -> bool:
+        """Check whether *resource* matches *pattern*.
+
+        Supported wildcard syntax:
+
+        - ``"*"``            — matches any resource string.
+        - ``"data/*"``       — matches any resource with the ``data/`` prefix.
+        - ``"data/**.json"`` — matches any ``.json`` file anywhere under ``data/``.
+
+        Internally delegates to :func:`fnmatch.fnmatch`; note that ``*``
+        matches path separators, so prefix patterns work across directory levels.
+
+        Args:
+            pattern: A glob-style pattern string.
+            resource: The resource identifier to test.
+
+        Returns:
+            ``True`` when *resource* matches *pattern*, ``False`` otherwise.
+        """
+        if pattern == "*":
+            return True
+        return fnmatch.fnmatch(resource, pattern)
+
     def _check_operation_permission(
         self,
         permissions: dict,
@@ -263,18 +313,16 @@ class PermissionGuard:
         permissions: dict,
         resource: str,
     ) -> bool:
-        """检查资源权限"""
+        """检查资源权限（支持 fnmatch 通配符）"""
         domain_access = permissions.get("domain_access", [])
 
         # 空列表表示没有限制
         if not domain_access:
             return True
 
-        # 检查资源是否在允许的域中
+        # 使用 _matches_resource 支持通配符匹配
         for domain in domain_access:
-            if domain == "*":
-                return True
-            if resource.startswith(domain):
+            if self._matches_resource(domain, resource):
                 return True
 
         return False
