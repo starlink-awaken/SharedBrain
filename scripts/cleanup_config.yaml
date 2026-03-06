@@ -62,8 +62,62 @@ phases:
         Old: from nucleus.Z_Microkernel.shared.router import Router
         New: from nucleus.Z_Microkernel.mesh.routing import Router
     
-    # Note: Additional P1 operations for Z-Microkernel directory consolidation
-    # will be added after evaluating each directory's content and purpose
+    - operation: delete
+      source: nucleus/Z-Microkernel/shared
+      destination: null
+      description: "Remove empty shared/ directory after router migration"
+      create_redirect: false
+    
+    - operation: merge
+      source: nucleus/Z-Microkernel/config
+      destination: nucleus/Z-Microkernel/infrastructure/config
+      description: "Merge config/ into infrastructure/config/"
+      create_redirect: true
+      deprecation_message: |
+        nucleus.Z_Microkernel.config has moved to nucleus.Z_Microkernel.infrastructure.config.
+        Update your imports by 2025-Q2.
+    
+    - operation: merge
+      source: nucleus/Z-Microkernel/logging
+      destination: nucleus/Z-Microkernel/infrastructure/monitoring
+      description: "Merge logging/ into infrastructure/monitoring/"
+      create_redirect: true
+      deprecation_message: |
+        nucleus.Z_Microkernel.logging has moved to nucleus.Z_Microkernel.infrastructure.monitoring.
+        Update your imports by 2025-Q2.
+    
+    - operation: merge
+      source: nucleus/Z-Microkernel/metrics
+      destination: nucleus/Z-Microkernel/infrastructure/monitoring
+      description: "Merge metrics/ into infrastructure/monitoring/"
+      create_redirect: true
+      deprecation_message: |
+        nucleus.Z_Microkernel.metrics has moved to nucleus.Z_Microkernel.infrastructure.monitoring.
+        Update your imports by 2025-Q2.
+    
+    - operation: move
+      source: nucleus/Z-Microkernel/security
+      destination: nucleus/Z-Microkernel/syscall/security
+      description: "Move security/ to syscall/security/"
+      create_redirect: true
+      deprecation_message: |
+        nucleus.Z_Microkernel.security has moved to nucleus.Z_Microkernel.syscall.security.
+        Update your imports by 2025-Q2.
+    
+    - operation: move
+      source: nucleus/Z-Microkernel/interfaces
+      destination: nucleus/interfaces/microkernel
+      description: "Move Z-Microkernel interfaces to nucleus/interfaces/microkernel/"
+      create_redirect: true
+      deprecation_message: |
+        nucleus.Z_Microkernel.interfaces has moved to nucleus.interfaces.microkernel.
+        Update your imports by 2025-Q2.
+    
+    - operation: delete
+      source: nucleus/Z-Microkernel/rules
+      destination: null
+      description: "Remove rules/ directory (documentation, not code)"
+      create_redirect: false
 
   # Phase P2: Nice-to-have operations
   # - Clean up empty test directories
