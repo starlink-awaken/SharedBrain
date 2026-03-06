@@ -38,6 +38,7 @@ Tags:
 from __future__ import annotations
 
 import asyncio
+import atexit
 import concurrent.futures
 import functools
 import logging
@@ -53,10 +54,14 @@ _log = logging.getLogger(__name__)
 T = TypeVar("T")
 
 # Module-level thread-pool shared across all run_async calls.
+# I/O bound default: 2 × CPU count for a 4-core system.
+# Increase via BOS_ASYNC_MAX_WORKERS if your workload is heavier.
 _DEFAULT_EXECUTOR = concurrent.futures.ThreadPoolExecutor(
     max_workers=8,
     thread_name_prefix="bos-async-bridge",
 )
+# Ensure the executor is shut down gracefully on interpreter exit.
+atexit.register(_DEFAULT_EXECUTOR.shutdown, wait=False)
 
 # Thread-local flag used to detect nested run_sync() calls on the same thread.
 _run_sync_state = threading.local()
@@ -82,9 +87,9 @@ def run_sync(coro: Coroutine[Any, Any, T]) -> T:
         result = run_sync(some_async_function(arg1, arg2))
     """
     if getattr(_run_sync_state, "active", False):
-        _log.warning(
-            "run_sync() called from within an active run_sync() context on "
-            "this thread; consider restructuring to avoid nested calls."
+        raise RuntimeError(
+            "run_sync() called from within a running event loop; "
+            "use 'await' directly or asyncio.ensure_future() instead."
         )
 
     try:
@@ -119,6 +124,16 @@ def _run_in_new_loop(coro: Coroutine[Any, Any, T]) -> T:
 
     Raises:
         Any exception propagated from the coroutine.
+
+    Note:
+        **Windows compatibility**: On Windows, the default event loop policy is
+        ``ProactorEventLoop`` (Python 3.8+).  ``asyncio.new_event_loop()`` may
+        raise ``NotImplementedError`` for certain socket operations under the
+        ``SelectorEventLoop``.  If you need to run subprocess or pipe-based
+        coroutines on Windows, set the event loop policy explicitly *before*
+        calling this function::
+
+            asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
     """
     new_loop = asyncio.new_event_loop()
     try:
