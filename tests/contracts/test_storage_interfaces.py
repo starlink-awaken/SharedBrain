@@ -1,7 +1,7 @@
 import unittest
 
 from nucleus.Z_Microkernel.engine.storage_exceptions import StorageException
-from nucleus.Z_Microkernel.interfaces.storage import (
+from nucleus.interfaces.microkernel.storage import (
     IBlobProvider,
     IKVProvider,
     IRelationalProvider,

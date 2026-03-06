@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
 # 导入组件
-from nucleus.Z_Microkernel.config.harness_config import HarnessConfig
+from nucleus.Z_Microkernel.infrastructure.config.harness_config import HarnessConfig
 from nucleus.Z_Microkernel.organs.output_reshaper import OutputReshaper
 
 

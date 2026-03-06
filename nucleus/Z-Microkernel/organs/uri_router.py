@@ -27,9 +27,9 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-# Import from shared router module
+# Import from mesh routing module
 from nucleus.interfaces.bos_uri import BOSUri
-from nucleus.Z_Microkernel.shared.router import LRUCache
+from nucleus.Z_Microkernel.mesh.routing import LRUCache
 
 try:
     from metrics import counter, gauge, histogram

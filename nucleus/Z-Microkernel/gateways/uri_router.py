@@ -36,8 +36,8 @@ else:
 
 from nucleus.interfaces import IOrgan
 
-# Import LRUCache from shared router module
-from nucleus.Z_Microkernel.shared.router import LRUCache
+# Import LRUCache from mesh routing module
+from nucleus.Z_Microkernel.mesh.routing import LRUCache
 
 
 # LRUCache imported from shared module
