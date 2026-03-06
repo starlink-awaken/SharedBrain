@@ -452,15 +452,18 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         elif threat_level >= 2:
             action = "WARNED"
 
-        with self._get_connection() as conn:
-            conn.execute(
-                """
-            INSERT INTO audit_logs (agent_id, event, args, threat_level, action_taken)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-                (agent_id, event, str(args), threat_level, action),
-            )
-            conn.commit()
+        try:
+            with self._get_connection() as conn:
+                conn.execute(
+                    """
+                INSERT INTO audit_logs (agent_id, event, args, threat_level, action_taken)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                    (agent_id, event, str(args), threat_level, action),
+                )
+                conn.commit()
+        except sqlite3.Error as e:
+            _log.error("Failed to persist threat log (agent=%s event=%s): %s", agent_id, event, e)
 
         # 触发动态惩罚逻辑
         if threat_level >= 3 and agent_id != "SYSTEM":

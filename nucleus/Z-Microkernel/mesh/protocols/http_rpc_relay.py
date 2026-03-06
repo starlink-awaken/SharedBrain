@@ -61,19 +61,30 @@ class HttpRPCRelay:
     def call_remote_sync(endpoint: str, uri: str, params: dict[str, Any] = None) -> dict[str, Any]:
         """
         同步版本的 RPC 转发（包装异步调用）。
-        """
-        import asyncio
 
+        Uses ``async_utils.run_sync()`` which safely handles both cases:
+        - No running event loop: calls ``asyncio.run()`` directly.
+        - Running event loop (framework/nested call): dispatches to a
+          background thread with its own loop to avoid "nested loop" errors.
+        """
         try:
-            # 尝试在现有事件循环中运行或启动新的
-            loop = asyncio.get_event_loop()
-            if loop.is_running():
-                # 注意: 在异步框架内调用同步代理可能会有问题，这里做简单处理
-                # 后期应全面异步化 URIRouter.call
-                return {
-                    "status": "error",
-                    "message": "Cannot call sync remote from running event loop",
-                }
-            return loop.run_until_complete(HttpRPCRelay.call_remote(endpoint, uri, params))
-        except RuntimeError:
-            return asyncio.run(HttpRPCRelay.call_remote(endpoint, uri, params))
+            # Prefer the shared async_utils helper for safe loop detection.
+            import sys
+            import os as _os
+            _root = _os.environ.get("BOS_ROOT", _os.getcwd())
+            sys.path.insert(0, _os.path.join(_root, "nucleus/Z-Microkernel/organs"))
+            from async_utils import run_sync
+            return run_sync(HttpRPCRelay.call_remote(endpoint, uri, params))
+        except ImportError:
+            # Fallback: safe manual detection without async_utils
+            import asyncio as _asyncio
+            try:
+                loop = _asyncio.get_running_loop()
+                if loop.is_running():
+                    return {
+                        "status": "error",
+                        "message": "Cannot call sync remote from running event loop; use call_remote() directly",
+                    }
+            except RuntimeError:
+                pass
+            return _asyncio.run(HttpRPCRelay.call_remote(endpoint, uri, params))

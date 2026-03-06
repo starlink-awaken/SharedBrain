@@ -143,36 +143,54 @@ class Response:
     request_id: str | None = None
 
 
-class IDomainBus:
-    """域总线接口定义"""
+class IDomainBus(ABC):
+    """域总线接口定义 (Abstract Base Class)"""
 
-    async def publish(self, domain: str, event: Event) -> bool:
+    @abstractmethod
+    async def publish(self, domain: str, event: "Event") -> bool:
         """发布事件到指定域"""
-        raise NotImplementedError
 
+    @abstractmethod
     def subscribe(
-        self, domain: str, handler: Callable, event_filter: EventType | None = None
-    ) -> Subscription:
+        self, domain: str, handler: Callable, event_filter: "EventType | None" = None
+    ) -> "Subscription":
         """订阅指定域事件"""
-        raise NotImplementedError
 
+    @abstractmethod
     async def request(
         self, domain: str, action: str, payload: dict[str, Any], timeout: float = 30.0
-    ) -> Response:
+    ) -> "Response":
         """请求 - 响应模式"""
-        raise NotImplementedError
 
-    def unsubscribe(self, subscription: Subscription) -> bool:
+    @abstractmethod
+    def unsubscribe(self, subscription: "Subscription") -> bool:
         """取消订阅"""
-        raise NotImplementedError
 
-    def get_event_history(self, domain: str | None = None, limit: int = 100) -> list[Event]:
+    @abstractmethod
+    def get_event_history(self, domain: "str | None" = None, limit: int = 100) -> "list[Event]":
         """获取事件历史"""
-        raise NotImplementedError
 
+    @abstractmethod
     def shutdown(self) -> None:
         """关闭总线"""
-        raise NotImplementedError
+
+    @abstractmethod
+    async def emit(self, event_type: "EventType", payload: dict[str, Any]) -> dict[str, bool]:
+        """广播事件到所有已注册的域 (全局 emit)"""
+
+    @abstractmethod
+    def consume(self, domain: str, maxsize: int = 0) -> queue_module.Queue:
+        """返回指定域的事件队列 (consumer 模式)"""
+
+    @abstractmethod
+    def call(
+        self,
+        target: str,
+        method: str,
+        payload: dict[str, Any],
+        timeout: "float | None" = None,
+    ) -> Any:
+        """同步 RPC 调用：调用 target 上注册的 method，返回结果"""
 
 
 class DomainBus(IDomainBus):

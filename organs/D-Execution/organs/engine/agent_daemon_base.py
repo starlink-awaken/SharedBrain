@@ -171,11 +171,13 @@ class AgentDaemonBase(ISynapseWorker):
     def send_handover(self, target: str, summary: str, content: Any, phase: int = 4):
         return self._mcp_send(self.agent_id, target, phase, summary, content)
 
-    def _execute_task_in_sandbox(self, payload, msg_id, summary):
+    def _execute_task_in_sandbox(
+        self,
+        payload: dict[str, Any],
+        msg_id: str,
+        summary: str,
+    ) -> tuple[dict[str, Any], float]:
         """在沙盒中执行任务并返回结果和持续时间（毫秒）"""
-        import os
-        import time
-
         start_t = time.time()
         # 获取工作空间管理器
         manager = self._get_workspace_manager()
@@ -188,16 +190,13 @@ class AgentDaemonBase(ISynapseWorker):
             writable_patterns=None,  # 全部可写
         )
 
-        original_cwd = os.getcwd()
         diff = None
         try:
             with sandbox:
-                # 切换工作目录到沙盒私有路径
-                os.chdir(sandbox.private_path)
+                # 将沙盒私有路径注入 payload，避免 os.chdir() 的线程不安全问题
+                payload["_sandbox_path"] = str(sandbox.private_path)
                 # 执行任务
                 result = self.process_task(payload)
-                # 切换回原始目录
-                os.chdir(original_cwd)
             # 沙盒退出后，提交到 staging，生成 diff
             diff = sandbox.exit()
             # 审计 staging 中的变更
@@ -250,7 +249,7 @@ class AgentDaemonBase(ISynapseWorker):
                 else str(payload)
             )
 
-            _log.info("[>] {self.agent_id} received: {summary}")
+            _log.info(f"[>] {self.agent_id} received: {summary}")
             time.time()
             try:
                 self.current_load += 1
@@ -269,7 +268,7 @@ class AgentDaemonBase(ISynapseWorker):
                             f"🔋 [Metabolism] Deducted {env.eu_budget} EU. Remaining: {self.current_eu}"
                         )
                     except ValueError as e:
-                        _log.info("🚫 [EU Exhausted] Task {msg_id} rejected: {e}")
+                        _log.info(f"🚫 [EU Exhausted] Task {msg_id} rejected: {e}")
                         self._report_experience(msg_id, {"status": "REJECTED", "reason": str(e)}, 0)
                         self._mcp_ack(msg_id)
                         continue
@@ -279,7 +278,7 @@ class AgentDaemonBase(ISynapseWorker):
                     if not self._interceptor.audit_pre_action(
                         self.agent_id, "process_task", {"summary": summary, "payload": payload}
                     ):
-                        _log.info("🚫 [Shield] Task {msg_id} blocked by pre-audit.")
+                        _log.info(f"🚫 [Shield] Task {msg_id} blocked by pre-audit.")
                         self._report_experience(
                             msg_id,
                             {"status": "BLOCKED", "reason": "Pre-Audit Failed"},
@@ -316,15 +315,15 @@ class AgentDaemonBase(ISynapseWorker):
                 self._report_experience(msg_id, result, duration, payload=payload)
 
                 self._mcp_ack(msg_id)
-                _log.info("[+] Task {msg_id} done ({duration:.1f}ms).")
+                _log.info(f"[+] Task {msg_id} done ({duration:.1f}ms).")
             except (TypeError, ValueError, AttributeError) as e:
-                _log.info("[!] Task {msg_id} error: {e}")
+                _log.info(f"[!] Task {msg_id} error: {e}")
                 self._report_experience(
                     msg_id, {"status": "ERROR", "message": str(e)}, 0, payload=payload
                 )
                 traceback.print_exc()
             finally:
-                self.current_load -= 1
+                self.current_load = max(0, self.current_load - 1)
 
     def _report_experience(self, task_id: str, result: dict, duration: float, payload: dict = None):
         """将执行结果物理同步至 D-Execution 任务表与 Reward 引擎"""
@@ -350,9 +349,9 @@ class AgentDaemonBase(ISynapseWorker):
             )
             conn.commit()
             conn.close()
-            _log.info("📊 [Arterial] 任务状态已上链: {real_task_id} -> {status}")
-        except sqlite3.Error:
-            _log.info("⚠️ [Arterial] 反馈失败: {e}")
+            _log.info(f"📊 [Arterial] 任务状态已上链: {real_task_id} -> {status}")
+        except sqlite3.Error as e:
+            _log.info(f"⚠️ [Arterial] 反馈失败: {e}")
 
     def _get_workspace_manager(self):
         """获取工作空间管理器实例（懒加载）"""
@@ -407,7 +406,7 @@ class AgentDaemonBase(ISynapseWorker):
         except (TypeError, ValueError, AttributeError):
             pass  # SynapseRegistry optional - graceful degradation
         self.running = True
-        _log.info("[*] {self.agent_id} [{self.instance_id}] is AWAKE.")
+        _log.info(f"[*] {self.agent_id} [{self.instance_id}] is AWAKE.")
 
         last_hb = 0
         try:

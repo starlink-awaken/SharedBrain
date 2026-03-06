@@ -31,6 +31,25 @@ Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
 # ⚙️ 执行调度器 (Execution Scheduler)
 # 职责: 执行《Agent 进程管理与沙盒执行协议 v1.0》。管理任务并发状态机与沙盒隔离。
 
+# =============================================================================
+# ASYNC GOVERNANCE POLICY — ExecutionScheduler
+# =============================================================================
+# Policy: SYNC-FIRST
+#
+# ExecutionScheduler is intentionally fully synchronous.  Its callers
+# (agent workers, CLI tools, test harnesses) run in diverse contexts —
+# some inside an asyncio event loop, some in plain threads.  Keeping this
+# class sync makes it universally callable without event-loop management.
+#
+# Threading safety is achieved via threading.Lock / threading.RLock.
+#
+# If you need to call ExecutionScheduler from an async context:
+#   result = await run_async(scheduler.submit_task, agent_id, cmd, ctx)
+#   # using nucleus.Z-Microkernel.organs.async_utils.run_async
+#
+# Do NOT add async methods to this class without explicit arch approval.
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
 
