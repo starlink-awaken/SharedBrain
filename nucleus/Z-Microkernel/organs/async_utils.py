@@ -56,7 +56,7 @@ T = TypeVar("T")
 # Module-level thread-pool shared across all run_async calls.
 # I/O bound default: 2 × CPU count for a 4-core system.
 # Increase via BOS_ASYNC_MAX_WORKERS if your workload is heavier.
-_DEFAULT_EXECUTOR = concurrent.futures.ThreadPoolExecutor(
+_DEFAULT_EXECUTOR = concurrent.futures.ThreadPoolExecutor(  # I/O bound default: 2×CPU for 4-core systems; override via BOS_ASYNC_MAX_WORKERS env var
     max_workers=8,
     thread_name_prefix="bos-async-bridge",
 )
@@ -82,6 +82,18 @@ def run_sync(coro: Coroutine[Any, Any, T]) -> T:
     Returns:
         The value returned by *coro*.
 
+    Note:
+        **Windows compatibility**: When the coroutine is delegated to a worker
+        thread (i.e. when a running event loop is detected), the worker calls
+        :func:`_run_in_new_loop` which creates a fresh ``asyncio`` event loop
+        via ``asyncio.new_event_loop()``.  On Windows (Python 3.8+) this
+        defaults to ``ProactorEventLoop``; certain socket or subprocess
+        operations may raise ``NotImplementedError`` under ``SelectorEventLoop``.
+        If you need subprocess-based coroutines on Windows, set the event loop
+        policy explicitly before calling this function::
+
+            asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+
     Example::
 
         result = run_sync(some_async_function(arg1, arg2))
@@ -103,7 +115,7 @@ def run_sync(coro: Coroutine[Any, Any, T]) -> T:
             # We're inside a running event loop — delegate to a worker thread
             # that will spin up its own loop.
             future = _DEFAULT_EXECUTOR.submit(_run_in_new_loop, coro)
-            return future.result()
+            return future.result(timeout=300)
         else:
             return asyncio.run(coro)
     finally:
@@ -141,7 +153,7 @@ def _run_in_new_loop(coro: Coroutine[Any, Any, T]) -> T:
         return new_loop.run_until_complete(coro)
     finally:
         new_loop.close()
-        asyncio.set_event_loop(None)
+        asyncio.set_event_loop(None)  # Clear loop reference to prevent accidental reuse
 
 
 async def run_async(

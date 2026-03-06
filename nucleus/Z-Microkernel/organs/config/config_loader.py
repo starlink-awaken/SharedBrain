@@ -168,9 +168,10 @@ class ConfigLoader:
         More precisely:
 
         1. Environment variable (``os.environ``) — always wins.
-        2. Schema default (if a schema was registered for *key*) — used when
-           the env var is absent.
-        3. *default* argument (``explicit_override``) — final fallback.
+        2. *default* argument (``explicit_override``) — used when the env var is
+           absent and no schema default is registered.
+        3. Schema default (if a schema was registered for *key*) — used when
+           neither the env var nor an explicit override are provided.
         4. ``None`` — returned when nothing else matches.
 
         Args:
@@ -241,6 +242,11 @@ class ConfigLoader:
         for key, schema in self._schema.items():
             if schema.required and os.environ.get(key) is None and schema.default is None:
                 errors.append(f"Required key '{key}' is not set and has no default.")
+        # Security: BOS_CLUSTER_KEY must be non-empty in production.
+        if "BOS_CLUSTER_KEY" in self._schema:
+            val = os.environ.get("BOS_CLUSTER_KEY", "")
+            if not val:
+                errors.append("BOS_CLUSTER_KEY must be set in production")
         return errors
 
     # ------------------------------------------------------------------
@@ -282,7 +288,7 @@ class ConfigLoader:
         try:
             return cast(value)
         except (ValueError, TypeError) as exc:
-            _log.warning("[ConfigLoader] cast failed for value %r -> %s: %s", value, cast, exc)
+            _log.warning("[ConfigLoader] cast failed for value %s -> %s: %s", value, cast, exc)
             return value
 
 
@@ -329,7 +335,7 @@ BOS_CONFIG_SCHEMA: list[ConfigSchema] = [
     ConfigSchema(
         key="BOS_CLUSTER_KEY",
         type=str,
-        default="",  # MUST be overridden in production via BOS_CLUSTER_KEY env var.
+        default=None,  # MUST be overridden in production via BOS_CLUSTER_KEY env var.
         description=(
             "Shared secret used to authenticate intra-cluster requests. "
             "MUST be overridden in production."
@@ -409,7 +415,8 @@ def _bootstrap_config_loader() -> None:
         loader.register_schema(schema)
 
 
-_bootstrap_config_loader()
+if __name__ != "__main__":
+    _bootstrap_config_loader()
 
 
 # ---------------------------------------------------------------------------
@@ -591,7 +598,7 @@ class FileConfigLoader:
                         reloaded = True
                     else:
                         _log.warning("[FileConfigLoader] reload validation failed: %s", path)
-                except Exception as exc:  # noqa: BLE001
+                except (OSError, ImportError) as exc:
                     _log.error("[FileConfigLoader] reload error: %s – %s", path, exc)
 
         return reloaded

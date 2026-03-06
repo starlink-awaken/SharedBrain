@@ -236,6 +236,11 @@ class FederationRouter:
            receives a dict.
         4. Everything else — raises :exc:`TypeError` with the type name so
            callers receive a structured, actionable error message.
+
+        Raises:
+            TypeError: if *envelope* is of a type that cannot be serialised
+                       (i.e. does not match any of the four resolution rules
+                       above).
         """
         if hasattr(envelope, "__dict__"):
             return {k: v for k, v in envelope.__dict__.items() if not k.startswith("_")}
@@ -261,7 +266,7 @@ class FederationRouter:
         from concurrent.futures import ThreadPoolExecutor
 
         loop = asyncio.get_running_loop()
-        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="bos-fed-urllib") as executor:
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="bos-fed-urllib") as executor:  # max_workers=1: single-request executor, avoids connection pool overhead
             return await loop.run_in_executor(executor, self._urllib_post, url, payload, method)
 
     def _urllib_post(self, url: str, payload: dict, method: str) -> dict:
@@ -280,9 +285,15 @@ class FederationRouter:
                 if resp.status >= 400:
                     body = resp.read().decode("utf-8", errors="replace")
                     raise RuntimeError(f"HTTP {resp.status} from {url}: {body[:200]}")
-                return json.loads(resp.read().decode())
+                raw_body = resp.read().decode("utf-8", errors="replace")
+                try:
+                    return json.loads(raw_body)
+                except json.JSONDecodeError as exc:
+                    raise RuntimeError(
+                        f"HTTP {method} {url} returned non-JSON body ({exc}): {raw_body[:200]}"
+                    ) from exc
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", errors="replace") if hasattr(exc, "read") else ""
             raise RuntimeError(f"HTTP {exc.code} from {url}: {body[:200]}") from exc
-        except (urllib.error.URLError, OSError, json.JSONDecodeError) as exc:
+        except (urllib.error.URLError, OSError) as exc:
             raise RuntimeError(f"HTTP {method} {url} failed: {exc}") from exc
