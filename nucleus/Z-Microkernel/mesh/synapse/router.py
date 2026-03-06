@@ -483,10 +483,15 @@ class SynapseRouter:
 
         Args:
             envelope: 消息信封
-            required_capabilities: 必需能力
+            required_capabilities: 必需能力列表；``None`` 时广播到所有健康突触。
 
         Returns:
-            {synapse_id: result} 字典
+            ``{synapse_id: result}`` 字典，每个 result 包含 ``status`` 字段；
+            若无匹配突触则返回空字典。
+
+        Raises:
+            无 — 单个突触分发失败时记录日志并在对应 result 中标记错误，
+            不向上传播；调用方应检查各条目的 ``status`` 字段。
         """
         candidates = self.registry.discover(
             required_capabilities=required_capabilities, only_healthy=True

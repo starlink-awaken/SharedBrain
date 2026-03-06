@@ -39,6 +39,13 @@ from nucleus.interfaces.synapse import AgentCard, ISynapseWorker
 
 __all__ = ["SynapseStatus", "SynapseRecord", "SynapseRegistry", "get_synapse_registry"]
 
+# ---------------------------------------------------------------------------
+# Module-level cost-ordering constants — shared by select_for_task() and any
+# future callers that need a canonical cost-class priority mapping.
+# ---------------------------------------------------------------------------
+_COST_ORDER: dict[str, int] = {"low": 0, "medium": 1, "high": 2}
+_PERF_ORDER: dict[str, int] = {"high": 0, "medium": 1, "low": 2}
+
 _log = logging.getLogger(__name__)
 
 
@@ -263,13 +270,24 @@ class SynapseRegistry:
             synapse_id: 分配的突触ID
 
         Raises:
-            ValueError: 若 synapse.describe() 返回的 AgentCard 缺失必要字段（如
-                cost_class 为空），导致 ID 生成或持久化失败。
+            ValueError: 若 ``agent_card.cost_class`` 为空字符串，或
+                ``agent_card.capabilities`` 不是 ``list`` 类型。
             sqlite3.Error: 若数据库写入失败（已由 _persist_record 捕获并记录，
                 不向上传播）。
         """
         # 获取突触描述
         agent_card = synapse.describe()
+
+        # --- Boundary validation ---
+        if not agent_card.cost_class:
+            raise ValueError(
+                "AgentCard.cost_class must not be empty; check synapse.describe()"
+            )
+        if not isinstance(agent_card.capabilities, list):
+            raise ValueError(
+                f"AgentCard.capabilities must be a list, got "
+                f"{type(agent_card.capabilities)!r}"
+            )
 
         # 生成唯一ID
         synapse_id = f"syn_{agent_card.cost_class}_{uuid.uuid4().hex[:8]}"
@@ -494,12 +512,10 @@ class SynapseRegistry:
         # 应用选择策略
         if strategy == "cost_optimized":
             # 选择满足预算的最低成本
-            cost_order = {"low": 0, "medium": 1, "high": 2}
-            candidates.sort(key=lambda c: cost_order.get(c.agent_card.cost_class, 999))
+            candidates.sort(key=lambda c: _COST_ORDER.get(c.agent_card.cost_class, 999))
         elif strategy == "performance":
             # 选择最高成本（假设更高成本=更好性能）
-            cost_order = {"high": 0, "medium": 1, "low": 2}
-            candidates.sort(key=lambda c: cost_order.get(c.agent_card.cost_class, 999))
+            candidates.sort(key=lambda c: _PERF_ORDER.get(c.agent_card.cost_class, 999))
         elif strategy == "round_robin":
             # 选择最少任务的
             candidates.sort(key=lambda c: c.total_tasks)
@@ -614,6 +630,11 @@ class SynapseRegistry:
 
         Returns:
             Mapping of synapse_id → healthy (bool), same as check_all_health().
+
+        Raises:
+            RuntimeError: If called outside of a running asyncio event loop
+                (i.e., ``asyncio.get_running_loop()`` raises ``RuntimeError``).
+                This method must be awaited from within an active event loop.
         """
         import asyncio
 
