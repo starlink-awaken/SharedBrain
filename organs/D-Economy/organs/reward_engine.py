@@ -1,3 +1,25 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Layer: L5-Economy
+Summary: |
+  Reward & Reputation Engine — MEMRL-based utility feedback.
+
+  **When to use this vs NectarEngine:**
+  - Use ``RewardEngine`` when you need to apply Experience-based feedback to
+    *worker reputation* (adjusting node weights in the registry DB).
+  - Use ``NectarEngine`` when you need to *calculate and distribute* a Nectar
+    reward amount using the five-factor formula (quality × complexity × time ×
+    uniqueness × budget cap).
+
+  The two engines are complementary:
+    1. Call ``NectarEngine.calculate_nectar()`` to get the reward quantum.
+    2. Call ``RewardEngine.process_experience()`` to record the outcome and
+       update reputation.  Neither delegates to the other; callers choose the
+       appropriate engine for their use-case.
+---
+"""
 import logging
 import sqlite3
 

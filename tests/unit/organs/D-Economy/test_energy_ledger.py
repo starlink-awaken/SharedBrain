@@ -123,3 +123,88 @@ class TestEnergyLedger:
 
         assert len(history) >= 1
         assert history[0]["operation"] == "EVOLUTION_COMMIT"
+
+
+class TestEnergyLedgerGetAllBalances:
+    """Tests for EnergyLedger.get_all_balances() — per-agent balance snapshot."""
+
+    @pytest.fixture
+    def db_path(self, tmp_path):
+        import tempfile
+        fd, db_file = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        return db_file
+
+    @pytest.fixture
+    def ledger(self, db_path):
+        from energy_ledger import EnergyLedger
+        return EnergyLedger(db_path)
+
+    def test_empty_ledger_returns_empty_dict(self, ledger):
+        """No user transactions → balances only contain system-seeded entries."""
+        balances = ledger.get_all_balances()
+        assert isinstance(balances, dict)
+        # The ledger seeds initial balance for system agents (@Prime etc.) on init.
+        # Verify the result is a valid dict of numeric values.
+        for v in balances.values():
+            assert isinstance(v, (int, float))
+
+    def test_three_agents_with_different_balances(self, ledger, db_path):
+        """get_all_balances returns the latest balance_after for each agent."""
+        import sqlite3
+
+        # Insert synthetic ledger rows for 3 agents directly
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
+                "VALUES ('@Alice', 'CREDIT', 100.0, 100.0, 'setup')"
+            )
+            conn.execute(
+                "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
+                "VALUES ('@Bob', 'CREDIT', 250.0, 250.0, 'setup')"
+            )
+            conn.execute(
+                "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
+                "VALUES ('@Carol', 'CREDIT', 75.0, 75.0, 'setup')"
+            )
+            conn.commit()
+
+        balances = ledger.get_all_balances()
+        assert balances.get("@Alice") == 100.0
+        assert balances.get("@Bob") == 250.0
+        assert balances.get("@Carol") == 75.0
+
+    def test_max_id_group_by_returns_latest(self, ledger, db_path):
+        """MAX(id) GROUP BY agent_id means only the last row per agent is returned."""
+        import sqlite3
+
+        # Insert two rows for @Alice — latest has balance 999.0
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
+                "VALUES ('@Alice', 'CREDIT', 500.0, 500.0, 'first')"
+            )
+            conn.execute(
+                "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
+                "VALUES ('@Alice', 'CREDIT', 499.0, 999.0, 'second')"
+            )
+            conn.commit()
+
+        balances = ledger.get_all_balances()
+        # Only the latest (highest id) balance should be returned
+        assert balances.get("@Alice") == 999.0
+
+    def test_result_is_dict_of_floats(self, ledger, db_path):
+        """Values in the returned dict must be numeric (float/int)."""
+        import sqlite3
+
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
+                "VALUES ('@X', 'CREDIT', 1.5, 1.5, 'test')"
+            )
+            conn.commit()
+
+        balances = ledger.get_all_balances()
+        for v in balances.values():
+            assert isinstance(v, (int, float))

@@ -122,16 +122,20 @@ class ArchitectureValidator:
         execution_time = time() - start_time
         files_scanned = self._count_python_files()
 
+        # Calculate compliance metrics
+        metrics = self._calculate_compliance_metrics(violations, files_scanned)
+
         result = ValidationResult(
             success=len(violations) == 0,
             violations=violations,
+            metrics=metrics,
             execution_time=execution_time,
             files_scanned=files_scanned,
         )
 
         _log.info(
             f"Validation complete: {len(violations)} violations found in {execution_time:.2f}s "
-            f"({files_scanned} files scanned)"
+            f"({files_scanned} files scanned, {metrics.overall_compliance:.1%} compliance)"
         )
 
         return result
@@ -691,3 +695,72 @@ class ArchitectureValidator:
             return True
 
         return False
+
+    def _calculate_compliance_metrics(
+        self, violations: list[ArchitectureViolation], files_scanned: int
+    ) -> ComplianceMetrics:
+        """Calculate compliance metrics from violations.
+
+        Args:
+            violations: List of detected violations
+            files_scanned: Total number of files scanned
+
+        Returns:
+            ComplianceMetrics with calculated values
+        """
+        # Count violations by severity (threat level)
+        violations_by_severity = {}
+        for i in range(1, 6):  # TL1 through TL5
+            violations_by_severity[i] = 0
+
+        for violation in violations:
+            tl = violation.threat_level
+            violations_by_severity[tl] = violations_by_severity.get(tl, 0) + 1
+
+        # Count violations by category
+        violations_by_category = {}
+        for violation in violations:
+            category = violation.category
+            violations_by_category[category] = violations_by_category.get(category, 0) + 1
+
+        # Calculate compliance by category
+        # For simplicity, we'll estimate based on violation counts
+        # A more sophisticated implementation would track total checkable items per category
+        compliance_by_category = {}
+        for category in ["nucleus_purity", "microkernel_structure", "test_centralization",
+                        "documentation_organization", "organization", "naming_conventions",
+                        "backward_compatibility", "style"]:
+            category_violations = violations_by_category.get(category, 0)
+            # Simple heuristic: compliance = 1 - (violations / max(files_scanned, 1))
+            # This is a rough estimate; a better approach would track checkable items
+            if files_scanned > 0:
+                compliance = max(0.0, 1.0 - (category_violations / files_scanned))
+            else:
+                compliance = 1.0
+            compliance_by_category[category] = compliance
+
+        # Calculate overall compliance
+        if files_scanned > 0:
+            overall_compliance = max(0.0, 1.0 - (len(violations) / files_scanned))
+        else:
+            overall_compliance = 1.0
+
+        # Determine trend direction (would need historical data for real implementation)
+        # For now, we'll use a simple heuristic based on violation severity
+        critical_violations = violations_by_severity.get(5, 0) + violations_by_severity.get(4, 0)
+        if critical_violations > 0:
+            trend_direction = "declining"
+        elif len(violations) == 0:
+            trend_direction = "stable"
+        else:
+            trend_direction = "stable"
+
+        return ComplianceMetrics(
+            timestamp=time(),
+            overall_compliance=overall_compliance,
+            compliance_by_category=compliance_by_category,
+            violations_by_severity=violations_by_severity,
+            total_files_scanned=files_scanned,
+            total_violations=len(violations),
+            trend_direction=trend_direction,
+        )

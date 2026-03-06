@@ -184,3 +184,128 @@ class TestEUMonitor:
 
         m.check_now()
         assert results == ["ok"]
+
+
+# ===========================================================================
+# Extended coverage — metabolic_degradation, multi-callback, stop()
+# ===========================================================================
+
+
+class TestEUMonitorExtended:
+    """Extended EUMonitor tests: metabolic degradation, multi-callback, stop."""
+
+    # -- metabolic_degradation alert ------------------------------------------
+
+    def test_metabolic_degradation_alert_fires_on_low_balance(self):
+        """When balance < threshold, alert_type indicates the problem."""
+        from eu_monitor import EUMonitor, EUAlert
+
+        ledger = _FakeLedger({"@Degraded": 10.0})
+        m = EUMonitor(ledger)
+        alerts = m.check_now()
+
+        assert len(alerts) == 1
+        assert alerts[0].agent_id == "@Degraded"
+        assert alerts[0].current_balance == 10.0
+        assert alerts[0].threshold == EUMonitor.LOW_BALANCE_THRESHOLD
+
+    def test_no_alert_above_threshold(self):
+        """Balance above threshold must not fire any alerts."""
+        from eu_monitor import EUMonitor
+
+        ledger = _FakeLedger({"@Healthy": 99999.0})
+        m = EUMonitor(ledger)
+        alerts = m.check_now()
+        assert alerts == []
+
+    def test_exactly_at_threshold_no_alert(self):
+        """Balance equal to threshold is NOT below threshold; no alert fired."""
+        from eu_monitor import EUMonitor
+
+        ledger = _FakeLedger({"@Edge": EUMonitor.LOW_BALANCE_THRESHOLD})
+        m = EUMonitor(ledger)
+        alerts = m.check_now()
+        assert alerts == []
+
+    # -- multiple callbacks all receive the same alert ------------------------
+
+    def test_multiple_callbacks_all_receive_alert(self):
+        """Every registered callback is invoked with the same EUAlert instance."""
+        from eu_monitor import EUMonitor, EUAlert
+
+        ledger = _FakeLedger({"@Poor": 5.0})
+        m = EUMonitor(ledger)
+
+        received_a: list[EUAlert] = []
+        received_b: list[EUAlert] = []
+        received_c: list[EUAlert] = []
+
+        m.register_alert_callback(received_a.append)
+        m.register_alert_callback(received_b.append)
+        m.register_alert_callback(received_c.append)
+
+        m.check_now()
+
+        assert len(received_a) == 1
+        assert len(received_b) == 1
+        assert len(received_c) == 1
+        # All three should have received the same alert data
+        assert received_a[0].agent_id == received_b[0].agent_id == received_c[0].agent_id
+
+    def test_callback_exception_does_not_break_subsequent_callbacks(self):
+        """A raising callback is silenced; other callbacks still execute."""
+        from eu_monitor import EUMonitor
+
+        ledger = _FakeLedger({"@X": 0.0})
+        m = EUMonitor(ledger)
+
+        results: list[str] = []
+
+        def _bad(_alert):
+            raise ValueError("intentional failure")
+
+        m.register_alert_callback(_bad)
+        m.register_alert_callback(lambda _: results.append("second"))
+        m.register_alert_callback(lambda _: results.append("third"))
+
+        m.check_now()
+
+        assert "second" in results
+        assert "third" in results
+
+    # -- stop() terminates the background thread ------------------------------
+
+    def test_stop_terminates_daemon_thread(self):
+        """stop() sets _running=False; the daemon thread exits after the next sleep."""
+        import time
+        import threading
+        from eu_monitor import EUMonitor
+
+        # Use a very short interval to keep the test fast
+        ledger = _FakeLedger({"@Ok": 99999.0})
+        m = EUMonitor(ledger)
+        original_interval = EUMonitor.CHECK_INTERVAL
+        EUMonitor.CHECK_INTERVAL = 0.05  # 50ms for testing
+
+        try:
+            m.start()
+            assert m._thread is not None
+            assert m._thread.is_alive()
+
+            m.stop()
+            assert m._running is False
+
+            # Thread should die within a reasonable time after stop
+            m._thread.join(timeout=2.0)
+            assert not m._thread.is_alive(), "Thread should have exited after stop()"
+        finally:
+            EUMonitor.CHECK_INTERVAL = original_interval
+
+    def test_stop_before_start_is_safe(self):
+        """stop() called before start() should not raise."""
+        from eu_monitor import EUMonitor
+
+        ledger = _FakeLedger()
+        m = EUMonitor(ledger)
+        m.stop()  # should not raise
+        assert m._running is False

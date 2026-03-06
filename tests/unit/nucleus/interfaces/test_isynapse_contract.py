@@ -75,7 +75,7 @@ class TestISynapseWorkerContract:
         worker = _MinimalWorker()
         env = MessageEnvelope()
         with pytest.raises(NotImplementedError):
-            asyncio.get_event_loop().run_until_complete(worker.execute(env))
+            asyncio.run(worker.execute(env))
 
 
 # ---------------------------------------------------------------------------
