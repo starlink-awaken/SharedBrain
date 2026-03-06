@@ -58,7 +58,17 @@ __all__ = ['ExecutionScheduler', 'QueueFullError']
 
 
 class TaskStatus(str, enum.Enum):
-    """Valid task lifecycle states."""
+    """Valid task lifecycle states.
+
+    State machine::
+
+        QUEUED → RUNNING → COMPLETED
+                         ↘ FAILED → QUEUED (if retries remain)
+        QUEUED → CANCELLED
+
+    ``SUSPENDED`` is a pause state reachable from ``RUNNING``; it transitions
+    back to ``RUNNING`` via ``resume_task()``.
+    """
 
     QUEUED = "QUEUED"
     RUNNING = "RUNNING"
@@ -113,10 +123,13 @@ class ExecutionScheduler(BaseMembrane):
         conn.isolation_level = None  # Set to None to execute PRAGMA
         try:
             conn.execute("PRAGMA journal_mode=DELETE")
-        except sqlite3.OperationalError:
-            pass  # Ignore if already in other mode
+        except sqlite3.OperationalError as e:
+            _log.warning("PRAGMA %s failed: %s", "journal_mode=DELETE", e)
         conn.isolation_level = ""  # Restore autocommit
-        conn.execute("PRAGMA synchronous=NORMAL")
+        try:
+            conn.execute("PRAGMA synchronous=NORMAL")
+        except sqlite3.OperationalError as e:
+            _log.warning("PRAGMA %s failed: %s", "synchronous=NORMAL", e)
         conn.row_factory = sqlite3.Row
         return conn
 
@@ -195,6 +208,10 @@ class ExecutionScheduler(BaseMembrane):
 
                 task_id = f"TASK-{uuid.uuid4().hex[:8].upper()}"
                 now = time.time()
+                _log.info(
+                    "AUDIT task_id=%s action=submit priority=%s agent_id=%s",
+                    task_id, priority, agent_id,
+                )
                 with conn:
                     conn.execute(
                         """
@@ -234,6 +251,7 @@ class ExecutionScheduler(BaseMembrane):
                 ).fetchone()
                 if not row or row["status"] not in ["QUEUED", "SUSPENDED"]:
                     return False
+                _log.info("AUDIT task_id=%s action=cancel previous_status=%s", task_id, row["status"])
                 conn.execute(
                     "UPDATE tasks SET status = 'CANCELLED', finished_at = ? WHERE task_id = ?",
                     (time.time(), task_id),
@@ -337,8 +355,11 @@ class ExecutionScheduler(BaseMembrane):
         try:
             shutil.rmtree(path)
             return True
-        except (OSError, sqlite3.Error) as e:
-            _log.error("%s: %s", type(e).__name__, e)
+        except OSError as e:
+            _log.error(
+                "cleanup_sandbox failed for task_id=%s path=%s [%s]: %s",
+                task_id, path, type(e).__name__, e,
+            )
             return False
 
     def update_task_status(
@@ -447,11 +468,40 @@ class ExecutionScheduler(BaseMembrane):
             return [dict(r) for r in rows]
 
     def get_statistics(self) -> dict[str, Any]:
-        """返回完整任务统计信息。"""
-        stats = self.get_queue_stats()
+        """Return aggregate task statistics for monitoring and observability.
+
+        Queries the task database for per-status counts and total tasks.
+
+        Returns:
+            Dict with the following fixed keys (all integers):
+
+            - ``"total"``     — total tasks in the database.
+            - ``"queued"``    — tasks in QUEUED state awaiting execution.
+            - ``"running"``   — tasks currently being executed.
+            - ``"completed"`` — tasks that finished successfully.
+            - ``"failed"``    — tasks that ended with an error.
+            - ``"suspended"`` — tasks that were explicitly paused.
+            - ``"cancelled"`` — tasks that were cancelled before completion.
+        """
         with self._get_connection() as conn:
             total = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
-        stats["total_tasks"] = total
+            rows = conn.execute(
+                "SELECT status, COUNT(*) as cnt FROM tasks GROUP BY status"
+            ).fetchall()
+        stats: dict[str, Any] = {
+            "total": total,
+            "total_tasks": total,  # backward-compatible alias
+            "queued": 0,
+            "running": 0,
+            "completed": 0,
+            "failed": 0,
+            "suspended": 0,
+            "cancelled": 0,
+        }
+        for row in rows:
+            key = row["status"].lower()
+            if key in stats:
+                stats[key] = row["cnt"]
         return stats
 
     def get_queue_length(self) -> int:

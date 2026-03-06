@@ -128,6 +128,14 @@ class AgentDaemonBase(ISynapseWorker):
     EU is deducted from ``self.current_eu`` **only** when a task completes with
     ``status == "SUCCESS"`` inside ``_report_experience()``.  Rejected or failed
     tasks do NOT consume EU.
+
+    Permission Revocation
+    ---------------------
+    When ``rule_interceptor`` returns a rejection during pre-audit, the current
+    in-progress task (if any) is allowed to complete normally.  Once that task
+    finishes, the daemon will not accept new tasks — subsequent poll cycles will
+    log a warning for each rejected envelope until the interceptor clears the
+    rejection.
     """
 
     def __init__(
@@ -163,6 +171,7 @@ class AgentDaemonBase(ISynapseWorker):
         self._stop_event = threading.Event()
         self.current_load = 0
         self.current_eu = 100.0  # Default starting EU
+        self._task_timeout: float = 300.0  # Default task timeout in seconds
 
         # 环境接驳
         self.root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -190,7 +199,11 @@ class AgentDaemonBase(ISynapseWorker):
             self._mcp_receive_envelopes = agent_receive_envelopes
             self._mcp_send_envelope = agent_send_envelope
         except ImportError as e:
-            _log.error("[AgentDaemon] MCP bridge unavailable: %s — tasks will be silently dropped", e)
+            _log.warning(
+                "MCP bridge unavailable, task %s will run without polling", self.agent_id
+            )
+            _log.debug("[AgentDaemon] MCP bridge import error detail: %s", e)
+            self._mcp_bridge_available = False
             self._mcp_receive = lambda *a, **kw: []
             self._mcp_ack = lambda *a, **kw: None
             self._mcp_send = lambda *a, **kw: None
@@ -217,6 +230,17 @@ class AgentDaemonBase(ISynapseWorker):
         base class calls this method inside a managed sandbox context (workspace
         isolation, pre/post-audit, EU accounting) so implementations should focus
         purely on domain logic and MUST NOT call ``_poll_mcp()`` directly.
+
+        Timeout Contract
+        ----------------
+        Subclass implementations that contain async coroutines **must** guard
+        against infinite hangs by wrapping long-running coroutines with::
+
+            result = await asyncio.wait_for(coroutine, timeout=self._task_timeout)
+
+        The default ``self._task_timeout`` is ``300.0`` seconds (5 minutes).
+        Synchronous implementations should apply equivalent OS-level timeouts
+        where available (e.g., ``subprocess.run(..., timeout=self._task_timeout)``).
 
         Args:
             task_payload: Envelope payload dict.  Always contains at least:
@@ -489,13 +513,38 @@ class AgentDaemonBase(ISynapseWorker):
                 _log.info("Task executed in %.2fs", time.time() - start_exec_time)
                 _log.info("[+] Task %s done (%.1fms).", msg_id, duration)
             except Exception as e:
-                _log.info("[!] Task %s error: %s", msg_id, e)
-                self._report_experience(
-                    msg_id, {"status": "ERROR", "message": str(e)}, 0, payload=payload
+                _log.error("[!] Task %s error [%s]: %s", msg_id, type(e).__name__, e)
+                self._report_to_artery(
+                    msg_id, {"status": "ERROR", "message": str(e)}, payload=payload
                 )
                 traceback.print_exc()
             finally:
                 self.current_load = max(0, self.current_load - 1)
+
+    def _report_to_artery(
+        self,
+        task_id: str,
+        result: dict,
+        *,
+        duration: float = 0.0,
+        payload: "dict | None" = None,
+        eu_budget: float = 0.0,
+    ) -> None:
+        """Report task result or error to the D-Execution arterial database.
+
+        Thin wrapper around ``_report_experience`` that provides a stable,
+        named surface for error reporting.  Callers should prefer this method
+        over calling ``_report_experience`` directly so that future observability
+        enhancements (metrics emission, alerting) can be centralised here.
+
+        Args:
+            task_id: MCP message ID or business task ID.
+            result: Result or error dict (must contain ``"status"`` key).
+            duration: Wall-clock duration in milliseconds (default 0.0).
+            payload: Original task payload for real_task_id extraction (optional).
+            eu_budget: EU to deduct on SUCCESS (default 0.0 — no deduction).
+        """
+        self._report_experience(task_id, result, duration, payload=payload, eu_budget=eu_budget)
 
     def _handle_task_rejection(
         self, msg_id: str, reason: str, payload: "dict | None" = None
@@ -680,6 +729,20 @@ class AgentDaemonBase(ISynapseWorker):
         Blocking: runs until ``self._stop_event`` is set or a
         ``KeyboardInterrupt`` is received.  Always deregisters from both
         registries in a ``finally`` block regardless of how the loop exits.
+
+        Edge Cases
+        ----------
+        **No rule_interceptor configured** — when ``self._interceptor`` is
+        ``None`` (default), both the pre-audit and post-audit steps are skipped
+        and every task is unconditionally forwarded to
+        ``_execute_task_in_sandbox()``.  This is the correct behaviour for
+        agents that run in trusted environments without governance controls.
+
+        **Partial audit failure** — if ``interceptor.audit_post_action()``
+        raises an unexpected exception, the exception is caught, a warning is
+        logged (``[PostAudit] failed for task <id>: <type>``), and execution
+        continues normally.  The task result and EU deduction are **not**
+        rolled back; the audit is informational only.
 
         Raises:
             ImportError: If ``capability_registry`` module is not importable
