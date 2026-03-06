@@ -23,12 +23,8 @@ Layer: L3
 """
 # 🚀 B-OS 微内核点火器 (Microkernel Bootloader)
 
-import logging
 import sys
 from pathlib import Path
-
-_log = logging.getLogger(__name__)
-
 
 
 def ignition():

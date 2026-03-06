@@ -129,6 +129,25 @@ class SynapseRegistry:
             conn.execute("CREATE INDEX IF NOT EXISTS idx_capabilities ON synapses(capabilities)")
             conn.commit()
 
+    def _parse_json_field(self, raw: str | None, field_name: str, default: Any) -> Any:
+        """安全解析 JSON 字段，失败时返回默认值并记录警告。
+
+        Args:
+            raw:        原始 JSON 字符串（可为 None 或空字符串）。
+            field_name: 字段名称，仅用于日志输出。
+            default:    解析失败或 raw 为空时返回的默认值。
+
+        Returns:
+            解析后的 Python 对象，或 default。
+        """
+        if not raw:
+            return default
+        try:
+            return json.loads(raw)
+        except (json.JSONDecodeError, TypeError) as e:
+            _log.warning("[Registry] JSON parse error for field %s: %s", field_name, e)
+            return default
+
     def _load_from_db(self) -> None:
         """从数据库加载持久化记录（启动时）.
 
@@ -148,23 +167,8 @@ class SynapseRegistry:
                 for row in rows:
                     synapse_id = row["synapse_id"]
 
-                    try:
-                        capabilities = json.loads(row["capabilities"])
-                    except (json.JSONDecodeError, TypeError):
-                        _log.warning(
-                            "Invalid JSON in capabilities for %s, defaulting to []", synapse_id
-                        )
-                        capabilities = []
-
-                    try:
-                        metadata: dict[str, Any] = (
-                            json.loads(row["metadata"]) if row["metadata"] else {}
-                        )
-                    except (json.JSONDecodeError, TypeError):
-                        _log.warning(
-                            "Invalid JSON in metadata for %s, defaulting to {}", synapse_id
-                        )
-                        metadata = {}
+                    capabilities = self._parse_json_field(row["capabilities"], "capabilities", [])
+                    metadata: dict[str, Any] = self._parse_json_field(row["metadata"], "metadata", {})
 
                     agent_card = AgentCard(
                         capabilities=capabilities,
@@ -252,11 +256,17 @@ class SynapseRegistry:
         注册突触实例
 
         Args:
-            synapse: ISynapseWorker实现实例
+            synapse:  ISynapseWorker实现实例
             endpoint: 可选的端点地址（用于外部突触）
 
         Returns:
             synapse_id: 分配的突触ID
+
+        Raises:
+            ValueError: 若 synapse.describe() 返回的 AgentCard 缺失必要字段（如
+                cost_class 为空），导致 ID 生成或持久化失败。
+            sqlite3.Error: 若数据库写入失败（已由 _persist_record 捕获并记录，
+                不向上传播）。
         """
         # 获取突触描述
         agent_card = synapse.describe()
@@ -397,14 +407,22 @@ class SynapseRegistry:
         发现匹配的突触
 
         Args:
-            required_capabilities: 必需的能力列表
-            cost_class: 成本类别过滤 ("low"/"medium"/"high")
-            mode: 模式过滤 ("active"/"passive")
-            min_eu_budget: 最小EU预算
-            only_healthy: 仅返回健康状态的突触
+            required_capabilities: 必需的能力列表。若为 None 或空列表，则不按能力过滤，
+                                   返回所有满足其余条件的 Worker。
+            cost_class:            成本类别过滤 ("low"/"medium"/"high")。
+            mode:                  模式过滤 ("active"/"passive")。
+            min_eu_budget:         最小EU预算。
+            only_healthy:          仅返回健康状态的突触（HEALTHY 或 BUSY）。
 
         Returns:
-            匹配的突触记录列表
+            匹配的突触记录列表（按插入顺序，未排序）。
+
+        Raises:
+            无 — 若 required_capabilities 为空，返回所有满足 only_healthy 等条件的
+            Worker。内部不抛异常；若无匹配结果则返回空列表。
+
+        Notes:
+            O(n) 遍历所有注册的 Worker。能力匹配区分大小写。
         """
         with self._lock:
             results = []
@@ -523,11 +541,19 @@ class SynapseRegistry:
         """
         检查突触健康状态
 
+        使用三阶段锁协议：① 持锁读取记录并做廉价检查；② 释放锁后调用
+        instance.heartbeat()（避免锁期间 I/O 阻塞）；③ 再次持锁写回状态。
+
         Args:
             synapse_id: 突触ID
 
         Returns:
-            True if healthy
+            True if healthy（heartbeat 返回 ``{"healthy": True}`` 且心跳未超时）。
+
+        Raises:
+            无 — heartbeat() 调用失败时将 Worker 状态标记为 OFFLINE 并通过
+            logging.error 记录异常，不向上传播。心跳超时同样仅设置 OFFLINE 状态
+            后返回 False。
         """
         # Phase 1: hold lock only to read record + run cheap checks
         with self._lock:

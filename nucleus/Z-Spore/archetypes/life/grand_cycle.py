@@ -35,19 +35,13 @@ sys.path.append("organs/D-Genesis/organs")
 
 from bootloader import ignition
 
-_log = logging.getLogger(__name__)
-
 ignition()
 from env_resolver import Config
 from life_compiler import get_compiler
 from primordial_toolkit import Toolkit
 
-_log = logging.getLogger(__name__)
-
 Compiler = get_compiler(Config.get_root())
 from refinement_daemon import Daemon as RefinementDaemon
-
-_log = logging.getLogger(__name__)
 
 _log.info("✅ [Ignition] 微内核已点火，系统神经网已接通。")
 

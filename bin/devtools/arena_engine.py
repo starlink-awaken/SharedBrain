@@ -89,6 +89,7 @@ class ArenaEngine:
             return
 
         from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
+
         from organs.D_Execution.organs.execution_coordinator import Coordinator
 
         case = self.STATIC_CORPUS[case_id]

@@ -144,7 +144,7 @@ class AuditLogger:
             self._log_dir.mkdir(parents=True, exist_ok=True)
             self._rotate_log_file()
 
-        logger.info(
+        _log.info(
             f"AuditLogger initialized (persistence={enable_persistence}, " f"log_dir={log_dir})"
         )
 
@@ -354,7 +354,7 @@ class AuditLogger:
         """轮转日志文件"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         self._current_log_file = self._log_dir / f"audit_{timestamp}.jsonl"
-        logger.debug(f"Rotated audit log to {self._current_log_file}")
+        _log.debug(f"Rotated audit log to {self._current_log_file}")
 
     def _write_event(self, event: AuditEvent) -> None:
         """写入事件到日志文件"""
@@ -362,7 +362,7 @@ class AuditLogger:
             with open(self._current_log_file, "a", encoding="utf-8") as f:
                 f.write(event.to_json() + "\n")
         except Exception as e:
-            logger.error(f"Failed to write audit event: {e}")
+            _log.error(f"Failed to write audit event: {e}")
 
     def _log_to_logging(self, event: AuditEvent) -> None:
         """记录到 Python logging 系统"""
@@ -373,8 +373,8 @@ class AuditLogger:
         )
 
         if event.result == "failure":
-            logger.warning(log_message)
+            _log.warning(log_message)
         elif event.result == "warning":
-            logger.warning(log_message)
+            _log.warning(log_message)
         else:
-            logger.info(log_message)
+            _log.info(log_message)

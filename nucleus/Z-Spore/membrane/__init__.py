@@ -28,8 +28,6 @@ from .exceptions import (
     TriggerExecutionError,
 )
 from .membrane_validator import MembraneValidator
-
-_log = logging.getLogger(__name__)
 from .models import (
     Constraint,
     ConstraintType,
@@ -40,8 +38,6 @@ from .models import (
     ValidationResult,
 )
 from .trigger_engine import HookPhase, TriggerEngine
-
-_log = logging.getLogger(__name__)
 
 _log = logging.getLogger(__name__)
 

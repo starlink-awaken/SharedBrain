@@ -41,9 +41,6 @@ from .models import Operation
 _log = logging.getLogger(__name__)
 
 
-logger = logging.getLogger(__name__)
-
-
 class HookPhase(Enum):
     """钩子阶段"""
 
@@ -191,7 +188,7 @@ class TriggerEngine:
 
         Example:
             >>> def audit_logger(op: Operation):
-            ...     logger.info(f"Operation: {op.id}")
+            ...     _log.info(f"Operation: {op.id}")
             >>> engine.register_hook(HookPhase.POST_WRITE, audit_logger, priority=10)
         """
         registration = HookRegistration(
@@ -204,7 +201,7 @@ class TriggerEngine:
             # 按优先级排序
             hooks.sort(key=lambda h: h.priority, reverse=True)
 
-        logger.debug(
+        _log.debug(
             f"Registered hook {handler.__name__} for phase {phase.value} "
             f"with priority {priority}"
         )
@@ -236,7 +233,7 @@ class TriggerEngine:
         with self._lock:
             for phase in self._hooks:
                 self._hooks[phase].clear()
-        logger.info("Cleared all hooks")
+        _log.info("Cleared all hooks")
 
     def get_hook_count(self, phase: HookPhase = None) -> int:
         """
@@ -285,12 +282,12 @@ class TriggerEngine:
                 result = hook.handler(operation)
 
                 if allow_reject and result is False:
-                    logger.warning(
+                    _log.warning(
                         f"Hook {hook.handler.__name__} rejected operation {operation.id}"
                     )
                     return False
             except Exception as e:
-                logger.error(f"Hook {hook.handler.__name__} failed: {e}")
+                _log.error(f"Hook {hook.handler.__name__} failed: {e}")
                 if allow_reject:
                     return False
 

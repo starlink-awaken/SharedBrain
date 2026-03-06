@@ -41,8 +41,6 @@ else:
 
 from nucleus.interfaces import IOrgan
 
-_log = logging.getLogger(__name__)
-
 # 导入读写锁
 try:
     from ..infrastructure.storage.persistence_provider import PersistenceProvider
@@ -243,11 +241,7 @@ if not hasattr(sys, "_membrane_hook_installed"):
         pass
 
 
-import logging
 import uuid
-
-_log = logging.getLogger(__name__)
-
 
 # Membrane 验证系统导入
 # TYPE_CHECKING block for type annotations only (avoids circular import at runtime)

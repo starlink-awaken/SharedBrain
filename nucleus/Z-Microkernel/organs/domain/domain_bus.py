@@ -24,7 +24,7 @@ import queue as queue_module
 import threading
 import uuid
 from abc import ABC, abstractmethod
-from collections import defaultdict
+from collections import defaultdict, deque
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -252,7 +252,7 @@ class DomainBus(IDomainBus):
         self._lock = threading.RLock()
         self._executor = ThreadPoolExecutor(max_workers=max_workers)
         self._pending_requests: dict[str, asyncio.Future] = {}
-        self._event_history: list[Event] = []
+        self._event_history: deque[Event] = deque(maxlen=self._max_history)
         self._max_history = max_history
         self._default_timeout = default_timeout
         self._running = True

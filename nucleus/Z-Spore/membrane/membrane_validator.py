@@ -43,7 +43,6 @@ from .models import (
 )
 
 _log = logging.getLogger(__name__)
-logger = logging.getLogger(__name__)
 
 
 class MembraneValidator:
@@ -92,7 +91,7 @@ class MembraneValidator:
         with self._lock:
             self._specs[spec.name] = spec
 
-        logger.info(f"Loaded membrane spec: {spec.name} v{spec.version}")
+        _log.info(f"Loaded membrane spec: {spec.name} v{spec.version}")
         return spec
 
     def load_membrane_spec_from_dict(self, spec_data: dict) -> MembraneSpec:
@@ -110,7 +109,7 @@ class MembraneValidator:
         with self._lock:
             self._specs[spec.name] = spec
 
-        logger.info(f"Loaded membrane spec from dict: {spec.name} v{spec.version}")
+        _log.info(f"Loaded membrane spec from dict: {spec.name} v{spec.version}")
         return spec
 
     def validate_operation(self, op: Operation) -> ValidationResult:
@@ -223,7 +222,7 @@ class MembraneValidator:
             handler: 处理函数
         """
         self._constraint_handlers[constraint_type] = handler
-        logger.info(f"Registered handler for {constraint_type}")
+        _log.info(f"Registered handler for {constraint_type}")
 
     def register_trigger_handler(self, trigger_id: str, handler: Callable) -> None:
         """
@@ -234,7 +233,7 @@ class MembraneValidator:
             handler: 处理函数
         """
         self._trigger_handlers[trigger_id] = handler
-        logger.info(f"Registered trigger handler for {trigger_id}")
+        _log.info(f"Registered trigger handler for {trigger_id}")
 
     def execute_trigger(self, trigger_id: str, context: dict) -> Any:
         """
@@ -248,14 +247,14 @@ class MembraneValidator:
             Any: 触发器执行结果
         """
         if trigger_id not in self._trigger_handlers:
-            logger.warning(f"Trigger handler not found: {trigger_id}")
+            _log.warning(f"Trigger handler not found: {trigger_id}")
             return None
 
         handler = self._trigger_handlers[trigger_id]
         try:
             return handler(context)
         except Exception as e:
-            logger.error(f"Trigger {trigger_id} failed: {e}")
+            _log.error(f"Trigger {trigger_id} failed: {e}")
             return None
 
     def get_loaded_specs(self) -> list[str]:
@@ -302,7 +301,7 @@ class MembraneValidator:
 
             handler = self._constraint_handlers.get(constraint.constraint_type)
             if handler is None:
-                logger.warning(f"No handler for constraint type: {constraint.constraint_type}")
+                _log.warning(f"No handler for constraint type: {constraint.constraint_type}")
                 continue
 
             result = handler(constraint, op)
@@ -438,7 +437,7 @@ class MembraneValidator:
             # 实际实现应该使用更安全的表达式解析器
             return eval(condition, {"__builtins__": {}}, context)
         except Exception as e:
-            logger.error(f"Failed to evaluate condition: {e}")
+            _log.error(f"Failed to evaluate condition: {e}")
             return False
 
     def _extract_layer(self, path: str) -> str:
@@ -465,6 +464,6 @@ class MembraneValidator:
             if len(self._violations) > 10000:
                 self._violations = self._violations[-5000:]
 
-            logger.warning(
+            _log.warning(
                 f"Membrane violation recorded: {result.constraint_id} - {result.message}"
             )

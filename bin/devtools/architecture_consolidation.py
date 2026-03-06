@@ -186,10 +186,10 @@ class ArchitectureConsolidator:
 ## 统计
 
 - 总操作数: {len(self.changes)}
-- 删除操作: {sum(1 for l, _ in self.changes if l == 'DELETE')}
-- 移动操作: {sum(1 for l, _ in self.changes if l == 'MOVE')}
-- 保留项目: {sum(1 for l, _ in self.changes if l == 'KEEP')}
-- 跳过项目: {sum(1 for l, _ in self.changes if l == 'SKIP')}
+- 删除操作: {sum(1 for op, _ in self.changes if op == 'DELETE')}
+- 移动操作: {sum(1 for op, _ in self.changes if op == 'MOVE')}
+- 保留项目: {sum(1 for op, _ in self.changes if op == 'KEEP')}
+- 跳过项目: {sum(1 for op, _ in self.changes if op == 'SKIP')}
 
 ## 下一步
 

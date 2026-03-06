@@ -33,10 +33,10 @@ if str(ASYNC_UTILS_DIR) not in sys.path:
     sys.path.insert(0, str(ASYNC_UTILS_DIR))
 
 try:
-    from nucleus.Z_Microkernel.organs.async_utils import run_sync, run_async, with_timeout
+    from nucleus.Z_Microkernel.organs.async_utils import run_async, run_sync, with_timeout
 except ImportError:
     sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-    from async_utils import run_sync, run_async, with_timeout
+    from async_utils import run_async, run_sync, with_timeout
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────

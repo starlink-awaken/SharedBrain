@@ -49,12 +49,7 @@ def _auto_ignite():
 
 _auto_ignite()
 
-import logging
-
 from agent_daemon_base import AgentDaemonBase
-
-_log = logging.getLogger(__name__)
-
 
 # 导入 Worker Profile 模型
 try:
