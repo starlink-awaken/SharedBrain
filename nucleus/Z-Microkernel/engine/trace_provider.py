@@ -1,37 +1,103 @@
-"""Stub trace_provider — no-op Tracer for environments where tracing is unavailable."""
+"""trace_provider — distributed Tracer with optional SQLite persistence."""
+from __future__ import annotations
+
+import json
 import logging
+import sqlite3
+import time
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
+_CREATE_TABLE_SQL = """
+CREATE TABLE IF NOT EXISTS neural_traces (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    trace_id    TEXT NOT NULL,
+    span_id     TEXT NOT NULL,
+    parent_span_id TEXT,
+    uri         TEXT,
+    duration_ms REAL,
+    status      TEXT,
+    metadata    TEXT,
+    timestamp   REAL NOT NULL
+)
+"""
+
 
 class Tracer:
-    """No-op distributed tracer stub."""
+    """Distributed tracer with optional SQLite persistence.
 
-    @staticmethod
+    Usage (test mode)::
+
+        Tracer.mode = "sqlite"
+        Tracer.db_path = "/tmp/traces.db"
+        Tracer._init_db()
+        Tracer.record_span(trace_id=..., span_id=..., uri=..., status="ok")
+    """
+
+    # Class-level config — tests set these directly
+    mode: str = "noop"          # "noop" | "sqlite"
+    db_path: str | None = None
+
+    @classmethod
+    def _init_db(cls) -> None:
+        """Create the neural_traces table if it doesn't exist."""
+        if cls.db_path is None:
+            _log.debug("[Tracer] _init_db called but db_path is None — noop")
+            return
+        with sqlite3.connect(cls.db_path) as conn:
+            conn.execute(_CREATE_TABLE_SQL)
+            conn.commit()
+        _log.debug("[Tracer] neural_traces table initialised at %s", cls.db_path)
+
+    @classmethod
     def record_span(
-        trace_id=None,
-        span_id=None,
-        parent_span_id=None,
-        uri=None,
-        duration_ms=None,
-        status=None,
-        metadata=None,
-        **kwargs,
+        cls,
+        trace_id: str | None = None,
+        span_id: str | None = None,
+        parent_span_id: str | None = None,
+        uri: str | None = None,
+        duration_ms: float | None = None,
+        status: str | None = None,
+        metadata: dict[str, Any] | None = None,
+        **kwargs: Any,
     ) -> None:
-        _log.debug("[Tracer stub] record_span trace_id=%s uri=%s", trace_id, uri)
+        """Record a tracing span. Writes to SQLite when mode == 'sqlite'."""
+        _log.debug("[Tracer] record_span trace_id=%s uri=%s status=%s", trace_id, uri, status)
+        if cls.mode == "sqlite" and cls.db_path:
+            try:
+                with sqlite3.connect(cls.db_path) as conn:
+                    conn.execute(
+                        """INSERT INTO neural_traces
+                           (trace_id, span_id, parent_span_id, uri, duration_ms, status, metadata, timestamp)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (
+                            trace_id,
+                            span_id,
+                            parent_span_id,
+                            uri,
+                            duration_ms,
+                            status,
+                            json.dumps(metadata or {}),
+                            time.time(),
+                        ),
+                    )
+                    conn.commit()
+            except Exception as exc:
+                _log.warning("[Tracer] SQLite write failed: %s", exc)
 
-    @staticmethod
-    def start_span(name=None, **kwargs):
+    @classmethod
+    def start_span(cls, name: str | None = None, **kwargs: Any) -> "_NoopSpan":
         return _NoopSpan()
 
-    @staticmethod
-    def end_span(span=None, **kwargs) -> None:
+    @classmethod
+    def end_span(cls, span: Any = None, **kwargs: Any) -> None:
         pass
 
 
 class _NoopSpan:
-    def __enter__(self):
+    def __enter__(self) -> "_NoopSpan":
         return self
 
-    def __exit__(self, *args):
+    def __exit__(self, *args: Any) -> None:
         pass
