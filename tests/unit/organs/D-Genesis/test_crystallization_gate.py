@@ -18,6 +18,14 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Genesis/organs"))
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
+# ── Mock ImmunityGuard BEFORE importing crystallization_gate ──────────────────
+# The ImmunityGuard module activates sqlite3 audit hooks that fail in tests
+# because they try to write to a path that does not exist.
+_mock_guard_module = MagicMock()
+sys.modules.setdefault("organs.D_Immunity", _mock_guard_module)
+sys.modules.setdefault("organs.D_Immunity.organs", _mock_guard_module)
+sys.modules.setdefault("organs.D_Immunity.organs.immunity_guard", _mock_guard_module)
+
 import crystallization_gate as _cgate  # noqa: E402
 from crystallization_gate import CrystallizationGate, _build_fingerprint  # noqa: E402
 
@@ -38,7 +46,7 @@ def _make_handle(worker_id: str = "wk-1", spore_id: str = "sp-1",
         worker_id=worker_id,
         spore_id=spore_id,
         pid=12345,
-        state=WorkerState.ALIVE,
+        state=WorkerState.ACTIVE,
         eu_budget=100.0,
         eu_consumed=20.0,
         capabilities=capabilities or ["cap-a", "cap-b"],
