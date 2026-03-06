@@ -242,3 +242,93 @@ class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
     def get_version(self, role_id: str) -> int:
         state = self.get(role_id)
         return state.version if state else 0
+
+
+# =============================================================================
+# Checkpoint 持久化实现（M2-T3）
+# =============================================================================
+
+
+class RoleCheckpointStorage:
+    """
+    Role 运行时状态快照（Checkpoint）持久化，基于 SQLite。
+
+    表结构：
+        role_checkpoints(id TEXT PK, role_id TEXT, state_json TEXT, created_at TEXT)
+    """
+
+    def __init__(self, db_path: str | None = None):
+        import os
+        import sqlite3
+
+        if db_path is None:
+            root = os.environ.get("BOS_ROOT", ".")
+            db_path = os.path.join(root, "organs/D-Memory/data/checkpoints.db")
+
+        os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
+        self._db_path = db_path
+
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS role_checkpoints (
+                    id TEXT PRIMARY KEY,
+                    role_id TEXT NOT NULL,
+                    state_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )"""
+            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_cp_role_id ON role_checkpoints(role_id)")
+            conn.commit()
+
+    def save_checkpoint(self, state: "RoleRuntimeState") -> str:
+        """保存快照，返回 checkpoint_id（UUID）。"""
+        import json
+        import sqlite3
+        import uuid
+        from datetime import datetime, timezone
+
+        checkpoint_id = str(uuid.uuid4())
+        now = datetime.now(timezone.utc).isoformat()
+
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute(
+                "INSERT INTO role_checkpoints(id, role_id, state_json, created_at) VALUES(?,?,?,?)",
+                (checkpoint_id, state.role_id, json.dumps(state.to_dict(), default=str), now),
+            )
+        return checkpoint_id
+
+    def restore_from_checkpoint(self, checkpoint_id: str) -> "RoleRuntimeState | None":
+        """从快照 ID 恢复 RoleRuntimeState；找不到返回 None。"""
+        import json
+        import sqlite3
+
+        with sqlite3.connect(self._db_path) as conn:
+            row = conn.execute(
+                "SELECT state_json FROM role_checkpoints WHERE id=?", (checkpoint_id,)
+            ).fetchone()
+
+        if row is None:
+            return None
+        return RoleRuntimeState.from_dict(json.loads(row[0]))
+
+    def list_checkpoints(self, role_id: str) -> list[dict]:
+        """列出某 role 的所有快照（按 created_at 倒序）。"""
+        import sqlite3
+
+        with sqlite3.connect(self._db_path) as conn:
+            rows = conn.execute(
+                "SELECT id, role_id, created_at FROM role_checkpoints "
+                "WHERE role_id=? ORDER BY created_at DESC",
+                (role_id,),
+            ).fetchall()
+        return [{"id": r[0], "role_id": r[1], "created_at": r[2]} for r in rows]
+
+    def delete_checkpoint(self, checkpoint_id: str) -> bool:
+        """删除快照；返回是否实际删除。"""
+        import sqlite3
+
+        with sqlite3.connect(self._db_path) as conn:
+            res = conn.execute(
+                "DELETE FROM role_checkpoints WHERE id=?", (checkpoint_id,)
+            )
+        return res.rowcount > 0

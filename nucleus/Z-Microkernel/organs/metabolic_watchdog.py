@@ -38,7 +38,6 @@ from collections.abc import Callable
 from typing import Any
 
 _log = logging.getLogger(__name__)
-if "BOS_ROOT" in os.environ:
 
 # ─── sys.path injection (mirrors base_membrane.py pattern) ───────────────────
 if "BOS_ROOT" in os.environ:
@@ -50,8 +49,6 @@ else:
     )
 
 from nucleus.interfaces.swarm import (
-
-_log = logging.getLogger(__name__)
     IMetabolicMonitor,
     MetabolicReport,
     WorkerHandle,
@@ -141,6 +138,10 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
         # Optional SynapseRegistry (injected or auto-loaded)
         self._synapse_registry = None
         self._try_load_synapse_registry()
+
+        # SQLite postmortem log
+        self._postmortem_db: str | None = None
+        self._init_postmortem_db()
 
         self.initialize()
 
@@ -414,6 +415,12 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
 
         logger.info(f"[MetabolicWatchdog] 📋 PostMortem: {post_mortem}")
 
+        # Persist to SQLite postmortem_log (M2-T5)
+        self._write_postmortem(handle.worker_id, reason, post_mortem)
+
+        # Quarantine in SynapseRegistry (self-healing)
+        self._freeze_agent(handle.worker_id)
+
         # Try to publish via bos_agent_router_bridge
         try:
             from nucleus.Z_Microkernel.organs.bos_agent_router_bridge import agent_send
@@ -438,6 +445,59 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
             self._synapse_registry = get_synapse_registry()
         except Exception:
             self._synapse_registry = None
+
+    def _init_postmortem_db(self) -> None:
+        """Initialize SQLite postmortem_log table (best-effort)."""
+        import sqlite3
+
+        try:
+            root = os.environ.get("BOS_ROOT", ".")
+            db_path = os.path.join(root, "nucleus/Z-Microkernel/data/postmortem.db")
+            os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
+            with sqlite3.connect(db_path) as conn:
+                conn.execute(
+                    """CREATE TABLE IF NOT EXISTS postmortem_log (
+                        id TEXT PRIMARY KEY,
+                        agent_id TEXT NOT NULL,
+                        reason TEXT NOT NULL,
+                        details TEXT,
+                        timestamp REAL NOT NULL
+                    )"""
+                )
+            self._postmortem_db = db_path
+        except Exception as exc:
+            logger.debug("[MetabolicWatchdog] postmortem_db init skipped: %s", exc)
+            self._postmortem_db = None
+
+    def _write_postmortem(self, agent_id: str, reason: str, details: dict | None = None) -> None:
+        """Persist postmortem to SQLite postmortem_log."""
+        import json
+        import sqlite3
+        import uuid
+
+        if self._postmortem_db is None:
+            return
+        try:
+            row_id = str(uuid.uuid4())
+            with sqlite3.connect(self._postmortem_db) as conn:
+                conn.execute(
+                    "INSERT INTO postmortem_log(id, agent_id, reason, details, timestamp) VALUES(?,?,?,?,?)",
+                    (row_id, agent_id, reason, json.dumps(details or {}, default=str), time.time()),
+                )
+            logger.info("[MetabolicWatchdog] Postmortem written for %s: %s", agent_id, reason)
+        except Exception as exc:
+            logger.warning("[MetabolicWatchdog] Failed to write postmortem: %s", exc)
+
+    def _freeze_agent(self, agent_id: str) -> None:
+        """Quarantine agent in SynapseRegistry (self-healing circuit breaker)."""
+        if self._synapse_registry is not None:
+            try:
+                self._synapse_registry.quarantine(agent_id)
+                logger.info("[MetabolicWatchdog] Agent %s quarantined via SynapseRegistry", agent_id)
+            except Exception as exc:
+                logger.warning("[MetabolicWatchdog] quarantine(%s) failed: %s", agent_id, exc)
+        else:
+            logger.warning("[MetabolicWatchdog] No SynapseRegistry — cannot quarantine %s", agent_id)
 
     # ─── BaseMembrane.call dispatch ───────────────────────────────────────────
 

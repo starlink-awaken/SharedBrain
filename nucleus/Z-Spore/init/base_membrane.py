@@ -413,16 +413,43 @@ class BaseMembrane(IOrgan):
     def initialize(self) -> None:
         """IOrgan.initialize implementation"""
         self.status = "ACTIVE"
-        # 尝试连接安全网关
+        # 尝试连接安全网关 (动态发现, M2-T4)
         try:
-            # 动态导入以避免循环依赖
-            if "BOS_ROOT" in os.environ:
-                sys.path.insert(0, os.environ["BOS_ROOT"])
+            self._security_gateway = self._discover_security_gateway()
+        except Exception as exc:
+            _log.info("⚠️ [BaseMembrane] Failed to connect security gateway: %s", exc)
 
-            # TODO: 实现服务发现机制来获取 Security Gateway
-            pass
-        except Exception:
-            _log.info("⚠️ [BaseMembrane] Failed to connect security gateway: {e}")
+    def _discover_security_gateway(self):
+        """
+        三阶段安全网关发现:
+        1. 环境变量 BOS_SECURITY_GATEWAY (覆盖所有自动发现)
+        2. SynapseRegistry.discover(capabilities=["security.gateway"])
+        3. None (降级运行，跳过网关校验)
+        """
+        import os
+
+        # 1. 环境变量
+        gw_env = os.environ.get("BOS_SECURITY_GATEWAY")
+        if gw_env:
+            _log.debug("[BaseMembrane] Security gateway from env: %s", gw_env)
+            return gw_env
+
+        # 2. SynapseRegistry 动态发现
+        try:
+            from nucleus.Z_Microkernel.organs.synapse_registry import get_synapse_registry
+
+            registry = get_synapse_registry()
+            records = registry.discover(required_capabilities=["security.gateway"])
+            if records:
+                gw = records[0].synapse_id
+                _log.debug("[BaseMembrane] Security gateway discovered via registry: %s", gw)
+                return gw
+        except Exception as exc:
+            _log.debug("[BaseMembrane] Registry discovery failed (non-fatal): %s", exc)
+
+        # 3. None — 降级运行
+        _log.debug("[BaseMembrane] No security gateway found, running without")
+        return None
 
     def shutdown(self) -> None:
         """IOrgan.shutdown implementation"""

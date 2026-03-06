@@ -1,0 +1,345 @@
+import logging
+import time
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# PermissionGuard ≡ Security_Guard
+# 内涵 ≝ {Authenticate, Authorize, Audit}
+# 外延 ≝ {g | g ∈ D-Immunity ∧ protects(g, Operations)}
+# 功能 ⊢ {CheckPermission, LogAccess, EnforceQuota}
+# =============================================================================
+
+"""
+---
+Type: Security
+Status: EXPERIMENTAL
+Version: 1.0.0
+Owner: '@Keeper'
+Layer: L3
+Constraint: "[!!] NEW_COMPONENT"
+Summary: '权限守卫 - 统一权限检查和审计'
+Tags:
+- permission
+- security
+- audit
+- quota
+---
+"""
+
+_log = logging.getLogger(__name__)
+
+
+logger = logging.getLogger(__name__)
+
+
+class PermissionResult(Enum):
+    """权限检查结果"""
+
+    ALLOWED = "allowed"
+    DENIED = "denied"
+    QUOTA_EXCEEDED = "quota_exceeded"
+
+
+@dataclass
+class AuditEvent:
+    """审计事件"""
+
+    event_id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+
+    # 操作者
+    actor_role: str = ""
+    actor_worker: str = ""
+
+    # 操作信息
+    operation: str = ""
+    resource: str = ""
+
+    # 结果
+    result: str = ""  # allowed / denied / error
+    reason: str | None = None
+
+    # 上下文
+    context: dict = field(default_factory=dict)
+
+    # 元数据
+    ip_address: str | None = None
+
+    def to_dict(self) -> dict:
+        return {
+            "event_id": self.event_id,
+            "timestamp": self.timestamp.isoformat(),
+            "actor_role": self.actor_role,
+            "actor_worker": self.actor_worker,
+            "operation": self.operation,
+            "resource": self.resource,
+            "result": self.result,
+            "reason": self.reason,
+            "context": self.context,
+            "ip_address": self.ip_address,
+        }
+
+
+@dataclass
+class PermissionContext:
+    """权限检查上下文"""
+
+    role_id: str
+    worker_id: str
+    operation: str
+    resource: str
+    task_id: str | None = None
+    budget_eu: float | None = None
+
+
+class PermissionGuard:
+    """
+    权限守卫 - 统一权限检查和审计
+
+    职责：
+    1. 验证操作权限
+    2. 检查资源访问
+    3. 执行资源配额
+    4. 记录审计日志
+    """
+
+    def __init__(
+        self,
+        role_manager: Any | None = None,
+        audit_logger: Any | None = None,
+        economy_service: Any | None = None,
+    ):
+        self.role_manager = role_manager
+        self.audit_logger = audit_logger
+        self.economy_service = economy_service
+
+        # 内存审计日志
+        self._audit_events: list[AuditEvent] = []
+
+        # 角色权限缓存
+        self._permission_cache: dict[str, tuple[dict, float]] = {}
+        self._cache_ttl = 300  # 秒（TTL=300s per spec）
+
+    def check_permission(
+        self,
+        context: PermissionContext,
+    ) -> tuple[PermissionResult, str | None]:
+        """
+        检查权限
+
+        Returns:
+            (result, reason)
+        """
+        # 1. 获取角色权限
+        role_permissions = self._get_role_permissions(context.role_id)
+
+        if not role_permissions:
+            # 没有权限定义，默认拒绝
+            self._log_access_denied(
+                context=context,
+                reason="No permissions defined for role",
+            )
+            return PermissionResult.DENIED, "Role not authorized"
+
+        # 2. 检查操作权限
+        if not self._check_operation_permission(role_permissions, context.operation):
+            self._log_access_denied(
+                context=context,
+                reason=f"Operation {context.operation} not allowed",
+            )
+            return PermissionResult.DENIED, "Operation not permitted"
+
+        # 3. 检查资源权限
+        if not self._check_resource_permission(role_permissions, context.resource):
+            self._log_access_denied(
+                context=context,
+                reason=f"Resource {context.resource} not accessible",
+            )
+            return PermissionResult.DENIED, "Resource not accessible"
+
+        # 4. 检查资源配额
+        if context.budget_eu:
+            quota_check = self._check_quota(context.role_id, context.budget_eu)
+            if not quota_check:
+                self._log_quota_exceeded(context)
+                return PermissionResult.QUOTA_EXCEEDED, "EU quota exceeded"
+
+        # 5. 记录审计日志
+        self._log_access_allowed(context)
+
+        return PermissionResult.ALLOWED, None
+
+    def _get_role_permissions(self, role_id: str) -> dict | None:
+        """获取角色权限"""
+        # 尝试从缓存获取
+        cache_key = role_id
+        if cache_key in self._permission_cache:
+            cached_perms, expire_at = self._permission_cache[cache_key]
+            if time.monotonic() < expire_at:
+                return cached_perms
+            # TTL 过期，删除缓存条目并重新获取
+            del self._permission_cache[cache_key]
+
+        # 从 RoleManager 获取
+        if self.role_manager:
+            try:
+                role = self.role_manager.get_role(role_id)
+                if role and hasattr(role, "permissions"):
+                    perms = role.permissions
+                    if isinstance(perms, dict):
+                        self._permission_cache[cache_key] = (perms, time.monotonic() + self._cache_ttl)
+                        return perms
+            except Exception as e:
+                logger.warning(f"Failed to get role permissions: {e}")
+
+        return None
+
+    def _check_operation_permission(
+        self,
+        permissions: dict,
+        operation: str,
+    ) -> bool:
+        """检查操作权限"""
+        allowed_ops = permissions.get("allowed_operations", [])
+
+        # 支持通配符
+        for allowed in allowed_ops:
+            if allowed == "*":
+                return True
+            if allowed.endswith(".*"):
+                prefix = allowed[:-1]
+                if operation.startswith(prefix):
+                    return True
+            if operation == allowed:
+                return True
+
+        return False
+
+    def _check_resource_permission(
+        self,
+        permissions: dict,
+        resource: str,
+    ) -> bool:
+        """检查资源权限"""
+        domain_access = permissions.get("domain_access", [])
+
+        # 空列表表示没有限制
+        if not domain_access:
+            return True
+
+        # 检查资源是否在允许的域中
+        for domain in domain_access:
+            if domain == "*":
+                return True
+            if resource.startswith(domain):
+                return True
+
+        return False
+
+    def _check_quota(
+        self,
+        role_id: str,
+        budget_eu: float,
+    ) -> bool:
+        """检查资源配额"""
+        if not self.economy_service:
+            # 没有经济服务，默认允许
+            return True
+
+        try:
+            return self.economy_service.check_quota(role_id, budget_eu)
+        except Exception as e:
+            logger.warning(f"Quota check failed: {e}")
+            return True  # 失败时允许
+
+    def _log_access_allowed(self, context: PermissionContext):
+        """记录允许的访问"""
+        event = AuditEvent(
+            actor_role=context.role_id,
+            actor_worker=context.worker_id,
+            operation=context.operation,
+            resource=context.resource,
+            result="allowed",
+            context={
+                "task_id": context.task_id,
+                "budget_eu": context.budget_eu,
+            },
+        )
+        self._audit_events.append(event)
+
+        if self.audit_logger:
+            self.audit_logger.log(event)
+
+    def _log_access_denied(
+        self,
+        context: PermissionContext,
+        reason: str,
+    ):
+        """记录拒绝的访问"""
+        event = AuditEvent(
+            actor_role=context.role_id,
+            actor_worker=context.worker_id,
+            operation=context.operation,
+            resource=context.resource,
+            result="denied",
+            reason=reason,
+            context={
+                "task_id": context.task_id,
+                "budget_eu": context.budget_eu,
+            },
+        )
+        self._audit_events.append(event)
+
+        if self.audit_logger:
+            self.audit_logger.log(event)
+
+    def _log_quota_exceeded(self, context: PermissionContext):
+        """记录配额超出"""
+        event = AuditEvent(
+            actor_role=context.role_id,
+            actor_worker=context.worker_id,
+            operation=context.operation,
+            resource=context.resource,
+            result="quota_exceeded",
+            reason="EU quota exceeded",
+            context={"budget_eu": context.budget_eu},
+        )
+        self._audit_events.append(event)
+
+        if self.audit_logger:
+            self.audit_logger.log(event)
+
+    def get_audit_log(
+        self,
+        role_id: str | None = None,
+        limit: int = 100,
+    ) -> list[AuditEvent]:
+        """获取审计日志"""
+        events = self._audit_events
+
+        if role_id:
+            events = [e for e in events if e.actor_role == role_id]
+
+        return events[-limit:]
+
+
+# =============================================================================
+# 便捷函数
+# =============================================================================
+
+
+def create_permission_guard(
+    role_manager: Any | None = None,
+    economy_service: Any | None = None,
+) -> PermissionGuard:
+    """创建权限守卫"""
+    return PermissionGuard(
+        role_manager=role_manager,
+        economy_service=economy_service,
+    )
