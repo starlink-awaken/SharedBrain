@@ -13,9 +13,21 @@ SharedBrain B-OS is a self-sustaining Digital Lifeform OS built on a
 | Path | Role |
 |------|------|
 | `nucleus/interfaces/` | Core abstract interfaces (ISynapseWorker, IRole, …) |
+| `nucleus/interfaces/microkernel/` | Microkernel-specific interfaces (storage providers, LLM adapters) |
 | `nucleus/Z-Microkernel/organs/` | Runtime infrastructure (registry, router, adapters) |
+| `nucleus/Z-Microkernel/infrastructure/` | Infrastructure services (config, monitoring) |
+| `nucleus/Z-Microkernel/mesh/routing/` | Mesh networking and routing |
+| `nucleus/Z-Microkernel/syscall/security/` | Security and validation |
 | `organs/D-*/` | Domain organs implementing the interfaces |
 | `tests/unit/nucleus/` | Unit tests for microkernel components |
+
+**Deprecated Paths (2025-Q1 redirects, 2025-Q2 removal):**
+- `nucleus/Z-Microkernel/shared/router` → use `nucleus/Z-Microkernel/mesh/routing`
+- `nucleus/Z-Microkernel/config` → use `nucleus/Z-Microkernel/infrastructure/config`
+- `nucleus/Z-Microkernel/logging` → use `nucleus/Z-Microkernel/infrastructure/monitoring`
+- `nucleus/Z-Microkernel/metrics` → use `nucleus/Z-Microkernel/infrastructure/monitoring`
+- `nucleus/Z-Microkernel/security` → use `nucleus/Z-Microkernel/syscall/security`
+- `nucleus/Z-Microkernel/interfaces` → use `nucleus/interfaces/microkernel`
 
 ---
 

@@ -14,10 +14,10 @@ Migration Timeline:
 
 How to Update Your Code:
     # Old (deprecated)
-    from nucleus.Z_Microkernel.interfaces.storage import provider
+    from nucleus.Z_Microkernel.interfaces.storage import IStorageProvider
 
     # New (correct)
-    from nucleus.interfaces.microkernel.storage import provider
+    from nucleus.interfaces.microkernel.storage import IStorageProvider
 """
 
 import warnings
@@ -31,3 +31,6 @@ warnings.warn(
 
 # Re-export everything from new location
 from nucleus.interfaces.microkernel.storage import *  # noqa: F401, F403
+from nucleus.interfaces.microkernel import storage as provider  # noqa: F401
+
+__all__ = ["IStorageProvider", "IRelationalProvider", "IKVProvider", "IBlobProvider", "provider"]
