@@ -137,6 +137,32 @@ class WorkspaceMapper:
         print(f"✅ [Mapper] 扫描完成。识别到 {len(self.projects)} 个项目。")
 
 
-if __name__ == "__main__":
-    mapper = WorkspaceMapper()
+def main(argv=None):
+    """CLI entry point for WorkspaceMapper."""
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Global workspace mapper — scans ~/Workspace projects and builds a cognitive graph.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python bin/devtools/workspace_mapper.py
+  python bin/devtools/workspace_mapper.py --root ~/Projects
+  python bin/devtools/workspace_mapper.py --root /Volumes/Model/Workspace
+""",
+    )
+    parser.add_argument(
+        "--root",
+        "-r",
+        default="~/Workspace",
+        metavar="DIR",
+        help="Root directory to scan for projects (default: ~/Workspace)",
+    )
+    args = parser.parse_args(argv)
+
+    mapper = WorkspaceMapper(root_dir=args.root)
     mapper.scan()
+
+
+if __name__ == "__main__":
+    main()

@@ -12,6 +12,47 @@ Tags:
 ---
 """
 
+# ---------------------------------------------------------------------------
+# Early --help handling (before heavy TUI imports so it works without deps)
+# ---------------------------------------------------------------------------
+import argparse as _argparse
+import sys as _sys
+
+if "--help" in _sys.argv or "-h" in _sys.argv:
+    _p = _argparse.ArgumentParser(
+        description=(
+            "SharedBrain B-OS Holographic Dashboard — live TUI showing metabolism, "
+            "immune log, and neural traces."
+        ),
+        formatter_class=_argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Requires: textual, plotext, psutil  (pip install textual plotext psutil)
+
+The dashboard reads from three SQLite databases relative to $BOS_ROOT:
+  - organs/D-Economy/data/ACT-metabolic.db   (EU balance & metabolism)
+  - organs/D-Immunity/data/audit_log.db       (immune / threat events)
+  - organs/D-Memory/data/traces.db            (neural trace stream)
+
+Examples:
+  python bin/devtools/health_dashboard.py
+  python bin/devtools/health_dashboard.py --db-path /Volumes/Model/Workspace/SharedBrain
+  BOS_ROOT=/custom/path python bin/devtools/health_dashboard.py
+""",
+    )
+    _p.add_argument(
+        "--db-path",
+        default=None,
+        metavar="PATH",
+        help=(
+            "Override the BOS root path used to locate organ databases "
+            "(default: $BOS_ROOT env var, then current working directory)"
+        ),
+    )
+    _p.parse_args()  # triggers help + exit
+
+# ---------------------------------------------------------------------------
+# Heavy TUI imports (only reached when not --help)
+# ---------------------------------------------------------------------------
 import os
 import sqlite3
 import time
@@ -179,6 +220,47 @@ class BOSDashboard(App):
             pass
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    """CLI entry point for the BOSDashboard TUI."""
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description=(
+            "SharedBrain B-OS Holographic Dashboard — live TUI showing metabolism, "
+            "immune log, and neural traces."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Requires the 'textual', 'plotext', and 'psutil' packages.
+
+The dashboard reads from three SQLite databases relative to $BOS_ROOT:
+  - organs/D-Economy/data/ACT-metabolic.db   (EU balance & metabolism)
+  - organs/D-Immunity/data/audit_log.db       (immune / threat events)
+  - organs/D-Memory/data/traces.db            (neural trace stream)
+
+Examples:
+  python bin/devtools/health_dashboard.py
+  python bin/devtools/health_dashboard.py --db-path /Volumes/Model/Workspace/SharedBrain
+  BOS_ROOT=/custom/path python bin/devtools/health_dashboard.py
+""",
+    )
+    parser.add_argument(
+        "--db-path",
+        default=None,
+        metavar="PATH",
+        help=(
+            "Override the BOS root path used to locate organ databases "
+            "(default: $BOS_ROOT env var, then current working directory)"
+        ),
+    )
+    args = parser.parse_args(argv)
+
+    if args.db_path:
+        os.environ["BOS_ROOT"] = args.db_path
+
     app = BOSDashboard()
     app.run()
+
+
+if __name__ == "__main__":
+    main()

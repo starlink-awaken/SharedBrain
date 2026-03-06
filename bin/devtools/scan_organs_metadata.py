@@ -112,9 +112,48 @@ def scan_file(file_path: Path) -> dict:
     }
 
 
-def main():
+def main(argv=None):
     """Main function."""
-    organs_path = Path(os.environ.get("BOS_ROOT", os.getcwd())) / "organs"
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Scan organs/ directory for YAML metadata compliance issues.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python bin/devtools/scan_organs_metadata.py
+  python bin/devtools/scan_organs_metadata.py --verbose
+  python bin/devtools/scan_organs_metadata.py --fix
+  python bin/devtools/scan_organs_metadata.py --organs-path /custom/organs
+""",
+    )
+    parser.add_argument(
+        "--verbose",
+        "-v",
+        action="store_true",
+        help="Show detailed metadata for each file",
+    )
+    parser.add_argument(
+        "--fix",
+        action="store_true",
+        help="Attempt to auto-fix missing fields using path inference (dry-run by default)",
+    )
+    parser.add_argument(
+        "--organs-path",
+        default=None,
+        metavar="PATH",
+        help="Override the organs/ directory path (default: $BOS_ROOT/organs or ./organs)",
+    )
+    args = parser.parse_args(argv)
+
+    organs_path = (
+        Path(args.organs_path)
+        if args.organs_path
+        else Path(os.environ.get("BOS_ROOT", os.getcwd())) / "organs"
+    )
+
+    if args.fix:
+        print("⚠️  --fix is not yet implemented; running in read-only scan mode.")
 
     if not organs_path.exists():
         print(f"❌ Path not found: {organs_path}")
