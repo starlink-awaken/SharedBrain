@@ -30,7 +30,7 @@ ROOT = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ["PYTHONPATH"] = str(ROOT)
 
-from D_Logos.organs.plugin_system import (
+from organs.D_Logos.organs.plugin_system import (
     JsonProcessor,
     MarkdownProcessor,
     PluginManager,

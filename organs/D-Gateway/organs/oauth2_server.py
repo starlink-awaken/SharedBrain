@@ -2,7 +2,12 @@ import logging
 import secrets
 from datetime import datetime, timedelta
 
-import jwt
+try:
+    import jwt
+    _JWT_AVAILABLE = True
+except ImportError:  # pragma: no cover — optional dependency
+    jwt = None  # type: ignore[assignment]
+    _JWT_AVAILABLE = False
 
 from .auth_models import (
     AuthenticatedUser,

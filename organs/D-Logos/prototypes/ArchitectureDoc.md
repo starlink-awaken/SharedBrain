@@ -9,6 +9,9 @@ Tags:
 - architecture
 - design
 - prototype
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'Architecture documentation prototype template'
 ---
 
 # ArchitectureDoc - 架构设计文档原型

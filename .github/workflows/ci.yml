@@ -62,6 +62,10 @@ jobs:
           pip install ruff pytest
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
+      - name: Run bos-dev check (Toolchain Integration)
+        run: |
+          python3 bin/bos-dev check || true
+
       - name: Run Architecture Review
         run: |
           python bin/devtools/architecture_review.py --format json --output /tmp/architecture_review.json

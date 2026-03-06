@@ -35,7 +35,7 @@ class TestOrchestratorRollback(unittest.IsolatedAsyncioTestCase):
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
 
-    @patch("nucleus.Z_Microkernel.engine.workspace_manager.WorkspaceManager.rollback_workspace")
+    @patch("nucleus.Z_Microkernel.engine.workspace_manager.Manager.rollback_workspace")
     async def test_perform_rollback(self, mock_rollback):
         """验证 Orchestrator 是否能正确触发工作区回滚"""
         mock_rollback.return_value = {"status": "success", "path": "/tmp/mock"}

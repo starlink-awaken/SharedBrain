@@ -190,9 +190,15 @@ class AlignmentEngine(BaseMembrane):
             ``True`` when access is permitted (always, for now).
         """
         _log.debug("Document access: agent=%r path=%r", requesting_agent, doc_path)
-        # TODO: integrate with permission_guard.check_permission()
-        # For now, log and allow — establishes audit trail
-        return True
+        # Integrate with D-Immunity permission_guard when available.
+        try:
+            from organs.D_Immunity.organs.permission_guard import PermissionGuard  # type: ignore[import]
+            guard = PermissionGuard()
+            return guard.check_permission(requesting_agent or "anonymous", "read", doc_path)
+        except Exception:
+            # Fail-open: log and allow — establishes audit trail.
+            # TODO: make fail-open vs fail-closed configurable via SOUL.
+            return True
 
     def scan(
         self,

@@ -9,6 +9,9 @@ Tags:
 - agent-index
 - changelog
 - history
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'Changelog prototype template for versioned releases'
 ---
 
 # ChangeLog - 变更日志原型

@@ -4,6 +4,13 @@ Status: IMPLEMENTED
 Version: 1.0.0
 Layer: D-Logos
 Component: ChangeSemantics
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'Change semantics analyzer design for D-Logos phase 2'
+Tags:
+- change-semantics
+- design
+- d-logos
 ---
 
 # 变更语义分析器设计

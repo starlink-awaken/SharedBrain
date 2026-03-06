@@ -9,6 +9,9 @@ Tags:
 - agent-index
 - code-structure
 - quick-reference
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'Code structure documentation prototype template'
 ---
 
 # CodeStructure - 代码结构原型

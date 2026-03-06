@@ -86,3 +86,55 @@ class TestMemoryGateway:
         removed = gw._cleanup_expired_tokens()
         assert removed >= 1
         assert token not in gw.active_tokens
+
+    # --- Concurrent token creation ---
+
+    def test_concurrent_token_creation_does_not_exceed_capacity(self):
+        """10 concurrent threads issuing tokens must not push active_tokens over cap."""
+        import threading
+        from memory_gateway import MemoryGateway
+
+        gw = MemoryGateway()
+        gw._MAX_ACTIVE_TOKENS = 20  # type: ignore[misc]
+        errors: list[Exception] = []
+
+        def issuer(n: int) -> None:
+            try:
+                for i in range(5):
+                    gw._generate_token(f"worker-{n}-{i}", "analyst")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        threads = [threading.Thread(target=issuer, args=(n,)) for n in range(10)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=10)
+
+        assert not errors, f"Errors during concurrent token creation: {errors}"
+        assert len(gw.active_tokens) <= gw._MAX_ACTIVE_TOKENS, (
+            f"active_tokens exceeded cap: {len(gw.active_tokens)} > {gw._MAX_ACTIVE_TOKENS}"
+        )
+
+    # --- Expired token rejection ---
+
+    def test_expired_token_raises_permission_error(self, gw):
+        """A token whose expiry has passed must raise PermissionError on verify."""
+        import time
+
+        _, token = gw.issue_access_pass("worker-exp", "analyst")
+        # Force expiry
+        with gw._tokens_lock:
+            gw.active_tokens[token]["expiry"] = time.time() - 1
+
+        with pytest.raises(PermissionError):
+            gw._verify_token(token)
+
+    # --- Token creation returns valid token ---
+
+    def test_generate_token_returns_non_empty_string(self, gw):
+        """_generate_token must return a non-empty dotted token string."""
+        token = gw._generate_token("worker-new", "researcher")
+        assert isinstance(token, str)
+        assert "." in token, "Token must contain the separator '.'"
+        assert len(token) > 10

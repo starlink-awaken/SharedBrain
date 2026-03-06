@@ -116,3 +116,25 @@ def agent_send(source, target, phase, summary, content, constraints=""):
     except Exception:
         _log.info("[Bridge Error] {e}")
         return None
+
+
+def agent_send_envelope(envelope) -> str | None:
+    """Send a MessageEnvelope through the BOS Agent Router.
+
+    Accepts any object with .source, .target, .type, .payload attributes
+    (compatible with nucleus.interfaces.synapse.MessageEnvelope).
+    Returns the message ID string on success, None on failure.
+    """
+    source = getattr(envelope, "source", "unknown")
+    target = getattr(envelope, "target", "unknown")
+    phase = getattr(envelope, "type", "COMMAND")
+    payload = getattr(envelope, "payload", {})
+    summary = str(payload) if payload else ""
+    content = payload if isinstance(payload, dict) else {"data": str(payload)}
+    return agent_send(
+        source=source,
+        target=target,
+        phase=phase,
+        summary=summary,
+        content=content,
+    )

@@ -1,3 +1,11 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: D-Execution
+Summary: Task scheduler with priority queue, state machine, and execution lifecycle management
+---
+"""
 import dataclasses
 import enum
 import json

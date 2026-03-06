@@ -9,6 +9,9 @@ Tags:
 - adr
 - decision
 - prototype
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'Architecture Decision Record prototype template'
 ---
 
 # ADR_Doc - 架构决策记录原型

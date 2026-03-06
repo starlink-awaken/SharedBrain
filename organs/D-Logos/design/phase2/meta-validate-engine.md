@@ -4,6 +4,13 @@ Status: IMPLEMENTED
 Version: 1.0.0
 Layer: D-Logos
 Component: Meta-Validate
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'Meta-validate engine design for D-Logos phase 2'
+Tags:
+- meta-validate
+- design
+- d-logos
 ---
 
 # Meta-Validate - 元验证引擎设计

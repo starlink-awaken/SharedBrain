@@ -4,6 +4,13 @@ Status: IMPLEMENTED
 Version: 1.0.0
 Layer: D-Logos
 Component: Meta-Evolve
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'Meta-evolve engine design for D-Logos phase 2'
+Tags:
+- meta-evolve
+- design
+- d-logos
 ---
 
 # Meta-Evolve - 元演化引擎设计

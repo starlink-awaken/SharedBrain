@@ -653,8 +653,15 @@ class MetaValidateEngine:
 
         # 检查整体匹配率
         total_issues = max(len(report_issues), len(expected_issues))
+
+        # If there are no issues in either the report or ground-truth the
+        # validation is trivially correct — nothing to flag, nothing missing.
+        if total_issues == 0:
+            _log.info("  语义验证: 无问题 → 通过 (trivially valid)")
+            return True, [], []
+
         match_count = len(report_issue_ids & expected_issue_ids)
-        match_rate = match_count / max(1, total_issues)
+        match_rate = match_count / total_issues
 
         valid = match_rate >= 0.7
         _log.info("  语义匹配率: {match_rate:.1%} ({match_count}/{total_issues})")

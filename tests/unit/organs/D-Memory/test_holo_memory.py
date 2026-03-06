@@ -153,3 +153,111 @@ class TestHoloMemory:
         assert "wm_usage_pct" in stats
         assert stats["wm_max_size"] > 0
         assert 0.0 <= stats["wm_usage_pct"] <= 100.0
+
+    # ---- Thread safety ----
+
+    def test_thread_safety_concurrent_writers(self, db_path):
+        """10 concurrent writers must not corrupt the WM dict."""
+        import threading
+
+        from holo_memory import HoloMemory
+
+        mem = HoloMemory(db_path)
+        errors: list[Exception] = []
+
+        def writer(worker_id: int) -> None:
+            try:
+                for i in range(20):
+                    mem.wm_store(f"key_w{worker_id}_{i}", f"value_{worker_id}_{i}")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        threads = [threading.Thread(target=writer, args=(n,)) for n in range(10)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=10)
+
+        assert not errors, f"Thread errors: {errors}"
+        # WM must not exceed its maxsize after all writes
+        assert len(mem._wm) <= mem._wm.maxsize
+
+    # ---- store / recall / forget basic API ----
+
+    def test_wm_store_and_retrieve_basic(self, db_path):
+        """wm_store + wm_retrieve round-trip must work."""
+        from holo_memory import HoloMemory
+
+        mem = HoloMemory(db_path)
+        mem.wm_store("hello", "world")
+        assert mem.wm_retrieve("hello") == "world"
+
+    def test_wm_retrieve_missing_key_returns_none(self, db_path):
+        """wm_retrieve must return None (not raise) for unknown keys."""
+        from holo_memory import HoloMemory
+
+        mem = HoloMemory(db_path)
+        result = mem.wm_retrieve("nonexistent_key_xyz")
+        assert result is None
+
+    def test_forget_removes_key(self, db_path):
+        """forget() must remove the key from WM and return True."""
+        from holo_memory import HoloMemory
+
+        mem = HoloMemory(db_path)
+        mem.wm_store("to_forget", "gone")
+        assert mem.wm_retrieve("to_forget") == "gone"
+        removed = mem.forget("to_forget")
+        assert removed is True
+        assert mem.wm_retrieve("to_forget") is None
+
+    def test_forget_missing_key_returns_false(self, db_path):
+        """forget() on an absent key must return False without raising."""
+        from holo_memory import HoloMemory
+
+        mem = HoloMemory(db_path)
+        result = mem.forget("this_key_never_existed")
+        assert result is False
+
+    # ---- LRU MRU touch ----
+
+    def test_lru_touch_existing_key_promotes_to_mru(self, db_path):
+        """Accessing an existing key must move it to most-recently-used position,
+        preventing it from being evicted before newer untouched keys."""
+        from holo_memory import _LRUDict
+
+        lru: _LRUDict = _LRUDict(maxsize=3)
+        lru["a"] = 1
+        lru["b"] = 2
+        lru["c"] = 3
+        # Touch "a" — it should move to MRU end
+        _ = lru["a"]
+        # Now add a 4th item → "b" (oldest untouched) should be evicted
+        lru["d"] = 4
+        assert "a" in lru, "'a' was touched so it must survive eviction"
+        assert "b" not in lru, "'b' was the oldest untouched and must be evicted"
+
+    # ---- maxsize=0 edge case ----
+
+    def test_lru_maxsize_zero_never_stores(self, db_path):
+        """_LRUDict(maxsize=0) must not raise and must keep length at 0."""
+        from holo_memory import _LRUDict
+
+        lru: _LRUDict = _LRUDict(maxsize=0)
+        lru["x"] = "val"  # Immediately evicted
+        assert len(lru) == 0, "_LRUDict with maxsize=0 must stay empty"
+
+    # ---- Performance benchmark ----
+
+    def test_performance_1000_ops(self, db_path):
+        """1000 wm_store ops must complete in under 500 ms."""
+        import time
+
+        from holo_memory import HoloMemory
+
+        mem = HoloMemory(db_path)
+        start = time.time()
+        for i in range(1000):
+            mem.wm_store(f"key_{i}", f"value_{i}")
+        elapsed = time.time() - start
+        assert elapsed < 0.5, f"1000 wm_store ops took {elapsed:.3f}s (>500ms)"

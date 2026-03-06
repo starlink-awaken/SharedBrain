@@ -4,6 +4,13 @@ Status: IMPLEMENTED
 Version: 1.0.0
 Layer: D-Logos
 Component: Self-Verification
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'Self-verification loop design for D-Logos phase 2'
+Tags:
+- self-verification
+- design
+- d-logos
 ---
 
 # 自验证闭环设计

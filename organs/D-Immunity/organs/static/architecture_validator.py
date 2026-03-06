@@ -1,0 +1,669 @@
+"""
+---
+module: architecture_validator
+organ: D-Immunity
+layer: static
+description: Core validation engine for architecture governance
+version: 1.0
+status: active
+---
+
+Architecture Validator Component
+
+This module provides the ArchitectureValidator class that validates code structure
+against Microkernel Fractal Axioms. It detects violations of architecture rules
+and integrates with ImmunityGuard for threat response.
+
+Key Features:
+- Validates all Microkernel Fractal Axioms (R0-ACT-SYS-AX01/02/03)
+- Detects test centralization violations
+- Detects root cleanliness violations
+- Detects documentation organization violations
+- Integrates with ImmunityGuard for violation responses
+"""
+
+import logging
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from time import time
+
+from .governance_rules import GovernanceRules
+from .violation_mapper import ArchitectureViolation, ViolationMapper
+
+_log = logging.getLogger(__name__)
+
+
+@dataclass
+class ValidationResult:
+    """Result of architecture validation.
+
+    Attributes:
+        success: True if no violations found, False otherwise
+        violations: List of detected violations
+        execution_time: Time taken to execute validation (seconds)
+        files_scanned: Number of files scanned
+    """
+
+    success: bool
+    violations: list[ArchitectureViolation]
+    execution_time: float
+    files_scanned: int
+
+
+class ArchitectureValidator:
+    """Static architecture validation engine integrated with D-Immunity.
+
+    This class validates code structure against Microkernel Fractal Axioms
+    and other architecture rules. It detects violations and integrates with
+    ImmunityGuard for automated threat response.
+    """
+
+    def __init__(self, root_path: Path, immunity_guard=None):
+        """Initialize ArchitectureValidator.
+
+        Args:
+            root_path: Root path of the project to validate
+            immunity_guard: ImmunityGuard instance for violation responses (optional)
+        """
+        self.root_path = Path(root_path)
+        self.immunity_guard = immunity_guard
+        self.governance_rules = GovernanceRules.load()
+        self.violation_mapper = ViolationMapper(self.governance_rules)
+
+        _log.info(f"ArchitectureValidator initialized for {self.root_path}")
+
+    def validate_all(self) -> ValidationResult:
+        """Execute all validation checks and return aggregated results.
+
+        Returns:
+            ValidationResult with all detected violations
+        """
+        start_time = time()
+        violations = []
+
+        # Run all validation methods
+        violations.extend(self.validate_axiom_r0_act_sys_ax01())
+        violations.extend(self.validate_axiom_r0_act_sys_ax02())
+        violations.extend(self.validate_axiom_r0_act_sys_ax03())
+        violations.extend(self.validate_test_centralization())
+        violations.extend(self.validate_root_cleanliness())
+        violations.extend(self.validate_documentation_organization())
+
+        # Process violations through immunity guard if available
+        if self.immunity_guard:
+            for violation in violations:
+                self._process_violation(violation)
+
+        execution_time = time() - start_time
+        files_scanned = self._count_python_files()
+
+        result = ValidationResult(
+            success=len(violations) == 0,
+            violations=violations,
+            execution_time=execution_time,
+            files_scanned=files_scanned,
+        )
+
+        _log.info(
+            f"Validation complete: {len(violations)} violations found in {execution_time:.2f}s "
+            f"({files_scanned} files scanned)"
+        )
+
+        return result
+
+    def validate_file(self, file_path: Path) -> list[ArchitectureViolation]:
+        """Validate a single file against all applicable rules.
+
+        Args:
+            file_path: Path to file to validate
+
+        Returns:
+            List of violations detected in the file
+        """
+        violations = []
+        file_path = Path(file_path)
+
+        # Make path relative to root if it's absolute
+        if file_path.is_absolute():
+            try:
+                file_path = file_path.relative_to(self.root_path)
+            except ValueError:
+                _log.warning(f"File {file_path} is outside project root {self.root_path}")
+                return violations
+
+        # Check each validation rule
+        # Note: Some rules are project-wide and can't be checked per-file
+        # We'll check what we can for this specific file
+
+        # Check if file is in nucleus (AX01)
+        if self._is_in_nucleus(file_path) and self._is_organ_directory(file_path):
+            if not self._is_allowed_nucleus_organ(file_path):
+                violation = self.violation_mapper.map_violation(
+                    file_path=file_path,
+                    violation_type="NUCLEUS_CONTAMINATION",
+                    description=f"Organ directory found in nucleus: {file_path}",
+                )
+                violations.append(violation)
+
+        # Check if file is in Z-Microkernel with non-core directory (AX02)
+        if self._is_in_microkernel(file_path):
+            parent_dir = self._get_microkernel_subdirectory(file_path)
+            if parent_dir and not self._is_core_microkernel_directory(parent_dir):
+                violation = self.violation_mapper.map_violation(
+                    file_path=file_path,
+                    violation_type="CORE_INTERFACE_VIOLATION",
+                    description=f"Non-core directory in Z-Microkernel: {parent_dir}",
+                )
+                violations.append(violation)
+
+        # Check for nested organs/organs/ (AX03)
+        if self._has_nested_organs(file_path):
+            violation = self.violation_mapper.map_violation(
+                file_path=file_path,
+                violation_type="NAMING_VIOLATION",
+                description=f"Nested organs/organs/ structure detected: {file_path}",
+            )
+            violations.append(violation)
+
+        # Check for co-located tests
+        if self._is_test_file(file_path) and self._is_colocated_test(file_path):
+            violation = self.violation_mapper.map_violation(
+                file_path=file_path,
+                violation_type="TEST_COLOCATION",
+                description=f"Test file in module directory: {file_path}",
+            )
+            violations.append(violation)
+
+        # Check for unauthorized root files
+        if self._is_in_root(file_path) and self._is_unauthorized_root_file(file_path):
+            violation = self.violation_mapper.map_violation(
+                file_path=file_path,
+                violation_type="SUBOPTIMAL_ORGANIZATION",
+                description=f"Unauthorized file in root directory: {file_path}",
+            )
+            violations.append(violation)
+
+        # Check for misplaced documentation
+        if self._is_documentation_file(file_path) and self._is_misplaced_documentation(file_path):
+            violation = self.violation_mapper.map_violation(
+                file_path=file_path,
+                violation_type="DOC_MISPLACEMENT",
+                description=f"Documentation file in wrong location: {file_path}",
+            )
+            violations.append(violation)
+
+        # Process violations through immunity guard if available
+        if self.immunity_guard:
+            for violation in violations:
+                self._process_violation(violation)
+
+        return violations
+
+    def validate_axiom_r0_act_sys_ax01(self) -> list[ArchitectureViolation]:
+        """Validate nucleus purity (no organs in nucleus except Z-Microkernel/organs/).
+
+        R0-ACT-SYS-AX01: The nucleus must remain pure - no organ directories
+        should exist in nucleus/ except for nucleus/Z-Microkernel/organs/
+        which contains infrastructure organs.
+
+        Returns:
+            List of NUCLEUS_CONTAMINATION violations
+        """
+        violations = []
+        nucleus_path = self.root_path / "nucleus"
+
+        if not nucleus_path.exists():
+            return violations
+
+        # Scan nucleus directory for organ directories
+        for item in nucleus_path.iterdir():
+            if not item.is_dir():
+                continue
+
+            # Skip Z-Microkernel as it's allowed to have organs/
+            if item.name == "Z-Microkernel":
+                continue
+
+            # Check if this directory contains an organs/ subdirectory
+            organs_subdir = item / "organs"
+            if organs_subdir.exists() and organs_subdir.is_dir():
+                # This is a violation - organ in nucleus
+                violation = self.violation_mapper.map_violation(
+                    file_path=organs_subdir,
+                    violation_type="NUCLEUS_CONTAMINATION",
+                    description=f"Organ directory found in nucleus: {organs_subdir.relative_to(self.root_path)}",
+                )
+                violations.append(violation)
+
+        _log.debug(f"AX01 validation: {len(violations)} nucleus contamination violations found")
+        return violations
+
+    def validate_axiom_r0_act_sys_ax02(self) -> list[ArchitectureViolation]:
+        """Validate microkernel structure (only core dirs in Z-Microkernel).
+
+        R0-ACT-SYS-AX02: The Z-Microkernel directory must only contain core
+        directories: gateways, infrastructure, mesh, orchestrator, organs,
+        syscall, utilities.
+
+        Returns:
+            List of CORE_INTERFACE_VIOLATION violations
+        """
+        violations = []
+        microkernel_path = self.root_path / "nucleus" / "Z-Microkernel"
+
+        if not microkernel_path.exists():
+            return violations
+
+        # Define allowed core directories
+        core_directories = {
+            "gateways",
+            "infrastructure",
+            "mesh",
+            "orchestrator",
+            "organs",
+            "syscall",
+            "utilities",
+        }
+
+        # Scan Z-Microkernel for non-core directories
+        for item in microkernel_path.iterdir():
+            if not item.is_dir():
+                continue
+
+            # Skip __pycache__ and hidden directories
+            if item.name.startswith("__") or item.name.startswith("."):
+                continue
+
+            if item.name not in core_directories:
+                violation = self.violation_mapper.map_violation(
+                    file_path=item,
+                    violation_type="CORE_INTERFACE_VIOLATION",
+                    description=f"Non-core directory in Z-Microkernel: {item.name}",
+                )
+                violations.append(violation)
+
+        _log.debug(f"AX02 validation: {len(violations)} microkernel structure violations found")
+        return violations
+
+    def validate_axiom_r0_act_sys_ax03(self) -> list[ArchitectureViolation]:
+        """Validate organs organization (no nested organs/organs/).
+
+        R0-ACT-SYS-AX03: Organ directories should not contain nested organs/organs/
+        structures. Each organ should have a flat organs/ directory.
+
+        Returns:
+            List of NAMING_VIOLATION violations
+        """
+        violations = []
+
+        # Find all organs/ directories
+        for organs_dir in self.root_path.rglob("organs"):
+            if not organs_dir.is_dir():
+                continue
+
+            # Check if this organs/ directory contains another organs/ subdirectory
+            nested_organs = organs_dir / "organs"
+            if nested_organs.exists() and nested_organs.is_dir():
+                violation = self.violation_mapper.map_violation(
+                    file_path=nested_organs,
+                    violation_type="NAMING_VIOLATION",
+                    description=f"Nested organs/organs/ structure: {nested_organs.relative_to(self.root_path)}",
+                )
+                violations.append(violation)
+
+        _log.debug(f"AX03 validation: {len(violations)} nested organs violations found")
+        return violations
+
+    def validate_test_centralization(self) -> list[ArchitectureViolation]:
+        """Detect co-located tests in module directories.
+
+        Tests should be centralized in the tests/ directory, not co-located
+        with module code.
+
+        Returns:
+            List of TEST_COLOCATION violations
+        """
+        violations = []
+
+        # Find all test files (test_*.py or *_test.py)
+        for test_file in self.root_path.rglob("*.py"):
+            if not self._is_test_file(test_file):
+                continue
+
+            # Check if test is in tests/ directory
+            if self._is_colocated_test(test_file):
+                violation = self.violation_mapper.map_violation(
+                    file_path=test_file,
+                    violation_type="TEST_COLOCATION",
+                    description=f"Test file in module directory: {test_file.relative_to(self.root_path)}",
+                )
+                violations.append(violation)
+
+        _log.debug(f"Test centralization validation: {len(violations)} violations found")
+        return violations
+
+    def validate_root_cleanliness(self) -> list[ArchitectureViolation]:
+        """Detect unauthorized files in root directory.
+
+        The root directory should not contain temporary files, scripts,
+        or other unauthorized files.
+
+        Returns:
+            List of SUBOPTIMAL_ORGANIZATION violations
+        """
+        violations = []
+
+        # Define unauthorized file patterns
+        unauthorized_patterns = [
+            "*.pid",
+            ".coverage",
+            "*.log",
+            "*.tmp",
+        ]
+
+        # Define unauthorized file names
+        unauthorized_names = {
+            "scripts",  # Should be in bin/devtools/
+        }
+
+        # Scan root directory
+        for item in self.root_path.iterdir():
+            # Check unauthorized names
+            if item.name in unauthorized_names:
+                violation = self.violation_mapper.map_violation(
+                    file_path=item,
+                    violation_type="SUBOPTIMAL_ORGANIZATION",
+                    description=f"Unauthorized item in root: {item.name}",
+                )
+                violations.append(violation)
+                continue
+
+            # Check unauthorized patterns
+            for pattern in unauthorized_patterns:
+                if item.match(pattern):
+                    violation = self.violation_mapper.map_violation(
+                        file_path=item,
+                        violation_type="SUBOPTIMAL_ORGANIZATION",
+                        description=f"Unauthorized file in root: {item.name}",
+                    )
+                    violations.append(violation)
+                    break
+
+        _log.debug(f"Root cleanliness validation: {len(violations)} violations found")
+        return violations
+
+    def validate_documentation_organization(self) -> list[ArchitectureViolation]:
+        """Detect misplaced documentation files.
+
+        Documentation should be in the docs/ directory, not in
+        nucleus/Z-Spore/archetypes/ or nucleus/Z-Core/.
+
+        Returns:
+            List of DOC_MISPLACEMENT violations
+        """
+        violations = []
+
+        # Define misplaced documentation locations
+        misplaced_locations = [
+            self.root_path / "nucleus" / "Z-Spore" / "archetypes",
+            self.root_path / "nucleus" / "Z-Core",
+        ]
+
+        # Documentation file extensions
+        doc_extensions = {".md", ".rst", ".txt", ".adoc"}
+
+        for location in misplaced_locations:
+            if not location.exists():
+                continue
+
+            # Find documentation files in misplaced locations
+            for doc_file in location.rglob("*"):
+                if not doc_file.is_file():
+                    continue
+
+                if doc_file.suffix.lower() in doc_extensions:
+                    violation = self.violation_mapper.map_violation(
+                        file_path=doc_file,
+                        violation_type="DOC_MISPLACEMENT",
+                        description=f"Documentation in wrong location: {doc_file.relative_to(self.root_path)}",
+                    )
+                    violations.append(violation)
+
+        _log.debug(f"Documentation organization validation: {len(violations)} violations found")
+        return violations
+
+    # Helper methods
+
+    def _process_violation(self, violation: ArchitectureViolation) -> None:
+        """Process a violation through ImmunityGuard.
+
+        Args:
+            violation: ArchitectureViolation to process
+        """
+        if not self.immunity_guard:
+            return
+
+        try:
+            # Format violation for immunity system
+            agent_id, event, args, threat_level = self.violation_mapper.format_for_immunity(
+                violation
+            )
+
+            # Use existing immunity response mechanism
+            action = self.immunity_guard.respond_to_threat(
+                agent_id=agent_id, event=event, args=args, threat_level=threat_level
+            )
+
+            _log.debug(
+                f"Processed violation {violation.violation_id} through ImmunityGuard: {action}"
+            )
+        except Exception as e:
+            _log.error(f"Failed to process violation through ImmunityGuard: {e}")
+
+    def _count_python_files(self) -> int:
+        """Count total Python files in project.
+
+        Returns:
+            Number of .py files
+        """
+        return sum(1 for _ in self.root_path.rglob("*.py"))
+
+    def _is_in_nucleus(self, file_path: Path) -> bool:
+        """Check if file is in nucleus directory.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if file is in nucleus/
+        """
+        parts = file_path.parts
+        return len(parts) > 0 and parts[0] == "nucleus"
+
+    def _is_organ_directory(self, file_path: Path) -> bool:
+        """Check if path contains an organs directory.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if path contains organs/
+        """
+        return "organs" in file_path.parts
+
+    def _is_allowed_nucleus_organ(self, file_path: Path) -> bool:
+        """Check if organ is allowed in nucleus (Z-Microkernel/organs/).
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if organ is in allowed location
+        """
+        parts = file_path.parts
+        # Check if path is nucleus/Z-Microkernel/organs/...
+        return (
+            len(parts) >= 3
+            and parts[0] == "nucleus"
+            and parts[1] == "Z-Microkernel"
+            and parts[2] == "organs"
+        )
+
+    def _is_in_microkernel(self, file_path: Path) -> bool:
+        """Check if file is in Z-Microkernel directory.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if file is in nucleus/Z-Microkernel/
+        """
+        parts = file_path.parts
+        return len(parts) >= 2 and parts[0] == "nucleus" and parts[1] == "Z-Microkernel"
+
+    def _get_microkernel_subdirectory(self, file_path: Path) -> str | None:
+        """Get the immediate subdirectory under Z-Microkernel.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            Subdirectory name or None
+        """
+        parts = file_path.parts
+        if len(parts) >= 3 and parts[0] == "nucleus" and parts[1] == "Z-Microkernel":
+            return parts[2]
+        return None
+
+    def _is_core_microkernel_directory(self, directory: str) -> bool:
+        """Check if directory is a core Z-Microkernel directory.
+
+        Args:
+            directory: Directory name to check
+
+        Returns:
+            True if directory is core
+        """
+        core_directories = {
+            "gateways",
+            "infrastructure",
+            "mesh",
+            "orchestrator",
+            "organs",
+            "syscall",
+            "utilities",
+        }
+        return directory in core_directories
+
+    def _has_nested_organs(self, file_path: Path) -> bool:
+        """Check if path has nested organs/organs/ structure.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if nested organs detected
+        """
+        parts = file_path.parts
+        for i in range(len(parts) - 1):
+            if parts[i] == "organs" and parts[i + 1] == "organs":
+                return True
+        return False
+
+    def _is_test_file(self, file_path: Path) -> bool:
+        """Check if file is a test file.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if file is a test
+        """
+        name = file_path.name
+        return name.startswith("test_") or name.endswith("_test.py")
+
+    def _is_colocated_test(self, file_path: Path) -> bool:
+        """Check if test file is co-located with module code.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if test is not in tests/ directory
+        """
+        parts = file_path.parts
+        # Test is co-located if it's not in a tests/ directory
+        return "tests" not in parts
+
+    def _is_in_root(self, file_path: Path) -> bool:
+        """Check if file is directly in root directory.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if file is in root
+        """
+        return len(file_path.parts) == 1
+
+    def _is_unauthorized_root_file(self, file_path: Path) -> bool:
+        """Check if file is unauthorized in root.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if file is unauthorized
+        """
+        unauthorized_patterns = ["*.pid", ".coverage", "*.log", "*.tmp"]
+        unauthorized_names = {"scripts"}
+
+        name = file_path.name
+
+        if name in unauthorized_names:
+            return True
+
+        for pattern in unauthorized_patterns:
+            if file_path.match(pattern):
+                return True
+
+        return False
+
+    def _is_documentation_file(self, file_path: Path) -> bool:
+        """Check if file is a documentation file.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if file is documentation
+        """
+        doc_extensions = {".md", ".rst", ".txt", ".adoc"}
+        return file_path.suffix.lower() in doc_extensions
+
+    def _is_misplaced_documentation(self, file_path: Path) -> bool:
+        """Check if documentation file is in wrong location.
+
+        Args:
+            file_path: Path to check
+
+        Returns:
+            True if documentation is misplaced
+        """
+        parts = file_path.parts
+
+        # Check if in nucleus/Z-Spore/archetypes/
+        if (
+            len(parts) >= 3
+            and parts[0] == "nucleus"
+            and parts[1] == "Z-Spore"
+            and parts[2] == "archetypes"
+        ):
+            return True
+
+        # Check if in nucleus/Z-Core/
+        if len(parts) >= 2 and parts[0] == "nucleus" and parts[1] == "Z-Core":
+            return True
+
+        return False

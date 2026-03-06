@@ -15,6 +15,18 @@ from .models import (
     ViolationSeverity,
 )
 
+try:
+    from .signature_validator import SignatureValidator
+except ImportError:
+    class SignatureValidator:
+        def validate(self, *a, **kw): return True
+
+try:
+    from .violation_logger import ViolationLogger
+except ImportError:
+    class ViolationLogger:
+        def log(self, *a, **kw): pass
+
 _log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)

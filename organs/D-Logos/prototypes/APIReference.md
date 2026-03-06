@@ -9,6 +9,9 @@ Tags:
 - agent-index
 - api-reference
 - quick-reference
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'API reference prototype for AI agent interfaces'
 ---
 
 # APIReference - API 参考原型

@@ -4,6 +4,13 @@ Status: IMPLEMENTED
 Version: 1.0.0
 Layer: D-Logos
 Component: UpdatePattern
+Owner: '@Prime'
+Constraint: '[!!] GOVERNANCE'
+Summary: 'Update pattern learner design for D-Logos phase 2'
+Tags:
+- update-pattern
+- design
+- d-logos
 ---
 
 # 更新模式学习器设计
