@@ -37,9 +37,6 @@ __all__ = ["TaskManager", "TM"]
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
-_log = logging.getLogger(__name__)
-
-
 
 class TaskManager:
     """[!!] B-OS 任务载体与生命周期管理器 (Task Carrier)"""
