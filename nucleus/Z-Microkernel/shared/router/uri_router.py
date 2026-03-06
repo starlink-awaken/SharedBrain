@@ -1,0 +1,362 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Shared_Component ≡ URI_Router
+# 内涵 ≝ {Resolution, Registration, Routing}
+# 外延 ≝ {r | r ∈ Z-Microkernel ∧ routes(r, BOS_URI)}
+# 功能 ⊢ {ResolveURI, RegisterRoute, UnregisterRoute}
+# =============================================================================
+
+"""
+---
+Type: Utility
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@System'
+Layer: L0
+Constraint: "[!!] SHARED_UTILITY"
+Summary: 'Unified URI Router - BOS-URI routing with performance monitoring'
+Tags:
+- uri
+- routing
+- bos
+- performance
+---
+"""
+
+import logging
+import sys
+import time
+from collections.abc import Callable
+from typing import Any
+
+from .lru_cache import LRUCache
+
+_log = logging.getLogger(__name__)
+
+# Try to import BOSUri, fallback to simple parser
+try:
+    from nucleus.interfaces.bos_uri import BOSUri
+except ImportError:
+    BOSUri = None
+
+# Try to import metrics, use fallback
+try:
+    from metrics import counter, gauge, histogram
+except ImportError:
+    # Fallback implementations
+    class CounterFallback:
+        def __init__(self, name, description=""):
+            self.name = name
+            self.value = 0
+
+        def inc(self, value=1.0):
+            self.value += value
+
+        def get(self):
+            return self.value
+
+    class GaugeFallback:
+        def __init__(self, name, description=""):
+            self.name = name
+            self.value = 0
+
+        def set(self, value):
+            self.value = value
+
+        def get(self):
+            return self.value
+
+    class HistogramFallback:
+        def __init__(self, name, description=""):
+            self.name = name
+            self.values = []
+
+        def observe(self, value):
+            self.values.append(value)
+
+        def get_avg(self):
+            return sum(self.values) / len(self.values) if self.values else 0
+
+    def counter(name, description=""):
+        return CounterFallback(name, description)
+
+    def gauge(name, description=""):
+        return GaugeFallback(name, description)
+
+    def histogram(name, description=""):
+        return HistogramFallback(name, description)
+
+
+class URIRouter:
+    """BOS-URI Router - Unified implementation with performance monitoring"""
+
+    def __init__(self, config: dict[str, Any] | None = None):
+        """
+        Initialize URI Router
+
+        Args:
+            config: Optional configuration dict
+                - auto_register: Whether to auto-register execution organs
+                - cache_size: LRU cache size (default: 128)
+        """
+        config = config or {}
+        self._auto_register = config.get("auto_register", True)
+        self._cache_size = config.get("cache_size", 128)
+
+        # Initialize routes
+        self.routes: dict[str, dict[str, Callable]] = {
+            "agent": {},
+            "tool": {},
+            "execution": {},
+            "microkernel": {},
+            "core": {},
+        }
+
+        # Initialize metrics
+        self._setup_metrics()
+
+        # Initialize cache
+        self._route_cache = LRUCache(max_size=self._cache_size)
+
+        # Auto-register if enabled
+        if self._auto_register:
+            self._auto_register_execution_organs()
+
+        _log.info("[*] URIRouter initialized (shared module)")
+
+    def _setup_metrics(self):
+        """Setup performance metrics."""
+        self._resolve_total = counter("uri_router_resolve_total", "Total URI resolve operations")
+        self._resolve_success = counter("uri_router_resolve_success", "Successful URI resolves")
+        self._resolve_error = counter("uri_router_resolve_error", "Failed URI resolves")
+        self._resolve_duration = histogram("uri_router_resolve_duration_ms", "URI resolve duration")
+
+        self._register_total = counter("uri_router_register_total", "Total registration operations")
+        self._unregister_total = counter(
+            "uri_router_unregister_total", "Total unregistration operations"
+        )
+
+        self._active_routes = gauge("uri_router_active_routes", "Active registered routes count")
+
+        self._cache_hits = counter("uri_router_cache_hits", "Cache hits")
+        self._cache_misses = counter("uri_router_cache_misses", "Cache misses")
+
+        total_routes = sum(len(r) for r in self.routes.values())
+        self._active_routes.set(total_routes)
+
+    def _auto_register_execution_organs(self):
+        """Auto-register D-Execution organs."""
+        try:
+            sys.path.insert(0, "organs/D-Execution/organs")
+
+            from execution_coordinator import Coordinator
+
+            self.register("execution", "coordinator", Coordinator.call)
+
+            from agent_orchestrator import Orchestrator
+
+            self.register("agent", "orchestrator", Orchestrator)
+
+            from tool_dispatcher import Dispatcher
+
+            self.register("tool", "dispatcher", Dispatcher.call)
+
+            _log.info("[*] D-Execution organs registered")
+
+        except Exception as e:
+            _log.warning(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
+
+    # =========================================================================
+    # Synchronous Methods
+    # =========================================================================
+
+    def resolve(self, uri: str) -> Callable | None:
+        """Resolve BOS-URI and return callable (sync version)."""
+        # Try cache first
+        cached = self._route_cache.get(uri)
+        if cached is not None:
+            self._cache_hits.inc()
+            self._resolve_success.inc()
+            return cached
+
+        self._cache_misses.inc()
+        self._resolve_total.inc()
+
+        try:
+            domain, resource = self._parse_uri(uri)
+
+            if domain in self.routes and resource in self.routes[domain]:
+                handler = self.routes[domain][resource]
+                self._route_cache.put(uri, handler)
+                self._resolve_success.inc()
+                return handler
+
+            raise KeyError(f"Resource '{resource}' not found in domain '{domain}'")
+
+        except Exception as e:
+            self._resolve_error.inc()
+            raise e
+
+    async def resolve_async(self, uri: str) -> Callable | None:
+        """Resolve BOS-URI and return callable (async version with metrics)."""
+        start_time = time.time()
+
+        # Try cache first
+        cached = self._route_cache.get(uri)
+        if cached is not None:
+            self._cache_hits.inc()
+            self._resolve_success.inc()
+            duration_ms = (time.time() - start_time) * 1000
+            self._resolve_duration.observe(duration_ms)
+            return cached
+
+        self._cache_misses.inc()
+        self._resolve_total.inc()
+
+        try:
+            if BOSUri:
+                parsed = BOSUri.parse(uri)
+                domain, resource = parsed.domain, parsed.resource
+            else:
+                domain, resource = self._parse_uri(uri)
+
+            # 1. Local lookup
+            if domain in self.routes and resource in self.routes[domain]:
+                handler = self.routes[domain][resource]
+                self._route_cache.put(uri, handler)
+                self._resolve_success.inc()
+                duration_ms = (time.time() - start_time) * 1000
+                self._resolve_duration.observe(duration_ms)
+                return handler
+
+            # 2. Try distributed discovery (if available)
+            try:
+                from nucleus.Z_Microkernel.engine.distributed_discovery import (
+                    Discovery,  # type: ignore
+                )
+
+                remote_nodes = Discovery.lookup(uri)
+                if remote_nodes:
+                    node = remote_nodes[0]
+
+                    async def http_proxy_handler(_uri: str, _params: dict | None = None):
+                        from nucleus.Z_Microkernel.engine.http_rpc_relay import (
+                            HttpRPCRelay,  # type: ignore
+                        )
+
+                        return await HttpRPCRelay.call_remote(node["endpoint"], _uri, _params)
+
+                    self._route_cache.put(uri, http_proxy_handler)
+                    self._resolve_success.inc()
+                    return http_proxy_handler
+            except ImportError:
+                pass
+
+            # 3. Not found
+            raise KeyError(f"Resource '{resource}' not found in domain '{domain}'")
+
+        except Exception as e:
+            self._resolve_error.inc()
+            raise e
+
+    def register(self, domain: str, resource: str, handler: Callable) -> None:
+        """Register a URI handler."""
+        if domain not in self.routes:
+            self.routes[domain] = {}
+
+        self.routes[domain][resource] = handler
+
+        total_routes = sum(len(r) for r in self.routes.values())
+        self._active_routes.set(total_routes)
+
+        self._route_cache.clear()
+        self._register_total.inc()
+
+        _log.info(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
+
+    def unregister(self, domain: str, resource: str) -> bool:
+        """Unregister a URI handler."""
+        if domain not in self.routes:
+            return False
+
+        if resource not in self.routes[domain]:
+            return False
+
+        del self.routes[domain][resource]
+
+        total_routes = sum(len(r) for r in self.routes.values())
+        self._active_routes.set(total_routes)
+
+        self._route_cache.clear()
+        self._unregister_total.inc()
+
+        _log.info(f"[*] Unregistered: bos://{domain}/{resource}")
+        return True
+
+    def list_routes(self) -> dict[str, list[str]]:
+        """List all registered routes."""
+        return {domain: list(resources.keys()) for domain, resources in self.routes.items()}
+
+    def call(self, uri: str, params: dict[str, Any] | None = None) -> Any:
+        """Call a resource via URI (sync)."""
+        try:
+            handler = self.resolve(uri)
+            if params:
+                return handler(uri, params)
+            return handler(uri)
+        except Exception as e:
+            return {"status": "error", "message": str(e)}
+
+    async def call_async(self, uri: str, params: dict[str, Any] | None = None) -> Any:
+        """Call a resource via URI (async)."""
+        try:
+            handler = await self.resolve_async(uri)
+            import inspect
+
+            if inspect.iscoroutinefunction(handler):
+                return await handler(uri, params) if params else await handler(uri)
+            return handler(uri, params) if params else handler(uri)
+        except Exception as e:
+            return {"status": "error", "message": str(e)}
+
+    def get_metrics(self) -> dict[str, Any]:
+        """Get routing performance metrics."""
+        cache_stats = self._route_cache.get_stats()
+
+        return {
+            "uri_router": {
+                "resolve_total": self._resolve_total.get(),
+                "resolve_success": self._resolve_success.get(),
+                "resolve_error": self._resolve_error.get(),
+                "register_total": self._register_total.get(),
+                "unregister_total": self._unregister_total.get(),
+                "active_routes": self._active_routes.get(),
+                "cache": cache_stats,
+            }
+        }
+
+    def get_cache_stats(self) -> dict[str, Any]:
+        """Get cache statistics."""
+        return self._route_cache.get_stats()
+
+    # =========================================================================
+    # Internal Helpers
+    # =========================================================================
+
+    def _parse_uri(self, uri: str) -> tuple[str, str]:
+        """Parse BOS-URI into domain and resource."""
+        if not uri.startswith("bos://"):
+            raise ValueError(f"Invalid URI scheme: {uri}")
+
+        path = uri[6:]
+        parts = path.split("/")
+
+        if len(parts) < 2:
+            raise ValueError(f"Invalid URI format: {uri}")
+
+        return parts[0], parts[1]
+
+
+# Global singleton instance
+Router = URIRouter()

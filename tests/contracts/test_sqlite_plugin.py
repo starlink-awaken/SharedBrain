@@ -1,9 +1,10 @@
-import unittest
 import os
 import tempfile
-import sqlite3
+import unittest
+
 from nucleus.Z_Microkernel.engine.sqlite_provider import SQLiteRelationalPlugin
 from nucleus.Z_Microkernel.engine.storage_exceptions import TransactionFailedError
+
 
 class TestSQLiteRelationalPlugin(unittest.TestCase):
     def setUp(self):
@@ -19,13 +20,15 @@ class TestSQLiteRelationalPlugin(unittest.TestCase):
 
     def test_basic_crud(self):
         self.provider.execute("INSERT INTO test_tbl (name) VALUES (?)", ("Alice",))
-        self.provider.execute_many("INSERT INTO test_tbl (name) VALUES (?)", [("Bob",), ("Charlie",)])
-        
+        self.provider.execute_many(
+            "INSERT INTO test_tbl (name) VALUES (?)", [("Bob",), ("Charlie",)]
+        )
+
         results = self.provider.query("SELECT * FROM test_tbl ORDER BY id")
         self.assertEqual(len(results), 3)
         self.assertEqual(results[0]["name"], "Alice")
         self.assertEqual(results[2]["name"], "Charlie")
-        
+
         one = self.provider.query_one("SELECT * FROM test_tbl WHERE id=?", (2,))
         self.assertEqual(one["name"], "Bob")
 
@@ -36,7 +39,7 @@ class TestSQLiteRelationalPlugin(unittest.TestCase):
                 raise ValueError("Simulated failure")
         except ValueError:
             pass
-            
+
         results = self.provider.query("SELECT * FROM test_tbl WHERE name=?", ("Dave",))
         self.assertEqual(len(results), 0)
 
@@ -44,5 +47,6 @@ class TestSQLiteRelationalPlugin(unittest.TestCase):
         with self.assertRaises(TransactionFailedError):
             self.provider.execute("SELECT * FROM non_existent_table")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

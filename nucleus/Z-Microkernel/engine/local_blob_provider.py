@@ -1,17 +1,17 @@
-import os
-import shutil
-from typing import Optional
-from .storage_exceptions import StorageConnectionError, EntityNotFoundError
-from ..interfaces.storage.provider import IBlobProvider
 import logging
+import os
+
+from ..interfaces.storage.provider import IBlobProvider
+from .storage_exceptions import EntityNotFoundError, StorageConnectionError
 
 _log = logging.getLogger(__name__)
+
 
 class LocalFSBlobPlugin(IBlobProvider):
     """
     底层基于本地文件系统的 IBlobProvider 实现。
     """
-    
+
     def __init__(self, base_dir: str):
         self.base_dir = os.path.abspath(base_dir)
 
@@ -19,7 +19,9 @@ class LocalFSBlobPlugin(IBlobProvider):
         try:
             os.makedirs(self.base_dir, exist_ok=True)
         except OSError as e:
-            raise StorageConnectionError(f"Failed to create blob storage dir {self.base_dir}: {e}")
+            raise StorageConnectionError(
+                f"Failed to create blob storage dir {self.base_dir}: {e}"
+            ) from e
 
     def disconnect(self) -> None:
         pass
@@ -36,15 +38,15 @@ class LocalFSBlobPlugin(IBlobProvider):
     def write_blob(self, path: str, data: bytes) -> str:
         full_path = self._get_full_path(path)
         os.makedirs(os.path.dirname(full_path), exist_ok=True)
-        with open(full_path, 'wb') as f:
+        with open(full_path, "wb") as f:
             f.write(data)
         return f"local://{path}"
 
-    def read_blob(self, path: str) -> Optional[bytes]:
+    def read_blob(self, path: str) -> bytes | None:
         full_path = self._get_full_path(path)
         if not os.path.exists(full_path):
             raise EntityNotFoundError(f"Blob not found: {path}")
-        with open(full_path, 'rb') as f:
+        with open(full_path, "rb") as f:
             return f.read()
 
     def delete_blob(self, path: str) -> bool:
