@@ -222,6 +222,11 @@ class SynapseRouter:
         # Thread-local storage replaces the instance-level _pending_envelope
         # to ensure safe concurrent routing without race conditions.
         self._local = threading.local()
+        # In-flight envelope tracker: envelope_id → (envelope, enqueue_time).
+        # Cleaned up periodically via _cleanup_stale_pending to prevent memory
+        # leaks from routing operations that exit without explicit removal.
+        self._pending: dict[str, tuple[MessageEnvelope, float]] = {}
+        self._route_count: int = 0
 
         # 默认路由规则
         self._setup_default_rules()
@@ -254,6 +259,88 @@ class SynapseRouter:
 
     def _clear_pending_envelope(self) -> None:
         self._local.pending_envelope = None
+
+    def _validate_worker_capabilities(
+        self,
+        worker_card: "AgentCard",
+        required_capabilities: list[str],
+    ) -> bool:
+        """Verify worker has all required capabilities from the envelope.
+
+        Args:
+            worker_card: The :class:`~nucleus.interfaces.synapse.AgentCard`
+                describing the candidate worker.
+            required_capabilities: List of capability identifiers that the
+                worker must possess.  An empty list means any worker qualifies.
+
+        Returns:
+            ``True`` if the worker satisfies every required capability;
+            ``False`` otherwise, after emitting a DEBUG log entry that names
+            the missing capabilities.
+        """
+        if not required_capabilities:
+            return True  # No requirements = any worker is valid
+        worker_caps = set(worker_card.capabilities)
+        missing = set(required_capabilities) - worker_caps
+        if missing:
+            _log.debug(
+                "Worker (caps=%s) missing required capabilities: %s",
+                worker_card.capabilities,
+                missing,
+            )
+            return False
+        return True
+
+    def _check_eu_budget(self, envelope: "MessageEnvelope") -> tuple[bool, str]:
+        """Check if envelope's EU budget allows routing.
+
+        A budget of exactly zero is treated as exhausted because
+        :class:`~nucleus.interfaces.synapse.MessageEnvelope.__post_init__`
+        already guarantees ``eu_budget >= 0``; the only meaningful "no limit"
+        sentinel is a *missing* attribute (``None``).
+
+        Args:
+            envelope: The :class:`~nucleus.interfaces.synapse.MessageEnvelope`
+                whose ``eu_budget`` field is inspected.
+
+        Returns:
+            A ``(allowed, reason)`` tuple.  *allowed* is ``True`` when the
+            budget is positive or absent; ``False`` when the budget is
+            exhausted (i.e. ``<= 0``).  *reason* is a short human-readable
+            explanation suitable for logging or a rejection receipt.
+        """
+        eu_budget = getattr(envelope, "eu_budget", None)
+        if eu_budget is None:
+            return True, "no budget limit"
+        if eu_budget <= 0:
+            return False, f"EU budget exhausted: {eu_budget}"
+        return True, "ok"
+
+    def _cleanup_stale_pending(self, max_age_seconds: float = 300.0) -> int:
+        """Remove in-flight entries older than *max_age_seconds*.
+
+        Prevents unbounded memory growth when routing operations exit without
+        explicitly removing their :attr:`_pending` entries (e.g. after
+        unexpected exceptions escaping the try/finally in :meth:`route`).
+
+        Args:
+            max_age_seconds: Maximum age in seconds before an entry is
+                considered stale and evicted.  Defaults to 300 s (5 min).
+
+        Returns:
+            Number of stale entries removed.
+        """
+        now = time.time()
+        stale_keys = [
+            eid
+            for eid, (_, enqueue_time) in self._pending.items()
+            if now - enqueue_time > max_age_seconds
+        ]
+        for key in stale_keys:
+            self._pending.pop(key, None)
+        if stale_keys:
+            _log.debug("Cleaned %d stale pending envelope(s)", len(stale_keys))
+        return len(stale_keys)
 
     def _setup_default_rules(self) -> None:
         """设置默认路由规则"""
@@ -321,29 +408,79 @@ class SynapseRouter:
     def route(
         self, envelope: MessageEnvelope, task_type: str = None, strategy: RoutingStrategy = None
     ) -> tuple[bool, dict[str, Any]]:
-        """
-        路由消息到最佳突触
+        """Route a message envelope to the best available synapse worker.
+
+        Performs EU-budget gating, candidate discovery, strategy-based sorting,
+        circuit-breaker checks, per-worker capability validation, dispatch, and
+        exponential-backoff retries in a single call.  The envelope is tracked
+        in :attr:`_pending` for the duration of the call and removed on every
+        exit path (success, failure, or exception) via ``try/finally``.
 
         Args:
-            envelope: 消息信封
-            task_type: 任务类型（用于选择路由规则）
-            strategy: 可选的覆盖策略
+            envelope: The :class:`~nucleus.interfaces.synapse.MessageEnvelope`
+                to route.  Envelopes with ``eu_budget <= 0`` are rejected
+                immediately with an ``EU_BUDGET_EXHAUSTED`` error; this acts as
+                a hard stop preventing runaway EU overspend.
+            task_type: Optional task-type string used to look up a
+                :class:`RoutingRule`.  When ``None`` the rule is inferred from
+                envelope payload content via :meth:`_infer_rule`.
+            strategy: Optional override for the routing strategy.  When
+                supplied it takes precedence over the rule's
+                ``preferred_strategy``.
 
         Returns:
-            (success, result) 元组，其中 result 包含 ``status``、``synapse_id``
-            等字段；失败时 ``status`` 为 ``"error"`` 并附带 ``error`` 和
-            ``message`` 字段。
+            ``(True, result)`` on successful dispatch, where *result* contains
+            ``status``, ``synapse_id``, ``receipt_id``, and ``estimated_eu``.
+            ``(False, result)`` on failure; *result* contains ``status``,
+            ``error``, and ``message`` fields.
 
         Raises:
-            RuntimeError: 若注册表中无任何 Worker 满足该 capability 需求
-                （即 ``_discover_candidates`` 返回空列表）。调用方若需要
-                容错行为应在外层捕获此异常。
-            TimeoutError: 若所有候选 Worker 均在分发阶段超时，内部
-                ``_dispatch`` 会将超时记录为失败并触发熔断器；当全部重试
-                次数耗尽后以 ``(False, {"status": "error", "error":
-                "DISPATCH_FAILED", ...})`` 返回，不直接抛出
-                ``TimeoutError``；单次 Worker 调用超时由 ``_dispatch``
-                捕获并计入失败计数。
+            RuntimeError: If no candidate workers can be discovered for the
+                required capabilities after all retries are exhausted.
+        """
+        # --- EU budget guard: hard stop before any routing work ---
+        allowed, budget_reason = self._check_eu_budget(envelope)
+        if not allowed:
+            _log.warning("Route rejected for %s: %s", envelope.id, budget_reason)
+            return False, {
+                "status": "rejected",
+                "error": "EU_BUDGET_EXHAUSTED",
+                "message": budget_reason,
+            }
+
+        # --- Periodic stale-pending cleanup (every 100 routes) ---
+        self._route_count += 1
+        if self._route_count % 100 == 0:
+            self._cleanup_stale_pending()
+
+        # --- Track envelope as in-flight ---
+        self._pending[envelope.id] = (envelope, time.time())
+        try:
+            return self._route_impl(envelope, task_type, strategy)
+        finally:
+            self._pending.pop(envelope.id, None)
+
+    def _route_impl(
+        self,
+        envelope: MessageEnvelope,
+        task_type: str = None,
+        strategy: RoutingStrategy = None,
+    ) -> tuple[bool, dict[str, Any]]:
+        """Internal routing implementation invoked by :meth:`route` after pre-checks.
+
+        Separated so that :meth:`route` can wrap it in a clean ``try/finally``
+        for :attr:`_pending` bookkeeping without duplicating the routing logic.
+
+        Args:
+            envelope: Pre-validated :class:`~nucleus.interfaces.synapse.MessageEnvelope`.
+            task_type: Optional task-type key into :attr:`_routing_rules`.
+            strategy: Optional strategy override.
+
+        Returns:
+            Same ``(success, result)`` contract as :meth:`route`.
+
+        Raises:
+            RuntimeError: If no candidate workers are available.
         """
         # 确定路由规则
         rule = None
@@ -368,6 +505,10 @@ class SynapseRouter:
         sorted_candidates = self._sort_by_strategy(candidates, selected_strategy)
         self._clear_pending_envelope()
 
+        # Extract required capabilities from envelope payload for per-worker
+        # capability validation (guards against routing to incapable workers).
+        required_capabilities: list[str] = envelope.payload.get("required_capabilities", []) or []
+
         # 尝试路由（带熔断器和重试）
         max_retries = rule.max_retries if rule else 2
 
@@ -377,6 +518,15 @@ class SynapseRouter:
                 cb = self._get_circuit_breaker(record.synapse_id)
                 if not cb.can_execute():
                     _log.debug(f"Circuit breaker OPEN for {record.synapse_id}, skipping")
+                    continue
+
+                # 验证工人能力匹配 — skip workers lacking required capabilities
+                if not self._validate_worker_capabilities(
+                    record.agent_card, required_capabilities
+                ):
+                    _log.debug(
+                        "Skipping %s: missing required capabilities", record.synapse_id
+                    )
                     continue
 
                 # 尝试分发
@@ -393,7 +543,8 @@ class SynapseRouter:
 
             if attempt < max_retries:
                 _log.info(f"Retry {attempt + 1}/{max_retries} for message {envelope.id}")
-                time.sleep(0.5 * (attempt + 1))  # 指数退避
+                retry_delay = min(0.5 * (2**attempt), 30.0)  # exponential backoff, max 30 s
+                time.sleep(retry_delay)
 
         return False, {
             "status": "error",
@@ -599,7 +750,24 @@ class SynapseRouter:
         return results
 
     def get_routing_stats(self) -> dict[str, Any]:
-        """获取路由统计信息"""
+        """Return a snapshot of current routing statistics.
+
+        Aggregates circuit-breaker states, registered routing rules, registered
+        synapse count, and the default strategy into a single dict suitable for
+        health dashboards and observability tooling.
+
+        Returns:
+            Dict with keys:
+
+            - ``routing_rules`` (list[str]): Registered task-type rule names.
+            - ``circuit_breakers`` (dict): Per-synapse ``state`` and
+              ``failure_count``.
+            - ``registered_synapses`` (int): Number of synapses in the
+              registry.
+            - ``default_strategy`` (str): Name of the default routing strategy.
+            - ``pending_envelopes`` (int): Number of currently in-flight
+              envelopes tracked in :attr:`_pending`.
+        """
         circuit_stats = {
             synapse_id: {"state": cb.state.value, "failure_count": cb.failure_count}
             for synapse_id, cb in self._circuit_breakers.items()
@@ -610,6 +778,7 @@ class SynapseRouter:
             "circuit_breakers": circuit_stats,
             "registered_synapses": len(self.registry.list_synapses()),
             "default_strategy": self._default_strategy.value,
+            "pending_envelopes": len(self._pending),
         }
 
 
@@ -618,7 +787,19 @@ _global_router: SynapseRouter | None = None
 
 
 def get_synapse_router(registry: SynapseRegistry = None) -> SynapseRouter:
-    """获取全局突触路由器实例"""
+    """Return (or create) the process-wide :class:`SynapseRouter` singleton.
+
+    On first call a new ``SynapseRouter`` is created using *registry*
+    (or the global ``SynapseRegistry`` if ``None``).  Subsequent calls ignore
+    *registry* and return the existing instance.
+
+    Args:
+        registry: Optional :class:`~nucleus.Z_Microkernel.mesh.synapse.registry.SynapseRegistry`
+            to wire into the router on first initialisation.
+
+    Returns:
+        The global :class:`SynapseRouter` instance.
+    """
     global _global_router
     if _global_router is None:
         _global_router = SynapseRouter(registry)
